@@ -113,6 +113,7 @@ nav:
           - The 65 Test Suites: compiler/design/test-suites.md
   - HCP65 IDE:
       - ide/index.md
+      - Building and Running the IDE: ide/building-the-ide.md
       - Solutions and Workspaces: ide/solutions.md
       - The Editor: ide/editor.md
       - Finding Your Way: ide/navigation.md
