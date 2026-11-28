@@ -5,7 +5,7 @@
 #
 #	.\MakeImages.ps1 [-OutputDirectory <dir>]
 #
-# The images go in Images\ by default.  DeviceROM.exe must have been built (DeviceROM.sln, Release|x64).
+# The images go in Images\ by default.  DeviceROM.exe must have been built (DeviceROM.sln, Release|MSVC-x64).
 
 param([string]$OutputDirectory = (Join-Path $PSScriptRoot 'Images'))
 
@@ -31,7 +31,7 @@ $Images = @(
 
 if (-not (Test-Path $DeviceROM))
 {
-	Write-Host "Missing ${DeviceROM}: build DeviceROM.sln (Release|x64) first."
+	Write-Host "Missing ${DeviceROM}: build DeviceROM.sln (Release|MSVC-x64) first."
 	exit 1
 }
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
