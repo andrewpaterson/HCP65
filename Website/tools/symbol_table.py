@@ -21,6 +21,7 @@ import collections
 import hashlib
 import os
 import subprocess
+import tempfile
 
 import site_sources
 
@@ -28,6 +29,7 @@ TABLE_FOLDER = os.path.join(site_sources.WEBSITE, '.symbols')
 TABLE = os.path.join(TABLE_FOLDER, 'symbols.txt')
 TABLE_FILES = os.path.join(TABLE_FOLDER, 'files.txt')
 TABLE_STATE = os.path.join(TABLE_FOLDER, 'symbols.state')
+PROGRESS_EVERY = 25     # of hcp65index -progress' lines, one is logged
 
 # What hcp65index -resolve says of a page's span; line and column are 1 based, end is the byte after a reference's
 # ']' (where its link goes), file is relative to the folder holding the repositories, target 0 for a file.
@@ -112,16 +114,37 @@ def check_program(executable):
             'from the folder holding the repositories, or set HCP65INDEX to where it is.' % executable)
 
 
+def run_with_progress(arguments, log):
+    """Runs hcp65index -progress, logging every PROGRESS_EVERY'th unit it says it has indexed, and the last, as it
+    goes.  Returns its exit code, its stdout and the rest of its stderr.  stdout goes to a file, so a full pipe can't
+    stop it while its stderr is read."""
+    others = []
+    with tempfile.TemporaryFile(mode='w+', encoding='utf-8', errors='replace') as output:
+        process = subprocess.Popen(arguments, stdout=output, stderr=subprocess.PIPE, text=True, errors='replace')
+        for line in process.stderr:
+            line = line.rstrip('\n')
+            if line.startswith('hcp65index: indexed '):
+                counts = line[len('hcp65index: indexed '):].split(':', 1)[0].split(' of ')
+                if len(counts) == 2 and (int(counts[0]) % PROGRESS_EVERY == 0 or counts[0] == counts[1]):
+                    log(line)
+            else:
+                others.append(line + '\n')
+        returncode = process.wait()
+        output.seek(0)
+        stdout = output.read()
+    return returncode, stdout, ''.join(others)
+
+
 def make(solution_paths, repository_folders, executable, log):
     """Runs hcp65index into the table folder, and lists the files a reference can name beside it."""
     check_program(executable)
     os.makedirs(TABLE_FOLDER, exist_ok=True)
     log('Indexing %d solutions for the references to code (hcp65index, about two minutes)...' % len(solution_paths))
-    result = subprocess.run([executable, '-root', site_sources.ROOT, '-out', TABLE] + solution_paths,
-                            capture_output=True, text=True)
-    summary = [line for line in result.stdout.splitlines() if line.startswith('hcp65index')]
-    if result.returncode != 0:
-        raise SymbolTableError('hcp65index failed (%d):\n%s%s' % (result.returncode, '\n'.join(summary), result.stderr))
+    returncode, stdout, stderr = run_with_progress([executable, '-root', site_sources.ROOT, '-out', TABLE, '-progress'] +
+                                                   solution_paths, log)
+    summary = [line for line in stdout.splitlines() if line.startswith('hcp65index')]
+    if returncode != 0:
+        raise SymbolTableError('hcp65index failed (%d):\n%s%s' % (returncode, '\n'.join(summary), stderr))
     for line in summary:
         log(line)
     with open(TABLE_FILES, 'w', encoding='utf-8') as file:
