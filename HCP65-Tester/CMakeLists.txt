@@ -4,7 +4,7 @@
 #
 # 64-bit only: there is no 32-bit libX11 installed.  Needs libx11-dev.
 #
-#   cmake -S HCP65/HCP65-Tester -B build/HCP65Tester -G Ninja -DCMAKE_BUILD_TYPE=Debug
+#   cmake -S HCP65/HCP65-Tester -B build/HCP65Tester -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build/HCP65Tester
 #   cd HCP65/HCP65-Tester/HCP65Tester && ../../../build/HCP65Tester/HCP65Tester
 #

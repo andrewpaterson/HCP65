@@ -3,7 +3,7 @@
 # Builds 32-bit (-m32, needs g++-multilib) by default.  Add -DBASELIB_64=ON
 # for a 64-bit build, in its own build directory:
 #
-#   cmake -S HCP65/DeviceROM -B build/DeviceROM -G Ninja -DCMAKE_BUILD_TYPE=Debug
+#   cmake -S HCP65/DeviceROM -B build/DeviceROM -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build/DeviceROM
 #
 # Add -DBASELIB_ASAN=ON for AddressSanitizer and LeakSanitizer.

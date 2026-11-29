@@ -6,7 +6,7 @@
 #
 # 64-bit only: there is no 32-bit libX11 installed.  Needs libx11-dev.
 #
-#   cmake -S HCP65/HCP65-Emulator/HCP65Emulator -B build/HCP65Emulator -G Ninja -DCMAKE_BUILD_TYPE=Release
+#   cmake -S HCP65/HCP65-Emulator/HCP65Emulator -B build/HCP65Emulator -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build/HCP65Emulator
 #   cd HCP65/HCP65-Emulator/HCP65Emulator && ../../../build/HCP65Emulator/HCP65Emulator
 #

@@ -19,8 +19,8 @@ task default: :build
 
 desc 'Configure (first time only) and build the HCP65 Tester'
 task :build do
-  unless File.exist?(File.join(BUILD_DIR, 'build.ninja'))
-    sh 'cmake', '-S', SOURCE_DIR, '-B', BUILD_DIR, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Debug'
+  unless File.exist?(File.join(BUILD_DIR, 'CMakeCache.txt'))
+    sh 'cmake', '-S', SOURCE_DIR, '-B', BUILD_DIR, '-DCMAKE_BUILD_TYPE=Debug'
   end
   sh 'cmake', '--build', BUILD_DIR
 end

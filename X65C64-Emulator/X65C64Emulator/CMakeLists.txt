@@ -2,7 +2,7 @@
 # CFast65C64 on Assembler65Lib's CAsm65Memory), a console program debuggable through EmulatorDebugLib and ThreadLib's
 # channels: --debug-shm <name> or --debug-tcp <port>, --debug-wait, --exit-on-detach.
 #
-#   cmake -S HCP65/X65C64-Emulator/X65C64Emulator -B build/X65C64Emulator -G Ninja -DCMAKE_BUILD_TYPE=Release
+#   cmake -S HCP65/X65C64-Emulator/X65C64Emulator -B build/X65C64Emulator -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build/X65C64Emulator
 #   build/X65C64Emulator/X65C64Emulator program.bin
 #

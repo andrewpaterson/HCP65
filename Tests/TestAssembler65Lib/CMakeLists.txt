@@ -4,9 +4,9 @@
 # Builds 32-bit (-m32, needs g++-multilib) by default.  Add -DBASELIB_64=ON
 # for a 64-bit build, in its own build directory:
 #
-#   cmake -S HCP65/Tests/TestAssembler65Lib -B build/TestAssembler65Lib64 -G Ninja -DBASELIB_64=ON
+#   cmake -S HCP65/Tests/TestAssembler65Lib -B build/TestAssembler65Lib64 -DBASELIB_64=ON
 #
-#   cmake -S HCP65/Tests/TestAssembler65Lib -B build/TestAssembler65Lib -G Ninja -DCMAKE_BUILD_TYPE=Debug
+#   cmake -S HCP65/Tests/TestAssembler65Lib -B build/TestAssembler65Lib -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build/TestAssembler65Lib
 #   ctest --test-dir build/TestAssembler65Lib -V
 #
