@@ -1,4 +1,4 @@
-# HCP65 Modern Home Computer
+# The HCP65, a Modern Home Computer
 
 The HCP65 computer, built around the W65C816.
 

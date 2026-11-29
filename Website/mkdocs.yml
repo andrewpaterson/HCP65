@@ -67,7 +67,7 @@ extra_css:
 
 nav:
   - Home: index.md
-  - HCP65 Modern Home Computer:
+  - HCP65 Computer:
       - hcp65/index.md
       - Memory Map: hcp65/memory-map.md
       - Memory Management: hcp65/memory.md
