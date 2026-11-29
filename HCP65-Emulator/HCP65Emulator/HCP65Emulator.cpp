@@ -531,8 +531,7 @@ void CHCP65EmulatorApp::MakeLCDRow(void)
 {
 	Ptr<CCanvas>		pLCD;
 	Ptr<CCanvas>		pSpace;
-	Ptr<CGridContainer>	pControllers;
-	Ptr<CLabel>			pLabel;
+	Ptr<CForm>			pControllers;
 	char				szLabel[32];
 	int					i;
 
@@ -542,26 +541,16 @@ void CHCP65EmulatorApp::MakeLCDRow(void)
 	pLCD->SetDrawnEveryPaint(true);  //The display changes, and its cursor blinks, without telling the canvas.
 	pLCD->SetAlignment(CSH_Center, CSV_Center);
 
-	pControllers = OMalloc<CGridContainer>(mpWindow);
+	pControllers = OMalloc<CForm>(mpWindow, &msDialogLook);
 	pControllers->SetAlignment(CSH_Left, CSV_Center);
 	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
 	{
 		snprintf(szLabel, sizeof(szLabel), "Controller %d", i + 1);
-		pLabel = OMalloc<CLabel>(mpWindow, mpTheme->GetFont(), szLabel);
-		pLabel->SetDesiredSize(pLabel->GetRequiredSize().x + mpTheme->GetMetric(TM_DialogLabelGap), -1);
-		pLabel->SetAlignment(CSH_Left, CSV_Center);
-		pControllers->AddComponent(pLabel, 0, i * 2);
 		mapControllers[i] = OMalloc<CComboBox>(mpWindow, mpTheme);
 		mapControllers[i]->SetDesiredSize(HCP65_EMULATOR_CONTROLLER_WIDTH, -1);
 		mapControllers[i]->SetAlignment(CSH_Left, CSV_Center);
 		mapControllers[i]->GetSelectionEvent()->Add(this, &CHCP65EmulatorApp::ControllerChosen);
-		pControllers->AddComponent(mapControllers[i], 1, i * 2);
-		if (i == 0)
-		{
-			pSpace = OMalloc<CCanvas>(mpWindow, OMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
-			pSpace->SetDesiredSize(1, mpTheme->GetMetric(TM_DialogRowGap));
-			pControllers->AddComponent(pSpace, 0, 1);
-		}
+		pControllers->AddRow(szLabel, mapControllers[i]);
 	}
 	FillControllers();
 
