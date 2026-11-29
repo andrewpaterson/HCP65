@@ -16,7 +16,6 @@
 #define BOARD_CONFIGURATION_TURN_MS		30000		//How long the mainboard takes to go right round.
 #define BOARD_CONFIGURATION_SIDE_SPACE	160			//Each side of the picture and the rows when the dialog opens.
 #define BOARD_CONFIGURATION_ALL_BREAKOUTS	0x0F	//GetBreakouts: every VIA Breakout fitted.
-#define BOARD_CONFIGURATION_COLUMNS		3		//The rows' label, combo box and VIA Breakouts: the picture spans them all.
 
 
 //Which board is in each of the mainboard's device sockets: a combo box for each, of the boards that fit it and Empty,
@@ -41,11 +40,10 @@ CONSTRUCTABLE(CBoardConfigurationDialog);
 DESTRUCTABLE(CBoardConfigurationDialog);
 protected:
 	Ptr<CDialog>			mpDialog;
-	Ptr<CGridContainer>		mpRows;			//The middle column.
-	int32					miNumRows;
+	Ptr<CForm>				mpRows;			//The middle column: the picture, then a socket's label and combo box a row, its VIA Breakouts the row's right part.
 	CArray<CComboBox>		maCombos;		//One for each of the mainboard's sockets, in the order of the rows.
 	CArrayInt				maiComboSockets;	//Each combo box's socket.
-	CArrayInt				maiComboRows;		//Each combo box's row of mpRows.
+	CArrayInt				maiComboRows;		//Each combo box's row of mpRows (CForm::AddRow's).
 	CArray<CGridContainer>	maBreakouts;		//Each combo box's breakouts' check boxes, in column 2 of its row while it has the VIA Board.
 	CArrayInt				maiBreakoutsShown;	//Each combo box's breakouts are in mpRows.
 	CArray<CCheckBox>		maBreakoutBoxes;	//HCP65_VIA_NUM_BREAKOUTS for each combo box.
@@ -71,7 +69,6 @@ public:
 protected:
 	void		AddSocket(int iSocket);
 	void		AddSideSpace(Ptr<CGridContainer> pGrid, int iColumn);
-	void		AddRowGap(void);
 	void		AddBreakouts(int iSocket);
 	void		ShowBreakouts(void);
 	void		BreakoutChanged(CCheckBox* pcBox);

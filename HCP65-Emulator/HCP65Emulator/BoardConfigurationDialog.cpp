@@ -36,10 +36,9 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	miStartTime = -1;
 	mpDialog = OMalloc<CDialog>(pOwner, psLook, "Board Configuration");
 
-	mpRows = OMalloc<CGridContainer>(mpDialog->GetWindow());
+	mpRows = OMalloc<CForm>(mpDialog->GetWindow(), psLook);
 	mpRows->SetDesiredSize(BOARD_SCENE_WIDTH, -1);
 	mpRows->SetAlignment(CSH_Center, CSV_Top);
-	miNumRows = 0;
 
 	pColumns = OMalloc<CGridContainer>(mpDialog->GetWindow());
 	pColumns->SetAlignment(CSH_Stretch, CSV_Top);
@@ -53,8 +52,7 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 		mpSceneCanvas = OMalloc<CCanvas>(mpDialog->GetWindow(), pScene);
 		mpSceneCanvas->SetDesiredSize(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT);
 		mpSceneCanvas->SetAlignment(CSH_Center, CSV_Center);
-		mpRows->AddComponent(mpSceneCanvas, 0, miNumRows, BOARD_CONFIGURATION_COLUMNS, 1, 1, 0);
-		miNumRows++;
+		mpRows->AddRow(NULL, mpSceneCanvas);
 		mpDialog->SetTicker(this, &CBoardConfigurationDialog::TickScene);
 	}
 	for (i = 0; i < sizeof(gaiBoardConfigurationSockets) / sizeof(int); i++)
@@ -78,7 +76,6 @@ void CBoardConfigurationDialog::Class(void)
 {
 	M_Pointer(mpDialog);
 	M_Pointer(mpRows);
-	U_Int32(miNumRows);
 	M_Embedded(maCombos);
 	U_Unknown(CArrayInt, maiComboSockets);
 	U_Unknown(CArrayInt, maiComboRows);
@@ -175,7 +172,6 @@ void CBoardConfigurationDialog::TickScene(void)
 void CBoardConfigurationDialog::AddSocket(int iSocket)
 {
 	CWindowTheme*	pcTheme;
-	Ptr<CLabel>		pLabel;
 	Ptr<CComboBox>	pCombo;
 	const char*	aszItems[HCP65_NUM_DEVICE_SLOTS];
 	const char*	szName;
@@ -184,6 +180,7 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 	size		uiNumItems;
 	size		i;
 	int			iSelected;
+	int32		iRow;
 
 	szCurrent = mpcMainboard->GetBoardType(iSocket);
 	aszItems[0] = BOARD_CONFIGURATION_EMPTY;
@@ -206,16 +203,6 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 	snprintf(szLabel, sizeof(szLabel), "Socket %d (%dKB)", iSocket, (int)(CHCP65Mainboard::GetSocketSize(iSocket) / 1024));
 	pcTheme = mpDialog->GetLook()->pcTheme;
 
-	if (miNumRows > 0)
-	{
-		AddRowGap();
-	}
-
-	pLabel = OMalloc<CLabel>(mpDialog->GetWindow(), pcTheme->GetFont(), szLabel);
-	pLabel->SetDesiredSize(pLabel->GetRequiredSize().x + pcTheme->GetMetric(TM_DialogLabelGap), -1);
-	pLabel->SetAlignment(CSH_Left, CSV_Center);
-	mpRows->AddComponent(pLabel, 0, miNumRows);
-
 	pCombo = OMalloc<CComboBox>(mpDialog->GetWindow(), pcTheme);
 	for (i = 0; i < uiNumItems; i++)
 	{
@@ -224,13 +211,12 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 	pCombo->Select(iSelected);
 	pCombo->SetAlignment(CSH_Stretch, CSV_Center);
 	pCombo->GetSelectionEvent()->Add(this, &CBoardConfigurationDialog::ShowBreakouts);
-	mpRows->AddComponent(pCombo, 1, miNumRows, 1, 1, 1, 0);
+	iRow = mpRows->AddRow(szLabel, pCombo);
 
 	maCombos.Add(pCombo);
 	maiComboSockets.Add(iSocket);
-	maiComboRows.Add(miNumRows);
+	maiComboRows.Add(iRow);
 	AddBreakouts(iSocket);
-	miNumRows++;
 }
 
 
@@ -312,12 +298,12 @@ void CBoardConfigurationDialog::ShowBreakouts(void)
 		bShown = maiBreakoutsShown.GetValue(i) != 0;
 		if (bWanted && !bShown)
 		{
-			mpRows->AddComponent(maBreakouts.Get(i), 2, maiComboRows.GetValue(i));
+			mpRows->AddPair(maiComboRows.GetValue(i), NULL, maBreakouts.Get(i));
 			bChanged = true;
 		}
 		else if (!bWanted && bShown)
 		{
-			mpRows->RemoveComponent(maBreakouts.Get(i));
+			mpRows->RemovePair(maiComboRows.GetValue(i), maBreakouts.Get(i));
 			bChanged = true;
 		}
 		maiBreakoutsShown.SetValue(i, bWanted ? 1 : 0);
@@ -384,23 +370,6 @@ uint8 CBoardConfigurationDialog::GetBreakouts(int iSocket)
 		}
 	}
 	return BOARD_CONFIGURATION_ALL_BREAKOUTS;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardConfigurationDialog::AddRowGap(void)
-{
-	CWindowTheme*	pcTheme;
-	Ptr<CCanvas>	pGap;
-
-	pcTheme = mpDialog->GetLook()->pcTheme;
-	pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pcTheme->GetColour(TC_DialogBackground)));
-	pGap->SetDesiredSize(1, pcTheme->GetMetric(TM_DialogRowGap));
-	mpRows->AddComponent(pGap, 0, miNumRows);
-	miNumRows++;
 }
 
 
