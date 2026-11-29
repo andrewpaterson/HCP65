@@ -53,7 +53,7 @@ public:
 protected:
 	void		MappingChosen(void);
 	void		Fill(size uiMapping);
-	Ptr<CGridContainer>	MakeFields(Ptr<CWindowTheme> pTheme);
+	Ptr<CForm>			MakeFields(void);
 };
 
 

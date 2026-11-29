@@ -41,7 +41,7 @@ void CSNESMappingDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, Ptr<CWin
 	mpName->SetAlignment(CSH_Stretch, CSV_Center);
 	mpDialog->AddEditor("Name", mpName);
 
-	mpDialog->AddEditor(NULL, MakeFields(pTheme));
+	mpDialog->AddEditor(NULL, MakeFields());
 
 	mpController = OMalloc<CSNESControllerDraw>(pTheme->GetFont(), pTheme);
 	mpCanvas = OMalloc<CCanvas>(mpDialog->GetWindow(), mpController);
@@ -103,55 +103,41 @@ bool CSNESMappingDialog::Load(CObjectReader* pcFile) { return false; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A grid of the buttons' names and their key fields, SNES_MAPPING_COLUMNS
-// to a row.
+// A form of the buttons' names and their key fields, SNES_MAPPING_COLUMNS
+// pairs to a row.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CGridContainer> CSNESMappingDialog::MakeFields(Ptr<CWindowTheme> pTheme)
+Ptr<CForm> CSNESMappingDialog::MakeFields(void)
 {
-	Ptr<CGridContainer>	pGrid;
-	Ptr<CLabel>			pLabel;
+	Ptr<CForm>			pForm;
 	Ptr<CSNESKeyField>	pField;
-	Ptr<CCanvas>		pGap;
 	Ptr<CSNESKeyField>	apFields[HCP65_SNES_KEYS_BUTTONS];
 	int					iButton;
-	int					iColumn;
-	int					iRow;
+	int32				iRow;
 	int					i;
 
-	pGrid = OMalloc<CGridContainer>(mpDialog->GetWindow());
-	pGrid->SetAlignment(CSH_Stretch, CSV_Top);
+	pForm = OMalloc<CForm>(mpDialog->GetWindow(), mpDialog->GetLook());
+	iRow = -1;
 	for (i = 0; i < HCP65_SNES_KEYS_BUTTONS; i++)
 	{
 		iButton = gaiSNESMappingFieldOrder[i];
-		iColumn = (i % SNES_MAPPING_COLUMNS) * 3;
-		iRow = (i / SNES_MAPPING_COLUMNS) * 2;
-		pLabel = OMalloc<CLabel>(mpDialog->GetWindow(), pTheme->GetFont(), CHCP65SNESKeys::GetButtonName(iButton));
-		pLabel->SetDesiredSize(pLabel->GetRequiredSize().x + pTheme->GetMetric(TM_DialogLabelGap), -1);
-		pLabel->SetAlignment(CSH_Left, CSV_Center);
-		pGrid->AddComponent(pLabel, iColumn, iRow);
-		pField = OMalloc<CSNESKeyField>(mpDialog->GetWindow(), pTheme, "");
+		pField = OMalloc<CSNESKeyField>(mpDialog->GetWindow(), mpDialog->GetLook()->pcTheme, "");
 		pField->SetAlignment(CSH_Stretch, CSV_Center);
-		pGrid->AddComponent(pField, iColumn + 1, iRow, 1, 1, 1, 0);
-		apFields[iButton] = pField;
-		if ((i % SNES_MAPPING_COLUMNS) != (SNES_MAPPING_COLUMNS - 1))
-		{
-			pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_DialogBackground)));
-			pGap->SetDesiredSize(pTheme->GetMetric(TM_DialogLabelGap) * 2, 1);
-			pGrid->AddComponent(pGap, iColumn + 2, iRow);
-		}
 		if ((i % SNES_MAPPING_COLUMNS) == 0)
 		{
-			pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_DialogBackground)));
-			pGap->SetDesiredSize(1, pTheme->GetMetric(TM_DialogRowGap));
-			pGrid->AddComponent(pGap, 0, iRow + 1);
+			iRow = pForm->AddRow(CHCP65SNESKeys::GetButtonName(iButton), pField);
 		}
+		else
+		{
+			pForm->AddPair(iRow, CHCP65SNESKeys::GetButtonName(iButton), pField);
+		}
+		apFields[iButton] = pField;
 	}
 	for (i = 0; i < HCP65_SNES_KEYS_BUTTONS; i++)
 	{
 		maFields.Add(apFields[i]);
 	}
-	return pGrid;
+	return pForm;
 }
 
 
