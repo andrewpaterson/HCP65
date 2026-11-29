@@ -563,9 +563,9 @@ I. Files that aren't source
   (LogiCim --decode simulates the HCP65 MPU Address Decode board: CKicadSchemLogicimDecode builds it without laying
   it out, wires it by its netlist, joins series resistors and drives supply-named nets; every part on the path is a
   74 series model, no placeholders. tools/check_decode.py compares memory-map.md's kernel mode and swap tables and
-  registers.md's 13 register rows with it: 22 rows, no differences).  Open: whether the converter itself should join
-  series resistors and drive supply-named nets for every import (TestKicadImporterLib's expected circuits would
-  change); --decode is Linux only.
+  registers.md's 13 register rows with it: 22 rows, no differences).  Settled since: every import joins series
+  resistors (LogiCim's ResistorsPlan.txt, whose step 5 gave the decode the converter's joins) and drives supply-named
+  nets (CKicadSchemLogicimConverter::IsSupplyNet, with CommonLibraries' PowerPlan.txt).  --decode is Linux only.
 
 
 Order
