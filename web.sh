@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the website into site/ and serve it.
+# Build the website (Website/) into Website/site/ and serve it.  Paths below are from Website/.
 #
 #   ./web.sh             build, then serve site/ as plain static files (as the web server will)
 #   ./web.sh live        serve with live reload while editing the pages
@@ -18,7 +18,7 @@
 # set PORT to change it, e.g. PORT=8080 ./web.sh
 
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/Website"
 
 PORT="${PORT:-8000}"
 export NO_MKDOCS_2_WARNING=1

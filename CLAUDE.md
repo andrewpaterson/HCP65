@@ -27,8 +27,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   `Shell/Docs`, `HCP65-Emulator/HCP65Lib/Docs` (the hardware), `HCP65-Emulator/HCP65Emulator/Docs`.  Other
   repositories' projects have theirs (the compiler's in CommonLibraries' CppCompilerLib, the IDE's in HCP65-IDE).
   `Website/docs` keeps only the home page, the overviews and the stylesheet.
-- `Website/` builds the site: `mkdocs.yml`'s `extra.sources` lists every `Docs` folder, `Website/web.sh build`
-  gathers them, runs the generators and checks, then a strict build; `Website/web.sh` builds and serves it.
+- `Website/` builds the site: `mkdocs.yml`'s `extra.sources` lists every `Docs` folder, `web.sh build`
+  gathers them, runs the generators and checks, then a strict build; `web.sh` builds and serves it.
   `Website/Website.sln` is the site as a Visual Studio project.  `Website/DocsPlan.txt` is the plan for the
   documentation.  A new page goes in its project's `Docs` folder and `.vcxproj` (the build checks it is in
   exactly one project); a new `Docs` folder goes in `extra.sources`.
@@ -41,7 +41,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   compiled in a function.  ```` ```{.cpp .no-check} ```` is for one that shows an edit, not an API.
   References resolve against the symbol table `hcp65index` (HCP65-IDE, built in `../build/HCP65IDERelease`) makes
   of the solutions in `mkdocs.yml`'s `extra.solutions`; it is kept in `Website/.symbols` until a repository's HEAD
-  changes (about two minutes to make again), and `Website/web.sh index` remakes it.  `extra.repositories` says
+  changes (about two minutes to make again), and `web.sh index` remakes it.  `extra.repositories` says
   where each repository is on GitHub (`Website/tools/code_references.py`, `symbol_table.py`).
 - 65C64 pages: `opcode-encoding.md` and the instruction tables are generated from the spreadsheet by `web.sh`
   (`Website/tools/instruction_tables.py` writes `X65C64-Proposal/Generated`, as

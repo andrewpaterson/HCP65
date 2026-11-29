@@ -2,18 +2,18 @@
 
 MkDocs (Material theme) site source.  The plan for it is DocsPlan.txt.
 
-    ./web.sh           # build, then serve site/ as static files on http://127.0.0.1:8000
-    ./web.sh live      # live preview while editing the pages
-    ./web.sh build     # build only: copy site/ to the web server
-    ./web.sh rebuild   # clean, then build
-    ./web.sh clean     # remove site/ and .staging/
+    ../web.sh           # build, then serve site/ as static files on http://127.0.0.1:8000
+    ../web.sh live      # live preview while editing the pages
+    ../web.sh build     # build only: copy site/ to the web server
+    ../web.sh rebuild   # clean, then build
+    ../web.sh clean     # remove site/ and .staging/
 
-PORT=8080 ./web.sh uses another port.  web.sh creates the venv if it is missing; to do it by hand:
+PORT=8080 ../web.sh uses another port.  ../web.sh creates the venv if it is missing; to do it by hand:
 
     python3 -m venv .venv
     .venv/bin/pip install mkdocs-material mkdocs-glightbox mkdocs-table-reader-plugin openpyxl
 
-Website.sln / Website.vcxproj is the site as a Visual Studio Makefile project: its build is `bash web.sh build`, and
+Website.sln / Website.vcxproj is the site as a Visual Studio Makefile project: its build is `bash ../web.sh build`, and
 its items are the site's own files.
 
 ## Where the pages come from
@@ -39,7 +39,7 @@ tools/instruction_tables.py, as ../X65C64-Proposal/InstructionTables.yml says.  
 (../DeviceROM/Generated: the boards and each board's registers, which devices.md includes) are made from the boards'
 descriptions by tools/device_tables.py, through the DeviceROM program for a board described by its schematic (built in
 ../../build/DeviceROMRelease, or $DEVICEROM).  web.sh regenerates them all before every build and live preview (the
-commands are in web.sh).
+commands are in ../web.sh).
 
 ## Checks
 
