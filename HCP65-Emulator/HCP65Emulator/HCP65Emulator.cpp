@@ -274,8 +274,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		pFontColours = OMalloc<CFontColours>(pWhite);
 		mpTheme = CJewelTheme::CreateDarkTheme(mpWindow, pFontColours);
 		pBackground->SetColour(mpTheme->GetColour(TC_Panel));
-		msDialogLook.pcTheme = &mpTheme;
-		msDialogLook.pcDimFont = &mpTheme->GetFont();
+		msDialogLook.Init(&mpTheme, &mpTheme->GetFont());
 
 		//The menu bar along the top over the HCP65's screen, which is only a blank canvas so far.
 		mpMenuBar = OMalloc<CMenuBar>(mpWindow, mpTheme);
@@ -346,6 +345,7 @@ void CHCP65EmulatorApp::Class(void)
 	M_Pointer(mpTheme);
 	U_Pointer(msDialogLook.pcTheme);
 	U_Pointer(msDialogLook.pcDimFont);
+	U_Pointer(msDialogLook.pcWatcher);
 	M_Pointer(mpBoardDialog);
 	M_Pointer(mpBoardScene);
 	U_String(mszMachine);
