@@ -115,8 +115,10 @@ uint64 CAsmW65C816FrameCheck::Kept(void)
 //
 // Before the instruction at the program address runs: checks a direct
 // page store (Check), and a jsl (jsr), a cop or brk, or an rtl that calls
-// through a pointer (AsmW65C816IsIndirectCall), starts a call.  Returns
-// its opcode, for AfterStep.
+// through a pointer (AsmW65C816IsIndirectCall), starts a call.  An rtl
+// going where the last call comes back to is that call's return, whatever
+// is above its return address (an argument may happen to be the rtl's own
+// address).  Returns its opcode, for AfterStep.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CAsmW65C816FrameCheck::BeforeStep(void)
@@ -126,6 +128,8 @@ uint8 CAsmW65C816FrameCheck::BeforeStep(void)
 	uint8	uiOpcode;
 	uint8	auiStack[6];
 	size	ui;
+	uint32	uiTo;
+	bool	bReturn;
 
 	uiAddress = mpcFast->GetProgramAddress();
 	uiOpcode = mpcMemory->GetByte(uiAddress);
@@ -146,7 +150,9 @@ uint8 CAsmW65C816FrameCheck::BeforeStep(void)
 		{
 			auiStack[ui] = mpcMemory->GetByte((uint16)(uiS + 1 + ui));
 		}
-		if (AsmW65C816IsIndirectCall(uiAddress, auiStack))
+		uiTo = ((uint32)auiStack[2] << 16) | (uint16)((auiStack[0] | (auiStack[1] << 8)) + 1);
+		bReturn = (masCalls.NumElements() > 0) && (masCalls.Tail()->uiReturnTo == uiTo);
+		if (!bReturn && AsmW65C816IsIndirectCall(uiAddress, auiStack))
 		{
 			//S before its phk, its return address the three bytes it pushed.
 			AddCall((uint16)(uiS + 6), (uint16)(uiS + 4), uiAddress + 1);
