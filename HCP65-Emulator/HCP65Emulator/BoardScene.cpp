@@ -47,15 +47,16 @@
 //tenth of the pixels are clearly wrong.
 #define BOARD_SCENE_MAX_NORMAL_ANGLE	1.3962634f
 
-//Turned from looking straight down on the board (the camera's start) to 30 degrees up from its plane: 60 degrees, taking
-//its back edge away from the eye.
-#define BOARD_SCENE_PITCH			-1.04719755f
+//Looking down on the board from 30 degrees up from its plane, its back edge away from the eye.  The pitch is from looking
+//along the board's plane (the camera's start, as a mesh is y up), so a quarter turn would look straight down.
+#define BOARD_SCENE_PITCH			0.52359878f
 #define BOARD_SCENE_MARGIN			8
 
 //Where each model's mesh is saved, as a scene file of one mesh with the model's name, in millimetres.  It's used for as long
 //as it's at least as new as the model's export.  Nothing else says it's out of date, so delete them when what's done to a
-//model changes.
-#define BOARD_SCENE_MODEL_DIRECTORY	"Output/Models"
+//model changes.  The meshes have been y up since 2026-12-01 (the VRML reader turns KiCad's z up), so the folder was
+//renamed then: the z up ones in Output/Models are no longer read.
+#define BOARD_SCENE_MODEL_DIRECTORY	"Output/ModelsYUp"
 #define BOARD_SCENE_MAINBOARD		0
 #define BOARD_SCENE_PROCESSOR		1
 #define BOARD_SCENE_FIRST_CARD		2
@@ -153,6 +154,32 @@ static int32 BoardSceneUnits(float64 fMillimetres)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The boards are placed in the PCB's axes, z up from the mainboard, as
+// their numbers are; a mesh is y up, as the VRML reader turns KiCad's
+// models with T, (x, y, z) to (x, z, -y).  A matrix M in the PCB's axes is
+// T's inverse times M times T in the mesh's (vectors on the left).
+//
+//////////////////////////////////////////////////////////////////////////
+static void BoardSceneToMeshAxes(SFloat4x4* psMatrix)
+{
+	SFloat4x4	sTurn;
+	SFloat4x4	sBack;
+	SFloat4x4	sHalf;
+
+	sTurn.Identity();
+	sTurn.y.Init(0.0f, 0.0f, -1.0f, 0.0f);
+	sTurn.z.Init(0.0f, 1.0f, 0.0f, 0.0f);
+	sBack.Identity();
+	sBack.y.Init(0.0f, 0.0f, 1.0f, 0.0f);
+	sBack.z.Init(0.0f, -1.0f, 0.0f, 0.0f);
+
+	Float4x4Multiply(&sHalf, &sBack, psMatrix);
+	Float4x4Multiply(psMatrix, &sHalf, &sTurn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme)
@@ -216,6 +243,7 @@ void CBoardSceneDraw::InitScene(void)
 		pSocket = OMalloc<CConnection>();
 		pSocket->mpParent = pBoard;
 		pSocket->msLocalMatrix.pos.Init(0.0f, (float32)(BOARD_SCENE_SLOT_MIDDLE - gasBoardSceneSockets[uiSocket].fFootprintY), (float32)BOARD_SCENE_SEAT, 1.0f);
+		BoardSceneToMeshAxes(&pSocket->msLocalMatrix);
 		mpMainboard->mapConnections.Add(pSocket);
 		maiShown[uiSocket] = -1;
 		mabStackShown[uiSocket] = false;
@@ -920,7 +948,7 @@ void CBoardSceneDraw::FitCamera(void)
 	}
 
 	sMax = pMainboard->msMax;
-	sMax.z = BoardSceneUnits(BOARD_SCENE_SEAT + BOARD_SCENE_TALLEST_CARD);
+	sMax.y = BoardSceneUnits(BOARD_SCENE_SEAT + BOARD_SCENE_TALLEST_CARD);
 	pcCamera = mpFrame->GetCamera();
 	pcCamera->Fit(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT);
 	pcCamera->FitOrbit(&pMainboard->msMin, &sMax, BOARD_SCENE_PITCH, BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT, BOARD_SCENE_MARGIN);
@@ -952,6 +980,7 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 	psLocal->y.Init(0.0f, 0.0f, 1.0f, 0.0f);
 	psLocal->z.Init(0.0f, -1.0f, 0.0f, 0.0f);
 	psLocal->pos.Init((float32)BOARD_SCENE_CARD_X, 0.0f, (float32)gasBoardSceneModels[iModel].fEdgeY, 1.0f);
+	BoardSceneToMeshAxes(psLocal);
 
 	pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(iModel));
 	GiveRenderMesh(iModel);
@@ -968,6 +997,7 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 		pStacked = OMalloc<CConnection>();
 		pStacked->mpParent = pConnection;
 		pStacked->msLocalMatrix.pos.Init(0.0f, 0.0f, (float32)gasBoardSceneModels[iModel].fStackHeight, 1.0f);
+		BoardSceneToMeshAxes(&pStacked->msLocalMatrix);
 
 		pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(iStacked));
 		GiveRenderMesh(iStacked);

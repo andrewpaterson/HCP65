@@ -51,8 +51,8 @@ What the window shows comes from the boards across that thread boundary, under e
 - The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) changes the boards in the sockets, over a
   turning 3D picture of the Small Mainboard with the chosen boards standing in it ([`CBoardSceneDraw`]).  The
   models are KiCad's VRML exports, which take seconds to read, so each is read on one of four loader threads when
-  first wanted and cached as a scene file in `Output/Models`; the dialog answers meanwhile.  OK writes the
-  description and resets the HCP65.
+  first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as every mesh is); the dialog answers
+  meanwhile.  OK writes the description and resets the HCP65.
 
 The window redraws only what changed; `HCP65_EMULATOR_VERIFY_REDRAW` checks each partial paint against a whole one.
 `HCP65_EMULATOR_TRACE` prints how far the HCP65 has got each second, and `HCP65_EMULATOR_SECONDS` closes the window
