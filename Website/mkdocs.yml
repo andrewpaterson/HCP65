@@ -95,6 +95,8 @@ nav:
       - Supported C++: compiler/language.md
       - Inside the Compiler: compiler/inside.md
       - Intermediate Representation: compiler/ir.md
+      - Optimiser: compiler/optimiser.md
+      - Peephole Passes: compiler/peephole.md
       - W65C816 Code: compiler/w65c816.md
       - 65C64 Code: compiler/65c64.md
       - W65C816 Assembler: compiler/assembler-w65c816.md
