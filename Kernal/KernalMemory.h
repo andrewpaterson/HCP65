@@ -20,7 +20,9 @@
 #define KERNAL_MAIN_MEMORY_BANK		0x20		//Kernel mode reaches main memory from here ($200000).
 #define KERNAL_NUM_BANKS			256
 #define KERNAL_NUM_TABLE_BANKS		4			//The maths tables boot.exe loads (UserMathTables.asm: MathMult 128KB, then
-#define KERNAL_TABLES_USER_BANK		0x40		//INVERT's upper half 128KB), in every process at $400000.
+												//INVERT's upper half 128KB).  Physically they are the first four free
+												//banks of main memory (KernalInitMainMemory: $40-$43 with one board);
+#define KERNAL_TABLES_USER_BANK		0xFB		//a process sees them at $FB0000-$FEFFFF, above its heap (a different number).
 #define KERNAL_BANK_SIZE			0x10000
 
 #define KERNAL_MEMORY_CHANNEL		0x108000	//Device 1's registers (written directly, not decoded).

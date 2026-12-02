@@ -13,7 +13,7 @@
 #define HCP65_OS_SIZE				(HCP65_OS_CODE_END - HCP65_OS_START)
 #define HCP65_RAM_END				0x07FC00	//MPU RAM below the remap table: the kernal's code, data and bss.
 #define HCP65_OS_PATH				"\\OS\\OS.SYS"
-#define HCP65_TABLES_START			0x400000	//The maths tables in main memory (boot.exe loads them: UserMathTables.asm).
+#define HCP65_TABLES_START			0x400000	//The maths tables in main memory, physically (boot.exe loads them: UserMathTables.asm; a process sees them at $FB0000).
 #define HCP65_TABLES_END			0x440000	//MULT, then INVERT's upper half (HCP65User.h's KERNAL_MATH_...).
 #define HCP65_MATH_MULT_SIZE		0x20000
 #define HCP65_MATH_INVERT_SIZE		0x40000		//INVERT.BIN on the card: all of it.

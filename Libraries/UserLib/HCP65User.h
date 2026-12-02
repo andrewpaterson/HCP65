@@ -26,12 +26,14 @@
 //Garth Wilson's maths tables, in main memory where every process has them (UserMathTables.asm).  The start up program
 //(the one \OS\STARTUP.TXT names) loads them from the SD card before it runs anything built with them (a program
 //without MathTables="false"): all of MULT, and the upper half of INVERT (the reciprocals of $8000 to $FFFF, the soft float's); the file has all of it.
+//The addresses are a process's, the top of its banks below its own bank $FF; physically the tables are main memory's
+//first four free banks ($400000 to $43FFFF with one Memory Board), which the kernal maps there in every process.
 #define KERNAL_MATH_MULT_PATH		"\\OS\\Math\\MULT.BIN"
-#define KERNAL_MATH_MULT_ADDRESS	0x400000
+#define KERNAL_MATH_MULT_ADDRESS	0xFB0000
 #define KERNAL_MATH_MULT_SIZE		0x20000
 #define KERNAL_MATH_INVERT_PATH		"\\OS\\Math\\INVERT.BIN"
 #define KERNAL_MATH_INVERT_OFFSET	0x20000		//Where the upper half starts in the file.
-#define KERNAL_MATH_INVERT_ADDRESS	0x420000
+#define KERNAL_MATH_INVERT_ADDRESS	0xFD0000
 #define KERNAL_MATH_INVERT_SIZE		0x20000
 
 
@@ -92,13 +94,13 @@ struct SKernalMemoryInfo
 extern "C" uint16	KernalMemoryInfo(SKernalMemoryInfo* psInfo);
 
 //The program's heap: banks of main memory the kernal maps into it as it asks for them, from KERNAL_HEAP_START up to
-//KERNAL_HEAP_END but the maths tables' (KERNAL_MATH_MULT_ADDRESS to KERNAL_MATH_INVERT_ADDRESS +
+//KERNAL_HEAP_END, where the maths tables start (KERNAL_MATH_MULT_ADDRESS to KERNAL_MATH_INVERT_ADDRESS +
 //KERNAL_MATH_INVERT_SIZE).  The kernal says so in the block at KERNAL_HEAP_INFO_ADDRESS, which Libc65 reads; the
 //banks of the program's UserHeapSize are already mapped when it starts.
 #define KERNAL_HEAP_INFO_ADDRESS	0xFF0300
 #define KERNAL_HEAP_MARKER			0x50414548		//"HEAP": the heap's banks are mapped as the program asks for them.
 #define KERNAL_HEAP_START			0x200000
-#define KERNAL_HEAP_END				0xFF0000		//Bank $FF is the program's, where this block is.
+#define KERNAL_HEAP_END				0xFB0000		//The maths tables, $FB to $FE, then bank $FF, the program's, where this block is.
 #define KERNAL_HEAP_BANK_SIZE		0x10000
 
 struct SKernalHeapInfo

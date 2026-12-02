@@ -13,6 +13,7 @@
 #define BOOT_MEMORY		400		//The exit code when a heap bank call didn't do what it should, plus which.
 #define BOOT_BANKS		0x300000	//Where it maps banks of its heap.
 #define BOOT_MORE_BANKS	0x500000	//Where it maps the rest of main memory's free banks.
+#define BOOT_OLD_TABLES	0x400000	//Where the maths tables were in a process before they went to $FB0000: heap now.
 #define BOOT_STACK		0xB0C3	//The argument it runs itself with as a child whose stack grows too far (BootOverflow).
 #define BOOT_NULL		0xB0C4	//The argument of a child that writes through a NULL pointer.
 #define BOOT_CANARIES	500		//The exit code when such a child wasn't ended as it should be, plus which.
@@ -162,14 +163,16 @@ uint16 BootFreeBanks(void)
 //
 // Checks the heap's block and the map and unmap banks calls: banks are
 // mapped and given back, all or none, never main memory's last free one,
-// and only the heap's.  0 if they do what they should, or which check
-// failed.  It gives back all it mapped.
+// and only the heap's, and the maths tables are where a process sees
+// them.  0 if they do what they should, or which check failed.  It gives
+// back all it mapped.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 BootCheckMemory(void)
 {
 	SKernalHeapInfo*	psHeap;
 	volatile uint8*		puiBank;
+	volatile uint16*	puiTable;
 	uint16				uiFree;
 
 	psHeap = (SKernalHeapInfo*)KERNAL_HEAP_INFO_ADDRESS;
@@ -202,9 +205,10 @@ uint16 BootCheckMemory(void)
 		return 5;
 	}
 
-	//Not the heap's: the tables', part way into a bank, below or past the heap, or no banks.
+	//Not the heap's: the tables', the bank above them (the program's own $FF), part way into a bank, below the heap, the
+	//heap's last bank and the tables' first, or no banks.
 	if ((KernalMapBanks((void*)KERNAL_MATH_INVERT_ADDRESS, 1) != KERNAL_RESULT_BAD_ADDRESS) ||
-		(KernalMapBanks((void*)(KERNAL_MATH_MULT_ADDRESS - KERNAL_HEAP_BANK_SIZE), 2) != KERNAL_RESULT_BAD_ADDRESS) ||
+		(KernalMapBanks((void*)(KERNAL_MATH_INVERT_ADDRESS + KERNAL_MATH_INVERT_SIZE), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(BOOT_BANKS + 0x100), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(KERNAL_HEAP_START - KERNAL_HEAP_BANK_SIZE), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(KERNAL_HEAP_END - KERNAL_HEAP_BANK_SIZE), 2) != KERNAL_RESULT_BAD_ADDRESS) ||
@@ -237,6 +241,26 @@ uint16 BootCheckMemory(void)
 	if ((KernalUnmapBanks((void*)BOOT_BANKS, 3) != KERNAL_RESULT_SUCCESS) || (BootFreeBanks() != uiFree))
 	{
 		return 11;
+	}
+
+	//The maths tables are at the top of the program's banks: MathMult's word for 3 * 5 is 15.
+	puiTable = (volatile uint16*)KERNAL_MATH_MULT_ADDRESS;
+	if (puiTable[(3 << 8) | 5] != 15)
+	{
+		return 12;
+	}
+
+	//$400000, where they were, is heap and not mapped: mapping it takes a free bank, and writing it leaves the tables.
+	if ((KernalMapBanks((void*)BOOT_OLD_TABLES, 1) != KERNAL_RESULT_SUCCESS) || (BootFreeBanks() != uiFree - 1))
+	{
+		return 13;
+	}
+	puiBank = (volatile uint8*)BOOT_OLD_TABLES;
+	puiBank[((3 << 8) | 5) * 2] = 0x42;
+	if ((puiBank[((3 << 8) | 5) * 2] != 0x42) || (puiTable[(3 << 8) | 5] != 15) ||
+		(KernalUnmapBanks((void*)BOOT_OLD_TABLES, 1) != KERNAL_RESULT_SUCCESS) || (BootFreeBanks() != uiFree))
+	{
+		return 14;
 	}
 	return 0;
 }

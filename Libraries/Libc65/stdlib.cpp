@@ -80,7 +80,7 @@ static void HeapRange(uint32_t* puiStart, uint32_t* puiEnd)
 #define HEAP_INFO_START			(*(volatile uint32_t*)0x00FF0308)
 #define HEAP_INFO_END			(*(volatile uint32_t*)0x00FF030C)
 #define HEAP_MARKER				0x50414548
-#define HEAP_TABLES_START		0x400000
+#define HEAP_TABLES_START		0xFB0000		//A process's address (HCP65User.h's KERNAL_MATH_MULT_ADDRESS); the kernal's heap ends there.
 #define HEAP_TABLES_SIZE		0x40000
 #define HEAP_CALL_MAP_BANKS		5
 #define HEAP_CALL_UNMAP_BANKS	6
