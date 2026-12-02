@@ -101,6 +101,12 @@
 #define TEST_HCP65_EXCEPTIONS_PATH	"\\excepts.exe"
 #define TEST_HCP65_EXCEPTIONS_EXIT	77		//ExceptionsTest.cpp's terminate handler's.
 #define TEST_HCP65_EXCEPTIONS_DEBUG	TEST_HCP65_OUTPUT _FS_ "excepts.debug"	//TestKernalPutExe's.
+#define TEST_HCP65_LARGE_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LargeCard.img"
+#define TEST_HCP65_LARGE_PROGRAM	"Programs" _FS_ "LargeTest" _FS_ "LargeTest.vcxproj"
+#define TEST_HCP65_LARGE_PATH		"\\large.exe"
+#define TEST_HCP65_LARGE_MISSING	"\\missing.exe"	//Not on the card: the boot fails just as it would start loading.
+#define TEST_HCP65_LARGE_HEAP		0x10000		//LargeTest.cpp's LARGE_HEAP_SIZE.
+#define TEST_HCP65_LARGE_STEP		100000		//Cycles a run, to see when the program starts.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -156,6 +162,8 @@
 #define TEST_HCP65_VIDEO_MACHINE	TEST_HCP65_MACHINES _FS_ "Video.xml"
 #define TEST_HCP65_EXCEPTIONS_MACHINE	TEST_HCP65_MACHINES _FS_ "Exceptions.xml"
 #define TEST_HCP65_NO_MEMORY_MACHINE	TEST_HCP65_MACHINES _FS_ "NoMainMemory.xml"
+#define TEST_HCP65_LARGE_MACHINE	TEST_HCP65_MACHINES _FS_ "Large.xml"
+#define TEST_HCP65_LARGE_SD_SOCKET	3
 #define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
 #define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
 #define TEST_HCP65_SD_SOCKET		4
@@ -195,10 +203,11 @@
 #define TEST_KERNAL_STATE_OS_STARTED		11
 #define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
+#define TEST_KERNAL_PROCESS_NOT_FOUND		1
 #define TEST_KERNAL_PROCESS_EXITED			5
 #define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
 #define TEST_HCP65_MISPLACED_CARD		TEST_HCP65_OUTPUT _FS_ "Misplaced.img"	//The card with a misplaced modplay.exe.
-#define TEST_HCP65_MISPLACED_AT			0x200000	//In the heap's banks.
+#define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
 #define TEST_KERNAL_FAT32					3
 
 
@@ -1402,7 +1411,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	acExpected.Kill();
 	acPlayed.Kill();
 
-	//Booted again with a card whose modplay.exe has its code in the heap's banks: the kernal
+	//Booted again with a card whose modplay.exe has its code in the maths tables' banks: the kernal
 	//refuses to load it (KERNAL_PROCESS_BAD_ADDRESS) and boottest.exe exits with 100 and why.  The card is a copy.
 	acMisplaced.Init();
 	AssertTrue(TestKernalMakeMisplacedExe(TEST_HCP65_MISPLACED_AT, &acMisplaced));
@@ -2560,6 +2569,111 @@ void TestHCP65KernalExceptions(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Boots the Large machine with szStartUp in the card's STARTUP.TXT, and
+// runs it until the start up has finished (the kernal stops when it
+// fails, so a missing program stops it).  The cycles to when the start
+// up program started go in *puiStarted (to when the start up finished if
+// it never did), and its status in *psStatus.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65DebugPort*	pcPort;
+	SDebugProcess		sProcess;
+	EDebugProcessEvent	eEvent;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	int					i;
+
+	TestKernalSetStartUp(TEST_HCP65_LARGE_CARD_IMAGE, szStartUp, 0, &uiStatus);
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LARGE_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return false;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	pcPort = cHCP65.GetDebugPort();
+	TestKernalStart(&cHCP65, psKernal);
+	puiRAM = cHCP65.GetMPURAM();
+	*puiStarted = 0;
+	for (i = 0; i < (int)(TEST_HCP65_MAX_RUNS * (TEST_HCP65_RUN_CYCLES / TEST_HCP65_LARGE_STEP)); i++)
+	{
+		cHCP65.Run(TEST_HCP65_LARGE_STEP);
+		while ((*puiStarted == 0) && pcPort->TakeEvent(&eEvent, &sProcess))
+		{
+			if (eEvent == DPE_Started)
+			{
+				*puiStarted = cHCP65.NumCycles();
+			}
+		}
+		TestKernalReadStatus(puiRAM, uiStatus, psStatus);
+		if (TestKernalIsDone(psStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	if (*puiStarted == 0)
+	{
+		*puiStarted = cHCP65.NumCycles();
+	}
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A program of about 5MB (Programs/LargeTest), more than the 2MB code
+// area the kernal had before its code and data could go anywhere below
+// the maths tables, run by the kernal from Output/LargeCard.img as
+// \large.exe on the Large machine (three Memory Boards).  It checks itself
+// (its blocks, past bank $40, add up; its heap starts at the bank after
+// it; it can't map its own code; it allocates 4MB) and exits with 0.  The
+// time its load took is printed: the cycles to its start less those of a
+// boot whose start up program isn't on the card.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLarge(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	uint64				uiMissing;
+	uint64				uiStarted;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LARGE_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LARGE_CARD_IMAGE, TEST_HCP65_LARGE_PATH, TEST_HCP65_LARGE_PROGRAM, NULL, TEST_HCP65_LARGE_HEAP, false))
+	{
+		return;
+	}
+
+	//A boot that stops where the load would start, then large.exe's.
+	if (!TestKernalBootLarge(psKernal, TEST_HCP65_LARGE_MISSING, &uiMissing, &sStatus))
+	{
+		return;
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_FAILED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_NOT_FOUND, sStatus.uiBootResult);
+	if (!TestKernalBootLarge(psKernal, TEST_HCP65_LARGE_PATH, &uiStarted, &sStatus))
+	{
+		return;
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertTrue(uiStarted > uiMissing);
+	printf("large.exe loaded in about %u cycles (%.2f s at 25MHz)\n", (unsigned int)(uiStarted - uiMissing), (double)(uiStarted - uiMissing) / 25000000.0);
+	fflush(stdout);
 }
 
 
@@ -3851,6 +3965,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Walk"))
 		{
 			TestHCP65KernalWalk(&sKernal);
+		}
+		if (TestKernalRuns("Large"))
+		{
+			TestHCP65KernalLarge(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

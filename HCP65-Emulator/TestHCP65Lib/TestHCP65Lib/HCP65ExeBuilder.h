@@ -8,7 +8,7 @@
 
 #define HCP65_EXE_ENTRY_SYMBOL		"UserStart"
 #define HCP65_EXE_HEAP_SIZE_SYMBOL	"UserHeapSize"
-#define HCP65_EXE_CODE_LIMIT		0x200000		//Code and data are in banks 1 to $1F.
+#define HCP65_EXE_CODE_LIMIT		0xFB0000		//Code and data are anywhere from bank 1 up to the maths tables (HCP65User.h's KERNAL_HEAP_END).
 #define HCP65_EXE_DEFAULT_HEAP		0x20000
 
 

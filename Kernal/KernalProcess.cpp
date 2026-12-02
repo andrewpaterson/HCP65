@@ -466,10 +466,11 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether uiSize bytes from uiAt are where a process's own code and data
-// may go: in bank 1 up to KERNAL_HEAP_LOWEST_START (bank 0 is its direct
-// page and stack).
-// The linker's -limit should catch a program that grew too big; this
-// stops one that wasn't linked with it from being loaded over its heap.
+// may go: from bank 1 up to the maths tables (KERNAL_HEAP_END, $FB0000;
+// bank 0 is its direct page and stack).  Its heap goes after them, so a
+// section can't be in it.  The linker's -limit should catch a program
+// that grew too big; this stops one that wasn't linked with it from being
+// loaded over the tables or its own bank $FF.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
@@ -478,7 +479,7 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 	{
 		return true;
 	}
-	if ((uiAt >= KERNAL_HEAP_LOWEST_START) || (uiSize > KERNAL_HEAP_LOWEST_START - uiAt))
+	if ((uiAt >= KERNAL_HEAP_END) || (uiSize > KERNAL_HEAP_END - uiAt))
 	{
 		return false;
 	}
@@ -498,8 +499,9 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 // or at $200000 (KERNAL_HEAP_LOWEST_START) if that is higher.  Every
 // section must be where the process's code and data may go
 // (KernalIsProcessSection), or nothing is mapped and it is
-// KERNAL_PROCESS_BAD_ADDRESS.  Puts the interrupt frame RTI starts it with
-// on its stack.
+// KERNAL_PROCESS_BAD_ADDRESS; a UserHeapSize that doesn't fit between the
+// program and the tables is KERNAL_PROCESS_NO_MEMORY.  Puts the interrupt
+// frame RTI starts it with on its stack.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess)
@@ -592,11 +594,16 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 	}
 	gauiKernalHeapBanks[uiProcess - KERNAL_LAST_PROCESS_ID] = (uint8)(uiHeapStart >> 16);
 
+	//UserHeapSize must fit between the program and the tables, as main memory must hold it (KernalMapRange).
 	uiMemorySize = 0;
 	iSymbol = pcObject->FindSymbol(KERNAL_PROCESS_HEAP_SYMBOL);
 	if (iSymbol >= 0)
 	{
 		uiMemorySize = (uint32)pcObject->GetSymbol((size)iSymbol)->iValue;
+		if (uiMemorySize > KERNAL_HEAP_END - uiHeapStart)
+		{
+			return KERNAL_PROCESS_NO_MEMORY;
+		}
 		if (uiMemorySize != 0)
 		{
 			uiMemorySize += uiHeapStart;
