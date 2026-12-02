@@ -302,7 +302,8 @@ are left for memory boards; no more than four boards with windows are expected. 
 Board's DMA must reach, and where a driver keeps what is too big for MPU RAM: the Video Board's
 driver's font) takes banks from the top of main memory down as it needs them, while processes are
 given theirs from the bottom up; one bank is always kept free for the heap.  With one board the
-tables are banks `$40`–`$43`, the heap starts at `$7F` and processes have `$44` up.
+tables are banks `$40`–`$43` (each process sees them at `$FB0000`), the heap starts at `$7F` and processes
+have `$44` up.
 [Memory Management](memory.md) has the rest.  Without a memory board the kernel stops once it has
 scanned the devices: the SD Card Board has nothing to read into.
 

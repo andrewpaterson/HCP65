@@ -97,7 +97,7 @@ registers and interrupts on.
 ### Loading an executable
 
 An executable is an Assembler65Lib object ([`CAsm65Object`]) whose sections are all placed, with a `UserStart`
-symbol and, optionally, `UserHeapSize` (what to map at `$200000` before it starts).  The user chose this on
+symbol and, optionally, `UserHeapSize` (what to map at the heap's start before it starts).  The user chose this on
 2026-10-31: the linker's output needed no new format.  [`KernalLoadExecutable`] reads it as a stream: the chunk
 file reads through a [`CFatAbstractFile`] over the open file, and [`CAsm65Object::SetSkipSectionBytes`] leaves the
 sections' bytes in the file.  Once the banks are mapped, [`KernalReadToUser`] reads each section straight from the
@@ -105,8 +105,21 @@ card into the process's banks, a bank's worth at a time.  An executable can be m
 heap (modplay.exe was 756,363 bytes on 2026-11-22); the first loader read the whole file into the heap, and a 726KB
 modplay.exe ran the kernal out of it (2026-10-31).
 
-Every section is checked before anything is mapped ([`KernalIsProcessSection`]): code and data go in banks 1 to
-`$1F`, so a program linked without `-limit` can't be loaded over its stack or heap (`KERNAL_RESULT_BAD_ADDRESS`).
+Every section is checked before anything is mapped ([`KernalIsProcessSection`]): code and data go anywhere from
+bank 1 up to the maths tables at `$FB0000`, so a program linked without `-limit` can't be loaded over its stack,
+the tables or its bank `$FF` (`KERNAL_RESULT_BAD_ADDRESS`).  The heap starts at the first bank after the highest
+section, or at `$200000` if that is higher, and the loader keeps that bank for each process, so the map and unmap
+calls still refuse a bank of the program's own code.
+
+Until 2026-12-02 code and data stopped at `$200000`, where the heap started, and a process saw the tables at
+`$400000`: 2MB for code and data, where the whole TestBaseLib is about 3MB.  Nothing in the hardware set that: every
+bank of a user mode address goes through the process's page of the remap table.  So the tables moved to the top of a
+process's banks, `$FB`–`$FE` (physically they are still main memory's first four free banks), and code grows up from
+bank 1 with the heap after it, nothing in the way (the user, 2026-12-02, HCP65-IDE's TestBaseLibOnHCP65Plan.txt A1-A3).
+The heap starts at `$200000` for a program smaller than 2MB, as it always did, so no program's heap moved.  Each
+program's link still has its own `Limit` (the programs the kernal loads keep `0x200000`, a check that they haven't
+grown by accident).  The first big program, TestHCP65Lib's Large test (4.9MB), loads in about 179M cycles, 7.2 s at
+25MHz (2026-12-03): the loader reads the card a bank at a time.
 
 [`KernalMapBank`] gives the lowest free physical bank and doesn't clear it: a program's start up clears its own
 bss.  Clearing every 64KB bank cost about 20M cycles of modplay's start up (88M to 68M to sound on, 2026-11-06,
@@ -202,7 +215,7 @@ Claude's choice on 2026-10-31; the user hasn't ruled on it.
 - What a board must reach goes in the main memory heap ([`KernalMainMalloc`]), a [`CBankMallocator`] that takes
   banks from the top of main memory down while processes take theirs from the bottom up.  One free bank is never
   given to a process, so the heap can always grow by one.
-- The maths tables are four banks mapped at `$400000` in every process wherever they physically are, so a program's
+- The maths tables are four banks mapped at `$FB0000` in every process wherever they physically are, so a program's
   runtime reads them at a fixed address ([`UserLib/UserMathTables.asm`]).
 
 ## The screen and sprites
@@ -261,6 +274,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - The kernal links only the system allocator, not BaseLib's global memory: about 24KB (2026-10-31).
 - No floats in the kernal: a build error since 2026-11-06.  The kernal and the boot loader are built without the
   maths tables, which the start up program loads (the user, 2026-11-06).
+- A process sees the maths tables at `$FB`–`$FE`, its code and data go anywhere below them, and its heap starts at
+  `$20` or after the program if that is higher (the user, 2026-12-02: "user programs can map those banks to
+  `$FB`-`$FE`"; HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).
 - Executables are read straight from the card into the process's banks, not into the kernal's heap (2026-10-31):
   an executable can be bigger than the heap.
 - Process banks aren't cleared; the emulator's fill mode shows memory nothing wrote instead, done by the emulator

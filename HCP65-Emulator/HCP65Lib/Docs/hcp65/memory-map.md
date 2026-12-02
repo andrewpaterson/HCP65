@@ -122,9 +122,9 @@ A program's banks, as it sees them:
 | Banks | What |
 |---|---|
 | `$00` | Its bank 0: the stack, the direct page and the canaries (above) |
-| `$01`–`$1F` | Its code and data, put there by the kernel from its executable |
-| `$20`–`$3F`, `$44`–`$FE` | Its heap, mapped as it asks for it |
-| `$40`–`$43` | The maths tables, when it is built with them |
+| `$01` up | Its code and data, put there by the kernel from its executable |
+| From `$20`, or the bank after its code and data, to `$FA` | Its heap, mapped as it asks for it |
+| `$FB`–`$FE` | The maths tables, when it is built with them |
 | `$FF` | The heap block, at `$FF0300` |
 
 The heap block ([`SKernalHeapInfo`] in `HCP65User.h`) says where the heap is: the end of what was

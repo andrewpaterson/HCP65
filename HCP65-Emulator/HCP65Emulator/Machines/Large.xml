@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Large machine, for programs that need the memory: the Small Mainboard with the SD Card Board, the UART Board, -->
+<!-- the Video Board and three Memory Boards, 12MB of main memory (the Video Board gets window 0, the Memory Boards 1 -->
+<!-- to 3).  No PS2 Board: the six sockets are full.  TestHCP65KernalLarge runs on the same machine; this one boots its -->
+<!-- card, whose start up program is large.exe (4.9MB).  A run configuration gives its own card with --card.  Files -->
+<!-- are relative to this one. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="0" File="../../TestHCP65Lib/TestHCP65Lib/Output/LargeCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Memory Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

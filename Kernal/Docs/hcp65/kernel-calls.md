@@ -69,7 +69,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | `KERNAL_RESULT_NO_ENTRY` | 4 | An executable without `UserStart` |
 | `KERNAL_RESULT_EXITED` | 5 | [`KernalExecute`]: the program ran and exited |
 | `KERNAL_RESULT_NO_PROCESS` | 6 | [`KernalExecute`]: all four process IDs are in use |
-| `KERNAL_RESULT_BAD_ADDRESS` | 7 | Memory the program hasn't, or an executable with code where its stack or heap goes |
+| `KERNAL_RESULT_BAD_ADDRESS` | 7 | Memory the program hasn't, or an executable with code in bank 0 or the maths tables' banks |
 | `KERNAL_RESULT_END` | 8 | [`KernalDirectoryEntry`]: there are no more entries |
 | `KERNAL_RESULT_STACK_OVERFLOW` | 9 | [`KernalExecute`]: the program's stack grew past its room |
 | `KERNAL_RESULT_NULL_WRITE` | 10 | [`KernalExecute`]: the program wrote through a NULL pointer |

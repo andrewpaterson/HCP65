@@ -130,6 +130,9 @@
     <None Include="Machines\AnyMainboard.xml">
       <Filter>Machines</Filter>
     </None>
+    <None Include="Machines\Large.xml">
+      <Filter>Machines</Filter>
+    </None>
     <None Include="Machines\LCD.xml">
       <Filter>Machines</Filter>
     </None>

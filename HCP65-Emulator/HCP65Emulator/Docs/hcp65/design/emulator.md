@@ -28,7 +28,8 @@ window.  Each platform has a small `main` that makes the native factories and ca
 [`HCP65Emulator/HCP65EmulatorRef.cpp`] (the reference screen, no sound).
 
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
-description; `Machines/SmallMainboard.xml` without it), `--card` (an image for the first SD Card Board's socket 0)
+description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
+Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0)
 and `--fill-memory` ([`CHCP65::SetMemoryFill`]).  It loads the boot loader's ROM from TestHCP65Lib's
 `Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
 copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets it start without one.
@@ -112,7 +113,8 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs f
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are Boot, UART, VIA, PS2, Shell, Console, Blitter, LCD, Video, NoMainMemory, Exceptions and Walk;
+The kernal tests are Boot, UART, VIA, PS2, Shell, Console, Blitter, LCD, Video, NoMainMemory, Exceptions, Walk and
+Large;
 `TEST_HCP65_KERNAL_ONLY=<name>` runs one of them.  What they write to `Output` is what the emulator boots
 (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the suite is run before
 either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of the test folder

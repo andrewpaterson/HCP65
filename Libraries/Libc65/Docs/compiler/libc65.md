@@ -48,12 +48,13 @@ and a bank goes back when its last block is freed, but one empty bank is kept fo
 What doesn't fit a bank (from [`malloc32`], or [`malloc`]'s largest sizes) takes whole adjacent banks
 from the top, rounded up to 64KB.  [`free`] and [`realloc`] take either kind.
 
-A program the HCP65 kernal runs has its heap from `0020:0000` to `00FE:FFFF`, but the maths tables'
-banks at `0040:0000`.  The kernal maps a bank of it into the program when [`malloc`] first needs it,
-and takes it back when it empties, so a program has only the memory it is using, up to all that is
-free; [`malloc`] returns NULL when main memory runs out.  Only taking or giving back a bank calls the
-kernal: the other allocations are as fast as anywhere else.  The `UserHeapSize` symbol is how much
-of the heap is mapped before the program starts, if it wants it there from the start.
+A program the HCP65 kernal runs has its heap from `0020:0000`, or from the bank after the program if
+it is bigger, up to `00FA:FFFF`, below the maths tables' banks at `00FB:0000`.  The kernal maps a
+bank of it into the program when [`malloc`] first needs it, and takes it back when it empties, so a
+program has only the memory it is using, up to all that is free; [`malloc`] returns NULL when main
+memory runs out.  Only taking or giving back a bank calls the kernal: the other allocations are as
+fast as anywhere else.  The `UserHeapSize` symbol is how much of the heap is mapped before the program
+starts, if it wants it there from the start.
 
 ## Input and output
 

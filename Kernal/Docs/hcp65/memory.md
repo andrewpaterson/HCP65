@@ -23,7 +23,8 @@ The kernel keeps a count of the banks for processes and of those free, and the l
 giving a bank out doesn't search the table.  Processes are given banks from the bottom of main
 memory up, the lowest free first; the kernel's heap takes them from the top down.  With one Memory
 Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the kernel's heap starts at
-`$7F`, and processes have the banks from `$44` up.
+`$7F`, and processes have the banks from `$44` up.  Those are physical banks: a process sees the tables
+at `$FB0000` whichever they are.
 
 **One bank is always kept free.**  No process is given main memory's last free bank: the kernel's
 heap may need it.  A mapping that would take it fails with `KERNAL_RESULT_NO_MEMORY`.
@@ -54,14 +55,17 @@ Each process sees its own 16MB: in user mode every bank of an address is looked 
 | Banks | What it is given |
 |---|---|
 | `$00` | A bank of its own: its stack, its direct page, the kernel's vectors and two canaries ([A process's bank 0](memory-map.md#a-processs-bank-0)) |
-| `$01`–`$1F` | The banks its code and data are in, at the addresses they were linked at |
-| `$20`–`$3F`, `$44`–`$FE` | Its heap, as it asks for it, and `UserHeapSize` of it at once if the program has that symbol |
-| `$40`–`$43` | The maths tables: the same physical banks in every process |
+| `$01` up | The banks its code and data are in, at the addresses they were linked at |
+| From `$20`, or the bank after its code and data if that is higher, to `$FA` | Its heap, as it asks for it, and `UserHeapSize` of it at once if the program has that symbol |
+| `$FB`–`$FE` | The maths tables: the same physical banks in every process |
 | `$FF` | A bank of its own, with the heap block at `$FF0300` |
 
 The kernel reads the executable's sections straight from the SD card into the process's banks.  A
-section anywhere else (in bank 0, or from `$200000`) is refused, `KERNAL_RESULT_BAD_ADDRESS`, before
-anything is mapped: the linker's `-limit` normally stops a program that big being made at all.
+section anywhere else (in bank 0, or from `$FB0000`, the tables') is refused, `KERNAL_RESULT_BAD_ADDRESS`,
+before anything is mapped: the linker's `-limit` normally stops a program that big being made at all.
+The heap starts at the first bank after the highest section, or at `$200000` if that is higher, so most
+programs' heaps start where they always did; the heap block says where.  A program whose code and data
+leave no room before the tables for its `UserHeapSize` is `KERNAL_RESULT_NO_MEMORY`.
 Banks aren't cleared before a process has them; a program's start up clears its own `bss`.
 
 ### The heap
@@ -91,7 +95,7 @@ whole heap there from the start.
 `KernalMapBanks(bank, count)` gives the program `count` banks of its heap from `bank`, the address
 of the first one's first byte:
 
-- every bank must be the heap's: from `$200000` to `$FEFFFF` but the tables', or the call is
+- every bank must be the heap's: from its first bank (the heap block's start) to `$FAFFFF`, or the call is
   `KERNAL_RESULT_BAD_ADDRESS`;
 - it maps all of them or none: if that would leave main memory with no free bank,
   `KERNAL_RESULT_NO_MEMORY`, and nothing changes;
