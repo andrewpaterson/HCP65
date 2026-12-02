@@ -34,7 +34,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   exactly one project); a new `Docs` folder goes in `extra.sources`.
 - Name code in a page with a reference: [`CTextArea`], [`CTextArea::ReplaceRanges`], [`CShape::Init(int)`] or
   [`BaseLib/Chars.h`].  The site build links it to its line on GitHub and fails on one that names nothing; a plain
-  `CTextArea` naming a real class is a warning.  A span that isn't C++ but looks it is written `#!text abs`.
+  `CTextArea` naming a real class is a warning.  A span that isn't C++ but looks it is written `#!text abs`.  A macro
+  (a `#define` constant) is never a reference, as the symbol table has no macros: write it plain, `MESH_UNWRAP_PAGE`.
 - A ```` ```cpp ```` block in a page compiles (the site build checks it, `hcp65index -examples`, as the project the
   page is an item of compiles): a hidden comment under the page's title, `<!-- cpp`, then the `#include`s and the
   declarations its examples use without declaring, then `-->`, goes before each block; a block of statements is
