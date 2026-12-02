@@ -26,6 +26,9 @@ uint16	guiB = 200;
 uint32	guiProduct;
 uint8*	gpuiNull = NULL;
 
+//The linker's: the end of the program.
+extern "C" char	_end;
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -161,6 +164,21 @@ uint16 BootFreeBanks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where the kernal should start the heap: the first bank after the
+// program (the linker's _end), but not below KERNAL_HEAP_LOWEST_START.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 BootHeapStart(void)
+{
+	uint32	uiEnd;
+
+	uiEnd = ((uint32)&_end + KERNAL_HEAP_BANK_SIZE - 1) & ~(uint32)(KERNAL_HEAP_BANK_SIZE - 1);
+	return (uiEnd > KERNAL_HEAP_LOWEST_START) ? uiEnd : KERNAL_HEAP_LOWEST_START;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Checks the heap's block and the map and unmap banks calls: banks are
 // mapped and given back, all or none, never main memory's last free one,
 // and only the heap's, and the maths tables are where a process sees
@@ -176,7 +194,7 @@ uint16 BootCheckMemory(void)
 	uint16				uiFree;
 
 	psHeap = (SKernalHeapInfo*)KERNAL_HEAP_INFO_ADDRESS;
-	if ((psHeap->uiMarker != KERNAL_HEAP_MARKER) || (psHeap->uiHeapStart != KERNAL_HEAP_START) || (psHeap->uiHeapEnd != KERNAL_HEAP_END))
+	if ((psHeap->uiMarker != KERNAL_HEAP_MARKER) || (psHeap->uiHeapStart != BootHeapStart()) || (psHeap->uiHeapEnd != KERNAL_HEAP_END))
 	{
 		return 1;
 	}
@@ -210,7 +228,7 @@ uint16 BootCheckMemory(void)
 	if ((KernalMapBanks((void*)KERNAL_MATH_INVERT_ADDRESS, 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(KERNAL_MATH_INVERT_ADDRESS + KERNAL_MATH_INVERT_SIZE), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(BOOT_BANKS + 0x100), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
-		(KernalMapBanks((void*)(KERNAL_HEAP_START - KERNAL_HEAP_BANK_SIZE), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
+		(KernalMapBanks((void*)(BootHeapStart() - KERNAL_HEAP_BANK_SIZE), 1) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)(KERNAL_HEAP_END - KERNAL_HEAP_BANK_SIZE), 2) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalMapBanks((void*)BOOT_MORE_BANKS, 0) != KERNAL_RESULT_BAD_ADDRESS) ||
 		(KernalUnmapBanks((void*)KERNAL_MATH_MULT_ADDRESS, 1) != KERNAL_RESULT_BAD_ADDRESS) ||

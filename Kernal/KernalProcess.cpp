@@ -33,6 +33,8 @@ static const uint8 gauiKernalProcessBanks[] = { 0x00, 0xFF };
 SKernalCall			gsKernalCall;
 static uint8		guiKernalProcess;							//The process running (or calling), 0 for none.
 static uint16		gauiKernalArguments[256];					//Each process ID's argument.
+static uint8		gauiKernalHeapBanks[KERNAL_FIRST_PROCESS_ID - KERNAL_LAST_PROCESS_ID + 1];	//Each process's heap's first
+																//bank, by ID less KERNAL_LAST_PROCESS_ID (the loader's).
 static bool			gbKernalCopy;								//User addresses are kernal addresses (KernalSetKernalCopy).
 static uint8*			gpuiKernalArguments;					//The call's arguments, on the process's stack in its bank 0.
 
@@ -319,8 +321,9 @@ static bool KernalMapBank(uint8 uiProcess, uint8 uiBank)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the uiBanks banks from uiAddress's (the first byte of a bank)
-// are all the heap's (HCP65User.h's KERNAL_HEAP_START to KERNAL_HEAP_END
-// but the maths tables').
+// are all the running process's heap's: from its first heap bank (the
+// loader's, after its code and data) to HCP65User.h's KERNAL_HEAP_END,
+// but the maths tables', so a program can't map or unmap its own code.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalIsHeapBanks(uint32 uiAddress, uint16 uiBanks)
@@ -328,7 +331,8 @@ static bool KernalIsHeapBanks(uint32 uiAddress, uint16 uiBanks)
 	uint32	uiBank;
 	uint32	uiLast;
 
-	if ((uiBanks == 0) || ((uiAddress & (KERNAL_HEAP_BANK_SIZE - 1)) != 0) || (uiAddress < KERNAL_HEAP_START))
+	if ((uiBanks == 0) || ((uiAddress & (KERNAL_HEAP_BANK_SIZE - 1)) != 0) ||
+		((uiAddress >> 16) < gauiKernalHeapBanks[guiKernalProcess - KERNAL_LAST_PROCESS_ID]))
 	{
 		return false;
 	}
@@ -462,8 +466,8 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether uiSize bytes from uiAt are where a process's own code and data
-// may go: in bank 1 up to KERNAL_USER_HIGH_MEMORY (bank 0 is its direct
-// page and stack, and its heap is mapped from KERNAL_USER_HIGH_MEMORY).
+// may go: in bank 1 up to KERNAL_HEAP_LOWEST_START (bank 0 is its direct
+// page and stack).
 // The linker's -limit should catch a program that grew too big; this
 // stops one that wasn't linked with it from being loaded over its heap.
 //
@@ -474,7 +478,7 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 	{
 		return true;
 	}
-	if ((uiAt >= KERNAL_USER_HIGH_MEMORY) || (uiSize > KERNAL_USER_HIGH_MEMORY - uiAt))
+	if ((uiAt >= KERNAL_HEAP_LOWEST_START) || (uiSize > KERNAL_HEAP_LOWEST_START - uiAt))
 	{
 		return false;
 	}
@@ -487,13 +491,15 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 // Reads an executable from the volume into a new process's banks: a
 // CAsm65Object whose sections are all placed (at an address in the
 // process's own banks), with a UserStart symbol and optionally a
-// UserHeapSize: the heap the program needs at once, mapped from $200000
-// (KERNAL_USER_HIGH_MEMORY) before it starts; Libc65 maps the rest of its
-// heap as it needs it (HCP65User.h's SKernalHeapInfo, which the loader
-// writes at $FF0300).  Every section must be where
-// the process's code and data may go (KernalIsProcessSection), or nothing
-// is mapped and it is KERNAL_PROCESS_BAD_ADDRESS.  Puts the interrupt
-// frame RTI starts it with on its stack.
+// UserHeapSize: the heap the program needs at once, mapped from the
+// heap's start before it starts; Libc65 maps the rest of its heap as it
+// needs it (HCP65User.h's SKernalHeapInfo, which the loader writes at
+// $FF0300).  The heap starts at the first bank after the highest section,
+// or at $200000 (KERNAL_HEAP_LOWEST_START) if that is higher.  Every
+// section must be where the process's code and data may go
+// (KernalIsProcessSection), or nothing is mapped and it is
+// KERNAL_PROCESS_BAD_ADDRESS.  Puts the interrupt frame RTI starts it with
+// on its stack.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess)
@@ -547,6 +553,8 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 	uint8*				puiStack;
 	uint32				uiEntry;
 	uint32				uiMemorySize;
+	uint32				uiHeapStart;
+	uint32				uiEnd;
 	int32				iSymbol;
 	size				i;
 
@@ -561,18 +569,10 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 	}
 	psSymbol = pcObject->GetSymbol((size)iSymbol);
 	uiEntry = (uint32)psSymbol->iValue;
-	uiMemorySize = 0;
-	iSymbol = pcObject->FindSymbol(KERNAL_PROCESS_HEAP_SYMBOL);
-	if (iSymbol >= 0)
-	{
-		uiMemorySize = (uint32)pcObject->GetSymbol((size)iSymbol)->iValue;
-		if (uiMemorySize != 0)
-		{
-			uiMemorySize += KERNAL_USER_HIGH_MEMORY;
-		}
-	}
 
-	//Every section must be placed, and where the process's code and data may go, before anything is mapped.
+	//Every section must be placed, and where the process's code and data may go, before anything is mapped.  The heap
+	//starts at the bank after the highest one's end, or at KERNAL_HEAP_LOWEST_START.
+	uiHeapStart = KERNAL_HEAP_LOWEST_START;
 	for (i = 0; i < pcObject->NumSections(); i++)
 	{
 		psSection = pcObject->GetSection(i);
@@ -583,6 +583,23 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 		if (!KernalIsProcessSection(psSection->uiAt, psSection->uiSize))
 		{
 			return KERNAL_PROCESS_BAD_ADDRESS;
+		}
+		uiEnd = (psSection->uiAt + psSection->uiSize + KERNAL_HEAP_BANK_SIZE - 1) & ~(uint32)(KERNAL_HEAP_BANK_SIZE - 1);
+		if ((psSection->uiSize != 0) && (uiEnd > uiHeapStart))
+		{
+			uiHeapStart = uiEnd;
+		}
+	}
+	gauiKernalHeapBanks[uiProcess - KERNAL_LAST_PROCESS_ID] = (uint8)(uiHeapStart >> 16);
+
+	uiMemorySize = 0;
+	iSymbol = pcObject->FindSymbol(KERNAL_PROCESS_HEAP_SYMBOL);
+	if (iSymbol >= 0)
+	{
+		uiMemorySize = (uint32)pcObject->GetSymbol((size)iSymbol)->iValue;
+		if (uiMemorySize != 0)
+		{
+			uiMemorySize += uiHeapStart;
 		}
 	}
 
@@ -598,9 +615,9 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 	{
 		bLoaded &= KernalMapBank(uiProcess, gauiKernalProcessBanks[i]);
 	}
-	if (uiMemorySize > KERNAL_USER_HIGH_MEMORY)
+	if (uiMemorySize > uiHeapStart)
 	{
-		bLoaded &= KernalMapRange(uiProcess, KERNAL_USER_HIGH_MEMORY, uiMemorySize - KERNAL_USER_HIGH_MEMORY);
+		bLoaded &= KernalMapRange(uiProcess, uiHeapStart, uiMemorySize - uiHeapStart);
 	}
 	for (i = 0; (i < pcObject->NumSections()) && bLoaded; i++)
 	{
@@ -635,7 +652,7 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 	psHeap = (SKernalHeapInfo*)KernalUserAddress(KERNAL_HEAP_INFO_ADDRESS);
 	psHeap->uiMemorySize = uiMemorySize;
 	psHeap->uiMarker = KERNAL_HEAP_MARKER;
-	psHeap->uiHeapStart = KERNAL_HEAP_START;
+	psHeap->uiHeapStart = uiHeapStart;
 	psHeap->uiHeapEnd = KERNAL_HEAP_END;
 
 	//The kernal's vectors in the process's bank 0 too.  An interrupt's vector pull is what puts the board in kernel

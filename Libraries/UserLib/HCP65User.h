@@ -93,19 +93,19 @@ struct SKernalMemoryInfo
 
 extern "C" uint16	KernalMemoryInfo(SKernalMemoryInfo* psInfo);
 
-//The program's heap: banks of main memory the kernal maps into it as it asks for them, from KERNAL_HEAP_START up to
-//KERNAL_HEAP_END, where the maths tables start (KERNAL_MATH_MULT_ADDRESS to KERNAL_MATH_INVERT_ADDRESS +
+//The program's heap: banks of main memory the kernal maps into it as it asks for them, from the first bank after the
+//program's code and data (but never below KERNAL_HEAP_LOWEST_START) up to KERNAL_HEAP_END, where the maths tables start (KERNAL_MATH_MULT_ADDRESS to KERNAL_MATH_INVERT_ADDRESS +
 //KERNAL_MATH_INVERT_SIZE).  The kernal says so in the block at KERNAL_HEAP_INFO_ADDRESS, which Libc65 reads; the
 //banks of the program's UserHeapSize are already mapped when it starts.
 #define KERNAL_HEAP_INFO_ADDRESS	0xFF0300
 #define KERNAL_HEAP_MARKER			0x50414548		//"HEAP": the heap's banks are mapped as the program asks for them.
-#define KERNAL_HEAP_START			0x200000
+#define KERNAL_HEAP_LOWEST_START	0x200000		//Where the heap starts for a program that ends below it.
 #define KERNAL_HEAP_END				0xFB0000		//The maths tables, $FB to $FE, then bank $FF, the program's, where this block is.
 #define KERNAL_HEAP_BANK_SIZE		0x10000
 
 struct SKernalHeapInfo
 {
-	uint32	uiMemorySize;	//+0   The end of the banks mapped at load (KERNAL_HEAP_START + UserHeapSize), or 0.
+	uint32	uiMemorySize;	//+0   The end of the banks mapped at load (uiHeapStart + UserHeapSize), or 0.
 	uint32	uiMarker;		//+4   KERNAL_HEAP_MARKER.
 	uint32	uiHeapStart;	//+8   The first byte of the heap.
 	uint32	uiHeapEnd;		//+12  One past its last.
