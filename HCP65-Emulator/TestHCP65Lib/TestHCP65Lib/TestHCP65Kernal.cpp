@@ -3005,6 +3005,20 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		fclose(pfFile);
 	}
 
+	//print.exe is linked with the maths tables: as STARTUP.TXT's program, with no INIT before it, its UserStart has had
+	//the kernal load them (argument 3: its products are right; the memory they are in reads $CC until then).
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 3\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(3, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("Products right\n", szText.Text());
+		fclose(pfFile);
+	}
+
 	//INIT loads the tables and runs print.exe in place of the shell, then exits with print.exe's exit code: 0, then
 	//-1 from the failed check (argument 1), which the debug port says print.exe failed.
 	pfFile = tmpfile();

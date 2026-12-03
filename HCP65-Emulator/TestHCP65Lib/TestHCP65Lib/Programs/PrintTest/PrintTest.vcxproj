@@ -5,6 +5,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserStart.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserMathTables.asm" />
     <ClCompile Include="PrintTest.cpp" />
   </ItemGroup>
 </Project>

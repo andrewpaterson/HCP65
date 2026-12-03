@@ -3,7 +3,8 @@
 ; The kernal maps the process's banks, puts the program's sections in them and RTIs to UserStart in user mode, with
 ; S at the top of the process's bank 0, 8 bit registers and interrupts off.  UserStart goes 16 bit, sets the stack and
 ; the direct page (at USER_DIRECT_PAGE: the bank's first bytes are the kernal's NULL canary, and $000200 its stack
-; canary, which the stack must stay above: Kernal/KernalProcess.h), clears bss, calls the init table's routines (each global's R_Initialise, in link order) and main
+; canary, which the stack must stay above: Kernal/KernalProcess.h), clears bss, has the kernal load the maths tables in a
+; program linked with them (UserMathTables.asm's KernalLoadMathTables), calls the init table's routines (each global's R_Initialise, in link order) and main
 ; (std::terminate if an exception leaves it, in a program built with exceptions), then
 ; runs the exit lists (Libc65's __RunAtExit when stdlib.cpp is linked, else the compiler's R_RunExitLists: the atexit
 ; functions and the destructors of what was made at start up and of static locals, last first) and the fini table's
@@ -71,6 +72,15 @@ UserClearByte:
 		inc [D + 2]
 		bra UserClear
 UserCleared:
+		; A program linked with the maths tables (UserMathTables.asm) has the kernal load them, before anything that may
+		; use them runs.  If they can't be, it goes on.
+		.weak _KernalLoadMathTables
+		lda _KernalLoadMathTables & 0xFFFF
+		ora _KernalLoadMathTables >> 16
+		beq UserTablesAsked
+		jsl _KernalLoadMathTables
+		.width (A, X), 16
+UserTablesAsked:
 		lda __init_start & 0xFFFF
 		sta [D + 0]
 		lda __init_start >> 16

@@ -26,9 +26,10 @@
 
 #define KERNAL_FILE_NOT_FOUND		0xFFFFFFFF
 
-//Garth Wilson's maths tables, in main memory where every process has them (UserMathTables.asm).  The start up program
-//(the one \OS\STARTUP.TXT names) loads them from the SD card before it runs anything built with them (a program
-//without MathTables="false"): all of MULT, and the upper half of INVERT (the reciprocals of $8000 to $FFFF, the soft float's); the file has all of it.
+//Garth Wilson's maths tables, in main memory where every process has them (UserMathTables.asm).  The kernal loads them
+//from the SD card the first time a program asks (KernalLoadMathTables): every program linked with UserMathTables.asm,
+//at its start (UserStart), and INIT.  All of MULT, and the upper half of INVERT (the reciprocals of $8000 to $FFFF,
+//the soft float's); the file has all of it.
 //The addresses are a process's, the top of its banks below its own bank $FF; physically the tables are main memory's
 //first four free banks ($400000 to $43FFFF with one Memory Board), which the kernal maps there in every process.
 #define KERNAL_MATH_MULT_PATH		"\\OS\\Math\\MULT.BIN"
@@ -132,6 +133,7 @@ extern "C" uint16	KernalUnmapBanks(void* pvBank, uint16 uiBanks);
 #define KERNAL_SYSTEM_CALL_MEMORY			4
 #define KERNAL_SYSTEM_CALL_MAP_BANKS		5
 #define KERNAL_SYSTEM_CALL_UNMAP_BANKS		6
+#define KERNAL_SYSTEM_CALL_MATH_TABLES		7		//KernalLoadMathTables.
 
 struct SKernalSystemCall
 {
@@ -145,6 +147,10 @@ struct SKernalSystemCall
 };
 
 extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall);
+
+//Has the kernal load the maths tables (KERNAL_MATH_*) unless they are loaded (UserMathTables.asm).  UserStart calls it
+//in a program linked with them, and goes on if they couldn't be: the program then has whatever memory holds there.
+extern "C" uint16	KernalLoadMathTables(void);
 
 //Files by handle (UserFiles.cpp, COP 16).  A program opens a file and gets a handle, which the other calls take; the
 //kernal closes the program's files when it ends.  Paths are full FAT paths ("\\TESTBASE\\Output\\A.txt"); Libc65's

@@ -56,8 +56,8 @@ decimal number (what [`KernalGetArgument`] gives it, 0 if there isn't one):
 \boottest.exe 1
 ```
 
-Without the file the kernel runs `\OS\INIT.EXE` with argument 0, which loads the maths tables and keeps
-the shell running ([The Console and the Shell](console.md)).  The program runs as process `$FF` in user mode.
+Without the file the kernel runs `\OS\INIT.EXE` with argument 0, which has the maths tables loaded and
+keeps the shell running ([The Console and the Shell](console.md)).  The program runs as process `$FF` in user mode.
 
 The lines after the first are settings, one a line; a line the kernel doesn't know is ignored, and
 `INIT.EXE` reads them too:
@@ -65,7 +65,7 @@ The lines after the first are settings, one a line; a line the kernel doesn't kn
 | Setting | Read by | What it does |
 |---|---|---|
 | `console uart` | The kernel | The console's text goes to the UART Board's TTL port as well as the Video Board ([The console](console.md#the-console)).  Off without it. |
-| `run` *path* *argument* | `INIT.EXE` | Once it has loaded the maths tables, `INIT.EXE` runs that program (as process `$FE`, its argument 0 if none is given) in place of the shell, and exits with its exit code.  A program that uses the tables starts this way: started by the kernel itself, it would find them not there. |
+| `run` *path* *argument* | `INIT.EXE` | Once the maths tables are loaded, `INIT.EXE` runs that program (as process `$FE`, its argument 0 if none is given) in place of the shell, and exits with its exit code, as a test suite run from the IDE does.  A program that uses the tables can also be the file's program: the first program linked with them has the kernel load them as it starts ([`KernalLoadMathTables`]). |
 
 ```text
 \OS\INIT.EXE

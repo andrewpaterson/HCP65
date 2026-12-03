@@ -44,8 +44,8 @@ compiler.  Bank 0 holds only the stack, the direct page, the status and the page
 The kernal has no floats: `NoFloats="true"` makes a float in its code, or in a library function it links, a build
 error.  It is also built without the maths tables (`MathTables="false"`), so its multiplies and divides never read
 main memory, which matters while the SD Card Board's DMA has it
-([Interrupts](interrupts.md#main-memory-contention)).  The start up program loads the tables into main memory
-instead ([Libc65 Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).
+([Interrupts](interrupts.md#main-memory-contention)).  The kernal loads the tables into main memory the first time a
+program linked with them starts (its `UserStart` asks, [`KernalLoadMathTables`]), and INIT asks too ([Libc65 Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).
 
 What else keeps it small:
 
@@ -298,7 +298,10 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   Chunkfiles without hashes").
 - The kernal links only the system allocator, not BaseLib's global memory: about 24KB (2026-10-31).
 - No floats in the kernal: a build error since 2026-11-06.  The kernal and the boot loader are built without the
-  maths tables, which the start up program loads (the user, 2026-11-06).
+  maths tables, which the start up program loaded (the user, 2026-11-06).  Since 2026-12-03 the kernal loads them
+  when a program linked with them first asks at its start (the user: "UserStart asks the kernal to load them.";
+  HCP65-IDE's TestBaseLibOnHCP65Plan.txt question 10).  A program that can't have them goes on: it has whatever
+  memory holds there, as before.
 - A process sees the maths tables at `$FB`–`$FE`, its code and data go anywhere below them, and its heap starts at
   `$20` or after the program if that is higher (the user, 2026-12-02: "user programs can map those banks to
   `$FB`-`$FE`"; HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).

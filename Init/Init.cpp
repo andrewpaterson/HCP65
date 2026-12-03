@@ -3,14 +3,15 @@
 
 
 //\OS\INIT.EXE: the HCP65's start up program, which the kernal runs when the card has no \OS\STARTUP.TXT.  It is built
-//without the maths tables (MathTables="false") because it is what loads them, for everything after it.  Then it runs the
-//shell, and runs it again each time it exits, so that there is always a command line.  It only exits if the tables
-//can't be loaded or there is no shell, with INIT_NO_TABLES or INIT_NO_SHELL plus why.
+//without the maths tables (MathTables="false"), and has the kernal load them (KernalLoadMathTables: its UserStart has
+//asked already, as every program linked with them does, so this says if they couldn't be).  Then it runs the shell,
+//and runs it again each time it exits, so that there is always a command line.  It only exits if the tables can't be
+//loaded or there is no shell, with INIT_NO_TABLES or INIT_NO_SHELL plus why.
 //
 //STARTUP.TXT can name INIT too, with a "run" setting (INIT_RUN_SETTING): then INIT runs that program, with the
 //argument after its path, in place of the shell, and exits with its exit code (INIT_NO_RUN plus why if it can't be
-//run).  A program that uses the tables starts that way, as a test suite run from the IDE does (HCP65-IDE's
-//TestBaseLibOnHCP65Plan.txt T6).
+//run), as a test suite run from the IDE does (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).  A program linked with the
+//tables can be STARTUP.TXT's program too, since its UserStart has them loaded (question 10).
 #define INIT_SHELL			"\\OS\\SHELL.EXE"
 #define INIT_STARTUP		"\\OS\\STARTUP.TXT"
 #define INIT_STARTUP_READ	256			//STARTUP.TXT's bytes read, as the kernal reads (KERNAL_STARTUP_READ).
@@ -29,25 +30,6 @@
 static void InitWrite(const char* szText)
 {
 	KernalDeviceWrite(KERNAL_STANDARD_OUTPUT, 0, szText, (uint32)strlen(szText), NULL);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// MULT, and INVERT's upper half, from the SD card into main memory where
-// every process has them (HCP65User.h's KERNAL_MATH_*).
-//
-//////////////////////////////////////////////////////////////////////////
-static uint16 InitLoadTables(void)
-{
-	uint16	uiResult;
-
-	uiResult = KernalFileLoad(KERNAL_MATH_MULT_PATH, (void*)KERNAL_MATH_MULT_ADDRESS, KERNAL_MATH_MULT_SIZE);
-	if (uiResult != KERNAL_RESULT_SUCCESS)
-	{
-		return uiResult;
-	}
-	return KernalFileRead(KERNAL_MATH_INVERT_PATH, KERNAL_MATH_INVERT_OFFSET, (void*)KERNAL_MATH_INVERT_ADDRESS, KERNAL_MATH_INVERT_SIZE);
 }
 
 
@@ -137,7 +119,7 @@ int main(void)
 	char	szRun[INIT_RUN_LENGTH];
 	uint16	uiArgument;
 
-	uiResult = InitLoadTables();
+	uiResult = KernalLoadMathTables();
 	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
 		InitWrite("INIT: the maths tables (\\OS\\Math) couldn't be loaded.\n");

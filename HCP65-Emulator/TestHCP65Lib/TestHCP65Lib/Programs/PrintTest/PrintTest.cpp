@@ -3,12 +3,52 @@
 //Libc65's line, which goes in two calls; one to stderr; and one with no newline, which goes when the program ends.
 //With argument 1 it fails a check instead (T5): a line, one not ended, then BaseLib's BREAK(), Libc65's __Break.
 //With argument 2 it fails one as TestLib's do (question 11): it goes on, unless a debugger watches, and exits with 2.
+//With argument 3 it multiplies, through the maths tables (it is linked with them), and says if the products are right:
+//STARTUP.TXT's program with no INIT before it, its UserStart has had the kernal load them (question 10).
 #include <stdio.h>
 #include "HCP65User.h"
 
 
 extern "C" void	__Break(void) noexcept;
 extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
+
+
+//Products of 16 bit numbers, the runtime's multiply (the maths tables' MULT), against shifts and adds.
+static bool PrintProductsRight(void)
+{
+	uint16	uiX;
+	uint16	uiA;
+	uint16	uiB;
+	uint16	uiShift;
+	uint32	uiSum;
+	uint32	uiAdd;
+	int		i;
+
+	uiX = (uint16)(KernalGetArgument() + 0x1234);
+	for (i = 0; i < 200; i++)
+	{
+		uiX ^= (uint16)(uiX << 7);
+		uiX ^= (uint16)(uiX >> 9);
+		uiX ^= (uint16)(uiX << 8);
+		uiA = uiX;
+		uiB = (uint16)((uiX >> 5) ^ (uiX << 3));
+		uiSum = 0;
+		uiAdd = uiA;
+		for (uiShift = uiB; uiShift != 0; uiShift >>= 1)
+		{
+			if (uiShift & 1)
+			{
+				uiSum += uiAdd;
+			}
+			uiAdd <<= 1;
+		}
+		if ((uint32)uiA * uiB != uiSum)
+		{
+			return false;
+		}
+	}
+	return true;
+}
 
 
 int main(void)
@@ -21,6 +61,11 @@ int main(void)
 		fputs("Not flushed yet", stdout);
 		__Break();
 		return 0;
+	}
+	if (KernalGetArgument() == 3)
+	{
+		printf(PrintProductsRight() ? "Products right\n" : "Products wrong\n");
+		return 3;
 	}
 	if (KernalGetArgument() == 2)
 	{

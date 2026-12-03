@@ -19,6 +19,7 @@ extern CBankMallocator	gcHeap;
 
 static uint8	gauiKernalSystemBuffer[KERNAL_SYSTEM_COPY_SIZE];
 static char		gszKernalSystemPath[KERNAL_SYSTEM_PATH_LENGTH];		//The call's path: not on the kernal's stack.
+static bool		gbKernalMathTablesLoaded;		//Since the kernal started: they stay, mapped in every process.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -112,6 +113,62 @@ static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiSize bytes of the file szPath from uiOffset, to the running process's
+// memory at uiAddress.  KERNAL_RESULT_BAD_FILE if the file is shorter.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalReadFileToUser(const char* szPath, uint32 uiOffset, uint32 uiAddress, uint32 uiSize)
+{
+	CFatFile	cFile;
+	uint16		uiResult;
+
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	if ((cFile.Size() < uiOffset + uiSize) || (cFile.Seek(uiOffset, FAT_SEEK_START) != FAT_SUCCESS))
+	{
+		uiResult = KERNAL_RESULT_BAD_FILE;
+	}
+	else
+	{
+		uiResult = KernalReadToUser(&cFile, uiAddress, uiSize);
+	}
+	cFile.Close();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The maths tables (HCP65User.h's KERNAL_MATH_*), from the SD card into
+// main memory where every process has them, unless they were loaded
+// since the kernal started: a program built with them asks at its start
+// (UserStart), and so does INIT.  Loaded through the running process's
+// addresses, which are every process's.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalMathTablesCall(void)
+{
+	uint16	uiResult;
+
+	if (gbKernalMathTablesLoaded)
+	{
+		return KERNAL_RESULT_SUCCESS;
+	}
+	uiResult = KernalReadFileToUser(KERNAL_MATH_MULT_PATH, 0, KERNAL_MATH_MULT_ADDRESS, KERNAL_MATH_MULT_SIZE);
+	if (uiResult == KERNAL_RESULT_SUCCESS)
+	{
+		uiResult = KernalReadFileToUser(KERNAL_MATH_INVERT_PATH, KERNAL_MATH_INVERT_OFFSET, KERNAL_MATH_INVERT_ADDRESS, KERNAL_MATH_INVERT_SIZE);
+	}
+	gbKernalMathTablesLoaded = (uiResult == KERNAL_RESULT_SUCCESS);
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kernal's memory: main memory's banks, and its heap.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -192,6 +249,9 @@ uint16 KernalCallSystem(uint32 uiAddress)
 
 	case KERNAL_SYSTEM_CALL_UNMAP_BANKS:
 		return KernalUnmapHeapBanks(sCall.uiAddress, sCall.uiIndex);
+
+	case KERNAL_SYSTEM_CALL_MATH_TABLES:
+		return KernalMathTablesCall();
 	}
 	return KERNAL_RESULT_NOT_FOUND;
 }
