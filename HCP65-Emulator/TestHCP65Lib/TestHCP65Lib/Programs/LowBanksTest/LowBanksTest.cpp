@@ -13,7 +13,8 @@
 //same and then plays samples from them and draws an image from them scaled and mirrored.  Once that has exited, every
 //bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.  With argument
 //8 (TestHCP65KernalLowDebug, which steps over and into the calls marked for it) it ends after a call's result is
-//written into low banks.
+//written into low banks, and with argument 16 (TestHCP65KernalLowCost, which counts the cycles between the lines marked
+//for it) once it has made the same calls and reads into other memory and into low banks.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,6 +46,10 @@
 #define LOW_RUN_BOARDS		2			//this bit), and the Boards machine's boards are used too.
 #define LOW_RUN_NESTED		4			//The nested run.
 #define LOW_RUN_DEBUG		8			//TestHCP65KernalLowDebug's run: it ends once the call's result is in low banks.
+#define LOW_RUN_COST		16			//TestHCP65KernalLowCost's run: it ends once the costs' phases have run.
+#define LOW_COST_CALLS		100			//The calls in each of the costs' first two phases (TEST_HCP65_LOW_COST_CALLS),
+#define LOW_COST_READS		20			//and the reads in each of the last two (TEST_HCP65_LOW_COST_READS), each
+#define LOW_COST_READ_SIZE	0x8000		//this many bytes (TEST_HCP65_LOW_COST_READ_SIZE).
 #define LOW_NESTED_BANKS	8			//The banks given back for the nested run to load into and take.
 #define LOW_NESTED_FILE		"\\LOWNEST.BIN"
 #define LOW_NESTED_FIRST	77			//Its block's pattern, from here.
@@ -464,8 +469,52 @@ static int LowInterrupts(uint8_t* puiRead)
 }
 
 
+//Written at each of the lines marked for TestHCP65KernalLowCost, so that each has code to stop at.
+static volatile uint16_t	guiLowPhase;
+
+
+//What the copier costs (LowBanksPlan.txt T6), in phases that TestHCP65KernalLowCost times: a call's result written
+//into other memory (the stack) and into low banks (all in one bank, at puiLow, LOW_BLOCK_SIZE bytes), each
+//LOW_COST_CALLS times; then a file read into other memory (puiNear) and into low banks, each LOW_COST_READS times.
+static int LowCost(uint8_t* puiNear, uint8_t* puiLow)
+{
+	SKernalMemoryInfo	sNear;
+	SKernalMemoryInfo*	psLow;
+	uint8_t*			puiReadLow;
+	uint16_t			i;
+
+	psLow = (SKernalMemoryInfo*)(BankEnd(puiLow, 2) - 0x100);
+	puiReadLow = BankEnd(puiLow, 1);
+	guiLowPhase = 0;		//TestHCP65KernalLowCost: 0
+	for (i = 0; i < LOW_COST_CALLS; i++)
+	{
+		CHECK(KernalMemoryInfo(&sNear) == KERNAL_RESULT_SUCCESS);
+	}
+	guiLowPhase = 1;		//TestHCP65KernalLowCost: 1
+	for (i = 0; i < LOW_COST_CALLS; i++)
+	{
+		CHECK(KernalMemoryInfo(psLow) == KERNAL_RESULT_SUCCESS);
+	}
+	guiLowPhase = 2;		//TestHCP65KernalLowCost: 2
+	for (i = 0; i < LOW_COST_READS; i++)
+	{
+		CHECK(KernalFileRead(LOW_FILE, 0, puiNear, LOW_COST_READ_SIZE) == KERNAL_RESULT_SUCCESS);
+	}
+	guiLowPhase = 3;		//TestHCP65KernalLowCost: 3
+	for (i = 0; i < LOW_COST_READS; i++)
+	{
+		CHECK(KernalFileRead(LOW_FILE, 0, puiReadLow, LOW_COST_READ_SIZE) == KERNAL_RESULT_SUCCESS);
+	}
+	guiLowPhase = 4;		//TestHCP65KernalLowCost: 4
+	CHECK(memcmp(&sNear, psLow, sizeof(SKernalMemoryInfo)) == 0);
+	CHECK(memcmp(puiNear, puiReadLow, LOW_COST_READ_SIZE) == 0);
+	CHECK(IsPattern(puiReadLow, LOW_SPAN_OFFSET, LOW_COST_READ_SIZE));
+	return 0;
+}
+
+
 //The run with LOW_RUN_LOW: takes banks until low ones are given, then moves data in and out of them.
-static int LowBanks(bool bBoards, bool bDebug)
+static int LowBanks(bool bBoards, bool bDebug, bool bCost)
 {
 	SKernalMemoryInfo	sInfo;
 	SKernalMemoryInfo*	psLowInfo;
@@ -559,6 +608,10 @@ static int LowBanks(bool bBoards, bool bDebug)
 		CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);	//TestHCP65KernalLowDebug steps into the copier here.
 		return 0;
 	}
+	if (bCost)
+	{
+		return LowCost(puiNear, puiBlock);
+	}
 
 	iLine = LowScreen(puiNear, puiBlock);
 	if ((iLine == 0) && bBoards)
@@ -609,5 +662,5 @@ int main(void)
 	{
 		return LowNested();
 	}
-	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0, (uiArgument & LOW_RUN_DEBUG) != 0) : RunLowBanks(uiArgument);
+	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0, (uiArgument & LOW_RUN_DEBUG) != 0, (uiArgument & LOW_RUN_COST) != 0) : RunLowBanks(uiArgument);
 }

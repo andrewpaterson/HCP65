@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Being built: the room (L1-L6), K1-K5, C4 and T1-T5 are built; T6 is left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Built: the room (L1-L6), K1-K5, C1-C6 and T1-T6 (Built notes at the end; kept as the record the code and tests cite).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -231,3 +231,12 @@ copier's code, stops first at the line marked in it (a call whose result goes in
 steps over it to the next line, then from KernalEnterUser steps an instruction at a time to the COP vector's stub
 with the copier's process ID: it never stops in the copier.  Without IsCopier it stops at $000400.  Not done: a data
 watch on a program's memory in a low bank doesn't see the copier write it (the copier writes it as its own bank 1).
+
+Built 2026-12-04, the commit after that: T6 (TestHCP65KernalLowCost).  lowbanks.exe with argument 16, its heap in low
+banks, runs four phases that the test times between user breakpoints on the lines marked for it (the emulator's
+cycles): a call whose result (SKernalMemoryInfo, 18 bytes) is written into other memory, 17,486 cycles a call, and
+into low banks, 19,387 (+1,901: the remap entry, the user mode entry, the COP back and the mvn); a 32KB file read
+into other memory, 1,100,042 cycles, and into low banks, 1,331,197 (+21%: mvn's 7 cycles a byte, 229,376, is most of
+it).  Not too slow, so the call's block isn't kept in the bounce buffer for the call (Costs above): a call's block is
+on the program's stack anyway, which is never in a low bank.  Not measured: that programs whose heap isn't in low banks
+are no slower than before E1 (their path is the same but for the check of a bank's use).

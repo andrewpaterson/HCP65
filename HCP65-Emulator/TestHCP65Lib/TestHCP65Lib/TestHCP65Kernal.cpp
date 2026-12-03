@@ -138,6 +138,12 @@
 #define TEST_HCP65_LOW_STEP_OVER	"TestHCP65KernalLowDebug steps over this line."
 #define TEST_HCP65_LOW_STEP_INTO	"TestHCP65KernalLowDebug steps into the copier here."
 #define TEST_HCP65_LOW_DEBUG_FILE	TEST_HCP65_OUTPUT _FS_ "lowbanks.debug"		//TestKernalPutExe's.
+#define TEST_HCP65_LOW_RUN_COST	16			//lowbanks.exe's argument for TestHCP65KernalLowCost (LOW_RUN_COST), and the
+#define TEST_HCP65_LOW_COST_MARK	"TestHCP65KernalLowCost: "	//lines it marks, each this and a phase's number.
+#define TEST_HCP65_LOW_COST_PHASES	4
+#define TEST_HCP65_LOW_COST_CALLS	100			//The calls each of the first two phases makes (LOW_COST_CALLS), and the reads
+#define TEST_HCP65_LOW_COST_READS	20			//of LOW_COST_READ_SIZE each of the last two makes.
+#define TEST_HCP65_LOW_COST_READ_SIZE	0x8000
 #define TEST_HCP65_COPIER_CODE		0x000400	//Where the copier's code is in its own bank 0 (KERNAL_COPIER_CODE).
 #define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
 #define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
@@ -3316,6 +3322,114 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the copier costs (Kernal/LowBanksPlan.txt T6): lowbanks.exe, run
+// with argument 16 on the Large machine's boards once its heap is in low
+// banks, makes a small call whose result is written into other memory a
+// hundred times, then the same into low banks, then reads a file 32KB at
+// a time into other memory twenty times, then the same into low banks.
+// The test stops at the lines that start each phase and the one after the
+// last (a user breakpoint on each) and counts the cycles between.  It
+// prints them with TEST_HCP65_VERBOSE.  The low banks' must cost more, and
+// not a lot more for the reads, which the card's time is most of.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLowCost(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CAsm65DebugInfo		cProgram;
+	STestKernalStatus	sStatus;
+	char				szMark[64];
+	uint32				auiMarks[TEST_HCP65_LOW_COST_PHASES + 1];
+	uint64				auiCycles[TEST_HCP65_LOW_COST_PHASES + 1];
+	uint64				auiPhase[TEST_HCP65_LOW_COST_PHASES];
+	uint32				uiStatus;
+	uint32				uiAddress;
+	int					i;
+	int					j;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_RUN_COST, &uiStatus);
+	cProgram.Init();
+	AssertTrue(cProgram.ReadFile(TEST_HCP65_LOW_DEBUG_FILE));
+	for (i = 0; i <= TEST_HCP65_LOW_COST_PHASES; i++)
+	{
+		snprintf(szMark, sizeof(szMark), TEST_HCP65_LOW_COST_MARK "%d", i);
+		auiMarks[i] = TestKernalLineAddress(cProgram.GetLines(), "LowBanksTest.cpp", TestKernalFindSourceLine(TEST_HCP65_LOW_SOURCE, szMark));
+		AssertTrue(auiMarks[i] != 0);
+		auiCycles[i] = 0;
+	}
+	cProgram.Kill();
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LOW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+	for (i = 0; i <= TEST_HCP65_LOW_COST_PHASES; i++)
+	{
+		cHCP65.GetModeBreakpoints(false)->Add(auiMarks[i], true);
+	}
+	memset(&sStatus, 0, sizeof(STestKernalStatus));
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_HCP65_RUN_CYCLES);
+		if (cHCP65.IsAtBreakpoint())
+		{
+			uiAddress = cHCP65.GetMPU()->GetProgramAddress();
+			for (j = 0; j <= TEST_HCP65_LOW_COST_PHASES; j++)
+			{
+				if ((uiAddress == auiMarks[j]) && (auiCycles[j] == 0))
+				{
+					auiCycles[j] = cHCP65.NumCycles();
+				}
+			}
+			continue;
+		}
+		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+
+	for (i = 0; i < TEST_HCP65_LOW_COST_PHASES; i++)
+	{
+		AssertTrue((auiCycles[i] != 0) && (auiCycles[i + 1] > auiCycles[i]));
+		auiPhase[i] = auiCycles[i + 1] - auiCycles[i];
+	}
+	AssertTrue(auiPhase[1] > auiPhase[0]);
+	AssertTrue(auiPhase[3] > auiPhase[2]);
+	AssertTrue(auiPhase[3] < 2 * auiPhase[2]);
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("low banks' cost: a call's result into other memory %u cycles, into low banks %u; a 32KB read into other memory %u, into low banks %u\n",
+			(unsigned int)(auiPhase[0] / TEST_HCP65_LOW_COST_CALLS), (unsigned int)(auiPhase[1] / TEST_HCP65_LOW_COST_CALLS),
+			(unsigned int)(auiPhase[2] / TEST_HCP65_LOW_COST_READS), (unsigned int)(auiPhase[3] / TEST_HCP65_LOW_COST_READS));
+		fflush(stdout);
+	}
+
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the Print machine (the Large machine's boards) with szStartUp as
 // PrintCard.img's STARTUP.TXT, a printer on the UART Board's TTL port
 // writing to pfFile, until the start up program has exited.  The debug
@@ -4861,6 +4975,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("LowDebug"))
 		{
 			TestHCP65KernalLowDebug(&sKernal);
+		}
+		if (TestKernalRuns("LowCost"))
+		{
+			TestHCP65KernalLowCost(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

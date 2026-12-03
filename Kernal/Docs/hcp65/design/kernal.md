@@ -368,7 +368,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
-- Low banks: the copier's cost isn't measured (`LowBanksPlan.txt` T6).  A debugger's data watch on a program's
-  memory in a low bank doesn't see the copier write it: the copier writes it through its own bank 1.
+- Low banks: a debugger's data watch on a program's memory in a low bank doesn't see the copier write it: the copier
+  writes it through its own bank 1.
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (the user, 2026-12-03); the loader doesn't do it.
