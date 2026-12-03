@@ -128,8 +128,9 @@ extern "C"
 //(VIDEO_BOARD_TEXT, VIDEO_BOARD_FONT: VideoBoardText.cpp), and a program has the whole board.  The pixels and their
 //palette numbers are the board's main memory window (the frame the processor has); the palettes and the row table its
 //device RAM.  A blit draws an SFT image, or an image the kernal has a handle to, on the pixels (VideoBoardBlit.cpp).  The interrupt (trusted: only the board and the driver's own memory) is
-//vertical blank's: it counts them and makes a flip asked for since the last.  Without a window from the kernal (or with
-//window 0, whose pixels aren't reachable in kernel mode) the pixels can't be reached: their reads and writes fail.
+//vertical blank's: it counts them and makes a flip asked for since the last.  Without a window from the kernal (it gives a private board
+//window 3, 2 or 1, never 0, whose pixels kernel mode can't reach) the pixels can't be reached: their reads and writes
+//fail.
 class CKernalVideoBoard : public CKernalDriver
 {
 protected:

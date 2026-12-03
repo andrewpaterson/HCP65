@@ -11,7 +11,8 @@
 static const uint8	gauiKernalMemorySlots[KERNAL_NUM_MEMORY_SOCKETS] = { 3, 4, 16, 17, 18, 19 };
 static const uint8	gauiKernalMemoryRegisters[KERNAL_NUM_MEMORY_SOCKETS] = { 1, 1, 1, 1, 0, 0 };
 static const uint8	gauiKernalMemoryShifts[KERNAL_NUM_MEMORY_SOCKETS] = { 2, 0, 6, 4, 6, 4 };
-static const uint8	gauiKernalWindows[] = { 1, 2, 3, 0 };
+static const uint8	gauiKernalWindows[] = { 1, 2, 3, 0 };			//The memory boards', in the order given.
+static const uint8	gauiKernalPrivateWindows[] = { 3, 2, 1 };		//The private boards', given first: never 0.
 
 
 //Libc65's heap (malloc).
@@ -53,7 +54,8 @@ extern "C" void KernalInitHeap(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The banks of window uiWindow's chip A (its lower 2MB) or B are main
-// memory.
+// memory.  Window 0's chip A, below KERNAL_MAIN_MEMORY_BANK, isn't: kernel
+// mode can't reach it to load a program or write what a call returns.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalAddChip(uint8 uiWindow, uint8 uiChip)
@@ -64,7 +66,10 @@ static void KernalAddChip(uint8 uiWindow, uint8 uiChip)
 	uiBank = (uint16)(((uint16)uiWindow << 6) + ((uint16)uiChip << 5));
 	for (i = 0; i < 32; i++)
 	{
-		KernalSetBankUse((uint16)(uiBank + i), KERNAL_BANK_PROCESS);
+		if (uiBank + i >= KERNAL_MAIN_MEMORY_BANK)
+		{
+			KernalSetBankUse((uint16)(uiBank + i), KERNAL_BANK_PROCESS);
+		}
 	}
 }
 
@@ -287,17 +292,22 @@ void CKernalMainBanks::Release(void* pvBank, size uiCount)
 // Gives the next windows to the boards in the memory sockets that provide
 // windows and are (bPrivate) or aren't private, setting their sockets' bits
 // of the main memory channel's registers.  Only a board that isn't private
-// is main memory.  *puiWindows counts the windows given.
+// is main memory.  *puiTaken has a bit for each window given.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalGiveWindows(bool bPrivate, uint8* puiWindows, uint8* puiRegisters)
+static void KernalGiveWindows(bool bPrivate, uint8* puiTaken, uint8* puiRegisters)
 {
 	SKernalDevice*	psDevice;
+	const uint8*	puiWindows;
+	uint8			uiNumWindows;
 	uint8			uiWindow;
 	uint8			uiMainBus;
+	uint8			j;
 	uint16			i;
 
-	for (i = 0; (i < KERNAL_NUM_MEMORY_SOCKETS) && (*puiWindows < sizeof(gauiKernalWindows)); i++)
+	puiWindows = bPrivate ? gauiKernalPrivateWindows : gauiKernalWindows;
+	uiNumWindows = bPrivate ? (uint8)sizeof(gauiKernalPrivateWindows) : (uint8)sizeof(gauiKernalWindows);
+	for (i = 0; i < KERNAL_NUM_MEMORY_SOCKETS; i++)
 	{
 		psDevice = &gasKernalDevices[gauiKernalMemorySlots[i]];
 		uiMainBus = psDevice->psROM ? psDevice->psROM->uiMainBus : 0;
@@ -305,8 +315,15 @@ static void KernalGiveWindows(bool bPrivate, uint8* puiWindows, uint8* puiRegist
 		{
 			continue;
 		}
-		uiWindow = gauiKernalWindows[*puiWindows];
-		(*puiWindows)++;
+		for (j = 0; (j < uiNumWindows) && (*puiTaken & (1 << puiWindows[j])); j++)
+		{
+		}
+		if (j == uiNumWindows)
+		{
+			return;
+		}
+		uiWindow = puiWindows[j];
+		*puiTaken |= (uint8)(1 << uiWindow);
 		psDevice->uiWindow = uiWindow;
 		puiRegisters[gauiKernalMemoryRegisters[i]] |= (uint8)(uiWindow << gauiKernalMemoryShifts[i]);
 		if (!bPrivate)
@@ -326,16 +343,17 @@ static void KernalGiveWindows(bool bPrivate, uint8* puiWindows, uint8* puiRegist
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Gives each memory board found (KernalScanDevices) its window, then each
-// private board (a coprocessor board, whose memory is its own), writes the
-// main memory channel's registers and takes the tables' and the heap's
+// Gives each private board found (KernalScanDevices: the Video Board, a
+// coprocessor board, whose memory is its own) its window from the top, then
+// each memory board from window 1 up, window 0 last, writes the main memory
+// channel's registers and takes the tables' and the heap's
 // banks.  False if there isn't enough main memory for them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool KernalInitMainMemory(void)
 {
 	uint8	auiRegisters[2];
-	uint8	uiWindows;
+	uint8	uiTaken;
 	void*	pvFirst;
 	uint16	i;
 
@@ -346,9 +364,9 @@ bool KernalInitMainMemory(void)
 	guiKernalLowestFree = KERNAL_NUM_BANKS;
 	auiRegisters[0] = 0;
 	auiRegisters[1] = 0;
-	uiWindows = 0;
-	KernalGiveWindows(false, &uiWindows, auiRegisters);
-	KernalGiveWindows(true, &uiWindows, auiRegisters);
+	uiTaken = 0;
+	KernalGiveWindows(true, &uiTaken, auiRegisters);
+	KernalGiveWindows(false, &uiTaken, auiRegisters);
 	((volatile uint8*)KERNAL_MEMORY_CHANNEL)[0] = auiRegisters[0];
 	((volatile uint8*)KERNAL_MEMORY_CHANNEL)[1] = auiRegisters[1];
 

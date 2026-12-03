@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Large machine, for programs that need the memory: the Small Mainboard with the SD Card Board, the UART Board, -->
-<!-- the Video Board and three Memory Boards, 12MB of main memory (the Video Board gets window 0, the Memory Boards 1 -->
-<!-- to 3).  No PS2 Board: the six sockets are full.  TestHCP65KernalLarge runs on the same machine; this one boots its -->
+<!-- the Video Board and three Memory Boards, 10MB of main memory (the Video Board gets window 3, the Memory Boards 1, -->
+<!-- 2 and 0, whose lower 2MB the kernal doesn't use).  No PS2 Board: the six sockets are full.  TestHCP65KernalLarge runs on the same machine; this one boots its -->
 <!-- card, whose start up program is large.exe (4.9MB).  A run configuration gives its own card with --card.  Files -->
 <!-- are relative to this one. -->
 <Mainboard Type="Small">

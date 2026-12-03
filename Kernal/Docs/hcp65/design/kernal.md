@@ -277,6 +277,14 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - A process sees the maths tables at `$FB`–`$FE`, its code and data go anywhere below them, and its heap starts at
   `$20` or after the program if that is higher (the user, 2026-12-02: "user programs can map those banks to
   `$FB`-`$FE`"; HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).
+- The Video Board sits at the top of main memory, window 3 (`$C00000`–`$FFFFFF`): private boards get their windows
+  first, from 3 down, and memory boards the rest, window 0 last (the user, 2026-12-03: "the video board should sit at
+  the top of memory (12MB to 16MB); in part because those addresses decode faster on it").  Kernel mode must reach
+  both halves of a private board's window (the Video Board's pixels and their palette numbers), and it can't reach
+  window 0's lower 2MB.  Until then the memory boards came first, so a Video Board and three Memory Boards left the
+  Video Board window 0, where its driver couldn't draw, and a memory board in window 0 gave processes banks `$01` to
+  `$1F`, which the kernal couldn't load or write; now those banks aren't given (HCP65-IDE's
+  TestBaseLibOnHCP65Plan.txt T3).
 - Executables are read straight from the card into the process's banks, not into the kernal's heap (2026-10-31):
   an executable can be bigger than the heap.
 - Process banks aren't cleared; the emulator's fill mode shows memory nothing wrote instead, done by the emulator
@@ -313,3 +321,11 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
+- A memory board in window 0 gives only its upper 2MB.  User mode can reach its lower 2MB, so programs could have it,
+  but the kernal writes a process's banks from kernel mode (the loader, bank 0's vectors and canaries, bank `$FF`'s
+  heap block, and what a call returns into the program's buffers: all through [`KernalUserPointer`]); it would need
+  another way to reach them first (the user, 2026-12-03: "A memory board can sit in 0MB to 4MB and still be full
+  usable by user programs").  Two ways (the user, 2026-12-03): the Blitter Board, which reaches all of main memory,
+  or a kernal user program, which can too, so the heap's allocations there could be passed through it.
+- Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
+  much of the picture (the user, 2026-12-03); the loader doesn't do it.

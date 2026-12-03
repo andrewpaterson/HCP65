@@ -291,13 +291,17 @@ written both registers.
 
 ### How the kernel uses it
 
-The kernel finds the memory boards by their device ROMs (`MainBus` `WindowA` and `WindowB`, the
-*Memory Board*, `DeviceROM/Boards/MemoryBoard.xml`), in socket order (devices 3, 4, 16, 17, 18
-then 19), and gives the first window 1, the next 2, then 3, then 0: window 0's lower 2MB is only
-reachable from user mode.  Private boards (the Coprocessor Board and the Video Board) in the memory
-sockets get the windows after the memory boards', in the same order; their memory isn't main
-memory, and their drivers find their window in their device's `uiWindow`.  With both, two windows
-are left for memory boards; no more than four boards with windows are expected.  Of the banks they make, from `$200000` up, it keeps four for the
+The kernel finds the boards with windows by their device ROMs (`MainBus` `WindowA` and `WindowB`),
+in socket order (devices 3, 4, 16, 17, 18 then 19).  Private boards (the Video Board and the
+Coprocessor Board) get theirs first, from the top: the first window 3, the next 2, then 1, never 0.
+Their memory isn't main memory, and their drivers find their window in their device's `uiWindow`;
+kernel mode must reach both of a private board's chips (the Video Board's pixels and their palette
+numbers), and the top window's addresses decode fastest on the Video Board.  Then the memory boards
+(the *Memory Board*, `DeviceROM/Boards/MemoryBoard.xml`) get the windows left, window 1 first, then
+2, 3 and 0 last: window 0's lower 2MB is only reachable from user mode, so the kernel doesn't use
+it (it couldn't load a program there or write what a call returns), and a memory board there gives
+2MB.  So a Video Board and three memory boards make 10MB of main memory.  No more than four boards
+with windows are expected.  Of the banks they make, from `$200000` up, it keeps four for the
 [maths tables](runtime/w65c816.md#the-maths-tables), and its main memory heap (what the SD Card
 Board's DMA must reach, and where a driver keeps what is too big for MPU RAM: the Video Board's
 driver's font) takes banks from the top of main memory down as it needs them, while processes are

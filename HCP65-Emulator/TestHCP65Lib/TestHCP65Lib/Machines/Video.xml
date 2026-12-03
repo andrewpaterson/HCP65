@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TestHCP65KernalVideo's Small Mainboard: the Video Board in socket 16, given window 2 after the Memory Board's 1. -->
+<!-- TestHCP65KernalVideo's Small Mainboard: the Video Board in socket 16, given window 3, and the Memory Board window 1. -->
 <!-- Files are relative to this one; the test writes the card into Output. -->
 <Mainboard Type="Small">
 	<Processor Index="0">

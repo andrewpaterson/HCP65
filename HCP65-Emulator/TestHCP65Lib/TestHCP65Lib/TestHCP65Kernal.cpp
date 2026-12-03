@@ -182,8 +182,12 @@
 #define TEST_HCP65_LCD_SOCKET		17
 #define TEST_HCP65_MEMORY_SOCKET	18			//The Memory Board (socket V): window 1, $400000 to $7FFFFF.
 #define TEST_HCP65_PRIVATE_SOCKET	3			//A private board (socket X), scanned before the Memory Board.
-#define TEST_HCP65_SOCKET_V			3			//The main memory channel's sockets, S to Z.
+#define TEST_HCP65_SOCKET_U			2			//The main memory channel's sockets, S to Z.
+#define TEST_HCP65_SOCKET_V			3
 #define TEST_HCP65_SOCKET_X			5
+#define TEST_HCP65_SOCKET_Y			6
+#define TEST_HCP65_SOCKET_Z			7
+#define TEST_HCP65_LARGE_MAIN_BANKS	160			//Windows 1 and 2's 64 banks each, and window 0's upper 32.
 
 //UARTTest.cpp's: what it sends and what the far end sends it.
 #define TEST_UART_SENT				1000
@@ -1613,10 +1617,10 @@ void TestHCP65KernalUART(STestKernal* psKernal)
 	//The driver was loaded from the card for the UART Board, after the kernal.
 	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_UART_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET) | (1 << TEST_HCP65_PRIVATE_SOCKET), sStatus.uiDevices);
 
-	//The Memory Board was given window 1 though the private board's socket is scanned first; the private board got the
-	//next, but none of its memory is main memory, and nothing was put in it.
+	//The private board was given the top window, 3, and the Memory Board window 1; none of the private board's memory
+	//is main memory, and nothing was put in it.
 	AssertInt(1, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_V));
-	AssertInt(2, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_X));
+	AssertInt(3, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_X));
 	AssertInt(64, sStatus.uiMainBanks);
 	AssertInt(2 * HCP65_MEMORY_CHIP_SIZE, pcPrivate->FirstChanged(HCP65_DEBUG_FILL_BYTE));
 	AssertInt(0, sStatus.uiBadDevices);
@@ -2626,6 +2630,14 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	{
 		*puiStarted = cHCP65.NumCycles();
 	}
+
+	//The Video Board (socket Z) has the top window; the Memory Boards (Y, V and U) 1, 2 and 0, whose lower 2MB kernel
+	//mode can't reach, so it isn't main memory.
+	AssertInt(3, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_Z));
+	AssertInt(1, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_Y));
+	AssertInt(2, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_V));
+	AssertInt(0, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_U));
+	AssertInt(TEST_HCP65_LARGE_MAIN_BANKS, psStatus->uiMainBanks);
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
@@ -2843,7 +2855,7 @@ void TestHCP65KernalWalk(STestKernal* psKernal)
 // Without a memory board the kernal scans the devices and stops: the SD
 // Card Board has nothing to read into.  Its heap is MPU RAM's, so it gets
 // that far.  A private board's memory isn't main memory, though it is
-// given a window.
+// given a window: the top one, 3.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalNoMainMemory(STestKernal* psKernal)
@@ -2877,7 +2889,7 @@ void TestHCP65KernalNoMainMemory(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_NO_MAIN_MEMORY, sStatus.uiState);
 	AssertInt(0, sStatus.uiMainBanks);
 	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_PRIVATE_SOCKET), sStatus.uiDevices);
-	AssertInt(1, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_X));
+	AssertInt(3, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_X));
 	AssertInt(2 * HCP65_MEMORY_CHIP_SIZE, pcPrivate->FirstChanged(0));
 	AssertInt(0, pcSDCard->NumSectorsRead());
 	cHCP65.Kill();
