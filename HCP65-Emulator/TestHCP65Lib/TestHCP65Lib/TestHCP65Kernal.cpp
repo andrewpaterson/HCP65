@@ -114,6 +114,11 @@
 #define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
 #define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
 #define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
+#define TEST_HCP65_FILES_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "FilesCard.img"
+#define TEST_HCP65_FILES_PROGRAM	"Programs" _FS_ "FileTest" _FS_ "FileTest.vcxproj"
+#define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.
+#define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
+#define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -173,6 +178,7 @@
 #define TEST_HCP65_LARGE_SD_SOCKET	3
 #define TEST_HCP65_LARGE_UART_SOCKET	4
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
+#define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
 #define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
 #define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
 #define TEST_HCP65_SD_SOCKET		4
@@ -2588,14 +2594,17 @@ void TestHCP65KernalExceptions(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the Large machine with szStartUp in the card's STARTUP.TXT, and
-// runs it until the start up has finished (the kernal stops when it
-// fails, so a missing program stops it).  The cycles to when the start
-// up program started go in *puiStarted (to when the start up finished if
-// it never did), and its status in *psStatus.
+// Boots the Large machine (szMachine, whose card is szImage: Large.xml's
+// LargeCard.img unless they are given) with szStartUp in the card's
+// STARTUP.TXT, and runs it until the start up has finished (the kernal
+// stops when it fails, so a missing program stops it).  The cycles to
+// when the start up program started go in *puiStarted (to when the start
+// up finished if it never did), and its status in *psStatus.  With
+// bWriteBack what the kernal wrote to the card is written back to
+// szImage.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus)
+static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -2607,15 +2616,19 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	uint32				uiStatus;
 	int					i;
 
-	TestKernalSetStartUp(TEST_HCP65_LARGE_CARD_IMAGE, szStartUp, 0, &uiStatus);
+	TestKernalSetStartUp(szImage, szStartUp, 0, &uiStatus);
 	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LARGE_MACHINE))
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, szMachine))
 	{
 		cHCP65.Kill();
 		cMainboard.Kill();
 		return false;
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	if (bWriteBack)
+	{
+		AssertTrue(pcSDCard->InsertCard(szImage, true, TEST_HCP65_CARD_SOCKET));
+	}
 	pcPort = cHCP65.GetDebugPort();
 	TestKernalStart(&cHCP65, psKernal);
 	puiRAM = cHCP65.GetMPURAM();
@@ -2648,6 +2661,10 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	AssertInt(2, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_V));
 	AssertInt(0, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_U));
 	AssertInt(TEST_HCP65_LARGE_MAIN_BANKS, psStatus->uiMainBanks);
+	if (bWriteBack)
+	{
+		AssertTrue(pcSDCard->Flush());
+	}
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
@@ -2696,6 +2713,77 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 	AssertTrue(uiStarted > uiMissing);
 	printf("large.exe loaded in about %u cycles (%.2f s at 25MHz)\n", (unsigned int)(uiStarted - uiMissing), (double)(uiStarted - uiMissing) / 25000000.0);
 	fflush(stdout);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's file calls (COP 16) over the card's FAT, with Libc65's
+// host.h on them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4):
+// Programs/FileTest, run as \FILETEST\FILETEST.EXE on the Large machine,
+// writes, reads, seeks, appends, cuts, renames, lists and removes files
+// and folders relative to its folder, opens every handle there is, runs
+// TestLibc65's large stdio read and write over them, and exits with the
+// line of the check that failed (0 if none did).  The files it leaves are
+// read off the card.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalFiles(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	uint64				uiStarted;
+	void*				pvKept;
+	size				uiKept;
+	uint8*				puiCount;
+	bool				bSame;
+	uint32				i;
+	uint32				ui;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_FILES_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_PATH, TEST_HCP65_FILES_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
+	{
+		AssertTrue(false);
+		return;
+	}
+	if (!TestKernalBootLarge(psKernal, TEST_HCP65_FILES_PATH, &uiStarted, &sStatus, TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_MACHINE, true))
+	{
+		AssertTrue(false);
+		return;
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_KEPT, &pvKept, &uiKept));
+	AssertSize(5, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("Kept\n", pvKept, 5);
+		free(pvKept);
+	}
+
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_COUNT, &pvKept, &uiKept));
+	AssertSize(170000, uiKept);
+	if (pvKept)
+	{
+		puiCount = (uint8*)pvKept;
+		bSame = true;
+		for (i = 0; i < 170000; i++)
+		{
+			ui = (i < 100000) ? i : i - 100000;
+			if (puiCount[i] != (uint8)((ui * 7) + (ui >> 8)))
+			{
+				bSame = false;
+				break;
+			}
+		}
+		AssertTrue(bSame);
+		free(pvKept);
+	}
 }
 
 
@@ -4157,6 +4245,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Print"))
 		{
 			TestHCP65KernalPrint(&sKernal);
+		}
+		if (TestKernalRuns("Files"))
+		{
+			TestHCP65KernalFiles(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

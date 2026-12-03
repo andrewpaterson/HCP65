@@ -20,6 +20,9 @@
 										//$000200 of its bank 0), found at its next kernal call, which ended it.
 #define KERNAL_RESULT_NULL_WRITE	10		//KernalExecute: the program wrote through a NULL pointer (over the canary at
 										//$000000), found at its next kernal call, which ended it.
+#define KERNAL_RESULT_NO_HANDLE		11		//KernalFileOpen: KERNAL_MAX_OPEN_FILES files are open.
+#define KERNAL_RESULT_BAD_HANDLE	12		//A file call given a handle that isn't the program's.
+#define KERNAL_RESULT_NOT_EMPTY		13		//KernalRemoveDirectory: the directory has files or directories in it.
 
 #define KERNAL_FILE_NOT_FOUND		0xFFFFFFFF
 
@@ -61,7 +64,7 @@ extern "C" uint16	KernalFileRead(const char* szPath, uint32 uiOffset, void* pvDe
 //Directories and files beyond reading them (UserFiles.cpp, COP 13): an entry of a directory, a file written whole
 //(made, or emptied first), a file deleted, a directory made.  Each returns KERNAL_RESULT_SUCCESS, or
 //KERNAL_RESULT_NOT_FOUND (KernalDirectoryEntry: it isn't a directory) or KERNAL_RESULT_BAD_FILE.
-#define KERNAL_FILE_NAME_LENGTH		64
+#define KERNAL_FILE_NAME_LENGTH		256		//FAT's longest name (255) and its end.
 #define KERNAL_FILE_READ_ONLY		0x01		//SKernalDirectoryEntry's attributes (FAT's).
 #define KERNAL_FILE_HIDDEN			0x02
 #define KERNAL_FILE_SYSTEM			0x04
@@ -142,6 +145,77 @@ struct SKernalSystemCall
 };
 
 extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall);
+
+//Files by handle (UserFiles.cpp, COP 16).  A program opens a file and gets a handle, which the other calls take; the
+//kernal closes the program's files when it ends.  Paths are full FAT paths ("\\TESTBASE\\Output\\A.txt"); Libc65's
+//host.h joins relative ones to the program's folder.  Files are at most 4GB (FAT's), and offsets 32 bit.  At most
+//KERNAL_MAX_OPEN_FILES are open at once among all the programs: each is a CFatFile and its cluster's buffer in the
+//kernal's main memory heap (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+#define KERNAL_MAX_OPEN_FILES		32
+
+#define KERNAL_FILE_READ			0x01		//KernalFileOpen's modes (Libc65's host.h's HOST_*).
+#define KERNAL_FILE_WRITE			0x02
+#define KERNAL_FILE_CREATE			0x04		//Create the file if it isn't there.
+#define KERNAL_FILE_TRUNCATE		0x08		//Empty it.
+#define KERNAL_FILE_APPEND			0x10		//Every write goes at its end.
+
+#define KERNAL_SEEK_SET				0
+#define KERNAL_SEEK_CURRENT			1
+#define KERNAL_SEEK_END				2
+
+#define KERNAL_FIND_NONE			0			//KernalFileFind's answers.
+#define KERNAL_FIND_FILE			1
+#define KERNAL_FIND_DIRECTORY		2
+
+extern "C" uint16	KernalFileOpen(const char* szPath, uint16 uiMode, uint16* puiHandle);
+extern "C" uint16	KernalFileClose(uint16 uiHandle);
+//How many bytes were read or written is in *puiDone, fewer than uiLength at the file's end (a read) or when the card is
+//full (a write).
+extern "C" uint16	KernalFileReadHandle(uint16 uiHandle, void* pvDest, uint32 uiLength, uint32* puiDone);
+extern "C" uint16	KernalFileWriteHandle(uint16 uiHandle, const void* pvSource, uint32 uiLength, uint32* puiDone);
+extern "C" uint16	KernalFileSeek(uint16 uiHandle, uint32 uiOffset, uint16 uiOrigin);	//uiOffset is signed for KERNAL_SEEK_CURRENT and KERNAL_SEEK_END.
+extern "C" uint16	KernalFileTell(uint16 uiHandle, uint32* puiPosition);
+extern "C" uint16	KernalFileGetSize(uint16 uiHandle, uint32* puiSize);
+extern "C" uint16	KernalFileTruncate(uint16 uiHandle, uint32 uiSize);		//Shorter or longer (with zeros); the position stays.
+extern "C" uint16	KernalFileFlush(uint16 uiHandle);
+extern "C" uint16	KernalFileRename(const char* szOld, const char* szNew);
+extern "C" uint16	KernalRemoveDirectory(const char* szPath);						//An empty one.
+extern "C" uint16	KernalFileTouch(const char* szPath);							//Made, or emptied.
+extern "C" uint16	KernalFileFind(const char* szPath, uint16* puiFound, uint32* puiSize);	//KERNAL_FIND_*, and a file's size.
+//The path of the program's own executable (as it was run: "\\TESTBASE\\TESTBASE.EXE") into szDest, which holds uiSize.
+extern "C" uint16	KernalProgramPath(char* szDest, uint16 uiSize);
+
+//How the file calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
+#define KERNAL_FILE_CALL_OPEN				0
+#define KERNAL_FILE_CALL_CLOSE				1
+#define KERNAL_FILE_CALL_READ				2
+#define KERNAL_FILE_CALL_WRITE				3
+#define KERNAL_FILE_CALL_SEEK				4
+#define KERNAL_FILE_CALL_TELL				5
+#define KERNAL_FILE_CALL_SIZE				6
+#define KERNAL_FILE_CALL_TRUNCATE			7
+#define KERNAL_FILE_CALL_FLUSH				8
+#define KERNAL_FILE_CALL_RENAME				9
+#define KERNAL_FILE_CALL_REMOVE_DIRECTORY	10
+#define KERNAL_FILE_CALL_TOUCH				11
+#define KERNAL_FILE_CALL_FIND				12
+#define KERNAL_FILE_CALL_PROGRAM_PATH		13
+
+struct SKernalFileCall
+{
+	uint16	uiCall;			//+0   KERNAL_FILE_CALL_*.
+	uint16	uiHandle;		//+2   Open: the new file's (an answer).  Close to Flush: the file's.
+	uint32	uiPath;			//+4   Open, Rename (the old), Remove directory, Touch, Find: the path (in the program's
+							//     memory).  Program path: where it goes.
+	uint32	uiAddress;		//+8   Read and Write: the bytes.  Rename: the new path.
+	uint32	uiLength;		//+12  Read and Write: how many.  Open: KERNAL_FILE_* modes.  Seek: KERNAL_SEEK_*.  Program
+							//     path: the room.
+	uint32	uiOffset;		//+16  Seek: where.  Truncate: the size.
+	uint32	uiResult;		//+20  Read and Write: how many.  Tell: the position.  Size and Find: the size.  Find: in
+							//     uiHandle, KERNAL_FIND_*.
+};
+
+extern "C" uint16	KernalFileCall(SKernalFileCall* psCall);
 
 //Devices: the boards in the device sockets, through their drivers (the kernal's, or a driver it loaded from
 //\OS\Drivers).  A program opens a unit of a board and gets a handle, which the other calls take; it has the whole

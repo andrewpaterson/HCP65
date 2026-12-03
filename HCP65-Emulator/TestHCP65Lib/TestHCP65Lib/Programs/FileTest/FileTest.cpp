@@ -1,0 +1,290 @@
+//filetest.exe, TestHCP65KernalFiles's program: the kernal's file calls (COP 16) over the SD card's FAT, through
+//Libc65's host.h as BaseLib uses them and through UserLib's KernalFile* (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+//It is run as \FILETEST\FILETEST.EXE, so its current directory is /FILETEST.  It checks itself and exits with the
+//line of the first check that failed, 0 if none did; it leaves Output/Kept.txt and Output/Count.bin for the test to
+//read off the card.  TestStdio is TestLibc65's TestLibc65StdioLargeReadWrite (TestLibc65Stdio.cpp), which runs on the
+//bare simulator with the host file device: here its files are the card's.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <host.h>
+#include "HCP65User.h"
+
+
+#define FILE_TEST_SIZE		5000		//More than a 4KB cluster.
+#define FILE_TEST_HANDLES	32			//KERNAL_MAX_OPEN_FILES.
+#define CHECK(b)			do { if (!(b)) { printf("filetest.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
+
+
+static uint8_t	gauiBuffer[FILE_TEST_SIZE];
+
+
+static uint8_t Pattern(uint32_t ui)
+{
+	return (uint8_t)((ui * 7) + (ui >> 8));
+}
+
+
+//Libc65's host.h: what BaseLib's files are on the HCP65.
+static int TestHost(void)
+{
+	char		szDirectory[64];
+	char		szName[64];
+	int			iHandle;
+	int			aiHandles[FILE_TEST_HANDLES];
+	uint32_t	ui;
+	int			i;
+	int			iFound;
+	bool		bFile;
+	bool		bDirectory;
+
+	CHECK(HostCurrentDirectory(szDirectory, sizeof(szDirectory)) == 9);
+	CHECK(strcmp(szDirectory, "/FILETEST") == 0);
+	CHECK(HostCurrentDirectory(szDirectory, 9) == 0);
+	CHECK(HostIsDirectory("/FILETEST") == 1);
+	CHECK(HostIsDirectory("/") == 1);
+	CHECK(HostExists("FILETEST.EXE") == 1);
+
+	//Made relative to the current directory, more than a cluster.
+	CHECK(HostMakeDir("Output") == 1);
+	CHECK(HostIsDirectory("Output") == 1);
+	for (ui = 0; ui < FILE_TEST_SIZE; ui++)
+	{
+		gauiBuffer[ui] = Pattern(ui);
+	}
+	iHandle = HostOpen("Output/a.txt", HOST_WRITE | HOST_CREATE | HOST_TRUNCATE);
+	CHECK(iHandle != 0);
+	CHECK(HostWrite(iHandle, gauiBuffer, 3000) == 3000);
+	CHECK(HostWrite(iHandle, &gauiBuffer[3000], FILE_TEST_SIZE - 3000) == FILE_TEST_SIZE - 3000);
+	CHECK(HostTell(iHandle) == FILE_TEST_SIZE);
+	CHECK(HostFlush(iHandle) == 1);
+	CHECK(HostClose(iHandle) == 1);
+	CHECK(HostClose(iHandle) == 0);
+	CHECK(HostFileSize("Output/a.txt") == FILE_TEST_SIZE);
+	CHECK(HostFileSize("/FILETEST/Output/a.txt") == FILE_TEST_SIZE);
+	CHECK(HostFileSize("Output/../Output/./a.txt") == FILE_TEST_SIZE);
+	CHECK(HostFileSize("Output") == -1);
+	CHECK(HostFileSize("Output/none.txt") == -1);
+	CHECK(HostIsDirectory("Output/a.txt") == 0);
+	CHECK(HostOpen("Output/none.txt", HOST_READ) == 0);
+
+	//Read across the cluster's end, and seek.
+	memset(gauiBuffer, 0, sizeof(gauiBuffer));
+	iHandle = HostOpen("Output/a.txt", HOST_READ);
+	CHECK(iHandle != 0);
+	CHECK(HostSize(iHandle) == FILE_TEST_SIZE);
+	CHECK(HostSeek(iHandle, 4090, HOST_SEEK_SET) == 1);
+	CHECK(HostRead(iHandle, gauiBuffer, 20) == 20);
+	for (ui = 0; ui < 20; ui++)
+	{
+		CHECK(gauiBuffer[ui] == Pattern(4090 + ui));
+	}
+	CHECK(HostTell(iHandle) == 4110);
+	CHECK(HostSeek(iHandle, -10, HOST_SEEK_CUR) == 1);
+	CHECK(HostTell(iHandle) == 4100);
+	CHECK(HostSeek(iHandle, -1, HOST_SEEK_END) == 1);
+	CHECK(HostRead(iHandle, gauiBuffer, 20) == 1);
+	CHECK(gauiBuffer[0] == Pattern(FILE_TEST_SIZE - 1));
+	CHECK(HostRead(iHandle, gauiBuffer, 20) == 0);
+	CHECK(HostSeek(iHandle, 0, HOST_SEEK_SET) == 1);
+	CHECK(HostRead(iHandle, gauiBuffer, FILE_TEST_SIZE) == FILE_TEST_SIZE);
+	for (ui = 0; ui < FILE_TEST_SIZE; ui++)
+	{
+		CHECK(gauiBuffer[ui] == Pattern(ui));
+	}
+	CHECK(HostWrite(iHandle, gauiBuffer, 1) == 0);
+	CHECK(HostClose(iHandle) == 1);
+
+	//Appended, cut and lengthened.
+	iHandle = HostOpen("Output/a.txt", HOST_WRITE | HOST_APPEND);
+	CHECK(iHandle != 0);
+	CHECK(HostWrite(iHandle, "end", 3) == 3);
+	CHECK(HostSize(iHandle) == FILE_TEST_SIZE + 3);
+	CHECK(HostClose(iHandle) == 1);
+	iHandle = HostOpen("Output/a.txt", HOST_READ | HOST_WRITE);
+	CHECK(iHandle != 0);
+	CHECK(HostSeek(iHandle, FILE_TEST_SIZE, HOST_SEEK_SET) == 1);
+	CHECK(HostRead(iHandle, szName, 3) == 3);
+	CHECK(memcmp(szName, "end", 3) == 0);
+	CHECK(HostTruncate(iHandle, 3000) == 1);
+	CHECK(HostSize(iHandle) == 3000);
+	CHECK(HostTruncate(iHandle, 3500) == 1);
+	CHECK(HostSize(iHandle) == 3500);
+	CHECK(HostSeek(iHandle, 2999, HOST_SEEK_SET) == 1);
+	CHECK(HostRead(iHandle, gauiBuffer, 600) == 501);
+	CHECK(gauiBuffer[0] == Pattern(2999));
+	for (ui = 1; ui < 501; ui++)
+	{
+		CHECK(gauiBuffer[ui] == 0);
+	}
+	CHECK(HostClose(iHandle) == 1);
+
+	//Renamed, touched, listed.
+	CHECK(HostRename("Output/a.txt", "Output/b.txt") == 1);
+	CHECK(HostExists("Output/a.txt") == 0);
+	CHECK(HostFileSize("Output/b.txt") == 3500);
+	CHECK(HostMakeDir("Output/Sub") == 1);
+	CHECK(HostMakeDir("Output/Sub/Deeper") == 1);
+	CHECK(HostTouch("Output/Sub/c.txt") == 1);
+	CHECK(HostFileSize("Output/Sub/c.txt") == 0);
+	CHECK(HostTouch("Output/Sub/Deeper/d.txt") == 1);
+	bFile = false;
+	bDirectory = false;
+	for (i = 0; ; i++)
+	{
+		iFound = HostFindFile("Output", (uint32_t)i, szName, sizeof(szName));
+		if (iFound == HOST_FIND_NONE)
+		{
+			break;
+		}
+		if ((iFound == HOST_FIND_FILE) && (strcmp(szName, "b.txt") == 0))
+		{
+			bFile = true;
+		}
+		else if ((iFound == HOST_FIND_DIRECTORY) && (strcmp(szName, "Sub") == 0))
+		{
+			bDirectory = true;
+		}
+		else
+		{
+			CHECK(false);
+		}
+	}
+	CHECK((i == 2) && bFile && bDirectory);
+
+	//Every handle the kernal has, then one too many.
+	for (i = 0; i < FILE_TEST_HANDLES; i++)
+	{
+		aiHandles[i] = HostOpen("Output/b.txt", HOST_READ);
+		CHECK(aiHandles[i] != 0);
+	}
+	CHECK(HostOpen("Output/b.txt", HOST_READ) == 0);
+	for (i = 0; i < FILE_TEST_HANDLES; i++)
+	{
+		CHECK(HostClose(aiHandles[i]) == 1);
+	}
+	CHECK(HostRead(99, gauiBuffer, 1) == 0);
+	CHECK(HostTell(99) == -1);
+
+	//Removed with what it holds, but not the program's own folder or the root.
+	CHECK(HostRemoveDir("/") == 0);
+	CHECK(HostRemoveDir(".") == 0);
+	CHECK(HostRemoveDir("/FILETEST") == 0);
+	CHECK(HostRemoveDir("Output/Sub") == 1);
+	CHECK(HostExists("Output/Sub") == 0);
+	CHECK(HostDelete("Output/b.txt") == 1);
+	CHECK(HostDelete("Output/b.txt") == 0);
+	CHECK(HostFindFile("Output", 0, szName, sizeof(szName)) == HOST_FIND_NONE);
+
+	iHandle = HostOpen("Output/Kept.txt", HOST_WRITE | HOST_CREATE);
+	CHECK(iHandle != 0);
+	CHECK(HostWrite(iHandle, "Kept\n", 5) == 5);
+	CHECK(HostClose(iHandle) == 1);
+	return 0;
+}
+
+
+//C's files over host.h: more than 64KB at a time, in and out of malloc32 blocks.
+static int TestStdio(void)
+{
+	unsigned char*	pucWrite;
+	unsigned char*	pucRead;
+	unsigned long	i;
+	FILE*			f;
+
+	pucWrite = (unsigned char*)malloc32(100000UL);
+	pucRead = (unsigned char*)malloc32(100000UL);
+	CHECK((pucWrite != NULL) && (pucRead != NULL));
+	for (i = 0; i < 100000UL; i++)
+	{
+		pucWrite[i] = (unsigned char)(i * 7 + (i >> 8));
+		pucRead[i] = 0;
+	}
+	f = fopen("Output/Product.bin", "wb");
+	CHECK(f != NULL);
+	CHECK(fwrite(pucWrite, 500, 200, f) == 200);
+	CHECK(ftell(f) == 100000L);
+	CHECK(fclose(f) == 0);
+	f = fopen("Output/Product.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fread(pucRead, 500, 200, f) == 200);
+	CHECK(fread(pucRead, 1, 1, f) == 0);
+	CHECK(feof(f) != 0);
+	CHECK(fclose(f) == 0);
+	CHECK(memcmp32(pucWrite, pucRead, 100000UL) == 0);
+	for (i = 0; i < 100000UL; i++)
+	{
+		pucRead[i] = 0;
+	}
+	f = fopen("Output/Count.bin", "wb");
+	CHECK(f != NULL);
+	CHECK(fwrite32(pucWrite, 1, 100000UL, f) == 100000UL);
+	CHECK(fwrite32(pucWrite, 70000UL, 1, f) == 1);
+	CHECK(ftell(f) == 170000L);
+	CHECK(fclose(f) == 0);
+	f = fopen("Output/Count.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fread32(pucRead, 1, 100000UL, f) == 100000UL);
+	CHECK(memcmp32(pucWrite, pucRead, 100000UL) == 0);
+	for (i = 0; i < 100000UL; i++)
+	{
+		pucRead[i] = 0;
+	}
+	CHECK(fread32(pucRead, 70000UL, 1, f) == 1);
+	CHECK(memcmp32(pucWrite, pucRead, 70000UL) == 0);
+	CHECK(fread32(pucRead, 70000UL, 1, f) == 0);
+	CHECK(fclose(f) == 0);
+	CHECK(remove("Output/Product.bin") == 0);
+	CHECK(fopen("Output/Product.bin", "rb") == NULL);
+	free(pucRead);
+	free(pucWrite);
+	return 0;
+}
+
+
+//UserLib's calls, as the kernal has them: "\" paths from the card's root.
+static int TestUser(void)
+{
+	char		szPath[64];
+	uint16		uiHandle;
+	uint16		uiFound;
+	uint32		uiSize;
+	uint32		uiDone;
+
+	CHECK(KernalProgramPath(szPath, sizeof(szPath)) == KERNAL_RESULT_SUCCESS);
+	CHECK(strcmp(szPath, "\\FILETEST\\FILETEST.EXE") == 0);
+	CHECK(KernalProgramPath(szPath, 5) != KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileOpen("\\FILETEST\\Output\\Kept.txt", KERNAL_FILE_READ, &uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileGetSize(uiHandle, &uiSize) == KERNAL_RESULT_SUCCESS);
+	CHECK(uiSize == 5);
+	CHECK(KernalFileReadHandle(uiHandle, szPath, 10, &uiDone) == KERNAL_RESULT_SUCCESS);
+	CHECK((uiDone == 5) && (memcmp(szPath, "Kept\n", 5) == 0));
+	CHECK(KernalFileTell(uiHandle, &uiSize) == KERNAL_RESULT_SUCCESS);
+	CHECK(uiSize == 5);
+	CHECK(KernalFileClose(uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileClose(uiHandle) == KERNAL_RESULT_BAD_HANDLE);
+	CHECK(KernalFileFind("\\FILETEST\\Output", &uiFound, &uiSize) == KERNAL_RESULT_SUCCESS);
+	CHECK(uiFound == KERNAL_FIND_DIRECTORY);
+	CHECK(KernalRemoveDirectory("\\FILETEST\\Output") == KERNAL_RESULT_NOT_EMPTY);
+
+	//One left open: the kernal closes it when the program ends.
+	CHECK(KernalFileOpen("\\FILETEST\\Output\\Kept.txt", KERNAL_FILE_READ, &uiHandle) == KERNAL_RESULT_SUCCESS);
+	return 0;
+}
+
+
+int main(void)
+{
+	int		iLine;
+
+	iLine = TestHost();
+	if (iLine == 0)
+	{
+		iLine = TestStdio();
+	}
+	if (iLine == 0)
+	{
+		iLine = TestUser();
+	}
+	return iLine;
+}

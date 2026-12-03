@@ -110,6 +110,7 @@
     <ClCompile Include="KernalDriverLoader.cpp" />
     <ClCompile Include="KernalDeviceCalls.cpp" />
     <ClCompile Include="KernalSystemCalls.cpp" />
+    <ClCompile Include="KernalFiles.cpp" />
     <ClCompile Include="KernalConsole.cpp" />
     <ClCompile Include="KernalScreen.cpp" />
     <ClCompile Include="KernalKeyboard.cpp" />
@@ -125,6 +126,7 @@
     <ClInclude Include="KernalDriverLoader.h" />
     <ClInclude Include="KernalDeviceCalls.h" />
     <ClInclude Include="KernalSystemCalls.h" />
+    <ClInclude Include="KernalFiles.h" />
     <ClInclude Include="KernalConsole.h" />
     <ClInclude Include="KernalScreen.h" />
     <ClInclude Include="KernalKeyboard.h" />

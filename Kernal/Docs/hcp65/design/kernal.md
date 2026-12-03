@@ -205,6 +205,26 @@ The emulated board ([`HCP65Lib/HCP65SDCard.h`]) works as the schematics are mean
 listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.  Emulating the intended board was
 Claude's choice on 2026-10-31; the user hasn't ruled on it.
 
+### Open files
+
+The file calls (`COP 16`, [`KernalCallFile`] in [`Kernal/KernalFiles.cpp`]) let a program open files by handle,
+as Libc65's `host.h` and so BaseLib's files need them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).  The kernal
+has 32 slots for all processes; a handle is a slot plus one and names the process that opened it, and
+[`KernalCloseFiles`] closes a process's when it ends.  Each open file is a [`CFatFile`] with its cluster's buffer
+straight after it in one block from the main memory heap ([`KernalMainMalloc`]), given to the file with
+[`CFatFile::SetCache`] so the FAT code doesn't allocate it: a 32GB card's clusters are 16KB, a quarter of the
+kernal's 64KB heap (the user, 2026-12-03).  Reads go straight into the process's memory
+([`KernalReadToUser`]); writes come from it a bank at a time.  [`CFatVolume::RemoveDirectory`] is new for the
+calls, in C++ beside the volume's assembly.
+
+A process's start directory is its executable's folder (the user, 2026-12-03); the kernal has no current
+directory, only [`KernalProgramPath`]'s answer, and Libc65 keeps the directory and resolves relative paths.
+
+The volume's sector cache holds directory and FAT sectors until it is flushed, and nothing flushed it: a file
+written through [`KernalFileWrite`] had its clusters on the card, but its directory entry and FAT chain only in the
+cache until it wrote those sectors back to make room (found by T4's test, which reads the card after the program).  Each file and system call that changes the card now flushes the volume after it
+([`CFatVolume::Flush`]); a write to an open file reaches the card when it is flushed or closed.
+
 ## Memory
 
 [Memory Management](../memory.md) says how memory is shared out.  The reasons:
@@ -301,8 +321,14 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   2026-11-22).
 - Stack and NULL canaries in the program's bank 0, checked at every call (planned 2026-11-21, built 2026-11-22).
 - The emulated SD Card Board works as intended, not as drawn (Claude's choice, 2026-10-31; not ruled on).
+- Open files' cluster buffers are in main memory, not the kernal's heap, and a program starts in its executable's
+  folder (the user, 2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 
 ## Not done
+
+- An open file can't seek past its end (C allows it; the gap would be zeros).  The same file open twice is two
+  [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the other's writes.
+- [`KernalFileSize`] and the other path calls (`COP 4`, `5` and `11`) don't close a file whose open failed part way.
 
 - When [`CChunkFile::ReadOpen`] succeeds part way, or the object's chunks fail to read, [`KernalLoadExecutable`]
   and [`KernalLoadModule`] skip [`CChunkFile::ReadClose`] (they call it only `if (bLoaded)`), so the chunk stack

@@ -60,6 +60,9 @@
     <ClCompile Include="KernalSystemCalls.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="KernalFiles.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="KernalConsole.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -99,6 +102,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalSystemCalls.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="KernalFiles.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalConsole.h">

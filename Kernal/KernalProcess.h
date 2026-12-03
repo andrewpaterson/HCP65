@@ -33,6 +33,7 @@
 #define KERNAL_CALL_BREAK			15			//A failed check (Libc65's __Break): ends the process with exit code
 												//KERNAL_BREAK_EXIT_CODE, a debugger told where.  Doesn't return.
 #define KERNAL_BREAK_EXIT_CODE		0xFFFF		//-1.
+#define KERNAL_CALL_FILE			16			//A file call's block (KernalFiles.h).
 
 //Call results (KERNAL_RESULT_* in HCP65User.h).
 #define KERNAL_PROCESS_NONE				0
@@ -82,6 +83,12 @@ uint8*	KernalUserPointer(uint32 uiAddress, uint32* puiInBank);
 bool	KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength);
 bool	KernalCopyFromUser(uint8* puiDest, uint32 uiAddress, uint32 uiLength);
 bool	KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax);
+
+//For the file calls (KernalFiles.h): pcFile's next uiLength bytes into the running process's memory at uiAddress, and
+//the path the running process was run as.
+class CFatFile;
+uint16		KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength);
+const char*	KernalProcessPath(void);
 
 
 #endif // __KERNAL_PROCESS_H__

@@ -23,6 +23,8 @@ instruction's signature byte, says which call it is.
 | 12 | Device call | A block ([`SKernalDeviceCall`]) |
 | 13 | System call | A block ([`SKernalSystemCall`]) |
 | 14 | Screen call | A block ([`SKernalScreenCall`]) |
+| 15 | Break | None: a failed check (Libc65's `__Break`, BaseLib's `BREAK()`) ends the program with exit code -1, after telling a debugger where |
+| 16 | File call | A block ([`SKernalFileCall`]) |
 
 Calls 6 to 10 were the sound board's, before it had a driver; they are no longer used.
 
@@ -30,7 +32,7 @@ UserLib does this for a program: each call is a C function (`UserCalls.asm` for 
 `UserFiles.cpp`, `UserDevices.cpp` and `UserScreen.cpp` for the ones made of a block).  The
 function's arguments are pushed in order on the program's stack, A is set to where the first of them
 is, and the `COP` is made; the result comes back in A, or A (low word) and X (high word) for a long.
-The three block calls take one block in the program's memory, which the kernel reads and writes the
+The four block calls take one block in the program's memory, which the kernel reads and writes the
 answers into: one `COP` number covers many calls of a kind.
 
 ### What the kernel does with a call
@@ -73,6 +75,9 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | `KERNAL_RESULT_END` | 8 | [`KernalDirectoryEntry`]: there are no more entries |
 | `KERNAL_RESULT_STACK_OVERFLOW` | 9 | [`KernalExecute`]: the program's stack grew past its room |
 | `KERNAL_RESULT_NULL_WRITE` | 10 | [`KernalExecute`]: the program wrote through a NULL pointer |
+| `KERNAL_RESULT_NO_HANDLE` | 11 | [`KernalFileOpen`]: the kernel has no file handles left |
+| `KERNAL_RESULT_BAD_HANDLE` | 12 | Not a file handle of this program's |
+| `KERNAL_RESULT_NOT_EMPTY` | 13 | [`KernalRemoveDirectory`]: the directory has files or directories in it |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -117,7 +122,8 @@ starting and ending.
 ## Files
 
 The SD card's first FAT32 volume.  A path is from the volume's root, with backslashes
-(`\OS\INIT.EXE`), up to 127 characters; names are FAT's, so case doesn't matter.
+(`\OS\INIT.EXE`); names are FAT's, so case doesn't matter.  The calls by path and the system calls
+take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is up to 127.
 
 | Call | What it does |
 |---|---|
@@ -131,7 +137,40 @@ The SD card's first FAT32 volume.  A path is from the volume's root, with backsl
 
 Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [`malloc`] that much and
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at
-a time.  The last four calls are system calls (`COP 13`, [`SKernalSystemCall`]).
+a time.  The last four calls are system calls (`COP 13`, [`SKernalSystemCall`]).  The kernel flushes
+the volume after each call that changes the card, so what a call wrote is on the card when it
+returns.
+
+### Open files
+
+A program can open a file and read, write and seek in it a piece at a time, as C's files and
+BaseLib's do: the file calls (`COP 16`, [`SKernalFileCall`]).  Libc65's host files are made of them
+under the kernel ([C library](../compiler/libc65.md)).
+
+| Call | What it does |
+|---|---|
+| `KernalFileOpen(path, mode, &handle)` | Opens the file and gives a handle.  The mode is `KERNAL_FILE_READ` (always allowed), `KERNAL_FILE_WRITE`, `KERNAL_FILE_CREATE` (made if it isn't there), `KERNAL_FILE_TRUNCATE` (emptied, with `KERNAL_FILE_WRITE`) and `KERNAL_FILE_APPEND` (every write goes at the end), or'ed together.  The position starts at 0. |
+| `KernalFileClose(handle)` | Writes what is waiting and closes it. |
+| `KernalFileReadHandle(handle, dest, length, &done)` | Reads up to `length` bytes from the position; `done` is how many there were (0 at the end). |
+| `KernalFileWriteHandle(handle, source, length, &done)` | Writes `length` bytes at the position (at the end with `KERNAL_FILE_APPEND`), making the file longer if it goes past its end. |
+| `KernalFileSeek(handle, offset, origin)` | Moves the position to `offset` from `KERNAL_SEEK_SET` (the start), `KERNAL_SEEK_CURRENT` or `KERNAL_SEEK_END`; the offset may be negative from the last two.  A position past the end is refused. |
+| `KernalFileTell(handle, &position)` | The position. |
+| `KernalFileGetSize(handle, &size)` | The file's size. |
+| `KernalFileTruncate(handle, size)` | Makes the file `#!text size` bytes: cut, or made longer with zeros.  The position stays. |
+| `KernalFileFlush(handle)` | Writes what is waiting to the card. |
+| `KernalFileRename(old, new)` | Renames or moves a file or directory. |
+| `KernalRemoveDirectory(path)` | Removes an empty directory (`KERNAL_RESULT_NOT_EMPTY` if it isn't). |
+| `KernalFileTouch(path)` | Makes an empty file, or empties the one there. |
+| `KernalFileFind(path, &found, &size)` | Whether `path` is a file or a directory (`KERNAL_FIND_FILE`, `KERNAL_FIND_DIRECTORY` or `KERNAL_FIND_NONE`), and a file's size.  `\` is the root directory. |
+| `KernalProgramPath(dest, size)` | The path the program was run from, `\FILETEST\FILETEST.EXE`: Libc65 starts a program's current directory at its folder. |
+
+The kernel has 32 file handles for all the programs together, and a handle is only good in the
+program that opened it.  Each open file has its cluster's buffer (4KB on a 512MB card, 16KB on a
+32GB one) in the kernel's main memory, not its own 64KB heap.  When a program ends, the kernel
+closes the files it left open.
+
+The same file opened twice is two files, which may not see each other's writes until they are closed:
+open a file once if it is written.
 
 ## Memory
 

@@ -1,0 +1,529 @@
+#include <string.h>
+#include "BaseLib/FatFile.h"
+#include "UserLib/HCP65User.h"
+#include "KernalMemory.h"
+#include "KernalProcess.h"
+#include "KernalStartUp.h"
+#include "KernalFiles.h"
+
+
+#define KERNAL_FILE_PATH_LENGTH		261		//FAT_MAX_PATH and its end.
+#define KERNAL_FILE_ZEROS			256		//What Truncate lengthens a file by at a time.
+
+
+struct SKernalOpenFile
+{
+	CFatFile*	pcFile;			//NULL while the slot is free.
+	uint8		uiProcess;
+	bool		bAppend;		//KERNAL_FILE_APPEND: each write goes at the end.
+};
+
+
+static SKernalOpenFile	gasKernalFiles[KERNAL_MAX_OPEN_FILES];
+static char				gszKernalFilePath[KERNAL_FILE_PATH_LENGTH];		//The calls' paths: not on the kernal's stack.
+static char				gszKernalFileOther[KERNAL_FILE_PATH_LENGTH];
+static uint8			gauiKernalZeros[KERNAL_FILE_ZEROS];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running process's open file uiHandle, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+static SKernalOpenFile* KernalGetFile(uint16 uiHandle)
+{
+	SKernalOpenFile*	psFile;
+
+	if ((uiHandle == 0) || (uiHandle > KERNAL_MAX_OPEN_FILES))
+	{
+		return NULL;
+	}
+	psFile = &gasKernalFiles[uiHandle - 1];
+	if (!psFile->pcFile || (psFile->uiProcess != KernalCurrentProcess()))
+	{
+		return NULL;
+	}
+	return psFile;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Closes psFile and gives its memory back.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalCloseFile(SKernalOpenFile* psFile)
+{
+	EFatCode	eResult;
+
+	eResult = psFile->pcFile->Close();
+	KernalMainFree(psFile->pcFile);
+	psFile->pcFile = NULL;
+	psFile->uiProcess = 0;
+	return (eResult == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Opens gszKernalFilePath with HCP65User.h's KERNAL_FILE_* uiMode: the
+// handle in *puiHandle.  Without KERNAL_FILE_WRITE the file is read only;
+// KERNAL_FILE_TRUNCATE empties it as it opens (FAT's overwrite).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
+{
+	SKernalOpenFile*	psFile;
+	CFatFile*			pcFile;
+	uint16				i;
+	uint8				uiAccess;
+	EFatCode			eResult;
+
+	if (!(uiMode & (KERNAL_FILE_READ | KERNAL_FILE_WRITE)))
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	psFile = NULL;
+	for (i = 0; i < KERNAL_MAX_OPEN_FILES; i++)
+	{
+		if (!gasKernalFiles[i].pcFile)
+		{
+			psFile = &gasKernalFiles[i];
+			break;
+		}
+	}
+	if (!psFile)
+	{
+		return KERNAL_RESULT_NO_HANDLE;
+	}
+
+	pcFile = (CFatFile*)KernalMainMalloc(sizeof(CFatFile) + gcKernalVolume.GetClusterSize(), true);
+	if (!pcFile)
+	{
+		return KERNAL_RESULT_NO_MEMORY;
+	}
+
+	uiAccess = FAT_FILE_ACCESS_READ;
+	if (uiMode & KERNAL_FILE_WRITE)
+	{
+		uiAccess = (uint8)(uiAccess | FAT_FILE_ACCESS_WRITE);
+		if (uiMode & KERNAL_FILE_TRUNCATE)
+		{
+			uiAccess = (uint8)(uiAccess | FAT_FILE_ACCESS_OVERWRITE);
+		}
+	}
+	if (uiMode & KERNAL_FILE_CREATE)
+	{
+		uiAccess = (uint8)(uiAccess | FAT_FILE_ACCESS_CREATE);
+	}
+
+	pcFile->Init(&gcKernalVolume);
+	pcFile->SetCache((uint8*)pcFile + sizeof(CFatFile));
+	eResult = pcFile->Open(gszKernalFilePath, uiAccess);
+	if (eResult != FAT_SUCCESS)
+	{
+		//Close gives back the cache Open set up.
+		pcFile->Close();
+		KernalMainFree(pcFile);
+		return (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE;
+	}
+
+	psFile->pcFile = pcFile;
+	psFile->uiProcess = KernalCurrentProcess();
+	psFile->bAppend = (uiMode & KERNAL_FILE_APPEND) != 0;
+	*puiHandle = (uint16)(psFile - gasKernalFiles + 1);
+	return KERNAL_RESULT_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to uiLength bytes of pcFile, from where it is, to the running
+// process's memory at uiAddress; how many (fewer at the file's end) in
+// *puiDone.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalReadFile(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength, uint32* puiDone)
+{
+	uint32	uiLeft;
+
+	*puiDone = 0;
+	uiLeft = pcFile->Size() - pcFile->Tell();
+	uiLength = (uiLength < uiLeft) ? uiLength : uiLeft;
+	if (uiLength == 0)
+	{
+		return KERNAL_RESULT_SUCCESS;
+	}
+	if (KernalReadToUser(pcFile, uiAddress, uiLength) != KERNAL_PROCESS_NONE)
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	*puiDone = uiLength;
+	return KERNAL_RESULT_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes of the running process's memory at uiAddress to psFile,
+// straight from its banks, a bank's worth at a time; how many in
+// *puiDone.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalWriteFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 uiLength, uint32* puiDone)
+{
+	uint8*	puiSource;
+	uint32	uiInBank;
+
+	*puiDone = 0;
+	if (!(psFile->pcFile->GetAccessFlags() & FAT_FILE_ACCESS_WRITE))
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	if (psFile->bAppend && (psFile->pcFile->Seek(0, FAT_SEEK_END) != FAT_SUCCESS))
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	while (uiLength > 0)
+	{
+		puiSource = KernalUserPointer(uiAddress, &uiInBank);
+		if (!puiSource)
+		{
+			return KERNAL_RESULT_BAD_ADDRESS;
+		}
+		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
+		if (psFile->pcFile->Write(puiSource, uiInBank) != FAT_SUCCESS)
+		{
+			return KERNAL_RESULT_BAD_FILE;
+		}
+		*puiDone += uiInBank;
+		uiAddress += uiInBank;
+		uiLength -= uiInBank;
+	}
+	return KERNAL_RESULT_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Moves pcFile to uiOffset from uiOrigin (KERNAL_SEEK_*; signed but for
+// KERNAL_SEEK_SET).  Not past the end.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalSeekFile(CFatFile* pcFile, uint32 uiOffset, uint32 uiOrigin)
+{
+	uint32	uiPosition;
+
+	if (uiOrigin == KERNAL_SEEK_SET)
+	{
+		uiPosition = uiOffset;
+	}
+	else if (uiOrigin == KERNAL_SEEK_CURRENT)
+	{
+		uiPosition = pcFile->Tell() + uiOffset;
+	}
+	else if (uiOrigin == KERNAL_SEEK_END)
+	{
+		uiPosition = pcFile->Size() + uiOffset;
+	}
+	else
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	if (uiPosition > pcFile->Size())
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	return (pcFile->Seek(uiPosition, FAT_SEEK_START) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Makes pcFile uiSize bytes: cut, or lengthened with zeros.  The position
+// stays, unless it was past the new end (then it is the end).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalTruncateFile(CFatFile* pcFile, uint32 uiSize)
+{
+	uint32		uiPosition;
+	uint32		uiChunk;
+	EFatCode	eResult;
+
+	if (!(pcFile->GetAccessFlags() & FAT_FILE_ACCESS_WRITE))
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	uiPosition = pcFile->Tell();
+	if (uiSize < pcFile->Size())
+	{
+		eResult = pcFile->Seek(uiSize, FAT_SEEK_START);
+		if (eResult == FAT_SUCCESS)
+		{
+			eResult = pcFile->Truncate();
+		}
+	}
+	else
+	{
+		eResult = pcFile->Seek(0, FAT_SEEK_END);
+		while ((eResult == FAT_SUCCESS) && (pcFile->Size() < uiSize))
+		{
+			uiChunk = uiSize - pcFile->Size();
+			uiChunk = (uiChunk < KERNAL_FILE_ZEROS) ? uiChunk : KERNAL_FILE_ZEROS;
+			eResult = pcFile->Write(gauiKernalZeros, uiChunk);
+		}
+	}
+	if (eResult != FAT_SUCCESS)
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	uiPosition = (uiPosition < pcFile->Size()) ? uiPosition : pcFile->Size();
+	return (pcFile->Seek(uiPosition, FAT_SEEK_START) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether gszKernalFilePath is a file or a directory (HCP65User.h's
+// KERNAL_FIND_*), and a file's size.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalFindFile(uint16* puiFound, uint32* puiSize)
+{
+	SFatDirectoryEntry	sEntry;
+
+	*puiFound = KERNAL_FIND_NONE;
+	*puiSize = 0;
+	if (strcmp(gszKernalFilePath, "\\") == 0)
+	{
+		*puiFound = KERNAL_FIND_DIRECTORY;
+		return;
+	}
+	if ((gcKernalVolume.GetFileEntry(gszKernalFilePath, &sEntry) != FAT_SUCCESS) || (sEntry.szName[0] == '\0'))
+	{
+		return;
+	}
+	if (sEntry.uiAttributes & FAT_ATTR_DIRECTORY)
+	{
+		*puiFound = KERNAL_FIND_DIRECTORY;
+	}
+	else
+	{
+		*puiFound = KERNAL_FIND_FILE;
+		*puiSize = sEntry.uiSize;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Makes gszKernalFilePath an empty file (made if it isn't there).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalTouchFile(void)
+{
+	CFatFile	cFile;
+	EFatCode	eResult;
+
+	cFile.Init(&gcKernalVolume);
+	eResult = cFile.Open(gszKernalFilePath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
+	if (eResult != FAT_SUCCESS)
+	{
+		cFile.Close();
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	return (cFile.Close() == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The calls on an open file (HCP65User.h's KERNAL_FILE_CALL_CLOSE to
+// KERNAL_FILE_CALL_FLUSH): their answers in psCall.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalHandleCall(SKernalFileCall* psCall)
+{
+	SKernalOpenFile*	psFile;
+
+	psFile = KernalGetFile(psCall->uiHandle);
+	if (!psFile)
+	{
+		return KERNAL_RESULT_BAD_HANDLE;
+	}
+	switch (psCall->uiCall)
+	{
+	case KERNAL_FILE_CALL_CLOSE:
+		return KernalCloseFile(psFile);
+
+	case KERNAL_FILE_CALL_READ:
+		return KernalReadFile(psFile->pcFile, psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
+
+	case KERNAL_FILE_CALL_WRITE:
+		return KernalWriteFile(psFile, psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
+
+	case KERNAL_FILE_CALL_SEEK:
+		return KernalSeekFile(psFile->pcFile, psCall->uiOffset, psCall->uiLength);
+
+	case KERNAL_FILE_CALL_TELL:
+		psCall->uiResult = psFile->pcFile->Tell();
+		return KERNAL_RESULT_SUCCESS;
+
+	case KERNAL_FILE_CALL_SIZE:
+		psCall->uiResult = psFile->pcFile->Size();
+		return KERNAL_RESULT_SUCCESS;
+
+	case KERNAL_FILE_CALL_TRUNCATE:
+		return KernalTruncateFile(psFile->pcFile, psCall->uiOffset);
+
+	case KERNAL_FILE_CALL_FLUSH:
+		return (psFile->pcFile->Flush() == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+	}
+	return KERNAL_RESULT_NOT_FOUND;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The calls on a path (open and those after flush): their answers in
+// psCall.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalPathCall(SKernalFileCall* psCall)
+{
+	const char*	szProgram;
+	uint16		uiFound;
+	EFatCode	eResult;
+
+	if (psCall->uiCall == KERNAL_FILE_CALL_PROGRAM_PATH)
+	{
+		szProgram = KernalProcessPath();
+		if (strlen(szProgram) >= psCall->uiLength)
+		{
+			return KERNAL_RESULT_NO_MEMORY;
+		}
+		return KernalCopyToUser(psCall->uiPath, (const uint8*)szProgram, (uint32)strlen(szProgram) + 1) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
+	}
+
+	if (!KernalUserString(psCall->uiPath, gszKernalFilePath, KERNAL_FILE_PATH_LENGTH))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	switch (psCall->uiCall)
+	{
+	case KERNAL_FILE_CALL_OPEN:
+		return KernalOpenFile((uint16)psCall->uiLength, &psCall->uiHandle);
+
+	case KERNAL_FILE_CALL_RENAME:
+		if (!KernalUserString(psCall->uiAddress, gszKernalFileOther, KERNAL_FILE_PATH_LENGTH))
+		{
+			return KERNAL_RESULT_BAD_ADDRESS;
+		}
+		return (gcKernalVolume.Rename(gszKernalFilePath, gszKernalFileOther) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+
+	case KERNAL_FILE_CALL_REMOVE_DIRECTORY:
+		eResult = gcKernalVolume.RemoveDirectory(gszKernalFilePath);
+		if (eResult == FAT_DIRECTORY_NOT_EMPTY)
+		{
+			return KERNAL_RESULT_NOT_EMPTY;
+		}
+		return (eResult == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_NOT_FOUND;
+
+	case KERNAL_FILE_CALL_TOUCH:
+		return KernalTouchFile();
+
+	case KERNAL_FILE_CALL_FIND:
+		KernalFindFile(&uiFound, &psCall->uiResult);
+		psCall->uiHandle = uiFound;
+		return KERNAL_RESULT_SUCCESS;
+	}
+	return KERNAL_RESULT_NOT_FOUND;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the file call uiCall may have changed the card's directories or
+// FAT, which the volume keeps in its sector cache until it is flushed: the
+// card is kept up to date after each (a write's clusters are a file's
+// until it is flushed or closed).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalFileCallChanges(uint16 uiCall)
+{
+	switch (uiCall)
+	{
+	case KERNAL_FILE_CALL_OPEN:
+	case KERNAL_FILE_CALL_CLOSE:
+	case KERNAL_FILE_CALL_TRUNCATE:
+	case KERNAL_FILE_CALL_FLUSH:
+	case KERNAL_FILE_CALL_RENAME:
+	case KERNAL_FILE_CALL_REMOVE_DIRECTORY:
+	case KERNAL_FILE_CALL_TOUCH:
+		return true;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The file call whose block is at uiAddress in the running process's
+// memory; the block's answers are written back.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCallFile(uint32 uiAddress)
+{
+	SKernalFileCall	sCall;
+	uint16			uiResult;
+
+	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalFileCall)))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	sCall.uiResult = 0;
+	if ((sCall.uiCall >= KERNAL_FILE_CALL_CLOSE) && (sCall.uiCall <= KERNAL_FILE_CALL_FLUSH))
+	{
+		uiResult = KernalHandleCall(&sCall);
+	}
+	else
+	{
+		uiResult = KernalPathCall(&sCall);
+	}
+	if (KernalFileCallChanges(sCall.uiCall))
+	{
+		gcKernalVolume.Flush();
+	}
+	if (!KernalCopyToUser(uiAddress, (const uint8*)&sCall, sizeof(SKernalFileCall)))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Closes the files uiProcess has open: it has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalCloseFiles(uint8 uiProcess)
+{
+	uint16	i;
+	bool	bClosed;
+
+	bClosed = false;
+	for (i = 0; i < KERNAL_MAX_OPEN_FILES; i++)
+	{
+		if (gasKernalFiles[i].pcFile && (gasKernalFiles[i].uiProcess == uiProcess))
+		{
+			KernalCloseFile(&gasKernalFiles[i]);
+			bClosed = true;
+		}
+	}
+	if (bClosed)
+	{
+		gcKernalVolume.Flush();
+	}
+}
+

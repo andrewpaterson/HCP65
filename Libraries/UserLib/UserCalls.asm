@@ -218,6 +218,28 @@ _KernalSystemCall:
 		cop 13
 		rtl
 
+		.section text.KernalFileCall
+		.global _KernalFileCall.ax
+_KernalFileCall.ax:
+		.dfunction "KernalFileCall"
+		.width (A, X), 16
+		phx
+		pha
+		jsl _KernalFileCall
+		ply
+		ply
+		rtl
+
+		.global _KernalFileCall
+_KernalFileCall:
+		.dfunction "KernalFileCall"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 16
+		rtl
+
 		.section text.KernalScreenCall
 		.global _KernalScreenCall.ax
 _KernalScreenCall.ax:

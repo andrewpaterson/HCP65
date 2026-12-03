@@ -9,7 +9,7 @@
 
 
 #define KERNAL_SYSTEM_CALL_RESULT	16		//SKernalSystemCall's uiResult.
-#define KERNAL_SYSTEM_PATH_LENGTH	128		//The longest path a system call takes.
+#define KERNAL_SYSTEM_PATH_LENGTH	261		//The longest path a system call takes: FAT_MAX_PATH and its end.
 #define KERNAL_SYSTEM_COPY_SIZE		512		//What a file write moves from the process at a time.
 
 
@@ -18,6 +18,7 @@ extern CBankMallocator	gcHeap;
 
 
 static uint8	gauiKernalSystemBuffer[KERNAL_SYSTEM_COPY_SIZE];
+static char		gszKernalSystemPath[KERNAL_SYSTEM_PATH_LENGTH];		//The call's path: not on the kernal's stack.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -29,9 +30,9 @@ static uint8	gauiKernalSystemBuffer[KERNAL_SYSTEM_COPY_SIZE];
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
 {
+	static SKernalDirectoryEntry	sEntry;		//Not on the kernal's stack.
 	SFatFileSystemQuery		sQuery;
 	SFatDirectoryEntry*		psEntry;
-	SKernalDirectoryEntry	sEntry;
 	EFatCode				eResult;
 	uint16					uiResult;
 	const char*				szName;
@@ -136,12 +137,14 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 uint16 KernalCallSystem(uint32 uiAddress)
 {
 	SKernalSystemCall	sCall;
-	char				szPath[KERNAL_SYSTEM_PATH_LENGTH];
+	char*				szPath;
+	uint16				uiResult;
 
 	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalSystemCall)))
 	{
 		return KERNAL_RESULT_BAD_ADDRESS;
 	}
+	szPath = gszKernalSystemPath;
 	szPath[0] = '\0';
 	if (sCall.uiPath && !KernalUserString(sCall.uiPath, szPath, KERNAL_SYSTEM_PATH_LENGTH))
 	{
@@ -154,13 +157,19 @@ uint16 KernalCallSystem(uint32 uiAddress)
 		return KernalDirectoryCall(szPath, sCall.uiIndex, sCall.uiAddress);
 
 	case KERNAL_SYSTEM_CALL_FILE_WRITE:
-		return KernalFileWriteCall(szPath, sCall.uiAddress, sCall.uiLength);
+		uiResult = KernalFileWriteCall(szPath, sCall.uiAddress, sCall.uiLength);
+		gcKernalVolume.Flush();		//The directory and FAT on the card, not only in the volume's sector cache.
+		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_FILE_DELETE:
-		return (gcKernalVolume.Delete(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_NOT_FOUND;
+		uiResult = (gcKernalVolume.Delete(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_NOT_FOUND;
+		gcKernalVolume.Flush();
+		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MAKE_DIRECTORY:
-		return (gcKernalVolume.CreateDirectory(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+		uiResult = (gcKernalVolume.CreateDirectory(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+		gcKernalVolume.Flush();
+		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MEMORY:
 		return KernalMemoryCall(sCall.uiAddress);

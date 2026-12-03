@@ -16,6 +16,7 @@
 #include "KernalStartUp.h"
 #include "KernalSystemCalls.h"
 #include "KernalScreen.h"
+#include "KernalFiles.h"
 #include "UserLib/HCP65User.h"
 
 
@@ -33,6 +34,7 @@ static const uint8 gauiKernalProcessBanks[] = { 0x00, 0xFF };
 SKernalCall			gsKernalCall;
 static uint8		guiKernalProcess;							//The process running (or calling), 0 for none.
 static uint16		gauiKernalArguments[256];					//Each process ID's argument.
+static char			gaszKernalProcessPaths[KERNAL_FIRST_PROCESS_ID - KERNAL_LAST_PROCESS_ID + 1][KERNAL_MAX_PATH];	//Each's path, as it was run.
 static uint8		gauiKernalHeapBanks[KERNAL_FIRST_PROCESS_ID - KERNAL_LAST_PROCESS_ID + 1];	//Each process's heap's first
 																//bank, by ID less KERNAL_LAST_PROCESS_ID (the loader's).
 static bool			gbKernalCopy;								//User addresses are kernal addresses (KernalSetKernalCopy).
@@ -59,6 +61,21 @@ static uint8* KernalRemapPage(uint8 uiProcess)
 uint8 KernalCurrentProcess(void)
 {
 	return guiKernalProcess;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running process's path, as KernalRunExecutable was given it.
+//
+//////////////////////////////////////////////////////////////////////////
+const char* KernalProcessPath(void)
+{
+	if (guiKernalProcess < KERNAL_LAST_PROCESS_ID)
+	{
+		return "";
+	}
+	return gaszKernalProcessPaths[guiKernalProcess - KERNAL_LAST_PROCESS_ID];
 }
 
 
@@ -188,7 +205,7 @@ bool KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength)
 // Card Board's DMA puts sectors), a bank's worth at a time.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
+uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
 {
 	uint8*	puiDest;
 	uint32	uiInBank;
@@ -726,6 +743,8 @@ uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExi
 	memset(&gsKernalCall, 0, sizeof(gsKernalCall));
 	gsKernalCall.uiUserS = KERNAL_USER_STACK_TOP - 4;
 	gauiKernalArguments[uiProcess] = uiArgument;
+	strncpy(gaszKernalProcessPaths[uiProcess - KERNAL_LAST_PROCESS_ID], szPath, KERNAL_MAX_PATH - 1);
+	gaszKernalProcessPaths[uiProcess - KERNAL_LAST_PROCESS_ID][KERNAL_MAX_PATH - 1] = '\0';
 
 	KernalDebugProcessStarted(uiProcess, szPath);
 	KernalWriteRegister(8, uiProcess);
@@ -739,6 +758,7 @@ uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExi
 
 	gcKernalScreen.ProcessEnded(uiProcess);
 	KernalCloseHandles(uiProcess);
+	KernalCloseFiles(uiProcess);
 	KernalCloseDrivers(uiProcess);
 	KernalFreeProcess(uiProcess);
 	memcpy(&gsKernalCall, &sCaller, sizeof(SKernalCall));
@@ -956,6 +976,10 @@ extern "C" void KernalCopCall(void)
 
 	case KERNAL_CALL_SCREEN:
 		gsKernalCall.uiA = gcKernalScreen.Call(KernalArgumentLong(0));
+		break;
+
+	case KERNAL_CALL_FILE:
+		gsKernalCall.uiA = KernalCallFile(KernalArgumentLong(0));
 		break;
 
 	case KERNAL_CALL_BREAK:

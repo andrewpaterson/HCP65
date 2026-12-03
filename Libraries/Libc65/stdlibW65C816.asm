@@ -53,6 +53,31 @@ ___StdioDeviceCall:
 		rtl
 
 
+; host.cpp's files under the kernal: COP 16, the kernal's file call (UserLib's KernalFileCall).  Its system calls (delete,
+; make and list a directory) go through __HeapSystemCall.
+		.section text.__HostFileCall
+		.global ___HostFileCall.ax
+___HostFileCall.ax:
+		.dfunction "__HostFileCall"
+		.width (A, X), 16
+		phx
+		pha
+		jsl ___HostFileCall
+		ply
+		ply
+		rtl
+
+		.global ___HostFileCall
+___HostFileCall:
+		.dfunction "__HostFileCall"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 16
+		rtl
+
+
 ; BaseLib's BREAK() under the kernal (stdlib.cpp's __Break): COP 15 ends the program with exit code -1 and tells a
 ; debugger the COP's address.  It doesn't return.
 		.section text.__KernalBreak

@@ -1,5 +1,7 @@
 //The host file device for the 65C64, in C++ for the 65C64 generator.  The arguments are stored, then the
-//command; the result is ready as soon as the command is stored.
+//command; the result is ready as soon as the command is stored.  Under the HCP65 kernal the files are the SD card's
+//instead, through its file and system calls (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+#include <string.h>
 #include <host.h>
 
 
@@ -33,6 +35,336 @@
 #define HOST_RENAME			19
 
 
+#if defined(__W65C816__)
+//Under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdio.cpp and stdlib.cpp read it) each
+//call is the kernal's: its file calls (COP 16) for open files, renaming, removing a directory, touching and finding a
+//path, and its system calls (COP 13, as the heap's) for deleting, making a directory and listing one.  The program's
+//current directory is the folder its executable was run from (the user, 2026-12-03), kept here, as the kernal has
+//none.  Paths are shown as BaseLib's FILE_SEPARATOR has them on the 65 ("/TESTBASE/Output"); a relative one is joined
+//to the current directory, and the kernal is given it as FAT has it, "\TESTBASE\Output", with "." and ".." gone.
+#define HOST_KERNAL_MARKER			(*(volatile uint32_t*)0x00FF0304)
+#define HOST_KERNAL_HEAP_MARKER		0x50414548
+#define HOST_PATH_LENGTH			261				//FAT_MAX_PATH and its end.
+
+//HCP65User.h's SKernalFileCall, SKernalSystemCall, SKernalDirectoryEntry and their constants.
+#define HOST_FILE_CALL_OPEN				0
+#define HOST_FILE_CALL_CLOSE			1
+#define HOST_FILE_CALL_READ				2
+#define HOST_FILE_CALL_WRITE			3
+#define HOST_FILE_CALL_SEEK				4
+#define HOST_FILE_CALL_TELL				5
+#define HOST_FILE_CALL_SIZE				6
+#define HOST_FILE_CALL_TRUNCATE			7
+#define HOST_FILE_CALL_FLUSH			8
+#define HOST_FILE_CALL_RENAME			9
+#define HOST_FILE_CALL_REMOVE_DIRECTORY	10
+#define HOST_FILE_CALL_TOUCH			11
+#define HOST_FILE_CALL_FIND				12
+#define HOST_FILE_CALL_PROGRAM_PATH		13
+#define HOST_SYSTEM_CALL_DIRECTORY		0
+#define HOST_SYSTEM_CALL_FILE_DELETE	2
+#define HOST_SYSTEM_CALL_MAKE_DIRECTORY	3
+#define HOST_KERNAL_SUCCESS				0
+#define HOST_KERNAL_FIND_FILE			1
+#define HOST_KERNAL_FIND_DIRECTORY		2
+#define HOST_KERNAL_NAME_LENGTH			256
+#define HOST_KERNAL_ATTRIBUTE_DIRECTORY	0x10
+
+struct SHostFileCall
+{
+	uint16_t	uiCall;
+	uint16_t	uiHandle;
+	uint32_t	uiPath;
+	uint32_t	uiAddress;
+	uint32_t	uiLength;
+	uint32_t	uiOffset;
+	uint32_t	uiResult;
+};
+
+struct SHeapSystemCall
+{
+	uint16_t	uiCall;
+	uint16_t	uiIndex;
+	uint32_t	uiPath;
+	uint32_t	uiAddress;
+	uint32_t	uiLength;
+	uint32_t	uiResult;
+};
+
+struct SHostDirectoryEntry
+{
+	char		szName[HOST_KERNAL_NAME_LENGTH];
+	uint32_t	uiSize;
+	uint8_t		uiAttributes;
+};
+
+//stdlibW65C816.asm: COP 16, the kernal's file call, and COP 13, its system call.
+extern "C" uint16_t	__HostFileCall(SHostFileCall* psCall) noexcept;
+extern "C" uint16_t	__HeapSystemCall(SHeapSystemCall* psCall) noexcept;
+
+static char		gszHostDirectory[HOST_PATH_LENGTH];		//"/TESTBASE"; "" until first wanted.
+static char		gszHostPath[HOST_PATH_LENGTH];			//The calls' paths as the kernal wants them.
+static char		gszHostOther[HOST_PATH_LENGTH];
+
+
+static bool IsKernal(void)
+{
+	return HOST_KERNAL_MARKER == HOST_KERNAL_HEAP_MARKER;
+}
+
+
+static uint16_t KernalFileCall(SHostFileCall* psCall, uint16_t uiCall, uint16_t uiHandle)
+{
+	psCall->uiCall = uiCall;
+	psCall->uiHandle = uiHandle;
+	return __HostFileCall(psCall);
+}
+
+
+//The folder the program was run from, "/" separated, once.
+static const char* KernalDirectory(void)
+{
+	SHostFileCall	sCall;
+	char*			pcLast;
+	char*			pc;
+
+	if (gszHostDirectory[0] == '\0')
+	{
+		memset(&sCall, 0, sizeof(SHostFileCall));
+		sCall.uiPath = (uint32_t)gszHostDirectory;
+		sCall.uiLength = HOST_PATH_LENGTH;
+		pcLast = NULL;
+		if (KernalFileCall(&sCall, HOST_FILE_CALL_PROGRAM_PATH, 0) == HOST_KERNAL_SUCCESS)
+		{
+			for (pc = gszHostDirectory; *pc != '\0'; pc++)
+			{
+				if ((*pc == '\\') || (*pc == '/'))
+				{
+					*pc = '/';
+					pcLast = pc;
+				}
+			}
+		}
+		if (pcLast && (pcLast != gszHostDirectory))
+		{
+			*pcLast = '\0';
+		}
+		else
+		{
+			strcpy(gszHostDirectory, "/");
+		}
+	}
+	return gszHostDirectory;
+}
+
+
+//Appends the part of szPart up to its end or a separator to szDest (of uiLength so far, which is the next one's start);
+//"." and ".." change nothing and go up.  False if it doesn't fit.
+static bool KernalPathPart(char* szDest, uint32_t* puiLength, const char* szPart, uint32_t uiPart)
+{
+	if ((uiPart == 0) || ((uiPart == 1) && (szPart[0] == '.')))
+	{
+		return true;
+	}
+	if ((uiPart == 2) && (szPart[0] == '.') && (szPart[1] == '.'))
+	{
+		while ((*puiLength > 0) && (szDest[*puiLength] != '\\'))
+		{
+			(*puiLength)--;
+		}
+		szDest[*puiLength] = '\0';
+		return true;
+	}
+	if (*puiLength + 1 + uiPart + 1 > HOST_PATH_LENGTH)
+	{
+		return false;
+	}
+	szDest[(*puiLength)++] = '\\';
+	memcpy(&szDest[*puiLength], szPart, uiPart);
+	*puiLength += uiPart;
+	szDest[*puiLength] = '\0';
+	return true;
+}
+
+
+//Appends szPath's parts to szDest.
+static bool KernalPathParts(char* szDest, uint32_t* puiLength, const char* szPath)
+{
+	uint32_t	uiPart;
+
+	for (;;)
+	{
+		uiPart = 0;
+		while ((szPath[uiPart] != '\0') && (szPath[uiPart] != '/') && (szPath[uiPart] != '\\'))
+		{
+			uiPart++;
+		}
+		if (!KernalPathPart(szDest, puiLength, szPath, uiPart))
+		{
+			return false;
+		}
+		if (szPath[uiPart] == '\0')
+		{
+			return true;
+		}
+		szPath += uiPart + 1;
+	}
+}
+
+
+//szPath as the kernal wants it in szDest: "\" separated, from the card's root.
+static bool KernalPath(const char* szPath, char* szDest)
+{
+	uint32_t	uiLength;
+
+	uiLength = 0;
+	szDest[0] = '\0';
+	if ((szPath[0] != '/') && (szPath[0] != '\\'))
+	{
+		if (!KernalPathParts(szDest, &uiLength, KernalDirectory()))
+		{
+			return false;
+		}
+	}
+	if (!KernalPathParts(szDest, &uiLength, szPath))
+	{
+		return false;
+	}
+	if (uiLength == 0)
+	{
+		strcpy(szDest, "\\");
+	}
+	return true;
+}
+
+
+static uint16_t KernalPathCall(uint16_t uiCall, const char* szPath, SHostFileCall* psCall)
+{
+	memset(psCall, 0, sizeof(SHostFileCall));
+	if (!KernalPath(szPath, gszHostPath))
+	{
+		return 0xFFFF;
+	}
+	psCall->uiPath = (uint32_t)gszHostPath;
+	return KernalFileCall(psCall, uiCall, 0);
+}
+
+
+static uint16_t KernalSystemCall(uint16_t uiCall, const char* szPath, uint16_t uiIndex, void* pvAddress)
+{
+	SHeapSystemCall	sCall;
+
+	memset(&sCall, 0, sizeof(SHeapSystemCall));
+	if (!KernalPath(szPath, gszHostPath))
+	{
+		return 0xFFFF;
+	}
+	sCall.uiCall = uiCall;
+	sCall.uiIndex = uiIndex;
+	sCall.uiPath = (uint32_t)gszHostPath;
+	sCall.uiAddress = (uint32_t)pvAddress;
+	return __HeapSystemCall(&sCall);
+}
+
+
+static uint32_t KernalHandleCall(uint16_t uiCall, int iHandle, uint32_t uiAddress, uint32_t uiLength, uint32_t uiOffset, bool* pbDone)
+{
+	SHostFileCall	sCall;
+
+	memset(&sCall, 0, sizeof(SHostFileCall));
+	sCall.uiAddress = uiAddress;
+	sCall.uiLength = uiLength;
+	sCall.uiOffset = uiOffset;
+	*pbDone = (KernalFileCall(&sCall, uiCall, (uint16_t)iHandle) == HOST_KERNAL_SUCCESS);
+	return sCall.uiResult;
+}
+
+
+//HOST_FIND_NONE, HOST_FIND_FILE or HOST_FIND_DIRECTORY, and a file's size in *puiSize.
+static int KernalFind(const char* szPath, uint32_t* puiSize)
+{
+	SHostFileCall	sCall;
+
+	*puiSize = 0;
+	if (KernalPathCall(HOST_FILE_CALL_FIND, szPath, &sCall) != HOST_KERNAL_SUCCESS)
+	{
+		return HOST_FIND_NONE;
+	}
+	*puiSize = sCall.uiResult;
+	return (sCall.uiHandle == HOST_KERNAL_FIND_DIRECTORY) ? HOST_FIND_DIRECTORY : (sCall.uiHandle == HOST_KERNAL_FIND_FILE) ? HOST_FIND_FILE : HOST_FIND_NONE;
+}
+
+
+//Removes the directory szKernalPath (the kernal's form) and all it holds, its first entry at a time.
+static bool KernalRemoveTree(char* szKernalPath)
+{
+	SHeapSystemCall		sCall;
+	SHostFileCall		sFileCall;
+	SHostDirectoryEntry	sEntry;
+	uint32_t			uiLength;
+	uint32_t			uiName;
+	bool				bRemoved;
+
+	uiLength = (uint32_t)strlen(szKernalPath);
+	for (;;)
+	{
+		memset(&sCall, 0, sizeof(SHeapSystemCall));
+		sCall.uiCall = HOST_SYSTEM_CALL_DIRECTORY;
+		sCall.uiPath = (uint32_t)szKernalPath;
+		sCall.uiAddress = (uint32_t)&sEntry;
+		if (__HeapSystemCall(&sCall) != HOST_KERNAL_SUCCESS)
+		{
+			break;
+		}
+		uiName = (uint32_t)strlen(sEntry.szName);
+		if (uiLength + 1 + uiName + 1 > HOST_PATH_LENGTH)
+		{
+			return false;
+		}
+		szKernalPath[uiLength] = '\\';
+		memcpy(&szKernalPath[uiLength + 1], sEntry.szName, uiName + 1);
+		if (sEntry.uiAttributes & HOST_KERNAL_ATTRIBUTE_DIRECTORY)
+		{
+			bRemoved = KernalRemoveTree(szKernalPath);
+		}
+		else
+		{
+			memset(&sCall, 0, sizeof(SHeapSystemCall));
+			sCall.uiCall = HOST_SYSTEM_CALL_FILE_DELETE;
+			sCall.uiPath = (uint32_t)szKernalPath;
+			bRemoved = (__HeapSystemCall(&sCall) == HOST_KERNAL_SUCCESS);
+		}
+		szKernalPath[uiLength] = '\0';
+		if (!bRemoved)
+		{
+			return false;
+		}
+	}
+	memset(&sFileCall, 0, sizeof(SHostFileCall));
+	sFileCall.uiPath = (uint32_t)szKernalPath;
+	return KernalFileCall(&sFileCall, HOST_FILE_CALL_REMOVE_DIRECTORY, 0) == HOST_KERNAL_SUCCESS;
+}
+
+
+//Removes szPath and all it holds, unless it is the program's own folder or one it is in (as the host device won't).
+static int KernalRemoveDirectory(const char* szPath)
+{
+	uint32_t	uiLength;
+
+	if (!KernalPath(szPath, gszHostOther) || !KernalPath(KernalDirectory(), gszHostPath))
+	{
+		return 0;
+	}
+	uiLength = (uint32_t)strlen(gszHostOther);
+	if ((strcmp(gszHostOther, "\\") == 0) || ((strncmp(gszHostPath, gszHostOther, uiLength) == 0) && ((gszHostPath[uiLength] == '\0') || (gszHostPath[uiLength] == '\\'))))
+	{
+		return 0;
+	}
+	return KernalRemoveTree(gszHostOther) ? 1 : 0;
+}
+#endif // __W65C816__
+
+
 static uint32_t Command(int iCommand)
 {
 	HOST_COMMAND = (unsigned char)iCommand;
@@ -61,6 +393,21 @@ static uint32_t PathCommand(int iCommand, const char* szPath)
 
 int HostOpen(const char* szPath, int iMode) noexcept
 {
+#if defined(__W65C816__)
+	SHostFileCall	sCall;
+
+	if (IsKernal())
+	{
+		memset(&sCall, 0, sizeof(SHostFileCall));
+		if (!KernalPath(szPath, gszHostPath))
+		{
+			return 0;
+		}
+		sCall.uiPath = (uint32_t)gszHostPath;
+		sCall.uiLength = (uint32_t)iMode;
+		return (KernalFileCall(&sCall, HOST_FILE_CALL_OPEN, 0) == HOST_KERNAL_SUCCESS) ? (int)sCall.uiHandle : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)szPath;
 	HOST_ARGUMENT_1 = (uint32_t)iMode;
 	return (int)Command(HOST_OPEN);
@@ -69,6 +416,15 @@ int HostOpen(const char* szPath, int iMode) noexcept
 
 int HostClose(int iHandle) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		KernalHandleCall(HOST_FILE_CALL_CLOSE, iHandle, 0, 0, 0, &bDone);
+		return bDone ? 1 : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	return (int)Command(HOST_CLOSE);
 }
@@ -76,6 +432,14 @@ int HostClose(int iHandle) noexcept
 
 uint32_t HostRead(int iHandle, void* pvBuffer, uint32_t uiBytes) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		return KernalHandleCall(HOST_FILE_CALL_READ, iHandle, (uint32_t)pvBuffer, uiBytes, 0, &bDone);
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	HOST_ARGUMENT_1 = (uint32_t)pvBuffer;
 	HOST_ARGUMENT_2 = uiBytes;
@@ -85,6 +449,14 @@ uint32_t HostRead(int iHandle, void* pvBuffer, uint32_t uiBytes) noexcept
 
 uint32_t HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		return KernalHandleCall(HOST_FILE_CALL_WRITE, iHandle, (uint32_t)pvBuffer, uiBytes, 0, &bDone);
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	HOST_ARGUMENT_1 = (uint32_t)pvBuffer;
 	HOST_ARGUMENT_2 = uiBytes;
@@ -94,6 +466,15 @@ uint32_t HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept
 
 int HostSeek(int iHandle, long long llOffset, int iOrigin) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		KernalHandleCall(HOST_FILE_CALL_SEEK, iHandle, 0, (uint32_t)iOrigin, (uint32_t)llOffset, &bDone);
+		return bDone ? 1 : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	HOST_ARGUMENT_1 = (uint32_t)llOffset;
 	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)llOffset >> 32);
@@ -104,6 +485,16 @@ int HostSeek(int iHandle, long long llOffset, int iOrigin) noexcept
 
 long long HostTell(int iHandle) noexcept
 {
+#if defined(__W65C816__)
+	bool		bDone;
+	uint32_t	uiResult;
+
+	if (IsKernal())
+	{
+		uiResult = KernalHandleCall(HOST_FILE_CALL_TELL, iHandle, 0, 0, 0, &bDone);
+		return bDone ? (long long)uiResult : -1;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	return CommandLong(HOST_TELL);
 }
@@ -111,6 +502,16 @@ long long HostTell(int iHandle) noexcept
 
 long long HostSize(int iHandle) noexcept
 {
+#if defined(__W65C816__)
+	bool		bDone;
+	uint32_t	uiResult;
+
+	if (IsKernal())
+	{
+		uiResult = KernalHandleCall(HOST_FILE_CALL_SIZE, iHandle, 0, 0, 0, &bDone);
+		return bDone ? (long long)uiResult : -1;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	return CommandLong(HOST_SIZE);
 }
@@ -118,6 +519,15 @@ long long HostSize(int iHandle) noexcept
 
 int HostTruncate(int iHandle, long long llSize) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		KernalHandleCall(HOST_FILE_CALL_TRUNCATE, iHandle, 0, 0, (uint32_t)llSize, &bDone);
+		return bDone ? 1 : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	HOST_ARGUMENT_1 = (uint32_t)llSize;
 	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)llSize >> 32);
@@ -127,6 +537,15 @@ int HostTruncate(int iHandle, long long llSize) noexcept
 
 int HostFlush(int iHandle) noexcept
 {
+#if defined(__W65C816__)
+	bool	bDone;
+
+	if (IsKernal())
+	{
+		KernalHandleCall(HOST_FILE_CALL_FLUSH, iHandle, 0, 0, 0, &bDone);
+		return bDone ? 1 : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
 	return (int)Command(HOST_FLUSH);
 }
@@ -134,12 +553,37 @@ int HostFlush(int iHandle) noexcept
 
 int HostDelete(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	if (IsKernal())
+	{
+		return (KernalSystemCall(HOST_SYSTEM_CALL_FILE_DELETE, szPath, 0, NULL) == HOST_KERNAL_SUCCESS) ? 1 : 0;
+	}
+#endif
 	return (int)PathCommand(HOST_DELETE, szPath);
 }
 
 
 int HostRename(const char* szOld, const char* szNew) noexcept
 {
+#if defined(__W65C816__)
+	SHostFileCall	sCall;
+
+	if (IsKernal())
+	{
+		if (!KernalPath(szNew, gszHostOther))
+		{
+			return 0;
+		}
+		memset(&sCall, 0, sizeof(SHostFileCall));
+		if (!KernalPath(szOld, gszHostPath))
+		{
+			return 0;
+		}
+		sCall.uiPath = (uint32_t)gszHostPath;
+		sCall.uiAddress = (uint32_t)gszHostOther;
+		return (KernalFileCall(&sCall, HOST_FILE_CALL_RENAME, 0) == HOST_KERNAL_SUCCESS) ? 1 : 0;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)szOld;
 	HOST_ARGUMENT_1 = (uint32_t)szNew;
 	return (int)Command(HOST_RENAME);
@@ -148,12 +592,28 @@ int HostRename(const char* szOld, const char* szNew) noexcept
 
 int HostExists(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	uint32_t	uiSize;
+
+	if (IsKernal())
+	{
+		return (KernalFind(szPath, &uiSize) != HOST_FIND_NONE) ? 1 : 0;
+	}
+#endif
 	return (int)PathCommand(HOST_EXISTS, szPath);
 }
 
 
 long long HostFileSize(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	uint32_t	uiSize;
+
+	if (IsKernal())
+	{
+		return (KernalFind(szPath, &uiSize) == HOST_FIND_FILE) ? (long long)uiSize : -1;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)szPath;
 	return CommandLong(HOST_FILE_SIZE);
 }
@@ -161,30 +621,74 @@ long long HostFileSize(const char* szPath) noexcept
 
 int HostMakeDir(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	if (IsKernal())
+	{
+		return (KernalSystemCall(HOST_SYSTEM_CALL_MAKE_DIRECTORY, szPath, 0, NULL) == HOST_KERNAL_SUCCESS) ? 1 : 0;
+	}
+#endif
 	return (int)PathCommand(HOST_MAKE_DIR, szPath);
 }
 
 
 int HostRemoveDir(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	if (IsKernal())
+	{
+		return KernalRemoveDirectory(szPath);
+	}
+#endif
 	return (int)PathCommand(HOST_REMOVE_DIR, szPath);
 }
 
 
 int HostIsDirectory(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	uint32_t	uiSize;
+
+	if (IsKernal())
+	{
+		return (KernalFind(szPath, &uiSize) == HOST_FIND_DIRECTORY) ? 1 : 0;
+	}
+#endif
 	return (int)PathCommand(HOST_IS_DIRECTORY, szPath);
 }
 
 
 int HostTouch(const char* szPath) noexcept
 {
+#if defined(__W65C816__)
+	SHostFileCall	sCall;
+
+	if (IsKernal())
+	{
+		return (KernalPathCall(HOST_FILE_CALL_TOUCH, szPath, &sCall) == HOST_KERNAL_SUCCESS) ? 1 : 0;
+	}
+#endif
 	return (int)PathCommand(HOST_TOUCH, szPath);
 }
 
 
 int HostCurrentDirectory(char* szDest, uint32_t uiSize) noexcept
 {
+#if defined(__W65C816__)
+	const char*	szDirectory;
+	uint32_t	uiLength;
+
+	if (IsKernal())
+	{
+		szDirectory = KernalDirectory();
+		uiLength = (uint32_t)strlen(szDirectory);
+		if (uiLength + 1 > uiSize)
+		{
+			return 0;
+		}
+		memcpy(szDest, szDirectory, uiLength + 1);
+		return (int)uiLength;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)szDest;
 	HOST_ARGUMENT_1 = uiSize;
 	return (int)Command(HOST_CURRENT_DIR);
@@ -193,6 +697,24 @@ int HostCurrentDirectory(char* szDest, uint32_t uiSize) noexcept
 
 int HostFindFile(const char* szDirectory, uint32_t uiIndex, char* szName, uint32_t uiSize) noexcept
 {
+#if defined(__W65C816__)
+	SHostDirectoryEntry	sEntry;
+	uint32_t			uiLength;
+
+	if (IsKernal())
+	{
+		if (KernalSystemCall(HOST_SYSTEM_CALL_DIRECTORY, szDirectory, (uint16_t)uiIndex, &sEntry) != HOST_KERNAL_SUCCESS)
+		{
+			return HOST_FIND_NONE;
+		}
+		uiLength = (uint32_t)strlen(sEntry.szName);
+		if (uiLength + 1 <= uiSize)
+		{
+			memcpy(szName, sEntry.szName, uiLength + 1);
+		}
+		return (sEntry.uiAttributes & HOST_KERNAL_ATTRIBUTE_DIRECTORY) ? HOST_FIND_DIRECTORY : HOST_FIND_FILE;
+	}
+#endif
 	HOST_ARGUMENT_0 = (uint32_t)szDirectory;
 	HOST_ARGUMENT_1 = uiIndex;
 	HOST_ARGUMENT_2 = (uint32_t)szName;

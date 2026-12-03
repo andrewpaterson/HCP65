@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalFiles's Small Mainboard, the Large machine: the SD Card Board, the UART Board, the Video Board and -->
+<!-- three Memory Boards (windows 1, 2 and 0: 10MB, as window 0's lower 2MB isn't main memory; the Video Board window 3).  Files are relative to this one; the -->
+<!-- test writes the card into Output. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/FilesCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Memory Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

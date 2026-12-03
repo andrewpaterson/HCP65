@@ -21,7 +21,7 @@ units as a library, so a program only gets the functions it uses.  `stdlib.cpp` 
 | `math.h` | The maths library (below). |
 | `ctype.h`, `time.h`, `signal.h`, `errno.h`, `assert.h` | |
 | `new` | `operator new` and `delete`, and placement `new`. |
-| `host.h` | The emulator's host files: the host computer's file system, from a program running on the emulator. |
+| `host.h` | Files by handle and path: the host computer's file system from a program running on an emulator, or the SD card's under the HCP65 kernal. |
 
 There is no C++ standard library beyond `<new>`.
 
@@ -61,9 +61,17 @@ starts, if it wants it there from the start.
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
 a time: one kernal call a line, when it ends, when 128 bytes are waiting, at [`fflush`] and when the
-program ends; [`stdin`] reads the kernal's standard input, waiting for what is typed.  Files are the
-host's, through the host file device: a program running on an emulator reads and writes files on the
-computer running it.
+program ends; [`stdin`] reads the kernal's standard input, waiting for what is typed.
+
+`host.h`'s files (BaseLib's on the 65s) are the host's, through the host file device: a program running
+on an emulator reads and writes files on the computer running it.  Under the HCP65 kernal they are the
+SD card's, through the kernal's [file calls](../hcp65/kernel-calls.md#open-files) and its system calls
+for deleting, making and listing.  Paths are written with `/`, as BaseLib's on the 65s are, and given
+to the kernal with its `\`.  A program's current directory is the folder it was run from
+(`/TESTBASE` for `\TESTBASE\TESTBASE.EXE`), which a relative path starts from; `.` and `..` are
+resolved before the kernal sees the path.  [`HostRemoveDir`] removes a directory with what it holds,
+a file and a directory at a time, but not the program's own folder or one it is in, as the host
+device won't either.  [`HostMakeDir`] makes one directory, not its parents.
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and [`strtod`]
 is within an ulp or so.
 
