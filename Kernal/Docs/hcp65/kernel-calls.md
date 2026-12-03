@@ -23,7 +23,7 @@ instruction's signature byte, says which call it is.
 | 12 | Device call | A block ([`SKernalDeviceCall`]) |
 | 13 | System call | A block ([`SKernalSystemCall`]) |
 | 14 | Screen call | A block ([`SKernalScreenCall`]) |
-| 15 | Break | None: a failed check (Libc65's `__Break`, BaseLib's `BREAK()`) ends the program with exit code -1, after telling a debugger where |
+| 15 | Break | What to do: 0 ends the program, 1 goes on unless a debugger watches.  A failed check (Libc65's `__Break`, BaseLib's `BREAK()`) tells a debugger where, then ends the program with exit code -1; with 1 and no debugger watching it returns 0 and the program goes on (TestLib's, so a run counts its failures) |
 | 16 | File call | A block ([`SKernalFileCall`]) |
 
 Calls 6 to 10 were the sound board's, before it had a driver; they are no longer used.

@@ -6,7 +6,7 @@
 //How the kernal tells the emulator, for a debugger, what it does (Kernal/KernalDebug.h, HCP65Lib/HCP65DebugPort.h).  The
 //kernal fills an SHCP65DebugMessage and executes WDM #HCP65_DEBUG_WDM_SIGNATURE with the message's address in A (bits 0
 //to 15) and X (its bank).  A real W65C816 runs WDM as a two byte no-op, so a real HCP65 hears nothing; the emulator reads
-//the message from memory.  The fields are little endian at the same offsets on the W65C816 and the host: each is at a
+//the message from memory, and writes back what it answers (HCP65_DEBUG_BREAK's).  The fields are little endian at the same offsets on the W65C816 and the host: each is at a
 //multiple of its size, so neither compiler pads the struct.
 #define HCP65_DEBUG_WDM_SIGNATURE	0xD6
 
@@ -16,7 +16,11 @@
 #define HCP65_DEBUG_DRIVER			4		//The driver szName was put at uiAddress (uiSize bytes, relocated, not run yet)
 											//for the board in slot uiValue.
 #define HCP65_DEBUG_BREAK			5		//Process uiValue failed a check: its break call is at uiAddress (its own
-											//address).  It ends after.
+											//address).  The emulator answers in the message's uiExitCode:
+											//HCP65_DEBUG_WATCHED if a debugger watches (it stops there), else it is
+											//left as the kernal set it, 0, as a real HCP65 leaves it.
+
+#define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
 

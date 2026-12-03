@@ -90,13 +90,16 @@ void KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint
 //////////////////////////////////////////////////////////////////////////
 //
 // uiProcess failed a check: its break call is at uiAddress (its own
-// address).  It ends after this.
+// address).  True if a debugger watches (the emulator answers in the
+// message); a real HCP65 leaves the answer false.
 //
 //////////////////////////////////////////////////////////////////////////
-void KernalDebugBreak(uint8 uiProcess, uint32 uiAddress)
+bool KernalDebugBreak(uint8 uiProcess, uint32 uiAddress)
 {
 	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_BREAK;
 	gsKernalDebugMessage.uiValue = uiProcess;
+	gsKernalDebugMessage.uiExitCode = 0;
 	gsKernalDebugMessage.uiAddress = uiAddress;
 	KernalDebugTell(&gsKernalDebugMessage);
+	return gsKernalDebugMessage.uiExitCode == HCP65_DEBUG_WATCHED;
 }

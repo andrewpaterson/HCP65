@@ -64,7 +64,8 @@ void CHCP65DebugPort::Reset(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A message from the kernal.  A command it doesn't know is ignored.
+// A message from the kernal.  A command it doesn't know is ignored.  A
+// failed check is answered in the message (HCP65_DEBUG_WATCHED).
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
@@ -84,6 +85,7 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 	case HCP65_DEBUG_BREAK:
 		if (mbWatching)
 		{
+			psMessage->uiExitCode = HCP65_DEBUG_WATCHED;
 			mbBreak = true;
 			muiBreakProcess = psMessage->uiValue;
 			muiBreakAddress = psMessage->uiAddress;

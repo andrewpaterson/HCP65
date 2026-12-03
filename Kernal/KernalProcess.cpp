@@ -920,6 +920,7 @@ extern "C" void KernalCopCall(void)
 	uint8*			puiFrame;
 	uint32			uiReturn;
 	uint8			uiCall;
+	bool			bWatched;
 
 	//The frame: P, PC low, PC high, then the program bank.
 	puiFrame = KernalUserAddress((uint32)gsKernalCall.uiUserS + 1);
@@ -984,9 +985,16 @@ extern "C" void KernalCopCall(void)
 
 	case KERNAL_CALL_BREAK:
 		//The COP is the two bytes before its return address.
-		KernalDebugBreak(guiKernalProcess, uiReturn - 2);
-		gsKernalCall.uiExitCode = KERNAL_BREAK_EXIT_CODE;
-		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		bWatched = KernalDebugBreak(guiKernalProcess, uiReturn - 2);
+		if (!bWatched && (KernalArgumentWord(0) == KERNAL_BREAK_GO_ON))
+		{
+			gsKernalCall.uiA = 0;
+		}
+		else
+		{
+			gsKernalCall.uiExitCode = KERNAL_BREAK_EXIT_CODE;
+			gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		}
 		break;
 
 	default:

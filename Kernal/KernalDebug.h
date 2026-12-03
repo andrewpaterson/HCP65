@@ -5,13 +5,13 @@
 
 //What the kernal tells the emulator for a debugger (DebugLib/HCP65DebugMessage.h): each process started and ended, each
 //main memory bank given to a process, each driver loaded from the SD card (where it is, before it runs) and each
-//process's failed check (its break call, before the process ends).  They cost little, and on a real HCP65 they do
-//nothing.
+//process's failed check (its break call, which asks whether a debugger watches).  They cost little, and on a real
+//HCP65 they do nothing.
 void	KernalDebugProcessStarted(uint8 uiProcess, const char* szPath);
 void	KernalDebugProcessEnded(uint8 uiProcess, uint16 uiExitCode);
 void	KernalDebugBank(uint8 uiPhysical);
 void	KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint32 uiSize);
-void	KernalDebugBreak(uint8 uiProcess, uint32 uiAddress);
+bool	KernalDebugBreak(uint8 uiProcess, uint32 uiAddress);
 
 
 #endif // __KERNAL_DEBUG_H__

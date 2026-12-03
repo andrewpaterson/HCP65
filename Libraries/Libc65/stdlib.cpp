@@ -795,20 +795,33 @@ void abort(void) noexcept
 
 #if defined(__W65C816__)
 extern "C" void		__StdioFlush(void) noexcept;		//stdio.cpp's: what waits for the kernal's console.
-extern "C" void		__KernalBreak(void) noexcept;		//stdlibW65C816.asm: the kernal's break call, COP 15.
+extern "C" void		__KernalBreak(uint16_t uiGoOn) noexcept;	//stdlibW65C816.asm: the kernal's break call, COP 15.
 #endif // __W65C816__
 
 
+static bool	gbBreakGoesOn = false;		//__BreakGoesOnUnwatched's.
+
+
+//Whether a failed check under the HCP65 kernal goes on when no debugger watches (TestLib's, so a run counts its
+//failures and ends with its totals) or ends the program, as it does by default.  Under a debugger it always stops.
+extern "C" void __BreakGoesOnUnwatched(bool bGoOn) noexcept
+{
+	gbBreakGoesOn = bGoOn;
+}
+
+
 //A failed check (BaseLib's BREAK()).  Under the HCP65 kernal what is waiting for its console is written, then the
-//kernal's break call ends the program with exit code -1 (0xFFFF) and tells a debugger where; the machine goes on.  On
-//a bare machine it stops the processor, as it always did.
+//kernal's break call tells a debugger where and ends the program with exit code -1 (0xFFFF); the machine goes on.  If
+//__BreakGoesOnUnwatched asked and no debugger watches, the kernal returns and so does this.  On a bare machine it
+//stops the processor, as it always did.
 extern "C" void __Break(void) noexcept
 {
 #if defined(__W65C816__)
 	if (HEAP_INFO_MARKER == HEAP_MARKER)
 	{
 		__StdioFlush();
-		__KernalBreak();
+		__KernalBreak(gbBreakGoesOn ? 1 : 0);
+		return;
 	}
 #endif // __W65C816__
 	__builtin_trap();

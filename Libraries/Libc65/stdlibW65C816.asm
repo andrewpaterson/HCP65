@@ -78,12 +78,24 @@ ___HostFileCall:
 		rtl
 
 
-; BaseLib's BREAK() under the kernal (stdlib.cpp's __Break): COP 15 ends the program with exit code -1 and tells a
-; debugger the COP's address.  It doesn't return.
+; BaseLib's BREAK() under the kernal (stdlib.cpp's __Break): COP 15 tells a debugger the COP's address, then ends the
+; program with exit code -1, or with its argument 1 and no debugger watching returns and the program goes on.
 		.section text.__KernalBreak
+		.global ___KernalBreak.a
+___KernalBreak.a:
+		.dfunction "__KernalBreak"
+		.width (A, X), 16
+		pha
+		jsl ___KernalBreak
+		ply
+		rtl
+
 		.global ___KernalBreak
 ___KernalBreak:
 		.dfunction "__KernalBreak"
 		.width (A, X), 16
+		tsc
+		clc
+		adc 4
 		cop 15
 		rtl

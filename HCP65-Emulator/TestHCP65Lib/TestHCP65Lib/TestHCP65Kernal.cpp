@@ -2820,11 +2820,12 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 // Boots the Print machine (the Large machine's boards) with szStartUp as
 // PrintCard.img's STARTUP.TXT, a printer on the UART Board's TTL port
 // writing to pfFile, until the start up program has exited.  The debug
-// port is watched: a failed check's process and address go in *psBreak
-// and *puiBreakAddress (DEBUG_PROCESS_ANY and 0 if there was none).
+// port is watched unless bWatch is false: a failed check's process and
+// address go in *psBreak and *puiBreakAddress (DEBUG_PROCESS_ANY and 0 if
+// there was none).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -2848,8 +2849,8 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	cPrinter.Attach(pcUART->GetTTL());
 	psBreak->uiProcess = DEBUG_PROCESS_ANY;
 	*puiBreakAddress = 0;
-	cHCP65.GetDebugPort()->Watch(true);
 	TestKernalStart(&cHCP65, psKernal);
+	cHCP65.GetDebugPort()->Watch(bWatch);
 	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
 	{
 		cHCP65.Run(TEST_UART_RUN_CYCLES);
@@ -2974,6 +2975,33 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		AssertFalse(sBreak.uiProcess == DEBUG_PROCESS_ANY);
 		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
 		AssertTrue((uiBreakAddress >= 0x010000) && (uiBreakAddress < 0x200000));
+		fclose(pfFile);
+	}
+
+	//A failed check as TestLib's fail one (argument 2): watched it still breaks and ends the program; unwatched it is
+	//told no one and the program goes on, exiting with 2.
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 2\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(TEST_KERNAL_BREAK_EXIT_CODE, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("Failing a check\n", szText.Text());
+		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
+		fclose(pfFile);
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 2\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, false);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(2, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("Failing a check\nWent on\n", szText.Text());
+		AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
 		fclose(pfFile);
 	}
 

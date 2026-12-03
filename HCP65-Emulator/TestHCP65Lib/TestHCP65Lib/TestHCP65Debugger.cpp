@@ -415,16 +415,20 @@ static void TestHCP65DebugMessages(void)
 	AssertFalse(pcPort->TakeEvent(&eEvent, &sProcess));
 
 	//A failed check is kept for TakeBreak while watched: the process, its name and its break call's address, once.
+	//The message is answered: watched, so the kernal ends the process; unwatched it is left 0.
 	TestHCP65DebugTell(pcPort, HCP65_DEBUG_STARTED, 6, 0, "\\six.exe");
 	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_BREAK, 6, 0, 0x01ABCD, 0, "");
 	pcPort->Tell(&sMessage);
+	AssertInt(HCP65_DEBUG_WATCHED, sMessage.uiExitCode);
 	AssertTrue(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
 	AssertInt(6, sProcess.uiProcess);
 	AssertString("\\six.exe", sProcess.szName);
 	AssertIntHex(0x01ABCD, uiBreakAddress);
 	AssertFalse(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
 	pcPort->Watch(false);
+	sMessage.uiExitCode = 0;
 	pcPort->Tell(&sMessage);
+	AssertInt(0, sMessage.uiExitCode);
 	AssertFalse(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
 	pcPort->Watch(true);
 	TestHCP65DebugTell(pcPort, HCP65_DEBUG_ENDED, 6, 0xFFFF, "");

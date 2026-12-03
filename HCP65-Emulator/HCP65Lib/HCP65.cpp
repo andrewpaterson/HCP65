@@ -713,7 +713,8 @@ void CHCP65::Signal(void* pvContext, uint8 uiSignal)
 // A WDM has run.  In kernel mode with the debug signature it is the
 // kernal telling the debug port something: the message is at X:A.  The
 // processor doesn't read any of this, so no devices are touched: a message
-// that isn't all in memory is ignored.
+// that isn't all in memory is ignored.  What the port answers in the
+// message is written back to it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::HearWDM(void)
@@ -746,6 +747,14 @@ void CHCP65::HearWDM(void)
 		puiMessage[i] = *puiByte;
 	}
 	mcDebugPort.Tell(&sMessage);
+	for (i = 0; i < sizeof(SHCP65DebugMessage); i++)
+	{
+		puiByte = MemoryAt((uint32)(uiAddress + i));
+		if (*puiByte != puiMessage[i])
+		{
+			*puiByte = puiMessage[i];
+		}
+	}
 }
 
 
