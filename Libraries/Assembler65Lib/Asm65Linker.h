@@ -51,12 +51,16 @@ struct SAsm65LinkObject
 //An input section's place.  A dropped COMDAT copy is not kept; a section nothing uses
 //is not used (SetRemoveUnused).  Its relocations are uiNumRelocations indices from
 //uiFirstRelocation in the linker's maiRelocations.  A section loaded lazily is
-//iUnit (-1 when it is in the core).
+//iUnit (-1 when it is in the core).  With a late region (SetLate) a used section is early
+//when what runs before the late code is loaded reaches it, and a used text section that
+//isn't is late.
 struct SAsm65LinkSection
 {
 	uint32	uiAddress;
 	bool	bKept;
 	bool	bUsed;
+	bool	bEarly;
+	bool	bLate;
 	int32	iUnit;
 	size	uiFirstRelocation;
 	size	uiNumRelocations;
@@ -146,6 +150,11 @@ typedef CArrayTemplate<SAsm65Fixup>	CArrayAsm65Fixups;
 //are in bank 0 (it is the stack and the direct page, plus the vectors and their stubs).
 //A relocatable link (SetRelocatable) can be put anywhere by its loader: names nothing defines are its imports
 //(GetMissing) instead of errors, and the fields that change when it moves are its fixups.
+//A late region (SetLate, AddLateEntry) is code the program loads itself once it has started, such as the kernal's
+//OS2.SYS: the text sections that what runs first can't reach go there, from its start.  What runs first is what the
+//roots of removing unused sections reach (kept sections, init and fini, KeepSymbol's), not following a reference to
+//a late entry: the program calls those only once it has loaded the late code.  Only text is late.  The linker
+//defines __late_start and __late_end, where the late code is.
 //Design page: Docs/compiler/design/assembler.md
 class CAsm65Linker
 {
@@ -196,6 +205,12 @@ protected:
 	CChars									mszForbiddenReason;
 	CArraySize								maiForbiddenUsers;	//The sections already reported for using one.
 	size									muiUsingSection;	//The section MarkUsed is following the relocations of.
+	bool									mbLate;
+	uint32									muiLateStart;
+	uint32									muiLateEnd;
+	uint32									muiLateUsed;		//Where the last late section ends.
+	CArrayChars								maszLateEntries;
+	bool									mbMarkingEarly;		//MarkUsed's walk marks what is early (MarkEarly).
 
 	CAsm65Output							mcOutput;
 	CChars									mszMap;
@@ -218,6 +233,8 @@ public:
 	void				ForbidObject(const char* szObjectName, const char* szReason);
 	void				KeepSymbol(const char* szName);
 	void				SetLazy(uint32 uiCodeEnd, uint32 uiSectorSize, uint32 uiFirstSector);
+	void				SetLate(uint32 uiStart, uint32 uiEnd);
+	void				AddLateEntry(const char* szName);
 
 	bool				Link(void);
 
@@ -246,6 +263,9 @@ protected:
 	void				AddReference(CAsm65LinkReferences* pcReferences, const char* szName, bool bStrong, size uiObject);
 	void				IndexRelocations(void);
 	void				MarkUsed(void);
+	void				MarkEarly(void);
+	void				Walk(void);
+	bool				IsLateEntry(const char* szName);
 	void				UseSection(size uiSection, CArraySize* paiWork);
 	void				UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArraySize* paiWork);
 	bool				IsForbidden(size uiObject);
@@ -255,6 +275,7 @@ protected:
 	void				AddStubs(void);
 	void				Layout(void);
 	void				LayoutAt(void);
+	void				LayoutLate(void);
 	uint64				FlowAddress(uint64 uiAddress, SAsm65Section* psSection);
 	bool				InBank(uint64 uiAddress, uint32 uiSize);
 	void				DefineLinkerSymbols(void);

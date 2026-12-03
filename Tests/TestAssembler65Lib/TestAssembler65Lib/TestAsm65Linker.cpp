@@ -1725,6 +1725,161 @@ void TestAsm65LinkerDebugErrors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A late region (SetLate): what the keep section reaches without going
+// through the late entry (Early, the data) is placed as before, and the
+// code only the late entry leads to (Late, Later) goes from the late start.
+// Late code calls early code and reads early data.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerLate(void)
+{
+	SLinkTest		sTest;
+	STestAsm65Run	sRun;
+	const char*		szSource;
+
+	szSource =
+		"	.section text, keep\n"
+		"	wtth (A, X), 32\n"
+		"	cpy A, 0\n"
+		"	jsr Early\n"
+		"	jsr Late\n"
+		"	stp\n"
+		"	.section text.Early\n"
+		"	.global Early\n"
+		"Early:\n"
+		"	add A, 1\n"
+		"	ret\n"
+		"	.section text.Late\n"
+		"	.global Late\n"
+		"Late:\n"
+		"	jsr Early\n"
+		"	jsr Later\n"
+		"	add A, [gValue]\n"
+		"	ret\n"
+		"	.section text.Later\n"
+		"Later:\n"
+		"	add A, 100\n"
+		"	ret\n"
+		"	.section data.gValue\n"
+		"	.global gValue\n"
+		"gValue:\n"
+		"	.long 20\n";
+
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetRemoveUnused(true);
+	sTest.cLinker.SetLate(0x30000, 0x30100);
+	sTest.cLinker.AddLateEntry("Late");
+	LinkTestObject(&sTest, szSource);
+	AssertLong(1 + 1 + 100 + 20, LinkAndRun(&sTest, &sRun));
+	AssertTrue(LinkedSymbol(&sTest, "Early") < 0x30000);
+	AssertTrue(LinkedSymbol(&sTest, "gValue") < 0x30000);
+	AssertLong(0x30000, LinkedSymbol(&sTest, "Late"));
+	AssertLong(0x30000, LinkedSymbol(&sTest, "__late_start"));
+	AssertTrue(LinkedSymbol(&sTest, "__late_end") > 0x30000);
+	AssertTrue(LinkedSymbol(&sTest, "__late_end") <= 0x30100);
+	AssertTrue(LinkedSymbol(&sTest, "__text_end") < 0x30000);
+	TestAsm65End(&sRun);
+	LinkTestKill(&sTest);
+
+	//Without a late region the same link has no late symbols.
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetRemoveUnused(true);
+	LinkTestObject(&sTest, szSource);
+	AssertLong(1 + 1 + 100 + 20, LinkAndRun(&sTest, &sRun));
+	AssertTrue(LinkedSymbol(&sTest, "Late") < 0x30000);
+	AssertTrue(strstr(sTest.cLinker.GetMap(), "__late") == NULL);
+	TestAsm65End(&sRun);
+	LinkTestKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A late region's errors: a late entry the early code reaches another way
+// (through a label in its section), late code past the region's end, a
+// late entry nothing defines, and a link that doesn't remove unused
+// sections.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerLateErrors(void)
+{
+	SLinkTest		sTest;
+
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetRemoveUnused(true);
+	sTest.cLinker.SetLate(0x30000, 0x30100);
+	sTest.cLinker.AddLateEntry("Late");
+	LinkTestObject(&sTest,
+		"	.section text, keep\n"
+		"	wtth (A, X), 32\n"
+		"	jsr LateToo\n"
+		"	stp\n"
+		"	.section text.Late\n"
+		"	.global Late\n"
+		"Late:\n"
+		"	nop\n"
+		"	.global LateToo\n"
+		"LateToo:\n"
+		"	ret\n");
+	AssertFalse(sTest.cLinker.Link());
+	AssertString("link: A late entry is reached before the late code is loaded 'Late'\n", sTest.cLinker.GetErrors());
+	LinkTestKill(&sTest);
+
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetRemoveUnused(true);
+	sTest.cLinker.SetLate(0x30000, 0x30002);
+	sTest.cLinker.AddLateEntry("Late");
+	sTest.cLinker.AddLateEntry("Nowhere");
+	LinkTestObject(&sTest,
+		"	.section text, keep\n"
+		"	wtth (A, X), 32\n"
+		"	jsr Late\n"
+		"	stp\n"
+		"	.section text.Late\n"
+		"	.global Late\n"
+		"Late:\n"
+		"	add A, 100\n"
+		"	ret\n");
+	AssertFalse(sTest.cLinker.Link());
+	AssertString("link: A late entry isn't defined 'Nowhere'\n", sTest.cLinker.GetErrors());
+	LinkTestKill(&sTest);
+
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetRemoveUnused(true);
+	sTest.cLinker.SetLate(0x30000, 0x30002);
+	sTest.cLinker.AddLateEntry("Late");
+	LinkTestObject(&sTest,
+		"	.section text, keep\n"
+		"	wtth (A, X), 32\n"
+		"	jsr Late\n"
+		"	stp\n"
+		"	.section text.Late\n"
+		"	.global Late\n"
+		"Late:\n"
+		"	add A, 100\n"
+		"	ret\n");
+	AssertFalse(sTest.cLinker.Link());
+	AssertString("link: Late sections end past 0x00030002 at 0x00030006\n", sTest.cLinker.GetErrors());
+	LinkTestKill(&sTest);
+
+	LinkTestInit(&sTest);
+	sTest.cLinker.SetLate(0x30000, 0x30100);
+	sTest.cLinker.AddLateEntry("Late");
+	LinkTestObject(&sTest,
+		"	.section text, keep\n"
+		"	stp\n"
+		"	.section text.Late\n"
+		"	.global Late\n"
+		"Late:\n"
+		"	ret\n");
+	AssertFalse(sTest.cLinker.Link());
+	AssertString("link: A late region needs unused sections removed, and a program that isn't lazy\n", sTest.cLinker.GetErrors());
+	LinkTestKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65Linker(void)
@@ -1750,6 +1905,8 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerDebugVisible();
 	TestAsm65LinkerDebugErrors();
 	TestAsm65LinkerRelocatable();
+	TestAsm65LinkerLate();
+	TestAsm65LinkerLateErrors();
 
 	TestStatistics();
 }

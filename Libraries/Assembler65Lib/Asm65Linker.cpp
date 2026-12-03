@@ -121,6 +121,12 @@ void CAsm65Linker::Init(void)
 	mszForbiddenReason.Init();
 	maiForbiddenUsers.Init();
 	muiUsingSection = 0;
+	mbLate = false;
+	muiLateStart = 0;
+	muiLateEnd = 0;
+	muiLateUsed = 0;
+	maszLateEntries.Init();
+	mbMarkingEarly = false;
 
 	mcOutput.Init();
 	mszMap.Init();
@@ -141,6 +147,7 @@ void CAsm65Linker::Kill(void)
 	mszMap.Kill();
 	mcOutput.Kill();
 
+	maszLateEntries.Kill();
 	maiForbiddenUsers.Kill();
 	mszForbiddenReason.Kill();
 	maszKept.Kill();
@@ -343,6 +350,33 @@ void CAsm65Linker::ForbidObject(const char* szObjectName, const char* szReason)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Code the program loads itself goes from uiStart up to uiEnd: the text
+// sections only a late entry (AddLateEntry) leads to.  It needs unused
+// sections removed (SetRemoveUnused), and isn't for a lazy program.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::SetLate(uint32 uiStart, uint32 uiEnd)
+{
+	mbLate = true;
+	muiLateStart = uiStart;
+	muiLateEnd = uiEnd;
+	muiLateUsed = uiStart;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A global the program calls only once its late code is loaded.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::AddLateEntry(const char* szName)
+{
+	maszLateEntries.Add(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Includes the objects and the library objects they need, works out what is used
 // (SetRemoveUnused), stubs or reports what is missing, places the sections, works out
 // the symbols and writes the relocated bytes to the output and the map.  Call once.
@@ -373,6 +407,10 @@ bool CAsm65Linker::Link(void)
 		FindMissing(&mcReferences);
 	}
 	AddStubs();
+	if (mbLate)
+	{
+		MarkEarly();
+	}
 	if (mcErrors.NumErrors() != 0)
 	{
 		return false;
@@ -432,6 +470,8 @@ void CAsm65Linker::Include(CAsm65Object* pcObject)
 		psLinkSection->uiAddress = 0;
 		psLinkSection->bKept = true;
 		psLinkSection->bUsed = true;
+		psLinkSection->bEarly = false;
+		psLinkSection->bLate = false;
 		psLinkSection->iUnit = -1;
 		psLinkSection->uiFirstRelocation = 0;
 		psLinkSection->uiNumRelocations = 0;
@@ -577,10 +617,14 @@ bool CAsm65Linker::PullLibraries(CAsm65LinkReferences* pcReferences)
 }
 
 
+#define ASK65_NUM_LINKER_SYMBOLS	(ASK65_NumKinds * 2 + 3)		//__<kind>_start and _end, __end, __late_start and __late_end.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The linker's own symbols: __<kind>_start and __<kind>_end for each kind
-// (iIndex 0 to 2 * ASK65_NumKinds - 1) then __end.
+// (iIndex 0 to 2 * ASK65_NumKinds - 1), then __end, __late_start and
+// __late_end.
 //
 //////////////////////////////////////////////////////////////////////////
 static void LinkerSymbolName(CChars* psz, int iIndex)
@@ -589,6 +633,14 @@ static void LinkerSymbolName(CChars* psz, int iIndex)
 	if (iIndex == ASK65_NumKinds * 2)
 	{
 		psz->Append("end");
+	}
+	else if (iIndex == ASK65_NumKinds * 2 + 1)
+	{
+		psz->Append("late_start");
+	}
+	else if (iIndex == ASK65_NumKinds * 2 + 2)
+	{
+		psz->Append("late_end");
 	}
 	else
 	{
@@ -609,7 +661,7 @@ bool CAsm65Linker::IsLinkerSymbol(const char* szName)
 	bool	bResult;
 
 	bResult = false;
-	for (i = 0; (i <= ASK65_NumKinds * 2) && !bResult; i++)
+	for (i = 0; (i < (mbLate ? ASK65_NUM_LINKER_SYMBOLS : ASK65_NumKinds * 2 + 1)) && !bResult; i++)
 	{
 		LinkerSymbolName(&szLinkerName, i);
 		bResult = szLinkerName.Equals(szName);
@@ -730,17 +782,7 @@ void CAsm65Linker::IndexRelocations(void)
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::MarkUsed(void)
 {
-	CArraySize			aiWork;
-	SAsm65LinkObject*	psObject;
-	SAsm65Section*		psSection;
-	SAsm65LinkSymbol*	psGlobal;
-	SAsm65ObjectSymbol*	psSymbol;
-	SAsm65LinkSection*	psLinkSection;
-	size				uiSection;
-	size				uiObject;
-	size				i;
-	size				j;
-	bool				bAdded;
+	size	i;
 
 	IndexRelocations();
 	for (i = 0; i < masSections.NumElements(); i++)
@@ -748,6 +790,112 @@ void CAsm65Linker::MarkUsed(void)
 		masSections.Get(i)->bUsed = false;
 	}
 	mcUsedReferences.ReInit();
+	mbMarkingEarly = false;
+	Walk();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks the used sections that are early: those the roots lead to without
+// a late entry on the way.  The used text sections that aren't are late.
+// A late entry that is early anyway (reached some other way, or through
+// its own object without its name) is an error: its code would be early,
+// and so everything it calls.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::MarkEarly(void)
+{
+	SAsm65LinkObject*	psObject;
+	SAsm65Section*		psSection;
+	SAsm65LinkSection*	psLinkSection;
+	SAsm65LinkSymbol*	psGlobal;
+	SAsm65ObjectSymbol*	psSymbol;
+	size				i;
+	size				j;
+
+	if (!mbRemoveUnused || mbLazy)
+	{
+		mcErrors.Add("link", 0, 0, "A late region needs unused sections removed, and a program that isn't lazy");
+		return;
+	}
+	for (i = 0; i < masSections.NumElements(); i++)
+	{
+		masSections.Get(i)->bEarly = false;
+	}
+	mbMarkingEarly = true;
+	Walk();
+	mbMarkingEarly = false;
+
+	for (i = 0; i < masObjects.NumElements(); i++)
+	{
+		psObject = masObjects.Get(i);
+		for (j = 0; j < psObject->pcObject->NumSections(); j++)
+		{
+			psSection = psObject->pcObject->GetSection(j);
+			psLinkSection = GetLinkSection(i, j);
+			psLinkSection->bLate = IsPlaced(psLinkSection) && !psLinkSection->bEarly && (psSection->eKind == ASK65_Text) && !psSection->bAt;
+		}
+	}
+	for (i = 0; i < maszLateEntries.NumElements(); i++)
+	{
+		psGlobal = GetGlobal(maszLateEntries.GetText(i));
+		if ((psGlobal == NULL) || (psGlobal->iObject < 0))
+		{
+			mcErrors.Add("link", 0, 0, "A late entry isn't defined", maszLateEntries.GetText(i));
+			continue;
+		}
+		psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
+		if ((psSymbol->iSection < 0) || !GetLinkSection((size)psGlobal->iObject, (size)psSymbol->iSection)->bLate)
+		{
+			mcErrors.Add("link", 0, 0, "A late entry is reached before the late code is loaded", maszLateEntries.GetText(i));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether szName is one AddLateEntry named.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::IsLateEntry(const char* szName)
+{
+	size	i;
+
+	for (i = 0; i < maszLateEntries.NumElements(); i++)
+	{
+		if (StringCompare(maszLateEntries.GetText(i), szName) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks what the roots lead to (kept sections, init and fini sections not
+// associated with another, KeepSymbol's), following every relocation: as
+// used (MarkUsed), or as early (MarkEarly, which doesn't follow a late
+// entry and marks only used sections).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::Walk(void)
+{
+	CArraySize			aiWork;
+	SAsm65LinkObject*	psObject;
+	SAsm65Section*		psSection;
+	SAsm65LinkSymbol*	psGlobal;
+	SAsm65ObjectSymbol*	psSymbol;
+	SAsm65LinkSection*	psLinkSection;
+	SAsm65LinkSection*	psAssociated;
+	size				uiSection;
+	size				uiObject;
+	size				i;
+	size				j;
+	bool				bAdded;
 
 	aiWork.Init();
 	for (i = 0; i < masObjects.NumElements(); i++)
@@ -790,7 +938,7 @@ void CAsm65Linker::MarkUsed(void)
 			}
 		}
 
-		//Associated sections whose section is used.
+		//Associated sections whose section is used (or early).
 		bAdded = false;
 		for (i = 0; i < masObjects.NumElements(); i++)
 		{
@@ -798,8 +946,13 @@ void CAsm65Linker::MarkUsed(void)
 			for (j = 0; j < psObject->pcObject->NumSections(); j++)
 			{
 				psSection = psObject->pcObject->GetSection(j);
+				if (psSection->iAssociated < 0)
+				{
+					continue;
+				}
 				psLinkSection = GetLinkSection(i, j);
-				if (!psLinkSection->bUsed && (psSection->iAssociated >= 0) && GetLinkSection(i, psSection->iAssociated)->bUsed)
+				psAssociated = GetLinkSection(i, psSection->iAssociated);
+				if (mbMarkingEarly ? (!psLinkSection->bEarly && psAssociated->bEarly) : (!psLinkSection->bUsed && psAssociated->bUsed))
 				{
 					UseSection(SectionIndex(i, j), &aiWork);
 					bAdded = true;
@@ -821,7 +974,15 @@ void CAsm65Linker::UseSection(size uiSection, CArraySize* paiWork)
 	SAsm65LinkSection*	psLinkSection;
 
 	psLinkSection = masSections.Get(uiSection);
-	if (psLinkSection->bKept && !psLinkSection->bUsed)
+	if (mbMarkingEarly)
+	{
+		if (IsPlaced(psLinkSection) && !psLinkSection->bEarly)
+		{
+			psLinkSection->bEarly = true;
+			paiWork->Add(uiSection);
+		}
+	}
+	else if (psLinkSection->bKept && !psLinkSection->bUsed)
 	{
 		psLinkSection->bUsed = true;
 		paiWork->Add(uiSection);
@@ -859,14 +1020,21 @@ void CAsm65Linker::UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArr
 	}
 
 	psGlobal = GetGlobal(psSymbol->szName.Text());
-	if (psGlobal == NULL)
+	if (mbMarkingEarly)
+	{
+		if ((psGlobal == NULL) || IsLateEntry(psSymbol->szName.Text()))
+		{
+			return;
+		}
+	}
+	else if (psGlobal == NULL)
 	{
 		AddReference(&mcUsedReferences, psSymbol->szName.Text(), psSymbol->eBinding != AB65_Weak, uiObject);
 		return;
 	}
 	if (psGlobal->iObject >= 0)
 	{
-		if ((maszForbidden.NumElements() > 0) && IsForbidden((size)psGlobal->iObject) && !IsForbidden(uiObject))
+		if (!mbMarkingEarly && (maszForbidden.NumElements() > 0) && IsForbidden((size)psGlobal->iObject) && !IsForbidden(uiObject))
 		{
 			ForbiddenUse(uiObject, psRelocation, psSymbol->szName.Text());
 		}
@@ -1038,7 +1206,7 @@ void CAsm65Linker::Layout(void)
 			{
 				psSection = psObject->pcObject->GetSection(j);
 				psLinkSection = GetLinkSection(i, j);
-				if ((psSection->eKind != iKind) || !IsCore(psLinkSection) || psSection->bAt)
+				if ((psSection->eKind != iKind) || !IsCore(psLinkSection) || psSection->bAt || psLinkSection->bLate)
 				{
 					continue;
 				}
@@ -1092,6 +1260,69 @@ void CAsm65Linker::Layout(void)
 			AppendAddress(&szMessage, muiLimit);
 			mcErrors.Add("link", 0, 0, szMessage.Text(), Asm65SectionKindName((EAsm65SectionKind)iKind));
 			szMessage.Kill();
+		}
+	}
+	if (mbLate)
+	{
+		LayoutLate();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The late sections go from the late region's start, in order, each kept in
+// a bank: past the region's end, or over another kind, is an error.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::LayoutLate(void)
+{
+	uint64				uiAddress;
+	int					iKind;
+	size				i;
+	size				j;
+	SAsm65LinkObject*	psObject;
+	SAsm65Section*		psSection;
+	SAsm65LinkSection*	psLinkSection;
+	CChars				szMessage;
+
+	uiAddress = muiLateStart;
+	for (i = 0; i < masObjects.NumElements(); i++)
+	{
+		psObject = masObjects.Get(i);
+		for (j = 0; j < psObject->pcObject->NumSections(); j++)
+		{
+			psSection = psObject->pcObject->GetSection(j);
+			psLinkSection = GetLinkSection(i, j);
+			if (!psLinkSection->bLate)
+			{
+				continue;
+			}
+			uiAddress = FlowAddress(uiAddress, psSection);
+			psLinkSection->uiAddress = (uint32)uiAddress;
+			if ((muiBankSize != 0) && (psSection->uiSize > muiBankSize))
+			{
+				mcErrors.Add(psObject->pcObject->GetName(), 0, 0, "Code is bigger than a bank", psSection->szName.Text());
+			}
+			uiAddress += psSection->uiSize;
+			maiPlacement.Add(SectionIndex(i, j));
+		}
+	}
+	muiLateUsed = (uiAddress > 0xFFFFFFFFULL) ? 0xFFFFFFFF : (uint32)uiAddress;
+	if (muiLateUsed > muiLateEnd)
+	{
+		szMessage.Init("Late sections end past ");
+		AppendAddress(&szMessage, muiLateEnd);
+		szMessage.Append(" at ");
+		AppendAddress(&szMessage, muiLateUsed);
+		mcErrors.Add("link", 0, 0, szMessage.Text());
+		szMessage.Kill();
+	}
+	for (iKind = 0; iKind < ASK65_NumKinds; iKind++)
+	{
+		if ((muiLateStart < muiLateUsed) && (mauiStart[iKind] < mauiEnd[iKind]) && (muiLateStart < mauiEnd[iKind]) && (mauiStart[iKind] < muiLateUsed))
+		{
+			mcErrors.Add("link", 0, 0, "Sections overlap: late and", Asm65SectionKindName((EAsm65SectionKind)iKind));
 		}
 	}
 }
@@ -1216,7 +1447,9 @@ bool CAsm65Linker::InBank(uint64 uiAddress, uint32 uiSize)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// __<kind>_start, __<kind>_end and __end, unless an object defines them.
+// __<kind>_start, __<kind>_end, __end (the kinds' end, not the late code's),
+// and with a late region __late_start and __late_end, unless an object
+// defines them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::DefineLinkerSymbols(void)
@@ -1235,11 +1468,19 @@ void CAsm65Linker::DefineLinkerSymbols(void)
 		}
 	}
 
-	for (i = 0; i <= ASK65_NumKinds * 2; i++)
+	for (i = 0; i < (mbLate ? ASK65_NUM_LINKER_SYMBOLS : ASK65_NumKinds * 2 + 1); i++)
 	{
 		if (i == ASK65_NumKinds * 2)
 		{
 			uiValue = uiEnd;
+		}
+		else if (i == ASK65_NumKinds * 2 + 1)
+		{
+			uiValue = muiLateStart;
+		}
+		else if (i == ASK65_NumKinds * 2 + 2)
+		{
+			uiValue = muiLateUsed;
 		}
 		else
 		{

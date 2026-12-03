@@ -200,6 +200,24 @@ a local label is an error.
 A library ([`CAsm65Library`]) is a set of objects.  The linker links a library's object only when
 it defines a name that's needed, where objects added directly are always linked.
 
+## Late code
+
+A program can load part of its code itself once it has started, as the HCP65 kernel loads
+`\OS\OS2.SYS` after it has mounted the SD card.  [`CAsm65Linker::SetLate`] gives that code's
+region and [`CAsm65Linker::AddLateEntry`] the functions the program calls only once it is loaded.
+It needs unused sections removed, and a program that isn't lazy.
+
+- What runs first is what the roots of removing unused sections reach (`keep` sections, `init`
+  and `fini`, `KeepSymbol`'s names), without following a reference to a late entry.  Those
+  sections are placed as before.
+- Every other used text section is late: placed in order from the region's start, each kept in
+  a bank.  Data, `rodata`, `init`, `fini` and `bss` are never late.
+- Late code calls early code and uses early data directly.  Early code reaches late code only
+  through a late entry, so nothing runs late code before the program has loaded it.
+- The linker defines `__late_start` and `__late_end`, where the late code is.
+- It is an error for a late entry to be reached some other way (a label in its section, say),
+  for one that isn't defined, and for late code to pass the region's end.
+
 ## Lazy loading
 
 The linker can make a program whose code is loaded from a drive as it is first called.  Each
