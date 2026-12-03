@@ -126,6 +126,10 @@
 #define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
 #define TEST_HCP65_LOW_PATH			"\\lowbanks.exe"
 #define TEST_HCP65_LOW_NAMED		"\\LOWNAMED.TXT"		//LowBanksTest.cpp writes it with its path in low banks.
+#define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
+#define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
+#define TEST_HCP65_LOW_SAMPLES		0x1000		//Where it puts its samples in each of the Sound Board's RAMs, and how many
+#define TEST_HCP65_LOW_SAMPLES_SIZE	0x6000		//(LOW_SAMPLES_OFFSET and LOW_SAMPLES_SIZE).
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -187,6 +191,10 @@
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
 #define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
 #define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
+#define TEST_HCP65_LOW_BOARDS_MACHINE	TEST_HCP65_MACHINES _FS_ "LowBoards.xml"	//An Any Mainboard: these are its sockets.
+#define TEST_HCP65_LOW_BOARDS_SD	2
+#define TEST_HCP65_LOW_BOARDS_GRAPHICS	17
+#define TEST_HCP65_LOW_BOARDS_SOUND	18
 #define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
 #define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
 #define TEST_HCP65_SD_SOCKET		4
@@ -2884,6 +2892,87 @@ void TestHCP65KernalLowBanks(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The Sound Board's and the Graphics Board's paths from low banks
+// (Kernal/LowBanksPlan.txt K3), on the Boards machine (Machines/
+// LowBoards.xml: three Memory Boards, window 0 among them, a Video Board, a
+// Graphics Board and a Sound Board).  lowbanks.exe, run as \lowbanks.exe
+// with argument 2, does all it does on the Large machine, then copies the
+// same samples to the Sound Board's RAM A from other memory and to its RAM B
+// from low banks, across a bank's end, and draws an image from each scaled
+// and mirrored, checking they are drawn the same.  The test checks the
+// samples in both RAMs, and that the Graphics Board did the drawing.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLowBoards(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65Audio*			pcAudio;
+	CHCP65GraphicsBoard*	pcGraphics;
+	STestKernalStatus		sStatus;
+	uint32					uiStatus;
+	uint32					ui;
+	uint8*					puiRAMA;
+	uint8*					puiRAMB;
+	bool					bSame;
+	int						i;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_BOARDS_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LOW_BOARDS_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_BOARDS_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_BOARDS_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_BOARDS_IMAGE, TEST_HCP65_SOUND_DRIVER_PATH, TEST_HCP65_SOUND_DRIVER))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_LOW_BOARDS_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_RUN_BOARDS, &uiStatus);
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LOW_BOARDS_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LOW_BOARDS_SD, HCP65_SD_NAME);
+	pcGraphics = (CHCP65GraphicsBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_LOW_BOARDS_GRAPHICS, HCP65_GRAPHICS_NAME);
+	pcAudio = (CHCP65Audio*)TestKernalBoard(&cMainboard, TEST_HCP65_LOW_BOARDS_SOUND, HCP65_AUDIO_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+	memset(&sStatus, 0, sizeof(STestKernalStatus));
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_HCP65_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(TEST_HCP65_LARGE_MAIN_BANKS, sStatus.uiMainBanks);
+
+	//The same samples in both RAMs (LowBanksTest.cpp's Pattern), and the scaled images were the Graphics Board's.
+	AssertTrue(pcGraphics->NumBytesCopied() > 0);
+	puiRAMA = pcAudio->GetRAMA() + TEST_HCP65_LOW_SAMPLES;
+	puiRAMB = pcAudio->GetRAMB() + TEST_HCP65_LOW_SAMPLES;
+	bSame = true;
+	for (ui = 0; ui < TEST_HCP65_LOW_SAMPLES_SIZE; ui++)
+	{
+		bSame &= (puiRAMA[ui] == (uint8)((ui * 7) + (ui >> 8))) && (puiRAMB[ui] == puiRAMA[ui]);
+	}
+	AssertTrue(bSame);
+
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the Print machine (the Large machine's boards) with szStartUp as
 // PrintCard.img's STARTUP.TXT, a printer on the UART Board's TTL port
 // writing to pfFile, until the start up program has exited.  The debug
@@ -4421,6 +4510,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("LowBanks"))
 		{
 			TestHCP65KernalLowBanks(&sKernal);
+		}
+		if (TestKernalRuns("LowBoards"))
+		{
+			TestHCP65KernalLowBoards(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

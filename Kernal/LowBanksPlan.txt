@@ -201,3 +201,10 @@ transparent SFT, an image's handle whole and with spans, each from low banks acr
 from other memory, and a palette from low banks; with the Video Board's driver from before K3 it fails at the first
 blit.  Not tested: the Sound Board's path (no test machine has a Sound Board and a Memory Board in window 0), the
 scaled path (nor a Graphics Board).
+
+Built 2026-12-04, the commit after that: the Sound Board's and the scaled path's test (TestHCP65KernalLowBoards).  The
+Boards machine (Machines/LowBoards.xml, an Any Mainboard: three Memory Boards in sockets 3, 4 and 19 for windows 1, 2
+and 0, the Video Board, a Graphics Board and a Sound Board) runs lowbanks.exe with argument 2: after the Large
+machine's checks it copies samples to RAM A from other memory and to RAM B from low banks across a bank's end (the
+test compares both with the pattern), and draws an image from each scaled and mirrored either way (the same, and the
+Graphics Board's).  With either driver's low path taken out it fails at that copy or that blit.

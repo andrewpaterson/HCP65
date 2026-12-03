@@ -6,13 +6,15 @@
 //them and read back into them (whole, and through a FILE), spans that cross banks and are bigger than the copier's
 //bounce buffer, a path in them and a call's result written into them; and images drawn from them (an opaque and a
 //run-coded transparent SFT, and an image's handle with spans), each the same as when drawn from other memory, and a
-//palette from them.  Once that has exited, every bank it had must be free again.  It exits with the line of the first
-//check that failed, 0 if none did.
+//palette from them.  Run with argument 2 (on the Boards machine, with a Sound Board and a Graphics Board) it does the
+//same and then plays samples from them and draws an image from them scaled and mirrored.  Once that has exited, every
+//bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "HCP65User.h"
 #include "HCP65SFT.h"
+#include "HCP65SoundBoard.h"
 
 
 #define LOW_PATH			"\\lowbanks.exe"
@@ -33,6 +35,13 @@
 #define LOW_IMAGE_LOW_X		320
 #define LOW_NEAR_SIZE		0xC000		//Taken first, from banks kernel mode reaches: the images drawn from them.
 #define LOW_CODES_MOST		0x2800		//The transparent image's codes are no more.
+#define LOW_RUN_LOW			1			//The argument's bits: the run that takes low banks (else it runs itself with
+#define LOW_RUN_BOARDS		2			//this bit), and the Boards machine's boards are used too.
+#define LOW_SAMPLES_OFFSET	0x1000		//Where the samples go in each of the Sound Board's RAMs, and how many: the
+#define LOW_SAMPLES_SIZE	0x6000		//test compares RAM A, from other memory, with RAM B, from low banks.
+#define LOW_SCALED_WIDTH	150			//The image drawn scaled to an image's size, and mirrored.
+#define LOW_SCALED_HEIGHT	60
+#define LOW_SCALED_SIZE		(LOW_SCALED_WIDTH * LOW_SCALED_HEIGHT)
 #define CHECK(b)			do { if (!(b)) { printf("lowbanks.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
@@ -237,8 +246,90 @@ static int LowScreen(uint8_t* puiNear, uint8_t* puiLow)
 }
 
 
-//Argument 1: takes banks until low ones are given, then moves data in and out of them.
-static int LowBanks(void)
+//Draws the pixels at pvPixels (an image of LOW_SCALED_WIDTH by LOW_SCALED_HEIGHT) at (iX, iY) at an image's size with
+//uiFlags (KERNAL_BLIT_MIRROR_*), by the Graphics Board; a KERNAL_DEVICE_* result.
+static uint16_t BlitScaled(const void* pvPixels, int16_t iX, int16_t iY, uint16_t uiFlags)
+{
+	SKernalBlit	sBlit;
+	uint16_t	uiImage;
+	uint16_t	uiResult;
+
+	uiResult = KernalScreenAddImage(pvPixels, LOW_SCALED_WIDTH, LOW_SCALED_HEIGHT, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return uiResult;
+	}
+	memset(&sBlit, 0, sizeof(SKernalBlit));
+	sBlit.uiImage = uiImage;
+	sBlit.iX = iX;
+	sBlit.iY = iY;
+	sBlit.uiFlags = (uint16_t)(KERNAL_BLIT_IMAGE | KERNAL_BLIT_SCALED | uiFlags);
+	sBlit.uiWidth = LOW_IMAGE_WIDTH;
+	sBlit.uiHeight = LOW_IMAGE_HEIGHT;
+	uiResult = KernalScreenBlit(&sBlit);
+	if (KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS)
+	{
+		return KERNAL_DEVICE_BAD_ARGUMENT;
+	}
+	return uiResult;
+}
+
+
+//The Boards machine's Sound Board and Graphics Board from low banks (at puiLow, LOW_BLOCK_SIZE bytes, which LowScreen
+//has finished with) and from other memory (at puiNear): samples copied to RAM A from other memory and to RAM B from
+//low banks, across a bank's end (the test compares them); and an image drawn scaled from each, mirrored either way,
+//the same.
+static int LowBoards(uint8_t* puiNear, uint8_t* puiLow)
+{
+	uint8_t*	puiSamplesLow;
+	uint8_t*	puiScaledLow;
+	uint8_t*	puiScaledNear;
+	uint32_t	uiDone;
+	uint32_t	ui;
+	uint16_t	uiLeft;
+	uint16_t	uiRight;
+	uint16_t	uiWidth;
+	uint16_t	uiHeight;
+
+	puiSamplesLow = BankEnd(puiLow, 2) - 0x3000;
+	puiScaledLow = BankEnd(puiLow, 3) - 4500;
+	puiScaledNear = puiNear + LOW_SAMPLES_SIZE;
+	for (ui = 0; ui < LOW_SAMPLES_SIZE; ui++)
+	{
+		puiNear[ui] = Pattern(ui);
+		puiSamplesLow[ui] = Pattern(ui);
+	}
+	CHECK(KernalDeviceOpen(SOUND_BOARD_MANUFACTURER, SOUND_BOARD_NAME, 0, SOUND_BOARD_LEFT, &uiLeft) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalDeviceOpen(SOUND_BOARD_MANUFACTURER, SOUND_BOARD_NAME, 0, SOUND_BOARD_RIGHT, &uiRight) == KERNAL_DEVICE_SUCCESS);
+	uiDone = 0;
+	CHECK(KernalDeviceWrite(uiLeft, LOW_SAMPLES_OFFSET, puiNear, LOW_SAMPLES_SIZE, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	CHECK(uiDone == LOW_SAMPLES_SIZE);
+	uiDone = 0;
+	CHECK(KernalDeviceWrite(uiRight, LOW_SAMPLES_OFFSET, puiSamplesLow, LOW_SAMPLES_SIZE, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	CHECK(uiDone == LOW_SAMPLES_SIZE);
+	CHECK(KernalDeviceClose(uiRight) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalDeviceClose(uiLeft) == KERNAL_DEVICE_SUCCESS);
+
+	for (ui = 0; ui < LOW_SCALED_SIZE; ui++)
+	{
+		puiScaledNear[ui] = (uint8_t)(Pattern(ui * 3) | 1);
+		puiScaledLow[ui] = puiScaledNear[ui];
+	}
+	CHECK(KernalScreenSetMode(KERNAL_SCREEN_640_480) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalScreenGetSize(&uiWidth, &uiHeight) == KERNAL_DEVICE_SUCCESS);
+	CHECK(BlitScaled(puiScaledNear, 0, 0, KERNAL_BLIT_MIRROR_X) == KERNAL_DEVICE_SUCCESS);
+	CHECK(BlitScaled(puiScaledLow, LOW_IMAGE_LOW_X, 0, KERNAL_BLIT_MIRROR_X) == KERNAL_DEVICE_SUCCESS);
+	CHECK(SameDrawn(uiWidth, 0));
+	CHECK(BlitScaled(puiScaledNear, 0, 120, KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
+	CHECK(BlitScaled(puiScaledLow, LOW_IMAGE_LOW_X, 120, KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
+	CHECK(SameDrawn(uiWidth, 120));
+	CHECK(KernalScreenSetText() == KERNAL_DEVICE_SUCCESS);
+	return 0;
+}
+
+
+//The run with LOW_RUN_LOW: takes banks until low ones are given, then moves data in and out of them.
+static int LowBanks(bool bBoards)
 {
 	SKernalMemoryInfo	sInfo;
 	SKernalMemoryInfo*	psLowInfo;
@@ -325,12 +416,16 @@ static int LowBanks(void)
 	CHECK(memcmp(psLowInfo, &sInfo, sizeof(SKernalMemoryInfo)) == 0);
 
 	iLine = LowScreen(puiNear, puiBlock);
+	if ((iLine == 0) && bBoards)
+	{
+		iLine = LowBoards(puiNear, puiBlock);
+	}
 	return iLine;
 }
 
 
-//Argument 0: runs LowBanks in a process of its own, then every bank must be free again.
-static int RunLowBanks(void)
+//Without LOW_RUN_LOW: runs LowBanks in a process of its own, then every bank must be free again.
+static int RunLowBanks(uint16_t uiArgument)
 {
 	SKernalMemoryInfo	sBefore;
 	SKernalMemoryInfo	sAfter;
@@ -339,7 +434,7 @@ static int RunLowBanks(void)
 	CHECK(KernalMemoryInfo(&sBefore) == KERNAL_RESULT_SUCCESS);
 	CHECK(sBefore.uiFreeLowBanks == LOW_BANKS);
 	uiExitCode = 0xFFFF;
-	CHECK(KernalExecute(LOW_PATH, 1, &uiExitCode) == KERNAL_RESULT_EXITED);
+	CHECK(KernalExecute(LOW_PATH, (uint16_t)(uiArgument | LOW_RUN_LOW), &uiExitCode) == KERNAL_RESULT_EXITED);
 	if (uiExitCode != 0)
 	{
 		return uiExitCode;
@@ -354,5 +449,8 @@ static int RunLowBanks(void)
 
 int main(void)
 {
-	return (KernalGetArgument() == 0) ? RunLowBanks() : LowBanks();
+	uint16_t	uiArgument;
+
+	uiArgument = KernalGetArgument();
+	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0) : RunLowBanks(uiArgument);
 }

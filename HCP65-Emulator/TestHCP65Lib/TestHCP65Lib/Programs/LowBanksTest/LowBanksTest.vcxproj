@@ -6,6 +6,7 @@
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserStart.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserDevices.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserScreen.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserSFT.cpp" />
     <ClCompile Include="LowBanksTest.cpp" />

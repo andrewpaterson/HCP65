@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalLowBoards's Any Mainboard: the SD Card Board, the Video Board, a Graphics Board, a Sound Board and -->
+<!-- three Memory Boards (windows 1, 2 and 0, the Video Board window 3), so that window 0's lower 2MB are low banks, -->
+<!-- which only ever a program's heap is, as on the Large machine, with the boards that draw scaled images and play -->
+<!-- samples.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Any">
+	<Processor Index="0">
+		<Board Socket="2" Type="SD Card Board">
+			<Card Socket="2" File="../Output/LowBoardsCard.img"/>
+		</Board>
+		<Board Socket="3" Type="Memory Board"/>
+		<Board Socket="4" Type="Memory Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Graphics Board"/>
+		<Board Socket="18" Type="Sound Board"/>
+		<Board Socket="19" Type="Memory Board"/>
+	</Processor>
+</Mainboard>
