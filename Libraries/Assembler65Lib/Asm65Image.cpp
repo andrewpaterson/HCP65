@@ -38,6 +38,12 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_IMAGE_REGION_START	"Start"
 #define ASM65_IMAGE_REGION_END		"End"
 #define ASM65_IMAGE_REGION_OFFSET	"Offset"
+#define ASM65_IMAGE_LATE_TAG		"Late"
+#define ASM65_IMAGE_LATE_FILE		"File"
+#define ASM65_IMAGE_LATE_START		"Start"
+#define ASM65_IMAGE_LATE_END		"End"
+#define ASM65_IMAGE_ENTRY_TAG		"Entry"
+#define ASM65_IMAGE_ENTRY_NAME		"Name"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,6 +70,12 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 	muiText = 0;
 	masRegions.Init();
 	mpuiImage = NULL;
+	mszLateFile.Init();
+	muiLateStart = 0;
+	muiLateEnd = 0;
+	maszLateEntries.Init();
+	mpuiLate = NULL;
+	muiLateSize = 0;
 }
 
 
@@ -73,6 +85,9 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::Kill(void)
 {
+	SafeFree(mpuiLate);
+	maszLateEntries.Kill();
+	mszLateFile.Kill();
 	SafeFree(mpuiImage);
 	masRegions.Kill();
 	mszFile.Kill();
@@ -107,6 +122,32 @@ void CAsm65Image::SetText(uint32 uiText)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The late code (CAsm65Linker::SetLate) goes from uiStart up to uiEnd, and
+// is written to szFile beside the image.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::SetLate(const char* szFile, uint32 uiStart, uint32 uiEnd)
+{
+	mszLateFile.Set(szFile);
+	muiLateStart = uiStart;
+	muiLateEnd = uiEnd;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A function the program calls only once it has loaded its late code
+// (CAsm65Linker::AddLateEntry).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::AddLateEntry(const char* szName)
+{
+	maszLateEntries.Add(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
@@ -133,6 +174,20 @@ void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
 		Asm65WriteHexAttribute(pcWriter, ASM65_IMAGE_REGION_OFFSET, psRegion->uiOffset);
 		pcWriter->End();
 	}
+	if (HasLate())
+	{
+		pcWriter->Begin(ASM65_IMAGE_LATE_TAG);
+		pcWriter->Attribute(ASM65_IMAGE_LATE_FILE, mszLateFile.Text());
+		Asm65WriteHexAttribute(pcWriter, ASM65_IMAGE_LATE_START, muiLateStart);
+		Asm65WriteHexAttribute(pcWriter, ASM65_IMAGE_LATE_END, muiLateEnd);
+		for (i = 0; i < maszLateEntries.NumElements(); i++)
+		{
+			pcWriter->Begin(ASM65_IMAGE_ENTRY_TAG);
+			pcWriter->Attribute(ASM65_IMAGE_ENTRY_NAME, maszLateEntries.GetText(i));
+			pcWriter->End();
+		}
+		pcWriter->End();
+	}
 	pcWriter->End();
 }
 
@@ -141,9 +196,9 @@ void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
 //
 // False if pcTag isn't an image with a file, a size and at least one
 // region, each region inside the image.  Fill (default $FF), Limit
-// (default none), Load (default zero) and Text (default the linker's) may
-// be left out.  Call it on an
-// image just Init'ed.
+// (default none), Load (default zero), Text (default the linker's) and
+// Late (with a file, and its start below its end) may be left out.  Call
+// it on an image just Init'ed.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
@@ -154,6 +209,9 @@ bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
 	uint32			uiEnd;
 	uint32			uiOffset;
 	CMarkupTag*		pcRegion;
+	CMarkupTag*		pcLate;
+	CMarkupTag*		pcEntry;
+	char*			szName;
 	STagIterator	sIterator;
 
 	if (StringCompare(pcTag->GetName(), ASM65_IMAGE_TAG) != 0)
@@ -204,6 +262,26 @@ bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
 		}
 		AddRegion(uiStart, uiEnd, uiOffset);
 	}
+
+	pcLate = pcTag->GetTag(ASM65_IMAGE_LATE_TAG, &sIterator);
+	if (pcLate)
+	{
+		szFile = pcLate->GetStringAttribute(ASM65_IMAGE_LATE_FILE);
+		if (!szFile || (szFile[0] == '\0') || !Asm65ReadUint32Attribute(pcLate, ASM65_IMAGE_LATE_START, &uiStart) || !Asm65ReadUint32Attribute(pcLate, ASM65_IMAGE_LATE_END, &uiEnd) || (uiEnd <= uiStart))
+		{
+			return false;
+		}
+		SetLate(szFile, uiStart, uiEnd);
+		for (pcEntry = pcLate->GetTag(ASM65_IMAGE_ENTRY_TAG, &sIterator); pcEntry; pcEntry = pcLate->GetNextTag(&sIterator))
+		{
+			szName = pcEntry->GetStringAttribute(ASM65_IMAGE_ENTRY_NAME);
+			if (!szName || (szName[0] == '\0'))
+			{
+				return false;
+			}
+			AddLateEntry(szName);
+		}
+	}
 	return masRegions.NumElements() != 0;
 }
 
@@ -232,8 +310,9 @@ SAsm65ImageRegion* CAsm65Image::FindRegion(uint32 uiStart, uint32 uiEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The image of pcOutput's segments (GetImage).  False, with why appended
-// to pszErrors, if a segment is outside the regions.
+// The image of pcOutput's segments (GetImage), and of those in the late
+// region the late code (GetLate).  False, with why appended to pszErrors,
+// if a segment is outside the regions.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
@@ -248,12 +327,34 @@ bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
 	SafeFree(mpuiImage);
 	mpuiImage = (uint8*)malloc(muiSize);
 	memset(mpuiImage, muiFill, muiSize);
+	SafeFree(mpuiLate);
+	muiLateSize = 0;
+	if (HasLate())
+	{
+		for (i = 0; i < pcOutput->NumSegments(); i++)
+		{
+			psSegment = pcOutput->GetSegment(i);
+			uiStart = psSegment->uiAddress;
+			uiEnd = uiStart + (uint32)psSegment->cBytes.NumElements();
+			if ((uiStart >= muiLateStart) && (uiEnd <= muiLateEnd) && (uiEnd - muiLateStart > muiLateSize))
+			{
+				muiLateSize = uiEnd - muiLateStart;
+			}
+		}
+		mpuiLate = (uint8*)malloc(muiLateSize + 1);
+		memset(mpuiLate, muiFill, muiLateSize);
+	}
 
 	for (i = 0; i < pcOutput->NumSegments(); i++)
 	{
 		psSegment = pcOutput->GetSegment(i);
 		uiStart = psSegment->uiAddress;
 		uiEnd = uiStart + (uint32)psSegment->cBytes.NumElements();
+		if (HasLate() && (uiStart >= muiLateStart) && (uiEnd <= muiLateEnd))
+		{
+			memcpy(&mpuiLate[uiStart - muiLateStart], psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
+			continue;
+		}
 		psRegion = FindRegion(uiStart, uiEnd);
 		if (psRegion == NULL)
 		{
@@ -271,26 +372,73 @@ bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The image Made, to szFilename.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65Image::Write(const char* szFilename)
+static bool WriteImageFile(const char* szFilename, uint8* puiBytes, uint32 uiSize)
 {
 	FILE*	pcFile;
 	bool	bResult;
 
-	if (!mpuiImage)
-	{
-		return false;
-	}
 	pcFile = fopen(szFilename, "wb");
 	if (!pcFile)
 	{
 		return false;
 	}
-	bResult = fwrite(mpuiImage, 1, muiSize, pcFile) == muiSize;
+	bResult = fwrite(puiBytes, 1, uiSize, pcFile) == uiSize;
 	bResult &= fclose(pcFile) == 0;
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The image Made, to szFilename, and its late code to the late file
+// beside it (LatePath).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Image::Write(const char* szFilename)
+{
+	bool	bResult;
+	CChars	szLate;
+
+	if (!mpuiImage)
+	{
+		return false;
+	}
+	bResult = WriteImageFile(szFilename, mpuiImage, muiSize);
+	if (bResult && HasLate())
+	{
+		LatePath(szFilename, &szLate);
+		bResult = WriteImageFile(szLate.Text(), mpuiLate, muiLateSize);
+		szLate.Kill();
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The late file's path, in the folder of the image's szFilename.  It
+// Inits pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::LatePath(const char* szFilename, CChars* pszDest)
+{
+	const char*	szSlash;
+	const char*	szBack;
+
+	szSlash = strrchr(szFilename, '/');
+	szBack = strrchr(szFilename, '\\');
+	if (szBack > szSlash)
+	{
+		szSlash = szBack;
+	}
+	pszDest->Init();
+	if (szSlash)
+	{
+		pszDest->Append(szFilename, (size)(szSlash - szFilename + 1));
+	}
+	pszDest->Append(mszLateFile.Text());
 }
 
 
@@ -312,4 +460,12 @@ uint32 CAsm65Image::GetText(void) const
 size CAsm65Image::NumRegions(void) const							{ return masRegions.NumElements(); }
 SAsm65ImageRegion* CAsm65Image::GetRegion(size uiIndex)		{ return masRegions.Get(uiIndex); }
 uint8* CAsm65Image::GetImage(void) const							{ return mpuiImage; }
+bool CAsm65Image::HasLate(void) const								{ return !mszLateFile.Empty(); }
+const char* CAsm65Image::GetLateFile(void) const					{ return mszLateFile.Text(); }
+uint32 CAsm65Image::GetLateStart(void) const						{ return muiLateStart; }
+uint32 CAsm65Image::GetLateEnd(void) const							{ return muiLateEnd; }
+size CAsm65Image::NumLateEntries(void) const						{ return maszLateEntries.NumElements(); }
+const char* CAsm65Image::GetLateEntry(size uiIndex)					{ return maszLateEntries.GetText(uiIndex); }
+uint8* CAsm65Image::GetLate(void) const								{ return mpuiLate; }
+uint32 CAsm65Image::GetLateSize(void) const							{ return muiLateSize; }
 

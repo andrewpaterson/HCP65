@@ -22,6 +22,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define __ASM65_IMAGE_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/ArrayChars.h"
 #include "BaseLib/XMLWriter.h"
 #include "BaseLib/MarkupTag.h"
 #include "Asm65Output.h"
@@ -52,6 +53,13 @@ typedef CArrayTemplate<SAsm65ImageRegion>	CArrayAsm65ImageRegions;
 //	</Image>
 //
 //with numbers in hexadecimal (0x) or decimal.
+//
+//An image may have late code (CAsm65Linker::SetLate): the program loads it itself, from a file of its own written
+//beside the image, holding the bytes from the late region's start to the end of the late code.
+//
+//	<Late File="OS2.SYS" Start="0x70000" End="0x7F000">
+//		<Entry Name="_KernalLate"/>
+//	</Late>
 class CAsm65Image
 {
 protected:
@@ -63,6 +71,12 @@ protected:
 	uint32						muiText;
 	CArrayAsm65ImageRegions		masRegions;
 	uint8*						mpuiImage;
+	CChars						mszLateFile;		//Empty: no late code.
+	uint32						muiLateStart;
+	uint32						muiLateEnd;
+	CArrayChars					maszLateEntries;
+	uint8*						mpuiLate;
+	uint32						muiLateSize;
 
 public:
 	void				Init(void);
@@ -71,12 +85,15 @@ public:
 
 	void				AddRegion(uint32 uiStart, uint32 uiEnd, uint32 uiOffset);
 	void				SetText(uint32 uiText);
+	void				SetLate(const char* szFile, uint32 uiStart, uint32 uiEnd);
+	void				AddLateEntry(const char* szName);
 
 	void				SaveXML(CXMLWriter* pcWriter);
 	bool				LoadXML(CMarkupTag* pcTag);
 
 	bool				Make(CAsm65Output* pcOutput, CChars* pszErrors);
 	bool				Write(const char* szFilename);
+	void				LatePath(const char* szFilename, CChars* pszDest);
 
 	const char*			GetFile(void) const;
 	uint32				GetSize(void) const;
@@ -87,6 +104,14 @@ public:
 	size				NumRegions(void) const;
 	SAsm65ImageRegion*	GetRegion(size uiIndex);
 	uint8*				GetImage(void) const;
+	bool				HasLate(void) const;
+	const char*			GetLateFile(void) const;
+	uint32				GetLateStart(void) const;
+	uint32				GetLateEnd(void) const;
+	size				NumLateEntries(void) const;
+	const char*			GetLateEntry(size uiIndex);
+	uint8*				GetLate(void) const;
+	uint32				GetLateSize(void) const;
 
 protected:
 	SAsm65ImageRegion*	FindRegion(uint32 uiStart, uint32 uiEnd);

@@ -151,10 +151,10 @@ typedef CArrayTemplate<SAsm65Fixup>	CArrayAsm65Fixups;
 //A relocatable link (SetRelocatable) can be put anywhere by its loader: names nothing defines are its imports
 //(GetMissing) instead of errors, and the fields that change when it moves are its fixups.
 //A late region (SetLate, AddLateEntry) is code the program loads itself once it has started, such as the kernal's
-//OS2.SYS: the text sections that what runs first can't reach go there, from its start.  What runs first is what the
-//roots of removing unused sections reach (kept sections, init and fini, KeepSymbol's), not following a reference to
-//a late entry: the program calls those only once it has loaded the late code.  Only text is late.  The linker
-//defines __late_start and __late_end, where the late code is.
+//OS2.SYS: the text sections that what runs first can't reach go there, from its start, as many as fit (the rest go
+//with the other text).  What runs first is what the roots of removing unused sections reach (kept sections, init
+//and fini, KeepSymbol's), not following a reference to a late entry: the program calls those only once it has
+//loaded the late code.  Only text is late.  The linker defines __late_start and __late_end, where the late code is.
 //Design page: Docs/compiler/design/assembler.md
 class CAsm65Linker
 {

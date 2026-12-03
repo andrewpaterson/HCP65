@@ -1796,14 +1796,15 @@ void TestAsm65LinkerLate(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A late region's errors: a late entry the early code reaches another way
-// (through a label in its section), late code past the region's end, a
-// late entry nothing defines, and a link that doesn't remove unused
-// sections.
+// (through a label in its section), a late entry nothing defines, and a
+// link that doesn't remove unused sections.  Late code that doesn't fit
+// in the region isn't one: it goes with the early code.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65LinkerLateErrors(void)
 {
 	SLinkTest		sTest;
+	STestAsm65Run	sRun;
 
 	LinkTestInit(&sTest);
 	sTest.cLinker.SetRemoveUnused(true);
@@ -1858,8 +1859,11 @@ void TestAsm65LinkerLateErrors(void)
 		"Late:\n"
 		"	add A, 100\n"
 		"	ret\n");
-	AssertFalse(sTest.cLinker.Link());
-	AssertString("link: Late sections end past 0x00030002 at 0x00030006\n", sTest.cLinker.GetErrors());
+	AssertLong(100, LinkAndRun(&sTest, &sRun));
+	AssertTrue(LinkedSymbol(&sTest, "Late") < 0x30000);
+	AssertLong(0x30000, LinkedSymbol(&sTest, "__late_start"));
+	AssertLong(0x30000, LinkedSymbol(&sTest, "__late_end"));
+	TestAsm65End(&sRun);
 	LinkTestKill(&sTest);
 
 	LinkTestInit(&sTest);

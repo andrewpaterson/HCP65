@@ -1188,6 +1188,10 @@ void CAsm65Linker::Layout(void)
 
 	LayoutAt();
 	muiNumAtPlacements = maiPlacement.NumElements();
+	if (mbLate)
+	{
+		LayoutLate();
+	}
 	uiAddress = mauiAddress[ASK65_Text];
 	for (iKind = 0; iKind < ASK65_NumKinds; iKind++)
 	{
@@ -1262,9 +1266,12 @@ void CAsm65Linker::Layout(void)
 			szMessage.Kill();
 		}
 	}
-	if (mbLate)
+	for (iKind = 0; mbLate && (iKind < ASK65_NumKinds); iKind++)
 	{
-		LayoutLate();
+		if ((muiLateStart < muiLateUsed) && (mauiStart[iKind] < mauiEnd[iKind]) && (muiLateStart < mauiEnd[iKind]) && (mauiStart[iKind] < muiLateUsed))
+		{
+			mcErrors.Add("link", 0, 0, "Sections overlap: late and", Asm65SectionKindName((EAsm65SectionKind)iKind));
+		}
 	}
 }
 
@@ -1272,19 +1279,19 @@ void CAsm65Linker::Layout(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The late sections go from the late region's start, in order, each kept in
-// a bank: past the region's end, or over another kind, is an error.
+// a bank, as many as fit.  One that doesn't fit isn't late: it is placed
+// with the early text (what can run late can run early).
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::LayoutLate(void)
 {
 	uint64				uiAddress;
-	int					iKind;
+	uint64				uiPlace;
 	size				i;
 	size				j;
 	SAsm65LinkObject*	psObject;
 	SAsm65Section*		psSection;
 	SAsm65LinkSection*	psLinkSection;
-	CChars				szMessage;
 
 	uiAddress = muiLateStart;
 	for (i = 0; i < masObjects.NumElements(); i++)
@@ -1298,33 +1305,18 @@ void CAsm65Linker::LayoutLate(void)
 			{
 				continue;
 			}
-			uiAddress = FlowAddress(uiAddress, psSection);
-			psLinkSection->uiAddress = (uint32)uiAddress;
-			if ((muiBankSize != 0) && (psSection->uiSize > muiBankSize))
+			uiPlace = FlowAddress(uiAddress, psSection);
+			if (uiPlace + psSection->uiSize > muiLateEnd)
 			{
-				mcErrors.Add(psObject->pcObject->GetName(), 0, 0, "Code is bigger than a bank", psSection->szName.Text());
+				psLinkSection->bLate = false;
+				continue;
 			}
-			uiAddress += psSection->uiSize;
+			psLinkSection->uiAddress = (uint32)uiPlace;
+			uiAddress = uiPlace + psSection->uiSize;
 			maiPlacement.Add(SectionIndex(i, j));
 		}
 	}
-	muiLateUsed = (uiAddress > 0xFFFFFFFFULL) ? 0xFFFFFFFF : (uint32)uiAddress;
-	if (muiLateUsed > muiLateEnd)
-	{
-		szMessage.Init("Late sections end past ");
-		AppendAddress(&szMessage, muiLateEnd);
-		szMessage.Append(" at ");
-		AppendAddress(&szMessage, muiLateUsed);
-		mcErrors.Add("link", 0, 0, szMessage.Text());
-		szMessage.Kill();
-	}
-	for (iKind = 0; iKind < ASK65_NumKinds; iKind++)
-	{
-		if ((muiLateStart < muiLateUsed) && (mauiStart[iKind] < mauiEnd[iKind]) && (muiLateStart < mauiEnd[iKind]) && (mauiStart[iKind] < muiLateUsed))
-		{
-			mcErrors.Add("link", 0, 0, "Sections overlap: late and", Asm65SectionKindName((EAsm65SectionKind)iKind));
-		}
-	}
+	muiLateUsed = (uint32)uiAddress;
 }
 
 

@@ -211,12 +211,14 @@ It needs unused sections removed, and a program that isn't lazy.
   and `fini`, `KeepSymbol`'s names), without following a reference to a late entry.  Those
   sections are placed as before.
 - Every other used text section is late: placed in order from the region's start, each kept in
-  a bank.  Data, `rodata`, `init`, `fini` and `bss` are never late.
+  a bank, as many as fit.  One that doesn't fit is placed with the early code: what can run late
+  can run early.  Data, `rodata`, `init`, `fini` and `bss` are never late.
 - Late code calls early code and uses early data directly.  Early code reaches late code only
   through a late entry, so nothing runs late code before the program has loaded it.
 - The linker defines `__late_start` and `__late_end`, where the late code is.
-- It is an error for a late entry to be reached some other way (a label in its section, say),
-  for one that isn't defined, and for late code to pass the region's end.
+- It is an error for a late entry to be reached some other way (a label in its section, say,
+  or inlined into early code: declare it `__attribute__((noinline))`), and for one that isn't
+  defined.
 
 ## Lazy loading
 
