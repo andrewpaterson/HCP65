@@ -37,7 +37,8 @@ typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
 //is an event, and a process started stops the HCP65's Run (StopRun) before the process's first instruction so the
 //debugger can give it its breakpoints first.  It keeps the drivers the kernal loaded since the last reset, and while
 //watched a driver loaded is an event too (TakeDriverEvent) and stops the Run before the driver's code runs, and a reset
-//that drops drivers is one (TakeDriversCleared).
+//that drops drivers is one (TakeDriversCleared).  A process that failed a check (the kernal's break call) is kept for
+//TakeBreak while watched, and stops the Run where the kernal tells of it, before the process ends.
 class CHCP65DebugPort
 {
 protected:
@@ -49,6 +50,9 @@ protected:
 	CArrayHCP65DebugDrivers		masDrivers;
 	CQueueTemplate<SHCP65DebugDriver>	masDriverEvents;
 	bool						mbDriversCleared;
+	bool						mbBreak;			//A process failed a check: muiBreakProcess, at its call muiBreakAddress.
+	uint8						muiBreakProcess;
+	uint32						muiBreakAddress;
 
 public:
 	void				Init(CHCP65* pcHCP65);
@@ -65,6 +69,7 @@ public:
 	SHCP65DebugDriver*	GetDriver(size uiIndex);
 	bool				TakeDriverEvent(SHCP65DebugDriver* psDest);
 	bool				TakeDriversCleared(void);
+	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
 
 protected:
 	void				TellProcess(SHCP65DebugMessage* psMessage);

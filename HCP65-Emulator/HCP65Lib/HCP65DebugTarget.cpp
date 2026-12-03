@@ -374,6 +374,16 @@ bool CHCP65DebugTarget::TakeProcessEvent(EDebugProcessEvent* peEvent, SDebugProc
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::TakeBreak(SDebugProcess* psProcess, uint32* puiAddress)
+{
+	return mpcHCP65->GetDebugPort()->TakeBreak(psProcess, puiAddress);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A driver the kernal loaded as the debugger sees it: its file on the
 // card, where it is in MPU RAM and how big.
 //

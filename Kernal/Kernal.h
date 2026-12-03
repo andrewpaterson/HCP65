@@ -13,6 +13,8 @@
 #define KERNAL_STARTUP_FILE				"\\OS\\STARTUP.TXT"	//Its first line: the program's path, then its argument (decimal), if any.
 #define KERNAL_DEFAULT_STARTUP			"\\OS\\INIT.EXE"	//Without STARTUP.TXT.
 #define KERNAL_STARTUP_LENGTH			128			//The longest first line STARTUP.TXT may have.
+#define KERNAL_STARTUP_READ				256			//STARTUP.TXT's bytes read: the first line and the settings after it.
+#define KERNAL_STARTUP_CONSOLE_UART		"console uart"	//A setting: the console's text goes to the UART as well.
 
 #define KERNAL_STATE_STARTING			0x0001
 #define KERNAL_STATE_DEVICES_SCANNED	0x0002

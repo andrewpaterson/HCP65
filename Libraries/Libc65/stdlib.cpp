@@ -793,6 +793,28 @@ void abort(void) noexcept
 }
 
 
+#if defined(__W65C816__)
+extern "C" void		__StdioFlush(void) noexcept;		//stdio.cpp's: what waits for the kernal's console.
+extern "C" void		__KernalBreak(void) noexcept;		//stdlibW65C816.asm: the kernal's break call, COP 15.
+#endif // __W65C816__
+
+
+//A failed check (BaseLib's BREAK()).  Under the HCP65 kernal what is waiting for its console is written, then the
+//kernal's break call ends the program with exit code -1 (0xFFFF) and tells a debugger where; the machine goes on.  On
+//a bare machine it stops the processor, as it always did.
+extern "C" void __Break(void) noexcept
+{
+#if defined(__W65C816__)
+	if (HEAP_INFO_MARKER == HEAP_MARKER)
+	{
+		__StdioFlush();
+		__KernalBreak();
+	}
+#endif // __W65C816__
+	__builtin_trap();
+}
+
+
 //The start up's exit lists: what is done when the program ends, last pushed first.  An object made at start up or a
 //static local is pushed when it has been made (the compiler's CCPP65IRFrontEnd::PushExitNode), and a function atexit
 //registers when it is registered, so they interleave; thread_local objects have their own list, run first.

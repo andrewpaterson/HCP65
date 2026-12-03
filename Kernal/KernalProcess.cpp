@@ -958,6 +958,13 @@ extern "C" void KernalCopCall(void)
 		gsKernalCall.uiA = gcKernalScreen.Call(KernalArgumentLong(0));
 		break;
 
+	case KERNAL_CALL_BREAK:
+		//The COP is the two bytes before its return address.
+		KernalDebugBreak(guiKernalProcess, uiReturn - 2);
+		gsKernalCall.uiExitCode = KERNAL_BREAK_EXIT_CODE;
+		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		break;
+
 	default:
 		gsKernalCall.uiA = 0xFFFF;
 		break;

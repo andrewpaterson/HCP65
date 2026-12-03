@@ -28,6 +28,7 @@
     <ClCompile Include="HCP65Registers.cpp" />
     <ClCompile Include="HCP65Audio.cpp" />
     <ClCompile Include="HCP65UART.cpp" />
+    <ClCompile Include="HCP65UARTPrinter.cpp" />
     <ClCompile Include="HCP65PS2.cpp" />
     <ClCompile Include="HCP65PS2Keyboard.cpp" />
     <ClCompile Include="HCP65Terminal.cpp" />
@@ -53,6 +54,7 @@
     <ClInclude Include="HCP65PS2.h" />
     <ClInclude Include="HCP65PS2Keyboard.h" />
     <ClInclude Include="HCP65Terminal.h" />
+    <ClInclude Include="HCP65UARTPrinter.h" />
     <ClInclude Include="HCP65Video.h" />
     <ClInclude Include="HCP65Blitter.h" />
     <ClInclude Include="HCP65Graphics.h" />

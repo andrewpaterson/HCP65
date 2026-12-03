@@ -24,6 +24,7 @@
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65Audio.h"
 #include "HCP65Lib/HCP65SDCard.h"
+#include "HCP65Lib/HCP65UART.h"
 #include "HCP65Lib/HCP65VIA.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65SoundVoice.h"
@@ -140,6 +141,7 @@ void CHCP65EmulatorApp::Init(void)
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
 	mcSNESKeys.Init();
+	mcUARTPrinter.Init(stdout);
 	mbLCDRowShown = false;
 	mbFillingControllers = false;
 	memset(&msDialogLook, 0, sizeof(msDialogLook));
@@ -395,6 +397,7 @@ void CHCP65EmulatorApp::Free(void)
 	mcDebugTarget.Kill();
 	mcKeyboard.Kill();
 	mcSNESKeys.Kill();
+	mcUARTPrinter.Kill();
 	mcHCP65.Kill();
 	mcMainboard.Kill();
 }
@@ -754,14 +757,17 @@ bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory
 //////////////////////////////////////////////////////////////////////////
 //
 // The screen onto the first Video Board, the LCD's display onto the first
-// LCD and SNES Board, the keyboard into port 1 of the
+// LCD and SNES Board, standard output onto the first UART Board's TTL
+// port (what the kernal's console sends there is printed: HCP65-IDE's
+// TestBaseLibOnHCP65Plan.txt T3), the keyboard into port 1 of the
 // first PS2 Board (unplugged if there is none) and nothing into its port
 // 2.  Only while the HCP65 isn't running.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::PlugInDevices(void)
 {
-	CHCP65PS2Board*	pcPS2;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65UARTBoard*	pcUART;
 
 	if (mpScreenDraw.IsNotNull())
 	{
@@ -772,6 +778,16 @@ void CHCP65EmulatorApp::PlugInDevices(void)
 	{
 		mpLCDDraw->SetLCD((CHCP65LCDBoard*)mcMainboard.FindBoard(HCP65_LCD_BOARD_NAME));
 		ShowLCDRow();
+	}
+	pcUART = (CHCP65UARTBoard*)mcMainboard.FindBoard(HCP65_UART_NAME);
+	if ((pcUART == NULL) || (mcUARTPrinter.GetUART() != pcUART->GetTTL()))
+	{
+		//The board it was at may have gone with the machine's boards.
+		mcUARTPrinter.Forget();
+		if (pcUART)
+		{
+			mcUARTPrinter.Attach(pcUART->GetTTL());
+		}
 	}
 
 	pcPS2 = (CHCP65PS2Board*)mcMainboard.FindBoard(HCP65_PS2_BOARD_NAME);

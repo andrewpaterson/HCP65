@@ -58,8 +58,12 @@ starts, if it wants it there from the start.
 
 ## Input and output
 
-[`stdout`] and [`stderr`] go to the console device.  Files are the host's, through the host file
-device: a program running on an emulator reads and writes files on the computer running it.
+[`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
+it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
+a time: one kernal call a line, when it ends, when 128 bytes are waiting, at [`fflush`] and when the
+program ends; [`stdin`] reads the kernal's standard input, waiting for what is typed.  Files are the
+host's, through the host file device: a program running on an emulator reads and writes files on the
+computer running it.
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and [`strtod`]
 is within an ulp or so.
 

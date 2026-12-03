@@ -57,6 +57,7 @@ public:
 	bool			GetProcess(size uiIndex, SDebugProcess* psDest) override;
 	void			WatchEvents(bool bWatch) override;
 	bool			TakeProcessEvent(EDebugProcessEvent* peEvent, SDebugProcess* psDest) override;
+	bool			TakeBreak(SDebugProcess* psProcess, uint32* puiAddress) override;
 	bool			HasModules(void) const override;
 	size			NumModules(void) const override;
 	bool			GetModule(size uiIndex, SDebugModule* psDest) override;

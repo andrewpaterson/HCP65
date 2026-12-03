@@ -26,6 +26,7 @@
 #include "WindowLib/NativeSoundFactory.h"
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65ScreenDraw.h"
 #include "HCP65LCDDraw.h"
 #include "WindowLib/ComboBox.h"
@@ -88,6 +89,7 @@ protected:
 	CComponentInput			mcComponentInput;
 	CHCP65PS2Keyboard		mcKeyboard;
 	CHCP65SNESKeys			mcSNESKeys;		//The host's keys on the first LCD and SNES Board's controllers.
+	CHCP65UARTPrinter		mcUARTPrinter;	//What the first UART Board's TTL port sends, to standard output.
 	Ptr<CSNESMappingDialog>		mpMappingDialog;	//While it's shown.
 	Ptr<CHCP65ScreenDraw>	mpScreenDraw;
 	Ptr<CHCP65LCDDraw>		mpLCDDraw;		//The first LCD and SNES Board's display, under the screen,

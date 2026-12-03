@@ -25,6 +25,9 @@
     <ClCompile Include="HCP65Terminal.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="HCP65UARTPrinter.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="HCP65Video.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -85,6 +88,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Terminal.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="HCP65UARTPrinter.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Video.h">

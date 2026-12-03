@@ -28,6 +28,12 @@
 //the next character goes while a process reads or waits for what is typed (it isn't drawn while text is written).
 //Input is bytes as they come: the UART's as a terminal sends them (Enter is '\r'), the keyboard's as the characters a
 //terminal would send (CKernalKeyboard).  Nothing is echoed: a program that wants what is typed shown writes it.
+//
+//SetCopyToUART (STARTUP.TXT's "console uart" line, Kernal.cpp; off by default) sends what is written to the Video
+//Board's text to the UART Board's TTL port as well, as a terminal there is sent it, so what ran the HCP65 can read a
+//program's output (the emulator prints what that port sends: HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  Off by
+//default because the text would then wait on the UART.  With no Video Board the output is the UART's already.  Finish
+//sends what is queued for the UART before the kernal stops taking interrupts (the start up program has ended).
 class CKernalConsole
 {
 protected:
@@ -37,6 +43,9 @@ protected:
 	CKernalDriver*	mpcInput;
 	uint16			muiInputUnit;
 	bool			mbKeyboard;			//The input is the PS2 Board's keyboard.
+	bool			mbCopyToUART;		//SetCopyToUART: the Video Board's text goes to mpcCopy too.
+	CKernalDriver*	mpcCopy;			//The UART Board, once taken for the copy.
+	uint16			muiCopyUnit;
 	uint16			muiColumn;			//The Video Board's cursor.
 	uint16			muiRow;
 	uint16			muiColumns;
@@ -60,12 +69,17 @@ public:
 
 	bool	IsVideo(void);
 	void	SetGraphics(bool bGraphics);
+	void	SetCopyToUART(bool bCopy);
+	void	Finish(void);
 
 protected:
 	void	Take(void);
 	bool	TakeVideo(void);
 	bool	TakeKeyboard(void);
+	void	TakeCopy(void);
 	uint16	Send(const uint8* puiBytes, uint32 uiLength);
+	uint16	SendTo(CKernalDriver* pcDriver, uint16 uiUnit, const uint8* puiBytes, uint32 uiLength);
+	uint16	SendLines(CKernalDriver* pcDriver, uint16 uiUnit, const uint8* puiBytes, uint32 uiLength);
 	uint16	SendText(const char* szText);
 	uint16	VideoControl(uint16 uiCode, uint32 uiValue, uint32* puiResult);
 	uint16	VideoText(const uint8* puiChars, uint32 uiLength);

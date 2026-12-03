@@ -26,6 +26,9 @@ void CKernalConsole::Init(void)
 	mpcInput = NULL;
 	muiInputUnit = 0;
 	mbKeyboard = false;
+	mbCopyToUART = false;
+	mpcCopy = NULL;
+	muiCopyUnit = 0;
 	muiColumn = 0;
 	muiRow = 0;
 	muiColumns = 0;
@@ -47,6 +50,48 @@ void CKernalConsole::Init(void)
 bool CKernalConsole::IsVideo(void)
 {
 	return mbVideo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What is written to the Video Board's text goes to the UART Board's TTL
+// port as well (STARTUP.TXT's "console uart"), from the next write.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalConsole::SetCopyToUART(bool bCopy)
+{
+	mbCopyToUART = bCopy;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The start up program has ended: after it the kernal waits with
+// interrupts off, so what is queued for the UART Board would never go.
+// The console's UART unit is closed, which waits up to a second for it
+// to be sent (CKernalUARTBoard::CloseUnit).
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalConsole::Finish(void)
+{
+	CKernalDriver*	pcUART;
+
+	pcUART = KernalFindDriver(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, 0);
+	if (!pcUART || ((mpcOutput != pcUART) && (mpcInput != pcUART) && (mpcCopy != pcUART)))
+	{
+		return;
+	}
+	pcUART->Close(UART_BOARD_TTL, KERNAL_CONSOLE_OWNER);
+	if (mpcOutput == pcUART)
+	{
+		mpcOutput = NULL;
+	}
+	if (mpcInput == pcUART)
+	{
+		mpcInput = NULL;
+	}
+	mpcCopy = NULL;
 }
 
 
@@ -159,6 +204,7 @@ void CKernalConsole::Take(void)
 
 	if (mpcOutput && mpcInput)
 	{
+		TakeCopy();
 		return;
 	}
 	if (mbGraphics && !mpcOutput)
@@ -197,6 +243,39 @@ void CKernalConsole::Take(void)
 			muiInputUnit = UART_BOARD_TTL;
 		}
 	}
+	TakeCopy();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The UART Board's TTL port for SetCopyToUART's copy, if it is asked for,
+// the output is the Video Board's and it isn't taken yet: the input's if
+// that is the port already (a machine without a keyboard), else opened.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalConsole::TakeCopy(void)
+{
+	CKernalDriver*	pcUART;
+
+	if (!mbCopyToUART || !mbVideo || mpcCopy)
+	{
+		return;
+	}
+	pcUART = KernalFindDriver(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, 0);
+	if (pcUART == NULL)
+	{
+		return;
+	}
+	if ((mpcInput == pcUART) && (muiInputUnit == UART_BOARD_TTL))
+	{
+		mpcCopy = pcUART;
+	}
+	else if (pcUART->Open(UART_BOARD_TTL, KERNAL_CONSOLE_OWNER) == KERNAL_DRIVER_SUCCESS)
+	{
+		mpcCopy = pcUART;
+	}
+	muiCopyUnit = UART_BOARD_TTL;
 }
 
 
@@ -206,6 +285,18 @@ void CKernalConsole::Take(void)
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalConsole::Send(const uint8* puiBytes, uint32 uiLength)
+{
+	return SendTo(mpcOutput, muiOutputUnit, puiBytes, uiLength);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes of kernal memory to pcDriver's unit (a UART's), waiting
+// while it is busy.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalConsole::SendTo(CKernalDriver* pcDriver, uint16 uiUnit, const uint8* puiBytes, uint32 uiLength)
 {
 	uint32	uiSent;
 	uint32	uiDone;
@@ -217,7 +308,7 @@ uint16 CKernalConsole::Send(const uint8* puiBytes, uint32 uiLength)
 	while (uiSent < uiLength)
 	{
 		uiDone = 0;
-		uiResult = mpcOutput->Write(muiOutputUnit, 0, (uint32)&puiBytes[uiSent], uiLength - uiSent, &uiDone);
+		uiResult = pcDriver->Write(uiUnit, 0, (uint32)&puiBytes[uiSent], uiLength - uiSent, &uiDone);
 		uiSent += uiDone;
 		if ((uiResult != KERNAL_DRIVER_SUCCESS) && (uiResult != KERNAL_DRIVER_TIMEOUT))
 		{
@@ -454,16 +545,39 @@ void CKernalConsole::VideoWrite(const uint8* puiBytes, uint32 uiLength)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiLength bytes of text in the buffer's second half to pcDriver's unit
+// (a UART's), each '\n' sent as "\r\n", from the buffer's start.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalConsole::SendLines(CKernalDriver* pcDriver, uint16 uiUnit, const uint8* puiBytes, uint32 uiLength)
+{
+	uint32	uiOut;
+	uint32	i;
+
+	uiOut = 0;
+	for (i = 0; i < uiLength; i++)
+	{
+		if (puiBytes[i] == '\n')
+		{
+			mauiBuffer[uiOut++] = '\r';
+		}
+		mauiBuffer[uiOut++] = puiBytes[i];
+	}
+	return SendTo(pcDriver, uiUnit, mauiBuffer, uiOut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The running process's uiLength bytes at uiUserAddress, as text.  All of
-// them are done (dropped) without an output.
+// them are done (dropped) without an output.  The Video Board's text is
+// copied to the UART when SetCopyToUART asked for it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalConsole::Write(uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
 {
 	uint8*	puiIn;
 	uint32	uiChunk;
-	uint32	uiOut;
-	uint32	i;
 	uint16	uiResult;
 
 	Take();
@@ -489,19 +603,14 @@ uint16 CKernalConsole::Write(uint32 uiUserAddress, uint32 uiLength, uint32* puiD
 			{
 				VideoWrite(puiIn, uiChunk);
 			}
+			if (mpcCopy)
+			{
+				SendLines(mpcCopy, muiCopyUnit, puiIn, uiChunk);
+			}
 		}
 		else
 		{
-			uiOut = 0;
-			for (i = 0; i < uiChunk; i++)
-			{
-				if (puiIn[i] == '\n')
-				{
-					mauiBuffer[uiOut++] = '\r';
-				}
-				mauiBuffer[uiOut++] = puiIn[i];
-			}
-			uiResult = Send(mauiBuffer, uiOut);
+			uiResult = SendLines(mpcOutput, muiOutputUnit, puiIn, uiChunk);
 			if (uiResult != KERNAL_DRIVER_SUCCESS)
 			{
 				return uiResult;

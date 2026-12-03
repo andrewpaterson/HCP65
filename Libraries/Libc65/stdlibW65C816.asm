@@ -1,6 +1,7 @@
 ; The HCP65 kernal's system call for stdlib.cpp's heap (W65C816 only): COP 13 with A the address of the call's block
 ; pointer on the stack, as UserLib's UserCalls.asm has it (Libc65 doesn't use UserLib).  The heap calls it only when
-; the kernal's heap block says it is there, to map and unmap the heap's banks.
+; the kernal's heap block says it is there, to map and unmap the heap's banks.  The kernal's device call, COP 12, is
+; stdio.cpp's, for the kernal's console, the same way.
 ;
 ; The compiler passes extern "C" arguments in registers too (CppCompilerLib/W65C816.txt): the register entry pushes
 ; the pointer's words and calls the stack entry, then pops them (ply keeps the result in A).  Both are described for a
@@ -26,4 +27,38 @@ ___HeapSystemCall:
 		clc
 		adc 4
 		cop 13
+		rtl
+
+
+		.section text.__StdioDeviceCall
+		.global ___StdioDeviceCall.ax
+___StdioDeviceCall.ax:
+		.dfunction "__StdioDeviceCall"
+		.width (A, X), 16
+		phx
+		pha
+		jsl ___StdioDeviceCall
+		ply
+		ply
+		rtl
+
+		.global ___StdioDeviceCall
+___StdioDeviceCall:
+		.dfunction "__StdioDeviceCall"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 12
+		rtl
+
+
+; BaseLib's BREAK() under the kernal (stdlib.cpp's __Break): COP 15 ends the program with exit code -1 and tells a
+; debugger the COP's address.  It doesn't return.
+		.section text.__KernalBreak
+		.global ___KernalBreak
+___KernalBreak:
+		.dfunction "__KernalBreak"
+		.width (A, X), 16
+		cop 15
 		rtl

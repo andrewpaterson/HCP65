@@ -15,13 +15,15 @@
 #define HCP65_DEBUG_BANK			3		//Main memory bank uiValue was given to a process.
 #define HCP65_DEBUG_DRIVER			4		//The driver szName was put at uiAddress (uiSize bytes, relocated, not run yet)
 											//for the board in slot uiValue.
+#define HCP65_DEBUG_BREAK			5		//Process uiValue failed a check: its break call is at uiAddress (its own
+											//address).  It ends after.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
 
 
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_DRIVER.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_BREAK.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;

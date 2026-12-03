@@ -383,6 +383,7 @@ static void TestHCP65DebugMessages(void)
 	SHCP65DebugMessage	sMessage;
 	EDebugProcessEvent	eEvent;
 	SDebugProcess		sProcess;
+	uint32				uiBreakAddress;
 
 	AssertSize(0, offsetof(SHCP65DebugMessage, uiCommand));
 	AssertSize(1, offsetof(SHCP65DebugMessage, uiValue));
@@ -412,6 +413,24 @@ static void TestHCP65DebugMessages(void)
 	AssertInt(-2, sProcess.iExitCode);
 	AssertString("\\five.exe", sProcess.szName);
 	AssertFalse(pcPort->TakeEvent(&eEvent, &sProcess));
+
+	//A failed check is kept for TakeBreak while watched: the process, its name and its break call's address, once.
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_STARTED, 6, 0, "\\six.exe");
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_BREAK, 6, 0, 0x01ABCD, 0, "");
+	pcPort->Tell(&sMessage);
+	AssertTrue(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
+	AssertInt(6, sProcess.uiProcess);
+	AssertString("\\six.exe", sProcess.szName);
+	AssertIntHex(0x01ABCD, uiBreakAddress);
+	AssertFalse(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
+	pcPort->Watch(false);
+	pcPort->Tell(&sMessage);
+	AssertFalse(pcPort->TakeBreak(&sProcess, &uiBreakAddress));
+	pcPort->Watch(true);
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_ENDED, 6, 0xFFFF, "");
+	while (pcPort->TakeEvent(&eEvent, &sProcess))
+	{
+	}
 
 	//A bank given to a process is filled in fill mode, and only then.
 	cMemory.GetMemoryChip(0)[0x10000] = 0x12;
@@ -489,6 +508,7 @@ void TestHCP65Debugger(void)
 	uint32					uiStack;
 	SDebugBreakpoint		sUserWatch;
 	SDebugBreakpoint		sKernelWatch;
+	SHCP65DebugMessage		sMessage;
 	uint8					uiByte;
 	uint8					auiRead[16];
 	int						i;
@@ -669,6 +689,21 @@ void TestHCP65Debugger(void)
 	AssertInt(7, cClient.GetProcessEvent(1)->sProcess.iExitCode);
 	AssertTrue(cClient.GetProcessEvent(2) == NULL);
 	AssertSize(0, cHCP65.GetProcessBreakpoints(3)->NumBreakpoints());
+
+	//A failed check while running: the kernal tells of the process's break call.  It stops (DS_Break), the stop
+	//naming the call's address, and goes on to the process's end.
+	AssertTrue(cClient.Continue());
+	for (i = 0; (i < TEST_HCP65_DEBUG_TIMEOUT) && !cClient.IsRunning(); i++)
+	{
+		cServer.Tick(TEST_HCP65_DEBUG_CYCLES);
+		cClient.Poll(1);
+	}
+	AssertTrue(cClient.IsRunning());
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_BREAK, 3, 0, 0x01ABCD, 0, "");
+	pcPort->Tell(&sMessage);
+	TestHCP65DebugWaitForAnyStop(&cServer, &cClient);
+	AssertInt(DS_Break, cClient.GetStopReason());
+	AssertIntHex(0x01ABCD, cClient.GetStopDataAddress());
 
 	//Modules: a driver loaded while running stops it (DS_Module) before its code runs, and the debugger is told its
 	//file, where it is and how big.  A reset drops it.

@@ -59,6 +59,18 @@ decimal number (what [`KernalGetArgument`] gives it, 0 if there isn't one):
 Without the file the kernel runs `\OS\INIT.EXE` with argument 0, which keeps the shell running
 ([The Console and the Shell](console.md)).  The program runs as process `$FF` in user mode.
 
+The lines after the first are settings, one a line; a line the kernel doesn't know is ignored.  There
+is one:
+
+| Setting | What it does |
+|---|---|
+| `console uart` | The console's text goes to the UART Board's TTL port as well as the Video Board ([The console](console.md#the-console)).  Off without it. |
+
+```text
+\TESTBASE.EXE
+console uart
+```
+
 ## Memory while starting
 
 | MPU RAM | The boot loader running | The kernel running |

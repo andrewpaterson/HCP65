@@ -85,3 +85,18 @@ void KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint
 	KernalDebugSetName(szPath);
 	KernalDebugTell(&gsKernalDebugMessage);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiProcess failed a check: its break call is at uiAddress (its own
+// address).  It ends after this.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugBreak(uint8 uiProcess, uint32 uiAddress)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_BREAK;
+	gsKernalDebugMessage.uiValue = uiProcess;
+	gsKernalDebugMessage.uiAddress = uiAddress;
+	KernalDebugTell(&gsKernalDebugMessage);
+}

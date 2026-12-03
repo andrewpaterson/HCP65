@@ -7,8 +7,9 @@
 ; (std::terminate if an exception leaves it, in a program built with exceptions), then
 ; runs the exit lists (Libc65's __RunAtExit when stdlib.cpp is linked, else the compiler's R_RunExitLists: the atexit
 ; functions and the destructors of what was made at start up and of static locals, last first) and the fini table's
-; routines last first, and exits with main's result (COP 0).  Code and data are linked from bank 1; bank 0 is the stack
-; and direct page.
+; routines last first, and exits with main's result (COP 0), after Libc65's console has written the line it holds
+; (stdio.cpp's __StdioFlush, when it is linked; _Exit does that too).  Code and data are linked from bank 1; bank 0 is
+; the stack and direct page.
 
 USER_STACK_TOP		= 0xEFFF
 USER_DIRECT_PAGE	= 0x0100
@@ -149,8 +150,20 @@ UserFinaliseCall:
 UserFinalised:
 		pla
 UserExit:
+		.weak ___StdioFlush
+		tay
+		lda ___StdioFlush & 0xFFFF
+		ora ___StdioFlush >> 16
+		beq UserFlushed
+		phy
+		jsl ___StdioFlush
+		.width (A, X), 16
+		ply
+UserFlushed:
+		tya
+UserExitCall:
 		cop 0
-		bra UserExit
+		bra UserExitCall
 
 		; Calls the routine the init or fini table entry [D + 0] points at.
 UserCallEntry:

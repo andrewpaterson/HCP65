@@ -1,6 +1,6 @@
 //Formatted output and files for the 65C64, in C++ for the 65C64 generator.  stdout and stderr write to the
-//console at 00FF:0100 (each byte stored there is printed); stdin reads the console's input at 00FF:0104.  Files are
-//the host's (host.h).
+//console at 00FF:0100 (each byte stored there is printed); stdin reads the console's input at 00FF:0104.  Under the
+//HCP65 kernal (W65C816) they are the kernal's console instead: its standard handles.  Files are the host's (host.h).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -50,17 +50,121 @@ struct SFormatOutput
 };
 
 
+#if defined(__W65C816__)
+//Under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdlib.cpp reads it) the console is the
+//kernal's: stdout and stderr are written to its standard output a line at a time, one device call (COP 12) a line
+//rather than a byte (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3), and stdin is read from its standard input.  The line
+//is written when it ends, when it is full, at fflush of stdout or stderr, and when the program ends (UserStart.asm's
+//__StdioFlush, and exit).
+#define STDIO_KERNAL_MARKER			(*(volatile uint32_t*)0x00FF0304)
+#define STDIO_KERNAL_HEAP_MARKER	0x50414548
+#define STDIO_KERNAL_LINE_SIZE		128
+
+//HCP65User.h's SKernalDeviceCall, KERNAL_DEVICE_CALL_*, KERNAL_STANDARD_* and KERNAL_CONSOLE_WAIT_INPUT (Libc65
+//doesn't use UserLib).
+#define STDIO_DEVICE_CALL_READ		3
+#define STDIO_DEVICE_CALL_WRITE		4
+#define STDIO_DEVICE_CALL_WAIT		6
+#define STDIO_STANDARD_INPUT		0
+#define STDIO_STANDARD_OUTPUT		1
+#define STDIO_WAIT_INPUT			0
+#define STDIO_WAIT_TICKS			0xFFFF
+
+struct SStdioDeviceCall
+{
+	uint16_t	uiCall;
+	uint16_t	uiHandle;
+	uint16_t	uiUnit;
+	uint16_t	uiCode;
+	uint32_t	uiValue;
+	uint32_t	uiAddress;
+	uint32_t	uiLength;
+	uint32_t	uiResult;
+};
+
+//stdlibW65C816.asm: COP 12, the kernal's device call.
+extern "C" uint16_t	__StdioDeviceCall(SStdioDeviceCall* psCall) noexcept;
+
+static char		gacKernalLine[STDIO_KERNAL_LINE_SIZE];
+static uint16_t	guiKernalLine;
+
+
+static bool IsKernalConsole(void)
+{
+	return STDIO_KERNAL_MARKER == STDIO_KERNAL_HEAP_MARKER;
+}
+
+
+static uint32_t KernalConsoleCall(uint16_t uiCall, uint16_t uiHandle, void* pv, uint32_t uiLength, uint16_t uiCode)
+{
+	SStdioDeviceCall	sCall;
+
+	memset(&sCall, 0, sizeof(SStdioDeviceCall));
+	sCall.uiCall = uiCall;
+	sCall.uiHandle = uiHandle;
+	sCall.uiCode = uiCode;
+	sCall.uiAddress = (uint32_t)pv;
+	sCall.uiLength = uiLength;
+	if (__StdioDeviceCall(&sCall) != 0)
+	{
+		return 0;
+	}
+	return sCall.uiResult;
+}
+#endif // __W65C816__
+
+
+//The line written so far, to the kernal's console (nothing elsewhere).
+extern "C" void __StdioFlush(void) noexcept
+{
+#if defined(__W65C816__)
+	if (guiKernalLine > 0)
+	{
+		KernalConsoleCall(STDIO_DEVICE_CALL_WRITE, STDIO_STANDARD_OUTPUT, gacKernalLine, guiKernalLine, 0);
+		guiKernalLine = 0;
+	}
+#endif // __W65C816__
+}
+
+
 static void ConsoleWrite(char c)
 {
+#if defined(__W65C816__)
+	if (IsKernalConsole())
+	{
+		gacKernalLine[guiKernalLine++] = c;
+		if ((c == '\n') || (guiKernalLine == STDIO_KERNAL_LINE_SIZE))
+		{
+			__StdioFlush();
+		}
+		return;
+	}
+#endif // __W65C816__
 	*(volatile char*)CONSOLE_ADDRESS = c;
 }
 
 
-//Up to uiBytes of the console's input, fewer if it ends.
+//Up to uiBytes of the console's input, fewer if it ends.  The kernal's waits for what is typed.
 static uint32_t ConsoleRead(char* pc, uint32_t uiBytes)
 {
 	uint32_t	i;
 
+#if defined(__W65C816__)
+	if (IsKernalConsole())
+	{
+		__StdioFlush();
+		do
+		{
+			i = KernalConsoleCall(STDIO_DEVICE_CALL_READ, STDIO_STANDARD_INPUT, pc, uiBytes, 0);
+			if (i == 0)
+			{
+				KernalConsoleCall(STDIO_DEVICE_CALL_WAIT, STDIO_STANDARD_INPUT, NULL, 0, STDIO_WAIT_TICKS);
+			}
+		}
+		while (i == 0);
+		return i;
+	}
+#endif // __W65C816__
 	for (i = 0; i < uiBytes; i++)
 	{
 		*(volatile unsigned char*)CONSOLE_INPUT = 0;
@@ -283,6 +387,10 @@ int fflush(FILE* pcFile) noexcept
 	if (pcFile && (pcFile->iKind == FILE_HOST))
 	{
 		return HostFlush(pcFile->iHandle) ? 0 : EOF;
+	}
+	if ((pcFile == NULL) || (pcFile->iKind == FILE_CONSOLE))
+	{
+		__StdioFlush();
 	}
 	return 0;
 }

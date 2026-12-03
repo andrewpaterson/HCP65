@@ -23,6 +23,9 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	masDrivers.Init();
 	masDriverEvents.Init();
 	mbDriversCleared = false;
+	mbBreak = false;
+	muiBreakProcess = 0;
+	muiBreakAddress = 0;
 }
 
 
@@ -74,6 +77,15 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_DRIVER:
 		TellDriver(psMessage);
+		break;
+	case HCP65_DEBUG_BREAK:
+		if (mbWatching)
+		{
+			mbBreak = true;
+			muiBreakProcess = psMessage->uiValue;
+			muiBreakAddress = psMessage->uiAddress;
+			mpcHCP65->StopRun();
+		}
 		break;
 	}
 }
@@ -173,6 +185,7 @@ bool CHCP65DebugPort::GetProcess(size uiIndex, SDebugProcess* psDest)
 void CHCP65DebugPort::Watch(bool bWatch)
 {
 	mbWatching = bWatch;
+	mbBreak = false;
 	masEvents.ReInit();
 	masDriverEvents.ReInit();
 }
@@ -274,4 +287,25 @@ bool CHCP65DebugPort::TakeDriversCleared(void)
 	bCleared = mbDriversCleared;
 	mbDriversCleared = false;
 	return bCleared;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The process that failed a check while watched, and the address of its
+// break call (its own, in its memory).  False if none has since the last.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::TakeBreak(SDebugProcess* psProcess, uint32* puiAddress)
+{
+	if (!mbBreak)
+	{
+		return false;
+	}
+	mbBreak = false;
+	psProcess->uiProcess = muiBreakProcess;
+	psProcess->iExitCode = 0;
+	memcpy(psProcess->szName, maszRunning[muiBreakProcess], DEBUG_PROCESS_NAME_SIZE);
+	*puiAddress = muiBreakAddress;
+	return true;
 }

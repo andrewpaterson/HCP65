@@ -31,6 +31,7 @@
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65LCD.h"
 #include "HCP65Lib/HCP65Terminal.h"
+#include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Mainboard.h"
 #include "TestLib/Assert.h"
@@ -107,6 +108,12 @@
 #define TEST_HCP65_LARGE_MISSING	"\\missing.exe"	//Not on the card: the boot fails just as it would start loading.
 #define TEST_HCP65_LARGE_HEAP		0x10000		//LargeTest.cpp's LARGE_HEAP_SIZE.
 #define TEST_HCP65_LARGE_STEP		100000		//Cycles a run, to see when the program starts.
+#define TEST_HCP65_PRINT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PrintCard.img"
+#define TEST_HCP65_PRINT_PROGRAM	"Programs" _FS_ "PrintTest" _FS_ "PrintTest.vcxproj"
+#define TEST_HCP65_PRINT_PATH		"\\print.exe"
+#define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
+#define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
+#define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -164,6 +171,8 @@
 #define TEST_HCP65_NO_MEMORY_MACHINE	TEST_HCP65_MACHINES _FS_ "NoMainMemory.xml"
 #define TEST_HCP65_LARGE_MACHINE	TEST_HCP65_MACHINES _FS_ "Large.xml"
 #define TEST_HCP65_LARGE_SD_SOCKET	3
+#define TEST_HCP65_LARGE_UART_SOCKET	4
+#define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
 #define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
 #define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
 #define TEST_HCP65_SD_SOCKET		4
@@ -209,6 +218,7 @@
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
 #define TEST_KERNAL_PROCESS_NOT_FOUND		1
 #define TEST_KERNAL_PROCESS_EXITED			5
+#define TEST_KERNAL_BREAK_EXIT_CODE			0xFFFF		//Kernal/KernalProcess.h's KERNAL_BREAK_EXIT_CODE.
 #define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
 #define TEST_HCP65_MISPLACED_CARD		TEST_HCP65_OUTPUT _FS_ "Misplaced.img"	//The card with a misplaced modplay.exe.
 #define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
@@ -2689,6 +2699,168 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Boots the Print machine (the Large machine's boards) with szStartUp as
+// PrintCard.img's STARTUP.TXT, a printer on the UART Board's TTL port
+// writing to pfFile, until the start up program has exited.  The debug
+// port is watched: a failed check's process and address go in *psBreak
+// and *puiBreakAddress (DEBUG_PROCESS_ANY and 0 if there was none).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65UARTBoard*	pcUART;
+	CHCP65UARTPrinter	cPrinter;
+	int					i;
+
+	AssertTrue(FatPutFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	memset(psStatus, 0, sizeof(STestKernalStatus));
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PRINT_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	pcUART = (CHCP65UARTBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_UART_SOCKET, HCP65_UART_NAME);
+	cPrinter.Init(pfFile);
+	cPrinter.Attach(pcUART->GetTTL());
+	psBreak->uiProcess = DEBUG_PROCESS_ANY;
+	*puiBreakAddress = 0;
+	cHCP65.GetDebugPort()->Watch(true);
+	TestKernalStart(&cHCP65, psKernal);
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+		if (cHCP65.GetDebugPort()->TakeBreak(psBreak, puiBreakAddress))
+		{
+			//Stopped where the kernal told of it, before the process ended: the machine goes on.
+			AssertFalse(cHCP65.IsStopped());
+		}
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, psStatus);
+		if (TestKernalIsDone(psStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	//The UART's last characters out of its FIFO and shift register.
+	for (i = 0; i < 100; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+	}
+	cPrinter.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What pfFile has had written to it since it was made.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalReadPrinted(FILE* pfFile, CChars* pszDest)
+{
+	char	ac[1024];
+	size_t	uiRead;
+
+	fflush(pfFile);
+	rewind(pfFile);
+	uiRead = fread(ac, 1, sizeof(ac) - 1, pfFile);
+	ac[uiRead] = '\0';
+	pszDest->Set(ac);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Libc65's stdout and stderr under the kernal go to its console a line at
+// a time (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  On the Large
+// machine the console is the Video Board's text; STARTUP.TXT's "console
+// uart" sends it to the UART Board's TTL port as well, which the test
+// reads back (as the emulator prints it).  Without the setting nothing
+// goes to the UART.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalPrint(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	FILE*				pfFile;
+	CChars				szText;
+	CChars				szExpected;
+	int					i;
+	SDebugProcess		sBreak;
+	uint32				uiBreakAddress;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_PRINT_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT))
+	{
+		AssertTrue(false);
+		return;
+	}
+	szText.Init();
+	szExpected.Init(TEST_HCP65_PRINT_TEXT);
+	for (i = 0; i < 150; i++)
+	{
+		szExpected.Append((char)('a' + (i % 26)));
+	}
+	szExpected.Append("\n" TEST_HCP65_PRINT_LAST);
+
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 0\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(0, sStatus.uiExitCode);
+		AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString(szExpected.Text(), szText.Text());
+		fclose(pfFile);
+	}
+
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(0, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("", szText.Text());
+		fclose(pfFile);
+	}
+
+	//A failed check (argument 1: BaseLib's BREAK(), Libc65's __Break): what was waiting is printed, the program
+	//ends with -1, the boot goes on, and the debug port was told the process and where in print.exe's code.
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 1\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(TEST_KERNAL_BREAK_EXIT_CODE, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString(TEST_HCP65_PRINT_BREAK_TEXT, szText.Text());
+		AssertFalse(sBreak.uiProcess == DEBUG_PROCESS_ANY);
+		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
+		AssertTrue((uiBreakAddress >= 0x010000) && (uiBreakAddress < 0x200000));
+		fclose(pfFile);
+	}
+	szExpected.Kill();
+	szText.Kill();
+}
+
+
 //The HCP65's memory as a stack walk reads it, through its debugger's target: kernel mode's, or user mode's (the process
 //the processor board names).
 class CTestKernalStackMemory : public CAsm65StackMemory
@@ -3981,6 +4153,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Large"))
 		{
 			TestHCP65KernalLarge(&sKernal);
+		}
+		if (TestKernalRuns("Print"))
+		{
+			TestHCP65KernalPrint(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

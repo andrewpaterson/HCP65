@@ -15,6 +15,7 @@
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
 #include "HCP65Lib/HCP65Terminal.h"
+#include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Blitter.h"
 #include "HCP65Lib/HCP65Graphics.h"
@@ -2127,6 +2128,96 @@ void TestHCP65Terminal(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a printer reads back from its file, as text.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65PrinterText(FILE* pfFile, CChars* pszDest)
+{
+	char	ac[1024];
+	size_t	uiRead;
+
+	fflush(pfFile);
+	rewind(pfFile);
+	uiRead = fread(ac, 1, sizeof(ac) - 1, pfFile);
+	ac[uiRead] = '\0';
+	pszDest->Set(ac);
+	fseek(pfFile, 0, SEEK_END);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The printer at the far end of a UART (the emulator's standard output,
+// HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3): what the UART sends is
+// written a line at a time, without its CRs; a line too long is written
+// in pieces, and what is left when it is detached is written then.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65UARTPrinter(void)
+{
+	CHCP65UART			cUART;
+	CHCP65UARTPrinter	cPrinter;
+	FILE*				pfFile;
+	CChars				szText;
+	const char*			sz;
+	int					i;
+
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile == NULL)
+	{
+		return;
+	}
+	szText.Init();
+	cUART.Init(HUM_TTL);
+	cPrinter.Init(pfFile);
+	cPrinter.Attach(&cUART);
+	AssertTrue(cUART.GetHost() == &cPrinter);
+	AssertTrue(cPrinter.GetUART() == &cUART);
+	AssertInt(HCP65_UART_MSR_CTS, cUART.Read(HCP65_UART_MSR) & HCP65_UART_MSR_CTS);
+
+	//Nothing is written until the line ends; its CR is dropped.
+	for (sz = "Total Failed: 0\r"; *sz; sz++)
+	{
+		cPrinter.Received(&cUART, (uint8)*sz);
+	}
+	TestHCP65PrinterText(pfFile, &szText);
+	AssertString("", szText.Text());
+	cPrinter.Received(&cUART, '\n');
+	TestHCP65PrinterText(pfFile, &szText);
+	AssertString("Total Failed: 0\n", szText.Text());
+
+	//A line of HCP65_UART_PRINTER_LINE characters is written without waiting for its end.
+	for (i = 0; i < HCP65_UART_PRINTER_LINE; i++)
+	{
+		cPrinter.Received(&cUART, 'x');
+	}
+	TestHCP65PrinterText(pfFile, &szText);
+	AssertInt(16 + HCP65_UART_PRINTER_LINE, (int)szText.Length());
+
+	//What is left goes when it is detached; then the UART has no host.
+	cPrinter.Received(&cUART, 'y');
+	cPrinter.Detach();
+	TestHCP65PrinterText(pfFile, &szText);
+	AssertInt(17 + HCP65_UART_PRINTER_LINE, (int)szText.Length());
+	AssertTrue(cUART.GetHost() == NULL);
+	AssertNull(cPrinter.GetUART());
+
+	//Forget leaves the UART alone (its board has gone).
+	cPrinter.Attach(&cUART);
+	cPrinter.Forget();
+	AssertTrue(cUART.GetHost() == &cPrinter);
+	cUART.SetHost(NULL);
+
+	cPrinter.Kill();
+	cUART.Kill();
+	szText.Kill();
+	fclose(pfFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board decodes A0-A4 (A3 and A4 low), repeating every 32 bytes.
 // Flags, State and Direct, its interrupt from a port's packet, and its
 // GPIO pulling a line low while the board is enabled.
@@ -3150,6 +3241,7 @@ void TestHCP65Machine(void)
 	TestHCP65PS2Port();
 	TestHCP65PS2Keyboard();
 	TestHCP65Terminal();
+	TestHCP65UARTPrinter();
 	TestHCP65PS2Board();
 	TestHCP65PS2Interrupt();
 	TestHCP65VideoBoard();

@@ -25,6 +25,11 @@ The kernel picks the console's boards the first time a program uses one of the h
 
 With neither, output is dropped and nothing is ever typed.
 
+With `console uart` in `\OS\STARTUP.TXT` ([STARTUP.TXT](boot.md#startuptxt)), output on the Video Board
+goes to the UART Board's TTL port as well, as a terminal there would be sent it, so whatever is at the
+other end (the emulator, which prints what that port sends) reads what programs write.  It is off
+without the setting, as each line then waits for the UART to send it.
+
 **Output** is text.  `\n` starts the next line, `\r` goes back to its start, `\b` back a
 character, `\t` on to the next multiple of 8, and `\f` clears the screen.  A terminal on the UART
 is sent `\r\n` for each `\n`.

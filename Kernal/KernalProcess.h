@@ -30,6 +30,9 @@
 #define KERNAL_CALL_DEVICE			12			//A device call's block (KernalDeviceCalls.h).  6 to 10 were the sound board's.
 #define KERNAL_CALL_SYSTEM			13			//A system call's block (KernalSystemCalls.h).
 #define KERNAL_CALL_SCREEN			14			//A screen call's block (KernalScreen.h).
+#define KERNAL_CALL_BREAK			15			//A failed check (Libc65's __Break): ends the process with exit code
+												//KERNAL_BREAK_EXIT_CODE, a debugger told where.  Doesn't return.
+#define KERNAL_BREAK_EXIT_CODE		0xFFFF		//-1.
 
 //Call results (KERNAL_RESULT_* in HCP65User.h).
 #define KERNAL_PROCESS_NONE				0
