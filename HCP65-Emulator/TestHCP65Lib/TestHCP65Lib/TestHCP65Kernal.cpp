@@ -2890,7 +2890,9 @@ static void TestKernalReadPrinted(FILE* pfFile, CChars* pszDest)
 // machine the console is the Video Board's text; STARTUP.TXT's "console
 // uart" sends it to the UART Board's TTL port as well, which the test
 // reads back (as the emulator prints it).  Without the setting nothing
-// goes to the UART.
+// goes to the UART.  And print.exe run by \OS\INIT.EXE, from STARTUP.TXT's
+// "run" setting, after it has loaded the maths tables (HCP65-IDE's
+// TestBaseLibOnHCP65Plan.txt T6): INIT exits with its exit code.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalPrint(STestKernal* psKernal)
@@ -2907,7 +2909,9 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		!TestKernalPutExe(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
 		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
 		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
-		!FatPutDiskFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT))
+		!FatPutDiskFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
+		!TestKernalPutExe(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_INIT_PATH, TEST_HCP65_INIT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutTables(TEST_HCP65_PRINT_CARD_IMAGE))
 	{
 		AssertTrue(false);
 		return;
@@ -2959,6 +2963,33 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		AssertFalse(sBreak.uiProcess == DEBUG_PROCESS_ANY);
 		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
 		AssertTrue((uiBreakAddress >= 0x010000) && (uiBreakAddress < 0x200000));
+		fclose(pfFile);
+	}
+
+	//INIT loads the tables and runs print.exe in place of the shell, then exits with print.exe's exit code: 0, then
+	//-1 from the failed check (argument 1), which the debug port says print.exe failed.
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_INIT_PATH "\r\nconsole uart\r\nrun " TEST_HCP65_PRINT_PATH "\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(0, sStatus.uiExitCode);
+		AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString(szExpected.Text(), szText.Text());
+		fclose(pfFile);
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_INIT_PATH "\r\nconsole uart\r\nrun " TEST_HCP65_PRINT_PATH " 1\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(TEST_KERNAL_BREAK_EXIT_CODE, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString(TEST_HCP65_PRINT_BREAK_TEXT, szText.Text());
+		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
 		fclose(pfFile);
 	}
 	szExpected.Kill();
