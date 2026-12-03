@@ -207,8 +207,9 @@ A program can load part of its code itself once it has started, as the HCP65 ker
 region and [`CAsm65Linker::AddLateEntry`] the functions the program calls only once it is loaded.
 It needs unused sections removed, and a program that isn't lazy.
 
-- What runs first is what the roots of removing unused sections reach (`keep` sections, `init`
-  and `fini`, `KeepSymbol`'s names), without following a reference to a late entry.  Those
+- What runs first is what the roots of removing unused sections reach (`keep` sections, every
+  linked `init` and `fini` entry, even one associated with a global only late code uses,
+  `KeepSymbol`'s names), without following a reference to a late entry.  Those
   sections are placed as before.
 - Every other used text section is late: placed in order from the region's start, each kept in
   a bank, as many as fit.  One that doesn't fit is placed with the early code: what can run late

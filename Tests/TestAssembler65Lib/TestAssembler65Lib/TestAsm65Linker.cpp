@@ -1728,7 +1728,8 @@ void TestAsm65LinkerDebugErrors(void)
 // A late region (SetLate): what the keep section reaches without going
 // through the late entry (Early, the data) is placed as before, and the
 // code only the late entry leads to (Late, Later) goes from the late start.
-// Late code calls early code and reads early data.
+// Late code calls early code and reads early data.  The init entry of a
+// global only late code uses runs at the start: its routine is early.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65LinkerLate(void)
@@ -1755,6 +1756,7 @@ void TestAsm65LinkerLate(void)
 		"	jsr Early\n"
 		"	jsr Later\n"
 		"	add A, [gValue]\n"
+		"	add A, [gLateOnly]\n"
 		"	ret\n"
 		"	.section text.Later\n"
 		"Later:\n"
@@ -1763,16 +1765,26 @@ void TestAsm65LinkerLate(void)
 		"	.section data.gValue\n"
 		"	.global gValue\n"
 		"gValue:\n"
-		"	.long 20\n";
+		"	.long 20\n"
+		"	.section data.gLateOnly\n"
+		"gLateOnly:\n"
+		"	.long 5\n"
+		"	.section text.InitLateOnly\n"
+		"	.global InitLateOnly\n"
+		"InitLateOnly:\n"
+		"	ret\n"
+		"	.section init.InitLateOnly, associated data.gLateOnly\n"
+		"	.long InitLateOnly\n";
 
 	LinkTestInit(&sTest);
 	sTest.cLinker.SetRemoveUnused(true);
 	sTest.cLinker.SetLate(0x30000, 0x30100);
 	sTest.cLinker.AddLateEntry("Late");
 	LinkTestObject(&sTest, szSource);
-	AssertLong(1 + 1 + 100 + 20, LinkAndRun(&sTest, &sRun));
+	AssertLong(1 + 1 + 100 + 20 + 5, LinkAndRun(&sTest, &sRun));
 	AssertTrue(LinkedSymbol(&sTest, "Early") < 0x30000);
 	AssertTrue(LinkedSymbol(&sTest, "gValue") < 0x30000);
+	AssertTrue(LinkedSymbol(&sTest, "InitLateOnly") < 0x30000);
 	AssertLong(0x30000, LinkedSymbol(&sTest, "Late"));
 	AssertLong(0x30000, LinkedSymbol(&sTest, "__late_start"));
 	AssertTrue(LinkedSymbol(&sTest, "__late_end") > 0x30000);
@@ -1785,7 +1797,7 @@ void TestAsm65LinkerLate(void)
 	LinkTestInit(&sTest);
 	sTest.cLinker.SetRemoveUnused(true);
 	LinkTestObject(&sTest, szSource);
-	AssertLong(1 + 1 + 100 + 20, LinkAndRun(&sTest, &sRun));
+	AssertLong(1 + 1 + 100 + 20 + 5, LinkAndRun(&sTest, &sRun));
 	AssertTrue(LinkedSymbol(&sTest, "Late") < 0x30000);
 	AssertTrue(strstr(sTest.cLinker.GetMap(), "__late") == NULL);
 	TestAsm65End(&sRun);

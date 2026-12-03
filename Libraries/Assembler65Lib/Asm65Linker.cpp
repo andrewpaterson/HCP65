@@ -879,7 +879,9 @@ bool CAsm65Linker::IsLateEntry(const char* szName)
 // Marks what the roots lead to (kept sections, init and fini sections not
 // associated with another, KeepSymbol's), following every relocation: as
 // used (MarkUsed), or as early (MarkEarly, which doesn't follow a late
-// entry and marks only used sections).
+// entry, marks only used sections, and has every used init and fini
+// section as a root: a global's constructor runs at the start even when
+// only late code uses the global).
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::Walk(void)
@@ -904,7 +906,8 @@ void CAsm65Linker::Walk(void)
 		for (j = 0; j < psObject->pcObject->NumSections(); j++)
 		{
 			psSection = psObject->pcObject->GetSection(j);
-			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini)) && (psSection->iAssociated < 0)))
+			//Every init entry that is linked runs at the start, before late code is loaded: an associated one too.
+			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini)) && ((psSection->iAssociated < 0) || mbMarkingEarly)))
 			{
 				UseSection(SectionIndex(i, j), &aiWork);
 			}
