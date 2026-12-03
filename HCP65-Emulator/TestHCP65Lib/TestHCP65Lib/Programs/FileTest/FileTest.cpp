@@ -295,6 +295,103 @@ static int TestStdio(void)
 }
 
 
+//setvbuf's buffers (TestBaseLibOnHCP65Plan.txt question 12): the caller's, of 64 bytes, holds what wasn't written
+//yet; line buffered, a newline writes it; unbuffered and 4KB files read back whole.  It is refused once a file is
+//written to, for the console and for an unknown mode.
+static int TestBuffers(void)
+{
+	char	acBuffer[64];
+	char	acRead[200];
+	int		i;
+	FILE*	f;
+
+	for (i = 0; i < 200; i++)
+	{
+		acRead[i] = 0;
+	}
+	CHECK(setvbuf(stdout, NULL, _IONBF, 0) != 0);
+
+	f = fopen("Output/Sized.bin", "wb");
+	CHECK(f != NULL);
+	CHECK(setvbuf(f, NULL, 7, 0) != 0);
+	CHECK(setvbuf(f, acBuffer, _IOFBF, sizeof(acBuffer)) == 0);
+	for (i = 0; i < 100; i++)
+	{
+		CHECK(fputc((int)Pattern((uint32_t)i), f) == (int)Pattern((uint32_t)i));
+	}
+	for (i = 64; i < 100; i++)
+	{
+		CHECK(acBuffer[i - 64] == (char)Pattern((uint32_t)i));
+	}
+	CHECK(setvbuf(f, NULL, _IONBF, 0) != 0);
+	CHECK(fclose(f) == 0);
+	f = fopen("Output/Sized.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fread(acRead, 1, 200, f) == 100);
+	CHECK(fclose(f) == 0);
+	for (i = 0; i < 100; i++)
+	{
+		CHECK(acRead[i] == (char)Pattern((uint32_t)i));
+	}
+
+	f = fopen("Output/Lines.txt", "w");
+	CHECK(f != NULL);
+	CHECK(setvbuf(f, acBuffer, _IOLBF, sizeof(acBuffer)) == 0);
+	CHECK(fputs("one\n", f) >= 0);
+	CHECK(fputs("tw", f) >= 0);
+	CHECK((acBuffer[0] == 't') && (acBuffer[1] == 'w') && (acBuffer[2] == 'e'));
+	CHECK(fclose(f) == 0);
+	f = fopen("Output/Lines.txt", "r");
+	CHECK(f != NULL);
+	CHECK(fread(acRead, 1, 200, f) == 6);
+	CHECK(fclose(f) == 0);
+	CHECK(memcmp(acRead, "one\ntw", 6) == 0);
+
+	f = fopen("Output/Unbuffered.bin", "wb");
+	CHECK(f != NULL);
+	CHECK(setvbuf(f, NULL, _IONBF, 0) == 0);
+	for (i = 0; i < 150; i++)
+	{
+		CHECK(fputc((int)Pattern((uint32_t)i), f) == (int)Pattern((uint32_t)i));
+	}
+	CHECK(fclose(f) == 0);
+
+	f = fopen("Output/Big.bin", "wb");
+	CHECK(f != NULL);
+	CHECK(setvbuf(f, NULL, _IOFBF, 4096) == 0);
+	CHECK(fwrite(gauiBuffer, 1, FILE_TEST_SIZE, f) == FILE_TEST_SIZE);
+	for (i = 0; i < 150; i++)
+	{
+		CHECK(fputc((int)Pattern((uint32_t)i), f) == (int)Pattern((uint32_t)i));
+	}
+	CHECK(fclose(f) == 0);
+
+	f = fopen("Output/Unbuffered.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fread(acRead, 1, 200, f) == 150);
+	CHECK(fclose(f) == 0);
+	for (i = 0; i < 150; i++)
+	{
+		CHECK(acRead[i] == (char)Pattern((uint32_t)i));
+	}
+	f = fopen("Output/Big.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fseek(f, FILE_TEST_SIZE, SEEK_SET) == 0);
+	CHECK(fread(acRead, 1, 200, f) == 150);
+	CHECK(fclose(f) == 0);
+	for (i = 0; i < 150; i++)
+	{
+		CHECK(acRead[i] == (char)Pattern((uint32_t)i));
+	}
+
+	CHECK(remove("Output/Sized.bin") == 0);
+	CHECK(remove("Output/Lines.txt") == 0);
+	CHECK(remove("Output/Unbuffered.bin") == 0);
+	CHECK(remove("Output/Big.bin") == 0);
+	return 0;
+}
+
+
 //UserLib's calls, as the kernal has them: "\" paths from the card's root.
 static int TestUser(void)
 {
@@ -334,6 +431,10 @@ int main(void)
 	if (iLine == 0)
 	{
 		iLine = TestStdio();
+	}
+	if (iLine == 0)
+	{
+		iLine = TestBuffers();
 	}
 	if (iLine == 0)
 	{

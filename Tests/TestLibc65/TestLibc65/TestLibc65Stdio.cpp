@@ -167,6 +167,61 @@ void TestLibc65StdioConsoleInput(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// setvbuf and setbuf on the host file device, where a file isn't
+// buffered: a file takes each mode, the console and an unknown mode are
+// refused, and what is written reads back.  The buffers themselves are
+// the kernal's (TestHCP65Lib's FileTest).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdioSetvbuf(void)
+{
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const int32	aiExpected[] = { 1, 1, 1, 1, 1, 1, 1, 100, 1 };
+	STestLibc65Run		sRun;
+	size				i;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdio.h>\n"
+		"#include <string.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long*			p = (long*)0x100000;\n"
+		"	static char		acBuffer[BUFSIZ];\n"
+		"	unsigned char	aucWrite[100];\n"
+		"	unsigned char	aucRead[120];\n"
+		"	int				i;\n"
+		"	FILE*			f;\n"
+		"	for (i = 0; i < 100; i++) { aucWrite[i] = (unsigned char)(i * 7); }\n"
+		"	*p++ = setvbuf(stdout, NULL, _IONBF, 0) != 0;\n"
+		"	f = fopen(\"Buffered.bin\", \"wb\");\n"
+		"	*p++ = setvbuf(f, NULL, 7, 0) != 0;\n"
+		"	*p++ = setvbuf(f, NULL, _IONBF, 0) == 0;\n"
+		"	*p++ = setvbuf(f, NULL, _IOLBF, 0) == 0;\n"
+		"	*p++ = setvbuf(f, acBuffer, _IOFBF, 64) == 0;\n"
+		"	setbuf(f, acBuffer);\n"
+		"	*p++ = fwrite(aucWrite, 1, 60, f) == 60;\n"
+		"	*p++ = fwrite(&aucWrite[60], 1, 40, f) == 40;\n"
+		"	fclose(f);\n"
+		"	f = fopen(\"Buffered.bin\", \"rb\");\n"
+		"	*p++ = (long)fread(aucRead, 1, 120, f);\n"
+		"	fclose(f);\n"
+		"	*p++ = memcmp(aucWrite, aucRead, 100) == 0;\n"
+		"	return 0;\n"
+		"}\n"));
+	TestLibc65HostFiles(&sRun);
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	for (i = 0; i < sizeof(aiExpected) / sizeof(int32); i++)
+	{
+		AssertInt(aiExpected[i], TestLibc65Result(&sRun, i));
+	}
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Stdio(void)
@@ -175,6 +230,7 @@ void TestLibc65Stdio(void)
 
 	TestLibc65StdioLargeReadWrite();
 	TestLibc65StdioConsoleInput();
+	TestLibc65StdioSetvbuf();
 
 	TestStatistics();
 }

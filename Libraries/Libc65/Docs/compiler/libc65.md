@@ -78,8 +78,11 @@ that isn't there succeeds, and so does [`HostRemoveDir`] of a directory that isn
 Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time: what [`fwrite`],
 [`fputc`] and [`fprintf`] give it waits in a buffer, which is written to the file when it is full,
 before the file is read, sought, told, flushed or closed, and when the program ends.  A byte written
-with [`fputc`] was a kernal call of its own.  `host.h`'s calls aren't buffered, nor is a file on an
-emulator.
+with [`fputc`] was a kernal call of its own.  [`setvbuf`], before the file is written to, sets
+another size, a buffer of the caller's, line buffering (written at each newline too) or none
+(`_IONBF`); [`setbuf`] is [`setvbuf`] with `BUFSIZ`.  They are refused for the console, which writes a
+line at a time.  `host.h`'s calls aren't buffered, nor is a file on an emulator, where [`setvbuf`]
+only checks its mode.
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and [`strtod`]
 is within an ulp or so.
 

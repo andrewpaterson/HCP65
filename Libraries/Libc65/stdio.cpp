@@ -25,8 +25,12 @@ struct FILE
 	int			iEnd;
 #if defined(__W65C816__)
 	FILE*		pcNext;		//The open host files, gpcFiles's list.
-	char*		pcBuffer;	//Under the kernal, what was written and isn't in the file yet (NULL before the first write).
+	char*		pcBuffer;	//Under the kernal, what was written and isn't in the file yet (NULL before the first write,
+							//unless setvbuf gave one).
 	uint16_t	uiBuffered;
+	uint16_t	uiBufferSize;	//0 unbuffered (setvbuf's _IONBF).
+	uint8_t		uiBufferMode;	//_IOFBF or _IOLBF (written at each newline too); _IONBF.
+	bool		bOwnBuffer;		//pcBuffer is Libc65's, freed when the file closes; else setvbuf's caller's.
 #endif // __W65C816__
 };
 
@@ -121,7 +125,8 @@ static uint32_t KernalConsoleCall(uint16_t uiCall, uint16_t uiHandle, void* pv, 
 
 #if defined(__W65C816__)
 //Under the kernal a file is written STDIO_FILE_BUFFER_SIZE bytes at a time, not a call (COP 16) for each fwrite: a
-//byte written with fputc was a call of its own (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T8).  What is buffered is
+//byte written with fputc was a call of its own (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T8).  setvbuf sets another size
+//(question 12), or none.  What is buffered is
 //written before the file is read, sought, told, flushed or closed, and when the program ends (__StdioFlush).  The
 //65 suites' host is called for each, as before.
 #define STDIO_FILE_BUFFER_SIZE		512
@@ -312,6 +317,9 @@ FILE* fopen(const char* szName, const char* szMode) noexcept
 #if defined(__W65C816__)
 	pcFile->pcBuffer = NULL;
 	pcFile->uiBuffered = 0;
+	pcFile->uiBufferSize = STDIO_FILE_BUFFER_SIZE;
+	pcFile->uiBufferMode = _IOFBF;
+	pcFile->bOwnBuffer = true;
 	pcFile->pcNext = gpcFiles;
 	gpcFiles = pcFile;
 #endif // __W65C816__
@@ -335,7 +343,10 @@ int fclose(FILE* pcFile) noexcept
 	{
 		iResult = EOF;
 	}
-	free(pcFile->pcBuffer);
+	if (pcFile->bOwnBuffer)
+	{
+		free(pcFile->pcBuffer);
+	}
 	for (ppcFile = &gpcFiles; *ppcFile; ppcFile = &(*ppcFile)->pcNext)
 	{
 		if (*ppcFile == pcFile)
@@ -390,34 +401,97 @@ static uint32_t FileRead(void* pv, uint32_t uiSize, uint32_t uiCount, FILE* pcFi
 
 
 #if defined(__W65C816__)
-//uiBytes of pc into pcFile's buffer, the buffer written when it is full; as many as it is, written straight to the
-//file.  How many were taken.
+//uiBytes of pc into pcFile's buffer, the buffer written when it is full (and, line buffered, when a newline went in);
+//as many as it is, written straight to the file.  Unbuffered, written straight.  How many were taken.
 static uint32_t FileWriteBuffered(FILE* pcFile, const char* pc, uint32_t uiBytes)
 {
+	uint32_t	uiSize;
+
+	uiSize = pcFile->uiBufferSize;
+	if (uiSize == 0)
+	{
+		return (uint32_t)HostWrite(pcFile->iHandle, pc, uiBytes);
+	}
 	if (!pcFile->pcBuffer)
 	{
-		pcFile->pcBuffer = (char*)malloc(STDIO_FILE_BUFFER_SIZE);
+		pcFile->pcBuffer = (char*)malloc((size_t)uiSize);
 		if (!pcFile->pcBuffer)
 		{
 			return (uint32_t)HostWrite(pcFile->iHandle, pc, uiBytes);
 		}
 	}
-	if (pcFile->uiBuffered + uiBytes > STDIO_FILE_BUFFER_SIZE)
+	if (pcFile->uiBuffered + uiBytes > uiSize)
 	{
 		if (!FileFlushBuffer(pcFile))
 		{
 			return 0;
 		}
-		if (uiBytes >= STDIO_FILE_BUFFER_SIZE)
+		if (uiBytes >= uiSize)
 		{
 			return (uint32_t)HostWrite(pcFile->iHandle, pc, uiBytes);
 		}
 	}
 	memcpy(&pcFile->pcBuffer[pcFile->uiBuffered], pc, (size_t)uiBytes);
 	pcFile->uiBuffered = (uint16_t)(pcFile->uiBuffered + uiBytes);
+	if ((pcFile->uiBufferMode == _IOLBF) && memchr(pc, '\n', (size_t)uiBytes))
+	{
+		if (!FileFlushBuffer(pcFile))
+		{
+			return 0;
+		}
+	}
 	return uiBytes;
 }
 #endif // __W65C816__
+
+
+//A file's buffer under the kernal, before anything is written to it: _IOFBF written when it is full, _IOLBF also
+//after a newline, _IONBF none (each write a kernal call).  pcBuffer of uiSize bytes is used, and stays the caller's;
+//NULL and Libc65 makes one of uiSize (0: 512, BUFSIZ) at the first write.  Elsewhere a file isn't buffered, and the
+//mode is only checked.  Refused (non zero) for the console, an unknown mode, or once written to.
+int setvbuf(FILE* pcFile, char* pcBuffer, int iMode, size_t uiSize) noexcept
+{
+	if (!pcFile || (pcFile->iKind != FILE_HOST) || ((iMode != _IOFBF) && (iMode != _IOLBF) && (iMode != _IONBF)))
+	{
+		return -1;
+	}
+#if defined(__W65C816__)
+	if ((pcFile->uiBuffered > 0) || (pcFile->bOwnBuffer && pcFile->pcBuffer))
+	{
+		return -1;
+	}
+	pcFile->uiBufferMode = (uint8_t)iMode;
+	if (iMode == _IONBF)
+	{
+		pcFile->uiBufferSize = 0;
+		pcFile->pcBuffer = NULL;
+		pcFile->bOwnBuffer = true;
+		return 0;
+	}
+	if (uiSize == 0)
+	{
+		if (pcBuffer)
+		{
+			return -1;
+		}
+		uiSize = STDIO_FILE_BUFFER_SIZE;
+	}
+	pcFile->uiBufferSize = (uint16_t)uiSize;
+	pcFile->pcBuffer = pcBuffer;
+	pcFile->bOwnBuffer = (pcBuffer == NULL);
+#else
+	(void)pcBuffer;
+	(void)uiSize;
+#endif // __W65C816__
+	return 0;
+}
+
+
+//setvbuf full buffered in pcBuffer (BUFSIZ bytes), or unbuffered if it is NULL.
+void setbuf(FILE* pcFile, char* pcBuffer) noexcept
+{
+	setvbuf(pcFile, pcBuffer, pcBuffer ? _IOFBF : _IONBF, BUFSIZ);
+}
 
 
 //fwrite's work, as FileRead is fread's.

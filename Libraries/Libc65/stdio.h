@@ -10,6 +10,9 @@
 #define SEEK_CUR	1
 #define SEEK_END	2
 #define BUFSIZ		512
+#define _IOFBF		0		//setvbuf's modes: full buffered,
+#define _IOLBF		1		//line buffered,
+#define _IONBF		2		//not buffered.
 #define FILENAME_MAX	260
 
 
@@ -40,6 +43,8 @@ int		puts(const char* sz) noexcept;
 int		putchar(int c) noexcept;
 int		remove(const char* szName) noexcept;
 int		rename(const char* szOld, const char* szNew) noexcept;
+int		setvbuf(FILE* pcFile, char* pcBuffer, int iMode, size_t uiSize) noexcept;
+void	setbuf(FILE* pcFile, char* pcBuffer) noexcept;
 
 int		printf(const char* szFormat, ...) noexcept;
 int		fprintf(FILE* pcFile, const char* szFormat, ...) noexcept;
