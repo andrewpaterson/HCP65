@@ -181,6 +181,8 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 	KernalCountProcessBanks(&sInfo.uiProcessBanks, &sInfo.uiFreeBanks);
 	sInfo.uiHeapSize = KERNAL_MPU_HEAP_END - KERNAL_MPU_HEAP_START;
 	sInfo.uiHeapUsed = (uint32)gcHeap.AllocatedBytes();
+	sInfo.uiLowBanks = guiKernalLowBanks;
+	sInfo.uiFreeLowBanks = guiKernalFreeLowBanks;
 	return KernalCopyToUser(uiAddress, (uint8*)&sInfo, sizeof(SKernalMemoryInfo)) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
 }
 

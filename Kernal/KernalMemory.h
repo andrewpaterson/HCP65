@@ -6,7 +6,9 @@
 //The kernal's memory.  Its heap (malloc) is MPU RAM's bank 6, below the remap table: it is always there.  Drivers go in
 //MPU RAM from the end of the kernal's bss up to it.  Main memory is the memory boards' (HCP65Lib/Docs/hcp65/devices.md,
 //Main memory): each one found gets the next window, 1, 2, 3 then 0 (after the private boards have theirs, from 3 down),
-//through the main memory channel's registers; window 0's lower 2MB isn't used.  Of the banks they give, the kernal
+//through the main memory channel's registers.  Window 0's lower 2MB, physical banks $01 to $1F, kernel mode can't reach:
+//they are low banks, only ever a process's heap, given once no other is free and reached through the copier
+//(KernalCopier.h, LowBanksPlan.txt); bank 0 is never given.  Of the banks the rest give, the kernal
 //keeps KERNAL_NUM_TABLE_BANKS for the maths tables and banks for its main memory heap (KernalMainMalloc: what the SD
 //Card Board's DMA must reach, and a driver's memory that is too big for MPU RAM), from $200000 up, where kernel mode
 //reaches main memory; processes get the rest.  With one board (window 1) the tables are banks $40 to $43, the heap's
@@ -34,6 +36,8 @@
 #define KERNAL_BANK_TABLES			2
 #define KERNAL_BANK_HEAP			3			//The first bank of a region of the main memory heap,
 #define KERNAL_BANK_HEAP_MORE		4			//and the region's banks after it.
+#define KERNAL_BANK_LOW				5			//Below KERNAL_MAIN_MEMORY_BANK: only a process's heap (KernalMapHeapBanks).
+#define KERNAL_BANK_COPIER			6			//The copier's (KernalCopier.h), taken only when there are low banks.
 
 //KernalMainMalloc's bOneBank.
 #define KERNAL_MAIN_ANY_BANKS		false		//The memory may cross from a bank into the next.
@@ -46,6 +50,9 @@ extern uint8	gauiKernalBankOwners[KERNAL_NUM_BANKS];	//The process ID a physical
 extern uint8	gauiKernalTableBanks[KERNAL_NUM_TABLE_BANKS];
 extern uint16	guiKernalProcessBanks;		//The banks that are KERNAL_BANK_PROCESS,
 extern uint16	guiKernalFreeBanks;			//and those of them no process has (kept by KernalSetBankUse and Owner).
+extern uint16	guiKernalLowBanks;			//The same of KERNAL_BANK_LOW's.
+extern uint16	guiKernalFreeLowBanks;
+extern uint8	guiKernalCopierBank;		//KERNAL_BANK_COPIER's, 0 without low banks.
 
 
 extern "C" void	KernalInitHeap(void);
@@ -55,6 +62,7 @@ bool			KernalIsBankFree(uint16 uiPhysical);
 void			KernalSetBankUse(uint16 uiPhysical, uint8 uiUse);
 void			KernalSetBankOwner(uint16 uiPhysical, uint8 uiProcess);
 bool			KernalFindFreeBank(uint16* puiPhysical);
+bool			KernalFindFreeLowBank(uint16* puiPhysical);
 void			KernalGiveBackBanks(uint8* puiPage, uint16 uiFirst, uint16 uiBanks, uint8 uiProcess);
 void*			KernalMainMalloc(uint32 uiBytes, bool bOneBank);
 void			KernalMainFree(void* pv);

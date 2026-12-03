@@ -231,8 +231,8 @@ static uint16 KernalReadFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 u
 //////////////////////////////////////////////////////////////////////////
 //
 // uiLength bytes of the running process's memory at uiAddress to psFile,
-// straight from its banks, a bank's worth at a time; how many in
-// *puiDone.
+// straight from its banks, a bank's worth at a time (a low bank's through
+// the bounce buffer); how many in *puiDone.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalWriteFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 uiLength, uint32* puiDone)
@@ -266,7 +266,11 @@ static uint16 KernalWriteFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 
 		puiSource = KernalUserPointer(uiAddress, &uiInBank);
 		if (!puiSource)
 		{
-			return KERNAL_RESULT_BAD_ADDRESS;
+			puiSource = KernalUserLowToBounce(uiAddress, uiLength, &uiInBank);
+			if (!puiSource)
+			{
+				return KERNAL_RESULT_BAD_ADDRESS;
+			}
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		if (psFile->pcFile->Write(puiSource, uiInBank) != FAT_SUCCESS)

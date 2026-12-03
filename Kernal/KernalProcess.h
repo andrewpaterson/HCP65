@@ -37,6 +37,7 @@
 #define KERNAL_BREAK_END			0			//The break call's argument: end the process.
 #define KERNAL_BREAK_GO_ON			1			//Go on unless a debugger watches (TestLib's, so a run counts its failures).
 #define KERNAL_CALL_FILE			16			//A file call's block (KernalFiles.h).
+#define KERNAL_CALL_COPIED			17			//The copier's (KernalCopier.h), not a process's: it has moved its span.
 
 //Call results (KERNAL_RESULT_* in HCP65User.h).
 #define KERNAL_PROCESS_NONE				0
@@ -77,8 +78,9 @@ void	KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks);
 uint16	KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks);
 uint16	KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks);
 
-//The running process's memory, for drivers: a process address's physical address and how much of its bank is left,
-//and copies to and from it (false if the process hasn't all of the banks).  While KernalSetKernalCopy(true) they take
+//The running process's memory, for drivers: a process address's physical address and how much of its bank is left
+//(NULL for an address in a low bank, KernalMemory.h's KERNAL_BANK_LOW, which kernel mode can't reach), and copies to
+//and from it (false if the process hasn't all of the banks), which reach low banks through the copier.  While KernalSetKernalCopy(true) they take
 //kernal addresses as they are instead: the console gives drivers its own buffers that way.
 uint8	KernalCurrentProcess(void);
 void	KernalSetKernalCopy(bool bKernal);
@@ -86,6 +88,7 @@ uint8*	KernalUserPointer(uint32 uiAddress, uint32* puiInBank);
 bool	KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength);
 bool	KernalCopyFromUser(uint8* puiDest, uint32 uiAddress, uint32 uiLength);
 bool	KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax);
+uint8*	KernalUserLowToBounce(uint32 uiAddress, uint32 uiLength, uint32* puiRun);
 
 //For the file calls (KernalFiles.h): pcFile's next uiLength bytes into the running process's memory at uiAddress, and
 //the path the running process was run as.

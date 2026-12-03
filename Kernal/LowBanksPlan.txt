@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Being built: the first stage of the kernal changes (K1, K2) is written but waits for room (below).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Being built: the room (L1-L6), K1, K2 and K5 are built; K3, T4 and T6 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -176,3 +176,16 @@ Docs
 
 memory.md and memory-map.md (HCP65Lib/Docs), the Kernal's design/kernal.md (remove "window 0's lower 2MB" from Not
 done), kernel-calls.md for the memory info call.
+
+
+Built 2026-12-03 (the commit after HCP65 c562b8d): K1, K2, K4 (nothing: the drivers' entry points go through K2), K5
+(SKernalMemoryInfo's uiLowBanks and uiFreeLowBanks, and the shell's free), T1-T3 (TestHCP65KernalLowBanks and
+Programs/LowBanksTest: 31 low banks on the Large machine's boards, taken once one other bank is left, files written
+from and read into them whole and through a FILE, spans across banks' ends bigger than the bounce buffer, a path and a
+call's result across a bank's end, all free once the process has ended), T5 (TestHCP65Lib whole; the Large machine's
+main banks are now 191, its low banks counted) and the docs (memory.md's Low banks).  As built: KernalInitMainMemory
+takes the copier's bank (the boot loader shares KernalMemory.cpp, so it takes one too but sets nothing up), and the
+kernal's main sets it up (KernalInitCopier).  R3: bank $00 stays unused.  C4 isn't done: the debugger isn't told about
+the copier.  Left: K3 (VideoBoardBlit.cpp, SoundBoard.cpp, KernalScreen.cpp read a program's memory where it is, so
+an image or samples in a low bank fail), T4 (nested programs each with low banks, interrupts during copies, the
+debugger stepping over a copying call) and T6 (the cost).

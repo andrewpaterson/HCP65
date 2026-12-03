@@ -247,6 +247,13 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
   given to a process, so the heap can always grow by one.
 - The maths tables are four banks mapped at `$FB0000` in every process wherever they physically are, so a program's
   runtime reads them at a fixed address ([`UserLib/UserMathTables.asm`]).
+- Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
+  used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
+  [`Kernal/KernalCopier.h`]).  The user's rulings (2026-12-03, `LowBanksPlan.txt`): the heap only, and only once the
+  rest of main memory is used up; through a kernal user program, not the Blitter Board.  So a machine whose programs
+  fit pays nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs
+  inside the call, as a process run during another's call does: the call's registers are kept, and an interrupt
+  while it runs is dispatched below the call on the kernal's stack.
 
 ## The screen and sprites
 
@@ -360,11 +367,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
-- A memory board in window 0 gives only its upper 2MB.  User mode can reach its lower 2MB, so programs could have it,
-  but the kernal writes a process's banks from kernel mode (the loader, bank 0's vectors and canaries, bank `$FF`'s
-  heap block, and what a call returns into the program's buffers: all through [`KernalUserPointer`]); it would need
-  another way to reach them first (the user, 2026-12-03: "A memory board can sit in 0MB to 4MB and still be full
-  usable by user programs").  Two ways (the user, 2026-12-03): the Blitter Board, which reaches all of main memory,
-  or a kernal user program, which can too, so the heap's allocations there could be passed through it.
+- Low banks: the Video Board's blits and the Sound Board's samples read a program's memory where it is
+  ([`KernalUserPointer`]), so an image or samples in a low bank aren't drawn or played; the copier's cost isn't
+  measured; the debugger isn't told about the copier, so stepping by instruction may stop in it
+  (`LowBanksPlan.txt` K3, T4, T6, C4).
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (the user, 2026-12-03); the loader doesn't do it.

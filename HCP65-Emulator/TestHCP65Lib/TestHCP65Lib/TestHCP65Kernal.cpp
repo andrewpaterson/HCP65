@@ -122,6 +122,10 @@
 #define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
 #define TEST_HCP65_FILES_UNCLOSED	"\\FILETEST\\Output\\Unclosed.txt"	//Libc65 writes a FILE's buffer when the program ends.
 #define TEST_HCP65_FILES_SAVED		TEST_HCP65_OUTPUT _FS_ "FilesSaved.img"	//CHCP65SDCard::SaveCard's copy, deleted once compared.
+#define TEST_HCP65_LOW_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBanksCard.img"
+#define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
+#define TEST_HCP65_LOW_PATH			"\\lowbanks.exe"
+#define TEST_HCP65_LOW_NAMED		"\\LOWNAMED.TXT"		//LowBanksTest.cpp writes it with its path in low banks.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -182,6 +186,7 @@
 #define TEST_HCP65_LARGE_UART_SOCKET	4
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
 #define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
+#define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
 #define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
 #define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
 #define TEST_HCP65_SD_SOCKET		4
@@ -205,7 +210,8 @@
 #define TEST_HCP65_SOCKET_X			5
 #define TEST_HCP65_SOCKET_Y			6
 #define TEST_HCP65_SOCKET_Z			7
-#define TEST_HCP65_LARGE_MAIN_BANKS	160			//Windows 1 and 2's 64 banks each, and window 0's upper 32.
+#define TEST_HCP65_LARGE_MAIN_BANKS	191			//Windows 1 and 2's 64 banks each, and window 0's 63 (bank 0 is never used):
+													//its lower 2MB are low banks (Kernal/LowBanksPlan.txt).
 
 //UARTTest.cpp's: what it sends and what the far end sends it.
 #define TEST_UART_SENT				1000
@@ -2674,7 +2680,7 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	}
 
 	//The Video Board (socket Z) has the top window; the Memory Boards (Y, V and U) 1, 2 and 0, whose lower 2MB kernel
-	//mode can't reach, so it isn't main memory.
+	//mode can't reach: they are low banks, only ever a program's heap.
 	AssertInt(3, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_Z));
 	AssertInt(1, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_Y));
 	AssertInt(2, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_V));
@@ -2824,6 +2830,52 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 	{
 		AssertMemory("Written at the end\n", pvKept, 19);
 		free(pvKept);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Window 0's lower 2MB, low banks, which kernel mode can't reach
+// (Kernal/LowBanksPlan.txt T1 to T3): Programs/LowBanksTest, run as
+// \lowbanks.exe on the Large machine's boards, runs itself, which takes
+// banks until the kernal gives low ones and then moves data into and out
+// of them through the kernal's calls, through its copier.  It checks
+// itself, and that every bank is free once that has exited, and exits
+// with the line of the check that failed (0 if none did).  The file it
+// wrote with its path in low banks is read off the card.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLowBanks(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	uint64				uiStarted;
+	void*				pvNamed;
+	size				uiNamed;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
+	{
+		AssertTrue(false);
+		return;
+	}
+	if (!TestKernalBootLarge(psKernal, TEST_HCP65_LOW_PATH, &uiStarted, &sStatus, TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_MACHINE, true))
+	{
+		AssertTrue(false);
+		return;
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+
+	pvNamed = NULL;
+	uiNamed = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_NAMED, &pvNamed, &uiNamed));
+	AssertSize(4, uiNamed);
+	if (pvNamed)
+	{
+		AssertMemory("Low\n", pvNamed, 4);
+		free(pvNamed);
 	}
 }
 
@@ -4363,6 +4415,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Files"))
 		{
 			TestHCP65KernalFiles(&sKernal);
+		}
+		if (TestKernalRuns("LowBanks"))
+		{
+			TestHCP65KernalLowBanks(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

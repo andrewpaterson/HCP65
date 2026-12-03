@@ -108,6 +108,8 @@
     <ClCompile Include="KernalSDCard.cpp" />
     <ClCompile Include="KernalSDCard.asm" />
     <ClCompile Include="KernalProcess.cpp" />
+    <ClCompile Include="KernalCopier.cpp" />
+    <ClCompile Include="KernalCopier.asm" />
     <ClCompile Include="KernalDebug.cpp" />
     <ClCompile Include="KernalDebug.asm" />
     <ClCompile Include="KernalDriverLoader.cpp" />
@@ -129,6 +131,7 @@
     <ClInclude Include="KernalDriverLoader.h" />
     <ClInclude Include="KernalDeviceCalls.h" />
     <ClInclude Include="KernalSystemCalls.h" />
+    <ClInclude Include="KernalCopier.h" />
     <ClInclude Include="KernalFiles.h" />
     <ClInclude Include="KernalConsole.h" />
     <ClInclude Include="KernalScreen.h" />

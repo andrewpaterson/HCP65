@@ -23,6 +23,9 @@ uint8					gauiKernalBankOwners[KERNAL_NUM_BANKS];
 uint8					gauiKernalTableBanks[KERNAL_NUM_TABLE_BANKS];
 uint16					guiKernalProcessBanks;
 uint16					guiKernalFreeBanks;
+uint16					guiKernalLowBanks;
+uint16					guiKernalFreeLowBanks;
+uint8					guiKernalCopierBank;
 static uint16			guiKernalLowestFree;	//No bank below it is free (it may not be).
 //The main memory heap's banks are the ones no process has: it takes them highest first.
 class CKernalMainBanks : public CBankSource
@@ -54,8 +57,8 @@ extern "C" void KernalInitHeap(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The banks of window uiWindow's chip A (its lower 2MB) or B are main
-// memory.  Window 0's chip A, below KERNAL_MAIN_MEMORY_BANK, isn't: kernel
-// mode can't reach it to load a program or write what a call returns.
+// memory.  Window 0's chip A, below KERNAL_MAIN_MEMORY_BANK, kernel mode
+// can't reach: its banks are low banks (bank 0 is never given).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalAddChip(uint8 uiWindow, uint8 uiChip)
@@ -69,6 +72,10 @@ static void KernalAddChip(uint8 uiWindow, uint8 uiChip)
 		if (uiBank + i >= KERNAL_MAIN_MEMORY_BANK)
 		{
 			KernalSetBankUse((uint16)(uiBank + i), KERNAL_BANK_PROCESS);
+		}
+		else if (uiBank + i != 0)
+		{
+			KernalSetBankUse((uint16)(uiBank + i), KERNAL_BANK_LOW);
 		}
 	}
 }
@@ -89,11 +96,25 @@ bool KernalIsBankFree(uint16 uiPhysical)
 //
 // The physical bank is about to change (bAdd false) or has changed (true):
 // the counts of process banks and free banks, and the lowest free bank,
-// follow it.
+// follow it; and the low banks' counts.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalCountBank(uint16 uiPhysical, bool bAdd)
 {
+	if (gauiKernalBanks[uiPhysical] == KERNAL_BANK_LOW)
+	{
+		if (bAdd)
+		{
+			guiKernalLowBanks++;
+			guiKernalFreeLowBanks += (gauiKernalBankOwners[uiPhysical] == 0) ? 1 : 0;
+		}
+		else
+		{
+			guiKernalLowBanks--;
+			guiKernalFreeLowBanks -= (gauiKernalBankOwners[uiPhysical] == 0) ? 1 : 0;
+		}
+		return;
+	}
 	if (gauiKernalBanks[uiPhysical] != KERNAL_BANK_PROCESS)
 	{
 		return;
@@ -142,6 +163,11 @@ void KernalSetBankUse(uint16 uiPhysical, uint8 uiUse)
 //////////////////////////////////////////////////////////////////////////
 void KernalSetBankOwner(uint16 uiPhysical, uint8 uiProcess)
 {
+	if (gauiKernalBanks[uiPhysical] == KERNAL_BANK_LOW)
+	{
+		guiKernalFreeLowBanks -= (gauiKernalBankOwners[uiPhysical] == 0) ? 1 : 0;
+		guiKernalFreeLowBanks += (uiProcess == 0) ? 1 : 0;
+	}
 	if (gauiKernalBanks[uiPhysical] == KERNAL_BANK_PROCESS)
 	{
 		if (gauiKernalBankOwners[uiPhysical] == 0)
@@ -165,7 +191,7 @@ void KernalSetBankOwner(uint16 uiPhysical, uint8 uiProcess)
 //
 // The uiBanks banks from uiFirst of the remap page puiPage that uiProcess
 // has are given back and unmapped (one loop, not KernalSetBankOwner per
-// bank: a process's bank is always KERNAL_BANK_PROCESS).
+// bank: a process's bank is KERNAL_BANK_PROCESS, or KERNAL_BANK_LOW).
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalGiveBackBanks(uint8* puiPage, uint16 uiFirst, uint16 uiBanks, uint8 uiProcess)
@@ -182,6 +208,11 @@ void KernalGiveBackBanks(uint8* puiPage, uint16 uiFirst, uint16 uiBanks, uint8 u
 		{
 			gauiKernalBankOwners[uiPhysical] = 0;
 			puiEntry[i] = 0;
+			if (gauiKernalBanks[uiPhysical] == KERNAL_BANK_LOW)
+			{
+				guiKernalFreeLowBanks++;
+				continue;
+			}
 			guiKernalFreeBanks++;
 			if (uiPhysical < guiKernalLowestFree)
 			{
@@ -210,6 +241,31 @@ bool KernalFindFreeBank(uint16* puiPhysical)
 		if (KernalIsBankFree(uiBank))
 		{
 			guiKernalLowestFree = uiBank;
+			*puiPhysical = uiBank;
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lowest free low bank.  False if there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalFindFreeLowBank(uint16* puiPhysical)
+{
+	uint16	uiBank;
+
+	if (guiKernalFreeLowBanks == 0)
+	{
+		return false;
+	}
+	for (uiBank = 1; uiBank < KERNAL_MAIN_MEMORY_BANK; uiBank++)
+	{
+		if ((gauiKernalBanks[uiBank] == KERNAL_BANK_LOW) && (gauiKernalBankOwners[uiBank] == 0))
+		{
 			*puiPhysical = uiBank;
 			return true;
 		}
@@ -361,6 +417,9 @@ bool KernalInitMainMemory(void)
 	memset(gauiKernalBankOwners, 0, sizeof(gauiKernalBankOwners));
 	guiKernalProcessBanks = 0;
 	guiKernalFreeBanks = 0;
+	guiKernalLowBanks = 0;
+	guiKernalFreeLowBanks = 0;
+	guiKernalCopierBank = 0;
 	guiKernalLowestFree = KERNAL_NUM_BANKS;
 	auiRegisters[0] = 0;
 	auiRegisters[1] = 0;
@@ -379,6 +438,13 @@ bool KernalInitMainMemory(void)
 		{
 			return false;
 		}
+	}
+
+	//The copier's bank (KernalCopier.h, which the kernal sets up: the boot loader has no copier), if there are low banks:
+	//without them it takes nothing.
+	if ((guiKernalLowBanks > 0) && !KernalTakeBank(KERNAL_BANK_COPIER, &guiKernalCopierBank))
+	{
+		return false;
 	}
 
 	//The heap takes its first bank now (the highest no process has) and keeps it as its spare, so it has one however

@@ -45,6 +45,12 @@
     <ClCompile Include="KernalProcess.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="KernalCopier.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="KernalCopier.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="KernalDebug.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -102,6 +108,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalSystemCalls.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="KernalCopier.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalFiles.h">

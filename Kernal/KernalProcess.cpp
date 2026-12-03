@@ -13,6 +13,7 @@
 #include "KernalDeviceCalls.h"
 #include "KernalDebug.h"
 #include "KernalMemory.h"
+#include "KernalCopier.h"
 #include "KernalStartUp.h"
 #include "KernalSystemCalls.h"
 #include "KernalScreen.h"
@@ -95,7 +96,8 @@ void KernalSetKernalCopy(bool bKernal)
 //
 // The physical main memory address of the running process's address, and
 // how many bytes from it are in the same bank.  NULL if the process has no
-// such bank.
+// such bank, or it is a low bank (kernel mode can't reach it: the copies
+// go through the copier).
 //
 //////////////////////////////////////////////////////////////////////////
 uint8* KernalUserPointer(uint32 uiAddress, uint32* puiInBank)
@@ -111,7 +113,7 @@ uint8* KernalUserPointer(uint32 uiAddress, uint32* puiInBank)
 		return (uint8*)uiAddress;
 	}
 	uiBank = KernalRemapPage(guiKernalProcess)[(uiAddress >> 16) & 0xFF];
-	if (uiBank == 0)
+	if ((uiBank == 0) || (gauiKernalBanks[uiBank] == KERNAL_BANK_LOW))
 	{
 		return NULL;
 	}
@@ -172,21 +174,98 @@ static uint16 KernalCheckCanaries(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The physical low bank the running process's address is in, 0 if it
+// isn't in one (or copies take kernal addresses).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalUserLowBank(uint32 uiAddress)
+{
+	uint8	uiBank;
+
+	if (gbKernalCopy)
+	{
+		return 0;
+	}
+	uiBank = KernalRemapPage(guiKernalProcess)[(uiAddress >> 16) & 0xFF];
+	return (gauiKernalBanks[uiBank] == KERNAL_BANK_LOW) ? uiBank : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next run of a copy at the running process's uiAddress, which is in
+// a low bank: no more than uiLength, the rest of the bank, or the
+// bounce buffer.  0 if it isn't in a low bank or there is no copier.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 KernalLowRun(uint32 uiAddress, uint32 uiLength, uint8* puiLowBank)
+{
+	uint32	uiRun;
+
+	*puiLowBank = KernalUserLowBank(uiAddress);
+	if ((*puiLowBank == 0) || !KernalHasCopier())
+	{
+		return 0;
+	}
+	uiRun = 0x10000 - (uiAddress & 0xFFFF);
+	uiRun = (uiRun < uiLength) ? uiRun : uiLength;
+	return (uiRun < KERNAL_COPIER_BOUNCE_SIZE) ? uiRun : KERNAL_COPIER_BOUNCE_SIZE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a caller that reads the running process's memory where it is
+// (KernalUserPointer) when that gave NULL: the next run of uiLength bytes
+// at uiAddress, in a low bank, moved to the bounce buffer, and how long
+// the run is.  NULL if it isn't in a low bank (or the process hasn't it).
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* KernalUserLowToBounce(uint32 uiAddress, uint32 uiLength, uint32* puiRun)
+{
+	uint8	uiLowBank;
+
+	*puiRun = KernalLowRun(uiAddress, uiLength, &uiLowBank);
+	if ((*puiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)*puiRun, false))
+	{
+		return NULL;
+	}
+	return KernalCopierBounce();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Copies between kernal memory and the running process's.  False if the
-// process hasn't all of the banks.
+// process hasn't all of the banks.  A low bank's part goes through the
+// bounce buffer, which the copier moves to or from the bank.
 //
 //////////////////////////////////////////////////////////////////////////
 bool KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength)
 {
 	uint8*	puiDest;
 	uint32	uiInBank;
+	uint8	uiLowBank;
 
 	while (uiLength > 0)
 	{
 		puiDest = KernalUserPointer(uiAddress, &uiInBank);
 		if (!puiDest)
 		{
-			return false;
+			uiInBank = KernalLowRun(uiAddress, uiLength, &uiLowBank);
+			if (uiInBank == 0)
+			{
+				return false;
+			}
+			memcpy32(KernalCopierBounce(), puiSource, uiInBank);
+			if (!KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, true))
+			{
+				return false;
+			}
+			uiAddress += uiInBank;
+			puiSource += uiInBank;
+			uiLength -= uiInBank;
+			continue;
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		memcpy32(puiDest, puiSource, uiInBank);  //A bank's 65536 bytes is more than a size_t.
@@ -202,7 +281,8 @@ bool KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength)
 //
 // Reads uiLength bytes of pcFile into the running process's memory at
 // uiAddress, straight into its banks (they are main memory, where the SD
-// Card Board's DMA puts sectors), a bank's worth at a time.
+// Card Board's DMA puts sectors), a bank's worth at a time.  A low bank's
+// part is read into the bounce buffer, which the copier moves to it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
@@ -210,18 +290,29 @@ uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
 	uint8*	puiDest;
 	uint32	uiInBank;
 	lsize	uiRead;
+	uint8	uiLowBank;
 
 	while (uiLength > 0)
 	{
 		puiDest = KernalUserPointer(uiAddress, &uiInBank);
+		uiLowBank = 0;
 		if (!puiDest)
 		{
-			return KERNAL_PROCESS_NO_MEMORY;
+			uiInBank = KernalLowRun(uiAddress, uiLength, &uiLowBank);
+			if (uiInBank == 0)
+			{
+				return KERNAL_PROCESS_NO_MEMORY;
+			}
+			puiDest = KernalCopierBounce();
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		if ((pcFile->Read(puiDest, uiInBank, &uiRead) != FAT_SUCCESS) || (uiRead != uiInBank))
 		{
 			return KERNAL_PROCESS_BAD_FILE;
+		}
+		if ((uiLowBank != 0) && !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, true))
+		{
+			return KERNAL_PROCESS_NO_MEMORY;
 		}
 		uiAddress += uiInBank;
 		uiLength -= uiInBank;
@@ -238,13 +329,23 @@ bool KernalCopyFromUser(uint8* puiDest, uint32 uiAddress, uint32 uiLength)
 {
 	uint8*	puiSource;
 	uint32	uiInBank;
+	uint8	uiLowBank;
 
 	while (uiLength > 0)
 	{
 		puiSource = KernalUserPointer(uiAddress, &uiInBank);
 		if (!puiSource)
 		{
-			return false;
+			uiInBank = KernalLowRun(uiAddress, uiLength, &uiLowBank);
+			if ((uiInBank == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, false))
+			{
+				return false;
+			}
+			memcpy32(puiDest, KernalCopierBounce(), uiInBank);
+			uiAddress += uiInBank;
+			puiDest += uiInBank;
+			uiLength -= uiInBank;
+			continue;
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		memcpy32(puiDest, puiSource, uiInBank);  //A bank's 65536 bytes is more than a size_t.
@@ -288,13 +389,31 @@ bool KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax)
 {
 	uint8*	puiChar;
 	uint16	i;
+	uint16	j;
+	uint32	uiRun;
+	uint8	uiLowBank;
 
 	for (i = 0; i < uiMax; i++)
 	{
 		puiChar = KernalUserAddress(uiAddress + i);
 		if (!puiChar)
 		{
-			return false;
+			//In a low bank: as much as there is room for, or to the bank's end, through the copier.
+			uiRun = KernalLowRun(uiAddress + i, (uint32)(uiMax - i), &uiLowBank);
+			if ((uiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)(uiAddress + i), (uint16)uiRun, false))
+			{
+				return false;
+			}
+			memcpy(&szDest[i], KernalCopierBounce(), (size_t)uiRun);
+			for (j = 0; j < (uint16)uiRun; j++)
+			{
+				if (szDest[i + j] == '\0')
+				{
+					return true;
+				}
+			}
+			i = (uint16)(i + uiRun - 1);
+			continue;
 		}
 		szDest[i] = (char)*puiChar;
 		if (szDest[i] == '\0')
@@ -311,10 +430,11 @@ bool KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax)
 // Gives the process's bank uiBank a physical bank (not cleared), if it
 // hasn't one.  False if there are none left: the last free bank is never
 // given, the kernal keeps it for its main memory heap.  The lowest free
-// bank is given.
+// bank is given; with bLow, once there is none of those, a low bank
+// (only the heap's banks may be: LowBanksPlan.txt R1 and R2).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalMapBank(uint8 uiProcess, uint8 uiBank)
+static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool bLow = false)
 {
 	uint8*	puiPage;
 	uint16	uiPhysical;
@@ -326,7 +446,10 @@ static bool KernalMapBank(uint8 uiProcess, uint8 uiBank)
 	}
 	if ((guiKernalFreeBanks < 2) || !KernalFindFreeBank(&uiPhysical))
 	{
-		return false;
+		if (!bLow || !KernalHasCopier() || !KernalFindFreeLowBank(&uiPhysical))
+		{
+			return false;
+		}
 	}
 	KernalSetBankOwner(uiPhysical, uiProcess);
 	puiPage[uiBank] = (uint8)uiPhysical;
@@ -390,14 +513,20 @@ uint16 KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 			uiNeeded++;
 		}
 	}
+	//The last free bank isn't given (KernalMapBank); low banks are once the others are used up.
 	KernalCountProcessBanks(&uiProcessBanks, &uiFreeBanks);
-	if (uiNeeded >= uiFreeBanks)
+	uiFreeBanks = (uiFreeBanks > 0) ? (uint16)(uiFreeBanks - 1) : 0;
+	if (KernalHasCopier())
+	{
+		uiFreeBanks = (uint16)(uiFreeBanks + guiKernalFreeLowBanks);
+	}
+	if (uiNeeded > uiFreeBanks)
 	{
 		return KERNAL_PROCESS_NO_MEMORY;
 	}
 	for (i = 0; i < uiBanks; i++)
 	{
-		KernalMapBank(guiKernalProcess, (uint8)((uiAddress >> 16) + i));
+		KernalMapBank(guiKernalProcess, (uint8)((uiAddress >> 16) + i), true);
 	}
 	return KERNAL_PROCESS_NONE;
 }
@@ -921,6 +1050,14 @@ extern "C" void KernalCopCall(void)
 	uint32			uiReturn;
 	uint8			uiCall;
 	bool			bWatched;
+
+	//The copier's COP (KERNAL_CALL_COPIED): it has moved its span, back to KernalCopierMove.  Its frame and canaries
+	//aren't the running process's.
+	if (gbKernalCopierRunning)
+	{
+		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		return;
+	}
 
 	//The frame: P, PC low, PC high, then the program bank.
 	puiFrame = KernalUserAddress((uint32)gsKernalCall.uiUserS + 1);

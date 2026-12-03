@@ -18,6 +18,8 @@ physical banks, each one of:
 | Tables | The four banks of the [maths tables](runtime/w65c816.md#the-maths-tables), which every process shares. |
 | The kernel's heap | Banks the kernel's main memory heap has taken. |
 | For processes | The rest: each either given to a process or free. |
+| Low | Window 0's lower 2MB, banks `$01`–`$1F`, with a memory board there: only ever a program's heap ([below](#low-banks)). |
+| The copier's | One bank, taken only when there are low banks. |
 
 The kernel keeps a count of the banks for processes and of those free, and the lowest free one, so
 giving a bank out doesn't search the table.  Processes are given banks from the bottom of main
@@ -28,6 +30,28 @@ at `$FB0000` whichever they are.
 
 **One bank is always kept free.**  No process is given main memory's last free bank: the kernel's
 heap may need it.  A mapping that would take it fails with `KERNAL_RESULT_NO_MEMORY`.
+
+## Low banks
+
+A memory board in window 0 has 4MB, but kernel mode reaches only its upper 2MB: below `$200000` it
+sees MPU RAM, the ROM and the devices.  User mode reaches all of it, through a process's remap
+page.  So window 0's physical banks `$01`–`$1F` are *low banks*: they are only ever a program's
+heap, and only once every other bank but the one kept free has been given, so a program whose
+memory fits never has one.  Bank 0 is never given.  [`KernalMemoryInfo`] counts them apart from
+the others (`uiLowBanks` and `uiFreeLowBanks`).
+
+The kernel reaches a low bank through its *copier*: a few bytes of code in a main memory bank of its
+own, run in user mode with a remap page of its own (process ID `$FB`), whose bank 0 is that bank and
+whose bank 1 is the low bank.  It moves one run with `mvn`, between a 32KB bounce buffer in its bank
+and the low bank, then goes back to the kernel with a `COP`.  So a call that reads or writes a
+program's memory in low banks ([`KernalCopyToUser`], [`KernalCopyFromUser`], a file read or write, a
+path) does it a run at a time through the bounce buffer, and the SD card is read into the bounce
+buffer first, as the SD Card Board's DMA can't reach a low bank either.  The copier runs only inside a
+call, never from an interrupt (no interrupt handler touches a program's memory), with interrupts on.
+Without a memory board in window 0 there are no low banks and no copier, and nothing changes.
+
+The Video Board's and the Sound Board's drivers read a program's images and samples where they are,
+so they can't draw or play them from low banks yet ([Not done](design/kernal.md#not-done)).
 
 ## The kernel's memory
 
@@ -112,7 +136,7 @@ program running again, and unmapping one about the same; each bank more in the s
 
 ## When a process ends
 
-Every physical bank the process had goes back, and its page of the remap table is cleared.  Its
+Every physical bank the process had goes back (its low banks too), and its page of the remap table is cleared.  Its
 device handles are closed (and the boards let go), the screen goes back to the console if it had
 the picture, and the kernel drops its [images](screen.md#images)' handles; the images themselves
 were in its heap, so they went with it.  The process ID is free for the next.

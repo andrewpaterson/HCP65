@@ -7,6 +7,7 @@
 #include "KernalDriver.h"
 #include "KernalDriverLoader.h"
 #include "KernalMemory.h"
+#include "KernalCopier.h"
 #include "KernalStartUp.h"
 #include "KernalConsole.h"
 #include "KernalScreen.h"
@@ -239,6 +240,7 @@ int main(void)
 	{
 		return 1;
 	}
+	KernalInitCopier();
 	uiResult = KernalLoadLate();
 	if (uiResult != KERNAL_OS_SUCCESS)
 	{

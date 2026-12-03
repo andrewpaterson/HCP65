@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalLarge's Small Mainboard, the Large machine: the SD Card Board, the UART Board, the Video Board and -->
-<!-- three Memory Boards (windows 1, 2 and 0: 10MB, as window 0's lower 2MB isn't main memory; the Video Board window 3).  Files are relative to this one; the -->
+<!-- three Memory Boards (windows 1, 2 and 0: 10MB kernel mode reaches, and window 0's lower 2MB, low banks, which are only ever a program's heap; the Video Board window 3).  Files are relative to this one; the -->
 <!-- test writes the card into Output. -->
 <Mainboard Type="Small">
 	<Processor Index="0">

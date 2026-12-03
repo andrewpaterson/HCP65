@@ -181,7 +181,7 @@ open a file once if it is written.
 
 | Call | What it does |
 |---|---|
-| `KernalMemoryInfo(&info)` | Main memory's banks: all of them, those programs can have and those no program has; and the size and use of the kernel's own heap. |
+| `KernalMemoryInfo(&info)` | Main memory's banks: all of them, those programs can have and those no program has, and the [low banks](memory.md#low-banks) and those of them free; and the size and use of the kernel's own heap. |
 | `KernalMapBanks(bank, count)` | Gives the program `count` banks of its heap from `bank`, all or none. |
 | `KernalUnmapBanks(bank, count)` | Takes those of them it has back. |
 

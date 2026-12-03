@@ -89,10 +89,12 @@ extern "C" uint16	KernalMakeDirectory(const char* szPath);
 struct SKernalMemoryInfo
 {
 	uint16	uiMainBanks;		//64KB banks of main memory, all of it.
-	uint16	uiProcessBanks;		//Those processes can have.
-	uint16	uiFreeBanks;		//Those no process has.
+	uint16	uiProcessBanks;		//Those processes can have, but the low banks.
+	uint16	uiFreeBanks;		//Those of them no process has.
 	uint32	uiHeapSize;			//The kernal's own heap (MPU RAM).
 	uint32	uiHeapUsed;
+	uint16	uiLowBanks;			//Window 0's lower 2MB, $01 to $1F, with a Memory Board there: only ever a program's heap,
+	uint16	uiFreeLowBanks;		//given once the others are used up.  Those of them no process has.
 };
 
 extern "C" uint16	KernalMemoryInfo(SKernalMemoryInfo* psInfo);

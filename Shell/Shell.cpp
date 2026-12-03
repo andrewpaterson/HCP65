@@ -733,6 +733,13 @@ static bool ShellFree(uint16 uiWords, char** aszWords)
 	ShellWriteNumber(sInfo.uiProcessBanks * 64, 6);
 	ShellWrite("KB, ");
 	ShellWriteNumber(sInfo.uiFreeBanks * 64, 0);
+	if (sInfo.uiLowBanks > 0)
+	{
+		ShellWrite("KB free\nLow banks        ");
+		ShellWriteNumber(sInfo.uiLowBanks * 64, 6);
+		ShellWrite("KB, ");
+		ShellWriteNumber(sInfo.uiFreeLowBanks * 64, 0);
+	}
 	ShellWrite("KB free\nKernal heap      ");
 	ShellWriteNumber(sInfo.uiHeapUsed, 6);
 	ShellWrite(" of ");
