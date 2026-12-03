@@ -126,6 +126,10 @@
 #define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
 #define TEST_HCP65_LOW_PATH			"\\lowbanks.exe"
 #define TEST_HCP65_LOW_NAMED		"\\LOWNAMED.TXT"		//LowBanksTest.cpp writes it with its path in low banks.
+#define TEST_HCP65_LOW_READY		'U'			//lowbanks.exe sends it on the UART's RS232 port when it is ready for the bytes
+#define TEST_HCP65_LOW_UART_BYTES	200			//the test sends while it reads files into low banks (LOW_UART_BYTES).
+#define TEST_HCP65_IRQ_ENTRY		0x00FF14	//Start.asm's IrqStub, the native IRQ vector's (text.Stubs at $FF00).
+#define TEST_HCP65_COPIER_PROCESS	0xFB		//The kernal's copier's process ID (KERNAL_COPIER_PROCESS_ID, KernalCopier.h).
 #define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
 #define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
 #define TEST_HCP65_LOW_SAMPLES		0x1000		//Where it puts its samples in each of the Sound Board's RAMs, and how many
@@ -263,6 +267,16 @@ struct STestKernal
 	uint32				uiScreenImages;		//gasKernalScreenImages (KernalScreen.h), in MPU RAM.
 	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
 											//the process's registers.
+};
+
+
+//What TestKernalBootLarge saw of interrupts while the kernal's copier ran (Kernal/LowBanksPlan.txt T4, C6): the UART
+//bytes it sent the program once it was ready, and the IRQs taken from user mode, and of those from the copier.
+struct STestLowInterrupts
+{
+	uint32	uiSent;
+	uint32	uiFromUser;
+	uint32	uiFromCopier;
 };
 
 
@@ -2635,12 +2649,15 @@ void TestHCP65KernalExceptions(STestKernal* psKernal)
 // with the start up program's exit code (an emulator's --exit-when-done).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false)
+static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false, STestLowInterrupts* psInterrupts = NULL)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
 	CHCP65SDCard*		pcSDCard;
+	CHCP65UART*			pcRS232;
 	CHCP65DebugPort*	pcPort;
+	uint8				auiUART[TEST_HCP65_LOW_UART_BYTES];
+	uint8				uiReady;
 	SDebugProcess		sProcess;
 	EDebugProcessEvent	eEvent;
 	uint8*				puiRAM;
@@ -2666,9 +2683,42 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	TestKernalStart(&cHCP65, psKernal);
 	puiRAM = cHCP65.GetMPURAM();
 	*puiStarted = 0;
+	pcRS232 = NULL;
+	if (psInterrupts)
+	{
+		//The UART's bytes go once the program says it is ready; every IRQ stops at the vector's stub.
+		memset(psInterrupts, 0, sizeof(STestLowInterrupts));
+		pcRS232 = ((CHCP65UARTBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_UART_SOCKET, HCP65_UART_NAME))->GetRS232();
+		pcRS232->HostSetCTS(true);
+		pcRS232->HostSetDSR(true);
+		for (i = 0; i < TEST_HCP65_LOW_UART_BYTES; i++)
+		{
+			auiUART[i] = (uint8)(i * 13 + 5);
+		}
+		cHCP65.GetModeBreakpoints(true)->Add(TEST_HCP65_IRQ_ENTRY, true);
+	}
 	for (i = 0; i < (int)(TEST_HCP65_MAX_RUNS * (TEST_HCP65_RUN_CYCLES / TEST_HCP65_LARGE_STEP)); i++)
 	{
 		cHCP65.Run(TEST_HCP65_LARGE_STEP);
+		if (psInterrupts)
+		{
+			if ((psInterrupts->uiSent == 0) && (pcRS232->HostReceive(&uiReady, 1) == 1))
+			{
+				AssertInt(TEST_HCP65_LOW_READY, uiReady);
+				pcRS232->HostSend(auiUART, TEST_HCP65_LOW_UART_BYTES);
+				psInterrupts->uiSent = TEST_HCP65_LOW_UART_BYTES;
+			}
+			if (cHCP65.IsAtBreakpoint())
+			{
+				//The vector pull counted the interrupt depth up: 1 is from user mode, the process ID the one it was in.
+				if (cHCP65.GetInterruptDepth() == 1)
+				{
+					psInterrupts->uiFromUser++;
+					psInterrupts->uiFromCopier += (cHCP65.GetProcessID() == TEST_HCP65_COPIER_PROCESS) ? 1 : 0;
+				}
+				continue;
+			}
+		}
 		while ((*puiStarted == 0) && pcPort->TakeEvent(&eEvent, &sProcess))
 		{
 			if (eEvent == DPE_Started)
@@ -2685,6 +2735,10 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	if (*puiStarted == 0)
 	{
 		*puiStarted = cHCP65.NumCycles();
+	}
+	if (psInterrupts)
+	{
+		cHCP65.GetModeBreakpoints(true)->Remove(TEST_HCP65_IRQ_ENTRY);
 	}
 
 	//The Video Board (socket Z) has the top window; the Memory Boards (Y, V and U) 1, 2 and 0, whose lower 2MB kernel
@@ -2854,22 +2908,30 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 // with the line of the check that failed (0 if none did).  The file it
 // wrote with its path in low banks is read off the card.
 //
+// And T4: it runs itself again, nested, which takes low banks of its own,
+// and its own are as they were after; and the test sends it bytes on the
+// UART's RS232 port while it reads files into low banks, which it reads into
+// low banks: the IRQs that interrupt the copier (the UART's, the Video
+// Board's) are counted at the IRQ vector's stub, and some must have.
+//
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalLowBanks(STestKernal* psKernal)
 {
 	STestKernalStatus	sStatus;
+	STestLowInterrupts	sInterrupts;
 	uint64				uiStarted;
 	void*				pvNamed;
 	size				uiNamed;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
-		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER))
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER))
 	{
 		AssertTrue(false);
 		return;
 	}
-	if (!TestKernalBootLarge(psKernal, TEST_HCP65_LOW_PATH, &uiStarted, &sStatus, TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_MACHINE, true))
+	if (!TestKernalBootLarge(psKernal, TEST_HCP65_LOW_PATH, &uiStarted, &sStatus, TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_MACHINE, true, &sInterrupts))
 	{
 		AssertTrue(false);
 		return;
@@ -2877,6 +2939,13 @@ void TestHCP65KernalLowBanks(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(TEST_HCP65_LOW_UART_BYTES, sInterrupts.uiSent);
+	AssertTrue(sInterrupts.uiFromCopier > 0);
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("low banks: %u IRQs from user mode, %u of them from the copier\n", (unsigned int)sInterrupts.uiFromUser, (unsigned int)sInterrupts.uiFromCopier);
+		fflush(stdout);
+	}
 
 	pvNamed = NULL;
 	uiNamed = 0;

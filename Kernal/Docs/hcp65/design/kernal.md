@@ -368,6 +368,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
 - Low banks: the copier's cost isn't measured; the debugger isn't told about the copier, so stepping by instruction
-  may stop in it; no test has nested programs each with low banks (`LowBanksPlan.txt` T4, T6, C4).
+  may stop in it (`LowBanksPlan.txt` T6, C4).
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (the user, 2026-12-03); the loader doesn't do it.

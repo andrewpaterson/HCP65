@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Being built: the room (L1-L6) and K1-K5 are built; T4, T6 and C4 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Being built: the room (L1-L6), K1-K5 and T1-T5 are built; T6 and C4 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -208,3 +208,13 @@ and 0, the Video Board, a Graphics Board and a Sound Board) runs lowbanks.exe wi
 machine's checks it copies samples to RAM A from other memory and to RAM B from low banks across a bank's end (the
 test compares both with the pattern), and draws an image from each scaled and mirrored either way (the same, and the
 Graphics Board's).  With either driver's low path taken out it fails at that copy or that blit.
+
+Built 2026-12-04, the commit after that: T4 but the debugger's part (with C4).  lowbanks.exe, after its other checks,
+gives back 8 of the banks it took (KernalUnmapBanks) and runs itself nested (argument 4), which takes banks until the
+kernal gives it low ones (none of its parent's), writes a file from them and reads it back into them; its parent's low
+banks are as they were after, and the child's are free.  On the Large machine it then opens the UART's RS232 port (the
+console has the TTL port), sends 'U', and reads a file into low banks again and again while the test sends it 200
+bytes, then reads those into low banks across a bank's end.  The test stops at the IRQ vector's stub (Start.asm's
+IrqStub, $00FF14) and counts the IRQs taken from user mode, and those with the copier's process ID: on 2026-12-04, 5
+and 4 (the rest of the time is the kernal's, waiting for the card).  The data the copier moved and the bytes are
+right.

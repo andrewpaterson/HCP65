@@ -6,7 +6,10 @@
 //them and read back into them (whole, and through a FILE), spans that cross banks and are bigger than the copier's
 //bounce buffer, a path in them and a call's result written into them; and images drawn from them (an opaque and a
 //run-coded transparent SFT, and an image's handle with spans), each the same as when drawn from other memory, and a
-//palette from them.  Run with argument 2 (on the Boards machine, with a Sound Board and a Graphics Board) it does the
+//palette from them.  Then (T4) it runs itself again nested, which takes low banks of its own once it has taken the
+//other banks given back for it, and its own are as they were after; and on the Large machine, it reads a file into
+//low banks again and again while the test sends it bytes on the UART's RS232 port, which interrupt the copier, and
+//reads those into low banks.  Run with argument 2 (on the Boards machine, with a Sound Board and a Graphics Board) it does the
 //same and then plays samples from them and draws an image from them scaled and mirrored.  Once that has exited, every
 //bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.
 #include <stdio.h>
@@ -15,6 +18,7 @@
 #include "HCP65User.h"
 #include "HCP65SFT.h"
 #include "HCP65SoundBoard.h"
+#include "HCP65UARTBoard.h"
 
 
 #define LOW_PATH			"\\lowbanks.exe"
@@ -37,6 +41,15 @@
 #define LOW_CODES_MOST		0x2800		//The transparent image's codes are no more.
 #define LOW_RUN_LOW			1			//The argument's bits: the run that takes low banks (else it runs itself with
 #define LOW_RUN_BOARDS		2			//this bit), and the Boards machine's boards are used too.
+#define LOW_RUN_NESTED		4			//The nested run.
+#define LOW_NESTED_BANKS	8			//The banks given back for the nested run to load into and take.
+#define LOW_NESTED_FILE		"\\LOWNEST.BIN"
+#define LOW_NESTED_FIRST	77			//Its block's pattern, from here.
+#define LOW_PARENT_FIRST	1000		//The block's pattern while it runs.
+#define LOW_UART_READY		'U'			//Sent on the RS232 port when it is ready for the test's bytes.
+#define LOW_UART_BYTES		200			//How many the test sends (TEST_HCP65_LOW_UART_BYTES).
+#define LOW_UART_MOST_READS	400			//Files read into low banks until they have all come, at most.
+#define LOW_UART_TICKS		256			//A second for each of the rest to come once reading has stopped.
 #define LOW_SAMPLES_OFFSET	0x1000		//Where the samples go in each of the Sound Board's RAMs, and how many: the
 #define LOW_SAMPLES_SIZE	0x6000		//test compares RAM A, from other memory, with RAM B, from low banks.
 #define LOW_SCALED_WIDTH	150			//The image drawn scaled to an image's size, and mirrored.
@@ -328,12 +341,133 @@ static int LowBoards(uint8_t* puiNear, uint8_t* puiLow)
 }
 
 
+//The run with LOW_RUN_NESTED, inside one with LOW_RUN_LOW (T4): takes banks until the kernal gives it low ones (it
+//can't have the low banks its parent has), then writes a file from them and reads it back into them.
+static int LowNested(void)
+{
+	SKernalMemoryInfo	sInfo;
+	uint8_t*			puiBlock;
+	uint32_t			ui;
+	uint16_t			uiFreeLow;
+	int					iSteps;
+
+	CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+	CHECK(sInfo.uiFreeLowBanks < LOW_BANKS);
+	uiFreeLow = sInfo.uiFreeLowBanks;
+	for (iSteps = 0; iSteps < LOW_MAX_STEPS; iSteps++)
+	{
+		CHECK(malloc32(LOW_STEP_SIZE) != NULL);
+		CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+		if (sInfo.uiFreeLowBanks < uiFreeLow)
+		{
+			break;
+		}
+	}
+	CHECK(iSteps < LOW_MAX_STEPS);
+	CHECK(sInfo.uiFreeBanks == 1);
+
+	puiBlock = (uint8_t*)malloc32(LOW_BLOCK_SIZE);
+	CHECK(puiBlock != NULL);
+	CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+	CHECK(sInfo.uiFreeBanks == 1);
+	for (ui = 0; ui < LOW_BLOCK_SIZE; ui++)
+	{
+		puiBlock[ui] = Pattern(LOW_NESTED_FIRST + ui);
+	}
+	CHECK(KernalFileWrite(LOW_NESTED_FILE, puiBlock + 0x100, LOW_SPAN_SIZE) == KERNAL_RESULT_SUCCESS);
+	memset32(puiBlock, 0, LOW_BLOCK_SIZE);
+	CHECK(KernalFileRead(LOW_NESTED_FILE, 0, puiBlock + LOW_READ_OFFSET, LOW_SPAN_SIZE) == KERNAL_RESULT_SUCCESS);
+	CHECK(IsPattern(puiBlock + LOW_READ_OFFSET, LOW_NESTED_FIRST + 0x100, LOW_SPAN_SIZE));
+	CHECK(puiBlock[LOW_READ_OFFSET - 1] == 0);
+	return 0;
+}
+
+
+//The nested run (T4): the banks from the first after puiSteps (the banks taken before the low ones, iSteps of
+//LOW_STEP_SIZE) are given back for it, it runs, and the low banks at puiBlock are as they were, and its own low banks
+//are free again.
+static int LowRunNested(uint8_t* puiSteps, int iSteps, uint8_t* puiBlock)
+{
+	SKernalMemoryInfo	sBefore;
+	SKernalMemoryInfo	sAfter;
+	uint8_t*			puiBanks;
+	uint32_t			ui;
+	uint16_t			uiExitCode;
+
+	for (ui = 0; ui < LOW_BLOCK_SIZE; ui++)
+	{
+		puiBlock[ui] = Pattern(LOW_PARENT_FIRST + ui);
+	}
+	CHECK((uint32_t)iSteps * LOW_STEP_SIZE >= (LOW_NESTED_BANKS + 2) * KERNAL_HEAP_BANK_SIZE);
+	puiBanks = BankEnd(puiSteps, 1);
+	CHECK(KernalUnmapBanks(puiBanks, LOW_NESTED_BANKS) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalMemoryInfo(&sBefore) == KERNAL_RESULT_SUCCESS);
+	CHECK(sBefore.uiFreeBanks == 1 + LOW_NESTED_BANKS);
+
+	uiExitCode = 0xFFFF;
+	CHECK(KernalExecute(LOW_PATH, LOW_RUN_NESTED, &uiExitCode) == KERNAL_RESULT_EXITED);
+	if (uiExitCode != 0)
+	{
+		return uiExitCode;
+	}
+	CHECK(KernalMemoryInfo(&sAfter) == KERNAL_RESULT_SUCCESS);
+	CHECK(sAfter.uiFreeLowBanks == sBefore.uiFreeLowBanks);
+	CHECK(sAfter.uiFreeBanks == sBefore.uiFreeBanks);
+	CHECK(IsPattern(puiBlock, LOW_PARENT_FIRST, LOW_BLOCK_SIZE));
+	return 0;
+}
+
+
+//Interrupts while the copier runs (T4, LowBanksPlan.txt C6): once the RS232 port is open it tells the test, which
+//sends LOW_UART_BYTES bytes, and while they come the file LOW_FILE is read into low banks (at puiRead) again and again;
+//then the bytes are read into low banks, across a bank's end.  The UART's interrupts and the Video Board's come while
+//the copier runs (the test counts them), and nothing is lost.
+static int LowInterrupts(uint8_t* puiRead)
+{
+	uint8_t*	puiBytes;
+	uint32_t	uiDone;
+	uint32_t	uiWaiting;
+	uint32_t	uiGot;
+	uint16_t	uiRS232;
+	uint16_t	i;
+
+	CHECK(KernalDeviceOpen(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, 0, UART_BOARD_RS232, &uiRS232) == KERNAL_DEVICE_SUCCESS);
+	puiBytes = BankEnd(puiRead, 2) - 50;
+	uiDone = 0;
+	CHECK(KernalDeviceWrite(uiRS232, 0, "U", 1, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	CHECK(uiDone == 1);
+	uiWaiting = 0;
+	//Little but the copier runs in user mode meanwhile, so most of the interrupts from user mode are from it.
+	memset32(puiRead + LOW_READ_OFFSET, 0, LOW_SPAN_SIZE);
+	for (i = 0; (i < LOW_UART_MOST_READS) && (uiWaiting < LOW_UART_BYTES); i++)
+	{
+		CHECK(KernalFileRead(LOW_FILE, 0, puiRead + LOW_READ_OFFSET, LOW_SPAN_SIZE) == KERNAL_RESULT_SUCCESS);
+		CHECK(KernalDeviceControl(uiRS232, UART_BOARD_GET_RX_COUNT, 0, &uiWaiting) == KERNAL_DEVICE_SUCCESS);
+	}
+	CHECK(IsPattern(puiRead + LOW_READ_OFFSET, LOW_SPAN_OFFSET, LOW_SPAN_SIZE));
+	for (uiGot = 0; uiGot < LOW_UART_BYTES; uiGot += uiDone)
+	{
+		CHECK(KernalDeviceWait(uiRS232, UART_WAIT_RX | 1, LOW_UART_TICKS) == KERNAL_DEVICE_SUCCESS);
+		uiDone = 0;
+		CHECK(KernalDeviceRead(uiRS232, 0, puiBytes + uiGot, LOW_UART_BYTES - uiGot, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	}
+	CHECK(uiGot == LOW_UART_BYTES);
+	for (i = 0; i < LOW_UART_BYTES; i++)
+	{
+		CHECK(puiBytes[i] == (uint8_t)(i * 13 + 5));
+	}
+	CHECK(KernalDeviceClose(uiRS232) == KERNAL_DEVICE_SUCCESS);
+	return 0;
+}
+
+
 //The run with LOW_RUN_LOW: takes banks until low ones are given, then moves data in and out of them.
 static int LowBanks(bool bBoards)
 {
 	SKernalMemoryInfo	sInfo;
 	SKernalMemoryInfo*	psLowInfo;
 	uint8_t*			puiNear;
+	uint8_t*			puiSteps;
 	uint8_t*			puiBlock;
 	uint8_t*			puiRead;
 	char*				szPath;
@@ -352,9 +486,12 @@ static int LowBanks(bool bBoards)
 	CHECK(sInfo.uiFreeLowBanks == LOW_BANKS);
 
 	//The other banks are given first: low banks only once the last free one is all that is left, which the kernal keeps.
+	puiSteps = NULL;
 	for (iSteps = 0; iSteps < LOW_MAX_STEPS; iSteps++)
 	{
-		CHECK(malloc32(LOW_STEP_SIZE) != NULL);
+		puiRead = (uint8_t*)malloc32(LOW_STEP_SIZE);
+		CHECK(puiRead != NULL);
+		puiSteps = puiSteps ? puiSteps : puiRead;
 		CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
 		if (sInfo.uiFreeLowBanks < LOW_BANKS)
 		{
@@ -420,6 +557,14 @@ static int LowBanks(bool bBoards)
 	{
 		iLine = LowBoards(puiNear, puiBlock);
 	}
+	if (iLine == 0)
+	{
+		iLine = LowRunNested(puiSteps, iSteps, puiBlock);
+	}
+	if ((iLine == 0) && !bBoards)
+	{
+		iLine = LowInterrupts(puiRead);
+	}
 	return iLine;
 }
 
@@ -452,5 +597,9 @@ int main(void)
 	uint16_t	uiArgument;
 
 	uiArgument = KernalGetArgument();
+	if (uiArgument & LOW_RUN_NESTED)
+	{
+		return LowNested();
+	}
 	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0) : RunLowBanks(uiArgument);
 }
