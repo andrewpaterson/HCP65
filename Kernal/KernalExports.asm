@@ -146,6 +146,10 @@ _gauiKernalExports:
 		.long _KernalCopyFromUser__FPhmm
 		.long Export_KernalCopyFromUser__FPhmm_ax
 		.long _KernalCopyFromUser__FPhmm.ax
+		.long Export_KernalUserToBounce__Fmm
+		.long _KernalUserToBounce__Fmm
+		.long Export_KernalUserToBounce__Fmm_ax
+		.long _KernalUserToBounce__Fmm.ax
 		; The kernal's main memory heap (KernalMemory.h).
 		.long Export_KernalMainMalloc__Fmb
 		.long _KernalMainMalloc__Fmb
@@ -294,6 +298,10 @@ Export_KernalUserPointer__FmPm:
 		.byte "_KernalUserPointer__FmPm", 0
 Export_KernalUserPointer__FmPm_ax:
 		.byte "_KernalUserPointer__FmPm.ax", 0
+Export_KernalUserToBounce__Fmm:
+		.byte "_KernalUserToBounce__Fmm", 0
+Export_KernalUserToBounce__Fmm_ax:
+		.byte "_KernalUserToBounce__Fmm.ax", 0
 Export_KernalCopyToUser__FmPKhm:
 		.byte "_KernalCopyToUser__FmPKhm", 0
 Export_KernalCopyToUser__FmPKhm_ax:

@@ -226,11 +226,74 @@ uint8* KernalUserLowToBounce(uint32 uiAddress, uint32 uiLength, uint32* puiRun)
 	uint8	uiLowBank;
 
 	*puiRun = KernalLowRun(uiAddress, uiLength, &uiLowBank);
-	if ((*puiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)*puiRun, false))
+	if ((*puiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, 0, (uint16)*puiRun, false))
 	{
 		return NULL;
 	}
 	return KernalCopierBounce();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a driver that reads the running process's memory where it is
+// (KernalUserPointer) and found it isn't there: uiLength bytes (up to
+// KERNAL_USER_BOUNCE_SIZE) at uiAddress, in whichever of its banks, low
+// or not, put one after another in the bounce buffer, which is main
+// memory (a board's copies reach it).  NULL if the process hasn't them
+// all, or there are no low banks (so no bounce buffer).
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* KernalUserToBounce(uint32 uiAddress, uint32 uiLength)
+{
+	uint8*	puiBounce;
+	uint8*	puiSource;
+	uint32	uiDone;
+	uint32	uiRun;
+	uint8	uiLowBank;
+
+	puiBounce = KernalCopierBounce();
+	if (!puiBounce || (uiLength > KERNAL_USER_BOUNCE_SIZE))
+	{
+		return NULL;
+	}
+	for (uiDone = 0; uiDone < uiLength; uiDone += uiRun)
+	{
+		puiSource = KernalUserPointer(uiAddress + uiDone, &uiRun);
+		if (puiSource)
+		{
+			uiRun = (uiRun < uiLength - uiDone) ? uiRun : uiLength - uiDone;
+			memcpy32(puiBounce + uiDone, puiSource, uiRun);
+			continue;
+		}
+		uiRun = KernalLowRun(uiAddress + uiDone, uiLength - uiDone, &uiLowBank);
+		if ((uiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)(uiAddress + uiDone), (uint16)uiDone, (uint16)uiRun, false))
+		{
+			return NULL;
+		}
+	}
+	return puiBounce;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the running process has the memory at uiAddress, in a low bank
+// or not, and how many bytes from it are in the same bank.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalUserMapped(uint32 uiAddress, uint32* puiInBank)
+{
+	if (KernalUserPointer(uiAddress, puiInBank))
+	{
+		return true;
+	}
+	if (KernalUserLowBank(uiAddress) == 0)
+	{
+		return false;
+	}
+	*puiInBank = 0x10000 - (uiAddress & 0xFFFF);
+	return true;
 }
 
 
@@ -258,7 +321,7 @@ bool KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength)
 				return false;
 			}
 			memcpy32(KernalCopierBounce(), puiSource, uiInBank);
-			if (!KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, true))
+			if (!KernalCopierMove(uiLowBank, (uint16)uiAddress, 0, (uint16)uiInBank, true))
 			{
 				return false;
 			}
@@ -310,7 +373,7 @@ uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
 		{
 			return KERNAL_PROCESS_BAD_FILE;
 		}
-		if ((uiLowBank != 0) && !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, true))
+		if ((uiLowBank != 0) && !KernalCopierMove(uiLowBank, (uint16)uiAddress, 0, (uint16)uiInBank, true))
 		{
 			return KERNAL_PROCESS_NO_MEMORY;
 		}
@@ -337,7 +400,7 @@ bool KernalCopyFromUser(uint8* puiDest, uint32 uiAddress, uint32 uiLength)
 		if (!puiSource)
 		{
 			uiInBank = KernalLowRun(uiAddress, uiLength, &uiLowBank);
-			if ((uiInBank == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, (uint16)uiInBank, false))
+			if ((uiInBank == 0) || !KernalCopierMove(uiLowBank, (uint16)uiAddress, 0, (uint16)uiInBank, false))
 			{
 				return false;
 			}
@@ -400,7 +463,7 @@ bool KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax)
 		{
 			//In a low bank: as much as there is room for, or to the bank's end, through the copier.
 			uiRun = KernalLowRun(uiAddress + i, (uint32)(uiMax - i), &uiLowBank);
-			if ((uiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)(uiAddress + i), (uint16)uiRun, false))
+			if ((uiRun == 0) || !KernalCopierMove(uiLowBank, (uint16)(uiAddress + i), 0, (uint16)uiRun, false))
 			{
 				return false;
 			}

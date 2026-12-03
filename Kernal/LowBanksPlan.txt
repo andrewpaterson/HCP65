@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Being built: the room (L1-L6), K1, K2 and K5 are built; K3, T4 and T6 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Being built: the room (L1-L6) and K1-K5 are built; T4, T6 and C4 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -189,3 +189,15 @@ kernal's main sets it up (KernalInitCopier).  R3: bank $00 stays unused.  C4 isn
 the copier.  Left: K3 (VideoBoardBlit.cpp, SoundBoard.cpp, KernalScreen.cpp read a program's memory where it is, so
 an image or samples in a low bank fail), T4 (nested programs each with low banks, interrupts during copies, the
 debugger stepping over a copying call) and T6 (the cost).
+
+Built 2026-12-03, the commit after that: K3.  KernalUserToBounce puts up to 32KB of a program's memory, in whichever
+banks, one after another in the bounce buffer (KernalCopierMove takes an offset in it), and drivers have it
+(KernalExports.asm); KernalUserMapped says whether a process has an address, low or not (KernalScreenAddImage's
+check).  The Video Board: a flat blit's run, a span's run, a scaled row (whole: no wider than 32KB from low banks)
+through the bounce buffer; a run-coded image's codes read 64 bytes at a time through KernalCopyFromUser (into the
+driver's stack, as the pixels' runs use the bounce buffer); the spans' straight path only when the image isn't low.
+The Sound Board: a run of samples through it.  T2's screen half in LowBanksTest: an opaque and a run-coded
+transparent SFT, an image's handle whole and with spans, each from low banks across a bank's end drawn the same as
+from other memory, and a palette from low banks; with the Video Board's driver from before K3 it fails at the first
+blit.  Not tested: the Sound Board's path (no test machine has a Sound Board and a Memory Board in window 0), the
+scaled path (nor a Graphics Board).

@@ -162,7 +162,7 @@ uint16 CKernalScreen::AddImage(uint32 uiPixels, uint32 uiSize, uint16 uiFlags, u
 	uiBytes = (uint32)uiWidth * uiHeight;
 	for (uiAt = uiPixels; uiAt - uiPixels < uiBytes; uiAt += uiInBank)
 	{
-		if (!KernalUserPointer(uiAt, &uiInBank))
+		if (!KernalUserMapped(uiAt, &uiInBank))
 		{
 			return KERNAL_DEVICE_BAD_ARGUMENT;
 		}

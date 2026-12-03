@@ -146,8 +146,9 @@ bool CKernalSoundBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 //////////////////////////////////////////////////////////////////////////
 //
 // Copies uiLength samples from the running process's memory at uiAddress
-// to the board (KernalAudioCopy), a run in one of its banks at a time.
-// Returns how many it copied: fewer if the process's memory ran out.
+// to the board (KernalAudioCopy), a run in one of its banks at a time (a
+// low bank's through the bounce buffer).  Returns how many it copied:
+// fewer if the process's memory ran out.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalSoundBoard::CopyFromUser(uint8* puiDest, uint32 uiAddress, uint16 uiLength)
@@ -162,7 +163,14 @@ uint16 CKernalSoundBoard::CopyFromUser(uint8* puiDest, uint32 uiAddress, uint16 
 		puiSource = KernalUserPointer(uiAddress, &uiInBank);
 		if (!puiSource)
 		{
-			return uiCopied;
+			uiInBank = 0x10000 - (uiAddress & 0xFFFF);
+			uiInBank = (uiInBank < KERNAL_USER_BOUNCE_SIZE) ? uiInBank : KERNAL_USER_BOUNCE_SIZE;
+			uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
+			puiSource = KernalUserToBounce(uiAddress, uiInBank);
+			if (!puiSource)
+			{
+				return uiCopied;
+			}
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		KernalAudioCopy(puiDest, puiSource, (uint16)uiInBank);

@@ -96,20 +96,20 @@ uint8* KernalCopierBounce(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Moves uiLength bytes (1 to KERNAL_COPIER_BOUNCE_SIZE, all in the bank)
-// between the bounce buffer's start and the physical low bank uiLowBank
-// at uiOffset: to it if bToLow, else from it.  Runs the copier in user
+// between the bounce buffer at uiBounceOffset and the physical low bank
+// uiLowBank at uiOffset: to it if bToLow, else from it.  Runs the copier in user
 // mode until it COPs back.  The call it runs inside keeps its registers
 // (gsKernalCall), and the running process its remap page.
 //
 //////////////////////////////////////////////////////////////////////////
-bool KernalCopierMove(uint8 uiLowBank, uint16 uiOffset, uint16 uiLength, bool bToLow)
+bool KernalCopierMove(uint8 uiLowBank, uint16 uiOffset, uint16 uiBounceOffset, uint16 uiLength, bool bToLow)
 {
 	SKernalCall	sCall;
 	uint8*		puiPage;
 	uint8*		puiStack;
 	uint16*		puiParameters;
 
-	if ((guiKernalCopierBank == 0) || (uiLength == 0) || (uiLength > KERNAL_COPIER_BOUNCE_SIZE) ||
+	if ((guiKernalCopierBank == 0) || (uiLength == 0) || ((uint32)uiBounceOffset + uiLength > KERNAL_COPIER_BOUNCE_SIZE) ||
 		((uint32)uiOffset + uiLength > 0x10000) || (gauiKernalBanks[uiLowBank] != KERNAL_BANK_LOW))
 	{
 		return false;
@@ -119,8 +119,8 @@ bool KernalCopierMove(uint8 uiLowBank, uint16 uiOffset, uint16 uiLength, bool bT
 
 	puiParameters = (uint16*)KernalCopierAddress(KERNAL_COPIER_PARAMETERS);
 	puiParameters[0] = (uint16)(uiLength - 1);
-	puiParameters[1] = bToLow ? KERNAL_COPIER_BOUNCE : uiOffset;
-	puiParameters[2] = bToLow ? uiOffset : KERNAL_COPIER_BOUNCE;
+	puiParameters[1] = bToLow ? (uint16)(KERNAL_COPIER_BOUNCE + uiBounceOffset) : uiOffset;
+	puiParameters[2] = bToLow ? uiOffset : (uint16)(KERNAL_COPIER_BOUNCE + uiBounceOffset);
 	puiParameters[3] = bToLow ? 1 : 0;
 
 	//The interrupt frame RTI pulls from its stack: P, the code's PC and bank 0.

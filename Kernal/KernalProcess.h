@@ -90,6 +90,14 @@ bool	KernalCopyFromUser(uint8* puiDest, uint32 uiAddress, uint32 uiLength);
 bool	KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax);
 uint8*	KernalUserLowToBounce(uint32 uiAddress, uint32 uiLength, uint32* puiRun);
 
+//For a driver whose KernalUserPointer gave NULL because the memory is in a low bank: up to KERNAL_USER_BOUNCE_SIZE
+//bytes at uiAddress in the bounce buffer, one after another (NULL if the process hasn't them all); and whether the
+//process has the memory at uiAddress at all, low or not.  The bounce buffer holds one span at a time: the next call
+//that uses it (any copy to or from a low bank) overwrites it.
+#define KERNAL_USER_BOUNCE_SIZE		0x8000
+uint8*	KernalUserToBounce(uint32 uiAddress, uint32 uiLength);
+bool	KernalUserMapped(uint32 uiAddress, uint32* puiInBank);
+
 //For the file calls (KernalFiles.h): pcFile's next uiLength bytes into the running process's memory at uiAddress, and
 //the path the running process was run as.
 class CFatFile;

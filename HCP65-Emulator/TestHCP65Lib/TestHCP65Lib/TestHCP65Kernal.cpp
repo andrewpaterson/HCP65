@@ -2840,7 +2840,8 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 // (Kernal/LowBanksPlan.txt T1 to T3): Programs/LowBanksTest, run as
 // \lowbanks.exe on the Large machine's boards, runs itself, which takes
 // banks until the kernal gives low ones and then moves data into and out
-// of them through the kernal's calls, through its copier.  It checks
+// of them through the kernal's calls, through its copier, and draws
+// images from them on the Video Board.  It checks
 // itself, and that every bank is free once that has exited, and exits
 // with the line of the check that failed (0 if none did).  The file it
 // wrote with its path in low banks is read off the card.
@@ -2854,7 +2855,8 @@ void TestHCP65KernalLowBanks(STestKernal* psKernal)
 	size				uiNamed;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
-		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
+		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER))
 	{
 		AssertTrue(false);
 		return;

@@ -51,7 +51,9 @@ call, never from an interrupt (no interrupt handler touches a program's memory),
 Without a memory board in window 0 there are no low banks and no copier, and nothing changes.
 
 The Video Board's and the Sound Board's drivers read a program's images and samples where they are,
-so they can't draw or play them from low banks yet ([Not done](design/kernal.md#not-done)).
+and from low banks through the bounce buffer ([`KernalUserToBounce`]): a run of pixels or samples
+at a time, a run-coded image's codes 64 bytes at a time, and a scaled image's row whole, so a row
+of an image drawn scaled from low banks can't be wider than 32KB.
 
 ## The kernel's memory
 

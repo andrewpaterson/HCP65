@@ -11,6 +11,7 @@
 #define VIDEO_CLIP_BOTTOM	3
 
 #define VIDEO_BLIT_MOST		0x8000		//The most bytes in one of a blit's copies.
+#define VIDEO_CODES_READ	64			//A run-coded image's codes read at a time from a low bank.
 
 
 extern "C"
@@ -221,7 +222,7 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 	//pointer is found again only when a row isn't.
 	uiCount = (uint16)(iRight - iLeft);
 	puiDest = (uint8*)(muiWindow + uiPixel);
-	if (puiSpans && !gpuiKernalBlitter && (iLeft == psBlit->iClipLeft))
+	if (puiSpans && !gpuiKernalBlitter && (iLeft == psBlit->iClipLeft) && KernalUserPointer(uiSource, NULL))
 	{
 		return BlitOpaqueSpans(psBlit, uiWidth, uiHeight, iRight, iY, uiRow, uiSource, puiDest, puiSpans,
 							   ((int32)psBlit->iY + uiHeight < paiClip[VIDEO_CLIP_BOTTOM]) ? (int32)psBlit->iY + uiHeight : paiClip[VIDEO_CLIP_BOTTOM]);
@@ -315,11 +316,7 @@ uint16 CKernalVideoBoard::BlitOpaqueSpans(const SKernalBlit* psBlit, uint16 uiWi
 	while (iY < iBottom)
 	{
 		puiSource = KernalUserPointer(uiSource, &uiInBank);
-		if (!puiSource)
-		{
-			return KERNAL_DRIVER_BAD_ARGUMENT;
-		}
-		if (uiInBank >= uiMost)
+		if (puiSource && (uiInBank >= uiMost))
 		{
 			//Every row that is all in this bank.
 			uiRows = (uiInBank - uiMost) / uiWidth + 1;
@@ -339,7 +336,7 @@ uint16 CKernalVideoBoard::BlitOpaqueSpans(const SKernalBlit* psBlit, uint16 uiWi
 		}
 		else
 		{
-			//A row past the bank's end, a copy for each bank its span is in.
+			//A row past the bank's end (or in a low bank), a copy for each bank its span is in.
 			uiRows = 1;
 			if ((puiSpan[1] > puiSpan[0]) && (puiSpan[0] < uiMost))
 			{
@@ -368,6 +365,9 @@ uint16 CKernalVideoBoard::BlitOpaqueSpans(const SKernalBlit* psBlit, uint16 uiWi
 uint16 CKernalVideoBoard::BlitTransparent(const SKernalBlit* psBlit, uint16 uiWidth, uint16 uiHeight, const int32* paiClip)
 {
 	uint8*	puiCode;
+	uint8	auiCodes[VIDEO_CODES_READ];
+	uint32	uiCodesStart;
+	uint32	uiCodesLength;
 	uint8	uiCode;
 	uint16	uiCount;
 	bool	bMixed;
@@ -393,18 +393,38 @@ uint16 CKernalVideoBoard::BlitTransparent(const SKernalBlit* psBlit, uint16 uiWi
 	}
 
 	uiOffset = sizeof(SSFTImage);
+	uiCodesStart = 0;
+	uiCodesLength = 0;
 	uiX = 0;
 	uiRow = 0;
 	iY = psBlit->iY;
 	iRowPixel = iY * (int32)muiWidth;
 	for (;;)
 	{
-		puiCode = (uiOffset < psBlit->uiSize) ? KernalUserPointer(psBlit->uiImage + uiOffset, NULL) : NULL;
-		if (!puiCode)
+		if (uiOffset >= psBlit->uiSize)
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		uiCode = *puiCode;
+		puiCode = KernalUserPointer(psBlit->uiImage + uiOffset, NULL);
+		if (puiCode)
+		{
+			uiCode = *puiCode;
+		}
+		else
+		{
+			//In a low bank: the codes are read VIDEO_CODES_READ at a time (the pixels' copies use the bounce buffer).
+			if (uiOffset - uiCodesStart >= uiCodesLength)
+			{
+				uiCodesLength = psBlit->uiSize - uiOffset;
+				uiCodesLength = (uiCodesLength < VIDEO_CODES_READ) ? uiCodesLength : VIDEO_CODES_READ;
+				if (!KernalCopyFromUser(auiCodes, psBlit->uiImage + uiOffset, uiCodesLength))
+				{
+					return KERNAL_DRIVER_BAD_ARGUMENT;
+				}
+				uiCodesStart = uiOffset;
+			}
+			uiCode = auiCodes[uiOffset - uiCodesStart];
+		}
 		uiOffset++;
 		if (uiCode == SFT_RUN_END)
 		{
@@ -556,7 +576,8 @@ uint16 CKernalVideoBoard::BlitTransparentWhole(const SKernalBlit* psBlit, const 
 // picture), without those that are uiTransparent unless it is
 // KERNAL_COPY_OPAQUE.  They are copies in main memory (KernalMainCopy: the
 // Blitter Board's if there is one), one for each bank of the process's
-// that the bytes are in.  False if the process hasn't that memory.
+// that the bytes are in (a low bank's through the bounce buffer).  False
+// if the process hasn't that memory.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 uiLength, uint16 uiTransparent)
@@ -569,7 +590,14 @@ bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 
 		puiSource = KernalUserPointer(uiUserAddress, &uiInBank);
 		if (!puiSource)
 		{
-			return false;
+			uiInBank = 0x10000 - (uiUserAddress & 0xFFFF);
+			uiInBank = (uiInBank < KERNAL_USER_BOUNCE_SIZE) ? uiInBank : KERNAL_USER_BOUNCE_SIZE;
+			uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
+			puiSource = KernalUserToBounce(uiUserAddress, uiInBank);
+			if (!puiSource)
+			{
+				return false;
+			}
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
 		if (uiInBank > VIDEO_BLIT_MOST)
@@ -668,11 +696,7 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 	{
 		uiRowOffset = sRows.uiOffset;
 		puiBank = KernalUserPointer(psImage->uiPixels + uiRowOffset, &uiInBank);
-		if (!puiBank)
-		{
-			return KERNAL_DRIVER_BAD_ARGUMENT;
-		}
-		if (uiInBank >= psImage->uiWidth)
+		if (puiBank && (uiInBank >= psImage->uiWidth))
 		{
 			//The rows of the image that are all in this bank.
 			uiBankBytes = (psImage->uiPixels + uiRowOffset) & 0xFFFF;
@@ -723,7 +747,9 @@ static uint16 VideoScaledOffset(uint16 uiDrawnX, uint16 uiSource, uint16 uiDrawn
 // crosses into the process's next bank (which needn't be next to it in
 // main memory) is two copies: the pixels whose offsets are in the first
 // bank, and those in the next, whose source is put so that it plus their
-// offsets is there.  False if the process hasn't the row's memory.
+// offsets is there.  A row with any of it in a low bank is copied whole
+// into the bounce buffer first (if it fits: KERNAL_USER_BOUNCE_SIZE).
+// False if the process hasn't the row's memory.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, uint8* puiDest, uint16 uiFirst, uint16 uiCount, uint16 uiDrawn, bool bMirror, uint16 uiTransparent)
@@ -740,9 +766,15 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 
 	uiAddress = psImage->uiPixels + uiRowOffset;
 	puiSource = KernalUserPointer(uiAddress, &uiInBank);
-	if (!puiSource)
+	puiNext = (puiSource && (uiInBank < psImage->uiWidth)) ? KernalUserPointer(uiAddress + uiInBank, NULL) : NULL;
+	if (!puiSource || ((uiInBank < psImage->uiWidth) && !puiNext))
 	{
-		return false;
+		puiSource = (psImage->uiWidth <= KERNAL_USER_BOUNCE_SIZE) ? KernalUserToBounce(uiAddress, psImage->uiWidth) : NULL;
+		if (!puiSource)
+		{
+			return false;
+		}
+		uiInBank = psImage->uiWidth;
 	}
 	if (uiInBank >= psImage->uiWidth)
 	{
@@ -750,11 +782,6 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 		return true;
 	}
 
-	puiNext = KernalUserPointer(uiAddress + uiInBank, NULL);
-	if (!puiNext)
-	{
-		return false;
-	}
 	puiNext -= uiInBank;
 
 	//The offsets go one way across the row, so the pixels whose offsets are in the next bank are all at one end: the

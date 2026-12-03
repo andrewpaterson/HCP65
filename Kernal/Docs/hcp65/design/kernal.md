@@ -367,9 +367,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
-- Low banks: the Video Board's blits and the Sound Board's samples read a program's memory where it is
-  ([`KernalUserPointer`]), so an image or samples in a low bank aren't drawn or played; the copier's cost isn't
-  measured; the debugger isn't told about the copier, so stepping by instruction may stop in it
-  (`LowBanksPlan.txt` K3, T4, T6, C4).
+- Low banks: the copier's cost isn't measured; the debugger isn't told about the copier, so stepping by instruction
+  may stop in it; no test has a Sound Board with low banks, or nested programs each with low banks
+  (`LowBanksPlan.txt` T4, T6, C4).
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (the user, 2026-12-03); the loader doesn't do it.

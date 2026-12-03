@@ -1,6 +1,7 @@
 #ifndef __KERNAL_COPIER_H__
 #define __KERNAL_COPIER_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "KernalProcess.h"
 
 
 //The copier (LowBanksPlan.txt): how the kernal reaches a process's low banks, main memory's physical banks $01 to $1F,
@@ -12,7 +13,7 @@
 //memory).  Without low banks there is no copier and nothing costs more.
 //Design page: Docs/hcp65/design/kernal.md
 #define KERNAL_COPIER_PROCESS_ID	0xFB		//Below KERNAL_LAST_PROCESS_ID: no process has it.
-#define KERNAL_COPIER_BOUNCE_SIZE	0x8000		//The most one run moves.
+#define KERNAL_COPIER_BOUNCE_SIZE	KERNAL_USER_BOUNCE_SIZE		//The most one run moves.
 
 
 extern bool	gbKernalCopierRunning;		//KernalCopCall: a COP while it is true is the copier's, done.
@@ -21,7 +22,7 @@ extern bool	gbKernalCopierRunning;		//KernalCopCall: a COP while it is true is t
 void	KernalInitCopier(void);
 bool	KernalHasCopier(void);
 uint8*	KernalCopierBounce(void);
-bool	KernalCopierMove(uint8 uiLowBank, uint16 uiOffset, uint16 uiLength, bool bToLow);
+bool	KernalCopierMove(uint8 uiLowBank, uint16 uiOffset, uint16 uiBounceOffset, uint16 uiLength, bool bToLow);
 
 
 #endif // __KERNAL_COPIER_H__
