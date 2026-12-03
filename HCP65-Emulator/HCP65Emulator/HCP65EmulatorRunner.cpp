@@ -28,6 +28,7 @@ void CHCP65EmulatorRunner::Init(CHCP65* pcHCP65, CEmulatorDebugger* pcDebugger)
 	miStartTime = -1;
 	muiStartCycles = 0;
 	mbExitWhenDone = false;
+	mbFast = false;
 	muiDoneCycles = 0;
 	mbDone = false;
 	miExitCode = 0;
@@ -168,6 +169,17 @@ bool CHCP65EmulatorRunner::IsFinished(void)
 void CHCP65EmulatorRunner::SetExitWhenDone(bool bExitWhenDone)
 {
 	mbExitWhenDone = bExitWhenDone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before Start.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorRunner::SetFast(bool bFast)
+{
+	mbFast = bFast;
 }
 
 
@@ -383,13 +395,21 @@ uint64 CHCP65EmulatorRunner::CyclesDue(int64 iNow)
 		muiStartCycles = mpcHCP65->NumCycles();
 	}
 
+	uiMaxCycles = (uiClockRate * HCP65_EMULATOR_MAX_RUN_MS) / 1000;
+	if (mbFast)
+	{
+		//As much at once as ever, at once; the clock starts again from here if it stops being fast.
+		miStartTime = iNow;
+		muiStartCycles = mpcHCP65->NumCycles() + uiMaxCycles;
+		return uiMaxCycles;
+	}
+
 	uiTarget = muiStartCycles + (uiClockRate * (uint64)(iNow - miStartTime)) / 1000;
 	if (uiTarget <= mpcHCP65->NumCycles())
 	{
 		return 0;
 	}
 	uiCycles = uiTarget - mpcHCP65->NumCycles();
-	uiMaxCycles = (uiClockRate * HCP65_EMULATOR_MAX_RUN_MS) / 1000;
 	if (uiCycles > uiMaxCycles)
 	{
 		//The host can't keep up: the HCP65's time falls behind (the start goes back by the cycles not run, so the next

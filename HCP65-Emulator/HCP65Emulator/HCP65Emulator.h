@@ -11,6 +11,7 @@
 #define HCP65_EMULATOR_ARGUMENT_FILL	"--fill-memory"	//Fill mode (CHCP65::SetMemoryFill): memory nothing wrote reads $CC.
 #define HCP65_EMULATOR_ARGUMENT_EXIT	"--exit-when-done"	//Close once the start up program and all it ran have ended, with its exit code.
 #define HCP65_EMULATOR_ARGUMENT_KEEP	"--keep-card"	//A file the first SD Card Board's card 0 is written to as the emulator closes.
+#define HCP65_EMULATOR_ARGUMENT_FAST	"--fast"		//The HCP65 runs as fast as the host can, not at its clock rate.
 #define HCP65_EMULATOR_SNES_MAPPINGS	"SNESMappings.xml"	//The SNES controllers' key mappings (CHCP65SNESKeys).
 #define HCP65_EMULATOR_CONTROLLER_WIDTH	180		//Pixels, a controller's combo box,
 #define HCP65_EMULATOR_CONTROLLER_GAP	24		//and between the LCD and them.

@@ -30,8 +30,8 @@ window.  Each platform has a small `main` that makes the native factories and ca
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
 description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
 Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0),
-`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done` and `--keep-card`.  It loads the boot loader's ROM from TestHCP65Lib's
-`Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
+`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  It loads the boot
+loader's ROM from TestHCP65Lib's `Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
 copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets it start without one.
 
 `--exit-when-done` is for a run nobody watches, the IDE's Start Without Debugging and a test suite run from a run
@@ -51,6 +51,12 @@ now, at most 100 ms of its time at once, and sleeps when it is there; when the h
 down rather than catching up in a burst.  Anything else that changes the HCP65 (a reset, a board change, a debugger
 request) pauses the runner first ([`CHCP65EmulatorRunner::Pause`]), and its clock starts again from where it
 stopped.  With a debugger attached the debugger runs it, and the HCP65's time stands still while it is stopped.
+
+`--fast` ([`CHCP65EmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
+and again at once, never sleeping, so the HCP65 runs as fast as the host can, about 290M cycles a second on a fast
+host (Release x64, `large.exe`: 2.3 s for what takes 19.5 s at 25MHz).  The HCP65's time then has nothing to do with
+the host's, so sound and anything timed by the host's clock are wrong; the program's own timers count the HCP65's
+cycles, as ever.
 
 What the window shows comes from the boards across that thread boundary, under each board's lock:
 

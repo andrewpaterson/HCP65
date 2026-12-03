@@ -244,6 +244,10 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		{
 			mcRunner.SetExitWhenDone(true);
 		}
+		else if (strcmp(argv[i], HCP65_EMULATOR_ARGUMENT_FAST) == 0)
+		{
+			mcRunner.SetFast(true);
+		}
 	}
 	szCard = DebugLaunchValue(argc, argv, HCP65_EMULATOR_ARGUMENT_KEEP);
 	if (szCard && (szCard[0] == '\0'))

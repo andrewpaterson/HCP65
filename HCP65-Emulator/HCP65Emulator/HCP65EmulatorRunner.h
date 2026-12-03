@@ -28,6 +28,9 @@ class CEmulatorDebugger;
 //the HCP65's programs have all ended (CHCP65DebugPort::HasFinished) and HCP65_EMULATOR_DONE_MS more of its time has
 //run, when the thread has stopped and the window should too; GetExitCode is then the start up program's.  Stop stops
 //the thread for good, before the HCP65 goes.
+//
+//SetFast (the emulator's --fast) runs it as fast as the host can, HCP65_EMULATOR_MAX_RUN_MS of its time at once with
+//no sleep between, for a test suite: its clock then has nothing to do with the host's (TestBaseLibOnHCP65Plan.txt T7).
 class CHCP65EmulatorRunner
 {
 protected:
@@ -43,6 +46,7 @@ protected:
 	int64					miStartTime;		//The thread's: GetDebugTickCount when the clock started, -1 to start it again.
 	uint64					muiStartCycles;		//The HCP65's cycles then, less those it didn't run when the host fell behind.
 	bool					mbExitWhenDone;
+	bool					mbFast;
 	uint64					muiDoneCycles;		//The thread's: when the HCP65 is done, once its programs have ended; 0 before.
 	bool					mbDone;				//Under mcMutex: it was, and miExitCode is the start up program's.
 	int						miExitCode;
@@ -59,6 +63,7 @@ public:
 	void	Reset(void);
 	bool	IsFinished(void);
 	void	SetExitWhenDone(bool bExitWhenDone);
+	void	SetFast(bool bFast);
 	bool	GetExitCode(int* piExitCode);
 
 protected:
