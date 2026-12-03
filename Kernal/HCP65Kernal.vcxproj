@@ -153,6 +153,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="KernalInterrupts.txt" />
+    <None Include="LowBanksPlan.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

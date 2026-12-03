@@ -163,5 +163,8 @@
     <None Include="KernalInterrupts.txt">
       <Filter>Plans</Filter>
     </None>
+    <None Include="LowBanksPlan.txt">
+      <Filter>Plans</Filter>
+    </None>
   </ItemGroup>
 </Project>
