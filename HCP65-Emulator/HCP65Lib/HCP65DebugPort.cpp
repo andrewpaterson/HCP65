@@ -26,6 +26,8 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	mbBreak = false;
 	muiBreakProcess = 0;
 	muiBreakAddress = 0;
+	mbFinished = false;
+	miFinishedExitCode = 0;
 }
 
 
@@ -56,6 +58,7 @@ void CHCP65DebugPort::Reset(void)
 	}
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
+	mbFinished = false;
 }
 
 
@@ -127,6 +130,15 @@ void CHCP65DebugPort::TellProcess(SHCP65DebugMessage* psMessage)
 	if (!bStarted)
 	{
 		mabRunning[uiProcess] = false;
+		if (NumProcesses() == 0)
+		{
+			mbFinished = true;
+			miFinishedExitCode = (int16)psMessage->uiExitCode;
+		}
+	}
+	else
+	{
+		mbFinished = false;
 	}
 }
 
@@ -308,4 +320,21 @@ bool CHCP65DebugPort::TakeBreak(SDebugProcess* psProcess, uint32* puiAddress)
 	memcpy(psProcess->szName, maszRunning[muiBreakProcess], DEBUG_PROCESS_NAME_SIZE);
 	*puiAddress = muiBreakAddress;
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether every process that ran has ended (and one has), and the exit
+// code of the last to end, the start up program's, in *piExitCode (-1 for
+// one that failed a check).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::HasFinished(int* piExitCode) const
+{
+	if (mbFinished)
+	{
+		*piExitCode = miFinishedExitCode;
+	}
+	return mbFinished;
 }

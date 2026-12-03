@@ -33,7 +33,10 @@ int __cdecl main(int argc, char* argv[])
 	DataIOInit();
 	ObjectsInit();
 
-	bool bResult;
+	bool	bResult;
+	int		iExitCode;
+
+	iExitCode = 1;
 
 	{
 		Ptr<CWinRefWindowFactory>	pNativeFactory;
@@ -43,7 +46,7 @@ int __cdecl main(int argc, char* argv[])
 		pNativeFactory = OMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, HCP65_REF_WINDOW_WIDTH, HCP65_REF_WINDOW_HEIGHT, (char*)NULL);
 		ORoot()->Add(pNativeFactory);
 		cRefInput.Init();
-		bResult = HCP65EmulatorRun(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
+		bResult = HCP65EmulatorRun(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv, &iExitCode);
 		cRefInput.Kill();
 		ORoot()->Remove(pNativeFactory);
 		pNativeFactory = NULL;
@@ -58,5 +61,5 @@ int __cdecl main(int argc, char* argv[])
 
 	gcLogger.Kill();
 
-	return bResult ? 0 : 1;
+	return bResult ? iExitCode : 1;
 }

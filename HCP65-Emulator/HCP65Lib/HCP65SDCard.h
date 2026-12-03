@@ -127,6 +127,7 @@ public:
 	bool	InsertCard(uint8* puiImage, uint32 uiSize, int iSocket = 0);
 	void	RemoveCard(int iSocket = 0);
 	bool	Flush(void);
+	bool	SaveCard(const char* szImageFilename, int iSocket = 0);
 
 	uint8	Read(uint32 uiOffset) override;
 	void	Write(uint32 uiOffset, uint8 uiValue) override;
@@ -151,6 +152,7 @@ protected:
 	void	WriteFlags(uint8 uiValue);
 	void	ResetCard(SHCP65SDCardSocket* psCard);
 	bool	FlushCard(SHCP65SDCardSocket* psCard);
+	bool	WriteImage(SHCP65SDCardSocket* psCard, const char* szImageFilename, const char* szMode);
 	void	WriteGPIO(uint8 uiValue);
 	bool	HasCard(void) const;
 	uint8	CardDrivenLines(void);

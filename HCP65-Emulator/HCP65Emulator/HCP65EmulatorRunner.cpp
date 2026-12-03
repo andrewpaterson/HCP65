@@ -1,5 +1,6 @@
 #include "BaseLib/Timer.h"
 #include "HCP65Lib/HCP65.h"
+#include "HCP65Lib/HCP65DebugPort.h"
 #include "EmulatorDebugLib/EmulatorDebugger.h"
 #include "HCP65EmulatorRunner.h"
 
@@ -26,6 +27,10 @@ void CHCP65EmulatorRunner::Init(CHCP65* pcHCP65, CEmulatorDebugger* pcDebugger)
 	mbFinished = false;
 	miStartTime = -1;
 	muiStartCycles = 0;
+	mbExitWhenDone = false;
+	muiDoneCycles = 0;
+	mbDone = false;
+	miExitCode = 0;
 }
 
 
@@ -157,6 +162,35 @@ bool CHCP65EmulatorRunner::IsFinished(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Before Start.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorRunner::SetExitWhenDone(bool bExitWhenDone)
+{
+	mbExitWhenDone = bExitWhenDone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The start up program's exit code, if the thread finished because the
+// HCP65's programs had all ended.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorRunner::GetExitCode(int* piExitCode)
+{
+	bool	bDone;
+
+	mcMutex.Lock();
+	bDone = mbDone;
+	*piExitCode = miExitCode;
+	mcMutex.Unlock();
+	return bDone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorRunner::ThreadFunction(void* pvRunner)
@@ -236,7 +270,8 @@ bool CHCP65EmulatorRunner::WaitWhilePaused(void)
 // Runs the HCP65 for the cycles due, or sleeps if there are none.  The
 // debugger reads its messages either way, and while it has the HCP65
 // stopped the clock starts again from where it was when it runs again.
-// False when the debugger says the emulator should close.
+// False when the debugger says the emulator should close, or it is to
+// exit when done and it is (IsDone).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65EmulatorRunner::RunDue(void)
@@ -260,17 +295,71 @@ bool CHCP65EmulatorRunner::RunDue(void)
 		{
 			ThreadSleep(HCP65_EMULATOR_IDLE_MS);
 		}
-		return bResult;
+		return bResult && !IsDone();
 	}
 
 	uiCycles = mpcHCP65->IsStopped() ? 0 : CyclesDue(GetDebugTickCount());
 	if (uiCycles == 0)
 	{
 		ThreadSleep(HCP65_EMULATOR_IDLE_MS);
-		return true;
 	}
-	mpcHCP65->Run(uiCycles);
-	return true;
+	else
+	{
+		mpcHCP65->Run(uiCycles);
+	}
+	return !IsDone();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the emulator is to exit when done and is: the HCP65's programs
+// have all ended (the start up program's exit code is kept) and
+// HCP65_EMULATOR_DONE_MS more of its time has run, or the processor has
+// stopped (the kernal stops when a start up fails: exit code 1 if no
+// program ended).  A program started again in that time starts it again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorRunner::IsDone(void)
+{
+	int		iExitCode;
+	bool	bFinished;
+	bool	bDone;
+
+	if (!mbExitWhenDone)
+	{
+		return false;
+	}
+	bFinished = mpcHCP65->GetDebugPort()->HasFinished(&iExitCode);
+	if (mpcHCP65->IsStopped())
+	{
+		bDone = true;
+		if (!bFinished)
+		{
+			iExitCode = 1;
+		}
+	}
+	else if (!bFinished)
+	{
+		muiDoneCycles = 0;
+		return false;
+	}
+	else
+	{
+		if (muiDoneCycles == 0)
+		{
+			muiDoneCycles = mpcHCP65->NumCycles() + (mpcHCP65->GetClockRate() * HCP65_EMULATOR_DONE_MS) / 1000;
+		}
+		bDone = mpcHCP65->NumCycles() >= muiDoneCycles;
+	}
+	if (bDone)
+	{
+		mcMutex.Lock();
+		mbDone = true;
+		miExitCode = iExitCode;
+		mcMutex.Unlock();
+	}
+	return bDone;
 }
 
 

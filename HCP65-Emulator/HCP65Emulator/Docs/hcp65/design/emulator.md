@@ -29,10 +29,21 @@ window.  Each platform has a small `main` that makes the native factories and ca
 
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
 description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
-Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0)
-and `--fill-memory` ([`CHCP65::SetMemoryFill`]).  It loads the boot loader's ROM from TestHCP65Lib's
+Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0),
+`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done` and `--keep-card`.  It loads the boot loader's ROM from TestHCP65Lib's
 `Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
 copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets it start without one.
+
+`--exit-when-done` is for a run nobody watches, the IDE's Start Without Debugging and a test suite run from a run
+configuration.  The debug port knows when the last process has ended ([`CHCP65DebugPort::HasFinished`]: one ran,
+and none is left), with the exit code of the last to end, the start up program's.  The runner then goes on 100 ms of
+the HCP65's time, so the UART can send what the program printed, and stops; the emulator closes with that exit code.
+It closes too if the processor stops (the kernal stops when a start up fails), with exit code 1.  The kernal itself
+never ends: after the start up program it waits for interrupts, so the clock is no sign.
+
+`--keep-card` names a file the first SD Card Board's card 0 is written to as the emulator closes
+([`CHCP65SDCard::SaveCard`]): what the HCP65 made of the card, for a test's output files.  The card's own file is
+left as it was, so the next run starts from the same card.
 
 The HCP65 runs on a thread of its own, [`CHCP65EmulatorRunner`], not in the window's ticks: a modal dialog stops
 the ticks, and the machine must keep running under it.  The runner runs the HCP65 to where its clock should be by

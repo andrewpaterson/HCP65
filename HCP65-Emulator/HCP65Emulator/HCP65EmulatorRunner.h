@@ -8,6 +8,9 @@
 
 //The most of the HCP65's time it runs at once (when the host falls behind the HCP65 slows down rather than catching up).
 #define HCP65_EMULATOR_MAX_RUN_MS		100
+//The HCP65's time run once its programs have finished, before an emulator told to exit then does: the UART's last
+//characters leave its FIFO and shift register (10ms is enough at 115200 baud).
+#define HCP65_EMULATOR_DONE_MS			100
 
 
 class CHCP65;
@@ -21,8 +24,10 @@ class CEmulatorDebugger;
 //
 //Nothing else touches the HCP65, its boards or the debugger while the thread runs, except between Pause and Resume, when
 //it's waiting: Pause returns once it is, and the HCP65's clock starts again from where it was when Resume lets it go.  Pauses
-//can nest.  Reset is a pause of its own.  IsFinished says the debugger told the emulator to close, when the thread has
-//stopped and the window should too.  Stop stops the thread for good, before the HCP65 goes.
+//can nest.  Reset is a pause of its own.  IsFinished says the debugger told the emulator to close, or (SetExitWhenDone)
+//the HCP65's programs have all ended (CHCP65DebugPort::HasFinished) and HCP65_EMULATOR_DONE_MS more of its time has
+//run, when the thread has stopped and the window should too; GetExitCode is then the start up program's.  Stop stops
+//the thread for good, before the HCP65 goes.
 class CHCP65EmulatorRunner
 {
 protected:
@@ -37,6 +42,10 @@ protected:
 	bool					mbFinished;
 	int64					miStartTime;		//The thread's: GetDebugTickCount when the clock started, -1 to start it again.
 	uint64					muiStartCycles;		//The HCP65's cycles then, less those it didn't run when the host fell behind.
+	bool					mbExitWhenDone;
+	uint64					muiDoneCycles;		//The thread's: when the HCP65 is done, once its programs have ended; 0 before.
+	bool					mbDone;				//Under mcMutex: it was, and miExitCode is the start up program's.
+	int						miExitCode;
 
 public:
 	void	Init(CHCP65* pcHCP65, CEmulatorDebugger* pcDebugger);
@@ -49,6 +58,8 @@ public:
 	void	Resume(void);
 	void	Reset(void);
 	bool	IsFinished(void);
+	void	SetExitWhenDone(bool bExitWhenDone);
+	bool	GetExitCode(int* piExitCode);
 
 protected:
 	static void	ThreadFunction(void* pvRunner);
@@ -56,6 +67,7 @@ protected:
 	bool		WaitWhilePaused(void);
 	bool		RunDue(void);
 	uint64		CyclesDue(int64 iNow);
+	bool		IsDone(void);
 };
 
 

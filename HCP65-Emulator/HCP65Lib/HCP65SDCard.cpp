@@ -370,22 +370,52 @@ bool CHCP65SDCard::Flush(void)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::FlushCard(SHCP65SDCardSocket* psCard)
 {
-	FILE*	pcFile;
-	size_t	uiSize;
-	bool	bResult;
-
 	if (!psCard->puiImage || !psCard->bWriteBack || psCard->szFilename.Empty())
 	{
 		return true;
 	}
-	pcFile = fopen(psCard->szFilename.Text(), "r+b");
+	return WriteImage(psCard, psCard->szFilename.Text(), "r+b");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card in iSocket as it is now written to the file szImageFilename,
+// made or replaced: a copy of what the HCP65 wrote, its own file left as
+// it was (an emulator's --keep-card).  False if there is no card there or
+// the file can't be written.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65SDCard::SaveCard(const char* szImageFilename, int iSocket)
+{
+	if ((iSocket < 0) || (iSocket >= HCP65_SD_NUM_SOCKETS) || !masSockets[iSocket].puiImage)
+	{
+		return false;
+	}
+	return WriteImage(&masSockets[iSocket], szImageFilename, "wb");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psCard's whole image written to szImageFilename, opened with szMode
+// ("r+b" over the card's own file, "wb" for a copy).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65SDCard::WriteImage(SHCP65SDCardSocket* psCard, const char* szImageFilename, const char* szMode)
+{
+	FILE*	pcFile;
+	size_t	uiSize;
+	bool	bResult;
+
+	pcFile = fopen(szImageFilename, szMode);
 	if (!pcFile)
 	{
 		return false;
 	}
 	uiSize = (size_t)psCard->uiNumSectors * HCP65_SD_SECTOR_SIZE;
 	bResult = fwrite(psCard->puiImage, 1, uiSize, pcFile) == uiSize;
-	fclose(pcFile);
+	bResult = (fclose(pcFile) == 0) && bResult;
 	return bResult;
 }
 

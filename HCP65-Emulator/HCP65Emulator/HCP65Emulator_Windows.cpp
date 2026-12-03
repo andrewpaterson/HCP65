@@ -34,7 +34,10 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 	DataIOInit();
 	ObjectsInit();
 
-	bool bResult;
+	bool	bResult;
+	int		iExitCode;
+
+	iExitCode = 1;
 
 	{
 		Ptr<CWinGDIWindowFactory>		pNativeFactory;
@@ -55,7 +58,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		cWinInput.Init(NULL, false);
 		pNativeFactory->SetRawInput(WinRawInputCallback, cWinInput.GetRaw());
 
-		bResult = HCP65EmulatorRun(&pNativeFactory, &pSoundFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", __argc, __argv);
+		bResult = HCP65EmulatorRun(&pNativeFactory, &pSoundFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", __argc, __argv, &iExitCode);
 
 		pNativeFactory->SetRawInput(NULL, NULL);
 		cWinInput.Kill();
@@ -76,7 +79,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 
 	LeakDetection();
 
-	return bResult ? 0 : 1;
+	return bResult ? iExitCode : 1;
 }
 
 

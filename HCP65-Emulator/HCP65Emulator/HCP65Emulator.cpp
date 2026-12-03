@@ -146,6 +146,7 @@ void CHCP65EmulatorApp::Init(void)
 	mbFillingControllers = false;
 	memset(&msDialogLook, 0, sizeof(msDialogLook));
 	mszMachine.Init();
+	mszKeepCard.Init();
 	mbValid = false;
 	mbInputs = false;
 
@@ -239,6 +240,20 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		{
 			mcHCP65.SetMemoryFill(true);
 		}
+		else if (strcmp(argv[i], HCP65_EMULATOR_ARGUMENT_EXIT) == 0)
+		{
+			mcRunner.SetExitWhenDone(true);
+		}
+	}
+	szCard = DebugLaunchValue(argc, argv, HCP65_EMULATOR_ARGUMENT_KEEP);
+	if (szCard && (szCard[0] == '\0'))
+	{
+		gcLogger.Error2(__METHOD__, " " HCP65_EMULATOR_ARGUMENT_KEEP " needs a file to write the card to.", NULL);
+		mbValid = false;
+	}
+	else if (szCard)
+	{
+		mszKeepCard.Set(szCard);
 	}
 	mcHCP65.Reset();
 
@@ -391,6 +406,7 @@ void CHCP65EmulatorApp::Free(void)
 		mcComponentInput.Kill();
 	}
 	msDialogLook.Kill();
+	mszKeepCard.Kill();
 	mszMachine.Kill();
 	mcRunner.Kill();
 	mcDebugger.Kill();
@@ -446,6 +462,7 @@ bool CHCP65EmulatorApp::Run(void)
 		mpBoardScene->StopLoading();
 	}
 	mcRunner.Stop();
+	KeepCard();
 
 	if (mbInputs)
 	{
@@ -731,10 +748,46 @@ void CHCP65EmulatorApp::ChangeBoards(const char** aszTypes, const uint8* auiBrea
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The emulator, held by the root while it runs.
+// --keep-card's copy of the card, once the HCP65 has stopped running.
 //
 //////////////////////////////////////////////////////////////////////////
-bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
+void CHCP65EmulatorApp::KeepCard(void)
+{
+	CHCP65SDCard*	pcSDCard;
+
+	if (mszKeepCard.Empty())
+	{
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)mcMainboard.FindBoard(HCP65_SD_NAME);
+	if (!pcSDCard || !pcSDCard->SaveCard(mszKeepCard.Text(), 0))
+	{
+		gcLogger.Error2(__METHOD__, " Could not write the SD card to [", mszKeepCard.Text(), "].", NULL);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The start up program's exit code if the emulator closed because it was
+// done (--exit-when-done), else 0.
+//
+//////////////////////////////////////////////////////////////////////////
+int CHCP65EmulatorApp::GetExitCode(void)
+{
+	int		iExitCode;
+
+	return mcRunner.GetExitCode(&iExitCode) ? iExitCode : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The emulator, held by the root while it runs.  *piExitCode is what the
+// process should exit with: 1 if it couldn't run, else GetExitCode's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[], int* piExitCode)
 {
 	Ptr<CHCP65EmulatorApp>	pApp;
 	bool					bResult;
@@ -745,6 +798,7 @@ bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory
 	pApp = OMalloc<CHCP65EmulatorApp>();
 	ORoot()->Add(pApp);
 	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory, argc, argv) && pApp->Run();
+	*piExitCode = bResult ? pApp->GetExitCode() : 1;
 	ORoot()->Remove(pApp);
 	pApp = NULL;
 

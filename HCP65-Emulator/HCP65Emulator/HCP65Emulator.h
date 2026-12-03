@@ -9,6 +9,8 @@
 #define HCP65_EMULATOR_MACHINE			"Machines/SmallMainboard.xml"	//The boards (CHCP65Mainboard) without --machine.
 #define HCP65_EMULATOR_ARGUMENT_MACHINE	"--machine"		//The mainboard description: which boards are in which sockets.
 #define HCP65_EMULATOR_ARGUMENT_FILL	"--fill-memory"	//Fill mode (CHCP65::SetMemoryFill): memory nothing wrote reads $CC.
+#define HCP65_EMULATOR_ARGUMENT_EXIT	"--exit-when-done"	//Close once the start up program and all it ran have ended, with its exit code.
+#define HCP65_EMULATOR_ARGUMENT_KEEP	"--keep-card"	//A file the first SD Card Board's card 0 is written to as the emulator closes.
 #define HCP65_EMULATOR_SNES_MAPPINGS	"SNESMappings.xml"	//The SNES controllers' key mappings (CHCP65SNESKeys).
 #define HCP65_EMULATOR_CONTROLLER_WIDTH	180		//Pixels, a controller's combo box,
 #define HCP65_EMULATOR_CONTROLLER_GAP	24		//and between the LCD and them.
@@ -45,7 +47,9 @@
 
 
 //The emulator: the HCP65 (its boot loader's ROM, and the boards HCP65_EMULATOR_MACHINE or --machine's description puts in its
-//sockets; --card's image replaces the first SD Card Board's card in its card socket 0) in a window with a menu bar, and
+//sockets; --card's image replaces the first SD Card Board's card in its card socket 0, and --keep-card writes what the
+//HCP65 made of that card to a file of its own as the emulator closes, the card's file left as it was) in a window with
+//a menu bar, and
 //the input that drives it.  The first Sound Board is heard.  HCP65EmulatorRun makes it, adds it to the root, runs it and
 //removes it from the root.  The command line can make it debuggable (CEmulatorDebugger).  The HCP65 runs on a
 //thread of its own (CHCP65EmulatorRunner) while the window shows, and anything else that changes it pauses that first.
@@ -84,6 +88,7 @@ protected:
 	Ptr<CBoardConfigurationDialog>	mpBoardDialog;	//While it's shown.
 	Ptr<CBoardSceneDraw>	mpBoardScene;	//Made when the dialog is first shown and kept, as it holds the models.  NULL if there's no model.
 	CChars					mszMachine;		//The mainboard description the boards were read from.
+	CChars					mszKeepCard;	//--keep-card's file, or empty.
 	Ptr<CInput>				mpInput;
 	Ptr<CWindowInputSource>	mpInputSource;
 	CComponentInput			mcComponentInput;
@@ -112,10 +117,13 @@ public:
 	bool	Load(CObjectReader* pcFile) override;
 
 	bool	Run(void);
+	int		GetExitCode(void);
+
 	void	ShowBoardConfiguration(void);
 	void	ShowSNESMappings(void);
 
 protected:
+	void	KeepCard(void);
 	void	ChangeBoards(const char** aszTypes, const uint8* auiBreakouts);
 	void	PlugInDevices(void);
 	void	MakeLCDRow(void);
@@ -127,7 +135,7 @@ protected:
 };
 
 
-bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
+bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[], int* piExitCode);
 
 
 #endif // __HCP65_EMULATOR_H__

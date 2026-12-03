@@ -38,7 +38,9 @@ typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
 //debugger can give it its breakpoints first.  It keeps the drivers the kernal loaded since the last reset, and while
 //watched a driver loaded is an event too (TakeDriverEvent) and stops the Run before the driver's code runs, and a reset
 //that drops drivers is one (TakeDriversCleared).  A process that failed a check (the kernal's break call) is kept for
-//TakeBreak while watched, and stops the Run where the kernal tells of it, before the process ends.
+//TakeBreak while watched, and stops the Run where the kernal tells of it, before the process ends.  Once a process has
+//ended and none is left running (the start up program, and all it ran, are done) it has finished (HasFinished), until
+//one starts again; an emulator closes then if it was told to (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).
 class CHCP65DebugPort
 {
 protected:
@@ -53,6 +55,8 @@ protected:
 	bool						mbBreak;			//A process failed a check: muiBreakProcess, at its call muiBreakAddress.
 	uint8						muiBreakProcess;
 	uint32						muiBreakAddress;
+	bool						mbFinished;			//Every process that ran has ended, the last with miFinishedExitCode.
+	int							miFinishedExitCode;
 
 public:
 	void				Init(CHCP65* pcHCP65);
@@ -70,6 +74,7 @@ public:
 	bool				TakeDriverEvent(SHCP65DebugDriver* psDest);
 	bool				TakeDriversCleared(void);
 	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
+	bool				HasFinished(int* piExitCode) const;
 
 protected:
 	void				TellProcess(SHCP65DebugMessage* psMessage);

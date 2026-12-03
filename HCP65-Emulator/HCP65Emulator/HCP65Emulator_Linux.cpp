@@ -28,7 +28,10 @@ int main(int argc, char* argv[])
 	DataIOInit();
 	ObjectsInit();
 
-	bool bResult;
+	bool	bResult;
+	int		iExitCode;
+
+	iExitCode = 1;
 
 	{
 		Ptr<CX11WindowFactory>			pNativeFactory;
@@ -47,7 +50,7 @@ int main(int argc, char* argv[])
 			cX11Input.Init();
 			pNativeFactory->SetInput(&cX11Input);
 
-			bResult = HCP65EmulatorRun(&pNativeFactory, &pSoundFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
+			bResult = HCP65EmulatorRun(&pNativeFactory, &pSoundFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv, &iExitCode);
 
 			pNativeFactory->SetInput(NULL);
 			cX11Input.Kill();
@@ -67,7 +70,7 @@ int main(int argc, char* argv[])
 
 	gcLogger.Kill();
 
-	return bResult ? 0 : 1;
+	return bResult ? iExitCode : 1;
 }
 
 

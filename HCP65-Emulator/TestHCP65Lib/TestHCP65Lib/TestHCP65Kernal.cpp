@@ -119,6 +119,7 @@
 #define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.
 #define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
 #define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
+#define TEST_HCP65_FILES_SAVED		TEST_HCP65_OUTPUT _FS_ "FilesSaved.img"	//CHCP65SDCard::SaveCard's copy, deleted once compared.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
 #define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
@@ -2601,7 +2602,9 @@ void TestHCP65KernalExceptions(STestKernal* psKernal)
 // when the start up program started go in *puiStarted (to when the start
 // up finished if it never did), and its status in *psStatus.  With
 // bWriteBack what the kernal wrote to the card is written back to
-// szImage.
+// szImage, and first saved to a copy (an emulator's --keep-card), which
+// must be the same; the debug port must say every process has finished,
+// with the start up program's exit code (an emulator's --exit-when-done).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false)
@@ -2615,6 +2618,8 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	uint8*				puiRAM;
 	uint32				uiStatus;
 	int					i;
+	int					iExitCode;
+	CFileUtil			cFileUtil;
 
 	TestKernalSetStartUp(szImage, szStartUp, 0, &uiStatus);
 	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
@@ -2663,7 +2668,19 @@ static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, ui
 	AssertInt(TEST_HCP65_LARGE_MAIN_BANKS, psStatus->uiMainBanks);
 	if (bWriteBack)
 	{
+		//The status is written just before the program ends.
+		for (i = 0; (i < 10) && !pcPort->HasFinished(&iExitCode); i++)
+		{
+			cHCP65.Run(TEST_HCP65_LARGE_STEP);
+		}
+		iExitCode = -2;
+		AssertTrue(pcPort->HasFinished(&iExitCode));
+		AssertInt(psStatus->uiExitCode, iExitCode);
+
+		AssertTrue(pcSDCard->SaveCard(TEST_HCP65_FILES_SAVED, TEST_HCP65_CARD_SOCKET));
 		AssertTrue(pcSDCard->Flush());
+		AssertTrue(cFileUtil.Compare(TEST_HCP65_FILES_SAVED, szImage));
+		cFileUtil.Delete(TEST_HCP65_FILES_SAVED);
 	}
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
