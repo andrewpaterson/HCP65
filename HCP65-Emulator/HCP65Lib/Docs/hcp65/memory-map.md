@@ -72,6 +72,8 @@ physical bank = MPU RAM [ $070000 + ProcessID × $100 + bank ]
 The table is the top 64KB of MPU RAM: one 256 byte page per process, one byte per bank.  The
 [Process ID](registers.md#8-process-id) register picks the page.  For example, if process 5's
 page holds `$42` at offset 0, then process 5's bank 0 is physical bank `$42` of main memory.
+The kernel uses only the pages of process IDs `$F0` to `$FF`, and keeps code in the rest of the
+bank ([OS2.SYS](boot.md#os2sys)).
 
 The lookup happens in the first half of each bus cycle, while PHI2 is low.  No remapping is done in
 kernel mode; the kernel sees physical addresses.

@@ -28,9 +28,14 @@ again, so it never depends on what the boot loader left; each clears the status 
 
 Both images are built by `hcp65build` from their solutions, as their projects' `HCP65Link` groups say, and by
 TestHCP65Lib's [`CHCP65KernalBuilder`] for the tests, which give each test card its own OS.SYS and `STARTUP.TXT`.  OS.SYS is the bytes from `$00FF00` to
-the end of bank 3, 196,864 bytes at most; the kernal's code and data have banks 1 to 3, 192KB.  On 2026-11-23 a
-Release kernal was 186,540 bytes and a Debug one 189,491, so room is still the constraint that shapes it: its bss
-follows, then the drivers it loads, then its heap in bank 6.
+the end of bank 3, 196,864 bytes at most; the kernal's code and data have banks 1 to 3, 192KB.  Its bss follows, then
+the drivers it loads, then its heap in bank 6.  By 2026-12-03 the Release kernal was 193,712 bytes and the Debug one no
+longer fitted (197,458), so code that runs only once the SD card is mounted is late code, `\OS\OS2.SYS`, which `main`
+loads into MPU RAM's bank 7 at `$070000`, below the remap table's pages, then calls [`KernalLate`]
+([boot.md](../boot.md#os2sys), LowBanksPlan.txt's L stage).  The linker places there what only the late entries,
+[`KernalLate`] and [`KernalCopCall`], lead to, as much as its 60KB holds ([Late code](../../65c64/linking.md#late-code)):
+with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.
+`KernalLate` is `noinline`: inlined into `main`, everything would be early.
 
 ### Assembly start up, then C++
 

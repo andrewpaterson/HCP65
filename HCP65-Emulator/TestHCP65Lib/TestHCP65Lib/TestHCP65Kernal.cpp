@@ -52,7 +52,8 @@
 #define TEST_HCP65_BOOT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BootCard.img"	//TestHCP65KernalBoot's (and ModPlay's, to debug it on).
 #define TEST_HCP65_SYSTEM_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "SDCard.img"	//The emulator boots this and Boot.rom (HCP65Emulator.h).
 #define TEST_HCP65_BOOT_ROM			TEST_HCP65_OUTPUT _FS_ "Boot.rom"
-#define TEST_HCP65_OS_FILE			TEST_HCP65_OUTPUT _FS_ "OS.SYS"		//What each card has as \OS\OS.SYS.
+#define TEST_HCP65_OS_FILE			TEST_HCP65_OUTPUT _FS_ "OS.SYS"		//What each card has as \OS\OS.SYS,
+#define TEST_HCP65_LATE_FILE		TEST_HCP65_OUTPUT _FS_ HCP65_LATE_FILE	//and as \OS\OS2.SYS (written beside it).
 #define TEST_HCP65_STARTUP_PATH		"\\OS\\STARTUP.TXT"
 #define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "UserLib"
 #define TEST_HCP65_BOOT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "BootTest" _FS_ "HCP65BootTest.vcxproj"
@@ -222,6 +223,7 @@
 #define TEST_KERNAL_STATE_NO_MAIN_MEMORY	9
 #define TEST_KERNAL_STATE_NO_OS				10
 #define TEST_KERNAL_STATE_OS_STARTED		11
+#define TEST_KERNAL_STATE_NO_LATE			12
 #define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
 #define TEST_KERNAL_PROCESS_NOT_FOUND		1
@@ -488,7 +490,7 @@ static void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalSta
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalIsDone(STestKernalStatus* psStatus)
 {
-	if ((psStatus->uiState >= TEST_KERNAL_STATE_BOOT_FAILED) && (psStatus->uiState <= TEST_KERNAL_STATE_NO_OS))
+	if (((psStatus->uiState >= TEST_KERNAL_STATE_BOOT_FAILED) && (psStatus->uiState <= TEST_KERNAL_STATE_NO_OS)) || (psStatus->uiState == TEST_KERNAL_STATE_NO_LATE))
 	{
 		return true;
 	}
@@ -707,7 +709,8 @@ static bool TestKernalReadTables(uint8* puiDest)
 //////////////////////////////////////////////////////////////////////////
 //
 // Output/szImage, a copy of the emulator's blank SD card image, with the
-// kernal on it (Output/OS.SYS as \OS\OS.SYS) for the boot loader to load.
+// kernal on it (Output/OS.SYS and OS2.SYS as \OS\OS.SYS and \OS\OS2.SYS)
+// for the boot loader and the kernal to load.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalCopyBlankCard(const char* szImage)
@@ -721,6 +724,7 @@ static bool TestKernalCopyBlankCard(const char* szImage)
 	bResult = cFileUtil.Copy(TEST_HCP65_BLANK_SD_CARD, szImage);
 	AssertTrue(bResult);
 	bResult = bResult && FatPutDiskFileOnImage(szImage, HCP65_OS_PATH, TEST_HCP65_OS_FILE);
+	bResult = bResult && FatPutDiskFileOnImage(szImage, HCP65_LATE_PATH, TEST_HCP65_LATE_FILE);
 	AssertTrue(bResult);
 	return bResult;
 }
@@ -1019,6 +1023,15 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue(psKernal->cOS.GetCodeEnd() <= HCP65_OS_CODE_END);
 	AssertInt(0x5C, psKernal->cOS.GetImage()[0]);
 	AssertInt(HCP65_OS_SIZE, psKernal->cOS.GetImageSize());
+	//Its late code (OS2.SYS) is in bank 7 below the remap table's pages, and the rest of the start up is in it.
+	AssertTrue(psKernal->cOS.GetSymbol("__late_start", &uiAddress));
+	AssertLong(HCP65_LATE_START, uiAddress);
+	AssertTrue(psKernal->cOS.GetSymbol("__late_end", &uiAddress));
+	AssertTrue((uiAddress > HCP65_LATE_START) && (uiAddress <= HCP65_LATE_END));
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalLate", &uiAddress));
+	AssertTrue((uiAddress >= HCP65_LATE_START) && (uiAddress < HCP65_LATE_END));
+	AssertTrue(psKernal->cOS.GetSymbol("_main", &uiAddress));
+	AssertTrue(uiAddress < HCP65_OS_CODE_END);
 	TestKernalExports(psKernal);
 
 	//Start.asm's lines are in the line table, as the C++ units' are, so a debugger can stop at them: the native

@@ -5,11 +5,17 @@
 
 //The HCP65 starts in two stages (Boot/Docs/hcp65/boot.md).  The boot loader in the ROM (HCP65/Boot) brings up the
 //devices and the SD card, loads \OS\OS.SYS into MPU RAM and jumps to it.  OS.SYS (this kernal) starts the devices again,
-//loads each board's driver and runs the program \OS\STARTUP.TXT names.
+//loads its late code, \OS\OS2.SYS, loads each board's driver and runs the program \OS\STARTUP.TXT names.  The late
+//code is what only KernalLate and KernalCopCall lead to (HCP65Kernal.vcxproj's LateEntries, CAsm65Linker::SetLate),
+//linked to run in MPU RAM's bank 7 below the remap table's pages: OS.SYS can't be bigger, as the ROM's boot loader runs
+//from banks 4 and 5.
 //Design page: Docs/hcp65/design/kernal.md
 #define KERNAL_OS_FILE					"\\OS\\OS.SYS"
 #define KERNAL_OS_ADDRESS				0x00FF00	//OS.SYS is the bytes from here: bank 0's stubs and vectors, then banks 1 to 3.
 #define KERNAL_OS_MAX_SIZE				0x30100		//To the end of bank 3.
+#define KERNAL_LATE_FILE				"\\OS\\OS2.SYS"	//The late code, from __late_start (KERNAL_LATE_START) to __late_end.
+#define KERNAL_LATE_START				0x070000	//HCP65Kernal.vcxproj's LateRegion: up to the remap table's pages for
+#define KERNAL_LATE_END					0x07F000	//process IDs $F0 to $FF (KERNAL_LAST_PROCESS_ID is $FC).
 #define KERNAL_STARTUP_FILE				"\\OS\\STARTUP.TXT"	//Its first line: the program's path, then its argument (decimal), if any.
 #define KERNAL_DEFAULT_STARTUP			"\\OS\\INIT.EXE"	//Without STARTUP.TXT.
 #define KERNAL_STARTUP_LENGTH			128			//The longest first line STARTUP.TXT may have.
@@ -27,8 +33,10 @@
 #define KERNAL_STATE_NO_MAIN_MEMORY		0x0009		//No memory board gave enough for the tables and the heap.
 #define KERNAL_STATE_NO_OS				0x000A		//The boot loader: OS.SYS isn't on the card, or isn't an OS (uiBootResult says which).
 #define KERNAL_STATE_OS_STARTED			0x000B		//The boot loader jumped to OS.SYS, which hasn't started yet.
+#define KERNAL_STATE_NO_LATE			0x000C		//The kernal: OS2.SYS isn't on the card or isn't OS.SYS's (uiBootResult says which).
 
-//uiBootResult in KERNAL_STATE_NO_OS.
+//uiBootResult in KERNAL_STATE_NO_OS and KERNAL_STATE_NO_LATE.
+#define KERNAL_OS_SUCCESS				0
 #define KERNAL_OS_NOT_FOUND				1
 #define KERNAL_OS_BAD_SIZE				2
 #define KERNAL_OS_READ_FAILED			3
@@ -47,7 +55,7 @@ struct SKernalStatus
 	uint32	uiNumSectors;
 	uint32	uiNumClusters;
 	uint32	uiFreeClusters;
-	uint16	uiBootResult;	//KERNAL_PROCESS_* for the start up program; KERNAL_OS_* in KERNAL_STATE_NO_OS.
+	uint16	uiBootResult;	//KERNAL_PROCESS_* for the start up program; KERNAL_OS_* in KERNAL_STATE_NO_OS and _NO_LATE.
 	uint16	uiExitCode;		//The start up program's exit code.
 	uint16	uiUserValue;	//The last value a process gave the kernal (COP 1).
 	uint16	uiBootArgument;	//The start up program's argument (KernalGetArgument), from STARTUP.TXT.
@@ -65,6 +73,11 @@ struct SKernalStatus
 
 #define KERNAL_STATUS_ADDRESS			0x00C000	//KernalInterrupts.asm uses it too.
 #define gsKernalStatus					(*(SKernalStatus*)KERNAL_STATUS_ADDRESS)
+
+
+//The start up's rest, once main has loaded the late code: a late entry, so never inlined into main (the linker would
+//find it reached before the late code is loaded).
+extern "C" void	KernalLate(void) __attribute__((noinline));
 
 
 #endif // __KERNAL_H__

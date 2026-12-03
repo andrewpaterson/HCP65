@@ -5,7 +5,7 @@ reprogramming.  The ROM holds only a **boot loader**.  Everything that is likely
 kernel, its drivers and the programs it runs) is on the SD card.
 
 ```text
-ROM boot loader  ->  \OS\OS.SYS  ->  the start up program  (\OS\STARTUP.TXT names it)
+ROM boot loader  ->  \OS\OS.SYS  ->  \OS\OS2.SYS  ->  the start up program  (\OS\STARTUP.TXT names it)
 ```
 
 ## The boot loader
@@ -44,8 +44,22 @@ to the remap table.
 
 The kernel starts from the beginning again: it clears the remap table's pages for processes `$FC`
 to `$FF`, its bss and its heap, then does what the boot loader did, so that it never depends on what
-the boot loader left.  Then it loads each board's [driver](devices.md#drivers) from `\OS\Drivers\`
-and runs the start up program.
+the boot loader left.  Then it loads its late code, `\OS\OS2.SYS`, each board's
+[driver](devices.md#drivers) from `\OS\Drivers\`, and runs the start up program.
+
+## OS2.SYS
+
+OS.SYS can't be any bigger, as the ROM's boot loader runs from MPU RAM banks 4 and 5 and refuses a
+bigger file.  So the kernel's code that isn't needed until the SD card is mounted is in
+`\OS\OS2.SYS`, which the kernel reads itself into MPU RAM from `$070000`: bank 7 below the remap
+table's pages (`$F0`–`$FF` are kept for process IDs; only `$FB`–`$FF` are used).  It may be up to
+60KB, `$070000`–`$07EFFF`.
+
+The linker decides what goes there ([Late code](../65c64/linking.md#late-code)): the code that
+only `KernalLate` (the rest of the start up) and `KernalCopCall` (the kernel calls, which only
+programs make) lead to, as much as fits; the rest stays in OS.SYS.  The file must be the size the
+kernel was linked with.  If it is missing, the wrong size or can't be read, the kernel stops with
+`KERNAL_STATE_NO_LATE` and the reason in `uiBootResult`, as the boot loader does for OS.SYS.
 
 ## STARTUP.TXT
 

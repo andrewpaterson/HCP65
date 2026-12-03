@@ -92,6 +92,9 @@
       <Fill>0xFF</Fill>
       <Load>0xFF00</Load>
       <Regions>0xFF00-0x40000@0x0</Regions>
+      <LateFile>OS2.SYS</LateFile>
+      <LateRegion>0x70000-0x7F000</LateRegion>
+      <LateEntries>_KernalLate;_KernalCopCall</LateEntries>
     </HCP65Link>
   </ItemDefinitionGroup>
   <ItemGroup>

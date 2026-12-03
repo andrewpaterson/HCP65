@@ -36,7 +36,8 @@ The kernel has two heaps.
 **MPU RAM's heap** is bank 6, `$060000`–`$06FFFF`, below the remap table: the kernel's own [`malloc`]
 (Libc65's, over that one bank), which is always there.  [`KernalMemoryInfo`] gives its size and how
 much of it is used.  The drivers the kernel loads go in MPU RAM from the end of its own data up to it, and the
-remap table is bank 7.
+remap table is bank 7.  Only the pages of process IDs `$F0` to `$FF` are kept for the table: below them, from
+`$070000`, is the kernel's late code ([OS2.SYS](boot.md#os2sys)).
 
 **The main memory heap** is for what must be in main memory: what a board reads or writes there (the
 SD Card Board's DMA, the Blitter Board's copies), and what a driver keeps that is too big for MPU

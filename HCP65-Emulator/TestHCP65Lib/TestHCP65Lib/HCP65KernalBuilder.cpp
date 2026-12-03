@@ -29,6 +29,9 @@ void CHCP65KernalBuilder::Init(EHCP65KernalImage eImage)
 		//in the banks the boot loader reads it into.
 		mcImage.Init("OS.SYS", HCP65_OS_SIZE, 0xFF, HCP65_RAM_END, HCP65_OS_START);
 		mcImage.AddRegion(HCP65_OS_START, HCP65_OS_CODE_END, 0);
+		mcImage.SetLate(HCP65_LATE_FILE, HCP65_LATE_START, HCP65_LATE_END);
+		mcImage.AddLateEntry("_KernalLate");
+		mcImage.AddLateEntry("_KernalCopCall");
 	}
 	muiCodeEnd = 0;
 	mszErrors.Init();
@@ -59,6 +62,7 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	CFileUtil	cFileUtil;
 	CChars		szProject;
 	bool		bResult;
+	size		i;
 
 	//Built as HCP65-IDE builds the solution: the units in link order (the kernal's Assembler65Lib's Asm65Object.cpp for
 	//the executable format among them), then BaseLib and Libc65's runtime.
@@ -80,6 +84,14 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	if (mcImage.GetText() != 0)
 	{
 		mcBuilder.SetTextAddress(mcImage.GetText());
+	}
+	if (mcImage.HasLate())
+	{
+		mcBuilder.SetLate(mcImage.GetLateStart(), mcImage.GetLateEnd());
+		for (i = 0; i < mcImage.NumLateEntries(); i++)
+		{
+			mcBuilder.AddLateEntry(mcImage.GetLateEntry(i));
+		}
 	}
 	mcBuilder.SetNoFloats(true);  //No floats (the projects' HCP65Compile NoFloats).
 	bResult &= mcBuilder.Link();
@@ -118,7 +130,7 @@ bool CHCP65KernalBuilder::MakeImage(void)
 		psSegment = pcOutput->GetSegment(i);
 		uiStart = psSegment->uiAddress;
 		uiEnd = uiStart + (uint32)psSegment->cBytes.NumElements();
-		if ((uiStart >= 0x10000) && (uiEnd > muiCodeEnd))
+		if ((uiStart >= 0x10000) && (uiEnd > muiCodeEnd) && !(mcImage.HasLate() && (uiStart >= mcImage.GetLateStart())))
 		{
 			muiCodeEnd = uiEnd;
 		}

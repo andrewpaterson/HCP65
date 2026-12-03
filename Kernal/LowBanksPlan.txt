@@ -121,6 +121,13 @@ L5  Tests: TestAssembler65Lib (early/late placement, a late entry, the limit err
 L6  Docs: linking.md / linker.md (the late region), boot.md (OS2.SYS), design/kernal.md (its room), memory-map.md (bank
     7 below the pages).
 
+Built 2026-12-03: L1 HCP65 23c4c64, L2 9402705 (and HCP65-IDE's BuildLib settings and hcp65build's -late options),
+bafd5f4 (every linked init and fini entry is early: a global's constructor runs before OS2.SYS is loaded), L3, L4 and
+L6 in the commit after it.  Changed from the plan: late code fills the region and what doesn't fit stays early, not an
+error (what can run late can run early); the kernal doesn't fill the region with STP, as OS2.SYS is read whole or the
+start up stops (KERNAL_STATE_NO_LATE).  Release: OS.SYS 132,598 bytes, OS2.SYS 61,433; Debug 136,923 and 61,434, so
+the Debug kernal builds again.
+
 
 Kernal changes
 --------------

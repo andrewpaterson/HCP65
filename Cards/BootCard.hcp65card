@@ -4,4 +4,5 @@
   <Program File="..\ModPlay\Output\$(Platform)\$(Configuration)\modplay.exe" Path="\modplay.exe"/>
   <Program File="..\Drivers\SoundBoard\Output\$(Platform)\$(Configuration)\SOUND.DRV" Path="\OS\Drivers\SOUND.DRV"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
 </Card>

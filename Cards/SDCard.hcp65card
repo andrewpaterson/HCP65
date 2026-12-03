@@ -6,7 +6,9 @@
   <Program File="..\Drivers\LCDBoard\Output\$(Platform)\$(Configuration)\LCD.DRV" Path="\OS\Drivers\LCD.DRV"/>
   <Program File="..\Init\Output\$(Platform)\$(Configuration)\INIT.EXE" Path="\OS\INIT.EXE"/>
   <Program File="..\Kernal\Output\$(Platform)\$(Configuration)\OS.SYS" Path="\OS\OS.SYS"/>
+  <Program File="..\Kernal\Output\$(Platform)\$(Configuration)\OS2.SYS" Path="\OS\OS2.SYS"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
   <Program File="..\Shell\Output\$(Platform)\$(Configuration)\SHELL.EXE" Path="\OS\SHELL.EXE"/>
   <Program File="..\Sprites\Output\$(Platform)\$(Configuration)\SPRITES.EXE" Path="\SPRITES.EXE"/>
 </Card>

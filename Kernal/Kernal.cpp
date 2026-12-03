@@ -15,6 +15,10 @@
 //Libc65's heap.
 extern CBankMallocator	gcHeap;
 
+//Where the linker put the late code (CAsm65Linker::SetLate): __late_start and __late_end.
+extern "C" uint8		_late_start;
+extern "C" uint8		_late_end;
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -159,23 +163,51 @@ static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsole
 
 //////////////////////////////////////////////////////////////////////////
 //
-// OS.SYS's main: the boot loader jumped to it (Start.asm), in kernel mode,
-// native, with interrupts disabled, and the start up has initialised its
-// globals.  Starts the devices and the SD card again, loads each board's
-// driver from \OS\Drivers and runs the start up program, with the
-// console (CKernalConsole) behind its standard handles.
+// Reads \OS\OS2.SYS, the kernal's late code, to where it was linked to
+// run.  It must be all of it: KERNAL_OS_SUCCESS, or what was wrong
+// (KERNAL_OS_NOT_FOUND, _BAD_SIZE, _READ_FAILED).
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+static uint16 KernalLoadLate(void)
+{
+	CFatFile	cFile;
+	uint32		uiSize;
+	lsize		uiRead;
+	bool		bRead;
+
+	uiSize = (uint32)(&_late_end - &_late_start);
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(KERNAL_LATE_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_OS_NOT_FOUND;
+	}
+	if (cFile.Size() != uiSize)
+	{
+		cFile.Close();
+		return KERNAL_OS_BAD_SIZE;
+	}
+	uiRead = 0;
+	bRead = (cFile.Read(&_late_start, uiSize, &uiRead) == FAT_SUCCESS) && (uiRead == uiSize);
+	cFile.Close();
+	return bRead ? KERNAL_OS_SUCCESS : KERNAL_OS_READ_FAILED;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rest of the start up, once the late code is loaded: it is late code
+// itself (a late entry: the linker places only what it, and KernalCopCall,
+// lead to in OS2.SYS).  Loads each board's driver from \OS\Drivers and
+// runs the start up program, with the console (CKernalConsole) behind its
+// standard handles.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" void KernalLate(void)
 {
 	char	szStartUp[KERNAL_STARTUP_LENGTH];
 	uint16	uiArgument;
 	bool	bConsoleUART;
 
-	if (!KernalStartUp())
-	{
-		return 1;
-	}
 	KernalLoadDrivers();
 	gcKernalConsole.Init();
 	gcKernalScreen.Init();
@@ -188,5 +220,32 @@ int main(void)
 	gsKernalStatus.uiHeapPeak = (uint32)gcHeap.PeakBytes();
 	gsKernalStatus.uiMainHeapPeak = KernalMainHeapPeak();
 	gsKernalStatus.uiState = (gsKernalStatus.uiBootResult == KERNAL_PROCESS_EXITED) ? KERNAL_STATE_BOOT_EXITED : KERNAL_STATE_BOOT_FAILED;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// OS.SYS's main: the boot loader jumped to it (Start.asm), in kernel mode,
+// native, with interrupts disabled, and the start up has initialised its
+// globals.  Starts the devices and the SD card again, then loads the late
+// code and goes on in it (KernalLate).
+//
+//////////////////////////////////////////////////////////////////////////
+int main(void)
+{
+	uint16	uiResult;
+
+	if (!KernalStartUp())
+	{
+		return 1;
+	}
+	uiResult = KernalLoadLate();
+	if (uiResult != KERNAL_OS_SUCCESS)
+	{
+		gsKernalStatus.uiBootResult = uiResult;
+		gsKernalStatus.uiState = KERNAL_STATE_NO_LATE;
+		return 1;
+	}
+	KernalLate();
 	return 0;
 }

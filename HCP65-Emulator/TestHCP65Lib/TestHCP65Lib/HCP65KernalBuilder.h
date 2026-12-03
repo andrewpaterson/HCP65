@@ -13,6 +13,10 @@
 #define HCP65_OS_SIZE				(HCP65_OS_CODE_END - HCP65_OS_START)
 #define HCP65_RAM_END				0x07FC00	//MPU RAM below the remap table: the kernal's code, data and bss.
 #define HCP65_OS_PATH				"\\OS\\OS.SYS"
+#define HCP65_LATE_FILE				"OS2.SYS"	//The kernal's late code (HCP65Kernal.vcxproj's LateFile, LateRegion and LateEntries),
+#define HCP65_LATE_PATH				"\\OS\\OS2.SYS"	//written beside OS.SYS.
+#define HCP65_LATE_START			0x070000
+#define HCP65_LATE_END				0x07F000
 #define HCP65_TABLES_START			0x400000	//The maths tables in main memory, physically (boot.exe loads them: UserMathTables.asm; a process sees them at $FB0000).
 #define HCP65_TABLES_END			0x440000	//MULT, then INVERT's upper half (HCP65User.h's KERNAL_MATH_...).
 #define HCP65_MATH_MULT_SIZE		0x20000
@@ -35,7 +39,8 @@ enum EHCP65KernalImage
 //(compiled for the W65C816) with BaseLib and Libc65, without floats or the maths tables (CCPP65Builder::
 //SetMathTables(false): the start up program loads them).  The boot loader's ROM is 512KB, $FF where nothing is
 //(erased flash): the stubs and vectors at $FF00, and banks 4 and 5 what is linked to run there.  OS.SYS is the bytes
-//from $00FF00 to the end of bank 3, which the boot loader puts in MPU RAM.  The boot loader shares the kernal's units
+//from $00FF00 to the end of bank 3, which the boot loader puts in MPU RAM; OS2.SYS, written beside it, its late code
+//(CAsm65Linker::SetLate), which the kernal loads into bank 7 itself.  The boot loader shares the kernal's units
 //(HCP65Boot.vcxproj names them), with HCP65/Kernal as its include directory.
 class CHCP65KernalBuilder
 {
