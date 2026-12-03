@@ -28,6 +28,7 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	muiBreakAddress = 0;
 	mbFinished = false;
 	miFinishedExitCode = 0;
+	muiCopierProcess = 0;
 }
 
 
@@ -59,6 +60,7 @@ void CHCP65DebugPort::Reset(void)
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
 	mbFinished = false;
+	muiCopierProcess = 0;
 }
 
 
@@ -81,6 +83,9 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_DRIVER:
 		TellDriver(psMessage);
+		break;
+	case HCP65_DEBUG_COPIER:
+		muiCopierProcess = psMessage->uiValue;
 		break;
 	case HCP65_DEBUG_BREAK:
 		if (mbWatching)
@@ -339,4 +344,15 @@ bool CHCP65DebugPort::HasFinished(int* piExitCode) const
 		*piExitCode = miFinishedExitCode;
 	}
 	return mbFinished;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether uiProcess is the process ID the kernal's copier runs as.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::IsCopier(uint8 uiProcess) const
+{
+	return (muiCopierProcess != 0) && (uiProcess == muiCopierProcess);
 }

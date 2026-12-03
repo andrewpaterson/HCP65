@@ -19,6 +19,9 @@
 											//address).  The emulator answers in the message's uiExitCode:
 											//HCP65_DEBUG_WATCHED if a debugger watches (it stops there), else it is
 											//left as the kernal set it, 0, as a real HCP65 leaves it.
+#define HCP65_DEBUG_COPIER			6		//The kernal's copier (Kernal/KernalCopier.h) runs in user mode as process
+											//uiValue, inside kernal calls: it isn't a process, and a debugger neither
+											//stops in it nor steps through it an instruction at a time.
 
 #define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
@@ -27,7 +30,7 @@
 
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_BREAK.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_COPIER.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;

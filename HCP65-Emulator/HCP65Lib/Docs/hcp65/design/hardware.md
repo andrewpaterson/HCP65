@@ -176,7 +176,8 @@ The board has none of these; they are the emulator's:
   same address.
 - A debug port ([`CHCP65DebugPort`]): in kernel mode, `WDM` with the signature `HCP65_DEBUG_WDM_SIGNATURE` hands it
   the message at X:A ([`DebugLib/HCP65DebugMessage.h`]): a process started or ended, a driver loaded, a bank given
-  to a process.  A real W65C816 runs `WDM` as a two byte no-op, so the kernal runs the same on the board.
+  to a process, the process ID the kernal's copier runs as ([`CHCP65DebugPort::IsCopier`]; the HCP65 gives the
+  copier no user mode breakpoints or data watches).  A real W65C816 runs `WDM` as a two byte no-op, so the kernal runs the same on the board.
 - Fill mode ([`CHCP65::SetMemoryFill`]): MPU RAM and main memory read `$CC` until written, and each bank the kernal
   gives a process is filled again, so a program that reads memory it never wrote doesn't see a lucky zero.
 

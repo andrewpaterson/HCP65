@@ -99,12 +99,20 @@ void CHCP65DebugTarget::SetProgramAddress(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 //
 // One instruction, with the devices kept up with it: a Run of a cycle
-// always does exactly one step.
+// always does exactly one step.  An instruction that enters the kernal's
+// copier (CHCP65DebugPort::IsCopier) is stepped with all of the copier's,
+// to the kernel mode instruction after it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::Step(void)
 {
+	size	i;
+
 	mpcHCP65->Run(1);
+	for (i = 0; (i < HCP65_DEBUG_COPIER_STEPS) && !mpcHCP65->IsKernelMode() && mpcHCP65->GetDebugPort()->IsCopier(mpcHCP65->GetProcessID()) && !mpcHCP65->IsStopped(); i++)
+	{
+		mpcHCP65->Run(1);
+	}
 	return !mpcHCP65->IsStopped() && !mpcHCP65->IsAtBreakpoint() && !IsAtWatch();
 }
 

@@ -65,7 +65,8 @@ What else keeps it small:
 ### Telling the emulator
 
 [`Kernal/KernalDebug.cpp`] tells a debugger when a process starts and ends, when a main memory bank is given to a
-process and where a driver was loaded ([`KernalDebugProcessStarted`], [`KernalDebugBank`] ...).  It fills an
+process, where a driver was loaded and the copier's process ID ([`KernalDebugProcessStarted`], [`KernalDebugBank`],
+[`KernalDebugCopier`] ...).  It fills an
 [`SHCP65DebugMessage`] and executes `WDM` with its address in X:A.  A real W65C816 runs `WDM` as a two byte no-op,
 so the kernal tells on every machine without checking that anyone listens; the emulator's debug port hears it.
 This replaced a Debug Port board on 2026-11-08, freeing a socket.
@@ -367,7 +368,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
-- Low banks: the copier's cost isn't measured; the debugger isn't told about the copier, so stepping by instruction
-  may stop in it (`LowBanksPlan.txt` T6, C4).
+- Low banks: the copier's cost isn't measured (`LowBanksPlan.txt` T6).  A debugger's data watch on a program's
+  memory in a low bank doesn't see the copier write it: the copier writes it through its own bank 1.
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (the user, 2026-12-03); the loader doesn't do it.

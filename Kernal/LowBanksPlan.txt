@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Being built: the room (L1-L6), K1-K5 and T1-T5 are built; T6 and C4 are left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Being built: the room (L1-L6), K1-K5, C4 and T1-T5 are built; T6 is left (Built notes at the end).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -218,3 +218,16 @@ bytes, then reads those into low banks across a bank's end.  The test stops at t
 IrqStub, $00FF14) and counts the IRQs taken from user mode, and those with the copier's process ID: on 2026-12-04, 5
 and 4 (the rest of the time is the kernal's, waiting for the card).  The data the copier moved and the bytes are
 right.
+
+Built 2026-12-04, the commit after that: C4 and T4's debugger part.  Settled: a new message, HCP65_DEBUG_COPIER, with
+the copier's process ID, which KernalInitCopier sends (KernalDebugCopier).  The emulator's debug port keeps it
+(CHCP65DebugPort::IsCopier, until a reset); while the copier runs the HCP65 looks at none of user mode's breakpoints
+or data watches, and the debug target's Step runs an instruction that enters it on through the whole of it to the
+kernel mode instruction after (CHCP65DebugTarget::Step, at most HCP65_DEBUG_COPIER_STEPS).  Stepping over and out of
+a call already went past it (its stack, at $03FF, is below a process's and the kernal's), so what it changes is a
+breakpoint or watch for any process at the copier's addresses, and stepping by instruction.  TestHCP65KernalLowDebug:
+lowbanks.exe with argument 8, through a debug server and client, with a user breakpoint for any process at the
+copier's code, stops first at the line marked in it (a call whose result goes into low banks across a bank's end),
+steps over it to the next line, then from KernalEnterUser steps an instruction at a time to the COP vector's stub
+with the copier's process ID: it never stops in the copier.  Without IsCopier it stops at $000400.  Not done: a data
+watch on a program's memory in a low bank doesn't see the copier write it (the copier writes it as its own bank 1).

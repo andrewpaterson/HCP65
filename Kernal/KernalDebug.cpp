@@ -71,6 +71,20 @@ void KernalDebugBank(uint8 uiPhysical)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The copier (KernalCopier.h) runs as uiProcess: a debugger leaves it
+// alone (no breakpoints, no data watches, no stepping into it).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugCopier(uint8 uiProcess)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_COPIER;
+	gsKernalDebugMessage.uiValue = uiProcess;
+	KernalDebugTell(&gsKernalDebugMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The driver szPath was put at uiAddress (uiSize bytes, relocated, not run
 // yet) for the board in uiSlot: a debugger can bind its breakpoints in it
 // before its constructors run.

@@ -990,7 +990,9 @@ uint8* CHCP65::MemoryAt(uint32 uiAddress, bool bKernel)
 //////////////////////////////////////////////////////////////////////////
 //
 // The MPU looks at the mode's breakpoints, and in user mode the running
-// process's too, and at the mode's data watches.
+// process's too, and at the mode's data watches.  The kernal's copier
+// (CHCP65DebugPort::IsCopier) isn't a process: none of user mode's are
+// looked at while it runs.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::UseModeBreakpoints(void)
@@ -998,6 +1000,12 @@ void CHCP65::UseModeBreakpoints(void)
 	if (mbKernel)
 	{
 		mcMPU.UseBreakpoints(&mcKernelBreakpoints);
+	}
+	else if (mcDebugPort.IsCopier(muiProcessID))
+	{
+		mcMPU.UseBreakpoints(NULL);
+		mcMPU.UseWatches(NULL);
+		return;
 	}
 	else
 	{

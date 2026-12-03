@@ -48,6 +48,8 @@ program's memory in low banks ([`KernalCopyToUser`], [`KernalCopyFromUser`], a f
 path) does it a run at a time through the bounce buffer, and the SD card is read into the bounce
 buffer first, as the SD Card Board's DMA can't reach a low bank either.  The copier runs only inside a
 call, never from an interrupt (no interrupt handler touches a program's memory), with interrupts on.
+It isn't a process: the kernel tells a debugger its process ID, and the debugger neither stops nor
+steps in it.
 Without a memory board in window 0 there are no low banks and no copier, and nothing changes.
 
 The Video Board's and the Sound Board's drivers read a program's images and samples where they are,

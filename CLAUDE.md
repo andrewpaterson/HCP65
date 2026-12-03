@@ -82,7 +82,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   `Tests/TestLibc65/TestLibc65` (as `ctest` does), else it can't find BaseLib.  TestHCP65Lib reads `Kicad/Computer`,
   the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy needs them linked
   at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|PS2|Shell|Console|Blitter|LCD|Video|NoMainMemory|
-  Exceptions|Large|Print|Files|LowBanks|Walk>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
+  Exceptions|Large|Print|Files|LowBanks|LowBoards|LowDebug|Walk>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp`).
 
 ## Rules for the code

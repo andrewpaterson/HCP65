@@ -117,6 +117,11 @@ emulator's sources are a library that both mains link.
   ends and each driver it loads, with `WDM` ([The Hardware](hardware.md#debugging-aids)).  While a debugger
   watches, a process started stops the run before its first instruction, and a driver loaded before any of its code
   runs, so the debugger can bind their breakpoints first.
+- The kernal's copier (which moves a program's memory in low banks, [Low banks](../memory.md#low-banks)) runs in
+  user mode as a process ID of its own, which the kernal tells the debug port of, but it isn't a process: no user
+  mode breakpoint or data watch stops in it, and a step that enters it runs the whole of it to the kernel mode
+  instruction after ([`CHCP65DebugTarget::Step`]), so stepping over or out of a kernal call that copies never stops
+  there (`LowBanksPlan.txt` C4).
 - Reset from the File menu goes through the debugger when there is one, so the debugger can tell its client.
 
 ## TestHCP65Lib

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "KernalDebug.h"
 #include "KernalDevices.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"
@@ -43,7 +44,8 @@ static uint8* KernalCopierAddress(uint16 uiOffset)
 // (guiKernalCopierBank, 0: there are no low banks, so no copier): its
 // code, the kernal's vectors (an interrupt's vector pull reads its first
 // byte from user mode's bank 0, as in a process), and its remap page,
-// which maps the bank as its bank 0.
+// which maps the bank as its bank 0.  A debugger is told its process ID
+// (KernalDebugCopier), as it isn't a process.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalInitCopier(void)
@@ -64,6 +66,7 @@ void KernalInitCopier(void)
 	memcpy(KernalCopierAddress(KERNAL_COPIER_CODE), puiCode, (size_t)(puiCodeEnd - puiCode));
 	memcpy(KernalCopierAddress(KERNAL_VECTORS & 0xFFFF), (const uint8*)KERNAL_VECTORS, KERNAL_VECTORS_SIZE);
 	puiPage[0] = guiKernalCopierBank;
+	KernalDebugCopier(KERNAL_COPIER_PROCESS_ID);
 }
 
 

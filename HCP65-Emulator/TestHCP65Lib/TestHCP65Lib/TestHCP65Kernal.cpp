@@ -34,6 +34,9 @@
 #include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Mainboard.h"
+#include "ThreadLib/SharedMemoryChannel.h"
+#include "EmulatorDebugLib/DebugServer.h"
+#include "EmulatorDebugLib/DebugClient.h"
 #include "TestLib/Assert.h"
 #include "HCP65KernalBuilder.h"
 #include "HCP65ExeBuilder.h"
@@ -130,6 +133,12 @@
 #define TEST_HCP65_LOW_UART_BYTES	200			//the test sends while it reads files into low banks (LOW_UART_BYTES).
 #define TEST_HCP65_IRQ_ENTRY		0x00FF14	//Start.asm's IrqStub, the native IRQ vector's (text.Stubs at $FF00).
 #define TEST_HCP65_COPIER_PROCESS	0xFB		//The kernal's copier's process ID (KERNAL_COPIER_PROCESS_ID, KernalCopier.h).
+#define TEST_HCP65_LOW_RUN_DEBUG	8			//lowbanks.exe's argument for TestHCP65KernalLowDebug (LOW_RUN_DEBUG), and
+#define TEST_HCP65_LOW_SOURCE		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.cpp"	//the lines it marks:
+#define TEST_HCP65_LOW_STEP_OVER	"TestHCP65KernalLowDebug steps over this line."
+#define TEST_HCP65_LOW_STEP_INTO	"TestHCP65KernalLowDebug steps into the copier here."
+#define TEST_HCP65_LOW_DEBUG_FILE	TEST_HCP65_OUTPUT _FS_ "lowbanks.debug"		//TestKernalPutExe's.
+#define TEST_HCP65_COPIER_CODE		0x000400	//Where the copier's code is in its own bank 0 (KERNAL_COPIER_CODE).
 #define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
 #define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
 #define TEST_HCP65_LOW_SAMPLES		0x1000		//Where it puts its samples in each of the Sound Board's RAMs, and how many
@@ -267,6 +276,7 @@ struct STestKernal
 	uint32				uiScreenImages;		//gasKernalScreenImages (KernalScreen.h), in MPU RAM.
 	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
 											//the process's registers.
+	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
 };
 
 
@@ -1090,6 +1100,8 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue(psKernal->cOS.GetSymbol("_gasKernalScreenImages", &psKernal->uiScreenImages));
 	psKernal->uiCopCall = 0;
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalCopCall", &psKernal->uiCopCall));
+	psKernal->uiEnterUser = 0;
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalEnterUser", &psKernal->uiEnterUser));
 	AssertTrue(psKernal->cOS.GetBuilder()->GetDebugInfo()->WriteFile(TEST_HCP65_KERNAL_DEBUG));
 	psKernal->cBoot.Release();
 	psKernal->cOS.Release();
@@ -3042,6 +3054,268 @@ void TestHCP65KernalLowBoards(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The line of szFile that has szText on it (from 1), 0 if none has.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalFindSourceLine(const char* szFile, const char* szText)
+{
+	FILE*	pFile;
+	char	szLine[1024];
+	uint32	uiLine;
+
+	pFile = fopen(szFile, "r");
+	if (!pFile)
+	{
+		return 0;
+	}
+	for (uiLine = 1; fgets(szLine, sizeof(szLine), pFile); uiLine++)
+	{
+		if (strstr(szLine, szText))
+		{
+			fclose(pFile);
+			return uiLine;
+		}
+	}
+	fclose(pFile);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the code of line uiLine of the program's file that ends with
+// szName starts (the first place, if it is in more than one), 0 if the
+// line table hasn't it.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalLineAddress(CAsm65LineTable* pcLines, const char* szName, uint32 uiLine)
+{
+	CArrayUint32	auiAddresses;
+	const char*		szFile;
+	size			ui;
+	size			uiLength;
+	uint32			uiAddress;
+
+	uiAddress = 0;
+	for (ui = 0; ui < pcLines->NumFiles(); ui++)
+	{
+		szFile = pcLines->GetFile(ui);
+		uiLength = strlen(szFile);
+		if ((uiLength >= strlen(szName)) && (strcmp(&szFile[uiLength - strlen(szName)], szName) == 0))
+		{
+			auiAddresses.Init();
+			if ((pcLines->FindLineAddresses(szFile, uiLine, &auiAddresses) == uiLine) && (auiAddresses.NumElements() > 0))
+			{
+				uiAddress = auiAddresses.GetValue(0);
+			}
+			auiAddresses.Kill();
+			break;
+		}
+	}
+	return uiAddress;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ticks the server and polls the client until it has stopped once more,
+// going on past the stops for a process started or a driver loaded.
+// False if it didn't stop.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
+{
+	size	uiStops;
+	int		i;
+
+	uiStops = pcClient->NumStops() + 1;
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		pcServer->Tick(TEST_HCP65_RUN_CYCLES);
+		pcClient->Poll(1);
+		if (pcClient->NumStops() < uiStops)
+		{
+			continue;
+		}
+		if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module))
+		{
+			return true;
+		}
+		uiStops = pcClient->NumStops() + 1;
+		pcClient->Continue();
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A debugger and the kernal's copier (Kernal/LowBanksPlan.txt C4 and T4's
+// last part): the kernal tells the emulator the copier's process ID
+// (HCP65_DEBUG_COPIER), which isn't a process.  lowbanks.exe, run with
+// argument 8 on the Large machine's boards through a debug server, as
+// the IDE runs a program, writes files from low banks (the copier runs)
+// with a user mode breakpoint for any process at the copier's code: it
+// doesn't stop there, but at the breakpoint on the line marked to be
+// stepped over, a call whose result is copied into low banks.  Stepping
+// over that line (as F10 does) stops at the next line, in the program.
+// Then, stopped in KernalEnterUser for the next copy, stepping an
+// instruction at a time goes from its RTI through the whole copier to the
+// kernal's COP vector, never stopping in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLowDebug(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65DebugTarget		cTarget;
+	CSharedMemoryChannel	cServerChannel;
+	CSharedMemoryChannel	cClientChannel;
+	CDebugServer			cServer;
+	CDebugClient			cClient;
+	CAsm65DebugInfo			cProgram;
+	CArrayUint32			auiRanges;
+	SDebugRange				asRanges[8];
+	SAsm65LineEntry*		psLine;
+	STestKernalStatus		sStatus;
+	uint32					uiStatus;
+	uint32					uiOverLine;
+	uint32					uiIntoLine;
+	uint32					uiOver;
+	uint32					uiInto;
+	uint32					uiEnterUser;
+	uint32					uiUser;
+	uint32					uiKernel;
+	uint32					uiProcess;
+	size					ui;
+	int						i;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_RUN_DEBUG, &uiStatus);
+	cProgram.Init();
+	AssertTrue(cProgram.ReadFile(TEST_HCP65_LOW_DEBUG_FILE));
+	uiOverLine = TestKernalFindSourceLine(TEST_HCP65_LOW_SOURCE, TEST_HCP65_LOW_STEP_OVER);
+	uiIntoLine = TestKernalFindSourceLine(TEST_HCP65_LOW_SOURCE, TEST_HCP65_LOW_STEP_INTO);
+	uiOver = TestKernalLineAddress(cProgram.GetLines(), "LowBanksTest.cpp", uiOverLine);
+	uiInto = TestKernalLineAddress(cProgram.GetLines(), "LowBanksTest.cpp", uiIntoLine);
+	uiEnterUser = psKernal->uiEnterUser;
+	AssertTrue((uiOver != 0) && (uiInto != 0) && (uiEnterUser != 0));
+	auiRanges.Init();
+	AssertTrue(cProgram.GetLines()->FindLineRanges(uiOver, &auiRanges));
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LOW_MACHINE))
+	{
+		auiRanges.Kill();
+		cProgram.Kill();
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+	cTarget.Init(&cHCP65);
+	cServerChannel.Init();
+	cClientChannel.Init();
+	AssertTrue(cServerChannel.Create("TestHCP65KernalLowDebug"));
+	AssertTrue(cClientChannel.Connect("TestHCP65KernalLowDebug"));
+	cServer.Init(&cServerChannel, &cTarget);
+	cClient.Init(&cClientChannel);
+	AssertTrue(cClient.Hello());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Start, cClient.GetStopReason());
+	AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
+	AssertTrue(cClient.FindBreakpointSpace("Kernel", &uiKernel));
+
+	//Past the copier's code (it runs for the files written from low banks before) to the line.
+	AssertTrue(cClient.AddBreakpoint(TEST_HCP65_COPIER_CODE, true, uiUser));
+	AssertTrue(cClient.AddBreakpoint(uiOver, true, uiUser));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertIntHex(uiOver, cClient.GetStopAddress());
+	uiProcess = cClient.GetStopProcess();
+	AssertTrue(uiProcess != TEST_HCP65_COPIER_PROCESS);
+	AssertTrue(cClient.RemoveBreakpoint(uiOver, uiUser));
+
+	//Over it: to the next line's code, in the program.
+	for (ui = 0; (ui < auiRanges.NumElements() / 2) && (ui < 8); ui++)
+	{
+		asRanges[ui].uiStart = auiRanges.GetValue(ui * 2);
+		asRanges[ui].uiEnd = auiRanges.GetValue(ui * 2 + 1);
+	}
+	AssertTrue(cClient.StepRange(asRanges, ui, true));
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Step, cClient.GetStopReason());
+	AssertInt(uiProcess, cClient.GetStopProcess());
+	AssertFalse(cHCP65.IsKernelMode());
+	psLine = cProgram.GetLines()->FindLine(cClient.GetStopAddress());
+	AssertTrue(psLine != NULL);
+	if (psLine)
+	{
+		AssertTrue(psLine->uiLine > uiOverLine);
+	}
+
+	//Into the next copy, an instruction at a time from KernalEnterUser: its RTI goes through the copier, to the COP
+	//vector's stub.
+	AssertTrue(cClient.AddBreakpoint(uiEnterUser, true, uiKernel));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertIntHex(uiEnterUser, cClient.GetStopAddress());
+	AssertTrue(cClient.RemoveBreakpoint(uiEnterUser, uiKernel));
+	for (i = 0; (i < 2000) && cHCP65.IsKernelMode() && (cHCP65.GetMPU()->GetProgramAddress() != TEST_HCP65_COP_ENTRY); i++)
+	{
+		AssertTrue(cClient.Step(1));
+		AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+		AssertInt(DS_Step, cClient.GetStopReason());
+	}
+	AssertTrue(cHCP65.IsKernelMode());
+	AssertIntHex(TEST_HCP65_COP_ENTRY, cHCP65.GetMPU()->GetProgramAddress());
+	AssertIntHex(TEST_HCP65_COPIER_PROCESS, cHCP65.GetProcessID());
+
+	//On to the end.
+	AssertTrue(cClient.RemoveBreakpoint(TEST_HCP65_COPIER_CODE, uiUser));
+	AssertTrue(cClient.Continue());
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		cServer.Tick(TEST_HCP65_RUN_CYCLES);
+		cClient.Poll(1);
+		if (cClient.IsStopped())
+		{
+			cClient.Continue();
+		}
+		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+
+	cClient.Kill();
+	cServer.Kill();
+	cClientChannel.Kill();
+	cServerChannel.Kill();
+	cTarget.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+	auiRanges.Kill();
+	cProgram.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the Print machine (the Large machine's boards) with szStartUp as
 // PrintCard.img's STARTUP.TXT, a printer on the UART Board's TTL port
 // writing to pfFile, until the start up program has exited.  The debug
@@ -4583,6 +4857,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("LowBoards"))
 		{
 			TestHCP65KernalLowBoards(&sKernal);
+		}
+		if (TestKernalRuns("LowDebug"))
+		{
+			TestHCP65KernalLowDebug(&sKernal);
 		}
 	}
 	sKernal.cOS.Kill();

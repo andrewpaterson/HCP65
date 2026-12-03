@@ -11,7 +11,9 @@
 //low banks again and again while the test sends it bytes on the UART's RS232 port, which interrupt the copier, and
 //reads those into low banks.  Run with argument 2 (on the Boards machine, with a Sound Board and a Graphics Board) it does the
 //same and then plays samples from them and draws an image from them scaled and mirrored.  Once that has exited, every
-//bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.
+//bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.  With argument
+//8 (TestHCP65KernalLowDebug, which steps over and into the calls marked for it) it ends after a call's result is
+//written into low banks.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +44,7 @@
 #define LOW_RUN_LOW			1			//The argument's bits: the run that takes low banks (else it runs itself with
 #define LOW_RUN_BOARDS		2			//this bit), and the Boards machine's boards are used too.
 #define LOW_RUN_NESTED		4			//The nested run.
+#define LOW_RUN_DEBUG		8			//TestHCP65KernalLowDebug's run: it ends once the call's result is in low banks.
 #define LOW_NESTED_BANKS	8			//The banks given back for the nested run to load into and take.
 #define LOW_NESTED_FILE		"\\LOWNEST.BIN"
 #define LOW_NESTED_FIRST	77			//Its block's pattern, from here.
@@ -462,7 +465,7 @@ static int LowInterrupts(uint8_t* puiRead)
 
 
 //The run with LOW_RUN_LOW: takes banks until low ones are given, then moves data in and out of them.
-static int LowBanks(bool bBoards)
+static int LowBanks(bool bBoards, bool bDebug)
 {
 	SKernalMemoryInfo	sInfo;
 	SKernalMemoryInfo*	psLowInfo;
@@ -548,9 +551,14 @@ static int LowBanks(bool bBoards)
 	//A call's result written into low banks, across a bank's end (KernalCopyToUser).
 	psLowInfo = (SKernalMemoryInfo*)(BankEnd(puiRead, 2) - 3);
 	memset(psLowInfo, 0xEE, sizeof(SKernalMemoryInfo));
-	CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);		//TestHCP65KernalLowDebug steps over this line.
 	CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
 	CHECK(memcmp(psLowInfo, &sInfo, sizeof(SKernalMemoryInfo)) == 0);
+	if (bDebug)
+	{
+		CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);	//TestHCP65KernalLowDebug steps into the copier here.
+		return 0;
+	}
 
 	iLine = LowScreen(puiNear, puiBlock);
 	if ((iLine == 0) && bBoards)
@@ -601,5 +609,5 @@ int main(void)
 	{
 		return LowNested();
 	}
-	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0) : RunLowBanks(uiArgument);
+	return (uiArgument & LOW_RUN_LOW) ? LowBanks((uiArgument & LOW_RUN_BOARDS) != 0, (uiArgument & LOW_RUN_DEBUG) != 0) : RunLowBanks(uiArgument);
 }

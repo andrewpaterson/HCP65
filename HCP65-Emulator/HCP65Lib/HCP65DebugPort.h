@@ -40,7 +40,9 @@ typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
 //that drops drivers is one (TakeDriversCleared).  A process that failed a check (the kernal's break call) is kept for
 //TakeBreak while watched, and stops the Run where the kernal tells of it, before the process ends.  Once a process has
 //ended and none is left running (the start up program, and all it ran, are done) it has finished (HasFinished), until
-//one starts again; an emulator closes then if it was told to (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).
+//one starts again; an emulator closes then if it was told to (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).  It keeps
+//the process ID the kernal's copier runs as (HCP65_DEBUG_COPIER, until the next reset), which isn't a process: the
+//HCP65 gives it no breakpoints or data watches, and the debug target steps through it whole (IsCopier).
 class CHCP65DebugPort
 {
 protected:
@@ -57,6 +59,7 @@ protected:
 	uint32						muiBreakAddress;
 	bool						mbFinished;			//Every process that ran has ended, the last with miFinishedExitCode.
 	int							miFinishedExitCode;
+	uint8						muiCopierProcess;	//The copier's process ID, 0 if the kernal hasn't told of one.
 
 public:
 	void				Init(CHCP65* pcHCP65);
@@ -75,6 +78,7 @@ public:
 	bool				TakeDriversCleared(void);
 	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
 	bool				HasFinished(int* piExitCode) const;
+	bool				IsCopier(uint8 uiProcess) const;
 
 protected:
 	void				TellProcess(SHCP65DebugMessage* psMessage);

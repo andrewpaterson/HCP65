@@ -10,6 +10,8 @@
 //process's memory from under it).
 #define HCP65_DEBUG_REGISTER_PROCESS	DW65C816R_NumRegisters
 #define HCP65_DEBUG_NUM_REGISTERS		(DW65C816R_NumRegisters + 1)
+#define HCP65_DEBUG_COPIER_STEPS		0x20000		//The most a step runs of the kernal's copier: more than an mvn of 32KB, a
+														//byte an instruction, takes.
 
 
 //The HCP65 as a CDebugServer sees it: its W65C816 and the memory map it sees now.  Run's budget is CPU cycles,
