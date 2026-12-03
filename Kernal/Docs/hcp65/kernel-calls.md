@@ -131,7 +131,7 @@ take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is 
 | `KernalFileLoad(path, dest, maxSize)` | Reads the file to `dest`, up to `maxSize` bytes.  `KERNAL_RESULT_SUCCESS` if it read the whole file. |
 | `KernalFileRead(path, offset, dest, size)` | Reads `#!text size` bytes of the file from `offset`.  `KERNAL_RESULT_BAD_FILE` if the file hasn't them all. |
 | `KernalFileWrite(path, source, size)` | Writes the file whole: made if it isn't there, emptied first if it is. |
-| `KernalFileDelete(path)` | Deletes the file. |
+| `KernalFileDelete(path)` | Deletes the file.  `KERNAL_RESULT_NOT_FOUND` if there is none, `KERNAL_RESULT_BAD_FILE` if it is a directory. |
 | `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size and attributes (`KERNAL_FILE_*`).  `KERNAL_RESULT_END` after the last. |
 | `KernalMakeDirectory(path)` | Makes the directory. |
 
@@ -153,18 +153,18 @@ under the kernel ([C library](../compiler/libc65.md)).
 | `KernalFileClose(handle)` | Writes what is waiting and closes it. |
 | `KernalFileReadHandle(handle, dest, length, &done)` | Reads up to `length` bytes from the position; `done` is how many there were (0 at the end). |
 | `KernalFileWriteHandle(handle, source, length, &done)` | Writes `length` bytes at the position (at the end with `KERNAL_FILE_APPEND`), making the file longer if it goes past its end. |
-| `KernalFileSeek(handle, offset, origin)` | Moves the position to `offset` from `KERNAL_SEEK_SET` (the start), `KERNAL_SEEK_CURRENT` or `KERNAL_SEEK_END`; the offset may be negative from the last two.  A position past the end is refused. |
+| `KernalFileSeek(handle, offset, origin)` | Moves the position to `offset` from `KERNAL_SEEK_SET` (the start), `KERNAL_SEEK_CURRENT` or `KERNAL_SEEK_END`; the offset may be negative from the last two.  A position before the start is refused; one past the end is kept, and the next write fills the gap with zeros first (a read there reads nothing), as C's files do. |
 | `KernalFileTell(handle, &position)` | The position. |
 | `KernalFileGetSize(handle, &size)` | The file's size. |
 | `KernalFileTruncate(handle, size)` | Makes the file `#!text size` bytes: cut, or made longer with zeros.  The position stays. |
 | `KernalFileFlush(handle)` | Writes what is waiting to the card. |
 | `KernalFileRename(old, new)` | Renames or moves a file or directory. |
-| `KernalRemoveDirectory(path)` | Removes an empty directory (`KERNAL_RESULT_NOT_EMPTY` if it isn't). |
+| `KernalRemoveDirectory(path)` | Removes an empty directory (`KERNAL_RESULT_NOT_EMPTY` if it isn't, `KERNAL_RESULT_NOT_FOUND` if there is none, `KERNAL_RESULT_BAD_FILE` if it is a file). |
 | `KernalFileTouch(path)` | Makes an empty file, or empties the one there. |
 | `KernalFileFind(path, &found, &size)` | Whether `path` is a file or a directory (`KERNAL_FIND_FILE`, `KERNAL_FIND_DIRECTORY` or `KERNAL_FIND_NONE`), and a file's size.  `\` is the root directory. |
 | `KernalProgramPath(dest, size)` | The path the program was run from, `\FILETEST\FILETEST.EXE`: Libc65 starts a program's current directory at its folder. |
 
-The kernel has 32 file handles for all the programs together, and a handle is only good in the
+The kernel has 64 file handles for all the programs together, and a handle is only good in the
 program that opened it.  Each open file has its cluster's buffer (4KB on a 512MB card, 16KB on a
 32GB one) in the kernel's main memory, not its own 64KB heap.  When a program ends, the kernel
 closes the files it left open.

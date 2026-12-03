@@ -119,6 +119,7 @@
 #define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.
 #define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
 #define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
+#define TEST_HCP65_FILES_UNCLOSED	"\\FILETEST\\Output\\Unclosed.txt"	//Libc65 writes a FILE's buffer when the program ends.
 #define TEST_HCP65_FILES_SAVED		TEST_HCP65_OUTPUT _FS_ "FilesSaved.img"	//CHCP65SDCard::SaveCard's copy, deleted once compared.
 #define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
 #define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
@@ -2799,6 +2800,16 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 			}
 		}
 		AssertTrue(bSame);
+		free(pvKept);
+	}
+
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_UNCLOSED, &pvKept, &uiKept));
+	AssertSize(19, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("Written at the end\n", pvKept, 19);
 		free(pvKept);
 	}
 }

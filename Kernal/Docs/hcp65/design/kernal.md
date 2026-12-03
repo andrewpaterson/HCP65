@@ -209,13 +209,18 @@ Claude's choice on 2026-10-31; the user hasn't ruled on it.
 
 The file calls (`COP 16`, [`KernalCallFile`] in [`Kernal/KernalFiles.cpp`]) let a program open files by handle,
 as Libc65's `host.h` and so BaseLib's files need them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).  The kernal
-has 32 slots for all processes; a handle is a slot plus one and names the process that opened it, and
-[`KernalCloseFiles`] closes a process's when it ends.  Each open file is a [`CFatFile`] with its cluster's buffer
-straight after it in one block from the main memory heap ([`KernalMainMalloc`]), given to the file with
+has 64 slots for all processes (BaseLib's tests have up to 48 files open at once; 32 were too few, T8); a handle is
+a slot plus one and names the process that opened it, and [`KernalCloseFiles`] closes a process's when it ends.
+Each open file is a [`CFatFile`] with its cluster's buffer straight after it in one block from the main memory heap
+([`KernalMainMalloc`]), given to the file with
 [`CFatFile::SetCache`] so the FAT code doesn't allocate it: a 32GB card's clusters are 16KB, a quarter of the
 kernal's 64KB heap (the user, 2026-12-03).  Reads go straight into the process's memory
 ([`KernalReadToUser`]); writes come from it a bank at a time.  [`CFatVolume::RemoveDirectory`] is new for the
 calls, in C++ beside the volume's assembly.
+
+[`CFatFile::Seek`] can't go past a file's end, and C's files can (BaseLib's tests do).  A seek past the end keeps
+the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
+read there reads nothing, and the next write fills the gap with zeros first (TestBaseLibOnHCP65Plan.txt T8).
 
 A process's start directory is its executable's folder (the user, 2026-12-03); the kernal has no current
 directory, only [`KernalProgramPath`]'s answer, and Libc65 keeps the directory and resolves relative paths.
@@ -326,8 +331,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
 ## Not done
 
-- An open file can't seek past its end (C allows it; the gap would be zeros).  The same file open twice is two
-  [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the other's writes.
+- The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
+  other's writes.
 - [`KernalFileSize`] and the other path calls (`COP 4`, `5` and `11`) don't close a file whose open failed part way.
 
 - When [`CChunkFile::ReadOpen`] succeeds part way, or the object's chunks fail to read, [`KernalLoadExecutable`]

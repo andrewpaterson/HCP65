@@ -150,8 +150,9 @@ extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall);
 //kernal closes the program's files when it ends.  Paths are full FAT paths ("\\TESTBASE\\Output\\A.txt"); Libc65's
 //host.h joins relative ones to the program's folder.  Files are at most 4GB (FAT's), and offsets 32 bit.  At most
 //KERNAL_MAX_OPEN_FILES are open at once among all the programs: each is a CFatFile and its cluster's buffer in the
-//kernal's main memory heap (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
-#define KERNAL_MAX_OPEN_FILES		32
+//kernal's main memory heap (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).  TestBaseLib has up to 48 open at once
+//(T8).
+#define KERNAL_MAX_OPEN_FILES		64
 
 #define KERNAL_FILE_READ			0x01		//KernalFileOpen's modes (Libc65's host.h's HOST_*).
 #define KERNAL_FILE_WRITE			0x02

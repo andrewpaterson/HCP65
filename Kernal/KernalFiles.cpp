@@ -16,6 +16,8 @@ struct SKernalOpenFile
 	CFatFile*	pcFile;			//NULL while the slot is free.
 	uint8		uiProcess;
 	bool		bAppend;		//KERNAL_FILE_APPEND: each write goes at the end.
+	uint32		uiPastEnd;		//Where a seek past the end put the position, 0 if it didn't: pcFile stays at its end,
+							//and the next write fills the gap with zeros first (as C's files do).
 };
 
 
@@ -131,6 +133,7 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 	psFile->pcFile = pcFile;
 	psFile->uiProcess = KernalCurrentProcess();
 	psFile->bAppend = (uiMode & KERNAL_FILE_APPEND) != 0;
+	psFile->uiPastEnd = 0;
 	*puiHandle = (uint16)(psFile - gasKernalFiles + 1);
 	return KERNAL_RESULT_SUCCESS;
 }
@@ -138,16 +141,78 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Up to uiLength bytes of pcFile, from where it is, to the running
+// Lengthens pcFile with zeros to uiSize bytes, leaving it at its end.
+//
+//////////////////////////////////////////////////////////////////////////
+static EFatCode KernalFillZeros(CFatFile* pcFile, uint32 uiSize)
+{
+	uint32		uiChunk;
+	EFatCode	eResult;
+
+	eResult = pcFile->Seek(0, FAT_SEEK_END);
+	while ((eResult == FAT_SUCCESS) && (pcFile->Size() < uiSize))
+	{
+		uiChunk = uiSize - pcFile->Size();
+		uiChunk = (uiChunk < KERNAL_FILE_ZEROS) ? uiChunk : KERNAL_FILE_ZEROS;
+		eResult = pcFile->Write(gauiKernalZeros, uiChunk);
+	}
+	return eResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psFile's position: past its end if a seek put it there.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 KernalTellFile(SKernalOpenFile* psFile)
+{
+	return psFile->uiPastEnd ? psFile->uiPastEnd : psFile->pcFile->Tell();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts psFile's position at uiPosition: past its end, in uiPastEnd with
+// the file at its end.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalPlaceFile(SKernalOpenFile* psFile, uint32 uiPosition)
+{
+	CFatFile*	pcFile;
+
+	pcFile = psFile->pcFile;
+	if (uiPosition > pcFile->Size())
+	{
+		psFile->uiPastEnd = uiPosition;
+		uiPosition = pcFile->Size();
+	}
+	else
+	{
+		psFile->uiPastEnd = 0;
+	}
+	return (pcFile->Seek(uiPosition, FAT_SEEK_START) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to uiLength bytes of psFile, from where it is, to the running
 // process's memory at uiAddress; how many (fewer at the file's end) in
 // *puiDone.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalReadFile(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength, uint32* puiDone)
+static uint16 KernalReadFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 uiLength, uint32* puiDone)
 {
-	uint32	uiLeft;
+	CFatFile*	pcFile;
+	uint32		uiLeft;
 
 	*puiDone = 0;
+	if (psFile->uiPastEnd)
+	{
+		return KERNAL_RESULT_SUCCESS;
+	}
+	pcFile = psFile->pcFile;
 	uiLeft = pcFile->Size() - pcFile->Tell();
 	uiLength = (uiLength < uiLeft) ? uiLength : uiLeft;
 	if (uiLength == 0)
@@ -180,9 +245,21 @@ static uint16 KernalWriteFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 
 	{
 		return KERNAL_RESULT_BAD_FILE;
 	}
-	if (psFile->bAppend && (psFile->pcFile->Seek(0, FAT_SEEK_END) != FAT_SUCCESS))
+	if (psFile->bAppend)
 	{
-		return KERNAL_RESULT_BAD_FILE;
+		psFile->uiPastEnd = 0;
+		if (psFile->pcFile->Seek(0, FAT_SEEK_END) != FAT_SUCCESS)
+		{
+			return KERNAL_RESULT_BAD_FILE;
+		}
+	}
+	if (psFile->uiPastEnd && (uiLength > 0))
+	{
+		if (KernalFillZeros(psFile->pcFile, psFile->uiPastEnd) != FAT_SUCCESS)
+		{
+			return KERNAL_RESULT_BAD_FILE;
+		}
+		psFile->uiPastEnd = 0;
 	}
 	while (uiLength > 0)
 	{
@@ -206,55 +283,57 @@ static uint16 KernalWriteFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Moves pcFile to uiOffset from uiOrigin (KERNAL_SEEK_*; signed but for
-// KERNAL_SEEK_SET).  Not past the end.
+// Moves psFile to uiOffset from uiOrigin (KERNAL_SEEK_*; signed but for
+// KERNAL_SEEK_SET).  Past the end, the position is kept in uiPastEnd and
+// the file stays at its end.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalSeekFile(CFatFile* pcFile, uint32 uiOffset, uint32 uiOrigin)
+static uint16 KernalSeekFile(SKernalOpenFile* psFile, uint32 uiOffset, uint32 uiOrigin)
 {
-	uint32	uiPosition;
+	uint32		uiBase;
 
 	if (uiOrigin == KERNAL_SEEK_SET)
 	{
-		uiPosition = uiOffset;
+		return KernalPlaceFile(psFile, uiOffset);
 	}
 	else if (uiOrigin == KERNAL_SEEK_CURRENT)
 	{
-		uiPosition = pcFile->Tell() + uiOffset;
+		uiBase = KernalTellFile(psFile);
 	}
 	else if (uiOrigin == KERNAL_SEEK_END)
 	{
-		uiPosition = pcFile->Size() + uiOffset;
+		uiBase = psFile->pcFile->Size();
 	}
 	else
 	{
 		return KERNAL_RESULT_BAD_FILE;
 	}
-	if (uiPosition > pcFile->Size())
+	if (((int32)uiOffset < 0) && ((uint32)-(int32)uiOffset > uiBase))
 	{
-		return KERNAL_RESULT_BAD_FILE;
+		return KERNAL_RESULT_BAD_FILE;		//Before the start.
 	}
-	return (pcFile->Seek(uiPosition, FAT_SEEK_START) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+	return KernalPlaceFile(psFile, uiBase + uiOffset);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Makes pcFile uiSize bytes: cut, or lengthened with zeros.  The position
-// stays, unless it was past the new end (then it is the end).
+// Makes psFile uiSize bytes: cut, or lengthened with zeros.  The position
+// stays, past the new end too.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalTruncateFile(CFatFile* pcFile, uint32 uiSize)
+static uint16 KernalTruncateFile(SKernalOpenFile* psFile, uint32 uiSize)
 {
+	CFatFile*	pcFile;
 	uint32		uiPosition;
-	uint32		uiChunk;
 	EFatCode	eResult;
 
+	pcFile = psFile->pcFile;
 	if (!(pcFile->GetAccessFlags() & FAT_FILE_ACCESS_WRITE))
 	{
 		return KERNAL_RESULT_BAD_FILE;
 	}
-	uiPosition = pcFile->Tell();
+	uiPosition = KernalTellFile(psFile);
 	if (uiSize < pcFile->Size())
 	{
 		eResult = pcFile->Seek(uiSize, FAT_SEEK_START);
@@ -265,20 +344,13 @@ static uint16 KernalTruncateFile(CFatFile* pcFile, uint32 uiSize)
 	}
 	else
 	{
-		eResult = pcFile->Seek(0, FAT_SEEK_END);
-		while ((eResult == FAT_SUCCESS) && (pcFile->Size() < uiSize))
-		{
-			uiChunk = uiSize - pcFile->Size();
-			uiChunk = (uiChunk < KERNAL_FILE_ZEROS) ? uiChunk : KERNAL_FILE_ZEROS;
-			eResult = pcFile->Write(gauiKernalZeros, uiChunk);
-		}
+		eResult = KernalFillZeros(pcFile, uiSize);
 	}
 	if (eResult != FAT_SUCCESS)
 	{
 		return KERNAL_RESULT_BAD_FILE;
 	}
-	uiPosition = (uiPosition < pcFile->Size()) ? uiPosition : pcFile->Size();
-	return (pcFile->Seek(uiPosition, FAT_SEEK_START) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+	return KernalPlaceFile(psFile, uiPosition);
 }
 
 
@@ -357,16 +429,16 @@ static uint16 KernalHandleCall(SKernalFileCall* psCall)
 		return KernalCloseFile(psFile);
 
 	case KERNAL_FILE_CALL_READ:
-		return KernalReadFile(psFile->pcFile, psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
+		return KernalReadFile(psFile, psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
 
 	case KERNAL_FILE_CALL_WRITE:
 		return KernalWriteFile(psFile, psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
 
 	case KERNAL_FILE_CALL_SEEK:
-		return KernalSeekFile(psFile->pcFile, psCall->uiOffset, psCall->uiLength);
+		return KernalSeekFile(psFile, psCall->uiOffset, psCall->uiLength);
 
 	case KERNAL_FILE_CALL_TELL:
-		psCall->uiResult = psFile->pcFile->Tell();
+		psCall->uiResult = KernalTellFile(psFile);
 		return KERNAL_RESULT_SUCCESS;
 
 	case KERNAL_FILE_CALL_SIZE:
@@ -374,7 +446,7 @@ static uint16 KernalHandleCall(SKernalFileCall* psCall)
 		return KERNAL_RESULT_SUCCESS;
 
 	case KERNAL_FILE_CALL_TRUNCATE:
-		return KernalTruncateFile(psFile->pcFile, psCall->uiOffset);
+		return KernalTruncateFile(psFile, psCall->uiOffset);
 
 	case KERNAL_FILE_CALL_FLUSH:
 		return (psFile->pcFile->Flush() == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
@@ -426,6 +498,10 @@ static uint16 KernalPathCall(SKernalFileCall* psCall)
 		if (eResult == FAT_DIRECTORY_NOT_EMPTY)
 		{
 			return KERNAL_RESULT_NOT_EMPTY;
+		}
+		if (eResult == FAT_NOT_A_DIRECTORY)
+		{
+			return KERNAL_RESULT_BAD_FILE;
 		}
 		return (eResult == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_NOT_FOUND;
 

@@ -19,10 +19,15 @@
 
 struct FILE
 {
-	int		iKind;		//FILE_CONSOLE, FILE_HOST or FILE_CLOSED.
-	int		iHandle;	//The host's handle.
-	int		iError;
-	int		iEnd;
+	int			iKind;		//FILE_CONSOLE, FILE_HOST or FILE_CLOSED.
+	int			iHandle;	//The host's handle.
+	int			iError;
+	int			iEnd;
+#if defined(__W65C816__)
+	FILE*		pcNext;		//The open host files, gpcFiles's list.
+	char*		pcBuffer;	//Under the kernal, what was written and isn't in the file yet (NULL before the first write).
+	uint16_t	uiBuffered;
+#endif // __W65C816__
 };
 
 
@@ -114,14 +119,59 @@ static uint32_t KernalConsoleCall(uint16_t uiCall, uint16_t uiHandle, void* pv, 
 #endif // __W65C816__
 
 
+#if defined(__W65C816__)
+//Under the kernal a file is written STDIO_FILE_BUFFER_SIZE bytes at a time, not a call (COP 16) for each fwrite: a
+//byte written with fputc was a call of its own (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T8).  What is buffered is
+//written before the file is read, sought, told, flushed or closed, and when the program ends (__StdioFlush).  The
+//65 suites' host is called for each, as before.
+#define STDIO_FILE_BUFFER_SIZE		512
+
+static FILE*	gpcFiles;
+
+
+static bool FileFlushBuffer(FILE* pcFile)
+{
+	uint16_t	uiBuffered;
+
+	uiBuffered = pcFile->uiBuffered;
+	if (uiBuffered == 0)
+	{
+		return true;
+	}
+	pcFile->uiBuffered = 0;
+	if (HostWrite(pcFile->iHandle, pcFile->pcBuffer, uiBuffered) != uiBuffered)
+	{
+		pcFile->iError = 1;
+		return false;
+	}
+	return true;
+}
+#endif // __W65C816__
+
+
 //The line written so far, to the kernal's console (nothing elsewhere).
-extern "C" void __StdioFlush(void) noexcept
+static void KernalLineFlush(void)
 {
 #if defined(__W65C816__)
 	if (guiKernalLine > 0)
 	{
 		KernalConsoleCall(STDIO_DEVICE_CALL_WRITE, STDIO_STANDARD_OUTPUT, gacKernalLine, guiKernalLine, 0);
 		guiKernalLine = 0;
+	}
+#endif // __W65C816__
+}
+
+
+//What is waiting to be written when the program ends: the kernal console's line and the files' buffers.
+extern "C" void __StdioFlush(void) noexcept
+{
+#if defined(__W65C816__)
+	FILE*	pcFile;
+
+	KernalLineFlush();
+	for (pcFile = gpcFiles; pcFile; pcFile = pcFile->pcNext)
+	{
+		FileFlushBuffer(pcFile);
 	}
 #endif // __W65C816__
 }
@@ -135,7 +185,7 @@ static void ConsoleWrite(char c)
 		gacKernalLine[guiKernalLine++] = c;
 		if ((c == '\n') || (guiKernalLine == STDIO_KERNAL_LINE_SIZE))
 		{
-			__StdioFlush();
+			KernalLineFlush();
 		}
 		return;
 	}
@@ -152,7 +202,7 @@ static uint32_t ConsoleRead(char* pc, uint32_t uiBytes)
 #if defined(__W65C816__)
 	if (IsKernalConsole())
 	{
-		__StdioFlush();
+		KernalLineFlush();
 		do
 		{
 			i = KernalConsoleCall(STDIO_DEVICE_CALL_READ, STDIO_STANDARD_INPUT, pc, uiBytes, 0);
@@ -259,6 +309,12 @@ FILE* fopen(const char* szName, const char* szMode) noexcept
 	pcFile->iHandle = iHandle;
 	pcFile->iError = 0;
 	pcFile->iEnd = 0;
+#if defined(__W65C816__)
+	pcFile->pcBuffer = NULL;
+	pcFile->uiBuffered = 0;
+	pcFile->pcNext = gpcFiles;
+	gpcFiles = pcFile;
+#endif // __W65C816__
 	return pcFile;
 }
 
@@ -271,7 +327,28 @@ int fclose(FILE* pcFile) noexcept
 	{
 		return EOF;
 	}
-	iResult = HostClose(pcFile->iHandle) ? 0 : EOF;
+	iResult = 0;
+#if defined(__W65C816__)
+	FILE**	ppcFile;
+
+	if (!FileFlushBuffer(pcFile))
+	{
+		iResult = EOF;
+	}
+	free(pcFile->pcBuffer);
+	for (ppcFile = &gpcFiles; *ppcFile; ppcFile = &(*ppcFile)->pcNext)
+	{
+		if (*ppcFile == pcFile)
+		{
+			*ppcFile = pcFile->pcNext;
+			break;
+		}
+	}
+#endif // __W65C816__
+	if (!HostClose(pcFile->iHandle))
+	{
+		iResult = EOF;
+	}
 	pcFile->iKind = FILE_CLOSED;
 	free(pcFile);
 	return iResult;
@@ -296,6 +373,12 @@ static uint32_t FileRead(void* pv, uint32_t uiSize, uint32_t uiCount, FILE* pcFi
 	}
 	else
 	{
+#if defined(__W65C816__)
+		if (!FileFlushBuffer(pcFile))
+		{
+			return 0;
+		}
+#endif // __W65C816__
 		uiRead = HostRead(pcFile->iHandle, pv, uiBytes);
 	}
 	if (uiRead < uiBytes)
@@ -304,6 +387,37 @@ static uint32_t FileRead(void* pv, uint32_t uiSize, uint32_t uiCount, FILE* pcFi
 	}
 	return uiRead / uiSize;
 }
+
+
+#if defined(__W65C816__)
+//uiBytes of pc into pcFile's buffer, the buffer written when it is full; as many as it is, written straight to the
+//file.  How many were taken.
+static uint32_t FileWriteBuffered(FILE* pcFile, const char* pc, uint32_t uiBytes)
+{
+	if (!pcFile->pcBuffer)
+	{
+		pcFile->pcBuffer = (char*)malloc(STDIO_FILE_BUFFER_SIZE);
+		if (!pcFile->pcBuffer)
+		{
+			return (uint32_t)HostWrite(pcFile->iHandle, pc, uiBytes);
+		}
+	}
+	if (pcFile->uiBuffered + uiBytes > STDIO_FILE_BUFFER_SIZE)
+	{
+		if (!FileFlushBuffer(pcFile))
+		{
+			return 0;
+		}
+		if (uiBytes >= STDIO_FILE_BUFFER_SIZE)
+		{
+			return (uint32_t)HostWrite(pcFile->iHandle, pc, uiBytes);
+		}
+	}
+	memcpy(&pcFile->pcBuffer[pcFile->uiBuffered], pc, (size_t)uiBytes);
+	pcFile->uiBuffered = (uint16_t)(pcFile->uiBuffered + uiBytes);
+	return uiBytes;
+}
+#endif // __W65C816__
 
 
 //fwrite's work, as FileRead is fread's.
@@ -329,6 +443,12 @@ static uint32_t FileWrite(const void* pv, uint32_t uiSize, uint32_t uiCount, FIL
 	}
 	if (pcFile->iKind == FILE_HOST)
 	{
+#if defined(__W65C816__)
+		if (IsKernalConsole())
+		{
+			return FileWriteBuffered(pcFile, (const char*)pv, uiBytes) / uiSize;
+		}
+#endif // __W65C816__
 		return HostWrite(pcFile->iHandle, pv, uiBytes) / uiSize;
 	}
 	return 0;
@@ -368,6 +488,12 @@ int fseek(FILE* pcFile, long iOffset, int iOrigin) noexcept
 		return -1;
 	}
 	pcFile->iEnd = 0;
+#if defined(__W65C816__)
+	if (!FileFlushBuffer(pcFile))
+	{
+		return -1;
+	}
+#endif // __W65C816__
 	return HostSeek(pcFile->iHandle, iOffset, iOrigin) ? 0 : -1;
 }
 
@@ -378,6 +504,12 @@ long ftell(FILE* pcFile) noexcept
 	{
 		return -1;
 	}
+#if defined(__W65C816__)
+	if (!FileFlushBuffer(pcFile))
+	{
+		return -1;
+	}
+#endif // __W65C816__
 	return (long)HostTell(pcFile->iHandle);
 }
 
@@ -386,11 +518,21 @@ int fflush(FILE* pcFile) noexcept
 {
 	if (pcFile && (pcFile->iKind == FILE_HOST))
 	{
+#if defined(__W65C816__)
+		if (!FileFlushBuffer(pcFile))
+		{
+			return EOF;
+		}
+#endif // __W65C816__
 		return HostFlush(pcFile->iHandle) ? 0 : EOF;
 	}
-	if ((pcFile == NULL) || (pcFile->iKind == FILE_CONSOLE))
+	if (pcFile == NULL)
 	{
 		__StdioFlush();
+	}
+	else if (pcFile->iKind == FILE_CONSOLE)
+	{
+		KernalLineFlush();
 	}
 	return 0;
 }

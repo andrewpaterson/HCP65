@@ -139,6 +139,7 @@ uint16 KernalCallSystem(uint32 uiAddress)
 	SKernalSystemCall	sCall;
 	char*				szPath;
 	uint16				uiResult;
+	EFatCode			eResult;
 
 	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalSystemCall)))
 	{
@@ -162,7 +163,19 @@ uint16 KernalCallSystem(uint32 uiAddress)
 		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_FILE_DELETE:
-		uiResult = (gcKernalVolume.Delete(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_NOT_FOUND;
+		eResult = gcKernalVolume.Delete(szPath);
+		if (eResult == FAT_SUCCESS)
+		{
+			uiResult = KERNAL_RESULT_SUCCESS;
+		}
+		else if (eResult == FAT_NOT_A_FILE)
+		{
+			uiResult = KERNAL_RESULT_BAD_FILE;		//A directory: KernalRemoveDirectory removes it.
+		}
+		else
+		{
+			uiResult = KERNAL_RESULT_NOT_FOUND;
+		}
 		gcKernalVolume.Flush();
 		return uiResult;
 

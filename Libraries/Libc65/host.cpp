@@ -65,6 +65,7 @@
 #define HOST_SYSTEM_CALL_FILE_DELETE	2
 #define HOST_SYSTEM_CALL_MAKE_DIRECTORY	3
 #define HOST_KERNAL_SUCCESS				0
+#define HOST_KERNAL_NOT_FOUND			1
 #define HOST_KERNAL_FIND_FILE			1
 #define HOST_KERNAL_FIND_DIRECTORY		2
 #define HOST_KERNAL_NAME_LENGTH			256
@@ -304,6 +305,7 @@ static bool KernalRemoveTree(char* szKernalPath)
 	uint32_t			uiLength;
 	uint32_t			uiName;
 	bool				bRemoved;
+	uint16_t			uiResult;
 
 	uiLength = (uint32_t)strlen(szKernalPath);
 	for (;;)
@@ -342,7 +344,8 @@ static bool KernalRemoveTree(char* szKernalPath)
 	}
 	memset(&sFileCall, 0, sizeof(SHostFileCall));
 	sFileCall.uiPath = (uint32_t)szKernalPath;
-	return KernalFileCall(&sFileCall, HOST_FILE_CALL_REMOVE_DIRECTORY, 0) == HOST_KERNAL_SUCCESS;
+	uiResult = KernalFileCall(&sFileCall, HOST_FILE_CALL_REMOVE_DIRECTORY, 0);
+	return (uiResult == HOST_KERNAL_SUCCESS) || (uiResult == HOST_KERNAL_NOT_FOUND);		//Not there is already removed.
 }
 
 
@@ -554,9 +557,13 @@ int HostFlush(int iHandle) noexcept
 int HostDelete(const char* szPath) noexcept
 {
 #if defined(__W65C816__)
+	uint16_t	uiResult;
+
 	if (IsKernal())
 	{
-		return (KernalSystemCall(HOST_SYSTEM_CALL_FILE_DELETE, szPath, 0, NULL) == HOST_KERNAL_SUCCESS) ? 1 : 0;
+		//A file that isn't there is already deleted, as the simulators' host (CFileUtil::Delete) has it.
+		uiResult = KernalSystemCall(HOST_SYSTEM_CALL_FILE_DELETE, szPath, 0, NULL);
+		return ((uiResult == HOST_KERNAL_SUCCESS) || (uiResult == HOST_KERNAL_NOT_FOUND)) ? 1 : 0;
 	}
 #endif
 	return (int)PathCommand(HOST_DELETE, szPath);

@@ -71,7 +71,15 @@ to the kernal with its `\`.  A program's current directory is the folder it was 
 (`/TESTBASE` for `\TESTBASE\TESTBASE.EXE`), which a relative path starts from; `.` and `..` are
 resolved before the kernal sees the path.  [`HostRemoveDir`] removes a directory with what it holds,
 a file and a directory at a time, but not the program's own folder or one it is in, as the host
-device won't either.  [`HostMakeDir`] makes one directory, not its parents.
+device won't either.  [`HostMakeDir`] makes one directory, not its parents.  [`HostDelete`] of a file
+that isn't there succeeds, and so does [`HostRemoveDir`] of a directory that isn't, as BaseLib's
+[`CFileUtil::Delete`] and [`CFileUtil::RemoveDir`] do on the host.
+
+Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time: what [`fwrite`],
+[`fputc`] and [`fprintf`] give it waits in a buffer, which is written to the file when it is full,
+before the file is read, sought, told, flushed or closed, and when the program ends.  A byte written
+with [`fputc`] was a kernal call of its own.  `host.h`'s calls aren't buffered, nor is a file on an
+emulator.
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and [`strtod`]
 is within an ulp or so.
 

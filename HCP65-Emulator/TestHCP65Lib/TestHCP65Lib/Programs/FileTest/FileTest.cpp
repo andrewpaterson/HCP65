@@ -12,7 +12,7 @@
 
 
 #define FILE_TEST_SIZE		5000		//More than a 4KB cluster.
-#define FILE_TEST_HANDLES	32			//KERNAL_MAX_OPEN_FILES.
+#define FILE_TEST_HANDLES	64			//KERNAL_MAX_OPEN_FILES.
 #define CHECK(b)			do { if (!(b)) { printf("filetest.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
@@ -117,6 +117,26 @@ static int TestHost(void)
 	{
 		CHECK(gauiBuffer[ui] == 0);
 	}
+
+	//Past the end: kept until a write fills the gap with zeros, as C's files do.  Not before the start.
+	CHECK(HostSeek(iHandle, 4000, HOST_SEEK_SET) == 1);
+	CHECK(HostTell(iHandle) == 4000);
+	CHECK(HostSize(iHandle) == 3500);
+	CHECK(HostRead(iHandle, gauiBuffer, 1) == 0);
+	CHECK(HostSeek(iHandle, 10, HOST_SEEK_CUR) == 1);
+	CHECK(HostTell(iHandle) == 4010);
+	CHECK(HostSeek(iHandle, -5000, HOST_SEEK_CUR) == 0);
+	CHECK(HostWrite(iHandle, "x", 1) == 1);
+	CHECK(HostSize(iHandle) == 4011);
+	CHECK(HostTell(iHandle) == 4011);
+	CHECK(HostSeek(iHandle, 3500, HOST_SEEK_SET) == 1);
+	CHECK(HostRead(iHandle, gauiBuffer, 600) == 511);
+	for (ui = 0; ui < 510; ui++)
+	{
+		CHECK(gauiBuffer[ui] == 0);
+	}
+	CHECK(gauiBuffer[510] == 'x');
+	CHECK(HostTruncate(iHandle, 3500) == 1);
 	CHECK(HostClose(iHandle) == 1);
 
 	//Renamed, touched, listed.
@@ -172,8 +192,13 @@ static int TestHost(void)
 	CHECK(HostRemoveDir("/FILETEST") == 0);
 	CHECK(HostRemoveDir("Output/Sub") == 1);
 	CHECK(HostExists("Output/Sub") == 0);
+	CHECK(HostRemoveDir("Output/Sub") == 1);		//Already removed, as CFileUtil::RemoveDir has it.
+	CHECK(HostRemoveDir("Output/b.txt") == 0);
+	CHECK(HostMakeDir("Output/Sub") == 1);
+	CHECK(HostDelete("Output/Sub") == 0);
+	CHECK(HostRemoveDir("Output/Sub") == 1);
 	CHECK(HostDelete("Output/b.txt") == 1);
-	CHECK(HostDelete("Output/b.txt") == 0);
+	CHECK(HostDelete("Output/b.txt") == 1);		//Already deleted, as CFileUtil::Delete has it.
 	CHECK(HostFindFile("Output", 0, szName, sizeof(szName)) == HOST_FIND_NONE);
 
 	iHandle = HostOpen("Output/Kept.txt", HOST_WRITE | HOST_CREATE);
@@ -236,6 +261,34 @@ static int TestStdio(void)
 	CHECK(fclose(f) == 0);
 	CHECK(remove("Output/Product.bin") == 0);
 	CHECK(fopen("Output/Product.bin", "rb") == NULL);
+
+	//A byte at a time (buffered under the kernal), read back through the same FILE, and a seek past what is buffered.
+	f = fopen("Output/Bytes.bin", "w+b");
+	CHECK(f != NULL);
+	for (i = 0; i < 3000UL; i++)
+	{
+		CHECK(fputc((int)pucWrite[i], f) == (int)pucWrite[i]);
+	}
+	CHECK(ftell(f) == 3000L);
+	CHECK(fseek(f, 1000L, SEEK_SET) == 0);
+	CHECK(fread(pucRead, 1, 10, f) == 10);
+	CHECK(memcmp(pucWrite + 1000, pucRead, 10) == 0);
+	CHECK(fseek(f, 0L, SEEK_END) == 0);
+	CHECK(fputc('x', f) == 'x');
+	CHECK(fseek(f, -1L, SEEK_END) == 0);
+	CHECK(fgetc(f) == 'x');
+	CHECK(fclose(f) == 0);
+	f = fopen("Output/Bytes.bin", "rb");
+	CHECK(f != NULL);
+	CHECK(fread(pucRead, 1, 4000, f) == 3001);
+	CHECK(memcmp(pucWrite, pucRead, 3000) == 0);
+	CHECK(fclose(f) == 0);
+	CHECK(remove("Output/Bytes.bin") == 0);
+
+	//Left open: written when the program ends.
+	f = fopen("Output/Unclosed.txt", "w");
+	CHECK(f != NULL);
+	CHECK(fprintf(f, "Written at the end\n") == 19);
 	free(pucRead);
 	free(pucWrite);
 	return 0;
