@@ -60,15 +60,34 @@ C3  Running it: the kernal sets A, X and Y (count, source and destination offset
     KernalEnterUser enters a process, with interrupts on as processes have them.  It ends with a new COP call
     (KERNAL_CALL_COPIED) that KernalCopCall knows only from the copier's ID; any other call from it ends the copy as a
     failure.  The kernal's own state (guiKernalProcess, the calling process's saved registers) must survive: the
-    copier runs inside a kernal call, so it is a nested entry, not a new process.
+    copier runs inside a kernal call, so it is a nested entry, not a new process (C6).
 C4  It isn't a process: no STARTED or ENDED debug messages, no canaries, no argument, no exit code.  The debugger must
     not stop in it when stepping (a new HCP65_DEBUG_* message, or the debugger told its bank, to be settled when
     building).
-C5  Interrupts while it runs go to the kernal as they do for a process.  A handler that copies to or from a process
-    (the UART's receive ring is read in call context, but check every driver) must not re-enter the copier: the copier
-    is one per machine.  Either such copies wait for the call to end, or the copier refuses a nested run.  Settle by
-    reading each driver's interrupt handler first.
-
+C5  Interrupts while it runs.  Every handler was read on 2026-12-03 (each driver's Interrupt, through
+    KernalDriverInterrupt, the only caller of KernalSetInterruptHandler); none reads or writes a process's memory, so
+    none needs the copier and none can run it twice:
+      SD Card Board (KernalSDCard.cpp)   clears its flag, sets gbKernalSDBlockDone, clears gbKernalMainBusBusy.
+      UART Board                          moves bytes between the UART and the driver's rings mauiRx and mauiTx (the
+                                          driver's own memory); the rings reach the process in the read and write
+                                          calls (CopyToUser/CopyFromUser), in call context.
+      PS2 Board                           puts bytes in its port rings (Add); the same, read by the call.
+      VIA Board                           turns off the interrupts it saw (IER).
+      Sound Board                         clears its flag, sets mbInterrupt.
+      Video Board                         counts the frame, flips the shown frame, and TextBlank: the text's row table
+                                          and the cursor's palette, both the board's own memory.
+      CKernalDriver::Interrupt            nothing.
+    The NMI only counts ticks.  So the copier only ever runs from a call (or the loader), never from an interrupt, and
+    there is one copy at a time.  Keep it that way: a handler must not copy to or from a process (say so in
+    KernalInterrupts.h and the driver docs).
+C6  What an IRQ during the copier does (Start.asm's KernalIrqFromUser): it saves the registers in gauiKernalIrqSave and
+    runs the dispatch on the kernal stack at gsKernalCall.uiKernalS (the "+12" KernalEnterUser saved).  The copier runs
+    inside a call, below that point on the kernal stack, so before entering it the kernal must save gsKernalCall and
+    set uiKernalS to where it is now, as KernalCallExecute does for a nested process (KernalProcess.cpp, the sCaller
+    copy), and put it back after.  Otherwise an IRQ in the copier would run its dispatch over the call's own frames.
+    Its COP back goes through KernalCop, which writes gsKernalCall too: the same save covers it.  KernalCopCall must
+    recognise the copier's COP before it reads the frame and checks canaries (both through guiKernalProcess's remap
+    page, which isn't the copier's).
 
 Kernal changes
 --------------
@@ -106,7 +125,8 @@ T1  A machine with four Memory Boards (window 0 among them) and a program that m
 T2  With its heap in a low bank: a file read into it, the console written from it, a device read into it (UART), a
     blit from an image in it and a palette from it.  The results compared with the same program's on reachable memory.
 T3  A span crossing a bank boundary, and one bigger than the bounce buffer.
-T4  Nested programs, each with low banks; interrupts during copies; the debugger stepping over a call that copies.
+T4  Nested programs, each with low banks; interrupts during copies (UART input arriving and VBlanks during a large
+    file read into a low bank: C6); the debugger stepping over a call that copies.
 T5  A machine without a Memory Board in window 0: nothing changes (the existing tests' counts stay the same).
 T6  The cost, measured (Costs above), in the plan when built.
 
