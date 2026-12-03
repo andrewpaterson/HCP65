@@ -80,8 +80,9 @@ K2  KernalUserPointer: returns NULL for a low bank (with a reason the caller can
 K3  The callers that use KernalUserPointer directly: when it gives NULL they copy through the bounce buffer.
       VideoBoardBlit.cpp: a span, a row of an image or run-coded image data is copied into the bounce buffer, then
                           blitted from there with KernalMainCopy as now.
-      SoundBoard.cpp:162  find out what it does with the pointer (if the board's DMA reads it, the samples must be in
-                          reachable memory: the call fails, or copies, for a low bank).
+      SoundBoard.cpp:162  CKernalSoundBoard::CopyFromUser: the processor copies samples to the board
+                          (KernalAudioCopy) a bank's run at a time; for a low bank, the copier moves each run into
+                          the bounce buffer first and KernalAudioCopy copies it from there.
       KernalScreen.cpp:165
 K4  KernalExports.asm: nothing, if every driver entry point goes through K2.  Check.
 K5  The memory info call reports the low banks separately (HCP65User.h, Libc65 if it shows them).
