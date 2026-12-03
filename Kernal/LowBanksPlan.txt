@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Not started: nothing here is built.  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Being built: the first stage of the kernal changes (K1, K2) is written but waits for room (below).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -88,6 +88,39 @@ C6  What an IRQ during the copier does (Start.asm's KernalIrqFromUser): it saves
     Its COP back goes through KernalCop, which writes gsKernalCall too: the same save covers it.  KernalCopCall must
     recognise the copier's COP before it reads the frame and checks canaries (both through guiKernalProcess's remap
     page, which isn't the copier's).
+
+Room for it: the kernal's second region (first)
+------------------------------------------------
+
+The kernal had no room for the copier: OS.SYS must end at $03FFFF (the ROM's boot loader runs from MPU RAM banks 4-5
+and refuses a bigger file).  Release was 193,712 bytes of 196,864, and the first stage of this plan made it 196,791,
+which no longer linked.  Debug hasn't fitted since HCP65 7c95943 (197,458 bytes).  Of the 193,712, 184KB is code.
+
+Decided, the user, 2026-12-03: a second region the kernal loads itself (not shrinking the kernal, nor moving the boot
+loader, which means reprogramming the ROM), at $070000-$07EFFF in MPU RAM (not a main memory bank: main memory moves
+with the boards' windows, so its code would need relocating, and programs would lose the bank).  The remap table is
+bank 7, but only process IDs $FB-$FF have pages; $F0-$FF are kept for them, so up to 16 IDs in future, never below $F0.
+
+L1  The linker (Assembler65Lib): SetLate(start, end) and AddLateEntry(name).  After marking what is used it marks what
+    is early: the same walk from the same roots (kept and at sections, init sections, kept symbols), except that a
+    reference to a late entry isn't followed.  A used text section that isn't early is late, placed from the late
+    start, each kept in a bank; past the late end is an error.  Data, rodata and bss are never late.  So nothing early
+    reaches late code except through a late entry, which the kernal calls only once the late code is loaded.  The map
+    marks late sections.
+L2  The image (CAsm65Image): a late file (OS2.SYS), start, end and entries, in its XML and the HCP65Link settings
+    (LateFile, LateRegion, LateEntries).  Make puts the segments in the late region into the late file, as long as
+    they reach; Write writes it beside the image.  CCPP65Builder passes the region and entries to the linker; BuildLib
+    reads the settings (and the plain command line's options), TestHCP65Lib's CHCP65KernalBuilder sets them.
+L3  The kernal: its late entries are KernalLate (start up after the card is mounted: drivers, the start up program)
+    and KernalCopCall (only programs, all run late, make COP calls).  Start up fills the region with STP, mounts the
+    card, reads \OS\OS2.SYS into $070000 (bad size or missing: a status code and idle, as the boot loader does), then
+    calls KernalLate.  Interrupt handlers and everything they reach are early by L1.
+L4  The cards: every card with OS.SYS gets OS2.SYS (HCP65/Cards, TestBaseLib's, the tests' cards, TestBuildLib's input).
+L5  Tests: TestAssembler65Lib (early/late placement, a late entry, the limit error, the image's two files);
+    TestHCP65Lib whole; the Debug kernal builds again.
+L6  Docs: linking.md / linker.md (the late region), boot.md (OS2.SYS), design/kernal.md (its room), memory-map.md (bank
+    7 below the pages).
+
 
 Kernal changes
 --------------
