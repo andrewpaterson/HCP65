@@ -1,0 +1,117 @@
+Heap in main memory banks $01-$1F - plan
+=========================================
+
+Written 2026-12-03.  Not started: nothing here is built.  The user's rulings: heap only, and only once the rest of main
+memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
+
+
+Why these banks are unused today
+--------------------------------
+
+Main memory is four 4MB windows.  A process reaches all of it through its remap page, but in kernel mode main memory
+starts at $200000: the first 2MB of kernel addresses are MPU RAM, ROM and devices.  So the lower half of window 0,
+physical banks $00-$1F, is out of the kernal's reach, and KernalAddChip never gives those banks a use
+(KERNAL_MAIN_MEMORY_BANK, KernalMemory.cpp).  With a Memory Board in window 0 that is 2MB lost.
+
+Handing such a bank to a process is easy: the kernal writes the bank number into the process's remap page, which is in
+MPU RAM.  The problem is everything the kernal does with the memory afterwards.  Every read and write the kernal makes
+of a process's memory goes through these (counts of calls at 2026-12-03):
+
+  KernalCopyToUser, KernalCopyFromUser   About 40 calls: the system, device and screen calls, the console, and the LCD,
+                                         PS2, VIA, UART and Video Board drivers.
+  KernalReadToUser                       FAT reads straight into the process (file reads, the loader).  The SD Card
+                                         Board's DMA only reaches kernel addresses from $200000 (SD_MAIN_MEMORY).
+  KernalUserPointer used directly        VideoBoardBlit.cpp (9), SoundBoard.cpp:162, KernalScreen.cpp:165.
+  KernalExports.asm (28)                 The drivers' entry points to the above.
+  KernalMainCopy                         Blits from a process's image to the Video Board's window.
+
+A bank in $01-$1F can't be given a kernel pointer, so each of those must copy through a bounce buffer the kernal can
+reach, with something that can reach the low bank doing the other half of the copy.  That something is user mode.
+
+
+The rules
+---------
+
+R1  Banks $01-$1F are only ever a process's heap banks (KernalMapBanks, what Libc65's malloc grows the heap with).
+    Never the loader's sections (KernalMapRange), bank 0, bank $FF, the maths tables, the kernal's main memory heap
+    (CKernalMainBanks: DMA buffers, driver memory) or the copier's own banks.
+R2  They are given out only when no process bank from $20 up is free.  A machine whose programs fit pays nothing.
+R3  They get their own bank use (KERNAL_BANK_LOW, say), so the free counts, the memory info call
+    (SKernalMemoryInfo) and the debugger's bank messages can tell them apart.  Physical bank $00 stays unused, as the
+    question asked for $01-$1F; to be settled when building (it may be fine to use it too).
+R4  Without a Memory Board in window 0 nothing changes.
+
+
+The copier
+----------
+
+A few dozen bytes of W65C816 code that run in user mode and copy one span with mvn, then COP back to the kernal.
+
+C1  Where it lives: in a main memory bank the kernal keeps (taken from the kernal's main memory heap at start up, with
+    the bounce buffer in the same bank), so the kernal can write the code and the bounce buffer with ordinary stores.
+C2  Its remap page: a process ID of its own outside KERNAL_FIRST_PROCESS_ID..KERNAL_LAST_PROCESS_ID ($FB).  The remap
+    table (KERNAL_REMAP_TABLE, $070000) already has a page for every ID, so this costs no nesting depth: programs can
+    still nest four deep.  Its page maps:
+        bank 0          the copier's bank (its code, a small stack, the bounce buffer)
+        bank 1          the process's low bank being copied to or from (written into the page before each run)
+    so the copy is always mvn between banks 0 and 1, and the code never changes.  The kernal splits a span that crosses
+    a bank boundary, or is bigger than the bounce buffer, into runs.
+C3  Running it: the kernal sets A, X and Y (count, source and destination offsets, direction) and enters it the way
+    KernalEnterUser enters a process, with interrupts on as processes have them.  It ends with a new COP call
+    (KERNAL_CALL_COPIED) that KernalCopCall knows only from the copier's ID; any other call from it ends the copy as a
+    failure.  The kernal's own state (guiKernalProcess, the calling process's saved registers) must survive: the
+    copier runs inside a kernal call, so it is a nested entry, not a new process.
+C4  It isn't a process: no STARTED or ENDED debug messages, no canaries, no argument, no exit code.  The debugger must
+    not stop in it when stepping (a new HCP65_DEBUG_* message, or the debugger told its bank, to be settled when
+    building).
+C5  Interrupts while it runs go to the kernal as they do for a process.  A handler that copies to or from a process
+    (the UART's receive ring is read in call context, but check every driver) must not re-enter the copier: the copier
+    is one per machine.  Either such copies wait for the call to end, or the copier refuses a nested run.  Settle by
+    reading each driver's interrupt handler first.
+
+
+Kernal changes
+--------------
+
+K1  KernalMemory: the bank use, R1 and R2 in KernalMapBanks's bank choice, the copier's bank and remap page at start up.
+K2  KernalUserPointer: returns NULL for a low bank (with a reason the caller can see), and KernalCopyToUser,
+    KernalCopyFromUser and KernalReadToUser go through the copier for those spans.  KernalReadToUser reads into the
+    bounce buffer (where the SD DMA reaches) and the copier moves each piece.
+K3  The callers that use KernalUserPointer directly: when it gives NULL they copy through the bounce buffer.
+      VideoBoardBlit.cpp: a span, a row of an image or run-coded image data is copied into the bounce buffer, then
+                          blitted from there with KernalMainCopy as now.
+      SoundBoard.cpp:162  find out what it does with the pointer (if the board's DMA reads it, the samples must be in
+                          reachable memory: the call fails, or copies, for a low bank).
+      KernalScreen.cpp:165
+K4  KernalExports.asm: nothing, if every driver entry point goes through K2.  Check.
+K5  The memory info call reports the low banks separately (HCP65User.h, Libc65 if it shows them).
+
+
+Costs
+-----
+
+Each copy pays for writing one remap entry, entering user mode and the COP back, as well as mvn's 7 cycles a byte.  The
+small copies (a call's block and its result) are many, so they matter most: measure before and after on a program
+whose heap is all in low banks, and if they are too slow, copy a call's block once into the bounce buffer and keep it
+there for the call.  Programs whose heap isn't in low banks must not get slower (R2): the reachable path is unchanged.
+
+
+Tests (TestHCP65Lib)
+--------------------
+
+T1  A machine with four Memory Boards (window 0 among them) and a program that mallocs until the reachable banks run
+    out and the low banks are used; check their bank use, the memory info call, and that they come back when freed and
+    when the process ends.
+T2  With its heap in a low bank: a file read into it, the console written from it, a device read into it (UART), a
+    blit from an image in it and a palette from it.  The results compared with the same program's on reachable memory.
+T3  A span crossing a bank boundary, and one bigger than the bounce buffer.
+T4  Nested programs, each with low banks; interrupts during copies; the debugger stepping over a call that copies.
+T5  A machine without a Memory Board in window 0: nothing changes (the existing tests' counts stay the same).
+T6  The cost, measured (Costs above), in the plan when built.
+
+
+Docs
+----
+
+memory.md and memory-map.md (HCP65Lib/Docs), the Kernal's design/kernal.md (remove "window 0's lower 2MB" from Not
+done), kernel-calls.md for the memory info call.
