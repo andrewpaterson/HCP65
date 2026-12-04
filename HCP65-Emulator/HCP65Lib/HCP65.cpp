@@ -29,6 +29,10 @@ void CHCP65::Init(uint64 uiClockRate)
 	memset(mapcProcessBreakpoints, 0, sizeof(mapcProcessBreakpoints));
 	mcKernelDataWatches.Init();
 	mcUserDataWatches.Init();
+	mcPhysicalDataWatches.Init();
+	msPhysicalHit.Clear();
+	mbPhysicalHitHeld = false;
+	mbRemapChanged = false;
 	mbStopRun = false;
 	mbContention = false;
 	muiMainBusyUntil = 0;
@@ -86,6 +90,7 @@ void CHCP65::Kill(void)
 	}
 	mcUserBreakpoints.Kill();
 	mcKernelBreakpoints.Kill();
+	mcPhysicalDataWatches.Kill();
 	mcUserDataWatches.Kill();
 	mcKernelDataWatches.Kill();
 	SafeFree(mpuiROM);
@@ -185,6 +190,9 @@ void CHCP65::Reset(void)
 	mbContention = false;
 	muiMainBusyUntil = 0;
 	muiInstructionsCleared = muiInstructions;
+	msPhysicalHit.Clear();
+	mbPhysicalHitHeld = false;
+	mbRemapChanged = true;
 	if (mbFill)
 	{
 		memset(mpuiRAM, muiFillByte, HCP65_MPU_RAM_SIZE);
@@ -211,9 +219,10 @@ void CHCP65::Reset(void)
 //
 // Runs for at least uiCycles cycles (it finishes the instruction that
 // crosses the end) or until the processor stops or the next instruction is
-// at one of its enabled breakpoints (IsAtBreakpoint).  The run is cut into
-// chunks that end where a device's interrupt changes, so interrupts are
-// raised on the instruction they should be.  Returns the cycles run.
+// at one of its enabled breakpoints (IsAtBreakpoint), or after an access
+// to a physical watch (GetPhysicalWatchHit).  The run is cut into chunks
+// that end where a device's interrupt changes, so interrupts are raised on
+// the instruction they should be.  Returns the cycles run.
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHCP65::Run(uint64 uiCycles)
@@ -229,6 +238,10 @@ uint64 CHCP65::Run(uint64 uiCycles)
 	uiEnd = uiStart + uiCycles;
 	bRunning = true;
 	mbStopRun = false;
+	if (!mbPhysicalHitHeld)
+	{
+		msPhysicalHit.Clear();
+	}
 	while (bRunning && !mbStopRun && (mcMPU.NumCycles() < uiEnd))
 	{
 		muiChunkEnd = uiEnd;
@@ -320,6 +333,64 @@ CBreakpoints* CHCP65::GetModeBreakpoints(bool bKernel)
 CDataWatches* CHCP65::GetModeDataWatches(bool bKernel)
 {
 	return bKernel ? &mcKernelDataWatches : &mcUserDataWatches;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The data watches at main memory's physical addresses.  Change them at any
+// time; they are looked at from the next access.
+//
+//////////////////////////////////////////////////////////////////////////
+CDataWatches* CHCP65::GetPhysicalDataWatches(void)
+{
+	return &mcPhysicalDataWatches;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The access to a physical watch that ended the last Run, NULL if none (or
+// if it was made in the copier and the kernal hasn't set another process
+// yet).
+//
+//////////////////////////////////////////////////////////////////////////
+const SDataWatchHit* CHCP65::GetPhysicalWatchHit(void) const
+{
+	return (msPhysicalHit.bHit && !mbPhysicalHitHeld) ? &msPhysicalHit : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal gave a bank or started or ended a process (its debug port's
+// messages): a process's addresses may be other physical ones now.  While
+// physical watches are kept Run returns after the instruction, so they
+// can be filled again (TakeRemapChanged) before the next.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::RemapChanged(void)
+{
+	mbRemapChanged = true;
+	if (mcPhysicalDataWatches.Any())
+	{
+		StopRun();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the remap table changed (RemapChanged) since this was last asked.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::TakeRemapChanged(void)
+{
+	bool	bChanged;
+
+	bChanged = mbRemapChanged;
+	mbRemapChanged = false;
+	return bChanged;
 }
 
 
@@ -535,6 +606,10 @@ uint8 CHCP65::ReadMainAsMaster(uint32 uiPhysical)
 	uint8*	puiBank;
 
 	puiBank = mapuiMainBanks[(uiPhysical >> 16) & 0xFF];
+	if (mcPhysicalDataWatches.AnyReads())
+	{
+		WatchPhysical(uiPhysical, false);
+	}
 	return (!mbContention && puiBank) ? puiBank[uiPhysical & 0xFFFF] : 0xFF;
 }
 
@@ -552,6 +627,10 @@ void CHCP65::WriteMainAsMaster(uint32 uiPhysical, uint8 uiValue)
 
 	uiBank = (uiPhysical >> 16) & 0xFF;
 	puiBank = mapuiMainBanks[uiBank];
+	if (mcPhysicalDataWatches.AnyWrites())
+	{
+		WatchPhysical(uiPhysical, true);
+	}
 	if (!mbContention && puiBank)
 	{
 		if (mapcWatchedBanks[uiBank])
@@ -818,6 +897,10 @@ uint8 CHCP65::ReadMain(uint32 uiPhysical)
 	uint8*	puiBank;
 
 	puiBank = mapuiMainBanks[(uiPhysical >> 16) & 0xFF];
+	if (mcPhysicalDataWatches.AnyReads() && (mbKernel || mcDebugPort.IsCopier(muiProcessID)))
+	{
+		WatchPhysical(uiPhysical, false);
+	}
 	return (MainMemoryAccess() && puiBank) ? puiBank[uiPhysical & 0xFFFF] : 0xFF;
 }
 
@@ -834,6 +917,10 @@ void CHCP65::WriteMain(uint32 uiPhysical, uint8 uiValue)
 
 	uiBank = (uiPhysical >> 16) & 0xFF;
 	puiBank = mapuiMainBanks[uiBank];
+	if (mcPhysicalDataWatches.AnyWrites())
+	{
+		WatchPhysical(uiPhysical, true);
+	}
 	if (MainMemoryAccess() && puiBank)
 	{
 		if (mapcWatchedBanks[uiBank])
@@ -843,6 +930,32 @@ void CHCP65::WriteMain(uint32 uiPhysical, uint8 uiValue)
 		else
 		{
 			puiBank[uiPhysical & 0xFFFF] = uiValue;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An access to main memory at uiPhysical, while a physical watch of its
+// kind is enabled: the first watched one since Run began is the hit, and
+// ends the run after the instruction, unless the copier made it: then it is
+// held until the kernal sets another process (SetProcessID).
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::WatchPhysical(uint32 uiPhysical, bool bWrite)
+{
+	if (msPhysicalHit.bHit)
+	{
+		return;
+	}
+	mcPhysicalDataWatches.Access(uiPhysical & 0xFFFFFF, 1, bWrite, &msPhysicalHit);
+	if (msPhysicalHit.bHit)
+	{
+		mbPhysicalHitHeld = mcDebugPort.IsCopier(muiProcessID);
+		if (!mbPhysicalHitHeld)
+		{
+			StopRun();
 		}
 	}
 }
@@ -1149,12 +1262,20 @@ uint8 CHCP65::GetInterruptDepth(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The processor board's process ID register.  A physical watch's access
+// held in the copier is shown once the kernal sets another process: Run
+// returns after the instruction.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::SetProcessID(uint8 uiProcessID)
 {
 	muiProcessID = uiProcessID;
 	UseModeBreakpoints();
+	if (mbPhysicalHitHeld && !mcDebugPort.IsCopier(uiProcessID))
+	{
+		mbPhysicalHitHeld = false;
+		StopRun();
+	}
 }
 
 

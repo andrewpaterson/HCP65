@@ -173,7 +173,13 @@ The board has none of these; they are the emulator's:
 
 - Breakpoints and data watches for each mode ([`CHCP65::GetModeBreakpoints`], [`CHCP65::GetModeDataWatches`]), and
   user mode's for one process ([`CHCP65::GetProcessBreakpoints`]): kernel and user mode see different memory at the
-  same address.
+  same address.  Physical watches ([`CHCP65::GetPhysicalDataWatches`]) are at main memory's physical addresses and
+  see every access to it, whoever makes it: a process, the kernal, the copier, a board's DMA
+  ([`CHCP65::WriteMainAsMaster`], which the SD Card Board's and the Blitter Board's go through).  Reads are watched
+  there only in kernel mode, in the copier and by DMA, as a process's own reads are its fetches too.  The first
+  access ends the run after its instruction ([`CHCP65::GetPhysicalWatchHit`]), or, in the copier, once the kernal
+  sets another process; the kernal giving a bank or starting or ending a process is kept for the debugger
+  ([`CHCP65::TakeRemapChanged`]), as a process's addresses may then be other physical ones.
 - A debug port ([`CHCP65DebugPort`]): in kernel mode, `WDM` with the signature `HCP65_DEBUG_WDM_SIGNATURE` hands it
   the message at X:A ([`DebugLib/HCP65DebugMessage.h`]): a process started or ended, a driver loaded, a bank given
   to a process, the process ID the kernal's copier runs as ([`CHCP65DebugPort::IsCopier`]; the HCP65 gives the

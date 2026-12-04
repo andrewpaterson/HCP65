@@ -108,8 +108,10 @@ emulator's sources are a library that both mains link.
   `--debug-tcp`, `--debug-wait`, `--exit-on-detach`, [`EmulatorDebugLib/DebugLaunch.h`]) and the server.
 - [`CHCP65DebugTarget`], the HCP65 as a [`CDebugTarget`]: the W65C816's registers and the process the remap is for;
   two breakpoint spaces, "Kernel" and "User", and user mode's breakpoints for one process; data watches per space,
-  with a process's user address aliased to kernel mode's physical one ([`CHCP65DebugTarget::GetWatchAlias`]) so the
-  kernal writing a process's memory stops too; instructions decoded by what the assembler knows
+  and a third watch space, physical main memory, where a process's user address (by its remap page) and kernel
+  mode's main memory are aliased ([`CHCP65DebugTarget::GetWatchAlias`]), so the kernal, its copier, a device's DMA
+  or another process writing a program's memory stops too (`LowBanksPlan.txt`, decided 2026-12-04; the server fills
+  the aliases again when the kernal gives a bank or starts or ends a process); instructions decoded by what the assembler knows
   ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a device address reads `$FF`
   and a write stops at it.  User mode's memory is read through the remap table of the process the processor board
   names, so a stop in a kernal call can read its caller's stack.
@@ -121,7 +123,8 @@ emulator's sources are a library that both mains link.
   user mode as a process ID of its own, which the kernal tells the debug port of, but it isn't a process: no user
   mode breakpoint or data watch stops in it, and a step that enters it runs the whole of it to the kernel mode
   instruction after ([`CHCP65DebugTarget::Step`]), so stepping over or out of a kernal call that copies never stops
-  there (`LowBanksPlan.txt` C4).
+  there (`LowBanksPlan.txt` C4).  A physical watch the copier writes is held until the kernal sets the program's
+  process again, and stops there, in the kernal ([`CHCP65::SetProcessID`]).
 - Reset from the File menu goes through the debugger when there is one, so the debugger can tell its client.
 
 ## TestHCP65Lib

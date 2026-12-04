@@ -237,12 +237,50 @@ CBreakpoints* CHCP65DebugTarget::GetSpaceBreakpoints(size uiSpace)
 //////////////////////////////////////////////////////////////////////////
 //
 // Each mode's data watches (the server's, for every process: it tells a
-// process's own apart when one is hit).
+// process's own apart when one is hit), then physical memory's.
 //
 //////////////////////////////////////////////////////////////////////////
 CDataWatches* CHCP65DebugTarget::GetSpaceWatches(size uiSpace)
 {
+	if (uiSpace == HCP65_DEBUG_PHYSICAL_SPACE)
+	{
+		return mpcHCP65->GetPhysicalDataWatches();
+	}
 	return (uiSpace < 2) ? mpcHCP65->GetModeDataWatches(uiSpace == 0) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The two modes' and physical memory's.
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::NumWatchSpaces(void) const
+{
+	return HCP65_DEBUG_PHYSICAL_SPACE + 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An access to physical memory's watches (CHCP65::GetPhysicalWatchHit).
+//
+//////////////////////////////////////////////////////////////////////////
+const SDataWatchHit* CHCP65DebugTarget::GetOtherWatchHit(size* puiSpace) const
+{
+	*puiSpace = HCP65_DEBUG_PHYSICAL_SPACE;
+	return mpcHCP65->GetPhysicalWatchHit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal gave a bank, or started or ended a process.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::TakeWatchAliasesChanged(void)
+{
+	return mpcHCP65->TakeRemapChanged();
 }
 
 
@@ -268,18 +306,31 @@ const SDataWatchHit* CHCP65DebugTarget::GetWatchHit(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A process's user mode address is kernel mode's physical one (the kernal
-// writing a buffer it was given): kernel mode watches that too.  Not for
-// every process (DEBUG_PROCESS_ANY): each sees different memory there.
+// A process's user mode address is a physical one, by its remap page as it
+// is now (the kernal, its copier or a device's DMA writing a buffer it was
+// given): physical memory watches that too.  Not for every process
+// (DEBUG_PROCESS_ANY): each sees different memory there.  Kernel mode's
+// main memory, from $200000, is at its physical address.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::GetWatchAlias(size uiSpace, uint32 uiProcess, uint32 uiAddress, size* puiAliasSpace, uint32* puiAlias)
 {
+	uiAddress &= 0xFFFFFF;
+	if (uiSpace == 0)
+	{
+		if (uiAddress < 0x200000)
+		{
+			return false;
+		}
+		*puiAliasSpace = HCP65_DEBUG_PHYSICAL_SPACE;
+		*puiAlias = uiAddress;
+		return true;
+	}
 	if ((uiSpace != 1) || (uiProcess >= HCP65_NUM_PROCESSES))
 	{
 		return false;
 	}
-	*puiAliasSpace = 0;
+	*puiAliasSpace = HCP65_DEBUG_PHYSICAL_SPACE;
 	*puiAlias = mpcHCP65->ProcessUserAddress((uint8)uiProcess, uiAddress);
 	return true;
 }

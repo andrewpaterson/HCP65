@@ -10,6 +10,8 @@
 //process's memory from under it).
 #define HCP65_DEBUG_REGISTER_PROCESS	DW65C816R_NumRegisters
 #define HCP65_DEBUG_NUM_REGISTERS		(DW65C816R_NumRegisters + 1)
+#define HCP65_DEBUG_PHYSICAL_SPACE		2			//The watch space of main memory's physical addresses (CHCP65's physical
+														//watches): only aliases, of kernel and user mode's.
 #define HCP65_DEBUG_COPIER_STEPS		0x20000		//The most a step runs of the kernal's copier: more than an mvn of 32KB, a
 														//byte an instruction, takes.
 
@@ -18,7 +20,9 @@
 //as CHCP65::Run's.  Memory is read and written without touching devices: device addresses read as $FF and a
 //write stops at the first one.  Breakpoints are the processor's addresses, in whichever process is running.  Its
 //instructions are decoded by what the W65C816's assembler knows (CAsmW65C816DebugDecoder).  The kernal's processes
-//and the drivers it loads (its modules) are what it tells the debug port.
+//and the drivers it loads (its modules) are what it tells the debug port.  A data breakpoint on a process's memory, or
+//on kernel mode's main memory, is watched in physical memory too (HCP65_DEBUG_PHYSICAL_SPACE), so the kernal, its
+//copier, a device's DMA and other processes writing it stop there too.
 class CHCP65DebugTarget : public CDebugTarget
 {
 protected:
@@ -53,6 +57,9 @@ public:
 	void					WatchesChanged(void) override;
 	const SDataWatchHit*	GetWatchHit(void) const override;
 	bool					GetWatchAlias(size uiSpace, uint32 uiProcess, uint32 uiAddress, size* puiAliasSpace, uint32* puiAlias) override;
+	size					NumWatchSpaces(void) const override;
+	const SDataWatchHit*	GetOtherWatchHit(size* puiSpace) const override;
+	bool					TakeWatchAliasesChanged(void) override;
 
 	bool			HasProcesses(void) const override;
 	size			NumProcesses(void) const override;

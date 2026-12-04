@@ -77,9 +77,11 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 	case HCP65_DEBUG_STARTED:
 	case HCP65_DEBUG_ENDED:
 		TellProcess(psMessage);
+		mpcHCP65->RemapChanged();
 		break;
 	case HCP65_DEBUG_BANK:
 		mpcHCP65->FillMainMemoryBank(psMessage->uiValue);
+		mpcHCP65->RemapChanged();
 		break;
 	case HCP65_DEBUG_DRIVER:
 		TellDriver(psMessage);

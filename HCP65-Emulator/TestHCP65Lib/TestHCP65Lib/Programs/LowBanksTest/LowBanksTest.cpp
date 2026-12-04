@@ -12,8 +12,9 @@
 //reads those into low banks.  Run with argument 2 (on the Boards machine, with a Sound Board and a Graphics Board) it does the
 //same and then plays samples from them and draws an image from them scaled and mirrored.  Once that has exited, every
 //bank it had must be free again.  It exits with the line of the first check that failed, 0 if none did.  With argument
-//8 (TestHCP65KernalLowDebug, which steps over and into the calls marked for it) it ends after a call's result is
-//written into low banks, and with argument 16 (TestHCP65KernalLowCost, which counts the cycles between the lines marked
+//8 (TestHCP65KernalLowDebug, which steps over and into the calls marked for it, and TestHCP65KernalLowWatch, which
+//watches the call's result and a buffer a file is read into) it ends after a call's result is written into low banks
+//and a file is read into other memory, and with argument 16 (TestHCP65KernalLowCost, which counts the cycles between the lines marked
 //for it) once it has made the same calls and reads into other memory and into low banks.
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,7 +46,9 @@
 #define LOW_RUN_LOW			1			//The argument's bits: the run that takes low banks (else it runs itself with
 #define LOW_RUN_BOARDS		2			//this bit), and the Boards machine's boards are used too.
 #define LOW_RUN_NESTED		4			//The nested run.
-#define LOW_RUN_DEBUG		8			//TestHCP65KernalLowDebug's run: it ends once the call's result is in low banks.
+#define LOW_RUN_DEBUG		8			//TestHCP65KernalLowDebug's and TestHCP65KernalLowWatch's run: it ends once the
+										//call's result is in low banks and a file is read into other memory,
+#define LOW_WATCH_READ_SIZE	0x8000		//this many bytes, more than a cluster.
 #define LOW_RUN_COST		16			//TestHCP65KernalLowCost's run: it ends once the costs' phases have run.
 #define LOW_COST_CALLS		100			//The calls in each of the costs' first two phases (TEST_HCP65_LOW_COST_CALLS),
 #define LOW_COST_READS		20			//and the reads in each of the last two (TEST_HCP65_LOW_COST_READS), each
@@ -469,6 +472,12 @@ static int LowInterrupts(uint8_t* puiRead)
 }
 
 
+//Where TestHCP65KernalLowWatch finds the call's result in low banks and the buffer in other memory that a file is read
+//into, for its data breakpoints: set before the line TestHCP65KernalLowDebug steps over.
+static SKernalMemoryInfo* volatile	gpsLowWatchedInfo;
+static uint8_t* volatile			gpuiLowWatchedRead;
+
+
 //Written at each of the lines marked for TestHCP65KernalLowCost, so that each has code to stop at.
 static volatile uint16_t	guiLowPhase;
 
@@ -600,12 +609,17 @@ static int LowBanks(bool bBoards, bool bDebug, bool bCost)
 	//A call's result written into low banks, across a bank's end (KernalCopyToUser).
 	psLowInfo = (SKernalMemoryInfo*)(BankEnd(puiRead, 2) - 3);
 	memset(psLowInfo, 0xEE, sizeof(SKernalMemoryInfo));
+	gpsLowWatchedInfo = psLowInfo;
+	gpuiLowWatchedRead = puiNear;
 	CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);		//TestHCP65KernalLowDebug steps over this line.
 	CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
 	CHECK(memcmp(psLowInfo, &sInfo, sizeof(SKernalMemoryInfo)) == 0);
 	if (bDebug)
 	{
 		CHECK(KernalMemoryInfo(psLowInfo) == KERNAL_RESULT_SUCCESS);	//TestHCP65KernalLowDebug steps into the copier here.
+		memset(puiNear, 0, LOW_WATCH_READ_SIZE);
+		CHECK(KernalFileRead(LOW_FILE, 0, puiNear, LOW_WATCH_READ_SIZE) == KERNAL_RESULT_SUCCESS);	//The SD card's DMA writes it.
+		CHECK(IsPattern(puiNear, LOW_SPAN_OFFSET, LOW_WATCH_READ_SIZE));
 		return 0;
 	}
 	if (bCost)

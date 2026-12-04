@@ -140,6 +140,7 @@ public:
 	uint8*	GetImage(int iSocket = 0);
 	uint32	NumSectors(int iSocket = 0);
 	uint32	NumSectorsRead(void) const;
+	uint32	GetDMAAddress(void) const;
 	uint32	NumSectorsWritten(void) const;
 
 	static uint8	CRC7(uint8* puiData, uint32 uiLength);

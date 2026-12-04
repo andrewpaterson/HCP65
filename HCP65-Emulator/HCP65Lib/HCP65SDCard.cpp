@@ -1044,7 +1044,6 @@ void CHCP65SDCard::StartRead(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65SDCard::FinishRead(void)
 {
-	uint8*	puiMain;
 	uint8*	puiSector;
 	uint8	auiCRC[8];
 	uint32	i;
@@ -1096,11 +1095,7 @@ void CHCP65SDCard::FinishRead(void)
 		{
 			uiByte = 0xFF;
 		}
-		puiMain = mpcHCP65->MainMemoryAt((muiAddress + i) & 0xFFFFFF);
-		if (puiMain && !mpcHCP65->IsContention())
-		{
-			*puiMain = uiByte;
-		}
+		mpcHCP65->WriteMainAsMaster((muiAddress + i) & 0xFFFFFF, uiByte);
 	}
 	muiAddress = (muiAddress + muiDataCount) & 0xFFFFFF;
 	muiSectorsRead++;
@@ -1328,6 +1323,20 @@ uint32 CHCP65SDCard::NumSectors(int iSocket)
 uint32 CHCP65SDCard::NumSectorsRead(void) const
 {
 	return muiSectorsRead;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where in main memory (a physical address) the next block read's DMA
+// writes: the address registers as the driver last set them, moved on past
+// each block read since.  The board's registers are write only; a debugger
+// or a test reads it here.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65SDCard::GetDMAAddress(void) const
+{
+	return muiAddress;
 }
 
 

@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Built: the room (L1-L6), K1-K5, C1-C6 and T1-T6 (Built notes at the end; kept as the record the code and tests cite).  Open: data watches on physical memory (decided 2026-12-04, at the end).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Built: the room (L1-L6), K1-K5, C1-C6 and T1-T6, and data watches on physical memory (Built notes at the end; kept as the record the code and tests cite).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -248,3 +248,19 @@ emulator mapping only the copier's writes back to the program's watches, recomme
 turned into a physical address through its process's remap page and checked on every write, so it also catches the
 copier, DMA and other processes writing there.  It touches every watch check and the debugger's watch window.  Not
 built yet.
+Built 2026-12-04.  Physical main memory is a third watch space of the HCP65's debug target, only of aliases
+(CHCP65DebugTarget::GetWatchAlias): a user mode data breakpoint for a process is watched at the physical address its
+remap page gives, and kernel mode's from $200000 at its own (the same).  CHCP65 checks the physical watches on every
+main memory write, the processor's and a board's DMA (CHCP65::WriteMainAsMaster, which the SD Card Board's DMA now
+goes through as the Blitter Board's does; it also gives a watched chip's board the write), and on reads in kernel mode,
+in the copier and by DMA (a process's own reads are its fetches too).  The first ends the run after its instruction; one
+the copier makes is held until the kernal sets the program's process again (CHCP65::SetProcessID), so the stop is in
+the kernal's KernalCopierMove, never in the copier.  The debug server (CommonLibraries' EmulatorDebugLib) takes a hit in
+a space that is only aliases (CDebugTarget::GetOtherWatchHit, NumWatchSpaces), names the breakpoint's own byte, and
+fills the watches again when the target says its aliases moved (TakeWatchAliasesChanged: the kernal gave a bank or
+started or ended a process).  The IDE needed no change: it already shows a stop by its breakpoint.  Tests:
+TestHCP65KernalLowWatch (lowbanks.exe, argument 8: the copier's write of a call's result across a low bank's end
+stops in kernel mode with the program's process set; the program's own write in user mode; the kernal's copy of a file
+read, by the processor; the SD card's DMA of the next block, by no instruction), TestHCP65DebugPhysicalWatches and
+TestDebugServerAliasSpace.  Broken on purpose: the SD DMA past WriteMainAsMaster fails LowWatch (4), no hold in the
+copier fails it and the unit test (6), no other hit or no refill in the server fails TestEmulatorDebugLib (12, 8).

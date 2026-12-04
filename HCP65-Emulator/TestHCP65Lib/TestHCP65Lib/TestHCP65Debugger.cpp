@@ -185,8 +185,9 @@ static void TestHCP65DebugProcessBreakpoints(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The data watches of each space, and a process's user mode address seen
-// by kernel mode through the remap table (for every process, none).
+// The data watches of each space and of physical memory, and a process's
+// user mode address, and kernel mode's main memory, seen in physical memory
+// (through the remap table; for every process, none).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestHCP65DebugDataWatches(void)
@@ -199,16 +200,115 @@ static void TestHCP65DebugDataWatches(void)
 	cHCP65.Init(TEST_HCP65_DEBUG_CLOCK_RATE);
 	cTarget.Init(&cHCP65);
 	AssertTrue(cTarget.CanWatch());
+	AssertSize(2, cTarget.NumBreakpointSpaces());
+	AssertSize(3, cTarget.NumWatchSpaces());
 	AssertTrue(cTarget.GetSpaceWatches(0) == cHCP65.GetModeDataWatches(true));
 	AssertTrue(cTarget.GetSpaceWatches(1) == cHCP65.GetModeDataWatches(false));
-	AssertNull(cTarget.GetSpaceWatches(2));
+	AssertTrue(cTarget.GetSpaceWatches(HCP65_DEBUG_PHYSICAL_SPACE) == cHCP65.GetPhysicalDataWatches());
+	AssertNull(cTarget.GetSpaceWatches(3));
 
 	cHCP65.GetMPURAM()[HCP65_REMAP_TABLE + 3 * 256 + 0x01] = 0x25;
 	AssertTrue(cTarget.GetWatchAlias(1, 3, 0x011234, &uiSpace, &uiAlias));
-	AssertSize(0, uiSpace);
+	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
 	AssertIntHex(0x251234, uiAlias);
+	cHCP65.GetMPURAM()[HCP65_REMAP_TABLE + 3 * 256 + 0x01] = 0x05;
+	AssertTrue(cTarget.GetWatchAlias(1, 3, 0x011234, &uiSpace, &uiAlias));
+	AssertIntHex(0x051234, uiAlias);
 	AssertFalse(cTarget.GetWatchAlias(1, DEBUG_PROCESS_ANY, 0x011234, &uiSpace, &uiAlias));
-	AssertFalse(cTarget.GetWatchAlias(0, 3, 0x011234, &uiSpace, &uiAlias));
+	AssertFalse(cTarget.GetWatchAlias(0, DEBUG_PROCESS_ANY, 0x011234, &uiSpace, &uiAlias));
+	AssertTrue(cTarget.GetWatchAlias(0, DEBUG_PROCESS_ANY, 0x251234, &uiSpace, &uiAlias));
+	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
+	AssertIntHex(0x251234, uiAlias);
+
+	cTarget.Kill();
+	cHCP65.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Physical memory's watches see a device's accesses to main memory (its
+// DMA, which the processor doesn't make): the first ends the run, the next
+// Run forgets it.  One made while the kernal's copier is the process is
+// held until another process is set.  The kernal giving a bank or starting
+// or ending a process is told once (TakeRemapChanged).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65DebugPhysicalWatches(void)
+{
+	CHCP65				cHCP65;
+	CHCP65DebugTarget	cTarget;
+	CHCP65DebugPort*	pcPort;
+	CDataWatches*		pcWatches;
+	const SDataWatchHit*	psHit;
+	size				uiSpace;
+
+	cHCP65.Init(TEST_HCP65_DEBUG_CLOCK_RATE);
+	cTarget.Init(&cHCP65);
+	pcPort = cHCP65.GetDebugPort();
+	pcWatches = cHCP65.GetPhysicalDataWatches();
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	AssertFalse(cTarget.IsAtWatch());
+
+	//A write: unwatched bytes aren't hits, the first watched one is, and later ones don't replace it.
+	pcWatches->GetWrites()->Add(0x051234, true);
+	pcWatches->GetWrites()->Add(0x051235, true);
+	cHCP65.WriteMainAsMaster(0x051233, 1);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	cHCP65.WriteMainAsMaster(0x051234, 2);
+	cHCP65.WriteMainAsMaster(0x051235, 3);
+	psHit = cHCP65.GetPhysicalWatchHit();
+	AssertTrue(psHit != NULL);
+	if (psHit)
+	{
+		AssertIntHex(0x051234, psHit->uiAddress);
+		AssertTrue(psHit->bWrite);
+	}
+	AssertTrue(cTarget.IsAtWatch());
+	AssertTrue(cTarget.GetOtherWatchHit(&uiSpace) == psHit);
+	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
+	AssertFalse(cHCP65.GetMPU()->IsAtWatch());
+
+	//Reads only where a read is watched.
+	cHCP65.Run(1);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	cHCP65.ReadMainAsMaster(0x051234);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	pcWatches->GetReads()->Add(0x051234, true);
+	cHCP65.ReadMainAsMaster(0x051234);
+	psHit = cHCP65.GetPhysicalWatchHit();
+	AssertTrue((psHit != NULL) && !psHit->bWrite);
+	cHCP65.Run(1);
+
+	//In the copier: held, then shown once the kernal sets the process it copies for.
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_COPIER, 0xFB, 0, "");
+	cHCP65.SetProcessID(0xFB);
+	cHCP65.WriteMainAsMaster(0x051235, 4);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	AssertFalse(cTarget.IsAtWatch());
+	cHCP65.Run(1);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+	cHCP65.SetProcessID(3);
+	psHit = cHCP65.GetPhysicalWatchHit();
+	AssertTrue(psHit != NULL);
+	if (psHit)
+	{
+		AssertIntHex(0x051235, psHit->uiAddress);
+	}
+	cHCP65.Run(1);
+	AssertNull(cHCP65.GetPhysicalWatchHit());
+
+	//The remap table's changes.
+	cHCP65.TakeRemapChanged();
+	AssertFalse(cTarget.TakeWatchAliasesChanged());
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_BANK, 0x25, 0, "");
+	AssertTrue(cTarget.TakeWatchAliasesChanged());
+	AssertFalse(cTarget.TakeWatchAliasesChanged());
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_STARTED, 3, 0, "\\test.exe");
+	AssertTrue(cTarget.TakeWatchAliasesChanged());
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_ENDED, 3, 0, "\\test.exe");
+	AssertTrue(cTarget.TakeWatchAliasesChanged());
+	AssertFalse(cTarget.TakeWatchAliasesChanged());
 
 	cTarget.Kill();
 	cHCP65.Kill();
@@ -523,6 +623,7 @@ void TestHCP65Debugger(void)
 
 	TestHCP65DebugProcessBreakpoints();
 	TestHCP65DebugDataWatches();
+	TestHCP65DebugPhysicalWatches();
 	TestHCP65DebugWDMStopRun();
 	TestHCP65DebugWDMIgnored();
 	TestHCP65DebugWDMUserMode();

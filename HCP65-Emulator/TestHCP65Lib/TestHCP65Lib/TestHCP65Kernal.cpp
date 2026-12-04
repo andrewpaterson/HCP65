@@ -133,11 +133,19 @@
 #define TEST_HCP65_LOW_UART_BYTES	200			//the test sends while it reads files into low banks (LOW_UART_BYTES).
 #define TEST_HCP65_IRQ_ENTRY		0x00FF14	//Start.asm's IrqStub, the native IRQ vector's (text.Stubs at $FF00).
 #define TEST_HCP65_COPIER_PROCESS	0xFB		//The kernal's copier's process ID (KERNAL_COPIER_PROCESS_ID, KernalCopier.h).
-#define TEST_HCP65_LOW_RUN_DEBUG	8			//lowbanks.exe's argument for TestHCP65KernalLowDebug (LOW_RUN_DEBUG), and
+#define TEST_HCP65_LOW_RUN_DEBUG	8			//lowbanks.exe's argument for TestHCP65KernalLowDebug and TestHCP65KernalLowWatch (LOW_RUN_DEBUG), and
 #define TEST_HCP65_LOW_SOURCE		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.cpp"	//the lines it marks:
 #define TEST_HCP65_LOW_STEP_OVER	"TestHCP65KernalLowDebug steps over this line."
 #define TEST_HCP65_LOW_STEP_INTO	"TestHCP65KernalLowDebug steps into the copier here."
 #define TEST_HCP65_LOW_DEBUG_FILE	TEST_HCP65_OUTPUT _FS_ "lowbanks.debug"		//TestKernalPutExe's.
+#define TEST_HCP65_LOW_WATCHED_INFO	"gpsLowWatchedInfo"		//Where lowbanks.exe says its call's result in low banks is,
+#define TEST_HCP65_LOW_WATCHED_READ	"gpuiLowWatchedRead"	//and the buffer a file is read into (LowBanksTest.cpp).
+#define TEST_HCP65_LOW_WATCH_INFO	2			//TestHCP65KernalLowWatch watches the result's bytes from here, this many:
+#define TEST_HCP65_LOW_WATCH_BYTES	4			//it starts 3 bytes before a bank's end, so two banks'.
+#define TEST_HCP65_LOW_WATCH_READ	0x10		//The buffer's byte it watches.
+#define TEST_HCP65_LOW_DMA_WATCH	0x20		//The byte of the next block read's DMA it watches (the file read is
+											//LOW_WATCH_READ_SIZE, 32KB, more than a cluster).
+#define TEST_HCP65_LOW_BANK_END		0x20		//Physical banks below this are low banks.
 #define TEST_HCP65_LOW_RUN_COST	16			//lowbanks.exe's argument for TestHCP65KernalLowCost (LOW_RUN_COST), and the
 #define TEST_HCP65_LOW_COST_MARK	"TestHCP65KernalLowCost: "	//lines it marks, each this and a phase's number.
 #define TEST_HCP65_LOW_COST_PHASES	4
@@ -3322,6 +3330,235 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A pointer of a process's, at uiAddress in its memory as user mode sees
+// it now: 4 bytes, a 24 bit address.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalUserPointer(CHCP65* pcHCP65, uint32 uiAddress)
+{
+	uint32	uiPointer;
+	uint8*	puiByte;
+	int		i;
+
+	uiPointer = 0;
+	for (i = 0; i < 3; i++)
+	{
+		puiByte = pcHCP65->MemoryAt(uiAddress + (uint32)i, false);
+		uiPointer |= puiByte ? ((uint32)*puiByte << (i * 8)) : 0;
+	}
+	return uiPointer;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Data breakpoints on physical memory (Kernal/LowBanksPlan.txt, decided
+// 2026-12-04): a program's data breakpoint is watched at the physical
+// address its remap page gives, so every write there stops, whoever makes
+// it.  lowbanks.exe, run with argument 8 on the Large machine's boards
+// through a debug server, stops at the line TestHCP65KernalLowDebug steps
+// over, having said where its call's result in low banks and a buffer in
+// other memory are.  A data breakpoint for the program on the result's
+// bytes, across a low bank's end, stops when the kernal's copier writes
+// them: not in the copier, but in kernel mode once the kernal has set the
+// program's process again.  Then one on the buffer stops when the program
+// clears it (in user mode, as ever), and again when the kernal copies a
+// file read into it from the file's cluster buffer (in kernel mode: a kernel
+// mode data breakpoint on the same physical byte is the processor's own
+// watch, which it stops for first).  A kernel mode data breakpoint on the
+// SD Card Board's Read Start register stops when the kernal starts the
+// next block read; one where its DMA writes (CHCP65SDCard::GetDMAAddress)
+// stops when the DMA writes it: no instruction wrote it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalLowWatch(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65DebugTarget		cTarget;
+	CSharedMemoryChannel	cServerChannel;
+	CSharedMemoryChannel	cClientChannel;
+	CDebugServer			cServer;
+	CDebugClient			cClient;
+	CAsm65DebugInfo			cProgram;
+	SAsm65DebugGlobal*		psInfoGlobal;
+	SAsm65DebugGlobal*		psReadGlobal;
+	SDebugBreakpoint		sInfoWatch;
+	SDebugBreakpoint		sReadWatch;
+	SDebugBreakpoint		sKernelWatch;
+	SDebugBreakpoint		sStartWatch;
+	SDebugBreakpoint		sDMAWatch;
+	uint32					uiDMA;
+	int						iSlot;
+	STestKernalStatus		sStatus;
+	uint32					uiStatus;
+	uint32					uiOverLine;
+	uint32					uiOver;
+	uint32					uiUser;
+	uint32					uiKernel;
+	uint32					uiProcess;
+	uint32					uiInfo;
+	uint32					uiRead;
+	uint32					uiPhysical;
+	int						i;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_LOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_LOW_CARD_IMAGE, TEST_HCP65_LOW_PATH, TEST_HCP65_LOW_RUN_DEBUG, &uiStatus);
+	cProgram.Init();
+	AssertTrue(cProgram.ReadFile(TEST_HCP65_LOW_DEBUG_FILE));
+	uiOverLine = TestKernalFindSourceLine(TEST_HCP65_LOW_SOURCE, TEST_HCP65_LOW_STEP_OVER);
+	uiOver = TestKernalLineAddress(cProgram.GetLines(), "LowBanksTest.cpp", uiOverLine);
+	psInfoGlobal = cProgram.GetRecords()->FindGlobal(TEST_HCP65_LOW_WATCHED_INFO, NULL);
+	psReadGlobal = cProgram.GetRecords()->FindGlobal(TEST_HCP65_LOW_WATCHED_READ, NULL);
+	if ((uiOver == 0) || !psInfoGlobal || !psReadGlobal)
+	{
+		AssertTrue(false);
+		cProgram.Kill();
+		return;
+	}
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_LOW_MACHINE))
+	{
+		cProgram.Kill();
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+	cTarget.Init(&cHCP65);
+	cServerChannel.Init();
+	cClientChannel.Init();
+	AssertTrue(cServerChannel.Create("TestHCP65KernalLowWatch"));
+	AssertTrue(cClientChannel.Connect("TestHCP65KernalLowWatch"));
+	cServer.Init(&cServerChannel, &cTarget);
+	cClient.Init(&cClientChannel);
+	AssertTrue(cClient.Hello());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Start, cClient.GetStopReason());
+	AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
+	AssertTrue(cClient.FindBreakpointSpace("Kernel", &uiKernel));
+
+	//To the line, where the program has said where the result and the buffer are: the result in two low banks, the
+	//buffer in other memory.
+	AssertTrue(cClient.AddBreakpoint(uiOver, true, uiUser));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertIntHex(uiOver, cClient.GetStopAddress());
+	AssertTrue(cClient.RemoveBreakpoint(uiOver, uiUser));
+	uiProcess = cClient.GetStopProcess();
+	uiInfo = TestKernalUserPointer(&cHCP65, psInfoGlobal->sPlace.uiOffset) + TEST_HCP65_LOW_WATCH_INFO;
+	uiRead = TestKernalUserPointer(&cHCP65, psReadGlobal->sPlace.uiOffset) + TEST_HCP65_LOW_WATCH_READ;
+	AssertTrue((cHCP65.ProcessUserAddress((uint8)uiProcess, uiInfo) >> 16) < TEST_HCP65_LOW_BANK_END);
+	AssertTrue((cHCP65.ProcessUserAddress((uint8)uiProcess, uiInfo + TEST_HCP65_LOW_WATCH_BYTES - 1) >> 16) < TEST_HCP65_LOW_BANK_END);
+	AssertTrue((uiInfo >> 16) != ((uiInfo + TEST_HCP65_LOW_WATCH_BYTES - 1) >> 16));
+	uiPhysical = cHCP65.ProcessUserAddress((uint8)uiProcess, uiRead);
+	AssertTrue((uiPhysical >> 16) >= TEST_HCP65_LOW_BANK_END);
+
+	//The result, written by the copier: it stops after, in kernel mode with the program's process set again.
+	sInfoWatch.Init(uiInfo, true, uiUser, uiProcess, DBK_Write, TEST_HCP65_LOW_WATCH_BYTES);
+	AssertTrue(cClient.ChangeBreakpoint(DM_AddBreakpoint, &sInfoWatch));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_DataBreakpoint, cClient.GetStopReason());
+	AssertIntHex(uiInfo, cClient.GetStopDataBreakpoint());
+	AssertIntHex(uiInfo, cClient.GetStopDataAddress());
+	AssertTrue(cClient.IsStopDataWrite());
+	AssertTrue(cHCP65.IsKernelMode());
+	AssertIntHex(uiProcess, (uint32)cHCP65.GetProcessID());
+	AssertIntHex(uiProcess, cClient.GetStopUserProcess());
+	AssertFalse(cHCP65.GetMPU()->IsAtWatch());
+	AssertTrue(cClient.ChangeBreakpoint(DM_RemoveBreakpoint, &sInfoWatch));
+
+	//The buffer: the program clearing it stops in user mode; the file read into it stops when the DMA writes it.
+	sReadWatch.Init(uiRead, true, uiUser, uiProcess, DBK_Write, 1);
+	sKernelWatch.Init(uiPhysical, true, uiKernel, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(cClient.ChangeBreakpoint(DM_AddBreakpoint, &sReadWatch));
+	AssertTrue(cClient.ChangeBreakpoint(DM_AddBreakpoint, &sKernelWatch));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_DataBreakpoint, cClient.GetStopReason());
+	AssertIntHex(uiRead, cClient.GetStopDataBreakpoint());
+	AssertFalse(cHCP65.IsKernelMode());
+	AssertInt(uiProcess, cClient.GetStopProcess());
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_DataBreakpoint, cClient.GetStopReason());
+	AssertIntHex(uiPhysical, cClient.GetStopDataBreakpoint());
+	AssertTrue(cHCP65.IsKernelMode());
+	AssertTrue(cHCP65.GetMPU()->IsAtWatch());
+	AssertTrue(cClient.ChangeBreakpoint(DM_RemoveBreakpoint, &sKernelWatch));
+	AssertTrue(cClient.ChangeBreakpoint(DM_RemoveBreakpoint, &sReadWatch));
+
+	//The next block read: where its DMA writes, written by no instruction.
+	for (iSlot = 0; (iSlot < HCP65_NUM_DEVICE_SLOTS) && (cHCP65.GetDevice(iSlot) != pcSDCard); iSlot++)
+	{
+	}
+	AssertTrue((iSlot > HCP65_MEMORY_CHANNEL_SLOT) && (iSlot <= 7));
+	sStartWatch.Init(0x100000 | ((uint32)iSlot * HCP65_SMALL_SLOT_SIZE) | HCP65_SD_REGISTERS | HCP65_SD_READ_START, true, uiKernel, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(cClient.ChangeBreakpoint(DM_AddBreakpoint, &sStartWatch));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_DataBreakpoint, cClient.GetStopReason());
+	AssertIntHex(sStartWatch.uiAddress, cClient.GetStopDataBreakpoint());
+	AssertTrue(cClient.ChangeBreakpoint(DM_RemoveBreakpoint, &sStartWatch));
+	uiDMA = pcSDCard->GetDMAAddress() + TEST_HCP65_LOW_DMA_WATCH;
+	AssertTrue(uiDMA >= 0x200000);
+	sDMAWatch.Init(uiDMA, true, uiKernel, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(cClient.ChangeBreakpoint(DM_AddBreakpoint, &sDMAWatch));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+	AssertInt(DS_DataBreakpoint, cClient.GetStopReason());
+	AssertIntHex(uiDMA, cClient.GetStopDataBreakpoint());
+	AssertIntHex(uiDMA, cClient.GetStopDataAddress());
+	AssertTrue(cHCP65.IsKernelMode());
+	AssertFalse(cHCP65.GetMPU()->IsAtWatch());
+	AssertTrue(cHCP65.GetPhysicalWatchHit() != NULL);
+	AssertTrue(cClient.ChangeBreakpoint(DM_RemoveBreakpoint, &sDMAWatch));
+
+	//On to the end.
+	AssertTrue(cClient.Continue());
+	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	{
+		cServer.Tick(TEST_HCP65_RUN_CYCLES);
+		cClient.Poll(1);
+		if (cClient.IsStopped())
+		{
+			cClient.Continue();
+		}
+		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertSize(0, cClient.NumErrors());
+
+	cClient.Kill();
+	cServer.Kill();
+	cClientChannel.Kill();
+	cServerChannel.Kill();
+	cTarget.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+	cProgram.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What the copier costs (Kernal/LowBanksPlan.txt T6): lowbanks.exe, run
 // with argument 16 on the Large machine's boards once its heap is in low
 // banks, makes a small call whose result is written into other memory a
@@ -4975,6 +5212,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("LowDebug"))
 		{
 			TestHCP65KernalLowDebug(&sKernal);
+		}
+		if (TestKernalRuns("LowWatch"))
+		{
+			TestHCP65KernalLowWatch(&sKernal);
 		}
 		if (TestKernalRuns("LowCost"))
 		{

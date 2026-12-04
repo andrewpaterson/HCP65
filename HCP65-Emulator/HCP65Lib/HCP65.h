@@ -40,7 +40,13 @@
 //address, so the MPU stops only at those of the mode it is in.  User mode's can be for one process too
 //(GetProcessBreakpoints): the MPU stops at those only while that process is running in user mode.  Data watches are
 //kept for each mode the same way (GetModeDataWatches): user mode's at the addresses the process sees, kernel mode's at
-//the processor's (main memory's physical addresses, ProcessUserAddress).
+//the processor's.  Physical watches (GetPhysicalDataWatches) are at main memory's physical addresses (a process's
+//address is one by its remap page, ProcessUserAddress) and see every access to main memory whoever makes it: a
+//process, the kernal, the kernal's copier and a device's DMA, but only kernel mode's, the copier's and DMA's reads
+//(a process's own are its fetches too, which aren't watched).  A physical watch's access ends Run after the
+//instruction (GetPhysicalWatchHit); one made while the copier is the process (CHCP65DebugPort::IsCopier) is held
+//until the kernal sets another process again, so the debugger never stops in the copier.  The kernal giving a bank
+//or starting or ending a process changes where a process's addresses are (TakeRemapChanged).
 //
 //StopRun (from a device, during an instruction) makes Run return after the instruction.
 //
@@ -77,6 +83,10 @@ protected:
 	CBreakpoints*		mapcProcessBreakpoints[HCP65_NUM_PROCESSES];	//User mode's for a process, NULL until it has any.
 	CDataWatches		mcKernelDataWatches;
 	CDataWatches		mcUserDataWatches;
+	CDataWatches		mcPhysicalDataWatches;
+	SDataWatchHit		msPhysicalHit;		//The first physical watch's access since Run began (or since one held was shown).
+	bool				mbPhysicalHitHeld;	//msPhysicalHit was made in the copier: it is shown once another process is set.
+	bool				mbRemapChanged;
 	bool				mbStopRun;
 	bool				mbContention;
 	bool				mbFill;
@@ -111,6 +121,10 @@ public:
 	void				ClearBreakpoints(void);
 	void				EnableAllBreakpoints(bool bEnabled);
 	CDataWatches*		GetModeDataWatches(bool bKernel);
+	CDataWatches*		GetPhysicalDataWatches(void);
+	const SDataWatchHit*	GetPhysicalWatchHit(void) const;
+	void				RemapChanged(void);
+	bool				TakeRemapChanged(void);
 	uint32				ProcessUserAddress(uint8 uiProcess, uint32 uiAddress);
 	void				StopRun(void);
 	void				SetBreak(int iBreak);
@@ -163,6 +177,7 @@ protected:
 	bool				MainMemoryAccess(void);
 	uint8				ReadMain(uint32 uiPhysical);
 	void				WriteMain(uint32 uiPhysical, uint8 uiValue);
+	void				WatchPhysical(uint32 uiPhysical, bool bWrite);
 	void				FillMemoryChips(void);
 	uint32				UserAddress(uint32 uiAddress);
 	CHCP65Device*		DecodeDevice(uint32 uiAddress, uint32* puiOffset);
