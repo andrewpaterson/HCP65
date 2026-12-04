@@ -1,7 +1,7 @@
 Heap in main memory banks $01-$1F - plan
 =========================================
 
-Written 2026-12-03.  Built: the room (L1-L6), K1-K5, C1-C6 and T1-T6 (Built notes at the end; kept as the record the code and tests cite).  The user's rulings: heap only, and only once the rest of main
+Written 2026-12-03.  Built: the room (L1-L6), K1-K5, C1-C6 and T1-T6 (Built notes at the end; kept as the record the code and tests cite).  Open: data watches on physical memory (decided 2026-12-04, at the end).  The user's rulings: heap only, and only once the rest of main
 memory is used up; reached by a user mode copier; no Blitter path (the Blitter Board isn't needed for any of it).
 
 
@@ -239,4 +239,12 @@ into low banks, 19,387 (+1,901: the remap entry, the user mode entry, the COP ba
 into other memory, 1,100,042 cycles, and into low banks, 1,331,197 (+21%: mvn's 7 cycles a byte, 229,376, is most of
 it).  Not too slow, so the call's block isn't kept in the bounce buffer for the call (Costs above): a call's block is
 on the program's stack anyway, which is never in a low bank.  Not measured: that programs whose heap isn't in low banks
-are no slower than before E1 (their path is the same but for the check of a bank's use).
+are no slower than before E1 (their path is the same but for the check of a bank's use).  Left unmeasured, the user,
+2026-12-04 (not "measure it", recommended).
+
+Open, decided by the user 2026-12-04: a debugger's data watch on a program's memory in a low bank doesn't see the copier
+write it, as the copier writes it through its own bank 1.  Decided: data watches on physical memory (not the
+emulator mapping only the copier's writes back to the program's watches, recommended, nor leaving it): a watch is
+turned into a physical address through its process's remap page and checked on every write, so it also catches the
+copier, DMA and other processes writing there.  It touches every watch check and the debugger's watch window.  Not
+built yet.
