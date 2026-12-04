@@ -139,7 +139,7 @@ Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at
 a time.  The last four calls are system calls (`COP 13`, [`SKernalSystemCall`]).
 
-`KernalLoadMathTables()` is a system call too: the kernel loads the [maths tables](runtime/w65c816.md#the-maths-tables)
+[`KernalLoadMathTables()`] is a system call too: the kernel loads the [maths tables](runtime/w65c816.md#the-maths-tables)
 from `\OS\Math` to `$FB0000`, where every process has them, unless it has since it started.  A program linked with
 them (`UserMathTables.asm`) calls it as it starts, before its globals are made, and goes on if it fails; INIT calls
 it to say why.  The kernel flushes
