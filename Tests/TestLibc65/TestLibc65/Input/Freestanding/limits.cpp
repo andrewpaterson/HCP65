@@ -38,6 +38,22 @@ unsigned long long DoubleBits(double d)
 	memcpy(&ull, &d, 8);
 	return ull;
 }
+//A signalling NaN read where it is kept, not passed or returned: x86's 32 bit calls return a float in the x87, which
+//quietens it.
+unsigned long FloatBitsAt(const float* pf)
+{
+	unsigned long	ul = 0;
+
+	memcpy(&ul, pf, 4);
+	return ul;
+}
+unsigned long long DoubleBitsAt(const double* pd)
+{
+	unsigned long long	ull = 0;
+
+	memcpy(&ull, pd, 8);
+	return ull;
+}
 template<class T>
 bool FloatingRight()
 {
@@ -58,6 +74,8 @@ int main()
 	typedef std::numeric_limits<float>			F;
 	typedef std::numeric_limits<double>			D;
 	typedef std::numeric_limits<long double>	LD;
+	static constexpr float	fSignalling = F::signaling_NaN();
+	static constexpr double	dSignalling = D::signaling_NaN();
 	int	r = 0;
 
 	r += (IntegerRight<char>() && IntegerRight<signed char>() && IntegerRight<unsigned char>() && IntegerRight<short>() && IntegerRight<unsigned short>());
@@ -69,8 +87,8 @@ int main()
 	r += ((F::max() == FLT_MAX) && (F::min() == FLT_MIN) && (F::epsilon() == FLT_EPSILON) && (F::digits == FLT_MANT_DIG) && (F::digits10 == FLT_DIG) && (F::max_digits10 == 9) && (F::min_exponent == FLT_MIN_EXP) && (F::max_exponent == FLT_MAX_EXP) && (F::min_exponent10 == FLT_MIN_10_EXP) && (F::max_exponent10 == FLT_MAX_10_EXP)) * 64;
 	r += ((D::max() == DBL_MAX) && (D::min() == DBL_MIN) && (D::epsilon() == DBL_EPSILON) && (D::digits == DBL_MANT_DIG) && (D::digits10 == DBL_DIG) && (D::max_digits10 == 17) && (D::min_exponent == DBL_MIN_EXP) && (D::max_exponent == DBL_MAX_EXP) && (D::min_exponent10 == DBL_MIN_10_EXP) && (D::max_exponent10 == DBL_MAX_10_EXP)) * 128;
 	r += ((LD::max() == LDBL_MAX) && (LD::min() == LDBL_MIN) && (LD::epsilon() == LDBL_EPSILON) && (LD::digits == LDBL_MANT_DIG) && (LD::digits10 == LDBL_DIG) && (LD::min_exponent == LDBL_MIN_EXP) && (LD::max_exponent == LDBL_MAX_EXP)) * 256;
-	r += ((FloatBits(F::infinity()) == 0x7F800000UL) && (FloatBits(F::quiet_NaN()) == 0x7FC00000UL) && (FloatBits(F::signaling_NaN()) == 0x7FA00000UL) && (FloatBits(F::denorm_min()) == 1)) * 512;
-	r += ((DoubleBits(D::infinity()) == 0x7FF0000000000000ULL) && (DoubleBits(D::quiet_NaN()) == 0x7FF8000000000000ULL) && (DoubleBits(D::signaling_NaN()) == 0x7FF4000000000000ULL) && (DoubleBits(D::denorm_min()) == 1)) * 1024;
+	r += ((FloatBits(F::infinity()) == 0x7F800000UL) && (FloatBits(F::quiet_NaN()) == 0x7FC00000UL) && (FloatBitsAt(&fSignalling) == 0x7FA00000UL) && (FloatBits(F::denorm_min()) == 1)) * 512;
+	r += ((DoubleBits(D::infinity()) == 0x7FF0000000000000ULL) && (DoubleBits(D::quiet_NaN()) == 0x7FF8000000000000ULL) && (DoubleBitsAt(&dSignalling) == 0x7FF4000000000000ULL) && (DoubleBits(D::denorm_min()) == 1)) * 1024;
 	r += (!std::numeric_limits<S>::is_specialized && (std::numeric_limits<S*>::digits == 0) && (std::numeric_limits<int*>::max() == 0)) * 2048;
 	r += (std::numeric_limits<const int>::is_specialized && (std::numeric_limits<volatile unsigned char>::max() == 255) && (std::numeric_limits<const volatile double>::digits == DBL_MANT_DIG)) * 4096;
 	r += ((*DigitsAddress() == (int)(sizeof(int) * CHAR_BIT - 1)) && !F::tinyness_before && !F::has_denorm_loss) * 8192;
