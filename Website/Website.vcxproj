@@ -83,5 +83,9 @@
     <None Include="tools\check_test_coverage.py" />
     <None Include="tools\test_check_test_coverage.py" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="tools\case_references.py" />
+    <None Include="tools\test_case_references.py" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

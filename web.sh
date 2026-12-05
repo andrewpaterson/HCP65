@@ -53,6 +53,7 @@ check() {
     .venv/bin/python tools/test_code_examples.py -q
     .venv/bin/python tools/check_test_coverage.py
     .venv/bin/python tools/test_check_test_coverage.py -q
+    .venv/bin/python tools/test_case_references.py -q
 }
 
 build() {

@@ -111,4 +111,12 @@
       <Filter>tools</Filter>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="tools\case_references.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\test_case_references.py">
+      <Filter>tools</Filter>
+    </None>
+  </ItemGroup>
 </Project>

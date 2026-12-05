@@ -32,6 +32,7 @@ hooks:
   - tools/code_references.py
   - tools/code_examples.py
   - tools/kicad_references.py
+  - tools/case_references.py
 plugins:
   - search
   - privacy
