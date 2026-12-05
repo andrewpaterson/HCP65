@@ -51,6 +51,9 @@
     <ClCompile Include="time.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atomic.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="IRW65C816Runtime-Common.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
@@ -76,6 +79,12 @@
       <Filter>Assembly</Filter>
     </ClCompile>
     <ClCompile Include="stdlibW65C816.asm">
+      <Filter>Assembly</Filter>
+    </ClCompile>
+    <ClCompile Include="atomic.asm">
+      <Filter>Assembly</Filter>
+    </ClCompile>
+    <ClCompile Include="atomicW65C816.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
     <ClCompile Include="MathTbls\MathInvert.asm">
@@ -192,6 +201,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="type_traits">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="atomic">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

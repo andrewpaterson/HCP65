@@ -1,0 +1,555 @@
+//<atomic>: objects an interrupt handler and the code it interrupts can share, each operation on one done whole or
+//not started as the handler sees it.  [atomics]
+//
+//The work is Libc65's assembly routines' (atomic.asm, atomicW65C816.asm): each holds the interrupts off only while it
+//reads and writes the object (CommonLibraries Cpp14CompliancePlan.txt D1 n).  An object is 1, 2, 4 or 8 bytes.  Those
+//of 4 and 8 have a routine for every operation; those of 1 and 2 are loaded and stored as they are (one instruction),
+//and exchanged and fetched with a loop of compare and exchange.  Every memory order acts as memory_order_seq_cst:
+//there is one processor, and a call is as far as the compiler moves memory accesses.  Every object is lock free.
+//
+//Header only but for atomic.cpp's fences and atomic_flag functions: a non-template function's body in a system header
+//is skipped, so every function here is a template's, and atomic_flag gets its members from one.
+#ifndef __LIBC65_ATOMIC__
+#define __LIBC65_ATOMIC__
+#include <stddef.h>
+#include <stdint.h>
+#include <type_traits>
+
+
+//The arguments of the routines: the object, the expected value (compare and exchange writes the object's there when
+//it differs), the value to store, exchange or apply, and where the object's value before goes.
+struct __SAtomicArguments
+{
+	volatile void*	pvObject;
+	void*			pvExpected;
+	const void*		pvValue;
+	void*			pvResult;
+};
+
+
+extern "C"
+{
+	void	__AtomicLoad32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicStore32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicExchange32(__SAtomicArguments* psArguments) noexcept;
+	bool	__AtomicCompareExchange32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAdd32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchSub32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAnd32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchOr32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchXor32(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicLoad64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicStore64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicExchange64(__SAtomicArguments* psArguments) noexcept;
+	bool	__AtomicCompareExchange64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAdd64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchSub64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAnd64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchOr64(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchXor64(__SAtomicArguments* psArguments) noexcept;
+	bool	__AtomicCompareExchange8(__SAtomicArguments* psArguments) noexcept;
+	bool	__AtomicCompareExchange16(__SAtomicArguments* psArguments) noexcept;
+}
+
+
+#define ATOMIC_BOOL_LOCK_FREE		2
+#define ATOMIC_CHAR_LOCK_FREE		2
+#define ATOMIC_CHAR16_T_LOCK_FREE	2
+#define ATOMIC_CHAR32_T_LOCK_FREE	2
+#define ATOMIC_WCHAR_T_LOCK_FREE	2
+#define ATOMIC_SHORT_LOCK_FREE		2
+#define ATOMIC_INT_LOCK_FREE		2
+#define ATOMIC_LONG_LOCK_FREE		2
+#define ATOMIC_LLONG_LOCK_FREE		2
+#define ATOMIC_POINTER_LOCK_FREE	2
+
+#define ATOMIC_VAR_INIT(value)		{ value }
+#define ATOMIC_FLAG_INIT			{ false }
+
+
+namespace std
+{
+	//[atomics.order]
+	enum memory_order
+	{
+		memory_order_relaxed,
+		memory_order_consume,
+		memory_order_acquire,
+		memory_order_release,
+		memory_order_acq_rel,
+		memory_order_seq_cst
+	};
+
+
+	template<class T>
+	T kill_dependency(T y) noexcept
+	{
+		return y;
+	}
+
+
+	//A T's bytes, not constructed: what a routine writes a T to.
+	template<class T>
+	union __AtomicStorage
+	{
+		T				t;
+		unsigned char	ac[sizeof(T)];
+
+		__AtomicStorage(void) noexcept {}
+	};
+
+
+	//An object of 4 (B64 false) or 8 bytes: every operation a routine.
+	template<class T, bool B64>
+	struct __AtomicRoutines
+	{
+		static T Load(const volatile T* p) noexcept
+		{
+			__AtomicStorage<T>	u;
+			__SAtomicArguments	sArguments = { const_cast<volatile T*>(p), 0, 0, &u.t };
+
+			if (B64)
+			{
+				__AtomicLoad64(&sArguments);
+			}
+			else
+			{
+				__AtomicLoad32(&sArguments);
+			}
+			return u.t;
+		}
+
+		static void Store(volatile T* p, T t) noexcept
+		{
+			__SAtomicArguments	sArguments = { p, 0, &t, 0 };
+
+			if (B64)
+			{
+				__AtomicStore64(&sArguments);
+			}
+			else
+			{
+				__AtomicStore32(&sArguments);
+			}
+		}
+
+		static T Exchange(volatile T* p, T t) noexcept
+		{
+			__AtomicStorage<T>	u;
+			__SAtomicArguments	sArguments = { p, 0, &t, &u.t };
+
+			if (B64)
+			{
+				__AtomicExchange64(&sArguments);
+			}
+			else
+			{
+				__AtomicExchange32(&sArguments);
+			}
+			return u.t;
+		}
+
+		static bool CompareExchange(volatile T* p, T& tExpected, T tDesired) noexcept
+		{
+			__SAtomicArguments	sArguments = { p, &tExpected, &tDesired, 0 };
+
+			return B64 ? __AtomicCompareExchange64(&sArguments) : __AtomicCompareExchange32(&sArguments);
+		}
+
+		//An integer's: iOperation 0 add, 1 subtract, 2 and, 3 or, 4 xor.
+		static T Fetch(volatile T* p, T t, int iOperation) noexcept
+		{
+			__AtomicStorage<T>	u;
+			__SAtomicArguments	sArguments = { p, 0, &t, &u.t };
+
+			switch (iOperation)
+			{
+			case 0:
+				B64 ? __AtomicFetchAdd64(&sArguments) : __AtomicFetchAdd32(&sArguments);
+				break;
+			case 1:
+				B64 ? __AtomicFetchSub64(&sArguments) : __AtomicFetchSub32(&sArguments);
+				break;
+			case 2:
+				B64 ? __AtomicFetchAnd64(&sArguments) : __AtomicFetchAnd32(&sArguments);
+				break;
+			case 3:
+				B64 ? __AtomicFetchOr64(&sArguments) : __AtomicFetchOr32(&sArguments);
+				break;
+			default:
+				B64 ? __AtomicFetchXor64(&sArguments) : __AtomicFetchXor32(&sArguments);
+				break;
+			}
+			return u.t;
+		}
+	};
+
+
+	//An object of 1 or 2 bytes (W the unsigned integer of its size): loaded and stored as it is, compare and exchange
+	//a routine, the rest a loop of it.
+	template<class T, class W>
+	struct __AtomicSmall
+	{
+		static T Load(const volatile T* p) noexcept
+		{
+			__AtomicStorage<T>	u;
+
+			*reinterpret_cast<W*>(u.ac) = *reinterpret_cast<const volatile W*>(p);
+			return u.t;
+		}
+
+		static void Store(volatile T* p, T t) noexcept
+		{
+			*reinterpret_cast<volatile W*>(p) = *reinterpret_cast<W*>(&t);
+		}
+
+		static bool CompareExchange(volatile T* p, T& tExpected, T tDesired) noexcept
+		{
+			__SAtomicArguments	sArguments = { p, &tExpected, &tDesired, 0 };
+
+			return (sizeof(W) == 1) ? __AtomicCompareExchange8(&sArguments) : __AtomicCompareExchange16(&sArguments);
+		}
+
+		static T Exchange(volatile T* p, T t) noexcept
+		{
+			T	tOld = Load(p);
+
+			while (!CompareExchange(p, tOld, t))
+			{
+			}
+			return tOld;
+		}
+
+		static T Fetch(volatile T* p, T t, int iOperation) noexcept
+		{
+			T	tOld = Load(p);
+			T	tNew;
+
+			do
+			{
+				switch (iOperation)
+				{
+				case 0:
+					tNew = (T)(tOld + t);
+					break;
+				case 1:
+					tNew = (T)(tOld - t);
+					break;
+				case 2:
+					tNew = (T)(tOld & t);
+					break;
+				case 3:
+					tNew = (T)(tOld | t);
+					break;
+				default:
+					tNew = (T)(tOld ^ t);
+					break;
+				}
+			}
+			while (!CompareExchange(p, tOld, tNew));
+			return tOld;
+		}
+	};
+
+
+	//The operations for a T of its size.
+	template<class T, size_t N = sizeof(T)>
+	struct __AtomicAccess
+	{
+		static_assert((N == 1) || (N == 2) || (N == 4) || (N == 8), "Libc65's atomic objects are 1, 2, 4 or 8 bytes");
+	};
+	template<class T> struct __AtomicAccess<T, 1> : __AtomicSmall<T, uint8_t> {};
+	template<class T> struct __AtomicAccess<T, 2> : __AtomicSmall<T, uint16_t> {};
+	template<class T> struct __AtomicAccess<T, 4> : __AtomicRoutines<T, false> {};
+	template<class T> struct __AtomicAccess<T, 8> : __AtomicRoutines<T, true> {};
+
+
+	//[atomics.types.generic]: what every atomic<T> has.
+	template<class T>
+	struct __AtomicBase
+	{
+	protected:
+		T	mt;
+
+	public:
+		__AtomicBase(void) noexcept = default;
+		constexpr __AtomicBase(T t) noexcept : mt(t) {}
+		__AtomicBase(const __AtomicBase&) = delete;
+		__AtomicBase& operator=(const __AtomicBase&) = delete;
+		__AtomicBase& operator=(const __AtomicBase&) volatile = delete;
+
+		bool is_lock_free(void) const volatile noexcept { return true; }
+		bool is_lock_free(void) const noexcept { return true; }
+		void store(T t, memory_order = memory_order_seq_cst) volatile noexcept { __AtomicAccess<T>::Store(&mt, t); }
+		void store(T t, memory_order = memory_order_seq_cst) noexcept { __AtomicAccess<T>::Store(&mt, t); }
+		T load(memory_order = memory_order_seq_cst) const volatile noexcept { return __AtomicAccess<T>::Load(&mt); }
+		T load(memory_order = memory_order_seq_cst) const noexcept { return __AtomicAccess<T>::Load(&mt); }
+		operator T(void) const volatile noexcept { return __AtomicAccess<T>::Load(&mt); }
+		operator T(void) const noexcept { return __AtomicAccess<T>::Load(&mt); }
+		T exchange(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Exchange(&mt, t); }
+		T exchange(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Exchange(&mt, t); }
+		bool compare_exchange_weak(T& tExpected, T tDesired, memory_order, memory_order) volatile noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_weak(T& tExpected, T tDesired, memory_order, memory_order) noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_strong(T& tExpected, T tDesired, memory_order, memory_order) volatile noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_strong(T& tExpected, T tDesired, memory_order, memory_order) noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_weak(T& tExpected, T tDesired, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_weak(T& tExpected, T tDesired, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_strong(T& tExpected, T tDesired, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+		bool compare_exchange_strong(T& tExpected, T tDesired, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::CompareExchange(&mt, tExpected, tDesired); }
+	};
+
+
+	//[atomics.types.int]: an integer's, but bool's.
+	template<class T>
+	struct __AtomicIntegral : __AtomicBase<T>
+	{
+		__AtomicIntegral(void) noexcept = default;
+		constexpr __AtomicIntegral(T t) noexcept : __AtomicBase<T>(t) {}
+
+		T fetch_add(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 0); }
+		T fetch_add(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 0); }
+		T fetch_sub(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 1); }
+		T fetch_sub(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 1); }
+		T fetch_and(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 2); }
+		T fetch_and(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 2); }
+		T fetch_or(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 3); }
+		T fetch_or(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 3); }
+		T fetch_xor(T t, memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 4); }
+		T fetch_xor(T t, memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<T>::Fetch(&this->mt, t, 4); }
+
+		T operator++(int) volatile noexcept { return fetch_add(1); }
+		T operator++(int) noexcept { return fetch_add(1); }
+		T operator--(int) volatile noexcept { return fetch_sub(1); }
+		T operator--(int) noexcept { return fetch_sub(1); }
+		T operator++(void) volatile noexcept { return (T)(fetch_add(1) + 1); }
+		T operator++(void) noexcept { return (T)(fetch_add(1) + 1); }
+		T operator--(void) volatile noexcept { return (T)(fetch_sub(1) - 1); }
+		T operator--(void) noexcept { return (T)(fetch_sub(1) - 1); }
+		T operator+=(T t) volatile noexcept { return (T)(fetch_add(t) + t); }
+		T operator+=(T t) noexcept { return (T)(fetch_add(t) + t); }
+		T operator-=(T t) volatile noexcept { return (T)(fetch_sub(t) - t); }
+		T operator-=(T t) noexcept { return (T)(fetch_sub(t) - t); }
+		T operator&=(T t) volatile noexcept { return (T)(fetch_and(t) & t); }
+		T operator&=(T t) noexcept { return (T)(fetch_and(t) & t); }
+		T operator|=(T t) volatile noexcept { return (T)(fetch_or(t) | t); }
+		T operator|=(T t) noexcept { return (T)(fetch_or(t) | t); }
+		T operator^=(T t) volatile noexcept { return (T)(fetch_xor(t) ^ t); }
+		T operator^=(T t) noexcept { return (T)(fetch_xor(t) ^ t); }
+	};
+
+
+	//[atomics.types.pointer]: a pointer's arithmetic, a loop of compare and exchange.
+	template<class T>
+	struct __AtomicPointer : __AtomicBase<T*>
+	{
+		__AtomicPointer(void) noexcept = default;
+		constexpr __AtomicPointer(T* p) noexcept : __AtomicBase<T*>(p) {}
+
+		T* fetch_add(ptrdiff_t i, memory_order = memory_order_seq_cst) volatile noexcept
+		{
+			T*	pOld = this->load();
+
+			while (!this->compare_exchange_weak(pOld, pOld + i))
+			{
+			}
+			return pOld;
+		}
+
+		T* fetch_add(ptrdiff_t i, memory_order = memory_order_seq_cst) noexcept
+		{
+			T*	pOld = this->load();
+
+			while (!this->compare_exchange_weak(pOld, pOld + i))
+			{
+			}
+			return pOld;
+		}
+
+		T* fetch_sub(ptrdiff_t i, memory_order = memory_order_seq_cst) volatile noexcept { return fetch_add(-i); }
+		T* fetch_sub(ptrdiff_t i, memory_order = memory_order_seq_cst) noexcept { return fetch_add(-i); }
+
+		T* operator++(int) volatile noexcept { return fetch_add(1); }
+		T* operator++(int) noexcept { return fetch_add(1); }
+		T* operator--(int) volatile noexcept { return fetch_sub(1); }
+		T* operator--(int) noexcept { return fetch_sub(1); }
+		T* operator++(void) volatile noexcept { return fetch_add(1) + 1; }
+		T* operator++(void) noexcept { return fetch_add(1) + 1; }
+		T* operator--(void) volatile noexcept { return fetch_sub(1) - 1; }
+		T* operator--(void) noexcept { return fetch_sub(1) - 1; }
+		T* operator+=(ptrdiff_t i) volatile noexcept { return fetch_add(i) + i; }
+		T* operator+=(ptrdiff_t i) noexcept { return fetch_add(i) + i; }
+		T* operator-=(ptrdiff_t i) volatile noexcept { return fetch_sub(i) - i; }
+		T* operator-=(ptrdiff_t i) noexcept { return fetch_sub(i) - i; }
+	};
+
+
+	//[atomics.types.generic]: the integers' (but bool's) and the pointers' specialisations are this template too, with
+	//those bases, so that none is a class that isn't a template's.
+	template<class T>
+	struct atomic : conditional<is_integral<T>::value && !is_same<typename remove_cv<T>::type, bool>::value, __AtomicIntegral<T>, __AtomicBase<T>>::type
+	{
+		atomic(void) noexcept = default;
+		constexpr atomic(T t) noexcept : conditional<is_integral<T>::value && !is_same<typename remove_cv<T>::type, bool>::value, __AtomicIntegral<T>, __AtomicBase<T>>::type(t) {}
+		atomic(const atomic&) = delete;
+		atomic& operator=(const atomic&) = delete;
+		atomic& operator=(const atomic&) volatile = delete;
+
+		T operator=(T t) volatile noexcept { this->store(t); return t; }
+		T operator=(T t) noexcept { this->store(t); return t; }
+	};
+
+
+	template<class T>
+	struct atomic<T*> : __AtomicPointer<T>
+	{
+		atomic(void) noexcept = default;
+		constexpr atomic(T* p) noexcept : __AtomicPointer<T>(p) {}
+		atomic(const atomic&) = delete;
+		atomic& operator=(const atomic&) = delete;
+		atomic& operator=(const atomic&) volatile = delete;
+
+		T* operator=(T* p) volatile noexcept { this->store(p); return p; }
+		T* operator=(T* p) noexcept { this->store(p); return p; }
+	};
+
+
+	typedef atomic<bool>				atomic_bool;
+	typedef atomic<char>				atomic_char;
+	typedef atomic<signed char>			atomic_schar;
+	typedef atomic<unsigned char>		atomic_uchar;
+	typedef atomic<short>				atomic_short;
+	typedef atomic<unsigned short>		atomic_ushort;
+	typedef atomic<int>					atomic_int;
+	typedef atomic<unsigned int>		atomic_uint;
+	typedef atomic<long>				atomic_long;
+	typedef atomic<unsigned long>		atomic_ulong;
+	typedef atomic<long long>			atomic_llong;
+	typedef atomic<unsigned long long>	atomic_ullong;
+	typedef atomic<char16_t>			atomic_char16_t;
+	typedef atomic<char32_t>			atomic_char32_t;
+	typedef atomic<wchar_t>				atomic_wchar_t;
+	typedef atomic<int_least8_t>		atomic_int_least8_t;
+	typedef atomic<uint_least8_t>		atomic_uint_least8_t;
+	typedef atomic<int_least16_t>		atomic_int_least16_t;
+	typedef atomic<uint_least16_t>		atomic_uint_least16_t;
+	typedef atomic<int_least32_t>		atomic_int_least32_t;
+	typedef atomic<uint_least32_t>		atomic_uint_least32_t;
+	typedef atomic<int_least64_t>		atomic_int_least64_t;
+	typedef atomic<uint_least64_t>		atomic_uint_least64_t;
+	typedef atomic<int_fast8_t>			atomic_int_fast8_t;
+	typedef atomic<uint_fast8_t>		atomic_uint_fast8_t;
+	typedef atomic<int_fast16_t>		atomic_int_fast16_t;
+	typedef atomic<uint_fast16_t>		atomic_uint_fast16_t;
+	typedef atomic<int_fast32_t>		atomic_int_fast32_t;
+	typedef atomic<uint_fast32_t>		atomic_uint_fast32_t;
+	typedef atomic<int_fast64_t>		atomic_int_fast64_t;
+	typedef atomic<uint_fast64_t>		atomic_uint_fast64_t;
+	typedef atomic<intptr_t>			atomic_intptr_t;
+	typedef atomic<uintptr_t>			atomic_uintptr_t;
+	typedef atomic<size_t>				atomic_size_t;
+	typedef atomic<ptrdiff_t>			atomic_ptrdiff_t;
+	typedef atomic<intmax_t>			atomic_intmax_t;
+	typedef atomic<uintmax_t>			atomic_uintmax_t;
+
+
+	//[atomics.types.operations.req]: the functions, of an atomic<T> for any T and of an integer's or a pointer's.
+	template<class T> bool atomic_is_lock_free(const volatile atomic<T>* p) noexcept { return p->is_lock_free(); }
+	template<class T> bool atomic_is_lock_free(const atomic<T>* p) noexcept { return p->is_lock_free(); }
+	template<class T> void atomic_init(volatile atomic<T>* p, T t) noexcept { p->store(t, memory_order_relaxed); }
+	template<class T> void atomic_init(atomic<T>* p, T t) noexcept { p->store(t, memory_order_relaxed); }
+	template<class T> void atomic_store(volatile atomic<T>* p, T t) noexcept { p->store(t); }
+	template<class T> void atomic_store(atomic<T>* p, T t) noexcept { p->store(t); }
+	template<class T> void atomic_store_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { p->store(t, e); }
+	template<class T> void atomic_store_explicit(atomic<T>* p, T t, memory_order e) noexcept { p->store(t, e); }
+	template<class T> T atomic_load(const volatile atomic<T>* p) noexcept { return p->load(); }
+	template<class T> T atomic_load(const atomic<T>* p) noexcept { return p->load(); }
+	template<class T> T atomic_load_explicit(const volatile atomic<T>* p, memory_order e) noexcept { return p->load(e); }
+	template<class T> T atomic_load_explicit(const atomic<T>* p, memory_order e) noexcept { return p->load(e); }
+	template<class T> T atomic_exchange(volatile atomic<T>* p, T t) noexcept { return p->exchange(t); }
+	template<class T> T atomic_exchange(atomic<T>* p, T t) noexcept { return p->exchange(t); }
+	template<class T> T atomic_exchange_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->exchange(t, e); }
+	template<class T> T atomic_exchange_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->exchange(t, e); }
+	template<class T> bool atomic_compare_exchange_weak(volatile atomic<T>* p, T* pt, T t) noexcept { return p->compare_exchange_weak(*pt, t); }
+	template<class T> bool atomic_compare_exchange_weak(atomic<T>* p, T* pt, T t) noexcept { return p->compare_exchange_weak(*pt, t); }
+	template<class T> bool atomic_compare_exchange_strong(volatile atomic<T>* p, T* pt, T t) noexcept { return p->compare_exchange_strong(*pt, t); }
+	template<class T> bool atomic_compare_exchange_strong(atomic<T>* p, T* pt, T t) noexcept { return p->compare_exchange_strong(*pt, t); }
+	template<class T> bool atomic_compare_exchange_weak_explicit(volatile atomic<T>* p, T* pt, T t, memory_order e, memory_order f) noexcept { return p->compare_exchange_weak(*pt, t, e, f); }
+	template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* p, T* pt, T t, memory_order e, memory_order f) noexcept { return p->compare_exchange_weak(*pt, t, e, f); }
+	template<class T> bool atomic_compare_exchange_strong_explicit(volatile atomic<T>* p, T* pt, T t, memory_order e, memory_order f) noexcept { return p->compare_exchange_strong(*pt, t, e, f); }
+	template<class T> bool atomic_compare_exchange_strong_explicit(atomic<T>* p, T* pt, T t, memory_order e, memory_order f) noexcept { return p->compare_exchange_strong(*pt, t, e, f); }
+
+	template<class T> T atomic_fetch_add(volatile atomic<T>* p, T t) noexcept { return p->fetch_add(t); }
+	template<class T> T atomic_fetch_add(atomic<T>* p, T t) noexcept { return p->fetch_add(t); }
+	template<class T> T atomic_fetch_add_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_add(t, e); }
+	template<class T> T atomic_fetch_add_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_add(t, e); }
+	template<class T> T atomic_fetch_sub(volatile atomic<T>* p, T t) noexcept { return p->fetch_sub(t); }
+	template<class T> T atomic_fetch_sub(atomic<T>* p, T t) noexcept { return p->fetch_sub(t); }
+	template<class T> T atomic_fetch_sub_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_sub(t, e); }
+	template<class T> T atomic_fetch_sub_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_sub(t, e); }
+	template<class T> T atomic_fetch_and(volatile atomic<T>* p, T t) noexcept { return p->fetch_and(t); }
+	template<class T> T atomic_fetch_and(atomic<T>* p, T t) noexcept { return p->fetch_and(t); }
+	template<class T> T atomic_fetch_and_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_and(t, e); }
+	template<class T> T atomic_fetch_and_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_and(t, e); }
+	template<class T> T atomic_fetch_or(volatile atomic<T>* p, T t) noexcept { return p->fetch_or(t); }
+	template<class T> T atomic_fetch_or(atomic<T>* p, T t) noexcept { return p->fetch_or(t); }
+	template<class T> T atomic_fetch_or_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_or(t, e); }
+	template<class T> T atomic_fetch_or_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_or(t, e); }
+	template<class T> T atomic_fetch_xor(volatile atomic<T>* p, T t) noexcept { return p->fetch_xor(t); }
+	template<class T> T atomic_fetch_xor(atomic<T>* p, T t) noexcept { return p->fetch_xor(t); }
+	template<class T> T atomic_fetch_xor_explicit(volatile atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_xor(t, e); }
+	template<class T> T atomic_fetch_xor_explicit(atomic<T>* p, T t, memory_order e) noexcept { return p->fetch_xor(t, e); }
+
+	template<class T> T* atomic_fetch_add(volatile atomic<T*>* p, ptrdiff_t i) noexcept { return p->fetch_add(i); }
+	template<class T> T* atomic_fetch_add(atomic<T*>* p, ptrdiff_t i) noexcept { return p->fetch_add(i); }
+	template<class T> T* atomic_fetch_add_explicit(volatile atomic<T*>* p, ptrdiff_t i, memory_order e) noexcept { return p->fetch_add(i, e); }
+	template<class T> T* atomic_fetch_add_explicit(atomic<T*>* p, ptrdiff_t i, memory_order e) noexcept { return p->fetch_add(i, e); }
+	template<class T> T* atomic_fetch_sub(volatile atomic<T*>* p, ptrdiff_t i) noexcept { return p->fetch_sub(i); }
+	template<class T> T* atomic_fetch_sub(atomic<T*>* p, ptrdiff_t i) noexcept { return p->fetch_sub(i); }
+	template<class T> T* atomic_fetch_sub_explicit(volatile atomic<T*>* p, ptrdiff_t i, memory_order e) noexcept { return p->fetch_sub(i, e); }
+	template<class T> T* atomic_fetch_sub_explicit(atomic<T*>* p, ptrdiff_t i, memory_order e) noexcept { return p->fetch_sub(i, e); }
+
+
+	//[atomics.flag]: a bool exchanged and stored.
+	template<class>
+	struct __AtomicFlag
+	{
+		bool	mbSet;
+
+		__AtomicFlag(void) noexcept = default;
+		constexpr __AtomicFlag(bool b) noexcept : mbSet(b) {}
+
+		bool test_and_set(memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<bool>::Exchange(&mbSet, true); }
+		bool test_and_set(memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<bool>::Exchange(&mbSet, true); }
+		void clear(memory_order = memory_order_seq_cst) volatile noexcept { __AtomicAccess<bool>::Store(&mbSet, false); }
+		void clear(memory_order = memory_order_seq_cst) noexcept { __AtomicAccess<bool>::Store(&mbSet, false); }
+	};
+
+
+	struct atomic_flag : __AtomicFlag<void>
+	{
+		atomic_flag(void) noexcept = default;
+		using __AtomicFlag<void>::__AtomicFlag;
+		atomic_flag(const atomic_flag&) = delete;
+		atomic_flag& operator=(const atomic_flag&) = delete;
+		atomic_flag& operator=(const atomic_flag&) volatile = delete;
+	};
+
+
+	//(atomic.cpp's, not inline: a non-template function's body in a system header is skipped.)
+	bool	atomic_flag_test_and_set(volatile atomic_flag* p) noexcept;
+	bool	atomic_flag_test_and_set(atomic_flag* p) noexcept;
+	bool	atomic_flag_test_and_set_explicit(volatile atomic_flag* p, memory_order e) noexcept;
+	bool	atomic_flag_test_and_set_explicit(atomic_flag* p, memory_order e) noexcept;
+	void	atomic_flag_clear(volatile atomic_flag* p) noexcept;
+	void	atomic_flag_clear(atomic_flag* p) noexcept;
+	void	atomic_flag_clear_explicit(volatile atomic_flag* p, memory_order e) noexcept;
+	void	atomic_flag_clear_explicit(atomic_flag* p, memory_order e) noexcept;
+
+
+	//[atomics.fences]: nothing to do on one processor; a call is as far as the compiler moves memory accesses.
+	extern "C" void	atomic_thread_fence(memory_order e) noexcept;
+	extern "C" void	atomic_signal_fence(memory_order e) noexcept;
+}
+
+
+#endif // __LIBC65_ATOMIC__

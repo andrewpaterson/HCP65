@@ -85,9 +85,12 @@ static void TestLibc65Unit816(const char* szDirectory, const char* szUnit, const
 // Loads the program at reset.  On the W65C816 a unit in 65C64 assembly (X.asm) is its W65C816 assembly (XW65C816.asm,
 // and XW65C816_16.asm) when there is some, else left out: their .cpp units have the other functions for it.  The labels in szStubs (space separated, sorted) must be exactly the ones
 // used but defined by no linked unit; the linker makes each a stp so a call to one stops the program.
+// szAssembly, if not NULL, is a unit of the target's assembly linked with the program: an interrupt handler
+// (TestInterrupt, which the 65C64's level interrupt vector is set to; on the W65C816 it sets its own vector) that
+// counts in _guiInterrupts (see TestLibc65RunInterrupted).
 //
 //////////////////////////////////////////////////////////////////////////
-bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* szStubs, const char* szSource)
+bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* szStubs, const char* szSource, const char* szAssembly)
 {
 	CCPP65Builder	cBuilder;
 	CChars			szLibc65;
@@ -98,6 +101,8 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 	size			i;
 	size			j;
 	bool			bResult;
+	int64			lliHandler;
+	int64			lliCount;
 	const char*		aszSuffixes[] = { "W65C816.asm", "W65C816_16.asm", NULL };
 
 	TestLibc65FullPath(&szLibc65, TEST_LIBC65_DIRECTORY);
@@ -109,6 +114,10 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 
 	bResult = cBuilder.AddStartUp();
 	bResult &= cBuilder.AddSource("Test.cpp", szSource);
+	if (szAssembly)
+	{
+		bResult &= cBuilder.AddAssembly("Interrupt.asm", szAssembly);
+	}
 	for (i = 0; aszUnits[i]; i++)
 	{
 		if ((geTestLibc65Target == CPPT_65C64) || !TestLibc65IsAssembly(aszUnits[i]))
@@ -148,6 +157,14 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 
 	psRun->pcMemory = NULL;
 	psRun->bHostFiles = false;
+	psRun->uiInterruptCount = 0;
+	lliHandler = 0;
+	lliCount = 0;
+	if (szAssembly)
+	{
+		bResult &= cBuilder.GetSymbol("TestInterrupt", &lliHandler) && cBuilder.GetSymbol("_guiInterrupts", &lliCount);
+		AssertTrue(bResult);
+	}
 	if (bResult)
 	{
 		psRun->pcMemory = NewMalloc<CAsm65Memory>();
@@ -161,9 +178,14 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 		else
 		{
 			psRun->pcMemory->LoadProgram(cBuilder.GetOutput(), CPP65_PROGRAM_ADDRESS);
+			if (szAssembly)
+			{
+				psRun->pcMemory->SetLong(VECTOR_65C64_BASE + 4 * VECTOR_65C64_LEVEL, (uint32)lliHandler);
+			}
 			psRun->pcMemory->InitFast65C64(&psRun->cMPU);
 			psRun->cMPU.Reset();
 		}
+		psRun->uiInterruptCount = (uint32)lliCount;
 	}
 
 	szMissing.Kill();
@@ -210,6 +232,80 @@ bool TestLibc65RunToStop(STestLibc65Run* psRun, size uiMaxInstructions)
 	}
 	psRun->cMPU.Run(uiMaxInstructions);
 	return psRun->cMPU.IsStopped();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs until the processor stops, as TestLibc65Run, with the interrupt line
+// (the 65C64's level interrupt, the W65C816's IRQB) raised again and again:
+// from 1 to 256 instructions after the handler last counted (a 16 bit count
+// at uiInterruptCount), till it counts again.  So interrupts come at every
+// point of the program, and now and then late enough for a compare and
+// exchange loop to get round once.  *puiRaised is the times it was raised.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, size* puiRaised)
+{
+	size	i;
+	size	uiGap;
+	size	uiSince;
+	uint32	uiRandom;
+	uint16	uiCount;
+	bool	bRaised;
+	bool	bStepped;
+
+	*puiRaised = 0;
+	if (!psRun->pcMemory || (psRun->uiInterruptCount == 0))
+	{
+		return false;
+	}
+	if (geTestLibc65Target == CPPT_W65C816)
+	{
+		uiMaxInstructions = (uiMaxInstructions > SIZE_MAX / TEST_LIBC65_816_INSTRUCTIONS) ? SIZE_MAX : uiMaxInstructions * TEST_LIBC65_816_INSTRUCTIONS;
+	}
+	uiRandom = 12345;
+	uiGap = 1;
+	uiSince = 0;
+	bRaised = false;
+	uiCount = psRun->pcMemory->GetWord(psRun->uiInterruptCount);
+	for (i = 0; i < uiMaxInstructions; i++)
+	{
+		if (!bRaised && (uiSince >= uiGap))
+		{
+			bRaised = true;
+			(*puiRaised)++;
+		}
+		if (geTestLibc65Target == CPPT_W65C816)
+		{
+			psRun->cMPUW65C816.SetIRQ(bRaised);
+			bStepped = psRun->cMPUW65C816.Step();
+		}
+		else
+		{
+			psRun->cMPU.SetLevelInterrupt(bRaised);
+			bStepped = psRun->cMPU.Step();
+		}
+		if (!bStepped)
+		{
+			if (geTestLibc65Target == CPPT_W65C816)
+			{
+				return psRun->cMPUW65C816.GetS() == GetCPPTarget(CPPT_W65C816)->GetStackTop();
+			}
+			return psRun->cMPU.GetS() == CPP65_STACK_TOP;
+		}
+		uiSince++;
+		if (bRaised && (psRun->pcMemory->GetWord(psRun->uiInterruptCount) != uiCount))
+		{
+			//The handler has counted it: the line falls, and rises again a few instructions on.
+			uiCount = psRun->pcMemory->GetWord(psRun->uiInterruptCount);
+			bRaised = false;
+			uiSince = 0;
+			uiRandom = uiRandom * 1103515245 + 12345;
+			uiGap = 1 + ((uiRandom >> 16) & 255);
+		}
+	}
+	return false;
 }
 
 

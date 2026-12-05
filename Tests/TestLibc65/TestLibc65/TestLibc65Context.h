@@ -24,6 +24,7 @@ struct STestLibc65Run
 	CFastW65C816		cMPUW65C816;
 	CAsm65HostFiles	cHostFiles;		//The host file device, when a test asks for it (TestLibc65HostFiles).
 	bool			bHostFiles;
+	uint32			uiInterruptCount;	//The address of the test's assembly's _guiInterrupts, which its handler counts in, or 0.
 };
 
 
@@ -31,7 +32,8 @@ extern ECPPTarget	geTestLibc65Target;
 
 
 
-bool	TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* szStubs, const char* szSource);
+bool	TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* szStubs, const char* szSource, const char* szAssembly = NULL);
+bool	TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, size* puiRaised);
 void	TestLibc65HostFiles(STestLibc65Run* psRun);
 bool	TestLibc65Run(STestLibc65Run* psRun, size uiMaxInstructions);
 bool	TestLibc65RunToStop(STestLibc65Run* psRun, size uiMaxInstructions);
