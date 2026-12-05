@@ -1,5 +1,6 @@
 //Memory allocation and general functions for the 65C64, in C++ for the 65C64 generator.
 #include <stdlib.h>
+#include <cstdlib>
 #include <string.h>
 #include <limits.h>
 #include <ctype.h>
@@ -330,6 +331,68 @@ int abs(int i) noexcept
 long labs(long i) noexcept
 {
 	return (i < 0) ? -i : i;
+}
+
+
+long long llabs(long long i) noexcept
+{
+	return (i < 0) ? -i : i;
+}
+
+
+//The quotient rounded toward zero and the remainder with the numerator's sign, as / and % give them.
+div_t div(int iNumerator, int iDenominator) noexcept
+{
+	div_t	sResult;
+
+	sResult.quot = iNumerator / iDenominator;
+	sResult.rem = iNumerator % iDenominator;
+	return sResult;
+}
+
+
+ldiv_t ldiv(long iNumerator, long iDenominator) noexcept
+{
+	ldiv_t	sResult;
+
+	sResult.quot = iNumerator / iDenominator;
+	sResult.rem = iNumerator % iDenominator;
+	return sResult;
+}
+
+
+lldiv_t lldiv(long long iNumerator, long long iDenominator) noexcept
+{
+	lldiv_t	sResult;
+
+	sResult.quot = iNumerator / iDenominator;
+	sResult.rem = iNumerator % iDenominator;
+	return sResult;
+}
+
+
+//<cstdlib>'s overloads of abs and div for long and long long.  [c.math] 7
+long std::abs(long i) noexcept
+{
+	return labs(i);
+}
+
+
+long long std::abs(long long i) noexcept
+{
+	return llabs(i);
+}
+
+
+ldiv_t std::div(long iNumerator, long iDenominator) noexcept
+{
+	return ldiv(iNumerator, iDenominator);
+}
+
+
+lldiv_t std::div(long long iNumerator, long long iDenominator) noexcept
+{
+	return lldiv(iNumerator, iDenominator);
 }
 
 
@@ -734,6 +797,12 @@ long atol(const char* sz) noexcept
 }
 
 
+long long atoll(const char* sz) noexcept
+{
+	return strtoll(sz, NULL, 10);
+}
+
+
 //A linear congruential generator, as the C standard's example (with 32 bits of state where int is 16 bits).
 uint32_t	guiRandom = 1;
 
@@ -783,6 +852,40 @@ void qsort(void* pvBase, size_t uiCount, size_t uiBytes, int (*fCompare)(const v
 			}
 		}
 	}
+}
+
+
+//A binary search of uiCount elements sorted as fCompare orders them, for one fCompare(pvKey, element) says is equal:
+//any such one, or NULL.
+void* bsearch(const void* pvKey, const void* pvBase, size_t uiCount, size_t uiBytes, int (*fCompare)(const void*, const void*))
+{
+	const char*	pcElement;
+	size_t		uiFirst;
+	size_t		uiEnd;
+	size_t		uiMiddle;
+	int			iCompare;
+
+	uiFirst = 0;
+	uiEnd = uiCount;
+	while (uiFirst < uiEnd)
+	{
+		uiMiddle = uiFirst + (uiEnd - uiFirst) / 2;
+		pcElement = (const char*)pvBase + uiMiddle * uiBytes;
+		iCompare = fCompare(pvKey, pcElement);
+		if (iCompare == 0)
+		{
+			return (void*)pcElement;
+		}
+		if (iCompare < 0)
+		{
+			uiEnd = uiMiddle;
+		}
+		else
+		{
+			uiFirst = uiMiddle + 1;
+		}
+	}
+	return NULL;
 }
 
 
@@ -909,5 +1012,40 @@ void exit(int iStatus) noexcept
 		pfFinalise--;
 		(*pfFinalise)();
 	}
+	_Exit(iStatus);
+}
+
+
+//The nodes of the functions at_quick_exit registered (at least 32, [support.start.term] 11), on a list of their own.
+#define AT_QUICK_EXIT_MAX	32
+static SExitNode	gasAtQuickExit[AT_QUICK_EXIT_MAX];
+static int			giAtQuickExits;
+static SExitNode*	gpsQuickExitList;
+
+
+//Registers fFunction to be called by quick_exit.  Nonzero when AT_QUICK_EXIT_MAX are registered already.
+int at_quick_exit(void (*fFunction)(void)) noexcept
+{
+	SExitNode*	psNode;
+
+	if (giAtQuickExits == AT_QUICK_EXIT_MAX)
+	{
+		return -1;
+	}
+	psNode = &gasAtQuickExit[giAtQuickExits];
+	giAtQuickExits++;
+	psNode->pfFunction = fFunction;
+	psNode->psNext = gpsQuickExitList;
+	gpsQuickExitList = psNode;
+	return 0;
+}
+
+
+//Calls the at_quick_exit functions, the last registered first, and stops: neither the atexit functions nor the
+//destructors of globals and static locals run.  _Exit under the kernal still writes what waits for the console
+//(UserStart.asm's UserExit).  [support.start.term] 12
+void quick_exit(int iStatus) noexcept
+{
+	RunExitList(&gpsQuickExitList);
 	_Exit(iStatus);
 }

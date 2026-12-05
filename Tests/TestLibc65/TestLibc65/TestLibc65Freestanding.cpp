@@ -11,10 +11,12 @@ struct STestLibc65Freestanding
 	const char*		szFile;
 	int32			iExpected;
 	const char**	aszUnits;	//The Libc65 units it is linked with.
+	bool			bExits;		//It ends in _Exit (from quick_exit's functions), its status the value, not from main.
 };
 
 
 static const char*	gaszFreestandingNone[] = { NULL };
+static const char*	gaszFreestandingStdlib[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
 static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat.asm", "string.asm", NULL };
 
 
@@ -22,12 +24,13 @@ static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat.asm",
 //D1), a program or more each.
 static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 {
-	{ "cstddef.cpp",								511,	gaszFreestandingNone },
-	{ "climits.cpp",								31,		gaszFreestandingNone },
-	{ "cfloat.cpp",									511,	gaszFreestandingFloat },
-	{ "limits.cpp",									32767,	gaszFreestandingFloat },
-	{ "cstdint.cpp",								255,	gaszFreestandingNone },
-	{ "cstdarg_cstdbool_cstdalign_ciso646.cpp",		11116,	gaszFreestandingNone },
+	{ "cstddef.cpp",								511,	gaszFreestandingNone, false },
+	{ "climits.cpp",								31,		gaszFreestandingNone, false },
+	{ "cfloat.cpp",									511,	gaszFreestandingFloat, false },
+	{ "cstdlib.cpp",								255,	gaszFreestandingStdlib, true },
+	{ "limits.cpp",									32767,	gaszFreestandingFloat, false },
+	{ "cstdint.cpp",								255,	gaszFreestandingNone, false },
+	{ "cstdarg_cstdbool_cstdalign_ciso646.cpp",		11116,	gaszFreestandingNone, false },
 };
 
 
@@ -91,7 +94,7 @@ void TestLibc65FreestandingHeaders(void)
 		{
 			szNotRight.Append(psProgram->szFile)->Append(" (not built) ");
 		}
-		else if (!TestLibc65Run(&sRun, 20000000))
+		else if (psProgram->bExits ? !TestLibc65RunToStop(&sRun, 20000000) : !TestLibc65Run(&sRun, 20000000))
 		{
 			szNotRight.Append(psProgram->szFile)->Append(" (not finished) ");
 		}

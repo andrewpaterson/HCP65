@@ -1,0 +1,60 @@
+//<cstdlib>: stdlib.h's types and functions in std, with abs and div for long and long long.  A freestanding
+//implementation's must have abort, atexit, at_quick_exit, exit and quick_exit ([compliance] Table 16); this has all of
+//Libc65's stdlib.h, which leaves out getenv, system and the multibyte functions (CommonLibraries
+//Cpp14CompliancePlan.txt D1 d, j).  [support.start.term] [c.malloc] [alg.c.library] [c.math]
+#ifndef __LIBC65_CSTDLIB__
+#define __LIBC65_CSTDLIB__
+#include <stdlib.h>
+
+
+namespace std
+{
+	using ::size_t;
+	using ::div_t;
+	using ::ldiv_t;
+	using ::lldiv_t;
+
+	using ::malloc;
+	using ::calloc;
+	using ::realloc;
+	using ::free;
+
+	using ::abs;
+	using ::labs;
+	using ::llabs;
+	using ::div;
+	using ::ldiv;
+	using ::lldiv;
+	using ::atoi;
+	using ::atol;
+	using ::atoll;
+	using ::atof;
+	using ::strtol;
+	using ::strtoul;
+	using ::strtoll;
+	using ::strtoull;
+	using ::strtod;
+	using ::strtof;
+	using ::strtold;
+
+	using ::rand;
+	using ::srand;
+	using ::qsort;
+	using ::bsearch;
+
+	using ::abort;
+	using ::atexit;
+	using ::exit;
+	using ::_Exit;
+	using ::at_quick_exit;
+	using ::quick_exit;
+
+	//(stdlib.cpp's, not inline: a function's body in a system header is skipped unless it is a template's.)
+	long		abs(long i) noexcept;
+	long long	abs(long long i) noexcept;
+	ldiv_t		div(long iNumerator, long iDenominator) noexcept;
+	lldiv_t		div(long long iNumerator, long long iDenominator) noexcept;
+}
+
+
+#endif // __LIBC65_CSTDLIB__
