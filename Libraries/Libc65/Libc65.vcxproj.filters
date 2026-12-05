@@ -98,6 +98,9 @@
     <ClInclude Include="host.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="float.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="inttypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -174,6 +177,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="cstdalign">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cfloat">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -15,6 +15,7 @@ struct STestLibc65Freestanding
 
 
 static const char*	gaszFreestandingNone[] = { NULL };
+static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat.asm", "string.asm", NULL };
 
 
 //The headers of a freestanding C++14 implementation ([compliance] Table 16; CppCompilerLib's Cpp14CompliancePlan.txt
@@ -23,6 +24,7 @@ static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 {
 	{ "cstddef.cpp",								511,	gaszFreestandingNone },
 	{ "climits.cpp",								31,		gaszFreestandingNone },
+	{ "cfloat.cpp",									511,	gaszFreestandingFloat },
 	{ "cstdint.cpp",								255,	gaszFreestandingNone },
 	{ "cstdarg_cstdbool_cstdalign_ciso646.cpp",		11116,	gaszFreestandingNone },
 };

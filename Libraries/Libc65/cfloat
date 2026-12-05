@@ -1,0 +1,7 @@
+//<cfloat>: float.h's macros.  [c.limits]
+#ifndef __LIBC65_CFLOAT__
+#define __LIBC65_CFLOAT__
+#include <float.h>
+
+
+#endif // __LIBC65_CFLOAT__
