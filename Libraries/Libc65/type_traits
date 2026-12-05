@@ -1,0 +1,384 @@
+//<type_traits>: what can be asked of a type at compile time, and types made from types.  [meta]
+//
+//What C++ alone can't tell is the compiler's (its type trait builtins, CCPP65TypeChecker::TypeTrait): whether a class
+//is a union, an enum, empty, polymorphic, abstract or final, trivial in its ways, a base of another, constructible,
+//assignable, convertible, has a virtual destructor, and an enum's underlying type.  The nothrow traits and
+//is_destructible are the noexcept operator and SFINAE over __declval; the rest are templates.  Header only: every
+//function here is a template's, as a non-template body in a system header is skipped (CommonLibraries
+//Cpp14CompliancePlan.txt D1 l).
+#ifndef __LIBC65_TYPE_TRAITS__
+#define __LIBC65_TYPE_TRAITS__
+#include <stddef.h>
+
+
+namespace std
+{
+	//[meta.help]
+	template<class T, T v>
+	struct integral_constant
+	{
+		static constexpr T	value = v;
+		typedef T					value_type;
+		typedef integral_constant	type;
+		constexpr operator value_type(void) const noexcept { return value; }
+		constexpr value_type operator()(void) const noexcept { return value; }
+	};
+	template<class T, T v> constexpr T	integral_constant<T, v>::value;
+
+	typedef integral_constant<bool, true>	true_type;
+	typedef integral_constant<bool, false>	false_type;
+
+
+	//[meta.trans.cv]
+	template<class T> struct remove_const { typedef T type; };
+	template<class T> struct remove_const<const T> { typedef T type; };
+	template<class T> struct remove_volatile { typedef T type; };
+	template<class T> struct remove_volatile<volatile T> { typedef T type; };
+	template<class T> struct remove_cv { typedef typename remove_volatile<typename remove_const<T>::type>::type type; };
+	template<class T> struct add_const { typedef const T type; };
+	template<class T> struct add_volatile { typedef volatile T type; };
+	template<class T> struct add_cv { typedef const volatile T type; };
+
+
+	//[meta.trans.ref]
+	template<class T> struct remove_reference { typedef T type; };
+	template<class T> struct remove_reference<T&> { typedef T type; };
+	template<class T> struct remove_reference<T&&> { typedef T type; };
+
+
+	//[meta.rel] is_same, and conditional, which much below is made of.
+	template<class T, class U> struct is_same : false_type {};
+	template<class T> struct is_same<T, T> : true_type {};
+
+	template<bool B, class T, class F> struct conditional { typedef T type; };
+	template<class T, class F> struct conditional<false, T, F> { typedef F type; };
+
+	template<bool B, class T = void> struct enable_if {};
+	template<class T> struct enable_if<true, T> { typedef T type; };
+}
+
+
+//What the traits are made of, not the standard's.
+template<bool B> struct __Bool : std::integral_constant<bool, B> {};
+template<class T> struct __Identity { typedef T type; };
+template<class T> struct __Void { typedef void type; };
+
+//A value of T, in what isn't evaluated (std::declval is <utility>'s).
+template<class T> typename std::conditional<std::is_same<T, void>::value, void, T&&>::type __declval(void) noexcept;
+
+//Whether T& can be written: not void, nor a function type with const, volatile, & or &&.
+template<class T, class = void> struct __Referenceable : std::false_type {};
+template<class T> struct __Referenceable<T, typename __Void<T&>::type> : std::true_type {};
+
+
+namespace std
+{
+	//[meta.trans.ref]
+	template<class T, bool = __Referenceable<T>::value> struct __AddLvalueReference { typedef T type; };
+	template<class T> struct __AddLvalueReference<T, true> { typedef T& type; };
+	template<class T, bool = __Referenceable<T>::value> struct __AddRvalueReference { typedef T type; };
+	template<class T> struct __AddRvalueReference<T, true> { typedef T&& type; };
+	template<class T> struct add_lvalue_reference : __AddLvalueReference<T> {};
+	template<class T> struct add_rvalue_reference : __AddRvalueReference<T> {};
+
+
+	//[meta.unary.cat]
+	template<class T> struct __IsVoid : false_type {};
+	template<> struct __IsVoid<void> : true_type {};
+	template<class T> struct is_void : __IsVoid<typename remove_cv<T>::type> {};
+
+	template<class T> struct is_null_pointer : is_same<typename remove_cv<T>::type, decltype(nullptr)> {};
+
+	template<class T> struct __IsIntegral : false_type {};
+	template<> struct __IsIntegral<bool> : true_type {};
+	template<> struct __IsIntegral<char> : true_type {};
+	template<> struct __IsIntegral<signed char> : true_type {};
+	template<> struct __IsIntegral<unsigned char> : true_type {};
+	template<> struct __IsIntegral<wchar_t> : true_type {};
+	template<> struct __IsIntegral<char16_t> : true_type {};
+	template<> struct __IsIntegral<char32_t> : true_type {};
+	template<> struct __IsIntegral<short> : true_type {};
+	template<> struct __IsIntegral<unsigned short> : true_type {};
+	template<> struct __IsIntegral<int> : true_type {};
+	template<> struct __IsIntegral<unsigned int> : true_type {};
+	template<> struct __IsIntegral<long> : true_type {};
+	template<> struct __IsIntegral<unsigned long> : true_type {};
+	template<> struct __IsIntegral<long long> : true_type {};
+	template<> struct __IsIntegral<unsigned long long> : true_type {};
+	template<class T> struct is_integral : __IsIntegral<typename remove_cv<T>::type> {};
+
+	template<class T> struct __IsFloatingPoint : false_type {};
+	template<> struct __IsFloatingPoint<float> : true_type {};
+	template<> struct __IsFloatingPoint<double> : true_type {};
+	template<> struct __IsFloatingPoint<long double> : true_type {};
+	template<class T> struct is_floating_point : __IsFloatingPoint<typename remove_cv<T>::type> {};
+
+	template<class T> struct is_array : false_type {};
+	template<class T> struct is_array<T[]> : true_type {};
+	template<class T, size_t N> struct is_array<T[N]> : true_type {};
+
+	template<class T> struct __IsPointer : false_type {};
+	template<class T> struct __IsPointer<T*> : true_type {};
+	template<class T> struct is_pointer : __IsPointer<typename remove_cv<T>::type> {};
+
+	template<class T> struct is_lvalue_reference : false_type {};
+	template<class T> struct is_lvalue_reference<T&> : true_type {};
+	template<class T> struct is_rvalue_reference : false_type {};
+	template<class T> struct is_rvalue_reference<T&&> : true_type {};
+	template<class T> struct is_reference : __Bool<is_lvalue_reference<T>::value || is_rvalue_reference<T>::value> {};
+
+	template<class T> struct is_const : false_type {};
+	template<class T> struct is_const<const T> : true_type {};
+	template<class T> struct is_volatile : false_type {};
+	template<class T> struct is_volatile<volatile T> : true_type {};
+
+	//A function type is the one type, but references, that const leaves as it is.  [basic.type.qualifier] 3
+	template<class T> struct is_function : __Bool<!is_const<const T>::value && !is_reference<T>::value> {};
+
+	template<class T> struct __IsMemberPointer : false_type {};
+	template<class T, class C> struct __IsMemberPointer<T C::*> : true_type {};
+	template<class T> struct is_member_pointer : __IsMemberPointer<typename remove_cv<T>::type> {};
+
+	template<class T> struct __IsMemberFunctionPointer : false_type {};
+	template<class T, class C> struct __IsMemberFunctionPointer<T C::*> : is_function<T> {};
+	template<class T> struct is_member_function_pointer : __IsMemberFunctionPointer<typename remove_cv<T>::type> {};
+	template<class T> struct is_member_object_pointer : __Bool<is_member_pointer<T>::value && !is_member_function_pointer<T>::value> {};
+
+	template<class T> struct is_enum : __Bool<__is_enum(T)> {};
+	template<class T> struct is_union : __Bool<__is_union(T)> {};
+	template<class T> struct is_class : __Bool<__is_class(T)> {};
+
+
+	//[meta.unary.comp]
+	template<class T> struct is_arithmetic : __Bool<is_integral<T>::value || is_floating_point<T>::value> {};
+	template<class T> struct is_fundamental : __Bool<is_arithmetic<T>::value || is_void<T>::value || is_null_pointer<T>::value> {};
+	template<class T> struct is_object : __Bool<!is_function<T>::value && !is_reference<T>::value && !is_void<T>::value> {};
+	template<class T> struct is_scalar : __Bool<is_arithmetic<T>::value || is_enum<T>::value || is_pointer<T>::value || is_member_pointer<T>::value || is_null_pointer<T>::value> {};
+	template<class T> struct is_compound : __Bool<!is_fundamental<T>::value> {};
+
+
+	//[meta.trans.arr]
+	template<class T> struct remove_extent { typedef T type; };
+	template<class T> struct remove_extent<T[]> { typedef T type; };
+	template<class T, size_t N> struct remove_extent<T[N]> { typedef T type; };
+	template<class T> struct remove_all_extents { typedef T type; };
+	template<class T> struct remove_all_extents<T[]> { typedef typename remove_all_extents<T>::type type; };
+	template<class T, size_t N> struct remove_all_extents<T[N]> { typedef typename remove_all_extents<T>::type type; };
+
+
+	//[meta.unary.prop]
+	template<class T> struct is_trivial : __Bool<__is_trivial(T)> {};
+	template<class T> struct is_trivially_copyable : __Bool<__is_trivially_copyable(T)> {};
+	template<class T> struct is_standard_layout : __Bool<__is_standard_layout(T)> {};
+	template<class T> struct is_pod : __Bool<__is_pod(T)> {};
+	template<class T> struct is_literal_type : __Bool<__is_literal_type(T)> {};
+	template<class T> struct is_empty : __Bool<__is_empty(T)> {};
+	template<class T> struct is_polymorphic : __Bool<__is_polymorphic(T)> {};
+	template<class T> struct is_abstract : __Bool<__is_abstract(T)> {};
+	template<class T> struct is_final : __Bool<__is_final(T)> {};
+
+	template<class T, bool = is_arithmetic<T>::value> struct __IsSigned : false_type {};
+	template<class T> struct __IsSigned<T, true> : __Bool<T(-1) < T(0)> {};
+	template<class T> struct is_signed : __IsSigned<T> {};
+	template<class T, bool = is_arithmetic<T>::value> struct __IsUnsigned : false_type {};
+	template<class T> struct __IsUnsigned<T, true> : __Bool<T(0) < T(-1)> {};
+	template<class T> struct is_unsigned : __IsUnsigned<T> {};
+
+	template<class T, class... Args> struct is_constructible : __Bool<__is_constructible(T, Args...)> {};
+	template<class T> struct is_default_constructible : is_constructible<T> {};
+	template<class T> struct is_copy_constructible : is_constructible<T, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_move_constructible : is_constructible<T, typename add_rvalue_reference<T>::type> {};
+
+	template<class T, class U> struct is_assignable : __Bool<__is_assignable(T, U)> {};
+	template<class T> struct is_copy_assignable : is_assignable<typename add_lvalue_reference<T>::type, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_move_assignable : is_assignable<typename add_lvalue_reference<T>::type, typename add_rvalue_reference<T>::type> {};
+
+	//A destructor called as a destructor of U can be ([meta.unary.prop] Table 49's is_destructible): a reference's
+	//always, void, a function and an array of no bound never, an array the element's.
+	template<class T, class = void> struct __Destructible : false_type {};
+	template<class T> struct __Destructible<T, decltype((void)__declval<T&>().~T())> : true_type {};
+	template<class T, bool = is_void<T>::value || is_function<T>::value || (is_array<T>::value && !__Referenceable<T>::value), bool = is_reference<T>::value> struct __IsDestructible : __Destructible<typename remove_all_extents<T>::type> {};
+	template<class T, bool B> struct __IsDestructible<T, true, B> : false_type {};
+	template<class T> struct __IsDestructible<T, false, true> : true_type {};
+	template<class T> struct __IsDestructible<T[], false, false> : false_type {};
+	template<class T> struct is_destructible : __IsDestructible<T> {};
+
+	template<class T, class... Args> struct is_trivially_constructible : __Bool<__is_trivially_constructible(T, Args...)> {};
+	template<class T> struct is_trivially_default_constructible : is_trivially_constructible<T> {};
+	template<class T> struct is_trivially_copy_constructible : is_trivially_constructible<T, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_trivially_move_constructible : is_trivially_constructible<T, typename add_rvalue_reference<T>::type> {};
+	template<class T, class U> struct is_trivially_assignable : __Bool<__is_trivially_assignable(T, U)> {};
+	template<class T> struct is_trivially_copy_assignable : is_trivially_assignable<typename add_lvalue_reference<T>::type, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_trivially_move_assignable : is_trivially_assignable<typename add_lvalue_reference<T>::type, typename add_rvalue_reference<T>::type> {};
+	template<class T> struct is_trivially_destructible : __Bool<is_destructible<T>::value && __has_trivial_destructor(typename remove_all_extents<T>::type)> {};
+
+	//The nothrow traits: what the trait without nothrow says, and the noexcept operator of it.
+	template<bool B, class T, class... Args> struct __NothrowConstructible : false_type {};
+	template<class T, class... Args> struct __NothrowConstructible<true, T, Args...> : __Bool<noexcept(T(__declval<Args>()...))> {};
+	template<class T> struct __NothrowConstructible<true, T> : __Bool<noexcept(T())> {};
+	template<class T, size_t N> struct __NothrowConstructible<true, T[N]> : __Bool<noexcept(T())> {};
+	template<class T, class... Args> struct is_nothrow_constructible : __NothrowConstructible<is_constructible<T, Args...>::value, T, Args...> {};
+	template<class T> struct is_nothrow_default_constructible : is_nothrow_constructible<T> {};
+	template<class T> struct is_nothrow_copy_constructible : is_nothrow_constructible<T, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_nothrow_move_constructible : is_nothrow_constructible<T, typename add_rvalue_reference<T>::type> {};
+
+	template<bool B, class T, class U> struct __NothrowAssignable : false_type {};
+	template<class T, class U> struct __NothrowAssignable<true, T, U> : __Bool<noexcept(__declval<T>() = __declval<U>())> {};
+	template<class T, class U> struct is_nothrow_assignable : __NothrowAssignable<is_assignable<T, U>::value, T, U> {};
+	template<class T> struct is_nothrow_copy_assignable : is_nothrow_assignable<typename add_lvalue_reference<T>::type, typename add_lvalue_reference<typename add_const<T>::type>::type> {};
+	template<class T> struct is_nothrow_move_assignable : is_nothrow_assignable<typename add_lvalue_reference<T>::type, typename add_rvalue_reference<T>::type> {};
+
+	template<class T, bool = is_destructible<T>::value && !is_reference<T>::value> struct __NothrowDestructible : __Bool<is_destructible<T>::value> {};
+	template<class T> struct __NothrowDestructible<T, true> : __Bool<noexcept(__declval<typename remove_all_extents<T>::type&>().~T())> {};
+	template<class T> struct is_nothrow_destructible : __NothrowDestructible<T> {};
+
+	template<class T> struct has_virtual_destructor : __Bool<__has_virtual_destructor(T)> {};
+
+
+	//[meta.unary.prop.query]
+	template<class T> struct alignment_of : integral_constant<size_t, alignof(T)> {};
+	template<class T> struct rank : integral_constant<size_t, 0> {};
+	template<class T> struct rank<T[]> : integral_constant<size_t, rank<T>::value + 1> {};
+	template<class T, size_t N> struct rank<T[N]> : integral_constant<size_t, rank<T>::value + 1> {};
+	template<class T, unsigned I = 0> struct extent : integral_constant<size_t, 0> {};
+	template<class T> struct extent<T[], 0> : integral_constant<size_t, 0> {};
+	template<class T, unsigned I> struct extent<T[], I> : extent<T, I - 1> {};
+	template<class T, size_t N> struct extent<T[N], 0> : integral_constant<size_t, N> {};
+	template<class T, size_t N, unsigned I> struct extent<T[N], I> : extent<T, I - 1> {};
+
+
+	//[meta.rel]
+	template<class B, class D> struct is_base_of : __Bool<__is_base_of(B, D)> {};
+	//void converts to void; nothing else converts to an array or a function, or from void.  [meta.rel] Table 51
+	template<class From, class To, bool = is_void<From>::value || is_void<To>::value || is_array<To>::value || is_function<To>::value> struct __IsConvertible : __Bool<__is_convertible(From, To)> {};
+	template<class From, class To> struct __IsConvertible<From, To, true> : __Bool<is_void<From>::value && is_void<To>::value> {};
+	template<class From, class To> struct is_convertible : __IsConvertible<From, To> {};
+
+
+	//[meta.trans.ptr]
+	template<class T> struct remove_pointer { typedef T type; };
+	template<class T> struct remove_pointer<T*> { typedef T type; };
+	template<class T> struct remove_pointer<T* const> { typedef T type; };
+	template<class T> struct remove_pointer<T* volatile> { typedef T type; };
+	template<class T> struct remove_pointer<T* const volatile> { typedef T type; };
+	template<class T> struct add_pointer { typedef typename remove_reference<T>::type* type; };
+
+
+	//[meta.trans.sign]: an integer type of the same size, its cv kept; an enum's, wchar_t's, char16_t's and
+	//char32_t's the smallest standard one as wide.
+	template<class T, class U> struct __CopyCv { typedef U type; };
+	template<class T, class U> struct __CopyCv<const T, U> { typedef const U type; };
+	template<class T, class U> struct __CopyCv<volatile T, U> { typedef volatile U type; };
+	template<class T, class U> struct __CopyCv<const volatile T, U> { typedef const volatile U type; };
+
+	template<size_t N> struct __SignedOfSize
+	{
+		typedef typename conditional<N == sizeof(signed char), signed char,
+			typename conditional<N == sizeof(short), short,
+			typename conditional<N == sizeof(int), int,
+			typename conditional<N == sizeof(long), long, long long>::type>::type>::type>::type	type;
+	};
+	template<size_t N> struct __UnsignedOfSize
+	{
+		typedef typename conditional<N == sizeof(unsigned char), unsigned char,
+			typename conditional<N == sizeof(unsigned short), unsigned short,
+			typename conditional<N == sizeof(unsigned int), unsigned int,
+			typename conditional<N == sizeof(unsigned long), unsigned long, unsigned long long>::type>::type>::type>::type	type;
+	};
+
+	template<class T> struct __MakeSigned { typedef typename __SignedOfSize<sizeof(T)>::type type; };
+	template<> struct __MakeSigned<char> { typedef signed char type; };
+	template<> struct __MakeSigned<unsigned char> { typedef signed char type; };
+	template<> struct __MakeSigned<unsigned short> { typedef short type; };
+	template<> struct __MakeSigned<unsigned int> { typedef int type; };
+	template<> struct __MakeSigned<unsigned long> { typedef long type; };
+	template<> struct __MakeSigned<unsigned long long> { typedef long long type; };
+	template<class T> struct __MakeUnsigned { typedef typename __UnsignedOfSize<sizeof(T)>::type type; };
+	template<> struct __MakeUnsigned<char> { typedef unsigned char type; };
+	template<> struct __MakeUnsigned<signed char> { typedef unsigned char type; };
+	template<> struct __MakeUnsigned<short> { typedef unsigned short type; };
+	template<> struct __MakeUnsigned<int> { typedef unsigned int type; };
+	template<> struct __MakeUnsigned<long> { typedef unsigned long type; };
+	template<> struct __MakeUnsigned<long long> { typedef unsigned long long type; };
+	template<class T> struct make_signed { typedef typename __CopyCv<T, typename __MakeSigned<typename remove_cv<T>::type>::type>::type type; };
+	template<class T> struct make_unsigned { typedef typename __CopyCv<T, typename __MakeUnsigned<typename remove_cv<T>::type>::type>::type type; };
+
+
+	//[meta.trans.other]
+	template<size_t N> struct __AlignedBytes { alignas(N) unsigned char __ac[1]; };
+	template<size_t Len, size_t Align = alignof(max_align_t)>
+	struct aligned_storage
+	{
+		struct type
+		{
+			alignas(Align) unsigned char	__ac[Len];
+		};
+	};
+
+	template<size_t N, size_t... Ns> struct __Largest : integral_constant<size_t, N> {};
+	template<size_t N, size_t M, size_t... Ns> struct __Largest<N, M, Ns...> : __Largest<(N > M) ? N : M, Ns...> {};
+	template<size_t Len, class... Types>
+	struct aligned_union
+	{
+		static constexpr size_t	alignment_value = __Largest<alignof(Types)...>::value;
+		struct type
+		{
+			alignas(alignment_value) unsigned char	__ac[__Largest<Len, sizeof(Types)...>::value];
+		};
+	};
+	template<size_t Len, class... Types> constexpr size_t	aligned_union<Len, Types...>::alignment_value;
+
+	template<class U, bool = is_array<U>::value, bool = is_function<U>::value> struct __Decay { typedef typename remove_cv<U>::type type; };
+	template<class U> struct __Decay<U, true, false> { typedef typename remove_extent<U>::type* type; };
+	template<class U> struct __Decay<U, false, true> { typedef typename add_pointer<U>::type type; };
+	template<class T> struct decay : __Decay<typename remove_reference<T>::type> {};
+
+	template<class... T> struct common_type {};
+	template<class T> struct common_type<T> { typedef typename decay<T>::type type; };
+	template<class T, class U> struct common_type<T, U> { typedef typename decay<decltype(true ? __declval<T>() : __declval<U>())>::type type; };
+	template<class T, class U, class V, class... W> struct common_type<T, U, V, W...> : common_type<typename common_type<T, U>::type, V, W...> {};
+
+	template<class T> struct underlying_type { typedef __underlying_type(T) type; };
+
+	//The type of calling F with Args as INVOKE does ([func.require] 1): a callable called, a pointer to a member function
+	//called on an object (or what it is derived from) or through a pointer to one, a pointer to a member object read
+	//from one.  No type when the call can't be made (C++14's [meta.trans.other] note).  Only ever in decltype.
+	template<class F, class... A> auto __Invoke(F&& f, A&&... a) -> decltype(static_cast<F&&>(f)(static_cast<A&&>(a)...));
+	template<class M, class C, class O, class... A> auto __Invoke(M C::* pm, O&& o, A&&... a) -> decltype((static_cast<O&&>(o).*pm)(static_cast<A&&>(a)...));
+	template<class M, class C, class O, class... A> auto __Invoke(M C::* pm, O&& o, A&&... a) -> decltype(((*static_cast<O&&>(o)).*pm)(static_cast<A&&>(a)...));
+	template<class M, class C, class O> auto __Invoke(M C::* pm, O&& o) -> typename enable_if<!is_function<M>::value, decltype(static_cast<O&&>(o).*pm)>::type;
+	template<class M, class C, class O> auto __Invoke(M C::* pm, O&& o) -> typename enable_if<!is_function<M>::value, decltype((*static_cast<O&&>(o)).*pm)>::type;
+
+	template<class F, class = void> struct __ResultOf {};
+	template<class F, class... Args> struct __ResultOf<F(Args...), decltype((void)__Invoke(__declval<F>(), __declval<Args>()...))> { typedef decltype(__Invoke(__declval<F>(), __declval<Args>()...)) type; };
+	template<class T> struct result_of : __ResultOf<T> {};
+
+
+	//[meta.type.synop]'s aliases.
+	template<class T> using remove_const_t = typename remove_const<T>::type;
+	template<class T> using remove_volatile_t = typename remove_volatile<T>::type;
+	template<class T> using remove_cv_t = typename remove_cv<T>::type;
+	template<class T> using add_const_t = typename add_const<T>::type;
+	template<class T> using add_volatile_t = typename add_volatile<T>::type;
+	template<class T> using add_cv_t = typename add_cv<T>::type;
+	template<class T> using remove_reference_t = typename remove_reference<T>::type;
+	template<class T> using add_lvalue_reference_t = typename add_lvalue_reference<T>::type;
+	template<class T> using add_rvalue_reference_t = typename add_rvalue_reference<T>::type;
+	template<class T> using make_signed_t = typename make_signed<T>::type;
+	template<class T> using make_unsigned_t = typename make_unsigned<T>::type;
+	template<class T> using remove_extent_t = typename remove_extent<T>::type;
+	template<class T> using remove_all_extents_t = typename remove_all_extents<T>::type;
+	template<class T> using remove_pointer_t = typename remove_pointer<T>::type;
+	template<class T> using add_pointer_t = typename add_pointer<T>::type;
+	template<size_t Len, size_t Align = alignof(max_align_t)> using aligned_storage_t = typename aligned_storage<Len, Align>::type;
+	template<size_t Len, class... Types> using aligned_union_t = typename aligned_union<Len, Types...>::type;
+	template<class T> using decay_t = typename decay<T>::type;
+	template<bool B, class T = void> using enable_if_t = typename enable_if<B, T>::type;
+	template<bool B, class T, class F> using conditional_t = typename conditional<B, T, F>::type;
+	template<class... T> using common_type_t = typename common_type<T...>::type;
+	template<class T> using underlying_type_t = typename underlying_type<T>::type;
+	template<class T> using result_of_t = typename result_of<T>::type;
+}
+
+
+#endif // __LIBC65_TYPE_TRAITS__
