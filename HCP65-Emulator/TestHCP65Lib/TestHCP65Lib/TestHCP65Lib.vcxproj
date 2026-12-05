@@ -86,6 +86,12 @@
     <ClCompile Include="TestHCP65Debugger.cpp" />
     <ClCompile Include="TestHCP65Font.cpp" />
     <ClCompile Include="TestHCP65Kernal.cpp" />
+    <ClCompile Include="TestHCP65KernalUART.cpp" />
+    <ClCompile Include="TestHCP65KernalVIA.cpp" />
+    <ClCompile Include="TestHCP65KernalPS2.cpp" />
+    <ClCompile Include="TestHCP65KernalVideo.cpp" />
+    <ClCompile Include="TestHCP65KernalBlitter.cpp" />
+    <ClCompile Include="TestHCP65KernalLCD.cpp" />
     <ClCompile Include="HCP65KernalBuilder.cpp" />
     <ClCompile Include="HCP65ExeBuilder.cpp" />
     <ClCompile Include="HCP65DriverBuilder.cpp" />
@@ -98,6 +104,7 @@
     <ClInclude Include="HCP65ProgramBuild.h" />
     <ClInclude Include="TestHCP65Machine.h" />
     <ClInclude Include="TestHCP65Blitter.h" />
+    <ClInclude Include="TestHCP65Kernal.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

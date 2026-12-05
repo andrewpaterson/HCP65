@@ -41,257 +41,8 @@
 #include "HCP65KernalBuilder.h"
 #include "HCP65ExeBuilder.h"
 #include "HCP65DriverBuilder.h"
+#include "TestHCP65Kernal.h"
 #include "../../../ModPlay/ModPlaySamples.h"
-
-
-//Relative to the test's directory (TestHCP65Lib/TestHCP65Lib), as Visual Studio runs it.
-#define TEST_HCP65_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Libraries"
-#define TEST_HCP65_LIBRARIES		".." _FS_ ".." _FS_ ".." _FS_ "Libraries"
-#define TEST_HCP65_KERNAL			".." _FS_ ".." _FS_ ".." _FS_ "Kernal"
-#define TEST_HCP65_BOOT				".." _FS_ ".." _FS_ ".." _FS_ "Boot"
-#define TEST_HCP65_INPUT			".." _FS_ ".." _FS_ "HCP65Emulator" _FS_ "Input"
-#define TEST_HCP65_BLANK_SD_CARD	TEST_HCP65_INPUT _FS_ "SDCard.img"	//Freshly formatted; never written.
-#define TEST_HCP65_OUTPUT			"Output"
-#define TEST_HCP65_BOOT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BootCard.img"	//TestHCP65KernalBoot's (and ModPlay's, to debug it on).
-#define TEST_HCP65_SYSTEM_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "SDCard.img"	//The emulator boots this and Boot.rom (HCP65Emulator.h).
-#define TEST_HCP65_BOOT_ROM			TEST_HCP65_OUTPUT _FS_ "Boot.rom"
-#define TEST_HCP65_OS_FILE			TEST_HCP65_OUTPUT _FS_ "OS.SYS"		//What each card has as \OS\OS.SYS,
-#define TEST_HCP65_LATE_FILE		TEST_HCP65_OUTPUT _FS_ HCP65_LATE_FILE	//and as \OS\OS2.SYS (written beside it).
-#define TEST_HCP65_STARTUP_PATH		"\\OS\\STARTUP.TXT"
-#define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "UserLib"
-#define TEST_HCP65_BOOT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "BootTest" _FS_ "HCP65BootTest.vcxproj"
-#define TEST_HCP65_BOOT_PROGRAM_PATH	"\\boottest.exe"
-#define TEST_HCP65_SOUND_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "SoundBoard" _FS_ "HCP65SoundBoard.vcxproj"
-#define TEST_HCP65_SOUND_DRIVER_PATH	"\\OS\\Drivers\\SOUND.DRV"
-#define TEST_HCP65_MODPLAY_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "ModPlay" _FS_ "HCP65ModPlay.vcxproj"
-#define TEST_HCP65_SONG				TEST_HCP65_INPUT _FS_ "SpaceDebris.mod"
-#define TEST_HCP65_MATH_TABLES		TEST_HCP65_LIBRARIES _FS_ "Libc65" _FS_ "MathTbls"
-#define TEST_HCP65_UART_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "UARTCard.img"	//UARTCard.hcp65card's image (HCP65/Cards).
-#define TEST_HCP65_UART_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "UARTTest" _FS_ "HCP65UARTTest.vcxproj"
-#define TEST_HCP65_UART_PROGRAM_PATH	"\\uarttest.exe"
-#define TEST_HCP65_UART_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "UARTBoard" _FS_ "HCP65UARTBoard.vcxproj"
-#define TEST_HCP65_UART_DRIVER_PATH	"\\OS\\Drivers\\UART.DRV"
-#define TEST_HCP65_VIA_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "VIACard.img"	//VIACard.hcp65card's image.
-#define TEST_HCP65_VIA_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "VIATest" _FS_ "HCP65VIATest.vcxproj"
-#define TEST_HCP65_VIA_PROGRAM_PATH	"\\viatest.exe"
-#define TEST_HCP65_VIA_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "VIABoard" _FS_ "HCP65VIABoard.vcxproj"
-#define TEST_HCP65_VIA_DRIVER_PATH	"\\OS\\Drivers\\VIA.DRV"
-#define TEST_HCP65_PS2_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PS2Card.img"	//PS2Card.hcp65card's image.
-#define TEST_HCP65_PS2_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "PS2Test" _FS_ "HCP65PS2Test.vcxproj"
-#define TEST_HCP65_PS2_PROGRAM_PATH	"\\ps2test.exe"
-#define TEST_HCP65_PS2_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "PS2Board" _FS_ "HCP65PS2Board.vcxproj"
-#define TEST_HCP65_PS2_DRIVER_PATH	"\\OS\\Drivers\\PS2.DRV"
-#define TEST_HCP65_INIT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "Init" _FS_ "HCP65Init.vcxproj"
-#define TEST_HCP65_INIT_PATH		"\\OS\\INIT.EXE"
-#define TEST_HCP65_SHELL_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Shell" _FS_ "HCP65Shell.vcxproj"
-#define TEST_HCP65_SHELL_PATH		"\\OS\\SHELL.EXE"
-#define TEST_HCP65_SPRITES_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Sprites" _FS_ "HCP65Sprites.vcxproj"
-#define TEST_HCP65_SPRITES_PATH		"\\SPRITES.EXE"
-#define TEST_HCP65_SPRITES_HEAP		0x80000		//The stage and Maki's frames.
-#define TEST_HCP65_SPRITES_IMAGES	".." _FS_ ".." _FS_ ".." _FS_ "Sprites" _FS_ "Images"
-#define TEST_HCP65_STAGE_IMAGE		TEST_HCP65_SPRITES_IMAGES _FS_ "Fighting320.png"
-#define TEST_HCP65_MAKI_STAND_IMAGE	TEST_HCP65_SPRITES_IMAGES _FS_ "MakiStand.png"
-#define TEST_HCP65_MAKI_WALK_IMAGE	TEST_HCP65_SPRITES_IMAGES _FS_ "MakiWalk.png"
-#define TEST_HCP65_MAKI_WALK_FRAMES	6			//Side by side in MakiWalk.png.
-#define TEST_HCP65_FLOWER_IMAGE		TEST_HCP65_SPRITES_IMAGES _FS_ "Flower.png"	//The stage's flower (MakeFlower.py).
-#define TEST_HCP65_FLOWER_FILE		TEST_HCP65_OUTPUT _FS_ "FLOWER.SFT"
-#define TEST_HCP65_FLOWER_PATH		"\\SPRITES\\FLOWER.SFT"
-#define TEST_HCP65_STAGE_FILE		TEST_HCP65_OUTPUT _FS_ "STAGE.SFT"
-#define TEST_HCP65_MAKI_FILE		TEST_HCP65_OUTPUT _FS_ "MAKI.SFT"
-#define TEST_HCP65_STAGE_PATH		"\\SPRITES\\STAGE.SFT"
-#define TEST_HCP65_MAKI_PATH		"\\SPRITES\\MAKI.SFT"
-#define TEST_HCP65_SPRITES_SCALE	2			//The images are drawn twice as big as they are.
-#define TEST_HCP65_EXCEPTIONS_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "ExceptionsCard.img"
-#define TEST_HCP65_EXCEPTIONS_PROGRAM	"Programs" _FS_ "ExceptionsTest" _FS_ "ExceptionsTest.vcxproj"
-#define TEST_HCP65_EXCEPTIONS_PATH	"\\excepts.exe"
-#define TEST_HCP65_EXCEPTIONS_EXIT	77		//ExceptionsTest.cpp's terminate handler's.
-#define TEST_HCP65_EXCEPTIONS_DEBUG	TEST_HCP65_OUTPUT _FS_ "excepts.debug"	//TestKernalPutExe's.
-#define TEST_HCP65_LARGE_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LargeCard.img"
-#define TEST_HCP65_LARGE_PROGRAM	"Programs" _FS_ "LargeTest" _FS_ "LargeTest.vcxproj"
-#define TEST_HCP65_LARGE_PATH		"\\large.exe"
-#define TEST_HCP65_LARGE_MISSING	"\\missing.exe"	//Not on the card: the boot fails just as it would start loading.
-#define TEST_HCP65_LARGE_HEAP		0x10000		//LargeTest.cpp's LARGE_HEAP_SIZE.
-#define TEST_HCP65_LARGE_STEP		100000		//Cycles a run, to see when the program starts.
-#define TEST_HCP65_PRINT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PrintCard.img"
-#define TEST_HCP65_PRINT_PROGRAM	"Programs" _FS_ "PrintTest" _FS_ "PrintTest.vcxproj"
-#define TEST_HCP65_PRINT_PATH		"\\print.exe"
-#define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
-#define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
-#define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
-#define TEST_HCP65_FILES_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "FilesCard.img"
-#define TEST_HCP65_FILES_PROGRAM	"Programs" _FS_ "FileTest" _FS_ "FileTest.vcxproj"
-#define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.
-#define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
-#define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
-#define TEST_HCP65_FILES_UNCLOSED	"\\FILETEST\\Output\\Unclosed.txt"	//Libc65 writes a FILE's buffer when the program ends.
-#define TEST_HCP65_FILES_SAVED		TEST_HCP65_OUTPUT _FS_ "FilesSaved.img"	//CHCP65SDCard::SaveCard's copy, deleted once compared.
-#define TEST_HCP65_LOW_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBanksCard.img"
-#define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
-#define TEST_HCP65_LOW_PATH			"\\lowbanks.exe"
-#define TEST_HCP65_LOW_NAMED		"\\LOWNAMED.TXT"		//LowBanksTest.cpp writes it with its path in low banks.
-#define TEST_HCP65_LOW_READY		'U'			//lowbanks.exe sends it on the UART's RS232 port when it is ready for the bytes
-#define TEST_HCP65_LOW_UART_BYTES	200			//the test sends while it reads files into low banks (LOW_UART_BYTES).
-#define TEST_HCP65_IRQ_ENTRY		0x00FF14	//Start.asm's IrqStub, the native IRQ vector's (text.Stubs at $FF00).
-#define TEST_HCP65_COPIER_PROCESS	0xFB		//The kernal's copier's process ID (KERNAL_COPIER_PROCESS_ID, KernalCopier.h).
-#define TEST_HCP65_LOW_RUN_DEBUG	8			//lowbanks.exe's argument for TestHCP65KernalLowDebug and TestHCP65KernalLowWatch (LOW_RUN_DEBUG), and
-#define TEST_HCP65_LOW_SOURCE		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.cpp"	//the lines it marks:
-#define TEST_HCP65_LOW_STEP_OVER	"TestHCP65KernalLowDebug steps over this line."
-#define TEST_HCP65_LOW_STEP_INTO	"TestHCP65KernalLowDebug steps into the copier here."
-#define TEST_HCP65_LOW_DEBUG_FILE	TEST_HCP65_OUTPUT _FS_ "lowbanks.debug"		//TestKernalPutExe's.
-#define TEST_HCP65_LOW_WATCHED_INFO	"gpsLowWatchedInfo"		//Where lowbanks.exe says its call's result in low banks is,
-#define TEST_HCP65_LOW_WATCHED_READ	"gpuiLowWatchedRead"	//and the buffer a file is read into (LowBanksTest.cpp).
-#define TEST_HCP65_LOW_WATCH_INFO	2			//TestHCP65KernalLowWatch watches the result's bytes from here, this many:
-#define TEST_HCP65_LOW_WATCH_BYTES	4			//it starts 3 bytes before a bank's end, so two banks'.
-#define TEST_HCP65_LOW_WATCH_READ	0x10		//The buffer's byte it watches.
-#define TEST_HCP65_LOW_DMA_WATCH	0x20		//The byte of the next block read's DMA it watches (the file read is
-											//LOW_WATCH_READ_SIZE, 32KB, more than a cluster).
-#define TEST_HCP65_LOW_BANK_END		0x20		//Physical banks below this are low banks.
-#define TEST_HCP65_LOW_RUN_COST	16			//lowbanks.exe's argument for TestHCP65KernalLowCost (LOW_RUN_COST), and the
-#define TEST_HCP65_LOW_COST_MARK	"TestHCP65KernalLowCost: "	//lines it marks, each this and a phase's number.
-#define TEST_HCP65_LOW_COST_PHASES	4
-#define TEST_HCP65_LOW_COST_CALLS	100			//The calls each of the first two phases makes (LOW_COST_CALLS), and the reads
-#define TEST_HCP65_LOW_COST_READS	20			//of LOW_COST_READ_SIZE each of the last two makes.
-#define TEST_HCP65_LOW_COST_READ_SIZE	0x8000
-#define TEST_HCP65_COPIER_CODE		0x000400	//Where the copier's code is in its own bank 0 (KERNAL_COPIER_CODE).
-#define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
-#define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
-#define TEST_HCP65_LOW_SAMPLES		0x1000		//Where it puts its samples in each of the Sound Board's RAMs, and how many
-#define TEST_HCP65_LOW_SAMPLES_SIZE	0x6000		//(LOW_SAMPLES_OFFSET and LOW_SAMPLES_SIZE).
-#define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
-#define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
-#define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
-#define TEST_HCP65_HELLO_PATH		"\\HELLO.TXT"
-#define TEST_HCP65_HELLO_TEXT		"Hello from the SD card.\n"
-#define TEST_HCP65_SHELL_PROMPT		" $ "			//After the current directory.
-#define TEST_HCP65_SHELL_BANNER		"HCP65 shell 1.  Type help for the commands."
-#define TEST_HCP65_SHELL_MAX_RUNS	3000		//Of TEST_UART_RUN_CYCLES, for a command.
-#define TEST_HCP65_FONT				".." _FS_ ".." _FS_ ".." _FS_ "Fonts" _FS_ "CONSOLE.SFT"
-#define TEST_HCP65_FONT_PATH		"\\OS\\Fonts\\CONSOLE.SFT"
-#define TEST_HCP65_FONT_SIZE		4096		//Its 256 glyphs, a row a byte, to read the screen with.
-#define TEST_HCP65_SCREEN_COLUMNS	80			//The console's 640x480.
-#define TEST_HCP65_SCREEN_ROWS		30
-#define TEST_HCP65_CONSOLE_INK		0xFFAAAAAA	//Light grey on black.
-#define TEST_HCP65_CONSOLE_PAPER	0xFF000000
-#define TEST_HCP65_VIDEO_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "VideoCard.img"	//The emulator's Machines/Video.xml boots it.
-#define TEST_HCP65_VIDEO_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "VideoTest" _FS_ "HCP65VideoTest.vcxproj"
-#define TEST_HCP65_VIDEO_IMAGES_X	300			//VideoTest.cpp's VIDEO_TEST_IMAGES_X and _Y.
-#define TEST_HCP65_VIDEO_IMAGES_Y	150
-#define TEST_KERNAL_SCREEN_MAX_IMAGES	64		//UserLib/HCP65User.h's KERNAL_SCREEN_MAX_IMAGES.
-#define TEST_KERNAL_SCREEN_IMAGE_SIZE	14		//Kernal/KernalDriver.h's SKernalImage on the W65C816 (no padding: it pads to 2 at most).
-#define TEST_HCP65_VIDEO_RED		0x08000		//The Video Board's palettes in its slot (HCP65Video.h).
-#define TEST_HCP65_VIDEO_GREEN		0x10000
-#define TEST_HCP65_VIDEO_BLUE		0x18000
-#define TEST_HCP65_VIDEO_PROGRAM_PATH	"\\vidtest.exe"
-#define TEST_HCP65_VIDTEST_PATH		"\\VIDTEST.EXE"		//On the system card, for the Blitter test's shell.
-#define TEST_HCP65_VIDEO_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "VideoBoard" _FS_ "HCP65VideoBoard.vcxproj"
-#define TEST_HCP65_VIDEO_DRIVER_PATH	"\\OS\\Drivers\\VIDEO.DRV"
-#define TEST_HCP65_BLITTER_DRIVER	".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "BlitterBoard" _FS_ "HCP65BlitterBoard.vcxproj"
-#define TEST_HCP65_BLITTER_DRIVER_PATH	"\\OS\\Drivers\\BLITTER.DRV"
-#define TEST_HCP65_GRAPHICS_DRIVER	".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "GraphicsBoard" _FS_ "HCP65GraphicsBoard.vcxproj"
-#define TEST_HCP65_GRAPHICS_DRIVER_PATH	"\\OS\\Drivers\\GRAPHICS.DRV"
-#define TEST_HCP65_LCD_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "LCDBoard" _FS_ "HCP65LCDBoard.vcxproj"
-#define TEST_HCP65_LCD_DRIVER_PATH	"\\OS\\Drivers\\LCD.DRV"
-
-//The test's machine is fast enough that modplay.exe never runs out of samples, so what it plays is exactly what the host
-//renders.
-#define TEST_HCP65_CLOCK_RATE		4000000000ULL
-#define TEST_HCP65_RUN_CYCLES		20000000
-#define TEST_HCP65_MAX_RUNS			2000
-#define TEST_MODPLAY_SECONDS		1			//boottest.exe's argument, in the test's card's STARTUP.TXT.
-//The tests' machines are Small Mainboards (sockets 3, 4 and 16 to 19), described in Machines; these say where the
-//descriptions put the boards.
-#define TEST_HCP65_MACHINES			"Machines"
-#define TEST_HCP65_BOOT_MACHINE		TEST_HCP65_MACHINES _FS_ "Boot.xml"
-#define TEST_HCP65_UART_MACHINE		TEST_HCP65_MACHINES _FS_ "UART.xml"
-#define TEST_HCP65_VIA_MACHINE		TEST_HCP65_MACHINES _FS_ "VIA.xml"
-#define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
-#define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
-#define TEST_HCP65_CONSOLE_MACHINE	TEST_HCP65_MACHINES _FS_ "Console.xml"
-#define TEST_HCP65_BLITTER_MACHINE	TEST_HCP65_MACHINES _FS_ "Blitter.xml"
-#define TEST_HCP65_LCD_MACHINE		TEST_HCP65_MACHINES _FS_ "LCD.xml"
-#define TEST_HCP65_VIDEO_MACHINE	TEST_HCP65_MACHINES _FS_ "Video.xml"
-#define TEST_HCP65_EXCEPTIONS_MACHINE	TEST_HCP65_MACHINES _FS_ "Exceptions.xml"
-#define TEST_HCP65_NO_MEMORY_MACHINE	TEST_HCP65_MACHINES _FS_ "NoMainMemory.xml"
-#define TEST_HCP65_LARGE_MACHINE	TEST_HCP65_MACHINES _FS_ "Large.xml"
-#define TEST_HCP65_LARGE_SD_SOCKET	3
-#define TEST_HCP65_LARGE_UART_SOCKET	4
-#define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
-#define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
-#define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
-#define TEST_HCP65_LOW_BOARDS_MACHINE	TEST_HCP65_MACHINES _FS_ "LowBoards.xml"	//An Any Mainboard: these are its sockets.
-#define TEST_HCP65_LOW_BOARDS_SD	2
-#define TEST_HCP65_LOW_BOARDS_GRAPHICS	17
-#define TEST_HCP65_LOW_BOARDS_SOUND	18
-#define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
-#define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
-#define TEST_HCP65_SD_SOCKET		4
-#define TEST_HCP65_CARD_SOCKET		2			//The SD Card Board's socket with the volume; socket 0 has a card without one.
-#define TEST_HCP65_BLANK_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BlankCard.img"	//Socket 0's card in the boot machine: zeros.
-#define TEST_HCP65_BLANK_CARD_SIZE	0x100000
-#define TEST_HCP65_STRAY_SOCKET		3			//A device with no driver that interrupts.
-#define TEST_HCP65_AUDIO_SOCKET		16
-#define TEST_HCP65_AUDIO2_SOCKET	17			//A second sound board, which the same driver drives.
-#define TEST_HCP65_UART_SOCKET		16
-#define TEST_HCP65_VIA_SOCKET		3
-#define TEST_HCP65_PS2_SOCKET		3
-#define TEST_HCP65_VIDEO_SOCKET		16
-#define TEST_HCP65_BLITTER_SOCKET	17
-#define TEST_HCP65_GRAPHICS_SOCKET	19
-#define TEST_HCP65_LCD_SOCKET		17
-#define TEST_HCP65_MEMORY_SOCKET	18			//The Memory Board (socket V): window 1, $400000 to $7FFFFF.
-#define TEST_HCP65_PRIVATE_SOCKET	3			//A private board (socket X), scanned before the Memory Board.
-#define TEST_HCP65_SOCKET_U			2			//The main memory channel's sockets, S to Z.
-#define TEST_HCP65_SOCKET_V			3
-#define TEST_HCP65_SOCKET_X			5
-#define TEST_HCP65_SOCKET_Y			6
-#define TEST_HCP65_SOCKET_Z			7
-#define TEST_HCP65_LARGE_MAIN_BANKS	191			//Windows 1 and 2's 64 banks each, and window 0's 63 (bank 0 is never used):
-													//its lower 2MB are low banks (Kernal/LowBanksPlan.txt).
-
-//UARTTest.cpp's: what it sends and what the far end sends it.
-#define TEST_UART_SENT				1000
-#define TEST_UART_RECEIVED			2000
-#define TEST_UART_ECHOES			50
-#define TEST_UART_CLOCK_RATE		HCP65_DEFAULT_CLOCK_RATE	//The real board's: the driver must keep up at 115200 baud.
-#define TEST_UART_RUN_CYCLES		250000						//10ms.
-#define TEST_UART_MAX_RUNS			3000
-
-//The kernal's states (Kernal/Kernal.h, which is W65C816 code).
-#define TEST_KERNAL_STATE_DEVICES_SCANNED	2
-#define TEST_KERNAL_STATE_MOUNTED			6
-#define TEST_KERNAL_STATE_BOOT_FAILED		7
-#define TEST_KERNAL_STATE_BOOT_EXITED		8
-#define TEST_KERNAL_STATE_NO_MAIN_MEMORY	9
-#define TEST_KERNAL_STATE_NO_OS				10
-#define TEST_KERNAL_STATE_OS_STARTED		11
-#define TEST_KERNAL_STATE_NO_LATE			12
-#define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
-#define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
-#define TEST_KERNAL_PROCESS_NOT_FOUND		1
-#define TEST_KERNAL_PROCESS_EXITED			5
-#define TEST_KERNAL_BREAK_EXIT_CODE			0xFFFF		//Kernal/KernalProcess.h's KERNAL_BREAK_EXIT_CODE.
-#define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
-#define TEST_HCP65_MISPLACED_CARD		TEST_HCP65_OUTPUT _FS_ "Misplaced.img"	//The card with a misplaced modplay.exe.
-#define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
-#define TEST_KERNAL_FAT32					3
-
-
-#define TEST_HCP65_COP_ENTRIES		4			//A function's stack entry and the register entries it may have.
-
-
-//The two builds the tests boot: the boot loader's ROM and the kernal, OS.SYS, which every card has.
-struct STestKernal
-{
-	CHCP65KernalBuilder	cBoot;
-	CHCP65KernalBuilder	cOS;
-	uint32				uiKernalEnd;	//The kernal's __end: its compiler is released once it is built (TestKernalBuild).
-	uint32				auiHeapBanks[2][TEST_HCP65_COP_ENTRIES];	//KernalMapHeapBanks' and KernalUnmapHeapBanks' entries (0 if
-																	//none), for TEST_HCP65_TIME_COP.
-	uint32				uiScreenImages;		//gasKernalScreenImages (KernalScreen.h), in MPU RAM.
-	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
-											//the process's registers.
-	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
-};
 
 
 //What TestKernalBootLarge saw of interrupts while the kernal's copier ran (Kernal/LowBanksPlan.txt T4, C6): the UART
@@ -318,121 +69,12 @@ struct STestCopTimes
 };
 
 
-//The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
-//order.  uiMainBanks, the last, is checked after a boot, so a member added to one and not the other is noticed.
-struct STestKernalStatus
-{
-	uint16	uiState;
-	uint16	uiSDError;
-	uint16	uiFatCode;
-	uint16	uiFileSystem;
-	uint32	uiNumSectors;
-	uint32	uiNumClusters;
-	uint32	uiFreeClusters;
-	uint16	uiBootResult;
-	uint16	uiExitCode;
-	uint16	uiUserValue;
-	uint16	uiBootArgument;
-	uint16	uiSDCards;
-	uint16	uiSDSocket;
-	uint32	uiStrayInterrupts;
-	uint32	uiDevices;
-	uint32	uiBadDevices;
-	uint32	uiLoadedDrivers;
-	uint16	uiDriverError;
-	uint32	uiHeapPeak;
-	uint32	uiMainHeapPeak;
-	uint16	uiMainBanks;
-};
-
-
-//A board the kernal knows nothing of that starts interrupting once armed (and enabled): the kernal has no handler for it,
-//so it resets it, which quietens it for good.  Its ROM is blank ($00), so the kernal's scan finds it unrecognised.
-class CTestStrayDevice : public CHCP65Device
-{
-protected:
-	bool	mbArmed;
-	bool	mbQuiet;
-
-public:
-	void	Init(void)						{ CHCP65Device::Init(HCP65_SMALL_SLOT_SIZE); mbArmed = false; mbQuiet = false; }
-	uint8	Read(uint32 uiOffset) override	{ return (uiOffset < DEVICE_ROM_SIZE) ? 0x00 : 0xFF; }
-	void	Write(uint32 uiOffset, uint8 uiValue) override {}
-	void	Reset(void) override			{ mbQuiet = mbArmed; }
-	bool	IsInterrupting(void) override	{ return mbArmed && !mbQuiet && !mbHeldInReset; }
-	void	Arm(void)						{ mbArmed = true; }
-	bool	IsQuiet(void)					{ return mbQuiet; }
-};
-
-
-//A board in a memory socket whose 4MB is its own (as a coprocessor board's is): its ROM says it provides windows A and B
-//and is private.  It answers its window as the Memory Board does, so a process or the kernal's tables put there would
-//change its memory from what reset left in it (HCP65_DEBUG_FILL_BYTE in fill mode, else zeros).
-class CTestPrivateBoard : public CHCP65MemoryBoard
-{
-public:
-	void	Init(void)
-	{
-		CHCP65MemoryBoard::Init();
-		mcROM.Init("Private Board", "Tester", 0, DEVICE_BUS_32KB, DEVICE_MAIN_BUS_WINDOW_A | DEVICE_MAIN_BUS_WINDOW_B | DEVICE_MAIN_BUS_PRIVATE, "");
-	}
-
-	uint32	FirstChanged(uint8 uiReset)	//The offset of its first byte that isn't uiReset (chip A then B), 2 * HCP65_MEMORY_CHIP_SIZE if none.
-	{
-		uint8*	puiChip;
-		uint32	i;
-		int		iChip;
-
-		for (iChip = 0; iChip < 2; iChip++)
-		{
-			puiChip = GetMemoryChip(iChip);
-			for (i = 0; i < HCP65_MEMORY_CHIP_SIZE; i++)
-			{
-				if (puiChip[i] != uiReset)
-				{
-					return (uint32)iChip * HCP65_MEMORY_CHIP_SIZE + i;
-				}
-			}
-		}
-		return 2 * HCP65_MEMORY_CHIP_SIZE;
-	}
-};
-
-
-//The tests' mainboards: the HCP65's boards and the tests' own (TEST_HCP65_STRAY_TYPE and TEST_HCP65_PRIVATE_TYPE).
-class CTestMainboard : public CHCP65Mainboard
-{
-protected:
-	CHCP65Device* CreateBoard(const char* szType, const char** pszType) override
-	{
-		CTestStrayDevice*	pcStray;
-		CTestPrivateBoard*	pcPrivate;
-
-		if (strcmp(szType, TEST_HCP65_STRAY_TYPE) == 0)
-		{
-			pcStray = NewMalloc<CTestStrayDevice>();
-			pcStray->Init();
-			*pszType = TEST_HCP65_STRAY_TYPE;
-			return pcStray;
-		}
-		if (strcmp(szType, TEST_HCP65_PRIVATE_TYPE) == 0)
-		{
-			pcPrivate = NewMalloc<CTestPrivateBoard>();
-			pcPrivate->Init();
-			*pszType = TEST_HCP65_PRIVATE_TYPE;
-			return pcPrivate;
-		}
-		return CHCP65Mainboard::CreateBoard(szType, pszType);
-	}
-};
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The boards szMachine describes, plugged into pcHCP65.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPlugIn(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const char* szMachine)
+bool TestKernalPlugIn(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const char* szMachine)
 {
 	CChars	szError;
 	bool	bResult;
@@ -456,7 +98,7 @@ static bool TestKernalPlugIn(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const
 // The board in iSocket, which must be of szType.
 //
 //////////////////////////////////////////////////////////////////////////
-static CHCP65Device* TestKernalBoard(CTestMainboard* pcMainboard, int iSocket, const char* szType)
+CHCP65Device* TestKernalBoard(CTestMainboard* pcMainboard, int iSocket, const char* szType)
 {
 	const char*	szIn;
 
@@ -502,7 +144,7 @@ static uint32 TestKernalRead32(uint8** ppuiMemory)
 // member is aligned to 2 bytes at most).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* psStatus)
+void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* psStatus)
 {
 	uint8*	p;
 
@@ -540,7 +182,7 @@ static void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalSta
 // what the last boot left before a reset).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalIsDone(STestKernalStatus* psStatus)
+bool TestKernalIsDone(STestKernalStatus* psStatus)
 {
 	if (((psStatus->uiState >= TEST_KERNAL_STATE_BOOT_FAILED) && (psStatus->uiState <= TEST_KERNAL_STATE_NO_OS)) || (psStatus->uiState == TEST_KERNAL_STATE_NO_LATE))
 	{
@@ -557,7 +199,7 @@ static bool TestKernalIsDone(STestKernalStatus* psStatus)
 // image szImage as szName.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutExe(const char* szImage, const char* szName, const char* szProjectFile, const char** aszLibraries, uint32 uiHeapSize, bool bMathTables, bool bExceptions = false)
+bool TestKernalPutExe(const char* szImage, const char* szName, const char* szProjectFile, const char** aszLibraries, uint32 uiHeapSize, bool bMathTables, bool bExceptions)
 {
 	CHCP65ExeBuilder	cExe;
 	CChars				szDebug;
@@ -602,7 +244,7 @@ static bool TestKernalPutExe(const char* szImage, const char* szName, const char
 // with hcp65build's: Drivers\<Board>\<Board>.sln builds the same bytes).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutDriver(const char* szImage, const char* szName, const char* szProjectFile)
+bool TestKernalPutDriver(const char* szImage, const char* szName, const char* szProjectFile)
 {
 	CHCP65DriverBuilder	cDriver;
 	bool				bBuilt;
@@ -765,7 +407,7 @@ static bool TestKernalReadTables(uint8* puiDest)
 // for the boot loader and the kernal to load.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalCopyBlankCard(const char* szImage)
+bool TestKernalCopyBlankCard(const char* szImage)
 {
 	CFileUtil	cFileUtil;
 	bool		bResult;
@@ -789,7 +431,7 @@ static bool TestKernalCopyBlankCard(const char* szImage)
 // (the boot loader's and then the kernal's: KERNAL_STATUS_ADDRESS).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalSetStartUp(const char* szImage, const char* szProgram, uint16 uiArgument, uint32* puiStatus)
+void TestKernalSetStartUp(const char* szImage, const char* szProgram, uint16 uiArgument, uint32* puiStatus)
 {
 	char	szLine[128];
 
@@ -807,7 +449,7 @@ static void TestKernalSetStartUp(const char* szImage, const char* szProgram, uin
 // relied on zeroed memory would fail.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal)
+void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal)
 {
 	pcHCP65->GetDebugPort()->Watch(true);
 	AssertTrue(pcHCP65->LoadROM(psKernal->cBoot.GetImage(), HCP65_ROM_SIZE));
@@ -1536,517 +1178,6 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Copies the blank SD card image to Output/UARTCard.img and puts the UART
-// Board's test program (HCP65/UARTTest) on it as \uarttest.exe and its driver
-// (HCP65/Drivers/UARTBoard) as \OS\Drivers\UART.DRV.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutUARTFiles(void)
-{
-	if (!TestKernalCopyBlankCard(TEST_HCP65_UART_CARD_IMAGE))
-	{
-		return false;
-	}
-	if (!TestKernalPutExe(TEST_HCP65_UART_CARD_IMAGE, TEST_HCP65_UART_PROGRAM_PATH, TEST_HCP65_UART_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
-	{
-		return false;
-	}
-	return TestKernalPutDriver(TEST_HCP65_UART_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// UARTTest.cpp's patterns: uiLength bytes from uiFirst, uiStep more each.
-//
-//////////////////////////////////////////////////////////////////////////
-static void TestKernalUARTPattern(uint8* puiDest, uint32 uiLength, uint8 uiFirst, uint8 uiStep)
-{
-	uint32	i;
-
-	for (i = 0; i < uiLength; i++)
-	{
-		puiDest[i] = uiFirst;
-		uiFirst = (uint8)(uiFirst + uiStep);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
-// (holding Output/UARTCard.img) and the UART Board, whose two ports'
-// far ends the test plays.  UARTTest.cpp, as \uarttest.exe, checks the driver
-// and exits 0 if it all did what it should:
-//  - Both ports open, the board shows open, and the driver refuses what it
-//    doesn't take.  Nothing has arrived, so a read takes nothing.
-//  - The TTL port in loopback gets back what it sends.
-//  - With the RS232 port closed, a child process (uarttest.exe again) can't
-//    open the TTL port but can open the RS232 port; it sends "CHILD" and
-//    exits without closing it, and the kernal lets it go.
-//  - The RS232 port with RTS/CTS sends 1000 bytes in one write, then the
-//    far end sends it 2000, which it takes a full buffer at a time: the
-//    UART turns RTS off and the far end waits.
-//  - The TTL port at 9600 7E1 echoes 50 bytes xor $20.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalUART(STestKernal* psKernal)
-{
-	CHCP65				cHCP65;
-	CTestMainboard		cMainboard;
-	CHCP65SDCard*		pcSDCard;
-	CTestPrivateBoard*	pcPrivate;
-	CHCP65UARTBoard*	pcUART;
-	CHCP65DebugPort*	pcPort;
-	CHCP65UART*			pcTTL;
-	CHCP65UART*			pcRS232;
-	EDebugProcessEvent	eEvent;
-	SDebugProcess		sProcess;
-	STestKernalStatus	sStatus;
-	CArrayUint8			acFromRS232;
-	CArrayUint8			acFromTTL;
-	uint8				auiBuffer[0x400];
-	uint8				auiExpected[TEST_UART_RECEIVED];
-	uint8*				puiRAM;
-	uint32				uiStatus;
-	size				uiCount;
-	int					i;
-	bool				bSentRS232;
-	bool				bSentTTL;
-
-	if (!TestKernalPutUARTFiles())
-	{
-		return;
-	}
-
-	//uarttest.exe's argument is 0: it is the parent.
-	TestKernalSetStartUp(TEST_HCP65_UART_CARD_IMAGE, TEST_HCP65_UART_PROGRAM_PATH, 0, &uiStatus);
-
-	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_UART_MACHINE))
-	{
-		cHCP65.Kill();
-		cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	pcPrivate = (CTestPrivateBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_PRIVATE_SOCKET, TEST_HCP65_PRIVATE_TYPE);
-	pcUART = (CHCP65UARTBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_UART_SOCKET, HCP65_UART_NAME);
-	pcPort = cHCP65.GetDebugPort();
-	TestKernalStart(&cHCP65, psKernal);
-
-	//The far ends: the RS232 port's has RTS and DTR on (its CTS and DSR) and DCD off; the TTL port's has RTS on.
-	pcTTL = pcUART->GetTTL();
-	pcRS232 = pcUART->GetRS232();
-	pcRS232->HostSetCTS(true);
-	pcRS232->HostSetDSR(true);
-	pcTTL->HostSetCTS(true);
-
-	acFromRS232.Init();
-	acFromTTL.Init();
-	bSentRS232 = false;
-	bSentTTL = false;
-	puiRAM = cHCP65.GetMPURAM();
-	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
-	{
-		cHCP65.Run(TEST_UART_RUN_CYCLES);
-
-		do
-		{
-			uiCount = pcRS232->HostReceive(auiBuffer, sizeof(auiBuffer));
-			acFromRS232.Add(auiBuffer, uiCount);
-		}
-		while (uiCount > 0);
-		do
-		{
-			uiCount = pcTTL->HostReceive(auiBuffer, sizeof(auiBuffer));
-			acFromTTL.Add(auiBuffer, uiCount);
-		}
-		while (uiCount > 0);
-
-		//Once the RS232 port has had "CHILD" and the first pattern, the far end sends the second.  The TTL port's far
-		//end sends once the port is at 9600 7E1.
-		if (!bSentRS232 && (acFromRS232.NumElements() >= 5 + TEST_UART_SENT))
-		{
-			TestKernalUARTPattern(auiExpected, TEST_UART_RECEIVED, 5, 13);
-			pcRS232->HostSend(auiExpected, TEST_UART_RECEIVED);
-			bSentRS232 = true;
-		}
-		if (!bSentTTL && (pcTTL->GetBaudRate() == 9600) && ((pcTTL->GetLineControl() & 0x3F) == 0x1A))
-		{
-			TestKernalUARTPattern(auiBuffer, TEST_UART_ECHOES, 0x41, 1);
-			pcTTL->HostSend(auiBuffer, TEST_UART_ECHOES);
-			bSentTTL = true;
-		}
-		cHCP65.UpdateInterrupts();
-
-		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
-		if (getenv("TEST_HCP65_VERBOSE"))
-		{
-			printf("uart run %d: state %d, exit %d, process $%02X, PC $%06X, RS232 %d in %d to send, TTL %d in\n", i, sStatus.uiState, sStatus.uiExitCode, cHCP65.GetProcessID(), cHCP65.GetMPU()->GetProgramAddress(), (int)acFromRS232.NumElements(), (int)pcRS232->NumHostToSend(), (int)acFromTTL.NumElements());
-			fflush(stdout);
-		}
-		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
-		{
-			break;
-		}
-	}
-
-	//uarttest.exe did what UARTTest.cpp checks.
-	AssertFalse(cHCP65.IsStopped());
-	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
-	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
-	AssertInt(0, sStatus.uiExitCode);
-
-	//The driver was loaded from the card for the UART Board, after the kernal.
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_UART_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET) | (1 << TEST_HCP65_PRIVATE_SOCKET), sStatus.uiDevices);
-
-	//The private board was given the top window, 3, and the Memory Board window 1; none of the private board's memory
-	//is main memory, and nothing was put in it.
-	AssertInt(1, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_V));
-	AssertInt(3, cHCP65.GetMemoryChannel()->GetSocketWindow(TEST_HCP65_SOCKET_X));
-	AssertInt(64, sStatus.uiMainBanks);
-	AssertInt(2 * HCP65_MEMORY_CHIP_SIZE, pcPrivate->FirstChanged(HCP65_DEBUG_FILL_BYTE));
-	AssertInt(0, sStatus.uiBadDevices);
-	AssertInt(0, sStatus.uiDriverError);
-	AssertInt(1 << TEST_HCP65_UART_SOCKET, sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
-	AssertString(TEST_HCP65_UART_DRIVER_PATH, pcPort->GetDriver(0)->szName);
-	AssertInt(TEST_HCP65_UART_SOCKET, pcPort->GetDriver(0)->uiSlot);
-
-	//The processes: uarttest.exe ($FF) ran itself as the child ($FE), which exited 0.
-	AssertTrue(pcPort->TakeEvent(&eEvent, &sProcess));
-	AssertInt(DPE_Started, eEvent);
-	AssertInt(0xFF, sProcess.uiProcess);
-	AssertTrue(pcPort->TakeEvent(&eEvent, &sProcess));
-	AssertInt(DPE_Started, eEvent);
-	AssertInt(0xFE, sProcess.uiProcess);
-	AssertString(TEST_HCP65_UART_PROGRAM_PATH, sProcess.szName);
-	AssertTrue(pcPort->TakeEvent(&eEvent, &sProcess));
-	AssertInt(DPE_Ended, eEvent);
-	AssertInt(0xFE, sProcess.uiProcess);
-	AssertInt(0, sProcess.iExitCode);
-	AssertTrue(pcPort->TakeEvent(&eEvent, &sProcess));
-	AssertInt(DPE_Ended, eEvent);
-	AssertInt(0xFF, sProcess.uiProcess);
-	AssertFalse(pcPort->TakeEvent(&eEvent, &sProcess));
-
-	//The RS232 far end got "CHILD" (sent before the kernal closed the child's port) then the first pattern, and sent all
-	//of the second, held off by RTS on the way.  Nothing was lost on either port.
-	AssertTrue(bSentRS232);
-	AssertTrue(pcRS232->NumHoldOffs() > 0);
-	AssertSize(0, pcRS232->NumHostToSend());
-	AssertSize(5 + TEST_UART_SENT, acFromRS232.NumElements());
-	if (acFromRS232.NumElements() == 5 + TEST_UART_SENT)
-	{
-		AssertTrue(memcmp(acFromRS232.GetData(), "CHILD", 5) == 0);
-		TestKernalUARTPattern(auiExpected, TEST_UART_SENT, 3, 7);
-		AssertTrue(memcmp(acFromRS232.GetData() + 5, auiExpected, TEST_UART_SENT) == 0);
-	}
-	AssertLong(0, (int64)pcRS232->NumOverruns());
-
-	//The TTL far end got its 50 bytes back xor $20 ("LOOP" stayed in the UART).
-	AssertTrue(bSentTTL);
-	AssertSize(0, pcTTL->NumHostToSend());
-	AssertSize(TEST_UART_ECHOES, acFromTTL.NumElements());
-	if (acFromTTL.NumElements() == TEST_UART_ECHOES)
-	{
-		for (i = 0; i < TEST_UART_ECHOES; i++)
-		{
-			auiExpected[i] = (uint8)((0x41 + i) ^ 0x20);
-		}
-		AssertTrue(memcmp(acFromTTL.GetData(), auiExpected, TEST_UART_ECHOES) == 0);
-	}
-	AssertLong(0, (int64)pcTTL->NumOverruns());
-
-	//Closed, the ports are back at reset: outputs off, 115200.
-	AssertFalse(pcRS232->IsRTSOn());
-	AssertFalse(pcRS232->IsDTROn());
-	AssertInt(115200, pcTTL->GetBaudRate());
-
-	acFromTTL.Kill();
-	acFromRS232.Kill();
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	cHCP65.Kill();
-	cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Copies the blank SD card image to Output/VIACard.img and puts the VIA
-// Board's test program (HCP65/VIATest) on it as \viatest.exe and its driver
-// (HCP65/Drivers/VIABoard) as \OS\Drivers\VIA.DRV.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutVIAFiles(void)
-{
-	if (!TestKernalCopyBlankCard(TEST_HCP65_VIA_CARD_IMAGE))
-	{
-		return false;
-	}
-	if (!TestKernalPutExe(TEST_HCP65_VIA_CARD_IMAGE, TEST_HCP65_VIA_PROGRAM_PATH, TEST_HCP65_VIA_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
-	{
-		return false;
-	}
-	return TestKernalPutDriver(TEST_HCP65_VIA_CARD_IMAGE, TEST_HCP65_VIA_DRIVER_PATH, TEST_HCP65_VIA_DRIVER);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
-// (holding Output/VIACard.img) and a VIA Board with breakouts 0 and 2,
-// whose lines the test plays.  VIATest.cpp, as \viatest.exe, checks the
-// driver and exits 0 if it all did what it should:
-//  - The board has eight units; only the four fitted open, and the driver
-//    refuses what it doesn't take, writing IER among them.
-//  - XJ's port B reads the $C3 the test drives; AB's port A drives it
-//    inverted.
-//  - A wait for AB's one shot T1 ends when it times out; a second times
-//    out.
-//  - A wait for XJ's CA1 ends when the test takes CA1 low, which it does
-//    once the wait has turned CA1's interrupt on.
-//  - A child process (viatest.exe again) can't open XJ but can open CD; it
-//    drives CD's port B with $A5 and exits without closing it.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalVIA(STestKernal* psKernal)
-{
-	CHCP65				cHCP65;
-	CTestMainboard		cMainboard;
-	CHCP65SDCard*		pcSDCard;
-	CHCP65VIABoard*		pcVIA;
-	CHCP65DebugPort*	pcPort;
-	CHCP65VIA*			pcAB;
-	CHCP65VIA*			pcCD;
-	CHCP65VIA*			pcXJ;
-	STestKernalStatus	sStatus;
-	uint8*				puiRAM;
-	uint32				uiStatus;
-	int					i;
-	bool				bDropped;
-
-	if (!TestKernalPutVIAFiles())
-	{
-		return;
-	}
-
-	//viatest.exe's argument is 0: it is the parent.
-	TestKernalSetStartUp(TEST_HCP65_VIA_CARD_IMAGE, TEST_HCP65_VIA_PROGRAM_PATH, 0, &uiStatus);
-
-	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_VIA_MACHINE))
-	{
-		cHCP65.Kill();
-		cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	pcVIA = (CHCP65VIABoard*)TestKernalBoard(&cMainboard, TEST_HCP65_VIA_SOCKET, HCP65_VIA_BOARD_NAME);
-	AssertInt(4, pcVIA->NumVIAs());
-	pcPort = cHCP65.GetDebugPort();
-	pcAB = pcVIA->GetVIA(0);
-	pcCD = pcVIA->GetVIA(1);
-	pcXJ = pcVIA->GetVIA(4);
-	pcXJ->HostDrivePortA(0x77, 0xFF);
-	pcXJ->HostDrivePortB(0xC3, 0xFF);
-	TestKernalStart(&cHCP65, psKernal);
-
-	bDropped = false;
-	puiRAM = cHCP65.GetMPURAM();
-	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
-	{
-		cHCP65.Run(TEST_UART_RUN_CYCLES);
-
-		//XJ's CA1 goes low once the driver has turned its interrupt on for viatest.exe's wait.
-		if (!bDropped && (pcXJ->Read(HCP65_VIA_IER) & HCP65_VIA_INT_CA1))
-		{
-			pcXJ->HostSetCA1(false);
-			bDropped = true;
-			cHCP65.UpdateInterrupts();
-		}
-
-		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
-		if (getenv("TEST_HCP65_VERBOSE"))
-		{
-			printf("via run %d: state %d, exit %d, process $%02X, PC $%06X\n", i, sStatus.uiState, sStatus.uiExitCode, cHCP65.GetProcessID(), cHCP65.GetMPU()->GetProgramAddress());
-			fflush(stdout);
-		}
-		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
-		{
-			break;
-		}
-	}
-
-	//viatest.exe did what VIATest.cpp checks.
-	AssertFalse(cHCP65.IsStopped());
-	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
-	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
-	AssertInt(0, sStatus.uiExitCode);
-	AssertTrue(bDropped);
-
-	//The driver was loaded from the card for the VIA Board.
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_VIA_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET), sStatus.uiDevices);
-	AssertInt(0, sStatus.uiBadDevices);
-	AssertInt(0, sStatus.uiDriverError);
-	AssertInt(1 << TEST_HCP65_VIA_SOCKET, sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
-	AssertString(TEST_HCP65_VIA_DRIVER_PATH, pcPort->GetDriver(0)->szName);
-	AssertInt(TEST_HCP65_VIA_SOCKET, pcPort->GetDriver(0)->uiSlot);
-
-	//Closed, the VIAs are as reset leaves them, every pin an input, and their bus holders keep what was driven: AB's
-	//port A $3C, and CD's port B $A5 from the child, which the kernal closed.
-	AssertInt(0, pcAB->Read(HCP65_VIA_DDRA));
-	AssertInt(0x3C, pcAB->GetPortA());
-	AssertInt(0, pcCD->Read(HCP65_VIA_DDRB));
-	AssertInt(0xA5, pcCD->GetPortB());
-	AssertInt(0x80, pcXJ->Read(HCP65_VIA_IER));
-	AssertFalse(pcVIA->IsInterrupting());
-
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	cHCP65.Kill();
-	cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Copies the blank SD card image to Output/PS2Card.img and puts the PS2
-// Board's test program (HCP65/PS2Test) on it as \ps2test.exe and its driver
-// (HCP65/Drivers/PS2Board) as \OS\Drivers\PS2.DRV.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutPS2Files(void)
-{
-	if (!TestKernalCopyBlankCard(TEST_HCP65_PS2_CARD_IMAGE))
-	{
-		return false;
-	}
-	if (!TestKernalPutExe(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_PS2_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
-	{
-		return false;
-	}
-	return TestKernalPutDriver(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
-// (holding Output/PS2Card.img) and the PS2 Board with a keyboard in port
-// 1 and nothing in port 2.  PS2Test.cpp, as \ps2test.exe, checks the driver
-// and exits 0 if it all did what it should:
-//  - Both ports open, and the driver refuses what it doesn't take.
-//  - A byte sent to port 2 fails: nothing clocks it in.
-//  - The keyboard is reset (FA AA), disabled, has its Num Lock LED set,
-//    is identified (FA AB 83) and enabled, each answer read on its own,
-//    with nothing of the sends' clocks among them.
-//  - Then the test presses A and Cursor Up, which arrive as their scan
-//    codes.
-//  - A child process (ps2test.exe again) can't open port 1 but can open port
-//    2, and exits without closing it.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalPS2(STestKernal* psKernal)
-{
-	CHCP65				cHCP65;
-	CTestMainboard		cMainboard;
-	CHCP65SDCard*		pcSDCard;
-	CHCP65PS2Board*		pcPS2;
-	CHCP65PS2Keyboard	cKeyboard;
-	CHCP65DebugPort*	pcPort;
-	STestKernalStatus	sStatus;
-	uint8*				puiRAM;
-	uint32				uiStatus;
-	int					i;
-	bool				bPressed;
-
-	if (!TestKernalPutPS2Files())
-	{
-		return;
-	}
-
-	//ps2test.exe's argument is 0: it is the parent.
-	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, 0, &uiStatus);
-
-	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PS2_MACHINE))
-	{
-		cHCP65.Kill();
-		cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
-	pcPort = cHCP65.GetDebugPort();
-	cKeyboard.Init();
-	cKeyboard.Attach(pcPS2->GetPort(0));
-	pcPS2->GetPort(1)->SetPlugged(false);
-	TestKernalStart(&cHCP65, psKernal);
-
-	bPressed = false;
-	puiRAM = cHCP65.GetMPURAM();
-	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
-	{
-		cHCP65.Run(TEST_UART_RUN_CYCLES);
-
-		//The keys go once ps2test.exe has the keyboard scanning again with Num Lock's LED on.
-		if (!bPressed && cKeyboard.IsScanning() && (cKeyboard.GetLEDs() == HCP65_PS2_KEYBOARD_LED_NUM))
-		{
-			AssertTrue(cKeyboard.Key("A", true));
-			AssertTrue(cKeyboard.Key("A", false));
-			AssertTrue(cKeyboard.Key("Cursor Up", true));
-			AssertTrue(cKeyboard.Key("Cursor Up", false));
-			bPressed = true;
-		}
-
-		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
-		if (getenv("TEST_HCP65_VERBOSE"))
-		{
-			printf("ps2 run %d: state %d, exit %d, process $%02X, PC $%06X\n", i, sStatus.uiState, sStatus.uiExitCode, cHCP65.GetProcessID(), cHCP65.GetMPU()->GetProgramAddress());
-			fflush(stdout);
-		}
-		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
-		{
-			break;
-		}
-	}
-
-	//ps2test.exe did what PS2Test.cpp checks.
-	AssertFalse(cHCP65.IsStopped());
-	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
-	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
-	AssertInt(0, sStatus.uiExitCode);
-	AssertTrue(bPressed);
-
-	//The driver was loaded from the card for the PS2 Board.
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_PS2_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET), sStatus.uiDevices);
-	AssertInt(0, sStatus.uiBadDevices);
-	AssertInt(0, sStatus.uiDriverError);
-	AssertInt(1 << TEST_HCP65_PS2_SOCKET, sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
-	AssertString(TEST_HCP65_PS2_DRIVER_PATH, pcPort->GetDriver(0)->szName);
-
-	//Every byte the driver sent was clocked in whole, and its lines were let go.
-	AssertLong(0, (int64)pcPS2->GetPort(0)->NumErrors());
-	AssertInt(HCP65_PS2_KEYBOARD_LED_NUM, cKeyboard.GetLEDs());
-	AssertTrue(pcPS2->GetPort(0)->IsClockHigh());
-	AssertTrue(pcPS2->GetPort(0)->IsDataHigh());
-	AssertTrue(pcPS2->GetPort(1)->IsClockHigh());
-
-	cKeyboard.Kill();
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	cHCP65.Kill();
-	cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // uiWidth columns of pSource from uiLeft (all its rows), each pixel
 // TEST_HCP65_SPRITES_SCALE times as big, and left to right the other way
 // if bMirror.
@@ -2174,7 +1305,7 @@ static bool TestKernalMakeSprites(void)
 // \OS\STARTUP.TXT: the kernal runs INIT.EXE.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutSystemFiles(void)
+bool TestKernalPutSystemFiles(void)
 {
 	bool	bResult;
 
@@ -2412,196 +1543,6 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	sShell.cHCP65.Kill();
 	sShell.cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Copies the blank SD card image to Output/VideoCard.img and puts the
-// Video Board's test program (HCP65/VideoTest) on it as \vidtest.exe and its
-// driver (HCP65/Drivers/VideoBoard) as \OS\Drivers\VIDEO.DRV.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutVideoFiles(void)
-{
-	if (!TestKernalCopyBlankCard(TEST_HCP65_VIDEO_CARD_IMAGE))
-	{
-		return false;
-	}
-	if (!TestKernalPutExe(TEST_HCP65_VIDEO_CARD_IMAGE, TEST_HCP65_VIDEO_PROGRAM_PATH, TEST_HCP65_VIDEO_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
-	{
-		return false;
-	}
-	return TestKernalPutDriver(TEST_HCP65_VIDEO_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
-// (holding Output/VideoCard.img), the Video Board and a Memory Board.
-// VideoTest.cpp, as \vidtest.exe, checks the driver and exits 0 if it all did
-// what it should, leaving 640x480 shown: the pixel at (x, y) is palette
-// 0's colour (x + y) & $FF (red i, green 255 - i, blue $40), but row 0,
-// palette 5's (red), and row 1, which the row table makes row 0 again.
-// The card it writes is the one the emulator's Machines/Video.xml boots.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalVideo(STestKernal* psKernal)
-{
-	CHCP65				cHCP65;
-	CTestMainboard		cMainboard;
-	CHCP65SDCard*		pcSDCard;
-	CHCP65VideoBoard*	pcVideo;
-	CHCP65DebugPort*	pcPort;
-	STestKernalStatus	sStatus;
-	uint32*				puiFrame;
-	uint32				uiStatus;
-	uint32				uiWidth;
-	uint32				uiHeight;
-	uint32				uiExpected;
-	uint32				uiWrong;
-	uint32				x;
-	uint32				y;
-	uint8				uiIndex;
-	uint8*				puiIndices;
-	uint8*				puiNumbers;
-	uint32				uiAt;
-	int					i;
-
-	if (!TestKernalPutVideoFiles())
-	{
-		return;
-	}
-	TestKernalSetStartUp(TEST_HCP65_VIDEO_CARD_IMAGE, TEST_HCP65_VIDEO_PROGRAM_PATH, 0, &uiStatus);
-
-	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_VIDEO_MACHINE))
-	{
-		cHCP65.Kill();
-		cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
-	pcPort = cHCP65.GetDebugPort();
-	TestKernalStart(&cHCP65, psKernal);
-
-	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
-	{
-		cHCP65.Run(TEST_UART_RUN_CYCLES);
-		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
-		if (getenv("TEST_HCP65_VERBOSE"))
-		{
-			printf("video run %d: state %d, exit %d, PC $%06X, frames %d\n", i, sStatus.uiState, sStatus.uiExitCode, cHCP65.GetMPU()->GetProgramAddress(), (int)pcVideo->NumFrames());
-			fflush(stdout);
-		}
-		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
-		{
-			break;
-		}
-	}
-
-	//vidtest.exe did what VideoTest.cpp checks, with the driver loaded from the card.
-	AssertFalse(cHCP65.IsStopped());
-	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
-	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
-	AssertInt(0, sStatus.uiExitCode);
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_VIDEO_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET), sStatus.uiDevices);
-	AssertInt(0, sStatus.uiDriverError);
-	AssertInt(1 << TEST_HCP65_VIDEO_SOCKET, sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
-	AssertString(TEST_HCP65_VIDEO_DRIVER_PATH, pcPort->GetDriver(0)->szName);
-
-	//640x480 at 60Hz: 800 clocks a line, 525 lines, 25.175MHz.
-	AssertLong(25175000, (int64)pcVideo->GetPixelClockRate());
-	AssertInt(800, (int)pcVideo->GetLineLength());
-	AssertInt(525, (int)pcVideo->GetFrameLines());
-
-	//Palette 2 is SFTColours' but for the four colours vidtest.exe's palette record has from $A1: $A0 and $A5 are still
-	//SFTColours' (red D0-D2, green D3-D5, blue D6-D7).
-	AssertInt(0, pcVideo->Read(TEST_HCP65_VIDEO_RED + 2 * 256 + 0xA0));
-	AssertInt(146, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 2 * 256 + 0xA0));
-	AssertInt(170, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 2 * 256 + 0xA0));
-	for (x = 0; x < 4; x++)
-	{
-		AssertInt((int)(0x10 + 0x10 * x), pcVideo->Read(TEST_HCP65_VIDEO_RED + 2 * 256 + 0xA1 + x));
-		AssertInt((int)(0x11 + 0x10 * x), pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 2 * 256 + 0xA1 + x));
-		AssertInt((int)(0x12 + 0x10 * x), pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 2 * 256 + 0xA1 + x));
-	}
-	AssertInt(182, pcVideo->Read(TEST_HCP65_VIDEO_RED + 2 * 256 + 0xA5));
-	AssertInt(146, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 2 * 256 + 0xA5));
-	AssertInt(170, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 2 * 256 + 0xA5));
-
-	//vidtest.exe left two images: the kernal took their handles back when it ended (each SKernalImage's first byte is
-	//its process).
-	for (i = 0; i < TEST_KERNAL_SCREEN_MAX_IMAGES; i++)
-	{
-		AssertInt(0, cHCP65.GetMPURAM()[psKernal->uiScreenImages + i * TEST_KERNAL_SCREEN_IMAGE_SIZE]);
-	}
-
-	//The frame vidtest.exe's images were blitted to: the opaque image at TEST_HCP65_VIDEO_IMAGES_X with its own palette
-	//3, the transparent one 10 to its right with the set palette 4, and the SFT 20 to its right with 4 again (the image
-	//before it didn't leave its own set).  Whichever frame it is, the other is the picture drawn after.
-	puiIndices = NULL;
-	puiNumbers = NULL;
-	for (i = 0; i < 2; i++)
-	{
-		if (pcVideo->GetChip(i, 0)[TEST_HCP65_VIDEO_IMAGES_Y * 640 + TEST_HCP65_VIDEO_IMAGES_X] == 0x01)
-		{
-			puiIndices = pcVideo->GetChip(i, 0);
-			puiNumbers = pcVideo->GetChip(i, 1);
-		}
-	}
-	AssertTrue(puiIndices != NULL);
-	if (puiIndices)
-	{
-		uiAt = TEST_HCP65_VIDEO_IMAGES_Y * 640 + TEST_HCP65_VIDEO_IMAGES_X;
-		AssertInt(0x02, puiIndices[uiAt + 1]);
-		AssertInt(3, puiNumbers[uiAt]);
-		AssertInt(3, puiNumbers[uiAt + 3]);
-		AssertInt(3, puiNumbers[uiAt + 2 * 640 + 3]);
-		AssertInt(0xA1, puiIndices[uiAt + 10 + 1]);
-		AssertInt(4, puiNumbers[uiAt + 10 + 1]);
-		AssertInt(4, puiNumbers[uiAt + 2 * 640 + 10 + 3]);
-		AssertInt(0x01, puiIndices[uiAt + 20]);
-		AssertInt(4, puiNumbers[uiAt + 20]);
-		AssertInt(4, puiNumbers[uiAt + 2 * 640 + 20 + 3]);
-	}
-
-	//Two more frames, so that the last is drawn after vidtest.exe's last change, then the picture.
-	cHCP65.Run(2 * 800 * 525 + 1000);
-	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
-	AssertTrue(pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight));
-	AssertInt(640, (int)uiWidth);
-	AssertInt(480, (int)uiHeight);
-	uiWrong = 0;
-	for (y = 0; y < 480; y++)
-	{
-		for (x = 0; x < 640; x++)
-		{
-			if (y < 2)
-			{
-				uiExpected = 0xFFFF0000;
-			}
-			else
-			{
-				uiIndex = (uint8)(x + y);
-				uiExpected = 0xFF000040 | ((uint32)uiIndex << 16) | ((uint32)(255 - uiIndex) << 8);
-			}
-			if (puiFrame[y * 640 + x] != uiExpected)
-			{
-				uiWrong++;
-			}
-		}
-	}
-	AssertInt(0, (int)uiWrong);
-	free(puiFrame);
-
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	cHCP65.Kill();
-	cMainboard.Kill();
 }
 
 
@@ -4108,20 +3049,6 @@ void TestHCP65KernalNoMainMemory(STestKernal* psKernal)
 }
 
 
-//The console's machine: the shell on the Video Board's text and the PS2 Board's keyboard.
-struct STestConsole
-{
-	CHCP65				cHCP65;
-	CTestMainboard		cMainboard;
-	CHCP65VideoBoard*	pcVideo;
-	CHCP65PS2Board*		pcPS2;
-	CHCP65PS2Keyboard	cKeyboard;
-	uint8				auiFont[TEST_HCP65_FONT_SIZE];
-	uint32*				puiFrame;
-	uint32				uiStatus;
-};
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The character whose glyph is the cell at (uiColumn, uiRow) of the
@@ -4136,7 +3063,7 @@ struct STestConsole
 // leftmost pixel bit 7.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestConsoleReadFont(uint8* puiFont)
+bool TestConsoleReadFont(uint8* puiFont)
 {
 	static uint8	auiFile[0x10000];
 	FILE*			pFile;
@@ -4277,7 +3204,7 @@ static char TestConsoleCell(STestConsole* psConsole, uint32 uiWidth, uint32 uiCo
 // without its trailing spaces.  False if it isn't showing 80 by 30 text.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen)
+bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen)
 {
 	uint32	uiWidth;
 	uint32	uiHeight;
@@ -4315,7 +3242,7 @@ static bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen)
 // *pszScreen.  False if it isn't in TEST_HCP65_SHELL_MAX_RUNS.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestConsoleRunUntil(STestConsole* psConsole, const char* szText, CChars* pszScreen)
+bool TestConsoleRunUntil(STestConsole* psConsole, const char* szText, CChars* pszScreen)
 {
 	STestKernalStatus	sStatus;
 	int					i;
@@ -4348,7 +3275,7 @@ static bool TestConsoleRunUntil(STestConsole* psConsole, const char* szText, CCh
 // digits, spaces, '\\', '.' and '\r' (Enter).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestConsoleType(STestConsole* psConsole, const char* szText)
+void TestConsoleType(STestConsole* psConsole, const char* szText)
 {
 	char	szKey[2];
 	char	c;
@@ -4388,19 +3315,6 @@ static void TestConsoleType(STestConsole* psConsole, const char* szText)
 }
 
 
-#define TEST_SPRITES_STAGE_Y		40			//Sprites.cpp's picture: the stage's top,
-#define TEST_SPRITES_MAKI_Y			246			//Maki's,
-#define TEST_SPRITES_MAKI_START_X	278			//her left to start with,
-#define TEST_SPRITES_MAKI_WIDTH		84
-#define TEST_SPRITES_MAKI_ROW		(TEST_SPRITES_MAKI_Y + 60)	//and a row through her.
-#define TEST_SPRITES_FLOWER_X		554			//The flower in front of her: its top left.
-#define TEST_SPRITES_FLOWER_Y		346
-#define TEST_SPRITES_SMALL_X		500			//Maki small (with a Graphics Board): the right facing one's top left,
-#define TEST_SPRITES_SMALL_Y		2
-#define TEST_SPRITES_SMALL_WIDTH	17			//its size; the left facing one is 4 to its right.
-#define TEST_SPRITES_SMALL_HEIGHT	36
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The colour a pixel of uiValue is in SFTColours' palette.
@@ -4428,7 +3342,7 @@ static uint32 TestSpritesColour(uint8 uiValue)
 // read.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8* TestSpritesReadStage(void)
+uint8* TestSpritesReadStage(void)
 {
 	FILE*	pFile;
 	uint8*	puiStage;
@@ -4495,7 +3409,7 @@ static bool TestSpritesFindMaki(const uint32* puiFrame, const uint8* puiStage, i
 // The screen's last frame, and where Maki is in it (TestSpritesFindMaki).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestSpritesFrame(STestConsole* psConsole, const uint8* puiStage, int* piLeft, int* piRight)
+bool TestSpritesFrame(STestConsole* psConsole, const uint8* puiStage, int* piLeft, int* piRight)
 {
 	uint32	uiWidth;
 	uint32	uiHeight;
@@ -4516,7 +3430,7 @@ static bool TestSpritesFrame(STestConsole* psConsole, const uint8* puiStage, int
 // flower in front of whatever was drawn there.
 //
 //////////////////////////////////////////////////////////////////////////
-static int TestSpritesFlowerShown(const uint32* puiFrame, const uint8* puiStage, int* piPixels)
+int TestSpritesFlowerShown(const uint32* puiFrame, const uint8* puiStage, int* piPixels)
 {
 	FILE*	pFile;
 	uint8	auiFlower[0x4000];
@@ -4585,7 +3499,7 @@ static int TestSpritesFlowerShown(const uint32* puiFrame, const uint8* puiStage,
 // it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGraphics)
+void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGraphics)
 {
 	int		iLeft;
 	int		iRight;
@@ -4750,356 +3664,6 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 	}
 	AssertInt(1024, (int)sConsole.pcVideo->GetActiveWidth());
 	AssertLong(65000000, (int64)sConsole.pcVideo->GetPixelClockRate());
-
-	AssertFalse(sConsole.cHCP65.IsStopped());
-	szScreen.Kill();
-	sConsole.cKeyboard.Kill();
-	free(sConsole.puiFrame);
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	sConsole.cHCP65.Kill();
-	sConsole.cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The console's machine with a Blitter Board and a Graphics Board too
-// (Machines/Blitter.xml).  The Graphics Board's driver is loaded from
-// \OS\Drivers\GRAPHICS.DRV and enables it; vidtest.exe's scaled blits
-// (run from the shell) are its copies.  The
-// Blitter Board's is loaded from \OS\Drivers\BLITTER.DRV, and the copies that
-// are long enough are the board's, not the processor's: the screen's and
-// a row's clearing, and sprites' tiles.  The text and the picture are the
-// same, and the processor never touches main memory while the board has
-// it.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalBlitter(STestKernal* psKernal)
-{
-	STestConsole		sConsole;
-	STestKernalStatus	sStatus;
-	CHCP65SDCard*		pcSDCard;
-	CHCP65BlitterBoard*	pcBlitter;
-	CHCP65GraphicsBoard*	pcGraphics;
-	CChars				szScreen;
-	uint8*				puiStage;
-	uint64				uiText;
-	uint64				uiScaled;
-	int					i;
-	bool				bResult;
-
-	AssertTrue(TestConsoleReadFont(sConsole.auiFont));
-	if (!TestKernalPutSystemFiles() ||
-		!TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_VIDTEST_PATH, TEST_HCP65_VIDEO_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
-	{
-		return;
-	}
-	sConsole.uiStatus = TEST_KERNAL_STATUS_ADDRESS;
-	sConsole.puiFrame = (uint32*)malloc(1024 * 768 * sizeof(uint32));
-
-	sConsole.cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&sConsole.cMainboard, &sConsole.cHCP65, TEST_HCP65_BLITTER_MACHINE))
-	{
-		free(sConsole.puiFrame);
-		sConsole.cHCP65.Kill();
-		sConsole.cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	sConsole.pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
-	sConsole.pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
-	pcBlitter = (CHCP65BlitterBoard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_BLITTER_SOCKET, HCP65_BLITTER_NAME);
-	pcGraphics = (CHCP65GraphicsBoard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_GRAPHICS_SOCKET, HCP65_GRAPHICS_NAME);
-	sConsole.cKeyboard.Init();
-	sConsole.cKeyboard.Attach(sConsole.pcPS2->GetPort(0));
-	sConsole.pcPS2->GetPort(1)->SetPlugged(false);
-	TestKernalStart(&sConsole.cHCP65, psKernal);
-
-	//The boards' drivers are loaded and have enabled them.
-	szScreen.Init();
-	AssertTrue(TestConsoleRunUntil(&sConsole, TEST_HCP65_SHELL_BANNER "\n/ $\n", &szScreen));
-	TestKernalReadStatus(sConsole.cHCP65.GetMPURAM(), sConsole.uiStatus, &sStatus);
-	AssertInt((1 << TEST_HCP65_VIDEO_SOCKET) | (1 << TEST_HCP65_PS2_SOCKET) | (1 << TEST_HCP65_BLITTER_SOCKET) | (1 << TEST_HCP65_GRAPHICS_SOCKET), sStatus.uiLoadedDrivers);
-	AssertInt(HCP65_BLITTER_FLAG_ENABLE, pcBlitter->Read(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_FLAGS) & HCP65_BLITTER_FLAG_ENABLE);
-	AssertInt(HCP65_BLITTER_FLAG_ENABLE, pcGraphics->Read(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_FLAGS) & HCP65_BLITTER_FLAG_ENABLE);
-	AssertFalse(pcGraphics->IsCopying());
-
-	//The screen was cleared by the board, a line at a time (640 by 480 and a row more).  The banner's glyphs' runs are
-	//too short for it: only a run of all eight pixels is the board's.
-	uiText = pcBlitter->NumBytesCopied();
-	AssertTrue(uiText >= 640 * 496);
-	AssertTrue(uiText < 640 * 496 * 2 + 4096);
-
-	//help twice scrolls the screen: each row that comes up is cleared by the board, sixteen lines of 640.
-	for (i = 0; i < 2; i++)
-	{
-		TestConsoleType(&sConsole, "help\r");
-		AssertTrue(TestConsoleRunUntil(&sConsole, "Anything else is a program to run, with a number for its argument.\n/ $\n", &szScreen));
-	}
-	AssertTrue(pcBlitter->NumBytesCopied() > uiText + 10 * 16 * 640);
-	uiText = pcBlitter->NumBytesCopied();
-
-	//sprites' picture, drawn by the board: the stage is 640 by 400.
-	puiStage = TestSpritesReadStage();
-	AssertTrue(puiStage != NULL);
-	TestConsoleSprites(&sConsole, puiStage, true);
-	free(puiStage);
-	AssertTrue(pcBlitter->NumBytesCopied() > uiText + 640 * 400);
-	AssertFalse(pcBlitter->IsCopying());
-	AssertFalse(sConsole.cHCP65.IsContention());
-	TestConsoleType(&sConsole, "\x1B");
-	AssertTrue(TestConsoleRunUntil(&sConsole, "/ $\n", &szScreen));
-
-	AssertFalse(sConsole.cHCP65.IsStopped());
-
-	//vidtest.exe with VIDEO_TEST_GRAPHICS: the screen's calls, images, and scaled and mirrored blits, which the Graphics
-	//Board draws.  When it gives the picture back the console's text starts again from a clear screen, and the shell's
-	//prompt is on it with nothing before it: it exited 0, or the shell would have said so.
-	uiScaled = pcGraphics->NumBytesCopied();
-	TestConsoleType(&sConsole, "vidtest 1\r");
-	bResult = false;
-	for (i = 0; (i < TEST_HCP65_SHELL_MAX_RUNS) && !bResult; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-		bResult = (pcGraphics->NumBytesCopied() > uiScaled + 100) && TestConsoleScreen(&sConsole, &szScreen) && (strstr(szScreen.Text(), "vidtest 1") == NULL) && (strstr(szScreen.Text(), "/ $") != NULL);
-	}
-	AssertTrue(bResult);
-	for (i = 0; i < 50; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestConsoleScreen(&sConsole, &szScreen));
-	if (strncmp(szScreen.Text(), "/ $\n", 4) != 0)
-	{
-		printf("%s\n", szScreen.Text());
-		fflush(stdout);
-	}
-	AssertTrue(strncmp(szScreen.Text(), "/ $\n", 4) == 0);
-	AssertFalse(pcGraphics->IsCopying());
-	AssertFalse(sConsole.cHCP65.IsContention());
-	szScreen.Kill();
-	sConsole.cKeyboard.Kill();
-	free(sConsole.puiFrame);
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	sConsole.cHCP65.Kill();
-	sConsole.cMainboard.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The first line of the LCD, its 16 characters, into szLine; the column
-// its "HCP65" starts at, -1 if it isn't on it once among spaces.
-//
-//////////////////////////////////////////////////////////////////////////
-static int TestLCDLine(CHCP65LCDBoard* pcLCD, char* szLine)
-{
-	int		i;
-	int		iColumn;
-	char*	szFound;
-
-	for (i = 0; i < HCP65_LCD_COLUMNS; i++)
-	{
-		szLine[i] = (char)pcLCD->GetDDRAM((uint8)i);
-	}
-	szLine[HCP65_LCD_COLUMNS] = '\0';
-	szFound = strstr(szLine, "HCP65");
-	if (!szFound)
-	{
-		return -1;
-	}
-	iColumn = (int)(szFound - szLine);
-	for (i = 0; i < HCP65_LCD_COLUMNS; i++)
-	{
-		if (((i < iColumn) || (i >= iColumn + 5)) && (szLine[i] != ' '))
-		{
-			return -1;
-		}
-	}
-	return iColumn;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The console's machine with an LCD and SNES Board (Machines/LCD.xml).
-// Its driver is loaded from \OS\Drivers\LCD.DRV and sets the display up:
-// on, two lines, blank.  lcdtest (\LCDTEST.EXE, LCDTest.cpp) bounces
-// HCP65 along the first line, a character at a time, from column 0 to 11
-// and back (a line is looked at as it is being written now and then: it is
-// skipped); a key ends it and the display is cleared.  The driver never
-// gives the display anything while it is busy.  sprites' Maki is walked
-// by the first SNES controller, and the stage's flower is in front of
-// her.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalLCD(STestKernal* psKernal)
-{
-	STestConsole		sConsole;
-	STestKernalStatus	sStatus;
-	CHCP65SDCard*		pcSDCard;
-	CHCP65LCDBoard*		pcLCD;
-	SHCP65LCDPicture	sPicture;
-	CChars				szScreen;
-	char				szLine[HCP65_LCD_COLUMNS + 1];
-	int					iColumn;
-	int					iLast;
-	int					iMax;
-	int					iTorn;
-	bool				bBack;
-	uint8*				puiStage;
-	int					iStart;
-	int					iMoved;
-	int					iRight;
-	int					iShown;
-	int					iPixels;
-	int					i;
-
-	AssertTrue(TestConsoleReadFont(sConsole.auiFont));
-	if (!TestKernalPutSystemFiles())
-	{
-		return;
-	}
-	sConsole.uiStatus = TEST_KERNAL_STATUS_ADDRESS;
-	sConsole.puiFrame = (uint32*)malloc(1024 * 768 * sizeof(uint32));
-
-	sConsole.cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&sConsole.cMainboard, &sConsole.cHCP65, TEST_HCP65_LCD_MACHINE))
-	{
-		free(sConsole.puiFrame);
-		sConsole.cHCP65.Kill();
-		sConsole.cMainboard.Kill();
-		return;
-	}
-	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
-	sConsole.pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
-	sConsole.pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
-	pcLCD = (CHCP65LCDBoard*)TestKernalBoard(&sConsole.cMainboard, TEST_HCP65_LCD_SOCKET, HCP65_LCD_BOARD_NAME);
-	sConsole.cKeyboard.Init();
-	sConsole.cKeyboard.Attach(sConsole.pcPS2->GetPort(0));
-	sConsole.pcPS2->GetPort(1)->SetPlugged(false);
-	TestKernalStart(&sConsole.cHCP65, psKernal);
-
-	//The driver is loaded and has set the display up: on and blank.
-	szScreen.Init();
-	AssertTrue(TestConsoleRunUntil(&sConsole, TEST_HCP65_SHELL_BANNER "\n/ $\n", &szScreen));
-	TestKernalReadStatus(sConsole.cHCP65.GetMPURAM(), sConsole.uiStatus, &sStatus);
-	AssertInt((1 << TEST_HCP65_VIDEO_SOCKET) | (1 << TEST_HCP65_PS2_SOCKET) | (1 << TEST_HCP65_LCD_SOCKET), sStatus.uiLoadedDrivers);
-	pcLCD->GetPicture(&sPicture, sConsole.cHCP65.NumCycles());
-	AssertTrue(sPicture.bOn);
-	AssertInt(-1, TestLCDLine(pcLCD, szLine));
-	AssertString("                ", szLine);
-
-	//lcdtest: HCP65 goes right a column at a time to 11, then back.
-	TestConsoleType(&sConsole, "lcdtest\r");
-	iLast = -1;
-	iMax = -1;
-	iTorn = 0;
-	bBack = false;
-	for (i = 0; (i < 4000) && !bBack; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-		iColumn = TestLCDLine(pcLCD, szLine);
-		if (iLast == -1)
-		{
-			if (iColumn != -1)
-			{
-				AssertInt(0, iColumn);
-				iLast = iColumn;
-			}
-			continue;
-		}
-		if (iColumn == -1)
-		{
-			//The line is being written, a character at a time.
-			iTorn++;
-			continue;
-		}
-		AssertTrue(iColumn <= HCP65_LCD_COLUMNS - 5);
-		AssertTrue((iColumn == iLast) || (iColumn == iLast + 1) || (iColumn == iLast - 1));
-		if (iColumn > iMax)
-		{
-			iMax = iColumn;
-		}
-		if (iColumn < iLast)
-		{
-			AssertInt(HCP65_LCD_COLUMNS - 5, iMax);
-			bBack = true;
-		}
-		iLast = iColumn;
-	}
-	AssertTrue(bBack);
-	AssertInt(10, iLast);
-	AssertTrue(iTorn < 10);
-
-	//A key ends it, and the display is blank again.
-	TestConsoleType(&sConsole, " ");
-	AssertTrue(TestConsoleRunUntil(&sConsole, "/ $\n", &szScreen));
-	AssertInt(-1, TestLCDLine(pcLCD, szLine));
-	AssertString("                ", szLine);
-	AssertLong(0, (int64)pcLCD->NumIgnored());
-
-	//sprites: the first controller walks Maki right while Right is held, then left while Left is, and she stands
-	//still when nothing is.  Without a Blitter Board a frame takes the processor longer than one of the screen's, so
-	//she steps about every third: 0.6s of a direction is about 25 pixels.
-	puiStage = TestSpritesReadStage();
-	AssertTrue(puiStage != NULL);
-	TestConsoleSprites(&sConsole, puiStage, false);
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iStart, &iRight));
-	pcLCD->SetButtons(0, HCP65_SNES_RIGHT);
-	for (i = 0; i < 60; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iMoved, &iRight));
-	AssertTrue(iMoved > iStart + 20);
-	pcLCD->SetButtons(0, 0);
-	for (i = 0; i < 30; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iStart, &iRight));
-	for (i = 0; i < 20; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iMoved, &iRight));
-	AssertInt(iStart, iMoved);
-	pcLCD->SetButtons(0, HCP65_SNES_LEFT);
-	for (i = 0; i < 20; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iStart, &iRight));	//Facing left now: her frames are the other way round.
-	for (i = 0; i < 60; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iMoved, &iRight));
-	AssertTrue(iMoved < iStart - 20);
-
-	//At the right of the stage she is across the flower, which is in front of her: all of its pixels are the stage's.
-	pcLCD->SetButtons(0, HCP65_SNES_RIGHT);
-	for (i = 0; i < 400; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	pcLCD->SetButtons(0, 0);
-	for (i = 0; i < 30; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-	}
-	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iMoved, &iRight));
-	AssertTrue(iMoved > TEST_SPRITES_FLOWER_X - TEST_SPRITES_MAKI_WIDTH);
-	iShown = TestSpritesFlowerShown(sConsole.puiFrame, puiStage, &iPixels);
-	AssertTrue(iPixels > 1000);
-	AssertInt(iPixels, iShown);
-	pcLCD->SetButtons(0, 0);
-	free(puiStage);
-	TestConsoleType(&sConsole, "\x1B");
-	AssertTrue(TestConsoleRunUntil(&sConsole, "/ $\n", &szScreen));
 
 	AssertFalse(sConsole.cHCP65.IsStopped());
 	szScreen.Kill();

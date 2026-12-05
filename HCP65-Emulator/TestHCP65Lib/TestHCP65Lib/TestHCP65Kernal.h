@@ -1,0 +1,485 @@
+#ifndef __TEST_HCP65_KERNAL_H__
+#define __TEST_HCP65_KERNAL_H__
+#include <string.h>
+#include "BaseLib/Chars.h"
+#include "BaseLib/ConstructorCall.h"
+#include "HCP65Lib/HCP65.h"
+#include "HCP65Lib/HCP65Mainboard.h"
+#include "HCP65Lib/HCP65MemoryBoard.h"
+#include "HCP65Lib/HCP65PS2.h"
+#include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65Video.h"
+#include "HCP65KernalBuilder.h"
+
+
+//Relative to the test's directory (TestHCP65Lib/TestHCP65Lib), as Visual Studio runs it.
+#define TEST_HCP65_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Libraries"
+#define TEST_HCP65_LIBRARIES		".." _FS_ ".." _FS_ ".." _FS_ "Libraries"
+#define TEST_HCP65_KERNAL			".." _FS_ ".." _FS_ ".." _FS_ "Kernal"
+#define TEST_HCP65_BOOT				".." _FS_ ".." _FS_ ".." _FS_ "Boot"
+#define TEST_HCP65_INPUT			".." _FS_ ".." _FS_ "HCP65Emulator" _FS_ "Input"
+#define TEST_HCP65_BLANK_SD_CARD	TEST_HCP65_INPUT _FS_ "SDCard.img"	//Freshly formatted; never written.
+#define TEST_HCP65_OUTPUT			"Output"
+#define TEST_HCP65_BOOT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BootCard.img"	//TestHCP65KernalBoot's (and ModPlay's, to debug it on).
+#define TEST_HCP65_SYSTEM_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "SDCard.img"	//The emulator boots this and Boot.rom (HCP65Emulator.h).
+#define TEST_HCP65_BOOT_ROM			TEST_HCP65_OUTPUT _FS_ "Boot.rom"
+#define TEST_HCP65_OS_FILE			TEST_HCP65_OUTPUT _FS_ "OS.SYS"		//What each card has as \OS\OS.SYS,
+#define TEST_HCP65_LATE_FILE		TEST_HCP65_OUTPUT _FS_ HCP65_LATE_FILE	//and as \OS\OS2.SYS (written beside it).
+#define TEST_HCP65_STARTUP_PATH		"\\OS\\STARTUP.TXT"
+#define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "UserLib"
+#define TEST_HCP65_BOOT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "BootTest" _FS_ "HCP65BootTest.vcxproj"
+#define TEST_HCP65_BOOT_PROGRAM_PATH	"\\boottest.exe"
+#define TEST_HCP65_SOUND_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "SoundBoard" _FS_ "HCP65SoundBoard.vcxproj"
+#define TEST_HCP65_SOUND_DRIVER_PATH	"\\OS\\Drivers\\SOUND.DRV"
+#define TEST_HCP65_MODPLAY_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "ModPlay" _FS_ "HCP65ModPlay.vcxproj"
+#define TEST_HCP65_SONG				TEST_HCP65_INPUT _FS_ "SpaceDebris.mod"
+#define TEST_HCP65_MATH_TABLES		TEST_HCP65_LIBRARIES _FS_ "Libc65" _FS_ "MathTbls"
+#define TEST_HCP65_UART_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "UARTCard.img"	//UARTCard.hcp65card's image (HCP65/Cards).
+#define TEST_HCP65_UART_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "UARTTest" _FS_ "HCP65UARTTest.vcxproj"
+#define TEST_HCP65_UART_PROGRAM_PATH	"\\uarttest.exe"
+#define TEST_HCP65_UART_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "UARTBoard" _FS_ "HCP65UARTBoard.vcxproj"
+#define TEST_HCP65_UART_DRIVER_PATH	"\\OS\\Drivers\\UART.DRV"
+#define TEST_HCP65_VIA_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "VIACard.img"	//VIACard.hcp65card's image.
+#define TEST_HCP65_VIA_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "VIATest" _FS_ "HCP65VIATest.vcxproj"
+#define TEST_HCP65_VIA_PROGRAM_PATH	"\\viatest.exe"
+#define TEST_HCP65_VIA_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "VIABoard" _FS_ "HCP65VIABoard.vcxproj"
+#define TEST_HCP65_VIA_DRIVER_PATH	"\\OS\\Drivers\\VIA.DRV"
+#define TEST_HCP65_PS2_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PS2Card.img"	//PS2Card.hcp65card's image.
+#define TEST_HCP65_PS2_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "PS2Test" _FS_ "HCP65PS2Test.vcxproj"
+#define TEST_HCP65_PS2_PROGRAM_PATH	"\\ps2test.exe"
+#define TEST_HCP65_PS2_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "PS2Board" _FS_ "HCP65PS2Board.vcxproj"
+#define TEST_HCP65_PS2_DRIVER_PATH	"\\OS\\Drivers\\PS2.DRV"
+#define TEST_HCP65_INIT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "Init" _FS_ "HCP65Init.vcxproj"
+#define TEST_HCP65_INIT_PATH		"\\OS\\INIT.EXE"
+#define TEST_HCP65_SHELL_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Shell" _FS_ "HCP65Shell.vcxproj"
+#define TEST_HCP65_SHELL_PATH		"\\OS\\SHELL.EXE"
+#define TEST_HCP65_SPRITES_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Sprites" _FS_ "HCP65Sprites.vcxproj"
+#define TEST_HCP65_SPRITES_PATH		"\\SPRITES.EXE"
+#define TEST_HCP65_SPRITES_HEAP		0x80000		//The stage and Maki's frames.
+#define TEST_HCP65_SPRITES_IMAGES	".." _FS_ ".." _FS_ ".." _FS_ "Sprites" _FS_ "Images"
+#define TEST_HCP65_STAGE_IMAGE		TEST_HCP65_SPRITES_IMAGES _FS_ "Fighting320.png"
+#define TEST_HCP65_MAKI_STAND_IMAGE	TEST_HCP65_SPRITES_IMAGES _FS_ "MakiStand.png"
+#define TEST_HCP65_MAKI_WALK_IMAGE	TEST_HCP65_SPRITES_IMAGES _FS_ "MakiWalk.png"
+#define TEST_HCP65_MAKI_WALK_FRAMES	6			//Side by side in MakiWalk.png.
+#define TEST_HCP65_FLOWER_IMAGE		TEST_HCP65_SPRITES_IMAGES _FS_ "Flower.png"	//The stage's flower (MakeFlower.py).
+#define TEST_HCP65_FLOWER_FILE		TEST_HCP65_OUTPUT _FS_ "FLOWER.SFT"
+#define TEST_HCP65_FLOWER_PATH		"\\SPRITES\\FLOWER.SFT"
+#define TEST_HCP65_STAGE_FILE		TEST_HCP65_OUTPUT _FS_ "STAGE.SFT"
+#define TEST_HCP65_MAKI_FILE		TEST_HCP65_OUTPUT _FS_ "MAKI.SFT"
+#define TEST_HCP65_STAGE_PATH		"\\SPRITES\\STAGE.SFT"
+#define TEST_HCP65_MAKI_PATH		"\\SPRITES\\MAKI.SFT"
+#define TEST_HCP65_SPRITES_SCALE	2			//The images are drawn twice as big as they are.
+#define TEST_HCP65_EXCEPTIONS_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "ExceptionsCard.img"
+#define TEST_HCP65_EXCEPTIONS_PROGRAM	"Programs" _FS_ "ExceptionsTest" _FS_ "ExceptionsTest.vcxproj"
+#define TEST_HCP65_EXCEPTIONS_PATH	"\\excepts.exe"
+#define TEST_HCP65_EXCEPTIONS_EXIT	77		//ExceptionsTest.cpp's terminate handler's.
+#define TEST_HCP65_EXCEPTIONS_DEBUG	TEST_HCP65_OUTPUT _FS_ "excepts.debug"	//TestKernalPutExe's.
+#define TEST_HCP65_LARGE_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LargeCard.img"
+#define TEST_HCP65_LARGE_PROGRAM	"Programs" _FS_ "LargeTest" _FS_ "LargeTest.vcxproj"
+#define TEST_HCP65_LARGE_PATH		"\\large.exe"
+#define TEST_HCP65_LARGE_MISSING	"\\missing.exe"	//Not on the card: the boot fails just as it would start loading.
+#define TEST_HCP65_LARGE_HEAP		0x10000		//LargeTest.cpp's LARGE_HEAP_SIZE.
+#define TEST_HCP65_LARGE_STEP		100000		//Cycles a run, to see when the program starts.
+#define TEST_HCP65_PRINT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PrintCard.img"
+#define TEST_HCP65_PRINT_PROGRAM	"Programs" _FS_ "PrintTest" _FS_ "PrintTest.vcxproj"
+#define TEST_HCP65_PRINT_PATH		"\\print.exe"
+#define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
+#define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
+#define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
+#define TEST_HCP65_FILES_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "FilesCard.img"
+#define TEST_HCP65_FILES_PROGRAM	"Programs" _FS_ "FileTest" _FS_ "FileTest.vcxproj"
+#define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.
+#define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
+#define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
+#define TEST_HCP65_FILES_UNCLOSED	"\\FILETEST\\Output\\Unclosed.txt"	//Libc65 writes a FILE's buffer when the program ends.
+#define TEST_HCP65_FILES_SAVED		TEST_HCP65_OUTPUT _FS_ "FilesSaved.img"	//CHCP65SDCard::SaveCard's copy, deleted once compared.
+#define TEST_HCP65_LOW_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBanksCard.img"
+#define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
+#define TEST_HCP65_LOW_PATH			"\\lowbanks.exe"
+#define TEST_HCP65_LOW_NAMED		"\\LOWNAMED.TXT"		//LowBanksTest.cpp writes it with its path in low banks.
+#define TEST_HCP65_LOW_READY		'U'			//lowbanks.exe sends it on the UART's RS232 port when it is ready for the bytes
+#define TEST_HCP65_LOW_UART_BYTES	200			//the test sends while it reads files into low banks (LOW_UART_BYTES).
+#define TEST_HCP65_IRQ_ENTRY		0x00FF14	//Start.asm's IrqStub, the native IRQ vector's (text.Stubs at $FF00).
+#define TEST_HCP65_COPIER_PROCESS	0xFB		//The kernal's copier's process ID (KERNAL_COPIER_PROCESS_ID, KernalCopier.h).
+#define TEST_HCP65_LOW_RUN_DEBUG	8			//lowbanks.exe's argument for TestHCP65KernalLowDebug and TestHCP65KernalLowWatch (LOW_RUN_DEBUG), and
+#define TEST_HCP65_LOW_SOURCE		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.cpp"	//the lines it marks:
+#define TEST_HCP65_LOW_STEP_OVER	"TestHCP65KernalLowDebug steps over this line."
+#define TEST_HCP65_LOW_STEP_INTO	"TestHCP65KernalLowDebug steps into the copier here."
+#define TEST_HCP65_LOW_DEBUG_FILE	TEST_HCP65_OUTPUT _FS_ "lowbanks.debug"		//TestKernalPutExe's.
+#define TEST_HCP65_LOW_WATCHED_INFO	"gpsLowWatchedInfo"		//Where lowbanks.exe says its call's result in low banks is,
+#define TEST_HCP65_LOW_WATCHED_READ	"gpuiLowWatchedRead"	//and the buffer a file is read into (LowBanksTest.cpp).
+#define TEST_HCP65_LOW_WATCH_INFO	2			//TestHCP65KernalLowWatch watches the result's bytes from here, this many:
+#define TEST_HCP65_LOW_WATCH_BYTES	4			//it starts 3 bytes before a bank's end, so two banks'.
+#define TEST_HCP65_LOW_WATCH_READ	0x10		//The buffer's byte it watches.
+#define TEST_HCP65_LOW_DMA_WATCH	0x20		//The byte of the next block read's DMA it watches (the file read is
+											//LOW_WATCH_READ_SIZE, 32KB, more than a cluster).
+#define TEST_HCP65_LOW_BANK_END		0x20		//Physical banks below this are low banks.
+#define TEST_HCP65_LOW_RUN_COST	16			//lowbanks.exe's argument for TestHCP65KernalLowCost (LOW_RUN_COST), and the
+#define TEST_HCP65_LOW_COST_MARK	"TestHCP65KernalLowCost: "	//lines it marks, each this and a phase's number.
+#define TEST_HCP65_LOW_COST_PHASES	4
+#define TEST_HCP65_LOW_COST_CALLS	100			//The calls each of the first two phases makes (LOW_COST_CALLS), and the reads
+#define TEST_HCP65_LOW_COST_READS	20			//of LOW_COST_READ_SIZE each of the last two makes.
+#define TEST_HCP65_LOW_COST_READ_SIZE	0x8000
+#define TEST_HCP65_COPIER_CODE		0x000400	//Where the copier's code is in its own bank 0 (KERNAL_COPIER_CODE).
+#define TEST_HCP65_LOW_BOARDS_IMAGE	TEST_HCP65_OUTPUT _FS_ "LowBoardsCard.img"
+#define TEST_HCP65_LOW_RUN_BOARDS	2			//lowbanks.exe's argument on the Boards machine (LOW_RUN_BOARDS).
+#define TEST_HCP65_LOW_SAMPLES		0x1000		//Where it puts its samples in each of the Sound Board's RAMs, and how many
+#define TEST_HCP65_LOW_SAMPLES_SIZE	0x6000		//(LOW_SAMPLES_OFFSET and LOW_SAMPLES_SIZE).
+#define TEST_HCP65_KERNAL_DEBUG		TEST_HCP65_OUTPUT _FS_ "Kernal.debug"	//TestKernalBuild's.
+#define TEST_HCP65_LCD_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "LCDTest" _FS_ "HCP65LCDTest.vcxproj"
+#define TEST_HCP65_LCD_PROGRAM_PATH	"\\LCDTEST.EXE"
+#define TEST_HCP65_HELLO_PATH		"\\HELLO.TXT"
+#define TEST_HCP65_HELLO_TEXT		"Hello from the SD card.\n"
+#define TEST_HCP65_SHELL_PROMPT		" $ "			//After the current directory.
+#define TEST_HCP65_SHELL_BANNER		"HCP65 shell 1.  Type help for the commands."
+#define TEST_HCP65_SHELL_MAX_RUNS	3000		//Of TEST_UART_RUN_CYCLES, for a command.
+#define TEST_HCP65_FONT				".." _FS_ ".." _FS_ ".." _FS_ "Fonts" _FS_ "CONSOLE.SFT"
+#define TEST_HCP65_FONT_PATH		"\\OS\\Fonts\\CONSOLE.SFT"
+#define TEST_HCP65_FONT_SIZE		4096		//Its 256 glyphs, a row a byte, to read the screen with.
+#define TEST_HCP65_SCREEN_COLUMNS	80			//The console's 640x480.
+#define TEST_HCP65_SCREEN_ROWS		30
+#define TEST_HCP65_CONSOLE_INK		0xFFAAAAAA	//Light grey on black.
+#define TEST_HCP65_CONSOLE_PAPER	0xFF000000
+#define TEST_HCP65_VIDEO_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "VideoCard.img"	//The emulator's Machines/Video.xml boots it.
+#define TEST_HCP65_VIDEO_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "VideoTest" _FS_ "HCP65VideoTest.vcxproj"
+#define TEST_HCP65_VIDEO_IMAGES_X	300			//VideoTest.cpp's VIDEO_TEST_IMAGES_X and _Y.
+#define TEST_HCP65_VIDEO_IMAGES_Y	150
+#define TEST_KERNAL_SCREEN_MAX_IMAGES	64		//UserLib/HCP65User.h's KERNAL_SCREEN_MAX_IMAGES.
+#define TEST_KERNAL_SCREEN_IMAGE_SIZE	14		//Kernal/KernalDriver.h's SKernalImage on the W65C816 (no padding: it pads to 2 at most).
+#define TEST_HCP65_VIDEO_RED		0x08000		//The Video Board's palettes in its slot (HCP65Video.h).
+#define TEST_HCP65_VIDEO_GREEN		0x10000
+#define TEST_HCP65_VIDEO_BLUE		0x18000
+#define TEST_HCP65_VIDEO_PROGRAM_PATH	"\\vidtest.exe"
+#define TEST_HCP65_VIDTEST_PATH		"\\VIDTEST.EXE"		//On the system card, for the Blitter test's shell.
+#define TEST_HCP65_VIDEO_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "VideoBoard" _FS_ "HCP65VideoBoard.vcxproj"
+#define TEST_HCP65_VIDEO_DRIVER_PATH	"\\OS\\Drivers\\VIDEO.DRV"
+#define TEST_HCP65_BLITTER_DRIVER	".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "BlitterBoard" _FS_ "HCP65BlitterBoard.vcxproj"
+#define TEST_HCP65_BLITTER_DRIVER_PATH	"\\OS\\Drivers\\BLITTER.DRV"
+#define TEST_HCP65_GRAPHICS_DRIVER	".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "GraphicsBoard" _FS_ "HCP65GraphicsBoard.vcxproj"
+#define TEST_HCP65_GRAPHICS_DRIVER_PATH	"\\OS\\Drivers\\GRAPHICS.DRV"
+#define TEST_HCP65_LCD_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "LCDBoard" _FS_ "HCP65LCDBoard.vcxproj"
+#define TEST_HCP65_LCD_DRIVER_PATH	"\\OS\\Drivers\\LCD.DRV"
+
+//The test's machine is fast enough that modplay.exe never runs out of samples, so what it plays is exactly what the host
+//renders.
+#define TEST_HCP65_CLOCK_RATE		4000000000ULL
+#define TEST_HCP65_RUN_CYCLES		20000000
+#define TEST_HCP65_MAX_RUNS			2000
+#define TEST_MODPLAY_SECONDS		1			//boottest.exe's argument, in the test's card's STARTUP.TXT.
+//The tests' machines are Small Mainboards (sockets 3, 4 and 16 to 19), described in Machines; these say where the
+//descriptions put the boards.
+#define TEST_HCP65_MACHINES			"Machines"
+#define TEST_HCP65_BOOT_MACHINE		TEST_HCP65_MACHINES _FS_ "Boot.xml"
+#define TEST_HCP65_UART_MACHINE		TEST_HCP65_MACHINES _FS_ "UART.xml"
+#define TEST_HCP65_VIA_MACHINE		TEST_HCP65_MACHINES _FS_ "VIA.xml"
+#define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
+#define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
+#define TEST_HCP65_CONSOLE_MACHINE	TEST_HCP65_MACHINES _FS_ "Console.xml"
+#define TEST_HCP65_BLITTER_MACHINE	TEST_HCP65_MACHINES _FS_ "Blitter.xml"
+#define TEST_HCP65_LCD_MACHINE		TEST_HCP65_MACHINES _FS_ "LCD.xml"
+#define TEST_HCP65_VIDEO_MACHINE	TEST_HCP65_MACHINES _FS_ "Video.xml"
+#define TEST_HCP65_EXCEPTIONS_MACHINE	TEST_HCP65_MACHINES _FS_ "Exceptions.xml"
+#define TEST_HCP65_NO_MEMORY_MACHINE	TEST_HCP65_MACHINES _FS_ "NoMainMemory.xml"
+#define TEST_HCP65_LARGE_MACHINE	TEST_HCP65_MACHINES _FS_ "Large.xml"
+#define TEST_HCP65_LARGE_SD_SOCKET	3
+#define TEST_HCP65_LARGE_UART_SOCKET	4
+#define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
+#define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
+#define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
+#define TEST_HCP65_LOW_BOARDS_MACHINE	TEST_HCP65_MACHINES _FS_ "LowBoards.xml"	//An Any Mainboard: these are its sockets.
+#define TEST_HCP65_LOW_BOARDS_SD	2
+#define TEST_HCP65_LOW_BOARDS_GRAPHICS	17
+#define TEST_HCP65_LOW_BOARDS_SOUND	18
+#define TEST_HCP65_STRAY_TYPE		"Test Stray Device"		//CTestMainboard's own boards.
+#define TEST_HCP65_PRIVATE_TYPE		"Test Private Board"
+#define TEST_HCP65_SD_SOCKET		4
+#define TEST_HCP65_CARD_SOCKET		2			//The SD Card Board's socket with the volume; socket 0 has a card without one.
+#define TEST_HCP65_BLANK_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BlankCard.img"	//Socket 0's card in the boot machine: zeros.
+#define TEST_HCP65_BLANK_CARD_SIZE	0x100000
+#define TEST_HCP65_STRAY_SOCKET		3			//A device with no driver that interrupts.
+#define TEST_HCP65_AUDIO_SOCKET		16
+#define TEST_HCP65_AUDIO2_SOCKET	17			//A second sound board, which the same driver drives.
+#define TEST_HCP65_UART_SOCKET		16
+#define TEST_HCP65_VIA_SOCKET		3
+#define TEST_HCP65_PS2_SOCKET		3
+#define TEST_HCP65_VIDEO_SOCKET		16
+#define TEST_HCP65_BLITTER_SOCKET	17
+#define TEST_HCP65_GRAPHICS_SOCKET	19
+#define TEST_HCP65_LCD_SOCKET		17
+#define TEST_HCP65_MEMORY_SOCKET	18			//The Memory Board (socket V): window 1, $400000 to $7FFFFF.
+#define TEST_HCP65_PRIVATE_SOCKET	3			//A private board (socket X), scanned before the Memory Board.
+#define TEST_HCP65_SOCKET_U			2			//The main memory channel's sockets, S to Z.
+#define TEST_HCP65_SOCKET_V			3
+#define TEST_HCP65_SOCKET_X			5
+#define TEST_HCP65_SOCKET_Y			6
+#define TEST_HCP65_SOCKET_Z			7
+#define TEST_HCP65_LARGE_MAIN_BANKS	191			//Windows 1 and 2's 64 banks each, and window 0's 63 (bank 0 is never used):
+													//its lower 2MB are low banks (Kernal/LowBanksPlan.txt).
+
+//UARTTest.cpp's: what it sends and what the far end sends it.
+#define TEST_UART_SENT				1000
+#define TEST_UART_RECEIVED			2000
+#define TEST_UART_ECHOES			50
+#define TEST_UART_CLOCK_RATE		HCP65_DEFAULT_CLOCK_RATE	//The real board's: the driver must keep up at 115200 baud.
+#define TEST_UART_RUN_CYCLES		250000						//10ms.
+#define TEST_UART_MAX_RUNS			3000
+
+//The kernal's states (Kernal/Kernal.h, which is W65C816 code).
+#define TEST_KERNAL_STATE_DEVICES_SCANNED	2
+#define TEST_KERNAL_STATE_MOUNTED			6
+#define TEST_KERNAL_STATE_BOOT_FAILED		7
+#define TEST_KERNAL_STATE_BOOT_EXITED		8
+#define TEST_KERNAL_STATE_NO_MAIN_MEMORY	9
+#define TEST_KERNAL_STATE_NO_OS				10
+#define TEST_KERNAL_STATE_OS_STARTED		11
+#define TEST_KERNAL_STATE_NO_LATE			12
+#define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
+#define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
+#define TEST_KERNAL_PROCESS_NOT_FOUND		1
+#define TEST_KERNAL_PROCESS_EXITED			5
+#define TEST_KERNAL_BREAK_EXIT_CODE			0xFFFF		//Kernal/KernalProcess.h's KERNAL_BREAK_EXIT_CODE.
+#define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
+#define TEST_HCP65_MISPLACED_CARD		TEST_HCP65_OUTPUT _FS_ "Misplaced.img"	//The card with a misplaced modplay.exe.
+#define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
+#define TEST_KERNAL_FAT32					3
+
+
+#define TEST_HCP65_COP_ENTRIES		4			//A function's stack entry and the register entries it may have.
+
+
+//The two builds the tests boot: the boot loader's ROM and the kernal, OS.SYS, which every card has.
+struct STestKernal
+{
+	CHCP65KernalBuilder	cBoot;
+	CHCP65KernalBuilder	cOS;
+	uint32				uiKernalEnd;	//The kernal's __end: its compiler is released once it is built (TestKernalBuild).
+	uint32				auiHeapBanks[2][TEST_HCP65_COP_ENTRIES];	//KernalMapHeapBanks' and KernalUnmapHeapBanks' entries (0 if
+																	//none), for TEST_HCP65_TIME_COP.
+	uint32				uiScreenImages;		//gasKernalScreenImages (KernalScreen.h), in MPU RAM.
+	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
+											//the process's registers.
+	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
+};
+
+
+//The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
+//order.  uiMainBanks, the last, is checked after a boot, so a member added to one and not the other is noticed.
+struct STestKernalStatus
+{
+	uint16	uiState;
+	uint16	uiSDError;
+	uint16	uiFatCode;
+	uint16	uiFileSystem;
+	uint32	uiNumSectors;
+	uint32	uiNumClusters;
+	uint32	uiFreeClusters;
+	uint16	uiBootResult;
+	uint16	uiExitCode;
+	uint16	uiUserValue;
+	uint16	uiBootArgument;
+	uint16	uiSDCards;
+	uint16	uiSDSocket;
+	uint32	uiStrayInterrupts;
+	uint32	uiDevices;
+	uint32	uiBadDevices;
+	uint32	uiLoadedDrivers;
+	uint16	uiDriverError;
+	uint32	uiHeapPeak;
+	uint32	uiMainHeapPeak;
+	uint16	uiMainBanks;
+};
+
+
+//A board the kernal knows nothing of that starts interrupting once armed (and enabled): the kernal has no handler for it,
+//so it resets it, which quietens it for good.  Its ROM is blank ($00), so the kernal's scan finds it unrecognised.
+class CTestStrayDevice : public CHCP65Device
+{
+protected:
+	bool	mbArmed;
+	bool	mbQuiet;
+
+public:
+	void	Init(void)						{ CHCP65Device::Init(HCP65_SMALL_SLOT_SIZE); mbArmed = false; mbQuiet = false; }
+	uint8	Read(uint32 uiOffset) override	{ return (uiOffset < DEVICE_ROM_SIZE) ? 0x00 : 0xFF; }
+	void	Write(uint32 uiOffset, uint8 uiValue) override {}
+	void	Reset(void) override			{ mbQuiet = mbArmed; }
+	bool	IsInterrupting(void) override	{ return mbArmed && !mbQuiet && !mbHeldInReset; }
+	void	Arm(void)						{ mbArmed = true; }
+	bool	IsQuiet(void)					{ return mbQuiet; }
+};
+
+
+//A board in a memory socket whose 4MB is its own (as a coprocessor board's is): its ROM says it provides windows A and B
+//and is private.  It answers its window as the Memory Board does, so a process or the kernal's tables put there would
+//change its memory from what reset left in it (HCP65_DEBUG_FILL_BYTE in fill mode, else zeros).
+class CTestPrivateBoard : public CHCP65MemoryBoard
+{
+public:
+	void	Init(void)
+	{
+		CHCP65MemoryBoard::Init();
+		mcROM.Init("Private Board", "Tester", 0, DEVICE_BUS_32KB, DEVICE_MAIN_BUS_WINDOW_A | DEVICE_MAIN_BUS_WINDOW_B | DEVICE_MAIN_BUS_PRIVATE, "");
+	}
+
+	uint32	FirstChanged(uint8 uiReset)	//The offset of its first byte that isn't uiReset (chip A then B), 2 * HCP65_MEMORY_CHIP_SIZE if none.
+	{
+		uint8*	puiChip;
+		uint32	i;
+		int		iChip;
+
+		for (iChip = 0; iChip < 2; iChip++)
+		{
+			puiChip = GetMemoryChip(iChip);
+			for (i = 0; i < HCP65_MEMORY_CHIP_SIZE; i++)
+			{
+				if (puiChip[i] != uiReset)
+				{
+					return (uint32)iChip * HCP65_MEMORY_CHIP_SIZE + i;
+				}
+			}
+		}
+		return 2 * HCP65_MEMORY_CHIP_SIZE;
+	}
+};
+
+
+//The tests' mainboards: the HCP65's boards and the tests' own (TEST_HCP65_STRAY_TYPE and TEST_HCP65_PRIVATE_TYPE).
+class CTestMainboard : public CHCP65Mainboard
+{
+protected:
+	CHCP65Device* CreateBoard(const char* szType, const char** pszType) override
+	{
+		CTestStrayDevice*	pcStray;
+		CTestPrivateBoard*	pcPrivate;
+
+		if (strcmp(szType, TEST_HCP65_STRAY_TYPE) == 0)
+		{
+			pcStray = NewMalloc<CTestStrayDevice>();
+			pcStray->Init();
+			*pszType = TEST_HCP65_STRAY_TYPE;
+			return pcStray;
+		}
+		if (strcmp(szType, TEST_HCP65_PRIVATE_TYPE) == 0)
+		{
+			pcPrivate = NewMalloc<CTestPrivateBoard>();
+			pcPrivate->Init();
+			*pszType = TEST_HCP65_PRIVATE_TYPE;
+			return pcPrivate;
+		}
+		return CHCP65Mainboard::CreateBoard(szType, pszType);
+	}
+};
+
+
+//The console's machine: the shell on the Video Board's text and the PS2 Board's keyboard.
+struct STestConsole
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65VideoBoard*	pcVideo;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65PS2Keyboard	cKeyboard;
+	uint8				auiFont[TEST_HCP65_FONT_SIZE];
+	uint32*				puiFrame;
+	uint32				uiStatus;
+};
+
+
+#define TEST_SPRITES_STAGE_Y		40			//Sprites.cpp's picture: the stage's top,
+#define TEST_SPRITES_MAKI_Y			246			//Maki's,
+#define TEST_SPRITES_MAKI_START_X	278			//her left to start with,
+#define TEST_SPRITES_MAKI_WIDTH		84
+#define TEST_SPRITES_MAKI_ROW		(TEST_SPRITES_MAKI_Y + 60)	//and a row through her.
+#define TEST_SPRITES_FLOWER_X		554			//The flower in front of her: its top left.
+#define TEST_SPRITES_FLOWER_Y		346
+#define TEST_SPRITES_SMALL_X		500			//Maki small (with a Graphics Board): the right facing one's top left,
+#define TEST_SPRITES_SMALL_Y		2
+#define TEST_SPRITES_SMALL_WIDTH	17			//its size; the left facing one is 4 to its right.
+#define TEST_SPRITES_SMALL_HEIGHT	36
+
+
+//The kernal tests' helpers (TestHCP65Kernal.cpp), which the boards' kernal tests use too.
+
+//The boards szMachine describes, plugged into pcHCP65.
+bool TestKernalPlugIn(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const char* szMachine);
+
+//The board in iSocket, which must be of szType.
+CHCP65Device* TestKernalBoard(CTestMainboard* pcMainboard, int iSocket, const char* szType);
+
+//The kernal's status as the W65C816 compiler lays SKernalStatus out: its members one after the other, none padded (each
+//is 2 or 4 bytes, and a member is aligned to 2 bytes at most).
+void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* psStatus);
+
+//Whether the start up has finished: the start up program ran (or couldn't), or the boot loader or the kernal stopped
+//short (no main memory, no card, no volume, no OS.SYS).  Until the boot loader has cleared the status it is whatever
+//MPU RAM held ($CC in fill mode, or what the last boot left before a reset).
+bool TestKernalIsDone(STestKernalStatus* psStatus);
+
+//Builds an executable from its project, szProjectFile (as HCP65-IDE builds it; bMathTables as its MathTables), and puts
+//it on the SD card image szImage as szName.
+bool TestKernalPutExe(const char* szImage, const char* szName, const char* szProjectFile, const char** aszLibraries, uint32 uiHeapSize, bool bMathTables, bool bExceptions = false);
+
+//Builds a driver from its project, szProjectFile, and puts it on the SD card image szImage as szName, and in Output by
+//its file name (to compare with hcp65build's: Drivers\<Board>\<Board>.sln builds the same bytes).
+bool TestKernalPutDriver(const char* szImage, const char* szName, const char* szProjectFile);
+
+//Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS and OS2.SYS as
+//\OS\OS.SYS and \OS\OS2.SYS) for the boot loader and the kernal to load.
+bool TestKernalCopyBlankCard(const char* szImage);
+
+//Makes szProgram, with uiArgument, the start up program of the SD card image szImage (its \OS\STARTUP.TXT), and gives
+//where the status is (the boot loader's and then the kernal's: KERNAL_STATUS_ADDRESS).
+void TestKernalSetStartUp(const char* szImage, const char* szProgram, uint16 uiArgument, uint32* puiStatus);
+
+//Watches the debug port, loads the boot loader's ROM and resets the machine, its boards in place.  Fill mode: memory
+//nothing wrote reads $CC (the kernal doesn't clear the banks it gives processes), so a program that relied on zeroed
+//memory would fail.
+void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal);
+
+//Copies the blank SD card image to Output/SDCard.img, the system card the emulator boots: \OS\INIT.EXE (HCP65/Init) and
+//\OS\SHELL.EXE (HCP65/Shell), the programs, the drivers, the console's font, sprites' images (TestKernalMakeSprites),
+//the maths tables and \HELLO.TXT.  It has no \OS\STARTUP.TXT: the kernal runs INIT.EXE.
+bool TestKernalPutSystemFiles(void);
+
+//The console's font (an SFT container of 256 transparent images of 8 by 16: SupportLib/SFTCommon.h) as each glyph's 16
+//rows, a row a byte with its leftmost pixel bit 7.
+bool TestConsoleReadFont(uint8* puiFont);
+
+//What the Video Board shows, read back a cell at a time, each row a line without its trailing spaces.  False if it
+//isn't showing 80 by 30 text.
+bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen);
+
+//Runs the machine until szText is on the screen, which is then in *pszScreen.  False if it isn't in
+//TEST_HCP65_SHELL_MAX_RUNS.
+bool TestConsoleRunUntil(STestConsole* psConsole, const char* szText, CChars* pszScreen);
+
+//szText typed on the keyboard, a key at a time: lower case letters, digits, spaces, '\\', '.' and '\r' (Enter).
+void TestConsoleType(STestConsole* psConsole, const char* szText);
+
+//Output/STAGE.SFT (TestKernalMakeSprites), to free; NULL if it can't be read.
+uint8* TestSpritesReadStage(void);
+
+//The screen's last frame, and where Maki is in it (TestSpritesFindMaki).
+bool TestSpritesFrame(STestConsole* psConsole, const uint8* puiStage, int* piLeft, int* piRight);
+
+//How many of the flower's pixels (Output/FLOWER.SFT, a transparent SFT image, at its place on the screen) the frame
+//shows as the stage, and in *piPixels how many it has; -1 if it can't be read.  All of them is the flower in front of
+//whatever was drawn there.
+int TestSpritesFlowerShown(const uint32* puiFrame, const uint8* puiStage, int* piPixels);
+
+//sprites typed at the prompt, and its picture checked: black, with the stage from y 40 (Sprites.cpp) and Maki standing
+//on it in the middle.  It is left running, waiting for Escape: a key that isn't doesn't end it.
+void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGraphics);
+
+
+//The boards' kernal tests (TestHCP65KernalUART.cpp and the others), which TestHCP65Kernal runs.
+void TestHCP65KernalUART(STestKernal* psKernal);
+void TestHCP65KernalVIA(STestKernal* psKernal);
+void TestHCP65KernalPS2(STestKernal* psKernal);
+void TestHCP65KernalVideo(STestKernal* psKernal);
+void TestHCP65KernalBlitter(STestKernal* psKernal);
+void TestHCP65KernalLCD(STestKernal* psKernal);
+
+
+#endif // __TEST_HCP65_KERNAL_H__
+

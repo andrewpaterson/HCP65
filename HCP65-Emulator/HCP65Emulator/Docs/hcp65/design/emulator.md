@@ -153,9 +153,11 @@ and Print;
 (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the suite is run before
 either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of the test folder
 needs that folder linked at the same place relative to it, as it needs the program folders, `Libraries` and
-CommonLibraries.
+CommonLibraries.  The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their
+own, `TestHCP65KernalUART.cpp` and the others, which TestHCP65Kernal runs once it has built the kernal and the boot
+loader they boot.
 
-The kernal tests run the HCP65 at 4GHz (`TEST_HCP65_CLOCK_RATE` in [`TestHCP65Lib/TestHCP65Kernal.cpp`]), so
+The kernal tests run the HCP65 at 4GHz (`TEST_HCP65_CLOCK_RATE` in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the
 host.  `TEST_HCP65_CLOCK`, `TEST_MODPLAY_SECONDS` and `TEST_HCP65_RUN_CYCLES` override the clock, the seconds
 modplay plays and the cycles of each run, to time modplay at the board's clock.  `TEST_HCP65_VERBOSE` prints each

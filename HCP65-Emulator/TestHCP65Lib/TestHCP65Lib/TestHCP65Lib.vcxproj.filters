@@ -43,6 +43,24 @@
     <ClCompile Include="TestHCP65Kernal.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65KernalUART.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestHCP65KernalVIA.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestHCP65KernalPS2.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestHCP65KernalVideo.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestHCP65KernalBlitter.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestHCP65KernalLCD.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="HCP65KernalBuilder.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -73,6 +91,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Blitter.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="TestHCP65Kernal.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
