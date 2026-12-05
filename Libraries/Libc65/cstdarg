@@ -1,0 +1,13 @@
+//<cstdarg>: stdarg.h's va_list in std; va_start, va_arg, va_copy and va_end are its macros.  [support.runtime]
+#ifndef __LIBC65_CSTDARG__
+#define __LIBC65_CSTDARG__
+#include <stdarg.h>
+
+
+namespace std
+{
+using ::va_list;
+}
+
+
+#endif // __LIBC65_CSTDARG__

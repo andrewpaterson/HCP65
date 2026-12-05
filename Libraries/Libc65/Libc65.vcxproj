@@ -108,12 +108,14 @@
     <ClInclude Include="errno.h" />
     <ClInclude Include="host.h" />
     <ClInclude Include="inttypes.h" />
+    <ClInclude Include="iso646.h" />
     <ClInclude Include="limits.h" />
     <ClInclude Include="malloc.h" />
     <ClInclude Include="math.h" />
     <ClInclude Include="memory.h" />
     <ClInclude Include="signal.h" />
     <ClInclude Include="stdarg.h" />
+    <ClInclude Include="stdalign.h" />
     <ClInclude Include="stdbool.h" />
     <ClInclude Include="stddef.h" />
     <ClInclude Include="stdint.h" />
@@ -124,6 +126,13 @@
     <ClInclude Include="exception" />
     <ClInclude Include="new" />
     <ClInclude Include="typeinfo" />
+    <ClInclude Include="cstddef" />
+    <ClInclude Include="climits" />
+    <ClInclude Include="cstdint" />
+    <ClInclude Include="cstdarg" />
+    <ClInclude Include="cstdbool" />
+    <ClInclude Include="ciso646" />
+    <ClInclude Include="cstdalign" />
   </ItemGroup>
   <ItemGroup>
     <None Include="MathTbls\ALOG2-A.HEX" />

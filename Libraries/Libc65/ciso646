@@ -1,0 +1,7 @@
+//<ciso646>: nothing.  and, or, not and the other alternative tokens are the language's.  [support.types]
+#ifndef __LIBC65_CISO646__
+#define __LIBC65_CISO646__
+#include <iso646.h>
+
+
+#endif // __LIBC65_CISO646__

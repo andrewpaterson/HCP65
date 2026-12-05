@@ -1,0 +1,7 @@
+//<cstdalign>: __alignas_is_defined; alignas and alignof are the language's.  [support.runtime]
+#ifndef __LIBC65_CSTDALIGN__
+#define __LIBC65_CSTDALIGN__
+#include <stdalign.h>
+
+
+#endif // __LIBC65_CSTDALIGN__

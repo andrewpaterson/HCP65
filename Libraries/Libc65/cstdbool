@@ -1,0 +1,7 @@
+//<cstdbool>: __bool_true_false_are_defined; bool, true and false are the language's.  [support.runtime]
+#ifndef __LIBC65_CSTDBOOL__
+#define __LIBC65_CSTDBOOL__
+#include <stdbool.h>
+
+
+#endif // __LIBC65_CSTDBOOL__

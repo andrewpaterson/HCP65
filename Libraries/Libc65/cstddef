@@ -1,0 +1,16 @@
+//<cstddef>: stddef.h's types in std, and std::nullptr_t.  NULL and offsetof are stddef.h's macros.  [support.types]
+#ifndef __LIBC65_CSTDDEF__
+#define __LIBC65_CSTDDEF__
+#include <stddef.h>
+
+
+namespace std
+{
+using ::size_t;
+using ::ptrdiff_t;
+using ::max_align_t;
+typedef decltype(nullptr)	nullptr_t;
+}
+
+
+#endif // __LIBC65_CSTDDEF__

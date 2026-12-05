@@ -101,6 +101,9 @@
     <ClInclude Include="inttypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="iso646.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="limits.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -117,6 +120,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="stdarg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stdalign.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="stdbool.h">
@@ -147,6 +153,27 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="typeinfo">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cstddef">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="climits">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cstdint">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cstdarg">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cstdbool">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ciso646">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cstdalign">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

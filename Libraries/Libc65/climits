@@ -1,0 +1,7 @@
+//<climits>: limits.h's macros.  [c.limits]
+#ifndef __LIBC65_CLIMITS__
+#define __LIBC65_CLIMITS__
+#include <limits.h>
+
+
+#endif // __LIBC65_CLIMITS__
