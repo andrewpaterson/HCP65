@@ -51,6 +51,8 @@ check() {
     .venv/bin/python tools/test_check_decode.py -q
     .venv/bin/python tools/test_code_references.py -q
     .venv/bin/python tools/test_code_examples.py -q
+    .venv/bin/python tools/check_test_coverage.py
+    .venv/bin/python tools/test_check_test_coverage.py -q
 }
 
 build() {
