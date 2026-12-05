@@ -94,6 +94,39 @@ nav:
       - compiler/index.md
       - Building Programs: compiler/building.md
       - Supported C++: compiler/language.md
+      - Reference:
+          - compiler/reference/index.md
+          - Diagnostics: compiler/reference/diagnostics.md
+          - Extensions: compiler/reference/extensions.md
+          - Compile Options: compiler/reference/options.md
+          - Data Layout: compiler/reference/data.md
+          - Calling Conventions: compiler/reference/calling.md
+          - Names: compiler/reference/names.md
+          - Objects at Run Time: compiler/reference/objects.md
+          - Exception Unwinding: compiler/reference/unwinding.md
+          - Runtime Routines: compiler/reference/runtime.md
+          - Start-up and Exit: compiler/reference/startup.md
+          - Assembly Output: compiler/reference/output.md
+          - Debug Records: compiler/reference/debug.md
+          - Listings and Profiles: compiler/reference/listings.md
+          - Lexical Conventions and the Preprocessor: compiler/reference/lexical.md
+          - Basic Concepts: compiler/reference/basic.md
+          - Standard Conversions: compiler/reference/conversions.md
+          - Expressions: compiler/reference/expressions.md
+          - Operators: compiler/reference/operators.md
+          - "Casts, typeid, new and delete": compiler/reference/casts-and-memory.md
+          - Constant Expressions: compiler/reference/constants.md
+          - Statements: compiler/reference/statements.md
+          - Declarations: compiler/reference/declarations.md
+          - Declarators: compiler/reference/declarators.md
+          - Classes: compiler/reference/classes.md
+          - Derived Classes: compiler/reference/derived.md
+          - Member Access Control: compiler/reference/access.md
+          - Special Member Functions: compiler/reference/special.md
+          - Overloading: compiler/reference/overloading.md
+          - Templates: compiler/reference/templates.md
+          - Exception Handling: compiler/reference/exceptions.md
+          - Language Support Library: compiler/reference/library.md
       - Inside the Compiler: compiler/inside.md
       - Intermediate Representation: compiler/ir.md
       - Optimiser: compiler/optimiser.md

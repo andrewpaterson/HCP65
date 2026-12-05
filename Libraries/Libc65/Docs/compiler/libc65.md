@@ -1,5 +1,16 @@
 # Libc65
 
+<!-- tests-planned
+TestCPP816AssemblyLargeBitFinders TestCPP816AssemblyLargeCounts TestCPP816AssemblyMemcpySizes
+TestCPP816AssemblyStringEntries TestLibc65CtypeAll TestLibc65SoftFloatArithmetic TestLibc65SoftFloatConversions
+TestLibc65SoftFloatDouble TestLibc65SoftFloatMath TestLibc65SoftFloatOperators TestLibc65StdioConsoleInput
+TestLibc65StdioLargeReadWrite TestLibc65StdioSetvbuf TestLibc65StdlibAllocation TestLibc65StdlibAllocationOverflow
+TestLibc65StdlibBanks TestLibc65StdlibFragmentation TestLibc65StdlibQsort TestLibc65StdlibRand
+TestLibc65StdlibSignal TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65String16 TestLibc65String32
+TestLibc65StringBanks TestLibc65StringFills TestLibc65StringFunctions TestLibc65StringRandomCases
+TestLibc65StringStrstrLong TestLibc65TimeGmtime TestLibc65TimeMktimeNormalise
+-->
+
 Libc65 (`HCP65/Libraries/Libc65`) is the C library both processors' programs use: the standard
 headers, their functions, soft float and the maths library, and the W65C816's runtime routines.
 Most of it is C++ compiled with the program; the parts where speed matters are hand written

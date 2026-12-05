@@ -159,7 +159,7 @@ def report(tests, found, strict=False, left=False, out=sys.stdout):
     out.write('The compiler\'s tests: %d written up, %d planned, %d with no home, of %d\n'
               % (written, planned, len(homeless), len(tests)))
     for page, (page_written, page_planned) in sorted(per_page.items(), key=lambda item: relative(item[0])):
-        out.write('  %-70s %5d written up %5d planned\n' % (relative(page), page_written, page_planned))
+        out.write('  %-85s %5d written up %5d planned\n' % (relative(page), page_written, page_planned))
     if left and homeless:
         out.write('With no home:\n')
         by_origin = {}
