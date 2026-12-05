@@ -309,7 +309,7 @@ debugger:
 | [`CAsm65Memory`] | Flat memory for a 65C64 program, with devices in the page `00FF:0000`: the drive, a console, host files ([`CAsm65HostFiles`]) and the memory size. |
 | [`CAsm65C64Lockstep`], [`CAsmW65C816Lockstep`] | A program on the fast emulator and the simulator side by side, to the first difference. |
 | [`CAsm65FrameCheck`], [`CAsm65C64FrameCheck`], [`CAsmW65C816FrameCheck`] | The calls a program makes, followed a step at a time: the truth a stack walk is checked against; on the W65C816, stores into a caller's frame. |
-| [`CAsm65StackWalker`], [`CAsm65C64StackWalker`], [`CAsmW65C816StackWalker`] | The calls a stopped processor is in, from its registers, memory and debug records. |
+| [`CAsm65StackWalker`], [`CAsm65C64StackWalker`], [`CAsmW65C816StackWalker`] | The calls a stopped processor is in, from its registers, memory and debug records.  A function's exit is read from its code up to its `ret` or `rtl`, or a `jmp` or `jml` out of it (a tail call: the function the jump goes to returns to the caller, so the frame it left isn't in the walk). |
 | [`CAsm65Profile`], [`CAsm65ProfiledCore`] | A profile of a run on either processor: functions, lines, call sites; the W65C816 back end's aligned frames and the inliner read it. |
 | [`AsmW65C816Disassemble`] | W65C816 code back to the assembler's syntax. |
 

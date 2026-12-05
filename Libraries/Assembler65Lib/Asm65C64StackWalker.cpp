@@ -167,6 +167,27 @@ static bool IsExit(S65C64Decoded* psDecoded)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A jmp to an address outside the function (psFunction) is a tail call
+// (the compiler's, CppCompilerLib's TailCallPlan.txt): the function's
+// exit, before it, has taken its frame apart as a ret's would, and the
+// function the jmp goes to returns to its caller.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsTailJump(S65C64Decoded* psDecoded, uint32 uiNext, uint64 uiImmediate, SAsm65DebugFunction* psFunction)
+{
+	uint32	uiTarget;
+	bool	bAlways;
+
+	if ((psDecoded->eInstruction != I65_Jmp) || psDecoded->bRelative || !BranchTarget(psDecoded, uiNext, uiImmediate, &uiTarget, &bAlways) || (uiTarget == 0))
+	{
+		return false;
+	}
+	return (uiTarget < psFunction->sStart.uiOffset) || (uiTarget >= psFunction->uiEnd);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An exit's own instructions before its ret: pulls from S, add S, cmp
 // (the carry an exit with exceptions leaves) and the widths it sets back.
 //
@@ -500,8 +521,8 @@ bool CAsm65C64StackWalker::Step(SAsm65C64StackState* psState, S65C64Decoded* psD
 // from its start to psFrame's PC, followed (Step), tells how far S is
 // below its entry S, or a register copied from S is.  The code after a
 // bra, bal or jmp goes on as the forward branches to it left it (A's
-// width may differ from path to path); after a ret as the stack was before
-// that exit's pulls.  The caller's V is where psh V pushed it, or V if the
+// width may differ from path to path); after a ret, or a tail call's jmp
+// (IsTailJump), as the stack was before that exit's pulls.  The caller's V is where psh V pushed it, or V if the
 // function hasn't changed it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -542,7 +563,7 @@ bool CAsm65C64StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, 
 			asBranches.Kill();
 			return false;
 		}
-		bCut = IsExit(&sDecoded);
+		bCut = IsExit(&sDecoded) || IsTailJump(&sDecoded, uiAddress + (uint32)uiLength, uiImmediate, psFrame->psFunction);
 		if (bCut)
 		{
 			sState = sBeforeExit;
@@ -599,7 +620,8 @@ bool CAsm65C64StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, 
 //////////////////////////////////////////////////////////////////////////
 //
 // A function taking its frame apart: its code from psFrame's PC to its
-// return (ret, or rti as it was got to) runs straight on, pulls from S
+// return (ret, or rti as it was got to, or a tail call's jmp: IsTailJump)
+// runs straight on, pulls from S
 // (pul V giving the caller's V), add S, cmp and wth only, so S at its
 // return is its entry S.  False for any other.
 //
@@ -639,6 +661,12 @@ bool CAsm65C64StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEntry
 			}
 			*puiEntryS = uiS;
 			return true;
+		}
+		if (IsTailJump(&sDecoded, uiAddress + (uint32)uiLength, uiImmediate, psFrame->psFunction))
+		{
+			//A tail call: S is the entry S, as at a ret.
+			*puiEntryS = uiS;
+			return (eEntry != ADE_Interrupt) && (eEntry != ADE_UserInterrupt);
 		}
 		if (!IsUnwinding(&sDecoded))
 		{

@@ -39,6 +39,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define OP_PEI	0xD4
 #define OP_PER	0x62
 #define OP_PLD	0x2B
+#define OP_JML	0x5C		//jml to a long address: out of the function, a tail call (Returning).
 #define OP_PLA	0x68
 #define OP_PLX	0xFA
 #define OP_PLY	0x7A
@@ -163,7 +164,8 @@ EAsm65DebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A function taking its frame apart: its code from psFrame's PC to its
-// return (rtl, rts or rti, as it was got to) runs straight on, pulls only
+// return (rtl, rts or rti, as it was got to, or a tail call's jml out of
+// the function) runs straight on, pulls only
 // (pld, pla, plx, ply, plb) touching the stack and D, so S at its return is
 // its entry S and a pld's D its caller's.  Their widths are P's, or 16
 // bits in a caller (as a call returns).  False for any other, and for an
@@ -174,6 +176,7 @@ bool CAsmW65C816StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEnt
 {
 	uint8	auiBytes[4];
 	uint32				uiAddress;
+	uint32				uiTarget;
 	uint16				uiS;
 	uint16				uiD;
 	size				uiLength;
@@ -201,6 +204,16 @@ bool CAsmW65C816StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEnt
 		{
 		case OP_RTL: case OP_RTS: case OP_RTI:
 			if ((auiBytes[0] != ReturnOpcode(eEntry)) || ((auiBytes[0] == OP_RTL) && IsIndirectCall(eSpace, uiAddress, uiS)))
+			{
+				return false;
+			}
+			*puiEntryS = uiS;
+			return true;
+		case OP_JML:
+			//A tail call (CppCompilerLib's TailCallPlan.txt): the exit before it took the frame apart as an rtl's would,
+			//and the function it goes to returns to this one's caller.  A jml within the function is no exit.
+			uiTarget = (uint32)auiBytes[1] | ((uint32)auiBytes[2] << 8) | ((uint32)auiBytes[3] << 16);
+			if ((eEntry != ADE_Long) || ((uiTarget >= psFrame->psFunction->sStart.uiOffset) && (uiTarget < psFrame->psFunction->uiEnd)))
 			{
 				return false;
 			}
