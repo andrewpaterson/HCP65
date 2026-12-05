@@ -28,6 +28,7 @@ static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 	{ "climits.cpp",								31,		gaszFreestandingNone, false },
 	{ "cfloat.cpp",									511,	gaszFreestandingFloat, false },
 	{ "cstdlib.cpp",								255,	gaszFreestandingStdlib, true },
+	{ "initializer_list.cpp",						63,		gaszFreestandingNone, false },
 	{ "limits.cpp",									32767,	gaszFreestandingFloat, false },
 	{ "cstdint.cpp",								255,	gaszFreestandingNone, false },
 	{ "cstdarg_cstdbool_cstdalign_ciso646.cpp",		11116,	gaszFreestandingNone, false },

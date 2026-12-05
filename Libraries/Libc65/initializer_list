@@ -1,0 +1,51 @@
+//std::initializer_list: what a braced list made for one refers to.  The compiler fills it (CCPPDesugarings::
+//InitializerListLayout: a pointer to the elements, then their count), so it is laid out as that and nothing else: 6
+//bytes on the W65C816 (a 32 bit pointer, a 16 bit size_t), 8 on the 65C64 (CommonLibraries Cpp14CompliancePlan.txt
+//D1 m).  [support.initlist]
+#ifndef __LIBC65_INITIALIZER_LIST__
+#define __LIBC65_INITIALIZER_LIST__
+#include <stddef.h>
+
+
+namespace std
+{
+	template<class E>
+	class initializer_list
+	{
+	private:
+		const E*	mpFirst;
+		size_t		muiSize;
+
+	public:
+		typedef E			value_type;
+		typedef const E&	reference;
+		typedef const E&	const_reference;
+		typedef size_t		size_type;
+		typedef const E*	iterator;
+		typedef const E*	const_iterator;
+
+		constexpr initializer_list(void) noexcept : mpFirst(0), muiSize(0) {}
+
+		constexpr size_t	size(void) const noexcept { return muiSize; }
+		constexpr const E*	begin(void) const noexcept { return mpFirst; }
+		constexpr const E*	end(void) const noexcept { return mpFirst + muiSize; }
+	};
+
+
+	//[support.initlist.range]
+	template<class E>
+	constexpr const E* begin(initializer_list<E> cList) noexcept
+	{
+		return cList.begin();
+	}
+
+
+	template<class E>
+	constexpr const E* end(initializer_list<E> cList) noexcept
+	{
+		return cList.end();
+	}
+}
+
+
+#endif // __LIBC65_INITIALIZER_LIST__

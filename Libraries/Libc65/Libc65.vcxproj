@@ -137,6 +137,7 @@
     <ClInclude Include="cfloat" />
     <ClInclude Include="limits" />
     <ClInclude Include="cstdlib" />
+    <ClInclude Include="initializer_list" />
   </ItemGroup>
   <ItemGroup>
     <None Include="MathTbls\ALOG2-A.HEX" />
