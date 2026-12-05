@@ -1,7 +1,6 @@
 ; Libc65's atomic operations for the W65C816, which <atomic> calls (CommonLibraries Cpp14CompliancePlan.txt D1 n): load,
 ; store, exchange, compare and exchange, and fetch and add, subtract, and, or and xor of 32 and 64 bit objects, and
-; compare and exchange of 8 and 16 bit ones (<atomic> does the rest for those with it, and loads and stores them as
-; they are).  An interrupt handler sees each done or not started: each holds the interrupts off (php, sei) only while
+; all but load and store of 8 and 16 bit ones (<atomic> loads and stores those as they are).  An interrupt handler sees each done or not started: each holds the interrupts off (php, sei) only while
 ; it reads and writes the object, and plp puts I back as it was.  They are reentrant: a handler may call them.
 ;
 ; Each takes a pointer to its arguments (<atomic>'s __SAtomicArguments), in A (low) and X (high) at its register
@@ -15,7 +14,7 @@
 ; are kept, and A and X are 16 bits wide on the way in and out.
 ;
 ; Every entry puts its operation in Y (the kind in the high byte, the object's bytes in the low) and goes on to
-; AtomicOperation, which works a word at a time from the lowest (a byte for an 8 bit compare and exchange), with D at
+; AtomicOperation, which works a word at a time from the lowest (an 8 bit object a byte), with D at
 ; the stack:
 ;	D + 1		the caller's D
 ;	D + 3		Object, Expected, Value and Result: the arguments' pointers
@@ -47,6 +46,8 @@ KindXor				= 8
 		.global ___AtomicFetchXor32, ___AtomicFetchXor32.ax, ___AtomicLoad64, ___AtomicLoad64.ax, ___AtomicStore64, ___AtomicStore64.ax, ___AtomicExchange64, ___AtomicExchange64.ax
 		.global ___AtomicCompareExchange64, ___AtomicCompareExchange64.ax, ___AtomicFetchAdd64, ___AtomicFetchAdd64.ax, ___AtomicFetchSub64, ___AtomicFetchSub64.ax, ___AtomicFetchAnd64, ___AtomicFetchAnd64.ax
 		.global ___AtomicFetchOr64, ___AtomicFetchOr64.ax, ___AtomicFetchXor64, ___AtomicFetchXor64.ax, ___AtomicCompareExchange8, ___AtomicCompareExchange8.ax, ___AtomicCompareExchange16, ___AtomicCompareExchange16.ax
+		.global ___AtomicExchange8, ___AtomicExchange8.ax, ___AtomicFetchAdd8, ___AtomicFetchAdd8.ax, ___AtomicFetchSub8, ___AtomicFetchSub8.ax, ___AtomicFetchAnd8, ___AtomicFetchAnd8.ax, ___AtomicFetchOr8, ___AtomicFetchOr8.ax, ___AtomicFetchXor8, ___AtomicFetchXor8.ax
+		.global ___AtomicExchange16, ___AtomicExchange16.ax, ___AtomicFetchAdd16, ___AtomicFetchAdd16.ax, ___AtomicFetchSub16, ___AtomicFetchSub16.ax, ___AtomicFetchAnd16, ___AtomicFetchAnd16.ax, ___AtomicFetchOr16, ___AtomicFetchOr16.ax, ___AtomicFetchXor16, ___AtomicFetchXor16.ax
 
 ___AtomicLoad32:
 		.dfunction "__AtomicLoad32"
@@ -288,6 +289,150 @@ ___AtomicCompareExchange16.ax:
 		ldy (KindCompareExchange << 8) | 2
 		brl AtomicOperation
 
+___AtomicExchange8:
+		.dfunction "__AtomicExchange8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicExchange8.ax:
+		.dfunction "__AtomicExchange8"
+		.width (A, X), 16
+		ldy (KindExchange << 8) | 1
+		brl AtomicOperation
+
+___AtomicFetchAdd8:
+		.dfunction "__AtomicFetchAdd8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchAdd8.ax:
+		.dfunction "__AtomicFetchAdd8"
+		.width (A, X), 16
+		ldy (KindAdd << 8) | 1
+		brl AtomicOperation
+
+___AtomicFetchSub8:
+		.dfunction "__AtomicFetchSub8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchSub8.ax:
+		.dfunction "__AtomicFetchSub8"
+		.width (A, X), 16
+		ldy (KindSub << 8) | 1
+		brl AtomicOperation
+
+___AtomicFetchAnd8:
+		.dfunction "__AtomicFetchAnd8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchAnd8.ax:
+		.dfunction "__AtomicFetchAnd8"
+		.width (A, X), 16
+		ldy (KindAnd << 8) | 1
+		brl AtomicOperation
+
+___AtomicFetchOr8:
+		.dfunction "__AtomicFetchOr8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchOr8.ax:
+		.dfunction "__AtomicFetchOr8"
+		.width (A, X), 16
+		ldy (KindOr << 8) | 1
+		brl AtomicOperation
+
+___AtomicFetchXor8:
+		.dfunction "__AtomicFetchXor8"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchXor8.ax:
+		.dfunction "__AtomicFetchXor8"
+		.width (A, X), 16
+		ldy (KindXor << 8) | 1
+		brl AtomicOperation
+
+___AtomicExchange16:
+		.dfunction "__AtomicExchange16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicExchange16.ax:
+		.dfunction "__AtomicExchange16"
+		.width (A, X), 16
+		ldy (KindExchange << 8) | 2
+		brl AtomicOperation
+
+___AtomicFetchAdd16:
+		.dfunction "__AtomicFetchAdd16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchAdd16.ax:
+		.dfunction "__AtomicFetchAdd16"
+		.width (A, X), 16
+		ldy (KindAdd << 8) | 2
+		brl AtomicOperation
+
+___AtomicFetchSub16:
+		.dfunction "__AtomicFetchSub16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchSub16.ax:
+		.dfunction "__AtomicFetchSub16"
+		.width (A, X), 16
+		ldy (KindSub << 8) | 2
+		brl AtomicOperation
+
+___AtomicFetchAnd16:
+		.dfunction "__AtomicFetchAnd16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchAnd16.ax:
+		.dfunction "__AtomicFetchAnd16"
+		.width (A, X), 16
+		ldy (KindAnd << 8) | 2
+		brl AtomicOperation
+
+___AtomicFetchOr16:
+		.dfunction "__AtomicFetchOr16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchOr16.ax:
+		.dfunction "__AtomicFetchOr16"
+		.width (A, X), 16
+		ldy (KindOr << 8) | 2
+		brl AtomicOperation
+
+___AtomicFetchXor16:
+		.dfunction "__AtomicFetchXor16"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicFetchXor16.ax:
+		.dfunction "__AtomicFetchXor16"
+		.width (A, X), 16
+		ldy (KindXor << 8) | 2
+		brl AtomicOperation
+
 ; The operation Y names, on the arguments A and X point to.  The arguments' pointers are copied to the frame, then
 ; X counts the object's words.
 AtomicOperation:
@@ -320,6 +465,8 @@ AtomicCopyArguments:
 		ldy 0
 		php
 		sei
+		cpx 0
+		beq AtomicByte
 		cmp KindLoad
 		beq AtomicLoad
 		cmp KindStore
@@ -441,10 +588,8 @@ AtomicXor:
 		bra AtomicDone
 
 ; Compare and exchange: the object's words against the expected ones, then the value's to the object (1), or at the
-; first that differs the object's to the expected (0).  An 8 bit one a byte.
+; first that differs the object's to the expected (0).
 AtomicCompareExchange:
-		cpx 0
-		beq AtomicCompareExchangeByte
 AtomicCompareWord:
 		lda [[D + Object]:24 + Y]
 		cmp [[D + Expected]:24 + Y]
@@ -489,6 +634,57 @@ AtomicCompareByteDiffers:
 		sta [[D + Expected]:24]
 		rep m
 		lda 0
+		bra AtomicDone
+
+; An 8 bit object's operation (A its kind), a byte: the object's value to the result, then the value, or the object
+; with the value, to the object.  Compare and exchange has its own.
+AtomicByte:
+		.width (A, X), 16
+		cmp KindCompareExchange
+		beq AtomicCompareExchangeByte
+		tax
+		sep m
+		.width A, 8
+		lda [[D + Object]:24]
+		sta [[D + Result]:24]
+		cpx KindExchange
+		beq AtomicByteExchange
+		cpx KindAdd
+		beq AtomicByteAdd
+		cpx KindSub
+		beq AtomicByteSub
+		cpx KindAnd
+		beq AtomicByteAnd
+		cpx KindOr
+		beq AtomicByteOr
+		eor [[D + Value]:24]
+		bra AtomicByteStore
+AtomicByteExchange:
+		.width A, 8
+		lda [[D + Value]:24]
+		bra AtomicByteStore
+AtomicByteAdd:
+		.width A, 8
+		clc
+		adc [[D + Value]:24]
+		bra AtomicByteStore
+AtomicByteSub:
+		.width A, 8
+		sec
+		sbc [[D + Value]:24]
+		bra AtomicByteStore
+AtomicByteAnd:
+		.width A, 8
+		and [[D + Value]:24]
+		bra AtomicByteStore
+AtomicByteOr:
+		.width A, 8
+		ora [[D + Value]:24]
+AtomicByteStore:
+		.width A, 8
+		sta [[D + Object]:24]
+		rep m
+		.width A, 16
 		bra AtomicDone
 
 ; X the object's words and Y 0 again.

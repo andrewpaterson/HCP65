@@ -18,7 +18,7 @@ struct STestLibc65Freestanding
 static const char*	gaszFreestandingNone[] = { NULL };
 static const char*	gaszFreestandingStdlib[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
 static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat.asm", "string.asm", NULL };
-static const char*	gaszFreestandingAtomic[] = { "atomic.cpp", "atomic.asm", NULL };
+static const char*	gaszFreestandingAtomic[] = { "atomic.asm", NULL };
 
 
 //The headers of a freestanding C++14 implementation ([compliance] Table 16; CppCompilerLib's Cpp14CompliancePlan.txt
@@ -39,12 +39,12 @@ static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 
 
 //<atomic> against an interrupt handler: main adds 1 to each shared object again and again while the handler adds to
-//the same objects (1 << 32, 1 << 16 and 1 << 8), as often as the host can make it.  Not one add of either is lost if
-//each atomic operation is done or not started when the handler runs.  15 if every total is right and the handler ran
-//often.
+//the same objects (1 << 32, 1 << 16, 1 << 8 and 1 << 4), as often as the host can make it.  Not one add of either is
+//lost if each atomic operation is done or not started when the handler runs.  31 if every total is right and the
+//handler ran often.
 static const char gszFreestandingAtomicInterrupts[] =
 	"#include <atomic>\n"
-	"extern \"C\" { volatile unsigned short guiInterrupts; std::atomic<long long> gllShared; std::atomic<long> glShared; std::atomic<short> gsShared; void TestInterruptsOn(); void TestInterruptsOff(); }\n"
+	"extern \"C\" { volatile unsigned short guiInterrupts; std::atomic<long long> gllShared; std::atomic<long> glShared; std::atomic<short> gsShared; std::atomic<signed char> gcShared; void TestInterruptsOn(); void TestInterruptsOff(); }\n"
 	"int main()\n"
 	"{\n"
 	"	long long	llInterrupts;\n"
@@ -55,10 +55,11 @@ static const char gszFreestandingAtomicInterrupts[] =
 	"		gllShared.fetch_add(1);\n"
 	"		glShared.fetch_add(1);\n"
 	"		gsShared.fetch_add(1);\n"
+	"		gcShared.fetch_add(1);\n"
 	"	}\n"
 	"	TestInterruptsOff();\n"
 	"	llInterrupts = guiInterrupts;\n"
-	"	return (gllShared.load() == 400 + (llInterrupts << 32)) + (glShared.load() == 400 + llInterrupts * 0x10000L) * 2 + (gsShared.load() == (short)(400 + llInterrupts * 0x100)) * 4 + (llInterrupts > 400) * 8;\n"
+	"	return (gllShared.load() == 400 + (llInterrupts << 32)) + (glShared.load() == 400 + llInterrupts * 0x10000L) * 2 + (gsShared.load() == (short)(400 + llInterrupts * 0x100)) * 4 + (gcShared.load() == (signed char)(400 + llInterrupts * 0x10)) * 8 + (llInterrupts > 400) * 16;\n"
 	"}\n";
 
 
@@ -80,6 +81,9 @@ static const char gszFreestandingAtomicInterrupts65C64[] =
 	"		cpyx A, [_gsShared]:16\n"
 	"		add A, 0x100\n"
 	"		cpyx [_gsShared]:16, A\n"
+	"		cpyx A, [_gcShared]:8\n"
+	"		add A, 0x10\n"
+	"		cpyx [_gcShared]:8, A\n"
 	"		cpyx A, [_guiInterrupts]:16\n"
 	"		add A, 1\n"
 	"		cpyx [_guiInterrupts]:16, A\n"
@@ -123,6 +127,14 @@ static const char gszFreestandingAtomicInterruptsW65C816[] =
 	"		clc\n"
 	"		adc 0x100\n"
 	"		sta [_gsShared]:24\n"
+	"		sep m\n"
+	"		.width A, 8\n"
+	"		lda [_gcShared]:24\n"
+	"		clc\n"
+	"		adc 0x10\n"
+	"		sta [_gcShared]:24\n"
+	"		rep m\n"
+	"		.width A, 16\n"
 	"		lda [_guiInterrupts]:24\n"
 	"		inc A\n"
 	"		sta [_guiInterrupts]:24\n"
@@ -236,7 +248,7 @@ void TestLibc65FreestandingAtomicInterrupts(void)
 	if (bResult)
 	{
 		AssertTrue(TestLibc65RunInterrupted(&sRun, 2000000, &uiRaised));
-		AssertInt(15, TestLibc65Return(&sRun));
+		AssertInt(31, TestLibc65Return(&sRun));
 		AssertTrue(uiRaised > 400);
 	}
 	TestLibc65End(&sRun);

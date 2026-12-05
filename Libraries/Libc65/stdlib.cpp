@@ -371,31 +371,6 @@ lldiv_t lldiv(long long iNumerator, long long iDenominator) noexcept
 }
 
 
-//<cstdlib>'s overloads of abs and div for long and long long.  [c.math] 7
-long std::abs(long i) noexcept
-{
-	return labs(i);
-}
-
-
-long long std::abs(long long i) noexcept
-{
-	return llabs(i);
-}
-
-
-ldiv_t std::div(long iNumerator, long iDenominator) noexcept
-{
-	return ldiv(iNumerator, iDenominator);
-}
-
-
-lldiv_t std::div(long long iNumerator, long long iDenominator) noexcept
-{
-	return lldiv(iNumerator, iDenominator);
-}
-
-
 //The value of c as a digit, or 36 if it isn't one in any base.
 static int DigitValue(char c)
 {

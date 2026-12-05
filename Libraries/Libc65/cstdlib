@@ -49,11 +49,11 @@ namespace std
 	using ::at_quick_exit;
 	using ::quick_exit;
 
-	//(stdlib.cpp's, not inline: a function's body in a system header is skipped unless it is a template's.)
-	long		abs(long i) noexcept;
-	long long	abs(long long i) noexcept;
-	ldiv_t		div(long iNumerator, long iDenominator) noexcept;
-	lldiv_t		div(long long iNumerator, long long iDenominator) noexcept;
+	//The overloads of abs and div for long and long long.  [c.math] 7
+	inline long abs(long i) noexcept { return labs(i); }
+	inline long long abs(long long i) noexcept { return llabs(i); }
+	inline ldiv_t div(long iNumerator, long iDenominator) noexcept { return ldiv(iNumerator, iDenominator); }
+	inline lldiv_t div(long long iNumerator, long long iDenominator) noexcept { return lldiv(iNumerator, iDenominator); }
 }
 
 

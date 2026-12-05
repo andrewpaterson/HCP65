@@ -2,13 +2,10 @@
 //not started as the handler sees it.  [atomics]
 //
 //The work is Libc65's assembly routines' (atomic.asm, atomicW65C816.asm): each holds the interrupts off only while it
-//reads and writes the object (CommonLibraries Cpp14CompliancePlan.txt D1 n).  An object is 1, 2, 4 or 8 bytes.  Those
-//of 4 and 8 have a routine for every operation; those of 1 and 2 are loaded and stored as they are (one instruction),
-//and exchanged and fetched with a loop of compare and exchange.  Every memory order acts as memory_order_seq_cst:
-//there is one processor, and a call is as far as the compiler moves memory accesses.  Every object is lock free.
-//
-//Header only but for atomic.cpp's fences and atomic_flag functions: a non-template function's body in a system header
-//is skipped, so every function here is a template's, and atomic_flag gets its members from one.
+//reads and writes the object (CommonLibraries Cpp14CompliancePlan.txt D1 n).  An object is 1, 2, 4 or 8 bytes, and
+//every operation on one is a routine, but for loads and stores of 1 and 2 bytes, which are one instruction.  Every
+//memory order acts as memory_order_seq_cst: there is one processor, and a call is as far as the compiler moves memory
+//accesses.  Every object is lock free.  Header only, but for the routines.
 #ifndef __LIBC65_ATOMIC__
 #define __LIBC65_ATOMIC__
 #include <stddef.h>
@@ -49,6 +46,18 @@ extern "C"
 	void	__AtomicFetchXor64(__SAtomicArguments* psArguments) noexcept;
 	bool	__AtomicCompareExchange8(__SAtomicArguments* psArguments) noexcept;
 	bool	__AtomicCompareExchange16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicExchange8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAdd8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchSub8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAnd8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchOr8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchXor8(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicExchange16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAdd16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchSub16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchAnd16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchOr16(__SAtomicArguments* psArguments) noexcept;
+	void	__AtomicFetchXor16(__SAtomicArguments* psArguments) noexcept;
 }
 
 
@@ -185,9 +194,9 @@ namespace std
 	};
 
 
-	//An object of 1 or 2 bytes (W the unsigned integer of its size): loaded and stored as it is, compare and exchange
-	//a routine, the rest a loop of it.
-	template<class T, class W>
+	//An object of 1 or 2 bytes (W the unsigned integer of its size, B16 true for 2): loaded and stored as it is (one
+	//instruction), the rest a routine.
+	template<class T, class W, bool B16>
 	struct __AtomicSmall
 	{
 		static T Load(const volatile T* p) noexcept
@@ -207,47 +216,50 @@ namespace std
 		{
 			__SAtomicArguments	sArguments = { p, &tExpected, &tDesired, 0 };
 
-			return (sizeof(W) == 1) ? __AtomicCompareExchange8(&sArguments) : __AtomicCompareExchange16(&sArguments);
+			return B16 ? __AtomicCompareExchange16(&sArguments) : __AtomicCompareExchange8(&sArguments);
 		}
 
 		static T Exchange(volatile T* p, T t) noexcept
 		{
-			T	tOld = Load(p);
+			__AtomicStorage<T>	u;
+			__SAtomicArguments	sArguments = { p, 0, &t, &u.t };
 
-			while (!CompareExchange(p, tOld, t))
+			if (B16)
 			{
+				__AtomicExchange16(&sArguments);
 			}
-			return tOld;
+			else
+			{
+				__AtomicExchange8(&sArguments);
+			}
+			return u.t;
 		}
 
+		//An integer's: iOperation 0 add, 1 subtract, 2 and, 3 or, 4 xor.
 		static T Fetch(volatile T* p, T t, int iOperation) noexcept
 		{
-			T	tOld = Load(p);
-			T	tNew;
+			__AtomicStorage<T>	u;
+			__SAtomicArguments	sArguments = { p, 0, &t, &u.t };
 
-			do
+			switch (iOperation)
 			{
-				switch (iOperation)
-				{
-				case 0:
-					tNew = (T)(tOld + t);
-					break;
-				case 1:
-					tNew = (T)(tOld - t);
-					break;
-				case 2:
-					tNew = (T)(tOld & t);
-					break;
-				case 3:
-					tNew = (T)(tOld | t);
-					break;
-				default:
-					tNew = (T)(tOld ^ t);
-					break;
-				}
+			case 0:
+				B16 ? __AtomicFetchAdd16(&sArguments) : __AtomicFetchAdd8(&sArguments);
+				break;
+			case 1:
+				B16 ? __AtomicFetchSub16(&sArguments) : __AtomicFetchSub8(&sArguments);
+				break;
+			case 2:
+				B16 ? __AtomicFetchAnd16(&sArguments) : __AtomicFetchAnd8(&sArguments);
+				break;
+			case 3:
+				B16 ? __AtomicFetchOr16(&sArguments) : __AtomicFetchOr8(&sArguments);
+				break;
+			default:
+				B16 ? __AtomicFetchXor16(&sArguments) : __AtomicFetchXor8(&sArguments);
+				break;
 			}
-			while (!CompareExchange(p, tOld, tNew));
-			return tOld;
+			return u.t;
 		}
 	};
 
@@ -258,8 +270,8 @@ namespace std
 	{
 		static_assert((N == 1) || (N == 2) || (N == 4) || (N == 8), "Libc65's atomic objects are 1, 2, 4 or 8 bytes");
 	};
-	template<class T> struct __AtomicAccess<T, 1> : __AtomicSmall<T, uint8_t> {};
-	template<class T> struct __AtomicAccess<T, 2> : __AtomicSmall<T, uint16_t> {};
+	template<class T> struct __AtomicAccess<T, 1> : __AtomicSmall<T, uint8_t, false> {};
+	template<class T> struct __AtomicAccess<T, 2> : __AtomicSmall<T, uint16_t, true> {};
 	template<class T> struct __AtomicAccess<T, 4> : __AtomicRoutines<T, false> {};
 	template<class T> struct __AtomicAccess<T, 8> : __AtomicRoutines<T, true> {};
 
@@ -510,13 +522,15 @@ namespace std
 
 
 	//[atomics.flag]: a bool exchanged and stored.
-	template<class>
-	struct __AtomicFlag
+	struct atomic_flag
 	{
 		bool	mbSet;
 
-		__AtomicFlag(void) noexcept = default;
-		constexpr __AtomicFlag(bool b) noexcept : mbSet(b) {}
+		atomic_flag(void) noexcept = default;
+		constexpr atomic_flag(bool b) noexcept : mbSet(b) {}
+		atomic_flag(const atomic_flag&) = delete;
+		atomic_flag& operator=(const atomic_flag&) = delete;
+		atomic_flag& operator=(const atomic_flag&) volatile = delete;
 
 		bool test_and_set(memory_order = memory_order_seq_cst) volatile noexcept { return __AtomicAccess<bool>::Exchange(&mbSet, true); }
 		bool test_and_set(memory_order = memory_order_seq_cst) noexcept { return __AtomicAccess<bool>::Exchange(&mbSet, true); }
@@ -525,30 +539,19 @@ namespace std
 	};
 
 
-	struct atomic_flag : __AtomicFlag<void>
-	{
-		atomic_flag(void) noexcept = default;
-		using __AtomicFlag<void>::__AtomicFlag;
-		atomic_flag(const atomic_flag&) = delete;
-		atomic_flag& operator=(const atomic_flag&) = delete;
-		atomic_flag& operator=(const atomic_flag&) volatile = delete;
-	};
-
-
-	//(atomic.cpp's, not inline: a non-template function's body in a system header is skipped.)
-	bool	atomic_flag_test_and_set(volatile atomic_flag* p) noexcept;
-	bool	atomic_flag_test_and_set(atomic_flag* p) noexcept;
-	bool	atomic_flag_test_and_set_explicit(volatile atomic_flag* p, memory_order e) noexcept;
-	bool	atomic_flag_test_and_set_explicit(atomic_flag* p, memory_order e) noexcept;
-	void	atomic_flag_clear(volatile atomic_flag* p) noexcept;
-	void	atomic_flag_clear(atomic_flag* p) noexcept;
-	void	atomic_flag_clear_explicit(volatile atomic_flag* p, memory_order e) noexcept;
-	void	atomic_flag_clear_explicit(atomic_flag* p, memory_order e) noexcept;
+	inline bool atomic_flag_test_and_set(volatile atomic_flag* p) noexcept { return p->test_and_set(); }
+	inline bool atomic_flag_test_and_set(atomic_flag* p) noexcept { return p->test_and_set(); }
+	inline bool atomic_flag_test_and_set_explicit(volatile atomic_flag* p, memory_order e) noexcept { return p->test_and_set(e); }
+	inline bool atomic_flag_test_and_set_explicit(atomic_flag* p, memory_order e) noexcept { return p->test_and_set(e); }
+	inline void atomic_flag_clear(volatile atomic_flag* p) noexcept { p->clear(); }
+	inline void atomic_flag_clear(atomic_flag* p) noexcept { p->clear(); }
+	inline void atomic_flag_clear_explicit(volatile atomic_flag* p, memory_order e) noexcept { p->clear(e); }
+	inline void atomic_flag_clear_explicit(atomic_flag* p, memory_order e) noexcept { p->clear(e); }
 
 
 	//[atomics.fences]: nothing to do on one processor; a call is as far as the compiler moves memory accesses.
-	extern "C" void	atomic_thread_fence(memory_order e) noexcept;
-	extern "C" void	atomic_signal_fence(memory_order e) noexcept;
+	extern "C" inline void atomic_thread_fence(memory_order) noexcept {}
+	extern "C" inline void atomic_signal_fence(memory_order) noexcept {}
 }
 
 

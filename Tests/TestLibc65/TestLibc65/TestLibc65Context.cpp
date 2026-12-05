@@ -239,10 +239,10 @@ bool TestLibc65RunToStop(STestLibc65Run* psRun, size uiMaxInstructions)
 //
 // Runs until the processor stops, as TestLibc65Run, with the interrupt line
 // (the 65C64's level interrupt, the W65C816's IRQB) raised again and again:
-// from 1 to 256 instructions after the handler last counted (a 16 bit count
+// from 1 to 16 instructions after the handler last counted (a 16 bit count
 // at uiInterruptCount), till it counts again.  So interrupts come at every
-// point of the program, and now and then late enough for a compare and
-// exchange loop to get round once.  *puiRaised is the times it was raised.
+// point of the program, as often as a handler could.  *puiRaised is the
+// times it was raised.
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, size* puiRaised)
@@ -302,7 +302,7 @@ bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, siz
 			bRaised = false;
 			uiSince = 0;
 			uiRandom = uiRandom * 1103515245 + 12345;
-			uiGap = 1 + ((uiRandom >> 16) & 255);
+			uiGap = 1 + ((uiRandom >> 16) & 15);
 		}
 	}
 	return false;

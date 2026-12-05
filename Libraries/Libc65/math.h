@@ -72,8 +72,7 @@ long double	expl(long double x) noexcept;
 }
 
 
-//The classification macros of C are overloaded functions here (as C++'s <cmath>), defined in math.cpp (bodies
-//in system headers are skipped).
+//The classification macros of C are overloaded functions here (as C++'s <cmath>), defined in math.cpp.
 bool	isnan(double x) noexcept;
 bool	isnan(float x) noexcept;
 bool	isinf(double x) noexcept;

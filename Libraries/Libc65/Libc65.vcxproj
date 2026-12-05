@@ -90,7 +90,6 @@
     <ClCompile Include="stdlib.cpp" />
     <ClCompile Include="string.cpp" />
     <ClCompile Include="time.cpp" />
-    <ClCompile Include="atomic.cpp" />
     <ClCompile Include="IRW65C816Runtime-Common.asm" />
     <ClCompile Include="IRW65C816Runtime-MathSafe.asm" />
     <ClCompile Include="IRW65C816Runtime-MathTables.asm" />

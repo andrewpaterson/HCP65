@@ -1,7 +1,6 @@
 ; Libc65's atomic operations for the 65C64, which <atomic> calls (CommonLibraries Cpp14CompliancePlan.txt D1 n): load,
 ; store, exchange, compare and exchange, and fetch and add, subtract, and, or and xor of 32 and 64 bit objects, and
-; compare and exchange of 8 and 16 bit ones (<atomic> does the rest for those with it, and loads and stores them as
-; they are).  An interrupt handler sees each done or not started: each holds the interrupts off (sep (e, l)) only
+; all but load and store of 8 and 16 bit ones (<atomic> loads and stores those as they are).  An interrupt handler sees each done or not started: each holds the interrupts off (sep (e, l)) only
 ; while it reads and writes the object, and pul P puts e and l back as they were.  A load or a store is one
 ; instruction, which an interrupt can't come into, so they leave the interrupts as they are.
 ;
@@ -21,6 +20,8 @@
 		.global ___AtomicFetchXor32, ___AtomicFetchXor32.a, ___AtomicLoad64, ___AtomicLoad64.a, ___AtomicStore64, ___AtomicStore64.a, ___AtomicExchange64, ___AtomicExchange64.a
 		.global ___AtomicCompareExchange64, ___AtomicCompareExchange64.a, ___AtomicFetchAdd64, ___AtomicFetchAdd64.a, ___AtomicFetchSub64, ___AtomicFetchSub64.a, ___AtomicFetchAnd64, ___AtomicFetchAnd64.a
 		.global ___AtomicFetchOr64, ___AtomicFetchOr64.a, ___AtomicFetchXor64, ___AtomicFetchXor64.a, ___AtomicCompareExchange8, ___AtomicCompareExchange8.a, ___AtomicCompareExchange16, ___AtomicCompareExchange16.a
+		.global ___AtomicExchange8, ___AtomicExchange8.a, ___AtomicFetchAdd8, ___AtomicFetchAdd8.a, ___AtomicFetchSub8, ___AtomicFetchSub8.a, ___AtomicFetchAnd8, ___AtomicFetchAnd8.a, ___AtomicFetchOr8, ___AtomicFetchOr8.a, ___AtomicFetchXor8, ___AtomicFetchXor8.a
+		.global ___AtomicExchange16, ___AtomicExchange16.a, ___AtomicFetchAdd16, ___AtomicFetchAdd16.a, ___AtomicFetchSub16, ___AtomicFetchSub16.a, ___AtomicFetchAnd16, ___AtomicFetchAnd16.a, ___AtomicFetchOr16, ___AtomicFetchOr16.a, ___AtomicFetchXor16, ___AtomicFetchXor16.a
 
 ; void __AtomicLoad32(__SAtomicArguments*): the object, to the result.
 ___AtomicLoad32:
@@ -312,6 +313,244 @@ ___AtomicFetchXor64.a:
 		cpy [V], A
 		xor A, B
 		cpy [X], A
+		pul P
+		pul V
+		ret
+
+; void __AtomicExchange8(__SAtomicArguments*): the value to the object, its value before to the result.
+___AtomicExchange8:
+		cpy A, [5 + S]
+___AtomicExchange8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [X]:8, B
+		cpyx [V]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchAdd8(__SAtomicArguments*): the object's value to the result, then the object plus the value to the object.
+___AtomicFetchAdd8:
+		cpy A, [5 + S]
+___AtomicFetchAdd8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [V]:8, A
+		add A, B
+		cpyx [X]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchSub8(__SAtomicArguments*): the object's value to the result, then the object less the value to the object.
+___AtomicFetchSub8:
+		cpy A, [5 + S]
+___AtomicFetchSub8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [V]:8, A
+		sub A, B
+		cpyx [X]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchAnd8(__SAtomicArguments*): the object's value to the result, then the object and the value to the object.
+___AtomicFetchAnd8:
+		cpy A, [5 + S]
+___AtomicFetchAnd8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [V]:8, A
+		and A, B
+		cpyx [X]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchOr8(__SAtomicArguments*): the object's value to the result, then the object or the value to the object.
+___AtomicFetchOr8:
+		cpy A, [5 + S]
+___AtomicFetchOr8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [V]:8, A
+		or A, B
+		cpyx [X]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchXor8(__SAtomicArguments*): the object's value to the result, then the object xor the value to the object.
+___AtomicFetchXor8:
+		cpy A, [5 + S]
+___AtomicFetchXor8.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:8
+		sep (e, l)
+		cpyx A, [X]:8
+		cpyx [V]:8, A
+		xor A, B
+		cpyx [X]:8, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicExchange16(__SAtomicArguments*): the value to the object, its value before to the result.
+___AtomicExchange16:
+		cpy A, [5 + S]
+___AtomicExchange16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [X]:16, B
+		cpyx [V]:16, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchAdd16(__SAtomicArguments*): the object's value to the result, then the object plus the value to the object.
+___AtomicFetchAdd16:
+		cpy A, [5 + S]
+___AtomicFetchAdd16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [V]:16, A
+		add A, B
+		cpyx [X]:16, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchSub16(__SAtomicArguments*): the object's value to the result, then the object less the value to the object.
+___AtomicFetchSub16:
+		cpy A, [5 + S]
+___AtomicFetchSub16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [V]:16, A
+		sub A, B
+		cpyx [X]:16, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchAnd16(__SAtomicArguments*): the object's value to the result, then the object and the value to the object.
+___AtomicFetchAnd16:
+		cpy A, [5 + S]
+___AtomicFetchAnd16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [V]:16, A
+		and A, B
+		cpyx [X]:16, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchOr16(__SAtomicArguments*): the object's value to the result, then the object or the value to the object.
+___AtomicFetchOr16:
+		cpy A, [5 + S]
+___AtomicFetchOr16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [V]:16, A
+		or A, B
+		cpyx [X]:16, A
+		pul P
+		pul V
+		ret
+
+; void __AtomicFetchXor16(__SAtomicArguments*): the object's value to the result, then the object xor the value to the object.
+___AtomicFetchXor16:
+		cpy A, [5 + S]
+___AtomicFetchXor16.a:
+		psh V
+		cpy V, A
+		cpy X, [V]
+		cpy Y, [8 + V]
+		cpy V, [12 + V]
+		psh P
+		cpyx B, [Y]:16
+		sep (e, l)
+		cpyx A, [X]:16
+		cpyx [V]:16, A
+		xor A, B
+		cpyx [X]:16, A
 		pul P
 		pul V
 		ret

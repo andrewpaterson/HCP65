@@ -3,9 +3,8 @@
 //What C++ alone can't tell is the compiler's (its type trait builtins, CCPP65TypeChecker::TypeTrait): whether a class
 //is a union, an enum, empty, polymorphic, abstract or final, trivial in its ways, a base of another, constructible,
 //assignable, convertible, has a virtual destructor, and an enum's underlying type.  The nothrow traits and
-//is_destructible are the noexcept operator and SFINAE over __declval; the rest are templates.  Header only: every
-//function here is a template's, as a non-template body in a system header is skipped (CommonLibraries
-//Cpp14CompliancePlan.txt D1 l).
+//is_destructible are the noexcept operator and SFINAE over __declval; the rest are templates.  Header only
+//(CommonLibraries Cpp14CompliancePlan.txt D1 l).
 #ifndef __LIBC65_TYPE_TRAITS__
 #define __LIBC65_TYPE_TRAITS__
 #include <stddef.h>
