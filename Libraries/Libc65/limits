@@ -1,0 +1,337 @@
+//numeric_limits: what each arithmetic type can hold.  [limits]
+//
+//Integers: char is signed and 8 bits, wchar_t and char16_t 16 bits unsigned, char32_t 32 bits unsigned, the rest as
+//limits.h has them.  Unsigned types wrap (is_modulo); signed ones don't, and nothing traps: a divide by zero gives all
+//ones on both processors (the W65C816's runtime, R816_UDiv16_Zero; the 65C64's div).  Floats are the soft float's IEEE
+//formats (float.h): float single, double and long double double, rounding to nearest, with subnormals, infinities and
+//both NaNs (GCC's __builtin_nans gives the signalling one).  The soft float raises no exceptions, so tininess is never
+//detected: tinyness_before and has_denorm_loss are false.
+//
+//The values are in class templates the specialisations derive from, so their static members' definitions are templates
+//here too and a program that takes one's address links without a library unit (CommonLibraries
+//Cpp14CompliancePlan.txt D1 k).
+#ifndef __LIBC65_LIMITS__
+#define __LIBC65_LIMITS__
+#include <limits.h>
+#include <float.h>
+
+
+namespace std
+{
+	enum float_round_style
+	{
+		round_indeterminate			= -1,
+		round_toward_zero			= 0,
+		round_to_nearest			= 1,
+		round_toward_infinity		= 2,
+		round_toward_neg_infinity	= 3
+	};
+
+
+	enum float_denorm_style
+	{
+		denorm_indeterminate	= -1,
+		denorm_absent			= 0,
+		denorm_present			= 1
+	};
+}
+
+
+//A type numeric_limits isn't specialised for: everything zero or false ([numeric.limits] 3).
+template<class T>
+struct __LimitsNone
+{
+	static constexpr bool					is_specialized = false;
+	static constexpr T						min() noexcept { return T(); }
+	static constexpr T						max() noexcept { return T(); }
+	static constexpr T						lowest() noexcept { return T(); }
+	static constexpr int					digits = 0;
+	static constexpr int					digits10 = 0;
+	static constexpr int					max_digits10 = 0;
+	static constexpr bool					is_signed = false;
+	static constexpr bool					is_integer = false;
+	static constexpr bool					is_exact = false;
+	static constexpr int					radix = 0;
+	static constexpr T						epsilon() noexcept { return T(); }
+	static constexpr T						round_error() noexcept { return T(); }
+	static constexpr int					min_exponent = 0;
+	static constexpr int					min_exponent10 = 0;
+	static constexpr int					max_exponent = 0;
+	static constexpr int					max_exponent10 = 0;
+	static constexpr bool					has_infinity = false;
+	static constexpr bool					has_quiet_NaN = false;
+	static constexpr bool					has_signaling_NaN = false;
+	static constexpr std::float_denorm_style	has_denorm = std::denorm_absent;
+	static constexpr bool					has_denorm_loss = false;
+	static constexpr T						infinity() noexcept { return T(); }
+	static constexpr T						quiet_NaN() noexcept { return T(); }
+	static constexpr T						signaling_NaN() noexcept { return T(); }
+	static constexpr T						denorm_min() noexcept { return T(); }
+	static constexpr bool					is_iec559 = false;
+	static constexpr bool					is_bounded = false;
+	static constexpr bool					is_modulo = false;
+	static constexpr bool					traps = false;
+	static constexpr bool					tinyness_before = false;
+	static constexpr std::float_round_style	round_style = std::round_toward_zero;
+};
+
+template<class T> constexpr bool					__LimitsNone<T>::is_specialized;
+template<class T> constexpr int						__LimitsNone<T>::digits;
+template<class T> constexpr int						__LimitsNone<T>::digits10;
+template<class T> constexpr int						__LimitsNone<T>::max_digits10;
+template<class T> constexpr bool					__LimitsNone<T>::is_signed;
+template<class T> constexpr bool					__LimitsNone<T>::is_integer;
+template<class T> constexpr bool					__LimitsNone<T>::is_exact;
+template<class T> constexpr int						__LimitsNone<T>::radix;
+template<class T> constexpr int						__LimitsNone<T>::min_exponent;
+template<class T> constexpr int						__LimitsNone<T>::min_exponent10;
+template<class T> constexpr int						__LimitsNone<T>::max_exponent;
+template<class T> constexpr int						__LimitsNone<T>::max_exponent10;
+template<class T> constexpr bool					__LimitsNone<T>::has_infinity;
+template<class T> constexpr bool					__LimitsNone<T>::has_quiet_NaN;
+template<class T> constexpr bool					__LimitsNone<T>::has_signaling_NaN;
+template<class T> constexpr std::float_denorm_style	__LimitsNone<T>::has_denorm;
+template<class T> constexpr bool					__LimitsNone<T>::has_denorm_loss;
+template<class T> constexpr bool					__LimitsNone<T>::is_iec559;
+template<class T> constexpr bool					__LimitsNone<T>::is_bounded;
+template<class T> constexpr bool					__LimitsNone<T>::is_modulo;
+template<class T> constexpr bool					__LimitsNone<T>::traps;
+template<class T> constexpr bool					__LimitsNone<T>::tinyness_before;
+template<class T> constexpr std::float_round_style	__LimitsNone<T>::round_style;
+
+
+//An integer type of iDigits value bits from tMin to tMax; an unsigned one wraps, but for bool.  digits10 is the decimal digits every value of that many bits
+//has: iDigits times log10(2), which 643 / 2136 is to the digits any of these types have.
+template<class T, T tMin, T tMax, int iDigits, bool bSigned>
+struct __LimitsInteger
+{
+	static constexpr bool					is_specialized = true;
+	static constexpr T						min() noexcept { return tMin; }
+	static constexpr T						max() noexcept { return tMax; }
+	static constexpr T						lowest() noexcept { return tMin; }
+	static constexpr int					digits = iDigits;
+	static constexpr int					digits10 = (int)(iDigits * 643L / 2136);	//long: 64 * 643 is more than a 16 bit int.
+	static constexpr int					max_digits10 = 0;
+	static constexpr bool					is_signed = bSigned;
+	static constexpr bool					is_integer = true;
+	static constexpr bool					is_exact = true;
+	static constexpr int					radix = 2;
+	static constexpr T						epsilon() noexcept { return 0; }
+	static constexpr T						round_error() noexcept { return 0; }
+	static constexpr int					min_exponent = 0;
+	static constexpr int					min_exponent10 = 0;
+	static constexpr int					max_exponent = 0;
+	static constexpr int					max_exponent10 = 0;
+	static constexpr bool					has_infinity = false;
+	static constexpr bool					has_quiet_NaN = false;
+	static constexpr bool					has_signaling_NaN = false;
+	static constexpr std::float_denorm_style	has_denorm = std::denorm_absent;
+	static constexpr bool					has_denorm_loss = false;
+	static constexpr T						infinity() noexcept { return 0; }
+	static constexpr T						quiet_NaN() noexcept { return 0; }
+	static constexpr T						signaling_NaN() noexcept { return 0; }
+	static constexpr T						denorm_min() noexcept { return 0; }
+	static constexpr bool					is_iec559 = false;
+	static constexpr bool					is_bounded = true;
+	static constexpr bool					is_modulo = !bSigned && (iDigits > 1);	//Not bool.
+	static constexpr bool					traps = false;
+	static constexpr bool					tinyness_before = false;
+	static constexpr std::float_round_style	round_style = std::round_toward_zero;
+};
+
+#define __LIBC65_LIMITS_INTEGER		template<class T, T tMin, T tMax, int iDigits, bool bSigned>
+#define __LIBC65_LIMITS_INTEGER_OF	__LimitsInteger<T, tMin, tMax, iDigits, bSigned>
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_specialized;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::digits;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::digits10;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::max_digits10;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_signed;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_integer;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_exact;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::radix;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::min_exponent;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::min_exponent10;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::max_exponent;
+__LIBC65_LIMITS_INTEGER constexpr int						__LIBC65_LIMITS_INTEGER_OF::max_exponent10;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::has_infinity;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::has_quiet_NaN;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::has_signaling_NaN;
+__LIBC65_LIMITS_INTEGER constexpr std::float_denorm_style	__LIBC65_LIMITS_INTEGER_OF::has_denorm;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::has_denorm_loss;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_iec559;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_bounded;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::is_modulo;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::traps;
+__LIBC65_LIMITS_INTEGER constexpr bool						__LIBC65_LIMITS_INTEGER_OF::tinyness_before;
+__LIBC65_LIMITS_INTEGER constexpr std::float_round_style	__LIBC65_LIMITS_INTEGER_OF::round_style;
+#undef __LIBC65_LIMITS_INTEGER_OF
+#undef __LIBC65_LIMITS_INTEGER
+
+
+//A floating point type's limits: one partial specialisation for each, D only so that they are templates and their
+//static members' definitions can be here.
+template<class T, class D>
+struct __LimitsFloating;
+
+
+//The members every IEEE format has the same.
+template<class T>
+struct __LimitsIEEE
+{
+	static constexpr bool					is_specialized = true;
+	static constexpr bool					is_signed = true;
+	static constexpr bool					is_integer = false;
+	static constexpr bool					is_exact = false;
+	static constexpr int					radix = FLT_RADIX;
+	static constexpr T						round_error() noexcept { return 0.5F; }
+	static constexpr bool					has_infinity = true;
+	static constexpr bool					has_quiet_NaN = true;
+	static constexpr bool					has_signaling_NaN = true;
+	static constexpr std::float_denorm_style	has_denorm = std::denorm_present;
+	static constexpr bool					has_denorm_loss = false;
+	static constexpr bool					is_iec559 = true;
+	static constexpr bool					is_bounded = true;
+	static constexpr bool					is_modulo = false;
+	static constexpr bool					traps = false;
+	static constexpr bool					tinyness_before = false;
+	static constexpr std::float_round_style	round_style = std::round_to_nearest;
+};
+
+template<class T> constexpr bool					__LimitsIEEE<T>::is_specialized;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_signed;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_integer;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_exact;
+template<class T> constexpr int						__LimitsIEEE<T>::radix;
+template<class T> constexpr bool					__LimitsIEEE<T>::has_infinity;
+template<class T> constexpr bool					__LimitsIEEE<T>::has_quiet_NaN;
+template<class T> constexpr bool					__LimitsIEEE<T>::has_signaling_NaN;
+template<class T> constexpr std::float_denorm_style	__LimitsIEEE<T>::has_denorm;
+template<class T> constexpr bool					__LimitsIEEE<T>::has_denorm_loss;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_iec559;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_bounded;
+template<class T> constexpr bool					__LimitsIEEE<T>::is_modulo;
+template<class T> constexpr bool					__LimitsIEEE<T>::traps;
+template<class T> constexpr bool					__LimitsIEEE<T>::tinyness_before;
+template<class T> constexpr std::float_round_style	__LimitsIEEE<T>::round_style;
+
+
+template<class D>
+struct __LimitsFloating<float, D> : public __LimitsIEEE<float>
+{
+	static constexpr float	min() noexcept { return FLT_MIN; }
+	static constexpr float	max() noexcept { return FLT_MAX; }
+	static constexpr float	lowest() noexcept { return -FLT_MAX; }
+	static constexpr int	digits = FLT_MANT_DIG;
+	static constexpr int	digits10 = FLT_DIG;
+	static constexpr int	max_digits10 = 9;
+	static constexpr float	epsilon() noexcept { return FLT_EPSILON; }
+	static constexpr int	min_exponent = FLT_MIN_EXP;
+	static constexpr int	min_exponent10 = FLT_MIN_10_EXP;
+	static constexpr int	max_exponent = FLT_MAX_EXP;
+	static constexpr int	max_exponent10 = FLT_MAX_10_EXP;
+	static constexpr float	infinity() noexcept { return __builtin_huge_valf(); }
+	static constexpr float	quiet_NaN() noexcept { return __builtin_nanf(""); }
+	static constexpr float	signaling_NaN() noexcept { return __builtin_nansf(""); }
+	static constexpr float	denorm_min() noexcept { return 1.40129846e-45F; }
+};
+
+template<class D> constexpr int	__LimitsFloating<float, D>::digits;
+template<class D> constexpr int	__LimitsFloating<float, D>::digits10;
+template<class D> constexpr int	__LimitsFloating<float, D>::max_digits10;
+template<class D> constexpr int	__LimitsFloating<float, D>::min_exponent;
+template<class D> constexpr int	__LimitsFloating<float, D>::min_exponent10;
+template<class D> constexpr int	__LimitsFloating<float, D>::max_exponent;
+template<class D> constexpr int	__LimitsFloating<float, D>::max_exponent10;
+
+
+template<class D>
+struct __LimitsFloating<double, D> : public __LimitsIEEE<double>
+{
+	static constexpr double	min() noexcept { return DBL_MIN; }
+	static constexpr double	max() noexcept { return DBL_MAX; }
+	static constexpr double	lowest() noexcept { return -DBL_MAX; }
+	static constexpr int	digits = DBL_MANT_DIG;
+	static constexpr int	digits10 = DBL_DIG;
+	static constexpr int	max_digits10 = 17;
+	static constexpr double	epsilon() noexcept { return DBL_EPSILON; }
+	static constexpr int	min_exponent = DBL_MIN_EXP;
+	static constexpr int	min_exponent10 = DBL_MIN_10_EXP;
+	static constexpr int	max_exponent = DBL_MAX_EXP;
+	static constexpr int	max_exponent10 = DBL_MAX_10_EXP;
+	static constexpr double	infinity() noexcept { return __builtin_huge_val(); }
+	static constexpr double	quiet_NaN() noexcept { return __builtin_nan(""); }
+	static constexpr double	signaling_NaN() noexcept { return __builtin_nans(""); }
+	static constexpr double	denorm_min() noexcept { return 4.9406564584124654e-324; }
+};
+
+template<class D> constexpr int	__LimitsFloating<double, D>::digits;
+template<class D> constexpr int	__LimitsFloating<double, D>::digits10;
+template<class D> constexpr int	__LimitsFloating<double, D>::max_digits10;
+template<class D> constexpr int	__LimitsFloating<double, D>::min_exponent;
+template<class D> constexpr int	__LimitsFloating<double, D>::min_exponent10;
+template<class D> constexpr int	__LimitsFloating<double, D>::max_exponent;
+template<class D> constexpr int	__LimitsFloating<double, D>::max_exponent10;
+
+
+//long double is double's format.
+template<class D>
+struct __LimitsFloating<long double, D> : public __LimitsIEEE<long double>
+{
+	static constexpr long double	min() noexcept { return LDBL_MIN; }
+	static constexpr long double	max() noexcept { return LDBL_MAX; }
+	static constexpr long double	lowest() noexcept { return -LDBL_MAX; }
+	static constexpr int			digits = LDBL_MANT_DIG;
+	static constexpr int			digits10 = LDBL_DIG;
+	static constexpr int			max_digits10 = 17;
+	static constexpr long double	epsilon() noexcept { return LDBL_EPSILON; }
+	static constexpr int			min_exponent = LDBL_MIN_EXP;
+	static constexpr int			min_exponent10 = LDBL_MIN_10_EXP;
+	static constexpr int			max_exponent = LDBL_MAX_EXP;
+	static constexpr int			max_exponent10 = LDBL_MAX_10_EXP;
+	static constexpr long double	infinity() noexcept { return __builtin_huge_val(); }
+	static constexpr long double	quiet_NaN() noexcept { return __builtin_nan(""); }
+	static constexpr long double	signaling_NaN() noexcept { return __builtin_nans(""); }
+	static constexpr long double	denorm_min() noexcept { return 4.9406564584124654e-324L; }
+};
+
+template<class D> constexpr int	__LimitsFloating<long double, D>::digits;
+template<class D> constexpr int	__LimitsFloating<long double, D>::digits10;
+template<class D> constexpr int	__LimitsFloating<long double, D>::max_digits10;
+template<class D> constexpr int	__LimitsFloating<long double, D>::min_exponent;
+template<class D> constexpr int	__LimitsFloating<long double, D>::min_exponent10;
+template<class D> constexpr int	__LimitsFloating<long double, D>::max_exponent;
+template<class D> constexpr int	__LimitsFloating<long double, D>::max_exponent10;
+
+
+namespace std
+{
+	template<class T> class numeric_limits : public __LimitsNone<T> {};
+
+	//A cv-qualified type's are its unqualified type's ([numeric.limits] 2).
+	template<class T> class numeric_limits<const T> : public numeric_limits<T> {};
+	template<class T> class numeric_limits<volatile T> : public numeric_limits<T> {};
+	template<class T> class numeric_limits<const volatile T> : public numeric_limits<T> {};
+
+	template<> class numeric_limits<bool> : public __LimitsInteger<bool, false, true, 1, false> {};
+	template<> class numeric_limits<char> : public __LimitsInteger<char, CHAR_MIN, CHAR_MAX, 7, true> {};
+	template<> class numeric_limits<signed char> : public __LimitsInteger<signed char, SCHAR_MIN, SCHAR_MAX, 7, true> {};
+	template<> class numeric_limits<unsigned char> : public __LimitsInteger<unsigned char, 0, UCHAR_MAX, 8, false> {};
+	template<> class numeric_limits<wchar_t> : public __LimitsInteger<wchar_t, 0, 0xFFFF, 16, false> {};
+	template<> class numeric_limits<char16_t> : public __LimitsInteger<char16_t, 0, 0xFFFF, 16, false> {};
+	template<> class numeric_limits<char32_t> : public __LimitsInteger<char32_t, 0, 0xFFFFFFFFUL, 32, false> {};
+	template<> class numeric_limits<short> : public __LimitsInteger<short, SHRT_MIN, SHRT_MAX, 15, true> {};
+	template<> class numeric_limits<unsigned short> : public __LimitsInteger<unsigned short, 0, USHRT_MAX, 16, false> {};
+	template<> class numeric_limits<int> : public __LimitsInteger<int, INT_MIN, INT_MAX, sizeof(int) * CHAR_BIT - 1, true> {};
+	template<> class numeric_limits<unsigned int> : public __LimitsInteger<unsigned int, 0, UINT_MAX, sizeof(int) * CHAR_BIT, false> {};
+	template<> class numeric_limits<long> : public __LimitsInteger<long, LONG_MIN, LONG_MAX, 31, true> {};
+	template<> class numeric_limits<unsigned long> : public __LimitsInteger<unsigned long, 0, ULONG_MAX, 32, false> {};
+	template<> class numeric_limits<long long> : public __LimitsInteger<long long, LLONG_MIN, LLONG_MAX, 63, true> {};
+	template<> class numeric_limits<unsigned long long> : public __LimitsInteger<unsigned long long, 0, ULLONG_MAX, 64, false> {};
+
+	template<> class numeric_limits<float> : public __LimitsFloating<float, void> {};
+	template<> class numeric_limits<double> : public __LimitsFloating<double, void> {};
+	template<> class numeric_limits<long double> : public __LimitsFloating<long double, void> {};
+}
+
+
+#endif // __LIBC65_LIMITS__

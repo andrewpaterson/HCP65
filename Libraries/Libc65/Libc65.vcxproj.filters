@@ -182,6 +182,9 @@
     <ClInclude Include="cfloat">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="limits">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="MathTbls\ALOG2-A.HEX">
