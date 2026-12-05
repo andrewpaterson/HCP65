@@ -2695,7 +2695,8 @@ static void TestKernalReadPrinted(FILE* pfFile, CChars* pszDest)
 // reads back (as the emulator prints it).  Without the setting nothing
 // goes to the UART.  And print.exe run by \OS\INIT.EXE, from STARTUP.TXT's
 // "run" setting, after it has loaded the maths tables (HCP65-IDE's
-// TestBaseLibOnHCP65Plan.txt T6): INIT exits with its exit code.
+// TestBaseLibOnHCP65Plan.txt T6): INIT exits with its exit code.  And
+// quick_exit's output under the kernal (argument 4).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalPrint(STestKernal* psKernal)
@@ -2807,6 +2808,22 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		AssertInt(3, sStatus.uiExitCode);
 		TestKernalReadPrinted(pfFile, &szText);
 		AssertString("Products right\n", szText.Text());
+		fclose(pfFile);
+	}
+
+	//quick_exit (argument 4): its exit code, the at_quick_exit functions the last registered first, the line the last
+	//of them left not ended written as the program ends (UserStart.asm's UserExit), and not the atexit function or the
+	//global's destructor.  [support.start.term] 12, 13
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH " 4\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(4, sStatus.uiExitCode);
+		AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("Before quick_exit\nRegistered second, run first\nRegistered first, run last", szText.Text());
 		fclose(pfFile);
 	}
 

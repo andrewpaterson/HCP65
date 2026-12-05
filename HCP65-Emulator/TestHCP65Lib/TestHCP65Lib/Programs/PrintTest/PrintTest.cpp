@@ -5,12 +5,51 @@
 //With argument 2 it fails one as TestLib's do (question 11): it goes on, unless a debugger watches, and exits with 2.
 //With argument 3 it multiplies, through the maths tables (it is linked with them), and says if the products are right:
 //STARTUP.TXT's program with no INIT before it, its UserStart has had the kernal load them (question 10).
+//With argument 4 it ends with quick_exit(4) (CommonLibraries Cpp14CompliancePlan.txt D1 j): the at_quick_exit
+//functions run, the last registered first, and the last of them leaves a line not ended, which _Exit writes; neither
+//the atexit function nor the global's destructor runs.
 #include <stdio.h>
+#include <stdlib.h>
 #include "HCP65User.h"
 
 
 extern "C" void	__Break(void) noexcept;
 extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
+
+
+static bool	gbQuickExit = false;
+
+
+//A global whose destructor prints once argument 4 has asked: quick_exit doesn't run it.
+struct SPrintDestroyed
+{
+	~SPrintDestroyed()
+	{
+		if (gbQuickExit)
+		{
+			printf("Destroyed\n");
+		}
+	}
+};
+static SPrintDestroyed	gsPrintDestroyed;
+
+
+static void PrintAtExit(void)
+{
+	printf("At exit\n");
+}
+
+
+static void PrintAtQuickExitFirst(void)
+{
+	fputs("Registered first, run last", stdout);
+}
+
+
+static void PrintAtQuickExitSecond(void)
+{
+	printf("Registered second, run first\n");
+}
 
 
 //Products of 16 bit numbers, the runtime's multiply (the maths tables' MULT), against shifts and adds.
@@ -66,6 +105,15 @@ int main(void)
 	{
 		printf(PrintProductsRight() ? "Products right\n" : "Products wrong\n");
 		return 3;
+	}
+	if (KernalGetArgument() == 4)
+	{
+		gbQuickExit = true;
+		atexit(PrintAtExit);
+		at_quick_exit(PrintAtQuickExitFirst);
+		at_quick_exit(PrintAtQuickExitSecond);
+		printf("Before quick_exit\n");
+		quick_exit(4);
 	}
 	if (KernalGetArgument() == 2)
 	{
