@@ -129,12 +129,21 @@ emulator's sources are a library that both mains link.
 
 ## TestHCP65Lib
 
-TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs four groups:
+TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a group for each of its test files:
 
 | Group | Tests |
 |---|---|
 | TestHCP65Font | The console font's SFT against its bitmap. |
-| TestHCP65Machine | The boot and the modes, the timer, contention, fill mode, every board, mainboard descriptions and board changes, and each board's device ROM against what [`CDeviceROMSchematic`] works out from its schematic. |
+| TestHCP65Machine | The boot and the modes, a device clock's ticks, the timer, contention, mainboard descriptions and board changes, and each board's device ROM against what [`CDeviceROMSchematic`] works out from its schematic. |
+| TestHCP65MemoryBoard | The memory boards and the main memory channel, and fill mode. |
+| TestHCP65Audio | The sound board, on its own and played by a program. |
+| TestHCP65UART | The TL16C550D on its own, the UART Board, and the terminal and printer at a UART's far end. |
+| TestHCP65VIA | The W65C22S on its own, the VIA Board, its interrupt and its breakouts. |
+| TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, the PS2 Board and its interrupt. |
+| TestHCP65Video | The Video Board. |
+| TestHCP65Blitter | The Blitter Board. |
+| TestHCP65Graphics | The Graphics Board. |
+| TestHCP65LCD | The LCD and SNES Board. |
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 

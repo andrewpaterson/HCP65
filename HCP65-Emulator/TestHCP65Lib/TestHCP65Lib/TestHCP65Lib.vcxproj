@@ -74,6 +74,15 @@
   <ItemGroup>
     <ClCompile Include="TestHCP65Lib.cpp" />
     <ClCompile Include="TestHCP65Machine.cpp" />
+    <ClCompile Include="TestHCP65Audio.cpp" />
+    <ClCompile Include="TestHCP65UART.cpp" />
+    <ClCompile Include="TestHCP65VIA.cpp" />
+    <ClCompile Include="TestHCP65PS2.cpp" />
+    <ClCompile Include="TestHCP65Video.cpp" />
+    <ClCompile Include="TestHCP65Blitter.cpp" />
+    <ClCompile Include="TestHCP65Graphics.cpp" />
+    <ClCompile Include="TestHCP65LCD.cpp" />
+    <ClCompile Include="TestHCP65MemoryBoard.cpp" />
     <ClCompile Include="TestHCP65Debugger.cpp" />
     <ClCompile Include="TestHCP65Font.cpp" />
     <ClCompile Include="TestHCP65Kernal.cpp" />
@@ -87,6 +96,8 @@
     <ClInclude Include="HCP65ExeBuilder.h" />
     <ClInclude Include="HCP65DriverBuilder.h" />
     <ClInclude Include="HCP65ProgramBuild.h" />
+    <ClInclude Include="TestHCP65Machine.h" />
+    <ClInclude Include="TestHCP65Blitter.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

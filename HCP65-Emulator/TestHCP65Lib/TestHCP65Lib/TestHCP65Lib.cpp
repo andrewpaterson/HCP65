@@ -7,6 +7,15 @@
 
 
 void TestHCP65Machine(void);
+void TestHCP65MemoryBoard(void);
+void TestHCP65Audio(void);
+void TestHCP65UART(void);
+void TestHCP65VIA(void);
+void TestHCP65PS2(void);
+void TestHCP65Video(void);
+void TestHCP65Blitter(void);
+void TestHCP65Graphics(void);
+void TestHCP65LCD(void);
 void TestHCP65Debugger(void);
 void TestHCP65Font(void);
 void TestHCP65Kernal(void);
@@ -30,6 +39,15 @@ int __cdecl main(int argc, char** argv)
 
 	TestHCP65Font();
 	TestHCP65Machine();
+	TestHCP65MemoryBoard();
+	TestHCP65Audio();
+	TestHCP65UART();
+	TestHCP65VIA();
+	TestHCP65PS2();
+	TestHCP65Video();
+	TestHCP65Blitter();
+	TestHCP65Graphics();
+	TestHCP65LCD();
 	TestHCP65Debugger();
 	TestHCP65Kernal();
 
