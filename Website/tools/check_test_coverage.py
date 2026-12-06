@@ -11,13 +11,13 @@ and a section that will write them up, but doesn't yet, names them the same way 
 
 A name is a case's name or a test function's (compiler_tests.py says which tests there are), and * and ? match as
 in file names; a comment may run over several lines.  Every test must be named by exactly one comment, and every name
-a comment gives must match a test.  Until the pages are finished, planned tests and tests with no home are counted,
-not errors; with -strict (CompilerDocsPlan.txt step 38) they are errors too.
+a comment gives must match a test.  Every test is written up, so a planned test or one with no home is an error too
+(STRICT): a new test needs its home on a page before the site builds.
 
     check_test_coverage.py                 what is written up, planned and left, page by page
     check_test_coverage.py -left           also every test with no home, by where it is
     check_test_coverage.py -page <page>    the tests the page's comments name, with where each is written
-    check_test_coverage.py -strict         planned and homeless tests are errors
+    check_test_coverage.py -strict         planned and homeless tests are errors (always, while STRICT is True)
 
 Problems are printed as "<file>:<line>:<column>: error: ..." lines, which the IDE's Build pane opens; it exits 1 if
 there are any.
@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compiler_tests  # noqa: E402
 import site_sources  # noqa: E402
 
-STRICT = False      # CompilerDocsPlan.txt step 38 makes it True
+STRICT = True       # every test is written up: planned and homeless tests are errors
 
 MARKER = re.compile(r'<!--\s*(tests-planned|tests)(\s.*?)?-->', re.S)
 HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
