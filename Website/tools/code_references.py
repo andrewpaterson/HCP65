@@ -63,6 +63,8 @@ def put_links(markdown, results, offset, links):
         if result.kind == 'link':
             by_line.setdefault(result.line - 1 - offset, []).append(result)
     for index, found in by_line.items():
+        if not 0 <= index < len(lines):
+            continue        # the page changed after hcp65index read it (its links are made on the next build)
         line = lines[index]
         encoded = line.encode('utf-8')
         for result in sorted(found, key=lambda result: result.end, reverse=True):
