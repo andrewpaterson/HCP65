@@ -294,7 +294,7 @@ linker may place anything at.
   type is kept once however many units describe it, by its key.
 
 A module's debug info is moved to where its loader put it ([`CAsm65DebugInfo::Move`]).  The directives and what a
-debugger reads from them are in [Linker and Outputs](../linker.md#debug-info) and
+debugger reads from them are in [Debug Records](../reference/debug.md#the-directives) and
 [Debugging](../../ide/debugging.md); the records are still being extended by the debugger's plans in HCP65-IDE
 ([`HCP65IDE/DebuggerPlan.txt`] and those beside it).
 

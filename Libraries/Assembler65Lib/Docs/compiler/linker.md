@@ -94,33 +94,13 @@ exports.  Its symbols are the entry point and the bounds of its init table.
 
 ## Debug info
 
-A program built for debugging has its debug info beside it (`hello.exe.debug`): its line table
-(for each address, the source file and line its code is for, and a fingerprint of each linked
-function) and its debug records (each function's frame and variables, the globals, and the types
-they have).  The compiler writes them into the assembly with these directives:
-
-| Directive | Means |
-|---|---|
-| `.line "file", line` | The code from here is for this line of this file. |
-| `.fingerprint "label", hash, time` | The function's code hashed, so a debugger can tell whether the function changed since the line table was made. |
-| `.dfunction "name"[, entry[, type]]` | A function starts here (its name as C++ writes it), got to by `entry`: `long` (jsl, when left out), `short` (jsr), `interrupt` (an interrupt, cop or brk) or `userinterrupt` (a kernel's interrupt from user mode, its caller in user mode's memory), returning `type` (none when left out, as for void): a debugger shows what it returned. |
-| `.dframe none`, `.dframe R, offset`, `.dframe [R + offset], adjust` | Its prologue ends here, and from here its frame address (S as its caller had it just before the call: the return address is just below it) is found by following its instructions (`none`), or is register `R` plus `offset`, or the address held at `R` + `offset` plus `adjust` (an aligned frame's kept S).  `R` is one of the processor's registers: `S`, `D`, `C`, `X`, `Y`, `P` on the W65C816; `S`, `V`, `W`, `A`, `B`, `X`, `Y`, `P` on the 65C64. |
-| `.dsaved R, offset`, `.dsaved [address], bytes, offset` | It saved register `R` (or `bytes` of memory at `address`, a pseudo register it keeps) for its caller at its frame address plus `offset`.  A saved `S` is S at its entry, on another stack (a kernel's interrupt from user mode). |
-| `.dbase R` or `.dbase frame` | Its variables' offsets are from register `R`, or from its frame address (when left out). |
-| `.dend` | The function ends here, before code with no records (otherwise at its section's end, or where the next function starts). |
-| `.dvariable local\|parameter, "name", type, where, offset, first, last[, inline]` | A variable of the function (or of its inline `inline`, an index among its `.dinline`s), `where` (`none`, `frame` or `indirect`) at its function's base (`.dbase`) + `offset`, or `ranges` (where the `.drange` lines after it say), in scope from line `first` to `last`. |
-| `.drange from, to, frame, offset` | Where the last variable (of `ranges`) is from label `from` up to label `to`: at its function's base + `offset`; `register, R`: in register `R`; `memory, R, offset`: at `R` + `offset`; `address, n`: at address `n`; or its value there: `value, n`, a constant `n`; `frameaddress, offset`, the address of the function's base + `offset`.  Outside its ranges it isn't kept anywhere (optimised away). |
-| `.dinline parent, "name", "file", line` | A call of `name` inlined into the function, in its inline `parent` (`-1` for none: in the function itself), at `file`'s `line`.  A debugger shows the code of each as a call of its own. |
-| `.dinspan from, to` | The last inline's code, from label `from` up to label `to`. |
-| `.dglobal "name", type, label` | A global at the label. |
-| `.dstatic "name", type, label[, inline]` | A static local of the function (or of its inline `inline`, an index among its `.dinline`s), at the label. |
-| `.dtype index, "key", "name", kind, flags, bytes, target, count` | The unit's `index`'th type. |
-| `.dmember kind, "name", type, value, bit offset, bits` | A member of the last type: a `base`, `field`, `vtable` or `enumerator`. |
-
-A type is named by its index in the unit's types (-1 for none).  The linker keeps one of each type
-however many units describe it (by its key), and leaves out the records of anything it doesn't
-place.  The HCP65 IDE's debugger and the emulators' profilers read the debug info to show the source
-for an address.
+A program built by `hcp65build` has its debug info beside it (`hello.exe.debug`): its line table,
+which gives the source line of each address and a fingerprint of each function, and its debug
+records, which give each function's frame and variables, the globals and their types.  The compiler
+writes them into each unit's assembly as directives, and the linker puts each object's at the
+addresses it placed them, leaving out the records of anything it doesn't place and keeping one of
+each type.  The HCP65 IDE's debugger and the emulators' profilers read it.  The directives, how
+the linker gathers them and the file's format are on [Debug Records](reference/debug.md).
 
 ## Missing names
 
