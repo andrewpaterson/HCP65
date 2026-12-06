@@ -20,7 +20,7 @@ and the stack pointer's starting value.
 An address below `0001:0000` fits in one operand word in place of two, through the
 [offset](operands.md#address-offset) addressing modes.  It is the 65C64's zero page: a
 good place for the variables a program uses most.  The C++ compiler keeps its
-[pseudo registers](calling-convention.md#pseudo-registers) in the first 256 bytes.
+[pseudo registers](../compiler/reference/calling.md#pseudo-registers) in the first 256 bytes.
 
 ### A zero page by accident
 
