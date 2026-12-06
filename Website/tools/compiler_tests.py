@@ -9,7 +9,8 @@ Two kinds of test:
     program's entry points are TestCppCompilerLib's gasTestFiles and the functions TestLibc65's main calls; what an
     entry point calls with no arguments (TEST_PART(...) too) is a test function, and one that calls more of them is
     followed down.  An entry point that calls none (its tests are a table, as TestCPP65ForwardingReferences') is a
-    test function itself.  TestCPPConformance's tests are its cases, so its entry point isn't one.
+    test function itself, as is one that checks things (an Assert) as well as calling more.  TestCPPConformance's
+    tests are its cases, so its entry point isn't one.
 
 Names are what pages use: a case by its name, a test function by its function's name.  Two cases may share a name
 (their files differ); everything that reads a name gets every test of that name.
@@ -48,6 +49,7 @@ FUNCTION = re.compile(r'^(?:static )?void (Test\w+)\((?:void)?\)\s*\n\{\n(.*?)^\
 CALL = re.compile(r'^\s*(?:TEST_PART\()?(Test\w+)\(\)\)?;', re.M)
 MAIN = re.compile(r'^int (?:__cdecl )?main\(.*?\)\s*\n\{\n(.*?)^\}', re.S | re.M)
 COMPILED = re.compile(r'<ClCompile Include="([^"]+)"')
+ASSERT = re.compile(r'\bAssert\w*\s*\(')
 
 
 class TestsError(Exception):
@@ -143,11 +145,12 @@ def test_functions(program, folder, entry, how):
             if called in seen or called not in bodies:
                 continue
             seen.add(called)
-            if CALL.search(bodies[called][2]) and any(inner in bodies for inner in CALL.findall(bodies[called][2])):
-                follow(called, entry_point, seen)
-            else:
-                path, line, body = bodies[called]
+            path, line, body = bodies[called]
+            calls_tests = any(inner in bodies for inner in CALL.findall(body))
+            if not calls_tests or ASSERT.search(body):
                 found.append(Test(called, 'function', path, line, None, '%s:%s' % (program, entry_point)))
+            if calls_tests:
+                follow(called, entry_point, seen)
 
     for entry_point in entry_points(read(os.path.join(folder, entry)), how):
         if entry_point in CASE_ENTRY_POINTS:

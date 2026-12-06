@@ -56,11 +56,15 @@ class TestCompilerTests(unittest.TestCase):
                                        'static void TestATwo()\n{\n}\n\n'
                                        'void TestAGroup(void)\n{\n\tTestATwo();\n}\n\n'
                                        'void TestAHelper(int i)\n{\n}\n\n'
+                                       'void TestAThree(void)\n{\n}\n\n'
+                                       'void TestAAgain(void)\n{\n\tAssertTrue(Check());\n\tTestAThree();\n}\n\n'
                                        'void TestA(void)\n{\n\tBeginTests();\n\tTestAOne();\n\tTEST_PART(TestAGroup());\n'
-                                       '\tTestAHelper(3);\n\tTestStatistics();\n}\n')
+                                       '\tTestAHelper(3);\n\tTEST_PART(TestAAgain());\n\tTestStatistics();\n}\n')
             write(folder, 'TestB.cpp', 'void TestB(void)\n{\n\tBeginTests();\n\tRunTable(gasTable);\n}\n')
             found = compiler_tests.test_functions('TestProgram', folder, 'TestMain.cpp', 'table')
-        self.assertEqual([('TestAOne', 'TestProgram:TestA'), ('TestATwo', 'TestProgram:TestA'), ('TestB', 'TestProgram:TestB')],
+        self.assertEqual([('TestAOne', 'TestProgram:TestA'), ('TestATwo', 'TestProgram:TestA'),
+                          ('TestAAgain', 'TestProgram:TestA'), ('TestAThree', 'TestProgram:TestA'),
+                          ('TestB', 'TestProgram:TestB')],
                          [(test.name, test.origin) for test in found])
         self.assertEqual(1, found[0].line)
 
