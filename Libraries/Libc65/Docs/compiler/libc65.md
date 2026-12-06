@@ -1,16 +1,5 @@
 # Libc65
 
-<!-- tests-planned
-TestCPP816AssemblyLargeBitFinders TestCPP816AssemblyLargeCounts TestCPP816AssemblyMemcpySizes
-TestCPP816AssemblyStringEntries TestLibc65CtypeAll TestLibc65SoftFloatArithmetic TestLibc65SoftFloatConversions
-TestLibc65SoftFloatDouble TestLibc65SoftFloatMath TestLibc65SoftFloatOperators TestLibc65StdioConsoleInput
-TestLibc65StdioLargeReadWrite TestLibc65StdioSetvbuf TestLibc65StdlibAllocation TestLibc65StdlibAllocationOverflow
-TestLibc65StdlibBanks TestLibc65StdlibFragmentation TestLibc65StdlibQsort TestLibc65StdlibRand
-TestLibc65StdlibSignal TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65String16 TestLibc65String32
-TestLibc65StringBanks TestLibc65StringFills TestLibc65StringFunctions TestLibc65StringRandomCases
-TestLibc65StringStrstrLong TestLibc65TimeGmtime TestLibc65TimeMktimeNormalise
--->
-
 Libc65 (`HCP65/Libraries/Libc65`) is the C library both processors' programs use: the standard
 headers, their functions, soft float and the maths library, and the W65C816's runtime routines.
 Most of it is C++ compiled with the program; the parts where speed matters are hand written
@@ -20,7 +9,15 @@ The compiler gives Libc65 to the preprocessor as a system include directory, and
 units as a library, so a program only gets the functions it uses.  `stdlib.cpp` uses BaseLib's
 `TrueMallocator.h`, so `CommonLibraries/Libraries` must be an include directory too.
 
+How the compiler's code calls the runtime routines (soft float, the W65C816's multiplies, divides
+and shifts, and the memory and string functions), and where their arguments and results are, is on
+[Runtime Routines](reference/runtime.md).
+
 ## Headers
+
+<!-- tests TestLibc65CtypeAll TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65StdlibRand
+TestLibc65StdlibQsort TestLibc65StdlibSignal TestLibc65StringFunctions TestLibc65String32
+TestCPP816AssemblyLargeCounts TestLibc65StdioLargeReadWrite -->
 
 | Header | Has |
 |---|---|
@@ -28,15 +25,55 @@ units as a library, so a program only gets the functions it uses.  `stdlib.cpp` 
 | `stdarg.h` | [`va_list`] and `va_arg`, walking up the stack from the last named parameter. |
 | `string.h`, `memory.h` | The string and memory functions.  On the W65C816 they take 16 bit counts ([`size_t`]), and [`memcpy32`], [`memmove32`], [`memset32`], [`memcmp32`], [`memchr32`] and [`strlen32`] take 32 bit ones. |
 | `stdlib.h`, `malloc.h` | [`malloc`] and [`free`], conversions ([`strtol`], [`strtod`] ...), [`rand`], [`qsort`], [`atexit`], [`exit`].  On the W65C816 [`malloc32`], [`calloc32`] and [`realloc32`] take 32 bit sizes. |
-| `stdio.h` | The [`printf`] family, [`stdin`] ([`getchar`], [`fgets`], [`fgetc`] and [`fread`] read the [console's input](../65c64/emulator.md#memory-and-devices); `EOF` when it ends), [`stdout`] and [`stderr`], and files.  [`fread`] and [`fwrite`] read and write size times count bytes though that is more than a [`size_t`] holds; on the W65C816 [`fread32`] and [`fwrite32`] take a size or a count of more than 65535 (into or from a [`malloc32`] block). |
+| `stdio.h` | The [`printf`] family, [`stdin`] ([`getchar`], [`fgets`], [`fgetc`] and [`fread`] read the [console's input](../65c64/emulator.md#memory-and-devices); `EOF` when it ends), [`stdout`] and [`stderr`], and files.  [`fread`] and [`fwrite`] read and write size times count bytes though that is more than a [`size_t`] holds; on the W65C816 [`fread32`] and [`fwrite32`] take a size or a count of more than 65535 (into or from a [`malloc32`] block; `#!case TestLibc65StdioLargeReadWrite`). |
 | `math.h` | The maths library (below). |
 | `ctype.h`, `time.h`, `signal.h`, `errno.h`, `assert.h` | |
 | `new` | `operator new` and `delete`, and placement `new`. |
 | `host.h` | Files by handle and path: the host computer's file system from a program running on an emulator, or the SD card's under the HCP65 kernal. |
 
-There is no C++ standard library beyond `<new>`.
+Its C++ headers are the language support library's, from `<cstddef>`, `<limits>` and `<new>` to
+`<exception>`, `<typeinfo>`, `<type_traits>` and `<atomic>`: [Language Support
+Library](reference/library.md) says what each has.  There is no other C++ standard library.
+
+The string functions are C's: the comparisons compare bytes as `unsigned char`, [`memset`] and
+[`memchr`] take their value as an `unsigned char`, [`strncpy`] pads with zeros to its count and
+doesn't end a string it fills, and [`strncat`] always ends one (`#!case TestLibc65StringFunctions`).
+On the W65C816 the 32 suffixed functions work on blocks of 64KB and more, across banks, and
+[`calloc32`] and [`realloc32`] keep up with them (`#!case TestLibc65String32`).  A program that
+includes BaseLib's [`BaseLib/PrimitiveTypes.h`] on the W65C816 has overloads of [`memcpy`],
+[`memmove`], [`memset`], [`memcmp`], [`memchr`], [`malloc`], [`calloc`], [`realloc`], [`fread`] and
+[`fwrite`] that choose by the count's type: a count wider than a [`size_t`] (a `long`, a
+`long long`) calls the 32 suffixed function, and one no wider the plain one
+(`#!case TestCPP816AssemblyLargeCounts`).
+
+`ctype.h`'s classifications, [`tolower`] and [`toupper`] are the C locale's for `EOF` and every
+`unsigned char`: a byte above `$7F` is in none of the classes and isn't changed
+(`#!case TestLibc65CtypeAll`).
+
+[`strtol`] and [`strtoul`] skip white space, take a sign, and take `0x` or `0X` in base 16; in base
+0 the prefix chooses (`0` octal, `0x` hexadecimal).  The end is after the last digit used (after the
+`0` of a `0x` with no digit after it), or the string's start when there is none.  A value out of
+range is `LONG_MAX` or `LONG_MIN` (`ULONG_MAX` for [`strtoul`]), and [`strtoul`] negates a negative
+number as an `unsigned long`, so `-1` is `ULONG_MAX` (`#!case TestLibc65StdlibStrtol`,
+`#!case TestLibc65StdlibStrtoul`).  [`atoi`] and [`atol`] convert in base 10 the same way
+(`#!case TestLibc65StdlibAllocation`).
+
+[`rand`] is the C standard's example generator, with 32 bits of state on both processors; its seed
+is 1 until [`srand`] sets another, and `RAND_MAX` is 32767 (`#!case TestLibc65StdlibRand`).
+[`qsort`] sorts elements of any size by the comparison it is given, and leaves an array of none or
+one as it is (`#!case TestLibc65StdlibQsort`).
+
+[`signal`] sets a signal's handler (signals 1 to 15) and returns the one before.  [`raise`] calls
+the handler once, setting it back to `SIG_DFL` first; it does nothing for `SIG_IGN`, and a signal
+left at `SIG_DFL` stops the program with `EXIT_FAILURE`, as [`abort`] does.  A signal number out of
+range gives `SIG_ERR` from [`signal`] and -1 from [`raise`].  [`errno`] is a global, 0 when the
+program starts (`#!case TestLibc65StdlibSignal`).
 
 ## What it is written in
+
+<!-- tests TestCPP816AssemblyStringEntries TestCPP816AssemblyMemcpySizes
+TestCPP816AssemblyLargeBitFinders TestLibc65StringFills TestLibc65StringBanks TestLibc65String16 TestLibc65StringStrstrLong
+TestLibc65StringRandomCases -->
 
 | Unit | Written in |
 |---|---|
@@ -46,18 +83,55 @@ There is no C++ standard library beyond `<new>`.
 | `IRW65C816Runtime-*.asm` | The W65C816's multiply, divide, shift and BCD routines (see [W65C816 Runtime](../hcp65/runtime/w65c816.md)). |
 | `MathTbls/` | Garth Wilson's maths tables; the W65C816's multiplies use `MULT`. |
 
+The W65C816's string assembly has a register entry for each function, named by the compiler's rule
+for its declaration (see [Runtime Routines](reference/runtime.md#memory-and-string-functions)), and
+a stack entry for a call through a pointer (`#!case TestCPP816AssemblyStringEntries`).
+[`memcpy`] copies any size between any addresses, through either entry
+(`#!case TestCPP816AssemblyMemcpySizes`), and [`memset`] fills any length at any alignment, leaving
+the bytes round it alone (`#!case TestLibc65StringFills`).  The block moves stop at a bank's end and
+go on in the next, so [`memcpy`], [`memmove`] and [`memset`] work across 64KB boundaries,
+[`memmove`] overlapping either way (`#!case TestLibc65StringBanks`, `#!case TestLibc65String16`).
+[`strlen`] counts at most 65535 characters there: a longer string's length is 65535, and
+[`strlen32`] gives all of it (`#!case TestLibc65String16`).  `stringW65C816.asm` also has BaseLib's
+[`FindFirstSetBitLarge`], [`FindFirstClearBitLarge`], [`FindLastSetBitLarge`] and
+[`FindLastClearBitLarge`] (`#!case TestCPP816AssemblyLargeBitFinders`), and `stringW65C816_16.asm`
+BaseLib's [`MemSwp`].
+
+[`strstr`] is the C++ on both processors, built on the other functions.  On the W65C816 it uses
+[`strlen32`], [`memchr32`] and [`memcmp32`], so it searches all of a string of more than 65535
+characters (`#!case TestLibc65StringStrstrLong`).  Each processor's assembly gives the host C
+library's results on random cases of every length, alignment and overlap, empty strings and bytes
+above `$7F` (`#!case TestLibc65StringRandomCases`).
+
 ## Memory
+
+<!-- tests TestLibc65StdlibAllocation TestLibc65StdlibAllocationOverflow
+TestLibc65StdlibFragmentation TestLibc65StdlibBanks -->
 
 [`malloc`] and [`free`] are BaseLib's [`CTrueMallocator`], a two level segregated fit allocator: they take
 the same time however many blocks there are, and a freed block is joined to the free blocks either
 side.  On the emulators the heap is `0008:0000` to `000F:FFFF`, or above the program from
 `0020:0000` when there is more than 2MB of memory.
 
+A block from [`malloc`] is aligned to 4 bytes.  [`calloc`] clears its block, [`realloc`] keeps what
+fits, `realloc(NULL, n)` is `malloc(n)` and `free(NULL)` does nothing
+(`#!case TestLibc65StdlibAllocation`).  A size that doesn't fit a [`size_t`] once it is rounded up
+and given its header, or a count times a size that doesn't, gets NULL rather than a small block; on
+the W65C816 [`calloc`]'s count times size must fit 16 bits
+(`#!case TestLibc65StdlibAllocationOverflow`).  A block freed and allocated again a little bigger
+each time, or the same size 2000 times, never runs the 512KB heap out
+(`#!case TestLibc65StdlibFragmentation`).
+
 On the W65C816 the heap is by banks (BaseLib's [`CBankMallocator`]): each 64KB bank is a region of
 its own, so no block crosses a bank.  Small blocks come from the banks at the bottom of the heap,
 and a bank goes back when its last block is freed, but one empty bank is kept for what comes next.
-What doesn't fit a bank (from [`malloc32`], or [`malloc`]'s largest sizes) takes whole adjacent banks
-from the top, rounded up to 64KB.  [`free`] and [`realloc`] take either kind.
+What doesn't fit a bank (from [`malloc32`], or [`malloc`]'s largest sizes) takes whole adjacent
+banks from the top, rounded up to 64KB.  [`free`] and [`realloc`] take either kind.  Small blocks
+fill the banks from the bottom up, each block within a bank; once they are freed one block can have
+all of the heap's banks, the spare bank among them.  [`malloc`] of 65535 bytes has a bank of its
+own.  [`realloc32`] moves a small block to whole banks and keeps a large one where it is while it
+grows within its banks, and [`realloc`] to a small size moves it back into a bank
+(`#!case TestLibc65StdlibBanks`).
 
 A program the HCP65 kernal runs has its heap from `0020:0000`, or from the bank after the program if
 it is bigger, up to `00FA:FFFF`, below the maths tables' banks at `00FB:0000`.  The kernal maps a
@@ -69,10 +143,18 @@ starts, if it wants it there from the start.
 
 ## Input and output
 
+<!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
+TestLibc65TimeMktimeNormalise -->
+
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
 a time: one kernal call a line, when it ends, when 128 bytes are waiting, at [`fflush`] and when the
 program ends; [`stdin`] reads the kernal's standard input, waiting for what is typed.
+
+On an emulator [`stdin`] reads the console's input.  [`fgets`] stops after a newline, which it
+keeps, at its size less one, or at the input's end; then [`feof`] is set and [`getchar`] gives `EOF`
+and [`fgets`] NULL, as the first read does when there is no input
+(`#!case TestLibc65StdioConsoleInput`).
 
 `host.h`'s files (BaseLib's on the 65s) are the host's, through the host file device: a program running
 on an emulator reads and writes files on the computer running it.  Under the HCP65 kernal they are the
@@ -91,21 +173,28 @@ Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time: w
 before the file is read, sought, told, flushed or closed, and when the program ends.  A byte written
 with [`fputc`] was a kernal call of its own.  [`setvbuf`], before the file is written to, sets
 another size, a buffer of the caller's, line buffering (written at each newline too) or none
-(`_IONBF`); [`setbuf`] is [`setvbuf`] with `BUFSIZ`.  They are refused for the console, which writes a
-line at a time.  `host.h`'s calls aren't buffered, nor is a file on an emulator, where [`setvbuf`]
-only checks its mode.
-[`printf`] is not correctly rounded past about 15 significant digits for floating point, and [`strtod`]
-is within an ulp or so.
+(`_IONBF`); [`setbuf`] is [`setvbuf`] with `BUFSIZ`.  They are refused for the console, which writes
+a line at a time, and for a mode that isn't one of the three.  `host.h`'s calls aren't buffered, nor
+is a file on an emulator, where [`setvbuf`] only checks its mode (`#!case TestLibc65StdioSetvbuf`).
+[`printf`] is not correctly rounded past about 15 significant digits for floating point, and
+[`strtod`] is within an ulp or so.
 
 [`exit`] runs what returning from `main` runs, then [`_Exit`], which stops with the status in A: the
 `thread_local` objects' destructors, then the [`atexit`] functions (at most 32) and the destructors of
 globals and static locals, on one list, so they run in the reverse of the order they were registered
 or made, then the destructors of globals made in the data.  [`abort`] is `_Exit(EXIT_FAILURE)`.
 
-There is no clock yet: [`time`] is 0 and [`clock`] is -1.  [`gmtime`], [`localtime`] (UTC) and [`mktime`] work
-in integers only.
+There is no clock yet: [`time`] is 0 (and stores 0 when given a place) and [`clock`] is -1.
+[`gmtime`], [`localtime`] (UTC) and [`mktime`] work in integers only.  A [`time_t`] is a `long`, 32
+bits: [`gmtime`] and [`localtime`] give the same fields for every one, from 1901-12-13 20:45:52 to
+2038-01-19 03:14:07, and [`mktime`] gives the time back (`#!case TestLibc65TimeGmtime`).
+[`mktime`] brings fields outside their ranges into them and sets `tm_wday` and `tm_yday`
+(`#!case TestLibc65TimeMktimeNormalise`).
 
 ## Floating point
+
+<!-- tests TestLibc65SoftFloatArithmetic TestLibc65SoftFloatConversions TestLibc65SoftFloatDouble
+TestLibc65SoftFloatOperators -->
 
 Neither processor has floating point instructions.  The compiler turns `float` and `double`
 arithmetic, comparisons and conversions into calls of the soft float routines:
@@ -118,6 +207,9 @@ SoftFloatToInt    ...Unsigned  ...LongLong  ...UnsignedLongLong	(towards zero)
 SoftFloatToDouble  SoftDoubleToFloat  SoftFloatSqrt  SoftDoubleSqrt
 ```
 
+Where each routine's operands and result are is on
+[Runtime Routines](reference/runtime.md#floating-point).
+
 - Rounding is to nearest, ties to even, with subnormals, infinities and NaNs.
 - NaNs behave as SSE's (and so MSVC's) do: an invalid operation gives the default NaN
   (`0xFFC00000` for a float), a NaN operand comes back quietened, and converting a NaN or an out of
@@ -126,13 +218,25 @@ SoftFloatToDouble  SoftDoubleToFloat  SoftFloatSqrt  SoftDoubleSqrt
 - Constant expressions are worked out by the compiler as the processor would, each float result
   rounded to float.
 
+So `-7.9f` converts to -7, the `long` 16777217 to the `float` 16777216, `4000000000.0f` to an
+`unsigned long` exactly, and a `double` too large for a `float` to infinity, whose difference from
+itself is a NaN equal to nothing (`#!case TestLibc65SoftFloatOperators`).
+
 `softfloat.cpp` was checked bit for bit against SSE on millions of values, and each processor's
-assembly against `softfloat.cpp`.  On the 65C64 the assembly takes 25 to 220 cycles a call for
-normal operands, 20 to 96 times faster than the compiled C++.  On the W65C816 the compiler calls
-`softfloatW65C816.asm`'s *frame operand* entries: the operands stay in the caller's frame and their
-places are passed in X and Y, so nothing is pushed or removed.
+assembly against `softfloat.cpp`.  TestLibc65 checks every routine of each processor's assembly
+against `softfloat.cpp` compiled on the host, bit for bit: every pair of special values (zeros,
+infinities, quiet and signalling NaNs, subnormals, the limits and values round the integer limits),
+and 3000 random operands a routine (`#!case TestLibc65SoftFloatArithmetic`,
+`#!case TestLibc65SoftFloatConversions`, `#!case TestLibc65SoftFloatDouble`).
+
+On the 65C64 the assembly takes 25 to 220 cycles a call for normal operands, 20 to 96 times
+faster than the compiled C++.  On the W65C816 the compiler calls `softfloatW65C816.asm`'s *frame
+operand* entries: the operands stay in the caller's frame and their places are passed in X and Y, so
+nothing is pushed or removed.
 
 ## The maths library
+
+<!-- tests TestLibc65SoftFloatMath -->
 
 `math.h` has [`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`fmod`], [`ldexp`], [`frexp`] and [`modf`]
 (exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and [`atan2`],
@@ -143,7 +247,14 @@ Checked against glibc's `long double` functions on a million arguments each, eve
 within 1 ulp, and correctly rounded for all but 0.02% to 3.5% of arguments ([`sin`], [`cos`] and [`tan`]
 are the 3%).  The constants were worked out exactly with Python integers and fractions, not copied.
 
+On the W65C816 the exact functions and [`sqrt`], with their `f` and `l` forms, are
+`softfloatW65C816.asm`'s.  On both processors they give `math.cpp`'s results bit for bit, and a
+`float` one ([`floorf`], [`fmodf`] ...) is its `double` function's result rounded to `float`
+(`#!case TestLibc65SoftFloatMath`).
+
 ## Testing
 
 `HCP65/Tests/TestLibc65` compiles Libc65's tests for each processor and runs them on the emulators:
-the string, conversion, [`printf`], time and soft float functions against the same calls natively.
+the string, `ctype.h`, conversion, allocation, input and output, signal, time, soft float and exact
+maths functions, against the C standard's answers or the same calls natively.  TestCppCompilerLib
+checks the W65C816 string assembly's entries.
