@@ -1,0 +1,57 @@
+//<utility>: moving and forwarding a value, std::declval and std::swap.  [utility]
+//
+//Header only.  std::pair, std::make_pair, std::exchange, the rel_ops operators and std::integer_sequence aren't here.
+#ifndef __LIBC65_UTILITY__
+#define __LIBC65_UTILITY__
+#include <stddef.h>
+#include <type_traits>
+
+
+namespace std
+{
+	//[forward]: forward<T>(t) is t as T was deduced, an lvalue or an rvalue; move(t) is t as an rvalue; move_if_noexcept
+	//is t as an rvalue unless moving it may throw and copying it can be done instead.
+	template<class T> constexpr T&& forward(typename remove_reference<T>::type& t) noexcept
+	{
+		return static_cast<T&&>(t);
+	}
+	template<class T> constexpr T&& forward(typename remove_reference<T>::type&& t) noexcept
+	{
+		static_assert(!is_lvalue_reference<T>::value, "An rvalue can't be forwarded as an lvalue");
+		return static_cast<T&&>(t);
+	}
+	template<class T> constexpr typename remove_reference<T>::type&& move(T&& t) noexcept
+	{
+		return static_cast<typename remove_reference<T>::type&&>(t);
+	}
+	template<class T> constexpr typename conditional<!is_nothrow_move_constructible<T>::value && is_copy_constructible<T>::value, const T&, T&&>::type move_if_noexcept(T& x) noexcept
+	{
+		return std::move(x);
+	}
+
+
+	//[declval]: a value of T where nothing is evaluated; never defined.
+	template<class T> typename add_rvalue_reference<T>::type declval(void) noexcept;
+
+
+	//[utility.swap]
+	template<class T> void swap(T& a, T& b) noexcept(is_nothrow_move_constructible<T>::value && is_nothrow_move_assignable<T>::value)
+	{
+		T	t(std::move(a));
+
+		a = std::move(b);
+		b = std::move(t);
+	}
+	template<class T, size_t N> void swap(T (&a)[N], T (&b)[N]) noexcept(noexcept(swap(*a, *b)))
+	{
+		size_t	i;
+
+		for (i = 0; i < N; i++)
+		{
+			swap(a[i], b[i]);
+		}
+	}
+}
+
+
+#endif // __LIBC65_UTILITY__

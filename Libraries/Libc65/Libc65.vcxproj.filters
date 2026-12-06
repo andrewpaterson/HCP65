@@ -200,6 +200,9 @@
     <ClInclude Include="type_traits">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="utility">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="atomic">
       <Filter>Header Files</Filter>
     </ClInclude>

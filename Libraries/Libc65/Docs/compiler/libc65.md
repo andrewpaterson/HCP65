@@ -36,8 +36,9 @@ TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange -->
 | `host.h` | Files by handle and path: the host computer's file system from a program running on an emulator, or the SD card's under the HCP65 kernal. |
 
 Its C++ headers are the language support library's, from `<cstddef>`, `<limits>` and `<new>` to
-`<exception>`, `<typeinfo>`, `<type_traits>` and `<atomic>`: [Language Support
-Library](reference/library.md) says what each has.  There is no other C++ standard library.
+`<exception>`, `<typeinfo>`, `<type_traits>` and `<atomic>`, and `<utility>`'s `std::move`,
+`std::forward`, `std::declval` and `std::swap`: [Language Support Library](reference/library.md)
+says what each has.  There is no other C++ standard library.
 
 The string functions are C's: the comparisons compare bytes as `unsigned char`, [`memset`] and
 [`memchr`] take their value as an `unsigned char`, [`strncpy`] pads with zeros to its count and

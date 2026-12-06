@@ -22,7 +22,7 @@ static const char*	gaszFreestandingAtomic[] = { "atomic.asm", NULL };
 
 
 //The headers of a freestanding C++14 implementation ([compliance] Table 16; CppCompilerLib's Cpp14CompliancePlan.txt
-//D1), a program or more each.
+//D1), a program or more each, and <utility>, which isn't one of them but is header only too.
 static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 {
 	{ "cstddef.cpp",								511,	gaszFreestandingNone, false },
@@ -31,6 +31,7 @@ static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 	{ "cstdlib.cpp",								255,	gaszFreestandingStdlib, true },
 	{ "initializer_list.cpp",						63,		gaszFreestandingNone, false },
 	{ "type_traits.cpp",							32767,	gaszFreestandingNone, false },
+	{ "utility.cpp",								255,	gaszFreestandingNone, false },
 	{ "atomic.cpp",									4095,	gaszFreestandingAtomic, false },
 	{ "limits.cpp",									32767,	gaszFreestandingFloat, false },
 	{ "cstdint.cpp",								255,	gaszFreestandingNone, false },
