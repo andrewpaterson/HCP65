@@ -87,6 +87,7 @@
     <ClCompile Include="TestLibc65Stdarg.cpp" />
     <ClCompile Include="TestLibc65Limits.cpp" />
     <ClCompile Include="TestLibc65Freestanding.cpp" />
+    <ClCompile Include="TestLibc65Reentrant.cpp" />
     <ClCompile Include="TestLibc65Exception.cpp" />
     <ClCompile Include="TestLibc65Stdio.cpp" />
     <ClCompile Include="TestLibc65SoftFloat.cpp" />

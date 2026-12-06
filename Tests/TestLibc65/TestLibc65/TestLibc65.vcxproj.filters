@@ -37,6 +37,9 @@
     <ClCompile Include="TestLibc65Freestanding.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestLibc65Reentrant.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestLibc65Exception.cpp">
       <Filter>Source</Filter>
     </ClCompile>

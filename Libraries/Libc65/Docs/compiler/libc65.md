@@ -269,6 +269,41 @@ On the W65C816 the exact functions and [`sqrt`], with their `f` and `l` forms, a
 `float` one ([`floorf`], [`fmodf`] ...) is its `double` function's result rounded to `float`
 (`#!case TestLibc65SoftFloatMath`).
 
+## Reentrancy
+
+<!-- tests TestLibc65ReentrantInterrupts -->
+
+A function may be reentered, called by an interrupt handler while the program is in it, if it
+keeps nothing in memory of its own between calls and doesn't change its own code.  C++14 leaves
+which library functions may be to the implementation ([reentrancy]).  In Libc65 these may:
+
+| Header | Reentrant |
+|---|---|
+| `string.h`, `memory.h` | Every function on the 65C64.  On the W65C816 every function but [`memcpy`], [`memmove`] and [`memset`] and their 32 forms, which write their banks into their own `mvn` and `mvp`. |
+| `ctype.h`, `math.h` | Every function. |
+| `stdlib.h` | [`abs`], [`div`] and their `long` and `long long` forms; [`qsort`] and [`bsearch`] when the compare function is; [`strtol`], [`strtod`], [`atoi`] and the other conversions, but for [`errno`], which they set when a number is out of range. |
+| `stdio.h` | [`sprintf`], [`snprintf`], [`vsprintf`] and [`vsnprintf`]. |
+| `<atomic>` | Every operation. |
+| The runtime | The soft float routines and the compiler's runtime routines, so `float` and `double` arithmetic and, on the W65C816, multiplying, dividing and shifting. |
+
+These aren't: [`malloc`], [`free`], [`calloc`], [`realloc`] and their 32 forms, so `new` and
+`delete` too; [`rand`] and [`srand`]; [`atexit`], [`exit`] and the other ways of ending a
+program; every function of a `FILE`, so [`printf`] and the console's, and `host.h`'s; [`gmtime`],
+[`localtime`] and [`mktime`], which share one `struct tm`; [`signal`] and [`raise`]; and throwing
+and catching an exception.  A program may call them from a handler only when it knows the code
+the handler interrupts isn't in any of them.
+
+A handler written in assembly calls a reentrant function as [Calling
+Conventions](reference/calling.md#interrupts) says, saving what a call may change.  On the
+W65C816 the runtime routines work in their caller's direct page, so a handler that calls one
+itself, not through a C++ function, first points D at a frame of its own.  The test's handlers
+run a C++ function that calls many of them, `sprintf`, `strtol`, `strlen`, `strchr`, `strcpy`,
+`memcmp`, `toupper`, `div`, `abs`, `qsort`, `float` and `double` arithmetic, and `long`
+multiplying and dividing, and checks each answer, while the program calls them all again and again
+and checks its own; the interrupt line is raised again a few instructions after each handler
+returns, over a thousand times, and neither is ever wrong on either processor
+`#!case TestLibc65ReentrantInterrupts`.
+
 ## Testing
 
 `HCP65/Tests/TestLibc65` compiles Libc65's tests for each processor and runs them on the emulators:
