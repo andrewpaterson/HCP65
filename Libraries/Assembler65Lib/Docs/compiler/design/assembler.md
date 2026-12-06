@@ -4,15 +4,15 @@ Assembler65Lib holds the assemblers of both processors, the one object format th
 links them and the files a link is made into.  What their source looks like and what they do is described for
 users in [Assembler](../../65c64/assembler.md), [Objects and Linking](../../65c64/linking.md),
 [W65C816 Assembler](../assembler-w65c816.md) and [Linker and Outputs](../linker.md); this page is for a programmer
-who will change them: how they are built, why, and what the user ruled.
+who will change them: how they are built, why, and what I ruled.
 
 Three files beside the code hold the rules, one line each, and are still worked from:
 
-- [`Assembler65Lib/Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it, with the user's
-  rulings of 2026-10-23 and after (memory in square brackets, suffixes, round brackets, the program counter C,
+- [`Assembler65Lib/Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it, with my rulings of
+  2026-10-23 and after (memory in square brackets, suffixes, round brackets, the program counter C,
   widths in bits), and the section "Objects and linking": sections, relocations, COMDAT, removing unused sections,
   lazy loading and the files.
-- [`Assembler65Lib/AssemblerW65C816Syntax.txt`]: the W65C816 assembler's, with the user's rulings of 2026-10-25.
+- [`Assembler65Lib/AssemblerW65C816Syntax.txt`]: the W65C816 assembler's, with my rulings of 2026-10-25.
 - [`Assembler65Lib/W65C816Names.txt`]: the plan that named everything W65C816-specific W65C816, with its two open
   items.
 
@@ -50,17 +50,16 @@ How the two callers set the linker:
 
 The linker came from the C++ compiler's needs.  Before 2026-10-23 the 65C64 generator joined every unit's text
 itself, with a prefix per unit to keep their labels apart, shared text it had already emitted, and joined the start
-up on at the end.  The user asked for a linker to replace that, in Assembler65Lib, and the generator then wrote one
-object per unit; the W65C816's assemblers wrote the same objects from 2026-10-25.
+up on at the end.  I asked for a linker to replace that, in Assembler65Lib, and the generator then wrote one object per
+unit; the W65C816's assemblers wrote the same objects from 2026-10-25.
 
 ## The assemblers
 
 ### One base, two processors
 
-The user asked for the assembler on 2026-10-23, with CppParserLib's structure (now CppCompilerLib) as the model:
+I asked for the assembler on 2026-10-23, with CppParserLib's structure (now CppCompilerLib) as the model:
 a tokeniser, then a parser that writes as it goes.  It was the 65C64's only.  When the W65C816 back end needed one,
-the user chose the same style for it (2026-10-25), so what isn't an instruction moved into a base class both
-extend:
+I chose the same style for it (2026-10-25), so what isn't an instruction moved into a base class both extend:
 
 | Class | Does |
 |---|---|
@@ -79,7 +78,7 @@ A processor's assembler provides [`CAsm65BaseAssembler::Instruction`], [`CAsm65B
 W65C816) and [`CAsm65BaseAssembler::DebugProcessor`], and may add [`CAsm65BaseAssembler::ProcessorDirective`] and
 [`CAsm65BaseAssembler::SectionStarted`] (the W65C816 forgets its widths and `.relax` there).
 
-Names follow the user's rule of 2026-10-31: what is one processor's has its name in it ([`CAsm65C64Assembler`],
+Names follow my rule of 2026-10-31: what is one processor's has its name in it ([`CAsm65C64Assembler`],
 `Asm65C64Operands.cpp`, [`CAsmW65C816Assembler`], `AsmW65C816Instructions.cpp`) and what the family shares is plain
 `Asm65`.  The `65C64` and `W65C816` spellings followed on 2026-11-13; [`Assembler65Lib/W65C816Names.txt`] is that
 rename.  The `CAsm65` prefix itself keeps the assembler's classes apart from MicroprocessorLib's ([`C65C64`] and the
@@ -132,8 +131,8 @@ used here".  `Label >> 16` and `Label & $FFFF` are kept as a form of the address
 W65C816's banks.
 
 The program counter C is never a value: a value counts it separately (`iProgramCounter`), so `C - 2` is an offset
-and can only be a branch target.  The user ruled that C is the processor's real program counter and "never assemble
-C as a value computed at assembly time, that will make relocatable code confusing" (2026-10-23).
+and can only be a branch target.  I ruled that C is the processor's real program counter and "never assemble C as a
+value computed at assembly time, that will make relocatable code confusing" (2026-10-23).
 
 [`CAsm65BaseAssembler::RecordRelocation`] writes a relocation for each field the linker must fill:
 
@@ -143,8 +142,8 @@ C as a value computed at assembly time, that will make relocatable code confusin
   subtracts the field's own address.
 - A name used in a pass and never defined becomes an external after it ([`CAsm65BaseAssembler::MarkExternals`]);
   `.extern` is optional.  That needs another pass, as an external is always assembled at 32 bits.
-- An address the linker places is 32 bits wide unless written `:16` (the user, 2026-10-23); the linker checks a
-  narrower field holds it.  A branch to another section or object is a 32 bit relative field; one in its own
+- An address the linker places is 32 bits wide unless written `:16` (2026-10-23); the linker checks a narrower field
+  holds it.  A branch to another section or object is a 32 bit relative field; one in its own
   section is an ordinary offset.
 
 The W65C816's own: a label not yet defined in `[Label]` is absolute, relocated *in bank* (the linker's error if the
@@ -167,8 +166,8 @@ A [`CAsm65Object`] is one assembled unit:
 - **Source lines and fingerprints** (`.line`, `.fingerprint`), and **debug records** ([`CAsm65DebugRecords`]) at
   places in its sections.
 
-The user ruled the file format on 2026-10-23: an object is a BaseLib chunk file, with chunks Header, Sections,
-Symbols, Relocations and Sources, then the debug records' own chunks; a library is a pack file holding "Library"
+I ruled the file format on 2026-10-23: an object is a BaseLib chunk file, with chunks Header, Sections, Symbols,
+Relocations and Sources, then the debug records' own chunks; a library is a pack file holding "Library"
 (its name and how many objects) and each object's chunk file as "Objects/0", "Objects/1" and so on
 ([`CAsm65Object::Write`], [`CAsm65Library::Write`]).  The header is a magic name and a version, and reading wants
 that version exactly (`ASM65_OBJECT_VERSION`, 6 since the debug records): nothing older is read, as every build
@@ -205,7 +204,7 @@ needs; objects added directly are always linked.
 The linker's addresses are 32 bits: a section ending past `$FFFFFFFF` is an error.  That covers both processors,
 the W65C816's 24 bit addresses and the 65C64's 32 bit absolute addresses.  `.org` is only for absolute mode
 ([`CAsm65BaseAssembler::Assemble`]); an object places nothing itself, and `.section name, at address` is how one
-asks for an address (the W65C816's vectors and their stubs).  The user ruled both on 2026-10-23.
+asks for an address (the W65C816's vectors and their stubs).  I ruled both on 2026-10-23.
 
 ### Placing sections
 
@@ -216,8 +215,8 @@ the output: a start up or a loader clears it from `__bss_start` to `__bss_end`.
 
 With a bank size ([`CAsm65Linker::SetBankSize`], the W65C816's `$10000`) a section no bigger than a bank is moved
 to the next bank rather than cross the end of one, code bigger than a bank is an error (the program counter wraps
-in its bank), and only a section with an address may be in bank 0: the user ruled on 2026-10-25 that bank 0 is the
-stack and the direct page, with the vectors and their `jml` stubs.
+in its bank), and only a section with an address may be in bank 0: I ruled on 2026-10-25 that bank 0 is the stack and
+the direct page, with the vectors and their `jml` stubs.
 
 ### Removing unused sections
 
@@ -228,8 +227,8 @@ fini sections that aren't associated with another, and the sections defining the
 section's relocations mark what they reach; an associated section is used when its partner is.  A global's init
 and fini entries are associated with its data, so a global nothing uses isn't constructed.
 
-The user asked for it on 2026-10-23, warning that "a lot of global data is going to look like it is used when it
-isn't".  Two things follow from marking before pulling libraries: a library object is linked only for a name a
+I asked for it on 2026-10-23, warning that "a lot of global data is going to look like it is used when it isn't".  Two
+things follow from marking before pulling libraries: a library object is linked only for a name a
 *used* section needs, and a name only removed sections need isn't missing.
 
 [`CAsm65Linker::ForbidObject`] makes any used section that uses what a named object defines an error naming the
@@ -257,12 +256,12 @@ a kernal driver.
 ### Lazy loading
 
 For a target with less memory than code, [`CAsm65Linker::SetLazy`] (2026-10-23) makes each placed text section a
-*unit* on a drive, loaded the first time it is called and never unloaded: the user ruled "Dont drop units, once
-loaded the code stays loaded".  Everything outside a unit refers to it through a resident trampoline,
+*unit* on a drive, loaded the first time it is called and never unloaded: I ruled "Dont drop units, once loaded the code
+stays loaded".  Everything outside a unit refers to it through a resident trampoline,
 `jmp [slot]`, whose slot first points at `R_LazyLoad`, a loader the linker writes in 65C64 assembly and assembles
 itself ([`Assembler65Lib/Asm65LinkerLazy.cpp`]).  A field loaded with a unit must be a plain 32 bit value.  The
-drive is the simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, which the user chose to start from
-(the one the FAT32 tests use).  [`CCPP65Builder::SetLazy`] builds a C++ program this way.
+drive is the simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, which I chose to start from (the one
+the FAT32 tests use).  [`CCPP65Builder::SetLazy`] builds a C++ program this way.
 
 ## Outputs
 
@@ -323,27 +322,26 @@ every `asm` block on the site's 65C64 pages.
 
 ## Decisions
 
-- The assembler: CppParserLib's structure, the 65C64 only at first, a working assembler not a skeleton (the user,
-  2026-10-23).  Its syntax was approved by the user the same day, ruling by ruling; they are in
-  [`Assembler65Lib/Assembler65C64Syntax.txt`] and not repeated here.
-- The W65C816 assembler in the 65C64 assembler's style, writing the same objects for the same linker (the user,
-  2026-10-25, `W65C816.txt` question 4); its rulings in [`Assembler65Lib/AssemblerW65C816Syntax.txt`].  So one base
+- The assembler: CppParserLib's structure, the 65C64 only at first, a working assembler not a skeleton (2026-10-23).
+  Its syntax was approved by me the same day, ruling by ruling; they are in [`Assembler65Lib/Assembler65C64Syntax.txt`]
+  and not repeated here.
+- The W65C816 assembler in the 65C64 assembler's style, writing the same objects for the same linker (2026-10-25,
+  `W65C816.txt` question 4); its rulings in [`Assembler65Lib/AssemblerW65C816Syntax.txt`].  So one base
   class has everything but the instructions.
-- A processor's name in everything that is only that processor's; plain `Asm65` for what both share (the user,
-  2026-10-31; the W65C816 spelling from 2026-11-13).
-- C is the real program counter and never a value (the user, 2026-10-23), so nothing relocatable is fixed at
-  assembly time.
+- A processor's name in everything that is only that processor's; plain `Asm65` for what both share (2026-10-31; the
+  W65C816 spelling from 2026-11-13).
+- C is the real program counter and never a value (2026-10-23), so nothing relocatable is fixed at assembly time.
 - The linker in Assembler65Lib; addresses it places assembled at 32 bits with `:16` the opt-in, range checked by
   the linker; `.org` for absolute mode only; an object a chunk file of sections, symbols and relocations, a library
-  a pack file of objects (the user, 2026-10-23).
-- Unused sections removed, with the caution that much global data will look used (the user, 2026-10-23); libraries
-  pulled only for used sections.
-- Lazy units are never dropped once loaded (the user, 2026-10-23), tested on a simulated drive first.
-- Bank 0 holds only the stack, the direct page, the vectors and their stubs (the user, 2026-10-25): only sections
-  with an address go there.
+  a pack file of objects (2026-10-23).
+- Unused sections removed, with the caution that much global data will look used (2026-10-23); libraries pulled only for
+  used sections.
+- Lazy units are never dropped once loaded (2026-10-23), tested on a simulated drive first.
+- Bank 0 holds only the stack, the direct page, the vectors and their stubs (2026-10-25): only sections with an address
+  go there.
 - The source read a line at a time, so an assembly is never all in memory (2026-10-31).
 - No debug records in an object compiled for the HCP65: 14.7 KB of kernal (2026-11-23).
-- My choices of 2026-10-23, never ratified by the user and kept since: implicit externals; a section's kind from its
+- Claude's choices of 2026-10-23, never ratified by me and kept since: implicit externals; a section's kind from its
   name; the `comdat` syntax; bss writes no bytes, so a start up clears it; one shared stub for every missing name.
   A label before `.section` was first bound in the new section, as with `.org`; since 2026-11-16 it binds in the
   one it was written in (the vtable bug above).
@@ -351,10 +349,10 @@ every `asm` block on the site's 65C64 pages.
 ## Not done
 
 - The 65C64 assembler's mnemonic table is its own, not shared with MicroprocessorLib's [`C65C64InstructionFactory`]
-  (noted 2026-10-23, left for the user).
+  (noted 2026-10-23, left for me).
 - Lazy loading is the 65C64's only (its loader is 65C64 code) and has only the simulator's drive: the storage, RAM
   sizes and operating system it would run under were never decided.
 - Objects and libraries aren't kept between builds: every build compiles and assembles every unit again.
-- Not ruled by the user: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket
-  group of one operand being an error (my reading).
+- Not ruled by me: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket group of
+  one operand being an error (Claude's reading).
 - [`Assembler65Lib/W65C816Names.txt`]'s two open items.

@@ -39,8 +39,8 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
 
 2. Y1 is still the 100MHz part: the processor clock is meant to be 25MHz
 
-   100MHz / 3 gives each processor a 33.3MHz clock.  The user found 33MHz too fast and runs the main processor at
-   25MHz, as the HCP65 emulator and the website docs say, but the schematic still has the XLH735100 (100MHz) for Y1.
+   100MHz / 3 gives each processor a 33.3MHz clock.  I found 33MHz too fast and run the main processor at 25MHz, as the
+   HCP65 emulator and the website docs say, but the schematic still has the XLH735100 (100MHz) for Y1.
    For 25MHz Y1 should be 75MHz.
 
    Fix: change Y1 to a 75MHz oscillator (an XLH735 at 75.000000MHz, same footprint).  At 25MHz the cycle is 40ns, so

@@ -1,7 +1,7 @@
 HCP65 Kernal Mode - schematic faults
 ====================================
 
-What the board is meant to do (the user, 2026-11-20): an interrupt's vector
+What the board is meant to do (2026-11-20): an interrupt's vector
 pull (~VP low) puts the processor board in kernel mode only at the vector
 access, so all of the interrupt's stack work is done in user space, on the
 process's own stack in its own bank 0; RTI takes it back out of kernel mode

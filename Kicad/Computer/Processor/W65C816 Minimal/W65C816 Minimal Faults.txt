@@ -41,18 +41,18 @@ inside the read data hold time) apply here too, as this board's bank capture is 
 
    While Bank Latch is high, IC5 (74VHCT573) is transparent and IC20 (74CBT3244) is on, so D0-D3_65 -> IC5 D -> Q ->
    RN2 (220 ohm) -> BA0-3 -> IC20 -> D0-D3_65 is a closed, non-inverting loop.
-   The design intent (the user's): IC20 lets the bank byte out onto BA as soon as the W65C816 puts it on its data
-   pins, and IC5 latches it at the end of Bank Latch (~PHI2, delayed).  For the few ns after a bank change, until
+   The design intent (mine): IC20 lets the bank byte out onto BA as soon as the W65C816 puts it on its data pins, and
+   IC5 latches it at the end of Bank Latch (~PHI2, delayed).  For the few ns after a bank change, until
    IC5 follows, the W65C816 drives each changed bit through IC20 (a few ohms) against IC5's old output behind RN2's
    220 ohm, and has to win.  IC5's D inputs are on the W65C816's own pins, so what matters is how far those pins are
    pulled back.
 
    With an output resistance of about 50 ohm the W65C816's pin loses only about 18% of the swing (about 4.3V for a
    high at 5.3V), well past IC5's 2.0V threshold, and the bits change within a gate delay.  Only by the datasheet's
-   minimum output current (0.7mA at VDD - 0.4V, roughly 570 ohm) would it lose, and the user has found the
-   W65C816's datasheet very conservative.  Each changed bit still draws a spike of up to about 20mA for those few ns.
+   minimum output current (0.7mA at VDD - 0.4V, roughly 570 ohm) would it lose, and I have found the W65C816's datasheet
+   very conservative.  Each changed bit still draws a spike of up to about 20mA for those few ns.
 
-   Effect: none.  The user confirms the W65C816 drives fairly hard, so it wins cleanly.
+   Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.
 
 3. R/~W is pulled up to the 3.3V rail (R4)
 

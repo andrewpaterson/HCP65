@@ -85,8 +85,8 @@ the board is disabled it makes no frames and the voice is silent.
 
 The host's sound is a native sound factory: waveOut on Windows ([`CWinWaveoutSoundFactory`]), and on Linux
 PulseAudio's simple API, which PulseAudioLib loads at run time (`dlopen` of `libpulse-simple.so.0`), so the
-emulator builds and runs without PulseAudio's development files (the user's choices, 2026-10-31).  The reference
-build has no sound factory, and so no mixer.
+emulator builds and runs without PulseAudio's development files (my choices, 2026-10-31).  The reference build has no
+sound factory, and so no mixer.
 
 The emulator runs at the board's 25MHz ([`CHCP65::GetClockRate`]) in real time.  On 2026-10-31 it played Space
 Debris through modplay at that clock on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at
@@ -167,12 +167,12 @@ calls.
 ## Decisions
 
 - Two Visual Studio projects in a solution of their own (`HCP65Emulator.sln`), the app HCP65Emulator built as
-  WindowInputTester is and the machine a library, HCP65Lib (the user, 2026-10-31).  The memory and device map are
-  the KiCad schematics' (the user, 2026-10-31).
+  WindowInputTester is and the machine a library, HCP65Lib (2026-10-31).  The memory and device map are the KiCad
+  schematics' (2026-10-31).
 - The emulator runs at the real clock, 25MHz, and stays there although the small mainboard being built runs at
-  about 12.5MHz (the user, 2026-10-31 and 2026-11-05).
+  about 12.5MHz (2026-10-31 and 2026-11-05).
 - A Linux build beside the Windows one, with X11, and host sound by waveOut on Windows and PulseAudio's simple API
-  loaded at run time on Linux (the user's choices, 2026-10-31).
+  loaded at run time on Linux (my choices, 2026-10-31).
 - The HCP65 runs on a thread of its own, so it keeps running under modal dialogs; the mixer plays on its own thread
   for the same reason.
 - `HCP65EmulatorRef` for the IDE's checks, as `HCP65IDERef` is the IDE.
@@ -190,8 +190,8 @@ calls.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
 - Only one processor: the Full Mainboard is refused ([The Hardware](hardware.md#not-done)).
-- The Windows build is built by the user in Visual Studio; it isn't built or run on this Linux machine.
-  `HCP65EmulatorRef` has no Visual Studio project, which the IDE's debugger checks on Windows would need.
+- The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
+  has no Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's

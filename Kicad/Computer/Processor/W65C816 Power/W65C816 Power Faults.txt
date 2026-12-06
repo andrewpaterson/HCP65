@@ -9,12 +9,12 @@ rule is met.  The unconnected bypass pin is optional.
 
 The W65C816 is overclocked on purpose: it reaches about 40MHz at about 5.3V.  The main processor runs at 25MHz
 (Triple MPU Clock Generator) and the coprocessors at 40MHz (Coprocessor Clock), which makes faults 1 and 3 definite.
-The user has measured the overclocked W65C816 drawing from under 40mA to 160mA.
+I have measured the overclocked W65C816 drawing from under 40mA to 160mA.
 
 1. IC1 can't supply the overclocked W65C816's peak current
 
-   Measured by the user, the overclocked W65C816 draws from under 40mA to 160mA, without getting noticeably warm
-   itself.  The heat is in IC1 instead, which drops the rest of the 12V: it is a SOT23-5 with RthJA 255 C/W and an
+   Measured by me, the overclocked W65C816 draws from under 40mA to 160mA, without getting noticeably warm itself.  The
+   heat is in IC1 instead, which drops the rest of the 12V: it is a SOT23-5 with RthJA 255 C/W and an
    output current limit of 150mA (ST datasheet).
    - At 40mA: (12 - 5.25) x 0.04 = 0.27W, a rise of about 70 C.  Warm, but within its limit.
    - At 160mA: about 1.1W, far past what the package can dissipate, and over the 150mA limit.
@@ -38,7 +38,7 @@ The user has measured the overclocked W65C816 drawing from under 40mA to 160mA.
 
    Effect: at 25-40MHz the processor runs with less margin than intended, or fails.
 
-   Fix: a pin-compatible 5.25V version of the regulator, which the user expects will work (ST's own LK112 range lists
-   no 5.25V part, so it comes from another range or maker), bearing fault 1's current and heat in mind.  The parts on
+   Fix: a pin-compatible 5.25V version of the regulator, which I expect will work (ST's own LK112 range lists no 5.25V
+   part, so it comes from another range or maker), bearing fault 1's current and heat in mind.  The parts on
    the W65C816's buses are fine at 5.25V: the 74ALVC164245's and 74LVC4245's 5V side, and the 74VHCT573, are rated
    to 5.5V.

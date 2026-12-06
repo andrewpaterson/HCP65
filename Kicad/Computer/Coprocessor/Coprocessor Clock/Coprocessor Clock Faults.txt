@@ -18,8 +18,8 @@ pinouts agree with the datasheets.
    set by CAccess and stays put while it runs, so a read starts as soon as the address is out, and its data has to
    be at the W65C816 before PHI2 falls again 25ns later, less its read data setup time (tDSR).
 
-   Measured by the user (the datasheet is very conservative): the W65C816 puts out its address about 10ns after PHI2
-   falls, and the bank byte about 12ns after.  With the user's figure of under 3ns for a lightly loaded 74LVC4245:
+   Measured by me (the datasheet is very conservative): the W65C816 puts out its address about 10ns after PHI2 falls,
+   and the bank byte about 12ns after.  With my figure of under 3ns for a lightly loaded 74LVC4245:
    - Low address bits: 10ns + 74LVC157 (about 3ns) + 10ns SRAM + 74LVC4245 (under 3ns) = about 26ns.
    - Bank bits (A16-A18, and through the Coprocessor Support's decode the SRAM chip select): 12ns + the CBT3244
      bypass (about 0.25ns) + the same path = about 28-29ns, more if the chip select decode is slower.

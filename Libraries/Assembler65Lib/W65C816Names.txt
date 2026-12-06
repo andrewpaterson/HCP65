@@ -1,7 +1,7 @@
 W65C816 names
 =============
 
-Plan (2026-11-14, approved by the user): the names that still say 816 or 65816 where the
+Plan (2026-11-14, approved by me): the names that still say 816 or 65816 where the
 classes and files say W65C816 (CAsmW65C816Assembler, AsmW65C816*.cpp, FastW65C816.cpp,
 W65C816DebugRegisters.h), outside the compiler's W65C816 back end.  About 860 uses in the
 HCP65 assembler and emulator, MicroprocessorLib, EmulatorDebugLib and the 65 test projects.

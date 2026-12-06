@@ -6,8 +6,8 @@ how the kernal takes and dispatches interrupts, why it is built the way it is, a
 is in [On-board Registers](../registers.md) and [Interrupts from user
 mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [The Kernal](kernal.md).
 
-The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, when the user asked that the SD Card
-Board's end of a block signal by IRQ rather than be polled, and every step of it was built on 2026-11-06.  It is
+The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, when I asked that the SD Card Board's end of
+a block signal by IRQ rather than be polled, and every step of it was built on 2026-11-06.  It is
 folded into this page.
 
 ## What the hardware gives
@@ -67,8 +67,8 @@ interrupts while the vectors are replaced.
 
 ## The dispatch
 
-The dispatch, `_KernalIrqDispatch` in [`Kernal/KernalInterrupts.asm`], is assembly (the user, 2026-11-05), so no
-multiply or divide can creep in from the compiler and it stays small; the handlers it calls are C++.  It reads
+The dispatch, `_KernalIrqDispatch` in [`Kernal/KernalInterrupts.asm`], is assembly (2026-11-05), so no multiply or
+divide can creep in from the compiler and it stays small; the handlers it calls are C++.  It reads
 registers 0 and 2 once and calls the handler of every interrupting slot, then returns.  If a line is still low the
 processor takes the IRQ again after the `RTI`; one pass an IRQ keeps the dispatch short.
 
@@ -104,8 +104,8 @@ the caller's test of its flag and the `wai` isn't missed; the `cli` then lets it
 wakes it too, so a wait can time out: callers loop on their flag and [`KernalTicks`].  [`CKernalDriver::WaitFor`]
 is that loop for drivers, and a kernel call that waits for a board, a key or the vertical blank sleeps in it.
 
-Processes run with interrupts on (the user, 2026-11-05): they start with `P = $30`, so a board interrupts while a
-program runs.  A kernel call starts with I set, because `COP` sets it.
+Processes run with interrupts on (2026-11-05): they start with `P = $30`, so a board interrupts while a program runs.  A
+kernel call starts with I set, because `COP` sets it.
 
 ## The SD Card Board
 
@@ -139,21 +139,21 @@ modplay plays, and checks it was reset and that main memory never saw contention
 The plan's five questions, all settled:
 
 1. Other interrupts during an SD DMA are dispatched if their handlers are trusted and deferred if not, with a
-   main-bus-busy flag the SD driver sets (the user, 2026-11-05).  The recommendation had been to keep them all
-   masked during the DMA; the user chose this.
-2. Processes run with interrupts enabled (the user, 2026-11-05).
-3. A device that interrupts with no handler is reset, a pulse, not held in reset (the user, 2026-11-05).
-4. The dispatch is assembly, the handlers C++ (the user, 2026-11-05).
+   main-bus-busy flag the SD driver sets (2026-11-05).  The recommendation had been to keep them all masked during the
+   DMA; I chose this.
+2. Processes run with interrupts enabled (2026-11-05).
+3. A device that interrupts with no handler is reset, a pulse, not held in reset (2026-11-05).
+4. The dispatch is assembly, the handlers C++ (2026-11-05).
 5. The sound board's handler only signals, and the process sleeps until it does, rather than the kernal refilling
-   the board from the process's buffer.  It was still open when the user asked for the dispatch to be built
+   the board from the process's buffer.  It was still open when I asked for the dispatch to be built
    (2026-11-06: "do 1, 2, 3 and 5"), and was built as the recommendation.
 
 And:
 
-- Every driver quietens its board first, the SD Card Board's handler included (the user, 2026-11-05).
+- Every driver quietens its board first, the SD Card Board's handler included (2026-11-05).
 - A board with the Flags & Interrupt board is quietened by the dispatch itself from its Flags address, so deferring
-  needs no driver code (the user, 2026-11-05).
-- A deferred board is quietened and marked pending, not left interrupting (the user, 2026-11-05).
+  needs no driver code (2026-11-05).
+- A deferred board is quietened and marked pending, not left interrupting (2026-11-05).
 - One pass over the devices an IRQ; nothing spins in the dispatch (2026-11-05).
 
 ## Not done

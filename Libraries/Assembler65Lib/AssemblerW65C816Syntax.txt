@@ -1,7 +1,7 @@
 W65C816 assembler
 =================
 
-Approved by the user (2026-10-25, see the rulings at the end).  The user chose
+Approved by me (2026-10-25, see the rulings at the end).  I chose
 Assembler65Lib's style for the W65C816 assembler (CppCompilerLib/W65C816.txt question 4).
 So: the W65C816's own mnemonics (lda, sta, adc, jsl, rep ...), with
 Assembler65C64Syntax.txt's conventions: upper case registers, lower case flags, memory in
@@ -156,14 +156,14 @@ The rest of the instruction set is the W65C816's mnemonics with these operands: 
 signature byte (brk 0), wdm too.
 
 
-The user's rulings (2026-10-25)
--------------------------------
+My rulings (2026-10-25)
+-----------------------
 
 1.	[D + value] and [S + value], as proposed.
 2.	:24 for long addresses and pointers as proposed.  Far pointers are stored in 32 bits
 	"with the upper 8 bits ignored so as to not swap between 8 and 16 bit mode": a
 	pointer is loaded and stored as two 16 bit words, and [d] / [d],y read only its
-	first 3 bytes.  My choice: the compiler always writes the top byte as 0 (the high
+	first 3 bytes.  Claude's choice: the compiler always writes the top byte as 0 (the high
 	word is the bank and a zero byte, written in one 16 bit store), so == and != compare
 	two words without masking; a pointer made from an integer is masked once.
 3.	rep and sep take flag names and values, as proposed.

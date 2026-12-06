@@ -103,8 +103,8 @@ registers and interrupts on.
 ### Loading an executable
 
 An executable is an Assembler65Lib object ([`CAsm65Object`]) whose sections are all placed, with a `UserStart`
-symbol and, optionally, `UserHeapSize` (what to map at the heap's start before it starts).  The user chose this on
-2026-10-31: the linker's output needed no new format.  [`KernalLoadExecutable`] reads it as a stream: the chunk
+symbol and, optionally, `UserHeapSize` (what to map at the heap's start before it starts).  I chose this on 2026-10-31:
+the linker's output needed no new format.  [`KernalLoadExecutable`] reads it as a stream: the chunk
 file reads through a [`CFatAbstractFile`] over the open file, and [`CAsm65Object::SetSkipSectionBytes`] leaves the
 sections' bytes in the file.  Once the banks are mapped, [`KernalReadToUser`] reads each section straight from the
 card into the process's banks, a bank's worth at a time.  An executable can be much bigger than the kernal's 64KB
@@ -121,8 +121,8 @@ Until 2026-12-02 code and data stopped at `$200000`, where the heap started, and
 `$400000`: 2MB for code and data, where the whole TestBaseLib is about 3MB.  Nothing in the hardware set that: every
 bank of a user mode address goes through the process's page of the remap table.  So the tables moved to the top of a
 process's banks, `$FB`–`$FE` (physically they are still main memory's first four free banks), and code grows up from
-bank 1 with the heap after it, nothing in the way (the user, 2026-12-02, HCP65-IDE's TestBaseLibOnHCP65Plan.txt A1-A3).
-The heap starts at `$200000` for a program smaller than 2MB, as it always did, so no program's heap moved.  Each
+bank 1 with the heap after it, nothing in the way (2026-12-02, HCP65-IDE's TestBaseLibOnHCP65Plan.txt A1-A3).  The heap
+starts at `$200000` for a program smaller than 2MB, as it always did, so no program's heap moved.  Each
 program's link still has its own `Limit` (the programs the kernal loads keep `0x200000`, a check that they haven't
 grown by accident).  The first big program, TestHCP65Lib's Large test (4.9MB), loads in about 179M cycles, 7.2 s at
 25MHz (2026-12-03): the loader reads the card a bank at a time.
@@ -152,7 +152,7 @@ says only that it happened since the last call.  The check took the cheapest cal
 
 A call is `COP n`, the call's number in the instruction's signature byte, with A the address of its arguments on
 the process's stack ([How a call is made](../kernel-calls.md#how-a-call-is-made)).  `BRK` is kept for breakpoints
-(the user, 2026-10-31); the kernal's `BRK` and `ABORT` handlers return at once.
+(2026-10-31); the kernal's `BRK` and `ABORT` handlers return at once.
 
 The `COP` frame is pushed on the process's stack, but by the time the handler runs the board is in kernel mode and
 bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Kernal/Start.asm`]
@@ -209,7 +209,7 @@ four sockets of the first SD Card Board.  Each card is a [`CKernalSDCard`], a [`
 
 The emulated board ([`HCP65Lib/HCP65SDCard.h`]) works as the schematics are meant to; the faults found in them are
 listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.  Emulating the intended board was
-Claude's choice on 2026-10-31; the user hasn't ruled on it.
+Claude's choice on 2026-10-31; I haven't ruled on it.
 
 ### Open files
 
@@ -220,16 +220,16 @@ a slot plus one and names the process that opened it, and [`KernalCloseFiles`] c
 Each open file is a [`CFatFile`] with its cluster's buffer straight after it in one block from the main memory heap
 ([`KernalMainMalloc`]), given to the file with
 [`CFatFile::SetCache`] so the FAT code doesn't allocate it: a 32GB card's clusters are 16KB, a quarter of the
-kernal's 64KB heap (the user, 2026-12-03).  Reads go straight into the process's memory
-([`KernalReadToUser`]); writes come from it a bank at a time.  [`CFatVolume::RemoveDirectory`] is new for the
+kernal's 64KB heap (2026-12-03).  Reads go straight into the process's memory ([`KernalReadToUser`]); writes come from
+it a bank at a time.  [`CFatVolume::RemoveDirectory`] is new for the
 calls, in C++ beside the volume's assembly.
 
 [`CFatFile::Seek`] can't go past a file's end, and C's files can (BaseLib's tests do).  A seek past the end keeps
 the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
 read there reads nothing, and the next write fills the gap with zeros first (TestBaseLibOnHCP65Plan.txt T8).
 
-A process's start directory is its executable's folder (the user, 2026-12-03); the kernal has no current
-directory, only [`KernalProgramPath`]'s answer, and Libc65 keeps the directory and resolves relative paths.
+A process's start directory is its executable's folder (2026-12-03); the kernal has no current directory, only
+[`KernalProgramPath`]'s answer, and Libc65 keeps the directory and resolves relative paths.
 
 The volume's sector cache holds directory and FAT sectors until it is flushed, and nothing flushed it: a file
 written through [`KernalFileWrite`] had its clusters on the card, but its directory entry and FAT chain only in the
@@ -250,8 +250,8 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
   runtime reads them at a fixed address ([`UserLib/UserMathTables.asm`]).
 - Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
   used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
-  [`Kernal/KernalCopier.h`]).  The user's rulings (2026-12-03, `LowBanksPlan.txt`): the heap only, and only once the
-  rest of main memory is used up; through a kernal user program, not the Blitter Board.  So a machine whose programs
+  [`Kernal/KernalCopier.h`]).  My rulings (2026-12-03, `LowBanksPlan.txt`): the heap only, and only once the rest of
+  main memory is used up; through a kernal user program, not the Blitter Board.  So a machine whose programs
   fit pays nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs
   inside the call, as a process run during another's call does: the call's registers are kept, and an interrupt
   while it runs is dispatched below the call on the kernal's stack.
@@ -278,8 +278,8 @@ assembly ([`KernalMainScaledRows`], [`SKernalScaledRows`]): about 9,000 cycles a
 10,000 and 550 in assembly (2026-11-22).
 
 In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles
-as an image and 144,000 as an SFT (2026-11-22), and the user chose to keep the SFT.  With a Graphics Board she is
-drawn scaled and mirrored from an image.
+as an image and 144,000 as an SFT (2026-11-22), and I chose to keep the SFT.  With a Graphics Board she is drawn scaled
+and mirrored from an image.
 
 ## Start-up time
 
@@ -301,26 +301,25 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
 ## Decisions
 
-- The start up in W65C816 assembly, the rest C++ through the project's compiler (the user, 2026-10-31).
-- Kernel calls are `COP n` with the call in the signature byte; `BRK` is kept for breakpoints (the user,
-  2026-10-31).
-- Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (the user, 2026-10-31).
-- Bank 0 holds the stack, the direct page and the vectors and stubs, no code (the user, 2026-10-31).
-- Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (the user, 2026-10-31).
-- Chunk files may be read and written without hashes, so the kernal needs no MD5 (the user, 2026-10-31: "Allow
-  Chunkfiles without hashes").
+- The start up in W65C816 assembly, the rest C++ through the project's compiler (2026-10-31).
+- Kernel calls are `COP n` with the call in the signature byte; `BRK` is kept for breakpoints (2026-10-31).
+- Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31).
+- Bank 0 holds the stack, the direct page and the vectors and stubs, no code (2026-10-31).
+- Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
+- Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles without
+  hashes").
 - The kernal links only the system allocator, not BaseLib's global memory: about 24KB (2026-10-31).
 - No floats in the kernal: a build error since 2026-11-06.  The kernal and the boot loader are built without the
-  maths tables, which the start up program loaded (the user, 2026-11-06).  Since 2026-12-03 the kernal loads them
-  when a program linked with them first asks at its start (the user: "UserStart asks the kernal to load them.";
-  HCP65-IDE's TestBaseLibOnHCP65Plan.txt question 10).  A program that can't have them goes on: it has whatever
+  maths tables, which the start up program loaded (2026-11-06).  Since 2026-12-03 the kernal loads them when a program
+  linked with them first asks at its start (my answer: "UserStart asks the kernal to load them."; HCP65-IDE's
+  TestBaseLibOnHCP65Plan.txt question 10).  A program that can't have them goes on: it has whatever
   memory holds there, as before.
 - A process sees the maths tables at `$FB`–`$FE`, its code and data go anywhere below them, and its heap starts at
-  `$20` or after the program if that is higher (the user, 2026-12-02: "user programs can map those banks to
-  `$FB`-`$FE`"; HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).
+  `$20` or after the program if that is higher (2026-12-02: "user programs can map those banks to `$FB`-`$FE`";
+  HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).
 - The Video Board sits at the top of main memory, window 3 (`$C00000`–`$FFFFFF`): private boards get their windows
-  first, from 3 down, and memory boards the rest, window 0 last (the user, 2026-12-03: "the video board should sit at
-  the top of memory (12MB to 16MB); in part because those addresses decode faster on it").  Kernel mode must reach
+  first, from 3 down, and memory boards the rest, window 0 last (2026-12-03: "the video board should sit at the top of
+  memory (12MB to 16MB); in part because those addresses decode faster on it").  Kernel mode must reach
   both halves of a private board's window (the Video Board's pixels and their palette numbers), and it can't reach
   window 0's lower 2MB.  Until then the memory boards came first, so a Video Board and three Memory Boards left the
   Video Board window 0, where its driver couldn't draw, and a memory board in window 0 gave processes banks `$01` to
@@ -329,21 +328,20 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Executables are read straight from the card into the process's banks, not into the kernal's heap (2026-10-31):
   an executable can be bigger than the heap.
 - Process banks aren't cleared; the emulator's fill mode shows memory nothing wrote instead, done by the emulator
-  rather than the W65C816 (the user, 2026-11-06: "Stop zeroing memory on startup").
+  rather than the W65C816 (2026-11-06: "Stop zeroing memory on startup").
 - Every process's bank 0 has a copy of the kernal's vectors, because the vector pull's first byte is read in user
-  mode (the user, 2026-11-20).
+  mode (2026-11-20).
 - The ROM is a boot loader and the kernal is OS.SYS on the card, so the kernal changes without reprogramming the
   flash; the boot loader shares the kernal's start up units (2026-11-16).
 - Drivers other than the SD Card Board's are relocatable modules on the card, named by the board's device ROM, and
   link against an export table (2026-11-06).
 - The kernal tells the emulator by `WDM`, a no-op on a real W65C816, not through a debug board (2026-11-08).
 - Images are flat, in the program's own heap, with kernal handles; SFT blits stay for the console and one-off
-  pictures (planned 2026-11-21, built 2026-11-22).  Maki stays an SFT blit in the Sprites demo (the user,
-  2026-11-22).
+  pictures (planned 2026-11-21, built 2026-11-22).  Maki stays an SFT blit in the Sprites demo (2026-11-22).
 - Stack and NULL canaries in the program's bank 0, checked at every call (planned 2026-11-21, built 2026-11-22).
 - The emulated SD Card Board works as intended, not as drawn (Claude's choice, 2026-10-31; not ruled on).
 - Open files' cluster buffers are in main memory, not the kernal's heap, and a program starts in its executable's
-  folder (the user, 2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+  folder (2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 
 ## Not done
 
@@ -361,12 +359,12 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
 - BaseLib's small FAT units ([`BaseLib/FatCommon.cpp`], [`BaseLib/FatTime.cpp`], [`BaseLib/FatFormat.cpp`],
-  [`BaseLib/FatDebug.cpp`], [`BaseLib/FatAbstractFile.cpp`]) are still compiled C++ in the kernal, about 2KB; the
-  user had asked for all of the FAT code in assembly (2026-10-31).
+  [`BaseLib/FatDebug.cpp`], [`BaseLib/FatAbstractFile.cpp`]) are still compiled C++ in the kernal, about 2KB; I had
+  asked for all of the FAT code in assembly (2026-10-31).
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
 - Processes are nested only; there is no scheduler, and four process IDs.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
-  much of the picture (the user, 2026-12-03); the loader doesn't do it.
+  much of the picture (2026-12-03); the loader doesn't do it.

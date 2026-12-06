@@ -43,7 +43,7 @@ port are Windows only.
 
 ## Decisions
 
-- The tester should look like Logicim, in IntelliJ IDEA's style, with Logicim's components (the user, 2026-10-23).
+- The tester should look like Logicim, in IntelliJ IDEA's style, with Logicim's components (2026-10-23).
   A window of that kind (menus, a toolbar, Subcircuits and Simulations tool windows, a circuit canvas, a status bar
   and Logicim's dialogs) was built for it in October 2026 but isn't in this repository: the tester's window has
   been empty since the tester came into it (2026-11-01).  That user interface is now the LogiCim program's, in the

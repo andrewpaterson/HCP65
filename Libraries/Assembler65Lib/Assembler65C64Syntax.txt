@@ -65,8 +65,8 @@ Expressions are 64 bit and C like, lowest precedence first:
 Round brackets group arithmetic inside a single argument: cpy A, (1 + 2) * 3.
 
 
-Round brackets (the user, 2026-10-23)
--------------------------------------
+Round brackets (2026-10-23)
+---------------------------
 
 Besides arithmetic inside one argument, round brackets group two or more operands
 into one (the left or right side of an instruction), for clarity:
@@ -76,15 +76,15 @@ into one (the left or right side of an instruction), for clarity:
 	stab (A, Y, X, -1), n	gwth Y, (A, -1)
 
 - They are not optional: sep c, n and stp l, e0 are errors.
-- A group of one is an error: sep (c), psh (A).  (My reading of the rules: brackets
-  only group more than one operand.)
+- A group of one is an error: sep (c), psh (A).  (Claude's reading of the rules:
+  brackets only group more than one operand.)
 - Directions are never grouped: vsub W, V, (-1, +1), A, 16 is an error; write
   vsub W, V, -1, +1, A, 16.
 - Block and vector operands are never grouped in brackets.
 
 C is the program counter as the instruction runs: the address of the next
-instruction (the user, 2026-10-23).  C is never assembled as a value, because a
-value fixed at assembly time would make relocatable code confusing (the user).
+instruction (2026-10-23).  C is never assembled as a value, because a
+value fixed at assembly time would make relocatable code confusing (my ruling).
 It is only allowed in branch, bra and brsr targets as C + offset or C - offset,
 which assembles the offset itself: "bra C - 2" branches to itself.  Anywhere else
 (cpy A, C; jmp C; .word C; Count = C - Table; psh C + 4) is an error; use labels
@@ -122,7 +122,7 @@ Only when assembling an object (AssembleObject):
 	.extern name, ...			defined by another object (optional: any name
 								used but not defined is an external)
 
-.org is only allowed in absolute mode (the user, 2026-10-23); .section and the
+.org is only allowed in absolute mode (2026-10-23); .section and the
 binding directives only when assembling an object.
 
 
@@ -139,8 +139,8 @@ One suffix may follow a value or an operand:
 	:16 :32				an address: 16 is an offset (0000:xxxx), 32 absolute
 	[address]:8 ... :64 :s8 ...	cpyx's data width (only cpyx's memory takes one)
 	:s				sign extend the second operand
-Only one suffix is allowed: :s:16, :16:s and :16s are errors (the user,
-2026-10-23).  A negative value sign extends without :s, so cpy A, -32768:16
+Only one suffix is allowed: :s:16, :16:s and :16s are errors
+(2026-10-23).  A negative value sign extends without :s, so cpy A, -32768:16
 loads $FFFF8000 into a 32 bit A.
 
 
@@ -169,7 +169,7 @@ Addresses (the brackets inside are indirection):
 
 Offset (one word) is used when the address is below 0001:0000 unless :32 is given.
 An offset wider than 16 bits (with :16) or an absolute address wider than 32 bits
-keeps only its low bits, with a warning (the user, 2026-10-23).
+keeps only its low bits, with a warning (2026-10-23).
 A negative absolute address down to -$80000000 is 32 bit two's complement, so
 [-4 + V] is V - 4, without a warning.
 
@@ -198,7 +198,7 @@ Instructions
 		A bra or brsr value without a label is a raw byte offset; C + offset is the same.
 	psh  R | (R, R, ...) | P | C | (C, P) | value{:width} | [address]   {, stack}
 		C is always the program counter register.  To push C + 4, push C then
-		add 4 to the value on the stack (the user, 2026-10-23).
+		add 4 to the value on the stack (2026-10-23).
 	pul  R | (R, R, ...) | P | [address]   {, stack}
 	ret  {P} {, S|V|W|Y}		rti {S|V|W|Y}
 	brac bras  flag, target		brasa braso  (flag, c|z|n|v), target
@@ -206,10 +206,10 @@ Instructions
 	nop {1 to 8}
 	sep cep  flag | (flag, flag, ...)	(e, l, f, g, n, v, z, c)
 	wth R, bits|register		wtth (R1, R2), bits|register	(R is A, B, X or Y)
-		Widths are in bits: 8, 16, 32 or 64 (the user, 2026-10-24).  A register
+		Widths are in bits: 8, 16, 32 or 64 (2026-10-24).  A register
 		operand holds bits too, rounded up to the next width.
 	gwth R, Q | gwth R, (Q, -1)		(-1 subtracts one from the width; it is not a
-					direction: the user, 2026-10-23)
+					direction, 2026-10-23)
 	wthx R, bits{:s}
 	brk 0 to 1023
 	stp {wake | (wake, wake, ...)}	wake interrupts l, e0, e1, e2, e3
@@ -241,15 +241,15 @@ Choices (not in the spreadsheet)
   sheet writes "cpy B, V+W"; here it is "cpy B, [V + W]".  The Example VM fetch
   sheet's "[regPC:16]" is "[regPC:16]" (offset memory).
 - Branch operands are target labels, and raw byte offsets are legal without a
-  label (the user, 2026-10-23): "brac z, Loop" and "brac z, -8" both work.
+  label (2026-10-23): "brac z, Loop" and "brac z, -8" both work.
   C is the real program counter and is never assembled as a value; in a
-  target, C + offset is the offset (the user, 2026-10-23).
-  Not ruled on by the user: bra and brsr following the same rule.
+  target, C + offset is the offset (2026-10-23).
+  Not ruled on by me: bra and brsr following the same rule.
 - Signed (sign extend) is a :s suffix on the second operand, or :s16 etc. with
   a width.  A negative constant sign extends without it.
 - An immediate is the narrowest width that holds it; the PDF's 32 bit default is
   not used (same loaded value).  Its comment for $1a2b3c4d5e6f7081 is a typo
-  for the 64 bit value (the user, 2026-10-23).
+  for the 64 bit value (2026-10-23).
 - Registers are upper case and flags lower case, so v (the flag) and V (the
   register) differ.
 - A constant used with memory must be embedded (-8 to 8); there is no memory,
@@ -257,14 +257,14 @@ Choices (not in the spreadsheet)
 - Hardware register instructions (hws, hwg, hwsp, hwcp) are not assembled.
 - add, sub, cmp, shl, shr and cpyx address memory with V, X or Y ([n + V] works, [n + W]
   does not; a pseudo register is a fixed address, so write [n]).  The logical instructions
-  take any register (the user, 2026-10-28).
+  take any register (2026-10-28).
 - Relative offsets do not wrap around the 32 bit address space.
 
 
 Objects and linking
 -------------------
 
-Rulings by the user (2026-10-23): the linker is in Assembler65Lib; an address the
+My rulings (2026-10-23): the linker is in Assembler65Lib; an address the
 linker places is 32 bits with :16 as the opt-in; .org stays for absolute mode only;
 an object file is a ChunkFile with Header, Sections, Symbols and Relocations
 chunks, and a library is a PackFile of objects.
@@ -321,7 +321,7 @@ Placing sections.  ".section name, at address" puts a section at that address; t
 linker places those first and the others flow around them.  With SetBankSize
 ($10000 for the W65C816) a section no bigger than a bank is moved to the next bank
 rather than cross the end of one, a section with an address that crosses one is an
-error, and only sections with an address may be in bank 0 (the user, 2026-10-25: bank 0
+error, and only sections with an address may be in bank 0 (2026-10-25: bank 0
 is the stack and the direct page; the vectors and their jml stubs go there with at).
 
 Removing unused sections.  With SetRemoveUnused(true) the linker only links the
@@ -336,8 +336,8 @@ GetSymbol is false for their symbols.  Give each function and global a section o
 its own for the most to be removed.
 
 Lazy loading.  SetLazy(uiCodeEnd, uiSectorSize, uiFirstSector) makes every placed text
-section a unit loaded from a drive when it is first called, and never freed (the
-user, 2026-10-23: "once loaded the code stays loaded").  Resident sections
+section a unit loaded from a drive when it is first called, and never freed
+(2026-10-23: "once loaded the code stays loaded").  Resident sections
 (".section text.X, resident") and objects added with AddResidentObject stay in the
 core, as do all data, rodata, init and fini sections.  GetLazyImage is the units'
 sectors, to write to the drive from uiFirstSector; NumUnits counts them.
