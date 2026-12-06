@@ -515,6 +515,19 @@ extern "C" void* __Match(const void* pvHandlerTypeInfo) noexcept
 }
 
 
+//Asked of the newest exception in flight by a handler that takes only its own type: a reference to a pointer, or to
+//a pointer to a member, that isn't a reference to const, catch (B*& r).  The conversions __Match makes are a handler
+//of T's or const T&'s only.  [except.handle] 3
+extern "C" void* __MatchExact(const void* pvHandlerTypeInfo) noexcept
+{
+	if (!gsExceptions.psInFlight || (gsExceptions.psInFlight->psType != (const STypeInfo*)pvHandlerTypeInfo))
+	{
+		return NULL;
+	}
+	return ObjectOf(gsExceptions.psInFlight);
+}
+
+
 //A handler has taken the newest exception in flight: it is being handled, until __EndCatch.  Gives the thrown object
 //(for catch (...), which asked __Match nothing).
 extern "C" void* __BeginCatch(void) noexcept
