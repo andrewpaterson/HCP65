@@ -17,11 +17,15 @@ and shifts, and the memory and string functions), and where their arguments and 
 
 <!-- tests TestLibc65CtypeAll TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65StdlibRand
 TestLibc65StdlibQsort TestLibc65StdlibSignal TestLibc65StringFunctions TestLibc65String32
-TestCPP816AssemblyLargeCounts TestLibc65StdioLargeReadWrite -->
+TestCPP816AssemblyLargeCounts TestLibc65StdioLargeReadWrite TestLibc65StdlibSignalNumbers
+TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange -->
 
 | Header | Has |
 |---|---|
 | `stdint.h`, `inttypes.h`, `stddef.h`, `limits.h`, `stdbool.h` | The types and limits for each processor.  The fixed width types are `int` where `int` is that wide ([`int16_t`] on the W65C816, [`int32_t`] on the 65C64; [`int32_t`] is `long` on the W65C816); [`size_t`] is `unsigned int` (16 bits on the W65C816, `SIZE_MAX` 65535) and [`ptrdiff_t`] a pointer wide (`int` on the 65C64, `long` on the W65C816). |
+| `float.h` | The limits of `float` (IEEE single) and `double` (IEEE double); `long double` is `double`.  `FLT_ROUNDS` is 1 (to nearest) and `FLT_EVAL_METHOD` 0 (each operation in its own type). |
+| `iso646.h` | Nothing: `and`, `or`, `not` and the rest are C++ keywords. |
+| `stdalign.h` | `__alignas_is_defined`; `alignas` and `alignof` are C++ keywords. |
 | `stdarg.h` | [`va_list`] and `va_arg`, walking up the stack from the last named parameter. |
 | `string.h`, `memory.h` | The string and memory functions.  On the W65C816 they take 16 bit counts ([`size_t`]), and [`memcpy32`], [`memmove32`], [`memset32`], [`memcmp32`], [`memchr32`] and [`strlen32`] take 32 bit ones. |
 | `stdlib.h`, `malloc.h` | [`malloc`] and [`free`], conversions ([`strtol`], [`strtod`] ...), [`rand`], [`qsort`], [`atexit`], [`exit`].  On the W65C816 [`malloc32`], [`calloc32`] and [`realloc32`] take 32 bit sizes. |
@@ -55,19 +59,25 @@ includes BaseLib's [`BaseLib/PrimitiveTypes.h`] on the W65C816 has overloads of 
 `0` of a `0x` with no digit after it), or the string's start when there is none.  A value out of
 range is `LONG_MAX` or `LONG_MIN` (`ULONG_MAX` for [`strtoul`]), and [`strtoul`] negates a negative
 number as an `unsigned long`, so `-1` is `ULONG_MAX` (`#!case TestLibc65StdlibStrtol`,
-`#!case TestLibc65StdlibStrtoul`).  [`atoi`] and [`atol`] convert in base 10 the same way
+`#!case TestLibc65StdlibStrtoul`).  A value out of range sets [`errno`] to `ERANGE`, from
+[`strtol`], [`strtoul`], [`strtoll`] and [`strtoull`] alike; one in range leaves it as it was
+(`#!case TestLibc65StdlibStrtolRange`).  [`atoi`] and [`atol`] convert in base 10 the same way
 (`#!case TestLibc65StdlibAllocation`).
 
 [`rand`] is the C standard's example generator, with 32 bits of state on both processors; its seed
 is 1 until [`srand`] sets another, and `RAND_MAX` is 32767 (`#!case TestLibc65StdlibRand`).
 [`qsort`] sorts elements of any size by the comparison it is given, and leaves an array of none or
-one as it is (`#!case TestLibc65StdlibQsort`).
+one as it is (`#!case TestLibc65StdlibQsort`).  It is an insertion sort, swapping neighbours: it
+needs no memory but the array, and is stable (elements that compare equal keep their order), but
+its time grows as the square of the count.  A reversed array of 10 is 45 comparisons, a sorted one
+9 (`#!case TestLibc65StdlibQsortInsertion`).
 
 [`signal`] sets a signal's handler (signals 1 to 15) and returns the one before.  [`raise`] calls
 the handler once, setting it back to `SIG_DFL` first; it does nothing for `SIG_IGN`, and a signal
 left at `SIG_DFL` stops the program with `EXIT_FAILURE`, as [`abort`] does.  A signal number out of
-range gives `SIG_ERR` from [`signal`] and -1 from [`raise`].  [`errno`] is a global, 0 when the
-program starts (`#!case TestLibc65StdlibSignal`).
+range (0, a negative number, or 16 and up) gives `SIG_ERR` from [`signal`] and -1 from [`raise`]
+(`#!case TestLibc65StdlibSignalNumbers`).  [`errno`] is a global, 0 when the program starts
+(`#!case TestLibc65StdlibSignal`).
 
 ## What it is written in
 
@@ -106,14 +116,15 @@ above `$7F` (`#!case TestLibc65StringRandomCases`).
 ## Memory
 
 <!-- tests TestLibc65StdlibAllocation TestLibc65StdlibAllocationOverflow
-TestLibc65StdlibFragmentation TestLibc65StdlibBanks -->
+TestLibc65StdlibFragmentation TestLibc65StdlibBanks TestLibc65StdlibAllocationAligned -->
 
 [`malloc`] and [`free`] are BaseLib's [`CTrueMallocator`], a two level segregated fit allocator: they take
 the same time however many blocks there are, and a freed block is joined to the free blocks either
 side.  On the emulators the heap is `0008:0000` to `000F:FFFF`, or above the program from
 `0020:0000` when there is more than 2MB of memory.
 
-A block from [`malloc`] is aligned to 4 bytes.  [`calloc`] clears its block, [`realloc`] keeps what
+A block from [`malloc`] is aligned to 4 bytes, whatever its size
+(`#!case TestLibc65StdlibAllocationAligned`).  [`calloc`] clears its block, [`realloc`] keeps what
 fits, `realloc(NULL, n)` is `malloc(n)` and `free(NULL)` does nothing
 (`#!case TestLibc65StdlibAllocation`).  A size that doesn't fit a [`size_t`] once it is rounded up
 and given its header, or a count times a size that doesn't, gets NULL rather than a small block; on
@@ -150,6 +161,11 @@ TestLibc65TimeMktimeNormalise -->
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
 a time: one kernal call a line, when it ends, when 128 bytes are waiting, at [`fflush`] and when the
 program ends; [`stdin`] reads the kernal's standard input, waiting for what is typed.
+
+The console is the one interactive device ([intro.execution] p8 leaves what one is to the
+implementation): a prompt written to it is out before the program waits for input.  On an emulator
+each byte written to it is out at once, and under the kernal the line waiting is written before
+[`stdin`] is read.
 
 On an emulator [`stdin`] reads the console's input.  [`fgets`] stops after a newline, which it
 keeps, at its size less one, or at the input's end; then [`feof`] is set and [`getchar`] gives `EOF`

@@ -815,6 +815,174 @@ void TestLibc65StdlibSignal(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The signal numbers are 1 to 15: signal and raise take each of them, and
+// refuse 16 and a negative number.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdlibSignalNumbers(void)
+{
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "signal.cpp", NULL };
+	STestLibc65Run		sRun;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <signal.h>\n"
+		"int giSeen;\n"
+		"void Handle(int iSignal) { giSeen = giSeen * 100 + iSignal; }\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	*p++ = signal(1, Handle) == SIG_DFL;\n"
+		"	*p++ = signal(15, Handle) == SIG_DFL;\n"
+		"	*p++ = signal(16, Handle) == SIG_ERR;\n"
+		"	*p++ = signal(-1, Handle) == SIG_ERR;\n"
+		"	*p++ = raise(16) == -1;\n"
+		"	*p++ = (raise(1) == 0) && (raise(15) == 0);\n"
+		"	*p++ = giSeen;\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 2000000));
+	AssertInt(1, TestLibc65Result(&sRun, 0));
+	AssertInt(1, TestLibc65Result(&sRun, 1));
+	AssertInt(1, TestLibc65Result(&sRun, 2));
+	AssertInt(1, TestLibc65Result(&sRun, 3));
+	AssertInt(1, TestLibc65Result(&sRun, 4));
+	AssertInt(1, TestLibc65Result(&sRun, 5));
+	AssertInt(115, TestLibc65Result(&sRun, 6));
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// qsort is an insertion sort: stable (equal keys keep their order), it
+// compares a reversed array of n elements n(n-1)/2 times and a sorted one
+// n-1 times.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdlibQsortInsertion(void)
+{
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	static const int32	aiOrders[] = { 1, 3, 5, 0, 2, 4 };
+	STestLibc65Run		sRun;
+	size				i;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdlib.h>\n"
+		"struct SPair { int iKey; int iOrder; };\n"
+		"int giCompares;\n"
+		"int ByKey(const void* pv1, const void* pv2) { giCompares++; return ((const SPair*)pv1)->iKey - ((const SPair*)pv2)->iKey; }\n"
+		"int Ascending(const void* pv1, const void* pv2) { giCompares++; return *(const int*)pv1 - *(const int*)pv2; }\n"
+		"SPair gasPairs[6] = { { 2, 0 }, { 1, 1 }, { 2, 2 }, { 1, 3 }, { 2, 4 }, { 1, 5 } };\n"
+		"int gai[10] = { 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 };\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	qsort(gasPairs, 6, sizeof(SPair), ByKey);\n"
+		"	for (int i = 0; i < 6; i++)\n"
+		"	{\n"
+		"		*p++ = gasPairs[i].iOrder;\n"
+		"	}\n"
+		"	giCompares = 0;\n"
+		"	qsort(gai, 10, sizeof(int), Ascending);\n"
+		"	*p++ = giCompares;\n"
+		"	giCompares = 0;\n"
+		"	qsort(gai, 10, sizeof(int), Ascending);\n"
+		"	*p++ = giCompares;\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 2000000));
+	for (i = 0; i < 6; i++)
+	{
+		AssertInt(aiOrders[i], TestLibc65Result(&sRun, i));
+	}
+	AssertInt(45, TestLibc65Result(&sRun, 6));
+	AssertInt(9, TestLibc65Result(&sRun, 7));
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// strtol, strtoul, strtoll and strtoull set errno to ERANGE when the
+// value is out of the type's range (and give its limit), and leave errno
+// alone otherwise.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdlibStrtolRange(void)
+{
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	STestLibc65Run		sRun;
+	size				i;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdlib.h>\n"
+		"#include <errno.h>\n"
+		"#include <limits.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtol(\"99999999999\", NULL, 10) == LONG_MAX) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtol(\"-99999999999\", NULL, 10) == LONG_MIN) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtoul(\"99999999999\", NULL, 10) == ULONG_MAX) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtoll(\"99999999999999999999\", NULL, 10) == LLONG_MAX) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtoull(\"99999999999999999999\", NULL, 10) == ULLONG_MAX) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtol(\"123\", NULL, 10) == 123) && (errno == 0);\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 2000000));
+	for (i = 0; i < 6; i++)
+	{
+		AssertInt(1, TestLibc65Result(&sRun, i));
+	}
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every block malloc gives is aligned to 4 bytes, whatever its size.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdlibAllocationAligned(void)
+{
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	STestLibc65Run		sRun;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdlib.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	int iAligned = 1;\n"
+		"	int iGiven = 0;\n"
+		"	for (int i = 1; i <= 40; i++)\n"
+		"	{\n"
+		"		char* pc = (char*)malloc(i);\n"
+		"		iGiven += pc != NULL;\n"
+		"		if (((unsigned int)pc & 3) != 0)\n"
+		"		{\n"
+		"			iAligned = 0;\n"
+		"		}\n"
+		"	}\n"
+		"	*p++ = iGiven;\n"
+		"	*p++ = iAligned;\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 2000000));
+	AssertInt(40, TestLibc65Result(&sRun, 0));
+	AssertInt(1, TestLibc65Result(&sRun, 1));
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Stdlib(void)
@@ -830,10 +998,14 @@ void TestLibc65Stdlib(void)
 	TestLibc65StdlibAtExit();
 	TestLibc65StdlibAbort();
 	TestLibc65StdlibSignal();
+	TestLibc65StdlibSignalNumbers();
 	TestLibc65StdlibQsort();
+	TestLibc65StdlibQsortInsertion();
 	TestLibc65StdlibRand();
 	TestLibc65StdlibStrtol();
 	TestLibc65StdlibStrtoul();
+	TestLibc65StdlibStrtolRange();
+	TestLibc65StdlibAllocationAligned();
 
 	TestStatistics();
 }
