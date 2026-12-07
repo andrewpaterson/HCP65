@@ -56,3 +56,6 @@ temp-freerouting.dsn
 /Tests/TestLibc65/TestLibc65/Log_816.txt
 *.layout.user
 *.hcp65workspace
+
+# The counts of the last Analyse Solution run, beside the first solution (the IDE and hcp65index -analyse write them).
+*.analysis
