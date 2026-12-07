@@ -19,10 +19,7 @@ project(HCP65Tester CXX)
 
 
 # The tester is in the HCP65 repository, which is beside CommonLibraries.
-get_filename_component(CODAPHELA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-set(COMMON_DIR "${CODAPHELA_ROOT}/CommonLibraries/Libraries")
-
-include("${COMMON_DIR}/../CMake/Codaphela.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../CommonLibraries/CMake/Codaphela.cmake")
 
 codaphela_options(ONLY_64 "${COMMON_DIR}")
 

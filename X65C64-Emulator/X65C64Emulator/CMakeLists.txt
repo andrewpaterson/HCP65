@@ -18,10 +18,7 @@ project(X65C64Emulator CXX)
 
 # The emulator is in the HCP65 repository (with Assembler65Lib), which is beside CommonLibraries.
 get_filename_component(HCP65_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-get_filename_component(CODAPHELA_ROOT "${HCP65_ROOT}/.." ABSOLUTE)
-set(COMMON_DIR "${CODAPHELA_ROOT}/CommonLibraries/Libraries")
-
-include("${COMMON_DIR}/../CMake/Codaphela.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../../CommonLibraries/CMake/Codaphela.cmake")
 
 codaphela_options(ONLY_64 "${COMMON_DIR}" "${HCP65_ROOT}/Libraries")
 
