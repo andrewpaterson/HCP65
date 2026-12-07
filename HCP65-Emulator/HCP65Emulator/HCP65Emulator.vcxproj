@@ -93,6 +93,9 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Platform)'=='Win32' Or '$(Platform)'=='x64'">
+    <IncludePath>$(VULKAN_SDK)\Include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <AdditionalIncludeDirectories></AdditionalIncludeDirectories>
@@ -215,6 +218,12 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\WinGdiLib\WinGdiLib.vcxproj">
       <Project>{d42e3a40-2620-4520-bea0-ce1f3e064e08}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\VulkanLib\VulkanLib.vcxproj">
+      <Project>{6f1c2e9a-4b7d-4c3e-9a51-0d8e7b2f4c16}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\VulkanWindowLib\VulkanWindowLib.vcxproj">
+      <Project>{c7ac7120-bd00-4d09-afe2-0287756a31f9}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\MicroprocessorLib\MicroprocessorLib.vcxproj">
       <Project>{0bf6f66e-80b2-44cf-897c-0f305aaf6af0}</Project>

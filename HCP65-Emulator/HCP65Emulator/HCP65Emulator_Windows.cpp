@@ -6,17 +6,22 @@
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "InputLib/Input.h"
 #include "WinGdiLib/WinGDIWindowFactory.h"
 #include "WinWaveoutLib/WinWaveoutSoundFactory.h"
 #include "WinInputLib/WinInput.h"
+#include "VulkanWindowLib/VulkanWinGDIWindowFactory.h"
 #include "HCP65Emulator.h"
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // The emulator on Windows: GDI windows, raw input and waveOut sound.
+// --vulkan draws the windows with Vulkan and presents them through a
+// swapchain (CommonLibraries' WindowLib/Vulkan.txt), if there's a device
+// that can.
 //
 //////////////////////////////////////////////////////////////////////////
 int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow)
@@ -36,8 +41,18 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 
 	bool	bResult;
 	int		iExitCode;
+	bool	bVulkan;
+	int		i;
 
 	iExitCode = 1;
+	bVulkan = false;
+	for (i = 1; i < __argc; i++)
+	{
+		if (StringCompare(__argv[i], HCP65_EMULATOR_ARGUMENT_VULKAN) == 0)
+		{
+			bVulkan = true;
+		}
+	}
 
 	{
 		Ptr<CWinGDIWindowFactory>		pNativeFactory;
@@ -45,11 +60,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		CWinInput						cWinInput;
 
 		//Both rooted while the emulator runs.  Its windows and mixer hold them too, so they're freed after the last of those.
-		pNativeFactory = OMalloc<CWinGDIWindowFactory>(&gcMemoryAllocator,
-			hInstance,
-			hPrevInstance,
-			nCmdShow,
-			"HCP65Emulator");
+		pNativeFactory = CreateVulkanOrGDIWindowFactory(bVulkan, &gcMemoryAllocator, hInstance, hPrevInstance, nCmdShow, "HCP65Emulator");
 		ORoot()->Add(pNativeFactory);
 		pSoundFactory = OMalloc<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
 		ORoot()->Add(pSoundFactory);
