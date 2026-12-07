@@ -4,10 +4,12 @@
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "InputLib/Input.h"
 #include "X11Lib/X11WindowFactory.h"
 #include "X11Lib/X11Input.h"
+#include "VulkanWindowLib/VulkanX11WindowFactory.h"
 #include "PulseAudioLib/PulseAudioSoundFactory.h"
 #include "HCP65Emulator.h"
 
@@ -16,7 +18,8 @@
 //
 // The emulator on Linux: X11 windows, their keyboard and mouse events
 // given to the input as Windows raw input events (X11Input.h), and
-// PulseAudio sound.
+// PulseAudio sound.  --vulkan draws the window with Vulkan and presents
+// it through a swapchain, if there's a device that can.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char* argv[])
@@ -30,8 +33,18 @@ int main(int argc, char* argv[])
 
 	bool	bResult;
 	int		iExitCode;
+	bool	bVulkan;
+	int		i;
 
 	iExitCode = 1;
+	bVulkan = false;
+	for (i = 1; i < argc; i++)
+	{
+		if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_VULKAN) == 0)
+		{
+			bVulkan = true;
+		}
+	}
 
 	{
 		Ptr<CX11WindowFactory>			pNativeFactory;
@@ -39,7 +52,7 @@ int main(int argc, char* argv[])
 		CX11Input						cX11Input;
 
 		//Both rooted while the emulator runs.  Its windows and mixer hold them too, so they're freed after the last of those.
-		pNativeFactory = OMalloc<CX11WindowFactory>(&gcMemoryAllocator, (const char*)NULL);
+		pNativeFactory = CreateVulkanOrX11WindowFactory(bVulkan, &gcMemoryAllocator, (const char*)NULL);
 		ORoot()->Add(pNativeFactory);
 		bResult = pNativeFactory->IsOpen();
 		pSoundFactory = OMalloc<CPulseAudioSoundFactory>(&gcMemoryAllocator);

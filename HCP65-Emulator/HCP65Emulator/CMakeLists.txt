@@ -29,7 +29,7 @@ get_filename_component(EMULATOR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 get_filename_component(HCP65_ROOT "${EMULATOR_ROOT}/.." ABSOLUTE)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../../CommonLibraries/CMake/Codaphela.cmake")
 
-codaphela_options(ONLY_64 "${COMMON_DIR}" "${HCP65_ROOT}/Libraries" "${EMULATOR_ROOT}")
+codaphela_options(ONLY_64 "${COMMON_DIR}" "${HCP65_ROOT}/Libraries" "${EMULATOR_ROOT}" "${VULKAN_INCLUDE_DIR}")
 
 codaphela_solution("${EMULATOR_ROOT}/HCP65Emulator.sln"
 	PROGRAMS HCP65Emulator

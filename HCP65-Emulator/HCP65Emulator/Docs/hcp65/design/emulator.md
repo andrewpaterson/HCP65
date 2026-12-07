@@ -30,9 +30,9 @@ window.  Each platform has a small `main` that makes the native factories and ca
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
 description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
 Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0),
-`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  `--vulkan`, read on
-Windows before the app is made, draws the windows with Vulkan and presents them through a swapchain
-([Backends](../../libraries/windowlib/backends.md)), or with GDI if there's no device that can.  It loads the boot
+`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  `--vulkan`, read
+before the app is made, draws the windows with Vulkan and presents them through a swapchain
+([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11 on Linux) if there's no device that can.  It loads the boot
 loader's ROM from TestHCP65Lib's `Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
 copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets it start without one.
 
