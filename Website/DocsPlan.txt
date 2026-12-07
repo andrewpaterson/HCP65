@@ -390,6 +390,9 @@ E. The IDE treats docs as code (HCP65-IDE)
       made-up units to the projects).  TestMarkdownHighlighter.
     E6: Open with System Program in Solution Explorer's menu, for any file; xdg-open run from a child that ends at
       once (so nothing is left to wait for), ShellExecute on Windows; HCP65_IDE_SYSTEM_OPEN names another program.
+      On Windows (2026-12-07) docs-open-with-system passes through ShellExecute with Checks/Input/Docs/Open.cmd as the
+      stand-in (Open.sh had run only as Git's bash had .sh files); a file opened with no program named, as the user
+      does, wasn't tried, as it opens the user's own program on their screen.
     Checks (Checks/Input/Docs): docs-go-to-source, docs-find-usages, docs-rename, docs-rename-file, docs-problems,
     docs-colours, docs-open-with-system, docs-build.  The IDE's page: ide/documentation.md.  The whole suite (550
     checks, Release) passes but enum-to-class, which failed the same before E; menus and rename-file-dialog were
