@@ -110,8 +110,8 @@ The kernel writes the two canaries, eight bytes of a pattern, when it loads the 
 at them at each kernel call the program makes.  A NULL pointer's reads and writes land at the bottom
 of the bank, so a write through one changes the first; a stack that grows past its room writes over
 the second before anything else.  Either way the kernel ends the program at its next call, and
-[`KernalExecute`] returns `KERNAL_RESULT_NULL_WRITE` or `KERNAL_RESULT_STACK_OVERFLOW` (with an exit
-code of 0) instead of `KERNAL_RESULT_EXITED`.  It doesn't say which instruction did it, only that it
+[`KernalExecute`] returns [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] (with an exit
+code of 0) instead of [`KERNAL_RESULT_EXITED`].  It doesn't say which instruction did it, only that it
 happened since the program's last call; and a write past a canary that misses its eight bytes, or a
 NULL pointer's read, isn't noticed.  The direct page starts above the NULL canary so that nothing a
 program does on purpose touches it.  The check costs about 200 cycles of each call, which takes
@@ -140,7 +140,7 @@ itself ([Memory Management](memory.md#the-heap)), so a program rarely calls thes
 | `KernalUnmapBanks(bank, count)` | Takes back those of the `count` banks from `bank` that the program has. |
 | `KernalMemoryInfo(&info)` | Main memory's banks ([`SKernalMemoryInfo`]): all of them, those programs can have, those no program has, the [low banks](memory.md#low-banks) and those of them free, and the kernel's own heap's size and use. |
 
-`KERNAL_RESULT_BAD_ADDRESS` is a bank that isn't the heap's.  `KERNAL_RESULT_NO_MEMORY` is a
+[`KERNAL_RESULT_BAD_ADDRESS`] is a bank that isn't the heap's.  [`KERNAL_RESULT_NO_MEMORY`] is a
 mapping that would take main memory's last free bank: the kernel keeps one for its own heap, which
 takes banks from the top of main memory as processes take them from the bottom.  A bank isn't
 cleared before a program has it.  Every bank a program has goes back when it ends.

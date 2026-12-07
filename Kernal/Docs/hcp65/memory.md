@@ -29,7 +29,7 @@ Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the 
 at `$FB0000` whichever they are.
 
 **One bank is always kept free.**  No process is given main memory's last free bank: the kernel's
-heap may need it.  A mapping that would take it fails with `KERNAL_RESULT_NO_MEMORY`.
+heap may need it.  A mapping that would take it fails with [`KERNAL_RESULT_NO_MEMORY`].
 
 ## Low banks
 
@@ -74,7 +74,7 @@ SD Card Board's DMA, the Blitter Board's copies), and what a driver keeps that i
 RAM (the Video Board's driver's font).  Drivers have it as `KernalMainMalloc(bytes, oneBank)` and
 [`KernalMainFree`].  It is BaseLib's [`CBankMallocator`]: when it hasn't room it takes free banks from
 the top of main memory, and when a bank has nothing in it any more it gives it back, but for one it
-keeps as a spare.  What is asked for with `KERNAL_MAIN_ONE_BANK` is all in one bank, for a board or
+keeps as a spare.  What is asked for with [`KERNAL_MAIN_ONE_BANK`] is all in one bank, for a board or
 a 16 bit index that doesn't count past one; anything else may cross banks, and more than a bank is
 a run of neighbouring banks.
 
@@ -92,11 +92,11 @@ Each process sees its own 16MB: in user mode every bank of an address is looked 
 | `$FF` | A bank of its own, with the heap block at `$FF0300` |
 
 The kernel reads the executable's sections straight from the SD card into the process's banks.  A
-section anywhere else (in bank 0, or from `$FB0000`, the tables') is refused, `KERNAL_RESULT_BAD_ADDRESS`,
+section anywhere else (in bank 0, or from `$FB0000`, the tables') is refused, [`KERNAL_RESULT_BAD_ADDRESS`],
 before anything is mapped: the linker's `-limit` normally stops a program that big being made at all.
 The heap starts at the first bank after the highest section, or at `$200000` if that is higher, so most
 programs' heaps start where they always did; the heap block says where.  A program whose code and data
-leave no room before the tables for its `UserHeapSize` is `KERNAL_RESULT_NO_MEMORY`.
+leave no room before the tables for its `UserHeapSize` is [`KERNAL_RESULT_NO_MEMORY`].
 Banks aren't cleared before a process has them; a program's start up clears its own `bss`.
 
 ### The heap
@@ -127,9 +127,9 @@ whole heap there from the start.
 of the first one's first byte:
 
 - every bank must be the heap's: from its first bank (the heap block's start) to `$FAFFFF`, or the call is
-  `KERNAL_RESULT_BAD_ADDRESS`;
+  [`KERNAL_RESULT_BAD_ADDRESS`];
 - it maps all of them or none: if that would leave main memory with no free bank,
-  `KERNAL_RESULT_NO_MEMORY`, and nothing changes;
+  [`KERNAL_RESULT_NO_MEMORY`], and nothing changes;
 - a bank the program already has is left as it is;
 - each new bank is the lowest free physical bank, so a program's banks needn't be next to each
   other in main memory.
@@ -152,7 +152,7 @@ were in its heap, so they went with it.  The process ID is free for the next.
 The kernel catches two common ones, with the [canaries](memory-map.md#a-processs-bank-0) in a
 process's bank 0: a write through a NULL pointer, and a stack that grows past its room.  Each kernel
 call looks at them (about 200 cycles of the call); a changed one ends the program, and
-[`KernalExecute`] returns `KERNAL_RESULT_NULL_WRITE` or `KERNAL_RESULT_STACK_OVERFLOW` to the program
+[`KernalExecute`] returns [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] to the program
 that ran it.  They are noticed at the next call, not when they happen.
 
 What nothing catches is a pointer into a bank the program hasn't.  Its remap entry is 0, which is

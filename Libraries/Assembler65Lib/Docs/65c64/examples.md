@@ -129,7 +129,7 @@ comments at the top of each say.
 | [Queens](#queens) | Recursion, saving registers and P, `fsbi` |
 | [Quicksort](#quicksort) | Recursion, register addresses, a random number generator on `mul` |
 | [Base64](#base64) | Subcopy: `scp` and `scb` |
-| [Bignum](#bignum) | `mul` and `div` limb by limb, a carry kept by hand |
+| [Bignum](#bignum) | `mul` and `#!text div` limb by limb, a carry kept by hand |
 | [Brainfuck](#brainfuck) | A jump table: `jmp [Table + X]` |
 | [SHA-256](#sha-256) | Byte swaps with `scp`, rotates from shifts, an overlapping vector copy |
 | [Life](#life) | Vector adds, register + register addresses |

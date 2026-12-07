@@ -45,7 +45,7 @@ How the two callers set the linker:
 
 | Who | Sets |
 |---|---|
-| [`CCPPProgramLinker`] | Missing names stubbed and unused sections removed, on by default; the limit (`CPP65_HEAP_ADDRESS`, `$80000`, unless [`CCPP65Builder::SetLimit`]); the text address; the target's bank size ([`CCPPTarget::GetBankSize`], `$10000` on the W65C816) and stub ([`CCPPTarget::GetStubOpcode`]); soft float and `math.cpp` forbidden in a build with no floats ([`CAsm65Linker::ForbidObject`]).  A runtime routine that is missing ([`CCPPTarget::GetRuntimePrefix`]) fails the link rather than being stubbed: the program would stop at its first multiply. |
+| [`CCPPProgramLinker`] | Missing names stubbed and unused sections removed, on by default; the limit ([`CPP65_HEAP_ADDRESS`], `$80000`, unless [`CCPP65Builder::SetLimit`]); the text address; the target's bank size ([`CCPPTarget::GetBankSize`], `$10000` on the W65C816) and stub ([`CCPPTarget::GetStubOpcode`]); soft float and `math.cpp` forbidden in a build with no floats ([`CAsm65Linker::ForbidObject`]).  A runtime routine that is missing ([`CCPPTarget::GetRuntimePrefix`]) fails the link rather than being stubbed: the program would stop at its first multiply. |
 | [`CHCP65Build`] | A module's link relocatable and its entry kept ([`CAsm65Linker::KeepSymbol`]); an executable's entry kept.  Each stubbed name is an error in the Build tab ([`CHCP65Build::CheckMissing`]) unless the configuration asks for stubs, so every missing name is listed at once, not just the first. |
 
 The linker came from the C++ compiler's needs.  Before 2026-10-23 the 65C64 generator joined every unit's text
@@ -102,7 +102,7 @@ found once, by a pass of their own before the first ([`CAsm65BaseAssembler::Chec
 
 ### Passes
 
-[`CAsm65BaseAssembler::Passes`] runs passes until nothing changes, at most 16 (`ASM65_MAX_PASSES`), then one final
+[`CAsm65BaseAssembler::Passes`] runs passes until nothing changes, at most 16 ([`ASM65_MAX_PASSES`]), then one final
 pass that writes the bytes, records the relocations and reports the errors.  A pass changes when a symbol's value,
 section or resolution changes, a name becomes an external, or an instruction grows.  If the final pass still
 changes something, the assembly fails with "Labels did not settle".
@@ -170,7 +170,7 @@ I ruled the file format on 2026-10-23: an object is a BaseLib chunk file, with c
 Relocations and Sources, then the debug records' own chunks; a library is a pack file holding "Library"
 (its name and how many objects) and each object's chunk file as "Objects/0", "Objects/1" and so on
 ([`CAsm65Object::Write`], [`CAsm65Library::Write`]).  The header is a magic name and a version, and reading wants
-that version exactly (`ASM65_OBJECT_VERSION`, 6 since the debug records): nothing older is read, as every build
+that version exactly ([`ASM65_OBJECT_VERSION`], 6 since the debug records): nothing older is read, as every build
 assembles its objects again.  [`CAsm65Object::Read`] calls `ReadClose` even when `ReadOpen` failed, as that is
 what frees what a failed open allocated.
 
@@ -178,7 +178,7 @@ Two things are for the HCP65 kernal, which reads executables and modules with th
 
 - [`CAsm65Object::SetSkipSectionBytes`] leaves the sections' bytes in the file (where they are and how many), so
   the loader reads them straight into the process's banks: an executable can be bigger than the kernal's heap.
-- Without `ASM65_DEBUG_RECORDS` (not defined when `__LIBC65__` is, 2026-11-23) an object has no debug records and
+- Without [`ASM65_DEBUG_RECORDS`] (not defined when `__LIBC65__` is, 2026-11-23) an object has no debug records and
   reads none of them: they would cost the kernal 14.7 KB.
 
 A [`CAsm65Library`] owns its objects.  The linker links a library's object only when it defines a name something

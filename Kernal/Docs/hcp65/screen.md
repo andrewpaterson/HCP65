@@ -13,8 +13,8 @@ The screen shows the [console](console.md)'s text until a program sets a mode.
 - The picture also goes back to the console when the program ends.
 
 While a program has the picture, what is written to the console isn't shown.  The keyboard still
-works.  Only one program has the picture at a time: another gets `KERNAL_DEVICE_IN_USE`, and a call
-that needs a mode before one is set gets `KERNAL_DEVICE_NOT_OPEN`.
+works.  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
+that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
 ## Drawing
 
@@ -46,7 +46,7 @@ above the stage too, facing each way: [scaled and mirrored blits](#scaled-and-mi
 image of her first frame.  The first SNES
 controller of an LCD and SNES Board walks her left and right.  Each frame it draws the stage again
 only where she was in the frame being drawn: of each of her rows, from her first pixel to her last
-(a blit with `KERNAL_BLIT_SPANS`, below).  Then it draws her and flips the frames at the vertical
+(a blit with [`KERNAL_BLIT_SPANS`], below).  Then it draws her and flips the frames at the vertical
 blank.  It draws a frame in about 10ms on the emulator's 25MHz processor, so she walks a step (3
 pixels) every frame, 60 a second.  The flower at the stage's bottom right
 (`\SPRITES\FLOWER.SFT`, cut from the stage by `Images/MakeFlower.py`) is in front of her: it is
@@ -60,7 +60,7 @@ off the picture.
 SFT is the image format CommonLibraries' SupportLib reads and writes (`SFTReader`, `SFTWriter`);
 `HCP65SFT.h` has it for a program.  A file is a record: an image, a palette, or a container of
 them.  Every record starts with the same four bytes: the magic number `SF`, the layout's version
-(`SFT_VERSION`, 1) and its type.  A record of another version isn't read, and isn't drawn.
+([`SFT_VERSION`], 1) and its type.  A record of another version isn't read, and isn't drawn.
 
 - **Opaque** images are a width and height, then their rows.
 - **Transparent** images are a width and height, then one byte codes: 1 to 127 draws that many
@@ -99,9 +99,9 @@ What the blit takes ([`SKernalBlit`]):
 |---|---|
 | `uiImage`, `uiSize` | The image and how many bytes it is.  No more than that is read. |
 | `iX`, `iY` | Where its top left goes.  What is off the picture isn't drawn. |
-| `uiFlags` | `KERNAL_BLIT_CLIP` draws only inside the clip rectangle; `KERNAL_BLIT_SPANS` as well draws an opaque image only inside a span of each of its rows. |
+| `uiFlags` | [`KERNAL_BLIT_CLIP`] draws only inside the clip rectangle; [`KERNAL_BLIT_SPANS`] as well draws an opaque image only inside a span of each of its rows. |
 | `iClipLeft` to `iClipBottom` | The clip rectangle, up to but not including its right and bottom. |
-| `uiSpans` | With `KERNAL_BLIT_SPANS`, two words for each row of the clip rectangle from its top: the first pixel across it drawn and the one just past the last (the same for none). |
+| `uiSpans` | With [`KERNAL_BLIT_SPANS`], two words for each row of the clip rectangle from its top: the first pixel across it drawn and the one just past the last (the same for none). |
 
 The spans are how a sprite's old place is drawn again from a picture: of each of its rows, only from
 its first pixel to its last, one copy a row rather than the sprite's whole rectangle.
@@ -110,7 +110,7 @@ An SFT pixel is an index into its palette.  An image with no palette before it h
 colours, with red in bits 0 to 2, green in bits 3 to 5 and blue in bits 6 and 7: [`SFTColours`] makes
 the palette record that shows them as they are.
 
-What isn't an image, or is cut short, is `KERNAL_DEVICE_BAD_ARGUMENT`.
+What isn't an image, or is cut short, is [`KERNAL_DEVICE_BAD_ARGUMENT`].
 
 The Video Board's driver draws a blit as copies in main memory, one for each run of the image's
 pixels inside the clip rectangle.  With a Blitter Board in the computer (its driver is
@@ -129,7 +129,7 @@ screen, a line at a time from a line of zeros the driver keeps in main memory.
 
 An image is a picture of a width by a height of pixels, a byte each, a row after another, in the
 program's own memory.  The program gives the kernel a handle to it ([`KernalScreenAddImage`]) and
-blits it by the handle: `KERNAL_BLIT_IMAGE` in the blit's flags, the handle in `uiImage`.  Its rows
+blits it by the handle: [`KERNAL_BLIT_IMAGE`] in the blit's flags, the handle in `uiImage`.  Its rows
 are flat, which is what the boards copy from: a row inside the clip rectangle is one copy.  Clipping
 and spans are as for an SFT image.
 
@@ -139,21 +139,21 @@ from the image from then on.  [`SFTImageFree`] takes the handle back and frees t
 
 | Flag | What |
 |---|---|
-| `KERNAL_IMAGE_TRANSPARENT` | Its pixels that are 0 aren't drawn (an SFT's transparent image's undrawn pixels are 0). |
+| [`KERNAL_IMAGE_TRANSPARENT`] | Its pixels that are 0 aren't drawn (an SFT's transparent image's undrawn pixels are 0). |
 
-An image has the palette its pixels are drawn with, or `KERNAL_SCREEN_NO_PALETTE` for the one set
+An image has the palette its pixels are drawn with, or [`KERNAL_SCREEN_NO_PALETTE`] for the one set
 by [`KernalScreenSetPalette`], which a blit of an image with its own palette puts back after it.
 
 The image stays the program's memory: the kernel only keeps where it is, its size, its flags and its
 palette.  It is found again at each blit, so its rows can cross from one of the program's banks to
 the next, which needn't be next to it in main memory: such a row is a copy from each.  If the
 program frees or changes the memory while it has the handle, what is drawn is whatever is there; if
-the program no longer has the bank, the blit is `KERNAL_DEVICE_BAD_ARGUMENT`.
+the program no longer has the bank, the blit is [`KERNAL_DEVICE_BAD_ARGUMENT`].
 
-There are `KERNAL_SCREEN_MAX_IMAGES` (64) handles for all the programs together; the next is
-`KERNAL_DEVICE_NO_HANDLES`.  A program can have images without having the picture, and its handles
+There are [`KERNAL_SCREEN_MAX_IMAGES`] (64) handles for all the programs together; the next is
+[`KERNAL_DEVICE_NO_HANDLES`].  A program can have images without having the picture, and its handles
 go when it ends.  A handle that has been taken back, or is another program's, is
-`KERNAL_DEVICE_BAD_HANDLE`: each handle is the entry's number and a count of the times it has been
+[`KERNAL_DEVICE_BAD_HANDLE`]: each handle is the entry's number and a count of the times it has been
 used, so an old handle doesn't reach a newer image.
 
 Without a Blitter Board a transparent image is slower than the same picture as an SFT: each of its
@@ -165,19 +165,19 @@ way.
 
 ## Scaled and mirrored blits
 
-An image can be drawn at another size: `KERNAL_BLIT_SCALED` in the blit's flags, and the size in
+An image can be drawn at another size: [`KERNAL_BLIT_SCALED`] in the blit's flags, and the size in
 `uiWidth` and `uiHeight` (1 to 32767 each).  Each pixel drawn is the image's nearest one: pixel *d*
 of *n* drawn from *s* is (2*d* + 1) × *s* / 2*n*, rounded down, across and down.  So twice the size
-draws each pixel twice, half the size every other one.  `KERNAL_BLIT_MIRROR_X` draws the image right
-to left and `KERNAL_BLIT_MIRROR_Y` bottom to top, scaled or not.  Clipping is as for any blit;
+draws each pixel twice, half the size every other one.  [`KERNAL_BLIT_MIRROR_X`] draws the image right
+to left and [`KERNAL_BLIT_MIRROR_Y`] bottom to top, scaled or not.  Clipping is as for any blit;
 spans aren't used.  A transparent image's 0s aren't drawn.
 
 They are the [Graphics Board](#the-graphics-board)'s: without one (or its driver) the blit is
-`KERNAL_DEVICE_NOT_FOUND`.  Each drawn row inside the clip rectangle is one copy, from the image row
+[`KERNAL_DEVICE_NOT_FOUND`].  Each drawn row inside the clip rectangle is one copy, from the image row
 nearest it, through the board's offsets for the drawn width.  The driver writes the offsets only
 when the image's width, the drawn width or the mirroring changes, so a sprite drawn many times at
 one size costs the table once.  A row of the image that crosses from one of the program's banks to
-the next is two copies.  An SFT can't be scaled (`KERNAL_DEVICE_BAD_ARGUMENT`): make it an
+the next is two copies.  An SFT can't be scaled ([`KERNAL_DEVICE_BAD_ARGUMENT`]): make it an
 [image](#images) first.
 
 On the emulator a scaled blit costs about 10,000 processor cycles, the kernel call itself

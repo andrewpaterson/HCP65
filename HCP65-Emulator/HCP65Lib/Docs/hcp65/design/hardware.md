@@ -107,7 +107,7 @@ keeps those taken out, with their memory and cards, for when the same kind is as
 
 ### Time
 
-The processor's clock is the time: every board is driven by CPU cycles.  `HCP65_DEFAULT_CLOCK_RATE`
+The processor's clock is the time: every board is driven by CPU cycles.  [`HCP65_DEFAULT_CLOCK_RATE`]
 ([`HCP65Lib/HCP65.h`]) is 25MHz, the board's LTC6903 oscillator as set.  A board with its own clock converts with
 [`CHCP65::DeviceTick`] and [`CHCP65::CycleOfDeviceTick`] (the UARTs' oscillators, the VIAs' PHI2, the PS/2 lines'
 microseconds), or [`CHCP65::CrystalTick`] for the 32.768kHz crystal (the NMI timer and the sound board).
@@ -180,7 +180,7 @@ The board has none of these; they are the emulator's:
   access ends the run after its instruction ([`CHCP65::GetPhysicalWatchHit`]), or, in the copier, once the kernal
   sets another process; the kernal giving a bank or starting or ending a process is kept for the debugger
   ([`CHCP65::TakeRemapChanged`]), as a process's addresses may then be other physical ones.
-- A debug port ([`CHCP65DebugPort`]): in kernel mode, `WDM` with the signature `HCP65_DEBUG_WDM_SIGNATURE` hands it
+- A debug port ([`CHCP65DebugPort`]): in kernel mode, `WDM` with the signature [`HCP65_DEBUG_WDM_SIGNATURE`] hands it
   the message at X:A ([`DebugLib/HCP65DebugMessage.h`]): a process started or ended, a driver loaded, a bank given
   to a process, the process ID the kernal's copier runs as ([`CHCP65DebugPort::IsCopier`]; the HCP65 gives the
   copier no user mode breakpoints or data watches).  A real W65C816 runs `WDM` as a two byte no-op, so the kernal runs the same on the board.

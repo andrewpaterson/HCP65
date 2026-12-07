@@ -59,7 +59,7 @@ The linker decides what goes there ([Late code](../65c64/linking.md#late-code)):
 only `KernalLate` (the rest of the start up) and [`KernalCopCall`] (the kernel calls, which only
 programs make) lead to, as much as fits; the rest stays in OS.SYS.  The file must be the size the
 kernel was linked with.  If it is missing, the wrong size or can't be read, the kernel stops with
-`KERNAL_STATE_NO_LATE` and the reason in `uiBootResult`, as the boot loader does for OS.SYS.
+[`KERNAL_STATE_NO_LATE`] and the reason in `uiBootResult`, as the boot loader does for OS.SYS.
 
 ## STARTUP.TXT
 

@@ -46,7 +46,7 @@ level interrupt.
 ## Taking an interrupt
 
 Interrupts are taken between instructions.  The [repeating instructions](instructions/block.md)
-(block, vector, `mul` and `div`) count each step as an instruction, so they can be interrupted
+(block, vector, `mul` and `#!text div`) count each step as an instruction, so they can be interrupted
 part way and carry on afterwards.
 
 Taking an interrupt takes the place of fetching the next opcode:

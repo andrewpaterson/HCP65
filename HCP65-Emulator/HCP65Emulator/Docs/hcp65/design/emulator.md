@@ -157,9 +157,9 @@ CommonLibraries.  The boards' kernal tests (UART, VIA, PS2, Video, Blitter and L
 own, `TestHCP65KernalUART.cpp` and the others, which TestHCP65Kernal runs once it has built the kernal and the boot
 loader they boot.
 
-The kernal tests run the HCP65 at 4GHz (`TEST_HCP65_CLOCK_RATE` in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
+The kernal tests run the HCP65 at 4GHz ([`TEST_HCP65_CLOCK_RATE`] in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the
-host.  `TEST_HCP65_CLOCK`, `TEST_MODPLAY_SECONDS` and `TEST_HCP65_RUN_CYCLES` override the clock, the seconds
+host.  `TEST_HCP65_CLOCK`, [`TEST_MODPLAY_SECONDS`] and [`TEST_HCP65_RUN_CYCLES`] override the clock, the seconds
 modplay plays and the cycles of each run, to time modplay at the board's clock.  `TEST_HCP65_VERBOSE` prints each
 run's state, `TEST_HCP65_MAP` writes the link maps to files, and `TEST_HCP65_TIME_COP` times the bank mapping
 calls.

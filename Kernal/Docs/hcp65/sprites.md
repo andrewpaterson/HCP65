@@ -107,7 +107,7 @@ flower and the picture it scales.
 
 `SFTImageMake(sft, size, palette, &image)` makes an image of an SFT image: it allocates the image's
 width times height bytes with [`malloc`], unpacks the SFT into them and gives the kernel a handle to
-them, to be drawn with `palette` (`KERNAL_SCREEN_NO_PALETTE` for the one set).  The SFT can be freed
+them, to be drawn with `palette` ([`KERNAL_SCREEN_NO_PALETTE`] for the one set).  The SFT can be freed
 then.  `SFTImageFree(image)` takes the handle back and frees the pixels.
 
 ```cpp
@@ -145,7 +145,7 @@ only where its pixels were is less still: that is what spans are for.
 
 ### Spans
 
-A blit with `KERNAL_BLIT_CLIP` and `KERNAL_BLIT_SPANS` draws an opaque image only inside a span of
+A blit with [`KERNAL_BLIT_CLIP`] and [`KERNAL_BLIT_SPANS`] draws an opaque image only inside a span of
 each row of its clip rectangle: from the first pixel across the rectangle to just before the one
 given ([Blits](screen.md#blits)).  So the background goes back only where the sprite's frame had
 pixels, one copy a row.  `sprites` works out each of Maki's frames' spans as it loads them, from her
@@ -172,14 +172,14 @@ frame in about 10ms, so she walks 60 steps a second.
 ### Clipping
 
 A blit draws nothing off the picture, so a sprite can be partly or wholly off any edge.
-`KERNAL_BLIT_CLIP` draws only inside a rectangle as well, for a sprite that mustn't go over a panel,
+[`KERNAL_BLIT_CLIP`] draws only inside a rectangle as well, for a sprite that mustn't go over a panel,
 or (with spans) to put back part of a background.
 
 ## Scaling and mirroring
 
-An image can be drawn at another size with `KERNAL_BLIT_SCALED`, its size in `uiWidth` and
-`uiHeight`, and right to left or bottom to top with `KERNAL_BLIT_MIRROR_X` and
-`KERNAL_BLIT_MIRROR_Y` ([Scaled and mirrored blits](screen.md#scaled-and-mirrored-blits)).  Each pixel
+An image can be drawn at another size with [`KERNAL_BLIT_SCALED`], its size in `uiWidth` and
+`uiHeight`, and right to left or bottom to top with [`KERNAL_BLIT_MIRROR_X`] and
+[`KERNAL_BLIT_MIRROR_Y`] ([Scaled and mirrored blits](screen.md#scaled-and-mirrored-blits)).  Each pixel
 drawn is the nearest of the image's, so twice the size is each pixel twice and half is every other
 one; there is no smoothing.  A character facing the other way needs no frames of its own:
 `sprites` draws Maki small above the stage, facing right and then mirrored left, from one image.
@@ -188,7 +188,7 @@ They are the Graphics Board's: it reads each row of the image through a table of
 each pixel drawn, which the Video Board's driver writes only when the image's width, the width it
 is drawn at or the mirroring changes.  So a sprite drawn many times at one size costs the table once.
 A scaled blit costs about 10,000 processor cycles and about 550 more a row, plus the board's two
-cycles a pixel.  Without a Graphics Board a scaled or mirrored blit is `KERNAL_DEVICE_NOT_FOUND`: a
+cycles a pixel.  Without a Graphics Board a scaled or mirrored blit is [`KERNAL_DEVICE_NOT_FOUND`]: a
 program that may run without one draws something else when it gets that.
 
 ## The boards

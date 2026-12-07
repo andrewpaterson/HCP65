@@ -78,7 +78,7 @@ A 64 bit `add [$40], A` is 10 cycles: the opcode, the offset, four to read and f
 | `scp`, `scb` | `scp (A, 0), (B, 1), 1` | 2 | 2 |
 | The finds | `fsbi A, X` | 1 | 1 |
 | `mul` | `mul` | 1 | 1 a step: 1 for each byte of B |
-| `div` | `div` | 1 | 1 a step: 1 for each nybble of Y |
+| `#!text div` | `#!text div` | 1 | 1 a step: 1 for each nybble of Y |
 | `sep`, `cep`, `stat` | `sep c` | 1 | 1 |
 | `wth`, `wtth`, `gwth`, `wthx` | `wth A, 16` | 1 | 1 |
 | `bist`, index 0 to 5 | `bist c, (A, 3)` | 1 | 1 |

@@ -22,14 +22,14 @@ TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange -->
 
 | Header | Has |
 |---|---|
-| `stdint.h`, `inttypes.h`, `stddef.h`, `limits.h`, `stdbool.h` | The types and limits for each processor.  The fixed width types are `int` where `int` is that wide ([`int16_t`] on the W65C816, [`int32_t`] on the 65C64; [`int32_t`] is `long` on the W65C816); [`size_t`] is `unsigned int` (16 bits on the W65C816, `SIZE_MAX` 65535) and [`ptrdiff_t`] a pointer wide (`int` on the 65C64, `long` on the W65C816). |
+| `stdint.h`, `inttypes.h`, `stddef.h`, `limits.h`, `stdbool.h` | The types and limits for each processor.  The fixed width types are `int` where `int` is that wide ([`int16_t`] on the W65C816, [`int32_t`] on the 65C64; [`int32_t`] is `long` on the W65C816); [`size_t`] is `unsigned int` (16 bits on the W65C816, [`SIZE_MAX`] 65535) and [`ptrdiff_t`] a pointer wide (`int` on the 65C64, `long` on the W65C816). |
 | `float.h` | The limits of `float` (IEEE single) and `double` (IEEE double); `long double` is `double`.  `FLT_ROUNDS` is 1 (to nearest) and `FLT_EVAL_METHOD` 0 (each operation in its own type). |
 | `iso646.h` | Nothing: `and`, `or`, `not` and the rest are C++ keywords. |
 | `stdalign.h` | `__alignas_is_defined`; `alignas` and `alignof` are C++ keywords. |
-| `stdarg.h` | [`va_list`] and `va_arg`, walking up the stack from the last named parameter. |
+| `stdarg.h` | [`va_list`] and [`va_arg`], walking up the stack from the last named parameter. |
 | `string.h`, `memory.h` | The string and memory functions.  On the W65C816 they take 16 bit counts ([`size_t`]), and [`memcpy32`], [`memmove32`], [`memset32`], [`memcmp32`], [`memchr32`] and [`strlen32`] take 32 bit ones. |
 | `stdlib.h`, `malloc.h` | [`malloc`] and [`free`], conversions ([`strtol`], [`strtod`] ...), [`rand`], [`qsort`], [`atexit`], [`exit`].  On the W65C816 [`malloc32`], [`calloc32`] and [`realloc32`] take 32 bit sizes. |
-| `stdio.h` | The [`printf`] family, [`stdin`] ([`getchar`], [`fgets`], [`fgetc`] and [`fread`] read the [console's input](../65c64/emulator.md#memory-and-devices); `EOF` when it ends), [`stdout`] and [`stderr`], and files.  [`fread`] and [`fwrite`] read and write size times count bytes though that is more than a [`size_t`] holds; on the W65C816 [`fread32`] and [`fwrite32`] take a size or a count of more than 65535 (into or from a [`malloc32`] block; `#!case TestLibc65StdioLargeReadWrite`). |
+| `stdio.h` | The [`printf`] family, [`stdin`] ([`getchar`], [`fgets`], [`fgetc`] and [`fread`] read the [console's input](../65c64/emulator.md#memory-and-devices); [`EOF`] when it ends), [`stdout`] and [`stderr`], and files.  [`fread`] and [`fwrite`] read and write size times count bytes though that is more than a [`size_t`] holds; on the W65C816 [`fread32`] and [`fwrite32`] take a size or a count of more than 65535 (into or from a [`malloc32`] block; `#!case TestLibc65StdioLargeReadWrite`). |
 | `math.h` | The maths library (below). |
 | `ctype.h`, `time.h`, `signal.h`, `errno.h`, `assert.h` | |
 | `new` | `operator new` and `delete`, and placement `new`. |
@@ -51,22 +51,22 @@ includes BaseLib's [`BaseLib/PrimitiveTypes.h`] on the W65C816 has overloads of 
 `long long`) calls the 32 suffixed function, and one no wider the plain one
 (`#!case TestCPP816AssemblyLargeCounts`).
 
-`ctype.h`'s classifications, [`tolower`] and [`toupper`] are the C locale's for `EOF` and every
+`ctype.h`'s classifications, [`tolower`] and [`toupper`] are the C locale's for [`EOF`] and every
 `unsigned char`: a byte above `$7F` is in none of the classes and isn't changed
 (`#!case TestLibc65CtypeAll`).
 
 [`strtol`] and [`strtoul`] skip white space, take a sign, and take `0x` or `0X` in base 16; in base
 0 the prefix chooses (`0` octal, `0x` hexadecimal).  The end is after the last digit used (after the
 `0` of a `0x` with no digit after it), or the string's start when there is none.  A value out of
-range is `LONG_MAX` or `LONG_MIN` (`ULONG_MAX` for [`strtoul`]), and [`strtoul`] negates a negative
-number as an `unsigned long`, so `-1` is `ULONG_MAX` (`#!case TestLibc65StdlibStrtol`,
-`#!case TestLibc65StdlibStrtoul`).  A value out of range sets [`errno`] to `ERANGE`, from
+range is [`LONG_MAX`] or [`LONG_MIN`] ([`ULONG_MAX`] for [`strtoul`]), and [`strtoul`] negates a negative
+number as an `unsigned long`, so `-1` is [`ULONG_MAX`] (`#!case TestLibc65StdlibStrtol`,
+`#!case TestLibc65StdlibStrtoul`).  A value out of range sets [`errno`] to [`ERANGE`], from
 [`strtol`], [`strtoul`], [`strtoll`] and [`strtoull`] alike; one in range leaves it as it was
 (`#!case TestLibc65StdlibStrtolRange`).  [`atoi`] and [`atol`] convert in base 10 the same way
 (`#!case TestLibc65StdlibAllocation`).
 
 [`rand`] is the C standard's example generator, with 32 bits of state on both processors; its seed
-is 1 until [`srand`] sets another, and `RAND_MAX` is 32767 (`#!case TestLibc65StdlibRand`).
+is 1 until [`srand`] sets another, and [`RAND_MAX`] is 32767 (`#!case TestLibc65StdlibRand`).
 [`qsort`] sorts elements of any size by the comparison it is given, and leaves an array of none or
 one as it is (`#!case TestLibc65StdlibQsort`).  It is an insertion sort, swapping neighbours: it
 needs no memory but the array, and is stable (elements that compare equal keep their order), but
@@ -74,9 +74,9 @@ its time grows as the square of the count.  A reversed array of 10 is 45 compari
 9 (`#!case TestLibc65StdlibQsortInsertion`).
 
 [`signal`] sets a signal's handler (signals 1 to 15) and returns the one before.  [`raise`] calls
-the handler once, setting it back to `SIG_DFL` first; it does nothing for `SIG_IGN`, and a signal
-left at `SIG_DFL` stops the program with `EXIT_FAILURE`, as [`abort`] does.  A signal number out of
-range (0, a negative number, or 16 and up) gives `SIG_ERR` from [`signal`] and -1 from [`raise`]
+the handler once, setting it back to [`SIG_DFL`] first; it does nothing for [`SIG_IGN`], and a signal
+left at [`SIG_DFL`] stops the program with [`EXIT_FAILURE`], as [`abort`] does.  A signal number out of
+range (0, a negative number, or 16 and up) gives [`SIG_ERR`] from [`signal`] and -1 from [`raise`]
 (`#!case TestLibc65StdlibSignalNumbers`).  [`errno`] is a global, 0 when the program starts
 (`#!case TestLibc65StdlibSignal`).
 
@@ -169,7 +169,7 @@ each byte written to it is out at once, and under the kernal the line waiting is
 [`stdin`] is read.
 
 On an emulator [`stdin`] reads the console's input.  [`fgets`] stops after a newline, which it
-keeps, at its size less one, or at the input's end; then [`feof`] is set and [`getchar`] gives `EOF`
+keeps, at its size less one, or at the input's end; then [`feof`] is set and [`getchar`] gives [`EOF`]
 and [`fgets`] NULL, as the first read does when there is no input
 (`#!case TestLibc65StdioConsoleInput`).
 
@@ -190,7 +190,7 @@ Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time: w
 before the file is read, sought, told, flushed or closed, and when the program ends.  A byte written
 with [`fputc`] was a kernal call of its own.  [`setvbuf`], before the file is written to, sets
 another size, a buffer of the caller's, line buffering (written at each newline too) or none
-(`_IONBF`); [`setbuf`] is [`setvbuf`] with `BUFSIZ`.  They are refused for the console, which writes
+([`_IONBF`]); [`setbuf`] is [`setvbuf`] with [`BUFSIZ`].  They are refused for the console, which writes
 a line at a time, and for a mode that isn't one of the three.  `host.h`'s calls aren't buffered, nor
 is a file on an emulator, where [`setvbuf`] only checks its mode (`#!case TestLibc65StdioSetvbuf`).
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and
@@ -288,7 +288,7 @@ which library functions may be to the implementation ([reentrancy]).  In Libc65 
 
 These aren't: [`malloc`], [`free`], [`calloc`], [`realloc`] and their 32 forms, so `new` and
 `delete` too; [`rand`] and [`srand`]; [`atexit`], [`exit`] and the other ways of ending a
-program; every function of a `FILE`, so [`printf`] and the console's, and `host.h`'s; [`gmtime`],
+program; every function of a [`FILE`], so [`printf`] and the console's, and `host.h`'s; [`gmtime`],
 [`localtime`] and [`mktime`], which share one `struct tm`; [`signal`] and [`raise`]; and throwing
 and catching an exception.  A program may call them from a handler only when it knows the code
 the handler interrupts isn't in any of them.
@@ -297,8 +297,8 @@ A handler written in assembly calls a reentrant function as [Calling
 Conventions](reference/calling.md#interrupts) says, saving what a call may change.  On the
 W65C816 the runtime routines work in their caller's direct page, so a handler that calls one
 itself, not through a C++ function, first points D at a frame of its own.  The test's handlers
-run a C++ function that calls many of them, `sprintf`, `strtol`, `strlen`, `strchr`, `strcpy`,
-`memcmp`, `toupper`, `div`, `abs`, `qsort`, `float` and `double` arithmetic, and `long`
+run a C++ function that calls many of them, [`sprintf`], [`strtol`], [`strlen`], [`strchr`], [`strcpy`],
+[`memcmp`], [`toupper`], [`div`], [`abs`], [`qsort`], `float` and `double` arithmetic, and `long`
 multiplying and dividing, and checks each answer, while the program calls them all again and again
 and checks its own; the interrupt line is raised again a few instructions after each handler
 returns, over a thousand times, and neither is ever wrong on either processor

@@ -23,7 +23,7 @@ width (8, 16, 32 or 64 bits) between memory and A, B, X or Y.
 
 --8<-- "index-register.txt"
 
-`mul` does a byte of B a step and `div` a nybble of Y.  They do one step each time they run
+`mul` does a byte of B a step and `#!text div` a nybble of Y.  They do one step each time they run
 and leave C on their opcode until the result is done (v set), so they repeat on their own and
 can be interrupted between steps.
 
@@ -88,7 +88,7 @@ instructions, told apart by an *extend* or *sub instruction* field.  The
 | 11 | `ret`, `rti`, `pul P`, `sep`, `cep`, `wth`, `wtth`, `gwth`, `wthx`, `brk`, `stp` |
 | 12 | `bras`, `brac`, `brasa`, `braso`, `brae`, `brane`, the one word `bra`, `nop`, `cpyx` |
 | 13 | `psh`, `pul` |
-| 14 | `mul`, `div`, `neg`, `#!text abs`, the finds, `shl`, `shr` |
+| 14 | `mul`, `#!text div`, `neg`, `#!text abs`, the finds, `shl`, `shr` |
 | 15 | `hws`, `hwg`, `hwsp`, `hwcp`, `bist`, `stab`, `stat`, the sign extending `cpyx` |
 
 An opcode that isn't an instruction is *illegal*.  The simulator runs it as a one cycle

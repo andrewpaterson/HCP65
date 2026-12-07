@@ -3,7 +3,7 @@
 --8<-- "multiply-divide.txt"
 
 Unsigned multiply and divide on fixed registers.  Each does one step of the operation every time
-it runs and leaves C on its opcode until the last step, so one `mul` or `div` repeats on its own
+it runs and leaves C on its opcode until the last step, so one `mul` or `#!text div` repeats on its own
 until it's done.  It can be interrupted between steps.
 
 Both take no operands.  W counts the steps and must be 0 at the start.  Every step runs in full:
@@ -83,5 +83,5 @@ Dividing by 0 gives quotient nybbles of 15 (all ones) and leaves the dividend in
 
 ## Encoding
 
-`mul` and `div` are instruction code 14, extend 0.  See [Opcode Encoding](../opcode-encoding.md)
+`mul` and `#!text div` are instruction code 14, extend 0.  See [Opcode Encoding](../opcode-encoding.md)
 for the bits, and [Sizes and Timing](../timing.md) for the words and cycles.

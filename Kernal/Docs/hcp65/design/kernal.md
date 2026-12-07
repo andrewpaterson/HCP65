@@ -113,7 +113,7 @@ modplay.exe ran the kernal out of it (2026-10-31).
 
 Every section is checked before anything is mapped ([`KernalIsProcessSection`]): code and data go anywhere from
 bank 1 up to the maths tables at `$FB0000`, so a program linked without `-limit` can't be loaded over its stack,
-the tables or its bank `$FF` (`KERNAL_RESULT_BAD_ADDRESS`).  The heap starts at the first bank after the highest
+the tables or its bank `$FF` ([`KERNAL_RESULT_BAD_ADDRESS`]).  The heap starts at the first bank after the highest
 section, or at `$200000` if that is higher, and the loader keeps that bank for each process, so the map and unmap
 calls still refuse a bank of the program's own code.
 
@@ -143,7 +143,7 @@ A wild pointer into a bank a program hasn't reaches physical bank 0, which is no
 common mistakes stay inside the program's own bank 0, which is always mapped.  The loader writes eight bytes of a
 pattern at `$0000` (where a NULL pointer's reads and writes land; the start up puts the direct page at `$0100`,
 above it) and at `$0200` (the bottom of the stack's room).  [`KernalCheckCanaries`] compares them at every kernel
-call and ends the process with `KERNAL_RESULT_NULL_WRITE` or `KERNAL_RESULT_STACK_OVERFLOW` if one has changed.  It
+call and ends the process with [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] if one has changed.  It
 says only that it happened since the last call.  The check took the cheapest call from 2,888 to 3,086 cycles
 (2026-11-22, `TEST_HCP65_TIME_COP`).  A hardware way to catch bad accesses is sketched in the processor board's
 `Bad Access Detection.txt`; it isn't built.
@@ -185,7 +185,7 @@ below the heap ([`KernalDriverMemory`]; drivers are never unloaded), reads its b
 relocates it and runs its globals' constructors.
 
 The names a driver may import are the table in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`]; a
-name that isn't there stops the driver loading (`KERNAL_LOAD_MISSING_EXPORT`).  A C++ function has two entries, one
+name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  A C++ function has two entries, one
 taking its arguments on the stack and one with a suffix for those it takes in registers, and both are exported when
 drivers call it directly.  [`CKernalDriver`]'s virtual functions are exported because a driver's vtables hold the
 ones it doesn't override.  The table's length is worked out by the assembler, so adding an entry is enough.
