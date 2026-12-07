@@ -88,7 +88,7 @@ def on_config(config):
         repositories = symbol_table.repositories(config.extra)
         State.links = code_references.Links(repositories, code_references.branches_of(repositories, folders))
         State.real_of = site_sources.site_files(folders)
-        State.names = compiler_tests.by_name(compiler_tests.all_tests(ide_parts=True))
+        State.names = compiler_tests.by_name(compiler_tests.all_tests(unwritten=True))
     except (site_sources.SourcesError, symbol_table.SymbolTableError, compiler_tests.TestsError) as error:
         raise PluginError(str(error))
     State.errors = 0

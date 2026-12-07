@@ -35,10 +35,9 @@ PROGRAMS = [
 # Entry points whose tests aren't test functions: the conformance test's are its cases.
 CASE_ENTRY_POINTS = {'TestCPPConformance'}
 
-# Left out of the compiler's pages (CompilerDocsPlan.txt decision 7): the parts only the IDE uses, which its pages
-# describe (HCP65-IDE's IDEDocsPlan.txt).  Entry points, whose test functions all go, and test functions.
-IDE_ENTRY_POINTS = {'TestCppIndex', 'TestCppHighlighter', 'TestCPPSyntaxBlock', 'TestCppErrors'}
-IDE_TESTS = {'TestCppParserRecovery', 'TestCppParserErrorRecovery'}
+# Left out until CompilerDocsPlan.txt's step 41 writes them up in front-end.md: entry points whose test functions
+# all go.  (The parts only the IDE uses are written up on the IDE's design pages, HCP65-IDE's IDEDocsPlan.txt part 1.)
+UNWRITTEN_ENTRY_POINTS = {'TestCPPSyntaxBlock', 'TestCppErrors'}
 
 CLAUSE_CASE = re.compile(r'^### (\S+) \| ([^|]+?) \| (.*)$')
 SECTION = re.compile(r'^(\d+(?:\.\d+)*)\b')
@@ -165,19 +164,19 @@ def test_functions(program, folder, entry, how):
     return found
 
 
-def is_ide_part(test):
-    """Whether a test is of the parts only the IDE uses (decision 7)."""
+def is_unwritten(test):
+    """Whether a test is one left out until step 41 writes it up."""
     if test.kind != 'function':
         return False
-    return test.name in IDE_TESTS or test.origin.split(':')[1] in IDE_ENTRY_POINTS
+    return test.origin.split(':')[1] in UNWRITTEN_ENTRY_POINTS
 
 
-def all_tests(programs=None, ide_parts=False):
-    """Every case and test function the compiler's pages must give a home, the IDE's parts left out unless asked."""
+def all_tests(programs=None, unwritten=False):
+    """Every case and test function the pages must give a home, those left out until step 41 too if asked."""
     found = clause_cases() + hand_cases()
     for program in programs if programs is not None else PROGRAMS:
         found += test_functions(*program)
-    return [test for test in found if ide_parts or not is_ide_part(test)]
+    return [test for test in found if unwritten or not is_unwritten(test)]
 
 
 def by_name(tests):

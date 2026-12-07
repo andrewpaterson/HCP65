@@ -72,12 +72,12 @@ class TestCompilerTests(unittest.TestCase):
         text = 'int __cdecl main(int argc, char** argv)\n{\n\tTestOne();\n\tif (x)\n\t{\n\t\treturn 2;\n\t}\n\tTestTwo();\n}\n'
         self.assertEqual(['TestOne', 'TestTwo'], compiler_tests.entry_points(text, 'main'))
 
-    def test_ide_parts(self):
+    def test_unwritten(self):
+        block = compiler_tests.Test('TestCPPSyntaxBlockLines', 'function', 'x', 1, origin='TestCppCompilerLib:TestCPPSyntaxBlock')
         index = compiler_tests.Test('TestCppIndexUnits', 'function', 'x', 1, origin='TestCppCompilerLib:TestCppIndex')
         recovery = compiler_tests.Test('TestCppParserRecovery', 'function', 'x', 1, origin='TestCppCompilerLib:TestCppParser')
-        parser = compiler_tests.Test('TestCppParserClasses', 'function', 'x', 1, origin='TestCppCompilerLib:TestCppParser')
-        case = compiler_tests.Test('TestCppIndexUnits', 'case', 'x', 1)
-        self.assertEqual([True, True, False, False], [compiler_tests.is_ide_part(test) for test in (index, recovery, parser, case)])
+        case = compiler_tests.Test('TestCPPSyntaxBlockLines', 'case', 'x', 1)
+        self.assertEqual([True, False, False, False], [compiler_tests.is_unwritten(test) for test in (block, index, recovery, case)])
 
 
 def tests_named(*names):
