@@ -4,9 +4,9 @@ A page names code explicitly, Rust style: [`CTextArea`], [`CTextArea::ReplaceRan
 [`BaseLib/Chars.h`].  Each becomes a link to its line on its repository's branch on GitHub: a symbol's declaration
 in its header, a file's top.  A reference that names nothing is an error, and fails the strict build.  A plain code
 span that names a symbol declared in a header, `CTextArea`, is a warning: it could be a reference.  Made-up names
-(`CTank`), code (`x = 1`), names of one or two letters, functions only a .cpp file declares (each program's `main`)
-and spans in another language (`#!asm lda`, `#!text abs`) are left alone, as is everything in fenced code blocks
-and HTML comments.
+(`CTank`), code (`x = 1`), names of one or two letters, functions only a .cpp file declares (each program's `main`),
+keywords (`__cdecl`, `restrict`, though BaseLib's Define.h #defines them) and spans in another language (`#!asm lda`,
+`#!text abs`) are left alone, as is everything in fenced code blocks and HTML comments.
 
 What each span is, is decided by hcp65index -resolve (IndexLib's CReferenceResolver, which the IDE uses too) for
 every page at once when the build starts (symbol_table.py); this hook puts the links in and prints the problems as
