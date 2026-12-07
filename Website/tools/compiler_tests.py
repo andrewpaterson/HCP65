@@ -36,7 +36,7 @@ PROGRAMS = [
 CASE_ENTRY_POINTS = {'TestCPPConformance'}
 
 # Left out of the compiler's pages (CompilerDocsPlan.txt decision 7): the parts only the IDE uses, which its pages
-# describe (HCP65-IDE's NextIDEWork.txt item 15).  Entry points, whose test functions all go, and test functions.
+# describe (HCP65-IDE's IDEDocsPlan.txt).  Entry points, whose test functions all go, and test functions.
 IDE_ENTRY_POINTS = {'TestCppIndex', 'TestCppHighlighter', 'TestCPPSyntaxBlock', 'TestCppErrors'}
 IDE_TESTS = {'TestCppParserRecovery', 'TestCppParserErrorRecovery'}
 
