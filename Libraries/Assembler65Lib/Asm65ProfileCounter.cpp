@@ -38,6 +38,8 @@ void CAsm65ProfileProgram::Init(void)
 	masFunctions.Init();
 	masEntries.Init();
 	masLines.Init();
+	msCode.uiStart = 0;
+	msCode.uiEnd = 0;
 }
 
 
@@ -110,12 +112,18 @@ void CAsm65ProfileProgram::Move(uint32 uiOffset)
 	{
 		masLines.Get(ui)->uiAddress += uiOffset;
 	}
+	if (msCode.uiEnd != 0)
+	{
+		msCode.uiStart += uiOffset;
+		msCode.uiEnd += uiOffset;
+	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each list's count, then its items, field by field.
+// Each list's count, then its items, field by field; then the code's
+// range.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65ProfileProgram::Write(CFileWriter* pcFile)
@@ -144,7 +152,7 @@ bool CAsm65ProfileProgram::Write(CFileWriter* pcFile)
 		psLine = masLines.Get(ui);
 		bResult = pcFile->WriteInt32(psLine->uiAddress) && pcFile->WriteInt32(psLine->uiCounted);
 	}
-	return bResult;
+	return bResult && pcFile->WriteInt32(msCode.uiStart) && pcFile->WriteInt32(msCode.uiEnd);
 }
 
 
@@ -181,7 +189,7 @@ bool CAsm65ProfileProgram::Read(CFileReader* pcFile)
 		psLine = masLines.Add();
 		bResult = pcFile->ReadInt32(&psLine->uiAddress) && pcFile->ReadInt32(&psLine->uiCounted);
 	}
-	return bResult;
+	return bResult && pcFile->ReadInt32(&msCode.uiStart) && pcFile->ReadInt32(&msCode.uiEnd);
 }
 
 
@@ -587,7 +595,10 @@ void CAsm65ProfileCounter::EndCallTotals(SAsm65ProfileCall* psCall)
 // (a line of no code's, a runtime routine's, to the last line run).  Each
 // call is a node of the call tree, under its caller's, or the node it is
 // already running in if it is; each instruction's cycles are the own
-// cycles of the node of the call it is run in.
+// cycles of the node of the call it is run in.  A step outside the
+// program's code range, if it has one, isn't counted (the kernal round a
+// driver): a call from it starts a call of the program's, and code of no
+// line run after it isn't the last line's (that line didn't call it).
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileCounter::Record(SAsm65ProfileStep* psStep)
@@ -605,6 +616,13 @@ void CAsm65ProfileCounter::Record(SAsm65ProfileStep* psStep)
 	size							ui;
 
 	uiAddress = psStep->uiAddress & (ASM65_PROFILE_ADDRESSES - 1);
+	if ((mpcProgram->msCode.uiEnd != 0) && ((uiAddress < mpcProgram->msCode.uiStart) || (uiAddress >= mpcProgram->msCode.uiEnd)))
+	{
+		mbPreviousCall = psStep->bCall;
+		muiPreviousAddress = ASM65_PROFILE_ADDRESSES;
+		muiLastLine = ASM65_PROFILE_NO_LINE;
+		return;
+	}
 	//A register entry called by its function's stack argument stub (before it) is the same call.
 	if (mauiStarts[uiAddress] && mbPreviousCall &&
 		!((mauiStarts[uiAddress] == ASM65_PROFILE_REGISTER_ENTRY) && (muiPreviousAddress < uiAddress) && (Find(muiPreviousAddress) == Find(uiAddress))))

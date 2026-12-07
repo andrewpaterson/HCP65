@@ -80,13 +80,15 @@ struct SAsm65ProfileLineStart
 //What a counter is told of a program: its functions' code (in address order: a function is its index), the other
 //addresses that start a call of one, and where each line of its line table starts (a line is its index).  Made from
 //the linker's map and the line table (CAsm65ProfileRecorder), and sent to an emulator to count the program where it
-//runs (Write and Read; Move to where it was loaded).
+//runs (Write and Read; Move to where it was loaded).  A program among other code it doesn't own (a driver among the
+//kernal's, counted in kernel mode) gives its code's range (msCode): only steps in it are counted.
 class CAsm65ProfileProgram
 {
 public:
 	CArrayTemplate<SAsm65ProfileRange>		masFunctions;
 	CArrayTemplate<SAsm65ProfileEntry>		masEntries;
 	CArrayTemplate<SAsm65ProfileLineStart>	masLines;
+	SAsm65ProfileRange						msCode;			//The only code counted; both 0 for every step.
 
 	void	Init(void);
 	void	Kill(void);
