@@ -1202,3 +1202,62 @@ int32 CAsm65Profile::FindTreePath(const char* szPath)
 	}
 	return iNode;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The labels of the functions that were called or ran a cycle, in order,
+// as Write writes them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::GetLabels(CArrayChars* paszDest)
+{
+	SMapIterator			sIterator;
+	char*					szKey;
+	SAsm65FunctionProfile*	psProfile;
+	size					uiKeySize;
+	size					uiDataSize;
+	bool					bMore;
+
+	for (bMore = mcFunctions.StartIteration(&sIterator, (void**)&szKey, &uiKeySize, (void**)&psProfile, &uiDataSize); bMore; bMore = mcFunctions.Iterate(&sIterator, (void**)&szKey, &uiKeySize, (void**)&psProfile, &uiDataSize))
+	{
+		if ((psProfile->ulliCalls > 0) || (psProfile->ulliCycles > 0))
+		{
+			paszDest->Add(szKey);
+		}
+	}
+	paszDest->QuickSort(true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every line's key, "label\tline\tfile" (LineKey), in order.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::GetLineKeys(CArrayChars* paszDest)
+{
+	SMapIterator		sIterator;
+	char*				szKey;
+	SAsm65LineProfile*	psLine;
+	size				uiKeySize;
+	size				uiDataSize;
+	bool				bMore;
+
+	for (bMore = mcLines.StartIteration(&sIterator, (void**)&szKey, &uiKeySize, (void**)&psLine, &uiDataSize); bMore; bMore = mcLines.Iterate(&sIterator, (void**)&szKey, &uiKeySize, (void**)&psLine, &uiDataSize))
+	{
+		paszDest->Add(szKey);
+	}
+	paszDest->QuickSort(true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The line of its key (GetLineKeys), NULL if there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65LineProfile* CAsm65Profile::GetLine(const char* szKey)
+{
+	return mcLines.Get(szKey);
+}

@@ -121,6 +121,9 @@ public:
 	SAsm65CallSiteProfile*	GetCallSite(const char* szCallee, const char* szFile, uint32 uiLine);
 	uint64					LineEntries(const char* szFile, uint32 uiLine);
 	uint64					NumCycles(void) const;
+	void					GetLabels(CArrayChars* paszDest);
+	void					GetLineKeys(CArrayChars* paszDest);
+	SAsm65LineProfile*		GetLine(const char* szKey);
 
 	size					NumTreeNodes(void);
 	SAsm65CallTreeNode*		GetTreeNode(uint32 uiNode);
