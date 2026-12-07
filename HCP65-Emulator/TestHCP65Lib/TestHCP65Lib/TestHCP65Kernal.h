@@ -86,6 +86,9 @@
 #define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
 #define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
 #define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
+#define TEST_HCP65_PROFILE_ARGUMENT	5			//print.exe's argument for TestHCP65KernalProfile: its exit code too.
+#define TEST_HCP65_PROFILE_DEBUG	TEST_HCP65_OUTPUT _FS_ "print.debug"	//TestKernalPutExe's,
+#define TEST_HCP65_PROFILE_MAP		TEST_HCP65_OUTPUT _FS_ "print.map"		//and its map.
 #define TEST_HCP65_FILES_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "FilesCard.img"
 #define TEST_HCP65_FILES_PROGRAM	"Programs" _FS_ "FileTest" _FS_ "FileTest.vcxproj"
 #define TEST_HCP65_FILES_PATH		"\\FILETEST\\FILETEST.EXE"	//In a folder: its current directory is /FILETEST.

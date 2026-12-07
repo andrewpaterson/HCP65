@@ -6,6 +6,7 @@
 #include "HCP65Registers.h"
 #include "HCP65MemoryBoard.h"
 #include "HCP65DebugPort.h"
+#include "EmulatorDebugLib/DebugProfiler.h"
 
 
 #define HCP65_MPU_RAM_SIZE			0x80000		//512KB.
@@ -102,6 +103,7 @@ protected:
 	uint32				muiInstructions;
 	uint32				muiInstructionsCleared;
 	uint64				muiChunkEnd;		//Where Run's current chunk stops; 0 to stop after this instruction.
+	CDebugProfiler*		mpcProfiler;		//While a program is counted (CHCP65DebugTarget::SetProfiler).
 
 public:
 	void				Init(uint64 uiClockRate = HCP65_DEFAULT_CLOCK_RATE);
@@ -113,6 +115,7 @@ public:
 
 	void				Reset(void);
 	uint64				Run(uint64 uiCycles);
+	void				SetProfiler(CDebugProfiler* pcProfiler);
 	bool				IsStopped(void) const;
 	bool				IsAtBreakpoint(void) const;
 	CBreakpoints*		GetModeBreakpoints(bool bKernel);
@@ -171,6 +174,7 @@ public:
 	uint8*				MemoryAt(uint32 uiAddress, bool bKernel);
 
 protected:
+	bool				ProfiledStep(void);
 	void				UpdateMode(void);
 	void				UseModeBreakpoints(void);
 	void				EndChunk(void);

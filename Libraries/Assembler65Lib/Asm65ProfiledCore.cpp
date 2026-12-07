@@ -184,7 +184,7 @@ uint16 CAsm65ProfiledW65C816::GetFrame(void) const
 //////////////////////////////////////////////////////////////////////////
 const char* CAsm65ProfiledW65C816::GetRegisterEntryLetters(void) const
 {
-	return "axys";
+	return ASM65_PROFILE_REGISTERS_W65C816;
 }
 
 
@@ -280,6 +280,6 @@ bool CAsm65Profiled65C64::IsReturn(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 const char* CAsm65Profiled65C64::GetRegisterEntryLetters(void) const
 {
-	return "abys";
+	return ASM65_PROFILE_REGISTERS_65C64;
 }
 

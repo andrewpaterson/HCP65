@@ -364,6 +364,16 @@ uint32 CHCP65DebugTarget::GetCurrentProcess(void) const	{ return mpcHCP65->IsKer
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The computer counts a program's instructions as it runs them, in the
+// kernal's mode or a process's (CHCP65::ProfiledStep).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::CanProfile(void) const						{ return true; }
+void CHCP65DebugTarget::SetProfiler(CDebugProfiler* pcProfiler)		{ mpcHCP65->SetProfiler(pcProfiler); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The process whose ID the processor board holds, which user mode's memory
 // is (the last run: a kernal call's or interrupt's), if the kernal has
 // said it is running.

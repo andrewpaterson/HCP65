@@ -74,6 +74,8 @@ public:
 	uint32			GetCurrentSpace(void) const override;
 	uint32			GetCurrentProcess(void) const override;
 	uint32			GetUserProcess(void) const override;
+	bool			CanProfile(void) const override;
+	void			SetProfiler(CDebugProfiler* pcProfiler) override;
 	bool			IsAtBreakpoint(void) const override;
 	bool			IsStopped(void) const override;
 

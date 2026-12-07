@@ -126,6 +126,10 @@ emulator's sources are a library that both mains link.
   there (`LowBanksPlan.txt` C4).  A physical watch the copier writes is held until the kernal sets the program's
   process again, and stops there, in the kernal ([`CHCP65::SetProcessID`]).
 - Reset from the File menu goes through the debugger when there is one, so the debugger can tell its client.
+- A profiled session ([Profiling](../../ide/design/debugger.md#profiling)) gives the HCP65 the debugger's profiler
+  ([`CHCP65::SetProfiler`]), and its run loop then takes each step through [`CHCP65::ProfiledStep`]: an instruction
+  (not an interrupt's entry or a wait) in the space and process counted is fed to the counter, with S, D and the
+  opcode as the processor sees them.  Without a profiler the loop steps the processor as before.
 
 ## TestHCP65Lib
 
@@ -147,8 +151,9 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are Boot, UART, VIA, PS2, Shell, Console, Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large
-and Print;
+The kernal tests are Boot, UART, VIA, PS2, Shell, Console, Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large,
+Print and Profile (print.exe profiled in its process over the debug protocol, its calls checked against the ones the
+program makes);
 `TEST_HCP65_KERNAL_ONLY=<name>` runs one of them.  What they write to `Output` is what the emulator boots
 (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the suite is run before
 either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of the test folder

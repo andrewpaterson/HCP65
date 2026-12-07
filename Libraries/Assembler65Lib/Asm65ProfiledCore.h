@@ -25,6 +25,10 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Memory.h"
 
 
+#define ASM65_PROFILE_REGISTERS_W65C816		"axys"		//A W65C816 register entry's label ends .axy: the registers its first words arrive in (s for a word left on the stack between them).
+#define ASM65_PROFILE_REGISTERS_65C64		"abys"		//A 65C64's, .aby, as the W65C816's.
+
+
 //A processor CAsm65Profile runs a program on an instruction at a time: where it is, what the instruction there does to
 //the flow of the program, and the cycles it has run for.  Addresses are the program's (24 bits of them are profiled).
 class CAsm65ProfiledCore

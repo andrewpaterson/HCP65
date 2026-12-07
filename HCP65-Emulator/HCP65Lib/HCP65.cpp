@@ -34,6 +34,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbPhysicalHitHeld = false;
 	mbRemapChanged = false;
 	mbStopRun = false;
+	mpcProfiler = NULL;
 	mbContention = false;
 	muiMainBusyUntil = 0;
 	mbFill = false;
@@ -255,7 +256,7 @@ uint64 CHCP65::Run(uint64 uiCycles)
 		do
 		{
 			bWaiting = mcMPU.IsWaiting();
-			bStepped = mcMPU.Step();
+			bStepped = mpcProfiler ? ProfiledStep() : mcMPU.Step();
 			if (!bWaiting && !mcMPU.IsAtBreakpoint())
 			{
 				//Not a cycle of waiting, nor a return before an instruction at a breakpoint.
@@ -274,6 +275,59 @@ uint64 CHCP65::Run(uint64 uiCycles)
 	}
 	muiChunkEnd = 0;
 	return mcMPU.NumCycles() - uiStart;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// While a program is counted each instruction run is given to the
+// profiler (pcProfiler, NULL when it is over) where it counts: in kernel
+// mode, or in user mode in a process.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetProfiler(CDebugProfiler* pcProfiler)
+{
+	mpcProfiler = pcProfiler;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One step, and if it runs an instruction where the profiler counts, that
+// instruction described to it: its opcode (read from the memory of the
+// mode it runs in, without touching a device), S and D before and after
+// it, and its cycles.  An interrupt taken is a step of its own, not
+// counted (it enters kernel mode); so is a cycle waiting.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::ProfiledStep(void)
+{
+	SAsm65ProfileStep	sStep;
+	uint64				ulliBefore;
+	uint32				uiAddress;
+	uint8*				puiOpcode;
+	bool				bStepped;
+
+	if (!mcMPU.IsInstructionNext() || !mpcProfiler->IsCountedIn(mbKernel ? 1 : 2, mbKernel ? DEBUG_PROCESS_ANY : muiProcessID))
+	{
+		return mcMPU.Step();
+	}
+	uiAddress = mcMPU.GetProgramAddress();
+	puiOpcode = MemoryAt(uiAddress, mbKernel);
+	sStep.uiAddress = uiAddress;
+	sStep.uiS = mcMPU.GetS();
+	sStep.uiFrame = mcMPU.GetD();
+	Asm65ProfileStepW65C816(puiOpcode ? *puiOpcode : 0xFF, &sStep);
+	ulliBefore = mcMPU.NumCycles();
+	bStepped = mcMPU.Step();
+	if (mcMPU.NumCycles() != ulliBefore)
+	{
+		sStep.uiCycles = (uint32)(mcMPU.NumCycles() - ulliBefore);
+		sStep.uiSAfter = mcMPU.GetS();
+		sStep.uiFrameAfter = mcMPU.GetD();
+		mpcProfiler->Record(&sStep);
+	}
+	return bStepped;
 }
 
 

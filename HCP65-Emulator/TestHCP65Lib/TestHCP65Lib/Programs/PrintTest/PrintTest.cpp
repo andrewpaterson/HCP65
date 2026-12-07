@@ -8,6 +8,9 @@
 //With argument 4 it ends with quick_exit(4) (CommonLibraries Cpp14CompliancePlan.txt D1 j): the at_quick_exit
 //functions run, the last registered first, and the last of them leaves a line not ended, which _Exit writes; neither
 //the atexit function nor the global's destructor runs.
+//With argument 5 it works without the kernal, profiled by TestHCP65KernalProfile (HCP65-IDE's NextIDEWork.txt item 17
+//step 3): PrintProfileWork calls PrintProfileFib(10) (177 calls, recursive) and PrintProfileLeaf 50 times, and the
+//program ends with 5.
 #include <stdio.h>
 #include <stdlib.h>
 #include "HCP65User.h"
@@ -90,6 +93,37 @@ static bool PrintProductsRight(void)
 }
 
 
+//Argument 5's work: calls whose counts are known, none of them the kernal's.
+__attribute__((noinline)) int PrintProfileFib(int n)
+{
+	if (n < 2)
+	{
+		return n;
+	}
+	return PrintProfileFib(n - 1) + PrintProfileFib(n - 2);
+}
+
+
+__attribute__((noinline)) int PrintProfileLeaf(int i)
+{
+	return (i * 3) ^ 0x55;
+}
+
+
+__attribute__((noinline)) int PrintProfileWork(void)
+{
+	int		iSum;
+	int		i;
+
+	iSum = PrintProfileFib(10);
+	for (i = 0; i < 50; i++)
+	{
+		iSum += PrintProfileLeaf(i);
+	}
+	return iSum;
+}
+
+
 int main(void)
 {
 	int		i;
@@ -114,6 +148,10 @@ int main(void)
 		at_quick_exit(PrintAtQuickExitSecond);
 		printf("Before quick_exit\n");
 		quick_exit(4);
+	}
+	if (KernalGetArgument() == 5)
+	{
+		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
 	if (KernalGetArgument() == 2)
 	{
