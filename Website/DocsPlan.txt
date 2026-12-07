@@ -368,7 +368,11 @@ E. The IDE treats docs as code (HCP65-IDE)
       replaced; the site built before and after was the same file for file (HCP65-IDE 14dc8d2, 80fc798; HCP65
       54fe12f).
     E2: BuildLib's GCC build runs a Makefile project's NMakeBuildCommandLine with the shell in the project's folder,
-      in its turn; MSBuild runs them itself on Windows.  Only projects that have a build command: HCP65 programs and
+      in its turn; MSBuild runs them itself on Windows.  (Tried on Windows 2026-12-07: Website.sln's command, python3
+      ../web.py build, stops at once there, as python3 is the Microsoft Store's stand-in where Python is installed as
+      python; web.py also finds hcp65index and LogiCim in ../../build, Linux's builds, unless $HCP65INDEX and $LOGICIM
+      say.  The site isn't built on Windows yet.  BuildLib's cmd.exe /c, which ran the command's quotes wrongly, was
+      mended in ThreadLib, CommonLibraries a35b10aa6.)  Only projects that have a build command: HCP65 programs and
       Libc65 are Makefile projects too, without one, and are built as before.  The IDE has no Rebuild or Clean, so
       NMakeReBuildCommandLine and NMakeCleanCommandLine aren't used.  Website.sln builds with Debug|GCC (hcp65build
       or the IDE); TestBuildMakefile.
