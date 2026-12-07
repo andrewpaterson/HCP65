@@ -132,6 +132,7 @@ protected:
 	void	ShowLCDRow(void);
 	void	FillControllers(void);
 	void	ControllerChosen(CComboBox* pcCombo);
+	void	WriteMachine(void);
 	void	KeyDownAction(SComponentInputEvent* psEvent);
 	void	KeyUpAction(SComponentInputEvent* psEvent);
 };

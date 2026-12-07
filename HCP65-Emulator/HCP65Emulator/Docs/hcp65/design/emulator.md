@@ -67,7 +67,9 @@ What the window shows comes from the boards across that thread boundary, under e
   port 1 of the first PS2 Board, and to the SNES controller whose mapping has the key ([`CHCP65SNESKeys`]).
 - Under it, while there is an LCD and SNES Board, its display ([`CHCP65LCDDraw`]) and a combo box per controller
   choosing its key mapping.  The mappings are the emulator's, in `SNESMappings.xml` beside it, edited in the SNES
-  Key Mappings dialog ([`CSNESMappingDialog`]).
+  Key Mappings dialog ([`CSNESMappingDialog`]), whose OK also gives the first controller the mapping it shows.  A
+  controller's mapping is the board's, kept in the machine description (`<Controller Port="1" Keys="WASD"/>`),
+  which a choice in either writes.
 - The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) changes the boards in the sockets, over a
   turning 3D picture of the Small Mainboard with the chosen boards standing in it ([`CBoardSceneDraw`]).  The
   models are KiCad's VRML exports, which take seconds to read, so each is read on one of four loader threads when

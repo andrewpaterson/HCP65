@@ -514,13 +514,15 @@ void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The SNES Key Mappings dialog, at the first controller's mapping: on OK
-// the mapping named is made or changed and they are all written to
-// HCP65_EMULATOR_SNES_MAPPINGS.
+// the mapping named is made or changed, they are all written to
+// HCP65_EMULATOR_SNES_MAPPINGS, and the first controller has it (the
+// machine description written with it, as its combo box's choice is).
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::ShowSNESMappings(void)
 {
 	const char*	aszKeys[HCP65_SNES_KEYS_BUTTONS];
+	size		uiMapping;
 	int			i;
 
 	mpMappingDialog = OMalloc<CSNESMappingDialog>(mpWindow, &msDialogLook, mpTheme, &mcSNESKeys, mcSNESKeys.GetController(0));
@@ -530,13 +532,19 @@ void CHCP65EmulatorApp::ShowSNESMappings(void)
 		{
 			aszKeys[i] = mpMappingDialog->GetKey(i);
 		}
-		if (mcSNESKeys.SetMapping(mpMappingDialog->GetMappingName(), aszKeys) == HCP65_SNES_KEYS_NONE)
+		uiMapping = mcSNESKeys.SetMapping(mpMappingDialog->GetMappingName(), aszKeys);
+		if (uiMapping == HCP65_SNES_KEYS_NONE)
 		{
 			gcLogger.Error2(__METHOD__, " A mapping needs a name, not [", mpMappingDialog->GetMappingName(), "], and there can be only so many.", NULL);
 		}
-		else if (!mcSNESKeys.Save(HCP65_EMULATOR_SNES_MAPPINGS))
+		else
 		{
-			gcLogger.Error2(__METHOD__, " Could not write [" HCP65_EMULATOR_SNES_MAPPINGS "].", NULL);
+			if (!mcSNESKeys.Save(HCP65_EMULATOR_SNES_MAPPINGS))
+			{
+				gcLogger.Error2(__METHOD__, " Could not write [" HCP65_EMULATOR_SNES_MAPPINGS "].", NULL);
+			}
+			mcSNESKeys.SetController(0, uiMapping);
+			WriteMachine();
 		}
 		FillControllers();
 	}
@@ -656,14 +664,12 @@ void CHCP65EmulatorApp::FillControllers(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A controller's combo box chosen: the controller has that mapping, the
-// description is written with it (the HCP65 paused meanwhile, as writing
-// it reads every board), and the screen has the focus again so that the
-// keys go to the HCP65.
+// description is written with it, and the screen has the focus again so
+// that the keys go to the HCP65.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::ControllerChosen(CComboBox* pcCombo)
 {
-	CChars	szError;
 	int32	iSelected;
 	int		i;
 
@@ -679,6 +685,22 @@ void CHCP65EmulatorApp::ControllerChosen(CComboBox* pcCombo)
 			mcSNESKeys.SetController(i, (iSelected < 0) ? HCP65_SNES_KEYS_NONE : (size)iSelected);
 		}
 	}
+	WriteMachine();
+	mpWindow->GetFocus()->SetFocus(mpScreen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The machine description written as the boards are now (the
+// controllers' mappings with the LCD and SNES Board's), the HCP65 paused
+// meanwhile, as writing it reads every board.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorApp::WriteMachine(void)
+{
+	CChars	szError;
+
 	mcRunner.Pause();
 	szError.Init();
 	if (!mcMainboard.Write(mszMachine.Text(), &szError))
@@ -687,7 +709,6 @@ void CHCP65EmulatorApp::ControllerChosen(CComboBox* pcCombo)
 	}
 	szError.Kill();
 	mcRunner.Resume();
-	mpWindow->GetFocus()->SetFocus(mpScreen);
 }
 
 
