@@ -95,12 +95,17 @@ public:
 	uint64					LineEntries(const char* szFile, uint32 uiLine);
 	uint64					NumCycles(void) const;
 
-protected:
+	//What a run's recorder (CAsm65ProfileRecorder) adds to the profile.
 	SAsm65FunctionProfile*	PutFunction(const char* szLabel);
-	SAsm65LineProfile*		PutLine(const char* szLabel, const char* szFile, uint32 uiLine);
-	void					ForgetLines(const char* szLabel);
 	void					Fingerprints(CAsm65LineTable* pcLines);
 	void					LineKey(CChars* pszKey, const char* szLabel, const char* szFile, uint32 uiLine);
+	void					AddCycles(uint64 ulliCycles);
+	void					AddLine(const char* szKey, SAsm65LineProfile* psRun);
+	void					AddCallSite(const char* szKey, uint64 ulliCalls, uint64 ulliCycles);
+
+protected:
+	SAsm65LineProfile*		PutLine(const char* szLabel, const char* szFile, uint32 uiLine);
+	void					ForgetLines(const char* szLabel);
 };
 
 

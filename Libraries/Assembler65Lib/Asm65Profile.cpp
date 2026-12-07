@@ -23,83 +23,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include <string.h>
 #include "BaseLib/TextFile.h"
 #include "Asm65Profile.h"
-
-
-#define ASM65_PROFILE_NO_FUNCTION		0xFFFFFFFF
-#define ASM65_PROFILE_ADDRESSES		0x1000000
-#define ASM65_PROFILE_NO_LINE			0xFFFFFFFF
-#define ASM65_PROFILE_BANKS			256
-#define ASM65_PROFILE_BANK_SIZE		0x10000
-#define ASM65_PROFILE_REGISTER_ENTRY	2		//In auiStarts: a function's register argument entry (1 is its start).
-
-
-//A function's code: its section in the linker's map.
-struct SAsm65ProfileFunction
-{
-	uint32					uiStart;
-	uint32					uiEnd;
-	SAsm65FunctionProfile*	psProfile;
-};
-
-
-//A function being run: S as it was entered (S is below this while it runs), and which function it is.
-struct SAsm65ProfileCall
-{
-	uint32	uiS;
-	uint32	uiFunction;
-	uint64	ulliStart;		//The cycles when it was entered.
-	uint32	uiCallerLine;	//The line (in the line table) it was called from, or ASM65_PROFILE_NO_LINE.
-};
-
-
-//A run's calls of a function from a line (its call site), listed per function (Run).
-struct SAsm65ProfileCaller
-{
-	uint32	uiLine;
-	int32	iNext;			//The function's next, or -1.
-	uint64	ulliCalls;
-	uint64	ulliCycles;
-};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A call is over: its cycles go to its function's call site (the line it
-// was called from).
-//
-//////////////////////////////////////////////////////////////////////////
-static void Asm65ProfileEndCall(CArrayTemplate<SAsm65ProfileCaller>* pasCallers, CArrayTemplate<int32>* paiFirstCallers, SAsm65ProfileCall* psCall, uint64 ulliNow)
-{
-	SAsm65ProfileCaller*	psCaller;
-	int32					iCaller;
-	int32*					piFirst;
-
-	if (psCall->uiCallerLine == ASM65_PROFILE_NO_LINE)
-	{
-		return;
-	}
-	piFirst = paiFirstCallers->Get(psCall->uiFunction);
-	psCaller = NULL;  //Always set below; the compiler can't see that a loop that ends with iCaller >= 0 set it.
-	for (iCaller = *piFirst; iCaller >= 0; iCaller = psCaller->iNext)
-	{
-		psCaller = pasCallers->Get((size)iCaller);
-		if (psCaller->uiLine == psCall->uiCallerLine)
-		{
-			break;
-		}
-	}
-	if (iCaller < 0)
-	{
-		psCaller = pasCallers->Add();
-		psCaller->uiLine = psCall->uiCallerLine;
-		psCaller->iNext = *piFirst;
-		psCaller->ulliCalls = 0;
-		psCaller->ulliCycles = 0;
-		*piFirst = (int32)(pasCallers->NumElements() - 1);
-	}
-	psCaller->ulliCalls++;
-	psCaller->ulliCycles += ulliNow - psCall->ulliStart;
-}
+#include "Asm65ProfileRecorder.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -132,369 +56,99 @@ void CAsm65Profile::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The function (its index in pasFunctions, in address order) whose code
-// uiAddress is in, or ASM65_PROFILE_NO_FUNCTION.
+// Runs the program (loaded and reset, on pcCore) up to uiMaxSteps
+// steps, adding what each function did to its profile: its core's loop,
+// feeding each instruction to a recorder (CAsm65ProfileRecorder) given
+// the linker's map (szMap) and the program's line table (pcLines, NULL
+// for none).  Returns the steps run.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 Asm65ProfileFind(CArrayTemplate<SAsm65ProfileFunction>* pasFunctions, uint32 uiAddress)
+uint64 CAsm65Profile::Run(CAsm65ProfiledCore* pcCore, const char* szMap, uint64 uiMaxSteps, CAsm65LineTable* pcLines)
 {
-	size	uiLow;
-	size	uiHigh;
-	size	uiMiddle;
+	CAsm65ProfileRecorder	cRecorder;
+	SAsm65ProfileStep		sStep;
+	uint64					ulliBefore;
+	uint64					uiSteps;
+	uint32					uiAddress;
 
-	uiLow = 0;
-	uiHigh = pasFunctions->NumElements();
-	while (uiLow < uiHigh)
+	cRecorder.Init(this, szMap, pcLines, pcCore->GetRegisterEntryLetters());
+	for (uiSteps = 0; (uiSteps < uiMaxSteps) && !pcCore->IsStopped(); uiSteps++)
 	{
-		uiMiddle = (uiLow + uiHigh) / 2;
-		if (pasFunctions->Get(uiMiddle)->uiEnd <= uiAddress)
-		{
-			uiLow = uiMiddle + 1;
-		}
-		else
-		{
-			uiHigh = uiMiddle;
-		}
+		//What the instruction is, before it is run (it may be code that changes).
+		uiAddress = pcCore->GetProgramAddress() & 0xFFFFFF;
+		sStep.uiAddress = uiAddress;
+		sStep.uiS = pcCore->GetStack();
+		sStep.uiFrame = pcCore->GetFrame();
+		sStep.bFrameOperand = pcCore->HasFrameOperand(uiAddress);
+		sStep.bCall = pcCore->IsCall(uiAddress);
+		sStep.bReturn = pcCore->IsReturn(uiAddress);
+		sStep.bSetsFrame = pcCore->SetsFrame(uiAddress);
+		ulliBefore = pcCore->NumCycles();
+		pcCore->Step();
+		sStep.uiCycles = (uint32)(pcCore->NumCycles() - ulliBefore);
+		sStep.uiSAfter = pcCore->GetStack();
+		sStep.uiFrameAfter = pcCore->GetFrame();
+		cRecorder.Record(&sStep);
 	}
-	if ((uiLow < pasFunctions->NumElements()) && (pasFunctions->Get(uiLow)->uiStart <= uiAddress))
-	{
-		return (uint32)uiLow;
-	}
-	return ASM65_PROFILE_NO_FUNCTION;
+	cRecorder.End();
+	cRecorder.Kill();
+	return uiSteps;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Runs the program (loaded and reset, on pcCore) up to uiMaxSteps
-// steps, adding what each function did to its profile.  The functions are
-// the text sections in the linker's map (szMap): "  $00012345 $0000021C
-// text._Label".  A call is getting to the start of a function by a call
-// or a jump (CAsm65ProfiledCore::IsCall); the calls being run are kept by S, so those
-// entered below S are over after a return, and before a call at or above
-// where they were entered.  An access through the processor's frame register (the W65C816's
-// direct page; the 65C64 has none) is counted for the function that last set it to its
-// value (tcd): runtime routines run on their caller's frame.  With
-// the program's line table (pcLines, NULL for none) each instruction's
-// cycles go to its source line in its function, and the functions get the
-// table's fingerprints (a function compiled from other code since forgets
-// its profile).  Returns the steps run.
+// A run's cycles, added to those of the runs before.
 //
 //////////////////////////////////////////////////////////////////////////
-uint64 CAsm65Profile::Run(CAsm65ProfiledCore* pcCore, const char* szMap, uint64 uiMaxSteps, CAsm65LineTable* pcLines)
+void CAsm65Profile::AddCycles(uint64 ulliCycles)
 {
-	CArrayTemplate<SAsm65ProfileFunction>	asFunctions;
-	CArrayTemplate<SAsm65ProfileCall>		asCalls;
-	CArrayTemplate<SAsm65ProfileCaller>	asCallers;		//This run's call sites...
-	CArrayTemplate<int32>					aiFirstCallers;	//...the first of each function's, or -1.
-	SAsm65ProfileCaller*					psCaller;
-	SAsm65CallSiteProfile*				psCallSite;
-	int32									iCaller;
-	SAsm65ProfileFunction*					psFunction;
-	SAsm65ProfileCall*						psCall;
-	SAsm65FunctionProfile*					psProfile;
-	uint32*									auiDirectPageOwners;
-	uint8*									auiStarts;
-	const char*								szLine;
-	char									szLabel[512];
-	uint32									uiStart;
-	uint32									uiSize;
-	uint32									uiAddress;
-	uint32									uiFunction;
-	uint32									uiOwner;
-	uint64									ulliCycles;
-	uint64									ulliBefore;
-	uint32									uiS;
-	const char*								szRegisterLetters;
-	bool									bPreviousCall;
-	uint32									uiPreviousAddress;
-	uint64									uiSteps;
-	size									ui;
-	char									cKind;
-	CArrayChars								aszLabels;		//Per function in asFunctions.
-	uint32*									apuiBanks[ASM65_PROFILE_BANKS];	//Per address in a bank with lines: its line, or ASM65_PROFILE_NO_LINE.
-	CArrayTemplate<SAsm65LineProfile>		asRun;			//Per line in pcLines, this run.
-	SAsm65LineProfile*						psLine;
-	SAsm65LineEntry*						psEntry;
-	uint32									uiLine;
-	uint32									uiLastLine;
-	uint32*									puiBank;
-	CMapStringTemplate<SAsm65LineProfile>	cRun;
-	SAsm65LineProfile*						psTotal;
-	CChars									szKey;
-	char*									szKeyText;
-	SMapIterator							sIterator;
-	size									uiKeySize;
-	size									uiDataSize;
-	bool									bMore;
-	bool									bReturn;
-	bool									bSetsFrame;
+	mulliCycles += ulliCycles;
+}
 
-	//The functions' profiles are put first (a put may move those already there), then found for each function.
-	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
-	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
-		{
-			PutFunction(szLabel);
-		}
-	}
-	if (pcLines)
-	{
-		Fingerprints(pcLines);
-	}
-	asFunctions.Init();
-	aszLabels.Init();
-	auiStarts = (uint8*)malloc(ASM65_PROFILE_ADDRESSES);
-	memset(auiStarts, 0, ASM65_PROFILE_ADDRESSES);
-	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
-	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
-		{
-			psFunction = asFunctions.Add();
-			psFunction->uiStart = uiStart;
-			psFunction->uiEnd = uiStart + uiSize;
-			psFunction->psProfile = mcFunctions.Get(szLabel);
-			aszLabels.Add(szLabel);
-			auiStarts[uiStart] = 1;
-		}
-	}
 
-	szRegisterLetters = pcCore->GetRegisterEntryLetters();
+//////////////////////////////////////////////////////////////////////////
+//
+// A run of a line in a function (szKey, LineKey's), added to the runs
+// before.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::AddLine(const char* szKey, SAsm65LineProfile* psRun)
+{
+	SAsm65LineProfile*	psLine;
 
-	//A function's register argument entry (label.axy, after its stack argument stub) is called too, and so is any other
-	//global label in it (an assembly section's other entries: Libc65's _memcpy and _memmove in MemMoveW65C816).
-	szLine = strstr(szMap, "\nSymbols\n");
-	for (szLine = szLine ? strchr(szLine + 1, '\n') : NULL; szLine; szLine = strchr(szLine + 1, '\n'))
+	mbLineEntries = false;
+	psLine = mcLines.Get(szKey);
+	if (!psLine)
 	{
-		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM65_PROFILE_ADDRESSES) || auiStarts[uiStart])
-		{
-			continue;
-		}
-		uiFunction = Asm65ProfileFind(&asFunctions, uiStart);
-		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
-		{
-			continue;
-		}
-		uiSize = (uint32)strlen(aszLabels.GetText(uiFunction));
-		if ((strncmp(szLabel, aszLabels.GetText(uiFunction), uiSize) == 0) && (szLabel[uiSize] == '.') && (strspn(szLabel + uiSize + 1, szRegisterLetters) == strlen(szLabel + uiSize + 1)))
-		{
-			auiStarts[uiStart] = ASM65_PROFILE_REGISTER_ENTRY;
-		}
-		else if (cKind == 'G')
-		{
-			auiStarts[uiStart] = 1;
-		}
+		psLine = mcLines.Put(szKey);
+		memset(psLine, 0, sizeof(SAsm65LineProfile));
 	}
+	psLine->ulliEntries += psRun->ulliEntries;
+	psLine->ulliInstructions += psRun->ulliInstructions;
+	psLine->ulliCycles += psRun->ulliCycles;
+	psLine->ulliRuntimeCycles += psRun->ulliRuntimeCycles;
+}
 
-	//Each address's line: the lines' code runs from their address to the next line's.
-	memset(apuiBanks, 0, sizeof(apuiBanks));
-	asRun.Init();
-	if (pcLines)
-	{
-		asRun.GrowToAtLeastNumElements(pcLines->NumLines(), true, 0);
-		for (ui = 0; ui < pcLines->NumLines(); ui++)
-		{
-			psEntry = pcLines->GetLine(ui);
-			uiStart = psEntry->uiAddress & (ASM65_PROFILE_ADDRESSES - 1);
-			uiSize = (ui + 1 < pcLines->NumLines()) ? (pcLines->GetLine(ui + 1)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1)) : uiStart;
-			for (uiAddress = uiStart; (psEntry->uiLine != 0) && (uiAddress < uiSize); uiAddress++)
-			{
-				puiBank = apuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE];
-				if (!puiBank)
-				{
-					puiBank = (uint32*)malloc(ASM65_PROFILE_BANK_SIZE * sizeof(uint32));
-					memset(puiBank, 0xFF, ASM65_PROFILE_BANK_SIZE * sizeof(uint32));
-					apuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE] = puiBank;
-				}
-				puiBank[uiAddress % ASM65_PROFILE_BANK_SIZE] = (uint32)ui;
-			}
-		}
-	}
 
-	auiDirectPageOwners = (uint32*)malloc(0x10000 * sizeof(uint32));
-	memset(auiDirectPageOwners, 0xFF, 0x10000 * sizeof(uint32));
-	asCalls.Init();
-	asCallers.Init();
-	aiFirstCallers.Init();
-	aiFirstCallers.GrowToAtLeastNumElements(asFunctions.NumElements() + 1, true, -1);
-	ulliCycles = pcCore->NumCycles();
-	bPreviousCall = true;
-	uiPreviousAddress = ASM65_PROFILE_ADDRESSES;
-	uiLastLine = ASM65_PROFILE_NO_LINE;
-	for (uiSteps = 0; (uiSteps < uiMaxSteps) && !pcCore->IsStopped(); uiSteps++)
-	{
-		uiAddress = pcCore->GetProgramAddress() & (ASM65_PROFILE_ADDRESSES - 1);
-		//A register entry called by its function's stack argument stub (before it) is the same call.
-		if (auiStarts[uiAddress] && bPreviousCall &&
-			!((auiStarts[uiAddress] == ASM65_PROFILE_REGISTER_ENTRY) && (uiPreviousAddress < uiAddress) && (Asm65ProfileFind(&asFunctions, uiPreviousAddress) == Asm65ProfileFind(&asFunctions, uiAddress))))
-		{
-			//A call: those that have returned are above S.
-			uiS = pcCore->GetStack();
-			while ((asCalls.NumElements() > 0) && (asCalls.Tail()->uiS <= uiS))
-			{
-				Asm65ProfileEndCall(&asCallers, &aiFirstCallers, asCalls.Tail(), pcCore->NumCycles());
-				asCalls.RemoveTail();
-			}
-			uiFunction = Asm65ProfileFind(&asFunctions, uiAddress);
-			psProfile = asFunctions.Get(uiFunction)->psProfile;
-			psProfile->ulliCalls++;
-			for (ui = 0; ui < asCalls.NumElements(); ui++)
-			{
-				if (asCalls.Get(ui)->uiFunction == uiFunction)
-				{
-					psProfile->bRecursive = true;
-					break;
-				}
-			}
-			psCall = asCalls.Add();
-			psCall->uiS = uiS;
-			psCall->uiFunction = uiFunction;
-			psCall->ulliStart = pcCore->NumCycles();
-			psCall->uiCallerLine = uiLastLine;
-		}
-		if (pcCore->HasFrameOperand(uiAddress))
-		{
-			uiOwner = auiDirectPageOwners[pcCore->GetFrame()];
-			if (uiOwner == ASM65_PROFILE_NO_FUNCTION)
-			{
-				uiOwner = Asm65ProfileFind(&asFunctions, uiAddress);
-			}
-			if (uiOwner != ASM65_PROFILE_NO_FUNCTION)
-			{
-				asFunctions.Get(uiOwner)->psProfile->ulliDirectPage++;
-			}
-		}
-		//What the instruction is, before it is run (it may be code that changes).
-		bPreviousCall = pcCore->IsCall(uiAddress);
-		bReturn = pcCore->IsReturn(uiAddress);
-		bSetsFrame = pcCore->SetsFrame(uiAddress);
-		puiBank = apuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE];
-		uiLine = puiBank ? puiBank[uiAddress % ASM65_PROFILE_BANK_SIZE] : ASM65_PROFILE_NO_LINE;
-		if (uiLine != ASM65_PROFILE_NO_LINE)
-		{
-			psLine = asRun.Get(uiLine);
-			psLine->ulliInstructions++;
-			if (uiAddress == (pcLines->GetLine(uiLine)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1)))
-			{
-				psLine->ulliEntries++;
-			}
-			ulliBefore = pcCore->NumCycles();
-			pcCore->Step();
-			psLine->ulliCycles += pcCore->NumCycles() - ulliBefore;
-			uiLastLine = uiLine;
-		}
-		else if (uiLastLine != ASM65_PROFILE_NO_LINE)
-		{
-			//Code with no line (a runtime routine) is the last line's.
-			ulliBefore = pcCore->NumCycles();
-			pcCore->Step();
-			asRun.Get(uiLastLine)->ulliRuntimeCycles += pcCore->NumCycles() - ulliBefore;
-		}
-		else
-		{
-			pcCore->Step();
-		}
-		uiPreviousAddress = uiAddress;
-		if (bReturn)
-		{
-			//A return: the calls entered below S now are over.
-			uiS = pcCore->GetStack();
-			while ((asCalls.NumElements() > 0) && (asCalls.Tail()->uiS < uiS))
-			{
-				Asm65ProfileEndCall(&asCallers, &aiFirstCallers, asCalls.Tail(), pcCore->NumCycles());
-				asCalls.RemoveTail();
-			}
-		}
-		if (bSetsFrame)
-		{
-			//tcd: this function's frame.
-			auiDirectPageOwners[pcCore->GetFrame()] = Asm65ProfileFind(&asFunctions, uiAddress);
-		}
-	}
-	mulliCycles += pcCore->NumCycles() - ulliCycles;
+//////////////////////////////////////////////////////////////////////////
+//
+// A run's calls of a function from a line (szKey: the callee's LineKey
+// with the calling line), added to the runs before.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::AddCallSite(const char* szKey, uint64 ulliCalls, uint64 ulliCycles)
+{
+	SAsm65CallSiteProfile*	psCallSite;
 
-	//Each line's run goes to its function's line: in this run the most entries of its pieces' and their instructions and
-	//cycles added, then added to the runs before.
-	cRun.Init();
-	for (ui = 0; pcLines && (ui < pcLines->NumLines()); ui++)
+	psCallSite = mcCallSites.Get(szKey);
+	if (!psCallSite)
 	{
-		psLine = asRun.Get(ui);
-		psEntry = pcLines->GetLine(ui);
-		if (psLine->ulliInstructions == 0)
-		{
-			continue;
-		}
-		uiFunction = Asm65ProfileFind(&asFunctions, psEntry->uiAddress & (ASM65_PROFILE_ADDRESSES - 1));
-		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
-		{
-			continue;
-		}
-		asFunctions.Get(uiFunction)->psProfile->ulliCycles += psLine->ulliCycles + psLine->ulliRuntimeCycles;
-		LineKey(&szKey, aszLabels.GetText(uiFunction), pcLines->GetFile(psEntry->uiFile), psEntry->uiLine);
-		psTotal = cRun.Get(szKey.Text());
-		if (!psTotal)
-		{
-			psTotal = cRun.Put(szKey.Text());
-			memset(psTotal, 0, sizeof(SAsm65LineProfile));
-		}
-		szKey.Kill();
-		psTotal->ulliEntries = (psLine->ulliEntries > psTotal->ulliEntries) ? psLine->ulliEntries : psTotal->ulliEntries;
-		psTotal->ulliInstructions += psLine->ulliInstructions;
-		psTotal->ulliCycles += psLine->ulliCycles;
-		psTotal->ulliRuntimeCycles += psLine->ulliRuntimeCycles;
+		psCallSite = mcCallSites.Put(szKey);
+		memset(psCallSite, 0, sizeof(SAsm65CallSiteProfile));
 	}
-	for (bMore = cRun.StartIteration(&sIterator, (void**)&szKeyText, &uiKeySize, (void**)&psTotal, &uiDataSize); bMore; bMore = cRun.Iterate(&sIterator, (void**)&szKeyText, &uiKeySize, (void**)&psTotal, &uiDataSize))
-	{
-		mbLineEntries = false;
-		psLine = mcLines.Get(szKeyText);
-		if (!psLine)
-		{
-			psLine = mcLines.Put(szKeyText);
-			memset(psLine, 0, sizeof(SAsm65LineProfile));
-		}
-		psLine->ulliEntries += psTotal->ulliEntries;
-		psLine->ulliInstructions += psTotal->ulliInstructions;
-		psLine->ulliCycles += psTotal->ulliCycles;
-		psLine->ulliRuntimeCycles += psTotal->ulliRuntimeCycles;
-	}
-	cRun.Kill();
-
-	//The call sites, by callee and the calling line.
-	for (ui = 0; pcLines && (ui < asFunctions.NumElements()); ui++)
-	{
-		for (iCaller = *aiFirstCallers.Get(ui); iCaller >= 0; iCaller = psCaller->iNext)
-		{
-			psCaller = asCallers.Get((size)iCaller);
-			psEntry = pcLines->GetLine(psCaller->uiLine);
-			LineKey(&szKey, aszLabels.GetText(ui), pcLines->GetFile(psEntry->uiFile), psEntry->uiLine);
-			psCallSite = mcCallSites.Get(szKey.Text());
-			if (!psCallSite)
-			{
-				psCallSite = mcCallSites.Put(szKey.Text());
-				memset(psCallSite, 0, sizeof(SAsm65CallSiteProfile));
-			}
-			szKey.Kill();
-			psCallSite->ulliCalls += psCaller->ulliCalls;
-			psCallSite->ulliCycles += psCaller->ulliCycles;
-		}
-	}
-	asCallers.Kill();
-	aiFirstCallers.Kill();
-
-	for (ui = 0; ui < ASM65_PROFILE_BANKS; ui++)
-	{
-		if (apuiBanks[ui])
-		{
-			free(apuiBanks[ui]);
-		}
-	}
-	asRun.Kill();
-	aszLabels.Kill();
-	asCalls.Kill();
-	free(auiDirectPageOwners);
-	free(auiStarts);
-	asFunctions.Kill();
-	return uiSteps;
+	psCallSite->ulliCalls += ulliCalls;
+	psCallSite->ulliCycles += ulliCycles;
 }
 
 
