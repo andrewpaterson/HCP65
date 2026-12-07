@@ -1,6 +1,6 @@
 """The device boards' tables device_tables.py makes (DocsPlan.txt Ic).
 
-Run by web.sh's checks: .venv/bin/python tools/test_device_tables.py
+Run by web.py's checks: .venv/bin/python tools/test_device_tables.py
 """
 import os
 import sys

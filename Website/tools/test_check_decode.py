@@ -1,6 +1,6 @@
 """How check_decode.py reads LogiCim's decode and compares the memory map and registers with it (DocsPlan.txt Ie).
 
-Run by web.sh's checks: .venv/bin/python tools/test_check_decode.py
+Run by web.py's checks: .venv/bin/python tools/test_check_decode.py
 """
 import os
 import sys

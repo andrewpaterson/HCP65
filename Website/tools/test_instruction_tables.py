@@ -1,6 +1,6 @@
 """The tables instruction_tables.py makes of the 65C64's spreadsheet, and its checks of the pages (DocsPlan.txt C).
 
-Run by web.sh's checks: .venv/bin/python tools/test_instruction_tables.py
+Run by web.py's checks: .venv/bin/python tools/test_instruction_tables.py
 """
 import os
 import shutil

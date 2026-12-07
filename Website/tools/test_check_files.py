@@ -1,6 +1,6 @@
 """How check_files.py reads a folder's README table and matches files (DocsPlan.txt I).
 
-Run by web.sh's checks: .venv/bin/python tools/test_check_files.py
+Run by web.py's checks: .venv/bin/python tools/test_check_files.py
 """
 import os
 import shutil

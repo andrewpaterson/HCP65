@@ -2,18 +2,20 @@
 
 MkDocs (Material theme) site source.  The plan for it is DocsPlan.txt.
 
-    ../web.sh           # build, then serve site/ as static files on http://127.0.0.1:8000
-    ../web.sh live      # live preview while editing the pages
-    ../web.sh build     # build only: copy site/ to the web server
-    ../web.sh rebuild   # clean, then build
-    ../web.sh clean     # remove site/ and .staging/
+    ../web.py           # build, then serve site/ as static files on http://127.0.0.1:8000
+    ../web.py live      # live preview while editing the pages
+    ../web.py build     # build only: copy site/ to the web server
+    ../web.py rebuild   # clean, then build
+    ../web.py clean     # remove site/ and .staging/
+    ../web.py index     # make the symbol table for the references to code again now
 
-PORT=8080 ../web.sh uses another port.  ../web.sh creates the venv if it is missing; to do it by hand:
+--port 8080 (or PORT=8080) uses another port.  --ide-images draws every picture of the IDE again; without it only the
+missing ones are drawn.  ../web.py creates the venv if it is missing; to do it by hand:
 
     python3 -m venv .venv
     .venv/bin/pip install mkdocs-material mkdocs-glightbox mkdocs-table-reader-plugin openpyxl
 
-Website.sln / Website.vcxproj is the site as a Visual Studio Makefile project: its build is `bash ../web.sh build`, and
+Website.sln / Website.vcxproj is the site as a Visual Studio Makefile project: its build is `python3 ../web.py build`, and
 its items are the site's own files.
 
 ## Where the pages come from
@@ -38,12 +40,14 @@ which the instruction pages include, and Generated/Instructions.txt) from its In
 tools/instruction_tables.py, as ../X65C64-Proposal/InstructionTables.yml says.  The HCP65's device tables
 (../DeviceROM/Generated: the boards and each board's registers, which devices.md includes) are made from the boards'
 descriptions by tools/device_tables.py, through the DeviceROM program for a board described by its schematic (built in
-../../build/DeviceROMRelease, or $DEVICEROM).  web.sh regenerates them all before every build and live preview (the
-commands are in ../web.sh).
+../../build/DeviceROMRelease, or $DEVICEROM).  The pictures of the IDE's pages (../../HCP65-IDE/HCP65IDE/HCP65IDE/Docs)
+are drawn by the IDE itself, scripted, by ../../HCP65-IDE/HCP65IDE/Checks/IDEImages.py, which lists them: the missing
+ones before every build and live preview, all of them with --ide-images.  web.py regenerates them all before every
+build and live preview (the commands are in ../web.py).
 
 ## Checks
 
-web.sh runs these before every build; problems are printed as `<file>:<line>:1: error:` lines, which the IDE's Build
+web.py runs these before every build; problems are printed as `<file>:<line>:1: error:` lines, which the IDE's Build
 pane opens, and MkDocs's own warnings about a page are repeated that way with the page's real path.
 
     .venv/bin/python tools/instruction_tables.py

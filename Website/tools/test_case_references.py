@@ -1,6 +1,6 @@
 """How case_references.py reads and links a page's references to the compiler's tests (CompilerDocsPlan.txt step 2).
 
-Run by web.sh's checks: .venv/bin/python tools/test_case_references.py
+Run by web.py's checks: .venv/bin/python tools/test_case_references.py
 """
 import os
 import sys

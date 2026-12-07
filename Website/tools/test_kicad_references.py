@@ -1,6 +1,6 @@
 """How kicad_references.py reads a page's KiCad references (DocsPlan.txt Id).
 
-Run by web.sh's checks: .venv/bin/python tools/test_kicad_references.py
+Run by web.py's checks: .venv/bin/python tools/test_kicad_references.py
 """
 import os
 import sys

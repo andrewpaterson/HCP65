@@ -3,7 +3,7 @@
   <!-- The 65C64 processor proposal: its spreadsheet (65C64 Instruction Architecture.xlsx, the source of truth for
        the 65C64), the original proposal and their pictures, and the website's 65C64 architecture pages derived from
        them (Docs, gathered by HCP65/Website; DocsPlan.txt decisions 5 and 9).  A Makefile project that builds
-       nothing: the website's build (HCP65/web.sh) generates the pages that come from the spreadsheet. -->
+       nothing: the website's build (HCP65/web.py) generates the pages that come from the spreadsheet. -->
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
       <Configuration>Debug</Configuration>

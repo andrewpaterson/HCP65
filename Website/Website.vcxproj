@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <!-- The documentation website: a Makefile project whose build is web.sh (generators, checks, then a strict MkDocs
+  <!-- The documentation website: a Makefile project whose build is web.py (generators, checks, then a strict MkDocs
        build of the pages gathered from the folders mkdocs.yml's extra.sources maps).  Its items are the site's own
        files and the pages that describe no one project; a page about a project's code is an item of that project
        (DocsPlan.txt decisions 2 and 10; tools/check_project_items.py checks each is in exactly one project). -->
@@ -30,20 +30,20 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <NMakeBuildCommandLine>bash ../web.sh build</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>bash ../web.sh rebuild</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>bash ../web.sh clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>python3 ../web.py build</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>python3 ../web.py rebuild</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>python3 ../web.py clean</NMakeCleanCommandLine>
     <NMakeOutput>site\index.html</NMakeOutput>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <NMakeBuildCommandLine>bash ../web.sh build</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>bash ../web.sh rebuild</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>bash ../web.sh clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>python3 ../web.py build</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>python3 ../web.py rebuild</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>python3 ../web.py clean</NMakeCleanCommandLine>
     <NMakeOutput>site\index.html</NMakeOutput>
   </PropertyGroup>
   <ItemGroup>
     <None Include="mkdocs.yml" />
-    <None Include="..\web.sh" />
+    <None Include="..\web.py" />
     <None Include="README.md" />
     <None Include="DocsPlan.txt" />
     <None Include="tools\check_project_items.py" />

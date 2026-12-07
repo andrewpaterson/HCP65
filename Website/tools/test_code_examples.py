@@ -1,7 +1,7 @@
 """Which pages code_examples.py hands hcp65index -examples, and the errors it reads back (DocsPlan.txt F1).
 
 How a page's blocks are compiled is tested with the C++ that does it (HCP65-IDE's TestIndexLib,
-TestPageExamples.cpp).  Run by web.sh's checks: .venv/bin/python tools/test_code_examples.py
+TestPageExamples.cpp).  Run by web.py's checks: .venv/bin/python tools/test_code_examples.py
 """
 import os
 import sys

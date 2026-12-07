@@ -1,7 +1,7 @@
 """The links code_references.py puts in a page, from what hcp65index -resolve says of it (DocsPlan.txt D, E1).
 
 What a reference names is tested with the C++ that decides it (HCP65-IDE's TestIndexLib, TestReferences.cpp).
-Run by web.sh's checks: .venv/bin/python tools/test_code_references.py
+Run by web.py's checks: .venv/bin/python tools/test_code_references.py
 """
 import os
 import sys

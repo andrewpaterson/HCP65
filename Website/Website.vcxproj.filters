@@ -19,7 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="mkdocs.yml" />
-    <None Include="..\web.sh" />
+    <None Include="..\web.py" />
     <None Include="README.md" />
     <None Include="DocsPlan.txt" />
     <None Include="tools\check_project_items.py">

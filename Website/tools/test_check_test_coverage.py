@@ -1,7 +1,7 @@
 """How check_test_coverage.py and compiler_tests.py read the tests and the pages' comments naming them
 (CommonLibraries' CompilerDocsPlan.txt, step 1).
 
-Run by web.sh's checks: .venv/bin/python tools/test_check_test_coverage.py
+Run by web.py's checks: .venv/bin/python tools/test_check_test_coverage.py
 """
 import io
 import os

@@ -27,24 +27,27 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   `Shell/Docs`, `HCP65-Emulator/HCP65Lib/Docs` (the hardware), `HCP65-Emulator/HCP65Emulator/Docs`.  Other
   repositories' projects have theirs (the compiler's in CommonLibraries' CppCompilerLib, the IDE's in HCP65-IDE).
   `Website/docs` keeps only the home page, the overviews and the stylesheet.
-- `Website/` builds the site: `mkdocs.yml`'s `extra.sources` lists every `Docs` folder, `web.sh build`
-  gathers them, runs the generators and checks, then a strict build; `web.sh` builds and serves it.
+- `Website/` builds the site: `mkdocs.yml`'s `extra.sources` lists every `Docs` folder, `web.py build`
+  gathers them, runs the generators and checks, then a strict build; `web.py` builds and serves it.  The IDE's
+  pictures are drawn by `../HCP65-IDE/HCP65IDE/Checks/IDEImages.py`: missing ones on every build, all of them with
+  `web.py --ide-images`.
   `Website/Website.sln` is the site as a Visual Studio project.  `Website/DocsPlan.txt` is the plan for the
   documentation.  A new page goes in its project's `Docs` folder and `.vcxproj` (the build checks it is in
   exactly one project); a new `Docs` folder goes in `extra.sources`.
 - Name code in a page with a reference: [`CTextArea`], [`CTextArea::ReplaceRanges`], [`CShape::Init(int)`] or
   [`BaseLib/Chars.h`].  The site build links it to its line on GitHub and fails on one that names nothing; a plain
   `CTextArea` naming a real class is a warning.  A span that isn't C++ but looks it is written `#!text abs`.  A macro
-  (a `#define` constant) is never a reference, as the symbol table has no macros: write it plain, `MESH_UNWRAP_PAGE`.
+  is a reference by its name, [`MESH_UNWRAP_PAGE`], linking to its `#define`; one only the configuration or the
+  compiler defines has no `#define`, so is written plain.
 - A ```` ```cpp ```` block in a page compiles (the site build checks it, `hcp65index -examples`, as the project the
   page is an item of compiles): a hidden comment under the page's title, `<!-- cpp`, then the `#include`s and the
   declarations its examples use without declaring, then `-->`, goes before each block; a block of statements is
   compiled in a function.  ```` ```{.cpp .no-check} ```` is for one that shows an edit, not an API.
   References resolve against the symbol table `hcp65index` (HCP65-IDE, built in `../build/HCP65IDERelease`) makes
   of the solutions in `mkdocs.yml`'s `extra.solutions`; it is kept in `Website/.symbols` until a repository's HEAD
-  changes (about two minutes to make again), and `web.sh index` remakes it.  `extra.repositories` says
+  changes (about two minutes to make again), and `web.py index` remakes it.  `extra.repositories` says
   where each repository is on GitHub (`Website/tools/code_references.py`, `symbol_table.py`).
-- 65C64 pages: `opcode-encoding.md` and the instruction tables are generated from the spreadsheet by `web.sh`
+- 65C64 pages: `opcode-encoding.md` and the instruction tables are generated from the spreadsheet by `web.py`
   (`Website/tools/instruction_tables.py` writes `X65C64-Proposal/Generated`, as
   `X65C64-Proposal/InstructionTables.yml` says; the pages include the tables by snippet, and
   `Generated/Instructions.txt` is every instruction's codes).  A table's wording is changed in the spreadsheet, in

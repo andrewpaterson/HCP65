@@ -188,7 +188,7 @@ def resolve(pages):
 
 
 if __name__ == '__main__':
-    # web.sh index: the symbol table made again now.
+    # web.py index: the symbol table made again now.
     try:
         load(site_sources.read_extra(), remake=True)
     except SymbolTableError as error:
