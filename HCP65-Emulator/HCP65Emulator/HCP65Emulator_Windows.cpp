@@ -18,10 +18,10 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The emulator on Windows: GDI windows, raw input and waveOut sound.
-// --vulkan draws the windows with Vulkan and presents them through a
-// swapchain (CommonLibraries' WindowLib/Vulkan.txt), if there's a device
-// that can.
+// The emulator on Windows: Windows' windows, raw input and waveOut sound.
+// The windows are drawn with Vulkan and presented through a swapchain
+// (CommonLibraries' WindowLib/Vulkan.txt), if there's a device that can;
+// otherwise, and with --gdi, GDI.
 //
 //////////////////////////////////////////////////////////////////////////
 int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow)
@@ -45,12 +45,12 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 	int		i;
 
 	iExitCode = 1;
-	bVulkan = false;
+	bVulkan = true;
 	for (i = 1; i < __argc; i++)
 	{
-		if (StringCompare(__argv[i], HCP65_EMULATOR_ARGUMENT_VULKAN) == 0)
+		if (StringCompare(__argv[i], HCP65_EMULATOR_ARGUMENT_GDI) == 0)
 		{
-			bVulkan = true;
+			bVulkan = false;
 		}
 	}
 

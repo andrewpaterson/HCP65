@@ -18,8 +18,9 @@
 //
 // The emulator on Linux: X11 windows, their keyboard and mouse events
 // given to the input as Windows raw input events (X11Input.h), and
-// PulseAudio sound.  --vulkan draws the window with Vulkan and presents
-// it through a swapchain, if there's a device that can.
+// PulseAudio sound.  The window is drawn with Vulkan and presented
+// through a swapchain, if there's a device that can; otherwise, and with
+// --gdi, X11Lib's.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char* argv[])
@@ -37,12 +38,12 @@ int main(int argc, char* argv[])
 	int		i;
 
 	iExitCode = 1;
-	bVulkan = false;
+	bVulkan = true;
 	for (i = 1; i < argc; i++)
 	{
-		if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_VULKAN) == 0)
+		if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_GDI) == 0)
 		{
-			bVulkan = true;
+			bVulkan = false;
 		}
 	}
 
