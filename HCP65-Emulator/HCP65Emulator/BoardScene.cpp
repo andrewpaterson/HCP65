@@ -416,6 +416,7 @@ bool CBoardSceneDraw::Render(void)
 			pcCamera->SetOrbit(mfYaw, BOARD_SCENE_PITCH);
 			mcRasteriser.Draw(mpFrame->GetInstances(), mpFrame->NumInstances(), pcCamera, &mcTarget);
 		}
+		mpImage->Changed();  //Drawn through the target's pointer to its pixels.
 		mbDirty = false;
 	}
 	return true;
