@@ -156,6 +156,7 @@ nav:
       - Building and Running: ide/building.md
       - Analysing a Solution: ide/analysis.md
       - Debugging: ide/debugging.md
+      - Profiling: ide/profiling.md
       - Git: ide/git.md
       - Documentation Pages: ide/documentation.md
       - New Files and Templates: ide/templates.md
