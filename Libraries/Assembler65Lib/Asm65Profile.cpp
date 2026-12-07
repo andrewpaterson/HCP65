@@ -32,12 +32,24 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Profile::Init(void)
 {
+	SAsm65CallTreeNode*	psRoot;
+
 	mcFunctions.Init();
 	mcLines.Init();
 	mcCallSites.Init();
 	mcLineEntries.Init();
 	mbLineEntries = false;
 	mulliCycles = 0;
+	masTree.Init();
+	maszTreeLabels.Init();
+	mcTreeLabels.Init();
+	psRoot = masTree.Add();
+	memset(psRoot, 0, sizeof(SAsm65CallTreeNode));
+	psRoot->uiLabel = ASM65_TREE_NO_LABEL;
+	psRoot->iParent = -1;
+	psRoot->iFirstChild = -1;
+	psRoot->iNext = -1;
+	psRoot->iLastFound = -1;
 }
 
 
@@ -47,6 +59,9 @@ void CAsm65Profile::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Profile::Kill(void)
 {
+	mcTreeLabels.Kill();
+	maszTreeLabels.Kill();
+	masTree.Kill();
 	mcLineEntries.Kill();
 	mcCallSites.Kill();
 	mcLines.Kill();
@@ -72,6 +87,7 @@ uint64 CAsm65Profile::Run(CAsm65ProfiledCore* pcCore, const char* szMap, uint64 
 	uint32					uiAddress;
 
 	cRecorder.Init(this, szMap, pcLines, pcCore->GetRegisterEntryLetters());
+	cRecorder.Count();
 	for (uiSteps = 0; (uiSteps < uiMaxSteps) && !pcCore->IsStopped(); uiSteps++)
 	{
 		//What the instruction is, before it is run (it may be code that changes).
@@ -351,12 +367,169 @@ void CAsm65Profile::Fingerprints(CAsm65LineTable* pcLines)
 		}
 		if ((psProfile->uiHash != 0) && (psProfile->uiHash != psFingerprint->uiHash))
 		{
-			memset(psProfile, 0, sizeof(SAsm65FunctionProfile));
-			ForgetLines(psFingerprint->szLabel.Text());
+			Forget(psProfile, psFingerprint->szLabel.Text());
 		}
 		psProfile->uiHash = psFingerprint->uiHash;
 		psProfile->iTime = psFingerprint->iTime;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The function's code changed: what was measured of it is dropped, its
+// lines, and the call tree's nodes for it and under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::Forget(SAsm65FunctionProfile* psProfile, const char* szLabel)
+{
+	memset(psProfile, 0, sizeof(SAsm65FunctionProfile));
+	ForgetLines(szLabel);
+	ForgetTree(szLabel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The call tree's nodes for the function, and those under them, count
+// nothing.  They stay, empty, as nodes are found by index (Write leaves
+// them out).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::ForgetTree(const char* szLabel)
+{
+	CArrayTemplate<bool>	abForgotten;
+	SAsm65CallTreeNode*		psNode;
+	uint32*					puiLabel;
+	bool					bForgotten;
+	size					ui;
+
+	puiLabel = mcTreeLabels.Get(szLabel);
+	if (!puiLabel)
+	{
+		return;
+	}
+	abForgotten.Init();
+	abForgotten.GrowToAtLeastNumElements(masTree.NumElements(), true, 0);
+	for (ui = 1; ui < masTree.NumElements(); ui++)
+	{
+		psNode = masTree.Get(ui);
+		bForgotten = (psNode->uiLabel == *puiLabel) || *abForgotten.Get((size)psNode->iParent);
+		*abForgotten.Get(ui) = bForgotten;
+		if (bForgotten)
+		{
+			psNode->ulliCalls = 0;
+			psNode->ulliCycles = 0;
+			psNode->ulliOwnCycles = 0;
+		}
+	}
+	abForgotten.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The index of a function's label in the call tree's labels, added if it
+// isn't there.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CAsm65Profile::TreeLabel(const char* szLabel)
+{
+	uint32*		puiLabel;
+	uint32		uiLabel;
+
+	puiLabel = mcTreeLabels.Get(szLabel);
+	if (puiLabel)
+	{
+		return *puiLabel;
+	}
+	uiLabel = (uint32)maszTreeLabels.NumElements();
+	maszTreeLabels.Add(szLabel);
+	mcTreeLabels.Put(szLabel, &uiLabel);
+	return uiLabel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The node for calls of the function (uiLabel, TreeLabel's) from
+// uiParent's, added if there is none.  The last found is tried first, as a
+// function's calls of another often come together.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CAsm65Profile::TreeChild(uint32 uiParent, uint32 uiLabel)
+{
+	SAsm65CallTreeNode*	psParent;
+	SAsm65CallTreeNode*	psNode;
+	int32				iChild;
+	uint32				uiNode;
+
+	psParent = masTree.Get(uiParent);
+	if ((psParent->iLastFound >= 0) && (masTree.Get((size)psParent->iLastFound)->uiLabel == uiLabel))
+	{
+		return (uint32)psParent->iLastFound;
+	}
+	for (iChild = psParent->iFirstChild; iChild >= 0; iChild = psNode->iNext)
+	{
+		psNode = masTree.Get((size)iChild);
+		if (psNode->uiLabel == uiLabel)
+		{
+			psParent->iLastFound = iChild;
+			return (uint32)iChild;
+		}
+	}
+	uiNode = (uint32)masTree.NumElements();
+	psNode = masTree.Add();
+	memset(psNode, 0, sizeof(SAsm65CallTreeNode));
+	psNode->uiLabel = uiLabel;
+	psNode->iParent = (int32)uiParent;
+	psNode->iFirstChild = -1;
+	psNode->iLastFound = -1;
+	psParent = masTree.Get(uiParent);
+	psNode->iNext = psParent->iFirstChild;
+	psParent->iFirstChild = (int32)uiNode;
+	psParent->iLastFound = (int32)uiNode;
+	return uiNode;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Writes the node's children, and theirs, in label order: "tree depth
+// calls cycles own label".  A node that counts nothing is left out, with
+// those under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Profile::WriteTree(CChars* psz, uint32 uiNode, uint32 uiDepth)
+{
+	CArrayChars				aszLabels;
+	SAsm65CallTreeNode*		psNode;
+	int32					iChild;
+	int32					iFound;
+	size					ui;
+	char					szNumbers[160];
+
+	aszLabels.Init();
+	for (iChild = masTree.Get(uiNode)->iFirstChild; iChild >= 0; iChild = psNode->iNext)
+	{
+		psNode = masTree.Get((size)iChild);
+		if ((psNode->ulliCalls > 0) || (psNode->ulliCycles > 0) || (psNode->ulliOwnCycles > 0))
+		{
+			aszLabels.Add(maszTreeLabels.GetText(psNode->uiLabel));
+		}
+	}
+	aszLabels.QuickSort(true);
+	for (ui = 0; ui < aszLabels.NumElements(); ui++)
+	{
+		iFound = FindTreeChild(uiNode, aszLabels.GetText(ui));
+		psNode = masTree.Get((size)iFound);
+		snprintf(szNumbers, sizeof(szNumbers), "tree %u %llu %llu %llu ", (unsigned int)uiDepth, (unsigned long long)psNode->ulliCalls, (unsigned long long)psNode->ulliCycles, (unsigned long long)psNode->ulliOwnCycles);
+		psz->Append(szNumbers);
+		psz->Append(aszLabels.GetText(ui));
+		psz->AppendNewLine();
+		WriteTree(psz, (uint32)iFound, uiDepth + 1);
+	}
+	aszLabels.Kill();
 }
 
 
@@ -389,6 +562,11 @@ bool CAsm65Profile::Read(const char* szFilename)
 	SAsm65CallSiteProfile*	psCallSite;
 	CChars					szKey;
 	SAsm65LineProfile*		psLine;
+	SAsm65CallTreeNode*		psNode;
+	CArrayTemplate<uint32>	auiPath;
+	unsigned long long		ulliOwnCycles;
+	unsigned int			uiDepth;
+	uint32					uiNode;
 
 	cFile.Init();
 	if (!cFile.Read(szFilename))
@@ -398,6 +576,9 @@ bool CAsm65Profile::Read(const char* szFilename)
 	}
 	cFile.PassifyNewlines();
 	szFunction.Init();
+	auiPath.Init();
+	uiNode = ASM65_TREE_ROOT;
+	auiPath.Add(&uiNode);
 	for (szLine = cFile.Text(); szLine && *szLine; szLine = strchr(szLine, '\n'), szLine = szLine ? szLine + 1 : NULL)
 	{
 		if (sscanf(szLine, "cycles %llu", &ulliCycles) == 1)
@@ -409,8 +590,7 @@ bool CAsm65Profile::Read(const char* szFilename)
 			psProfile = PutFunction(szLabel);
 			if ((uiHash != 0) && (psProfile->uiHash != 0) && (psProfile->uiHash != uiHash))
 			{
-				memset(psProfile, 0, sizeof(SAsm65FunctionProfile));
-				ForgetLines(szLabel);
+				Forget(psProfile, szLabel);
 				psProfile = mcFunctions.Get(szLabel);
 			}
 			psProfile->ulliDirectPage += ulliDirectPage;
@@ -433,6 +613,28 @@ bool CAsm65Profile::Read(const char* szFilename)
 			psLine->ulliCycles += ulliCycles;
 			psLine->ulliRuntimeCycles += ulliRuntimeCycles;
 			szFile.Kill();
+		}
+		else if ((sscanf(szLine, "total %llu", &ulliCycles) == 1) && !szFunction.Empty())
+		{
+			psProfile = mcFunctions.Get(szFunction.Text());
+			psProfile->ulliTotalCycles += ulliCycles;
+		}
+		else if (sscanf(szLine, "tree %u %llu %llu %llu %511s", &uiDepth, &ulliCalls, &ulliCycles, &ulliOwnCycles, szLabel) == 5)
+		{
+			//A node's parent is the last node read a level up (the root above level 0).
+			if (uiDepth + 1 < auiPath.NumElements())
+			{
+				auiPath.RemoveRange(uiDepth + 1, auiPath.NumElements());
+			}
+			if (uiDepth + 1 == auiPath.NumElements())
+			{
+				uiNode = TreeChild(*auiPath.Tail(), TreeLabel(szLabel));
+				psNode = masTree.Get(uiNode);
+				psNode->ulliCalls += ulliCalls;
+				psNode->ulliCycles += ulliCycles;
+				psNode->ulliOwnCycles += ulliOwnCycles;
+				auiPath.Add(&uiNode);
+			}
 		}
 		else if (sscanf(szLine, "callsite %u %llu %llu %511s %n", &uiLine, &ulliCalls, &ulliCycles, szLabel, &iFile) == 4)
 		{
@@ -460,6 +662,7 @@ bool CAsm65Profile::Read(const char* szFilename)
 			psProfile->bRecursive |= iRecursive != 0;
 		}
 	}
+	auiPath.Kill();
 	szFunction.Kill();
 	cFile.Kill();
 	return true;
@@ -524,6 +727,11 @@ bool CAsm65Profile::Write(const char* szFilename)
 		sz.Append("function ");
 		sz.Append(aszLabels.GetText(ui));
 		sz.Append(szNumbers);
+		if (psProfile->ulliTotalCycles > 0)
+		{
+			snprintf(szNumbers, sizeof(szNumbers), "total %llu\n", (unsigned long long)psProfile->ulliTotalCycles);
+			sz.Append(szNumbers);
+		}
 
 		//Its lines are the keys that start with its label and a tab.
 		uiLabel = aszLabels.Get(ui)->Length();
@@ -566,6 +774,9 @@ bool CAsm65Profile::Write(const char* szFilename)
 		sz.Append(strchr(szTab + 1, '\t') + 1);
 		sz.AppendNewLine();
 	}
+
+	//The call tree: "tree depth calls cycles own label", each node before its children.
+	WriteTree(&sz, ASM65_TREE_ROOT, 0);
 	cFile.Init(sz.Text());
 	bResult = cFile.Write(szFilename);
 	cFile.Kill();
@@ -905,3 +1116,89 @@ uint64 CAsm65Profile::NumCycles(void) const
 	return mulliCycles;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The call tree's nodes, the root (ASM65_TREE_ROOT) first.
+//
+//////////////////////////////////////////////////////////////////////////
+size CAsm65Profile::NumTreeNodes(void)
+{
+	return masTree.NumElements();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65CallTreeNode* CAsm65Profile::GetTreeNode(uint32 uiNode)
+{
+	return masTree.Get(uiNode);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tree node's function's label ("" for the root's).
+//
+//////////////////////////////////////////////////////////////////////////
+const char* CAsm65Profile::GetTreeLabel(uint32 uiLabel)
+{
+	return (uiLabel == ASM65_TREE_NO_LABEL) ? "" : maszTreeLabels.GetText(uiLabel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The node for calls of szLabel from uiParent's, or -1.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAsm65Profile::FindTreeChild(uint32 uiParent, const char* szLabel)
+{
+	SAsm65CallTreeNode*	psNode;
+	uint32*				puiLabel;
+	int32				iChild;
+
+	puiLabel = mcTreeLabels.Get(szLabel);
+	if (!puiLabel)
+	{
+		return -1;
+	}
+	for (iChild = masTree.Get(uiParent)->iFirstChild; iChild >= 0; iChild = psNode->iNext)
+	{
+		psNode = masTree.Get((size)iChild);
+		if (psNode->uiLabel == *puiLabel)
+		{
+			return iChild;
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The node at the end of a path of labels from the root, each separated
+// by a space ("_start _main _F__Fv"), or -1.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAsm65Profile::FindTreePath(const char* szPath)
+{
+	CChars		szLabel;
+	const char*	szStart;
+	const char*	szEnd;
+	int32		iNode;
+
+	iNode = ASM65_TREE_ROOT;
+	for (szStart = szPath; (iNode >= 0) && *szStart; szStart = *szEnd ? szEnd + 1 : szEnd)
+	{
+		szEnd = strchr(szStart, ' ');
+		szEnd = szEnd ? szEnd : szStart + strlen(szStart);
+		szLabel.Init();
+		szLabel.Append(szStart, (size)(szEnd - szStart));
+		iNode = FindTreeChild((uint32)iNode, szLabel.Text());
+		szLabel.Kill();
+	}
+	return iNode;
+}

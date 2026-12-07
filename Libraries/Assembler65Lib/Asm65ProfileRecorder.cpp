@@ -25,13 +25,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65ProfileRecorder.h"
 
 
-#define ASM65_PROFILE_NO_FUNCTION		0xFFFFFFFF
-#define ASM65_PROFILE_ADDRESSES		0x1000000
-#define ASM65_PROFILE_NO_LINE			0xFFFFFFFF
-#define ASM65_PROFILE_BANK_SIZE		0x10000
-#define ASM65_PROFILE_REGISTER_ENTRY	2		//In mauiStarts: a function's register argument entry (1 is its start).
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Ready to record a run of the program whose linker's map is szMap (with
@@ -46,22 +39,24 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CAsm65LineTable* pcLines, const char* szRegisterLetters)
 {
-	SAsm65ProfileFunction*	psFunction;
-	SAsm65LineEntry*		psEntry;
+	SAsm65ProfileRange*		psFunction;
+	SAsm65ProfileEntry*		psEntry;
+	SAsm65ProfileLineStart*	psStart;
+	SAsm65LineEntry*		psLine;
 	const char*				szLine;
 	char					szLabel[512];
 	uint32					uiStart;
 	uint32					uiSize;
-	uint32					uiAddress;
 	uint32					uiFunction;
-	uint32*					puiBank;
+	uint8*					auiStarts;
 	size					ui;
 	char					cKind;
 
 	mpcProfile = pcProfile;
 	mpcLines = pcLines;
+	mbCounting = false;
 
-	//The functions' profiles are put first (a put may move those already there), then found for each function.
+	//The functions' profiles are put first, then the fingerprints given.
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
 		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
@@ -73,20 +68,19 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 	{
 		mpcProfile->Fingerprints(pcLines);
 	}
-	masFunctions.Init();
+	mcProgram.Init();
 	maszLabels.Init();
-	mauiStarts = (uint8*)malloc(ASM65_PROFILE_ADDRESSES);
-	memset(mauiStarts, 0, ASM65_PROFILE_ADDRESSES);
+	auiStarts = (uint8*)malloc(ASM65_PROFILE_ADDRESSES);
+	memset(auiStarts, 0, ASM65_PROFILE_ADDRESSES);
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
 		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
 		{
-			psFunction = masFunctions.Add();
+			psFunction = mcProgram.masFunctions.Add();
 			psFunction->uiStart = uiStart;
 			psFunction->uiEnd = uiStart + uiSize;
-			psFunction->psProfile = mpcProfile->Get(szLabel);
 			maszLabels.Add(szLabel);
-			mauiStarts[uiStart] = 1;
+			auiStarts[uiStart] = ASM65_PROFILE_START;
 		}
 	}
 
@@ -95,11 +89,11 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 	szLine = strstr(szMap, "\nSymbols\n");
 	for (szLine = szLine ? strchr(szLine + 1, '\n') : NULL; szLine; szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM65_PROFILE_ADDRESSES) || mauiStarts[uiStart])
+		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM65_PROFILE_ADDRESSES) || auiStarts[uiStart])
 		{
 			continue;
 		}
-		uiFunction = Find(uiStart);
+		uiFunction = mcProgram.Find(uiStart);
 		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
 		{
 			continue;
@@ -107,49 +101,30 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 		uiSize = (uint32)strlen(maszLabels.GetText(uiFunction));
 		if ((strncmp(szLabel, maszLabels.GetText(uiFunction), uiSize) == 0) && (szLabel[uiSize] == '.') && (strspn(szLabel + uiSize + 1, szRegisterLetters) == strlen(szLabel + uiSize + 1)))
 		{
-			mauiStarts[uiStart] = ASM65_PROFILE_REGISTER_ENTRY;
+			auiStarts[uiStart] = ASM65_PROFILE_REGISTER_ENTRY;
 		}
 		else if (cKind == 'G')
 		{
-			mauiStarts[uiStart] = 1;
+			auiStarts[uiStart] = ASM65_PROFILE_START;
 		}
-	}
-
-	//Each address's line: the lines' code runs from their address to the next line's.
-	memset(mapuiBanks, 0, sizeof(mapuiBanks));
-	masRun.Init();
-	if (pcLines)
-	{
-		masRun.GrowToAtLeastNumElements(pcLines->NumLines(), true, 0);
-		for (ui = 0; ui < pcLines->NumLines(); ui++)
+		else
 		{
-			psEntry = pcLines->GetLine(ui);
-			uiStart = psEntry->uiAddress & (ASM65_PROFILE_ADDRESSES - 1);
-			uiSize = (ui + 1 < pcLines->NumLines()) ? (pcLines->GetLine(ui + 1)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1)) : uiStart;
-			for (uiAddress = uiStart; (psEntry->uiLine != 0) && (uiAddress < uiSize); uiAddress++)
-			{
-				puiBank = mapuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE];
-				if (!puiBank)
-				{
-					puiBank = (uint32*)malloc(ASM65_PROFILE_BANK_SIZE * sizeof(uint32));
-					memset(puiBank, 0xFF, ASM65_PROFILE_BANK_SIZE * sizeof(uint32));
-					mapuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE] = puiBank;
-				}
-				puiBank[uiAddress % ASM65_PROFILE_BANK_SIZE] = (uint32)ui;
-			}
+			continue;
 		}
+		psEntry = mcProgram.masEntries.Add();
+		psEntry->uiAddress = uiStart;
+		psEntry->uiKind = auiStarts[uiStart];
 	}
+	free(auiStarts);
 
-	mauiDirectPageOwners = (uint32*)malloc(0x10000 * sizeof(uint32));
-	memset(mauiDirectPageOwners, 0xFF, 0x10000 * sizeof(uint32));
-	masCalls.Init();
-	masCallers.Init();
-	maiFirstCallers.Init();
-	maiFirstCallers.GrowToAtLeastNumElements(masFunctions.NumElements() + 1, true, -1);
-	mulliCycles = 0;
-	mbPreviousCall = true;
-	muiPreviousAddress = ASM65_PROFILE_ADDRESSES;
-	muiLastLine = ASM65_PROFILE_NO_LINE;
+	//Where each line starts; code of line 0 isn't counted.
+	for (ui = 0; pcLines && (ui < pcLines->NumLines()); ui++)
+	{
+		psLine = pcLines->GetLine(ui);
+		psStart = mcProgram.masLines.Add();
+		psStart->uiAddress = psLine->uiAddress;
+		psStart->uiCounted = (psLine->uiLine != 0) ? 1 : 0;
+	}
 }
 
 
@@ -159,214 +134,98 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::Kill(void)
 {
-	size	ui;
-
-	masCallers.Kill();
-	maiFirstCallers.Kill();
-	for (ui = 0; ui < ASM65_PROFILE_BANKS; ui++)
+	if (mbCounting)
 	{
-		if (mapuiBanks[ui])
-		{
-			free(mapuiBanks[ui]);
-		}
+		mcCounter.Kill();
+		mcCounts.Kill();
 	}
-	masRun.Kill();
 	maszLabels.Kill();
-	masCalls.Kill();
-	free(mauiDirectPageOwners);
-	free(mauiStarts);
-	masFunctions.Kill();
+	mcProgram.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The function (its index in masFunctions) whose code uiAddress is in, or
-// ASM65_PROFILE_NO_FUNCTION.
+// The program as a counter is told it, its addresses where it was linked
+// (an emulator's moved to where it was loaded: CAsm65ProfileProgram::
+// Move).
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsm65ProfileRecorder::Find(uint32 uiAddress)
+CAsm65ProfileProgram* CAsm65ProfileRecorder::GetProgram(void)
 {
-	size	uiLow;
-	size	uiHigh;
-	size	uiMiddle;
-
-	uiLow = 0;
-	uiHigh = masFunctions.NumElements();
-	while (uiLow < uiHigh)
-	{
-		uiMiddle = (uiLow + uiHigh) / 2;
-		if (masFunctions.Get(uiMiddle)->uiEnd <= uiAddress)
-		{
-			uiLow = uiMiddle + 1;
-		}
-		else
-		{
-			uiHigh = uiMiddle;
-		}
-	}
-	if ((uiLow < masFunctions.NumElements()) && (masFunctions.Get(uiLow)->uiStart <= uiAddress))
-	{
-		return (uint32)uiLow;
-	}
-	return ASM65_PROFILE_NO_FUNCTION;
+	return &mcProgram;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A call is over: its cycles go to its function's call site (the line it
-// was called from).
+// The label of a function of the program (by its index).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65ProfileRecorder::EndCall(SAsm65ProfileCall* psCall)
+const char* CAsm65ProfileRecorder::GetLabel(size uiFunction)
 {
-	SAsm65ProfileCaller*	psCaller;
-	int32					iCaller;
-	int32*					piFirst;
-
-	if (psCall->uiCallerLine == ASM65_PROFILE_NO_LINE)
-	{
-		return;
-	}
-	piFirst = maiFirstCallers.Get(psCall->uiFunction);
-	psCaller = NULL;  //Always set below; the compiler can't see that a loop that ends with iCaller >= 0 set it.
-	for (iCaller = *piFirst; iCaller >= 0; iCaller = psCaller->iNext)
-	{
-		psCaller = masCallers.Get((size)iCaller);
-		if (psCaller->uiLine == psCall->uiCallerLine)
-		{
-			break;
-		}
-	}
-	if (iCaller < 0)
-	{
-		psCaller = masCallers.Add();
-		psCaller->uiLine = psCall->uiCallerLine;
-		psCaller->iNext = *piFirst;
-		psCaller->ulliCalls = 0;
-		psCaller->ulliCycles = 0;
-		*piFirst = (int32)(masCallers.NumElements() - 1);
-	}
-	psCaller->ulliCalls++;
-	psCaller->ulliCycles += mulliCycles - psCall->ulliStart;
+	return maszLabels.GetText(uiFunction);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Counts one instruction run (psStep).  A call is getting to the start of
-// a function by a call or a jump; the calls being run are kept by S, so
-// those entered below S are over after a return, and before a call at or
-// above where they were entered.  An access through the frame register
-// (the W65C816's direct page; the 65C64 has none) is counted for the
-// function that last set it to its value (tcd): runtime routines run on
-// their caller's frame.  With a line table each instruction's cycles go to
-// its source line in its function.
+// The recorder counts the run itself: each instruction is given to Record,
+// and End adds what was counted.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65ProfileRecorder::Count(void)
+{
+	mcCounts.Init(mcProgram.masFunctions.NumElements(), mcProgram.masLines.NumElements());
+	mcCounter.Init(&mcProgram, &mcCounts);
+	mbCounting = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Counts one instruction run (CAsm65ProfileCounter::Record).
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::Record(SAsm65ProfileStep* psStep)
 {
-	SAsm65ProfileCall*		psCall;
-	SAsm65FunctionProfile*	psProfile;
-	SAsm65LineProfile*		psLine;
-	uint32					uiAddress;
-	uint32					uiFunction;
-	uint32					uiOwner;
-	uint32					uiLine;
-	uint32*					puiBank;
-	size					ui;
-
-	uiAddress = psStep->uiAddress & (ASM65_PROFILE_ADDRESSES - 1);
-	//A register entry called by its function's stack argument stub (before it) is the same call.
-	if (mauiStarts[uiAddress] && mbPreviousCall &&
-		!((mauiStarts[uiAddress] == ASM65_PROFILE_REGISTER_ENTRY) && (muiPreviousAddress < uiAddress) && (Find(muiPreviousAddress) == Find(uiAddress))))
-	{
-		//A call: those that have returned are above S.
-		while ((masCalls.NumElements() > 0) && (masCalls.Tail()->uiS <= psStep->uiS))
-		{
-			EndCall(masCalls.Tail());
-			masCalls.RemoveTail();
-		}
-		uiFunction = Find(uiAddress);
-		psProfile = masFunctions.Get(uiFunction)->psProfile;
-		psProfile->ulliCalls++;
-		for (ui = 0; ui < masCalls.NumElements(); ui++)
-		{
-			if (masCalls.Get(ui)->uiFunction == uiFunction)
-			{
-				psProfile->bRecursive = true;
-				break;
-			}
-		}
-		psCall = masCalls.Add();
-		psCall->uiS = psStep->uiS;
-		psCall->uiFunction = uiFunction;
-		psCall->ulliStart = mulliCycles;
-		psCall->uiCallerLine = muiLastLine;
-	}
-	if (psStep->bFrameOperand)
-	{
-		uiOwner = mauiDirectPageOwners[psStep->uiFrame];
-		if (uiOwner == ASM65_PROFILE_NO_FUNCTION)
-		{
-			uiOwner = Find(uiAddress);
-		}
-		if (uiOwner != ASM65_PROFILE_NO_FUNCTION)
-		{
-			masFunctions.Get(uiOwner)->psProfile->ulliDirectPage++;
-		}
-	}
-	mbPreviousCall = psStep->bCall;
-	puiBank = mapuiBanks[uiAddress / ASM65_PROFILE_BANK_SIZE];
-	uiLine = puiBank ? puiBank[uiAddress % ASM65_PROFILE_BANK_SIZE] : ASM65_PROFILE_NO_LINE;
-	if (uiLine != ASM65_PROFILE_NO_LINE)
-	{
-		psLine = masRun.Get(uiLine);
-		psLine->ulliInstructions++;
-		if (uiAddress == (mpcLines->GetLine(uiLine)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1)))
-		{
-			psLine->ulliEntries++;
-		}
-		psLine->ulliCycles += psStep->uiCycles;
-		muiLastLine = uiLine;
-	}
-	else if (muiLastLine != ASM65_PROFILE_NO_LINE)
-	{
-		//Code with no line (a runtime routine) is the last line's.
-		masRun.Get(muiLastLine)->ulliRuntimeCycles += psStep->uiCycles;
-	}
-	mulliCycles += psStep->uiCycles;
-	muiPreviousAddress = uiAddress;
-	if (psStep->bReturn)
-	{
-		//A return: the calls entered below S now are over.
-		while ((masCalls.NumElements() > 0) && (masCalls.Tail()->uiS < psStep->uiSAfter))
-		{
-			EndCall(masCalls.Tail());
-			masCalls.RemoveTail();
-		}
-	}
-	if (psStep->bSetsFrame)
-	{
-		//tcd: this function's frame.
-		mauiDirectPageOwners[psStep->uiFrameAfter] = Find(uiAddress);
-	}
+	mcCounter.Record(psStep);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The run is over: its cycles, its lines and its call sites are added to
-// the profile.  Each line's run goes to its function's line: in this run
-// the most entries of its pieces' and their instructions and cycles
-// added, then added to the runs before.
+// The run counted is over: what was counted is added to the profile.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::End(void)
 {
+	mcCounter.End();
+	AddCounts(&mcCounts);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Adds a run's counts (of this program, as GetProgram describes it: an
+// emulator's, or the recorder's own) to the profile: its cycles, each
+// function's calls, recursion, direct page accesses and cycles with its
+// callees, its lines and call sites, and its call tree.  Each line's run
+// goes to its function's line: in this run the most entries of its
+// pieces' and their instructions and cycles added, then added to the runs
+// before, and its cycles to the function's own.  False, adding nothing,
+// if the counts aren't of this program (CAsm65ProfileCounts::Fits).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65ProfileRecorder::AddCounts(CAsm65ProfileCounts* pcCounts)
+{
 	CMapStringTemplate<SAsm65LineProfile>	cRun;
+	CArrayTemplate<uint32>					auiNodes;
+	SAsm65ProfileFunctionCounts*			psCounts;
+	SAsm65FunctionProfile*					psFunction;
 	SAsm65ProfileCaller*					psCaller;
+	SAsm65ProfileNode*						psNode;
+	SAsm65CallTreeNode*						psTreeNode;
 	SAsm65LineProfile*						psLine;
 	SAsm65LineProfile*						psTotal;
 	SAsm65LineEntry*						psEntry;
@@ -376,27 +235,40 @@ void CAsm65ProfileRecorder::End(void)
 	size									uiKeySize;
 	size									uiDataSize;
 	uint32									uiFunction;
-	int32									iCaller;
+	uint32									uiNode;
 	bool									bMore;
 	size									ui;
 
-	mpcProfile->AddCycles(mulliCycles);
+	if (!pcCounts->Fits(&mcProgram) || (!mpcLines && (pcCounts->masLines.NumElements() > 0)))
+	{
+		return false;
+	}
+	mpcProfile->AddCycles(pcCounts->mulliCycles);
+	for (ui = 0; ui < pcCounts->masFunctions.NumElements(); ui++)
+	{
+		psCounts = pcCounts->masFunctions.Get(ui);
+		psFunction = mpcProfile->PutFunction(maszLabels.GetText(ui));
+		psFunction->ulliCalls += psCounts->ulliCalls;
+		psFunction->ulliDirectPage += psCounts->ulliDirectPage;
+		psFunction->ulliTotalCycles += psCounts->ulliTotalCycles;
+		psFunction->bRecursive |= (psCounts->uiRecursive != 0);
+	}
 
 	cRun.Init();
-	for (ui = 0; mpcLines && (ui < mpcLines->NumLines()); ui++)
+	for (ui = 0; ui < pcCounts->masLines.NumElements(); ui++)
 	{
-		psLine = masRun.Get(ui);
+		psLine = pcCounts->masLines.Get(ui);
 		psEntry = mpcLines->GetLine(ui);
 		if (psLine->ulliInstructions == 0)
 		{
 			continue;
 		}
-		uiFunction = Find(psEntry->uiAddress & (ASM65_PROFILE_ADDRESSES - 1));
+		uiFunction = mcProgram.Find(mcProgram.masLines.Get(ui)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1));
 		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
 		{
 			continue;
 		}
-		masFunctions.Get(uiFunction)->psProfile->ulliCycles += psLine->ulliCycles + psLine->ulliRuntimeCycles;
+		mpcProfile->PutFunction(maszLabels.GetText(uiFunction))->ulliCycles += psLine->ulliCycles + psLine->ulliRuntimeCycles;
 		mpcProfile->LineKey(&szKey, maszLabels.GetText(uiFunction), mpcLines->GetFile(psEntry->uiFile), psEntry->uiLine);
 		psTotal = cRun.Get(szKey.Text());
 		if (!psTotal)
@@ -417,15 +289,28 @@ void CAsm65ProfileRecorder::End(void)
 	cRun.Kill();
 
 	//The call sites, by callee and the calling line.
-	for (ui = 0; mpcLines && (ui < masFunctions.NumElements()); ui++)
+	for (ui = 0; mpcLines && (ui < pcCounts->masCallers.NumElements()); ui++)
 	{
-		for (iCaller = *maiFirstCallers.Get(ui); iCaller >= 0; iCaller = psCaller->iNext)
-		{
-			psCaller = masCallers.Get((size)iCaller);
-			psEntry = mpcLines->GetLine(psCaller->uiLine);
-			mpcProfile->LineKey(&szKey, maszLabels.GetText(ui), mpcLines->GetFile(psEntry->uiFile), psEntry->uiLine);
-			mpcProfile->AddCallSite(szKey.Text(), psCaller->ulliCalls, psCaller->ulliCycles);
-			szKey.Kill();
-		}
+		psCaller = pcCounts->masCallers.Get(ui);
+		psEntry = mpcLines->GetLine(psCaller->uiLine);
+		mpcProfile->LineKey(&szKey, maszLabels.GetText(psCaller->uiFunction), mpcLines->GetFile(psEntry->uiFile), psEntry->uiLine);
+		mpcProfile->AddCallSite(szKey.Text(), psCaller->ulliCalls, psCaller->ulliCycles);
+		szKey.Kill();
 	}
+
+	//The call tree: each node's parent is before it, so is the profile's already.
+	auiNodes.Init();
+	for (ui = 0; ui < pcCounts->masNodes.NumElements(); ui++)
+	{
+		psNode = pcCounts->masNodes.Get(ui);
+		uiNode = (ui == 0) ? ASM65_TREE_ROOT : mpcProfile->TreeChild(*auiNodes.Get((size)psNode->iParent), mpcProfile->TreeLabel(maszLabels.GetText(psNode->uiFunction)));
+		auiNodes.Add(&uiNode);
+		psTreeNode = mpcProfile->GetTreeNode(uiNode);
+		psTreeNode->ulliCalls += psNode->ulliCalls;
+		psTreeNode->ulliCycles += psNode->ulliCycles;
+		psTreeNode->ulliOwnCycles += psNode->ulliOwnCycles;
+	}
+	auiNodes.Kill();
+	return true;
 }
+
