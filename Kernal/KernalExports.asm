@@ -119,8 +119,8 @@ _gauiKernalExports:
 		.long _KernalClearInterruptHandler__Fj
 		.long Export_KernalClearInterruptHandler__Fj_a
 		.long _KernalClearInterruptHandler__Fj.a
-		.long Export_KernalTicks
-		.long _KernalTicks
+		.long Export_KernalTicks__Fv
+		.long _KernalTicks__Fv
 		.long Export_KernalWaitForInterrupt
 		.long _KernalWaitForInterrupt
 		.long Export_KernalRunPendingInterrupts
@@ -280,8 +280,8 @@ Export_KernalClearInterruptHandler__Fj:
 		.byte "_KernalClearInterruptHandler__Fj", 0
 Export_KernalClearInterruptHandler__Fj_a:
 		.byte "_KernalClearInterruptHandler__Fj.a", 0
-Export_KernalTicks:
-		.byte "_KernalTicks", 0
+Export_KernalTicks__Fv:
+		.byte "_KernalTicks__Fv", 0
 Export_KernalWaitForInterrupt:
 		.byte "_KernalWaitForInterrupt", 0
 Export_KernalRunPendingInterrupts:
