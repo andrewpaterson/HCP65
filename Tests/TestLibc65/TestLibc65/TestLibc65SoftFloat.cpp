@@ -1018,7 +1018,9 @@ void TestLibc65SoftFloatMath(void)
 // infinities and a NaN, by exponents that stay in range, overflow to
 // infinity, fall into the subnormals and go past the smallest float, and
 // an int's ends.  Every result the same, bit for bit, and frexpf's
-// exponent the same.
+// exponent the same where C says what it is: of an infinity or a NaN it
+// leaves it unspecified, and Libc65 gives 0, as glibc does, where MSVC's
+// gives -1.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatMathFloatForms(void)
@@ -1096,7 +1098,7 @@ void TestLibc65SoftFloatMathFloatForms(void)
 		fOut = frexpf(fIn, &iExponent);
 		memcpy(&uiOut, &fOut, 4);
 		AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
-		AssertInt(iExponent, TestLibc65Result(&sRun, uiResult++));
+		AssertInt(isfinite(fIn) ? iExponent : 0, TestLibc65Result(&sRun, uiResult++));
 		fOut = modff(fIn, &fInteger);
 		memcpy(&uiOut, &fOut, 4);
 		AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
