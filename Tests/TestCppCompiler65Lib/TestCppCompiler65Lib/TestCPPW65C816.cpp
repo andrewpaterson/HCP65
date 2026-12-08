@@ -796,7 +796,8 @@ void TestCPP816BitFields(void)
 	szAssembly.Init();
 	szErrors.Init();
 	AssertFalse(TestCPP65Generate(&szAssembly, &szErrors, "struct S { unsigned a : 40; unsigned b : 0; };\n int F(S* p) { return p->a; }\n"));
-	AssertTrue(szErrors.Contains("A bit-field can't be wider than its type"));
+	//(unsigned a : 40 is C++'s: the rest of its width padding, [class.bit] 1.)
+	AssertFalse(szErrors.Contains("A bit-field can't be wider than its type"));
 	AssertTrue(szErrors.Contains("A named bit-field can't have a width of 0"));
 	szErrors.Kill();
 	szAssembly.Kill();
@@ -1338,6 +1339,51 @@ void TestCPP816ConstantPointers(void)
 	AssertTrue(szListing.Contains("sta [0x1f0010 + 2]:24"));
 	AssertTrue(szListing.Contains("lda [0x1f0010 + 2]:24"));
 	AssertFalse(szListing.Contains("[[D + 1]:24"));
+	szListing.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An object's copy (CCPP65IRFrontEnd::CopyPieces, DifferentialFindings.txt
+// 3): up to 64 bytes it is a long load and store each 2 bytes, not two of
+// each through a direct page temporary each 4; past that a call of the
+// runtime's R816_CopyBytes, which an interrupt handler may call (Libc65's
+// memcpy changes its own code).  Written out, a 40,000 byte copy was more
+// code than a bank holds, and refused.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816ObjectCopies(void)
+{
+	static const char*	aszNone[] = { NULL };
+	CChars				szListing;
+
+	AssertInt(1 + 2 + 4, TestCPP816RunListed(
+		"struct A { unsigned char c[32]; };\n"
+		"struct B { unsigned char c[101]; };\n"
+		"struct C { unsigned char c[40000]; };\n"
+		"A a1, a2;\n"
+		"B b1, b2;\n"
+		"C c1, c2;\n"
+		"void CopyA(void) { a2 = a1; }\n"
+		"void CopyB(void) { b2 = b1; }\n"
+		"void CopyC(void) { c2 = c1; }\n"
+		"int main(void)\n"
+		"{\n"
+		"\tint i;\n"
+		"\tint r = 0;\n"
+		"\n"
+		"\tfor (i = 0; i < 101; i++) { b1.c[i] = (unsigned char)(i + 3); if (i < 32) a1.c[i] = (unsigned char)(i * 5); }\n"
+		"\tc1.c[0] = 9; c1.c[39999] = 8;\n"
+		"\tCopyA(); CopyB(); CopyC();\n"
+		"\tif (a2.c[0] == 0 && a2.c[31] == 155) r += 1;\n"
+		"\tif (b2.c[0] == 3 && b2.c[100] == 103) r += 2;\n"
+		"\tif (c2.c[0] == 9 && c2.c[39999] == 8) r += 4;\n"
+		"\treturn r;\n"
+		"}\n", aszNone, &szListing, NULL, 0, true));
+	AssertTrue(szListing.Contains("lda [_a1 + 30]:24\n\t\tsta [_a2 + 30]:24"));
+	AssertTrue(szListing.Contains("jsl R816_CopyBytes"));
+	AssertFalse(szListing.Contains("sta [_c2 + 30]:24"));
 	szListing.Kill();
 }
 
@@ -5652,7 +5698,9 @@ void TestCPP816StringLiteralWarnings(void)
 // C's conversions, which C++ refuses, are made when the build says its
 // sources are C (mbCConversions): a void* as any object's pointer, a
 // number as an enum's value (by =, ++ and +=), and a pointer compared with
-// 0 by >.
+// 0 by >.  A call's argument converts too, so the function is found
+// (DifferentialFindings.txt 4): a void* to any object's pointer (not one
+// that drops a const) and a number to an enum.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP816CConversions(void)
@@ -5664,9 +5712,13 @@ void TestCPP816CConversions(void)
 		"enum E { E0, E1 };\nint F(void) { E e = E0; e++; return e; }\n",
 		"enum E { E0, E1 };\nint F(void) { E e = E0; e += 1; return e; }\n",
 		"int F(int* p) { return p > 0; }\n",
+		"int G(int* p) { return *p; }\nint F(void* pv) { return G(pv); }\n",
+		"int G(int i, const int** pp) { return i + (pp == 0); }\nint F(void) { return G(1, (void*)0); }\n",
+		"enum E { E0, E1 };\nint G(E e) { return e; }\nint F(int i) { return G(i + 1); }\n",
 		NULL
 	};
-	const char*	aszErrors[] = { "only by a cast", "An enum is given only its own values", "An enum can't be incremented", "An enum is given only its own values", "only for equality" };
+	const char*	aszErrors[] = { "only by a cast", "An enum is given only its own values", "An enum can't be incremented", "An enum is given only its own values", "only for equality", "No function matches", "No function matches", "No function matches" };
+	const char*	szDropsConst = "int G(int* p) { return *p; }\nint F(const void* pv) { return G(pv); }\n";
 	size		i;
 
 	for (i = 0; aszSources[i]; i++)
@@ -5679,6 +5731,7 @@ void TestCPP816CConversions(void)
 	{
 		AssertInt(0, TestCPP816CountErrors(aszSources[i], ""));
 	}
+	AssertInt(1, TestCPP816CountErrors(szDropsConst, "No function matches"));
 	gcTestCPP816Options.mbCConversions = false;
 }
 
@@ -7224,6 +7277,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816BitFields());
 	TEST_PART(TestCPP816Thunks());
 	TEST_PART(TestCPP816ConstantPointers());
+	TEST_PART(TestCPP816ObjectCopies());
 	TEST_PART(TestCPP816InlineBufferIntoRecursion());
 	TEST_PART(TestCPP816OverloadedComma());
 	TEST_PART(TestCPP816WideStrings());
