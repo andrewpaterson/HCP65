@@ -34,6 +34,7 @@ class CXMLWriter;
 class CHCP65Device
 {
 protected:
+	//noinspection LockConsistency: attached as boards are plugged in: before the runner starts, or while ChangeBoards has it paused.
 	CHCP65*		mpcHCP65;
 	uint32		muiMinimumSlotSize;
 	bool		mbHeldInReset;
