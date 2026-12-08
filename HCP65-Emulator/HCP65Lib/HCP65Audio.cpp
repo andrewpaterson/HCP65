@@ -63,7 +63,7 @@ void CHCP65Audio::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65Audio::Reset(void)
 {
-	muiFlags = 0;
+	SetFlags(0);
 	mbEnabled = false;
 	mbInterrupt = false;
 	muiCounter = 0;
@@ -201,7 +201,7 @@ void CHCP65Audio::WriteFlags(uint8 uiValue)
 {
 	bool	bEnable;
 
-	muiFlags = (uint8)(uiValue & ~HCP65_AUDIO_FLAG_ENABLE);
+	SetFlags((uint8)(uiValue & ~HCP65_AUDIO_FLAG_ENABLE));
 	bEnable = ((uiValue & HCP65_AUDIO_FLAG_ENABLE) != 0) && !mbHeldInReset;
 
 	if (bEnable && !mbEnabled)
@@ -478,12 +478,32 @@ uint64 CHCP65Audio::NumDroppedFrames(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In Hz.
+// In Hz.  Any thread: the sound mixer's asks it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CHCP65Audio::GetSampleRate(void) const
+uint32 CHCP65Audio::GetSampleRate(void)
 {
-	return HCP65_CRYSTAL_RATE >> (muiFlags & HCP65_AUDIO_FLAG_RATE);
+	uint32	uiRate;
+
+	mcFramesMutex.Lock();
+	uiRate = HCP65_CRYSTAL_RATE >> (muiFlags & HCP65_AUDIO_FLAG_RATE);
+	mcFramesMutex.Unlock();
+	return uiRate;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Written under the frames' lock, as GetSampleRate reads the rate on the
+// sound mixer's thread.  The HCP65's own reads need no lock: only it, or
+// the window while it is paused, writes them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Audio::SetFlags(uint8 uiFlags)
+{
+	mcFramesMutex.Lock();
+	muiFlags = uiFlags;
+	mcFramesMutex.Unlock();
 }
 
 

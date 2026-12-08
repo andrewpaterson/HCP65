@@ -62,7 +62,7 @@ protected:
 	uint32		muiFirstFrame;
 	uint32		muiNumFrames;
 	uint64		muiDroppedFrames;
-	CMutex		mcFramesMutex;		//Over the four above.
+	CMutex		mcFramesMutex;		//Over the four above, and muiFlags' writes (SetFlags) and GetSampleRate's read.
 
 public:
 	void	Init(void);
@@ -76,7 +76,7 @@ public:
 	uint64	NextEvent(void) override;
 	bool	IsInterrupting(void) override;
 
-	uint32	GetSampleRate(void) const;
+	uint32	GetSampleRate(void);
 	uint32	NumFrames(void);
 	uint32	ReadFrames(uint8* puiDest, uint32 uiMaxFrames);
 	void	ClearFrames(void);
@@ -90,6 +90,7 @@ protected:
 	uint8	ReadRegister(uint32 uiRegister);
 	void	WriteRegister(uint32 uiRegister, uint8 uiValue);
 	void	WriteFlags(uint8 uiValue);
+	void	SetFlags(uint8 uiFlags);
 	bool	IsSampleEdge(void) const;
 	void	Sample(void);
 	void	AddFrame(uint8 uiLeft, uint8 uiRight);

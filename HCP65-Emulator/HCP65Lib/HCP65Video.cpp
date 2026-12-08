@@ -688,7 +688,7 @@ bool CHCP65VideoBoard::GetFrame(uint32* puiDest, uint32 uiMaxWidth, uint32 uiMax
 	uint32	y;
 
 	mcFrameMutex.Lock();
-	if (!IsSignal() || (muiShownWidth == 0) || (muiShownHeight == 0))
+	if (!IsPicture() || (muiFrames == 0) || (muiShownWidth == 0) || (muiShownHeight == 0))
 	{
 		mcFrameMutex.Unlock();
 		*puiWidth = 0;
@@ -711,16 +711,48 @@ bool CHCP65VideoBoard::GetFrame(uint32* puiDest, uint32 uiMaxWidth, uint32 uiMax
 //////////////////////////////////////////////////////////////////////////
 //
 // There is a picture: the clock runs, the output is on, the timing makes
-// frames and one has been drawn.
+// frames and one has been drawn.  Any thread: the frame count is under
+// the frame lock.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65VideoBoard::IsSignal(void) const
+bool CHCP65VideoBoard::IsSignal(void)
 {
-	return IsClockRunning() && !(muiSignalDelay & HCP65_VIDEO_DELAY_OFF) && IsTiming() && (muiFrames > 0);
+	bool	bSignal;
+
+	mcFrameMutex.Lock();
+	bSignal = IsPicture() && (muiFrames > 0);
+	mcFrameMutex.Unlock();
+	return bSignal;
 }
 
 
-uint64 CHCP65VideoBoard::NumFrames(void) const { return muiFrames; }
+//////////////////////////////////////////////////////////////////////////
+//
+// The clock runs, the output is on and the timing makes frames.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65VideoBoard::IsPicture(void) const
+{
+	return IsClockRunning() && !(muiSignalDelay & HCP65_VIDEO_DELAY_OFF) && IsTiming();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The whole frames drawn.  Any thread.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CHCP65VideoBoard::NumFrames(void)
+{
+	uint64	uiFrames;
+
+	mcFrameMutex.Lock();
+	uiFrames = muiFrames;
+	mcFrameMutex.Unlock();
+	return uiFrames;
+}
+
+
 uint64 CHCP65VideoBoard::GetPixelClockRate(void) const { return gauiHCP65VideoClocks[muiClockSelect & HCP65_VIDEO_CLOCK_RATE]; }
 uint32 CHCP65VideoBoard::GetLineLength(void) const { return 8 * (uint32)mauiHorizontal[3]; }
 uint32 CHCP65VideoBoard::GetFrameLines(void) const { return mauiVertical[3]; }

@@ -79,7 +79,7 @@
 //board up; the other registers are kept.  Held in reset, nothing moves.
 //
 //The frames drawn are for the host: GetFrame copies the last whole one, under a lock, as the host may take them on
-//another thread.  There is no picture while the clock is stopped, the output is off, the timing can't make a frame or
+//another thread; IsSignal and NumFrames take the lock too.  There is no picture while the clock is stopped, the output is off, the timing can't make a frame or
 //the board is held in reset.  The signal delay and the sync polarities change nothing in the picture.
 class CHCP65VideoBoard : public CHCP65Device
 {
@@ -141,8 +141,8 @@ public:
 	void		WriteMemoryChip(int iChip, uint32 uiOffset, uint8 uiValue) override;
 
 	bool		GetFrame(uint32* puiDest, uint32 uiMaxWidth, uint32 uiMaxHeight, uint32* puiWidth, uint32* puiHeight);
-	uint64		NumFrames(void) const;
-	bool		IsSignal(void) const;
+	uint64		NumFrames(void);
+	bool		IsSignal(void);
 	uint64		GetPixelClockRate(void) const;
 	uint32		GetLineLength(void) const;
 	uint32		GetActiveWidth(void) const;
@@ -165,6 +165,7 @@ protected:
 	uint64		TickAt(uint64 uiCycle);
 	void		Rebase(void);
 	bool		IsTiming(void) const;
+	bool		IsPicture(void) const;
 	void		EndLine(void);
 	void		EndFrame(void);
 	void		DrawRow(uint16 uiRow, uint32 uiWidth);
