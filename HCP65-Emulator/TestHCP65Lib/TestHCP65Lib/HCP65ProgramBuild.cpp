@@ -1,5 +1,10 @@
 #include "BaseLib/FileUtil.h"
+#include "CppCompilerLib/CPPTargetW65C816.h"
 #include "HCP65ProgramBuild.h"
+
+
+//The HCP65's processor: a target has no state, so every program built here shares it.
+static CCPPTargetW65C816	gcHCP65ProgramTarget;
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -51,7 +56,7 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 	cFileUtil.SplitPath(szProject.Text(), &szName, &szDirectory);
 	cFileUtil.RemoveExtension(&szName);
 
-	pcBuilder->SetTarget(CPPT_W65C816);
+	pcBuilder->SetTarget(&gcHCP65ProgramTarget);
 	pcBuilder->SetRemoveUnused(true);
 	pcBuilder->SetLineTable(true);
 	pcBuilder->AddIncludeDirectory(szLibc65.Text(), false, true);

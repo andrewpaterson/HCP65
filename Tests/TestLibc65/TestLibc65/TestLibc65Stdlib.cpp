@@ -461,7 +461,7 @@ void TestLibc65StdlibBanks(void)
 	STestLibc65Run		sRun;
 	size				i;
 
-	if (geTestLibc65Target != CPPT_W65C816)
+	if (gpcTestLibc65Target != TestTargetW65C816())
 	{
 		return;
 	}

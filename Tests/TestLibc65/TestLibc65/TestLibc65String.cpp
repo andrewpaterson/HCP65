@@ -297,7 +297,7 @@ void TestLibc65String16(void)
 	unsigned char		aucFill[100];
 	int					i;
 
-	if (geTestLibc65Target != CPPT_W65C816)
+	if (gpcTestLibc65Target != TestTargetW65C816())
 	{
 		return;
 	}
@@ -398,7 +398,7 @@ void TestLibc65StringStrstrLong(void)
 	STestLibc65Run		sRun;
 	size				i;
 
-	if (geTestLibc65Target != CPPT_W65C816)
+	if (gpcTestLibc65Target != TestTargetW65C816())
 	{
 		return;
 	}
@@ -453,7 +453,7 @@ void TestLibc65String32(void)
 	STestLibc65Run		sRun;
 	size				i;
 
-	if (geTestLibc65Target != CPPT_W65C816)
+	if (gpcTestLibc65Target != TestTargetW65C816())
 	{
 		return;
 	}

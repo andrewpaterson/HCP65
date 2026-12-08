@@ -833,7 +833,7 @@ static void TestSoftFloatFunction(const char* szName, ETestSoftFloatKind eKind, 
 		if (getenv("TEST_SOFT_FLOAT_CYCLES"))
 		{
 			//The program's cycles (the loop round each call included) over its calls, for tuning.
-			printf("CYCLES %s %llu\n", szName, (unsigned long long)(((geTestLibc65Target == CPPT_W65C816) ? sRun.cMPUW65C816.NumCycles() : sRun.cMPU.NumCycles()) / psCases->uiCount));
+			printf("CYCLES %s %llu\n", szName, (unsigned long long)(((gpcTestLibc65Target == TestTargetW65C816()) ? sRun.cMPUW65C816.NumCycles() : sRun.cMPU.NumCycles()) / psCases->uiCount));
 		}
 		for (i = 0; i < psCases->uiCount; i++)
 		{
@@ -852,7 +852,7 @@ static void TestSoftFloatFunction(const char* szName, ETestSoftFloatKind eKind, 
 			else if (eKind == TSFK_DoubleToDoubleInt)
 			{
 				//An int is 16 bits on the W65C816, 32 on the 65C64; the rest of the place stays 0.
-				AssertLongLongIntHex(gulliTestMathSecond & ((geTestLibc65Target == CPPT_W65C816) ? 0xFFFFULL : 0xFFFFFFFFULL), sRun.pcMemory->GetQuad(TEST_SOFT_FLOAT_SECONDS + 8 * (uint32)i));
+				AssertLongLongIntHex(gulliTestMathSecond & ((gpcTestLibc65Target == TestTargetW65C816()) ? 0xFFFFULL : 0xFFFFFFFFULL), sRun.pcMemory->GetQuad(TEST_SOFT_FLOAT_SECONDS + 8 * (uint32)i));
 			}
 		}
 	}

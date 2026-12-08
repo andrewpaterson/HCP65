@@ -19,7 +19,7 @@
 #define TEST_LIBC65_816_INSTRUCTIONS	400
 
 
-ECPPTarget	geTestLibc65Target = CPPT_65C64;
+CCPPTarget*	gpcTestLibc65Target = TestTarget65C64();
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -108,7 +108,7 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 	TestLibc65FullPath(&szLibc65, TEST_LIBC65_DIRECTORY);
 	TestLibc65FullPath(&szLibraries, TEST_LIBC65_LIBRARIES);
 	cBuilder.Init();
-	cBuilder.SetTarget(geTestLibc65Target);
+	cBuilder.SetTarget(gpcTestLibc65Target);
 	cBuilder.AddIncludeDirectory(szLibc65.Text(), false, true);
 	cBuilder.AddIncludeDirectory(szLibraries.Text(), true, false);
 
@@ -120,7 +120,7 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 	}
 	for (i = 0; aszUnits[i]; i++)
 	{
-		if ((geTestLibc65Target == CPPT_65C64) || !TestLibc65IsAssembly(aszUnits[i]))
+		if ((gpcTestLibc65Target == TestTarget65C64()) || !TestLibc65IsAssembly(aszUnits[i]))
 		{
 			cBuilder.AddUnit("Libc65", szLibc65.Text(), aszUnits[i], true);
 		}
@@ -141,7 +141,7 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 	cBuilder.AddMathTables(szLibc65.Text());
 	TestLibc65FullPath(&szBaseLib, TEST_LIBC65_LIBRARIES _FS_ "BaseLib");
 	cBuilder.AddUnit("BaseLib", szBaseLib.Text(), "TrueMallocator.cpp", true);
-	if (geTestLibc65Target == CPPT_W65C816)
+	if (gpcTestLibc65Target == TestTargetW65C816())
 	{
 		cBuilder.AddUnit("BaseLib", szBaseLib.Text(), "BankMallocator.cpp", true);
 		cBuilder.AddUnit("Libc65", szLibc65.Text(), "stdlibW65C816.asm", true);
@@ -169,7 +169,7 @@ bool TestLibc65Begin(STestLibc65Run* psRun, const char** aszUnits, const char* s
 	{
 		psRun->pcMemory = NewMalloc<CAsm65Memory>();
 		psRun->pcMemory->Init();
-		if (geTestLibc65Target == CPPT_W65C816)
+		if (gpcTestLibc65Target == TestTargetW65C816())
 		{
 			psRun->pcMemory->Load(cBuilder.GetOutput());
 			psRun->pcMemory->InitFast65816(&psRun->cMPUW65C816);
@@ -206,9 +206,9 @@ bool TestLibc65Run(STestLibc65Run* psRun, size uiMaxInstructions)
 {
 	if (TestLibc65RunToStop(psRun, uiMaxInstructions))
 	{
-		if (geTestLibc65Target == CPPT_W65C816)
+		if (gpcTestLibc65Target == TestTargetW65C816())
 		{
-			return psRun->cMPUW65C816.GetS() == GetCPPTarget(CPPT_W65C816)->GetStackTop();
+			return psRun->cMPUW65C816.GetS() == TestTargetW65C816()->GetStackTop();
 		}
 		return psRun->cMPU.GetS() == CPP65_STACK_TOP;
 	}
@@ -224,7 +224,7 @@ bool TestLibc65Run(STestLibc65Run* psRun, size uiMaxInstructions)
 //////////////////////////////////////////////////////////////////////////
 bool TestLibc65RunToStop(STestLibc65Run* psRun, size uiMaxInstructions)
 {
-	if (geTestLibc65Target == CPPT_W65C816)
+	if (gpcTestLibc65Target == TestTargetW65C816())
 	{
 		uiMaxInstructions = (uiMaxInstructions > SIZE_MAX / TEST_LIBC65_816_INSTRUCTIONS) ? SIZE_MAX : uiMaxInstructions * TEST_LIBC65_816_INSTRUCTIONS;
 		psRun->cMPUW65C816.Run(uiMaxInstructions);
@@ -260,7 +260,7 @@ bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, siz
 	{
 		return false;
 	}
-	if (geTestLibc65Target == CPPT_W65C816)
+	if (gpcTestLibc65Target == TestTargetW65C816())
 	{
 		uiMaxInstructions = (uiMaxInstructions > SIZE_MAX / TEST_LIBC65_816_INSTRUCTIONS) ? SIZE_MAX : uiMaxInstructions * TEST_LIBC65_816_INSTRUCTIONS;
 	}
@@ -276,7 +276,7 @@ bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, siz
 			bRaised = true;
 			(*puiRaised)++;
 		}
-		if (geTestLibc65Target == CPPT_W65C816)
+		if (gpcTestLibc65Target == TestTargetW65C816())
 		{
 			psRun->cMPUW65C816.SetIRQ(bRaised);
 			bStepped = psRun->cMPUW65C816.Step();
@@ -288,9 +288,9 @@ bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, siz
 		}
 		if (!bStepped)
 		{
-			if (geTestLibc65Target == CPPT_W65C816)
+			if (gpcTestLibc65Target == TestTargetW65C816())
 			{
-				return psRun->cMPUW65C816.GetS() == GetCPPTarget(CPPT_W65C816)->GetStackTop();
+				return psRun->cMPUW65C816.GetS() == TestTargetW65C816()->GetStackTop();
 			}
 			return psRun->cMPU.GetS() == CPP65_STACK_TOP;
 		}
@@ -316,7 +316,7 @@ bool TestLibc65RunInterrupted(STestLibc65Run* psRun, size uiMaxInstructions, siz
 //////////////////////////////////////////////////////////////////////////
 int32 TestLibc65Return(STestLibc65Run* psRun)
 {
-	if (geTestLibc65Target == CPPT_W65C816)
+	if (gpcTestLibc65Target == TestTargetW65C816())
 	{
 		return (int16)psRun->cMPUW65C816.GetC();
 	}
@@ -363,7 +363,7 @@ void TestLibc65HostFiles(STestLibc65Run* psRun)
 		return;
 	}
 	szDirectory.Init("Output" _FS_ "Host");
-	szDirectory.Append((geTestLibc65Target == CPPT_W65C816) ? "W65C816" : "65C64");
+	szDirectory.Append((gpcTestLibc65Target == TestTargetW65C816()) ? "W65C816" : "65C64");
 	cFileUtil.RemoveDir(szDirectory.Text());
 	cFileUtil.TouchDir(szDirectory.Text());
 	psRun->cHostFiles.Init();
@@ -389,7 +389,7 @@ void TestLibc65End(STestLibc65Run* psRun)
 	if (psRun->pcMemory)
 	{
 		AssertSize(0, psRun->pcMemory->NumBadAccesses());
-		if (geTestLibc65Target == CPPT_W65C816)
+		if (gpcTestLibc65Target == TestTargetW65C816())
 		{
 			psRun->cMPUW65C816.Kill();
 		}

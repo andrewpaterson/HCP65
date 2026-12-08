@@ -4,7 +4,7 @@
 #include "MicroprocessorLib/FastW65C816.h"
 #include "BaseLib/PrimitiveTypes.h"
 #include "Assembler65Lib/Asm65Memory.h"
-#include "CppCompilerLib/CPPTarget.h"
+#include "../../../../CommonLibraries/Tests/TestBaseLib65/TestBaseLib65/TestTarget65.h"
 
 
 #define TEST_LIBC65_RESULTS			0x100000
@@ -15,7 +15,7 @@
 //0001:0000, Libc65's heap from 0008:0000 to 000F:FFFF, a test's results (longs, 32 bits on every target) at
 //0010:0000 (TEST_LIBC65_RESULTS),
 //its byte results at 0010:8000 (TEST_LIBC65_BYTES) and the stack from 001F:FFFC down (on the W65C816 from the
-//target's stack top in bank 0).  The target is geTestLibc65Target: the 65C64 (cMPU) or the W65C816 (cMPUW65C816),
+//target's stack top in bank 0).  The target is gpcTestLibc65Target: the 65C64 (cMPU) or the W65C816 (cMPUW65C816),
 //whose int is 16 bits.
 struct STestLibc65Run
 {
@@ -28,7 +28,7 @@ struct STestLibc65Run
 };
 
 
-extern ECPPTarget	geTestLibc65Target;
+extern CCPPTarget*	gpcTestLibc65Target;
 
 
 

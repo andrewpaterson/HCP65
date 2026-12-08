@@ -228,7 +228,7 @@ void TestLibc65ReentrantInterrupts(void)
 	size				uiRaised;
 	bool				bResult;
 
-	bResult = TestLibc65Begin(&sRun, aszUnits, "", gszReentrantInterrupts, (geTestLibc65Target == CPPT_W65C816) ? gszReentrantInterruptsW65C816 : gszReentrantInterrupts65C64);
+	bResult = TestLibc65Begin(&sRun, aszUnits, "", gszReentrantInterrupts, (gpcTestLibc65Target == TestTargetW65C816()) ? gszReentrantInterruptsW65C816 : gszReentrantInterrupts65C64);
 	AssertTrue(bResult);
 	if (bResult)
 	{

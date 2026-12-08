@@ -85,7 +85,7 @@ void TestLibc65StdioLargeReadWrite(void)
 
 	//The host's files are as long as the program was told.
 	szFile.Init("Output" _FS_ "Host");
-	szFile.Append((geTestLibc65Target == CPPT_W65C816) ? "W65C816" : "65C64")->Append(_FS_ "Count.bin");
+	szFile.Append((gpcTestLibc65Target == TestTargetW65C816()) ? "W65C816" : "65C64")->Append(_FS_ "Count.bin");
 	pFile = fopen(szFile.Text(), "rb");
 	AssertNotNull(pFile);
 	if (pFile)

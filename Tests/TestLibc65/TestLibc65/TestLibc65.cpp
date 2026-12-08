@@ -32,7 +32,7 @@ int __cdecl main(int argc, char** argv)
 {
 	int	iTotalTestsFailed;
 
-	if (!TestTarget65Choose(argc, argv, &geTestLibc65Target))
+	if (!TestTarget65Choose(argc, argv, &gpcTestLibc65Target))
 	{
 		return 2;
 	}

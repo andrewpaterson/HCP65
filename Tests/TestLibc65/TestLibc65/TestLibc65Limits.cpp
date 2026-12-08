@@ -58,7 +58,7 @@ void TestLibc65LimitsSizes(void)
 
 	for (i = 0; i < sizeof(aiExpected) / sizeof(int32); i++)
 	{
-		AssertInt((((i == 2) || (i == 6)) && (geTestLibc65Target == CPPT_W65C816)) ? 2 : aiExpected[i], TestLibc65Result(&sRun, i));
+		AssertInt((((i == 2) || (i == 6)) && (gpcTestLibc65Target == TestTargetW65C816())) ? 2 : aiExpected[i], TestLibc65Result(&sRun, i));
 	}
 
 	TestLibc65End(&sRun);
@@ -171,11 +171,11 @@ void TestLibc65LimitsValues(void)
 	for (i = 0; i < sizeof(aiExpected) / sizeof(int32); i++)
 	{
 		iExpected = aiExpected[i];
-		if ((geTestLibc65Target == CPPT_W65C816) && (i >= 9) && (i < 12))
+		if ((gpcTestLibc65Target == TestTargetW65C816()) && (i >= 9) && (i < 12))
 		{
 			iExpected = aiExpectedW65C816[i - 9];
 		}
-		if ((geTestLibc65Target == CPPT_W65C816) && (i == 36))
+		if ((gpcTestLibc65Target == TestTargetW65C816()) && (i == 36))
 		{
 			iExpected = 65535;  //SIZE_MAX: size_t is 16 bits.
 		}

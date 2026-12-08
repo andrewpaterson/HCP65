@@ -244,7 +244,7 @@ void TestLibc65FreestandingAtomicInterrupts(void)
 	size			uiRaised;
 	bool			bResult;
 
-	bResult = TestLibc65Begin(&sRun, gaszFreestandingAtomic, "", gszFreestandingAtomicInterrupts, (geTestLibc65Target == CPPT_W65C816) ? gszFreestandingAtomicInterruptsW65C816 : gszFreestandingAtomicInterrupts65C64);
+	bResult = TestLibc65Begin(&sRun, gaszFreestandingAtomic, "", gszFreestandingAtomicInterrupts, (gpcTestLibc65Target == TestTargetW65C816()) ? gszFreestandingAtomicInterruptsW65C816 : gszFreestandingAtomicInterrupts65C64);
 	AssertTrue(bResult);
 	if (bResult)
 	{
