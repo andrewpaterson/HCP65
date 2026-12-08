@@ -23,18 +23,22 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "MicroprocessorLib/FastW65C816.h"
 #include "MicroprocessorLib/Fast65C64.h"
 #include "Asm65Memory.h"
+#include "AssemblerLib/AsmProfile.h"
 
 
 #define ASM65_PROFILE_REGISTERS_W65C816		"axys"		//A W65C816 register entry's label ends .axy: the registers its first words arrive in (s for a word left on the stack between them).
 #define ASM65_PROFILE_REGISTERS_65C64		"abys"		//A 65C64's, .aby, as the W65C816's.
 
 
-//A processor CAsm65Profile runs a program on an instruction at a time: where it is, what the instruction there does to
-//the flow of the program, and the cycles it has run for.  Addresses are the program's (24 bits of them are profiled).
+//A processor a program is profiled on an instruction at a time (Run, into a CAsmProfile): where it is, what the
+//instruction there does to the flow of the program, and the cycles it has run for.  Addresses are the program's (24
+//bits of them are profiled).
 class CAsm65ProfiledCore
 {
 public:
 	virtual					~CAsm65ProfiledCore(void);
+
+	uint64					Run(CAsmProfile* pcProfile, const char* szMap, uint64 uiMaxSteps, CAsmLineTable* pcLines = NULL);
 
 	virtual bool			IsStopped(void) const =0;
 	virtual uint64			NumCycles(void) const =0;

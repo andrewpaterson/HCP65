@@ -51,13 +51,7 @@
     <ClCompile Include="AsmW65C816Disassembler.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Asm65Profile.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="Asm65ProfiledCore.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="Asm65ProfileCounter.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Asm65ProfileRecorder.cpp">
@@ -82,9 +76,6 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Linker.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="Asm65LineTable.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Image.cpp">
@@ -161,13 +152,7 @@
     <ClInclude Include="AsmW65C816Disassembler.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="Asm65Profile.h">
-      <Filter>Header</Filter>
-    </ClInclude>
     <ClInclude Include="Asm65ProfiledCore.h">
-      <Filter>Header</Filter>
-    </ClInclude>
-    <ClInclude Include="Asm65ProfileCounter.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65ProfileRecorder.h">
@@ -195,9 +180,6 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Linker.h">
-      <Filter>Header</Filter>
-    </ClInclude>
-    <ClInclude Include="Asm65LineTable.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Image.h">

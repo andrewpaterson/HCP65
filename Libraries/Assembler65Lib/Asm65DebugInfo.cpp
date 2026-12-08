@@ -60,7 +60,7 @@ void CAsm65DebugInfo::Clear(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65LineTable* CAsm65DebugInfo::GetLines(void)
+CAsmLineTable* CAsm65DebugInfo::GetLines(void)
 {
 	return &mcLines;
 }

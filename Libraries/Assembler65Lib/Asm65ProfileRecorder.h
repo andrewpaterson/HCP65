@@ -21,41 +21,41 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #ifndef __ASM65_PROFILE_RECORDER_H__
 #define __ASM65_PROFILE_RECORDER_H__
 #include "BaseLib/ArrayChars.h"
-#include "Asm65LineTable.h"
-#include "Asm65ProfileCounter.h"
+#include "AssemblerLib/AsmLineTable.h"
+#include "AssemblerLib/AsmProfileCounter.h"
 
 
-class CAsm65Profile;
+class CAsmProfile;
 
 
-//One run of a linked program, counted into a profile (CAsm65Profile).  Given the linker's map and the program's line
-//table at Init, it knows the program as a counter (CAsm65ProfileCounter) is told it (GetProgram: its functions, by
+//One run of a linked program, counted into a profile (CAsmProfile).  Given the linker's map and the program's line
+//table at Init, it knows the program as a counter (CAsmProfileCounter) is told it (GetProgram: its functions, by
 //index, and its lines).  It counts a run itself, fed an instruction at a time by whatever runs it (Count, then Record:
-//CAsm65Profile::Run's own core), or is given what an emulator counted where the program ran (AddCounts), and adds it
+//CAsm65ProfiledCore::Run), or is given what an emulator counted where the program ran (AddCounts), and adds it
 //to the profile by label, file and line.
 class CAsm65ProfileRecorder
 {
 protected:
-	CAsm65Profile*			mpcProfile;
-	CAsm65LineTable*		mpcLines;
-	CAsm65ProfileProgram	mcProgram;
+	CAsmProfile*			mpcProfile;
+	CAsmLineTable*			mpcLines;
+	CAsmProfileProgram		mcProgram;
 	CArrayChars				maszLabels;		//Per function in mcProgram.
-	CAsm65ProfileCounts		mcCounts;
-	CAsm65ProfileCounter	mcCounter;
+	CAsmProfileCounts		mcCounts;
+	CAsmProfileCounter		mcCounter;
 	bool					mbCounting;
 
 public:
-	void					Init(CAsm65Profile* pcProfile, const char* szMap, CAsm65LineTable* pcLines, const char* szRegisterLetters);
+	void					Init(CAsmProfile* pcProfile, const char* szMap, CAsmLineTable* pcLines, const char* szRegisterLetters);
 	void					Kill(void);
 
-	CAsm65ProfileProgram*	GetProgram(void);
+	CAsmProfileProgram*		GetProgram(void);
 	const char*				GetLabel(size uiFunction);
 
 	void					Count(void);
-	void					Record(SAsm65ProfileStep* psStep);
+	void					Record(SAsmProfileStep* psStep);
 	void					End(void);
 
-	bool					AddCounts(CAsm65ProfileCounts* pcCounts);
+	bool					AddCounts(CAsmProfileCounts* pcCounts);
 };
 
 

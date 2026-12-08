@@ -13,7 +13,7 @@
 #include "BaseLib/TextFile.h"
 #include "Assembler65Lib/Asm65Object.h"
 #include "Assembler65Lib/AsmW65C816StackWalker.h"
-#include "Assembler65Lib/Asm65Profile.h"
+#include "AssemblerLib/AsmProfile.h"
 #include "Assembler65Lib/Asm65ProfileRecorder.h"
 #include "Assembler65Lib/Asm65ProfiledCore.h"
 #include "StandardLib/Objects.h"
@@ -715,8 +715,8 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 static bool TestKernalBuild(STestKernal* psKernal)
 {
 	static const char*	aszEntries[TEST_HCP65_COP_ENTRIES] = { "", ".axy", ".ax", ".a" };
-	CAsm65LineTable*	pcLines;
-	SAsm65LineEntry*	psLine;
+	CAsmLineTable*		pcLines;
+	SAsmLineEntry*		psLine;
 	uint32				uiAddress;
 	char				szName[64];
 	int					i;
@@ -2061,7 +2061,7 @@ static uint32 TestKernalFindSourceLine(const char* szFile, const char* szText)
 // line table hasn't it.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 TestKernalLineAddress(CAsm65LineTable* pcLines, const char* szName, uint32 uiLine)
+static uint32 TestKernalLineAddress(CAsmLineTable* pcLines, const char* szName, uint32 uiLine)
 {
 	CArrayUint32	auiAddresses;
 	const char*		szFile;
@@ -2150,7 +2150,7 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 	CAsm65DebugInfo			cProgram;
 	CArrayUint32			auiRanges;
 	SDebugRange				asRanges[8];
-	SAsm65LineEntry*		psLine;
+	SAsmLineEntry*			psLine;
 	STestKernalStatus		sStatus;
 	uint32					uiStatus;
 	uint32					uiOverLine;
@@ -2293,9 +2293,9 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 // or -1.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 TestKernalProfileNode(CAsm65Profile* pcProfile, const char* szLabel)
+static int32 TestKernalProfileNode(CAsmProfile* pcProfile, const char* szLabel)
 {
-	SAsm65CallTreeNode*	psNode;
+	SAsmCallTreeNode*	psNode;
 	int32				iFound;
 	size				ui;
 
@@ -2343,12 +2343,12 @@ void TestHCP65KernalProfile(STestKernal* psKernal)
 	CDebugClient			cClient;
 	CAsm65DebugInfo			cDebug;
 	CTextFile				cMap;
-	CAsm65Profile			cProfile;
+	CAsmProfile				cProfile;
 	CAsm65ProfileRecorder	cRecorder;
-	CAsm65ProfileCounts		cCounts;
-	SAsm65FunctionProfile*	psFunction;
-	SAsm65CallTreeNode*		psNode;
-	SAsm65CallTreeNode*		psChild;
+	CAsmProfileCounts		cCounts;
+	SAsmFunctionProfile*	psFunction;
+	SAsmCallTreeNode*		psNode;
+	SAsmCallTreeNode*		psChild;
 	STestKernalStatus		sStatus;
 	uint32					uiStatus;
 	uint32					uiUser;

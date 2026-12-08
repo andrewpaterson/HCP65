@@ -18,7 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "AsmW65C816Opcodes.h"
+#include "Asm65ProfileRecorder.h"
 #include "Asm65ProfiledCore.h"
 
 
@@ -28,6 +28,49 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //////////////////////////////////////////////////////////////////////////
 CAsm65ProfiledCore::~CAsm65ProfiledCore(void)
 {
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs the program (loaded and reset, on this core) up to uiMaxSteps
+// steps, adding what each function did to pcProfile: the core's loop,
+// feeding each instruction to a recorder (CAsm65ProfileRecorder) given
+// the linker's map (szMap) and the program's line table (pcLines, NULL
+// for none).  Returns the steps run.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CAsm65ProfiledCore::Run(CAsmProfile* pcProfile, const char* szMap, uint64 uiMaxSteps, CAsmLineTable* pcLines)
+{
+	CAsm65ProfileRecorder	cRecorder;
+	SAsmProfileStep			sStep;
+	uint64					ulliBefore;
+	uint64					uiSteps;
+	uint32					uiAddress;
+
+	cRecorder.Init(pcProfile, szMap, pcLines, GetRegisterEntryLetters());
+	cRecorder.Count();
+	for (uiSteps = 0; (uiSteps < uiMaxSteps) && !IsStopped(); uiSteps++)
+	{
+		//What the instruction is, before it is run (it may be code that changes).
+		uiAddress = GetProgramAddress() & 0xFFFFFF;
+		sStep.uiAddress = uiAddress;
+		sStep.uiS = GetStack();
+		sStep.uiFrame = GetFrame();
+		sStep.bFrameOperand = HasFrameOperand(uiAddress);
+		sStep.bCall = IsCall(uiAddress);
+		sStep.bReturn = IsReturn(uiAddress);
+		sStep.bSetsFrame = SetsFrame(uiAddress);
+		ulliBefore = NumCycles();
+		Step();
+		sStep.uiCycles = (uint32)(NumCycles() - ulliBefore);
+		sStep.uiSAfter = GetStack();
+		sStep.uiFrameAfter = GetFrame();
+		cRecorder.Record(&sStep);
+	}
+	cRecorder.End();
+	cRecorder.Kill();
+	return uiSteps;
 }
 
 
@@ -125,12 +168,12 @@ void CAsm65ProfiledW65C816::Step(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // jsl, jsr, a jump, or the rtl a call through a pointer is made with
-// (AsmW65C816IsCall).
+// (CFastW65C816::IsCall).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65ProfiledW65C816::IsCall(uint32 uiAddress)
 {
-	return AsmW65C816IsCall(mpcMemory->GetByte(uiAddress));
+	return CFastW65C816::IsCall(mpcMemory->GetByte(uiAddress));
 }
 
 
@@ -140,7 +183,7 @@ bool CAsm65ProfiledW65C816::IsCall(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65ProfiledW65C816::IsReturn(uint32 uiAddress)
 {
-	return AsmW65C816IsReturn(mpcMemory->GetByte(uiAddress));
+	return CFastW65C816::IsReturn(mpcMemory->GetByte(uiAddress));
 }
 
 
@@ -151,7 +194,7 @@ bool CAsm65ProfiledW65C816::IsReturn(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65ProfiledW65C816::HasFrameOperand(uint32 uiAddress)
 {
-	return AsmW65C816HasDirectPageOperand(mpcMemory->GetByte(uiAddress));
+	return CFastW65C816::HasDirectPageOperand(mpcMemory->GetByte(uiAddress));
 }
 
 
@@ -162,7 +205,7 @@ bool CAsm65ProfiledW65C816::HasFrameOperand(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65ProfiledW65C816::SetsFrame(uint32 uiAddress)
 {
-	return mpcMemory->GetByte(uiAddress) == 0x5B;
+	return CFastW65C816::SetsFrame(mpcMemory->GetByte(uiAddress));
 }
 
 

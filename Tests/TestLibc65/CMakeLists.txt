@@ -1,5 +1,5 @@
 # Linux build of TestLibc65 (BaseLib + TestLib + StandardLib + CppCompilerLib +
-# MicroprocessorLib + Assembler65Lib + TestLibc65).  Libc65 is compiled with the
+# MicroprocessorLib + AssemblerLib + Assembler65Lib + TestLibc65).  Libc65 is compiled with the
 # 65C64 generator together with each test program, assembled and run on the
 # 65C64 simulator.
 #

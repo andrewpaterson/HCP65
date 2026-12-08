@@ -107,6 +107,10 @@
       <Project>{e25d2dac-0e80-42b2-8fa7-99b837cf7588}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\AssemblerLib\AssemblerLib.vcxproj">
+      <Project>{67a3fe1d-ffc1-4cc5-ae4a-1eb0beba7e9c}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\CppCompilerLib\CppCompilerLib.vcxproj">
       <Project>{4d010c1e-4dce-4271-9b1c-87bbf0bc761c}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

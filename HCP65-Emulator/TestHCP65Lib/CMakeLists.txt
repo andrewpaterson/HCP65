@@ -1,4 +1,4 @@
-# Linux build of TestHCP65Lib (BaseLib + TestLib + StandardLib + SupportLib + MicroprocessorLib +
+# Linux build of TestHCP65Lib (BaseLib + TestLib + StandardLib + SupportLib + MicroprocessorLib + AssemblerLib +
 # Assembler65Lib + CppCompilerLib + ThreadLib + EmulatorDebugLib + HCP65Lib + TestHCP65Lib).  The tests run the HCP65
 # emulator and build and boot the kernal ROM (compiled for the W65C816).
 #

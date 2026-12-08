@@ -745,15 +745,15 @@ void TestAsm65LinkerPrograms(void)
 void TestAsm65LinkerLineTable(void)
 {
 	SLinkTest			sTest;
-	CAsm65LineTable*	pcTable;
-	CAsm65LineTable*	pcRead;
+	CAsmLineTable*		pcTable;
+	CAsmLineTable*		pcRead;
 	CAsm65DebugInfo		cRead;
 	CAsm65DebugInfo		cEmpty;
 	CFileUtil			cFileUtil;
 	filePos				iBigFile;
 	CMemoryFile*		pcMemoryFile;
-	SAsm65LineEntry*	psLine;
-	SAsm65LineEntry*	psRead;
+	SAsmLineEntry*		psLine;
+	SAsmLineEntry*		psRead;
 	CArrayUint32		auiAddresses;
 	uint32				uiNext;
 	int64				iStart;

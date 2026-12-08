@@ -302,10 +302,11 @@ void CHCP65::SetProfiler(CDebugProfiler* pcProfiler)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::ProfiledStep(void)
 {
-	SAsm65ProfileStep	sStep;
+	SAsmProfileStep		sStep;
 	uint64				ulliBefore;
 	uint32				uiAddress;
 	uint8*				puiOpcode;
+	uint8				uiOpcode;
 	bool				bStepped;
 
 	if (!mcMPU.IsInstructionNext() || !mpcProfiler->IsCountedIn(mbKernel ? 1 : 2, mbKernel ? DEBUG_PROCESS_ANY : muiProcessID))
@@ -317,7 +318,11 @@ bool CHCP65::ProfiledStep(void)
 	sStep.uiAddress = uiAddress;
 	sStep.uiS = mcMPU.GetS();
 	sStep.uiFrame = mcMPU.GetD();
-	Asm65ProfileStepW65C816(puiOpcode ? *puiOpcode : 0xFF, &sStep);
+	uiOpcode = puiOpcode ? *puiOpcode : 0xFF;
+	sStep.bCall = CFastW65C816::IsCall(uiOpcode);
+	sStep.bReturn = CFastW65C816::IsReturn(uiOpcode);
+	sStep.bSetsFrame = CFastW65C816::SetsFrame(uiOpcode);
+	sStep.bFrameOperand = CFastW65C816::HasDirectPageOperand(uiOpcode);
 	ulliBefore = mcMPU.NumCycles();
 	bStepped = mcMPU.Step();
 	if (mcMPU.NumCycles() != ulliBefore)

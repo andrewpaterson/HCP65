@@ -21,7 +21,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Asm65Profile.h"
+#include "AssemblerLib/AsmProfile.h"
 #include "Asm65ProfileRecorder.h"
 
 
@@ -37,12 +37,12 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 // profile).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CAsm65LineTable* pcLines, const char* szRegisterLetters)
+void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsmLineTable* pcLines, const char* szRegisterLetters)
 {
-	SAsm65ProfileRange*		psFunction;
-	SAsm65ProfileEntry*		psEntry;
-	SAsm65ProfileLineStart*	psStart;
-	SAsm65LineEntry*		psLine;
+	SAsmProfileRange*		psFunction;
+	SAsmProfileEntry*		psEntry;
+	SAsmProfileLineStart*	psStart;
+	SAsmLineEntry*			psLine;
 	const char*				szLine;
 	char					szLabel[512];
 	uint32					uiStart;
@@ -59,7 +59,7 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 	//The functions' profiles are put first, then the fingerprints given.
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
+		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
 		{
 			mpcProfile->PutFunction(szLabel);
 		}
@@ -70,17 +70,17 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 	}
 	mcProgram.Init();
 	maszLabels.Init();
-	auiStarts = (uint8*)malloc(ASM65_PROFILE_ADDRESSES);
-	memset(auiStarts, 0, ASM65_PROFILE_ADDRESSES);
+	auiStarts = (uint8*)malloc(ASM_PROFILE_ADDRESSES);
+	memset(auiStarts, 0, ASM_PROFILE_ADDRESSES);
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM65_PROFILE_ADDRESSES))
+		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
 		{
 			psFunction = mcProgram.masFunctions.Add();
 			psFunction->uiStart = uiStart;
 			psFunction->uiEnd = uiStart + uiSize;
 			maszLabels.Add(szLabel);
-			auiStarts[uiStart] = ASM65_PROFILE_START;
+			auiStarts[uiStart] = ASM_PROFILE_START;
 		}
 	}
 
@@ -89,23 +89,23 @@ void CAsm65ProfileRecorder::Init(CAsm65Profile* pcProfile, const char* szMap, CA
 	szLine = strstr(szMap, "\nSymbols\n");
 	for (szLine = szLine ? strchr(szLine + 1, '\n') : NULL; szLine; szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM65_PROFILE_ADDRESSES) || auiStarts[uiStart])
+		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM_PROFILE_ADDRESSES) || auiStarts[uiStart])
 		{
 			continue;
 		}
 		uiFunction = mcProgram.Find(uiStart);
-		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
+		if (uiFunction == ASM_PROFILE_NO_FUNCTION)
 		{
 			continue;
 		}
 		uiSize = (uint32)strlen(maszLabels.GetText(uiFunction));
 		if ((strncmp(szLabel, maszLabels.GetText(uiFunction), uiSize) == 0) && (szLabel[uiSize] == '.') && (strspn(szLabel + uiSize + 1, szRegisterLetters) == strlen(szLabel + uiSize + 1)))
 		{
-			auiStarts[uiStart] = ASM65_PROFILE_REGISTER_ENTRY;
+			auiStarts[uiStart] = ASM_PROFILE_REGISTER_ENTRY;
 		}
 		else if (cKind == 'G')
 		{
-			auiStarts[uiStart] = ASM65_PROFILE_START;
+			auiStarts[uiStart] = ASM_PROFILE_START;
 		}
 		else
 		{
@@ -147,11 +147,11 @@ void CAsm65ProfileRecorder::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The program as a counter is told it, its addresses where it was linked
-// (an emulator's moved to where it was loaded: CAsm65ProfileProgram::
+// (an emulator's moved to where it was loaded: CAsmProfileProgram::
 // Move).
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65ProfileProgram* CAsm65ProfileRecorder::GetProgram(void)
+CAsmProfileProgram* CAsm65ProfileRecorder::GetProgram(void)
 {
 	return &mcProgram;
 }
@@ -184,10 +184,10 @@ void CAsm65ProfileRecorder::Count(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Counts one instruction run (CAsm65ProfileCounter::Record).
+// Counts one instruction run (CAsmProfileCounter::Record).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65ProfileRecorder::Record(SAsm65ProfileStep* psStep)
+void CAsm65ProfileRecorder::Record(SAsmProfileStep* psStep)
 {
 	mcCounter.Record(psStep);
 }
@@ -214,21 +214,21 @@ void CAsm65ProfileRecorder::End(void)
 // goes to its function's line: in this run the most entries of its
 // pieces' and their instructions and cycles added, then added to the runs
 // before, and its cycles to the function's own.  False, adding nothing,
-// if the counts aren't of this program (CAsm65ProfileCounts::Fits).
+// if the counts aren't of this program (CAsmProfileCounts::Fits).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65ProfileRecorder::AddCounts(CAsm65ProfileCounts* pcCounts)
+bool CAsm65ProfileRecorder::AddCounts(CAsmProfileCounts* pcCounts)
 {
-	CMapStringTemplate<SAsm65LineProfile>	cRun;
+	CMapStringTemplate<SAsmLineProfile>		cRun;
 	CArrayTemplate<uint32>					auiNodes;
-	SAsm65ProfileFunctionCounts*			psCounts;
-	SAsm65FunctionProfile*					psFunction;
-	SAsm65ProfileCaller*					psCaller;
-	SAsm65ProfileNode*						psNode;
-	SAsm65CallTreeNode*						psTreeNode;
-	SAsm65LineProfile*						psLine;
-	SAsm65LineProfile*						psTotal;
-	SAsm65LineEntry*						psEntry;
+	SAsmProfileFunctionCounts*				psCounts;
+	SAsmFunctionProfile*					psFunction;
+	SAsmProfileCaller*						psCaller;
+	SAsmProfileNode*						psNode;
+	SAsmCallTreeNode*						psTreeNode;
+	SAsmLineProfile*						psLine;
+	SAsmLineProfile*						psTotal;
+	SAsmLineEntry*							psEntry;
 	SMapIterator							sIterator;
 	CChars									szKey;
 	char*									szKeyText;
@@ -263,8 +263,8 @@ bool CAsm65ProfileRecorder::AddCounts(CAsm65ProfileCounts* pcCounts)
 		{
 			continue;
 		}
-		uiFunction = mcProgram.Find(mcProgram.masLines.Get(ui)->uiAddress & (ASM65_PROFILE_ADDRESSES - 1));
-		if (uiFunction == ASM65_PROFILE_NO_FUNCTION)
+		uiFunction = mcProgram.Find(mcProgram.masLines.Get(ui)->uiAddress & (ASM_PROFILE_ADDRESSES - 1));
+		if (uiFunction == ASM_PROFILE_NO_FUNCTION)
 		{
 			continue;
 		}
@@ -274,7 +274,7 @@ bool CAsm65ProfileRecorder::AddCounts(CAsm65ProfileCounts* pcCounts)
 		if (!psTotal)
 		{
 			psTotal = cRun.Put(szKey.Text());
-			memset(psTotal, 0, sizeof(SAsm65LineProfile));
+			memset(psTotal, 0, sizeof(SAsmLineProfile));
 		}
 		szKey.Kill();
 		psTotal->ulliEntries = (psLine->ulliEntries > psTotal->ulliEntries) ? psLine->ulliEntries : psTotal->ulliEntries;
@@ -303,7 +303,7 @@ bool CAsm65ProfileRecorder::AddCounts(CAsm65ProfileCounts* pcCounts)
 	for (ui = 0; ui < pcCounts->masNodes.NumElements(); ui++)
 	{
 		psNode = pcCounts->masNodes.Get(ui);
-		uiNode = (ui == 0) ? ASM65_TREE_ROOT : mpcProfile->TreeChild(*auiNodes.Get((size)psNode->iParent), mpcProfile->TreeLabel(maszLabels.GetText(psNode->uiFunction)));
+		uiNode = (ui == 0) ? ASM_TREE_ROOT : mpcProfile->TreeChild(*auiNodes.Get((size)psNode->iParent), mpcProfile->TreeLabel(maszLabels.GetText(psNode->uiFunction)));
 		auiNodes.Add(&uiNode);
 		psTreeNode = mpcProfile->GetTreeNode(uiNode);
 		psTreeNode->ulliCalls += psNode->ulliCalls;

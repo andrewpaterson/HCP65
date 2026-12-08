@@ -239,7 +239,7 @@ public:
 	bool				Link(void);
 
 	CAsm65Output*		GetOutput(void);
-	CAsm65LineTable*	GetLineTable(void);
+	CAsmLineTable*		GetLineTable(void);
 	CAsm65DebugInfo*	GetDebugInfo(void);
 	const char*			GetMap(void) const;
 	const char*			GetErrors(void) const;

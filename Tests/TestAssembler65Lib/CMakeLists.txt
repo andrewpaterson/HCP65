@@ -1,5 +1,5 @@
 # Linux build of TestAssembler65Lib (BaseLib + TestLib + StandardLib + SupportLib +
-# MicroprocessorLib + Assembler65Lib + TestAssembler65Lib).
+# MicroprocessorLib + AssemblerLib + Assembler65Lib + TestAssembler65Lib).
 #
 # Builds 32-bit (-m32, needs g++-multilib) by default.  Add -DBASELIB_64=ON
 # for a 64-bit build, in its own build directory:

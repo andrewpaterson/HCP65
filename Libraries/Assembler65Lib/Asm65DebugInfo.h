@@ -20,7 +20,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 ** ------------------------------------------------------------------------ **/
 #ifndef __ASM65_DEBUG_INFO_H__
 #define __ASM65_DEBUG_INFO_H__
-#include "Asm65LineTable.h"
+#include "AssemblerLib/AsmLineTable.h"
 #include "Asm65DebugRecords.h"
 
 
@@ -34,7 +34,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 class CAsm65DebugInfo
 {
 protected:
-	CAsm65LineTable		mcLines;
+	CAsmLineTable		mcLines;
 	CAsm65DebugRecords	mcRecords;
 
 public:
@@ -42,7 +42,7 @@ public:
 	void				Kill(void);
 	void				Clear(void);
 
-	CAsm65LineTable*	GetLines(void);
+	CAsmLineTable*		GetLines(void);
 	CAsm65DebugRecords*	GetRecords(void);
 	void				Move(int64 iOffset);
 

@@ -1725,7 +1725,7 @@ void CAsm65Linker::BuildDebugInfo(void)
 	SAsm65SourceLine*	psSourceLine;
 	SAsm65Fingerprint*	psFingerprint;
 	CAsm65Object*		pcObject;
-	CAsm65LineTable*	pcLines;
+	CAsmLineTable*		pcLines;
 	CArrayUint8			auiHasLines;
 	CArrayUint32		auiAddresses;
 	size				i;
@@ -2183,7 +2183,7 @@ CAsm65Output* CAsm65Linker::GetOutput(void)
 // after Link.
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65LineTable* CAsm65Linker::GetLineTable(void)
+CAsmLineTable* CAsm65Linker::GetLineTable(void)
 {
 	return mcDebugInfo.GetLines();
 }
