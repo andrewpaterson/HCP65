@@ -13,6 +13,11 @@
 #include "WindowLib/ImageCanvasDraw.h"
 #include "WindowLib/WindowTheme.h"
 #include "HCP65Lib/HCP65.h"
+#include "BaseLib/ThreadRole.h"
+
+
+THREAD_NAME(SceneLoaders);	//The board scene's threads reading models, CBoardScene::mcLoaders.
+THREAD_NAME(SceneRaster);	//Its rasteriser's threads, CBoardScene::mcJobs.
 
 
 #define BOARD_SCENE_WIDTH		640
@@ -104,6 +109,7 @@ protected:
 	Ptr<CInstance>			mpMainboard;	//Its connections are the mainboard's and then each socket's.
 	CArray<CMeshEditor>		mapModels;		//BOARD_SCENE_NUM_MODELS of them, with empty meshes until loaded.
 	CArray<CBoardSceneLoad>	mapLoads;		//Each model's load.
+	THREAD_ROLE(SceneLoaders);
 	CWorkerThreadJobs		mcLoaders;		//Whose threads read the models, while mbLoaders.
 	bool					mbLoaders;
 	bool					mbLockedObjects;	//The loaders switched the objects' locking on, and are to switch it off.
@@ -114,6 +120,7 @@ protected:
 	Ptr<CRenderScene>		mpRenderScene;
 	Ptr<CRasterFrame>		mpFrame;
 	CRasteriser				mcRasteriser;
+	THREAD_ROLE(SceneRaster);
 	CWorkerThreadJobs		mcJobs;
 	CRasterTarget			mcTarget;
 	uint32					muiBackground;	//0xAARRGGBB.

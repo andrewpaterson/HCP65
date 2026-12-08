@@ -4,6 +4,10 @@
 #include "BaseLib/Mutex.h"
 #include "BaseLib/NativeThread.h"
 #include "BaseLib/PrimitiveTypes.h"
+#include "BaseLib/ThreadRole.h"
+
+
+THREAD_NAME(Runner);	//The thread the HCP65 runs on, CHCP65EmulatorRunner::mcThread.
 
 
 //The most of the HCP65's time it runs at once (when the host falls behind the HCP65 slows down rather than catching up).
@@ -36,6 +40,7 @@ class CHCP65EmulatorRunner
 protected:
 	CHCP65*					mpcHCP65;
 	CEmulatorDebugger*	mpcDebugger;		//Runs the HCP65 when it's enabled.
+	THREAD_ROLE(Runner);
 	CNativeThread			mcThread;
 	CMutex					mcMutex;
 	CConditionVariable		mcChanged;			//Woken when any of the values below changes.
@@ -58,6 +63,7 @@ public:
 	bool	Start(void);
 	void	Stop(void);
 
+	THREAD_WAITS(Runner);
 	void	Pause(void);
 	void	Resume(void);
 	void	Reset(void);
@@ -69,6 +75,7 @@ public:
 protected:
 	static void	ThreadFunction(void* pvRunner);
 	void		Run(void);
+	THREAD_WAITS(Window);
 	bool		WaitWhilePaused(void);
 	bool		RunDue(void);
 	uint64		CyclesDue(int64 iNow);
