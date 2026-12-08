@@ -21,6 +21,7 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/StringHelper.h"
 #include "IR65Code.h"
 #include "CppCompilerLib/CPPNameCharacters.h"
+#include "CppCompilerLib/IRSourceMarkers.h"
 
 
 #define IR65_CODE_MAX_OPERANDS	3
