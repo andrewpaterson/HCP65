@@ -48,12 +48,9 @@ protected:
 	bool					mbIdle;				//The thread isn't running the HCP65: it's paused, stopped or not started.
 	bool					mbStop;
 	bool					mbFinished;
-	//noinspection LockConsistency: Start sets it before the thread is started; after that only the thread does.
 	int64					miStartTime;		//The thread's: GetDebugTickCount when the clock started, -1 to start it again.
 	uint64					muiStartCycles;		//The HCP65's cycles then, less those it didn't run when the host fell behind.
-	//noinspection LockConsistency: set from the command line before Start.
 	bool					mbExitWhenDone;
-	//noinspection LockConsistency: set from the command line before Start.
 	bool					mbFast;
 	uint64					muiDoneCycles;		//The thread's: when the HCP65 is done, once its programs have ended; 0 before.
 	bool					mbDone;				//Under mcMutex: it was, and miExitCode is the start up program's.
@@ -68,6 +65,7 @@ public:
 
 	THREAD_WAITS(Runner);
 	void	Pause(void);
+	THREAD_RESUMES(Runner);
 	void	Resume(void);
 	void	Reset(void);
 	bool	IsFinished(void);
