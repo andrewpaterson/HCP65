@@ -9,7 +9,8 @@
 #   cmake -S HCP65/Tests/TestCppCompiler65Lib -B build/TestCppCompiler65Lib64 -DBASELIB_64=ON
 #   cmake --build build/TestCppCompiler65Lib64
 #
-# Run it from its folder, whole or in parts side by side: python3 RunParallel.py -exe <the program>.
+# Run it from its folder, whole, or in parts side by side: python3 ../CommonLibraries/Tests/RunParallel.py
+# Tests/TestCppCompiler65Lib -exe <the program>, from HCP65.
 #
 # The targets are read from TestCppCompiler65Lib.sln (codaphela_solution): the libraries its GCC-x64 rows build, each
 # one's sources from its .vcxproj, so Visual Studio stays the source of truth.  Test directories can contain .cpp

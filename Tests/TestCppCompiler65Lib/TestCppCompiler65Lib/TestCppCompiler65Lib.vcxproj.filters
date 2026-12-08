@@ -114,9 +114,6 @@
     <ClInclude Include="TestCPP65Context.h">
       <Filter>Source\Generator65</Filter>
     </ClInclude>
-    <ClInclude Include="TestCppCompiler65LibParts.h">
-      <Filter>Source\Generator65</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Log.txt" />

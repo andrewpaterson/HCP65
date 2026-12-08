@@ -16,7 +16,7 @@
 #include "BaseLib/TextFile.h"
 #include "CppCompiler65Lib/CPP65Builder.h"
 #include "TestLib/Assert.h"
-#include "TestCppCompiler65LibParts.h"
+#include "TestLib/TestFiles.h"
 
 
 //Short names for GCC's builtins in the test programs.

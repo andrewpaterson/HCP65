@@ -102,7 +102,6 @@
     <ClInclude Include="TestCPPConformanceClauseCases.h" />
     <ClInclude Include="TestCPPConformanceChecked.h" />
     <ClInclude Include="TestCPP65Context.h" />
-    <ClInclude Include="TestCppCompiler65LibParts.h" />
     <ClInclude Include="TestCPPW65C816.h" />
   </ItemGroup>
   <ItemGroup>

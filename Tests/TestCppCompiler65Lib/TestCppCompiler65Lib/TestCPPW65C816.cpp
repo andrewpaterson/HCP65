@@ -23,7 +23,7 @@
 #include "CppCompilerLib/CPPUnit.h"
 #include "TestLib/Assert.h"
 #include "TestCPP65Context.h"
-#include "TestCppCompiler65LibParts.h"
+#include "TestLib/TestFiles.h"
 #include "TestCPPW65C816.h"
 
 

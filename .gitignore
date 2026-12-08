@@ -32,7 +32,7 @@ Listing/
 # Files the tests write
 /HCP65-Emulator/TestHCP65Lib/TestHCP65Lib/Post/
 /Tests/TestLibc65/TestLibc65/Post/
-# TestCppCompiler65Lib's: each part's log (RunParallel.py) and what the tests write
+# TestCppCompiler65Lib's: each part's log (CommonLibraries' Tests/RunParallel.py) and what the tests write
 /Tests/TestCppCompiler65Lib/TestCppCompiler65Lib/*Log.txt
 /Tests/TestCppCompiler65Lib/TestCppCompiler65Lib/Post/
 

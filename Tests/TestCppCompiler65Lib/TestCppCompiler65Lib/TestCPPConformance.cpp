@@ -41,7 +41,7 @@ struct SConformanceCase
 
 #include "TestCPPConformanceCases.h"
 #include "TestCPPConformanceClauseCases.h"
-#include "TestCppCompiler65LibParts.h"
+#include "TestLib/TestFiles.h"
 #include "TestCPPConformanceChecked.h"
 
 
