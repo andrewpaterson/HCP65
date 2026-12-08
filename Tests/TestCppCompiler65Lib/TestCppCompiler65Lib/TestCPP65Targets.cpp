@@ -603,6 +603,47 @@ void TestCPP65TargetsDefaultNewAlignment(void)
 
 
 //////////////////////////////////////////////////////////////////////////
+//
+// __STDC__ is 1 on both targets, as g++ and clang define it in C++ too, so
+// C code that tests it takes the branch it does with them.  Whether it is
+// defined in C++ is the implementation's.  [cpp.predefined] p2
+// (TestPreprocessor's, moved here with the targets.)
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65TargetsStdc(void)
+{
+	CConfig				cConfig;
+	CChars				szDest;
+	int					i;
+	CTranslationUnit	cFile;
+	CCPPPreprocessor	cPreprocessor;
+	CCPPTarget65C64		c65C64;
+	CCPPTargetW65C816	cW65C816;
+	CCPPTarget*			apcTargets[] = { &c65C64, &cW65C816 };
+
+	for (i = 0; i < 2; i++)
+	{
+		cConfig.Init("Release");
+		apcTargets[i]->AddDefines(&cConfig, GetDefaultCPPCompileOptions());
+		szDest.Init();
+		cFile.Init("Stdc.cpp", NULL, false);
+		cFile.SetContents("\
+#if defined(__STDC__) && __STDC__ == 1\n\
+int s = __STDC__;\n\
+#endif\n");
+		cPreprocessor.Init(&cConfig);
+		AssertTrue(cPreprocessor.PreprocessTranslationUnit(&cFile));
+		cFile.Print(&szDest);
+		cPreprocessor.Kill();
+		cFile.Kill();
+		AssertString("int s = 1;\n", szDest.Text());
+		szDest.Kill();
+		cConfig.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
 void TestCPP65Targets(void)
 {
 	BeginTests();
@@ -612,6 +653,7 @@ void TestCPP65Targets(void)
 
 	TestCPP65TargetsPointerBytes();
 	TestCPP65TargetsDefaultNewAlignment();
+	TestCPP65TargetsStdc();
 	TestIROptimiserDivisionCosts();
 	TestIROptimiserAddShiftDivisions();
 
