@@ -222,6 +222,77 @@ void TestLibc65StdioSetvbuf(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// inttypes.h's printf macros, which differ by target (int32_t is long on
+// the W65C816, int on the 65C64): each width's d, i, o, u, x and X, and
+// the LEAST, FAST, MAX and PTR forms, print a known value as g++'s do.
+// And intmax_t's functions, imaxabs, imaxdiv, strtoimax and strtoumax.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdioFormatMacros(void)
+{
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const int32	aiExpected[] = { 1, 1, 1, 1, 1, 1, 1, 1 };
+	STestLibc65Run		sRun;
+	size				i;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdio.h>\n"
+		"#include <inttypes.h>\n"
+		"#include <errno.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long*		p = (long*)0x100000;\n"
+		"	char*		pc = (char*)0x108000;\n"
+		"	int8_t		i8 = -100;\n"
+		"	uint8_t		u8 = 200;\n"
+		"	int16_t		i16 = -30000;\n"
+		"	uint16_t	u16 = 60000;\n"
+		"	int32_t		i32 = -2000000000;\n"
+		"	uint32_t	u32 = 4000000000UL;\n"
+		"	int64_t		i64 = -9000000000000000000LL;\n"
+		"	uint64_t	u64 = 18000000000000000000ULL;\n"
+		"	imaxdiv_t	sDiv;\n"
+		"	char*		szEnd;\n"
+		"	pc += sprintf(pc, \"%\" PRId8 \" %\" PRIi8 \" %\" PRIo8 \" %\" PRIu8 \" %\" PRIx8 \" %\" PRIX8 \"|\", i8, i8, u8, u8, u8, u8);\n"
+		"	pc += sprintf(pc, \"%\" PRId16 \" %\" PRIi16 \" %\" PRIo16 \" %\" PRIu16 \" %\" PRIx16 \" %\" PRIX16 \"|\", i16, i16, u16, u16, u16, u16);\n"
+		"	pc += sprintf(pc, \"%\" PRId32 \" %\" PRIi32 \" %\" PRIo32 \" %\" PRIu32 \" %\" PRIx32 \" %\" PRIX32 \"|\", i32, i32, u32, u32, u32, u32);\n"
+		"	pc += sprintf(pc, \"%\" PRId64 \" %\" PRIi64 \" %\" PRIo64 \" %\" PRIu64 \" %\" PRIx64 \" %\" PRIX64 \"|\", i64, i64, u64, u64, u64, u64);\n"
+		"	pc += sprintf(pc, \"%\" PRIdLEAST8 \" %\" PRIuLEAST16 \" %\" PRIXLEAST32 \" %\" PRIdLEAST64 \"|\", (int_least8_t)i8, (uint_least16_t)u16, (uint_least32_t)u32, (int_least64_t)i64);\n"
+		"	pc += sprintf(pc, \"%\" PRIdFAST8 \" %\" PRIuFAST16 \" %\" PRIXFAST32 \" %\" PRIdFAST64 \"|\", (int_fast8_t)i8, (uint_fast16_t)u16, (uint_fast32_t)u32, (int_fast64_t)i64);\n"
+		"	pc += sprintf(pc, \"%\" PRIdMAX \" %\" PRIXMAX \" %\" PRIdPTR \" %\" PRIXPTR, (intmax_t)i64, (uintmax_t)u64, (intptr_t)i32, (uintptr_t)u32);\n"
+		"	*p++ = imaxabs(i64) == 9000000000000000000LL;\n"
+		"	*p++ = imaxabs(INTMAX_C(12)) == 12;\n"
+		"	sDiv = imaxdiv(-9000000000000000007LL, 1000000000LL);\n"
+		"	*p++ = (sDiv.quot == -9000000000LL) && (sDiv.rem == -7);\n"
+		"	*p++ = (strtoimax(\"-9000000000000000000x\", &szEnd, 10) == i64) && (*szEnd == 'x');\n"
+		"	*p++ = strtoumax(\"0xF9CCD8A1C5080000\", NULL, 16) == u64;\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtoimax(\"99999999999999999999\", NULL, 10) == INTMAX_MAX) && (errno == ERANGE);\n"
+		"	errno = 0;\n"
+		"	*p++ = (strtoumax(\"99999999999999999999\", NULL, 10) == UINTMAX_MAX) && (errno == ERANGE);\n"
+		"	*p++ = (sizeof(SCNd16) == ((sizeof(int16_t) == sizeof(int)) ? 2 : 3)) && (sizeof(SCNd32) == ((sizeof(int32_t) == sizeof(int)) ? 2 : 3)) && (sizeof(SCNu8) == 4);\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	AssertString("-100 -100 310 200 c8 C8|"
+				 "-30000 -30000 165140 60000 ea60 EA60|"
+				 "-2000000000 -2000000000 35632624000 4000000000 ee6b2800 EE6B2800|"
+				 "-9000000000000000000 -9000000000000000000 1747146612070502000000 18000000000000000000 f9ccd8a1c5080000 F9CCD8A1C5080000|"
+				 "-100 60000 EE6B2800 -9000000000000000000|"
+				 "-100 60000 EE6B2800 -9000000000000000000|"
+				 "-9000000000000000000 F9CCD8A1C5080000 -2000000000 EE6B2800", TestLibc65Bytes(&sRun, 0));
+	for (i = 0; i < sizeof(aiExpected) / sizeof(int32); i++)
+	{
+		AssertInt(aiExpected[i], TestLibc65Result(&sRun, i));
+	}
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Stdio(void)
@@ -231,6 +302,7 @@ void TestLibc65Stdio(void)
 	TestLibc65StdioLargeReadWrite();
 	TestLibc65StdioConsoleInput();
 	TestLibc65StdioSetvbuf();
+	TestLibc65StdioFormatMacros();
 
 	TestStatistics();
 }

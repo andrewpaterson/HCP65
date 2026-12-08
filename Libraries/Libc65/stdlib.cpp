@@ -6,6 +6,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include "BaseLib/TrueMallocator.h"
 #if defined(__W65C816__)
 #include <new>
@@ -371,6 +372,23 @@ lldiv_t lldiv(long long iNumerator, long long iDenominator) noexcept
 }
 
 
+//inttypes.h's: intmax_t is long long on both targets.
+intmax_t imaxabs(intmax_t i) noexcept
+{
+	return (i < 0) ? -i : i;
+}
+
+
+imaxdiv_t imaxdiv(intmax_t iNumerator, intmax_t iDenominator) noexcept
+{
+	imaxdiv_t	sResult;
+
+	sResult.quot = iNumerator / iDenominator;
+	sResult.rem = iNumerator % iDenominator;
+	return sResult;
+}
+
+
 //The value of c as a digit, or 36 if it isn't one in any base.
 static int DigitValue(char c)
 {
@@ -553,6 +571,19 @@ unsigned long long strtoull(const char* sz, char** pszEnd, int iBase) noexcept
 		return ULLONG_MAX;
 	}
 	return bNegative ? (unsigned long long)0 - ullValue : ullValue;
+}
+
+
+//inttypes.h's: intmax_t and uintmax_t are long long and unsigned long long on both targets.
+intmax_t strtoimax(const char* sz, char** pszEnd, int iBase) noexcept
+{
+	return strtoll(sz, pszEnd, iBase);
+}
+
+
+uintmax_t strtoumax(const char* sz, char** pszEnd, int iBase) noexcept
+{
+	return strtoull(sz, pszEnd, iBase);
 }
 
 
