@@ -18,40 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#ifndef __ASM65_SOURCE_H__
-#define __ASM65_SOURCE_H__
-#include "BaseLib/PrimitiveTypes.h"
+#ifndef __ASM65_INCLUDE_SOURCE_H__
+#define __ASM65_INCLUDE_SOURCE_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/TextFile.h"
-
-
-//Where an assembler reads its source from, a line at a time: each pass reads it
-//again from the start.  A line ends with '\n' or '\0' and stays readable until the
-//next line is asked for.  The last line is the text after the last '\n' (empty if
-//the source ends with one).
-class CAsm65Source
-{
-public:
-	virtual void		Rewind(void) =0;
-	virtual const char*	NextLine(void) =0;	//NULL after the last line.
-};
-
-
-//Source text in memory.
-class CAsm65TextSource : public CAsm65Source
-{
-protected:
-	const char*		mszText;
-	const char*		mszPos;
-	bool			mbDone;
-
-public:
-	void			Init(const char* szText);
-	void			Kill(void);
-
-	void			Rewind(void) override;
-	const char*		NextLine(void) override;
-};
+#include "AssemblerLib/AsmSource.h"
 
 
 #define ASM65_MAX_INCLUDE_DEPTH		8
@@ -63,20 +34,20 @@ public:
 //
 //GetFile and GetLine say where the line NextLine last gave is: the source's own name (SetName) and line, or an
 //included file's path and its line.
-class CAsm65IncludeSource : public CAsm65Source
+class CAsm65IncludeSource : public CAsmSource
 {
 protected:
-	CAsm65Source*		mpcSource;
+	CAsmSource*		mpcSource;
 	CChars				mszDirectory;
 	CChars				mszName;
 	CTextFile			macFiles[ASM65_MAX_INCLUDE_DEPTH];
-	CAsm65TextSource	macSources[ASM65_MAX_INCLUDE_DEPTH];
+	CAsmTextSource	macSources[ASM65_MAX_INCLUDE_DEPTH];
 	CChars				maszPaths[ASM65_MAX_INCLUDE_DEPTH];
 	uint32				mauiLines[ASM65_MAX_INCLUDE_DEPTH + 1];	//The lines read at each depth, the source's first.
 	size				muiDepth;
 
 public:
-	void			Init(CAsm65Source* pcSource, const char* szDirectory);
+	void			Init(CAsmSource* pcSource, const char* szDirectory);
 	void			Kill(void);
 
 	void			SetName(const char* szName);
@@ -91,4 +62,4 @@ protected:
 };
 
 
-#endif // __ASM65_SOURCE_H__
+#endif // __ASM65_INCLUDE_SOURCE_H__

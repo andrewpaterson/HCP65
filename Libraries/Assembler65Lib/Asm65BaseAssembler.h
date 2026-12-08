@@ -30,9 +30,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Tokeniser.h"
 #include "Asm65Symbols.h"
 #include "Asm65Output.h"
-#include "Asm65Errors.h"
+#include "AssemblerLib/AsmErrors.h"
 #include "Asm65Object.h"
-#include "Asm65Source.h"
+#include "Asm65IncludeSource.h"
 #include "Asm65KeptTokens.h"
 
 
@@ -77,16 +77,16 @@ struct SAsm65Value
 class CAsm65BaseAssembler
 {
 protected:
-	CAsm65Errors		mcErrors;
-	CAsm65Errors		mcWarnings;
+	CAsmErrors		mcErrors;
+	CAsmErrors		mcWarnings;
 	CAsm65Tokeniser		mcTokeniser;
 	CAsm65Symbols		mcSymbols;
 	CAsm65Output		mcOutput;
 	CArrayUint8			mcMinimumLengths;
 	CAsm65KeptTokens	mcPendingLabels;
-	CAsm65Source*		mpcSource;
+	CAsmSource*		mpcSource;
 	CAsm65IncludeSource*	mpcIncludeSource;	//mpcSource, saying which file and line each line is.
-	CAsm65TextSource	mcTextSource;
+	CAsmTextSource	mcTextSource;
 	uint32				muiLine;
 
 	size				muiToken;
@@ -124,9 +124,9 @@ public:
 	void			Kill(void);
 
 	bool			Assemble(const char* szSource);
-	bool			Assemble(CAsm65Source* pcSource);
+	bool			Assemble(CAsmSource* pcSource);
 	bool			AssembleObject(const char* szSource, CAsm65Object* pcObject);
-	bool			AssembleObject(CAsm65Source* pcSource, CAsm65Object* pcObject);
+	bool			AssembleObject(CAsmSource* pcSource, CAsm65Object* pcObject);
 	void			SetDirectory(const char* szDirectory);
 	void			SetSourceFile(const char* szFile);
 
@@ -216,7 +216,7 @@ protected:
 	bool			Error(SAsm65Token* psToken, const char* szMessage);
 	bool			ErrorExpected(SAsm65Token* psToken, const char* szWhat);
 	void			Warning(SAsm65Token* psToken, const char* szMessage);
-	void			Report(CAsm65Errors* pcReport, SAsm65Token* psToken, const char* szMessage);
+	void			Report(CAsmErrors* pcReport, SAsm65Token* psToken, const char* szMessage);
 	void			ReportTerm(size uiTerm, const char* szMessage);
 
 	//Asm65BaseExpressions.cpp: expressions.

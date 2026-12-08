@@ -24,13 +24,13 @@ One toolchain builds for both processors, in four places:
 |---|---|---|
 | Compiler | CommonLibraries, CppCompilerLib | C++ to each processor's assembly text ([Inside the Compiler](../inside.md), the [compiler's design](index.md)). [`CCPP65Builder`] runs a whole program: units, Libc65, the runtime, linking. |
 | Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files. |
-| What they share | CommonLibraries, AssemblerLib | What isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info and a stack walk's frames ([AssemblerLib](assemblerlib.md)). |
+| What they share | CommonLibraries, AssemblerLib | What isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
 | `hcp65build` | HCP65-IDE, HCP65Build and BuildLib | The command line build ([Building Programs](../building.md)); [`CHCP65Build`] is the same build inside the IDE. |
 
 A build never leaves memory until its program is written:
 
 1. The back end writes a unit's assembly into a [`CCPP65Assembly`], which keeps each function's code in a spill
-   store and is read a line at a time as a [`CAsm65Source`]: a unit's assembly is never all in memory at once.
+   store and is read a line at a time as a [`CAsmSource`]: a unit's assembly is never all in memory at once.
 2. The target assembles it: [`CCPPTarget65C64::Assemble`] or [`CCPPTargetW65C816::Assemble`], each with its
    processor's assembler, into one [`CAsm65Object`] per unit.  The `.lst` listings are written beside, not read back.
 3. [`CCPPProgramLinker`] adds the objects in order (the start up first), Libc65, the runtime and the maths tables as
@@ -69,9 +69,9 @@ I chose the same style for it (2026-10-25), so what isn't an instruction moved i
 | [`CAsmW65C816Assembler`] | The W65C816's operands and addressing modes, its opcode table, the m and x widths followed down a section, `.width`, `.word24` and `.relax`. |
 | [`CAsm65Tokeniser`] | One line of text to tokens. |
 | [`CAsm65Symbols`] | Labels and constants by name; values kept from pass to pass. |
-| [`CAsm65Source`], [`CAsm65TextSource`], [`CAsm65IncludeSource`] | Where the lines come from: text in memory, any source with `.include` lines replaced by their files, up to 8 deep. |
+| [`CAsmSource`], [`CAsmTextSource`], [`CAsm65IncludeSource`] | Where the lines come from: text in memory, any source with `.include` lines replaced by their files, up to 8 deep.  The first two are AssemblerLib's ([AssemblerLib](assemblerlib.md)). |
 | [`CAsm65KeptTokens`] | Tokens kept after their line has gone. |
-| [`CAsm65Errors`] | Errors and warnings as `line:column: message 'token'` lines. |
+| [`CAsmErrors`] | Errors and warnings as `line:column: message 'token'` lines (AssemblerLib's). |
 | [`CAsm65Output`] | Absolute mode's bytes as segments at addresses; also the linker's. |
 
 A processor's assembler provides [`CAsm65BaseAssembler::Instruction`], [`CAsm65BaseAssembler::IsRegisterName`],
@@ -94,7 +94,7 @@ before units are assembled on several threads ([`CAsmW65C816Assembler::IndexMnem
 
 ### A line at a time
 
-Every pass reads the source again from its start, a line at a time ([`CAsm65Source`]), and only that line's tokens
+Every pass reads the source again from its start, a line at a time ([`CAsmSource`]), and only that line's tokens
 exist ([`CAsm65Tokeniser::TokeniseLine`]).  What must outlive its line is copied into a [`CAsm65KeptTokens`]: labels
 waiting for the next statement, the first use in a pass of a name not yet defined, and the sections an
 `associated` option names.  This was done on 2026-10-31 to make assembling use less memory: a unit's assembly is

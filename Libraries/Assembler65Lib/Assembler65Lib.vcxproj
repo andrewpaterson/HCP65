@@ -80,7 +80,6 @@
     <ClCompile Include="AsmW65C816Disassembler.cpp" />
     <ClCompile Include="Asm65ProfiledCore.cpp" />
     <ClCompile Include="Asm65ProfileRecorder.cpp" />
-    <ClCompile Include="Asm65Errors.cpp" />
     <ClCompile Include="Asm65HostFiles.cpp" />
     <ClCompile Include="Asm65KeptTokens.cpp" />
     <ClCompile Include="Asm65C64Lockstep.cpp" />
@@ -96,7 +95,7 @@
     <ClCompile Include="Asm65Object.cpp" />
     <ClCompile Include="Asm65C64Operands.cpp" />
     <ClCompile Include="Asm65Output.cpp" />
-    <ClCompile Include="Asm65Source.cpp" />
+    <ClCompile Include="Asm65IncludeSource.cpp" />
     <ClCompile Include="Asm65StackWalker.cpp" />
     <ClCompile Include="Asm65FrameCheck.cpp" />
     <ClCompile Include="Asm65C64FrameCheck.cpp" />
@@ -116,7 +115,6 @@
     <ClInclude Include="AsmW65C816Disassembler.h" />
     <ClInclude Include="Asm65ProfiledCore.h" />
     <ClInclude Include="Asm65ProfileRecorder.h" />
-    <ClInclude Include="Asm65Errors.h" />
     <ClInclude Include="Asm65HostFiles.h" />
     <ClInclude Include="Asm65KeptTokens.h" />
     <ClInclude Include="Asm65C64Lockstep.h" />
@@ -129,7 +127,7 @@
     <ClInclude Include="Asm65Memory.h" />
     <ClInclude Include="Asm65Object.h" />
     <ClInclude Include="Asm65Output.h" />
-    <ClInclude Include="Asm65Source.h" />
+    <ClInclude Include="Asm65IncludeSource.h" />
     <ClInclude Include="Asm65StackWalker.h" />
     <ClInclude Include="Asm65FrameCheck.h" />
     <ClInclude Include="Asm65C64FrameCheck.h" />

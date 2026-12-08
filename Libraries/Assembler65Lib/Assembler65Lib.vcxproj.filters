@@ -51,9 +51,6 @@
     <ClCompile Include="Asm65ProfileRecorder.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Asm65Errors.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="Asm65HostFiles.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -96,7 +93,7 @@
     <ClCompile Include="Asm65Output.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Asm65Source.cpp">
+    <ClCompile Include="Asm65IncludeSource.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Asm65StackWalker.cpp">
@@ -152,9 +149,6 @@
     <ClInclude Include="Asm65ProfileRecorder.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="Asm65Errors.h">
-      <Filter>Header</Filter>
-    </ClInclude>
     <ClInclude Include="Asm65HostFiles.h">
       <Filter>Header</Filter>
     </ClInclude>
@@ -191,7 +185,7 @@
     <ClInclude Include="Asm65Output.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="Asm65Source.h">
+    <ClInclude Include="Asm65IncludeSource.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65StackWalker.h">

@@ -76,7 +76,7 @@ static int DigitValue(char c, int iBase)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Tokeniser::Init(CAsm65Errors* pcErrors)
+void CAsm65Tokeniser::Init(CAsmErrors* pcErrors)
 {
 	mcTokensMalloc.Init(ASM65_TOKENISER_KEEP_SIZE);
 	mcStringsMalloc.Init(ASM65_TOKENISER_KEEP_SIZE);
@@ -155,7 +155,7 @@ const char* CAsm65Tokeniser::TokeniseLine(const char* szLine, uint32 uiLine, boo
 // Where the tokeniser reports errors, NULL for nowhere.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Tokeniser::SetErrors(CAsm65Errors* pcErrors)
+void CAsm65Tokeniser::SetErrors(CAsmErrors* pcErrors)
 {
 	mpcErrors = pcErrors;
 }

@@ -20,68 +20,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/FileUtil.h"
-#include "Asm65Source.h"
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The text must outlive the source.
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65TextSource::Init(const char* szText)
-{
-	mszText = szText;
-	Rewind();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65TextSource::Kill(void)
-{
-	mszText = NULL;
-	mszPos = NULL;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65TextSource::Rewind(void)
-{
-	mszPos = mszText;
-	mbDone = false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-const char* CAsm65TextSource::NextLine(void)
-{
-	const char*	szLine;
-	const char*	szEnd;
-
-	if (mbDone)
-	{
-		return NULL;
-	}
-	szLine = mszPos;
-	szEnd = strchr(mszPos, '\n');
-	if (szEnd)
-	{
-		mszPos = szEnd + 1;
-	}
-	else
-	{
-		mbDone = true;
-	}
-	return szLine;
-}
+#include "Asm65IncludeSource.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -89,7 +28,7 @@ const char* CAsm65TextSource::NextLine(void)
 // pcSource must outlive the include source.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65IncludeSource::Init(CAsm65Source* pcSource, const char* szDirectory)
+void CAsm65IncludeSource::Init(CAsmSource* pcSource, const char* szDirectory)
 {
 	mpcSource = pcSource;
 	mszDirectory.Init(szDirectory);

@@ -128,7 +128,7 @@ bool CAsm65BaseAssembler::Assemble(const char* szSource)
 // read stops the assembly before the first pass.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65BaseAssembler::Assemble(CAsm65Source* pcSource)
+bool CAsm65BaseAssembler::Assemble(CAsmSource* pcSource)
 {
 	CAsm65IncludeSource	cIncludeSource;
 	bool				bResult;
@@ -209,7 +209,7 @@ bool CAsm65BaseAssembler::AssembleObject(const char* szSource, CAsm65Object* pcO
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65BaseAssembler::AssembleObject(CAsm65Source* pcSource, CAsm65Object* pcObject)
+bool CAsm65BaseAssembler::AssembleObject(CAsmSource* pcSource, CAsm65Object* pcObject)
 {
 	bool	bResult;
 
@@ -1727,7 +1727,7 @@ void CAsm65BaseAssembler::Warning(SAsm65Token* psToken, const char* szMessage)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65BaseAssembler::Report(CAsm65Errors* pcReport, SAsm65Token* psToken, const char* szMessage)
+void CAsm65BaseAssembler::Report(CAsmErrors* pcReport, SAsm65Token* psToken, const char* szMessage)
 {
 	CChars	szText;
 

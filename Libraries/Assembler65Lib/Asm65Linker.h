@@ -29,7 +29,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Library.h"
 #include "Asm65Output.h"
 #include "AssemblerLib/AsmDebugInfo.h"
-#include "Asm65Errors.h"
+#include "AssemblerLib/AsmErrors.h"
 
 
 #define ASM65_DEFAULT_TEXT_ADDRESS	0x10000
@@ -159,7 +159,7 @@ typedef CArrayTemplate<SAsm65Fixup>	CArrayAsm65Fixups;
 class CAsm65Linker
 {
 protected:
-	CAsm65Errors							mcErrors;
+	CAsmErrors							mcErrors;
 	CArrayTemplatePtr<CAsm65Object>			mapcInputs;
 	CArrayTemplatePtr<CAsm65Library>		mapcLibraries;
 

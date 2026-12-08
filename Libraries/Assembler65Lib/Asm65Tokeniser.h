@@ -24,7 +24,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/Chars.h"
 #include "BaseLib/ReuseAllocator.h"
 #include "Asm65Token.h"
-#include "Asm65Errors.h"
+#include "AssemblerLib/AsmErrors.h"
 
 
 typedef CArrayTemplate<SAsm65Token>	CArrayAsm65Tokens;
@@ -47,19 +47,19 @@ protected:
 	CChars				mszStrings;
 	CReuseAllocator		mcTokensMalloc;		//mcTokens' and mszStrings' memory, kept from one line to the next.
 	CReuseAllocator		mcStringsMalloc;
-	CAsm65Errors*		mpcErrors;
+	CAsmErrors*		mpcErrors;
 
 	const char*			mszPos;
 	uint32				muiLine;
 	const char*			mszLineStart;
 
 public:
-	void			Init(CAsm65Errors* pcErrors);
+	void			Init(CAsmErrors* pcErrors);
 	void			Kill(void);
 
 	bool			Tokenise(const char* szSource);
 	const char*		TokeniseLine(const char* szLine, uint32 uiLine, bool* pbResult);
-	void			SetErrors(CAsm65Errors* pcErrors);
+	void			SetErrors(CAsmErrors* pcErrors);
 
 	size			NumTokens(void) const;
 	SAsm65Token*	Get(size uiIndex);

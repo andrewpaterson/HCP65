@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65TokeniserTokens(void)
 {
-	CAsm65Errors	cErrors;
+	CAsmErrors	cErrors;
 	CAsm65Tokeniser	cTokeniser;
 	CChars			sz;
 
@@ -62,7 +62,7 @@ void TestAsm65TokeniserTokens(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65TokeniserErrors(void)
 {
-	CAsm65Errors	cErrors;
+	CAsmErrors	cErrors;
 	CAsm65Tokeniser	cTokeniser;
 
 	cErrors.Init();
