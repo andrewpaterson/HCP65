@@ -85,6 +85,7 @@ class CHCP65VideoBoard : public CHCP65Device
 {
 protected:
 	CDeviceROM	mcROM;
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint8*		mapuiChips[4];			//Frame 0's indices and palette numbers, then frame 1's.
 	uint8*		mpuiRowTable;
 	uint8*		mpuiRed;
@@ -93,6 +94,7 @@ protected:
 
 	uint8		muiFlags;				//D0-D5 and the interrupt enable as written.
 	bool		mbEnable;
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	bool		mbPending;				//The interrupt has been set since it was last cleared.
 	uint8		muiClockSelect;
 	uint8		mauiHorizontal[4];		//Front Porch Start, Sync Start, Back Porch Start, Back Porch End.
@@ -102,13 +104,20 @@ protected:
 	uint8		muiSignalDelay;
 	uint32		muiAddressSnapshot;
 
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint64		muiCycle;				//Caught up to.
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint64		muiTick;				//Pixel clocks counted.
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint64		muiRateCycle;			//The cycle and tick the clock last started or changed at.
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint64		muiRateTick;
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint16		muiLine;				//The line of the frame, from 0.
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint64		muiLineStart;			//Its first tick.
 
+	//noinspection LockConsistency: the window changes it only in Reset and SetDevice, with the runner paused or not started.
 	uint32*		mpuiDrawing;			//The frame being drawn, HCP65_VIDEO_MAX_WIDTH x HCP65_VIDEO_MAX_ROWS.
 	uint32*		mpuiShown;				//The last whole frame, under mcFrameMutex with the three below.
 	uint32		muiShownWidth;
