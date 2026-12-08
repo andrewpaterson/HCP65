@@ -268,6 +268,10 @@ On the W65C816 the exact functions and [`sqrt`], with their `f` and `l` forms, a
 `softfloatW65C816.asm`'s.  On both processors they give `math.cpp`'s results bit for bit, and a
 `float` one ([`floorf`], [`fmodf`] ...) is its `double` function's result rounded to `float`
 (`#!case TestLibc65SoftFloatMath`).
+[`ldexpf`], [`frexpf`] and [`modff`] are C++ on both processors, over the `double` functions: each
+is exact in `double`, so the one rounding is to `float`, as the host's are, bit for bit
+(`#!case TestLibc65SoftFloatMathFloatForms`).  [`ldexp`], [`frexp`] and [`modf`] have no `l`
+forms.
 
 ## Reentrancy
 

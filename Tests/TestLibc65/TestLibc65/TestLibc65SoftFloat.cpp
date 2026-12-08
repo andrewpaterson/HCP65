@@ -1,6 +1,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 #include "BaseLib/Chars.h"
 #include "TestLib/Assert.h"
 #include "TestLibc65Context.h"
@@ -1011,6 +1012,103 @@ void TestLibc65SoftFloatMath(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// math.cpp's float forms of ldexp, frexp and modf, through the double
+// ones, against the host's on their edges: zeros, the smallest and
+// largest subnormals, the smallest normal, the largest float, the
+// infinities and a NaN, by exponents that stay in range, overflow to
+// infinity, fall into the subnormals and go past the smallest float, and
+// an int's ends.  Every result the same, bit for bit, and frexpf's
+// exponent the same.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65SoftFloatMathFloatForms(void)
+{
+	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x807FFFFF, 0x00800000, 0x3F800000, 0xBFC00000, 0x40490FDB, 0xC2F6E979, 0x4B000001, 0x7F7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000 };
+	static const int	aiExponents[] = { 0, 1, -1, 23, 127, 128, 254, -126, -127, -149, -150, -151, -160, -277, 300, -300, 32767, -32768 };
+	STestLibc65Run		sRun;
+	CChars				szSource;
+	char				szNumber[32];
+	size				i;
+	size				j;
+	size				uiResult;
+	float				fIn;
+	float				fOut;
+	float				fInteger;
+	int					iExponent;
+	uint32				uiOut;
+
+	szSource.Init();
+	szSource.Append("#include <math.h>\n#include <stdint.h>\nstatic const uint32_t gauiFloats[] = {");
+	for (i = 0; i < sizeof(auiFloats) / sizeof(uint32); i++)
+	{
+		sprintf(szNumber, "%s0x%08XUL", (i == 0) ? " " : ", ", auiFloats[i]);
+		szSource.Append(szNumber);
+	}
+	szSource.Append(" };\nstatic const int gaiExponents[] = {");
+	for (i = 0; i < sizeof(aiExponents) / sizeof(int); i++)
+	{
+		sprintf(szNumber, "%s%d", (i == 0) ? " " : ", ", aiExponents[i]);
+		szSource.Append(szNumber);
+	}
+	szSource.Append(" };\n"
+		"union UBits { uint32_t ui; float f; };\n"
+		"int main(void)\n"
+		"{\n"
+		"	uint32_t*	p = (uint32_t*)0x100000;\n"
+		"	UBits		uIn;\n"
+		"	UBits		uOut;\n"
+		"	UBits		uInteger;\n"
+		"	int			iExponent;\n"
+		"	unsigned	i;\n"
+		"	unsigned	j;\n"
+		"	for (i = 0; i < sizeof(gauiFloats) / sizeof(gauiFloats[0]); i++)\n"
+		"	{\n"
+		"		uIn.ui = gauiFloats[i];\n"
+		"		for (j = 0; j < sizeof(gaiExponents) / sizeof(gaiExponents[0]); j++)\n"
+		"		{\n"
+		"			uOut.f = ldexpf(uIn.f, gaiExponents[j]);\n"
+		"			*p++ = uOut.ui;\n"
+		"		}\n"
+		"		uOut.f = frexpf(uIn.f, &iExponent);\n"
+		"		*p++ = uOut.ui;\n"
+		"		*p++ = (uint32_t)(int32_t)iExponent;\n"
+		"		uOut.f = modff(uIn.f, &uInteger.f);\n"
+		"		*p++ = uOut.ui;\n"
+		"		*p++ = uInteger.ui;\n"
+		"	}\n"
+		"	return 0;\n"
+		"}\n");
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "", szSource.Text()));
+	szSource.Kill();
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	uiResult = 0;
+	for (i = 0; i < sizeof(auiFloats) / sizeof(uint32); i++)
+	{
+		memcpy(&fIn, &auiFloats[i], 4);
+		for (j = 0; j < sizeof(aiExponents) / sizeof(int); j++)
+		{
+			fOut = ldexpf(fIn, aiExponents[j]);
+			memcpy(&uiOut, &fOut, 4);
+			AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
+		}
+		fOut = frexpf(fIn, &iExponent);
+		memcpy(&uiOut, &fOut, 4);
+		AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
+		AssertInt(iExponent, TestLibc65Result(&sRun, uiResult++));
+		fOut = modff(fIn, &fInteger);
+		memcpy(&uiOut, &fOut, 4);
+		AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
+		memcpy(&uiOut, &fInteger, 4);
+		AssertInt((int32)uiOut, TestLibc65Result(&sRun, uiResult++));
+	}
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloat(void)
@@ -1022,6 +1120,7 @@ void TestLibc65SoftFloat(void)
 	TestLibc65SoftFloatDouble();
 	TestLibc65SoftFloatOperators();
 	TestLibc65SoftFloatMath();
+	TestLibc65SoftFloatMathFloatForms();
 
 	TestStatistics();
 }

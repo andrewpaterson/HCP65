@@ -84,8 +84,8 @@ tables):
 - **Raw fast paths**: compares from the raw bits, float to double and back for normal values, multiplies and divides
   by powers of two, and the integer conversions.
 - **The bit functions of `math.h`** ([`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`frexp`],
-  [`ldexp`], [`modf`], [`fmod`] and their `f` and `l` forms) are in the same file on the W65C816, bit exact with
-  [`Libc65/math.cpp`]'s.
+  [`ldexp`], [`modf`], [`fmod`] and their `f` and `l` forms, but [`ldexpf`], [`frexpf`] and [`modff`], which are C++
+  over the `double` ones) are in the same file on the W65C816, bit exact with [`Libc65/math.cpp`]'s.
 
 Cycles a call after the last round (2026-10-31, TestLibc65's averages, about 350 of each being the test's loop):
 

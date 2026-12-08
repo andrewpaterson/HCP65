@@ -243,6 +243,23 @@ long double fmodl(long double x, long double y) noexcept	{ return fmod(x, y); }
 #endif // !__W65C816_ASSEMBLY__
 
 
+//The float forms of ldexp, frexp and modf, through the double ones (the W65C816's assembly's, where it has them): each
+//is exact in double, so the one rounding to float is the float function's own, as the host's ldexpf rounds.
+float ldexpf(float x, int iExponent) noexcept				{ return (float)ldexp((double)x, iExponent); }
+float frexpf(float x, int* piExponent) noexcept			{ return (float)frexp((double)x, piExponent); }
+
+
+float modff(float x, float* pfInteger) noexcept
+{
+	double	dInteger;
+	double	dFraction;
+
+	dFraction = modf((double)x, &dInteger);
+	*pfInteger = (float)dInteger;
+	return (float)dFraction;
+}
+
+
 
 //////////////////////////////////////////////////////////////////////////
 //
