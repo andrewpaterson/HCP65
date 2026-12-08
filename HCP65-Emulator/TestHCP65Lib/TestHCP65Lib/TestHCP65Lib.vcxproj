@@ -119,6 +119,10 @@
       <Project>{4d010c1e-4dce-4271-9b1c-87bbf0bc761c}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
+    <ProjectReference Include="..\..\..\Libraries\CppCompiler65Lib\CppCompiler65Lib.vcxproj">
+      <Project>{d6b1c9a2-65c8-4e5a-9b3f-1c0a8e6f5d21}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\ThreadLib\ThreadLib.vcxproj">
       <Project>{7269d64f-994a-4233-9add-bad415a07b64}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

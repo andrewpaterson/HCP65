@@ -5,7 +5,7 @@
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/ArrayChars.h"
 #include "CppCompilerLib/CPPUnit.h"
-#include "CppCompilerLib/CPP65Builder.h"
+#include "CppCompiler65Lib/CPP65Builder.h"
 #include "TestLib/Assert.h"
 #include "TestLibc65Context.h"
 

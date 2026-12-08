@@ -1,5 +1,5 @@
 #include "BaseLib/FileUtil.h"
-#include "CppCompilerLib/CPPTargetW65C816.h"
+#include "CppCompiler65Lib/CPPTargetW65C816.h"
 #include "HCP65ProgramBuild.h"
 
 

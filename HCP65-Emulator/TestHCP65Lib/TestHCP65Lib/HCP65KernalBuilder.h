@@ -1,7 +1,7 @@
 #ifndef __HCP65_KERNAL_BUILDER_H__
 #define __HCP65_KERNAL_BUILDER_H__
 #include "BaseLib/Chars.h"
-#include "CppCompilerLib/CPP65Builder.h"
+#include "CppCompiler65Lib/CPP65Builder.h"
 #include "Assembler65Lib/Asm65Image.h"
 
 

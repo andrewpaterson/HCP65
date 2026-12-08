@@ -1,0 +1,151 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{D6B1C9A2-65C8-4E5A-9B3F-1C0A8E6F5D21}</ProjectGuid>
+    <RootNamespace>CppCompiler65Lib</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="..\..\HCP65.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <!-- Precise, not Common.props' Fast, as CppCompilerLib's: the back ends fold the targets' floats on the host too. -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <FloatingPointModel>Precise</FloatingPointModel>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="CPP65Builder.cpp" />
+    <ClCompile Include="CPP65DebugValues.cpp" />
+    <ClCompile Include="CPP65DebugWatch.cpp" />
+    <ClCompile Include="CPP65ListingIndex.cpp" />
+    <ClCompile Include="CPPTarget65C64.cpp" />
+    <ClCompile Include="CPPTargetW65C816.cpp" />
+    <ClCompile Include="IR65Backend.cpp" />
+    <ClCompile Include="IR65BackendPeephole.cpp" />
+    <ClCompile Include="IR65Calls.cpp" />
+    <ClCompile Include="IR65Code.cpp" />
+    <ClCompile Include="IR65Compares.cpp" />
+    <ClCompile Include="IR65Flags.cpp" />
+    <ClCompile Include="IR65Floats.cpp" />
+    <ClCompile Include="IR65Folds.cpp" />
+    <ClCompile Include="IR65Fusion.cpp" />
+    <ClCompile Include="IR65Instructions.cpp" />
+    <ClCompile Include="IR65Multiplies.cpp" />
+    <ClCompile Include="IR65Operands.cpp" />
+    <ClCompile Include="IR65Passes.cpp" />
+    <ClCompile Include="IR65Peephole.cpp" />
+    <ClCompile Include="IR65Places.cpp" />
+    <ClCompile Include="IR65Widths.cpp" />
+    <ClCompile Include="IRW65C816Backend.cpp" />
+    <ClCompile Include="IRW65C816Branches.cpp" />
+    <ClCompile Include="IRW65C816Calls.cpp" />
+    <ClCompile Include="IRW65C816Code.cpp" />
+    <ClCompile Include="IRW65C816Compares.cpp" />
+    <ClCompile Include="IRW65C816Costs.cpp" />
+    <ClCompile Include="IRW65C816DeadStores.cpp" />
+    <ClCompile Include="IRW65C816Floats.cpp" />
+    <ClCompile Include="IRW65C816Flow.cpp" />
+    <ClCompile Include="IRW65C816Folds.cpp" />
+    <ClCompile Include="IRW65C816Frames.cpp" />
+    <ClCompile Include="IRW65C816Fusion.cpp" />
+    <ClCompile Include="IRW65C816Instructions.cpp" />
+    <ClCompile Include="IRW65C816Lines.cpp" />
+    <ClCompile Include="IRW65C816Multiplies.cpp" />
+    <ClCompile Include="IRW65C816Peephole.cpp" />
+    <ClCompile Include="IRW65C816Places.cpp" />
+    <ClCompile Include="IRW65C816Runtime.cpp" />
+    <ClCompile Include="IRW65C816Shifts.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CPP65Builder.h" />
+    <ClInclude Include="CPP65DebugValues.h" />
+    <ClInclude Include="CPP65DebugWatch.h" />
+    <ClInclude Include="CPP65ListingIndex.h" />
+    <ClInclude Include="CPPTarget65C64.h" />
+    <ClInclude Include="CPPTargetW65C816.h" />
+    <ClInclude Include="IR65Backend.h" />
+    <ClInclude Include="IR65BackendInternal.h" />
+    <ClInclude Include="IR65Calls.h" />
+    <ClInclude Include="IR65Code.h" />
+    <ClInclude Include="IR65Flags.h" />
+    <ClInclude Include="IR65Folds.h" />
+    <ClInclude Include="IR65Fusion.h" />
+    <ClInclude Include="IR65Peephole.h" />
+    <ClInclude Include="IR65Places.h" />
+    <ClInclude Include="IR65Selector.h" />
+    <ClInclude Include="IR65Widths.h" />
+    <ClInclude Include="IRW65C816Backend.h" />
+    <ClInclude Include="IRW65C816BackendInternal.h" />
+    <ClInclude Include="IRW65C816Calls.h" />
+    <ClInclude Include="IRW65C816Code.h" />
+    <ClInclude Include="IRW65C816Costs.h" />
+    <ClInclude Include="IRW65C816Folds.h" />
+    <ClInclude Include="IRW65C816Fusion.h" />
+    <ClInclude Include="IRW65C816Places.h" />
+    <ClInclude Include="IRW65C816Runtime.h" />
+    <ClInclude Include="IRW65C816Selector.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -1,6 +1,6 @@
 # Linux build of TestHCP65Lib (BaseLib + TestLib + StandardLib + SupportLib + MicroprocessorLib + AssemblerLib +
-# Assembler65Lib + CppCompilerLib + ThreadLib + EmulatorDebugLib + HCP65Lib + TestHCP65Lib).  The tests run the HCP65
-# emulator and build and boot the kernal ROM (compiled for the W65C816).
+# Assembler65Lib + CppCompilerLib + CppCompiler65Lib + ThreadLib + EmulatorDebugLib + HCP65Lib + TestHCP65Lib).  The
+# tests run the HCP65 emulator and build and boot the kernal ROM (compiled for the W65C816).
 #
 # Builds 32-bit (-m32, needs g++-multilib) by default.  Add -DBASELIB_64=ON
 # for a 64-bit build, in its own build directory:
