@@ -315,11 +315,15 @@ extra:
     - folder: CommonLibraries/Libraries/GerberLib/Docs
       site: ""
       branch: master
-    # HCP65: the 65C64 proposal, the assembler and C library, the computer's kernal, programs and emulator.
+    # HCP65: the 65C64 proposal, the assembler, the compiler's 65 back ends and C library, the computer's kernal,
+    # programs and emulator.
     - folder: HCP65/X65C64-Proposal/Docs
       site: ""
       branch: main
     - folder: HCP65/Libraries/Assembler65Lib/Docs
+      site: ""
+      branch: main
+    - folder: HCP65/Libraries/CppCompiler65Lib/Docs
       site: ""
       branch: main
     - folder: HCP65/Libraries/Libc65/Docs

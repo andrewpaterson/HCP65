@@ -24,9 +24,11 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
 
 - Pages live beside the code they describe, in each project's `Docs` folder, laid out as the site's paths and
   listed as items of the project: `X65C64-Proposal/Docs` (the 65C64's architecture and instructions, beside the
-  spreadsheet), `Libraries/Assembler65Lib/Docs`, `Libraries/Libc65/Docs`, `Kernal/Docs`, `Boot/Docs`,
-  `Shell/Docs`, `HCP65-Emulator/HCP65Lib/Docs` (the hardware), `HCP65-Emulator/HCP65Emulator/Docs`.  Other
-  repositories' projects have theirs (the compiler's in CommonLibraries' CppCompilerLib, the IDE's in HCP65-IDE).
+  spreadsheet), `Libraries/Assembler65Lib/Docs`, `Libraries/CppCompiler65Lib/Docs` (the compiler's 65 back ends:
+  their code, the peephole passes, the assembly written, the runtime routines), `Libraries/Libc65/Docs`,
+  `Kernal/Docs`, `Boot/Docs`, `Shell/Docs`, `HCP65-Emulator/HCP65Lib/Docs` (the hardware),
+  `HCP65-Emulator/HCP65Emulator/Docs`.  Other repositories' projects have theirs (the compiler's front end and IR in
+  CommonLibraries' CppCompilerLib, the IDE's in HCP65-IDE).
   `Website/docs` keeps only the home page, the overviews and the stylesheet.
 - `Website/` builds the site: `mkdocs.yml`'s `extra.sources` lists every `Docs` folder, `web.py build`
   gathers them, runs the generators and checks, then a strict build; `web.py` builds and serves it.  The IDE's

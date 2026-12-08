@@ -1,6 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{48642a6a-913a-5198-bacc-a75baef119f6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\65c64">
+      <UniqueIdentifier>{0b96f3df-3706-556e-af91-a0fbb9a81977}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\compiler">
+      <UniqueIdentifier>{8c7cf0b4-d854-5fe1-96a3-eebd6c6f7ee5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\compiler\design">
+      <UniqueIdentifier>{63193bb8-696d-5ce5-9ce3-59c8f45b453b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\compiler\reference">
+      <UniqueIdentifier>{d57329de-1449-5ff4-85b8-b7a47069ab74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source">
       <UniqueIdentifier>{ee5a6a1c-5430-5c74-91e9-bc63c956e3bb}</UniqueIdentifier>
     </Filter>
@@ -218,5 +233,31 @@
     <ClInclude Include="IRW65C816Selector.h">
       <Filter>Source\IR</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Docs\compiler\peephole.md">
+      <Filter>Docs\compiler</Filter>
+    </None>
+    <None Include="Docs\compiler\w65c816.md">
+      <Filter>Docs\compiler</Filter>
+    </None>
+    <None Include="Docs\compiler\65c64.md">
+      <Filter>Docs\compiler</Filter>
+    </None>
+    <None Include="Docs\compiler\design\w65c816.md">
+      <Filter>Docs\compiler\design</Filter>
+    </None>
+    <None Include="Docs\compiler\design\65c64.md">
+      <Filter>Docs\compiler\design</Filter>
+    </None>
+    <None Include="Docs\65c64\calling-convention.md">
+      <Filter>Docs\65c64</Filter>
+    </None>
+    <None Include="Docs\compiler\reference\output.md">
+      <Filter>Docs\compiler\reference</Filter>
+    </None>
+    <None Include="Docs\compiler\reference\runtime.md">
+      <Filter>Docs\compiler\reference</Filter>
+    </None>
   </ItemGroup>
 </Project>
