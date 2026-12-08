@@ -138,5 +138,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   project (plans and notes too), test data, or a row of the `README.md` of a folder above it, whose table
   (`| Files | Are | From |`) says source, generated (with the command and its inputs) or third-party (with where from
   and which version).
-- Code files are LF.  `.sln`, `.vcxproj` and `.filters` are CRLF with a BOM: edit them as bytes and check `git diff
-  --stat` shows only your lines.  Test `Input` files are kept byte for byte.
+- Code files are LF.  `.sln`, `.vcxproj` and `.filters` keep their own line endings and BOM: most are CRLF with a BOM,
+  but some are LF (WindowLib's, the IDE's, LogiCim's, many of HCP65's) and some `.sln` have no BOM.  Edit them as
+  bytes, matching the file (`git ls-files --eol` says which), and check `git diff --stat` shows only your lines.
+  Test `Input` files are kept byte for byte.
