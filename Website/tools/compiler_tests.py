@@ -2,12 +2,12 @@
 
 Two kinds of test:
   - a case: a small program with the value its main returns, or REFUSED.  The clause cases are "### Name | expect |
-    reference" in Tests/TestCppCompilerLib/Conformance/Clauses/*.txt (the reference starts with the N4140 section,
-    "7.1.5 [dcl.constexpr] p9: ..."); the hand written ones are { "Name", value, source } in a group of
+    reference" in HCP65/Tests/TestCppCompiler65Lib/Conformance/Clauses/*.txt (the reference starts with the N4140
+    section, "7.1.5 [dcl.constexpr] p9: ..."); the hand written ones are { "Name", value, source } in a group of
     TestCPPConformanceCases.h (gasConformanceWorks, gasConformanceStage1 ...).
   - a test function: one a test file's entry point calls, void TestName(void), as TestCPP65IRMangledNames.  A
-    program's entry points are TestCppCompilerLib's gasTestFiles and the functions TestLibc65's main calls; what an
-    entry point calls with no arguments (TEST_PART(...) too) is a test function, and one that calls more of them is
+    program's entry points are TestCppCompilerLib's and TestCppCompiler65Lib's gasTestFiles and the functions
+    TestLibc65's main calls; what an entry point calls with no arguments (TEST_PART(...) too) is a test function, and one that calls more of them is
     followed down.  An entry point that calls none (its tests are a table, as TestCPP65ForwardingReferences') is a
     test function itself, as is one that checks things (an Assert) as well as calling more.  TestCPPConformance's
     tests are its cases, so its entry point isn't one.
@@ -23,12 +23,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_sources  # noqa: E402
 
 COMPILER_TESTS = os.path.join(site_sources.ROOT, 'CommonLibraries', 'Tests', 'TestCppCompilerLib')
-CLAUSES = os.path.join(COMPILER_TESTS, 'Conformance', 'Clauses')
-CASES = os.path.join(COMPILER_TESTS, 'TestCppCompilerLib', 'TestCPPConformanceCases.h')
+COMPILER_65_TESTS = os.path.join(site_sources.ROOT, 'HCP65', 'Tests', 'TestCppCompiler65Lib')
+CLAUSES = os.path.join(COMPILER_65_TESTS, 'Conformance', 'Clauses')
+CASES = os.path.join(COMPILER_65_TESTS, 'TestCppCompiler65Lib', 'TestCPPConformanceCases.h')
 
 # The test programs whose test functions count: (name, folder, entry file, how the entry file names its entry points).
 PROGRAMS = [
     ('TestCppCompilerLib', os.path.join(COMPILER_TESTS, 'TestCppCompilerLib'), 'TestCppCompilerLib.cpp', 'table'),
+    ('TestCppCompiler65Lib', os.path.join(COMPILER_65_TESTS, 'TestCppCompiler65Lib'), 'TestCppCompiler65Lib.cpp', 'table'),
     ('TestLibc65', os.path.join(site_sources.ROOT, 'HCP65', 'Tests', 'TestLibc65', 'TestLibc65'), 'TestLibc65.cpp', 'main'),
 ]
 
@@ -39,7 +41,7 @@ CLAUSE_CASE = re.compile(r'^### (\S+) \| ([^|]+?) \| (.*)$')
 SECTION = re.compile(r'^(\d+(?:\.\d+)*)\b')
 GROUP = re.compile(r'^static const SConformanceCase gasConformance(\w+)\[\]')
 HAND_CASE = re.compile(r'^\t\t"(\w+)", (-?\d+(?: \+ \d+)*|CONFORMANCE_REFUSED),')
-TABLE_ENTRY = re.compile(r'\{ (Test\w+), "\w+", (?:true|false) \}')
+TABLE_ENTRY = re.compile(r'\{ (Test\w+), "\w+"(?:, (?:true|false))? \}')
 FUNCTION = re.compile(r'^(?:static )?void (Test\w+)\((?:void)?\)\s*\n\{\n(.*?)^\}', re.S | re.M)
 CALL = re.compile(r'^\s*(?:TEST_PART\()?(Test\w+)\(\)\)?;', re.M)
 MAIN = re.compile(r'^int (?:__cdecl )?main\(.*?\)\s*\n\{\n(.*?)^\}', re.S | re.M)
@@ -111,7 +113,7 @@ def hand_cases(path=CASES):
 
 
 def entry_points(text, how):
-    """A program's entry points, from its entry file: TestCppCompilerLib's table, or what TestLibc65's main calls."""
+    """A program's entry points, from its entry file: a compiler suite's table, or what TestLibc65's main calls."""
     if how == 'table':
         return TABLE_ENTRY.findall(text)
     match = MAIN.search(text)

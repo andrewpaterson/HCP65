@@ -312,5 +312,5 @@ returns, over a thousand times, and neither is ever wrong on either processor
 
 `HCP65/Tests/TestLibc65` compiles Libc65's tests for each processor and runs them on the emulators:
 the string, `ctype.h`, conversion, allocation, input and output, signal, time, soft float and exact
-maths functions, against the C standard's answers or the same calls natively.  TestCppCompilerLib
+maths functions, against the C standard's answers or the same calls natively.  TestCppCompiler65Lib
 checks the W65C816 string assembly's entries.

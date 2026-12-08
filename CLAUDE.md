@@ -16,7 +16,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
 - `Libraries/`: Assembler65Lib (assembler and linker for the 65C64 and W65C816), CppCompiler65Lib (the C++
   compiler's 65C64 and W65C816 back ends, targets and program builder; CommonLibraries' CppCompilerLib is the rest),
   Libc65 (the C library and runtime), UserLib (program start-up and kernal calls), DebugLib, DeviceRomLib.
-- `Tests/`: TestAssembler65Lib, TestLibc65.
+- `Tests/`: TestAssembler65Lib, TestLibc65, TestCppCompiler65Lib (the compiler's tests that compile and run 65 code).
 - `HCP65-Emulator/` (the HCP65Emulator app, HCP65Lib, TestHCP65Lib), `X65C64-Emulator/`, `HCP65-Tester/`.
 - `Website/`: the documentation site (MkDocs Material).
 
@@ -82,7 +82,10 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   (`../HCP65-IDE/HCP65Build/Docs`) and `compiler/testing.md` (`../CommonLibraries/Libraries/CppCompilerLib/Docs`).
 - Test suites build with CMake as in CommonLibraries (`cmake -S Tests/TestAssembler65Lib -B
   ../build/TestAssembler65Lib64 -DBASELIB_64=ON`, then `cmake --build` and `ctest --test-dir`).
-  TestAssembler65Lib reads `Website/mkdocs.yml` and the `Docs` folders it lists.  Run TestLibc65 from
+  TestAssembler65Lib reads `Website/mkdocs.yml` and the `Docs` folders it lists.  TestCppCompiler65Lib runs its files
+  as processes side by side with `python3 Tests/TestCppCompiler65Lib/RunParallel.py -jobs 12` (`-exe` names the binary;
+  the totals are added up into one `Log.txt`), Release x64 only; run it from a private copy of the repositories, at
+  the checkouts' depth beside CommonLibraries, when another session may be running it.  Run TestLibc65 from
   `Tests/TestLibc65/TestLibc65` (as `ctest` does), else it can't find BaseLib.  TestHCP65Lib reads `Kicad/Computer`,
   the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy needs them linked
   at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|PS2|Shell|Console|Blitter|LCD|Video|NoMainMemory|
