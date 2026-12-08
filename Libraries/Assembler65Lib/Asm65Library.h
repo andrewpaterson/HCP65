@@ -23,6 +23,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/ArrayTemplatePtr.h"
 #include "BaseLib/AbstractFile.h"
 #include "BaseLib/Chars.h"
+#include "AssemblerLib/AsmLibrary.h"
 #include "Asm65Object.h"
 
 
@@ -34,20 +35,20 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 //Objects the linker includes only when they define a name that is still needed.
 //The library owns its objects.
-class CAsm65Library
+class CAsm65Library : public CAsmLibrary
 {
 protected:
 	CChars							mszName;
 	CArrayTemplatePtr<CAsm65Object>	mapcObjects;
 
 public:
-	void			Init(const char* szName);
-	void			Kill(void);
+	void			Init(const char* szName) override;
+	void			Kill(void) override;
 
 	const char*		GetName(void) const;
-	CAsm65Object*	AddObject(const char* szName);
+	CAsm65Object*	AddObject(const char* szName) override;
 	size			NumObjects(void) const;
-	CAsm65Object*	GetObject(size uiIndex);
+	CAsm65Object*	GetObject(size uiIndex) override;
 
 	bool			Write(CAbstractFile* pcFile);
 	bool			Read(CAbstractFile* pcFile);

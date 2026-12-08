@@ -324,6 +324,23 @@ int32 CAsm65Object::FindSymbol(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a symbol named szName is placed in one of the object's sections
+// (not only used by it, nor absolute).
+//
+//////////////////////////////////////////////////////////////////////////
+#ifdef ASM65_OBJECT_INTERFACE
+bool CAsm65Object::DefinesSymbol(const char* szName)
+{
+	int32	iSymbol;
+
+	iSymbol = FindSymbol(szName);
+	return (iSymbol >= 0) && (GetSymbol((size)iSymbol)->iSection >= 0);
+}
+#endif
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SAsm65Relocation* CAsm65Object::AddRelocation(void)

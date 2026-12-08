@@ -110,7 +110,7 @@ protected:
 	bool	mbMemoryWidth;
 
 public:
-	void			Init(void);
+	void			Init(void) override;
 
 protected:
 	bool			Instruction(SAsm65Token* psMnemonic) override;

@@ -31,6 +31,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Symbols.h"
 #include "Asm65Output.h"
 #include "AssemblerLib/AsmErrors.h"
+#include "AssemblerLib/AsmAssembler.h"
 #include "Asm65Object.h"
 #include "Asm65IncludeSource.h"
 #include "Asm65KeptTokens.h"
@@ -74,7 +75,7 @@ struct SAsm65Value
 //tokens are ever held.  Tokens needed after their line (labels waiting for the next
 //statement, names not yet defined, associated sections) are kept as copies.
 //Design page: Docs/compiler/design/assembler.md
-class CAsm65BaseAssembler
+class CAsm65BaseAssembler : public CAsmAssembler
 {
 protected:
 	CAsmErrors		mcErrors;
@@ -120,18 +121,18 @@ protected:
 	CArrayTemplatePtr<CIntelHex>	mapcHexFiles;
 
 public:
-	void			Init(void);
-	void			Kill(void);
+	void			Init(void) override;
+	void			Kill(void) override;
 
 	bool			Assemble(const char* szSource);
 	bool			Assemble(CAsmSource* pcSource);
 	bool			AssembleObject(const char* szSource, CAsm65Object* pcObject);
-	bool			AssembleObject(CAsmSource* pcSource, CAsm65Object* pcObject);
-	void			SetDirectory(const char* szDirectory);
-	void			SetSourceFile(const char* szFile);
+	bool			AssembleObject(CAsmSource* pcSource, CAsmObject* pcObject) override;	//A CAsm65Object.
+	void			SetDirectory(const char* szDirectory) override;
+	void			SetSourceFile(const char* szFile) override;
 
 	CAsm65Output*	GetOutput(void);
-	const char*		GetErrors(void) const;
+	const char*		GetErrors(void) const override;
 	size			NumErrors(void) const;
 	const char*		GetWarnings(void) const;
 	size			NumWarnings(void) const;

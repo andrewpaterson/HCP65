@@ -185,9 +185,9 @@ void CAsm65Linker::Kill(void)
 // Objects are always linked, in the order they are added.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::AddObject(CAsm65Object* pcObject)
+void CAsm65Linker::AddObject(CAsmObject* pcObject)
 {
-	mapcInputs.Add(pcObject);
+	mapcInputs.Add((CAsm65Object*)pcObject);
 }
 
 
@@ -197,10 +197,10 @@ void CAsm65Linker::AddObject(CAsm65Object* pcObject)
 // up, interrupt handlers.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::AddResidentObject(CAsm65Object* pcObject)
+void CAsm65Linker::AddResidentObject(CAsmObject* pcObject)
 {
-	mapcInputs.Add(pcObject);
-	mapcResidents.Add(pcObject);
+	mapcInputs.Add((CAsm65Object*)pcObject);
+	mapcResidents.Add((CAsm65Object*)pcObject);
 }
 
 
@@ -209,9 +209,20 @@ void CAsm65Linker::AddResidentObject(CAsm65Object* pcObject)
 // A library's objects are linked when they define a name that is still needed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::AddLibrary(CAsm65Library* pcLibrary)
+void CAsm65Linker::AddLibrary(CAsmLibrary* pcLibrary)
 {
-	mapcLibraries.Add(pcLibrary);
+	mapcLibraries.Add((CAsm65Library*)pcLibrary);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The text's address: SetAddress's for ASK65_Text.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::SetTextAddress(uint32 uiAddress)
+{
+	SetAddress(ASK65_Text, uiAddress);
 }
 
 

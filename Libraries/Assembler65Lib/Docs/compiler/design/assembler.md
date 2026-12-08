@@ -23,18 +23,21 @@ One toolchain builds for both processors, in four places:
 | Part | Where | Is |
 |---|---|---|
 | Compiler | CommonLibraries, CppCompilerLib | C++ to each processor's assembly text ([Inside the Compiler](../inside.md), the [compiler's design](index.md)). [`CCPP65Builder`] runs a whole program: units, Libc65, the runtime, linking. |
-| Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files. |
-| What they share | CommonLibraries, AssemblerLib | What isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
+| Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files; the first five implement AssemblerLib's interfaces. |
+| What they share | CommonLibraries, AssemblerLib | The interfaces a toolchain implements (an object, a library, an assembler, a linker) and what isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
 | `hcp65build` | HCP65-IDE, HCP65Build and BuildLib | The command line build ([Building Programs](../building.md)); [`CHCP65Build`] is the same build inside the IDE. |
 
 A build never leaves memory until its program is written:
 
 1. The back end writes a unit's assembly into a [`CCPP65Assembly`], which keeps each function's code in a spill
    store and is read a line at a time as a [`CAsmSource`]: a unit's assembly is never all in memory at once.
-2. The target assembles it: [`CCPPTarget65C64::Assemble`] or [`CCPPTargetW65C816::Assemble`], each with its
-   processor's assembler, into one [`CAsm65Object`] per unit.  The `.lst` listings are written beside, not read back.
+2. The target assembles it ([`CCPPTarget::Assemble`]) with its processor's assembler, which it makes
+   ([`CCPPTarget65C64::NewAssembler`], [`CCPPTargetW65C816::NewAssembler`]), into one [`CAsm65Object`] per unit.  The
+   `.lst` listings are written beside, not read back.
 3. [`CCPPProgramLinker`] adds the objects in order (the start up first), Libc65, the runtime and the maths tables as
-   [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).
+   [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).  It holds them as
+   AssemblerLib's interfaces, which the 65's implement, the target making the linker and the libraries
+   ([AssemblerLib](assemblerlib.md#the-interfaces)).
 4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`] or [`CAsm65Module`] from the
    link and writes it, with the debug info beside it.
 

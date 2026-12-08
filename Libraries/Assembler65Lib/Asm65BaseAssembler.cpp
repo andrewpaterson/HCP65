@@ -209,12 +209,12 @@ bool CAsm65BaseAssembler::AssembleObject(const char* szSource, CAsm65Object* pcO
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65BaseAssembler::AssembleObject(CAsmSource* pcSource, CAsm65Object* pcObject)
+bool CAsm65BaseAssembler::AssembleObject(CAsmSource* pcSource, CAsmObject* pcObject)
 {
 	bool	bResult;
 
 	mbObject = true;
-	mpcObject = pcObject;
+	mpcObject = (CAsm65Object*)pcObject;
 	if (mpcObject->FindSection("text", "") != 0)
 	{
 		mpcObject->AddSection("text", "", ASK65_Text);

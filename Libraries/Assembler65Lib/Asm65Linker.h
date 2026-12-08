@@ -30,6 +30,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Output.h"
 #include "AssemblerLib/AsmDebugInfo.h"
 #include "AssemblerLib/AsmErrors.h"
+#include "AssemblerLib/AsmLinker.h"
 
 
 #define ASM65_DEFAULT_TEXT_ADDRESS	0x10000
@@ -156,7 +157,7 @@ typedef CArrayTemplate<SAsm65Fixup>	CArrayAsm65Fixups;
 //linked init and fini entry, KeepSymbol's), not following a reference to a late entry: the program calls those only
 //once it has loaded the late code.  Only text is late.  The linker defines __late_start and __late_end, where the late code is.
 //Design page: Docs/compiler/design/assembler.md
-class CAsm65Linker
+class CAsm65Linker : public CAsmLinker
 {
 protected:
 	CAsmErrors							mcErrors;
@@ -217,41 +218,42 @@ protected:
 	CAsmDebugInfo							mcDebugInfo;
 
 public:
-	void				Init(void);
-	void				Kill(void);
+	void				Init(void) override;
+	void				Kill(void) override;
 
-	void				AddObject(CAsm65Object* pcObject);
-	void				AddResidentObject(CAsm65Object* pcObject);
-	void				AddLibrary(CAsm65Library* pcLibrary);
+	void				AddObject(CAsmObject* pcObject) override;	//A CAsm65Object, as are a resident one and a library's.
+	void				AddResidentObject(CAsmObject* pcObject) override;
+	void				AddLibrary(CAsmLibrary* pcLibrary) override;	//A CAsm65Library.
 	void				SetAddress(EAsm65SectionKind eKind, uint32 uiAddress);
-	void				SetLimit(uint32 uiLimit);
-	void				SetBankSize(uint32 uiBankSize);
-	void				SetStubMissing(bool bStubMissing);
-	void				SetStubOpcode(uint8 uiOpcode);
+	void				SetTextAddress(uint32 uiAddress) override;
+	void				SetLimit(uint32 uiLimit) override;
+	void				SetBankSize(uint32 uiBankSize) override;
+	void				SetStubMissing(bool bStubMissing) override;
+	void				SetStubOpcode(uint8 uiOpcode) override;
 	void				SetRelocatable(bool bRelocatable);
-	void				SetRemoveUnused(bool bRemoveUnused);
-	void				ForbidObject(const char* szObjectName, const char* szReason);
+	void				SetRemoveUnused(bool bRemoveUnused) override;
+	void				ForbidObject(const char* szObjectName, const char* szReason) override;
 	void				KeepSymbol(const char* szName);
-	void				SetLazy(uint32 uiCodeEnd, uint32 uiSectorSize, uint32 uiFirstSector);
-	void				SetLate(uint32 uiStart, uint32 uiEnd);
-	void				AddLateEntry(const char* szName);
+	void				SetLazy(uint32 uiCodeEnd, uint32 uiSectorSize, uint32 uiFirstSector) override;
+	void				SetLate(uint32 uiStart, uint32 uiEnd) override;
+	void				AddLateEntry(const char* szName) override;
 
-	bool				Link(void);
+	bool				Link(void) override;
 
 	CAsm65Output*		GetOutput(void);
-	CAsmLineTable*		GetLineTable(void);
-	CAsmDebugInfo*		GetDebugInfo(void);
-	const char*			GetMap(void) const;
-	const char*			GetErrors(void) const;
+	CAsmLineTable*		GetLineTable(void) override;
+	CAsmDebugInfo*		GetDebugInfo(void) override;
+	const char*			GetMap(void) const override;
+	const char*			GetErrors(void) const override;
 	size				NumErrors(void) const;
-	bool				GetSymbol(const char* szName, int64* piValue);
+	bool				GetSymbol(const char* szName, int64* piValue) override;
 	void				DescribeMissing(const char* szWhat, const char* szName, CChars* pszDest);
-	size				NumMissing(void) const;
-	char*				GetMissing(size uiIndex);
+	size				NumMissing(void) const override;
+	char*				GetMissing(size uiIndex) override;
 	size				NumFixups(void) const;
 	SAsm65Fixup*		GetFixup(size uiIndex);
-	size				NumUnits(void) const;
-	CArrayUint8*		GetLazyImage(void);
+	size				NumUnits(void) const override;
+	CArrayUint8*		GetLazyImage(void) override;
 
 protected:
 	void				Include(CAsm65Object* pcObject);

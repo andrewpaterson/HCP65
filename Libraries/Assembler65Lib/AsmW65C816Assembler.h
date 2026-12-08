@@ -122,7 +122,7 @@ protected:
 	bool	mbRelax;		//.relax: a branch to a label too far away becomes a branch round a brl.
 
 public:
-	void			Init(void);
+	void			Init(void) override;
 
 	static void		IndexMnemonics(void);
 

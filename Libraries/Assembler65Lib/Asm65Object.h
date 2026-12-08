@@ -31,9 +31,12 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 
 //An object's debug records (CAsmDebugRecords) are the host's: a program on the HCP65 that reads objects (the kernal's
-//module loader) has none in them, and reads no further than their sources.
+//module loader) has none in them, and reads no further than their sources.  So is its interface (CAsmObject, which
+//the compiler and the linker see it through): the kernal's reader has no virtual functions.
 #ifndef __LIBC65__
 #define ASM65_DEBUG_RECORDS
+#define ASM65_OBJECT_INTERFACE
+#include "AssemblerLib/AsmObject.h"
 #endif
 
 
@@ -164,7 +167,11 @@ typedef CArrayTemplate<SAsm65Fingerprint>	CArrayAsm65Fingerprints;
 
 
 //An assembled translation unit: sections, symbols and relocations.
+#ifdef ASM65_OBJECT_INTERFACE
+class CAsm65Object : public CAsmObject
+#else
 class CAsm65Object
+#endif
 {
 protected:
 	CChars						mszName;
@@ -181,10 +188,14 @@ protected:
 	bool						mbSkipSectionBytes;
 
 public:
+	//Init, Kill and GetName are CAsmObject's, outside the kernal.
 	void				Init(const char* szName);
 	void				Kill(void);
 
 	const char*			GetName(void) const;
+#ifdef ASM65_OBJECT_INTERFACE
+	bool				DefinesSymbol(const char* szName);
+#endif
 
 	uint32				AddSection(const char* szName, const char* szGroup, EAsm65SectionKind eKind);
 	size				NumSections(void) const;
