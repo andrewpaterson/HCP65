@@ -284,7 +284,7 @@ which library functions may be to the implementation ([reentrancy]).  In Libc65 
 | `stdlib.h` | [`abs`], [`div`] and their `long` and `long long` forms; [`qsort`] and [`bsearch`] when the compare function is; [`strtol`], [`strtod`], [`atoi`] and the other conversions, but for [`errno`], which they set when a number is out of range. |
 | `stdio.h` | [`sprintf`], [`snprintf`], [`vsprintf`] and [`vsnprintf`]. |
 | `<atomic>` | Every operation. |
-| The runtime | The soft float routines and the compiler's runtime routines, so `float` and `double` arithmetic and, on the W65C816, multiplying, dividing and shifting. |
+| The runtime | The soft float routines and the compiler's runtime routines, so `float` and `double` arithmetic and, on the W65C816, multiplying, dividing, shifting and copying objects (`#!text R816_CopyBytes`, not [`memcpy`]). |
 
 These aren't: [`malloc`], [`free`], [`calloc`], [`realloc`] and their 32 forms, so `new` and
 `delete` too; [`rand`] and [`srand`]; [`atexit`], [`exit`] and the other ways of ending a
@@ -298,8 +298,8 @@ Conventions](reference/calling.md#interrupts) says, saving what a call may chang
 W65C816 the runtime routines work in their caller's direct page, so a handler that calls one
 itself, not through a C++ function, first points D at a frame of its own.  The test's handlers
 run a C++ function that calls many of them, [`sprintf`], [`strtol`], [`strlen`], [`strchr`], [`strcpy`],
-[`memcmp`], [`toupper`], [`div`], [`abs`], [`qsort`], `float` and `double` arithmetic, and `long`
-multiplying and dividing, and checks each answer, while the program calls them all again and again
+[`memcmp`], [`toupper`], [`div`], [`abs`], [`qsort`], `float` and `double` arithmetic, `long`
+multiplying and dividing, and a 90 byte object's copy, and checks each answer, while the program calls them all again and again
 and checks its own; the interrupt line is raised again a few instructions after each handler
 returns, over a thousand times, and neither is ever wrong on either processor
 `#!case TestLibc65ReentrantInterrupts`.

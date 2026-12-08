@@ -4,7 +4,8 @@
 
 
 //Libc65's reentrant functions called from an interrupt handler while main calls them too: sprintf, strtol, strlen,
-//strchr, strcpy, memcmp, toupper, div, abs, qsort, the soft float and the runtime's multiply and divide.  Work checks
+//strchr, strcpy, memcmp, toupper, div, abs, qsort, the soft float, the runtime's multiply and divide, and an object's
+//copy (90 bytes: a call of the runtime's R816_CopyBytes on the W65C816, of memcpy on the 65C64).  Work checks
 //each answer against another worked out a different way, and gives a bit for each that is wrong.  The handler does
 //Work every 32nd time it is let in, so that main gets on, and counts the times it went wrong in guiWrong.  7 if main
 //and the handler were never wrong and the handler ran often.  The handler's assembly counts each time in guiInterrupts
@@ -30,6 +31,7 @@ static const char gszReentrantInterrupts[] =
 	"	div_t	sDiv;\n"
 	"	float	f;\n"
 	"	double	d;\n"
+	"	struct SBlock { unsigned char auc[90]; } sFrom, sTo;\n"
 	"	iWrong = 0;\n"
 	"	sprintf(sz, \"%d-%x\", i, i);\n"
 	"	l = strtol(sz, &pcEnd, 10);\n"
@@ -53,6 +55,9 @@ static const char gszReentrantInterrupts[] =
 	"	for (k = 0; k < 5; k++) ai[k] = (i * (k + 3)) % 11;\n"
 	"	qsort(ai, 5, sizeof(int), Compare);\n"
 	"	for (k = 1; k < 5; k++) if (ai[k - 1] > ai[k]) iWrong |= 512;\n"
+	"	for (k = 0; k < 90; k++) sFrom.auc[k] = (unsigned char)(i + k * 3);\n"
+	"	sTo = sFrom;\n"
+	"	for (k = 0; k < 90; k++) if (sTo.auc[k] != (unsigned char)(i + k * 3)) iWrong |= 1024;\n"
 	"	return iWrong;\n"
 	"}\n"
 	"extern \"C\" void InterruptWork()\n"

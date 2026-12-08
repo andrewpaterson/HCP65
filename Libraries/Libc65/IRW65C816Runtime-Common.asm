@@ -1364,6 +1364,60 @@ R816_BcdSubtract_Done:
 		rtl
 
 
+; void R816_CopyBytes(void* pvDest, const void* pvSource, uint32 uiBytes): a class's bytes copied, for a copy longer
+; than the compiler writes out in place (CCPP65IRFrontEnd::CopyPieces, past CPP65_INLINE_MEMCPY).  Not Libc65's memcpy,
+; whose block moves change its own code: this one keeps everything in its frame, so an interrupt handler may copy an
+; object while the code it interrupted is copying one.  The compiler's calling convention: D is pointed at the stack,
+; so the destination is at D + 6, the source at D + 10 and the count at D + 14 (its high word at D + 16).  Two bytes a
+; turn through [[D + n]:24 + Y], which adds Y to all 24 bits, so a copy may cross a bank; each whole 64 KB moves both
+; pointers on a bank (their own copies on the stack) and Y starts again, then the rest, then an odd last byte.  About
+; 12 cycles a byte.
+		.section text.R816_CopyBytes
+		.global R816_CopyBytes
+R816_CopyBytes:
+		.width (A, X), 16
+		phd
+		tsc
+		tcd
+		ldy 0
+R816_CopyBytes_Block:
+		lda [D + 16]
+		beq R816_CopyBytes_Last
+R816_CopyBytes_Whole:
+		lda [[D + 10]:24 + Y]
+		sta [[D + 6]:24 + Y]
+		iny
+		iny
+		bne R816_CopyBytes_Whole
+		inc [D + 8]
+		inc [D + 12]
+		dec [D + 16]
+		bra R816_CopyBytes_Block
+R816_CopyBytes_Last:
+		lda [D + 14]
+		lsr A
+		tax
+		beq R816_CopyBytes_Odd
+R816_CopyBytes_Words:
+		lda [[D + 10]:24 + Y]
+		sta [[D + 6]:24 + Y]
+		iny
+		iny
+		dex
+		bne R816_CopyBytes_Words
+R816_CopyBytes_Odd:
+		lda [D + 14]
+		lsr A
+		bcc R816_CopyBytes_Done
+		sep m
+		lda [[D + 10]:24 + Y]
+		sta [[D + 6]:24 + Y]
+		rep m
+R816_CopyBytes_Done:
+		pld
+		rtl
+
+
 ; R816_UDiv16 and R816_URem16: the 16 bit divide n / d by shift and subtract, n (D + 15) shifting out of its top into
 ; the remainder (A) as the quotient's bits shift into its bottom.  d = 0 is q = $FFFF, r = n; d >= $8000 is q = 1 or 0
 ; (so the remainder never overflows A); n < d is q = 0.  When n's high byte is below d the quotient is a byte: the
