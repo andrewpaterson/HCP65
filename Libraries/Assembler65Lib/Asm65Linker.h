@@ -28,7 +28,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Object.h"
 #include "Asm65Library.h"
 #include "Asm65Output.h"
-#include "Asm65DebugInfo.h"
+#include "AssemblerLib/AsmDebugInfo.h"
 #include "Asm65Errors.h"
 
 
@@ -214,7 +214,7 @@ protected:
 
 	CAsm65Output							mcOutput;
 	CChars									mszMap;
-	CAsm65DebugInfo							mcDebugInfo;
+	CAsmDebugInfo							mcDebugInfo;
 
 public:
 	void				Init(void);
@@ -240,7 +240,7 @@ public:
 
 	CAsm65Output*		GetOutput(void);
 	CAsmLineTable*		GetLineTable(void);
-	CAsm65DebugInfo*	GetDebugInfo(void);
+	CAsmDebugInfo*		GetDebugInfo(void);
 	const char*			GetMap(void) const;
 	const char*			GetErrors(void) const;
 	size				NumErrors(void) const;

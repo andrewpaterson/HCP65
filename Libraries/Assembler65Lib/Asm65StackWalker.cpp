@@ -26,82 +26,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The code at uiPCIn in eSpace, no register known.
-//
-//////////////////////////////////////////////////////////////////////////
-void SAsm65StackRegisters::Init(uint32 uiPCIn, EAsm65StackSpace eSpace)
-{
-	uiPC = uiPCIn;
-	uiSpace = (uint8)eSpace;
-	uiKnown = 0;
-	memset(auiValues, 0, sizeof(auiValues));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void SAsm65StackRegisters::Set(size uiRegister, uint64 uiValue)
-{
-	auiValues[uiRegister] = uiValue;
-	uiKnown |= 1u << uiRegister;
-}
-
-
-void SAsm65StackRegisters::Forget(size uiRegister) { uiKnown &= ~(1u << uiRegister); }
-bool SAsm65StackRegisters::IsKnown(size uiRegister) const { return (uiKnown & (1u << uiRegister)) != 0; }
-uint64 SAsm65StackRegisters::Get(size uiRegister) const { return auiValues[uiRegister]; }
-uint32 SAsm65StackRegisters::GetS(void) const { return (uint32)auiValues[ASM65_DEBUG_S]; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The address whose source line the frame is at: the instruction it runs
-// next for the innermost frame (the first of a walk), else its call's,
-// just before where the call returns to.
-//
-//////////////////////////////////////////////////////////////////////////
-uint32 SAsm65StackFrame::GetLineAddress(void)
-{
-	return bInnermost ? uiPC : uiPC - 1;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The name of the row's function: its inline's callee's, or its own.
-// NULL for code the records don't describe.
-//
-//////////////////////////////////////////////////////////////////////////
-const char* SAsm65StackFrame::GetName(void)
-{
-	if (!psFunction)
-	{
-		return NULL;
-	}
-	return IsInline() ? pcRecords->GetInline(psFunction, (size)iInline)->szName.Text() : psFunction->szName.Text();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The inline just inside the row, whose call (szFile, uiLine) is the row's
-// line; NULL when the row is the innermost of its call (its line is its
-// line address's).
-//
-//////////////////////////////////////////////////////////////////////////
-SAsm65DebugInline* SAsm65StackFrame::GetCalled(void)
-{
-	return (psFunction && (iCalled >= 0)) ? pcRecords->GetInline(psFunction, (size)iCalled) : NULL;
-}
-
-
-bool SAsm65StackFrame::IsInline(void) { return iInline >= 0; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65StackWalker::Init(CAsm65StackMemory* pcMemory)
@@ -128,7 +52,7 @@ void CAsm65StackWalker::Kill(void)
 // the caller's, and must outlive the walker's walks.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65StackWalker::AddRecords(CAsm65DebugRecords* pcRecords, EAsm65StackSpace eSpace)
+void CAsm65StackWalker::AddRecords(CAsmDebugRecords* pcRecords, EAsmStackSpace eSpace)
 {
 	SAsm65StackRecords*	psRecords;
 
@@ -159,10 +83,10 @@ void CAsm65StackWalker::ClearRecords(void)
 // Returns how many.
 //
 //////////////////////////////////////////////////////////////////////////
-size CAsm65StackWalker::Walk(SAsm65StackRegisters* psRegisters, CArrayAsm65StackFrames* pasFrames, size uiMaxFrames, bool bInlines)
+size CAsm65StackWalker::Walk(SAsmStackRegisters* psRegisters, CArrayAsmStackFrames* pasFrames, size uiMaxFrames, bool bInlines)
 {
-	SAsm65StackFrame	sFrame;
-	SAsm65StackFrame	sCaller;
+	SAsmStackFrame		sFrame;
+	SAsmStackFrame		sCaller;
 	bool				bCaller;
 
 	pasFrames->ReInit();
@@ -171,8 +95,8 @@ size CAsm65StackWalker::Walk(SAsm65StackRegisters* psRegisters, CArrayAsm65Stack
 		return 0;
 	}
 
-	*(SAsm65StackRegisters*)&sFrame = *psRegisters;
-	Find(psRegisters->uiPC, (EAsm65StackSpace)psRegisters->uiSpace, &sFrame);
+	*(SAsmStackRegisters*)&sFrame = *psRegisters;
+	Find(psRegisters->uiPC, (EAsmStackSpace)psRegisters->uiSpace, &sFrame);
 	sFrame.bInnermost = true;
 	for (;;)
 	{
@@ -197,9 +121,9 @@ size CAsm65StackWalker::Walk(SAsm65StackRegisters* psRegisters, CArrayAsm65Stack
 // registers and frame).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65StackWalker::AddFrame(CArrayAsm65StackFrames* pasFrames, SAsm65StackFrame* psFrame, bool bInlines)
+void CAsm65StackWalker::AddFrame(CArrayAsmStackFrames* pasFrames, SAsmStackFrame* psFrame, bool bInlines)
 {
-	SAsm65StackFrame*	psRow;
+	SAsmStackFrame*		psRow;
 	int32				iInline;
 
 	psFrame->iCalled = -1;
@@ -227,9 +151,9 @@ void CAsm65StackWalker::AddFrame(CArrayAsm65StackFrames* pasFrames, SAsm65StackF
 // pointer can't be read.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::Locate(SAsm65StackFrame* psFrame, SAsm65DebugVariable* psVariable, SAsm65StackPlace* psPlace)
+bool CAsm65StackWalker::Locate(SAsmStackFrame* psFrame, SAsmDebugVariable* psVariable, SAsm65StackPlace* psPlace)
 {
-	SAsm65DebugRange*	psRange;
+	SAsmDebugRange*		psRange;
 
 	if (psVariable->uiWhere != ADW_Ranges)
 	{
@@ -287,18 +211,18 @@ bool CAsm65StackWalker::Locate(SAsm65StackFrame* psFrame, SAsm65DebugVariable* p
 //////////////////////////////////////////////////////////////////////////
 //
 // The value of uiBase in psFrame: a register's, or its frame address
-// (ASM65_DEBUG_FRAME).  The register its frame rule is from (.dframe R,
+// (ASM_DEBUG_FRAME).  The register its frame rule is from (.dframe R,
 // k: frame address R + k) is taken from the frame address, which the walk
 // finds in its prologue and epilogue too, where R is still or again its
 // caller's (DebuggerFixesPlan.txt G3).  False if it isn't known.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::Base(SAsm65StackFrame* psFrame, uint8 uiBase, uint64* puiValue)
+bool CAsm65StackWalker::Base(SAsmStackFrame* psFrame, uint8 uiBase, uint64* puiValue)
 {
-	SAsm65DebugFunction*	psFunction;
+	SAsmDebugFunction*		psFunction;
 
 	psFunction = psFrame->psFunction;
-	if (uiBase == ASM65_DEBUG_FRAME)
+	if (uiBase == ASM_DEBUG_FRAME)
 	{
 		*puiValue = psFrame->uiFrame;
 		return psFrame->bFrame;
@@ -323,7 +247,7 @@ bool CAsm65StackWalker::Base(SAsm65StackFrame* psFrame, uint8 uiBase, uint64* pu
 // (ADW_Indirect).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::LocateAt(SAsm65StackFrame* psFrame, uint8 uiWhere, uint8 uiBase, int32 iOffset, SAsm65StackPlace* psPlace)
+bool CAsm65StackWalker::LocateAt(SAsmStackFrame* psFrame, uint8 uiWhere, uint8 uiBase, int32 iOffset, SAsm65StackPlace* psPlace)
 {
 	uint64	uiValue;
 	uint32	uiPlace;
@@ -339,7 +263,7 @@ bool CAsm65StackWalker::LocateAt(SAsm65StackFrame* psFrame, uint8 uiWhere, uint8
 	case ADW_Frame:
 		break;
 	case ADW_Indirect:
-		if (!ReadValue((EAsm65StackSpace)psFrame->uiSpace, uiPlace, PointerBytes(), &uiValue))
+		if (!ReadValue((EAsmStackSpace)psFrame->uiSpace, uiPlace, PointerBytes(), &uiValue))
 		{
 			return false;
 		}
@@ -362,7 +286,7 @@ bool CAsm65StackWalker::LocateAt(SAsm65StackFrame* psFrame, uint8 uiWhere, uint8
 // (NULL) if no records describe it.  Its frame address isn't known yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::Find(uint32 uiPC, EAsm65StackSpace eSpace, SAsm65StackFrame* psFrame)
+bool CAsm65StackWalker::Find(uint32 uiPC, EAsmStackSpace eSpace, SAsmStackFrame* psFrame)
 {
 	size				ui;
 	SAsm65StackRecords*	psRecords;
@@ -396,11 +320,11 @@ bool CAsm65StackWalker::Find(uint32 uiPC, EAsm65StackSpace eSpace, SAsm65StackFr
 // those calls keep and those it saved.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::Caller(SAsm65StackFrame* psFrame, SAsm65StackFrame* psCaller)
+bool CAsm65StackWalker::Caller(SAsmStackFrame* psFrame, SAsmStackFrame* psCaller)
 {
-	SAsm65DebugFunction*	psFunction;
-	SAsm65StackRegisters	sCaller;
-	SAsm65StackRegisters	sReturning;
+	SAsmDebugFunction*		psFunction;
+	SAsmStackRegisters		sCaller;
+	SAsmStackRegisters		sReturning;
 	uint32					uiEntryS;
 
 	psFunction = psFrame->psFunction;
@@ -412,7 +336,7 @@ bool CAsm65StackWalker::Caller(SAsm65StackFrame* psFrame, SAsm65StackFrame* psCa
 		{
 			return false;
 		}
-		psFrame->uiFrame = uiEntryS + EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
+		psFrame->uiFrame = uiEntryS + EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
 	}
 	else
 	{
@@ -420,7 +344,7 @@ bool CAsm65StackWalker::Caller(SAsm65StackFrame* psFrame, SAsm65StackFrame* psCa
 		if (Returning(psFrame, &uiEntryS, &sReturning))
 		{
 			sCaller = sReturning;
-			psFrame->uiFrame = uiEntryS + EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
+			psFrame->uiFrame = uiEntryS + EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
 		}
 		else if (!FrameAddress(psFrame, &psFrame->uiFrame) || !ReadSaved(psFrame, &sCaller, &uiEntryS))
 		{
@@ -439,9 +363,9 @@ bool CAsm65StackWalker::Caller(SAsm65StackFrame* psFrame, SAsm65StackFrame* psCa
 // register isn't known or the address can't be read.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::FrameAddress(SAsm65StackFrame* psFrame, uint32* puiFrame)
+bool CAsm65StackWalker::FrameAddress(SAsmStackFrame* psFrame, uint32* puiFrame)
 {
-	SAsm65DebugFunction*	psFunction;
+	SAsmDebugFunction*		psFunction;
 	uint64					uiValue;
 
 	psFunction = psFrame->psFunction;
@@ -452,7 +376,7 @@ bool CAsm65StackWalker::FrameAddress(SAsm65StackFrame* psFrame, uint32* puiFrame
 	uiValue = psFrame->Get(psFunction->uiFrameRegister) + psFunction->iFrameOffset;
 	if (psFunction->uiFrame == ADF_Memory)
 	{
-		if (!ReadValue((EAsm65StackSpace)psFrame->uiSpace, StackAddress((int64)uiValue), Asm65DebugRegisterBytes(GetProcessor(), ASM65_DEBUG_S), &uiValue))
+		if (!ReadValue((EAsmStackSpace)psFrame->uiSpace, StackAddress((int64)uiValue), AsmDebugRegisterBytes(GetProcessor(), ASM_DEBUG_S), &uiValue))
 		{
 			return false;
 		}
@@ -471,15 +395,15 @@ bool CAsm65StackWalker::FrameAddress(SAsm65StackFrame* psFrame, uint32* puiFrame
 // on the kernel's own stack, keeps the process's S).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::ReadSaved(SAsm65StackFrame* psFrame, SAsm65StackRegisters* psCaller, uint32* puiEntryS)
+bool CAsm65StackWalker::ReadSaved(SAsmStackFrame* psFrame, SAsmStackRegisters* psCaller, uint32* puiEntryS)
 {
-	SAsm65DebugFunction*	psFunction;
-	SAsm65DebugSaved*		psSaved;
+	SAsmDebugFunction*		psFunction;
+	SAsmDebugSaved*			psSaved;
 	uint64					uiValue;
 	size					ui;
 
 	psFunction = psFrame->psFunction;
-	*puiEntryS = psFrame->uiFrame - EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
+	*puiEntryS = psFrame->uiFrame - EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
 	for (ui = 0; ui < psFunction->uiNumSaved; ui++)
 	{
 		psSaved = psFrame->pcRecords->GetSaved(psFunction, ui);
@@ -487,11 +411,11 @@ bool CAsm65StackWalker::ReadSaved(SAsm65StackFrame* psFrame, SAsm65StackRegister
 		{
 			continue;
 		}
-		if (!ReadValue((EAsm65StackSpace)psFrame->uiSpace, StackAddress((int64)psFrame->uiFrame + psSaved->iOffset), psSaved->uiBytes, &uiValue))
+		if (!ReadValue((EAsmStackSpace)psFrame->uiSpace, StackAddress((int64)psFrame->uiFrame + psSaved->iOffset), psSaved->uiBytes, &uiValue))
 		{
 			return false;
 		}
-		if (psSaved->uiWhat == ASM65_DEBUG_S)
+		if (psSaved->uiWhat == ASM_DEBUG_S)
 		{
 			*puiEntryS = (uint32)uiValue;
 		}
@@ -512,16 +436,16 @@ bool CAsm65StackWalker::ReadSaved(SAsm65StackFrame* psFrame, SAsm65StackRegister
 // call.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::ReturnTo(SAsm65StackFrame* psFrame, uint32 uiEntryS, SAsm65StackRegisters* psCallerRegisters, SAsm65StackFrame* psCaller)
+bool CAsm65StackWalker::ReturnTo(SAsmStackFrame* psFrame, uint32 uiEntryS, SAsmStackRegisters* psCallerRegisters, SAsmStackFrame* psCaller)
 {
-	EAsm65DebugEntry	eEntry;
-	EAsm65StackSpace	eSpace;
+	EAsmDebugEntry		eEntry;
+	EAsmStackSpace		eSpace;
 	uint32				uiPBytes;
 	uint32				uiReturnBytes;
 	uint64				uiPushed;
 	int64				iCallerS;
 
-	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
+	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
 	eSpace = CallerSpace(psFrame);
 	CallBytes(eEntry, &uiPBytes, &uiReturnBytes);
 	iCallerS = (int64)uiEntryS + uiPBytes + uiReturnBytes;
@@ -531,9 +455,9 @@ bool CAsm65StackWalker::ReturnTo(SAsm65StackFrame* psFrame, uint32 uiEntryS, SAs
 	{
 		return false;
 	}
-	*(SAsm65StackRegisters*)psCaller = *psCallerRegisters;
+	*(SAsmStackRegisters*)psCaller = *psCallerRegisters;
 	Find(ReturnAddress(eEntry, uiPushed, psFrame->uiPC), eSpace, psCaller);
-	psCaller->Set(ASM65_DEBUG_S, (uint64)iCallerS);
+	psCaller->Set(ASM_DEBUG_S, (uint64)iCallerS);
 	return true;
 }
 
@@ -543,7 +467,7 @@ bool CAsm65StackWalker::ReturnTo(SAsm65StackFrame* psFrame, uint32 uiEntryS, SAs
 // uiBytes (up to 8) little endian from uiAddress in eSpace.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65StackWalker::ReadValue(EAsm65StackSpace eSpace, uint32 uiAddress, size uiBytes, uint64* puiValue)
+bool CAsm65StackWalker::ReadValue(EAsmStackSpace eSpace, uint32 uiAddress, size uiBytes, uint64* puiValue)
 {
 	uint8	auiBytes[8];
 	size	ui;
@@ -567,9 +491,9 @@ bool CAsm65StackWalker::ReadValue(EAsm65StackSpace eSpace, uint32 uiAddress, siz
 // interrupt from it.
 //
 //////////////////////////////////////////////////////////////////////////
-EAsm65StackSpace CAsm65StackWalker::CallerSpace(SAsm65StackFrame* psFrame)
+EAsmStackSpace CAsm65StackWalker::CallerSpace(SAsmStackFrame* psFrame)
 {
-	return (psFrame->psFunction->uiEntry == ADE_UserInterrupt) ? ASS_User : (EAsm65StackSpace)psFrame->uiSpace;
+	return (psFrame->psFunction->uiEntry == ADE_UserInterrupt) ? ASS_User : (EAsmStackSpace)psFrame->uiSpace;
 }
 
 
@@ -579,7 +503,7 @@ EAsm65StackSpace CAsm65StackWalker::CallerSpace(SAsm65StackFrame* psFrame)
 // the function's entry plus these.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsm65StackWalker::EntryBytes(EAsm65DebugEntry eEntry)
+uint32 CAsm65StackWalker::EntryBytes(EAsmDebugEntry eEntry)
 {
 	uint32	uiPBytes;
 	uint32	uiReturnBytes;
@@ -595,7 +519,7 @@ uint32 CAsm65StackWalker::EntryBytes(EAsm65DebugEntry eEntry)
 // NULL for a processor that has none.
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65StackWalker* Asm65NewStackWalker(EAsm65DebugProcessor eProcessor, CAsm65StackMemory* pcMemory)
+CAsm65StackWalker* Asm65NewStackWalker(EAsmDebugProcessor eProcessor, CAsm65StackMemory* pcMemory)
 {
 	CAsm65StackWalker*	pcWalker;
 

@@ -25,6 +25,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65StackWalker.h"
 
 
+class CFast65C64;
+
+
 //What a register holds while CAsm65C64StackWalker follows a function's code: its entry S less iBelow, if known.
 struct SAsm65C64StackValue
 {
@@ -69,21 +72,25 @@ struct SAsm65C64StackBranch
 class CAsm65C64StackWalker : public CAsm65StackWalker
 {
 public:
-	EAsm65DebugProcessor	GetProcessor(void) override;
+	EAsmDebugProcessor		GetProcessor(void) override;
 
 protected:
-	bool	Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller) override;
-	bool	Returning(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller) override;
-	void	CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
-	uint32	ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
+	bool	Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
+	bool	Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
+	void	CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
+	uint32	ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
 	uint32	PreservedRegisters(void) override;
 	uint32	StackAddress(int64 iAddress) override;
 	size	PointerBytes(void) override;
 
-	size	Instruction(EAsm65StackSpace eSpace, uint32 uiAddress, S65C64Decoded* psDecoded, uint64* puiImmediate);
+	size	Instruction(EAsmStackSpace eSpace, uint32 uiAddress, S65C64Decoded* psDecoded, uint64* puiImmediate);
 	bool	Step(SAsm65C64StackState* psState, S65C64Decoded* psDecoded, uint64 uiImmediate);
 	bool	Stack(SAsm65C64StackState* psState, E65Register eStack, int64 iBytes);
 };
+
+
+//A stopped 65C64's registers as a walk knows them (by EAsm65C64DebugRegister), its code running in eSpace.
+void	Asm65C64StackRegisters(SAsmStackRegisters* psRegisters, CFast65C64* pcFast, EAsmStackSpace eSpace);
 
 
 #endif // __ASM_65C64_STACK_WALKER_H__

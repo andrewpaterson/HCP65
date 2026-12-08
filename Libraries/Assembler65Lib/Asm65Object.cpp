@@ -457,7 +457,7 @@ SAsm65Fingerprint* CAsm65Object::GetFingerprint(size uiIndex)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65DebugRecords* CAsm65Object::GetDebug(void)
+CAsmDebugRecords* CAsm65Object::GetDebug(void)
 {
 	return &mcDebug;
 }

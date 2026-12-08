@@ -37,7 +37,7 @@ public:
 
 	uint8*			GetExecutable(void) const;
 	size			GetExecutableSize(void) const;
-	CAsm65DebugInfo*	GetDebugInfo(void);
+	CAsmDebugInfo*		GetDebugInfo(void);
 	const char*		GetMap(void);
 	const char*		GetErrors(void) const;
 

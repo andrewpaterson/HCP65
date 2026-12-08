@@ -142,7 +142,7 @@ protected:
 	//Provided by each processor's assembler.
 	virtual bool	Instruction(SAsm65Token* psMnemonic) =0;
 	virtual bool	IsRegisterName(SAsm65Token* psToken) =0;
-	virtual EAsm65DebugProcessor	DebugProcessor(void) =0;
+	virtual EAsmDebugProcessor		DebugProcessor(void) =0;
 	virtual uint32	InstructionAlignment(void) =0;
 	virtual bool	ProcessorDirective(SAsm65Token* psDirective, bool* pbResult);
 	virtual void	SectionStarted(void);

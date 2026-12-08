@@ -23,6 +23,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65StackWalker.h"
 
 
+class CFastW65C816;
+
+
 //The W65C816's part of a stack walk (CAsm65StackWalker): following a prologue from the function's start (S's distance
 //below its entry S, the copies of S in A, X and Y, and where phd pushed the caller's D), and an epilogue to its rtl,
 //rts or rti (pulls only); jsl's, jsr's and an interrupt's returns; its stacks in bank 0, its pointers 24 bits.  An
@@ -30,21 +33,25 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 class CAsmW65C816StackWalker : public CAsm65StackWalker
 {
 public:
-	EAsm65DebugProcessor	GetProcessor(void) override;
+	EAsmDebugProcessor		GetProcessor(void) override;
 
 protected:
-	bool	Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller) override;
-	bool	Returning(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller) override;
-	void	CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
-	uint32	ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
+	bool	Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
+	bool	Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
+	void	CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
+	uint32	ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
 	uint32	PreservedRegisters(void) override;
 	uint32	StackAddress(int64 iAddress) override;
 	size	PointerBytes(void) override;
 
-	bool	IsIndirectCall(EAsm65StackSpace eSpace, uint32 uiAddress, uint16 uiS);
-	bool	ReadWord(EAsm65StackSpace eSpace, uint32 uiAddress, uint16* puiWord);
-	size	Instruction(EAsm65StackSpace eSpace, uint32 uiAddress, uint8* puiBytes, bool bIndex8, bool bMemory8);
+	bool	IsIndirectCall(EAsmStackSpace eSpace, uint32 uiAddress, uint16 uiS);
+	bool	ReadWord(EAsmStackSpace eSpace, uint32 uiAddress, uint16* puiWord);
+	size	Instruction(EAsmStackSpace eSpace, uint32 uiAddress, uint8* puiBytes, bool bIndex8, bool bMemory8);
 };
+
+
+//A stopped W65C816's registers as a walk knows them (by EAsmW65C816DebugRegister), its code running in eSpace.
+void	AsmW65C816StackRegisters(SAsmStackRegisters* psRegisters, CFastW65C816* pcFast, EAsmStackSpace eSpace);
 
 
 #endif // __ASM_W65C816_STACK_WALKER_H__

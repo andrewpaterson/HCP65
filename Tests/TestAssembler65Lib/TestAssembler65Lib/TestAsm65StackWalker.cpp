@@ -5,6 +5,7 @@
 #include "Assembler65Lib/AsmW65C816StackWalker.h"
 #include "Assembler65Lib/Asm65C64Assembler.h"
 #include "Assembler65Lib/Asm65C64FrameCheck.h"
+#include "Assembler65Lib/Asm65C64StackWalker.h"
 #include "TestLib/Assert.h"
 
 
@@ -236,8 +237,8 @@ static const char* gszTestAsm65StackWalker65C64 =
 //being run.
 struct STestAsm65StackWalker
 {
-	EAsm65DebugProcessor	eProcessor;
-	CAsm65DebugRecords		acRecords[2];		//EAsm65StackSpace's.
+	EAsmDebugProcessor		eProcessor;
+	CAsmDebugRecords		acRecords[2];		//EAsmStackSpace's.
 	CAsm65Memory			cMemory;
 	CFastW65C816			cFastW65C816;
 	CFast65C64				cFast65C64;
@@ -245,8 +246,8 @@ struct STestAsm65StackWalker
 	CAsm65C64FrameCheck		cCheck65C64;
 	CAsm65FrameCheck*		pcCheck;
 	CAsm65StackWalker*		pcWalker;
-	CArrayAsm65StackFrames	asFrames;
-	SAsm65StackRegisters	sRegisters;
+	CArrayAsmStackFrames	asFrames;
+	SAsmStackRegisters		sRegisters;
 	int64					iKernel;			//Code from here on is the kernel's: before, user mode's.
 };
 
@@ -257,7 +258,7 @@ struct STestAsm65StackWalker
 // mode's code is from szKernel's label (none when NULL).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, EAsm65DebugProcessor eProcessor, const char* szSource, const char* szKernel)
+static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, EAsmDebugProcessor eProcessor, const char* szSource, const char* szKernel)
 {
 	psTest->eProcessor = eProcessor;
 	AssertString("", pcAssembler->Assemble(szSource) ? "" : pcAssembler->GetErrors());
@@ -278,10 +279,10 @@ static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAs
 // if it is after iKernel.  Returns those records, for what it saved.
 //
 //////////////////////////////////////////////////////////////////////////
-static CAsm65DebugRecords* TestAsm65StackWalkerFunction(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, const char* szName, const char* szBody, EAsm65DebugEntry eEntry,
-														EAsm65DebugFrame eFrame = ADF_FollowS, uint8 uiRegister = ASM65_DEBUG_S, int32 iOffset = 0, int32 iAdjust = 0)
+static CAsmDebugRecords* TestAsm65StackWalkerFunction(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, const char* szName, const char* szBody, EAsmDebugEntry eEntry,
+														EAsmDebugFrame eFrame = ADF_FollowS, uint8 uiRegister = ASM_DEBUG_S, int32 iOffset = 0, int32 iAdjust = 0)
 {
-	CAsm65DebugRecords*	pcRecords;
+	CAsmDebugRecords*	pcRecords;
 	CChars				szEnd;
 	int64				iStart;
 	int64				iBody;
@@ -346,12 +347,12 @@ static void TestAsm65StackWalkerRegisters(STestAsm65StackWalker* psTest)
 	if (psTest->eProcessor == ADP_65C64)
 	{
 		uiPC = psTest->cFast65C64.GetProgramCounter();
-		psTest->sRegisters.Init(&psTest->cFast65C64, (uiPC >= psTest->iKernel) ? ASS_Kernel : ASS_User);
+		Asm65C64StackRegisters(&psTest->sRegisters, &psTest->cFast65C64, (uiPC >= psTest->iKernel) ? ASS_Kernel : ASS_User);
 	}
 	else
 	{
 		uiPC = psTest->cFastW65C816.GetProgramAddress();
-		psTest->sRegisters.Init(&psTest->cFastW65C816, (uiPC >= psTest->iKernel) ? ASS_Kernel : ASS_User);
+		AsmW65C816StackRegisters(&psTest->sRegisters, &psTest->cFastW65C816, (uiPC >= psTest->iKernel) ? ASS_Kernel : ASS_User);
 	}
 }
 
@@ -367,7 +368,7 @@ static void TestAsm65StackWalkerRegisters(STestAsm65StackWalker* psTest)
 //////////////////////////////////////////////////////////////////////////
 static size TestAsm65StackWalkerRun(STestAsm65StackWalker* psTest, int64 iShortFrom, int64 iShortTo)
 {
-	SAsm65StackRegisters*	psRegisters;
+	SAsmStackRegisters*		psRegisters;
 	size					uiSteps;
 	size					uiWrong;
 	size					uiWrongFrame;
@@ -485,7 +486,7 @@ void TestAsm65StackWalkerInterrupts(void)
 {
 	STestAsm65StackWalker	sTest;
 	CAsmW65C816Assembler	cAssembler;
-	CAsm65DebugRecords*		pcRecords;
+	CAsmDebugRecords*		pcRecords;
 	int64					iSwitch;
 	int64					iBody;
 
@@ -524,7 +525,7 @@ void TestAsm65StackWalker65C64(void)
 {
 	STestAsm65StackWalker	sTest;
 	CAsm65C64Assembler		cAssembler;
-	CAsm65DebugRecords*		pcRecords;
+	CAsmDebugRecords*		pcRecords;
 	int64					iBrk;
 
 	cAssembler.Init();
@@ -558,12 +559,12 @@ void TestAsm65StackWalker65C64(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65StackWalkerLocate(void)
 {
-	CAsm65DebugRecords		cRecords;
+	CAsmDebugRecords		cRecords;
 	CAsm65Memory			cMemory;
 	CAsm65StackWalker*		pcWalker;
-	SAsm65StackFrame		sFrame;
+	SAsmStackFrame			sFrame;
 	SAsm65StackPlace		sPlace;
-	SAsm65DebugVariable*	psVariable;
+	SAsmDebugVariable*		psVariable;
 
 	cRecords.Init();
 	cRecords.AddFunction("Ranged", 0, 0x100, ADE_Long);
@@ -650,12 +651,12 @@ void TestAsm65StackWalkerLocate(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65StackWalkerInlines(void)
 {
-	CAsm65DebugRecords		cRecords;
+	CAsmDebugRecords		cRecords;
 	CAsm65Memory			cMemory;
 	CAsm65StackWalker*		pcWalker;
-	SAsm65StackRegisters	sRegisters;
-	CArrayAsm65StackFrames	asFrames;
-	SAsm65StackFrame*		psFrame;
+	SAsmStackRegisters		sRegisters;
+	CArrayAsmStackFrames	asFrames;
+	SAsmStackFrame*			psFrame;
 
 	cRecords.Init();
 	cRecords.SetProcessor(ADP_65C64);

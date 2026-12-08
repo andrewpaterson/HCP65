@@ -173,7 +173,7 @@ static bool IsExit(S65C64Decoded* psDecoded)
 // function the jmp goes to returns to its caller.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsTailJump(S65C64Decoded* psDecoded, uint32 uiNext, uint64 uiImmediate, SAsm65DebugFunction* psFunction)
+static bool IsTailJump(S65C64Decoded* psDecoded, uint32 uiNext, uint64 uiImmediate, SAsmDebugFunction* psFunction)
 {
 	uint32	uiTarget;
 	bool	bAlways;
@@ -217,17 +217,17 @@ static bool IsUnwinding(S65C64Decoded* psDecoded)
 // pcFast's registers as they are, its code running in eSpace.
 //
 //////////////////////////////////////////////////////////////////////////
-void SAsm65StackRegisters::Init(CFast65C64* pcFast, EAsm65StackSpace eSpace)
+void Asm65C64StackRegisters(SAsmStackRegisters* psRegisters, CFast65C64* pcFast, EAsmStackSpace eSpace)
 {
-	Init(pcFast->GetProgramCounter(), eSpace);
-	Set(A65DR_S, pcFast->GetS());
-	Set(A65DR_V, pcFast->GetV());
-	Set(A65DR_W, pcFast->GetW());
-	Set(A65DR_A, pcFast->GetA());
-	Set(A65DR_B, pcFast->GetB());
-	Set(A65DR_X, pcFast->GetX());
-	Set(A65DR_Y, pcFast->GetY());
-	Set(A65DR_P, pcFast->GetP());
+	psRegisters->Init(pcFast->GetProgramCounter(), eSpace);
+	psRegisters->Set(A65DR_S, pcFast->GetS());
+	psRegisters->Set(A65DR_V, pcFast->GetV());
+	psRegisters->Set(A65DR_W, pcFast->GetW());
+	psRegisters->Set(A65DR_A, pcFast->GetA());
+	psRegisters->Set(A65DR_B, pcFast->GetB());
+	psRegisters->Set(A65DR_X, pcFast->GetX());
+	psRegisters->Set(A65DR_Y, pcFast->GetY());
+	psRegisters->Set(A65DR_P, pcFast->GetP());
 }
 
 
@@ -290,7 +290,7 @@ uint8 SAsm65C64StackState::Bytes(E65Register eRegister)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-EAsm65DebugProcessor CAsm65C64StackWalker::GetProcessor(void)
+EAsmDebugProcessor CAsm65C64StackWalker::GetProcessor(void)
 {
 	return ADP_65C64;
 }
@@ -303,7 +303,7 @@ EAsm65DebugProcessor CAsm65C64StackWalker::GetProcessor(void)
 // read.
 //
 //////////////////////////////////////////////////////////////////////////
-size CAsm65C64StackWalker::Instruction(EAsm65StackSpace eSpace, uint32 uiAddress, S65C64Decoded* psDecoded, uint64* puiImmediate)
+size CAsm65C64StackWalker::Instruction(EAsmStackSpace eSpace, uint32 uiAddress, S65C64Decoded* psDecoded, uint64* puiImmediate)
 {
 	uint8	auiBytes[2 + 2 * MAX_65C64_OPERAND_WORDS];
 	size	uiLength;
@@ -526,7 +526,7 @@ bool CAsm65C64StackWalker::Step(SAsm65C64StackState* psState, S65C64Decoded* psD
 // function hasn't changed it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65C64StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller)
+bool CAsm65C64StackWalker::Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller)
 {
 	CArrayTemplate<SAsm65C64StackBranch>	asBranches;
 	SAsm65C64StackBranch*	psBranch;
@@ -543,9 +543,9 @@ bool CAsm65C64StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, 
 	int						iRegister;
 	bool					bCut;
 	bool					bAlways;
-	EAsm65StackSpace		eSpace;
+	EAsmStackSpace			eSpace;
 
-	eSpace = (EAsm65StackSpace)psFrame->uiSpace;
+	eSpace = (EAsmStackSpace)psFrame->uiSpace;
 	sState.Init(0, false);
 	sBeforeExit = sState;
 	asBranches.Init();
@@ -626,7 +626,7 @@ bool CAsm65C64StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, 
 // return is its entry S.  False for any other.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65C64StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller)
+bool CAsm65C64StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller)
 {
 	SAsm65C64StackState	sState;
 	S65C64Decoded		sDecoded;
@@ -638,11 +638,11 @@ bool CAsm65C64StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEntry
 	size				ui;
 	int					i;
 	int64				iValue;
-	EAsm65StackSpace	eSpace;
-	EAsm65DebugEntry	eEntry;
+	EAsmStackSpace		eSpace;
+	EAsmDebugEntry		eEntry;
 
-	eSpace = (EAsm65StackSpace)psFrame->uiSpace;
-	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
+	eSpace = (EAsmStackSpace)psFrame->uiSpace;
+	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
 	sState.Init((uint16)psFrame->Get(A65DR_P), psFrame->IsKnown(A65DR_P));
 	uiS = psFrame->GetS();
 	uiAddress = psFrame->uiPC;
@@ -725,7 +725,7 @@ bool CAsm65C64StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEntry
 // brk) that, then P.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65C64StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
+void CAsm65C64StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
 {
 	*puiPBytes = ((eEntry == ADE_Interrupt) || (eEntry == ADE_UserInterrupt)) ? 2 : 0;
 	*puiReturnBytes = 4;
@@ -738,7 +738,7 @@ void CAsm65C64StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes,
 // the one interrupted.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsm65C64StackWalker::ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
+uint32 CAsm65C64StackWalker::ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
 {
 	return (uint32)uiPushed;
 }

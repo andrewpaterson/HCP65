@@ -20,6 +20,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "AsmW65C816Opcodes.h"
+#include "AsmW65C816StackWalker.h"
 #include "AsmW65C816FrameCheck.h"
 
 
@@ -73,9 +74,9 @@ void CAsmW65C816FrameCheck::Step(void)
 // The processor's registers as they are (its code the kernel's space's).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsmW65C816FrameCheck::GetRegisters(SAsm65StackRegisters* psRegisters)
+void CAsmW65C816FrameCheck::GetRegisters(SAsmStackRegisters* psRegisters)
 {
-	psRegisters->Init(mpcFast, ASS_Kernel);
+	AsmW65C816StackRegisters(psRegisters, mpcFast, ASS_Kernel);
 }
 
 

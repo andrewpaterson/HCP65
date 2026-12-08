@@ -54,11 +54,11 @@ public:
 	size				Run(size uiMaxSteps);
 	size				RunWalking(size uiMaxSteps, CAsm65StackWalker* pcWalker, CChars* pszWrong);
 	virtual bool		IsStopped(void) = 0;
-	virtual void		GetRegisters(SAsm65StackRegisters* psRegisters) = 0;
+	virtual void		GetRegisters(SAsmStackRegisters* psRegisters) = 0;
 
 	size				NumCalls(void) const;
 	SAsm65FrameCall*	GetCall(size uiIndex);
-	size				WrongFrame(CArrayAsm65StackFrames* pasFrames);
+	size				WrongFrame(CArrayAsmStackFrames* pasFrames);
 
 protected:
 	void				AddCall(uint32 uiS, uint32 uiReturn, uint32 uiReturnTo);

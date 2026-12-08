@@ -133,7 +133,7 @@ size CHCP65ExeBuilder::GetExecutableSize(void) const
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65DebugInfo* CHCP65ExeBuilder::GetDebugInfo(void)
+CAsmDebugInfo* CHCP65ExeBuilder::GetDebugInfo(void)
 {
 	return mcBuilder.GetDebugInfo();
 }

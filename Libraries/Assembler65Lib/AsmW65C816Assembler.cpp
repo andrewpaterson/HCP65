@@ -59,7 +59,7 @@ bool CAsmW65C816Assembler::IsRegisterName(SAsm65Token* psToken)
 // The processor its objects' debug records are for.
 //
 //////////////////////////////////////////////////////////////////////////
-EAsm65DebugProcessor CAsmW65C816Assembler::DebugProcessor(void)
+EAsmDebugProcessor CAsmW65C816Assembler::DebugProcessor(void)
 {
 	return ADP_W65C816;
 }

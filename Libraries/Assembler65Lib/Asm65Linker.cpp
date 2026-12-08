@@ -1743,7 +1743,7 @@ void CAsm65Linker::BuildDebugInfo(void)
 		for (j = 0; j < pcObject->NumSections(); j++)
 		{
 			psLinkSection = GetLinkSection(i, (uint32)j);
-			auiAddresses.Add(IsPlaced(psLinkSection) ? psLinkSection->uiAddress : ASM65_DEBUG_NONE);
+			auiAddresses.Add(IsPlaced(psLinkSection) ? psLinkSection->uiAddress : ASM_DEBUG_NONE);
 		}
 		mcDebugInfo.GetRecords()->Append(pcObject->GetDebug(), &auiAddresses);
 		auiAddresses.Kill();
@@ -2194,7 +2194,7 @@ CAsmLineTable* CAsm65Linker::GetLineTable(void)
 // The program's line table and debug records, as the last link made them.
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65DebugInfo* CAsm65Linker::GetDebugInfo(void)
+CAsmDebugInfo* CAsm65Linker::GetDebugInfo(void)
 {
 	return &mcDebugInfo;
 }

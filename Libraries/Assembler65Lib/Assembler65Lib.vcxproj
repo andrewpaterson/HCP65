@@ -95,8 +95,6 @@
     <ClCompile Include="Asm65Memory.cpp" />
     <ClCompile Include="Asm65Object.cpp" />
     <ClCompile Include="Asm65C64Operands.cpp" />
-    <ClCompile Include="Asm65DebugInfo.cpp" />
-    <ClCompile Include="Asm65DebugRecords.cpp" />
     <ClCompile Include="Asm65Output.cpp" />
     <ClCompile Include="Asm65Source.cpp" />
     <ClCompile Include="Asm65StackWalker.cpp" />
@@ -122,8 +120,6 @@
     <ClInclude Include="Asm65HostFiles.h" />
     <ClInclude Include="Asm65KeptTokens.h" />
     <ClInclude Include="Asm65C64Lockstep.h" />
-    <ClInclude Include="Asm65DebugInfo.h" />
-    <ClInclude Include="Asm65DebugRecords.h" />
     <ClInclude Include="Asm65Library.h" />
     <ClInclude Include="Asm65Linker.h" />
     <ClInclude Include="Asm65Image.h" />

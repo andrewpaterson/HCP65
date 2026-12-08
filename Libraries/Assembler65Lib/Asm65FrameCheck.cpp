@@ -75,9 +75,9 @@ size CAsm65FrameCheck::Run(size uiMaxSteps)
 //////////////////////////////////////////////////////////////////////////
 size CAsm65FrameCheck::RunWalking(size uiMaxSteps, CAsm65StackWalker* pcWalker, CChars* pszWrong)
 {
-	CArrayAsm65StackFrames	asFrames;
-	SAsm65StackRegisters	sRegisters;
-	SAsm65StackFrame*		psFrame;
+	CArrayAsmStackFrames	asFrames;
+	SAsmStackRegisters		sRegisters;
+	SAsmStackFrame*			psFrame;
 	size					uiSteps;
 	size					uiWrong;
 	size					uiFrame;
@@ -178,9 +178,9 @@ SAsm65FrameCall* CAsm65FrameCheck::GetCall(size uiIndex)
 // 0 if the walk is right.
 //
 //////////////////////////////////////////////////////////////////////////
-size CAsm65FrameCheck::WrongFrame(CArrayAsm65StackFrames* pasFrames)
+size CAsm65FrameCheck::WrongFrame(CArrayAsmStackFrames* pasFrames)
 {
-	SAsm65StackFrame*	psFrame;
+	SAsmStackFrame*		psFrame;
 	SAsm65FrameCall*	psCall;
 	size				uiFrames;
 	size				uiCalls;

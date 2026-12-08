@@ -747,8 +747,8 @@ void TestAsm65LinkerLineTable(void)
 	SLinkTest			sTest;
 	CAsmLineTable*		pcTable;
 	CAsmLineTable*		pcRead;
-	CAsm65DebugInfo		cRead;
-	CAsm65DebugInfo		cEmpty;
+	CAsmDebugInfo		cRead;
+	CAsmDebugInfo		cEmpty;
 	CFileUtil			cFileUtil;
 	filePos				iBigFile;
 	CMemoryFile*		pcMemoryFile;
@@ -1063,17 +1063,17 @@ void TestAsm65LinkerRelocatable(void)
 void TestAsm65LinkerDebugRecords(void)
 {
 	SLinkTest				sTest;
-	CAsm65DebugRecords*		pcRecords;
-	CAsm65DebugInfo			cRead;
+	CAsmDebugRecords*		pcRecords;
+	CAsmDebugInfo			cRead;
 	CAsm65Object			cObject;
 	CMemoryFile*			pcMemoryFile;
-	SAsm65DebugFunction*	psFunction;
-	SAsm65DebugVariable*	psVariable;
-	SAsm65DebugGlobal*		psGlobal;
-	SAsm65DebugType*		psType;
-	SAsm65DebugType*		psInt;
-	SAsm65DebugMember*		psMember;
-	SAsm65DebugSaved*		psSaved;
+	SAsmDebugFunction*		psFunction;
+	SAsmDebugVariable*		psVariable;
+	SAsmDebugGlobal*		psGlobal;
+	SAsmDebugType*			psType;
+	SAsmDebugType*			psInt;
+	SAsmDebugMember*		psMember;
+	SAsmDebugSaved*			psSaved;
 	int64					iStart;
 	int64					iBody;
 	int64					iOther;
@@ -1162,11 +1162,11 @@ void TestAsm65LinkerDebugRecords(void)
 	psFunction = pcRecords->FindFunction((uint32)iStart);
 	AssertTrue(psFunction != NULL);
 	AssertString("Start", psFunction->szName.Text());
-	AssertInt(ASM65_DEBUG_ABSOLUTE, psFunction->sStart.uiSection);
+	AssertInt(ASM_DEBUG_ABSOLUTE, psFunction->sStart.uiSection);
 	AssertInt((uint32)iStart, psFunction->sStart.uiOffset);
 	AssertInt((uint32)iBody, psFunction->uiBody);
 	AssertInt(ADE_Long, psFunction->uiEntry);
-	AssertInt(ASM65_DEBUG_NONE, psFunction->uiResult);
+	AssertInt(ASM_DEBUG_NONE, psFunction->uiResult);
 	AssertInt(ADF_Register, psFunction->uiFrame);
 	AssertInt(A65DR_V, psFunction->uiFrameRegister);
 	AssertInt(14, psFunction->iFrameOffset);
@@ -1191,7 +1191,7 @@ void TestAsm65LinkerDebugRecords(void)
 	AssertString("CShape::Area", psFunction->szName.Text());
 	AssertInt(ADE_Short, psFunction->uiEntry);
 	AssertInt(ADF_FollowS, psFunction->uiFrame);
-	AssertInt(ASM65_DEBUG_FRAME, psFunction->uiBase);
+	AssertInt(ASM_DEBUG_FRAME, psFunction->uiBase);
 	AssertInt(0, psFunction->uiNumSaved);
 	AssertInt((uint32)iOther, psFunction->uiBody);
 	AssertInt((uint32)LinkedSymbol(&sTest, "Stray"), psFunction->uiEnd);
@@ -1246,7 +1246,7 @@ void TestAsm65LinkerDebugRecords(void)
 	AssertInt(3, psType->uiNumMembers);
 	AssertTrue(pcRecords->FindType("CShape") == psType);
 	AssertTrue(pcRecords->GetType(pcRecords->FindTypeIndex("CShape")) == psType);
-	AssertInt(ASM65_DEBUG_NONE, pcRecords->FindTypeIndex("CCircle"));
+	AssertInt(ASM_DEBUG_NONE, pcRecords->FindTypeIndex("CCircle"));
 	AssertInt(ADM_VTable, pcRecords->GetMember(psType, 0)->uiKind);
 	psMember = pcRecords->GetMember(psType, 2);
 	AssertString("miSides", psMember->szName.Text());
@@ -1264,7 +1264,7 @@ void TestAsm65LinkerDebugRecords(void)
 	psGlobal = pcRecords->FindGlobal("giCount", NULL);
 	AssertTrue(psGlobal != NULL);
 	AssertInt((uint32)iCount, psGlobal->sPlace.uiOffset);
-	AssertInt(ASM65_DEBUG_NONE, psGlobal->uiFunction);
+	AssertInt(ASM_DEBUG_NONE, psGlobal->uiFunction);
 	AssertTrue(pcRecords->FindGlobal("siCalls", NULL) == NULL);
 	psGlobal = pcRecords->FindGlobal("siCalls", pcRecords->FindFunction((uint32)iStart));
 	AssertTrue(psGlobal != NULL);
@@ -1327,12 +1327,12 @@ void TestAsm65LinkerDebugRecords(void)
 void TestAsm65LinkerDebugRanges(void)
 {
 	SLinkTest				sTest;
-	CAsm65DebugRecords*		pcRecords;
+	CAsmDebugRecords*		pcRecords;
 	CAsm65Object			cObject;
 	CMemoryFile*			pcMemoryFile;
-	SAsm65DebugFunction*	psFunction;
-	SAsm65DebugVariable*	psVariable;
-	SAsm65DebugRange*		psRange;
+	SAsmDebugFunction*		psFunction;
+	SAsmDebugVariable*		psVariable;
+	SAsmDebugRange*			psRange;
 	uint32					uiStart;
 	uint32					uiMoved;
 	uint32					uiInB;
@@ -1439,11 +1439,11 @@ void TestAsm65LinkerDebugRanges(void)
 void TestAsm65LinkerDebugInlines(void)
 {
 	SLinkTest				sTest;
-	CAsm65DebugRecords*		pcRecords;
+	CAsmDebugRecords*		pcRecords;
 	CAsm65Object			cObject;
 	CMemoryFile*			pcMemoryFile;
-	SAsm65DebugFunction*	psFunction;
-	SAsm65DebugInline*		psInline;
+	SAsmDebugFunction*		psFunction;
+	SAsmDebugInline*		psInline;
 	uint32					uiStart;
 	uint32					uiArea;
 	uint32					uiMul;
@@ -1555,12 +1555,12 @@ void TestAsm65LinkerDebugInlines(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65LinkerDebugVisible(void)
 {
-	CAsm65DebugRecords		cRecords;
-	SAsm65DebugFunction*	psFunction;
+	CAsmDebugRecords		cRecords;
+	SAsmDebugFunction*		psFunction;
 	CArrayUint32			auiVisible;
 
 	cRecords.Init();
-	AssertTrue(cRecords.AddType("int", "int", ADT_Integer, ADTF_Signed, 2, ASM65_DEBUG_NONE, 0));
+	AssertTrue(cRecords.AddType("int", "int", ADT_Integer, ADTF_Signed, 2, ASM_DEBUG_NONE, 0));
 	psFunction = cRecords.AddFunction("CShape::Grow", 0, 0, ADE_Long, 0);
 	AssertTrue(cRecords.AddVariable("iBy", 0, ADW_Frame, true, 1, 10, 30));
 	AssertTrue(cRecords.AddVariable("this", 0, ADW_Frame, true, 3, 10, 30));

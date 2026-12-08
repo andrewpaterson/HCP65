@@ -19,6 +19,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 ** ------------------------------------------------------------------------ **/
 #include "MicroprocessorLib/65C64Decoded.h"
+#include "Asm65C64StackWalker.h"
 #include "Asm65C64FrameCheck.h"
 
 
@@ -96,9 +97,9 @@ void CAsm65C64FrameCheck::Step(void)
 // The processor's registers as they are (its code the kernel's space's).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65C64FrameCheck::GetRegisters(SAsm65StackRegisters* psRegisters)
+void CAsm65C64FrameCheck::GetRegisters(SAsmStackRegisters* psRegisters)
 {
-	psRegisters->Init(mpcFast, ASS_Kernel);
+	Asm65C64StackRegisters(psRegisters, mpcFast, ASS_Kernel);
 }
 
 

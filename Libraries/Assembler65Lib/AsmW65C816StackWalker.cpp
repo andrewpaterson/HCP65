@@ -119,7 +119,7 @@ static void SetWidths(uint8* puiBytes, bool* pbMemory8, bool* pbIndex8)
 // The instruction that returns from a function got to as eEntry says.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8 ReturnOpcode(EAsm65DebugEntry eEntry)
+static uint8 ReturnOpcode(EAsmDebugEntry eEntry)
 {
 	switch (eEntry)
 	{
@@ -139,15 +139,15 @@ static uint8 ReturnOpcode(EAsm65DebugEntry eEntry)
 // pcFast's registers as they are, its code running in eSpace.
 //
 //////////////////////////////////////////////////////////////////////////
-void SAsm65StackRegisters::Init(CFastW65C816* pcFast, EAsm65StackSpace eSpace)
+void AsmW65C816StackRegisters(SAsmStackRegisters* psRegisters, CFastW65C816* pcFast, EAsmStackSpace eSpace)
 {
-	Init(pcFast->GetProgramAddress(), eSpace);
-	Set(AW65DR_S, pcFast->GetS());
-	Set(AW65DR_D, pcFast->GetD());
-	Set(AW65DR_C, pcFast->GetC());
-	Set(AW65DR_X, pcFast->GetX());
-	Set(AW65DR_Y, pcFast->GetY());
-	Set(AW65DR_P, pcFast->GetP());
+	psRegisters->Init(pcFast->GetProgramAddress(), eSpace);
+	psRegisters->Set(AW65DR_S, pcFast->GetS());
+	psRegisters->Set(AW65DR_D, pcFast->GetD());
+	psRegisters->Set(AW65DR_C, pcFast->GetC());
+	psRegisters->Set(AW65DR_X, pcFast->GetX());
+	psRegisters->Set(AW65DR_Y, pcFast->GetY());
+	psRegisters->Set(AW65DR_P, pcFast->GetP());
 }
 
 
@@ -155,7 +155,7 @@ void SAsm65StackRegisters::Init(CFastW65C816* pcFast, EAsm65StackSpace eSpace)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-EAsm65DebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
+EAsmDebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
 {
 	return ADP_W65C816;
 }
@@ -172,7 +172,7 @@ EAsm65DebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
 // rtl that calls through a pointer.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsmW65C816StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller)
+bool CAsmW65C816StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller)
 {
 	uint8	auiBytes[4];
 	uint32				uiAddress;
@@ -183,11 +183,11 @@ bool CAsmW65C816StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEnt
 	size				ui;
 	bool				bMemory8;
 	bool				bIndex8;
-	EAsm65StackSpace	eSpace;
-	EAsm65DebugEntry	eEntry;
+	EAsmStackSpace		eSpace;
+	EAsmDebugEntry		eEntry;
 
-	eSpace = (EAsm65StackSpace)psFrame->uiSpace;
-	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
+	eSpace = (EAsmStackSpace)psFrame->uiSpace;
+	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
 	uiAddress = psFrame->uiPC;
 	uiS = (uint16)psFrame->GetS();
 	bMemory8 = psFrame->IsKnown(AW65DR_P) && (psFrame->Get(AW65DR_P) & 0x20);
@@ -267,7 +267,7 @@ bool CAsmW65C816StackWalker::Returning(SAsm65StackFrame* psFrame, uint32* puiEnt
 // comes back to S as it was before it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsmW65C816StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS, SAsm65StackRegisters* psCaller)
+bool CAsmW65C816StackWalker::Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller)
 {
 	SStackWalkerValue	sS;
 	SStackWalkerValue	sA;
@@ -283,9 +283,9 @@ bool CAsmW65C816StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS
 	bool				bMemory8;
 	bool				bIndex8;
 	uint16				uiD;
-	EAsm65StackSpace	eSpace;
+	EAsmStackSpace		eSpace;
 
-	eSpace = (EAsm65StackSpace)psFrame->uiSpace;
+	eSpace = (EAsmStackSpace)psFrame->uiSpace;
 	sS.Set(0);
 	sA.Forget();
 	sX.Forget();
@@ -440,7 +440,7 @@ bool CAsmW65C816StackWalker::Follow(SAsm65StackFrame* psFrame, uint32* puiEntryS
 // goes back to, three bytes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsmW65C816StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
+void CAsmW65C816StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
 {
 	*puiPBytes = ((eEntry == ADE_Interrupt) || (eEntry == ADE_UserInterrupt)) ? 1 : 0;
 	*puiReturnBytes = (eEntry == ADE_Short) ? 2 : 3;
@@ -453,7 +453,7 @@ void CAsmW65C816StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPByte
 // or jsr (in the callee's bank for jsr), or the one interrupted.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsmW65C816StackWalker::ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
+uint32 CAsmW65C816StackWalker::ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
 {
 	switch (eEntry)
 	{
@@ -507,7 +507,7 @@ size CAsmW65C816StackWalker::PointerBytes(void)
 // a pointer (AsmW65C816IsIndirectCall).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsmW65C816StackWalker::IsIndirectCall(EAsm65StackSpace eSpace, uint32 uiAddress, uint16 uiS)
+bool CAsmW65C816StackWalker::IsIndirectCall(EAsmStackSpace eSpace, uint32 uiAddress, uint16 uiS)
 {
 	uint8	auiStack[6];
 
@@ -519,7 +519,7 @@ bool CAsmW65C816StackWalker::IsIndirectCall(EAsm65StackSpace eSpace, uint32 uiAd
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsmW65C816StackWalker::ReadWord(EAsm65StackSpace eSpace, uint32 uiAddress, uint16* puiWord)
+bool CAsmW65C816StackWalker::ReadWord(EAsmStackSpace eSpace, uint32 uiAddress, uint16* puiWord)
 {
 	uint8	auiBytes[2];
 
@@ -539,7 +539,7 @@ bool CAsmW65C816StackWalker::ReadWord(EAsm65StackSpace eSpace, uint32 uiAddress,
 // if it can't be read.
 //
 //////////////////////////////////////////////////////////////////////////
-size CAsmW65C816StackWalker::Instruction(EAsm65StackSpace eSpace, uint32 uiAddress, uint8* puiBytes, bool bIndex8, bool bMemory8)
+size CAsmW65C816StackWalker::Instruction(EAsmStackSpace eSpace, uint32 uiAddress, uint8* puiBytes, bool bIndex8, bool bMemory8)
 {
 	SAsmW65C816Widths	sWidths;
 	size				uiLength;

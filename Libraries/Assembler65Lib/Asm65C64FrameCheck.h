@@ -41,7 +41,7 @@ public:
 	void	AfterStep(uint16 uiOpcode);
 
 	bool	IsStopped(void) override;
-	void	GetRegisters(SAsm65StackRegisters* psRegisters) override;
+	void	GetRegisters(SAsmStackRegisters* psRegisters) override;
 
 protected:
 	void	Step(void) override;

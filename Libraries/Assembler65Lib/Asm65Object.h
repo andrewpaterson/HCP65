@@ -27,10 +27,10 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/Chars.h"
 #include "BaseLib/AbstractFile.h"
 #include "BaseLib/ChunkFile.h"
-#include "Asm65DebugRecords.h"
+#include "AssemblerLib/AsmDebugRecords.h"
 
 
-//An object's debug records (CAsm65DebugRecords) are the host's: a program on the HCP65 that reads objects (the kernal's
+//An object's debug records (CAsmDebugRecords) are the host's: a program on the HCP65 that reads objects (the kernal's
 //module loader) has none in them, and reads no further than their sources.
 #ifndef __LIBC65__
 #define ASM65_DEBUG_RECORDS
@@ -45,7 +45,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_TARGET_SYMBOL		-1
 
 //The object file: a ChunkFile with Header, Sections, Symbols, Relocations and Sources chunks, then its debug records'
-//(CAsm65DebugRecords::WriteChunks).
+//(CAsmDebugRecords::WriteChunks).
 #define ASM65_OBJECT_MAGIC		"Asm65Object"
 #define ASM65_OBJECT_VERSION	6
 
@@ -176,7 +176,7 @@ protected:
 	CArrayAsm65SourceLines		mcSourceLines;
 	CArrayAsm65Fingerprints		mcFingerprints;
 #ifdef ASM65_DEBUG_RECORDS
-	CAsm65DebugRecords			mcDebug;			//Its functions' frames and variables, globals and types, at places in its sections.
+	CAsmDebugRecords			mcDebug;			//Its functions' frames and variables, globals and types, at places in its sections.
 #endif
 	bool						mbSkipSectionBytes;
 
@@ -208,7 +208,7 @@ public:
 	size				NumFingerprints(void) const;
 	SAsm65Fingerprint*	GetFingerprint(size uiIndex);
 #ifdef ASM65_DEBUG_RECORDS
-	CAsm65DebugRecords*	GetDebug(void);
+	CAsmDebugRecords*	GetDebug(void);
 #endif
 
 	void				Dump(CChars* psz);

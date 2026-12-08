@@ -24,7 +24,7 @@ One toolchain builds for both processors, in four places:
 |---|---|---|
 | Compiler | CommonLibraries, CppCompilerLib | C++ to each processor's assembly text ([Inside the Compiler](../inside.md), the [compiler's design](index.md)). [`CCPP65Builder`] runs a whole program: units, Libc65, the runtime, linking. |
 | Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files. |
-| What they share | CommonLibraries, AssemblerLib | What isn't one processor's: the profile ([`CAsmProfile`]), the line table and the profile counter ([AssemblerLib](assemblerlib.md)). |
+| What they share | CommonLibraries, AssemblerLib | What isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info and a stack walk's frames ([AssemblerLib](assemblerlib.md)). |
 | `hcp65build` | HCP65-IDE, HCP65Build and BuildLib | The command line build ([Building Programs](../building.md)); [`CHCP65Build`] is the same build inside the IDE. |
 
 A build never leaves memory until its program is written:
@@ -164,7 +164,7 @@ A [`CAsm65Object`] is one assembled unit:
 - **Relocations** ([`SAsm65Relocation`]): a field of 1 to 8 bytes, signed or not, relative or not, its form, and
   its target, a section or a symbol, plus an addend; with the line and column it was written at, for the linker's
   errors.
-- **Source lines and fingerprints** (`.line`, `.fingerprint`), and **debug records** ([`CAsm65DebugRecords`]) at
+- **Source lines and fingerprints** (`.line`, `.fingerprint`), and **debug records** ([`CAsmDebugRecords`]) at
   places in its sections.
 
 I ruled the file format on 2026-10-23: an object is a BaseLib chunk file, with chunks Header, Sections, Symbols,
@@ -283,8 +283,8 @@ linker may place anything at.
 
 ## Debug info
 
-[`CAsm65Linker::BuildDebugInfo`] makes a program's [`CAsm65DebugInfo`]: its [`CAsmLineTable`] and its
-[`CAsm65DebugRecords`], written beside the program as `<program>.debug` (2026-11-23, in place of `.lines`).
+[`CAsm65Linker::BuildDebugInfo`] makes a program's [`CAsmDebugInfo`]: its [`CAsmLineTable`] and its
+[`CAsmDebugRecords`], written beside the program as `<program>.debug` (2026-11-23, in place of `.lines`).
 
 - Each placed section's source lines at their addresses, and a line of 0 (no line) at the end of each section that
   has any, so code after it isn't taken for its last line.  An assembly file's lines that write bytes are source
@@ -294,7 +294,7 @@ linker may place anything at.
 - Each object's records at its placed sections' addresses; the records of anything not placed are left out, and a
   type is kept once however many units describe it, by its key.
 
-A module's debug info is moved to where its loader put it ([`CAsm65DebugInfo::Move`]).  The directives and what a
+A module's debug info is moved to where its loader put it ([`CAsmDebugInfo::Move`]).  The directives and what a
 debugger reads from them are in [Debug Records](../reference/debug.md#the-directives) and
 [Debugging](../../ide/debugging.md); the records are still being extended by the debugger's plans in HCP65-IDE
 ([`HCP65IDE/DebuggerPlan.txt`] and those beside it).
@@ -309,7 +309,7 @@ debugger:
 | [`CAsm65Memory`] | Flat memory for a 65C64 program, with devices in the page `00FF:0000`: the drive, a console, host files ([`CAsm65HostFiles`]) and the memory size. |
 | [`CAsm65C64Lockstep`], [`CAsmW65C816Lockstep`] | A program on the fast emulator and the simulator side by side, to the first difference. |
 | [`CAsm65FrameCheck`], [`CAsm65C64FrameCheck`], [`CAsmW65C816FrameCheck`] | The calls a program makes, followed a step at a time: the truth a stack walk is checked against; on the W65C816, stores into a caller's frame. |
-| [`CAsm65StackWalker`], [`CAsm65C64StackWalker`], [`CAsmW65C816StackWalker`] | The calls a stopped processor is in, from its registers, memory and debug records.  A function's exit is read from its code up to its `ret` or `rtl`, or a `jmp` or `jml` out of it (a tail call: the function the jump goes to returns to the caller, so the frame it left isn't in the walk). |
+| [`CAsm65StackWalker`], [`CAsm65C64StackWalker`], [`CAsmW65C816StackWalker`] | The calls a stopped processor is in ([`SAsmStackFrame`]), from its registers ([`AsmW65C816StackRegisters`], [`Asm65C64StackRegisters`]), memory and debug records.  A function's exit is read from its code up to its `ret` or `rtl`, or a `jmp` or `jml` out of it (a tail call: the function the jump goes to returns to the caller, so the frame it left isn't in the walk). |
 | [`CAsmProfile`], [`CAsm65ProfiledCore`], [`CAsm65ProfileRecorder`] | A profile of a run on either processor: functions, lines, call sites, counted by a recorder fed an instruction at a time (by [`CAsm65ProfiledCore::Run`] here); the W65C816 back end's aligned frames and the inliner read it. |
 | [`AsmW65C816Disassemble`] | W65C816 code back to the assembler's syntax. |
 

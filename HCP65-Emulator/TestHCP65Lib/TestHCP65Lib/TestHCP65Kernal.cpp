@@ -2147,7 +2147,7 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 	CSharedMemoryChannel	cClientChannel;
 	CDebugServer			cServer;
 	CDebugClient			cClient;
-	CAsm65DebugInfo			cProgram;
+	CAsmDebugInfo			cProgram;
 	CArrayUint32			auiRanges;
 	SDebugRange				asRanges[8];
 	SAsmLineEntry*			psLine;
@@ -2341,7 +2341,7 @@ void TestHCP65KernalProfile(STestKernal* psKernal)
 	CSharedMemoryChannel	cClientChannel;
 	CDebugServer			cServer;
 	CDebugClient			cClient;
-	CAsm65DebugInfo			cDebug;
+	CAsmDebugInfo			cDebug;
 	CTextFile				cMap;
 	CAsmProfile				cProfile;
 	CAsm65ProfileRecorder	cRecorder;
@@ -2562,9 +2562,9 @@ void TestHCP65KernalLowWatch(STestKernal* psKernal)
 	CSharedMemoryChannel	cClientChannel;
 	CDebugServer			cServer;
 	CDebugClient			cClient;
-	CAsm65DebugInfo			cProgram;
-	SAsm65DebugGlobal*		psInfoGlobal;
-	SAsm65DebugGlobal*		psReadGlobal;
+	CAsmDebugInfo			cProgram;
+	SAsmDebugGlobal*		psInfoGlobal;
+	SAsmDebugGlobal*		psReadGlobal;
 	SDebugBreakpoint		sInfoWatch;
 	SDebugBreakpoint		sReadWatch;
 	SDebugBreakpoint		sKernelWatch;
@@ -2756,7 +2756,7 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
 	CHCP65SDCard*		pcSDCard;
-	CAsm65DebugInfo		cProgram;
+	CAsmDebugInfo		cProgram;
 	STestKernalStatus	sStatus;
 	char				szMark[64];
 	uint32				auiMarks[TEST_HCP65_LOW_COST_PHASES + 1];
@@ -3105,7 +3105,7 @@ class CTestKernalStackMemory : public CAsm65StackMemory
 public:
 	CHCP65DebugTarget*	mpcTarget;
 
-	bool	Read(EAsm65StackSpace eSpace, uint32 uiAddress, void* pvDest, size uiBytes) override;
+	bool	Read(EAsmStackSpace eSpace, uint32 uiAddress, void* pvDest, size uiBytes) override;
 };
 
 
@@ -3113,7 +3113,7 @@ public:
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CTestKernalStackMemory::Read(EAsm65StackSpace eSpace, uint32 uiAddress, void* pvDest, size uiBytes)
+bool CTestKernalStackMemory::Read(EAsmStackSpace eSpace, uint32 uiAddress, void* pvDest, size uiBytes)
 {
 	return mpcTarget->PeekSpaceMemory((eSpace == ASS_Kernel) ? 0 : 1, uiAddress, pvDest, uiBytes) == uiBytes;
 }
@@ -3125,9 +3125,9 @@ bool CTestKernalStackMemory::Read(EAsm65StackSpace eSpace, uint32 uiAddress, voi
 // with no records.
 //
 //////////////////////////////////////////////////////////////////////////
-static const char* TestKernalFrameName(CArrayAsm65StackFrames* pasFrames, size uiIndex)
+static const char* TestKernalFrameName(CArrayAsmStackFrames* pasFrames, size uiIndex)
 {
-	SAsm65StackFrame*	psFrame;
+	SAsmStackFrame*		psFrame;
 
 	psFrame = pasFrames->Get(uiIndex);
 	return (psFrame && psFrame->psFunction) ? psFrame->psFunction->szName.Text() : "";
@@ -3151,12 +3151,12 @@ void TestHCP65KernalWalk(STestKernal* psKernal)
 	CHCP65SDCard*			pcSDCard;
 	CHCP65DebugTarget		cTarget;
 	CTestKernalStackMemory	cMemory;
-	CAsm65DebugInfo			cKernal;
-	CAsm65DebugInfo			cProgram;
+	CAsmDebugInfo			cKernal;
+	CAsmDebugInfo			cProgram;
 	CAsmW65C816StackWalker	cWalker;
-	CArrayAsm65StackFrames	asFrames;
-	SAsm65StackRegisters	sRegisters;
-	SAsm65StackFrame*		psFrame;
+	CArrayAsmStackFrames	asFrames;
+	SAsmStackRegisters		sRegisters;
+	SAsmStackFrame*			psFrame;
 	STestKernalStatus		sStatus;
 	uint8*					puiRAM;
 	uint32					uiStatus;
@@ -3209,7 +3209,7 @@ void TestHCP65KernalWalk(STestKernal* psKernal)
 			//KernalCopCall, called by the stub, called by the program's cop, which a function of the program's called (a
 			//UserCalls.asm entry, or the heap's): the walk ends at the start up's code (UserStart.asm), which has no records.
 			uiCalls++;
-			sRegisters.Init(cHCP65.GetMPU(), ASS_Kernel);
+			AsmW65C816StackRegisters(&sRegisters, cHCP65.GetMPU(), ASS_Kernel);
 			cWalker.Walk(&sRegisters, &asFrames, 64);
 			AssertTrue(asFrames.NumElements() >= 3);
 			AssertString("KernalCopCall", TestKernalFrameName(&asFrames, 0));

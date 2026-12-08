@@ -25,7 +25,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 static const char*				gaszAsm65DebugEntries[] = { "long", "short", "interrupt", "userinterrupt", NULL };
 static const char*				gaszAsm65DebugWheres[] = { "none", "frame", "indirect", "ranges", NULL };
 static const char*				gaszAsm65DebugRangePlaces[] = { "frame", "register", "memory", "address", "value", "frameaddress", NULL };
-static const EAsm65DebugWhere	gaeAsm65DebugRangePlaces[] = { ADW_Frame, ADW_Register, ADW_Memory, ADW_Address, ADW_Value, ADW_FrameAddress };
+static const EAsmDebugWhere		gaeAsm65DebugRangePlaces[] = { ADW_Frame, ADW_Register, ADW_Memory, ADW_Address, ADW_Value, ADW_FrameAddress };
 static const char*				gaszAsm65DebugVariableKinds[] = { "local", "parameter", NULL };
 static const char*				gaszAsm65DebugTypes[] = { "void", "bool", "integer", "float", "enum", "pointer", "reference", "array", "class", "function", NULL };
 static const char*				gaszAsm65DebugMembers[] = { "base", "field", "vtable", "enumerator", NULL };
@@ -34,7 +34,7 @@ static const char*				gaszAsm65DebugMembers[] = { "base", "field", "vtable", "en
 //////////////////////////////////////////////////////////////////////////
 //
 // The debug directives, which describe a unit's functions, variables and
-// types for a debugger (CAsm65DebugRecords, kept in the object).  Each is
+// types for a debugger (CAsmDebugRecords, kept in the object).  Each is
 // only allowed in an object, and adds its record in the final pass:
 //
 //   .dfunction "name"[, entry[, type]] A function starts here, got to by
@@ -48,7 +48,7 @@ static const char*				gaszAsm65DebugMembers[] = { "base", "field", "vtable", "en
 //   .dframe [R + offset], adjust       by following its instructions, or is
 //                                      register R plus offset, or the address
 //                                      held there plus adjust
-//                                      (EAsm65DebugFrame).  R is one of the
+//                                      (EAsmDebugFrame).  R is one of the
 //                                      processor's registers (S, D, ... ).
 //   .dsaved R, offset                  It saved register R (or bytes at an
 //   .dsaved [address], bytes, offset   address) for its caller at its frame
@@ -177,7 +177,7 @@ bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 	bool	bResult;
 
 	iEntry = ADE_Long;
-	uiResult = ASM65_DEBUG_NONE;
+	uiResult = ASM_DEBUG_NONE;
 	szName.Init();
 	bResult = DebugText(&szName, "a function's name");
 	if (bResult && Accept(AP65_Comma))
@@ -190,7 +190,7 @@ bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 	}
 	if (bResult && mbFinal)
 	{
-		mpcObject->GetDebug()->AddFunction(szName.Text(), muiSection, muiAddress, (EAsm65DebugEntry)iEntry, uiResult);
+		mpcObject->GetDebug()->AddFunction(szName.Text(), muiSection, muiAddress, (EAsmDebugEntry)iEntry, uiResult);
 	}
 	szName.Kill();
 	return bResult;
@@ -203,13 +203,13 @@ bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::DebugFrame(SAsm65Token* psDirective)
 {
-	EAsm65DebugFrame	eFrame;
+	EAsmDebugFrame		eFrame;
 	uint8				uiRegister;
 	int64				iOffset;
 	int64				iAdjust;
 	bool				bResult;
 
-	uiRegister = ASM65_DEBUG_S;
+	uiRegister = ASM_DEBUG_S;
 	iOffset = 0;
 	iAdjust = 0;
 	if (Peek()->IsIdentifierIgnoreCase("none"))
@@ -285,7 +285,7 @@ bool CAsm65BaseAssembler::DebugBase(SAsm65Token* psDirective)
 	if (Peek()->IsIdentifierIgnoreCase("frame"))
 	{
 		Next();
-		uiRegister = ASM65_DEBUG_FRAME;
+		uiRegister = ASM_DEBUG_FRAME;
 	}
 	else if (!DebugRegister(&uiRegister))
 	{
@@ -344,7 +344,7 @@ bool CAsm65BaseAssembler::DebugVariable(SAsm65Token* psDirective)
 	{
 		bResult = DebugNumber(&iInline, 0, 0x7FFFFFFFll, "an inline");
 	}
-	if (bResult && mbFinal && !mpcObject->GetDebug()->AddVariable(szName.Text(), uiType, (EAsm65DebugWhere)iWhere, iKind == 1, (int32)iOffset, (uint32)iFirst, (uint32)iLast, (int32)iInline))
+	if (bResult && mbFinal && !mpcObject->GetDebug()->AddVariable(szName.Text(), uiType, (EAsmDebugWhere)iWhere, iKind == 1, (int32)iOffset, (uint32)iFirst, (uint32)iLast, (int32)iInline))
 	{
 		bResult = Error(psDirective, ".dvariable must follow a .dfunction");
 	}
@@ -548,7 +548,7 @@ bool CAsm65BaseAssembler::DebugType(SAsm65Token* psDirective)
 		{
 			bResult = Error(psIndex, "A .dtype's index must be the number of types before it");
 		}
-		else if (!mpcObject->GetDebug()->AddType(szKey.Text(), szName.Text(), (EAsm65DebugType)iKind, (uint8)iFlags, (uint32)iBytes, uiTarget, (uint32)iCount))
+		else if (!mpcObject->GetDebug()->AddType(szKey.Text(), szName.Text(), (EAsmDebugType)iKind, (uint8)iFlags, (uint32)iBytes, uiTarget, (uint32)iCount))
 		{
 			bResult = Error(psDirective, "A type of that key is already described");
 		}
@@ -581,7 +581,7 @@ bool CAsm65BaseAssembler::DebugMember(SAsm65Token* psDirective)
 			  ExpressionValue(&iValue) && Expect(AP65_Comma, "','") &&
 			  DebugNumber(&iBitOffset, 0, 0xFF, "a bit offset") && Expect(AP65_Comma, "','") &&
 			  DebugNumber(&iBits, 0, 0xFF, "a number of bits");
-	if (bResult && mbFinal && !mpcObject->GetDebug()->AddMember(szName.Text(), (EAsm65DebugMember)iKind, uiType, iValue, (uint8)iBitOffset, (uint8)iBits))
+	if (bResult && mbFinal && !mpcObject->GetDebug()->AddMember(szName.Text(), (EAsmDebugMember)iKind, uiType, iValue, (uint8)iBitOffset, (uint8)iBits))
 	{
 		bResult = Error(psDirective, ".dmember must follow a .dtype");
 	}
@@ -661,13 +661,13 @@ bool CAsm65BaseAssembler::DebugWord(const char** aszWords, int* piIndex, const c
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::DebugRegister(uint8* puiRegister)
 {
-	const char*	aszNames[ASM65_DEBUG_REGISTERS + 1];
+	const char*	aszNames[ASM_DEBUG_REGISTERS + 1];
 	size		ui;
 	int			iRegister;
 
-	for (ui = 0; ui < Asm65DebugNumRegisters(DebugProcessor()); ui++)
+	for (ui = 0; ui < AsmDebugNumRegisters(DebugProcessor()); ui++)
 	{
-		aszNames[ui] = Asm65DebugRegisterName(DebugProcessor(), ui);
+		aszNames[ui] = AsmDebugRegisterName(DebugProcessor(), ui);
 	}
 	aszNames[ui] = NULL;
 	if (!DebugWord(aszNames, &iRegister, "one of the processor's registers"))
@@ -718,6 +718,6 @@ bool CAsm65BaseAssembler::DebugTypeIndex(uint32* puiType)
 	{
 		return false;
 	}
-	*puiType = (iType < 0) ? ASM65_DEBUG_NONE : (uint32)iType;
+	*puiType = (iType < 0) ? ASM_DEBUG_NONE : (uint32)iType;
 	return true;
 }
