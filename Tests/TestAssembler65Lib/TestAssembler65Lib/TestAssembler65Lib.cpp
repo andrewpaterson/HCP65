@@ -7,6 +7,7 @@
 #include "MicroprocessorLib/65C64InstructionFactory.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestLib/AssertStatistics.h"
 
 
 void TestAsm65Tokeniser(void);

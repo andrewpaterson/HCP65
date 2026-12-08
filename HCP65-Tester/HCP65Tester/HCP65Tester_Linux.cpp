@@ -1,3 +1,4 @@
+#include "BaseLib/GlobalMemoryAllocator.h"
 #ifdef LINUX_GNU
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeNames.h"

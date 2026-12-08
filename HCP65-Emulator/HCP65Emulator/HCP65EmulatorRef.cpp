@@ -3,6 +3,7 @@
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "StandardLib/Objects.h"
 #include "WinRefLib/WinRefWindowFactory.h"
 #include "WinRefLib/WinRefInput.h"

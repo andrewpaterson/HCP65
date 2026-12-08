@@ -4,6 +4,7 @@
 #include "BaseLib/MapStringInt.h"
 #include "BaseLib/MapIntInt.h"
 #include "BaseLib/ArrayBit.h"
+#include "BaseLib/Chars.h"
 
 
 enum EPinDirection

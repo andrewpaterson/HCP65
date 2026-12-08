@@ -5,6 +5,7 @@
 #include "BaseLib/NumberControl.h"
 #include "MicroprocessorLib/65C64InstructionFactory.h"
 #include "TestLib/Assert.h"
+#include "TestLib/AssertStatistics.h"
 #include "../../../../CommonLibraries/Tests/TestBaseLib65/TestBaseLib65/TestTarget65.h"
 #include "TestLibc65Context.h"
 

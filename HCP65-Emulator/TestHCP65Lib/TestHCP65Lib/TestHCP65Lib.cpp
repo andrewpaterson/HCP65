@@ -4,6 +4,7 @@
 #include "BaseLib/LeakDetector.h"
 #include "BaseLib/GlobalMemory.h"
 #include "TestLib/Assert.h"
+#include "TestLib/AssertStatistics.h"
 
 
 void TestHCP65Machine(void);
