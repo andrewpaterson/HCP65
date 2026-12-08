@@ -228,10 +228,12 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 		szDebug.Append(".debug");
 		AssertTrue(cExe.GetDebugInfo()->WriteFile(szDebug.Text()));
 
-		//And its map, for a profile's functions (TestHCP65KernalProfile).
+		//And its map, for a profile's functions (TestHCP65KernalProfile).  Written as the linker made it, its lines
+		//ending in LF as hcp65build's maps do: in text mode Windows made them CR LF, and the profile's recorder,
+		//finding no "Sections" line, had no functions.
 		szDebug.SetLength(szDebug.FindFromEnd('.'));
 		szDebug.Append(".map");
-		pFile = fopen(szDebug.Text(), "w");
+		pFile = fopen(szDebug.Text(), "wb");
 		AssertTrue(pFile != NULL);
 		if (pFile)
 		{
@@ -287,7 +289,7 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 		}
 		if (getenv("TEST_HCP65_MAP"))
 		{
-			pFile = fopen(TEST_HCP65_OUTPUT _FS_ "Driver.map", "w");
+			pFile = fopen(TEST_HCP65_OUTPUT _FS_ "Driver.map", "wb");
 			if (pFile)
 			{
 				fputs(cDriver.GetLinker()->GetMap(), pFile);
@@ -684,7 +686,7 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 	if (getenv("TEST_HCP65_MAP"))
 	{
 		//The link map, to find what is at an address.
-		pFile = fopen(szMap, "w");
+		pFile = fopen(szMap, "wb");
 		if (pFile)
 		{
 			fputs(pcBuilder->GetBuilder()->GetLinker()->GetMap(), pFile);
