@@ -33,9 +33,10 @@ bool AsmW65C816HasDirectPageOperand(uint8 uiOpcode)
 	uint8	uiLow;
 
 	uiLow = uiOpcode & 0x1F;
-	if ((uiOpcode & 0x03) == 0x01)
+	if ((uiOpcode & 0x01) == 0x01)
 	{
-		//ora and eor adc sta lda cmp sbc: (dp,x), dp, [dp], (dp),y, dp,x, [dp],y.
+		//The odd opcodes are ora and eor adc sta lda cmp sbc: (dp,x), dp, [dp], (dp),y, dp,x, [dp],y.  ([dp] and [dp],y,
+		//$x7, were missed until 2026-12-08 by testing two bits: their low two are 3.)
 		return (uiLow == 0x01) || (uiLow == 0x05) || (uiLow == 0x07) || (uiLow == 0x11) || (uiLow == 0x15) || (uiLow == 0x17);
 	}
 	if (uiLow == 0x12)

@@ -2,6 +2,7 @@
 #include "Assembler65Lib/AsmW65C816Assembler.h"
 #include "Assembler65Lib/AsmW65C816Disassembler.h"
 #include "Assembler65Lib/AsmW65C816Opcodes.h"
+#include "MicroprocessorLib/FastW65C816.h"
 #include "TestLib/Assert.h"
 
 
@@ -177,6 +178,37 @@ static void TestAsmW65C816DisassembleFlow(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What MicroprocessorLib says each of the 256 opcodes does for a profiler
+// (CFastW65C816::IsCall, IsReturn, SetsFrame, HasDirectPageOperand)
+// agrees with the assembler's tables (AsmW65C816Opcodes.h; tcd, $5B, sets
+// the frame).  The opcodes that differ are listed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAsmW65C816OpcodesAgree(void)
+{
+	CChars	szDifferent;
+	uint32	ui;
+	uint8	uiOpcode;
+
+	szDifferent.Init();
+	for (ui = 0; ui < 256; ui++)
+	{
+		uiOpcode = (uint8)ui;
+		if ((AsmW65C816IsCall(uiOpcode) != CFastW65C816::IsCall(uiOpcode)) || (AsmW65C816IsReturn(uiOpcode) != CFastW65C816::IsReturn(uiOpcode)) ||
+			((uiOpcode == 0x5B) != CFastW65C816::SetsFrame(uiOpcode)) || (AsmW65C816HasDirectPageOperand(uiOpcode) != CFastW65C816::HasDirectPageOperand(uiOpcode)))
+		{
+			szDifferent.Append('$');
+			szDifferent.AppendHexHiLo(&uiOpcode, 1);
+			szDifferent.Append('\n');
+		}
+	}
+	AssertString("", szDifferent.Text());
+	szDifferent.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816Disassembler(void)
@@ -186,6 +218,7 @@ void TestAsmW65C816Disassembler(void)
 	TestAsmW65C816DisassembleModes();
 	TestAsmW65C816DisassembleFlow();
 	TestAsmW65C816DisassembleRoundTrip();
+	TestAsmW65C816OpcodesAgree();
 
 	TestStatistics();
 }
