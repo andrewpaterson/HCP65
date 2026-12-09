@@ -145,6 +145,21 @@ uint8* CHCP65Device::GetMemoryChip(int iChip)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Bank iBank (0 to 31) of chip iChip as the main bus sees it now, NULL
+// where the board answers nothing: GetMemoryChip's banks by default.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* CHCP65Device::GetMemoryChipBank(int iChip, int iBank)
+{
+	uint8*	puiChip;
+
+	puiChip = GetMemoryChip(iChip);
+	return puiChip ? &puiChip[(size)iBank << 16] : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The processor's writes to chip iChip go to WriteMemoryChip, not straight
 // into the chip.
 //

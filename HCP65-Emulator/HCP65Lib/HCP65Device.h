@@ -30,7 +30,8 @@ class CXMLWriter;
 //A board with memory windows gives the HCP65 its chips (GetMemoryChip), which it maps into main memory and reads and
 //writes directly.  A chip whose writes the board must see (IsMemoryChipWatched: the Video Board's, while a pixel write
 //also writes its palette byte) has them given to WriteMemoryChip in place; the board calls CHCP65::MapMainMemory when
-//what it would answer to either changes.
+//what it would answer to either changes.  The HCP65 maps a chip a bank at a time (GetMemoryChipBank), so a board whose
+//window is in parts (the Coprocessor Board's, a coprocessor's 1MB at a time) answers only the banks it has on the bus.
 class CHCP65Device
 {
 protected:
@@ -58,6 +59,7 @@ public:
 	virtual uint64	NextEvent(void);
 	virtual bool	IsInterrupting(void);
 	virtual uint8*	GetMemoryChip(int iChip);
+	virtual uint8*	GetMemoryChipBank(int iChip, int iBank);
 	virtual bool	IsMemoryChipWatched(int iChip);
 	virtual void	WriteMemoryChip(int iChip, uint32 uiOffset, uint8 uiValue);
 };

@@ -1474,7 +1474,7 @@ uint8* CHCP65::MainMemoryAt(uint32 uiPhysical)
 void CHCP65::MapMainMemory(void)
 {
 	CHCP65Device*	pcDevice;
-	uint8*			puiChip;
+	uint8*			puiBank;
 	uint32			uiBank;
 	int				iSocket;
 	int				iSlot;
@@ -1489,13 +1489,13 @@ void CHCP65::MapMainMemory(void)
 		pcDevice = (iSlot >= 0) ? mapcDevices[iSlot] : NULL;
 		for (iChip = 0; pcDevice && (iChip < 2); iChip++)
 		{
-			puiChip = pcDevice->GetMemoryChip(iChip);
 			uiBank = (uint32)mcChannel.GetSocketWindow(iSocket) * (HCP65_MEMORY_WINDOW_SIZE >> 16) + (uint32)iChip * (HCP65_MEMORY_CHIP_SIZE >> 16);
-			for (i = 0; puiChip && (i < (HCP65_MEMORY_CHIP_SIZE >> 16)); i++, uiBank++)
+			for (i = 0; i < (HCP65_MEMORY_CHIP_SIZE >> 16); i++, uiBank++)
 			{
-				if (!mapuiMainBanks[uiBank])
+				puiBank = pcDevice->GetMemoryChipBank(iChip, i);
+				if (puiBank && !mapuiMainBanks[uiBank])
 				{
-					mapuiMainBanks[uiBank] = &puiChip[(size)i << 16];
+					mapuiMainBanks[uiBank] = puiBank;
 					if (pcDevice->IsMemoryChipWatched(iChip))
 					{
 						mapcWatchedBanks[uiBank] = pcDevice;

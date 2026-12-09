@@ -17,6 +17,7 @@ void TestHCP65Video(void);
 void TestHCP65Blitter(void);
 void TestHCP65Graphics(void);
 void TestHCP65LCD(void);
+void TestHCP65Coprocessor(void);
 void TestHCP65Debugger(void);
 void TestHCP65Font(void);
 void TestHCP65Kernal(void);
@@ -49,6 +50,7 @@ int __cdecl main(int argc, char** argv)
 	TestHCP65Blitter();
 	TestHCP65Graphics();
 	TestHCP65LCD();
+	TestHCP65Coprocessor();
 	TestHCP65Debugger();
 	TestHCP65Kernal();
 

@@ -93,11 +93,15 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | Video Board | [`CHCP65VideoBoard`] | Works a line at a time; its memory windows are private. |
 | Blitter Board | [`CHCP65BlitterBoard`] | Copies in main memory as the bus master, 2 processor cycles a byte. |
 | Graphics Board | [`CHCP65GraphicsBoard`] | A Blitter Board that reads each byte through an offset table. |
+| Coprocessor Board | [`CHCP65CoprocessorBoard`] | [Below](#the-coprocessor-board). |
 
 Each board makes its own device ROM with DeviceRomLib's [`CDeviceROM`], as the real board's image would be, so the
 kernal finds and drives it as it would a real one.  TestHCP65Lib checks each board's ROM against what
 [`CDeviceROMSchematic`] works out from its KiCad schematic, so an emulated board and its schematic can't drift
 apart unnoticed.
+
+A board whose window is in parts answers a bank at a time: the HCP65 maps main memory with
+[`CHCP65Device::GetMemoryChipBank`], which is [`CHCP65Device::GetMemoryChip`]'s banks unless the board says otherwise.
 
 [`CHCP65Mainboard`] reads a mainboard description (an XML file: which board is in which socket, and each board's
 own settings such as an SD card's image) and makes and owns the boards.  [`EHCP65Mainboard`] is the mainboard: the
@@ -167,6 +171,45 @@ counter from Start.  Each tick of the sample clock (the crystal divided by 1, 2,
 The frames are kept, unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped
 when it is full) for the host to play on its own thread; [The Emulator](emulator.md#sound) plays them.
 
+### The Coprocessor Board
+
+[`CHCP65CoprocessorBoard`] is the Coprocessor Board as it is meant to work, with its faults fixed (`Kernal/CoprocessorPlan.txt`
+Q7): up to four W65C816s, each a [`CFastW65C816`] in its own 1MB.  Its registers are `DeviceROM`'s description of
+`#!kicad Coprocessor Board - Main:B12`'s decode: Clear Interrupt `$400`, Flags `$402` (F0 to F3 are each coprocessor's
+`~Reset`), Register `$403` (CAccess0-3 in D0-D3, CRun0-3 in D4-D7), State Low and High `$404` and `$405` (INT0-3, and
+Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating every 32 bytes.
+
+- **Memory.**  A coprocessor sees its 1MB again every 16 banks ([`CFastW65C816::SetMirror`]), so its memory is the
+  processor's flat block at every bank.  While CAccess *n* is 1 its 1MB is in the board's window (A, then B) at *n* x 1MB
+  ([`CHCP65CoprocessorBoard::GetMemoryChipBank`]); while it is 0 that part of the window reads `$FF`.  The memory is
+  kept through resets and isn't filled in fill mode.
+- **Running.**  A coprocessor runs while it is fitted, CRun *n* is 0, its `~Reset` is high and CAccess *n* is 0.
+  Released from reset, it reads its reset vector when it next runs.  On the board a coprocessor clocked without its
+  memory would read an empty bus; software never lets that happen (the plan's H8), so the emulator holds it still.
+- **INT.**  Touching `$xF:FFFF`, a read or a write, sets INT *n* (the Coprocessor Support's decode; the hole in its
+  flat block catches it at any mirror).  The board interrupts while Enable, the interrupt enable and any INT are on:
+  the Flags & Interrupt's latch is set on every Main CLK while `~INT` is low, so Clear Interrupt alone doesn't quieten
+  it, and clearing INT *n* (Clear *n*) or the interrupt enable does.
+- **Time.**  The coprocessors' clock is the board's oscillator, 40MHz unless the machine file says otherwise.
+  [`CHCP65CoprocessorBoard::CatchUp`] runs each running coprocessor its clock's share of the CPU's cycles, as
+  [`CHCP65::DeviceTick`] converts them, before every access to the board and at the end of every run chunk.  While one
+  runs and the board may interrupt, [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every
+  [`HCP65_COPROCESSOR_QUANTUM`] cycles, so an INT is seen within that many.
+- **Reset.**  The system reset and the device held in reset stop every coprocessor and hold it in reset with CAccess
+  1 (Register `$FF`, Flags 0), as the fixed board's `~Reset` would.  The real board's latches come up random (its Faults
+  6), so its driver sets them all when it starts.
+
+In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
+`ClockRate` (in Hz, default 40000000):
+
+```xml
+<Board Socket="3" Type="Coprocessor Board" Coprocessors="4" ClockRate="40000000"/>
+```
+
+The coprocessors run on the runner's thread with the CPU.  Measured on 2026-12-09 (TestHCP65Lib's
+`TestHCP65CoprocessorFour`, Release x64): four spinning at 40MHz beside a 10MHz CPU ran 2.5 seconds of the machine in
+0.41 seconds, so they need no threads of their own.
+
 ### Debugging aids
 
 The board has none of these; they are the emulator's:
@@ -202,6 +245,10 @@ The board has none of these; they are the emulator's:
 - The MPU clock is 25MHz (an LTC6903), and the emulator runs at it, though the small mainboard being built runs at
   about 12.5MHz; keep 25MHz for now (2026-10-31 and 2026-11-05).
 - The timer's clock is a 32.768kHz oscillator (2026-10-31).
+- The emulator models the Coprocessor Board as intended, with its faults fixed, and starts every coprocessor stopped
+  and in reset; 40MHz by default, as designed, the machine file's `ClockRate` changing it (2026-12-09,
+  `Kernal/CoprocessorPlan.txt` Q6 and Q7).  The coprocessors share the runner's thread, as measured
+  [above](#the-coprocessor-board).
 - `TestHCP650.asm` was obsolete, and the `startup.asm` once quoted beside the compiler was another W65C816 machine
   (Andre's SFT816), not the HCP65 (2026-10-31); neither is in the repositories now.
 
@@ -222,4 +269,6 @@ The board has none of these; they are the emulator's:
   ignores writes to it, so its command sequences aren't modelled.
 - The device clock's holds (VIA Control's, and the other boards' Clock Hold Standard) aren't emulated: a device
   access takes the processor's cycles and no more.
+- A coprocessor clocked while the main bus has its memory doesn't run (it would read an empty bus).  The debugger
+  can't see the coprocessors yet (`Kernal/CoprocessorPlan.txt` part D).
 - Board State's presence bits beyond S0 (the timer) and S4 (the kernel mode board) aren't documented.

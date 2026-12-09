@@ -17,6 +17,7 @@
 #include "HCP65Graphics.h"
 #include "HCP65LCD.h"
 #include "HCP65MemoryBoard.h"
+#include "HCP65Coprocessor.h"
 #include "HCP65Mainboard.h"
 
 
@@ -24,7 +25,7 @@
 static const char*	gaszHCP65MainboardTypes[] = { "Any", "Small", "Full" };
 
 //The boards CreateBoard makes.
-static const char*	gaszHCP65BoardTypes[] = { HCP65_SD_NAME, HCP65_UART_NAME, HCP65_AUDIO_NAME, HCP65_MEMORY_BOARD_NAME, HCP65_VIA_BOARD_NAME, HCP65_PS2_BOARD_NAME, HCP65_VIDEO_BOARD_NAME, HCP65_BLITTER_NAME, HCP65_GRAPHICS_NAME, HCP65_LCD_BOARD_NAME };
+static const char*	gaszHCP65BoardTypes[] = { HCP65_SD_NAME, HCP65_UART_NAME, HCP65_AUDIO_NAME, HCP65_MEMORY_BOARD_NAME, HCP65_VIA_BOARD_NAME, HCP65_PS2_BOARD_NAME, HCP65_VIDEO_BOARD_NAME, HCP65_BLITTER_NAME, HCP65_GRAPHICS_NAME, HCP65_LCD_BOARD_NAME, HCP65_COPROCESSOR_BOARD_NAME };
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -438,6 +439,7 @@ CHCP65Device* CHCP65Mainboard::CreateBoard(const char* szType, const char** pszT
 	CHCP65BlitterBoard*	pcBlitter;
 	CHCP65GraphicsBoard*	pcGraphics;
 	CHCP65LCDBoard*		pcLCD;
+	CHCP65CoprocessorBoard*	pcCoprocessor;
 
 	if (strcmp(szType, HCP65_AUDIO_NAME) == 0)
 	{
@@ -508,6 +510,13 @@ CHCP65Device* CHCP65Mainboard::CreateBoard(const char* szType, const char** pszT
 		pcLCD->Init();
 		*pszType = HCP65_LCD_BOARD_NAME;
 		return pcLCD;
+	}
+	if (strcmp(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0)
+	{
+		pcCoprocessor = NewMalloc<CHCP65CoprocessorBoard>();
+		pcCoprocessor->Init();
+		*pszType = HCP65_COPROCESSOR_BOARD_NAME;
+		return pcCoprocessor;
 	}
 	*pszType = NULL;
 	return NULL;

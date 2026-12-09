@@ -37,6 +37,9 @@
     <ClCompile Include="TestHCP65LCD.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65Coprocessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestHCP65MemoryBoard.cpp">
       <Filter>Source</Filter>
     </ClCompile>

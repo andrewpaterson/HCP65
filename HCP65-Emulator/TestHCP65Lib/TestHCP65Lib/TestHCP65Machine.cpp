@@ -16,6 +16,7 @@
 #include "HCP65Lib/HCP65Blitter.h"
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65LCD.h"
+#include "HCP65Lib/HCP65Coprocessor.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Machine.h"
 
@@ -519,6 +520,7 @@ void TestHCP65DeviceROMFromSchematic(void)
 	CHCP65VideoBoard	cVideo;
 	CHCP65BlitterBoard	cBlitter;
 	CHCP65GraphicsBoard	cGraphics;
+	CHCP65CoprocessorBoard	cCoprocessor;
 	CChars				szError;
 
 	DataMemoryInit();
@@ -633,6 +635,14 @@ void TestHCP65DeviceROMFromSchematic(void)
 	AssertInt(DEVICE_MAIN_BUS_WINDOW_A | DEVICE_MAIN_BUS_WINDOW_B | DEVICE_MAIN_BUS_PRIVATE, cSchematic.GetMainBus());
 	cSchematic.Kill();
 	szError.Kill();
+
+	//The Coprocessor Board's emulated ROM is the schematic's.
+	cCoprocessor.Init();
+	cSchematic.Init();
+	TestHCP65DeviceROMSchematicMatches(TEST_HCP65_KICAD _FS_ "Coprocessor" _FS_ "Coprocessor Board - Main" _FS_ "Coprocessor Board - Main.kicad_sch", &cCoprocessor, &cSchematic);
+	AssertSize(11, cSchematic.NumRegisters());
+	cSchematic.Kill();
+	cCoprocessor.Kill();
 
 	//The Video Board: its video memory is windows A and B too, but on the Video Board - Memory board, past a connector the
 	//wiring isn't followed through, so ROM_MainBus gives all three words.
@@ -753,7 +763,7 @@ void TestHCP65MainboardChangeBoards(void)
 	AssertInt(2, ((CHCP65SDCard*)pcSDCard)->NumSectors(1));
 
 	//What fits where.  Sockets 3 and 4 are 32KB, 5, 6 and 7 aren't on the Small Mainboard.
-	AssertSize(10, CHCP65Mainboard::NumBoardTypes());
+	AssertSize(11, CHCP65Mainboard::NumBoardTypes());
 	AssertFalse(cMainboard.CanHold(3, HCP65_GRAPHICS_NAME));
 	AssertTrue(cMainboard.CanHold(3, HCP65_LCD_BOARD_NAME));
 	AssertTrue(cMainboard.CanHold(16, HCP65_LCD_BOARD_NAME));
