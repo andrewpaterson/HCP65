@@ -31,6 +31,7 @@
 #include "HCP65Lib/HCP65VIA.h"
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65Video.h"
+#include "HCP65Lib/HCP65Coprocessor.h"
 #include "BoardScene.h"
 
 
@@ -92,7 +93,8 @@ static const SBoardSceneSocket gasBoardSceneSockets[BOARD_SCENE_NUM_SOCKETS] =
 //A board's model.  KiCad's exports are in the PCB's coordinates with y negated, but in what units depends on how they were
 //exported.  fEdgeY is the y in the PCB of the board's edge connector's footprint, which is the bottom of the board.
 //
-//A board can have another stacked on it (iStacked, 0 for none): the Video Board's Memory board on its Signals board.
+//A board can have another stacked on it (iStacked, 0 for none): the Video Board's Memory board on its Signals board, the
+//Coprocessor Board's Additional board on its Main board (only while more than two coprocessors are fitted).
 //The stacked board's PCB is laid out in the same coordinates, so it is only moved up, fStackHeight from the board's.
 //A stacked board's model has no type of its own: it is only shown on the board it stacks on.
 struct SBoardSceneModel
@@ -113,6 +115,11 @@ struct SBoardSceneModel
 #define BOARD_SCENE_VIDEO_MEMORY		9
 #define BOARD_SCENE_VIDEO_STACK_HEIGHT	12.6
 
+//The Coprocessor Board's Additional board stands on its Main board's pin sockets the same way: the Main board (1.6mm), a
+//socket's body (8.5mm) and the Additional board's pin headers, on its underside (2.5mm).
+#define BOARD_SCENE_COPROCESSOR_ADDITIONAL		14
+#define BOARD_SCENE_COPROCESSOR_STACK_HEIGHT	12.6
+
 
 static const SBoardSceneModel gasBoardSceneModels[BOARD_SCENE_NUM_MODELS] =
 {
@@ -129,6 +136,8 @@ static const SBoardSceneModel gasBoardSceneModels[BOARD_SCENE_NUM_MODELS] =
 	{ HCP65_LCD_BOARD_NAME,		"../../Kicad/Computer/LCD/LCD Board/LCD Board.wrl",				"LCD Board",		1000.0,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 	{ HCP65_BLITTER_NAME,		"../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.wrl",			"Blitter Board",	2.54,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 	{ HCP65_GRAPHICS_NAME,		"../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.wrl",		"Graphics Board",	2.54,	4.445,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
+	{ HCP65_COPROCESSOR_BOARD_NAME,	"../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.wrl",	"Coprocessor Board - Main",	2.54,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	BOARD_SCENE_COPROCESSOR_ADDITIONAL,	BOARD_SCENE_COPROCESSOR_STACK_HEIGHT },
+	{ NULL,						"../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.wrl",	"Coprocessor Board - Additional",	2.54,	0.0,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 };
 
 
@@ -434,13 +443,15 @@ bool CBoardSceneDraw::Render(void)
 // Has every model that's wanted and hasn't been tried read: the
 // mainboard's, and that of the board in each socket (the Processor
 // Board's, or one of aszTypes, for each of HCP65_NUM_DEVICE_SLOTS sockets,
-// NULL for empty) with the board stacked on it.  Those read since the
+// NULL for empty) with the board stacked on it where abStacks says it has
+// one (for each of the sockets; NULL: every board that can has it).
+// Those read since the
 // last call are the scene's from now, for SetBoards to show.  Once none
 // is being read the loaders' threads end.  Call it at each tick while
 // the scene is shown.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::Load(const char** aszTypes)
+void CBoardSceneDraw::Load(const char** aszTypes, const bool* abStacks)
 {
 	size	uiSocket;
 	int		iModel;
@@ -452,7 +463,7 @@ void CBoardSceneDraw::Load(const char** aszTypes)
 		if (iModel >= 0)
 		{
 			StartLoad(iModel);
-			if (gasBoardSceneModels[iModel].iStacked)
+			if (gasBoardSceneModels[iModel].iStacked && IsStackFitted(uiSocket, abStacks))
 			{
 				StartLoad(gasBoardSceneModels[iModel].iStacked);
 			}
@@ -653,6 +664,23 @@ int CBoardSceneDraw::FindModel(size uiSocket, const char** aszTypes)
 		}
 	}
 	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the board in the scene's socket uiSocket has the board that can
+// stack on it: abStacks is for each of the HCP65_NUM_DEVICE_SLOTS sockets,
+// NULL for all of them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBoardSceneDraw::IsStackFitted(size uiSocket, const bool* abStacks)
+{
+	if ((abStacks == NULL) || (gasBoardSceneSockets[uiSocket].iSocket < 0))
+	{
+		return true;
+	}
+	return abStacks[gasBoardSceneSockets[uiSocket].iSocket];
 }
 
 
@@ -1021,10 +1049,11 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 // The mainboard, and the board of each socket standing in it, each if its
 // model is loaded: the Processor Board in its socket and in each of the
 // others the board of aszTypes (HCP65_NUM_DEVICE_SLOTS of them, NULL for
-// empty).  The scene is only made again when that's changed.
+// empty), with its stacked board where abStacks says (as Load).  The scene
+// is only made again when that's changed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::SetBoards(const char** aszTypes)
+void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abStacks)
 {
 	Ptr<CInstanceMesh>	pInstanceMesh;
 	int					aiShown[BOARD_SCENE_NUM_SOCKETS];
@@ -1040,7 +1069,7 @@ void CBoardSceneDraw::SetBoards(const char** aszTypes)
 	{
 		iModel = FindModel(uiSocket, aszTypes);
 		aiShown[uiSocket] = ((iModel >= 0) && IsLoaded(iModel)) ? iModel : -1;
-		abStackShown[uiSocket] = (aiShown[uiSocket] >= 0) && gasBoardSceneModels[iModel].iStacked && IsLoaded(gasBoardSceneModels[iModel].iStacked);
+		abStackShown[uiSocket] = (aiShown[uiSocket] >= 0) && gasBoardSceneModels[iModel].iStacked && IsStackFitted(uiSocket, abStacks) && IsLoaded(gasBoardSceneModels[iModel].iStacked);
 		bChanged |= (aiShown[uiSocket] != maiShown[uiSocket]) || (abStackShown[uiSocket] != mabStackShown[uiSocket]);
 	}
 	if (!bChanged)

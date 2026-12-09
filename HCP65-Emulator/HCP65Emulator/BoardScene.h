@@ -24,7 +24,7 @@ THREAD_NAME(SceneRaster);	//Its rasteriser's threads, CBoardScene::mcJobs.
 #define BOARD_SCENE_HEIGHT		782		//With the combo boxes under it the dialog fits over the emulator's window.
 #define BOARD_SCENE_WORKERS		8		//One a core here.  More only added hyperthreads, for 4ms a frame.
 #define BOARD_SCENE_LOADERS		4		//The threads that read models: as many are read at once.
-#define BOARD_SCENE_NUM_MODELS	13		//The Small Mainboard, the Processor Board and the boards CHCP65Mainboard can make.
+#define BOARD_SCENE_NUM_MODELS	15		//The Small Mainboard, the Processor Board and the boards CHCP65Mainboard can make, with those stacked on them.
 #define BOARD_SCENE_NUM_SOCKETS	7		//The Processor Board's and the six the Small Mainboard has for devices.
 
 
@@ -138,10 +138,10 @@ public:
 	bool		Draw(Ptr<CCanvas> pCanvas) override;
 	SInt32Vec2	GetDesiredSize(void) override;
 
-	void		Load(const char** aszTypes);
+	void		Load(const char** aszTypes, const bool* abStacks = NULL);
 	bool		IsLoading(void);
 	void		StopLoading(void);
-	void		SetBoards(const char** aszTypes);
+	void		SetBoards(const char** aszTypes, const bool* abStacks = NULL);
 	void		SetYaw(float32 fYaw);
 
 	static bool	HasMainboardModel(void);
@@ -156,6 +156,7 @@ protected:
 	bool		IsLoaded(int iModel);
 	int			FindModel(size uiSocket, const char** aszTypes);
 	void		AddStandingBoard(int iModel, size uiSocket, bool bStack);
+	bool		IsStackFitted(size uiSocket, const bool* abStacks);
 	void		FitCamera(void);
 };
 

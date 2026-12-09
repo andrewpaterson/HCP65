@@ -5,6 +5,7 @@
 #include "StandardLib/Objects.h"
 #include "WindowLib/ClearCanvasDraw.h"
 #include "WindowLib/Label.h"
+#include "HCP65Lib/HCP65Coprocessor.h"
 #include "BoardConfigurationDialog.h"
 
 
@@ -146,20 +147,56 @@ bool CBoardConfigurationDialog::Load(CObjectReader* pcFile)
 void CBoardConfigurationDialog::TickScene(void)
 {
 	const char*	aszTypes[HCP65_NUM_DEVICE_SLOTS];
+	bool		abStacks[HCP65_NUM_DEVICE_SLOTS];
 	int64		iNow;
 
 	GetTypes(aszTypes);
-	mpScene->Load(aszTypes);
+	GetStacks(aszTypes, abStacks);
+	mpScene->Load(aszTypes, abStacks);
 
 	iNow = GetDebugTickCount();
 	if (miStartTime < 0)
 	{
 		miStartTime = iNow;
 	}
-	mpScene->SetBoards(aszTypes);
+	mpScene->SetBoards(aszTypes, abStacks);
 	mpScene->SetYaw((float32)((iNow - miStartTime) % BOARD_CONFIGURATION_TURN_MS) * 6.28318530718f / BOARD_CONFIGURATION_TURN_MS);
 	mpSceneCanvas->Invalidate();
 	mpDialog->GetWindow()->RequestTick(BOARD_CONFIGURATION_FRAME_MS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether each socket's board of aszTypes has the board that stacks on
+// it: a Coprocessor Board has its Additional board while more than two
+// coprocessors are fitted, as the board of that type in the socket, or
+// in another socket, has; otherwise four, as a new one has.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::GetStacks(const char** aszTypes, bool* abStacks)
+{
+	CHCP65CoprocessorBoard*	pcCoprocessor;
+	const char*				szCurrent;
+	int						i;
+
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		abStacks[i] = true;
+		if (aszTypes[i] && (strcmp(aszTypes[i], HCP65_COPROCESSOR_BOARD_NAME) == 0))
+		{
+			szCurrent = mpcMainboard->GetBoardType(i);
+			if (szCurrent && (strcmp(szCurrent, HCP65_COPROCESSOR_BOARD_NAME) == 0))
+			{
+				pcCoprocessor = (CHCP65CoprocessorBoard*)mpcMainboard->GetBoard(i);
+			}
+			else
+			{
+				pcCoprocessor = (CHCP65CoprocessorBoard*)mpcMainboard->FindBoard(HCP65_COPROCESSOR_BOARD_NAME);
+			}
+			abStacks[i] = !pcCoprocessor || (pcCoprocessor->NumFitted() > 2);
+		}
+	}
 }
 
 

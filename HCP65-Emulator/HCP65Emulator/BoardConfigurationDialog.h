@@ -71,6 +71,7 @@ protected:
 	void		AddSideSpace(Ptr<CGridContainer> pGrid, int iColumn);
 	void		AddBreakouts(int iSocket);
 	void		ShowBreakouts(void);
+	void		GetStacks(const char** aszTypes, bool* abStacks);
 	void		BreakoutChanged(CCheckBox* pcBox);
 };
 
