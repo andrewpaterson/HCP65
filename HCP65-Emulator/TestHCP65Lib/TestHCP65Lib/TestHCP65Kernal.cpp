@@ -43,10 +43,14 @@
 #include "EmulatorDebugLib/DebugServer.h"
 #include "EmulatorDebugLib/DebugClient.h"
 #include "TestLib/Assert.h"
+#include "TestLib/TestFiles.h"
 #include "HCP65KernalBuilder.h"
 #include "HCP65ExeBuilder.h"
 #include "HCP65DriverBuilder.h"
 #include "TestHCP65Kernal.h"
+
+
+#define TEST_KERNAL_OUTPUT_PATHS	64	//TestKernalOutput's names.
 #include "../../../ModPlay/ModPlaySamples.h"
 
 
@@ -94,24 +98,99 @@ void TestKernalBuilt(int64 iStart)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The folder the kernal tests write in, Output, or Output/<label> in a
+// part (TestPartLabel) run beside others: each part boots its own copies
+// of the cards.  With szName, the folder's szName.  The paths are kept
+// for the run, so what is returned can be held: a name's is the same
+// each time.
+//
+//////////////////////////////////////////////////////////////////////////
+const char* TestKernalOutput(const char* szName)
+{
+	static char		aszNames[TEST_KERNAL_OUTPUT_PATHS][64];
+	static char		aszPaths[TEST_KERNAL_OUTPUT_PATHS][256];
+	static size		uiPaths = 0;
+	static char		szFolder[192] = "";
+	const char*		szLabel;
+	size			i;
+
+	if (szFolder[0] == '\0')
+	{
+		szLabel = TestPartLabel();
+		snprintf(szFolder, sizeof(szFolder), (szLabel[0] != '\0') ? "Output" _FS_ "%s" : "Output", szLabel);
+	}
+	if (!szName)
+	{
+		return szFolder;
+	}
+	for (i = 0; i < uiPaths; i++)
+	{
+		if (strcmp(aszNames[i], szName) == 0)
+		{
+			return aszPaths[i];
+		}
+	}
+	if ((uiPaths == TEST_KERNAL_OUTPUT_PATHS) || (strlen(szName) >= sizeof(aszNames[0])))
+	{
+		AssertTrue(false);  //More names than TEST_KERNAL_OUTPUT_PATHS, or a longer one.
+		return szFolder;
+	}
+	strcpy(aszNames[uiPaths], szName);
+	snprintf(aszPaths[uiPaths], sizeof(aszPaths[0]), "%s" _FS_ "%s", szFolder, szName);
+	uiPaths++;
+	return aszPaths[uiPaths - 1];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The build cache's folder appended to pszFolder, and whether it is shared
+// with other processes, a run's other parts, which is emptied by the run
+// rather than by the kernal tests: TEST_HCP65_BUILD_CACHE's;
+// TEST_PARALLEL_SHARED's BuildCache (RunParallel.py's folder for a run);
+// else BuildCache in the kernal tests' Output.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalCacheFolder(CChars* pszFolder)
+{
+	const char*	szDirectory;
+
+	szDirectory = getenv("TEST_HCP65_BUILD_CACHE");
+	if (szDirectory)
+	{
+		pszFolder->Append(szDirectory);
+		return true;
+	}
+	szDirectory = getenv("TEST_PARALLEL_SHARED");
+	if (szDirectory)
+	{
+		pszFolder->Append(szDirectory);
+		pszFolder->Append(_FS_ "BuildCache");
+		return true;
+	}
+	pszFolder->Append(TestKernalOutput("BuildCache"));
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The build cache: what a build of a program, a driver or a coprocessor
 // program made, kept in a folder so the same build again (in this run, or
 // in another process of a run that shares the folder) is copied rather
 // than compiled.  Its files are named by the build's key (what it builds,
 // its project and its options), with szExtension after it.  The folder
-// is TEST_HCP65_BUILD_CACHE's, else Output/BuildCache, emptied as the
-// kernal tests start (TestKernalStartCache): sources don't change during
-// a run, so a key needs no more than that.
+// (TestKernalCacheFolder) is emptied as a run starts: sources don't change
+// during a run, so a key needs no more than that.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalCachePath(CChars* pszPath, const char* szKey, const char* szExtension)
 {
-	const char*	szDirectory;
 	size		i;
 	char		c;
 
-	szDirectory = getenv("TEST_HCP65_BUILD_CACHE");
-	pszPath->Init(szDirectory ? szDirectory : TEST_HCP65_BUILD_CACHE);
+	pszPath->Init();
+	TestKernalCacheFolder(pszPath);
 	pszPath->Append(_FS_);
 	for (i = 0; szKey[i] != '\0'; i++)
 	{
@@ -124,23 +203,24 @@ static void TestKernalCachePath(CChars* pszPath, const char* szKey, const char* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The cache's folder made, and emptied unless it is a shared one
-// (TEST_HCP65_BUILD_CACHE, whose run empties it).
+// The kernal tests' Output folder and the cache's made, the cache emptied
+// unless it is a shared one (whose run empties it).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalStartCache(void)
 {
 	CFileUtil	cFileUtil;
-	const char*	szDirectory;
+	CChars		szFolder;
 
-	szDirectory = getenv("TEST_HCP65_BUILD_CACHE");
-	if (szDirectory)
+	cFileUtil.TouchDir("Output");
+	cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
+	szFolder.Init();
+	if (!TestKernalCacheFolder(&szFolder))
 	{
-		cFileUtil.TouchDir(szDirectory);
-		return;
+		cFileUtil.RemoveDir(szFolder.Text());
 	}
-	cFileUtil.RemoveDir(TEST_HCP65_BUILD_CACHE);
-	cFileUtil.TouchDir(TEST_HCP65_BUILD_CACHE);
+	cFileUtil.TouchDir(szFolder.Text());
+	szFolder.Kill();
 }
 
 
@@ -161,6 +241,7 @@ void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szE
 	TestKernalCachePath(&szPath, szKey, szExtension);
 	szTemporary.Init(szPath);
 	szTemporary.Append(".");
+	szTemporary.Append(TestPartLabel());
 	szTemporary.Append((int64)GetDebugMicroseconds());
 	if (cFileUtil.Copy(szFile, szTemporary.Text()))
 	{
@@ -239,8 +320,32 @@ static bool TestKernalCacheRead(const char* szKey, const char* szExtension, CArr
 //////////////////////////////////////////////////////////////////////////
 bool TestKernalPlugIn(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const char* szMachine)
 {
-	CChars	szError;
-	bool	bResult;
+	CChars		szError;
+	CChars		szText;
+	CChars		szName;
+	CTextFile	cFile;
+	CFileUtil	cFileUtil;
+	bool		bResult;
+
+	//In a part (TestKernalOutput) its cards are in the part's folder: the machine is read from a copy there, naming
+	//them beside it rather than in ../Output.
+	if (TestPartLabel()[0] != '\0')
+	{
+		cFile.Init();
+		bResult = cFile.Read(szMachine);
+		AssertTrue(bResult);
+		szText.Init(cFile.Text());
+		cFile.Kill();
+		szText.Replace("\"../Output/", "\"");
+		szName.Init();
+		cFileUtil.GetFileName(&szName, szMachine);
+		szMachine = TestKernalOutput(szName.Text());
+		szName.Kill();
+		cFile.Init(szText.Text());
+		szText.Kill();
+		AssertTrue(cFile.Write(szMachine));
+		cFile.Kill();
+	}
 
 	pcMainboard->Init();
 	szError.Init();
@@ -377,7 +482,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	//Its debug file in Output, named as the program's file is (\excepts.exe's Output/excepts.debug, \OS\INIT.EXE's
 	//Output/INIT.debug).
 	szFile = strrchr(szName, '\\');
-	szDebug.Init(TEST_HCP65_OUTPUT _FS_)->Append(szFile ? szFile + 1 : szName);
+	szDebug.Init(TEST_HCP65_OUTPUT)->Append(_FS_)->Append(szFile ? szFile + 1 : szName);
 	szDebug.SetLength(szDebug.FindFromEnd('.'));
 	szDebug.Append(".debug");
 
@@ -478,7 +583,7 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 
 	//Built already in this run (the build cache): its bytes copied.
 	szFile = strrchr(szName, '\\');
-	szCopy.Init(TEST_HCP65_OUTPUT _FS_);
+	szCopy.Init(TEST_HCP65_OUTPUT)->Append(_FS_);
 	szCopy.Append(szFile ? szFile + 1 : szName);
 	szKey.Init("driver ")->Append(szProjectFile);
 	aiCached.Init();
@@ -514,7 +619,7 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 		}
 		if (getenv("TEST_HCP65_MAP"))
 		{
-			pFile = fopen(TEST_HCP65_OUTPUT _FS_ "Driver.map", "wb");
+			pFile = fopen(TestKernalOutput("Driver.map"), "wb");
 			if (pFile)
 			{
 				fputs(cDriver.GetLinker()->GetMap(), pFile);
@@ -949,8 +1054,8 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	int					i;
 	int					j;
 
-	if (!TestKernalBuildImage(&psKernal->cBoot, TEST_HCP65_BOOT_ROM, TEST_HCP65_OUTPUT _FS_ "Boot.map") ||
-		!TestKernalBuildImage(&psKernal->cOS, TEST_HCP65_OS_FILE, TEST_HCP65_OUTPUT _FS_ "Kernal.map"))
+	if (!TestKernalBuildImage(&psKernal->cBoot, TEST_HCP65_BOOT_ROM, TestKernalOutput("Boot.map")) ||
+		!TestKernalBuildImage(&psKernal->cOS, TEST_HCP65_OS_FILE, TestKernalOutput("Kernal.map")))
 	{
 		return false;
 	}
@@ -3603,6 +3708,12 @@ void TestHCP65KernalNoMainMemory(STestKernal* psKernal)
 	uint32				uiStatus;
 	int					i;
 
+	//Its machine's card is the boot test's, made here too: a part (TestFiles.h) runs this without the boot test.
+	if (!TestKernalPutFiles())
+	{
+		return;
+	}
+
 	uiStatus = TEST_KERNAL_STATUS_ADDRESS;
 	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_NO_MEMORY_MACHINE))
@@ -4303,11 +4414,76 @@ static bool TestKernalRuns(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The coprocessor tests, one group.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65KernalCoprocessors(STestKernal* psKernal)
+{
+	TestHCP65KernalCoprocessor(psKernal);
+	TestHCP65KernalCoprocessorMatrix(psKernal);
+	TestHCP65KernalCoprocessorTemplate(psKernal);
+	TestHCP65KernalCoprocessorKernal(psKernal);
+}
+
+
+//The kernal tests' groups, in the order they run: each is a call (TEST_PART) a part can run (TestFiles.h), and
+//TEST_HCP65_KERNAL_ONLY=<name> runs only one.
+struct STestKernalGroup
+{
+	const char*	szName;
+	void		(*fTest)(STestKernal* psKernal);
+};
+static const STestKernalGroup gasTestKernalGroups[] =
+{
+	{ "Boot", TestHCP65KernalBoot },
+	{ "UART", TestHCP65KernalUART },
+	{ "VIA", TestHCP65KernalVIA },
+	{ "Coprocessor", TestHCP65KernalCoprocessors },
+	{ "PS2", TestHCP65KernalPS2 },
+	{ "Shell", TestHCP65KernalShell },
+	{ "Console", TestHCP65KernalConsole },
+	{ "Blitter", TestHCP65KernalBlitter },
+	{ "LCD", TestHCP65KernalLCD },
+	{ "Video", TestHCP65KernalVideo },
+	{ "NoMainMemory", TestHCP65KernalNoMainMemory },
+	{ "Exceptions", TestHCP65KernalExceptions },
+	{ "Walk", TestHCP65KernalWalk },
+	{ "Large", TestHCP65KernalLarge },
+	{ "Print", TestHCP65KernalPrint },
+	{ "Multitask", TestHCP65KernalMultitask },
+	{ "Files", TestHCP65KernalFiles },
+	{ "LowBanks", TestHCP65KernalLowBanks },
+	{ "LowBoards", TestHCP65KernalLowBoards },
+	{ "LowDebug", TestHCP65KernalLowDebug },
+	{ "LowWatch", TestHCP65KernalLowWatch },
+	{ "LowCost", TestHCP65KernalLowCost },
+	{ "Profile", TestHCP65KernalProfile },
+};
+#define TEST_KERNAL_GROUPS	(sizeof(gasTestKernalGroups) / sizeof(gasTestKernalGroups[0]))
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psGroup's tests, unless TEST_HCP65_KERNAL_ONLY names another group.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalGroup(STestKernal* psKernal, const STestKernalGroup* psGroup)
+{
+	if (TestKernalRuns(psGroup->szName))
+	{
+		psGroup->fTest(psKernal);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Kernal(void)
 {
 	STestKernal	sKernal;
+	size		i;
 
 	BeginTests();
 	DataMemoryInit();  //The machines' XML.
@@ -4317,100 +4493,10 @@ void TestHCP65Kernal(void)
 	TestKernalStartCache();
 	if (TestKernalBuild(&sKernal))
 	{
-		if (TestKernalRuns("Boot"))
+		TEST_PART_BEGIN("TestHCP65Kernal");
+		for (i = 0; i < TEST_KERNAL_GROUPS; i++)
 		{
-			TestHCP65KernalBoot(&sKernal);
-		}
-		if (TestKernalRuns("UART"))
-		{
-			TestHCP65KernalUART(&sKernal);
-		}
-		if (TestKernalRuns("VIA"))
-		{
-			TestHCP65KernalVIA(&sKernal);
-		}
-		if (TestKernalRuns("Coprocessor"))
-		{
-			TestHCP65KernalCoprocessor(&sKernal);
-			TestHCP65KernalCoprocessorMatrix(&sKernal);
-			TestHCP65KernalCoprocessorTemplate(&sKernal);
-			TestHCP65KernalCoprocessorKernal(&sKernal);
-		}
-		if (TestKernalRuns("PS2"))
-		{
-			TestHCP65KernalPS2(&sKernal);
-		}
-		if (TestKernalRuns("Shell"))
-		{
-			TestHCP65KernalShell(&sKernal);
-		}
-		if (TestKernalRuns("Console"))
-		{
-			TestHCP65KernalConsole(&sKernal);
-		}
-		if (TestKernalRuns("Blitter"))
-		{
-			TestHCP65KernalBlitter(&sKernal);
-		}
-		if (TestKernalRuns("LCD"))
-		{
-			TestHCP65KernalLCD(&sKernal);
-		}
-		if (TestKernalRuns("Video"))
-		{
-			TestHCP65KernalVideo(&sKernal);
-		}
-		if (TestKernalRuns("NoMainMemory"))
-		{
-			TestHCP65KernalNoMainMemory(&sKernal);
-		}
-		if (TestKernalRuns("Exceptions"))
-		{
-			TestHCP65KernalExceptions(&sKernal);
-		}
-		if (TestKernalRuns("Walk"))
-		{
-			TestHCP65KernalWalk(&sKernal);
-		}
-		if (TestKernalRuns("Large"))
-		{
-			TestHCP65KernalLarge(&sKernal);
-		}
-		if (TestKernalRuns("Print"))
-		{
-			TestHCP65KernalPrint(&sKernal);
-		}
-		if (TestKernalRuns("Multitask"))
-		{
-			TestHCP65KernalMultitask(&sKernal);
-		}
-		if (TestKernalRuns("Files"))
-		{
-			TestHCP65KernalFiles(&sKernal);
-		}
-		if (TestKernalRuns("LowBanks"))
-		{
-			TestHCP65KernalLowBanks(&sKernal);
-		}
-		if (TestKernalRuns("LowBoards"))
-		{
-			TestHCP65KernalLowBoards(&sKernal);
-		}
-		if (TestKernalRuns("LowDebug"))
-		{
-			TestHCP65KernalLowDebug(&sKernal);
-		}
-		if (TestKernalRuns("LowWatch"))
-		{
-			TestHCP65KernalLowWatch(&sKernal);
-		}
-		if (TestKernalRuns("LowCost"))
-		{
-			TestHCP65KernalLowCost(&sKernal);
-		}
-		if (TestKernalRuns("Profile"))
-		{
-			TestHCP65KernalProfile(&sKernal);
+			TEST_PART(TestKernalGroup(&sKernal, &gasTestKernalGroups[i]));
 		}
 		TestKernalEndTime();
 	}

@@ -35,6 +35,8 @@ Listing/
 # TestCppCompiler65Lib's: each part's log (CommonLibraries' Tests/RunParallel.py) and what the tests write
 /Tests/TestCppCompiler65Lib/TestCppCompiler65Lib/*Log.txt
 /Tests/TestCppCompiler65Lib/TestCppCompiler65Lib/Post/
+# TestHCP65Lib's parts' logs (RunParallel.py)
+/HCP65-Emulator/TestHCP65Lib/TestHCP65Lib/*Log.txt
 
 # KiCad's own files: backups, caches, autosaves, locks and local view settings
 *-backups/

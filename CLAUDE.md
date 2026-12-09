@@ -100,8 +100,13 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   can't find CommonLibraries' libraries and test projects.  TestHCP65Lib reads
   `Kicad/Computer`, the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy
   needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|PS2|Shell|Console|Blitter|LCD|Video|NoMainMemory|
-  Exceptions|Large|Print|Multitask|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
+  Exceptions|Large|Print|Multitask|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
+  `TEST_HCP65_TIMES` prints each one's time and how much of it was building, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).
+  The whole of it runs side by side with `python3 ../CommonLibraries/Tests/RunParallel.py HCP65-Emulator/TestHCP65Lib
+  -exe HCP65-Emulator/x64/Release/TestHCP65Lib.exe -jobs 8`: the kernal tests' groups are its parts, each part writing
+  in `Output/<part>` and the parts sharing one build cache.  A kernal test group must make every card and file it uses
+  (it may run without the others), which the build cache makes cheap.
 - A new test of the compiler (a test function TestCppCompiler65Lib's or TestLibc65's files run, a conformance case,
   or one of CommonLibraries' TestCppCompilerLib) needs a home on a page before the site builds: its name in the
   `<!-- tests ... -->` comment of the section that writes it up, with a sentence and `` `#!case Name` `` there.  Check
