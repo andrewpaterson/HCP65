@@ -169,6 +169,42 @@ static uint16 KernalMathTablesCall(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The maths tables copied to puiDest (KERNAL_NUM_TABLE_BANKS banks, as a
+// process sees them from $FB0000), loaded from the card first if they
+// weren't (KernalMathTablesCall, through the running process's
+// addresses).  The Coprocessor Board's driver gives a coprocessor
+// program that uses them its own copy (CoprocessorPlan.txt C4).  A
+// KERNAL_RESULT_*.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCopyMathTables(uint8* puiDest)
+{
+	const uint8*	puiSource;
+	uint16			uiResult;
+	uint16			i;
+	uint16			j;
+
+	uiResult = KernalMathTablesCall();
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		return uiResult;
+	}
+	for (i = 0; i < KERNAL_NUM_TABLE_BANKS; i++)
+	{
+		puiSource = (const uint8*)((uint32)gauiKernalTableBanks[i] << 16);
+		for (j = 0; j < 2; j++)
+		{
+			memcpy(puiDest, puiSource, 0x8000);
+			puiDest += 0x8000;
+			puiSource += 0x8000;
+		}
+	}
+	return KERNAL_RESULT_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kernal's memory: main memory's banks, and its heap.
 //
 //////////////////////////////////////////////////////////////////////////

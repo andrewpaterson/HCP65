@@ -3,12 +3,14 @@
 #include "HCP65User.h"
 #include "HCP65CoprocessorBoard.h"
 #include "../CoprocTest/CoprocTest.h"
+#include "../CoprocMaths/CoprocMaths.h"
 
 
 //TestHCP65KernalCoprocessor runs this (\coprochost.exe) as its start up program with a Coprocessor Board that has two
-//coprocessors fitted and \coproc.cop (CoprocTest) on the card.  It runs it on both through UserLib's CCoprocessor over
-//COPROC.DRV and exits 0 if all was as it should be, else the number of the check that failed.
+//coprocessors fitted and \coproc.cop (CoprocTest) and \coprocmaths.cop (CoprocMaths) on the card.  It runs them through
+//UserLib's CCoprocessor over COPROC.DRV and exits 0 if all was as it should be, else the number of the check that failed.
 #define COPROC_HOST_PROGRAM		"\\coproc.cop"
+#define COPROC_HOST_MATHS		"\\coprocmaths.cop"
 #define COPROC_HOST_UNITS		2
 #define COPROC_HOST_TICKS		(KERNAL_DEVICE_TICKS_PER_SECOND * 4)
 
@@ -16,6 +18,69 @@
 CCoprocessor	gacCoprocHost[COPROC_HOST_UNITS];
 SCoprocTestJob	gsCoprocHostJob;
 int32			gaiCoprocHostExpected[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
+SCoprocMathsJob	gsCoprocHostMaths;
+
+//CoprocMaths' inputs, squares, and what it should give, sqrtf(x) / 2 + x * x: every one exact in a float, so the host
+//compares bits and needs no soft float (it is built without the maths tables).
+const float		gafCoprocHostMathsIn[COPROC_MATHS_COUNT] = { 1.0f, 4.0f, 9.0f, 16.0f, 25.0f, 36.0f, 49.0f, 64.0f };
+const float		gafCoprocHostMathsOut[COPROC_MATHS_COUNT] = { 1.5f, 17.0f, 82.5f, 258.0f, 627.5f, 1299.0f, 2404.5f, 4100.0f };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// coprocmaths.cop on pcCoprocessor: loaded (the driver copies the maths
+// tables in, as its header asks), a job run, and its floats and
+// multiplies as they should be.  0 or the check that failed.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CoprocHostMaths(CCoprocessor* pcCoprocessor)
+{
+	SCoprocessorHeader	sHeader;
+	int					i;
+
+	if (pcCoprocessor->Load(COPROC_HOST_MATHS, COPROC_MATHS_ID, COPROC_MATHS_VERSION, sizeof(SCoprocMathsJob), COPROC_HOST_TICKS) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 1;
+	}
+	if ((pcCoprocessor->Header(&sHeader) != KERNAL_DEVICE_SUCCESS) || !(sHeader.uiFlags & COPROCESSOR_FLAG_MATH_TABLES))
+	{
+		return 2;
+	}
+	memcpy(gsCoprocHostMaths.afIn, gafCoprocHostMathsIn, sizeof(gafCoprocHostMathsIn));
+	for (i = 0; i < COPROC_MATHS_COUNT; i++)
+	{
+		gsCoprocHostMaths.aiIn[i] = (int32)(i * 1000) - 3;
+	}
+	if ((pcCoprocessor->WriteJob(offsetof(SCoprocMathsJob, afIn), gsCoprocHostMaths.afIn, sizeof(gsCoprocHostMaths.afIn)) != KERNAL_DEVICE_SUCCESS) ||
+		(pcCoprocessor->WriteJob(offsetof(SCoprocMathsJob, aiIn), gsCoprocHostMaths.aiIn, sizeof(gsCoprocHostMaths.aiIn)) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 3;
+	}
+	if ((pcCoprocessor->Start(COPROC_MATHS_RUN) != KERNAL_DEVICE_SUCCESS) || (pcCoprocessor->Finish(COPROC_HOST_TICKS) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 4;
+	}
+	if (pcCoprocessor->ReadJob(0, &gsCoprocHostMaths, sizeof(gsCoprocHostMaths)) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 5;
+	}
+	if (memcmp(gsCoprocHostMaths.afOut, gafCoprocHostMathsOut, sizeof(gafCoprocHostMathsOut)) != 0)
+	{
+		return 6;
+	}
+	for (i = 0; i < COPROC_MATHS_COUNT; i++)
+	{
+		if (gsCoprocHostMaths.aiOut[i] != gsCoprocHostMaths.aiIn[i] * gsCoprocHostMaths.aiIn[i])
+		{
+			return 7;
+		}
+	}
+	if ((gsCoprocHostMaths.uiHeap == 0) || (gsCoprocHostMaths.uiHeap >= COPROCESSOR_TABLES_ADDRESS))
+	{
+		return 8;
+	}
+	return 0;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -99,6 +164,7 @@ int main(void)
 	uint16				uiState;
 	uint16				i;
 	uint8				auiByte[2];
+	uint16				uiResult;
 
 	//Two units fitted, each reset when opened; a third isn't.
 	for (i = 0; i < COPROC_HOST_UNITS; i++)
@@ -188,6 +254,13 @@ int main(void)
 	if ((gacCoprocHost[1].Start(9) != KERNAL_DEVICE_SUCCESS) || (gacCoprocHost[1].Finish(COPROC_HOST_TICKS) != COPROCESSOR_JOB_FAILED_RESULT) || (gacCoprocHost[1].GetError() != COPROC_TEST_UNKNOWN))
 	{
 		return 50;
+	}
+
+	//A program built with the maths tables, on coprocessor 0.
+	uiResult = CoprocHostMaths(&gacCoprocHost[0]);
+	if (uiResult)
+	{
+		return 90 + uiResult;
 	}
 
 	//A wait with nothing to wait for times out.

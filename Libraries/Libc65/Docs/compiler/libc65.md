@@ -159,8 +159,12 @@ start (CoprocLib's start up gives it to [`malloc`]), and `000F:0000` up is left 
 
 ### On a coprocessor
 
-A coprocessor program may use the compiler's runtime, [`string.h`](#headers), [`math.h`](#the-maths-library) (without the maths
-tables) and [`malloc`], [`free`] and the rest of the heap.  It can't use [`stdio.h`](#input-and-output), `host.h` or
+A coprocessor program may use the compiler's runtime, [`string.h`](#headers), [`math.h`](#the-maths-library) and [`malloc`],
+[`free`] and the rest of the heap.  Its multiplies and its `float` and `double` read the maths tables
+as a program's do: a program that uses them is built with them and lists CoprocLib's
+`CoprocMathTables.asm`, which gives them the same addresses, and the Coprocessor Board's driver copies
+the tables into the coprocessor's memory when it loads the program (a coprocessor's 1MB repeats, so
+`$FB0000` is its `$0B:0000`).  Its code, data and heap then end below them.  It can't use [`stdio.h`](#input-and-output), `host.h` or
 anything else that calls the kernal: it is built with `__HCP65_COPROCESSOR__` defined in every unit
 and without Libc65's kernal calls, so a program that calls [`printf`] doesn't link, and the link names
 the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).  There, a failed `assert` aborts

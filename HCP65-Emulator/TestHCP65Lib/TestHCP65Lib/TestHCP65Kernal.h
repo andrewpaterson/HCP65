@@ -53,6 +53,9 @@
 #define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_HCP65_COPROC_IMAGE			TEST_HCP65_OUTPUT _FS_ "coproc.cop"			//CHCP65CoprocessorBuilder::Write's.
 #define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.cop"
+#define TEST_HCP65_COPROC_MATHS			"Programs" _FS_ "CoprocMaths" _FS_ "CoprocMaths.vcxproj"
+#define TEST_HCP65_COPROC_MATHS_IMAGE	TEST_HCP65_OUTPUT _FS_ "coprocmaths.cop"
+#define TEST_HCP65_COPROC_MATHS_PATH	"\\coprocmaths.cop"
 #define TEST_HCP65_COPROC_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "CoprocessorBoard" _FS_ "HCP65CoprocessorBoard.vcxproj"
 #define TEST_HCP65_COPROC_DRIVER_PATH	"\\OS\\Drivers\\COPROC.DRV"
 #define TEST_HCP65_PS2_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PS2Card.img"	//PS2Card.hcp65card's image.
@@ -493,6 +496,7 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 void TestHCP65KernalUART(STestKernal* psKernal);
 void TestHCP65KernalVIA(STestKernal* psKernal);
 void TestHCP65KernalCoprocessor(STestKernal* psKernal);
+bool TestKernalPutTables(const char* szImage);
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);

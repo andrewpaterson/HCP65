@@ -13,23 +13,23 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// coproc.cop (CoprocTest) built as a coprocessor program and written to
-// Output/coproc.cop, as the IDE writes one.
+// A coprocessor program (szProject) built, with the maths tables or not,
+// and written to szFile, as the IDE writes one.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalMakeCoprocessorImage(void)
+static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables)
 {
 	CHCP65CoprocessorBuilder	cBuilder;
 	CFileUtil					cFileUtil;
 	bool						bResult;
 
 	cBuilder.Init();
-	bResult = cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_HCP65_COPROC_PROGRAM);
+	bResult = cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, szProject, bMathTables);
 	AssertString("", cBuilder.GetErrors());
 	if (bResult)
 	{
 		cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
-		bResult = cBuilder.Write(TEST_HCP65_COPROC_IMAGE);
+		bResult = cBuilder.Write(szFile);
 	}
 	cBuilder.Kill();
 	return bResult;
@@ -40,8 +40,9 @@ static bool TestKernalMakeCoprocessorImage(void)
 //
 // Copies the blank SD card image to szCard and puts the host program
 // (szHost, a project in Programs) on it as szHostPath, the coprocessor
-// program as \coproc.cop and the driver (HCP65/Drivers/CoprocessorBoard)
-// as \OS\Drivers\COPROC.DRV.
+// programs as \coproc.cop (CoprocTest) and \coprocmaths.cop (CoprocMaths,
+// with the maths tables), the maths tables (\OS\Math) and the driver
+// (HCP65/Drivers/CoprocessorBoard) as \OS\Drivers\COPROC.DRV.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost)
@@ -54,7 +55,11 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 	{
 		return false;
 	}
-	if (!TestKernalMakeCoprocessorImage() || !FatPutDiskFileOnImage(szCard, TEST_HCP65_COPROC_IMAGE_PATH, TEST_HCP65_COPROC_IMAGE))
+	if (!TestKernalMakeCoprocessorImage(TEST_HCP65_COPROC_PROGRAM, TEST_HCP65_COPROC_IMAGE, false) || !FatPutDiskFileOnImage(szCard, TEST_HCP65_COPROC_IMAGE_PATH, TEST_HCP65_COPROC_IMAGE))
+	{
+		return false;
+	}
+	if (!TestKernalMakeCoprocessorImage(TEST_HCP65_COPROC_MATHS, TEST_HCP65_COPROC_MATHS_IMAGE, true) || !FatPutDiskFileOnImage(szCard, TEST_HCP65_COPROC_MATHS_PATH, TEST_HCP65_COPROC_MATHS_IMAGE) || !TestKernalPutTables(szCard))
 	{
 		return false;
 	}
@@ -164,6 +169,9 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 //    finished and read back: the product, one job done and its data
 //    loaded; a second job for coprocessor 0, which stays resident.
 //  - An unknown command fails with the program's error.
+//  - coprocmaths.cop, built with the maths tables, on coprocessor 0: its
+//    header asks for them, the driver copies them in, and its floats,
+//    multiplies and heap (below the tables) are as they should be.
 //  - A wait with no touch to come times out.
 //  - Coprocessor 1 left running, both closed: the driver resets them.
 //

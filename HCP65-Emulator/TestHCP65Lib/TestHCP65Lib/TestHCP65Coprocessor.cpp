@@ -21,6 +21,7 @@
 #define TEST_COPROCESSOR_WINDOW		0x400000		//Window 1.
 #define TEST_COPROCESSOR_PROGRAM	"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_COPROCESSOR_STDIO		"Programs" _FS_ "CoprocStdio" _FS_ "CoprocStdio.vcxproj"
+#define TEST_COPROCESSOR_MATHS		"Programs" _FS_ "CoprocMaths" _FS_ "CoprocMaths.vcxproj"
 #define TEST_COPROCESSOR_RUNS		200				//Each TEST_COPROCESSOR_RUN_CYCLES of the main processor.
 #define TEST_COPROCESSOR_RUN_CYCLES	100000
 
@@ -703,8 +704,10 @@ static void TestCoprocessorCheckFailed(CHCP65* pcHCP65, int iCoprocessor, uint32
 // with its memory taken, the results are read through the window.  It is
 // resident: coprocessor 0 given a second job goes on from where it
 // stopped.  An unknown command fails the job; a failed assert and abort
-// fail it as the program exits (Q4).  A coprocessor program that calls
-// printf doesn't link: stdio wants the kernal's device call, which a
+// fail it as the program exits (Q4).  coprocmaths.cop, which links
+// CoprocMathTables.asm, has COPROCESSOR_FLAG_MATH_TABLES in its header
+// and ends below the tables.  A coprocessor program that calls printf
+// doesn't link: stdio wants the kernal's device call, which a
 // coprocessor build leaves out.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -733,6 +736,9 @@ void TestHCP65CoprocessorProgram(void)
 	AssertTrue(cBuilder.GetProgramSize() > 0);
 	AssertTrue(cBuilder.GetFlatSize() > 0x10000);
 	uiJob = (uint32)iJob;
+	AssertFalse(cBuilder.GetSymbol(ASM65_COPROCESSOR_TABLES_SYMBOL, &iEnd));
+	AssertTrue(cBuilder.GetSymbol("__end", &iEnd));
+	AssertInt(0, cBuilder.GetFlat()[COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiFlags)]);
 
 	TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 4);
 	puiFlat = cBuilder.GetFlat();
@@ -797,8 +803,20 @@ void TestHCP65CoprocessorProgram(void)
 	cMemory.Kill();
 	cBuilder.Kill();
 
-	//A coprocessor has no console.  (printf's floats want the maths tables too, which a coprocessor program doesn't
-	//link yet: CoprocessorPlan.txt C4.)
+	//A program that links CoprocMathTables.asm says so in its header and ends below the tables.
+	cBuilder.Init();
+	AssertTrue(cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_COPROCESSOR_MATHS, true));
+	AssertString("", cBuilder.GetErrors());
+	AssertTrue(cBuilder.GetSymbol(ASM65_COPROCESSOR_TABLES_SYMBOL, &iJob));
+	AssertLong(COPROCESSOR_TABLES_ADDRESS, iJob);
+	AssertTrue(cBuilder.GetSymbol("MathMult", &iJob));
+	AssertLong(0xFB0000, iJob);
+	AssertTrue(cBuilder.GetSymbol("__end", &iEnd));
+	AssertTrue(iEnd < COPROCESSOR_TABLES_ADDRESS);
+	AssertInt(COPROCESSOR_FLAG_MATH_TABLES, cBuilder.GetFlat()[COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiFlags)]);
+	cBuilder.Kill();
+
+	//A coprocessor has no console.
 	cBuilder.Init();
 	AssertFalse(cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_COPROCESSOR_STDIO));
 	AssertTrue(strstr(cBuilder.GetErrors(), "stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'\n") != NULL);

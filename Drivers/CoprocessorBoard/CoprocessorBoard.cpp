@@ -1,5 +1,7 @@
 #include <string.h>
 #include "KernalProcess.h"
+#include "KernalSystemCalls.h"
+#include "UserLib/HCP65User.h"
 #include "CoprocessorBoard.h"
 
 
@@ -252,7 +254,8 @@ void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
 // at the running process's path uiPath read into its memory by the
 // kernal (KernalLoadPlacedObject).  Its header must be there, loaded
 // (the header's place is cleared first, so an earlier program's doesn't
-// count).  The job block's address in *puiJob.
+// count).  A program that uses the maths tables gets the kernal's copied
+// to COPROCESSOR_TABLES_ADDRESS (KernalCopyMathTables).  The job block's address in *puiJob.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJob)
@@ -284,6 +287,11 @@ uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJo
 	if ((psHeader->uiMagic != COPROCESSOR_HEADER_MAGIC) || (psHeader->uiState != COPROCESSOR_PROGRAM_LOADED))
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	if ((psHeader->uiFlags & COPROCESSOR_FLAG_MATH_TABLES) &&
+		(KernalCopyMathTables(Memory(uiUnit, COPROCESSOR_TABLES_ADDRESS, COPROCESSOR_TABLES_SIZE)) != KERNAL_RESULT_SUCCESS))
+	{
+		return KERNAL_DRIVER_FAILED;
 	}
 	*puiJob = psHeader->uiJob;
 	return KERNAL_DRIVER_SUCCESS;

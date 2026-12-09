@@ -7,5 +7,9 @@
 //the kernal's memory, and mapping the heap's banks.
 uint16	KernalCallSystem(uint32 uiAddress);
 
+//The maths tables, loaded from the card if they weren't, copied to puiDest (KERNAL_NUM_TABLE_BANKS banks: MathMult, then
+//MathInvertHigh); a KERNAL_RESULT_*.  The Coprocessor Board's driver's.
+uint16	KernalCopyMathTables(uint8* puiDest);
+
 
 #endif // __KERNAL_SYSTEM_CALLS_H__

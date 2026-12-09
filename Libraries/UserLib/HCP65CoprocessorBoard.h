@@ -61,7 +61,7 @@ struct SCoprocessorHeader
 {
 	uint32		uiMagic;		//+0  COPROCESSOR_HEADER_MAGIC.
 	uint32		uiJob;			//+4  The program's job block (CoprocJob), 0 if it has none.
-	uint16		uiFlags;		//+8  0: none is defined yet.
+	uint16		uiFlags;		//+8  COPROCESSOR_FLAG_*.
 	uint16		uiState;		//+10 COPROCESSOR_PROGRAM_*, which the program writes.
 	uint16		uiCode;			//+12 main's result once exited; the vector (COPROCESSOR_TRAP_*) once trapped.
 	uint16		uiReserved;		//+14
@@ -71,6 +71,13 @@ struct SCoprocessorHeader
 #define COPROCESSOR_PROGRAM_STARTED		1	//Its start up has run and main has been called.  It touched the address
 												//once then: the host waits for that before it writes the first job.
 #define COPROCESSOR_PROGRAM_EXITED		2	//main returned, or exit or _Exit was called: uiCode is the result.
+#define COPROCESSOR_FLAG_MATH_TABLES	0x0001	//It uses the maths tables (CoprocLib's CoprocMathTables.asm, CoprocessorPlan.txt
+												//C4): loading it copies them to COPROCESSOR_TABLES_ADDRESS, where it reaches
+												//them at the host's addresses ($FB0000 and $FD0000, its memory mirrored), and
+												//its code, data and heap end below them.
+#define COPROCESSOR_TABLES_ADDRESS		0x0B0000	//MathMult (128KB), then MathInvertHigh (128KB) at $0D0000.
+#define COPROCESSOR_TABLES_SIZE			0x040000
+
 #define COPROCESSOR_PROGRAM_TRAPPED		3	//It took an interrupt it has no handler for: uiCode says which.
 
 #define COPROCESSOR_TRAP_COP			1

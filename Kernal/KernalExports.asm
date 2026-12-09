@@ -179,6 +179,11 @@ _gauiKernalExports:
 		.long _KernalLoadPlacedObject__FPKcPhm
 		.long Export_KernalLoadPlacedObject__FPKcPhm_ax
 		.long _KernalLoadPlacedObject__FPKcPhm.ax
+		; The maths tables copied, for the Coprocessor Board's driver (KernalSystemCalls.h).
+		.long Export_KernalCopyMathTables__FPh
+		.long _KernalCopyMathTables__FPh
+		.long Export_KernalCopyMathTables__FPh_ax
+		.long _KernalCopyMathTables__FPh.ax
 KernalExportsEnd:
 
 		; The assembler counts them: eight bytes each.
@@ -345,3 +350,7 @@ Export_KernalLoadPlacedObject__FPKcPhm:
 		.byte "_KernalLoadPlacedObject__FPKcPhm", 0
 Export_KernalLoadPlacedObject__FPKcPhm_ax:
 		.byte "_KernalLoadPlacedObject__FPKcPhm.ax", 0
+Export_KernalCopyMathTables__FPh:
+		.byte "_KernalCopyMathTables__FPh", 0
+Export_KernalCopyMathTables__FPh_ax:
+		.byte "_KernalCopyMathTables__FPh.ax", 0

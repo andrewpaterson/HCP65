@@ -1,16 +1,16 @@
 ; The start up of a coprocessor program (an HCP65 Coprocessor Board W65C816's: CAsm65Coprocessor), and what it calls
-; when it has something for the main processor.  Modelled on UserLib's UserStart.asm, with no kernal under it.
-;
-; Reset comes here from CoprocResetStub (CoprocVectors.asm) in emulation mode.  CoprocStart goes native and 16 bit, sets
-; the stack below COPROC_STACK_TOP and the direct page at COPROC_DIRECT_PAGE in bank 0, clears bss, gives Libc65's heap
-; (if malloc is linked) the memory from the program's end to COPROC_HEAP_END, calls the init table's routines, marks the
-; header started, tells the main processor it is ready (CoprocDone) and calls main, which runs the program's job loop.
-; The host writes the first job after that touch, not before the start: start up clears bss and runs initialisers, and
-; this compiler initialises a struct with an initialiser at run time, so a job written before would be lost.  If main returns (or exit or _Exit is called) the
-; exit lists and the fini table run as a program's do, the header says it exited with main's result, a job the host set
-; busy fails (COPROCESSOR_JOB_EXITED), the main processor is told (CoprocDone) and the coprocessor stops.  Code and data are linked from bank 1; bank 0 is the stack, the direct
-; page, and the vectors and header at $00:FF00 up; bank $0F is left out of the heap, so nothing there touches
-; COPROC_TOUCH ($0F:FFFF) by chance.
+; when it has something for the main processor.  Modelled on UserLib's UserStart.asm, with no kernal under it.  Reset
+; comes here from CoprocResetStub (CoprocVectors.asm) in emulation mode.  CoprocStart goes native and 16 bit, sets the
+; stack below COPROC_STACK_TOP and the direct page at COPROC_DIRECT_PAGE in bank 0, clears bss, gives Libc65's heap (if
+; malloc is linked) the memory from the program's end to COPROC_HEAP_END (or the maths tables, CoprocMathTables.asm),
+; calls the init table's routines, marks the header started, tells the main processor it is ready (CoprocDone) and
+; calls main, which runs the program's job loop.  The host writes the first job after that touch, not before the start:
+; start up clears bss and runs initialisers, and this compiler initialises a struct with an initialiser at run time, so
+; a job written before would be lost.  If main returns (or exit or _Exit is called) the exit lists and the fini table
+; run as a program's do, the header says it exited with main's result, a job the host set busy fails
+; (COPROCESSOR_JOB_EXITED), the main processor is told (CoprocDone) and the coprocessor stops.  Code and data are
+; linked from bank 1; bank 0 is the stack, the direct page, and the vectors and header at $00:FF00 up; bank $0F is left
+; out of the heap, so nothing there touches COPROC_TOUCH ($0F:FFFF) by chance.
 
 COPROC_STACK_TOP	= 0xEFFF
 COPROC_DIRECT_PAGE	= 0x0100
@@ -108,11 +108,17 @@ CoprocCleared:
 		lda __end >> 16
 		adc 0
 		sta [D + 2]
+		; The heap ends at COPROC_HEAP_END, or below the maths tables when the program links CoprocMathTables.asm
+		; (its CoprocTablesStart, a weak name nothing else defines); both ends are on a bank, so their low words are 0.
+		.weak CoprocTablesStart
 		sec
-		lda COPROC_HEAP_END & 0xFFFF
+		lda 0
 		sbc [D + 0]
 		tax
+		lda CoprocTablesStart >> 16
+		bne CoprocHeapEndKnown
 		lda COPROC_HEAP_END >> 16
+CoprocHeapEndKnown:
 		sbc [D + 2]
 		pha
 		phx

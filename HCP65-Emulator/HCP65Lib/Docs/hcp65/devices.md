@@ -276,7 +276,7 @@ A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coproce
 ([`SCoprocessorHeader`]).  It may use the compiler's runtime, `string.h`, `math.h` and [`malloc`],
 but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocessor)).  Its code and
 data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
-end to `$0E:FFFF`.
+end to `$0E:FFFF`, or to `$0A:FFFF` when the maths tables are in banks `$0B` to `$0E`.
 
 A program stays loaded between jobs.  Its job block is the global `CoprocJob`, whose address the
 header gives, a struct in a header the program and its host both include.  It starts with a
@@ -290,7 +290,10 @@ returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSO
    [`COPROCESSOR_BOARD_LOAD`] and the file's path resets the coprocessor, and the kernal reads each of
    the program's sections into its memory at its address and clears its bss
    ([`KernalLoadPlacedObject`]).  The header's magic says it is a coprocessor program, and its state
-   is [`COPROCESSOR_PROGRAM_LOADED`]; the result is the job block's address.
+   is [`COPROCESSOR_PROGRAM_LOADED`]; the result is the job block's address.  A program that uses the
+   maths tables has [`COPROCESSOR_FLAG_MATH_TABLES`] in its header, and the driver copies the kernal's
+   tables (loading them from `\OS\Math` first if no program has) to its
+   [`COPROCESSOR_TABLES_ADDRESS`] ([`KernalCopyMathTables`]).
 2. Runs it and waits: start up touches once when it is over, just before `main`
    ([`COPROCESSOR_PROGRAM_STARTED`]).  Start up clears and sets the program's globals, so a job is
    written only after this.

@@ -482,7 +482,7 @@ void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal)
 // files) on the SD card image szImage.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutTables(const char* szImage)
+bool TestKernalPutTables(const char* szImage)
 {
 	uint8*	puiTables;
 	bool	bResult;
