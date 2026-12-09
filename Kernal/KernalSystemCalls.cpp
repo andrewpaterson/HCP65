@@ -113,13 +113,18 @@ static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiSize bytes of the file szPath from uiOffset, to the running process's
-// memory at uiAddress.  KERNAL_RESULT_BAD_FILE if the file is shorter.
+// uiSize bytes of the file at szPath from uiOffset into the maths
+// tables' banks from gauiKernalTableBanks[uiFirstBank], at their kernel
+// addresses (the banks needn't be next to each other), so no process is
+// needed.  A KERNAL_RESULT_*.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalReadFileToUser(const char* szPath, uint32 uiOffset, uint32 uiAddress, uint32 uiSize)
+static uint16 KernalReadFileToTables(const char* szPath, uint32 uiOffset, uint16 uiFirstBank, uint32 uiSize)
 {
 	CFatFile	cFile;
+	uint8*		puiDest;
+	uint32		uiDone;
+	lsize		uiRead;
 	uint16		uiResult;
 
 	cFile.Init(&gcKernalVolume);
@@ -127,13 +132,19 @@ static uint16 KernalReadFileToUser(const char* szPath, uint32 uiOffset, uint32 u
 	{
 		return KERNAL_RESULT_NOT_FOUND;
 	}
+	uiResult = KERNAL_RESULT_SUCCESS;
 	if ((cFile.Size() < uiOffset + uiSize) || (cFile.Seek(uiOffset, FAT_SEEK_START) != FAT_SUCCESS))
 	{
 		uiResult = KERNAL_RESULT_BAD_FILE;
 	}
-	else
+	for (uiDone = 0; (uiResult == KERNAL_RESULT_SUCCESS) && (uiDone < uiSize); uiDone += 0x8000)
 	{
-		uiResult = KernalReadToUser(&cFile, uiAddress, uiSize);
+		//Half a bank at a time: size_t is 16 bits.
+		puiDest = (uint8*)(((uint32)gauiKernalTableBanks[uiFirstBank + (uint16)(uiDone >> 16)] << 16) + (uiDone & 0xFFFF));
+		if ((cFile.Read(puiDest, 0x8000, &uiRead) != FAT_SUCCESS) || (uiRead != 0x8000))
+		{
+			uiResult = KERNAL_RESULT_BAD_FILE;
+		}
 	}
 	cFile.Close();
 	return uiResult;
@@ -145,8 +156,9 @@ static uint16 KernalReadFileToUser(const char* szPath, uint32 uiOffset, uint32 u
 // The maths tables (HCP65User.h's KERNAL_MATH_*), from the SD card into
 // main memory where every process has them, unless they were loaded
 // since the kernal started: a program built with them asks at its start
-// (UserStart), and so does INIT.  Loaded through the running process's
-// addresses, which are every process's.
+// (UserStart), and so does INIT.  Read straight into their banks
+// (gauiKernalTableBanks), which every process maps at $FB0000, so it
+// needs no process: the kernal or a driver can ask (KernalCopyMathTables).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalMathTablesCall(void)
@@ -157,10 +169,10 @@ static uint16 KernalMathTablesCall(void)
 	{
 		return KERNAL_RESULT_SUCCESS;
 	}
-	uiResult = KernalReadFileToUser(KERNAL_MATH_MULT_PATH, 0, KERNAL_MATH_MULT_ADDRESS, KERNAL_MATH_MULT_SIZE);
+	uiResult = KernalReadFileToTables(KERNAL_MATH_MULT_PATH, 0, (uint16)((KERNAL_MATH_MULT_ADDRESS >> 16) - KERNAL_TABLES_USER_BANK), KERNAL_MATH_MULT_SIZE);
 	if (uiResult == KERNAL_RESULT_SUCCESS)
 	{
-		uiResult = KernalReadFileToUser(KERNAL_MATH_INVERT_PATH, KERNAL_MATH_INVERT_OFFSET, KERNAL_MATH_INVERT_ADDRESS, KERNAL_MATH_INVERT_SIZE);
+		uiResult = KernalReadFileToTables(KERNAL_MATH_INVERT_PATH, KERNAL_MATH_INVERT_OFFSET, (uint16)((KERNAL_MATH_INVERT_ADDRESS >> 16) - KERNAL_TABLES_USER_BANK), KERNAL_MATH_INVERT_SIZE);
 	}
 	gbKernalMathTablesLoaded = (uiResult == KERNAL_RESULT_SUCCESS);
 	return uiResult;
@@ -171,8 +183,7 @@ static uint16 KernalMathTablesCall(void)
 //
 // The maths tables copied to puiDest (KERNAL_NUM_TABLE_BANKS banks, as a
 // process sees them from $FB0000), loaded from the card first if they
-// weren't (KernalMathTablesCall, through the running process's
-// addresses).  The Coprocessor Board's driver gives a coprocessor
+// weren't (KernalMathTablesCall, which needs no process).  The Coprocessor Board's driver gives a coprocessor
 // program that uses them its own copy (CoprocessorPlan.txt C4).  A
 // KERNAL_RESULT_*.
 //
