@@ -3,7 +3,7 @@ Multitasking and the Full Mainboard - plan
 
 Written 2026-12-09.  Nothing built.  The user's intent: emulate the Full Mainboard, whose three Processor Boards
 share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The user's decisions are
-in the questions at the end (Q1-Q11, all answered on 2026-12-09); the points marked "my choice" are mechanics I
+in the questions at the end (Q1-Q14, all answered on 2026-12-09); the points marked "my choice" are mechanics I
 settled, for the user to read.
 
 The Coprocessor Board plan (CoprocessorPlan.txt) is being built in another session.  Both touch the kernal, the
@@ -48,25 +48,39 @@ that call, so one kernal stack serves all; four process IDs, $FF down to $FC, on
 Part A: the scheduler (on the Small Mainboard first, Q3)
 ---------------------------------------------------------
 
-A1  Up to 12 processes on a processor (Q4).  The remap pages $F0-$FF are free of the late code: $FB stays the
-    copier's, two are kept for forwarded calls on the Full Mainboard (C4), the rest are processes.  No change to
-    MPU RAM's layout or the late code's room.
+A1  Up to 13 processes on a processor (Q4).  The remap pages $F0-$FF (16) are free of the late code: $FB stays the
+    copier's, $F0 and $F1 are kept for forwarded calls on the Full Mainboard (C4), and the 13 left are processes,
+    given out from the top as now: $FF to $FC, then $FA to $F2 (skipping the copier's $FB).  No change to MPU RAM's
+    layout or the late code's room.
 A2  Each process gets a kernal stack of its own in bank 0 (the 816's stack is in bank 0), about 1KB.  Find the room
-    first: measure bank 0's use (A0).
+    first: measure bank 0's use (A0).  Bank 0 also holds OS.SYS's stubs and vectors, the kernal's own stack and its
+    direct page.  If 13 stacks of 1KB don't fit: measure the deepest kernal call's stack and size them to it with a
+    margin (a canary at the bottom of each, checked as the process canaries are); only if that still doesn't fit,
+    fewer processes, and the user is told the number.
 A3  My choice: kernel mode is never preempted.  A process is switched only on its way back to user mode: at the timer's
-    tick while it is in user mode, or when a kernal call has to wait (a key, a file read, a device).  So drivers need
-    no locks against each other, only against their interrupts, as now.  A call that waits sleeps its process on its
-    own kernal stack, and an interrupt handler wakes it.
-A4  Time slices from the processor's MPU timer NMI: speed 6 (15.625ms) is the nearest to the 20ms asked about; check
-    what the kernal already uses the timer for (KernalDeviceWait's ticks) and share it.
+    tick while it is in user mode, or when a kernal call has to wait (a key, a file read, a device).  A call that
+    waits sleeps its process on its own kernal stack, and an interrupt handler wakes it.  The copier (LowBanksPlan)
+    runs in user mode with its own ID, $FB, inside a kernal call: the tick never switches while the running ID is
+    the copier's (the switch checks the ID is a process's, not merely that the mode is user).
+    A call that sleeps inside a driver leaves it part way through (Q12): the kernal lets one call at a time into a
+    board's driver; another process calling the same board sleeps until the first call leaves.  Drivers don't
+    change; different boards, even two of one driver, don't wait for each other.  A driver may later declare itself
+    safe for several callers.
+A4  Time slices from the processor's MPU timer NMI, unchanged: the kernal already runs it at speed 7 (KERNAL_TICK_SPEED,
+    256 ticks a second, 3.90625ms), which KernalDeviceWait's timeouts count.  A slice is 5 ticks (19.5ms); the timer
+    isn't slowed, as that would coarsen every wait.
 A5  Round robin, with the foreground program woken first when its input arrives (Q6).
 A6  KernalExecute keeps its meaning: run a program and wait for it.  New: start a program without waiting (a handle to
     wait on, get the exit code from, or end it), list processes, end one.  UserLib and Libc65 get the calls.
+    A started program (Q13) is a background job of its parent's console (A7) and keeps running when its parent
+    exits; its exit code is kept until something reads it, and dropped when the console's shell ends.
 A7  The console (Q5): one foreground program has the keyboard and the screen; programs started in the background run
     on, write to the console only if started to share it, and wait if they read it.  The shell gets &, jobs, fg and
     bg (Shell/Docs).
 A8  Shared memory (Q7): a call that maps the same physical banks into another process (a program and the helpers it
-    started), freed when the last one unmaps it.  No threads.
+    started), freed when the last one unmaps it.  No threads.  Shared in whole 64KB banks (the remap table's unit),
+    at a bank each process chooses for itself, so a block may be at different addresses in different processes:
+    data in it holds offsets from the block's start, not pointers.
 A9  Everything that assumes one running process: KernalCloseHandles, KernalCloseDrivers, the screen's ProcessEnded,
     the canaries, the debug port's process reports (DM_ProcessStarted/Ended), boards owned by a process.  Read every
     user of guiKernalProcess and gsKernalCall first (A0) and list them in this plan.
@@ -85,9 +99,16 @@ B2  CHCP65Mainboard accepts HMB_Full: <Processor Index="0-2"> with their sockets
 B3  The Processor Full Device (MPU0's device 7) and the Processor Small Device (MPU1's and MPU2's), with their device
     ROMs; NMI State's D6 and D7 per processor; after a reset MPU1 and MPU2 are held in reset.
 B4  Interleaving (Q8): by default each processor runs a short burst of cycles in turn; a machine file setting runs them
-    a cycle each in strict turn, for race hunting.  Each runs at a third of the clock (25MHz by default).
+    one instruction each in strict turn, for race hunting.  The W65C816 emulator (CFast65C816) runs whole
+    instructions, not single cycles, so the exact mode is exact to an instruction: enough to show races between
+    processors' memory accesses, not the order of the cycles inside two instructions.  Each runs at a third of the
+    clock (25MHz by default).
 B5  The runner runs all three on its thread; UI code still pauses it first.
-B6  The Main Memory Full Abort and the two Small Abort boards: read what they do (aborts on main memory) and emulate it.
+B6  The Main Memory Full Abort board and the two Main Memory Small Abort boards (B7, B5 and B11 on Mainboard Full):
+    not yet read.  The netlist so far shows only each processor's ~ABORT pulled up (R4, R13, R18).  Read their
+    schematics before Part B starts: if they abort a processor's main memory accesses (outside its slot, or to
+    memory it may not touch), the emulator and perhaps the kernal (C9's bank pools) must model it, and Part B and C
+    may change.
 B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and MPU2's sockets; the board scene draws
     Mainboard Full.wrl (committed 2c6739f) with its sockets measured from its PCB, and a Processor Board in each
     processor socket fitted.  Machines/FullMainboard.xml.
@@ -99,15 +120,16 @@ B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processo
 Part C: the kernal on three processors
 --------------------------------------
 
-C1  One kernal, two roles (Q3 of the first round, kept as R2): every Processor Board has the same ROM, and the same
+C1  One kernal, two roles (R2): every Processor Board has the same ROM, and the same
     OS.SYS runs as master on MPU0 and as satellite on MPU1 and MPU2, chosen from NMI State at start.  The master
     keeps the file system, the SD card and its own devices; a satellite runs its own scheduler, bank remapping and
     its own sockets' boards, and forwards the rest (Q1).
 C2  Start up: MPU0 boots as now; once main memory is set up it puts OS.SYS and OS2.SYS in main memory with a boot block,
     and releases MPU1 and MPU2 through the Processor Full Device.  The boot ROM's code for a processor that isn't MPU0
-    waits for the boot block, copies the kernal into its own MPU RAM and jumps to it.  To settle when building: how
-    the satellite's ROM finds the boot block before it knows the windows (a fixed physical address in the first
-    window the kernal sets, or a search for a magic).
+    waits for the boot block, copies the kernal into its own MPU RAM and jumps to it.
+    The boot block (Q14) is at a fixed place: the start of the memory board in window 3, the first window the kernal
+    sets up.  MPU0 writes it, with a magic and a checksum, before releasing MPU1 and MPU2; a satellite's ROM opens
+    that window and checks the magic and checksum before copying.
 C3  Messages (my choice): a queue in main memory for each direction between each pair of processors, each with one
     writer and one reader and 8 bit indices, so no atomic instructions are needed (H7).  A message's arrival is an
     IRQ: MPU0 interrupts MPU1/MPU2 through the Processor Full Device, they interrupt MPU0 through their Processor Small
@@ -118,7 +140,7 @@ C4  Forwarded calls (decision A): a call for a file, or for a board on another p
     KernalReadToUser, KernalUserPointer and the low bank copier work unchanged and the drivers don't change.  Rules:
     the caller's banks stay mapped and allocated until the reply, even if the caller is ended meanwhile; a kernel
     mode caller (the kernal, a driver) passes buffers in main memory (KernalMainMalloc), never in its own MPU RAM.
-C5  Boards (Q4 of the first round: option 1): one list for the machine, MPU0's sockets first, then MPU1's, then MPU2's.
+C5  Boards (R3): one list for the machine, MPU0's sockets first, then MPU1's, then MPU2's.
     MPU1 and MPU2 scan their sockets at start and report; MPU0 reads each driver file from the card into main memory
     and the owner loads it (the same loader).  Every program on any processor can open any board.
 C6  Handles across processors (my choice): a board stays owned until its last handle closes; when a process ends, its
@@ -127,14 +149,18 @@ C7  Waits (my choice): a wait on a remote board is woken by a message from the o
     processor, so a dead processor gives an error, not a hang.
 C8  A missing processor (my choice): one not fitted, or not answering at start, is left out; its boards aren't listed.
 C9  Main memory banks (my choice): MPU0 owns the allocator and gives each satellite a pool of banks, refilled when it
-    asks, so mapping banks for a process doesn't need a message each time.
+    asks, so mapping banks for a process doesn't need a message each time.  The kernal's main memory heap
+    (KernalMainMalloc, C4's buffers) is not shared: each processor's kernal has its own, in banks from its pool, and
+    frees only its own blocks.  A buffer handed to another processor in a call is the caller's until the reply.
 C10 Placement (Q2): a started program goes to the least busy processor (fewest runnable processes), MPU0 included, and
     stays there until it ends; a program run with KernalExecute runs on its caller's processor.  The start call may
     name a processor.
 C11 Shared memory (A8) works across processors: the banks are physical, mapped into each process's page on its own
     processor.
-C12 The console and the screen are MPU0's: a satellite's program forwards its console and screen calls; the foreground
-    program may be on any processor.
+C12 The console (who is in the foreground, the text, the screen) lives in MPU0's kernal: a satellite's program
+    forwards its console and screen calls; the foreground program may be on any processor.  The screen's board is
+    always MPU0's (the Video Board needs a memory window, H3), but the keyboard need not be: a PS2 or UART board in
+    MPU1's or MPU2's socket is reached by MPU0's console like any other board, forwarded to its owner (C5).
 C13 The maths tables: loaded once by MPU0; each processor maps the same physical banks into its processes.
 C14 Each processor has its own copier page (LowBanksPlan) for main memory's first 2MB.
 C15 A process is named by its processor and its ID everywhere: the debug port's reports, the kernal's messages, the
@@ -201,7 +227,8 @@ Q2  How the processors run things at the same time.  First answered "all three, 
 Q3  The order.
     Answered 2026-12-09: the scheduler first, on the Small Mainboard; then the Full Mainboard.
 Q4  How many processes on a processor.
-    Answered 2026-12-09: up to 12, in the free remap pages $F0-$FF.  A1.
+    Answered 2026-12-09: up to 12, in the free remap pages $F0-$FF.  A1.  The question's count was my mistake: the 16
+    pages less the copier's and the two for forwarded calls leave 13, which is what A1 now gives.
 Q5  The console with several programs.
     Answered 2026-12-09: a foreground program, and background programs as a Unix shell's.  A7.
 Q6  Choosing who runs.
@@ -216,3 +243,9 @@ Q10 Debugging several processors.
     Answered 2026-12-09: built once, shared with the coprocessor plan; processes named by processor and ID.  D1.
 Q11 Which plan first.
     Answered 2026-12-09: another session is already building the coprocessor plan.  Coordination.
+Q12 Two processes in one driver (A3): a call that sleeps inside a driver, and another process calling it meanwhile.
+    Answered 2026-12-09: one call at a time into a board's driver; drivers unchanged.  A3.
+Q13 Started programs (A6): background jobs or not, and what happens to them when their parent exits.
+    Answered 2026-12-09: background jobs that outlive their parent.  A6.
+Q14 How a satellite's boot ROM finds the boot block in main memory (C2).
+    Answered 2026-12-09: a fixed address, the start of window 3's memory board.  C2.
