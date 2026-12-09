@@ -1747,6 +1747,52 @@ void TestCPP65DebugMarkersChangeNoCode(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Code for a debugger (CCPPCompileOptions::mbDebuggable), optimised and
+// not, compiled without a line table, as the 65 suites' TEST_PROJECT65_
+// DEBUG builds are: a member function's this is still kept in its slot,
+// though no debugger is told of it, and the unit has no records.  this's
+// slot was read back from the variables a debugger is told of, which
+// without a line table are none, and the compiler crashed
+// (CCPP65IRFrontEnd::Parameters).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65DebugNoLineTable(void)
+{
+	static const char*	szSource =
+		"struct S { int a; int b; int Sum() const { return a + b; } int Add(S o) { return a + o.a; } };\n"
+		"int main() { S s; s.a = 2; s.b = 3; S t = s; return s.Sum() + s.Add(t); }";
+	static CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	CCPP65Builder		cBuilder;
+	CChars				szAssembly;
+	CChars				szErrors;
+	size				ui;
+	size				uj;
+
+	for (uj = 0; uj < sizeof(apcTargets) / sizeof(CCPPTarget*); uj++)
+	{
+		for (ui = 0; ui < 2; ui++)
+		{
+			cBuilder.Init();
+			*cBuilder.GetOptions() = (apcTargets[uj] == TestCPPTargetW65C816()) ? *TestCPP816Options() : *TestCPP65Options();
+			cBuilder.GetOptions()->mbDebuggable = true;
+			cBuilder.GetOptions()->mbOptimise = (ui == 0);
+			TestCPP65AddIncludeDirectories(&cBuilder);
+			szAssembly.Init();
+			szErrors.Init();
+			cBuilder.GetBuild()->SetTarget(apcTargets[uj]);
+			AssertTrue(cBuilder.GetBuild()->Generate("Test.cpp", szSource, true, &szAssembly, &szErrors));
+			AssertString("", szErrors.Text());
+			AssertFalse(szAssembly.Contains(".dvariable"));
+			szErrors.Kill();
+			szAssembly.Kill();
+			cBuilder.Kill();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Runs the loaded program to its end a step at a time, every frame's
 // integer variables (an inlined call's row its callee's) read at each
 // step where the debugger can read them:
@@ -2113,6 +2159,7 @@ void TestCPP65Debug(void)
 	TestCPP65DebugReleaseInlined();
 	TestCPP65C64DebugFrames();
 	TestCPP65DebugMarkersChangeNoCode();
+	TestCPP65DebugNoLineTable();
 	TestCPP65DebugValuesEverywhere();
 	TestCPP65DebugRegisterVariables();
 	TestCPP65DebugReleaseThis();

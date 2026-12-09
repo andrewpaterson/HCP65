@@ -6,6 +6,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocVectors.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocStart.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocJob.cpp" />
     <ClCompile Include="CoprocTest.cpp" />
   </ItemGroup>
   <ItemGroup>

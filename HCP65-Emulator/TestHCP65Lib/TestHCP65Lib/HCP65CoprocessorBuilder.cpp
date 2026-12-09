@@ -32,15 +32,16 @@ void CHCP65CoprocessorBuilder::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // szProjectFile is the program's Visual Studio project (CoprocLib's units
-// and its own, in link order).
+// and its own, in link order).  bMathTables as its MathTables: a program
+// built with them lists CoprocLib's CoprocMathTables.asm.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65CoprocessorBuilder::Build(const char* szCommonLibraries, const char* szHCP65Libraries, const char* szProjectFile)
+bool CHCP65CoprocessorBuilder::Build(const char* szCommonLibraries, const char* szHCP65Libraries, const char* szProjectFile, bool bMathTables)
 {
 	bool	bResult;
 
 	mcBuilder.SetCoprocessor(true);
-	mcBuilder.SetMathTables(false);
+	mcBuilder.SetMathTables(bMathTables);
 	bResult = HCP65AddProgram(&mcBuilder, szCommonLibraries, szHCP65Libraries, szProjectFile, NULL, NULL);
 	mcBuilder.SetLimit(mcCoprocessor.GetLimit());
 	mcBuilder.SetStubMissing(false);

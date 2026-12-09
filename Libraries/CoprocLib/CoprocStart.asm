@@ -1,16 +1,16 @@
 ; The start up of a coprocessor program (an HCP65 Coprocessor Board W65C816's: CAsm65Coprocessor), and what it calls
-; when it has something for the main processor.  Modelled on UserLib's UserStart.asm, with no kernal under it.
-;
-; Reset comes here from CoprocResetStub (CoprocVectors.asm) in emulation mode.  CoprocStart goes native and 16 bit, sets
-; the stack below COPROC_STACK_TOP and the direct page at COPROC_DIRECT_PAGE in bank 0, clears bss, gives Libc65's heap
-; (if malloc is linked) the memory from the program's end to COPROC_HEAP_END, calls the init table's routines, marks the
-; header started, tells the main processor it is ready (CoprocDone) and calls main, which runs the program's job loop.
-; The host writes the first job after that touch, not before the start: start up clears bss and runs initialisers, and
-; this compiler initialises a struct with an initialiser at run time, so a job written before would be lost.  If main returns (or exit or _Exit is called) the
-; exit lists and the fini table run as a program's do, the header says it exited with main's result, the main processor
-; is told (CoprocDone) and the coprocessor stops.  Code and data are linked from bank 1; bank 0 is the stack, the direct
-; page, and the vectors and header at $00:FF00 up; bank $0F is left out of the heap, so nothing there touches
-; COPROC_TOUCH ($0F:FFFF) by chance.
+; when it has something for the main processor.  Modelled on UserLib's UserStart.asm, with no kernal under it.  Reset
+; comes here from CoprocResetStub (CoprocVectors.asm) in emulation mode.  CoprocStart goes native and 16 bit, sets the
+; stack below COPROC_STACK_TOP and the direct page at COPROC_DIRECT_PAGE in bank 0, clears bss, gives Libc65's heap (if
+; malloc is linked) the memory from the program's end to COPROC_HEAP_END (or the maths tables, CoprocMathTables.asm),
+; calls the init table's routines, marks the header started, tells the main processor it is ready (CoprocDone) and
+; calls main, which runs the program's job loop.  The host writes the first job after that touch, not before the start:
+; start up clears bss and runs initialisers, and this compiler initialises a struct with an initialiser at run time, so
+; a job written before would be lost.  If main returns (or exit or _Exit is called) the exit lists and the fini table
+; run as a program's do, the header says it exited with main's result, a job the host set busy fails
+; (COPROCESSOR_JOB_EXITED), the main processor is told (CoprocDone) and the coprocessor stops.  Code and data are
+; linked from bank 1; bank 0 is the stack, the direct page, and the vectors and header at $00:FF00 up; bank $0F is left
+; out of the heap, so nothing there touches COPROC_TOUCH ($0F:FFFF) by chance.
 
 COPROC_STACK_TOP	= 0xEFFF
 COPROC_DIRECT_PAGE	= 0x0100
@@ -20,9 +20,18 @@ COPROC_HEADER		= 0x00FFC0
 COPROC_STATE		= COPROC_HEADER + 10
 COPROC_CODE			= COPROC_HEADER + 12
 
+COPROC_JOB			= COPROC_HEADER + 4
+
 COPROC_STARTED		= 1
 COPROC_EXITED		= 2
 COPROC_TRAPPED		= 3
+
+COPROC_JOB_STATUS	= 14		; SCoprocJobHeader (HCP65CoprocessorBoard.h).
+COPROC_JOB_ERROR	= 16
+COPROC_JOB_BUSY		= 1
+COPROC_JOB_FAILED	= 3
+COPROC_JOB_EXITED	= 0xFFFE
+COPROC_JOB_TRAPPED	= 0xFFFF
 
 
 		.section text, keep
@@ -99,11 +108,17 @@ CoprocCleared:
 		lda __end >> 16
 		adc 0
 		sta [D + 2]
+		; The heap ends at COPROC_HEAP_END, or below the maths tables when the program links CoprocMathTables.asm
+		; (its CoprocTablesStart, a weak name nothing else defines); both ends are on a bank, so their low words are 0.
+		.weak CoprocTablesStart
 		sec
-		lda COPROC_HEAP_END & 0xFFFF
+		lda 0
 		sbc [D + 0]
 		tax
+		lda CoprocTablesStart >> 16
+		bne CoprocHeapEndKnown
 		lda COPROC_HEAP_END >> 16
+CoprocHeapEndKnown:
 		sbc [D + 2]
 		pha
 		phx
@@ -204,6 +219,8 @@ CoprocExit:
 		sta [COPROC_CODE]:24
 		lda COPROC_EXITED
 		sta [COPROC_STATE]:24
+		lda COPROC_JOB_EXITED
+		jsr CoprocFailJob
 		jsl _CoprocDone
 CoprocStopped:
 		stp
@@ -254,8 +271,34 @@ CoprocTrap:
 		sta [COPROC_CODE]:24
 		lda COPROC_TRAPPED
 		sta [COPROC_STATE]:24
+		lda COPROC_JOB_TRAPPED
+		jsr CoprocFailJob
 		jsl _CoprocDone
 		bra CoprocStopped
+
+		; The job the host set busy, if the program has a job block, fails with the error in A (Q4: an exit, abort,
+		; a failed assert or a trap mid job).  Uses [D + 8] to [D + 11].
+CoprocFailJob:
+		.width (A, X), 16
+		tax
+		lda [COPROC_JOB]:24
+		sta [D + 8]
+		lda [COPROC_JOB + 2]:24
+		sta [D + 10]
+		ora [D + 8]
+		beq CoprocFailJobDone
+		ldy COPROC_JOB_STATUS
+		lda [[D + 8]:24 + Y]
+		cmp COPROC_JOB_BUSY
+		bne CoprocFailJobDone
+		txa
+		ldy COPROC_JOB_ERROR
+		sta [[D + 8]:24 + Y]
+		lda COPROC_JOB_FAILED
+		ldy COPROC_JOB_STATUS
+		sta [[D + 8]:24 + Y]
+CoprocFailJobDone:
+		rts
 
 		; extern "C" void CoprocDone(void) (Coproc.h): touches $0F:FFFF, which sets INT n on the board: the main
 		; processor's driver wakes whatever waits for the coprocessor.  A byte read, which changes nothing.

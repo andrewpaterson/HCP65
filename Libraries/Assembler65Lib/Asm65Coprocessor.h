@@ -38,7 +38,11 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //
 //	<Coprocessor File="matrix.cop" Entry="CoprocStart" Limit="0x100000"/>
 //
-//with numbers in hexadecimal (0x) or decimal.
+//with numbers in hexadecimal (0x) or decimal.  A program that defines ASM65_COPROCESSOR_TABLES_SYMBOL (CoprocLib's
+//CoprocMathTables.asm: the maths tables are copied there when it is loaded) must end below it too.
+#define ASM65_COPROCESSOR_TABLES_SYMBOL	"CoprocTablesStart"
+
+
 class CAsm65Coprocessor
 {
 protected:
@@ -63,6 +67,9 @@ public:
 	uint32		GetLimit(void) const;
 	uint8*		GetBytes(void) const;
 	size		GetSize(void) const;
+
+protected:
+	bool		CheckTables(CAsm65Linker* pcLinker, CChars* pszErrors);
 };
 
 

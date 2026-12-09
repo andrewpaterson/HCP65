@@ -482,7 +482,7 @@ void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal)
 // files) on the SD card image szImage.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutTables(const char* szImage)
+bool TestKernalPutTables(const char* szImage)
 {
 	uint8*	puiTables;
 	bool	bResult;
@@ -4076,6 +4076,9 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Coprocessor"))
 		{
 			TestHCP65KernalCoprocessor(&sKernal);
+			TestHCP65KernalCoprocessorMatrix(&sKernal);
+			TestHCP65KernalCoprocessorTemplate(&sKernal);
+			TestHCP65KernalCoprocessorKernal(&sKernal);
 		}
 		if (TestKernalRuns("PS2"))
 		{

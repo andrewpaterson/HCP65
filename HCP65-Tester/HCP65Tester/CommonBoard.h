@@ -2,7 +2,6 @@
 #define __COMMON_BOARD_H__
 #include "BaseLib/DebugOutput.h"
 #include "BaseLib/StringHelper.h"
-#include "BaseLib/LogString.h"
 #include "BoardPins.h"
 #include "UART.h"
 

@@ -117,6 +117,30 @@ bool CAsm65Coprocessor::LoadXML(CMarkupTag* pcTag)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program that uses the maths tables (CoprocLib's CoprocMathTables.asm
+// defines ASM65_COPROCESSOR_TABLES_SYMBOL, where they are copied to when
+// it is loaded) must end below them: false, with why appended to
+// pszErrors, if its code, data or bss reach them (its end, __end).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Coprocessor::CheckTables(CAsm65Linker* pcLinker, CChars* pszErrors)
+{
+	int64	lliTables;
+	int64	lliEnd;
+	char	szLine[128];
+
+	if (!pcLinker->GetSymbol(ASM65_COPROCESSOR_TABLES_SYMBOL, &lliTables) || !pcLinker->GetSymbol("__end", &lliEnd) || (lliEnd <= lliTables))
+	{
+		return true;
+	}
+	snprintf(szLine, sizeof(szLine), "The program ends at $%06X, past the maths tables at $%06X.\n", (unsigned int)lliEnd, (unsigned int)lliTables);
+	pszErrors->Append(szLine);
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The program of pcOutput's segments, with the entry and bss from
 // pcLinker's symbols (GetBytes).  False, with why appended to pszErrors,
 // if the entry isn't there, anything is at or past the limit, or it can't
@@ -134,6 +158,10 @@ bool CAsm65Coprocessor::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CCh
 
 	macBytes.Kill();
 	macBytes.Init();
+	if (!CheckTables(pcLinker, pszErrors))
+	{
+		return false;
+	}
 	if (muiLimit != 0)
 	{
 		bResult = true;

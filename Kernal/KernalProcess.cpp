@@ -589,6 +589,11 @@ uint16 KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 		{
 			uiNeeded++;
 		}
+		else if (gauiKernalBankOwners[puiPage[(uiAddress >> 16) + i]] != guiKernalProcess)
+		{
+			//A board's memory mapped there (KernalMapDeviceBanks), not heap.
+			return KERNAL_PROCESS_BAD_ADDRESS;
+		}
 	}
 	//The last free bank isn't given (KernalMapBank); low banks are once the others are used up.
 	KernalCountProcessBanks(&uiProcessBanks, &uiFreeBanks);
@@ -623,6 +628,86 @@ uint16 KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 	}
 	KernalGiveBackBanks(KernalRemapPage(guiKernalProcess), (uint16)(uiAddress >> 16), uiBanks, guiKernalProcess);
 	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A board's memory mapped into process uiProcess: its uiBanks physical
+// banks from uiPhysical (a window's, which no process owns) at the
+// highest uiBanks of the process's heap banks that it hasn't mapped, so
+// it reads and writes them in place (CoprocessorPlan.txt B6, the
+// Coprocessor Board's driver's).  The process address in *puiAddress;
+// KERNAL_PROCESS_NO_MEMORY if there is no such room.  Its heap can't
+// grow into them (KernalMapHeapBanks), and KernalUnmapDeviceBanks or
+// the process's end takes them out.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress)
+{
+	uint8*	puiPage;
+	uint16	uiFirst;
+	uint16	uiBank;
+	uint16	uiFree;
+	uint16	i;
+
+	if (!KernalIsProcessID(uiProcess) || (uiPhysical == 0) || (uiBanks == 0) || ((uint16)uiPhysical + uiBanks > KERNAL_NUM_BANKS))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	puiPage = KernalRemapPage(uiProcess);
+	uiFirst = gauiKernalHeapBanks[uiProcess - KERNAL_PROCESS_BASE_ID];
+
+	//Down from the maths tables, the first run of uiBanks unmapped banks.
+	uiFree = 0;
+	for (uiBank = KERNAL_TABLES_USER_BANK; uiBank > uiFirst; uiBank--)
+	{
+		if (puiPage[uiBank - 1] != 0)
+		{
+			uiFree = 0;
+			continue;
+		}
+		uiFree++;
+		if (uiFree == uiBanks)
+		{
+			for (i = 0; i < uiBanks; i++)
+			{
+				puiPage[uiBank - 1 + i] = (uint8)(uiPhysical + i);
+			}
+			*puiAddress = (uint32)(uiBank - 1) << 16;
+			return KERNAL_PROCESS_NONE;
+		}
+	}
+	return KERNAL_PROCESS_NO_MEMORY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The board's banks KernalMapDeviceBanks mapped at uiAddress taken out
+// of process uiProcess's page: only those still mapped to them, so it
+// does nothing once the process has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical, uint16 uiBanks)
+{
+	uint8*	puiPage;
+	uint16	uiBank;
+	uint16	i;
+
+	if (!KernalIsProcessID(uiProcess))
+	{
+		return;
+	}
+	puiPage = KernalRemapPage(uiProcess);
+	uiBank = (uint16)(uiAddress >> 16);
+	for (i = 0; (i < uiBanks) && (uiBank + i < KERNAL_NUM_BANKS); i++)
+	{
+		if (puiPage[uiBank + i] == (uint8)(uiPhysical + i))
+		{
+			puiPage[uiBank + i] = 0;
+		}
+	}
 }
 
 
@@ -684,6 +769,8 @@ static bool KernalMapRange(uint8 uiProcess, uint32 uiAddress, uint32 uiSize)
 
 
 static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded);
+static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength);
+static void KernalClearPlaced(uint8* puiDest, uint32 uiLength);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -760,6 +847,155 @@ static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess)
 	cObject.Kill();
 	cFile.Close();
 	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A placed object's sections (an executable's or a coprocessor
+// program's, CAsm65Object with every section placed) read from the
+// volume into kernal memory at puiBase: each section's bytes at puiBase
+// plus its address, then zeros to its size (so bss is cleared).  Every
+// section must end at or below uiLimit, or nothing is written and it is
+// KERNAL_PROCESS_BAD_ADDRESS.  KERNAL_PROCESS_NOT_FOUND if there is no
+// such file, KERNAL_PROCESS_BAD_FILE if it isn't one or can't be read.
+// The Coprocessor Board's driver loads a coprocessor's memory with it
+// (CoprocessorPlan.txt C5), inside a device call: the reading is done on
+// the file stack (KernalOnFileStack), not the process's.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit);
+static const char*	gszKernalPlacedPath;	//KernalLoadPlacedObject's, for KernalLoadPlacedJob.
+static uint8*		gpuiKernalPlacedBase;
+static uint32		guiKernalPlacedLimit;
+static uint16		guiKernalPlacedResult;
+
+
+static void KernalLoadPlacedJob(void)
+{
+	guiKernalPlacedResult = KernalLoadPlacedHere(gszKernalPlacedPath, gpuiKernalPlacedBase, guiKernalPlacedLimit);
+}
+
+
+uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit)
+{
+	gszKernalPlacedPath = szPath;
+	gpuiKernalPlacedBase = puiBase;
+	guiKernalPlacedLimit = uiLimit;
+	KernalOnFileStack(KernalLoadPlacedJob);
+	return guiKernalPlacedResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalLoadPlacedObject's work, on the stack it is called on.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
+{
+	CFatFile			cFile;
+	CFatAbstractFile	cFatAbstractFile;
+	CAsm65Object		cObject;
+	CChunkFile			cChunkFile;
+	SAsm65Section*		psSection;
+	bool				bLoaded;
+	uint16				uiResult;
+	size				i;
+
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	cFatAbstractFile.Init(&cFile);
+	cObject.Init("");
+	cObject.SetSkipSectionBytes(true);
+	cChunkFile.Init(&cFatAbstractFile);
+	bLoaded = cChunkFile.ReadOpen();
+	uiResult = (bLoaded && cObject.ReadChunks(&cChunkFile)) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_BAD_FILE;
+	for (i = 0; (i < cObject.NumSections()) && (uiResult == KERNAL_PROCESS_NONE); i++)
+	{
+		psSection = cObject.GetSection(i);
+		if (!psSection->bAt || (psSection->uiNumBytes > psSection->uiSize))
+		{
+			uiResult = KERNAL_PROCESS_BAD_FILE;
+		}
+		else if ((psSection->uiAt > uiLimit) || (psSection->uiSize > uiLimit - psSection->uiAt))
+		{
+			uiResult = KERNAL_PROCESS_BAD_ADDRESS;
+		}
+	}
+	for (i = 0; (i < cObject.NumSections()) && (uiResult == KERNAL_PROCESS_NONE); i++)
+	{
+		psSection = cObject.GetSection(i);
+		if (psSection->uiNumBytes > 0)
+		{
+			uiResult = KernalReadPlacedBytes(&cFile, (uint32)psSection->iBytesPosition, puiBase + psSection->uiAt, psSection->uiNumBytes);
+		}
+		if (psSection->uiSize > psSection->uiNumBytes)
+		{
+			KernalClearPlaced(puiBase + psSection->uiAt + psSection->uiNumBytes, psSection->uiSize - psSection->uiNumBytes);
+		}
+	}
+	if (bLoaded)
+	{
+		cChunkFile.ReadClose();
+	}
+	cChunkFile.Kill();
+	cObject.Kill();
+	cFile.Close();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes cleared at puiDest, in pieces memset can take (size_t
+// is 16 bits on the W65C816).
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalClearPlaced(uint8* puiDest, uint32 uiLength)
+{
+	uint16	uiPiece;
+
+	while (uiLength > 0)
+	{
+		uiPiece = (uiLength < 0x8000) ? (uint16)uiLength : 0x8000;
+		memset(puiDest, 0, uiPiece);
+		puiDest += uiPiece;
+		uiLength -= uiPiece;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes from the file at iPosition into kernal memory at
+// puiDest, a bank at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength)
+{
+	uint32	uiInBank;
+	lsize	uiRead;
+
+	if (pcFile->Seek(uiPosition, FAT_SEEK_START) != FAT_SUCCESS)
+	{
+		return KERNAL_PROCESS_BAD_FILE;
+	}
+	while (uiLength > 0)
+	{
+		uiInBank = 0x10000 - ((uint32)(size)puiDest & 0xFFFF);
+		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
+		if ((pcFile->Read(puiDest, uiInBank, &uiRead) != FAT_SUCCESS) || (uiRead != uiInBank))
+		{
+			return KERNAL_PROCESS_BAD_FILE;
+		}
+		puiDest += uiInBank;
+		uiLength -= uiInBank;
+	}
+	return KERNAL_PROCESS_NONE;
 }
 
 

@@ -170,6 +170,46 @@ _gauiKernalExports:
 		.long _KernalMainScaledCopy__FPhPKhjjj.axssy
 		.long Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax
 		.long _KernalMainScaledRows__FPC17SKernalScaledRows.ax
+		; The Coprocessor Board's driver: a path from the process, and a coprocessor program loaded (KernalProcess.h).
+		.long Export_KernalUserString__FmPcj
+		.long _KernalUserString__FmPcj
+		.long Export_KernalUserString__FmPcj_axssy
+		.long _KernalUserString__FmPcj.axssy
+		.long Export_KernalLoadPlacedObject__FPKcPhm
+		.long _KernalLoadPlacedObject__FPKcPhm
+		.long Export_KernalLoadPlacedObject__FPKcPhm_ax
+		.long _KernalLoadPlacedObject__FPKcPhm.ax
+		; The maths tables copied, for the Coprocessor Board's driver (KernalSystemCalls.h).
+		.long Export_KernalCopyMathTables__FPh
+		.long _KernalCopyMathTables__FPh
+		.long Export_KernalCopyMathTables__FPh_ax
+		.long _KernalCopyMathTables__FPh.ax
+		; A coprocessor's memory mapped into its process and out again, for the Coprocessor Board's driver (KernalProcess.h).
+		.long Export_KernalMapDeviceBanks__FhhjPm
+		.long _KernalMapDeviceBanks__FhhjPm
+		.long Export_KernalMapDeviceBanks__FhhjPm_axy
+		.long _KernalMapDeviceBanks__FhhjPm.axy
+		.long Export_KernalUnmapDeviceBanks__Fhmhj
+		.long _KernalUnmapDeviceBanks__Fhmhj
+		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
+		.long _KernalUnmapDeviceBanks__Fhmhj.axy
+		; A coprocessor used by the kernal or a driver (KernalDeviceCalls.h, CoprocessorPlan.txt B9).
+		.long Export_KernalCoprocessorOpen__FjjPj
+		.long _KernalCoprocessorOpen__FjjPj
+		.long Export_KernalCoprocessorOpen__FjjPj_ax
+		.long _KernalCoprocessorOpen__FjjPj.ax
+		.long Export_KernalCoprocessorControl__FjjmPm
+		.long _KernalCoprocessorControl__FjjmPm
+		.long Export_KernalCoprocessorControl__FjjmPm_ax
+		.long _KernalCoprocessorControl__FjjmPm.ax
+		.long Export_KernalCoprocessorWait__Fjj
+		.long _KernalCoprocessorWait__Fjj
+		.long Export_KernalCoprocessorWait__Fjj_ax
+		.long _KernalCoprocessorWait__Fjj.ax
+		.long Export_KernalCoprocessorClose__Fj
+		.long _KernalCoprocessorClose__Fj
+		.long Export_KernalCoprocessorClose__Fj_a
+		.long _KernalCoprocessorClose__Fj.a
 KernalExportsEnd:
 
 		; The assembler counts them: eight bytes each.
@@ -328,3 +368,39 @@ Export_KernalMainScaledCopy__FPhPKhjjj_axssy:
 		.byte "_KernalMainScaledCopy__FPhPKhjjj.axssy", 0
 Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax:
 		.byte "_KernalMainScaledRows__FPC17SKernalScaledRows.ax", 0
+Export_KernalUserString__FmPcj:
+		.byte "_KernalUserString__FmPcj", 0
+Export_KernalUserString__FmPcj_axssy:
+		.byte "_KernalUserString__FmPcj.axssy", 0
+Export_KernalLoadPlacedObject__FPKcPhm:
+		.byte "_KernalLoadPlacedObject__FPKcPhm", 0
+Export_KernalLoadPlacedObject__FPKcPhm_ax:
+		.byte "_KernalLoadPlacedObject__FPKcPhm.ax", 0
+Export_KernalCopyMathTables__FPh:
+		.byte "_KernalCopyMathTables__FPh", 0
+Export_KernalCopyMathTables__FPh_ax:
+		.byte "_KernalCopyMathTables__FPh.ax", 0
+Export_KernalMapDeviceBanks__FhhjPm:
+		.byte "_KernalMapDeviceBanks__FhhjPm", 0
+Export_KernalMapDeviceBanks__FhhjPm_axy:
+		.byte "_KernalMapDeviceBanks__FhhjPm.axy", 0
+Export_KernalUnmapDeviceBanks__Fhmhj:
+		.byte "_KernalUnmapDeviceBanks__Fhmhj", 0
+Export_KernalUnmapDeviceBanks__Fhmhj_axy:
+		.byte "_KernalUnmapDeviceBanks__Fhmhj.axy", 0
+Export_KernalCoprocessorOpen__FjjPj:
+		.byte "_KernalCoprocessorOpen__FjjPj", 0
+Export_KernalCoprocessorOpen__FjjPj_ax:
+		.byte "_KernalCoprocessorOpen__FjjPj.ax", 0
+Export_KernalCoprocessorControl__FjjmPm:
+		.byte "_KernalCoprocessorControl__FjjmPm", 0
+Export_KernalCoprocessorControl__FjjmPm_ax:
+		.byte "_KernalCoprocessorControl__FjjmPm.ax", 0
+Export_KernalCoprocessorWait__Fjj:
+		.byte "_KernalCoprocessorWait__Fjj", 0
+Export_KernalCoprocessorWait__Fjj_ax:
+		.byte "_KernalCoprocessorWait__Fjj.ax", 0
+Export_KernalCoprocessorClose__Fj:
+		.byte "_KernalCoprocessorClose__Fj", 0
+Export_KernalCoprocessorClose__Fj_a:
+		.byte "_KernalCoprocessorClose__Fj.a", 0

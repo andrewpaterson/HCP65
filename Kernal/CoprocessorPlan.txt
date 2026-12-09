@@ -5,11 +5,11 @@ Waiting on the user: Q14 and Q15 were built on Claude's choice and are open to t
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A, C1-C3 and B1-B5 (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C7, B1-B7, B9 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
-The questions for the user are at the end (Q1-Q15); Q1-Q13 were answered on 2026-12-09, Q14-Q15 are built as recommended.
+The questions for the user are at the end (Q1-Q15); all answered on 2026-12-09.
 
 
 What the hardware is
@@ -115,6 +115,34 @@ the driver keeps shadows of Flags and Register, and STATE reads them.  Tested by
 (TEST_HCP65_KERNAL_ONLY=Coprocessor): Programs/CoprocHost runs coproc.cop on two coprocessors through the driver.
 TestHCP65Lib 3733/3733 (Release x64).  Not yet: B6 (map), B7 (CCoprocessor), B8 (the card and boot.exe), B9.
 
+Built 2026-12-09: B7 (with C5).  HCP65 6ada36a: UserLib's CCoprocessor (UserCoprocessor.cpp, declared in
+HCP65CoprocessorBoard.h): Open, Load, Write/Read, WriteJob/ReadJob (offsets in the job block), Start(command),
+Finish(ticks), Run, Stop, Wait, State, Header, GetJob, GetError, Close.  As built: the loading itself is the driver's,
+not shared code: COPROCESSOR_BOARD_LOAD (the value is the path's address) resets the coprocessor and the kernal reads
+the .cop into its memory (KernalLoadPlacedObject, exported with KernalUserString), so a host program doesn't link the
+object reader (BaseLib's chunk file and Asm65Object) and B9's kernal callers get it as well.  Load runs the program to
+its ready touch (Q15), stops it and checks the job block; its own results beyond KERNAL_DEVICE_* are
+COPROCESSOR_WRONG_PROGRAM, _NOT_STARTED and, from Finish, _JOB_FAILED_RESULT.
+
+Built 2026-12-09: B6.  HCP65 34ad31f: COPROCESSOR_BOARD_MAP maps a stopped coprocessor's 1MB into the process that has
+it open (the result is the process address of its address 0) and _UNMAP, Close or the process's end takes it out; RUN
+is refused (KERNAL_DEVICE_IN_USE) while it is mapped.  The kernal's KernalMapDeviceBanks points the highest 16 unmapped
+heap banks below the maths tables at the window's physical banks (a physical bank is the window's kernel mode address
+>> 16), KernalUnmapDeviceBanks clears only those entries, both exported; KernalMapHeapBanks refuses banks a board is
+mapped at.  CCoprocessor::Map and Unmap.  CoprocHost reads its job block and product in place.
+
+Built 2026-12-09: B9 (Q18).  HCP65 b271889: KernalDeviceCalls.h: KernalCoprocessorOpen (board, unit), KernalCoprocessorControl
+(COPROCESSOR_BOARD_*), KernalCoprocessorWait and KernalCoprocessorClose, exported; handles in the device calls' table
+owned by KERNAL_DRIVER_KERNAL_OWNER (1), so a coprocessor is the first opener's, program or kernal, until it closes it
+(Open fails KERNAL_DEVICE_IN_USE; it doesn't wait).  For that owner COPROC.DRV reads LOAD's path as a kernel string
+and MAP gives the coprocessor's memory's kernel address (Run still refused until UNMAP).  Not shared: CCoprocessor's
+Load steps, which a kernal caller does itself (LOAD, run to the touch, stop, check the header).  A maths tables
+program loaded by the kernal gets the tables as a program's does: KernalMathTablesCall reads them from the card
+straight into their banks (gauiKernalTableBanks, kernel addresses), so loading them needs no process (it used to
+read through the running process's $FB0000, so the first load needed one).
+TestHCP65KernalCoprocessorKernal: a test driver for a VIA Board (Programs/CoprocKernal) runs a multiply on
+coprocessor 1 through these, refused while the program has it.
+
 
 Part C: the toolchain
 ---------------------
@@ -184,17 +212,111 @@ program can't use float or double until C4; a program run by hand is loaded flat
 CHCP65CoprocessorBuilder::GetFlat) until C5's CCoprocessor::Load reads a .cop.  Tests: TestAssembler65Lib 2406,
 TestBuildLib 1504, TestLibc65 155397 on the W65C816 (Release x64).
 
+Built 2026-12-09: C6b-c,f.  HCP65 43c333b: SCoprocJobHeader (HCP65CoprocessorBoard.h: ID, version, reserved, size,
+command, status, error; 20 bytes) starts every job block, and the program's initialiser sets its ID, version and size;
+COPROCESSOR_JOB_IDLE/BUSY/DONE/FAILED.  CoprocLib's CoprocJob.cpp: CoprocWaitForJob (spins until busy, returns the
+command) and CoprocFinishJob (error, status, CoprocDone).  Q4 as built: CoprocStart fails a busy job when the program
+exits or traps (COPROCESSOR_JOB_EXITED, _TRAPPED as its error), and Libc65's assert aborts in a coprocessor build
+unless NDEBUG.  CoprocTest multiplies a band of rows (uiFirstRow, uiRows) and fails an unknown command.
+
+Built 2026-12-09: C5.  HCP65 6ada36a: a .cop is loaded by the driver (B7's note): every section placed, under 1MB,
+its bytes read and the rest of it (bss) cleared; the header's place is cleared first, so only a loaded coprocessor
+program's header counts.  The tests put coproc.cop on the card (CHCP65CoprocessorBuilder::Write); a missing file is
+KERNAL_DEVICE_NOT_FOUND, an .exe (no header) KERNAL_DEVICE_BAD_ARGUMENT.  The host project naming the coprocessor
+project is C7's.  HCP65 19064a5: KernalLoadPlacedObject clears bss in 32KB pieces (size_t is 16 bits).
+
+Built 2026-12-09: C4.  HCP65 5aa73a8: CoprocLib's CoprocMathTables.asm gives MathMult and MathInvertHigh the host's
+addresses ($FB0000, $FD0000: the coprocessor's banks $0B to $0E, as its 1MB repeats) and sets
+COPROCESSOR_FLAG_MATH_TABLES in the header (a weak CoprocMathTablesFlag); the heap then ends at $0A:FFFF
+(CoprocTablesStart) and the link refuses a program reaching the tables (CAsm65Coprocessor::CheckTables).  The driver
+copies the kernal's tables in when the flag is set (KernalCopyMathTables, exported).  CoprocMaths checks floats, int
+multiplies and the heap on a coprocessor.
+
+Built 2026-12-09: C6d.  HCP65 9b095ec: TCoprocPointer<T> (HCP65CoprocessorBoard.h): a T* in a coprocessor build, a
+coprocessor address (GetAddress) in the host's; four bytes on both sides.  CoprocTest's job points pC at its product.
+
+Built 2026-12-09: C7.  HCP65-IDE 149b342: a workspace builds a solution whose project another solution's project
+references first (CBuildWorkspace::References), so a coprocessor program is built and put on its card before its host
+(Q17).  HCP65 c08c962: HCP65/Templates/Coprocessor, the template (Q16): Host, Squares, SquaresJob.h and a workspace;
+TestHCP65KernalCoprocessorTemplate builds and runs it.
+
 
 Part D: debugging coprocessors
 ------------------------------
 
-D1  The protocol learns that a target has more than one processor: a processor field on registers, stops, steps and
-    breakpoints (DEBUG_CAN_PROCESSORS, processor-neutral, as modules were).
-D2  A breakpoint space for each coprocessor (coprocessor addresses).  A coprocessor image's line table is bound in
-    that space when the driver loads it (as DM_ModuleLoaded binds a driver's).
-D3  The IDE: a processor chooser in the Debug tab, registers and disassembly per coprocessor, source stepping in
-    coprocessor code.
-D4  Stopping: any stop stops the whole machine, the main processor and every coprocessor together (Q10a).
+Planned 2026-12-09 (not built).  What there is: the protocol (EmulatorDebugLib, version 11) has one processor, with
+breakpoint spaces ("Kernel", "User") and memory read in a space; CHCP65DebugTarget is the main W65C816.  Each
+coprocessor is a CFastW65C816 of its own (SHCP65Coprocessor), with its own CBreakpoints that nothing uses yet, run
+in step with the CPU by CHCP65CoprocessorBoard::CatchUp.  A .cop is linked at fixed addresses (no relocation) and
+its build writes <program>.debug beside it, as a program's.  The debug port is told of each driver the kernal loads
+(KernalDebugDriver) and stops the run before it runs, so its breakpoints can be given first.
+
+The idea: a coprocessor is a breakpoint space of its own (its addresses, its memory), which the protocol has, and the
+target gains a chosen processor, which registers, steps and the program address follow, so the server's step,
+step range and step out code serve every processor unchanged.
+
+D1  The protocol (version 12, DEBUG_CAN_PROCESSORS):
+    - The welcome lists the processors after the first: each one's name ("Coprocessor 0" or "Board 2 Coprocessor
+      1"), its breakpoint space and its processor kind (the description the IDE's walker is chosen by; all W65C816
+      here, but the protocol doesn't assume it).  Fitted ones only, from the machine file.
+    - A processor field on DM_ReadRegisters, DM_WriteRegister, DM_Step, DM_StepOver, DM_StepOut, DM_StepRange and
+      DM_Disassemble (0 the main processor); DM_Stopped says which processor stopped (uiProcessor) and gives its
+      registers.  DM_Registers for another processor answers its registers, stopped where the machine stopped.
+    - DM_CoprocessorLoaded (SDebugModule with the processor): a program was loaded on a coprocessor (its file), and
+      DM_CoprocessorCleared when it is reset or closed.  The run stops before it runs, as for a module (DS_Module's
+      kin, DS_Coprocessor).
+    - Breakpoints and memory need nothing new: they are in the coprocessor's space.
+    - CDebugTarget gains NumProcessors, GetProcessor (name, space, kind) and SelectProcessor; the server selects the
+      request's processor before it reads registers or steps, then the main one again.  A flat target has one.
+D2  The emulator (CHCP65DebugTarget, CHCP65CoprocessorBoard):
+    - One space per fitted coprocessor, after Kernel and User.  Its breakpoints are the coprocessor's addresses as
+      it runs them ($00:0000-$0F:FFFF; the mirrors every 16 banks fold to those), given to its CFastW65C816
+      (UseBreakpoints).  Memory in its space is its 1MB, whoever has the memory (CAccess).
+    - A coprocessor at a breakpoint stops in RunCoprocessor, says so to the board, and the board stops the CPU's run
+      (CHCP65::StopRun): the CPU stops after the instruction it is in, the coprocessor exactly at its breakpoint, and
+      the others where their catching up had got to (D4).  The cycles a coprocessor still owes are kept, so running
+      on keeps it in step.
+    - Stepping coprocessor n: the whole machine runs, a CPU instruction at a time, until n has done one instruction
+      (Q19).  Step over and step out decode n's instructions.  A coprocessor that isn't running (stopped, held in
+      reset, without its memory) can't be stepped: an error that says so.
+    - Pause and continue are the machine's: all stop, all go.
+D3  The kernal and driver: COPROC.DRV tells the debug port after a LOAD (KernalDebugCoprocessor: board slot, unit,
+    the file's path) and when a unit is reset or closed; the debug port queues it as it does a driver, and stops the
+    run while a debugger watches.  Two WDM messages more (DebugLib/HCP65DebugMessage.h).  It costs the kernal a few
+    bytes and the driver a call; nothing while no debugger is connected but the WDM.  (Q20.)
+D4  Stopping (Q10a, answered): any stop stops the whole machine.  It already does by construction (D2): there is one
+    run loop.  The stop names the processor that stopped, and the IDE shows that one (D5).
+D5  The IDE:
+    - Line tables: a coprocessor's program's table is found by its file among the workspace's solutions (the one
+      whose <Coprocessor> output it is, as AddProcessLineTable finds another solution's program), read when the
+      session starts and bound when DM_CoprocessorLoaded says where it runs.  A new SIDELineTableTarget kind: a
+      coprocessor space.  No moving: a .cop runs where it was linked.
+    - A source breakpoint in a coprocessor's source is given in every coprocessor space running that program (four
+      units running squares.cop take it four times), unbound while none does.
+    - A Processors window (Q21), one of the debug windows (CIDEDebugWindows), shown when a session has more than one
+      processor: Main, then each fitted coprocessor with its program's name or "(idle)", and where each is stopped.
+      At a stop the processor that stopped is chosen.  The Call Stack, Locals, Autos, Watches, Registers, Disassembly and the
+      editor's arrow show the chosen processor: the walker for its kind, its registers, its memory (its space), its
+      program's records only.  Steps step the chosen processor; F5 runs all.
+    - Values written (a local, a register) go to the chosen processor.
+D6  Tests:
+    - TestEmulatorDebugLib: the protocol's new fields, on the flat target (one processor: a request for processor 1
+      fails).
+    - TestHCP65Lib (a Coprocessor kernal test, TEST_HCP65_KERNAL_ONLY=CoprocDebug): the debug server over the
+      matrix machine: the load events, a breakpoint in coprocessor 2's program stops the machine there with the
+      others stopped, its registers, a walk of its stack to main, a step and a step over on it, continue, the job
+      still right at the end.
+    - The IDE's checks: debug-coprocessor, on the template (Templates/Coprocessor): a breakpoint in Squares.cpp, F5,
+      the stop, the Call Stack and Locals, the chooser, F10, F5 to the end.
+D7  Documents: debugger.md (the design: processors, the chosen processor, the table targets), debugging.md (the
+    chooser, how a coprocessor is debugged), coprocessors.md (a section on debugging), the emulator's page.
+
+Not in the first version (unless asked): data breakpoints on coprocessor memory (the coprocessors' reads and writes
+are their own CFastW65C816's; aliasing them to the host's mapped window as the HCP65's physical watches do is more
+work); profiling a coprocessor program; the 65C64 or a flat target with more than one processor.
+
+Order: D1 with D2 and TestHCP65Lib's test (the emulator's half, testable with no IDE), then D3, then D5 with its
+check, then D7.  D1 changes the protocol: the IDE, both emulators and HCP65EmulatorRef rebuild together.
 
 
 Part E: documents
@@ -202,6 +324,10 @@ Part E: documents
 
 E1  devices.md's Coprocessor Board section: how it is used, not only its registers.  A CoprocLib page: writing a
     coprocessor program.  The IDE's docs: the Coprocessor output and the template.
+
+Built 2026-12-09: E1.  HCP65 fc145c5: the Coprocessor Programs page (hcp65/coprocessors.md, HCP65Lib's Docs), with
+the template since c08c962 and Map since 34ad31f; devices.md's section says how the board is used.  HCP65-IDE
+fcb0a48: building.md's Coprocessor row links the page; 149b342: solutions.md's build order names references.
 
 
 Order
@@ -211,7 +337,9 @@ A first, so there is something to run on.  Then C1-C3 with B1-B5: a coprocessor 
 program by hand.  Then C4-C6, B6-B7 and B9, E.  D last, once the toolchain works (Q10).
 
 First milestone: a host program runs a matrix multiply split across four coprocessors and checks the result, in
-TestHCP65Lib.
+TestHCP65Lib.  Built 2026-12-09, HCP65 d0cff98: TestHCP65KernalCoprocessorMatrix (Machines/CoprocessorMatrix.xml, four
+coprocessors), Programs/CoprocMatrix: 16 by 16, a quarter of the rows each, twice.  TestHCP65Lib 3841/3841 (Release
+x64, at 6ada36a); the Coprocessor kernal tests 2391/2391 with the milestone.
 
 
 Questions for the user
@@ -270,9 +398,48 @@ Q14 C3: Libc65's units call the kernal through Libc65's own COP wrappers (stdlib
     __Break's kernal call) and doesn't link stdlibW65C816.asm, so printf or fopen fails the link naming the unit
     ("stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'"), while malloc works (CoprocStart gives it the memory from
     the program's end to $0E:FFFF).  The other way: sort Libc65's units into two lists, which is more to keep in step.
+    Answered 2026-12-09: the link fails, as built.
 Q15 C2: the first job.  The host can't write a job before the program starts: start up clears bss and runs the
     initialisers, and this compiler initialises a struct with an initialiser at run time, so the job is undone.
     Built (recommended, Claude's choice 2026-12-09, open to the user): CoprocStart touches $0F:FFFF once when start up
     is over, just before main (the header says STARTED); the host waits for that, stops it, writes the first job and
     runs it, as for every later job.  It costs one wait when the program is loaded.  The other way: a job block
     placed by the linker in a section start up doesn't touch, which every program would have to declare specially.
+    Answered 2026-12-09: the ready touch, as built.
+Q16 C7: the coprocessor program template.  The IDE has no New Project command, only New File's templates (a file in
+    a project that is there).  Built (recommended, Claude's choice 2026-12-09, open to the user): a template folder,
+    HCP65/Templates/Coprocessor (a host solution, a coprocessor solution, their shared job block header and a
+    workspace that opens both), copied by hand and renamed; TestHCP65Lib builds and runs it, so it stays right.  The
+    other way: an IDE File, New, Project command (as IntelliJ's) that copies such a folder and renames it, which is
+    a dialog, the renaming and checks: worth it once there is more than one kind of project to start.  Answered
+    2026-12-09: the folder until the IDE has a New Project command ("do it the folder way until we have a New Project
+    command"); that command, when built, should offer this folder.
+Q17 C7: where a host's coprocessor program lives.  An HCP65 build makes one program of a solution (its configuration
+    reads one HCP65Link), so a host and its coprocessor program can't be two projects of one solution.  Built
+    (recommended, Claude's choice 2026-12-09, open to the user): each is a solution, both in one workspace, and the
+    host's project references the coprocessor's (a <ProjectReference>), which makes the workspace build the
+    coprocessor's solution first (CBuildWorkspace::References), as a kernal is built before the programs that load
+    it; each program goes on its card as its run configuration says.  The other way: a solution build that builds
+    every program its projects make, each linked apart, which changes CHCP65Build and CBuildConfiguration to hold
+    more than one program.  Answered 2026-12-09: two solutions (the user chose the recommended option).
+Q18 B9: how the kernal and drivers use the coprocessors.  Answered 2026-12-09: a thin kernal API (the user chose the
+    recommended option): KernalCoprocessorOpen, Control, Wait and Close under a kernal owner ID beside the process
+    IDs; the driver reads LOAD's path and gives MAP's memory as kernel addresses for that owner, so there is no
+    Read or Write copying, and the kernal links no CCoprocessor (OS2.SYS had about 3KB free).  The other ways:
+    CCoprocessor compiled into the kernal (3-5KB), or drivers calling COPROC.DRV's class directly.
+Q19 D2: stepping a coprocessor.  Recommended: the whole machine runs while it takes its one instruction (the CPU and
+    the other coprocessors run their share), so timing and the host's waits stay true, as Visual Studio's other
+    threads run during a step.  The other way: everything else frozen while it steps, which is simpler to watch but
+    puts the coprocessors out of step with the CPU's clock and the host's timeouts.  Answered 2026-12-09: run along
+    (the user chose the recommended option).
+Q20 D3: how the debugger learns which program a coprocessor runs.  Recommended: the driver tells the debug port at
+    each LOAD (D3), so it is right whoever loads it (a program, the kernal, a driver) and whatever the file is called.
+    The other way: the IDE guesses from the host's <ProjectReference> and binds the program in every coprocessor
+    space, which needs no kernal change but is wrong when a host loads two programs or none.  Answered 2026-12-09:
+    the driver tells the debug port (the user chose the recommended option).
+Q21 D5: where the processor is chosen.  Recommended: a Processor list on the Debug toolbar, as Visual Studio's Debug
+    Location toolbar chooses a thread, with the stopped one chosen at each stop.  The other ways: a Processors window
+    (as Visual Studio's Threads window), or a list in the Debug tab.  Answered 2026-12-09: a Processors window (the
+    user's choice): a docked debug window beside Call Stack, a row per processor (its name, its program or "(idle)",
+    running or where it is stopped: its function and line), the chosen one marked as Visual Studio's Threads window
+    marks the current thread; double-click (or Enter) chooses it, and the stopped one is chosen at each stop.

@@ -4,7 +4,9 @@
 ; Reset starts the program at CoprocStart (CoprocStart.asm).  A coprocessor has nothing to interrupt it and no kernal,
 ; so any other vector is a trap: CoprocTrap records which in the header, tells the main processor and stops.  The
 ; header is at COPROCESSOR_HEADER_ADDRESS, $00:FFC0, where the host reads it: the magic number, the program's job block
-; (CoprocJob, which the program defines: 0 if it doesn't), its flags, and its state and code, which the program writes.
+; (CoprocJob, which the program defines: 0 if it doesn't), its flags (COPROCESSOR_FLAG_MATH_TABLES when the program
+; links CoprocMathTables.asm, whose CoprocMathTablesFlag is 1; 0 without it, a weak name nothing defines), and its state
+; and code, which the program writes.
 
 COPROC_TRAP_COP		= 1
 COPROC_TRAP_BRK		= 2
@@ -16,10 +18,11 @@ COPROC_TRAP_IRQ		= 5
 		.section data.CoprocHeader, at 0xFFC0, keep
 		.global CoprocHeader
 		.weak _CoprocJob
+		.weak CoprocMathTablesFlag
 CoprocHeader:
 		.long 0x31506F43			; +0  "CoP1"
 		.long _CoprocJob			; +4  The job block.
-		.word 0						; +8  Flags.
+		.word CoprocMathTablesFlag	; +8  Flags.
 		.word 0						; +10 State: loaded.
 		.word 0						; +12 Code.
 		.word 0						; +14

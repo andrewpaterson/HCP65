@@ -1,4 +1,6 @@
 #include "TestLib/Assert.h"
+#include "Assembler65Lib/Asm65BaseAssembler.h"
+#include "Assembler65Lib/Asm65C64Assembler.h"
 #include "TestAsm65C64Context.h"
 
 

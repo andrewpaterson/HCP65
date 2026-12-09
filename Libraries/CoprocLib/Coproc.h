@@ -17,5 +17,18 @@
 //board, and the driver wakes a host waiting for it (KernalDeviceWait).
 extern "C" void		CoprocDone(void);
 
+//The job loop's helpers (CoprocJob.cpp), over the job block's SCoprocJobHeader (HCP65CoprocessorBoard.h):
+//CoprocWaitForJob spins until the host has set a job busy and returns its command; CoprocFinishJob sets the status
+//(COPROCESSOR_JOB_DONE or _FAILED) and error and calls CoprocDone.  A program's main is a loop of the two:
+//
+//	for (;;)
+//	{
+//		uiCommand = CoprocWaitForJob(&CoprocJob.sHeader);
+//		...
+//		CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
+//	}
+uint16				CoprocWaitForJob(SCoprocJobHeader* psJob);
+void				CoprocFinishJob(SCoprocJobHeader* psJob, uint16 uiStatus, uint16 uiError);
+
 
 #endif // __COPROC_H__

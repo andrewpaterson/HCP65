@@ -94,7 +94,7 @@ static uint8 KernalEntryID(uint8 uiIndex)
 // copier's.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalIsProcessID(uint8 uiProcess)
+bool KernalIsProcessID(uint8 uiProcess)
 {
 	return (uiProcess >= KERNAL_PROCESS_BASE_ID + 2) && (uiProcess != KERNAL_COPIER_PROCESS_ID);
 }

@@ -283,6 +283,11 @@ starting each part: ListAgents, read CoprocessorPlan.txt's progress and git log,
 changes CHCP65's structure and who builds the multi-processor debugger.  COPROC.DRV is written for today's kernal;
 under the scheduler a coprocessor's owner is a process, and its waits sleep (A3), which needs no change to the driver
 if it waits through the kernal's calls.
+Merged 2026-12-09 with the coprocessor work to B9 (origin/main 3845cb4): its kernal code under the scheduler.  The
+kernal's coprocessor Control and Wait (KernalDeviceCalls.cpp) take the board's slot gate, as every driver call does;
+KernalLoadPlacedObject and KernalCopyMathTables read the card on the file stack (KernalOnFileStack), as the driver
+calls them inside a device call on a process's 3KB stack; KernalMapDeviceBanks takes any process ID (KernalIsProcessID)
+and the scheduler's arrays.  The merged late code has 5 bytes left (Q18).
 
 
 Questions for the user

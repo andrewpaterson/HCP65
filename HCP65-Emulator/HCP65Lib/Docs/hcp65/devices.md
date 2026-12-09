@@ -265,6 +265,19 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
   first time and from where it stopped after that; [`COPROCESSOR_BOARD_STOP`] stops its clock so its
   memory can be read and written; [`COPROCESSOR_BOARD_STATE`] says whether it is running, reset, and
   whether it has touched (below).
+- [`COPROCESSOR_BOARD_MAP`] maps a stopped coprocessor's 1MB into the program, so it reads and writes
+  that memory in place, with no copy: the result is the program address of the coprocessor's address
+  0.  The kernal ([`KernalMapDeviceBanks`]) points 16 banks of the program's remap page, the highest
+  its heap hasn't used below the maths tables, at the board's banks, and the heap can't grow into
+  them.  While it is mapped [`COPROCESSOR_BOARD_RUN`] is refused with [`KERNAL_DEVICE_IN_USE`];
+  [`COPROCESSOR_BOARD_UNMAP`], closing the unit or the program ending takes the map out.
+- The kernal and drivers use the coprocessors the same way, with the same ownership: the first to open
+  a coprocessor has it until it closes it.  [`KernalCoprocessorOpen`] opens one of a board's
+  coprocessors for the kernal (a program's open is then [`KERNAL_DEVICE_IN_USE`], and the kernal's is
+  while a program has it), [`KernalCoprocessorControl`] takes the codes above,
+  [`KernalCoprocessorWait`] waits for its touch, and [`KernalCoprocessorClose`] lets it go.  For the
+  kernal, LOAD's path is the kernal's own string and MAP gives the coprocessor's memory as the kernal
+  sees it, so it reads and writes the job block in place.
 - A coprocessor tells the main processor it has finished by reading or writing `$0F:FFFF`
   ([`COPROCESSOR_TOUCH_ADDRESS`]): the board interrupts, and [`KernalDeviceWait`] wakes, or returns at
   once if the touch came first.  A wait uses the touch up; one that doesn't come in the ticks given
@@ -276,24 +289,51 @@ A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coproce
 ([`SCoprocessorHeader`]).  It may use the compiler's runtime, `string.h`, `math.h` and [`malloc`],
 but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocessor)).  Its code and
 data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
-end to `$0E:FFFF`.
+end to `$0E:FFFF`, or to `$0A:FFFF` when the maths tables are in banks `$0B` to `$0E`.
 
-A program stays loaded between jobs.  Its `main` loops: it waits for a command in its job block (the
-global `CoprocJob`, whose address the header gives), does the job, clears the command and calls
-`CoprocDone`, which touches `$0F:FFFF`.  The program that uses it:
+A program stays loaded between jobs.  Its job block is the global `CoprocJob`, whose address the
+header gives, a struct in a header the program and its host both include.  It starts with a
+[`SCoprocJobHeader`]: the program's ID, the block's layout version and its size, which the host checks
+against its own copy of the header, then the command, the status and an error.  The program's `main`
+loops: `CoprocWaitForJob` waits for a job the host has made busy ([`COPROCESSOR_JOB_BUSY`]) and
+returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSOR_JOB_DONE`] or
+[`COPROCESSOR_JOB_FAILED`] with an error and touches `$0F:FFFF`.  The program that uses it:
 
-1. Opens the unit and writes the program into its memory.  The header's magic says it is one, and
-   its state is [`COPROCESSOR_PROGRAM_LOADED`].
+1. Opens the unit and loads the program, a `.cop` file on the card: [`KernalDeviceControl`] with
+   [`COPROCESSOR_BOARD_LOAD`] and the file's path resets the coprocessor, and the kernal reads each of
+   the program's sections into its memory at its address and clears its bss
+   ([`KernalLoadPlacedObject`]).  The header's magic says it is a coprocessor program, and its state
+   is [`COPROCESSOR_PROGRAM_LOADED`]; the result is the job block's address.  A program that uses the
+   maths tables has [`COPROCESSOR_FLAG_MATH_TABLES`] in its header, and the driver copies the kernal's
+   tables (loading them from `\OS\Math` first if no program has) to its
+   [`COPROCESSOR_TABLES_ADDRESS`] ([`KernalCopyMathTables`]).
 2. Runs it and waits: start up touches once when it is over, just before `main`
    ([`COPROCESSOR_PROGRAM_STARTED`]).  Start up clears and sets the program's globals, so a job is
    written only after this.
-3. For each job: stops it, writes the job and its command into the job block, runs it, waits for the
-   touch, stops it and reads the results.
+3. Checks the job block's ID, version and size.
+4. For each job: stops it, writes the inputs, then the command and status busy into the job block,
+   runs it, waits for the touch, stops it and reads the status and the results.
 
-If `main` returns, the header says [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has
-no handler for (`BRK`, `COP`) says [`COPROCESSOR_PROGRAM_TRAPPED`].  Either touches and stops the
-coprocessor.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
+If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fails), the header says
+[`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has no handler for (`BRK`, `COP`) says
+[`COPROCESSOR_PROGRAM_TRAPPED`].  Either fails a busy job ([`COPROCESSOR_JOB_EXITED`] or
+[`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
+
+[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
+[`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
+says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
+struct's [`offsetof`]), calls [`CCoprocessor::Start`] with the command, [`CCoprocessor::Finish`] (which
+waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]) and reads the
+results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  A pointer in the job block is
+declared [`TCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
+address, four bytes on both sides, which the host reads through with
+[`CCoprocessor::Read`] (`GetAddress`).  [`CCoprocessor::Map`] maps it instead, so the job block is at
+the address it gives plus [`CCoprocessor::GetJob`], read in place; [`CCoprocessor::Unmap`] before the
+next [`CCoprocessor::Start`].  [`TestHCP65KernalCoprocessorMatrix`]'s host
+program (`Programs/CoprocMatrix`) splits a 16 by 16 matrix multiply across four coprocessors this way:
+each gets both matrices and a quarter of the result's rows, the four run side by side, and their
+quarters make the product.
 
 ## Main memory
 

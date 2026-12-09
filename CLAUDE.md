@@ -102,6 +102,11 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|PS2|Shell|Console|Blitter|LCD|Video|NoMainMemory|
   Exceptions|Large|Print|Multitask|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).
+- A new test of the compiler (a test function TestCppCompiler65Lib's or TestLibc65's files run, a conformance case,
+  or one of CommonLibraries' TestCppCompilerLib) needs a home on a page before the site builds: its name in the
+  `<!-- tests ... -->` comment of the section that writes it up, with a sentence and `` `#!case Name` `` there.  Check
+  before committing with `cd Website && .venv/bin/python tools/check_test_coverage.py` (a fraction of a second;
+  `-left` lists them).
 
 ## Rules for the code
 

@@ -89,6 +89,7 @@ uint8	KernalForeground(void);
 bool	KernalIsForeground(void);
 uint16	KernalGiveForeground(uint8 uiProcess);
 
+bool	KernalIsProcessID(uint8 uiProcess);
 void	KernalTakeGates(uint32 uiGates);
 void	KernalLeaveGates(uint32 uiGates);
 

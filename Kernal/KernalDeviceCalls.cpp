@@ -1,5 +1,6 @@
 #include <string.h>
 #include "UserLib/HCP65User.h"
+#include "UserLib/HCP65CoprocessorBoard.h"
 #include "KernalDriver.h"
 #include "Kernal.h"
 #include "KernalProcess.h"
@@ -25,6 +26,9 @@ struct SKernalHandle
 static SKernalHandle	gasKernalHandles[KERNAL_MAX_HANDLES];
 
 
+static uint16 KernalOpenHandle(CKernalDriver* pcDriver, uint16 uiUnit, uint8 uiOwner, uint32* puiHandle);
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The handle table's entry for uiHandle (KERNAL_FIRST_DEVICE_HANDLE on),
@@ -43,11 +47,11 @@ static SKernalHandle* KernalGetHandle(uint16 uiHandle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The driver and unit of uiHandle if the running process has it open,
-// NULL if not.
+// The driver and unit of uiHandle if uiOwner (the running process, or
+// KERNAL_DRIVER_KERNAL_OWNER) has it open, NULL if not.
 //
 //////////////////////////////////////////////////////////////////////////
-static CKernalDriver* KernalHandleDriver(uint16 uiHandle, uint16* puiUnit)
+static CKernalDriver* KernalOwnedDriver(uint16 uiHandle, uint8 uiOwner, uint16* puiUnit)
 {
 	SKernalHandle*	psHandle;
 
@@ -56,12 +60,18 @@ static CKernalDriver* KernalHandleDriver(uint16 uiHandle, uint16* puiUnit)
 	{
 		return NULL;
 	}
-	if ((psHandle->uiProcess == 0) || (psHandle->uiProcess != KernalCurrentProcess()))
+	if ((psHandle->uiProcess == 0) || (psHandle->uiProcess != uiOwner))
 	{
 		return NULL;
 	}
 	*puiUnit = psHandle->uiUnit;
 	return KernalGetDriver(psHandle->uiSlot);
+}
+
+
+static CKernalDriver* KernalHandleDriver(uint16 uiHandle, uint16* puiUnit)
+{
+	return KernalOwnedDriver(uiHandle, KernalCurrentProcess(), puiUnit);
 }
 
 
@@ -118,19 +128,31 @@ static uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalDeviceOpenCall(uint32 uiManufacturer, uint32 uiName, uint16 uiIndex, uint16 uiUnit, uint32* puiHandle)
 {
-	char			szManufacturer[KERNAL_DEVICE_NAME_LENGTH];
-	char			szName[KERNAL_DEVICE_NAME_LENGTH];
-	CKernalDriver*	pcDriver;
-	SKernalHandle*	psHandle;
-	uint16			uiHandle;
-	uint16			uiResult;
+	char	szManufacturer[KERNAL_DEVICE_NAME_LENGTH];
+	char	szName[KERNAL_DEVICE_NAME_LENGTH];
 
 	*puiHandle = 0;
 	if (!KernalUserString(uiManufacturer, szManufacturer, KERNAL_DEVICE_NAME_LENGTH) || !KernalUserString(uiName, szName, KERNAL_DEVICE_NAME_LENGTH))
 	{
 		return KERNAL_DEVICE_BAD_ARGUMENT;
 	}
-	pcDriver = KernalFindDriver(szManufacturer, szName, uiIndex);
+	return KernalOpenHandle(KernalFindDriver(szManufacturer, szName, uiIndex), uiUnit, KernalCurrentProcess(), puiHandle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A handle on pcDriver's uiUnit for uiOwner, the driver's unit opened
+// (it can refuse).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalOpenHandle(CKernalDriver* pcDriver, uint16 uiUnit, uint8 uiOwner, uint32* puiHandle)
+{
+	SKernalHandle*	psHandle;
+	uint16			uiHandle;
+	uint16			uiResult;
+
+	*puiHandle = 0;
 	if (!pcDriver)
 	{
 		return KERNAL_DEVICE_NOT_FOUND;
@@ -148,14 +170,14 @@ static uint16 KernalDeviceOpenCall(uint32 uiManufacturer, uint32 uiName, uint16 
 	}
 
 	KernalTakeGates(KERNAL_GATE(pcDriver->GetSlot()));
-	uiResult = pcDriver->Open(uiUnit, KernalCurrentProcess());
+	uiResult = pcDriver->Open(uiUnit, uiOwner);
 	KernalLeaveGates(KERNAL_GATE(pcDriver->GetSlot()));
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
 		return uiResult;
 	}
 	psHandle = &gasKernalHandles[uiHandle];
-	psHandle->uiProcess = KernalCurrentProcess();
+	psHandle->uiProcess = uiOwner;
 	psHandle->uiSlot = (uint8)pcDriver->GetSlot();
 	psHandle->uiUnit = uiUnit;
 	*puiHandle = (uint32)uiHandle + KERNAL_FIRST_DEVICE_HANDLE;
@@ -169,7 +191,7 @@ static uint16 KernalDeviceOpenCall(uint32 uiManufacturer, uint32 uiName, uint16 
 // handle on it.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalDeviceCloseCall(uint16 uiHandle)
+static uint16 KernalCloseHandle(uint16 uiHandle, uint8 uiOwner)
 {
 	CKernalDriver*	pcDriver;
 	uint16			uiUnit;
@@ -178,7 +200,7 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 	uint8			uiSlot;
 	uint16			i;
 
-	pcDriver = KernalHandleDriver(uiHandle, &uiUnit);
+	pcDriver = KernalOwnedDriver(uiHandle, uiOwner, &uiUnit);
 	if (!pcDriver)
 	{
 		return KERNAL_DEVICE_BAD_HANDLE;
@@ -199,6 +221,12 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 	pcDriver->Close(uiUnit, uiProcess);
 	KernalLeaveGates(KERNAL_GATE(uiSlot));
 	return KERNAL_DEVICE_SUCCESS;
+}
+
+
+static uint16 KernalDeviceCloseCall(uint16 uiHandle)
+{
+	return KernalCloseHandle(uiHandle, KernalCurrentProcess());
 }
 
 
@@ -424,3 +452,66 @@ void KernalCloseHandles(uint8 uiProcess)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Coprocessor uiUnit of the uiBoard'th Coprocessor Board opened for the
+// kernal or a driver (KERNAL_DRIVER_KERNAL_OWNER): its handle in
+// *puiHandle.  KERNAL_DEVICE_IN_USE if a program has it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCoprocessorOpen(uint16 uiBoard, uint16 uiUnit, uint16* puiHandle)
+{
+	uint32	uiHandle;
+	uint16	uiResult;
+
+	uiResult = KernalOpenHandle(KernalFindDriver(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, uiBoard), uiUnit, KERNAL_DRIVER_KERNAL_OWNER, &uiHandle);
+	*puiHandle = (uint16)uiHandle;
+	return uiResult;
+}
+
+
+uint16 KernalCoprocessorControl(uint16 uiHandle, uint16 uiCode, uint32 uiValue, uint32* puiResult)
+{
+	CKernalDriver*	pcDriver;
+	uint16			uiUnit;
+	uint32			uiResult;
+	uint16			uiReturn;
+
+	pcDriver = KernalOwnedDriver(uiHandle, KERNAL_DRIVER_KERNAL_OWNER, &uiUnit);
+	if (!pcDriver)
+	{
+		return KERNAL_DEVICE_BAD_HANDLE;
+	}
+	uiResult = 0;
+	KernalTakeGates(KERNAL_GATE(pcDriver->GetSlot()));
+	uiReturn = pcDriver->Control(uiUnit, uiCode, uiValue, puiResult ? puiResult : &uiResult);
+	KernalLeaveGates(KERNAL_GATE(pcDriver->GetSlot()));
+	return uiReturn;
+}
+
+
+uint16 KernalCoprocessorWait(uint16 uiHandle, uint16 uiTicks)
+{
+	CKernalDriver*	pcDriver;
+	uint16			uiUnit;
+	uint16			uiResult;
+
+	pcDriver = KernalOwnedDriver(uiHandle, KERNAL_DRIVER_KERNAL_OWNER, &uiUnit);
+	if (!pcDriver)
+	{
+		return KERNAL_DEVICE_BAD_HANDLE;
+	}
+	KernalTakeGates(KERNAL_GATE(pcDriver->GetSlot()));
+	uiResult = pcDriver->Wait(uiUnit, 0, uiTicks);
+	KernalLeaveGates(KERNAL_GATE(pcDriver->GetSlot()));
+	return uiResult;
+}
+
+
+uint16 KernalCoprocessorClose(uint16 uiHandle)
+{
+	return KernalCloseHandle(uiHandle, KERNAL_DRIVER_KERNAL_OWNER);
+}
+

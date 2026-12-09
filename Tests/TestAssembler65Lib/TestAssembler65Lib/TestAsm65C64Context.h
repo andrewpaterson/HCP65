@@ -1,11 +1,14 @@
 #ifndef __TEST_ASM65C64_CONTEXT_H__
 #define __TEST_ASM65C64_CONTEXT_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "BaseLib/Chars.h"
 #include "MicroprocessorLib/Fast65C64.h"
-#include "Assembler65Lib/Asm65C64Assembler.h"
-#include "Assembler65Lib/Asm65Linker.h"
 #include "Assembler65Lib/Asm65Memory.h"
+
+
+class CChars;
+class CAsm65Object;
+class CAsm65Output;
+class CAsm65C64Assembler;
 
 
 //An assembled program running from reset.

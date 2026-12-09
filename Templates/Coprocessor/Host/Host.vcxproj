@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- host.exe, the template's host program: it loads squares.cop into coprocessor 0 and gives it a job.  It references
+       Squares so a workspace builds squares.cop first.  Built by HCP65-IDE's HCP65C816 configurations, not by Visual
+       Studio; its units are in link order. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}</ProjectGuid>
+    <RootNamespace>Host</RootNamespace>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <NMakeIncludeSearchPath>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
+    <HCP65Compile>
+      <MathTables>false</MathTables>
+    </HCP65Compile>
+    <HCP65Link>
+      <Executable>host.exe</Executable>
+      <Entry>UserStart</Entry>
+      <Limit>0x200000</Limit>
+      <Symbols>UserHeapSize=0x20000</Symbols>
+    </HCP65Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm" />
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm" />
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserDevices.cpp" />
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserCoprocessor.cpp" />
+    <ClCompile Include="Host.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\Libraries\UserLib\HCP65User.h" />
+    <ClInclude Include="..\..\..\Libraries\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\SquaresJob.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Squares\Squares.vcxproj">
+      <Project>{6C2F8D4B-3E75-4A1A-9B4C-72D3FAE58021}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
