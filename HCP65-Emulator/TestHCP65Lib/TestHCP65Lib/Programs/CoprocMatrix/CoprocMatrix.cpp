@@ -73,11 +73,13 @@ bool CoprocMatrixCheck(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A multiply split across the four: A, B and its band of rows written to
-// each, all started, then each finished and its band read into C.
+// each, all started, then each finished and its band read into C
+// through the pointer the program left (pC, a TCoprocPointer).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CoprocMatrixMultiply(void)
 {
+	TCoprocPointer<int32>	pC;
 	uint16	auiRows[2];
 	uint32	uiBand;
 	uint16	i;
@@ -105,9 +107,13 @@ uint16 CoprocMatrixMultiply(void)
 		{
 			return 3;
 		}
-		if (gacCoprocMatrix[i].ReadJob(offsetof(SCoprocTestJob, aiC) + i * uiBand * sizeof(int32), &gaiCoprocMatrixC[i * uiBand], uiBand * sizeof(int32)) != KERNAL_DEVICE_SUCCESS)
+		if (gacCoprocMatrix[i].ReadJob(offsetof(SCoprocTestJob, pC), &pC, sizeof(pC)) != KERNAL_DEVICE_SUCCESS)
 		{
 			return 4;
+		}
+		if (gacCoprocMatrix[i].Read(pC.GetAddress(i * uiBand), &gaiCoprocMatrixC[i * uiBand], uiBand * sizeof(int32)) != KERNAL_DEVICE_SUCCESS)
+		{
+			return 6;
 		}
 	}
 	return CoprocMatrixCheck() ? 0 : 5;

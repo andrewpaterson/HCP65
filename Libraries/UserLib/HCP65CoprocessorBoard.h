@@ -117,6 +117,39 @@ struct SCoprocJobHeader
 #define COPROCESSOR_JOB_TRAPPED			0xFFFF	//uiError: it took an interrupt it has no handler for (uiCode says which).
 
 
+//A pointer into a coprocessor's memory, for a shared header's structs (CoprocessorPlan.txt C6d): on the coprocessor
+//(__HCP65_COPROCESSOR__) a T*, used as one; on the host a coprocessor address, 4 bytes either way so the struct is laid
+//out the same, which only CCoprocessor's Read and Write (and so the driver) take.
+#if defined(__HCP65_COPROCESSOR__)
+template<class T>
+class TCoprocPointer
+{
+protected:
+	T*		mpt;
+
+public:
+	void	Set(T* pt) { mpt = pt; }
+	T*		Get(void) const { return mpt; }
+	T*		operator->(void) const { return mpt; }
+	T&		operator*(void) const { return *mpt; }
+	T&		operator[](int i) const { return mpt[i]; }
+};
+#else
+template<class T>
+class TCoprocPointer
+{
+protected:
+	uint32	muiAddress;
+
+public:
+	void	SetAddress(uint32 uiAddress) { muiAddress = uiAddress; }
+	uint32	GetAddress(void) const { return muiAddress; }
+	uint32	GetAddress(uint32 uiIndex) const { return muiAddress + uiIndex * (uint32)sizeof(T); }
+	bool	IsNull(void) const { return muiAddress == 0; }
+};
+#endif
+
+
 //CCoprocessor's results beyond KernalDevice*'s (KERNAL_DEVICE_*, HCP65User.h).
 #define COPROCESSOR_WRONG_PROGRAM		0x80	//Load: the job block's ID, version or size aren't the ones asked for.
 #define COPROCESSOR_NOT_STARTED			0x81	//Load: it didn't tell it was ready (it exited or trapped starting).

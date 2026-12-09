@@ -66,6 +66,7 @@ int main(void)
 				CoprocJob.uiHeap = (uint32)piCopy;
 				free(piCopy);
 			}
+			CoprocJob.pC.Set(CoprocJob.aiC);
 			guiJobs++;
 			CoprocJob.uiDone = guiJobs;
 			CoprocJob.iInitialised = giInitialised;

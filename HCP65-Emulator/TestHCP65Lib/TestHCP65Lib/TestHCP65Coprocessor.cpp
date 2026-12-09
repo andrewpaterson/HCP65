@@ -654,7 +654,8 @@ static void TestCoprocessorMultiply(CHCP65* pcHCP65, int iCoprocessor, uint32 ui
 //
 // A multiply's results, read through the window: done, the jobs counted,
 // its rows of C as expected, the heap block in the coprocessor's heap,
-// and the program's data loaded.
+// the program's data loaded, and pC (a TCoprocPointer, 4 bytes on both
+// sides) the coprocessor address of aiC.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCoprocessorCheckMultiply(CHCP65* pcHCP65, int iCoprocessor, uint32 uiJob, int iDone, uint16 uiFirstRow, uint16 uiRows, int32* aiExpected, int64 iEnd)
@@ -673,6 +674,7 @@ static void TestCoprocessorCheckMultiply(CHCP65* pcHCP65, int iCoprocessor, uint
 	AssertTrue(uiHeap >= (uint32)iEnd);
 	AssertTrue(uiHeap < 0x0F0000);
 	AssertInt(0x12345678, TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, iInitialised)));
+	AssertInt(uiJob + (uint32)offsetof(SCoprocTestJob, aiC), TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, pC)));
 }
 
 
