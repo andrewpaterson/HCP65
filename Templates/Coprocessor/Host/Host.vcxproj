@@ -47,6 +47,11 @@
       <Symbols>UserHeapSize=0x20000</Symbols>
     </HCP65Link>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|HCP65C816'">
+    <HCP65Compile>
+      <Debug>true</Debug>
+    </HCP65Compile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm" />
     <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm" />
