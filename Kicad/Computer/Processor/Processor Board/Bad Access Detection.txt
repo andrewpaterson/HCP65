@@ -1,3 +1,7 @@
+Status: not started 2026-11-22 — a proposal: nothing of it is on the boards, in the kernal or in the emulator yet
+Next: the Bad Access daughter board (U1-U8) on the Processor Board, the kernal's register 1 checks and the emulator's model
+Waiting on the user: the go-ahead to build the proposal
+
 Bad Access Detection
 ====================
 

@@ -1,3 +1,5 @@
+Status: finished 2026-12-04 — L1-L6, K1-K5, C1-C6, T1-T6 and data watches on physical memory built; kept as the record the code and tests cite
+
 Heap in main memory banks $01-$1F - plan
 =========================================
 

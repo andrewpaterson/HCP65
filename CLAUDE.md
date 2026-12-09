@@ -137,6 +137,12 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   patch`), never by copying files over it: another session may have changed the target since.
 - Before building a step of a shared plan, `git fetch` and read `git log HEAD..origin/<branch>` for the plan's
   files: a session on another machine may have done it.
+- Every plan starts with its status lines, before its title: `Status: <state> <date> — <what is done, or why>`, the
+  state one of in progress, not started, parked, finished, won't do or reference (a record or rulings), then
+  `Next:` and `Waiting on the user:` lines when there are any.  A new plan is written with them, and the commit that
+  builds a step of a plan, or parks or ends it, updates them (a finished plan kept as a record has the Status line
+  only).  `python3 ../CommonLibraries/plans.py` lists every repository's plans from them (the plan of plans; `-all` adds the finished
+  ones).
 - The shared build folders (`../build/*`) can hold binaries linked from another session's half-finished edits.  A
   failure seen only there: build the same sources in a private build folder; if that passes, rebuild the shared one
   clean.  Tests rewrite `Output/` in their project folder: run from a copy of that folder when another session may

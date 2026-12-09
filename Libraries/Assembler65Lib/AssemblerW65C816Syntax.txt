@@ -1,3 +1,5 @@
+Status: reference 2026-10-25 — the W65C816 assembler's syntax as built (CAsmW65C816Assembler), approved with the user's rulings 1-6
+
 W65C816 assembler
 =================
 

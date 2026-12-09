@@ -1,3 +1,5 @@
+Status: finished 2026-11-14 — steps 1-8 renamed and tested; the back end's names (R816_, IR816*, InitFast65816) wait for the compiler's session
+
 W65C816 names
 =============
 

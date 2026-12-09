@@ -1,3 +1,5 @@
+Status: finished 2026-11-26 — steps 1-7 built 2026-11-06, questions 1-5 answered; record the code cites; design page Docs/hcp65/design/interrupts.md
+
 The kernal's IRQ dispatch - plan
 ================================
 
