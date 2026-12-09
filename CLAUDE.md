@@ -100,7 +100,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   can't find CommonLibraries' libraries and test projects.  TestHCP65Lib reads
   `Kicad/Computer`, the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy
   needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|PS2|Shell|Console|Blitter|LCD|Video|NoMainMemory|
-  Exceptions|Large|Print|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
+  Exceptions|Large|Print|Multitask|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).
 
 ## Rules for the code

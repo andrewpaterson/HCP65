@@ -193,7 +193,7 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 // memory (HCP65User.h's KERNAL_SYSTEM_CALL_*).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalCallSystem(uint32 uiAddress)
+KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
 {
 	SKernalSystemCall	sCall;
 	char*				szPath;

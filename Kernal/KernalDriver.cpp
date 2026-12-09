@@ -1,4 +1,5 @@
 #include <string.h>
+#include "KernalScheduler.h"
 #include "KernalInterrupts.h"
 #include "KernalDriver.h"
 
@@ -272,8 +273,10 @@ bool CKernalDriver::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 //////////////////////////////////////////////////////////////////////////
 //
 // Sleeps until IsWaitOver(uiUnit, uiValue), for up to uiTicks:
-// KERNAL_DRIVER_TIMEOUT if it didn't happen.  The board's interrupts come
-// in while it sleeps.
+// KERNAL_DRIVER_TIMEOUT if it didn't happen, or the process was asked to
+// end.  The board's interrupts come in while it sleeps, and other
+// processes run (KernalScheduler.h); it looks again after each interrupt
+// and tick.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalDriver::WaitFor(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
@@ -283,11 +286,11 @@ uint16 CKernalDriver::WaitFor(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
 	uiStart = KernalTicks();
 	while (!IsWaitOver(uiUnit, uiValue))
 	{
-		if ((KernalTicks() - uiStart) > uiTicks)
+		if (((KernalTicks() - uiStart) > uiTicks) || KernalIsEndAsked())
 		{
 			return KERNAL_DRIVER_TIMEOUT;
 		}
-		KernalWaitForInterrupt();
+		KernalSleepForInterrupt();
 	}
 	return KERNAL_DRIVER_SUCCESS;
 }
@@ -390,7 +393,9 @@ void KernalCloseDrivers(uint8 uiProcess)
 	{
 		if (gapcKernalDrivers[uiSlot])
 		{
+			KernalTakeGates(KERNAL_GATE(uiSlot));
 			gapcKernalDrivers[uiSlot]->Close(KERNAL_DRIVER_ALL_UNITS, uiProcess);
+			KernalLeaveGates(KERNAL_GATE(uiSlot));
 		}
 	}
 }

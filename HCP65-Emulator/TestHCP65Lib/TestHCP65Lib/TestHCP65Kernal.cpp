@@ -2856,7 +2856,7 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 // there was none).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -2865,10 +2865,10 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	CHCP65UARTPrinter	cPrinter;
 	int					i;
 
-	AssertTrue(FatPutFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	AssertTrue(FatPutFileOnImage(szImage, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
 	memset(psStatus, 0, sizeof(STestKernalStatus));
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PRINT_MACHINE))
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, szMachine))
 	{
 		cHCP65.Kill();
 		cMainboard.Kill();
@@ -2902,6 +2902,10 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 		cHCP65.Run(TEST_UART_RUN_CYCLES);
 	}
 	cPrinter.Kill();
+	if (puiBank0)
+	{
+		memcpy(puiBank0, cHCP65.GetMPURAM(), TEST_HCP65_BANK0_SIZE);
+	}
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
@@ -2923,6 +2927,101 @@ static void TestKernalReadPrinted(FILE* pfFile, CChars* pszDest)
 	uiRead = fread(ac, 1, sizeof(ac) - 1, pfFile);
 	ac[uiRead] = '\0';
 	pszDest->Set(ac);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bytes of the kernal stack from uiBottom (its canary's first) never
+// written, in bank 0 as a run left it (fill mode's $CC): how near it came
+// to overflowing.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalStackUnused(const uint8* puiBank0, uint32 uiBottom, uint32 uiSize)
+{
+	uint32	i;
+
+	for (i = TEST_HCP65_STACK_CANARY; i < uiSize; i++)
+	{
+		if (puiBank0[uiBottom + i] != HCP65_DEBUG_FILL_BYTE)
+		{
+			break;
+		}
+	}
+	return i - TEST_HCP65_STACK_CANARY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's scheduler (Kernal/MultiprocessingPlan.txt part A):
+// Programs/MultitaskTest, run as \multi.exe, the start up program, starts
+// copies of itself that spin, sleep, leave a child behind and write to
+// the console in the background, and checks what the program calls say
+// of them; it exits with the line of the check that failed (0 if none
+// did), leaving a spinner running, which the kernal ends.  The console's
+// text (the UART's TTL port) has its lines and its shared child's, not
+// the other child's.  TEST_HCP65_VERBOSE: how much of each kernal stack
+// was never used.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalMultitask(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	SDebugProcess		sBreak;
+	FILE*				pfFile;
+	CChars				szText;
+	uint32				uiBreakAddress;
+	uint8*				puiBank0;
+	uint32				uiBottom;
+	int					iProcess;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_MULTI_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_MULTI_PATH, TEST_HCP65_MULTI_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
+		!TestKernalPutTables(TEST_HCP65_MULTI_CARD_IMAGE))
+	{
+		AssertTrue(false);
+		return;
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (!pfFile)
+	{
+		return;
+	}
+	puiBank0 = (uint8*)malloc(TEST_HCP65_BANK0_SIZE);
+	memset(puiBank0, 0, TEST_HCP65_BANK0_SIZE);
+	TestKernalBootPrint(psKernal, TEST_HCP65_MULTI_PATH " 0\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_MULTI_MACHINE, puiBank0);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+	szText.Init();
+	TestKernalReadPrinted(pfFile, &szText);
+	AssertString(TEST_HCP65_MULTI_TEXT, szText.Text());
+	szText.Kill();
+	fclose(pfFile);
+
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("kernal stack unused: main %u, file %u", (unsigned int)TestKernalStackUnused(puiBank0, TEST_HCP65_MAIN_STACK, TEST_HCP65_MAIN_STACK_SIZE),
+			   (unsigned int)TestKernalStackUnused(puiBank0, TEST_HCP65_FILE_STACK, TEST_HCP65_FILE_STACK_SIZE));
+		uiBottom = TEST_HCP65_MAIN_STACK;
+		for (iProcess = 0xFF; iProcess >= 0xF2; iProcess--)
+		{
+			if (iProcess != TEST_HCP65_COPIER_PROCESS)
+			{
+				uiBottom -= TEST_HCP65_STACK_SIZE;
+				printf(", $%02X %u", iProcess, (unsigned int)TestKernalStackUnused(puiBank0, uiBottom, TEST_HCP65_STACK_SIZE));
+			}
+		}
+		printf("\n");
+		fflush(stdout);
+	}
+	free(puiBank0);
 }
 
 
@@ -4021,6 +4120,10 @@ void TestHCP65Kernal(void)
 		if (TestKernalRuns("Print"))
 		{
 			TestHCP65KernalPrint(&sKernal);
+		}
+		if (TestKernalRuns("Multitask"))
+		{
+			TestHCP65KernalMultitask(&sKernal);
 		}
 		if (TestKernalRuns("Files"))
 		{

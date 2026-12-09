@@ -65,9 +65,13 @@ public:
 	uint16	Read(uint32 uiUserAddress, uint32 uiLength, uint32* puiDone);
 	uint16	Write(uint32 uiUserAddress, uint32 uiLength, uint32* puiDone);
 	uint16	Control(uint16 uiCode, uint32 uiValue, uint32* puiResult);
-	uint16	Wait(uint32 uiValue, uint16 uiTicks);
+	uint16	Wait(uint32 uiValue, bool* pbSleep);
 
 	bool	IsVideo(void);
+	uint32	Enter(void);
+	void	Leave(uint32 uiGates);
+	uint32	InputGate(void);
+	uint16	WaitInput(uint16 uiTicks);
 	void	SetGraphics(bool bGraphics);
 	void	SetCopyToUART(bool bCopy);
 	void	Finish(void);

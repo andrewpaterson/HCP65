@@ -1,0 +1,1008 @@
+#include <string.h>
+#include "Kernal.h"
+#include "KernalDevices.h"
+#include "KernalInterrupts.h"
+#include "KernalCopier.h"
+#include "KernalProcess.h"
+#include "KernalScheduler.h"
+
+
+//What sleeps a process (SKernalProcessEntry's uiWake).
+#define KERNAL_WAKE_INTERRUPT		0x01		//An interrupt handled or a tick.
+#define KERNAL_WAKE_EVENT			0x02		//KernalEvent.
+#define KERNAL_WAKE_DEADLINE		0x04		//uiDeadline ticks after uiWakeTicks.
+
+#define KERNAL_KERNAL_INDEX			KERNAL_NUM_PROCESS_PAGES	//The kernal's main's entry, after the pages'.
+#define KERNAL_NUM_ENTRIES			(KERNAL_NUM_PROCESS_PAGES + 1)
+#define KERNAL_NO_PROCESS			0xFF		//Not a process here (process $FF is, in a process ID).
+
+//The frame KernalSwitch pulls from a new process's kernal stack: D (2), B, P, then RTL's address less one (3).
+#define KERNAL_NEW_FRAME_SIZE		7
+#define KERNAL_NEW_STATUS			0x04		//16 bit registers, interrupts disabled.
+
+static const uint8	gauiKernalStackCanary[KERNAL_CANARY_SIZE] = { 0x5A, 0xA5, 0x3C, 0xC3, 0x69, 0x96, 0xF0, 0x0F };
+
+
+struct SKernalProcessEntry
+{
+	SKernalCallState	sState;				//Its call's state while another runs.
+	uint32				uiWakeInterrupts;	//guiKernalInterrupts when it went to sleep.
+	uint32				uiWakeTicks;		//guiKernalTicks then.
+	uint32				uiWakeEvents;		//guiKernalEvents then.
+	uint32				uiDeadline;			//Ticks from uiWakeTicks, with KERNAL_WAKE_DEADLINE.
+	uint16				uiS;				//Its kernal stack pointer while another runs.
+	uint16				uiResult;			//KERNAL_PROCESS_EXITED or why it ended, once ended.
+	uint16				uiExitCode;
+	uint8				uiState;			//KERNAL_PROCESS_STATE_FREE, _RUNNABLE, _SLEEPING, _ENDED.
+	uint8				uiFlags;			//KERNAL_PROCESS_BACKGROUND, _SHARE, _END_ASKED.
+	uint8				uiParent;			//The process that ran or started it, KERNAL_KERNAL_CONTEXT for the kernal.
+	uint8				uiForegroundTo;		//Who has the foreground back when it ends with it.
+	uint8				uiWake;				//KERNAL_WAKE_* while it sleeps.
+};
+
+
+uint16								guiKernalSwitchFrom;
+uint16								guiKernalSwitchTo;
+uint16								guiKernalFileStackFrom;
+static void							(*gfKernalFileJob)(void);
+static bool							gbKernalOnFileStack;
+static const char*					gszKernalLoadPath;		//KernalLoadJob's arguments and result.
+static uint16						guiKernalLoadArgument;
+static uint8						guiKernalLoadProcess;
+static SKernalCallState*			gpsKernalLoadState;
+static uint16						guiKernalLoadResult;
+uint16								guiKernalSliceStart;
+static SKernalProcessEntry			gasKernalProcesses[KERNAL_NUM_ENTRIES];
+static SKernalProcessEntry*			gpsKernalPrevious;		//The entry KernalSwitch left, whose uiS the one it entered keeps.
+static volatile uint32				guiKernalEvents;
+static uint8						guiKernalRunning;		//The process running, KERNAL_KERNAL_CONTEXT for the kernal's main.
+static uint8						guiKernalForeground;	//The process with the console's foreground.
+static bool							gbKernalSchedulerRunning;
+static uint8						gauiKernalGateHolders[KERNAL_NUM_GATES];
+static uint8						gauiKernalGateDepths[KERNAL_NUM_GATES];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table's entry for uiProcess (a process ID, or the kernal's main).
+//
+//////////////////////////////////////////////////////////////////////////
+static SKernalProcessEntry* KernalEntry(uint8 uiProcess)
+{
+	if (uiProcess == KERNAL_KERNAL_CONTEXT)
+	{
+		return &gasKernalProcesses[KERNAL_KERNAL_INDEX];
+	}
+	return &gasKernalProcesses[uiProcess - KERNAL_PROCESS_BASE_ID];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The process (or kernal) ID of table entry uiIndex.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalEntryID(uint8 uiIndex)
+{
+	return (uiIndex == KERNAL_KERNAL_INDEX) ? KERNAL_KERNAL_CONTEXT : (uint8)(KERNAL_PROCESS_BASE_ID + uiIndex);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether uiProcess is an ID a process may have: $FF to $F2 but the
+// copier's.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsProcessID(uint8 uiProcess)
+{
+	return (uiProcess >= KERNAL_PROCESS_BASE_ID + 2) && (uiProcess != KERNAL_COPIER_PROCESS_ID);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether uiProcess is a process that hasn't ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsLive(uint8 uiProcess)
+{
+	uint8	uiState;
+
+	if (!KernalIsProcessID(uiProcess))
+	{
+		return false;
+	}
+	uiState = KernalEntry(uiProcess)->uiState;
+	return (uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (uiState == KERNAL_PROCESS_STATE_SLEEPING);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bottom of table entry uiIndex's kernal stack, where its canary is
+// (KERNAL_PROCESS_STACKS_TOP: the processes' are counted down from $FF's,
+// skipping the copier's ID).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8* KernalStackBottom(uint8 uiIndex)
+{
+	uint8	uiProcess;
+	uint8	uiBelow;
+
+	if (uiIndex == KERNAL_KERNAL_INDEX)
+	{
+		return (uint8*)(KERNAL_STACK_TOP + 1 - KERNAL_MAIN_STACK_SIZE);
+	}
+	uiProcess = KernalEntryID(uiIndex);
+	uiBelow = (uint8)(KERNAL_FIRST_PROCESS_ID - uiProcess);
+	if (uiProcess < KERNAL_COPIER_PROCESS_ID)
+	{
+		uiBelow--;
+	}
+	return (uint8*)(KERNAL_PROCESS_STACKS_TOP + 1 - (uint32)(uiBelow + 1) * KERNAL_PROCESS_STACK_SIZE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts the scheduler: the kernal's main is the context running, and
+// every kernal stack gets its canary.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalInitScheduler(void)
+{
+	uint8	i;
+
+	memset(gasKernalProcesses, 0, sizeof(gasKernalProcesses));
+	for (i = 0; i < KERNAL_NUM_ENTRIES; i++)
+	{
+		if ((i == KERNAL_KERNAL_INDEX) || KernalIsProcessID(KernalEntryID(i)))
+		{
+			memcpy(KernalStackBottom(i), gauiKernalStackCanary, KERNAL_CANARY_SIZE);
+		}
+		gasKernalProcesses[i].uiParent = KERNAL_KERNAL_CONTEXT;
+	}
+	gasKernalProcesses[KERNAL_KERNAL_INDEX].uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+	memcpy((uint8*)KERNAL_FILE_STACK_BOTTOM, gauiKernalStackCanary, KERNAL_CANARY_SIZE);
+	gbKernalOnFileStack = false;
+	memset(gauiKernalGateDepths, 0, sizeof(gauiKernalGateDepths));
+	guiKernalRunning = KERNAL_KERNAL_CONTEXT;
+	guiKernalForeground = KERNAL_KERNAL_CONTEXT;
+	guiKernalSliceStart = (uint16)guiKernalTicks;
+	gbKernalSchedulerRunning = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalIsSchedulerRunning(void)
+{
+	return gbKernalSchedulerRunning;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kernal stack has grown past its room: nothing can be trusted now.
+// The status says so and the processor stops taking anything.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalStackOverflowed(uint8 uiProcess)
+{
+	KernalInterruptsOff();
+	gsKernalStatus.uiState = KERNAL_STATE_KERNAL_STACK;
+	gsKernalStatus.uiBootResult = uiProcess;
+	for (;;)
+	{
+		KernalWaitForInterrupt();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether table entry psEntry can run now.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsReady(SKernalProcessEntry* psEntry)
+{
+	if (psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE)
+	{
+		return true;
+	}
+	if (psEntry->uiState != KERNAL_PROCESS_STATE_SLEEPING)
+	{
+		return false;
+	}
+	if (psEntry->uiFlags & KERNAL_PROCESS_END_ASKED)
+	{
+		return true;
+	}
+	if ((psEntry->uiWake & KERNAL_WAKE_INTERRUPT) &&
+		((psEntry->uiWakeInterrupts != guiKernalInterrupts) || (psEntry->uiWakeTicks != guiKernalTicks)))
+	{
+		return true;
+	}
+	if ((psEntry->uiWake & KERNAL_WAKE_EVENT) && (psEntry->uiWakeEvents != guiKernalEvents))
+	{
+		return true;
+	}
+	if ((psEntry->uiWake & KERNAL_WAKE_DEADLINE) && (guiKernalTicks - psEntry->uiWakeTicks >= psEntry->uiDeadline))
+	{
+		return true;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next entry that can run after the running one, round the table,
+// the running one last; KERNAL_NUM_ENTRIES if none can.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalPickNext(void)
+{
+	uint8	uiRunning;
+	uint8	uiIndex;
+	uint8	i;
+
+	uiRunning = (guiKernalRunning == KERNAL_KERNAL_CONTEXT) ? KERNAL_KERNAL_INDEX : (uint8)(guiKernalRunning - KERNAL_PROCESS_BASE_ID);
+	for (i = 1; i <= KERNAL_NUM_ENTRIES; i++)
+	{
+		uiIndex = (uint8)(uiRunning + i);
+		if (uiIndex >= KERNAL_NUM_ENTRIES)
+		{
+			uiIndex = (uint8)(uiIndex - KERNAL_NUM_ENTRIES);
+		}
+		if (KernalIsReady(&gasKernalProcesses[uiIndex]))
+		{
+			return uiIndex;
+		}
+	}
+	return KERNAL_NUM_ENTRIES;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves the running process for table entry uiIndex, which then runs:
+// returns when something switches back to this one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalSwitchTo(uint8 uiIndex)
+{
+	SKernalProcessEntry*	psFrom;
+	SKernalProcessEntry*	psTo;
+	uint8					uiTo;
+
+	uiTo = KernalEntryID(uiIndex);
+	psFrom = KernalEntry(guiKernalRunning);
+	psTo = &gasKernalProcesses[uiIndex];
+	if (memcmp(KernalStackBottom((guiKernalRunning == KERNAL_KERNAL_CONTEXT) ? KERNAL_KERNAL_INDEX : (uint8)(guiKernalRunning - KERNAL_PROCESS_BASE_ID)),
+			   gauiKernalStackCanary, KERNAL_CANARY_SIZE) != 0)
+	{
+		KernalStackOverflowed(guiKernalRunning);
+	}
+
+	KernalSaveCallState(&psFrom->sState);
+	KernalLoadCallState(&psTo->sState, uiTo);
+	psTo->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+	gpsKernalPrevious = psFrom;
+	guiKernalRunning = uiTo;
+	guiKernalSwitchTo = psTo->uiS;
+	guiKernalSliceStart = (uint16)guiKernalTicks;
+	KernalSwitch();
+
+	//Back in this process, switched to by another: it keeps where it left its stack.
+	gpsKernalPrevious->uiS = guiKernalSwitchFrom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs whatever can run, the running process included once it can: waits
+// for an interrupt while nothing can.  The running process's state says
+// what it waits for.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalSchedule(void)
+{
+	SKernalProcessEntry*	psRunning;
+	uint8					uiIndex;
+
+	psRunning = KernalEntry(guiKernalRunning);
+	for (;;)
+	{
+		uiIndex = KernalPickNext();
+		if (uiIndex < KERNAL_NUM_ENTRIES)
+		{
+			if (&gasKernalProcesses[uiIndex] == psRunning)
+			{
+				psRunning->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+				return;
+			}
+			KernalSwitchTo(uiIndex);
+			return;
+		}
+		KernalWaitForInterrupt();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs fJob on the file stack (KERNAL_FILE_STACK_TOP), one stack all the
+// processes' calls share for work that never sleeps: the file system's
+// and the loader's, the deepest the kernal does, so the processes' own
+// kernal stacks need room only for the calls that sleep.  A job that
+// sleeps halts the kernal (KERNAL_STATE_FILE_STACK_SLEEP).  Already on it,
+// fJob just runs.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalOnFileStack(void (*fJob)(void))
+{
+	if (gbKernalOnFileStack)
+	{
+		fJob();
+		return;
+	}
+	gfKernalFileJob = fJob;
+	gbKernalOnFileStack = true;
+	KernalRunOnFileStack();
+	gbKernalOnFileStack = false;
+	if (memcmp((uint8*)KERNAL_FILE_STACK_BOTTOM, gauiKernalStackCanary, KERNAL_CANARY_SIZE) != 0)
+	{
+		KernalStackOverflowed(KERNAL_FILE_STACK_OWNER);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalOnFileStack's job, on the file stack (Start.asm's
+// KernalRunOnFileStack calls it).
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" void KernalFileStackMain(void)
+{
+	gfKernalFileJob();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalLoadProcess on the file stack, for KernalCreateProcess.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalLoadJob(void)
+{
+	guiKernalLoadResult = KernalLoadProcess(gszKernalLoadPath, guiKernalLoadArgument, guiKernalLoadProcess, gpsKernalLoadState);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps the running process (or the kernal's main) for uiWake.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalSleepFor(uint8 uiWake, uint32 uiDeadline)
+{
+	SKernalProcessEntry*	psRunning;
+
+	//Another process's call would use the file stack under this one's (KernalOnFileStack).
+	if (gbKernalOnFileStack)
+	{
+		KernalInterruptsOff();
+		gsKernalStatus.uiState = KERNAL_STATE_FILE_STACK_SLEEP;
+		gsKernalStatus.uiBootResult = guiKernalRunning;
+		for (;;)
+		{
+			KernalWaitForInterrupt();
+		}
+	}
+
+	psRunning = KernalEntry(guiKernalRunning);
+	psRunning->uiState = KERNAL_PROCESS_STATE_SLEEPING;
+	psRunning->uiWake = uiWake;
+	psRunning->uiWakeInterrupts = guiKernalInterrupts;
+	psRunning->uiWakeTicks = guiKernalTicks;
+	psRunning->uiWakeEvents = guiKernalEvents;
+	psRunning->uiDeadline = uiDeadline;
+	KernalSchedule();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps until an interrupt is handled or the timer ticks: what
+// KernalWaitForInterrupt was in a wait's loop, which then looks again.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalSleepForInterrupt(void)
+{
+	if (!gbKernalSchedulerRunning)
+	{
+		KernalWaitForInterrupt();
+		return;
+	}
+	KernalSleepFor(KERNAL_WAKE_INTERRUPT, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps until a kernal event (KernalEvent), or the process is asked to
+// end.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalSleepForEvent(void)
+{
+	if (!gbKernalSchedulerRunning)
+	{
+		KernalWaitForInterrupt();
+		return;
+	}
+	KernalSleepFor(KERNAL_WAKE_EVENT, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps until a kernal event (KernalEvent), for up to uiTicks of the
+// timer, or until the process is asked to end.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalSleepForEventOrTicks(uint32 uiTicks)
+{
+	if (!gbKernalSchedulerRunning)
+	{
+		KernalWaitForInterrupt();
+		return;
+	}
+	KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps for uiTicks of the timer.  False if the process was asked to end
+// first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalSleepTicks(uint32 uiTicks)
+{
+	uint32	uiStart;
+
+	uiStart = guiKernalTicks;
+	while (guiKernalTicks - uiStart < uiTicks)
+	{
+		if (KernalIsEndAsked())
+		{
+			return false;
+		}
+		if (!gbKernalSchedulerRunning)
+		{
+			KernalWaitForInterrupt();
+			continue;
+		}
+		KernalSleepFor(KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something a sleeper for events may be waiting for has happened.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalEvent(void)
+{
+	guiKernalEvents++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the running process has been asked to end: its waits give up.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalIsEndAsked(void)
+{
+	if (guiKernalRunning == KERNAL_KERNAL_CONTEXT)
+	{
+		return false;
+	}
+	return (KernalEntry(guiKernalRunning)->uiFlags & KERNAL_PROCESS_END_ASKED) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From Start.asm's NMI handler (when the running process's turn is over)
+// and IRQ handler, with the processor in user mode: switches to another
+// process if the turn is over, or an interrupt has woken the foreground
+// process.  Never while the copier runs.  A process that has been asked
+// to end ends instead of going back to user mode (gsKernalCall.uiExit).
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" void KernalPreemptCheck(void)
+{
+	SKernalProcessEntry*	psRunning;
+	SKernalProcessEntry*	psForeground;
+	uint8					uiIndex;
+	bool					bBoost;
+
+	if (!gbKernalSchedulerRunning || (guiKernalRunning == KERNAL_KERNAL_CONTEXT) || gbKernalCopierRunning)
+	{
+		return;
+	}
+	psRunning = KernalEntry(guiKernalRunning);
+	bBoost = false;
+	if ((guiKernalForeground != guiKernalRunning) && KernalIsLive(guiKernalForeground))
+	{
+		psForeground = KernalEntry(guiKernalForeground);
+		bBoost = (psForeground->uiState == KERNAL_PROCESS_STATE_SLEEPING) && (psForeground->uiWake & KERNAL_WAKE_INTERRUPT) &&
+				 (psForeground->uiWakeInterrupts != guiKernalInterrupts);
+	}
+	if (bBoost)
+	{
+		psRunning->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+		KernalSwitchTo((uint8)(guiKernalForeground - KERNAL_PROCESS_BASE_ID));
+	}
+	else if ((uint16)((uint16)guiKernalTicks - guiKernalSliceStart) >= KERNAL_SLICE_TICKS)
+	{
+		uiIndex = KernalPickNext();
+		if ((uiIndex < KERNAL_NUM_ENTRIES) && (&gasKernalProcesses[uiIndex] != psRunning))
+		{
+			psRunning->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+			KernalSwitchTo(uiIndex);
+		}
+		else
+		{
+			guiKernalSliceStart = (uint16)guiKernalTicks;
+		}
+	}
+
+	if (KernalIsEndAsked())
+	{
+		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		gsKernalCall.uiExitCode = KERNAL_ENDED_EXIT_CODE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives the process's ending (its debug report, its screen, handles,
+// files, boards and banks) and its result to whoever waits for it, and
+// hands on the foreground and its children.  Then it never runs again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
+{
+	SKernalProcessEntry*	psRunning;
+	uint8					uiProcess;
+	uint8					i;
+
+	uiProcess = guiKernalRunning;
+	psRunning = KernalEntry(uiProcess);
+	KernalFreeProcessResources(uiProcess, uiExitCode);
+	for (i = 0; i < KERNAL_NUM_GATES; i++)
+	{
+		if ((gauiKernalGateDepths[i] > 0) && (gauiKernalGateHolders[i] == uiProcess))
+		{
+			gauiKernalGateDepths[i] = 0;
+		}
+	}
+
+	//The foreground goes back to who gave it, or else to the start up program (or the kernal).  Children are orphans
+	//(MultiprocessingPlan.txt A6): no one is left to take their results, so the kernal frees an ended one now and a
+	//running one as it ends; until then they run on, the kernal's.
+	if (guiKernalForeground == uiProcess)
+	{
+		if (KernalIsLive(psRunning->uiForegroundTo))
+		{
+			guiKernalForeground = psRunning->uiForegroundTo;
+		}
+		else
+		{
+			guiKernalForeground = (KernalIsLive(KERNAL_FIRST_PROCESS_ID) && (uiProcess != KERNAL_FIRST_PROCESS_ID)) ? KERNAL_FIRST_PROCESS_ID : KERNAL_KERNAL_CONTEXT;
+		}
+	}
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiParent == uiProcess))
+		{
+			gasKernalProcesses[i].uiParent = KERNAL_KERNAL_CONTEXT;
+			gasKernalProcesses[i].uiFlags |= KERNAL_PROCESS_ORPHAN;
+			if (gasKernalProcesses[i].uiState == KERNAL_PROCESS_STATE_ENDED)
+			{
+				gasKernalProcesses[i].uiState = KERNAL_PROCESS_STATE_FREE;
+			}
+		}
+	}
+
+	psRunning->uiResult = uiResult;
+	psRunning->uiExitCode = uiExitCode;
+	psRunning->uiState = (psRunning->uiFlags & KERNAL_PROCESS_ORPHAN) ? KERNAL_PROCESS_STATE_FREE : KERNAL_PROCESS_STATE_ENDED;
+	KernalEvent();
+	for (;;)
+	{
+		KernalSchedule();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a new process's kernal stack starts (KernalProcessEntry, from
+// KernalSwitch): it runs in user mode until it exits (or is ended), then
+// ends.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" void KernalProcessMain(void)
+{
+	gpsKernalPrevious->uiS = guiKernalSwitchFrom;
+
+	if (!KernalIsEndAsked())
+	{
+		KernalEnterUser();
+	}
+	else
+	{
+		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		gsKernalCall.uiExitCode = KERNAL_ENDED_EXIT_CODE;
+	}
+	KernalProcessEnded(gsKernalCall.uiExit, gsKernalCall.uiExitCode);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Loads szPath as a new process, a child of the one running, ready to
+// run: it runs when the scheduler next picks it.  Unless uiFlags has
+// KERNAL_PROCESS_BACKGROUND it takes the foreground if its parent has it.
+// The highest free ID is given, as before there was a scheduler: the
+// start up program is $FF and the first it runs $FE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8*					puiStack;
+	uint32					uiEntry;
+	uint16					uiResult;
+	uint8					uiProcess;
+
+	for (uiProcess = KERNAL_FIRST_PROCESS_ID; uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
+	{
+		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState == KERNAL_PROCESS_STATE_FREE))
+		{
+			break;
+		}
+	}
+	if (uiProcess < KERNAL_PROCESS_BASE_ID + 2)
+	{
+		return KERNAL_PROCESS_NO_PROCESS;
+	}
+
+	psEntry = KernalEntry(uiProcess);
+	memset(psEntry, 0, sizeof(SKernalProcessEntry));
+	gszKernalLoadPath = szPath;
+	guiKernalLoadArgument = uiArgument;
+	guiKernalLoadProcess = uiProcess;
+	gpsKernalLoadState = &psEntry->sState;
+	KernalOnFileStack(KernalLoadJob);
+	uiResult = guiKernalLoadResult;
+	if (uiResult != KERNAL_PROCESS_NONE)
+	{
+		return uiResult;
+	}
+
+	//KernalSwitch's frame, so that it "returns" to KernalProcessEntry: D, B (the entry's bank), P, the entry less one.
+	uiEntry = (uint32)&KernalProcessEntry - 1;
+	puiStack = KernalStackBottom((uint8)(uiProcess - KERNAL_PROCESS_BASE_ID)) + KERNAL_PROCESS_STACK_SIZE - KERNAL_NEW_FRAME_SIZE;
+	puiStack[0] = 0;
+	puiStack[1] = 0;
+	puiStack[2] = (uint8)(uiEntry >> 16);
+	puiStack[3] = KERNAL_NEW_STATUS;
+	puiStack[4] = (uint8)uiEntry;
+	puiStack[5] = (uint8)(uiEntry >> 8);
+	puiStack[6] = (uint8)(uiEntry >> 16);
+	psEntry->uiS = (uint16)((uint32)puiStack - 1);
+
+	psEntry->uiParent = guiKernalRunning;
+	psEntry->uiFlags = (uint8)(uiFlags & (KERNAL_PROCESS_BACKGROUND | KERNAL_PROCESS_SHARE));
+	psEntry->uiForegroundTo = guiKernalRunning;
+	psEntry->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+	if (!(uiFlags & KERNAL_PROCESS_BACKGROUND) && (guiKernalForeground == guiKernalRunning))
+	{
+		guiKernalForeground = uiProcess;
+	}
+	*puiProcess = uiProcess;
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits up to uiTicks (KERNAL_WAIT_FOREVER: no limit) for uiProcess, a
+// child of the running process, to end, and frees it: its result and exit
+// code.  KERNAL_PROCESS_RUNNING if it hasn't ended in time,
+// KERNAL_PROCESS_NOT_CHILD if it isn't a child, KERNAL_PROCESS_ENDED if
+// the waiting process was asked to end first.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode)
+{
+	SKernalProcessEntry*	psEntry;
+	uint32					uiStart;
+
+	if (!KernalIsProcessID(uiProcess))
+	{
+		return KERNAL_PROCESS_NOT_CHILD;
+	}
+	psEntry = KernalEntry(uiProcess);
+	uiStart = guiKernalTicks;
+	for (;;)
+	{
+		if ((psEntry->uiState == KERNAL_PROCESS_STATE_FREE) || (psEntry->uiParent != guiKernalRunning))
+		{
+			return KERNAL_PROCESS_NOT_CHILD;
+		}
+		if (psEntry->uiState == KERNAL_PROCESS_STATE_ENDED)
+		{
+			*puiExitCode = psEntry->uiExitCode;
+			psEntry->uiState = KERNAL_PROCESS_STATE_FREE;
+			return psEntry->uiResult;
+		}
+		if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+		{
+			return KERNAL_PROCESS_RUNNING;
+		}
+		if (KernalIsEndAsked())
+		{
+			return KERNAL_PROCESS_ENDED;
+		}
+		if (uiTicks == KERNAL_WAIT_FOREVER)
+		{
+			KernalSleepFor(KERNAL_WAKE_EVENT, 0);
+		}
+		else
+		{
+			KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Asks uiProcess to end: it ends at its next way back to user mode, and
+// its waits give up.  KERNAL_PROCESS_NOT_FOUND if it isn't running.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalEndProcess(uint8 uiProcess)
+{
+	if (!KernalIsLive(uiProcess))
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	KernalEntry(uiProcess)->uiFlags |= KERNAL_PROCESS_END_ASKED;
+	KernalEvent();
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's main, once the start up program has ended: asks every
+// process still running to end and waits until they have, then frees
+// them.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalEndAllProcesses(void)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8					i;
+	bool					bLive;
+
+	for (;;)
+	{
+		bLive = false;
+		for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+		{
+			psEntry = &gasKernalProcesses[i];
+			if ((psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING))
+			{
+				psEntry->uiFlags |= KERNAL_PROCESS_END_ASKED;
+				bLive = true;
+			}
+		}
+		if (!bLive)
+		{
+			break;
+		}
+		KernalEvent();
+		KernalSleepFor(KERNAL_WAKE_EVENT, 0);
+	}
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		gasKernalProcesses[i].uiState = KERNAL_PROCESS_STATE_FREE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiProcess's state (KERNAL_PROCESS_STATE_FREE for an ID no process has),
+// parent and flags.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalProcessState(uint8 uiProcess)
+{
+	return KernalIsProcessID(uiProcess) ? KernalEntry(uiProcess)->uiState : KERNAL_PROCESS_STATE_FREE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalProcessParent(uint8 uiProcess)
+{
+	return KernalIsProcessID(uiProcess) ? KernalEntry(uiProcess)->uiParent : KERNAL_KERNAL_CONTEXT;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalProcessFlags(uint8 uiProcess)
+{
+	return KernalIsProcessID(uiProcess) ? KernalEntry(uiProcess)->uiFlags : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next process ID below uiAfter that a process has (running or
+// ended), 0 if none: from KERNAL_FIRST_PROCESS_ID + 1 for the first.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalNextProcess(uint8 uiAfter)
+{
+	uint8	uiProcess;
+
+	for (uiProcess = (uint8)(uiAfter - 1); uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
+	{
+		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState != KERNAL_PROCESS_STATE_FREE))
+		{
+			return uiProcess;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The process with the console's foreground: its reads and waits get
+// what is typed.  KERNAL_KERNAL_CONTEXT before the start up program.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalForeground(void)
+{
+	return guiKernalForeground;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the running process (or the kernal) has the foreground.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalIsForeground(void)
+{
+	return guiKernalRunning == guiKernalForeground;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running process, which has the foreground, gives it to uiProcess,
+// which gives it back when it ends.  KERNAL_PROCESS_NOT_FOREGROUND if the
+// running process hasn't it, KERNAL_PROCESS_NOT_FOUND if uiProcess isn't
+// running.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalGiveForeground(uint8 uiProcess)
+{
+	if (!KernalIsForeground())
+	{
+		return KERNAL_PROCESS_NOT_FOREGROUND;
+	}
+	if (uiProcess == guiKernalRunning)
+	{
+		return KERNAL_PROCESS_NONE;
+	}
+	if (!KernalIsLive(uiProcess))
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	KernalEntry(uiProcess)->uiForegroundTo = guiKernalRunning;
+	guiKernalForeground = uiProcess;
+	KernalEvent();
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes the gates uiGates (KERNAL_GATE bits), all at once: sleeps while
+// another process has any of them.  The running process may take a gate
+// it has again; each take is let go by a KernalLeaveGates.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalTakeGates(uint32 uiGates)
+{
+	uint8	i;
+	bool	bFree;
+
+	for (;;)
+	{
+		bFree = true;
+		for (i = 0; i < KERNAL_NUM_GATES; i++)
+		{
+			if ((uiGates & (1ul << i)) && (gauiKernalGateDepths[i] > 0) && (gauiKernalGateHolders[i] != guiKernalRunning))
+			{
+				bFree = false;
+				break;
+			}
+		}
+		if (bFree)
+		{
+			break;
+		}
+		KernalSleepForEvent();
+	}
+	for (i = 0; i < KERNAL_NUM_GATES; i++)
+	{
+		if (uiGates & (1ul << i))
+		{
+			gauiKernalGateHolders[i] = guiKernalRunning;
+			gauiKernalGateDepths[i]++;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalLeaveGates(uint32 uiGates)
+{
+	uint8	i;
+	bool	bFreed;
+
+	bFreed = false;
+	for (i = 0; i < KERNAL_NUM_GATES; i++)
+	{
+		if ((uiGates & (1ul << i)) && (gauiKernalGateDepths[i] > 0))
+		{
+			gauiKernalGateDepths[i]--;
+			bFreed |= gauiKernalGateDepths[i] == 0;
+		}
+	}
+	if (bFreed)
+	{
+		KernalEvent();
+	}
+}

@@ -12,7 +12,7 @@
 //the low bank, then COPs back.  It runs inside a kernal call, never from an interrupt (no handler touches a process's
 //memory).  Without low banks there is no copier and nothing costs more.
 //Design page: Docs/hcp65/design/kernal.md
-#define KERNAL_COPIER_PROCESS_ID	0xFB		//Below KERNAL_LAST_PROCESS_ID: no process has it.
+#define KERNAL_COPIER_PROCESS_ID	0xFB		//No process has it (KernalScheduler.h).
 #define KERNAL_COPIER_BOUNCE_SIZE	KERNAL_USER_BOUNCE_SIZE		//The most one run moves.
 
 

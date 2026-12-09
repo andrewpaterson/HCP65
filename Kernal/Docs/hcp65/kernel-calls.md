@@ -70,7 +70,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_MEMORY`] | 3 | Not the memory: for a program to run, or a bank to map |
 | [`KERNAL_RESULT_NO_ENTRY`] | 4 | An executable without `UserStart` |
 | [`KERNAL_RESULT_EXITED`] | 5 | [`KernalExecute`]: the program ran and exited |
-| [`KERNAL_RESULT_NO_PROCESS`] | 6 | [`KernalExecute`]: all four process IDs are in use |
+| [`KERNAL_RESULT_NO_PROCESS`] | 6 | [`KernalExecute`], [`KernalStartProgram`]: 13 programs are running |
 | [`KERNAL_RESULT_BAD_ADDRESS`] | 7 | Memory the program hasn't, or an executable with code in bank 0 or the maths tables' banks |
 | [`KERNAL_RESULT_END`] | 8 | [`KernalDirectoryEntry`]: there are no more entries |
 | [`KERNAL_RESULT_STACK_OVERFLOW`] | 9 | [`KernalExecute`]: the program's stack grew past its room |
@@ -78,6 +78,10 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_HANDLE`] | 11 | [`KernalFileOpen`]: the kernel has no file handles left |
 | [`KERNAL_RESULT_BAD_HANDLE`] | 12 | Not a file handle of this program's |
 | [`KERNAL_RESULT_NOT_EMPTY`] | 13 | [`KernalRemoveDirectory`]: the directory has files or directories in it |
+| [`KERNAL_RESULT_ENDED`] | 14 | [`KernalWaitForProgram`], [`KernalSleep`]: the caller was asked to end while it waited |
+| [`KERNAL_RESULT_RUNNING`] | 15 | [`KernalWaitForProgram`]: the program hasn't ended yet |
+| [`KERNAL_RESULT_NOT_CHILD`] | 16 | [`KernalWaitForProgram`]: not a program the caller started (or it was already waited for) |
+| [`KERNAL_RESULT_NOT_FOREGROUND`] | 17 | [`KernalGiveConsole`]: the caller hasn't the console to give |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -104,14 +108,31 @@ A program is an executable on the SD card, made by the linker
 
 | Call | What it does |
 |---|---|
-| `KernalExecute(path, argument, &exitCode)` | Runs the executable at `path` as a new process and waits for it to end.  [`KERNAL_RESULT_EXITED`] with its exit code, or why it couldn't run (or that the kernel ended it). |
+| `KernalExecute(path, argument, &exitCode)` | Runs the executable at `path` as a new program and waits for it to end; it has the console while it runs if the caller had it.  [`KERNAL_RESULT_EXITED`] with its exit code ([`KERNAL_ENDED_EXIT_CODE`] if it was ended), or why it couldn't run. |
+| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown. |
+| [`KernalWaitForProgram`]`(program, ticks, &exitCode)` | Waits up to `ticks` ([`KERNAL_WAIT_FOREVER`]) for a program the caller started to end, and forgets it: its result as [`KernalExecute`]'s, or [`KERNAL_RESULT_RUNNING`]. |
+| [`KernalEndProgram`]`(program)` | Asks a program to end: it ends at its next kernel call or turn, and a call it is waiting in gives up. |
+| [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first: each one's ID, parent, state, whether it has the console, and path. |
+| [`KernalSleep`]`(ticks)` | Sleeps for `ticks` of the timer (256 a second) while other programs run. |
+| [`KernalGiveConsole`]`(program)` | Gives the console to another program; it comes back when that program ends. |
+| [`KernalProgramID()`] | The program's own ID. |
 | [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`, the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |
 
-A process runs while the one that ran it waits in its [`KernalExecute`]: processes are nested, not run
-side by side.  The start up program is process `$FF`, and a process run by another gets the next ID
-down, to `$FC`: four at once.  Each has its own memory ([Memory Management](memory.md)).
+Up to 13 programs run side by side, each a process with its own memory ([Memory Management](memory.md)) and ID:
+the start up program is `$FF`, and the next takes the highest ID free, from `$FE` down to `$F2` (`$FB` is the
+kernel's copier's).  They take turns of five timer ticks (20ms), and one waiting in a kernel call (a key, a
+device, [`KernalSleep`], another program) lets the others run until what it waits for happens; the program with the
+console runs first when an interrupt it waits for comes.
+
+One program has the console (its keyboard and text): the start up program, and a program run with
+[`KernalExecute`] while it runs.  A started program runs in the background: it reads nothing, waiting for input
+waits until it is given the console ([`KernalGiveConsole`]), and what it writes is dropped unless it was started
+with [`KERNAL_START_SHARE`].  A program that ends before the programs it started leaves them running, the kernel's
+(their parent 0 in [`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program
+ends, every program does.  The shell's `&`, `jobs`, `fg` and `kill` use these calls
+([The Console and the Shell](console.md)).
 
 The kernel loads the executable into banks of the new process's own, maps its heap, puts its
 argument where [`KernalGetArgument`] finds it, and starts it at `UserStart` in user mode.  When it

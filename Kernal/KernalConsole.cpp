@@ -6,6 +6,7 @@
 #include "UserLib/HCP65VideoBoard.h"
 #include "KernalProcess.h"
 #include "KernalStartUp.h"
+#include "KernalScheduler.h"
 #include "KernalConsole.h"
 
 
@@ -111,6 +112,37 @@ void CKernalConsole::SetGraphics(bool bGraphics)
 }
 
 
+static CFatFile	gcKernalConsoleFontFile;		//TakeVideo's font file, read on the file stack (KernalOnFileStack).
+static lsize	guiKernalConsoleFontRead;
+static bool		gbKernalConsoleFontResult;
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// TakeVideo's jobs on the file stack: the font file opened, a chunk of it
+// read into gauiKernalConsoleFont, and closed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalConsoleFontOpen(void)
+{
+	gcKernalConsoleFontFile.Init(&gcKernalVolume);
+	gbKernalConsoleFontResult = gcKernalConsoleFontFile.Open(KERNAL_CONSOLE_FONT_FILE, FAT_FILE_ACCESS_READ) == FAT_SUCCESS;
+}
+
+
+static void KernalConsoleFontRead(void)
+{
+	guiKernalConsoleFontRead = 0;
+	gbKernalConsoleFontResult = gcKernalConsoleFontFile.Read(gauiKernalConsoleFont, KERNAL_CONSOLE_FONT_CHUNK, &guiKernalConsoleFontRead) == FAT_SUCCESS;
+}
+
+
+static void KernalConsoleFontClose(void)
+{
+	gcKernalConsoleFontFile.Close();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The Video Board's text: its font loaded from the SD card, 640x480 (80
@@ -121,8 +153,6 @@ void CKernalConsole::SetGraphics(bool bGraphics)
 bool CKernalConsole::TakeVideo(void)
 {
 	CKernalDriver*	pcVideo;
-	CFatFile		cFile;
-	lsize			uiRead;
 	uint32			uiOffset;
 	uint32			uiDone;
 	bool			bResult;
@@ -135,26 +165,27 @@ bool CKernalConsole::TakeVideo(void)
 
 	//The font file to the driver, a chunk at a time: the driver says if it is too big, and when the mode is set if it
 	//isn't a font.
-	cFile.Init(&gcKernalVolume);
+	//The file's reads go on the file stack (KernalOnFileStack), the driver's writes, which may sleep, on the process's.
 	uiOffset = 0;
-	bResult = cFile.Open(KERNAL_CONSOLE_FONT_FILE, FAT_FILE_ACCESS_READ) == FAT_SUCCESS;
+	KernalOnFileStack(KernalConsoleFontOpen);
+	bResult = gbKernalConsoleFontResult;
 	if (bResult)
 	{
 		do
 		{
-			uiRead = 0;
-			bResult = cFile.Read(gauiKernalConsoleFont, KERNAL_CONSOLE_FONT_CHUNK, &uiRead) == FAT_SUCCESS;
-			if (bResult && (uiRead > 0))
+			KernalOnFileStack(KernalConsoleFontRead);
+			bResult = gbKernalConsoleFontResult;
+			if (bResult && (guiKernalConsoleFontRead > 0))
 			{
 				uiDone = 0;
 				KernalSetKernalCopy(true);
-				bResult = pcVideo->Write(VIDEO_BOARD_FONT, uiOffset, (uint32)gauiKernalConsoleFont, uiRead, &uiDone) == KERNAL_DRIVER_SUCCESS;
+				bResult = pcVideo->Write(VIDEO_BOARD_FONT, uiOffset, (uint32)gauiKernalConsoleFont, (uint32)guiKernalConsoleFontRead, &uiDone) == KERNAL_DRIVER_SUCCESS;
 				KernalSetKernalCopy(false);
-				uiOffset += uiRead;
+				uiOffset += (uint32)guiKernalConsoleFontRead;
 			}
 		}
-		while (bResult && (uiRead == KERNAL_CONSOLE_FONT_CHUNK));
-		cFile.Close();
+		while (bResult && (guiKernalConsoleFontRead == KERNAL_CONSOLE_FONT_CHUNK));
+		KernalOnFileStack(KernalConsoleFontClose);
 	}
 	mpcOutput = pcVideo;
 	muiOutputUnit = VIDEO_BOARD_TEXT;
@@ -786,12 +817,17 @@ uint16 CKernalConsole::Control(uint16 uiCode, uint32 uiValue, uint32* puiResult)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Waits up to uiTicks for KERNAL_CONSOLE_WAIT_INPUT: something typed.
-// KERNAL_DRIVER_TIMEOUT if nothing was (or there is no input).
+// A wait for KERNAL_CONSOLE_WAIT_INPUT, something typed, as far as it
+// goes without sleeping: KERNAL_DRIVER_SUCCESS if something has been
+// typed, KERNAL_DRIVER_TIMEOUT if there is no input; *pbSleep if the
+// caller is to sleep in WaitInput (KernalDeviceCalls.cpp's
+// KernalConsoleWait, which lets go of all but the input board's gate
+// first).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CKernalConsole::Wait(uint32 uiValue, uint16 uiTicks)
+uint16 CKernalConsole::Wait(uint32 uiValue, bool* pbSleep)
 {
+	*pbSleep = false;
 	if (uiValue != KERNAL_CONSOLE_WAIT_INPUT)
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
@@ -809,7 +845,68 @@ uint16 CKernalConsole::Wait(uint32 uiValue, uint16 uiTicks)
 		{
 			return KERNAL_DRIVER_SUCCESS;
 		}
-		return mpcInput->Wait(muiInputUnit, 1, uiTicks);
 	}
-	return mpcInput->Wait(muiInputUnit, UART_WAIT_RX | 1, uiTicks);
+	*pbSleep = true;
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps up to uiTicks for something typed (Wait's *pbSleep), with the
+// input board's gate (InputGate) and no other.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalConsole::WaitInput(uint16 uiTicks)
+{
+	return mpcInput->Wait(muiInputUnit, mbKeyboard ? 1 : (UART_WAIT_RX | 1), uiTicks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes the console's gate, then its boards' (taking the boards first if
+// it hasn't yet): what a process's console call holds (KernalScheduler.h).
+// The gates to let go of with Leave.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CKernalConsole::Enter(void)
+{
+	uint32	uiGates;
+
+	KernalTakeGates(KERNAL_GATE(KERNAL_GATE_CONSOLE));
+	Take();
+	uiGates = 0;
+	if (mpcOutput)
+	{
+		uiGates |= KERNAL_GATE(mpcOutput->GetSlot());
+	}
+	if (mpcCopy)
+	{
+		uiGates |= KERNAL_GATE(mpcCopy->GetSlot());
+	}
+	uiGates |= InputGate();
+	KernalTakeGates(uiGates);
+	return uiGates | KERNAL_GATE(KERNAL_GATE_CONSOLE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalConsole::Leave(uint32 uiGates)
+{
+	KernalLeaveGates(uiGates);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The input board's gate, 0 without one.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CKernalConsole::InputGate(void)
+{
+	return mpcInput ? KERNAL_GATE(mpcInput->GetSlot()) : 0;
 }

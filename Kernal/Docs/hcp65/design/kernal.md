@@ -39,12 +39,13 @@ with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, 
 
 ### Assembly start up, then C++
 
-[`Kernal/Start.asm`] clears the remap table's pages for processes `$FC` to `$FF` and goes on in
+[`Kernal/Start.asm`] clears the remap table's pages for process IDs `$F0` to `$FF` and goes on in
 [`Kernal/StartRuntime.inc`]: the stack at `$BFFF`, D at 0, bss cleared (a word at a time when it is under 64KB),
 [`KernalInitHeap`], each global's initialiser in link order, then `main` ([`Kernal/Kernal.cpp`]); when `main`
 returns the kernal idles in `wai`.  Everything after the start up is C++ compiled by the project's W65C816
-compiler.  Bank 0 holds only the stack, the direct page, the status and the page of `jml` stubs and vectors at
-`$FF00`: the code is in bank 1 onwards and runs at the address it is linked at.
+compiler.  Bank 0 holds only the stacks (the kernal's main one and a kernal stack for each process), the direct
+page, the status and the page of `jml` stubs and vectors at `$FF00`: the code is in bank 1 onwards and runs at the
+address it is linked at.
 
 The kernal has no floats: `NoFloats="true"` makes a float in its code, or in a library function it links, a build
 error.  It is also built without the maths tables (`MathTables="false"`), so its multiplies and divides never read
@@ -87,18 +88,55 @@ peaks in the status for the tests.  The boot loader instead puts every board bac
 
 ## Processes
 
-Processes are nested, not run side by side: a program runs another with [`KernalExecute`] and waits in that call
-until it ends.  That made a scheduler unnecessary and lets one kernal stack serve them all.  Each process has a 256
-byte page of the remap table at the top of MPU RAM bank 7 (`$07FC00` for `$FC` to `$07FFFF` for `$FF`), so there
-are four process IDs: the start up program is `$FF` and each process it runs gets the next ID down.
+Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each
+has a 256 byte page of the remap table in MPU RAM bank 7 (`$07F000` for `$F0` to `$07FFFF` for `$FF`): the start up
+program is `$FF`, and a new process takes the highest ID free from `$FE` down to `$F2`, skipping `$FB`, the copier's.
+`$F0` and `$F1` are kept for the Full Mainboard's forwarded calls.
 
-[`KernalRunExecutable`] saves the caller's [`SKernalCall`] (the registers its call saved), loads the executable,
-writes the process ID register and calls [`KernalEnterUser`], which saves the kernal's stack pointer in
-[`gsKernalCall`] and `RTI`s into the process.  The exit call, or a changed canary, makes the next `COP` return from
-[`KernalEnterUser`] instead of to the process; the kernal then closes the screen, the handles and the boards the
-process had ([`CKernalScreen::ProcessEnded`], [`KernalCloseHandles`], [`KernalCloseDrivers`]), frees its banks
-([`KernalFreeProcess`]) and puts the caller's [`SKernalCall`] back.  A process starts with `P = $30`: 8 bit
-registers and interrupts on.
+Each process has a kernal stack of its own, 3KB in bank 0 from `$0400` up ([`KernalStackBottom`]), below the
+kernal's main stack (`$A000`–`$BFFF`), with an 8 byte canary at its bottom checked as the scheduler leaves it
+([`KernalStackOverflowed`]).  The work that never sleeps and goes deepest, the file system's and the loader's, runs on
+one file stack they all share, `$D000`–`$FEFF` ([`KernalOnFileStack`]); a call that slept there would halt the kernal.
+In the Boot test a process's stack goes 1,122 bytes deep, the file stack 4,624 and main's 4,880 (2026-12-09).  The
+calls' handlers are never inlined ([`KERNAL_NO_INLINE`]): inlined into the dispatch, their locals made one 2.4KB frame
+on every process's stack.  [`KernalCreateProcess`] loads the executable ([`KernalLoadProcess`]) and puts a frame
+on the new stack that [`KernalSwitch`] pulls as if the process had switched away, "returning" into
+[`KernalProcessEntry`] and [`KernalProcessMain`], which calls [`KernalEnterUser`]: that saves the stack pointer in
+[`gsKernalCall`] and `RTI`s into the process.  The exit call, a changed canary or an end asked for makes a `COP`
+return from [`KernalEnterUser`] instead of to the process; [`KernalProcessEnded`] then gives back what it had
+([`KernalFreeProcessResources`]: the screen, handles, files, boards and banks), its gates, and the console, leaves
+its result for its parent's [`KernalWaitForProcess`], and switches away for good.  [`KernalRunExecutable`] (the
+execute call, and the start up program) is a create and a wait.  A process starts with `P = $30`: 8 bit registers
+and interrupts on.
+
+### The scheduler
+
+Kernel mode is never preempted.  A process is switched away from only on its way back to user mode, or when a kernel
+call sleeps:
+
+- A call that waits sleeps ([`KernalSleepForInterrupt`] in [`CKernalDriver::WaitFor`], [`KernalSleepForEvent`],
+  [`KernalSleepTicks`]) and [`KernalSchedule`] runs another; with none to run it `WAI`s on the sleeper's stack.
+  Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
+  sleeps, and is ready once what it waits for has changed.
+- The timer's NMI (`KernalNmiTick` in [`Kernal/Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
+  is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin.
+- An IRQ from user mode calls it too after its dispatch: if the interrupt woke the program with the console, that one
+  runs next.
+
+Each process keeps its own call state ([`SKernalCallState`]: [`gsKernalCall`], its arguments, its canaries, the copy
+flag), saved and put back with the process ID register at each switch ([`KernalSwitchTo`]).  The copier's ID never
+preempts.
+
+A board's driver is entered by one process at a time: device calls take its gate ([`KernalTakeGates`]), and a
+second caller sleeps until the first leaves, so a call that sleeps part way through a driver is safe.  The console
+and the screen have gates of their own; a console wait for a key holds only the input board's.  The file system
+never sleeps (the SD Card Board's DMA wait doesn't switch), so it needs no gate.
+
+The console's foreground ([`KernalForeground`]) is the start up program's, passed to a program it executes and back
+when that ends, or given with [`KernalGiveForeground`].  A background process's console reads return nothing, its
+writes are dropped unless it was started with `KERNAL_PROCESS_SHARE`, and its input wait sleeps until it has the
+foreground.  A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the
+start up program ends, [`KernalEndAllProcesses`] ends the rest.
 
 ### Loading an executable
 
@@ -157,8 +195,7 @@ the process's stack ([How a call is made](../kernel-calls.md#how-a-call-is-made)
 The `COP` frame is pushed on the process's stack, but by the time the handler runs the board is in kernel mode and
 bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Kernal/Start.asm`]
 therefore saves the registers with long stores into [`gsKernalCall`], not on the stack, then moves S to where
-[`KernalEnterUser`] left the kernal's stack for this process; a process run during another's call has its calls
-below the other's.  [`KernalCopCall`] reads the signature byte through the remap table, checks the canaries and
+[`KernalEnterUser`] left the process's kernal stack.  [`KernalCopCall`] reads the signature byte through the remap table, checks the canaries and
 switches on the call.
 
 Calls read and write the process's memory through its remap page, a bank at a time ([`KernalUserPointer`],
@@ -303,8 +340,10 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
 - The start up in W65C816 assembly, the rest C++ through the project's compiler (2026-10-31).
 - Kernel calls are `COP n` with the call in the signature byte; `BRK` is kept for breakpoints (2026-10-31).
-- Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31).
-- Bank 0 holds the stack, the direct page and the vectors and stubs, no code (2026-10-31).
+- Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31); since
+  2026-12-09 up to 13 with a scheduler (`MultiprocessingPlan.txt` Q2 to Q8: round robin with the foreground woken
+  first, short turns, a background console that drops writes, started programs that outlive their parent).
+- Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
 - Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
 - Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles without
   hashes").
@@ -363,7 +402,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   asked for all of the FAT code in assembly (2026-10-31).
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
-- Processes are nested only; there is no scheduler, and four process IDs.
+- Shared memory between processes (`MultiprocessingPlan.txt` A8) isn't built.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that

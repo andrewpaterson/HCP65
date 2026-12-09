@@ -18,13 +18,15 @@
 #include "KernalSystemCalls.h"
 #include "KernalScreen.h"
 #include "KernalFiles.h"
+#include "KernalScheduler.h"
 #include "UserLib/HCP65User.h"
 
 
 #define KERNAL_PROCESS_ENTRY_SYMBOL		"UserStart"
 #define KERNAL_PROCESS_HEAP_SYMBOL		"UserHeapSize"
 #define KERNAL_PROCESS_STATUS			0x30		//The process starts with 8 bit registers and interrupts on.
-#define KERNAL_MAX_PATH					128
+#define KERNAL_MAX_PATH					KERNAL_PROGRAM_PATH_LENGTH
+#define KERNAL_PROGRAM_CALL_RESULT		16		//SKernalProgramCall's uiResult.
 
 
 //Banks every process gets: 0 (its stack and direct page) and $FF (where Libc65 reads its heap block).
@@ -35,9 +37,10 @@ static const uint8 gauiKernalProcessBanks[] = { 0x00, 0xFF };
 SKernalCall			gsKernalCall;
 static uint8		guiKernalProcess;							//The process running (or calling), 0 for none.
 static uint16		gauiKernalArguments[256];					//Each process ID's argument.
-static char			gaszKernalProcessPaths[KERNAL_FIRST_PROCESS_ID - KERNAL_LAST_PROCESS_ID + 1][KERNAL_MAX_PATH];	//Each's path, as it was run.
-static uint8		gauiKernalHeapBanks[KERNAL_FIRST_PROCESS_ID - KERNAL_LAST_PROCESS_ID + 1];	//Each process's heap's first
-																//bank, by ID less KERNAL_LAST_PROCESS_ID (the loader's).
+static char			gaszKernalProcessPaths[KERNAL_NUM_PROCESS_PAGES][KERNAL_MAX_PATH];	//Each's path, as it was run, by ID less
+																//KERNAL_PROCESS_BASE_ID.
+static uint8		gauiKernalHeapBanks[KERNAL_NUM_PROCESS_PAGES];	//Each process's heap's first bank (the loader's), by ID
+																//less KERNAL_PROCESS_BASE_ID.
 static bool			gbKernalCopy;								//User addresses are kernal addresses (KernalSetKernalCopy).
 static uint8*			gpuiKernalArguments;					//The call's arguments, on the process's stack in its bank 0.
 
@@ -72,11 +75,22 @@ uint8 KernalCurrentProcess(void)
 //////////////////////////////////////////////////////////////////////////
 const char* KernalProcessPath(void)
 {
-	if (guiKernalProcess < KERNAL_LAST_PROCESS_ID)
+	return KernalProcessPathOf(guiKernalProcess);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiProcess's path, as it was run ("" for the kernal).
+//
+//////////////////////////////////////////////////////////////////////////
+const char* KernalProcessPathOf(uint8 uiProcess)
+{
+	if (uiProcess < KERNAL_PROCESS_BASE_ID)
 	{
 		return "";
 	}
-	return gaszKernalProcessPaths[guiKernalProcess - KERNAL_LAST_PROCESS_ID];
+	return gaszKernalProcessPaths[uiProcess - KERNAL_PROCESS_BASE_ID];
 }
 
 
@@ -535,7 +549,7 @@ static bool KernalIsHeapBanks(uint32 uiAddress, uint16 uiBanks)
 	uint32	uiLast;
 
 	if ((uiBanks == 0) || ((uiAddress & (KERNAL_HEAP_BANK_SIZE - 1)) != 0) ||
-		((uiAddress >> 16) < gauiKernalHeapBanks[guiKernalProcess - KERNAL_LAST_PROCESS_ID]))
+		((uiAddress >> 16) < gauiKernalHeapBanks[guiKernalProcess - KERNAL_PROCESS_BASE_ID]))
 	{
 		return false;
 	}
@@ -801,7 +815,7 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 			uiHeapStart = uiEnd;
 		}
 	}
-	gauiKernalHeapBanks[uiProcess - KERNAL_LAST_PROCESS_ID] = (uint8)(uiHeapStart >> 16);
+	gauiKernalHeapBanks[uiProcess - KERNAL_PROCESS_BASE_ID] = (uint8)(uiHeapStart >> 16);
 
 	//UserHeapSize must fit between the program and the tables, as main memory must hold it (KernalMapRange).
 	uiMemorySize = 0;
@@ -894,32 +908,19 @@ static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFil
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Runs an executable (see KernalLoadExecutable) as a new process in user
-// mode until it exits.  boot.exe is process $FF; a process run by another
-// (during the other's execute call) gets the next ID down and its own
-// banks, and the other carries on once it exits.  The emulator is told
-// of it starting and ending.  Returns KERNAL_PROCESS_EXITED with its exit
-// code, KERNAL_PROCESS_STACK_OVERFLOW or KERNAL_PROCESS_NULL_WRITE if a
-// kernal call found a canary changed (the exit code 0), or why it
-// couldn't run.
+// Loads an executable (see KernalLoadExecutable) as process uiProcess,
+// with its argument and path, and the state its first call starts from:
+// the part of KernalCreateProcess (KernalScheduler.cpp) that is the
+// process's memory.  The emulator is told of it starting.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode)
+uint16 KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState)
 {
-	SKernalCall		sCaller;
-	uint32*			puiCallerCanaries;
-	uint8			uiCaller;
-	uint8			uiProcess;
-	uint16			uiResult;
-
-	uiCaller = guiKernalProcess;
-	uiProcess = (uiCaller == 0) ? KERNAL_FIRST_PROCESS_ID : (uint8)(uiCaller - 1);
-	if ((uiProcess < KERNAL_LAST_PROCESS_ID) || (uiCaller == KERNAL_LAST_PROCESS_ID))
-	{
-		return KERNAL_PROCESS_NO_PROCESS;
-	}
+	uint8	uiCaller;
+	uint16	uiResult;
 
 	//The process's memory is read and written through guiKernalProcess's remap page.
+	uiCaller = guiKernalProcess;
 	guiKernalProcess = uiProcess;
 	KernalFreeProcess(uiProcess);
 	uiResult = KernalLoadExecutable(szPath, uiProcess);
@@ -930,36 +931,114 @@ uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExi
 		return uiResult;
 	}
 
-	//The caller's registers are in gsKernalCall until its call returns: the new process's calls use it too.
-	memcpy(&sCaller, &gsKernalCall, sizeof(SKernalCall));
-	memset(&gsKernalCall, 0, sizeof(gsKernalCall));
-	gsKernalCall.uiUserS = KERNAL_USER_STACK_TOP - 4;
+	memset(psState, 0, sizeof(SKernalCallState));
+	psState->sCall.uiUserS = KERNAL_USER_STACK_TOP - 4;
+	psState->puiCanaries = (uint32*)KernalUserAddress(KERNAL_USER_NULL_CANARY);
 	gauiKernalArguments[uiProcess] = uiArgument;
-	strncpy(gaszKernalProcessPaths[uiProcess - KERNAL_LAST_PROCESS_ID], szPath, KERNAL_MAX_PATH - 1);
-	gaszKernalProcessPaths[uiProcess - KERNAL_LAST_PROCESS_ID][KERNAL_MAX_PATH - 1] = '\0';
-
+	strncpy(gaszKernalProcessPaths[uiProcess - KERNAL_PROCESS_BASE_ID], szPath, KERNAL_MAX_PATH - 1);
+	gaszKernalProcessPaths[uiProcess - KERNAL_PROCESS_BASE_ID][KERNAL_MAX_PATH - 1] = '\0';
 	KernalDebugProcessStarted(uiProcess, szPath);
-	KernalWriteRegister(8, uiProcess);
-	puiCallerCanaries = gpuiKernalCanaries;
-	gpuiKernalCanaries = (uint32*)KernalUserAddress(KERNAL_USER_NULL_CANARY);
-	KernalEnterUser();
-	gpuiKernalCanaries = puiCallerCanaries;
-	*puiExitCode = gsKernalCall.uiExitCode;
-	uiResult = gsKernalCall.uiExit;
-	KernalDebugProcessEnded(uiProcess, *puiExitCode);
+	guiKernalProcess = uiCaller;
+	return KERNAL_PROCESS_NONE;
+}
 
+
+static uint8	guiKernalFreeingProcess;	//KernalFreeProcessResources's process, for its jobs on the file stack.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalFreeProcessResources's jobs on the file stack.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCloseFilesJob(void)
+{
+	KernalCloseFiles(guiKernalFreeingProcess);
+}
+
+
+static void KernalFreeBanksJob(void)
+{
+	KernalFreeProcess(guiKernalFreeingProcess);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running process uiProcess has ended with uiExitCode: the emulator
+// is told, and its screen, handles, files, boards and banks are given
+// back.  Closing a board can sleep (the UART Board's sends what is
+// queued); closing its files and freeing its banks don't, and go on the
+// file stack (KernalOnFileStack).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode)
+{
+	KernalDebugProcessEnded(uiProcess, uiExitCode);
 	gcKernalScreen.ProcessEnded(uiProcess);
 	KernalCloseHandles(uiProcess);
-	KernalCloseFiles(uiProcess);
+	guiKernalFreeingProcess = uiProcess;
+	KernalOnFileStack(KernalCloseFilesJob);
 	KernalCloseDrivers(uiProcess);
-	KernalFreeProcess(uiProcess);
-	memcpy(&gsKernalCall, &sCaller, sizeof(SKernalCall));
-	guiKernalProcess = uiCaller;
-	if (uiCaller != 0)
+	KernalOnFileStack(KernalFreeBanksJob);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running call's state, kept while another process runs.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalSaveCallState(SKernalCallState* psState)
+{
+	memcpy(&psState->sCall, &gsKernalCall, sizeof(SKernalCall));
+	psState->puiArguments = gpuiKernalArguments;
+	psState->puiCanaries = gpuiKernalCanaries;
+	psState->bKernalCopy = gbKernalCopy;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts back uiProcess's call state (KernalSaveCallState's) as it is
+// switched to, and the process ID register for its way back to user mode.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess)
+{
+	memcpy(&gsKernalCall, &psState->sCall, sizeof(SKernalCall));
+	gpuiKernalArguments = psState->puiArguments;
+	gpuiKernalCanaries = psState->puiCanaries;
+	gbKernalCopy = psState->bKernalCopy;
+	guiKernalProcess = uiProcess;
+	if (uiProcess != 0)
 	{
-		KernalWriteRegister(8, uiCaller);
+		KernalWriteRegister(8, uiProcess);
 	}
-	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs an executable as a new process, a child of the running one, and
+// waits for it to end.  Returns KERNAL_PROCESS_EXITED with its exit code
+// (KERNAL_ENDED_EXIT_CODE if it was ended), KERNAL_PROCESS_STACK_OVERFLOW
+// or KERNAL_PROCESS_NULL_WRITE if a kernal call found a canary changed
+// (the exit code 0), KERNAL_PROCESS_ENDED if the caller was asked to end
+// while it waited (the process goes on), or why it couldn't run.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode)
+{
+	uint16	uiResult;
+	uint8	uiProcess;
+
+	uiResult = KernalCreateProcess(szPath, uiArgument, 0, &uiProcess);
+	if (uiResult != KERNAL_PROCESS_NONE)
+	{
+		return uiResult;
+	}
+	return KernalWaitForProcess(uiProcess, KERNAL_WAIT_FOREVER, puiExitCode);
 }
 
 
@@ -968,7 +1047,7 @@ uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExi
 // The execute call: the path, the argument and where the exit code goes.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalCallExecute(void)
+KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	uint32		uiExitCodeAddress;
@@ -995,11 +1074,95 @@ static uint16 KernalCallExecute(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program call (HCP65User.h's SKernalProgramCall), whose block is at
+// uiAddress in the running process's memory: start, wait for, end and
+// list processes, sleep, and give the console.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
+{
+	SKernalProgramCall	sCall;
+	SKernalProgramInfo	sInfo;
+	char				szPath[KERNAL_MAX_PATH];
+	uint16				uiExitCode;
+	uint16				uiResult;
+	uint8				uiProcess;
+	uint8				uiFlags;
+
+	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalProgramCall)))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	uiResult = KERNAL_PROCESS_NONE;
+	switch (sCall.uiCall)
+	{
+	case KERNAL_PROGRAM_CALL_START:
+		if (!KernalUserString(sCall.uiPath, szPath, KERNAL_MAX_PATH))
+		{
+			return KERNAL_PROCESS_NOT_FOUND;
+		}
+		uiFlags = KERNAL_PROCESS_BACKGROUND;
+		if ((sCall.uiValue >> 16) & KERNAL_START_SHARE)
+		{
+			uiFlags |= KERNAL_PROCESS_SHARE;
+		}
+		uiProcess = 0;
+		uiResult = KernalCreateProcess(szPath, (uint16)sCall.uiValue, uiFlags, &uiProcess);
+		sCall.uiResult = uiProcess;
+		break;
+
+	case KERNAL_PROGRAM_CALL_WAIT:
+		uiExitCode = 0;
+		uiResult = KernalWaitForProcess((uint8)sCall.uiProgram, sCall.uiValue, &uiExitCode);
+		sCall.uiResult = uiExitCode;
+		break;
+
+	case KERNAL_PROGRAM_CALL_END:
+		return KernalEndProcess((uint8)sCall.uiProgram);
+
+	case KERNAL_PROGRAM_CALL_NEXT:
+		uiProcess = KernalNextProcess((uint8)sCall.uiProgram);
+		if (uiProcess == 0)
+		{
+			return KERNAL_RESULT_END;
+		}
+		memset(&sInfo, 0, sizeof(SKernalProgramInfo));
+		sInfo.uiProgram = uiProcess;
+		sInfo.uiParent = KernalProcessParent(uiProcess);
+		sInfo.uiState = KernalProcessState(uiProcess);
+		sInfo.bConsole = KernalForeground() == uiProcess;
+		strcpy(sInfo.szPath, KernalProcessPathOf(uiProcess));
+		if (!KernalCopyToUser(sCall.uiAddress, (uint8*)&sInfo, sizeof(SKernalProgramInfo)))
+		{
+			return KERNAL_PROCESS_BAD_ADDRESS;
+		}
+		return KERNAL_PROCESS_NONE;
+
+	case KERNAL_PROGRAM_CALL_SLEEP:
+		return KernalSleepTicks(sCall.uiValue) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_ENDED;
+
+	case KERNAL_PROGRAM_CALL_GIVE_CONSOLE:
+		return KernalGiveForeground((uint8)sCall.uiProgram);
+
+	case KERNAL_PROGRAM_CALL_ID:
+		sCall.uiResult = guiKernalProcess;
+		break;
+
+	default:
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	KernalCopyToUser(uiAddress + KERNAL_PROGRAM_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The file size call: the size in A (low) and X (high), $FFFFFFFF if the
 // file isn't there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCallFileSize(void)
+KERNAL_NO_INLINE static void KernalCallFileSize(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
@@ -1025,7 +1188,7 @@ static void KernalCallFileSize(void)
 // The file load call: the path, the destination and the most to read.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalCallFileLoad(void)
+KERNAL_NO_INLINE static uint16 KernalCallFileLoad(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
@@ -1064,7 +1227,7 @@ static uint16 KernalCallFileLoad(void)
 // and the number of bytes, which must all be in the file.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalCallFileRead(void)
+KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
@@ -1101,6 +1264,11 @@ static uint16 KernalCallFileRead(void)
 }
 
 
+static uint8	guiKernalCallNumber;	//The running call's (KernalCopCall), and its COP's return address.
+static uint32	guiKernalCallReturn;
+static void		KernalCopDispatch(void);
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A COP from the process.  Its signature byte (the byte before the return
@@ -1110,9 +1278,6 @@ static uint16 KernalCallFileRead(void)
 extern "C" void KernalCopCall(void)
 {
 	uint8*			puiFrame;
-	uint32			uiReturn;
-	uint8			uiCall;
-	bool			bWatched;
 
 	//The copier's COP (KERNAL_CALL_COPIED): it has moved its span, back to KernalCopierMove.  Its frame and canaries
 	//aren't the running process's.
@@ -1124,8 +1289,8 @@ extern "C" void KernalCopCall(void)
 
 	//The frame: P, PC low, PC high, then the program bank.
 	puiFrame = KernalUserAddress((uint32)gsKernalCall.uiUserS + 1);
-	uiReturn = (uint32)puiFrame[1] | ((uint32)puiFrame[2] << 8) | ((uint32)puiFrame[3] << 16);
-	uiCall = *KernalUserAddress(uiReturn - 1);
+	guiKernalCallReturn = (uint32)puiFrame[1] | ((uint32)puiFrame[2] << 8) | ((uint32)puiFrame[3] << 16);
+	guiKernalCallNumber = *KernalUserAddress(guiKernalCallReturn - 1);
 	gpuiKernalArguments = KernalUserAddress(gsKernalCall.uiA);
 
 	//A process that has written over a canary is ended, whatever it called.
@@ -1136,7 +1301,44 @@ extern "C" void KernalCopCall(void)
 		return;
 	}
 
-	switch (uiCall)
+	//The calls that never sleep run on the file stack (KernalOnFileStack), the rest on the process's.
+	switch (guiKernalCallNumber)
+	{
+	case KERNAL_CALL_FILE_SIZE:
+	case KERNAL_CALL_FILE_LOAD:
+	case KERNAL_CALL_FILE_READ:
+	case KERNAL_CALL_SYSTEM:
+	case KERNAL_CALL_FILE:
+		KernalOnFileStack(KernalCopDispatch);
+		break;
+
+	default:
+		KernalCopDispatch();
+		break;
+	}
+
+	//A process asked to end while in its call ends instead of going back (Start.asm's KernalCop).
+	if (KernalIsEndAsked() && (gsKernalCall.uiExit == KERNAL_PROCESS_NONE))
+	{
+		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+		gsKernalCall.uiExitCode = KERNAL_ENDED_EXIT_CODE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The call KernalCopCall found (guiKernalCallNumber), its COP's return
+// address guiKernalCallReturn.  They are read before anything sleeps.
+// The calls' handlers are KERNAL_NO_INLINE: inlined, all their locals were in
+// this one frame (2.4KB, 2026-12-09), on every process's kernal stack.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCopDispatch(void)
+{
+	bool	bWatched;
+
+	switch (guiKernalCallNumber)
 	{
 	case KERNAL_CALL_EXIT:
 		gsKernalCall.uiExitCode = gsKernalCall.uiA;
@@ -1183,9 +1385,13 @@ extern "C" void KernalCopCall(void)
 		gsKernalCall.uiA = KernalCallFile(KernalArgumentLong(0));
 		break;
 
+	case KERNAL_CALL_PROGRAM:
+		gsKernalCall.uiA = KernalCallProgram(KernalArgumentLong(0));
+		break;
+
 	case KERNAL_CALL_BREAK:
 		//The COP is the two bytes before its return address.
-		bWatched = KernalDebugBreak(guiKernalProcess, uiReturn - 2);
+		bWatched = KernalDebugBreak(guiKernalProcess, guiKernalCallReturn - 2);
 		if (!bWatched && (KernalArgumentWord(0) == KERNAL_BREAK_GO_ON))
 		{
 			gsKernalCall.uiA = 0;

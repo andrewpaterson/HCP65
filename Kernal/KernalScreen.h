@@ -35,6 +35,11 @@ public:
 
 	uint16	Call(uint32 uiAddress);
 	void	ProcessEnded(uint8 uiProcess);
+	uint32	Gates(void);
+protected:
+	uint16	GatedCall(uint32 uiAddress);
+	void	GatedProcessEnded(uint8 uiProcess);
+public:
 
 protected:
 	uint16	SetMode(uint16 uiMode);

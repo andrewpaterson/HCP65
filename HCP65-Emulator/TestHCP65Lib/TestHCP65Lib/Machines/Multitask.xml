@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalMultitask's Small Mainboard, as TestHCP65KernalPrint's (Print.xml), the Large machine: the SD Card Board, the UART Board, the Video Board and -->
+<!-- three Memory Boards (windows 1, 2 and 0: 10MB kernel mode reaches, and window 0's lower 2MB, low banks, which are only ever a program's heap; the Video Board window 3).  Files are relative to this one; the -->
+<!-- test writes the card into Output. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/MultiCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Memory Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

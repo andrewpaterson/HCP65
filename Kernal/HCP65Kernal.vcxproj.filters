@@ -45,6 +45,9 @@
     <ClCompile Include="KernalProcess.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="KernalScheduler.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="KernalCopier.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -132,6 +135,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalProcess.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="KernalScheduler.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalSDCard.h">

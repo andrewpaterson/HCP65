@@ -1,7 +1,10 @@
+Status: Under way 2026-12-09 — A0-A7, A9 built on the Small Mainboard; A10's tests in part (TestHCP65KernalMultitask).
+Next: A8 shared memory, then the rest of A10 (a waiting program woken by a key); then Part B.
+
 Multitasking and the Full Mainboard - plan
 ==========================================
 
-Written 2026-12-09.  A0 done (reading only); nothing built.  The user's intent: emulate the Full Mainboard, whose
+Written 2026-12-09.  A0 done (reading only); A1-A7 and A9 built 2026-12-09 (see each's Built note).  The user's intent: emulate the Full Mainboard, whose
 three Processor Boards share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The
 user's decisions are in the questions at the end (Q1-Q14, all answered on 2026-12-09); the points marked "my choice"
 are mechanics I settled, for the user to read.
@@ -104,6 +107,13 @@ A2  Each process gets a kernal stack of its own in bank 0 (the 816's stack is in
     direct page.  If 13 stacks of 1KB don't fit: measure the deepest kernal call's stack and size them to it with a
     margin (a canary at the bottom of each, checked as the process canaries are); only if that still doesn't fit,
     fewer processes, and the user is told the number.
+    Built: 3KB stacks for the 13 processes in $0400-$9FFF, below the main stack ($A000-$BFFF), each with an 8 byte
+    canary checked as the scheduler leaves it (KERNAL_STATE_KERNAL_STACK if it is gone).  Measured first: one call
+    went 3.4KB deep, because the compiler inlined every call's handler into KernalCopDispatch and their locals made one
+    2.4KB frame; the handlers are now KERNAL_NO_INLINE (KernalProcess.h; BaseLib's NO_INLINE is empty for the 816).
+    The file system's and the loader's work, which never sleeps and goes deepest (4.6KB), runs on one shared file
+    stack at $D000-$FEFF (KernalOnFileStack; a sleep there halts with KERNAL_STATE_FILE_STACK_SLEEP).  Measured in
+    TestHCP65KernalMultitask: a process's stack 1.1KB deep at most ($FE's 1256 of 3072 bytes left), main 4.9KB.
 A3  My choice: kernel mode is never preempted.  A process is switched only on its way back to user mode: at the timer's
     tick while it is in user mode, or when a kernal call has to wait (a key, a file read, a device).  A call that
     waits sleeps its process on its own kernal stack, and an interrupt handler wakes it.  The copier (LowBanksPlan)
@@ -113,25 +123,48 @@ A3  My choice: kernel mode is never preempted.  A process is switched only on it
     board's driver; another process calling the same board sleeps until the first call leaves.  Drivers don't
     change; different boards, even two of one driver, don't wait for each other.  A driver may later declare itself
     safe for several callers.
+    Built: KernalScheduler.cpp.  Driver calls are gated per slot (a bit each), the console and the screen by gates of
+    their own; KernalCloseDrivers takes a slot's gate too.  A sleeping call that is asked to end gives up
+    (KERNAL_RESULT_ENDED) on its way out.
 A4  Time slices from the processor's MPU timer NMI, unchanged: the kernal already runs it at speed 7 (KERNAL_TICK_SPEED,
     256 ticks a second, 3.90625ms), which KernalDeviceWait's timeouts count.  A slice is 5 ticks (19.5ms); the timer
     isn't slowed, as that would coarsen every wait.
+    Built: KERNAL_SLICE_TICKS in Start.asm; the NMI counts the slice and the switch happens in KernalPreemptCheck on
+    the way back to user mode.
 A5  Round robin, with the foreground program woken first when its input arrives (Q6).
+    Built: an IRQ that arrives in user mode puts the foreground program next.  Sleepers are woken lazily, from
+    counters the interrupts bump, as the scheduler next looks.
 A6  KernalExecute keeps its meaning: run a program and wait for it.  New: start a program without waiting (a handle to
     wait on, get the exit code from, or end it), list processes, end one.  UserLib and Libc65 get the calls.
     A started program (Q13) is a background job of its parent's console (A7) and keeps running when its parent
     exits; its exit code is kept until something reads it, and dropped when the console's shell ends.
+    Built: COP 18 (KERNAL_CALL_PROGRAM) with start, wait, end, next (listing), sleep, give console and ID; UserLib's
+    UserPrograms.cpp (KernalStartProgram and the rest, HCP65User.h).  A program that is ended reads as exited with
+    KERNAL_ENDED_EXIT_CODE.  Orphans: see Q15.  When the start up program ends, every process still running is ended
+    (Q17).
 A7  The console (Q5): one foreground program has the keyboard and the screen; programs started in the background run
     on, write to the console only if started to share it, and wait if they read it.  The shell gets &, jobs, fg and
     bg (Shell/Docs).
+    Built: background reads return nothing and a wait for input sleeps until the program has the foreground; writes
+    are dropped unless started with KERNAL_START_SHARE.  The foreground goes back to the parent (or $FF) when its
+    holder ends.  The shell has &, jobs, fg and kill; bg is Q16.
 A8  Shared memory (Q7): a call that maps the same physical banks into another process (a program and the helpers it
     started), freed when the last one unmaps it.  No threads.  Shared in whole 64KB banks (the remap table's unit),
     at a bank each process chooses for itself, so a block may be at different addresses in different processes:
     data in it holds offsets from the block's start, not pointers.
 A9  Everything that assumes one running process, as A0 found it (below): the per-call state saved per process, the
     IDs, nesting and the boot program, the waits, the file system's gate.
+    Built: the call state (gsKernalCall and the call's number and return) saved per process across a switch; the
+    per-process arrays indexed by ID; the file system's gate is the file stack, as nothing sleeps there.
 A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each count, a waiting one woken by a key),
     background output, ending a process, shared memory; boot.exe's checks.
+    Built so far: TestHCP65KernalMultitask (its own machine, Multitask.xml) runs multi.exe: spinners side by side,
+    a sleeper's exit code, an orphan, a start past 13 processes refused (KERNAL_RESULT_NO_PROCESS), hidden and shared
+    background output; it prints every kernal stack's unused bytes with TEST_HCP65_VERBOSE.  The Boot test runs
+    modplay in a second process.  Still to do: a waiting program woken by a key, shared memory (A8).
+
+Room: the late code fills $70000-$7F000 exactly after A, and banks 1-3 have about 340, 1.2K and 1.7K bytes free.
+The next large kernal feature will need room made by shrinking and moving code (Q18).
 
 
 Part B: the emulator's Full Mainboard
@@ -295,3 +328,20 @@ Q13 Started programs (A6): background jobs or not, and what happens to them when
     Answered 2026-12-09: background jobs that outlive their parent.  A6.
 Q14 How a satellite's boot ROM finds the boot block in main memory (C2).
     Answered 2026-12-09: a fixed address, the start of window 3's memory board.  C2.
+Q15 Orphans (A6, decided while building): a started program whose parent ends keeps running, but its exit code has
+    nobody to read it, as only a parent waits on its children and the start up program ($FF) never reaps.  Kept, the
+    13 slots would leak.
+    Answered 2026-12-09: the kernal frees it.  An orphan is given to the kernal (parent 0, KERNAL_PROCESS_ORPHAN) and
+    freed as it ends, its exit code dropped; one already ended when its parent ends is freed at once.  A6's "kept
+    until something reads it" holds for a child whose parent is still running.
+Q16 The shell's bg (A7).  A program can't be suspended (there is no stop signal), so a foreground job can't be put in
+    the background once it runs; only & starts one there.
+    Answered 2026-12-09: no bg; & starts a background job, fg brings it forward, kill ends it.
+Q17 When the start up program exits (decided while building): the kernal ends the processes still running and then
+    stops, as before the scheduler.
+    Answered 2026-12-09: end them, then stop.
+Q18 The kernal's room (A, Room above): the late code is full, and every bank of MPU RAM has a use (0 the stacks,
+    1-3 OS.SYS, 4-5 the drivers and the boot loader while it runs, 6 the kernal's heap, 7 the late code and the remap
+    table), so there is no bank to add.
+    Answered 2026-12-09: shrink and move code; no layout change.  When a build overflows, make code smaller (big rare
+    paths not inlined, shared helpers) and move late code to whichever bank has room.

@@ -3,7 +3,7 @@
 ; The processor is native and in kernel mode, with interrupts disabled and the NMI timer's NMI off; ROM and RAM have long
 ; since swapped (HCP65Lib/Docs/hcp65/memory-map.md).  So the start up:
 ;
-;   1. Clears the top 1KB of RAM bank 7: the user mode remap table's pages for process IDs $FC-$FF.
+;   1. Clears the top 4KB of RAM bank 7: the user mode remap table's pages for process IDs $F0-$FF.
 ;   2. Sets the stack and the direct page, clears bss, sets up the heap, calls the init table's routines (each global's
 ;      R_Initialise, in link order) and main, then waits for interrupts.
 ;
@@ -14,8 +14,10 @@
 ; vector; the code is in bank 1 onwards and runs at the address it is linked at.
 
 
-KERNAL_STACK_TOP	= 0xBFFF		; The kernal's stack.
-KERNAL_REMAP_TABLE	= 0x07FC00		; Process $FC's page of the remap table.
+KERNAL_STACK_TOP	= 0xBFFF		; The kernal's main's stack (KernalScheduler.h's); each process has its own below it.
+KERNAL_REMAP_TABLE	= 0x07F000		; Process $F0's page of the remap table (KernalScheduler.h's KERNAL_PROCESS_BASE_ID).
+KERNAL_SLICE_TICKS	= 5				; KernalScheduler.h's: a process's turn.
+KERNAL_FILE_STACK_TOP	= 0xFEFF		; KernalScheduler.h's: the stack the calls that never sleep share.
 KERNAL_INTERRUPT_DEPTH	= 0x100009	; The processor board's interrupt depth register.
 KERNAL_NMI_STATE	= 0x100007		; D0: the timer's NMI (written 1: cleared).
 KERNAL_NMI_TIMER	= 0x01
@@ -40,7 +42,7 @@ BrkStub:
 AbortStub:
 		jml KernalAbort
 NmiStub:
-		jml KernalNmi
+		jml KernalNmiTick
 IrqStub:
 		jml KernalIrq
 
@@ -55,7 +57,7 @@ Start:
 		.width (A, X), 16
 		lda 0
 		sta [KERNAL_REMAP_TABLE]:24
-		lda 0x400 - 3
+		lda 0x1000 - 3
 		ldx KERNAL_REMAP_TABLE & 0xFFFF
 		ldy (KERNAL_REMAP_TABLE & 0xFFFF) + 2
 		mvn 0x07, 0x07
@@ -74,8 +76,11 @@ KernalAbort:
 
 		; An IRQ (KernalInterrupts.asm dispatches it).  From user mode (the interrupt depth is 1: this vector pull
 		; counted it up from 0) the frame is on the process's stack and S still points there, in MPU RAM now: the
-		; registers are saved without the stack, as KernalCop does, and the dispatch runs on the kernal's stack below
-		; where KernalEnterUser left it.  From kernel mode (a wait let it in) they go on the kernal's stack.
+		; registers are saved in gsKernalCall without the stack, as KernalCop saves them, and the dispatch runs on the
+		; process's kernal stack below where KernalEnterUser left it.  Then the scheduler may switch to another process
+		; (KernalPreemptCheck: the interrupt woke the foreground one), which is why the registers go where the process's
+		; own are (the scheduler keeps a gsKernalCall for each), and the process may have been asked to end.  From kernel
+		; mode (a wait let it in) they go on the kernal's stack and it returns to the wait.
 		;
 		; For a debugger (DebuggerPlan.txt, decision 6) each way is described from where it is known (.dfunction,
 		; Assembler65Lib's CAsm65StackWalker): from kernel mode its caller is found from the pushes; from user mode
@@ -112,20 +117,27 @@ KernalIrq:
 KernalIrqFromUser:
 		.dfunction "[Interrupt]", userinterrupt
 		.width (A, X), 16
+		lda [_gauiKernalIrqSave + 0]:24
+		sta [_gsKernalCall + 0]:24
 		txa
-		sta [_gauiKernalIrqSave + 2]:24
+		sta [_gsKernalCall + 2]:24
 		tya
-		sta [_gauiKernalIrqSave + 4]:24
+		sta [_gsKernalCall + 4]:24
 		tsc
-		sta [_gauiKernalIrqSave + 6]:24
+		sta [_gsKernalCall + 6]:24
 		tdc
-		sta [_gauiKernalIrqSave + 8]:24
+		sta [_gsKernalCall + 8]:24
 		lda [_gsKernalCall + 12]:24
 		tcs
+		lda 0
+		sep m
 		phb
+		pla
+		rep m
+		sta [_gsKernalCall + 10]:24
 		phk
 		plb
-		lda [_gauiKernalIrqSave + 6]:24
+		lda [_gsKernalCall + 6]:24
 		pha
 		phd
 		.dframe S, 4
@@ -134,26 +146,101 @@ KernalIrqFromUser:
 		lda 0
 		tcd
 		jsl _KernalIrqDispatch
+		jsl _KernalPreemptCheck
 		.width (A, X), 16
-		pld
+		lda [_gsKernalCall + 14]:24
 		.dend
-		pla
-		plb
-		lda [_gauiKernalIrqSave + 6]:24
-		tcs
-		lda [_gauiKernalIrqSave + 4]:24
-		tay
-		lda [_gauiKernalIrqSave + 2]:24
-		tax
-		lda [_gauiKernalIrqSave + 0]:24
+		bne KernalIrqEnded
+		jmp KernalReturnToUser
+KernalIrqEnded:
+		jmp KernalCopExit
+
+
+		; The timer's NMI (Start.asm's own; the boot loader's is StartRuntime.inc's KernalNmi): the tick is counted
+		; (guiKernalTicks) and cleared.  If it came from user mode once the running process's turn is over
+		; (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves them and
+		; the scheduler may switch to another process (KernalPreemptCheck).  Otherwise nothing goes on the stack but the
+		; frame (an NMI can come at any time, even while an IRQ or COP is changing stacks: from user mode nothing is), and
+		; only A is used.
+KernalNmiTick:
+		rep m
+		sta [_guiKernalNmiSave]:24
+		sep m
+		lda [KERNAL_NMI_STATE]:24
+		and KERNAL_NMI_TIMER
+		beq KernalNmiTickDone
+		sta [KERNAL_NMI_STATE]:24
+		rep m
+		lda [_guiKernalTicks]:24
+		inc A
+		sta [_guiKernalTicks]:24
+		bne KernalNmiTickCounted
+		lda [_guiKernalTicks + 2]:24
+		inc A
+		sta [_guiKernalTicks + 2]:24
+KernalNmiTickCounted:
+		sep m
+		lda [KERNAL_INTERRUPT_DEPTH]:24
+		rep m
+		and 0xFF
+		cmp 1
+		bne KernalNmiTickDone
+		lda [_guiKernalTicks]:24
+		sec
+		sbc [_guiKernalSliceStart]:24
+		cmp KERNAL_SLICE_TICKS
+		bcs KernalNmiFromUser
+KernalNmiTickDone:
+		rep m
+		lda [_guiKernalNmiSave]:24
 		rti
+KernalNmiFromUser:
+		.dfunction "[Interrupt]", userinterrupt
+		rep (m, x)
+		.width (A, X), 16
+		lda [_guiKernalNmiSave]:24
+		sta [_gsKernalCall + 0]:24
+		txa
+		sta [_gsKernalCall + 2]:24
+		tya
+		sta [_gsKernalCall + 4]:24
+		tsc
+		sta [_gsKernalCall + 6]:24
+		tdc
+		sta [_gsKernalCall + 8]:24
+		lda [_gsKernalCall + 12]:24
+		tcs
+		lda 0
+		sep m
+		phb
+		pla
+		rep m
+		sta [_gsKernalCall + 10]:24
+		phk
+		plb
+		lda [_gsKernalCall + 6]:24
+		pha
+		phd
+		.dframe S, 4
+		.dsaved D, -3
+		.dsaved S, -1
+		lda 0
+		tcd
+		jsl _KernalPreemptCheck
+		.width (A, X), 16
+		lda [_gsKernalCall + 14]:24
+		.dend
+		bne KernalNmiEnded
+		jmp KernalReturnToUser
+KernalNmiEnded:
+		jmp KernalCopExit
 
 
 		; A kernal call: COP n from a process.  Its frame is on the process's stack and S still points there (in MPU
-		; RAM now), so the registers are saved without the stack, then the call runs on the kernal's stack below where
-		; KernalEnterUser left it for this process (so a process run during another's execute call has its calls below
-		; the other's).  KernalCopCall (C++) reads the signature byte through the remap table.  The exit call goes back
-		; to whoever ran the process (KernalEnterUser's caller); every other call returns to the process.
+		; RAM now), so the registers are saved without the stack, then the call runs on the process's kernal stack, below
+		; where KernalEnterUser left it (KernalProcessMain's).  KernalCopCall (C++) reads the signature byte through the
+		; remap table.  A call may sleep (KernalScheduler.cpp): other processes run and come back to it.  The exit call,
+		; or a process asked to end, goes back to KernalEnterUser's caller; every other call returns to the process.
 KernalCop:
 		.dfunction "[Kernal call]", userinterrupt
 		rep (m, x)
@@ -190,6 +277,9 @@ KernalCop:
 		.dend
 		bne KernalCopExit
 
+		; Back to the process: its registers from gsKernalCall (KernalIrq and KernalNmiTick come here too).
+KernalReturnToUser:
+		.width (A, X), 16
 		sep m
 		lda [_gsKernalCall + 10]:24
 		pha
@@ -231,3 +321,58 @@ _KernalEnterUser:
 		lda [_gsKernalCall + 6]:24
 		tcs
 		rti
+
+
+		; extern "C" void KernalSwitch(void): leaves the running process for another (KernalScheduler.cpp's
+		; KernalSwitchTo).  P, the data bank and D go on this one's kernal stack and S to guiKernalSwitchFrom; S comes
+		; from guiKernalSwitchTo, the other's, which pulls what it pushed when it left (or a new process's frame,
+		; returning to KernalProcessEntry).  Everything else is the caller's to keep, as for any call.
+		.global _KernalSwitch
+_KernalSwitch:
+		.dfunction "KernalSwitch"
+		.width (A, X), 16
+		php
+		phb
+		phd
+		tsc
+		sta [_guiKernalSwitchFrom]:24
+		lda [_guiKernalSwitchTo]:24
+		tcs
+		pld
+		plb
+		plp
+		rtl
+
+
+		; extern "C" void KernalProcessEntry(void): where a new process's kernal stack starts (the frame
+		; KernalCreateProcess puts there for KernalSwitch to pull).  KernalProcessMain never returns.
+		.global _KernalProcessEntry
+_KernalProcessEntry:
+		.dfunction "KernalProcessEntry"
+		rep (m, x)
+		.width (A, X), 16
+		lda 0
+		tcd
+		phk
+		plb
+		jsl _KernalProcessMain
+KernalProcessEntryEnd:
+		bra KernalProcessEntryEnd
+
+
+		; extern "C" void KernalRunOnFileStack(void): calls KernalFileStackMain with S at the file stack's top
+		; (KernalScheduler.cpp's KernalOnFileStack), and puts S back after.  Everything else is the caller's to keep, as
+		; for any call.
+		.global _KernalRunOnFileStack
+_KernalRunOnFileStack:
+		.dfunction "KernalRunOnFileStack"
+		.width (A, X), 16
+		tsc
+		sta [_guiKernalFileStackFrom]:24
+		lda KERNAL_FILE_STACK_TOP
+		tcs
+		jsl _KernalFileStackMain
+		.width (A, X), 16
+		lda [_guiKernalFileStackFrom]:24
+		tcs
+		rtl

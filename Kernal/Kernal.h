@@ -15,7 +15,7 @@
 #define KERNAL_OS_MAX_SIZE				0x30100		//To the end of bank 3.
 #define KERNAL_LATE_FILE				"\\OS\\OS2.SYS"	//The late code, from __late_start (KERNAL_LATE_START) to __late_end.
 #define KERNAL_LATE_START				0x070000	//HCP65Kernal.vcxproj's LateRegion: up to the remap table's pages for
-#define KERNAL_LATE_END					0x07F000	//process IDs $F0 to $FF (KERNAL_LAST_PROCESS_ID is $FC).
+#define KERNAL_LATE_END					0x07F000	//process IDs $F0 to $FF (KernalScheduler.h).
 #define KERNAL_STARTUP_FILE				"\\OS\\STARTUP.TXT"	//Its first line: the program's path, then its argument (decimal), if any.
 #define KERNAL_DEFAULT_STARTUP			"\\OS\\INIT.EXE"	//Without STARTUP.TXT.
 #define KERNAL_STARTUP_LENGTH			128			//The longest first line STARTUP.TXT may have.
@@ -34,6 +34,8 @@
 #define KERNAL_STATE_NO_OS				0x000A		//The boot loader: OS.SYS isn't on the card, or isn't an OS (uiBootResult says which).
 #define KERNAL_STATE_OS_STARTED			0x000B		//The boot loader jumped to OS.SYS, which hasn't started yet.
 #define KERNAL_STATE_NO_LATE			0x000C		//The kernal: OS2.SYS isn't on the card or isn't OS.SYS's (uiBootResult says which).
+#define KERNAL_STATE_KERNAL_STACK		0x000D		//A kernal stack grew past its room (KernalScheduler.h): uiBootResult is whose.
+#define KERNAL_STATE_FILE_STACK_SLEEP	0x000E		//A call slept on the file stack (KernalOnFileStack): uiBootResult is whose.
 
 //uiBootResult in KERNAL_STATE_NO_OS and KERNAL_STATE_NO_LATE.
 #define KERNAL_OS_SUCCESS				0

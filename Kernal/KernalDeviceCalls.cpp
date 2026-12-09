@@ -3,6 +3,8 @@
 #include "KernalDriver.h"
 #include "Kernal.h"
 #include "KernalProcess.h"
+#include "KernalScheduler.h"
+#include "KernalInterrupts.h"
 #include "KernalConsole.h"
 #include "KernalDeviceCalls.h"
 
@@ -145,7 +147,9 @@ static uint16 KernalDeviceOpenCall(uint32 uiManufacturer, uint32 uiName, uint16 
 		return KERNAL_DEVICE_NO_HANDLES;
 	}
 
+	KernalTakeGates(KERNAL_GATE(pcDriver->GetSlot()));
 	uiResult = pcDriver->Open(uiUnit, KernalCurrentProcess());
+	KernalLeaveGates(KERNAL_GATE(pcDriver->GetSlot()));
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
 		return uiResult;
@@ -191,8 +195,54 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 			return KERNAL_DEVICE_SUCCESS;
 		}
 	}
+	KernalTakeGates(KERNAL_GATE(uiSlot));
 	pcDriver->Close(uiUnit, uiProcess);
+	KernalLeaveGates(KERNAL_GATE(uiSlot));
 	return KERNAL_DEVICE_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A wait on the console's input for uiValue, up to uiTicks.  A process in
+// the background sleeps until it has the foreground first.  Only the
+// input board's gate is held while it sleeps for what is typed, so the
+// console's output goes on meanwhile.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalConsoleWait(uint32 uiValue, uint16 uiTicks)
+{
+	uint32	uiStart;
+	uint32	uiWaited;
+	uint32	uiGates;
+	uint32	uiInputGate;
+	uint16	uiResult;
+	bool	bSleep;
+
+	uiStart = KernalTicks();
+	while (!KernalIsForeground())
+	{
+		uiWaited = KernalTicks() - uiStart;
+		if ((uiWaited > uiTicks) || KernalIsEndAsked())
+		{
+			return KERNAL_DEVICE_TIMEOUT;
+		}
+		KernalSleepForEventOrTicks(uiTicks - uiWaited + 1);
+	}
+
+	uiGates = gcKernalConsole.Enter();
+	uiResult = gcKernalConsole.Wait(uiValue, &bSleep);
+	if (!bSleep)
+	{
+		gcKernalConsole.Leave(uiGates);
+		return uiResult;
+	}
+	uiInputGate = gcKernalConsole.InputGate();
+	gcKernalConsole.Leave(uiGates & ~uiInputGate);
+	uiWaited = KernalTicks() - uiStart;
+	uiResult = gcKernalConsole.WaitInput((uiWaited < uiTicks) ? (uint16)(uiTicks - uiWaited) : 0);
+	KernalLeaveGates(uiInputGate);
+	return uiResult;
 }
 
 
@@ -201,31 +251,77 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 // A read, write, control or wait on a standard handle: the console's
 // (input on KERNAL_STANDARD_INPUT, output and control on
 // KERNAL_STANDARD_OUTPUT).  *psCall is the process's block at uiAddress.
+// A process in the background reads nothing, and what it writes, and its
+// changes to the console, are dropped unless it was started to share it
+// (KERNAL_PROCESS_SHARE); it can still ask the console's size.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalConsoleCall(SKernalDeviceCall* psCall, uint32 uiAddress)
 {
+	uint32	uiGates;
 	bool	bInput;
+	bool	bShown;
 	uint16	uiResult;
 
 	bInput = psCall->uiHandle == KERNAL_STANDARD_INPUT;
+	bShown = KernalIsForeground() || (KernalProcessFlags(KernalCurrentProcess()) & KERNAL_PROCESS_SHARE);
 	psCall->uiResult = 0;
 	switch (psCall->uiCall)
 	{
 	case KERNAL_DEVICE_CALL_READ:
-		uiResult = bInput ? gcKernalConsole.Read(psCall->uiAddress, psCall->uiLength, &psCall->uiResult) : KERNAL_DEVICE_NOT_SUPPORTED;
+		if (!bInput)
+		{
+			uiResult = KERNAL_DEVICE_NOT_SUPPORTED;
+		}
+		else if (!KernalIsForeground())
+		{
+			uiResult = KERNAL_DEVICE_SUCCESS;
+		}
+		else
+		{
+			uiGates = gcKernalConsole.Enter();
+			uiResult = gcKernalConsole.Read(psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
+			gcKernalConsole.Leave(uiGates);
+		}
 		break;
 
 	case KERNAL_DEVICE_CALL_WRITE:
-		uiResult = !bInput ? gcKernalConsole.Write(psCall->uiAddress, psCall->uiLength, &psCall->uiResult) : KERNAL_DEVICE_NOT_SUPPORTED;
+		if (bInput)
+		{
+			uiResult = KERNAL_DEVICE_NOT_SUPPORTED;
+		}
+		else if (!bShown)
+		{
+			psCall->uiResult = psCall->uiLength;
+			uiResult = KERNAL_DEVICE_SUCCESS;
+		}
+		else
+		{
+			uiGates = gcKernalConsole.Enter();
+			uiResult = gcKernalConsole.Write(psCall->uiAddress, psCall->uiLength, &psCall->uiResult);
+			gcKernalConsole.Leave(uiGates);
+		}
 		break;
 
 	case KERNAL_DEVICE_CALL_CONTROL:
-		uiResult = !bInput ? gcKernalConsole.Control(psCall->uiCode, psCall->uiValue, &psCall->uiResult) : KERNAL_DEVICE_NOT_SUPPORTED;
+		if (bInput)
+		{
+			uiResult = KERNAL_DEVICE_NOT_SUPPORTED;
+		}
+		else if (!bShown && (psCall->uiCode != KERNAL_CONSOLE_GET_COLUMNS) && (psCall->uiCode != KERNAL_CONSOLE_GET_ROWS))
+		{
+			uiResult = KERNAL_DEVICE_SUCCESS;
+		}
+		else
+		{
+			uiGates = gcKernalConsole.Enter();
+			uiResult = gcKernalConsole.Control(psCall->uiCode, psCall->uiValue, &psCall->uiResult);
+			gcKernalConsole.Leave(uiGates);
+		}
 		break;
 
 	case KERNAL_DEVICE_CALL_WAIT:
-		return bInput ? gcKernalConsole.Wait(psCall->uiValue, psCall->uiCode) : KERNAL_DEVICE_NOT_SUPPORTED;
+		return bInput ? KernalConsoleWait(psCall->uiValue, psCall->uiCode) : KERNAL_DEVICE_NOT_SUPPORTED;
 
 	default:
 		return KERNAL_DEVICE_BAD_HANDLE;
@@ -241,10 +337,11 @@ static uint16 KernalConsoleCall(SKernalDeviceCall* psCall, uint32 uiAddress)
 // memory.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalCallDevice(uint32 uiAddress)
+KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 {
 	SKernalDeviceCall	sCall;
 	CKernalDriver*		pcDriver;
+	uint32				uiGate;
 	uint16				uiUnit;
 	uint16				uiResult;
 
@@ -277,30 +374,37 @@ uint16 KernalCallDevice(uint32 uiAddress)
 	{
 		return KERNAL_DEVICE_BAD_HANDLE;
 	}
+
+	//One process at a time in a board's driver (KernalScheduler.h): a call that sleeps in it keeps the others out.
+	uiGate = KERNAL_GATE(pcDriver->GetSlot());
+	sCall.uiResult = 0;
+	KernalTakeGates(uiGate);
 	switch (sCall.uiCall)
 	{
 	case KERNAL_DEVICE_CALL_READ:
-		sCall.uiResult = 0;
 		uiResult = pcDriver->Read(uiUnit, sCall.uiValue, sCall.uiAddress, sCall.uiLength, &sCall.uiResult);
-		KernalCopyToUser(uiAddress + KERNAL_DEVICE_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
-		return uiResult;
+		break;
 
 	case KERNAL_DEVICE_CALL_WRITE:
-		sCall.uiResult = 0;
 		uiResult = pcDriver->Write(uiUnit, sCall.uiValue, sCall.uiAddress, sCall.uiLength, &sCall.uiResult);
-		KernalCopyToUser(uiAddress + KERNAL_DEVICE_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
-		return uiResult;
+		break;
 
 	case KERNAL_DEVICE_CALL_CONTROL:
-		sCall.uiResult = 0;
 		uiResult = pcDriver->Control(uiUnit, sCall.uiCode, sCall.uiValue, &sCall.uiResult);
-		KernalCopyToUser(uiAddress + KERNAL_DEVICE_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
-		return uiResult;
+		break;
 
 	case KERNAL_DEVICE_CALL_WAIT:
-		return pcDriver->Wait(uiUnit, sCall.uiValue, sCall.uiCode);
+		uiResult = pcDriver->Wait(uiUnit, sCall.uiValue, sCall.uiCode);
+		KernalLeaveGates(uiGate);
+		return uiResult;
+
+	default:
+		KernalLeaveGates(uiGate);
+		return KERNAL_DEVICE_BAD_ARGUMENT;
 	}
-	return KERNAL_DEVICE_BAD_ARGUMENT;
+	KernalLeaveGates(uiGate);
+	KernalCopyToUser(uiAddress + KERNAL_DEVICE_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
+	return uiResult;
 }
 
 

@@ -1,10 +1,15 @@
 #ifndef __KERNAL_PROCESS_H__
 #define __KERNAL_PROCESS_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "UserLib/HCP65User.h"
 
 
-#define KERNAL_FIRST_PROCESS_ID		0xFF		//The start up program's.  A process run by another gets the next ID down.
-#define KERNAL_LAST_PROCESS_ID		0xFC
+//Never inlined.  BaseLib's NO_INLINE is nothing under the 65 compilers (Define.h's __LIBC65__); the kernal needs it
+//where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h).
+#define KERNAL_NO_INLINE	__attribute__((noinline))
+
+
+#define KERNAL_FIRST_PROCESS_ID		0xFF		//The start up program's.  Others get the highest free ID (KernalScheduler.h).
 #define KERNAL_REMAP_TABLE			0x070000	//MPU RAM: a 256 byte page of physical banks per process ID.
 #define KERNAL_USER_STACK_TOP		0xEFFF		//In the process's bank 0.
 #define KERNAL_USER_MEMORY_SIZE		0xFF0300	//Where Libc65 reads the memory size, HCP65User.h's SKernalHeapInfo (a process address).
@@ -38,6 +43,7 @@
 #define KERNAL_BREAK_GO_ON			1			//Go on unless a debugger watches (TestLib's, so a run counts its failures).
 #define KERNAL_CALL_FILE			16			//A file call's block (KernalFiles.h).
 #define KERNAL_CALL_COPIED			17			//The copier's (KernalCopier.h), not a process's: it has moved its span.
+#define KERNAL_CALL_PROGRAM			18			//A program call's block (HCP65User.h's SKernalProgramCall).
 
 //Call results (KERNAL_RESULT_* in HCP65User.h).
 #define KERNAL_PROCESS_NONE				0
@@ -50,6 +56,10 @@
 #define KERNAL_PROCESS_BAD_ADDRESS		7
 #define KERNAL_PROCESS_STACK_OVERFLOW	9
 #define KERNAL_PROCESS_NULL_WRITE		10
+#define KERNAL_PROCESS_ENDED			14		//The waiter was asked to end (KernalEndProcess).
+#define KERNAL_PROCESS_RUNNING			15		//A wait for a process that hadn't ended in time.
+#define KERNAL_PROCESS_NOT_CHILD		16		//A wait for a process that isn't the caller's child.
+#define KERNAL_PROCESS_NOT_FOREGROUND	17		//The caller hasn't the console's foreground to give.
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).
@@ -68,12 +78,27 @@ struct SKernalCall
 };
 
 
+//What a process's call leaves while another runs (KernalScheduler.cpp keeps one for each): the running call's
+//registers and the globals that go with them.
+struct SKernalCallState
+{
+	SKernalCall	sCall;
+	uint8*		puiArguments;
+	uint32*		puiCanaries;
+	bool		bKernalCopy;
+};
+
+
 extern "C" SKernalCall	gsKernalCall;
 
 extern "C" void		KernalEnterUser(void) noexcept;		//Start.asm: RTI into the process; returns when it exits.
 extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
 
 uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
+uint16	KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
+void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
+void	KernalSaveCallState(SKernalCallState* psState);
+void	KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess);
 void	KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks);
 uint16	KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks);
 uint16	KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks);
@@ -103,6 +128,7 @@ bool	KernalUserMapped(uint32 uiAddress, uint32* puiInBank);
 class CFatFile;
 uint16		KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength);
 const char*	KernalProcessPath(void);
+const char*	KernalProcessPathOf(uint8 uiProcess);
 
 
 #endif // __KERNAL_PROCESS_H__

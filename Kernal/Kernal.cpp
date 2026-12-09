@@ -2,6 +2,7 @@
 #include "BaseLib/FatFile.h"
 #include "BaseLib/BankMallocator.h"
 #include "KernalDevices.h"
+#include "KernalScheduler.h"
 #include "KernalProcess.h"
 #include "Kernal.h"
 #include "KernalDriver.h"
@@ -198,9 +199,10 @@ static uint16 KernalLoadLate(void)
 //
 // The rest of the start up, once the late code is loaded: it is late code
 // itself (a late entry: the linker places only what it, and KernalCopCall,
-// lead to in OS2.SYS).  Loads each board's driver from \OS\Drivers and
-// runs the start up program, with the console (CKernalConsole) behind its
-// standard handles.
+// lead to in OS2.SYS).  Starts the scheduler, loads each board's driver
+// from \OS\Drivers and runs the start up program, with the console
+// (CKernalConsole) behind its standard handles.  When the start up
+// program ends, so do the processes still running.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" void KernalLate(void)
@@ -209,6 +211,7 @@ extern "C" void KernalLate(void)
 	uint16	uiArgument;
 	bool	bConsoleUART;
 
+	KernalInitScheduler();
 	KernalLoadDrivers();
 	gcKernalConsole.Init();
 	gcKernalScreen.Init();
@@ -217,6 +220,7 @@ extern "C" void KernalLate(void)
 	gcKernalConsole.SetCopyToUART(bConsoleUART);
 	gsKernalStatus.uiBootArgument = uiArgument;
 	gsKernalStatus.uiBootResult = KernalRunExecutable(szStartUp, uiArgument, &gsKernalStatus.uiExitCode);
+	KernalEndAllProcesses();
 	gcKernalConsole.Finish();
 	gsKernalStatus.uiHeapPeak = (uint32)gcHeap.PeakBytes();
 	gsKernalStatus.uiMainHeapPeak = KernalMainHeapPeak();

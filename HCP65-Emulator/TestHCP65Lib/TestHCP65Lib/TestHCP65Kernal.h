@@ -94,6 +94,17 @@
 #define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
 #define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
 #define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
+#define TEST_HCP65_MULTI_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "MultiCard.img"
+#define TEST_HCP65_MULTI_PROGRAM	"Programs" _FS_ "MultitaskTest" _FS_ "MultitaskTest.vcxproj"
+#define TEST_HCP65_MULTI_PATH		"\\multi.exe"
+#define TEST_HCP65_MULTI_TEXT		"Start\nShared\nEnd\n"	//MultitaskTest.cpp's lines and its shared child's.
+#define TEST_HCP65_MAIN_STACK		0xA000		//KernalScheduler.h's kernal stacks: the main one,
+#define TEST_HCP65_MAIN_STACK_SIZE	0x2000
+#define TEST_HCP65_STACK_SIZE		0x0C00		//a process's, from $FF's below the main one down,
+#define TEST_HCP65_FILE_STACK		0xD000		//the file stack,
+#define TEST_HCP65_FILE_STACK_SIZE	0x2F00
+#define TEST_HCP65_STACK_CANARY		8			//with this canary at each's bottom.
+#define TEST_HCP65_BANK0_SIZE		0x10000
 #define TEST_HCP65_PROFILE_ARGUMENT	5			//print.exe's argument for TestHCP65KernalProfile: its exit code too.
 #define TEST_HCP65_PROFILE_DEBUG	TEST_HCP65_OUTPUT _FS_ "print.debug"	//TestKernalPutExe's,
 #define TEST_HCP65_PROFILE_MAP		TEST_HCP65_OUTPUT _FS_ "print.map"		//and its map.
@@ -196,6 +207,7 @@
 #define TEST_HCP65_LARGE_SD_SOCKET	3
 #define TEST_HCP65_LARGE_UART_SOCKET	4
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
+#define TEST_HCP65_MULTI_MACHINE	TEST_HCP65_MACHINES _FS_ "Multitask.xml"
 #define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
 #define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
 #define TEST_HCP65_LOW_BOARDS_MACHINE	TEST_HCP65_MACHINES _FS_ "LowBoards.xml"	//An Any Mainboard: these are its sockets.

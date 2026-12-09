@@ -552,7 +552,7 @@ static bool KernalFileCallChanges(uint16 uiCall)
 // memory; the block's answers are written back.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalCallFile(uint32 uiAddress)
+KERNAL_NO_INLINE uint16 KernalCallFile(uint32 uiAddress)
 {
 	SKernalFileCall	sCall;
 	uint16			uiResult;

@@ -4,6 +4,7 @@
 #include "UserLib/HCP65SFT.h"
 #include "KernalProcess.h"
 #include "KernalConsole.h"
+#include "KernalScheduler.h"
 #include "KernalScreen.h"
 
 
@@ -271,7 +272,7 @@ uint16 CKernalScreen::BlitImage(const SKernalBlit* psBlit)
 // memory.  Returns a KERNAL_DEVICE_* result (a driver's are the same).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CKernalScreen::Call(uint32 uiAddress)
+uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 {
 	SKernalScreenCall	sCall;
 	SKernalBlit			sBlit;
@@ -366,7 +367,7 @@ uint16 CKernalScreen::Call(uint32 uiAddress)
 // its images' handles go.
 //
 //////////////////////////////////////////////////////////////////////////
-void CKernalScreen::ProcessEnded(uint8 uiProcess)
+void CKernalScreen::GatedProcessEnded(uint8 uiProcess)
 {
 	uint16	i;
 
@@ -383,3 +384,60 @@ void CKernalScreen::ProcessEnded(uint8 uiProcess)
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The screen's gate and the Video Board's (KernalScheduler.h): a screen
+// call holds them, so a process that sleeps in one (waiting for the
+// vertical blank) keeps the others out of the screen and the board.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CKernalScreen::Gates(void)
+{
+	CKernalDriver*	pcVideo;
+	uint32			uiGates;
+
+	uiGates = KERNAL_GATE(KERNAL_GATE_SCREEN);
+	pcVideo = KernalFindDriver(VIDEO_BOARD_MANUFACTURER, VIDEO_BOARD_NAME, 0);
+	if (pcVideo)
+	{
+		uiGates |= KERNAL_GATE(pcVideo->GetSlot());
+	}
+	return uiGates;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The screen call whose block is at uiAddress in the running process's
+// memory (GatedCall), behind the screen's gates.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE uint16 CKernalScreen::Call(uint32 uiAddress)
+{
+	uint32	uiGates;
+	uint16	uiResult;
+
+	uiGates = Gates();
+	KernalTakeGates(uiGates);
+	uiResult = GatedCall(uiAddress);
+	KernalLeaveGates(uiGates);
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiProcess has ended: the picture goes back to the text if it had it,
+// and its images are freed (GatedProcessEnded), behind the screen's gates.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalScreen::ProcessEnded(uint8 uiProcess)
+{
+	uint32	uiGates;
+
+	uiGates = Gates();
+	KernalTakeGates(uiGates);
+	GatedProcessEnded(uiProcess);
+	KernalLeaveGates(uiGates);
+}
