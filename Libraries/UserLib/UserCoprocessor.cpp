@@ -228,6 +228,25 @@ uint16 CCoprocessor::Stop(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Its memory mapped into the program while it is stopped
+// (COPROCESSOR_BOARD_MAP): *puiAddress is where its address 0 is, so
+// its job block is at *puiAddress + GetJob().  Unmap before Start.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCoprocessor::Map(uint32* puiAddress)
+{
+	return KernalDeviceControl(muiHandle, COPROCESSOR_BOARD_MAP, 0, puiAddress);
+}
+
+
+uint16 CCoprocessor::Unmap(void)
+{
+	return KernalDeviceControl(muiHandle, COPROCESSOR_BOARD_UNMAP, 0, NULL);
+}
+
+
 uint16 CCoprocessor::Wait(uint16 uiTicks)
 {
 	return KernalDeviceWait(muiHandle, 0, uiTicks);

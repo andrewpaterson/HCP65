@@ -265,6 +265,12 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
   first time and from where it stopped after that; [`COPROCESSOR_BOARD_STOP`] stops its clock so its
   memory can be read and written; [`COPROCESSOR_BOARD_STATE`] says whether it is running, reset, and
   whether it has touched (below).
+- [`COPROCESSOR_BOARD_MAP`] maps a stopped coprocessor's 1MB into the program, so it reads and writes
+  that memory in place, with no copy: the result is the program address of the coprocessor's address
+  0.  The kernal ([`KernalMapDeviceBanks`]) points 16 banks of the program's remap page, the highest
+  its heap hasn't used below the maths tables, at the board's banks, and the heap can't grow into
+  them.  While it is mapped [`COPROCESSOR_BOARD_RUN`] is refused with [`KERNAL_DEVICE_IN_USE`];
+  [`COPROCESSOR_BOARD_UNMAP`], closing the unit or the program ending takes the map out.
 - A coprocessor tells the main processor it has finished by reading or writing `$0F:FFFF`
   ([`COPROCESSOR_TOUCH_ADDRESS`]): the board interrupts, and [`KernalDeviceWait`] wakes, or returns at
   once if the touch came first.  A wait uses the touch up; one that doesn't come in the ticks given
@@ -315,7 +321,9 @@ waits, stops it and reads the status: a failed job's error is [`CCoprocessor::Ge
 results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  A pointer in the job block is
 declared [`TCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
 address, four bytes on both sides, which the host reads through with
-[`CCoprocessor::Read`] (`GetAddress`).  [`TestHCP65KernalCoprocessorMatrix`]'s host
+[`CCoprocessor::Read`] (`GetAddress`).  [`CCoprocessor::Map`] maps it instead, so the job block is at
+the address it gives plus [`CCoprocessor::GetJob`], read in place; [`CCoprocessor::Unmap`] before the
+next [`CCoprocessor::Start`].  [`TestHCP65KernalCoprocessorMatrix`]'s host
 program (`Programs/CoprocMatrix`) splits a 16 by 16 matrix multiply across four coprocessors this way:
 each gets both matrices and a quarter of the result's rows, the four run side by side, and their
 quarters make the product.

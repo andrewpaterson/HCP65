@@ -155,6 +155,75 @@ bool CoprocHostCheckJob(CCoprocessor* pcCoprocessor, uint16 uiDone)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Coprocessor 0's memory mapped into the program (CoprocessorPlan.txt
+// B6), its last job (uiDone jobs) finished: its job block read in place,
+// and its product through the job's pC, as the copy ReadJob made has
+// them; written in place, as ReadJob then reads it.  Mapped again, it is
+// where it was; coprocessor 1 goes elsewhere.  It can't be run while
+// mapped, and after Unmap its next job runs.  0 if all was right, else
+// the check that failed.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CoprocHostMap(CCoprocessor* pcCoprocessor, CCoprocessor* pcOther, uint16 uiDone)
+{
+	SCoprocTestJob*	psJob;
+	int32*			piC;
+	uint32			uiAddress;
+	uint32			uiAgain;
+	uint32			uiOther;
+	uint16			uiRows;
+	int				i;
+
+	if ((pcCoprocessor->Map(&uiAddress) != KERNAL_DEVICE_SUCCESS) || (uiAddress == 0) || ((uiAddress & 0xFFFF) != 0))
+	{
+		return 1;
+	}
+	if ((pcCoprocessor->Map(&uiAgain) != KERNAL_DEVICE_SUCCESS) || (uiAgain != uiAddress))
+	{
+		return 2;
+	}
+	if ((pcOther->Map(&uiOther) != KERNAL_DEVICE_SUCCESS) || (uiOther == uiAddress) || (pcOther->Unmap() != KERNAL_DEVICE_SUCCESS))
+	{
+		return 3;
+	}
+
+	psJob = (SCoprocTestJob*)(uiAddress + pcCoprocessor->GetJob());
+	if ((psJob->sHeader.uiID != COPROC_TEST_ID) || (psJob->sHeader.uiStatus != COPROCESSOR_JOB_DONE) || (psJob->uiDone != uiDone))
+	{
+		return 4;
+	}
+	piC = (int32*)(uiAddress + psJob->pC.GetAddress());
+	for (i = 0; i < COPROC_TEST_SIZE * COPROC_TEST_SIZE; i++)
+	{
+		if ((psJob->aiC[i] != gaiCoprocHostExpected[i]) || (piC[i] != gaiCoprocHostExpected[i]))
+		{
+			return 5;
+		}
+	}
+	psJob->uiRows = 5;
+	if ((pcCoprocessor->ReadJob(offsetof(SCoprocTestJob, uiRows), &uiRows, sizeof(uiRows)) != KERNAL_DEVICE_SUCCESS) || (uiRows != 5))
+	{
+		return 6;
+	}
+
+	if (pcCoprocessor->Run() != KERNAL_DEVICE_IN_USE)
+	{
+		return 7;
+	}
+	if (pcCoprocessor->Unmap() != KERNAL_DEVICE_SUCCESS)
+	{
+		return 8;
+	}
+	if (!CoprocHostStartJob(pcCoprocessor, 11) || (pcCoprocessor->Finish(COPROC_HOST_TICKS) != KERNAL_DEVICE_SUCCESS) || !CoprocHostCheckJob(pcCoprocessor, (uint16)(uiDone + 1)))
+	{
+		return 9;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
@@ -248,6 +317,13 @@ int main(void)
 	if (!CoprocHostCheckJob(&gacCoprocHost[0], 2))
 	{
 		return 41;
+	}
+
+	//Coprocessor 0's memory mapped into the program and read in place.
+	uiResult = CoprocHostMap(&gacCoprocHost[0], &gacCoprocHost[1], 2);
+	if (uiResult)
+	{
+		return 70 + uiResult;
 	}
 
 	//A command it doesn't know fails with the program's error, and it goes on.

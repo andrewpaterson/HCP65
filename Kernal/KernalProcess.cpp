@@ -575,6 +575,11 @@ uint16 KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 		{
 			uiNeeded++;
 		}
+		else if (gauiKernalBankOwners[puiPage[(uiAddress >> 16) + i]] != guiKernalProcess)
+		{
+			//A board's memory mapped there (KernalMapDeviceBanks), not heap.
+			return KERNAL_PROCESS_BAD_ADDRESS;
+		}
 	}
 	//The last free bank isn't given (KernalMapBank); low banks are once the others are used up.
 	KernalCountProcessBanks(&uiProcessBanks, &uiFreeBanks);
@@ -609,6 +614,86 @@ uint16 KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 	}
 	KernalGiveBackBanks(KernalRemapPage(guiKernalProcess), (uint16)(uiAddress >> 16), uiBanks, guiKernalProcess);
 	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A board's memory mapped into process uiProcess: its uiBanks physical
+// banks from uiPhysical (a window's, which no process owns) at the
+// highest uiBanks of the process's heap banks that it hasn't mapped, so
+// it reads and writes them in place (CoprocessorPlan.txt B6, the
+// Coprocessor Board's driver's).  The process address in *puiAddress;
+// KERNAL_PROCESS_NO_MEMORY if there is no such room.  Its heap can't
+// grow into them (KernalMapHeapBanks), and KernalUnmapDeviceBanks or
+// the process's end takes them out.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress)
+{
+	uint8*	puiPage;
+	uint16	uiFirst;
+	uint16	uiBank;
+	uint16	uiFree;
+	uint16	i;
+
+	if ((uiProcess < KERNAL_LAST_PROCESS_ID) || (uiPhysical == 0) || (uiBanks == 0) || ((uint16)uiPhysical + uiBanks > KERNAL_NUM_BANKS))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	puiPage = KernalRemapPage(uiProcess);
+	uiFirst = gauiKernalHeapBanks[uiProcess - KERNAL_LAST_PROCESS_ID];
+
+	//Down from the maths tables, the first run of uiBanks unmapped banks.
+	uiFree = 0;
+	for (uiBank = KERNAL_TABLES_USER_BANK; uiBank > uiFirst; uiBank--)
+	{
+		if (puiPage[uiBank - 1] != 0)
+		{
+			uiFree = 0;
+			continue;
+		}
+		uiFree++;
+		if (uiFree == uiBanks)
+		{
+			for (i = 0; i < uiBanks; i++)
+			{
+				puiPage[uiBank - 1 + i] = (uint8)(uiPhysical + i);
+			}
+			*puiAddress = (uint32)(uiBank - 1) << 16;
+			return KERNAL_PROCESS_NONE;
+		}
+	}
+	return KERNAL_PROCESS_NO_MEMORY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The board's banks KernalMapDeviceBanks mapped at uiAddress taken out
+// of process uiProcess's page: only those still mapped to them, so it
+// does nothing once the process has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical, uint16 uiBanks)
+{
+	uint8*	puiPage;
+	uint16	uiBank;
+	uint16	i;
+
+	if (uiProcess < KERNAL_LAST_PROCESS_ID)
+	{
+		return;
+	}
+	puiPage = KernalRemapPage(uiProcess);
+	uiBank = (uint16)(uiAddress >> 16);
+	for (i = 0; (i < uiBanks) && (uiBank + i < KERNAL_NUM_BANKS); i++)
+	{
+		if (puiPage[uiBank + i] == (uint8)(uiPhysical + i))
+		{
+			puiPage[uiBank + i] = 0;
+		}
+	}
 }
 
 

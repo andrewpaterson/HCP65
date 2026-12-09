@@ -26,6 +26,7 @@ uint16 CKernalCoprocessorBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
 	{
 		mauiTouched[i] = 0;
+		mauiMapped[i] = 0;
 	}
 
 	muiRegister = mpuiRegisters[COPROCESSOR_BOARD_REGISTER];
@@ -159,8 +160,7 @@ uint16 CKernalCoprocessorBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiV
 		Reset(uiUnit);
 		return KERNAL_DRIVER_SUCCESS;
 	case COPROCESSOR_BOARD_RUN:
-		Run(uiUnit);
-		return KERNAL_DRIVER_SUCCESS;
+		return Run(uiUnit);
 	case COPROCESSOR_BOARD_STOP:
 		Stop(uiUnit);
 		return KERNAL_DRIVER_SUCCESS;
@@ -169,6 +169,11 @@ uint16 CKernalCoprocessorBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiV
 		return KERNAL_DRIVER_SUCCESS;
 	case COPROCESSOR_BOARD_LOAD:
 		return Load(uiUnit, uiValue, puiResult);
+	case COPROCESSOR_BOARD_MAP:
+		return Map(uiUnit, puiResult);
+	case COPROCESSOR_BOARD_UNMAP:
+		Unmap(uiUnit);
+		return KERNAL_DRIVER_SUCCESS;
 	}
 	return KERNAL_DRIVER_NOT_SUPPORTED;
 }
@@ -213,11 +218,12 @@ uint16 CKernalCoprocessorBoard::OpenUnit(uint16 uiUnit)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Let go, by its process or when it ended: held in reset.
+// Let go, by its process or when it ended: unmapped, held in reset.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalCoprocessorBoard::CloseUnit(uint16 uiUnit)
 {
+	Unmap(uiUnit);
 	Reset(uiUnit);
 }
 
@@ -302,16 +308,69 @@ uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJo
 //
 // Its memory given back, out of reset (it starts from its reset vector)
 // and then its clock: it goes on from where it stopped, or starts.  A
-// touch from before is forgotten.
+// touch from before is forgotten.  KERNAL_DRIVER_IN_USE while its
+// memory is mapped into its process (Map).
 //
 //////////////////////////////////////////////////////////////////////////
-void CKernalCoprocessorBoard::Run(uint16 uiUnit)
+uint16 CKernalCoprocessorBoard::Run(uint16 uiUnit)
 {
+	if (mauiMapped[uiUnit] != 0)
+	{
+		return KERNAL_DRIVER_IN_USE;
+	}
 	mpuiRegisters[COPROCESSOR_BOARD_CLEAR + uiUnit] = 0;
 	mauiTouched[uiUnit] = 0;
 	WriteRegister((uint8)(muiRegister & ~(COPROCESSOR_BOARD_ACCESS << uiUnit)));
 	WriteFlags((uint8)(muiFlags | (1 << uiUnit)));
 	WriteRegister((uint8)(muiRegister & ~(COPROCESSOR_BOARD_RUN_STOPPED << uiUnit)));
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COPROCESSOR_BOARD_MAP: the stopped coprocessor's 1MB, 16 of the
+// window's banks, mapped into the process that has it open
+// (KernalMapDeviceBanks, CoprocessorPlan.txt B6); *puiAddress is where.
+// Mapped already, where it is.  KERNAL_DRIVER_IN_USE while it runs,
+// KERNAL_DRIVER_FAILED if the process has no room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Map(uint16 uiUnit, uint32* puiAddress)
+{
+	uint8*	puiMemory;
+
+	if (mauiMapped[uiUnit] != 0)
+	{
+		*puiAddress = mauiMapped[uiUnit];
+		return KERNAL_DRIVER_SUCCESS;
+	}
+	puiMemory = Memory(uiUnit, 0, COPROCESSOR_MEMORY_SIZE);
+	if (!puiMemory)
+	{
+		return muiMemory ? KERNAL_DRIVER_IN_USE : KERNAL_DRIVER_NOT_SUPPORTED;
+	}
+	if (KernalMapDeviceBanks(mauiOwners[uiUnit], (uint8)((uint32)puiMemory >> 16), COPROCESSOR_MEMORY_SIZE >> 16, puiAddress) != KERNAL_PROCESS_NONE)
+	{
+		return KERNAL_DRIVER_FAILED;
+	}
+	mauiMapped[uiUnit] = *puiAddress;
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COPROCESSOR_BOARD_UNMAP: Map's mapping taken out of its process.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Unmap(uint16 uiUnit)
+{
+	if (mauiMapped[uiUnit] != 0)
+	{
+		KernalUnmapDeviceBanks(mauiOwners[uiUnit], mauiMapped[uiUnit], (uint8)((muiMemory + (uint32)uiUnit * COPROCESSOR_MEMORY_SIZE) >> 16), COPROCESSOR_MEMORY_SIZE >> 16);
+		mauiMapped[uiUnit] = 0;
+	}
 }
 
 

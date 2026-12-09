@@ -7,7 +7,8 @@
 //The HCP65 Coprocessor Board's driver: what a program asks of the board's coprocessors (UserLib/HCP65CoprocessorBoard.h).
 //Each coprocessor fitted is a unit, opened by one process at a time.  Control resets, runs and stops it; Read and Write
 //reach its memory through the board's main memory window while it is stopped; Wait waits for it to touch
-//COPROCESSOR_TOUCH_ADDRESS (its INT, the board's interrupt).  The registers are written as the board's faults need
+//COPROCESSOR_TOUCH_ADDRESS (its INT, the board's interrupt).  Map puts a stopped coprocessor's memory into its process
+//(KernalMapDeviceBanks) until Unmap or Close, and Run refuses it meanwhile.  The registers are written as the board's faults need
 //(Faults 10): CRun in one write and CAccess in a later one.
 class CKernalCoprocessorBoard : public CKernalDriver
 {
@@ -16,6 +17,7 @@ protected:
 	uint8			muiFitted;		//Q0-Q3.
 	uint8			muiFlags;		//What was written to Flags and Register.
 	uint8			muiRegister;
+	uint32			mauiMapped[COPROCESSOR_BOARD_UNITS];	//Where Map put each in its process, 0 if it isn't mapped.
 	volatile uint8	mauiTouched[COPROCESSOR_BOARD_UNITS];	//Coprocessor n touched COPROCESSOR_TOUCH_ADDRESS since it was run or waited for: a byte
 														//each, so the interrupt and the calls each only store.
 
@@ -38,7 +40,9 @@ protected:
 
 	void	Reset(uint16 uiUnit);
 	uint16	Load(uint16 uiUnit, uint32 uiPath, uint32* puiJob);
-	void	Run(uint16 uiUnit);
+	uint16	Run(uint16 uiUnit);
+	uint16	Map(uint16 uiUnit, uint32* puiAddress);
+	void	Unmap(uint16 uiUnit);
 	void	Stop(uint16 uiUnit);
 	uint16	State(uint16 uiUnit);
 	uint8*	Memory(uint16 uiUnit, uint32 uiOffset, uint32 uiLength);

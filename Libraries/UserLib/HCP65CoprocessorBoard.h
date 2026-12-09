@@ -29,6 +29,13 @@
 											//KERNAL_DEVICE_BAD_ARGUMENT if it isn't a coprocessor program (no header, or
 											//a section outside the coprocessor's memory), KERNAL_DEVICE_FAILED if it
 											//can't be read.  Run it next.
+#define COPROCESSOR_BOARD_MAP			5	//Its 1MB mapped into the process (CoprocessorPlan.txt B6): the result is the
+											//process address of its address 0, so the program reads and writes its
+											//memory in place through a pointer (address + a coprocessor address).
+											//Only while stopped (KERNAL_DEVICE_IN_USE while it runs); RUN is refused
+											//(KERNAL_DEVICE_IN_USE) until UNMAP or Close.  KERNAL_DEVICE_FAILED if the
+											//process has no 16 unmapped banks of its heap's room left.
+#define COPROCESSOR_BOARD_UNMAP			6	//MAP's mapping taken out of the process.
 #define COPROCESSOR_BOARD_PATH_LENGTH	128			//LOAD's path, with its 0.
 
 #define COPROCESSOR_STATE_RUNNING		0x01
@@ -160,7 +167,8 @@ public:
 //coprocessor, Load a .cop onto it (it is started and runs to its job loop, and its job block is checked against the
 //shared header's ID, version and size), then for each job Write its inputs into the job block (GetJob is its address
 //in the coprocessor's memory), Start(command), Finish(ticks) and Read the results.  The coprocessor is stopped between
-//jobs, so its memory is the host's to read and write.  Close resets it.
+//jobs, so its memory is the host's to read and write: through Read and Write, or in place once Map has mapped it into
+//the host (Unmap before the next Start).  Close resets it.
 class CCoprocessor
 {
 protected:
@@ -189,6 +197,8 @@ public:
 	uint16	Wait(uint16 uiTicks);
 	uint16	State(uint16* puiState);
 	uint16	Header(SCoprocessorHeader* psHeader);
+	uint16	Map(uint32* puiAddress);
+	uint16	Unmap(void);
 
 	uint32	GetJob(void);
 	uint16	GetError(void);

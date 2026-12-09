@@ -174,6 +174,9 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 //  - A job each, side by side (a read while one runs is refused),
 //    finished and read back: the product, one job done and its data
 //    loaded; a second job for coprocessor 0, which stays resident.
+//  - Coprocessor 0's memory mapped into the host (COPROCESSOR_BOARD_MAP):
+//    its job block and product read in place and written, Run refused
+//    while mapped, and its next job run once unmapped.
 //  - An unknown command fails with the program's error.
 //  - coprocmaths.cop, built with the maths tables, on coprocessor 0: its
 //    header asks for them, the driver copies them in, and its floats,

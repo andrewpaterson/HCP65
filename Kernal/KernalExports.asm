@@ -184,6 +184,15 @@ _gauiKernalExports:
 		.long _KernalCopyMathTables__FPh
 		.long Export_KernalCopyMathTables__FPh_ax
 		.long _KernalCopyMathTables__FPh.ax
+		; A coprocessor's memory mapped into its process and out again, for the Coprocessor Board's driver (KernalProcess.h).
+		.long Export_KernalMapDeviceBanks__FhhjPm
+		.long _KernalMapDeviceBanks__FhhjPm
+		.long Export_KernalMapDeviceBanks__FhhjPm_axy
+		.long _KernalMapDeviceBanks__FhhjPm.axy
+		.long Export_KernalUnmapDeviceBanks__Fhmhj
+		.long _KernalUnmapDeviceBanks__Fhmhj
+		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
+		.long _KernalUnmapDeviceBanks__Fhmhj.axy
 KernalExportsEnd:
 
 		; The assembler counts them: eight bytes each.
@@ -354,3 +363,11 @@ Export_KernalCopyMathTables__FPh:
 		.byte "_KernalCopyMathTables__FPh", 0
 Export_KernalCopyMathTables__FPh_ax:
 		.byte "_KernalCopyMathTables__FPh.ax", 0
+Export_KernalMapDeviceBanks__FhhjPm:
+		.byte "_KernalMapDeviceBanks__FhhjPm", 0
+Export_KernalMapDeviceBanks__FhhjPm_axy:
+		.byte "_KernalMapDeviceBanks__FhhjPm.axy", 0
+Export_KernalUnmapDeviceBanks__Fhmhj:
+		.byte "_KernalUnmapDeviceBanks__Fhmhj", 0
+Export_KernalUnmapDeviceBanks__Fhmhj_axy:
+		.byte "_KernalUnmapDeviceBanks__Fhmhj.axy", 0

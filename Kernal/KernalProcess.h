@@ -109,5 +109,10 @@ const char*	KernalProcessPath(void);
 //or _BAD_ADDRESS.  The Coprocessor Board's driver's.
 uint16		KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit);
 
+//A board's memory (uiBanks physical banks from uiPhysical) mapped into a process's unmapped heap banks below the maths
+//tables, and taken out again (KernalProcess.cpp).  The Coprocessor Board's driver's (Map, CoprocessorPlan.txt B6).
+uint16		KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress);
+void		KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical, uint16 uiBanks);
+
 
 #endif // __KERNAL_PROCESS_H__
