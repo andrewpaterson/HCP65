@@ -18,13 +18,14 @@ Three files beside the code hold the rules, one line each, and are still worked 
 
 ## The toolchain
 
-One toolchain builds for both processors, in four places:
+One toolchain builds for both processors, in five places:
 
 | Part | Where | Is |
 |---|---|---|
-| Compiler | CommonLibraries, CppCompilerLib | C++ to each processor's assembly text ([Inside the Compiler](../inside.md), the [compiler's design](index.md)). [`CCPP65Builder`] runs a whole program: units, Libc65, the runtime, linking. |
-| Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files; the first five implement AssemblerLib's interfaces. |
-| What they share | CommonLibraries, AssemblerLib | The interfaces a toolchain implements (an object, a library, an assembler, a linker) and what isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
+| Compiler | CommonLibraries, CppCompilerLib | C++ to the IR, and the IR optimised ([Inside the Compiler](../inside.md), the [compiler's design](index.md)). |
+| Its 65 back ends | HCP65, CppCompiler65Lib | The IR to each processor's assembly text: the targets ([`CCPPTarget65C64`], [`CCPPTargetW65C816`]) and [`CCPP65Builder`], which runs a whole program: units, Libc65, the runtime, linking. |
+| Assembler and linker | HCP65, Assembler65Lib | [`CAsm65C64Assembler`], [`CAsmW65C816Assembler`], [`CAsm65Object`], [`CAsm65Library`], [`CAsm65Linker`] and the output files; the first five implement AssemblerLib's interfaces, as [`CAsm65DebugProcessor`] does its description of a processor. |
+| What they share | CommonLibraries, AssemblerLib | The interfaces a toolchain implements (an object, a library, an assembler, a linker, a processor's description for the debug records) and what isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
 | `hcp65build` | HCP65-IDE, HCP65Build and BuildLib | The command line build ([Building Programs](../building.md)); [`CHCP65Build`] is the same build inside the IDE. |
 
 A build never leaves memory until its program is written:
@@ -314,7 +315,7 @@ debugger:
 | [`CAsm65FrameCheck`], [`CAsm65C64FrameCheck`], [`CAsmW65C816FrameCheck`] | The calls a program makes, followed a step at a time: the truth a stack walk is checked against; on the W65C816, stores into a caller's frame. |
 | [`CAsm65DebugProcessor`] | Each processor as its debug records name it ([`Asm65DebugProcessor`], [`Asm65DebugProcessorNamed`]): its registers ([`EAsmW65C816DebugRegister`], [`EAsm65C64DebugRegister`]), their names and sizes, and how a function is got to ([`EAsm65DebugEntry`]). |
 | [`CAsm65StackWalker`], [`CAsm65C64StackWalker`], [`CAsmW65C816StackWalker`] | The calls a stopped processor is in ([`SAsmStackFrame`]), from its registers ([`AsmW65C816StackRegisters`], [`Asm65C64StackRegisters`]), memory and debug records.  A function's exit is read from its code up to its `ret` or `rtl`, or a `jmp` or `jml` out of it (a tail call: the function the jump goes to returns to the caller, so the frame it left isn't in the walk). |
-| [`CAsmProfile`], [`CAsm65ProfiledCore`], [`CAsm65ProfileRecorder`] | A profile of a run on either processor: functions, lines, call sites, counted by a recorder fed an instruction at a time (by [`CAsm65ProfiledCore::Run`] here); the W65C816 back end's aligned frames and the inliner read it. |
+| [`CAsm65ProfiledCore`], [`CAsm65ProfileRecorder`] | A profile (AssemblerLib's [`CAsmProfile`]) of a run on either processor: functions, lines, call sites, counted by a recorder fed an instruction at a time (by [`CAsm65ProfiledCore::Run`] here); the W65C816 back end's aligned frames and the inliner read it. |
 | [`AsmW65C816Disassemble`] | W65C816 code back to the assembler's syntax. |
 
 ## Tests
@@ -346,6 +347,11 @@ every `asm` block on the site's 65C64 pages.
   go there.
 - The source read a line at a time, so an assembly is never all in memory (2026-10-31).
 - No debug records in an object compiled for the HCP65: 14.7 KB of kernal (2026-11-23).
+- What a toolchain's parts share and the interfaces they implement are CommonLibraries' AssemblerLib, this library
+  the 65's implementation, so CommonLibraries needs nothing of HCP65's (2026-12-07 to 09,
+  [AssemblerLib](assemblerlib.md)): the profile, the line table, the debug records and info and a stack walk's frames
+  moved there, renamed without the 65; the processors, registers and kinds of entry the records number stayed here
+  ([`CAsm65DebugProcessor`]).
 - Claude's choices of 2026-10-23, never ratified by me and kept since: implicit externals; a section's kind from its
   name; the `comdat` syntax; bss writes no bytes, so a start up clears it; one shared stub for every missing name.
   A label before `.section` was first bound in the new section, as with `.org`; since 2026-11-16 it binds in the

@@ -13,7 +13,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   Visual Studio solution whose project says how it is compiled and linked for the HCP65 (its `HCP65Compile` and
   `HCP65Link` groups), with its shared run configurations in a `.run` folder beside it.
 - `Cards/`: the card files, one for each SD card image the programs are debugged on, listing what is on it.
-- `Libraries/`: Assembler65Lib (assembler and linker for the 65C64 and W65C816), CppCompiler65Lib (the C++
+- `Libraries/`: Assembler65Lib (assembler and linker for the 65C64 and W65C816, implementing CommonLibraries'
+  AssemblerLib's interfaces, and the processors' descriptions for the debug records), CppCompiler65Lib (the C++
   compiler's 65C64 and W65C816 back ends, targets and program builder; CommonLibraries' CppCompilerLib is the rest),
   Libc65 (the C library and runtime), UserLib (program start-up and kernal calls), DebugLib, DeviceRomLib.
 - `Tests/`: TestAssembler65Lib, TestLibc65, TestCppCompiler65Lib (the compiler's tests that compile and run 65 code),
