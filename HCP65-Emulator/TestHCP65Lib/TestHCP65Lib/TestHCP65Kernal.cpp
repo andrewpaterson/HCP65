@@ -28,6 +28,7 @@
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65DebugTarget.h"
 #include "HCP65Lib/HCP65Audio.h"
+#include "HCP65Lib/HCP65Coprocessor.h"
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65UART.h"
 #include "HCP65Lib/HCP65VIA.h"
@@ -943,6 +944,16 @@ static bool TestKernalPutFiles(void)
 		return false;
 	}
 
+	//boottest.exe runs the coprocessor template's squares.cop on the Coprocessor Board (CoprocessorPlan.txt B8).
+	if (!TestKernalPutDriver(TEST_HCP65_BOOT_CARD_IMAGE, TEST_HCP65_COPROC_DRIVER_PATH, TEST_HCP65_COPROC_DRIVER))
+	{
+		return false;
+	}
+	if (!TestKernalMakeCoprocessorImage(TEST_HCP65_COPROC_TEMPLATE_PROGRAM, TEST_HCP65_COPROC_TEMPLATE_IMAGE, false) || !FatPutDiskFileOnImage(TEST_HCP65_BOOT_CARD_IMAGE, TEST_HCP65_COPROC_TEMPLATE_PATH, TEST_HCP65_COPROC_TEMPLATE_IMAGE))
+	{
+		return false;
+	}
+
 	if (!TestKernalPutTables(TEST_HCP65_BOOT_CARD_IMAGE))
 	{
 		return false;
@@ -1282,6 +1293,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	uint32				uiKernalEnd;
 	CHCP65SDCard*		pcSDCard;
 	CTestStrayDevice*	pcStray;
+	CHCP65CoprocessorBoard*	pcCoprocessors;
 	CHCP65DebugPort*	pcPort;
 	EDebugProcessEvent	eEvent;
 	SDebugProcess		sProcess;
@@ -1334,6 +1346,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
 	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
 	pcStray = (CTestStrayDevice*)TestKernalBoard(&cMainboard, TEST_HCP65_STRAY_SOCKET, TEST_HCP65_STRAY_TYPE);
+	pcCoprocessors = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_BOOT_COPROC_SOCKET, HCP65_COPROCESSOR_BOARD_NAME);
 	pcPort = cHCP65.GetDebugPort();
 	AssertInt(TEST_HCP65_BLANK_CARD_SIZE / 512, pcSDCard->NumSectors(0));
 	TestKernalStart(&cHCP65, psKernal);
@@ -1405,15 +1418,18 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertInt(1 << TEST_HCP65_STRAY_SOCKET, sStatus.uiStrayInterrupts);
 
 	//The scan found the boards (the memory board too) by their device ROMs, and the stray device's blank ROM unrecognised.
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET), sStatus.uiDevices);
+	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET) | (1 << TEST_HCP65_MEMORY_SOCKET) | (1 << TEST_HCP65_BOOT_COPROC_SOCKET), sStatus.uiDevices);
 	AssertInt(1 << TEST_HCP65_STRAY_SOCKET, sStatus.uiBadDevices);
 
 	//The sound boards' driver was loaded from \OS\Drivers\SOUND.DRV once and drives both (the SD Card Board's is in the
 	//ROM); modplay.exe played through the first, with the device calls.  The debug port was told
-	//where the driver went, after the kernal, and (watched) stopped the run before the driver ran.
+	//where the driver went, after the kernal, and (watched) stopped the run before the driver ran.  The Coprocessor
+	//Board's, COPROC.DRV, was loaded after it.
 	AssertInt(0, sStatus.uiDriverError);
-	AssertInt((1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET), sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
+	AssertInt((1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET) | (1 << TEST_HCP65_BOOT_COPROC_SOCKET), sStatus.uiLoadedDrivers);
+	AssertSize(2, pcPort->NumDrivers());
+	AssertString(TEST_HCP65_COPROC_DRIVER_PATH, pcPort->GetDriver(1)->szName);
+	AssertInt(TEST_HCP65_BOOT_COPROC_SOCKET, pcPort->GetDriver(1)->uiSlot);
 	uiKernalEnd = psKernal->uiKernalEnd;
 	AssertString(TEST_HCP65_SOUND_DRIVER_PATH, pcPort->GetDriver(0)->szName);
 	AssertInt(TEST_HCP65_AUDIO_SOCKET, pcPort->GetDriver(0)->uiSlot);
@@ -1422,8 +1438,15 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertTrue(pcPort->GetDriver(0)->uiAddress + pcPort->GetDriver(0)->uiSize <= 0x070000);
 	AssertTrue(pcPort->TakeDriverEvent(&sDriver));
 	AssertInt(pcPort->GetDriver(0)->uiAddress, sDriver.uiAddress);
+	AssertTrue(pcPort->TakeDriverEvent(&sDriver));
+	AssertInt(pcPort->GetDriver(1)->uiAddress, sDriver.uiAddress);
 	AssertFalse(pcPort->TakeDriverEvent(&sDriver));
 	AssertTrue(pcStray->IsQuiet());
+
+	//boottest.exe ran squares.cop on the coprocessor (BootCheckCoprocessor; it exits with 600 and the step if the job
+	//went wrong), which ran, and closing it stopped it.
+	AssertTrue(pcCoprocessors->GetMPU(0)->NumCycles() > 0);
+	AssertFalse(pcCoprocessors->IsRunning(0));
 	AssertInt(uiSeconds, (uint32)sStatus.uiBootArgument);
 
 	//boottest.exe ran in user mode (process $FF), multiplied and divided with the tables, gave the kernal 300 * 200 / 3
@@ -1499,10 +1522,10 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertFalse(pcPort->TakeEvent(&eEvent, &sProcess));
 	AssertSize(0, pcPort->NumProcesses());
 
-	//The drivers took the SD Card Board and both sound boards out of reset at boot (modplay.exe left the
-	//first disabled; nothing used the second), and the test the stray device (the kernal's reset of it put its enable
-	//back).
-	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET) | (1 << TEST_HCP65_STRAY_SOCKET), cHCP65.GetDeviceEnables());
+	//The drivers took the SD Card Board, both sound boards and the Coprocessor Board out of reset at boot (modplay.exe
+	//left the first sound board disabled; nothing used the second), and the test the stray device (the kernal's reset
+	//of it put its enable back).
+	AssertInt((1 << TEST_HCP65_SD_SOCKET) | (1 << TEST_HCP65_AUDIO_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET) | (1 << TEST_HCP65_STRAY_SOCKET) | (1 << TEST_HCP65_BOOT_COPROC_SOCKET), cHCP65.GetDeviceEnables());
 	AssertFalse(pcAudio->IsEnabled());
 	AssertFalse(pcAudio2->IsEnabled());
 

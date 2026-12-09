@@ -255,6 +255,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_GRAPHICS_SOCKET	19
 #define TEST_HCP65_LCD_SOCKET		17
 #define TEST_HCP65_MEMORY_SOCKET	18			//The Memory Board (socket V): window 1, $400000 to $7FFFFF.
+#define TEST_HCP65_BOOT_COPROC_SOCKET	19		//TestHCP65KernalBoot's Coprocessor Board, whose coprocessor runs squares.cop.
 #define TEST_HCP65_PRIVATE_SOCKET	3			//A private board (socket X), scanned before the Memory Board.
 #define TEST_HCP65_SOCKET_U			2			//The main memory channel's sockets, S to Z.
 #define TEST_HCP65_SOCKET_V			3
@@ -536,6 +537,7 @@ void TestHCP65KernalUART(STestKernal* psKernal);
 void TestHCP65KernalVIA(STestKernal* psKernal);
 void TestHCP65KernalCoprocessor(STestKernal* psKernal);
 bool TestKernalPutTables(const char* szImage);
+bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables);
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal);

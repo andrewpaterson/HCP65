@@ -1,6 +1,8 @@
+#include <stddef.h>
 #include <string.h>
 #include "HCP65User.h"
 #include "HCP65SoundBoard.h"
+#include "../Templates/Coprocessor/SquaresJob.h"
 
 
 #define BOOT_PROGRAM	"\\modplay.exe"
@@ -18,6 +20,9 @@
 #define BOOT_NULL		0xB0C4	//The argument of a child that writes through a NULL pointer.
 #define BOOT_CANARIES	500		//The exit code when such a child wasn't ended as it should be, plus which.
 #define BOOT_FRAME		512		//The bytes of stack each of BootOverflow's calls takes.
+#define BOOT_COPROCESSOR	600	//The exit code when the coprocessor's job went wrong, plus which step.
+#define BOOT_SQUARES	"\\squares.cop"	//The coprocessor program it runs (the template's, HCP65/Templates/Coprocessor).
+#define BOOT_SQUARES_TICKS	(KERNAL_DEVICE_TICKS_PER_SECOND * 4)
 
 
 //In globals so the compiler can't work the answers out itself.
@@ -360,11 +365,78 @@ uint16 BootCheckCanaries(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Runs squares.cop (the coprocessor template's program) on the first
+// Coprocessor Board's first coprocessor, if there is one, through
+// UserLib's CCoprocessor and COPROC.DRV: one job of SQUARES_COUNT values,
+// each squared in place.  0 if it did, or there is no Coprocessor Board
+// (the boot card is run on machines without one), otherwise the step
+// that went wrong (CoprocessorPlan.txt B8).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 BootCheckCoprocessor(void)
+{
+	CCoprocessor	cCoprocessor;
+	int32			aiValues[SQUARES_COUNT];
+	uint16			uiCount;
+	uint16			uiResult;
+	uint16			uiStep;
+	uint16			i;
+
+	uiCount = SQUARES_COUNT;
+	for (i = 0; i < uiCount; i++)
+	{
+		aiValues[i] = (int32)i * 3 - 100;
+	}
+	cCoprocessor.Init();
+	uiResult = cCoprocessor.Open(0, 0);
+	if (uiResult == KERNAL_DEVICE_NOT_FOUND)
+	{
+		cCoprocessor.Kill();
+		return 0;
+	}
+	uiStep = 0;
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		uiStep = 1;
+	}
+	else if (cCoprocessor.Load(BOOT_SQUARES, SQUARES_ID, SQUARES_VERSION, sizeof(SSquaresJob), BOOT_SQUARES_TICKS) != KERNAL_DEVICE_SUCCESS)
+	{
+		uiStep = 2;
+	}
+	else
+	{
+		cCoprocessor.WriteJob(offsetof(SSquaresJob, uiCount), &uiCount, sizeof(uiCount));
+		cCoprocessor.WriteJob(offsetof(SSquaresJob, aiValues), aiValues, sizeof(aiValues));
+		if ((cCoprocessor.Start(SQUARES_RUN) != KERNAL_DEVICE_SUCCESS) || (cCoprocessor.Finish(BOOT_SQUARES_TICKS) != KERNAL_DEVICE_SUCCESS))
+		{
+			uiStep = 3;
+		}
+		else
+		{
+			cCoprocessor.ReadJob(offsetof(SSquaresJob, aiValues), aiValues, sizeof(aiValues));
+			for (i = 0; (i < uiCount) && (uiStep == 0); i++)
+			{
+				if (aiValues[i] != ((int32)i * 3 - 100) * ((int32)i * 3 - 100))
+				{
+					uiStep = 4;
+				}
+			}
+		}
+	}
+	cCoprocessor.Close();
+	cCoprocessor.Kill();
+	return uiStep;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The boot test's start up program: loads the maths tables from the SD card into main
 // memory (MULT, and INVERT's upper half; it is built without them,
 // MathTables="false", so it can),
 // multiplies and divides and gives the kernal a value, checks the device
-// calls (BootCheckDevices), the heap's banks (BootCheckMemory) and the canaries (BootCheckCanaries), then runs modplay.exe (built with the tables)
+// calls (BootCheckDevices), the heap's banks (BootCheckMemory), the canaries (BootCheckCanaries) and a coprocessor
+// program (BootCheckCoprocessor), then runs modplay.exe (built with the tables)
 // with its own argument and exits with modplay's exit code (or 100 and
 // why it couldn't run).  Run with BOOT_CHILD or BOOT_CHILD_TWO it is
 // BootChild; with BOOT_STACK, BootOverflow; with BOOT_NULL it writes
@@ -425,6 +497,12 @@ int main(void)
 	if (uiResult != 0)
 	{
 		return BOOT_CANARIES + uiResult;
+	}
+
+	uiResult = BootCheckCoprocessor();
+	if (uiResult != 0)
+	{
+		return BOOT_COPROCESSOR + uiResult;
 	}
 
 	uiExitCode = 0;

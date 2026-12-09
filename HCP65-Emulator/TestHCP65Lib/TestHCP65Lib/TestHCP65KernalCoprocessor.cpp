@@ -19,7 +19,7 @@
 // and written to szFile, as the IDE writes one.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables)
+bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables)
 {
 	CHCP65CoprocessorBuilder	cBuilder;
 	CFileUtil					cFileUtil;

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalBoot's Small Mainboard: two sound boards the one driver drives, a stray device that interrupts -->
-<!-- with nothing to handle it (the test's own), and an SD card without a volume in card socket 0.  Files are relative -->
-<!-- to this one; the test writes the cards into Output. -->
+<!-- with nothing to handle it (the test's own), an SD card without a volume in card socket 0, and a Coprocessor -->
+<!-- Board with one coprocessor (boottest.exe runs squares.cop on it).  Files are relative to this one; the test -->
+<!-- writes the cards into Output. -->
 <Mainboard Type="Small">
 	<Processor Index="0">
 		<Board Socket="3" Type="Test Stray Device"/>
@@ -12,5 +13,6 @@
 		<Board Socket="16" Type="Sound Board"/>
 		<Board Socket="17" Type="Sound Board"/>
 		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Coprocessor Board" Coprocessors="1"/>
 	</Processor>
 </Mainboard>
