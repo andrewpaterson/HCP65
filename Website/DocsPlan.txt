@@ -1,3 +1,7 @@
+Status: in progress 2026-12-07 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand
+Next: H4, the running IDE serving its index over MCP ("Later")
+Waiting on the user: H5: llms.txt only if the site is published
+
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
 
