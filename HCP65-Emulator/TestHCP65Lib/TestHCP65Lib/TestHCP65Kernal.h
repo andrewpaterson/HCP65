@@ -20,6 +20,7 @@
 #define TEST_HCP65_INPUT			".." _FS_ ".." _FS_ "HCP65Emulator" _FS_ "Input"
 #define TEST_HCP65_BLANK_SD_CARD	TEST_HCP65_INPUT _FS_ "SDCard.img"	//Freshly formatted; never written.
 #define TEST_HCP65_OUTPUT			"Output"
+#define TEST_HCP65_BUILD_CACHE		TEST_HCP65_OUTPUT _FS_ "BuildCache"	//The builds made in a run (TEST_HCP65_BUILD_CACHE, else this).
 #define TEST_HCP65_BOOT_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "BootCard.img"	//TestHCP65KernalBoot's (and ModPlay's, to debug it on).
 #define TEST_HCP65_SYSTEM_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "SDCard.img"	//The emulator boots this and Boot.rom (HCP65Emulator.h).
 #define TEST_HCP65_BOOT_ROM			TEST_HCP65_OUTPUT _FS_ "Boot.rom"
@@ -470,6 +471,11 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 
 //A build that started at iStart (GetDebugMicroseconds) has ended: TEST_HCP65_TIMES counts its time in its kernal test's.
 void TestKernalBuilt(int64 iStart);
+
+//The build cache (TestHCP65Kernal.cpp): szFile kept for the build szKey, as szExtension; and that file copied to szDest
+//(false if there is none).
+void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szExtension);
+bool TestKernalCacheFetch(const char* szKey, const char* szExtension, const char* szDest);
 
 //Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS and OS2.SYS as
 //\OS\OS.SYS and \OS\OS2.SYS) for the boot loader and the kernal to load.

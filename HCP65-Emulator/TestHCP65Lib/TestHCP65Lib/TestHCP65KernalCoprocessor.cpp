@@ -23,8 +23,18 @@ static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* sz
 {
 	CHCP65CoprocessorBuilder	cBuilder;
 	CFileUtil					cFileUtil;
+	CChars						szKey;
 	bool						bResult;
 	int64						iStart;
+
+	//Built already in this run (the build cache): its file copied.
+	cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
+	szKey.Init("coprocessor ")->Append(szProject)->Append(bMathTables ? " tables" : "");
+	if (TestKernalCacheFetch(szKey.Text(), ".cop", szFile))
+	{
+		szKey.Kill();
+		return true;
+	}
 
 	cBuilder.Init();
 	iStart = GetDebugMicroseconds();
@@ -33,9 +43,13 @@ static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* sz
 	AssertString("", cBuilder.GetErrors());
 	if (bResult)
 	{
-		cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
 		bResult = cBuilder.Write(szFile);
+		if (bResult)
+		{
+			TestKernalCacheStore(szFile, szKey.Text(), ".cop");
+		}
 	}
+	szKey.Kill();
 	cBuilder.Kill();
 	return bResult;
 }

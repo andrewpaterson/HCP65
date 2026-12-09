@@ -91,6 +91,147 @@ void TestKernalBuilt(int64 iStart)
 	giTestKernalBuildMicroseconds += GetDebugMicroseconds() - iStart;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The build cache: what a build of a program, a driver or a coprocessor
+// program made, kept in a folder so the same build again (in this run, or
+// in another process of a run that shares the folder) is copied rather
+// than compiled.  Its files are named by the build's key (what it builds,
+// its project and its options), with szExtension after it.  The folder
+// is TEST_HCP65_BUILD_CACHE's, else Output/BuildCache, emptied as the
+// kernal tests start (TestKernalStartCache): sources don't change during
+// a run, so a key needs no more than that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalCachePath(CChars* pszPath, const char* szKey, const char* szExtension)
+{
+	const char*	szDirectory;
+	size		i;
+	char		c;
+
+	szDirectory = getenv("TEST_HCP65_BUILD_CACHE");
+	pszPath->Init(szDirectory ? szDirectory : TEST_HCP65_BUILD_CACHE);
+	pszPath->Append(_FS_);
+	for (i = 0; szKey[i] != '\0'; i++)
+	{
+		c = szKey[i];
+		pszPath->Append((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) ? c : '_');
+	}
+	pszPath->Append(szExtension);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cache's folder made, and emptied unless it is a shared one
+// (TEST_HCP65_BUILD_CACHE, whose run empties it).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalStartCache(void)
+{
+	CFileUtil	cFileUtil;
+	const char*	szDirectory;
+
+	szDirectory = getenv("TEST_HCP65_BUILD_CACHE");
+	if (szDirectory)
+	{
+		cFileUtil.TouchDir(szDirectory);
+		return;
+	}
+	cFileUtil.RemoveDir(TEST_HCP65_BUILD_CACHE);
+	cFileUtil.TouchDir(TEST_HCP65_BUILD_CACHE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// szFile kept in the cache for szKey, as szExtension.  Written under a
+// name of its own first, then renamed: another process sharing the cache
+// never reads half a file, and if it kept the same build first, its copy
+// stays.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szExtension)
+{
+	CFileUtil	cFileUtil;
+	CChars		szPath;
+	CChars		szTemporary;
+
+	TestKernalCachePath(&szPath, szKey, szExtension);
+	szTemporary.Init(szPath);
+	szTemporary.Append(".");
+	szTemporary.Append((int64)GetDebugMicroseconds());
+	if (cFileUtil.Copy(szFile, szTemporary.Text()))
+	{
+		if (rename(szTemporary.Text(), szPath.Text()) != 0)
+		{
+			cFileUtil.Delete(szTemporary.Text());
+		}
+	}
+	szTemporary.Kill();
+	szPath.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cache's file for szKey and szExtension copied to szDest; false if
+// it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestKernalCacheFetch(const char* szKey, const char* szExtension, const char* szDest)
+{
+	CFileUtil	cFileUtil;
+	CChars		szPath;
+	bool		bResult;
+
+	TestKernalCachePath(&szPath, szKey, szExtension);
+	bResult = cFileUtil.Exists(szPath.Text());
+	if (bResult)
+	{
+		cFileUtil.Delete(szDest);
+		bResult = cFileUtil.Copy(szPath.Text(), szDest);
+	}
+	szPath.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cache's file for szKey and szExtension read into *paiBytes; false
+// if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalCacheRead(const char* szKey, const char* szExtension, CArrayUint8* paiBytes)
+{
+	CChars	szPath;
+	FILE*	pFile;
+	long	lSize;
+	uint8*	puiBytes;
+	bool	bResult;
+
+	TestKernalCachePath(&szPath, szKey, szExtension);
+	pFile = fopen(szPath.Text(), "rb");
+	szPath.Kill();
+	if (!pFile)
+	{
+		return false;
+	}
+	fseek(pFile, 0, SEEK_END);
+	lSize = ftell(pFile);
+	fseek(pFile, 0, SEEK_SET);
+	bResult = lSize > 0;
+	if (bResult)
+	{
+		puiBytes = paiBytes->InsertNumAt((size)lSize, paiBytes->NumElements());
+		bResult = fread(puiBytes, 1, (size_t)lSize, pFile) == (size_t)lSize;
+	}
+	fclose(pFile);
+	return bResult;
+}
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The boards szMachine describes, plugged into pcHCP65.
@@ -225,10 +366,42 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 {
 	CHCP65ExeBuilder	cExe;
 	CChars				szDebug;
+	CChars				szKey;
+	CArrayUint8			aiCached;
 	const char*			szFile;
 	FILE*				pFile;
 	bool				bBuilt;
 	int64				iStart;
+	size				i;
+
+	//Its debug file in Output, named as the program's file is (\excepts.exe's Output/excepts.debug, \OS\INIT.EXE's
+	//Output/INIT.debug).
+	szFile = strrchr(szName, '\\');
+	szDebug.Init(TEST_HCP65_OUTPUT _FS_)->Append(szFile ? szFile + 1 : szName);
+	szDebug.SetLength(szDebug.FindFromEnd('.'));
+	szDebug.Append(".debug");
+
+	//Built already in this run (the build cache): its bytes, debug file and map copied.
+	szKey.Init("exe ")->Append(szProjectFile)->Append(" ")->Append((int)uiHeapSize)->Append(bMathTables ? " tables" : "")->Append(bExceptions ? " exceptions" : "");
+	for (i = 0; aszLibraries && aszLibraries[i]; i++)
+	{
+		szKey.Append(" ")->Append(aszLibraries[i]);
+	}
+	aiCached.Init();
+	if (TestKernalCacheRead(szKey.Text(), ".exe", &aiCached))
+	{
+		AssertTrue(TestKernalCacheFetch(szKey.Text(), ".debug", szDebug.Text()));
+		szDebug.SetLength(szDebug.FindFromEnd('.'));
+		szDebug.Append(".map");
+		AssertTrue(TestKernalCacheFetch(szKey.Text(), ".map", szDebug.Text()));
+		bBuilt = FatPutFileOnImage(szImage, szName, aiCached.GetData(), aiCached.NumElements());
+		AssertTrue(bBuilt);
+		aiCached.Kill();
+		szKey.Kill();
+		szDebug.Kill();
+		return bBuilt;
+	}
+	aiCached.Kill();
 
 	cExe.Init();
 	cExe.SetHeapSize(uiHeapSize);
@@ -241,13 +414,8 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	AssertTrue(bBuilt);
 	if (bBuilt)
 	{
-		//Its debug file in Output, named as the program's file is (\excepts.exe's Output/excepts.debug, \OS\INIT.EXE's
-		//Output/INIT.debug).
-		szFile = strrchr(szName, '\\');
-		szDebug.Init(TEST_HCP65_OUTPUT _FS_)->Append(szFile ? szFile + 1 : szName);
-		szDebug.SetLength(szDebug.FindFromEnd('.'));
-		szDebug.Append(".debug");
 		AssertTrue(cExe.GetDebugInfo()->WriteFile(szDebug.Text()));
+		TestKernalCacheStore(szDebug.Text(), szKey.Text(), ".debug");
 
 		//And its map, for a profile's functions (TestHCP65KernalProfile).  Written as the linker made it, its lines
 		//ending in LF as hcp65build's maps do: in text mode Windows made them CR LF, and the profile's recorder,
@@ -261,7 +429,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 			fputs(cExe.GetMap(), pFile);
 			fclose(pFile);
 		}
-		szDebug.Kill();
+		TestKernalCacheStore(szDebug.Text(), szKey.Text(), ".map");
 
 		AssertTrue(cExe.GetExecutableSize() > 0);
 		if (getenv("TEST_HCP65_VERBOSE"))
@@ -270,7 +438,20 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 		}
 		bBuilt = FatPutFileOnImage(szImage, szName, cExe.GetExecutable(), cExe.GetExecutableSize());
 		AssertTrue(bBuilt);
+
+		//The bytes last: their file is what says the build is in the cache.
+		szDebug.SetLength(szDebug.FindFromEnd('.'));
+		szDebug.Append(".exe");
+		pFile = fopen(szDebug.Text(), "wb");
+		if (pFile)
+		{
+			fwrite(cExe.GetExecutable(), 1, cExe.GetExecutableSize(), pFile);
+			fclose(pFile);
+			TestKernalCacheStore(szDebug.Text(), szKey.Text(), ".exe");
+		}
 	}
+	szDebug.Kill();
+	szKey.Kill();
 	cExe.Kill();
 	return bBuilt;
 }
@@ -290,8 +471,28 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 	size				i;
 	FILE*				pFile;
 	CChars				szCopy;
+	CChars				szKey;
+	CArrayUint8			aiCached;
 	const char*			szFile;
 	int64				iStart;
+
+	//Built already in this run (the build cache): its bytes copied.
+	szFile = strrchr(szName, '\\');
+	szCopy.Init(TEST_HCP65_OUTPUT _FS_);
+	szCopy.Append(szFile ? szFile + 1 : szName);
+	szKey.Init("driver ")->Append(szProjectFile);
+	aiCached.Init();
+	if (TestKernalCacheRead(szKey.Text(), ".drv", &aiCached))
+	{
+		bBuilt = FatPutFileOnImage(szImage, szName, aiCached.GetData(), aiCached.NumElements());
+		AssertTrue(bBuilt);
+		AssertTrue(TestKernalCacheFetch(szKey.Text(), ".drv", szCopy.Text()));
+		aiCached.Kill();
+		szKey.Kill();
+		szCopy.Kill();
+		return bBuilt;
+	}
+	aiCached.Kill();
 
 	cDriver.Init();
 	iStart = GetDebugMicroseconds();
@@ -322,12 +523,11 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 		}
 		bBuilt = FatPutFileOnImage(szImage, szName, cDriver.GetModule(), cDriver.GetModuleSize());
 		AssertTrue(bBuilt);
-		szFile = strrchr(szName, '\\');
-		szCopy.Init(TEST_HCP65_OUTPUT _FS_);
-		szCopy.Append(szFile ? szFile + 1 : szName);
 		AssertTrue(cDriver.Write(szCopy.Text()));
-		szCopy.Kill();
+		TestKernalCacheStore(szCopy.Text(), szKey.Text(), ".drv");
 	}
+	szKey.Kill();
+	szCopy.Kill();
 	cDriver.Kill();
 	return bBuilt;
 }
@@ -4114,6 +4314,7 @@ void TestHCP65Kernal(void)
 
 	sKernal.cBoot.Init(HKI_Boot);
 	sKernal.cOS.Init(HKI_OS);
+	TestKernalStartCache();
 	if (TestKernalBuild(&sKernal))
 	{
 		if (TestKernalRuns("Boot"))
