@@ -12,6 +12,7 @@
 #include "Programs/CoprocTest/CoprocTest.h"
 #include "HCP65CoprocessorBuilder.h"
 #include "TestHCP65Kernal.h"
+#undef TEST_HCP65_CLOCK_RATE		//These tests run at the machine tests' clock (TestHCP65Machine.h's), not the kernal's.
 #include "TestHCP65Machine.h"
 
 
