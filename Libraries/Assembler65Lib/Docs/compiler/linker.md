@@ -45,7 +45,7 @@ than the call being turned into a stop.
 
 ## Outputs
 
-A build writes one of three kinds of file, or only compiles.
+A build writes one of four kinds of file, or only compiles.
 
 ### Executable
 
@@ -90,7 +90,19 @@ exports.  Its symbols are the entry point and the bounds of its init table.
 <Module File="UART.DRV" Entry="_KernalCreateDriver" Limit="0x20000"/>
 ```
 
-`Limit`, on all three, is the highest address the linker may place anything at.
+### Coprocessor
+
+A program for a processor with an address space of its own: one of the HCP65 Coprocessor Board's
+W65C816s, which sees only its own 1MB.  It is written as an executable is, a section at each
+segment's address and bss as a section of no bytes, with the entry as its only symbol: the addresses
+are the coprocessor's own, so whatever loads it writes each section where it says.  Here `Limit` is
+the size of the address space, and a section placed past it with `at` (a vector) is an error.
+
+```xml
+<Coprocessor File="matrix.cop" Entry="CoprocStart" Limit="0x100000"/>
+```
+
+`Limit`, on all four, is the highest address the linker may place anything at.
 
 ## Debug info
 

@@ -39,7 +39,7 @@ A build never leaves memory until its program is written:
    [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).  It holds them as
    AssemblerLib's interfaces, which the 65's implement, the target making the linker and the libraries
    ([AssemblerLib](assemblerlib.md#the-interfaces)).
-4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`] or [`CAsm65Module`] from the
+4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`], [`CAsm65Module`] or [`CAsm65Coprocessor`] from the
    link and writes it, with the debug info beside it.
 
 So objects and libraries are only written to files by the tests: no build keeps them between builds.  The object
@@ -271,17 +271,18 @@ the FAT32 tests use).  [`CCPP65Builder::SetLazy`] builds a C++ program this way.
 ## Outputs
 
 [`CAsm65Linker::GetOutput`] is the program as segments of bytes at addresses ([`CAsm65Output`]), as absolute mode
-makes.  A build makes one of three files from it:
+makes.  A build makes one of four files from it:
 
 | Class | Is |
 |---|---|
 | [`CAsm65Image`] (2026-11-05) | A file of a fixed size, each segment at its region's offset, the rest the fill: a ROM, or the kernal the boot loader reads. |
 | [`CAsm65Executable`] (2026-11-05) | A program a loader places at its linked addresses: an object with one section a segment, nothing relocated, an empty bss section, and absolute symbols (the entry and the configuration's, such as `UserHeapSize`). |
 | [`CAsm65Module`] (2026-11-06) | A relocatable link a loader puts anywhere in one bank: an object with one section, its fixups as relocations to that section or to imports, its entry and init table bounds as offsets. |
+| [`CAsm65Coprocessor`] (2026-12-09) | A program for a processor with an address space of its own (a Coprocessor Board's W65C816): written as an executable is ([`CAsm65Executable::MakeAbsolute`]), its entry the only symbol, and nothing past its limit, the address space's size. |
 
-An executable and a module are [`CAsm65Object`] files so the kernal needs one reader for both, and the format, its
+An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them all, and the format, its
 validation and its writing are the linker's already.  Each is described in a build configuration as an XML element
-([`CAsm65Image::LoadXML`], [`CAsm65Executable::LoadXML`], [`CAsm65Module::LoadXML`]), with numbers written in
+([`CAsm65Image::LoadXML`], [`CAsm65Executable::LoadXML`], [`CAsm65Module::LoadXML`], [`CAsm65Coprocessor::LoadXML`]), with numbers written in
 hexadecimal and read in either ([`Assembler65Lib/Asm65Attributes.h`]); `Limit` on each is the highest address the
 linker may place anything at.
 

@@ -81,6 +81,9 @@
     <ClCompile Include="Asm65Module.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Asm65Coprocessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="Asm65Attributes.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -174,6 +177,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Module.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="Asm65Coprocessor.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Attributes.h">

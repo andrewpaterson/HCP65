@@ -174,6 +174,22 @@ bool CAsm65Executable::LoadXML(CMarkupTag* pcTag)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Executable::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors)
 {
+	return MakeAbsolute(pcOutput, pcLinker, mszEntry.Text(), &maszSymbols, &maiValues, &macBytes, "executable", pszErrors);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An absolute link's object (an executable's, a coprocessor program's) in
+// pacBytes: a section at each of pcOutput's segments' addresses, bss as
+// a section of no bytes, and absolute globals, szEntry's linked address
+// and aszSymbols with their aiValues (either may be NULL for none).
+// False, with why appended to pszErrors (szWhat names what it is), if the
+// entry isn't there or it can't be written.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Executable::MakeAbsolute(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, const char* szEntry, CArrayChars* paszSymbols, CArrayAsm65ExecutableValues* paiValues, CArrayUint8* pacBytes, const char* szWhat, CChars* pszErrors)
+{
 	CAsm65Object		cObject;
 	SAsm65Segment*		psSegment;
 	SAsm65Section*		psSection;
@@ -187,11 +203,11 @@ bool CAsm65Executable::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CCha
 	size				i;
 	bool				bResult;
 
-	macBytes.Kill();
-	macBytes.Init();
-	if (!pcLinker->GetSymbol(mszEntry.Text(), &lliEntry))
+	pacBytes->Kill();
+	pacBytes->Init();
+	if (!pcLinker->GetSymbol(szEntry, &lliEntry))
 	{
-		pcLinker->DescribeMissing("The entry", mszEntry.Text(), pszErrors);
+		pcLinker->DescribeMissing("The entry", szEntry, pszErrors);
 		return false;
 	}
 
@@ -222,25 +238,25 @@ bool CAsm65Executable::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CCha
 		psSection->uiSize = (uint32)(lliBssEnd - lliBssStart);
 	}
 
-	uiSymbol = cObject.PutSymbol(mszEntry.Text());
+	uiSymbol = cObject.PutSymbol(szEntry);
 	psSymbol = cObject.GetSymbol(uiSymbol);
 	psSymbol->iSection = -1;
 	psSymbol->iValue = lliEntry;
 	psSymbol->eBinding = AB65_Global;
 
-	for (i = 0; i < maszSymbols.NumElements(); i++)
+	for (i = 0; paszSymbols && (i < paszSymbols->NumElements()); i++)
 	{
-		uiSymbol = cObject.PutSymbol(maszSymbols.GetText(i));
+		uiSymbol = cObject.PutSymbol(paszSymbols->GetText(i));
 		psSymbol = cObject.GetSymbol(uiSymbol);
 		psSymbol->iSection = -1;
-		psSymbol->iValue = *maiValues.Get(i);
+		psSymbol->iValue = *paiValues->Get(i);
 		psSymbol->eBinding = AB65_Global;
 	}
 
-	bResult = cObject.WriteBytes(&macBytes);
+	bResult = cObject.WriteBytes(pacBytes);
 	if (!bResult)
 	{
-		pszErrors->Append("Could not write the executable.\n");
+		pszErrors->Append("Could not write the ")->Append(szWhat)->Append(".\n");
 	}
 	cObject.Kill();
 	return bResult;

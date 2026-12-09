@@ -3,6 +3,7 @@
 #include "TestLib/Assert.h"
 #include "Assembler65Lib/Asm65Module.h"
 #include "Assembler65Lib/Asm65Executable.h"
+#include "Assembler65Lib/Asm65Coprocessor.h"
 #include "BaseLib/FileUtil.h"
 #include "TestAsm65C64Context.h"
 
@@ -1053,6 +1054,106 @@ void TestAsm65LinkerRelocatable(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A coprocessor program (CAsm65Coprocessor) is an absolute link: a
+// section at each segment's address, a section placed with at (a vector)
+// among them, bss as a section of no bytes and the entry an absolute
+// global.  A section placed at or past the limit (its address space's
+// size) is refused, saying where.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerCoprocessor(void)
+{
+	SLinkTest			sTest;
+	CAsm65Coprocessor	cCoprocessor;
+	CAsm65Object		cObject;
+	CChars				szErrors;
+	SAsm65Section*		psSection;
+	int32				iSymbol;
+	size				i;
+	bool				bVector;
+	bool				bBss;
+	const char*			szSource;
+
+	szSource =
+		"	.section text, keep\n"
+		"	.global Start\n"
+		"Start:\n"
+		"	add A, [gBss]\n"
+		"	stp\n"
+		"	.section rodata.Vector, at 0xFFFC, keep\n"
+		"	.word 0x1234\n"
+		"	.section bss.gBss\n"
+		"gBss:\n"
+		"	.space 16\n";
+	LinkTestInit(&sTest);
+	LinkTestObject(&sTest, szSource);
+	sTest.cLinker.SetRemoveUnused(true);
+	AssertTrue(sTest.cLinker.Link());
+	AssertString("", sTest.cLinker.GetErrors());
+
+	szErrors.Init();
+	cCoprocessor.Init("test.cop", "Start", 0x100000);
+	AssertTrue(cCoprocessor.Make(sTest.cLinker.GetOutput(), &sTest.cLinker, &szErrors));
+	AssertString("", szErrors.Text());
+
+	cObject.Init("");
+	AssertTrue(cObject.Read(MemoryFile(cCoprocessor.GetBytes(), (filePos)cCoprocessor.GetSize())));  //Read frees it.
+	AssertSize(sTest.cLinker.GetOutput()->NumSegments() + 1, cObject.NumSections());
+	bVector = false;
+	bBss = false;
+	for (i = 0; i < cObject.NumSections(); i++)
+	{
+		psSection = cObject.GetSection(i);
+		AssertTrue(psSection->bAt);
+		if (psSection->uiAt == 0xFFFC)
+		{
+			AssertSize(2, psSection->cBytes.NumElements());
+			AssertInt(0x34, *psSection->cBytes.Get(0));
+			AssertInt(0x12, *psSection->cBytes.Get(1));
+			bVector = true;
+		}
+		if (psSection->eKind == ASK65_Bss)
+		{
+			AssertInt((uint32)LinkedSymbol(&sTest, "__bss_start"), psSection->uiAt);
+			AssertInt(16, psSection->uiSize);
+			AssertSize(0, psSection->cBytes.NumElements());
+			bBss = true;
+		}
+	}
+	AssertTrue(bVector);
+	AssertTrue(bBss);
+	iSymbol = cObject.FindSymbol("Start");
+	AssertTrue(iSymbol >= 0);
+	AssertInt(-1, cObject.GetSymbol((size)iSymbol)->iSection);
+	AssertLong(ASM65_DEFAULT_TEXT_ADDRESS, cObject.GetSymbol((size)iSymbol)->iValue);
+	cObject.Kill();
+	cCoprocessor.Kill();
+	szErrors.Kill();
+	LinkTestKill(&sTest);
+
+	//A section placed past the address space.
+	LinkTestInit(&sTest);
+	LinkTestObject(&sTest,
+		"	.section text, keep\n"
+		"	.global Start\n"
+		"Start:\n"
+		"	stp\n"
+		"	.section rodata.Far, at 0x100000, keep\n"
+		"	.word 0x1234\n");
+	AssertTrue(sTest.cLinker.Link());
+	szErrors.Init();
+	cCoprocessor.Init("test.cop", "Start", 0x100000);
+	AssertFalse(cCoprocessor.Make(sTest.cLinker.GetOutput(), &sTest.cLinker, &szErrors));
+	AssertString("The segment at $100000 goes past the coprocessor's $100000 bytes.\n", szErrors.Text());
+	AssertSize(0, cCoprocessor.GetSize());
+	cCoprocessor.Kill();
+	szErrors.Kill();
+	LinkTestKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The debug directives describe each unit's functions, variables and
 // types; linked, they are at their sections' addresses, a type two units
 // describe is one (the complete description over an incomplete one), and
@@ -2001,6 +2102,7 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerDebugErrors();
 	TestAsm65LinkerDebugProcessor();
 	TestAsm65LinkerRelocatable();
+	TestAsm65LinkerCoprocessor();
 	TestAsm65LinkerLate();
 	TestAsm65LinkerLateErrors();
 

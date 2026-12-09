@@ -68,6 +68,8 @@ public:
 	bool		Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool		Write(const char* szFilename);
 
+	static bool	MakeAbsolute(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, const char* szEntry, CArrayChars* paszSymbols, CArrayAsm65ExecutableValues* paiValues, CArrayUint8* pacBytes, const char* szWhat, CChars* pszErrors);
+
 	const char*	GetFile(void) const;
 	const char*	GetEntry(void) const;
 	uint32		GetLimit(void) const;
