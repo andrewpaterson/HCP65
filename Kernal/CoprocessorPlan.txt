@@ -423,7 +423,8 @@ Q18 B9: how the kernal and drivers use the coprocessors.  Answered 2026-12-09: a
 Q19 D2: stepping a coprocessor.  Recommended: the whole machine runs while it takes its one instruction (the CPU and
     the other coprocessors run their share), so timing and the host's waits stay true, as Visual Studio's other
     threads run during a step.  The other way: everything else frozen while it steps, which is simpler to watch but
-    puts the coprocessors out of step with the CPU's clock and the host's timeouts.  Not answered.
+    puts the coprocessors out of step with the CPU's clock and the host's timeouts.  Answered 2026-12-09: run along
+    (the user chose the recommended option).
 Q20 D3: how the debugger learns which program a coprocessor runs.  Recommended: the driver tells the debug port at
     each LOAD (D3), so it is right whoever loads it (a program, the kernal, a driver) and whatever the file is called.
     The other way: the IDE guesses from the host's <ProjectReference> and binds the program in every coprocessor
