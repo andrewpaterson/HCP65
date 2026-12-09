@@ -11,7 +11,7 @@
 //COPROC_TEST_UNKNOWN.  Every member is a whole number of words, so the 65 compiler and a host's lay it out the same.
 #define COPROC_TEST_ID			0x54504F43	//"COPT".
 #define COPROC_TEST_VERSION		1
-#define COPROC_TEST_SIZE		8
+#define COPROC_TEST_SIZE		16
 
 #define COPROC_TEST_MULTIPLY	1
 #define COPROC_TEST_ABORT		2

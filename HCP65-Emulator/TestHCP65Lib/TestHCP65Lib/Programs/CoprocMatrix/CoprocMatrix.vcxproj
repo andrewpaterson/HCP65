@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- coprocmatrix.exe, TestHCP65KernalCoprocessorMatrix's program (TestHCP65KernalCoprocessor.cpp), which splits a
+       matrix multiply across four coprocessors running coproc.cop (CoprocTest): built by the test, never by Visual
+       Studio, and only its units are listed, in link order. -->
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserStart.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserDevices.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCoprocessor.cpp" />
+    <ClCompile Include="CoprocMatrix.cpp" />
+  </ItemGroup>
+</Project>

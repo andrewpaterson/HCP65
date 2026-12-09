@@ -309,7 +309,10 @@ UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a 
 says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
 struct's [`offsetof`]), calls [`CCoprocessor::Start`] with the command, [`CCoprocessor::Finish`] (which
 waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]) and reads the
-results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.
+results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  [`TestHCP65KernalCoprocessorMatrix`]'s host
+program (`Programs/CoprocMatrix`) splits a 16 by 16 matrix multiply across four coprocessors this way:
+each gets both matrices and a quarter of the result's rows, the four run side by side, and their
+quarters make the product.
 
 ## Main memory
 
