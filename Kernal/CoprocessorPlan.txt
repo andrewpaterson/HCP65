@@ -240,13 +240,78 @@ TestHCP65KernalCoprocessorTemplate builds and runs it.
 Part D: debugging coprocessors
 ------------------------------
 
-D1  The protocol learns that a target has more than one processor: a processor field on registers, stops, steps and
-    breakpoints (DEBUG_CAN_PROCESSORS, processor-neutral, as modules were).
-D2  A breakpoint space for each coprocessor (coprocessor addresses).  A coprocessor image's line table is bound in
-    that space when the driver loads it (as DM_ModuleLoaded binds a driver's).
-D3  The IDE: a processor chooser in the Debug tab, registers and disassembly per coprocessor, source stepping in
-    coprocessor code.
-D4  Stopping: any stop stops the whole machine, the main processor and every coprocessor together (Q10a).
+Planned 2026-12-09 (not built).  What there is: the protocol (EmulatorDebugLib, version 11) has one processor, with
+breakpoint spaces ("Kernel", "User") and memory read in a space; CHCP65DebugTarget is the main W65C816.  Each
+coprocessor is a CFastW65C816 of its own (SHCP65Coprocessor), with its own CBreakpoints that nothing uses yet, run
+in step with the CPU by CHCP65CoprocessorBoard::CatchUp.  A .cop is linked at fixed addresses (no relocation) and
+its build writes <program>.debug beside it, as a program's.  The debug port is told of each driver the kernal loads
+(KernalDebugDriver) and stops the run before it runs, so its breakpoints can be given first.
+
+The idea: a coprocessor is a breakpoint space of its own (its addresses, its memory), which the protocol has, and the
+target gains a chosen processor, which registers, steps and the program address follow, so the server's step,
+step range and step out code serve every processor unchanged.
+
+D1  The protocol (version 12, DEBUG_CAN_PROCESSORS):
+    - The welcome lists the processors after the first: each one's name ("Coprocessor 0" or "Board 2 Coprocessor
+      1"), its breakpoint space and its processor kind (the description the IDE's walker is chosen by; all W65C816
+      here, but the protocol doesn't assume it).  Fitted ones only, from the machine file.
+    - A processor field on DM_ReadRegisters, DM_WriteRegister, DM_Step, DM_StepOver, DM_StepOut, DM_StepRange and
+      DM_Disassemble (0 the main processor); DM_Stopped says which processor stopped (uiProcessor) and gives its
+      registers.  DM_Registers for another processor answers its registers, stopped where the machine stopped.
+    - DM_CoprocessorLoaded (SDebugModule with the processor): a program was loaded on a coprocessor (its file), and
+      DM_CoprocessorCleared when it is reset or closed.  The run stops before it runs, as for a module (DS_Module's
+      kin, DS_Coprocessor).
+    - Breakpoints and memory need nothing new: they are in the coprocessor's space.
+    - CDebugTarget gains NumProcessors, GetProcessor (name, space, kind) and SelectProcessor; the server selects the
+      request's processor before it reads registers or steps, then the main one again.  A flat target has one.
+D2  The emulator (CHCP65DebugTarget, CHCP65CoprocessorBoard):
+    - One space per fitted coprocessor, after Kernel and User.  Its breakpoints are the coprocessor's addresses as
+      it runs them ($00:0000-$0F:FFFF; the mirrors every 16 banks fold to those), given to its CFastW65C816
+      (UseBreakpoints).  Memory in its space is its 1MB, whoever has the memory (CAccess).
+    - A coprocessor at a breakpoint stops in RunCoprocessor, says so to the board, and the board stops the CPU's run
+      (CHCP65::StopRun): the CPU stops after the instruction it is in, the coprocessor exactly at its breakpoint, and
+      the others where their catching up had got to (D4).  The cycles a coprocessor still owes are kept, so running
+      on keeps it in step.
+    - Stepping coprocessor n: the whole machine runs, a CPU instruction at a time, until n has done one instruction
+      (Q19).  Step over and step out decode n's instructions.  A coprocessor that isn't running (stopped, held in
+      reset, without its memory) can't be stepped: an error that says so.
+    - Pause and continue are the machine's: all stop, all go.
+D3  The kernal and driver: COPROC.DRV tells the debug port after a LOAD (KernalDebugCoprocessor: board slot, unit,
+    the file's path) and when a unit is reset or closed; the debug port queues it as it does a driver, and stops the
+    run while a debugger watches.  Two WDM messages more (DebugLib/HCP65DebugMessage.h).  It costs the kernal a few
+    bytes and the driver a call; nothing while no debugger is connected but the WDM.  (Q20.)
+D4  Stopping (Q10a, answered): any stop stops the whole machine.  It already does by construction (D2): there is one
+    run loop.  The stop names the processor that stopped, and the IDE shows that one (D5).
+D5  The IDE:
+    - Line tables: a coprocessor's program's table is found by its file among the workspace's solutions (the one
+      whose <Coprocessor> output it is, as AddProcessLineTable finds another solution's program), read when the
+      session starts and bound when DM_CoprocessorLoaded says where it runs.  A new SIDELineTableTarget kind: a
+      coprocessor space.  No moving: a .cop runs where it was linked.
+    - A source breakpoint in a coprocessor's source is given in every coprocessor space running that program (four
+      units running squares.cop take it four times), unbound while none does.
+    - A Processor chooser (Q21): Main, then each fitted coprocessor with its program's name or "(idle)".  At a stop
+      the processor that stopped is chosen.  The Call Stack, Locals, Autos, Watches, Registers, Disassembly and the
+      editor's arrow show the chosen processor: the walker for its kind, its registers, its memory (its space), its
+      program's records only.  Steps step the chosen processor; F5 runs all.
+    - Values written (a local, a register) go to the chosen processor.
+D6  Tests:
+    - TestEmulatorDebugLib: the protocol's new fields, on the flat target (one processor: a request for processor 1
+      fails).
+    - TestHCP65Lib (a Coprocessor kernal test, TEST_HCP65_KERNAL_ONLY=CoprocDebug): the debug server over the
+      matrix machine: the load events, a breakpoint in coprocessor 2's program stops the machine there with the
+      others stopped, its registers, a walk of its stack to main, a step and a step over on it, continue, the job
+      still right at the end.
+    - The IDE's checks: debug-coprocessor, on the template (Templates/Coprocessor): a breakpoint in Squares.cpp, F5,
+      the stop, the Call Stack and Locals, the chooser, F10, F5 to the end.
+D7  Documents: debugger.md (the design: processors, the chosen processor, the table targets), debugging.md (the
+    chooser, how a coprocessor is debugged), coprocessors.md (a section on debugging), the emulator's page.
+
+Not in the first version (unless asked): data breakpoints on coprocessor memory (the coprocessors' reads and writes
+are their own CFastW65C816's; aliasing them to the host's mapped window as the HCP65's physical watches do is more
+work); profiling a coprocessor program; the 65C64 or a flat target with more than one processor.
+
+Order: D1 with D2 and TestHCP65Lib's test (the emulator's half, testable with no IDE), then D3, then D5 with its
+check, then D7.  D1 changes the protocol: the IDE, both emulators and HCP65EmulatorRef rebuild together.
 
 
 Part E: documents
@@ -355,3 +420,14 @@ Q18 B9: how the kernal and drivers use the coprocessors.  Answered 2026-12-09: a
     IDs; the driver reads LOAD's path and gives MAP's memory as kernel addresses for that owner, so there is no
     Read or Write copying, and the kernal links no CCoprocessor (OS2.SYS had about 3KB free).  The other ways:
     CCoprocessor compiled into the kernal (3-5KB), or drivers calling COPROC.DRV's class directly.
+Q19 D2: stepping a coprocessor.  Recommended: the whole machine runs while it takes its one instruction (the CPU and
+    the other coprocessors run their share), so timing and the host's waits stay true, as Visual Studio's other
+    threads run during a step.  The other way: everything else frozen while it steps, which is simpler to watch but
+    puts the coprocessors out of step with the CPU's clock and the host's timeouts.  Not answered.
+Q20 D3: how the debugger learns which program a coprocessor runs.  Recommended: the driver tells the debug port at
+    each LOAD (D3), so it is right whoever loads it (a program, the kernal, a driver) and whatever the file is called.
+    The other way: the IDE guesses from the host's <ProjectReference> and binds the program in every coprocessor
+    space, which needs no kernal change but is wrong when a host loads two programs or none.  Not answered.
+Q21 D5: where the processor is chosen.  Recommended: a Processor list on the Debug toolbar, as Visual Studio's Debug
+    Location toolbar chooses a thread, with the stopped one chosen at each stop.  The other ways: a Processors window
+    (as Visual Studio's Threads window), or a list in the Debug tab.  Not answered.
