@@ -1,10 +1,10 @@
 Multitasking and the Full Mainboard - plan
 ==========================================
 
-Written 2026-12-09.  Nothing built.  The user's intent: emulate the Full Mainboard, whose three Processor Boards
-share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The user's decisions are
-in the questions at the end (Q1-Q14, all answered on 2026-12-09); the points marked "my choice" are mechanics I
-settled, for the user to read.
+Written 2026-12-09.  A0 done (reading only); nothing built.  The user's intent: emulate the Full Mainboard, whose
+three Processor Boards share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The
+user's decisions are in the questions at the end (Q1-Q14, all answered on 2026-12-09); the points marked "my choice"
+are mechanics I settled, for the user to read.
 
 The Coprocessor Board plan (CoprocessorPlan.txt) is being built in another session.  Both touch the kernal, the
 emulator and the debugger: see Coordination.
@@ -48,6 +48,53 @@ that call, so one kernal stack serves all; four process IDs, $FF down to $FC, on
 Part A: the scheduler (on the Small Mainboard first, Q3)
 ---------------------------------------------------------
 
+A0  Done 2026-12-09: read what assumes one process, and bank 0.  What was found:
+
+    a. Bank 0 (MPU RAM, kernel mode).  It holds only the direct page ($0000), the kernal's stack (top $BFFF, growing
+       down), the status at $C000 (gsKernalStatus, under 64 bytes), and OS.SYS's stubs and vectors at $FF00-$FFFF; the
+       code and data are in banks 1 to 3 (HCP65Kernal.vcxproj's Regions), the heap in bank 6, the late code and the
+       remap table in bank 7.  So $0100-$BFFF, 48KB, is the stack's, and $C040-$FEFF, about 16KB, is unused: 13
+       kernal stacks fit with room to spare even at 2KB each (A2).  The deepest stack isn't known: no code measures
+       it.  Every kernal test already fills RAM with $CC at reset (TestKernalStart, SetMemoryFill), so the lowest
+       byte below $BFFF that isn't $CC after a run is the depth: measure it first thing in A2, over the whole kernal
+       suite, and size the stacks from it.
+    b. The per-call state is global, for the one process running.  Each is saved and restored per process at a
+       switch: gsKernalCall (the user registers, uiKernalS, the kernal stack KernalCop, KernalIrqFromUser and
+       KernalEnterUser use, the exit and exit code; Start.asm reads it by offset), guiKernalProcess,
+       gpuiKernalArguments, gbKernalCopy (the console sets it around its driver calls, six places in
+       KernalConsole.cpp: a call sleeping with it set would hand the next process's copies kernal addresses),
+       gpuiKernalCanaries, and the process ID register (8).  KernalCopierMove saves and restores gsKernalCall itself
+       and never sleeps, so it is unchanged.
+    c. Process IDs.  KernalRunExecutable gives the caller's ID less one, and refuses below $FC; gaszKernalProcessPaths
+       and gauiKernalHeapBanks have four entries (gauiKernalArguments has 256).  Start.asm clears only $07FC00-$07FFFF
+       (pages $FC-$FF).  These become a search for a free ID (A1's order), 13 entries, and clearing $07F000-$07FFFF.
+    d. Nesting.  KernalRunExecutable runs the new process on the caller's kernal stack, below the caller's call, and
+       returns when it ends (KernalEnterUser returns on the exit COP: KernalCopExit).  Under the scheduler the new
+       process gets its own stack; the caller's execute call sleeps until it ends, and the end of a process (the
+       ProcessEnded, KernalCloseHandles, KernalCloseFiles, KernalCloseDrivers, KernalFreeProcess sequence) runs when
+       it exits, not on the return of KernalEnterUser.  The kernal's main runs the start up program ($FF) and records
+       the status when it exits (Kernal.cpp: BOOT_EXITED, the heap peaks); main becomes the idle loop the scheduler
+       falls back to (WAI) once nothing is runnable.  The status is still recorded when $FF exits, background
+       programs or not (Q13).
+    e. Already by process, and unchanged: handles (gasKernalHandles' uiProcess), files (gasKernalFiles' uiProcess),
+       the screen and its images (muiProcess, uiProcess), boards (CKernalDriver's mauiOwners, Open(uiUnit,
+       uiProcess)), banks (gauiKernalBankOwners), and the closing of all of them by process ID.  The debugger keeps a
+       list of processes (CHCP65DebugTarget::GetProcess, DM_ProcessStarted/Ended), not a nest, and stops are by the
+       process ID register: nothing there assumes one at a time.
+    f. The waits.  Every driver's wait is CKernalDriver::WaitFor (PS2, Sound, UART's read, write and close, VIA, the
+       Video Board's VBlanks and text flip), a loop on KernalWaitForInterrupt: it becomes the sleep, so the drivers
+       don't change.  The SD card's block read (KernalSDCard.cpp, ReadBlocks) has its own loop, and must not sleep:
+       it waits with gbKernalMainBusBusy set, while the SD Card Board's DMA has the main memory bus, and every
+       process's code is in main memory.  It stays a WAI loop with nothing switched in (a block is short).
+    g. Shared scratch across a sleep.  The file calls' gszKernalFilePath, gszKernalFileOther and gauiKernalZeros,
+       the system calls' gauiKernalSystemBuffer, gszKernalSystemPath and static directory entry, the FAT volume
+       (gcKernalVolume) and its caches, and program loading all use the SD card, whose reads wait (f).  These are one
+       gate with the SD Card Board's (Q12): one file, system or load call at a time.
+    h. The copier's bounce buffer is one buffer.  Its users (KernalCopyToUser/FromUser, KernalReadToUser,
+       KernalUserString, KernalUserToBounce in the Sound Board's and the Video Board's blits, KernalUserLowToBounce
+       in the file calls) use what they put there at once, with no wait between, so A3 keeps them safe.  The rule
+       from here: nothing sleeps between filling the bounce buffer and using it.
+
 A1  Up to 13 processes on a processor (Q4).  The remap pages $F0-$FF (16) are free of the late code: $FB stays the
     copier's, $F0 and $F1 are kept for forwarded calls on the Full Mainboard (C4), and the 13 left are processes,
     given out from the top as now: $FF to $FC, then $FA to $F2 (skipping the copier's $FB).  No change to MPU RAM's
@@ -81,9 +128,8 @@ A8  Shared memory (Q7): a call that maps the same physical banks into another pr
     started), freed when the last one unmaps it.  No threads.  Shared in whole 64KB banks (the remap table's unit),
     at a bank each process chooses for itself, so a block may be at different addresses in different processes:
     data in it holds offsets from the block's start, not pointers.
-A9  Everything that assumes one running process: KernalCloseHandles, KernalCloseDrivers, the screen's ProcessEnded,
-    the canaries, the debug port's process reports (DM_ProcessStarted/Ended), boards owned by a process.  Read every
-    user of guiKernalProcess and gsKernalCall first (A0) and list them in this plan.
+A9  Everything that assumes one running process, as A0 found it (below): the per-call state saved per process, the
+    IDs, nesting and the boot program, the waits, the file system's gate.
 A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each count, a waiting one woken by a key),
     background output, ending a process, shared memory; boot.exe's checks.
 
@@ -188,7 +234,7 @@ E1  Kernal/Docs: the scheduler, the processes, the start and shared memory calls
 Order
 -----
 
-A0 (read and list what assumes one process; measure bank 0) then Part A on the Small Mainboard, proved on its own.
+A0 (done 2026-12-09), then Part A on the Small Mainboard, proved on its own.
 Then B, then C, then D (unless the coprocessor work has built it), E with each part.
 
 First milestones: two programs counting side by side on the Small Mainboard; then the same program on all three
