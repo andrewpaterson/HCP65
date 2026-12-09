@@ -290,7 +290,7 @@ uint8 SAsm65C64StackState::Bytes(E65Register eRegister)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-EAsmDebugProcessor CAsm65C64StackWalker::GetProcessor(void)
+EAsm65DebugProcessor CAsm65C64StackWalker::GetProcessor(void)
 {
 	return ADP_65C64;
 }
@@ -639,10 +639,10 @@ bool CAsm65C64StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntryS,
 	int					i;
 	int64				iValue;
 	EAsmStackSpace		eSpace;
-	EAsmDebugEntry		eEntry;
+	EAsm65DebugEntry	eEntry;
 
 	eSpace = (EAsmStackSpace)psFrame->uiSpace;
-	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
+	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
 	sState.Init((uint16)psFrame->Get(A65DR_P), psFrame->IsKnown(A65DR_P));
 	uiS = psFrame->GetS();
 	uiAddress = psFrame->uiPC;
@@ -725,7 +725,7 @@ bool CAsm65C64StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntryS,
 // brk) that, then P.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65C64StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
+void CAsm65C64StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
 {
 	*puiPBytes = ((eEntry == ADE_Interrupt) || (eEntry == ADE_UserInterrupt)) ? 2 : 0;
 	*puiReturnBytes = 4;
@@ -738,7 +738,7 @@ void CAsm65C64StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, u
 // the one interrupted.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsm65C64StackWalker::ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
+uint32 CAsm65C64StackWalker::ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
 {
 	return (uint32)uiPushed;
 }

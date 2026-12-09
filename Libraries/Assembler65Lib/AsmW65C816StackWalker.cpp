@@ -119,7 +119,7 @@ static void SetWidths(uint8* puiBytes, bool* pbMemory8, bool* pbIndex8)
 // The instruction that returns from a function got to as eEntry says.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8 ReturnOpcode(EAsmDebugEntry eEntry)
+static uint8 ReturnOpcode(EAsm65DebugEntry eEntry)
 {
 	switch (eEntry)
 	{
@@ -155,7 +155,7 @@ void AsmW65C816StackRegisters(SAsmStackRegisters* psRegisters, CFastW65C816* pcF
 //
 //
 //////////////////////////////////////////////////////////////////////////
-EAsmDebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
+EAsm65DebugProcessor CAsmW65C816StackWalker::GetProcessor(void)
 {
 	return ADP_W65C816;
 }
@@ -184,10 +184,10 @@ bool CAsmW65C816StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntry
 	bool				bMemory8;
 	bool				bIndex8;
 	EAsmStackSpace		eSpace;
-	EAsmDebugEntry		eEntry;
+	EAsm65DebugEntry	eEntry;
 
 	eSpace = (EAsmStackSpace)psFrame->uiSpace;
-	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
+	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
 	uiAddress = psFrame->uiPC;
 	uiS = (uint16)psFrame->GetS();
 	bMemory8 = psFrame->IsKnown(AW65DR_P) && (psFrame->Get(AW65DR_P) & 0x20);
@@ -440,7 +440,7 @@ bool CAsmW65C816StackWalker::Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, 
 // goes back to, three bytes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsmW65C816StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
+void CAsmW65C816StackWalker::CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes)
 {
 	*puiPBytes = ((eEntry == ADE_Interrupt) || (eEntry == ADE_UserInterrupt)) ? 1 : 0;
 	*puiReturnBytes = (eEntry == ADE_Short) ? 2 : 3;
@@ -453,7 +453,7 @@ void CAsmW65C816StackWalker::CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes,
 // or jsr (in the callee's bank for jsr), or the one interrupted.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsmW65C816StackWalker::ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
+uint32 CAsmW65C816StackWalker::ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC)
 {
 	switch (eEntry)
 	{

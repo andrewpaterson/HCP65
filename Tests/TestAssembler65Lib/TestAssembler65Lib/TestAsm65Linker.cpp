@@ -1896,6 +1896,85 @@ void TestAsm65LinkerLateErrors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each processor's description: its number, name, registers (S first)
+// with their names and sizes, and kinds of entry; by number and by the
+// name an emulator gives it.  Records given one fill in a saved
+// register's size; records with none keep the size they're given.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerDebugProcessor(void)
+{
+	const CAsmDebugProcessor*	pcW65C816;
+	const CAsmDebugProcessor*	pc65C64;
+	CAsmDebugRecords			cRecords;
+	SAsmDebugFunction*			psFunction;
+
+	pcW65C816 = Asm65DebugProcessor(ADP_W65C816);
+	pc65C64 = Asm65DebugProcessor(ADP_65C64);
+	AssertNotNull(pcW65C816);
+	AssertNotNull(pc65C64);
+	AssertNull(Asm65DebugProcessor(ADP_None));
+	AssertNull(Asm65DebugProcessor(3));
+	AssertTrue(Asm65DebugProcessorNamed("W65C816") == pcW65C816);
+	AssertTrue(Asm65DebugProcessorNamed("65C64") == pc65C64);
+	AssertNull(Asm65DebugProcessorNamed("6502"));
+
+	AssertInt(ADP_W65C816, pcW65C816->GetNumber());
+	AssertString("W65C816", pcW65C816->GetName());
+	AssertSize(AW65DR_Count, pcW65C816->NumRegisters());
+	AssertString("S", pcW65C816->GetRegisterName(ASM_DEBUG_S));
+	AssertString("D", pcW65C816->GetRegisterName(AW65DR_D));
+	AssertString("P", pcW65C816->GetRegisterName(AW65DR_P));
+	AssertNull(pcW65C816->GetRegisterName(AW65DR_Count));
+	AssertInt(2, pcW65C816->GetRegisterBytes(AW65DR_S));
+	AssertInt(1, pcW65C816->GetRegisterBytes(AW65DR_P));
+	AssertInt(0, pcW65C816->GetRegisterBytes(AW65DR_Count));
+
+	AssertInt(ADP_65C64, pc65C64->GetNumber());
+	AssertString("65C64", pc65C64->GetName());
+	AssertSize(A65DR_Count, pc65C64->NumRegisters());
+	AssertSize(ASM_DEBUG_REGISTERS, pc65C64->NumRegisters());
+	AssertString("S", pc65C64->GetRegisterName(ASM_DEBUG_S));
+	AssertString("V", pc65C64->GetRegisterName(A65DR_V));
+	AssertString("P", pc65C64->GetRegisterName(A65DR_P));
+	AssertNull(pc65C64->GetRegisterName(A65DR_Count));
+	AssertInt(4, pc65C64->GetRegisterBytes(A65DR_S));
+	AssertInt(8, pc65C64->GetRegisterBytes(A65DR_A));
+	AssertInt(2, pc65C64->GetRegisterBytes(A65DR_P));
+	AssertInt(0, pc65C64->GetRegisterBytes(A65DR_Count));
+
+	AssertSize(ADE_Count, pc65C64->NumEntries());
+	AssertSize(ADE_Count, pcW65C816->NumEntries());
+	AssertString("long", pc65C64->GetEntryName(ADE_Long));
+	AssertString("short", pcW65C816->GetEntryName(ADE_Short));
+	AssertString("interrupt", pc65C64->GetEntryName(ADE_Interrupt));
+	AssertString("userinterrupt", pcW65C816->GetEntryName(ADE_UserInterrupt));
+	AssertNull(pc65C64->GetEntryName(ADE_Count));
+
+	cRecords.Init();
+	AssertInt(ADP_None, cRecords.GetProcessor());
+	psFunction = cRecords.AddFunction("Kept", 0, 0, ADE_Long);
+	AssertNotNull(psFunction);
+	AssertTrue(cRecords.AddSaved(A65DR_V, false, 3, -4));
+	AssertInt(3, cRecords.GetSaved(psFunction, 0)->uiBytes);
+	cRecords.SetProcessor(pc65C64);
+	AssertInt(ADP_65C64, cRecords.GetProcessor());
+	AssertTrue(cRecords.AddSaved(A65DR_V, false, 0, -8));
+	AssertInt(4, cRecords.GetSaved(psFunction, 1)->uiBytes);
+	AssertTrue(cRecords.AddSaved(0x80, true, 3, -11));
+	AssertInt(3, cRecords.GetSaved(psFunction, 2)->uiBytes);
+	cRecords.SetProcessor(pcW65C816);
+	AssertInt(ADP_W65C816, cRecords.GetProcessor());
+	AssertTrue(cRecords.AddSaved(AW65DR_P, false, 0, -1));
+	AssertInt(1, cRecords.GetSaved(psFunction, 3)->uiBytes);
+	cRecords.SetProcessor(NULL);
+	AssertInt(ADP_None, cRecords.GetProcessor());
+	cRecords.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65Linker(void)
@@ -1920,6 +1999,7 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerDebugInlines();
 	TestAsm65LinkerDebugVisible();
 	TestAsm65LinkerDebugErrors();
+	TestAsm65LinkerDebugProcessor();
 	TestAsm65LinkerRelocatable();
 	TestAsm65LinkerLate();
 	TestAsm65LinkerLateErrors();

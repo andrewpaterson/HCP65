@@ -33,13 +33,13 @@ class CFastW65C816;
 class CAsmW65C816StackWalker : public CAsm65StackWalker
 {
 public:
-	EAsmDebugProcessor		GetProcessor(void) override;
+	EAsm65DebugProcessor	GetProcessor(void) override;
 
 protected:
 	bool	Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
 	bool	Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) override;
-	void	CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
-	uint32	ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
+	void	CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) override;
+	uint32	ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) override;
 	uint32	PreservedRegisters(void) override;
 	uint32	StackAddress(int64 iAddress) override;
 	size	PointerBytes(void) override;

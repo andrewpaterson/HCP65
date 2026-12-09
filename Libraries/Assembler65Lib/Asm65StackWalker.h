@@ -22,6 +22,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define __ASM65_STACK_WALKER_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "AssemblerLib/AsmStackFrame.h"
+#include "Asm65DebugProcessor.h"
 
 
 //The memory of a processor that has stopped, as a stack walker reads it: its code and its stacks.
@@ -80,7 +81,7 @@ public:
 	void					ClearRecords(void);
 	size					Walk(SAsmStackRegisters* psRegisters, CArrayAsmStackFrames* pasFrames, size uiMaxFrames, bool bInlines = false);
 	bool					Locate(SAsmStackFrame* psFrame, SAsmDebugVariable* psVariable, SAsm65StackPlace* psPlace);
-	virtual EAsmDebugProcessor		GetProcessor(void) = 0;
+	virtual EAsm65DebugProcessor	GetProcessor(void) = 0;
 
 protected:
 	bool					Find(uint32 uiPC, EAsmStackSpace eSpace, SAsmStackFrame* psFrame);
@@ -93,7 +94,7 @@ protected:
 	bool					ReturnTo(SAsmStackFrame* psFrame, uint32 uiEntryS, SAsmStackRegisters* psCallerRegisters, SAsmStackFrame* psCaller);
 	bool					ReadValue(EAsmStackSpace eSpace, uint32 uiAddress, size uiBytes, uint64* puiValue);
 	EAsmStackSpace			CallerSpace(SAsmStackFrame* psFrame);
-	uint32					EntryBytes(EAsmDebugEntry eEntry);
+	uint32					EntryBytes(EAsm65DebugEntry eEntry);
 
 	//The processor's: S at entry (S below the call's pushes) and the caller's registers, from following the
 	//function's instructions from its start (its prologue, or code with no rule), or to its return (its epilogue:
@@ -101,15 +102,15 @@ protected:
 	virtual bool			Follow(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) = 0;
 	virtual bool			Returning(SAsmStackFrame* psFrame, uint32* puiEntryS, SAsmStackRegisters* psCaller) = 0;
 	//How a call got to as eEntry says pushed its return: P's bytes below the return address's, and where it goes on.
-	virtual void			CallBytes(EAsmDebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) = 0;
-	virtual uint32			ReturnAddress(EAsmDebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) = 0;
+	virtual void			CallBytes(EAsm65DebugEntry eEntry, uint32* puiPBytes, uint32* puiReturnBytes) = 0;
+	virtual uint32			ReturnAddress(EAsm65DebugEntry eEntry, uint64 uiPushed, uint32 uiCalleePC) = 0;
 	virtual uint32			PreservedRegisters(void) = 0;
 	virtual uint32			StackAddress(int64 iAddress) = 0;
 	virtual size			PointerBytes(void) = 0;
 };
 
 
-CAsm65StackWalker*	Asm65NewStackWalker(EAsmDebugProcessor eProcessor, CAsm65StackMemory* pcMemory);
+CAsm65StackWalker*	Asm65NewStackWalker(EAsm65DebugProcessor eProcessor, CAsm65StackMemory* pcMemory);
 
 
 #endif // __ASM65_STACK_WALKER_H__

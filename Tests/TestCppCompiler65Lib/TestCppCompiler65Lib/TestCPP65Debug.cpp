@@ -129,7 +129,7 @@ static void TestCPP65DebugLoad(STestCPP65Debug* psDebug)
 		psDebug->cCheckW65C816.Init(&psDebug->cMemory, &psDebug->cFastW65C816);
 		psDebug->pcCheck = &psDebug->cCheckW65C816;
 	}
-	psDebug->pcWalker = Asm65NewStackWalker(psDebug->pcRecords->GetProcessor(), &psDebug->cMemory);
+	psDebug->pcWalker = Asm65NewStackWalker((EAsm65DebugProcessor)psDebug->pcRecords->GetProcessor(), &psDebug->cMemory);
 	psDebug->pcWalker->AddRecords(psDebug->pcRecords, ASS_Kernel);
 	psDebug->asFrames.Init();
 	psDebug->cValues.Init(&psDebug->cMemory);
@@ -1599,12 +1599,12 @@ static void AssertCPP65DebugDescribed(STestCPP65Debug* psDebug, const char* szNa
 	CAsmDebugRecords*		pcRecords;
 	SAsmDebugFunction*		psFunction;
 	SAsmDebugSaved*			psSaved;
-	EAsmDebugProcessor		eProcessor;
+	const CAsmDebugProcessor*	pcProcessor;
 	CChars					sz;
 	size					ui;
 
 	pcRecords = psDebug->pcRecords;
-	eProcessor = pcRecords->GetProcessor();
+	pcProcessor = Asm65DebugProcessor(pcRecords->GetProcessor());
 	psFunction = NULL;
 	for (ui = 0; ui < pcRecords->NumFunctions(); ui++)
 	{
@@ -1623,10 +1623,10 @@ static void AssertCPP65DebugDescribed(STestCPP65Debug* psDebug, const char* szNa
 	switch (psFunction->uiFrame)
 	{
 	case ADF_Register:
-		sz.Append(AsmDebugRegisterName(eProcessor, psFunction->uiFrameRegister))->Append(" + ")->Append(psFunction->iFrameOffset);
+		sz.Append(pcProcessor->GetRegisterName(psFunction->uiFrameRegister))->Append(" + ")->Append(psFunction->iFrameOffset);
 		break;
 	case ADF_Memory:
-		sz.Append('[')->Append(AsmDebugRegisterName(eProcessor, psFunction->uiFrameRegister))->Append(" + ")->Append(psFunction->iFrameOffset)->Append("] + ")->Append(psFunction->iFrameAdjust);
+		sz.Append('[')->Append(pcProcessor->GetRegisterName(psFunction->uiFrameRegister))->Append(" + ")->Append(psFunction->iFrameOffset)->Append("] + ")->Append(psFunction->iFrameAdjust);
 		break;
 	default:
 		sz.Append("follow");
@@ -1634,7 +1634,7 @@ static void AssertCPP65DebugDescribed(STestCPP65Debug* psDebug, const char* szNa
 	}
 	if (psFunction->uiBase != ASM_DEBUG_FRAME)
 	{
-		sz.Append(", base ")->Append(AsmDebugRegisterName(eProcessor, psFunction->uiBase));
+		sz.Append(", base ")->Append(pcProcessor->GetRegisterName(psFunction->uiBase));
 	}
 	for (ui = 0; ui < psFunction->uiNumSaved; ui++)
 	{
@@ -1646,7 +1646,7 @@ static void AssertCPP65DebugDescribed(STestCPP65Debug* psDebug, const char* szNa
 		}
 		else
 		{
-			sz.Append(AsmDebugRegisterName(eProcessor, psSaved->uiWhat));
+			sz.Append(pcProcessor->GetRegisterName(psSaved->uiWhat));
 		}
 		sz.Append(' ')->Append(psSaved->iOffset);
 	}

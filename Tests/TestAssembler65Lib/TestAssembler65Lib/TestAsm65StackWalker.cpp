@@ -237,7 +237,7 @@ static const char* gszTestAsm65StackWalker65C64 =
 //being run.
 struct STestAsm65StackWalker
 {
-	EAsmDebugProcessor		eProcessor;
+	EAsm65DebugProcessor	eProcessor;
 	CAsmDebugRecords		acRecords[2];		//EAsmStackSpace's.
 	CAsm65Memory			cMemory;
 	CFastW65C816			cFastW65C816;
@@ -258,7 +258,7 @@ struct STestAsm65StackWalker
 // mode's code is from szKernel's label (none when NULL).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, EAsmDebugProcessor eProcessor, const char* szSource, const char* szKernel)
+static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, EAsm65DebugProcessor eProcessor, const char* szSource, const char* szKernel)
 {
 	psTest->eProcessor = eProcessor;
 	AssertString("", pcAssembler->Assemble(szSource) ? "" : pcAssembler->GetErrors());
@@ -266,8 +266,8 @@ static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAs
 	AssertTrue(!szKernel || pcAssembler->GetSymbol(szKernel, &psTest->iKernel));
 	psTest->acRecords[ASS_Kernel].Init();
 	psTest->acRecords[ASS_User].Init();
-	psTest->acRecords[ASS_Kernel].SetProcessor(eProcessor);
-	psTest->acRecords[ASS_User].SetProcessor(eProcessor);
+	psTest->acRecords[ASS_Kernel].SetProcessor(Asm65DebugProcessor(eProcessor));
+	psTest->acRecords[ASS_User].SetProcessor(Asm65DebugProcessor(eProcessor));
 }
 
 
@@ -279,7 +279,7 @@ static void TestAsm65StackWalkerInit(STestAsm65StackWalker* psTest, CAsm65BaseAs
 // if it is after iKernel.  Returns those records, for what it saved.
 //
 //////////////////////////////////////////////////////////////////////////
-static CAsmDebugRecords* TestAsm65StackWalkerFunction(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, const char* szName, const char* szBody, EAsmDebugEntry eEntry,
+static CAsmDebugRecords* TestAsm65StackWalkerFunction(STestAsm65StackWalker* psTest, CAsm65BaseAssembler* pcAssembler, const char* szName, const char* szBody, EAsm65DebugEntry eEntry,
 														EAsmDebugFrame eFrame = ADF_FollowS, uint8 uiRegister = ASM_DEBUG_S, int32 iOffset = 0, int32 iAdjust = 0)
 {
 	CAsmDebugRecords*	pcRecords;
@@ -659,7 +659,7 @@ void TestAsm65StackWalkerInlines(void)
 	SAsmStackFrame*			psFrame;
 
 	cRecords.Init();
-	cRecords.SetProcessor(ADP_65C64);
+	cRecords.SetProcessor(Asm65DebugProcessor(ADP_65C64));
 	cRecords.AddFunction("main", 0, 0x100, ADE_Long);
 	AssertTrue(cRecords.AddInline("Area", -1, "Test.cpp", 25));
 	AssertTrue(cRecords.AddInlineSpan(0, 0x104, 0x110));

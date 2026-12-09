@@ -22,7 +22,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 
 //The words the debug directives take for their kinds, in each enum's order.
-static const char*				gaszAsm65DebugEntries[] = { "long", "short", "interrupt", "userinterrupt", NULL };
 static const char*				gaszAsm65DebugWheres[] = { "none", "frame", "indirect", "ranges", NULL };
 static const char*				gaszAsm65DebugRangePlaces[] = { "frame", "register", "memory", "address", "value", "frameaddress", NULL };
 static const EAsmDebugWhere		gaeAsm65DebugRangePlaces[] = { ADW_Frame, ADW_Register, ADW_Memory, ADW_Address, ADW_Value, ADW_FrameAddress };
@@ -160,7 +159,7 @@ bool CAsm65BaseAssembler::DebugObject(SAsm65Token* psDirective)
 	{
 		return Error(psDirective, "Debug directives are only allowed when assembling an object");
 	}
-	mpcObject->GetDebug()->SetProcessor(DebugProcessor());
+	mpcObject->GetDebug()->SetProcessor(Asm65DebugProcessor(DebugProcessor()));
 	return true;
 }
 
@@ -171,10 +170,11 @@ bool CAsm65BaseAssembler::DebugObject(SAsm65Token* psDirective)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 {
-	CChars	szName;
-	int		iEntry;
-	uint32	uiResult;
-	bool	bResult;
+	CChars		szName;
+	int			iEntry;
+	uint32		uiResult;
+	bool		bResult;
+	const char*	aszEntries[ADE_Count + 1];
 
 	iEntry = ADE_Long;
 	uiResult = ASM_DEBUG_NONE;
@@ -182,7 +182,8 @@ bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 	bResult = DebugText(&szName, "a function's name");
 	if (bResult && Accept(AP65_Comma))
 	{
-		bResult = DebugWord(gaszAsm65DebugEntries, &iEntry, "long, short, interrupt or userinterrupt");
+		DebugNames(false, aszEntries);
+		bResult = DebugWord(aszEntries, &iEntry, "long, short, interrupt or userinterrupt");
 		if (bResult && Accept(AP65_Comma))
 		{
 			bResult = DebugTypeIndex(&uiResult);
@@ -190,7 +191,7 @@ bool CAsm65BaseAssembler::DebugFunction(SAsm65Token* psDirective)
 	}
 	if (bResult && mbFinal)
 	{
-		mpcObject->GetDebug()->AddFunction(szName.Text(), muiSection, muiAddress, (EAsmDebugEntry)iEntry, uiResult);
+		mpcObject->GetDebug()->AddFunction(szName.Text(), muiSection, muiAddress, (EAsm65DebugEntry)iEntry, uiResult);
 	}
 	szName.Kill();
 	return bResult;
@@ -656,20 +657,38 @@ bool CAsm65BaseAssembler::DebugWord(const char** aszWords, int* piIndex, const c
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The processor's names, as DebugWord takes them (NULL after the last): its
+// registers' (bRegisters) or its kinds of entry's, from its description.
+// aszNames holds ASM_DEBUG_REGISTERS + 1.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65BaseAssembler::DebugNames(bool bRegisters, const char** aszNames)
+{
+	const CAsmDebugProcessor*	pcProcessor;
+	size						ui;
+	size						uiNames;
+
+	pcProcessor = Asm65DebugProcessor(DebugProcessor());
+	uiNames = bRegisters ? pcProcessor->NumRegisters() : pcProcessor->NumEntries();
+	for (ui = 0; ui < uiNames; ui++)
+	{
+		aszNames[ui] = bRegisters ? pcProcessor->GetRegisterName(ui) : pcProcessor->GetEntryName(ui);
+	}
+	aszNames[ui] = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A type's index in the unit's types, -1 for none.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::DebugRegister(uint8* puiRegister)
 {
 	const char*	aszNames[ASM_DEBUG_REGISTERS + 1];
-	size		ui;
 	int			iRegister;
 
-	for (ui = 0; ui < AsmDebugNumRegisters(DebugProcessor()); ui++)
-	{
-		aszNames[ui] = AsmDebugRegisterName(DebugProcessor(), ui);
-	}
-	aszNames[ui] = NULL;
+	DebugNames(true, aszNames);
 	if (!DebugWord(aszNames, &iRegister, "one of the processor's registers"))
 	{
 		return false;

@@ -283,7 +283,7 @@ size TestCPP65RunWalking(STestCPP65Run* psRun, size uiMaxInstructions)
 	CChars					szWrong;
 	size					uiSteps;
 
-	psRun->pcDebugInfo->GetRecords()->SetProcessor(ADP_65C64);
+	psRun->pcDebugInfo->GetRecords()->SetProcessor(Asm65DebugProcessor(ADP_65C64));
 	cCheck.Init(psRun->pcContext, &psRun->cMPU);
 	pcWalker = Asm65NewStackWalker(ADP_65C64, psRun->pcContext);
 	pcWalker->AddRecords(psRun->pcDebugInfo->GetRecords(), ASS_Kernel);

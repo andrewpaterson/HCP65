@@ -28,6 +28,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/HashSetString.h"
 #include "BaseLib/IntelHex.h"
 #include "Asm65Tokeniser.h"
+#include "Asm65DebugProcessor.h"
 #include "Asm65Symbols.h"
 #include "Asm65Output.h"
 #include "AssemblerLib/AsmErrors.h"
@@ -143,7 +144,7 @@ protected:
 	//Provided by each processor's assembler.
 	virtual bool	Instruction(SAsm65Token* psMnemonic) =0;
 	virtual bool	IsRegisterName(SAsm65Token* psToken) =0;
-	virtual EAsmDebugProcessor		DebugProcessor(void) =0;
+	virtual EAsm65DebugProcessor	DebugProcessor(void) =0;
 	virtual uint32	InstructionAlignment(void) =0;
 	virtual bool	ProcessorDirective(SAsm65Token* psDirective, bool* pbResult);
 	virtual void	SectionStarted(void);
@@ -194,6 +195,7 @@ protected:
 	bool			DebugNumber(int64* piValue, int64 iMin, int64 iMax, const char* szWhat);
 	bool			DebugWord(const char** aszWords, int* piIndex, const char* szWhat);
 	bool			DebugTypeIndex(uint32* puiType);
+	void			DebugNames(bool bRegisters, const char** aszNames);
 	bool			DebugRegister(uint8* puiRegister);
 	bool			DebugRegisterPlace(uint8* puiRegister, int64* piOffset);
 	void			SwitchSection(uint32 uiSection);

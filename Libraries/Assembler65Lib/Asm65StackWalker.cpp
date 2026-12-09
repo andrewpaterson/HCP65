@@ -336,7 +336,7 @@ bool CAsm65StackWalker::Caller(SAsmStackFrame* psFrame, SAsmStackFrame* psCaller
 		{
 			return false;
 		}
-		psFrame->uiFrame = uiEntryS + EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
+		psFrame->uiFrame = uiEntryS + EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
 	}
 	else
 	{
@@ -344,7 +344,7 @@ bool CAsm65StackWalker::Caller(SAsmStackFrame* psFrame, SAsmStackFrame* psCaller
 		if (Returning(psFrame, &uiEntryS, &sReturning))
 		{
 			sCaller = sReturning;
-			psFrame->uiFrame = uiEntryS + EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
+			psFrame->uiFrame = uiEntryS + EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
 		}
 		else if (!FrameAddress(psFrame, &psFrame->uiFrame) || !ReadSaved(psFrame, &sCaller, &uiEntryS))
 		{
@@ -376,7 +376,7 @@ bool CAsm65StackWalker::FrameAddress(SAsmStackFrame* psFrame, uint32* puiFrame)
 	uiValue = psFrame->Get(psFunction->uiFrameRegister) + psFunction->iFrameOffset;
 	if (psFunction->uiFrame == ADF_Memory)
 	{
-		if (!ReadValue((EAsmStackSpace)psFrame->uiSpace, StackAddress((int64)uiValue), AsmDebugRegisterBytes(GetProcessor(), ASM_DEBUG_S), &uiValue))
+		if (!ReadValue((EAsmStackSpace)psFrame->uiSpace, StackAddress((int64)uiValue), Asm65DebugProcessor(GetProcessor())->GetRegisterBytes(ASM_DEBUG_S), &uiValue))
 		{
 			return false;
 		}
@@ -403,7 +403,7 @@ bool CAsm65StackWalker::ReadSaved(SAsmStackFrame* psFrame, SAsmStackRegisters* p
 	size					ui;
 
 	psFunction = psFrame->psFunction;
-	*puiEntryS = psFrame->uiFrame - EntryBytes((EAsmDebugEntry)psFunction->uiEntry);
+	*puiEntryS = psFrame->uiFrame - EntryBytes((EAsm65DebugEntry)psFunction->uiEntry);
 	for (ui = 0; ui < psFunction->uiNumSaved; ui++)
 	{
 		psSaved = psFrame->pcRecords->GetSaved(psFunction, ui);
@@ -438,14 +438,14 @@ bool CAsm65StackWalker::ReadSaved(SAsmStackFrame* psFrame, SAsmStackRegisters* p
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65StackWalker::ReturnTo(SAsmStackFrame* psFrame, uint32 uiEntryS, SAsmStackRegisters* psCallerRegisters, SAsmStackFrame* psCaller)
 {
-	EAsmDebugEntry		eEntry;
+	EAsm65DebugEntry	eEntry;
 	EAsmStackSpace		eSpace;
 	uint32				uiPBytes;
 	uint32				uiReturnBytes;
 	uint64				uiPushed;
 	int64				iCallerS;
 
-	eEntry = (EAsmDebugEntry)psFrame->psFunction->uiEntry;
+	eEntry = (EAsm65DebugEntry)psFrame->psFunction->uiEntry;
 	eSpace = CallerSpace(psFrame);
 	CallBytes(eEntry, &uiPBytes, &uiReturnBytes);
 	iCallerS = (int64)uiEntryS + uiPBytes + uiReturnBytes;
@@ -503,7 +503,7 @@ EAsmStackSpace CAsm65StackWalker::CallerSpace(SAsmStackFrame* psFrame)
 // the function's entry plus these.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CAsm65StackWalker::EntryBytes(EAsmDebugEntry eEntry)
+uint32 CAsm65StackWalker::EntryBytes(EAsm65DebugEntry eEntry)
 {
 	uint32	uiPBytes;
 	uint32	uiReturnBytes;
@@ -519,7 +519,7 @@ uint32 CAsm65StackWalker::EntryBytes(EAsmDebugEntry eEntry)
 // NULL for a processor that has none.
 //
 //////////////////////////////////////////////////////////////////////////
-CAsm65StackWalker* Asm65NewStackWalker(EAsmDebugProcessor eProcessor, CAsm65StackMemory* pcMemory)
+CAsm65StackWalker* Asm65NewStackWalker(EAsm65DebugProcessor eProcessor, CAsm65StackMemory* pcMemory)
 {
 	CAsm65StackWalker*	pcWalker;
 

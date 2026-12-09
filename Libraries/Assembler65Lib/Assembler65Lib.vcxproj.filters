@@ -21,6 +21,9 @@
     <ClCompile Include="Asm65BaseDebug.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Asm65DebugProcessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="Asm65BaseExpressions.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -195,6 +198,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65C64FrameCheck.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="Asm65DebugProcessor.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="Asm65C64StackWalker.h">
