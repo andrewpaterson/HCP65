@@ -145,6 +145,8 @@ public:
 	size					NumUnits(void);
 	size					NumUnitsToCompile(void) const;
 	size					NumUnitsFinished(void);
+	void					Cancel(void);
+	bool					IsCancelled(void);
 	bool					GetSymbol(const char* szName, int64* plliValue);
 	CArrayUint8*			GetLazyImage(void);
 

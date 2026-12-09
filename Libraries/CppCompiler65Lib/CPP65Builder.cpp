@@ -1155,6 +1155,10 @@ bool CCPP65Builder::Link(void)
 	}
 
 	bResult = Compile();
+	if (IsCancelled())
+	{
+		return false;
+	}
 	bResult &= mcProgram.LinkObjects();
 	return bResult && mszErrors.Empty();
 }
@@ -1353,5 +1357,21 @@ size CCPP65Builder::NumUnitsFinished(void)
 {
 	return mcSchedule.NumUnitsFinished();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From another thread while Compile or Link runs: the units compiling
+// finish and no more are started; nothing is linked, and Compile and Link
+// return false (CCPPUnitSchedule::Cancel).
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::Cancel(void)
+{
+	mcSchedule.Cancel();
+}
+
+
+bool CCPP65Builder::IsCancelled(void) { return mcSchedule.IsCancelled(); }
 
 
