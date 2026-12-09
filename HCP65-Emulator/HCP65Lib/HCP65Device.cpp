@@ -179,3 +179,15 @@ bool CHCP65Device::IsMemoryChipWatched(int iChip)
 void CHCP65Device::WriteMemoryChip(int iChip, uint32 uiOffset, uint8 uiValue)
 {
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The board as a Coprocessor Board, for a debugger to find its processors
+// (CHCP65DebugTarget); NULL for every other board.
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65CoprocessorBoard* CHCP65Device::AsCoprocessorBoard(void)
+{
+	return NULL;
+}

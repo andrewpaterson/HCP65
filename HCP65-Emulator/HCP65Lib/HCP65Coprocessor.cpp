@@ -48,7 +48,10 @@ void CHCP65CoprocessorBoard::Init(int iFitted, uint64 uiClockRate)
 		psCoprocessor->iOwed = 0;
 		psCoprocessor->bInterrupt = false;
 		psCoprocessor->bInReset = true;
+		psCoprocessor->bHit = false;
 	}
+	miStepping = -1;
+	mbStepped = false;
 	miFitted = ((iFitted >= 0) && (iFitted <= HCP65_COPROCESSOR_MAX)) ? iFitted : HCP65_COPROCESSOR_MAX;
 	muiClockRate = (uiClockRate != 0) ? uiClockRate : HCP65_COPROCESSOR_CLOCK_RATE;
 	muiCycle = 0;
@@ -433,16 +436,26 @@ void CHCP65CoprocessorBoard::RunCoprocessor(SHCP65Coprocessor* psCoprocessor)
 		pcMPU->Reset();
 		psCoprocessor->iOwed -= (int64)(pcMPU->NumCycles() - uiBefore);
 	}
+	if (psCoprocessor->iIndex == miStepping)
+	{
+		StepCoprocessor(psCoprocessor);
+		return;
+	}
 	while ((psCoprocessor->iOwed > 0) && !pcMPU->IsStopped())
 	{
 		uiBefore = pcMPU->NumCycles();
 		pcMPU->Run((size)(psCoprocessor->iOwed / 4 + 1));
 		uiRun = pcMPU->NumCycles() - uiBefore;
+		psCoprocessor->iOwed -= (int64)uiRun;
+		if (pcMPU->IsAtBreakpoint())
+		{
+			Hit(psCoprocessor);
+			break;
+		}
 		if (uiRun == 0)
 		{
 			break;
 		}
-		psCoprocessor->iOwed -= (int64)uiRun;
 	}
 	if (pcMPU->IsStopped())
 	{
@@ -450,20 +463,142 @@ void CHCP65CoprocessorBoard::RunCoprocessor(SHCP65Coprocessor* psCoprocessor)
 	}
 }
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The coprocessor being stepped (SetStepping) runs one instruction if it
+// owes the cycles for one, and the CPU's run stops after it.  At a
+// breakpoint it doesn't run it, unless it stopped there last.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65CoprocessorBoard::StepCoprocessor(SHCP65Coprocessor* psCoprocessor)
+{
+	CFastW65C816*	pcMPU;
+	uint64			uiBefore;
+	bool			bStepped;
+
+	pcMPU = &psCoprocessor->cMPU;
+	if ((psCoprocessor->iOwed <= 0) || pcMPU->IsStopped())
+	{
+		if (pcMPU->IsStopped())
+		{
+			psCoprocessor->iOwed = 0;
+		}
+		return;
+	}
+	uiBefore = pcMPU->NumCycles();
+	bStepped = pcMPU->Step();
+	psCoprocessor->iOwed -= (int64)(pcMPU->NumCycles() - uiBefore);
+	mbStepped = true;
+	if (!bStepped && pcMPU->IsAtBreakpoint())
+	{
+		Hit(psCoprocessor);
+	}
+	else if (mpcHCP65)
+	{
+		mpcHCP65->StopRun();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psCoprocessor stopped at one of its breakpoints: the CPU's run stops
+// after the instruction it is in, so the whole computer stops.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65CoprocessorBoard::Hit(SHCP65Coprocessor* psCoprocessor)
+{
+	psCoprocessor->bHit = true;
+	if (mpcHCP65)
+	{
+		mpcHCP65->StopRun();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a debugger (CHCP65DebugTarget): whether coprocessor iCoprocessor
+// stopped at a breakpoint since ClearHits; which one is stepped (-1 for
+// none); whether it ran an instruction since TakeStepped last asked.
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65CoprocessorBoard* CHCP65CoprocessorBoard::AsCoprocessorBoard(void)	{ return this; }
+
+
+bool CHCP65CoprocessorBoard::IsHit(int iCoprocessor)
+{
+	return (iCoprocessor >= 0) && (iCoprocessor < miFitted) && masCoprocessors[iCoprocessor].bHit;
+}
+
+
+void CHCP65CoprocessorBoard::ClearHits(void)
+{
+	int		i;
+
+	for (i = 0; i < HCP65_COPROCESSOR_MAX; i++)
+	{
+		masCoprocessors[i].bHit = false;
+	}
+}
+
+
+void CHCP65CoprocessorBoard::SetStepping(int iCoprocessor)
+{
+	miStepping = iCoprocessor;
+	mbStepped = false;
+}
+
+
+bool CHCP65CoprocessorBoard::TakeStepped(void)
+{
+	bool	bStepped;
+
+	bStepped = mbStepped;
+	mbStepped = false;
+	return bStepped;
+}
+
 
 //////////////////////////////////////////////////////////////////////////
 //
 // While a coprocessor runs and the board may interrupt, the run is cut
-// every HCP65_COPROCESSOR_QUANTUM cycles so the CPU sees an INT soon.
+// every HCP65_COPROCESSOR_QUANTUM cycles so the CPU sees an INT soon; and
+// while one with a breakpoint enabled runs, so the computer stops soon
+// after it reaches it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHCP65CoprocessorBoard::NextEvent(void)
 {
-	if (!mpcHCP65 || mbHeldInReset || !mbEnable || !(muiFlags & HCP65_COPROCESSOR_FLAG_INTERRUPT) || !AnyRunning())
+	if (!mpcHCP65 || mbHeldInReset)
 	{
 		return HCP65_NEVER;
 	}
-	return muiCycle + HCP65_COPROCESSOR_QUANTUM;
+	if ((mbEnable && (muiFlags & HCP65_COPROCESSOR_FLAG_INTERRUPT) && AnyRunning()) || AnyRunningAtBreakpoints())
+	{
+		return muiCycle + HCP65_COPROCESSOR_QUANTUM;
+	}
+	return HCP65_NEVER;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A running coprocessor has a breakpoint enabled.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65CoprocessorBoard::AnyRunningAtBreakpoints(void)
+{
+	int		i;
+
+	for (i = 0; i < miFitted; i++)
+	{
+		if (IsRunning(i) && masCoprocessors[i].cMPU.GetBreakpoints()->AnyEnabled())
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

@@ -8,6 +8,7 @@
 #include "TestLib/Assert.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
 #include "HCP65Lib/HCP65Mainboard.h"
+#include "HCP65Lib/HCP65DebugTarget.h"
 #include "UserLib/HCP65CoprocessorBoard.h"
 #include "Programs/CoprocTest/CoprocTest.h"
 #include "HCP65CoprocessorBuilder.h"
@@ -829,6 +830,140 @@ void TestHCP65CoprocessorProgram(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The debugger's view of two coprocessors (CoprocessorPlan.txt D2): each a
+// processor with its own breakpoint space, a breakpoint in one stopping
+// the computer as its stop, its registers and memory read and written
+// when it is chosen, a step of it running the rest alongside, and one not
+// running refusing a step.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65CoprocessorDebug(void)
+{
+	CHCP65					cHCP65;
+	CHCP65MemoryBoard		cMemory;
+	CHCP65CoprocessorBoard	cBoard;
+	CHCP65DebugTarget		cTarget;
+	uint8					auiBytes[4];
+	uint64					uiCycles;
+	uint64					uiOther;
+	uint32					uiAddress;
+	static const uint8		auiProgram[] =
+	{
+		0x18, 0xFB,					//$8000: CLC; XCE: native.
+		0x1A,						//$8002: INC A
+		0x80, 0xFD,					//$8003: BRA $8002
+	};
+
+	TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 2);
+	TestCoprocessorLoad(&cHCP65, 0, 0x8000, auiProgram, sizeof(auiProgram));
+	TestCoprocessorLoad(&cHCP65, 1, 0x8000, auiProgram, sizeof(auiProgram));
+	cTarget.Init(&cHCP65);
+
+	//The CPU, then each fitted coprocessor, each a breakpoint space after Kernel and User; physical memory's watches after them.
+	AssertSize(3, cTarget.NumProcessors());
+	AssertString("Main", cTarget.GetProcessorTitle(0));
+	AssertString("Coprocessor 0", cTarget.GetProcessorTitle(1));
+	AssertString("Coprocessor 1", cTarget.GetProcessorTitle(2));
+	AssertInt(DEBUG_SPACE_ANY, cTarget.GetProcessorSpace(0));
+	AssertInt(3, cTarget.GetProcessorSpace(1));
+	AssertInt(4, cTarget.GetProcessorSpace(2));
+	AssertSize(4, cTarget.NumBreakpointSpaces());
+	AssertString("Coprocessor 1", cTarget.GetBreakpointSpaceName(3));
+	AssertSize(4, cTarget.GetPhysicalSpace());
+	AssertSize(5, cTarget.NumWatchSpaces());
+	AssertTrue(cTarget.GetSpaceBreakpoints(2) == cBoard.GetMPU(0)->GetBreakpoints());
+	AssertTrue(cTarget.GetSpaceBreakpoints(4) == NULL);
+	AssertFalse(cTarget.SelectProcessor(3));
+
+	//Held in reset, a coprocessor can't be stepped.
+	AssertTrue(cTarget.SelectProcessor(1));
+	AssertFalse(cTarget.Step());
+	AssertInt(0, (int)cBoard.GetMPU(0)->NumCycles());
+
+	//Both run; a breakpoint in coprocessor 1's space stops the computer, as its stop, the other part way.
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, HCP65_COPROCESSOR_FLAG_ENABLE | 0x03);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xCC);
+	AssertTrue(cBoard.IsRunning(0));
+	AssertTrue(cBoard.IsRunning(1));
+	AssertTrue(cTarget.GetSpaceBreakpoints(3)->Add(0x008003, true));
+	AssertTrue(cTarget.SelectProcessor(0));
+	uiCycles = cHCP65.GetMPU()->NumCycles();
+	cTarget.Run(1000000);
+	AssertTrue(cHCP65.GetMPU()->NumCycles() - uiCycles < 10000);
+	AssertSize(2, cTarget.GetStoppedProcessor());
+	AssertFalse(cTarget.IsAtBreakpoint());
+	AssertTrue(cTarget.SelectProcessor(2));
+	AssertTrue(cTarget.IsAtBreakpoint());
+	AssertInt(0x008003, cTarget.GetProgramAddress());
+	AssertInt(4, cTarget.GetCurrentSpace());
+	AssertInt(DEBUG_PROCESS_ANY, cTarget.GetCurrentProcess());
+	AssertInt(0, (int)cTarget.GetRegisterValue(HCP65_DEBUG_REGISTER_PROCESS));
+	AssertInt(0, (int)cTarget.GetRegisterValue(DW65C816R_E));
+	AssertTrue(cTarget.GetRegisterValue(DW65C816R_C) == cBoard.GetMPU(1)->GetC());
+
+	//Run on: it goes past the breakpoint and stops there again, one loop on.
+	uiAddress = (uint32)cTarget.GetRegisterValue(DW65C816R_C);
+	AssertTrue(cTarget.SelectProcessor(0));
+	cTarget.Run(1000000);
+	AssertSize(2, cTarget.GetStoppedProcessor());
+	AssertTrue(cTarget.SelectProcessor(2));
+	AssertInt((int)((uiAddress + 1) & 0xFFFF), (int)cTarget.GetRegisterValue(DW65C816R_C));
+
+	//Stepping coprocessor 0 runs one instruction of its, and the others alongside: coprocessor 1 too, its breakpoint off.
+	cTarget.EnableAllBreakpoints(false);
+	AssertTrue(cTarget.SelectProcessor(1));
+	uiAddress = cTarget.GetProgramAddress();
+	uiOther = cBoard.GetMPU(1)->NumCycles();
+	AssertTrue(cTarget.Step());
+	AssertInt((uiAddress == 0x008002) ? 0x008003 : 0x008002, cTarget.GetProgramAddress());
+	AssertTrue(cTarget.Step());
+	AssertInt(uiAddress, cTarget.GetProgramAddress());
+	AssertTrue(cBoard.GetMPU(1)->NumCycles() > uiOther);
+	AssertTrue(cTarget.SelectProcessor(0));
+	AssertSize(0, cTarget.GetStoppedProcessor());
+
+	//A coprocessor's breakpoint is hit by a step of another processor too.
+	cTarget.EnableAllBreakpoints(true);
+	AssertTrue(cTarget.SelectProcessor(1));
+	for (uiCycles = 0; (uiCycles < 100) && cTarget.Step(); uiCycles++)
+	{
+	}
+	AssertTrue(uiCycles < 100);
+	AssertSize(2, cTarget.GetStoppedProcessor());
+
+	//Its memory, chosen or by its space, its 1MB as it sees it.
+	auiBytes[0] = 0x5A;
+	auiBytes[1] = 0xA5;
+	AssertSize(2, cTarget.PokeSpaceMemory(3, 0x101000, auiBytes, 2));
+	AssertInt(0x5A, cBoard.GetMemory(1)[0x1000]);
+	AssertInt(0xA5, cBoard.GetMemory(1)[0x1001]);
+	memset(auiBytes, 0, sizeof(auiBytes));
+	AssertTrue(cTarget.SelectProcessor(2));
+	AssertSize(2, cTarget.PeekMemory(0x001000, auiBytes, 2));
+	AssertInt(0x5A, auiBytes[0]);
+	AssertInt(0xA5, auiBytes[1]);
+	AssertSize(1, cTarget.PeekSpaceMemory(2, 0x8002, auiBytes, 1));
+	AssertInt(0x1A, auiBytes[0]);
+
+	//A register written goes to the chosen one's.
+	AssertTrue(cTarget.SetRegisterValue(DW65C816R_X, 0x1234));
+	AssertInt(0x1234, cBoard.GetMPU(1)->GetX());
+	AssertFalse(cBoard.GetMPU(0)->GetX() == 0x1234);
+
+	//Clearing every breakpoint clears the coprocessors'.
+	cTarget.ClearBreakpoints();
+	AssertSize(0, cBoard.GetMPU(1)->GetBreakpoints()->NumBreakpoints());
+
+	cTarget.Kill();
+	cHCP65.Kill();
+	cBoard.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Coprocessor(void)
@@ -842,6 +977,7 @@ void TestHCP65Coprocessor(void)
 	TestHCP65CoprocessorFour();
 	TestHCP65CoprocessorMachineFile();
 	TestHCP65CoprocessorProgram();
+	TestHCP65CoprocessorDebug();
 
 	DataMemoryKill();
 	TestStatistics();

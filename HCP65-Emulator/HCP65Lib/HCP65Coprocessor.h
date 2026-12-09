@@ -46,6 +46,7 @@ struct SHCP65Coprocessor
 	int64						iOwed;			//Cycles of its clock it is behind the CPU.
 	bool						bInterrupt;		//INT n, set by touching $xF:FFFF.
 	bool						bInReset;		//C~Reset n was low when last looked at.
+	bool						bHit;			//It stopped at one of its breakpoints since ClearHits.
 };
 
 
@@ -72,6 +73,13 @@ struct SHCP65Coprocessor
 //The system reset, and the board held in reset, stop every coprocessor and hold it in reset with CAccess 1 (Register
 //$FF, Flags 0), as the fixed board's ~Reset does; the real board's are random at power up (Main Faults 6), and the
 //driver sets them all when it starts.  The memory is kept.
+//
+//For a debugger: each coprocessor's CFastW65C816 has its own breakpoints (GetMPU), at its own addresses.  One that
+//reaches an enabled breakpoint stops there (IsHit) and stops the CPU's run after its instruction (CHCP65::StopRun),
+//so the whole computer stops; it owes the cycles it didn't run, so it stays in step when the run goes on.  While a
+//running one has a breakpoint enabled the board catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops
+//within that many of it.  While one is stepped (SetStepping) it runs one instruction at a time, a catch up each, the
+//run stopping after each (TakeStepped); the others run as ever.
 //Design page: Docs/hcp65/design/hardware.md
 class CHCP65CoprocessorBoard : public CHCP65Device
 {
@@ -85,6 +93,8 @@ protected:
 	uint8				muiRegister;
 	uint64				muiCycle;		//Caught up to.
 	uint64				muiTick;		//The coprocessors' clock at muiCycle.
+	int					miStepping;		//The coprocessor run an instruction at a time, -1 for none.
+	bool				mbStepped;		//It ran one since TakeStepped.
 
 public:
 	void			Init(int iFitted = HCP65_COPROCESSOR_MAX, uint64 uiClockRate = HCP65_COPROCESSOR_CLOCK_RATE);
@@ -112,6 +122,12 @@ public:
 	bool			HasAccess(int iCoprocessor);
 	bool			IsInterruptSet(int iCoprocessor);
 
+	CHCP65CoprocessorBoard*	AsCoprocessorBoard(void) override;
+	bool			IsHit(int iCoprocessor);
+	void			ClearHits(void);
+	void			SetStepping(int iCoprocessor);
+	bool			TakeStepped(void);
+
 protected:
 	uint8			ReadRegister(uint32 uiRegister);
 	void			WriteRegister(uint32 uiRegister, uint8 uiValue);
@@ -119,7 +135,10 @@ protected:
 	void			ControlChanged(uint8 uiOldRegister);
 	void			UpdateResets(void);
 	void			RunCoprocessor(SHCP65Coprocessor* psCoprocessor);
+	void			StepCoprocessor(SHCP65Coprocessor* psCoprocessor);
+	void			Hit(SHCP65Coprocessor* psCoprocessor);
 	bool			AnyRunning(void);
+	bool			AnyRunningAtBreakpoints(void);
 	void			Touched(SHCP65Coprocessor* psCoprocessor);
 
 	static uint8	ReadByte(void* pvContext, uint32 uiAddress);

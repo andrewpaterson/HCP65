@@ -1,19 +1,21 @@
 #ifndef __HCP65_DEBUG_TARGET_H__
 #define __HCP65_DEBUG_TARGET_H__
 #include "EmulatorDebugLib/DebugTarget.h"
+#include "EmulatorDebugLib/DebugProtocol.h"
 #include "EmulatorDebugLib/W65C816DebugRegisters.h"
 #include "AsmW65C816DebugDecoder.h"
 #include "HCP65.h"
+#include "HCP65Coprocessor.h"
 
 
 //After the W65C816's registers: the process the MMU maps user mode for, read only (changing it would move the running
 //process's memory from under it).
 #define HCP65_DEBUG_REGISTER_PROCESS	DW65C816R_NumRegisters
 #define HCP65_DEBUG_NUM_REGISTERS		(DW65C816R_NumRegisters + 1)
-#define HCP65_DEBUG_PHYSICAL_SPACE		2			//The watch space of main memory's physical addresses (CHCP65's physical
-														//watches): only aliases, of kernel and user mode's.
 #define HCP65_DEBUG_COPIER_STEPS		0x20000		//The most a step runs of the kernal's copier: more than an mvn of 32KB, a
 														//byte an instruction, takes.
+#define HCP65_DEBUG_COPROCESSOR_STEPS	0x10000		//The most CPU instructions a step of a coprocessor runs waiting for it to run
+														//one of its own (one stopped, or held, takes none).
 
 
 //The HCP65 as a CDebugServer sees it: its W65C816 and the memory map it sees now.  Run's budget is CPU cycles,
@@ -21,13 +23,24 @@
 //write stops at the first one.  Breakpoints are the processor's addresses, in whichever process is running.  Its
 //instructions are decoded by what the W65C816's assembler knows (CAsmW65C816DebugDecoder).  The kernal's processes
 //and the drivers it loads (its modules) are what it tells the debug port.  A data breakpoint on a process's memory, or
-//on kernel mode's main memory, is watched in physical memory too (HCP65_DEBUG_PHYSICAL_SPACE), so the kernal, its
+//on kernel mode's main memory, is watched in physical memory too (GetPhysicalSpace), so the kernal, its
 //copier, a device's DMA and other processes writing it stop there too.
+//
+//Each fitted coprocessor of each Coprocessor Board (in socket order) is a processor after the main one
+//(CoprocessorPlan.txt D2), "Coprocessor n" ("Coprocessor b.n" with two boards), with a breakpoint space of its own
+//after Kernel and User: its own addresses, its breakpoints its CFastW65C816's, its memory its 1MB (whoever has it), the
+//mirrors not folded.  The physical watch space comes after them.  A run stops at any coprocessor's breakpoint
+//(CHCP65CoprocessorBoard::IsHit); stepping a coprocessor runs the computer a CPU instruction at a time until it has run
+//one of its own (CHCP65CoprocessorBoard::SetStepping), or HCP65_DEBUG_COPROCESSOR_STEPS of them if it doesn't run.
+//Data breakpoints and profiling are the main processor's only.
 class CHCP65DebugTarget : public CDebugTarget
 {
 protected:
 	CHCP65*					mpcHCP65;
 	CAsmW65C816DebugDecoder	mcDecoder;
+	size					muiChosen;		//The processor chosen: 0 the CPU, otherwise a coprocessor.
+	char					mszTitle[DEBUG_PROCESSOR_NAME_SIZE];
+	char					mszSpaceName[DEBUG_SPACE_NAME_SIZE];
 
 public:
 	void			Init(CHCP65* pcHCP65);
@@ -83,12 +96,28 @@ public:
 	bool			Step(void) override;
 	void			Reset(void) override;
 
+	size			NumProcessors(void) const override;
+	const char*		GetProcessorTitle(size uiProcessor) override;
+	uint32			GetProcessorSpace(size uiProcessor) override;
+	bool			SelectProcessor(size uiProcessor) override;
+	size			GetSelectedProcessor(void) const override;
+	size			GetStoppedProcessor(void) const override;
+	size			NumCoprocessors(void) const;
+	bool			FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit) const;
+	size			GetPhysicalSpace(void) const;
+
 	size			PeekMemory(uint32 uiAddress, void* pvDest, size uiSize) override;
 	size			PokeMemory(uint32 uiAddress, void* pvSource, size uiSize) override;
 	size			PeekSpaceMemory(size uiSpace, uint32 uiAddress, void* pvDest, size uiSize) override;
 	size			PokeSpaceMemory(size uiSpace, uint32 uiAddress, void* pvSource, size uiSize) override;
 
 protected:
+	CFastW65C816*	GetChosenMPU(void) const;
+	void			ClearHits(void);
+	bool			FindHit(size* puiProcessor) const;
+	void			MakeTitle(size uiProcessor, char* szDest, size uiSize) const;
+	size			PeekCoprocessor(size uiProcessor, uint32 uiAddress, void* pvDest, size uiSize);
+	size			PokeCoprocessor(size uiProcessor, uint32 uiAddress, void* pvSource, size uiSize);
 	size			Peek(uint32 uiAddress, void* pvDest, size uiSize, bool bKernel);
 	size			Poke(uint32 uiAddress, void* pvSource, size uiSize, bool bKernel);
 	CDebugDecoder*	GetDecoder(void) override;

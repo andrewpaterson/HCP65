@@ -204,12 +204,12 @@ static void TestHCP65DebugDataWatches(void)
 	AssertSize(3, cTarget.NumWatchSpaces());
 	AssertTrue(cTarget.GetSpaceWatches(0) == cHCP65.GetModeDataWatches(true));
 	AssertTrue(cTarget.GetSpaceWatches(1) == cHCP65.GetModeDataWatches(false));
-	AssertTrue(cTarget.GetSpaceWatches(HCP65_DEBUG_PHYSICAL_SPACE) == cHCP65.GetPhysicalDataWatches());
+	AssertTrue(cTarget.GetSpaceWatches(cTarget.GetPhysicalSpace()) == cHCP65.GetPhysicalDataWatches());
 	AssertNull(cTarget.GetSpaceWatches(3));
 
 	cHCP65.GetMPURAM()[HCP65_REMAP_TABLE + 3 * 256 + 0x01] = 0x25;
 	AssertTrue(cTarget.GetWatchAlias(1, 3, 0x011234, &uiSpace, &uiAlias));
-	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
+	AssertSize(cTarget.GetPhysicalSpace(), uiSpace);
 	AssertIntHex(0x251234, uiAlias);
 	cHCP65.GetMPURAM()[HCP65_REMAP_TABLE + 3 * 256 + 0x01] = 0x05;
 	AssertTrue(cTarget.GetWatchAlias(1, 3, 0x011234, &uiSpace, &uiAlias));
@@ -217,7 +217,7 @@ static void TestHCP65DebugDataWatches(void)
 	AssertFalse(cTarget.GetWatchAlias(1, DEBUG_PROCESS_ANY, 0x011234, &uiSpace, &uiAlias));
 	AssertFalse(cTarget.GetWatchAlias(0, DEBUG_PROCESS_ANY, 0x011234, &uiSpace, &uiAlias));
 	AssertTrue(cTarget.GetWatchAlias(0, DEBUG_PROCESS_ANY, 0x251234, &uiSpace, &uiAlias));
-	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
+	AssertSize(cTarget.GetPhysicalSpace(), uiSpace);
 	AssertIntHex(0x251234, uiAlias);
 
 	cTarget.Kill();
@@ -266,7 +266,7 @@ static void TestHCP65DebugPhysicalWatches(void)
 	}
 	AssertTrue(cTarget.IsAtWatch());
 	AssertTrue(cTarget.GetOtherWatchHit(&uiSpace) == psHit);
-	AssertSize(HCP65_DEBUG_PHYSICAL_SPACE, uiSpace);
+	AssertSize(cTarget.GetPhysicalSpace(), uiSpace);
 	AssertFalse(cHCP65.GetMPU()->IsAtWatch());
 
 	//Reads only where a read is watched.

@@ -12,6 +12,7 @@
 
 
 class CHCP65;
+class CHCP65CoprocessorBoard;
 class CMarkupTag;
 class CChars;
 class CXMLWriter;
@@ -62,6 +63,8 @@ public:
 	virtual uint8*	GetMemoryChipBank(int iChip, int iBank);
 	virtual bool	IsMemoryChipWatched(int iChip);
 	virtual void	WriteMemoryChip(int iChip, uint32 uiOffset, uint8 uiValue);
+
+	virtual CHCP65CoprocessorBoard*	AsCoprocessorBoard(void);
 };
 
 

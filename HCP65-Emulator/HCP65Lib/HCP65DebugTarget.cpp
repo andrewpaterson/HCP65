@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "HCP65DebugTarget.h"
 
@@ -9,6 +10,9 @@
 void CHCP65DebugTarget::Init(CHCP65* pcHCP65)
 {
 	mpcHCP65 = pcHCP65;
+	muiChosen = DEBUG_PROCESSOR_MAIN;
+	mszTitle[0] = '\0';
+	mszSpaceName[0] = '\0';
 }
 
 
@@ -57,9 +61,9 @@ uint64 CHCP65DebugTarget::GetRegisterValue(size uiRegister)
 {
 	if (uiRegister == HCP65_DEBUG_REGISTER_PROCESS)
 	{
-		return mpcHCP65->GetProcessID();
+		return (muiChosen == DEBUG_PROCESSOR_MAIN) ? mpcHCP65->GetProcessID() : 0;
 	}
-	return GetW65C816DebugRegisterValue(mpcHCP65->GetMPU(), uiRegister);
+	return GetW65C816DebugRegisterValue(GetChosenMPU(), uiRegister);
 }
 
 
@@ -74,16 +78,42 @@ bool CHCP65DebugTarget::SetRegisterValue(size uiRegister, uint64 uiValue)
 	{
 		return false;
 	}
-	return SetW65C816DebugRegisterValue(mpcHCP65->GetMPU(), uiRegister, uiValue);
+	return SetW65C816DebugRegisterValue(GetChosenMPU(), uiRegister, uiValue);
 }
-uint32 CHCP65DebugTarget::GetProgramAddress(void)		{ return mpcHCP65->GetMPU()->GetProgramAddress(); }
-uint32 CHCP65DebugTarget::GetStackPointer(void) const			{ return mpcHCP65->GetMPU()->GetS(); }
+uint32 CHCP65DebugTarget::GetProgramAddress(void)		{ return GetChosenMPU()->GetProgramAddress(); }
+uint32 CHCP65DebugTarget::GetStackPointer(void) const			{ return GetChosenMPU()->GetS(); }
 CBreakpoints* CHCP65DebugTarget::GetBreakpoints(void)	{ return mpcHCP65->GetModeBreakpoints(true); }
-size CHCP65DebugTarget::NumBreakpointSpaces(void) const		{ return 2; }
-bool CHCP65DebugTarget::IsAtBreakpoint(void) const			{ return mpcHCP65->IsAtBreakpoint(); }
+size CHCP65DebugTarget::NumBreakpointSpaces(void) const		{ return 2 + NumCoprocessors(); }
 bool CHCP65DebugTarget::IsStopped(void) const					{ return mpcHCP65->IsStopped(); }
-void CHCP65DebugTarget::Run(uint64 uiBudget)			{ mpcHCP65->Run(uiBudget); }
 void CHCP65DebugTarget::Reset(void)						{ mpcHCP65->Reset(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The chosen processor's: the CPU's, or a coprocessor's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::IsAtBreakpoint(void) const
+{
+	if (muiChosen == DEBUG_PROCESSOR_MAIN)
+	{
+		return mpcHCP65->IsAtBreakpoint();
+	}
+	return GetChosenMPU()->IsAtBreakpoint();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The whole computer, for uiBudget CPU cycles, stopping at any
+// processor's breakpoint.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugTarget::Run(uint64 uiBudget)
+{
+	ClearHits();
+	mpcHCP65->Run(uiBudget);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -92,28 +122,55 @@ void CHCP65DebugTarget::Reset(void)						{ mpcHCP65->Reset(); }
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugTarget::SetProgramAddress(uint32 uiAddress)
 {
-	mpcHCP65->GetMPU()->TestSetProgramCounter((uint8)(uiAddress >> 16), (uint16)uiAddress);
+	GetChosenMPU()->TestSetProgramCounter((uint8)(uiAddress >> 16), (uint16)uiAddress);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One instruction, with the devices kept up with it: a Run of a cycle
-// always does exactly one step.  An instruction that enters the kernal's
-// copier (CHCP65DebugPort::IsCopier) is stepped with all of the copier's,
-// to the kernel mode instruction after it.
+// One instruction of the chosen processor, with the devices and the
+// coprocessors kept up with it: a Run of a cycle always does exactly one
+// CPU step.  An instruction that enters the kernal's copier
+// (CHCP65DebugPort::IsCopier) is stepped with all of the copier's, to the
+// kernel mode instruction after it.  A coprocessor's is stepped as the
+// class says; one held, stopped or with its clock stopped can't be.  False
+// if any processor stopped at a breakpoint.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::Step(void)
 {
-	size	i;
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	size					i;
+	size					uiHit;
 
-	mpcHCP65->Run(1);
-	for (i = 0; (i < HCP65_DEBUG_COPIER_STEPS) && !mpcHCP65->IsKernelMode() && mpcHCP65->GetDebugPort()->IsCopier(mpcHCP65->GetProcessID()) && !mpcHCP65->IsStopped(); i++)
+	ClearHits();
+	if ((muiChosen != DEBUG_PROCESSOR_MAIN) && FindCoprocessor(muiChosen, &pcBoard, &iUnit))
+	{
+		if (!pcBoard->IsRunning(iUnit) || pcBoard->GetMPU(iUnit)->IsStopped())
+		{
+			return false;
+		}
+		pcBoard->SetStepping(iUnit);
+		for (i = 0; i < HCP65_DEBUG_COPROCESSOR_STEPS; i++)
+		{
+			mpcHCP65->Run(1);
+			if (pcBoard->TakeStepped() || mpcHCP65->IsStopped() || mpcHCP65->IsAtBreakpoint() || IsAtWatch() || FindHit(&uiHit))
+			{
+				break;
+			}
+		}
+		pcBoard->SetStepping(-1);
+	}
+	else
 	{
 		mpcHCP65->Run(1);
+		for (i = 0; (i < HCP65_DEBUG_COPIER_STEPS) && !mpcHCP65->IsKernelMode() && mpcHCP65->GetDebugPort()->IsCopier(mpcHCP65->GetProcessID()) && !mpcHCP65->IsStopped(); i++)
+		{
+			mpcHCP65->Run(1);
+		}
 	}
-	return !mpcHCP65->IsStopped() && !mpcHCP65->IsAtBreakpoint() && !IsAtWatch();
+	return !mpcHCP65->IsStopped() && !mpcHCP65->IsAtBreakpoint() && !IsAtWatch() && !FindHit(&uiHit);
 }
 
 
@@ -124,6 +181,10 @@ bool CHCP65DebugTarget::Step(void)
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::PeekMemory(uint32 uiAddress, void* pvDest, size uiSize)
 {
+	if (muiChosen != DEBUG_PROCESSOR_MAIN)
+	{
+		return PeekCoprocessor(muiChosen, uiAddress, pvDest, uiSize);
+	}
 	return Peek(uiAddress, pvDest, uiSize, mpcHCP65->IsKernelMode());
 }
 
@@ -136,6 +197,10 @@ size CHCP65DebugTarget::PeekMemory(uint32 uiAddress, void* pvDest, size uiSize)
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::PeekSpaceMemory(size uiSpace, uint32 uiAddress, void* pvDest, size uiSize)
 {
+	if (uiSpace >= 2)
+	{
+		return PeekCoprocessor(uiSpace - 1, uiAddress, pvDest, uiSize);
+	}
 	return Peek(uiAddress, pvDest, uiSize, uiSpace == 0);
 }
 
@@ -168,6 +233,10 @@ size CHCP65DebugTarget::Peek(uint32 uiAddress, void* pvDest, size uiSize, bool b
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::PokeMemory(uint32 uiAddress, void* pvSource, size uiSize)
 {
+	if (muiChosen != DEBUG_PROCESSOR_MAIN)
+	{
+		return PokeCoprocessor(muiChosen, uiAddress, pvSource, uiSize);
+	}
 	return Poke(uiAddress, pvSource, uiSize, mpcHCP65->IsKernelMode());
 }
 
@@ -179,6 +248,10 @@ size CHCP65DebugTarget::PokeMemory(uint32 uiAddress, void* pvSource, size uiSize
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::PokeSpaceMemory(size uiSpace, uint32 uiAddress, void* pvSource, size uiSize)
 {
+	if (uiSpace >= 2)
+	{
+		return PokeCoprocessor(uiSpace - 1, uiAddress, pvSource, uiSize);
+	}
 	return Poke(uiAddress, pvSource, uiSize, uiSpace == 0);
 }
 
@@ -215,12 +288,17 @@ EDebugAddressFormat CHCP65DebugTarget::GetAddressFormat(void) const	{ return DAF
 //////////////////////////////////////////////////////////////////////////
 //
 // Kernel mode's breakpoints, then user mode's: the kernal and a process
-// both have code from bank 1.
+// both have code from bank 1.  Then each coprocessor's.
 //
 //////////////////////////////////////////////////////////////////////////
 const char* CHCP65DebugTarget::GetBreakpointSpaceName(size uiSpace)
 {
-	return (uiSpace == 0) ? "Kernel" : ((uiSpace == 1) ? "User" : "");
+	if (uiSpace < 2)
+	{
+		return (uiSpace == 0) ? "Kernel" : "User";
+	}
+	MakeTitle(uiSpace - 1, mszSpaceName, DEBUG_SPACE_NAME_SIZE);
+	return mszSpaceName;
 }
 
 
@@ -230,7 +308,18 @@ const char* CHCP65DebugTarget::GetBreakpointSpaceName(size uiSpace)
 //////////////////////////////////////////////////////////////////////////
 CBreakpoints* CHCP65DebugTarget::GetSpaceBreakpoints(size uiSpace)
 {
-	return (uiSpace < 2) ? mpcHCP65->GetModeBreakpoints(uiSpace == 0) : NULL;
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+
+	if (uiSpace < 2)
+	{
+		return mpcHCP65->GetModeBreakpoints(uiSpace == 0);
+	}
+	if (!FindCoprocessor(uiSpace - 1, &pcBoard, &iUnit))
+	{
+		return NULL;
+	}
+	return pcBoard->GetMPU(iUnit)->GetBreakpoints();
 }
 
 
@@ -242,7 +331,7 @@ CBreakpoints* CHCP65DebugTarget::GetSpaceBreakpoints(size uiSpace)
 //////////////////////////////////////////////////////////////////////////
 CDataWatches* CHCP65DebugTarget::GetSpaceWatches(size uiSpace)
 {
-	if (uiSpace == HCP65_DEBUG_PHYSICAL_SPACE)
+	if (uiSpace == GetPhysicalSpace())
 	{
 		return mpcHCP65->GetPhysicalDataWatches();
 	}
@@ -257,7 +346,7 @@ CDataWatches* CHCP65DebugTarget::GetSpaceWatches(size uiSpace)
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::NumWatchSpaces(void) const
 {
-	return HCP65_DEBUG_PHYSICAL_SPACE + 1;
+	return GetPhysicalSpace() + 1;
 }
 
 
@@ -268,7 +357,7 @@ size CHCP65DebugTarget::NumWatchSpaces(void) const
 //////////////////////////////////////////////////////////////////////////
 const SDataWatchHit* CHCP65DebugTarget::GetOtherWatchHit(size* puiSpace) const
 {
-	*puiSpace = HCP65_DEBUG_PHYSICAL_SPACE;
+	*puiSpace = GetPhysicalSpace();
 	return mpcHCP65->GetPhysicalWatchHit();
 }
 
@@ -322,7 +411,7 @@ bool CHCP65DebugTarget::GetWatchAlias(size uiSpace, uint32 uiProcess, uint32 uiA
 		{
 			return false;
 		}
-		*puiAliasSpace = HCP65_DEBUG_PHYSICAL_SPACE;
+		*puiAliasSpace = GetPhysicalSpace();
 		*puiAlias = uiAddress;
 		return true;
 	}
@@ -330,7 +419,7 @@ bool CHCP65DebugTarget::GetWatchAlias(size uiSpace, uint32 uiProcess, uint32 uiA
 	{
 		return false;
 	}
-	*puiAliasSpace = HCP65_DEBUG_PHYSICAL_SPACE;
+	*puiAliasSpace = GetPhysicalSpace();
 	*puiAlias = mpcHCP65->ProcessUserAddress((uint8)uiProcess, uiAddress);
 	return true;
 }
@@ -355,11 +444,28 @@ CBreakpoints* CHCP65DebugTarget::GetProcessBreakpoints(size uiSpace, uint32 uiPr
 //////////////////////////////////////////////////////////////////////////
 //
 // Kernel mode is space 1 (its index plus one) and every process's; user
-// mode is space 2, in the process the kernal says is running.
+// mode is space 2, in the process the kernal says is running.  A chosen
+// coprocessor is in its own space, in no process.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CHCP65DebugTarget::GetCurrentSpace(void) const		{ return mpcHCP65->IsKernelMode() ? 1 : 2; }
-uint32 CHCP65DebugTarget::GetCurrentProcess(void) const	{ return mpcHCP65->IsKernelMode() ? DEBUG_PROCESS_ANY : mpcHCP65->GetProcessID(); }
+uint32 CHCP65DebugTarget::GetCurrentSpace(void) const
+{
+	if (muiChosen != DEBUG_PROCESSOR_MAIN)
+	{
+		return (uint32)muiChosen + 2;
+	}
+	return mpcHCP65->IsKernelMode() ? 1 : 2;
+}
+
+
+uint32 CHCP65DebugTarget::GetCurrentProcess(void) const
+{
+	if ((muiChosen != DEBUG_PROCESSOR_MAIN) || mpcHCP65->IsKernelMode())
+	{
+		return DEBUG_PROCESS_ANY;
+	}
+	return mpcHCP65->GetProcessID();
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -397,8 +503,33 @@ uint32 CHCP65DebugTarget::GetUserProcess(void) const
 }
 
 
-void CHCP65DebugTarget::ClearBreakpoints(void)					{ mpcHCP65->ClearBreakpoints(); }
-void CHCP65DebugTarget::EnableAllBreakpoints(bool bEnabled)		{ mpcHCP65->EnableAllBreakpoints(bEnabled); }
+//////////////////////////////////////////////////////////////////////////
+//
+// Every space's and every process's, and each coprocessor's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugTarget::ClearBreakpoints(void)
+{
+	size	i;
+
+	mpcHCP65->ClearBreakpoints();
+	for (i = 2; i < NumBreakpointSpaces(); i++)
+	{
+		GetSpaceBreakpoints(i)->Clear();
+	}
+}
+
+
+void CHCP65DebugTarget::EnableAllBreakpoints(bool bEnabled)
+{
+	size	i;
+
+	mpcHCP65->EnableAllBreakpoints(bEnabled);
+	for (i = 2; i < NumBreakpointSpaces(); i++)
+	{
+		GetSpaceBreakpoints(i)->EnableAll(bEnabled);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -512,3 +643,288 @@ bool CHCP65DebugTarget::TakeModuleEvent(EDebugModuleEvent* peEvent, SDebugModule
 	return true;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The CPU, then each fitted coprocessor of each Coprocessor Board, in
+// socket order.
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::NumProcessors(void) const
+{
+	return 1 + NumCoprocessors();
+}
+
+
+size CHCP65DebugTarget::NumCoprocessors(void) const
+{
+	CHCP65Device*	pcDevice;
+	size			uiCount;
+	int				i;
+
+	uiCount = 0;
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		if (pcDevice && pcDevice->AsCoprocessorBoard())
+		{
+			uiCount += (size)pcDevice->AsCoprocessorBoard()->NumFitted();
+		}
+	}
+	return uiCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Processor uiProcessor's board and unit (its coprocessor's index on the
+// board).  False for the CPU or one there isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit) const
+{
+	CHCP65Device*			pcDevice;
+	CHCP65CoprocessorBoard*	pcBoard;
+	size					uiFirst;
+	int						i;
+
+	if (uiProcessor == DEBUG_PROCESSOR_MAIN)
+	{
+		return false;
+	}
+	uiFirst = 1;
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		pcBoard = pcDevice ? pcDevice->AsCoprocessorBoard() : NULL;
+		if (pcBoard)
+		{
+			if (uiProcessor < uiFirst + (size)pcBoard->NumFitted())
+			{
+				*ppcBoard = pcBoard;
+				*piUnit = (int)(uiProcessor - uiFirst);
+				return true;
+			}
+			uiFirst += (size)pcBoard->NumFitted();
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// "Main", "Coprocessor n" with one board, "Coprocessor b.n" with more
+// (b the board's index, as the driver numbers them).
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugTarget::MakeTitle(size uiProcessor, char* szDest, size uiSize) const
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	CHCP65Device*			pcDevice;
+	int						iUnit;
+	int						iBoard;
+	int						iBoards;
+	int						i;
+
+	if (!FindCoprocessor(uiProcessor, &pcBoard, &iUnit))
+	{
+		snprintf(szDest, uiSize, "%s", (uiProcessor == DEBUG_PROCESSOR_MAIN) ? "Main" : "");
+		return;
+	}
+	iBoard = 0;
+	iBoards = 0;
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		if (pcDevice && pcDevice->AsCoprocessorBoard())
+		{
+			if (pcDevice->AsCoprocessorBoard() == pcBoard)
+			{
+				iBoard = iBoards;
+			}
+			iBoards++;
+		}
+	}
+	if (iBoards > 1)
+	{
+		snprintf(szDest, uiSize, "Coprocessor %d.%d", iBoard, iUnit);
+	}
+	else
+	{
+		snprintf(szDest, uiSize, "Coprocessor %d", iUnit);
+	}
+}
+
+
+const char* CHCP65DebugTarget::GetProcessorTitle(size uiProcessor)
+{
+	MakeTitle(uiProcessor, mszTitle, DEBUG_PROCESSOR_NAME_SIZE);
+	return mszTitle;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor's breakpoint space: its index plus one, after Kernel and
+// User.  The CPU's are its modes' (DEBUG_SPACE_ANY).
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65DebugTarget::GetProcessorSpace(size uiProcessor)
+{
+	return (uiProcessor == DEBUG_PROCESSOR_MAIN) ? DEBUG_SPACE_ANY : (uint32)uiProcessor + 2;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Physical memory's watch space, after every breakpoint space.
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::GetPhysicalSpace(void) const
+{
+	return NumBreakpointSpaces();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::SelectProcessor(size uiProcessor)
+{
+	if (uiProcessor >= NumProcessors())
+	{
+		return false;
+	}
+	muiChosen = uiProcessor;
+	return true;
+}
+
+
+size CHCP65DebugTarget::GetSelectedProcessor(void) const		{ return muiChosen; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// After a run or a step: the CPU if it is at a breakpoint, otherwise the
+// first coprocessor that stopped at one, otherwise the chosen processor.
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::GetStoppedProcessor(void) const
+{
+	size	uiHit;
+
+	if (mpcHCP65->IsAtBreakpoint())
+	{
+		return DEBUG_PROCESSOR_MAIN;
+	}
+	if (FindHit(&uiHit))
+	{
+		return uiHit;
+	}
+	return muiChosen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first coprocessor that stopped at a breakpoint since ClearHits.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::FindHit(size* puiProcessor) const
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	size					i;
+
+	for (i = 1; i < NumProcessors(); i++)
+	{
+		if (FindCoprocessor(i, &pcBoard, &iUnit) && pcBoard->IsHit(iUnit))
+		{
+			*puiProcessor = i;
+			return true;
+		}
+	}
+	return false;
+}
+
+
+void CHCP65DebugTarget::ClearHits(void)
+{
+	CHCP65Device*	pcDevice;
+	int				i;
+
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		if (pcDevice && pcDevice->AsCoprocessorBoard())
+		{
+			pcDevice->AsCoprocessorBoard()->ClearHits();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The chosen processor's W65C816: the CPU's, or a coprocessor's.
+//
+//////////////////////////////////////////////////////////////////////////
+CFastW65C816* CHCP65DebugTarget::GetChosenMPU(void) const
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+
+	if (FindCoprocessor(muiChosen, &pcBoard, &iUnit))
+	{
+		return pcBoard->GetMPU(iUnit);
+	}
+	return mpcHCP65->GetMPU();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor's 1MB, as it sees it (every 16 banks again).
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::PeekCoprocessor(size uiProcessor, uint32 uiAddress, void* pvDest, size uiSize)
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	uint8*					puiMemory;
+	size					i;
+
+	if (!FindCoprocessor(uiProcessor, &pcBoard, &iUnit))
+	{
+		memset(pvDest, 0xFF, uiSize);
+		return 0;
+	}
+	puiMemory = pcBoard->GetMemory(iUnit);
+	for (i = 0; i < uiSize; i++)
+	{
+		((uint8*)pvDest)[i] = puiMemory[(uiAddress + (uint32)i) & (HCP65_COPROCESSOR_MEMORY_SIZE - 1)];
+	}
+	return uiSize;
+}
+
+
+size CHCP65DebugTarget::PokeCoprocessor(size uiProcessor, uint32 uiAddress, void* pvSource, size uiSize)
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	uint8*					puiMemory;
+	size					i;
+
+	if (!FindCoprocessor(uiProcessor, &pcBoard, &iUnit))
+	{
+		return 0;
+	}
+	puiMemory = pcBoard->GetMemory(iUnit);
+	for (i = 0; i < uiSize; i++)
+	{
+		puiMemory[(uiAddress + (uint32)i) & (HCP65_COPROCESSOR_MEMORY_SIZE - 1)] = ((uint8*)pvSource)[i];
+	}
+	return uiSize;
+}
