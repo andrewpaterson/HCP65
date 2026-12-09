@@ -289,8 +289,9 @@ D5  The IDE:
       coprocessor space.  No moving: a .cop runs where it was linked.
     - A source breakpoint in a coprocessor's source is given in every coprocessor space running that program (four
       units running squares.cop take it four times), unbound while none does.
-    - A Processor chooser (Q21): Main, then each fitted coprocessor with its program's name or "(idle)".  At a stop
-      the processor that stopped is chosen.  The Call Stack, Locals, Autos, Watches, Registers, Disassembly and the
+    - A Processors window (Q21), one of the debug windows (CIDEDebugWindows), shown when a session has more than one
+      processor: Main, then each fitted coprocessor with its program's name or "(idle)", and where each is stopped.
+      At a stop the processor that stopped is chosen.  The Call Stack, Locals, Autos, Watches, Registers, Disassembly and the
       editor's arrow show the chosen processor: the walker for its kind, its registers, its memory (its space), its
       program's records only.  Steps step the chosen processor; F5 runs all.
     - Values written (a local, a register) go to the chosen processor.
@@ -432,4 +433,7 @@ Q20 D3: how the debugger learns which program a coprocessor runs.  Recommended: 
     the driver tells the debug port (the user chose the recommended option).
 Q21 D5: where the processor is chosen.  Recommended: a Processor list on the Debug toolbar, as Visual Studio's Debug
     Location toolbar chooses a thread, with the stopped one chosen at each stop.  The other ways: a Processors window
-    (as Visual Studio's Threads window), or a list in the Debug tab.  Not answered.
+    (as Visual Studio's Threads window), or a list in the Debug tab.  Answered 2026-12-09: a Processors window (the
+    user's choice): a docked debug window beside Call Stack, a row per processor (its name, its program or "(idle)",
+    running or where it is stopped: its function and line), the chosen one marked as Visual Studio's Threads window
+    marks the current thread; double-click (or Enter) chooses it, and the stopped one is chosen at each stop.
