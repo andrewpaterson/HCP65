@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29926.136
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Host", "Host.vcxproj", "{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Libc65", "..\..\..\Libraries\Libc65\Libc65.vcxproj", "{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|HCP65C816 = Debug|HCP65C816
+		Release|HCP65C816 = Release|HCP65C816
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}.Debug|HCP65C816.ActiveCfg = Debug|Win32
+		{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}.Debug|HCP65C816.Build.0 = Debug|Win32
+		{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}.Release|HCP65C816.ActiveCfg = Release|Win32
+		{5B1E7C3A-2D64-4F09-8A3B-61C2E9D47F10}.Release|HCP65C816.Build.0 = Release|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|HCP65C816.ActiveCfg = Debug|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|HCP65C816.Build.0 = Debug|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|HCP65C816.ActiveCfg = Release|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|HCP65C816.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8E4BAF6D-5A97-4C3C-BD6E-94F5ACA7A243}
+	EndGlobalSection
+EndGlobal

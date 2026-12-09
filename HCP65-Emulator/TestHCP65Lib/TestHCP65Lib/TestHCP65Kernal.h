@@ -50,6 +50,12 @@
 #define TEST_HCP65_COPROC_MATRIX_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "CoprocMatrixCard.img"	//TestHCP65KernalCoprocessorMatrix's.
 #define TEST_HCP65_COPROC_MATRIX		"Programs" _FS_ "CoprocMatrix" _FS_ "CoprocMatrix.vcxproj"
 #define TEST_HCP65_COPROC_MATRIX_PATH	"\\coprocmatrix.exe"
+#define TEST_HCP65_COPROC_TEMPLATE_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "CoprocTemplateCard.img"	//TestHCP65KernalCoprocessorTemplate's.
+#define TEST_HCP65_COPROC_TEMPLATE_HOST		".." _FS_ ".." _FS_ ".." _FS_ "Templates" _FS_ "Coprocessor" _FS_ "Host" _FS_ "Host.vcxproj"
+#define TEST_HCP65_COPROC_TEMPLATE_HOST_PATH	"\\host.exe"
+#define TEST_HCP65_COPROC_TEMPLATE_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Templates" _FS_ "Coprocessor" _FS_ "Squares" _FS_ "Squares.vcxproj"
+#define TEST_HCP65_COPROC_TEMPLATE_IMAGE	TEST_HCP65_OUTPUT _FS_ "squares.cop"
+#define TEST_HCP65_COPROC_TEMPLATE_PATH		"\\squares.cop"
 #define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_HCP65_COPROC_IMAGE			TEST_HCP65_OUTPUT _FS_ "coproc.cop"			//CHCP65CoprocessorBuilder::Write's.
 #define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.cop"
@@ -498,6 +504,7 @@ void TestHCP65KernalVIA(STestKernal* psKernal);
 void TestHCP65KernalCoprocessor(STestKernal* psKernal);
 bool TestKernalPutTables(const char* szImage);
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
+void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

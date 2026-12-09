@@ -298,3 +298,17 @@ Q15 C2: the first job.  The host can't write a job before the program starts: st
     runs it, as for every later job.  It costs one wait when the program is loaded.  The other way: a job block
     placed by the linker in a section start up doesn't touch, which every program would have to declare specially.
     Answered 2026-12-09: the ready touch, as built.
+Q16 C7: the coprocessor program template.  The IDE has no New Project command, only New File's templates (a file in
+    a project that is there).  Built (recommended, Claude's choice 2026-12-09, open to the user): a template folder,
+    HCP65/Templates/Coprocessor (a host solution, a coprocessor solution, their shared job block header and a
+    workspace that opens both), copied by hand and renamed; TestHCP65Lib builds and runs it, so it stays right.  The
+    other way: an IDE File, New, Project command (as IntelliJ's) that copies such a folder and renames it, which is
+    a dialog, the renaming and checks: worth it once there is more than one kind of project to start.
+Q17 C7: where a host's coprocessor program lives.  An HCP65 build makes one program of a solution (its configuration
+    reads one HCP65Link), so a host and its coprocessor program can't be two projects of one solution.  Built
+    (recommended, Claude's choice 2026-12-09, open to the user): each is a solution, both in one workspace, and the
+    host's project references the coprocessor's (a <ProjectReference>), which makes the workspace build the
+    coprocessor's solution first (CBuildWorkspace::References), as a kernal is built before the programs that load
+    it; each program goes on its card as its run configuration says.  The other way: a solution build that builds
+    every program its projects make, each linked apart, which changes CHCP65Build and CBuildConfiguration to hold
+    more than one program.

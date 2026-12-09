@@ -163,6 +163,17 @@ its `$0B:0000`) and sets [`COPROCESSOR_FLAG_MATH_TABLES`] in its header.  When i
 driver copies the tables into banks `$0B` to `$0E` of its memory.  Its code, data and heap end below
 them; the link refuses a program that reaches them.
 
+## Starting one
+
+`HCP65/Templates/Coprocessor` is a coprocessor program and its host to copy: open
+`Coprocessor.hcp65workspace` in the IDE, or build it with `hcp65build Coprocessor.hcp65workspace`.
+It is two solutions, because each solution builds one program: `Squares` builds `squares.cop` (the
+example above), and `Host` builds `host.exe`, which loads it.  `SquaresJob.h`, beside them, is the job
+block both include.  Host's project references Squares's project (a `<ProjectReference>`), so a
+workspace build builds `squares.cop` first ([Solutions](../ide/solutions.md)); put both on the card
+the host runs from.  Rename the files, the projects and the job block, and give the job block an ID
+of its own.
+
 ## Examples
 
 TestHCP65Lib's `Programs` folder has the programs its tests run: `CoprocTest` (a resident matrix
