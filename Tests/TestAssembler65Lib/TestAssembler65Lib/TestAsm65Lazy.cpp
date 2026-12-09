@@ -1,6 +1,8 @@
 #include <string.h>
 #include "BaseLib/MemoryDrive.h"
 #include "TestLib/Assert.h"
+#include "Assembler65Lib/Asm65Library.h"
+#include "Assembler65Lib/Asm65Linker.h"
 #include "TestAsm65C64Context.h"
 
 

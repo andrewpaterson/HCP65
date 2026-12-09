@@ -4,6 +4,10 @@
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/TextFile.h"
 #include "TestLib/Assert.h"
+#include "Assembler65Lib/Asm65BaseAssembler.h"
+#include "Assembler65Lib/Asm65C64Assembler.h"
+#include "Assembler65Lib/Asm65Linker.h"
+#include "Assembler65Lib/Asm65Object.h"
 #include "TestAsm65C64Context.h"
 
 

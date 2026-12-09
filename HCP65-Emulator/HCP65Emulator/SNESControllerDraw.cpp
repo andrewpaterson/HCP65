@@ -6,8 +6,6 @@
 #include "SupportLib/SimpleTextReader.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/Window.h"
-#include "HCP65Lib/HCP65LCD.h"
-#include "HCP65SNESKeys.h"
 #include "SNESControllerDraw.h"
 
 

@@ -1,6 +1,5 @@
 #include "BaseLib/Logger.h"
 #include "BaseLib/LogString.h"
-#include "BaseLib/DebugOutput.h"
 #include "BaseLib/Chars.h"
 #include "BoardPins.h"
 

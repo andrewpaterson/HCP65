@@ -4,6 +4,9 @@
 #include "BaseLib/DiskFile.h"
 #include "BaseLib/FileUtil.h"
 #include "TestLib/Assert.h"
+#include "Assembler65Lib/Asm65BaseAssembler.h"
+#include "Assembler65Lib/Asm65C64Assembler.h"
+#include "Assembler65Lib/Asm65Object.h"
 #include "TestAsm65C64Context.h"
 
 

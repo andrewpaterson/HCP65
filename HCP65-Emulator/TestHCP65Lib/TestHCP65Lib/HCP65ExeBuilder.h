@@ -1,9 +1,8 @@
 #ifndef __HCP65_EXE_BUILDER_H__
 #define __HCP65_EXE_BUILDER_H__
 #include "BaseLib/Chars.h"
-#include "BaseLib/ArrayUint8.h"
-#include "CppCompiler65Lib/CPP65Builder.h"
 #include "Assembler65Lib/Asm65Executable.h"
+#include "CppCompiler65Lib/CPP65Builder.h"
 
 
 #define HCP65_EXE_ENTRY_SYMBOL		"UserStart"

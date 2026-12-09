@@ -2,6 +2,8 @@
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "Assembler65Lib/Asm65C64Lockstep.h"
+#include "Assembler65Lib/Asm65BaseAssembler.h"
+#include "Assembler65Lib/Asm65C64Assembler.h"
 #include "TestLib/Assert.h"
 #include "TestAsm65C64Context.h"
 

@@ -2,6 +2,7 @@
 #include "BaseLib/TextFile.h"
 #include "Assembler65Lib/AsmW65C816Assembler.h"
 #include "Assembler65Lib/Asm65Linker.h"
+#include "Assembler65Lib/Asm65C64Assembler.h"
 #include "TestLib/Assert.h"
 #include "TestAsm65C64Context.h"
 
