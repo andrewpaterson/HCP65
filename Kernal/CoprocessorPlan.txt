@@ -1,7 +1,7 @@
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Nothing built.  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A (Built notes at the end).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -61,6 +61,17 @@ A7  Board scene: export Coprocessor Board - Main.wrl and - Additional.wrl, add a
     it (iStacked) when more than two coprocessors are fitted.
 A8  The Board Configuration dialog offers the board.  Tests in TestHCP65Lib: registers, the hand-over, INT and its
     clear, presence, and four running at once.
+
+Built 2026-12-09: A1-A8.  CommonLibraries d948b0a72: CFastW65C816::SetMirror, so a coprocessor's 1MB is its flat block
+at every bank ($xF:FFFF a one byte hole at every mirror).  HCP65 5864c26: CHCP65CoprocessorBoard (HCP65Coprocessor.h/.cpp),
+the window a bank at a time (CHCP65Device::GetMemoryChipBank), Coprocessors= and ClockRate=, TestHCP65Coprocessor and
+the schematic ROM check; hardware.md's Coprocessor Board section.  HCP65 c3ce671: the scene's two models, Additional
+stacked only while more than two are fitted.  As built: a coprocessor runs only while CRun n = 0, C~Reset n = 1 and
+CAccess n = 0 (clocked without its memory it is held still); released from reset it reads its vector when it next
+runs; the interrupt is level (the Flags & Interrupt's latch is set again on every Main CLK while ~INT is low), so Clear
+Interrupt alone doesn't quieten it.  A4 measured (TestHCP65CoprocessorFour, Release x64): four spinning at 40MHz beside a
+10MHz CPU ran 2.5s of the machine in 0.41s on the runner's thread: no threads of their own.  Tests: TestMicroprocessorLib
+9505/9505, TestHCP65Lib 3601/3601 (Release x64).
 
 
 Part B: the kernal driver, COPROC.DRV
