@@ -407,7 +407,9 @@ Q16 C7: the coprocessor program template.  The IDE has no New Project command, o
     HCP65/Templates/Coprocessor (a host solution, a coprocessor solution, their shared job block header and a
     workspace that opens both), copied by hand and renamed; TestHCP65Lib builds and runs it, so it stays right.  The
     other way: an IDE File, New, Project command (as IntelliJ's) that copies such a folder and renames it, which is
-    a dialog, the renaming and checks: worth it once there is more than one kind of project to start.
+    a dialog, the renaming and checks: worth it once there is more than one kind of project to start.  Answered
+    2026-12-09: the folder until the IDE has a New Project command ("do it the folder way until we have a New Project
+    command"); that command, when built, should offer this folder.
 Q17 C7: where a host's coprocessor program lives.  An HCP65 build makes one program of a solution (its configuration
     reads one HCP65Link), so a host and its coprocessor program can't be two projects of one solution.  Built
     (recommended, Claude's choice 2026-12-09, open to the user): each is a solution, both in one workspace, and the
