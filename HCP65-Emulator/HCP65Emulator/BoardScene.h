@@ -24,7 +24,7 @@ THREAD_NAME(SceneRaster);	//Its rasteriser's threads, CBoardScene::mcJobs.
 #define BOARD_SCENE_HEIGHT		782		//With the combo boxes under it the dialog fits over the emulator's window.
 #define BOARD_SCENE_WORKERS		8		//One a core here.  More only added hyperthreads, for 4ms a frame.
 #define BOARD_SCENE_LOADERS		4		//The threads that read models: as many are read at once.
-#define BOARD_SCENE_NUM_MODELS	10		//The Small Mainboard, the Processor Board and the boards CHCP65Mainboard can make.
+#define BOARD_SCENE_NUM_MODELS	11		//The Small Mainboard, the Processor Board and the boards CHCP65Mainboard can make.
 #define BOARD_SCENE_NUM_SOCKETS	7		//The Processor Board's and the six the Small Mainboard has for devices.
 
 
