@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Card Image="TestBaseLibHCP65\Output\HCP65Card.img" Base="..\..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\SDCard.img">
+  <Program File="Output\$(Platform)\$(Configuration)\TESTBASE.EXE" Path="\TESTBASE\TESTBASE.EXE"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Input" Path="\TESTBASE\Input"/>
+  <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Finder" Path="\TESTBASE\Finder"/>
+  <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\InFile" Path="\TESTBASE\InFile"/>
+  <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\PackFile" Path="\TESTBASE\PackFile"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\External.xml" Path="\TESTBASE\External.xml"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\File.xml" Path="\TESTBASE\File.xml"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\First.xml" Path="\TESTBASE\First.xml"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\FirstExpected.xml" Path="\TESTBASE\FirstExpected.xml"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Second.xml" Path="\TESTBASE\Second.xml"/>
+  <File Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Third.xml" Path="\TESTBASE\Third.xml"/>
+</Card>

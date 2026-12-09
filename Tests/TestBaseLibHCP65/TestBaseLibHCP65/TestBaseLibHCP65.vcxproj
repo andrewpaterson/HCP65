@@ -1,0 +1,359 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{D63F8D24-CE4A-44A0-B781-578F6C499435}</ProjectGuid>
+    <RootNamespace>TestBaseLibHCP65</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+    <EnableASAN>false</EnableASAN>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+    <EnableASAN>false</EnableASAN>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="..\..\..\..\CommonLibraries\Common.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <IncludePath>..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+  </PropertyGroup>
+  <!-- TESTBASE.EXE, CommonLibraries' TestBaseLib as one program the HCP65 kernal runs (HCP65-IDE's
+       TestBaseLibOnHCP65Plan.txt T1; HCP65's since CommonLibraries' AssemblerLibPlan.txt Q20): TestBaseLib's files
+       where they are, built by the HCP65 IDE and hcp65build, not by Visual Studio, which has no HCP65C816 platform
+       (the solution builds nothing in the others).  A file added to TestBaseLib is added here too.  UserLib's units
+       are its start up, its kernal calls and the maths tables' addresses (the libraries are built with the tables). -->
+  <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
+    <HCP65Link>
+      <Executable>TESTBASE.EXE</Executable>
+      <Entry>UserStart</Entry>
+      <Limit>0xFB0000</Limit>
+    </HCP65Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ArrayTemplateTestClasses.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayTemplatePtr.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBankMallocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCircularMemoryList.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorsTestClasses.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\FileIOTestObjects.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ParserCustomIdentifier.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\SortedTestObject.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSafeArrayBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayBlockSorted.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArraySizer.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayTemplateEmbeddedPtr.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayVoidPtr.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBaseLib.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestChars.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCharsHelper.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCharsImmutable.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestChunkFileFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestChunkFileFileSystem.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestConstructorCall.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestConstructors.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCountingAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCSVFileEditable.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCSVFileImmutable.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDataMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDataTypesIO.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestEscapeCodes.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileIO.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Bounds.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Box.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Plane.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Sphere.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Triangle.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64Vec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64Vec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64Vec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloatHelper.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFreeListAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTrueMallocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestThreadMallocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestThreadMallocatorSpeed.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestGlobalDataTypesIO.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexPtr.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexString.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeConfig.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeDataOrderer.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeIterator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeNodeMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeObject.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt16Vec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt16Vec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt16Vec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt32Vec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt32Vec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt32Vec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt64Vec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt64Vec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestInt64Vec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIntVec2.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIntVec3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIntVec4.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestJSONParser.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestYAMLParser.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLinkedList.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLinkedListBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSafeLinkedListBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMutex.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSpinLock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestRecursiveLock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSharedLibrary.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLinkedListTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestListBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestListCharsMinimal.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestListTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestListVariable.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLogger.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLogString.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMap.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestHashMap.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestQueue.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUnionFind.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBinaryHeap.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayGrowFails.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapAccess.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexAccess.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapLong.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapString.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapStringIntAndPointer.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryCache.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryManager.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryQueue.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryStack.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPrimitiveTypes.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReditectPrintf.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestScratchPad.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestScratchPadAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSet.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSetBlock.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSorting.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayBit.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayTemplateEmbedded.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayInt.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayInt2D.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayLong.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayTemplatePrimitive.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDenseArrayTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSparseArrayTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestRedBlackTree.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUndoStack.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextUndo.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextDocument.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextEditing.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextNavigation.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNameMatcher.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestRegex.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextSearch.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLine.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestStackMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestStringHelper.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapInt.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapPtrPtr.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBufferedFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDiskFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileFinder.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileUtil.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIntelHex.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMD5File.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestChunkFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPackFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileSystem.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIntegerHelper.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFixedPoint.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNumbers.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFreeList.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLinkedListAligned.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestGeneralMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTemporaryMemory.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextParser.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTypeParser.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextPosition.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTrackingAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReuseAllocator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTreeTemplate.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTypeConverter.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUnicode.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUnicodeWriter.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUTF16.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUTF8.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeCallbackTestObject.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeFileDataTestCallback.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\NamedIndexedDataObject.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCalculator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCodabase.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLayeredConnection.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestWriteTransaction.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReadTransaction.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionConcurrency.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionHelper.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat16.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatImageFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Common.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatCache.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatBench.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatStress.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Bugs.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFiles.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloatPrinter.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexedFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexedFiles.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexedFilesCache.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTemplateFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeAccess.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeEvicting.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeEvictingDiagnosticCallback.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFileCallback.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFileDataOrderer.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFileIterator.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeNodeFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeWriter.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLogFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexedData.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryDrive.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNamedIndexedData.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNamedIndexes.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPackFilesPacker.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPropertiesFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDurableFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDurableFileController.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDurableSet.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestSequence.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestXMLFile.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestXMLWriter.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestRecentFiles.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestQuaternion.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFunctionCaller.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNumber.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestXMLParser.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\WordKey.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Symmetric3x3.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64SparseMatrix.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNoise.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ArrayTemplateTestClasses.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorsTestClasses.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionHelper.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\FileIOTestObjects.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ParserCustomIdentifier.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\SortedTestObject.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeMemory.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPackFile.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeCallbackTestObject.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeFileDataTestCallback.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\NamedIndexedDataObject.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Common.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFunctionCaller.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeEvicting.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFile.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeObject.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\WordKey.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">
+      <Project>{e25d2dac-0e80-42b2-8fa7-99b837cf7588}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\TestLib\TestLib.vcxproj">
+      <Project>{d06d265e-a503-42f8-a93a-a0a1c0b058ff}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
