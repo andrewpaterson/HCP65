@@ -156,6 +156,9 @@
     <None Include="Docs\hcp65\registers.md">
       <Filter>Docs\hcp65</Filter>
     </None>
+    <None Include="Docs\hcp65\coprocessors.md">
+      <Filter>Docs\hcp65</Filter>
+    </None>
     <None Include="Docs\hcp65\devices.md">
       <Filter>Docs\hcp65</Filter>
     </None>

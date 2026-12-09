@@ -307,7 +307,7 @@ If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fa
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
 
-UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
+[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
 [`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
 says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
 struct's [`offsetof`]), calls [`CCoprocessor::Start`] with the command, [`CCoprocessor::Finish`] (which

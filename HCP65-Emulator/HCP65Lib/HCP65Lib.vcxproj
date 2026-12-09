@@ -117,6 +117,7 @@
   <ItemGroup>
     <None Include="Docs\hcp65\memory-map.md" />
     <None Include="Docs\hcp65\registers.md" />
+    <None Include="Docs\hcp65\coprocessors.md" />
     <None Include="Docs\hcp65\devices.md" />
   </ItemGroup>
   <ItemGroup>

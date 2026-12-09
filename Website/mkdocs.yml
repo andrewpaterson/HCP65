@@ -75,6 +75,7 @@ nav:
       - Kernel Calls: hcp65/kernel-calls.md
       - On-board Registers: hcp65/registers.md
       - Devices and Main Memory: hcp65/devices.md
+      - Coprocessor Programs: hcp65/coprocessors.md
       - Starting Up: hcp65/boot.md
       - The Console and the Shell: hcp65/console.md
       - The Screen: hcp65/screen.md
