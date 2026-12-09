@@ -1493,10 +1493,14 @@ static void TestDebugServerProcessors(void)
 	AssertInt(1, pcClient->GetStopProcessor());
 	AssertInt(2, pcClient->GetStopSpace());
 	AssertInt(1, pcClient->GetRegistersProcessor());
+	AssertIntHex(0x1001, pcClient->GetRegistersAddress());
+	AssertIntHex(0x1001, pcClient->GetProcessorStopAddress(1));
+	AssertTrue(pcClient->GetProcessorStopAddress(0) != 0);
 	AssertLongLongIntHex(1, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
 	AssertTrue(pcClient->ReadRegisters(0));
 	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumRegisterReplies, 1));
 	AssertInt(0, pcClient->GetRegistersProcessor());
+	AssertIntHex(pcClient->GetProcessorStopAddress(0), pcClient->GetRegistersAddress());
 	AssertLongLongIntHex(1, pcClient->GetRegisterValue(DW65C816R_X) & 0xFF);
 	AssertLongLongIntHex(0, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
 
