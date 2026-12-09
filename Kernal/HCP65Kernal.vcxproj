@@ -163,6 +163,7 @@
     <None Include="CoprocessorPlan.txt" />
     <None Include="KernalInterrupts.txt" />
     <None Include="LowBanksPlan.txt" />
+    <None Include="MultiprocessingPlan.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

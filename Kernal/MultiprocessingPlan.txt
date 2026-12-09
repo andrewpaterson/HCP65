@@ -1,0 +1,218 @@
+Multitasking and the Full Mainboard - plan
+==========================================
+
+Written 2026-12-09.  Nothing built.  The user's intent: emulate the Full Mainboard, whose three Processor Boards
+share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The user's decisions are
+in the questions at the end (Q1-Q11, all answered on 2026-12-09); the points marked "my choice" are mechanics I
+settled, for the user to read.
+
+The Coprocessor Board plan (CoprocessorPlan.txt) is being built in another session.  Both touch the kernal, the
+emulator and the debugger: see Coordination.
+
+
+What the hardware is
+--------------------
+
+From Mainboard Full's schematic and the Faults files beside it, Triple MPU Clock Generator's and Processor Full
+Device's (2026-11-23), read again 2026-12-09.
+
+H1  Three Processor Boards, MPU0, MPU1 and MPU2, each the ordinary Processor Board: its own W65C816, MPU RAM, MPU ROM,
+    kernel mode, bank remapping (its remap table in its own MPU RAM), timer and NMI sources.
+H2  Each has device sockets of its own: MPU0 has 3-6 and 16-19, MPU1 and MPU2 have 16 and 17 each.  A board is
+    reached only by the processor whose socket it is in, and interrupts only that processor (MPU1's through its MPD1
+    connector).  Main memory is shared.
+H3  MPU1's and MPU2's sockets have the device bus, interrupt, reset and enable, and the main bus (AM, DM, ~Main RD/WD,
+    ~Main, in that processor's memory slot), but not the window selects (~Memory Hi/Lo): a board there can't provide
+    a memory window.  The Memory, Video and Coprocessor Boards go only in MPU0's sockets; UART, Sound, PS2, VIA, LCD,
+    SD Card, Blitter and Graphics Boards can go in any.
+H4  The Triple MPU Clock Generator divides one clock with two rings of three flip-flops into each processor's clock and
+    its main memory slot, so the three take main memory in strict turn and never collide.  The intended oscillator
+    is 75MHz (25MHz each); Y1 is still the 100MHz part (its Faults 2).
+H5  MPU0's device 7 is the Processor Full Device: it holds MPU1 and MPU2 in reset (they are held after a reset until
+    MPU0 releases them), sends them an NMI or an IRQ, and sees their interrupts.  MPU1's and MPU2's device 7 is a
+    Processor Small Device, through which each interrupts MPU0.  There is no interrupt between MPU1 and MPU2.
+H6  The NMI State register's D6 and D7 say which processor reads it (registers.md).
+H7  The W65C816's ~ML goes only to the debug display: nothing locks main memory for a read-modify-write.  INC, TSB,
+    TRB and 16 bit accesses are not atomic between processors; shared data needs single-writer structures or
+    algorithms built from byte reads and writes.
+H8  Faults that stop the board today (modelled fixed, Q9): MPU1 and MPU2 can't select main memory (Mainboard Full
+    Faults 1); the main memory slot is open while PHI2 is low, so no processor reaches main memory (Triple MPU Clock
+    Generator Faults 1); Y1 is 100MHz; the Processor Full Device's 74LVC02 symbol has the '00's pinout, its registers
+    latch at the start of a write, and it drives the data bus on every device read (its Faults 1-3).
+
+The kernal today (Docs/hcp65/design/kernal.md): no scheduler.  A program runs another with KernalExecute and waits in
+that call, so one kernal stack serves all; four process IDs, $FF down to $FC, one remap page each in MPU RAM bank 7
+($07FC00-$07FFFF); OS2.SYS, the late code, fills bank 7 below $07F000; $FB is the copier's page (LowBanksPlan).
+
+
+Part A: the scheduler (on the Small Mainboard first, Q3)
+---------------------------------------------------------
+
+A1  Up to 12 processes on a processor (Q4).  The remap pages $F0-$FF are free of the late code: $FB stays the
+    copier's, two are kept for forwarded calls on the Full Mainboard (C4), the rest are processes.  No change to
+    MPU RAM's layout or the late code's room.
+A2  Each process gets a kernal stack of its own in bank 0 (the 816's stack is in bank 0), about 1KB.  Find the room
+    first: measure bank 0's use (A0).
+A3  My choice: kernel mode is never preempted.  A process is switched only on its way back to user mode: at the timer's
+    tick while it is in user mode, or when a kernal call has to wait (a key, a file read, a device).  So drivers need
+    no locks against each other, only against their interrupts, as now.  A call that waits sleeps its process on its
+    own kernal stack, and an interrupt handler wakes it.
+A4  Time slices from the processor's MPU timer NMI: speed 6 (15.625ms) is the nearest to the 20ms asked about; check
+    what the kernal already uses the timer for (KernalDeviceWait's ticks) and share it.
+A5  Round robin, with the foreground program woken first when its input arrives (Q6).
+A6  KernalExecute keeps its meaning: run a program and wait for it.  New: start a program without waiting (a handle to
+    wait on, get the exit code from, or end it), list processes, end one.  UserLib and Libc65 get the calls.
+A7  The console (Q5): one foreground program has the keyboard and the screen; programs started in the background run
+    on, write to the console only if started to share it, and wait if they read it.  The shell gets &, jobs, fg and
+    bg (Shell/Docs).
+A8  Shared memory (Q7): a call that maps the same physical banks into another process (a program and the helpers it
+    started), freed when the last one unmaps it.  No threads.
+A9  Everything that assumes one running process: KernalCloseHandles, KernalCloseDrivers, the screen's ProcessEnded,
+    the canaries, the debug port's process reports (DM_ProcessStarted/Ended), boards owned by a process.  Read every
+    user of guiKernalProcess and gsKernalCall first (A0) and list them in this plan.
+A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each count, a waiting one woken by a key),
+    background output, ending a process, shared memory; boot.exe's checks.
+
+
+Part B: the emulator's Full Mainboard
+-------------------------------------
+
+B1  CHCP65 split into a processor (its W65C816, MPU RAM and ROM, its on-board registers, its sockets and their boards)
+    and the machine (main memory and its channel, the mainboard's devices, the processors).  The Small Mainboard is
+    the machine with one processor.  Coordinate with the coprocessor work, which adds processors of another kind.
+B2  CHCP65Mainboard accepts HMB_Full: <Processor Index="0-2"> with their sockets (H2).  MPU1's and MPU2's sockets
+    refuse a board with memory windows (H3).  A processor board left out of MPU1 or MPU2 is simply not fitted.
+B3  The Processor Full Device (MPU0's device 7) and the Processor Small Device (MPU1's and MPU2's), with their device
+    ROMs; NMI State's D6 and D7 per processor; after a reset MPU1 and MPU2 are held in reset.
+B4  Interleaving (Q8): by default each processor runs a short burst of cycles in turn; a machine file setting runs them
+    a cycle each in strict turn, for race hunting.  Each runs at a third of the clock (25MHz by default).
+B5  The runner runs all three on its thread; UI code still pauses it first.
+B6  The Main Memory Full Abort and the two Small Abort boards: read what they do (aborts on main memory) and emulate it.
+B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and MPU2's sockets; the board scene draws
+    Mainboard Full.wrl (committed 2c6739f) with its sockets measured from its PCB, and a Processor Board in each
+    processor socket fitted.  Machines/FullMainboard.xml.
+B8  The board is modelled as intended, its faults fixed (Q9).
+B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processor Full/Small Devices' resets, NMIs and
+    IRQs, the identity bits, the exact mode.
+
+
+Part C: the kernal on three processors
+--------------------------------------
+
+C1  One kernal, two roles (Q3 of the first round, kept as R2): every Processor Board has the same ROM, and the same
+    OS.SYS runs as master on MPU0 and as satellite on MPU1 and MPU2, chosen from NMI State at start.  The master
+    keeps the file system, the SD card and its own devices; a satellite runs its own scheduler, bank remapping and
+    its own sockets' boards, and forwards the rest (Q1).
+C2  Start up: MPU0 boots as now; once main memory is set up it puts OS.SYS and OS2.SYS in main memory with a boot block,
+    and releases MPU1 and MPU2 through the Processor Full Device.  The boot ROM's code for a processor that isn't MPU0
+    waits for the boot block, copies the kernal into its own MPU RAM and jumps to it.  To settle when building: how
+    the satellite's ROM finds the boot block before it knows the windows (a fixed physical address in the first
+    window the kernal sets, or a search for a magic).
+C3  Messages (my choice): a queue in main memory for each direction between each pair of processors, each with one
+    writer and one reader and 8 bit indices, so no atomic instructions are needed (H7).  A message's arrival is an
+    IRQ: MPU0 interrupts MPU1/MPU2 through the Processor Full Device, they interrupt MPU0 through their Processor Small
+    Devices, and MPU0's handler passes a signal on between MPU1 and MPU2 (decision B).
+C4  Forwarded calls (decision A): a call for a file, or for a board on another processor, goes as a message with the
+    caller's remap page entries for the buffers it names.  The owner writes them into its page for that processor
+    (A1's two pages), sets guiKernalProcess to it and runs the ordinary call, so KernalCopyToUser/FromUser,
+    KernalReadToUser, KernalUserPointer and the low bank copier work unchanged and the drivers don't change.  Rules:
+    the caller's banks stay mapped and allocated until the reply, even if the caller is ended meanwhile; a kernel
+    mode caller (the kernal, a driver) passes buffers in main memory (KernalMainMalloc), never in its own MPU RAM.
+C5  Boards (Q4 of the first round: option 1): one list for the machine, MPU0's sockets first, then MPU1's, then MPU2's.
+    MPU1 and MPU2 scan their sockets at start and report; MPU0 reads each driver file from the card into main memory
+    and the owner loads it (the same loader).  Every program on any processor can open any board.
+C6  Handles across processors (my choice): a board stays owned until its last handle closes; when a process ends, its
+    processor tells the owners of the boards it had open.
+C7  Waits (my choice): a wait on a remote board is woken by a message from the owner; the timeout runs on the caller's
+    processor, so a dead processor gives an error, not a hang.
+C8  A missing processor (my choice): one not fitted, or not answering at start, is left out; its boards aren't listed.
+C9  Main memory banks (my choice): MPU0 owns the allocator and gives each satellite a pool of banks, refilled when it
+    asks, so mapping banks for a process doesn't need a message each time.
+C10 Placement (Q2): a started program goes to the least busy processor (fewest runnable processes), MPU0 included, and
+    stays there until it ends; a program run with KernalExecute runs on its caller's processor.  The start call may
+    name a processor.
+C11 Shared memory (A8) works across processors: the banks are physical, mapped into each process's page on its own
+    processor.
+C12 The console and the screen are MPU0's: a satellite's program forwards its console and screen calls; the foreground
+    program may be on any processor.
+C13 The maths tables: loaded once by MPU0; each processor maps the same physical banks into its processes.
+C14 Each processor has its own copier page (LowBanksPlan) for main memory's first 2MB.
+C15 A process is named by its processor and its ID everywhere: the debug port's reports, the kernal's messages, the
+    process list (Q10).
+
+
+Part D: debugging
+-----------------
+
+D1  The multi-processor debugger is built once and shared with the coprocessor plan's Part D (Q10): a processor field
+    on registers, stops, steps and breakpoints; the IDE chooses a processor; processes by processor and ID (the IDE's
+    program map, per-process breakpoints); any stop stops every processor.  Whichever plan reaches it first builds it.
+D2  The scheduler (Part A) needs nothing new from the debugger: per-process breakpoints are already checked against the
+    process ID register.  Check stepping across a process switch (a step must stay in its process).
+
+
+Part E: documents
+-----------------
+
+E1  Kernal/Docs: the scheduler, the processes, the start and shared memory calls, the multiprocessor design (a design
+    page).  HCP65Lib/Docs: the Full Mainboard, the Processor Full/Small Devices.  Shell/Docs: &, jobs, fg, bg.
+    HCP65Emulator/Docs: choosing the mainboard, the exact mode.
+
+
+Order
+-----
+
+A0 (read and list what assumes one process; measure bank 0) then Part A on the Small Mainboard, proved on its own.
+Then B, then C, then D (unless the coprocessor work has built it), E with each part.
+
+First milestones: two programs counting side by side on the Small Mainboard; then the same program on all three
+processors of the Full Mainboard, one started on each.
+
+
+Coordination
+------------
+
+The coprocessor work (another session) touches the same places: the kernal (COPROC.DRV, the kernal-side calls B9,
+mapping a coprocessor into a process B6), the emulator (extra processors, CHCP65), and the debugger (Part D).  Before
+starting each part: ListAgents, read CoprocessorPlan.txt's progress and git log, and agree with that session who
+changes CHCP65's structure and who builds the multi-processor debugger.  COPROC.DRV is written for today's kernal;
+under the scheduler a coprocessor's owner is a process, and its waits sleep (A3), which needs no change to the driver
+if it waits through the kernal's calls.
+
+
+Questions for the user
+----------------------
+
+Q1  How the kernal uses three processors.
+    Answered 2026-12-09: MPU0 is the master (files, the SD card, starting programs); MPU1 and MPU2 run a satellite
+    kernal and forward what they can't do through messages in main memory.  C1.
+R2  What MPU1 and MPU2 boot.
+    Answered 2026-12-09: one kernal, two roles; the same ROM on every Processor Board.  C1, C2.
+R3  Boards in MPU1's and MPU2's sockets.
+    Answered 2026-12-09: usable from every processor, calls forwarded to the owner.  C5.
+A   How a forwarded call reaches the caller's memory.
+    Answered 2026-12-09: physical address lists, sent as the caller's remap page entries.  C4.
+B   How MPU1 and MPU2 signal each other (no interrupt between them).
+    Answered 2026-12-09: MPU0 relays the signal; the messages go directly through main memory.  C3.
+Q2  How the processors run things at the same time.  First answered "all three, fixed placement" on my wrong reading
+    that the kernal had a scheduler; asked again once I found it has none.
+    Answered 2026-12-09: add a scheduler (time-sliced multitasking on every processor), placement least busy and
+    fixed.  Part A, C10.
+Q3  The order.
+    Answered 2026-12-09: the scheduler first, on the Small Mainboard; then the Full Mainboard.
+Q4  How many processes on a processor.
+    Answered 2026-12-09: up to 12, in the free remap pages $F0-$FF.  A1.
+Q5  The console with several programs.
+    Answered 2026-12-09: a foreground program, and background programs as a Unix shell's.  A7.
+Q6  Choosing who runs.
+    Answered 2026-12-09: round robin, the foreground program woken first.  A5.
+Q7  One piece of work on several processors.
+    Answered 2026-12-09: processes and shared memory; no threads.  A8, C11.
+Q8  Interleaving the three processors in the emulator.
+    Answered 2026-12-09: short bursts, with a strict cycle-by-cycle mode.  B4.
+Q9  The board's faults in the emulator.
+    Answered 2026-12-09: modelled as intended, the faults fixed.  B8.
+Q10 Debugging several processors.
+    Answered 2026-12-09: built once, shared with the coprocessor plan; processes named by processor and ID.  D1.
+Q11 Which plan first.
+    Answered 2026-12-09: another session is already building the coprocessor plan.  Coordination.
