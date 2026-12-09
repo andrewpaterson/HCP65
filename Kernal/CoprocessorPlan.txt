@@ -1,7 +1,7 @@
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A, C1-C3 and B1-B5 (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C3, C5, C6b-c,f, B1-B5, B7 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -111,6 +111,15 @@ the driver keeps shadows of Flags and Register, and STATE reads them.  Tested by
 (TEST_HCP65_KERNAL_ONLY=Coprocessor): Programs/CoprocHost runs coproc.cop on two coprocessors through the driver.
 TestHCP65Lib 3733/3733 (Release x64).  Not yet: B6 (map), B7 (CCoprocessor), B8 (the card and boot.exe), B9.
 
+Built 2026-12-09: B7 (with C5).  HCP65 6ada36a: UserLib's CCoprocessor (UserCoprocessor.cpp, declared in
+HCP65CoprocessorBoard.h): Open, Load, Write/Read, WriteJob/ReadJob (offsets in the job block), Start(command),
+Finish(ticks), Run, Stop, Wait, State, Header, GetJob, GetError, Close.  As built: the loading itself is the driver's,
+not shared code: COPROCESSOR_BOARD_LOAD (the value is the path's address) resets the coprocessor and the kernal reads
+the .cop into its memory (KernalLoadPlacedObject, exported with KernalUserString), so a host program doesn't link the
+object reader (BaseLib's chunk file and Asm65Object) and B9's kernal callers get it as well.  Load runs the program to
+its ready touch (Q15), stops it and checks the job block; its own results beyond KERNAL_DEVICE_* are
+COPROCESSOR_WRONG_PROGRAM, _NOT_STARTED and, from Finish, _JOB_FAILED_RESULT.
+
 
 Part C: the toolchain
 ---------------------
@@ -180,6 +189,19 @@ program can't use float or double until C4; a program run by hand is loaded flat
 CHCP65CoprocessorBuilder::GetFlat) until C5's CCoprocessor::Load reads a .cop.  Tests: TestAssembler65Lib 2406,
 TestBuildLib 1504, TestLibc65 155397 on the W65C816 (Release x64).
 
+Built 2026-12-09: C6b-c,f.  HCP65 43c333b: SCoprocJobHeader (HCP65CoprocessorBoard.h: ID, version, reserved, size,
+command, status, error; 20 bytes) starts every job block, and the program's initialiser sets its ID, version and size;
+COPROCESSOR_JOB_IDLE/BUSY/DONE/FAILED.  CoprocLib's CoprocJob.cpp: CoprocWaitForJob (spins until busy, returns the
+command) and CoprocFinishJob (error, status, CoprocDone).  Q4 as built: CoprocStart fails a busy job when the program
+exits or traps (COPROCESSOR_JOB_EXITED, _TRAPPED as its error), and Libc65's assert aborts in a coprocessor build
+unless NDEBUG.  CoprocTest multiplies a band of rows (uiFirstRow, uiRows) and fails an unknown command.
+
+Built 2026-12-09: C5.  HCP65 6ada36a: a .cop is loaded by the driver (B7's note): every section placed, under 1MB,
+its bytes read and the rest of it (bss) cleared; the header's place is cleared first, so only a loaded coprocessor
+program's header counts.  The tests put coproc.cop on the card (CHCP65CoprocessorBuilder::Write); a missing file is
+KERNAL_DEVICE_NOT_FOUND, an .exe (no header) KERNAL_DEVICE_BAD_ARGUMENT.  Not yet: the host project naming the
+coprocessor project (C7).
+
 
 Part D: debugging coprocessors
 ------------------------------
@@ -207,7 +229,9 @@ A first, so there is something to run on.  Then C1-C3 with B1-B5: a coprocessor 
 program by hand.  Then C4-C6, B6-B7 and B9, E.  D last, once the toolchain works (Q10).
 
 First milestone: a host program runs a matrix multiply split across four coprocessors and checks the result, in
-TestHCP65Lib.
+TestHCP65Lib.  Built 2026-12-09, HCP65 d0cff98: TestHCP65KernalCoprocessorMatrix (Machines/CoprocessorMatrix.xml, four
+coprocessors), Programs/CoprocMatrix: 16 by 16, a quarter of the rows each, twice.  TestHCP65Lib 3841/3841 (Release
+x64, at 6ada36a); the Coprocessor kernal tests 2391/2391 with the milestone.
 
 
 Questions for the user
