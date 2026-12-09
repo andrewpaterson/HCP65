@@ -72,3 +72,15 @@ the Flags can pulse C~{Reset}2-3; stopping a coprocessor with PHI2 high leaves ~
 7V for the board's 5V (two Memory 1MB, four Selectors, two Supports, the Clock and the Transceiver); and Q2-Q3 show
 that B20 and B26 are fitted, not the W65C816s.  Fault 8 there (~{INT}2-3 floating) is what happens on the Main board
 when this board isn't fitted.
+
+
+Found in the review of 2026-12-09
+---------------------------------
+
+Nothing new.  Checked: the Coprocessor Transceiver (B38) is enabled by M~{Memory4•5} and M~{Memory6•7}, which come
+from the Main board's Coprocessor Memory Select over its J3 and this board's J9 (pins 2-7 one to one), with
+M~{Memory4-7} to the Selectors' B inputs (B20, B26); the Selectors' A inputs take the Coprocessor Supports'
+~{CAMemory0} and ~{CAMemory1} (B23, B29) the same way round as on the Main board, so each Memory 1MB chip is the same
+512KB from both sides; and the W65C816 Minimals (B18, B24) shift the Clock's 3.3V PHI2 to 5V themselves (their
+SN74LVC2T45).  The Transceiver's own fault (Coprocessor Transceiver Faults.txt fault 1) applies to B38, and the
+Memory Select's (Coprocessor Memory Select Faults.txt fault 1) is about this board's 40MHz over J10.

@@ -8,7 +8,7 @@ IC5 and IC6 (74F30, 8-input NAND, 5V) decode CA0-CA7 and CA8-CA15 all high, IC7 
 and IC1 (74LVC32) ORs the four into ~{CATOP}, low at $FFFFF (any bank $xF, as only four bank bits exist).
 ~{CATOP} drives IC2A's (74LVC74) ~SD, so INT and ~{INT} latch the request.  IC2A is cleared by Reset (IC3A) OR CLR
 (Write Clear, an active-high write pulse from Device Decode stage B), through IC1D and IC3B.  IC4 (74LVC1GX04) makes
-the two 512KB chip selects from CA19: Y (pin 6) = CA19 for Memory1 and the unbuffered X2 (pin 4) = ~CA19 for Memory0.
+the two 512KB chip selects from CA19: Y (pin 6) = CA19 for Memory0 and the unbuffered X2 (pin 4) = ~CA19 for Memory1.
 The pinouts agree with the datasheets, and the unused gate inputs are tied off.
 
 1. The interrupt decode isn't qualified by the clock, so it can fire on a passing address (IC1, IC2A)

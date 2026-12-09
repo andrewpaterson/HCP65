@@ -1,0 +1,38 @@
+Coprocessor Memory Select - schematic faults
+===========================================
+
+From the review of 2026-12-09.
+
+What the board does: it is B31 on Coprocessor Board - Main.  IC1 and IC9 (74LVC139) decode the main bus's window
+selects for the coprocessors' memory.  IC1 splits each window by AM20 into one coprocessor's 1MB: ~{Memory A} gives
+M~{Memory0•1} (coprocessor 0) and M~{Memory2•3} (coprocessor 1), ~{Memory B} M~{Memory4•5} (2) and M~{Memory6•7}
+(3); these enable the Coprocessor Transceivers.  IC9 splits them again by AM19 into the 512KB chip selects
+M~{Memory0-7}, the Selector 12bits' B inputs.  IC4 (74LVC08) ANDs ~{INT0-3} into the board's ~{INT}.  Y1
+(XLH735040, 40.000MHz, 3.3V LVCMOS) is inverted by IC12 (74LVC1G04) and leaves through R7 (47 ohm, with C3 5pF) as
+40MHz for the Coprocessor Clocks.  IC5 (AP7365) makes 3.3V from 5V.  The pinouts agree with the datasheets, the
+unused gate and the unused decoder inputs are tied off, and the 74LVC inputs take the main bus's levels.
+
+Checked and not faults:
+  - Y1's E/D (pin 1) is left open: the XLH735 pulls it high inside, and high or open enables the output.  OUT2
+    (pin 5) is the complementary output of the XLVCMOS parts only, and is to be left open on an LVCMOS one.
+  - The chip selects agree with the coprocessor's side: M~{Memory0} is low for AM19 low, the lower 512KB of
+    coprocessor 0's window, and the Coprocessor Support's ~{CAMemory0} (its IC4's Y, which is CA19) is low for CA19
+    low, the lower 512KB of the coprocessor's own addresses.  Both select the chip on the Memory 1MB's ~{Memory_B}.
+
+1. Possible: one 40MHz output drives both Coprocessor Clocks down a branched line (R7, C3)
+
+   The 40MHz net goes to Coprocessor Board - Main's Clock (B34) and, through J5 and the Additional board's J10, to
+   its Clock (B35).  R7 terminates a single line at the source; a line that splits to two loads at different
+   distances isn't terminated for either, and the reflection from the longer branch arrives at the nearer load
+   during or just after its edge.
+
+   Effect: a step or ringing on the clock edge at a Clock's IC13 input can be seen as two edges, giving a coprocessor
+   an extra short PHI2 cycle, which at 40MHz it can't survive.  It depends on the trace lengths and the edge rate,
+   and may well be fine.
+
+   Fix: look at the clock at both Clocks' IC13 inputs with the Additional board fitted.  If it isn't clean, give the
+   Additional board a driver of its own (a second inverter with its own 47 ohm), or put the series resistor at the
+   branch point with one per branch.
+
+Related faults on other boards: Coprocessor Board - Main Faults.txt fault 7 (the 40MHz rate, Y1) and fault 8
+(~{INT0-3}, IC4's inputs, float when a coprocessor or the Additional board isn't fitted).

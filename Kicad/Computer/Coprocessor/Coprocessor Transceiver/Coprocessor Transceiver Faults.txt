@@ -1,0 +1,31 @@
+Coprocessor Transceiver - schematic faults
+=========================================
+
+From the review of 2026-12-09.
+
+What the board does: it is B37 on Coprocessor Board - Main (coprocessors 0 and 1) and B38 on Coprocessor Board -
+Additional (2 and 3).  Despite its name it has no transceivers: IC7 and IC6 are CBT3244 bus switches on 5V that join
+the main bus's data, DM0-DM7, to a coprocessor's memory data bus (IC7 to Q0D, IC6 to Q1D) while the main bus selects
+that coprocessor's 1MB: both of a switch's ~OE are M~{Memory0•1} (or M~{Memory2•3}; on the Additional board
+M~{Memory4•5} and M~{Memory6•7}) from the Coprocessor Memory Select.  The pinouts agree with the datasheet and the
+pin order matches both host boards.
+
+Checked and not faults:
+  - The switches run on 5V while the buses they join are 3.3V: the main bus's data is at 3.3V levels (the Memory
+    Board's SRAMs are on DM0-DM7 directly), and a CBT3244 on 5V passes 0V to 3.3V with its low on resistance.  Its
+    ~OE inputs are TTL level, so the Memory Select's 3.3V outputs drive them.
+
+1. The switches aren't gated by CAccess (IC6, IC7)
+
+   A switch closes whenever the main bus selects its coprocessor's 1MB, whoever has that memory.  While CAccess is 0
+   the coprocessor owns its memory and its W65C816 Minimal drives Q0D (or Q1D).  The selects come from a
+   combinational decode of the main bus's address, so they can also pulse low for a few ns while the main bus's
+   address settles on its way to another address, without the main processor meaning to touch the window.
+
+   Effect: a main bus cycle in the window, or a glitch through it, joins DM to a running coprocessor's data bus:
+   either side can read the other's data, and the two drive against each other.  This is the same as Coprocessor
+   Board - Main Faults.txt fault 4, which says it is safe only if software never touches a running coprocessor's
+   window; the glitch case is beyond software's control.
+
+   Fix: enable a switch only while its coprocessor's CAccess is 1: ~OE = M~{Memory0•1} OR NOT CAccess0 (a
+   74LVC1G32 and a 74LVC1G04 per coprocessor), which needs CAccess0 and CAccess1 brought to the board.
