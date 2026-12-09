@@ -72,4 +72,34 @@ struct SCoprocessorHeader
 #define COPROCESSOR_TRAP_IRQ			5
 
 
+//The job block (CoprocessorPlan.txt C6): a global of the program's, extern "C" CoprocJob, whose address the header has.
+//Its layout is a struct in a header the coprocessor program and its host both include (the same compiler lays it out
+//the same on both sides), which starts with SCoprocJobHeader.  The host checks the program it loaded is the one it
+//was built against: the same ID, version and size.  A job: the host, with the coprocessor stopped, writes the inputs,
+//the command and status COPROCESSOR_JOB_BUSY and runs it; the program's loop (CoprocLib's CoprocWaitForJob) sees the
+//status, does the command, sets DONE or FAILED with an error (CoprocFinishJob) and touches; the host waits, stops it
+//and reads the results.  A program that exits or traps while a job is busy fails it with COPROCESSOR_JOB_EXITED or
+//COPROCESSOR_JOB_TRAPPED, which is what abort and a failed assert do (Q4).
+struct SCoprocJobHeader
+{
+	uint32			uiID;			//+0  The program's, a constant of the shared header (four characters, say).
+	uint16			uiVersion;		//+4  The job block's layout version, another.
+	uint16			uiReserved;		//+6
+	uint32			uiSize;			//+8  sizeof the job block.
+	volatile uint16	uiCommand;		//+12 Which job: the program's own codes.
+	volatile uint16	uiStatus;		//+14 COPROCESSOR_JOB_*.
+	volatile uint16	uiError;		//+16 Why it failed: the program's own codes, or COPROCESSOR_JOB_EXITED or _TRAPPED.
+	uint16			uiReserved2;	//+18
+};
+
+#define COPROCESSOR_JOB_IDLE			0
+#define COPROCESSOR_JOB_BUSY			1	//Written by the host: the program does uiCommand.
+#define COPROCESSOR_JOB_DONE			2
+#define COPROCESSOR_JOB_FAILED			3
+
+#define COPROCESSOR_JOB_EXITED			0xFFFE	//uiError: the program ended (main returned, exit, abort, assert); the
+												//program header's uiCode is its result.
+#define COPROCESSOR_JOB_TRAPPED			0xFFFF	//uiError: it took an interrupt it has no handler for (uiCode says which).
+
+
 #endif // __HCP65_COPROCESSOR_BOARD_H__

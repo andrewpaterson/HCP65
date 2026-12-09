@@ -278,21 +278,27 @@ but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocess
 data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
 end to `$0E:FFFF`.
 
-A program stays loaded between jobs.  Its `main` loops: it waits for a command in its job block (the
-global `CoprocJob`, whose address the header gives), does the job, clears the command and calls
-`CoprocDone`, which touches `$0F:FFFF`.  The program that uses it:
+A program stays loaded between jobs.  Its job block is the global `CoprocJob`, whose address the
+header gives, a struct in a header the program and its host both include.  It starts with a
+[`SCoprocJobHeader`]: the program's ID, the block's layout version and its size, which the host checks
+against its own copy of the header, then the command, the status and an error.  The program's `main`
+loops: `CoprocWaitForJob` waits for a job the host has made busy ([`COPROCESSOR_JOB_BUSY`]) and
+returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSOR_JOB_DONE`] or
+[`COPROCESSOR_JOB_FAILED`] with an error and touches `$0F:FFFF`.  The program that uses it:
 
 1. Opens the unit and writes the program into its memory.  The header's magic says it is one, and
    its state is [`COPROCESSOR_PROGRAM_LOADED`].
 2. Runs it and waits: start up touches once when it is over, just before `main`
    ([`COPROCESSOR_PROGRAM_STARTED`]).  Start up clears and sets the program's globals, so a job is
    written only after this.
-3. For each job: stops it, writes the job and its command into the job block, runs it, waits for the
-   touch, stops it and reads the results.
+3. Checks the job block's ID, version and size.
+4. For each job: stops it, writes the inputs, then the command and status busy into the job block,
+   runs it, waits for the touch, stops it and reads the status and the results.
 
-If `main` returns, the header says [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has
-no handler for (`BRK`, `COP`) says [`COPROCESSOR_PROGRAM_TRAPPED`].  Either touches and stops the
-coprocessor.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
+If `main` returns (or the program calls `exit` or [`abort`], or an `assert` fails), the header says
+[`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has no handler for (`BRK`, `COP`) says
+[`COPROCESSOR_PROGRAM_TRAPPED`].  Either fails a busy job ([`COPROCESSOR_JOB_EXITED`] or
+[`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
 
 ## Main memory

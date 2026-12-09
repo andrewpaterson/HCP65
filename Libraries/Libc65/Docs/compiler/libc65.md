@@ -163,7 +163,8 @@ A coprocessor program may use the compiler's runtime, [`string.h`](#headers), [`
 tables) and [`malloc`], [`free`] and the rest of the heap.  It can't use [`stdio.h`](#input-and-output), `host.h` or
 anything else that calls the kernal: it is built with `__HCP65_COPROCESSOR__` defined in every unit
 and without Libc65's kernal calls, so a program that calls [`printf`] doesn't link, and the link names
-the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).
+the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).  There, a failed `assert` aborts
+(unless `NDEBUG` is defined), which fails the job the host gave it; elsewhere `assert` does nothing yet.
 
 ## Input and output
 

@@ -103,12 +103,17 @@ bool CoprocHostWriteJob(uint16 uiHandle, uint32 uiJob, int32 iSeed)
 			}
 		}
 	}
-	if (KernalDeviceWrite(uiHandle, uiJob + offsetof(SCoprocTestJob, aiA), gsCoprocHostJob.aiA, sizeof(gsCoprocHostJob.aiA) * 2, &uiDone) != KERNAL_DEVICE_SUCCESS)
+	gsCoprocHostJob.uiFirstRow = 0;
+	gsCoprocHostJob.uiRows = COPROC_TEST_SIZE;
+	if ((KernalDeviceWrite(uiHandle, uiJob + offsetof(SCoprocTestJob, aiA), gsCoprocHostJob.aiA, sizeof(gsCoprocHostJob.aiA) * 2, &uiDone) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceWrite(uiHandle, uiJob + offsetof(SCoprocTestJob, uiFirstRow), &gsCoprocHostJob.uiFirstRow, sizeof(uint16) * 2, &uiDone) != KERNAL_DEVICE_SUCCESS))
 	{
 		return false;
 	}
-	gsCoprocHostJob.uiCommand = COPROC_TEST_MULTIPLY;
-	return KernalDeviceWrite(uiHandle, uiJob + offsetof(SCoprocTestJob, uiCommand), (const void*)&gsCoprocHostJob.uiCommand, sizeof(uint16), &uiDone) == KERNAL_DEVICE_SUCCESS;
+	gsCoprocHostJob.sHeader.uiCommand = COPROC_TEST_MULTIPLY;
+	gsCoprocHostJob.sHeader.uiStatus = COPROCESSOR_JOB_BUSY;
+	gsCoprocHostJob.sHeader.uiError = 0;
+	return KernalDeviceWrite(uiHandle, uiJob + offsetof(SCoprocJobHeader, uiCommand), (const void*)&gsCoprocHostJob.sHeader.uiCommand, sizeof(uint16) * 3, &uiDone) == KERNAL_DEVICE_SUCCESS;
 }
 
 
@@ -127,7 +132,7 @@ bool CoprocHostCheckJob(uint16 uiHandle, uint32 uiJob, uint16 uiDone)
 	{
 		return false;
 	}
-	if ((gsCoprocHostJob.uiCommand != COPROC_TEST_IDLE) || (gsCoprocHostJob.uiDone != uiDone) || (gsCoprocHostJob.iInitialised != 0x12345678))
+	if ((gsCoprocHostJob.sHeader.uiStatus != COPROCESSOR_JOB_DONE) || (gsCoprocHostJob.uiDone != uiDone) || (gsCoprocHostJob.iInitialised != 0x12345678))
 	{
 		return false;
 	}
@@ -194,6 +199,7 @@ int main(void)
 	uint32				uiState;
 	uint16				i;
 	uint16				uiResult;
+	uint32				uiDone;
 
 	//Two units fitted, each reset when opened; a third isn't.
 	for (i = 0; i < COPROC_HOST_UNITS; i++)
@@ -233,6 +239,11 @@ int main(void)
 		if (!CoprocHostHeader(auiHandles[i], &sHeader) || (sHeader.uiState != COPROCESSOR_PROGRAM_STARTED))
 		{
 			return 22;
+		}
+		if ((KernalDeviceRead(auiHandles[i], uiJob, &gsCoprocHostJob.sHeader, sizeof(SCoprocJobHeader), &uiDone) != KERNAL_DEVICE_SUCCESS) ||
+			(gsCoprocHostJob.sHeader.uiID != COPROC_TEST_ID) || (gsCoprocHostJob.sHeader.uiVersion != COPROC_TEST_VERSION) || (gsCoprocHostJob.sHeader.uiSize != sizeof(SCoprocTestJob)))
+		{
+			return 23;
 		}
 	}
 
