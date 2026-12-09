@@ -1,0 +1,356 @@
+#include "KernalProcess.h"
+#include "CoprocessorBoard.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every coprocessor stopped, its memory the driver's and held in reset,
+// whatever the board was left in (CRun first, then CAccess); the board
+// enabled with its interrupt on and every INT cleared.  Each coprocessor
+// fitted is a unit, opened by a process of its own.  Its interrupt is
+// trusted.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
+{
+	uint16	uiResult;
+	uint16	i;
+
+	uiResult = CKernalDriver::Init(psDevice, uiSlot);
+	mbSeparateUnits = true;
+	muiMemory = ((psDevice->uiWindow != KERNAL_NO_WINDOW) && (psDevice->uiWindow != 0)) ? (uint32)psDevice->uiWindow * COPROCESSOR_BOARD_WINDOW_SIZE : 0;
+	muiFitted = (uint8)(mpuiRegisters[COPROCESSOR_BOARD_STATE_HIGH] & 0x0F);
+	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
+	{
+		mauiTouched[i] = 0;
+	}
+
+	muiRegister = mpuiRegisters[COPROCESSOR_BOARD_REGISTER];
+	WriteRegister((uint8)(muiRegister | 0xF0));
+	WriteRegister(0xFF);
+	WriteFlags(COPROCESSOR_BOARD_FLAG_ENABLE | COPROCESSOR_BOARD_FLAG_INTERRUPT);
+	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
+	{
+		mpuiRegisters[COPROCESSOR_BOARD_CLEAR + i] = 0;
+	}
+	mpuiRegisters[COPROCESSOR_BOARD_CLEAR_INTERRUPT] = 0;
+	SetInterrupt(&mpuiRegisters[COPROCESSOR_BOARD_FLAGS], true);
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every coprocessor reset before the board is held in reset.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Kill(void)
+{
+	uint16	i;
+
+	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
+	{
+		Reset(i);
+	}
+	WriteFlags(0);
+	CKernalDriver::Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to the last coprocessor fitted (OpenUnit refuses one that isn't).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::NumUnits(void) const
+{
+	uint16	uiUnits;
+
+	uiUnits = COPROCESSOR_BOARD_UNITS;
+	while ((uiUnits > 0) && !(muiFitted & (1 << (uiUnits - 1))))
+	{
+		uiUnits--;
+	}
+	return uiUnits;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor touched COPROCESSOR_TOUCH_ADDRESS: each INT set is
+// cleared and remembered for Wait, then the board's interrupt.  INT is
+// level, so Clear Interrupt alone wouldn't quieten it.  Trusted: only the
+// board's registers and MPU RAM.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Interrupt(void)
+{
+	uint8	uiInts;
+	uint16	i;
+
+	uiInts = (uint8)(mpuiRegisters[COPROCESSOR_BOARD_STATE_LOW] & 0x0F);
+	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
+	{
+		if (uiInts & (1 << i))
+		{
+			mpuiRegisters[COPROCESSOR_BOARD_CLEAR + i] = 0;
+			mauiTouched[i] = 1;
+		}
+	}
+	mpuiRegisters[COPROCESSOR_BOARD_CLEAR_INTERRUPT] = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes of the coprocessor's memory from address uiOffset to the
+// running process's memory at uiUserAddress.  KERNAL_DRIVER_BAD_ARGUMENT
+// while it runs (its memory is its own), past its memory's end, if the
+// board has no window or the process's memory ran out.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
+{
+	uint8*	puiMemory;
+
+	puiMemory = Memory(uiUnit, uiOffset, uiLength);
+	if (!puiMemory || !KernalCopyToUser(uiUserAddress, puiMemory, uiLength))
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	*puiDone = uiLength;
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes from the running process's memory at uiUserAddress to
+// the coprocessor's at address uiOffset, as Read refuses.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Write(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
+{
+	uint8*	puiMemory;
+
+	puiMemory = Memory(uiUnit, uiOffset, uiLength);
+	if (!puiMemory || !KernalCopyFromUser(puiMemory, uiUserAddress, uiLength))
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	*puiDone = uiLength;
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COPROCESSOR_BOARD_RESET, _RUN, _STOP and _STATE (its result).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, uint32* puiResult)
+{
+	switch (uiCode)
+	{
+	case COPROCESSOR_BOARD_RESET:
+		Reset(uiUnit);
+		return KERNAL_DRIVER_SUCCESS;
+	case COPROCESSOR_BOARD_RUN:
+		Run(uiUnit);
+		return KERNAL_DRIVER_SUCCESS;
+	case COPROCESSOR_BOARD_STOP:
+		Stop(uiUnit);
+		return KERNAL_DRIVER_SUCCESS;
+	case COPROCESSOR_BOARD_STATE:
+		*puiResult = State(uiUnit);
+		return KERNAL_DRIVER_SUCCESS;
+	}
+	return KERNAL_DRIVER_NOT_SUPPORTED;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits until the coprocessor touches COPROCESSOR_TOUCH_ADDRESS, or has
+// since it was run or last waited for, for up to uiTicks:
+// KERNAL_DRIVER_TIMEOUT if it didn't.  The touch is used up.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Wait(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
+{
+	uint16	uiResult;
+
+	uiResult = WaitFor(uiUnit, uiValue, uiTicks);
+	if (uiResult == KERNAL_DRIVER_SUCCESS)
+	{
+		mauiTouched[uiUnit] = 0;
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A unit is a coprocessor fitted.  Opened, it is reset (as Close leaves
+// it): its program is loaded next.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::OpenUnit(uint16 uiUnit)
+{
+	if (!(muiFitted & (1 << uiUnit)))
+	{
+		return KERNAL_DRIVER_BAD_UNIT;
+	}
+	Reset(uiUnit);
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Let go, by its process or when it ended: held in reset.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::CloseUnit(uint16 uiUnit)
+{
+	Reset(uiUnit);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The coprocessor has touched COPROCESSOR_TOUCH_ADDRESS (Interrupt).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalCoprocessorBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
+{
+	return mauiTouched[uiUnit] != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Stopped, its memory the driver's, then held in reset; no touch is left
+// over.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
+{
+	Stop(uiUnit);
+	WriteFlags((uint8)(muiFlags & ~(1 << uiUnit)));
+	mpuiRegisters[COPROCESSOR_BOARD_CLEAR + uiUnit] = 0;
+	mauiTouched[uiUnit] = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its memory given back, out of reset (it starts from its reset vector)
+// and then its clock: it goes on from where it stopped, or starts.  A
+// touch from before is forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Run(uint16 uiUnit)
+{
+	mpuiRegisters[COPROCESSOR_BOARD_CLEAR + uiUnit] = 0;
+	mauiTouched[uiUnit] = 0;
+	WriteRegister((uint8)(muiRegister & ~(COPROCESSOR_BOARD_ACCESS << uiUnit)));
+	WriteFlags((uint8)(muiFlags | (1 << uiUnit)));
+	WriteRegister((uint8)(muiRegister & ~(COPROCESSOR_BOARD_RUN_STOPPED << uiUnit)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its clock stopped, then its memory the driver's (Faults 10: separate
+// writes).
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::Stop(uint16 uiUnit)
+{
+	WriteRegister((uint8)(muiRegister | (COPROCESSOR_BOARD_RUN_STOPPED << uiUnit)));
+	WriteRegister((uint8)(muiRegister | (COPROCESSOR_BOARD_ACCESS << uiUnit)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COPROCESSOR_STATE_*.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::State(uint16 uiUnit)
+{
+	uint16	uiState;
+
+	uiState = 0;
+	if (!(muiFlags & (1 << uiUnit)))
+	{
+		uiState |= COPROCESSOR_STATE_RESET;
+	}
+	else if (!(muiRegister & ((COPROCESSOR_BOARD_RUN_STOPPED | COPROCESSOR_BOARD_ACCESS) << uiUnit)))
+	{
+		uiState |= COPROCESSOR_STATE_RUNNING;
+	}
+	if (mauiTouched[uiUnit])
+	{
+		uiState |= COPROCESSOR_STATE_TOUCHED;
+	}
+	return uiState;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the coprocessor's memory from uiOffset is in kernel mode, if
+// uiLength bytes of it are there and it is the driver's: NULL while it
+// runs, past its end or if the board has no window.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* CKernalCoprocessorBoard::Memory(uint16 uiUnit, uint32 uiOffset, uint32 uiLength)
+{
+	if (!muiMemory || !(muiRegister & (COPROCESSOR_BOARD_ACCESS << uiUnit)))
+	{
+		return NULL;
+	}
+	if ((uiOffset > COPROCESSOR_MEMORY_SIZE) || (uiLength > COPROCESSOR_MEMORY_SIZE - uiOffset))
+	{
+		return NULL;
+	}
+	return (uint8*)(muiMemory + (uint32)uiUnit * COPROCESSOR_MEMORY_SIZE + uiOffset);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The board's Register (CAccess 0-3, CRun 0-3) and Flags, kept as written.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalCoprocessorBoard::WriteRegister(uint8 uiRegister)
+{
+	muiRegister = uiRegister;
+	mpuiRegisters[COPROCESSOR_BOARD_REGISTER] = uiRegister;
+}
+
+
+void CKernalCoprocessorBoard::WriteFlags(uint8 uiFlags)
+{
+	muiFlags = uiFlags;
+	mpuiRegisters[COPROCESSOR_BOARD_FLAGS] = uiFlags;
+}
+
+
+//The drivers of the Coprocessor Boards, in slot order.
+static CKernalCoprocessorBoard	gacCoprocessorBoards[COPROCESSOR_BOARD_MAX_BOARDS];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's loader calls it, once the driver is in place and its
+// globals are constructed, for each board it drives: the driver of the
+// uiIndex'th, NULL if there are too many.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" CKernalDriver* KernalCreateDriver(uint16 uiIndex)
+{
+	return (uiIndex < COPROCESSOR_BOARD_MAX_BOARDS) ? &gacCoprocessorBoards[uiIndex] : NULL;
+}

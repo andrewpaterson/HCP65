@@ -3974,6 +3974,10 @@ void TestHCP65Kernal(void)
 		{
 			TestHCP65KernalVIA(&sKernal);
 		}
+		if (TestKernalRuns("Coprocessor"))
+		{
+			TestHCP65KernalCoprocessor(&sKernal);
+		}
 		if (TestKernalRuns("PS2"))
 		{
 			TestHCP65KernalPS2(&sKernal);

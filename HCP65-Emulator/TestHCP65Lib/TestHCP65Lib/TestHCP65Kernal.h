@@ -44,6 +44,14 @@
 #define TEST_HCP65_VIA_PROGRAM_PATH	"\\viatest.exe"
 #define TEST_HCP65_VIA_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "VIABoard" _FS_ "HCP65VIABoard.vcxproj"
 #define TEST_HCP65_VIA_DRIVER_PATH	"\\OS\\Drivers\\VIA.DRV"
+#define TEST_HCP65_COPROC_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "CoprocCard.img"	//TestHCP65KernalCoprocessor's.
+#define TEST_HCP65_COPROC_HOST			"Programs" _FS_ "CoprocHost" _FS_ "CoprocHost.vcxproj"
+#define TEST_HCP65_COPROC_HOST_PATH		"\\coprochost.exe"
+#define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
+#define TEST_HCP65_COPROC_IMAGE			TEST_HCP65_OUTPUT _FS_ "coproc.bin"			//coproc.cop flattened (CHCP65CoprocessorBuilder::GetFlat).
+#define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.bin"
+#define TEST_HCP65_COPROC_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "CoprocessorBoard" _FS_ "HCP65CoprocessorBoard.vcxproj"
+#define TEST_HCP65_COPROC_DRIVER_PATH	"\\OS\\Drivers\\COPROC.DRV"
 #define TEST_HCP65_PS2_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PS2Card.img"	//PS2Card.hcp65card's image.
 #define TEST_HCP65_PS2_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "PS2Test" _FS_ "HCP65PS2Test.vcxproj"
 #define TEST_HCP65_PS2_PROGRAM_PATH	"\\ps2test.exe"
@@ -175,6 +183,7 @@
 #define TEST_HCP65_BOOT_MACHINE		TEST_HCP65_MACHINES _FS_ "Boot.xml"
 #define TEST_HCP65_UART_MACHINE		TEST_HCP65_MACHINES _FS_ "UART.xml"
 #define TEST_HCP65_VIA_MACHINE		TEST_HCP65_MACHINES _FS_ "VIA.xml"
+#define TEST_HCP65_COPROC_MACHINE	TEST_HCP65_MACHINES _FS_ "Coprocessor.xml"
 #define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
 #define TEST_HCP65_CONSOLE_MACHINE	TEST_HCP65_MACHINES _FS_ "Console.xml"
@@ -204,6 +213,7 @@
 #define TEST_HCP65_AUDIO2_SOCKET	17			//A second sound board, which the same driver drives.
 #define TEST_HCP65_UART_SOCKET		16
 #define TEST_HCP65_VIA_SOCKET		3
+#define TEST_HCP65_COPROC_SOCKET	3
 #define TEST_HCP65_PS2_SOCKET		3
 #define TEST_HCP65_VIDEO_SOCKET		16
 #define TEST_HCP65_BLITTER_SOCKET	17
@@ -478,6 +488,7 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 //The boards' kernal tests (TestHCP65KernalUART.cpp and the others), which TestHCP65Kernal runs.
 void TestHCP65KernalUART(STestKernal* psKernal);
 void TestHCP65KernalVIA(STestKernal* psKernal);
+void TestHCP65KernalCoprocessor(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

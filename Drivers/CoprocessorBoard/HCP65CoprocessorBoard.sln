@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29926.136
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HCP65CoprocessorBoard", "HCP65CoprocessorBoard.vcxproj", "{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BaseLib", "..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj", "{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Libc65", "..\..\Libraries\Libc65\Libc65.vcxproj", "{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|HCP65C816 = Debug|HCP65C816
+		Debug|MSVC-x86 = Debug|MSVC-x86
+		Debug|MSVC-x64 = Debug|MSVC-x64
+		Release|HCP65C816 = Release|HCP65C816
+		Release|MSVC-x86 = Release|MSVC-x86
+		Release|MSVC-x64 = Release|MSVC-x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|HCP65C816.ActiveCfg = Debug|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|HCP65C816.Build.0 = Debug|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|MSVC-x86.ActiveCfg = Debug|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|MSVC-x86.Build.0 = Debug|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|MSVC-x64.ActiveCfg = Debug|x64
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Debug|MSVC-x64.Build.0 = Debug|x64
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|HCP65C816.ActiveCfg = Release|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|HCP65C816.Build.0 = Release|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|MSVC-x86.ActiveCfg = Release|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|MSVC-x86.Build.0 = Release|Win32
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|MSVC-x64.ActiveCfg = Release|x64
+		{2B472CBE-2D69-48E7-8D56-824D32BDEC3E}.Release|MSVC-x64.Build.0 = Release|x64
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|HCP65C816.ActiveCfg = Debug|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|HCP65C816.Build.0 = Debug|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|MSVC-x86.ActiveCfg = Debug|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|MSVC-x86.Build.0 = Debug|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|MSVC-x64.ActiveCfg = Debug|x64
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Debug|MSVC-x64.Build.0 = Debug|x64
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|HCP65C816.ActiveCfg = Release|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|HCP65C816.Build.0 = Release|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|MSVC-x86.ActiveCfg = Release|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|MSVC-x86.Build.0 = Release|Win32
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|MSVC-x64.ActiveCfg = Release|x64
+		{E25D2DAC-0E80-42B2-8FA7-99B837CF7588}.Release|MSVC-x64.Build.0 = Release|x64
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|HCP65C816.ActiveCfg = Debug|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|HCP65C816.Build.0 = Debug|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|MSVC-x86.ActiveCfg = Debug|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Debug|MSVC-x64.ActiveCfg = Debug|x64
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|HCP65C816.ActiveCfg = Release|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|HCP65C816.Build.0 = Release|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|MSVC-x86.ActiveCfg = Release|Win32
+		{CA1B1434-5C0B-4861-8B1A-12E7F890C5DF}.Release|MSVC-x64.ActiveCfg = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C24FCA95-4A12-42C5-9D88-EC56A59F7565}
+	EndGlobalSection
+EndGlobal

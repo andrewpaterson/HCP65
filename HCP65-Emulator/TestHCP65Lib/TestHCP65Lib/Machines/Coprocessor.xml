@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalCoprocessor's Small Mainboard: a Coprocessor Board with two coprocessors in socket X, which the -->
+<!-- kernal gives a main memory window.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="3" Type="Coprocessor Board" Coprocessors="2"/>
+		<Board Socket="4" Type="SD Card Board">
+			<Card Socket="2" File="../Output/CoprocCard.img"/>
+		</Board>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

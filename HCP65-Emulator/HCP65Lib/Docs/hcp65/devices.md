@@ -196,7 +196,7 @@ the names a driver may use, and a driver that uses any other name isn't loaded. 
 runs the driver's constructors and calls its `KernalCreateDriver(index)`, which returns the driver
 (a [`CKernalDriver`]) the kernel starts for the board.  A driver file is loaded once however many
 boards use it: each board gets the next index (the sound board's driver drives up to four, the UART
-Board's, the VIA Board's and the PS2 Board's up to two).  A driver has up to eight units.  The ROM drives up to two SD Card Boards.
+Board's, the VIA Board's, the PS2 Board's and the Coprocessor Board's up to two).  A driver has up to eight units.  The ROM drives up to two SD Card Boards.
 
 On the emulator, the kernel tells the debugger, through a `WDM` instruction that a real W65C816 runs
 as a no-op, of each driver it loads (its file, where it is and
@@ -219,7 +219,8 @@ A program uses a board through its driver with the device calls (`HCP65User.h`):
   what has arrived, which may be nothing.  What a unit, an offset, a control code or a wait value
   means is the driver's: `HCP65SoundBoard.h` has the sound board's, `HCP65UARTBoard.h` the UART
   Board's, `HCP65VIABoard.h` the VIA Board's, `HCP65PS2Board.h` the PS2 Board's, `HCP65VideoBoard.h` the
-  Video Board's and `HCP65LCDBoard.h` the LCD and SNES Board's.
+  Video Board's, `HCP65LCDBoard.h` the LCD and SNES Board's and `HCP65CoprocessorBoard.h` the
+  Coprocessor Board's.
 - `KernalDeviceClose(handle)`.
 
 They are one kernel call (COP 12) with a block of arguments.
@@ -248,6 +249,51 @@ the controller, which lights up each button while its key is held.  The mappings
 typed on the keyboard too, so a program reading the controller sees them on the console's input as
 well.
 `Machines/LCD.xml` has the board, with the arrow keys on the first controller.
+
+### The Coprocessor Board
+
+The board has up to four W65C816s at 40MHz, each with 1MB of memory of its own, for work that takes
+a lot of processing (matrices, say).  Its driver, `COPROC.DRV`, stops every coprocessor and holds it
+in reset as it loads.  Each coprocessor fitted is a unit, and each can be opened by a different
+program.  Opening a unit, or closing it (or the program exiting), resets the coprocessor.
+
+- [`KernalDeviceWrite`] and [`KernalDeviceRead`] move bytes to and from the coprocessor's memory:
+  the offset is the coprocessor's own address, `0` to `$0F:FFFF`.  They are refused
+  ([`KERNAL_DEVICE_BAD_ARGUMENT`]) while it runs, as its memory is its own then.
+- [`KernalDeviceControl`] with [`COPROCESSOR_BOARD_RESET`] stops it and holds it in reset, ready to be
+  loaded; [`COPROCESSOR_BOARD_RUN`] gives it its memory back and lets it go, from its reset vector the
+  first time and from where it stopped after that; [`COPROCESSOR_BOARD_STOP`] stops its clock so its
+  memory can be read and written; [`COPROCESSOR_BOARD_STATE`] says whether it is running, reset, and
+  whether it has touched (below).
+- A coprocessor tells the main processor it has finished by reading or writing `$0F:FFFF`
+  ([`COPROCESSOR_TOUCH_ADDRESS`]): the board interrupts, and [`KernalDeviceWait`] wakes, or returns at
+  once if the touch came first.  A wait uses the touch up; one that doesn't come in the ticks given
+  returns [`KERNAL_DEVICE_TIMEOUT`].
+
+A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coprocessor` link output:
+[Building](../compiler/building.md)) with CoprocLib's units (`HCP65/Libraries/CoprocLib`) first:
+`CoprocStart.asm`, its start up, and `CoprocVectors.asm`, its vectors and a header at `$00:FFC0`
+([`SCoprocessorHeader`]).  It may use the compiler's runtime, `string.h`, `math.h` and [`malloc`],
+but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocessor)).  Its code and
+data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
+end to `$0E:FFFF`.
+
+A program stays loaded between jobs.  Its `main` loops: it waits for a command in its job block (the
+global `CoprocJob`, whose address the header gives), does the job, clears the command and calls
+`CoprocDone`, which touches `$0F:FFFF`.  The program that uses it:
+
+1. Opens the unit and writes the program into its memory.  The header's magic says it is one, and
+   its state is [`COPROCESSOR_PROGRAM_LOADED`].
+2. Runs it and waits: start up touches once when it is over, just before `main`
+   ([`COPROCESSOR_PROGRAM_STARTED`]).  Start up clears and sets the program's globals, so a job is
+   written only after this.
+3. For each job: stops it, writes the job and its command into the job block, runs it, waits for the
+   touch, stops it and reads the results.
+
+If `main` returns, the header says [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has
+no handler for (`BRK`, `COP`) says [`COPROCESSOR_PROGRAM_TRAPPED`].  Either touches and stops the
+coprocessor.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
+does all of this with two coprocessors and a resident matrix multiply.
 
 ## Main memory
 

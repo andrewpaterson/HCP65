@@ -52,6 +52,9 @@
     <ClCompile Include="TestHCP65KernalVIA.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65KernalCoprocessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestHCP65KernalPS2.cpp">
       <Filter>Source</Filter>
     </ClCompile>
