@@ -4,7 +4,7 @@
 #include "MicroprocessorLib/FastW65C816.h"
 #include "BaseLib/PrimitiveTypes.h"
 #include "Assembler65Lib/Asm65Memory.h"
-#include "../../../../CommonLibraries/Tests/TestBaseLib65/TestBaseLib65/TestTarget65.h"
+#include "../../TestBaseLib65/TestBaseLib65/TestTarget65.h"
 
 
 #define TEST_LIBC65_RESULTS			0x100000
