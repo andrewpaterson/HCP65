@@ -233,7 +233,7 @@ the W65C816's only; the 65C64 refuses them ([Extensions](extensions.md#packed-bc
 
 ### Object copies
 
-<!-- tests TestCPP816ObjectCopies -->
+<!-- tests TestCPP816ObjectCopies TestCPP65IRObjectCopies -->
 
 | Routine | Arguments | Result | Called for |
 |---|---|---|---|

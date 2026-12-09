@@ -270,7 +270,7 @@ nothing is pushed or removed.
 
 ## The maths library
 
-<!-- tests TestLibc65SoftFloatMath -->
+<!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms -->
 
 `math.h` has [`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`fmod`], [`ldexp`], [`frexp`] and [`modf`]
 (exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and [`atan2`],
