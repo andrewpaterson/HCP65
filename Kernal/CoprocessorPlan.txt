@@ -1,7 +1,7 @@
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A (Built notes at the end).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C3 and B1-B5 (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -100,6 +100,17 @@ B9  Kernal-side use (Q8, Q8a): exported kernal functions (KernalExports.asm) let
     run, wait for and close a coprocessor as programs do through the device calls, with the same ownership.
     CCoprocessor's loading (C5) is shared code both sides link.
 
+Built 2026-12-09: B1-B5.  HCP65 c7d9d59: COPROC.DRV (Drivers/CoprocessorBoard, CKernalCoprocessorBoard), up to two
+boards, each coprocessor fitted a unit opened by one process; opening and closing reset it.  Init stops every
+coprocessor and takes its memory (CRun, then CAccess in a later write: H8), holds them in reset, enables the board and
+its interrupt (trusted) and clears every INT.  Run writes CAccess n = 0, then F n = 1, then CRun n = 0; Stop CRun n = 1,
+then CAccess n = 1; Reset is Stop, then F n = 0.  Read and Write copy through the window (KernalCopyToUser/FromUser)
+and refuse a running coprocessor, an address past 1MB and a board with no window.  Interrupt clears each INT set and
+marks it in a byte per coprocessor (no read-modify-write shared with the calls); Wait uses the mark up.  As built:
+the driver keeps shadows of Flags and Register, and STATE reads them.  Tested by TestHCP65KernalCoprocessor
+(TEST_HCP65_KERNAL_ONLY=Coprocessor): Programs/CoprocHost runs coproc.cop on two coprocessors through the driver.
+TestHCP65Lib 3733/3733 (Release x64).  Not yet: B6 (map), B7 (CCoprocessor), B8 (the card and boot.exe), B9.
+
 
 Part C: the toolchain
 ---------------------
@@ -153,6 +164,21 @@ C6  How the host finds things in a coprocessor program (Q3).  The two are built 
        never answers is stopped after the host's timeout and loaded again.
 C7  The IDE: a coprocessor program template (Debug/Release|W65C816, the Coprocessor output, CoprocLib's units), and
     building the host builds its coprocessor projects.
+
+Built 2026-12-09: C1-C3.  HCP65 788946f: CAsm65Coprocessor, the fourth link output (<Coprocessor File= Entry= Limit=/>),
+an absolute link refused past its limit (CAsm65Executable::MakeAbsolute shared).  HCP65-IDE d87b282: BuildLib's
+Coprocessor output, the Link options row and hcp65build -coprocessor.  HCP65 9ef898e, HCP65-IDE b76217c and
+CommonLibraries 0551bf55b: the linker records which unit wants each missing name (CAsm65Linker::GetMissingUser) and
+hcp65build's error names it.  HCP65 2de8a59: CoprocLib (CoprocVectors.asm: the header at $00:FFC0 and the vectors;
+CoprocStart.asm: the start up, the ready touch (Q15), exit and traps; Coproc.h: CoprocDone),
+UserLib/HCP65CoprocessorBoard.h, and the coprocessor build (Q14: CCPP65Builder::SetCoprocessor, __HCP65_COPROCESSOR__,
+no stdlibW65C816.asm); TestHCP65CoprocessorProgram builds coproc.cop (a resident matrix multiply that mallocs) and runs
+it on two emulated coprocessors by hand.  HCP65-IDE f43ad16: a Coprocessor build calls SetCoprocessor.  As built:
+code and data from $01:0000, the stack below $00:EFFF, the direct page at $00:0100, the heap from the program's end to
+$0E:FFFF; floats need the maths tables (softfloatW65C816.asm reads MathMult and MathInvertHigh), so a coprocessor
+program can't use float or double until C4; a program run by hand is loaded flat from address 0 (the test's
+CHCP65CoprocessorBuilder::GetFlat) until C5's CCoprocessor::Load reads a .cop.  Tests: TestAssembler65Lib 2406,
+TestBuildLib 1504, TestLibc65 155397 on the W65C816 (Release x64).
 
 
 Part D: debugging coprocessors
