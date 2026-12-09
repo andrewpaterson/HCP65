@@ -19,7 +19,8 @@ lines, which the IDE's Build pane opens.  References to code ([`CTextArea`]) nee
 HCP65Index, built in ../../build/HCP65IDERelease, or $HCP65INDEX) and are checked by the build itself
 (tools/code_references.py).  The memory map and registers are checked against the address decode board, simulated
 by LogiCim (built in ../../build/LogiCimRelease, or $LOGICIM; tools/check_decode.py).  The pictures of the IDE are
-drawn by HCP65IDERef (built in ../../build/HCP65IDERelease, or $HCP65_IDE_REF).
+drawn by HCP65IDERef (built in ../../build/HCP65IDERelease, or $HCP65_IDE_REF).  CommonLibraries' Tests/CheckAlone.py
+checks that nothing CommonLibraries builds natively needs HCP65.
 """
 import argparse
 import os
@@ -38,6 +39,7 @@ CHECKS = [
     ['tools/check_project_items.py'],
     ['tools/check_files.py'],
     ['tools/test_check_files.py', '-q'],
+    ['../../CommonLibraries/Tests/CheckAlone.py'],
     ['tools/test_device_tables.py', '-q'],
     ['tools/test_kicad_references.py', '-q'],
     ['tools/check_decode.py'],
