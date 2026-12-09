@@ -73,6 +73,9 @@
     <ClCompile Include="HCP65DriverBuilder.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="HCP65CoprocessorBuilder.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="HCP65ProgramBuild.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -85,6 +88,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65DriverBuilder.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="HCP65CoprocessorBuilder.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65ProgramBuild.h">

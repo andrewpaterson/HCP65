@@ -5,7 +5,7 @@ Written 2026-12-09.  Built: part A (Built notes at the end).  The user's intent:
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
-The questions for the user are at the end (Q1-Q13), all answered on 2026-12-09.
+The questions for the user are at the end (Q1-Q15); Q1-Q13 were answered on 2026-12-09, Q14-Q15 are built as recommended.
 
 
 What the hardware is
@@ -234,3 +234,15 @@ Q12 Exports: no longer needed: the host finds everything through the program hea
 Q13 More than one Coprocessor Board.
     Answered 2026-12-09: up to two.  Each takes a 4MB window, so two of them and the Video Board leave room for one
     Memory Board.  B1.
+Q14 C3: Libc65's units call the kernal through Libc65's own COP wrappers (stdlibW65C816.asm), so a coprocessor program
+    calling printf would link and then trap at run time.  Built (recommended, Claude's choice 2026-12-09, open to the
+    user): a coprocessor build defines __HCP65_COPROCESSOR__ in every unit (stdlib.cpp leaves out its kernal heap and
+    __Break's kernal call) and doesn't link stdlibW65C816.asm, so printf or fopen fails the link naming the unit
+    ("stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'"), while malloc works (CoprocStart gives it the memory from
+    the program's end to $0E:FFFF).  The other way: sort Libc65's units into two lists, which is more to keep in step.
+Q15 C2: the first job.  The host can't write a job before the program starts: start up clears bss and runs the
+    initialisers, and this compiler initialises a struct with an initialiser at run time, so the job is undone.
+    Built (recommended, Claude's choice 2026-12-09, open to the user): CoprocStart touches $0F:FFFF once when start up
+    is over, just before main (the header says STARTED); the host waits for that, stops it, writes the first job and
+    runs it, as for every later job.  It costs one wait when the program is loaded.  The other way: a job block
+    placed by the linker in a section start up doesn't touch, which every program would have to declare specially.

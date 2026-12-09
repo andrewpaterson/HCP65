@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/DataMemory.h"
@@ -7,6 +8,10 @@
 #include "TestLib/Assert.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
 #include "HCP65Lib/HCP65Mainboard.h"
+#include "UserLib/HCP65CoprocessorBoard.h"
+#include "Programs/CoprocTest/CoprocTest.h"
+#include "HCP65CoprocessorBuilder.h"
+#include "TestHCP65Kernal.h"
 #include "TestHCP65Machine.h"
 
 
@@ -14,6 +19,10 @@
 #define TEST_COPROCESSOR_DEVICE		0x118000		//Slot 3 in kernel mode.
 #define TEST_COPROCESSOR_REGISTERS	(TEST_COPROCESSOR_DEVICE + HCP65_COPROCESSOR_REGISTERS)
 #define TEST_COPROCESSOR_WINDOW		0x400000		//Window 1.
+#define TEST_COPROCESSOR_PROGRAM	"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
+#define TEST_COPROCESSOR_STDIO		"Programs" _FS_ "CoprocStdio" _FS_ "CoprocStdio.vcxproj"
+#define TEST_COPROCESSOR_RUNS		200				//Each TEST_COPROCESSOR_RUN_CYCLES of the main processor.
+#define TEST_COPROCESSOR_RUN_CYCLES	100000
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -492,6 +501,239 @@ void TestHCP65CoprocessorMachineFile(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A 32 bit value at coprocessor iCoprocessor's address uiAddress, read
+// through the window, and one written.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestCoprocessorRead32(CHCP65* pcHCP65, int iCoprocessor, uint32 uiAddress)
+{
+	uint32	uiBase;
+
+	uiBase = TEST_COPROCESSOR_WINDOW + (uint32)iCoprocessor * HCP65_COPROCESSOR_MEMORY_SIZE + uiAddress;
+	return (uint32)pcHCP65->Read(uiBase) | ((uint32)pcHCP65->Read(uiBase + 1) << 8) | ((uint32)pcHCP65->Read(uiBase + 2) << 16) | ((uint32)pcHCP65->Read(uiBase + 3) << 24);
+}
+
+
+static void TestCoprocessorWrite(CHCP65* pcHCP65, int iCoprocessor, uint32 uiAddress, uint32 uiValue, int iBytes)
+{
+	uint32	uiBase;
+	int		i;
+
+	uiBase = TEST_COPROCESSOR_WINDOW + (uint32)iCoprocessor * HCP65_COPROCESSOR_MEMORY_SIZE + uiAddress;
+	for (i = 0; i < iBytes; i++)
+	{
+		pcHCP65->Write(uiBase + (uint32)i, (uint8)(uiValue >> (i * 8)));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A job for coproc.cop (CoprocTest.h) at uiJob: A and B from iSeed, and
+// the command; C as it should be in aiExpected.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCoprocessorJob(CHCP65* pcHCP65, int iCoprocessor, uint32 uiJob, int32 iSeed, int32* aiExpected)
+{
+	int32	aiA[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
+	int32	aiB[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
+	int		iRow;
+	int		iColumn;
+	int		i;
+
+	for (i = 0; i < COPROC_TEST_SIZE * COPROC_TEST_SIZE; i++)
+	{
+		aiA[i] = iSeed * (i + 1) - 7;
+		aiB[i] = (i * 37 + iSeed) % 101 - 50;
+		TestCoprocessorWrite(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, aiA) + (uint32)i * 4, (uint32)aiA[i], 4);
+		TestCoprocessorWrite(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, aiB) + (uint32)i * 4, (uint32)aiB[i], 4);
+	}
+	for (iRow = 0; iRow < COPROC_TEST_SIZE; iRow++)
+	{
+		for (iColumn = 0; iColumn < COPROC_TEST_SIZE; iColumn++)
+		{
+			aiExpected[iRow * COPROC_TEST_SIZE + iColumn] = 0;
+			for (i = 0; i < COPROC_TEST_SIZE; i++)
+			{
+				aiExpected[iRow * COPROC_TEST_SIZE + iColumn] += aiA[iRow * COPROC_TEST_SIZE + i] * aiB[i * COPROC_TEST_SIZE + iColumn];
+			}
+		}
+	}
+	TestCoprocessorWrite(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, uiCommand), COPROC_TEST_MULTIPLY, 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The machine runs until every coprocessor in iMask has touched
+// $0F:FFFF.  False if they didn't in TEST_COPROCESSOR_RUNS.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestCoprocessorRunUntilDone(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, int iMask)
+{
+	int	iRun;
+	int	i;
+	int	iDone;
+
+	for (iRun = 0; iRun < TEST_COPROCESSOR_RUNS; iRun++)
+	{
+		pcHCP65->Run(TEST_COPROCESSOR_RUN_CYCLES);
+		iDone = 0;
+		for (i = 0; i < HCP65_COPROCESSOR_MAX; i++)
+		{
+			if (pcBoard->IsInterruptSet(i))
+			{
+				iDone |= 1 << i;
+			}
+		}
+		if ((iDone & iMask) == iMask)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The job's results, read through the window: done iDone jobs, C as
+// expected, the heap block in the coprocessor's heap, and the program's
+// data loaded.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCoprocessorCheckJob(CHCP65* pcHCP65, int iCoprocessor, uint32 uiJob, int iDone, int32* aiExpected, int64 iEnd)
+{
+	uint32	uiHeap;
+	int		i;
+
+	AssertInt(COPROC_TEST_IDLE, TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, uiCommand)) & 0xFFFF);
+	AssertInt(iDone, TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, uiDone)) & 0xFFFF);
+	for (i = 0; i < COPROC_TEST_SIZE * COPROC_TEST_SIZE; i++)
+	{
+		AssertInt(aiExpected[i], (int32)TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, aiC) + (uint32)i * 4));
+	}
+	uiHeap = TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, uiHeap));
+	AssertTrue(uiHeap >= (uint32)iEnd);
+	AssertTrue(uiHeap < 0x0F0000);
+	AssertInt(0x12345678, TestCoprocessorRead32(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocTestJob, iInitialised)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// coproc.cop, a coprocessor program (CoprocLib's start up, vectors and
+// header, Libc65's malloc), built as a coprocessor program and run on two
+// coprocessors as a host does it by hand: loaded through the window while
+// each is held in reset, its header read, the memory given back and each
+// let go (H8: CAccess and CRun in separate writes).  Each touches $0F:FFFF
+// when it is ready; stopped, its job is written and it goes on.  Each
+// multiplies its matrices and touches $0F:FFFF; stopped and with its
+// memory taken, the results are read through the window.  It is resident:
+// coprocessor 0 given a second job goes on from where it stopped.  A
+// coprocessor program that calls printf doesn't link: stdio wants the
+// kernal's device call, which a coprocessor build leaves out.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65CoprocessorProgram(void)
+{
+	CHCP65CoprocessorBuilder	cBuilder;
+	CHCP65					cHCP65;
+	CHCP65MemoryBoard		cMemory;
+	CHCP65CoprocessorBoard	cBoard;
+	int64					iJob;
+	int64					iEnd;
+	int32					aiExpected0[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
+	int32					aiExpected1[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
+	int						i;
+	size					j;
+	uint8*					puiFlat;
+	bool					bBuilt;
+
+	cBuilder.Init();
+	bBuilt = cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_COPROCESSOR_PROGRAM);
+	AssertString("", cBuilder.GetErrors());
+	AssertTrue(bBuilt);
+	AssertTrue(cBuilder.GetSymbol("_CoprocJob", &iJob));
+	AssertTrue(cBuilder.GetSymbol("__end", &iEnd));
+	AssertTrue(iEnd < 0x0F0000);
+	AssertTrue(cBuilder.GetProgramSize() > 0);
+	AssertTrue(cBuilder.GetFlatSize() > 0x10000);
+
+	TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 4);
+	puiFlat = cBuilder.GetFlat();
+	for (i = 0; i < 2; i++)
+	{
+		for (j = 0; j < cBuilder.GetFlatSize(); j++)
+		{
+			cHCP65.Write(TEST_COPROCESSOR_WINDOW + (uint32)i * HCP65_COPROCESSOR_MEMORY_SIZE + (uint32)j, puiFlat[j]);
+		}
+		AssertInt(COPROCESSOR_HEADER_MAGIC, TestCoprocessorRead32(&cHCP65, i, COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiMagic)));
+		AssertInt((uint32)iJob, TestCoprocessorRead32(&cHCP65, i, COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiJob)));
+		AssertInt(COPROCESSOR_PROGRAM_LOADED, TestCoprocessorRead32(&cHCP65, i, COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiState)) & 0xFFFF);
+	}
+
+	//Out of reset with the interrupt on; memory given back, then the clocks.  Each touches once when it is ready.
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, HCP65_COPROCESSOR_FLAG_ENABLE | HCP65_COPROCESSOR_FLAG_INTERRUPT | 0x03);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xCC);
+	AssertTrue(cBoard.IsRunning(0));
+	AssertTrue(cBoard.IsRunning(1));
+	AssertTrue(TestCoprocessorRunUntilDone(&cHCP65, &cBoard, 0x03));
+	AssertTrue(cBoard.IsInterrupting());
+
+	//Stopped, then the memory taken: started, and the jobs written.
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(COPROCESSOR_PROGRAM_STARTED, TestCoprocessorRead32(&cHCP65, i, COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiState)) & 0xFFFF);
+		cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_CLEAR_0 + i, 0);
+	}
+	AssertFalse(cBoard.IsInterrupting());
+	TestCoprocessorJob(&cHCP65, 0, (uint32)iJob, 3, aiExpected0);
+	TestCoprocessorJob(&cHCP65, 1, (uint32)iJob, 11, aiExpected1);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xCC);
+	AssertTrue(TestCoprocessorRunUntilDone(&cHCP65, &cBoard, 0x03));
+	AssertTrue(cBoard.IsInterrupting());
+
+	//Stopped, then the memory taken.
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
+	TestCoprocessorCheckJob(&cHCP65, 0, (uint32)iJob, 1, aiExpected0, iEnd);
+	TestCoprocessorCheckJob(&cHCP65, 1, (uint32)iJob, 1, aiExpected1, iEnd);
+	AssertInt(COPROCESSOR_PROGRAM_STARTED, TestCoprocessorRead32(&cHCP65, 0, COPROCESSOR_HEADER_ADDRESS + offsetof(SCoprocessorHeader, uiState)) & 0xFFFF);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_CLEAR_0 + 0, 0);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_CLEAR_0 + 1, 0);
+	AssertFalse(cBoard.IsInterrupting());
+
+	//A second job for coprocessor 0, which goes on from its loop.
+	TestCoprocessorJob(&cHCP65, 0, (uint32)iJob, -5, aiExpected0);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFE);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xEE);
+	AssertTrue(TestCoprocessorRunUntilDone(&cHCP65, &cBoard, 0x01));
+	AssertFalse(cBoard.IsInterruptSet(1));
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFE);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
+	TestCoprocessorCheckJob(&cHCP65, 0, (uint32)iJob, 2, aiExpected0, iEnd);
+
+	cHCP65.Kill();
+	cBoard.Kill();
+	cMemory.Kill();
+	cBuilder.Kill();
+
+	//A coprocessor has no console.  (printf's floats want the maths tables too, which a coprocessor program doesn't
+	//link yet: CoprocessorPlan.txt C4.)
+	cBuilder.Init();
+	AssertFalse(cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_COPROCESSOR_STDIO));
+	AssertTrue(strstr(cBuilder.GetErrors(), "stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'\n") != NULL);
+	cBuilder.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Coprocessor(void)
@@ -504,6 +746,7 @@ void TestHCP65Coprocessor(void)
 	TestHCP65CoprocessorClock();
 	TestHCP65CoprocessorFour();
 	TestHCP65CoprocessorMachineFile();
+	TestHCP65CoprocessorProgram();
 
 	DataMemoryKill();
 	TestStatistics();

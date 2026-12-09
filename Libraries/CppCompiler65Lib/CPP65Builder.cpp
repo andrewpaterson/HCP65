@@ -57,6 +57,8 @@ void CCPP65Builder::Init(void)
 	maszOutsideProjects.Init();
 	maszOutsideLibraries.Init();
 	mbRuntime = false;
+	mbCoprocessor = false;
+	mbLibraryAdded = false;
 	mcHeaderCache.Init();
 	mcProject.SetHeaderCache(&mcHeaderCache);
 	mcStatistics.Init();
@@ -107,6 +109,7 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 {
 	CLibrary*			pcLibrary;
 	CAsmLibrary*		pcLinkLibrary;
+	CConfig*			pcConfig;
 	CTextFile			cFile;
 	CFileUtil			cFileUtil;
 	CChars				szPath;
@@ -122,7 +125,13 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 	if (!pcLibrary)
 	{
 		pcLibrary = mcProject.AddLibrary((char*)szLibrary, (char*)szDirectory, false);
-		mcBuild.GetTarget()->AddDefines(pcLibrary->AddConfiguration((char*)mcBuild.GetTarget()->GetConfigurationName()), mcBuild.GetOptions());
+		mbLibraryAdded = true;
+		pcConfig = pcLibrary->AddConfiguration((char*)mcBuild.GetTarget()->GetConfigurationName());
+		mcBuild.GetTarget()->AddDefines(pcConfig, mcBuild.GetOptions());
+		if (mbCoprocessor)
+		{
+			pcConfig->AddDefine(CPP65_COPROCESSOR_DEFINE);
+		}
 		if (bLinkAsLibrary)
 		{
 			mcProgram.AddLinkLibrary(pcLibrary, szLibrary);
@@ -255,6 +264,8 @@ void CCPP65Builder::AddRuntime(const char* szLibc65Directory)
 // Libc65's runtime for the target (CCPPTarget::GetLibc65Units), each unit
 // linked only when it is used.  A program that calls the C library or the
 // compiler's runtime links with these.  A target with none has none yet.
+// A coprocessor program's (SetCoprocessor) leaves out the kernal's calls,
+// CPP65_LIBC65_KERNAL_UNIT.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCPP65Builder::AddLibc65(const char* szLibc65Directory)
@@ -275,7 +286,10 @@ void CCPP65Builder::AddLibc65(const char* szLibc65Directory)
 	AddRuntime(szLibc65Directory);
 	for (i = 0; paszUnits[i]; i++)
 	{
-		AddUnit("Libc65", szLibc65Directory, paszUnits[i], true);
+		if (!mbCoprocessor || (StringInsensitiveCompare(paszUnits[i], CPP65_LIBC65_KERNAL_UNIT) != 0))
+		{
+			AddUnit("Libc65", szLibc65Directory, paszUnits[i], true);
+		}
 	}
 }
 
@@ -964,6 +978,26 @@ void CCPP65Builder::SetMathTables(bool bMathTables)
 		mszErrors.Append("CCPP65Builder::SetMathTables must be called before AddMathTables and AddLibc65.\n");
 	}
 	mcBuild.GetOptions()->mbMathTables = bMathTables;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A program for an HCP65 Coprocessor Board's W65C816 (false unless set),
+// which has no kernal: every unit is compiled with CPP65_COPROCESSOR_DEFINE
+// (Libc65's stdlib.cpp leaves its kernal calls out) and Libc65's kernal
+// calls, CPP65_LIBC65_KERNAL_UNIT, aren't linked, so a unit that calls the
+// kernal (stdio, files) is an undefined name the link names.  Call before
+// anything is added.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetCoprocessor(bool bCoprocessor)
+{
+	if (mbLibraryAdded && (mbCoprocessor != bCoprocessor))
+	{
+		mszErrors.Append("CCPP65Builder::SetCoprocessor must be called before anything is added.\n");
+	}
+	mbCoprocessor = bCoprocessor;
 }
 
 

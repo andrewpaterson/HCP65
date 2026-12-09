@@ -1,0 +1,75 @@
+#ifndef __HCP65_COPROCESSOR_BOARD_H__
+#define __HCP65_COPROCESSOR_BOARD_H__
+#include "BaseLib/PrimitiveTypes.h"
+
+
+//The HCP65 Coprocessor Board (HCP65Lib/HCP65Coprocessor.h has the board) through its driver, \OS\Drivers\COPROC.DRV:
+//open a coprocessor with KernalDeviceOpen(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, board, coprocessor,
+//&handle) (HCP65User.h).  Up to four W65C816s at 40MHz, each with 1MB of its own that only it sees while it runs.
+//Each is a unit: the process that opens it owns it until it closes it or ends, when the driver holds it in reset.
+#define COPROCESSOR_BOARD_MANUFACTURER	"HCP65"
+#define COPROCESSOR_BOARD_NAME			"Coprocessor Board"
+
+#define COPROCESSOR_BOARD_UNITS			4			//The units are the coprocessors fitted: 0 and 1 on Main, 2 and 3 on Additional.
+#define COPROCESSOR_MEMORY_SIZE			0x100000	//A coprocessor's memory; it sees it again every 16 banks.
+#define COPROCESSOR_TOUCH_ADDRESS		0x0FFFFF	//Reading or writing it tells the main processor (INT n).
+
+//KernalDeviceRead and KernalDeviceWrite: the offset is a coprocessor address, 0 to COPROCESSOR_MEMORY_SIZE - 1.  A
+//running coprocessor's memory is its own, so they refuse (KERNAL_DEVICE_BAD_ARGUMENT) unless it is stopped or reset.
+
+//KernalDeviceControl codes.  The value is unused.
+#define COPROCESSOR_BOARD_RESET			0	//Stopped, held in reset, its memory the driver's: ready to be loaded.
+#define COPROCESSOR_BOARD_RUN			1	//Its memory given back, then out of reset (from its reset vector) or going on.
+#define COPROCESSOR_BOARD_STOP			2	//Its clock stopped, then its memory the driver's: read and write it, then Run.
+#define COPROCESSOR_BOARD_STATE			3	//The result is COPROCESSOR_STATE_*.
+
+#define COPROCESSOR_STATE_RUNNING		0x01
+#define COPROCESSOR_STATE_RESET			0x02	//Held in reset.
+#define COPROCESSOR_STATE_TOUCHED		0x04	//It touched COPROCESSOR_TOUCH_ADDRESS since it was last run or waited for.
+
+//KernalDeviceWait (the value is unused) waits until the coprocessor touches COPROCESSOR_TOUCH_ADDRESS, or has since it
+//was last run or waited for, for at most the ticks given (KERNAL_DEVICE_TIMEOUT if it didn't).
+
+//The board's registers ($400 in its slot, repeated every 32 bytes), which only the driver writes.
+#define COPROCESSOR_BOARD_CLEAR_INTERRUPT	0		//Write.
+#define COPROCESSOR_BOARD_FLAGS				2		//Read and write.
+#define COPROCESSOR_BOARD_REGISTER			3		//Read and write.
+#define COPROCESSOR_BOARD_STATE_LOW			4		//Read: INT0-INT3.  Write: Clear 0 (Clear n is 4 + n).
+#define COPROCESSOR_BOARD_STATE_HIGH		5		//Read: Q0-Q3, the coprocessors fitted.
+#define COPROCESSOR_BOARD_CLEAR				4		//Write: Clear n, at 4 + n, clears INT n.
+
+#define COPROCESSOR_BOARD_FLAG_RESETS		0x0F	//Fn written 0 holds coprocessor n in reset.
+#define COPROCESSOR_BOARD_FLAG_ENABLE		0x40
+#define COPROCESSOR_BOARD_FLAG_INTERRUPT	0x80	//Write: interrupt enable.  Read: interrupting.
+#define COPROCESSOR_BOARD_ACCESS			0x01	//Register bit n: CAccess n, its memory on the main bus.
+#define COPROCESSOR_BOARD_RUN_STOPPED		0x10	//Register bit 4 + n: CRun n, its clock stopped.
+
+//A coprocessor program's header (CoprocLib's CoprocVectors.asm), at COPROCESSOR_HEADER_ADDRESS in its memory: what the
+//host reads of a program it has loaded or stopped.
+#define COPROCESSOR_HEADER_ADDRESS		0x00FFC0
+#define COPROCESSOR_HEADER_MAGIC		0x31506F43	//"CoP1".
+
+struct SCoprocessorHeader
+{
+	uint32		uiMagic;		//+0  COPROCESSOR_HEADER_MAGIC.
+	uint32		uiJob;			//+4  The program's job block (CoprocJob), 0 if it has none.
+	uint16		uiFlags;		//+8  0: none is defined yet.
+	uint16		uiState;		//+10 COPROCESSOR_PROGRAM_*, which the program writes.
+	uint16		uiCode;			//+12 main's result once exited; the vector (COPROCESSOR_TRAP_*) once trapped.
+	uint16		uiReserved;		//+14
+};
+
+#define COPROCESSOR_PROGRAM_LOADED		0	//As loaded: it hasn't started.
+#define COPROCESSOR_PROGRAM_STARTED		1	//Its start up has run and main has been called.  It touched the address
+												//once then: the host waits for that before it writes the first job.
+#define COPROCESSOR_PROGRAM_EXITED		2	//main returned, or exit or _Exit was called: uiCode is the result.
+#define COPROCESSOR_PROGRAM_TRAPPED		3	//It took an interrupt it has no handler for: uiCode says which.
+
+#define COPROCESSOR_TRAP_COP			1
+#define COPROCESSOR_TRAP_BRK			2
+#define COPROCESSOR_TRAP_ABORT			3
+#define COPROCESSOR_TRAP_NMI			4
+#define COPROCESSOR_TRAP_IRQ			5
+
+
+#endif // __HCP65_COPROCESSOR_BOARD_H__

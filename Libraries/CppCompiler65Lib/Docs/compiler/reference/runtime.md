@@ -31,7 +31,10 @@ routines, how fast they are and where the maths tables are loaded is Libc65's:
 A routine or table the unit writes is in a COMDAT section of its own name, written by each unit
 that calls it, and the linker keeps one.  Libc65's are linked as libraries, each in a section of
 its own, so a program holds only those it calls ([`CCPP65Builder::AddRuntime`] adds the `R816_`
-files, [`CCPP65Builder::AddLibc65`] the rest).
+files, [`CCPP65Builder::AddLibc65`] the rest).  A coprocessor program's
+([`CCPP65Builder::SetCoprocessor`]) leaves out [`CPP65_LIBC65_KERNAL_UNIT`], Libc65's kernal calls,
+and every unit is compiled with `__HCP65_COPROCESSOR__` ([`CPP65_COPROCESSOR_DEFINE`]): see
+[Libc65](../libc65.md#on-a-coprocessor).
 
 ## Which operation calls what
 

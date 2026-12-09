@@ -153,6 +153,18 @@ memory runs out.  Only taking or giving back a bank calls the kernal: the other 
 fast as anywhere else.  The `UserHeapSize` symbol is how much of the heap is mapped before the program
 starts, if it wants it there from the start.
 
+A program for an HCP65 Coprocessor Board's W65C816 (a [coprocessor program](linker.md#coprocessor))
+has no kernal: its heap is all of its memory from the end of the program to `000E:FFFF`, there from the
+start (CoprocLib's start up gives it to [`malloc`]), and `000F:0000` up is left out of it.
+
+### On a coprocessor
+
+A coprocessor program may use the compiler's runtime, [`string.h`](#headers), [`math.h`](#the-maths-library) (without the maths
+tables) and [`malloc`], [`free`] and the rest of the heap.  It can't use [`stdio.h`](#input-and-output), `host.h` or
+anything else that calls the kernal: it is built with `__HCP65_COPROCESSOR__` defined in every unit
+and without Libc65's kernal calls, so a program that calls [`printf`] doesn't link, and the link names
+the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).
+
 ## Input and output
 
 <!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime

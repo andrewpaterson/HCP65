@@ -72,7 +72,9 @@ static void HeapRange(uint32_t* puiStart, uint32_t* puiEnd)
 //small blocks are in, taken from the bottom and given back when they empty (but one kept spare), and whole banks of
 //their own, from the top, for what doesn't fit a bank.  Under the HCP65 kernal (its heap block at 00FF:0300 has
 //HEAP_MARKER) the heap's banks are mapped into the program as it needs them and unmapped as they empty, with the
-//kernal's system calls; elsewhere all of the heap's memory is there from the start.
+//kernal's system calls; elsewhere all of the heap's memory is there from the start.  A coprocessor program
+//(__HCP65_COPROCESSOR__, which CCPP65Builder::SetCoprocessor defines) has no kernal: its start up gives the heap its
+//memory (CoprocLib's CoprocStart.asm, with __HeapInit), and stdlibW65C816.asm, the kernal calls, isn't linked.
 #define HEAP_BANK_SIZE			0x10000
 #define HEAP_SPARE_BANKS		1
 
@@ -97,6 +99,7 @@ struct SHeapSystemCall
 	uint32_t	uiResult;
 };
 
+#if !defined(__HCP65_COPROCESSOR__)
 //stdlibW65C816.asm: COP 13, the kernal's system call.
 extern "C" uint16_t	__HeapSystemCall(SHeapSystemCall* psCall) noexcept;
 
@@ -132,13 +135,16 @@ void CHeapKernalBanks::Release(void* pvBank, size uiCount)
 {
 	HeapBankCall(HEAP_CALL_UNMAP_BANKS, pvBank, uiCount);
 }
+#endif // !__HCP65_COPROCESSOR__
 
 
 CBankMallocator			gcHeap;
 bool					gbHeap = false;
 
+#if !defined(__HCP65_COPROCESSOR__)
 //Made when the heap is (not a global with a constructor: malloc can be called by another global's).
 static uint8_t			gauiHeapKernalBanks[sizeof(CHeapKernalBanks)];
+#endif // !__HCP65_COPROCESSOR__
 
 //malloc, calloc, realloc and free share one copy of each (the kernal is in ROM).
 static void*		HeapMalloc(uint32_t uiBytes) __attribute__((noinline));
@@ -155,9 +161,11 @@ extern "C" void __HeapInit(void* pvStart, uint32_t uiBytes)
 
 static void InitHeap(void)
 {
-	CHeapKernalBanks*	pcBanks;
 	uint32_t			uiStart;
 	uint32_t			uiEnd;
+
+#if !defined(__HCP65_COPROCESSOR__)
+	CHeapKernalBanks*	pcBanks;
 
 	if (HEAP_INFO_MARKER == HEAP_MARKER)
 	{
@@ -172,6 +180,7 @@ static void InitHeap(void)
 		gbHeap = true;
 		return;
 	}
+#endif // !__HCP65_COPROCESSOR__
 
 	HeapRange(&uiStart, &uiEnd);
 	//No more banks than CBankMallocator has room for.
@@ -902,10 +911,10 @@ void abort(void) noexcept
 }
 
 
-#if defined(__W65C816__)
+#if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 extern "C" void		__StdioFlush(void) noexcept;		//stdio.cpp's: what waits for the kernal's console.
 extern "C" void		__KernalBreak(uint16_t uiGoOn) noexcept;	//stdlibW65C816.asm: the kernal's break call, COP 15.
-#endif // __W65C816__
+#endif // __W65C816__ && !__HCP65_COPROCESSOR__
 
 
 static bool	gbBreakGoesOn = false;		//__BreakGoesOnUnwatched's.
@@ -921,18 +930,18 @@ extern "C" void __BreakGoesOnUnwatched(bool bGoOn) noexcept
 
 //A failed check (BaseLib's BREAK()).  Under the HCP65 kernal what is waiting for its console is written, then the
 //kernal's break call tells a debugger where and ends the program with exit code -1 (0xFFFF); the machine goes on.  If
-//__BreakGoesOnUnwatched asked and no debugger watches, the kernal returns and so does this.  On a bare machine it
-//stops the processor, as it always did.
+//__BreakGoesOnUnwatched asked and no debugger watches, the kernal returns and so does this.  On a bare machine, and in
+//a coprocessor program, it stops the processor, as it always did.
 extern "C" void __Break(void) noexcept
 {
-#if defined(__W65C816__)
+#if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 	if (HEAP_INFO_MARKER == HEAP_MARKER)
 	{
 		__StdioFlush();
 		__KernalBreak(gbBreakGoesOn ? 1 : 0);
 		return;
 	}
-#endif // __W65C816__
+#endif // __W65C816__ && !__HCP65_COPROCESSOR__
 	__builtin_trap();
 }
 

@@ -194,6 +194,12 @@ links Libc65 without the BaseLib project adds their units itself: `BaseLib/TrueM
 [Memory](../../libraries/baselib/memory.md) has how the allocators work and what [`CTrueMallocator`] saved
 TestStandardLib65.
 
+A coprocessor program ([`CCPP65Builder::SetCoprocessor`]) is compiled with `__HCP65_COPROCESSOR__`, which leaves
+[`Libc65/stdlib.cpp`]'s kernal calls out (the heap's banks, [`__Break`]'s), and [`Libc65/stdlibW65C816.asm`]
+isn't linked.  What else calls the kernal (stdio's device calls, the host file calls) is then a name nothing
+defines, which the link reports with the unit that wants it.  Its heap is given all its memory at once by
+CoprocLib's start up through `__HeapInit`, as the emulators' is.
+
 ## FAT16 and FAT32 in W65C816 assembly
 
 BaseLib's FAT code is the HCP65's file system: the kernal reads the SD card with it.
@@ -293,6 +299,10 @@ ambiguous only at the end of a file that fills its last cluster; then the walk s
   and 2026-11-06: the unrolled loops are as fast or faster); a 32 bit divide by an unbounded constant as a multiply
   (`R816_UMulWide32` 566 or 1210 cycles against the divide's 450 to 480); choosing a multiply routine from compile
   time bounds (-0.19%, not worth a second bounds analysis).
+
+- A coprocessor program has the freestanding part of Libc65 (runtime, strings, maths, heap) and no stdio: Libc65's
+  kernal calls are left out of its link, so one that prints fails to link rather than trapping at run time (Claude's
+  choice, 2026-12-09, CoprocessorPlan.txt C3).
 
 ## Not done
 

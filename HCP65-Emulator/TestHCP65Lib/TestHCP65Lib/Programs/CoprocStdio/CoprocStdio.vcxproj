@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- A coprocessor program that calls printf, which a coprocessor hasn't: TestHCP65CoprocessorProgram checks its link
+       fails, naming stdio.  Built by the test only. -->
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocVectors.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocStart.asm" />
+    <ClCompile Include="CoprocStdio.cpp" />
+  </ItemGroup>
+</Project>
