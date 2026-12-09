@@ -1,3 +1,7 @@
+Status: in progress 2026-12-09 — part A, C1-C3 and B1-B5 built (TestHCP65Lib 3733/3733 Release x64)
+Next: B6 (mapping a coprocessor into a process), then B7-B9, C4-C6, D and E
+Waiting on the user: Q14 and Q15 were built on Claude's choice and are open to the user
+
 Coprocessor Board - plan
 ========================
 
