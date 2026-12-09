@@ -37,6 +37,7 @@ protected:
 	bool	IsWaitOver(uint16 uiUnit, uint32 uiValue) override;
 
 	void	Reset(uint16 uiUnit);
+	uint16	Load(uint16 uiUnit, uint32 uiPath, uint32* puiJob);
 	void	Run(uint16 uiUnit);
 	void	Stop(uint16 uiUnit);
 	uint16	State(uint16 uiUnit);

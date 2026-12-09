@@ -170,6 +170,15 @@ _gauiKernalExports:
 		.long _KernalMainScaledCopy__FPhPKhjjj.axssy
 		.long Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax
 		.long _KernalMainScaledRows__FPC17SKernalScaledRows.ax
+		; The Coprocessor Board's driver: a path from the process, and a coprocessor program loaded (KernalProcess.h).
+		.long Export_KernalUserString__FmPcj
+		.long _KernalUserString__FmPcj
+		.long Export_KernalUserString__FmPcj_axssy
+		.long _KernalUserString__FmPcj.axssy
+		.long Export_KernalLoadPlacedObject__FPKcPhm
+		.long _KernalLoadPlacedObject__FPKcPhm
+		.long Export_KernalLoadPlacedObject__FPKcPhm_ax
+		.long _KernalLoadPlacedObject__FPKcPhm.ax
 KernalExportsEnd:
 
 		; The assembler counts them: eight bytes each.
@@ -328,3 +337,11 @@ Export_KernalMainScaledCopy__FPhPKhjjj_axssy:
 		.byte "_KernalMainScaledCopy__FPhPKhjjj.axssy", 0
 Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax:
 		.byte "_KernalMainScaledRows__FPC17SKernalScaledRows.ax", 0
+Export_KernalUserString__FmPcj:
+		.byte "_KernalUserString__FmPcj", 0
+Export_KernalUserString__FmPcj_axssy:
+		.byte "_KernalUserString__FmPcj.axssy", 0
+Export_KernalLoadPlacedObject__FPKcPhm:
+		.byte "_KernalLoadPlacedObject__FPKcPhm", 0
+Export_KernalLoadPlacedObject__FPKcPhm_ax:
+		.byte "_KernalLoadPlacedObject__FPKcPhm.ax", 0

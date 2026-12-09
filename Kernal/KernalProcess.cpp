@@ -670,6 +670,7 @@ static bool KernalMapRange(uint8 uiProcess, uint32 uiAddress, uint32 uiSize)
 
 
 static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded);
+static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -746,6 +747,106 @@ static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess)
 	cObject.Kill();
 	cFile.Close();
 	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A placed object's sections (an executable's or a coprocessor
+// program's, CAsm65Object with every section placed) read from the
+// volume into kernal memory at puiBase: each section's bytes at puiBase
+// plus its address, then zeros to its size (so bss is cleared).  Every
+// section must end at or below uiLimit, or nothing is written and it is
+// KERNAL_PROCESS_BAD_ADDRESS.  KERNAL_PROCESS_NOT_FOUND if there is no
+// such file, KERNAL_PROCESS_BAD_FILE if it isn't one or can't be read.
+// The Coprocessor Board's driver loads a coprocessor's memory with it
+// (CoprocessorPlan.txt C5).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit)
+{
+	CFatFile			cFile;
+	CFatAbstractFile	cFatAbstractFile;
+	CAsm65Object		cObject;
+	CChunkFile			cChunkFile;
+	SAsm65Section*		psSection;
+	bool				bLoaded;
+	uint16				uiResult;
+	size				i;
+
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	cFatAbstractFile.Init(&cFile);
+	cObject.Init("");
+	cObject.SetSkipSectionBytes(true);
+	cChunkFile.Init(&cFatAbstractFile);
+	bLoaded = cChunkFile.ReadOpen();
+	uiResult = (bLoaded && cObject.ReadChunks(&cChunkFile)) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_BAD_FILE;
+	for (i = 0; (i < cObject.NumSections()) && (uiResult == KERNAL_PROCESS_NONE); i++)
+	{
+		psSection = cObject.GetSection(i);
+		if (!psSection->bAt || (psSection->uiNumBytes > psSection->uiSize))
+		{
+			uiResult = KERNAL_PROCESS_BAD_FILE;
+		}
+		else if ((psSection->uiAt > uiLimit) || (psSection->uiSize > uiLimit - psSection->uiAt))
+		{
+			uiResult = KERNAL_PROCESS_BAD_ADDRESS;
+		}
+	}
+	for (i = 0; (i < cObject.NumSections()) && (uiResult == KERNAL_PROCESS_NONE); i++)
+	{
+		psSection = cObject.GetSection(i);
+		if (psSection->uiNumBytes > 0)
+		{
+			uiResult = KernalReadPlacedBytes(&cFile, (uint32)psSection->iBytesPosition, puiBase + psSection->uiAt, psSection->uiNumBytes);
+		}
+		if (psSection->uiSize > psSection->uiNumBytes)
+		{
+			memset(puiBase + psSection->uiAt + psSection->uiNumBytes, 0, psSection->uiSize - psSection->uiNumBytes);
+		}
+	}
+	if (bLoaded)
+	{
+		cChunkFile.ReadClose();
+	}
+	cChunkFile.Kill();
+	cObject.Kill();
+	cFile.Close();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes from the file at iPosition into kernal memory at
+// puiDest, a bank at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength)
+{
+	uint32	uiInBank;
+	lsize	uiRead;
+
+	if (pcFile->Seek(uiPosition, FAT_SEEK_START) != FAT_SUCCESS)
+	{
+		return KERNAL_PROCESS_BAD_FILE;
+	}
+	while (uiLength > 0)
+	{
+		uiInBank = 0x10000 - ((uint32)(size)puiDest & 0xFFFF);
+		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
+		if ((pcFile->Read(puiDest, uiInBank, &uiRead) != FAT_SUCCESS) || (uiRead != uiInBank))
+		{
+			return KERNAL_PROCESS_BAD_FILE;
+		}
+		puiDest += uiInBank;
+		uiLength -= uiInBank;
+	}
+	return KERNAL_PROCESS_NONE;
 }
 
 

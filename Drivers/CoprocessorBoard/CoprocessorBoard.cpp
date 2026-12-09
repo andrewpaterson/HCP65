@@ -1,3 +1,4 @@
+#include <string.h>
 #include "KernalProcess.h"
 #include "CoprocessorBoard.h"
 
@@ -164,6 +165,8 @@ uint16 CKernalCoprocessorBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiV
 	case COPROCESSOR_BOARD_STATE:
 		*puiResult = State(uiUnit);
 		return KERNAL_DRIVER_SUCCESS;
+	case COPROCESSOR_BOARD_LOAD:
+		return Load(uiUnit, uiValue, puiResult);
 	}
 	return KERNAL_DRIVER_NOT_SUPPORTED;
 }
@@ -240,6 +243,50 @@ void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
 	WriteFlags((uint8)(muiFlags & ~(1 << uiUnit)));
 	mpuiRegisters[COPROCESSOR_BOARD_CLEAR + uiUnit] = 0;
 	mauiTouched[uiUnit] = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COPROCESSOR_BOARD_LOAD: the unit reset, then the coprocessor program
+// at the running process's path uiPath read into its memory by the
+// kernal (KernalLoadPlacedObject).  Its header must be there, loaded
+// (the header's place is cleared first, so an earlier program's doesn't
+// count).  The job block's address in *puiJob.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJob)
+{
+	static char			szPath[COPROCESSOR_BOARD_PATH_LENGTH];
+	SCoprocessorHeader*	psHeader;
+	uint16				uiResult;
+
+	Reset(uiUnit);
+	psHeader = (SCoprocessorHeader*)Memory(uiUnit, COPROCESSOR_HEADER_ADDRESS, sizeof(SCoprocessorHeader));
+	if (!psHeader || !KernalUserString(uiPath, szPath, COPROCESSOR_BOARD_PATH_LENGTH))
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	memset(psHeader, 0, sizeof(SCoprocessorHeader));
+	uiResult = KernalLoadPlacedObject(szPath, Memory(uiUnit, 0, COPROCESSOR_MEMORY_SIZE), COPROCESSOR_MEMORY_SIZE);
+	if (uiResult == KERNAL_PROCESS_NOT_FOUND)
+	{
+		return KERNAL_DRIVER_NOT_FOUND;
+	}
+	if (uiResult == KERNAL_PROCESS_BAD_ADDRESS)
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	if (uiResult != KERNAL_PROCESS_NONE)
+	{
+		return KERNAL_DRIVER_FAILED;
+	}
+	if ((psHeader->uiMagic != COPROCESSOR_HEADER_MAGIC) || (psHeader->uiState != COPROCESSOR_PROGRAM_LOADED))
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	*puiJob = psHeader->uiJob;
+	return KERNAL_DRIVER_SUCCESS;
 }
 
 

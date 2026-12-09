@@ -286,8 +286,11 @@ loops: `CoprocWaitForJob` waits for a job the host has made busy ([`COPROCESSOR_
 returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSOR_JOB_DONE`] or
 [`COPROCESSOR_JOB_FAILED`] with an error and touches `$0F:FFFF`.  The program that uses it:
 
-1. Opens the unit and writes the program into its memory.  The header's magic says it is one, and
-   its state is [`COPROCESSOR_PROGRAM_LOADED`].
+1. Opens the unit and loads the program, a `.cop` file on the card: [`KernalDeviceControl`] with
+   [`COPROCESSOR_BOARD_LOAD`] and the file's path resets the coprocessor, and the kernal reads each of
+   the program's sections into its memory at its address and clears its bss
+   ([`KernalLoadPlacedObject`]).  The header's magic says it is a coprocessor program, and its state
+   is [`COPROCESSOR_PROGRAM_LOADED`]; the result is the job block's address.
 2. Runs it and waits: start up touches once when it is over, just before `main`
    ([`COPROCESSOR_PROGRAM_STARTED`]).  Start up clears and sets the program's globals, so a job is
    written only after this.
@@ -295,11 +298,18 @@ returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSO
 4. For each job: stops it, writes the inputs, then the command and status busy into the job block,
    runs it, waits for the touch, stops it and reads the status and the results.
 
-If `main` returns (or the program calls `exit` or [`abort`], or an `assert` fails), the header says
+If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fails), the header says
 [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has no handler for (`BRK`, `COP`) says
 [`COPROCESSOR_PROGRAM_TRAPPED`].  Either fails a busy job ([`COPROCESSOR_JOB_EXITED`] or
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
+
+UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
+[`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
+says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
+struct's [`offsetof`]), calls [`CCoprocessor::Start`] with the command, [`CCoprocessor::Finish`] (which
+waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]) and reads the
+results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.
 
 ## Main memory
 

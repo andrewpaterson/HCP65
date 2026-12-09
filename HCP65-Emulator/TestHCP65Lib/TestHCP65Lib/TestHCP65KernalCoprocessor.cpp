@@ -13,17 +13,14 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// coproc.cop (CoprocTest) built as a coprocessor program and flattened
-// into Output/coproc.bin, as a coprocessor's memory holds it from 0: the
-// host loads that until CCoprocessor::Load (CoprocessorPlan.txt C5) reads
-// a .cop itself.
+// coproc.cop (CoprocTest) built as a coprocessor program and written to
+// Output/coproc.cop, as the IDE writes one.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalMakeCoprocessorImage(void)
 {
 	CHCP65CoprocessorBuilder	cBuilder;
 	CFileUtil					cFileUtil;
-	FILE*						pf;
 	bool						bResult;
 
 	cBuilder.Init();
@@ -32,12 +29,7 @@ static bool TestKernalMakeCoprocessorImage(void)
 	if (bResult)
 	{
 		cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
-		pf = fopen(TEST_HCP65_COPROC_IMAGE, "wb");
-		bResult = pf && (fwrite(cBuilder.GetFlat(), 1, cBuilder.GetFlatSize(), pf) == cBuilder.GetFlatSize());
-		if (pf)
-		{
-			fclose(pf);
-		}
+		bResult = cBuilder.Write(TEST_HCP65_COPROC_IMAGE);
 	}
 	cBuilder.Kill();
 	return bResult;
@@ -48,7 +40,7 @@ static bool TestKernalMakeCoprocessorImage(void)
 //
 // Copies the blank SD card image to Output/CoprocCard.img and puts the
 // host program (Programs/CoprocHost) on it as \coprochost.exe, the
-// coprocessor program flattened as \coproc.bin and the driver
+// coprocessor program as \coproc.cop and the driver
 // (HCP65/Drivers/CoprocessorBoard) as \OS\Drivers\COPROC.DRV.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -75,15 +67,17 @@ static bool TestKernalPutCoprocessorFiles(void)
 // Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
 // (holding Output/CoprocCard.img) and a Coprocessor Board with two
 // coprocessors.  CoprocHost.cpp, as \coprochost.exe, runs coproc.cop on
-// both through COPROC.DRV and exits 0 if it all did what it should:
+// both through UserLib's CCoprocessor and COPROC.DRV and exits 0 if it
+// all did what it should:
 //  - Two units open, each reset; a third isn't fitted.
-//  - The image written to each through the window, its header read: the
-//    magic, the job block's address and LOADED.
-//  - Run, each touches once when ready (STARTED); a read while it runs
-//    is refused; Wait wakes on its interrupt; Stop.
-//  - A job each, run, waited for, stopped and read back: the product, one
-//    job done and its data loaded; a second job for coprocessor 0, which
-//    stays resident: two done.
+//  - Loads that fail: no such file, an executable (no header) and the
+//    wrong job block version.
+//  - Loaded by the driver and the kernal (COPROCESSOR_BOARD_LOAD), run
+//    until it is ready (STARTED), stopped and its job block checked.
+//  - A job each, side by side (a read while one runs is refused),
+//    finished and read back: the product, one job done and its data
+//    loaded; a second job for coprocessor 0, which stays resident.
+//  - An unknown command fails with the program's error.
 //  - A wait with no touch to come times out.
 //  - Coprocessor 1 left running, both closed: the driver resets them.
 //

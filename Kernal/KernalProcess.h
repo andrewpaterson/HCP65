@@ -104,5 +104,10 @@ class CFatFile;
 uint16		KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength);
 const char*	KernalProcessPath(void);
 
+//A placed object (an executable, a coprocessor program) read into kernal memory at puiBase, each section at puiBase plus
+//its address, its bss cleared; every section must end at or below uiLimit.  KERNAL_PROCESS_NONE, _NOT_FOUND, _BAD_FILE
+//or _BAD_ADDRESS.  The Coprocessor Board's driver's.
+uint16		KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit);
+
 
 #endif // __KERNAL_PROCESS_H__

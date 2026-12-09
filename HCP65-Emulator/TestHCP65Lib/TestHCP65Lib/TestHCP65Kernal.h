@@ -48,8 +48,8 @@
 #define TEST_HCP65_COPROC_HOST			"Programs" _FS_ "CoprocHost" _FS_ "CoprocHost.vcxproj"
 #define TEST_HCP65_COPROC_HOST_PATH		"\\coprochost.exe"
 #define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
-#define TEST_HCP65_COPROC_IMAGE			TEST_HCP65_OUTPUT _FS_ "coproc.bin"			//coproc.cop flattened (CHCP65CoprocessorBuilder::GetFlat).
-#define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.bin"
+#define TEST_HCP65_COPROC_IMAGE			TEST_HCP65_OUTPUT _FS_ "coproc.cop"			//CHCP65CoprocessorBuilder::Write's.
+#define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.cop"
 #define TEST_HCP65_COPROC_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "CoprocessorBoard" _FS_ "HCP65CoprocessorBoard.vcxproj"
 #define TEST_HCP65_COPROC_DRIVER_PATH	"\\OS\\Drivers\\COPROC.DRV"
 #define TEST_HCP65_PS2_CARD_IMAGE	TEST_HCP65_OUTPUT _FS_ "PS2Card.img"	//PS2Card.hcp65card's image.

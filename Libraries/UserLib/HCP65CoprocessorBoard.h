@@ -17,11 +17,19 @@
 //KernalDeviceRead and KernalDeviceWrite: the offset is a coprocessor address, 0 to COPROCESSOR_MEMORY_SIZE - 1.  A
 //running coprocessor's memory is its own, so they refuse (KERNAL_DEVICE_BAD_ARGUMENT) unless it is stopped or reset.
 
-//KernalDeviceControl codes.  The value is unused.
+//KernalDeviceControl codes.  The value is unused but by LOAD's.
 #define COPROCESSOR_BOARD_RESET			0	//Stopped, held in reset, its memory the driver's: ready to be loaded.
 #define COPROCESSOR_BOARD_RUN			1	//Its memory given back, then out of reset (from its reset vector) or going on.
 #define COPROCESSOR_BOARD_STOP			2	//Its clock stopped, then its memory the driver's: read and write it, then Run.
 #define COPROCESSOR_BOARD_STATE			3	//The result is COPROCESSOR_STATE_*.
+#define COPROCESSOR_BOARD_LOAD			4	//The value is a path's address: the coprocessor is reset and the coprocessor
+											//program there (a .cop, CoprocessorPlan.txt C5) is loaded into its memory,
+											//its bss cleared.  The result is its job block's address (the header's
+											//uiJob).  KERNAL_DEVICE_NOT_FOUND if there is no such file,
+											//KERNAL_DEVICE_BAD_ARGUMENT if it isn't a coprocessor program (no header, or
+											//a section outside the coprocessor's memory), KERNAL_DEVICE_FAILED if it
+											//can't be read.  Run it next.
+#define COPROCESSOR_BOARD_PATH_LENGTH	128			//LOAD's path, with its 0.
 
 #define COPROCESSOR_STATE_RUNNING		0x01
 #define COPROCESSOR_STATE_RESET			0x02	//Held in reset.
@@ -100,6 +108,52 @@ struct SCoprocJobHeader
 #define COPROCESSOR_JOB_EXITED			0xFFFE	//uiError: the program ended (main returned, exit, abort, assert); the
 												//program header's uiCode is its result.
 #define COPROCESSOR_JOB_TRAPPED			0xFFFF	//uiError: it took an interrupt it has no handler for (uiCode says which).
+
+
+//CCoprocessor's results beyond KernalDevice*'s (KERNAL_DEVICE_*, HCP65User.h).
+#define COPROCESSOR_WRONG_PROGRAM		0x80	//Load: the job block's ID, version or size aren't the ones asked for.
+#define COPROCESSOR_NOT_STARTED			0x81	//Load: it didn't tell it was ready (it exited or trapped starting).
+#define COPROCESSOR_JOB_FAILED_RESULT	0x82	//Finish: the job failed; GetError says why.
+
+
+//A coprocessor program run from a host program (UserLib/UserCoprocessor.cpp, over COPROC.DRV's device calls): Open a
+//coprocessor, Load a .cop onto it (it is started and runs to its job loop, and its job block is checked against the
+//shared header's ID, version and size), then for each job Write its inputs into the job block (GetJob is its address
+//in the coprocessor's memory), Start(command), Finish(ticks) and Read the results.  The coprocessor is stopped between
+//jobs, so its memory is the host's to read and write.  Close resets it.
+class CCoprocessor
+{
+protected:
+	uint16	muiHandle;
+	uint32	muiJob;
+	uint16	muiError;
+	bool	mbOpen;
+
+public:
+	void	Init(void);
+	void	Kill(void);
+
+	uint16	Open(uint16 uiBoard, uint16 uiCoprocessor);
+	uint16	Close(void);
+	uint16	Load(const char* szPath, uint32 uiID, uint16 uiVersion, uint32 uiSize, uint16 uiTicks);
+
+	uint16	Write(uint32 uiAddress, const void* pvSource, uint32 uiLength);
+	uint16	Read(uint32 uiAddress, void* pvDest, uint32 uiLength);
+	uint16	WriteJob(uint32 uiOffset, const void* pvSource, uint32 uiLength);
+	uint16	ReadJob(uint32 uiOffset, void* pvDest, uint32 uiLength);
+	uint16	Start(uint16 uiCommand);
+	uint16	Finish(uint16 uiTicks);
+
+	uint16	Run(void);
+	uint16	Stop(void);
+	uint16	Wait(uint16 uiTicks);
+	uint16	State(uint16* puiState);
+	uint16	Header(SCoprocessorHeader* psHeader);
+
+	uint32	GetJob(void);
+	uint16	GetError(void);
+	uint16	GetHandle(void);
+};
 
 
 #endif // __HCP65_COPROCESSOR_BOARD_H__

@@ -8,6 +8,7 @@
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserDevices.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCoprocessor.cpp" />
     <ClCompile Include="CoprocHost.cpp" />
   </ItemGroup>
 </Project>
