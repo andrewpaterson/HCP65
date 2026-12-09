@@ -240,7 +240,7 @@ the W65C816's only; the 65C64 refuses them ([Extensions](extensions.md#packed-bc
 | `R816_CopyBytes` | pushed: `d`, `s`, `n` | none | an object's copy of over 64 bytes (8 preferring size) |
 
 An object's bytes are copied (an assignment, a trivial copy constructor, an object passed or
-returned by value) as a constant `memcpy`'s are: up to 64 bytes, 8 where the build prefers size,
+returned by value) as a constant [`memcpy`]'s are: up to 64 bytes, 8 where the build prefers size,
 by loads and stores in place (a 2 byte load and store at a time on the W65C816), and past that by
 a call ([Extensions](extensions.md#__builtin_memcpy-and-memcpy-copied-in-place)).  The W65C816
 calls `R816_CopyBytes`, not [`memcpy`], which changes its own code: an interrupt handler may copy
