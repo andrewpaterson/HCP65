@@ -59,6 +59,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_TEMPLATE_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Templates" _FS_ "Coprocessor" _FS_ "Squares" _FS_ "Squares.vcxproj"
 #define TEST_HCP65_COPROC_TEMPLATE_IMAGE	TestKernalOutput("squares.cop")
 #define TEST_HCP65_COPROC_TEMPLATE_PATH		"\\squares.cop"
+#define TEST_HCP65_COPROC_DEBUG_CARD_IMAGE	TestKernalOutput("CoprocDebugCard.img")	//TestHCP65KernalCoprocessorDebug's.
 #define TEST_HCP65_COPROC_KERNAL_CARD_IMAGE	TestKernalOutput("CoprocKernalCard.img")	//TestHCP65KernalCoprocessorKernal's.
 #define TEST_HCP65_COPROC_KERNAL_HOST		"Programs" _FS_ "CoprocKernal" _FS_ "CoprocKernalHost.vcxproj"
 #define TEST_HCP65_COPROC_KERNAL_HOST_PATH	"\\coprockernal.exe"
@@ -541,6 +542,7 @@ bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, b
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal);
+void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

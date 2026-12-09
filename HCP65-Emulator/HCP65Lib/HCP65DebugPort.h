@@ -30,6 +30,17 @@ struct SHCP65DebugDriver
 typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
 
 
+//The program a coprocessor was given: the Coprocessor Board's slot, the coprocessor's unit on it and its file, empty
+//when it was reset or closed.
+struct SHCP65DebugCoprocessor
+{
+	uint8	uiSlot;
+	uint8	uiUnit;
+	char	szName[DEBUG_MODULE_NAME_SIZE];
+};
+typedef CArrayTemplate<SHCP65DebugCoprocessor>	CArrayHCP65DebugCoprocessors;
+
+
 //What the kernal tells the emulator with WDM (DebugLib/HCP65DebugMessage.h): each process it starts and ends (its ID, its
 //program's file and its exit code) for a debugger to follow, and each main memory bank it gives a process (for the
 //emulator's fill mode, CHCP65::SetMemoryFill).  It isn't a board: the CHCP65 has one (GetDebugPort) and gives it the
@@ -42,7 +53,10 @@ typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
 //ended and none is left running (the start up program, and all it ran, are done) it has finished (HasFinished), until
 //one starts again; an emulator closes then if it was told to (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).  It keeps
 //the process ID the kernal's copier runs as (HCP65_DEBUG_COPIER, until the next reset), which isn't a process: the
-//HCP65 gives it no breakpoints or data watches, and the debug target steps through it whole (IsCopier).
+//HCP65 gives it no breakpoints or data watches, and the debug target steps through it whole (IsCopier).  It keeps the
+//program each coprocessor was given (HCP65_DEBUG_COPROCESSOR, from COPROC.DRV) until it is reset or closed, or the
+//HCP65 is; while watched each is an event (TakeCoprocessorEvent), a program given stopping the Run before it runs,
+//and a reset is one for each coprocessor that had a program.
 class CHCP65DebugPort
 {
 protected:
@@ -53,6 +67,8 @@ protected:
 	CQueueHCP65DebugPortEvents	masEvents;
 	CArrayHCP65DebugDrivers		masDrivers;
 	CQueueTemplate<SHCP65DebugDriver>	masDriverEvents;
+	CArrayHCP65DebugCoprocessors		masCoprocessors;	//Those with a program, and its file.
+	CQueueTemplate<SHCP65DebugCoprocessor>	masCoprocessorEvents;
 	bool						mbDriversCleared;
 	bool						mbBreak;			//A process failed a check: muiBreakProcess, at its call muiBreakAddress.
 	uint8						muiBreakProcess;
@@ -79,10 +95,15 @@ public:
 	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
 	bool				HasFinished(int* piExitCode) const;
 	bool				IsCopier(uint8 uiProcess) const;
+	size				NumCoprocessors(void) const;
+	SHCP65DebugCoprocessor*	GetCoprocessor(size uiIndex);
+	bool				TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest);
 
 protected:
 	void				TellProcess(SHCP65DebugMessage* psMessage);
 	void				TellDriver(SHCP65DebugMessage* psMessage);
+	void				TellCoprocessor(SHCP65DebugMessage* psMessage);
+	void				ClearCoprocessors(void);
 };
 
 

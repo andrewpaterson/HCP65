@@ -1,6 +1,7 @@
 #include <string.h>
 #include "KernalProcess.h"
 #include "KernalSystemCalls.h"
+#include "KernalDebug.h"
 #include "UserLib/HCP65User.h"
 #include "CoprocessorBoard.h"
 
@@ -27,6 +28,7 @@ uint16 CKernalCoprocessorBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	{
 		mauiTouched[i] = 0;
 		mauiMapped[i] = 0;
+		mauiLoaded[i] = 0;
 	}
 
 	muiRegister = mpuiRegisters[COPROCESSOR_BOARD_REGISTER];
@@ -242,7 +244,7 @@ bool CKernalCoprocessorBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 //////////////////////////////////////////////////////////////////////////
 //
 // Stopped, its memory the driver's, then held in reset; no touch is left
-// over.
+// over.  If it had a program the debug port is told it has none.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
@@ -251,6 +253,11 @@ void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
 	WriteFlags((uint8)(muiFlags & ~(1 << uiUnit)));
 	mpuiRegisters[COPROCESSOR_BOARD_CLEAR + uiUnit] = 0;
 	mauiTouched[uiUnit] = 0;
+	if (mauiLoaded[uiUnit])
+	{
+		mauiLoaded[uiUnit] = 0;
+		KernalDebugCoprocessor(muiSlot, uiUnit, "");
+	}
 }
 
 
@@ -262,7 +269,9 @@ void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
 // kernal (KernalLoadPlacedObject).  Its header must be there, loaded
 // (the header's place is cleared first, so an earlier program's doesn't
 // count).  A program that uses the maths tables gets the kernal's copied
-// to COPROCESSOR_TABLES_ADDRESS (KernalCopyMathTables).  The job block's address in *puiJob.
+// to COPROCESSOR_TABLES_ADDRESS (KernalCopyMathTables).  The debug port is
+// told which program it has, before it runs.  The job block's address in
+// *puiJob.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJob)
@@ -313,6 +322,8 @@ uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJo
 		return KERNAL_DRIVER_FAILED;
 	}
 	*puiJob = psHeader->uiJob;
+	mauiLoaded[uiUnit] = 1;
+	KernalDebugCoprocessor(muiSlot, uiUnit, szPath);
 	return KERNAL_DRIVER_SUCCESS;
 }
 

@@ -32,7 +32,8 @@
 //mirrors not folded.  The physical watch space comes after them.  A run stops at any coprocessor's breakpoint
 //(CHCP65CoprocessorBoard::IsHit); stepping a coprocessor runs the computer a CPU instruction at a time until it has run
 //one of its own (CHCP65CoprocessorBoard::SetStepping), or HCP65_DEBUG_COPROCESSOR_STEPS of them if it doesn't run.
-//Data breakpoints and profiling are the main processor's only.
+//Data breakpoints and profiling are the main processor's only.  What each runs is what COPROC.DRV told the debug port
+//(CHCP65DebugPort::TakeCoprocessorEvent).
 class CHCP65DebugTarget : public CDebugTarget
 {
 protected:
@@ -102,6 +103,9 @@ public:
 	bool			SelectProcessor(size uiProcessor) override;
 	size			GetSelectedProcessor(void) const override;
 	size			GetStoppedProcessor(void) const override;
+	bool			GetProgram(size uiProcessor, SDebugProcessorProgram* psDest) override;
+	bool			TakeProgramEvent(SDebugProcessorProgram* psDest) override;
+	bool			FindSlotProcessor(uint8 uiSlot, uint8 uiUnit, size* puiProcessor) const;
 	size			NumCoprocessors(void) const;
 	bool			FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit) const;
 	size			GetPhysicalSpace(void) const;

@@ -18,6 +18,7 @@ protected:
 	uint8			muiFlags;		//What was written to Flags and Register.
 	uint8			muiRegister;
 	uint32			mauiMapped[COPROCESSOR_BOARD_UNITS];	//Where Map put each in its process, 0 if it isn't mapped.
+	uint8			mauiLoaded[COPROCESSOR_BOARD_UNITS];	//Each was given a program the debug port was told of (KernalDebugCoprocessor).
 	volatile uint8	mauiTouched[COPROCESSOR_BOARD_UNITS];	//Coprocessor n touched COPROCESSOR_TOUCH_ADDRESS since it was run or waited for: a byte
 														//each, so the interrupt and the calls each only store.
 

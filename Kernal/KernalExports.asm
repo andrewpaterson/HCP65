@@ -184,6 +184,11 @@ _gauiKernalExports:
 		.long _KernalCopyMathTables__FPh
 		.long Export_KernalCopyMathTables__FPh_ax
 		.long _KernalCopyMathTables__FPh.ax
+		; The program a coprocessor was given, told to a debugger, for the Coprocessor Board's driver (KernalDebug.h).
+		.long Export_KernalDebugCoprocessor__FjjPKc
+		.long _KernalDebugCoprocessor__FjjPKc
+		.long Export_KernalDebugCoprocessor__FjjPKc_ax
+		.long _KernalDebugCoprocessor__FjjPKc.ax
 		; A coprocessor's memory mapped into its process and out again, for the Coprocessor Board's driver (KernalProcess.h).
 		.long Export_KernalMapDeviceBanks__FhhjPm
 		.long _KernalMapDeviceBanks__FhhjPm
@@ -380,6 +385,10 @@ Export_KernalCopyMathTables__FPh:
 		.byte "_KernalCopyMathTables__FPh", 0
 Export_KernalCopyMathTables__FPh_ax:
 		.byte "_KernalCopyMathTables__FPh.ax", 0
+Export_KernalDebugCoprocessor__FjjPKc:
+		.byte "_KernalDebugCoprocessor__FjjPKc", 0
+Export_KernalDebugCoprocessor__FjjPKc_ax:
+		.byte "_KernalDebugCoprocessor__FjjPKc.ax", 0
 Export_KernalMapDeviceBanks__FhhjPm:
 		.byte "_KernalMapDeviceBanks__FhhjPm", 0
 Export_KernalMapDeviceBanks__FhhjPm_axy:

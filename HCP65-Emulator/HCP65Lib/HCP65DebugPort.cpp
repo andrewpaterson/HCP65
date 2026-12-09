@@ -22,6 +22,8 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	masEvents.Init();
 	masDrivers.Init();
 	masDriverEvents.Init();
+	masCoprocessors.Init();
+	masCoprocessorEvents.Init();
 	mbDriversCleared = false;
 	mbBreak = false;
 	muiBreakProcess = 0;
@@ -38,6 +40,8 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugPort::Kill(void)
 {
+	masCoprocessorEvents.Kill();
+	masCoprocessors.Kill();
 	masDriverEvents.Kill();
 	masDrivers.Kill();
 	masEvents.Kill();
@@ -59,6 +63,7 @@ void CHCP65DebugPort::Reset(void)
 	}
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
+	ClearCoprocessors();
 	mbFinished = false;
 	muiCopierProcess = 0;
 }
@@ -85,6 +90,9 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_DRIVER:
 		TellDriver(psMessage);
+		break;
+	case HCP65_DEBUG_COPROCESSOR:
+		TellCoprocessor(psMessage);
 		break;
 	case HCP65_DEBUG_COPIER:
 		muiCopierProcess = psMessage->uiValue;
@@ -209,6 +217,7 @@ void CHCP65DebugPort::Watch(bool bWatch)
 	mbBreak = false;
 	masEvents.ReInit();
 	masDriverEvents.ReInit();
+	masCoprocessorEvents.ReInit();
 }
 
 
@@ -357,4 +366,88 @@ bool CHCP65DebugPort::HasFinished(int* piExitCode) const
 bool CHCP65DebugPort::IsCopier(uint8 uiProcess) const
 {
 	return (muiCopierProcess != 0) && (uiProcess == muiCopierProcess);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor was given a program, or reset or closed (an empty name).
+// Its program replaces the one it had.  While watched it is an event,
+// and a program given stops the Run before it runs, so a debugger can
+// give it its breakpoints first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugPort::TellCoprocessor(SHCP65DebugMessage* psMessage)
+{
+	SHCP65DebugCoprocessor	sCoprocessor;
+	SHCP65DebugCoprocessor*	psCoprocessor;
+	size					i;
+
+	memset(&sCoprocessor, 0, sizeof(sCoprocessor));
+	sCoprocessor.uiSlot = psMessage->uiValue;
+	sCoprocessor.uiUnit = (uint8)psMessage->uiAddress;
+	memcpy(sCoprocessor.szName, psMessage->szName, DEBUG_MODULE_NAME_SIZE);
+	sCoprocessor.szName[DEBUG_MODULE_NAME_SIZE - 1] = '\0';
+	for (i = 0; i < masCoprocessors.NumElements(); i++)
+	{
+		psCoprocessor = masCoprocessors.Get(i);
+		if ((psCoprocessor->uiSlot == sCoprocessor.uiSlot) && (psCoprocessor->uiUnit == sCoprocessor.uiUnit))
+		{
+			masCoprocessors.RemoveAt(i);
+			break;
+		}
+	}
+	if (sCoprocessor.szName[0] != '\0')
+	{
+		masCoprocessors.Add(&sCoprocessor);
+	}
+	if (mbWatching)
+	{
+		masCoprocessorEvents.Push(&sCoprocessor);
+		if (sCoprocessor.szName[0] != '\0')
+		{
+			mpcHCP65->StopRun();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65 was reset: no coprocessor runs a program.  While watched each
+// that had one is an event.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugPort::ClearCoprocessors(void)
+{
+	SHCP65DebugCoprocessor*	psCoprocessor;
+	size					i;
+
+	masCoprocessorEvents.ReInit();
+	for (i = 0; mbWatching && (i < masCoprocessors.NumElements()); i++)
+	{
+		psCoprocessor = masCoprocessors.Get(i);
+		psCoprocessor->szName[0] = '\0';
+		masCoprocessorEvents.Push(psCoprocessor);
+	}
+	masCoprocessors.ReInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugPort::NumCoprocessors(void) const							{ return masCoprocessors.NumElements(); }
+SHCP65DebugCoprocessor* CHCP65DebugPort::GetCoprocessor(size uiIndex)	{ return masCoprocessors.SafeGet(uiIndex); }
+
+
+bool CHCP65DebugPort::TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest)
+{
+	if (masCoprocessorEvents.NumElements() == 0)
+	{
+		return false;
+	}
+	masCoprocessorEvents.Pop(psDest);
+	return true;
 }

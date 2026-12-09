@@ -4527,6 +4527,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "UART", TestHCP65KernalUART },
 	{ "VIA", TestHCP65KernalVIA },
 	{ "Coprocessor", TestHCP65KernalCoprocessors },
+	{ "CoprocDebug", TestHCP65KernalCoprocessorDebug },
 	{ "PS2", TestHCP65KernalPS2 },
 	{ "Shell", TestHCP65KernalShell },
 	{ "Console", TestHCP65KernalConsole },

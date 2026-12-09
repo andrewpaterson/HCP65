@@ -928,3 +928,93 @@ size CHCP65DebugTarget::PokeCoprocessor(size uiProcessor, uint32 uiAddress, void
 	}
 	return uiSize;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The processor of coprocessor uiUnit of the Coprocessor Board in slot
+// uiSlot.  False if there isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::FindSlotProcessor(uint8 uiSlot, uint8 uiUnit, size* puiProcessor) const
+{
+	CHCP65Device*			pcDevice;
+	CHCP65CoprocessorBoard*	pcBoard;
+	size					uiFirst;
+	int						i;
+
+	uiFirst = 1;
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		pcBoard = pcDevice ? pcDevice->AsCoprocessorBoard() : NULL;
+		if (pcBoard)
+		{
+			if (i == (int)uiSlot)
+			{
+				if ((int)uiUnit >= pcBoard->NumFitted())
+				{
+					return false;
+				}
+				*puiProcessor = uiFirst + uiUnit;
+				return true;
+			}
+			uiFirst += (size)pcBoard->NumFitted();
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The program a coprocessor was given, as COPROC.DRV told the debug port.
+// False for the CPU, or a coprocessor running none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::GetProgram(size uiProcessor, SDebugProcessorProgram* psDest)
+{
+	CHCP65DebugPort*		pcPort;
+	SHCP65DebugCoprocessor*	psCoprocessor;
+	size					uiFound;
+	size					i;
+
+	pcPort = mpcHCP65->GetDebugPort();
+	for (i = 0; i < pcPort->NumCoprocessors(); i++)
+	{
+		psCoprocessor = pcPort->GetCoprocessor(i);
+		if (FindSlotProcessor(psCoprocessor->uiSlot, psCoprocessor->uiUnit, &uiFound) && (uiFound == uiProcessor))
+		{
+			memset(psDest, 0, sizeof(SDebugProcessorProgram));
+			psDest->uiProcessor = (uint32)uiProcessor;
+			memcpy(psDest->szName, psCoprocessor->szName, DEBUG_MODULE_NAME_SIZE);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next program given (or a coprocessor reset: an empty name).  One
+// for a coprocessor the machine doesn't have is passed over.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::TakeProgramEvent(SDebugProcessorProgram* psDest)
+{
+	SHCP65DebugCoprocessor	sCoprocessor;
+	size					uiProcessor;
+
+	while (mpcHCP65->GetDebugPort()->TakeCoprocessorEvent(&sCoprocessor))
+	{
+		if (FindSlotProcessor(sCoprocessor.uiSlot, sCoprocessor.uiUnit, &uiProcessor))
+		{
+			memset(psDest, 0, sizeof(SDebugProcessorProgram));
+			psDest->uiProcessor = (uint32)uiProcessor;
+			memcpy(psDest->szName, sCoprocessor.szName, DEBUG_MODULE_NAME_SIZE);
+			return true;
+		}
+	}
+	return false;
+}

@@ -7,6 +7,10 @@
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
+#include "HCP65Lib/HCP65DebugTarget.h"
+#include "ThreadLib/SharedMemoryChannel.h"
+#include "EmulatorDebugLib/DebugServer.h"
+#include "EmulatorDebugLib/DebugClient.h"
 #include "TestLib/Assert.h"
 #include "HCP65CoprocessorBuilder.h"
 #include "HCP65ExeBuilder.h"
@@ -100,8 +104,9 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 //////////////////////////////////////////////////////////////////////////
 //
 // szCard in the SD Card Board's volume socket, in place of the card the
-// machine's description names (another test's: the template's test
-// shares Machines/Coprocessor.xml with TestHCP65KernalCoprocessor).
+// machine's description names (another test's: the template's and the
+// debug test's share Machines/Coprocessor.xml with
+// TestHCP65KernalCoprocessor).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalInsertCard(CHCP65SDCard* pcSDCard, const char* szCard)
@@ -279,3 +284,172 @@ void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal)
 	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_KERNAL_CARD_IMAGE, TEST_HCP65_COPROC_KERNAL_HOST_PATH, TEST_HCP65_COPROC_KERNAL_HOST, TEST_HCP65_COPROC_KERNAL_MACHINE, 2, NULL, NULL, NULL, TEST_HCP65_COPROC_KERNAL_DRIVER, TEST_HCP65_VIA_DRIVER_PATH, TEST_HCP65_COPROC_KERNAL_VIA_SOCKET);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ticks the server and polls the client until it has stopped once more,
+// going on past the stops for a process started or a driver loaded (not
+// a program given a coprocessor).  False if it didn't stop.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalCoprocessorDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
+{
+	size	uiStops;
+	int		i;
+
+	uiStops = pcClient->NumStops() + 1;
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		pcServer->Tick(TEST_UART_RUN_CYCLES);
+		pcClient->Poll(1);
+		if (pcClient->NumStops() < uiStops)
+		{
+			continue;
+		}
+		if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module))
+		{
+			return true;
+		}
+		uiStops = pcClient->NumStops() + 1;
+		pcClient->Continue();
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor program debugged (CoprocessorPlan.txt D3 and D6): the
+// template's host, through a debug server as the IDE runs it, on the
+// two coprocessor machine.  The welcome lists the coprocessors.  When
+// COPROC.DRV loads squares.cop on coprocessor 0 the run stops
+// (DS_Program), with its file told; a breakpoint at its main, in its
+// space, stops the computer there as coprocessor 0's stop, its registers
+// its own; a step of it stops one instruction on, as its; the run goes
+// on to the host's end, its squares right, and closing the unit tells
+// that it runs nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal)
+{
+	CHCP65						cHCP65;
+	CTestMainboard				cMainboard;
+	CHCP65CoprocessorBoard*		pcBoard;
+	CHCP65SDCard*				pcSDCard;
+	CHCP65DebugTarget			cTarget;
+	CSharedMemoryChannel		cServerChannel;
+	CSharedMemoryChannel		cClientChannel;
+	CDebugServer				cServer;
+	CDebugClient				cClient;
+	CHCP65CoprocessorBuilder	cBuilder;
+	STestKernalStatus			sStatus;
+	int64						iMain;
+	uint32						uiSpace;
+	uint32						uiStatus;
+	size						uiChanges;
+	int							i;
+
+	cBuilder.Init();
+	AssertTrue(cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_HCP65_COPROC_TEMPLATE_PROGRAM));
+	iMain = 0;
+	AssertTrue(cBuilder.GetSymbol("_main", &iMain));
+	cBuilder.Kill();
+	if (!TestKernalPutCoprocessorFiles(TEST_HCP65_COPROC_DEBUG_CARD_IMAGE, TEST_HCP65_COPROC_TEMPLATE_HOST_PATH, TEST_HCP65_COPROC_TEMPLATE_HOST, TEST_HCP65_COPROC_TEMPLATE_PROGRAM, TEST_HCP65_COPROC_TEMPLATE_IMAGE, TEST_HCP65_COPROC_TEMPLATE_PATH, NULL, NULL) || (iMain == 0))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_COPROC_DEBUG_CARD_IMAGE, TEST_HCP65_COPROC_TEMPLATE_HOST_PATH, 0, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_COPROC_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalInsertCard(pcSDCard, TEST_HCP65_COPROC_DEBUG_CARD_IMAGE);
+	pcBoard = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_COPROC_SOCKET, HCP65_COPROCESSOR_BOARD_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+	cTarget.Init(&cHCP65);
+	cServerChannel.Init();
+	cClientChannel.Init();
+	AssertTrue(cServerChannel.Create("TestHCP65KernalCoprocDebug"));
+	AssertTrue(cClientChannel.Connect("TestHCP65KernalCoprocDebug"));
+	cServer.Init(&cServerChannel, &cTarget);
+	cClient.Init(&cClientChannel);
+	AssertTrue(cClient.Hello());
+	AssertTrue(TestKernalCoprocessorDebugWait(&cServer, &cClient));
+	AssertInt(DS_Start, cClient.GetStopReason());
+
+	//The welcome: the CPU and the two coprocessors, each its own space; neither runs a program yet.
+	AssertTrue(cClient.HasProcessors());
+	AssertSize(3, cClient.NumProcessors());
+	AssertString("Coprocessor 0", cClient.GetProcessorTitle(1));
+	AssertString("Coprocessor 1", cClient.GetProcessorTitle(2));
+	uiSpace = cClient.GetProcessorSpace(1);
+	AssertInt(3, uiSpace);
+	AssertString("", cClient.GetProgram(1));
+
+	//squares.cop loaded on coprocessor 0: the run stops before it runs, told which program.
+	uiChanges = cClient.NumProgramChanges();
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalCoprocessorDebugWait(&cServer, &cClient));
+	AssertInt(DS_Program, cClient.GetStopReason());
+	AssertInt(DEBUG_PROCESSOR_MAIN, cClient.GetStopProcessor());
+	AssertString(TEST_HCP65_COPROC_TEMPLATE_PATH, cClient.GetProgram(1));
+	AssertString("", cClient.GetProgram(2));
+	AssertTrue(cClient.NumProgramChanges() > uiChanges);
+	AssertFalse(pcBoard->IsRunning(0));
+
+	//A breakpoint at its main, in its space: the computer stops there, as its stop.
+	AssertTrue(cClient.AddBreakpoint((uint32)iMain, true, uiSpace));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalCoprocessorDebugWait(&cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertInt(1, cClient.GetStopProcessor());
+	AssertIntHex((uint32)iMain, cClient.GetStopAddress());
+	AssertInt(1, cClient.GetRegistersProcessor());
+	AssertIntHex((uint32)iMain & 0xFFFF, (uint32)cClient.GetRegisterValue(DW65C816R_PC));
+	AssertIntHex((uint32)iMain, pcBoard->GetMPU(0)->GetProgramAddress());
+
+	//A step of it: one of its instructions on, as its stop.
+	AssertTrue(cClient.RemoveBreakpoint((uint32)iMain, uiSpace));
+	AssertTrue(cClient.Step(1, 1));
+	AssertTrue(TestKernalCoprocessorDebugWait(&cServer, &cClient));
+	AssertInt(DS_Step, cClient.GetStopReason());
+	AssertInt(1, cClient.GetStopProcessor());
+	AssertTrue(cClient.GetStopAddress() != (uint32)iMain);
+	AssertIntHex(pcBoard->GetMPU(0)->GetProgramAddress(), cClient.GetStopAddress());
+
+	//On to the end: the host's squares right, and the unit closed runs nothing.
+	AssertTrue(cClient.Continue());
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		cServer.Tick(TEST_UART_RUN_CYCLES);
+		cClient.Poll(1);
+		if (cClient.IsStopped())
+		{
+			cClient.Continue();
+		}
+		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	cClient.Poll(1);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertString("", cClient.GetProgram(1));
+
+	cClient.Kill();
+	cServer.Kill();
+	cClientChannel.Kill();
+	cServerChannel.Kill();
+	cTarget.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}

@@ -103,6 +103,25 @@ void KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Coprocessor uiUnit of the Coprocessor Board in uiSlot was given the
+// program szPath (loaded, not run yet), or with "" was reset or closed:
+// a debugger binds the program's breakpoints in its space before it runs
+// (CoprocessorPlan.txt D3).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugCoprocessor(uint16 uiSlot, uint16 uiUnit, const char* szPath)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_COPROCESSOR;
+	gsKernalDebugMessage.uiValue = (uint8)uiSlot;
+	gsKernalDebugMessage.uiAddress = uiUnit;
+	gsKernalDebugMessage.uiSize = 0;
+	KernalDebugSetName(szPath);
+	KernalDebugTell(&gsKernalDebugMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // uiProcess failed a check: its break call is at uiAddress (its own
 // address).  True if a debugger watches (the emulator answers in the
 // message); a real HCP65 leaves the answer false.

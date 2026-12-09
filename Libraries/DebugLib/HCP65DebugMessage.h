@@ -23,6 +23,9 @@
 											//uiValue, inside kernal calls: it isn't a process, and a debugger neither
 											//stops in it nor steps through it an instruction at a time.
 
+#define HCP65_DEBUG_COPROCESSOR		7		//Coprocessor uiAddress of the Coprocessor Board in slot uiValue was given the
+											//program szName (its file), loaded and not run yet; szName empty: it was
+											//reset or closed and runs nothing.
 #define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
@@ -30,7 +33,7 @@
 
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_COPIER.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_COPROCESSOR.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;
