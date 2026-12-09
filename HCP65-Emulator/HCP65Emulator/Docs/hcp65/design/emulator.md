@@ -29,7 +29,8 @@ window.  Each platform has a small `main` that makes the native factories and ca
 
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
 description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
-Boards, for a program that needs the memory), `--card` (an image for the first SD Card Board's socket 0),
+Boards, for a program that needs the memory, and `Machines/Coprocessor.xml`, with a Coprocessor Board of two
+coprocessors, for a coprocessor program and its host), `--card` (an image for the first SD Card Board's socket 0),
 `--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  The windows are drawn
 with Vulkan and presented through a swapchain ([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11
 on Linux) if there's no device that can; `--gdi`, read before the app is made, chooses GDI.  It loads the boot

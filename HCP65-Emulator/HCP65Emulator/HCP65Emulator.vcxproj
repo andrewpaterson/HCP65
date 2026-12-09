@@ -272,6 +272,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Machines\AnyMainboard.xml" />
+    <None Include="Machines\Coprocessor.xml" />
     <None Include="Machines\Large.xml" />
     <None Include="Machines\LCD.xml" />
     <None Include="Machines\SmallMainboard.xml" />

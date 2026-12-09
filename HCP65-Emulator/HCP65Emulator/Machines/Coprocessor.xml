@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Coprocessor machine, for coprocessor programs (the Coprocessor Board's, HCP65/Templates/Coprocessor): the -->
+<!-- Small Mainboard with the SD Card Board, the UART Board, a Memory Board and a Coprocessor Board with two -->
+<!-- coprocessors, which COPROC.DRV drives.  It boots the boot card, which has COPROC.DRV and squares.cop; a run -->
+<!-- configuration gives its own card with --card (HCP65-IDE's debug-coprocessor check).  Files are relative to this -->
+<!-- one. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="0" File="../../TestHCP65Lib/TestHCP65Lib/Output/BootCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Coprocessor Board" Coprocessors="2"/>
+	</Processor>
+</Mainboard>
