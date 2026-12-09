@@ -5,7 +5,7 @@ Waiting on the user: Q14 and Q15 were built on Claude's choice and are open to t
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A, C1-C7, B1-B9, the first milestone, D1 and D2 (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C7, B1-B9, the first milestone and part D (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -347,6 +347,35 @@ up only at a run's end unless their interrupt was on, so a breakpoint was reache
 while a running one has a breakpoint enabled it now catches up every HCP65_COPROCESSOR_QUANTUM.  Physical memory's
 watch space moved after the coprocessors' (CHCP65DebugTarget::GetPhysicalSpace).  The kernal test (CoprocDebug) is
 D3's, which gives it its load events.
+
+Built 2026-12-10: D3.  HCP65 89bee43: KernalDebugCoprocessor (a kernal export, HCP65_DEBUG_COPROCESSOR: slot, unit,
+file), told by COPROC.DRV after a LOAD and when a unit that had a program is reset or closed; the debug port keeps
+each coprocessor's program, queues the changes while watched and stops the run before a loaded program runs;
+CHCP65DebugTarget's GetProgram and TakeProgramEvent.  TestHCP65KernalCoprocessorDebug (CoprocDebug) runs on the
+template, not the matrix machine (D6): the welcome, DS_Program, a breakpoint at squares.cop's main as coprocessor 0's
+stop with its registers, a step, the host's exit.  Found while building: the template's test (C7) booted
+TestHCP65KernalCoprocessor's card, the one Machines/Coprocessor.xml names, so host.exe had never run; each test now
+puts its own card in (24fb36a), and the template's host passes.
+
+D4 needed nothing more than D2: any stop stops the whole machine, and names its processor.
+
+Built 2026-12-10: D5.  HCP65-IDE 25c3b61: coprocessor line tables (AddCoprocessorLineTable), breakpoints in every
+coprocessor running the program, the chosen processor and the Processors window (Debug > Windows > Processors, shown
+once a session has more than one processor, not a toolbar list: Q21's answer had it as a window), script steps
+printprocessors and processor:<n>, and the check debug-coprocessor (Input/DebuggingCoprocessor: the template as a
+workspace, on HCP65Emulator's new Machines/Coprocessor.xml, 41e7986).  Built differently: the protocol went to 13
+(CommonLibraries 4a280d4, fb5a86b): a stop gives every processor's address and registers say whose they are, so any
+processor can be shown, and the stop's space and processes are always the main processor's, so its programs' tables
+rank when it is chosen.  Found while building: the template's Debug configuration compiled as Release (no debug
+records; 8b127a7), and a line step took its ranges from the first table with code there, not the one the stop
+shows, which programs sharing addresses (a coprocessor's and its host's) got wrong.  Q22 (an idle coprocessor's
+steps) is still open: a step of one does nothing.
+
+D6: TestEmulatorDebugLib (TestDebugServerProcessors, 1059/1059), the CoprocDebug kernal test (the Coprocessor kernal
+tests 2660/2660) and the IDE's debug-coprocessor check, as above.
+
+Built 2026-12-10: D7.  debugger.md (the chosen processor, the coprocessor table row), debugging.md (Debugging a
+coprocessor program), coprocessors.md (Debugging) and emulator.md (the Coprocessor machine).
 
 
 Part E: documents

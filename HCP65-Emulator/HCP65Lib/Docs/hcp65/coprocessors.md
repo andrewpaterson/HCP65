@@ -177,6 +177,16 @@ workspace build builds `squares.cop` first ([Solutions](../ide/solutions.md)); p
 the host runs from.  Rename the files, the projects and the job block, and give the job block an ID
 of its own.
 
+## Debugging
+
+Open the host's and the program's solutions in one workspace and debug the host on a machine with a
+Coprocessor Board (the emulator's `Machines/Coprocessor.xml`, with two coprocessors).  A breakpoint
+in the program's source stops the whole machine when a coprocessor running the program reaches it,
+and the IDE's Processors window chooses which processor its windows show
+([Debugging a coprocessor program](../ide/debugging.md#debugging-a-coprocessor-program)).
+The driver tells the emulator each program it loads and each unit it resets
+([`KernalDebugCoprocessor`]); with no debugger connected that costs a `WDM`.
+
 ## Examples
 
 TestHCP65Lib's `Programs` folder has the programs its tests run: `CoprocTest` (a resident matrix
