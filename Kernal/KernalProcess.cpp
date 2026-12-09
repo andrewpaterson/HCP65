@@ -671,6 +671,7 @@ static bool KernalMapRange(uint8 uiProcess, uint32 uiAddress, uint32 uiSize)
 
 static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded);
 static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength);
+static void KernalClearPlaced(uint8* puiDest, uint32 uiLength);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -806,7 +807,7 @@ uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit
 		}
 		if (psSection->uiSize > psSection->uiNumBytes)
 		{
-			memset(puiBase + psSection->uiAt + psSection->uiNumBytes, 0, psSection->uiSize - psSection->uiNumBytes);
+			KernalClearPlaced(puiBase + psSection->uiAt + psSection->uiNumBytes, psSection->uiSize - psSection->uiNumBytes);
 		}
 	}
 	if (bLoaded)
@@ -817,6 +818,26 @@ uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit
 	cObject.Kill();
 	cFile.Close();
 	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes cleared at puiDest, in pieces memset can take (size_t
+// is 16 bits on the W65C816).
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalClearPlaced(uint8* puiDest, uint32 uiLength)
+{
+	uint16	uiPiece;
+
+	while (uiLength > 0)
+	{
+		uiPiece = (uiLength < 0x8000) ? (uint16)uiLength : 0x8000;
+		memset(puiDest, 0, uiPiece);
+		puiDest += uiPiece;
+		uiLength -= uiPiece;
+	}
 }
 
 
