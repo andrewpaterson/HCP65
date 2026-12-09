@@ -806,6 +806,157 @@ static bool ShellUname(uint16 uiWords, char** aszWords)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The number szWord, 0 if it isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ShellNumber(const char* szWord)
+{
+	uint16	uiNumber;
+
+	uiNumber = 0;
+	for (; (*szWord >= '0') && (*szWord <= '9'); szWord++)
+	{
+		uiNumber = (uint16)(uiNumber * 10 + (*szWord - '0'));
+	}
+	return uiNumber;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How a program ended: its exit code if it isn't 0, or why it couldn't
+// run.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteEnded(const char* szPath, uint16 uiResult, uint16 uiExitCode)
+{
+	if (uiResult != KERNAL_RESULT_EXITED)
+	{
+		ShellWritePath(szPath);
+		ShellWrite(" couldn't be run (");
+		ShellWriteNumber(uiResult, 0);
+		ShellWrite(").\n");
+	}
+	else if (uiExitCode == KERNAL_ENDED_EXIT_CODE)
+	{
+		ShellWrite("Ended\n");
+	}
+	else if (uiExitCode != 0)
+	{
+		ShellWrite("Exit code ");
+		ShellWriteNumber(uiExitCode, 0);
+		ShellWriteChar('\n');
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The programs the shell started with & (and those they left behind),
+// running or ended; an ended one's exit code is shown once, and then it
+// is forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellJobs(uint16 uiWords, char** aszWords)
+{
+	SKernalProgramInfo	sInfo;
+	uint8				uiShell;
+	uint8				uiAfter;
+	uint16				uiExitCode;
+
+	uiShell = KernalProgramID();
+	uiAfter = 0;
+	while (KernalNextProgram(uiAfter, &sInfo) == KERNAL_RESULT_SUCCESS)
+	{
+		uiAfter = sInfo.uiProgram;
+		if (sInfo.uiParent != uiShell)
+		{
+			continue;
+		}
+		ShellWriteChar('[');
+		ShellWriteNumber(sInfo.uiProgram, 0);
+		ShellWrite("] ");
+		ShellWritePath(sInfo.szPath);
+		if (sInfo.uiState != KERNAL_PROGRAM_ENDED)
+		{
+			ShellWrite(" running\n");
+		}
+		else if (KernalWaitForProgram(sInfo.uiProgram, 0, &uiExitCode) == KERNAL_RESULT_EXITED)
+		{
+			ShellWrite(" done, exit code ");
+			ShellWriteNumber(uiExitCode, 0);
+			ShellWriteChar('\n');
+		}
+		else
+		{
+			ShellWrite(" done\n");
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Brings a job to the foreground: it gets the console, and the shell
+// waits for it to end.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellFg(uint16 uiWords, char** aszWords)
+{
+	uint8	uiProgram;
+	uint16	uiResult;
+	uint16	uiExitCode;
+
+	if (!ShellNeeds(uiWords, 2, "fg <job>"))
+	{
+		return true;
+	}
+	uiProgram = (uint8)ShellNumber(aszWords[1]);
+	ShellFlush();
+	uiResult = KernalGiveConsole(uiProgram);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("No job ");
+		ShellWrite(aszWords[1]);
+		ShellWriteChar('\n');
+		return true;
+	}
+	uiExitCode = 0;
+	uiResult = KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+	if (uiResult == KERNAL_RESULT_NOT_CHILD)
+	{
+		ShellWrite("It isn't the shell's job.\n");
+		return true;
+	}
+	ShellWriteEnded(aszWords[1], uiResult, uiExitCode);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ends a running program.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellKill(uint16 uiWords, char** aszWords)
+{
+	if (!ShellNeeds(uiWords, 2, "kill <job>"))
+	{
+		return true;
+	}
+	if (KernalEndProgram((uint8)ShellNumber(aszWords[1])) != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("No job ");
+		ShellWrite(aszWords[1]);
+		ShellWriteChar('\n');
+	}
+	return true;
+}
+
+
 static bool ShellExit(uint16 uiWords, char** aszWords)
 {
 	return false;
@@ -828,6 +979,9 @@ static const SShellCommand	gasShellCommands[] =
 	{ "mode",		ShellMode,		"mode [0|1|2]: the console's size, or its video mode" },
 	{ "clear",		ShellClear,		"Clear the screen" },
 	{ "uname",		ShellUname,		"The shell's version" },
+	{ "jobs",		ShellJobs,		"The programs started with &, and how those that ended did" },
+	{ "fg",			ShellFg,		"fg <job>: give a job the console and wait for it" },
+	{ "kill",		ShellKill,		"kill <job>: end a program" },
 	{ "exit",		ShellExit,		"End the shell" },
 	{ NULL,			NULL,			NULL }
 };
@@ -847,7 +1001,8 @@ static bool ShellHelp(uint16 uiWords, char** aszWords)
 		ShellWrite(psCommand->szHelp);
 		ShellWriteChar('\n');
 	}
-	ShellWrite("Anything else is a program to run, with a number for its argument.\n");
+	ShellWrite("Anything else is a program to run, with a number for its argument; & after it runs it in the\n");
+	ShellWrite("background, as a job.\n");
 	return true;
 }
 
@@ -889,7 +1044,8 @@ static bool ShellFindProgram(const char* szName, char* szPath)
 //////////////////////////////////////////////////////////////////////////
 //
 // Runs the program aszWords[0] names, with aszWords[1] as its argument if
-// it is a number, and waits for it to exit.
+// it is a number, and waits for it to exit; with "&" last, starts it in
+// the background as a job and goes on.
 //
 //////////////////////////////////////////////////////////////////////////
 static void ShellRun(uint16 uiWords, char** aszWords)
@@ -898,38 +1054,38 @@ static void ShellRun(uint16 uiWords, char** aszWords)
 	uint16	uiArgument;
 	uint16	uiExitCode;
 	uint16	uiResult;
-	char*	pc;
+	uint8	uiProgram;
+	bool	bBackground;
 
+	bBackground = strcmp(aszWords[uiWords - 1], "&") == 0;
+	if (bBackground)
+	{
+		uiWords--;
+	}
 	if (!ShellFindProgram(aszWords[0], szPath))
 	{
 		ShellWrite(aszWords[0]);
 		ShellWrite(" isn't a command or a program.\n");
 		return;
 	}
-	uiArgument = 0;
-	if (uiWords > 1)
-	{
-		for (pc = aszWords[1]; (*pc >= '0') && (*pc <= '9'); pc++)
-		{
-			uiArgument = (uint16)(uiArgument * 10 + (*pc - '0'));
-		}
-	}
+	uiArgument = (uiWords > 1) ? ShellNumber(aszWords[1]) : 0;
 	uiExitCode = 0;
 	ShellFlush();
+	if (bBackground)
+	{
+		uiResult = KernalStartProgram(szPath, uiArgument, 0, &uiProgram);
+		if (uiResult != KERNAL_RESULT_SUCCESS)
+		{
+			ShellWriteEnded(szPath, uiResult, 0);
+			return;
+		}
+		ShellWriteChar('[');
+		ShellWriteNumber(uiProgram, 0);
+		ShellWrite("]\n");
+		return;
+	}
 	uiResult = KernalExecute(szPath, uiArgument, &uiExitCode);
-	if (uiResult != KERNAL_RESULT_EXITED)
-	{
-		ShellWritePath(szPath);
-		ShellWrite(" couldn't be run (");
-		ShellWriteNumber(uiResult, 0);
-		ShellWrite(").\n");
-	}
-	else if (uiExitCode != 0)
-	{
-		ShellWrite("Exit code ");
-		ShellWriteNumber(uiExitCode, 0);
-		ShellWriteChar('\n');
-	}
+	ShellWriteEnded(szPath, uiResult, uiExitCode);
 }
 
 

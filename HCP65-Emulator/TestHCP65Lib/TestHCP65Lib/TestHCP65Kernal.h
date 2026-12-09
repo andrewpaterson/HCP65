@@ -154,6 +154,7 @@
 #define TEST_HCP65_HELLO_TEXT		"Hello from the SD card.\n"
 #define TEST_HCP65_SHELL_PROMPT		" $ "			//After the current directory.
 #define TEST_HCP65_SHELL_BANNER		"HCP65 shell 1.  Type help for the commands."
+#define TEST_HCP65_SHELL_HELP_END	"background, as a job.\n/ $\n"	//help's last line (Shell.cpp's ShellHelp), then the prompt.
 #define TEST_HCP65_SHELL_MAX_RUNS	3000		//Of TEST_UART_RUN_CYCLES, for a command.
 #define TEST_HCP65_FONT				".." _FS_ ".." _FS_ ".." _FS_ "Fonts" _FS_ "CONSOLE.SFT"
 #define TEST_HCP65_FONT_PATH		"\\OS\\Fonts\\CONSOLE.SFT"

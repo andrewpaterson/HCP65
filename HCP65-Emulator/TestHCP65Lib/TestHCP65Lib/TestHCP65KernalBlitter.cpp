@@ -85,7 +85,7 @@ void TestHCP65KernalBlitter(STestKernal* psKernal)
 	for (i = 0; i < 2; i++)
 	{
 		TestConsoleType(&sConsole, "help\r");
-		AssertTrue(TestConsoleRunUntil(&sConsole, "Anything else is a program to run, with a number for its argument.\n/ $\n", &szScreen));
+		AssertTrue(TestConsoleRunUntil(&sConsole, TEST_HCP65_SHELL_HELP_END, &szScreen));
 	}
 	AssertTrue(pcBlitter->NumBytesCopied() > uiText + 10 * 16 * 640);
 	uiText = pcBlitter->NumBytesCopied();
