@@ -1,7 +1,7 @@
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A, C1-C3, C5, C6b-c,f, B1-B5, B7 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C7, B1-B7 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -120,6 +120,13 @@ object reader (BaseLib's chunk file and Asm65Object) and B9's kernal callers get
 its ready touch (Q15), stops it and checks the job block; its own results beyond KERNAL_DEVICE_* are
 COPROCESSOR_WRONG_PROGRAM, _NOT_STARTED and, from Finish, _JOB_FAILED_RESULT.
 
+Built 2026-12-09: B6.  HCP65 34ad31f: COPROCESSOR_BOARD_MAP maps a stopped coprocessor's 1MB into the process that has
+it open (the result is the process address of its address 0) and _UNMAP, Close or the process's end takes it out; RUN
+is refused (KERNAL_DEVICE_IN_USE) while it is mapped.  The kernal's KernalMapDeviceBanks points the highest 16 unmapped
+heap banks below the maths tables at the window's physical banks (a physical bank is the window's kernel mode address
+>> 16), KernalUnmapDeviceBanks clears only those entries, both exported; KernalMapHeapBanks refuses banks a board is
+mapped at.  CCoprocessor::Map and Unmap.  CoprocHost reads its job block and product in place.
+
 
 Part C: the toolchain
 ---------------------
@@ -199,8 +206,23 @@ unless NDEBUG.  CoprocTest multiplies a band of rows (uiFirstRow, uiRows) and fa
 Built 2026-12-09: C5.  HCP65 6ada36a: a .cop is loaded by the driver (B7's note): every section placed, under 1MB,
 its bytes read and the rest of it (bss) cleared; the header's place is cleared first, so only a loaded coprocessor
 program's header counts.  The tests put coproc.cop on the card (CHCP65CoprocessorBuilder::Write); a missing file is
-KERNAL_DEVICE_NOT_FOUND, an .exe (no header) KERNAL_DEVICE_BAD_ARGUMENT.  Not yet: the host project naming the
-coprocessor project (C7).
+KERNAL_DEVICE_NOT_FOUND, an .exe (no header) KERNAL_DEVICE_BAD_ARGUMENT.  The host project naming the coprocessor
+project is C7's.  HCP65 19064a5: KernalLoadPlacedObject clears bss in 32KB pieces (size_t is 16 bits).
+
+Built 2026-12-09: C4.  HCP65 5aa73a8: CoprocLib's CoprocMathTables.asm gives MathMult and MathInvertHigh the host's
+addresses ($FB0000, $FD0000: the coprocessor's banks $0B to $0E, as its 1MB repeats) and sets
+COPROCESSOR_FLAG_MATH_TABLES in the header (a weak CoprocMathTablesFlag); the heap then ends at $0A:FFFF
+(CoprocTablesStart) and the link refuses a program reaching the tables (CAsm65Coprocessor::CheckTables).  The driver
+copies the kernal's tables in when the flag is set (KernalCopyMathTables, exported).  CoprocMaths checks floats, int
+multiplies and the heap on a coprocessor.
+
+Built 2026-12-09: C6d.  HCP65 9b095ec: TCoprocPointer<T> (HCP65CoprocessorBoard.h): a T* in a coprocessor build, a
+coprocessor address (GetAddress) in the host's; four bytes on both sides.  CoprocTest's job points pC at its product.
+
+Built 2026-12-09: C7.  HCP65-IDE 149b342: a workspace builds a solution whose project another solution's project
+references first (CBuildWorkspace::References), so a coprocessor program is built and put on its card before its host
+(Q17).  HCP65 c08c962: HCP65/Templates/Coprocessor, the template (Q16): Host, Squares, SquaresJob.h and a workspace;
+TestHCP65KernalCoprocessorTemplate builds and runs it.
 
 
 Part D: debugging coprocessors
@@ -220,6 +242,10 @@ Part E: documents
 
 E1  devices.md's Coprocessor Board section: how it is used, not only its registers.  A CoprocLib page: writing a
     coprocessor program.  The IDE's docs: the Coprocessor output and the template.
+
+Built 2026-12-09: E1.  HCP65 fc145c5: the Coprocessor Programs page (hcp65/coprocessors.md, HCP65Lib's Docs), with
+the template since c08c962 and Map since 34ad31f; devices.md's section says how the board is used.  HCP65-IDE
+fcb0a48: building.md's Coprocessor row links the page; 149b342: solutions.md's build order names references.
 
 
 Order
