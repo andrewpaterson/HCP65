@@ -1,0 +1,225 @@
+Coprocessor Board - plan
+========================
+
+Written 2026-12-09.  Nothing built.  The user's intent: the board runs up to four processor intensive tasks
+(probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
+bus; the compiler and linker need some way to understand they are making programs for this configuration.
+
+The questions for the user are at the end (Q1-Q13), all answered on 2026-12-09.
+
+
+What the hardware is
+--------------------
+
+From Coprocessor Board - Main and Additional's schematics and their Faults files (the review of 2026-11-23).
+
+H1  Up to four W65C816s: coprocessors 0 and 1 on Coprocessor Board - Main, 2 and 3 on Coprocessor Board -
+    Additional, which plugs onto it (J8-J13 under Main's J2-J7).  Each is a W65C816 Minimal with its own Memory 1MB
+    (two 512KB SRAMs, CA19 choosing), a Selector 12bit, a W65C816 Latch and a Coprocessor Support.  Presence bits
+    Q0-Q3 say which slots are fitted (State High; Faults 13: they show the Selector, not the processor).
+H2  One 40MHz oscillator, undivided: each coprocessor's PHI2 is 40MHz (overclocked on purpose).  Coprocessor Clock
+    Faults 1 says a read doesn't fit in 25ns and suggests about 30MHz.
+H3  A coprocessor's address space is 20 bits: the Minimal brings out only BA0-BA3, so its 1MB repeats every 16 banks.
+    Its vectors are in its own RAM ($00:FFE0-$00:FFFF).  The Minimal's connector has no IRQ, NMI or ABORT: the main
+    processor can't interrupt a coprocessor.  It can only reset it, stop its clock, or take its memory.
+H4  A coprocessor signals the main processor by touching $xF:FFFF (Coprocessor Support): INT n is latched, read in
+    State ($404) bits 0-3 and cleared by writing $404 + n.  The four ~INT are ANDed into the board's Flags & Interrupt,
+    so the kernal's dispatch can quieten it like the other Flags boards (KernalInterrupts.txt).
+H5  The main processor sees a 32KB device: ROM; Clear Interrupt $400; Flags $402 (F0-F3 = C~Reset0-3, D6 Enable, D7
+    interrupt); Register $403 (bits 0-3 CAccess0-3, bits 4-7 CRun0-3); State Low/High $404/$405; Clear 0-3 $404-$407
+    (DeviceROM/Images/CoprocessorBoard.xml).
+H6  CAccess n = 0: coprocessor n has its memory.  CAccess n = 1: its 1MB is on the main bus, in the board's window,
+    at window + n x 1MB (the window is 4MB, windows A and B; M~Memory0-7 decoded from AM19, AM20).  CRun n = 1 stops
+    its clock, 0 runs it.
+H7  The windows are private (DEVICE_MAIN_BUS_PRIVATE).  KernalInitMainMemory already gives private boards their
+    window from the top, so kernel mode reaches the board at window x $400000.  (Kernel mode reaches main memory
+    only from $200000: in window 0, coprocessors 0 and 1 would be out of the kernal's reach; see Q11.)
+H8  Faults 10's rule for software: set CRun in one write and change CAccess in a later one.
+
+So the board is a batch machine.  The main processor stops a coprocessor, takes its memory, writes code and data, gives
+the memory back and runs it.  The coprocessor computes alone in its 1MB and touches $xF:FFFF when it is done.  The main
+processor stops it, takes its memory and reads the results.  The two never use the memory at the same time, and the
+main processor never waits on the coprocessors' memory while they run.
+
+
+Part A: the emulator
+--------------------
+
+A1  CHCP65CoprocessorBoard (HCP65Lib/HCP65Coprocessor.h/.cpp), type "Coprocessor Board", in gaszHCP65BoardTypes, a
+    32KB socket.  Its ROM from its description, registers as H5, a Flags & Interrupt like the other boards'.
+A2  Up to four CFast65C816s with 1MB each.  The machine file says how many are fitted (Q0-Q3) and the clock:
+        <Board Socket="3" Type="Coprocessor Board" Coprocessors="4" ClockRate="40000000"/>
+A3  Memory: while CAccess n = 1 its 1MB answers in the board's window at n x 1MB (MapMainMemory, as the Video Board's
+    window).  While CAccess n = 0 that 1MB reads as an empty bus.
+A4  Timing: each running coprocessor runs its clock's share of cycles in step with the main processor's (40/25 of
+    them), in the runner's slices.  CFast65C816 runs about 140M instructions a second on one thread; four at 40MHz
+    are about 50M, so the runner's thread may be enough.  Measure before giving them threads of their own.
+A5  The $xF:FFFF touch: an address hook on each coprocessor (as SetHole does for the debug port) sets INT n.
+A6  Reset, stop and run.  The emulator models the board as intended, with its faults fixed (Q7): after a machine reset
+    every coprocessor is stopped and held in reset, with CAccess 1.
+A7  Board scene: export Coprocessor Board - Main.wrl and - Additional.wrl, add a row for Main, and stack Additional on
+    it (iStacked) when more than two coprocessors are fitted.
+A8  The Board Configuration dialog offers the board.  Tests in TestHCP65Lib: registers, the hand-over, INT and its
+    clear, presence, and four running at once.
+
+
+Part B: the kernal driver, COPROC.DRV
+-------------------------------------
+
+Drivers/CoprocessorBoard, built as SoundBoard and UARTBoard are (<Module>).  Programs use it through the generic device
+calls (KernalDeviceOpen/Read/Write/Control/Wait), as every board is used.
+
+B1  One driver object per board, up to two boards (Q13), each its own index as the Sound and UART drivers' boards
+    are.  A board's units 0-3 are its coprocessors fitted (from Q0-Q3).
+B2  Opening a unit owns that coprocessor until it is closed or the process exits.  Closing stops it.
+B3  Control codes: Reset (stop, hold in reset, take the memory: ready to be loaded), Run (give the memory back, release
+    reset or the clock), Stop (stop the clock, take the memory), State.  Loading is the program's (C5): the driver
+    has no file system work.  The driver keeps to H8 itself.
+B4  Read and Write: KernalDeviceRead/Write's offset is a coprocessor address.  A coprocessor that is running is
+    refused; a stopped one has its memory taken around the copy.
+B5  Wait: KernalDeviceWait until coprocessor n touches $xF:FFFF, with a timeout.  The interrupt clears INT n and wakes
+    the waiter.
+B6  Map (zero copy; in the first version, Q9): put coprocessor n's 16 banks into the process's remap page while the
+    main processor has its memory, so a program reads the results in place with far pointers.  Unmapped before the
+    coprocessor runs again: Run refuses a mapped coprocessor.
+B7  UserLib/HCP65CoprocessorBoard.h: the program side's constants and a small class (CCoprocessor: Open, Load,
+    Write, Read, Run, Wait, Stop, Close).
+B8  Tests: TestHCP65Kernal builds COPROC.DRV onto the card; boot.exe's checks run a coprocessor program.
+B9  Kernal-side use (Q8, Q8a): exported kernal functions (KernalExports.asm) let the kernal and drivers open, load,
+    run, wait for and close a coprocessor as programs do through the device calls, with the same ownership.
+    CCoprocessor's loading (C5) is shared code both sides link.
+
+
+Part C: the toolchain
+---------------------
+
+The goal: a solution holds a host program's project and one or more coprocessor programs' projects.  Building the host
+builds the coprocessor programs first, puts their images in it, and lets host code name their symbols.  The compiler
+itself needs nothing new for this: a coprocessor is a W65C816 and uses the same target.  The configuration is in the
+linker, the start-up and the libraries.
+
+C1  A new kind of link output, <Coprocessor> beside <Executable>, <Module> and <Image>: a generic Assembler65Lib class
+    (CAsm65Coprocessor, say, with no HCP65 knowledge) for an absolute link into a fixed address space: Limit $100000,
+    Entry CoprocStart.  BuildLib's HCP65Link settings carry it (<Coprocessor>matrix.cop</Coprocessor>), the IDE's
+    Link options page shows it, and hcp65build gets -coprocessor as it has -module.  The output is the sections
+    with their addresses (no relocation is needed: the addresses are the coprocessor's own), plus its .lines.
+C2  CoprocLib (HCP65/Libraries/CoprocLib, as UserLib is for programs): CoprocStart.asm (from reset: native mode, 16
+    bit, stack and direct page in bank 0, DBR, clear bss, the init table, then main, which runs the job loop: Q1),
+    CoprocVectors.asm (the vector table in a section of its own at $00:FFE0), the program header (C6), CoprocDone
+    (touches $0F:FFFF), and the job loop's helpers.
+C3  The freestanding runtime: which Libc65 units a coprocessor program may link.  The compiler's runtime (R816_
+    multiplies, divides, shifts, soft float), string.h, math.h: yes.  stdio, files, time, anything that calls the
+    kernal: no (Q4).  A coprocessor link has no kernal exports, so a unit that calls the kernal leaves an unresolved
+    name: the link fails naming the unit that wanted it.  Libc65's units need sorting into those two groups.
+C4  The maths tables (Q5): CCoprocessor::Load copies them to $0B:0000 and $0D:0000 when the program header says the
+    program uses them (the addresses the host's code reaches them at, mirrored), so the linker places nothing of
+    the program in banks $0B-$0E then.
+C5  Packaging (Q2): a coprocessor program is a file of its own on the SD card (matrix.cop).  The host program loads
+    it: UserLib's CCoprocessor::Load(path) reads the file with the ordinary file calls, has the driver reset the
+    coprocessor (B3), writes each section at its address (KernalDeviceWrite), checks the program header (C6) and
+    runs it.  The host project may name the coprocessor project (a ProjectReference) so the workspace builds it
+    first and the run configuration puts both on the card, but the host is never linked against it.
+C6  How the host finds things in a coprocessor program (Q3).  The two are built apart and the .cop can be rebuilt
+    without the host, so the host learns nothing from the coprocessor's link:
+    a. The program header: CoprocLib's assembly puts a small header at a fixed address in bank 0 (as the vectors are
+       at $00:FFE0; the compiler can't place a C++ global at an address, and doesn't need to): a magic number and
+       the address of the program's job block, which the linker fills in (.long _CoprocJob).
+    b. The job block: the program defines it as extern "C" CoprocJob, of a struct in a header both programs include.
+       The same compiler and target lay it out the same on both sides.  It begins with SCoprocJobHeader: the
+       program's ID and layout version (constants in the shared header), its size, a command (which job to run, so
+       one program can offer several), a status (idle, busy, done, failed) and an error code.
+    c. The check: after loading, the host reads the header and the job block's SCoprocJobHeader and refuses a program
+       whose ID, version or size differs from its own copy of the shared header.
+    d. Pointers in shared structs: coprocessor builds have __HCP65_COPROCESSOR__ defined by their configuration.
+       Shared headers declare a pointer into coprocessor memory as TCoprocPointer<T> (CoprocLib): a T* on the
+       coprocessor, a 4-byte coprocessor address on the host that only the driver's Read/Write take.  4 bytes on
+       both sides, so the layout matches.  My choice, the user having left it to me (2026-12-09): typed, free at run
+       time, and it can become a typed host pointer later (C6e) without changing a shared header.
+    e. Later, if wanted: a coprocessor address space in the compiler (the IR has address spaces, IR.txt), so host
+       code dereferences a TCoprocPointer<T> through the mapped window (B6) directly.
+    f. A job: the host writes the inputs, the command and status busy, and runs the coprocessor; the program's loop
+       sees the command, runs it, sets done or failed and calls CoprocDone; the host's Wait returns.  A program that
+       never answers is stopped after the host's timeout and loaded again.
+C7  The IDE: a coprocessor program template (Debug/Release|W65C816, the Coprocessor output, CoprocLib's units), and
+    building the host builds its coprocessor projects.
+
+
+Part D: debugging coprocessors
+------------------------------
+
+D1  The protocol learns that a target has more than one processor: a processor field on registers, stops, steps and
+    breakpoints (DEBUG_CAN_PROCESSORS, processor-neutral, as modules were).
+D2  A breakpoint space for each coprocessor (coprocessor addresses).  A coprocessor image's line table is bound in
+    that space when the driver loads it (as DM_ModuleLoaded binds a driver's).
+D3  The IDE: a processor chooser in the Debug tab, registers and disassembly per coprocessor, source stepping in
+    coprocessor code.
+D4  Stopping: any stop stops the whole machine, the main processor and every coprocessor together (Q10a).
+
+
+Part E: documents
+-----------------
+
+E1  devices.md's Coprocessor Board section: how it is used, not only its registers.  A CoprocLib page: writing a
+    coprocessor program.  The IDE's docs: the Coprocessor output and the template.
+
+
+Order
+-----
+
+A first, so there is something to run on.  Then C1-C3 with B1-B5: a coprocessor program built and run from a host
+program by hand.  Then C4-C6, B6-B7 and B9, E.  D last, once the toolchain works (Q10).
+
+First milestone: a host program runs a matrix multiply split across four coprocessors and checks the result, in
+TestHCP65Lib.
+
+
+Questions for the user
+----------------------
+
+Q1  The job model.  (a) Reset per job: the image is loaded once; for each job the host writes the inputs and pulses
+    reset, and the start-up runs main again.  (b) Resident: main loops, spinning on a mailbox word in its own RAM
+    (no contention: only the coprocessor can see its memory while it runs).  For a job the host stops it, takes the
+    memory, writes the job and sets the word, gives the memory back and runs it.  (b) keeps a coprocessor's state
+    between jobs and avoids the start-up each time.
+    Answered 2026-12-09: (b), the program stays loaded.
+Q2  Packaging: the coprocessor image inside the host executable, or a file of its own on the SD card.
+    Answered 2026-12-09: a file of its own on the SD card.  C5 changes to match.
+Q3  How the host finds things in a coprocessor program.
+    Answered 2026-12-09: a program header at a fixed address pointing to a job block whose layout is in a shared
+    header, checked by ID, version and size; TCoprocPointer<T> for pointers (my choice, left to me).  C6.
+Q4  The coprocessor's runtime.  Assumed: the compiler's runtime, soft float, string.h and math.h; malloc over the
+    free part of its 1MB; no stdio.  assert and abort write a status into the mailbox and touch $0F:FFFF.
+    Answered 2026-12-09: as assumed (the maths set and malloc; assert and abort set the job's status to failed).
+Q5  The maths tables (256KB: MathMult at $FB0000, MathInvertHigh at $FD0000 in a process).
+    Answered 2026-12-09: copied in at load.  A coprocessor's 1MB repeats every 16 banks, so $FB0000 and $FD0000 are
+    its $0B:0000 and $0D:0000: code compiled for the host's tables runs unchanged with them there.  The program
+    header says whether the program uses them; CCoprocessor::Load writes them from the host's own mapped tables, or
+    from \OS\Math on the card when the host has none.  C4.
+Q6  The clock: emulate 40MHz as designed (assumed), or the 30MHz Coprocessor Clock Faults 1 suggests.  The machine
+    file sets it either way.
+    Answered 2026-12-09: 40MHz by default, as designed; the machine file's ClockRate changes it.
+Q7  Faults: the emulator models the board as intended, with its faults fixed (assumed).  Power up is random in the
+    hardware (Faults 6); the emulator starts every coprocessor stopped and in reset, and the driver sets all of them
+    when it starts.
+    Answered 2026-12-09: as intended, with the faults fixed; software keeps the rules the fixes need.
+Q8  Who may use the coprocessors: user programs, through COPROC.DRV (assumed), or the kernal and drivers too (the
+    Graphics or Blitter drivers handing work to them).
+    Answered 2026-12-09: the kernal and drivers too, not only user programs.  How they share is Q8a.
+Q8a How programs and the kernal share the coprocessors.
+    Answered 2026-12-09: first come, owned.  A program (device calls) or the kernal or a driver (exported kernal
+    functions beside the device calls, B9) opens a free coprocessor and owns it until it closes it or its process
+    exits; Open fails busy, or waits with a timeout, when none is free.  Nobody's job is interrupted by another.
+Q9  Mapping a coprocessor's memory into the process (B6): in the first version, or after.
+    Answered 2026-12-09: in the first version.
+Q10 Debugging: in the first version or once the toolchain works (assumed: after).  Does stopping one stop all?
+    Answered 2026-12-09: after the toolchain works.  Q10a: any stop stops the whole machine, the main processor and
+    every coprocessor together.
+Q11 Window 0: the kernal gives private boards windows from the top, so the board lands in window 0 only with four
+    windowed boards fitted; then coprocessors 0 and 1 are out of the kernal's reach.  Assumed: the driver refuses
+    those two units.
+    Settled 2026-12-09, no decision needed: KernalInitMainMemory gives private boards windows 3, 2, 1 first and
+    window 0 last, so the Coprocessor Board is never in window 0 while at most three private boards are fitted.
+Q12 Exports: no longer needed: the host finds everything through the program header (C6).
+Q13 More than one Coprocessor Board.
+    Answered 2026-12-09: up to two.  Each takes a 4MB window, so two of them and the Video Board leave room for one
+    Memory Board.  B1.
