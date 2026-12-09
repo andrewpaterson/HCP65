@@ -1281,6 +1281,278 @@ static void TestDebugServerStepOtherProcess(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A computer with two flat W65C816s side by side, each with its own memory,
+// as a coprocessor board's are (DEBUG_CAN_PROCESSORS): "Main" in space 0
+// ("Main") and "Second" in space 1 ("Second").  Run runs them in step, an
+// instruction each, and stops at either's breakpoint; Step steps the
+// chosen one and the other alongside.  SetProgram tells of a program the
+// second was given.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestTwoProcessorTarget : public CDebugTarget
+{
+public:
+	CFlatW65C816DebugTarget	macProcessors[2];
+	size					muiChosen;
+	size					muiStopped;
+	bool					mbWatching;
+	bool					mbProgramEvent;
+	SDebugProcessorProgram	msProgram;
+
+	void Init(CDebugDecoder* pcDecoder)
+	{
+		size	i;
+
+		for (i = 0; i < 2; i++)
+		{
+			macProcessors[i].Init(TEST_DEBUG_W65C816_MEMORY);
+			macProcessors[i].SetDecoder(pcDecoder);
+		}
+		muiChosen = 0;
+		muiStopped = 0;
+		mbWatching = false;
+		mbProgramEvent = false;
+		memset(&msProgram, 0, sizeof(msProgram));
+		msProgram.uiProcessor = 1;
+	}
+
+	void Kill(void)
+	{
+		macProcessors[0].Kill();
+		macProcessors[1].Kill();
+	}
+
+	void SetProgram(const char* szName)
+	{
+		strcpy(msProgram.szName, szName);
+		mbProgramEvent = mbWatching;
+	}
+
+	CFlatW65C816DebugTarget* Chosen(void) const						{ return (CFlatW65C816DebugTarget*)&macProcessors[muiChosen]; }
+	const char*		GetProcessorName(void) const override				{ return macProcessors[0].GetProcessorName(); }
+	size			NumAddressBits(void) const override					{ return macProcessors[0].NumAddressBits(); }
+	EDebugAddressFormat	GetAddressFormat(void) const override			{ return macProcessors[0].GetAddressFormat(); }
+	size			NumRegisters(void) const override					{ return macProcessors[0].NumRegisters(); }
+	void			GetRegister(size uiRegister, SDebugRegister* psDest) override	{ macProcessors[0].GetRegister(uiRegister, psDest); }
+	uint64			GetRegisterValue(size uiRegister) override			{ return Chosen()->GetRegisterValue(uiRegister); }
+	bool			SetRegisterValue(size uiRegister, uint64 uiValue) override	{ return Chosen()->SetRegisterValue(uiRegister, uiValue); }
+	uint32			GetProgramAddress(void) override					{ return Chosen()->GetProgramAddress(); }
+	void			SetProgramAddress(uint32 uiAddress) override		{ Chosen()->SetProgramAddress(uiAddress); }
+	uint32			GetStackPointer(void) const override				{ return Chosen()->GetStackPointer(); }
+	CBreakpoints*	GetBreakpoints(void) override						{ return macProcessors[0].GetBreakpoints(); }
+	size			NumBreakpointSpaces(void) const override			{ return 2; }
+	const char*		GetBreakpointSpaceName(size uiSpace) override		{ return (uiSpace == 0) ? "Main" : "Second"; }
+	CBreakpoints*	GetSpaceBreakpoints(size uiSpace) override			{ return (uiSpace < 2) ? macProcessors[uiSpace].GetBreakpoints() : NULL; }
+	bool			IsAtBreakpoint(void) const override					{ return Chosen()->IsAtBreakpoint(); }
+	bool			IsStopped(void) const override						{ return macProcessors[0].IsStopped(); }
+	void			Reset(void) override								{ macProcessors[0].Reset(); macProcessors[1].Reset(); }
+	size			PeekMemory(uint32 uiAddress, void* pvDest, size uiSize) override	{ return Chosen()->PeekMemory(uiAddress, pvDest, uiSize); }
+	size			PokeMemory(uint32 uiAddress, void* pvSource, size uiSize) override	{ return Chosen()->PokeMemory(uiAddress, pvSource, uiSize); }
+	size			PeekSpaceMemory(size uiSpace, uint32 uiAddress, void* pvDest, size uiSize) override		{ return macProcessors[uiSpace].PeekMemory(uiAddress, pvDest, uiSize); }
+	size			PokeSpaceMemory(size uiSpace, uint32 uiAddress, void* pvSource, size uiSize) override	{ return macProcessors[uiSpace].PokeMemory(uiAddress, pvSource, uiSize); }
+	CDebugDecoder*	GetDecoder(void) override							{ return macProcessors[0].GetDecoder(); }
+	uint32			GetCurrentSpace(void) const override				{ return (uint32)muiChosen + 1; }
+	void			WatchEvents(bool bWatch) override					{ mbWatching = bWatch; }
+
+	size			NumProcessors(void) const override					{ return 2; }
+	const char*		GetProcessorTitle(size uiProcessor) override		{ return (uiProcessor == 0) ? "Main" : "Second"; }
+	uint32			GetProcessorSpace(size uiProcessor) override		{ return (uiProcessor == 0) ? DEBUG_SPACE_ANY : 2; }
+	size			GetSelectedProcessor(void) const override			{ return muiChosen; }
+
+	bool SelectProcessor(size uiProcessor) override
+	{
+		if (uiProcessor >= 2)
+		{
+			return false;
+		}
+		muiChosen = uiProcessor;
+		muiStopped = uiProcessor;
+		return true;
+	}
+
+	size GetStoppedProcessor(void) const override
+	{
+		return macProcessors[muiStopped].IsAtBreakpoint() ? muiStopped : muiChosen;
+	}
+
+	bool GetProgram(size uiProcessor, SDebugProcessorProgram* psDest) override
+	{
+		if ((uiProcessor != 1) || (msProgram.szName[0] == '\0'))
+		{
+			return false;
+		}
+		memcpy(psDest, &msProgram, sizeof(SDebugProcessorProgram));
+		return true;
+	}
+
+	bool TakeProgramEvent(SDebugProcessorProgram* psDest) override
+	{
+		if (!mbProgramEvent)
+		{
+			return false;
+		}
+		mbProgramEvent = false;
+		memcpy(psDest, &msProgram, sizeof(SDebugProcessorProgram));
+		return true;
+	}
+
+	void Run(uint64 uiBudget) override
+	{
+		uint64	i;
+
+		muiStopped = muiChosen;
+		for (i = 0; i < uiBudget; i++)
+		{
+			if (!macProcessors[0].Step())
+			{
+				muiStopped = 0;
+				return;
+			}
+			if (!macProcessors[1].Step())
+			{
+				muiStopped = 1;
+				return;
+			}
+		}
+	}
+
+	bool Step(void) override
+	{
+		size	uiOther;
+
+		uiOther = 1 - muiChosen;
+		muiStopped = muiChosen;
+		if (!macProcessors[uiOther].Step() && macProcessors[uiOther].IsAtBreakpoint())
+		{
+			muiStopped = uiOther;
+			return false;
+		}
+		return Chosen()->Step();
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Protocol 12's processors on CTestTwoProcessorTarget, each looping in its
+// own memory:
+//
+//	Main	$1000	INX				Second	$1000	INY
+//			$1001	BRA $1000				$1001	INY
+//											$1002	BRA $1000
+//
+// The welcome names both and the second's space, and what the second runs.
+// A breakpoint in the second's space stops the whole computer there, as
+// the second's stop with its registers; the main one's are read apart.  A
+// breakpoint in every space isn't in the second's.  Steps, register writes
+// and disassembly go to the processor named; one there isn't is refused,
+// and so is a data breakpoint in the second's space.  A program given to
+// the second while running stops it (DS_Program).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerProcessors(void)
+{
+	CTestTwoProcessorTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	SDebugBreakpoint			sData;
+	uint32						uiRequest;
+	size						uiErrors;
+	int							i;
+	static uint8				auiMain[] = { 0xE8, 0x80, 0xFD };			//inx / bra $1000
+	static uint8				auiSecond[] = { 0xC8, 0xC8, 0x80, 0xFC };	//iny / iny / bra $1000
+
+	cTarget.Init(&cDecoder);
+	cTarget.macProcessors[0].PokeMemory(0x1000, auiMain, sizeof(auiMain));
+	cTarget.macProcessors[1].PokeMemory(0x1000, auiSecond, sizeof(auiSecond));
+	cTarget.macProcessors[0].SetProgramAddress(0x1000);
+	cTarget.macProcessors[1].SetProgramAddress(0x1000);
+	cTarget.SetProgram("\\second.cop");
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertTrue(pcClient->HasProcessors());
+	AssertSize(2, pcClient->NumProcessors());
+	AssertString("Main", pcClient->GetProcessorTitle(0));
+	AssertString("Second", pcClient->GetProcessorTitle(1));
+	AssertInt(DEBUG_SPACE_ANY, pcClient->GetProcessorSpace(0));
+	AssertInt(2, pcClient->GetProcessorSpace(1));
+	AssertString("\\second.cop", pcClient->GetProgram(1));
+	AssertString("", pcClient->GetProgram(0));
+	AssertInt(0, pcClient->GetStopProcessor());
+
+	//The second's breakpoint stops it, and the stop is the second's.
+	AssertTrue(pcClient->AddBreakpoint(0x1001, true, 2));
+	AssertTrue(pcClient->AddBreakpoint(0x1002, true, DEBUG_SPACE_ANY));
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForStop(psLink, DS_Breakpoint, 0x1001);
+	AssertInt(1, pcClient->GetStopProcessor());
+	AssertInt(2, pcClient->GetStopSpace());
+	AssertInt(1, pcClient->GetRegistersProcessor());
+	AssertLongLongIntHex(1, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+	AssertTrue(pcClient->ReadRegisters(0));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumRegisterReplies, 1));
+	AssertInt(0, pcClient->GetRegistersProcessor());
+	AssertLongLongIntHex(1, pcClient->GetRegisterValue(DW65C816R_X) & 0xFF);
+	AssertLongLongIntHex(0, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+
+	//Stepping the second one runs the main one alongside.
+	AssertTrue(pcClient->Step(1, 1));
+	TestDebugWaitForStop(psLink, DS_Step, 0x1002);
+	AssertInt(1, pcClient->GetStopProcessor());
+	AssertLongLongIntHex(2, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+	AssertLongLongIntHex(0x1001, cTarget.macProcessors[0].GetProgramAddress());
+
+	//Its registers written, and its instructions decoded, by naming it.
+	AssertTrue(pcClient->WriteRegister(DW65C816R_Y, 0x40, 1));
+	AssertTrue(pcClient->Disassemble(0x1000, 2, DEBUG_NO_ADDRESS, 1));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumDisassemblies, 1));
+	AssertSize(2, pcClient->NumInstructions());
+	AssertString("iny", pcClient->GetInstruction(0)->szText);
+	AssertString("iny", pcClient->GetInstruction(1)->szText);
+	AssertLongLongIntHex(0x40, cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y) & 0xFF);
+	AssertLongLongIntHex(0, cTarget.macProcessors[0].GetRegisterValue(DW65C816R_Y) & 0xFF);
+
+	//No third processor, and no data breakpoint in the second's memory.
+	uiErrors = pcClient->NumErrors();
+	uiRequest = pcClient->ReadRegisters(2);
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 1));
+	AssertInt(DM_ReadRegisters, pcClient->GetErrorType());
+	AssertInt(uiRequest, pcClient->GetErrorRequest());
+	AssertString("No such processor.", pcClient->GetError());
+	sData.Init(0x2000, true, 2, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sData));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 2));
+	AssertString("No data breakpoints in another processor's memory.", pcClient->GetError());
+
+	//Without the second's breakpoint it runs on: the one at $1002 in every space is the main one's only, where no
+	//instruction starts.  A program given to the second stops it.
+	AssertTrue(pcClient->RemoveBreakpoint(0x1001, 2));
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	for (i = 0; i < 50; i++)
+	{
+		psLink->cServer.Tick(TEST_DEBUG_BUDGET);
+		pcClient->Poll(0);
+	}
+	AssertTrue(pcClient->IsRunning());
+	cTarget.SetProgram("\\other.cop");
+	TestDebugWaitForStop(psLink, DS_Program, cTarget.macProcessors[0].GetProgramAddress());
+	AssertInt(0, pcClient->GetStopProcessor());
+	AssertString("\\other.cop", pcClient->GetProgram(1));
+	AssertTrue(cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y) > 0x40);
+
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The node under uiParent for calls of uiFunction, or -1.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1489,6 +1761,7 @@ void TestDebugServer(void)
 	TestDebugServerStepOverRecursion();
 	TestDebugServerStepOtherProcess();
 	TestDebugServerProfile();
+	TestDebugServerProcessors();
 
 	TestStatistics();
 }
