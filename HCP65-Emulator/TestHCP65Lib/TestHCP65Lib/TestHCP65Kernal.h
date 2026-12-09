@@ -468,6 +468,9 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 //its file name (to compare with hcp65build's: Drivers\<Board>\<Board>.sln builds the same bytes).
 bool TestKernalPutDriver(const char* szImage, const char* szName, const char* szProjectFile);
 
+//A build that started at iStart (GetDebugMicroseconds) has ended: TEST_HCP65_TIMES counts its time in its kernal test's.
+void TestKernalBuilt(int64 iStart);
+
 //Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS and OS2.SYS as
 //\OS\OS.SYS and \OS\OS2.SYS) for the boot loader and the kernal to load.
 bool TestKernalCopyBlankCard(const char* szImage);

@@ -3,6 +3,7 @@
 #include <string.h>
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/Timer.h"
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
@@ -23,9 +24,12 @@ static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* sz
 	CHCP65CoprocessorBuilder	cBuilder;
 	CFileUtil					cFileUtil;
 	bool						bResult;
+	int64						iStart;
 
 	cBuilder.Init();
+	iStart = GetDebugMicroseconds();
 	bResult = cBuilder.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, szProject, bMathTables);
+	TestKernalBuilt(iStart);
 	AssertString("", cBuilder.GetErrors());
 	if (bResult)
 	{

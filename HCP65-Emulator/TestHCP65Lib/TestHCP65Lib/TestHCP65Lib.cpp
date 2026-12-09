@@ -5,6 +5,7 @@
 #include "BaseLib/GlobalMemory.h"
 #include "TestLib/Assert.h"
 #include "TestLib/AssertStatistics.h"
+#include "HCP65ProgramBuild.h"
 
 
 void TestHCP65Machine(void);
@@ -53,6 +54,7 @@ int __cdecl main(int argc, char** argv)
 	TestHCP65Coprocessor();
 	TestHCP65Debugger();
 	TestHCP65Kernal();
+	HCP65KillProgramJobs();
 
 	MemoryKill();
 	NumberKill();

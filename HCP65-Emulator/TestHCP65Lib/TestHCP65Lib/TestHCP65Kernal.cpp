@@ -11,6 +11,7 @@
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/DataMemory.h"
 #include "BaseLib/TextFile.h"
+#include "BaseLib/Timer.h"
 #include "Assembler65Lib/Asm65Object.h"
 #include "Assembler65Lib/AsmW65C816StackWalker.h"
 #include "AssemblerLib/AsmProfile.h"
@@ -72,6 +73,23 @@ struct STestCopTimes
 	uint32	uiCops;			//Every COP the vector's breakpoint stopped at.
 };
 
+
+static int64		giTestKernalBuildMicroseconds;	//Spent in the builders (TestKernalBuilt), for TEST_HCP65_TIMES.
+static const char*	gszTestKernalTimed;				//The kernal test running, giTestKernalTimedStart its start.
+static int64		giTestKernalTimedStart;
+static int64		giTestKernalTimedBuild;			//giTestKernalBuildMicroseconds as it started.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A build that started at iStart (GetDebugMicroseconds) has ended: its
+// time is counted for TEST_HCP65_TIMES.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestKernalBuilt(int64 iStart)
+{
+	giTestKernalBuildMicroseconds += GetDebugMicroseconds() - iStart;
+}
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -210,12 +228,15 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	const char*			szFile;
 	FILE*				pFile;
 	bool				bBuilt;
+	int64				iStart;
 
 	cExe.Init();
 	cExe.SetHeapSize(uiHeapSize);
 	cExe.SetMathTables(bMathTables);
 	cExe.SetExceptions(bExceptions);
+	iStart = GetDebugMicroseconds();
 	bBuilt = cExe.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_HCP65_USER, szProjectFile, aszLibraries);
+	TestKernalBuilt(iStart);
 	AssertString("", cExe.GetErrors());
 	AssertTrue(bBuilt);
 	if (bBuilt)
@@ -270,9 +291,12 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 	FILE*				pFile;
 	CChars				szCopy;
 	const char*			szFile;
+	int64				iStart;
 
 	cDriver.Init();
+	iStart = GetDebugMicroseconds();
 	bBuilt = cDriver.Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_HCP65_KERNAL, szProjectFile);
+	TestKernalBuilt(iStart);
 	AssertString("", cDriver.GetErrors());
 	AssertTrue(bBuilt);
 	if (bBuilt)
@@ -675,8 +699,11 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 	CChars	szMissing;
 	FILE*	pFile;
 	bool	bBuilt;
+	int64	iStart;
 
+	iStart = GetDebugMicroseconds();
 	bBuilt = pcBuilder->Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, TEST_HCP65_KERNAL, TEST_HCP65_BOOT);
+	TestKernalBuilt(iStart);
 	AssertString("", pcBuilder->GetErrors());
 	AssertTrue(bBuilt);
 	if (!bBuilt)
@@ -4033,6 +4060,25 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// With TEST_HCP65_TIMES set, the kernal test that was running
+// (TestKernalRuns), if any: how long it took, and how much of that was
+// building programs, drivers and the kernal (TestKernalBuilt).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalEndTime(void)
+{
+	if (gszTestKernalTimed && getenv("TEST_HCP65_TIMES"))
+	{
+		printf("kernal test %s: %.1fs, building %.1fs\n", gszTestKernalTimed, (double)(GetDebugMicroseconds() - giTestKernalTimedStart) / 1000000.0,
+			   (double)(giTestKernalBuildMicroseconds - giTestKernalTimedBuild) / 1000000.0);
+		fflush(stdout);
+	}
+	gszTestKernalTimed = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the kernal test szName (TestHCP65Kernal<szName>) runs: all of
 // them do unless TEST_HCP65_KERNAL_ONLY names one.
 //
@@ -4040,9 +4086,18 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 static bool TestKernalRuns(const char* szName)
 {
 	const char*	szOnly;
+	bool		bRuns;
 
+	TestKernalEndTime();
 	szOnly = getenv("TEST_HCP65_KERNAL_ONLY");
-	return !szOnly || (strcmp(szOnly, szName) == 0);
+	bRuns = !szOnly || (strcmp(szOnly, szName) == 0);
+	if (bRuns)
+	{
+		gszTestKernalTimed = szName;
+		giTestKernalTimedStart = GetDebugMicroseconds();
+		giTestKernalTimedBuild = giTestKernalBuildMicroseconds;
+	}
+	return bRuns;
 }
 
 
@@ -4156,6 +4211,7 @@ void TestHCP65Kernal(void)
 		{
 			TestHCP65KernalProfile(&sKernal);
 		}
+		TestKernalEndTime();
 	}
 	sKernal.cOS.Kill();
 	sKernal.cBoot.Kill();

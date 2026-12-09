@@ -1,10 +1,33 @@
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/ThreadRole.h"
+#include "ThreadLib/WorkerThreadJobs.h"
 #include "CppCompiler65Lib/CPPTargetW65C816.h"
 #include "HCP65ProgramBuild.h"
 
 
 //The HCP65's processor: a target has no state, so every program built here shares it.
 static CCPPTargetW65C816	gcHCP65ProgramTarget;
+
+//The threads every program built here compiles its units on, as hcp65build's do (made by the first build, ended by
+//HCP65KillProgramJobs).
+THREAD_NAME(TestBuildUnits);
+THREAD_ROLE(TestBuildUnits);
+static CWorkerThreadJobs	gcHCP65ProgramJobs;
+static bool					gbHCP65ProgramJobs;
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void HCP65KillProgramJobs(void)
+{
+	if (gbHCP65ProgramJobs)
+	{
+		gcHCP65ProgramJobs.Kill();
+		gbHCP65ProgramJobs = false;
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -56,7 +79,14 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 	cFileUtil.SplitPath(szProject.Text(), &szName, &szDirectory);
 	cFileUtil.RemoveExtension(&szName);
 
+	if (!gbHCP65ProgramJobs)
+	{
+		gcHCP65ProgramJobs.Init();
+		gbHCP65ProgramJobs = true;
+	}
 	pcBuilder->SetTarget(&gcHCP65ProgramTarget);
+	pcBuilder->SetJobs(&gcHCP65ProgramJobs);
+	pcBuilder->SetHeaderCache(true);
 	pcBuilder->SetRemoveUnused(true);
 	pcBuilder->SetLineTable(true);
 	pcBuilder->AddIncludeDirectory(szLibc65.Text(), false, true);
