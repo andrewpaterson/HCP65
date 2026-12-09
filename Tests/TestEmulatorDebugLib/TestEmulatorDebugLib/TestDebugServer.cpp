@@ -1213,6 +1213,72 @@ static void TestDebugServerStepOverRecursion(void)
 }
 
 
+//A W65C816 whose code from $4000 is another process's (2; the rest is process 1's), as a scheduler switching to
+//another process, or an interrupt taking the processor into a kernel's code, would make it.
+class CTestDebugProcessTarget : public CFlatW65C816DebugTarget
+{
+public:
+	uint32 GetCurrentProcess(void) const override
+	{
+		return (const_cast<CTestDebugProcessTarget*>(this)->GetProgramAddress() >= 0x4000) ? 2 : 1;
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A step over ends only in the process it started in: another process's
+// code, though its stack is above the step's and its address out of the
+// line, is stepped through; jumped to, or called (as a program's COP
+// enters a kernel) and returned from.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerStepOtherProcess(void)
+{
+	CTestDebugProcessTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	SDebugRange					sLine;
+	uint64						uiS;
+	static uint8				auiLine[] = { 0xEA, 0x4C, 0x00, 0x40, 0xEA };		//nop / jmp $4000 / nop
+	static uint8				auiOther[] = { 0x68, 0x48, 0x4C, 0x04, 0x30 };		//pla / pha / jmp $3004
+	static uint8				auiCall[] = { 0xEA, 0x20, 0x10, 0x40, 0xEA };		//nop / jsr $4010 / nop
+	static uint8				auiCalled[] = { 0x68, 0x48, 0x60 };					//pla / pha / rts
+
+	cTarget.Init(TEST_DEBUG_W65C816_MEMORY);
+	cTarget.SetDecoder(&cDecoder);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0);
+	AssertTrue(pcClient->Load(0x3000, auiLine, sizeof(auiLine)));
+	AssertTrue(pcClient->Load(0x4000, auiOther, sizeof(auiOther)));
+	AssertTrue(pcClient->SetProgramAddress(0x3000));
+	TestDebugSync(psLink);
+	uiS = pcClient->GetRegisterValue(DW65C816R_S);
+
+	sLine.uiStart = 0x3000;
+	sLine.uiEnd = 0x3004;
+	AssertTrue(pcClient->StepRange(&sLine, 1, true));
+	TestDebugWaitForStop(psLink, DS_Step, 0x3004);
+	AssertLongLongIntHex(uiS, pcClient->GetRegisterValue(DW65C816R_S));
+
+	//Called: the rts back into the process closes the jsr that left it.
+	AssertTrue(pcClient->Load(0x3000, auiCall, sizeof(auiCall)));
+	AssertTrue(pcClient->Load(0x4010, auiCalled, sizeof(auiCalled)));
+	AssertTrue(pcClient->SetProgramAddress(0x3000));
+	TestDebugSync(psLink);
+	AssertTrue(pcClient->StepRange(&sLine, 1, true));
+	TestDebugWaitForStop(psLink, DS_Step, 0x3004);
+	AssertLongLongIntHex(uiS, pcClient->GetRegisterValue(DW65C816R_S));
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The node under uiParent for calls of uiFunction, or -1.
@@ -1421,6 +1487,7 @@ void TestDebugServer(void)
 	TestDebugServerDataBreakpoints();
 	TestDebugServerAliasSpace();
 	TestDebugServerStepOverRecursion();
+	TestDebugServerStepOtherProcess();
 	TestDebugServerProfile();
 
 	TestStatistics();
