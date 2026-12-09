@@ -1,7 +1,7 @@
 Coprocessor Board - plan
 ========================
 
-Written 2026-12-09.  Built: part A, C1-C7, B1-B7 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
+Written 2026-12-09.  Built: part A, C1-C7, B1-B7, B9 and the first milestone (Built notes after each part's items).  The user's intent: the board runs up to four processor intensive tasks
 (probably matrix maths), each in its own memory, and the results are presented back to the main processor on the main
 bus; the compiler and linker need some way to understand they are making programs for this configuration.
 
@@ -126,6 +126,16 @@ is refused (KERNAL_DEVICE_IN_USE) while it is mapped.  The kernal's KernalMapDev
 heap banks below the maths tables at the window's physical banks (a physical bank is the window's kernel mode address
 >> 16), KernalUnmapDeviceBanks clears only those entries, both exported; KernalMapHeapBanks refuses banks a board is
 mapped at.  CCoprocessor::Map and Unmap.  CoprocHost reads its job block and product in place.
+
+Built 2026-12-09: B9 (Q18).  KernalDeviceCalls.h: KernalCoprocessorOpen (board, unit), KernalCoprocessorControl
+(COPROCESSOR_BOARD_*), KernalCoprocessorWait and KernalCoprocessorClose, exported; handles in the device calls' table
+owned by KERNAL_DRIVER_KERNAL_OWNER (1), so a coprocessor is the first opener's, program or kernal, until it closes it
+(Open fails KERNAL_DEVICE_IN_USE; it doesn't wait).  For that owner COPROC.DRV reads LOAD's path as a kernel string
+and MAP gives the coprocessor's memory's kernel address (Run still refused until UNMAP).  Not shared: CCoprocessor's
+Load steps, which a kernal caller does itself (LOAD, run to the touch, stop, check the header).  A maths tables
+program loaded by the kernal outside a process can't have the tables copied (KernalCopyMathTables needs one).
+TestHCP65KernalCoprocessorKernal: a test driver for a VIA Board (Programs/CoprocKernal) runs a multiply on
+coprocessor 1 through these, refused while the program has it.
 
 
 Part C: the toolchain
@@ -338,3 +348,8 @@ Q17 C7: where a host's coprocessor program lives.  An HCP65 build makes one prog
     it; each program goes on its card as its run configuration says.  The other way: a solution build that builds
     every program its projects make, each linked apart, which changes CHCP65Build and CBuildConfiguration to hold
     more than one program.
+Q18 B9: how the kernal and drivers use the coprocessors.  Answered 2026-12-09: a thin kernal API (the user chose the
+    recommended option): KernalCoprocessorOpen, Control, Wait and Close under a kernal owner ID beside the process
+    IDs; the driver reads LOAD's path and gives MAP's memory as kernel addresses for that owner, so there is no
+    Read or Write copying, and the kernal links no CCoprocessor (OS2.SYS had about 3KB free).  The other ways:
+    CCoprocessor compiled into the kernal (3-5KB), or drivers calling COPROC.DRV's class directly.

@@ -257,7 +257,8 @@ void CKernalCoprocessorBoard::Reset(uint16 uiUnit)
 //////////////////////////////////////////////////////////////////////////
 //
 // COPROCESSOR_BOARD_LOAD: the unit reset, then the coprocessor program
-// at the running process's path uiPath read into its memory by the
+// at the running process's path uiPath (a kernel address when the
+// kernal has it open, KERNAL_DRIVER_KERNAL_OWNER) read into its memory by the
 // kernal (KernalLoadPlacedObject).  Its header must be there, loaded
 // (the header's place is cleared first, so an earlier program's doesn't
 // count).  A program that uses the maths tables gets the kernal's copied
@@ -272,7 +273,19 @@ uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJo
 
 	Reset(uiUnit);
 	psHeader = (SCoprocessorHeader*)Memory(uiUnit, COPROCESSOR_HEADER_ADDRESS, sizeof(SCoprocessorHeader));
-	if (!psHeader || !KernalUserString(uiPath, szPath, COPROCESSOR_BOARD_PATH_LENGTH))
+	if (!psHeader)
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	if (mauiOwners[uiUnit] == KERNAL_DRIVER_KERNAL_OWNER)
+	{
+		if (!uiPath || (strlen((const char*)uiPath) >= COPROCESSOR_BOARD_PATH_LENGTH))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		strcpy(szPath, (const char*)uiPath);
+	}
+	else if (!KernalUserString(uiPath, szPath, COPROCESSOR_BOARD_PATH_LENGTH))
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
 	}
@@ -333,7 +346,8 @@ uint16 CKernalCoprocessorBoard::Run(uint16 uiUnit)
 // window's banks, mapped into the process that has it open
 // (KernalMapDeviceBanks, CoprocessorPlan.txt B6); *puiAddress is where.
 // Mapped already, where it is.  KERNAL_DRIVER_IN_USE while it runs,
-// KERNAL_DRIVER_FAILED if the process has no room for it.
+// KERNAL_DRIVER_FAILED if the process has no room for it.  The kernal
+// (KERNAL_DRIVER_KERNAL_OWNER) is given its kernel address.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocessorBoard::Map(uint16 uiUnit, uint32* puiAddress)
@@ -350,7 +364,11 @@ uint16 CKernalCoprocessorBoard::Map(uint16 uiUnit, uint32* puiAddress)
 	{
 		return muiMemory ? KERNAL_DRIVER_IN_USE : KERNAL_DRIVER_NOT_SUPPORTED;
 	}
-	if (KernalMapDeviceBanks(mauiOwners[uiUnit], (uint8)((uint32)puiMemory >> 16), COPROCESSOR_MEMORY_SIZE >> 16, puiAddress) != KERNAL_PROCESS_NONE)
+	if (mauiOwners[uiUnit] == KERNAL_DRIVER_KERNAL_OWNER)
+	{
+		*puiAddress = (uint32)puiMemory;
+	}
+	else if (KernalMapDeviceBanks(mauiOwners[uiUnit], (uint8)((uint32)puiMemory >> 16), COPROCESSOR_MEMORY_SIZE >> 16, puiAddress) != KERNAL_PROCESS_NONE)
 	{
 		return KERNAL_DRIVER_FAILED;
 	}
@@ -361,16 +379,17 @@ uint16 CKernalCoprocessorBoard::Map(uint16 uiUnit, uint32* puiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// COPROCESSOR_BOARD_UNMAP: Map's mapping taken out of its process.
+// COPROCESSOR_BOARD_UNMAP: Map's mapping taken out of its process (the
+// kernal's needs nothing taken out).
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalCoprocessorBoard::Unmap(uint16 uiUnit)
 {
-	if (mauiMapped[uiUnit] != 0)
+	if ((mauiMapped[uiUnit] != 0) && (mauiOwners[uiUnit] != KERNAL_DRIVER_KERNAL_OWNER))
 	{
 		KernalUnmapDeviceBanks(mauiOwners[uiUnit], mauiMapped[uiUnit], (uint8)((muiMemory + (uint32)uiUnit * COPROCESSOR_MEMORY_SIZE) >> 16), COPROCESSOR_MEMORY_SIZE >> 16);
-		mauiMapped[uiUnit] = 0;
 	}
+	mauiMapped[uiUnit] = 0;
 }
 
 

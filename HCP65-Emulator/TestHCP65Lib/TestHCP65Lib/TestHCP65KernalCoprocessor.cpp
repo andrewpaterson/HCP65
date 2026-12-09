@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/FileUtil.h"
 #include "HCP65Lib/HCP65DebugPort.h"
@@ -43,10 +44,11 @@ static bool TestKernalMakeCoprocessorImage(const char* szProject, const char* sz
 // programs as \coproc.cop (CoprocTest) and \coprocmaths.cop (CoprocMaths,
 // with the maths tables), the maths tables (\OS\Math) and the driver
 // (HCP65/Drivers/CoprocessorBoard) as \OS\Drivers\COPROC.DRV; and
-// szProgram's coprocessor program as szProgramPath, if there is one.
+// szProgram's coprocessor program as szProgramPath, if there is one, and
+// the driver szDriver as szDriverPath, if there is one.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost, const char* szProgram, const char* szProgramImage, const char* szProgramPath)
+static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost, const char* szProgram, const char* szProgramImage, const char* szProgramPath, const char* szDriver, const char* szDriverPath)
 {
 	if (!TestKernalCopyBlankCard(szCard))
 	{
@@ -68,6 +70,10 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 	{
 		return false;
 	}
+	if (szDriver && !TestKernalPutDriver(szCard, szDriverPath, szDriver))
+	{
+		return false;
+	}
 	return TestKernalPutDriver(szCard, TEST_HCP65_COPROC_DRIVER_PATH, TEST_HCP65_COPROC_DRIVER);
 }
 
@@ -78,13 +84,14 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 // holding szCard (its files put by TestKernalPutCoprocessorFiles) and a
 // Coprocessor Board with iFitted coprocessors (szMachine), and runs the
 // host program szHostPath as the start up program (with szProgram's
-// coprocessor program on the card too, if there is one): it exits 0 if all it
+// coprocessor program on the card too, if there is one, and the driver
+// szDriver for the board in iDriverSocket): it exits 0 if all it
 // checks was as it should be.  The driver was loaded from the card, and
 // when the host has ended every coprocessor is stopped, its memory the
 // driver's, with no interrupt.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCard, const char* szHostPath, const char* szHost, const char* szMachine, int iFitted, const char* szProgram = NULL, const char* szProgramImage = NULL, const char* szProgramPath = NULL)
+static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCard, const char* szHostPath, const char* szHost, const char* szMachine, int iFitted, const char* szProgram = NULL, const char* szProgramImage = NULL, const char* szProgramPath = NULL, const char* szDriver = NULL, const char* szDriverPath = NULL, int iDriverSocket = -1)
 {
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
@@ -96,7 +103,7 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 	uint32					uiStatus;
 	int						i;
 
-	if (!TestKernalPutCoprocessorFiles(szCard, szHostPath, szHost, szProgram, szProgramImage, szProgramPath))
+	if (!TestKernalPutCoprocessorFiles(szCard, szHostPath, szHost, szProgram, szProgramImage, szProgramPath, szDriver, szDriverPath))
 	{
 		AssertTrue(false);
 		return;
@@ -143,9 +150,12 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 	//The driver was loaded from the card for the board.
 	AssertInt(0, sStatus.uiBadDevices);
 	AssertInt(0, sStatus.uiDriverError);
-	AssertInt(1 << TEST_HCP65_COPROC_SOCKET, sStatus.uiLoadedDrivers);
-	AssertSize(1, pcPort->NumDrivers());
-	AssertString(TEST_HCP65_COPROC_DRIVER_PATH, pcPort->GetDriver(0)->szName);
+	AssertInt((1 << TEST_HCP65_COPROC_SOCKET) | (szDriver ? (1 << iDriverSocket) : 0), sStatus.uiLoadedDrivers);
+	AssertSize(szDriver ? 2 : 1, pcPort->NumDrivers());
+	for (i = 0; (i < (int)pcPort->NumDrivers()) && (strcmp(pcPort->GetDriver(i)->szName, TEST_HCP65_COPROC_DRIVER_PATH) != 0); i++)
+	{
+	}
+	AssertTrue(i < (int)pcPort->NumDrivers());
 
 	//Closed: all stopped, their memory the driver's, and no interrupt.
 	for (i = 0; i < iFitted; i++)
@@ -216,5 +226,22 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal)
 {
 	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_TEMPLATE_CARD_IMAGE, TEST_HCP65_COPROC_TEMPLATE_HOST_PATH, TEST_HCP65_COPROC_TEMPLATE_HOST, TEST_HCP65_COPROC_MACHINE, 2, TEST_HCP65_COPROC_TEMPLATE_PROGRAM, TEST_HCP65_COPROC_TEMPLATE_IMAGE, TEST_HCP65_COPROC_TEMPLATE_PATH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's and drivers' use (CoprocessorPlan.txt B9): the VIA
+// Board's driver is the test's (CoprocKernalDriver.cpp), and
+// CoprocKernalHost.cpp, as \coprockernal.exe, asks it to use coprocessor
+// 1.  While the program has it the kernal's open is refused; free, the
+// driver opens it, loads coproc.cop, maps it (a kernel pointer), writes
+// a multiply in place, runs it and checks the product, and closes it;
+// then the program can open it again.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal)
+{
+	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_KERNAL_CARD_IMAGE, TEST_HCP65_COPROC_KERNAL_HOST_PATH, TEST_HCP65_COPROC_KERNAL_HOST, TEST_HCP65_COPROC_KERNAL_MACHINE, 2, NULL, NULL, NULL, TEST_HCP65_COPROC_KERNAL_DRIVER, TEST_HCP65_VIA_DRIVER_PATH, TEST_HCP65_COPROC_KERNAL_VIA_SOCKET);
 }
 

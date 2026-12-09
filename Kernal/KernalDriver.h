@@ -33,6 +33,7 @@ struct SKernalImage
 
 
 #define KERNAL_DRIVER_NO_OWNER			0		//Process IDs are $FC to $FF.
+#define KERNAL_DRIVER_KERNAL_OWNER		1		//The kernal or a driver, through the kernal's coprocessor functions (KernalDeviceCalls.h).
 #define KERNAL_DRIVER_ALL_UNITS			0xFFFF	//Close's unit when the process has ended.
 #define KERNAL_DRIVER_MAX_UNITS			8		//NumUnits is at most this: the VIA Board's eight VIAs.
 

@@ -3979,6 +3979,7 @@ void TestHCP65Kernal(void)
 			TestHCP65KernalCoprocessor(&sKernal);
 			TestHCP65KernalCoprocessorMatrix(&sKernal);
 			TestHCP65KernalCoprocessorTemplate(&sKernal);
+			TestHCP65KernalCoprocessorKernal(&sKernal);
 		}
 		if (TestKernalRuns("PS2"))
 		{

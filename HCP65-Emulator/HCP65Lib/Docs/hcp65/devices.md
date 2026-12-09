@@ -271,6 +271,13 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
   its heap hasn't used below the maths tables, at the board's banks, and the heap can't grow into
   them.  While it is mapped [`COPROCESSOR_BOARD_RUN`] is refused with [`KERNAL_DEVICE_IN_USE`];
   [`COPROCESSOR_BOARD_UNMAP`], closing the unit or the program ending takes the map out.
+- The kernal and drivers use the coprocessors the same way, with the same ownership: the first to open
+  a coprocessor has it until it closes it.  [`KernalCoprocessorOpen`] opens one of a board's
+  coprocessors for the kernal (a program's open is then [`KERNAL_DEVICE_IN_USE`], and the kernal's is
+  while a program has it), [`KernalCoprocessorControl`] takes the codes above,
+  [`KernalCoprocessorWait`] waits for its touch, and [`KernalCoprocessorClose`] lets it go.  For the
+  kernal, LOAD's path is the kernal's own string and MAP gives the coprocessor's memory as the kernal
+  sees it, so it reads and writes the job block in place.
 - A coprocessor tells the main processor it has finished by reading or writing `$0F:FFFF`
   ([`COPROCESSOR_TOUCH_ADDRESS`]): the board interrupts, and [`KernalDeviceWait`] wakes, or returns at
   once if the touch came first.  A wait uses the touch up; one that doesn't come in the ticks given

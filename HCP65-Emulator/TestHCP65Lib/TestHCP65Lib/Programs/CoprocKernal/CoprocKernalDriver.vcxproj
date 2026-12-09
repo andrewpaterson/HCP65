@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The test's driver for the VIA Board (VIA.DRV in TestHCP65KernalCoprocessorKernal's card), which uses a coprocessor
+       through the kernal's coprocessor functions (CoprocessorPlan.txt B9): built by the test, never by Visual Studio,
+       and only its units are listed, in link order. -->
+  <ItemGroup>
+    <ClCompile Include="CoprocKernalDriver.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CoprocKernal.h" />
+    <ClInclude Include="..\..\..\..\..\Kernal\KernalDeviceCalls.h" />
+  </ItemGroup>
+</Project>

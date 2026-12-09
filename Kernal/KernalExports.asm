@@ -193,6 +193,23 @@ _gauiKernalExports:
 		.long _KernalUnmapDeviceBanks__Fhmhj
 		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
 		.long _KernalUnmapDeviceBanks__Fhmhj.axy
+		; A coprocessor used by the kernal or a driver (KernalDeviceCalls.h, CoprocessorPlan.txt B9).
+		.long Export_KernalCoprocessorOpen__FjjPj
+		.long _KernalCoprocessorOpen__FjjPj
+		.long Export_KernalCoprocessorOpen__FjjPj_ax
+		.long _KernalCoprocessorOpen__FjjPj.ax
+		.long Export_KernalCoprocessorControl__FjjmPm
+		.long _KernalCoprocessorControl__FjjmPm
+		.long Export_KernalCoprocessorControl__FjjmPm_ax
+		.long _KernalCoprocessorControl__FjjmPm.ax
+		.long Export_KernalCoprocessorWait__Fjj
+		.long _KernalCoprocessorWait__Fjj
+		.long Export_KernalCoprocessorWait__Fjj_ax
+		.long _KernalCoprocessorWait__Fjj.ax
+		.long Export_KernalCoprocessorClose__Fj
+		.long _KernalCoprocessorClose__Fj
+		.long Export_KernalCoprocessorClose__Fj_a
+		.long _KernalCoprocessorClose__Fj.a
 KernalExportsEnd:
 
 		; The assembler counts them: eight bytes each.
@@ -371,3 +388,19 @@ Export_KernalUnmapDeviceBanks__Fhmhj:
 		.byte "_KernalUnmapDeviceBanks__Fhmhj", 0
 Export_KernalUnmapDeviceBanks__Fhmhj_axy:
 		.byte "_KernalUnmapDeviceBanks__Fhmhj.axy", 0
+Export_KernalCoprocessorOpen__FjjPj:
+		.byte "_KernalCoprocessorOpen__FjjPj", 0
+Export_KernalCoprocessorOpen__FjjPj_ax:
+		.byte "_KernalCoprocessorOpen__FjjPj.ax", 0
+Export_KernalCoprocessorControl__FjjmPm:
+		.byte "_KernalCoprocessorControl__FjjmPm", 0
+Export_KernalCoprocessorControl__FjjmPm_ax:
+		.byte "_KernalCoprocessorControl__FjjmPm.ax", 0
+Export_KernalCoprocessorWait__Fjj:
+		.byte "_KernalCoprocessorWait__Fjj", 0
+Export_KernalCoprocessorWait__Fjj_ax:
+		.byte "_KernalCoprocessorWait__Fjj.ax", 0
+Export_KernalCoprocessorClose__Fj:
+		.byte "_KernalCoprocessorClose__Fj", 0
+Export_KernalCoprocessorClose__Fj_a:
+		.byte "_KernalCoprocessorClose__Fj.a", 0
