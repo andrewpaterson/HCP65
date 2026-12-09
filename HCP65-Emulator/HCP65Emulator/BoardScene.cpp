@@ -22,6 +22,8 @@
 #include "RasterRenderLib/RasterRenderMesh.h"
 #include "WindowLib/Canvas.h"
 #include "HCP65Lib/HCP65Audio.h"
+#include "HCP65Lib/HCP65Blitter.h"
+#include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65LCD.h"
 #include "HCP65Lib/HCP65MemoryBoard.h"
 #include "HCP65Lib/HCP65SDCard.h"
@@ -125,6 +127,8 @@ static const SBoardSceneModel gasBoardSceneModels[BOARD_SCENE_NUM_MODELS] =
 	{ HCP65_VIDEO_BOARD_NAME,	"../../Kicad/Computer/Video/Video Board - Signals/Video Board - Signals.wrl",	"Video Board - Signals",	2.54,	4.445,	BOARD_SCENE_CARD_MAX_ERROR_MM,	BOARD_SCENE_VIDEO_MEMORY,	BOARD_SCENE_VIDEO_STACK_HEIGHT },
 	{ NULL,						"../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.wrl",		"Video Board - Memory",		2.54,	0.0,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 	{ HCP65_LCD_BOARD_NAME,		"../../Kicad/Computer/LCD/LCD Board/LCD Board.wrl",				"LCD Board",		1000.0,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
+	{ HCP65_BLITTER_NAME,		"../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.wrl",			"Blitter Board",	2.54,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
+	{ HCP65_GRAPHICS_NAME,		"../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.wrl",		"Graphics Board",	2.54,	4.445,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 };
 
 
