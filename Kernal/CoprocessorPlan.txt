@@ -417,7 +417,7 @@ Q17 C7: where a host's coprocessor program lives.  An HCP65 build makes one prog
     coprocessor's solution first (CBuildWorkspace::References), as a kernal is built before the programs that load
     it; each program goes on its card as its run configuration says.  The other way: a solution build that builds
     every program its projects make, each linked apart, which changes CHCP65Build and CBuildConfiguration to hold
-    more than one program.
+    more than one program.  Answered 2026-12-09: two solutions (the user chose the recommended option).
 Q18 B9: how the kernal and drivers use the coprocessors.  Answered 2026-12-09: a thin kernal API (the user chose the
     recommended option): KernalCoprocessorOpen, Control, Wait and Close under a kernal owner ID beside the process
     IDs; the driver reads LOAD's path and gives MAP's memory as kernel addresses for that owner, so there is no
