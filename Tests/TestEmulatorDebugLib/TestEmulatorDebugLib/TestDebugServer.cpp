@@ -1491,7 +1491,7 @@ static void TestDebugServerProcessors(void)
 	AssertTrue(pcClient->Continue());
 	TestDebugWaitForStop(psLink, DS_Breakpoint, 0x1001);
 	AssertInt(1, pcClient->GetStopProcessor());
-	AssertInt(2, pcClient->GetStopSpace());
+	AssertInt(1, pcClient->GetStopSpace());	//The main processor's space, not the second's.
 	AssertInt(1, pcClient->GetRegistersProcessor());
 	AssertIntHex(0x1001, pcClient->GetRegistersAddress());
 	AssertIntHex(0x1001, pcClient->GetProcessorStopAddress(1));
