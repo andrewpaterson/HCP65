@@ -173,6 +173,7 @@ protected:
 	CArraySize								maiRelocations;
 	CHashMapString<uint32, SArrayLargeSize>	mcGroups;
 	CArrayChars								maszMissing;
+	CArrayChars								maszMissingUsers;	//The object that needs each missing name.
 	CArraySize								maiPlacement;
 	size									muiNumAtPlacements;	//The sections with an address (at) are maiPlacement's first ones.
 	CAsm65Object							mcStubs;
@@ -250,6 +251,7 @@ public:
 	void				DescribeMissing(const char* szWhat, const char* szName, CChars* pszDest);
 	size				NumMissing(void) const override;
 	char*				GetMissing(size uiIndex) override;
+	char*				GetMissingUser(size uiIndex);
 	size				NumFixups(void) const;
 	SAsm65Fixup*		GetFixup(size uiIndex);
 	size				NumUnits(void) const override;

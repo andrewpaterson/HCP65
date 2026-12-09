@@ -976,6 +976,7 @@ void TestAsm65LinkerRelocatable(void)
 	//Only Kernal is an import: Other is only used by removed code.  Nothing was stubbed.
 	AssertSize(1, sTest.cLinker.NumMissing());
 	AssertString("Kernal", sTest.cLinker.GetMissing(0));
+	AssertString("a", sTest.cLinker.GetMissingUser(0));
 	iEntry = LinkedSymbol(&sTest, "Entry");
 	iData = LinkedSymbol(&sTest, "gData");
 	AssertLong(ASM65_DEFAULT_TEXT_ADDRESS, iEntry);

@@ -84,6 +84,7 @@ void CAsm65Linker::Init(void)
 	maiRelocations.Init();
 	mcGroups.Init();
 	maszMissing.Init();
+	maszMissingUsers.Init();
 	maiPlacement.Init();
 	muiNumAtPlacements = 0;
 	mcStubs.Init("linker stubs");
@@ -161,6 +162,7 @@ void CAsm65Linker::Kill(void)
 	mapcResidents.Kill();
 	mcStubs.Kill();
 	maiPlacement.Kill();
+	maszMissingUsers.Kill();
 	maszMissing.Kill();
 	mcGroups.Kill();
 	maiRelocations.Kill();
@@ -702,6 +704,7 @@ void CAsm65Linker::FindMissing(CAsm65LinkReferences* pcReferences)
 			continue;
 		}
 		maszMissing.Add(szName);
+		maszMissingUsers.Add(masObjects.Get(psReference->uiObject)->pcObject->GetName());
 		if (!mbStubMissing && !mbRelocatable)
 		{
 			mcErrors.Add(masObjects.Get(psReference->uiObject)->pcObject->GetName(), 0, 0, "Undefined symbol", szName);
@@ -2304,4 +2307,16 @@ size CAsm65Linker::NumMissing(void) const
 char* CAsm65Linker::GetMissing(size uiIndex)
 {
 	return maszMissing.GetText(uiIndex);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The object (a unit, by its name) that needs GetMissing(uiIndex): the
+// first of them, if several do.
+//
+//////////////////////////////////////////////////////////////////////////
+char* CAsm65Linker::GetMissingUser(size uiIndex)
+{
+	return maszMissingUsers.GetText(uiIndex);
 }
