@@ -99,6 +99,20 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 
 //////////////////////////////////////////////////////////////////////////
 //
+// szCard in the SD Card Board's volume socket, in place of the card the
+// machine's description names (another test's: the template's test
+// shares Machines/Coprocessor.xml with TestHCP65KernalCoprocessor).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalInsertCard(CHCP65SDCard* pcSDCard, const char* szCard)
+{
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	AssertTrue(pcSDCard->InsertCard(szCard, false, TEST_HCP65_CARD_SOCKET));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
 // holding szCard (its files put by TestKernalPutCoprocessorFiles) and a
 // Coprocessor Board with iFitted coprocessors (szMachine), and runs the
@@ -138,6 +152,7 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 		return;
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalInsertCard(pcSDCard, szCard);
 	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
 	pcBoard = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_COPROC_SOCKET, HCP65_COPROCESSOR_BOARD_NAME);
 	AssertInt(iFitted, pcBoard->NumFitted());

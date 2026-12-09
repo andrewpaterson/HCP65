@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalCoprocessor's Small Mainboard: a Coprocessor Board with two coprocessors in socket X, which the -->
-<!-- kernal gives a main memory window.  Files are relative to this one; the test writes the card into Output. -->
+<!-- kernal gives a main memory window.  Files are relative to this one; the test writes the card into Output.  The -->
+<!-- template's and the debug test's run here on cards of their own, put in socket 2 in place of this one. -->
 <Mainboard Type="Small">
 	<Processor Index="0">
 		<Board Socket="3" Type="Coprocessor Board" Coprocessors="2"/>
