@@ -428,7 +428,8 @@ Q19 D2: stepping a coprocessor.  Recommended: the whole machine runs while it ta
 Q20 D3: how the debugger learns which program a coprocessor runs.  Recommended: the driver tells the debug port at
     each LOAD (D3), so it is right whoever loads it (a program, the kernal, a driver) and whatever the file is called.
     The other way: the IDE guesses from the host's <ProjectReference> and binds the program in every coprocessor
-    space, which needs no kernal change but is wrong when a host loads two programs or none.  Not answered.
+    space, which needs no kernal change but is wrong when a host loads two programs or none.  Answered 2026-12-09:
+    the driver tells the debug port (the user chose the recommended option).
 Q21 D5: where the processor is chosen.  Recommended: a Processor list on the Debug toolbar, as Visual Studio's Debug
     Location toolbar chooses a thread, with the stopped one chosen at each stop.  The other ways: a Processors window
     (as Visual Studio's Threads window), or a list in the Debug tab.  Not answered.
