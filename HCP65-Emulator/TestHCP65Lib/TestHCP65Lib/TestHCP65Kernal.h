@@ -478,6 +478,9 @@ void TestKernalBuilt(int64 iStart);
 //(false if there is none).
 void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szExtension);
 bool TestKernalCacheFetch(const char* szKey, const char* szExtension, const char* szDest);
+//Whether another process kept the build szKey while this one waited, else this one claims it to build, then releases.
+bool TestKernalCacheClaim(const char* szKey, const char* szExtension);
+void TestKernalCacheRelease(const char* szKey);
 
 //Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS and OS2.SYS as
 //\OS\OS.SYS and \OS\OS2.SYS) for the boot loader and the kernal to load.

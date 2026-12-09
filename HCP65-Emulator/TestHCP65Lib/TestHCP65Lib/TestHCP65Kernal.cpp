@@ -12,6 +12,7 @@
 #include "BaseLib/DataMemory.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/Timer.h"
+#include "BaseLib/NativeThread.h"
 #include "Assembler65Lib/Asm65Object.h"
 #include "Assembler65Lib/AsmW65C816StackWalker.h"
 #include "AssemblerLib/AsmProfile.h"
@@ -51,6 +52,7 @@
 
 
 #define TEST_KERNAL_OUTPUT_PATHS	64	//TestKernalOutput's names.
+#define TEST_KERNAL_CACHE_WAIT		900	//Seconds TestKernalCacheClaim waits for another process's build.
 #include "../../../ModPlay/ModPlaySamples.h"
 
 
@@ -252,6 +254,67 @@ void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szE
 	}
 	szTemporary.Kill();
 	szPath.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Called when szKey's build (its szExtension file) is not in the cache:
+// true once another process has kept it, false if this one is to build it.
+// The first to want it claims it (its .lock file, made only if it isn't
+// there) and the others wait for its file, so processes sharing the
+// cache, started together, don't make the same build side by side.  A
+// claim is left with TestKernalCacheRelease once the build is kept (or
+// failed: a waiting process then claims it).  After TEST_KERNAL_CACHE_WAIT
+// seconds a process builds it anyway.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestKernalCacheClaim(const char* szKey, const char* szExtension)
+{
+	CFileUtil	cFileUtil;
+	CChars		szLock;
+	CChars		szPath;
+	FILE*		pFile;
+	int			iWaited;
+	bool		bKept;
+
+	TestKernalCachePath(&szLock, szKey, ".lock");
+	TestKernalCachePath(&szPath, szKey, szExtension);
+	bKept = false;
+	for (iWaited = 0; iWaited < TEST_KERNAL_CACHE_WAIT * 10; iWaited++)
+	{
+		if (cFileUtil.Exists(szPath.Text()))
+		{
+			bKept = true;
+			break;
+		}
+		pFile = fopen(szLock.Text(), "wx");
+		if (pFile)
+		{
+			fclose(pFile);
+			break;
+		}
+		ThreadSleep(100);
+	}
+	szPath.Kill();
+	szLock.Kill();
+	return bKept;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The claim on szKey's build (TestKernalCacheClaim) left.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestKernalCacheRelease(const char* szKey)
+{
+	CFileUtil	cFileUtil;
+	CChars		szLock;
+
+	TestKernalCachePath(&szLock, szKey, ".lock");
+	cFileUtil.Delete(szLock.Text());
+	szLock.Kill();
 }
 
 
@@ -493,7 +556,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 		szKey.Append(" ")->Append(aszLibraries[i]);
 	}
 	aiCached.Init();
-	if (TestKernalCacheRead(szKey.Text(), ".exe", &aiCached))
+	if (TestKernalCacheRead(szKey.Text(), ".exe", &aiCached) || (TestKernalCacheClaim(szKey.Text(), ".exe") && TestKernalCacheRead(szKey.Text(), ".exe", &aiCached)))
 	{
 		AssertTrue(TestKernalCacheFetch(szKey.Text(), ".debug", szDebug.Text()));
 		szDebug.SetLength(szDebug.FindFromEnd('.'));
@@ -555,6 +618,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 			TestKernalCacheStore(szDebug.Text(), szKey.Text(), ".exe");
 		}
 	}
+	TestKernalCacheRelease(szKey.Text());
 	szDebug.Kill();
 	szKey.Kill();
 	cExe.Kill();
@@ -587,7 +651,7 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 	szCopy.Append(szFile ? szFile + 1 : szName);
 	szKey.Init("driver ")->Append(szProjectFile);
 	aiCached.Init();
-	if (TestKernalCacheRead(szKey.Text(), ".drv", &aiCached))
+	if (TestKernalCacheRead(szKey.Text(), ".drv", &aiCached) || (TestKernalCacheClaim(szKey.Text(), ".drv") && TestKernalCacheRead(szKey.Text(), ".drv", &aiCached)))
 	{
 		bBuilt = FatPutFileOnImage(szImage, szName, aiCached.GetData(), aiCached.NumElements());
 		AssertTrue(bBuilt);
@@ -631,6 +695,7 @@ bool TestKernalPutDriver(const char* szImage, const char* szName, const char* sz
 		AssertTrue(cDriver.Write(szCopy.Text()));
 		TestKernalCacheStore(szCopy.Text(), szKey.Text(), ".drv");
 	}
+	TestKernalCacheRelease(szKey.Text());
 	szKey.Kill();
 	szCopy.Kill();
 	cDriver.Kill();
