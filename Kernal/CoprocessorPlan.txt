@@ -127,7 +127,7 @@ heap banks below the maths tables at the window's physical banks (a physical ban
 >> 16), KernalUnmapDeviceBanks clears only those entries, both exported; KernalMapHeapBanks refuses banks a board is
 mapped at.  CCoprocessor::Map and Unmap.  CoprocHost reads its job block and product in place.
 
-Built 2026-12-09: B9 (Q18).  KernalDeviceCalls.h: KernalCoprocessorOpen (board, unit), KernalCoprocessorControl
+Built 2026-12-09: B9 (Q18).  HCP65 b271889: KernalDeviceCalls.h: KernalCoprocessorOpen (board, unit), KernalCoprocessorControl
 (COPROCESSOR_BOARD_*), KernalCoprocessorWait and KernalCoprocessorClose, exported; handles in the device calls' table
 owned by KERNAL_DRIVER_KERNAL_OWNER (1), so a coprocessor is the first opener's, program or kernal, until it closes it
 (Open fails KERNAL_DEVICE_IN_USE; it doesn't wait).  For that owner COPROC.DRV reads LOAD's path as a kernel string
