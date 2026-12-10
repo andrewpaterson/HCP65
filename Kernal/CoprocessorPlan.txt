@@ -372,7 +372,7 @@ shows, which programs sharing addresses (a coprocessor's and its host's) got wro
 steps) is still open: a step of one does nothing.
 
 D6: TestEmulatorDebugLib (TestDebugServerProcessors, 1059/1059), the CoprocDebug kernal test (the Coprocessor kernal
-tests 2660/2660) and the IDE's debug-coprocessor check, as above.
+tests 2660/2660) and the IDE's debug-coprocessor check, as above.  TestHCP65Lib after part D: 4554/4554 (Release x64).
 
 Built 2026-12-10: D7.  debugger.md (the chosen processor, the coprocessor table row), debugging.md (Debugging a
 coprocessor program), coprocessors.md (Debugging) and emulator.md (the Coprocessor machine).
