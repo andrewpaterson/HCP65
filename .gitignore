@@ -61,6 +61,8 @@ temp-freerouting.dsn
 /Tests/TestLibc65/TestLibc65/Log_816.txt
 /Tests/TestBaseLib65/TestBaseLib65/Log_816.txt
 /Tests/TestBaseLib65/TestBaseLib65/Log_65C64.txt
+# A *65 suite's two processors' logs when the sweep runs them at the same time (Tests/Sweep.py's TOGETHER)
+/Tests/Test*65/Test*65/*Log.txt
 *.layout.user
 *.hcp65workspace
 # A template's workspace is what New Project opens (Templates/README.md).

@@ -19,12 +19,14 @@ sSpec.loader.exec_module(Sweep)
 
 #By exe: the suites run side by side in parts, by RunParallel.py, as many processes as their weight.
 PARALLEL = ["TestCppCompiler65Lib", "TestHCP65Lib"]
-WEIGHTS = {"TestCppCompiler65Lib": 4, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestHCP65Lib": 8}	#By exe; 1 for the others.
+WEIGHTS = {"TestCppCompiler65Lib": 8, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestHCP65Lib": 8}	#By exe; 1 for the others.
 #Seconds the longest solutions' suites take (Release|x64), for the order until a sweep has kept its own.
 DEFAULT_SECONDS = {"HCP65Emulator.sln": 600, "TestSupportLib65.sln": 1165, "TestBaseLib65.sln": 372, "TestStandardLib65.sln": 429,
 				   "TestCppCompiler65Lib.sln": 210}
 #The *65 suites copy their non-65 suite's directory (TestProject65CopyDirectory), so they don't run beside it.
 COPIES = {"TestBaseLib65": "TestBaseLib", "TestStandardLib65": "TestStandardLib", "TestSupportLib65": "TestSupportLib"}	#By exe.
+#The *65 suites' two processors run at the same time (each in its own Output/<target>), each with its own log.
+TOGETHER = ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65"]	#By exe.
 
 
 def Items():
@@ -53,5 +55,5 @@ def Items():
 
 
 if __name__ == "__main__":
-	Sweep.Configure(os.path.join(HERE, "Output"), WEIGHTS, DEFAULT_SECONDS, COPIES, PARALLEL)
+	Sweep.Configure(os.path.join(HERE, "Output"), WEIGHTS, DEFAULT_SECONDS, COPIES, PARALLEL, TOGETHER)
 	sys.exit(Sweep.main(Items()))
