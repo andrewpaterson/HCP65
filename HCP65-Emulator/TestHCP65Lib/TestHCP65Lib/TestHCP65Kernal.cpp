@@ -3276,7 +3276,7 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 // there was none).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -3284,6 +3284,8 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	CHCP65UARTBoard*	pcUART;
 	CHCP65UARTPrinter	cPrinter;
 	int					i;
+	char				acPrinted[1024];
+	size_t				uiPrinted;
 
 	AssertTrue(FatPutFileOnImage(szImage, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
 	memset(psStatus, 0, sizeof(STestKernalStatus));
@@ -3310,11 +3312,30 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 			//Stopped where the kernal told of it, before the process ended: the machine goes on.
 			AssertFalse(cHCP65.IsStopped());
 		}
+		if (szTypeAfter)
+		{
+			//szKeys typed on the UART's TTL port, once, when szTypeAfter has been printed.
+			fflush(pfFile);
+			rewind(pfFile);
+			uiPrinted = fread(acPrinted, 1, sizeof(acPrinted) - 1, pfFile);
+			acPrinted[uiPrinted] = '\0';
+			fseek(pfFile, 0, SEEK_END);
+			if (strstr(acPrinted, szTypeAfter))
+			{
+				pcUART->GetTTL()->HostSend((const uint8*)szKeys, strlen(szKeys));
+				szTypeAfter = NULL;
+			}
+		}
 		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, psStatus);
 		if (TestKernalIsDone(psStatus) || cHCP65.IsStopped())
 		{
 			break;
 		}
+	}
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("%d runs of %d\n", i, TEST_HCP65_MAX_RUNS);
+		fflush(stdout);
 	}
 	//The UART's last characters out of its FIFO and shift register.
 	for (i = 0; i < 100; i++)
@@ -3378,11 +3399,12 @@ static uint32 TestKernalStackUnused(const uint8* puiBank0, uint32 uiBottom, uint
 // Programs/MultitaskTest, run as \multi.exe, the start up program, starts
 // copies of itself that spin, sleep, leave a child behind and write to
 // the console in the background, and checks what the program calls say
-// of them; it exits with the line of the check that failed (0 if none
-// did), leaving a spinner running, which the kernal ends.  The console's
-// text (the UART's TTL port) has its lines and its shared child's, not
-// the other child's.  TEST_HCP65_VERBOSE: how much of each kernal stack
-// was never used.
+// of them; shared memory (A8) with children; and it waits for a key while
+// a child counts, which this types once it says "Key".  It exits with
+// the line of the check that failed (0 if none did), leaving a spinner
+// running, which the kernal ends.  The console's text (the UART's TTL
+// port) has its lines and its shared child's, not the other child's.
+// TEST_HCP65_VERBOSE: how much of each kernal stack was never used.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalMultitask(STestKernal* psKernal)
@@ -3414,7 +3436,7 @@ void TestHCP65KernalMultitask(STestKernal* psKernal)
 	}
 	puiBank0 = (uint8*)malloc(TEST_HCP65_BANK0_SIZE);
 	memset(puiBank0, 0, TEST_HCP65_BANK0_SIZE);
-	TestKernalBootPrint(psKernal, TEST_HCP65_MULTI_PATH " 0\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_MULTI_MACHINE, puiBank0);
+	TestKernalBootPrint(psKernal, TEST_HCP65_MULTI_PATH " 0\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_MULTI_MACHINE, puiBank0, TEST_HCP65_MULTI_KEY_TEXT, "k");
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);

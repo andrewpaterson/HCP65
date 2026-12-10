@@ -313,6 +313,20 @@ KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
 
 	case KERNAL_SYSTEM_CALL_MATH_TABLES:
 		return KernalMathTablesCall();
+
+	case KERNAL_SYSTEM_CALL_SHARE:
+		uiResult = KernalShareBanks(sCall.uiAddress, sCall.uiIndex, (uint8*)&sCall.uiResult);
+		if ((uiResult == KERNAL_RESULT_SUCCESS) && !KernalCopyToUser(uiAddress + KERNAL_SYSTEM_CALL_RESULT, (uint8*)&sCall.uiResult, 1))
+		{
+			uiResult = KERNAL_RESULT_BAD_ADDRESS;
+		}
+		return uiResult;
+
+	case KERNAL_SYSTEM_CALL_MAP_SHARED:
+		return KernalMapShared((uint8)sCall.uiIndex, sCall.uiAddress);
+
+	case KERNAL_SYSTEM_CALL_UNMAP_SHARED:
+		return KernalUnmapShared(sCall.uiAddress);
 	}
 	return KERNAL_RESULT_NOT_FOUND;
 }

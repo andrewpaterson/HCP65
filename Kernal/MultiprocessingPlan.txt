@@ -1,10 +1,11 @@
-Status: Under way 2026-12-09 — A0-A7, A9 built on the Small Mainboard; A10's tests in part (TestHCP65KernalMultitask).
-Next: A8 shared memory, then the rest of A10 (a waiting program woken by a key); then Part B.
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10, shared memory 2026-12-10)
+Next: Part E's share for Part A (Kernal/Docs), then Part B from B1 (the CHCP65 split, agreed with the coprocessor session)
+Waiting on the user: Q19 was built on Claude's choice and is open to the user
 
 Multitasking and the Full Mainboard - plan
 ==========================================
 
-Written 2026-12-09.  A0 done (reading only); A1-A7 and A9 built 2026-12-09 (see each's Built note).  The user's intent: emulate the Full Mainboard, whose
+Written 2026-12-09.  A0 done (reading only); A1-A7 and A9 built 2026-12-09, A8 and A10 2026-12-10: Part A is done (see each's Built note).  The user's intent: emulate the Full Mainboard, whose
 three Processor Boards share a 75MHz clock, a third each (three 25MHz processors), and have the kernal use them.  The
 user's decisions are in the questions at the end (Q1-Q14, all answered on 2026-12-09); the points marked "my choice"
 are mechanics I settled, for the user to read.
@@ -152,6 +153,17 @@ A8  Shared memory (Q7): a call that maps the same physical banks into another pr
     started), freed when the last one unmaps it.  No threads.  Shared in whole 64KB banks (the remap table's unit),
     at a bank each process chooses for itself, so a block may be at different addresses in different processes:
     data in it holds offsets from the block's start, not pointers.
+    Built 2026-12-10: three system calls (COP 13: KERNAL_SYSTEM_CALL_SHARE, _MAP_SHARED, _UNMAP_SHARED; UserLib's
+    KernalShareBanks, KernalMapShared, KernalUnmapShared in HCP65User.h).  Share takes main memory banks kernel mode
+    reaches (never low banks, never the last free bank), clears them and maps them at the caller's chosen unmapped heap
+    banks; its ID (1 to 8) goes back in the call block's uiResult.  A shared bank's owner (gauiKernalBankOwners) is the
+    block's ID, not a process's, so the heap calls (KernalMapBanks, KernalUnmapBanks) and a process's end leave it
+    alone; the block's banks are the physical banks with that owner, lowest first, so no list is kept: a count of the
+    processes mapping each block and its size, 16 bytes (KernalMemory.h).  KernalFreeProcess unmaps the blocks a process
+    maps as it ends, and the last unmap frees the banks.  My choices (Q19): any process given the ID may map a block, up
+    to 8 blocks at once, a process maps a block once, and the kernal doesn't choose the bank.  Room: the late region
+    has 6 bytes left (A8 moved other late code into the early region); the early code's tail has about 9KB in bank 1,
+    460 bytes in bank 2 and 18KB in bank 3, so nothing needed shrinking yet.
 A9  Everything that assumes one running process, as A0 found it (below): the per-call state saved per process, the
     IDs, nesting and the boot program, the waits, the file system's gate.
     Built: the call state (gsKernalCall and the call's number and return) saved per process across a switch; the
@@ -161,10 +173,21 @@ A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each c
     Built so far: TestHCP65KernalMultitask (its own machine, Multitask.xml) runs multi.exe: spinners side by side,
     a sleeper's exit code, an orphan, a start past 13 processes refused (KERNAL_RESULT_NO_PROCESS), hidden and shared
     background output; it prints every kernal stack's unused bytes with TEST_HCP65_VERBOSE.  The Boot test runs
-    modplay in a second process.  Still to do: a waiting program woken by a key, shared memory (A8).
+    modplay in a second process.
+    Built 2026-12-10, the rest: multi.exe's shared memory checks (MultiShared): a block of two banks seen by a child
+    at other banks, freed only by the last unmap (the parent's, while a child still maps it, isn't), freed with a
+    program that ends without unmapping, eight blocks and a ninth refused, and the calls' refusals; and the key
+    (MultiKey): the start up program waits on its console's input while a child counts in a shared block, the test
+    types a key on the UART once "Key" is shown (TestKernalBootPrint's szTypeAfter and szKeys), and the count went on
+    while it slept.  multi.exe now links UserFiles.cpp and UserDevices.cpp: without them the 816 linker stubbed the
+    calls with stp.  The run takes 1057 of the test's 2000 runs; the start up program's kernal stack came within 1063
+    bytes of its 3KB.  TestHCP65Lib (Linux, Release 64, RunParallel -jobs 8): 4557 pass, 0 fail; the part running
+    CoprocDebug stops on a card only the Coprocessor group makes, as it did before A8 (the coprocessor session's,
+    told 2026-12-10).
 
-Room: the late code fills $70000-$7F000 exactly after A, and banks 1-3 have about 340, 1.2K and 1.7K bytes free.
-The next large kernal feature will need room made by shrinking and moving code (Q18).
+Room (2026-12-10, after A8): the late code fills $70000-$7F000 but 6 bytes; what doesn't fit there is placed with the
+early code, whose banks end with about 9KB (bank 1), 460 bytes (bank 2) and 18KB (bank 3) free.  When a build
+overflows, room is made by shrinking and moving code (Q18).
 
 
 Part B: the emulator's Full Mainboard
@@ -288,6 +311,14 @@ kernal's coprocessor Control and Wait (KernalDeviceCalls.cpp) take the board's s
 KernalLoadPlacedObject and KernalCopyMathTables read the card on the file stack (KernalOnFileStack), as the driver
 calls them inside a device call on a process's 3KB stack; KernalMapDeviceBanks takes any process ID (KernalIsProcessID)
 and the scheduler's arrays.  The merged late code has 5 bytes left (Q18).
+Agreed 2026-12-10 with the coprocessor session: this plan builds B1 (the CHCP65 split); that session doesn't change
+CHCP65's structure.  D1 is built (CoprocessorPlan.txt's D1-D7: the debug protocol's version 13, a processor field,
+CHCP65DebugTarget's processors 1 to n the coprocessors); this plan's Part D adds MPU1 and MPU2 to it.  Its notes for
+that: a stop's space and process are processor 0's (CDebugServer::FillStopPlace), which MPU1 and MPU2, with kernel
+and user modes of their own, will need per processor; processor numbers shift if MPU1 and MPU2 go first (the
+coprocessor tests and the IDE's debug-coprocessor check follow); the IDE treats every processor but 0 as a coprocessor
+(CIDEDebugging::CanStep, GetStackSpace, GetTableRank), so the welcome needs a processor kind; data breakpoints and
+profiling are processor 0's only.
 
 
 Questions for the user
@@ -350,3 +381,10 @@ Q18 The kernal's room (A, Room above): the late code is full, and every bank of 
     table), so there is no bank to add.
     Answered 2026-12-09: shrink and move code; no layout change.  When a build overflows, make code smaller (big rare
     paths not inlined, shared helpers) and move late code to whichever bank has room.
+Q19 Who may map a shared block (A8, decided while building).  Options: (a) any process given its ID (built, my
+    recommendation: the plan's use is a program and the helpers it starts, which it hands the ID to; nothing on the
+    machine is protected from its programs anyway, and it costs no code); (b) only the block's creator and the
+    processes it started, and theirs (a check against each process's parent, about 100 bytes of kernal); (c) a name
+    instead of an ID, so unrelated programs can find a block (more code and a table of names).
+    Built as (a), on Claude's choice; open to the user.  Also chosen while building, for the user to read: up to 8
+    blocks at once, a block's banks cleared as it is made, and the program chooses the bank (the kernal doesn't).

@@ -21,6 +21,8 @@ extern "C" void		__HeapInit(void* pvStart, uint32 uiBytes);
 uint8					gauiKernalBanks[KERNAL_NUM_BANKS];
 uint8					gauiKernalBankOwners[KERNAL_NUM_BANKS];
 uint8					gauiKernalTableBanks[KERNAL_NUM_TABLE_BANKS];
+uint8					gauiKernalSharedMaps[KERNAL_MAX_SHARED_BLOCKS];
+uint8					gauiKernalSharedBanks[KERNAL_MAX_SHARED_BLOCKS];
 uint16					guiKernalProcessBanks;
 uint16					guiKernalFreeBanks;
 uint16					guiKernalLowBanks;

@@ -211,6 +211,26 @@ extern "C" uint16	KernalMapBanks(void* pvBank, uint16 uiBanks);
 //KERNAL_RESULT_BAD_ADDRESS if they aren't all the heap's.
 extern "C" uint16	KernalUnmapBanks(void* pvBank, uint16 uiBanks);
 
+//Shared memory: whole banks of main memory several programs map, each at a bank of its heap it chooses, so the same
+//block may be at different addresses in different programs: what is kept in it holds offsets from its start, not
+//pointers.  A program shares memory with programs it starts by passing them the block's ID (as their argument, say).
+//Choose banks the heap won't grow into (the highest below KERNAL_HEAP_END, for example): KernalMapBanks refuses a
+//bank a shared block is mapped at.  The kernal frees a block when the last program mapping it unmaps it or ends.  Up
+//to KERNAL_MAX_SHARED_BLOCKS blocks are shared at once.  There are no locks: shared data needs single-writer structures.
+#define KERNAL_MAX_SHARED_BLOCKS	8
+
+//A new block of uiBanks banks, cleared, mapped from pvBank (the first byte of a bank); its ID (1 to
+//KERNAL_MAX_SHARED_BLOCKS) in *puiShared.  KERNAL_RESULT_BAD_ADDRESS if the banks aren't all unmapped heap banks,
+//KERNAL_RESULT_NO_MEMORY if there isn't the memory or a free block.
+extern "C" uint16	KernalShareBanks(void* pvBank, uint16 uiBanks, uint8* puiShared);
+
+//Maps block uiShared from pvBank.  KERNAL_RESULT_NOT_FOUND if there is no such block; KERNAL_RESULT_BAD_ADDRESS if
+//its banks from pvBank's aren't all unmapped heap banks, or the program maps it already.
+extern "C" uint16	KernalMapShared(uint8 uiShared, void* pvBank);
+
+//Unmaps the block the program maps from pvBank (its first byte).  KERNAL_RESULT_BAD_ADDRESS if none starts there.
+extern "C" uint16	KernalUnmapShared(void* pvBank);
+
 //How the system calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_SYSTEM_CALL_DIRECTORY		0
 #define KERNAL_SYSTEM_CALL_FILE_WRITE		1
@@ -220,16 +240,19 @@ extern "C" uint16	KernalUnmapBanks(void* pvBank, uint16 uiBanks);
 #define KERNAL_SYSTEM_CALL_MAP_BANKS		5
 #define KERNAL_SYSTEM_CALL_UNMAP_BANKS		6
 #define KERNAL_SYSTEM_CALL_MATH_TABLES		7		//KernalLoadMathTables.
+#define KERNAL_SYSTEM_CALL_SHARE			8		//KernalShareBanks: the ID goes in uiResult's first byte.
+#define KERNAL_SYSTEM_CALL_MAP_SHARED		9
+#define KERNAL_SYSTEM_CALL_UNMAP_SHARED		10
 
 struct SKernalSystemCall
 {
 	uint16	uiCall;			//+0   KERNAL_SYSTEM_CALL_*.
-	uint16	uiIndex;		//+2   Directory: the entry.  Map and unmap banks: how many.
+	uint16	uiIndex;		//+2   Directory: the entry.  Map and unmap banks, and share: how many.  Map shared: the ID.
 	uint32	uiPath;			//+4   The path (in the program's memory), or 0.
 	uint32	uiAddress;		//+8   Directory and Memory: where the answer goes.  File write: the bytes.  Map and unmap
-							//     banks: the first bank's.
+							//     banks, share, map and unmap shared: the first bank's.
 	uint32	uiLength;		//+12  File write: how many.
-	uint32	uiResult;		//+16
+	uint32	uiResult;		//+16  Share: the ID.
 };
 
 extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall);

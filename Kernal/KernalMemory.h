@@ -1,6 +1,7 @@
 #ifndef __KERNAL_MEMORY_H__
 #define __KERNAL_MEMORY_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "UserLib/HCP65User.h"
 
 
 //The kernal's memory.  Its heap (malloc) is MPU RAM's bank 6, below the remap table: it is always there.  Drivers go in
@@ -45,8 +46,16 @@
 												//read through a 16 bit index, or by a board that doesn't count past a bank.
 
 
+//Shared memory (MultiprocessingPlan.txt A8): a block of whole banks of main memory that several processes map, each at
+//a bank of its heap it chooses.  A shared block's banks are owned by the block, not a process: their owner
+//(gauiKernalBankOwners) is the block's ID, 1 to KERNAL_MAX_SHARED_BLOCKS (HCP65User.h), which no process ID is; its
+//banks are the physical banks with that owner, lowest first.  The block is freed when the last process mapping it
+//unmaps it or ends.
 extern uint8	gauiKernalBanks[KERNAL_NUM_BANKS];
-extern uint8	gauiKernalBankOwners[KERNAL_NUM_BANKS];	//The process ID a physical bank is given to, 0 if none.
+extern uint8	gauiKernalBankOwners[KERNAL_NUM_BANKS];	//The process ID a physical bank is given to, the shared block's
+														//ID if it is shared, 0 if none.
+extern uint8	gauiKernalSharedMaps[KERNAL_MAX_SHARED_BLOCKS];	//The processes mapping each shared block, 0 if it is free,
+extern uint8	gauiKernalSharedBanks[KERNAL_MAX_SHARED_BLOCKS];	//and how many banks it has.
 extern uint8	gauiKernalTableBanks[KERNAL_NUM_TABLE_BANKS];
 extern uint16	guiKernalProcessBanks;		//The banks that are KERNAL_BANK_PROCESS,
 extern uint16	guiKernalFreeBanks;			//and those of them no process has (kept by KernalSetBankUse and Owner).

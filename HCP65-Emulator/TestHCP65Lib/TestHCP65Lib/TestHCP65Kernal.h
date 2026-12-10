@@ -118,7 +118,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_MULTI_CARD_IMAGE	TestKernalOutput("MultiCard.img")
 #define TEST_HCP65_MULTI_PROGRAM	"Programs" _FS_ "MultitaskTest" _FS_ "MultitaskTest.vcxproj"
 #define TEST_HCP65_MULTI_PATH		"\\multi.exe"
-#define TEST_HCP65_MULTI_TEXT		"Start\nShared\nEnd\n"	//MultitaskTest.cpp's lines and its shared child's.
+#define TEST_HCP65_MULTI_TEXT		"Start\nShared\nKey\nEnd\n"	//MultitaskTest.cpp's lines and its shared child's.
+#define TEST_HCP65_MULTI_KEY_TEXT	"Key\n"		//Where it waits for a key, which the test types.
 #define TEST_HCP65_MAIN_STACK		0xA000		//KernalScheduler.h's kernal stacks: the main one,
 #define TEST_HCP65_MAIN_STACK_SIZE	0x2000
 #define TEST_HCP65_STACK_SIZE		0x0C00		//a process's, from $FF's below the main one down,

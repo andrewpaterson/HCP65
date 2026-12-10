@@ -117,6 +117,53 @@ extern "C" uint16 KernalUnmapBanks(void* pvBank, uint16 uiBanks)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalShareBanks(void* pvBank, uint16 uiBanks, uint8* puiShared)
+{
+	SKernalSystemCall	sCall;
+	uint16				uiResult;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_SHARE, NULL);
+	sCall.uiIndex = uiBanks;
+	sCall.uiAddress = (uint32)pvBank;
+	uiResult = KernalSystemCall(&sCall);
+	*puiShared = (uint8)sCall.uiResult;
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalMapShared(uint8 uiShared, void* pvBank)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_MAP_SHARED, NULL);
+	sCall.uiIndex = uiShared;
+	sCall.uiAddress = (uint32)pvBank;
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalUnmapShared(void* pvBank)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_UNMAP_SHARED, NULL);
+	sCall.uiAddress = (uint32)pvBank;
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A file call's block, cleared, for uiCall on the file uiHandle.
 //
 //////////////////////////////////////////////////////////////////////////

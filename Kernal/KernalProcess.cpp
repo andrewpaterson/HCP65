@@ -633,6 +633,206 @@ uint16 KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the uiBanks banks from uiAddress's are the running process's
+// heap's (KernalIsHeapBanks) and none of them is mapped.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalAreBanksUnmapped(const uint8* puiPage, uint32 uiAddress, uint16 uiBanks)
+{
+	uint16	i;
+
+	if (!KernalIsHeapBanks(uiAddress, uiBanks))
+	{
+		return false;
+	}
+	for (i = 0; i < uiBanks; i++)
+	{
+		if (puiPage[(uiAddress >> 16) + i] != 0)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Shared block uiShared's banks (KernalMemory.h) put in the remap page
+// from uiBank, lowest physical bank first, and one more process counted
+// as mapping it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalPutShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
+{
+	uint16	uiPhysical;
+
+	for (uiPhysical = 1; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
+	{
+		if (gauiKernalBankOwners[uiPhysical] == uiShared)
+		{
+			puiPage[uiBank] = (uint8)uiPhysical;
+			uiBank++;
+		}
+	}
+	gauiKernalSharedMaps[uiShared - 1]++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The shared block whose first bank the remap page maps at uiBank taken
+// out of it, and the block freed if no other process maps it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalTakeShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
+{
+	uint16	uiPhysical;
+
+	memset(&puiPage[uiBank], 0, gauiKernalSharedBanks[uiShared - 1]);
+	gauiKernalSharedMaps[uiShared - 1]--;
+	if (gauiKernalSharedMaps[uiShared - 1] != 0)
+	{
+		return;
+	}
+	for (uiPhysical = 1; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
+	{
+		if (gauiKernalBankOwners[uiPhysical] == uiShared)
+		{
+			KernalSetBankOwner(uiPhysical, 0);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The shared block the remap page maps at uiBank, 0 if it maps none
+// there.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalSharedAt(const uint8* puiPage, uint8 uiBank)
+{
+	uint8	uiOwner;
+
+	uiOwner = gauiKernalBankOwners[puiPage[uiBank]];
+	return ((uiOwner != 0) && (uiOwner <= KERNAL_MAX_SHARED_BLOCKS)) ? uiOwner : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The share banks call (MultiprocessingPlan.txt A8): a new shared block
+// of uiBanks banks of main memory, cleared, mapped into the running
+// process at uiAddress's bank, which must be unmapped heap banks.  Its
+// ID in *puiShared.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
+{
+	uint8*	puiPage;
+	uint8*	puiBank;
+	uint16	uiPhysical;
+	uint8	uiShared;
+	uint16	i;
+
+	puiPage = KernalRemapPage(guiKernalProcess);
+	if (!KernalAreBanksUnmapped(puiPage, uiAddress, uiBanks))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	uiShared = 1;
+	while (gauiKernalSharedMaps[uiShared - 1] != 0)
+	{
+		if (uiShared == KERNAL_MAX_SHARED_BLOCKS)
+		{
+			return KERNAL_PROCESS_NO_MEMORY;
+		}
+		uiShared++;
+	}
+
+	//The last free bank isn't given (KernalMapBank).  Shared banks are never low banks: kernel mode reaches them.
+	if (guiKernalFreeBanks <= uiBanks)
+	{
+		return KERNAL_PROCESS_NO_MEMORY;
+	}
+	for (i = 0; i < uiBanks; i++)
+	{
+		KernalFindFreeBank(&uiPhysical);
+		KernalSetBankOwner(uiPhysical, uiShared);
+		KernalDebugBank((uint8)uiPhysical);
+		puiBank = (uint8*)((uint32)uiPhysical << 16);
+		memset(puiBank, 0, 0x8000);
+		memset(puiBank + 0x8000, 0, 0x8000);
+	}
+	gauiKernalSharedBanks[uiShared - 1] = (uint8)uiBanks;
+	KernalPutShared(puiPage, (uint8)(uiAddress >> 16), uiShared);
+	*puiShared = uiShared;
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The map shared call: shared block uiShared mapped into the running
+// process at uiAddress's bank, which must be unmapped heap banks.
+// KERNAL_PROCESS_NOT_FOUND if there is no such block, and
+// KERNAL_PROCESS_BAD_ADDRESS if the process maps it already.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalMapShared(uint8 uiShared, uint32 uiAddress)
+{
+	uint8*	puiPage;
+	uint16	uiBank;
+
+	if ((uiShared == 0) || (uiShared > KERNAL_MAX_SHARED_BLOCKS) || (gauiKernalSharedMaps[uiShared - 1] == 0))
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	puiPage = KernalRemapPage(guiKernalProcess);
+	for (uiBank = 0; uiBank < KERNAL_NUM_BANKS; uiBank++)
+	{
+		if (KernalSharedAt(puiPage, (uint8)uiBank) == uiShared)
+		{
+			return KERNAL_PROCESS_BAD_ADDRESS;
+		}
+	}
+	if (!KernalAreBanksUnmapped(puiPage, uiAddress, gauiKernalSharedBanks[uiShared - 1]))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	KernalPutShared(puiPage, (uint8)(uiAddress >> 16), uiShared);
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The unmap shared call: the shared block the running process maps from
+// uiAddress (its first byte) taken out, and freed if no other process
+// maps it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalUnmapShared(uint32 uiAddress)
+{
+	uint8*	puiPage;
+	uint8	uiBank;
+	uint8	uiShared;
+
+	puiPage = KernalRemapPage(guiKernalProcess);
+	uiBank = (uint8)(uiAddress >> 16);
+	uiShared = KernalSharedAt(puiPage, uiBank);
+	if ((uiShared == 0) || ((uiAddress & 0xFF00FFFF) != 0) || ((uiBank != 0) && (KernalSharedAt(puiPage, (uint8)(uiBank - 1)) == uiShared)))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	KernalTakeShared(puiPage, uiBank, uiShared);
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A board's memory mapped into process uiProcess: its uiBanks physical
 // banks from uiPhysical (a window's, which no process owns) at the
 // highest uiBanks of the process's heap banks that it hasn't mapped, so
@@ -726,13 +926,27 @@ void KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Takes the process's banks back and clears its page of the remap table.
+// Takes the process's banks back and clears its page of the remap table;
+// the shared blocks it maps are unmapped (KernalUnmapShared).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalFreeProcess(uint8 uiProcess)
 {
+	uint8*	puiPage;
 	uint16	uiPhysical;
+	uint16	uiBank;
+	uint8	uiShared;
 
+	//A block's first bank takes the whole block out of the page.
+	puiPage = KernalRemapPage(uiProcess);
+	for (uiBank = 0; uiBank < KERNAL_NUM_BANKS; uiBank++)
+	{
+		uiShared = KernalSharedAt(puiPage, (uint8)uiBank);
+		if (uiShared != 0)
+		{
+			KernalTakeShared(puiPage, (uint8)uiBank, uiShared);
+		}
+	}
 	for (uiPhysical = 0; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
 	{
 		if (gauiKernalBankOwners[uiPhysical] == uiProcess)

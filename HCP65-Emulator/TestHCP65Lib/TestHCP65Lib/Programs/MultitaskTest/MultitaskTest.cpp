@@ -8,6 +8,14 @@
 //  3  Starts a spinner (1) and exits with its ID: the spinner outlives it, the kernal's after (its parent 0).
 //  4  Writes a line to the console in the background, which is dropped, and exits with 4.
 //  5  Writes a line to the console in the background, started to share it, and exits with 5.
+//  6  Maps the shared block its argument's high byte names at MULTI_CHILD_BANK, checks what its parent wrote there,
+//     answers, and exits with 6 (or the line of the check that failed, 0x100 and up).
+//  7  Maps the shared block, says so in it, sleeps MULTI_SLEEP_TICKS and exits with 7.
+//  8  Shares a block of its own and exits with its ID without unmapping it: the kernal frees it.
+//  9  Maps the shared block and counts in its first word forever, without a kernal call.
+//The shared memory checks (MultiShared) map blocks at different banks in parent and child: offsets, not pointers.
+//The key check (MultiKey) waits for a key typed on the console (the UART: the test types it once "Key" is shown)
+//while a child counts; the count goes on while it sleeps.
 #include <stdio.h>
 #include <string.h>
 #include "HCP65User.h"
@@ -19,11 +27,20 @@
 #define MULTI_ORPHAN		3
 #define MULTI_HIDDEN		4
 #define MULTI_SHARED		5
+#define MULTI_MAP			6
+#define MULTI_HOLD			7
+#define MULTI_OWN			8
+#define MULTI_COUNT			9
 #define MULTI_SLEEP_TICKS	20
+#define MULTI_PARENT_BANK	0xF80000	//Where the parent maps its shared blocks (two banks, below the maths tables),
+#define MULTI_CHILD_BANK	0xE00000	//and its children.
+#define MULTI_LIMIT_BANK	0xE80000	//The parent's blocks of one bank each, to the most there can be.
+#define MULTI_KEY_TICKS		(10 * KERNAL_DEVICE_TICKS_PER_SECOND)
 #define MULTI_SLEPT			42
 #define MULTI_PROGRAMS		13		//Programs that can run at once.
 
 #define MULTI_CHECK(bTrue)	if (!(bTrue)) { return __LINE__; }
+#define MULTI_ARGUMENT(uiMode, uiShared)	((uint16)((uiMode) | ((uint16)(uiShared) << 8)))
 
 
 static volatile uint16	guiMultiSpun;
@@ -188,14 +205,236 @@ static int MultiConsole(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The banks of main memory no program has (KernalMemoryInfo).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 MultiFreeBanks(void)
+{
+	SKernalMemoryInfo	sInfo;
+
+	memset(&sInfo, 0, sizeof(SKernalMemoryInfo));
+	KernalMemoryInfo(&sInfo);
+	return sInfo.uiFreeBanks;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts a child doing uiMode with the shared block uiShared and waits
+// for it: its exit code, or 0 if it couldn't run.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 MultiRunChild(uint16 uiMode, uint8 uiShared)
+{
+	uint8	uiProgram;
+	uint16	uiExitCode;
+
+	if (KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(uiMode, uiShared), 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
+	{
+		return 0;
+	}
+	uiExitCode = 0;
+	if (KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) != KERNAL_RESULT_EXITED)
+	{
+		return 0;
+	}
+	return uiExitCode;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Shared memory (MultiprocessingPlan.txt A8): a block of two banks, seen
+// by a child at other banks; freed by the last unmap, or a program's end;
+// the most blocks there can be; and the calls' refusals.
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiShared(void)
+{
+	volatile uint8*	puiBlock;
+	uint8			auiShared[KERNAL_MAX_SHARED_BLOCKS];
+	uint8			uiShared;
+	uint8			uiOther;
+	uint8			uiProgram;
+	uint16			uiFree;
+	uint16			uiHeld;
+	uint16			uiExitCode;
+	uint16			i;
+
+	uiFree = MultiFreeBanks();
+	MULTI_CHECK(KernalShareBanks((void*)(MULTI_PARENT_BANK + 0x100), 1, &uiShared) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalShareBanks((void*)KERNAL_HEAP_END, 1, &uiShared) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalShareBanks((void*)MULTI_PARENT_BANK, 0, &uiShared) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalShareBanks((void*)0x000000, 1, &uiShared) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(MultiFreeBanks() == uiFree);
+
+	//Two banks, cleared, the second after the first in the block whichever physical banks they are.
+	uiShared = 0;
+	MULTI_CHECK(KernalShareBanks((void*)MULTI_PARENT_BANK, 2, &uiShared) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK((uiShared >= 1) && (uiShared <= KERNAL_MAX_SHARED_BLOCKS));
+	MULTI_CHECK(MultiFreeBanks() == uiFree - 2);
+	puiBlock = (volatile uint8*)MULTI_PARENT_BANK;
+	MULTI_CHECK((puiBlock[0] == 0) && (puiBlock[0xFFFF] == 0) && (puiBlock[0x10000] == 0) && (puiBlock[0x1FFFF] == 0));
+	puiBlock[0] = 0x5A;
+	puiBlock[0x10000] = 0xA5;
+
+	//What the block's banks can't be used for.
+	MULTI_CHECK(KernalMapBanks((void*)(MULTI_PARENT_BANK + 0x10000), 1) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalMapShared(uiShared, (void*)MULTI_CHILD_BANK) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalMapShared(0, (void*)MULTI_CHILD_BANK) == KERNAL_RESULT_NOT_FOUND);
+	MULTI_CHECK(KernalMapShared(KERNAL_MAX_SHARED_BLOCKS + 1, (void*)MULTI_CHILD_BANK) == KERNAL_RESULT_NOT_FOUND);
+	MULTI_CHECK(KernalUnmapShared((void*)(MULTI_PARENT_BANK + 0x10000)) == KERNAL_RESULT_BAD_ADDRESS);
+	MULTI_CHECK(KernalUnmapShared((void*)MULTI_CHILD_BANK) == KERNAL_RESULT_BAD_ADDRESS);
+
+	//A child sees it at its own bank, and answers in it; its end leaves the block mapped here.
+	MULTI_CHECK(MultiRunChild(MULTI_MAP, uiShared) == MULTI_MAP);
+	MULTI_CHECK(puiBlock[1] == 0x77);
+	MULTI_CHECK(puiBlock[0x10001] == 0x88);
+	MULTI_CHECK(MultiFreeBanks() == uiFree - 2);
+
+	//Unmapped here while a child still maps it: freed only when the child ends.
+	puiBlock[2] = 0;
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(MULTI_HOLD, uiShared), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	for (i = 0; (i < 100) && (puiBlock[2] == 0); i++)
+	{
+		KernalSleep(1);
+	}
+	MULTI_CHECK(puiBlock[2] == 1);
+	uiHeld = MultiFreeBanks();		//The child's own banks are out too.
+	MULTI_CHECK(KernalUnmapShared((void*)MULTI_PARENT_BANK) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(MultiFreeBanks() == uiHeld);
+	MULTI_CHECK(KernalWaitForProgram(uiProgram, 0, &uiExitCode) == KERNAL_RESULT_RUNNING);
+	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
+	MULTI_CHECK(uiExitCode == MULTI_HOLD);
+	MULTI_CHECK(MultiFreeBanks() == uiFree);
+	MULTI_CHECK(KernalMapShared(uiShared, (void*)MULTI_PARENT_BANK) == KERNAL_RESULT_NOT_FOUND);
+
+	//The banks are heap banks again.
+	MULTI_CHECK(KernalMapBanks((void*)MULTI_PARENT_BANK, 1) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalUnmapBanks((void*)MULTI_PARENT_BANK, 1) == KERNAL_RESULT_SUCCESS);
+
+	//A block left mapped by a program that ends is freed with it.
+	uiOther = (uint8)MultiRunChild(MULTI_OWN, 0);
+	MULTI_CHECK((uiOther >= 1) && (uiOther <= KERNAL_MAX_SHARED_BLOCKS));
+	MULTI_CHECK(KernalMapShared(uiOther, (void*)MULTI_PARENT_BANK) == KERNAL_RESULT_NOT_FOUND);
+	MULTI_CHECK(MultiFreeBanks() == uiFree);
+
+	//The most there can be at once.
+	for (i = 0; i < KERNAL_MAX_SHARED_BLOCKS; i++)
+	{
+		MULTI_CHECK(KernalShareBanks((void*)(MULTI_LIMIT_BANK + ((uint32)i << 16)), 1, &auiShared[i]) == KERNAL_RESULT_SUCCESS);
+	}
+	MULTI_CHECK(KernalShareBanks((void*)MULTI_PARENT_BANK, 1, &uiShared) == KERNAL_RESULT_NO_MEMORY);
+	MULTI_CHECK(MultiFreeBanks() == uiFree - KERNAL_MAX_SHARED_BLOCKS);
+	for (i = 0; i < KERNAL_MAX_SHARED_BLOCKS; i++)
+	{
+		MULTI_CHECK(KernalUnmapShared((void*)(MULTI_LIMIT_BANK + ((uint32)i << 16))) == KERNAL_RESULT_SUCCESS);
+	}
+	MULTI_CHECK(MultiFreeBanks() == uiFree);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits for a key, which the test types once "Key" is on the console,
+// while a child counts in a shared block: the count goes on while this
+// sleeps, and the key wakes it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiKey(void)
+{
+	volatile uint16*	puiCount;
+	uint8				uiShared;
+	uint8				uiProgram;
+	uint16				uiCount;
+	uint32				uiDone;
+	char				c;
+	uint16				i;
+
+	MULTI_CHECK(KernalShareBanks((void*)MULTI_PARENT_BANK, 1, &uiShared) == KERNAL_RESULT_SUCCESS);
+	puiCount = (volatile uint16*)MULTI_PARENT_BANK;
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(MULTI_COUNT, uiShared), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	for (i = 0; (i < 100) && (*puiCount == 0); i++)
+	{
+		KernalSleep(1);
+	}
+	MULTI_CHECK(*puiCount != 0);
+
+	uiDone = 0;
+	MULTI_CHECK(KernalDeviceRead(KERNAL_STANDARD_INPUT, 0, &c, 1, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	MULTI_CHECK(uiDone == 0);
+	printf("Key\n");
+	uiCount = *puiCount;
+	MULTI_CHECK(KernalDeviceWait(KERNAL_STANDARD_INPUT, KERNAL_CONSOLE_WAIT_INPUT, MULTI_KEY_TICKS) == KERNAL_DEVICE_SUCCESS);
+	MULTI_CHECK(*puiCount != uiCount);
+	MULTI_CHECK(KernalDeviceRead(KERNAL_STANDARD_INPUT, 0, &c, 1, &uiDone) == KERNAL_DEVICE_SUCCESS);
+	MULTI_CHECK((uiDone == 1) && (c == 'k'));
+
+	MULTI_CHECK(MultiEnd(uiProgram));
+	MULTI_CHECK(KernalUnmapShared((void*)MULTI_PARENT_BANK) == KERNAL_RESULT_SUCCESS);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A child's part with the shared block uiShared (modes 6 to 9).
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiChildShared(uint16 uiMode, uint8 uiShared)
+{
+	volatile uint8*	puiBlock;
+	uint8			uiOwn;
+
+	puiBlock = (volatile uint8*)MULTI_CHILD_BANK;
+	if (uiMode == MULTI_OWN)
+	{
+		MULTI_CHECK(KernalShareBanks((void*)MULTI_CHILD_BANK, 1, &uiOwn) == KERNAL_RESULT_SUCCESS);
+		return uiOwn;
+	}
+	MULTI_CHECK(KernalMapShared(uiShared, (void*)MULTI_CHILD_BANK) == KERNAL_RESULT_SUCCESS);
+	switch (uiMode)
+	{
+	case MULTI_MAP:
+		MULTI_CHECK((puiBlock[0] == 0x5A) && (puiBlock[0x10000] == 0xA5));
+		MULTI_CHECK(KernalMapShared(uiShared, (void*)MULTI_LIMIT_BANK) == KERNAL_RESULT_BAD_ADDRESS);
+		puiBlock[1] = 0x77;
+		puiBlock[0x10001] = 0x88;
+		return MULTI_MAP;
+
+	case MULTI_HOLD:
+		puiBlock[2] = 1;
+		KernalSleep(MULTI_SLEEP_TICKS);
+		return MULTI_HOLD;
+
+	case MULTI_COUNT:
+		for (;;)
+		{
+			(*(volatile uint16*)puiBlock)++;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
 {
 	uint8	uiProgram;
+	uint16	uiArgument;
 	int		iFailed;
 
-	switch (KernalGetArgument())
+	uiArgument = KernalGetArgument();
+	if ((uiArgument & 0xFF) >= MULTI_MAP)
+	{
+		iFailed = MultiChildShared((uint16)(uiArgument & 0xFF), (uint8)(uiArgument >> 8));
+		return ((iFailed > MULTI_COUNT) && (iFailed < 0x100)) ? iFailed + 0x100 : iFailed;
+	}
+	switch (uiArgument)
 	{
 	case MULTI_SPIN:
 		for (;;)
@@ -232,6 +471,14 @@ int main(void)
 	if (iFailed == 0)
 	{
 		iFailed = MultiConsole();
+	}
+	if (iFailed == 0)
+	{
+		iFailed = MultiShared();
+	}
+	if (iFailed == 0)
+	{
+		iFailed = MultiKey();
 	}
 
 	//A spinner left running: the kernal ends it when this exits.
