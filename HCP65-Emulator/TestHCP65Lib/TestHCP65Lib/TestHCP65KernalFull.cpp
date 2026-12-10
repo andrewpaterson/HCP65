@@ -18,6 +18,7 @@
 #define TEST_KERNAL_MESSAGES_PONG		0x0001		//<< n: MPUn answered a ping.
 #define TEST_KERNAL_MESSAGES_RELAYED	0x0008		//MPU1 and MPU2 pinged each other through MPU0.
 #define TEST_KERNAL_MESSAGES_PAUSED		0x0010		//<< n: MPUn wrote main memory throughout and paused around a DMA.
+#define TEST_KERNAL_MESSAGES_CALLED		0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
 
 
 //A Mainboard Full machine as the emulator app makes it (HCP65Emulator's SetUpMachine): a processor for each Processor
@@ -160,7 +161,9 @@ static void TestKernalFullPrinted(FILE* pfFile)
 // goes on with MPU1.  C3: MPU0's check of the messages (uiMessages) finds
 // each satellite answering a ping, MPU1 and MPU2 pinging each other
 // through MPU0, and each pausing around the card's DMA while it writes
-// main memory without stopping, and no processor sees Contention.
+// main memory without stopping, and no processor sees Contention.  C4:
+// each satellite reads OS.SYS's size and first bytes through calls MPU0
+// runs for it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -189,7 +192,8 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
 		AssertInt(0, sFull.asStatus[1].uiProcessors);
 		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PONG << 2) | TEST_KERNAL_MESSAGES_RELAYED |
-				  (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 2), sFull.asStatus[0].uiMessages);
+				  (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 2) |
+				  (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 2), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		AssertFalse(sFull.abContention[2]);
@@ -210,7 +214,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
-		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 1), sFull.asStatus[0].uiMessages);
+		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		TestKernalFullPrinted(pfFile);

@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA)
-Next: C4 (forwarded calls), then C5-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
-Waiting on the user: Q22 and Q23 to read (the boot block's place; the satellites paused around MPU0's DMA: both built as recommended)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA) and C4's file calls
+Next: C5 (boards, one list for the machine), then C6-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
+Waiting on the user: Q22, Q23 and Q24 to read (the boot block's place; the satellites paused around MPU0's DMA; where MPU0 runs forwarded calls: all built as recommended)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -397,6 +397,19 @@ C4  Forwarded calls (decision A): a call for a file, or for a board on another p
     KernalReadToUser, KernalUserPointer and the low bank copier work unchanged and the drivers don't change.  Rules:
     the caller's banks stay mapped and allocated until the reply, even if the caller is ended meanwhile; a kernel
     mode caller (the kernal, a driver) passes buffers in main memory (KernalMainMalloc), never in its own MPU RAM.
+    Built 2026-12-10, the file calls (FILE_SIZE, FILE_LOAD, FILE_READ, FILE: the ones that never sleep): the caller's
+    page and registers go in its SKernalForwardedCall in the shared area with a KERNAL_MESSAGE_CALL; MPU0 copies the
+    page into $F0 (MPU1's) or $F1 (MPU2's), runs the ordinary call on the file stack (KernalRunForwardedCall, which
+    saves and puts back the running process's call) and answers with KERNAL_MESSAGE_CALL_DONE.  MPU0 serves the
+    satellites wherever its scheduler waits and when an interrupt or tick comes from user mode (Q24), through a
+    pointer KernalLate sets: called directly from the early code it led to every call's handler, which the linker
+    moved out of the late code, and banks 1-3 overflowed.  A satellite's kernal calls through
+    KernalForwardKernalCall (its page maps main memory to itself, bank 0 to its arguments).  Test: MPU0's check has
+    each satellite read OS.SYS's size and first bytes through MPU0 (uiMessages' KERNAL_MESSAGES_CALLED), in the Full
+    group.  Not done: the calls that sleep (C7); board calls (C5); every process on a satellite would share $F0's
+    file handles, so one could use another's (a check by the caller's own ID is needed before satellites run
+    programs, C6 and C10); the program path call answers with MPU0's view.  Room: banks 1-3 have about 1.2KB, 0.6KB
+    and 8.9KB of code room left, the late code 14 bytes.
 C5  Boards (R3): one list for the machine, MPU0's sockets first, then MPU1's, then MPU2's.
     MPU1 and MPU2 scan their sockets at start and report; MPU0 reads each driver file from the card into main memory
     and the owner loads it (the same loader).  Every program on any processor can open any board.
@@ -582,3 +595,10 @@ Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbit
     plus a round trip of a few microseconds); (b) a bus arbiter on the board, so a DMA waits for the processors'
     slots (a hardware change; the emulator would model it); (c) no file or Blitter work while a satellite runs a
     program (no use).  Built (a) 2026-12-10 with C3, on Claude's choice; open to the user.
+Q24 Where MPU0 runs a satellite's forwarded call (C4, decided while building).  Options: (a) wherever MPU0's scheduler
+    waits or an interrupt or tick comes from user mode, on the file stack, saving the running process's call (built,
+    my recommendation: no stack or context to add, and the file calls never sleep); (b) a kernal context of its own
+    for each satellite in the scheduler, with a kernal stack each (needed for calls that sleep, C7; bank 0 has room
+    for one more 3KB stack at most); (c) only in MPU0's idle loop (a busy MPU0 would starve the satellites).  Built as
+    (a), on Claude's choice; (b) comes with C7 if the sleeping calls are forwarded.
+

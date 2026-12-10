@@ -77,11 +77,26 @@
 #define KERNAL_MESSAGE_PING_OTHER		3			//auiData[0] is a satellite: ping it and tell MPU0 (KERNAL_MESSAGE_OTHER_ANSWERED).
 #define KERNAL_MESSAGE_OTHER_ANSWERED	4			//auiData[0] answered the ping.
 #define KERNAL_MESSAGE_BUSY				5			//auiData[0] not 0: keep writing main memory (auiBusy) until it is 0.
+#define KERNAL_MESSAGE_CALL				6			//To MPU0: run the call in the sender's SKernalForwardedCall (C4).
+#define KERNAL_MESSAGE_CALL_DONE		7			//Its answer, the same tag: auiData[0] not 0 if it ran.
+#define KERNAL_MESSAGE_CHECK_CALL		8			//MPU0's check: forward calls with the main memory at auiData[0-3].
+#define KERNAL_MESSAGE_CHECK_CALLED		9			//Their answer: auiData[0] not 0 if the calls ran, [1-4] the size found.
+
+//Forwarded calls (C4).  A call for something MPU0 owns (the files) goes to it as KERNAL_MESSAGE_CALL, with the
+//caller's remap page and registers in the sender's SKernalForwardedCall; MPU0 puts the page in its own page for that
+//satellite (KERNAL_FORWARD_PROCESS_ID, A1's two kept pages), runs the ordinary call as that process
+//(KernalRunForwardedCall), so the copies to and from the caller's memory work unchanged, and answers with
+//KERNAL_MESSAGE_CALL_DONE.  The caller's banks stay mapped and allocated until the answer.  A kernel mode caller (a
+//satellite's kernal) passes its arguments and buffers in main memory, never in its own MPU RAM
+//(KernalForwardKernalCall).  One call at a time from each satellite.
+#define KERNAL_FORWARD_PROCESS_ID		0xEF		//+ n: MPUn's calls run as process $F0 or $F1 on MPU0.
+#define KERNAL_FORWARD_TICKS			2560		//A forwarded call that isn't answered in 10 seconds fails.
 
 //What MPU0's check of the messages found (SKernalStatus' uiMessages).
 #define KERNAL_MESSAGES_PONG			0x0001		//<< n: MPUn answered a ping.
 #define KERNAL_MESSAGES_RELAYED			0x0008		//MPU1 and MPU2 pinged each other through MPU0.
 #define KERNAL_MESSAGES_PAUSED			0x0010		//<< n: MPUn wrote main memory throughout and paused around a DMA.
+#define KERNAL_MESSAGES_CALLED			0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
 
 
 struct SKernalShared;
@@ -125,6 +140,16 @@ struct SKernalMessageQueue
 };
 
 
+struct SKernalForwardedCall
+{
+	uint8			auiPage[256];	//The caller's remap page: entry n is the physical bank its bank n is.
+	uint16			uiA;			//The registers, given and given back.
+	uint16			uiX;
+	uint16			uiY;
+	uint8			uiCall;			//KERNAL_CALL_*.
+};
+
+
 //In main memory (MPU0's KernalMainMalloc), where every processor reaches it at the same address.
 struct SKernalShared
 {
@@ -132,6 +157,7 @@ struct SKernalShared
 	volatile uint8		auiRaised[KERNAL_MAX_PROCESSORS];	//Written by each satellite.
 	volatile uint8		auiSeen[KERNAL_MAX_PROCESSORS];		//Written by MPU0.
 	volatile uint16		auiBusy[KERNAL_MAX_PROCESSORS];		//KERNAL_MESSAGE_BUSY's writes.
+	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each satellite's forwarded call.
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
 };
 
@@ -151,9 +177,16 @@ bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
 void				KernalPauseSatellites(void);
 void				KernalResumeSatellites(void);
+void				KernalServeMessages(void);
+void				KernalCheckSatellites(void);
+bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);
+bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 
 extern "C" volatile uint8	gbKernalSignalled;		//Not 0: a signal came; the queues are looked at.
 extern "C" uint8			guiKernalRaised;		//A satellite's raises of its request (SKernalShared's auiRaised).
+extern void					(*gfKernalServeMessages)(void);	//MPU0's KernalServeMessages once the satellites are checked, NULL
+																//before: the scheduler calls it through this, so that
+																//only the late code leads to the calls it runs.
 
 
 #endif // __KERNAL_PROCESSORS_H__

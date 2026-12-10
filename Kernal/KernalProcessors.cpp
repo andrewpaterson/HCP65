@@ -4,6 +4,7 @@
 #include "BaseLib/TrueMallocator.h"
 #include "KernalInterrupts.h"
 #include "KernalDriver.h"
+#include "KernalProcess.h"
 #include "KernalMemory.h"
 #include "Kernal.h"
 #include "KernalStartUp.h"
@@ -31,6 +32,16 @@ uint8					guiKernalRaised;
 static SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
 static volatile uint8	gbKernalBusy;			//A satellite: KERNAL_MESSAGE_BUSY asked it to write main memory.
 static uint8			guiKernalPausedOnce;	//MPU0: the Full Device's bits of the satellites that have paused.
+static uint16			guiKernalForwardTag;	//A satellite: its last forwarded call's.
+static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
+void					(*gfKernalServeMessages)(void);
+#define KERNAL_CHECK_PATH				32			//The check's forwarded calls' main memory: the path here,
+#define KERNAL_CHECK_BYTES				64			//the bytes read here,
+#define KERNAL_CHECK_COUNT				16			//this many of OS.SYS's first.
+#define KERNAL_CHECK_CALL_SIZE			(KERNAL_CHECK_BYTES + KERNAL_CHECK_COUNT)
+
+static void	KernalSatelliteMessage(SKernalMessage* psMessage);
+static void	KernalCheckMessages(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -425,6 +436,220 @@ void KernalMainScaledRows(SKernalScaledRows* psRows)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A 32 bit value at puiDest, low byte first, as the calls read them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalPutLong(uint8* puiDest, uint32 uiValue)
+{
+	puiDest[0] = (uint8)uiValue;
+	puiDest[1] = (uint8)(uiValue >> 8);
+	puiDest[2] = (uint8)(uiValue >> 16);
+	puiDest[3] = (uint8)(uiValue >> 24);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0: runs satellite uiFrom's forwarded call (its SKernalForwardedCall)
+// and answers it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
+{
+	SKernalForwardedCall*	psCall;
+	SKernalCall				sRegisters;
+	SKernalMessage			sAnswer;
+	bool					bRan;
+
+	psCall = &gpsKernalShared->asCalls[uiFrom];
+	memset(&sRegisters, 0, sizeof(SKernalCall));
+	sRegisters.uiA = psCall->uiA;
+	sRegisters.uiX = psCall->uiX;
+	sRegisters.uiY = psCall->uiY;
+	bRan = KernalRunForwardedCall((uint8)(KERNAL_FORWARD_PROCESS_ID + uiFrom), psCall->uiCall, psCall->auiPage, &sRegisters);
+	psCall->uiA = sRegisters.uiA;
+	psCall->uiX = sRegisters.uiX;
+	psCall->uiY = sRegisters.uiY;
+
+	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	sAnswer.uiType = KERNAL_MESSAGE_CALL_DONE;
+	sAnswer.uiTag = uiTag;
+	sAnswer.auiData[0] = bRan ? 1 : 0;
+	KernalSendMessage(uiFrom, &sAnswer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0: a message a satellite sent it outside a check.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
+{
+	if (psMessage->uiType == KERNAL_MESSAGE_CALL)
+	{
+		KernalServeCall(uiFrom, psMessage->uiTag);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, from its scheduler (while it waits, and when an interrupt or a
+// tick comes from user mode), in kernel mode with nothing on the file
+// stack: serves what the satellites have sent.  Not nested in itself.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalServeMessages(void)
+{
+	SKernalMessage	sMessage;
+	uint8			uiFrom;
+
+	if ((gpsKernalShared == NULL) || gbKernalServing || (KernalProcessorNumber() != 0))
+	{
+		return;
+	}
+	gbKernalServing = true;
+	gbKernalSignalled = 0;
+	for (uiFrom = 1; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+	{
+		while (KernalReceiveMessage(uiFrom, &sMessage))
+		{
+			KernalServeMessage(uiFrom, &sMessage);
+		}
+	}
+	gbKernalServing = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite: call uiCall as the process whose remap page is puiPage
+// would, with A, X and Y, run by MPU0 (C4).  Waits for the answer,
+// answering other messages meanwhile, up to KERNAL_FORWARD_TICKS.  The
+// registers the call left come back in puiA, puiX and puiY.  False if it
+// wasn't run.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY)
+{
+	SKernalForwardedCall*	psCall;
+	SKernalMessage			sMessage;
+	uint16					uiStart;
+	uint8					uiProcessor;
+	uint8					uiFrom;
+
+	uiProcessor = KernalProcessorNumber();
+	if ((gpsKernalShared == NULL) || (uiProcessor == 0))
+	{
+		return false;
+	}
+	psCall = &gpsKernalShared->asCalls[uiProcessor];
+	memcpy(psCall->auiPage, puiPage, sizeof(psCall->auiPage));
+	psCall->uiA = *puiA;
+	psCall->uiX = *puiX;
+	psCall->uiY = *puiY;
+	psCall->uiCall = uiCall;
+
+	guiKernalForwardTag++;
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_CALL;
+	sMessage.uiTag = guiKernalForwardTag;
+	if (!KernalSendMessage(0, &sMessage))
+	{
+		return false;
+	}
+
+	uiStart = (uint16)guiKernalTicks;
+	while ((uint16)((uint16)guiKernalTicks - uiStart) < KERNAL_FORWARD_TICKS)
+	{
+		gbKernalSignalled = 0;
+		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+		{
+			while (KernalReceiveMessage(uiFrom, &sMessage))
+			{
+				if ((uiFrom == 0) && (sMessage.uiType == KERNAL_MESSAGE_CALL_DONE) && (sMessage.uiTag == guiKernalForwardTag))
+				{
+					*puiA = psCall->uiA;
+					*puiX = psCall->uiX;
+					*puiY = psCall->uiY;
+					return sMessage.auiData[0] != 0;
+				}
+				KernalSatelliteMessage(&sMessage);
+			}
+		}
+		if (!gbKernalSignalled)
+		{
+			KernalWaitForInterrupt();
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite's kernal calling a file call through MPU0: its arguments at
+// puiArguments and every buffer and string they name in main memory.  The
+// page maps main memory's banks to themselves and the call's bank 0 to
+// the arguments' bank.  A and X come back.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX)
+{
+	uint8	auiPage[256];
+	uint16	uiY;
+	uint16	i;
+
+	for (i = 0; i < 256; i++)
+	{
+		auiPage[i] = (i >= KERNAL_MAIN_MEMORY_BANK) ? (uint8)i : (uint8)0;
+	}
+	auiPage[0] = (uint8)((uint32)puiArguments >> 16);
+	*puiA = (uint16)(uint32)puiArguments;
+	*puiX = 0;
+	uiY = 0;
+	return KernalForwardCall(uiCall, auiPage, puiA, puiX, &uiY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite, for MPU0's check: OS.SYS's size and first bytes through
+// forwarded calls, in the main memory at puiBuffer.  Answers with
+// KERNAL_MESSAGE_CHECK_CALLED.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCheckCall(uint8* puiBuffer, uint16 uiTag)
+{
+	SKernalMessage	sAnswer;
+	uint16			uiA;
+	uint16			uiX;
+	bool			bRan;
+
+	strcpy((char*)&puiBuffer[KERNAL_CHECK_PATH], KERNAL_OS_FILE);
+	KernalPutLong(puiBuffer, (uint32)&puiBuffer[KERNAL_CHECK_PATH]);
+	bRan = KernalForwardKernalCall(KERNAL_CALL_FILE_SIZE, puiBuffer, &uiA, &uiX);
+
+	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	sAnswer.uiType = KERNAL_MESSAGE_CHECK_CALLED;
+	sAnswer.uiTag = uiTag;
+	sAnswer.auiData[1] = (uint8)uiA;
+	sAnswer.auiData[2] = (uint8)(uiA >> 8);
+	sAnswer.auiData[3] = (uint8)uiX;
+	sAnswer.auiData[4] = (uint8)(uiX >> 8);
+
+	KernalPutLong(&puiBuffer[4], 0);
+	KernalPutLong(&puiBuffer[8], (uint32)&puiBuffer[KERNAL_CHECK_BYTES]);
+	KernalPutLong(&puiBuffer[12], KERNAL_CHECK_COUNT);
+	bRan = bRan && KernalForwardKernalCall(KERNAL_CALL_FILE_READ, puiBuffer, &uiA, &uiX) && (uiA == KERNAL_PROCESS_NONE);
+	sAnswer.auiData[0] = bRan ? 1 : 0;
+	KernalSendMessage(0, &sAnswer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A satellite's answer to a message from another kernal.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -456,6 +681,9 @@ static void KernalSatelliteMessage(SKernalMessage* psMessage)
 		break;
 	case KERNAL_MESSAGE_BUSY:
 		gbKernalBusy = psMessage->auiData[0];
+		break;
+	case KERNAL_MESSAGE_CHECK_CALL:
+		KernalCheckCall((uint8*)((uint32)psMessage->auiData[0] | ((uint32)psMessage->auiData[1] << 8) | ((uint32)psMessage->auiData[2] << 16)), psMessage->uiTag);
 		break;
 	}
 }
@@ -501,7 +729,7 @@ static void KernalSatelliteRun(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // MPU0: whether its queue from uiFrom has a message of uiType with uiTag
-// (others are dropped), waiting up to KERNAL_CHECK_TICKS.
+// (others are served, or dropped), waiting up to KERNAL_CHECK_TICKS.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernalMessage* psMessage)
@@ -518,6 +746,7 @@ static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernal
 			{
 				return true;
 			}
+			KernalServeMessage(uiFrom, psMessage);
 		}
 		if (!gbKernalSignalled)
 		{
@@ -530,12 +759,57 @@ static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernal
 
 //////////////////////////////////////////////////////////////////////////
 //
+// MPU0's check of the forwarded calls (C4): each satellite reads OS.SYS's
+// size and first bytes through MPU0, into puiBuffer, which must match
+// what MPU0 finds itself (its size on the card, its first bytes as they
+// were loaded at KERNAL_OS_ADDRESS).
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCheckCalls(uint8* puiBuffer)
+{
+	SKernalMessage	sMessage;
+	CFatFile		cFile;
+	uint32			uiSize;
+	uint32			uiFound;
+	uint8			i;
+
+	uiSize = 0;
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(KERNAL_OS_FILE, FAT_FILE_ACCESS_READ) == FAT_SUCCESS)
+	{
+		uiSize = cFile.Size();
+		cFile.Close();
+	}
+	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
+	{
+		memset(puiBuffer, 0, KERNAL_CHECK_CALL_SIZE);
+		memset(&sMessage, 0, sizeof(SKernalMessage));
+		sMessage.uiType = KERNAL_MESSAGE_CHECK_CALL;
+		sMessage.uiTag = KERNAL_CHECK_TAG + i;
+		KernalPutLong(sMessage.auiData, (uint32)puiBuffer);
+		if (KernalSendMessage(i, &sMessage) && KernalAwaitMessage(i, KERNAL_MESSAGE_CHECK_CALLED, KERNAL_CHECK_TAG + i, &sMessage))
+		{
+			uiFound = (uint32)sMessage.auiData[1] | ((uint32)sMessage.auiData[2] << 8) | ((uint32)sMessage.auiData[3] << 16) | ((uint32)sMessage.auiData[4] << 24);
+			if (sMessage.auiData[0] && (uiSize != 0) && (uiFound == uiSize) &&
+				(memcmp(&puiBuffer[KERNAL_CHECK_BYTES], (const void*)KERNAL_OS_ADDRESS, KERNAL_CHECK_COUNT) == 0))
+			{
+				gsKernalStatus.uiMessages |= (uint16)(KERNAL_MESSAGES_CALLED << i);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0, once the satellites are up: checks the messages and the pause
 // (C3, Q23) and says what it found in the status's uiMessages.  Each
 // satellite is pinged; MPU1 pings MPU2 through MPU0; then the satellites
 // write main memory without stopping while MPU0 reads from the card, which
 // pauses them around each block.  KERNAL_MESSAGES_PAUSED is set for one
-// that paused and was writing before and after.
+// that paused and was writing before and after.  Each satellite also
+// reads OS.SYS's size and first bytes through forwarded calls
+// (KernalCheckCalls).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalCheckMessages(void)
@@ -577,6 +851,7 @@ static void KernalCheckMessages(void)
 	{
 		return;
 	}
+	KernalCheckCalls(puiBuffer);
 	uiUp = KernalSatellitesUp();
 	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
 	{
@@ -629,8 +904,8 @@ static void KernalCheckMessages(void)
 // the card in the boot block at the tables' first bank, releases MPU1 and
 // MPU2, and waits up to KERNAL_SATELLITE_TIMEOUT for each to say it is up.
 // One that doesn't is held in reset again (it may not be fitted).  The
-// status's uiProcessors says which are up, and uiMessages what
-// KernalCheckMessages found.
+// status's uiProcessors says which are up; KernalCheckSatellites checks
+// them.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalStartSatellites(void)
@@ -707,7 +982,23 @@ void KernalStartSatellites(void)
 	if (gsKernalStatus.uiProcessors != 1)
 	{
 		KernalSetInterruptHandler(KERNAL_PROCESSOR_DEVICE_SLOT, KernalRequestInterrupt, NULL, NULL, true);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, from KernalLate (late code, as is everything a forwarded call
+// leads to): checks the satellites that are up (KernalCheckMessages) and
+// starts serving them.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalCheckSatellites(void)
+{
+	if (gsKernalStatus.uiProcessors != 1)
+	{
 		KernalCheckMessages();
+		gfKernalServeMessages = KernalServeMessages;
 	}
 }
 

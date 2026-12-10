@@ -4,6 +4,7 @@
 #include "KernalInterrupts.h"
 #include "KernalCopier.h"
 #include "KernalProcess.h"
+#include "KernalProcessors.h"
 #include "KernalScheduler.h"
 
 
@@ -305,7 +306,8 @@ static void KernalSwitchTo(uint8 uiIndex)
 //////////////////////////////////////////////////////////////////////////
 //
 // Runs whatever can run, the running process included once it can: waits
-// for an interrupt while nothing can.  The running process's state says
+// for an interrupt while nothing can, serving the satellites' messages on
+// Mainboard Full.  The running process's state says
 // what it waits for.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -327,6 +329,10 @@ static void KernalSchedule(void)
 			}
 			KernalSwitchTo(uiIndex);
 			return;
+		}
+		if (gfKernalServeMessages)
+		{
+			gfKernalServeMessages();
 		}
 		KernalWaitForInterrupt();
 	}
@@ -526,7 +532,8 @@ bool KernalIsEndAsked(void)
 // From Start.asm's NMI handler (when the running process's turn is over)
 // and IRQ handler, with the processor in user mode: switches to another
 // process if the turn is over, or an interrupt has woken the foreground
-// process.  Never while the copier runs.  A process that has been asked
+// process.  Never while the copier runs.  First, on Mainboard Full, MPU0
+// serves what the satellites sent (KernalServeMessages).  A process that has been asked
 // to end ends instead of going back to user mode (gsKernalCall.uiExit).
 //
 //////////////////////////////////////////////////////////////////////////
@@ -537,6 +544,10 @@ extern "C" void KernalPreemptCheck(void)
 	uint8					uiIndex;
 	bool					bBoost;
 
+	if (gbKernalSignalled && gfKernalServeMessages && !gbKernalCopierRunning)
+	{
+		gfKernalServeMessages();
+	}
 	if (!gbKernalSchedulerRunning || (guiKernalRunning == KERNAL_KERNAL_CONTEXT) || gbKernalCopierRunning)
 	{
 		return;

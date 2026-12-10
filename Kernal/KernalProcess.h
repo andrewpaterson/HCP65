@@ -95,6 +95,7 @@ extern "C" void		KernalEnterUser(void) noexcept;		//Start.asm: RTI into the proc
 extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
 
 uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
+bool	KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters);
 uint16	KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
 void	KernalSaveCallState(SKernalCallState* psState);

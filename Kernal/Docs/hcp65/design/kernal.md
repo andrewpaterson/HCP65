@@ -135,6 +135,24 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
 - MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
   satellites write main memory without stopping, so a pause that didn't work would latch Contention.
 
+A call for something MPU0 owns, the files, goes to it as a message (C4, [`KernalForwardCall`]): the caller's remap
+page and registers go in its processor's [`SKernalForwardedCall`], and MPU0 runs the ordinary call
+([`KernalRunForwardedCall`]) as the process whose page it is, one of the two kept for the satellites ($F0 for MPU1,
+$F1 for MPU2), with the caller's page copied in.  So the copies to and from the caller's memory, the low bank copier
+and the drivers work unchanged.  Decisions:
+
+- Only the file calls are forwarded so far, the ones that never sleep: MPU0 runs them on the file stack wherever it
+  serves the satellites, while its scheduler waits and when an interrupt or a tick comes from user mode
+  ([`KernalServeMessages`]), saving and putting back the running process's call.  A call that sleeps (a board's,
+  C7) will need a context of its own for each satellite.
+- The scheduler reaches the serving through a pointer KernalLate sets ([`gfKernalServeMessages`]): called directly,
+  from the early code, it led to every call's handler, which the linker then had to move out of the late code, and
+  the early banks overflowed.
+- A satellite's kernal calls with its arguments and buffers in main memory ([`KernalForwardKernalCall`]), never its
+  own MPU RAM, which MPU0 can't reach.  Its page maps main memory's banks to themselves.
+- One call at a time from each satellite; the caller waits up to 10 seconds, answering other messages meanwhile.
+- MPU0's check has each satellite read OS.SYS's size and first bytes through it.
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

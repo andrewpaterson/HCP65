@@ -29,6 +29,8 @@
 #define KERNAL_PROGRAM_CALL_RESULT		16		//SKernalProgramCall's uiResult.
 
 
+#define KERNAL_REMAP_PAGE_SIZE		256			//A process's page of the remap table: an entry for each of its banks.
+
 //Banks every process gets: 0 (its stack and direct page) and $FF (where Libc65 reads its heap block).
 static const uint8 gauiKernalProcessBanks[] = { 0x00, 0xFF };
 
@@ -1773,6 +1775,68 @@ extern "C" void KernalCopCall(void)
 		gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
 		gsKernalCall.uiExitCode = KERNAL_ENDED_EXIT_CODE;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, for a satellite on Mainboard Full (KernalProcessors.cpp, C4):
+// runs the call uiCall as the process calling it would, with the caller's
+// banks (puiPage, its remap page) in uiProcess's page (one of the two kept
+// for the satellites) and its registers, giving back the registers the
+// call leaves.  Only the file calls are forwarded: they never sleep, so
+// they run on the file stack from wherever MPU0 serves them.  The running
+// process's call, if any, is put back as it was.  False for a call that
+// isn't forwarded, or arguments the page doesn't map.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters)
+{
+	SKernalCallState	sSaved;
+	uint8				uiSavedProcess;
+	uint8				uiSavedNumber;
+	uint32				uiSavedReturn;
+	bool				bRan;
+
+	switch (uiCall)
+	{
+	case KERNAL_CALL_FILE_SIZE:
+	case KERNAL_CALL_FILE_LOAD:
+	case KERNAL_CALL_FILE_READ:
+	case KERNAL_CALL_FILE:
+		break;
+	default:
+		return false;
+	}
+
+	KernalSaveCallState(&sSaved);
+	uiSavedProcess = guiKernalProcess;
+	uiSavedNumber = guiKernalCallNumber;
+	uiSavedReturn = guiKernalCallReturn;
+
+	memcpy(KernalRemapPage(uiProcess), puiPage, KERNAL_REMAP_PAGE_SIZE);
+	guiKernalProcess = uiProcess;
+	gbKernalCopy = false;
+	gsKernalCall.uiA = psRegisters->uiA;
+	gsKernalCall.uiX = psRegisters->uiX;
+	gsKernalCall.uiY = psRegisters->uiY;
+	gsKernalCall.uiExit = KERNAL_PROCESS_NONE;
+	gpuiKernalArguments = KernalUserAddress(gsKernalCall.uiA);
+	guiKernalCallNumber = uiCall;
+	guiKernalCallReturn = 0;
+	bRan = (gpuiKernalArguments != NULL);
+	if (bRan)
+	{
+		KernalOnFileStack(KernalCopDispatch);
+		psRegisters->uiA = gsKernalCall.uiA;
+		psRegisters->uiX = gsKernalCall.uiX;
+		psRegisters->uiY = gsKernalCall.uiY;
+	}
+
+	guiKernalCallNumber = uiSavedNumber;
+	guiKernalCallReturn = uiSavedReturn;
+	KernalLoadCallState(&sSaved, uiSavedProcess);
+	return bRan;
 }
 
 

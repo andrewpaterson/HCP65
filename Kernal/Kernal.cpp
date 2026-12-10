@@ -213,6 +213,7 @@ extern "C" void KernalLate(void)
 	bool	bConsoleUART;
 
 	KernalInitScheduler();
+	KernalCheckSatellites();
 	KernalLoadDrivers();
 	gcKernalConsole.Init();
 	gcKernalScreen.Init();
