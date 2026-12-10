@@ -1407,6 +1407,143 @@ void TestHCP65MachineInterleave(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A Mainboard Full machine from its description, as the emulator app makes
+// it, running one program on all three (every Processor Board has the same
+// ROM).  Each enables device 7 and reads which processor it is from NMI
+// State.  MPU0 releases MPU1 and MPU2, which each write their number to
+// main memory and ask MPU0 through their Processor Small Devices; once both
+// have asked MPU0 reads what they wrote, sends MPU1 an NMI and MPU2 an IRQ,
+// and stops.  MPU1 takes the NMI (its handler stops); MPU2 has IRQs off, so
+// its device 7 line stays low.  MPU1's and MPU2's stores, made together,
+// take main memory in turn: neither latches Contention.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65MainboardFullRun(const char* szInterleave)
+{
+	CHCP65Mainboard		cMainboard;
+	CHCP65Machine		cMachine;
+	CHCP65				acHCP65[HCP65_MAINBOARD_MAX_PROCESSORS];
+	CChars				szError;
+	CChars				szDescription;
+	uint8*				puiROM;
+	uint8*				puiRAM;
+	int					i;
+
+	static const uint8 auiProgram[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x80,					//8002 lda #$80
+		0x8F, 0x03, 0x00, 0x10,		//8004 sta $100003	Device Enable Low: device 7.
+		0xAF, 0x07, 0x00, 0x10,		//8008 lda $100007	NMI State: D6 and D7 say which processor.
+		0x29, 0xC0,					//800C and #$C0
+		0xD0, 0x2C,					//800E bne $803C
+		0xA9, 0x00,					//8010 lda #$00		MPU0: MPU1 and MPU2 released.
+		0x8F, 0x01, 0x80, 0x13,		//8012 sta $138001
+		0xAF, 0x00, 0x80, 0x13,		//8016 lda $138000	Until both have asked.
+		0xC9, 0x03,					//801A cmp #$03
+		0xD0, 0xF8,					//801C bne $8016
+		0x8D, 0x00, 0x83,			//801E sta $8300
+		0xAF, 0x01, 0x00, 0x20,		//8021 lda $200001
+		0x8D, 0x01, 0x83,			//8025 sta $8301
+		0xAF, 0x02, 0x00, 0x20,		//8028 lda $200002
+		0x8D, 0x02, 0x83,			//802C sta $8302
+		0xA9, 0x01,					//802F lda #$01
+		0x8F, 0x02, 0x80, 0x13,		//8031 sta $138002	An NMI to MPU1.
+		0xA9, 0x02,					//8035 lda #$02
+		0x8F, 0x03, 0x80, 0x13,		//8037 sta $138003	An IRQ to MPU2.
+		0xDB,						//803B stp
+		0x4A, 0x4A, 0x4A,			//803C lsr  lsr  lsr	MPU1 and MPU2: 1 or 2.
+		0x4A, 0x4A, 0x4A,			//803F lsr  lsr  lsr
+		0xAA,						//8042 tax
+		0x9F, 0x00, 0x00, 0x20,		//8043 sta $200000,x
+		0xA9, 0x01,					//8047 lda #$01
+		0x8F, 0x00, 0x80, 0x13,		//8049 sta $138000	The Small Device's request.
+		0x80, 0xFE };				//804D bra $804D
+
+	DataMemoryInit();
+	szError.Init();
+	szDescription.Init("<Mainboard Type=\"Full\"");
+	if (szInterleave)
+	{
+		szDescription.Append(" Interleave=\"");
+		szDescription.Append(szInterleave);
+		szDescription.Append("\"");
+	}
+	szDescription.Append("><Processor Index=\"0\"><Board Socket=\"18\" Type=\"Memory Board\"/></Processor>"
+		"<Processor Index=\"1\"/><Processor Index=\"2\"/></Mainboard>");
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullMachine.xml", szDescription.Text(), 0);
+	szDescription.Kill();
+	cMainboard.Init();
+	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardFullMachine.xml", &szError));
+	AssertString("", szError.Text());
+
+	cMachine.Init();
+	cMachine.SetBurst(cMainboard.GetBurst());
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		TestHCP65Program(&acHCP65[i], auiProgram, sizeof(auiProgram));
+		puiROM = acHCP65[i].GetMPUROM();	//NMI: $8100, a stp; RAM is at 0 after the xce.
+		puiRAM = acHCP65[i].GetMPURAM();
+		puiROM[0xFFEA] = puiRAM[0xFFEA] = 0x00;
+		puiROM[0xFFEB] = puiRAM[0xFFEB] = 0x81;
+		puiRAM[0x8100] = 0xDB;
+		AssertTrue(cMainboard.PlugIn(&acHCP65[i], i));
+		AssertTrue(cMachine.AddProcessor(&acHCP65[i]));
+	}
+	cMachine.Reset();
+	AssertTrue(acHCP65[1].IsHeldInReset());
+	AssertTrue(acHCP65[2].IsHeldInReset());
+
+	cMachine.Run(20000);
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		AssertFalse(acHCP65[i].IsContention());
+		AssertInt(i << 6, acHCP65[i].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & 0xC0);
+	}
+	AssertTrue(acHCP65[0].IsStopped());
+	AssertInt(0x03, acHCP65[0].GetMPURAM()[0x8300]);
+	AssertInt(1, acHCP65[0].GetMPURAM()[0x8301]);
+	AssertInt(2, acHCP65[0].GetMPURAM()[0x8302]);
+	AssertFalse(acHCP65[1].IsHeldInReset());
+	AssertFalse(acHCP65[2].IsHeldInReset());
+
+	//MPU1 took the NMI; MPU2 has the IRQ waiting on its device 7 line.
+	AssertTrue(acHCP65[1].IsStopped());
+	AssertInt(0x8101, acHCP65[1].GetMPU()->GetProgramAddress() & 0xFFFF);
+	AssertInt(HCP65_NMI_BREAK_2, acHCP65[1].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_SOURCES);
+	AssertFalse(acHCP65[2].IsStopped());
+	AssertInt(0x804D, acHCP65[2].GetMPU()->GetProgramAddress() & 0xFFFF);
+	AssertInt(0, acHCP65[2].GetRegisters()->Read(HCP65_REGISTER_DEVICE_INTERRUPT_LOW) & 0x80);
+	AssertInt(0x80, acHCP65[1].GetRegisters()->Read(HCP65_REGISTER_DEVICE_INTERRUPT_LOW) & 0x80);
+	AssertInt(0, acHCP65[2].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_SOURCES);
+	TestHCP65MachineClocks(&cMachine, 8);
+
+	cMachine.Kill();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Kill();
+	}
+	cMainboard.Kill();
+	szError.Kill();
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in bursts and in the exact mode (MultiprocessingPlan.txt B9).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65MainboardFullMachine(void)
+{
+	TestHCP65MainboardFullRun(NULL);
+	TestHCP65MainboardFullRun("Instruction");
+	TestHCP65MainboardFullRun("7");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Machine(void)
@@ -1425,6 +1562,7 @@ void TestHCP65Machine(void)
 	TestHCP65MainboardFull();
 	TestHCP65ProcessorDevices();
 	TestHCP65MachineInterleave();
+	TestHCP65MainboardFullMachine();
 
 	TestStatistics();
 }

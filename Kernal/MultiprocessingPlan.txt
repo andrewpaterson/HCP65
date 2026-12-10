@@ -1,5 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place) and B8 (the faults modelled fixed; contention is Break 1)
-Next: B9 (the Mainboard Full tests), then Part C
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done
+Next: Part C (C1-C2 first)
+Waiting on the user: a go for Part C (the last go was for B7b and B9)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -316,6 +317,15 @@ B8  The board is modelled as intended, its faults fixed (Q9).
     (Break 1 latched, not brought back by clearing, masked by NMI State's disable).
 B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processor Full/Small Devices' resets, NMIs and
     IRQs, the identity bits, the exact mode.
+    Built 2026-12-10.  B3's TestHCP65ProcessorDevices (the devices' registers, driven from the test) and B4's
+    TestHCP65MachineInterleave (bursts, the exact mode, held and stopped processors, breakpoints) were most of it;
+    TestHCP65MainboardFullMachine adds the whole machine as the app makes it, from a Full description (default
+    interleave, Instruction, and a 7 cycle burst), running one program on all three as their shared ROM would: each
+    enables device 7 and reads its number from NMI State; MPU0 releases MPU1 and MPU2 through the Full Device, they
+    store their numbers to main memory together and ask through their Small Devices; MPU0 sees both requests,
+    reads both numbers, sends MPU1 an NMI (taken, Break 2) and MPU2 an IRQ (masked, its device 7 line low).  No
+    processor latches Contention, and the clocks stay within an instruction.  B8's contention test is the Break 1
+    part.
 
 
 Part C: the kernal on three processors
