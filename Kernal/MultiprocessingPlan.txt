@@ -1,5 +1,5 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) and C4's file calls
-Next: step 2 of the Order (INIT not ending after a long TestBaseLib run: being reproduced), then 4 (C5's first part, C8); step 3's room made 2026-12-10
+Next: step 4 of the Order (C5's first part, C8); step 2 found 2026-12-10 not to happen with this kernal, step 3's room made
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -204,6 +204,13 @@ never ends after it, so the emulator's --exit-when-done never comes.  Broken int
 processor at $00:8781: in no kernal section, but inside the kernal stacks ($0400-$9FFF).  A one-test TESTBASE.EXE
 (HCP65-IDE's testbaselib-run check) ends as it should.  Seen with the kernal before A8 (the scheduler of 5d317ef, at
 HCP65 59d336e); not tried since.
+Tried 2026-12-10 (step 2 of the Order), and it doesn't happen with this kernal: the same run (STARTUP.TXT's three
+lines, TESTBASE.EXE and TestBaseLib's Input, Finder, InFile and PackFile folders and xml files on the Large machine's
+card; TestHCP65Lib's emulator, Linux, Release x64, HCP65 at the step 3 commit) passes all 263,943 tests, and INIT
+ends with exit code 0 straight after TESTBASE.EXE, at 80.3G cycles (16 minutes of host time).  The bug was most
+likely the old scheduler's (A8 rewrote it; its stack overruns are what put a processor in the kernal stacks).  The run
+was a scratch kernal test, not kept: too long for the suite.  If the Windows emulator's run still doesn't end, that
+is the place to look again (--exit-when-done, or the emulator's own loop).
 
 
 Part B: the emulator's Full Mainboard
@@ -475,7 +482,7 @@ Then B, then C, then D (unless the coprocessor work has built it), E with each p
 
 The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 1  Q23's answer: no pause; the emulator's DMA meets only its own processor (built 2026-12-10).
-2  INIT not ending after a long TestBaseLib run (Part A's bug).
+2  INIT not ending after a long TestBaseLib run (Part A's bug): doesn't happen with this kernal (2026-12-10).
 3  Kernal room (Q18's way: shrink, move), before C's code.
 4  C5's first part and C8: satellites scan and report their sockets, MPU0 makes the one list, each satellite loads
    its own drivers from files MPU0 reads; a missing satellite's boards aren't listed.
