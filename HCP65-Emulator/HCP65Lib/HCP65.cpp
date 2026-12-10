@@ -38,6 +38,8 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbHeldInReset = false;
 	mbContentionSeen = false;
 	mpcProfilers = NULL;
+	muiDebugSpace = 1;
+	muiDebugProcesses = 0;
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
@@ -368,6 +370,21 @@ void CHCP65::SetProfilers(CDebugProfilers* pcProfilers)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The debugger's kernel mode space for this processor (its index plus
+// one; user mode's is the next) and what its process IDs have above them:
+// 1 and 0 for the main processor, Mainboard Full's MPUn's after
+// (CHCP65DebugTarget).
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetDebugSpaces(uint32 uiKernelSpace, uint32 uiProcesses)
+{
+	muiDebugSpace = uiKernelSpace;
+	muiDebugProcesses = uiProcesses;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One step, and if it runs an instruction where a profiler counts, that
 // instruction described to it (StepW65C816Profiled): its opcode read from
 // the memory of the mode it runs in, without touching a device.  An
@@ -384,7 +401,7 @@ bool CHCP65::ProfiledStep(void)
 	{
 		return mcMPU.Step();
 	}
-	pcProfiler = mpcProfilers->Find(mbKernel ? 1 : 2, mbKernel ? DEBUG_PROCESS_ANY : muiProcessID);
+	pcProfiler = mpcProfilers->Find(mbKernel ? muiDebugSpace : muiDebugSpace + 1, mbKernel ? DEBUG_PROCESS_ANY : (muiDebugProcesses | muiProcessID));
 	if (!pcProfiler)
 	{
 		return mcMPU.Step();

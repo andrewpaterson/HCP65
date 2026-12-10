@@ -6,6 +6,7 @@
 #include "AsmW65C816DebugDecoder.h"
 #include "HCP65.h"
 #include "HCP65Coprocessor.h"
+#include "HCP65Machine.h"
 
 
 //After the W65C816's registers: the process the MMU maps user mode for, read only (changing it would move the running
@@ -16,6 +17,10 @@
 														//byte an instruction, takes.
 #define HCP65_DEBUG_COPROCESSOR_STEPS	0x10000		//The most CPU instructions a step of a coprocessor runs waiting for it to run
 														//one of its own (one stopped, or held, takes none).
+#define HCP65_DEBUG_MACHINE_STEPS		0x100000	//The most cycles a step of one of Mainboard Full's processors runs the
+														//machine waiting for it to run an instruction (one waiting for an interrupt).
+#define HCP65_DEBUG_PROCESSOR_SHIFT		8			//Mainboard Full: MPUn's process IDs have n above this, as the kernal's
+														//program IDs do (Kernal/MultiprocessingPlan.txt C15).
 
 
 //The HCP65 as a CDebugServer sees it: its W65C816 and the memory map it sees now.  Run's budget is CPU cycles,
@@ -38,12 +43,24 @@
 //breakpoint.  A coprocessor's program is counted in its space (SetProfilers, CoprocessorDebugPlan.txt P2), the main
 //processor's in kernel or user mode.  What each runs is what COPROC.DRV told the debug port
 //(CHCP65DebugPort::TakeCoprocessorEvent).
+//
+//On Mainboard Full (SetMachine), MPU1 and MPU2 are processors 1 and 2, before the coprocessors (Kernal/
+//MultiprocessingPlan.txt D1): "MPU0", "MPU1" and "MPU2".  Each MPU has a Kernel and a User space ("MPU1 Kernel",
+//"MPU1 User"), MPU0's first ("Kernel", "User"), so the coprocessors' and the physical one follow them.  An MPU's
+//processor space is DEBUG_SPACE_ANY, as the main processor's is: a breakpoint in every space is in each MPU's.  MPUn's processes are its kernal's (its own debug port's), their IDs
+//with n above HCP65_DEBUG_PROCESSOR_SHIFT, and a breakpoint of one of them is that MPU's whichever User space it is
+//given in.  A run runs the whole machine, and stops at any MPU's breakpoint; stepping one runs the machine until it
+//has run an instruction.  Physical memory's watches are MPU0's accesses' (and DMA's); the satellites' drivers are not
+//modules.
 class CHCP65DebugTarget : public CDebugTarget
 {
 protected:
 	CHCP65*					mpcHCP65;
+	CHCP65Machine*			mpcMachine;		//Mainboard Full's, NULL for the Small Mainboard (mpcHCP65 alone).
+	CHCP65*					mapcMPUs[HCP65_MAX_PROCESSORS];	//Its processors (mpcHCP65 first),
+	size					muiMPUs;		//how many.
 	CAsmW65C816DebugDecoder	mcDecoder;
-	size					muiChosen;		//The processor chosen: 0 the CPU, otherwise a coprocessor.
+	size					muiChosen;		//The processor chosen: an MPU (0 the main one), otherwise a coprocessor.
 	char					mszTitle[DEBUG_PROCESSOR_NAME_SIZE];
 	char					mszSpaceName[DEBUG_SPACE_NAME_SIZE];
 	int						maiBoardWindows[HCP65_NUM_DEVICE_SLOTS];	//Each coprocessor board's window when the aliases were last given, -1 for none.
@@ -51,6 +68,9 @@ protected:
 public:
 	void			Init(CHCP65* pcHCP65);
 	void			Kill(void);
+	void			SetMachine(CHCP65Machine* pcMachine);
+	size			NumMPUs(void) const;
+	CHCP65*			GetMPUComputer(size uiMPU) const;
 
 	const char*		GetProcessorName(void) const override;
 	size			NumAddressBits(void) const override;
@@ -123,6 +143,12 @@ public:
 
 protected:
 	CFastW65C816*	GetChosenMPU(void) const;
+	CHCP65*			GetChosenComputer(void) const;
+	bool			IsMPUSpace(size uiSpace, size* puiMPU, bool* pbKernel) const;
+	bool			SplitProcess(uint32 uiProcess, size* puiMPU, uint8* puiID) const;
+	uint32			JoinProcess(size uiMPU, uint32 uiID) const;
+	bool			StepMPU(size uiMPU);
+	bool			IsAnyMPUAtBreakpoint(size* puiMPU) const;
 	void			ClearHits(void);
 	bool			FindHit(size* puiProcessor) const;
 	int				FindBoardWindow(int iSlot) const;
@@ -130,8 +156,8 @@ protected:
 	void			MakeTitle(size uiProcessor, char* szDest, size uiSize) const;
 	size			PeekCoprocessor(size uiProcessor, uint32 uiAddress, void* pvDest, size uiSize);
 	size			PokeCoprocessor(size uiProcessor, uint32 uiAddress, void* pvSource, size uiSize);
-	size			Peek(uint32 uiAddress, void* pvDest, size uiSize, bool bKernel);
-	size			Poke(uint32 uiAddress, void* pvSource, size uiSize, bool bKernel);
+	size			Peek(CHCP65* pcHCP65, uint32 uiAddress, void* pvDest, size uiSize, bool bKernel);
+	size			Poke(CHCP65* pcHCP65, uint32 uiAddress, void* pvSource, size uiSize, bool bKernel);
 	CDebugDecoder*	GetDecoder(void) override;
 };
 

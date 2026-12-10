@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors), C12 (the console on MPU0, a program on any processor can have it; Q28: a satellite's keyboard deferred)
-Next: step 12 of the Order (Part D: MPU1 and MPU2 in the debugger, with the coprocessor session)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors), C12 (the console on MPU0, a program on any processor can have it; Q28: a satellite's keyboard deferred); Part D (MPU1 and MPU2 in the debugger and the IDE; a step stays in its process)
+Next: step 13 of the Order (the rest of Part E, then the plan finished)
 Waiting on the user: Q28 (carried on with my recommendation)
 
 Multitasking and the Full Mainboard - plan
@@ -612,8 +612,32 @@ Part D: debugging
 D1  The multi-processor debugger is built once and shared with the coprocessor plan's Part D (Q10): a processor field
     on registers, stops, steps and breakpoints; the IDE chooses a processor; processes by processor and ID (the IDE's
     program map, per-process breakpoints); any stop stops every processor.  Whichever plan reaches it first builds it.
+    Built 2026-12-10: the coprocessor session built the processors (protocol 12-15); this plan made MPU1 and MPU2
+    processors of it.  CHCP65DebugTarget::SetMachine (HCP65Emulator.cpp calls it on Mainboard Full) lists "MPU0",
+    "MPU1" and "MPU2" first, then the coprocessors.  Each MPU has a Kernel and a User space, MPU0's "Kernel" and
+    "User" first, then "MPU1 Kernel", "MPU1 User" and MPU2's; the coprocessors' and the physical watch space follow.
+    An MPU's processor space is DEBUG_SPACE_ANY, as the main processor's: a breakpoint in every space is in each MPU's
+    (the kernal is the same on each).  A process is named with its MPU above its ID (MPU1's process 5 is $105,
+    HCP65_DEBUG_PROCESSOR_SHIFT), in the process list, the events and the breaks, so a process's breakpoints go to
+    its MPU however they are given.  Each CHCP65 checks its own spaces' breakpoints and profiles
+    (CHCP65::SetDebugSpaces).  Run runs the whole machine (CHCP65Machine); a step of an MPU runs the machine a cycle
+    at a time until that MPU has finished an instruction, another stopping at a breakpoint ending it.  Protocol 16
+    (built by the coprocessor session, at my asking) gives each processor's space and processes at a stop, and raises
+    the limits to 64 processors and 64 spaces (a Full machine with 48 coprocessors).  The IDE tells an MPU from a
+    coprocessor by its space (CIDEDebugger::IsCoprocessor): an MPU isn't listed as idle, its stack is walked in its own
+    spaces with the main processor's line tables (CIDEDebugger::ToMainSpace), and where it stopped is protocol 16's.
+    Tested by TestHCP65Lib's FullDebug group: the welcome, a breakpoint at KernalCopCall in MPU1 Kernel stopping MPU1
+    with its registers and its process listed as $1xx, a step of MPU1, print.exe's main in MPU1 User, then the run to
+    the end.  TestHCP65Lib whole (5717), TestEmulatorDebugLib (1277) and the IDE's 60 debug and profile checks pass
+    on version 16 (profile-65C64 failed once of the 60 run 12 at once, its emulator not yet up when the IDE connected;
+    it passed three times alone).  The IDE's handling of MPU1 and MPU2 has no check of its own: one would need a
+    Mainboard Full card with a program for MPU1 in the checks' workspace.
 D2  The scheduler (Part A) needs nothing new from the debugger: per-process breakpoints are already checked against the
     process ID register.  Check stepping across a process switch (a step must stay in its process).
+    Built 2026-12-10: the server already ends a step only in the process it started in (CDebugServer::IsStepProcess,
+    TestEmulatorDebugLib's test of it); a target's current process is now the chosen MPU's, named with its MPU.
+    FullDebug steps over the whole of print.exe's main on MPU1, whose console calls sleep in the kernal while MPU0
+    answers: the step ends where main returns to, in the same process, in user mode.
 
 
 Part E: documents
@@ -649,7 +673,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
    2026-12-10).
 10 C11: shared memory across processors (built 2026-12-10).
 11 C12: the console on MPU0 (built 2026-12-10, but for a keyboard in a satellite's socket, Q28).
-12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session).
+12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session) (built 2026-12-10).
 13 The rest of Part E, then the plan finished.
 
 First milestones: two programs counting side by side on the Small Mainboard; then the same program on all three

@@ -58,8 +58,10 @@ stopped.  With a debugger attached the debugger runs it, and the HCP65's time st
 On Mainboard Full the app makes MPU1 and MPU2 where the description fits them, each with the boot ROM MPU0 has and
 its own boards ([`CHCP65EmulatorApp::SetUpMachine`]), and the runner runs the three together
 ([`CHCP65EmulatorRunner::SetMachine`], [`CHCP65Machine`]); a reset is the machine's, after which MPU0's Processor Full
-Device holds the others until its kernal lets them go.  The debugger still runs MPU0 alone (`MultiprocessingPlan.txt`
-D1).
+Device holds the others until its kernal lets them go.  The debugger runs the whole machine, MPU1 and MPU2 its
+processors after MPU0 ([`CHCP65DebugTarget::SetMachine`], `MultiprocessingPlan.txt` D1).  The processors run in
+bursts, or an instruction each in turn in the exact mode (the description's `<Mainboard Interleave="Instruction">`,
+[Running the processors together](hardware.md#running-the-processors-together)).
 
 `--fast` ([`CHCP65EmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
 and again at once, never sleeping, so the HCP65 runs as fast as the host can, about 290M cycles a second on a fast
@@ -135,7 +137,13 @@ emulator's sources are a library that both mains link.
   the aliases again when the kernal gives a bank or starts or ends a process).  Each coprocessor is a processor with a
   space of its own after them, its watches its [`CFastW65C816`]'s, and its addresses aliased in physical memory where
   its board's window puts its 1MB, so the host writing a coprocessor's memory stops there too (the server fills the
-  aliases again when a board's window moves; `Kernal/CoprocessorDebugPlan.txt` D1); instructions decoded by what the assembler knows
+  aliases again when a board's window moves; `Kernal/CoprocessorDebugPlan.txt` D1).  On Mainboard Full
+  (`Kernal/MultiprocessingPlan.txt` D1) the processors are "MPU0", "MPU1" and "MPU2", then the coprocessors: each
+  MPU has its own Kernel and User spaces ("MPU1 Kernel", "MPU1 User") after MPU0's "Kernel" and "User", and a
+  breakpoint in every space is in each MPU's, as the kernal is the same on each.  A process is named with its MPU
+  above its ID (MPU1's process 5 is `$105`), so a process's breakpoints go to its MPU's User space whichever MPU's
+  User space they are given in.  The whole machine ([`CHCP65Machine`]) runs; a step of an MPU runs the machine a cycle
+  at a time until that MPU has finished an instruction, another MPU stopping at a breakpoint ending it.  Instructions are decoded by what the assembler knows
   ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a device address reads `$FF`
   and a write stops at it.  User mode's memory is read through the remap table of the process the processor board
   names, so a stop in a kernal call can read its caller's stack.
@@ -220,8 +228,7 @@ calls.
   exited), then stops on the failed assert.  modplay doesn't get past that wait, so this is a hang, not slowness.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
-- With a debugger attached only MPU0 runs on Mainboard Full, until `MultiprocessingPlan.txt` D1.  The Board
-  Configuration dialog doesn't offer the Any mainboard unless the machine has it (it has no model).
+- The Board Configuration dialog doesn't offer the Any mainboard unless the machine has it (it has no model).
 - The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
   has no Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run

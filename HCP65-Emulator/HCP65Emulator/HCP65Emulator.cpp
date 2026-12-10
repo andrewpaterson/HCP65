@@ -277,6 +277,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 	}
 
 	mcDebugTarget.Init(&mcHCP65);
+	mcDebugTarget.SetMachine(mbMachine ? &mcMachine : NULL);
 	if (mbValid && mcDebugger.IsEnabled())
 	{
 		mbValid = mcDebugger.Start(&mcDebugTarget);
@@ -859,6 +860,7 @@ void CHCP65EmulatorApp::ChangeBoards(EHCP65Mainboard eMainboard, const char** as
 			mcMainboard.SetFitted(iProcessor, abFitted[iProcessor]);
 		}
 		bChanged = bChanged && mcMainboard.PlugIn(&mcHCP65) && SetUpMachine();
+		mcDebugTarget.SetMachine(mbMachine ? &mcMachine : NULL);
 		if (!bChanged)
 		{
 			szError.Set("Could not change the mainboard");

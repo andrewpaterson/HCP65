@@ -1,6 +1,11 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FatImageFile.h"
+#include "HCP65Lib/HCP65DebugTarget.h"
+#include "ThreadLib/SharedMemoryChannel.h"
+#include "EmulatorDebugLib/DebugServer.h"
+#include "EmulatorDebugLib/DebugClient.h"
 #include "TestLib/Assert.h"
 #include "HCP65Lib/HCP65Machine.h"
 #include "HCP65Lib/HCP65SDCard.h"
@@ -12,6 +17,7 @@
 
 #define TEST_HCP65_FULL_CARD_IMAGE	TestKernalOutput("FullCard.img")
 #define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 7\r\nconsole uart\r\n"
+#define TEST_HCP65_FULL_DEBUG_CARD_IMAGE	TestKernalOutput("FullDebugCard.img")
 #define TEST_HCP65_FULL_PRINTED		"Board 0:3 SD Card Board"	//print.exe 7's first line: the boards, MPU0's first.
 #define TEST_HCP65_FULL_MPU1_RAN	"MPU1 start 0 as 1:255, wait 5, exit 8\n"	//print.exe 8 on MPU1 (C1): started, its ID 1:$FF,
 #define TEST_HCP65_FULL_MPU2_RAN	"MPU2 start 0 as 2:255, wait 5, exit 8\n"	//it exited with 8, having read its size through MPU0
@@ -425,4 +431,280 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		fclose(pfFile);
 		TestKernalFullPorts(&sFull, "MPU2 to MPU0\n", "", "");
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The run of the debugged machine until the client has a stop that isn't
+// a process's start or a driver's load (which are continued), or until
+// MPU0's start up program has exited (false).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalFullDebugWait(STestFull* psFull, CDebugServer* pcServer, CDebugClient* pcClient)
+{
+	size	uiStops;
+	int		i;
+
+	uiStops = pcClient->NumStops() + 1;
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		pcServer->Tick(TEST_UART_RUN_CYCLES);
+		pcClient->Poll(1);
+		if (pcClient->NumStops() >= uiStops)
+		{
+			if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module) && (pcClient->GetStopReason() != DS_Program))
+			{
+				return true;
+			}
+			uiStops = pcClient->NumStops() + 1;
+			pcClient->Continue();
+		}
+		TestKernalReadStatus(psFull->acHCP65[0].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &psFull->asStatus[0]);
+		if (TestKernalIsDone(&psFull->asStatus[0]))
+		{
+			return false;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The address of szSymbol in the map szMap ("  0x00010ea1 G _main"), 0 if
+// it isn't there.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalMapSymbol(const char* szMap, const char* szSymbol)
+{
+	FILE*			pFile;
+	char			szLine[512];
+	char			szWant[128];
+	const char*		pc;
+	uint32			uiAddress;
+
+	snprintf(szWant, sizeof(szWant), " G %s (", szSymbol);
+	uiAddress = 0;
+	pFile = fopen(szMap, "rb");
+	while (pFile && fgets(szLine, sizeof(szLine), pFile))
+	{
+		pc = strstr(szLine, "0x");
+		if (pc && strstr(szLine, szWant))
+		{
+			uiAddress = (uint32)strtoul(pc, NULL, 16);
+			break;
+		}
+	}
+	if (pFile)
+	{
+		fclose(pFile);
+	}
+	return uiAddress;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU1 and MPU2 in the debugger (Kernal/MultiprocessingPlan.txt D1), on
+// Mainboard Full with print.exe 7, through a debug server as the IDE runs
+// it.  The welcome lists the three MPUs, MPU1's and MPU2's each with a
+// Kernel and a User space after MPU0's, each MPU in every space.  The whole machine runs: a
+// breakpoint at KernalCopCall in MPU1's Kernel space stops it there as
+// MPU1's stop, its registers its own and its process one of MPU1's, listed
+// with MPU1 above its ID; a step of MPU1 stops one of its instructions on.
+// A breakpoint at print.exe's main in MPU1's User space stops when MPU1
+// starts one; a step over the whole of main from there (D2) ends where it
+// returns to, in the same process.  The run then goes on to print.exe's
+// end, MPU1's and MPU2's programs having run.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalFullDebug(STestKernal* psKernal)
+{
+	STestFull			sFull;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65DebugTarget	cTarget;
+	CSharedMemoryChannel	cServerChannel;
+	CSharedMemoryChannel	cClientChannel;
+	CDebugServer		cServer;
+	CDebugClient		cClient;
+	SDebugProcess*		psProcess;
+	CAsmDebugInfo		cProgram;
+	SAsmDebugFunction*	psFunction;
+	SDebugRange			sRange;
+	uint32				uiMain;
+	uint32				uiPID;
+	bool				bListed;
+	size				i;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_FULL_DEBUG_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutTables(TEST_HCP65_FULL_DEBUG_CARD_IMAGE) ||
+		!FatPutFileOnImage(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)TEST_HCP65_FULL_STARTUP, strlen(TEST_HCP65_FULL_STARTUP)))
+	{
+		AssertTrue(false);
+		return;
+	}
+	uiMain = TestKernalMapSymbol(TestKernalOutput("print.map"), "_main");
+	AssertTrue(uiMain != 0);
+	cProgram.Init();
+	AssertTrue(cProgram.ReadFile(TestKernalOutput("print.debug")));
+
+	//The machine as TestKernalBootFull makes it, all three fitted.
+	memset(sFull.asStatus, 0, sizeof(sFull.asStatus));
+	sFull.cMachine.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		sFull.abMade[i] = false;
+		sFull.acHCP65[i].Init(TEST_UART_CLOCK_RATE);
+		sFull.abMade[i] = true;
+	}
+	if (!TestKernalPlugIn(&sFull.cMainboard, &sFull.acHCP65[0], TEST_HCP65_FULL_MACHINE))
+	{
+		for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+		{
+			sFull.acHCP65[i].Kill();
+		}
+		sFull.cMainboard.Kill();
+		sFull.cMachine.Kill();
+		return;
+	}
+	sFull.cMachine.SetBurst(sFull.cMainboard.GetBurst());
+	AssertTrue(sFull.cMachine.AddProcessor(&sFull.acHCP65[0]));
+	for (i = 1; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		AssertTrue(sFull.cMainboard.IsFitted((int)i));
+		AssertTrue(sFull.cMainboard.PlugIn(&sFull.acHCP65[i], (int)i));
+		AssertTrue(sFull.cMachine.AddProcessor(&sFull.acHCP65[i]));
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&sFull.cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	AssertTrue(pcSDCard->InsertCard(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, true, TEST_HCP65_CARD_SOCKET));
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		TestKernalStart(&sFull.acHCP65[i], psKernal);
+	}
+	sFull.cMachine.Reset();
+
+	cTarget.Init(&sFull.acHCP65[0]);
+	cTarget.SetMachine(&sFull.cMachine);
+	cServerChannel.Init();
+	cClientChannel.Init();
+	AssertTrue(cServerChannel.Create("TestHCP65KernalFullDebug"));
+	AssertTrue(cClientChannel.Connect("TestHCP65KernalFullDebug"));
+	cServer.Init(&cServerChannel, &cTarget);
+	cClient.Init(&cClientChannel);
+	AssertTrue(cClient.Hello());
+	for (i = 0; (i < 100) && (cClient.NumStops() == 0); i++)
+	{
+		cServer.Tick(TEST_UART_RUN_CYCLES);
+		cClient.Poll(1);
+	}
+	AssertInt(DS_Start, cClient.GetStopReason());
+
+	//The welcome: the three MPUs, MPU1's and MPU2's spaces after MPU0's.
+	AssertTrue(cClient.HasProcessors());
+	AssertSize(3, cClient.NumProcessors());
+	AssertString("MPU0", cClient.GetProcessorTitle(0));
+	AssertString("MPU1", cClient.GetProcessorTitle(1));
+	AssertString("MPU2", cClient.GetProcessorTitle(2));
+	AssertInt(DEBUG_SPACE_ANY, cClient.GetProcessorSpace(1));
+	AssertInt(DEBUG_SPACE_ANY, cClient.GetProcessorSpace(2));
+	AssertString("Kernel", cClient.GetBreakpointSpaceName(0));
+	AssertString("MPU1 Kernel", cClient.GetBreakpointSpaceName(2));
+	AssertString("MPU1 User", cClient.GetBreakpointSpaceName(3));
+	AssertString("MPU2 User", cClient.GetBreakpointSpaceName(5));
+
+	//A kernal call on MPU1: its stop, its registers, its process.
+	AssertTrue(cClient.AddBreakpoint(psKernal->uiCopCall, true, 3));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalFullDebugWait(&sFull, &cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertInt(1, cClient.GetStopProcessor());
+	AssertIntHex(psKernal->uiCopCall, cClient.GetStopAddress());
+	AssertInt(1, cClient.GetRegistersProcessor());
+	AssertIntHex(psKernal->uiCopCall & 0xFFFF, (uint32)cClient.GetRegisterValue(DW65C816R_PC));
+	AssertIntHex(psKernal->uiCopCall, sFull.acHCP65[1].GetMPU()->GetProgramAddress());
+	uiPID = (uint32)cClient.GetRegisterValue(HCP65_DEBUG_REGISTER_PROCESS);
+	AssertIntHex((uint32)sFull.acHCP65[1].GetProcessID(), uiPID);
+	bListed = false;
+	for (i = 0; i < cClient.NumProcesses(); i++)
+	{
+		psProcess = cClient.GetProcess(i);
+		bListed |= psProcess->uiProcess == ((1 << HCP65_DEBUG_PROCESSOR_SHIFT) | uiPID);
+	}
+	AssertTrue(bListed);
+
+	//A step of MPU1: one of its instructions on, as its stop.
+	AssertTrue(cClient.RemoveBreakpoint(psKernal->uiCopCall, 3));
+	AssertTrue(cClient.Step(1, 1));
+	AssertTrue(TestKernalFullDebugWait(&sFull, &cServer, &cClient));
+	AssertInt(DS_Step, cClient.GetStopReason());
+	AssertInt(1, cClient.GetStopProcessor());
+	AssertTrue(cClient.GetStopAddress() != psKernal->uiCopCall);
+	AssertIntHex(sFull.acHCP65[1].GetMPU()->GetProgramAddress(), cClient.GetStopAddress());
+
+	//print.exe's main in MPU1's User space: the next print.exe MPU1 starts stops there.
+	AssertTrue(cClient.AddBreakpoint(uiMain, true, 4));
+	AssertTrue(cClient.Continue());
+	AssertTrue(TestKernalFullDebugWait(&sFull, &cServer, &cClient));
+	AssertInt(DS_Breakpoint, cClient.GetStopReason());
+	AssertInt(1, cClient.GetStopProcessor());
+	AssertIntHex(uiMain, cClient.GetStopAddress());
+	AssertFalse(sFull.acHCP65[1].IsKernelMode());
+	AssertTrue(cClient.RemoveBreakpoint(uiMain, 4));
+
+	//D2: a step over the whole of main on MPU1 stays in its process, though main's console calls go into the kernal and
+	//sleep there (MPU0 answers them), MPU1's scheduler free to run another meanwhile: it ends where main returned to, in
+	//the same process, in user mode.
+	uiPID = (uint32)sFull.acHCP65[1].GetProcessID();
+	psFunction = cProgram.GetRecords()->FindFunction(uiMain);
+	AssertNotNull(psFunction);
+	if (psFunction)
+	{
+		sRange.uiStart = psFunction->sStart.uiOffset;
+		sRange.uiEnd = psFunction->uiEnd;
+		AssertTrue(cClient.StepRange(&sRange, 1, true, 1));
+		AssertTrue(TestKernalFullDebugWait(&sFull, &cServer, &cClient));
+		AssertInt(DS_Step, cClient.GetStopReason());
+		AssertInt(1, cClient.GetStopProcessor());
+		AssertIntHex(uiPID, (uint32)sFull.acHCP65[1].GetProcessID());
+		AssertFalse(sFull.acHCP65[1].IsKernelMode());
+		AssertTrue((cClient.GetStopAddress() < sRange.uiStart) || (cClient.GetStopAddress() >= sRange.uiEnd));
+	}
+
+	//On to the end.
+	AssertTrue(cClient.Continue());
+	for (i = 0; i < TEST_HCP65_MAX_RUNS * 4; i++)
+	{
+		cServer.Tick(TEST_UART_RUN_CYCLES);
+		cClient.Poll(1);
+		if (cClient.IsStopped())
+		{
+			cClient.Continue();
+		}
+		TestKernalReadStatus(sFull.acHCP65[0].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sFull.asStatus[0]);
+		if (TestKernalIsDone(&sFull.asStatus[0]) || sFull.acHCP65[0].IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
+	AssertInt(0, sFull.asStatus[0].uiExitCode);
+	AssertInt(0x07, sFull.asStatus[0].uiProcessors);
+
+	cClient.Kill();
+	cServer.Kill();
+	cClientChannel.Kill();
+	cServerChannel.Kill();
+	cTarget.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	sFull.cMachine.Kill();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		sFull.acHCP65[i].Kill();
+	}
+	sFull.cMainboard.Kill();
+	cProgram.Kill();
 }

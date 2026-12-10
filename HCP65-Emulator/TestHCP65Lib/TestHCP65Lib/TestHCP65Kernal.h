@@ -562,6 +562,7 @@ void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);
 void TestHCP65KernalFull(STestKernal* psKernal);
+void TestHCP65KernalFullDebug(STestKernal* psKernal);
 
 
 #endif // __TEST_HCP65_KERNAL_H__

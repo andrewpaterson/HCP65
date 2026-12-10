@@ -4647,6 +4647,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Program", TestHCP65KernalProgramTemplate },
 	{ "Multitask", TestHCP65KernalMultitask },
 	{ "Full", TestHCP65KernalFull },
+	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },
 	{ "LowBanks", TestHCP65KernalLowBanks },
 	{ "LowBoards", TestHCP65KernalLowBoards },

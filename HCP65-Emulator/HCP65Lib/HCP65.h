@@ -105,7 +105,9 @@ protected:
 	uint32				muiInstructions;
 	uint32				muiInstructionsCleared;
 	uint64				muiChunkEnd;		//Where Run's current chunk stops; 0 to stop after this instruction.
-	CDebugProfilers*	mpcProfilers;		//While a program is counted in kernel or user mode (CHCP65DebugTarget::SetProfilers).
+	CDebugProfilers*	mpcProfilers;		//While a program is counted in kernel or user mode (CHCP65DebugTarget::SetProfilers),
+	uint32				muiDebugSpace;		//in this kernel mode's space (its index plus one; user mode's is the next),
+	uint32				muiDebugProcesses;	//and its processes' IDs with this above (Mainboard Full's MPUn: n << 8).
 
 public:
 	void				Init(uint64 uiClockRate = HCP65_DEFAULT_CLOCK_RATE);
@@ -123,6 +125,7 @@ public:
 	uint64				Run(uint64 uiCycles);
 	void				Idle(uint64 uiCycles);
 	void				SetProfilers(CDebugProfilers* pcProfilers);
+	void				SetDebugSpaces(uint32 uiKernelSpace, uint32 uiProcesses);
 	bool				IsStopped(void) const;
 	bool				IsAtBreakpoint(void) const;
 	CBreakpoints*		GetModeBreakpoints(bool bKernel);
