@@ -22,6 +22,7 @@
 import argparse, json, os, re, shutil, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True		#No __pycache__ beside the tools in the checkout.
 sys.path.insert(0, HERE)
 import difftest
 
@@ -158,7 +159,8 @@ def Reduce(a):
 	else:
 		print('Reducing %s (%s on %s), %d lines; at most %g hours' % (szFailure, szKind, szTarget, dResult['lines_before'], a.hours), flush=True)
 		with open(os.path.join(szWork, 'cvise.log'), 'w') as fLog:
-			cProcess = subprocess.Popen(['cvise', '--n', str(a.jobs), '--timeout', '600', '--tidy', szScript, os.path.basename(szFile)], cwd=szWork, stdout=fLog, stderr=subprocess.STDOUT, start_new_session=True)
+			#cvise reads a key from stdin as it goes, which nohup leaves unreadable (EBADF): give it an empty one.
+			cProcess = subprocess.Popen(['cvise', '--n', str(a.jobs), '--timeout', '600', '--tidy', szScript, os.path.basename(szFile)], cwd=szWork, stdin=subprocess.DEVNULL, stdout=fLog, stderr=subprocess.STDOUT, start_new_session=True)
 			try:
 				cProcess.wait(a.hours * 3600)
 				dResult['result'] = 'reduced' if cProcess.returncode == 0 else 'cvise failed (%d): see the log' % cProcess.returncode

@@ -15,6 +15,7 @@ import argparse, glob, json, os, re, subprocess, sys, tempfile
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True		#No __pycache__ beside the tools in the checkout.
 sys.path.insert(0, HERE)
 import difftest, reduce
 
