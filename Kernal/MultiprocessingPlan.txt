@@ -1,5 +1,5 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot) and C1's roles
-Next: C3 (messages between the processors), then C4-C9
+Next: C3 (messages between the processors), then C4-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
 Waiting on the user: Q22 and Q23 to read (the boot block's place, built as recommended; the satellites paused around MPU0's DMA, being built as recommended)
 
 Multitasking and the Full Mainboard - plan
@@ -188,6 +188,14 @@ A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each c
 Room (2026-12-10, after A8): the late code fills $70000-$7F000 but 6 bytes; what doesn't fit there is placed with the
 early code, whose banks end with about 9KB (bank 1), 460 bytes (bank 2) and 18KB (bank 3) free.  When a build
 overflows, room is made by shrinking and moving code (Q18).
+
+Found 2026-12-10, not looked into yet (HCP65-IDE's TestBaseLibOnHCP65Plan.txt, "The whole run again"): the whole
+TestBaseLib run on the Large machine (STARTUP.TXT's "run \TESTBASE\TESTBASE.EXE"; Windows, Release x64, --fast) never
+ends.  TESTBASE.EXE (process $FE) passes every test and ends with exit code 0, about 16 minutes in, but INIT ($FF)
+never ends after it, so the emulator's --exit-when-done never comes.  Broken into 20 minutes in, the debugger finds the
+processor at $00:8781: in no kernal section, but inside the kernal stacks ($0400-$9FFF).  A one-test TESTBASE.EXE
+(HCP65-IDE's testbaselib-run check) ends as it should.  Seen with the kernal before A8 (the scheduler of 5d317ef, at
+HCP65 59d336e); not tried since.
 
 
 Part B: the emulator's Full Mainboard
