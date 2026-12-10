@@ -36,6 +36,7 @@ extern "C" const uint16			guiKernalNumExports;
 
 void*	KernalFindExport(const char* szName);
 uint16	KernalLoadDriver(uint16 uiSlot);
+uint16	KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize);
 
 
 #endif // __KERNAL_DRIVER_LOADER_H__

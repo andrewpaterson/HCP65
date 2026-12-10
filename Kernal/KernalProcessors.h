@@ -75,6 +75,16 @@
 #define KERNAL_MESSAGE_CALL_DONE		7			//Its answer, the same tag: auiData[0] not 0 if it ran.
 #define KERNAL_MESSAGE_CHECK_CALL		8			//MPU0's check: forward calls with the main memory at auiData[0-3].
 #define KERNAL_MESSAGE_CHECK_CALLED		9			//Their answer: auiData[0] not 0 if the calls ran, [1-4] the size found.
+#define KERNAL_MESSAGE_LOAD_DRIVER		10			//To a satellite: load socket 16 + auiData[0]'s driver from its board's file.
+#define KERNAL_MESSAGE_DRIVER_LOADED	11			//Its answer: auiData[0-1] the KERNAL_LOAD_* result.
+
+//Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
+//shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
+//sends it to the satellite (KERNAL_MESSAGE_LOAD_DRIVER), which loads it as from the card.  MPU0's list of boards
+//(KernalDeviceInfo) has its own, then each satellite's that is up: one not fitted, or not answering at start, is left
+//out, and so are its boards.
+#define KERNAL_SATELLITE_FIRST_SLOT		16			//MPU1's and MPU2's sockets are 16 and 17.
+#define KERNAL_SATELLITE_NUM_SLOTS		2
 
 //Forwarded calls (C4).  A call for something MPU0 owns (the files) goes to it as KERNAL_MESSAGE_CALL, with the
 //caller's remap page and registers in the sender's SKernalForwardedCall; MPU0 puts the page in its own page for that
@@ -134,6 +144,20 @@ struct SKernalMessageQueue
 };
 
 
+struct SKernalSharedBoard
+{
+	uint8				uiState;			//KERNAL_DEVICE_* as the satellite's scan found its socket.
+	uint8				uiRevision;
+	uint8				uiLoaded;			//Its driver came from a file.
+	volatile uint8		uiNumUnits;			//Its driver's, 0 while it has none.
+	char				szName[DEVICE_ROM_NAME_LENGTH];
+	char				szManufacturer[DEVICE_ROM_MAKER_LENGTH];
+	char				szDriverFile[DEVICE_ROM_DRIVER_LENGTH];
+	uint32				uiFile;				//MPU0's: the driver file it read into main memory for KERNAL_MESSAGE_LOAD_DRIVER,
+	uint32				uiFileSize;			//and its size.
+};
+
+
 struct SKernalForwardedCall
 {
 	uint8			auiPage[256];	//The caller's remap page: entry n is the physical bank its bank n is.
@@ -151,6 +175,10 @@ struct SKernalShared
 	volatile uint8		auiSeen[KERNAL_MAX_PROCESSORS];		//Written by MPU0.
 	volatile uint16		auiBusy[KERNAL_MAX_PROCESSORS];		//KERNAL_MESSAGE_BUSY's writes.
 	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each satellite's forwarded call.
+	SKernalSharedBoard	aasBoards[KERNAL_MAX_PROCESSORS][KERNAL_SATELLITE_NUM_SLOTS];	//[Satellite][Socket - 16].
+	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
+																	//the driver loader it uses, at the same address on every processor;
+																	//a satellite runs no late code of its own to find it, so MPU0's sets it.
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
 };
 
@@ -170,6 +198,7 @@ bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
 void				KernalServeMessages(void);
 void				KernalCheckSatellites(void);
+SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
 bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 

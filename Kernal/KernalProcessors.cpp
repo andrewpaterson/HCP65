@@ -4,6 +4,7 @@
 #include "BaseLib/TrueMallocator.h"
 #include "KernalInterrupts.h"
 #include "KernalDriver.h"
+#include "KernalDriverLoader.h"
 #include "KernalProcess.h"
 #include "KernalMemory.h"
 #include "Kernal.h"
@@ -16,6 +17,7 @@
 #define KERNAL_PROCESSOR_NO_MPU3		0x04		//The resets' D2: MPU3 isn't fitted, so it stays held.
 #define KERNAL_REQUEST_POLLS			64			//MPU0's device 7 handler waits this long for the requests to drop.
 #define KERNAL_CHECK_TICKS				256			//MPU0's check of the messages waits a second for each answer.
+#define KERNAL_DRIVER_LOAD_WAITS		10			//And up to ten for a satellite to load a driver.
 #define KERNAL_CHECK_TAG				0x5A00
 #define KERNAL_CHECK_READ				512			//A block from the card.
 
@@ -34,6 +36,7 @@ void					(*gfKernalServeMessages)(void);
 
 static void	KernalSatelliteMessage(SKernalMessage* psMessage);
 static void	KernalCheckMessages(void);
+static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -499,6 +502,82 @@ static void KernalCheckCall(uint8* puiBuffer, uint16 uiTag)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite: describes its sockets in the shared area (C5).
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalReportBoards(void)
+{
+	SKernalSharedBoard*	psBoard;
+	SKernalDevice*		psDevice;
+	CKernalDriver*		pcDriver;
+	uint16				i;
+
+	for (i = 0; i < KERNAL_SATELLITE_NUM_SLOTS; i++)
+	{
+		psBoard = &gpsKernalShared->aasBoards[KernalProcessorNumber()][i];
+		psDevice = &gasKernalDevices[KERNAL_SATELLITE_FIRST_SLOT + i];
+		memset(psBoard, 0, sizeof(SKernalSharedBoard));
+		psBoard->uiState = (uint8)psDevice->uiState;
+		if (psDevice->psROM)
+		{
+			psBoard->uiRevision = psDevice->psROM->uiRevision;
+			strcpy(psBoard->szName, psDevice->psROM->szName);
+			strcpy(psBoard->szManufacturer, psDevice->psROM->szManufacturer);
+			strcpy(psBoard->szDriverFile, psDevice->psROM->szDriverFile);
+			pcDriver = KernalGetDriver(KERNAL_SATELLITE_FIRST_SLOT + i);
+			psBoard->uiNumUnits = pcDriver ? (uint8)pcDriver->NumUnits() : 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite, for MPU0: loads the driver of the board in the socket the
+// message names from the file MPU0 read into main memory, and answers
+// with the result.  Late code, as the driver loader is: the satellite
+// calls it through the shared area's pfLoadDriver.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalSatelliteLoadDriver(SKernalMessage* psMessage)
+{
+	SKernalSharedBoard*	psBoard;
+	SKernalMessage		sAnswer;
+	CKernalDriver*		pcDriver;
+	uint16				uiSlot;
+	uint16				uiResult;
+
+	uiResult = KERNAL_LOAD_NO_DRIVER;
+	pcDriver = NULL;
+	psBoard = NULL;
+	uiSlot = 0;
+	if (psMessage->auiData[0] < KERNAL_SATELLITE_NUM_SLOTS)
+	{
+		uiSlot = KERNAL_SATELLITE_FIRST_SLOT + psMessage->auiData[0];
+		psBoard = &gpsKernalShared->aasBoards[KernalProcessorNumber()][psMessage->auiData[0]];
+		if (gasKernalDevices[uiSlot].psROM && !KernalGetDriver(uiSlot))
+		{
+			uiResult = KernalLoadDriverFrom(uiSlot, (const uint8*)psBoard->uiFile, psBoard->uiFileSize);
+			pcDriver = KernalGetDriver(uiSlot);
+		}
+	}
+	if ((uiResult == KERNAL_LOAD_SUCCESS) && pcDriver)
+	{
+		gsKernalStatus.uiLoadedDrivers |= (uint32)1 << uiSlot;
+		psBoard->uiLoaded = 1;
+		psBoard->uiNumUnits = (uint8)pcDriver->NumUnits();
+	}
+	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	sAnswer.uiType = KERNAL_MESSAGE_DRIVER_LOADED;
+	sAnswer.uiTag = psMessage->uiTag;
+	sAnswer.auiData[0] = (uint8)uiResult;
+	sAnswer.auiData[1] = (uint8)(uiResult >> 8);
+	KernalSendMessage(0, &sAnswer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A satellite's answer to a message from another kernal.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -533,6 +612,12 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 		break;
 	case KERNAL_MESSAGE_CHECK_CALL:
 		KernalCheckCall((uint8*)KernalGetLong(psMessage->auiData), psMessage->uiTag);
+		break;
+	case KERNAL_MESSAGE_LOAD_DRIVER:
+		if (gpsKernalShared->pfLoadDriver)
+		{
+			gpsKernalShared->pfLoadDriver(psMessage);
+		}
 		break;
 	}
 }
@@ -729,6 +814,144 @@ static void KernalCheckMessages(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// MPU0: reads psBoard's driver file from the card into main memory and
+// has satellite uiProcessor load it into socket 16 + uiIndex (C5).
+// Returns the KERNAL_LOAD_* result.  A satellite that hasn't answered in
+// KERNAL_DRIVER_LOAD_WAITS seconds may still be reading the file, so it
+// is kept.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex, SKernalSharedBoard* psBoard)
+{
+	char			szPath[sizeof(KERNAL_DRIVER_DIRECTORY) + DEVICE_ROM_DRIVER_LENGTH];
+	SKernalMessage	sMessage;
+	CFatFile		cFile;
+	uint8*			puiFile;
+	lsize			uiRead;
+	uint16			uiResult;
+	uint8			i;
+
+	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
+	strcat(szPath, psBoard->szDriverFile);
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_LOAD_NOT_FOUND;
+	}
+	psBoard->uiFileSize = cFile.Size();
+	puiFile = (uint8*)KernalMainMalloc(psBoard->uiFileSize, true);
+	uiResult = KERNAL_LOAD_NO_MEMORY;
+	if (puiFile)
+	{
+		psBoard->uiFile = (uint32)puiFile;
+		uiResult = KERNAL_LOAD_BAD_FILE;
+		if ((cFile.Read(puiFile, psBoard->uiFileSize, &uiRead) == FAT_SUCCESS) && (uiRead == psBoard->uiFileSize))
+		{
+			uiResult = KERNAL_LOAD_NO_DRIVER;
+			if (KernalTell(uiProcessor, KERNAL_MESSAGE_LOAD_DRIVER, uiIndex, &sMessage))
+			{
+				for (i = 0; i < KERNAL_DRIVER_LOAD_WAITS; i++)
+				{
+					if (KernalAwaitMessage(uiProcessor, KERNAL_MESSAGE_DRIVER_LOADED, KERNAL_CHECK_TAG + uiProcessor, &sMessage))
+					{
+						uiResult = (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
+						break;
+					}
+				}
+				if (i == KERNAL_DRIVER_LOAD_WAITS)
+				{
+					puiFile = NULL;
+				}
+			}
+		}
+		if (puiFile)
+		{
+			KernalMainFree(puiFile);
+		}
+	}
+	cFile.Close();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, once the satellites are checked: each satellite board's driver
+// file that it didn't start itself is sent to it (KernalSendDriver).
+// uiSatelliteDrivers says which were loaded; uiDriverError is the last
+// that failed's result.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalLoadSatelliteDrivers(void)
+{
+	SKernalSharedBoard*	psBoard;
+	uint16				uiResult;
+	uint8				uiProcessor;
+	uint8				i;
+
+	for (uiProcessor = 1; uiProcessor < KERNAL_MAX_PROCESSORS; uiProcessor++)
+	{
+		for (i = 0; (i < KERNAL_SATELLITE_NUM_SLOTS) && (gsKernalStatus.uiProcessors & (1 << uiProcessor)); i++)
+		{
+			psBoard = &gpsKernalShared->aasBoards[uiProcessor][i];
+			if ((psBoard->uiState == KERNAL_DEVICE_PRESENT) && (psBoard->szDriverFile[0] != '\0') && (psBoard->uiNumUnits == 0))
+			{
+				uiResult = KernalSendDriver(uiProcessor, i, psBoard);
+				if (uiResult == KERNAL_LOAD_SUCCESS)
+				{
+					gsKernalStatus.uiSatelliteDrivers |= (uint16)(1 << ((uiProcessor - 1) * KERNAL_SATELLITE_NUM_SLOTS + i));
+				}
+				else
+				{
+					gsKernalStatus.uiDriverError = uiResult;
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0's list of boards after its own (KernalDeviceInfo): the
+// uiIndex'th present board of the satellites that are up, in processor
+// and socket order, and its socket in *puiSlot (with the processor above
+// KERNAL_DEVICE_PROCESSOR_SHIFT).  NULL after the last.
+//
+//////////////////////////////////////////////////////////////////////////
+SKernalSharedBoard* KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot)
+{
+	SKernalSharedBoard*	psBoard;
+	uint8				uiProcessor;
+	uint8				i;
+
+	if (gpsKernalShared == NULL)
+	{
+		return NULL;
+	}
+	for (uiProcessor = 1; uiProcessor < KERNAL_MAX_PROCESSORS; uiProcessor++)
+	{
+		for (i = 0; (i < KERNAL_SATELLITE_NUM_SLOTS) && (gsKernalStatus.uiProcessors & (1 << uiProcessor)); i++)
+		{
+			psBoard = &gpsKernalShared->aasBoards[uiProcessor][i];
+			if (psBoard->uiState != KERNAL_DEVICE_PRESENT)
+			{
+				continue;
+			}
+			if (uiIndex == 0)
+			{
+				*puiSlot = (uint16)(((uint16)uiProcessor << KERNAL_DEVICE_PROCESSOR_SHIFT) | (KERNAL_SATELLITE_FIRST_SLOT + i));
+				return psBoard;
+			}
+			uiIndex--;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0, with the card mounted and before the maths tables are loaded
 // (KernalProcessors.h): on Mainboard Full, puts OS.SYS and OS2.SYS from
 // the card in the boot block at the tables' first bank, releases MPU1 and
@@ -819,8 +1042,9 @@ void KernalStartSatellites(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // MPU0, from KernalLate (late code, as is everything a forwarded call
-// leads to): checks the satellites that are up (KernalCheckMessages) and
-// starts serving them.
+// leads to): checks the satellites that are up (KernalCheckMessages),
+// loads their boards' drivers (KernalLoadSatelliteDrivers) and starts
+// serving them.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalCheckSatellites(void)
@@ -828,6 +1052,8 @@ void KernalCheckSatellites(void)
 	if (gsKernalStatus.uiProcessors != 1)
 	{
 		KernalCheckMessages();
+		gpsKernalShared->pfLoadDriver = KernalSatelliteLoadDriver;
+		KernalLoadSatelliteDrivers();
 		gfKernalServeMessages = KernalServeMessages;
 	}
 }
@@ -866,11 +1092,13 @@ void KernalSatellite(void)
 	}
 	gsKernalStatus.uiState = KERNAL_STATE_DEVICES_SCANNED;
 
+	KernalStartBuiltInDrivers();
 	psBlock = KernalFindBootBlock(false);
 	if (psBlock)
 	{
 		gpsKernalShared = psBlock->psShared;
 		KernalSetNmiPointers();
+		KernalReportBoards();
 	}
 	KernalEnableDevice(KERNAL_PROCESSOR_DEVICE_SLOT);
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_SMALL_REQUEST] = 0;

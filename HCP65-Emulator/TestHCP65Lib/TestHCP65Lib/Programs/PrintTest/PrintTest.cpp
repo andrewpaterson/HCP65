@@ -11,6 +11,8 @@
 //With argument 5 it works without the kernal, profiled by TestHCP65KernalProfile (HCP65-IDE's NextIDEWork.txt item 17
 //step 3): PrintProfileWork calls PrintProfileFib(10) (177 calls, recursive) and PrintProfileLeaf 50 times, and the
 //program ends with 5.
+//With argument 6 it lists the boards (KernalDeviceInfo), a line each: the processor and socket, the name, the units
+//and the driver file, as TestHCP65KernalFull reads them (Kernal/MultiprocessingPlan.txt C5: one list for the machine).
 #include <stdio.h>
 #include <stdlib.h>
 #include "HCP65User.h"
@@ -152,6 +154,18 @@ int main(void)
 	if (KernalGetArgument() == 5)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
+	}
+	if (KernalGetArgument() == 6)
+	{
+		SKernalDeviceInfo	sInfo;
+		uint16				uiIndex;
+
+		for (uiIndex = 0; KernalDeviceInfo(uiIndex, &sInfo) == KERNAL_DEVICE_SUCCESS; uiIndex++)
+		{
+			printf("Board %u:%u %s, %u units, %s\n", (unsigned int)(sInfo.uiSlot >> KERNAL_DEVICE_PROCESSOR_SHIFT), (unsigned int)(sInfo.uiSlot & KERNAL_DEVICE_SOCKET_MASK),
+				   sInfo.szName, (unsigned int)sInfo.uiNumUnits, sInfo.szDriverFile[0] ? sInfo.szDriverFile : "-");
+		}
+		return 0;
 	}
 	if (KernalGetArgument() == 2)
 	{

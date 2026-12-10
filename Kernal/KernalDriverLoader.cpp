@@ -6,6 +6,7 @@
 #include "KernalDebug.h"
 #include "KernalDriverLoader.h"
 #include "KernalStartUp.h"
+#include "KernalProcess.h"
 
 
 #define KERNAL_DRIVER_PATH_LENGTH	(sizeof(KERNAL_DRIVER_DIRECTORY) + DEVICE_ROM_DRIVER_LENGTH)
@@ -167,7 +168,7 @@ static uint16 KernalRelocateDriver(CAsm65Object* pcObject, uint8* puiBase)
 // function.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CFatFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
+static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
 {
 	SAsm65Section*				psSection;
 	uint8*						puiBase;
@@ -175,7 +176,6 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CFatFile* pcFile, SKerna
 	int32						iInitEnd;
 	int32						iEntry;
 	int32						iInit;
-	lsize						uiRead;
 	uint16						uiResult;
 
 	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
@@ -196,8 +196,7 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CFatFile* pcFile, SKerna
 	{
 		return KERNAL_LOAD_NO_MEMORY;
 	}
-	if ((pcFile->Seek((uint32)psSection->iBytesPosition, FAT_SEEK_START) != FAT_SUCCESS) ||
-		(pcFile->Read(puiBase, psSection->uiNumBytes, &uiRead) != FAT_SUCCESS) || (uiRead != psSection->uiNumBytes))
+	if (!pcFile->Seek(psSection->iBytesPosition, EFSO_SET) || (pcFile->Read(puiBase, 1, psSection->uiNumBytes) != (lsize)psSection->uiNumBytes))
 	{
 		return KERNAL_LOAD_BAD_FILE;
 	}
@@ -221,21 +220,115 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CFatFile* pcFile, SKerna
 }
 
 
+//A driver file's bytes in memory, as a file to read (a satellite's driver, which MPU0 read from the card into main
+//memory, KernalLoadDriverFrom).
+class CKernalBytesFile : public CAbstractFile
+{
+protected:
+	const uint8*	mpuiBytes;
+	uint32			muiSize;
+	uint32			muiPosition;
+
+public:
+	void Init(const uint8* puiBytes, uint32 uiSize)
+	{
+		CAbstractFile::Init();
+		mpuiBytes = puiBytes;
+		muiSize = uiSize;
+		muiPosition = 0;
+	}
+	void		Kill(void) override {}
+	bool		Open(EFileMode eFileMode) override { muiPosition = 0; return eFileMode == EFM_Read; }
+	bool		Close(void) override { return true; }
+	//In 32 bits, which is all a driver file is: the kernal has no use for the 64 bit runtime.
+	lsize Read(void* pvBuffer, lsize iSize, lsize iCount) override
+	{
+		uint32	uiBytes;
+
+		uiBytes = (uint32)iSize * (uint32)iCount;
+		if ((iSize == 0) || (uiBytes > muiSize - muiPosition))
+		{
+			return 0;
+		}
+		memcpy(pvBuffer, &mpuiBytes[muiPosition], uiBytes);
+		muiPosition += uiBytes;
+		return iCount;
+	}
+	bool Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin) override
+	{
+		uint32	uiPosition;
+
+		uiPosition = (uint32)iOffset;
+		if (iSeekOrigin == EFSO_CURRENT)
+		{
+			uiPosition += muiPosition;
+		}
+		else if (iSeekOrigin == EFSO_END)
+		{
+			uiPosition += muiSize;
+		}
+		if (((int32)iOffset != iOffset) || (uiPosition > muiSize))
+		{
+			return false;
+		}
+		muiPosition = uiPosition;
+		return true;
+	}
+	lsize		Write(const void* pvBuffer, lsize iSize, lsize iCount) override { return 0; }
+	filePos		Tell(void) override { return muiPosition; }
+	bool		IsOpen(void) override { return true; }
+	filePos		Size(void) override { return muiSize; }
+	bool		Truncate(filePos iSize) override { return false; }
+	bool		Flush(void) override { return true; }
+	bool		Delete(void) override { return false; }
+	const char*	GetFilename(void) const override { return ""; }
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// The driver file szFile, loaded from KERNAL_DRIVER_DIRECTORY if it isn't
-// already.  *ppsModule is NULL unless it is KERNAL_LOAD_SUCCESS.
+// The driver module in pcFile put in MPU RAM for the board in uiSlot
+// (KernalPlaceDriver): its symbols and relocations go in the heap, its
+// bytes are read straight into MPU RAM once it has a place.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, SKernalModule** ppsModule)
+KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
+{
+	CAsm65Object	cObject;
+	CChunkFile		cChunkFile;
+	bool			bLoaded;
+	uint16			uiResult;
+
+	cObject.Init("");
+	cObject.SetSkipSectionBytes(true);
+	cChunkFile.Init(pcFile);
+	bLoaded = cChunkFile.ReadOpen();
+	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
+	uiResult = bLoaded ? KernalPlaceDriver(&cObject, pcFile, psModule, uiSlot, szPath) : KERNAL_LOAD_BAD_FILE;
+	if (bLoaded)
+	{
+		cChunkFile.ReadClose();
+	}
+	cChunkFile.Kill();
+	cObject.Kill();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The driver file szFile, loaded if it isn't already: from puiBytes (its
+// uiSize bytes) if they are given, else from KERNAL_DRIVER_DIRECTORY.
+// *ppsModule is NULL unless it is KERNAL_LOAD_SUCCESS.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* puiBytes, uint32 uiSize, SKernalModule** ppsModule)
 {
 	char				szPath[KERNAL_DRIVER_PATH_LENGTH];
 	CFatFile			cFile;
 	CFatAbstractFile	cFatAbstractFile;
-	CAsm65Object		cObject;
-	CChunkFile			cChunkFile;
+	CKernalBytesFile	cBytesFile;
 	SKernalModule*		psModule;
-	bool				bLoaded;
 	uint16				uiResult;
 	uint16				i;
 
@@ -255,28 +348,23 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, SKernalModule*
 
 	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
 	strcat(szPath, szFile);
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
-	{
-		return KERNAL_LOAD_NOT_FOUND;
-	}
-
-	//The module's symbols and relocations go in the heap; its bytes are read straight into MPU RAM once it has a place.
 	psModule = &gasKernalModules[guiKernalNumModules];
-	cFatAbstractFile.Init(&cFile);
-	cObject.Init("");
-	cObject.SetSkipSectionBytes(true);
-	cChunkFile.Init(&cFatAbstractFile);
-	bLoaded = cChunkFile.ReadOpen();
-	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
-	uiResult = bLoaded ? KernalPlaceDriver(&cObject, &cFile, psModule, uiSlot, szPath) : KERNAL_LOAD_BAD_FILE;
-	if (bLoaded)
+	if (puiBytes)
 	{
-		cChunkFile.ReadClose();
+		cBytesFile.Init(puiBytes, uiSize);
+		uiResult = KernalReadModule(&cBytesFile, psModule, uiSlot, szPath);
 	}
-	cChunkFile.Kill();
-	cObject.Kill();
-	cFile.Close();
+	else
+	{
+		cFile.Init(&gcKernalVolume);
+		if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+		{
+			return KERNAL_LOAD_NOT_FOUND;
+		}
+		cFatAbstractFile.Init(&cFile);
+		uiResult = KernalReadModule(&cFatAbstractFile, psModule, uiSlot, szPath);
+		cFile.Close();
+	}
 	if (uiResult == KERNAL_LOAD_SUCCESS)
 	{
 		strcpy(psModule->szFile, szFile);
@@ -291,18 +379,19 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, SKernalModule*
 //////////////////////////////////////////////////////////////////////////
 //
 // Starts a driver for the board in uiSlot from the driver file its device
-// ROM names (loaded from KERNAL_DRIVER_DIRECTORY once, however many boards
-// use it: each gets the next driver it creates).  Returns
-// KERNAL_LOAD_SUCCESS or why it couldn't.
+// ROM names (loaded once, however many boards use it: each gets the next
+// driver it creates), from KERNAL_DRIVER_DIRECTORY, or from puiBytes (the
+// file's uiSize bytes) if they are given.  Returns KERNAL_LOAD_SUCCESS or
+// why it couldn't.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalLoadDriver(uint16 uiSlot)
+uint16 KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize)
 {
 	SKernalModule*	psModule;
 	CKernalDriver*	pcDriver;
 	uint16			uiResult;
 
-	uiResult = KernalLoadModule(gasKernalDevices[uiSlot].psROM->szDriverFile, uiSlot, &psModule);
+	uiResult = KernalLoadModule(gasKernalDevices[uiSlot].psROM->szDriverFile, uiSlot, puiBytes, uiSize, &psModule);
 	if (uiResult != KERNAL_LOAD_SUCCESS)
 	{
 		return uiResult;
@@ -314,4 +403,15 @@ uint16 KernalLoadDriver(uint16 uiSlot)
 	}
 	psModule->uiNumDrivers++;
 	return KERNAL_LOAD_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalLoadDriverFrom with the file from the card.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalLoadDriver(uint16 uiSlot)
+{
+	return KernalLoadDriverFrom(uiSlot, NULL, 0);
 }

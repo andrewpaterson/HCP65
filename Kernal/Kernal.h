@@ -74,7 +74,8 @@ struct SKernalStatus
 	uint32	uiMainHeapPeak;		//The most of its main memory heap used, then.
 	uint16	uiMainBanks;		//The banks of main memory the memory boards gave (KernalMemory.h).
 	uint16	uiProcessors;		//MPU0's: bit n set, MPUn is up (KernalProcessors.h); 1 on the Small Mainboard.
-	uint16	uiMessages;			//MPU0's: what its check of the messages and pauses found (KERNAL_MESSAGES_*).
+	uint16	uiMessages;			//MPU0's: what its check of the messages and calls found (KERNAL_MESSAGES_*).
+	uint16	uiSatelliteDrivers;	//MPU0's: the satellites' boards whose drivers it had loaded, bit (n - 1) x 2 + socket - 16 for MPUn.
 };
 
 #define KERNAL_STATUS_ADDRESS			0x00C000	//KernalInterrupts.asm uses it too.

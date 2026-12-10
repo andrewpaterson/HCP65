@@ -391,7 +391,12 @@ extern "C" uint16	KernalFileCall(SKernalFileCall* psCall);
 #define KERNAL_DEVICE_DRIVER_LENGTH		32
 #define KERNAL_DEVICE_TICKS_PER_SECOND	256		//KernalDeviceWait's ticks.
 
-//A board in a device socket (KernalDeviceInfo): its device ROM's description.
+//A board in a device socket (KernalDeviceInfo): its device ROM's description.  uiSlot is its socket; on Mainboard
+//Full a board in MPU1's or MPU2's sockets has the processor's number above KERNAL_DEVICE_PROCESSOR_SHIFT (MPU1's
+//socket 16 is $0110).
+#define KERNAL_DEVICE_PROCESSOR_SHIFT	8
+#define KERNAL_DEVICE_SOCKET_MASK		0x00FF
+
 struct SKernalDeviceInfo
 {
 	uint16	uiSlot;
@@ -403,7 +408,8 @@ struct SKernalDeviceInfo
 	char	szDriverFile[KERNAL_DEVICE_DRIVER_LENGTH];	//The driver loaded for it from \OS\Drivers, "" if it is built in or none.
 };
 
-//The uiIndex'th board in the device sockets (from 0, in socket order).  KERNAL_DEVICE_NOT_FOUND after the last.
+//The uiIndex'th board in the device sockets (from 0, in socket order: MPU0's, then on Mainboard Full MPU1's and
+//MPU2's).  KERNAL_DEVICE_NOT_FOUND after the last.
 extern "C" uint16	KernalDeviceInfo(uint16 uiIndex, SKernalDeviceInfo* psInfo);
 
 //Whether a program has the uiIndex'th board made by szManufacturer called szName open (from 0, in socket order);

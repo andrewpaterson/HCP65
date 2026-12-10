@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) and C4's file calls
-Next: step 4 of the Order (C5's first part, C8); step 2 found 2026-12-10 not to happen with this kernal, step 3's room made
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards)
+Next: step 5 of the Order (C9: bank pools for the satellites, a kernal main memory heap each)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -429,11 +429,29 @@ C4  Forwarded calls (decision A): a call for a file, or for a board on another p
 C5  Boards (R3): one list for the machine, MPU0's sockets first, then MPU1's, then MPU2's.
     MPU1 and MPU2 scan their sockets at start and report; MPU0 reads each driver file from the card into main memory
     and the owner loads it (the same loader).  Every program on any processor can open any board.
+    First part built 2026-12-10 (step 4 of the Order), with C8: a satellite starts its boards' built in drivers itself
+    (KernalStartBuiltInDrivers) and describes sockets 16 and 17 in the shared area (SKernalSharedBoard: state, name,
+    maker, revision, driver file, units).  MPU0, once the satellites are checked, reads each driver file a satellite's
+    board names from \OS\Drivers into its main memory heap and sends KERNAL_MESSAGE_LOAD_DRIVER (KernalSendDriver);
+    the satellite loads it with MPU0's loader, which now reads a module from a CAbstractFile, the card's or the bytes
+    in memory (CKernalBytesFile, 32 bit), and answers with the KERNAL_LOAD_* result (MPU0 waits up to ten seconds and
+    keeps the file if there is no answer, since the satellite may still be reading it).  The handler and the loader are
+    late code: the satellite calls the handler through the shared area's pfLoadDriver, which MPU0 sets, so the loader
+    stays in OS2.SYS.  KernalDeviceInfo lists MPU0's boards and then the satellites', a satellite's socket with its
+    processor above KERNAL_DEVICE_PROCESSOR_SHIFT (MPU1's socket 16 is $0110); the shell's lsdev shows it as 1:16.
+    The status's uiSatelliteDrivers says which satellite boards' drivers were loaded.  Tests: TestHCP65KernalFull boots
+    print.exe 6, which lists the boards, and checks MPU1's UART Board in the list, its driver loaded by MPU1
+    (UART.DRV), and nothing of MPU2's.  Not done: opening a board on another processor (the board calls, step 8).
+    Room: a Release kernal's banks 1-3 have about 1.8KB, 0.5KB and 18.5KB left (20.8KB; step 4 used 5.2KB), the late
+    code 2 bytes.
 C6  Handles across processors (my choice): a board stays owned until its last handle closes; when a process ends, its
     processor tells the owners of the boards it had open.
 C7  Waits (my choice): a wait on a remote board is woken by a message from the owner; the timeout runs on the caller's
     processor, so a dead processor gives an error, not a hang.
 C8  A missing processor (my choice): one not fitted, or not answering at start, is left out; its boards aren't listed.
+    Built 2026-12-10 with C5's first part: the list takes only the satellites in uiProcessors.  Tests:
+    TestHCP65KernalFull's FullTwo boot (MPU2 not fitted), and the Full machine with MPU1 fitted but never run: MPU0
+    finds only MPU2 up (uiProcessors $05), loads no satellite driver, and lists none of MPU1's boards.
 C9  Main memory banks (my choice): MPU0 owns the allocator and gives each satellite a pool of banks, refilled when it
     asks, so mapping banks for a process doesn't need a message each time.  The kernal's main memory heap
     (KernalMainMalloc, C4's buffers) is not shared: each processor's kernal has its own, in banks from its pool, and
@@ -485,7 +503,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 2  INIT not ending after a long TestBaseLib run (Part A's bug): doesn't happen with this kernal (2026-12-10).
 3  Kernal room (Q18's way: shrink, move), before C's code.
 4  C5's first part and C8: satellites scan and report their sockets, MPU0 makes the one list, each satellite loads
-   its own drivers from files MPU0 reads; a missing satellite's boards aren't listed.
+   its own drivers from files MPU0 reads; a missing satellite's boards aren't listed (built 2026-12-10).
 5  C9: bank pools for the satellites, a kernal main memory heap each.
 6  C13 and C14: the maths tables mapped on the satellites, a copier page each.
 7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor.

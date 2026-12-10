@@ -154,6 +154,23 @@ and the drivers work unchanged.  Decisions:
 - One call at a time from each satellite; the caller waits up to 10 seconds, answering other messages meanwhile.
 - MPU0's check has each satellite read OS.SYS's size and first bytes through it.
 
+The boards are one list for the machine (C5, C8).  A satellite starts its own boards' built in drivers and describes
+its sockets, 16 and 17, in the shared area ([`SKernalSharedBoard`]).  MPU0 reads each driver file those boards name
+from the card into its main memory heap and has the satellite load it ([`KernalSendDriver`]); the satellite loads it
+with the same loader as MPU0's, reading the module from memory instead of the card ([`KernalLoadDriverFrom`]).
+[`KernalDeviceInfo`] lists MPU0's boards, then the satellites' ([`KernalSatelliteBoard`]), with the processor's number
+above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
+
+- A satellite that isn't up when MPU0 checks them (not fitted, or not answering) is left out, and so are its boards.
+- The loader is late code, as on MPU0, and a satellite runs no late code of its own to reach it: MPU0 puts the
+  satellite's handler's address in the shared area ([`SKernalShared`]'s `pfLoadDriver`), which is the same on every
+  processor, as they all run the same OS.SYS and OS2.SYS.  Called directly from a satellite's early code it moved the
+  loader and the object reading it uses out of the late code, about 4KB.
+- MPU0 waits up to ten seconds for a satellite to load a driver.  One that doesn't answer may still be reading the
+  file, so MPU0 keeps it rather than free memory in use.
+- Opening a board on another processor isn't built yet: the board calls go to the processor that owns it (C5's rest,
+  with C6 and C7).
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

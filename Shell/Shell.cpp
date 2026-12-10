@@ -630,7 +630,9 @@ static bool ShellMkdir(uint16 uiWords, char** aszWords)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// lsdev: each board in the device sockets, and its driver.
+// lsdev: each board in the device sockets, and its driver.  On Mainboard
+// Full a satellite's board's socket is its processor, a colon and the
+// socket (1:16).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellLsdev(uint16 uiWords, char** aszWords)
@@ -641,7 +643,16 @@ static bool ShellLsdev(uint16 uiWords, char** aszWords)
 	ShellWrite("Socket  Board                 Driver        Units\n");
 	for (uiIndex = 0; KernalDeviceInfo(uiIndex, &sInfo) == KERNAL_DEVICE_SUCCESS; uiIndex++)
 	{
-		ShellWriteNumber(sInfo.uiSlot, 6);
+		if ((sInfo.uiSlot >> KERNAL_DEVICE_PROCESSOR_SHIFT) != 0)
+		{
+			ShellWriteNumber(sInfo.uiSlot >> KERNAL_DEVICE_PROCESSOR_SHIFT, 3);
+			ShellWriteChar(':');
+			ShellWriteNumber(sInfo.uiSlot & KERNAL_DEVICE_SOCKET_MASK, 2);
+		}
+		else
+		{
+			ShellWriteNumber(sInfo.uiSlot, 6);
+		}
 		ShellWrite("  ");
 		ShellWritePadded(sInfo.szName, 22);
 		ShellWritePadded((sInfo.uiNumUnits == 0) ? "-" : (sInfo.szDriverFile[0] ? sInfo.szDriverFile : "built in"), 12);

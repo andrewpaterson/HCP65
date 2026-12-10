@@ -51,10 +51,11 @@ static uint16 KernalNumDrivers(const char* szManufacturer, const char* szName)
 //////////////////////////////////////////////////////////////////////////
 //
 // Starts the built in driver of each present HCP65 board there is one
-// for.  The rest stay in reset (their drivers may be on the SD card).
+// for.  The rest stay in reset (their drivers may be on the SD card).  A
+// satellite starts its own (KernalSatellite).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalStartBuiltInDrivers(void)
+void KernalStartBuiltInDrivers(void)
 {
 	SKernalDeviceROM*	psROM;
 	CKernalDriver*		pcDriver;

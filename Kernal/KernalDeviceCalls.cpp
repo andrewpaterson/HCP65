@@ -2,6 +2,7 @@
 #include "UserLib/HCP65User.h"
 #include "UserLib/HCP65CoprocessorBoard.h"
 #include "KernalDriver.h"
+#include "KernalProcessors.h"
 #include "Kernal.h"
 #include "KernalProcess.h"
 #include "KernalScheduler.h"
@@ -85,6 +86,7 @@ static uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 uiAddress)
 {
 	SKernalDeviceInfo	sInfo;
 	SKernalDeviceROM*	psROM;
+	SKernalSharedBoard*	psBoard;
 	CKernalDriver*		pcDriver;
 	uint16				uiSlot;
 
@@ -115,7 +117,24 @@ static uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 uiAddress)
 		}
 		return KernalCopyToUser(uiAddress, (uint8*)&sInfo, sizeof(SKernalDeviceInfo)) ? KERNAL_DEVICE_SUCCESS : KERNAL_DEVICE_BAD_ARGUMENT;
 	}
-	return KERNAL_DEVICE_NOT_FOUND;
+
+	//Then the satellites' boards, on Mainboard Full (C5).
+	psBoard = KernalSatelliteBoard(uiIndex, &uiSlot);
+	if (psBoard == NULL)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+	memset(&sInfo, 0, sizeof(SKernalDeviceInfo));
+	sInfo.uiSlot = uiSlot;
+	sInfo.uiNumUnits = psBoard->uiNumUnits;
+	sInfo.uiRevision = psBoard->uiRevision;
+	strcpy(sInfo.szName, psBoard->szName);
+	strcpy(sInfo.szManufacturer, psBoard->szManufacturer);
+	if (psBoard->uiLoaded)
+	{
+		strncpy(sInfo.szDriverFile, psBoard->szDriverFile, KERNAL_DEVICE_DRIVER_LENGTH - 1);
+	}
+	return KernalCopyToUser(uiAddress, (uint8*)&sInfo, sizeof(SKernalDeviceInfo)) ? KERNAL_DEVICE_SUCCESS : KERNAL_DEVICE_BAD_ARGUMENT;
 }
 
 

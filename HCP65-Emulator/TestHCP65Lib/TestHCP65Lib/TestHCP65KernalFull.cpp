@@ -11,8 +11,10 @@
 
 
 #define TEST_HCP65_FULL_CARD_IMAGE	TestKernalOutput("FullCard.img")
-#define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 0\r\nconsole uart\r\n"
-#define TEST_HCP65_FULL_PRINTED		"Total Failed: 0\n"		//print.exe's first line (TEST_HCP65_PRINT_TEXT's).
+#define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 6\r\nconsole uart\r\n"
+#define TEST_HCP65_FULL_PRINTED		"Board 0:3 SD Card Board"	//print.exe 6's first line: the boards, MPU0's first.
+#define TEST_HCP65_FULL_MPU1_UART	"Board 1:16 UART Board, 2 units, UART.DRV\n"	//MPU1's, its driver loaded by MPU1 (C5).
+#define TEST_KERNAL_SATELLITE_UART	0x0001		//uiSatelliteDrivers: MPU1's socket 16.
 
 //MPU0's check of the messages (Kernal/KernalProcessors.h's KERNAL_MESSAGES_*).
 #define TEST_KERNAL_MESSAGES_PONG		0x0001		//<< n: MPUn answered a ping.
@@ -40,10 +42,11 @@ struct STestFull
 // MPU0's start up program has exited, its console's text (MPU0's UART
 // Board's TTL port) going to pfFile.  Each processor's status is read
 // into psFull->asStatus at the end, and whether it saw Contention; a
-// processor not fitted is left out of the machine.
+// processor not fitted is left out of the machine, and so is one held
+// (bit n of uiHeld for MPUn): fitted, but never run.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile)
+static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld)
 {
 	CHCP65SDCard*		pcSDCard;
 	CHCP65UARTBoard*	pcUART;
@@ -75,7 +78,10 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 			psFull->acHCP65[i].Init(TEST_UART_CLOCK_RATE);
 			psFull->abMade[i] = true;
 			AssertTrue(psFull->cMainboard.PlugIn(&psFull->acHCP65[i], i));
-			AssertTrue(psFull->cMachine.AddProcessor(&psFull->acHCP65[i]));
+			if (!(uiHeld & (1 << i)))
+			{
+				AssertTrue(psFull->cMachine.AddProcessor(&psFull->acHCP65[i]));
+			}
 		}
 	}
 
@@ -85,7 +91,7 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 	cPrinter.Attach(pcUART->GetTTL());
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		if (psFull->abMade[i])
+		if (psFull->abMade[i] && !(uiHeld & (1 << i)))
 		{
 			TestKernalStart(&psFull->acHCP65[i], psKernal);
 			psFull->acHCP65[i].GetDebugPort()->Watch(false);
@@ -133,10 +139,11 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 //////////////////////////////////////////////////////////////////////////
 //
 // The start of what pfFile has had written to it, checked against
-// TEST_HCP65_FULL_PRINTED.
+// TEST_HCP65_FULL_PRINTED, and whether szHas is in it (if not NULL) or
+// szHasNot isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalFullPrinted(FILE* pfFile)
+static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* szHasNot)
 {
 	char	ac[1024];
 	size_t	uiRead;
@@ -145,6 +152,18 @@ static void TestKernalFullPrinted(FILE* pfFile)
 	rewind(pfFile);
 	uiRead = fread(ac, 1, sizeof(ac) - 1, pfFile);
 	ac[uiRead] = '\0';
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("%s\n", ac);
+	}
+	if (szHas)
+	{
+		AssertTrue(strstr(ac, szHas) != NULL);
+	}
+	if (szHasNot)
+	{
+		AssertTrue(strstr(ac, szHasNot) == NULL);
+	}
 	ac[strlen(TEST_HCP65_FULL_PRINTED) < uiRead ? strlen(TEST_HCP65_FULL_PRINTED) : uiRead] = '\0';
 	AssertString(TEST_HCP65_FULL_PRINTED, ac);
 }
@@ -164,7 +183,11 @@ static void TestKernalFullPrinted(FILE* pfFile)
 // MPU0's card DMA runs in MPU0's own slot, and no processor sees
 // Contention (Q23).  C4:
 // each satellite reads OS.SYS's size and first bytes through calls MPU0
-// runs for it.
+// runs for it.  C5 and C8: each satellite starts its boards' built in
+// drivers and loads the others from files MPU0 reads into main memory;
+// MPU0's list of boards (print.exe 6) has MPU1's UART Board after its own,
+// and nothing of MPU2's, which has no boards, or isn't fitted, nor of
+// MPU1's when it is fitted but never runs.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -185,7 +208,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 0);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0, sFull.asStatus[0].uiExitCode);
 		AssertInt(0x07, sFull.asStatus[0].uiProcessors);
@@ -202,7 +225,11 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		//A satellite's boards are its own sockets': MPU1 has its UART Board, MPU2 none.
 		AssertTrue((sFull.asStatus[1].uiDevices & (1 << TEST_HCP65_FULL_UART_SOCKET)) != 0);
 		AssertInt(0, sFull.asStatus[2].uiDevices);
-		TestKernalFullPrinted(pfFile);
+
+		//C5: MPU1 loaded its UART Board's driver from the file MPU0 read, and the board is in MPU0's list.
+		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);
+		AssertInt((1 << TEST_HCP65_FULL_UART_SOCKET), sFull.asStatus[1].uiLoadedDrivers);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_UART, "Board 2:");
 		fclose(pfFile);
 	}
 
@@ -211,14 +238,29 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile, 0);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
 		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
-		TestKernalFullPrinted(pfFile);
+		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_UART, "Board 2:");
+		fclose(pfFile);
+	}
+
+	//MPU1 fitted, with its UART Board, but never run: MPU0 finds it isn't up, and lists none of its boards.
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 1 << 1);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
+		AssertInt(0x05, sFull.asStatus[0].uiProcessors);
+		AssertInt(0, sFull.asStatus[0].uiSatelliteDrivers);
+		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
+		TestKernalFullPrinted(pfFile, NULL, "Board 1:");
 		fclose(pfFile);
 	}
 }

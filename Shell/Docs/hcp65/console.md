@@ -86,7 +86,7 @@ current directory unless they start with `/`, and case doesn't matter.
 | `cp <from> <to>` | Copies a file of up to 32KB |
 | `rm <file>` | Deletes a file |
 | `mkdir <directory>` | Makes a directory |
-| `lsdev` | The boards in the device sockets, their drivers and units |
+| `lsdev` | The boards in the device sockets, their drivers and units; on Mainboard Full a satellite's socket is its processor, a colon and the socket (`1:16`) |
 | `lsmod` | The drivers loaded from `\OS\Drivers`, and the boards each drives |
 | `#!text free` | Main memory, what programs can have, the [low banks](memory.md#low-banks) if there are any, and the kernel's heap |
 | `mode [0\|1\|2]` | The console's size, or the Video Board's mode |

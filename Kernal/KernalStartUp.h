@@ -12,6 +12,7 @@ extern CFatVolume			gcKernalVolume;
 
 
 bool	KernalStartUp(void);
+void	KernalStartBuiltInDrivers(void);
 void	KernalStopDrivers(void);
 
 

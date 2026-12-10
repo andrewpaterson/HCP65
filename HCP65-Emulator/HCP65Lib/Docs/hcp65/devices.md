@@ -208,7 +208,11 @@ debugger watches, that stops the run, so breakpoints can be bound in the driver 
 A program uses a board through its driver with the device calls (`HCP65User.h`):
 
 - `KernalDeviceInfo(index, &info)` lists the boards in socket order: their names, revisions, how
-  many units their drivers have and whether a program has them open.
+  many units their drivers have and whether a program has them open.  On Mainboard Full the list is
+  the machine's: MPU0's boards, then MPU1's and MPU2's, whose sockets have the processor's number
+  above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] (MPU1's socket 16 is `$0110`); a processor that isn't
+  fitted, or didn't start, has none listed.  Opening a board on another processor isn't built yet
+  (`Kernal/MultiprocessingPlan.txt` C5).
 - `KernalDeviceOpen(manufacturer, name, index, unit, &handle)` opens a unit of the index'th board
   of that kind.  A unit is the program's until it closes its last handle on it, or exits.  Most
   drivers give the program the whole board while it has any unit open, so no other program can
