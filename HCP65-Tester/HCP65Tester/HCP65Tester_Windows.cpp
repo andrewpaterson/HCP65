@@ -6,6 +6,7 @@
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "BaseLib/DebugOutput.h"
 #include "StandardLib/Objects.h"
