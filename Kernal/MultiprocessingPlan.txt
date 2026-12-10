@@ -1,5 +1,5 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) and C4's file calls
-Next: step 2 of the Order (INIT not ending after a long TestBaseLib run), then 3 (kernal room), 4 (C5's first part, C8)
+Next: step 2 of the Order (INIT not ending after a long TestBaseLib run: being reproduced), then 4 (C5's first part, C8); step 3's room made 2026-12-10
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -187,6 +187,15 @@ A10 Tests: TestHCP65Kernal runs several programs at once (busy loops that each c
 Room (2026-12-10, after A8): the late code fills $70000-$7F000 but 6 bytes; what doesn't fit there is placed with the
 early code, whose banks end with about 9KB (bank 1), 460 bytes (bank 2) and 18KB (bank 3) free.  When a build
 overflows, room is made by shrinking and moving code (Q18).
+Made 2026-12-10 (step 3 of the Order), before C's code: C4 had left banks 1-3 with about 1.2KB, 0.6KB and 8.9KB.
+Q23's answer took the pause out (about 1.5KB), MPU0's two checks became one with small helpers (KernalTell,
+KernalAsk, KernalWaitTicks: about 1.5KB), and the helpers the compiler had inlined at several call sites are no
+longer inlined (KERNAL_NO_INLINE): KernalSleepFor and KernalSchedule, which were copied into seven callers at about
+1KB each (KernalScheduler.cpp from 16.0KB to 8.1KB), then 18 more in KernalDeviceCalls, KernalMemory, KernalProcess,
+KernalProcessors, KernalScheduler, KernalSystemCalls and KernalFiles (about 2.5KB).  A Release build now ends banks
+1-3 with about 6.9KB, 0.5KB and 18.6KB free, 26KB in all, the late code still full.  Left for later if C runs short:
+Libc65's gmtime (3.3KB, for FAT dates from a clock that always says 0), Asm65Object's ReadSources (the kernal
+doesn't need a program's source table) and the console's and screen's big switches.
 
 Found 2026-12-10, not looked into yet (HCP65-IDE's TestBaseLibOnHCP65Plan.txt, "The whole run again"): the whole
 TestBaseLib run on the Large machine (STARTUP.TXT's "run \TESTBASE\TESTBASE.EXE"; Windows, Release x64, --fast) never

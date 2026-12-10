@@ -513,7 +513,7 @@ bool KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax)
 // (only the heap's banks may be: LowBanksPlan.txt R1 and R2).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool bLow = false)
+KERNAL_NO_INLINE static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool bLow = false)
 {
 	uint8*	puiPage;
 	uint16	uiPhysical;
@@ -545,7 +545,7 @@ static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool bLow = false)
 // but the maths tables', so a program can't map or unmap its own code.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalIsHeapBanks(uint32 uiAddress, uint16 uiBanks)
+KERNAL_NO_INLINE static bool KernalIsHeapBanks(uint32 uiAddress, uint16 uiBanks)
 {
 	uint32	uiBank;
 	uint32	uiLast;
@@ -687,7 +687,7 @@ static void KernalPutShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
 // out of it, and the block freed if no other process maps it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalTakeShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
+KERNAL_NO_INLINE static void KernalTakeShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
 {
 	uint16	uiPhysical;
 
@@ -932,7 +932,7 @@ void KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks)
 // the shared blocks it maps are unmapped (KernalUnmapShared).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalFreeProcess(uint8 uiProcess)
+KERNAL_NO_INLINE static void KernalFreeProcess(uint8 uiProcess)
 {
 	uint8*	puiPage;
 	uint16	uiPhysical;
@@ -1108,7 +1108,7 @@ uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit
 // KernalLoadPlacedObject's work, on the stack it is called on.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
+KERNAL_NO_INLINE static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
 {
 	CFatFile			cFile;
 	CFatAbstractFile	cFatAbstractFile;
@@ -1191,7 +1191,7 @@ static void KernalClearPlaced(uint8* puiDest, uint32 uiLength)
 // puiDest, a bank at a time.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength)
+KERNAL_NO_INLINE static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength)
 {
 	uint32	uiInBank;
 	lsize	uiRead;
@@ -1221,7 +1221,7 @@ static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* 
 // process's banks and reads the sections' bytes from the file into them.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded)
+KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded)
 {
 	SAsm65Section*		psSection;
 	SAsm65ObjectSymbol*	psSymbol;
@@ -1848,7 +1848,7 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 // this one frame (2.4KB, 2026-12-09), on every process's kernal stack.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCopDispatch(void)
+KERNAL_NO_INLINE static void KernalCopDispatch(void)
 {
 	bool	bWatched;
 

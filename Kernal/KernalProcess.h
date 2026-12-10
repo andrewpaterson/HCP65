@@ -5,7 +5,8 @@
 
 
 //Never inlined.  BaseLib's NO_INLINE is nothing under the 65 compilers (Define.h's __LIBC65__); the kernal needs it
-//where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h).
+//where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h), and where a static
+//helper with several callers would be copied into each (the kernal's room, MultiprocessingPlan.txt Q18).
 #define KERNAL_NO_INLINE	__attribute__((noinline))
 
 

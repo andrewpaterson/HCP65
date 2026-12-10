@@ -177,7 +177,7 @@ static uint32 KernalTellFile(SKernalOpenFile* psFile)
 // the file at its end.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalPlaceFile(SKernalOpenFile* psFile, uint32 uiPosition)
+KERNAL_NO_INLINE static uint16 KernalPlaceFile(SKernalOpenFile* psFile, uint32 uiPosition)
 {
 	CFatFile*	pcFile;
 

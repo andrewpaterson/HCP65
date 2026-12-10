@@ -120,7 +120,7 @@ static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 u
 // needed.  A KERNAL_RESULT_*.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalReadFileToTables(const char* szPath, uint32 uiOffset, uint16 uiFirstBank, uint32 uiSize)
+KERNAL_NO_INLINE static uint16 KernalReadFileToTables(const char* szPath, uint32 uiOffset, uint16 uiFirstBank, uint32 uiSize)
 {
 	CFatFile	cFile;
 	uint8*		puiDest;

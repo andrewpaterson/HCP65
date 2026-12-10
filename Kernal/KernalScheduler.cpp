@@ -126,7 +126,7 @@ static bool KernalIsLive(uint8 uiProcess)
 // skipping the copier's ID).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8* KernalStackBottom(uint8 uiIndex)
+KERNAL_NO_INLINE static uint8* KernalStackBottom(uint8 uiIndex)
 {
 	uint8	uiProcess;
 	uint8	uiBelow;
@@ -245,7 +245,7 @@ static bool KernalIsReady(SKernalProcessEntry* psEntry)
 // the running one last; KERNAL_NUM_ENTRIES if none can.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8 KernalPickNext(void)
+KERNAL_NO_INLINE static uint8 KernalPickNext(void)
 {
 	uint8	uiRunning;
 	uint8	uiIndex;
@@ -311,7 +311,7 @@ static void KernalSwitchTo(uint8 uiIndex)
 // what it waits for.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalSchedule(void)
+KERNAL_NO_INLINE static void KernalSchedule(void)
 {
 	SKernalProcessEntry*	psRunning;
 	uint8					uiIndex;
@@ -395,7 +395,7 @@ static void KernalLoadJob(void)
 // Sleeps the running process (or the kernal's main) for uiWake.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalSleepFor(uint8 uiWake, uint32 uiDeadline)
+KERNAL_NO_INLINE static void KernalSleepFor(uint8 uiWake, uint32 uiDeadline)
 {
 	SKernalProcessEntry*	psRunning;
 

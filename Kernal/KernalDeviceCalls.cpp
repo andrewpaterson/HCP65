@@ -51,7 +51,7 @@ static SKernalHandle* KernalGetHandle(uint16 uiHandle)
 // KERNAL_DRIVER_KERNAL_OWNER) has it open, NULL if not.
 //
 //////////////////////////////////////////////////////////////////////////
-static CKernalDriver* KernalOwnedDriver(uint16 uiHandle, uint8 uiOwner, uint16* puiUnit)
+KERNAL_NO_INLINE static CKernalDriver* KernalOwnedDriver(uint16 uiHandle, uint8 uiOwner, uint16* puiUnit)
 {
 	SKernalHandle*	psHandle;
 
@@ -146,7 +146,7 @@ static uint16 KernalDeviceOpenCall(uint32 uiManufacturer, uint32 uiName, uint16 
 // (it can refuse).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalOpenHandle(CKernalDriver* pcDriver, uint16 uiUnit, uint8 uiOwner, uint32* puiHandle)
+KERNAL_NO_INLINE static uint16 KernalOpenHandle(CKernalDriver* pcDriver, uint16 uiUnit, uint8 uiOwner, uint32* puiHandle)
 {
 	SKernalHandle*	psHandle;
 	uint16			uiHandle;
@@ -191,7 +191,7 @@ static uint16 KernalOpenHandle(CKernalDriver* pcDriver, uint16 uiUnit, uint8 uiO
 // handle on it.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalCloseHandle(uint16 uiHandle, uint8 uiOwner)
+KERNAL_NO_INLINE static uint16 KernalCloseHandle(uint16 uiHandle, uint8 uiOwner)
 {
 	CKernalDriver*	pcDriver;
 	uint16			uiUnit;

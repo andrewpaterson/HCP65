@@ -2,6 +2,7 @@
 #include "BaseLib/BankMallocator.h"
 #include "KernalDevices.h"
 #include "KernalMemory.h"
+#include "KernalProcess.h"
 
 
 //The memory sockets, in the order they are given windows, and each one's place in the main memory channel's
@@ -101,7 +102,7 @@ bool KernalIsBankFree(uint16 uiPhysical)
 // follow it; and the low banks' counts.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCountBank(uint16 uiPhysical, bool bAdd)
+KERNAL_NO_INLINE static void KernalCountBank(uint16 uiPhysical, bool bAdd)
 {
 	if (gauiKernalBanks[uiPhysical] == KERNAL_BANK_LOW)
 	{
@@ -353,7 +354,7 @@ void CKernalMainBanks::Release(void* pvBank, size uiCount)
 // is main memory.  *puiTaken has a bit for each window given.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalGiveWindows(bool bPrivate, uint8* puiTaken, uint8* puiRegisters)
+KERNAL_NO_INLINE static void KernalGiveWindows(bool bPrivate, uint8* puiTaken, uint8* puiRegisters)
 {
 	SKernalDevice*	psDevice;
 	const uint8*	puiWindows;

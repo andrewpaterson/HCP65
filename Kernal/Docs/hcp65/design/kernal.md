@@ -36,6 +36,9 @@ loads into MPU RAM's bank 7 at `$070000`, below the remap table's pages, then ca
 [`KernalLate`] and [`KernalCopCall`], lead to, as much as its 60KB holds ([Late code](../../65c64/linking.md#late-code)):
 with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.
 `KernalLate` is `noinline`: inlined into `main`, everything would be early.
+When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18): above all, a
+static helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it
+inlines, into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
 
 ### Assembly start up, then C++
 
