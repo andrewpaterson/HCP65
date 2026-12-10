@@ -236,6 +236,14 @@ void TestHCP65Contention(void)
 		0x8D, 0x00, 0x83,			//800C sta $8300
 		0x80, 0xFE };				//800F bra $800F
 
+	static const uint8 auiMasked[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x20,					//8002 lda #$20 (NMI State: disable)
+		0x8F, 0x07, 0x00, 0x10,		//8004 sta $100007
+		0xA9, 0x55,					//8008 lda #$55
+		0x8F, 0x00, 0x00, 0x20,		//800A sta $200000
+		0x80, 0xFE };				//800E bra $800E
+
 	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
@@ -254,9 +262,26 @@ void TestHCP65Contention(void)
 	AssertInt(0, *TestHCP65Main(&cHCP65, 0x200000));
 	AssertInt(0xFF, cHCP65.Read(0x200000));
 
+	//It is Break 1 in NMI State, which clearing doesn't bring back: ~Contention stays low, with no new edge.
+	AssertInt(HCP65_NMI_BREAK_1 | HCP65_NMI_ENABLED, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	cHCP65.GetRegisters()->Write(HCP65_REGISTER_NMI_STATE, HCP65_NMI_BREAK_1);
+	cHCP65.UpdateInterrupts();
+	AssertInt(HCP65_NMI_ENABLED, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	AssertTrue(cHCP65.IsContention());
+
 	//Only a reset clears it.
 	cHCP65.Reset();
 	AssertFalse(cHCP65.IsContention());
+
+	//With NMIs disabled the break is latched but no NMI comes: the loop runs on.
+	TestHCP65Program(&cHCP65, auiMasked, sizeof(auiMasked));
+	cHCP65.Reset();
+	cHCP65.SetMainMemoryBusy(cHCP65.GetMPU()->NumCycles() + 1000);
+	cHCP65.Run(2000);
+	AssertTrue(cHCP65.IsContention());
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(HCP65_NMI_BREAK_1, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	cHCP65.Reset();
 	cHCP65.Kill();
 	cMemory.Kill();
 }

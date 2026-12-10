@@ -93,6 +93,7 @@ protected:
 	bool				mbRemapChanged;
 	bool				mbStopRun;
 	bool				mbHeldInReset;		//The processor's ~Reset is held low.
+	bool				mbContentionSeen;	//Main memory's ~Contention fell and latched Break 1; cleared when contention is.
 
 	uint64				muiClockRate;
 	bool				mbNativeLatch;

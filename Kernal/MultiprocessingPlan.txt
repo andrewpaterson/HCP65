@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read) and B7 (Board Configuration and board scene for Mainboard Full)
-Next: B8 (the board as intended, its faults fixed), then B9; B7b when the user says go
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 (Board Configuration and board scene for Mainboard Full) and B8 (the faults modelled fixed; contention is Break 1)
+Next: B9 (the Mainboard Full tests), then Part C; B7b when the user says go
 Waiting on the user: a go for B7b (the dialog relaid out in place, Q21)
 
 Multitasking and the Full Mainboard - plan
@@ -295,6 +295,15 @@ B7b The Board Configuration dialog changes its layout in place when another main
     Cost: about a day; WindowLib changes are used by every app, so 1-3 go through TestWindowLib and the IDE's
     dialog checks.
 B8  The board is modelled as intended, its faults fixed (Q9).
+    Built 2026-12-10.  H8's faults, each modelled fixed: MPU1 and MPU2 select main memory (B1: one main memory for
+    the machine); main memory is reached in each processor's own slot (B1, B4: the processors never meet on it,
+    only a board's DMA can); each processor runs at 25MHz (HCP65_DEFAULT_CLOCK_RATE, Y1 as 75MHz); the Processor Full
+    Device's registers take the written data and it answers only its own reads (B3); a Processor Small Device that
+    isn't fitted never interrupts MPU0 (the pull-up its fault 4 lacks).  Changed here: ~Contention is each
+    processor's ~NMI1 on both mainboards, so its falling edge latches Break 1 in NMI State, shown and masked like
+    any source, where the emulator held NMI low directly (CHCP65::UpdateInterrupts).  Not modelled, as before: the
+    clock generator's reset-release race (its fault 3) and the Processor Reset Device.  Test: TestHCP65Contention
+    (Break 1 latched, not brought back by clearing, masked by NMI State's disable).
 B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processor Full/Small Devices' resets, NMIs and
     IRQs, the identity bits, the exact mode.
 

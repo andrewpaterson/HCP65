@@ -35,6 +35,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbRemapChanged = false;
 	mbStopRun = false;
 	mbHeldInReset = false;
+	mbContentionSeen = false;
 	mpcProfiler = NULL;
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
@@ -646,7 +647,23 @@ void CHCP65::UpdateInterrupts(void)
 		}
 	}
 	mcMPU.SetIRQ(bIrq);
-	mcMPU.SetNMI(mcRegisters.IsNMILow() || mpcMain->IsContention());
+
+	//~Contention is the processor's ~NMI1 (pin B4 on both mainboards): its falling edge latches Break 1, which NMI State
+	//shows and masks like any source.  It stays low until the machine's reset, so a processor's own reset or clearing
+	//the break doesn't bring it back (MultiprocessingPlan.txt B8).
+	if (mpcMain->IsContention())
+	{
+		if (!mbContentionSeen)
+		{
+			mcRegisters.SetBreak(1);
+			mbContentionSeen = true;
+		}
+	}
+	else
+	{
+		mbContentionSeen = false;
+	}
+	mcMPU.SetNMI(mcRegisters.IsNMILow());
 }
 
 

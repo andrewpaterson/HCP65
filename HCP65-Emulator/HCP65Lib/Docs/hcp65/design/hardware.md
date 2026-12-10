@@ -133,10 +133,13 @@ Contention until reset, forces main memory off and raises an NMI.  So a board th
 Board's DMA, the Blitter and Graphics Boards' copies) owns it until its transfer ends, and the kernal must keep the
 processor off main memory meanwhile.  The emulator models this: the board says until when
 ([`CHCP65::SetMainMemoryBusy`]), and a processor access to main memory before then latches
-[`CHCP65::IsContention`], after which main memory reads `$FF`, writes are lost and NMI is held low until reset.
-Contention is main memory's ([`CHCP65MainMemory::SetContention`]): on Mainboard Full, Main Memory Full Enable's
-`~Contention` goes to all three processor sockets, so every processor's NMI is held, and a processor's own reset
-doesn't clear it; the machine's does ([`CHCP65MainMemory::Reset`]).  Neither mainboard drives a processor's `~ABORT`
+[`CHCP65::IsContention`], after which main memory reads `$FF` and writes are lost until reset.  `~Contention` is
+each processor socket's `~NMI1`, so its falling edge latches Break 1 in [NMI State](../registers.md), which shows it
+and masks it like any source ([`CHCP65::UpdateInterrupts`]); it stays low until the machine's reset, so clearing the
+break or a processor's own reset doesn't bring it back.  Contention is main memory's
+([`CHCP65MainMemory::SetContention`]): on Mainboard Full, Main Memory Full Enable's `~Contention` goes to all three
+processor sockets, so every processor latches Break 1, and only the machine's reset clears it
+([`CHCP65MainMemory::Reset`]).  Neither mainboard drives a processor's `~ABORT`
 (each is only pulled up): the abort boards find two masters on main memory at once, nothing more (read 2026-12-10,
 `MultiprocessingPlan.txt` B6).
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its
@@ -297,8 +300,6 @@ The board has none of these; they are the emulator's:
   problems (nybble pairs not resynchronised to the start bit, extra SD clocks in a write, no high speed mode).
 - SD high speed mode (CMD6), multiple block writes, and card detect.  The kernal's driver and the board run at
   default speed.
-- The emulator holds NMI low directly for contention, so NMI State shows no source for it.  On the board Main
-  Memory Small Enable raises NMI1 (2026-11-05); whether NMI State shows that as a break input isn't checked.
 - The MPU ROM is flash that can be reprogrammed in place ([Memory Map](../memory-map.md#kernel-mode)); the emulator
   ignores writes to it, so its command sequences aren't modelled.
 - The device clock's holds (VIA Control's, and the other boards' Clock Hold Standard) aren't emulated: a device
