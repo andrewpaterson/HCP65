@@ -486,7 +486,8 @@ void KernalInitSatelliteMemory(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // MPU0: up to uiCount banks no process has, highest first, for satellite
-// uiProcessor's pool, in puiBanks.  Returns how many.
+// uiProcessor's pool, in puiBanks.  Returns how many.  Never low banks
+// (KERNAL_BANK_LOW): a satellite has no copier (C14, Q26).
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 KernalGiveSatelliteBanks(uint8 uiProcessor, uint8 uiCount, uint8* puiBanks)

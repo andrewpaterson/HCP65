@@ -2,6 +2,7 @@
 #define __KERNAL_PROCESSORS_H__
 #include "BaseLib/PrimitiveTypes.h"
 #include "KernalDevices.h"
+#include "KernalMemory.h"
 
 
 //Mainboard Full's three processors (MultiprocessingPlan.txt part C).  Every Processor Board has the same ROM and runs the
@@ -79,6 +80,10 @@
 #define KERNAL_MESSAGE_DRIVER_LOADED	11			//Its answer: auiData[0-1] the KERNAL_LOAD_* result.
 #define KERNAL_MESSAGE_ASK_BANKS		12			//To MPU0: give the sender auiData[0] banks for its pool (C9).
 #define KERNAL_MESSAGE_GIVE_BANKS		13			//Its answer: auiData[0] banks given, [1] on their numbers.
+#define KERNAL_MESSAGE_LOAD_TABLES		14			//To MPU0: load the maths tables, if they aren't (C13).
+#define KERNAL_MESSAGE_TABLES_LOADED	15			//Its answer: auiData[0-1] the KERNAL_RESULT_*.
+#define KERNAL_MESSAGE_CHECK_TABLES		16			//MPU0's check, to a satellite: load the tables through MPU0,
+#define KERNAL_MESSAGE_TABLES_CHECKED	17			//and answer with the result in auiData[0], the tables' banks from [1].
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -180,6 +185,7 @@ struct SKernalShared
 	volatile uint16		auiBusy[KERNAL_MAX_PROCESSORS];		//KERNAL_MESSAGE_BUSY's writes.
 	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each satellite's forwarded call.
 	SKernalSharedBoard	aasBoards[KERNAL_MAX_PROCESSORS][KERNAL_SATELLITE_NUM_SLOTS];	//[Satellite][Socket - 16].
+	uint8				auiTableBanks[KERNAL_NUM_TABLE_BANKS];	//MPU0's maths tables' banks, which every processor maps (C13).
 	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
 																	//the driver loader it uses, at the same address on every processor;
 																	//a satellite runs no late code of its own to find it, so MPU0's sets it.
@@ -206,6 +212,7 @@ SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
 bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
+uint16				KernalAskForTables(void);
 
 extern "C" volatile uint8	gbKernalSignalled;		//Not 0: a signal came; the queues are looked at.
 extern "C" uint8			guiKernalRaised;		//A satellite's raises of its request (SKernalShared's auiRaised).

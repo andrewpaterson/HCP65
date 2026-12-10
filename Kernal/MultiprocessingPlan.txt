@@ -1,5 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps)
-Next: step 6 of the Order (C13 and C14: the maths tables mapped on the satellites, a copier page each)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there)
+Next: step 7 of the Order (the rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor)
+Waiting on the user: Q26 (low banks on the satellites; built as the recommended (a), not blocking)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -481,7 +482,20 @@ C12 The console (who is in the foreground, the text, the screen) lives in MPU0's
     always MPU0's (the Video Board needs a memory window, H3), but the keyboard need not be: a PS2 or UART board in
     MPU1's or MPU2's socket is reached by MPU0's console like any other board, forwarded to its owner (C5).
 C13 The maths tables: loaded once by MPU0; each processor maps the same physical banks into its processes.
+    Built 2026-12-10 (step 6 of the Order).  MPU0 puts its tables' banks in the shared area (auiTableBanks) and each
+    satellite takes them at start, so a process's page maps them as on MPU0.  A satellite's maths tables call asks
+    MPU0 (KernalAskForTables, KERNAL_MESSAGE_LOAD_TABLES), which loads them on its file stack if they aren't
+    (KernalLoadMathTables).  MPU0's check, after the satellites' drivers, has each satellite load them that way and say
+    which banks it maps (KernalCheckTables, waiting up to ten seconds, KernalAskLong, which the driver loading shares):
+    the status's uiTables.  Tests: TestHCP65KernalFull's card has the tables, and uiTables is $06, $02 with MPU2 not
+    fitted, $04 with MPU1 held.  So a Mainboard Full kernal loads the tables at start; INIT would anyway.  Room: the
+    helpers several callers share are no longer inlined (KernalSatelliteAsk, KernalAwaitMessage, KernalTell and
+    others), so C13 costs 1.4KB: about 2.5KB, 0.1KB and 13.8KB left (16.5KB).
 C14 Each processor has its own copier page (LowBanksPlan) for main memory's first 2MB.
+    Built 2026-12-10 (step 6) as Q26's (a): a satellite's pool never has low banks (KernalGiveSatelliteBanks gives
+    only KERNAL_BANK_PROCESS banks, $20 up), so a satellite has no copier and needs none; each processor's copier
+    page, $FB of its remap table, is in its own MPU RAM already.  Nothing to test beyond C9's pools, which are all
+    $20 up.
 C15 A process is named by its processor and its ID everywhere: the debug port's reports, the kernal's messages, the
     process list (Q10).
 
@@ -520,7 +534,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 4  C5's first part and C8: satellites scan and report their sockets, MPU0 makes the one list, each satellite loads
    its own drivers from files MPU0 reads; a missing satellite's boards aren't listed (built 2026-12-10).
 5  C9: bank pools for the satellites, a kernal main memory heap each (built 2026-12-10).
-6  C13 and C14: the maths tables mapped on the satellites, a copier page each.
+6  C13 and C14: the maths tables mapped on the satellites, a copier page each (built 2026-12-10; C14 as Q26's (a)).
 7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor.
 8  C5's board calls, C6 and C7, and forwarded file handles owned by the caller's own process.
 9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor).
@@ -696,4 +710,12 @@ Q25 Calls to a board on another processor (C5-C7, asked before building).  A boa
     next unless the user says otherwise.
     Answered 2026-12-10: (a), one forwarding context on each processor, with the spare stack, running the calls
     forwarded to it one at a time.
+
+Q26 Low banks on the satellites (C14, decided while building, not blocking).  Main memory's first 2MB (window 0's
+    lower chip, physical banks $01-$1F) is only ever a process's heap, given once no other bank is free, and reached
+    through the copier, which needs a bank of main memory of its own on each processor that uses it.  Options:
+    (a) a satellite's pool never has low banks: its processes use only banks from $20 up, and a satellite has no
+    copier (built: nothing to add, and low banks matter only once main memory is otherwise full); (b) give satellites
+    low banks too, each with a copier bank from its pool (about 0.5KB of kernal, and a copier on each processor);
+    (c) (a) now, (b) if a machine with one memory board runs short.  My recommendation: (a).
 

@@ -10,6 +10,7 @@
 #include "Kernal.h"
 #include "KernalStartUp.h"
 #include "KernalProcessors.h"
+#include "KernalSystemCalls.h"
 
 
 #define KERNAL_PROCESSOR_FULL_ADDRESS	(KERNAL_REGISTERS + (uint32)KERNAL_PROCESSOR_DEVICE_SLOT * KERNAL_SMALL_SLOT_SIZE)	//32 bit: int is 16.
@@ -17,7 +18,7 @@
 #define KERNAL_PROCESSOR_NO_MPU3		0x04		//The resets' D2: MPU3 isn't fitted, so it stays held.
 #define KERNAL_REQUEST_POLLS			64			//MPU0's device 7 handler waits this long for the requests to drop.
 #define KERNAL_CHECK_TICKS				256			//MPU0's check of the messages waits a second for each answer.
-#define KERNAL_DRIVER_LOAD_WAITS		10			//And up to ten for a satellite to load a driver.
+#define KERNAL_LONG_WAITS				10			//And up to ten for a satellite to load a driver or the tables (KernalAskLong).
 #define KERNAL_CHECK_TAG				0x5A00
 #define KERNAL_CHECK_READ				512			//A block from the card.
 
@@ -39,6 +40,7 @@ static void	KernalSatelliteMessage(SKernalMessage* psMessage);
 static bool	KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage);
 static void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
+static void	KernalSatelliteCheckTables(SKernalMessage* psMessage);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -285,7 +287,7 @@ static void KernalLoseSatellites(uint8 uiBits)
 // A 32 bit value at puiDest, low byte first, as the calls read them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalPutLong(uint8* puiDest, uint32 uiValue)
+KERNAL_NO_INLINE static void KernalPutLong(uint8* puiDest, uint32 uiValue)
 {
 	puiDest[0] = (uint8)uiValue;
 	puiDest[1] = (uint8)(uiValue >> 8);
@@ -299,7 +301,7 @@ static void KernalPutLong(uint8* puiDest, uint32 uiValue)
 // The 32 bit value at puiSource, low byte first.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 KernalGetLong(const uint8* puiSource)
+KERNAL_NO_INLINE static uint32 KernalGetLong(const uint8* puiSource)
 {
 	return (uint32)puiSource[0] | ((uint32)puiSource[1] << 8) | ((uint32)puiSource[2] << 16) | ((uint32)puiSource[3] << 24);
 }
@@ -311,7 +313,7 @@ static uint32 KernalGetLong(const uint8* puiSource)
 // and answers it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
+KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 {
 	SKernalForwardedCall*	psCall;
 	SKernalCall				sRegisters;
@@ -338,8 +340,8 @@ static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0: a message a satellite sent it outside a check: a call (C4), or
-// a request for banks for its pool (C9).
+// MPU0: a message a satellite sent it outside a check: a call (C4), a
+// request for banks for its pool (C9), or for the maths tables (C13).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
@@ -356,6 +358,14 @@ static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 		sAnswer.uiType = KERNAL_MESSAGE_GIVE_BANKS;
 		sAnswer.uiTag = psMessage->uiTag;
 		sAnswer.auiData[0] = KernalGiveSatelliteBanks(uiFrom, (psMessage->auiData[0] < KERNAL_MESSAGE_DATA) ? psMessage->auiData[0] : (uint8)(KERNAL_MESSAGE_DATA - 1), &sAnswer.auiData[1]);
+		KernalSendMessage(uiFrom, &sAnswer);
+	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_LOAD_TABLES)
+	{
+		memset(&sAnswer, 0, sizeof(SKernalMessage));
+		sAnswer.uiType = KERNAL_MESSAGE_TABLES_LOADED;
+		sAnswer.uiTag = psMessage->uiTag;
+		KernalPutLong(sAnswer.auiData, KernalLoadMathTables());
 		KernalSendMessage(uiFrom, &sAnswer);
 	}
 }
@@ -397,7 +407,7 @@ void KernalServeMessages(void)
 // (the same tag), in psMessage, answering other messages meanwhile.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage)
+KERNAL_NO_INLINE static bool KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage)
 {
 	uint16	uiStart;
 	uint16	uiTag;
@@ -516,6 +526,24 @@ bool KernalAskForBanks(uint16 uiCount)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite (C13): has MPU0 load the maths tables, into the banks it
+// maps too.  A KERNAL_RESULT_*.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalAskForTables(void)
+{
+	SKernalMessage	sMessage;
+
+	if ((gpsKernalShared == NULL) || !KernalSatelliteAsk(KERNAL_MESSAGE_LOAD_TABLES, 0, KERNAL_MESSAGE_TABLES_LOADED, &sMessage))
+	{
+		return KERNAL_RESULT_BAD_FILE;
+	}
+	return (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A satellite's kernal calling a file call through MPU0: its arguments at
 // puiArguments and every buffer and string they name in main memory.  The
 // page maps main memory's banks to themselves and the call's bank 0 to
@@ -549,7 +577,7 @@ bool KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, ui
 // with KERNAL_MESSAGE_CHECK_CALLED.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCheckCall(uint8* puiMain, uint16 uiTag)
+KERNAL_NO_INLINE static void KernalCheckCall(uint8* puiMain, uint16 uiTag)
 {
 	SKernalMessage	sAnswer;
 	uint8*			puiBuffer;
@@ -615,6 +643,25 @@ static void KernalReportBoards(void)
 			psBoard->uiNumUnits = pcDriver ? (uint8)pcDriver->NumUnits() : 0;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite, for MPU0's check (C13): loads the maths tables through
+// MPU0, and answers with the result and the banks it maps them from.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static void KernalSatelliteCheckTables(SKernalMessage* psMessage)
+{
+	SKernalMessage	sAnswer;
+
+	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	sAnswer.uiType = KERNAL_MESSAGE_TABLES_CHECKED;
+	sAnswer.uiTag = psMessage->uiTag;
+	sAnswer.auiData[0] = (uint8)KernalAskForTables();
+	memcpy(&sAnswer.auiData[1], gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS);
+	KernalSendMessage(0, &sAnswer);
 }
 
 
@@ -700,6 +747,9 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 	case KERNAL_MESSAGE_CHECK_CALL:
 		KernalCheckCall((uint8*)KernalGetLong(psMessage->auiData), psMessage->uiTag);
 		break;
+	case KERNAL_MESSAGE_CHECK_TABLES:
+		KernalSatelliteCheckTables(psMessage);
+		break;
 	case KERNAL_MESSAGE_LOAD_DRIVER:
 		if (gpsKernalShared->pfLoadDriver)
 		{
@@ -753,7 +803,7 @@ static void KernalSatelliteRun(void)
 // (others are served, or dropped), waiting up to KERNAL_CHECK_TICKS.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernalMessage* psMessage)
+KERNAL_NO_INLINE static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernalMessage* psMessage)
 {
 	uint16	uiStart;
 
@@ -784,7 +834,7 @@ static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint16 uiTag, SKernal
 // with uiData's bytes first in its data.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool KernalTell(uint8 uiTo, uint8 uiType, uint32 uiData, SKernalMessage* psMessage)
+KERNAL_NO_INLINE static bool KernalTell(uint8 uiTo, uint8 uiType, uint32 uiData, SKernalMessage* psMessage)
 {
 	memset(psMessage, 0, sizeof(SKernalMessage));
 	psMessage->uiType = uiType;
@@ -907,11 +957,59 @@ static void KernalCheckMessages(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// MPU0: KernalTell, then its answer of uiAnswer, in psMessage, waiting up
+// to KERNAL_LONG_WAITS seconds: for a satellite that has a file to read.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static bool KernalAskLong(uint8 uiTo, uint8 uiType, uint32 uiData, uint8 uiAnswer, SKernalMessage* psMessage)
+{
+	uint8	i;
+
+	if (!KernalTell(uiTo, uiType, uiData, psMessage))
+	{
+		return false;
+	}
+	for (i = 0; i < KERNAL_LONG_WAITS; i++)
+	{
+		if (KernalAwaitMessage(uiTo, uiAnswer, KERNAL_CHECK_TAG + uiTo, psMessage))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, once the satellites' drivers are loaded: each satellite loads the
+// maths tables through it (C13), and says which banks it maps them from,
+// which must be MPU0's.  uiTables says which did.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCheckTables(void)
+{
+	SKernalMessage	sMessage;
+	uint8			i;
+
+	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
+	{
+		if ((gsKernalStatus.uiProcessors & (1 << i)) && KernalAskLong(i, KERNAL_MESSAGE_CHECK_TABLES, 0, KERNAL_MESSAGE_TABLES_CHECKED, &sMessage) &&
+			(sMessage.auiData[0] == KERNAL_RESULT_SUCCESS) && (memcmp(&sMessage.auiData[1], gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS) == 0) &&
+			(KernalLoadMathTables() == KERNAL_RESULT_SUCCESS))
+		{
+			gsKernalStatus.uiTables |= (uint16)(1 << i);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0: reads psBoard's driver file from the card into main memory and
 // has satellite uiProcessor load it into socket 16 + uiIndex (C5).
 // Returns the KERNAL_LOAD_* result.  A satellite that hasn't answered in
-// KERNAL_DRIVER_LOAD_WAITS seconds may still be reading the file, so it
-// is kept.
+// KERNAL_LONG_WAITS seconds may still be reading the file, so it is kept.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex, SKernalSharedBoard* psBoard)
@@ -922,7 +1020,6 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 	uint8*			puiFile;
 	lsize			uiRead;
 	uint16			uiResult;
-	uint8			i;
 
 	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
 	strcat(szPath, psBoard->szDriverFile);
@@ -941,20 +1038,13 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 		if ((cFile.Read(puiFile, psBoard->uiFileSize, &uiRead) == FAT_SUCCESS) && (uiRead == psBoard->uiFileSize))
 		{
 			uiResult = KERNAL_LOAD_NO_DRIVER;
-			if (KernalTell(uiProcessor, KERNAL_MESSAGE_LOAD_DRIVER, uiIndex, &sMessage))
+			if (KernalAskLong(uiProcessor, KERNAL_MESSAGE_LOAD_DRIVER, uiIndex, KERNAL_MESSAGE_DRIVER_LOADED, &sMessage))
 			{
-				for (i = 0; i < KERNAL_DRIVER_LOAD_WAITS; i++)
-				{
-					if (KernalAwaitMessage(uiProcessor, KERNAL_MESSAGE_DRIVER_LOADED, KERNAL_CHECK_TAG + uiProcessor, &sMessage))
-					{
-						uiResult = (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
-						break;
-					}
-				}
-				if (i == KERNAL_DRIVER_LOAD_WAITS)
-				{
-					puiFile = NULL;
-				}
+				uiResult = (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
+			}
+			else
+			{
+				puiFile = NULL;
 			}
 		}
 		if (puiFile)
@@ -1092,6 +1182,7 @@ void KernalStartSatellites(void)
 		return;
 	}
 	memset(gpsKernalShared, 0, sizeof(SKernalShared));
+	memcpy(gpsKernalShared->auiTableBanks, gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS);
 	psBlock->psShared = gpsKernalShared;
 	psBlock->uiNumParts = KERNAL_BOOT_BLOCK_PARTS;
 	for (i = 0; i < KERNAL_MAX_PROCESSORS; i++)
@@ -1147,6 +1238,7 @@ void KernalCheckSatellites(void)
 		KernalCheckMessages();
 		gpsKernalShared->pfLoadDriver = KernalSatelliteLoadDriver;
 		KernalLoadSatelliteDrivers();
+		KernalCheckTables();
 		gfKernalServeMessages = KernalServeMessages;
 	}
 }
@@ -1192,6 +1284,7 @@ void KernalSatellite(void)
 	if (psBlock)
 	{
 		gpsKernalShared = psBlock->psShared;
+		memcpy(gauiKernalTableBanks, gpsKernalShared->auiTableBanks, KERNAL_NUM_TABLE_BANKS);
 		KernalSetNmiPointers();
 		KernalReportBoards();
 	}

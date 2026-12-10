@@ -183,6 +183,13 @@ and its main memory heap is its own, from them: when the heap has no room, [`Ker
   satellite's allocation of several banks may need more asks than one.
 - [`KernalMainMalloc`] reaches the asking through a pointer only a satellite sets ([`gfKernalAskForBanks`]): the boot
   loader builds `KernalMemory.cpp` without the processors' code.
+- A satellite's pool never has low banks (C14), so a satellite has no copier: its processes' banks are all from `$20`
+  up, which its kernel mode reaches.
+
+The maths tables are loaded once, by MPU0, into its banks, which every processor maps (C13): MPU0 puts the banks'
+numbers in the shared area, and a satellite's maths tables call asks MPU0 to load them ([`KernalAskForTables`],
+[`KernalLoadMathTables`]).  MPU0's check has each satellite do so at start, so a Mainboard Full kernal has the tables
+before its first program, as INIT would load them anyway.
 
 ## Processes
 

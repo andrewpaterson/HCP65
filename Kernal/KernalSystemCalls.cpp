@@ -2,6 +2,7 @@
 #include "BaseLib/FatFile.h"
 #include "BaseLib/BankMallocator.h"
 #include "UserLib/HCP65User.h"
+#include "KernalProcessors.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"
 #include "KernalStartUp.h"
@@ -170,6 +171,14 @@ static uint16 KernalMathTablesCall(void)
 	{
 		return KERNAL_RESULT_SUCCESS;
 	}
+
+	//A satellite's are MPU0's banks, which MPU0 loads (C13).
+	if (KernalProcessorNumber() != 0)
+	{
+		uiResult = KernalAskForTables();
+		gbKernalMathTablesLoaded = (uiResult == KERNAL_RESULT_SUCCESS);
+		return uiResult;
+	}
 	uiResult = KernalReadFileToTables(KERNAL_MATH_MULT_PATH, 0, (uint16)((KERNAL_MATH_MULT_ADDRESS >> 16) - KERNAL_TABLES_USER_BANK), KERNAL_MATH_MULT_SIZE);
 	if (uiResult == KERNAL_RESULT_SUCCESS)
 	{
@@ -182,9 +191,11 @@ static uint16 KernalMathTablesCall(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The maths tables copied to puiDest (KERNAL_NUM_TABLE_BANKS banks, as a
-// process sees them from $FB0000), loaded from the card first if they
-// weren't (KernalMathTablesCall, which needs no process).  The Coprocessor Board's driver gives a coprocessor
+// The maths tables loaded (KernalMathTablesCall, which needs no process),
+// on the file stack, from anywhere in the kernal: MPU0 does it for a
+// satellite (C13).  And copied to puiDest (KERNAL_NUM_TABLE_BANKS banks,
+// as a process sees them from $FB0000), loaded from the card first if they
+// weren't.  The Coprocessor Board's driver gives a coprocessor
 // program that uses them its own copy (CoprocessorPlan.txt C4).  A
 // KERNAL_RESULT_*.
 //
@@ -198,6 +209,13 @@ static void KernalMathTablesJob(void)
 }
 
 
+uint16 KernalLoadMathTables(void)
+{
+	KernalOnFileStack(KernalMathTablesJob);
+	return guiKernalTablesResult;
+}
+
+
 uint16 KernalCopyMathTables(uint8* puiDest)
 {
 	const uint8*	puiSource;
@@ -206,8 +224,7 @@ uint16 KernalCopyMathTables(uint8* puiDest)
 	uint16			j;
 
 	//Inside the driver's device call: the tables are read from the card on the file stack (KernalOnFileStack).
-	KernalOnFileStack(KernalMathTablesJob);
-	uiResult = guiKernalTablesResult;
+	uiResult = KernalLoadMathTables();
 	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
 		return uiResult;

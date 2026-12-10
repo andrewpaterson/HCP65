@@ -192,7 +192,9 @@ static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* s
 // and nothing of MPU2's, which has no boards, or isn't fitted, nor of
 // MPU1's when it is fitted but never runs.  C9: each satellite's check
 // uses its own main memory heap, whose banks it asks MPU0 for: once for
-// its first allocation, and again for a larger one.
+// its first allocation, and again for a larger one.  C13: each satellite
+// has MPU0 load the maths tables (they are on the card), and maps them
+// from MPU0's banks.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -203,6 +205,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	if (!TestKernalCopyBlankCard(TEST_HCP65_FULL_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_FULL_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
 		!TestKernalPutDriver(TEST_HCP65_FULL_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutTables(TEST_HCP65_FULL_CARD_IMAGE) ||
 		!FatPutFileOnImage(TEST_HCP65_FULL_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)TEST_HCP65_FULL_STARTUP, strlen(TEST_HCP65_FULL_STARTUP)))
 	{
 		AssertTrue(false);
@@ -232,6 +235,9 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertTrue((sFull.asStatus[1].uiDevices & (1 << TEST_HCP65_FULL_UART_SOCKET)) != 0);
 		AssertInt(0, sFull.asStatus[2].uiDevices);
 
+		//C13: each satellite had MPU0 load the maths tables, and maps MPU0's banks.
+		AssertInt(0x06, sFull.asStatus[0].uiTables);
+
 		//C9: each satellite's banks are its pool, which MPU0 gave it as its heap asked.
 		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[1].uiMainBanks);
 		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[2].uiMainBanks);
@@ -256,6 +262,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);
+		AssertInt(0x02, sFull.asStatus[0].uiTables);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_UART, "Board 2:");
 		fclose(pfFile);
 	}
@@ -269,6 +276,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x05, sFull.asStatus[0].uiProcessors);
 		AssertInt(0, sFull.asStatus[0].uiSatelliteDrivers);
+		AssertInt(0x04, sFull.asStatus[0].uiTables);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
 		TestKernalFullPrinted(pfFile, NULL, "Board 1:");
 		fclose(pfFile);
