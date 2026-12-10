@@ -35,7 +35,8 @@
 //A coprocessor's space watches with its CFastW65C816's watches, and an address there is watched in physical memory
 //too, where the board's window puts it on the main bus (GetWatchAlias), so the host writing the coprocessor's memory
 //stops there too (Kernal/CoprocessorDebugPlan.txt D1).  A run stops after a coprocessor's watched access as at its
-//breakpoint.  Profiling is the main processor's only.  What each runs is what COPROC.DRV told the debug port
+//breakpoint.  A coprocessor's program is counted in its space (SetProfilers, CoprocessorDebugPlan.txt P2), the main
+//processor's in kernel or user mode.  What each runs is what COPROC.DRV told the debug port
 //(CHCP65DebugPort::TakeCoprocessorEvent).
 class CHCP65DebugTarget : public CDebugTarget
 {
@@ -93,7 +94,7 @@ public:
 	uint32			GetCurrentProcess(void) const override;
 	uint32			GetUserProcess(void) const override;
 	bool			CanProfile(void) const override;
-	void			SetProfiler(CDebugProfiler* pcProfiler) override;
+	void			SetProfilers(CDebugProfilers* pcProfilers) override;
 	bool			IsAtBreakpoint(void) const override;
 	bool			IsStopped(void) const override;
 

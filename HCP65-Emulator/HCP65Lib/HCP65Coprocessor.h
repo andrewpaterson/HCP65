@@ -34,6 +34,7 @@
 
 
 class CHCP65CoprocessorBoard;
+class CDebugProfiler;
 
 
 //One coprocessor: a W65C816 Minimal and its Memory 1MB.
@@ -47,6 +48,7 @@ struct SHCP65Coprocessor
 	bool						bInterrupt;		//INT n, set by touching $xF:FFFF.
 	bool						bInReset;		//C~Reset n was low when last looked at.
 	bool						bHit;			//It stopped at one of its breakpoints, or after a watched access, since ClearHits.
+	CDebugProfiler*				pcProfiler;		//While its space's program is counted (SetProfiler).
 };
 
 
@@ -79,7 +81,9 @@ struct SHCP65Coprocessor
 //stops the CPU's run after its instruction (CHCP65::StopRun), so the whole computer stops; it owes the cycles it didn't
 //run, so it stays in step when the run goes on.  While a running one has a breakpoint enabled or a watch the board
 //catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops within that many of it.  While one is stepped (SetStepping) it runs one instruction at a time, a catch up each, the
-//run stopping after each (TakeStepped); the others run as ever.
+//run stopping after each (TakeStepped); the others run as ever.  While its space's program is counted (SetProfiler,
+//Kernal/CoprocessorDebugPlan.txt P2) it runs an instruction at a time, each described to the profiler
+//(StepW65C816Profiled); one not counted runs as fast as ever.
 //Design page: Docs/hcp65/design/hardware.md
 class CHCP65CoprocessorBoard : public CHCP65Device
 {
@@ -127,6 +131,7 @@ public:
 	void			ClearHits(void);
 	void			SetStepping(int iCoprocessor);
 	bool			TakeStepped(void);
+	void			SetProfiler(int iCoprocessor, CDebugProfiler* pcProfiler);
 
 protected:
 	uint8			ReadRegister(uint32 uiRegister);
@@ -136,6 +141,8 @@ protected:
 	void			UpdateResets(void);
 	void			RunCoprocessor(SHCP65Coprocessor* psCoprocessor);
 	void			StepCoprocessor(SHCP65Coprocessor* psCoprocessor);
+	void			RunProfiled(SHCP65Coprocessor* psCoprocessor);
+	bool			StepOne(SHCP65Coprocessor* psCoprocessor);
 	void			Hit(SHCP65Coprocessor* psCoprocessor);
 	bool			AnyRunning(void);
 	bool			AnyRunningDebugged(void);

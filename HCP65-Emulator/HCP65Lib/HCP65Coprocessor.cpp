@@ -6,6 +6,8 @@
 #include "HCP65.h"
 #include "HCP65Mainboard.h"
 #include "HCP65Coprocessor.h"
+#include "EmulatorDebugLib/DebugProfiler.h"
+#include "EmulatorDebugLib/FlatW65C816DebugTarget.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -49,6 +51,7 @@ void CHCP65CoprocessorBoard::Init(int iFitted, uint64 uiClockRate)
 		psCoprocessor->bInterrupt = false;
 		psCoprocessor->bInReset = true;
 		psCoprocessor->bHit = false;
+		psCoprocessor->pcProfiler = NULL;
 	}
 	miStepping = -1;
 	mbStepped = false;
@@ -441,6 +444,11 @@ void CHCP65CoprocessorBoard::RunCoprocessor(SHCP65Coprocessor* psCoprocessor)
 		StepCoprocessor(psCoprocessor);
 		return;
 	}
+	if (psCoprocessor->pcProfiler)
+	{
+		RunProfiled(psCoprocessor);
+		return;
+	}
 	while ((psCoprocessor->iOwed > 0) && !pcMPU->IsStopped())
 	{
 		uiBefore = pcMPU->NumCycles();
@@ -487,7 +495,7 @@ void CHCP65CoprocessorBoard::StepCoprocessor(SHCP65Coprocessor* psCoprocessor)
 		return;
 	}
 	uiBefore = pcMPU->NumCycles();
-	bStepped = pcMPU->Step();
+	bStepped = StepOne(psCoprocessor);
 	psCoprocessor->iOwed -= (int64)(pcMPU->NumCycles() - uiBefore);
 	mbStepped = true;
 	if ((!bStepped && pcMPU->IsAtBreakpoint()) || pcMPU->IsAtWatch())
@@ -497,6 +505,77 @@ void CHCP65CoprocessorBoard::StepCoprocessor(SHCP65Coprocessor* psCoprocessor)
 	else if (mpcHCP65)
 	{
 		mpcHCP65->StopRun();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// RunCoprocessor's while its space's program is counted: an instruction
+// at a time, each described to the profiler (StepOne).
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65CoprocessorBoard::RunProfiled(SHCP65Coprocessor* psCoprocessor)
+{
+	CFastW65C816*	pcMPU;
+	uint64			uiBefore;
+	uint64			uiRun;
+	bool			bStepped;
+
+	pcMPU = &psCoprocessor->cMPU;
+	while ((psCoprocessor->iOwed > 0) && !pcMPU->IsStopped())
+	{
+		uiBefore = pcMPU->NumCycles();
+		bStepped = StepOne(psCoprocessor);
+		uiRun = pcMPU->NumCycles() - uiBefore;
+		psCoprocessor->iOwed -= (int64)uiRun;
+		if (!bStepped && (pcMPU->IsAtBreakpoint() || pcMPU->IsAtWatch()))
+		{
+			Hit(psCoprocessor);
+			break;
+		}
+		if (uiRun == 0)
+		{
+			break;
+		}
+	}
+	if (pcMPU->IsStopped())
+	{
+		psCoprocessor->iOwed = 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One step of psCoprocessor's, described to its profiler if it has one:
+// its opcode read from its memory, where its address is in the 1MB.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65CoprocessorBoard::StepOne(SHCP65Coprocessor* psCoprocessor)
+{
+	uint32	uiAddress;
+
+	if (!psCoprocessor->pcProfiler)
+	{
+		return psCoprocessor->cMPU.Step();
+	}
+	uiAddress = psCoprocessor->cMPU.GetProgramAddress() % HCP65_COPROCESSOR_MEMORY_SIZE;
+	return StepW65C816Profiled(&psCoprocessor->cMPU, psCoprocessor->puiMemory[uiAddress], psCoprocessor->pcProfiler);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a debugger: coprocessor iCoprocessor's space's program is counted
+// by pcProfiler, NULL when it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65CoprocessorBoard::SetProfiler(int iCoprocessor, CDebugProfiler* pcProfiler)
+{
+	if ((iCoprocessor >= 0) && (iCoprocessor < HCP65_COPROCESSOR_MAX))
+	{
+		masCoprocessors[iCoprocessor].pcProfiler = pcProfiler;
 	}
 }
 

@@ -239,7 +239,8 @@ Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating ev
   enabled breakpoint, or reads or writes a watched address, is hit ([`CHCP65CoprocessorBoard::IsHit`]) and ends the
   CPU's run after its instruction, so the whole machine stops; while a running one has either,
   [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every [`HCP65_COPROCESSOR_QUANTUM`] cycles too, and with neither
-  the board runs as fast as before (`Kernal/CoprocessorDebugPlan.txt` D1-D2).
+  the board runs as fast as before (`Kernal/CoprocessorDebugPlan.txt` D1-D2).  One whose program is counted
+  ([`CHCP65CoprocessorBoard::SetProfiler`], P2) runs an instruction at a time, each described to the profiler.
 
 In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
 `ClockRate` (in Hz, default 40000000):

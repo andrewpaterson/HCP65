@@ -9,6 +9,7 @@
 #include "HCP65Lib/HCP65Coprocessor.h"
 #include "HCP65Lib/HCP65Mainboard.h"
 #include "HCP65Lib/HCP65DebugTarget.h"
+#include "EmulatorDebugLib/DebugProfiler.h"
 #include "UserLib/HCP65CoprocessorBoard.h"
 #include "Programs/CoprocTest/CoprocTest.h"
 #include "HCP65CoprocessorBuilder.h"
@@ -1097,6 +1098,102 @@ void TestHCP65CoprocessorDataWatches(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A coprocessor's program counted in its space (Kernal/CoprocessorDebugPlan.txt
+// P2): the target gives coprocessor 0 the profiler counting in its space,
+// and not coprocessor 1, which runs the same program, nor the CPU.  Each
+// call of its leaf is counted, as its accumulator counts them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65CoprocessorProfile(void)
+{
+	CHCP65					cHCP65;
+	CHCP65MemoryBoard		cMemory;
+	CHCP65CoprocessorBoard	cBoard;
+	CHCP65DebugTarget		cTarget;
+	CDebugProfilers			cProfilers;
+	CAsmProfileProgram		cProgram;
+	CAsmProfileCounts		cCounts;
+	CArrayChar				acProgram;
+	CArrayChar				acCounts;
+	SAsmProfileRange*		psFunction;
+	SAsmProfileLineStart*	psLine;
+	uint64					ulliCalls;
+	static const uint8		auiMain[] =
+	{
+		0x18, 0xFB,					//$8000: CLC; XCE: native.
+		0x20, 0x00, 0x90,			//$8002: JSR $9000
+		0x80, 0xFB,					//$8005: BRA $8002
+	};
+	static const uint8		auiLeaf[] =
+	{
+		0x1A,						//$9000: INC A
+		0x60,						//$9001: RTS
+	};
+
+	TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 2);
+	TestCoprocessorLoad(&cHCP65, 0, 0x9000, auiLeaf, sizeof(auiLeaf));
+	TestCoprocessorLoad(&cHCP65, 0, 0x8000, auiMain, sizeof(auiMain));
+	TestCoprocessorLoad(&cHCP65, 1, 0x9000, auiLeaf, sizeof(auiLeaf));
+	TestCoprocessorLoad(&cHCP65, 1, 0x8000, auiMain, sizeof(auiMain));
+	cTarget.Init(&cHCP65);
+
+	cProgram.Init();
+	psFunction = cProgram.masFunctions.Add();
+	psFunction->uiStart = 0x8002;
+	psFunction->uiEnd = 0x8007;
+	psFunction = cProgram.masFunctions.Add();
+	psFunction->uiStart = 0x9000;
+	psFunction->uiEnd = 0x9002;
+	psLine = cProgram.masLines.Add();
+	psLine->uiAddress = 0x8002;
+	psLine->uiCounted = 1;
+	psLine = cProgram.masLines.Add();
+	psLine->uiAddress = 0x8007;
+	psLine->uiCounted = 0;
+	psLine = cProgram.masLines.Add();
+	psLine->uiAddress = 0x9000;
+	psLine->uiCounted = 1;
+	psLine = cProgram.masLines.Add();
+	psLine->uiAddress = 0x9002;
+	psLine->uiCounted = 0;
+	acProgram.Init();
+	AssertTrue(WriteDebugProfileProgram(&cProgram, &acProgram));
+	cProfilers.Init();
+	AssertNotNull(cProfilers.Start(DEBUG_PROFILE_FIRST, acProgram.GetData(), acProgram.NumElements(), cTarget.GetProcessorSpace(1), DEBUG_PROCESS_ANY));
+	cTarget.SetProfilers(&cProfilers);
+
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, HCP65_COPROCESSOR_FLAG_ENABLE | 0x03);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xCC);
+	cTarget.Run(100000);
+
+	acCounts.Init();
+	AssertTrue(cProfilers.End(cProfilers.Get(DEBUG_PROFILE_FIRST), &acCounts));
+	AssertFalse(cProfilers.IsCounting());
+	cTarget.SetProfilers(NULL);
+	cCounts.Init();
+	AssertTrue(ReadDebugProfileCounts(&cCounts, acCounts.GetData(), acCounts.NumElements()));
+	AssertTrue(cCounts.Fits(&cProgram));
+	ulliCalls = cCounts.masFunctions.Get(1)->ulliCalls;
+	AssertTrue(ulliCalls > 1000);
+	AssertTrue(((ulliCalls - cBoard.GetMPU(0)->GetC()) & 0xFF) <= 1);
+	AssertTrue(cBoard.GetMPU(1)->GetC() != 0);
+	AssertTrue(cCounts.masLines.Get(2)->ulliInstructions >= 2 * ulliCalls - 1);
+
+	cCounts.Kill();
+	acCounts.Kill();
+	cProfilers.Kill();
+	acProgram.Kill();
+	cProgram.Kill();
+	cTarget.Kill();
+	cHCP65.Kill();
+	cBoard.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Coprocessor(void)
@@ -1112,6 +1209,7 @@ void TestHCP65Coprocessor(void)
 	TestHCP65CoprocessorProgram();
 	TestHCP65CoprocessorDebug();
 	TestHCP65CoprocessorDataWatches();
+	TestHCP65CoprocessorProfile();
 
 	DataMemoryKill();
 	TestStatistics();

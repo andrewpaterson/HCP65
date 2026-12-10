@@ -1286,8 +1286,9 @@ static void TestDebugServerStepOtherProcess(void)
 // ("Main") and "Second" in space 1 ("Second").  Run runs them in step, an
 // instruction each, and stops at either's breakpoint or watched access;
 // Step steps the chosen one and the other alongside.  Each space watches
-// with its processor's watches.  SetProgram tells of a program the second
-// was given.
+// with its processor's watches, and a program counted in a space is the
+// processor's there (protocol 14).  SetProgram tells of a program the
+// second was given.
 //
 //////////////////////////////////////////////////////////////////////////
 class CTestTwoProcessorTarget : public CDebugTarget
@@ -1299,6 +1300,7 @@ public:
 	bool					mbWatching;
 	bool					mbProgramEvent;
 	SDebugProcessorProgram	msProgram;
+	CDebugProfiler*			mapcProfilers[2];
 
 	void Init(CDebugDecoder* pcDecoder)
 	{
@@ -1308,6 +1310,7 @@ public:
 		{
 			macProcessors[i].Init(TEST_DEBUG_W65C816_MEMORY);
 			macProcessors[i].SetDecoder(pcDecoder);
+			mapcProfilers[i] = NULL;
 		}
 		muiChosen = 0;
 		muiStopped = 0;
@@ -1357,6 +1360,30 @@ public:
 	CDebugDecoder*	GetDecoder(void) override							{ return macProcessors[0].GetDecoder(); }
 	uint32			GetCurrentSpace(void) const override				{ return (uint32)muiChosen + 1; }
 	void			WatchEvents(bool bWatch) override					{ mbWatching = bWatch; }
+	bool			CanProfile(void) const override						{ return true; }
+
+	void SetProfilers(CDebugProfilers* pcProfilers) override
+	{
+		size	i;
+
+		for (i = 0; i < 2; i++)
+		{
+			mapcProfilers[i] = pcProfilers ? pcProfilers->Find((uint32)i + 1, DEBUG_PROCESS_ANY) : NULL;
+		}
+	}
+
+	bool StepOne(size uiProcessor)
+	{
+		uint8	uiOpcode;
+
+		if (!mapcProfilers[uiProcessor])
+		{
+			return macProcessors[uiProcessor].Step();
+		}
+		uiOpcode = 0xFF;
+		macProcessors[uiProcessor].PeekMemory(macProcessors[uiProcessor].GetProgramAddress(), &uiOpcode, 1);
+		return StepW65C816Profiled(macProcessors[uiProcessor].GetMPU(), uiOpcode, mapcProfilers[uiProcessor]);
+	}
 
 	size			NumProcessors(void) const override					{ return 2; }
 	const char*		GetProcessorTitle(size uiProcessor) override		{ return (uiProcessor == 0) ? "Main" : "Second"; }
@@ -1406,12 +1433,12 @@ public:
 		muiStopped = muiChosen;
 		for (i = 0; i < uiBudget; i++)
 		{
-			if (!macProcessors[0].Step())
+			if (!StepOne(0))
 			{
 				muiStopped = 0;
 				return;
 			}
-			if (!macProcessors[1].Step())
+			if (!StepOne(1))
 			{
 				muiStopped = 1;
 				return;
@@ -1425,12 +1452,12 @@ public:
 
 		uiOther = 1 - muiChosen;
 		muiStopped = muiChosen;
-		if (!macProcessors[uiOther].Step() && (macProcessors[uiOther].IsAtBreakpoint() || macProcessors[uiOther].IsAtWatch()))
+		if (!StepOne(uiOther) && (macProcessors[uiOther].IsAtBreakpoint() || macProcessors[uiOther].IsAtWatch()))
 		{
 			muiStopped = uiOther;
 			return false;
 		}
-		return Chosen()->Step();
+		return StepOne(muiChosen);
 	}
 };
 
@@ -1680,6 +1707,144 @@ static uint64 TestDebugProfileCaller(CAsmProfileCounts* pcCounts, uint32 uiFunct
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program of two functions, the first calling the second at uiCall:
+// each its own range and one line.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugProfileTwoFunctions(CAsmProfileProgram* pcProgram, uint32 uiStart, uint32 uiEnd, uint32 uiLeaf, uint32 uiLeafEnd)
+{
+	SAsmProfileRange*		psFunction;
+	SAsmProfileLineStart*	psLine;
+
+	pcProgram->Init();
+	psFunction = pcProgram->masFunctions.Add();
+	psFunction->uiStart = uiStart;
+	psFunction->uiEnd = uiEnd;
+	psFunction = pcProgram->masFunctions.Add();
+	psFunction->uiStart = uiLeaf;
+	psFunction->uiEnd = uiLeafEnd;
+	psLine = pcProgram->masLines.Add();
+	psLine->uiAddress = uiStart;
+	psLine->uiCounted = 1;
+	psLine = pcProgram->masLines.Add();
+	psLine->uiAddress = uiEnd;
+	psLine->uiCounted = 0;
+	psLine = pcProgram->masLines.Add();
+	psLine->uiAddress = uiLeaf;
+	psLine->uiCounted = 1;
+	psLine = pcProgram->masLines.Add();
+	psLine->uiAddress = uiLeafEnd;
+	psLine->uiCounted = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Protocol 14's programs counted at once on CTestTwoProcessorTarget (HCP65's
+// Kernal/CoprocessorDebugPlan.txt P1), each processor calling a leaf in a
+// loop at the same addresses:
+//
+//	Main	$1000	JSR $1100		Second	$1000	JSR $1100
+//			$1003	BRA $1000				$1003	BRA $1000
+//			$1100	INX						$1100	INY
+//			$1101	RTS						$1101	INY
+//											$1102	RTS
+//
+// The main one's program in its space (ID 1) and the second's in its own
+// (ID 2): each counts only its processor's instructions, and both counts
+// come at the end, each with its ID.  An ID counting already, or out of
+// range, is refused.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerProfileProcessors(void)
+{
+	CTestTwoProcessorTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	CAsmProfileProgram			cMain;
+	CAsmProfileProgram			cSecond;
+	CAsmProfileCounts			cCounts;
+	size						uiErrors;
+	uint64						ulliMainCalls;
+	int							i;
+	static uint8				auiLoop[] = { 0x20, 0x00, 0x11, 0x80, 0xFB };	//jsr $1100 / bra $1000
+	static uint8				auiMainLeaf[] = { 0xE8, 0x60 };					//inx / rts
+	static uint8				auiSecondLeaf[] = { 0xC8, 0xC8, 0x60 };			//iny / iny / rts
+
+	cTarget.Init(&cDecoder);
+	for (i = 0; i < 2; i++)
+	{
+		cTarget.macProcessors[i].PokeMemory(0x1000, auiLoop, sizeof(auiLoop));
+		cTarget.macProcessors[i].SetProgramAddress(0x1000);
+	}
+	cTarget.macProcessors[0].PokeMemory(0x1100, auiMainLeaf, sizeof(auiMainLeaf));
+	cTarget.macProcessors[1].PokeMemory(0x1100, auiSecondLeaf, sizeof(auiSecondLeaf));
+	TestDebugProfileTwoFunctions(&cMain, 0x1000, 0x1005, 0x1100, 0x1102);
+	TestDebugProfileTwoFunctions(&cSecond, 0x1000, 0x1005, 0x1100, 0x1103);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertTrue(pcClient->CanProfile());
+
+	AssertTrue(pcClient->Profile(&cMain, 1, DEBUG_PROCESS_ANY, DEBUG_PROFILE_FIRST));
+	AssertTrue(pcClient->Profile(&cSecond, 2, DEBUG_PROCESS_ANY, DEBUG_PROFILE_FIRST + 1));
+	TestDebugSync(psLink);
+	AssertInt(0, (int)pcClient->NumErrors());
+	AssertTrue(cTarget.mapcProfilers[0] != NULL);
+	AssertTrue(cTarget.mapcProfilers[1] != NULL);
+	AssertTrue(cTarget.mapcProfilers[0] != cTarget.mapcProfilers[1]);
+
+	uiErrors = pcClient->NumErrors();
+	AssertTrue(pcClient->Profile(&cMain, 1, DEBUG_PROCESS_ANY, DEBUG_PROFILE_FIRST));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 1));
+	AssertString("Already profiling.", pcClient->GetError());
+	AssertTrue(pcClient->Profile(&cMain, 1, DEBUG_PROCESS_ANY, DEBUG_PROFILE_FIRST + DEBUG_MAX_PROFILES));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 2));
+	AssertString("No such profile ID.", pcClient->GetError());
+
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	psLink->cServer.Tick(TEST_DEBUG_BUDGET);
+	AssertTrue(pcClient->Pause());
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumStops, pcClient->NumStops() + 1));
+	AssertInt(DS_Pause, pcClient->GetStopReason());
+	AssertTrue(pcClient->EndProfile());
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumProfileCounts, 2));
+	AssertTrue(pcClient->HasProfileCounts(DEBUG_PROFILE_FIRST));
+	AssertTrue(pcClient->HasProfileCounts(DEBUG_PROFILE_FIRST + 1));
+	AssertFalse(pcClient->HasProfileCounts(DEBUG_PROFILE_FIRST + 2));
+	AssertTrue(cTarget.mapcProfilers[0] == NULL);
+	AssertTrue(cTarget.mapcProfilers[1] == NULL);
+
+	//Each leaf's calls are its own processor's: X counts the main one's, Y twice the second's (less one or two if the
+	//pause came in a call before its INX or INYs).
+	cCounts.Init();
+	AssertTrue(pcClient->GetProfileCounts(&cCounts, DEBUG_PROFILE_FIRST));
+	AssertTrue(cCounts.Fits(&cMain));
+	ulliMainCalls = cCounts.masFunctions.Get(1)->ulliCalls;
+	AssertTrue(ulliMainCalls > 10);
+	AssertTrue(((ulliMainCalls - cTarget.macProcessors[0].GetRegisterValue(DW65C816R_X)) & 0xFF) <= 1);
+	cCounts.Kill();
+	cCounts.Init();
+	AssertTrue(pcClient->GetProfileCounts(&cCounts, DEBUG_PROFILE_FIRST + 1));
+	AssertTrue(cCounts.Fits(&cSecond));
+	AssertTrue(cCounts.masFunctions.Get(1)->ulliCalls > 10);
+	AssertTrue(((cCounts.masFunctions.Get(1)->ulliCalls * 2 - cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y)) & 0xFF) <= 2);
+	cCounts.Kill();
+
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+	cSecond.Kill();
+	cMain.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A profiled session on a W65C816: the program's functions and lines go
 // to the emulator in parts (more lines than one message carries), it is
 // counted as it runs to its stp, and the counts come back in parts when
@@ -1850,6 +2015,7 @@ void TestDebugServer(void)
 	TestDebugServerProfile();
 	TestDebugServerProcessors();
 	TestDebugServerProcessorWatches();
+	TestDebugServerProfileProcessors();
 
 	TestStatistics();
 }

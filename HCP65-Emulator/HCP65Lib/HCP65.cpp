@@ -2,6 +2,7 @@
 #include <string.h>
 #include "BaseLib/PointerFunctions.h"
 #include "HCP65.h"
+#include "EmulatorDebugLib/FlatW65C816DebugTarget.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -36,7 +37,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbStopRun = false;
 	mbHeldInReset = false;
 	mbContentionSeen = false;
-	mpcProfiler = NULL;
+	mpcProfilers = NULL;
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
@@ -330,7 +331,7 @@ uint64 CHCP65::Run(uint64 uiCycles)
 		do
 		{
 			bWaiting = mcMPU.IsWaiting();
-			bStepped = mpcProfiler ? ProfiledStep() : mcMPU.Step();
+			bStepped = mpcProfilers ? ProfiledStep() : mcMPU.Step();
 			if (!bWaiting && !mcMPU.IsAtBreakpoint())
 			{
 				//Not a cycle of waiting, nor a return before an instruction at a breakpoint.
@@ -354,59 +355,42 @@ uint64 CHCP65::Run(uint64 uiCycles)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// While a program is counted each instruction run is given to the
-// profiler (pcProfiler, NULL when it is over) where it counts: in kernel
-// mode, or in user mode in a process.
+// While a program is counted in kernel or user mode each instruction run
+// is given to the profiler (of pcProfilers, NULL when none is) that counts
+// where it runs: in kernel mode, or in user mode in a process.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHCP65::SetProfiler(CDebugProfiler* pcProfiler)
+void CHCP65::SetProfilers(CDebugProfilers* pcProfilers)
 {
-	mpcProfiler = pcProfiler;
+	mpcProfilers = pcProfilers;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One step, and if it runs an instruction where the profiler counts, that
-// instruction described to it: its opcode (read from the memory of the
-// mode it runs in, without touching a device), S and D before and after
-// it, and its cycles.  An interrupt taken is a step of its own, not
-// counted (it enters kernel mode); so is a cycle waiting.
+// One step, and if it runs an instruction where a profiler counts, that
+// instruction described to it (StepW65C816Profiled): its opcode read from
+// the memory of the mode it runs in, without touching a device.  An
+// interrupt taken is a step of its own, not counted (it enters kernel
+// mode); so is a cycle waiting.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::ProfiledStep(void)
 {
-	SAsmProfileStep		sStep;
-	uint64				ulliBefore;
-	uint32				uiAddress;
+	CDebugProfiler*		pcProfiler;
 	uint8*				puiOpcode;
-	uint8				uiOpcode;
-	bool				bStepped;
 
-	if (!mcMPU.IsInstructionNext() || !mpcProfiler->IsCountedIn(mbKernel ? 1 : 2, mbKernel ? DEBUG_PROCESS_ANY : muiProcessID))
+	if (!mcMPU.IsInstructionNext())
 	{
 		return mcMPU.Step();
 	}
-	uiAddress = mcMPU.GetProgramAddress();
-	puiOpcode = MemoryAt(uiAddress, mbKernel);
-	sStep.uiAddress = uiAddress;
-	sStep.uiS = mcMPU.GetS();
-	sStep.uiFrame = mcMPU.GetD();
-	uiOpcode = puiOpcode ? *puiOpcode : 0xFF;
-	sStep.bCall = CFastW65C816::IsCall(uiOpcode);
-	sStep.bReturn = CFastW65C816::IsReturn(uiOpcode);
-	sStep.bSetsFrame = CFastW65C816::SetsFrame(uiOpcode);
-	sStep.bFrameOperand = CFastW65C816::HasDirectPageOperand(uiOpcode);
-	ulliBefore = mcMPU.NumCycles();
-	bStepped = mcMPU.Step();
-	if (mcMPU.NumCycles() != ulliBefore)
+	pcProfiler = mpcProfilers->Find(mbKernel ? 1 : 2, mbKernel ? DEBUG_PROCESS_ANY : muiProcessID);
+	if (!pcProfiler)
 	{
-		sStep.uiCycles = (uint32)(mcMPU.NumCycles() - ulliBefore);
-		sStep.uiSAfter = mcMPU.GetS();
-		sStep.uiFrameAfter = mcMPU.GetD();
-		mpcProfiler->Record(&sStep);
+		return mcMPU.Step();
 	}
-	return bStepped;
+	puiOpcode = MemoryAt(mcMPU.GetProgramAddress(), mbKernel);
+	return StepW65C816Profiled(&mcMPU, puiOpcode ? *puiOpcode : 0xFF, pcProfiler);
 }
 
 

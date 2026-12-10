@@ -606,7 +606,36 @@ uint32 CHCP65DebugTarget::GetCurrentProcess(void) const
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::CanProfile(void) const						{ return true; }
-void CHCP65DebugTarget::SetProfiler(CDebugProfiler* pcProfiler)		{ mpcHCP65->SetProfiler(pcProfiler); }
+//////////////////////////////////////////////////////////////////////////
+//
+// The CPU is given the programs counted if one counts in kernel or user
+// mode (so counting only a coprocessor's costs the CPU nothing), and each
+// coprocessor the one counting in its space, if any.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugTarget::SetProfilers(CDebugProfilers* pcProfilers)
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	CDebugProfiler*			pcProfiler;
+	int						iUnit;
+	size					i;
+	bool					bMain;
+
+	bMain = false;
+	for (i = 0; pcProfilers && (i < pcProfilers->NumCounting()); i++)
+	{
+		pcProfiler = pcProfilers->GetCounting(i);
+		bMain |= (pcProfiler->GetSpace() == DEBUG_SPACE_ANY) || (pcProfiler->GetSpace() == 1) || (pcProfiler->GetSpace() == 2);
+	}
+	mpcHCP65->SetProfilers(bMain ? pcProfilers : NULL);
+	for (i = 1; i < NumProcessors(); i++)
+	{
+		if (FindCoprocessor(i, &pcBoard, &iUnit))
+		{
+			pcBoard->SetProfiler(iUnit, pcProfilers ? pcProfilers->Find(GetProcessorSpace(i), DEBUG_PROCESS_ANY) : NULL);
+		}
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

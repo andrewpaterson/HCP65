@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — D1-D4 built (the emulator watches a coprocessor's memory and its window's alias;
-the server takes the breakpoints; the IDE makes them in the chosen coprocessor's space)
-Next: D5 (a run with no watches measured as before), then P1
+Status: in progress 2026-12-10 — D1-D4 and P1-P2 built (coprocessor data breakpoints; protocol 14 counts several
+programs at once, a coprocessor's in its space)
+Next: D5's measure (a run with no watches as before), then P3
 
 Coprocessor data breakpoints and profiling - plan
 =================================================
