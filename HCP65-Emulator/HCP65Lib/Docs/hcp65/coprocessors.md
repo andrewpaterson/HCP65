@@ -191,7 +191,9 @@ in the program's source stops the whole machine when a coprocessor running the p
 and the IDE's Processors window chooses which processor its windows show
 ([Debugging a coprocessor program](../ide/debugging.md#debugging-a-coprocessor-program)).
 A data breakpoint made while a coprocessor is chosen watches its memory: it stops when that
-coprocessor writes it, or when the host writes it through the board's window.
+coprocessor writes it, or when the host writes it through the board's window.  Profile counts the
+program on each coprocessor running it beside the host, into its own project's profile
+([Profiling](../ide/profiling.md)).
 The driver tells the emulator each program it loads and each unit it resets
 ([`KernalDebugCoprocessor`]); with no debugger connected that costs a `WDM`.
 

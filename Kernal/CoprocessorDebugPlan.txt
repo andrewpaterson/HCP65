@@ -1,6 +1,7 @@
-Status: in progress 2026-12-10 — D1-D4 and P1-P2 built (coprocessor data breakpoints; protocol 14 counts several
-programs at once, a coprocessor's in its space)
-Next: D5's measure (a run with no watches as before), then P3
+Status: in progress 2026-12-10 — D1-D4 and P1-P5 built (coprocessor data breakpoints; protocol 14 counts several
+programs at once, a coprocessor's in its space; the IDE profiles each coprocessor program into its own project's
+file, the Profiler's box choosing between them)
+Next: the callgrind measures (D5: a run with no watches as before; P5: what counting a coprocessor costs)
 
 Coprocessor data breakpoints and profiling - plan
 =================================================
