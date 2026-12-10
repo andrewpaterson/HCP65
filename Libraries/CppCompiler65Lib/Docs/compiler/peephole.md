@@ -97,7 +97,10 @@ forgets what it knows.  It removes:
 - an `adc 0` after `clc` and an `lda` (the carry stays clear);
 - a `cmp 0` after an instruction that set N and Z from A, when only a branch on Z or N follows (not
   one on the carry, which `cmp` sets); `cpx 0` and `cpy 0` after an instruction that set them from
-  X or Y.  The compare stays when the carry is read after the branch or where it goes
+  X or Y.  The compare stays when the carry may be read on any way on from the branch before
+  something sets it: down both sides of each branch, past instructions that leave it (a signed
+  compare's top word, an `eor` and a `bpl` to a `bcc`, and `rep m`), and at a jump; a call or a
+  return doesn't read it (nothing called takes the carry, and it comes back with the callee's)
   (`#!case TestIR816BackendPeephole`).
 
 ```text

@@ -174,3 +174,25 @@ int main()
 	if (((l = x == 0) || x) == 1 && l == 1) r += 32;
 	return r;
 }
+### Diff06CompareWithWideConstant | 63 | DifferentialFindings.txt 6: a value of 32 bits or less compared with a constant of 2^48 or more, the top word's compare kept for the carry it leaves (W65C816)
+#include <stdint.h>
+int16_t g_v = 3;
+int8_t g_b = 5;
+uint32_t g_u = 0;
+uint32_t g_n = 0;
+int16_t g_s = 1;
+int main()
+{
+	int r = 0;
+	if (0x1000000000000LL > (uint32_t)g_v) r += 1;
+	if (!(0x1000000000000LL <= (uint32_t)g_v)) r += 2;
+	if (0x7FFFFFFFFFFFFFFFLL > (uint32_t)g_b && 0x2000000000000LL > (uint32_t)g_b) r += 4;
+	for (int16_t i = g_s; i < 6; ++i)
+	{
+		if (!(0x1000000000000LL < g_u)) ++g_n;
+	}
+	if (g_n == 5) r += 8;
+	if (-0x1000000000000LL < (int64_t)(uint32_t)g_v) r += 16;
+	if (!(0xFFFFFFFFFFFFLL < (uint32_t)g_v)) r += 32;
+	return r;
+}

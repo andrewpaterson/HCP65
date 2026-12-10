@@ -102,64 +102,79 @@ static size IR816NextInstruction(CIRW65C816Code* pcCode, size uiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the run of conditional branches from the instruction at or after
-// line uiLine (past labels and directives) has a branch on the carry: a 32
-// bit unsigned compare branches on Z then C ("L: beq L2 / bcs L3").
+// Whether the carry may be read from the instruction at or after line uiLine
+// (past labels and directives) on: down every path a branch takes, up to
+// iBranches branches deep, until an instruction sets it without reading it,
+// a call is made (nothing called takes the carry, and it comes back with the
+// callee's) or the function returns (the carry it returns with is set at its
+// exit, IR816ClearExitCarries, or not looked at).  rep m and sep m leave it.
+// A jump, another width change, a branch too deep or to a label not found
+// might lead to a read.  A carry left across an eor and a bpl to a bcc, as a
+// signed compare's top word leaves it (CompareFlags), is read.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IR816CarryReadAt(CIRW65C816Code* pcCode, size uiLine)
+static bool IR816CarryReadFrom(CIRW65C816Code* pcCode, size uiLine, int iBranches)
 {
 	SIRW65C816Line	sLine;
+	size		ui;
+	size		uiLabel;
 
-	for (uiLine = IR816NextInstruction(pcCode, uiLine); uiLine != IR816_NO_LINE; uiLine = IR816NextInstruction(pcCode, uiLine + 1))
+	for (ui = IR816NextInstruction(pcCode, uiLine); ui != IR816_NO_LINE; ui = IR816NextInstruction(pcCode, ui + 1))
 	{
-		pcCode->Decoded(uiLine, &sLine);
-		if (sLine.uiFlags & IR816MF_BRANCH_C)
+		if (!pcCode->Decoded(ui, &sLine) || (sLine.uiMnemonic == IR816M_Unknown) || (sLine.uiFlags & IR816MF_READS_CARRY))
 		{
 			return true;
 		}
-		if (!(sLine.uiFlags & IR816MF_BRANCH) || (sLine.uiFlags & IR816MF_ENDS_FLOW) || (sLine.uiMnemonic == IR816M_Unknown))
+		if ((sLine.uiFlags & (IR816MF_SETS_CARRY | IR816MF_CALL)) || (sLine.uiMnemonic == IR816M_Rtl) || (sLine.uiMnemonic == IR816M_Rts))
 		{
-			//Not a conditional branch.
 			return false;
 		}
+		if ((sLine.uiFlags & IR816MF_WIDTH) && (IR816OperandIs(&sLine, "m", 1) || IR816OperandIs(&sLine, "x", 1) || IR816OperandIs(&sLine, "mx", 2)))
+		{
+			continue;
+		}
+		if (sLine.uiFlags & IR816MF_BRANCH)
+		{
+			//bne L63: the label's line is L63.
+			if ((iBranches == 0) || (sLine.uiOperand == 0) || (sLine.uiOperand + 3 > 40))
+			{
+				return true;
+			}
+			for (uiLabel = 1; uiLabel < pcCode->NumLines(); uiLabel++)
+			{
+				if (pcCode->IsLabelNamed(uiLabel, sLine.szOperand, sLine.uiOperand))
+				{
+					break;
+				}
+			}
+			if ((uiLabel == pcCode->NumLines()) || IR816CarryReadFrom(pcCode, uiLabel + 1, iBranches - 1))
+			{
+				return true;
+			}
+			if (sLine.uiFlags & IR816MF_ENDS_FLOW)
+			{
+				return false;
+			}
+			iBranches--;
+		}
+		else if (sLine.uiFlags & (IR816MF_LEAVES | IR816MF_WIDTH | IR816MF_CALL | IR816MF_INTERRUPT))
+		{
+			return true;
+		}
 	}
-	return false;
+	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the carry may be read after the branch after line uiLine (past
-// labels): after it, or where it branches to (IR816CarryReadAt; branching on
-// the carry is the only way the code reads a carry it didn't set).
+// labels): after it, or where it branches to, and on (IR816CarryReadFrom).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IR816CarryReadAfterBranch(CIRW65C816Code* pcCode, size uiLine)
 {
-	size		uiBranch;
-	size		ui;
-	SIRW65C816Line	sBranch;
-
-	uiBranch = IR816SkipLabels(pcCode, uiLine) + 1;
-	if ((uiBranch >= pcCode->NumLines()) || IR816CarryReadAt(pcCode, uiBranch + 1))
-	{
-		return true;
-	}
-
-	//bne L63: the label's line is L63.
-	if (!pcCode->Decoded(uiBranch, &sBranch) || (sBranch.uiOperand == 0) || (sBranch.uiOperand + 3 > 40))
-	{
-		return true;
-	}
-	for (ui = 1; ui < pcCode->NumLines(); ui++)
-	{
-		if (pcCode->IsLabelNamed(ui, sBranch.szOperand, sBranch.uiOperand))
-		{
-			return IR816CarryReadAt(pcCode, ui + 1);
-		}
-	}
-	return true;
+	return IR816CarryReadFrom(pcCode, uiLine + 1, 6);
 }
 
 

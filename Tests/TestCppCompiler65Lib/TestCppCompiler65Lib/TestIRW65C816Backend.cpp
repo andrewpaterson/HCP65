@@ -2010,8 +2010,8 @@ void TestIR816BackendRemoveUnreadStores(void)
 // the word changes); an ldy of the constant Y holds goes; adc 0 after clc
 // (and an lda) goes; an sta of A to the word it holds goes; and cmp 0 after
 // an instruction that set N and Z from A goes when a branch on Z or N
-// follows and no carry is read after the branch or where it goes.  It ends
-// with RemoveDeadStores.
+// follows and the carry isn't read on any way on from the branch before
+// something sets it.  It ends with RemoveDeadStores.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestIR816BackendPeephole(void)
@@ -2086,6 +2086,16 @@ void TestIR816BackendPeephole(void)
 		"\t\tlda [D + 3]\n\t\tand [D + 5]\n\t\tcmp 0\n\t\tbeq L1\n\t\tbcs L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tlda 1\n\t\trtl\n", fPass);
 	AssertIR816Pass("\t\tlda [D + 3]\n\t\tldx 2\n\t\tcmp 0\n\t\tbeq L1\n\t\trtl\nL1:\n\t\trtl\n",
 		"\t\tlda [D + 3]\n\t\tldx 2\n\t\tcmp 0\n\t\tbeq L1\n\t\trtl\nL1:\n\t\trtl\n", fPass);
+
+	//Kept when the carry is read further on, past instructions that leave it and down a branch: a signed compare's
+	//top word, its eor and bpl going to a bcc (DifferentialFindings.txt 6).  Gone when a compare sets it first, or a
+	//call is made first (the bcc reads the callee's carry), past a rep m.
+	AssertIR816Pass("\t\tlda [D + 3]\n\t\tcmp 0\n\t\tbeq L1\n\t\teor [D + 5]\n\t\tbpl L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tbcc L3\n\t\trtl\nL3:\n\t\tlda 1\n\t\trtl\n",
+		"\t\tlda [D + 3]\n\t\tcmp 0\n\t\tbeq L1\n\t\teor [D + 5]\n\t\tbpl L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tbcc L3\n\t\trtl\nL3:\n\t\tlda 1\n\t\trtl\n", fPass);
+	AssertIR816Pass("\t\tlda [D + 3]\n\t\tbeq L1\n\t\teor [D + 5]\n\t\tcmp [D + 7]\n\t\tbcc L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tlda 1\n\t\trtl\n",
+		"\t\tlda [D + 3]\n\t\tcmp 0\n\t\tbeq L1\n\t\teor [D + 5]\n\t\tcmp [D + 7]\n\t\tbcc L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tlda 1\n\t\trtl\n", fPass);
+	AssertIR816Pass("\t\tlda [D + 3]\n\t\tbeq L1\n\t\trep m\n\t\tjsl _F\n\t\tbcc L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tlda 1\n\t\trtl\n",
+		"\t\tlda [D + 3]\n\t\tcmp 0\n\t\tbeq L1\n\t\trep m\n\t\tjsl _F\n\t\tbcc L2\n\t\trtl\nL1:\n\t\trtl\nL2:\n\t\tlda 1\n\t\trtl\n", fPass);
 }
 
 
