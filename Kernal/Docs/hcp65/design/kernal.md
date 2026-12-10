@@ -176,8 +176,24 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
   loader and the object reading it uses out of the late code, about 4KB.
 - MPU0 waits up to ten seconds for a satellite to load a driver.  One that doesn't answer may still be reading the
   file, so MPU0 keeps it rather than free memory in use.
-- Opening a board on another processor isn't built yet: the board calls go to the processor that owns it (C5's rest,
-  with C6 and C7).
+- Every program can open any board (C5's rest): an open's index and a handle have the processor whose board it is
+  above [`KERNAL_DEVICE_PROCESSOR_SHIFT`], and [`KernalCallDevice`] forwards a call for another processor's board
+  there, where its forwarding context runs it; the owner takes its own number off a handle.  The list of boards is
+  MPU0's, so a satellite's [`KernalDeviceInfo`] goes to MPU0.  The standard handles, 0 and 1, stay the caller's own.
+- A satellite can't signal the other satellite, so a call from one to the other's board goes to MPU0, whose
+  forwarding context passes it on (its handle says where), holding up the calls to MPU0 while it waits.
+- Handles and files belong to the process they are for, on whichever processor it runs ([`KernalCallerID`]: the
+  processor above the shift and the process), not to the page another processor's calls run as.  A driver's unit
+  is owned by that page, so it stays open while any process of that processor has a handle on it.
+- When a process ends, its processor tells the others ([`KernalTellProcessEnded`], [`KERNAL_MESSAGE_PROCESS_ENDED`];
+  a satellite tells MPU0, which passes it on), and their forwarding contexts close the files and handles it had
+  there ([`KernalFreeCallerResources`]) (C6).
+- A wait on another processor's board waits on that processor; the caller gives up after the wait's ticks and
+  [`KERNAL_FORWARD_TICKS`] more, so a processor that stops answering gives [`KERNAL_DEVICE_NOT_FOUND`] rather than a
+  hang (C7).  A processor that answers after the caller gave up still writes the call's registers in the shared
+  area, and could spoil the caller's next forwarded call if that has started: only one more than ten seconds late.
+- After a forwarded call sleeps, the scheduler puts back the page it runs as, not the context's own
+  ([`guiKernalForwardPage`]): calls from the second processor run as `$F1`.
 
 Main memory's banks are MPU0's to give (C9, [`Kernal/KernalMemory.h`]): it keeps the tables, and gives a satellite a
 pool of banks when the satellite asks ([`KernalGiveSatelliteBanks`]).  A satellite's tables have only its pool's banks,

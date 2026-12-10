@@ -72,6 +72,11 @@
 
 void	KernalInitScheduler(void);
 void	KernalStartForwarding(void);
+uint16	KernalCallerID(void);
+bool	KernalCanSleepForCall(void);
+
+extern uint8	guiKernalForwardPage;
+extern uint16	guiKernalForwardCaller;
 bool	KernalIsSchedulerRunning(void);
 
 uint16	KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess);

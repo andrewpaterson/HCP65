@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor
-Next: the rest of step 8 of the Order (C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process)
-Waiting on the user: Q26 (low banks on the satellites; built as the recommended (a), not blocking)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller)
+Next: step 9 of the Order (C10 and C15: placement; processes named by processor and ID)
+Waiting on the user: nothing (Q26 and Q27 answered 2026-12-10)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -461,12 +461,40 @@ C5  Boards (R3): one list for the machine, MPU0's sockets first, then MPU1's, th
     The status's uiSatelliteDrivers says which satellite boards' drivers were loaded.  Tests: TestHCP65KernalFull boots
     print.exe 6, which lists the boards, and checks MPU1's UART Board in the list, its driver loaded by MPU1
     (UART.DRV), and nothing of MPU2's.  Not done: opening a board on another processor (the board calls, step 8).
+    The rest built 2026-12-10 (step 8): any program on any processor opens any board.  An open's index and every
+    handle have the board's processor above KERNAL_DEVICE_PROCESSOR_SHIFT (KERNAL_DEVICE_ON(n) for the index; the
+    owner takes its own number off a handle), and KernalCallDevice forwards a call for another processor's board
+    there, whose forwarding context runs it (device calls on the context's stack, as they can sleep; file calls
+    still on the file stack).  KernalForwardCall now goes from any processor to any other; a satellite can't signal
+    the other satellite, so a call between them goes to MPU0, whose context passes it on (holding up the calls to
+    MPU0 while it waits).  A satellite's KernalDeviceInfo goes to MPU0, which has the list; the standard handles stay
+    the caller's own console's.  The scheduler now puts back the page a forwarded call runs as when the context
+    wakes, not the context's own ($F0): a call from the second processor runs as $F1.  Tests: TestHCP65KernalFull's
+    print.exe 8 on each satellite writes a line to MPU0's UART Board's RS232 port and to MPU1's (MPU2's through
+    MPU0), and MPU0's print.exe to MPU1's TTL port (MPU1's handle $0102); the test watches the three ports.  With
+    MPU1 held, MPU2's write to MPU1's board and MPU0's give KERNAL_DEVICE_NOT_FOUND at once.  With C6 and C7, 1.4KB
+    of the kernal's room (8.7KB left).
     Room: a Release kernal's banks 1-3 have about 1.8KB, 0.5KB and 18.5KB left (20.8KB; step 4 used 5.2KB), the late
     code 2 bytes.
 C6  Handles across processors (my choice): a board stays owned until its last handle closes; when a process ends, its
     processor tells the owners of the boards it had open.
+    Built 2026-12-10 (step 8): handles and open files record whose they are (KernalCallerID: the processor above
+    KERNAL_DEVICE_PROCESSOR_SHIFT and the process), not the page another processor's calls run as, so only the
+    process that opened one uses it; a driver's unit is owned by that page, and stays open while any process of that
+    processor has a handle on it.  A process's end is sent to the other processors (KERNAL_MESSAGE_PROCESS_ENDED,
+    KernalTellProcessEnded: MPU0 to the satellites, a satellite to MPU0, which passes it on), and each one's
+    forwarding context closes its files (on the file stack) and handles there (KernalFreeCallerResources).  Not
+    every owner, only those with something open, would be enough, but telling all is one message each and needs no
+    list.  Tests: MPU1's print.exe leaves MPU0's RS232 port and a file it wrote open; MPU2's then opens the port (it
+    gave KERNAL_DEVICE_IN_USE, exit 23, with the end message turned off) and finds the file's size.
 C7  Waits (my choice): a wait on a remote board is woken by a message from the owner; the timeout runs on the caller's
     processor, so a dead processor gives an error, not a hang.
+    Built 2026-12-10 (step 8): the owner runs the wait in its forwarding context and its answer is the message; the
+    caller gives up after the wait's ticks and KERNAL_FORWARD_TICKS (ten seconds) more, with
+    KERNAL_DEVICE_NOT_FOUND.  Left: an owner that answers after the caller gave up still writes the call's registers
+    in the shared area (SKernalForwardedCall), and could spoil the caller's next forwarded call if that has started;
+    only an owner more than ten seconds late does that.  Not tested: no board here has a wait that a test can hold
+    long enough on another processor.
 C8  A missing processor (my choice): one not fitted, or not answering at start, is left out; its boards aren't listed.
     Built 2026-12-10 with C5's first part: the list takes only the satellites in uiProcessors.  Tests:
     TestHCP65KernalFull's FullTwo boot (MPU2 not fitted), and the Full machine with MPU1 fitted but never run: MPU0
@@ -555,7 +583,8 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 6  C13 and C14: the maths tables mapped on the satellites, a copier page each (built 2026-12-10; C14 as Q26's (a)).
 7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor
    (built 2026-12-10, the forwarding context moved to step 8).
-8  C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context.
+8  C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context
+   (built 2026-12-10).
 9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor).
 10 C11: shared memory across processors.
 11 C12: the console on MPU0.
@@ -747,4 +776,12 @@ Q26 Low banks on the satellites (C14, decided while building, not blocking).  Ma
     copier (built: nothing to add, and low banks matter only once main memory is otherwise full); (b) give satellites
     low banks too, each with a copier bank from its pool (about 0.5KB of kernal, and a copier on each processor);
     (c) (a) now, (b) if a machine with one memory board runs short.  My recommendation: (a).
+    Answered 2026-12-10: (a), as built.
+Q27 What "least busy" is for placement (C10, decided while building, not blocking).  Options: (a) fewest live
+    processes, each processor publishing its count in the shared area when one starts or ends (placement is then
+    the same every run, which the tests need, and costs a byte written at each start and end); (b) fewest runnable
+    processes, as C10 says: a sleeping one (a shell waiting for a key) doesn't load its processor, but the count
+    changes with every sleep, so each processor would publish it at each switch, and placement would depend on
+    timing; (c) (a) with the sleeping ones counted at half.  My recommendation: (a).
+    Answered 2026-12-10: (c), a sleeping process counts half.
 

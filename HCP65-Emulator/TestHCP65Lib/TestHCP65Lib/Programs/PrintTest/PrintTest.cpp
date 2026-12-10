@@ -17,13 +17,17 @@
 //says what each start and wait gave: on a satellite, 8 reads its own size through MPU0 and ends with 8 if it found it.
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "HCP65User.h"
+#include "HCP65UARTBoard.h"
 
 
 extern "C" void	__Break(void) noexcept;
 extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 
 
+#define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
+#define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
 
 
@@ -138,18 +142,114 @@ __attribute__((noinline)) int PrintProfileWork(void)
 // the exit code.
 //
 //////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+//
+// Writes szText to unit uiUnit of the uiIndex'th UART Board (C5: its
+// processor's number above KERNAL_DEVICE_PROCESSOR_SHIFT), closing it if
+// bClose.  The first call's result that wasn't KERNAL_DEVICE_SUCCESS, and
+// the handle in *puiHandle.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PrintToBoard(uint16 uiIndex, uint16 uiUnit, const char* szText, bool bClose, uint16* puiHandle)
+{
+	uint32	uiDone;
+	uint16	uiResult;
+
+	*puiHandle = 0;
+	uiResult = KernalDeviceOpen(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, uiIndex, uiUnit, puiHandle);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return uiResult;
+	}
+	uiDone = 0;
+	uiResult = KernalDeviceWrite(*puiHandle, 0, szText, strlen(szText), &uiDone);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return uiResult;
+	}
+	if (uiDone != strlen(szText))
+	{
+		return KERNAL_DEVICE_FAILED;
+	}
+	return bClose ? KernalDeviceClose(*puiHandle) : KERNAL_DEVICE_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// print.exe 8 on MPUn (n in bits 8 to 14 of the argument, bit 15 set if
+// MPU1's ran first): its size, read
+// through MPU0 (C4), then a line to MPU0's UART Board's RS232 port and one
+// to MPU1's (C5; MPU2's goes through MPU0).  MPU1 leaves MPU0's port open,
+// so MPU2 can open it only if MPU0 closed it when MPU1's process ended
+// (C6); and MPU1 leaves a file it wrote open, whose size MPU2 then finds
+// only if MPU0 closed it too (when MPU1's ran: the card keeps the file).  Exits with 8, 9 if it didn't find its size,
+// 20 + the result of the first call to MPU0's board that failed, 40 +
+// MPU1's, 60 + the file call's that failed, or 60 if MPU2 found the wrong
+// size.
+//
+//////////////////////////////////////////////////////////////////////////
+static int PrintOnBoards(uint16 uiProcessor, bool bAfterMPU1)
+{
+	char	szText[16];
+	uint16	uiHandle;
+	uint16	uiResult;
+	uint32	uiDone;
+
+	if (KernalFileSize(PRINT_PATH) == KERNAL_FILE_NOT_FOUND)
+	{
+		return 9;
+	}
+	if (uiProcessor == 1)
+	{
+		uiResult = KernalFileOpen(PRINT_LEFT_OPEN, KERNAL_FILE_WRITE | KERNAL_FILE_CREATE | KERNAL_FILE_TRUNCATE, &uiHandle);
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			uiResult = KernalFileWriteHandle(uiHandle, PRINT_LEFT_TEXT, strlen(PRINT_LEFT_TEXT), &uiDone);
+		}
+		if (uiResult != KERNAL_RESULT_SUCCESS)
+		{
+			return 60 + uiResult;
+		}
+	}
+	else if (bAfterMPU1 && (KernalFileSize(PRINT_LEFT_OPEN) != strlen(PRINT_LEFT_TEXT)))
+	{
+		return 60;
+	}
+	sprintf(szText, "MPU%u to MPU0\n", (unsigned int)uiProcessor);
+	uiResult = PrintToBoard(0, UART_BOARD_RS232, szText, uiProcessor != 1, &uiHandle);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return 20 + uiResult;
+	}
+	sprintf(szText, "MPU%u to MPU1\n", (unsigned int)uiProcessor);
+	uiResult = PrintToBoard(KERNAL_DEVICE_ON(1), UART_BOARD_RS232, szText, true, &uiHandle);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return 40 + uiResult;
+	}
+	return 8;
+}
+
+
 static void PrintOnSatellites(void)
 {
 	uint16	uiProgram;
 	uint16	uiResult;
 	uint16	uiExitCode;
 	uint16	uiProcessor;
+	uint16	uiAfterMPU1;
 
+	uiAfterMPU1 = 0;
 	for (uiProcessor = 1; uiProcessor <= 2; uiProcessor++)
 	{
 		uiProgram = 0;
 		uiExitCode = 0;
-		uiResult = KernalStartProgram(PRINT_PATH, 8, KERNAL_START_ON(uiProcessor), &uiProgram);
+		uiResult = KernalStartProgram(PRINT_PATH, (uint16)(8 | (uiProcessor << 8) | uiAfterMPU1), KERNAL_START_ON(uiProcessor), &uiProgram);
+		if ((uiProcessor == 1) && (uiResult == KERNAL_RESULT_SUCCESS))
+		{
+			uiAfterMPU1 = 0x8000;
+		}
 		printf("MPU%u start %u as %u:%u", (unsigned int)uiProcessor, (unsigned int)uiResult,
 			   (unsigned int)(uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT), (unsigned int)(uiProgram & 0xFF));
 		if (uiResult == KERNAL_RESULT_SUCCESS)
@@ -159,6 +259,22 @@ static void PrintOnSatellites(void)
 		}
 		printf("\n");
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0's line to MPU1's UART Board's TTL port (C5), and the handle MPU1
+// gave it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintToMPU1(void)
+{
+	uint16	uiHandle;
+	uint16	uiResult;
+
+	uiResult = PrintToBoard(KERNAL_DEVICE_ON(1), UART_BOARD_TTL, "MPU0 to MPU1\n", true, &uiHandle);
+	printf("MPU1 TTL %u, handle %u\n", (unsigned int)uiResult, (unsigned int)uiHandle);
 }
 
 
@@ -191,9 +307,9 @@ int main(void)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
-	if (KernalGetArgument() == 8)
+	if ((KernalGetArgument() & 0xFF) == 8)
 	{
-		return (KernalFileSize(PRINT_PATH) != KERNAL_FILE_NOT_FOUND) ? 8 : 9;
+		return PrintOnBoards((KernalGetArgument() >> 8) & 0x7F, (KernalGetArgument() & 0x8000) != 0);
 	}
 	if ((KernalGetArgument() == 6) || (KernalGetArgument() == 7))
 	{
@@ -208,6 +324,7 @@ int main(void)
 		if (KernalGetArgument() == 7)
 		{
 			PrintOnSatellites();
+			PrintToMPU1();
 		}
 		return 0;
 	}

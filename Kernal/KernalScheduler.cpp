@@ -63,6 +63,8 @@ static uint8						guiKernalForeground;	//The process with the console's foregrou
 static bool							gbKernalSchedulerRunning;
 static void							(*gfKernalForwardMain)(void);	//KernalForwardMain, set by late code (KernalStartForwarding), so that
 																	//the calls it runs stay late code.
+uint8								guiKernalForwardPage = KERNAL_FORWARD_CONTEXT;	//The page of the call the forwarding context runs,
+uint16								guiKernalForwardCaller;	//and its caller (KernalCallerID): KernalRunForwardedCall's.
 static uint8						gauiKernalGateHolders[KERNAL_NUM_GATES];
 static uint8						gauiKernalGateDepths[KERNAL_NUM_GATES];
 
@@ -99,6 +101,35 @@ static uint8 KernalEntryID(uint8 uiIndex)
 // copier's.
 //
 //////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+//
+// Who the running call is for: the processor above
+// KERNAL_DEVICE_PROCESSOR_SHIFT and the process, the other processor's
+// process whose call the forwarding context runs (C6).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCallerID(void)
+{
+	if (guiKernalRunning == KERNAL_FORWARD_CONTEXT)
+	{
+		return guiKernalForwardCaller;
+	}
+	return (uint16)(((uint16)KernalProcessorNumber() << KERNAL_DEVICE_PROCESSOR_SHIFT) | KernalCurrentProcess());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the running entry may sleep for a forwarded call's answer: a
+// process, or the forwarding context passing a call on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalCanSleepForCall(void)
+{
+	return gbKernalSchedulerRunning && (KernalIsProcessID(guiKernalRunning) || (guiKernalRunning == KERNAL_FORWARD_CONTEXT));
+}
+
+
 bool KernalIsProcessID(uint8 uiProcess)
 {
 	return (uiProcess >= KERNAL_PROCESS_BASE_ID + 2) && (uiProcess != KERNAL_COPIER_PROCESS_ID);
@@ -336,7 +367,7 @@ static void KernalSwitchTo(uint8 uiIndex)
 	}
 
 	KernalSaveCallState(&psFrom->sState);
-	KernalLoadCallState(&psTo->sState, uiTo);
+	KernalLoadCallState(&psTo->sState, (uiTo == KERNAL_FORWARD_CONTEXT) ? guiKernalForwardPage : uiTo);
 	psTo->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 	gpsKernalPrevious = psFrom;
 	guiKernalRunning = uiTo;

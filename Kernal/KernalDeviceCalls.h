@@ -12,6 +12,7 @@ uint16	KernalCallDevice(uint32 uiAddress);
 
 //The handles uiProcess has open are let go (it has ended); KernalCloseDrivers lets its boards go.
 void	KernalCloseHandles(uint8 uiProcess);
+void	KernalCloseCallerHandles(uint16 uiCaller);
 
 //The kernal's and drivers' use of a Coprocessor Board's coprocessors (CoprocessorPlan.txt B9, Q18): what a program does
 //through the device calls, owned by KERNAL_DRIVER_KERNAL_OWNER, so a coprocessor is the first opener's until it is

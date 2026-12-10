@@ -400,9 +400,13 @@ extern "C" uint16	KernalFileCall(SKernalFileCall* psCall);
 
 //A board in a device socket (KernalDeviceInfo): its device ROM's description.  uiSlot is its socket; on Mainboard
 //Full a board in MPU1's or MPU2's sockets has the processor's number above KERNAL_DEVICE_PROCESSOR_SHIFT (MPU1's
-//socket 16 is $0110).
+//socket 16 is $0110).  KernalDeviceOpen's index has the number of the processor whose board to open the same way
+//(KERNAL_DEVICE_ON(1) + 0 is MPU1's first), and the handle it gives has the processor's number too: any program, on
+//any processor, can use any board, and its calls go to the processor that has it.  A board on a processor that
+//isn't up, or stops answering, gives KERNAL_DEVICE_NOT_FOUND.
 #define KERNAL_DEVICE_PROCESSOR_SHIFT	8
 #define KERNAL_DEVICE_SOCKET_MASK		0x00FF
+#define KERNAL_DEVICE_ON(processor)		((uint16)((processor) << KERNAL_DEVICE_PROCESSOR_SHIFT))
 
 struct SKernalDeviceInfo
 {

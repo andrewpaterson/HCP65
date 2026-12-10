@@ -220,7 +220,9 @@ The boards in the device sockets, through their drivers: [`KernalDeviceInfo`], [
 [`KernalDeviceOpen`], [`KernalDeviceClose`], [`KernalDeviceRead`], [`KernalDeviceWrite`],
 [`KernalDeviceControl`] and [`KernalDeviceWait`] ([Devices and Main Memory](devices.md#using-a-board-from-a-program)).
 A program opens a unit of a board and gets a handle, which the other calls take; the kernel has 32
-handles for all the programs together.  Waits are in ticks, 256 to a second.
+handles for all the programs together, on each processor.  Waits are in ticks, 256 to a second.  On
+Mainboard Full a board on another processor is opened with that processor's number in the index's
+high byte ([`KERNAL_DEVICE_ON`]), and the handle has it too.
 
 Every program has the console's two handles, 0 for what is typed and 1 for text, without opening
 them ([The Console and the Shell](console.md#the-console)).

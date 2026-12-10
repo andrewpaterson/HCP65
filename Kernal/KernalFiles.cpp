@@ -3,6 +3,7 @@
 #include "UserLib/HCP65User.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"
+#include "KernalScheduler.h"
 #include "KernalStartUp.h"
 #include "KernalFiles.h"
 
@@ -14,7 +15,7 @@
 struct SKernalOpenFile
 {
 	CFatFile*	pcFile;			//NULL while the slot is free.
-	uint8		uiProcess;
+	uint16		uiCaller;		//Whose it is (KernalCallerID): another processor's process's, when MPU0 runs its calls (C6).
 	bool		bAppend;		//KERNAL_FILE_APPEND: each write goes at the end.
 	uint32		uiPastEnd;		//Where a seek past the end put the position, 0 if it didn't: pcFile stays at its end,
 							//and the next write fills the gap with zeros first (as C's files do).
@@ -41,7 +42,7 @@ static SKernalOpenFile* KernalGetFile(uint16 uiHandle)
 		return NULL;
 	}
 	psFile = &gasKernalFiles[uiHandle - 1];
-	if (!psFile->pcFile || (psFile->uiProcess != KernalCurrentProcess()))
+	if (!psFile->pcFile || (psFile->uiCaller != KernalCallerID()))
 	{
 		return NULL;
 	}
@@ -61,7 +62,7 @@ static uint16 KernalCloseFile(SKernalOpenFile* psFile)
 	eResult = psFile->pcFile->Close();
 	KernalMainFree(psFile->pcFile);
 	psFile->pcFile = NULL;
-	psFile->uiProcess = 0;
+	psFile->uiCaller = 0;
 	return (eResult == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 }
 
@@ -131,7 +132,7 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 	}
 
 	psFile->pcFile = pcFile;
-	psFile->uiProcess = KernalCurrentProcess();
+	psFile->uiCaller = KernalCallerID();
 	psFile->bAppend = (uiMode & KERNAL_FILE_APPEND) != 0;
 	psFile->uiPastEnd = 0;
 	*puiHandle = (uint16)(psFile - gasKernalFiles + 1);
@@ -584,10 +585,10 @@ KERNAL_NO_INLINE uint16 KernalCallFile(uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Closes the files uiProcess has open: it has ended.
+// Closes the files uiCaller (KernalCallerID) has open: it has ended.
 //
 //////////////////////////////////////////////////////////////////////////
-void KernalCloseFiles(uint8 uiProcess)
+void KernalCloseFiles(uint16 uiCaller)
 {
 	uint16	i;
 	bool	bClosed;
@@ -595,7 +596,7 @@ void KernalCloseFiles(uint8 uiProcess)
 	bClosed = false;
 	for (i = 0; i < KERNAL_MAX_OPEN_FILES; i++)
 	{
-		if (gasKernalFiles[i].pcFile && (gasKernalFiles[i].uiProcess == uiProcess))
+		if (gasKernalFiles[i].pcFile && (gasKernalFiles[i].uiCaller == uiCaller))
 		{
 			KernalCloseFile(&gasKernalFiles[i]);
 			bClosed = true;

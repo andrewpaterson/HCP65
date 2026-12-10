@@ -10,7 +10,7 @@
 //only the process that opened it can use it; the kernal closes a process's files when it ends (KernalRunExecutable).
 //Deleting a file, making a directory and listing one are system calls (KernalSystemCalls.h).
 uint16	KernalCallFile(uint32 uiAddress);
-void	KernalCloseFiles(uint8 uiProcess);
+void	KernalCloseFiles(uint16 uiCaller);
 
 
 #endif // __KERNAL_FILES_H__

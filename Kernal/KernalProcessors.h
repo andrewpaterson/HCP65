@@ -72,7 +72,7 @@
 #define KERNAL_MESSAGE_PING_OTHER		3			//auiData[0] is a satellite: ping it and tell MPU0 (KERNAL_MESSAGE_OTHER_ANSWERED).
 #define KERNAL_MESSAGE_OTHER_ANSWERED	4			//auiData[0] answered the ping.
 #define KERNAL_MESSAGE_BUSY				5			//auiData[0] not 0: keep writing main memory (auiBusy) until it is 0.
-#define KERNAL_MESSAGE_CALL				6			//To MPU0: run the call in the sender's SKernalForwardedCall (C4).
+#define KERNAL_MESSAGE_CALL				6			//Run the call in the sender's SKernalForwardedCall (C4, C5).
 #define KERNAL_MESSAGE_CALL_DONE		7			//Its answer, the same tag: auiData[0] not 0 if it ran.
 #define KERNAL_MESSAGE_CHECK_CALL		8			//MPU0's check: forward calls with the main memory at auiData[0-3].
 #define KERNAL_MESSAGE_CHECK_CALLED		9			//Their answer: auiData[0] not 0 if the calls ran, [1-4] the size found.
@@ -88,6 +88,7 @@
 													//its path after them, with the argument auiData[8-9] (C1, C10).
 #define KERNAL_MESSAGE_PROGRAM_STARTED	19			//Its answer, the same tag: auiData[0-1] the KERNAL_PROCESS_* result, [2] its ID.
 #define KERNAL_MESSAGE_PROGRAM_ENDED	20			//To MPU0, its tag: auiData[0-1] the result, [2-3] the exit code.
+#define KERNAL_MESSAGE_PROCESS_ENDED	21			//Process auiData[1] of processor auiData[0] ended: close its handles (C6).
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -205,6 +206,7 @@ struct SKernalForwardedCall
 	uint16			uiX;
 	uint16			uiY;
 	uint8			uiCall;			//KERNAL_CALL_*.
+	uint16			uiCaller;		//Whose call: its processor above KERNAL_DEVICE_PROCESSOR_SHIFT and its process (C6).
 };
 
 
@@ -214,7 +216,7 @@ struct SKernalShared
 	volatile uint8		auiRaised[KERNAL_MAX_PROCESSORS];	//Written by each satellite.
 	volatile uint8		auiSeen[KERNAL_MAX_PROCESSORS];		//Written by MPU0.
 	volatile uint16		auiBusy[KERNAL_MAX_PROCESSORS];		//KERNAL_MESSAGE_BUSY's writes.
-	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each satellite's forwarded call.
+	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each processor's forwarded call, one at a time.
 	SKernalSharedBoard	aasBoards[KERNAL_MAX_PROCESSORS][KERNAL_SATELLITE_NUM_SLOTS];	//[Satellite][Socket - 16].
 	uint8				auiTableBanks[KERNAL_NUM_TABLE_BANKS];	//MPU0's maths tables' banks, which every processor maps (C13).
 	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
@@ -245,7 +247,8 @@ bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
 void				KernalServeMessages(void);
 void				KernalCheckSatellites(void);
 SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
-bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);
+bool				KernalForwardCall(uint8 uiTo, uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY, uint32 uiTicks);
+void				KernalTellProcessEnded(uint8 uiProcess);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);

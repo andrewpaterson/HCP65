@@ -14,7 +14,15 @@
 #define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 7\r\nconsole uart\r\n"
 #define TEST_HCP65_FULL_PRINTED		"Board 0:3 SD Card Board"	//print.exe 7's first line: the boards, MPU0's first.
 #define TEST_HCP65_FULL_MPU1_RAN	"MPU1 start 0 as 1:255, wait 5, exit 8\n"	//print.exe 8 on MPU1 (C1): started, its ID 1:$FF,
-#define TEST_HCP65_FULL_MPU2_RAN	"MPU2 start 0 as 2:255, wait 5, exit 8\n"	//it exited with 8, having read its size through MPU0.
+#define TEST_HCP65_FULL_MPU2_RAN	"MPU2 start 0 as 2:255, wait 5, exit 8\n"	//it exited with 8, having read its size through MPU0
+																			//and written to the boards (C5).
+#define TEST_HCP65_FULL_MPU2_NO_MPU1	"MPU2 start 0 as 2:255, wait 5, exit 48\n"	//MPU1's board gave KERNAL_DEVICE_NOT_FOUND.
+#define TEST_HCP65_FULL_MPU1_TTL	"MPU1 TTL 0, handle 258\n"		//MPU0's line to MPU1's board: MPU1's handle $0102.
+#define TEST_HCP65_FULL_NO_MPU1_TTL	"MPU1 TTL 8, handle 0\n"		//MPU1 isn't up: KERNAL_DEVICE_NOT_FOUND.
+#define TEST_HCP65_FULL_PORTS		3								//The UART Boards' ports the test watches:
+#define TEST_HCP65_FULL_MPU0_RS232	0								//MPU0's RS232,
+#define TEST_HCP65_FULL_MPU1_TTL_PORT	1							//MPU1's TTL
+#define TEST_HCP65_FULL_MPU1_RS232	2								//and RS232.
 #define TEST_HCP65_FULL_MPU1_NONE	"MPU1 start 18 as 0:0\n"	//KERNAL_RESULT_NO_PROCESSOR: it isn't up.
 #define TEST_HCP65_FULL_MPU2_NONE	"MPU2 start 18 as 0:0\n"
 #define TEST_HCP65_FULL_MPU1_UART	"Board 1:16 UART Board, 2 units, UART.DRV\n"	//MPU1's, its driver loaded by MPU1 (C5).
@@ -40,6 +48,7 @@ struct STestFull
 	bool				abMade[HCP65_MAINBOARD_MAX_PROCESSORS];
 	STestKernalStatus	asStatus[HCP65_MAINBOARD_MAX_PROCESSORS];
 	bool				abContention[HCP65_MAINBOARD_MAX_PROCESSORS];
+	FILE*				apfPorts[TEST_HCP65_FULL_PORTS];	//What each port the test watches had written to it.
 };
 
 
@@ -58,9 +67,12 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 	CHCP65SDCard*		pcSDCard;
 	CHCP65UARTBoard*	pcUART;
 	CHCP65UARTPrinter	cPrinter;
+	CHCP65UARTPrinter	acPorts[TEST_HCP65_FULL_PORTS];
+	CHCP65UARTBoard*	pcUART1;
 	int					i;
 
 	memset(psFull->asStatus, 0, sizeof(psFull->asStatus));
+	memset(psFull->apfPorts, 0, sizeof(psFull->apfPorts));
 	psFull->cMachine.Init();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
@@ -96,6 +108,19 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 	pcUART = (CHCP65UARTBoard*)TestKernalBoard(&psFull->cMainboard, TEST_HCP65_LARGE_UART_SOCKET, HCP65_UART_NAME);
 	cPrinter.Init(pfFile);
 	cPrinter.Attach(pcUART->GetTTL());
+	for (i = 0; i < TEST_HCP65_FULL_PORTS; i++)
+	{
+		psFull->apfPorts[i] = tmpfile();
+		acPorts[i].Init(psFull->apfPorts[i]);
+	}
+	acPorts[TEST_HCP65_FULL_MPU0_RS232].Attach(pcUART->GetRS232());
+	if (psFull->abMade[1])
+	{
+		pcUART1 = (CHCP65UARTBoard*)psFull->cMainboard.GetBoard(TEST_HCP65_FULL_UART_SOCKET, 1);
+		AssertString(HCP65_UART_NAME, psFull->cMainboard.GetBoardType(TEST_HCP65_FULL_UART_SOCKET, 1));
+		acPorts[TEST_HCP65_FULL_MPU1_TTL_PORT].Attach(pcUART1->GetTTL());
+		acPorts[TEST_HCP65_FULL_MPU1_RS232].Attach(pcUART1->GetRS232());
+	}
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		if (psFull->abMade[i] && !(uiHeld & (1 << i)))
@@ -121,6 +146,10 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		psFull->cMachine.Run(TEST_UART_RUN_CYCLES);
 	}
 	cPrinter.Kill();
+	for (i = 0; i < TEST_HCP65_FULL_PORTS; i++)
+	{
+		acPorts[i].Kill();
+	}
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		if (psFull->abMade[i])
@@ -178,6 +207,38 @@ static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* s
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the UART Boards' ports the test watches had written to them
+// (C5): all of it, and each file closed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalFullPorts(STestFull* psFull, const char* szMPU0RS232, const char* szMPU1TTL, const char* szMPU1RS232)
+{
+	const char*	aszExpected[TEST_HCP65_FULL_PORTS];
+	char		ac[256];
+	size_t		uiRead;
+	int			i;
+
+	aszExpected[TEST_HCP65_FULL_MPU0_RS232] = szMPU0RS232;
+	aszExpected[TEST_HCP65_FULL_MPU1_TTL_PORT] = szMPU1TTL;
+	aszExpected[TEST_HCP65_FULL_MPU1_RS232] = szMPU1RS232;
+	for (i = 0; i < TEST_HCP65_FULL_PORTS; i++)
+	{
+		AssertNotNull(psFull->apfPorts[i]);
+		if (psFull->apfPorts[i])
+		{
+			fflush(psFull->apfPorts[i]);
+			rewind(psFull->apfPorts[i]);
+			uiRead = fread(ac, 1, sizeof(ac) - 1, psFull->apfPorts[i]);
+			ac[uiRead] = '\0';
+			AssertString(aszExpected[i], ac);
+			fclose(psFull->apfPorts[i]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kernal on Mainboard Full (Kernal/MultiprocessingPlan.txt C1 and
 // C2): MPU0 boots as on the Small Mainboard, puts OS.SYS and OS2.SYS in
 // main memory as the boot block and releases MPU1 and MPU2, whose boot
@@ -201,6 +262,10 @@ static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* s
 // from MPU0's banks.  C1: MPU0's start up program (print.exe 7) runs
 // print.exe 8 on each satellite that is up, which reads its own size
 // through MPU0, and waits for it; a start on one that isn't up fails.
+// C5: each satellite's program writes to MPU0's UART Board and MPU1's
+// (MPU2's through MPU0), and MPU0's to MPU1's; one on a processor that
+// isn't up gives KERNAL_DEVICE_NOT_FOUND.  C6: MPU1's program leaves a
+// port of MPU0's board and a file open, which MPU0 closes when it ends.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -254,7 +319,12 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_UART, "Board 2:");
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_RAN, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
 		fclose(pfFile);
+
+		//C5: each satellite wrote to MPU0's board and MPU1's (MPU2's through MPU0), and MPU0 to MPU1's.  C6: MPU1 left
+		//MPU0's RS232 port open, and MPU0 closed it when MPU1's process ended, so MPU2 could open it.
+		TestKernalFullPorts(&sFull, "MPU1 to MPU0\nMPU2 to MPU0\n", "MPU0 to MPU1\n", "MPU1 to MPU1\nMPU2 to MPU1\n");
 	}
 
 	//MPU2 not fitted.
@@ -274,7 +344,9 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_UART, "Board 2:");
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_NONE, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
 		fclose(pfFile);
+		TestKernalFullPorts(&sFull, "MPU1 to MPU0\n", "MPU0 to MPU1\n", "MPU1 to MPU1\n");
 	}
 
 	//MPU1 fitted, with its UART Board, but never run: MPU0 finds it isn't up, and lists none of its boards.
@@ -288,8 +360,10 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(0, sFull.asStatus[0].uiSatelliteDrivers);
 		AssertInt(0x04, sFull.asStatus[0].uiTables);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
-		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_RAN, "Board 1:");
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_NO_MPU1, "Board 1:");
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_NONE, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_NO_MPU1_TTL, NULL);
 		fclose(pfFile);
+		TestKernalFullPorts(&sFull, "MPU2 to MPU0\n", "", "");
 	}
 }

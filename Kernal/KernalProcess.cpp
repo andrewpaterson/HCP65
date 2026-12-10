@@ -1432,7 +1432,8 @@ uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSiz
 }
 
 
-static uint8	guiKernalFreeingProcess;	//KernalFreeProcessResources's process, for its jobs on the file stack.
+static uint8	guiKernalFreeingProcess;	//KernalFreeProcessResources's process, for its jobs on the file stack,
+static uint16	guiKernalFreeingCaller;		//and whose files to close (KernalCallerID).
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1442,7 +1443,7 @@ static uint8	guiKernalFreeingProcess;	//KernalFreeProcessResources's process, fo
 //////////////////////////////////////////////////////////////////////////
 static void KernalCloseFilesJob(void)
 {
-	KernalCloseFiles(guiKernalFreeingProcess);
+	KernalCloseFiles(guiKernalFreeingCaller);
 }
 
 
@@ -1456,7 +1457,7 @@ static void KernalFreeBanksJob(void)
 //
 // The running process uiProcess has ended with uiExitCode: the emulator
 // is told, and its screen, handles, files, boards and banks are given
-// back.  Closing a board can sleep (the UART Board's sends what is
+// back, its handles on other processors' boards too (C6).  Closing a board can sleep (the UART Board's sends what is
 // queued); closing its files and freeing its banks don't, and go on the
 // file stack (KernalOnFileStack).
 //
@@ -1466,10 +1467,26 @@ void KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode)
 	KernalDebugProcessEnded(uiProcess, uiExitCode);
 	gcKernalScreen.ProcessEnded(uiProcess);
 	KernalCloseHandles(uiProcess);
+	KernalTellProcessEnded(uiProcess);
 	guiKernalFreeingProcess = uiProcess;
+	guiKernalFreeingCaller = (uint16)(((uint16)KernalProcessorNumber() << KERNAL_DEVICE_PROCESSOR_SHIFT) | uiProcess);
 	KernalOnFileStack(KernalCloseFilesJob);
 	KernalCloseDrivers(uiProcess);
 	KernalOnFileStack(KernalFreeBanksJob);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another processor's process (uiCaller, KernalCallerID) has ended: the
+// files and the boards' handles it had here are given back (C6).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalFreeCallerResources(uint16 uiCaller)
+{
+	guiKernalFreeingCaller = uiCaller;
+	KernalOnFileStack(KernalCloseFilesJob);
+	KernalCloseCallerHandles(uiCaller);
 }
 
 
@@ -1852,17 +1869,18 @@ extern "C" void KernalCopCall(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0, for a satellite on Mainboard Full (KernalProcessors.cpp, C4):
-// runs the call uiCall as the process calling it would, with the caller's
-// banks (puiPage, its remap page) in uiProcess's page (one of the two kept
-// for the satellites) and its registers, giving back the registers the
-// call leaves.  Only the file calls are forwarded: they never sleep, so
-// they run on the file stack from wherever MPU0 serves them.  The running
-// process's call, if any, is put back as it was.  False for a call that
+// The forwarding context, for another processor on Mainboard Full
+// (KernalProcessors.cpp, C4, C5): runs the call uiCall as the process
+// calling it would, with the caller's banks (puiPage, its remap page) in
+// uiProcess's page (one of the two kept for the other processors) and its
+// registers, giving back the registers the call leaves.  uiCaller is the
+// process the call is for (KernalCallerID).  The file calls run on the
+// file stack, the device calls, which can sleep, on the context's.  The
+// context's call state is put back as it was.  False for a call that
 // isn't forwarded, or arguments the page doesn't map.
 //
 //////////////////////////////////////////////////////////////////////////
-bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters)
+bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters, uint16 uiCaller)
 {
 	SKernalCallState	sSaved;
 	uint8				uiSavedProcess;
@@ -1876,12 +1894,15 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	case KERNAL_CALL_FILE_LOAD:
 	case KERNAL_CALL_FILE_READ:
 	case KERNAL_CALL_FILE:
+	case KERNAL_CALL_DEVICE:
 		break;
 	default:
 		return false;
 	}
 
 	KernalSaveCallState(&sSaved);
+	guiKernalForwardPage = uiProcess;
+	guiKernalForwardCaller = uiCaller;
 	uiSavedProcess = guiKernalProcess;
 	uiSavedNumber = guiKernalCallNumber;
 	uiSavedReturn = guiKernalCallReturn;
@@ -1899,7 +1920,14 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	bRan = (gpuiKernalArguments != NULL);
 	if (bRan)
 	{
-		KernalOnFileStack(KernalCopDispatch);
+		if (uiCall == KERNAL_CALL_DEVICE)
+		{
+			KernalCopDispatch();
+		}
+		else
+		{
+			KernalOnFileStack(KernalCopDispatch);
+		}
 		psRegisters->uiA = gsKernalCall.uiA;
 		psRegisters->uiX = gsKernalCall.uiX;
 		psRegisters->uiY = gsKernalCall.uiY;
@@ -1914,14 +1942,26 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A satellite: the running process's call, run by MPU0 as the process
-// would (KernalForwardCall), A, X and Y coming back as MPU0 left them;
-// A is $FFFF if MPU0 didn't run it.
+// The running call, run by processor uiTo as the caller would
+// (KernalForwardCall), up to uiTicks, A, X and Y coming back as it left
+// them.  False if it didn't run it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalForwardRunningCall(uint8 uiTo, uint32 uiTicks)
+{
+	return KernalForwardCall(uiTo, guiKernalCallNumber, KernalRemapPage(guiKernalProcess), &gsKernalCall.uiA, &gsKernalCall.uiX, &gsKernalCall.uiY, uiTicks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite: the running process's file call, run by MPU0; A is $FFFF
+// if MPU0 didn't run it.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalForwardProcessCall(void)
 {
-	if (!KernalForwardCall(guiKernalCallNumber, KernalRemapPage(guiKernalProcess), &gsKernalCall.uiA, &gsKernalCall.uiX, &gsKernalCall.uiY))
+	if (!KernalForwardRunningCall(0, KERNAL_FORWARD_TICKS))
 	{
 		gsKernalCall.uiA = 0xFFFF;
 	}
