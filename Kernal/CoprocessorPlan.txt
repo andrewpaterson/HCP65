@@ -321,7 +321,8 @@ D7  Documents: debugger.md (the design: processors, the chosen processor, the ta
 
 Not in the first version (unless asked): data breakpoints on coprocessor memory (the coprocessors' reads and writes
 are their own CFastW65C816's; aliasing them to the host's mapped window as the HCP65's physical watches do is more
-work); profiling a coprocessor program; the 65C64 or a flat target with more than one processor.
+work); profiling a coprocessor program; the 65C64 or a flat target with more than one processor (won't do, the user
+2026-12-10: no such machine, and the 65C64 isn't a real CPU).
 
 Order: D1 with D2 and TestHCP65Lib's test (the emulator's half, testable with no IDE), then D3, then D5 with its
 check, then D7.  D1 changes the protocol: the IDE, both emulators and HCP65EmulatorRef rebuild together.
@@ -511,4 +512,5 @@ Q22 D5: stepping a coprocessor that isn't running (held in reset, stopped by STP
 Finished 2026-12-10: every part is built and every question answered.  Kept as the record the code and tests cite
 (D3, Q22 and the other steps); don't add to it.  The design is on the pages: hcp65/coprocessors.md and devices.md
 (HCP65Lib's Docs), the IDE's debugging.md and design/debugger.md.  Not built (only if asked): data breakpoints on
-coprocessor memory, profiling a coprocessor program, the 65C64 or a flat target with more than one processor.
+coprocessor memory, profiling a coprocessor program.  Won't do (the user, 2026-12-10): the 65C64 or a flat target with
+more than one processor, a machine that doesn't exist (no Coprocessor Board for the 65C64, which isn't a real CPU).
