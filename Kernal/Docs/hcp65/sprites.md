@@ -19,8 +19,8 @@ uint16				uiStage;
 A sprite is a picture that moves over another: a character walking across a stage, a pointer, a
 letter of text.  The HCP65 has no sprite hardware.  A program draws its sprites into the frame being
 drawn with [the screen's calls](screen.md), then shows that frame, and the kernel has the copying
-done by a Blitter Board or a Graphics Board when there is one.  This page is how to do it: making the
-pictures, loading them, their palettes, the two ways to draw them, drawing each frame and scaling.
+done by a Blitter Board or a Graphics Board when there is one.  How to do it: making the pictures,
+loading them, their palettes, the two ways to draw them, drawing each frame and scaling.
 `HCP65/Sprites` (`sprites` in the shell) does all of it.
 
 ## Pictures
@@ -39,7 +39,7 @@ choosing a palette and putting each pixel at the nearest colour in it.  `PNGToSF
 PNGToSFT --merge 8 MAKI.SFT MakiStand.png MakiWalk.png
 ```
 
-- All the pictures given share one palette, which is the container's first record, then each
+- All the pictures given share one palette, which is the container's first record; then each
   picture is an image, in the order given.
 - The palette is the pictures' own colours when there are few enough: none is changed.  Otherwise
   it is as many as `--colours` allows, chosen by median cut, with no dithering: dithering a sprite
@@ -118,7 +118,7 @@ free(puiStageSft);
 ```
 
 An image is the program's memory, so it counts against the program's heap and goes when the
-program ends; the kernel keeps only where it is.  There are 64 handles for every program together.
+program ends; the kernel keeps only where it is.  There are 64 handles for all the programs together.
 [Images](screen.md#images) has the rest: what is refused, and why an image whose memory was freed
 draws whatever is there.
 

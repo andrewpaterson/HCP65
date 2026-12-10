@@ -2,8 +2,8 @@
 
 The code the compiler writes calls a routine where the processor can't do an operation in a few
 instructions: on the W65C816 multiplies, divides, shifts of 32 and 64 bits by a count known only
-when the program runs, and counting zeros; on both processors floating point, the 65C64's signed
-divides, and loops that fill, copy, compare or search memory.  This page lists each routine by
+when the program runs, and counting zeros; on both processors floating point and loops that fill,
+copy, compare or search memory; and the 65C64's signed divides.  This page lists each routine by
 the name a listing shows, the operation that calls it, where its arguments and its result are,
 what it may change, and the tables the code reads, so that a listing can be read and assembly can
 call a routine or stand in for one.  The registers and frames named here are those of
@@ -318,7 +318,7 @@ the remainder from B.  Assembly may call one as the compiled code does, in a uni
 ## Floating point
 
 Neither processor has floating point instructions: each operation on a `float` or `double` (or a
-`long double`, which is a `double`) is a call of Libc65's soft float, but a negation, which flips
+`long double`, which is a `double`) is a call of Libc65's soft float, except a negation, which flips
 the sign bit in line.  The routines are C functions with C linkage, declared in Libc65's
 [`Libc65/softfloat.cpp`] (their label is the name with an underscore in front), taking and giving
 a float's bits as an integer: [`uint32_t`] for a `float`, [`uint64_t`] for a `double`.
@@ -365,8 +365,8 @@ compiler doesn't call them.
 
 Each gives the bits a PC's SSE gives: rounded to the nearest, ties to even; subnormals, both zeros,
 infinities and NaNs as [Data Layout](data.md#floating-point) has them; an operation that has no
-value gives the default NaN (`0xFFC00000`, `0xFFF8000000000000`), a NaN operand comes back
-quietened (the first, if both are NaNs), and a conversion to an integer that is out of range, or
+value gives the default NaN (`0xFFC00000`, `0xFFF8000000000000`); a NaN operand comes back
+quietened (the first, if both are NaNs); and a conversion to an integer that is out of range, or
 of a NaN, gives the most negative integer.  `#!case TestCPP816Floats` runs BaseLib's float helpers
 and quaternions on the W65C816 with the soft float in assembly and compares every result with the
 host's, bit for bit.

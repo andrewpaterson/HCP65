@@ -54,7 +54,7 @@ How the two callers set the linker:
 | [`CHCP65Build`] | A module's link relocatable and its entry kept ([`CAsm65Linker::KeepSymbol`]); an executable's entry kept.  Each stubbed name is an error in the Build tab ([`CHCP65Build::CheckMissing`]) unless the configuration asks for stubs, so every missing name is listed at once, not just the first. |
 
 The linker came from the C++ compiler's needs.  Before 2026-10-23 the 65C64 generator joined every unit's text
-itself, with a prefix per unit to keep their labels apart, shared text it had already emitted, and joined the start
+itself, with a prefix per unit to keep their labels apart; shared text it had already emitted; and joined the start
 up on at the end.  I asked for a linker to replace that, in Assembler65Lib, and the generator then wrote one object per
 unit; the W65C816's assemblers wrote the same objects from 2026-10-25.
 

@@ -1,12 +1,11 @@
 # Libc65 Design
 
-[Libc65](../libc65.md) says what the C library has and [W65C816 Runtime](../../hcp65/runtime/w65c816.md) what
-the compiler's runtime routines do.  This page says why they are built the way they are: the soft float and string
-routines in assembly, the maths tables and the runtime's split, the heap, and BaseLib's FAT code in W65C816
-assembly, with what was measured on the way and what was tried and dropped.  The compiler's side is in the sibling
-pages: [W65C816 Back End Design](w65c816.md) (the runtime's calling conventions, `int` and [`size_t`] widths),
-[65C64 Back End Design](65c64.md) and [IR Design](ir.md).  The allocators themselves are BaseLib's
-([Memory](../../libraries/baselib/memory.md)).
+[Libc65](../libc65.md) says what the C library has and [W65C816 Runtime](../../hcp65/runtime/w65c816.md) what the
+compiler's runtime routines do.  Why they are built the way they are, with what was measured on the way and what was
+tried and dropped: the soft float and string routines in assembly; the maths tables and the runtime's split; the heap;
+and BaseLib's FAT code in W65C816 assembly.  The compiler's side is in the sibling pages: [W65C816 Back End
+Design](w65c816.md) (the runtime's calling conventions, `int` and [`size_t`] widths), [65C64 Back End Design](65c64.md)
+and [IR Design](ir.md).  The allocators themselves are BaseLib's ([Memory](../../libraries/baselib/memory.md)).
 
 The maths tables were planned in [`Libc65/MathTbls/MathTables.txt`].  It is finished and folded into this page; it
 is kept as the record [`CppCompilerLib/W65C816.txt`] cites.
@@ -221,9 +220,9 @@ Sixteen were found and fixed, each with a test in TestFat32Bugs that fails on th
   [`CFatVolume::SetTotalFreeClusters`] assigned to itself.
 
 TestFatStress checks random operations against a model on a sparse 65600 cluster drive (`CFatTestDrive`).  The C++ was
-then made faster for the code generator (2026-10-30): directory entry times decoded lazily, sector and cluster
-arithmetic by shifts (Mount refuses sector and cluster sizes that aren't powers of two), the cache's hit loop
-first; it found two more bugs ([`FatDecodeDateTime`] left `tm_isdst` unset, and a long name sequence past 20 wrote
+then made faster for the code generator (2026-10-30): directory entry times decoded lazily; sector and cluster
+arithmetic by shifts (Mount refuses sector and cluster sizes that aren't powers of two); the cache's hit loop
+first.  It found two more bugs ([`FatDecodeDateTime`] left `tm_isdst` unset, and a long name sequence past 20 wrote
 past the name).
 
 **Why assembly (2026-10-31).**  The kernal no longer fitted ROM banks 1 to 3 (194.8KB of 192KB), and
@@ -309,7 +308,6 @@ ambiguous only at the end of a file that fills its last cluster; then the walk s
 - Why the FAT assembly is slower than the compiled C++ (above): profiles were taken (`TEST_PROJECT65_PROFILE`) but
   not analysed, and the assembly has no line table, so its time lands in its callers.  `TEST_PROJECT65_CPP=1` builds
   the C++ to compare.
-- There is no `<float.h>`: code that needs a float's limits defines its own constants.
 - The trig and log tables aren't used: [`Libc65/math.cpp`] computes those functions.  Reading them into RAM at run
   time by a library call was the plan if they were wanted.
 - Lazy loading of code on the W65C816 is a separate project (2026-10-29): a fetch routine for each machine, out of ROM

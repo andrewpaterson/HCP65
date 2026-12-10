@@ -90,7 +90,7 @@ Reading:
 | D7 | Identifier bit 1 (its `MPU1` pin) |
 
 D6 and D7 identify which processor this is when more than one is fitted: Mainboard Full's straps make them 0 for
-MPU0, D6 for MPU1 and D7 for MPU2, and Mainboard Small's 0.
+MPU0, D6 for MPU1 and D7 for MPU2; Mainboard Small's make them 0.
 
 Writing (a 0 bit does nothing):
 

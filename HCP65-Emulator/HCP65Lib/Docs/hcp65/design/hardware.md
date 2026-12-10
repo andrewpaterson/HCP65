@@ -30,7 +30,7 @@ Reading the netlists found mistakes in the schematics, which I corrected there o
 No board had been made then, and these boards' PCBs haven't changed in git since.
 
 Later readings put each board's faults in a file beside its schematic, `<board> Faults.txt` (for example
-`Kicad/Computer/SD Card/SD Card Board/SD Card Board Faults.txt`, first written on 2026-11-05):  what is wrong, what
+`Kicad/Computer/SD Card/SD Card Board/SD Card Board Faults.txt`, first written on 2026-11-05): what is wrong, what
 it does, and the fix.  The emulator follows the boards **as they are meant to work**, not as they are drawn, and a
 header comment says so where the two differ ([`HCP65Lib/HCP65SDCard.h`], [`HCP65Lib/HCP65LCD.h`],
 [`HCP65Lib/HCP65Blitter.h`], [`HCP65Lib/HCP65Graphics.h`], [`HCP65Lib/HCP65Video.h`], [`HCP65Lib/HCP65PS2.h`]).
@@ -66,7 +66,7 @@ is closed), so the kernal's accesses to MPU RAM cost no callback.
 Main memory is the machine's, not the processor's ([`CHCP65MainMemory`], `MultiprocessingPlan.txt` B1): a processor
 alone (the Small Mainboard) has one of its own, and the Full Mainboard's three processors share one
 ([`CHCP65::SetMainMemory`]).  The memory boards are in the first processor's sockets, as only MPU0's have the window
-selects.  It is a table of 256 bank pointers ([`CHCP65MainMemory::Map`]), filled from each memory board's chips
+selects.  Main memory is a table of 256 bank pointers ([`CHCP65MainMemory::Map`]), filled from each memory board's chips
 ([`CHCP65Device::GetMemoryChip`]) at the window the main memory channel gives its socket.  It is mapped again when
 a board is plugged in or the channel is written.  A bank no chip answers reads `$FF` and drops writes; two sockets
 in one window answer in the channel's socket order.  A chip whose writes its board must see (the Video Board's,
@@ -128,7 +128,7 @@ the chunk after the instruction.  Nothing is stepped a cycle at a time.
 ### Main memory contention
 
 There is no arbiter on the main memory bus.  My design (2026-11-05) is that contention shuts main memory off: Mainboard
-Small's Main Memory Full Abort compares the `~Main` lines, Main Memory Small Enable latches
+Small's Main Memory Full Abort compares the `~Main` lines; Main Memory Small Enable latches
 Contention until reset, forces main memory off and raises an NMI.  So a board that masters the bus (the SD Card
 Board's DMA, the Blitter and Graphics Boards' copies) owns it until its transfer ends, and the kernal must keep the
 processor off main memory meanwhile.  The emulator models this: the board says until when
@@ -297,8 +297,8 @@ The board has none of these; they are the emulator's:
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
   on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after my reroute (DRC shorts), reported on 2026-10-31.
 - The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card
-  Board, as listed on 2026-11-05 (the file has their state): Fast CLK undriven, the Read Function counters held in
-  reset, the DAT-zero inverter's polarity, `~Main RD` and `~Main WD` crossed, 5V into the cards; and likely timing
+  Board, as listed on 2026-11-05 (the file has their state): Fast CLK undriven; the Read Function counters held in
+  reset; the DAT-zero inverter's polarity; `~Main RD` and `~Main WD` crossed; 5V into the cards; and likely timing
   problems (nybble pairs not resynchronised to the start bit, extra SD clocks in a write, no high speed mode).
 - SD high speed mode (CMD6), multiple block writes, and card detect.  The kernal's driver and the board run at
   default speed.

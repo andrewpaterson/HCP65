@@ -1,14 +1,13 @@
 # Interrupts
 
 The HCP65's boards tell the processor they have finished with IRQ, and the kernal sends each interrupt to the
-board's driver, so no driver polls a board to learn that a block has arrived or a buffer has room.  This page says
-how the kernal takes and dispatches interrupts, why it is built the way it is, and what isn't done.  The hardware
+board's driver, so no driver polls a board to learn that a block has arrived or a buffer has room.  The hardware
 is in [On-board Registers](../registers.md) and [Interrupts from user
 mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [The Kernal](kernal.md).
 
 The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, when I asked that the SD Card Board's end of
-a block signal by IRQ rather than be polled, and every step of it was built on 2026-11-06.  It is
-folded into this page.
+a block signal by IRQ rather than be polled, and every step of it was built on 2026-11-06.  The plan is folded into
+this page.
 
 ## What the hardware gives
 
@@ -108,8 +107,8 @@ A driver registers through [`CKernalDriver::SetInterrupt`] and overrides [`CKern
 
 **Trusted handlers.**  A trusted handler never touches main memory: no process memory, no heap, no multiply or
 divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  An untrusted one is put off: its board
-is quietened through its Flags register, and [`KernalRunPendingInterrupts`] calls it once the read is over; it
-turns its board's interrupt back on.  Nothing spins in the dispatch while the bus is busy.
+is quietened through its Flags register, and [`KernalRunPendingInterrupts`] calls it once the read is over; the
+handler turns its board's interrupt back on.  Nothing spins in the dispatch while the bus is busy.
 
 **Stray devices.**  A device that interrupts with no handler would hold IRQ low for ever.  A board built on the
 Flags & Interrupt board comes out of reset with Enable clear, so a reset pulse silences it until a driver enables
@@ -168,7 +167,7 @@ The plan's five questions, all settled:
 4. The dispatch is assembly, the handlers C++ (2026-11-05).
 5. The sound board's handler only signals, and the process sleeps until it does, rather than the kernal refilling
    the board from the process's buffer.  It was still open when I asked for the dispatch to be built
-   (2026-11-06: "do 1, 2, 3 and 5"), and was built as the recommendation.
+   (2026-11-06: "do 1, 2, 3 and 5"), and was built as recommended.
 
 And:
 

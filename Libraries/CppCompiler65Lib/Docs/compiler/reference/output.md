@@ -1,10 +1,10 @@
 # Assembly Output
 
-This page says what the assembly the compiler writes for a unit holds, on each processor: the
-sections it puts code and data in and what each is called, the directives it writes, which labels
-are public and which stay in the unit's object, how what several units share is written by each of
-them and merged by the linker, how globals' values and string literals are written, and the
-hand-written assembly that stands in for some C++ functions.  It is what a reader needs to read a
+What the assembly the compiler writes for a unit holds, on each processor: the sections it puts
+code and data in and what each is called; the directives it writes; which labels are public and
+which stay in the unit's object; how what several units share is written by each of them and
+merged by the linker; how globals' values and string literals are written; and the hand-written
+assembly that stands in for some C++ functions.  It is what a reader needs to read a
 listing, and to write assembly that links with compiled C++.
 
 The assembler's syntax is on its own pages: [Assembler](../../65c64/assembler.md) and
@@ -32,7 +32,7 @@ A function starts with its section, its binding and its label.  A function that 
 in registers has two labels: the plain one, for callers that push every argument, and the register
 entry, its label and a suffix ([Calling Conventions](calling.md)).  On the 65C64 the plain label
 loads the arguments into registers and falls into the register entry
-`#!case TestCPP65GeneratorAssembly`:
+(`#!case TestCPP65GeneratorAssembly`):
 
 ```text
 		.section text._Add__Fii
@@ -110,7 +110,7 @@ The options after a section's name:
 | `comdat` | What every unit that uses it writes ([What units share](#what-units-share)) |
 | `associated data.label` | A global's `init` and `fini` entries and exit node, kept only with it (or `bss.label`) |
 | `keep` | `__attribute__((used))` globals; `init` and `fini` with `KeepUnusedObjects`; `R_Exceptions`; start-ups |
-| `resident` | The runtime routines a unit writes but `R_RunExitLists`, and the 65C64's start-up |
+| `resident` | The runtime routines a unit writes except `R_RunExitLists`, and the 65C64's start-up |
 | `at address` | Only in the W65C816's own start-up: its reset vector and stub in bank 0 |
 
 Each is in `#!case TestCPPOutputSectionKinds`, and the start-ups' in
@@ -203,7 +203,7 @@ external linkage ([Basic Concepts](basic.md#linkage-across-units)).
 
 Each overload of a function has a label of its own, so they live side by side in one program:
 `int Take(nullptr_t n, int* p)` is `_Take__FDnPi` and `int Take(void* pv, int* p)` is
-`_Take__FPvPi` `#!case TestCPP816NullPointerLabel`.  A `std::nullptr_t` argument is passed as a
+`_Take__FPvPi` (`#!case TestCPP816NullPointerLabel`).  A `std::nullptr_t` argument is passed as a
 pointer is, and is a null one.
 
 A unit names a routine weakly (`.weak _opDelete`) when its code calls the routine only if the
@@ -296,11 +296,11 @@ values as `.word`, as `int` is 2 bytes there.
 A global made at start-up (a class object with a constructor, or a scalar whose initialiser isn't
 a constant) is zeros in the data, or bss, with an `init` entry associated with it, and if it has a
 destructor an exit node.  The routines run before `main` in the order of the definitions, and the
-destructors after it, so they can't change what `main` returned `#!case TestCPP816Globals`.  For
+destructors after it, so they can't change what `main` returned (`#!case TestCPP816Globals`).  For
 `T gt(4);`, `T` with a `constexpr` constructor and a destructor, there is no `init` entry but a
 `fini` one, and `gt` is written as `.byte`s (`#!case TestCPPOutputGlobalValues`).
 
-A definition is refused when `#!case TestCPP65GeneratorGlobals`:
+A definition is refused (`#!case TestCPP65GeneratorGlobals`) when:
 
 - an array is initialised by something other than a list or, for characters, a string;
 - a string, with its end, has more characters than the array has elements, or a list more
@@ -343,7 +343,7 @@ characters are little-endian and so is its zero: `u"hi"` is `.byte 104, 0, 105, 
 
 A unit writes each string once.  Two literals with the same bytes, in one function, in two, or in
 a global's initialiser, are one string at one address, however long
-`#!case TestCPP816MergedStrings`:
+(`#!case TestCPP816MergedStrings`):
 
 ```text
 		.section rodata.Str0
@@ -369,7 +369,7 @@ Some of the W65C816's code reads a table: a byte's leading or trailing zeros, th
 by a variable count, a byte divided by a constant.  The tables the runtime has (`R816_Clz8`,
 `R816_Ctz8`, in Libc65's runtime) are the runtime's: every 64 bit `__builtin_clzll` and
 `__builtin_ctzll` reads them, however many a program has, rather than each having its own
-`#!case TestCPP816SharedTables`.  The tables the back end makes (`R816_Bits16`, `R816_Bits32`,
+(`#!case TestCPP816SharedTables`).  The tables the back end makes (`R816_Bits16`, `R816_Bits32`,
 `R816_Bits64`, and `R816_UTable` or `R816_STable` and the divisor) are written into each unit
 that reads them, in a `rodata` COMDAT section with a global label, so a program has one of each
 ([`CIRW65C816Runtime::AppendBitsTable`]).  [Runtime Routines](runtime.md) has the routines.
@@ -387,13 +387,13 @@ defined, so the C++ it replaces is left out by `#if`.  BaseLib's FAT units and L
 `softfloat.cpp` (whose assembly also has `math.cpp`'s functions) have one each
 (`#!case TestCPP816AssemblyUnitsFound`).
 
-Libc65's `string.cpp` has no C++ on the W65C816 but [`strstr`]: its functions are
+Libc65's `string.cpp` has no C++ on the W65C816 except [`strstr`]: its functions are
 `stringW65C816.asm`'s (the 32 bit count ones, [`memcpy32`], and the bit array finders) and
 `stringW65C816_16.asm`'s ([`memcpy`] and the others with [`size_t`] counts), always.  On the
 65C64 `string.cpp` and `softfloat.cpp` are empty too, and `string.asm` and `softfloat.asm` are units
 a project lists.  BaseLib's [`MemSwp`] is left out for the W65C816 as well: `stringW65C816.asm`
 has [`MemSwp32`], run for every length from 0 to 40 and 255 to 257, both buffers swapped and the
-bytes after them unchanged `#!case TestCPP816MemSwp`.
+bytes after them unchanged (`#!case TestCPP816MemSwp`).
 
 Assembly that stands in for a C++ function defines what the compiled function would:
 

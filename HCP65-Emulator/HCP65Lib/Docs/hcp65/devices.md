@@ -81,6 +81,7 @@ room for 281 entries.
 
 The kernel finds a board by its manufacturer and device name.  A board is ignored, and left in reset,
 in any of these cases:
+
 - its magic, format or checksum is wrong, or a string isn't terminated;
 - it needs a 128KB socket but is in a 32KB one.
 
@@ -195,7 +196,7 @@ in it.  A driver calls the kernel by name: the kernel's *exports* (`Kernal/Kerna
 the names a driver may use, and a driver that uses any other name isn't loaded.  The kernel then
 runs the driver's constructors and calls its `KernalCreateDriver(index)`, which returns the driver
 (a [`CKernalDriver`]) the kernel starts for the board.  A driver file is loaded once however many
-boards use it: each board gets the next index (the sound board's driver drives up to four, the UART
+boards use it: each board gets the next index (the sound board's driver drives up to four; the UART
 Board's, the VIA Board's, the PS2 Board's and the Coprocessor Board's up to two).  A driver has up to eight units.  The ROM drives up to two SD Card Boards.
 
 On the emulator, the kernel tells the debugger, through a `WDM` instruction that a real W65C816 runs
@@ -247,11 +248,11 @@ controllers:
 and `sprites` (`HCP65/Sprites`) walks Maki across its stage with the first controller.  The emulator
 shows the display under its screen, and drives the controllers from the host's keys: the
 combo boxes to the right of the display pick each controller's key mapping, or that it isn't
-plugged in, and the HCP65 menu's SNES Key Mappings makes or changes a mapping: its name, and a key field for each button over a picture of
-the controller, which lights up each button while its key is held.  The mappings are kept in
-`SNESMappings.xml` beside the emulator (Arrows, WASD and Numpad without it).  A controller's keys are
-typed on the keyboard too, so a program reading the controller sees them on the console's input as
-well.
+plugged in.  The HCP65 menu's SNES Key Mappings makes or changes a mapping: its name, and a key field
+for each button over a picture of the controller, which lights up each button while its key is held.
+The mappings are kept in `SNESMappings.xml` beside the emulator (Arrows, WASD and Numpad without it).
+A controller's keys are typed on the keyboard too, so a program reading the controller sees them on
+the console's input as well.
 `Machines/LCD.xml` has the board, with the arrow keys on the first controller.
 
 ### The Coprocessor Board
@@ -267,7 +268,7 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
 - [`KernalDeviceControl`] with [`COPROCESSOR_BOARD_RESET`] stops it and holds it in reset, ready to be
   loaded; [`COPROCESSOR_BOARD_RUN`] gives it its memory back and lets it go, from its reset vector the
   first time and from where it stopped after that; [`COPROCESSOR_BOARD_STOP`] stops its clock so its
-  memory can be read and written; [`COPROCESSOR_BOARD_STATE`] says whether it is running, reset, and
+  memory can be read and written; [`COPROCESSOR_BOARD_STATE`] says whether it is running or reset, and
   whether it has touched (below).
 - [`COPROCESSOR_BOARD_MAP`] maps a stopped coprocessor's 1MB into the program, so it reads and writes
   that memory in place, with no copy: the result is the program address of the coprocessor's address
@@ -295,10 +296,10 @@ but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocess
 data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
 end to `$0E:FFFF`, or to `$0A:FFFF` when the maths tables are in banks `$0B` to `$0E`.
 
-A program stays loaded between jobs.  Its job block is the global `CoprocJob`, whose address the
-header gives, a struct in a header the program and its host both include.  It starts with a
-[`SCoprocJobHeader`]: the program's ID, the block's layout version and its size, which the host checks
-against its own copy of the header, then the command, the status and an error.  The program's `main`
+A program stays loaded between jobs.  Its job block is the global `CoprocJob`, a struct in a
+header the program and its host both include; the program's header gives its address.  It starts with a
+[`SCoprocJobHeader`]: the program's ID, the block's layout version and its size (which the host checks
+against its own copy of the header); then the command, the status and an error.  The program's `main`
 loops: `CoprocWaitForJob` waits for a job the host has made busy ([`COPROCESSOR_JOB_BUSY`]) and
 returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSOR_JOB_DONE`] or
 [`COPROCESSOR_JOB_FAILED`] with an error and touches `$0F:FFFF`.  The program that uses it:
@@ -327,8 +328,8 @@ does all of this with two coprocessors and a resident matrix multiply.
 [Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
 [`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
 says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
-struct's [`offsetof`]), calls [`CCoprocessor::Start`] with the command, [`CCoprocessor::Finish`] (which
-waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]) and reads the
+struct's [`offsetof`]); calls [`CCoprocessor::Start`] with the command, then [`CCoprocessor::Finish`] (which
+waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]); and reads the
 results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  A pointer in the job block is
 declared [`TCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
 address, four bytes on both sides, which the host reads through with
@@ -392,7 +393,7 @@ numbers), and the top window's addresses decode fastest on the Video Board.  The
 as programs' heaps, once the rest is used up, and reaches it through a copier that runs in user mode
 ([Low banks](memory.md#low-banks)).  So a Video Board and three memory boards make 10MB of main
 memory the kernel reaches, and 2MB more for programs' heaps.  No more than four boards
-with windows are expected.  Of the banks they make, from `$200000` up, it keeps four for the
+with windows are expected.  Of the banks they make, from `$200000` up, the kernel keeps four for the
 [maths tables](runtime/w65c816.md#the-maths-tables), and its main memory heap (what the SD Card
 Board's DMA must reach, and where a driver keeps what is too big for MPU RAM: the Video Board's
 driver's font) takes banks from the top of main memory down as it needs them, while processes are

@@ -120,7 +120,7 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
 ([`KernalSatellite`]); after the satellites are up MPU0 checks it all and says what it found in the status's
 `uiMessages` ([`KERNAL_MESSAGES_PONG`]).  Decisions:
 
-- A message is 16 bytes, a type, the sender, a tag and 12 bytes of data; a queue holds 16.  A full queue is the
+- A message is 16 bytes: a type, the sender, a tag and 12 bytes of data; a queue holds 16.  A full queue is the
   sender's to deal with ([`KernalSendMessage`] returns false).
 - The request is a level the satellite raises, so MPU0 can't lower it.  The satellite counts its raises in main
   memory and MPU0 notes the count it has seen before it answers with an NMI; the satellite's NMI handler lowers the
@@ -132,7 +132,7 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   clock, and a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's
   blocks and the Blitter and Graphics Boards' copies meet only MPU0, which keeps off main memory meanwhile as on the
   Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
-  every processor; the user corrected it, and the emulator's model with it.)
+  every processor; I corrected it, and the emulator's model with it.)
 - MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
   satellites write main memory without stopping, which would latch Contention if a DMA met them.
 
@@ -143,7 +143,7 @@ $F1 for MPU2), with the caller's page copied in.  So the copies to and from the 
 and the drivers work unchanged.  Decisions:
 
 - Only the file calls are forwarded so far, the ones that never sleep: MPU0 runs them on the file stack wherever it
-  serves the satellites, while its scheduler waits and when an interrupt or a tick comes from user mode
+  serves the satellites: while its scheduler waits, and when an interrupt or a tick comes from user mode
   ([`KernalServeMessages`]), saving and putting back the running process's call.  A call that sleeps (a board's,
   C7) will need a context of its own for each satellite.
 - The scheduler reaches the serving through a pointer KernalLate sets ([`gfKernalServeMessages`]): called directly,
@@ -189,8 +189,8 @@ on the new stack that [`KernalSwitch`] pulls as if the process had switched away
 [`KernalProcessEntry`] and [`KernalProcessMain`], which calls [`KernalEnterUser`]: that saves the stack pointer in
 [`gsKernalCall`] and `RTI`s into the process.  The exit call, a changed canary or an end asked for makes a `COP`
 return from [`KernalEnterUser`] instead of to the process; [`KernalProcessEnded`] then gives back what it had
-([`KernalFreeProcessResources`]: the screen, handles, files, boards and banks), its gates, and the console, leaves
-its result for its parent's [`KernalWaitForProcess`], and switches away for good.  [`KernalRunExecutable`] (the
+([`KernalFreeProcessResources`]: the screen, handles, files, boards and banks), its gates and the console; leaves
+its result for its parent's [`KernalWaitForProcess`]; and switches away for good.  [`KernalRunExecutable`] (the
 execute call, and the start up program) is a create and a wait.  A process starts with `P = $30`: 8 bit registers
 and interrupts on.
 
@@ -209,8 +209,8 @@ call sleeps:
   runs next.
 
 Each process keeps its own call state ([`SKernalCallState`]: [`gsKernalCall`], its arguments, its canaries, the copy
-flag), saved and put back with the process ID register at each switch ([`KernalSwitchTo`]).  The copier's ID never
-preempts.
+flag), saved and put back with the process ID register at each switch ([`KernalSwitchTo`]).  The copier is never
+preempted.
 
 A board's driver is entered by one process at a time: device calls take its gate ([`KernalTakeGates`]), and a
 second caller sleeps until the first leaves, so a call that sleeps part way through a driver is safe.  The console
@@ -398,7 +398,7 @@ the console does, and a program that sets a mode has the picture until it sets t
 Video Board driver's; a blit's runs are copies in main memory ([`KernalMainCopy`]), which a Blitter Board makes
 when the copy is long enough to be worth writing its registers and the processor makes otherwise.
 
-**Images.**  The Graphics Board stretches a sprite by indexing a row with its offsets, which SFT's runs aren't, so
+**Images.**  The Graphics Board stretches a sprite by indexing a row with its offsets, which SFT's runs can't be, so
 a program unpacks an SFT once into a flat image in its own heap ([`SFTImageMake`]) and gives the kernal a handle to
 it.  The image's memory stays the program's and goes when it ends; the kernal keeps only the handle.  The images
 are a table of 64 in MPU RAM ([`gasKernalScreenImages`], [`SKernalImage`]), because the drivers read it while a

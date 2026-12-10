@@ -40,7 +40,7 @@ A shift of 0 clears c and v.
 - In the register forms R1 and R2 are any of A, B, S, V, W, X and Y.
 - With memory, R is A, B, S or V.
 - A single register address takes only V, X or Y as its register.  In the two register modes RA1
-  is A, B, S or V, and RA2 is X or Y, and there's no form with an amount.
+  is A, B, S or V, and RA2 is X or Y; and there's no form with an amount.
 
 ```asm
 	shl A, 1

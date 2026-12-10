@@ -9,7 +9,7 @@ result is in A.  V (the frame pointer), S and the pseudo registers `[$80]` to `[
 a call; A, B, X, Y, W and `[$00]` to `[$7F]` may change.
 
 [Calling Conventions](../compiler/reference/calling.md) has the whole of it, for the 65C64 and the
-W65C816 side by side: the registers and pseudo registers, register and stack arguments and a
-function's two entries, variadic calls, objects passed and returned by value, results, calls
-through pointers and frames.  How C++ names become labels is on
+W65C816 side by side: the registers and pseudo registers; register and stack arguments and a
+function's two entries; variadic calls; objects passed and returned by value; results; calls
+through pointers; and frames.  How C++ names become labels is on
 [Names](../compiler/reference/names.md).

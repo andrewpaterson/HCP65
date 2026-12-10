@@ -12,10 +12,10 @@ Each step reads [W] and then [V] (not for `vcpy` and `vnot`), computes D = [V] o
 or ![W]), and writes D to [V] (not for `vtst` and `vcmp`).  It then moves V and W on by one
 element and subtracts 1 from A.
 
-Like the [block instructions](block.md), it repeats on its own until A goes negative (v is set),
-so A + 1 elements are done, or until an allowed stop condition holds.  It can be interrupted
-between steps.  A step takes the opcode cycle plus a cycle per word of [W] and [V] read and of
-[V] written.
+Like the [block instructions](block.md), the instruction repeats on its own until A goes negative
+(v is set), so A + 1 elements are done, or until an allowed stop condition holds.  It can be
+interrupted between steps.  A step takes the opcode cycle plus a cycle per word of [W] and [V] read
+and of [V] written.
 
 | Flag | Meaning |
 |---|---|

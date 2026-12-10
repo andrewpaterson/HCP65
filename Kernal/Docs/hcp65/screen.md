@@ -67,7 +67,7 @@ them.  Every record starts with the same four bytes: the magic number `SF`, the 
   pixels, which follow; `$80` + *n* - 1 skips *n* pixels across (up to 64); `$C0` + *n* - 1 moves
   *n* rows down (up to 32); `$E0` + *n* - 1 is a mixed run of *n* pixels (up to 32), which follow,
   of which those that are 0 aren't drawn; 0 ends the image.  What isn't drawn stays as it was, so
-  they are sprites, pointers and glyphs.  A mixed run is a run with short gaps in it, which a
+  they are for sprites, pointers and glyphs.  A mixed run is a run with short gaps in it, which a
   blitter draws as one copy that leaves a colour out; the console's font has one for each row of a
   glyph.
 - **Palettes** are a first index and a count of colours (1 to 256, none past index 255), a hash,
@@ -117,8 +117,8 @@ pixels inside the clip rectangle.  With a Blitter Board in the computer (its dri
 `\OS\Drivers\BLITTER.DRV`) the longer copies are the board's: it copies a byte in two processor
 cycles, and leaves a mixed run's transparent pixels out itself, but its registers take time to
 write, so the processor makes the copies under 15 pixels (9 of a mixed run).  Without a board the
-processor makes them all, and what is drawn is the same.  Then a transparent image that is all on
-the picture and in one bank of the program's memory, and spans, are drawn by the driver's
+processor makes them all, and what is drawn is the same.  Without a board a transparent image that
+is all on the picture and in one bank of the program's memory, and spans, are drawn by the driver's
 assembly (`VideoBoardBlit.asm`), a run or a row of 8 pixels or more with one `MVN`.
 
 The console's text uses the board the same way: the processor draws a glyph's runs, which are

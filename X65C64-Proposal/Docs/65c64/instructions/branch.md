@@ -84,6 +84,6 @@ Loop:
 ## Encoding
 
 The branches are instruction code 12: `bras`, `brac`, `brasa` and `braso` are extend 0 with an
-embedded offset and extend 1 with an immediate, and `brae` and `brane` are extend 2.  See [Opcode
+embedded offset and extend 1 with an immediate; `brae` and `brane` are extend 2.  See [Opcode
 Encoding](../opcode-encoding.md) for the bits, and [Sizes and Timing](../timing.md) for the words
 and cycles.

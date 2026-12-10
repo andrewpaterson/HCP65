@@ -1,8 +1,8 @@
 # The Emulator
 
-[HCP65 Emulator](../emulator.md) is the user page.  This page says how the emulator program is put together: the
-window, the thread the HCP65 runs on, sound, the reference build, the debugger's end of the connection, and the
-test suite that builds what it boots.  How the boards themselves are modelled is on [The Hardware](hardware.md).
+[HCP65 Emulator](../emulator.md) is the user page.  How the emulator program is put together: the window, the
+thread the HCP65 runs on, sound, the reference build, the debugger's end of the connection, and the test suite that
+builds what it boots.  How the boards themselves are modelled is on [The Hardware](hardware.md).
 
 ## What it is built from
 
@@ -28,8 +28,8 @@ window.  Each platform has a small `main` that makes the native factories and ca
 [`HCP65Emulator/HCP65EmulatorRef.cpp`] (the reference screen, no sound).
 
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
-description; `Machines/SmallMainboard.xml` without it, and `Machines/Large.xml`, with a Video Board and three Memory
-Boards, for a program that needs the memory, and `Machines/Coprocessor.xml`, with a Coprocessor Board of two
+description; `Machines/SmallMainboard.xml` without it; `Machines/Large.xml`, with a Video Board and three Memory
+Boards, for a program that needs the memory; and `Machines/Coprocessor.xml`, with a Coprocessor Board of two
 coprocessors, for a coprocessor program and its host), `--card` (an image for the first SD Card Board's socket 0),
 `--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  The windows are drawn
 with Vulkan and presented through a swapchain ([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11
@@ -39,7 +39,7 @@ copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets
 
 `--exit-when-done` is for a run nobody watches, the IDE's Start Without Debugging and a test suite run from a run
 configuration.  The debug port knows when the last process has ended ([`CHCP65DebugPort::HasFinished`]: one ran,
-and none is left), with the exit code of the last to end, the start up program's.  The runner then goes on 100 ms of
+and none is left), with the exit code of the last to end, the start up program's.  The runner then goes on for 100 ms of
 the HCP65's time, so the UART can send what the program printed, and stops; the emulator closes with that exit code.
 It closes too if the processor stops (the kernal stops when a start up fails), with exit code 1.  The kernal itself
 never ends: after the start up program it waits for interrupts, so the clock is no sign.
@@ -172,16 +172,16 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are Boot, UART, VIA, PS2, Shell, Console, Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large,
-Print and Profile (print.exe profiled in its process over the debug protocol, its calls checked against the ones the
-program makes);
-`TEST_HCP65_KERNAL_ONLY=<name>` runs one of them.  What they write to `Output` is what the emulator boots
-(`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the suite is run before
-either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of the test folder
-needs that folder linked at the same place relative to it, as it needs the program folders, `Libraries` and
-CommonLibraries.  The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their
-own, `TestHCP65KernalUART.cpp` and the others, which TestHCP65Kernal runs once it has built the kernal and the boot
-loader they boot.
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Shell, Console,
+Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask, Full, Files, LowBanks, LowBoards,
+LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
+against the ones the program makes); `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.  What they write to `Output` is
+what the emulator boots (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the
+suite is run before either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of
+the test folder needs that folder linked at the same place relative to it, as it needs the program folders, `Libraries`
+and CommonLibraries.  The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their own,
+`TestHCP65KernalUART.cpp` and the others, which TestHCP65Kernal runs once it has built the kernal and the boot loader
+they boot.
 
 The kernal tests run the HCP65 at 4GHz ([`TEST_HCP65_CLOCK_RATE`] in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the
@@ -201,7 +201,7 @@ calls.
   loaded at run time on Linux (my choices, 2026-10-31).
 - The HCP65 runs on a thread of its own, so it keeps running under modal dialogs; the mixer plays on its own thread
   for the same reason.
-- `HCP65EmulatorRef` for the IDE's checks, as `HCP65IDERef` is the IDE.
+- `HCP65EmulatorRef` for the IDE's checks, as `HCP65IDERef` is for the IDE.
 - TestHCP65Lib builds the ROM and the cards the emulator boots; the emulator keeps no copy of them (a stale kernal
   ROM in `HCP65Emulator/Input` was deleted on 2026-11-22).
 
