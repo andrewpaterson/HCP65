@@ -607,4 +607,4 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   much of the picture (2026-12-03); the loader doesn't do it.
 - On Mainboard Full the console's keyboard is one of MPU0's boards.  A keyboard in MPU1's or MPU2's socket is a board
   its programs open, not the console's: the console's wait for a key holds its board's gate while it sleeps, which a
-  forwarded board's wait can't do (`MultiprocessingPlan.txt` Q28, deferred 2026-12-10).
+  forwarded board's wait can't do (`MultiprocessingPlan.txt` Q28: left so, the user's ruling, 2026-12-10).
