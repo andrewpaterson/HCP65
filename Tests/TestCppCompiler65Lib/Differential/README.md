@@ -14,6 +14,7 @@ choice was made, is `Libraries/CppCompilerLib/DifferentialTestingPlan.txt`; find
 | `findings.py` | Source | From triaged failures to `DifferentialFindings.txt`'s entries and `Differential.txt`'s cases. |
 | `known.txt` | Source | Refusals the compiler's pages already list as not supported, which triage counts against their item. |
 | `patterns.txt` | Source | Refusals already a finding, by their first error, written by `findings.py mark -pattern`. |
+| `int16_limits.h` | Source | `<limits.h>` with a 16 bit int's limits, for `reduce.py`'s native build that Csmith's `safe_math.h` takes the W65C816's branches in. |
 | `platform_generic.h` | Source | Ours, in place of Csmith's: prints the checksum the same way under g++, avr-gcc and Libc65. |
 
 ## What it needs

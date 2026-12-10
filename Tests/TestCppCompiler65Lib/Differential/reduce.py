@@ -14,7 +14,8 @@
 #   anything else (differs, unfinished, stopped, bad stores, no checksum, crashed, timeout): it is valid as above;
 #     gcc or g++ -m32 at -O0 and -O2, and clang -m32, build it with no warning of the kinds that hide undefined
 #     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
-#     uint32_t printed by %X), and the runtime's checksum printing is as it was; and this compiler's outcome is the same (for differs, a
+#     uint32_t printed by %X), and the runtime's checksum printing is as it was; on the W65C816, built natively with a
+#     16 bit INT_MAX (int16_limits.h) it prints the same checksum; and this compiler's outcome is the same (for differs, a
 #     checksum other than the native one).  Last, as they are slowest: built with UBSan and ASan it runs clean to
 #     the same checksum.  Reducers make undefined behaviour from defined programs, hence two compilers and both
 #     sanitizers.
@@ -113,6 +114,11 @@ def Test(szConfig, szFile):
 	if szOutcome != d['kind']:
 		return 'the target\'s outcome is ' + szOutcome
 
+	if d['target'] == 'W65C816':
+		#The W65C816's int is 16 bits: a program whose safe_math branches for that alone print its checksum differs for
+		#the width, not the compiler (int16_limits.h).
+		if Native(aszCompiler, szFile, 'n16', ['-O0', '-w', '-include', os.path.join(HERE, 'int16_limits.h')]) != szReference:
+			return 'a 16 bit INT_MAX changes the checksum'
 	for szCheck, aszC, aszOptions in (('-O2 with warnings', aszCompiler, ['-O2'] + GCC_WARNINGS), ('clang with warnings', aszClang, ['-O1'] + CLANG_WARNINGS),
 									  ('UBSan and ASan', aszCompiler, ['-O0', '-w', '-fsanitize=undefined,address', '-fno-sanitize-recover=all'])):
 		if Native(aszC, szFile, 'n1', aszOptions) != szReference:
