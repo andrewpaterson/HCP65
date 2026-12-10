@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors), C12 (the console on MPU0, a program on any processor can have it; Q28: a satellite's keyboard deferred); Part D (MPU1 and MPU2 in the debugger and the IDE; a step stays in its process)
-Next: step 13 of the Order (the rest of Part E, then the plan finished)
+Status: finished 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors), C12 (the console on MPU0, a program on any processor can have it; Q28: a satellite's keyboard deferred); Part D (MPU1 and MPU2 in the debugger and the IDE; a step stays in its process); Part E (the documents).  Every part is built; Q28 (a keyboard in a satellite's socket) was deferred.
+Next: nothing; the plan is the record.  Q28's (b), if the user wants it, would be a plan of its own
 Waiting on the user: Q28 (carried on with my recommendation)
 
 Multitasking and the Full Mainboard - plan
@@ -644,11 +644,20 @@ Part E: documents
 -----------------
 
 E1  Kernal/Docs: the scheduler, the processes, the start and shared memory calls, the multiprocessor design (a design
-    page).  HCP65Lib/Docs: the Full Mainboard, the Processor Full/Small Devices.  Shell/Docs: &, jobs, fg, bg.
+    page).  HCP65Lib/Docs: the Full Mainboard, the Processor Full/Small Devices.  Shell/Docs: &, jobs, fg, kill (no
+    bg: a program started with & already runs in the background, and nothing stops one, so bg would have nothing to do).
     HCP65Emulator/Docs: choosing the mainboard, the exact mode.
     Built 2026-12-10, Part A's share: Kernal/Docs had the scheduler, the processes and the program calls
     (design/kernal.md, kernel-calls.md) and Shell/Docs' console.md the jobs since A was built; shared memory added
     (memory.md's Shared memory, kernel-calls.md's Memory table, design/kernal.md's Shared memory and Decisions).
+    The rest built with each part, checked 2026-12-10: Kernal/Docs' design/kernal.md has the multiprocessor design
+    (On Mainboard Full: the two roles, the satellites' start, messages, forwarded calls, boards, banks, placement, the
+    console on MPU0) and its Not done has Q28; kernel-calls.md the calls by processor; Boot/Docs' boot.md the
+    satellites' boot.
+    HCP65Lib/Docs' design/hardware.md has Mainboard Full, the Processor Full and Small Devices and the processors run
+    together.  Shell/Docs' console.md has &, jobs, fg and kill.  HCP65Emulator/Docs: emulator.md (choosing Mainboard
+    Full, the exact mode, the debugger's MPUs) and design/emulator.md (the machine, its dialog, its debugging); the
+    IDE's debugging.md has Debugging on Mainboard Full.
 
 
 Order
@@ -674,7 +683,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 10 C11: shared memory across processors (built 2026-12-10).
 11 C12: the console on MPU0 (built 2026-12-10, but for a keyboard in a satellite's socket, Q28).
 12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session) (built 2026-12-10).
-13 The rest of Part E, then the plan finished.
+13 The rest of Part E, then the plan finished (built 2026-12-10).
 
 First milestones: two programs counting side by side on the Small Mainboard; then the same program on all three
 processors of the Full Mainboard, one started on each.
