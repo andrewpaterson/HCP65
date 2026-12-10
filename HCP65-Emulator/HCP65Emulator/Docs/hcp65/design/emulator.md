@@ -132,7 +132,10 @@ emulator's sources are a library that both mains link.
   and a third watch space, physical main memory, where a process's user address (by its remap page) and kernel
   mode's main memory are aliased ([`CHCP65DebugTarget::GetWatchAlias`]), so the kernal, its copier, a device's DMA
   or another process writing a program's memory stops too (`LowBanksPlan.txt`, decided 2026-12-04; the server fills
-  the aliases again when the kernal gives a bank or starts or ends a process); instructions decoded by what the assembler knows
+  the aliases again when the kernal gives a bank or starts or ends a process).  Each coprocessor is a processor with a
+  space of its own after them, its watches its [`CFastW65C816`]'s, and its addresses aliased in physical memory where
+  its board's window puts its 1MB, so the host writing a coprocessor's memory stops there too (the server fills the
+  aliases again when a board's window moves; `Kernal/CoprocessorDebugPlan.txt` D1); instructions decoded by what the assembler knows
   ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a device address reads `$FF`
   and a write stops at it.  User mode's memory is read through the remap table of the process the processor board
   names, so a stop in a kernal call can read its caller's stack.

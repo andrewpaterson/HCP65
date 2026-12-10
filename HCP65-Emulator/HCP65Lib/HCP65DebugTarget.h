@@ -32,7 +32,10 @@
 //mirrors not folded.  The physical watch space comes after them.  A run stops at any coprocessor's breakpoint
 //(CHCP65CoprocessorBoard::IsHit); stepping a coprocessor runs the computer a CPU instruction at a time until it has run
 //one of its own (CHCP65CoprocessorBoard::SetStepping), or HCP65_DEBUG_COPROCESSOR_STEPS of them if it doesn't run.
-//Data breakpoints and profiling are the main processor's only.  What each runs is what COPROC.DRV told the debug port
+//A coprocessor's space watches with its CFastW65C816's watches, and an address there is watched in physical memory
+//too, where the board's window puts it on the main bus (GetWatchAlias), so the host writing the coprocessor's memory
+//stops there too (Kernal/CoprocessorDebugPlan.txt D1).  A run stops after a coprocessor's watched access as at its
+//breakpoint.  Profiling is the main processor's only.  What each runs is what COPROC.DRV told the debug port
 //(CHCP65DebugPort::TakeCoprocessorEvent).
 class CHCP65DebugTarget : public CDebugTarget
 {
@@ -42,6 +45,7 @@ protected:
 	size					muiChosen;		//The processor chosen: 0 the CPU, otherwise a coprocessor.
 	char					mszTitle[DEBUG_PROCESSOR_NAME_SIZE];
 	char					mszSpaceName[DEBUG_SPACE_NAME_SIZE];
+	int						maiBoardWindows[HCP65_NUM_DEVICE_SLOTS];	//Each coprocessor board's window when the aliases were last given, -1 for none.
 
 public:
 	void			Init(CHCP65* pcHCP65);
@@ -107,7 +111,8 @@ public:
 	bool			TakeProgramEvent(SDebugProcessorProgram* psDest) override;
 	bool			FindSlotProcessor(uint8 uiSlot, uint8 uiUnit, size* puiProcessor) const;
 	size			NumCoprocessors(void) const;
-	bool			FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit) const;
+	bool			FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit, int* piSlot = NULL) const;
+	bool			FindCoprocessorWindow(size uiProcessor, uint32* puiBase) const;
 	size			GetPhysicalSpace(void) const;
 
 	size			PeekMemory(uint32 uiAddress, void* pvDest, size uiSize) override;
@@ -119,6 +124,8 @@ protected:
 	CFastW65C816*	GetChosenMPU(void) const;
 	void			ClearHits(void);
 	bool			FindHit(size* puiProcessor) const;
+	int				FindBoardWindow(int iSlot) const;
+	bool			TakeWindowsChanged(void);
 	void			MakeTitle(size uiProcessor, char* szDest, size uiSize) const;
 	size			PeekCoprocessor(size uiProcessor, uint32 uiAddress, void* pvDest, size uiSize);
 	size			PokeCoprocessor(size uiProcessor, uint32 uiAddress, void* pvSource, size uiSize);

@@ -9,10 +9,16 @@
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugTarget::Init(CHCP65* pcHCP65)
 {
+	int		i;
+
 	mpcHCP65 = pcHCP65;
 	muiChosen = DEBUG_PROCESSOR_MAIN;
 	mszTitle[0] = '\0';
 	mszSpaceName[0] = '\0';
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		maiBoardWindows[i] = -1;
+	}
 }
 
 
@@ -331,17 +337,28 @@ CBreakpoints* CHCP65DebugTarget::GetSpaceBreakpoints(size uiSpace)
 //////////////////////////////////////////////////////////////////////////
 CDataWatches* CHCP65DebugTarget::GetSpaceWatches(size uiSpace)
 {
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+
 	if (uiSpace == GetPhysicalSpace())
 	{
 		return mpcHCP65->GetPhysicalDataWatches();
 	}
-	return (uiSpace < 2) ? mpcHCP65->GetModeDataWatches(uiSpace == 0) : NULL;
+	if (uiSpace < 2)
+	{
+		return mpcHCP65->GetModeDataWatches(uiSpace == 0);
+	}
+	if (FindCoprocessor(uiSpace - 1, &pcBoard, &iUnit))
+	{
+		return pcBoard->GetMPU(iUnit)->GetWatches();
+	}
+	return NULL;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The two modes' and physical memory's.
+// The two modes', each coprocessor's and physical memory's.
 //
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::NumWatchSpaces(void) const
@@ -364,12 +381,99 @@ const SDataWatchHit* CHCP65DebugTarget::GetOtherWatchHit(size* puiSpace) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal gave a bank, or started or ended a process.
+// The kernal gave a bank, or started or ended a process, or a coprocessor
+// board's window moved.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::TakeWatchAliasesChanged(void)
 {
-	return mpcHCP65->TakeRemapChanged();
+	bool	bRemap;
+	bool	bWindows;
+
+	bRemap = mpcHCP65->TakeRemapChanged();
+	bWindows = TakeWindowsChanged();
+	return bRemap || bWindows;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a coprocessor board's window has moved since this last asked
+// (the kernel gives each board its window as it starts).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::TakeWindowsChanged(void)
+{
+	CHCP65Device*	pcDevice;
+	int				iWindow;
+	int				i;
+	bool			bChanged;
+
+	bChanged = false;
+	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	{
+		pcDevice = mpcHCP65->GetDevice(i);
+		iWindow = (pcDevice && pcDevice->AsCoprocessorBoard()) ? FindBoardWindow(i) : -1;
+		if (iWindow != maiBoardWindows[i])
+		{
+			maiBoardWindows[i] = iWindow;
+			bChanged = true;
+		}
+	}
+	return bChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The window of the board in slot iSlot: the memory channel's socket that
+// slot is in, -1 if none.
+//
+//////////////////////////////////////////////////////////////////////////
+int CHCP65DebugTarget::FindBoardWindow(int iSlot) const
+{
+	CHCP65MemoryChannel*	pcChannel;
+	int						iSocket;
+
+	pcChannel = mpcHCP65->GetMemoryChannel();
+	for (iSocket = 0; pcChannel && (iSocket < HCP65_MEMORY_NUM_SOCKETS); iSocket++)
+	{
+		if (pcChannel->GetSocketSlot(iSocket) == iSlot)
+		{
+			return pcChannel->GetSocketWindow(iSocket);
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where coprocessor uiProcessor's address 0 is in physical main memory
+// while the main bus has its memory: its board's window, chip A for
+// coprocessors 0 and 1 and B for 2 and 3, a 1MB each
+// (CHCP65CoprocessorBoard::GetMemoryChipBank).  False if the board has no
+// window.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::FindCoprocessorWindow(size uiProcessor, uint32* puiBase) const
+{
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	int						iSlot;
+	int						iWindow;
+
+	if (!FindCoprocessor(uiProcessor, &pcBoard, &iUnit, &iSlot))
+	{
+		return false;
+	}
+	iWindow = FindBoardWindow(iSlot);
+	if (iWindow < 0)
+	{
+		return false;
+	}
+	*puiBase = (uint32)iWindow * HCP65_MEMORY_WINDOW_SIZE + (uint32)(iUnit / 2) * HCP65_MEMORY_CHIP_SIZE + (uint32)(iUnit % 2) * HCP65_COPROCESSOR_MEMORY_SIZE;
+	return true;
 }
 
 
@@ -379,17 +483,29 @@ bool CHCP65DebugTarget::TakeWatchAliasesChanged(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugTarget::WatchesChanged(void)
 {
+	CHCP65CoprocessorBoard*	pcBoard;
+	int						iUnit;
+	size					i;
+
 	mpcHCP65->GetMPU()->WatchesChanged();
+	for (i = 1; i < NumProcessors(); i++)
+	{
+		if (FindCoprocessor(i, &pcBoard, &iUnit))
+		{
+			pcBoard->GetMPU(iUnit)->WatchesChanged();
+		}
+	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The chosen processor's: the CPU's, or a coprocessor's.
 //
 //////////////////////////////////////////////////////////////////////////
 const SDataWatchHit* CHCP65DebugTarget::GetWatchHit(void) const
 {
-	return mpcHCP65->GetMPU()->GetWatchHit();
+	return GetChosenMPU()->GetWatchHit();
 }
 
 
@@ -399,12 +515,26 @@ const SDataWatchHit* CHCP65DebugTarget::GetWatchHit(void) const
 // is now (the kernal, its copier or a device's DMA writing a buffer it was
 // given): physical memory watches that too.  Not for every process
 // (DEBUG_PROCESS_ANY): each sees different memory there.  Kernel mode's
-// main memory, from $200000, is at its physical address.
+// main memory, from $200000, is at its physical address.  A coprocessor's
+// address is in its board's window (FindCoprocessorWindow), where the
+// host reads and writes its memory, the 1MB it sees every 16 banks folded.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::GetWatchAlias(size uiSpace, uint32 uiProcess, uint32 uiAddress, size* puiAliasSpace, uint32* puiAlias)
 {
+	uint32	uiBase;
+
 	uiAddress &= 0xFFFFFF;
+	if ((uiSpace >= 2) && (uiSpace < NumBreakpointSpaces()))
+	{
+		if (!FindCoprocessorWindow(uiSpace - 1, &uiBase))
+		{
+			return false;
+		}
+		*puiAliasSpace = GetPhysicalSpace();
+		*puiAlias = uiBase + (uiAddress % HCP65_COPROCESSOR_MEMORY_SIZE);
+		return true;
+	}
 	if (uiSpace == 0)
 	{
 		if (uiAddress < 0x200000)
@@ -678,10 +808,10 @@ size CHCP65DebugTarget::NumCoprocessors(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // Processor uiProcessor's board and unit (its coprocessor's index on the
-// board).  False for the CPU or one there isn't.
+// board), and the board's slot.  False for the CPU or one there isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65DebugTarget::FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit) const
+bool CHCP65DebugTarget::FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard** ppcBoard, int* piUnit, int* piSlot) const
 {
 	CHCP65Device*			pcDevice;
 	CHCP65CoprocessorBoard*	pcBoard;
@@ -703,6 +833,10 @@ bool CHCP65DebugTarget::FindCoprocessor(size uiProcessor, CHCP65CoprocessorBoard
 			{
 				*ppcBoard = pcBoard;
 				*piUnit = (int)(uiProcessor - uiFirst);
+				if (piSlot)
+				{
+					*piSlot = i;
+				}
 				return true;
 			}
 			uiFirst += (size)pcBoard->NumFitted();
@@ -829,7 +963,8 @@ size CHCP65DebugTarget::GetStoppedProcessor(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first coprocessor that stopped at a breakpoint since ClearHits.
+// The first coprocessor that stopped at a breakpoint, or after a watched
+// access, since ClearHits.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::FindHit(size* puiProcessor) const

@@ -1,5 +1,5 @@
-Status: not started 2026-12-10 — planned with the user, Q1-Q5 answered; D (data breakpoints) then P (profiling)
-Next: D1
+Status: in progress 2026-12-10 — D1-D2 built (the emulator watches a coprocessor's memory, and its window's alias)
+Next: D3
 
 Coprocessor data breakpoints and profiling - plan
 =================================================

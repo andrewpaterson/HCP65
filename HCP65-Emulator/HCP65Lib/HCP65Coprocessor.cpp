@@ -447,7 +447,7 @@ void CHCP65CoprocessorBoard::RunCoprocessor(SHCP65Coprocessor* psCoprocessor)
 		pcMPU->Run((size)(psCoprocessor->iOwed / 4 + 1));
 		uiRun = pcMPU->NumCycles() - uiBefore;
 		psCoprocessor->iOwed -= (int64)uiRun;
-		if (pcMPU->IsAtBreakpoint())
+		if (pcMPU->IsAtBreakpoint() || pcMPU->IsAtWatch())
 		{
 			Hit(psCoprocessor);
 			break;
@@ -467,7 +467,8 @@ void CHCP65CoprocessorBoard::RunCoprocessor(SHCP65Coprocessor* psCoprocessor)
 //
 // The coprocessor being stepped (SetStepping) runs one instruction if it
 // owes the cycles for one, and the CPU's run stops after it.  At a
-// breakpoint it doesn't run it, unless it stopped there last.
+// breakpoint it doesn't run it, unless it stopped there last; one that
+// read or wrote a watched address is a hit too.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65CoprocessorBoard::StepCoprocessor(SHCP65Coprocessor* psCoprocessor)
@@ -489,7 +490,7 @@ void CHCP65CoprocessorBoard::StepCoprocessor(SHCP65Coprocessor* psCoprocessor)
 	bStepped = pcMPU->Step();
 	psCoprocessor->iOwed -= (int64)(pcMPU->NumCycles() - uiBefore);
 	mbStepped = true;
-	if (!bStepped && pcMPU->IsAtBreakpoint())
+	if ((!bStepped && pcMPU->IsAtBreakpoint()) || pcMPU->IsAtWatch())
 	{
 		Hit(psCoprocessor);
 	}
@@ -519,7 +520,7 @@ void CHCP65CoprocessorBoard::Hit(SHCP65Coprocessor* psCoprocessor)
 //////////////////////////////////////////////////////////////////////////
 //
 // For a debugger (CHCP65DebugTarget): whether coprocessor iCoprocessor
-// stopped at a breakpoint since ClearHits; which one is stepped (-1 for
+// stopped at a breakpoint or after a watched access since ClearHits; which one is stepped (-1 for
 // none); whether it ran an instruction since TakeStepped last asked.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -564,8 +565,8 @@ bool CHCP65CoprocessorBoard::TakeStepped(void)
 //
 // While a coprocessor runs and the board may interrupt, the run is cut
 // every HCP65_COPROCESSOR_QUANTUM cycles so the CPU sees an INT soon; and
-// while one with a breakpoint enabled runs, so the computer stops soon
-// after it reaches it.
+// while one with a breakpoint enabled or a watch runs, so the computer
+// stops soon after it reaches it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHCP65CoprocessorBoard::NextEvent(void)
@@ -574,7 +575,7 @@ uint64 CHCP65CoprocessorBoard::NextEvent(void)
 	{
 		return HCP65_NEVER;
 	}
-	if ((mbEnable && (muiFlags & HCP65_COPROCESSOR_FLAG_INTERRUPT) && AnyRunning()) || AnyRunningAtBreakpoints())
+	if ((mbEnable && (muiFlags & HCP65_COPROCESSOR_FLAG_INTERRUPT) && AnyRunning()) || AnyRunningDebugged())
 	{
 		return muiCycle + HCP65_COPROCESSOR_QUANTUM;
 	}
@@ -584,16 +585,16 @@ uint64 CHCP65CoprocessorBoard::NextEvent(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A running coprocessor has a breakpoint enabled.
+// A running coprocessor has a breakpoint enabled or a data watch.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65CoprocessorBoard::AnyRunningAtBreakpoints(void)
+bool CHCP65CoprocessorBoard::AnyRunningDebugged(void)
 {
 	int		i;
 
 	for (i = 0; i < miFitted; i++)
 	{
-		if (IsRunning(i) && masCoprocessors[i].cMPU.GetBreakpoints()->AnyEnabled())
+		if (IsRunning(i) && (masCoprocessors[i].cMPU.GetBreakpoints()->AnyEnabled() || masCoprocessors[i].cMPU.GetWatches()->Any()))
 		{
 			return true;
 		}

@@ -46,7 +46,7 @@ struct SHCP65Coprocessor
 	int64						iOwed;			//Cycles of its clock it is behind the CPU.
 	bool						bInterrupt;		//INT n, set by touching $xF:FFFF.
 	bool						bInReset;		//C~Reset n was low when last looked at.
-	bool						bHit;			//It stopped at one of its breakpoints since ClearHits.
+	bool						bHit;			//It stopped at one of its breakpoints, or after a watched access, since ClearHits.
 };
 
 
@@ -74,11 +74,11 @@ struct SHCP65Coprocessor
 //$FF, Flags 0), as the fixed board's ~Reset does; the real board's are random at power up (Main Faults 6), and the
 //driver sets them all when it starts.  The memory is kept.
 //
-//For a debugger: each coprocessor's CFastW65C816 has its own breakpoints (GetMPU), at its own addresses.  One that
-//reaches an enabled breakpoint stops there (IsHit) and stops the CPU's run after its instruction (CHCP65::StopRun),
-//so the whole computer stops; it owes the cycles it didn't run, so it stays in step when the run goes on.  While a
-//running one has a breakpoint enabled the board catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops
-//within that many of it.  While one is stepped (SetStepping) it runs one instruction at a time, a catch up each, the
+//For a debugger: each coprocessor's CFastW65C816 has its own breakpoints and data watches (GetMPU), at its own
+//addresses.  One that reaches an enabled breakpoint, or reads or writes a watched address, stops there (IsHit) and
+//stops the CPU's run after its instruction (CHCP65::StopRun), so the whole computer stops; it owes the cycles it didn't
+//run, so it stays in step when the run goes on.  While a running one has a breakpoint enabled or a watch the board
+//catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops within that many of it.  While one is stepped (SetStepping) it runs one instruction at a time, a catch up each, the
 //run stopping after each (TakeStepped); the others run as ever.
 //Design page: Docs/hcp65/design/hardware.md
 class CHCP65CoprocessorBoard : public CHCP65Device
@@ -138,7 +138,7 @@ protected:
 	void			StepCoprocessor(SHCP65Coprocessor* psCoprocessor);
 	void			Hit(SHCP65Coprocessor* psCoprocessor);
 	bool			AnyRunning(void);
-	bool			AnyRunningAtBreakpoints(void);
+	bool			AnyRunningDebugged(void);
 	void			Touched(SHCP65Coprocessor* psCoprocessor);
 
 	static uint8	ReadByte(void* pvContext, uint32 uiAddress);

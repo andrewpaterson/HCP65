@@ -31,11 +31,11 @@
 //////////////////////////////////////////////////////////////////////////
 //
 // The board in socket X with its window at $400000 (window 1), and the
-// test's memory board in window 0.  The CPU runs a BRA to itself, and the
-// board is out of reset.
+// test's memory board in window 0.  The CPU runs puiCPU (a BRA to itself
+// if NULL), and the board is out of reset.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65CoprocessorBoard* pcBoard, int iFitted)
+static void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65CoprocessorBoard* pcBoard, int iFitted, const uint8* puiCPU = NULL, size uiCPULength = 0)
 {
 	static const uint8	auiLoop[] = { 0x80, 0xFE };		//BRA *
 
@@ -43,7 +43,14 @@ static void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory,
 	TestHCP65AddMemory(pcHCP65, pcMemory);
 	pcBoard->Init(iFitted);
 	AssertTrue(pcHCP65->SetDevice(TEST_COPROCESSOR_SLOT, pcBoard));
-	TestHCP65Program(pcHCP65, auiLoop, sizeof(auiLoop));
+	if (puiCPU)
+	{
+		TestHCP65Program(pcHCP65, puiCPU, uiCPULength);
+	}
+	else
+	{
+		TestHCP65Program(pcHCP65, auiLoop, sizeof(auiLoop));
+	}
 	pcHCP65->Reset();
 	pcHCP65->Write(0x108001, 1 << 2);
 	pcHCP65->SetDeviceEnables(1 << TEST_COPROCESSOR_SLOT);
@@ -964,6 +971,117 @@ void TestHCP65CoprocessorDebug(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Data watches in a coprocessor's space (Kernal/CoprocessorDebugPlan.txt
+// D1-D2): its CFastW65C816's, a write it makes stopping the computer as
+// its stop, and stepping another processor; with none it runs without
+// being cut short.  Its address is watched in physical memory too, where
+// the board's window puts it, so the CPU writing it there stops it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65CoprocessorDataWatches(void)
+{
+	CHCP65					cHCP65;
+	CHCP65MemoryBoard		cMemory;
+	CHCP65CoprocessorBoard	cBoard;
+	CHCP65DebugTarget		cTarget;
+	const SDataWatchHit*	psHit;
+	uint64					uiCycles;
+	size					uiSpace;
+	uint32					uiAlias;
+	static const uint8		auiCoprocessor[] =
+	{
+		0x18, 0xFB,					//$8000: CLC; XCE: native.
+		0x1A,						//$8002: INC A
+		0x8D, 0x00, 0x10,			//$8003: STA $1000
+		0x80, 0xFA,					//$8006: BRA $8002
+	};
+	static const uint8		auiCPU[] =
+	{
+		0x1A,						//$8000: INC A
+		0x8F, 0x00, 0x10, 0x50,		//$8001: STA $501000: coprocessor 1's $1000 in the board's window.
+		0x80, 0xF9,					//$8005: BRA $8000
+	};
+
+	TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 2, auiCPU, sizeof(auiCPU));
+	TestCoprocessorLoad(&cHCP65, 0, 0x8000, auiCoprocessor, sizeof(auiCoprocessor));
+	TestCoprocessorLoad(&cHCP65, 1, 0x8000, auiCoprocessor, sizeof(auiCoprocessor));
+	cTarget.Init(&cHCP65);
+
+	//Each coprocessor's space watches with its own processor's watches; physical memory's after them.
+	AssertTrue(cTarget.GetSpaceWatches(2) == cBoard.GetMPU(0)->GetWatches());
+	AssertTrue(cTarget.GetSpaceWatches(3) == cBoard.GetMPU(1)->GetWatches());
+	AssertTrue(cTarget.GetSpaceWatches(4) == cHCP65.GetPhysicalDataWatches());
+
+	//A coprocessor's address is in the board's window at n x 1MB, its 1MB's mirrors folded; the window first seen is a change.
+	AssertTrue(cTarget.TakeWatchAliasesChanged());
+	AssertFalse(cTarget.TakeWatchAliasesChanged());
+	AssertTrue(cTarget.GetWatchAlias(3, DEBUG_PROCESS_ANY, 0x001000, &uiSpace, &uiAlias));
+	AssertSize(4, uiSpace);
+	AssertInt(TEST_COPROCESSOR_WINDOW + HCP65_COPROCESSOR_MEMORY_SIZE + 0x1000, uiAlias);
+	AssertTrue(cTarget.GetWatchAlias(2, DEBUG_PROCESS_ANY, 0x121000, &uiSpace, &uiAlias));
+	AssertInt(TEST_COPROCESSOR_WINDOW + 0x21000, uiAlias);
+
+	//Both run; coprocessor 1 writing its watched $1000 stops the computer soon after, as its stop, after the store.
+	AssertTrue(cTarget.GetSpaceWatches(3)->GetWrites()->Add(0x001000, true));
+	cTarget.WatchesChanged();
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFC);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, HCP65_COPROCESSOR_FLAG_ENABLE | 0x03);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xCC);
+	AssertTrue(cTarget.SelectProcessor(0));
+	uiCycles = cHCP65.GetMPU()->NumCycles();
+	cTarget.Run(1000000);
+	AssertTrue(cHCP65.GetMPU()->NumCycles() - uiCycles < 10000);
+	AssertSize(2, cTarget.GetStoppedProcessor());
+	AssertFalse(cBoard.IsHit(0));
+	AssertTrue(cTarget.SelectProcessor(2));
+	AssertFalse(cTarget.IsAtBreakpoint());
+	AssertTrue(cTarget.IsAtWatch());
+	psHit = cTarget.GetWatchHit();
+	AssertTrue(psHit->bWrite);
+	AssertInt(0x001000, psHit->uiAddress);
+	AssertInt(0x008006, cTarget.GetProgramAddress());
+
+	//Stepping coprocessor 0 runs coprocessor 1 alongside, which stops it at its next write.
+	AssertTrue(cTarget.SelectProcessor(1));
+	for (uiCycles = 0; (uiCycles < 100) && cTarget.Step(); uiCycles++)
+	{
+	}
+	AssertTrue(uiCycles < 100);
+	AssertSize(2, cTarget.GetStoppedProcessor());
+
+	//With no watches they run on to the end of the run.
+	cTarget.GetSpaceWatches(3)->Clear();
+	cTarget.WatchesChanged();
+	AssertTrue(cTarget.SelectProcessor(0));
+	uiCycles = cHCP65.GetMPU()->NumCycles();
+	cTarget.Run(1000000);
+	AssertTrue(cHCP65.GetMPU()->NumCycles() - uiCycles >= 1000000);
+	AssertSize(0, cTarget.GetStoppedProcessor());
+	AssertFalse(cTarget.IsAtWatch());
+
+	//Stopped, with their memory on the main bus: the CPU writing coprocessor 1's $1000 in the window is seen at its alias.
+	TestCoprocessorHalt(&cHCP65, 0x03);
+	AssertTrue(cTarget.GetSpaceWatches(4)->GetWrites()->Add(TEST_COPROCESSOR_WINDOW + HCP65_COPROCESSOR_MEMORY_SIZE + 0x1000, true));
+	cTarget.WatchesChanged();
+	uiCycles = cHCP65.GetMPU()->NumCycles();
+	cTarget.Run(1000000);
+	AssertTrue(cHCP65.GetMPU()->NumCycles() - uiCycles < 100);
+	AssertSize(0, cTarget.GetStoppedProcessor());
+	AssertTrue(cTarget.IsAtWatch());
+	psHit = cTarget.GetOtherWatchHit(&uiSpace);
+	AssertSize(4, uiSpace);
+	AssertInt(TEST_COPROCESSOR_WINDOW + HCP65_COPROCESSOR_MEMORY_SIZE + 0x1000, psHit->uiAddress);
+	AssertInt((int)(uint8)cHCP65.GetMPU()->GetC(), cBoard.GetMemory(1)[0x1000]);
+
+	cTarget.Kill();
+	cHCP65.Kill();
+	cBoard.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Coprocessor(void)
@@ -978,6 +1096,7 @@ void TestHCP65Coprocessor(void)
 	TestHCP65CoprocessorMachineFile();
 	TestHCP65CoprocessorProgram();
 	TestHCP65CoprocessorDebug();
+	TestHCP65CoprocessorDataWatches();
 
 	DataMemoryKill();
 	TestStatistics();

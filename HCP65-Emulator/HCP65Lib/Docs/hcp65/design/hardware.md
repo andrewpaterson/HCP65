@@ -235,6 +235,11 @@ Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating ev
 - **Reset.**  The system reset and the device held in reset stop every coprocessor and hold it in reset with CAccess
   1 (Register `$FF`, Flags 0), as the fixed board's `~Reset` would.  The real board's latches come up random (its Faults
   6), so its driver sets them all when it starts.
+- **Debugging.**  Each coprocessor's [`CFastW65C816`] has its own breakpoints and data watches.  One that reaches an
+  enabled breakpoint, or reads or writes a watched address, is hit ([`CHCP65CoprocessorBoard::IsHit`]) and ends the
+  CPU's run after its instruction, so the whole machine stops; while a running one has either,
+  [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every [`HCP65_COPROCESSOR_QUANTUM`] cycles too, and with neither
+  the board runs as fast as before (`Kernal/CoprocessorDebugPlan.txt` D1-D2).
 
 In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
 `ClockRate` (in Hz, default 40000000):
