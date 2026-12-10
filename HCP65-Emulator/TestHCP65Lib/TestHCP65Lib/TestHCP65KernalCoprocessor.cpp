@@ -3,6 +3,7 @@
 #include <string.h>
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
 #include "BaseLib/Timer.h"
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65SDCard.h"
@@ -103,16 +104,63 @@ static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHost
 
 //////////////////////////////////////////////////////////////////////////
 //
-// szCard in the SD Card Board's volume socket, in place of the card the
-// machine's description names (another test's: the template's and the
+// The boards szMachine describes, plugged into pcHCP65, but with szCard in
+// the place of the card it names (another test's: the template's and the
 // debug test's share Machines/Coprocessor.xml with
-// TestHCP65KernalCoprocessor).
+// TestHCP65KernalCoprocessor).  The machine is read from a copy written
+// beside szCard, so a group that runs alone (a part) boots with no card
+// but its own.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalInsertCard(CHCP65SDCard* pcSDCard, const char* szCard)
+static bool TestKernalPlugInCard(CTestMainboard* pcMainboard, CHCP65* pcHCP65, const char* szMachine, const char* szCard)
 {
-	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
-	AssertTrue(pcSDCard->InsertCard(szCard, false, TEST_HCP65_CARD_SOCKET));
+	CTextFile	cFile;
+	CFileUtil	cFileUtil;
+	CChars		szText;
+	CChars		szName;
+	CChars		szCopy;
+	size		iCard;
+	size		iFile;
+	size		iEnd;
+	bool		bResult;
+
+	cFile.Init();
+	bResult = cFile.Read(szMachine);
+	AssertTrue(bResult);
+	szText.Init(cFile.Text());
+	cFile.Kill();
+	iCard = szText.Find("<Card ");
+	iFile = (iCard != ARRAY_ELEMENT_NOT_FOUND) ? szText.Find(iCard, "File=\"") : ARRAY_ELEMENT_NOT_FOUND;
+	iEnd = (iFile != ARRAY_ELEMENT_NOT_FOUND) ? szText.Find(iFile + 6, '"') : ARRAY_ELEMENT_NOT_FOUND;
+	AssertTrue(iEnd != ARRAY_ELEMENT_NOT_FOUND);
+	if (iEnd == ARRAY_ELEMENT_NOT_FOUND)
+	{
+		szText.Kill();
+		return false;
+	}
+
+	szName.Init();
+	cFileUtil.GetFileName(&szName, szCard);
+	szText.Remove(iFile + 6, iEnd);
+	szText.Insert(iFile + 6, szName.Text());
+	cFileUtil.RemoveExtension(&szName);
+	szName.Append(".xml");
+	szCopy.Init(szCard);
+	cFileUtil.RemoveLastFromPath(&szCopy);
+	cFileUtil.AppendToPath(&szCopy, szName.Text());
+	szName.Kill();
+	cFile.Init(szText.Text());
+	szText.Kill();
+	bResult = cFile.Write(szCopy.Text());
+	AssertTrue(bResult);
+	cFile.Kill();
+
+	if (bResult)
+	{
+		bResult = TestKernalPlugIn(pcMainboard, pcHCP65, szCopy.Text());
+	}
+	szCopy.Kill();
+	return bResult;
 }
 
 
@@ -150,14 +198,13 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 	TestKernalSetStartUp(szCard, szHostPath, 0, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, szMachine))
+	if (!TestKernalPlugInCard(&cMainboard, &cHCP65, szMachine, szCard))
 	{
 		cHCP65.Kill();
 		cMainboard.Kill();
 		return;
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalInsertCard(pcSDCard, szCard);
 	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
 	pcBoard = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_COPROC_SOCKET, HCP65_COPROCESSOR_BOARD_NAME);
 	AssertInt(iFitted, pcBoard->NumFitted());
@@ -362,14 +409,13 @@ void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal)
 	TestKernalSetStartUp(TEST_HCP65_COPROC_DEBUG_CARD_IMAGE, TEST_HCP65_COPROC_TEMPLATE_HOST_PATH, 0, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
-	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_COPROC_MACHINE))
+	if (!TestKernalPlugInCard(&cMainboard, &cHCP65, TEST_HCP65_COPROC_MACHINE, TEST_HCP65_COPROC_DEBUG_CARD_IMAGE))
 	{
 		cHCP65.Kill();
 		cMainboard.Kill();
 		return;
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
-	TestKernalInsertCard(pcSDCard, TEST_HCP65_COPROC_DEBUG_CARD_IMAGE);
 	pcBoard = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_COPROC_SOCKET, HCP65_COPROCESSOR_BOARD_NAME);
 	TestKernalStart(&cHCP65, psKernal);
 	cTarget.Init(&cHCP65);
