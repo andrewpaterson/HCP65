@@ -1,6 +1,6 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA) and C4's file calls
 Next: C5 (boards, one list for the machine), then C6-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
-Waiting on the user: Q22, Q23 and Q24 to read (the boot block's place; the satellites paused around MPU0's DMA; where MPU0 runs forwarded calls: all built as recommended)
+Waiting on the user: Q25 (calls to a board on another processor: a context that can sleep on each processor, needed before C5's board calls, C6 and C7); Q22, Q23 and Q24 to read (all built as recommended)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -601,4 +601,17 @@ Q24 Where MPU0 runs a satellite's forwarded call (C4, decided while building).  
     for each satellite in the scheduler, with a kernal stack each (needed for calls that sleep, C7; bank 0 has room
     for one more 3KB stack at most); (c) only in MPU0's idle loop (a busy MPU0 would starve the satellites).  Built as
     (a), on Claude's choice; (b) comes with C7 if the sleeping calls are forwarded.
+Q25 Calls to a board on another processor (C5-C7, asked before building).  A board's calls can sleep (a wait for a
+    key, a read that waits for its device), so the processor that owns the board must run a forwarded board call in a
+    context that can sleep, with a kernal stack of its own, and a satellite then needs its own scheduler and processes
+    first (C1's "its own scheduler", which isn't built: a satellite only answers messages so far).  Bank 0 has room for
+    one more 3KB kernal stack, so not one for every pair.  Options: (a) one forwarding context on each processor, a
+    pseudo process in its scheduler with the one spare stack, running the calls forwarded to it one at a time: a call
+    that sleeps holds up the others to that processor until it wakes (my recommendation: it fits, and a board's calls
+    are short but for waits, which C7 makes into messages from the owner anyway); (b) make room for a stack for each
+    other processor (two on each) by shrinking the processes' 3KB stacks or their number (13); (c) forward only the
+    calls that never sleep, and have a program wait for a remote board by polling (simplest, but a program can't block
+    on a key on another processor's board).  C5's first part needs none of this: each satellite loads its own boards'
+    drivers through forwarded file reads and reports its boards, and MPU0 makes the one list; that will be built
+    next unless the user says otherwise.
 
