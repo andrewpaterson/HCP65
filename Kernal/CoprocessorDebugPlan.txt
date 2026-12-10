@@ -1,0 +1,109 @@
+Status: not started 2026-12-10 — planned with the user, Q1-Q5 answered; D (data breakpoints) then P (profiling)
+Next: D1
+
+Coprocessor data breakpoints and profiling - plan
+=================================================
+
+CoprocessorPlan.txt (finished) left two things for when asked: data breakpoints on a coprocessor's memory and
+profiling a coprocessor program.  The user asked for them on 2026-12-10.  Both extend what the main processor has
+to the coprocessors' breakpoint spaces, which already exist (protocol 12-13: a space for each coprocessor, the
+chosen processor, a stop saying whose it is); nothing changes for a session with no coprocessors, and a run with no
+data breakpoints and no profile costs what it costs now.
+
+The design pages each part changes: HCP65-IDE's Docs/ide/design/debugger.md (Data breakpoints, Profiling, The
+emulator and the protocol), its Docs/ide/debugging.md (Debugging a coprocessor program: "Data breakpoints and
+profiling are the main processor's only." goes) and profiling.md, HCP65Lib's Docs/hcp65/coprocessors.md (Debugging)
+and the hardware design page.
+
+
+How it is now
+-------------
+
+Data breakpoints (debugger.md, Data breakpoints).  CDebugServer keeps them and fills each watch space's
+CDataWatches (FillWatches); each byte is also watched at its alias (CDebugTarget::GetWatchAlias), on the HCP65 in
+physical main memory, so the kernal, DMA and other programs writing a program's memory stop it too
+(GetOtherWatchHit).  CHCP65DebugTarget::GetSpaceWatches gives kernel and user mode's and physical memory's, NULL
+for a coprocessor's space, and CDebugServer refuses a data breakpoint there ("No data breakpoints in another
+processor's memory.").  The IDE's SIDEDataBreakpoint keeps its space, type and last bytes.
+
+Each coprocessor's CFastW65C816 already has its own CDataWatches (mcWatches), free while empty as the main
+processor's are (its bank tables leave out only the watched banks).  The host reaches a coprocessor's memory only
+through the board's window (CAccess n = 1), and CHCP65MainMemory::Map puts the window's banks in main memory's
+physical map (CHCP65CoprocessorBoard::GetMemoryChipBank): the driver's KernalDeviceRead and KernalDeviceWrite copy in
+kernel mode, and a mapped program (COPROCESSOR_BOARD_MAP) writes through its remap page, both main memory accesses
+at the window's physical addresses, which physical watches look at (CHCP65::ReadMain, WriteMain).
+
+Profiling (debugger.md, Profiling).  The server keeps one CDebugProfiler and counts one program in one space and
+process (DM_Profile, protocol 11); only the main processor feeds it (CHCP65::ProfiledStep).  The IDE makes the
+program from its map and line table (CAsm65ProfileRecorder), sends it when the program starts (SendProfile; a
+driver's at its module stop, moved, SendModuleProfile), and adds the counts to <project>.<configuration>.profile
+beside the startup project, which a W65C816 build reads to guide it.  A coprocessor link writes <name>.cop.map, and
+the IDE already reads each coprocessor program's line table (CIDEDebugger::AddCoprocessorLineTable) and stops when
+one is loaded (DM_ProcessorProgram).
+
+
+Answers (the user, 2026-12-10)
+------------------------------
+
+Q1  A data breakpoint watches only the coprocessor chosen in the Processors window, not every coprocessor running
+    the program: each has its own 1MB, and Locals show the chosen one's frame.
+Q2  One Profile run counts the host and every coprocessor program the workspace builds, each into its own project's
+    profile file (the one its own build reads).
+Q3  The Profiler chooses among the session's profiles (a box, the startup program's first); its tabs and the
+    editors' gutter cycles follow the one chosen.
+Q4  A data breakpoint made on the host's side on mapped coprocessor memory stops on the host's accesses only, as
+    now; not on the coprocessor's own writes (that needs a second alias for each byte).  Not in the first version.
+Q5  A coprocessor's data breakpoints stay when it is reset or loaded again, until removed or debugging stops,
+    watching the same bytes, as one on a local stays after its function returns.
+
+
+D - Data breakpoints on coprocessor memory
+------------------------------------------
+
+D1  The emulator (HCP65Lib).  CHCP65DebugTarget::GetSpaceWatches gives a coprocessor's space its MPU's watches
+    (CHCP65CoprocessorBoard::GetMPU(unit)->GetWatches()); WatchesChanged tells every coprocessor's MPU too.
+    GetWatchAlias gives a coprocessor address its window's physical address (the board's socket window, chip and
+    coprocessor, plus the address within its 1MB); the window moving (the kernel giving the board its window) says
+    the aliases changed (TakeWatchAliasesChanged).  The address is watched as written, not in the 1MB's mirrors
+    every 16 banks, which compiled code doesn't use.
+D2  The board's run loop (RunCoprocessor, StepCoprocessor) treats a watched access as it treats a breakpoint: the
+    coprocessor stops after the instruction (IsAtWatch) and the CPU's run stops (Hit, CHCP65::StopRun), owing the
+    cycles it didn't run.  While a running coprocessor has a watch the board catches up every
+    HCP65_COPROCESSOR_QUANTUM cycles, as for an enabled breakpoint, so the machine stops within that many.  The
+    target's GetWatchHit is the stopped processor's, and its current space the coprocessor's.
+D3  The server (EmulatorDebugLib): the refusal goes.  A coprocessor's own write is found in its space (the chosen
+    processor's, FindDataBreakpointHit); the host's write through the window in physical memory through the alias
+    (GetOtherWatchHit), the stop then the main processor's.  No protocol change.
+D4  The IDE: Break When Value Changes and New Data Breakpoint... make the breakpoint in the chosen processor's space
+    (Q1), its expression evaluated in that processor's frame and debug records; the Debug tab's "changed from ...
+    to ..." reads that processor's memory and names it.  It stays across the coprocessor's reset or reload (Q5).
+D5  Tests: TestHCP65Lib (a coprocessor's write stops the machine and names it; the host's write through the window
+    stops it, the stop the CPU's; a run with none is as fast as before, by callgrind as debugger.md's numbers
+    were); TestEmulatorDebugLib if the server's hit finding changes; an IDE check on the made Cubes project (Break
+    When Value Changes on CoprocJob.aiValues[i] on coprocessor 0 stops there, coprocessor 1 not).  Pages:
+    debugger.md, debugging.md, coprocessors.md.
+
+
+P - Profiling a coprocessor program
+-----------------------------------
+
+P1  Protocol 14 (EmulatorDebugLib): several programs counted at once, each with an ID.  DM_Profile carries the ID
+    and the program's space and process; DM_EndProfile asks for every program's counts; DM_ProfileCounts says whose
+    they are.  The server keeps a CDebugProfiler for each.
+P2  The emulator: the target gives each counted coprocessor space its profiler.  A coprocessor whose space is
+    counted runs an instruction at a time, each described to the profiler by the code CHCP65::ProfiledStep uses,
+    moved to a helper both share; one not counted runs as fast as now.  Every coprocessor running the program adds
+    to the same counts.  Its cycles are its own clock's.
+P3  The IDE: Profile sends the host's program as now, and each coprocessor program at its load stop
+    (DM_ProcessorProgram), from its .cop.map and line table (Q2).  At the end each program's counts are added to its
+    own project's <project>.<configuration>.profile (CIDEProfileRun for each), and the Build tab and status line
+    say which files.  A profiled session takes no breakpoints, the coprocessors' too.
+P4  The Profiler (CIDEProfiler): a box of the session's profiles, the startup program's first; the Functions and Call
+    Tree tabs and the gutter notes follow the one chosen (Q3).  Show Profile shows the startup program's.
+P5  Tests: TestEmulatorDebugLib (two programs counted at once, their counts apart); TestHCP65Lib (a coprocessor's
+    counts; the cost of counting one, and none when it isn't, by callgrind); an IDE check profiling the made Cubes
+    project (its Cubes.cpp lines in Cubes's own profile file, the host's in Host's).  Pages: debugger.md,
+    profiling.md, coprocessors.md.
+
+
+Order: D1-D5, committed as it goes, then P1-P5 (the protocol change and rebuilding both emulators with it).

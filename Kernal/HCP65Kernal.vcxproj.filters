@@ -193,6 +193,9 @@
     <None Include="KernalInterrupts.txt">
       <Filter>Plans</Filter>
     </None>
+    <None Include="CoprocessorDebugPlan.txt">
+      <Filter>Plans</Filter>
+    </None>
     <None Include="CoprocessorPlan.txt">
       <Filter>Plans</Filter>
     </None>
