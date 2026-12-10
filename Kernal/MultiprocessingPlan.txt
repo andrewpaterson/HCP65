@@ -1,6 +1,6 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read) and B7 (Board Configuration and board scene for Mainboard Full)
-Next: B8 (the board as intended, its faults fixed), then B9
-Waiting on the user: Q19 and Q21 were built on Claude's choice and are open to the user; Q20 is for C1
+Next: B8 (the board as intended, its faults fixed), then B9; B7b when the user says go
+Waiting on the user: a go for B7b (the dialog relaid out in place, Q21)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -268,6 +268,32 @@ B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and M
     634, so both dialogs are the same height.  Checked by hand in Xephyr (Full to Small, Small to Full with MPU1,
     MPU2 taken out: each rebooted to the shell and wrote the description).  Tests: Fits and SetType in
     TestHCP65MainboardFull.
+B7b The Board Configuration dialog changes its layout in place when another mainboard is chosen (Q21).  Planned
+    2026-12-10, not built.  What stops it today is the window's size, not the rows: a shown dialog already adds and
+    removes rows (the VIA breakouts), but its window is sized once, in CDialog::Show, and X11 is told a fixed
+    dialog's minimum and maximum size are that size.  CommonLibraries (WindowLib, X11Lib, WinGdiLib, WinRefLib):
+    1. CWindow::SetDialogSize(iWidth, iHeight): a shown dialog's window resized, kept centred where it was and on
+       the screen.  X11 sets the size hints' minimum and maximum to the new size first (a resizable dialog keeps
+       its minimum), then XMoveResizeWindow; Windows SetWindowPos through AdjustWindowRectEx, as
+       SetScreenRectangle does; the reference factory records it.  Before the window is made it is
+       SetRequestedSize.
+    2. CDialog::Fit(): the size Show(void) works out (the form's or body's size, the buttons, the minimum width),
+       given to SetDialogSize while shown; nothing before Show.
+    3. CForm::RemoveAllRows(): every row, pair and divider taken out and the form's records reset, so a dialog's
+       rows can be made again; the first editor cleared.
+    4. Tests in TestWindowLib's TestDialog: a shown dialog grows and shrinks with Fit, keeps its centre, and a
+       form emptied and refilled lays out as a new one.  WindowLib's components.md says how.
+    HCP65 (the emulator app):
+    5. CBoardSceneDraw::SetMainboard(eType): the mainboard's model, sockets and height changed; the board models
+       already read are kept (they are the same boards), so switching is quick after the first time.
+    6. CBoardConfigurationDialog::MainboardChosen: the choices so far (each processor's sockets, fitted, breakouts)
+       kept, every row and combo box taken out (their events removed), the rows made for the new mainboard starting
+       from those choices, the scene switched and its canvas given the new height, then CDialog::Fit.
+       IsMainboardChanged and the app's reopening loop go; GetMainboard is what was chosen.
+    7. Checked by hand in Xephyr (Small to Full and back, the window resized in place, OK applies), the emulator
+       page and Q21 updated.  The dialog has no automated test today; WindowLib's tests cover 1-3.
+    Cost: about a day; WindowLib changes are used by every app, so 1-3 go through TestWindowLib and the IDE's
+    dialog checks.
 B8  The board is modelled as intended, its faults fixed (Q9).
 B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processor Full/Small Devices' resets, NMIs and
     IRQs, the identity bits, the exact mode.
@@ -443,7 +469,8 @@ Q19 Who may map a shared block (A8, decided while building).  Options: (a) any p
     machine is protected from its programs anyway, and it costs no code); (b) only the block's creator and the
     processes it started, and theirs (a check against each process's parent, about 100 bytes of kernal); (c) a name
     instead of an ID, so unrelated programs can find a block (more code and a table of names).
-    Built as (a), on Claude's choice; open to the user.  Also chosen while building, for the user to read: up to 8
+    Built as (a), on Claude's choice.
+    Answered 2026-12-10: (a), any process given its ID.  Also chosen while building, for the user to read: up to 8
     blocks at once, a block's banks cleared as it is made, and the program chooses the bank (the kernal doesn't).
 Q20 How the kernal knows it is on Mainboard Full (B3, for C1).  The Processor Full and Small Devices have no device
     ROM, so the kernal's scan can't name device 7, and MPU0's identifier is 0 on both mainboards.  Options: (a) the
@@ -451,6 +478,7 @@ Q20 How the kernal knows it is on Mainboard Full (B3, for C1).  The Processor Fu
     an undriven read, so a probe with a second check (write $07, read back) (my recommendation for C1: no hardware
     change); (b) a device ROM added to the Full Device (a board change); (c) a setting on the boot card.  Nothing is
     built on it yet: the emulator models the boards as they are.
+    Answered 2026-12-10: (a), probe device 7 (read register 1 for $07, then write $07 and read it back).  C1.
 Q21 Changing the mainboard in the Board Configuration dialog (B7, decided while building).  A shown dialog can't be
     laid out again, so: (a) choosing another mainboard closes the dialog and it opens again laid out for that one,
     the choices kept by socket, nothing changed until OK (built, my recommendation: the dialog stays one simple
@@ -459,3 +487,5 @@ Q21 Changing the mainboard in the Board Configuration dialog (B7, decided while 
     (c) the mainboard chosen only in the machine description, not the dialog.  Built as (a), on Claude's choice;
     open to the user.  Also chosen while building: Mainboard Full's sockets in two columns, so the dialog fits as
     high as the Small Mainboard's.
+    Answered 2026-12-10: the dialog takes the new layout in place, without closing and reopening.  B7b, planned;
+    waiting for the user's go.
