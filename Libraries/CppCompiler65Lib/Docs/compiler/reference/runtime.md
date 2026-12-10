@@ -42,7 +42,7 @@ and every unit is compiled with `__HCP65_COPROCESSOR__` ([`CPP65_COPROCESSOR_DEF
 |---|---|---|
 | `*` of 8 bits (only the low byte kept) | `#!text mul` | MathMult read in line; `R816_Mul16` without the maths tables |
 | `*` of 16 bits | `#!text mul` | `R816_Mul16`; in a loop, with the tables, its code in line |
-| `*` of 32 bits | `#!text mul` | `R816_Mul32` |
+| `*` of 32 bits | `#!text mul` | `R816_Mul32`; `R816_SMulWide16`, `R816_UMulWide16` or `R816_SUMulWide16` when both are 16 bit values widened |
 | `*` of 64 bits | `#!text mul` | `R816_Mul64`; `R816_UMulWide32` when both high halves are 0 |
 | unsigned `/` and `%` | `#!text div` | `R816_UDiv16`, `R816_URem16`, `R816_UDiv32` ... `R816_URem64` |
 | signed `/` and `%` | `R_DivideSigned`, `R_DivideSigned64` | `R816_SDiv16`, `R816_SRem16` ... `R816_SRem64` |
@@ -133,14 +133,21 @@ back where it was.
 |---|---|---|---|
 | `R816_Mul16` | scratch: a and b, 16 bits | A | `*` of 16 bits, and of 8 bits without the maths tables |
 | `R816_Mul32` | scratch: a and b, 32 bits | A and X | `*` of 32 bits |
+| `R816_SMulWide16` | scratch: a and b, 16 bits, signed | 32 bits, A and X | `*` of 32 bits, both sign extended from 16 bits |
+| `R816_UMulWide16` | scratch: a and b, 16 bits, unsigned | 32 bits, A and X | `*` of 32 bits, both zero extended from 16 bits |
+| `R816_SUMulWide16` | scratch: a signed and b unsigned, 16 bits | 32 bits, A and X | `*` of 32 bits, one of each |
 | `R816_UMulWide32` | scratch: a and b, 32 bits, unsigned | 64 bits, D + 5 to D + 12 | `*` of 64 bits, high halves 0 |
 | `R816_Mul64` | pushed: the result's pointer, a, b | written through the pointer | any other `*` of 64 bits |
 
 Each gives the low bits of the product: as many as the operands have, but
-`R816_UMulWide32`'s 64.  The compiler calls `R816_UMulWide32` when it can see that both 64 bit
+`R816_UMulWide32`'s 64 and the three 16 bit ones' 32.  The compiler calls `R816_UMulWide32` when it can see that both 64 bit
 operands are under 2<sup>32</sup>: a constant that is, a 32 bit value converted, a value anded
 with one, or one shifted right by 32 or more, as in `(x & 0xFFFFFFFF) * (y >> 32)`
-(`#!case TestCPP816WideMultiplies`, which calls both 64 bit routines).
+(`#!case TestCPP816WideMultiplies`, which calls both 64 bit routines).  It calls one of the 16 bit
+ones when both 32 bit operands are a `sext` or `zext` of 16 bits or fewer, or a constant that
+fits (under 2<sup>16</sup>, or from -32768), as in `(int32)x * y` of two `int16`s: four byte
+products, where `R816_Mul32` of two negative values is ten
+([W65C816](../w65c816.md#arithmetic), `#!case TestIR816BackendMultiplyWide16`).
 
 With the maths tables (the default), an 8 bit multiply reads its product from MathMult in line,
 and a 16 bit multiply inside a loop is `R816_Mul16`'s code in line, saving the call; outside a
@@ -286,8 +293,8 @@ of the other two, chosen by [`CCPP65Builder::SetMathTables`] (the `MathTables` o
 | File | Holds |
 |---|---|
 | `IRW65C816Runtime-Common.asm` | The divides, `R816_Mul64`, the shifts, BCD, the zero counts and their tables. |
-| `IRW65C816Runtime-MathTables.asm` | `R816_Mul16`, `R816_Mul32` and `R816_UMulWide32`, reading MathMult. |
-| `IRW65C816Runtime-MathSafe.asm` | The same three, reading no table, and `R816_UMul16`, which they call. |
+| `IRW65C816Runtime-MathTables.asm` | `R816_Mul16`, `R816_Mul32`, `R816_UMulWide32` and the three 16 bit wide multiplies, reading MathMult. |
+| `IRW65C816Runtime-MathSafe.asm` | The same, reading no table, and `R816_UMul16`, which they call. |
 
 `R816_Mul64` calls `R816_UMulWide32` and `R816_Mul32`, so it reads MathMult exactly when they do.
 

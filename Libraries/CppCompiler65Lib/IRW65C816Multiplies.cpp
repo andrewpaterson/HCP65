@@ -68,7 +68,7 @@ bool CIRW65C816Selector::RuntimeCall(SIRInstruction* psInstruction)
 		return mpcBackend->Error("Multiply and divide are for i8 to i64");
 	}
 	bSigned = (psInstruction->uiOpcode == IRO_SDiv) || (psInstruction->uiOpcode == IRO_SRem);
-	if (TableDivide(psInstruction, bSigned) || ByteMultiply(psInstruction) || WideMultiply(psInstruction))
+	if (TableDivide(psInstruction, bSigned) || ByteMultiply(psInstruction) || WideMultiply(psInstruction) || WideMultiply16(psInstruction))
 	{
 		return true;
 	}
@@ -369,6 +369,93 @@ bool CIRW65C816Selector::WideMultiply(SIRInstruction* psInstruction)
 			Store(psInstruction->sResult, i);
 		}
 	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the 32 bit sValue is a 16 bit value widened: IR816_WIDENED_ZERO
+// for one whose high word is 0 (a zext of 16 bits or fewer, a constant
+// under 2^16), IR816_WIDENED_SIGN for one whose high word is its low
+// word's sign (a sext of 16 bits or fewer, a constant from -32768), else
+// IR816_WIDENED_NOT.
+//
+//////////////////////////////////////////////////////////////////////////
+#define IR816_WIDENED_NOT	0
+#define IR816_WIDENED_ZERO	1
+#define IR816_WIDENED_SIGN	2
+
+int CIRW65C816Selector::Widened16(SIRReference sValue)
+{
+	SIRInstruction*	psDefinition;
+	uint32			uiBits;
+
+	if (sValue.IsConstant())
+	{
+		uiBits = (uint32)mpcBackend->mpcFunction->GetConstant(sValue)->ulliBits;
+		if (uiBits < 0x10000UL)
+		{
+			return IR816_WIDENED_ZERO;
+		}
+		return (uiBits >= 0xFFFF8000UL) ? IR816_WIDENED_SIGN : IR816_WIDENED_NOT;
+	}
+	psDefinition = FindDefinition(sValue);
+	if ((psDefinition == NULL) || ((psDefinition->uiOpcode != IRO_ZExt) && (psDefinition->uiOpcode != IRO_SExt)))
+	{
+		return IR816_WIDENED_NOT;
+	}
+	if (!psDefinition->asArguments[0].IsTemporary() || (mpcBackend->mpcFunction->GetTemporaryType(psDefinition->asArguments[0]).Bits() > 16))
+	{
+		return IR816_WIDENED_NOT;
+	}
+	return (psDefinition->uiOpcode == IRO_ZExt) ? IR816_WIDENED_ZERO : IR816_WIDENED_SIGN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A 32 bit multiply of two 16 bit values widened (Widened16: fixed point
+// arithmetic's (int32)a * b) is a 16 by 16 bit multiply with a 32 bit
+// product, four byte products where R816_Mul32 of two negative values is
+// ten: R816_UMulWide16 of two zero extended, R816_SMulWide16 of two sign
+// extended, and R816_SUMulWide16 of one of each, the sign extended one its
+// a.  Only their low words are read.  False, with nothing written, for any
+// other multiply.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIRW65C816Selector::WideMultiply16(SIRInstruction* psInstruction)
+{
+	const char*	szName;
+	int			iFirst;
+	int			iSecond;
+	int			iA;
+
+	if ((psInstruction->uiOpcode != IRO_Mul) || (mpcBackend->Words(psInstruction->sType) != 2))
+	{
+		return false;
+	}
+	iFirst = Widened16(psInstruction->asArguments[0]);
+	iSecond = Widened16(psInstruction->asArguments[1]);
+	if ((iFirst == IR816_WIDENED_NOT) || (iSecond == IR816_WIDENED_NOT))
+	{
+		return false;
+	}
+	iA = ((iFirst == IR816_WIDENED_ZERO) && (iSecond == IR816_WIDENED_SIGN)) ? 1 : 0;
+	if (iFirst == iSecond)
+	{
+		szName = (iFirst == IR816_WIDENED_SIGN) ? IR816_RUNTIME_PREFIX "SMulWide16" : IR816_RUNTIME_PREFIX "UMulWide16";
+	}
+	else
+	{
+		szName = IR816_RUNTIME_PREFIX "SUMulWide16";
+	}
+	CopyWords(IR816_SCRATCH_ARGUMENT_A, psInstruction->asArguments[iA], 1);
+	CopyWords(IR816_SCRATCH_ARGUMENT_B, psInstruction->asArguments[1 - iA], 1);
+	mpcBackend->UseRuntime(szName);
+	mpcBackend->mpsDivided = NULL;
+	mpcBackend->Line(IR816M_Jsl, szName);
+	mpcBackend->mcCalls.CallerCleanUp(0, psInstruction);
 	return true;
 }
 

@@ -760,3 +760,131 @@ R816_UMulWide32_Next3:
 		adc 8
 		tcs
 		rtl
+
+
+; R816_UMulWide16, R816_SUMulWide16 and R816_SMulWide16: the 32 bit product of the 16 bit a (D + 15) and b (D + 19), in A
+; (low) and X (high), put together at D + 5 to D + 8: both unsigned, a signed and b unsigned, and both signed.  The
+; product is the unsigned one, four byte products, less b * 65536 when a signed a is negative and a * 65536 when a
+; signed b is, so the signed entries start the high word at what is taken off.  The products of b's high byte are
+; skipped when it is 0, as are those of a's.
+		.section text.R816_MulWide16
+		.global R816_UMulWide16
+		.global R816_SUMulWide16
+		.global R816_SMulWide16
+R816_SMulWide16:
+		.width (A, X), 16
+		.relax
+		stz [D + 7]
+		lda [D + 19]
+		bpl R816_SMulWide16_A
+		lda 0
+		sec
+		sbc [D + 15]
+		sta [D + 7]
+R816_SMulWide16_A:
+		lda [D + 15]
+		bpl R816_MulWide16_Low
+		lda [D + 7]
+		sec
+		sbc [D + 19]
+		sta [D + 7]
+		bra R816_MulWide16_Low
+R816_SUMulWide16:
+		stz [D + 7]
+		lda [D + 15]
+		bpl R816_MulWide16_Low
+		lda 0
+		sec
+		sbc [D + 19]
+		sta [D + 7]
+		bra R816_MulWide16_Low
+R816_UMulWide16:
+		stz [D + 7]
+R816_MulWide16_Low:
+		sep m
+		lda [D + 19]
+		xba
+		lda [D + 15]
+		rep m
+		asl A
+		tax
+		bcs R816_MulWide16_LL_High
+		lda [MathMult + X]:24
+		bra R816_MulWide16_LL_Got
+R816_MulWide16_LL_High:
+		lda [MathMult + 0x10000 + X]:24
+R816_MulWide16_LL_Got:
+		sta [D + 5]
+		sep m
+		lda [D + 20]
+		beq R816_MulWide16_NoHighB
+		lda [D + 16]
+		beq R816_MulWide16_HH_Zero
+		rep m
+		sep m
+		lda [D + 20]
+		xba
+		lda [D + 16]
+		rep m
+		asl A
+		tax
+		bcs R816_MulWide16_HH_High
+		lda [MathMult + X]:24
+		bra R816_MulWide16_HH_Got
+R816_MulWide16_HH_High:
+		lda [MathMult + 0x10000 + X]:24
+R816_MulWide16_HH_Got:
+		clc
+		adc [D + 7]
+		sta [D + 7]
+R816_MulWide16_HH_Zero:
+		rep m
+		sep m
+		lda [D + 20]
+		xba
+		lda [D + 15]
+		rep m
+		asl A
+		tax
+		bcs R816_MulWide16_LH_High
+		lda [MathMult + X]:24
+		bra R816_MulWide16_LH_Got
+R816_MulWide16_LH_High:
+		lda [MathMult + 0x10000 + X]:24
+R816_MulWide16_LH_Got:
+		clc
+		adc [D + 6]
+		sta [D + 6]
+		bcc R816_MulWide16_NoHighB
+		sep m
+		inc [D + 8]
+R816_MulWide16_NoHighB:
+		rep m
+		sep m
+		lda [D + 16]
+		beq R816_MulWide16_Done
+		rep m
+		sep m
+		lda [D + 16]
+		xba
+		lda [D + 19]
+		rep m
+		asl A
+		tax
+		bcs R816_MulWide16_HL_High
+		lda [MathMult + X]:24
+		bra R816_MulWide16_HL_Got
+R816_MulWide16_HL_High:
+		lda [MathMult + 0x10000 + X]:24
+R816_MulWide16_HL_Got:
+		clc
+		adc [D + 6]
+		sta [D + 6]
+		bcc R816_MulWide16_Done
+		sep m
+		inc [D + 8]
+R816_MulWide16_Done:
+		rep m
+		ldx [D + 7]
+		lda [D + 5]
+		rtl

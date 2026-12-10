@@ -1547,6 +1547,106 @@ void TestIR816BackendMultiply64(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A 32 bit multiply of two 16 bit values widened is a 16 by 16 bit multiply
+// with a 32 bit product: R816_SMulWide16 of two sign extended,
+// R816_UMulWide16 of two zero extended and R816_SUMulWide16 of one of each
+// (either way round), a constant being whichever it fits and a byte widened
+// counting too.  Any other is R816_Mul32.  Pseudo random values, then the
+// ends of the range (-32768, -1, 0, 32767 and between), hashed.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* gszTestIR816MultiplyWide16 =
+	"function i32 @_M__Fss(i16 %a, i16 %b), local\n{\nb:\n$BODY\tret i32 %m\n}\n\n"
+	"function i32 @_main()\n{\n"
+	"entry:\n\tjmp loop\n"
+	"loop:\n\t%i = phi i16 [entry, 0], [body, %i2]\n\t%x = phi i64 [entry, 1234567], [body, %x2]\n\t%y = phi i64 [entry, 89101112], [body, %y2]\n\t%h = phi i32 [entry, 0], [body, %h3]\n"
+	"\t%done = eq i16 %i, 300\n\tbrif %done, exit, body\n"
+	"body:\n"
+	"\t%xm = mul i64 %x, 6364136223846793005\n\t%x2 = add i64 %xm, 1442695040888963407\n\t%ym = mul i64 %y, 2862933555777941757\n\t%y2 = add i64 %ym, 3037000493\n"
+	"$VALUES"
+	"\t%m = call i32 @_M__Fss(i16 %xa, i16 %yb)\n"
+	"\t%hs = shl i32 %h, 5\n\t%ha = add i32 %hs, %h\n\t%h3 = xor i32 %ha, %m\n"
+	"\t%i2 = add i16 %i, 1\n\tjmp loop\n"
+	"exit:\n\tret i32 %h\n}\n";
+
+void TestIR816BackendMultiplyWide16(void)
+{
+	uint64		x;
+	uint64		y;
+	uint32		h;
+	uint32		m;
+	int16		a;
+	int16		b;
+	int			i;
+	int			iKind;
+	int			iValues;
+	CChars		szIR;
+	CChars		szAssembly;
+	const char*	aszBodies[] = {
+		"\t%sa = sext i16 %a to i32\n\t%sb = sext i16 %b to i32\n\t%m = mul i32 %sa, %sb\n",
+		"\t%sa = zext i16 %a to i32\n\t%sb = zext i16 %b to i32\n\t%m = mul i32 %sa, %sb\n",
+		"\t%sa = zext i16 %a to i32\n\t%sb = sext i16 %b to i32\n\t%m = mul i32 %sa, %sb\n",
+		"\t%sa = sext i16 %a to i32\n\t%sb = zext i16 %b to i32\n\t%m = mul i32 %sa, %sb\n",
+		"\t%sa = sext i16 %a to i32\n\t%m = mul i32 %sa, 43691\n",
+		"\t%sa = sext i16 %a to i32\n\t%m = mul i32 %sa, -21845\n",
+		"\t%ta = trunc i16 %a to i8\n\t%sa = sext i8 %ta to i32\n\t%sb = sext i16 %b to i32\n\t%m = mul i32 %sa, %sb\n",
+		"\t%sa = sext i16 %a to i32\n\t%sb = sext i16 %b to i32\n\t%wa = add i32 %sa, 70000\n\t%m = mul i32 %wa, %sb\n" };
+	const char*	aszRoutines[] = { "jsl R816_SMulWide16", "jsl R816_UMulWide16", "jsl R816_SUMulWide16", "jsl R816_SUMulWide16",
+		"jsl R816_SUMulWide16", "jsl R816_SMulWide16", "jsl R816_SMulWide16", "jsl R816_Mul32" };
+	const char*	aszValues[] = {
+		"\t%xs = lshr i64 %x2, 24\n\t%xa = trunc i64 %xs to i16\n\t%ys = lshr i64 %y2, 24\n\t%yb = trunc i64 %ys to i16\n",
+		"\t%xa = mul i16 %i, 8192\n\t%ys = lshr i16 %i, 3\n\t%yt = mul i16 %ys, 8192\n\t%yb = sub i16 %yt, 1\n" };
+
+	for (iKind = 0; iKind < 8; iKind++)
+	{
+		for (iValues = 0; iValues < 2; iValues++)
+		{
+			x = 1234567;
+			y = 89101112;
+			h = 0;
+			for (i = 0; i < 300; i++)
+			{
+				x = x * 6364136223846793005ULL + 1442695040888963407ULL;
+				y = y * 2862933555777941757ULL + 3037000493ULL;
+				if (iValues == 0)
+				{
+					a = (int16)(uint16)(x >> 24);
+					b = (int16)(uint16)(y >> 24);
+				}
+				else
+				{
+					a = (int16)(uint16)(i * 8192);
+					b = (int16)(uint16)((i >> 3) * 8192 - 1);
+				}
+				switch (iKind)
+				{
+				case 0:		m = (uint32)((int32)a * (int32)b);					break;
+				case 1:		m = (uint32)(uint16)a * (uint32)(uint16)b;			break;
+				case 2:		m = (uint32)(uint16)a * (uint32)(int32)b;			break;
+				case 3:		m = (uint32)(int32)a * (uint32)(uint16)b;			break;
+				case 4:		m = (uint32)(int32)a * 43691U;						break;
+				case 5:		m = (uint32)(int32)a * (uint32)-21845;				break;
+				case 6:		m = (uint32)((int32)(int8)a * (int32)b);			break;
+				default:	m = (uint32)((int32)a + 70000) * (uint32)(int32)b;	break;
+				}
+				h = ((h << 5) + h) ^ m;
+			}
+			szIR.Init(gszTestIR816MultiplyWide16);
+			szIR.Replace("$BODY", aszBodies[iKind]);
+			szIR.Replace("$VALUES", aszValues[iValues]);
+			szAssembly.Init();
+			AssertLong((int64)(int32)h, TestIR816Run(szIR.Text(), false, &szAssembly));
+			AssertTrue(szAssembly.Contains(aszRoutines[iKind]));
+			szAssembly.Kill();
+			AssertLong((int64)(int32)h, TestIR816Run(szIR.Text(), true));
+			szIR.Kill();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Narrow memory, slots, recursion, a variadic function, a function pointer and a thiscall.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2547,6 +2647,7 @@ void TestIR816BackendMathSafe(void)
 	TestIR816BackendMultiply();
 	TestIR816BackendDivide16();
 	TestIR816BackendMultiply64();
+	TestIR816BackendMultiplyWide16();
 
 	gbTestIR816MathSafe = false;
 }
@@ -3464,6 +3565,7 @@ void TestIR816Backend(void)
 	TEST_PART(TestIR816BackendParameterPlaces());
 	TEST_PART(TestIR816BackendShiftRoutines());
 	TEST_PART(TestIR816BackendMultiply64());
+	TEST_PART(TestIR816BackendMultiplyWide16());
 	TEST_PART(TestIR816BackendMemoryAndCalls());
 	TEST_PART(TestIR816BackendIndexed());
 	TEST_PART(TestIR816BackendBranches());

@@ -480,3 +480,48 @@ R816_UMulWide32_NoAHBH:
 		inc [D + 11]
 R816_UMulWide32_Done:
 		rtl
+
+
+; R816_UMulWide16, R816_SUMulWide16 and R816_SMulWide16: the 32 bit product of the 16 bit a (D + 15) and b (D + 19), in A
+; (low) and X (high): both unsigned, a signed and b unsigned, and both signed.  The product is R816_UMul16's, its
+; high word (kept at D + 7) less b when a signed a is negative and less a when a signed b is.
+		.section text.R816_MulWide16
+		.global R816_UMulWide16
+		.global R816_SUMulWide16
+		.global R816_SMulWide16
+R816_SMulWide16:
+		.width (A, X), 16
+		.relax
+		lda [D + 15]
+		sta [D + 13]
+		jsl R816_UMul16
+		sta [D + 7]
+		lda [D + 19]
+		bpl R816_MulWide16_A
+		lda [D + 7]
+		sec
+		sbc [D + 15]
+		sta [D + 7]
+		bra R816_MulWide16_A
+R816_SUMulWide16:
+		lda [D + 15]
+		sta [D + 13]
+		jsl R816_UMul16
+		sta [D + 7]
+R816_MulWide16_A:
+		lda [D + 15]
+		bpl R816_MulWide16_Done
+		lda [D + 7]
+		sec
+		sbc [D + 19]
+		sta [D + 7]
+		bra R816_MulWide16_Done
+R816_UMulWide16:
+		lda [D + 15]
+		sta [D + 13]
+		jsl R816_UMul16
+		sta [D + 7]
+R816_MulWide16_Done:
+		txa
+		ldx [D + 7]
+		rtl

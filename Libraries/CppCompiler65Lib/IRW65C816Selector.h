@@ -77,6 +77,8 @@ public:
 	void			TableProduct(void);
 	bool			WideMultiply(SIRInstruction* psInstruction);
 	bool			IsHighHalfZero(SIRReference sValue, int iDepth);
+	bool			WideMultiply16(SIRInstruction* psInstruction);
+	int				Widened16(SIRReference sValue);
 	SIRInstruction*	FindDefinition(SIRReference sValue);
 	bool			IsScratchCall(SIRInstruction* psInstruction);
 	void			Compare(SIRInstruction* psInstruction);
