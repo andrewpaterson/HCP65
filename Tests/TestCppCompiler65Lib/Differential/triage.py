@@ -10,8 +10,9 @@
 # are put in the first of four piles that fits, in this order:
 #   a. not the compiler's: undefined or implementation-defined behaviour the generator let through.  For a program
 #      that runs: UBSan or ASan stops it, or only the W65C816 differs and the AVR (avr-gcc on simavr, a 16 bit int)
-#      prints the W65C816's checksum, so it depends on the width of int.  For a refusal on the W65C816: avr-gcc
-#      refuses it too.  (Signed narrowing isn't one: the compiler keeps the low bits as g++ does,
+#      prints the W65C816's checksum, or so does the program built natively with a 16 bit int's limits
+#      (int16_limits.h: Csmith's safe_math.h picks its branches by INT_MAX), so it depends on the width of int.  For
+#      a refusal on the W65C816: avr-gcc refuses it too.  (Signed narrowing isn't one: the compiler keeps the low bits as g++ does,
 #      Docs/compiler/reference/conversions.md, so a difference there is the compiler's.)
 #   b. g++'s or clang's, or behaviour the sanitizers can't see (the order of a call's arguments): gcc at -O0 and -O2
 #      and clang at -O0 and -O2 don't all print one checksum, and the sanitizers are clean.  Either way not the
@@ -174,6 +175,15 @@ class CTriage:
 			szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
 			if d['avr'].get('checksum') and d['avr']['checksum'] == szFound:
 				return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the W65C816\'s checksum, %s' % szFound)
+		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+			#The width of int as Csmith's safe_math.h sees it, which the AVR can't show for a program too big for it: the
+			#program as it is, built natively with a 16 bit int's limits (int16_limits.h), printing what the W65C816
+			#prints now.  C's own promotions (a uint16_t becomes an unsigned int) still differ natively.
+			szInt16, szWhy = Native(self.aszCompiler, self.szProgram, os.path.join(self.szWork, 'native16'),
+									['-O0', '-w', '-I' + self.szRuntime, '-include', os.path.join(HERE, 'int16_limits.h')])
+			d['int16_limits'] = szInt16 or szWhy
+			if szInt16 and szInt16 == d.get('checksum'):
+				return self.Pile(d, 'a', 'built natively with a 16 bit INT_MAX (int16_limits.h), it prints the W65C816\'s checksum, %s' % szInt16)
 		if len(set(dRefs[k] for k in ('gcc -O0', 'gcc -O2', 'clang -O0', 'clang -O2'))) > 1:
 			return self.Pile(d, 'b', 'gcc and clang at -O0 and -O2 disagree: ' + ', '.join('%s %s' % (k, dRefs[k]) for k in ('gcc -O0', 'gcc -O2', 'clang -O0', 'clang -O2')))
 		if szNow == 'unfinished':

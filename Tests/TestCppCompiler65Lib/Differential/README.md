@@ -14,7 +14,7 @@ choice was made, is `Libraries/CppCompilerLib/DifferentialTestingPlan.txt`; find
 | `findings.py` | Source | From triaged failures to `DifferentialFindings.txt`'s entries and `Differential.txt`'s cases. |
 | `known.txt` | Source | Refusals the compiler's pages already list as not supported, which triage counts against their item. |
 | `patterns.txt` | Source | Refusals already a finding, by their first error, written by `findings.py mark -pattern`. |
-| `int16_limits.h` | Source | `<limits.h>` with a 16 bit int's limits, for `reduce.py`'s native build that Csmith's `safe_math.h` takes the W65C816's branches in. |
+| `int16_limits.h` | Source | `<limits.h>` with a 16 bit int's limits, for `triage.py`'s and `reduce.py`'s native build that Csmith's `safe_math.h` takes the W65C816's branches in. |
 | `platform_generic.h` | Source | Ours, in place of Csmith's: prints the checksum the same way under g++, avr-gcc and Libc65. |
 
 ## What it needs
@@ -152,7 +152,7 @@ The rest go in the first pile that fits:
 
 | Pile | Is | How it is told |
 | --- | --- | --- |
-| a | Not the compiler's: undefined or implementation-defined behaviour Csmith let through. | gcc's UBSan or ASan stops the program; or only the W65C816 differs and the AVR (avr-gcc, an int of 16 bits, on simavr) prints the W65C816's checksum, the program as it was kept; or the W65C816 refuses it and so does avr-gcc. |
+| a | Not the compiler's: undefined or implementation-defined behaviour Csmith let through. | gcc's UBSan or ASan stops the program; or only the W65C816 differs and the AVR (avr-gcc, an int of 16 bits, on simavr) prints the W65C816's checksum, the program as it was kept; or the program built natively with a 16 bit int's limits (`int16_limits.h`: Csmith's `safe_math.h` picks its branches by `INT_MAX`) prints the W65C816's checksum; or the W65C816 refuses it and so does avr-gcc. |
 | b | Not the compiler's: g++'s or clang's, or behaviour the sanitizers can't see (the order of a call's arguments). | gcc and clang at `-O0` and `-O2` don't print one checksum. |
 | c | Doesn't fit the target. | Refused as too big ("Code is bigger than a bank", "Sections end past the limit", "The frame is too big"; asked before a, as avr-gcc's own limits would make it a), or `unfinished` and ending as g++ does with ten times the steps. |
 | d | The compiler's. | The rest.  Each of the runner's four switches below is tried alone and then all together, and those that cure it are named: the pass at fault.  A refusal whose first error `known.txt` lists is marked known, with the item it names. |
