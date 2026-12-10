@@ -261,6 +261,73 @@ void TestHCP65Contention(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two processors share one main memory (MultiprocessingPlan.txt B1): the
+// memory board is in the first's socket, and the second, without one,
+// writes and reads it.  Contention one of them latches is both's, a
+// processor's reset doesn't clear it (MPU1 and MPU2 are reset alone), and
+// the machine's does.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65SharedMainMemory(void)
+{
+	CHCP65MainMemory	cMain;
+	CHCP65				cFirst;
+	CHCP65				cSecond;
+	CHCP65MemoryBoard	cMemory;
+
+	static const uint8 auiKernal[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x55,					//8002 lda #$55
+		0x8F, 0x00, 0x00, 0x20,		//8004 sta $200000
+		0xAF, 0x00, 0x00, 0x20,		//8008 lda $200000
+		0x8D, 0x00, 0x83,			//800C sta $8300
+		0x80, 0xFE };				//800F bra $800F
+
+	cFirst.Init(TEST_HCP65_CLOCK_RATE);
+	cSecond.Init(TEST_HCP65_CLOCK_RATE);
+	TestHCP65AddMemory(&cFirst, &cMemory);
+	AssertNull(cSecond.MainMemoryAt(0x200000));
+
+	cMain.Init();
+	AssertTrue(cMain.AddProcessor(&cFirst));
+	AssertTrue(cMain.AddProcessor(&cSecond));
+	cFirst.SetMainMemory(&cMain);
+	cSecond.SetMainMemory(&cMain);
+	AssertInt(2, cMain.NumProcessors());
+	AssertTrue(&cMain == cSecond.GetMainMemory());
+	AssertTrue(cFirst.MainMemoryAt(0x200000) == cSecond.MainMemoryAt(0x200000));
+
+	TestHCP65Program(&cSecond, auiKernal, sizeof(auiKernal));
+	cSecond.GetMPURAM()[0x8300] = 0;
+	*TestHCP65Main(&cFirst, 0x200000) = 0;
+	cSecond.Reset();
+	cSecond.Run(2000);
+	AssertInt(0x55, *TestHCP65Main(&cFirst, 0x200000));
+	AssertInt(0x55, cSecond.GetMPURAM()[0x8300]);
+	AssertFalse(cFirst.IsContention());
+
+	//The first's device has main memory while the second reaches it.
+	cFirst.SetMainMemoryBusy(cSecond.NumCycles() + 1000);
+	cSecond.Reset();
+	cSecond.Run(2000);
+	AssertTrue(cSecond.IsContention());
+	AssertTrue(cFirst.IsContention());
+	AssertInt(0xFF, cFirst.ReadMainAsMaster(0x200000));
+	cSecond.Reset();
+	AssertTrue(cFirst.IsContention());
+	cMain.Reset();
+	AssertFalse(cFirst.IsContention());
+	AssertFalse(cSecond.IsContention());
+
+	cSecond.Kill();
+	cFirst.Kill();
+	cMain.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A device ROM: the magic, the board's description, the register list in
 // order whatever order it was given in, erased flash after it and bytes
 // that sum to 0.  The sound board's, as the bus reads it.
@@ -900,6 +967,7 @@ void TestHCP65Machine(void)
 	TestHCP65DeviceTick();
 	TestHCP65Timer();
 	TestHCP65Contention();
+	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();
 
 	TestStatistics();

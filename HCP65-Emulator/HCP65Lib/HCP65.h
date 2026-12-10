@@ -6,13 +6,13 @@
 #include "HCP65Registers.h"
 #include "HCP65MemoryBoard.h"
 #include "HCP65DebugPort.h"
+#include "HCP65MainMemory.h"
 #include "EmulatorDebugLib/DebugProfiler.h"
 
 
 #define HCP65_MPU_RAM_SIZE			0x80000		//512KB.
 #define HCP65_MPU_ROM_SIZE			0x80000		//512KB.
 #define HCP65_MAIN_MEMORY_SIZE		0x1000000	//16MB.
-#define HCP65_MAIN_MEMORY_BANKS		256
 #define HCP65_REMAP_TABLE			0x70000		//In MPU RAM: a 256 byte page of physical banks per process.
 #define HCP65_NUM_DEVICE_SLOTS		20			//0 to 19; 8 to 15 do not exist.
 #define HCP65_CRYSTAL_RATE			32768		//The timer and sound crystal, in Hz.
@@ -20,8 +20,10 @@
 #define HCP65_DEBUG_FILL_BYTE		0xCC		//What memory nothing has written holds in fill mode.
 
 
-//The HCP65 computer: a CFastW65C816, the processor board's memory and registers, and the devices in its
-//sockets.  See the HCP65 Computer pages of the documentation for the memory map.
+//The HCP65 computer's processor: a CFastW65C816, the processor board's memory and registers, and the devices in its
+//sockets.  See the HCP65 Computer pages of the documentation for the memory map.  Main memory (CHCP65MainMemory) is
+//the machine's: a processor alone (the Small Mainboard) has one of its own, and the Full Mainboard's three processors
+//share one (SetMainMemory; MultiprocessingPlan.txt B1).  Its memory boards are in the first processor's sockets.
 //
 //Kernel mode is a non-zero interrupt depth (counted up on each vector pull and down on each RTI), or the
 //processor not yet having been in native mode.  In kernel mode the bottom 2MB is MPU RAM, MPU ROM and the
@@ -71,10 +73,8 @@ protected:
 	CFastW65C816			mcMPU;
 	uint8*				mpuiRAM;
 	uint8*				mpuiROM;
-	uint8*				mapuiMainBanks[HCP65_MAIN_MEMORY_BANKS];	//Each 64KB bank's memory, NULL if no chip answers it.
-	CHCP65Device*		mapcWatchedBanks[HCP65_MAIN_MEMORY_BANKS];	//The board that takes each bank's writes, NULL to write it directly.
-	uint8				mauiWatchedChips[HCP65_MAIN_MEMORY_BANKS];	//The bank's chip on that board.
-	uint8				mauiWatchedBanks[HCP65_MAIN_MEMORY_BANKS];	//The bank within the chip.
+	CHCP65MainMemory	mcOwnMain;			//Main memory while the processor is alone.
+	CHCP65MainMemory*	mpcMain;			//The main memory it uses: mcOwnMain, or the machine's.
 	CHCP65Registers		mcRegisters;
 	CHCP65MemoryChannel	mcChannel;
 	CHCP65DebugPort		mcDebugPort;
@@ -84,15 +84,10 @@ protected:
 	CBreakpoints*		mapcProcessBreakpoints[HCP65_NUM_PROCESSES];	//User mode's for a process, NULL until it has any.
 	CDataWatches		mcKernelDataWatches;
 	CDataWatches		mcUserDataWatches;
-	CDataWatches		mcPhysicalDataWatches;
 	SDataWatchHit		msPhysicalHit;		//The first physical watch's access since Run began (or since one held was shown).
 	bool				mbPhysicalHitHeld;	//msPhysicalHit was made in the copier: it is shown once another process is set.
 	bool				mbRemapChanged;
 	bool				mbStopRun;
-	bool				mbContention;
-	bool				mbFill;
-	uint8				muiFillByte;
-	uint64				muiMainBusyUntil;	//The CPU cycle a device's use of main memory ends.
 
 	uint64				muiClockRate;
 	bool				mbNativeLatch;
@@ -109,6 +104,8 @@ public:
 	void				Init(uint64 uiClockRate = HCP65_DEFAULT_CLOCK_RATE);
 	void				Kill(void);
 
+	void				SetMainMemory(CHCP65MainMemory* pcMain);
+	CHCP65MainMemory*	GetMainMemory(void);
 	bool				SetDevice(int iSlot, CHCP65Device* pcDevice);
 	CHCP65Device*		GetDevice(int iSlot);
 	bool				LoadROM(uint8* puiData, size uiSize);

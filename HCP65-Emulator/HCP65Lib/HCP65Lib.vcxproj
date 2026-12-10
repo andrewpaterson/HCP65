@@ -39,6 +39,7 @@
     <ClCompile Include="HCP65Coprocessor.cpp" />
     <ClCompile Include="HCP65VIA.cpp" />
     <ClCompile Include="HCP65MemoryBoard.cpp" />
+    <ClCompile Include="HCP65MainMemory.cpp" />
     <ClCompile Include="HCP65Mainboard.cpp" />
     <ClCompile Include="HCP65SDCard.cpp" />
     <ClCompile Include="HCP65DebugTarget.cpp" />
@@ -63,6 +64,7 @@
     <ClInclude Include="HCP65Coprocessor.h" />
     <ClInclude Include="HCP65VIA.h" />
     <ClInclude Include="HCP65MemoryBoard.h" />
+    <ClInclude Include="HCP65MainMemory.h" />
     <ClInclude Include="HCP65Mainboard.h" />
     <ClInclude Include="HCP65SDCard.h" />
     <ClInclude Include="HCP65DebugTarget.h" />

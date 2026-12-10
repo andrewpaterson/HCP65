@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10, shared memory 2026-12-10)
-Next: Part B from B1 (the CHCP65 split, agreed with the coprocessor session), its documents with it
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's) and B6 (read)
+Next: B2 (CHCP65Mainboard's Full Mainboard), then B3-B5, B7-B9
 Waiting on the user: Q19 was built on Claude's choice and is open to the user
 
 Multitasking and the Full Mainboard - plan
@@ -196,6 +196,15 @@ Part B: the emulator's Full Mainboard
 B1  CHCP65 split into a processor (its W65C816, MPU RAM and ROM, its on-board registers, its sockets and their boards)
     and the machine (main memory and its channel, the mainboard's devices, the processors).  The Small Mainboard is
     the machine with one processor.  Coordinate with the coprocessor work, which adds processors of another kind.
+    Built 2026-12-10, differently: CHCP65 stays the processor (its W65C816, MPU RAM and ROM, registers, channel, debug
+    port, breakpoints and sockets), as every board and test already speaks to the processor whose socket it is in,
+    which is right for MPU1's and MPU2's boards too; what is the machine's moved out to CHCP65MainMemory
+    (HCP65MainMemory.h): the bank table and the watched chips, Contention, a device's use of the bus, fill mode and
+    the physical data watches.  A processor alone owns one (the Small Mainboard, and every test as before); a machine
+    adds its processors to one and gives it to each (CHCP65::SetMainMemory).  Its memory boards are the first
+    processor's (H3).  Contention is latched once for all and holds every processor's NMI; a processor's own reset
+    doesn't clear shared main memory's, the machine's (CHCP65MainMemory::Reset) does.  A physical watch's hit stays
+    the processor's that made the access.  Running the processors together is B4/B5's.  Test: TestHCP65SharedMainMemory.
 B2  CHCP65Mainboard accepts HMB_Full: <Processor Index="0-2"> with their sockets (H2).  MPU1's and MPU2's sockets
     refuse a board with memory windows (H3).  A processor board left out of MPU1 or MPU2 is simply not fitted.
 B3  The Processor Full Device (MPU0's device 7) and the Processor Small Device (MPU1's and MPU2's), with their device
@@ -211,6 +220,11 @@ B6  The Main Memory Full Abort board and the two Main Memory Small Abort boards 
     schematics before Part B starts: if they abort a processor's main memory accesses (outside its slot, or to
     memory it may not touch), the emulator and perhaps the kernal (C9's bank pools) must model it, and Part B and C
     may change.
+    Read 2026-12-10: they don't.  Each is the masters' ~Main selects ORed in pairs (~{0+1} to ~{6+7}) into 8 input
+    NANDs (SN74F30): two masters selecting main memory at once is ~Set Contention, which Main Memory Full Enable
+    latches as ~Contention, wired to all three processor sockets (pin B4).  No processor's ~ABORT is driven (R4, R13,
+    R18 pull them up).  So the emulator's Contention is all there is to model, machine-wide (B1), and Parts B and C
+    are unchanged.  The processors never meet on main memory (H4's slots); a board's DMA can meet any of them.
 B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and MPU2's sockets; the board scene draws
     Mainboard Full.wrl (committed 2c6739f) with its sockets measured from its PCB, and a Processor Board in each
     processor socket fitted.  Machines/FullMainboard.xml.

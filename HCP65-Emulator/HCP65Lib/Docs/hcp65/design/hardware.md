@@ -63,7 +63,10 @@ before the Native Latch, the device slots, and in user mode the bank remap throu
 exception is the common case: in kernel mode after the swap, MPU RAM is the processor's own flat block (its "hole"
 is closed), so the kernal's accesses to MPU RAM cost no callback.
 
-Main memory is a table of 256 bank pointers ([`CHCP65::MapMainMemory`]), filled from each memory board's chips
+Main memory is the machine's, not the processor's ([`CHCP65MainMemory`], `MultiprocessingPlan.txt` B1): a processor
+alone (the Small Mainboard) has one of its own, and the Full Mainboard's three processors share one
+([`CHCP65::SetMainMemory`]).  The memory boards are in the first processor's sockets, as only MPU0's have the window
+selects.  It is a table of 256 bank pointers ([`CHCP65MainMemory::Map`]), filled from each memory board's chips
 ([`CHCP65Device::GetMemoryChip`]) at the window the main memory channel gives its socket.  It is mapped again when
 a board is plugged in or the channel is written.  A bank no chip answers reads `$FF` and drops writes; two sockets
 in one window answer in the channel's socket order.  A chip whose writes its board must see (the Video Board's,
@@ -131,6 +134,11 @@ Board's DMA, the Blitter and Graphics Boards' copies) owns it until its transfer
 processor off main memory meanwhile.  The emulator models this: the board says until when
 ([`CHCP65::SetMainMemoryBusy`]), and a processor access to main memory before then latches
 [`CHCP65::IsContention`], after which main memory reads `$FF`, writes are lost and NMI is held low until reset.
+Contention is main memory's ([`CHCP65MainMemory::SetContention`]): on Mainboard Full, Main Memory Full Enable's
+`~Contention` goes to all three processor sockets, so every processor's NMI is held, and a processor's own reset
+doesn't clear it; the machine's does ([`CHCP65MainMemory::Reset`]).  Neither mainboard drives a processor's `~ABORT`
+(each is only pulled up): the abort boards find two masters on main memory at once, nothing more (read 2026-12-10,
+`MultiprocessingPlan.txt` B6).
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its
 tests assert contention never happens.  The boards' own bus drivers aren't stopped on the real board; nothing in
 the emulator stands for them.

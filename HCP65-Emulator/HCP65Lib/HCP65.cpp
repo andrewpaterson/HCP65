@@ -19,8 +19,9 @@ void CHCP65::Init(uint64 uiClockRate)
 	mpuiROM = (uint8*)malloc(HCP65_MPU_ROM_SIZE);
 	memset(mpuiRAM, 0, HCP65_MPU_RAM_SIZE);
 	memset(mpuiROM, 0xFF, HCP65_MPU_ROM_SIZE);
-	memset(mapuiMainBanks, 0, sizeof(mapuiMainBanks));
-	memset(mapcWatchedBanks, 0, sizeof(mapcWatchedBanks));
+	mcOwnMain.Init();
+	mcOwnMain.AddProcessor(this);
+	mpcMain = &mcOwnMain;
 
 	mcMPU.Init(ReadByte, WriteByte, this, mpuiRAM, HCP65_MPU_RAM_SIZE);
 	mcMPU.SetSignal(Signal);
@@ -29,16 +30,11 @@ void CHCP65::Init(uint64 uiClockRate)
 	memset(mapcProcessBreakpoints, 0, sizeof(mapcProcessBreakpoints));
 	mcKernelDataWatches.Init();
 	mcUserDataWatches.Init();
-	mcPhysicalDataWatches.Init();
 	msPhysicalHit.Clear();
 	mbPhysicalHitHeld = false;
 	mbRemapChanged = false;
 	mbStopRun = false;
 	mpcProfiler = NULL;
-	mbContention = false;
-	muiMainBusyUntil = 0;
-	mbFill = false;
-	muiFillByte = HCP65_DEBUG_FILL_BYTE;
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
@@ -91,11 +87,34 @@ void CHCP65::Kill(void)
 	}
 	mcUserBreakpoints.Kill();
 	mcKernelBreakpoints.Kill();
-	mcPhysicalDataWatches.Kill();
+	mcOwnMain.Kill();
 	mcUserDataWatches.Kill();
 	mcKernelDataWatches.Kill();
 	SafeFree(mpuiROM);
 	SafeFree(mpuiRAM);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The processor uses the machine's main memory, pcMain (which it has been
+// added to), from now on; NULL for its own.  Main memory is mapped again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetMainMemory(CHCP65MainMemory* pcMain)
+{
+	mpcMain = pcMain ? pcMain : &mcOwnMain;
+	mpcMain->Map();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65MainMemory* CHCP65::GetMainMemory(void)
+{
+	return mpcMain;
 }
 
 
@@ -188,15 +207,18 @@ void CHCP65::Reset(void)
 	mbNativeLatch = false;
 	muiInterruptDepth = 0;
 	muiProcessID = 0;
-	mbContention = false;
-	muiMainBusyUntil = 0;
+	if (mpcMain == &mcOwnMain)
+	{
+		//A machine's processors share main memory: the machine resets it.
+		mcOwnMain.Reset();
+	}
 	muiInstructionsCleared = muiInstructions;
 	msPhysicalHit.Clear();
 	mbPhysicalHitHeld = false;
 	mbRemapChanged = true;
-	if (mbFill)
+	if (mpcMain->IsFill())
 	{
-		memset(mpuiRAM, muiFillByte, HCP65_MPU_RAM_SIZE);
+		memset(mpuiRAM, mpcMain->GetFillByte(), HCP65_MPU_RAM_SIZE);
 		FillMemoryChips();
 	}
 	mcRegisters.Reset();
@@ -403,7 +425,7 @@ CDataWatches* CHCP65::GetModeDataWatches(bool bKernel)
 //////////////////////////////////////////////////////////////////////////
 CDataWatches* CHCP65::GetPhysicalDataWatches(void)
 {
-	return &mcPhysicalDataWatches;
+	return mpcMain->GetPhysicalDataWatches();
 }
 
 
@@ -431,7 +453,7 @@ const SDataWatchHit* CHCP65::GetPhysicalWatchHit(void) const
 void CHCP65::RemapChanged(void)
 {
 	mbRemapChanged = true;
-	if (mcPhysicalDataWatches.Any())
+	if (mpcMain->GetPhysicalDataWatches()->Any())
 	{
 		StopRun();
 	}
@@ -573,7 +595,7 @@ void CHCP65::UpdateInterrupts(void)
 		}
 	}
 	mcMPU.SetIRQ(bIrq);
-	mcMPU.SetNMI(mcRegisters.IsNMILow() || mbContention);
+	mcMPU.SetNMI(mcRegisters.IsNMILow() || mpcMain->IsContention());
 }
 
 
@@ -585,8 +607,7 @@ void CHCP65::UpdateInterrupts(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::SetMemoryFill(bool bFill, uint8 uiFillByte)
 {
-	mbFill = bFill;
-	muiFillByte = uiFillByte;
+	mpcMain->SetFill(bFill, uiFillByte);
 }
 
 
@@ -596,7 +617,7 @@ void CHCP65::SetMemoryFill(bool bFill, uint8 uiFillByte)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::IsMemoryFill(void) const
 {
-	return mbFill;
+	return mpcMain->IsFill();
 }
 
 
@@ -607,10 +628,7 @@ bool CHCP65::IsMemoryFill(void) const
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::FillMainMemoryBank(uint8 uiBank)
 {
-	if (mbFill && mapuiMainBanks[uiBank])
-	{
-		memset(mapuiMainBanks[uiBank], muiFillByte, 0x10000);
-	}
+	mpcMain->FillBank(uiBank);
 }
 
 
@@ -632,7 +650,7 @@ void CHCP65::FillMemoryChips(void)
 			puiChip = mapcDevices[i]->GetMemoryChip(iChip);
 			if (puiChip)
 			{
-				memset(puiChip, muiFillByte, HCP65_MEMORY_CHIP_SIZE);
+				memset(puiChip, mpcMain->GetFillByte(), HCP65_MEMORY_CHIP_SIZE);
 			}
 		}
 	}
@@ -646,10 +664,7 @@ void CHCP65::FillMemoryChips(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::SetMainMemoryBusy(uint64 uiUntil)
 {
-	if (uiUntil > muiMainBusyUntil)
-	{
-		muiMainBusyUntil = uiUntil;
-	}
+	mpcMain->SetBusy(uiUntil);
 }
 
 
@@ -662,14 +677,11 @@ void CHCP65::SetMainMemoryBusy(uint64 uiUntil)
 //////////////////////////////////////////////////////////////////////////
 uint8 CHCP65::ReadMainAsMaster(uint32 uiPhysical)
 {
-	uint8*	puiBank;
-
-	puiBank = mapuiMainBanks[(uiPhysical >> 16) & 0xFF];
-	if (mcPhysicalDataWatches.AnyReads())
+	if (mpcMain->GetPhysicalDataWatches()->AnyReads())
 	{
 		WatchPhysical(uiPhysical, false);
 	}
-	return (!mbContention && puiBank) ? puiBank[uiPhysical & 0xFFFF] : 0xFF;
+	return mpcMain->Read(uiPhysical);
 }
 
 
@@ -681,26 +693,11 @@ uint8 CHCP65::ReadMainAsMaster(uint32 uiPhysical)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::WriteMainAsMaster(uint32 uiPhysical, uint8 uiValue)
 {
-	uint8*	puiBank;
-	uint32	uiBank;
-
-	uiBank = (uiPhysical >> 16) & 0xFF;
-	puiBank = mapuiMainBanks[uiBank];
-	if (mcPhysicalDataWatches.AnyWrites())
+	if (mpcMain->GetPhysicalDataWatches()->AnyWrites())
 	{
 		WatchPhysical(uiPhysical, true);
 	}
-	if (!mbContention && puiBank)
-	{
-		if (mapcWatchedBanks[uiBank])
-		{
-			mapcWatchedBanks[uiBank]->WriteMemoryChip(mauiWatchedChips[uiBank], ((uint32)mauiWatchedBanks[uiBank] << 16) | (uiPhysical & 0xFFFF), uiValue);
-		}
-		else
-		{
-			puiBank[uiPhysical & 0xFFFF] = uiValue;
-		}
-	}
+	mpcMain->Write(uiPhysical, uiValue);
 }
 
 
@@ -710,7 +707,7 @@ void CHCP65::WriteMainAsMaster(uint32 uiPhysical, uint8 uiValue)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::IsContention(void) const
 {
-	return mbContention;
+	return mpcMain->IsContention();
 }
 
 
@@ -722,13 +719,12 @@ bool CHCP65::IsContention(void) const
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::MainMemoryAccess(void)
 {
-	if (!mbContention && (muiMainBusyUntil != 0) && (mcMPU.NumCycles() < muiMainBusyUntil))
+	if (!mpcMain->IsContention() && mpcMain->IsBusy(mcMPU.NumCycles()))
 	{
-		mbContention = true;
-		UpdateInterrupts();
+		mpcMain->SetContention();
 		EndChunk();
 	}
-	return !mbContention;
+	return !mpcMain->IsContention();
 }
 
 
@@ -953,14 +949,12 @@ CHCP65Device* CHCP65::DecodeDevice(uint32 uiAddress, uint32* puiOffset)
 //////////////////////////////////////////////////////////////////////////
 uint8 CHCP65::ReadMain(uint32 uiPhysical)
 {
-	uint8*	puiBank;
-
-	puiBank = mapuiMainBanks[(uiPhysical >> 16) & 0xFF];
-	if (mcPhysicalDataWatches.AnyReads() && (mbKernel || mcDebugPort.IsCopier(muiProcessID)))
+	if (mpcMain->GetPhysicalDataWatches()->AnyReads() && (mbKernel || mcDebugPort.IsCopier(muiProcessID)))
 	{
 		WatchPhysical(uiPhysical, false);
 	}
-	return (MainMemoryAccess() && puiBank) ? puiBank[uiPhysical & 0xFFFF] : 0xFF;
+	MainMemoryAccess();
+	return mpcMain->Read(uiPhysical);
 }
 
 
@@ -970,27 +964,12 @@ uint8 CHCP65::ReadMain(uint32 uiPhysical)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::WriteMain(uint32 uiPhysical, uint8 uiValue)
 {
-	uint8*	puiBank;
-
-	uint32	uiBank;
-
-	uiBank = (uiPhysical >> 16) & 0xFF;
-	puiBank = mapuiMainBanks[uiBank];
-	if (mcPhysicalDataWatches.AnyWrites())
+	if (mpcMain->GetPhysicalDataWatches()->AnyWrites())
 	{
 		WatchPhysical(uiPhysical, true);
 	}
-	if (MainMemoryAccess() && puiBank)
-	{
-		if (mapcWatchedBanks[uiBank])
-		{
-			mapcWatchedBanks[uiBank]->WriteMemoryChip(mauiWatchedChips[uiBank], ((uint32)mauiWatchedBanks[uiBank] << 16) | (uiPhysical & 0xFFFF), uiValue);
-		}
-		else
-		{
-			puiBank[uiPhysical & 0xFFFF] = uiValue;
-		}
-	}
+	MainMemoryAccess();
+	mpcMain->Write(uiPhysical, uiValue);
 }
 
 
@@ -1008,7 +987,7 @@ void CHCP65::WatchPhysical(uint32 uiPhysical, bool bWrite)
 	{
 		return;
 	}
-	mcPhysicalDataWatches.Access(uiPhysical & 0xFFFFFF, 1, bWrite, &msPhysicalHit);
+	mpcMain->GetPhysicalDataWatches()->Access(uiPhysical & 0xFFFFFF, 1, bWrite, &msPhysicalHit);
 	if (msPhysicalHit.bHit)
 	{
 		mbPhysicalHitHeld = mcDebugPort.IsCopier(muiProcessID);
@@ -1456,56 +1435,19 @@ uint8* CHCP65::GetMPUROM(void) const
 //////////////////////////////////////////////////////////////////////////
 uint8* CHCP65::MainMemoryAt(uint32 uiPhysical)
 {
-	uint8*	puiBank;
-
-	puiBank = mapuiMainBanks[(uiPhysical >> 16) & 0xFF];
-	return puiBank ? &puiBank[uiPhysical & 0xFFFF] : NULL;
+	return mpcMain->At(uiPhysical);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each 64KB bank of main memory as the memory boards and the channel have
-// it: a socket's chip A is the lower 2MB of its window, chip B the upper.
-// Where two sockets share a window the first in the channel's order
-// answers.
+// Main memory mapped again from the memory boards and the channel (the
+// first processor's: CHCP65MainMemory::Map).
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::MapMainMemory(void)
 {
-	CHCP65Device*	pcDevice;
-	uint8*			puiBank;
-	uint32			uiBank;
-	int				iSocket;
-	int				iSlot;
-	int				iChip;
-	int				i;
-
-	memset(mapuiMainBanks, 0, sizeof(mapuiMainBanks));
-	memset(mapcWatchedBanks, 0, sizeof(mapcWatchedBanks));
-	for (iSocket = 0; iSocket < HCP65_MEMORY_NUM_SOCKETS; iSocket++)
-	{
-		iSlot = mcChannel.GetSocketSlot(iSocket);
-		pcDevice = (iSlot >= 0) ? mapcDevices[iSlot] : NULL;
-		for (iChip = 0; pcDevice && (iChip < 2); iChip++)
-		{
-			uiBank = (uint32)mcChannel.GetSocketWindow(iSocket) * (HCP65_MEMORY_WINDOW_SIZE >> 16) + (uint32)iChip * (HCP65_MEMORY_CHIP_SIZE >> 16);
-			for (i = 0; i < (HCP65_MEMORY_CHIP_SIZE >> 16); i++, uiBank++)
-			{
-				puiBank = pcDevice->GetMemoryChipBank(iChip, i);
-				if (puiBank && !mapuiMainBanks[uiBank])
-				{
-					mapuiMainBanks[uiBank] = puiBank;
-					if (pcDevice->IsMemoryChipWatched(iChip))
-					{
-						mapcWatchedBanks[uiBank] = pcDevice;
-						mauiWatchedChips[uiBank] = (uint8)iChip;
-						mauiWatchedBanks[uiBank] = (uint8)i;
-					}
-				}
-			}
-		}
-	}
+	mpcMain->Map();
 }
 
 
