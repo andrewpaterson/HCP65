@@ -77,6 +77,8 @@
 #define KERNAL_MESSAGE_CHECK_CALLED		9			//Their answer: auiData[0] not 0 if the calls ran, [1-4] the size found.
 #define KERNAL_MESSAGE_LOAD_DRIVER		10			//To a satellite: load socket 16 + auiData[0]'s driver from its board's file.
 #define KERNAL_MESSAGE_DRIVER_LOADED	11			//Its answer: auiData[0-1] the KERNAL_LOAD_* result.
+#define KERNAL_MESSAGE_ASK_BANKS		12			//To MPU0: give the sender auiData[0] banks for its pool (C9).
+#define KERNAL_MESSAGE_GIVE_BANKS		13			//Its answer: auiData[0] banks given, [1] on their numbers.
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -101,6 +103,8 @@
 #define KERNAL_MESSAGES_RELAYED			0x0008		//MPU1 and MPU2 pinged each other through MPU0.
 #define KERNAL_MESSAGES_WROTE			0x0010		//<< n: MPUn wrote main memory throughout MPU0's DMA.
 #define KERNAL_MESSAGES_CALLED			0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
+#define KERNAL_MESSAGES_HEAP			0x1000		//<< n: MPUn's main memory heap, from its pool, ran its calls and
+													//asked MPU0 for more banks when it needed them (C9).
 
 
 struct SKernalShared;
@@ -201,6 +205,7 @@ void				KernalCheckSatellites(void);
 SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
 bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
+bool				KernalAskForBanks(uint16 uiCount);
 
 extern "C" volatile uint8	gbKernalSignalled;		//Not 0: a signal came; the queues are looked at.
 extern "C" uint8			guiKernalRaised;		//A satellite's raises of its request (SKernalShared's auiRaised).

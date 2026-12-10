@@ -33,8 +33,10 @@ void					(*gfKernalServeMessages)(void);
 #define KERNAL_CHECK_BYTES				64			//the bytes read here,
 #define KERNAL_CHECK_COUNT				16			//this many of OS.SYS's first.
 #define KERNAL_CHECK_CALL_SIZE			(KERNAL_CHECK_BYTES + KERNAL_CHECK_COUNT)
+#define KERNAL_CHECK_LARGE				((uint32)KERNAL_POOL_BANKS * KERNAL_BANK_SIZE)	//A satellite's second allocation (C9).
 
 static void	KernalSatelliteMessage(SKernalMessage* psMessage);
+static bool	KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage);
 static void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 
@@ -336,14 +338,25 @@ static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0: a message a satellite sent it outside a check.
+// MPU0: a message a satellite sent it outside a check: a call (C4), or
+// a request for banks for its pool (C9).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 {
+	SKernalMessage	sAnswer;
+
 	if (psMessage->uiType == KERNAL_MESSAGE_CALL)
 	{
 		KernalServeCall(uiFrom, psMessage->uiTag);
+	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_ASK_BANKS)
+	{
+		memset(&sAnswer, 0, sizeof(SKernalMessage));
+		sAnswer.uiType = KERNAL_MESSAGE_GIVE_BANKS;
+		sAnswer.uiTag = psMessage->uiTag;
+		sAnswer.auiData[0] = KernalGiveSatelliteBanks(uiFrom, (psMessage->auiData[0] < KERNAL_MESSAGE_DATA) ? psMessage->auiData[0] : (uint8)(KERNAL_MESSAGE_DATA - 1), &sAnswer.auiData[1]);
+		KernalSendMessage(uiFrom, &sAnswer);
 	}
 }
 
@@ -379,6 +392,54 @@ void KernalServeMessages(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite: sends MPU0 a message of uiType with uiData first in its
+// data, and waits up to KERNAL_FORWARD_TICKS for its answer of uiAnswer
+// (the same tag), in psMessage, answering other messages meanwhile.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage)
+{
+	uint16	uiStart;
+	uint16	uiTag;
+	uint8	uiFrom;
+
+	guiKernalForwardTag++;
+	uiTag = guiKernalForwardTag;
+	memset(psMessage, 0, sizeof(SKernalMessage));
+	psMessage->uiType = uiType;
+	psMessage->uiTag = uiTag;
+	psMessage->auiData[0] = uiData;
+	if (!KernalSendMessage(0, psMessage))
+	{
+		return false;
+	}
+
+	uiStart = (uint16)guiKernalTicks;
+	while ((uint16)((uint16)guiKernalTicks - uiStart) < KERNAL_FORWARD_TICKS)
+	{
+		gbKernalSignalled = 0;
+		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+		{
+			while (KernalReceiveMessage(uiFrom, psMessage))
+			{
+				if ((uiFrom == 0) && (psMessage->uiType == uiAnswer) && (psMessage->uiTag == uiTag))
+				{
+					return true;
+				}
+				KernalSatelliteMessage(psMessage);
+			}
+		}
+		if (!gbKernalSignalled)
+		{
+			KernalWaitForInterrupt();
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A satellite: call uiCall as the process whose remap page is puiPage
 // would, with A, X and Y, run by MPU0 (C4).  Waits for the answer,
 // answering other messages meanwhile, up to KERNAL_FORWARD_TICKS.  The
@@ -390,9 +451,7 @@ bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16*
 {
 	SKernalForwardedCall*	psCall;
 	SKernalMessage			sMessage;
-	uint16					uiStart;
 	uint8					uiProcessor;
-	uint8					uiFrom;
 
 	uiProcessor = KernalProcessorNumber();
 	if ((gpsKernalShared == NULL) || (uiProcessor == 0))
@@ -406,39 +465,52 @@ bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16*
 	psCall->uiY = *puiY;
 	psCall->uiCall = uiCall;
 
-	guiKernalForwardTag++;
-	memset(&sMessage, 0, sizeof(SKernalMessage));
-	sMessage.uiType = KERNAL_MESSAGE_CALL;
-	sMessage.uiTag = guiKernalForwardTag;
-	if (!KernalSendMessage(0, &sMessage))
+	if (!KernalSatelliteAsk(KERNAL_MESSAGE_CALL, 0, KERNAL_MESSAGE_CALL_DONE, &sMessage))
 	{
 		return false;
 	}
+	*puiA = psCall->uiA;
+	*puiX = psCall->uiX;
+	*puiY = psCall->uiY;
+	return sMessage.auiData[0] != 0;
+}
 
-	uiStart = (uint16)guiKernalTicks;
-	while ((uint16)((uint16)guiKernalTicks - uiStart) < KERNAL_FORWARD_TICKS)
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite (C9): asks MPU0 for uiCount banks for its pool (at least
+// KERNAL_POOL_BANKS, at most what a message holds), and adds the ones it
+// gives to its tables, free.  False if it gave none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalAskForBanks(uint16 uiCount)
+{
+	SKernalMessage	sMessage;
+	uint8			uiBank;
+	uint8			i;
+
+	if (uiCount < KERNAL_POOL_BANKS)
 	{
-		gbKernalSignalled = 0;
-		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+		uiCount = KERNAL_POOL_BANKS;
+	}
+	if (uiCount > KERNAL_MESSAGE_DATA - 1)
+	{
+		uiCount = KERNAL_MESSAGE_DATA - 1;
+	}
+	if ((gpsKernalShared == NULL) || !KernalSatelliteAsk(KERNAL_MESSAGE_ASK_BANKS, (uint8)uiCount, KERNAL_MESSAGE_GIVE_BANKS, &sMessage))
+	{
+		return false;
+	}
+	for (i = 0; (i < sMessage.auiData[0]) && (i < KERNAL_MESSAGE_DATA - 1); i++)
+	{
+		uiBank = sMessage.auiData[1 + i];
+		if ((uiBank >= KERNAL_MAIN_MEMORY_BANK) && (gauiKernalBanks[uiBank] == KERNAL_BANK_ABSENT))
 		{
-			while (KernalReceiveMessage(uiFrom, &sMessage))
-			{
-				if ((uiFrom == 0) && (sMessage.uiType == KERNAL_MESSAGE_CALL_DONE) && (sMessage.uiTag == guiKernalForwardTag))
-				{
-					*puiA = psCall->uiA;
-					*puiX = psCall->uiX;
-					*puiY = psCall->uiY;
-					return sMessage.auiData[0] != 0;
-				}
-				KernalSatelliteMessage(&sMessage);
-			}
-		}
-		if (!gbKernalSignalled)
-		{
-			KernalWaitForInterrupt();
+			KernalSetBankUse(uiBank, KERNAL_BANK_PROCESS);
 		}
 	}
-	return false;
+	gsKernalStatus.uiMainBanks = KernalNumMainBanks();
+	return sMessage.auiData[0] != 0;
 }
 
 
@@ -471,17 +543,26 @@ bool KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, ui
 //////////////////////////////////////////////////////////////////////////
 //
 // A satellite, for MPU0's check: OS.SYS's size and first bytes through
-// forwarded calls, in the main memory at puiBuffer.  Answers with
-// KERNAL_MESSAGE_CHECK_CALLED.
+// forwarded calls, in main memory from its own heap, copied to MPU0's at
+// puiMain.  Then (C9) KERNAL_CHECK_LARGE bytes from its heap, more than
+// the pool its first allocation brought, so it asks MPU0 again.  Answers
+// with KERNAL_MESSAGE_CHECK_CALLED.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCheckCall(uint8* puiBuffer, uint16 uiTag)
+static void KernalCheckCall(uint8* puiMain, uint16 uiTag)
 {
 	SKernalMessage	sAnswer;
+	uint8*			puiBuffer;
+	void*			pvLarge;
 	uint16			uiA;
 	uint16			uiX;
 	bool			bRan;
 
+	puiBuffer = (uint8*)KernalMainMalloc(KERNAL_CHECK_CALL_SIZE, KERNAL_MAIN_ONE_BANK);
+	if (puiBuffer == NULL)
+	{
+		return;
+	}
 	strcpy((char*)&puiBuffer[KERNAL_CHECK_PATH], KERNAL_OS_FILE);
 	KernalPutLong(puiBuffer, (uint32)&puiBuffer[KERNAL_CHECK_PATH]);
 	bRan = KernalForwardKernalCall(KERNAL_CALL_FILE_SIZE, puiBuffer, &uiA, &uiX);
@@ -496,6 +577,12 @@ static void KernalCheckCall(uint8* puiBuffer, uint16 uiTag)
 	KernalPutLong(&puiBuffer[12], KERNAL_CHECK_COUNT);
 	bRan = bRan && KernalForwardKernalCall(KERNAL_CALL_FILE_READ, puiBuffer, &uiA, &uiX) && (uiA == KERNAL_PROCESS_NONE);
 	sAnswer.auiData[0] = bRan ? 1 : 0;
+	memcpy(puiMain, puiBuffer, KERNAL_CHECK_CALL_SIZE);
+
+	pvLarge = KernalMainMalloc(KERNAL_CHECK_LARGE, KERNAL_MAIN_ANY_BANKS);
+	sAnswer.auiData[5] = (pvLarge && (KernalNumMainBanks() > KERNAL_POOL_BANKS)) ? 1 : 0;
+	KernalMainFree(pvLarge);
+	KernalMainFree(puiBuffer);
 	KernalSendMessage(0, &sAnswer);
 }
 
@@ -745,7 +832,9 @@ static void KernalWaitTicks(uint16 uiTicks)
 // KERNAL_OS_ADDRESS); MPU1 pings MPU2 through MPU0; then the satellites
 // write main memory without stopping while MPU0 reads from the card: its
 // DMA is in MPU0's slot only, so they needn't stop (Q23).
-// KERNAL_MESSAGES_WROTE is set for one that was writing throughout.
+// KERNAL_MESSAGES_WROTE is set for one that was writing throughout, and
+// KERNAL_MESSAGES_HEAP for one whose heap ran its calls and asked for more
+// banks when it needed them (C9).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalCheckMessages(void)
@@ -783,6 +872,10 @@ static void KernalCheckMessages(void)
 			(memcmp(&puiBuffer[KERNAL_CHECK_BYTES], (const void*)KERNAL_OS_ADDRESS, KERNAL_CHECK_COUNT) == 0))
 		{
 			gsKernalStatus.uiMessages |= (uint16)(KERNAL_MESSAGES_CALLED << i);
+			if (sMessage.auiData[5])
+			{
+				gsKernalStatus.uiMessages |= (uint16)(KERNAL_MESSAGES_HEAP << i);
+			}
 		}
 	}
 	if ((gsKernalStatus.uiMessages & ((KERNAL_MESSAGES_PONG << 1) | (KERNAL_MESSAGES_PONG << 2))) == ((KERNAL_MESSAGES_PONG << 1) | (KERNAL_MESSAGES_PONG << 2)) &&
@@ -1077,6 +1170,8 @@ void KernalSatellite(void)
 	gsKernalStatus.uiState = KERNAL_STATE_STARTING;
 	gcMallocators.InitSystem();
 	gcConstructors.Init();
+	KernalInitSatelliteMemory();
+	gfKernalAskForBanks = KernalAskForBanks;
 
 	KernalScanDevices();
 	for (uiSlot = 0; uiSlot < KERNAL_NUM_DEVICE_SLOTS; uiSlot++)

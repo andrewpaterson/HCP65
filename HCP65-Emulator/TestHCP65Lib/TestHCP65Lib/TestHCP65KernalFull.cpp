@@ -21,6 +21,9 @@
 #define TEST_KERNAL_MESSAGES_RELAYED	0x0008		//MPU1 and MPU2 pinged each other through MPU0.
 #define TEST_KERNAL_MESSAGES_WROTE		0x0010		//<< n: MPUn wrote main memory throughout MPU0's DMA.
 #define TEST_KERNAL_MESSAGES_CALLED		0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
+#define TEST_KERNAL_MESSAGES_HEAP		0x1000		//<< n: MPUn's main memory heap, from its pool, worked and refilled (C9).
+#define TEST_KERNAL_POOL_BANKS			10			//A satellite's pool after its check: 4 for its first allocation, 6 more for
+													//its 4 bank one (Kernal/KernalMemory.h's KERNAL_POOL_BANKS).
 
 
 //A Mainboard Full machine as the emulator app makes it (HCP65Emulator's SetUpMachine): a processor for each Processor
@@ -187,7 +190,9 @@ static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* s
 // drivers and loads the others from files MPU0 reads into main memory;
 // MPU0's list of boards (print.exe 6) has MPU1's UART Board after its own,
 // and nothing of MPU2's, which has no boards, or isn't fitted, nor of
-// MPU1's when it is fitted but never runs.
+// MPU1's when it is fitted but never runs.  C9: each satellite's check
+// uses its own main memory heap, whose banks it asks MPU0 for: once for
+// its first allocation, and again for a larger one.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -217,7 +222,8 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(0, sFull.asStatus[1].uiProcessors);
 		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PONG << 2) | TEST_KERNAL_MESSAGES_RELAYED |
 				  (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_WROTE << 2) |
-				  (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 2), sFull.asStatus[0].uiMessages);
+				  (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 2) |
+				  (TEST_KERNAL_MESSAGES_HEAP << 1) | (TEST_KERNAL_MESSAGES_HEAP << 2), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		AssertFalse(sFull.abContention[2]);
@@ -225,6 +231,10 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		//A satellite's boards are its own sockets': MPU1 has its UART Board, MPU2 none.
 		AssertTrue((sFull.asStatus[1].uiDevices & (1 << TEST_HCP65_FULL_UART_SOCKET)) != 0);
 		AssertInt(0, sFull.asStatus[2].uiDevices);
+
+		//C9: each satellite's banks are its pool, which MPU0 gave it as its heap asked.
+		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[1].uiMainBanks);
+		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[2].uiMainBanks);
 
 		//C5: MPU1 loaded its UART Board's driver from the file MPU0 read, and the board is in MPU0's list.
 		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);
@@ -242,7 +252,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
-		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1), sFull.asStatus[0].uiMessages);
+		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_HEAP << 1), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);

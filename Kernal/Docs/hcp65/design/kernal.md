@@ -171,6 +171,19 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
 - Opening a board on another processor isn't built yet: the board calls go to the processor that owns it (C5's rest,
   with C6 and C7).
 
+Main memory's banks are MPU0's to give (C9, [`Kernal/KernalMemory.h`]): it keeps the tables, and gives a satellite a
+pool of banks when the satellite asks ([`KernalGiveSatelliteBanks`]).  A satellite's tables have only its pool's banks,
+and its main memory heap is its own, from them: when the heap has no room, [`KernalMainMalloc`] asks MPU0 for at least
+[`KERNAL_POOL_BANKS`] more ([`KernalAskForBanks`]) and tries again.  Decisions:
+
+- A bank in a satellite's pool is a use of its own in MPU0's tables ([`KERNAL_BANK_SATELLITE`]), not an owner: an
+  owner is a process's ID or a shared block's, and a shared block's 1 and 2 would read as MPU1 and MPU2.
+- A pool, not a message for each bank, so that mapping banks for a process on a satellite (step 7) is local.
+- A satellite keeps the banks it is given, and MPU0 gives the highest free ones, not a run of neighbours, so a
+  satellite's allocation of several banks may need more asks than one.
+- [`KernalMainMalloc`] reaches the asking through a pointer only a satellite sets ([`gfKernalAskForBanks`]): the boot
+  loader builds `KernalMemory.cpp` without the processors' code.
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards)
-Next: step 5 of the Order (C9: bank pools for the satellites, a kernal main memory heap each)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps)
+Next: step 6 of the Order (C13 and C14: the maths tables mapped on the satellites, a copier page each)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -456,6 +456,21 @@ C9  Main memory banks (my choice): MPU0 owns the allocator and gives each satell
     asks, so mapping banks for a process doesn't need a message each time.  The kernal's main memory heap
     (KernalMainMalloc, C4's buffers) is not shared: each processor's kernal has its own, in banks from its pool, and
     frees only its own blocks.  A buffer handed to another processor in a call is the caller's until the reply.
+    Built 2026-12-10 (step 5 of the Order).  MPU0 keeps the tables of main memory's banks; a bank in a satellite's pool
+    is KERNAL_BANK_SATELLITE (+ 1 for MPU2) in them, not an owner, which a shared block's ID could be taken for.  A
+    satellite's tables start empty (KernalInitSatelliteMemory) and its heap with no banks; when the heap has no room,
+    KernalMainMalloc asks MPU0 (KernalAskForBanks, KERNAL_MESSAGE_ASK_BANKS: at least KERNAL_POOL_BANKS, 4, at most
+    11, what a message holds), MPU0 gives the highest banks no process has (KernalGiveSatelliteBanks) and the satellite
+    tries again.  KernalMainMalloc reaches the asking through a pointer only a satellite sets (gfKernalAskForBanks):
+    the boot loader builds KernalMemory.cpp without KernalProcessors.cpp.  The satellite's wait for MPU0's answer is
+    shared with the forwarded calls' (KernalSatelliteAsk).  A satellite's status's uiMainBanks is its pool.  Tests:
+    TestHCP65KernalFull: each satellite's check now runs its forwarded calls in its own heap's memory and then takes 4
+    banks, more than its pool has, so asks again (KERNAL_MESSAGES_HEAP), ending with 10 banks.  Not done: a satellite
+    never gives banks back; a large allocation needs neighbouring banks in the pool, which MPU0 doesn't try to give;
+    process banks on a satellite come from the pool with step 7; an answer to an outer ask that comes while the
+    satellite waits for an inner one (a message it served meanwhile asking MPU0 too) is dropped, which step 7's one
+    forwarding context per processor (Q25) must settle.  Room: about 0.7KB, 0.3KB and 16.9KB left (18KB; C9 used
+    2.8KB), the late code full.
 C10 Placement (Q2): a started program goes to the least busy processor (fewest runnable processes), MPU0 included, and
     stays there until it ends; a program run with KernalExecute runs on its caller's processor.  The start call may
     name a processor.
@@ -504,7 +519,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 3  Kernal room (Q18's way: shrink, move), before C's code.
 4  C5's first part and C8: satellites scan and report their sockets, MPU0 makes the one list, each satellite loads
    its own drivers from files MPU0 reads; a missing satellite's boards aren't listed (built 2026-12-10).
-5  C9: bank pools for the satellites, a kernal main memory heap each.
+5  C9: bank pools for the satellites, a kernal main memory heap each (built 2026-12-10).
 6  C13 and C14: the maths tables mapped on the satellites, a copier page each.
 7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor.
 8  C5's board calls, C6 and C7, and forwarded file handles owned by the caller's own process.

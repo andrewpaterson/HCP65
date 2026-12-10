@@ -39,6 +39,14 @@
 #define KERNAL_BANK_HEAP_MORE		4			//and the region's banks after it.
 #define KERNAL_BANK_LOW				5			//Below KERNAL_MAIN_MEMORY_BANK: only a process's heap (KernalMapHeapBanks).
 #define KERNAL_BANK_COPIER			6			//The copier's (KernalCopier.h), taken only when there are low banks.
+#define KERNAL_BANK_SATELLITE		7			//MPU0's: in MPU1's pool (C9), and KERNAL_BANK_SATELLITE + 1 in MPU2's.
+
+//Mainboard Full (MultiprocessingPlan.txt C9): MPU0 keeps the tables of main memory's banks, and gives each satellite a
+//pool of banks when it asks (KernalGiveSatelliteBanks), at least KERNAL_POOL_BANKS at a time.  A satellite's tables
+//have only its pool's banks, KERNAL_BANK_PROCESS until it uses them; its main memory heap is its own, from them, and
+//when the heap has no room KernalMainMalloc asks MPU0 for more (KernalAskForBanks) and tries again.  A satellite keeps
+//the banks it is given.
+#define KERNAL_POOL_BANKS			4
 
 //KernalMainMalloc's bOneBank.
 #define KERNAL_MAIN_ANY_BANKS		false		//The memory may cross from a bank into the next.
@@ -66,6 +74,10 @@ extern uint8	guiKernalCopierBank;		//KERNAL_BANK_COPIER's, 0 without low banks.
 
 extern "C" void	KernalInitHeap(void);
 bool			KernalInitMainMemory(void);
+void			KernalInitSatelliteMemory(void);
+extern bool		(*gfKernalAskForBanks)(uint16 uiCount);	//A satellite's KernalAskForBanks (KernalProcessors.h), NULL on MPU0
+														//and in the boot loader, which have no pool.
+uint8			KernalGiveSatelliteBanks(uint8 uiProcessor, uint8 uiCount, uint8* puiBanks);
 uint16			KernalNumMainBanks(void);
 bool			KernalIsBankFree(uint16 uiPhysical);
 void			KernalSetBankUse(uint16 uiPhysical, uint8 uiUse);

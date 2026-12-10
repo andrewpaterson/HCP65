@@ -30,6 +30,7 @@ uint16					guiKernalLowBanks;
 uint16					guiKernalFreeLowBanks;
 uint8					guiKernalCopierBank;
 static uint16			guiKernalLowestFree;	//No bank below it is free (it may not be).
+bool					(*gfKernalAskForBanks)(uint16 uiCount);
 //The main memory heap's banks are the ones no process has: it takes them highest first.
 class CKernalMainBanks : public CBankSource
 {
@@ -469,6 +470,46 @@ bool KernalInitMainMemory(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite (C9): its tables have no banks until MPU0 gives it some
+// (KernalAskForBanks), and its main memory heap is empty until it asks.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalInitSatelliteMemory(void)
+{
+	memset(gauiKernalBanks, KERNAL_BANK_ABSENT, sizeof(gauiKernalBanks));
+	memset(gauiKernalBankOwners, 0, sizeof(gauiKernalBankOwners));
+	guiKernalLowestFree = KERNAL_NUM_BANKS;
+	gbKernalMainHeap = gcKernalMainHeap.Init((void*)((uint32)KERNAL_MAIN_MEMORY_BANK << 16), (uint32)(KERNAL_NUM_BANKS - KERNAL_MAIN_MEMORY_BANK) << 16, KERNAL_BANK_SIZE, &gcKernalMainBanks, 1, true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0: up to uiCount banks no process has, highest first, for satellite
+// uiProcessor's pool, in puiBanks.  Returns how many.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalGiveSatelliteBanks(uint8 uiProcessor, uint8 uiCount, uint8* puiBanks)
+{
+	uint16	uiBank;
+	uint8	uiGiven;
+
+	uiGiven = 0;
+	for (uiBank = KERNAL_NUM_BANKS - 1; (uiBank >= KERNAL_MAIN_MEMORY_BANK) && (uiGiven < uiCount); uiBank--)
+	{
+		if (KernalIsBankFree(uiBank))
+		{
+			KernalSetBankUse(uiBank, (uint8)(KERNAL_BANK_SATELLITE - 1 + uiProcessor));
+			puiBanks[uiGiven] = (uint8)uiBank;
+			uiGiven++;
+		}
+	}
+	return uiGiven;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The banks of main memory there are, the kernal's included.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -500,11 +541,18 @@ uint16 KernalNumMainBanks(void)
 //////////////////////////////////////////////////////////////////////////
 void* KernalMainMalloc(uint32 uiBytes, bool bOneBank)
 {
+	void*	pv;
+
 	if (!gbKernalMainHeap || (bOneBank && (uiBytes > gcKernalMainHeap.MaxSmall())))
 	{
 		return NULL;
 	}
-	return gcKernalMainHeap.Malloc(uiBytes);
+	pv = gcKernalMainHeap.Malloc(uiBytes);
+	if (!pv && gfKernalAskForBanks && gfKernalAskForBanks((uint16)((uiBytes >> 16) + 2)))
+	{
+		pv = gcKernalMainHeap.Malloc(uiBytes);
+	}
+	return pv;
 }
 
 
