@@ -110,6 +110,8 @@ uint16	KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks);
 uint16	KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared);
 uint16	KernalMapShared(uint8 uiShared, uint32 uiAddress);
 uint16	KernalUnmapShared(uint32 uiAddress);
+uint16	KernalSatelliteShared(bool bMake, uint8 uiData, uint8* puiShared);
+void	KernalDropShared(uint8 uiShared);
 
 //The running process's memory, for drivers: a process address's physical address and how much of its bank is left
 //(NULL for an address in a low bank, KernalMemory.h's KERNAL_BANK_LOW, which kernel mode can't reach), and copies to

@@ -710,14 +710,38 @@ static void KernalPutShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalTakeShared(uint8* puiPage, uint8 uiBank, uint8 uiShared)
 {
+	memset(&puiPage[uiBank], 0, gauiKernalSharedBanks[uiShared - 1]);
+	KernalDropShared(uiShared);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One less process maps shared block uiShared (on MPU0, a satellite
+// counting as one while any of its processes maps it, C11).  When none
+// is left a satellite tells MPU0 (KernalLeaveShared), and MPU0 frees the
+// block's banks.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDropShared(uint8 uiShared)
+{
 	uint16	uiPhysical;
 
-	memset(&puiPage[uiBank], 0, gauiKernalSharedBanks[uiShared - 1]);
+	if ((uiShared == 0) || (uiShared > KERNAL_MAX_SHARED_BLOCKS) || (gauiKernalSharedMaps[uiShared - 1] == 0))
+	{
+		return;
+	}
 	gauiKernalSharedMaps[uiShared - 1]--;
 	if (gauiKernalSharedMaps[uiShared - 1] != 0)
 	{
 		return;
 	}
+	if (KernalProcessorNumber() != 0)
+	{
+		KernalLeaveShared(uiShared);
+		return;
+	}
+	KernalPublishShared(uiShared, 0);
 	for (uiPhysical = 1; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
 	{
 		if (gauiKernalBankOwners[uiPhysical] == uiShared)
@@ -745,25 +769,18 @@ static uint8 KernalSharedAt(const uint8* puiPage, uint8 uiBank)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The share banks call (MultiprocessingPlan.txt A8): a new shared block
-// of uiBanks banks of main memory, cleared, mapped into the running
-// process at uiAddress's bank, which must be unmapped heap banks.  Its
-// ID in *puiShared.
+// MPU0: a new shared block of uiBanks banks of main memory, cleared, that
+// nothing maps yet, published for the satellites (C11).  Its ID in
+// *puiShared.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
+KERNAL_NO_INLINE static uint16 KernalMakeShared(uint16 uiBanks, uint8* puiShared)
 {
-	uint8*	puiPage;
 	uint8*	puiBank;
 	uint16	uiPhysical;
 	uint8	uiShared;
 	uint16	i;
 
-	puiPage = KernalRemapPage(guiKernalProcess);
-	if (!KernalAreBanksUnmapped(puiPage, uiAddress, uiBanks))
-	{
-		return KERNAL_PROCESS_BAD_ADDRESS;
-	}
 	uiShared = 1;
 	while (gauiKernalSharedMaps[uiShared - 1] != 0)
 	{
@@ -789,6 +806,72 @@ uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
 		memset(puiBank + 0x8000, 0, 0x8000);
 	}
 	gauiKernalSharedBanks[uiShared - 1] = (uint8)uiBanks;
+	KernalPublishShared(uiShared, (uint8)uiBanks);
+	*puiShared = uiShared;
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, for a satellite (C11): a new shared block of uiData banks if
+// bMake, or shared block uiData, which the satellite maps, counted once
+// for it; the block in *puiShared.  A KERNAL_PROCESS_* result.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalSatelliteShared(bool bMake, uint8 uiData, uint8* puiShared)
+{
+	uint16	uiResult;
+
+	if (bMake)
+	{
+		uiResult = KernalMakeShared(uiData, puiShared);
+	}
+	else
+	{
+		*puiShared = uiData;
+		uiResult = ((uiData != 0) && (uiData <= KERNAL_MAX_SHARED_BLOCKS) && (gauiKernalSharedMaps[uiData - 1] != 0)) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_NOT_FOUND;
+	}
+	if (uiResult == KERNAL_PROCESS_NONE)
+	{
+		gauiKernalSharedMaps[*puiShared - 1]++;
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The share banks call (MultiprocessingPlan.txt A8): a new shared block
+// of uiBanks banks of main memory, cleared, mapped into the running
+// process at uiAddress's bank, which must be unmapped heap banks.  Its
+// ID in *puiShared.  A satellite has MPU0 make it (C11).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
+{
+	uint8*	puiPage;
+	uint8	uiShared;
+	uint16	uiResult;
+
+	puiPage = KernalRemapPage(guiKernalProcess);
+	if (!KernalAreBanksUnmapped(puiPage, uiAddress, uiBanks))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	uiShared = 0;
+	if (KernalProcessorNumber() != 0)
+	{
+		uiResult = (uiBanks < 256) ? KernalAskShared(KERNAL_MESSAGE_SHARE, (uint8)uiBanks, &uiShared) : KERNAL_PROCESS_NO_MEMORY;
+	}
+	else
+	{
+		uiResult = KernalMakeShared(uiBanks, &uiShared);
+	}
+	if (uiResult != KERNAL_PROCESS_NONE)
+	{
+		return uiResult;
+	}
 	KernalPutShared(puiPage, (uint8)(uiAddress >> 16), uiShared);
 	*puiShared = uiShared;
 	return KERNAL_PROCESS_NONE;
@@ -800,15 +883,33 @@ uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
 // The map shared call: shared block uiShared mapped into the running
 // process at uiAddress's bank, which must be unmapped heap banks.
 // KERNAL_PROCESS_NOT_FOUND if there is no such block, and
-// KERNAL_PROCESS_BAD_ADDRESS if the process maps it already.
+// KERNAL_PROCESS_BAD_ADDRESS if the process maps it already.  A block is
+// MPU0's: a satellite whose processes don't map it yet asks MPU0 (C11).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalMapShared(uint8 uiShared, uint32 uiAddress)
 {
 	uint8*	puiPage;
 	uint16	uiBank;
+	uint16	uiResult;
+	bool	bAsked;
 
-	if ((uiShared == 0) || (uiShared > KERNAL_MAX_SHARED_BLOCKS) || (gauiKernalSharedMaps[uiShared - 1] == 0))
+	if ((uiShared == 0) || (uiShared > KERNAL_MAX_SHARED_BLOCKS))
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+
+	//Asked first: the block's size is MPU0's once it counts this processor, so it can't change meanwhile.
+	bAsked = (KernalProcessorNumber() != 0) && (gauiKernalSharedMaps[uiShared - 1] == 0);
+	if (bAsked)
+	{
+		uiResult = KernalAskShared(KERNAL_MESSAGE_MAP_SHARED, uiShared, &uiShared);
+		if (uiResult != KERNAL_PROCESS_NONE)
+		{
+			return uiResult;
+		}
+	}
+	else if (gauiKernalSharedMaps[uiShared - 1] == 0)
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
@@ -822,6 +923,10 @@ uint16 KernalMapShared(uint8 uiShared, uint32 uiAddress)
 	}
 	if (!KernalAreBanksUnmapped(puiPage, uiAddress, gauiKernalSharedBanks[uiShared - 1]))
 	{
+		if (bAsked)
+		{
+			KernalLeaveShared(uiShared);
+		}
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
 	KernalPutShared(puiPage, (uint8)(uiAddress >> 16), uiShared);

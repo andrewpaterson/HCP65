@@ -91,6 +91,10 @@
 #define KERNAL_MESSAGE_PROCESS_ENDED	21			//Process auiData[1] of processor auiData[0] ended: close its handles (C6).
 #define KERNAL_MESSAGE_ASK_LOAD			22			//To a satellite: how busy is it (KernalLoad, C10)?
 #define KERNAL_MESSAGE_LOAD				23			//Its answer: auiData[0].
+#define KERNAL_MESSAGE_SHARE			24			//To MPU0: make a shared block of auiData[0] banks, the sender mapping it (C11).
+#define KERNAL_MESSAGE_MAP_SHARED		25			//To MPU0: the sender maps shared block auiData[0] too.
+#define KERNAL_MESSAGE_SHARED			26			//The answer to either: auiData[0-3] the KERNAL_PROCESS_* result, [4] the block.
+#define KERNAL_MESSAGE_UNMAP_SHARED		27			//To MPU0: the sender maps shared block auiData[0] no more.
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -230,6 +234,8 @@ struct SKernalShared
 	volatile uint8		uiLateReady;		//Set once MPU0 has set the pointers above: a satellite polls this byte, never a
 											//pointer MPU0 may be half way through writing.
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
+	uint8				auiSharedOwners[KERNAL_NUM_BANKS];			//MPU0's: the shared block each physical bank is, 0 if none (C11),
+	uint8				auiSharedSizes[KERNAL_MAX_SHARED_BLOCKS];	//and each block's banks.
 };
 
 
@@ -252,6 +258,9 @@ SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
 bool				KernalForwardCall(uint8 uiTo, uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY, uint32 uiTicks);
 void				KernalTellProcessEnded(uint8 uiProcess);
 uint8				KernalPlaceProgram(void);
+void				KernalPublishShared(uint8 uiShared, uint8 uiBanks);
+uint16				KernalAskShared(uint8 uiType, uint8 uiData, uint8* puiShared);
+void				KernalLeaveShared(uint8 uiShared);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);

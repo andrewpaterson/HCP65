@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID)
-Next: step 10 of the Order (C11: shared memory across processors)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors)
+Next: step 11 of the Order (C12: the console on MPU0)
 Waiting on the user: nothing (Q26 and Q27 answered 2026-12-10)
 
 Multitasking and the Full Mainboard - plan
@@ -534,6 +534,21 @@ C10 Placement (Q2): a started program goes to the least busy processor (fewest r
     MPU2, MPU0 with MPU1 held.  1.9KB of the kernal's room with C15 (6.8KB left).
 C11 Shared memory (A8) works across processors: the banks are physical, mapped into each process's page on its own
     processor.
+    Built 2026-12-10 (step 10 of the Order).  The blocks are MPU0's: it makes them, from main memory's banks, and
+    publishes each block's banks and size in the shared area (KernalPublishShared).  A satellite's share call has MPU0
+    make the block (KERNAL_MESSAGE_SHARE); its first process to map one asks MPU0 (KERNAL_MESSAGE_MAP_SHARED) before
+    checking the banks, so the size can't change meanwhile, and leaves again if the banks are wrong.  It marks the
+    block's banks with the block's ID in its own bank owners, so KernalMapBanks, the heap and a process's end pass them
+    by as on MPU0, and counts its own processes; MPU0 counts each satellite as one.  The satellite's last unmap (or
+    its last mapping process's end) unmarks them and tells MPU0 (KERNAL_MESSAGE_UNMAP_SHARED), which frees the block
+    when nothing maps it.  A bug found on the way: the answer's result is four bytes (KernalPutLong), and overwrote
+    the block's ID until it moved to auiData[4].  Tests: TestHCP65KernalFull's print.exe 7 shares a block and starts
+    print.exe 13 on MPU1 with its ID; that refuses a bad address and a second map, maps it, reads MPU0's text and
+    writes back, shares a block of its own and ends with both mapped; MPU0 maps and reads MPU1's block, before and
+    after MPU1's program ended, and both IDs are free again after.  With MPU1 held the start fails and the block is
+    still freed.  Checked that each check bites: without the satellite's leave message the test fails, and without
+    the leave after a refused map the IDs come back as 2 and 3.  KernalServeMessage and KernalReceiveMessage are no longer inlined,
+    which paid for most of it: 2.3KB of the kernal's room with C11 (4.5KB left).
 C12 The console (who is in the foreground, the text, the screen) lives in MPU0's kernal: a satellite's program
     forwards its console and screen calls; the foreground program may be on any processor.  The screen's board is
     always MPU0's (the Video Board needs a memory window, H3), but the keyboard need not be: a PS2 or UART board in
@@ -606,7 +621,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
    (built 2026-12-10).
 9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor) (built
    2026-12-10).
-10 C11: shared memory across processors.
+10 C11: shared memory across processors (built 2026-12-10).
 11 C12: the console on MPU0.
 12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session).
 13 The rest of Part E, then the plan finished.

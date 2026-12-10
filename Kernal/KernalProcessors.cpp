@@ -269,7 +269,7 @@ bool KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage)
 // False if there is none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage)
+KERNAL_NO_INLINE bool KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage)
 {
 	SKernalMessageQueue*	psQueue;
 	uint8					uiTo;
@@ -465,6 +465,103 @@ KERNAL_NO_INLINE static void KernalPassEnd(uint8 uiProcessor, uint8 uiProcess)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// MPU0 (C11): shared block uiShared's banks, uiBanks of them, put in the
+// shared area for the satellites, or taken out if uiBanks is 0 (before
+// MPU0's tables free them).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalPublishShared(uint8 uiShared, uint8 uiBanks)
+{
+	uint16	uiPhysical;
+
+	if (gpsKernalShared == NULL)
+	{
+		return;
+	}
+	gpsKernalShared->auiSharedSizes[uiShared - 1] = uiBanks;
+	for (uiPhysical = 1; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
+	{
+		if (gauiKernalBankOwners[uiPhysical] == uiShared)
+		{
+			gpsKernalShared->auiSharedOwners[uiPhysical] = (uiBanks != 0) ? uiShared : 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite (C11): shared block uiShared's banks, as MPU0 published
+// them, marked as the block's in its own tables (uiOwner uiShared) or
+// unmarked (0).  They aren't its pool's, so nothing else changes.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalMarkShared(uint8 uiShared, uint8 uiOwner)
+{
+	uint16	uiPhysical;
+
+	for (uiPhysical = 1; uiPhysical < KERNAL_NUM_BANKS; uiPhysical++)
+	{
+		if (gpsKernalShared->auiSharedOwners[uiPhysical] == uiShared)
+		{
+			KernalSetBankOwner(uiPhysical, uiOwner);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite (C11): has MPU0 make a shared block of uiData banks
+// (KERNAL_MESSAGE_SHARE), or count this processor as mapping block uiData
+// (KERNAL_MESSAGE_MAP_SHARED); its first process to map one asks.  MPU0's
+// KERNAL_PROCESS_* result; the block in *puiShared, its banks marked as
+// its own (KernalMarkShared).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalAskShared(uint8 uiType, uint8 uiData, uint8* puiShared)
+{
+	SKernalMessage	sMessage;
+	uint16			uiResult;
+	uint8			uiShared;
+
+	if ((gpsKernalShared == NULL) || !KernalSatelliteAsk(uiType, uiData, KERNAL_MESSAGE_SHARED, &sMessage))
+	{
+		return KERNAL_PROCESS_NO_MEMORY;
+	}
+	uiResult = (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
+	uiShared = sMessage.auiData[4];
+	if ((uiResult == KERNAL_PROCESS_NONE) && (uiShared != 0) && (uiShared <= KERNAL_MAX_SHARED_BLOCKS))
+	{
+		gauiKernalSharedBanks[uiShared - 1] = gpsKernalShared->auiSharedSizes[uiShared - 1];
+		KernalMarkShared(uiShared, uiShared);
+		*puiShared = uiShared;
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A satellite (C11): its last process mapping shared block uiShared has
+// unmapped it: its banks are unmarked and MPU0 is told, which frees the
+// block if no other processor maps it.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalLeaveShared(uint8 uiShared)
+{
+	SKernalMessage	sMessage;
+
+	KernalMarkShared(uiShared, 0);
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_UNMAP_SHARED;
+	sMessage.auiData[0] = uiShared;
+	KernalSendMessage(0, &sMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0's process (C10, Q27): the least busy processor that is up
 // (KernalLoad), MPU0 if they are as busy, then MPU1.  Each satellite is
 // asked, and the process sleeps until they have all answered, or a second
@@ -570,7 +667,7 @@ KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 // request for banks for its pool (C9), or for the maths tables (C13).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
+KERNAL_NO_INLINE static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 {
 	SKernalMessage	sAnswer;
 
@@ -598,6 +695,18 @@ static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 	else if ((psMessage->uiType == KERNAL_MESSAGE_PROGRAM_STARTED) || (psMessage->uiType == KERNAL_MESSAGE_PROGRAM_ENDED))
 	{
 		KernalRemoteAnswered(uiFrom, psMessage);
+	}
+	else if ((psMessage->uiType == KERNAL_MESSAGE_SHARE) || (psMessage->uiType == KERNAL_MESSAGE_MAP_SHARED))
+	{
+		memset(&sAnswer, 0, sizeof(SKernalMessage));
+		sAnswer.uiType = KERNAL_MESSAGE_SHARED;
+		sAnswer.uiTag = psMessage->uiTag;
+		KernalPutLong(sAnswer.auiData, KernalSatelliteShared(psMessage->uiType == KERNAL_MESSAGE_SHARE, psMessage->auiData[0], &sAnswer.auiData[4]));
+		KernalSendMessage(uiFrom, &sAnswer);
+	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_UNMAP_SHARED)
+	{
+		KernalDropShared(psMessage->auiData[0]);
 	}
 }
 

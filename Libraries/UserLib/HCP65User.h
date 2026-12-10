@@ -226,7 +226,8 @@ extern "C" uint16	KernalUnmapBanks(void* pvBank, uint16 uiBanks);
 //pointers.  A program shares memory with programs it starts by passing them the block's ID (as their argument, say).
 //Choose banks the heap won't grow into (the highest below KERNAL_HEAP_END, for example): KernalMapBanks refuses a
 //bank a shared block is mapped at.  The kernal frees a block when the last program mapping it unmaps it or ends.  Up
-//to KERNAL_MAX_SHARED_BLOCKS blocks are shared at once.  There are no locks: shared data needs single-writer structures.
+//to KERNAL_MAX_SHARED_BLOCKS blocks are shared at once, by programs on any processor of the Full Mainboard.  There are
+//no locks: shared data needs single-writer structures.
 #define KERNAL_MAX_SHARED_BLOCKS	8
 
 //A new block of uiBanks banks, cleared, mapped from pvBank (the first byte of a bank); its ID (1 to

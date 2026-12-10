@@ -157,7 +157,7 @@ at banks of its own heap.  There are no threads; a program and the helpers it st
   maps a block once.  Choose banks the heap won't grow into, the highest below `$FB0000` say: the heap's
   [`KernalMapBanks`] refuses a bank a block is mapped at, so [`malloc`] would stop there.
 - A program gives a block's ID to the programs it starts, as their argument for instance.  Any program with the ID
-  can map it.
+  can map it, on any processor of the Full Mainboard: a block is the machine's, not one processor's.
 - The kernel frees a block when the last program mapping it unmaps it or ends.  [`KernalMapShared`] on a freed
   block, or an ID that was never given, is [`KERNAL_RESULT_NOT_FOUND`].
 - A block's banks are main memory the kernel reaches (never [low banks](#low-banks)), and never main memory's last

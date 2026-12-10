@@ -29,6 +29,11 @@ extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 #define PRINT_PLACED		5				//PrintPlaced's programs,
 #define PRINT_PLACED_SLEEP	2560			//which sleep ten seconds unless they are ended,
 #define PRINT_PLACED_SETTLE	16				//and the ticks each is given to go to sleep before the next starts.
+#define PRINT_FIRST_BANK	0xF80000		//PrintShared's blocks: MPU0's maps its own here and MPU1's program the other,
+#define PRINT_SECOND_BANK	0xE00000		//and the other way round here.
+#define PRINT_OTHER_ID		128				//In MPU0's block: the ID of MPU1's program's block,
+#define PRINT_GO			129				//and not 0 once MPU0 has read it.
+#define PRINT_POLLS			2560			//The most ticks either waits for the other.
 #define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
 #define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
@@ -283,6 +288,128 @@ static void PrintToMPU1(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// print.exe 13 on MPU1 (C11): maps the shared block named in the
+// argument's high byte, which MPU0's program shared, after trying where
+// it can't (69 if that isn't refused), and writes what it read there
+// after it; can't map it twice (68); shares a block of its own, writes in it and puts
+// its ID in the first; when MPU0 has read it, writes in it again and
+// exits with both mapped, so its end unmaps them.  Exits with 13, 70 +
+// the map's result, 80 + the share's, or 90 if MPU0 didn't answer.
+//
+//////////////////////////////////////////////////////////////////////////
+static int PrintSharedChild(uint8 uiShared)
+{
+	volatile char*	pcFirst;
+	volatile char*	pcSecond;
+	uint8			uiOther;
+	uint16			uiResult;
+	int				i;
+
+	pcFirst = (volatile char*)PRINT_SECOND_BANK;
+	pcSecond = (volatile char*)PRINT_FIRST_BANK;
+	if (KernalMapShared(uiShared, (void*)KERNAL_HEAP_END) != KERNAL_RESULT_BAD_ADDRESS)
+	{
+		return 69;
+	}
+	uiResult = KernalMapShared(uiShared, (void*)pcFirst);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		return 70 + uiResult;
+	}
+	if (KernalMapShared(uiShared, (void*)pcSecond) != KERNAL_RESULT_BAD_ADDRESS)
+	{
+		return 68;
+	}
+	sprintf((char*)&pcFirst[64], "read %s", (const char*)pcFirst);
+	uiOther = 0;
+	uiResult = KernalShareBanks((void*)pcSecond, 1, &uiOther);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		return 80 + uiResult;
+	}
+	strcpy((char*)pcSecond, "MPU1's block");
+	pcFirst[PRINT_OTHER_ID] = (char)uiOther;
+	for (i = 0; (pcFirst[PRINT_GO] == 0) && (i < PRINT_POLLS); i++)
+	{
+		KernalSleep(1);
+	}
+	if (pcFirst[PRINT_GO] == 0)
+	{
+		return 90;
+	}
+	strcpy((char*)pcSecond, "MPU1's block, later");
+	return 13;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// C11: shared memory across processors.  MPU0's program shares a block,
+// runs print.exe 13 on MPU1 with it (PrintSharedChild), maps the block
+// that shares and reads both, and after it ends reads its block again
+// (still there: this program maps it).  Then both are unmapped, freed,
+// and shared again with the same IDs.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintShared(void)
+{
+	volatile char*	pcFirst;
+	volatile char*	pcSecond;
+	uint16			uiProgram;
+	uint16			uiExitCode;
+	uint16			uiResult;
+	uint8			uiShared;
+	uint8			uiOther;
+	int				i;
+
+	pcFirst = (volatile char*)PRINT_FIRST_BANK;
+	pcSecond = (volatile char*)PRINT_SECOND_BANK;
+	uiShared = 0;
+	uiResult = KernalShareBanks((void*)pcFirst, 1, &uiShared);
+	printf("Shared %u as %u", (unsigned int)uiResult, (unsigned int)uiShared);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		printf("\n");
+		return;
+	}
+	strcpy((char*)pcFirst, "From MPU0");
+	uiProgram = 0;
+	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(13 | (uiShared << 8)), KERNAL_START_ON(1), &uiProgram);
+	printf(", MPU1 start %u\n", (unsigned int)uiResult);
+	if (uiResult == KERNAL_RESULT_SUCCESS)
+	{
+		for (i = 0; (pcFirst[PRINT_OTHER_ID] == 0) && (i < PRINT_POLLS); i++)
+		{
+			KernalSleep(1);
+		}
+		uiOther = (uint8)pcFirst[PRINT_OTHER_ID];
+		uiResult = KernalMapShared(uiOther, (void*)pcSecond);
+		printf("MPU1 wrote \"%s\", shared %u, mapped %u: \"%s\"\n", (const char*)&pcFirst[64], (unsigned int)uiOther, (unsigned int)uiResult,
+			   (uiResult == KERNAL_RESULT_SUCCESS) ? (const char*)pcSecond : "");
+		pcFirst[PRINT_GO] = 1;
+		uiExitCode = 0;
+		KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+		printf("MPU1 exit %u, then \"%s\"\n", (unsigned int)uiExitCode, (uiResult == KERNAL_RESULT_SUCCESS) ? (const char*)pcSecond : "");
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			KernalUnmapShared((void*)pcSecond);
+		}
+	}
+	KernalUnmapShared((void*)pcFirst);
+
+	uiShared = 0;
+	uiOther = 0;
+	uiResult = KernalShareBanks((void*)pcFirst, 1, &uiShared);
+	printf("Again %u:%u", (unsigned int)uiResult, (unsigned int)uiShared);
+	uiResult = KernalShareBanks((void*)pcSecond, 1, &uiOther);
+	printf(" %u:%u\n", (unsigned int)uiResult, (unsigned int)uiOther);
+	KernalUnmapShared((void*)pcFirst);
+	KernalUnmapShared((void*)pcSecond);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // C10 and C15: PRINT_PLACED programs started without naming a processor,
 // each going to the least busy (each sleeps, so counts 1, and this one
 // runs, so counts 2), then every program on every processor listed, and
@@ -366,6 +493,10 @@ int main(void)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
+	if ((KernalGetArgument() & 0xFF) == 13)
+	{
+		return PrintSharedChild((uint8)(KernalGetArgument() >> 8));
+	}
 	if (KernalGetArgument() == 11)
 	{
 		return (KernalSleep(PRINT_PLACED_SLEEP) == KERNAL_RESULT_ENDED) ? 11 : 12;
@@ -389,6 +520,7 @@ int main(void)
 			PrintOnSatellites();
 			PrintToMPU1();
 			PrintPlaced();
+			PrintShared();
 		}
 		return 0;
 	}

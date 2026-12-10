@@ -47,6 +47,15 @@
 									"Program 2:254 \\print.exe\n"	\
 									"Program 2:253 \\print.exe\n"	\
 									"Ended 5:65534 5:65534 5:65534 5:65534 5:65534\n"
+//C11: print.exe 7 shares a block, and print.exe 13 on MPU1 maps it, reads what MPU0 wrote and writes back, and shares
+//its own, which MPU0 maps and reads, and still reads after MPU1's program ended.  Both IDs are free again after: MPU1's
+//block was freed only when MPU0, the last to map it, unmapped it.
+#define TEST_HCP65_FULL_SHARED	"Shared 0 as 1, MPU1 start 0\n"	\
+									"MPU1 wrote \"read From MPU0\", shared 2, mapped 0: \"MPU1's block\"\n"	\
+									"MPU1 exit 13, then \"MPU1's block, later\"\n"	\
+									"Again 0:1 0:2\n"
+#define TEST_HCP65_FULL_SHARED_HELD	"Shared 0 as 1, MPU1 start 18\n"	\
+										"Again 0:1 0:2\n"	//MPU1 isn't up: KERNAL_RESULT_NO_PROCESSOR.
 #define TEST_HCP65_FULL_PORTS		3								//The UART Boards' ports the test watches:
 #define TEST_HCP65_FULL_MPU0_RS232	0								//MPU0's RS232,
 #define TEST_HCP65_FULL_MPU1_TTL_PORT	1							//MPU1's TTL
@@ -352,6 +361,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_SHARED, NULL);
 		fclose(pfFile);
 
 		//C5: each satellite wrote to MPU0's board and MPU1's (MPU2's through MPU0), and MPU0 to MPU1's.  C6: MPU1 left
@@ -378,6 +388,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_NONE, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED_TWO, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_SHARED, NULL);
 		fclose(pfFile);
 		TestKernalFullPorts(&sFull, "MPU1 to MPU0\n", "MPU0 to MPU1\n", "MPU1 to MPU1\n");
 	}
@@ -397,6 +408,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_NONE, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_NO_MPU1_TTL, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED_HELD, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_SHARED_HELD, NULL);
 		fclose(pfFile);
 		TestKernalFullPorts(&sFull, "MPU2 to MPU0\n", "", "");
 	}

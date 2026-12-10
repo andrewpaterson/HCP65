@@ -315,6 +315,16 @@ and clears them; [`KernalFreeProcess`] unmaps the blocks a process still maps be
 the last unmap frees a block.  The calls are system calls ([`KernalCallSystem`]); a new block's ID goes back in the
 call block's result.
 
+On the Full Mainboard (MultiprocessingPlan C11) the blocks are MPU0's, since main memory's banks are given out by
+MPU0.  It puts each block's banks and size in the shared area ([`SKernalShared`]'s `auiSharedOwners` and
+`auiSharedSizes`, [`KernalPublishShared`]).  A satellite's share call has MPU0 make the block
+([`KERNAL_MESSAGE_SHARE`]), and its first process to map one asks MPU0 ([`KERNAL_MESSAGE_MAP_SHARED`]) before it
+checks the banks, so the size it checks against can't change meanwhile ([`KernalAskShared`]).  The satellite then marks
+the block's banks with its ID in its own [`gauiKernalBankOwners`], so the same checks pass them by there too, and
+counts its own processes mapping it.  MPU0 counts a satellite as one more process mapping the block
+([`KernalSatelliteShared`]); when the satellite's last unmaps it, it unmarks the banks and tells MPU0
+([`KERNAL_MESSAGE_UNMAP_SHARED`], [`KernalDropShared`]), and MPU0 frees the block if nothing else maps it.
+
 ### Loading an executable
 
 An executable is an Assembler65Lib object ([`CAsm65Object`]) whose sections are all placed, with a `UserStart`
