@@ -39,9 +39,10 @@ heap (the SD bounce buffer) and the maths tables that the compiler's multiply an
 
 The Blitter Board's copies have the bus the same way ([`KernalMainCopy`]), and set the same flag while they run.
 
-On Mainboard Full every processor reaches main memory, so MPU0 pauses MPU1 and MPU2 around its SD reads and Blitter
-and Graphics copies ([`KernalPauseSatellites`]; [On Mainboard Full](kernal.md#on-mainboard-full)).  A board on a
-satellite's socket that has the bus isn't handled yet (C5).
+On Mainboard Full each processor reaches main memory only in its own slot of the clock, and a board masters the bus
+in the slot of the processor whose socket it is in.  So a DMA meets only that processor, which keeps off main memory
+meanwhile as above, and the others carry on (Q23; [On Mainboard Full](kernal.md#on-mainboard-full)).  A satellite's
+own boards' DMA comes with its drivers (C5).
 
 The emulator models it ([`CHCP65::SetMainMemoryBusy`], [`CHCP65::IsContention`]): main memory reads `$FF`, writes
 are lost and NMI fires, so a kernal that breaks the rule is caught.  TestHCP65Contention checks the model with a
@@ -79,9 +80,7 @@ it.  So the handler, still with A and D only and nothing on the stack:
 - from user mode with the process's turn over, copies the registers to where the process's own go before clearing
   the tick, as before.
 
-On a satellite Break 2 is a pause while MPU0 holds its device 7 interrupt line, and a signal to look at its message
-queues otherwise ([`Kernal/KernalProcessors.h`]).  A pause spins in the handler, counting the ticks itself, until the
-line goes: Break 2 stays latched meanwhile, so no tick nests in it.
+On a satellite Break 2 is MPU0's signal to look at its message queues ([`Kernal/KernalProcessors.h`]).
 
 The boot loader has its own entry, `BootIrq` in [`Boot/BootStart.asm`], and the same dispatch: it only runs in
 kernel mode.  Before it jumps to OS.SYS it puts every board back in reset, which clears their handlers
@@ -190,7 +189,5 @@ And:
   deferred during one would wait for the next SD read.  The copy also polls the board's count rather than waiting
   for its interrupt.
 - `BRK` and `ABORT` return at once.
-- The Video Board's driver gives the Blitter Board copies of its own (its text) without pausing the satellites, so
-  on Mainboard Full with satellites up they could latch Contention (C5 and C12, the screen's board on MPU0).
 - C interrupt handlers in the compiler (W65C816.txt step 8) aren't built; the entry and exit stay assembly.
 - The LCD and SNES Board's driver doesn't use interrupts.

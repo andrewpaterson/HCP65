@@ -24,7 +24,6 @@ KERNAL_NMI_TIMER	= 0x01
 KERNAL_NMI_BREAK_2	= 0x04		; MPU0's NMI to a satellite (KernalProcessors.h).
 KERNAL_NMI_SOURCES	= 0x0F
 KERNAL_NMI_PROCESSOR	= 0xC0		; D6 and D7: which processor this is, 0 for MPU0.
-KERNAL_DEVICE_INTERRUPTS	= 0x100000	; D1-D7: devices 1-7, 0 = interrupting.
 KERNAL_PROCESSOR_DEVICE	= 0x138000	; A satellite's Processor Small Device: D0, its request to MPU0.
 KERNAL_NMI_PAGE		= 0xC100		; KernalProcessors.h's: the NMIs' direct pages.
 NMI_SLOT_SIZE		= 0x10
@@ -32,8 +31,7 @@ NMI_SLOTS_MASK		= 0x30			; KERNAL_NMI_SLOTS of them.
 NMI_SLOT_A			= 0
 NMI_SLOT_D			= 2
 NMI_SLOT_MASK		= 4
-NMI_SLOT_PAUSED		= 8
-NMI_SLOT_SEEN		= 12
+NMI_SLOT_SEEN		= 8
 
 
 		.section rodata.NativeVectors, at 0xFFE4, keep
@@ -179,10 +177,8 @@ KernalIrqEnded:
 		; The timer's tick is counted (guiKernalTicks).  If it came from user mode once the running process's turn is
 		; over (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves
 		; them and the scheduler may switch to another process (KernalPreemptCheck).  On a satellite (MPU1 or MPU2) Break
-		; 2 is MPU0's NMI: a pause while MPU0 holds this processor's device 7 interrupt line, a signal to look at the
-		; queues otherwise (C3, Q23).  A pause lowers the request, says it is paused in main memory and spins until the
-		; line is let go, counting the ticks.  Then the request is lowered if MPU0 has seen every raise of it.  Other
-		; sources (Break 1, Contention, is never cleared by anyone else) are cleared.
+		; 2 is MPU0's NMI, a signal to look at the queues (C3): the request is lowered if MPU0 has seen every raise of
+		; it.  Other sources (Break 1, Contention, is never cleared by anyone else) are cleared.
 KernalNmiTick:
 		rep m
 		sta [_guiKernalNmiSave]:24
@@ -215,37 +211,6 @@ KernalNmiLatched:
 		lda [KERNAL_NMI_STATE]:24
 		and KERNAL_NMI_PROCESSOR
 		beq KernalNmiTimer
-		lda [KERNAL_DEVICE_INTERRUPTS]:24
-		bmi KernalNmiSignal
-		lda 0
-		sta [KERNAL_PROCESSOR_DEVICE]:24
-		lda 1
-		sta [[D + NMI_SLOT_PAUSED]:24]
-KernalNmiPaused:
-		.width A, 8
-		lda [KERNAL_NMI_STATE]:24
-		and KERNAL_NMI_TIMER
-		beq KernalNmiPausedTicked
-		sta [KERNAL_NMI_STATE]:24
-		rep m
-		lda [_guiKernalTicks]:24
-		inc A
-		sta [_guiKernalTicks]:24
-		bne KernalNmiPausedCounted
-		lda [_guiKernalTicks + 2]:24
-		inc A
-		sta [_guiKernalTicks + 2]:24
-KernalNmiPausedCounted:
-		sep m
-KernalNmiPausedTicked:
-		.width A, 8
-		lda [KERNAL_DEVICE_INTERRUPTS]:24
-		bpl KernalNmiPaused
-		lda 0
-		sta [[D + NMI_SLOT_PAUSED]:24]
-		lda [D + NMI_SLOT_MASK]
-		and 0xFF ^ KERNAL_NMI_TIMER
-		sta [D + NMI_SLOT_MASK]
 KernalNmiSignal:
 		.width A, 8
 		lda 1

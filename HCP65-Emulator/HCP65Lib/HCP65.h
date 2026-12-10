@@ -62,7 +62,8 @@
 //another signature, WDM is the no-op it is on a real W65C816.
 //
 //Main memory contention: there is no arbiter on the main memory bus.  A device using it (the SD Card Board's DMA)
-//says until when (SetMainMemoryBusy); a processor access to main memory before then latches Contention, as the
+//says until when (SetMainMemoryBusy); an access to main memory before then by the processor whose socket it is in
+//(the others have their own slots) latches Contention, as the
 //mainboard's Main Memory Abort and Small Enable boards do: main memory is shut off (reads float to $FF, writes are
 //lost) and NMI is held low until reset.  The device's own reads and writes of main memory are ReadMainAsMaster and
 //WriteMainAsMaster.

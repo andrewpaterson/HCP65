@@ -727,12 +727,13 @@ void CHCP65::FillMemoryChips(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A device (the SD Card Board's DMA) uses main memory until uiUntil.
+// A device in this processor's socket (the SD Card Board's DMA) uses main
+// memory, in this processor's slot, until uiUntil.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::SetMainMemoryBusy(uint64 uiUntil)
 {
-	mpcMain->SetBusy(uiUntil);
+	mpcMain->SetBusy(this, uiUntil);
 }
 
 
@@ -782,12 +783,13 @@ bool CHCP65::IsContention(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether a processor access to main memory reaches it: not while a device
-// is using it (that latches Contention) or once Contention is latched.
+// in its own sockets is using it (that latches Contention; another
+// processor's devices have their slots) or once Contention is latched.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65::MainMemoryAccess(void)
 {
-	if (!mpcMain->IsContention() && mpcMain->IsBusy(mcMPU.NumCycles()))
+	if (!mpcMain->IsContention() && mpcMain->IsBusy(this, mcMPU.NumCycles()))
 	{
 		mpcMain->SetContention();
 		EndChunk();

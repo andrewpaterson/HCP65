@@ -14,10 +14,10 @@
 #define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 0\r\nconsole uart\r\n"
 #define TEST_HCP65_FULL_PRINTED		"Total Failed: 0\n"		//print.exe's first line (TEST_HCP65_PRINT_TEXT's).
 
-//MPU0's check of the messages and pauses (Kernal/KernalProcessors.h's KERNAL_MESSAGES_*).
+//MPU0's check of the messages (Kernal/KernalProcessors.h's KERNAL_MESSAGES_*).
 #define TEST_KERNAL_MESSAGES_PONG		0x0001		//<< n: MPUn answered a ping.
 #define TEST_KERNAL_MESSAGES_RELAYED	0x0008		//MPU1 and MPU2 pinged each other through MPU0.
-#define TEST_KERNAL_MESSAGES_PAUSED		0x0010		//<< n: MPUn wrote main memory throughout and paused around a DMA.
+#define TEST_KERNAL_MESSAGES_WROTE		0x0010		//<< n: MPUn wrote main memory throughout MPU0's DMA.
 #define TEST_KERNAL_MESSAGES_CALLED		0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
 
 
@@ -160,8 +160,9 @@ static void TestKernalFullPrinted(FILE* pfFile)
 // before.  Without MPU2's Processor Board MPU0 waits for it in vain and
 // goes on with MPU1.  C3: MPU0's check of the messages (uiMessages) finds
 // each satellite answering a ping, MPU1 and MPU2 pinging each other
-// through MPU0, and each pausing around the card's DMA while it writes
-// main memory without stopping, and no processor sees Contention.  C4:
+// through MPU0, and each writing main memory without stopping while
+// MPU0's card DMA runs in MPU0's own slot, and no processor sees
+// Contention (Q23).  C4:
 // each satellite reads OS.SYS's size and first bytes through calls MPU0
 // runs for it.
 //
@@ -192,7 +193,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
 		AssertInt(0, sFull.asStatus[1].uiProcessors);
 		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PONG << 2) | TEST_KERNAL_MESSAGES_RELAYED |
-				  (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 2) |
+				  (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_WROTE << 2) |
 				  (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 2), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
@@ -214,7 +215,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
-		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1), sFull.asStatus[0].uiMessages);
+		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_CALLED << 1), sFull.asStatus[0].uiMessages);
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		TestKernalFullPrinted(pfFile);

@@ -108,22 +108,6 @@ static uint16 BootFromMainMemory(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's SD card code pauses Mainboard Full's satellites around its
-// DMA (KernalProcessors.cpp); the boot loader runs before any is released.
-//
-//////////////////////////////////////////////////////////////////////////
-void KernalPauseSatellites(void)
-{
-}
-
-
-void KernalResumeSatellites(void)
-{
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The boot loader's main, from the start up (BootStart.asm) in MPU RAM
 // banks 4 and 5: native, in kernel mode, with interrupts disabled.  Brings
 // up the devices and the SD card as the kernal does (KernalStartUp), reads

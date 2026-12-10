@@ -22,6 +22,10 @@ class CHCP65Device;
 //every processor's NMI (Mainboard Full's ~Contention goes to all three processor sockets); it is cleared only by a
 //reset of the machine.
 //
+//Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator), and a board
+//in a processor's socket masters the main bus in that processor's slot, so a board's DMA meets only the processor
+//whose socket it is in (MultiprocessingPlan.txt Q23): SetBusy and IsBusy are per processor.
+//
 //Each processor counts its own cycles; on one machine they all run on one clock from the same reset, so a device's
 //SetBusy in its processor's cycles is compared with any processor's.
 //Design page: Docs/hcp65/design/hardware.md
@@ -36,7 +40,7 @@ protected:
 	int					miProcessors;
 	CDataWatches		mcPhysicalDataWatches;
 	bool				mbContention;
-	uint64				muiBusyUntil;		//The cycle a device's use of main memory ends.
+	uint64				mauiBusyUntil[HCP65_MAX_PROCESSORS];	//The cycle a device's use of main memory in each processor's slot ends.
 	bool				mbFill;
 	uint8				muiFillByte;
 
@@ -44,6 +48,7 @@ public:
 	void			Init(void);
 	void			Kill(void);
 	bool			AddProcessor(CHCP65* pcProcessor);
+	int				IndexOf(CHCP65* pcProcessor) const;
 	int				NumProcessors(void) const;
 	CHCP65*			GetProcessor(int iIndex) const;
 	void			Reset(void);
@@ -54,8 +59,8 @@ public:
 	uint8			Read(uint32 uiPhysical) const;
 	void			Write(uint32 uiPhysical, uint8 uiValue);
 
-	void			SetBusy(uint64 uiUntil);
-	bool			IsBusy(uint64 uiCycle) const;
+	void			SetBusy(CHCP65* pcProcessor, uint64 uiUntil);
+	bool			IsBusy(CHCP65* pcProcessor, uint64 uiCycle) const;
 	void			SetContention(void);
 	bool			IsContention(void) const;
 

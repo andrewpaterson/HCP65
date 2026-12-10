@@ -14,24 +14,16 @@
 #define KERNAL_PROCESSOR_FULL_ADDRESS	(KERNAL_REGISTERS + (uint32)KERNAL_PROCESSOR_DEVICE_SLOT * KERNAL_SMALL_SLOT_SIZE)	//32 bit: int is 16.
 #define KERNAL_PROCESSOR_FULL			((volatile uint8*)KERNAL_PROCESSOR_FULL_ADDRESS)
 #define KERNAL_PROCESSOR_NO_MPU3		0x04		//The resets' D2: MPU3 isn't fitted, so it stays held.
-#define KERNAL_PAUSE_PULSE_POLLS		0x100		//MPU0 sends a pause's NMI again after this many looks (it may have merged).
 #define KERNAL_REQUEST_POLLS			64			//MPU0's device 7 handler waits this long for the requests to drop.
 #define KERNAL_CHECK_TICKS				256			//MPU0's check of the messages waits a second for each answer.
 #define KERNAL_CHECK_TAG				0x5A00
-#define KERNAL_DEVICE_INTERRUPTS		((volatile uint8*)KERNAL_REGISTERS)	//D1-D7: devices 1-7, 0 = interrupting.
 #define KERNAL_CHECK_READ				512			//A block from the card.
-
-//KernalCopy.asm's copies.
-void	KernalMainCopyNow(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent);
-void	KernalMainScaledCopyNow(uint8* puiDest, const uint8* puiSource, uint16 uiStart, uint16 uiCount, uint16 uiTransparent);
-void	KernalMainScaledRowsNow(SKernalScaledRows* psRows);
 
 
 volatile uint8			gbKernalSignalled;
 uint8					guiKernalRaised;
 static SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
 static volatile uint8	gbKernalBusy;			//A satellite: KERNAL_MESSAGE_BUSY asked it to write main memory.
-static uint8			guiKernalPausedOnce;	//MPU0: the Full Device's bits of the satellites that have paused.
 static uint16			guiKernalForwardTag;	//A satellite: its last forwarded call's.
 static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
 void					(*gfKernalServeMessages)(void);
@@ -176,23 +168,8 @@ static void KernalRequestInterrupt(void* pvContext)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A satellite's device 7 interrupt, trusted: MPU0 holds the line while it
-// pauses this processor.  The pause is the NMI's (Start.asm); this waits
-// for the line to be let go.
-//
-//////////////////////////////////////////////////////////////////////////
-static void KernalPauseInterrupt(void* pvContext)
-{
-	while ((*KERNAL_DEVICE_INTERRUPTS & (1 << KERNAL_PROCESSOR_DEVICE_SLOT)) == 0)
-	{
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A satellite: its NMI pages' pointers to its own pause and seen bytes in
-// the shared area.
+// A satellite: its NMI pages' pointers to its own seen byte in the shared
+// area.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalSetNmiPointers(void)
@@ -205,7 +182,6 @@ static void KernalSetNmiPointers(void)
 	for (i = 0; i < KERNAL_NMI_SLOTS; i++)
 	{
 		puiSlot = (uint8*)(KERNAL_NMI_PAGE + i * KERNAL_NMI_SLOT_SIZE);
-		*(volatile uint8**)(puiSlot + KERNAL_NMI_SLOT_PAUSED) = &gpsKernalShared->auiPaused[uiProcessor];
 		*(volatile uint8**)(puiSlot + KERNAL_NMI_SLOT_SEEN) = &gpsKernalShared->auiSeen[uiProcessor];
 	}
 }
@@ -295,142 +271,7 @@ bool KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage)
 static void KernalLoseSatellites(uint8 uiBits)
 {
 	gsKernalStatus.uiProcessors &= (uint16)~((uint16)uiBits << 1);
-	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_IRQS] = KernalSatellitesUp() & KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_IRQS];
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_RESETS] = (uint8)(KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_RESETS] | uiBits);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// MPU0's bits of the satellites whose auiPaused is uiPaused.
-//
-//////////////////////////////////////////////////////////////////////////
-static uint8 KernalSatellitesPaused(uint8 uiPaused)
-{
-	uint8	uiBits;
-
-	uiBits = 0;
-	if (gpsKernalShared->auiPaused[1] == uiPaused)
-	{
-		uiBits |= 0x01;
-	}
-	if (gpsKernalShared->auiPaused[2] == uiPaused)
-	{
-		uiBits |= 0x02;
-	}
-	return uiBits;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// MPU0, in kernel mode with interrupts disabled, before its SD Card
-// Board's or Blitter Board's copy takes the main memory bus (Q23): holds
-// each satellite's device 7 interrupt line, sends it an NMI and waits for
-// it to say it is paused (again if the NMI merged with another).  A
-// satellite that doesn't in KERNAL_PAUSE_TICKS is lost.  Nothing on the
-// Small Mainboard.
-//
-//////////////////////////////////////////////////////////////////////////
-void KernalPauseSatellites(void)
-{
-	uint8	uiUp;
-	uint8	uiPaused;
-	uint16	uiStart;
-	uint16	uiPolls;
-
-	uiUp = KernalSatellitesUp();
-	if ((uiUp == 0) || (gpsKernalShared == NULL))
-	{
-		return;
-	}
-
-	uiStart = (uint16)guiKernalTicks;
-	while ((KernalSatellitesPaused(0) & uiUp) != uiUp)
-	{
-		if ((uint16)((uint16)guiKernalTicks - uiStart) >= KERNAL_PAUSE_TICKS)
-		{
-			KernalLoseSatellites((uint8)(uiUp & ~KernalSatellitesPaused(0)));
-			uiUp = KernalSatellitesUp();
-			break;
-		}
-	}
-
-	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_IRQS] = uiUp;
-	KernalPulse(uiUp);
-	uiStart = (uint16)guiKernalTicks;
-	uiPolls = 0;
-	for (;;)
-	{
-		uiPaused = (uint8)(KernalSatellitesPaused(1) & uiUp);
-		if (uiPaused == uiUp)
-		{
-			break;
-		}
-		uiPolls++;
-		if (uiPolls == KERNAL_PAUSE_PULSE_POLLS)
-		{
-			uiPolls = 0;
-			KernalPulse((uint8)(uiUp & ~uiPaused));
-		}
-		if ((uint16)((uint16)guiKernalTicks - uiStart) >= KERNAL_PAUSE_TICKS)
-		{
-			KernalLoseSatellites((uint8)(uiUp & ~uiPaused));
-			break;
-		}
-	}
-	guiKernalPausedOnce |= KernalSatellitesUp();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// MPU0, once its copy is done: lets the satellites' device 7 interrupt
-// line go, and they carry on.
-//
-//////////////////////////////////////////////////////////////////////////
-void KernalResumeSatellites(void)
-{
-	if (KernalSatellitesUp() != 0)
-	{
-		KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_IRQS] = 0;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// KernalDriver.h's copies in main memory: a Blitter Board's or Graphics
-// Board's copy has the main memory bus, so the satellites are paused
-// around it (a copy the processor makes, with no Blitter Board, isn't).
-//
-//////////////////////////////////////////////////////////////////////////
-void KernalMainCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent)
-{
-	if (gpuiKernalBlitter == NULL)
-	{
-		KernalMainCopyNow(puiDest, puiSource, uiCount, uiTransparent);
-		return;
-	}
-	KernalPauseSatellites();
-	KernalMainCopyNow(puiDest, puiSource, uiCount, uiTransparent);
-	KernalResumeSatellites();
-}
-
-
-void KernalMainScaledCopy(uint8* puiDest, const uint8* puiSource, uint16 uiStart, uint16 uiCount, uint16 uiTransparent)
-{
-	KernalPauseSatellites();
-	KernalMainScaledCopyNow(puiDest, puiSource, uiStart, uiCount, uiTransparent);
-	KernalResumeSatellites();
-}
-
-
-void KernalMainScaledRows(SKernalScaledRows* psRows)
-{
-	KernalPauseSatellites();
-	KernalMainScaledRowsNow(psRows);
-	KernalResumeSatellites();
 }
 
 
@@ -802,12 +643,12 @@ static void KernalCheckCalls(uint8* puiBuffer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0, once the satellites are up: checks the messages and the pause
-// (C3, Q23) and says what it found in the status's uiMessages.  Each
-// satellite is pinged; MPU1 pings MPU2 through MPU0; then the satellites
-// write main memory without stopping while MPU0 reads from the card, which
-// pauses them around each block.  KERNAL_MESSAGES_PAUSED is set for one
-// that paused and was writing before and after.  Each satellite also
+// MPU0, once the satellites are up: checks the messages (C3) and says
+// what it found in the status's uiMessages.  Each satellite is pinged;
+// MPU1 pings MPU2 through MPU0; then the satellites write main memory
+// without stopping while MPU0 reads from the card: its DMA is in MPU0's
+// slot only, so they needn't stop (Q23).  KERNAL_MESSAGES_WROTE is set
+// for one that was writing throughout.  Each satellite also
 // reads OS.SYS's size and first bytes through forwarded calls
 // (KernalCheckCalls).
 //
@@ -865,7 +706,6 @@ static void KernalCheckMessages(void)
 	{
 		KernalWaitForInterrupt();
 	}
-	guiKernalPausedOnce = 0;
 	for (i = 0; i < KERNAL_MAX_PROCESSORS; i++)
 	{
 		auiBusy[i] = gpsKernalShared->auiBusy[i];
@@ -885,9 +725,9 @@ static void KernalCheckMessages(void)
 	}
 	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
 	{
-		if ((uiUp & (1 << (i - 1))) && (guiKernalPausedOnce & (1 << (i - 1))) && (gpsKernalShared->auiBusy[i] != auiBusy[i]) && (auiBusy[i] != 0))
+		if ((uiUp & (1 << (i - 1))) && (gpsKernalShared->auiBusy[i] != auiBusy[i]) && (auiBusy[i] != 0))
 		{
-			gsKernalStatus.uiMessages |= (uint16)(KERNAL_MESSAGES_PAUSED << i);
+			gsKernalStatus.uiMessages |= (uint16)(KERNAL_MESSAGES_WROTE << i);
 		}
 		memset(&sMessage, 0, sizeof(SKernalMessage));
 		sMessage.uiType = KERNAL_MESSAGE_BUSY;
@@ -1044,7 +884,6 @@ void KernalSatellite(void)
 	}
 	KernalEnableDevice(KERNAL_PROCESSOR_DEVICE_SLOT);
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_SMALL_REQUEST] = 0;
-	KernalSetInterruptHandler(KERNAL_PROCESSOR_DEVICE_SLOT, KernalPauseInterrupt, NULL, NULL, true);
 	KernalInitInterrupts();
 
 	if (psBlock)

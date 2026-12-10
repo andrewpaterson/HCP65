@@ -1,4 +1,3 @@
-#include <string.h>
 #include "HCP65.h"
 #include "HCP65MainMemory.h"
 
@@ -15,7 +14,7 @@ void CHCP65MainMemory::Init(void)
 	miProcessors = 0;
 	mcPhysicalDataWatches.Init();
 	mbContention = false;
-	muiBusyUntil = 0;
+	memset(mauiBusyUntil, 0, sizeof(mauiBusyUntil));
 	mbFill = false;
 	muiFillByte = HCP65_DEBUG_FILL_BYTE;
 }
@@ -53,6 +52,27 @@ bool CHCP65MainMemory::AddProcessor(CHCP65* pcProcessor)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// pcProcessor's place among the processors sharing this main memory: 0
+// for one never added (a processor alone, with a main memory of its own).
+//
+//////////////////////////////////////////////////////////////////////////
+int CHCP65MainMemory::IndexOf(CHCP65* pcProcessor) const
+{
+	int		i;
+
+	for (i = 0; i < miProcessors; i++)
+	{
+		if (mapcProcessors[i] == pcProcessor)
+		{
+			return i;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int CHCP65MainMemory::NumProcessors(void) const
@@ -80,7 +100,7 @@ CHCP65* CHCP65MainMemory::GetProcessor(int iIndex) const
 void CHCP65MainMemory::Reset(void)
 {
 	mbContention = false;
-	muiBusyUntil = 0;
+	memset(mauiBusyUntil, 0, sizeof(mauiBusyUntil));
 }
 
 
@@ -206,26 +226,34 @@ void CHCP65MainMemory::Write(uint32 uiPhysical, uint8 uiValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A device (the SD Card Board's DMA) uses main memory until cycle uiUntil.
+// A device in pcProcessor's socket (the SD Card Board's DMA) uses main
+// memory in that processor's slot until cycle uiUntil.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHCP65MainMemory::SetBusy(uint64 uiUntil)
+void CHCP65MainMemory::SetBusy(CHCP65* pcProcessor, uint64 uiUntil)
 {
-	if (uiUntil > muiBusyUntil)
+	int		iIndex;
+
+	iIndex = IndexOf(pcProcessor);
+	if (uiUntil > mauiBusyUntil[iIndex])
 	{
-		muiBusyUntil = uiUntil;
+		mauiBusyUntil[iIndex] = uiUntil;
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a device has main memory at cycle uiCycle.
+// Whether a device has main memory in pcProcessor's slot at cycle
+// uiCycle.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65MainMemory::IsBusy(uint64 uiCycle) const
+bool CHCP65MainMemory::IsBusy(CHCP65* pcProcessor, uint64 uiCycle) const
 {
-	return (muiBusyUntil != 0) && (uiCycle < muiBusyUntil);
+	int		iIndex;
+
+	iIndex = IndexOf(pcProcessor);
+	return (mauiBusyUntil[iIndex] != 0) && (uiCycle < mauiBusyUntil[iIndex]);
 }
 
 

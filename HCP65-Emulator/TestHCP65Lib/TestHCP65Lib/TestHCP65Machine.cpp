@@ -291,9 +291,10 @@ void TestHCP65Contention(void)
 //
 // Two processors share one main memory (MultiprocessingPlan.txt B1): the
 // memory board is in the first's socket, and the second, without one,
-// writes and reads it.  Contention one of them latches is both's, a
-// processor's reset doesn't clear it (MPU1 and MPU2 are reset alone), and
-// the machine's does.
+// writes and reads it.  A device's use of main memory is in its own
+// processor's slot, so only that processor's access meets it (Q23).
+// Contention one of them latches is both's, a processor's reset doesn't
+// clear it (MPU1 and MPU2 are reset alone), and the machine's does.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65SharedMainMemory(void)
@@ -334,8 +335,17 @@ void TestHCP65SharedMainMemory(void)
 	AssertInt(0x55, cSecond.GetMPURAM()[0x8300]);
 	AssertFalse(cFirst.IsContention());
 
-	//The first's device has main memory while the second reaches it.
+	//The first's device has main memory in the first's slot while the second reaches it in its own: no Contention.
 	cFirst.SetMainMemoryBusy(cSecond.NumCycles() + 1000);
+	cSecond.GetMPURAM()[0x8300] = 0;
+	cSecond.Reset();
+	cSecond.Run(2000);
+	AssertFalse(cSecond.IsContention());
+	AssertFalse(cFirst.IsContention());
+	AssertInt(0x55, cSecond.GetMPURAM()[0x8300]);
+
+	//The second's own device has it: the second's access latches Contention, for both.
+	cSecond.SetMainMemoryBusy(cSecond.NumCycles() + 1000);
 	cSecond.Reset();
 	cSecond.Run(2000);
 	AssertTrue(cSecond.IsContention());

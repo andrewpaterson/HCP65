@@ -124,16 +124,14 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   request only if MPU0 has seen every raise.  An NMI that merges with another is lost, so every processor looks at
   its queues whenever it wakes: a lost signal costs at most a tick (3.9 ms).
 - MPU0 to a satellite is an NMI, not the plan's IRQ: the Full Device's IRQ line is a level the satellite can't
-  lower, and a satellite in kernel mode has interrupts off.  The IRQ line is the pause's (below).
-- Nothing arbitrates the main memory bus, so MPU0 pauses the satellites around each of its DMA copies, the SD Card
-  Board's blocks and the Blitter and Graphics Boards' copies (Q23, [`KernalPauseSatellites`]): it holds their
-  device 7 interrupt line and sends them an NMI.  A satellite's NMI handler sees the line, lowers its request, says
-  it is paused in main memory and spins in MPU RAM, counting its ticks, until MPU0 lets the line go.  MPU0 sends the
-  NMI again if a satellite doesn't answer, in case it merged with another, and holds one that doesn't answer in a
-  quarter of a second in reset (C8).  The satellites lose about the copy's own time, and a Blitter copy on
-  Mainboard Full costs a round trip besides.
+  lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
+- The satellites don't stop for MPU0's DMA (Q23): each processor reaches main memory only in its own slot of the
+  clock, and a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's
+  blocks and the Blitter and Graphics Boards' copies meet only MPU0, which keeps off main memory meanwhile as on the
+  Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
+  every processor; the user corrected it, and the emulator's model with it.)
 - MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
-  satellites write main memory without stopping, so a pause that didn't work would latch Contention.
+  satellites write main memory without stopping, which would latch Contention if a DMA met them.
 
 A call for something MPU0 owns, the files, goes to it as a message (C4, [`KernalForwardCall`]): the caller's remap
 page and registers go in its processor's [`SKernalForwardedCall`], and MPU0 runs the ordinary call

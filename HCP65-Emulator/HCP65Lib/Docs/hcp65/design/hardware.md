@@ -141,7 +141,9 @@ break or a processor's own reset doesn't bring it back.  Contention is main memo
 processor sockets, so every processor latches Break 1, and only the machine's reset clears it
 ([`CHCP65MainMemory::Reset`]).  Neither mainboard drives a processor's `~ABORT`
 (each is only pulled up): the abort boards find two masters on main memory at once, nothing more (read 2026-12-10,
-`MultiprocessingPlan.txt` B6).
+`MultiprocessingPlan.txt` B6).  Each processor reaches main memory only in its own slot of the clock (the Triple MPU
+Clock Generator), and a board masters the bus in the slot of the processor whose socket it is in, so a DMA meets only
+that processor: [`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor (Q23).
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its
 tests assert contention never happens.  The boards' own bus drivers aren't stopped on the real board; nothing in
 the emulator stands for them.

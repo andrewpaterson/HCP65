@@ -51,25 +51,19 @@
 //its NMI, so the satellite's NMI handler lowers it only once MPU0 has seen every raise.  A signal that is lost (an NMI
 //that merged with another) is made up for by each processor looking at its queues on every tick it wakes for.
 //
-//Pausing (Q23).  Nothing arbitrates the main memory bus: while MPU0's SD Card Board or Blitter Board has it, a
-//satellite's access would latch Contention (Docs/hcp65/design/interrupts.md).  So MPU0 pauses the satellites around
-//each: it pulls their device 7 interrupt line (the Full Device's IRQS) and sends them an NMI; a satellite's NMI handler
-//sees its device 7 interrupting, lowers its request, says it is paused (auiPaused) and spins in MPU RAM, counting its
-//ticks, until the line is let go.  MPU0 starts the copy once each has said so.
+//A board's DMA (the SD Card Board's, a Blitter copy) has main memory in its own processor's slot of the clock, so only
+//that processor keeps off main memory meanwhile, as on the Small Mainboard; the others carry on (Q23).
 //
 //The NMI handler (Start.asm's KernalNmiTick) may come at any time, nested in itself too once it has cleared a source,
 //so it uses only A, D and the frame: each NMI takes the next of KERNAL_NMI_SLOTS direct pages at KERNAL_NMI_PAGE (bank
-//0's free $C100-$CFFF) for its saved A and D, and a satellite's pages hold the pointers to its own auiPaused and
-//auiSeen.
+//0's free $C100-$CFFF) for its saved A and D, and a satellite's pages hold the pointer to its own auiSeen.
 #define KERNAL_NMI_PAGE					0xC100
 #define KERNAL_NMI_SLOTS				4
 #define KERNAL_NMI_SLOT_SIZE			0x10
 #define KERNAL_NMI_SLOT_A				0			//+0: A, as the NMI found it.
 #define KERNAL_NMI_SLOT_D				2			//+2: D.
 #define KERNAL_NMI_SLOT_MASK			4			//+4: the sources it is clearing.
-#define KERNAL_NMI_SLOT_PAUSED			8			//+8: &auiPaused[this processor].
-#define KERNAL_NMI_SLOT_SEEN			12			//+12: &auiSeen[this processor].
-#define KERNAL_PAUSE_TICKS				64			//A satellite that doesn't pause in a quarter second is lost (C8).
+#define KERNAL_NMI_SLOT_SEEN			8			//+8: &auiSeen[this processor].
 
 //The messages the kernals send (uiType).
 #define KERNAL_MESSAGE_PING				1			//Answer with KERNAL_MESSAGE_PONG and the same tag.
@@ -95,7 +89,7 @@
 //What MPU0's check of the messages found (SKernalStatus' uiMessages).
 #define KERNAL_MESSAGES_PONG			0x0001		//<< n: MPUn answered a ping.
 #define KERNAL_MESSAGES_RELAYED			0x0008		//MPU1 and MPU2 pinged each other through MPU0.
-#define KERNAL_MESSAGES_PAUSED			0x0010		//<< n: MPUn wrote main memory throughout and paused around a DMA.
+#define KERNAL_MESSAGES_WROTE			0x0010		//<< n: MPUn wrote main memory throughout MPU0's DMA.
 #define KERNAL_MESSAGES_CALLED			0x0100		//<< n: MPUn's forwarded file calls found what MPU0 finds.
 
 
@@ -153,7 +147,6 @@ struct SKernalForwardedCall
 //In main memory (MPU0's KernalMainMalloc), where every processor reaches it at the same address.
 struct SKernalShared
 {
-	volatile uint8		auiPaused[KERNAL_MAX_PROCESSORS];	//Written by each satellite's NMI handler.
 	volatile uint8		auiRaised[KERNAL_MAX_PROCESSORS];	//Written by each satellite.
 	volatile uint8		auiSeen[KERNAL_MAX_PROCESSORS];		//Written by MPU0.
 	volatile uint16		auiBusy[KERNAL_MAX_PROCESSORS];		//KERNAL_MESSAGE_BUSY's writes.
@@ -175,8 +168,6 @@ void				KernalStartSatellites(void);
 void				KernalSatellite(void);
 bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
-void				KernalPauseSatellites(void);
-void				KernalResumeSatellites(void);
 void				KernalServeMessages(void);
 void				KernalCheckSatellites(void);
 bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY);

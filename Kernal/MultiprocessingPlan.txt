@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA) and C4's file calls
-Next: Q23's answer (pause only the satellites that reach the DMA board's socket; the emulator's Contention to match), then C5 (boards, one list for the machine), C6-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) and C4's file calls
+Next: step 2 of the Order (INIT not ending after a long TestBaseLib run), then 3 (kernal room), 4 (C5's first part, C8)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -261,7 +261,8 @@ B6  The Main Memory Full Abort board and the two Main Memory Small Abort boards 
     NANDs (SN74F30): two masters selecting main memory at once is ~Set Contention, which Main Memory Full Enable
     latches as ~Contention, wired to all three processor sockets (pin B4).  No processor's ~ABORT is driven (R4, R13,
     R18 pull them up).  So the emulator's Contention is all there is to model, machine-wide (B1), and Parts B and C
-    are unchanged.  The processors never meet on main memory (H4's slots); a board's DMA can meet any of them.
+    are unchanged.  The processors never meet on main memory (H4's slots); a board's DMA can meet any of them (wrong:
+    it meets only the processor whose socket it is in, Q23).
 B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and MPU2's sockets; the board scene draws
     Mainboard Full.wrl (committed 2c6739f) with its sockets measured from its PCB, and a Processor Board in each
     processor socket fitted.  Machines/FullMainboard.xml.
@@ -463,6 +464,22 @@ Order
 A0 (done 2026-12-09), then Part A on the Small Mainboard, proved on its own.
 Then B, then C, then D (unless the coprocessor work has built it), E with each part.
 
+The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
+1  Q23's answer: no pause; the emulator's DMA meets only its own processor (built 2026-12-10).
+2  INIT not ending after a long TestBaseLib run (Part A's bug).
+3  Kernal room (Q18's way: shrink, move), before C's code.
+4  C5's first part and C8: satellites scan and report their sockets, MPU0 makes the one list, each satellite loads
+   its own drivers from files MPU0 reads; a missing satellite's boards aren't listed.
+5  C9: bank pools for the satellites, a kernal main memory heap each.
+6  C13 and C14: the maths tables mapped on the satellites, a copier page each.
+7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor.
+8  C5's board calls, C6 and C7, and forwarded file handles owned by the caller's own process.
+9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor).
+10 C11: shared memory across processors.
+11 C12: the console on MPU0.
+12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session).
+13 The rest of Part E, then the plan finished.
+
 First milestones: two programs counting side by side on the Small Mainboard; then the same program on all three
 processors of the Full Mainboard, one started on each.
 
@@ -599,7 +616,13 @@ Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbit
     their own memory windows, so a DMA clashes only with a processor that reaches the socket the DMA board is in
     (one plugged into, say, MPU2's socket).  So: pause only the satellites that can reach the DMA board's socket, no
     pause in the usual case; and the emulator's Mainboard Full latches Contention only for the processors that share
-    it (it latches it on all three now, which is why pausing both looked needed).  To build: the C3 pause rework.
+    it (it latches it on all three now, which is why pausing both looked needed).
+    Built 2026-12-10 (step 1 of the Order): the hardware's slots (H3, H4) mean a board in MPU0's sockets meets only
+    MPU0, and no satellite reaches MPU0's sockets, so the pause is gone (its NMI branch, device 7 handler, auiPaused
+    and the copy wrappers); the emulator's busy main memory is per processor (CHCP65MainMemory::SetBusy/IsBusy),
+    and TestHCP65SharedMainMemory checks another processor's DMA doesn't meet it while its own does.  The Full
+    group's check now has the satellites write throughout MPU0's card read (KERNAL_MESSAGES_WROTE) with no
+    Contention.  B6's "a board's DMA can meet any of them" was wrong.
 Q24 Where MPU0 runs a satellite's forwarded call (C4, decided while building).  Options: (a) wherever MPU0's scheduler
     waits or an interrupt or tick comes from user mode, on the file stack, saving the running process's call (built,
     my recommendation: no stack or context to add, and the file calls never sleep); (b) a kernal context of its own
