@@ -19,6 +19,7 @@
 #include "HCP65MemoryBoard.h"
 #include "HCP65Coprocessor.h"
 #include "HCP65Mainboard.h"
+#include "HCP65Machine.h"
 
 
 //The mainboards' Type attributes, in EHCP65Mainboard order from HMB_Any.
@@ -96,7 +97,10 @@ void CHCP65Mainboard::Init(void)
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		mabFitted[i] = false;
+		mapcSmallDevices[i] = NULL;
 	}
+	mpcFullDevice = NULL;
+	muiBurst = 0;
 	masSpares.Init();
 	mszCard.Init();
 	maszComments.Init();
@@ -122,7 +126,9 @@ void CHCP65Mainboard::Kill(void)
 			SafeKill(mapcBoards[iProcessor][i]);
 			maszTypes[iProcessor][i] = NULL;
 		}
+		SafeKill(mapcSmallDevices[iProcessor]);
 	}
+	SafeKill(mpcFullDevice);
 	for (uiSpare = 0; uiSpare < masSpares.NumElements(); uiSpare++)
 	{
 		SafeKill(masSpares.Get(uiSpare)->pcBoard);
@@ -222,6 +228,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	STagIterator	sIterator;
 	bool			abSeen[HCP65_MAINBOARD_MAX_PROCESSORS];
 	int				i;
+	uint32			uiBurst;
 
 	if (strcmp(pcTag->GetName(), HCP65_MAINBOARD_XML_TAG) != 0)
 	{
@@ -244,6 +251,27 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	{
 		return HCP65XMLError(pszError, pcTag, "Type must be Any, Small or Full, not ", szType);
 	}
+	muiBurst = 0;
+	szType = pcTag->GetStringAttribute("Interleave");
+	if (szType)
+	{
+		if (meType != HMB_Full)
+		{
+			return HCP65XMLError(pszError, pcTag, "Only the Full Mainboard has processors to interleave", NULL);
+		}
+		if (strcmp(szType, "Instruction") == 0)
+		{
+			muiBurst = HCP65_MACHINE_INSTRUCTION;
+		}
+		else if (!HCP65XMLNumber(pcTag, "Interleave", true, 1000000, 0, &uiBurst, pszError) || (uiBurst == 0))
+		{
+			return HCP65XMLError(pszError, pcTag, "Interleave must be Instruction or a burst of cycles, not ", szType);
+		}
+		else
+		{
+			muiBurst = uiBurst;
+		}
+	}
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		abSeen[i] = false;
@@ -256,7 +284,57 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 			return false;
 		}
 	}
+	if (meType == HMB_Full)
+	{
+		MakeProcessorDevices();
+	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mainboard Full's Processor Full Device and Processor Small Devices.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Mainboard::MakeProcessorDevices(void)
+{
+	int		i;
+
+	if (mpcFullDevice == NULL)
+	{
+		mpcFullDevice = NewMalloc<CHCP65ProcessorFullDevice>();
+		mpcFullDevice->Init();
+	}
+	for (i = 1; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		if (mapcSmallDevices[i] == NULL)
+		{
+			mapcSmallDevices[i] = NewMalloc<CHCP65ProcessorSmallDevice>();
+			mapcSmallDevices[i]->Init();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mainboard's own board in processor iProcessor's device 7: Mainboard
+// Full's Processor Full Device (MPU0) or a Processor Small Device; NULL on
+// the other mainboards.
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65Device* CHCP65Mainboard::GetProcessorDevice(int iProcessor)
+{
+	if (!IsProcessor(iProcessor) || (mpcFullDevice == NULL))
+	{
+		return NULL;
+	}
+	if (iProcessor == 0)
+	{
+		return mpcFullDevice;
+	}
+	return mapcSmallDevices[iProcessor];
 }
 
 
@@ -409,6 +487,14 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 
 	pcWriter->Begin(HCP65_MAINBOARD_XML_TAG);
 	pcWriter->Attribute("Type", gaszHCP65MainboardTypes[meType - HMB_Any]);
+	if (muiBurst == HCP65_MACHINE_INSTRUCTION)
+	{
+		pcWriter->Attribute("Interleave", "Instruction");
+	}
+	else if (muiBurst != 0)
+	{
+		pcWriter->Attribute("Interleave", (int32)muiBurst);
+	}
 	for (iProcessor = 0; iProcessor < NumProcessors(meType); iProcessor++)
 	{
 		if (!mabFitted[iProcessor])
@@ -558,6 +644,15 @@ bool CHCP65Mainboard::PlugIn(CHCP65* pcHCP65, int iProcessor)
 		if (mapcBoards[iProcessor][i])
 		{
 			bResult = pcHCP65->SetDevice(i, mapcBoards[iProcessor][i]) && bResult;
+		}
+	}
+	if (mpcFullDevice)
+	{
+		pcHCP65->GetRegisters()->SetMPUID((uint8)iProcessor);
+		bResult = pcHCP65->SetDevice(HCP65_PROCESSOR_DEVICE_SOCKET, GetProcessorDevice(iProcessor)) && bResult;
+		if (iProcessor != 0)
+		{
+			mpcFullDevice->SetProcessor(iProcessor, pcHCP65, mapcSmallDevices[iProcessor]);
 		}
 	}
 	return bResult;
@@ -734,6 +829,28 @@ const char* CHCP65Mainboard::GetBoardTypeName(size uiIndex)
 EHCP65Mainboard CHCP65Mainboard::GetType(void) const
 {
 	return meType;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The burst the description's Interleave gives the machine
+// (CHCP65Machine::SetBurst), 0 for the machine's own.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CHCP65Mainboard::GetBurst(void) const
+{
+	return muiBurst;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Mainboard::SetBurst(uint64 uiBurst)
+{
+	muiBurst = uiBurst;
 }
 
 

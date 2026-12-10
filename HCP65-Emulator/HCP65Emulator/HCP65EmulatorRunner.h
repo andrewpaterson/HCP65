@@ -18,6 +18,7 @@ THREAD_NAME(Runner);	//The thread the HCP65 runs on, CHCP65EmulatorRunner::mcThr
 
 
 class CHCP65;
+class CHCP65Machine;
 class CEmulatorDebugger;
 
 
@@ -35,10 +36,14 @@ class CEmulatorDebugger;
 //
 //SetFast (the emulator's --fast) runs it as fast as the host can, HCP65_EMULATOR_MAX_RUN_MS of its time at once with
 //no sleep between, for a test suite: its clock then has nothing to do with the host's (TestBaseLibOnHCP65Plan.txt T7).
+//
+//SetMachine (Mainboard Full) runs the machine's processors together (CHCP65Machine), the HCP65 being its first, whose
+//clock is the machine's.  The debugger still runs the first alone (MultiprocessingPlan.txt D1).
 class CHCP65EmulatorRunner
 {
 protected:
 	CHCP65*					mpcHCP65;
+	CHCP65Machine*			mpcMachine;			//NULL for one processor.
 	CEmulatorDebugger*	mpcDebugger;		//Runs the HCP65 when it's enabled.
 	THREAD_ROLE(Runner);
 	CNativeThread			mcThread;
@@ -71,6 +76,7 @@ public:
 	bool	IsFinished(void);
 	void	SetExitWhenDone(bool bExitWhenDone);
 	void	SetFast(bool bFast);
+	void	SetMachine(CHCP65Machine* pcMachine);
 	bool	GetExitCode(int* piExitCode);
 
 protected:
@@ -81,6 +87,7 @@ protected:
 	bool		RunDue(void);
 	uint64		CyclesDue(int64 iNow);
 	bool		IsDone(void);
+	bool		IsStopped(void);
 };
 
 

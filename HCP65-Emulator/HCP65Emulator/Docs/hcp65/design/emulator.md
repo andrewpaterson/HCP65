@@ -55,6 +55,12 @@ down rather than catching up in a burst.  Anything else that changes the HCP65 (
 request) pauses the runner first ([`CHCP65EmulatorRunner::Pause`]), and its clock starts again from where it
 stopped.  With a debugger attached the debugger runs it, and the HCP65's time stands still while it is stopped.
 
+On Mainboard Full the app makes MPU1 and MPU2 where the description fits them, each with the boot ROM MPU0 has and
+its own boards ([`CHCP65EmulatorApp::SetUpMachine`]), and the runner runs the three together
+([`CHCP65EmulatorRunner::SetMachine`], [`CHCP65Machine`]); a reset is the machine's, after which MPU0's Processor Full
+Device holds the others until its kernal lets them go.  The debugger still runs MPU0 alone (`MultiprocessingPlan.txt`
+D1).
+
 `--fast` ([`CHCP65EmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
 and again at once, never sleeping, so the HCP65 runs as fast as the host can, about 290M cycles a second on a fast
 host (Release x64, `large.exe`: 2.3 s for what takes 19.5 s at 25MHz).  The HCP65's time then has nothing to do with
@@ -199,8 +205,8 @@ calls.
   exited), then stops on the failed assert.  modplay doesn't get past that wait, so this is a hang, not slowness.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
-- Only one processor runs: a Full Mainboard description is read with MPU1's and MPU2's boards, but only MPU0 is
-  emulated until `MultiprocessingPlan.txt` B3-B5 ([The Hardware](hardware.md#not-done)).
+- With a debugger attached only MPU0 runs on Mainboard Full, until `MultiprocessingPlan.txt` D1; the Board
+  Configuration dialog and the board scene know only the Small Mainboard until B7.
 - The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
   has no Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run

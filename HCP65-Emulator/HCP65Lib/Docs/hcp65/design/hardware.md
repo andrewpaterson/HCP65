@@ -143,6 +143,30 @@ The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md
 tests assert contention never happens.  The boards' own bus drivers aren't stopped on the real board; nothing in
 the emulator stands for them.
 
+### Mainboard Full's processor devices
+
+Each processor's device 7 is on Mainboard Full itself: MPU0's is the Processor Full Device, MPU1's and MPU2's a
+Processor Small Device ([`CHCP65ProcessorFullDevice`], [`CHCP65ProcessorSmallDevice`]), modelled from their schematics
+as intended (`MultiprocessingPlan.txt` H5, B3).  [`CHCP65Mainboard`] makes them, as they aren't in the description,
+and links them when it plugs in each processor ([`CHCP65Mainboard::PlugIn`]), giving each its identifier, NMI State's
+D6 and D7, from the mainboard's straps.  The Full Device's registers are offsets 0 to 3, bit n-1 for MPUn: the others'
+requests (read), the resets, the NMIs and the IRQs.  A reset clears them, so MPU1 and MPU2 are held in reset
+([`CHCP65::SetHeldInReset`]) until MPU0 lets them go, which starts them from their reset vectors.  An NMI goes to the
+processor's `~NMI2`, its Break 2 input, latched on the edge; an IRQ is the processor's device 7 interrupt line.  A
+Small Device's register 0, D0, asks for MPU0's attention, which is MPU0's device 7 interrupt.  Neither board has a
+device ROM: they decode A0-A4 alone, so the registers repeat every 32 bytes.  The Processor Reset Device beside the
+Full Device (its offset 8 resets the machine) isn't emulated, on either mainboard.
+
+### Running the processors together
+
+[`CHCP65Machine`] runs a machine's processors with their shared main memory (`MultiprocessingPlan.txt` B4).  They
+keep one clock: [`CHCP65Machine::Run`] gives each in turn a burst of cycles up to the same time, 256 by default, or
+one in the exact mode (the description's `Interleave="Instruction"`), in which each runs an instruction and waits for
+the others, so the one furthest behind goes next.  The W65C816 model runs whole instructions, so that is exact to an
+instruction: enough to show races between processors on main memory, not the order of cycles inside two
+instructions.  A processor held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a
+physical watch or a stop in one processor ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]).
+
 ### The SD Card Board
 
 The board runs its cards in **4 bit mode**, the SD bus with DAT0 to DAT3, not SPI and not 1 bit (2026-11-05): a sector
@@ -263,8 +287,8 @@ The board has none of these; they are the emulator's:
 ## Not done
 
 - The Full Mainboard: [`CHCP65Mainboard`] reads it, with each processor's boards ([`CHCP65Mainboard::IsFitted`],
-  [`CHCP65Mainboard::NeedsWindow`]), and its processors can share main memory, but only processor 0 runs: the
-  Processor Full and Small Devices and running the three together are `MultiprocessingPlan.txt` B3-B5.
+  [`CHCP65Mainboard::NeedsWindow`]), its processor devices link its processors and [`CHCP65Machine`] runs them
+  together, but the emulator app runs only processor 0 until `MultiprocessingPlan.txt` B5.
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
   on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after my reroute (DRC shorts), reported on 2026-10-31.
 - The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card

@@ -1,6 +1,7 @@
 #include "BaseLib/Timer.h"
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65DebugPort.h"
+#include "HCP65Lib/HCP65Machine.h"
 #include "EmulatorDebugLib/EmulatorDebugger.h"
 #include "HCP65EmulatorRunner.h"
 
@@ -17,6 +18,7 @@
 void CHCP65EmulatorRunner::Init(CHCP65* pcHCP65, CEmulatorDebugger* pcDebugger)
 {
 	mpcHCP65 = pcHCP65;
+	mpcMachine = NULL;
 	mpcDebugger = pcDebugger;
 	mcThread.Init();
 	mcMutex.Init();
@@ -138,6 +140,10 @@ void CHCP65EmulatorRunner::Reset(void)
 	{
 		mpcDebugger->Reset();
 	}
+	else if (mpcMachine)
+	{
+		mpcMachine->Reset();
+	}
 	else
 	{
 		mpcHCP65->Reset();
@@ -180,6 +186,30 @@ void CHCP65EmulatorRunner::SetExitWhenDone(bool bExitWhenDone)
 void CHCP65EmulatorRunner::SetFast(bool bFast)
 {
 	mbFast = bFast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The machine whose processors run together, the HCP65 the first of them;
+// before Start.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorRunner::SetMachine(CHCP65Machine* pcMachine)
+{
+	mpcMachine = pcMachine;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing can run: the processor, or every processor of the
+// machine, is stopped (or held in reset).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorRunner::IsStopped(void)
+{
+	return mpcMachine ? mpcMachine->IsStopped() : mpcHCP65->IsStopped();
 }
 
 
@@ -310,10 +340,14 @@ bool CHCP65EmulatorRunner::RunDue(void)
 		return bResult && !IsDone();
 	}
 
-	uiCycles = mpcHCP65->IsStopped() ? 0 : CyclesDue(GetDebugTickCount());
+	uiCycles = IsStopped() ? 0 : CyclesDue(GetDebugTickCount());
 	if (uiCycles == 0)
 	{
 		ThreadSleep(HCP65_EMULATOR_IDLE_MS);
+	}
+	else if (mpcMachine)
+	{
+		mpcMachine->Run(uiCycles);
 	}
 	else
 	{

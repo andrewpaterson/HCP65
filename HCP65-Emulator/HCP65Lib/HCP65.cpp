@@ -34,6 +34,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbPhysicalHitHeld = false;
 	mbRemapChanged = false;
 	mbStopRun = false;
+	mbHeldInReset = false;
 	mpcProfiler = NULL;
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
@@ -240,12 +241,57 @@ void CHCP65::Reset(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The processor's ~Reset held low, or let go: it starts from its reset
+// vector when it is let go.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetHeldInReset(bool bHeld)
+{
+	if (bHeld == mbHeldInReset)
+	{
+		return;
+	}
+	mbHeldInReset = bHeld;
+	if (!bHeld)
+	{
+		Reset();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiCycles pass with the processor running nothing (held in reset, or
+// stopped by STP): its devices keep time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::Idle(uint64 uiCycles)
+{
+	mcMPU.Idle(uiCycles);
+	CatchUpDevices(mcMPU.NumCycles());
+	UpdateInterrupts();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::IsHeldInReset(void) const
+{
+	return mbHeldInReset;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Runs for at least uiCycles cycles (it finishes the instruction that
 // crosses the end) or until the processor stops or the next instruction is
 // at one of its enabled breakpoints (IsAtBreakpoint), or after an access
 // to a physical watch (GetPhysicalWatchHit).  The run is cut into chunks
 // that end where a device's interrupt changes, so interrupts are raised on
-// the instruction they should be.  Returns the cycles run.
+// the instruction they should be.  Returns the cycles run; while the
+// processor is held in reset they only pass (Idle).
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHCP65::Run(uint64 uiCycles)
@@ -257,6 +303,11 @@ uint64 CHCP65::Run(uint64 uiCycles)
 	bool	bWaiting;
 	bool	bStepped;
 
+	if (mbHeldInReset)
+	{
+		Idle(uiCycles);
+		return uiCycles;
+	}
 	uiStart = mcMPU.NumCycles();
 	uiEnd = uiStart + uiCycles;
 	bRunning = true;

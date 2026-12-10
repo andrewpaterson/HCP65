@@ -133,9 +133,17 @@ bool LoadBootROM(CHCP65* pcHCP65, const char* szFilename)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::Init(void)
 {
+	int		i;
+
 	PreInit();
 
 	mcHCP65.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS - 1; i++)
+	{
+		macOthers[i].Init();
+	}
+	mcMachine.Init();
+	mbMachine = false;
 	mcMainboard.Init();
 	mcDebugger.Init();
 	mcRunner.Init(&mcHCP65, &mcDebugger);
@@ -221,7 +229,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		gcLogger.Error2(__METHOD__, " ", szError.Text(), ".", NULL);
 		mbValid = false;
 	}
-	else if (!mcMainboard.PlugIn(&mcHCP65))
+	else if (!mcMainboard.PlugIn(&mcHCP65) || !SetUpMachine())
 	{
 		gcLogger.Error2(__METHOD__, " Could not plug in the boards of [", szMachine, "].", NULL);
 		mbValid = false;
@@ -259,7 +267,14 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 	{
 		mszKeepCard.Set(szCard);
 	}
-	mcHCP65.Reset();
+	if (mbMachine)
+	{
+		mcMachine.Reset();
+	}
+	else
+	{
+		mcHCP65.Reset();
+	}
 
 	mcDebugTarget.Init(&mcHCP65);
 	if (mbValid && mcDebugger.IsEnabled())
@@ -398,6 +413,8 @@ void CHCP65EmulatorApp::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::Free(void)
 {
+	int		i;
+
 	if (mbInputs)
 	{
 		if (mpMenuBar.IsNotNull())
@@ -418,8 +435,48 @@ void CHCP65EmulatorApp::Free(void)
 	mcKeyboard.Kill();
 	mcSNESKeys.Kill();
 	mcUARTPrinter.Kill();
+	mcMachine.Kill();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS - 1; i++)
+	{
+		macOthers[i].Kill();
+	}
 	mcHCP65.Kill();
 	mcMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mainboard Full: the processors fitted beside MPU0 (mcHCP65), each with
+// the same boot ROM and its own boards, run together with it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorApp::SetUpMachine(void)
+{
+	int		i;
+
+	if (mcMainboard.GetType() != HMB_Full)
+	{
+		return true;
+	}
+	mbMachine = true;
+	mcMachine.SetBurst(mcMainboard.GetBurst());
+	if (!mcMachine.AddProcessor(&mcHCP65))
+	{
+		return false;
+	}
+	for (i = 1; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		if (mcMainboard.IsFitted(i))
+		{
+			if (!LoadBootROM(&macOthers[i - 1], HCP65_EMULATOR_BOOT_ROM) || !mcMachine.AddProcessor(&macOthers[i - 1]) || !mcMainboard.PlugIn(&macOthers[i - 1], i))
+			{
+				return false;
+			}
+		}
+	}
+	mcRunner.SetMachine(&mcMachine);
+	return true;
 }
 
 

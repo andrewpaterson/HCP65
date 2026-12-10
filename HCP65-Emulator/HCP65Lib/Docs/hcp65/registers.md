@@ -86,10 +86,11 @@ Reading:
 | D2 | Break 2 has fired |
 | D3 | Break 3 has fired |
 | D4 | NMIs are enabled |
-| D6 | MPU0 |
-| D7 | MPU1 |
+| D6 | Identifier bit 0 (the processor socket's `MPU0` pin) |
+| D7 | Identifier bit 1 (its `MPU1` pin) |
 
-D6 and D7 identify which processor this is when more than one is fitted.
+D6 and D7 identify which processor this is when more than one is fitted: Mainboard Full's straps make them 0 for
+MPU0, D6 for MPU1 and D7 for MPU2, and Mainboard Small's 0.
 
 Writing (a 0 bit does nothing):
 

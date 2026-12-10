@@ -17,6 +17,9 @@
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65LCD.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
+#include "HCP65Lib/HCP65ProcessorDevices.h"
+#include "HCP65Lib/HCP65Machine.h"
+#include "HCP65Lib/HCP65Registers.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Machine.h"
 
@@ -1061,7 +1064,31 @@ void TestHCP65MainboardFull(void)
 	AssertString(HCP65_UART_NAME, cWritten.GetBoardType(17, 2));
 	AssertString(HCP65_UART_NAME, cWritten.GetBoardType(5, 0));
 	AssertString(HCP65_MEMORY_BOARD_NAME, cWritten.GetBoardType(18, 0));
+	AssertLong(0, (int64)cWritten.GetBurst());
 	cWritten.Kill();
+
+	//Interleave: the exact mode, a burst, or nonsense; and only on the Full Mainboard.
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml", "<Mainboard Type=\"Full\" Interleave=\"Instruction\"/>", 0);
+	cWritten.Init();
+	AssertTrue(cWritten.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	AssertLong(HCP65_MACHINE_INSTRUCTION, (int64)cWritten.GetBurst());
+	cWritten.SetBurst(64);
+	AssertTrue(cWritten.Write("Output" _FS_ "MainboardFullWritten.xml", &szError));
+	cWritten.Kill();
+	cWritten.Init();
+	AssertTrue(cWritten.Read("Output" _FS_ "MainboardFullWritten.xml", &szError));
+	AssertLong(64, (int64)cWritten.GetBurst());
+	cWritten.Kill();
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml", "<Mainboard Type=\"Full\" Interleave=\"Often\"/>", 0);
+	cWritten.Init();
+	AssertFalse(cWritten.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	cWritten.Kill();
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml", "<Mainboard Type=\"Small\" Interleave=\"64\"/>", 0);
+	cWritten.Init();
+	AssertFalse(cWritten.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	AssertTrue(szError.Contains("interleave"));
+	cWritten.Kill();
+	szError.Set("");
 
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
@@ -1071,6 +1098,256 @@ void TestHCP65MainboardFull(void)
 	cMainboard.Kill();
 	szError.Kill();
 	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mainboard Full's Processor Full and Small Devices (MultiprocessingPlan.txt
+// B3): each processor's identifier; MPU1 and MPU2 held in reset after
+// MPU0's, until MPU0 lets them go; MPU1 asking for MPU0's attention, MPU0
+// interrupting MPU1 and sending it an NMI (its Break 2, on the edge).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65ProcessorDevices(void)
+{
+	CHCP65Mainboard		cMainboard;
+	CHCP65				acHCP65[HCP65_MAINBOARD_MAX_PROCESSORS];
+	CHCP65MainMemory	cMain;
+	CChars				szError;
+	CFileUtil			cFileUtil;
+	CHCP65Device*		pcFull;
+	CHCP65Device*		pcSmall;
+	CHCP65Registers*	pcRegisters;
+	int					i;
+
+	static const uint8 auiAsk[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x01,					//8002 lda #$01
+		0x8F, 0x00, 0x80, 0x13,		//8004 sta $138000	The Small Device's request.
+		0x80, 0xFE };				//8008 bra $8008
+
+	DataMemoryInit();
+	szError.Init();
+	cFileUtil.TouchDir("Output");
+	TestHCP65WriteFile("Output" _FS_ "MainboardProcessors.xml",
+		"<Mainboard Type=\"Full\">"
+		"<Processor Index=\"0\"><Board Socket=\"18\" Type=\"Memory Board\"/></Processor>"
+		"<Processor Index=\"1\"/>"
+		"<Processor Index=\"2\"/>"
+		"</Mainboard>", 0);
+	cMainboard.Init();
+	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardProcessors.xml", &szError));
+	AssertString("", szError.Text());
+	pcFull = cMainboard.GetProcessorDevice(0);
+	pcSmall = cMainboard.GetProcessorDevice(1);
+	AssertNotNull(pcFull);
+	AssertNotNull(pcSmall);
+	AssertTrue(pcSmall != cMainboard.GetProcessorDevice(2));
+	AssertNull(cMainboard.GetBoard(HCP65_PROCESSOR_DEVICE_SOCKET));
+
+	cMain.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		AssertTrue(cMain.AddProcessor(&acHCP65[i]));
+		acHCP65[i].SetMainMemory(&cMain);
+	}
+	TestHCP65Program(&acHCP65[1], auiAsk, sizeof(auiAsk));
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		AssertTrue(cMainboard.PlugIn(&acHCP65[i], i));
+	}
+	AssertTrue(pcFull == acHCP65[0].GetDevice(HCP65_PROCESSOR_DEVICE_SOCKET));
+	AssertTrue(pcSmall == acHCP65[1].GetDevice(HCP65_PROCESSOR_DEVICE_SOCKET));
+
+	//NMI State's D6 and D7 are the mainboard's straps.
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Reset();
+		AssertInt(i << 6, acHCP65[i].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & 0xC0);
+	}
+
+	//After MPU0's reset the others are held, and the Full Device is too until the kernal enables device 7.
+	AssertTrue(acHCP65[1].IsHeldInReset());
+	AssertTrue(acHCP65[2].IsHeldInReset());
+	AssertFalse(acHCP65[0].IsHeldInReset());
+	AssertLong(1000, (int64)acHCP65[1].Run(1000));
+	AssertInt(0, acHCP65[1].GetMPURAM()[0x8300]);
+	AssertInt(0x07, pcFull->Read(HCP65_PROCESSOR_FULL_RESETS));
+	pcFull->Write(HCP65_PROCESSOR_FULL_RESETS, 0);
+	AssertTrue(acHCP65[1].IsHeldInReset());
+	acHCP65[0].SetDeviceEnables(1 << HCP65_PROCESSOR_DEVICE_SOCKET);
+
+	//Released, MPU1 starts from its reset vector; MPU2 stays held.
+	pcFull->Write(HCP65_PROCESSOR_FULL_RESETS, 0x02);
+	AssertFalse(acHCP65[1].IsHeldInReset());
+	AssertTrue(acHCP65[2].IsHeldInReset());
+	AssertInt(0x02, pcFull->Read(HCP65_PROCESSOR_FULL_RESETS + 0x20));
+	AssertInt(HCP65_PROCESSOR_DEVICE_OPEN_BUS, pcFull->Read(4));
+	AssertInt(0, pcFull->Read(HCP65_PROCESSOR_FULL_REQUESTS));
+	AssertFalse(pcFull->IsInterrupting());
+	AssertInt(0x80, acHCP65[0].GetRegisters()->Read(0) & 0x80);
+
+	//MPU1 asks: MPU0's device 7 interrupts.  The Small Device is held until MPU1's kernal enables it.
+	acHCP65[1].Run(200);
+	AssertInt(0, pcFull->Read(HCP65_PROCESSOR_FULL_REQUESTS));
+	acHCP65[1].Reset();
+	acHCP65[1].SetDeviceEnables(1 << HCP65_PROCESSOR_DEVICE_SOCKET);
+	acHCP65[1].Run(200);
+	AssertInt(0x01, pcSmall->Read(HCP65_PROCESSOR_SMALL_REQUEST));
+	AssertInt(0x01, pcFull->Read(HCP65_PROCESSOR_FULL_REQUESTS));
+	AssertTrue(pcFull->IsInterrupting());
+	AssertInt(0, acHCP65[0].GetRegisters()->Read(0) & 0x80);
+
+	//MPU0 interrupts MPU1 through its device 7 line, and MPU1 alone.
+	AssertFalse(pcSmall->IsInterrupting());
+	pcFull->Write(HCP65_PROCESSOR_FULL_IRQS, 0x01);
+	AssertTrue(pcSmall->IsInterrupting());
+	AssertFalse(cMainboard.GetProcessorDevice(2)->IsInterrupting());
+	AssertInt(0, acHCP65[1].GetRegisters()->Read(0) & 0x80);
+	pcFull->Write(HCP65_PROCESSOR_FULL_IRQS, 0);
+	AssertFalse(pcSmall->IsInterrupting());
+
+	//An NMI latches MPU1's Break 2 on its edge only.
+	pcRegisters = acHCP65[1].GetRegisters();
+	AssertInt(0, pcRegisters->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_BREAK_2);
+	pcFull->Write(HCP65_PROCESSOR_FULL_NMIS, 0x01);
+	AssertInt(HCP65_NMI_BREAK_2, pcRegisters->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_BREAK_2);
+	AssertInt(0, acHCP65[2].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_BREAK_2);
+	pcRegisters->Write(HCP65_REGISTER_NMI_STATE, HCP65_NMI_BREAK_2);
+	pcFull->Write(HCP65_PROCESSOR_FULL_NMIS, 0x01);
+	AssertInt(0, pcRegisters->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_BREAK_2);
+	pcFull->Write(HCP65_PROCESSOR_FULL_NMIS, 0);
+	pcFull->Write(HCP65_PROCESSOR_FULL_NMIS, 0x01);
+	AssertInt(HCP65_NMI_BREAK_2, pcRegisters->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_BREAK_2);
+	AssertInt(0x01, pcFull->Read(HCP65_PROCESSOR_FULL_NMIS));
+
+	//MPU1's reset takes back its request; MPU0's holds both again.
+	acHCP65[1].Reset();
+	AssertInt(0, pcFull->Read(HCP65_PROCESSOR_FULL_REQUESTS));
+	AssertFalse(pcFull->IsInterrupting());
+	acHCP65[0].Reset();
+	AssertTrue(acHCP65[1].IsHeldInReset());
+	AssertTrue(acHCP65[2].IsHeldInReset());
+	AssertInt(0x07, pcFull->Read(HCP65_PROCESSOR_FULL_RESETS));
+	AssertInt(0, pcFull->Read(HCP65_PROCESSOR_FULL_NMIS));
+
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Kill();
+	}
+	cMain.Kill();
+	cMainboard.Kill();
+	szError.Kill();
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Three processors run together (MultiprocessingPlan.txt B4): in bursts,
+// and in the exact mode an instruction at a time, keeping one clock; one
+// held in reset or stopped lets the time pass.  A breakpoint in one ends
+// the machine's run.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65MachineClocks(CHCP65Machine* pcMachine, uint64 uiSlack)
+{
+	int		i;
+	uint64	uiCycles;
+
+	for (i = 0; i < pcMachine->NumProcessors(); i++)
+	{
+		uiCycles = pcMachine->GetProcessor(i)->NumCycles();
+		AssertTrue(uiCycles >= pcMachine->NumCycles());
+		AssertTrue(uiCycles <= pcMachine->NumCycles() + uiSlack);
+	}
+}
+
+
+void TestHCP65MachineInterleave(void)
+{
+	CHCP65Machine		cMachine;
+	CHCP65				acHCP65[HCP65_MAINBOARD_MAX_PROCESSORS];
+	CHCP65MemoryBoard	cMemory;
+	int					i;
+	uint8				uiFirst;
+	uint8				uiSecond;
+
+	static const uint8 auiCount[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xEE, 0x00, 0x83,			//8002 inc $8300
+		0x80, 0xFB };				//8005 bra $8002
+
+	static const uint8 auiStop[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xDB };						//8002 stp
+
+	cMachine.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+	}
+	TestHCP65AddMemory(&acHCP65[0], &cMemory);
+	TestHCP65Program(&acHCP65[0], auiCount, sizeof(auiCount));
+	TestHCP65Program(&acHCP65[1], auiCount, sizeof(auiCount));
+	TestHCP65Program(&acHCP65[2], auiStop, sizeof(auiStop));
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		AssertTrue(cMachine.AddProcessor(&acHCP65[i]));
+	}
+	AssertInt(3, cMachine.NumProcessors());
+	AssertTrue(cMachine.GetMainMemory() == acHCP65[2].GetMainMemory());
+	AssertNotNull(acHCP65[2].MainMemoryAt(0x200000));
+	AssertLong(HCP65_MACHINE_BURST, (int64)cMachine.GetBurst());
+	cMachine.Reset();
+
+	//In bursts: both count, MPU2 stops and keeps time.
+	AssertLong(2000, (int64)cMachine.Run(2000));
+	AssertInt(-1, cMachine.GetStoppedProcessor());
+	AssertLong(2000, (int64)cMachine.NumCycles());
+	TestHCP65MachineClocks(&cMachine, 8);
+	AssertTrue(acHCP65[2].IsStopped());
+	uiFirst = acHCP65[0].GetMPURAM()[0x8300];
+	uiSecond = acHCP65[1].GetMPURAM()[0x8300];
+	AssertTrue(uiFirst > 100);
+	AssertTrue((uiFirst - uiSecond <= 1) && (uiSecond - uiFirst <= 1));
+
+	//Held in reset, MPU1 lets the time pass too.
+	acHCP65[1].SetHeldInReset(true);
+	cMachine.Run(1000);
+	AssertInt(uiSecond, acHCP65[1].GetMPURAM()[0x8300]);
+	TestHCP65MachineClocks(&cMachine, 8);
+	acHCP65[1].SetHeldInReset(false);
+
+	//The exact mode: no processor more than an instruction ahead.
+	cMachine.SetBurst(HCP65_MACHINE_INSTRUCTION);
+	for (i = 0; i < 50; i++)
+	{
+		cMachine.Run(17);
+		TestHCP65MachineClocks(&cMachine, 8);
+	}
+
+	//MPU1 at a breakpoint ends the run; the next run goes on from it.
+	cMachine.SetBurst(0);
+	AssertLong(HCP65_MACHINE_BURST, (int64)cMachine.GetBurst());
+	acHCP65[1].GetModeBreakpoints(true)->Add(0x8005, true);
+	AssertTrue(cMachine.Run(10000) < 10000);
+	AssertInt(1, cMachine.GetStoppedProcessor());
+	AssertTrue(acHCP65[1].IsAtBreakpoint());
+	AssertInt(0x8005, acHCP65[1].GetMPU()->GetProgramAddress() & 0xFFFF);
+	acHCP65[1].GetModeBreakpoints(true)->Remove(0x8005);
+	cMachine.Run(1000);
+	AssertInt(-1, cMachine.GetStoppedProcessor());
+
+	cMachine.Kill();
+	AssertNull(acHCP65[2].MainMemoryAt(0x200000));
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Kill();
+	}
+	cMemory.Kill();
 }
 
 
@@ -1092,6 +1369,8 @@ void TestHCP65Machine(void)
 	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();
 	TestHCP65MainboardFull();
+	TestHCP65ProcessorDevices();
+	TestHCP65MachineInterleave();
 
 	TestStatistics();
 }

@@ -53,6 +53,10 @@
 //
 //StopRun (from a device, during an instruction) makes Run return after the instruction.
 //
+//SetHeldInReset holds the processor in reset (Mainboard Full's MPU1 and MPU2, by MPU0's Processor Full Device): Run
+//only lets the time pass (Idle) until it is released, which resets it.  Idle is the time passing while the processor
+//runs nothing, so that a machine's processors keep one clock (CHCP65Machine).
+//
 //In kernel mode, WDM #HCP65_DEBUG_WDM_SIGNATURE gives the debug port (GetDebugPort) the message at the address in X:A
 //(DebugLib/HCP65DebugMessage.h).  It costs what any WDM costs and makes no bus cycles of its own.  In user mode, or with
 //another signature, WDM is the no-op it is on a real W65C816.
@@ -88,6 +92,7 @@ protected:
 	bool				mbPhysicalHitHeld;	//msPhysicalHit was made in the copier: it is shown once another process is set.
 	bool				mbRemapChanged;
 	bool				mbStopRun;
+	bool				mbHeldInReset;		//The processor's ~Reset is held low.
 
 	uint64				muiClockRate;
 	bool				mbNativeLatch;
@@ -111,7 +116,10 @@ public:
 	bool				LoadROM(uint8* puiData, size uiSize);
 
 	void				Reset(void);
+	void				SetHeldInReset(bool bHeld);
+	bool				IsHeldInReset(void) const;
 	uint64				Run(uint64 uiCycles);
+	void				Idle(uint64 uiCycles);
 	void				SetProfiler(CDebugProfiler* pcProfiler);
 	bool				IsStopped(void) const;
 	bool				IsAtBreakpoint(void) const;

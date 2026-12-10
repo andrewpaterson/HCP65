@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions) and B6 (read)
-Next: B3 (the Processor Full and Small Devices), then B4, B5, B7-B9
-Waiting on the user: Q19 was built on Claude's choice and is open to the user
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it) and B6 (read)
+Next: B7 (the Board Configuration dialog and board scene for Mainboard Full), then B8, B9
+Waiting on the user: Q19 was built on Claude's choice and is open to the user; Q20 is for C1
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -214,12 +214,37 @@ B2  CHCP65Mainboard accepts HMB_Full: <Processor Index="0-2"> with their sockets
     Test: TestHCP65MainboardFull.
 B3  The Processor Full Device (MPU0's device 7) and the Processor Small Device (MPU1's and MPU2's), with their device
     ROMs; NMI State's D6 and D7 per processor; after a reset MPU1 and MPU2 are held in reset.
+    Built 2026-12-10 (HCP65ProcessorDevices.h), from the boards' netlists as intended: the Full Device's registers
+    0-3 (bit n-1 for MPUn) are the requests (read), resets, NMIs and IRQs, cleared by its reset, so MPU1 and MPU2 are
+    held (CHCP65::SetHeldInReset: Run runs nothing; the release resets the processor).  An NMI goes to the processor's
+    ~NMI2, its Break 2, latched on the edge (so MPU0 writes 0 then 1 for another); an IRQ is the processor's device 7
+    interrupt line, which only MPU0 can clear.  A Small Device's register 0, D0, is its request, MPU0's device 7
+    interrupt.  The boards have no device ROMs (Q20).  The mainboard makes them and links them in PlugIn, and sets each
+    processor's identifier: Mainboard Full's straps give MPU1 D6 and MPU2 D7, which CHCP65Registers already returns.
+    The Processor Reset Device beside the Full Device (offset 8 resets the machine) isn't emulated, as on the Small
+    Mainboard.  Read too: ~Contention goes to every processor's ~NMI1, Break 1, so on the real board it is an NMI
+    source NMI State masks, where the emulator holds NMI low (for B8).  A processor held in reset lets the time pass
+    (B4).  Test: TestHCP65ProcessorDevices.
 B4  Interleaving (Q8): by default each processor runs a short burst of cycles in turn; a machine file setting runs them
     one instruction each in strict turn, for race hunting.  The W65C816 emulator (CFast65C816) runs whole
     instructions, not single cycles, so the exact mode is exact to an instruction: enough to show races between
     processors' memory accesses, not the order of the cycles inside two instructions.  Each runs at a third of the
     clock (25MHz by default).
+    Built 2026-12-10: CHCP65Machine (HCP65Machine.h) holds the machine's main memory and its processors, and Run gives
+    each in turn a burst up to the same time, MPU0 first, so they keep one clock.  The burst is 256 cycles by default
+    (about 10us at 25MHz; my choice, cheap to change); <Mainboard Interleave="Instruction"> is the exact mode, a burst
+    of one cycle, in which each runs an instruction and waits for the others to catch up, so the one furthest behind
+    always goes next; Interleave="n" sets the burst.  A processor held in reset or stopped by STP lets the time pass
+    (CHCP65::Idle, CFastW65C816::Idle in CommonLibraries), so a released one isn't behind the others.  One that ends
+    its run early (a breakpoint, a physical watch, StopRun) ends the machine's (GetStoppedProcessor).  In bursts a
+    processor can miss another's device's use of the bus by up to a burst; the exact mode sees it.  Each processor's
+    clock rate is its own CHCP65's, as before.  Test: TestHCP65MachineInterleave.
 B5  The runner runs all three on its thread; UI code still pauses it first.
+    Built 2026-12-10: on Mainboard Full the app makes MPU1 and MPU2 where the description fits them, each with MPU0's
+    boot ROM and its own boards (CHCP65EmulatorApp::SetUpMachine), and the runner runs the machine (SetMachine); a
+    reset is the machine's.  The runner idles only when every processor is stopped or held; it is done (--exit) when
+    MPU0's programs are, as before.  Under the debugger MPU0 still runs alone until D1.  Checked by building the app;
+    its tests are B9's and C's (the kernal on Mainboard Full).
 B6  The Main Memory Full Abort board and the two Main Memory Small Abort boards (B7, B5 and B11 on Mainboard Full):
     not yet read.  The netlist so far shows only each processor's ~ABORT pulled up (R4, R13, R18).  Read their
     schematics before Part B starts: if they abort a processor's main memory accesses (outside its slot, or to
@@ -410,3 +435,9 @@ Q19 Who may map a shared block (A8, decided while building).  Options: (a) any p
     instead of an ID, so unrelated programs can find a block (more code and a table of names).
     Built as (a), on Claude's choice; open to the user.  Also chosen while building, for the user to read: up to 8
     blocks at once, a block's banks cleared as it is made, and the program chooses the bank (the kernal doesn't).
+Q20 How the kernal knows it is on Mainboard Full (B3, for C1).  The Processor Full and Small Devices have no device
+    ROM, so the kernal's scan can't name device 7, and MPU0's identifier is 0 on both mainboards.  Options: (a) the
+    boot ROM or OS.SYS reads device 7's register 1 after reset and expects $07 (MPU1-MPU3 held), on Mainboard Small
+    an undriven read, so a probe with a second check (write $07, read back) (my recommendation for C1: no hardware
+    change); (b) a device ROM added to the Full Device (a board change); (c) a setting on the boot card.  Nothing is
+    built on it yet: the emulator models the boards as they are.

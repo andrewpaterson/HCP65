@@ -36,6 +36,7 @@
 #include "WindowLib/ComboBox.h"
 #include "WindowLib/GridContainer.h"
 #include "HCP65Lib/HCP65Mainboard.h"
+#include "HCP65Lib/HCP65Machine.h"
 #include "FileMenuListener.h"
 #include "HCP65MenuListener.h"
 #include "BoardConfigurationDialog.h"
@@ -76,6 +77,9 @@ DESTRUCTABLE(CHCP65EmulatorApp);
 protected:
 	CHCP65					mcHCP65;
 	CHCP65Mainboard			mcMainboard;
+	CHCP65					macOthers[HCP65_MAINBOARD_MAX_PROCESSORS - 1];	//Mainboard Full's MPU1 and MPU2.
+	CHCP65Machine			mcMachine;
+	bool					mbMachine;		//Mainboard Full: mcMachine runs mcHCP65 and the others fitted.
 	CHCP65DebugTarget		mcDebugTarget;
 	CEmulatorDebugger		mcDebugger;
 	CHCP65EmulatorRunner	mcRunner;
@@ -128,6 +132,7 @@ protected:
 	void	KeepCard(void);
 	void	ChangeBoards(const char** aszTypes, const uint8* auiBreakouts);
 	void	PlugInDevices(void);
+	bool	SetUpMachine(void);
 	void	MakeLCDRow(void);
 	void	ShowLCDRow(void);
 	void	FillControllers(void);

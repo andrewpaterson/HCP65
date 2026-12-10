@@ -55,6 +55,12 @@
     <ClCompile Include="HCP65Mainboard.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="HCP65Machine.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="HCP65ProcessorDevices.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="HCP65SDCard.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -124,6 +130,12 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Mainboard.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="HCP65Machine.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="HCP65ProcessorDevices.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="HCP65SDCard.h">

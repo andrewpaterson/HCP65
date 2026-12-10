@@ -4,6 +4,7 @@
 #include "BaseLib/ArrayChars.h"
 #include "BaseLib/Chars.h"
 #include "HCP65.h"
+#include "HCP65ProcessorDevices.h"
 
 
 #define HCP65_MAINBOARD_XML_TAG			"Mainboard"
@@ -39,7 +40,7 @@ enum EHCP65Mainboard
 
 //The boards plugged into an HCP65's device sockets, from an XML description:
 //
-//  <Mainboard Type="Small">				Small, Any or Full.
+//  <Mainboard Type="Small">				Small, Any or Full; Full may have Interleave="Instruction" or a burst in cycles.
 //    <Processor Index="0">					One per processor socket; Index defaults to 0.
 //      <Board Socket="3" Type="SD Card Board">
 //        <Card Socket="0" File="SDCard.img"/>		Up to four, sockets 0 to 3.
@@ -56,6 +57,10 @@ enum EHCP65Mainboard
 //window (NeedsWindow: the Memory, Video and Coprocessor Boards).  Socket 1 is the main memory channel each processor
 //always has (CHCP65MemoryChannel).  The calls taking iProcessor default to processor 0.
 //
+//Mainboard Full's own boards, its Processor Full Device and Processor Small Devices (each processor's device 7), aren't
+//in the description: the mainboard makes them, plugs them in with each processor's boards and links them (PlugIn),
+//and gives each processor its identifier (NMI State's D6 and D7, the mainboard's straps).
+//
 //The mainboard makes and owns the boards: Kill them after the HCP65 they are plugged into.  A subclass can make more
 //kinds of board (a test's own) by overriding CreateBoard.
 //
@@ -71,6 +76,9 @@ protected:
 	CHCP65Device*	mapcBoards[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each processor's sockets, NULL where empty.
 	const char*		maszTypes[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each board's Type.
 	bool			mabFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//Which processor sockets have a processor board.
+	uint64			muiBurst;								//Interleave's: the machine's burst, 0 for its own.
+	CHCP65ProcessorFullDevice*	mpcFullDevice;					//Mainboard Full's, NULL on the others.
+	CHCP65ProcessorSmallDevice*	mapcSmallDevices[HCP65_MAINBOARD_MAX_PROCESSORS];	//MPU1's and MPU2's.
 	CArrayHCP65SpareBoards	masSpares;						//The boards taken out.
 	CChars			mszCard;								//SetCard's, put in the first SD Card Board.
 	CArrayChars		maszComments;							//Before <Mainboard> in the description read, for Write.
@@ -88,11 +96,14 @@ public:
 	bool			ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChars* pszError, int iProcessor = 0);
 
 	EHCP65Mainboard	GetType(void) const;
+	uint64			GetBurst(void) const;
+	void			SetBurst(uint64 uiBurst);
 	bool			IsFitted(int iProcessor) const;
 	void			SetFitted(int iProcessor, bool bFitted);
 	CHCP65Device*	GetBoard(int iSocket, int iProcessor = 0);
 	const char*		GetBoardType(int iSocket, int iProcessor = 0);
 	CHCP65Device*	FindBoard(const char* szType);
+	CHCP65Device*	GetProcessorDevice(int iProcessor);
 	bool			CanHold(int iSocket, const char* szType, int iProcessor = 0);
 
 	static int		NumProcessors(EHCP65Mainboard eType);
@@ -108,6 +119,7 @@ protected:
 	bool			PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, const char* szType);
 	void			TakeOutBoard(CHCP65* pcHCP65, int iProcessor, int iSocket);
 	bool			IsProcessor(int iProcessor) const;
+	void			MakeProcessorDevices(void);
 	virtual CHCP65Device*	CreateBoard(const char* szType, const char** pszType);
 };
 
