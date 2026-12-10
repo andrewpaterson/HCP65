@@ -1,5 +1,5 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10, shared memory 2026-12-10)
-Next: Part E's share for Part A (Kernal/Docs), then Part B from B1 (the CHCP65 split, agreed with the coprocessor session)
+Next: Part B from B1 (the CHCP65 split, agreed with the coprocessor session), its documents with it
 Waiting on the user: Q19 was built on Claude's choice and is open to the user
 
 Multitasking and the Full Mainboard - plan
@@ -285,6 +285,9 @@ Part E: documents
 E1  Kernal/Docs: the scheduler, the processes, the start and shared memory calls, the multiprocessor design (a design
     page).  HCP65Lib/Docs: the Full Mainboard, the Processor Full/Small Devices.  Shell/Docs: &, jobs, fg, bg.
     HCP65Emulator/Docs: choosing the mainboard, the exact mode.
+    Built 2026-12-10, Part A's share: Kernal/Docs had the scheduler, the processes and the program calls
+    (design/kernal.md, kernel-calls.md) and Shell/Docs' console.md the jobs since A was built; shared memory added
+    (memory.md's Shared memory, kernel-calls.md's Memory table, design/kernal.md's Shared memory and Decisions).
 
 
 Order

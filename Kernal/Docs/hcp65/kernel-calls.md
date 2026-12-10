@@ -65,9 +65,9 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | Result | Value | What |
 |---|---|---|
 | [`KERNAL_RESULT_SUCCESS`] | 0 | |
-| [`KERNAL_RESULT_NOT_FOUND`] | 1 | No such file (or directory) |
+| [`KERNAL_RESULT_NOT_FOUND`] | 1 | No such file (or directory), or no such shared block |
 | [`KERNAL_RESULT_BAD_FILE`] | 2 | Not an executable, or a file that couldn't be read or written |
-| [`KERNAL_RESULT_NO_MEMORY`] | 3 | Not the memory: for a program to run, or a bank to map |
+| [`KERNAL_RESULT_NO_MEMORY`] | 3 | Not the memory: for a program to run, a bank to map, or a shared block |
 | [`KERNAL_RESULT_NO_ENTRY`] | 4 | An executable without `UserStart` |
 | [`KERNAL_RESULT_EXITED`] | 5 | [`KernalExecute`]: the program ran and exited |
 | [`KERNAL_RESULT_NO_PROCESS`] | 6 | [`KernalExecute`], [`KernalStartProgram`]: 13 programs are running |
@@ -205,6 +205,9 @@ open a file once if it is written.
 | `KernalMemoryInfo(&info)` | Main memory's banks: all of them, those programs can have and those no program has, and the [low banks](memory.md#low-banks) and those of them free; and the size and use of the kernel's own heap. |
 | `KernalMapBanks(bank, count)` | Gives the program `count` banks of its heap from `bank`, all or none. |
 | `KernalUnmapBanks(bank, count)` | Takes those of them it has back. |
+| [`KernalShareBanks`]`(bank, count, &id)` | A new [shared block](memory.md#shared-memory) of `count` banks, cleared, mapped from `bank`, and its ID. |
+| [`KernalMapShared`]`(id, bank)` | Maps a shared block another program made from `bank`. |
+| [`KernalUnmapShared`]`(bank)` | Unmaps the shared block mapped from `bank`; the last unmap frees it. |
 
 Libc65's [`malloc`] makes the mapping calls itself as its heap grows and shrinks, so a program seldom
 does.  [Memory Management](memory.md) says how a program's memory is arranged and what the calls

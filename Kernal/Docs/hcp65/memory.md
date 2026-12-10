@@ -87,7 +87,7 @@ Each process sees its own 16MB: in user mode every bank of an address is looked 
 |---|---|
 | `$00` | A bank of its own: its stack, its direct page, the kernel's vectors and two canaries ([A process's bank 0](memory-map.md#a-processs-bank-0)) |
 | `$01` up | The banks its code and data are in, at the addresses they were linked at |
-| From `$20`, or the bank after its code and data if that is higher, to `$FA` | Its heap, as it asks for it, and `UserHeapSize` of it at once if the program has that symbol |
+| From `$20`, or the bank after its code and data if that is higher, to `$FA` | Its heap, as it asks for it, and `UserHeapSize` of it at once if the program has that symbol; and the [shared blocks](#shared-memory) it maps |
 | `$FB`–`$FE` | The maths tables: the same physical banks in every process |
 | `$FF` | A bank of its own, with the heap block at `$FF0300` |
 
@@ -140,9 +140,36 @@ On the emulator at 25MHz mapping one bank takes about 3,500 processor cycles fro
 program running again, and unmapping one about the same; each bank more in the same call adds about
 800 cycles to a mapping and 150 to an unmapping.
 
+### Shared memory
+
+Programs running together can share memory in whole banks: a block of banks of main memory that each of them maps
+at banks of its own heap.  There are no threads; a program and the helpers it starts share a block instead.
+
+| Call | What it does |
+|---|---|
+| [`KernalShareBanks`]`(bank, count, &id)` | A new block of `count` banks, cleared, mapped from `bank`; its ID, 1 to [`KERNAL_MAX_SHARED_BLOCKS`] (8), in `id`. |
+| [`KernalMapShared`]`(id, bank)` | Maps block `id` from `bank`. |
+| [`KernalUnmapShared`]`(bank)` | Unmaps the block mapped from `bank`. |
+
+- Each program chooses where it maps a block, so a block may be at different addresses in different programs:
+  what is kept in it holds offsets from its start, not pointers.
+- The banks must be heap banks the program hasn't mapped, or the call is [`KERNAL_RESULT_BAD_ADDRESS`]; a program
+  maps a block once.  Choose banks the heap won't grow into, the highest below `$FB0000` say: the heap's
+  [`KernalMapBanks`] refuses a bank a block is mapped at, so [`malloc`] would stop there.
+- A program gives a block's ID to the programs it starts, as their argument for instance.  Any program with the ID
+  can map it.
+- The kernel frees a block when the last program mapping it unmaps it or ends.  [`KernalMapShared`] on a freed
+  block, or an ID that was never given, is [`KERNAL_RESULT_NOT_FOUND`].
+- A block's banks are main memory the kernel reaches (never [low banks](#low-banks)), and never main memory's last
+  free bank, which the kernel keeps: [`KERNAL_RESULT_NO_MEMORY`] when there isn't room, or 8 blocks are shared.
+- Nothing locks a block.  Shared data needs structures with one writer for each part (a ring buffer with one writer
+  and one reader, say), and on the Full Mainboard (`Kernal/MultiprocessingPlan.txt` part C) nothing that relies on
+  a read-modify-write instruction being atomic: the processors can interleave between its read and its write.
+
 ## When a process ends
 
-Every physical bank the process had goes back (its low banks too), and its page of the remap table is cleared.  Its
+Every physical bank the process had goes back (its low banks too), the shared blocks it mapped are unmapped (and
+freed if it was the last to map them), and its page of the remap table is cleared.  Its
 device handles are closed (and the boards let go), the screen goes back to the console if it had
 the picture, and the kernel drops its [images](screen.md#images)' handles; the images themselves
 were in its heap, so they went with it.  The process ID is free for the next.

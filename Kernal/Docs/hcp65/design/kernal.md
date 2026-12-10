@@ -134,9 +134,22 @@ never sleeps (the SD Card Board's DMA wait doesn't switch), so it needs no gate.
 
 The console's foreground ([`KernalForeground`]) is the start up program's, passed to a program it executes and back
 when that ends, or given with [`KernalGiveForeground`].  A background process's console reads return nothing, its
-writes are dropped unless it was started with `KERNAL_PROCESS_SHARE`, and its input wait sleeps until it has the
+writes are dropped unless it was started with [`KERNAL_PROCESS_SHARE`], and its input wait sleeps until it has the
 foreground.  A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the
 start up program ends, [`KernalEndAllProcesses`] ends the rest.
+
+### Shared memory
+
+Processes share memory in whole banks ([Memory Management](../memory.md#shared-memory)): the remap table's unit, so a
+block is only entries in each process's page, at banks each process chooses.  A shared bank's owner in
+[`gauiKernalBankOwners`] is the block's ID, 1 to 8, not a process ID (those are `$F2` up), so every check that a bank
+is the caller's (the heap calls, a process's end) passes it by without knowing of blocks.  A block's banks are the
+physical banks with its ID as their owner, lowest first, so the kernal keeps no list of them: only how many
+processes map each block and its size, [`gauiKernalSharedMaps`] and [`gauiKernalSharedBanks`].
+[`KernalShareBanks`] takes the lowest free banks (kernel mode reaches them, so a copy into a block needs no copier)
+and clears them; [`KernalFreeProcess`] unmaps the blocks a process still maps before it gives back its own banks, and
+the last unmap frees a block.  The calls are system calls ([`KernalCallSystem`]); a new block's ID goes back in the
+call block's result.
 
 ### Loading an executable
 
@@ -343,6 +356,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31); since
   2026-12-09 up to 13 with a scheduler (`MultiprocessingPlan.txt` Q2 to Q8: round robin with the foreground woken
   first, short turns, a background console that drops writes, started programs that outlive their parent).
+- Processes share memory in whole banks at a bank each chooses, holding offsets rather than pointers, freed by the
+  last unmap; no threads (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
+  ID may map it, up to 8 blocks, cleared when made (Claude's choices, `MultiprocessingPlan.txt` Q19; not ruled on).
 - Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
 - Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
 - Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles without
@@ -402,7 +418,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   asked for all of the FAT code in assembly (2026-10-31).
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
-- Shared memory between processes (`MultiprocessingPlan.txt` A8) isn't built.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
