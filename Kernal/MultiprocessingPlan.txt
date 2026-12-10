@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller)
-Next: step 9 of the Order (C10 and C15: placement; processes named by processor and ID)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID)
+Next: step 10 of the Order (C11: shared memory across processors)
 Waiting on the user: nothing (Q26 and Q27 answered 2026-12-10)
 
 Multitasking and the Full Mainboard - plan
@@ -521,6 +521,17 @@ C9  Main memory banks (my choice): MPU0 owns the allocator and gives each satell
 C10 Placement (Q2): a started program goes to the least busy processor (fewest runnable processes), MPU0 included, and
     stays there until it ends; a program run with KernalExecute runs on its caller's processor.  The start call may
     name a processor.
+    Built 2026-12-10 (step 9), with Q27's (c): a start on MPU0 that names no processor (KERNAL_START_ON(n) is now n
+    + 1 in the flags, 0 the least busy) goes to the processor with the lowest load (KernalLoad: 2 for each process
+    that can run, 1 for each that sleeps), MPU0 winning a tie, then MPU1 (KernalPlaceProgram).  MPU0 asks each
+    satellite that is up (KERNAL_MESSAGE_ASK_LOAD) and sleeps up to a second for the answers, which its message
+    service keeps (KERNAL_MESSAGE_LOAD), under the forward gate.  A satellite's programs start on the satellite: a
+    start from a satellite on another processor isn't built (none needs it yet).  Found while testing: a satellite
+    asked MPU0 for banks only when it had none free, but a process is never given the last one, so its second
+    program couldn't start; it now asks with fewer than two, and a heap growing by several asks for what it lacks.
+    Tests: TestHCP65KernalFull's print.exe 7 starts five sleeping programs, letting each go to sleep before the next:
+    MPU1, MPU2, MPU1, MPU2, MPU0 with all three up; MPU1, MPU1, MPU0, MPU1, MPU0 without MPU2; MPU2, MPU2, MPU0,
+    MPU2, MPU0 with MPU1 held.  1.9KB of the kernal's room with C15 (6.8KB left).
 C11 Shared memory (A8) works across processors: the banks are physical, mapped into each process's page on its own
     processor.
 C12 The console (who is in the foreground, the text, the screen) lives in MPU0's kernal: a satellite's program
@@ -544,6 +555,14 @@ C14 Each processor has its own copier page (LowBanksPlan) for main memory's firs
     $20 up.
 C15 A process is named by its processor and its ID everywhere: the debug port's reports, the kernal's messages, the
     process list (Q10).
+    Built 2026-12-10 (step 9), but for the debug port's reports, which come with Part D (step 12): a program's ID
+    has its processor above KERNAL_PROGRAM_PROCESSOR_SHIFT in KernalProgramID, the list (SKernalProgramInfo's
+    uiProgram is 16 bits) and the end, as in the start and the wait.  The list and the end go to the program's
+    processor, whose forwarding context runs them (KernalCallProgram; another processor's call may run only those);
+    UserLib's KernalNextProgram goes on to the next processor's list when one's ends.  A parent is a program on the
+    child's own processor (the shell's jobs list only its own processor's children).  KernalGiveConsole still takes
+    only MPU0's programs (C12).  Tests: print.exe 7 lists every program on every processor while its five run, and
+    ends them through their IDs (each with KERNAL_ENDED_EXIT_CODE).
 
 
 Part D: debugging
@@ -585,7 +604,8 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
    (built 2026-12-10, the forwarding context moved to step 8).
 8  C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context
    (built 2026-12-10).
-9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor).
+9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor) (built
+   2026-12-10).
 10 C11: shared memory across processors.
 11 C12: the console on MPU0.
 12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session).
@@ -783,5 +803,5 @@ Q27 What "least busy" is for placement (C10, decided while building, not blockin
     processes, as C10 says: a sleeping one (a shell waiting for a key) doesn't load its processor, but the count
     changes with every sleep, so each processor would publish it at each switch, and placement would depend on
     timing; (c) (a) with the sleeping ones counted at half.  My recommendation: (a).
-    Answered 2026-12-10: (c), a sleeping process counts half.
+    Answered 2026-12-10: (c), a sleeping process counts half.  Built with C10 (step 9).
 

@@ -52,7 +52,7 @@ static volatile uint16	guiMultiSpun;
 // after the last.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool MultiNext(uint8 uiAfter, SKernalProgramInfo* psInfo)
+static bool MultiNext(uint16 uiAfter, SKernalProgramInfo* psInfo)
 {
 	memset(psInfo, 0, sizeof(SKernalProgramInfo));
 	return KernalNextProgram(uiAfter, psInfo) == KERNAL_RESULT_SUCCESS;

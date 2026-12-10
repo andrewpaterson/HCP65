@@ -19,6 +19,34 @@
 #define TEST_HCP65_FULL_MPU2_NO_MPU1	"MPU2 start 0 as 2:255, wait 5, exit 48\n"	//MPU1's board gave KERNAL_DEVICE_NOT_FOUND.
 #define TEST_HCP65_FULL_MPU1_TTL	"MPU1 TTL 0, handle 258\n"		//MPU0's line to MPU1's board: MPU1's handle $0102.
 #define TEST_HCP65_FULL_NO_MPU1_TTL	"MPU1 TTL 8, handle 0\n"		//MPU1 isn't up: KERNAL_DEVICE_NOT_FOUND.
+//C10 and C15: print.exe 7's five programs started without naming a processor, each on the least busy (2 for a
+//program running, 1 for one sleeping, MPU0 when as busy), every program listed, and the five ended.
+#define TEST_HCP65_FULL_PLACED	"Placed on 1 2 1 2 0\n"	\
+									"Program 0:255 \\print.exe\n"	\
+									"Program 0:254 \\print.exe\n"	\
+									"Program 1:255 \\print.exe\n"	\
+									"Program 1:254 \\print.exe\n"	\
+									"Program 2:255 \\print.exe\n"	\
+									"Program 2:254 \\print.exe\n"	\
+									"Ended 5:65534 5:65534 5:65534 5:65534 5:65534\n"
+//MPU2 not fitted.
+#define TEST_HCP65_FULL_PLACED_TWO	"Placed on 1 1 0 1 0\n"	\
+									"Program 0:255 \\print.exe\n"	\
+									"Program 0:254 \\print.exe\n"	\
+									"Program 0:253 \\print.exe\n"	\
+									"Program 1:255 \\print.exe\n"	\
+									"Program 1:254 \\print.exe\n"	\
+									"Program 1:253 \\print.exe\n"	\
+									"Ended 5:65534 5:65534 5:65534 5:65534 5:65534\n"
+//MPU1 held.
+#define TEST_HCP65_FULL_PLACED_HELD	"Placed on 2 2 0 2 0\n"	\
+									"Program 0:255 \\print.exe\n"	\
+									"Program 0:254 \\print.exe\n"	\
+									"Program 0:253 \\print.exe\n"	\
+									"Program 2:255 \\print.exe\n"	\
+									"Program 2:254 \\print.exe\n"	\
+									"Program 2:253 \\print.exe\n"	\
+									"Ended 5:65534 5:65534 5:65534 5:65534 5:65534\n"
 #define TEST_HCP65_FULL_PORTS		3								//The UART Boards' ports the test watches:
 #define TEST_HCP65_FULL_MPU0_RS232	0								//MPU0's RS232,
 #define TEST_HCP65_FULL_MPU1_TTL_PORT	1							//MPU1's TTL
@@ -181,7 +209,7 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalFullPrinted(FILE* pfFile, const char* szHas, const char* szHasNot)
 {
-	char	ac[1024];
+	char	ac[2048];
 	size_t	uiRead;
 
 	fflush(pfFile);
@@ -266,6 +294,9 @@ static void TestKernalFullPorts(STestFull* psFull, const char* szMPU0RS232, cons
 // (MPU2's through MPU0), and MPU0's to MPU1's; one on a processor that
 // isn't up gives KERNAL_DEVICE_NOT_FOUND.  C6: MPU1's program leaves a
 // port of MPU0's board and a file open, which MPU0 closes when it ends.
+// C10: programs started without naming a processor go to the least busy
+// one.  C15: the list of programs has every processor's, and a program on
+// another processor is ended through its ID.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -309,9 +340,9 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		//C13: each satellite had MPU0 load the maths tables, and maps MPU0's banks.
 		AssertInt(0x06, sFull.asStatus[0].uiTables);
 
-		//C9: each satellite's banks are its pool, which MPU0 gave it as its heap asked.
-		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[1].uiMainBanks);
-		AssertInt(TEST_KERNAL_POOL_BANKS, sFull.asStatus[2].uiMainBanks);
+		//C9: each satellite's banks are its pool, which MPU0 gave it as its heap asked, and more as its programs did.
+		AssertTrue(sFull.asStatus[1].uiMainBanks > TEST_KERNAL_POOL_BANKS);
+		AssertTrue(sFull.asStatus[2].uiMainBanks > TEST_KERNAL_POOL_BANKS);
 
 		//C5: MPU1 loaded its UART Board's driver from the file MPU0 read, and the board is in MPU0's list.
 		AssertInt(TEST_KERNAL_SATELLITE_UART, sFull.asStatus[0].uiSatelliteDrivers);
@@ -320,6 +351,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED, NULL);
 		fclose(pfFile);
 
 		//C5: each satellite wrote to MPU0's board and MPU1's (MPU2's through MPU0), and MPU0 to MPU1's.  C6: MPU1 left
@@ -345,6 +377,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_RAN, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_NONE, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_TTL, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED_TWO, NULL);
 		fclose(pfFile);
 		TestKernalFullPorts(&sFull, "MPU1 to MPU0\n", "MPU0 to MPU1\n", "MPU1 to MPU1\n");
 	}
@@ -363,6 +396,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU2_NO_MPU1, "Board 1:");
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_MPU1_NONE, NULL);
 		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_NO_MPU1_TTL, NULL);
+		TestKernalFullPrinted(pfFile, TEST_HCP65_FULL_PLACED_HELD, NULL);
 		fclose(pfFile);
 		TestKernalFullPorts(&sFull, "MPU2 to MPU0\n", "", "");
 	}

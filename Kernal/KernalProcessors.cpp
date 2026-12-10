@@ -32,6 +32,8 @@ static uint16			guiKernalForwardTag;	//Its last forwarded call's.
 static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
 static volatile uint8	guiKernalCallsPending;	//Bit n: MPUn's forwarded call waits for the forwarding context (Q25),
 static uint16			gauiKernalCallTags[KERNAL_MAX_PROCESSORS];	//with its tag.
+static volatile uint8	gauiKernalLoads[KERNAL_MAX_PROCESSORS];	//MPU0: each satellite's answer to KERNAL_MESSAGE_ASK_LOAD,
+static volatile uint8	guiKernalLoadsIn;		//bit n set once MPUn's has come (KernalPlaceProgram).
 static volatile uint16	gauiKernalEndsPending[KERNAL_MAX_PROCESSORS];	//Bit n: MPUm's process KERNAL_PROCESS_BASE_ID + n ended,
 																		//its handles here to close (C6).
 static uint16			guiKernalAwaitedTag;	//The running process's forwarded call's (KernalForwardCall),
@@ -356,6 +358,11 @@ static void KernalCallMessage(uint8 uiFrom, SKernalMessage* psMessage)
 		gauiKernalCallTags[uiFrom] = psMessage->uiTag;
 		guiKernalCallsPending = (uint8)(guiKernalCallsPending | (1 << uiFrom));
 	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_LOAD)
+	{
+		gauiKernalLoads[uiFrom] = psMessage->auiData[0];
+		guiKernalLoadsIn = (uint8)(guiKernalLoadsIn | (1 << uiFrom));
+	}
 	else if (psMessage->uiType == KERNAL_MESSAGE_PROCESS_ENDED)
 	{
 		if ((psMessage->auiData[0] < KERNAL_MAX_PROCESSORS) && (psMessage->auiData[1] >= KERNAL_PROCESS_BASE_ID))
@@ -458,6 +465,60 @@ KERNAL_NO_INLINE static void KernalPassEnd(uint8 uiProcessor, uint8 uiProcess)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// MPU0's process (C10, Q27): the least busy processor that is up
+// (KernalLoad), MPU0 if they are as busy, then MPU1.  Each satellite is
+// asked, and the process sleeps until they have all answered, or a second
+// has gone; one that doesn't answer is left out.  This processor if
+// there are no satellites.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalPlaceProgram(void)
+{
+	SKernalMessage	sMessage;
+	uint16			uiStart;
+	uint8			uiAsked;
+	uint8			uiBest;
+	uint8			uiLoad;
+	uint8			i;
+
+	if ((gpsKernalShared == NULL) || (KernalProcessorNumber() != 0) || !KernalCanSleepForCall())
+	{
+		return KernalProcessorNumber();
+	}
+	KernalTakeGates(KERNAL_GATE(KERNAL_GATE_FORWARD));
+	guiKernalLoadsIn = 0;
+	uiAsked = 0;
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_ASK_LOAD;
+	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
+	{
+		if (KernalSendMessage(i, &sMessage))
+		{
+			uiAsked = (uint8)(uiAsked | (1 << i));
+		}
+	}
+	uiStart = (uint16)guiKernalTicks;
+	while ((guiKernalLoadsIn != uiAsked) && ((uint16)((uint16)guiKernalTicks - uiStart) < KERNAL_CHECK_TICKS))
+	{
+		KernalSleepForEventOrTicks(KERNAL_CHECK_TICKS);
+	}
+	uiBest = 0;
+	uiLoad = KernalLoad();
+	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
+	{
+		if ((guiKernalLoadsIn & (1 << i)) && (gauiKernalLoads[i] < uiLoad))
+		{
+			uiBest = i;
+			uiLoad = gauiKernalLoads[i];
+		}
+	}
+	KernalLeaveGates(KERNAL_GATE(KERNAL_GATE_FORWARD));
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The running process uiProcess has ended: the other processors close
 // the handles it had on their boards (C6), MPU0 telling the satellites,
 // a satellite MPU0, which passes it on.
@@ -513,7 +574,8 @@ static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 {
 	SKernalMessage	sAnswer;
 
-	if ((psMessage->uiType == KERNAL_MESSAGE_CALL) || (psMessage->uiType == KERNAL_MESSAGE_CALL_DONE) || (psMessage->uiType == KERNAL_MESSAGE_PROCESS_ENDED))
+	if ((psMessage->uiType == KERNAL_MESSAGE_CALL) || (psMessage->uiType == KERNAL_MESSAGE_CALL_DONE) || (psMessage->uiType == KERNAL_MESSAGE_PROCESS_ENDED) ||
+		(psMessage->uiType == KERNAL_MESSAGE_LOAD))
 	{
 		KernalCallMessage(uiFrom, psMessage);
 	}
@@ -952,6 +1014,11 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 	{
 	case KERNAL_MESSAGE_PING:
 		sAnswer.uiType = KERNAL_MESSAGE_PONG;
+		KernalSendMessage(uiFrom, &sAnswer);
+		break;
+	case KERNAL_MESSAGE_ASK_LOAD:
+		sAnswer.uiType = KERNAL_MESSAGE_LOAD;
+		sAnswer.auiData[0] = KernalLoad();
 		KernalSendMessage(uiFrom, &sAnswer);
 		break;
 	case KERNAL_MESSAGE_PING_OTHER:

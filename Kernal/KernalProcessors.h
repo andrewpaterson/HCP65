@@ -89,6 +89,8 @@
 #define KERNAL_MESSAGE_PROGRAM_STARTED	19			//Its answer, the same tag: auiData[0-1] the KERNAL_PROCESS_* result, [2] its ID.
 #define KERNAL_MESSAGE_PROGRAM_ENDED	20			//To MPU0, its tag: auiData[0-1] the result, [2-3] the exit code.
 #define KERNAL_MESSAGE_PROCESS_ENDED	21			//Process auiData[1] of processor auiData[0] ended: close its handles (C6).
+#define KERNAL_MESSAGE_ASK_LOAD			22			//To a satellite: how busy is it (KernalLoad, C10)?
+#define KERNAL_MESSAGE_LOAD				23			//Its answer: auiData[0].
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -249,6 +251,7 @@ void				KernalCheckSatellites(void);
 SKernalSharedBoard*	KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot);
 bool				KernalForwardCall(uint8 uiTo, uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY, uint32 uiTicks);
 void				KernalTellProcessEnded(uint8 uiProcess);
+uint8				KernalPlaceProgram(void);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);

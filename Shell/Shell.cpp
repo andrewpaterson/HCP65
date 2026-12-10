@@ -873,8 +873,8 @@ static void ShellWriteEnded(const char* szPath, uint16 uiResult, uint16 uiExitCo
 static bool ShellJobs(uint16 uiWords, char** aszWords)
 {
 	SKernalProgramInfo	sInfo;
-	uint8				uiShell;
-	uint8				uiAfter;
+	uint16				uiShell;
+	uint16				uiAfter;
 	uint16				uiExitCode;
 
 	uiShell = KernalProgramID();
@@ -882,7 +882,8 @@ static bool ShellJobs(uint16 uiWords, char** aszWords)
 	while (KernalNextProgram(uiAfter, &sInfo) == KERNAL_RESULT_SUCCESS)
 	{
 		uiAfter = sInfo.uiProgram;
-		if (sInfo.uiParent != uiShell)
+		//A parent is a program on the child's own processor.
+		if ((sInfo.uiParent != (uiShell & 0xFF)) || ((sInfo.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT) != (uiShell >> KERNAL_PROGRAM_PROCESSOR_SHIFT)))
 		{
 			continue;
 		}

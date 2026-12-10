@@ -72,9 +72,10 @@ extern "C" uint16	KernalGetArgument(void);
 #define KERNAL_WAIT_FOREVER			0xFFFFFFFF
 
 #define KERNAL_START_SHARE			0x02	//KernalStartProgram: its console writes are shown in the background too.
-#define KERNAL_START_PROCESSOR_SHIFT	8	//KernalStartProgram: the processor to run it on (KERNAL_START_ON), MPU0 if 0.
-#define KERNAL_START_ON(n)			((uint16)(n) << KERNAL_START_PROCESSOR_SHIFT)
+#define KERNAL_START_PROCESSOR_SHIFT	8	//KernalStartProgram: the processor to run it on (KERNAL_START_ON), the least busy if 0.
+#define KERNAL_START_ON(n)			((uint16)((n) + 1) << KERNAL_START_PROCESSOR_SHIFT)
 #define KERNAL_PROGRAM_PROCESSOR_SHIFT	8	//A program's ID: its processor's number above, its ID on that processor below.
+#define KERNAL_MAX_PROGRAM_PROCESSORS	3	//MPU0 to MPU2.
 
 #define KERNAL_PROGRAM_RUNNABLE		1		//SKernalProgramInfo's uiState.
 #define KERNAL_PROGRAM_SLEEPING		2		//In a kernal call that waits.
@@ -82,8 +83,8 @@ extern "C" uint16	KernalGetArgument(void);
 
 struct SKernalProgramInfo
 {
-	uint8	uiProgram;		//Its ID.
-	uint8	uiParent;		//The program that started it (0: the kernal).
+	uint16	uiProgram;		//Its ID, with its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT.
+	uint8	uiParent;		//The program on its processor that started it (0: the kernal, or another processor).
 	uint8	uiState;		//KERNAL_PROGRAM_*.
 	uint8	bConsole;		//It has the console.
 	char	szPath[KERNAL_PROGRAM_PATH_LENGTH];
@@ -91,10 +92,12 @@ struct SKernalProgramInfo
 
 //Starts the executable szPath as a new program, the caller's child, in the background with uiArgument
 //(KernalGetArgument) and uiFlags (KERNAL_START_*); its ID goes in *puiProgram.  KERNAL_RESULT_SUCCESS or why it
-//couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).  On Mainboard Full a program on MPU0 may start one on MPU1
-//or MPU2 (KERNAL_START_ON), which reads files through MPU0 (Kernal/MultiprocessingPlan.txt C1);
-//KERNAL_RESULT_NO_PROCESSOR if that processor isn't up.  Its ID then has the processor's number above
-//KERNAL_PROGRAM_PROCESSOR_SHIFT, and KernalWaitForProgram is the only call that takes it yet.
+//couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).  On Mainboard Full a program on MPU0 starts one on the
+//least busy processor (Kernal/MultiprocessingPlan.txt C10: 2 for each program that runs, 1 for each that sleeps;
+//MPU0 if they are as busy), or on the one KERNAL_START_ON names, and it stays there; a program on MPU1 or MPU2 starts
+//one on its own processor.  One on MPU1 or MPU2 reads files through MPU0 (C1); KERNAL_RESULT_NO_PROCESSOR if that
+//processor isn't up.  Every program's ID has its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT (C15):
+//KernalWaitForProgram, KernalEndProgram and KernalNextProgram take any; KernalGiveConsole only MPU0's yet.
 extern "C" uint16	KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram);
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
@@ -110,7 +113,7 @@ extern "C" uint16	KernalEndProgram(uint16 uiProgram);
 
 //The running program after uiAfter (0 for the first), highest ID first, into *psInfo.  KERNAL_RESULT_END after the
 //last.
-extern "C" uint16	KernalNextProgram(uint8 uiAfter, SKernalProgramInfo* psInfo);
+extern "C" uint16	KernalNextProgram(uint16 uiAfter, SKernalProgramInfo* psInfo);
 
 //Sleeps for uiTicks of the timer while other programs run.  KERNAL_RESULT_ENDED if the program was asked to end first.
 extern "C" uint16	KernalSleep(uint32 uiTicks);
@@ -120,7 +123,7 @@ extern "C" uint16	KernalSleep(uint32 uiTicks);
 extern "C" uint16	KernalGiveConsole(uint16 uiProgram);
 
 //The program's own ID.
-extern "C" uint8	KernalProgramID(void);
+extern "C" uint16	KernalProgramID(void);
 
 //How the program calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_PROGRAM_CALL_START		0

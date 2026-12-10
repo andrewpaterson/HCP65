@@ -538,7 +538,7 @@ KERNAL_NO_INLINE static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool b
 	{
 		return true;
 	}
-	if ((guiKernalFreeBanks < 2) || !KernalFindFreeBank(&uiPhysical))
+	if (!KernalFindFreeBank(&uiPhysical) || (guiKernalFreeBanks < 2))
 	{
 		if (!bLow || !KernalHasCopier() || !KernalFindFreeLowBank(&uiPhysical))
 		{
@@ -612,8 +612,14 @@ uint16 KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks)
 			return KERNAL_PROCESS_BAD_ADDRESS;
 		}
 	}
-	//The last free bank isn't given (KernalMapBank); low banks are once the others are used up.
+	//The last free bank isn't given (KernalMapBank); low banks are once the others are used up.  A satellite asks MPU0
+	//for what it lacks first (C9).
 	KernalCountProcessBanks(&uiProcessBanks, &uiFreeBanks);
+	if ((uiNeeded + 1 > uiFreeBanks) && gfKernalAskForBanks)
+	{
+		gfKernalAskForBanks((uint16)(uiNeeded + 1 - uiFreeBanks));
+		KernalCountProcessBanks(&uiProcessBanks, &uiFreeBanks);
+	}
 	uiFreeBanks = (uiFreeBanks > 0) ? (uint16)(uiFreeBanks - 1) : 0;
 	if (KernalHasCopier())
 	{
@@ -1600,6 +1606,25 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
+
+	//C15: the list and ending a program go to its processor; another processor's call runs only those.
+	if ((sCall.uiCall == KERNAL_PROGRAM_CALL_NEXT) || (sCall.uiCall == KERNAL_PROGRAM_CALL_END))
+	{
+		uiProcess = (uint8)(sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT);
+		if (uiProcess != KernalProcessorNumber())
+		{
+			if ((uiProcess >= KERNAL_MAX_PROCESSORS) || !KernalForwardRunningCall(uiProcess, KERNAL_FORWARD_TICKS))
+			{
+				return (sCall.uiCall == KERNAL_PROGRAM_CALL_NEXT) ? KERNAL_RESULT_END : KERNAL_PROCESS_NOT_FOUND;
+			}
+			return gsKernalCall.uiA;
+		}
+	}
+	else if ((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber())
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+
 	uiResult = KERNAL_PROCESS_NONE;
 	switch (sCall.uiCall)
 	{
@@ -1608,9 +1633,11 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
-		//On another processor (KernalProcessors.h): its ID has the processor's number above.
+		//On the processor named (KERNAL_START_ON), or the least busy (C10); on another one (KernalProcessors.h) its ID
+		//has the processor's number above.
 		uiProcess = (uint8)(sCall.uiValue >> (16 + KERNAL_START_PROCESSOR_SHIFT));
-		if (uiProcess != 0)
+		uiProcess = (uiProcess == 0) ? KernalPlaceProgram() : (uint8)(uiProcess - 1);
+		if (uiProcess != KernalProcessorNumber())
 		{
 			uiRemote = 0;
 			uiResult = KernalStartRemote(szPath, (uint16)sCall.uiValue, uiProcess, &uiRemote);
@@ -1641,10 +1668,6 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		break;
 
 	case KERNAL_PROGRAM_CALL_END:
-		if (sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)
-		{
-			return KERNAL_PROCESS_NOT_FOUND;
-		}
 		return KernalEndProcess((uint8)sCall.uiProgram);
 
 	case KERNAL_PROGRAM_CALL_NEXT:
@@ -1654,7 +1677,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 			return KERNAL_RESULT_END;
 		}
 		memset(&sInfo, 0, sizeof(SKernalProgramInfo));
-		sInfo.uiProgram = uiProcess;
+		sInfo.uiProgram = (uint16)(((uint16)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | uiProcess);
 		sInfo.uiParent = KernalProcessParent(uiProcess);
 		sInfo.uiState = KernalProcessState(uiProcess);
 		sInfo.bConsole = KernalForeground() == uiProcess;
@@ -1676,7 +1699,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		return KernalGiveForeground((uint8)sCall.uiProgram);
 
 	case KERNAL_PROGRAM_CALL_ID:
-		sCall.uiResult = guiKernalProcess;
+		sCall.uiResult = ((uint32)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | guiKernalProcess;
 		break;
 
 	default:
@@ -1875,7 +1898,8 @@ extern "C" void KernalCopCall(void)
 // uiProcess's page (one of the two kept for the other processors) and its
 // registers, giving back the registers the call leaves.  uiCaller is the
 // process the call is for (KernalCallerID).  The file calls run on the
-// file stack, the device calls, which can sleep, on the context's.  The
+// file stack, the device and program calls (the list and ending a
+// program, C15), which can sleep, on the context's.  The
 // context's call state is put back as it was.  False for a call that
 // isn't forwarded, or arguments the page doesn't map.
 //
@@ -1895,6 +1919,7 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	case KERNAL_CALL_FILE_READ:
 	case KERNAL_CALL_FILE:
 	case KERNAL_CALL_DEVICE:
+	case KERNAL_CALL_PROGRAM:
 		break;
 	default:
 		return false;
@@ -1920,7 +1945,7 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	bRan = (gpuiKernalArguments != NULL);
 	if (bRan)
 	{
-		if (uiCall == KERNAL_CALL_DEVICE)
+		if ((uiCall == KERNAL_CALL_DEVICE) || (uiCall == KERNAL_CALL_PROGRAM))
 		{
 			KernalCopDispatch();
 		}

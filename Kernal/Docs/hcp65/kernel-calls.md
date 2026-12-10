@@ -110,12 +110,12 @@ A program is an executable on the SD card, made by the linker
 | Call | What it does |
 |---|---|
 | `KernalExecute(path, argument, &exitCode)` | Runs the executable at `path` as a new program and waits for it to end; it has the console while it runs if the caller had it.  [`KERNAL_RESULT_EXITED`] with its exit code ([`KERNAL_ENDED_EXIT_CODE`] if it was ended), or why it couldn't run. |
-| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown.  On Mainboard Full, [`KERNAL_START_ON`]`(1)` or `(2)` runs it on MPU1 or MPU2: its ID then has the processor's number above [`KERNAL_PROGRAM_PROCESSOR_SHIFT`], and [`KernalWaitForProgram`] is the only call that takes such an ID yet. |
+| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown.  On Mainboard Full a program on MPU0 starts it on the least busy processor (2 for each program that runs, 1 for each that sleeps; MPU0 if they are as busy), or on the one [`KERNAL_START_ON`]`(n)` names, where it stays; a program on MPU1 or MPU2 starts it on its own. |
 | [`KernalWaitForProgram`]`(program, ticks, &exitCode)` | Waits up to `ticks` ([`KERNAL_WAIT_FOREVER`]) for a program the caller started to end, and forgets it: its result as [`KernalExecute`]'s, or [`KERNAL_RESULT_RUNNING`]. |
 | [`KernalEndProgram`]`(program)` | Asks a program to end: it ends at its next kernel call or turn, and a call it is waiting in gives up. |
-| [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first: each one's ID, parent, state, whether it has the console, and path. |
+| [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first, MPU0's, then MPU1's and MPU2's: each one's ID, parent, state, whether it has the console, and path. |
 | [`KernalSleep`]`(ticks)` | Sleeps for `ticks` of the timer (256 a second) while other programs run. |
-| [`KernalGiveConsole`]`(program)` | Gives the console to another program; it comes back when that program ends. |
+| [`KernalGiveConsole`]`(program)` | Gives the console to another program of MPU0's; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
 | [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`, the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
@@ -126,6 +126,10 @@ the start up program is `$FF`, and the next takes the highest ID free, from `$FE
 kernel's copier's).  They take turns of five timer ticks (20ms), and one waiting in a kernel call (a key, a
 device, [`KernalSleep`], another program) lets the others run until what it waits for happens; the program with the
 console runs first when an interrupt it waits for comes.
+
+On Mainboard Full each processor runs up to 13, and a program's ID has its processor's number above
+[`KERNAL_PROGRAM_PROCESSOR_SHIFT`] (`$01FF` is MPU1's first): [`KernalWaitForProgram`], [`KernalEndProgram`],
+[`KernalNextProgram`] and [`KernalProgramID()`] take or give such IDs, and MPU0's programs keep theirs.
 
 One program has the console (its keyboard and text): the start up program, and a program run with
 [`KernalExecute`] while it runs.  A started program runs in the background: it reads nothing, waiting for input

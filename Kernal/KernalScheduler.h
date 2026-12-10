@@ -73,6 +73,7 @@
 void	KernalInitScheduler(void);
 void	KernalStartForwarding(void);
 uint16	KernalCallerID(void);
+uint8	KernalLoad(void);
 bool	KernalCanSleepForCall(void);
 
 extern uint8	guiKernalForwardPage;

@@ -67,13 +67,23 @@ extern "C" uint16 KernalEndProgram(uint16 uiProgram)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalNextProgram(uint8 uiAfter, SKernalProgramInfo* psInfo)
+extern "C" uint16 KernalNextProgram(uint16 uiAfter, SKernalProgramInfo* psInfo)
 {
 	SKernalProgramCall	sCall;
+	uint16				uiResult;
 
-	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_NEXT, uiAfter);
-	sCall.uiAddress = (uint32)psInfo;
-	return KernalProgramCall(&sCall);
+	//Each processor lists its own programs: once one's are done, the next processor's first.
+	for (;;)
+	{
+		UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_NEXT, uiAfter);
+		sCall.uiAddress = (uint32)psInfo;
+		uiResult = KernalProgramCall(&sCall);
+		if ((uiResult != KERNAL_RESULT_END) || ((uiAfter >> KERNAL_PROGRAM_PROCESSOR_SHIFT) + 1 >= KERNAL_MAX_PROGRAM_PROCESSORS))
+		{
+			return uiResult;
+		}
+		uiAfter = (uint16)(((uiAfter >> KERNAL_PROGRAM_PROCESSOR_SHIFT) + 1) << KERNAL_PROGRAM_PROCESSOR_SHIFT);
+	}
 }
 
 
@@ -108,12 +118,12 @@ extern "C" uint16 KernalGiveConsole(uint16 uiProgram)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint8 KernalProgramID(void)
+extern "C" uint16 KernalProgramID(void)
 {
 	SKernalProgramCall	sCall;
 
 	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_ID, 0);
 	KernalProgramCall(&sCall);
-	return (uint8)sCall.uiResult;
+	return (uint16)sCall.uiResult;
 }
 

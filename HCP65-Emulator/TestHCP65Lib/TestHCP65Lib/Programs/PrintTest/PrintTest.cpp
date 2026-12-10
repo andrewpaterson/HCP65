@@ -26,6 +26,9 @@ extern "C" void	__Break(void) noexcept;
 extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 
 
+#define PRINT_PLACED		5				//PrintPlaced's programs,
+#define PRINT_PLACED_SLEEP	2560			//which sleep ten seconds unless they are ended,
+#define PRINT_PLACED_SETTLE	16				//and the ticks each is given to go to sleep before the next starts.
 #define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
 #define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
@@ -278,6 +281,62 @@ static void PrintToMPU1(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// C10 and C15: PRINT_PLACED programs started without naming a processor,
+// each going to the least busy (each sleeps, so counts 1, and this one
+// runs, so counts 2), then every program on every processor listed, and
+// the placed ones ended and waited for.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintPlaced(void)
+{
+	SKernalProgramInfo	sInfo;
+	uint16				auiPrograms[PRINT_PLACED];
+	uint16				uiExitCode;
+	uint16				uiAfter;
+	uint16				uiResult;
+	int					i;
+
+	printf("Placed on");
+	for (i = 0; i < PRINT_PLACED; i++)
+	{
+		auiPrograms[i] = 0;
+		uiResult = KernalStartProgram(PRINT_PATH, 11, 0, &auiPrograms[i]);
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			printf(" %u", (unsigned int)(auiPrograms[i] >> KERNAL_PROGRAM_PROCESSOR_SHIFT));
+		}
+		else
+		{
+			printf(" fail %u", (unsigned int)uiResult);
+		}
+		KernalSleep(PRINT_PLACED_SETTLE);
+	}
+	printf("\n");
+
+	uiAfter = 0;
+	while (KernalNextProgram(uiAfter, &sInfo) == KERNAL_RESULT_SUCCESS)
+	{
+		printf("Program %u:%u %s\n", (unsigned int)(sInfo.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT), (unsigned int)(sInfo.uiProgram & 0xFF), sInfo.szPath);
+		uiAfter = sInfo.uiProgram;
+	}
+
+	printf("Ended");
+	for (i = 0; i < PRINT_PLACED; i++)
+	{
+		uiExitCode = 0;
+		uiResult = KernalEndProgram(auiPrograms[i]);
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			uiResult = KernalWaitForProgram(auiPrograms[i], KERNAL_WAIT_FOREVER, &uiExitCode);
+		}
+		printf(" %u:%u", (unsigned int)uiResult, (unsigned int)uiExitCode);
+	}
+	printf("\n");
+}
+
+
 int main(void)
 {
 	int		i;
@@ -307,6 +366,10 @@ int main(void)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
+	if (KernalGetArgument() == 11)
+	{
+		return (KernalSleep(PRINT_PLACED_SLEEP) == KERNAL_RESULT_ENDED) ? 11 : 12;
+	}
 	if ((KernalGetArgument() & 0xFF) == 8)
 	{
 		return PrintOnBoards((KernalGetArgument() >> 8) & 0x7F, (KernalGetArgument() & 0x8000) != 0);
@@ -325,6 +388,7 @@ int main(void)
 		{
 			PrintOnSatellites();
 			PrintToMPU1();
+			PrintPlaced();
 		}
 		return 0;
 	}

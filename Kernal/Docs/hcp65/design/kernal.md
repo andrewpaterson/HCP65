@@ -232,11 +232,21 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
   reaches it.
 - A satellite's processes' file calls go to MPU0 (C4, [`KernalForwardCall`] with the process's remap page), and
   their other calls run on the satellite.  The process sleeps until MPU0 answers.
-- A satellite with no free bank asks MPU0 for more ([`KernalFindFreeBank`] through [`gfKernalAskForBanks`]), as its
-  heap does.
+- A satellite with fewer than two free banks asks MPU0 for more ([`KernalFindFreeBank`] through
+  [`gfKernalAskForBanks`]), as its heap does: the last free bank is never given to a process, so asking only at none
+  left stopped a satellite's second program (step 9).  A heap growing by several banks asks for what it lacks
+  ([`KernalMapHeapBanks`]).
 - A program's ID is its processor's number and its ID there ([`KERNAL_PROGRAM_PROCESSOR_SHIFT`]), so the program
-  calls take 16 bit IDs.  MPU0's own programs keep their IDs.  Only the wait takes a satellite's program yet (C15
-  names them everywhere).
+  calls take 16 bit IDs.  MPU0's own programs keep their IDs.  The list and the end go to the program's processor,
+  whose forwarding context runs them (C15, [`KernalCallProgram`]); UserLib's [`KernalNextProgram`] goes on to the
+  next processor when one's list ends.  A parent is a program on its child's processor, so a program MPU0 starts
+  on a satellite has the kernal as its parent there.
+- A program on MPU0 started without a processor named goes to the least busy one (C10, Q27,
+  [`KernalPlaceProgram`]): each counts 2 for a process that can run and 1 for one that sleeps ([`KernalLoad`]), and
+  MPU0 wins a tie, then MPU1.  MPU0 asks the satellites ([`KERNAL_MESSAGE_ASK_LOAD`]) when it places one and
+  sleeps for their answers, which its message service keeps ([`KERNAL_MESSAGE_LOAD`]), up to a second; asking at
+  each start costs nothing between starts, where a count each processor kept up to date would be written at every
+  switch.  A satellite's programs start on the satellite (a start from it on another processor isn't built).
 - It cost 3.4KB of the kernal's room (2026-12-10), 12.4KB left: MPU0's start and wait, the satellite's start and
   reaping, and the file job that reads the program.
 

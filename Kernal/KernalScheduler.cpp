@@ -120,6 +120,38 @@ uint16 KernalCallerID(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How busy this processor is, for placement (C10, Q27): 2 for each
+// process that can run, 1 for each that sleeps.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 KernalLoad(void)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8					uiLoad;
+	uint8					i;
+
+	uiLoad = 0;
+	for (i = 0; i < KERNAL_NUM_ENTRIES; i++)
+	{
+		psEntry = &gasKernalProcesses[i];
+		if (KernalIsProcessID(KernalEntryID(i)))
+		{
+			if (psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE)
+			{
+				uiLoad = (uint8)(uiLoad + 2);
+			}
+			else if (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING)
+			{
+				uiLoad++;
+			}
+		}
+	}
+	return uiLoad;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the running entry may sleep for a forwarded call's answer: a
 // process, or the forwarding context passing a call on.
 //
