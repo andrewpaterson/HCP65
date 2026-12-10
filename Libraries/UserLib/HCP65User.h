@@ -27,6 +27,7 @@
 #define KERNAL_RESULT_RUNNING		15		//KernalWaitForProgram: the program hasn't ended yet.
 #define KERNAL_RESULT_NOT_CHILD		16		//KernalWaitForProgram: it isn't the caller's child.
 #define KERNAL_RESULT_NOT_FOREGROUND	17	//KernalGiveConsole: the caller hasn't the console.
+#define KERNAL_RESULT_NO_PROCESSOR	18		//KernalStartProgram: the processor it names isn't up, or didn't answer.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -71,6 +72,9 @@ extern "C" uint16	KernalGetArgument(void);
 #define KERNAL_WAIT_FOREVER			0xFFFFFFFF
 
 #define KERNAL_START_SHARE			0x02	//KernalStartProgram: its console writes are shown in the background too.
+#define KERNAL_START_PROCESSOR_SHIFT	8	//KernalStartProgram: the processor to run it on (KERNAL_START_ON), MPU0 if 0.
+#define KERNAL_START_ON(n)			((uint16)(n) << KERNAL_START_PROCESSOR_SHIFT)
+#define KERNAL_PROGRAM_PROCESSOR_SHIFT	8	//A program's ID: its processor's number above, its ID on that processor below.
 
 #define KERNAL_PROGRAM_RUNNABLE		1		//SKernalProgramInfo's uiState.
 #define KERNAL_PROGRAM_SLEEPING		2		//In a kernal call that waits.
@@ -87,19 +91,22 @@ struct SKernalProgramInfo
 
 //Starts the executable szPath as a new program, the caller's child, in the background with uiArgument
 //(KernalGetArgument) and uiFlags (KERNAL_START_*); its ID goes in *puiProgram.  KERNAL_RESULT_SUCCESS or why it
-//couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).
-extern "C" uint16	KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint8* puiProgram);
+//couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).  On Mainboard Full a program on MPU0 may start one on MPU1
+//or MPU2 (KERNAL_START_ON), which reads files through MPU0 (Kernal/MultiprocessingPlan.txt C1);
+//KERNAL_RESULT_NO_PROCESSOR if that processor isn't up.  Its ID then has the processor's number above
+//KERNAL_PROGRAM_PROCESSOR_SHIFT, and KernalWaitForProgram is the only call that takes it yet.
+extern "C" uint16	KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram);
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
 //KERNAL_RESULT_EXITED with its exit code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or
 //KERNAL_RESULT_STACK_OVERFLOW or KERNAL_RESULT_NULL_WRITE as KernalExecute does; KERNAL_RESULT_RUNNING if it hasn't
 //ended yet, KERNAL_RESULT_NOT_CHILD if it isn't the caller's child (or was already waited for), and
 //KERNAL_RESULT_ENDED if the caller is asked to end while it waits.
-extern "C" uint16	KernalWaitForProgram(uint8 uiProgram, uint32 uiTicks, uint16* puiExitCode);
+extern "C" uint16	KernalWaitForProgram(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);
 
 //Asks uiProgram to end: it ends at its next kernal call or turn, its exit code KERNAL_ENDED_EXIT_CODE; a kernal call
 //it is waiting in gives up.  KERNAL_RESULT_NOT_FOUND if there is no such program running.
-extern "C" uint16	KernalEndProgram(uint8 uiProgram);
+extern "C" uint16	KernalEndProgram(uint16 uiProgram);
 
 //The running program after uiAfter (0 for the first), highest ID first, into *psInfo.  KERNAL_RESULT_END after the
 //last.
@@ -110,7 +117,7 @@ extern "C" uint16	KernalSleep(uint32 uiTicks);
 
 //Gives the console to uiProgram; it goes back to the caller when uiProgram ends.  KERNAL_RESULT_NOT_FOREGROUND if the
 //caller hasn't got it, KERNAL_RESULT_NOT_FOUND if there is no such program running.
-extern "C" uint16	KernalGiveConsole(uint8 uiProgram);
+extern "C" uint16	KernalGiveConsole(uint16 uiProgram);
 
 //The program's own ID.
 extern "C" uint8	KernalProgramID(void);

@@ -229,14 +229,16 @@ void KernalGiveBackBanks(uint8* puiPage, uint16 uiFirst, uint16 uiBanks, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lowest free bank.  False if there is none.
+// The lowest free bank.  False if there is none (a satellite first asks
+// MPU0 for more).
 //
 //////////////////////////////////////////////////////////////////////////
 bool KernalFindFreeBank(uint16* puiPhysical)
 {
 	uint16	uiBank;
 
-	if (guiKernalFreeBanks == 0)
+	//A satellite's pool is refilled from MPU0's (C9): its processes' banks come from it too (C1).
+	if ((guiKernalFreeBanks == 0) && ((gfKernalAskForBanks == NULL) || !gfKernalAskForBanks(KERNAL_POOL_BANKS)))
 	{
 		return false;
 	}

@@ -70,6 +70,7 @@ void	KernalInitScheduler(void);
 bool	KernalIsSchedulerRunning(void);
 
 uint16	KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess);
+uint16	KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess);
 uint16	KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode);
 uint16	KernalEndProcess(uint8 uiProcess);
 void	KernalEndAllProcesses(void);

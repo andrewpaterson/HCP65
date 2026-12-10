@@ -219,7 +219,7 @@ static uint16 KernalReadFile(SKernalOpenFile* psFile, uint32 uiAddress, uint32 u
 	{
 		return KERNAL_RESULT_SUCCESS;
 	}
-	if (KernalReadToUser(pcFile, uiAddress, uiLength) != KERNAL_PROCESS_NONE)
+	if (KernalReadFatToUser(pcFile, uiAddress, uiLength) != KERNAL_PROCESS_NONE)
 	{
 		return KERNAL_RESULT_BAD_ADDRESS;
 	}

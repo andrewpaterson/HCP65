@@ -917,7 +917,7 @@ static bool ShellJobs(uint16 uiWords, char** aszWords)
 //////////////////////////////////////////////////////////////////////////
 static bool ShellFg(uint16 uiWords, char** aszWords)
 {
-	uint8	uiProgram;
+	uint16	uiProgram;
 	uint16	uiResult;
 	uint16	uiExitCode;
 
@@ -925,7 +925,7 @@ static bool ShellFg(uint16 uiWords, char** aszWords)
 	{
 		return true;
 	}
-	uiProgram = (uint8)ShellNumber(aszWords[1]);
+	uiProgram = ShellNumber(aszWords[1]);
 	ShellFlush();
 	uiResult = KernalGiveConsole(uiProgram);
 	if (uiResult != KERNAL_RESULT_SUCCESS)
@@ -958,7 +958,7 @@ static bool ShellKill(uint16 uiWords, char** aszWords)
 	{
 		return true;
 	}
-	if (KernalEndProgram((uint8)ShellNumber(aszWords[1])) != KERNAL_RESULT_SUCCESS)
+	if (KernalEndProgram(ShellNumber(aszWords[1])) != KERNAL_RESULT_SUCCESS)
 	{
 		ShellWrite("No job ");
 		ShellWrite(aszWords[1]);
@@ -1065,7 +1065,7 @@ static void ShellRun(uint16 uiWords, char** aszWords)
 	uint16	uiArgument;
 	uint16	uiExitCode;
 	uint16	uiResult;
-	uint8	uiProgram;
+	uint16	uiProgram;
 	bool	bBackground;
 
 	bBackground = strcmp(aszWords[uiWords - 1], "&") == 0;

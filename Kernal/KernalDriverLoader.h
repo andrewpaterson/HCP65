@@ -3,6 +3,7 @@
 #include "BaseLib/PrimitiveTypes.h"
 #include "KernalDriver.h"
 #include "KernalMemory.h"
+#include "BaseLib/AbstractFile.h"
 
 
 #define KERNAL_DRIVER_DIRECTORY			"\\OS\\Drivers\\"		//Where a board's device ROM's driver file is.
@@ -19,6 +20,33 @@
 #define KERNAL_LOAD_BAD_RELOCATION		5		//A field it can't be written in where it was put.
 #define KERNAL_LOAD_NO_DRIVER			6		//Its create function gave no driver, or the driver couldn't drive the board.
 #define KERNAL_LOAD_TOO_MANY			7		//KERNAL_MAX_MODULES driver files are loaded already.
+
+
+//A file's bytes in memory, read as a file: a satellite's driver or program, which MPU0 read into main memory
+//(KernalLoadDriverFrom, KernalCreateProcess).
+class CKernalBytesFile : public CAbstractFile
+{
+protected:
+	const uint8*	mpuiBytes;
+	uint32			muiSize;
+	uint32			muiPosition;
+
+public:
+	void		Init(const uint8* puiBytes, uint32 uiSize);
+	void		Kill(void) override;
+	bool		Open(EFileMode eFileMode) override;
+	bool		Close(void) override;
+	lsize		Read(void* pvBuffer, lsize iSize, lsize iCount) override;
+	bool		Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin) override;
+	lsize		Write(const void* pvBuffer, lsize iSize, lsize iCount) override;
+	filePos		Tell(void) override;
+	bool		IsOpen(void) override;
+	filePos		Size(void) override;
+	bool		Truncate(filePos iSize) override;
+	bool		Flush(void) override;
+	bool		Delete(void) override;
+	const char*	GetFilename(void) const override;
+};
 
 
 //A name a loaded driver may use and what it is (KernalExports.asm).

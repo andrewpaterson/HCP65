@@ -84,6 +84,10 @@
 #define KERNAL_MESSAGE_TABLES_LOADED	15			//Its answer: auiData[0-1] the KERNAL_RESULT_*.
 #define KERNAL_MESSAGE_CHECK_TABLES		16			//MPU0's check, to a satellite: load the tables through MPU0,
 #define KERNAL_MESSAGE_TABLES_CHECKED	17			//and answer with the result in auiData[0], the tables' banks from [1].
+#define KERNAL_MESSAGE_RUN_PROGRAM		18			//To a satellite: run the executable at auiData[0-3], auiData[4-7] bytes,
+													//its path after them, with the argument auiData[8-9] (C1, C10).
+#define KERNAL_MESSAGE_PROGRAM_STARTED	19			//Its answer, the same tag: auiData[0-1] the KERNAL_PROCESS_* result, [2] its ID.
+#define KERNAL_MESSAGE_PROGRAM_ENDED	20			//To MPU0, its tag: auiData[0-1] the result, [2-3] the exit code.
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -92,6 +96,19 @@
 //out, and so are its boards.
 #define KERNAL_SATELLITE_FIRST_SLOT		16			//MPU1's and MPU2's sockets are 16 and 17.
 #define KERNAL_SATELLITE_NUM_SLOTS		2
+
+//Programs on the satellites (C1, C10).  A satellite runs the scheduler once MPU0 first sends it a program: its kernal's
+//main is the scheduler's kernal context, serving messages between its processes' turns.  MPU0's start call may name a
+//processor (HCP65User.h's KERNAL_START_ON): MPU0 reads the executable into main memory and sends it
+//(KERNAL_MESSAGE_RUN_PROGRAM), and the satellite loads it from there as a process of its kernal's, whose end it tells
+//MPU0 (KERNAL_MESSAGE_PROGRAM_ENDED).  MPU0 keeps each such program in its table of remote programs (SKernalRemoteProgram)
+//for its parent to wait for: the program's ID is its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT and its
+//ID on that processor below.  A satellite's processes' file calls go to MPU0 (C4); their other calls run on it.
+#define KERNAL_MAX_REMOTE_PROGRAMS		8			//MPU0: the satellites' programs it started at once.
+#define KERNAL_REMOTE_FREE				0			//SKernalRemoteProgram's uiState.
+#define KERNAL_REMOTE_STARTING			1			//Sent, the satellite's answer not yet come.
+#define KERNAL_REMOTE_RUNNING			2
+#define KERNAL_REMOTE_ENDED				3			//Its result and exit code wait for its parent (KernalWaitForRemote).
 
 //Forwarded calls (C4).  A call for something MPU0 owns (the files) goes to it as KERNAL_MESSAGE_CALL, with the
 //caller's remap page and registers in the sender's SKernalForwardedCall; MPU0 puts the page in its own page for that
@@ -167,6 +184,20 @@ struct SKernalSharedBoard
 };
 
 
+//MPU0's record of a program it started on a satellite.
+struct SKernalRemoteProgram
+{
+	uint16	uiTag;			//The messages', its index and a count of the table's starts above.
+	uint8	uiState;		//KERNAL_REMOTE_*.
+	uint8	uiParent;		//The process on MPU0 that started it.
+	uint8	uiProcessor;
+	uint8	uiProcess;		//Its ID on the satellite.
+	uint16	uiStarted;		//The satellite's KERNAL_PROCESS_* result of loading it.
+	uint16	uiResult;		//How it ended (KernalWaitForProcess's result) and its exit code.
+	uint16	uiExitCode;
+};
+
+
 struct SKernalForwardedCall
 {
 	uint8			auiPage[256];	//The caller's remap page: entry n is the physical bank its bank n is.
@@ -189,6 +220,9 @@ struct SKernalShared
 	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
 																	//the driver loader it uses, at the same address on every processor;
 																	//a satellite runs no late code of its own to find it, so MPU0's sets it.
+	void				(*pfPrograms)(SKernalMessage* psMessage);	//Late code too: what a satellite's kernal context runs for a
+																	//KERNAL_MESSAGE_RUN_PROGRAM, and with NULL to tell MPU0 of its
+																	//processes that have ended.
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
 };
 
@@ -213,6 +247,8 @@ bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);
+uint16				KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcessor, uint16* puiProgram);
+uint16				KernalWaitForRemote(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);
 
 extern "C" volatile uint8	gbKernalSignalled;		//Not 0: a signal came; the queues are looked at.
 extern "C" uint8			guiKernalRaised;		//A satellite's raises of its request (SKernalShared's auiRaised).

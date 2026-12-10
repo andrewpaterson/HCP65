@@ -82,6 +82,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_RUNNING`] | 15 | [`KernalWaitForProgram`]: the program hasn't ended yet |
 | [`KERNAL_RESULT_NOT_CHILD`] | 16 | [`KernalWaitForProgram`]: not a program the caller started (or it was already waited for) |
 | [`KERNAL_RESULT_NOT_FOREGROUND`] | 17 | [`KernalGiveConsole`]: the caller hasn't the console to give |
+| [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -109,7 +110,7 @@ A program is an executable on the SD card, made by the linker
 | Call | What it does |
 |---|---|
 | `KernalExecute(path, argument, &exitCode)` | Runs the executable at `path` as a new program and waits for it to end; it has the console while it runs if the caller had it.  [`KERNAL_RESULT_EXITED`] with its exit code ([`KERNAL_ENDED_EXIT_CODE`] if it was ended), or why it couldn't run. |
-| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown. |
+| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown.  On Mainboard Full, [`KERNAL_START_ON`]`(1)` or `(2)` runs it on MPU1 or MPU2: its ID then has the processor's number above [`KERNAL_PROGRAM_PROCESSOR_SHIFT`], and [`KernalWaitForProgram`] is the only call that takes such an ID yet. |
 | [`KernalWaitForProgram`]`(program, ticks, &exitCode)` | Waits up to `ticks` ([`KERNAL_WAIT_FOREVER`]) for a program the caller started to end, and forgets it: its result as [`KernalExecute`]'s, or [`KERNAL_RESULT_RUNNING`]. |
 | [`KernalEndProgram`]`(program)` | Asks a program to end: it ends at its next kernel call or turn, and a call it is waiting in gives up. |
 | [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first: each one's ID, parent, state, whether it has the console, and path. |

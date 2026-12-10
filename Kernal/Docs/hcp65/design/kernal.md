@@ -191,6 +191,32 @@ numbers in the shared area, and a satellite's maths tables call asks MPU0 to loa
 [`KernalLoadMathTables`]).  MPU0's check has each satellite do so at start, so a Mainboard Full kernal has the tables
 before its first program, as INIT would load them anyway.
 
+A satellite runs programs that MPU0 starts on it (C1, [`KernalStartRemote`]).  A program on MPU0 names the processor in
+its start call's flags.  MPU0 reads the executable into main memory, with its path after it, and sends it
+([`KERNAL_MESSAGE_RUN_PROGRAM`]).  The satellite loads it from there as MPU0's loader loads one from the card: the loader
+reads through [`CAbstractFile`], from the card ([`CFatAbstractFile`]) or from bytes ([`CKernalBytesFile`]).  The new
+program is a process of the satellite's kernal context.  The satellite tells MPU0 when the process ends, and the
+program's parent on MPU0 waits for that as for a process of its own ([`KernalWaitForRemote`], MPU0's table of
+[`SKernalRemoteProgram`]).
+
+- The satellite starts its scheduler with the first program it is sent.  Its kernal's main loop
+  ([`KernalSatelliteRun`]) becomes the kernal context: it serves messages, starts what MPU0 sent and tells MPU0 of
+  ended processes ([`SKernalShared`]'s `pfPrograms`, late code reached as `pfLoadDriver` is).  It then sleeps until
+  the next interrupt or tick ([`KernalSleepForInterrupt`]) while its processes run.
+- A program is started only from the main loop, never from inside a wait for MPU0 (a load that asks MPU0 for banks,
+  say), whose message would otherwise start a load within a load.  The message waits in the satellite until the loop
+  reaches it.
+- A satellite's processes' file calls go to MPU0 (C4, [`KernalForwardCall`] with the process's remap page), and
+  their other calls run on the satellite.  A forwarded call holds the satellite in kernel mode until MPU0 answers.
+  Q25's forwarding context comes with the board calls (step 8), the first calls that need it.
+- A satellite with no free bank asks MPU0 for more ([`KernalFindFreeBank`] through [`gfKernalAskForBanks`]), as its
+  heap does.
+- A program's ID is its processor's number and its ID there ([`KERNAL_PROGRAM_PROCESSOR_SHIFT`]), so the program
+  calls take 16 bit IDs.  MPU0's own programs keep their IDs.  Only the wait takes a satellite's program yet (C15
+  names them everywhere).
+- It cost 3.4KB of the kernal's room (2026-12-10), 12.4KB left: MPU0's start and wait, the satellite's start and
+  reaping, and the file job that reads the program.
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

@@ -8,6 +8,7 @@
 #include "KernalDevices.h"
 #include "Kernal.h"
 #include "KernalProcess.h"
+#include "KernalDriverLoader.h"
 #include "KernalInterrupts.h"
 #include "KernalDriver.h"
 #include "KernalDeviceCalls.h"
@@ -17,6 +18,7 @@
 #include "KernalStartUp.h"
 #include "KernalSystemCalls.h"
 #include "KernalScreen.h"
+#include "KernalProcessors.h"
 #include "KernalFiles.h"
 #include "KernalScheduler.h"
 #include "UserLib/HCP65User.h"
@@ -364,11 +366,10 @@ bool KernalCopyToUser(uint32 uiAddress, const uint8* puiSource, uint32 uiLength)
 // part is read into the bounce buffer, which the copier moves to it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
+uint16 KernalReadToUser(CAbstractFile* pcFile, uint32 uiAddress, uint32 uiLength)
 {
 	uint8*	puiDest;
 	uint32	uiInBank;
-	lsize	uiRead;
 	uint8	uiLowBank;
 
 	while (uiLength > 0)
@@ -385,7 +386,7 @@ uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
 			puiDest = KernalCopierBounce();
 		}
 		uiInBank = (uiInBank < uiLength) ? uiInBank : uiLength;
-		if ((pcFile->Read(puiDest, uiInBank, &uiRead) != FAT_SUCCESS) || (uiRead != uiInBank))
+		if (pcFile->Read(puiDest, uiInBank, 1) != 1)
 		{
 			return KERNAL_PROCESS_BAD_FILE;
 		}
@@ -397,6 +398,20 @@ uint16 KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
 		uiLength -= uiInBank;
 	}
 	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalReadToUser from a file on the card.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalReadFatToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength)
+{
+	CFatAbstractFile	cFatAbstractFile;
+
+	cFatAbstractFile.Init(pcFile);
+	return KernalReadToUser(&cFatAbstractFile, uiAddress, uiLength);
 }
 
 
@@ -984,7 +999,7 @@ static bool KernalMapRange(uint8 uiProcess, uint32 uiAddress, uint32 uiSize)
 }
 
 
-static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded);
+static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CAbstractFile* pcFile, uint8 uiProcess, bool bLoaded);
 static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 uiPosition, uint8* puiDest, uint32 uiLength);
 static void KernalClearPlaced(uint8* puiDest, uint32 uiLength);
 
@@ -1030,38 +1045,58 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 // frame RTI starts it with on its stack.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess)
+static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const uint8* puiBytes, uint32 uiSize)
 {
 	CFatFile			cFile;
 	CFatAbstractFile	cFatAbstractFile;
+	CKernalBytesFile	cBytesFile;
+	CAbstractFile*		pcFile;
 	CAsm65Object		cObject;
 	CChunkFile			cChunkFile;
 	bool				bLoaded;
 	uint16				uiResult;
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	//A satellite's from the bytes MPU0 read into main memory (C10), MPU0's from the card.
+	if (puiBytes)
 	{
-		return KERNAL_PROCESS_NOT_FOUND;
+		cBytesFile.Init(puiBytes, uiSize);
+		pcFile = &cBytesFile;
+	}
+	else
+	{
+		//A satellite has no card: its programs come from MPU0 (KernalProcessors.h).
+		if (KernalProcessorNumber() != 0)
+		{
+			return KERNAL_PROCESS_NOT_FOUND;
+		}
+		cFile.Init(&gcKernalVolume);
+		if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+		{
+			return KERNAL_PROCESS_NOT_FOUND;
+		}
+		cFatAbstractFile.Init(&cFile);
+		pcFile = &cFatAbstractFile;
 	}
 
 	//Read straight from the volume (chunk files without hashes don't link MD5, which the kernal hasn't).  The sections' bytes are
 	//left in the file and read into the process's banks once they are mapped: an executable can be bigger than the
 	//kernal's heap.
-	cFatAbstractFile.Init(&cFile);
 	cObject.Init("");
 	cObject.SetSkipSectionBytes(true);
-	cChunkFile.Init(&cFatAbstractFile);
+	cChunkFile.Init(pcFile);
 	bLoaded = cChunkFile.ReadOpen();
 	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
-	uiResult = KernalLoadExecutableObject(&cObject, &cFile, uiProcess, bLoaded);
+	uiResult = KernalLoadExecutableObject(&cObject, pcFile, uiProcess, bLoaded);
 	if (bLoaded)
 	{
 		cChunkFile.ReadClose();
 	}
 	cChunkFile.Kill();
 	cObject.Kill();
-	cFile.Close();
+	if (!puiBytes)
+	{
+		cFile.Close();
+	}
 	return uiResult;
 }
 
@@ -1221,7 +1256,7 @@ KERNAL_NO_INLINE static uint16 KernalReadPlacedBytes(CFatFile* pcFile, uint32 ui
 // process's banks and reads the sections' bytes from the file into them.
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CFatFile* pcFile, uint8 uiProcess, bool bLoaded)
+KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject, CAbstractFile* pcFile, uint8 uiProcess, bool bLoaded)
 {
 	SAsm65Section*		psSection;
 	SAsm65ObjectSymbol*	psSymbol;
@@ -1321,7 +1356,7 @@ KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject
 		psSection = pcObject->GetSection(i);
 		if (psSection->uiNumBytes > 0)
 		{
-			bLoaded = (pcFile->Seek((uint32)psSection->iBytesPosition, FAT_SEEK_START) == FAT_SUCCESS) &&
+			bLoaded = pcFile->Seek(psSection->iBytesPosition, EFSO_SET) &&
 					  (KernalReadToUser(pcFile, psSection->uiAt, psSection->uiNumBytes) == KERNAL_PROCESS_NONE);
 		}
 	}
@@ -1363,10 +1398,12 @@ KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject
 // Loads an executable (see KernalLoadExecutable) as process uiProcess,
 // with its argument and path, and the state its first call starts from:
 // the part of KernalCreateProcess (KernalScheduler.cpp) that is the
-// process's memory.  The emulator is told of it starting.
+// process's memory.  From puiBytes (uiSize of them) if they are given (a
+// satellite's program, C10), else from szPath on the card.  The emulator
+// is told of it starting.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState)
+uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState)
 {
 	uint8	uiCaller;
 	uint16	uiResult;
@@ -1375,7 +1412,7 @@ uint16 KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess,
 	uiCaller = guiKernalProcess;
 	guiKernalProcess = uiProcess;
 	KernalFreeProcess(uiProcess);
-	uiResult = KernalLoadExecutable(szPath, uiProcess);
+	uiResult = KernalLoadExecutable(szPath, uiProcess, puiBytes, uiSize);
 	if (uiResult != KERNAL_PROCESS_NONE)
 	{
 		KernalFreeProcess(uiProcess);
@@ -1538,6 +1575,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 	char				szPath[KERNAL_MAX_PATH];
 	uint16				uiExitCode;
 	uint16				uiResult;
+	uint16				uiRemote;
 	uint8				uiProcess;
 	uint8				uiFlags;
 
@@ -1553,6 +1591,15 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
+		//On another processor (KernalProcessors.h): its ID has the processor's number above.
+		uiProcess = (uint8)(sCall.uiValue >> (16 + KERNAL_START_PROCESSOR_SHIFT));
+		if (uiProcess != 0)
+		{
+			uiRemote = 0;
+			uiResult = KernalStartRemote(szPath, (uint16)sCall.uiValue, uiProcess, &uiRemote);
+			sCall.uiResult = uiRemote;
+			break;
+		}
 		uiFlags = KERNAL_PROCESS_BACKGROUND;
 		if ((sCall.uiValue >> 16) & KERNAL_START_SHARE)
 		{
@@ -1565,11 +1612,22 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 
 	case KERNAL_PROGRAM_CALL_WAIT:
 		uiExitCode = 0;
-		uiResult = KernalWaitForProcess((uint8)sCall.uiProgram, sCall.uiValue, &uiExitCode);
+		if (sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)
+		{
+			uiResult = KernalWaitForRemote(sCall.uiProgram, sCall.uiValue, &uiExitCode);
+		}
+		else
+		{
+			uiResult = KernalWaitForProcess((uint8)sCall.uiProgram, sCall.uiValue, &uiExitCode);
+		}
 		sCall.uiResult = uiExitCode;
 		break;
 
 	case KERNAL_PROGRAM_CALL_END:
+		if (sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)
+		{
+			return KERNAL_PROCESS_NOT_FOUND;
+		}
 		return KernalEndProcess((uint8)sCall.uiProgram);
 
 	case KERNAL_PROGRAM_CALL_NEXT:
@@ -1594,6 +1652,10 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		return KernalSleepTicks(sCall.uiValue) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_ENDED;
 
 	case KERNAL_PROGRAM_CALL_GIVE_CONSOLE:
+		if (sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)
+		{
+			return KERNAL_PROCESS_NOT_FOUND;
+		}
 		return KernalGiveForeground((uint8)sCall.uiProgram);
 
 	case KERNAL_PROGRAM_CALL_ID:
@@ -1666,7 +1728,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileLoad(void)
 	uiSize = (uiSize < uiMax) ? uiSize : uiMax;
 	if (uiResult == KERNAL_PROCESS_NONE)
 	{
-		uiResult = KernalReadToUser(&cFile, uiDest, uiSize);
+		uiResult = KernalReadFatToUser(&cFile, uiDest, uiSize);
 	}
 	cFile.Close();
 	return uiResult;
@@ -1709,7 +1771,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 	}
 	else
 	{
-		uiResult = KernalReadToUser(&cFile, uiDest, uiSize);
+		uiResult = KernalReadFatToUser(&cFile, uiDest, uiSize);
 	}
 	cFile.Close();
 	return uiResult;
@@ -1842,6 +1904,22 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite: the running process's call, run by MPU0 as the process
+// would (KernalForwardCall), A, X and Y coming back as MPU0 left them;
+// A is $FFFF if MPU0 didn't run it.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static void KernalForwardProcessCall(void)
+{
+	if (!KernalForwardCall(guiKernalCallNumber, KernalRemapPage(guiKernalProcess), &gsKernalCall.uiA, &gsKernalCall.uiX, &gsKernalCall.uiY))
+	{
+		gsKernalCall.uiA = 0xFFFF;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The call KernalCopCall found (guiKernalCallNumber), its COP's return
 // address guiKernalCallReturn.  They are read before anything sleeps.
 // The calls' handlers are KERNAL_NO_INLINE: inlined, all their locals were in
@@ -1851,6 +1929,20 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 KERNAL_NO_INLINE static void KernalCopDispatch(void)
 {
 	bool	bWatched;
+
+	//A satellite's processes' file calls run on MPU0, which has the card (C4); their other calls run here.
+	if (KernalProcessorNumber() != 0)
+	{
+		switch (guiKernalCallNumber)
+		{
+		case KERNAL_CALL_FILE_SIZE:
+		case KERNAL_CALL_FILE_LOAD:
+		case KERNAL_CALL_FILE_READ:
+		case KERNAL_CALL_FILE:
+			KernalForwardProcessCall();
+			return;
+		}
+	}
 
 	switch (guiKernalCallNumber)
 	{

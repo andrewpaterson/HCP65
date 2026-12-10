@@ -11,6 +11,7 @@
 #include "KernalStartUp.h"
 #include "KernalProcessors.h"
 #include "KernalSystemCalls.h"
+#include "KernalScheduler.h"
 
 
 #define KERNAL_PROCESSOR_FULL_ADDRESS	(KERNAL_REGISTERS + (uint32)KERNAL_PROCESSOR_DEVICE_SLOT * KERNAL_SMALL_SLOT_SIZE)	//32 bit: int is 16.
@@ -29,6 +30,15 @@ static SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite 
 static volatile uint8	gbKernalBusy;			//A satellite: KERNAL_MESSAGE_BUSY asked it to write main memory.
 static uint16			guiKernalForwardTag;	//A satellite: its last forwarded call's.
 static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
+static SKernalMessage	gsKernalPendingRun;		//A satellite: the KERNAL_MESSAGE_RUN_PROGRAM its kernal context hasn't
+static volatile bool	gbKernalRunPending;		//started yet.
+static uint16			gauiKernalRunTags[KERNAL_NUM_PROCESS_PAGES];	//A satellite: MPU0's tag for each of its kernal's processes.
+static SKernalRemoteProgram	gasKernalRemotes[KERNAL_MAX_REMOTE_PROGRAMS];	//MPU0: the programs it started on the satellites.
+static uint8			guiKernalRemoteStarts;
+static const char*		gszKernalRemotePath;	//MPU0: KernalReadRemoteJob's file, and what it read.
+static uint8*			gpuiKernalRemoteBytes;
+static uint32			guiKernalRemoteSize;
+static uint16			guiKernalRemoteResult;
 void					(*gfKernalServeMessages)(void);
 #define KERNAL_CHECK_PATH				32			//The check's forwarded calls' main memory: the path here,
 #define KERNAL_CHECK_BYTES				64			//the bytes read here,
@@ -41,6 +51,7 @@ static bool	KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKern
 static void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 static void	KernalSatelliteCheckTables(SKernalMessage* psMessage);
+static void	KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -367,6 +378,10 @@ static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 		sAnswer.uiTag = psMessage->uiTag;
 		KernalPutLong(sAnswer.auiData, KernalLoadMathTables());
 		KernalSendMessage(uiFrom, &sAnswer);
+	}
+	else if ((psMessage->uiType == KERNAL_MESSAGE_PROGRAM_STARTED) || (psMessage->uiType == KERNAL_MESSAGE_PROGRAM_ENDED))
+	{
+		KernalRemoteAnswered(uiFrom, psMessage);
 	}
 }
 
@@ -756,6 +771,20 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 			gpsKernalShared->pfLoadDriver(psMessage);
 		}
 		break;
+	case KERNAL_MESSAGE_RUN_PROGRAM:
+		//Started by the kernal context (KernalSatelliteRun), never from within another wait.
+		if (gbKernalRunPending)
+		{
+			sAnswer.uiType = KERNAL_MESSAGE_PROGRAM_STARTED;
+			sAnswer.auiData[0] = KERNAL_PROCESS_NO_PROCESS;
+			KernalSendMessage(uiFrom, &sAnswer);
+		}
+		else
+		{
+			memcpy(&gsKernalPendingRun, psMessage, sizeof(SKernalMessage));
+			gbKernalRunPending = true;
+		}
+		break;
 	}
 }
 
@@ -765,7 +794,10 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 // A satellite's kernal once it is up: answers the messages it is sent,
 // looking at its queues whenever it wakes (a signal, or a tick, so a lost
 // signal costs a tick), and writes main memory without waiting while it
-// is busy.  Doesn't return.
+// is busy.  Once MPU0 sends it a program it is the scheduler's kernal
+// context: it starts the programs MPU0 sends, tells MPU0 of those that
+// have ended, and sleeps (KernalSleepForInterrupt) while its processes
+// run.  Doesn't return.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalSatelliteRun(void)
@@ -785,13 +817,23 @@ static void KernalSatelliteRun(void)
 				KernalSatelliteMessage(&sMessage);
 			}
 		}
+		if (gbKernalRunPending && gpsKernalShared->pfPrograms)
+		{
+			memcpy(&sMessage, &gsKernalPendingRun, sizeof(SKernalMessage));
+			gbKernalRunPending = false;
+			gpsKernalShared->pfPrograms(&sMessage);
+		}
+		else if (KernalIsSchedulerRunning())
+		{
+			gpsKernalShared->pfPrograms(NULL);
+		}
 		if (gbKernalBusy && gpsKernalShared)
 		{
 			gpsKernalShared->auiBusy[uiProcessor]++;
 		}
-		else if (!gbKernalSignalled)
+		else if (!gbKernalSignalled && !gbKernalRunPending)
 		{
-			KernalWaitForInterrupt();
+			KernalSleepForInterrupt();
 		}
 	}
 }
@@ -1225,6 +1267,286 @@ void KernalStartSatellites(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite's kernal context (late code, which MPU0 points
+// pfPrograms at): with psMessage, starts the program MPU0 sent
+// (KERNAL_MESSAGE_RUN_PROGRAM), as a process of its own, and answers;
+// with NULL, tells MPU0 of each such process that has ended and forgets
+// it.  The scheduler starts with the first program.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalSatellitePrograms(SKernalMessage* psMessage)
+{
+	SKernalMessage	sAnswer;
+	const uint8*	puiBytes;
+	uint32			uiSize;
+	uint16			uiResult;
+	uint16			uiExitCode;
+	uint8			uiProcess;
+
+	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	if (psMessage)
+	{
+		if (!KernalIsSchedulerRunning())
+		{
+			KernalInitScheduler();
+		}
+		puiBytes = (const uint8*)KernalGetLong(psMessage->auiData);
+		uiSize = KernalGetLong(&psMessage->auiData[4]);
+		uiProcess = 0;
+		uiResult = KernalCreateProcessFrom((const char*)&puiBytes[uiSize], puiBytes, uiSize, (uint16)(psMessage->auiData[8] | (psMessage->auiData[9] << 8)),
+										   KERNAL_PROCESS_BACKGROUND, &uiProcess);
+		if (uiResult == KERNAL_PROCESS_NONE)
+		{
+			gauiKernalRunTags[uiProcess - KERNAL_PROCESS_BASE_ID] = psMessage->uiTag;
+		}
+		sAnswer.uiType = KERNAL_MESSAGE_PROGRAM_STARTED;
+		sAnswer.uiTag = psMessage->uiTag;
+		sAnswer.auiData[0] = (uint8)uiResult;
+		sAnswer.auiData[1] = (uint8)(uiResult >> 8);
+		sAnswer.auiData[2] = uiProcess;
+		KernalSendMessage(0, &sAnswer);
+		return;
+	}
+
+	//The kernal context's own children are MPU0's programs (orphans are forgotten as they end).
+	for (uiProcess = KernalNextProcess(0); uiProcess != 0; uiProcess = KernalNextProcess(uiProcess))
+	{
+		if (KernalProcessParent(uiProcess) != KERNAL_KERNAL_CONTEXT)
+		{
+			continue;
+		}
+		uiExitCode = 0;
+		uiResult = KernalWaitForProcess(uiProcess, 0, &uiExitCode);
+		if ((uiResult != KERNAL_PROCESS_RUNNING) && (uiResult != KERNAL_PROCESS_NOT_CHILD))
+		{
+			sAnswer.uiType = KERNAL_MESSAGE_PROGRAM_ENDED;
+			sAnswer.uiTag = gauiKernalRunTags[uiProcess - KERNAL_PROCESS_BASE_ID];
+			sAnswer.auiData[0] = (uint8)uiResult;
+			sAnswer.auiData[1] = (uint8)(uiResult >> 8);
+			sAnswer.auiData[2] = (uint8)uiExitCode;
+			sAnswer.auiData[3] = (uint8)(uiExitCode >> 8);
+			KernalSendMessage(0, &sAnswer);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0: a satellite's answer about a program MPU0 started on it
+// (KERNAL_MESSAGE_PROGRAM_STARTED or _ENDED), into its entry in the table
+// of remote programs, if the tag is still the entry's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage)
+{
+	SKernalRemoteProgram*	psRemote;
+	uint8					uiIndex;
+
+	uiIndex = (uint8)psMessage->uiTag;
+	if (uiIndex >= KERNAL_MAX_REMOTE_PROGRAMS)
+	{
+		return;
+	}
+	psRemote = &gasKernalRemotes[uiIndex];
+	if ((psRemote->uiState == KERNAL_REMOTE_FREE) || (psRemote->uiTag != psMessage->uiTag) || (psRemote->uiProcessor != uiFrom))
+	{
+		return;
+	}
+	if (psMessage->uiType == KERNAL_MESSAGE_PROGRAM_STARTED)
+	{
+		psRemote->uiStarted = (uint16)(psMessage->auiData[0] | (psMessage->auiData[1] << 8));
+		psRemote->uiProcess = psMessage->auiData[2];
+		psRemote->uiState = KERNAL_REMOTE_RUNNING;
+	}
+	else
+	{
+		psRemote->uiResult = (uint16)(psMessage->auiData[0] | (psMessage->auiData[1] << 8));
+		psRemote->uiExitCode = (uint16)(psMessage->auiData[2] | (psMessage->auiData[3] << 8));
+		psRemote->uiState = KERNAL_REMOTE_ENDED;
+	}
+	KernalEvent();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0, on the file stack, for KernalStartRemote: reads
+// gszKernalRemotePath into main memory, its path after its bytes.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalReadRemoteJob(void)
+{
+	CFatFile	cFile;
+	lsize		uiRead;
+
+	gpuiKernalRemoteBytes = NULL;
+	guiKernalRemoteResult = KERNAL_PROCESS_NOT_FOUND;
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(gszKernalRemotePath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return;
+	}
+	guiKernalRemoteSize = cFile.Size();
+	guiKernalRemoteResult = KERNAL_PROCESS_NO_MEMORY;
+	gpuiKernalRemoteBytes = (uint8*)KernalMainMalloc(guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH, true);
+	if (gpuiKernalRemoteBytes)
+	{
+		guiKernalRemoteResult = KERNAL_PROCESS_BAD_FILE;
+		if ((cFile.Read(gpuiKernalRemoteBytes, guiKernalRemoteSize, &uiRead) == FAT_SUCCESS) && (uiRead == guiKernalRemoteSize))
+		{
+			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize], gszKernalRemotePath);
+			guiKernalRemoteResult = KERNAL_PROCESS_NONE;
+		}
+		else
+		{
+			KernalMainFree(gpuiKernalRemoteBytes);
+			gpuiKernalRemoteBytes = NULL;
+		}
+	}
+	cFile.Close();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0's start call for satellite uiProcessor (C1, C10), from the running
+// process's call: reads szPath (shorter than KERNAL_PROGRAM_PATH_LENGTH) into main
+// memory, has the satellite run it with uiArgument, and sleeps until it
+// answers.  The program is the caller's child: its ID, with the
+// processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT, goes in
+// *puiProgram.  KERNAL_PROCESS_NONE, or why it didn't start
+// (KERNAL_PROCESS_NO_PROCESSOR if the satellite isn't up or doesn't
+// answer in KERNAL_FORWARD_TICKS, when the bytes are kept: it may yet
+// read them).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcessor, uint16* puiProgram)
+{
+	SKernalRemoteProgram*	psRemote;
+	SKernalMessage			sMessage;
+	uint8*					puiBytes;
+	uint32					uiStart;
+	uint16					uiResult;
+	uint8					i;
+
+	if ((gpsKernalShared == NULL) || (KernalProcessorNumber() != 0) || (uiProcessor >= KERNAL_MAX_PROCESSORS) || ((gsKernalStatus.uiProcessors & (1 << uiProcessor)) == 0))
+	{
+		return KERNAL_PROCESS_NO_PROCESSOR;
+	}
+	for (i = 0; i < KERNAL_MAX_REMOTE_PROGRAMS; i++)
+	{
+		if (gasKernalRemotes[i].uiState == KERNAL_REMOTE_FREE)
+		{
+			break;
+		}
+	}
+	if (i == KERNAL_MAX_REMOTE_PROGRAMS)
+	{
+		return KERNAL_PROCESS_NO_PROCESS;
+	}
+	gszKernalRemotePath = szPath;
+	KernalOnFileStack(KernalReadRemoteJob);
+	if (guiKernalRemoteResult != KERNAL_PROCESS_NONE)
+	{
+		return guiKernalRemoteResult;
+	}
+	puiBytes = gpuiKernalRemoteBytes;
+
+	guiKernalRemoteStarts++;
+	psRemote = &gasKernalRemotes[i];
+	memset(psRemote, 0, sizeof(SKernalRemoteProgram));
+	psRemote->uiTag = (uint16)(((uint16)guiKernalRemoteStarts << 8) | i);
+	psRemote->uiState = KERNAL_REMOTE_STARTING;
+	psRemote->uiParent = KernalCurrentProcess();
+	psRemote->uiProcessor = uiProcessor;
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_RUN_PROGRAM;
+	sMessage.uiTag = psRemote->uiTag;
+	KernalPutLong(sMessage.auiData, (uint32)puiBytes);
+	KernalPutLong(&sMessage.auiData[4], guiKernalRemoteSize);
+	sMessage.auiData[8] = (uint8)uiArgument;
+	sMessage.auiData[9] = (uint8)(uiArgument >> 8);
+	if (!KernalSendMessage(uiProcessor, &sMessage))
+	{
+		psRemote->uiState = KERNAL_REMOTE_FREE;
+		KernalMainFree(puiBytes);
+		return KERNAL_PROCESS_NO_PROCESSOR;
+	}
+
+	uiStart = guiKernalTicks;
+	while ((psRemote->uiState == KERNAL_REMOTE_STARTING) && (guiKernalTicks - uiStart < KERNAL_FORWARD_TICKS))
+	{
+		KernalSleepForEventOrTicks(KERNAL_FORWARD_TICKS - (guiKernalTicks - uiStart));
+	}
+	if (psRemote->uiState == KERNAL_REMOTE_STARTING)
+	{
+		psRemote->uiState = KERNAL_REMOTE_FREE;
+		return KERNAL_PROCESS_NO_PROCESSOR;
+	}
+	KernalMainFree(puiBytes);
+	uiResult = psRemote->uiStarted;
+	if (uiResult != KERNAL_PROCESS_NONE)
+	{
+		psRemote->uiState = KERNAL_REMOTE_FREE;
+		return uiResult;
+	}
+	*puiProgram = (uint16)(((uint16)uiProcessor << KERNAL_PROGRAM_PROCESSOR_SHIFT) | psRemote->uiProcess);
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0's wait call for a program the caller started on a satellite
+// (KernalStartRemote), as KernalWaitForProcess waits for one of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalWaitForRemote(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode)
+{
+	SKernalRemoteProgram*	psRemote;
+	uint32					uiStart;
+	uint8					i;
+
+	psRemote = NULL;
+	for (i = 0; i < KERNAL_MAX_REMOTE_PROGRAMS; i++)
+	{
+		if (((gasKernalRemotes[i].uiState == KERNAL_REMOTE_RUNNING) || (gasKernalRemotes[i].uiState == KERNAL_REMOTE_ENDED)) &&
+			(gasKernalRemotes[i].uiStarted == KERNAL_PROCESS_NONE) && (gasKernalRemotes[i].uiParent == KernalCurrentProcess()) &&
+			(gasKernalRemotes[i].uiProcessor == (uint8)(uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)) && (gasKernalRemotes[i].uiProcess == (uint8)uiProgram))
+		{
+			psRemote = &gasKernalRemotes[i];
+			break;
+		}
+	}
+	if (psRemote == NULL)
+	{
+		return KERNAL_PROCESS_NOT_CHILD;
+	}
+	uiStart = guiKernalTicks;
+	for (;;)
+	{
+		if (psRemote->uiState == KERNAL_REMOTE_ENDED)
+		{
+			*puiExitCode = psRemote->uiExitCode;
+			psRemote->uiState = KERNAL_REMOTE_FREE;
+			return psRemote->uiResult;
+		}
+		if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+		{
+			return KERNAL_PROCESS_RUNNING;
+		}
+		if (KernalIsEndAsked())
+		{
+			return KERNAL_PROCESS_ENDED;
+		}
+		KernalSleepForEventOrTicks((uiTicks == KERNAL_WAIT_FOREVER) ? KERNAL_WAIT_FOREVER : uiTicks - (guiKernalTicks - uiStart));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0, from KernalLate (late code, as is everything a forwarded call
 // leads to): checks the satellites that are up (KernalCheckMessages),
 // loads their boards' drivers (KernalLoadSatelliteDrivers) and starts
@@ -1237,6 +1559,7 @@ void KernalCheckSatellites(void)
 	{
 		KernalCheckMessages();
 		gpsKernalShared->pfLoadDriver = KernalSatelliteLoadDriver;
+		gpsKernalShared->pfPrograms = KernalSatellitePrograms;
 		KernalLoadSatelliteDrivers();
 		KernalCheckTables();
 		gfKernalServeMessages = KernalServeMessages;

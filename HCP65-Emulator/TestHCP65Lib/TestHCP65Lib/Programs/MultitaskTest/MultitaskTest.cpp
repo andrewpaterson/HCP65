@@ -64,7 +64,7 @@ static bool MultiNext(uint8 uiAfter, SKernalProgramInfo* psInfo)
 // Ends uiProgram, a child, and waits for it: true if it was ended.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool MultiEnd(uint8 uiProgram)
+static bool MultiEnd(uint16 uiProgram)
 {
 	uint16	uiExitCode;
 
@@ -86,8 +86,8 @@ static bool MultiEnd(uint8 uiProgram)
 static int MultiSpinners(void)
 {
 	SKernalProgramInfo	sInfo;
-	uint8				uiFirst;
-	uint8				uiSecond;
+	uint16				uiFirst;
+	uint16				uiSecond;
 	uint16				uiExitCode;
 
 	MULTI_CHECK(KernalProgramID() == 0xFF);
@@ -131,9 +131,9 @@ static int MultiSpinners(void)
 static int MultiChildren(void)
 {
 	SKernalProgramInfo	sInfo;
-	uint8				auiPrograms[MULTI_PROGRAMS];
-	uint8				uiProgram;
-	uint8				uiOrphan;
+	uint16				auiPrograms[MULTI_PROGRAMS];
+	uint16				uiProgram;
+	uint16				uiOrphan;
 	uint16				uiExitCode;
 	uint16				uiStarted;
 	uint16				i;
@@ -146,7 +146,7 @@ static int MultiChildren(void)
 	//The orphan's parent ended: it is the kernal's, and gone once it is ended.
 	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ORPHAN, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
-	uiOrphan = (uint8)uiExitCode;
+	uiOrphan = uiExitCode;
 	MULTI_CHECK(uiOrphan != 0);
 	MULTI_CHECK(MultiNext(0xFF, &sInfo));
 	MULTI_CHECK((sInfo.uiProgram == uiOrphan) && (sInfo.uiParent == 0));
@@ -187,7 +187,7 @@ static int MultiChildren(void)
 //////////////////////////////////////////////////////////////////////////
 static int MultiConsole(void)
 {
-	uint8	uiProgram;
+	uint16	uiProgram;
 	uint16	uiExitCode;
 
 	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_HIDDEN, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
@@ -226,7 +226,7 @@ static uint16 MultiFreeBanks(void)
 //////////////////////////////////////////////////////////////////////////
 static uint16 MultiRunChild(uint16 uiMode, uint8 uiShared)
 {
-	uint8	uiProgram;
+	uint16	uiProgram;
 	uint16	uiExitCode;
 
 	if (KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(uiMode, uiShared), 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
@@ -255,7 +255,7 @@ static int MultiShared(void)
 	uint8			auiShared[KERNAL_MAX_SHARED_BLOCKS];
 	uint8			uiShared;
 	uint8			uiOther;
-	uint8			uiProgram;
+	uint16			uiProgram;
 	uint16			uiFree;
 	uint16			uiHeld;
 	uint16			uiExitCode;
@@ -346,7 +346,7 @@ static int MultiKey(void)
 {
 	volatile uint16*	puiCount;
 	uint8				uiShared;
-	uint8				uiProgram;
+	uint16				uiProgram;
 	uint16				uiCount;
 	uint32				uiDone;
 	char				c;
@@ -424,7 +424,7 @@ static int MultiChildShared(uint16 uiMode, uint8 uiShared)
 //////////////////////////////////////////////////////////////////////////
 int main(void)
 {
-	uint8	uiProgram;
+	uint16	uiProgram;
 	uint16	uiArgument;
 	int		iFailed;
 

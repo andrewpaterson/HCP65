@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there)
-Next: step 7 of the Order (the rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it)
+Next: step 8 of the Order (C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context)
 Waiting on the user: Q26 (low banks on the satellites; built as the recommended (a), not blocking)
 
 Multitasking and the Full Mainboard - plan
@@ -365,6 +365,26 @@ C1  One kernal, two roles (R2): every Processor Board has the same ROM, and the 
     KernalProcessors.h); on MPU1 or MPU2 it runs KernalSatellite, which finds its own sockets' boards and starts
     its NMI timer, with no SD card or main memory to set up.  A satellite's scheduler, bank remapping, boards and
     forwarding come with C3-C9.
+    Built 2026-12-10 (step 7 of the Order).  The executable loader reads through CAbstractFile, from the card or from
+    bytes in main memory (CKernalBytesFile, now in KernalDriverLoader.h; KernalCreateProcessFrom), as the driver
+    loader does.  A satellite starts the scheduler with the first program MPU0 sends it: its kernal's main loop is the
+    kernal context, serving messages, starting what MPU0 sent (never from inside a wait for MPU0, so never a load in
+    a load) and telling MPU0 of its ended processes (KernalSatellitePrograms, late code through the shared area's
+    pfPrograms), then sleeping while its processes run.  Its processes' file calls go to MPU0 (C4); their other calls
+    run on it; with no free bank it asks MPU0 for more (C9).  MPU0's start call may name a processor (C10's, brought
+    forward to test this): MPU0 reads the program into main memory, with its path after it, and the satellite loads
+    it from there (KernalStartRemote); the parent waits for it as for its own (KernalWaitForRemote), MPU0 keeping
+    each in a table of remote programs rather than an answer box for each process (a satellite's end and its start's
+    answer can come together).  A program's ID is its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT and its
+    ID there (C15's naming; MPU0's IDs unchanged), so the program calls' IDs are 16 bit (the shell and MultitaskTest
+    follow); only the wait takes a satellite's program yet (end, the console and the list are C15's), and
+    KERNAL_RESULT_NO_PROCESSOR (18) is a start on a processor that isn't up.  Tested by TestHCP65KernalFull: the start
+    up program is print.exe 7, which lists the boards as 6 did and runs print.exe 8 on MPU1 and then MPU2, each
+    reading its own size through MPU0 and exiting with 8; with MPU2 not fitted, or MPU1 held, that start gives 18.
+    3.4KB of the kernal's room (12.4KB left).  Left for later: a satellite's process's forwarded call holds the
+    satellite in kernel mode until MPU0 answers (Q25's forwarding context comes with the board calls, step 8, the
+    first calls that need it); an entry in MPU0's table whose parent ended without waiting is kept (C15's orphans);
+    a start whose satellite never answers keeps the program's bytes in main memory, as a driver's are.
 C2  Start up: MPU0 boots as now; once main memory is set up it puts OS.SYS and OS2.SYS in main memory with a boot block,
     and releases MPU1 and MPU2 through the Processor Full Device.  The boot ROM's code for a processor that isn't MPU0
     waits for the boot block, copies the kernal into its own MPU RAM and jumps to it.
@@ -535,8 +555,9 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
    its own drivers from files MPU0 reads; a missing satellite's boards aren't listed (built 2026-12-10).
 5  C9: bank pools for the satellites, a kernal main memory heap each (built 2026-12-10).
 6  C13 and C14: the maths tables mapped on the satellites, a copier page each (built 2026-12-10; C14 as Q26's (a)).
-7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor.
-8  C5's board calls, C6 and C7, and forwarded file handles owned by the caller's own process.
+7  The rest of C1 with Q25: a scheduler and processes on each satellite, one forwarding context on each processor
+   (built 2026-12-10, the forwarding context moved to step 8).
+8  C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context.
 9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor).
 10 C11: shared memory across processors.
 11 C12: the console on MPU0.

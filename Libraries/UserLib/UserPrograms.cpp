@@ -7,7 +7,7 @@
 // A program call's block, cleared, for uiCall on uiProgram.
 //
 //////////////////////////////////////////////////////////////////////////
-static void UserProgramCall(SKernalProgramCall* psCall, uint16 uiCall, uint8 uiProgram)
+static void UserProgramCall(SKernalProgramCall* psCall, uint16 uiCall, uint16 uiProgram)
 {
 	memset(psCall, 0, sizeof(SKernalProgramCall));
 	psCall->uiCall = uiCall;
@@ -19,7 +19,7 @@ static void UserProgramCall(SKernalProgramCall* psCall, uint16 uiCall, uint8 uiP
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint8* puiProgram)
+extern "C" uint16 KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram)
 {
 	SKernalProgramCall	sCall;
 	uint16				uiResult;
@@ -28,7 +28,7 @@ extern "C" uint16 KernalStartProgram(const char* szPath, uint16 uiArgument, uint
 	sCall.uiPath = (uint32)szPath;
 	sCall.uiValue = (uint32)uiArgument | ((uint32)uiFlags << 16);
 	uiResult = KernalProgramCall(&sCall);
-	*puiProgram = (uint8)sCall.uiResult;
+	*puiProgram = (uint16)sCall.uiResult;
 	return uiResult;
 }
 
@@ -37,7 +37,7 @@ extern "C" uint16 KernalStartProgram(const char* szPath, uint16 uiArgument, uint
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalWaitForProgram(uint8 uiProgram, uint32 uiTicks, uint16* puiExitCode)
+extern "C" uint16 KernalWaitForProgram(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode)
 {
 	SKernalProgramCall	sCall;
 	uint16				uiResult;
@@ -54,7 +54,7 @@ extern "C" uint16 KernalWaitForProgram(uint8 uiProgram, uint32 uiTicks, uint16* 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalEndProgram(uint8 uiProgram)
+extern "C" uint16 KernalEndProgram(uint16 uiProgram)
 {
 	SKernalProgramCall	sCall;
 
@@ -95,7 +95,7 @@ extern "C" uint16 KernalSleep(uint32 uiTicks)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalGiveConsole(uint8 uiProgram)
+extern "C" uint16 KernalGiveConsole(uint16 uiProgram)
 {
 	SKernalProgramCall	sCall;
 

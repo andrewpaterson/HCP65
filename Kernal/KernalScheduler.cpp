@@ -49,6 +49,8 @@ static void							(*gfKernalFileJob)(void);
 static bool							gbKernalOnFileStack;
 static const char*					gszKernalLoadPath;		//KernalLoadJob's arguments and result.
 static uint16						guiKernalLoadArgument;
+static const uint8*					gpuiKernalLoadBytes;
+static uint32						guiKernalLoadSize;
 static uint8						guiKernalLoadProcess;
 static SKernalCallState*			gpsKernalLoadState;
 static uint16						guiKernalLoadResult;
@@ -386,7 +388,7 @@ extern "C" void KernalFileStackMain(void)
 //////////////////////////////////////////////////////////////////////////
 static void KernalLoadJob(void)
 {
-	guiKernalLoadResult = KernalLoadProcess(gszKernalLoadPath, guiKernalLoadArgument, guiKernalLoadProcess, gpsKernalLoadState);
+	guiKernalLoadResult = KernalLoadProcess(gszKernalLoadPath, gpuiKernalLoadBytes, guiKernalLoadSize, guiKernalLoadArgument, guiKernalLoadProcess, gpsKernalLoadState);
 }
 
 
@@ -684,6 +686,19 @@ extern "C" void KernalProcessMain(void)
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess)
 {
+	return KernalCreateProcessFrom(szPath, NULL, 0, uiArgument, uiFlags, puiProcess);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalCreateProcess from the executable's bytes in memory, if puiBytes
+// isn't NULL (a satellite's program, which MPU0 read into main memory:
+// C10), else from szPath on the card.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess)
+{
 	SKernalProcessEntry*	psEntry;
 	uint8*					puiStack;
 	uint32					uiEntry;
@@ -705,6 +720,8 @@ uint16 KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags,
 	psEntry = KernalEntry(uiProcess);
 	memset(psEntry, 0, sizeof(SKernalProcessEntry));
 	gszKernalLoadPath = szPath;
+	gpuiKernalLoadBytes = puiBytes;
+	guiKernalLoadSize = uiSize;
 	guiKernalLoadArgument = uiArgument;
 	guiKernalLoadProcess = uiProcess;
 	gpsKernalLoadState = &psEntry->sState;

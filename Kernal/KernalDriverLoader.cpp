@@ -220,69 +220,73 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 }
 
 
-//A driver file's bytes in memory, as a file to read (a satellite's driver, which MPU0 read from the card into main
-//memory, KernalLoadDriverFrom).
-class CKernalBytesFile : public CAbstractFile
+//////////////////////////////////////////////////////////////////////////
+//
+// A file's bytes in memory, read as a file (KernalDriverLoader.h): a
+// satellite's driver or program, which MPU0 read into main memory.  In
+// 32 bits, which is all such a file is: the kernal has no use for the 64
+// bit runtime.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalBytesFile::Init(const uint8* puiBytes, uint32 uiSize)
 {
-protected:
-	const uint8*	mpuiBytes;
-	uint32			muiSize;
-	uint32			muiPosition;
+	CAbstractFile::Init();
+	mpuiBytes = puiBytes;
+	muiSize = uiSize;
+	muiPosition = 0;
+}
 
-public:
-	void Init(const uint8* puiBytes, uint32 uiSize)
-	{
-		CAbstractFile::Init();
-		mpuiBytes = puiBytes;
-		muiSize = uiSize;
-		muiPosition = 0;
-	}
-	void		Kill(void) override {}
-	bool		Open(EFileMode eFileMode) override { muiPosition = 0; return eFileMode == EFM_Read; }
-	bool		Close(void) override { return true; }
-	//In 32 bits, which is all a driver file is: the kernal has no use for the 64 bit runtime.
-	lsize Read(void* pvBuffer, lsize iSize, lsize iCount) override
-	{
-		uint32	uiBytes;
 
-		uiBytes = (uint32)iSize * (uint32)iCount;
-		if ((iSize == 0) || (uiBytes > muiSize - muiPosition))
-		{
-			return 0;
-		}
-		memcpy(pvBuffer, &mpuiBytes[muiPosition], uiBytes);
-		muiPosition += uiBytes;
-		return iCount;
-	}
-	bool Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin) override
-	{
-		uint32	uiPosition;
+void CKernalBytesFile::Kill(void) {}
+bool CKernalBytesFile::Open(EFileMode eFileMode) { muiPosition = 0; return eFileMode == EFM_Read; }
+bool CKernalBytesFile::Close(void) { return true; }
+lsize CKernalBytesFile::Write(const void* pvBuffer, lsize iSize, lsize iCount) { return 0; }
+filePos CKernalBytesFile::Tell(void) { return muiPosition; }
+bool CKernalBytesFile::IsOpen(void) { return true; }
+filePos CKernalBytesFile::Size(void) { return muiSize; }
+bool CKernalBytesFile::Truncate(filePos iSize) { return false; }
+bool CKernalBytesFile::Flush(void) { return true; }
+bool CKernalBytesFile::Delete(void) { return false; }
+const char* CKernalBytesFile::GetFilename(void) const { return ""; }
 
-		uiPosition = (uint32)iOffset;
-		if (iSeekOrigin == EFSO_CURRENT)
-		{
-			uiPosition += muiPosition;
-		}
-		else if (iSeekOrigin == EFSO_END)
-		{
-			uiPosition += muiSize;
-		}
-		if (((int32)iOffset != iOffset) || (uiPosition > muiSize))
-		{
-			return false;
-		}
-		muiPosition = uiPosition;
-		return true;
+
+lsize CKernalBytesFile::Read(void* pvBuffer, lsize iSize, lsize iCount)
+{
+	uint32	uiBytes;
+
+	uiBytes = (uint32)iSize * (uint32)iCount;
+	if ((iSize == 0) || (uiBytes > muiSize - muiPosition))
+	{
+		return 0;
 	}
-	lsize		Write(const void* pvBuffer, lsize iSize, lsize iCount) override { return 0; }
-	filePos		Tell(void) override { return muiPosition; }
-	bool		IsOpen(void) override { return true; }
-	filePos		Size(void) override { return muiSize; }
-	bool		Truncate(filePos iSize) override { return false; }
-	bool		Flush(void) override { return true; }
-	bool		Delete(void) override { return false; }
-	const char*	GetFilename(void) const override { return ""; }
-};
+	memcpy(pvBuffer, &mpuiBytes[muiPosition], uiBytes);
+	muiPosition += uiBytes;
+	return iCount;
+}
+
+
+bool CKernalBytesFile::Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin)
+{
+	uint32	uiPosition;
+
+	uiPosition = (uint32)iOffset;
+	if (iSeekOrigin == EFSO_CURRENT)
+	{
+		uiPosition += muiPosition;
+	}
+	else if (iSeekOrigin == EFSO_END)
+	{
+		uiPosition += muiSize;
+	}
+	if (((int32)iOffset != iOffset) || (uiPosition > muiSize))
+	{
+		return false;
+	}
+	muiPosition = uiPosition;
+	return true;
+}
+
+
 
 
 //////////////////////////////////////////////////////////////////////////

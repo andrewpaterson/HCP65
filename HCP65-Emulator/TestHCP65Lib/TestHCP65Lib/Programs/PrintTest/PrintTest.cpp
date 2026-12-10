@@ -13,6 +13,8 @@
 //program ends with 5.
 //With argument 6 it lists the boards (KernalDeviceInfo), a line each: the processor and socket, the name, the units
 //and the driver file, as TestHCP65KernalFull reads them (Kernal/MultiprocessingPlan.txt C5: one list for the machine).
+//With argument 7 it lists them, then runs itself with argument 8 on MPU1 and on MPU2 (C1), one after the other, and
+//says what each start and wait gave: on a satellite, 8 reads its own size through MPU0 and ends with 8 if it found it.
 #include <stdio.h>
 #include <stdlib.h>
 #include "HCP65User.h"
@@ -20,6 +22,9 @@
 
 extern "C" void	__Break(void) noexcept;
 extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
+
+
+#define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
 
 
 static bool	gbQuickExit = false;
@@ -126,6 +131,37 @@ __attribute__((noinline)) int PrintProfileWork(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Argument 7's runs of print.exe 8 on MPU1 and MPU2: a line each, the
+// start's result, the program's ID (processor:ID), the wait's result and
+// the exit code.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintOnSatellites(void)
+{
+	uint16	uiProgram;
+	uint16	uiResult;
+	uint16	uiExitCode;
+	uint16	uiProcessor;
+
+	for (uiProcessor = 1; uiProcessor <= 2; uiProcessor++)
+	{
+		uiProgram = 0;
+		uiExitCode = 0;
+		uiResult = KernalStartProgram(PRINT_PATH, 8, KERNAL_START_ON(uiProcessor), &uiProgram);
+		printf("MPU%u start %u as %u:%u", (unsigned int)uiProcessor, (unsigned int)uiResult,
+			   (unsigned int)(uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT), (unsigned int)(uiProgram & 0xFF));
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			uiResult = KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+			printf(", wait %u, exit %u", (unsigned int)uiResult, (unsigned int)uiExitCode);
+		}
+		printf("\n");
+	}
+}
+
+
 int main(void)
 {
 	int		i;
@@ -155,7 +191,11 @@ int main(void)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
-	if (KernalGetArgument() == 6)
+	if (KernalGetArgument() == 8)
+	{
+		return (KernalFileSize(PRINT_PATH) != KERNAL_FILE_NOT_FOUND) ? 8 : 9;
+	}
+	if ((KernalGetArgument() == 6) || (KernalGetArgument() == 7))
 	{
 		SKernalDeviceInfo	sInfo;
 		uint16				uiIndex;
@@ -164,6 +204,10 @@ int main(void)
 		{
 			printf("Board %u:%u %s, %u units, %s\n", (unsigned int)(sInfo.uiSlot >> KERNAL_DEVICE_PROCESSOR_SHIFT), (unsigned int)(sInfo.uiSlot & KERNAL_DEVICE_SOCKET_MASK),
 				   sInfo.szName, (unsigned int)sInfo.uiNumUnits, sInfo.szDriverFile[0] ? sInfo.szDriverFile : "-");
+		}
+		if (KernalGetArgument() == 7)
+		{
+			PrintOnSatellites();
 		}
 		return 0;
 	}

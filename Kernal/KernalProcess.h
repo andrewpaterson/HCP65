@@ -61,6 +61,7 @@
 #define KERNAL_PROCESS_RUNNING			15		//A wait for a process that hadn't ended in time.
 #define KERNAL_PROCESS_NOT_CHILD		16		//A wait for a process that isn't the caller's child.
 #define KERNAL_PROCESS_NOT_FOREGROUND	17		//The caller hasn't the console's foreground to give.
+#define KERNAL_PROCESS_NO_PROCESSOR		18		//A start on a processor that isn't up, or didn't answer.
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).
@@ -97,7 +98,7 @@ extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
 
 uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
 bool	KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters);
-uint16	KernalLoadProcess(const char* szPath, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
+uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
 void	KernalSaveCallState(SKernalCallState* psState);
 void	KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess);
@@ -131,7 +132,9 @@ bool	KernalUserMapped(uint32 uiAddress, uint32* puiInBank);
 //For the file calls (KernalFiles.h): pcFile's next uiLength bytes into the running process's memory at uiAddress, and
 //the path the running process was run as.
 class CFatFile;
-uint16		KernalReadToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength);
+class CAbstractFile;
+uint16		KernalReadToUser(CAbstractFile* pcFile, uint32 uiAddress, uint32 uiLength);
+uint16		KernalReadFatToUser(CFatFile* pcFile, uint32 uiAddress, uint32 uiLength);
 const char*	KernalProcessPath(void);
 const char*	KernalProcessPathOf(uint8 uiProcess);
 
