@@ -140,7 +140,8 @@ void CHCP65DebugTarget::SetProgramAddress(uint32 uiAddress)
 // (CHCP65DebugPort::IsCopier) is stepped with all of the copier's, to the
 // kernel mode instruction after it.  A coprocessor's is stepped as the
 // class says; one held, stopped or with its clock stopped can't be.  False
-// if any processor stopped at a breakpoint.
+// if any processor stopped at a breakpoint or after a watched access (the
+// CPU's own, in physical memory, or a coprocessor's).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::Step(void)
@@ -161,7 +162,7 @@ bool CHCP65DebugTarget::Step(void)
 		for (i = 0; i < HCP65_DEBUG_COPROCESSOR_STEPS; i++)
 		{
 			mpcHCP65->Run(1);
-			if (pcBoard->TakeStepped() || mpcHCP65->IsStopped() || mpcHCP65->IsAtBreakpoint() || IsAtWatch() || FindHit(&uiHit))
+			if (pcBoard->TakeStepped() || mpcHCP65->IsStopped() || mpcHCP65->IsAtBreakpoint() || IsAtWatch() || mpcHCP65->GetMPU()->IsAtWatch() || FindHit(&uiHit))
 			{
 				break;
 			}
@@ -176,7 +177,7 @@ bool CHCP65DebugTarget::Step(void)
 			mpcHCP65->Run(1);
 		}
 	}
-	return !mpcHCP65->IsStopped() && !mpcHCP65->IsAtBreakpoint() && !IsAtWatch() && !FindHit(&uiHit);
+	return !mpcHCP65->IsStopped() && !mpcHCP65->IsAtBreakpoint() && !IsAtWatch() && !mpcHCP65->GetMPU()->IsAtWatch() && !FindHit(&uiHit);
 }
 
 
@@ -942,12 +943,16 @@ size CHCP65DebugTarget::GetSelectedProcessor(void) const		{ return muiChosen; }
 //////////////////////////////////////////////////////////////////////////
 //
 // After a run or a step: the CPU if it is at a breakpoint, otherwise the
-// first coprocessor that stopped at one, otherwise the chosen processor.
+// first coprocessor that stopped at one or after a watched access,
+// otherwise the CPU if it or another bus master made a watched access in
+// main memory (the host writing a coprocessor's memory through the
+// window), otherwise the chosen processor.
 //
 //////////////////////////////////////////////////////////////////////////
 size CHCP65DebugTarget::GetStoppedProcessor(void) const
 {
-	size	uiHit;
+	const SDataWatchHit*	psPhysical;
+	size					uiHit;
 
 	if (mpcHCP65->IsAtBreakpoint())
 	{
@@ -956,6 +961,11 @@ size CHCP65DebugTarget::GetStoppedProcessor(void) const
 	if (FindHit(&uiHit))
 	{
 		return uiHit;
+	}
+	psPhysical = mpcHCP65->GetPhysicalWatchHit();
+	if (mpcHCP65->GetMPU()->IsAtWatch() || (psPhysical && psPhysical->bHit))
+	{
+		return DEBUG_PROCESSOR_MAIN;
 	}
 	return muiChosen;
 }

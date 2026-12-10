@@ -1370,7 +1370,6 @@ public:
 			return false;
 		}
 		muiChosen = uiProcessor;
-		muiStopped = uiProcessor;
 		return true;
 	}
 
@@ -1566,7 +1565,8 @@ static void TestDebugServerProcessors(void)
 // One in the second's space stops the computer after the second's write,
 // as the second's stop; the main one's write to its own $2000 doesn't.
 // One in every space is the main one's, and a step of the second stops at
-// the main one's write.
+// the main one's write; a watch of the main one's that is no breakpoint's
+// is stepped past.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDebugServerProcessorWatches(void)
@@ -1578,6 +1578,7 @@ static void TestDebugServerProcessorWatches(void)
 	CDebugClient*				pcClient;
 	SDebugBreakpoint			sSecond;
 	SDebugBreakpoint			sMain;
+	size						uiReplies;
 	static uint8				auiMain[] = { 0xE8, 0x8E, 0x00, 0x20, 0x80, 0xFA };		//inx / stx $2000 / bra $1000
 	static uint8				auiSecond[] = { 0xC8, 0x8C, 0x00, 0x20, 0x80, 0xFA };	//iny / sty $2000 / bra $1000
 
@@ -1617,6 +1618,20 @@ static void TestDebugServerProcessorWatches(void)
 	TestDebugWaitForStop(psLink, DS_DataBreakpoint, 0x1004);
 	AssertInt(0, pcClient->GetStopProcessor());
 	AssertLongLongIntHex(3, pcClient->GetRegisterValue(DW65C816R_X) & 0xFF);
+
+	//A watch of the main one's that is no data breakpoint's (the target watching more widely) neither ends a step of
+	//the second nor makes it the main one's.
+	AssertTrue(pcClient->ChangeBreakpoint(DM_RemoveBreakpoint, &sMain));
+	uiReplies = pcClient->NumRegisterReplies();
+	AssertTrue(pcClient->ReadRegisters(0));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumRegisterReplies, uiReplies + 1));
+	AssertTrue(cTarget.macProcessors[0].GetSpaceWatches(0)->GetWrites()->Add(0x2000, true));
+	cTarget.WatchesChanged();
+	AssertTrue(pcClient->Step(4, 1));
+	TestDebugWaitForStop(psLink, DS_Step, 0x1001);
+	AssertInt(1, pcClient->GetStopProcessor());
+	AssertLongLongIntHex(4, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+	AssertLongLongIntHex(4, cTarget.macProcessors[0].GetRegisterValue(DW65C816R_X) & 0xFF);
 
 	TestDebugLinkKill(psLink, TDT_SharedMemory);
 	cTarget.Kill();

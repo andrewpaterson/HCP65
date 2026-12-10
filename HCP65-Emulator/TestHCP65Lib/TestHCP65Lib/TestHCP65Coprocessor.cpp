@@ -974,7 +974,8 @@ void TestHCP65CoprocessorDebug(void)
 // Data watches in a coprocessor's space (Kernal/CoprocessorDebugPlan.txt
 // D1-D2): its CFastW65C816's, a write it makes stopping the computer as
 // its stop, and stepping another processor; with none it runs without
-// being cut short.  Its address is watched in physical memory too, where
+// being cut short.  Stepping one stops at the CPU's own watched write, as
+// the CPU's stop.  Its address is watched in physical memory too, where
 // the board's window puts it, so the CPU writing it there stops it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1058,6 +1059,20 @@ void TestHCP65CoprocessorDataWatches(void)
 	AssertTrue(cHCP65.GetMPU()->NumCycles() - uiCycles >= 1000000);
 	AssertSize(0, cTarget.GetStoppedProcessor());
 	AssertFalse(cTarget.IsAtWatch());
+
+	//Stepping coprocessor 0 stops at the CPU's own watched write (in kernel mode's space), as the CPU's stop.
+	AssertTrue(cTarget.GetSpaceWatches(0)->GetWrites()->Add(0x501000, true));
+	cTarget.WatchesChanged();
+	AssertTrue(cTarget.SelectProcessor(1));
+	for (uiCycles = 0; (uiCycles < 100) && cTarget.Step(); uiCycles++)
+	{
+	}
+	AssertTrue(uiCycles < 100);
+	AssertSize(0, cTarget.GetStoppedProcessor());
+	AssertTrue(cHCP65.GetMPU()->IsAtWatch());
+	cTarget.GetSpaceWatches(0)->Clear();
+	cTarget.WatchesChanged();
+	AssertTrue(cTarget.SelectProcessor(0));
 
 	//Stopped, with their memory on the main bus: the CPU writing coprocessor 1's $1000 in the window is seen at its alias.
 	TestCoprocessorHalt(&cHCP65, 0x03);
