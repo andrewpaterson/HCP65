@@ -1,7 +1,5 @@
-Status: in progress 2026-12-10 — D1-D4 and P1-P5 built (coprocessor data breakpoints; protocol 14 counts several
-programs at once, a coprocessor's in its space; the IDE profiles each coprocessor program into its own project's
-file, the Profiler's box choosing between them)
-Next: the callgrind measures (D5: a run with no watches as before; P5: what counting a coprocessor costs)
+Status: finished 2026-12-10 — D1-D5 and P1-P5 built; written up in HCP65-IDE's Docs/ide/design/debugger.md (Data
+breakpoints, Profiling, with the callgrind measures) and the hardware, coprocessors, debugging and profiling pages
 
 Coprocessor data breakpoints and profiling - plan
 =================================================
@@ -109,3 +107,6 @@ P5  Tests: TestEmulatorDebugLib (two programs counted at once, their counts apar
 
 
 Order: D1-D5, committed as it goes, then P1-P5 (the protocol change and rebuilding both emulators with it).
+
+Finished 2026-12-10, kept as the record the code cites by step (P2, P3, D1-D4); don't add to it.  Its design is in
+debugger.md's Data breakpoints and Profiling sections.
