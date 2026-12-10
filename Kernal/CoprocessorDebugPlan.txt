@@ -1,5 +1,6 @@
-Status: in progress 2026-12-10 — D1-D2 built (the emulator watches a coprocessor's memory, and its window's alias)
-Next: D3
+Status: in progress 2026-12-10 — D1-D3 built (the emulator watches a coprocessor's memory and its window's alias;
+the server takes the breakpoints)
+Next: D4
 
 Coprocessor data breakpoints and profiling - plan
 =================================================

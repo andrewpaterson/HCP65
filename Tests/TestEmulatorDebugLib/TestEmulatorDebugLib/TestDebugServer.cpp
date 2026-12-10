@@ -1284,9 +1284,10 @@ static void TestDebugServerStepOtherProcess(void)
 // A computer with two flat W65C816s side by side, each with its own memory,
 // as a coprocessor board's are (DEBUG_CAN_PROCESSORS): "Main" in space 0
 // ("Main") and "Second" in space 1 ("Second").  Run runs them in step, an
-// instruction each, and stops at either's breakpoint; Step steps the
-// chosen one and the other alongside.  SetProgram tells of a program the
-// second was given.
+// instruction each, and stops at either's breakpoint or watched access;
+// Step steps the chosen one and the other alongside.  Each space watches
+// with its processor's watches.  SetProgram tells of a program the second
+// was given.
 //
 //////////////////////////////////////////////////////////////////////////
 class CTestTwoProcessorTarget : public CDebugTarget
@@ -1343,6 +1344,9 @@ public:
 	size			NumBreakpointSpaces(void) const override			{ return 2; }
 	const char*		GetBreakpointSpaceName(size uiSpace) override		{ return (uiSpace == 0) ? "Main" : "Second"; }
 	CBreakpoints*	GetSpaceBreakpoints(size uiSpace) override			{ return (uiSpace < 2) ? macProcessors[uiSpace].GetBreakpoints() : NULL; }
+	CDataWatches*	GetSpaceWatches(size uiSpace) override				{ return (uiSpace < 2) ? macProcessors[uiSpace].GetSpaceWatches(0) : NULL; }
+	void			WatchesChanged(void) override						{ macProcessors[0].WatchesChanged(); macProcessors[1].WatchesChanged(); }
+	const SDataWatchHit*	GetWatchHit(void) const override			{ return Chosen()->GetWatchHit(); }
 	bool			IsAtBreakpoint(void) const override					{ return Chosen()->IsAtBreakpoint(); }
 	bool			IsStopped(void) const override						{ return macProcessors[0].IsStopped(); }
 	void			Reset(void) override								{ macProcessors[0].Reset(); macProcessors[1].Reset(); }
@@ -1372,7 +1376,7 @@ public:
 
 	size GetStoppedProcessor(void) const override
 	{
-		return macProcessors[muiStopped].IsAtBreakpoint() ? muiStopped : muiChosen;
+		return (macProcessors[muiStopped].IsAtBreakpoint() || macProcessors[muiStopped].IsAtWatch()) ? muiStopped : muiChosen;
 	}
 
 	bool GetProgram(size uiProcessor, SDebugProcessorProgram* psDest) override
@@ -1422,7 +1426,7 @@ public:
 
 		uiOther = 1 - muiChosen;
 		muiStopped = muiChosen;
-		if (!macProcessors[uiOther].Step() && macProcessors[uiOther].IsAtBreakpoint())
+		if (!macProcessors[uiOther].Step() && (macProcessors[uiOther].IsAtBreakpoint() || macProcessors[uiOther].IsAtWatch()))
 		{
 			muiStopped = uiOther;
 			return false;
@@ -1445,9 +1449,8 @@ public:
 // A breakpoint in the second's space stops the whole computer there, as
 // the second's stop with its registers; the main one's are read apart.  A
 // breakpoint in every space isn't in the second's.  Steps, register writes
-// and disassembly go to the processor named; one there isn't is refused,
-// and so is a data breakpoint in the second's space.  A program given to
-// the second while running stops it (DS_Program).
+// and disassembly go to the processor named; one there isn't is refused.
+// A program given to the second while running stops it (DS_Program).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDebugServerProcessors(void)
@@ -1457,7 +1460,6 @@ static void TestDebugServerProcessors(void)
 	STestDebugLink				sLink;
 	STestDebugLink*				psLink;
 	CDebugClient*				pcClient;
-	SDebugBreakpoint			sData;
 	uint32						uiRequest;
 	size						uiErrors;
 	int							i;
@@ -1521,17 +1523,13 @@ static void TestDebugServerProcessors(void)
 	AssertLongLongIntHex(0x40, cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y) & 0xFF);
 	AssertLongLongIntHex(0, cTarget.macProcessors[0].GetRegisterValue(DW65C816R_Y) & 0xFF);
 
-	//No third processor, and no data breakpoint in the second's memory.
+	//No third processor.
 	uiErrors = pcClient->NumErrors();
 	uiRequest = pcClient->ReadRegisters(2);
 	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 1));
 	AssertInt(DM_ReadRegisters, pcClient->GetErrorType());
 	AssertInt(uiRequest, pcClient->GetErrorRequest());
 	AssertString("No such processor.", pcClient->GetError());
-	sData.Init(0x2000, true, 2, DEBUG_PROCESS_ANY, DBK_Write, 1);
-	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sData));
-	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 2));
-	AssertString("No data breakpoints in another processor's memory.", pcClient->GetError());
 
 	//Without the second's breakpoint it runs on: the one at $1002 in every space is the main one's only, where no
 	//instruction starts.  A program given to the second stops it.
@@ -1549,6 +1547,76 @@ static void TestDebugServerProcessors(void)
 	AssertInt(0, pcClient->GetStopProcessor());
 	AssertString("\\other.cop", pcClient->GetProgram(1));
 	AssertTrue(cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y) > 0x40);
+
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Data breakpoints in each processor's space on CTestTwoProcessorTarget
+// (Kernal/CoprocessorDebugPlan.txt D3), each processor writing $2000 of
+// its own memory:
+//
+//	Main	$1000	INX				Second	$1000	INY
+//			$1001	STX $2000				$1001	STY $2000
+//			$1004	BRA $1000				$1004	BRA $1000
+//
+// One in the second's space stops the computer after the second's write,
+// as the second's stop; the main one's write to its own $2000 doesn't.
+// One in every space is the main one's, and a step of the second stops at
+// the main one's write.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerProcessorWatches(void)
+{
+	CTestTwoProcessorTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	SDebugBreakpoint			sSecond;
+	SDebugBreakpoint			sMain;
+	static uint8				auiMain[] = { 0xE8, 0x8E, 0x00, 0x20, 0x80, 0xFA };		//inx / stx $2000 / bra $1000
+	static uint8				auiSecond[] = { 0xC8, 0x8C, 0x00, 0x20, 0x80, 0xFA };	//iny / sty $2000 / bra $1000
+
+	cTarget.Init(&cDecoder);
+	cTarget.macProcessors[0].PokeMemory(0x1000, auiMain, sizeof(auiMain));
+	cTarget.macProcessors[1].PokeMemory(0x1000, auiSecond, sizeof(auiSecond));
+	cTarget.macProcessors[0].SetProgramAddress(0x1000);
+	cTarget.macProcessors[1].SetProgramAddress(0x1000);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertTrue(pcClient->CanWatch());
+
+	//The second's write stops it, as the second's stop, its write the one before its BRA.
+	sSecond.Init(0x2000, true, 2, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sSecond));
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForStop(psLink, DS_DataBreakpoint, 0x1004);
+	AssertInt(1, pcClient->GetStopProcessor());
+	AssertIntHex(0x2000, pcClient->GetStopDataAddress());
+	AssertIntHex(0x2000, pcClient->GetStopDataBreakpoint());
+	AssertTrue(pcClient->IsStopDataWrite());
+	AssertLongLongIntHex(1, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+	AssertLongLongIntHex(1, cTarget.macProcessors[0].GetRegisterValue(DW65C816R_X) & 0xFF);
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForStop(psLink, DS_DataBreakpoint, 0x1004);
+	AssertInt(1, pcClient->GetStopProcessor());
+	AssertLongLongIntHex(2, pcClient->GetRegisterValue(DW65C816R_Y) & 0xFF);
+
+	//The main one's in every space: stepping the second stops at the main one's write, as the main one's stop.
+	AssertTrue(pcClient->ChangeBreakpoint(DM_RemoveBreakpoint, &sSecond));
+	sMain.Init(0x2000, true, DEBUG_SPACE_ANY, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sMain));
+	AssertTrue(pcClient->Step(5, 1));
+	TestDebugWaitForStop(psLink, DS_DataBreakpoint, 0x1004);
+	AssertInt(0, pcClient->GetStopProcessor());
+	AssertLongLongIntHex(3, pcClient->GetRegisterValue(DW65C816R_X) & 0xFF);
 
 	TestDebugLinkKill(psLink, TDT_SharedMemory);
 	cTarget.Kill();
@@ -1766,6 +1834,7 @@ void TestDebugServer(void)
 	TestDebugServerStepOtherProcess();
 	TestDebugServerProfile();
 	TestDebugServerProcessors();
+	TestDebugServerProcessorWatches();
 
 	TestStatistics();
 }
