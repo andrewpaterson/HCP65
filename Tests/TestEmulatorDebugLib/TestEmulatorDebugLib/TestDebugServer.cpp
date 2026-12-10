@@ -1476,7 +1476,8 @@ public:
 // the second's stop with its registers; the main one's are read apart.  A
 // breakpoint in every space isn't in the second's.  Steps, register writes
 // and disassembly go to the processor named; one there isn't is refused.
-// A program given to the second while running stops it (DS_Program).
+// A program given to the second while running stops it (DS_Program), and
+// is counted as the second's change, the same program given again too.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDebugServerProcessors(void)
@@ -1488,6 +1489,7 @@ static void TestDebugServerProcessors(void)
 	CDebugClient*				pcClient;
 	uint32						uiRequest;
 	size						uiErrors;
+	size						uiChanges;
 	int							i;
 	static uint8				auiMain[] = { 0xE8, 0x80, 0xFD };			//inx / bra $1000
 	static uint8				auiSecond[] = { 0xC8, 0xC8, 0x80, 0xFC };	//iny / iny / bra $1000
@@ -1568,11 +1570,25 @@ static void TestDebugServerProcessors(void)
 		pcClient->Poll(0);
 	}
 	AssertTrue(pcClient->IsRunning());
+	uiChanges = pcClient->NumProgramChanges(1);
+	AssertTrue(uiChanges > 0);
 	cTarget.SetProgram("\\other.cop");
 	TestDebugWaitForStop(psLink, DS_Program, cTarget.macProcessors[0].GetProgramAddress());
 	AssertInt(0, pcClient->GetStopProcessor());
 	AssertString("\\other.cop", pcClient->GetProgram(1));
+	AssertSize(uiChanges + 1, pcClient->NumProgramChanges(1));
+	AssertSize(0, pcClient->NumProgramChanges(0));
+	AssertSize(0, pcClient->NumProgramChanges(DEBUG_MAX_PROCESSORS));
 	AssertTrue(cTarget.macProcessors[1].GetRegisterValue(DW65C816R_Y) > 0x40);
+
+	//The same program given again is a change too, though its name is the same (CDebugClient::NumProgramChanges):
+	//the IDE ends a coprocessor's count by it.
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	cTarget.SetProgram("\\other.cop");
+	TestDebugWaitForStop(psLink, DS_Program, cTarget.macProcessors[0].GetProgramAddress());
+	AssertString("\\other.cop", pcClient->GetProgram(1));
+	AssertSize(uiChanges + 2, pcClient->NumProgramChanges(1));
 
 	TestDebugLinkKill(psLink, TDT_SharedMemory);
 	cTarget.Kill();
