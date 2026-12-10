@@ -1333,7 +1333,7 @@
           (number "3" (effects (font (size 1.27 1.27))))
         )
         (pin output inverted (at 25.4 -5.08 180) (length 5.08)
-          (name "~{Y}" (effects (font (size 1.27 1.27))))
+          (name "X2" (effects (font (size 1.27 1.27))))
           (number "4" (effects (font (size 1.27 1.27))))
         )
         (pin passive line (at 25.4 0 180) (length 5.08) hide

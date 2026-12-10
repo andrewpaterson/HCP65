@@ -91,7 +91,10 @@ Minor: names, fields and drawings (pin numbers right)
 - ST_Microelectronics:L7812ACD2T-TR (Mainboard Full, Mainboard Small, Power and Reset): pin 2 is named N.C.; on
   D2PAK the middle stub is GND, joined to the tab (pad 4 = GND, which is right).
 - ST_Microelectronics:LK112M60TR: output pin 4 named "5.0VOut" on a 6.0V part.
-- Nexperia:74LVC1GX04GW,125: pin 4 named ~{Y}; the datasheet calls it X2, the unbuffered crystal output.
+- Nexperia:74LVC1GX04GW,125: pin 4 was named ~{Y}; the datasheet calls it X2, the unbuffered crystal output.  Fixed
+  2026-12-10 (X2) in the library and in the copies of the six schematics that use it.  On Video Clock (IC5), W65C816
+  Clock Hold (IC47) and Graphics Signals (IC9) the pin's net has no label, so the schematic now names it
+  Net-(ICn-X2) where the board still has Net-(ICn-~{Y}): the same net, renamed at the next Update PCB from Schematic.
 - Texas_Instruments:SN74AHCT08PWRG4: pin 14 named "3V" on a 5V part.
 - Texas_Instruments:SN74ABT245BDBR: A0-A7/B0-B7 where the datasheet has A1-A8/B1-B8.
 - Texas_Instruments:SN74LVC543APWR: shortened control names (~{LEB} = LEBA, ~{OEA} = OEBA, ~{OEB} = OEAB, ~{LEA} =
