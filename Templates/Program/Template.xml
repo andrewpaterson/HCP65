@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What HCP65-IDE's File, New, Project makes of this folder (BuildLib's CProjectTemplate): a project named Mandel has
+     Mandel for Hello, mandel for hello and MANDEL for HELLO, in names and text. -->
+<ProjectTemplate Name="Program" Word="Hello" Open="Hello.hcp65workspace">
+  <Description>A program the HCP65's kernal runs: it prints a line and ends.  F5 debugs it on the emulator.</Description>
+</ProjectTemplate>

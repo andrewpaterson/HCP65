@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Card Image="Output\Hello.img" Base="..\..\..\HCP65-Emulator\HCP65Emulator\Input\SDCard.img">
+  <Program File="Output\$(Platform)\$(Configuration)\hello.exe" Path="\hello.exe"/>
+  <Program File="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS"/>
+  <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+</Card>

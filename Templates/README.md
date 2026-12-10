@@ -27,6 +27,11 @@ comments so the word is only ever the program's name.  `Open` is what is opened 
   `Boot`, `Kernal` and `Drivers/CoprocessorBoard` (Release) once first.  TestHCP65Lib's
   `TestHCP65KernalCoprocessorTemplate` builds both and runs them on the emulator.  The website's
   `hcp65/coprocessors.md` is how to write one.
+- `Program`: a program the kernal runs.  `Hello.hcp65workspace` opens `Hello`, which builds `hello.exe`: it prints a
+  line and ends with 0.  Its run configuration, `Hello`, debugs it on the emulator's default machine with F5, from a
+  card (`Hello.hcp65card`) made from the blank image with the kernal and `hello.exe` on it, which `STARTUP.TXT` runs:
+  build `Boot` and `Kernal` (Release) once first.  TestHCP65Lib's `TestHCP65KernalProgramTemplate` builds it and runs
+  it on the emulator.
 
 | Files | Are | From |
 |---|---|---|
