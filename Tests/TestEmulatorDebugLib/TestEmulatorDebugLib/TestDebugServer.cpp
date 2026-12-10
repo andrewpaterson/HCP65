@@ -1287,8 +1287,8 @@ static void TestDebugServerStepOtherProcess(void)
 // instruction each, and stops at either's breakpoint or watched access;
 // Step steps the chosen one and the other alongside.  Each space watches
 // with its processor's watches, and a program counted in a space is the
-// processor's there (protocol 14).  SetProgram tells of a program the
-// second was given.
+// processor's there (protocol 14; one ends alone since 15).  SetProgram
+// tells of a program the second was given.
 //
 //////////////////////////////////////////////////////////////////////////
 class CTestTwoProcessorTarget : public CDebugTarget
@@ -1845,6 +1845,108 @@ static void TestDebugServerProfileProcessors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Protocol 15's end of one program's count, as the IDE ends a
+// coprocessor's when it is given another program: the second processor's
+// program, under an ID past version 14's eight, ends alone, its counts
+// sent while the main one's goes on counting; ending it again is refused;
+// its ID given again counts afresh, the old counts gone from the client;
+// the end of all sends both.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerEndOneProfile(void)
+{
+	CTestTwoProcessorTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	CAsmProfileProgram			cMain;
+	CAsmProfileProgram			cSecond;
+	CAsmProfileCounts			cCounts;
+	size						uiErrors;
+	size						uiCounts;
+	uint64						ulliFirstCalls;
+	uint32						uiSecond;
+	int							i;
+	static uint8				auiLoop[] = { 0x20, 0x00, 0x11, 0x80, 0xFB };	//jsr $1100 / bra $1000
+	static uint8				auiLeaf[] = { 0xE8, 0x60 };						//inx / rts
+
+	cTarget.Init(&cDecoder);
+	for (i = 0; i < 2; i++)
+	{
+		cTarget.macProcessors[i].PokeMemory(0x1000, auiLoop, sizeof(auiLoop));
+		cTarget.macProcessors[i].PokeMemory(0x1100, auiLeaf, sizeof(auiLeaf));
+		cTarget.macProcessors[i].SetProgramAddress(0x1000);
+	}
+	TestDebugProfileTwoFunctions(&cMain, 0x1000, 0x1005, 0x1100, 0x1102);
+	TestDebugProfileTwoFunctions(&cSecond, 0x1000, 0x1005, 0x1100, 0x1102);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+
+	uiSecond = DEBUG_PROFILE_FIRST + 40;
+	AssertTrue(pcClient->Profile(&cMain, 1, DEBUG_PROCESS_ANY, DEBUG_PROFILE_FIRST));
+	AssertTrue(pcClient->Profile(&cSecond, 2, DEBUG_PROCESS_ANY, uiSecond));
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	psLink->cServer.Tick(TEST_DEBUG_BUDGET);
+	AssertTrue(pcClient->Pause());
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumStops, pcClient->NumStops() + 1));
+
+	//The second's count ends alone.
+	uiCounts = pcClient->NumProfileCounts();
+	AssertTrue(pcClient->EndProfile(uiSecond));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumProfileCounts, uiCounts + 1));
+	AssertTrue(pcClient->HasProfileCounts(uiSecond));
+	AssertFalse(pcClient->HasProfileCounts(DEBUG_PROFILE_FIRST));
+	AssertTrue(cTarget.mapcProfilers[0] != NULL);
+	AssertTrue(cTarget.mapcProfilers[1] == NULL);
+	cCounts.Init();
+	AssertTrue(pcClient->GetProfileCounts(&cCounts, uiSecond));
+	ulliFirstCalls = cCounts.masFunctions.Get(1)->ulliCalls;
+	AssertTrue(ulliFirstCalls > 10);
+	cCounts.Kill();
+	uiErrors = pcClient->NumErrors();
+	AssertTrue(pcClient->EndProfile(uiSecond));
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumErrors, uiErrors + 1));
+	AssertString("Not profiling that program.", pcClient->GetError());
+
+	//Its ID given again counts from here: the old counts are gone.
+	AssertTrue(pcClient->Profile(&cSecond, 2, DEBUG_PROCESS_ANY, uiSecond));
+	AssertFalse(pcClient->HasProfileCounts(uiSecond));
+	TestDebugSync(psLink);
+	AssertTrue(cTarget.mapcProfilers[1] != NULL);
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	psLink->cServer.Tick(TEST_DEBUG_BUDGET / 4);
+	AssertTrue(pcClient->Pause());
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumStops, pcClient->NumStops() + 1));
+	uiCounts = pcClient->NumProfileCounts();
+	AssertTrue(pcClient->EndProfile());
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumProfileCounts, uiCounts + 2));
+	AssertTrue(pcClient->HasProfileCounts(DEBUG_PROFILE_FIRST));
+	AssertTrue(pcClient->HasProfileCounts(uiSecond));
+	cCounts.Init();
+	AssertTrue(pcClient->GetProfileCounts(&cCounts, DEBUG_PROFILE_FIRST));
+	AssertTrue(cCounts.masFunctions.Get(1)->ulliCalls > ulliFirstCalls);
+	cCounts.Kill();
+	cCounts.Init();
+	AssertTrue(pcClient->GetProfileCounts(&cCounts, uiSecond));
+	AssertTrue(cCounts.masFunctions.Get(1)->ulliCalls > 0);
+	AssertTrue(cCounts.masFunctions.Get(1)->ulliCalls < ulliFirstCalls);
+	cCounts.Kill();
+
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+	cSecond.Kill();
+	cMain.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A profiled session on a W65C816: the program's functions and lines go
 // to the emulator in parts (more lines than one message carries), it is
 // counted as it runs to its stp, and the counts come back in parts when
@@ -2016,6 +2118,7 @@ void TestDebugServer(void)
 	TestDebugServerProcessors();
 	TestDebugServerProcessorWatches();
 	TestDebugServerProfileProcessors();
+	TestDebugServerEndOneProfile();
 
 	TestStatistics();
 }
