@@ -1,12 +1,12 @@
-# Sweep.py: the test sweep of HCP65's, HCP65-IDE's, LogiCim's and HCP65-Sculpt's solutions and suites, in the same
-# configurations as CommonLibraries' Tests/Sweep.py, whose code it runs; that one sweeps CommonLibraries' suites
-# (CommonLibraries' AssemblerLibPlan.txt Q21).  The same arguments:
+# Sweep.py: the whole test sweep, as one: CommonLibraries' suites and HCP65's, HCP65-IDE's, LogiCim's and
+# HCP65-Sculpt's solutions and suites, in the same configurations as CommonLibraries' Tests/Sweep.py, whose code it
+# runs; that one sweeps only CommonLibraries' suites, for a CommonLibraries checked out alone (CommonLibraries'
+# AssemblerLibPlan.txt Q21).  The same arguments:
 #
 #   python Sweep.py [-only <text>,...] [-configs Release|x64,...] [-skip <suite>,...] [-new] [-builds N] [-cores N]
 #
 # Its results are Output/SweepResults.txt here, and Output/Sweep.pause here pauses it.  Don't run it while
-# CommonLibraries' sweep runs: they build the same libraries in the same intermediate folders, and the *65 suites copy
-# CommonLibraries' suites' folders.
+# CommonLibraries' sweep runs: they build the same libraries in the same intermediate folders.
 import importlib.util, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,19 +17,20 @@ sSpec = importlib.util.spec_from_file_location("CommonSweep", COMMON_SWEEP)
 Sweep = importlib.util.module_from_spec(sSpec)
 sSpec.loader.exec_module(Sweep)
 
-PARALLEL = ["TestCppCompiler65Lib"]	#By exe: the suites run side by side in parts, by RunParallel.py.
-WEIGHTS = {"TestCppCompiler65Lib": 4, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestHCP65Lib": 2}	#By exe; 1 for the others.
+#By exe: the suites run side by side in parts, by RunParallel.py, as many processes as their weight.
+PARALLEL = ["TestCppCompiler65Lib", "TestHCP65Lib"]
+WEIGHTS = {"TestCppCompiler65Lib": 4, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestHCP65Lib": 8}	#By exe; 1 for the others.
 #Seconds the longest solutions' suites take (Release|x64), for the order until a sweep has kept its own.
-DEFAULT_SECONDS = {"HCP65Emulator.sln": 2400, "TestSupportLib65.sln": 385, "TestBaseLib65.sln": 190, "TestStandardLib65.sln": 165,
+DEFAULT_SECONDS = {"HCP65Emulator.sln": 600, "TestSupportLib65.sln": 1165, "TestBaseLib65.sln": 372, "TestStandardLib65.sln": 429,
 				   "TestCppCompiler65Lib.sln": 210}
 #The *65 suites copy their non-65 suite's directory (TestProject65CopyDirectory), so they don't run beside it.
 COPIES = {"TestBaseLib65": "TestBaseLib", "TestStandardLib65": "TestStandardLib", "TestSupportLib65": "TestSupportLib"}	#By exe.
 
 
 def Items():
-	#(solution, suites, configurations), as CommonLibraries' Sweep.py's Items.
+	#(solution, suites, configurations), as CommonLibraries' Sweep.py's Items: its items, then these.
 	Suite = Sweep.Suite
-	aItems = []
+	aItems = Sweep.Items()
 	#The *65 suites: Release|x64 only (2026-11-08), on both processors (2026-11-19).
 	for szTest in ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65"]:
 		sSuite = Suite("HCP65", szTest)

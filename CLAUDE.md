@@ -22,8 +22,9 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   TestStandardLib's and TestSupportLib's tests compiled for the 65C64 and W65C816), TestEmulatorDebugLib,
   TestBaseLibHCP65 (CommonLibraries' TestBaseLib as one HCP65 program, TESTBASE.EXE, from TestBaseLib's files where
   they are: a test file added to TestBaseLib is added to its project too).
-  `Sweep.py` is the Windows test sweep of HCP65's, HCP65-IDE's, LogiCim's and HCP65-Sculpt's solutions (CommonLibraries'
-  `Tests/Sweep.py`, whose code it runs, sweeps CommonLibraries'; never both at once); `CompilerProof.py` and
+  `Sweep.py` is the whole Windows test sweep, as one: CommonLibraries' suites and HCP65's, HCP65-IDE's, LogiCim's and
+  HCP65-Sculpt's solutions (CommonLibraries' `Tests/Sweep.py`, whose code it runs, sweeps only CommonLibraries', for a
+  CommonLibraries checked out alone; never both at once); `CompilerProof.py` and
   `CompilerMeasure.py` prove and measure the compiler on the 65 suites.
 - `HCP65-Emulator/` (the HCP65Emulator app, HCP65Lib, TestHCP65Lib), `X65C64-Emulator/`, `HCP65-Tester/`.
 - `Website/`: the documentation site (MkDocs Material).
