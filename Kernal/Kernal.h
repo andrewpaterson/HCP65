@@ -36,6 +36,7 @@
 #define KERNAL_STATE_NO_LATE			0x000C		//The kernal: OS2.SYS isn't on the card or isn't OS.SYS's (uiBootResult says which).
 #define KERNAL_STATE_KERNAL_STACK		0x000D		//A kernal stack grew past its room (KernalScheduler.h): uiBootResult is whose.
 #define KERNAL_STATE_FILE_STACK_SLEEP	0x000E		//A call slept on the file stack (KernalOnFileStack): uiBootResult is whose.
+#define KERNAL_STATE_SATELLITE			0x000F		//MPU1's or MPU2's kernal is up (KernalProcessors.h) and waiting for work.
 
 //uiBootResult in KERNAL_STATE_NO_OS and KERNAL_STATE_NO_LATE.
 #define KERNAL_OS_SUCCESS				0
@@ -43,6 +44,7 @@
 #define KERNAL_OS_BAD_SIZE				2
 #define KERNAL_OS_READ_FAILED			3
 #define KERNAL_OS_BAD_ENTRY				4			//Its first byte isn't a jml (KERNAL_OS_ADDRESS is its entry).
+#define KERNAL_OS_NO_BOOT_BLOCK			5			//A satellite's boot loader found no boot block in main memory (KernalProcessors.h).
 
 
 //What the boot loader and then the kernal found starting up, for tests and debuggers to read.  It is at
@@ -71,6 +73,7 @@ struct SKernalStatus
 	uint32	uiHeapPeak;			//The most of the kernal's heap (MPU RAM) used, once the start up program has exited.
 	uint32	uiMainHeapPeak;		//The most of its main memory heap used, then.
 	uint16	uiMainBanks;		//The banks of main memory the memory boards gave (KernalMemory.h).
+	uint16	uiProcessors;		//MPU0's: bit n set, MPUn is up (KernalProcessors.h); 1 on the Small Mainboard.
 };
 
 #define KERNAL_STATUS_ADDRESS			0x00C000	//KernalInterrupts.asm uses it too.

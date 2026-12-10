@@ -87,6 +87,31 @@ console uart
 run \TESTBASE\TESTBASE.EXE
 ```
 
+## On Mainboard Full
+
+Mainboard Full has three Processor Boards, MPU0, MPU1 and MPU2, with the same ROM.  Only MPU0
+starts at reset: its Processor Full Device (device 7) holds the others in reset.  MPU0 boots as
+above.  Once its kernel has mounted the card and loaded OS2.SYS, and before anything else uses
+main memory, it finds the Processor Full Device (it has no device ROM, so the kernel writes and
+reads back its register 1, which an empty slot can't), puts `OS.SYS` and `OS2.SYS` in main memory
+as the **boot block**, and releases MPU1 and MPU2 ([`KernalStartSatellites`]).
+
+The boot block is at the start of the first memory board's window that kernel mode reaches
+(`$400000` with a memory board in window 1): the banks the [maths tables](memory.md#main-memorys-banks)
+take later.  It is a header ([`SKernalBootBlock`]: a magic, the parts' bytes added up, and where
+each part goes) followed by the two files.  A released processor's boot loader sees from NMI
+State's D6 and D7 ([registers.md](registers.md)) that it isn't MPU0, so it brings up nothing: it
+looks for the boot block where the kernel can put it (windows 1, 2 and 3, then window 0's upper
+half), checks its magic and sum, copies the two parts to where they run and jumps to `$00FF00` as
+MPU0's boot loader does.
+
+Its kernel is a **satellite** ([`KernalSatellite`]): it finds its own sockets' boards and starts its
+NMI timer, but has no SD card or main memory of its own to set up.  It says it is up in the boot
+block, and its state is 15.  MPU0 waits up to two seconds for each, then holds one that didn't
+answer (a Processor Board that isn't fitted) in reset again, clears the block's magic and goes on;
+its status's `uiProcessors` has a bit for each processor that is up (1 on the Small Mainboard).
+What the satellites then do is `Kernal/MultiprocessingPlan.txt`'s part C.
+
 ## Memory while starting
 
 | MPU RAM | The boot loader running | The kernel running |
@@ -116,7 +141,11 @@ needn't know which stage is running.  Its state is one of:
 | 7 | The start up program couldn't be run |
 | 8 | The start up program ran and exited |
 | 9 | No memory board gave enough main memory |
-| 10 | The boot loader found no usable `OS.SYS`: the boot result says why (1 not found, 2 the wrong size, 3 not read, 4 no entry) |
+| 10 | The boot loader found no usable `OS.SYS`: the boot result says why (1 not found, 2 the wrong size, 3 not read, 4 no entry, 5 a satellite found no boot block) |
 | 11 | The boot loader has jumped to `OS.SYS` |
+| 12 | The kernel found no usable `OS2.SYS`: the boot result says why, as for 10 |
+| 13 | A kernel stack grew past its room |
+| 14 | A kernel call slept on the file stack |
+| 15 | A satellite's kernel (MPU1 or MPU2 on Mainboard Full) is up |
 
-States 3 to 6, 9 and 10 can come from either stage, and 7 and 8 only from the kernel.
+States 3 to 6, 9 and 10 can come from either stage, and 7, 8 and 12 to 15 only from the kernel.

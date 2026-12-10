@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done
-Next: Part C (C1-C2 first)
-Waiting on the user: a go for Part C (the last go was for B7b and B9)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot) and C1's roles
+Next: C3 (messages between the processors), then C4-C9
+Waiting on the user: Q22 and Q23 to read (the boot block's place, built as recommended; the satellites paused around MPU0's DMA, being built as recommended)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -270,17 +270,7 @@ B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and M
     TestHCP65MainboardFull.
 B7b The Board Configuration dialog changes its layout in place when another mainboard is chosen (Q21).  Planned
     2026-12-10.
-    Built 2026-12-10, as planned, with two additions: CDialog::Fit(int32) keeps a width (the dialog is shown wider
-    than its rows, Show(iWidth)), and the relayout is posted (CWindow::Post) from the Mainboard combo box's event,
-    as that combo box is one of the rows made again.  The dialog keeps its own choices for every processor's
-    sockets, breakouts and fitted flags (from the mainboard at first, then read from the rows before each
-    relayout), so going Full, Small, Full keeps MPU1's and MPU2's.  The picture shows while the chosen mainboard
-    has a model; the app makes one scene and the dialog switches it (CBoardSceneDraw::SetMainboard).  Tests:
-    TestDialogFit in TestWindowLib (grows, keeps its centre, shrinks after RemoveAllRows, keeps a width given).
-    Checked by hand in Xephyr: Small to Full in place, MPU1 ticked with a UART Board, to Small and back (kept), OK
-    (written, rebooted), and Cancel after a switch (nothing changed).  Not checked: Windows (the resize is
-    SetScreenRectangle's SetWindowPos, already used for moving windows) and a reparenting X window manager (Xephyr
-    has none; StaticGravity is for that).  What stops it today is the window's size, not the rows: a shown dialog already adds and
+    What stops it today is the window's size, not the rows: a shown dialog already adds and
     removes rows (the VIA breakouts), but its window is sized once, in CDialog::Show, and X11 is told a fixed
     dialog's minimum and maximum size are that size.  CommonLibraries (WindowLib, X11Lib, WinGdiLib, WinRefLib):
     1. CWindow::SetDialogSize(iWidth, iHeight): a shown dialog's window resized, kept centred where it was and on
@@ -305,6 +295,17 @@ B7b The Board Configuration dialog changes its layout in place when another main
        page and Q21 updated.  The dialog has no automated test today; WindowLib's tests cover 1-3.
     Cost: about a day; WindowLib changes are used by every app, so 1-3 go through TestWindowLib and the IDE's
     dialog checks.
+    Built 2026-12-10, as planned (1 is CWindow::ResizeDialog, through CNativeWindow's), with two additions: CDialog::Fit(int32) keeps a width (the dialog is shown wider
+    than its rows, Show(iWidth)), and the relayout is posted (CWindow::Post) from the Mainboard combo box's event,
+    as that combo box is one of the rows made again.  The dialog keeps its own choices for every processor's
+    sockets, breakouts and fitted flags (from the mainboard at first, then read from the rows before each
+    relayout), so going Full, Small, Full keeps MPU1's and MPU2's.  The picture shows while the chosen mainboard
+    has a model; the app makes one scene and the dialog switches it (CBoardSceneDraw::SetMainboard).  Tests:
+    TestDialogFit in TestWindowLib (grows, keeps its centre, shrinks after RemoveAllRows, keeps a width given).
+    Checked by hand in Xephyr: Small to Full in place, MPU1 ticked with a UART Board, to Small and back (kept), OK
+    (written, rebooted), and Cancel after a switch (nothing changed).  Not checked: Windows (the resize is
+    SetScreenRectangle's SetWindowPos, already used for moving windows) and a reparenting X window manager (Xephyr
+    has none; StaticGravity is for that).
 B8  The board is modelled as intended, its faults fixed (Q9).
     Built 2026-12-10.  H8's faults, each modelled fixed: MPU1 and MPU2 select main memory (B1: one main memory for
     the machine); main memory is reached in each processor's own slot (B1, B4: the processors never meet on it,
@@ -335,12 +336,30 @@ C1  One kernal, two roles (R2): every Processor Board has the same ROM, and the 
     OS.SYS runs as master on MPU0 and as satellite on MPU1 and MPU2, chosen from NMI State at start.  The master
     keeps the file system, the SD card and its own devices; a satellite runs its own scheduler, bank remapping and
     its own sockets' boards, and forwards the rest (Q1).
+    Built so far 2026-12-10, the roles: main asks NMI State which processor it is (KernalProcessorNumber,
+    KernalProcessors.h); on MPU1 or MPU2 it runs KernalSatellite, which finds its own sockets' boards and starts
+    its NMI timer, with no SD card or main memory to set up.  A satellite's scheduler, bank remapping, boards and
+    forwarding come with C3-C9.
 C2  Start up: MPU0 boots as now; once main memory is set up it puts OS.SYS and OS2.SYS in main memory with a boot block,
     and releases MPU1 and MPU2 through the Processor Full Device.  The boot ROM's code for a processor that isn't MPU0
     waits for the boot block, copies the kernal into its own MPU RAM and jumps to it.
     The boot block (Q14) is at a fixed place: the start of the memory board in window 3, the first window the kernal
     sets up.  MPU0 writes it, with a magic and a checksum, before releasing MPU1 and MPU2; a satellite's ROM opens
     that window and checks the magic and checksum before copying.
+    Built 2026-12-10 (KernalProcessors.h and .cpp, KernalBootBlock.cpp, which the boot loader shares; Boot.cpp's
+    BootFromMainMemory), with the block's place corrected (Q22): the tables' first bank, the start of the first
+    memory board's window, $400000 with one in window 1.  MPU0 probes the Processor Full Device (Q20), reads OS.SYS
+    and OS2.SYS from the card into the block after its header (SKernalBootBlock: magic, the parts' byte sum, and
+    each part's address, offset and size; the two fit in its four banks), releases MPU1 and MPU2 and waits up to 2
+    seconds for each to set its byte in the block; one that doesn't is held in reset again (C8), and the magic is
+    cleared.  A satellite's boot loader brings up nothing: it finds the block (windows 1, 2, 3, then window 0's upper
+    half), checks it, copies OS.SYS's banks and OS2.SYS where they run and jumps as MPU0's does.  The status:
+    state 15 (KERNAL_STATE_SATELLITE) on a satellite, uiProcessors on MPU0 (a bit a processor up, 1 on the Small
+    Mainboard), boot result 5 (KERNAL_OS_NO_BOOT_BLOCK).  Found while building: the 816 compiler's int is 16 bits,
+    so the device's address needs a 32 bit product (7 * $8000 was $8000, the main memory channel).  Test:
+    TestHCP65KernalFull, a kernal group of its own ("Full", Machines/Full.xml and FullTwo.xml): all three up and
+    MPU0's start up program run, and without MPU2's Processor Board MPU0 goes on with MPU1 and holds MPU2.  Docs:
+    boot.md's On Mainboard Full, design/kernal.md's On Mainboard Full.
 C3  Messages (my choice): a queue in main memory for each direction between each pair of processors, each with one
     writer and one reader and 8 bit indices, so no atomic instructions are needed (H7).  A message's arrival is an
     IRQ: MPU0 interrupts MPU1/MPU2 through the Processor Full Device, they interrupt MPU0 through their Processor Small
@@ -517,3 +536,22 @@ Q21 Changing the mainboard in the Board Configuration dialog (B7, decided while 
     open to the user.  Also chosen while building: Mainboard Full's sockets in two columns, so the dialog fits as
     high as the Small Mainboard's.
     Answered 2026-12-10: the dialog takes the new layout in place, without closing and reopening.  B7b, built.
+Q22 Where the boot block goes (C2, decided while building).  Q14's answer named window 3's memory board, from this
+    plan's wording, but the kernal gives memory boards window 1 first (window 3 goes to a Video Board), so window 3
+    is often not main memory at all.  Options: (a) the start of the first memory board's window kernel mode reaches,
+    the tables' first bank ($400000 with a board in window 1), which a satellite's boot loader finds by checking
+    windows 1, 2 and 3, then window 0's upper half, for the magic and sum (built, my recommendation: it is main
+    memory whenever there is any, needs no setting, and the tables don't fill it until the satellites are up);
+    (b) window 3's start only, as Q14 said (no satellite could boot on a machine with a Video Board); (c) a place
+    MPU0's kernal keeps for it elsewhere, such as the top bank (the main memory heap takes the top banks).  Built as
+    (a), on Claude's choice; open to the user.
+Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbiter on the main memory bus: while the
+    SD Card Board's DMA or a Blitter copy has it, any processor's access latches Contention (design/interrupts.md).
+    On the Small Mainboard the kernal keeps off main memory meanwhile; on Mainboard Full MPU1 and MPU2 run their
+    processes in main memory, so they must keep off it too.  Options: (a) MPU0 pauses them around each DMA: it marks
+    a pause for each in main memory and sends it an NMI; the satellite's NMI handler drops its request line, says it
+    is paused and spins in MPU RAM, counting its timer ticks, until MPU0's next NMI after the DMA (my recommendation:
+    no hardware change, and it costs the satellites about the DMA's own time, about 1,100 cycles a 512 byte block,
+    plus a round trip of a few microseconds); (b) a bus arbiter on the board, so a DMA waits for the processors'
+    slots (a hardware change; the emulator would model it); (c) no file or Blitter work while a satellite runs a
+    program (no use).  Building (a), on Claude's choice; open to the user.

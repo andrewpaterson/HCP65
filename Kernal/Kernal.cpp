@@ -12,6 +12,7 @@
 #include "KernalStartUp.h"
 #include "KernalConsole.h"
 #include "KernalScreen.h"
+#include "KernalProcessors.h"
 
 
 //Libc65's heap.
@@ -233,13 +234,20 @@ extern "C" void KernalLate(void)
 // OS.SYS's main: the boot loader jumped to it (Start.asm), in kernel mode,
 // native, with interrupts disabled, and the start up has initialised its
 // globals.  Starts the devices and the SD card again, then loads the late
-// code and goes on in it (KernalLate).
+// code, starts MPU1 and MPU2 on Mainboard Full and goes on in it
+// (KernalLate).  On MPU1 or MPU2 it is a satellite's kernal
+// (KernalProcessors.h): its boot loader put the late code in place.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
 {
 	uint16	uiResult;
 
+	if (KernalProcessorNumber() != 0)
+	{
+		KernalSatellite();
+		return 0;
+	}
 	if (!KernalStartUp())
 	{
 		return 1;
@@ -252,6 +260,7 @@ int main(void)
 		gsKernalStatus.uiState = KERNAL_STATE_NO_LATE;
 		return 1;
 	}
+	KernalStartSatellites();
 	KernalLate();
 	return 0;
 }

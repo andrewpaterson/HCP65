@@ -115,6 +115,9 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_PRINT_TEXT		"Total Failed: 0\nLine 1 of 3\nLine 2 of 3\nLine 3 of 3\nputs\nstderr\n"	//PrintTest.cpp's lines,
 #define TEST_HCP65_PRINT_LAST		"No newline at the end"												//then 150 letters.
 #define TEST_HCP65_PRINT_BREAK_TEXT	"Failing a check\nNot flushed yet"		//Its lines with argument 1.
+#define TEST_HCP65_PROGRAM_TEMPLATE		".." _FS_ ".." _FS_ ".." _FS_ "Templates" _FS_ "Program" _FS_ "Hello" _FS_ "Hello.vcxproj"	//TestHCP65KernalProgramTemplate's.
+#define TEST_HCP65_PROGRAM_TEMPLATE_PATH	"\\hello.exe"
+#define TEST_HCP65_PROGRAM_TEMPLATE_TEXT	"Hello from hello.exe.\n"	//Hello.cpp's line.
 #define TEST_HCP65_MULTI_CARD_IMAGE	TestKernalOutput("MultiCard.img")
 #define TEST_HCP65_MULTI_PROGRAM	"Programs" _FS_ "MultitaskTest" _FS_ "MultitaskTest.vcxproj"
 #define TEST_HCP65_MULTI_PATH		"\\multi.exe"
@@ -233,6 +236,9 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_LARGE_UART_SOCKET	4
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
 #define TEST_HCP65_MULTI_MACHINE	TEST_HCP65_MACHINES _FS_ "Multitask.xml"
+#define TEST_HCP65_FULL_MACHINE		TEST_HCP65_MACHINES _FS_ "Full.xml"		//Mainboard Full: MPU0, MPU1 and MPU2 fitted,
+#define TEST_HCP65_FULL_TWO_MACHINE	TEST_HCP65_MACHINES _FS_ "FullTwo.xml"	//and only MPU0 and MPU1.
+#define TEST_HCP65_FULL_UART_SOCKET	16			//MPU1's UART Board.
 #define TEST_HCP65_FILES_MACHINE	TEST_HCP65_MACHINES _FS_ "Files.xml"
 #define TEST_HCP65_LOW_MACHINE		TEST_HCP65_MACHINES _FS_ "LowBanks.xml"
 #define TEST_HCP65_LOW_BOARDS_MACHINE	TEST_HCP65_MACHINES _FS_ "LowBoards.xml"	//An Any Mainboard: these are its sockets.
@@ -284,6 +290,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_KERNAL_STATE_NO_OS				10
 #define TEST_KERNAL_STATE_OS_STARTED		11
 #define TEST_KERNAL_STATE_NO_LATE			12
+#define TEST_KERNAL_STATE_SATELLITE			15	//MPU1's or MPU2's kernal is up (Kernal/KernalProcessors.h).
+#define TEST_KERNAL_OS_NO_BOOT_BLOCK		5	//uiBootResult: a satellite's boot loader found no boot block.
 #define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
 #define TEST_KERNAL_PROCESS_NOT_FOUND		1
@@ -314,7 +322,7 @@ struct STestKernal
 
 
 //The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
-//order.  uiMainBanks, the last, is checked after a boot, so a member added to one and not the other is noticed.
+//order.  uiProcessors, the last, is checked after a boot, so a member added to one and not the other is noticed.
 struct STestKernalStatus
 {
 	uint16	uiState;
@@ -338,6 +346,7 @@ struct STestKernalStatus
 	uint32	uiHeapPeak;
 	uint32	uiMainHeapPeak;
 	uint16	uiMainBanks;
+	uint16	uiProcessors;
 };
 
 
@@ -548,6 +557,7 @@ void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);
+void TestHCP65KernalFull(STestKernal* psKernal);
 
 
 #endif // __TEST_HCP65_KERNAL_H__

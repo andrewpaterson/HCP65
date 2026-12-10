@@ -502,6 +502,7 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 	psStatus->uiHeapPeak = TestKernalRead32(&p);
 	psStatus->uiMainHeapPeak = TestKernalRead32(&p);
 	psStatus->uiMainBanks = TestKernalRead16(&p);
+	psStatus->uiProcessors = TestKernalRead16(&p);
 }
 
 
@@ -1460,6 +1461,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertTrue(sStatus.uiHeapPeak < TEST_KERNAL_MPU_HEAP_SIZE);
 	AssertTrue(sStatus.uiMainHeapPeak >= 512);
 	AssertInt(64, sStatus.uiMainBanks);
+	AssertInt(1, sStatus.uiProcessors);
 	if (getenv("TEST_HCP65_VERBOSE"))
 	{
 		printf("kernal heap peak %u bytes, main memory heap peak %u bytes\n", (unsigned int)sStatus.uiHeapPeak, (unsigned int)sStatus.uiMainHeapPeak);
@@ -3639,6 +3641,49 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// HCP65/Templates/Program, the program template New Project makes a
+// program of (HCP65-IDE's NewProjectPlan.txt step 3): Hello.vcxproj built
+// where it is, as \hello.exe, run as the start up program on the Print
+// test's machine (its card made again here, so the group runs alone): it
+// prints its line, which STARTUP.TXT's "console uart" sends to the UART
+// too, and ends with 0.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalProgramTemplate(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	FILE*				pfFile;
+	CChars				szText;
+	SDebugProcess		sBreak;
+	uint32				uiBreakAddress;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_PRINT_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_PROGRAM_TEMPLATE_PATH, TEST_HCP65_PROGRAM_TEMPLATE, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT))
+	{
+		AssertTrue(false);
+		return;
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		szText.Init();
+		TestKernalBootPrint(psKernal, TEST_HCP65_PROGRAM_TEMPLATE_PATH "\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(0, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString(TEST_HCP65_PROGRAM_TEMPLATE_TEXT, szText.Text());
+		szText.Kill();
+		fclose(pfFile);
+	}
+}
+
+
 //The HCP65's memory as a stack walk reads it, through its debugger's target: kernel mode's, or user mode's (the process
 //the processor board names).
 class CTestKernalStackMemory : public CAsm65StackMemory
@@ -4561,7 +4606,9 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Walk", TestHCP65KernalWalk },
 	{ "Large", TestHCP65KernalLarge },
 	{ "Print", TestHCP65KernalPrint },
+	{ "Program", TestHCP65KernalProgramTemplate },
 	{ "Multitask", TestHCP65KernalMultitask },
+	{ "Full", TestHCP65KernalFull },
 	{ "Files", TestHCP65KernalFiles },
 	{ "LowBanks", TestHCP65KernalLowBanks },
 	{ "LowBoards", TestHCP65KernalLowBoards },

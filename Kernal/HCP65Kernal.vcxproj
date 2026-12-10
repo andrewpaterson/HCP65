@@ -123,6 +123,8 @@
     <ClCompile Include="KernalExports.asm" />
     <ClCompile Include="KernalInterrupts.cpp" />
     <ClCompile Include="KernalInterrupts.asm" />
+    <ClCompile Include="KernalProcessors.cpp" />
+    <ClCompile Include="KernalBootBlock.cpp" />
     <ClCompile Include="..\Libraries\Assembler65Lib\Asm65Object.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -139,6 +141,7 @@
     <ClInclude Include="KernalKeyboard.h" />
     <ClInclude Include="KernalDebug.h" />
     <ClInclude Include="KernalInterrupts.h" />
+    <ClInclude Include="KernalProcessors.h" />
     <ClInclude Include="KernalMemory.h" />
     <ClInclude Include="KernalProcess.h" />
     <ClInclude Include="KernalScheduler.h" />

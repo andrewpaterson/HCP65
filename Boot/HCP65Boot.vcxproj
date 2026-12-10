@@ -106,6 +106,7 @@
     <ClCompile Include="..\Kernal\KernalSDCard.asm" />
     <ClCompile Include="..\Kernal\KernalInterrupts.cpp" />
     <ClCompile Include="..\Kernal\KernalInterrupts.asm" />
+    <ClCompile Include="..\Kernal\KernalBootBlock.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kernal\Kernal.h" />
@@ -113,6 +114,7 @@
     <ClInclude Include="..\Kernal\KernalDriver.h" />
     <ClInclude Include="..\Kernal\KernalInterrupts.h" />
     <ClInclude Include="..\Kernal\KernalMemory.h" />
+    <ClInclude Include="..\Kernal\KernalProcessors.h" />
     <ClInclude Include="..\Kernal\KernalSDCard.h" />
     <ClInclude Include="..\Kernal\KernalStartUp.h" />
     <None Include="..\Kernal\StartRuntime.inc" />

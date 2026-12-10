@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalFull's Mainboard Full: MPU0 has the SD Card Board, the UART Board and a Memory Board (window 1), MPU1 a UART Board of its own, and -->
+<!-- MPU2 nothing but its Processor Board.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/FullCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+	</Processor>
+	<Processor Index="2"/>
+</Mainboard>

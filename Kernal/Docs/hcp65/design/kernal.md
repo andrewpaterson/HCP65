@@ -86,6 +86,28 @@ The kernal's `main` then loads the other boards' drivers from the card, starts t
 peaks in the status for the tests.  The boot loader instead puts every board back in reset and stops the interrupts
 ([`KernalStopDrivers`], [`KernalStopInterrupts`]) before it copies OS.SYS's vectors over its own and jumps.
 
+### On Mainboard Full
+
+Every Processor Board has the same ROM and runs the same OS.SYS, so one kernal has two roles
+([`Kernal/KernalProcessors.h`], `Kernal/MultiprocessingPlan.txt` part C): MPU0 is the master, which has the
+SD card and the file system, and MPU1 and MPU2 are satellites.  `main` asks NMI State which processor it is on
+([`KernalProcessorNumber`]).  MPU0 starts the satellites once its card is mounted and its late code loaded
+([`KernalStartSatellites`]): it can't simply let them boot, as their boot loaders can't reach the card, so it
+puts OS.SYS and OS2.SYS in main memory as a boot block for them to copy ([Starting Up](../boot.md#on-mainboard-full)).
+Decisions:
+
+- The boot block is where the tables go later, the first memory board's first banks, at a place a satellite's
+  boot loader can find without being told (Q14, Q22).  Its four banks hold the largest OS.SYS and OS2.SYS
+  (258,560 bytes with its header).
+- MPU0 reads both files from the card again rather than copying its own MPU RAM: its data has changed since it
+  started.
+- A satellite says it is up by setting a byte in the boot block: nothing else is set up between the processors
+  yet.  MPU0 waits for both with a timeout, as the Processor Full Device can't say whether a Processor Board is
+  fitted (C8), and holds one that didn't answer in reset again, so a late one can't start from a block the tables
+  have since overwritten.
+- MPU0 finds the Processor Full Device by writing and reading back its register 1 (Q20): it has no device ROM.
+  Device 7 stays enabled on Mainboard Full, since putting it in reset would hold MPU1 and MPU2 again.
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

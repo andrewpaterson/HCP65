@@ -89,6 +89,7 @@
     <ClCompile Include="TestHCP65Kernal.cpp" />
     <ClCompile Include="TestHCP65KernalUART.cpp" />
     <ClCompile Include="TestHCP65KernalVIA.cpp" />
+    <ClCompile Include="TestHCP65KernalFull.cpp" />
     <ClCompile Include="TestHCP65KernalCoprocessor.cpp" />
     <ClCompile Include="TestHCP65KernalPS2.cpp" />
     <ClCompile Include="TestHCP65KernalVideo.cpp" />

@@ -39,6 +39,9 @@
     <ClCompile Include="..\Kernal\KernalInterrupts.asm">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kernal\KernalBootBlock.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kernal\Kernal.h">
@@ -51,6 +54,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalInterrupts.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kernal\KernalProcessors.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalMemory.h">

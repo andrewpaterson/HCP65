@@ -3,6 +3,7 @@
 #include "KernalInterrupts.h"
 #include "Kernal.h"
 #include "KernalStartUp.h"
+#include "KernalProcessors.h"
 
 
 //OS.SYS's first page: bank 0's stubs and vectors, copied to KERNAL_OS_ADDRESS last.
@@ -65,18 +66,79 @@ static uint16 BootReadOS(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite's boot (MPU1 or MPU2 on Mainboard Full): MPU0 has left
+// OS.SYS and OS2.SYS in main memory as the boot block
+// (KernalProcessors.h) and released it.  Copies OS.SYS's banks and
+// OS2.SYS to where they run and OS.SYS's first page into
+// gauiBootFirstPage, for main to put in place.  KERNAL_OS_SUCCESS, or
+// KERNAL_OS_NO_BOOT_BLOCK, or KERNAL_OS_BAD_SIZE if a part isn't where
+// it runs.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 BootFromMainMemory(void)
+{
+	SKernalBootBlock*	psBlock;
+	SKernalBootPart*	psOS;
+	SKernalBootPart*	psLate;
+	uint8*				puiBlock;
+
+	psBlock = KernalFindBootBlock(true);
+	if (!psBlock)
+	{
+		return KERNAL_OS_NO_BOOT_BLOCK;
+	}
+	psOS = &psBlock->asParts[0];
+	psLate = &psBlock->asParts[1];
+	if ((psOS->uiAddress != KERNAL_OS_ADDRESS) || (psOS->uiSize <= BOOT_FIRST_PAGE_SIZE) || (psOS->uiSize > KERNAL_OS_MAX_SIZE) ||
+		(psLate->uiAddress != KERNAL_LATE_START) || (psLate->uiSize > KERNAL_LATE_END - KERNAL_LATE_START))
+	{
+		return KERNAL_OS_BAD_SIZE;
+	}
+	puiBlock = (uint8*)psBlock;
+	memcpy(gauiBootFirstPage, &puiBlock[psOS->uiOffset], BOOT_FIRST_PAGE_SIZE);
+	if (gauiBootFirstPage[0] != BOOT_JML)
+	{
+		return KERNAL_OS_BAD_ENTRY;
+	}
+	memcpy32((void*)BOOT_OS_BANKS_ADDRESS, &puiBlock[psOS->uiOffset + BOOT_FIRST_PAGE_SIZE], psOS->uiSize - BOOT_FIRST_PAGE_SIZE);
+	memcpy32((void*)KERNAL_LATE_START, &puiBlock[psLate->uiOffset], psLate->uiSize);
+	return KERNAL_OS_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The boot loader's main, from the start up (BootStart.asm) in MPU RAM
 // banks 4 and 5: native, in kernel mode, with interrupts disabled.  Brings
 // up the devices and the SD card as the kernal does (KernalStartUp), reads
 // OS.SYS into MPU RAM and jumps to it with every board back in reset and
 // interrupts stopped.  Returns (to idle) if there is no card, volume or
-// OS, the status saying why.
+// OS, the status saying why.  A satellite (MPU1 or MPU2) brings up
+// nothing: it copies OS.SYS and OS2.SYS from MPU0's boot block
+// (BootFromMainMemory) and jumps.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
 {
 	uint16	uiResult;
 
+	if (KernalProcessorNumber() != 0)
+	{
+		memset(&gsKernalStatus, 0, sizeof(SKernalStatus));
+		gsKernalStatus.uiState = KERNAL_STATE_STARTING;
+		uiResult = BootFromMainMemory();
+		if (uiResult != KERNAL_OS_SUCCESS)
+		{
+			gsKernalStatus.uiBootResult = uiResult;
+			gsKernalStatus.uiState = KERNAL_STATE_NO_OS;
+			return 1;
+		}
+		KernalStopInterrupts();
+		gsKernalStatus.uiState = KERNAL_STATE_OS_STARTED;
+		memcpy((void*)KERNAL_OS_ADDRESS, gauiBootFirstPage, BOOT_FIRST_PAGE_SIZE);
+		((BootEntry)KERNAL_OS_ADDRESS)();
+		return 0;
+	}
 	if (!KernalStartUp())
 	{
 		return 1;
