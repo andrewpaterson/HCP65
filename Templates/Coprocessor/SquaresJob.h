@@ -4,9 +4,10 @@
 
 
 //The job block squares.cop (Squares.cpp) and its host (Host.cpp) share: it starts with SCoprocJobHeader, then the
-//job's inputs and results.  SQUARES_RUN squares the first uiCount of aiValues in place; any other command fails with
-//SQUARES_UNKNOWN.  Change SQUARES_VERSION when the struct changes, so a host never runs a program built against
-//another layout (CCoprocessor::Load checks it).
+//job's inputs and results.  SQUARES_RUN replaces each of the first uiCount of aiValues with its square; any other
+//command fails with SQUARES_UNKNOWN.  Change SQUARES_VERSION when the struct changes, so a host never runs a program
+//built against another layout (CCoprocessor::Load checks it).  SQUARES_ID is the program's four characters: give a
+//program of your own its own.
 #define SQUARES_ID			0x51535153	//"SQSQ".
 #define SQUARES_VERSION		1
 #define SQUARES_COUNT		64

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Card Image="Output\Host.img" Base="..\..\..\HCP65-Emulator\HCP65Emulator\Input\SDCard.img">
+  <Program File="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\..\..\Drivers\CoprocessorBoard\Output\HCP65C816\Release\COPROC.DRV" Path="\OS\Drivers\COPROC.DRV"/>
+  <Program File="Output\$(Platform)\$(Configuration)\host.exe" Path="\host.exe"/>
+  <Program File="..\Squares\Output\$(Platform)\$(Configuration)\squares.cop" Path="\squares.cop"/>
+</Card>

@@ -1,14 +1,34 @@
 # Templates
 
-Programs to start from: copy a folder, rename what is in it, and build it with HCP65-IDE or `hcp65build`.
+Programs to start from, each a folder HCP65-IDE's File, New, Project makes a project of (its `templates.md`, New
+Projects): it copies the folder, puts the project's name in place of the template's word in the names and the text,
+gives the projects new GUIDs and writes the paths that lead out of the folder (to HCP65's libraries, the kernal, Boot)
+again from where the project is made.  Each folder builds as it is, with HCP65-IDE or `hcp65build`.
 
-- `Coprocessor`: a coprocessor program and its host.  `Coprocessor.hcp65workspace` opens both solutions:
+A template is a folder with a `Template.xml` in it, which isn't copied:
+
+```xml
+<ProjectTemplate Name="Coprocessor program" Word="Squares" Open="Squares.hcp65workspace">
+  <Description>What New Project shows.</Description>
+  <Keep>text the word is left alone in</Keep>
+</ProjectTemplate>
+```
+
+The name replaces the word in three forms (`Mandel` for `Squares`, `mandel` for `squares`, `MANDEL` for `SQUARES`),
+only as a whole word or a whole part of a name (`SSquaresJob`, `squares.cop`, `SQUARES_ID`); write the template's
+comments so the word is only ever the program's name.  `Open` is what is opened after.
+
+- `Coprocessor`: a coprocessor program and its host.  `Squares.hcp65workspace` opens both solutions:
   `Squares` builds `squares.cop`, a program for a Coprocessor Board's processor, and `Host` builds `host.exe`, which
   loads it into a coprocessor, gives it a job and checks the result.  `SquaresJob.h` is the job block they share.
-  Host's project references Squares's, so building the workspace builds `squares.cop` first.  TestHCP65Lib's
+  Host's project references Squares's, so building the workspace builds `squares.cop` first.  Host's run
+  configuration, `Squares`, debugs both on the emulator's `Machines/Coprocessor.xml` with F5, from a card
+  (`Host.hcp65card`) made from the blank image with the kernal, `COPROC.DRV`, `host.exe` and `squares.cop` on it: build
+  `Boot`, `Kernal` and `Drivers/CoprocessorBoard` (Release) once first.  TestHCP65Lib's
   `TestHCP65KernalCoprocessorTemplate` builds both and runs them on the emulator.  The website's
   `hcp65/coprocessors.md` is how to write one.
 
 | Files | Are | From |
 |---|---|---|
-| `**/*.hcp65workspace` | Source | Written here: the workspace a copy is opened as. |
+| `**/*.hcp65workspace` | Source | Written here: the workspace a project made from the template is opened as. |
+| `*/Template.xml` | Source | Written here: what New Project makes of the folder. |

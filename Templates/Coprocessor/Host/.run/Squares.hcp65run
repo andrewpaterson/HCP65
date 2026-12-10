@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RunConfiguration Name="Squares" Configuration="Debug|HCP65C816" Arguments="--machine Machines/Coprocessor.xml" Card="Host.hcp65card">
+  <Load File="..\..\..\Boot\Output\HCP65C816\Release\Boot.rom" Address="0x0"/>
+  <StartUp Line="\host.exe"/>
+</RunConfiguration>

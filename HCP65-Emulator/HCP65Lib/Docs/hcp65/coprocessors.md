@@ -169,13 +169,14 @@ them; the link refuses a program that reaches them.
 ## Starting one
 
 `HCP65/Templates/Coprocessor` is a coprocessor program and its host to copy: open
-`Coprocessor.hcp65workspace` in the IDE, or build it with `hcp65build Coprocessor.hcp65workspace`.
+`Squares.hcp65workspace` in the IDE, or build it with `hcp65build Squares.hcp65workspace`.
 It is two solutions, because each solution builds one program: `Squares` builds `squares.cop` (the
 example above), and `Host` builds `host.exe`, which loads it.  `SquaresJob.h`, beside them, is the job
 block both include.  Host's project references Squares's project (a `<ProjectReference>`), so a
 workspace build builds `squares.cop` first ([Solutions](../ide/solutions.md)); put both on the card
-the host runs from.  Rename the files, the projects and the job block, and give the job block an ID
-of its own.
+the host runs from (Host's run configuration, `Squares`, has a card that does, and debugs both on the
+emulator's Coprocessor machine).  Rename the files, the projects and the job block, and give the job
+block an ID of its own.
 
 ## Debugging
 
