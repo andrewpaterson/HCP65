@@ -1,6 +1,5 @@
 Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA) and C4's file calls
-Next: C5 (boards, one list for the machine), then C6-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
-Waiting on the user: Q25 (calls to a board on another processor: a context that can sleep on each processor, needed before C5's board calls, C6 and C7); Q22, Q23 and Q24 to read (all built as recommended)
+Next: Q23's answer (pause only the satellites that reach the DMA board's socket; the emulator's Contention to match), then C5 (boards, one list for the machine), C6-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -585,6 +584,7 @@ Q22 Where the boot block goes (C2, decided while building).  Q14's answer named 
     (b) window 3's start only, as Q14 said (no satellite could boot on a machine with a Video Board); (c) a place
     MPU0's kernal keeps for it elsewhere, such as the top bank (the main memory heap takes the top banks).  Built as
     (a), on Claude's choice; open to the user.
+    Answered 2026-12-10: (a), as built.
 Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbiter on the main memory bus: while the
     SD Card Board's DMA or a Blitter copy has it, any processor's access latches Contention (design/interrupts.md).
     On the Small Mainboard the kernal keeps off main memory meanwhile; on Mainboard Full MPU1 and MPU2 run their
@@ -595,12 +595,20 @@ Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbit
     plus a round trip of a few microseconds); (b) a bus arbiter on the board, so a DMA waits for the processors'
     slots (a hardware change; the emulator would model it); (c) no file or Blitter work while a satellite runs a
     program (no use).  Built (a) 2026-12-10 with C3, on Claude's choice; open to the user.
+    Answered 2026-12-10, with a correction from the user: MPU1 and MPU2 run their programs in main memory, but in
+    their own memory windows, so a DMA clashes only with a processor that reaches the socket the DMA board is in
+    (one plugged into, say, MPU2's socket).  So: pause only the satellites that can reach the DMA board's socket, no
+    pause in the usual case; and the emulator's Mainboard Full latches Contention only for the processors that share
+    it (it latches it on all three now, which is why pausing both looked needed).  To build: the C3 pause rework.
 Q24 Where MPU0 runs a satellite's forwarded call (C4, decided while building).  Options: (a) wherever MPU0's scheduler
     waits or an interrupt or tick comes from user mode, on the file stack, saving the running process's call (built,
     my recommendation: no stack or context to add, and the file calls never sleep); (b) a kernal context of its own
     for each satellite in the scheduler, with a kernal stack each (needed for calls that sleep, C7; bank 0 has room
     for one more 3KB stack at most); (c) only in MPU0's idle loop (a busy MPU0 would starve the satellites).  Built as
     (a), on Claude's choice; (b) comes with C7 if the sleeping calls are forwarded.
+    Answered 2026-12-10: (a), as built.  The scheduling point is the processor board's timer NMI (the tick, which the
+    user calls the watchdog): served on a tick or IRQ from user mode and in the scheduler's wait; a tick in kernel
+    mode doesn't serve (kernel mode is never preempted).
 Q25 Calls to a board on another processor (C5-C7, asked before building).  A board's calls can sleep (a wait for a
     key, a read that waits for its device), so the processor that owns the board must run a forwarded board call in a
     context that can sleep, with a kernal stack of its own, and a satellite then needs its own scheduler and processes
@@ -614,4 +622,6 @@ Q25 Calls to a board on another processor (C5-C7, asked before building).  A boa
     on a key on another processor's board).  C5's first part needs none of this: each satellite loads its own boards'
     drivers through forwarded file reads and reports its boards, and MPU0 makes the one list; that will be built
     next unless the user says otherwise.
+    Answered 2026-12-10: (a), one forwarding context on each processor, with the spare stack, running the calls
+    forwarded to it one at a time.
 
