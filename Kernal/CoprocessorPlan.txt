@@ -369,7 +369,7 @@ processor can be shown, and the stop's space and processes are always the main p
 rank when it is chosen.  Found while building: the template's Debug configuration compiled as Release (no debug
 records; 8b127a7), and a line step took its ranges from the first table with code there, not the one the stop
 shows, which programs sharing addresses (a coprocessor's and its host's) got wrong.  Q22 (an idle coprocessor's
-steps) was answered after: grey them; not built yet.
+steps) was answered after: grey them, built.
 
 D6: TestEmulatorDebugLib (TestDebugServerProcessors, 1059/1059), the CoprocDebug kernal test (the Coprocessor kernal
 tests 2660/2660) and the IDE's debug-coprocessor check, as above.  TestHCP65Lib after part D: 4554/4554 (Release x64).
@@ -506,4 +506,5 @@ Q22 D5: stepping a coprocessor that isn't running (held in reset, stopped by STP
     the Processors window).  The emulator refuses the step (D2) and the computer doesn't move.  Recommended: the IDE
     greys Step Into, Step Over and Step Out while the chosen processor is idle, as IntelliJ IDEA greys them for a
     thread that isn't suspended.  The other way: they stay enabled and a step shows "Coprocessor n isn't running" in
-    the status bar.  Answered 2026-12-10: grey them (the recommendation).  Not built yet.
+    the status bar.  Answered 2026-12-10: grey them (the recommendation).  Built: HCP65-IDE's
+    CIDEDebugging::CanStep, idle being a coprocessor running no program (one loaded but not started yet isn't greyed).
