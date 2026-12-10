@@ -146,9 +146,46 @@ Boards, Clock Hold Standard.
      16MHz worst case, 34MHz typical.  Clocking the vertical counter at the
      end of the line (Last Pixel+1) would give it the whole of blanking.
    - Advance Pixel reaches the Memory board's counter half a clock after the
-     pattern changes (163, PI3B3251, 2G08: about 21ns worst case), so it is
-     too late at 65 and 74.25MHz and marginal at 40MHz; ~{Horizontal Blank}
-     changes on the very edge it is sampled on.
+     pattern changes: B1's IC6 (74LVC163) counts on the rising edge of
+     /Pixel CLK_0, and the Memory board's B22 (Counter 24bit, 74LVC161s)
+     takes Advance Pixel as its count enable on the rising edge of
+     ~{Pixel CLK}_3, the pixel clock's falling edge.  The path is the 163's CP
+     to Q (7.3ns), the PI3B3251's select to Y (4.5ns), the 2G08 (4.7ns) and
+     the 161's CEP set-up (5.0ns): 21.5ns worst case (3.0-3.6V, to 85C).
+     Typical (3.3V, 25C) the 163 is 3.8ns, the 2G08 2.1ns and the set-up
+     2.1ns, with the PI3B3251, which has no typical figure, about 10-12ns.
+     Two of the pattern's 12 steps are slower, where B1's two PI3B3251s change
+     over (Video Pixel Advance Faults.txt, fault 3): in place of the 4.5ns
+     select to Y, step 7 to 8 waits for IC5's enable through IC4 (2G04 4.1ns
+     and 3.5ns: 7.6ns), and step 15 to 4 for IC5's disable through it (4.1ns
+     and 5.5ns: 9.6ns), both muxes being on until then.  Those steps are
+     24.6ns and 26.6ns worst case.  Y's load is also the other mux's 64pF,
+     more than the 50pF the PI3B3251's times are given for.
+     The half clock is the oscillator's high time, less a little: Video
+     Clock's IC5 (74LVC1GX04) makes Pixel CLK at its Y and ~{Pixel CLK} at its
+     X2, which changes about 0.7ns before Y (typical), and a 25.175MHz
+     oscillator's duty cycle of 45 to 55% is 17.9 to 21.8ns high.  So the
+     time there is can be as little as about 17ns.
+     Half a clock is 19.9ns at 25.175MHz, 12.5ns at
+     40MHz and 7.7ns at 65MHz, so it is too late at 65 and 74.25MHz,
+     marginal at 40MHz, and by the worst case figures 1.6ns late at VGA's
+     25.175MHz too.  ~{Horizontal Blank} changes on the very edge it is
+     sampled on.
+
+     Effect: none while the pattern is all 1s, as Advance Pixel then only
+     changes at the ends of a line.  A pattern that repeats pixels (every
+     2nd for 320 across at 640x480) changes it at every clock, so where the
+     path is late the address counter counts on the step before's bit: the
+     picture is shifted, or pixels are shown the wrong number of times.
+
+     Fix: clock IC6 on ~{Pixel CLK}, the edge B22 counts on (B1 pin 4 to
+     /~{Pixel CLK}_0 in place of /Pixel CLK_0), so that Advance Pixel has a
+     whole clock (39.7ns at VGA, whatever the duty cycle); the path's least
+     delay (about 3ns) is more than the 161's 0.5ns hold.  The picture
+     doesn't move: ~{Horizontal Blank}, which starts and stops the counting,
+     already changes on that edge (B14 is clocked by /~{Pixel CLK}_0).  At 40MHz a whole clock is 25ns,
+     less than the changeover steps' worst case, so a repeating pattern there
+     needs the changeover fixed as well.
    - The horizontal comparators are sampled half a clock after H changes
      (about 19ns), so at 40MHz and above an event can come a clock late.
    With the DAC's 50MHz limit (Video DAC Faults.txt) the 65 and 74.25MHz
