@@ -1,6 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 (Board Configuration and board scene for Mainboard Full) and B8 (the faults modelled fixed; contention is Break 1)
-Next: B9 (the Mainboard Full tests), then Part C; B7b when the user says go
-Waiting on the user: a go for B7b (the dialog relaid out in place, Q21)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place) and B8 (the faults modelled fixed; contention is Break 1)
+Next: B9 (the Mainboard Full tests), then Part C
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -269,7 +268,18 @@ B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and M
     MPU2 taken out: each rebooted to the shell and wrote the description).  Tests: Fits and SetType in
     TestHCP65MainboardFull.
 B7b The Board Configuration dialog changes its layout in place when another mainboard is chosen (Q21).  Planned
-    2026-12-10, not built.  What stops it today is the window's size, not the rows: a shown dialog already adds and
+    2026-12-10.
+    Built 2026-12-10, as planned, with two additions: CDialog::Fit(int32) keeps a width (the dialog is shown wider
+    than its rows, Show(iWidth)), and the relayout is posted (CWindow::Post) from the Mainboard combo box's event,
+    as that combo box is one of the rows made again.  The dialog keeps its own choices for every processor's
+    sockets, breakouts and fitted flags (from the mainboard at first, then read from the rows before each
+    relayout), so going Full, Small, Full keeps MPU1's and MPU2's.  The picture shows while the chosen mainboard
+    has a model; the app makes one scene and the dialog switches it (CBoardSceneDraw::SetMainboard).  Tests:
+    TestDialogFit in TestWindowLib (grows, keeps its centre, shrinks after RemoveAllRows, keeps a width given).
+    Checked by hand in Xephyr: Small to Full in place, MPU1 ticked with a UART Board, to Small and back (kept), OK
+    (written, rebooted), and Cancel after a switch (nothing changed).  Not checked: Windows (the resize is
+    SetScreenRectangle's SetWindowPos, already used for moving windows) and a reparenting X window manager (Xephyr
+    has none; StaticGravity is for that).  What stops it today is the window's size, not the rows: a shown dialog already adds and
     removes rows (the VIA breakouts), but its window is sized once, in CDialog::Show, and X11 is told a fixed
     dialog's minimum and maximum size are that size.  CommonLibraries (WindowLib, X11Lib, WinGdiLib, WinRefLib):
     1. CWindow::SetDialogSize(iWidth, iHeight): a shown dialog's window resized, kept centred where it was and on
@@ -496,5 +506,4 @@ Q21 Changing the mainboard in the Board Configuration dialog (B7, decided while 
     (c) the mainboard chosen only in the machine description, not the dialog.  Built as (a), on Claude's choice;
     open to the user.  Also chosen while building: Mainboard Full's sockets in two columns, so the dialog fits as
     high as the Small Mainboard's.
-    Answered 2026-12-10: the dialog takes the new layout in place, without closing and reopening.  B7b, planned;
-    waiting for the user's go.
+    Answered 2026-12-10: the dialog takes the new layout in place, without closing and reopening.  B7b, built.

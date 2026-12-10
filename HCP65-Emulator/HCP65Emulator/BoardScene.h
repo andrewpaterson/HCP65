@@ -153,6 +153,7 @@ public:
 	bool		IsLoading(void);
 	void		StopLoading(void);
 	void		SetBoards(const char** aszTypes, const bool* abFitted = NULL, const bool* abStacks = NULL);
+	void		SetMainboard(EHCP65Mainboard eMainboard);
 	EHCP65Mainboard	GetMainboard(void);
 	int			GetHeight(void);
 	static int	GetHeight(EHCP65Mainboard eMainboard);
@@ -163,6 +164,8 @@ public:
 protected:
 	bool		Render(void);
 	void		InitScene(void);
+	void		SetMainboardType(EHCP65Mainboard eMainboard);
+	void		MakeMainboard(void);
 	void		StartLoad(int iModel);
 	bool		StartLoaders(void);
 	bool		TakeLoaded(void);

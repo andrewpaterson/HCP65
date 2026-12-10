@@ -229,20 +229,7 @@ void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard)
 	int		i;
 
 	PreInit();
-	meMainboard = eMainboard;
-	if (eMainboard == HMB_Full)
-	{
-		miMainboardModel = BOARD_SCENE_MAINBOARD_FULL;
-		mpsSockets = gasBoardSceneFullSockets;
-		miSockets = BOARD_SCENE_NUM_SOCKETS;
-	}
-	else
-	{
-		miMainboardModel = BOARD_SCENE_MAINBOARD;
-		mpsSockets = gasBoardSceneSmallSockets;
-		miSockets = BOARD_SCENE_SMALL_SOCKETS;
-	}
-	miHeight = GetHeight(eMainboard);
+	SetMainboardType(eMainboard);
 
 	CCanvasDraw::Init();
 	mpCelDraw = OMalloc<CImageCanvasDraw>(Ptr<CImageCel>(), false);
@@ -276,18 +263,69 @@ void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The mainboard and its sockets, which stay, and a camera.  Nothing is in
-// the scene until SetBoards puts the mainboard there.
+// Which mainboard: its model, its sockets and the picture's height.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::InitScene(void)
+void CBoardSceneDraw::SetMainboardType(EHCP65Mainboard eMainboard)
+{
+	meMainboard = eMainboard;
+	if (eMainboard == HMB_Full)
+	{
+		miMainboardModel = BOARD_SCENE_MAINBOARD_FULL;
+		mpsSockets = gasBoardSceneFullSockets;
+		miSockets = BOARD_SCENE_NUM_SOCKETS;
+	}
+	else
+	{
+		miMainboardModel = BOARD_SCENE_MAINBOARD;
+		mpsSockets = gasBoardSceneSmallSockets;
+		miSockets = BOARD_SCENE_SMALL_SOCKETS;
+	}
+	miHeight = GetHeight(eMainboard);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another mainboard, with nothing in its sockets until SetBoards (or Load)
+// puts boards there.  The models already read stay, so a board shown on
+// both comes straight back; the mainboard's model is read when Load next
+// wants it.  The picture is made again at the new mainboard's height
+// (GetHeight) and the camera fitted to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardSceneDraw::SetMainboard(EHCP65Mainboard eMainboard)
+{
+	if (eMainboard == meMainboard)
+	{
+		return;
+	}
+	SetMainboardType(eMainboard);
+	mpScene->mapInstances.RemoveAll();
+	MakeMainboard();
+	mpScene->UpdateConnections();
+	if (mcTarget.mpiDepths != NULL)
+	{
+		mcTarget.Kill();
+		mcTarget.mpiDepths = NULL;
+	}
+	mpImage = NULL;
+	mbFitted = false;
+	mbDirty = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mainboard's instance: its own connection and one for each socket,
+// at the middle of the floor of its slot.  Nothing stands in them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardSceneDraw::MakeMainboard(void)
 {
 	Ptr<CConnection>	pBoard;
 	Ptr<CConnection>	pSocket;
-	Ptr<CCamera>		pCamera;
 	size				uiSocket;
-
-	mpScene = OMalloc<CScene>();
 
 	mpMainboard = OMalloc<CInstance>();
 	mpMainboard->mszName.Set(gasBoardSceneModels[miMainboardModel].szSaved);
@@ -307,6 +345,22 @@ void CBoardSceneDraw::InitScene(void)
 		mpMainboard->mapConnections.Add(pSocket);
 	}
 	mbMainboardShown = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mainboard and its sockets, which stay until SetMainboard, and a
+// camera.  Nothing is in the scene until SetBoards puts the mainboard
+// there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardSceneDraw::InitScene(void)
+{
+	Ptr<CCamera>		pCamera;
+
+	mpScene = OMalloc<CScene>();
+	MakeMainboard();
 
 	pCamera = OMalloc<CCamera>();
 	pCamera->meCameraType = CAT_Perspective;

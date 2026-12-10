@@ -22,11 +22,11 @@
 //Empty, starting at the board there now, under a turning picture of the mainboard with what's chosen in its sockets, if
 //it has one.  It only asks: GetTypes is what was chosen, for each processor's CHCP65Mainboard::ChangeBoards.
 //
-//The dialog is laid out for one mainboard, eMainboard, which may not be the one the machine has yet.  Choosing another
-//in the Mainboard combo box closes it (IsMainboardChanged, GetChosenMainboard), for the emulator to show it again laid
-//out for that one, nothing changed meanwhile; a socket starts at the board in the same processor's socket now, if the
-//mainboard has it.  On Mainboard Full each processor's sockets follow its own divider, and MPU1's and MPU2's a check box
-//for whether the processor is fitted (GetFitted).
+//It starts laid out for the machine's mainboard.  Choosing another in the Mainboard combo box lays the dialog out again
+//for that one, where it is (CDialog::Fit), the choices so far kept for each processor's sockets (a socket the other
+//mainboard hasn't got keeps its choice for when it's chosen again); GetMainboard is the one chosen.  On Mainboard Full
+//each processor's sockets follow its own divider, and MPU1's and MPU2's a check box for whether the processor is fitted
+//(GetFitted).
 //
 //While a socket's combo box has the VIA Board, a check box for each of its VIA Breakouts is beside it (AB/CD is breakout
 //0), starting at the breakouts of the VIA Board in the socket now, or all four.  At least one stays ticked: unticking
@@ -49,6 +49,9 @@ protected:
 	Ptr<CDialog>			mpDialog;
 	Ptr<CForm>				mpRows;			//The middle column: the picture, the mainboard, then (but on Mainboard Full) a socket's label and combo box a row, its VIA Breakouts the row's right part.
 	Ptr<CForm>				mapProcessorRows[2];	//Mainboard Full's two columns of sockets under mpRows: MPU0's, then MPU1's and MPU2's.
+	Ptr<CGridContainer>		mpColumns;		//The side spaces, mpRows, and mpProcessors under it while Mainboard Full is chosen.
+	Ptr<CGridContainer>		mpProcessors;	//mapProcessorRows side by side.
+	bool					mbProcessorsShown;
 	Ptr<CForm>				mpSocketRows;	//The form AddProcessor and AddSocket add to.
 	CArray<CForm>			maComboForms;	//Each combo box's form.
 	CArray<CComboBox>		maCombos;		//One for each of the mainboard's sockets, in the order of the rows.
@@ -56,8 +59,12 @@ protected:
 	CArrayInt				maiComboProcessors;	//And its processor.
 	Ptr<CComboBox>			mpMainboardCombo;
 	Ptr<CCheckBox>			mapFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//MPU1's and MPU2's on Mainboard Full, else NULL.
-	EHCP65Mainboard			meMainboard;		//The mainboard laid out.
-	EHCP65Mainboard			meChosenMainboard;	//The one chosen in the Mainboard combo box.
+	EHCP65Mainboard			meMainboard;		//The mainboard chosen and laid out.
+	const char*				maszChosen[BOARD_SCENE_NUM_TYPES];	//Each processor's sockets' boards as last chosen (CHCP65Mainboard's names), NULL for empty.
+	uint8					mauiBreakouts[BOARD_SCENE_NUM_TYPES];	//And their VIA Breakouts.
+	bool					mabFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//And whether MPU1 and MPU2 are fitted.
+	int32					miWidth;		//What the dialog was shown at, kept when it is laid out again.
+	bool					mbSceneShown;	//The chosen mainboard has a model, and mpScene shows it.
 	CArrayInt				maiComboRows;		//Each combo box's row of mpRows (CForm::AddRow's).
 	CArray<CGridContainer>	maBreakouts;		//Each combo box's breakouts' check boxes, in column 2 of its row while it has the VIA Board.
 	CArrayInt				maiBreakoutsShown;	//Each combo box's breakouts are in mpRows.
@@ -68,7 +75,7 @@ protected:
 	int64					miStartTime;	//When the mainboard started turning, -1 before it has.
 
 public:
-	void		Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene, EHCP65Mainboard eMainboard);
+	void		Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene);
 	void		Class(void) override;
 	void		Free(void) override;
 
@@ -79,8 +86,7 @@ public:
 	void		GetTypes(const char** aszTypes);
 	void		GetFitted(bool* abFitted);
 	uint8		GetBreakouts(int iProcessor, int iSocket);
-	bool		IsMainboardChanged(void);
-	EHCP65Mainboard	GetChosenMainboard(void);
+	EHCP65Mainboard	GetMainboard(void);
 
 	void		TickScene(void);
 
@@ -89,6 +95,14 @@ protected:
 	void		AddProcessor(int iProcessor);
 	void		AddSocket(int iProcessor, int iSocket);
 	void		MainboardChosen(void);
+	void		MainboardChanged(void);
+	EHCP65Mainboard	ChosenMainboard(void);
+	void		InitChoices(void);
+	void		KeepChoices(void);
+	void		RemoveRows(void);
+	void		RemoveEvents(void);
+	void		LayOut(void);
+	static const char*	KnownType(const char* szType);
 	void		AddSideSpace(Ptr<CGridContainer> pGrid, int iColumn);
 	void		AddBreakouts(int iProcessor, int iSocket);
 	void		ShowBreakouts(void);

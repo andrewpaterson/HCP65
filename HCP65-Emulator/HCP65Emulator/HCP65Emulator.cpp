@@ -593,34 +593,18 @@ void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 	uint8			auiBreakouts[BOARD_SCENE_NUM_TYPES];
 	bool			abFitted[HCP65_MAINBOARD_MAX_PROCESSORS];
 	EHCP65Mainboard	eMainboard;
-	bool			bOK;
 	int				i;
 
-	//Another mainboard chosen closes the dialog, to be shown again laid out for it.
+	//The scene switches between the mainboards that have models (CBoardSceneDraw::SetMainboard), so one is kept.
 	eMainboard = mcMainboard.GetType();
-	for (;;)
+	if (mpBoardScene.IsNull() && (CBoardSceneDraw::HasMainboardModel(HMB_Small) || CBoardSceneDraw::HasMainboardModel(HMB_Full)))
 	{
-		//The Small Mainboard and Mainboard Full have models; the scene is one mainboard's.
-		if (mpBoardScene.IsNotNull() && (mpBoardScene->GetMainboard() != eMainboard))
-		{
-			mpBoardScene->StopLoading();
-			mpBoardScene = NULL;
-		}
-		if (mpBoardScene.IsNull() && CBoardSceneDraw::HasMainboardModel(eMainboard))
-		{
-			mpBoardScene = OMalloc<CBoardSceneDraw>(mpTheme, eMainboard);
-		}
-		mpBoardDialog = OMalloc<CBoardConfigurationDialog>(mpWindow, &msDialogLook, &mcMainboard, mpBoardScene, eMainboard);
-		bOK = mpBoardDialog->Show();
-		if (!mpBoardDialog->IsMainboardChanged())
-		{
-			break;
-		}
-		eMainboard = mpBoardDialog->GetChosenMainboard();
-		mpBoardDialog = NULL;
+		mpBoardScene = OMalloc<CBoardSceneDraw>(mpTheme, CBoardSceneDraw::HasMainboardModel(eMainboard) ? eMainboard : HMB_Small);
 	}
-	if (bOK)
+	mpBoardDialog = OMalloc<CBoardConfigurationDialog>(mpWindow, &msDialogLook, &mcMainboard, mpBoardScene);
+	if (mpBoardDialog->Show())
 	{
+		eMainboard = mpBoardDialog->GetMainboard();
 		mpBoardDialog->GetTypes(aszTypes);
 		mpBoardDialog->GetFitted(abFitted);
 		for (i = 0; i < BOARD_SCENE_NUM_TYPES; i++)

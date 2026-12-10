@@ -92,7 +92,7 @@ protected:
 	Ptr<CWindowTheme>		mpTheme;
 	SDialogLook				msDialogLook;
 	Ptr<CBoardConfigurationDialog>	mpBoardDialog;	//While it's shown.
-	Ptr<CBoardSceneDraw>	mpBoardScene;	//Made when the dialog is first shown and kept, as it holds the models, for one mainboard.  NULL if there's no model.
+	Ptr<CBoardSceneDraw>	mpBoardScene;	//Made when the dialog is first shown and kept, as it holds the models; the dialog switches its mainboard.  NULL if no mainboard has a model.
 	CChars					mszMachine;		//The mainboard description the boards were read from.
 	CChars					mszKeepCard;	//--keep-card's file, or empty.
 	Ptr<CInput>				mpInput;
