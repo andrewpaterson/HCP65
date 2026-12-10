@@ -4,7 +4,7 @@
 
 
 #if (HCP65_DEBUG_NAME_SIZE != DEBUG_PROCESS_NAME_SIZE) || (HCP65_DEBUG_NAME_SIZE != DEBUG_MODULE_NAME_SIZE)
-#error A debug message's name is copied whole into a process's and a driver's.
+#error The names in debug messages are copied whole into the names of processes and drivers.
 #endif
 
 
