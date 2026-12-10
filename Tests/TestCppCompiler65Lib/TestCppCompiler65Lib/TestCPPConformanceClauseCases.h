@@ -22004,6 +22004,42 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 7: a loop whose test toggles a local from a constant (its first test known), not threaded round the value the loop takes back
+	{
+		"Diff07ToggledLoop", 7,
+		"int g;\n"
+		"int F() { int n = 0; while (n ^= 3) g++; return g; }\n"
+		"int G() { int n = 0; lbl: if (n ^= 3) { g++; goto lbl; } return g; }\n"
+		"int H(int m) { int n = m; while (n ^= 3) g++; return g; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	if (F() == 1) r += 1;\n"
+		"	if (G() == 2) r += 2;\n"
+		"	if (H(0) == 3 && H(3) == 3) r += 4;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 8: a static function called before an endless loop whose toggle was threaded round, written and linked
+	{
+		"Diff08StaticCallBeforeLoop", 1,
+		"#include <stdint.h>\n"
+		"int32_t g_7, g_x;\n"
+		"int64_t g_120;\n"
+		"int16_t g_276;\n"
+		"int16_t Mod(int16_t si1, int16_t si2) { return 0; }\n"
+		"static uint16_t Mul(uint16_t ui1, uint16_t ui2) { return 0; }\n"
+		"uint32_t F(int32_t p_30)\n"
+		"{\n"
+		"	Mul(0, 0);\n"
+		"	int32_t l_345 = 2;\n"
+		"	for (;;)\n"
+		"	{\n"
+		"		g_120 ^= Mod(p_30, g_276) != (l_345 ^= 0 == g_x);\n"
+		"	}\n"
+		"}\n"
+		"int main() { if (g_7) F(g_7); return 1; }\n"
+	},
 	//DifferentialFindings.txt 9: a shift by a negative or too wide constant in code that never runs, assembled (65C64)
 	{
 		"Diff09NegativeShift", 58,

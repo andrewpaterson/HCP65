@@ -196,6 +196,36 @@ int main()
 	if (!(0xFFFFFFFFFFFFLL < (uint32_t)g_v)) r += 32;
 	return r;
 }
+### Diff07ToggledLoop | 7 | DifferentialFindings.txt 7: a loop whose test toggles a local from a constant (its first test known), not threaded round the value the loop takes back
+int g;
+int F() { int n = 0; while (n ^= 3) g++; return g; }
+int G() { int n = 0; lbl: if (n ^= 3) { g++; goto lbl; } return g; }
+int H(int m) { int n = m; while (n ^= 3) g++; return g; }
+int main()
+{
+	int r = 0;
+	if (F() == 1) r += 1;
+	if (G() == 2) r += 2;
+	if (H(0) == 3 && H(3) == 3) r += 4;
+	return r;
+}
+### Diff08StaticCallBeforeLoop | 1 | DifferentialFindings.txt 8: a static function called before an endless loop whose toggle was threaded round, written and linked
+#include <stdint.h>
+int32_t g_7, g_x;
+int64_t g_120;
+int16_t g_276;
+int16_t Mod(int16_t si1, int16_t si2) { return 0; }
+static uint16_t Mul(uint16_t ui1, uint16_t ui2) { return 0; }
+uint32_t F(int32_t p_30)
+{
+	Mul(0, 0);
+	int32_t l_345 = 2;
+	for (;;)
+	{
+		g_120 ^= Mod(p_30, g_276) != (l_345 ^= 0 == g_x);
+	}
+}
+int main() { if (g_7) F(g_7); return 1; }
 ### Diff09NegativeShift | 58 | DifferentialFindings.txt 9: a shift by a negative or too wide constant in code that never runs, assembled (65C64)
 #include <stdint.h>
 int g;
