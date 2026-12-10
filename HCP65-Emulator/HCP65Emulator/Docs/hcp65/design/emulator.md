@@ -150,10 +150,12 @@ emulator's sources are a library that both mains link.
   there (`LowBanksPlan.txt` C4).  A physical watch the copier writes is held until the kernal sets the program's
   process again, and stops there, in the kernal ([`CHCP65::SetProcessID`]).
 - Reset from the File menu goes through the debugger when there is one, so the debugger can tell its client.
-- A profiled session ([Profiling](../../ide/design/debugger.md#profiling)) gives the HCP65 the debugger's profiler
-  ([`CHCP65::SetProfiler`]), and its run loop then takes each step through [`CHCP65::ProfiledStep`]: an instruction
-  (not an interrupt's entry or a wait) in the space and process counted is fed to the counter, with S, D and the
-  opcode as the processor sees them.  Without a profiler the loop steps the processor as before.
+- A profiled session ([Profiling](../../ide/design/debugger.md#profiling)) gives the HCP65 the debugger's profilers
+  ([`CHCP65::SetProfilers`]) while one counts in kernel or user mode, and its run loop then takes each step through
+  [`CHCP65::ProfiledStep`]: an instruction (not an interrupt's entry or a wait) in a space and process counted is fed
+  to that program's counter ([`StepW65C816Profiled`]), with S, D and the opcode as the processor sees them.  Without
+  one the loop steps the processor as before; a coprocessor's program is counted by its board
+  ([`CHCP65CoprocessorBoard::SetProfiler`]).
 
 ## TestHCP65Lib
 
