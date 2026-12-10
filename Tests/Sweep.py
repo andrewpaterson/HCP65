@@ -35,8 +35,9 @@ def Items():
 		sSuite = Suite("HCP65", szTest)
 		aItems.append((os.path.join(ROOT, "HCP65", "Tests", szTest, szTest + ".sln"),
 					   [sSuite, (szTest + " 816", sSuite[1], szTest, ["816"])], ["Release|x64"]))
+	#TestCppCompiler65Lib: Release|x64 only (the user, 2026-12-10).
+	aItems.append((os.path.join(ROOT, "HCP65", "Tests", "TestCppCompiler65Lib", "TestCppCompiler65Lib.sln"), [Suite("HCP65", "TestCppCompiler65Lib")], ["Release|x64"]))
 	for szRepo, szTest in [("LogiCim", "TestLogicimLib"), ("LogiCim", "TestKicadImporterLib"), ("HCP65", "TestAssembler65Lib"), ("HCP65", "TestLibc65"),
-						   ("HCP65", "TestCppCompiler65Lib"),
 						   ("HCP65-Sculpt", "TestSculptLib")]:
 		aItems.append((os.path.join(ROOT, szRepo, "Tests", szTest, szTest + ".sln"), [Suite(szRepo, szTest)], None))
 	aItems.append((os.path.join(ROOT, "HCP65-IDE", "HCP65IDE", "HCP65IDE.sln"),
