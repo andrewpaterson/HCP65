@@ -262,7 +262,9 @@ The board has none of these; they are the emulator's:
 
 ## Not done
 
-- The Full Mainboard: three processors, and sockets for the second and third.  Only processor 0 is emulated.
+- The Full Mainboard: [`CHCP65Mainboard`] reads it, with each processor's boards ([`CHCP65Mainboard::IsFitted`],
+  [`CHCP65Mainboard::NeedsWindow`]), and its processors can share main memory, but only processor 0 runs: the
+  Processor Full and Small Devices and running the three together are `MultiprocessingPlan.txt` B3-B5.
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
   on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after my reroute (DRC shorts), reported on 2026-10-31.
 - The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card

@@ -954,6 +954,128 @@ void TestHCP65MainboardChangeBoards(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The Full Mainboard (MultiprocessingPlan.txt B2): MPU0 always fitted, MPU1
+// and MPU2 only when described, MPU1's and MPU2's sockets 16 and 17 only
+// and no board with a memory window there; each processor's boards are its
+// own, and the description is written back as read.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65MainboardFull(void)
+{
+	CHCP65Mainboard		cMainboard;
+	CHCP65Mainboard		cWritten;
+	CHCP65				acHCP65[HCP65_MAINBOARD_MAX_PROCESSORS];
+	CHCP65MainMemory	cMain;
+	CChars				szError;
+	CFileUtil			cFileUtil;
+	const char*			aszTypes[HCP65_NUM_DEVICE_SLOTS];
+	int					i;
+
+	DataMemoryInit();
+	szError.Init();
+	cFileUtil.TouchDir("Output");
+
+	//A Memory Board in MPU1's socket: it has no window selects.
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml",
+		"<Mainboard Type=\"Full\"><Processor Index=\"1\"><Board Socket=\"16\" Type=\"Memory Board\"/></Processor></Mainboard>", 0);
+	cMainboard.Init();
+	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	AssertTrue(szError.Contains("memory windows"));
+	cMainboard.Kill();
+
+	//Socket 3 is MPU0's only.
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml",
+		"<Mainboard Type=\"Full\"><Processor Index=\"2\"><Board Socket=\"3\" Type=\"UART Board\"/></Processor></Mainboard>", 0);
+	cMainboard.Init();
+	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	AssertTrue(szError.Contains("no such device socket"));
+	cMainboard.Kill();
+
+	TestHCP65WriteFile("Output" _FS_ "MainboardFull.xml",
+		"<Mainboard Type=\"Full\">"
+		"<Processor Index=\"0\"><Board Socket=\"5\" Type=\"UART Board\"/><Board Socket=\"18\" Type=\"Memory Board\"/></Processor>"
+		"<Processor Index=\"2\"><Board Socket=\"16\" Type=\"UART Board\"/></Processor>"
+		"</Mainboard>", 0);
+	szError.Set("");
+	cMainboard.Init();
+	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardFull.xml", &szError));
+	AssertString("", szError.Text());
+	AssertInt(HMB_Full, cMainboard.GetType());
+	AssertTrue(cMainboard.IsFitted(0));
+	AssertFalse(cMainboard.IsFitted(1));
+	AssertTrue(cMainboard.IsFitted(2));
+	AssertFalse(cMainboard.IsFitted(3));
+	AssertNotNull(cMainboard.GetBoard(5));
+	AssertNull(cMainboard.GetBoard(16));
+	AssertNotNull(cMainboard.GetBoard(16, 2));
+	AssertTrue(cMainboard.GetBoard(16, 2) != cMainboard.GetBoard(5));
+	AssertString(HCP65_UART_NAME, cMainboard.GetBoardType(16, 2));
+	AssertTrue(cMainboard.FindBoard(HCP65_UART_NAME) == cMainboard.GetBoard(5));
+
+	AssertTrue(cMainboard.CanHold(6, HCP65_SD_NAME));
+	AssertTrue(cMainboard.CanHold(17, HCP65_AUDIO_NAME, 2));
+	AssertFalse(cMainboard.CanHold(17, HCP65_AUDIO_NAME, 1));
+	AssertFalse(cMainboard.CanHold(18, HCP65_AUDIO_NAME, 2));
+	AssertFalse(cMainboard.CanHold(17, HCP65_VIDEO_BOARD_NAME, 2));
+	AssertFalse(cMainboard.CanHold(17, HCP65_COPROCESSOR_BOARD_NAME, 2));
+	AssertTrue(cMainboard.CanHold(17, HCP65_COPROCESSOR_BOARD_NAME, 0));
+
+	//The three processors share main memory; MPU0 has the Memory Board.
+	cMain.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		AssertTrue(cMain.AddProcessor(&acHCP65[i]));
+		acHCP65[i].SetMainMemory(&cMain);
+	}
+	AssertTrue(cMainboard.PlugIn(&acHCP65[0], 0));
+	AssertTrue(cMainboard.PlugIn(&acHCP65[2], 2));
+	AssertTrue(cMainboard.GetBoard(16, 2) == acHCP65[2].GetDevice(16));
+	AssertNull(acHCP65[0].GetDevice(16));
+	AssertNotNull(acHCP65[2].MainMemoryAt(0x200000));
+
+	//MPU1 gets a board once fitted, and MPU2's moves to socket 17.
+	memset(aszTypes, 0, sizeof(aszTypes));
+	aszTypes[17] = HCP65_AUDIO_NAME;
+	AssertFalse(cMainboard.ChangeBoards(&acHCP65[1], aszTypes, &szError, 1));
+	szError.Set("");
+	cMainboard.SetFitted(1, true);
+	AssertTrue(cMainboard.ChangeBoards(&acHCP65[1], aszTypes, &szError, 1));
+	AssertTrue(cMainboard.GetBoard(17, 1) == acHCP65[1].GetDevice(17));
+	memset(aszTypes, 0, sizeof(aszTypes));
+	aszTypes[17] = HCP65_UART_NAME;
+	AssertTrue(cMainboard.ChangeBoards(&acHCP65[2], aszTypes, &szError, 2));
+	AssertNull(cMainboard.GetBoard(16, 2));
+	AssertNotNull(cMainboard.GetBoard(17, 2));
+	cMainboard.SetFitted(2, false);
+	AssertTrue(cMainboard.IsFitted(2));
+
+	//Written and read back.
+	AssertTrue(cMainboard.Write("Output" _FS_ "MainboardFullWritten.xml", &szError));
+	cWritten.Init();
+	AssertTrue(cWritten.Read("Output" _FS_ "MainboardFullWritten.xml", &szError));
+	AssertString("", szError.Text());
+	AssertTrue(cWritten.IsFitted(1));
+	AssertTrue(cWritten.IsFitted(2));
+	AssertString(HCP65_AUDIO_NAME, cWritten.GetBoardType(17, 1));
+	AssertString(HCP65_UART_NAME, cWritten.GetBoardType(17, 2));
+	AssertString(HCP65_UART_NAME, cWritten.GetBoardType(5, 0));
+	AssertString(HCP65_MEMORY_BOARD_NAME, cWritten.GetBoardType(18, 0));
+	cWritten.Kill();
+
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		acHCP65[i].Kill();
+	}
+	cMain.Kill();
+	cMainboard.Kill();
+	szError.Kill();
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Machine(void)
@@ -969,6 +1091,7 @@ void TestHCP65Machine(void)
 	TestHCP65Contention();
 	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();
+	TestHCP65MainboardFull();
 
 	TestStatistics();
 }

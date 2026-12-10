@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's) and B6 (read)
-Next: B2 (CHCP65Mainboard's Full Mainboard), then B3-B5, B7-B9
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions) and B6 (read)
+Next: B3 (the Processor Full and Small Devices), then B4, B5, B7-B9
 Waiting on the user: Q19 was built on Claude's choice and is open to the user
 
 Multitasking and the Full Mainboard - plan
@@ -207,6 +207,11 @@ B1  CHCP65 split into a processor (its W65C816, MPU RAM and ROM, its on-board re
     the processor's that made the access.  Running the processors together is B4/B5's.  Test: TestHCP65SharedMainMemory.
 B2  CHCP65Mainboard accepts HMB_Full: <Processor Index="0-2"> with their sockets (H2).  MPU1's and MPU2's sockets
     refuse a board with memory windows (H3).  A processor board left out of MPU1 or MPU2 is simply not fitted.
+    Built 2026-12-10: CHCP65Mainboard keeps each processor's sockets; a <Processor Index="1|2"> tag fits that
+    processor (IsFitted, SetFitted), MPU0 always.  MPU1's and MPU2's sockets 16 and 17 refuse the Memory, Video and
+    Coprocessor Boards (NeedsWindow).  PlugIn, ChangeBoards, GetBoard, GetBoardType and CanHold take the processor
+    (0 by default); Write writes every fitted processor.  The emulator app still runs MPU0 alone until B3-B5.
+    Test: TestHCP65MainboardFull.
 B3  The Processor Full Device (MPU0's device 7) and the Processor Small Device (MPU1's and MPU2's), with their device
     ROMs; NMI State's D6 and D7 per processor; after a reset MPU1 and MPU2 are held in reset.
 B4  Interleaving (Q8): by default each processor runs a short burst of cycles in turn; a machine file setting runs them

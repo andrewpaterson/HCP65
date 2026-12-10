@@ -199,7 +199,8 @@ calls.
   exited), then stops on the failed assert.  modplay doesn't get past that wait, so this is a hang, not slowness.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
-- Only one processor: the Full Mainboard is refused ([The Hardware](hardware.md#not-done)).
+- Only one processor runs: a Full Mainboard description is read with MPU1's and MPU2's boards, but only MPU0 is
+  emulated until `MultiprocessingPlan.txt` B3-B5 ([The Hardware](hardware.md#not-done)).
 - The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
   has no Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run

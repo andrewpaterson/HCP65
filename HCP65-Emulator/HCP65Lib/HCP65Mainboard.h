@@ -33,7 +33,7 @@ enum EHCP65Mainboard
 	HMB_Unknown,
 	HMB_Any,		//Board agnostic: one processor with every device socket, 2 to 7 and 16 to 19.
 	HMB_Small,		//One processor; 1, 2 and 7 are on the board, leaving sockets 3 and 4 (32KB) and 16 to 19 (128KB).
-	HMB_Full,		//Three processors: the first with sockets 3 to 6 and 16 to 19, the others 16 and 17.  Not emulated yet.
+	HMB_Full,		//Three processors: the first with sockets 3 to 6 and 16 to 19, the others 16 and 17.
 };
 
 
@@ -50,8 +50,11 @@ enum EHCP65Mainboard
 //
 //A Board's Type is the name in its device ROM; its other attributes are its own (CHCP65Device::LoadXML), with files
 //relative to the description's directory.  A socket must be one the mainboard has, and a board needing a 128KB slot
-//one of 16 to 19.  Only one processor is emulated, so only processor 0 can have boards, and the Full Mainboard isn't
-//allowed yet.  Socket 1 is the main memory channel the HCP65 always has (CHCP65MemoryChannel).
+//one of 16 to 19.  The Full Mainboard (MultiprocessingPlan.txt B2) has processor sockets 0 to 2: processor 0 (MPU0)
+//is always fitted, and processor 1 or 2 only if the description has its <Processor> tag (a processor board left out
+//is simply not fitted).  MPU1's and MPU2's sockets have no window selects, so they refuse a board with a memory
+//window (NeedsWindow: the Memory, Video and Coprocessor Boards).  Socket 1 is the main memory channel each processor
+//always has (CHCP65MemoryChannel).  The calls taking iProcessor default to processor 0.
 //
 //The mainboard makes and owns the boards: Kill them after the HCP65 they are plugged into.  A subclass can make more
 //kinds of board (a test's own) by overriding CreateBoard.
@@ -65,8 +68,9 @@ class CHCP65Mainboard
 {
 protected:
 	EHCP65Mainboard	meType;
-	CHCP65Device*	mapcBoards[HCP65_NUM_DEVICE_SLOTS];		//The emulated processor's sockets, NULL where empty.
-	const char*		maszTypes[HCP65_NUM_DEVICE_SLOTS];		//Each board's Type.
+	CHCP65Device*	mapcBoards[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each processor's sockets, NULL where empty.
+	const char*		maszTypes[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each board's Type.
+	bool			mabFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//Which processor sockets have a processor board.
 	CArrayHCP65SpareBoards	masSpares;						//The boards taken out.
 	CChars			mszCard;								//SetCard's, put in the first SD Card Board.
 	CArrayChars		maszComments;							//Before <Mainboard> in the description read, for Write.
@@ -80,17 +84,20 @@ public:
 	bool			LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars* pszError);
 	bool			Write(const char* szFilename, CChars* pszError);
 	void			SaveXML(CXMLWriter* pcWriter);
-	bool			PlugIn(CHCP65* pcHCP65);
-	bool			ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChars* pszError);
+	bool			PlugIn(CHCP65* pcHCP65, int iProcessor = 0);
+	bool			ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChars* pszError, int iProcessor = 0);
 
 	EHCP65Mainboard	GetType(void) const;
-	CHCP65Device*	GetBoard(int iSocket);
-	const char*		GetBoardType(int iSocket);
+	bool			IsFitted(int iProcessor) const;
+	void			SetFitted(int iProcessor, bool bFitted);
+	CHCP65Device*	GetBoard(int iSocket, int iProcessor = 0);
+	const char*		GetBoardType(int iSocket, int iProcessor = 0);
 	CHCP65Device*	FindBoard(const char* szType);
-	bool			CanHold(int iSocket, const char* szType);
+	bool			CanHold(int iSocket, const char* szType, int iProcessor = 0);
 
 	static int		NumProcessors(EHCP65Mainboard eType);
 	static bool		HasSocket(EHCP65Mainboard eType, int iProcessor, int iSocket);
+	static bool		NeedsWindow(const char* szType);
 	static uint32	GetSocketSize(int iSocket);
 	static size		NumBoardTypes(void);
 	static const char*	GetBoardTypeName(size uiIndex);
@@ -98,8 +105,9 @@ public:
 protected:
 	bool			LoadProcessor(CMarkupTag* pcTag, const char* szDirectory, bool* pbSeen, CChars* pszError);
 	bool			LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* szDirectory, CChars* pszError);
-	bool			PlugInBoard(CHCP65* pcHCP65, int iSocket, const char* szType);
-	void			TakeOutBoard(CHCP65* pcHCP65, int iSocket);
+	bool			PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, const char* szType);
+	void			TakeOutBoard(CHCP65* pcHCP65, int iProcessor, int iSocket);
+	bool			IsProcessor(int iProcessor) const;
 	virtual CHCP65Device*	CreateBoard(const char* szType, const char** pszType);
 };
 
