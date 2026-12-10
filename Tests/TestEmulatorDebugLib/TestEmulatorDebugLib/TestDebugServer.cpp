@@ -1861,6 +1861,153 @@ static void TestDebugServerProfileProcessors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The two processors' target told as a computer of many (protocol 16):
+// muiNumProcessors processors, MPU0 to MPU2 and then coprocessors, and
+// muiNumSpaces spaces, each main processor's two modes and then each
+// coprocessor's.  Only the first two run; the rest are only named.  Each
+// of the two is in a process of its own, made of its number as an HCP65's
+// MPUs' are, and a user process beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestManyProcessorTarget : public CTestTwoProcessorTarget
+{
+public:
+	size	muiNumProcessors;
+	size	muiNumSpaces;
+	char	maszTitles[80][DEBUG_PROCESSOR_NAME_SIZE];
+	char	maszSpaces[80][DEBUG_SPACE_NAME_SIZE];
+
+	void Init(CDebugDecoder* pcDecoder, size uiNumProcessors, size uiNumSpaces)
+	{
+		size	i;
+
+		CTestTwoProcessorTarget::Init(pcDecoder);
+		muiNumProcessors = uiNumProcessors;
+		muiNumSpaces = uiNumSpaces;
+		for (i = 0; i < 80; i++)
+		{
+			if (i < 3)
+			{
+				snprintf(maszTitles[i], DEBUG_PROCESSOR_NAME_SIZE, "MPU%d", (int)i);
+			}
+			else
+			{
+				snprintf(maszTitles[i], DEBUG_PROCESSOR_NAME_SIZE, "Coprocessor %d", (int)(i - 3));
+			}
+			if (i < 6)
+			{
+				snprintf(maszSpaces[i], DEBUG_SPACE_NAME_SIZE, "MPU%d %s", (int)(i / 2), ((i % 2) == 0) ? "Kernel" : "User");
+			}
+			else
+			{
+				snprintf(maszSpaces[i], DEBUG_SPACE_NAME_SIZE, "Coproc %d", (int)(i - 6));
+			}
+		}
+	}
+
+	size			NumProcessors(void) const override					{ return muiNumProcessors; }
+	uint32			GetCurrentProcess(void) const override				{ return (uint32)((muiChosen << 8) | 7); }
+	uint32			GetUserProcess(void) const override					{ return (uint32)((muiChosen << 8) | 9); }
+	const char*		GetProcessorTitle(size uiProcessor) override		{ return maszTitles[uiProcessor]; }
+	size			NumBreakpointSpaces(void) const override			{ return muiNumSpaces; }
+	const char*		GetBreakpointSpaceName(size uiSpace) override		{ return maszSpaces[uiSpace]; }
+
+	//MPU0's breakpoints are in every space of its; MPU1's and MPU2's in their user modes', a coprocessor's in its own.
+	uint32 GetProcessorSpace(size uiProcessor) override
+	{
+		if (uiProcessor == 0)
+		{
+			return DEBUG_SPACE_ANY;
+		}
+		return (uint32)((uiProcessor < 3) ? (uiProcessor * 2 + 2) : (uiProcessor + 4));
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Since protocol 16 a welcome names 64 processors and 64 spaces: an
+// HCP65 with three main processors and a Coprocessor Board in each of the
+// other eleven slots (51 processors, 54 spaces) is told whole, the last
+// coprocessor's name, space and program too.  A stop says each one's
+// space and processes beside its address (version 16), none for one that
+// doesn't run here.  One with more is cut to 64.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerManyProcessors(void)
+{
+	CTestManyProcessorTarget	cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	size						uiChanges;
+	static uint8				auiLoop[] = { 0x80, 0xFE };		//bra $1000
+
+	cTarget.Init(&cDecoder, 51, 54);
+	cTarget.macProcessors[0].PokeMemory(0x1000, auiLoop, sizeof(auiLoop));
+	cTarget.macProcessors[1].PokeMemory(0x1000, auiLoop, sizeof(auiLoop));
+	cTarget.macProcessors[0].SetProgramAddress(0x1000);
+	cTarget.macProcessors[1].SetProgramAddress(0x1000);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertSize(51, pcClient->NumProcessors());
+	AssertSize(54, pcClient->NumBreakpointSpaces());
+	AssertString("MPU0", pcClient->GetProcessorTitle(0));
+	AssertString("MPU2", pcClient->GetProcessorTitle(2));
+	AssertString("Coprocessor 0", pcClient->GetProcessorTitle(3));
+	AssertString("Coprocessor 47", pcClient->GetProcessorTitle(50));
+	AssertInt(DEBUG_SPACE_ANY, pcClient->GetProcessorSpace(0));
+	AssertInt(4, pcClient->GetProcessorSpace(1));
+	AssertInt(54, pcClient->GetProcessorSpace(50));
+	AssertString("MPU2 User", pcClient->GetBreakpointSpaceName(5));
+	AssertString("Coproc 47", pcClient->GetBreakpointSpaceName(53));
+	AssertInt(1, pcClient->GetProcessorStopSpace(0));
+	AssertInt(2, pcClient->GetProcessorStopSpace(1));
+	AssertInt(7, pcClient->GetProcessorStopProcess(0));
+	AssertInt(0x107, pcClient->GetProcessorStopProcess(1));
+	AssertInt(9, pcClient->GetProcessorStopUserProcess(0));
+	AssertInt(0x109, pcClient->GetProcessorStopUserProcess(1));
+	AssertInt(DEBUG_SPACE_ANY, pcClient->GetProcessorStopSpace(50));
+	AssertInt(DEBUG_PROCESS_ANY, pcClient->GetProcessorStopProcess(50));
+	AssertInt(DEBUG_PROCESS_ANY, pcClient->GetProcessorStopUserProcess(50));
+	AssertInt(DEBUG_SPACE_ANY, pcClient->GetProcessorStopSpace(DEBUG_MAX_PROCESSORS));
+	AssertInt(DEBUG_PROCESS_ANY, pcClient->GetProcessorStopProcess(DEBUG_MAX_PROCESSORS));
+	AssertInt(DEBUG_PROCESS_ANY, pcClient->GetProcessorStopUserProcess(DEBUG_MAX_PROCESSORS));
+	AssertInt(7, pcClient->GetStopProcess());
+
+	//The last coprocessor given a program: the client keeps it, past version 15's nine.
+	uiChanges = pcClient->NumProgramChanges(50);
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForRunning(psLink);
+	cTarget.msProgram.uiProcessor = 50;
+	cTarget.SetProgram("\\last.cop");
+	TestDebugWaitForStop(psLink, DS_Program, 0x1000);
+	AssertString("\\last.cop", pcClient->GetProgram(50));
+	AssertSize(uiChanges + 1, pcClient->NumProgramChanges(50));
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+
+	//More than the protocol carries: the welcome is cut to 64 of each.
+	cTarget.Init(&cDecoder, 70, 75);
+	cTarget.macProcessors[0].PokeMemory(0x1000, auiLoop, sizeof(auiLoop));
+	cTarget.macProcessors[0].SetProgramAddress(0x1000);
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertSize(DEBUG_MAX_PROCESSORS, pcClient->NumProcessors());
+	AssertSize(DEBUG_MAX_SPACES, pcClient->NumBreakpointSpaces());
+	AssertString("Coprocessor 60", pcClient->GetProcessorTitle(63));
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Protocol 15's end of one program's count, as the IDE ends a
 // coprocessor's when it is given another program: the second processor's
 // program, under an ID past version 14's eight, ends alone, its counts
@@ -2135,6 +2282,7 @@ void TestDebugServer(void)
 	TestDebugServerProcessorWatches();
 	TestDebugServerProfileProcessors();
 	TestDebugServerEndOneProfile();
+	TestDebugServerManyProcessors();
 
 	TestStatistics();
 }
