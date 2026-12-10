@@ -336,6 +336,7 @@ protected:
 	void				CountUses(void);
 	SIR65Temporary*		GetTemporary(size uiTemporary);
 	void				AdjustComparisons(void);
+	void				ClampShiftAmounts(void);
 	void				PreferSingleBranches(void);
 	bool				ConstantPtrAdd(SIRInstruction* psInstruction);
 	void				CopyAddresses(void);

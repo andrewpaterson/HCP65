@@ -87,6 +87,45 @@ void CIR65Backend::AdjustComparisons(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A shift by a constant past 64 (a negative one read unsigned, as -7 is) is
+// a shift by 64: shl and shr leave 0 for any amount of 64 or more, as they
+// do for the amount in a register, and the assembler refuses a negative
+// amount or one wider than two bytes.  Such a shift is undefined in C and
+// C++, so it is code that doesn't run: one inlined from a call given the
+// amount that a test before it keeps from being made (DifferentialFindings.txt
+// finding 9).
+//
+//////////////////////////////////////////////////////////////////////////
+void CIR65Backend::ClampShiftAmounts(void)
+{
+	size			ui;
+	size			uiInstruction;
+	CIRBlock*		pcBlock;
+	SIRInstruction*	psInstruction;
+	SIRReference	sAmount;
+
+	for (ui = 0; ui < mpcFunction->NumBlocks(); ui++)
+	{
+		pcBlock = mpcFunction->GetBlock(ui);
+		for (uiInstruction = 0; uiInstruction < pcBlock->masInstructions.NumElements(); uiInstruction++)
+		{
+			psInstruction = pcBlock->masInstructions.Get(uiInstruction);
+			if ((psInstruction->uiOpcode != IRO_Shl) && (psInstruction->uiOpcode != IRO_LShr) && (psInstruction->uiOpcode != IRO_AShr))
+			{
+				continue;
+			}
+			sAmount = psInstruction->asArguments[1];
+			if (sAmount.IsConstant() && (IRTruncate(psInstruction->sType, mpcFunction->GetConstant(sAmount)->ulliBits) > 64))
+			{
+				psInstruction->asArguments[1] = mpcFunction->AddInteger(psInstruction->sType, 64);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A signed comparison branches in one instruction only when it goes on
 // less (braso (n, v)); there is no branch on n = v.  Blocks are laid out
 // with a brif's then block next where they can (OrderBlocks), so it

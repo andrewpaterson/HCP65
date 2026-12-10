@@ -196,3 +196,16 @@ int main()
 	if (!(0xFFFFFFFFFFFFLL < (uint32_t)g_v)) r += 32;
 	return r;
 }
+### Diff09NegativeShift | 58 | DifferentialFindings.txt 9: a shift by a negative or too wide constant in code that never runs, assembled (65C64)
+#include <stdint.h>
+int g;
+int64_t g_w = -5;
+int Shift(int right) { return 255 >> right; }
+int ShiftS(int v, int right) { return v >> right; }
+int64_t ShiftW(int64_t v, int right) { return v << right; }
+unsigned ShiftL(unsigned v, int right) { return v << right; }
+int main()
+{
+	if (g) return Shift(-7) + Shift(-96) + ShiftS(-5, -3) + (int)ShiftW(g_w, -40) + (int)ShiftL(3u, 70000);
+	return Shift(3) + ShiftS(-64, 2) + (int)(ShiftW(g_w, 33) >> 33) + (int)ShiftL(3u, 4);
+}

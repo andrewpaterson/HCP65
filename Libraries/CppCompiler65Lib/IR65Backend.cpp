@@ -167,6 +167,7 @@ bool CIR65Backend::GenerateFunction(CIRFunction* pcFunction, const char* szLabel
 	masTemporaries.FakeSetUsedElements(0);
 	CountUses();
 	AdjustComparisons();
+	ClampShiftAmounts();
 	PreferSingleBranches();
 	mcBackendPasses.OrderBlocks(pcFunction, false);
 	mcBackendPasses.MoveLoopTests(pcFunction);

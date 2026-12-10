@@ -22004,4 +22004,20 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 9: a shift by a negative or too wide constant in code that never runs, assembled (65C64)
+	{
+		"Diff09NegativeShift", 58,
+		"#include <stdint.h>\n"
+		"int g;\n"
+		"int64_t g_w = -5;\n"
+		"int Shift(int right) { return 255 >> right; }\n"
+		"int ShiftS(int v, int right) { return v >> right; }\n"
+		"int64_t ShiftW(int64_t v, int right) { return v << right; }\n"
+		"unsigned ShiftL(unsigned v, int right) { return v << right; }\n"
+		"int main()\n"
+		"{\n"
+		"	if (g) return Shift(-7) + Shift(-96) + ShiftS(-5, -3) + (int)ShiftW(g_w, -40) + (int)ShiftL(3u, 70000);\n"
+		"	return Shift(3) + ShiftS(-64, 2) + (int)(ShiftW(g_w, 33) >> 33) + (int)ShiftL(3u, 4);\n"
+		"}\n"
+	},
 };
