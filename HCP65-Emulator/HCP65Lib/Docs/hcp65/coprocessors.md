@@ -168,15 +168,20 @@ them; the link refuses a program that reaches them.
 
 ## Starting one
 
-`HCP65/Templates/Coprocessor` is a coprocessor program and its host to copy: open
-`Squares.hcp65workspace` in the IDE, or build it with `hcp65build Squares.hcp65workspace`.
+In the IDE, File, New, Project... and **Coprocessor program** makes a coprocessor program and its host
+from `HCP65/Templates/Coprocessor`, named as you choose ([New projects](../ide/templates.md#new-projects)):
+named Mandel, it is `Mandel.hcp65workspace`, the solutions `Mandel` and `Host`, and the job block
+`MandelJob.h`.  The template itself builds as it is: open `Squares.hcp65workspace`, or build it with
+`hcp65build Squares.hcp65workspace`.
+
 It is two solutions, because each solution builds one program: `Squares` builds `squares.cop` (the
 example above), and `Host` builds `host.exe`, which loads it.  `SquaresJob.h`, beside them, is the job
 block both include.  Host's project references Squares's project (a `<ProjectReference>`), so a
-workspace build builds `squares.cop` first ([Solutions](../ide/solutions.md)); put both on the card
-the host runs from (Host's run configuration, `Squares`, has a card that does, and debugs both on the
-emulator's Coprocessor machine).  Rename the files, the projects and the job block, and give the job
-block an ID of its own.
+workspace build builds `squares.cop` first ([Solutions](../ide/solutions.md)).  Host's run
+configuration debugs both on the emulator's Coprocessor machine with F5, from a card made from the blank
+image with the kernal, `COPROC.DRV` and both programs on it; build `Boot`, `Kernal` and
+`Drivers/CoprocessorBoard` (Release) once first.  Give the job block an ID of its own: New Project renames
+`SQUARES_ID` (to `MANDEL_ID`) but keeps its value, `"SQSQ"`.
 
 ## Debugging
 
