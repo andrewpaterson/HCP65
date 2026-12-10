@@ -1781,6 +1781,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 static uint8	guiKernalCallNumber;	//The running call's (KernalCopCall), and its COP's return address.
 static uint32	guiKernalCallReturn;
 static void		KernalCopDispatch(void);
+static void		KernalForwardProcessCall(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1815,14 +1816,23 @@ extern "C" void KernalCopCall(void)
 		return;
 	}
 
-	//The calls that never sleep run on the file stack (KernalOnFileStack), the rest on the process's.
+	//The calls that never sleep run on the file stack (KernalOnFileStack), the rest on the process's.  A satellite's
+	//processes' file calls run on MPU0, which has the card (C4): the process sleeps for the answer, on its own stack.
 	switch (guiKernalCallNumber)
 	{
 	case KERNAL_CALL_FILE_SIZE:
 	case KERNAL_CALL_FILE_LOAD:
 	case KERNAL_CALL_FILE_READ:
-	case KERNAL_CALL_SYSTEM:
 	case KERNAL_CALL_FILE:
+		if (KernalProcessorNumber() != 0)
+		{
+			KernalForwardProcessCall();
+			break;
+		}
+		KernalOnFileStack(KernalCopDispatch);
+		break;
+
+	case KERNAL_CALL_SYSTEM:
 		KernalOnFileStack(KernalCopDispatch);
 		break;
 
@@ -1929,20 +1939,6 @@ KERNAL_NO_INLINE static void KernalForwardProcessCall(void)
 KERNAL_NO_INLINE static void KernalCopDispatch(void)
 {
 	bool	bWatched;
-
-	//A satellite's processes' file calls run on MPU0, which has the card (C4); their other calls run here.
-	if (KernalProcessorNumber() != 0)
-	{
-		switch (guiKernalCallNumber)
-		{
-		case KERNAL_CALL_FILE_SIZE:
-		case KERNAL_CALL_FILE_LOAD:
-		case KERNAL_CALL_FILE_READ:
-		case KERNAL_CALL_FILE:
-			KernalForwardProcessCall();
-			return;
-		}
-	}
 
 	switch (guiKernalCallNumber)
 	{

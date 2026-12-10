@@ -57,7 +57,7 @@
 //
 //The NMI handler (Start.asm's KernalNmiTick) may come at any time, nested in itself too once it has cleared a source,
 //so it uses only A, D and the frame: each NMI takes the next of KERNAL_NMI_SLOTS direct pages at KERNAL_NMI_PAGE (bank
-//0's free $C100-$CFFF) for its saved A and D, and a satellite's pages hold the pointer to its own auiSeen.
+//0's $C100-$C1FF) for its saved A and D, and a satellite's pages hold the pointer to its own auiSeen.
 #define KERNAL_NMI_PAGE					0xC100
 #define KERNAL_NMI_SLOTS				4
 #define KERNAL_NMI_SLOT_SIZE			0x10
@@ -223,6 +223,8 @@ struct SKernalShared
 	void				(*pfPrograms)(SKernalMessage* psMessage);	//Late code too: what a satellite's kernal context runs for a
 																	//KERNAL_MESSAGE_RUN_PROGRAM, and with NULL to tell MPU0 of its
 																	//processes that have ended.
+	volatile uint8		uiLateReady;		//Set once MPU0 has set the pointers above: a satellite polls this byte, never a
+											//pointer MPU0 may be half way through writing.
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
 };
 
@@ -247,6 +249,7 @@ bool				KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);
+void				KernalForwardMain(void);
 uint16				KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcessor, uint16* puiProgram);
 uint16				KernalWaitForRemote(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);
 

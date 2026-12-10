@@ -28,6 +28,7 @@
 #define KERNAL_NUM_PROCESS_PAGES	16			//and two kept for the Full Mainboard's calls from other processors.
 #define KERNAL_NUM_PROCESSES		13			//$FF to $FC, then $FA to $F2.
 #define KERNAL_KERNAL_CONTEXT		0			//The kernal's main (KernalLate), which runs the start up program: not a process.
+#define KERNAL_FORWARD_CONTEXT		0xF0		//Mainboard Full: the forwarding context (KernalStartForwarding), not a process.
 
 #define KERNAL_SLICE_TICKS			5			//A process's turn: 5 ticks of 3.90625ms (KERNAL_TICK_SPEED), 19.5ms.
 
@@ -42,9 +43,11 @@
 #define KERNAL_PROCESS_STACK_SIZE	0x0C00
 #define KERNAL_PROCESS_STACKS_TOP	(KERNAL_STACK_TOP - KERNAL_MAIN_STACK_SIZE)		//$9FFF: $FF's top; $F2's bottom is $0400.
 #define KERNAL_FILE_STACK_TOP		0xFEFF		//The file stack (KernalOnFileStack), below the stubs and vectors at $FF00.
-#define KERNAL_FILE_STACK_SIZE		0x2F00		//$D000 to $FEFF; $C100 to $CFFF are free.
+#define KERNAL_FILE_STACK_SIZE		0x2F00		//$D000 to $FEFF.
 #define KERNAL_FILE_STACK_BOTTOM	(KERNAL_FILE_STACK_TOP + 1 - KERNAL_FILE_STACK_SIZE)
 #define KERNAL_FILE_STACK_OWNER		0x01		//KERNAL_STATE_KERNAL_STACK's uiBootResult when the file stack overflowed.
+#define KERNAL_FORWARD_STACK_BOTTOM	0xC200		//The forwarding context's stack: $C200 to $CFFF, above the status and the
+#define KERNAL_FORWARD_STACK_SIZE	0x0E00		//NMIs' pages (KernalProcessors.h's KERNAL_NMI_PAGE) (Q25).
 
 //What a process is.
 #define KERNAL_PROCESS_STATE_FREE		0
@@ -62,11 +65,13 @@
 //then the console's and the screen's own.
 #define KERNAL_GATE_CONSOLE			24
 #define KERNAL_GATE_SCREEN			25
-#define KERNAL_NUM_GATES			26
+#define KERNAL_GATE_FORWARD			26			//A satellite's one forwarded call at a time (KernalProcessors.h).
+#define KERNAL_NUM_GATES			27
 #define KERNAL_GATE(uiSlot)			(1ul << (uiSlot))
 
 
 void	KernalInitScheduler(void);
+void	KernalStartForwarding(void);
 bool	KernalIsSchedulerRunning(void);
 
 uint16	KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess);

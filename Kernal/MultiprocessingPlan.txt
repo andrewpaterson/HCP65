@@ -1,5 +1,5 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it)
-Next: step 8 of the Order (C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process, and Q25's forwarding context)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor
+Next: the rest of step 8 of the Order (C5's board calls, C6 and C7, forwarded file handles owned by the caller's own process)
 Waiting on the user: Q26 (low banks on the satellites; built as the recommended (a), not blocking)
 
 Multitasking and the Full Mainboard - plan
@@ -381,9 +381,7 @@ C1  One kernal, two roles (R2): every Processor Board has the same ROM, and the 
     KERNAL_RESULT_NO_PROCESSOR (18) is a start on a processor that isn't up.  Tested by TestHCP65KernalFull: the start
     up program is print.exe 7, which lists the boards as 6 did and runs print.exe 8 on MPU1 and then MPU2, each
     reading its own size through MPU0 and exiting with 8; with MPU2 not fitted, or MPU1 held, that start gives 18.
-    3.4KB of the kernal's room (12.4KB left).  Left for later: a satellite's process's forwarded call holds the
-    satellite in kernel mode until MPU0 answers (Q25's forwarding context comes with the board calls, step 8, the
-    first calls that need it); an entry in MPU0's table whose parent ended without waiting is kept (C15's orphans);
+    3.4KB of the kernal's room (12.4KB left).  Left for later: an entry in MPU0's table whose parent ended without waiting is kept (C15's orphans);
     a start whose satellite never answers keeps the program's bytes in main memory, as a driver's are.
 C2  Start up: MPU0 boots as now; once main memory is set up it puts OS.SYS and OS2.SYS in main memory with a boot block,
     and releases MPU1 and MPU2 through the Processor Full Device.  The boot ROM's code for a processor that isn't MPU0
@@ -731,6 +729,16 @@ Q25 Calls to a board on another processor (C5-C7, asked before building).  A boa
     next unless the user says otherwise.
     Answered 2026-12-10: (a), one forwarding context on each processor, with the spare stack, running the calls
     forwarded to it one at a time.
+    Built 2026-12-10 (step 8's first part): the forwarding context is scheduler entry $F0 (not a process), its stack
+    $C200-$CFFF (bank 0's spare, above the NMIs' pages at $C100); serving a CALL message marks it waiting and the
+    context runs them (KernalForwardMain, reached through a pointer late code sets, so the calls stay late code).  A
+    process's forwarded call sleeps for its answer (KernalSleepForCall), one process's at a time (KERNAL_GATE_FORWARD);
+    the kernal's own (the satellites' check) still waits without sleeping.  MPU0 starts its context before it checks
+    the satellites (its check's waits now sleep, so the context runs their calls); a satellite starts its scheduler
+    and context once MPU0 has checked it, polling the shared area's uiLateReady byte, not the pointers (MPU2 once read
+    pfPrograms half written and called bank 0).  KernalEndAllProcesses leaves the context alone.  Tested by
+    TestHCP65KernalFull's runs on the satellites, whose file calls now go this way.  2.3KB of the kernal's room
+    (10.1KB left).
 
 Q26 Low banks on the satellites (C14, decided while building, not blocking).  Main memory's first 2MB (window 0's
     lower chip, physical banks $01-$1F) is only ever a process's heap, given once no other bank is free, and reached

@@ -142,10 +142,18 @@ page and registers go in its processor's [`SKernalForwardedCall`], and MPU0 runs
 $F1 for MPU2), with the caller's page copied in.  So the copies to and from the caller's memory, the low bank copier
 and the drivers work unchanged.  Decisions:
 
-- Only the file calls are forwarded so far, the ones that never sleep: MPU0 runs them on the file stack wherever it
-  serves the satellites, while its scheduler waits and when an interrupt or a tick comes from user mode
-  ([`KernalServeMessages`]), saving and putting back the running process's call.  A call that sleeps (a board's,
-  C7) will need a context of its own for each satellite.
+- Each processor runs the calls forwarded to it in its forwarding context (Q25, [`KernalStartForwarding`],
+  [`KernalForwardMain`]): a scheduler entry that isn't a process, `$F0`, with a kernal stack of its own
+  (`$C200`–`$CFFF`, [`KERNAL_FORWARD_STACK_BOTTOM`]), so a forwarded call may sleep.  Serving the messages only marks
+  a call waiting; the context runs them one at a time, so a call that sleeps holds up the others to that processor
+  until it wakes.  Only the file calls are forwarded so far.
+- A process's forwarded call sleeps until the answer comes ([`KernalSleepForCall`]), so the caller's other processes
+  run meanwhile; one process's call at a time from each processor ([`KERNAL_GATE_FORWARD`]).  The kernal's own
+  forwarded calls (the satellites' check at start) wait without sleeping, as before.
+- The context starts with the scheduler: MPU0's before it checks the satellites, a satellite's once MPU0 has
+  checked it.  It isn't a process: the start up program's end leaves it running ([`KernalEndAllProcesses`]).
+- A satellite polls a byte MPU0 sets once its pointers in the shared area are written (`uiLateReady`), never the
+  pointers: it once read `pfPrograms` half written and called bank 0.
 - The scheduler reaches the serving through a pointer KernalLate sets ([`gfKernalServeMessages`]): called directly,
   from the early code, it led to every call's handler, which the linker then had to move out of the late code, and
   the early banks overflowed.
@@ -207,8 +215,7 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
   say), whose message would otherwise start a load within a load.  The message waits in the satellite until the loop
   reaches it.
 - A satellite's processes' file calls go to MPU0 (C4, [`KernalForwardCall`] with the process's remap page), and
-  their other calls run on the satellite.  A forwarded call holds the satellite in kernel mode until MPU0 answers.
-  Q25's forwarding context comes with the board calls (step 8), the first calls that need it.
+  their other calls run on the satellite.  The process sleeps until MPU0 answers.
 - A satellite with no free bank asks MPU0 for more ([`KernalFindFreeBank`] through [`gfKernalAskForBanks`]), as its
   heap does.
 - A program's ID is its processor's number and its ID there ([`KERNAL_PROGRAM_PROCESSOR_SHIFT`]), so the program
@@ -222,7 +229,7 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each
 has a 256 byte page of the remap table in MPU RAM bank 7 (`$07F000` for `$F0` to `$07FFFF` for `$FF`): the start up
 program is `$FF`, and a new process takes the highest ID free from `$FE` down to `$F2`, skipping `$FB`, the copier's.
-`$F0` and `$F1` are kept for the Full Mainboard's forwarded calls.
+`$F0` and `$F1` are kept for the Full Mainboard's forwarded calls, and `$F0`'s entry is the forwarding context.
 
 Each process has a kernal stack of its own, 3KB in bank 0 from `$0400` up ([`KernalStackBottom`]), below the
 kernal's main stack (`$A000`–`$BFFF`), with an 8 byte canary at its bottom checked as the scheduler leaves it

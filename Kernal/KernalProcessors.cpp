@@ -30,6 +30,11 @@ static SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite 
 static volatile uint8	gbKernalBusy;			//A satellite: KERNAL_MESSAGE_BUSY asked it to write main memory.
 static uint16			guiKernalForwardTag;	//A satellite: its last forwarded call's.
 static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
+static volatile uint8	guiKernalCallsPending;	//Bit n: MPUn's forwarded call waits for the forwarding context (Q25),
+static uint16			gauiKernalCallTags[KERNAL_MAX_PROCESSORS];	//with its tag.
+static uint16			guiKernalAwaitedTag;	//The running process's forwarded call's (KernalForwardCall),
+static volatile bool	gbKernalCallAnswered;	//answered,
+static uint8			guiKernalCallRan;		//and whether it ran.
 static SKernalMessage	gsKernalPendingRun;		//A satellite: the KERNAL_MESSAGE_RUN_PROGRAM its kernal context hasn't
 static volatile bool	gbKernalRunPending;		//started yet.
 static uint16			gauiKernalRunTags[KERNAL_NUM_PROCESS_PAGES];	//A satellite: MPU0's tag for each of its kernal's processes.
@@ -52,6 +57,7 @@ static void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 static void	KernalSatelliteCheckTables(SKernalMessage* psMessage);
 static void	KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage);
+static void	KernalServeCall(uint8 uiFrom, uint16 uiTag);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -320,8 +326,73 @@ KERNAL_NO_INLINE static uint32 KernalGetLong(const uint8* puiSource)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0: runs satellite uiFrom's forwarded call (its SKernalForwardedCall)
-// and answers it.
+// The remap page a call from processor uiFrom runs as on this one: the
+// two pages kept for the other processors (KERNAL_FORWARD_PROCESS_ID), in
+// their order.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalForwardPage(uint8 uiFrom)
+{
+	return (uint8)(KERNAL_FORWARD_PROCESS_ID + ((uiFrom < KernalProcessorNumber()) ? uiFrom + 1 : uiFrom));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A call forwarded from another processor, or its answer, from a message:
+// the call waits for the forwarding context (KernalForwardMain), the
+// answer wakes the process that forwarded it (KernalForwardCall).
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalCallMessage(uint8 uiFrom, SKernalMessage* psMessage)
+{
+	if (psMessage->uiType == KERNAL_MESSAGE_CALL)
+	{
+		gauiKernalCallTags[uiFrom] = psMessage->uiTag;
+		guiKernalCallsPending = (uint8)(guiKernalCallsPending | (1 << uiFrom));
+	}
+	else if (psMessage->uiTag == guiKernalAwaitedTag)
+	{
+		guiKernalCallRan = psMessage->auiData[0];
+		gbKernalCallAnswered = true;
+	}
+	KernalEvent();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The forwarding context's main (Q25, KernalStartForwarding): runs the
+// calls the other processors forward, one at a time, sleeping between.
+// Doesn't return.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalForwardMain(void)
+{
+	uint8	uiFrom;
+
+	for (;;)
+	{
+		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+		{
+			if (guiKernalCallsPending & (1 << uiFrom))
+			{
+				guiKernalCallsPending = (uint8)(guiKernalCallsPending & ~(1 << uiFrom));
+				KernalServeCall(uiFrom, gauiKernalCallTags[uiFrom]);
+			}
+		}
+		if (guiKernalCallsPending == 0)
+		{
+			KernalSleepForEvent();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs processor uiFrom's forwarded call (its SKernalForwardedCall), in
+// the forwarding context, and answers it.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
@@ -336,7 +407,7 @@ KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 	sRegisters.uiA = psCall->uiA;
 	sRegisters.uiX = psCall->uiX;
 	sRegisters.uiY = psCall->uiY;
-	bRan = KernalRunForwardedCall((uint8)(KERNAL_FORWARD_PROCESS_ID + uiFrom), psCall->uiCall, psCall->auiPage, &sRegisters);
+	bRan = KernalRunForwardedCall(KernalForwardPage(uiFrom), psCall->uiCall, psCall->auiPage, &sRegisters);
 	psCall->uiA = sRegisters.uiA;
 	psCall->uiX = sRegisters.uiX;
 	psCall->uiY = sRegisters.uiY;
@@ -359,9 +430,9 @@ static void KernalServeMessage(uint8 uiFrom, SKernalMessage* psMessage)
 {
 	SKernalMessage	sAnswer;
 
-	if (psMessage->uiType == KERNAL_MESSAGE_CALL)
+	if ((psMessage->uiType == KERNAL_MESSAGE_CALL) || (psMessage->uiType == KERNAL_MESSAGE_CALL_DONE))
 	{
-		KernalServeCall(uiFrom, psMessage->uiTag);
+		KernalCallMessage(uiFrom, psMessage);
 	}
 	else if (psMessage->uiType == KERNAL_MESSAGE_ASK_BANKS)
 	{
@@ -465,11 +536,44 @@ KERNAL_NO_INLINE static bool KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite's process: sends MPU0 its call (KERNAL_MESSAGE_CALL) and
+// sleeps until the answer comes (KernalCallMessage), up to
+// KERNAL_FORWARD_TICKS, other processes running meanwhile.  Whether it
+// ran.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalSleepForCall(void)
+{
+	SKernalMessage	sMessage;
+	uint32			uiStart;
+
+	guiKernalForwardTag++;
+	guiKernalAwaitedTag = guiKernalForwardTag;
+	gbKernalCallAnswered = false;
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_CALL;
+	sMessage.uiTag = guiKernalForwardTag;
+	if (!KernalSendMessage(0, &sMessage))
+	{
+		return false;
+	}
+	uiStart = guiKernalTicks;
+	while (!gbKernalCallAnswered && (guiKernalTicks - uiStart < KERNAL_FORWARD_TICKS))
+	{
+		KernalSleepForEventOrTicks(KERNAL_FORWARD_TICKS - (guiKernalTicks - uiStart));
+	}
+	return gbKernalCallAnswered && (guiKernalCallRan != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A satellite: call uiCall as the process whose remap page is puiPage
-// would, with A, X and Y, run by MPU0 (C4).  Waits for the answer,
-// answering other messages meanwhile, up to KERNAL_FORWARD_TICKS.  The
-// registers the call left come back in puiA, puiX and puiY.  False if it
-// wasn't run.
+// would, with A, X and Y, run by MPU0 (C4).  A process's call sleeps for
+// the answer (KernalSleepForCall), one process's at a time (the forward
+// gate); the kernal's waits, answering other messages meanwhile.  Up to
+// KERNAL_FORWARD_TICKS.  The registers the call left come back in puiA,
+// puiX and puiY.  False if it wasn't run.
 //
 //////////////////////////////////////////////////////////////////////////
 bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16* puiX, uint16* puiY)
@@ -477,11 +581,18 @@ bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16*
 	SKernalForwardedCall*	psCall;
 	SKernalMessage			sMessage;
 	uint8					uiProcessor;
+	bool					bSleep;
+	bool					bRan;
 
 	uiProcessor = KernalProcessorNumber();
 	if ((gpsKernalShared == NULL) || (uiProcessor == 0))
 	{
 		return false;
+	}
+	bSleep = KernalIsSchedulerRunning() && KernalIsProcessID(KernalCurrentProcess());
+	if (bSleep)
+	{
+		KernalTakeGates(KERNAL_GATE(KERNAL_GATE_FORWARD));
 	}
 	psCall = &gpsKernalShared->asCalls[uiProcessor];
 	memcpy(psCall->auiPage, puiPage, sizeof(psCall->auiPage));
@@ -490,14 +601,22 @@ bool KernalForwardCall(uint8 uiCall, const uint8* puiPage, uint16* puiA, uint16*
 	psCall->uiY = *puiY;
 	psCall->uiCall = uiCall;
 
-	if (!KernalSatelliteAsk(KERNAL_MESSAGE_CALL, 0, KERNAL_MESSAGE_CALL_DONE, &sMessage))
+	if (bSleep)
 	{
-		return false;
+		bRan = KernalSleepForCall();
+	}
+	else
+	{
+		bRan = KernalSatelliteAsk(KERNAL_MESSAGE_CALL, 0, KERNAL_MESSAGE_CALL_DONE, &sMessage) && (sMessage.auiData[0] != 0);
 	}
 	*puiA = psCall->uiA;
 	*puiX = psCall->uiX;
 	*puiY = psCall->uiY;
-	return sMessage.auiData[0] != 0;
+	if (bSleep)
+	{
+		KernalLeaveGates(KERNAL_GATE(KERNAL_GATE_FORWARD));
+	}
+	return bRan;
 }
 
 
@@ -759,6 +878,10 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 	case KERNAL_MESSAGE_BUSY:
 		gbKernalBusy = psMessage->auiData[0];
 		break;
+	case KERNAL_MESSAGE_CALL:
+	case KERNAL_MESSAGE_CALL_DONE:
+		KernalCallMessage(uiFrom, psMessage);
+		break;
 	case KERNAL_MESSAGE_CHECK_CALL:
 		KernalCheckCall((uint8*)KernalGetLong(psMessage->auiData), psMessage->uiTag);
 		break;
@@ -794,7 +917,7 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 // A satellite's kernal once it is up: answers the messages it is sent,
 // looking at its queues whenever it wakes (a signal, or a tick, so a lost
 // signal costs a tick), and writes main memory without waiting while it
-// is busy.  Once MPU0 sends it a program it is the scheduler's kernal
+// is busy.  Once MPU0 has checked it, it is the scheduler's kernal
 // context: it starts the programs MPU0 sends, tells MPU0 of those that
 // have ended, and sleeps (KernalSleepForInterrupt) while its processes
 // run.  Doesn't return.
@@ -817,13 +940,13 @@ static void KernalSatelliteRun(void)
 				KernalSatelliteMessage(&sMessage);
 			}
 		}
-		if (gbKernalRunPending && gpsKernalShared->pfPrograms)
+		if (gbKernalRunPending && gpsKernalShared->uiLateReady)
 		{
 			memcpy(&sMessage, &gsKernalPendingRun, sizeof(SKernalMessage));
 			gbKernalRunPending = false;
 			gpsKernalShared->pfPrograms(&sMessage);
 		}
-		else if (KernalIsSchedulerRunning())
+		else if (gpsKernalShared && gpsKernalShared->uiLateReady)
 		{
 			gpsKernalShared->pfPrograms(NULL);
 		}
@@ -863,7 +986,7 @@ KERNAL_NO_INLINE static bool KernalAwaitMessage(uint8 uiFrom, uint8 uiType, uint
 		}
 		if (!gbKernalSignalled)
 		{
-			KernalWaitForInterrupt();
+			KernalSleepForInterrupt();
 		}
 	}
 	return false;
@@ -1271,7 +1394,8 @@ void KernalStartSatellites(void)
 // pfPrograms at): with psMessage, starts the program MPU0 sent
 // (KERNAL_MESSAGE_RUN_PROGRAM), as a process of its own, and answers;
 // with NULL, tells MPU0 of each such process that has ended and forgets
-// it.  The scheduler starts with the first program.
+// it.  The scheduler and the forwarding context (Q25) start with the
+// first.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalSatellitePrograms(SKernalMessage* psMessage)
@@ -1284,12 +1408,13 @@ static void KernalSatellitePrograms(SKernalMessage* psMessage)
 	uint8			uiProcess;
 
 	memset(&sAnswer, 0, sizeof(SKernalMessage));
+	if (!KernalIsSchedulerRunning())
+	{
+		KernalInitScheduler();
+		KernalStartForwarding();
+	}
 	if (psMessage)
 	{
-		if (!KernalIsSchedulerRunning())
-		{
-			KernalInitScheduler();
-		}
 		puiBytes = (const uint8*)KernalGetLong(psMessage->auiData);
 		uiSize = KernalGetLong(&psMessage->auiData[4]);
 		uiProcess = 0;
@@ -1557,9 +1682,11 @@ void KernalCheckSatellites(void)
 {
 	if (gsKernalStatus.uiProcessors != 1)
 	{
+		KernalStartForwarding();
 		KernalCheckMessages();
 		gpsKernalShared->pfLoadDriver = KernalSatelliteLoadDriver;
 		gpsKernalShared->pfPrograms = KernalSatellitePrograms;
+		gpsKernalShared->uiLateReady = 1;
 		KernalLoadSatelliteDrivers();
 		KernalCheckTables();
 		gfKernalServeMessages = KernalServeMessages;

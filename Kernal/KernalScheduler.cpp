@@ -61,6 +61,8 @@ static volatile uint32				guiKernalEvents;
 static uint8						guiKernalRunning;		//The process running, KERNAL_KERNAL_CONTEXT for the kernal's main.
 static uint8						guiKernalForeground;	//The process with the console's foreground.
 static bool							gbKernalSchedulerRunning;
+static void							(*gfKernalForwardMain)(void);	//KernalForwardMain, set by late code (KernalStartForwarding), so that
+																	//the calls it runs stay late code.
 static uint8						gauiKernalGateHolders[KERNAL_NUM_GATES];
 static uint8						gauiKernalGateDepths[KERNAL_NUM_GATES];
 
@@ -137,6 +139,10 @@ KERNAL_NO_INLINE static uint8* KernalStackBottom(uint8 uiIndex)
 	{
 		return (uint8*)(KERNAL_STACK_TOP + 1 - KERNAL_MAIN_STACK_SIZE);
 	}
+	if (uiIndex == KERNAL_FORWARD_CONTEXT - KERNAL_PROCESS_BASE_ID)
+	{
+		return (uint8*)KERNAL_FORWARD_STACK_BOTTOM;
+	}
 	uiProcess = KernalEntryID(uiIndex);
 	uiBelow = (uint8)(KERNAL_FIRST_PROCESS_ID - uiProcess);
 	if (uiProcess < KERNAL_COPIER_PROCESS_ID)
@@ -174,6 +180,44 @@ void KernalInitScheduler(void)
 	guiKernalForeground = KERNAL_KERNAL_CONTEXT;
 	guiKernalSliceStart = (uint16)guiKernalTicks;
 	gbKernalSchedulerRunning = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mainboard Full (Q25): starts the forwarding context, which runs the
+// calls other processors send this one (KernalForwardMain), one at a
+// time, on a kernal stack of its own (KERNAL_FORWARD_STACK_BOTTOM), so a
+// call may sleep.  Once the scheduler has started; again does nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalStartForwarding(void)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8*					puiStack;
+	uint32					uiEntry;
+
+	psEntry = KernalEntry(KERNAL_FORWARD_CONTEXT);
+	if (psEntry->uiState != KERNAL_PROCESS_STATE_FREE)
+	{
+		return;
+	}
+	gfKernalForwardMain = KernalForwardMain;
+	memcpy((uint8*)KERNAL_FORWARD_STACK_BOTTOM, gauiKernalStackCanary, KERNAL_CANARY_SIZE);
+	uiEntry = (uint32)&KernalProcessEntry - 1;
+	puiStack = (uint8*)(KERNAL_FORWARD_STACK_BOTTOM + KERNAL_FORWARD_STACK_SIZE - KERNAL_NEW_FRAME_SIZE);
+	puiStack[0] = 0;
+	puiStack[1] = 0;
+	puiStack[2] = (uint8)(uiEntry >> 16);
+	puiStack[3] = KERNAL_NEW_STATUS;
+	puiStack[4] = (uint8)uiEntry;
+	puiStack[5] = (uint8)(uiEntry >> 8);
+	puiStack[6] = (uint8)(uiEntry >> 16);
+	memset(psEntry, 0, sizeof(SKernalProcessEntry));
+	psEntry->uiS = (uint16)((uint32)puiStack - 1);
+	psEntry->uiParent = KERNAL_KERNAL_CONTEXT;
+	psEntry->uiFlags = KERNAL_PROCESS_BACKGROUND;
+	psEntry->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 }
 
 
@@ -661,6 +705,10 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 extern "C" void KernalProcessMain(void)
 {
 	gpsKernalPrevious->uiS = guiKernalSwitchFrom;
+	if (guiKernalRunning == KERNAL_FORWARD_CONTEXT)
+	{
+		gfKernalForwardMain();
+	}
 
 	if (!KernalIsEndAsked())
 	{
@@ -831,7 +879,7 @@ uint16 KernalEndProcess(uint8 uiProcess)
 //
 // The kernal's main, once the start up program has ended: asks every
 // process still running to end and waits until they have, then frees
-// them.
+// them.  The forwarding context isn't a process: it goes on.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalEndAllProcesses(void)
@@ -846,7 +894,7 @@ void KernalEndAllProcesses(void)
 		for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 		{
 			psEntry = &gasKernalProcesses[i];
-			if ((psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING))
+			if (KernalIsLive(KernalEntryID(i)))
 			{
 				psEntry->uiFlags |= KERNAL_PROCESS_END_ASKED;
 				bLive = true;
@@ -861,7 +909,10 @@ void KernalEndAllProcesses(void)
 	}
 	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 	{
-		gasKernalProcesses[i].uiState = KERNAL_PROCESS_STATE_FREE;
+		if (KernalIsProcessID(KernalEntryID(i)))
+		{
+			gasKernalProcesses[i].uiState = KERNAL_PROCESS_STATE_FREE;
+		}
 	}
 }
 
