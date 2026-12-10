@@ -5,9 +5,8 @@
 char*	szSource;
 -->
 
-The 65C64 assembler ([`CAsm65C64Assembler`] in Assembler65Lib) turns 65C64 source into bytes.  This
-page is the source format: lines, labels, numbers, expressions and directives.  The instructions
-themselves are on the [instruction pages](instructions/index.md), and their operands in
+The 65C64 assembler ([`CAsm65C64Assembler`] in Assembler65Lib) turns 65C64 source into bytes.  The
+instructions themselves are on the [instruction pages](instructions/index.md), and their operands in
 [Operands and Addressing](operands.md).
 
 The assembler works in two ways:
@@ -132,7 +131,7 @@ operands:
 
 C is the program counter as an instruction runs: the address of the next instruction.  It is
 never assembled as a value, because a value fixed at assembly time would be wrong once code is
-moved.  C can only be written in the target of a branch, `bra` or `brsr`, as `C + offset` or
+moved.  C can only be written in the target of a branch, a `bra` or a `brsr`, as `C + offset` or
 `C - offset`, where it means the offset itself:
 
 ```asm

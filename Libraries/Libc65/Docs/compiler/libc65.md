@@ -1,7 +1,7 @@
 # Libc65
 
 Libc65 (`HCP65/Libraries/Libc65`) is the C library both processors' programs use: the standard
-headers, their functions, soft float and the maths library, and the W65C816's runtime routines.
+headers and their functions; soft float and the maths library; and the W65C816's runtime routines.
 Most of it is C++ compiled with the program; the parts where speed matters are hand written
 assembly for each processor, with the C++ kept as the reference.
 
@@ -40,9 +40,9 @@ Its C++ headers are the language support library's, from `<cstddef>`, `<limits>`
 `std::forward`, `std::declval` and `std::swap`: [Language Support Library](reference/library.md)
 says what each has.  There is no other C++ standard library.
 
-The string functions are C's: the comparisons compare bytes as `unsigned char`, [`memset`] and
-[`memchr`] take their value as an `unsigned char`, [`strncpy`] pads with zeros to its count and
-doesn't end a string it fills, and [`strncat`] always ends one (`#!case TestLibc65StringFunctions`).
+The string functions are C's: the comparisons compare bytes as `unsigned char`; [`memset`] and
+[`memchr`] take their value as an `unsigned char`; [`strncpy`] pads with zeros to its count and
+doesn't end a string it fills; and [`strncat`] always ends one (`#!case TestLibc65StringFunctions`).
 On the W65C816 the 32 suffixed functions work on blocks of 64KB and more, across banks, and
 [`calloc32`] and [`realloc32`] keep up with them (`#!case TestLibc65String32`).  A program that
 includes BaseLib's [`BaseLib/PrimitiveTypes.h`] on the W65C816 has overloads of [`memcpy`],
@@ -111,8 +111,8 @@ BaseLib's [`MemSwp`].
 [`strstr`] is the C++ on both processors, built on the other functions.  On the W65C816 it uses
 [`strlen32`], [`memchr32`] and [`memcmp32`], so it searches all of a string of more than 65535
 characters (`#!case TestLibc65StringStrstrLong`).  Each processor's assembly gives the host C
-library's results on random cases of every length, alignment and overlap, empty strings and bytes
-above `$7F` (`#!case TestLibc65StringRandomCases`).
+library's results on random cases of every length, alignment and overlap; on empty strings; and on
+bytes above `$7F` (`#!case TestLibc65StringRandomCases`).
 
 ## Memory
 
@@ -159,7 +159,7 @@ start (CoprocLib's start up gives it to [`malloc`]), and `000F:0000` up is left 
 
 ### On a coprocessor
 
-A coprocessor program may use the compiler's runtime, [`string.h`](#headers), [`math.h`](#the-maths-library) and [`malloc`],
+A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`math.h`](#the-maths-library); and [`malloc`],
 [`free`] and the rest of the heap.  Its multiplies and its `float` and `double` read the maths tables
 as a program's do: a program that uses them is built with them and lists CoprocLib's
 `CoprocMathTables.asm`, which gives them the same addresses, and the Coprocessor Board's driver copies
@@ -213,10 +213,11 @@ is a file on an emulator, where [`setvbuf`] only checks its mode (`#!case TestLi
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and
 [`strtod`] is within an ulp or so.
 
-[`exit`] runs what returning from `main` runs, then [`_Exit`], which stops with the status in A: the
-`thread_local` objects' destructors, then the [`atexit`] functions (at most 32) and the destructors of
-globals and static locals, on one list, so they run in the reverse of the order they were registered
-or made, then the destructors of globals made in the data.  [`abort`] is `_Exit(EXIT_FAILURE)`.
+[`exit`] runs what returning from `main` runs, then [`_Exit`], which stops with the status in A.
+Returning from `main` runs the `thread_local` objects' destructors, then the [`atexit`] functions (at
+most 32) and the destructors of globals and static locals, on one list, so they run in the reverse of
+the order they were registered or made, then the destructors of globals made in the data.  [`abort`]
+is `_Exit(EXIT_FAILURE)`.
 
 There is no clock yet: [`time`] is 0 (and stores 0 when given a place) and [`clock`] is -1.
 [`gmtime`], [`localtime`] (UTC) and [`mktime`] work in integers only.  A [`time_t`] is a `long`, 32
@@ -278,8 +279,9 @@ with their `f` and `l` forms.  The methods are fdlibm's, improved: tables and do
 arithmetic to 106 bits, and Payne-Hanek reduction for large trigonometric arguments.
 
 Checked against glibc's `long double` functions on a million arguments each, every function is
-within 1 ulp, and correctly rounded for all but 0.02% to 3.5% of arguments ([`sin`], [`cos`] and [`tan`]
-are the 3%).  The constants were worked out exactly with Python integers and fractions, not copied.
+within 1 ulp, and correctly rounded for all but 0.02% to 3.5% of arguments ([`sin`], [`cos`] and
+[`tan`] are the 3% to 3.5%).  The constants were worked out exactly with Python integers and
+fractions, not copied.
 
 On the W65C816 the exact functions and [`sqrt`], with their `f` and `l` forms, are
 `softfloatW65C816.asm`'s.  On both processors they give `math.cpp`'s results bit for bit, and a
@@ -318,12 +320,12 @@ A handler written in assembly calls a reentrant function as [Calling
 Conventions](reference/calling.md#interrupts) says, saving what a call may change.  On the
 W65C816 the runtime routines work in their caller's direct page, so a handler that calls one
 itself, not through a C++ function, first points D at a frame of its own.  The test's handlers
-run a C++ function that calls many of them, [`sprintf`], [`strtol`], [`strlen`], [`strchr`], [`strcpy`],
-[`memcmp`], [`toupper`], [`div`], [`abs`], [`qsort`], `float` and `double` arithmetic, `long`
-multiplying and dividing, and a 90 byte object's copy, and checks each answer, while the program calls them all again and again
-and checks its own; the interrupt line is raised again a few instructions after each handler
-returns, over a thousand times, and neither is ever wrong on either processor
-`#!case TestLibc65ReentrantInterrupts`.
+run a C++ function that calls many of them ([`sprintf`], [`strtol`], [`strlen`], [`strchr`],
+[`strcpy`], [`memcmp`], [`toupper`], [`div`], [`abs`], [`qsort`], `float` and `double` arithmetic,
+`long` multiplying and dividing, and a 90 byte object's copy) and checks each answer, while the
+program calls them all again and again and checks its own; the interrupt line is raised again a few
+instructions after each handler returns, over a thousand times, and neither is ever wrong on either
+processor (`#!case TestLibc65ReentrantInterrupts`).
 
 ## Testing
 

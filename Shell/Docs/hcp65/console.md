@@ -35,8 +35,8 @@ character, `\t` on to the next multiple of 8, and `\f` clears the screen.  A ter
 is sent `\r\n` for each `\n`.
 
 **Input** isn't echoed, and a read doesn't wait: waiting on handle 0 for
-[`KERNAL_CONSOLE_WAIT_INPUT`] does.  The keyboard types what a terminal would send: Enter is `\r`,
-Backspace 8, Ctrl with a letter its control character, and the arrows, Home, End and Delete their
+[`KERNAL_CONSOLE_WAIT_INPUT`] does.  The keyboard types what a terminal would send: Enter is `\r`;
+Backspace 8; Ctrl with a letter its control character; and the arrows, Home, End and Delete their
 VT100 escape sequences.  Shift and Caps Lock work as on a PC, US layout, and Caps Lock's light
 follows it.
 

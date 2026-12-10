@@ -13,7 +13,7 @@ A board under test is described by its connector ([`HCP65Tester/BoardPins.h`], `
 from 1 to at most 128, is a signal (a name, a direction from the board under test's side, normal or inverted), a
 power pin (ground or 5V) or not connected, and signals can be grouped into named buses, each pin at a bit offset.
 The descriptions are C++, one function per board: the standard 24, 32 and 56 pin boards' power pins
-([`HCP65Tester/CommonBoard.cpp`]), the Address Decode board's signals ([`HCP65Tester/AddressDecodeBoard.cpp`]), and
+([`HCP65Tester/CommonBoard.cpp`]); the Address Decode board's signals ([`HCP65Tester/AddressDecodeBoard.cpp`]); and
 a test board whose every pin is a bus bit ([`HCP65Tester/TestBoard.cpp`]).
 
 From a description the program makes the tester's commands, each a line of text sent over the serial port

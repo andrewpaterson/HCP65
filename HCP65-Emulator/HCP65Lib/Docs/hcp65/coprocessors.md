@@ -26,8 +26,8 @@ uint16					uiCount;
 A [Coprocessor Board](devices.md#the-coprocessor-board) has up to four W65C816s, each with 1MB of
 its own.  A coprocessor runs a **coprocessor program**: a program built for it alone, which a program
 on the main processor (its **host**) loads from the SD card, gives jobs and collects the results of.
-This page is how to write one, and the host's side.  CoprocLib, in `HCP65/Libraries/CoprocLib`, is
-what a coprocessor program is built on, as a program on the main processor is built on UserLib.
+CoprocLib, in `HCP65/Libraries/CoprocLib`, is what a coprocessor program is built on, as a program on
+the main processor is built on UserLib.
 
 ## The program
 
@@ -128,7 +128,7 @@ with [`COPROCESSOR_JOB_TRAPPED`].
 The host opens a coprocessor with UserLib's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
 loads the program.  [`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready
 and checks its job block's ID, version and size against the host's own copy of the header, so a host
-never gives jobs to a program built against another layout.  Then, for each job, it writes the inputs
+never gives jobs to a program built against another layout.  Then, for each job, the host writes the inputs
 into the job block, starts it, waits for it to finish and reads the results:
 
 ```cpp

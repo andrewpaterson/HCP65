@@ -9,11 +9,11 @@ bool	bResult;
 
 The W65C816 assembler ([`CAsmW65C816Assembler`] in Assembler65Lib) uses the W65C816's own mnemonics
 (`lda`, `sta`, `adc`, `jsl`, `rep` ...) in the style of the [65C64 assembler](../65c64/assembler.md):
-upper case registers, lower case flags, memory in square brackets, a bare value is a constant, and
+upper case registers, lower case flags, memory in square brackets, a bare value as a constant, and
 `:` suffixes for widths.  Lines, labels, numbers, expressions, directives, sections and objects are
 the 65C64 assembler's, and it writes the same objects, so [one linker](linker.md) links both.
 
-This page is what is different.  For the rest, see [Assembler](../65c64/assembler.md) and
+Only what is different is below.  For the rest, see [Assembler](../65c64/assembler.md) and
 [Objects and Linking](../65c64/linking.md).
 
 ## Registers and flags

@@ -39,7 +39,7 @@ registers and addressing modes:
 - A value from -16 to 16 with a register is embedded in the opcode.  Others are immediates.
 - A small value with memory is -8 to 8.
 - Memory can't be sign extended: `and A, [$40]:s` is an error.
-- Every address register is allowed: A, B, S, V, W, X and Y, and in the two register modes A, B,
+- Every address register is allowed: A, B, S, V, W, X and Y; and in the two register modes, A, B,
   S or V with V, W, X or Y.
 
 ```asm

@@ -130,7 +130,7 @@ A program's banks, as it sees them:
 | `$FF` | The heap block, at `$FF0300` |
 
 The heap block ([`SKernalHeapInfo`] in `HCP65User.h`) says where the heap is: the end of what was
-mapped before the program started (its `UserHeapSize`), the `HEAP` marker, and the heap's first
+mapped before the program started (its `UserHeapSize`); the `HEAP` marker; and the heap's first
 byte and the byte past its last.  Libc65's [`malloc`] reads it and maps and unmaps the heap's banks
 itself ([Memory Management](memory.md#the-heap)), so a program rarely calls these:
 
@@ -138,7 +138,7 @@ itself ([Memory Management](memory.md#the-heap)), so a program rarely calls thes
 |---|---|
 | `KernalMapBanks(bank, count)` | Gives the program `count` banks of the heap from the one at `bank` (the address of its first byte), all or none.  Banks it already has are left as they are. |
 | `KernalUnmapBanks(bank, count)` | Takes back those of the `count` banks from `bank` that the program has. |
-| `KernalMemoryInfo(&info)` | Main memory's banks ([`SKernalMemoryInfo`]): all of them, those programs can have, those no program has, the [low banks](memory.md#low-banks) and those of them free, and the kernel's own heap's size and use. |
+| `KernalMemoryInfo(&info)` | Main memory's banks ([`SKernalMemoryInfo`]): all of them; those programs can have; those no program has; the [low banks](memory.md#low-banks) and those of them free; and the kernel's own heap's size and use. |
 
 [`KERNAL_RESULT_BAD_ADDRESS`] is a bank that isn't the heap's.  [`KERNAL_RESULT_NO_MEMORY`] is a
 mapping that would take main memory's last free bank: the kernel keeps one for its own heap, which

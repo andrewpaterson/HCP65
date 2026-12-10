@@ -146,7 +146,7 @@ back:
 
 and the store goes too, when the word is written again before it is read.  An `ldy` of the word
 further on is a `tay` straight after the store when only A's work comes between: nothing that uses
-Y, no width change (the store may have been of one byte) and nothing that names a byte of the word,
+Y, no width change (the store may have been of one byte) and nothing that names a byte of the word;
 and nothing reads the flags the `ldy` set (`#!case TestIR816BackendPeepholeStores`).
 
 ### PeepholeTransfers
@@ -361,7 +361,7 @@ IR found in tail position, becomes the epilogue and a `jmp` to the callee, which
 this function's caller (see [tail calls](design/ir.md#tail-calls)).  It runs last, so no pass before
 it has to know a `jmp`.  A function that saved V ends `pul V` then `jmp _Callee__Fi.a`; one that
 saved nothing, the `jmp` alone.  With [`CCPPCompileOptions::mbTailCalls`] off the `jsr` stays, and
-the program gives the same result `#!case TestCPPPeepholeTailCalls`.
+the program gives the same result (`#!case TestCPPPeepholeTailCalls`).
 
 ## More
 

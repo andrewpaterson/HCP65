@@ -2,9 +2,8 @@
 
 Both processors' assemblers write the same object format ([`CAsm65Object`]), and one linker
 ([`CAsm65Linker`]) links them.  Sections, symbols, relocations, COMDAT, libraries, removing unused
-sections and lazy loading are described in [Objects and Linking](../65c64/linking.md); they work
-the same for the W65C816.  This page is how the compiler uses the linker, what is different for
-the W65C816, and the files a link writes.
+sections and lazy loading are described in [Objects and Linking](../65c64/linking.md); they work the
+same for the W65C816.
 
 ## What a compiled unit gives the linker
 
@@ -25,7 +24,7 @@ Libc65 and the runtime are linked as libraries: only the units a program needs a
 
 ## The linker's symbols
 
-The linker places sections by kind, `text`, `rodata`, `init`, `fini`, `data` then `bss`, and defines
+The linker places sections by kind (`text`, `rodata`, `init`, `fini`, `data` then `bss`) and defines
 `__<kind>_start` and `__<kind>_end` for each kind, and `__end` after the last.  The start up uses
 them to clear the bss and walk the init and fini tables.
 
@@ -107,8 +106,8 @@ the size of the address space, and a section placed past it with `at` (a vector)
 ## Debug info
 
 A program built by `hcp65build` has its debug info beside it (`hello.exe.debug`): its line table,
-which gives the source line of each address and a fingerprint of each function, and its debug
-records, which give each function's frame and variables, the globals and their types.  The compiler
+which gives the source line of each address and a fingerprint of each function; and its debug
+records, which give each function's frame and variables, and the globals and their types.  The compiler
 writes them into each unit's assembly as directives, and the linker puts each object's at the
 addresses it placed them, leaving out the records of anything it doesn't place and keeping one of
 each type.  The HCP65 IDE's debugger and the emulators' profilers read it.  The directives, how

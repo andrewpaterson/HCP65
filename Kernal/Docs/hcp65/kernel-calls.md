@@ -2,9 +2,8 @@
 
 A program asks the kernel for everything it can't do itself: running another program, reading and
 writing files, more memory, the boards in the device sockets and the screen.  Each of these is a
-kernel call, made with the W65C816's `COP` instruction.  This page is how a call is made and what
-every one does.  The calls are declared in `HCP65/Libraries/UserLib/HCP65User.h`, and a program
-links UserLib's files for the ones it uses.
+kernel call, made with the W65C816's `COP` instruction.  The calls are declared in
+`HCP65/Libraries/UserLib/HCP65User.h`, and a program links UserLib's files for the ones it uses.
 
 ## How a call is made
 
@@ -117,7 +116,7 @@ A program is an executable on the SD card, made by the linker
 | [`KernalSleep`]`(ticks)` | Sleeps for `ticks` of the timer (256 a second) while other programs run. |
 | [`KernalGiveConsole`]`(program)` | Gives the console to another program, on any processor; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
-| [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`, the shell gives the number after a program's name. |
+| [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`; the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |
 
@@ -133,13 +132,12 @@ On Mainboard Full each processor runs up to 13, and a program's ID has its proce
 theirs.  The console and the screen are MPU0's: a program on MPU1 or MPU2 writes, reads, waits for a key and draws
 as one on MPU0 does, its calls carried to MPU0, and has the console when it is given it.
 
-One program has the console (its keyboard and text): the start up program, and a program run with
-[`KernalExecute`] while it runs.  A started program runs in the background: it reads nothing, waiting for input
-waits until it is given the console ([`KernalGiveConsole`]), and what it writes is dropped unless it was started
-with [`KERNAL_START_SHARE`].  A program that ends before the programs it started leaves them running, the kernel's
-(their parent 0 in [`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program
-ends, every program does.  The shell's `&`, `jobs`, `fg` and `kill` use these calls
-([The Console and the Shell](console.md)).
+One program has the console (its keyboard and text): the start up program, and a program run with [`KernalExecute`]
+while it runs.  A started program runs in the background: it reads nothing, and a wait for input lasts until it is given
+the console ([`KernalGiveConsole`]); what it writes is dropped unless it was started with [`KERNAL_START_SHARE`].  A
+program that ends before the programs it started leaves them running, the kernel's (their parent 0 in
+[`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program ends, every program does.
+The shell's `&`, `jobs`, `fg` and `kill` use these calls ([The Console and the Shell](console.md)).
 
 The kernel loads the executable into banks of the new process's own, maps its heap, puts its
 argument where [`KernalGetArgument`] finds it, and starts it at `UserStart` in user mode.  When it
@@ -167,12 +165,12 @@ Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at
 a time.  The last four calls are system calls (`COP 13`, [`SKernalSystemCall`]).
 
-[`KernalLoadMathTables()`] is a system call too: the kernel loads the [maths tables](runtime/w65c816.md#the-maths-tables)
-from `\OS\Math` to `$FB0000`, where every process has them, unless it has since it started.  A program linked with
-them (`UserMathTables.asm`) calls it as it starts, before its globals are made, and goes on if it fails; INIT calls
-it to say why.  The kernel flushes
-the volume after each call that changes the card, so what a call wrote is on the card when it
-returns.
+[`KernalLoadMathTables()`] is a system call too: the kernel loads the
+[maths tables](runtime/w65c816.md#the-maths-tables) from `\OS\Math` to `$FB0000`, where every process
+has them, unless it has loaded them since it started.  A program linked with them (`UserMathTables.asm`)
+calls it as it starts, before its globals are made, and goes on if it fails; INIT calls it to say why.
+The kernel flushes the volume after each call that changes the card, so what a call wrote is on the
+card when it returns.
 
 ### Open files
 
@@ -209,11 +207,11 @@ open a file once if it is written.
 
 | Call | What it does |
 |---|---|
-| `KernalMemoryInfo(&info)` | Main memory's banks: all of them, those programs can have and those no program has, and the [low banks](memory.md#low-banks) and those of them free; and the size and use of the kernel's own heap. |
+| `KernalMemoryInfo(&info)` | Main memory's banks: all of them; those programs can have; those no program has; and the [low banks](memory.md#low-banks) and those of them free.  Also the size and use of the kernel's own heap. |
 | `KernalMapBanks(bank, count)` | Gives the program `count` banks of its heap from `bank`, all or none. |
-| `KernalUnmapBanks(bank, count)` | Takes those of them it has back. |
+| `KernalUnmapBanks(bank, count)` | Takes back those of them it has. |
 | [`KernalShareBanks`]`(bank, count, &id)` | A new [shared block](memory.md#shared-memory) of `count` banks, cleared, mapped from `bank`, and its ID. |
-| [`KernalMapShared`]`(id, bank)` | Maps a shared block another program made from `bank`. |
+| [`KernalMapShared`]`(id, bank)` | Maps, from `bank`, a shared block another program made. |
 | [`KernalUnmapShared`]`(bank)` | Unmaps the shared block mapped from `bank`; the last unmap frees it. |
 
 Libc65's [`malloc`] makes the mapping calls itself as its heap grows and shrinks, so a program seldom
@@ -235,8 +233,8 @@ them ([The Console and the Shell](console.md#the-console)).
 
 ## The screen
 
-The picture the computer shows, which the kernel draws on the Video Board: setting a mode, the
-frames, palettes, writing and reading pixels, blits of SFTs and images, and images' handles
+The picture the computer shows, which the kernel draws on the Video Board: setting a mode; the
+frames; palettes; writing and reading pixels; blits of SFTs and images; and images' handles
 ([The Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
 
 UserLib's `HCP65SFT.h` has what isn't a call but works with them: finding an image or a palette in

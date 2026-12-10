@@ -46,9 +46,7 @@ The [assembler](assembler.md) (Assembler65Lib) and the [simulators](emulator.md)
 
 ## Sources
 
-These pages are written from:
-
-In the HCP65 repository:
+These pages are written from two files in the HCP65 repository:
 
 - `X65C64-Proposal/65C64 Instruction Architecture.xlsx` (V0.1 Prelim), the architecture spreadsheet.
 - `X65C64-Proposal/65C64 Proposal.odt`, the original proposal.

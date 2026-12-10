@@ -2,9 +2,8 @@
 
 The HCP65 has two kinds of memory.  The processor board's 512KB of MPU RAM is the kernel's: its code,
 its data, the drivers and the remap table.  Main memory is the memory boards', up to 16MB, and it is
-what programs run in.  Both are counted in banks of 64KB, the W65C816's.  This page is how the kernel
-shares them out: what it keeps, what each program is given and how a program's heap grows and
-shrinks.  [Memory Map](memory-map.md) is where everything is.
+what programs run in.  Both are counted in banks of 64KB, the W65C816's.  [Memory Map](memory-map.md) is
+where everything is.
 
 ## Main memory's banks
 
@@ -108,7 +107,7 @@ largest sizes) is whole neighbouring banks from the top, rounded up to 64KB.  [`
 take both kinds.
 
 The heap is mapped as it is used.  At its first [`malloc`], Libc65 reads the heap block the kernel
-wrote at `$FF0300` ([`SKernalHeapInfo`]: what was mapped at load, the `HEAP` marker, and the heap's
+wrote at `$FF0300` ([`SKernalHeapInfo`]: what was mapped at load; the `HEAP` marker; and the heap's
 first byte and the byte past its last), and from then on:
 
 - a bank is mapped ([`KernalMapBanks`]) the first time the heap puts a block in it;
