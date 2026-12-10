@@ -181,6 +181,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_SHELL_BANNER		"HCP65 shell 1.  Type help for the commands."
 #define TEST_HCP65_SHELL_HELP_END	"background, as a job.\n/ $\n"	//help's last line (Shell.cpp's ShellHelp), then the prompt.
 #define TEST_HCP65_SHELL_MAX_RUNS	3000		//Of TEST_UART_RUN_CYCLES, for a command.
+#define TEST_HCP65_SHELL_KILL_TRIES	16			//jobs typed until a killed job shows it has ended.
 #define TEST_HCP65_FONT				".." _FS_ ".." _FS_ ".." _FS_ "Fonts" _FS_ "CONSOLE.SFT"
 #define TEST_HCP65_FONT_PATH		"\\OS\\Fonts\\CONSOLE.SFT"
 #define TEST_HCP65_FONT_SIZE		4096		//Its 256 glyphs, a row a byte, to read the screen with.

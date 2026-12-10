@@ -34,6 +34,9 @@ extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 #define PRINT_OTHER_ID		128				//In MPU0's block: the ID of MPU1's program's block,
 #define PRINT_GO			129				//and not 0 once MPU0 has read it.
 #define PRINT_POLLS			2560			//The most ticks either waits for the other.
+#define PRINT_CONSOLE_WAIT	512				//PrintConsoleChild's wait on the console's input, in ticks,
+#define PRINT_CONSOLE_GIVE	64				//and when PrintConsole gives it the console.
+#define PRINT_IMAGE_SIDE	4				//PrintConsoleChild's images.
 #define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
 #define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
@@ -410,6 +413,125 @@ static void PrintShared(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the console is this program's, as the program list says.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PrintHasConsole(void)
+{
+	SKernalProgramInfo	sInfo;
+	uint16				uiAfter;
+	uint16				uiMe;
+
+	uiMe = KernalProgramID();
+	uiAfter = 0;
+	while (KernalNextProgram(uiAfter, &sInfo) == KERNAL_RESULT_SUCCESS)
+	{
+		if (sInfo.uiProgram == uiMe)
+		{
+			return sInfo.bConsole != 0;
+		}
+		uiAfter = sInfo.uiProgram;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// print.exe 14 on MPU1 (C12), the argument's high byte saying how it was
+// started.  1: sharing the console: writes to it, adds a screen image and
+// removes it, and adds another it leaves for its end to free (exit 14).
+// 2: without: what it writes is dropped, and its wait on the console's
+// input waits until PrintConsole gives it the console, then for the
+// input, which doesn't come (exit 15).
+//
+//////////////////////////////////////////////////////////////////////////
+static int PrintConsoleChild(uint8 uiMode)
+{
+	static uint8	auiPixels[PRINT_IMAGE_SIDE * PRINT_IMAGE_SIDE];
+	void*			pvPixels;
+	uint16			uiImage;
+	uint16			uiResult;
+
+	if (uiMode == 1)
+	{
+		uiImage = 0;
+		uiResult = KernalScreenAddImage(auiPixels, PRINT_IMAGE_SIDE, PRINT_IMAGE_SIDE, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage);
+		printf("MPU1 shares the console, image %u", (unsigned int)uiResult);
+		pvPixels = NULL;
+		uiResult = KernalScreenRemoveImage(uiImage, &pvPixels);
+		printf(", removed %u %s\n", (unsigned int)uiResult, (pvPixels == auiPixels) ? "here" : "elsewhere");
+		fflush(stdout);
+		KernalScreenAddImage(auiPixels, PRINT_IMAGE_SIDE, PRINT_IMAGE_SIDE, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage);
+		return 14;
+	}
+	printf("MPU1 in the background\n");
+	fflush(stdout);
+	uiResult = KernalDeviceWait(KERNAL_STANDARD_INPUT, KERNAL_CONSOLE_WAIT_INPUT, PRINT_CONSOLE_WAIT);
+	printf("MPU1 has the console %u, wait %u\n", PrintHasConsole() ? 1u : 0u, (unsigned int)uiResult);
+	fflush(stdout);
+	return 15;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// C12: the console and the screen are MPU0's, for programs on any
+// processor.  print.exe 14 on MPU1 started sharing the console
+// (PrintConsoleChild), and then every image handle, which shows that its
+// end freed the image it left.  Then print.exe 14 on MPU1 started
+// without, given the console part way through its wait; this program's
+// line after it shows that the console came back when it ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintConsole(void)
+{
+	static uint16	auiImages[KERNAL_SCREEN_MAX_IMAGES];
+	static uint8	auiPixels[PRINT_IMAGE_SIDE * PRINT_IMAGE_SIDE];
+	uint16			uiProgram;
+	uint16			uiExitCode;
+	uint16			uiResult;
+	uint16			uiImages;
+	void*			pvPixels;
+
+	uiProgram = 0;
+	uiExitCode = 0;
+	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(14 | (1 << 8)), (uint16)(KERNAL_START_ON(1) | KERNAL_START_SHARE), &uiProgram);
+	if (uiResult == KERNAL_RESULT_SUCCESS)
+	{
+		KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+	}
+	for (uiImages = 0; uiImages < KERNAL_SCREEN_MAX_IMAGES; uiImages++)
+	{
+		if (KernalScreenAddImage(auiPixels, PRINT_IMAGE_SIDE, PRINT_IMAGE_SIDE, 0, KERNAL_SCREEN_NO_PALETTE, &auiImages[uiImages]) != KERNAL_DEVICE_SUCCESS)
+		{
+			break;
+		}
+	}
+	printf("Sharing %u, exit %u, images %u\n", (unsigned int)uiResult, (unsigned int)uiExitCode, (unsigned int)uiImages);
+	while (uiImages > 0)
+	{
+		uiImages--;
+		KernalScreenRemoveImage(auiImages[uiImages], &pvPixels);
+	}
+
+	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(14 | (2 << 8)), KERNAL_START_ON(1), &uiProgram);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		printf("Console start %u\n", (unsigned int)uiResult);
+		return;
+	}
+	fflush(stdout);
+	KernalSleep(PRINT_CONSOLE_GIVE);
+	uiResult = KernalGiveConsole(uiProgram);
+	uiExitCode = 0;
+	KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+	printf("Gave %u, exit %u, console %u\n", (unsigned int)uiResult, (unsigned int)uiExitCode, PrintHasConsole() ? 1u : 0u);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // C10 and C15: PRINT_PLACED programs started without naming a processor,
 // each going to the least busy (each sleeps, so counts 1, and this one
 // runs, so counts 2), then every program on every processor listed, and
@@ -493,6 +615,10 @@ int main(void)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
+	if ((KernalGetArgument() & 0xFF) == 14)
+	{
+		return PrintConsoleChild((uint8)(KernalGetArgument() >> 8));
+	}
 	if ((KernalGetArgument() & 0xFF) == 13)
 	{
 		return PrintSharedChild((uint8)(KernalGetArgument() >> 8));
@@ -521,6 +647,7 @@ int main(void)
 			PrintToMPU1();
 			PrintPlaced();
 			PrintShared();
+			PrintConsole();
 		}
 		return 0;
 	}

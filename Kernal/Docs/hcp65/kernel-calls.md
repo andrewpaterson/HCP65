@@ -115,7 +115,7 @@ A program is an executable on the SD card, made by the linker
 | [`KernalEndProgram`]`(program)` | Asks a program to end: it ends at its next kernel call or turn, and a call it is waiting in gives up. |
 | [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first, MPU0's, then MPU1's and MPU2's: each one's ID, parent, state, whether it has the console, and path. |
 | [`KernalSleep`]`(ticks)` | Sleeps for `ticks` of the timer (256 a second) while other programs run. |
-| [`KernalGiveConsole`]`(program)` | Gives the console to another program of MPU0's; it comes back when that program ends. |
+| [`KernalGiveConsole`]`(program)` | Gives the console to another program, on any processor; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
 | [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`, the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
@@ -129,7 +129,9 @@ console runs first when an interrupt it waits for comes.
 
 On Mainboard Full each processor runs up to 13, and a program's ID has its processor's number above
 [`KERNAL_PROGRAM_PROCESSOR_SHIFT`] (`$01FF` is MPU1's first): [`KernalWaitForProgram`], [`KernalEndProgram`],
-[`KernalNextProgram`] and [`KernalProgramID()`] take or give such IDs, and MPU0's programs keep theirs.
+[`KernalNextProgram`], [`KernalGiveConsole`] and [`KernalProgramID()`] take or give such IDs, and MPU0's programs keep
+theirs.  The console and the screen are MPU0's: a program on MPU1 or MPU2 writes, reads, waits for a key and draws
+as one on MPU0 does, its calls carried to MPU0, and has the console when it is given it.
 
 One program has the console (its keyboard and text): the start up program, and a program run with
 [`KernalExecute`] while it runs.  A started program runs in the background: it reads nothing, waiting for input

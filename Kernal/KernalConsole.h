@@ -12,6 +12,7 @@
 #define KERNAL_CONSOLE_FONT_FILE		"\\OS\\Fonts\\CONSOLE.SFT"	//256 8x16 glyphs, Latin-1, as SFT images (HCP65/Fonts).
 #define KERNAL_CONSOLE_FONT_CHUNK		512		//Bytes of it given to the Video Board's driver at a time.
 #define KERNAL_CONSOLE_TYPED_SIZE		32		//Characters typed and not yet read.
+#define KERNAL_CONSOLE_POLL_TICKS		4		//A satellite's program waiting on the console asks MPU0 this often (C12).
 
 
 //The console: what every process's standard handles reach (KERNAL_STANDARD_INPUT and KERNAL_STANDARD_OUTPUT in

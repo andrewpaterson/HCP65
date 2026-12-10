@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors)
-Next: step 11 of the Order (C12: the console on MPU0)
-Waiting on the user: nothing (Q26 and Q27 answered 2026-12-10)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages; Q23: no pause, a DMA meets only its own processor) C4's file calls, and C5's first part with C8 (each satellite loads its boards' drivers, one list of boards) and C9 (the satellites' bank pools and heaps), C13 and C14 (the maths tables on the satellites; no low banks there), C1's processes on the satellites (MPU0 starts a program on one and waits for it), Q25's forwarding context on each processor, C5's board calls (any program opens any board), C6 (handles and files the caller process's, closed when it ends) and C7 (remote waits time out on the caller), C10 (placement on the least busy processor) and C15 (programs named by processor and ID), C11 (shared memory across processors), C12 (the console on MPU0, a program on any processor can have it; Q28: a satellite's keyboard deferred)
+Next: step 12 of the Order (Part D: MPU1 and MPU2 in the debugger, with the coprocessor session)
+Waiting on the user: Q28 (carried on with my recommendation)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -553,6 +553,32 @@ C12 The console (who is in the foreground, the text, the screen) lives in MPU0's
     forwards its console and screen calls; the foreground program may be on any processor.  The screen's board is
     always MPU0's (the Video Board needs a memory window, H3), but the keyboard need not be: a PS2 or UART board in
     MPU1's or MPU2's socket is reached by MPU0's console like any other board, forwarded to its owner (C5).
+    Built 2026-12-10 (step 11 of the Order), but for a keyboard in a satellite's socket (Q28).  The foreground is a
+    program ID with its processor, MPU0's (KernalForegroundID; mirrored in the shared area's uiForeground for the
+    satellites), and the table of who gave it to whom is MPU0's too.  A satellite's console and screen calls are
+    forwarded to MPU0 with its process's flags (SKernalForwardedCall.uiFlags, KernalCallerFlags, so KERNAL_START_SHARE
+    works there), and a satellite's wait for a key polls MPU0 every KERNAL_CONSOLE_POLL_TICKS (KernalForwardConsoleWait)
+    rather than sleeping in MPU0's forwarding context, which serves one call at a time; it names its call again
+    (KernalForwardCallAgain), as guiKernalCallNumber is another call's once it has slept.  A satellite's program starts
+    with the console when its parent had it (KERNAL_MESSAGE_FOREGROUND), and KernalGiveConsole takes any processor's
+    program.  MPU0's screen images are owned by a byte that names a satellite's program too (KernalScreenOwner:
+    processor above, ID's low nibble below), freed when it ends, when the console comes back as well.  Three bugs found
+    on the way: a satellite read a program into one bank (print.exe is 68KB now: it reads in pieces, into any banks,
+    KernalReadRemoteJob); a satellite passed a process's end on to MPU0 again, which handled it once more after the ID
+    was a new process's and took its images and the console (only MPU0 passes ends on now, and a call that comes after
+    ends waits until they are handled); and, older, kill never ended a program waiting for a key while another had the
+    console: its end waited for the input board's gate in KernalCloseDrivers, which the console's wait let go and took
+    again at once.  KernalTakeGates now lets the first process to sleep for a gate have it: one that finds it free with
+    another waiting steps aside for a tick, once (so it can't deadlock).  The shell keeps its own list of the jobs it
+    started, as each processor lists only its own (jobs, fg; up to 8).  Tests: TestHCP65KernalFull's print.exe 7
+    starts print.exe 14 on MPU1 sharing the console (its write shown, its screen image its own, removed there, and the
+    one it left freed when it ended, so print.exe 7 can have all 64), then one not sharing, whose line is dropped and
+    whose wait for a key sleeps until print.exe 7 gives it the console, which comes back when it ends; with MPU1 held
+    the start fails.  The Shell test starts a second shell with &, lists it with jobs, kills it and sees it done once.
+    Checked that each bites: with the satellite passing ends on again, or without the console coming back when a
+    satellite's program ends, the Full test fails; without the step aside the killed job never ends.  KernalProcessorNumber
+    is a function now (in KernalBootBlock.cpp, which the boot loader shares), not 43 inline copies: 1.2KB.  Room
+    after C12: about 3.0KB (0.5KB, 0.2KB and 2.3KB).
 C13 The maths tables: loaded once by MPU0; each processor maps the same physical banks into its processes.
     Built 2026-12-10 (step 6 of the Order).  MPU0 puts its tables' banks in the shared area (auiTableBanks) and each
     satellite takes them at start, so a process's page maps them as on MPU0.  A satellite's maths tables call asks
@@ -622,7 +648,7 @@ The rest, agreed 2026-12-10 (the user: "Go ahead with steps 1 to 13"):
 9  C10 and C15: placement; processes named by processor and ID (the milestone: a program on each processor) (built
    2026-12-10).
 10 C11: shared memory across processors (built 2026-12-10).
-11 C12: the console on MPU0.
+11 C12: the console on MPU0 (built 2026-12-10, but for a keyboard in a satellite's socket, Q28).
 12 Part D: MPU1 and MPU2 in the debugger (with the coprocessor session).
 13 The rest of Part E, then the plan finished.
 
@@ -819,4 +845,12 @@ Q27 What "least busy" is for placement (C10, decided while building, not blockin
     changes with every sleep, so each processor would publish it at each switch, and placement would depend on
     timing; (c) (a) with the sleeping ones counted at half.  My recommendation: (a).
     Answered 2026-12-10: (c), a sleeping process counts half.  Built with C10 (step 9).
+Q28 A keyboard in a satellite's socket (C12, decided while building, not blocking).  C12 says a PS2 or UART board in
+    MPU1's or MPU2's socket can be the console's keyboard, reached through C5's forwarding.  The console's input board
+    is chosen at MPU0's start from MPU0's own boards, and its wait for a key holds that board's gate while it sleeps,
+    which a forwarded board's wait can't do (the owner's forwarding context serves one call at a time, Q25).  Options:
+    (a) defer it: the console's keyboard is one of MPU0's boards, and a satellite's keyboard is a board its programs
+    open (C5), as now; (b) poll a satellite's keyboard from MPU0 as a satellite's wait polls MPU0 (C12), with key
+    lag of up to KERNAL_CONSOLE_POLL_TICKS and more kernal room (about 0.5KB, of the 3KB left).  My recommendation:
+    (a); the Full Mainboard's machines have the keyboard in MPU0's sockets.  Carried on with (a).
 

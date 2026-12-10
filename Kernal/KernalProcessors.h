@@ -95,6 +95,7 @@
 #define KERNAL_MESSAGE_MAP_SHARED		25			//To MPU0: the sender maps shared block auiData[0] too.
 #define KERNAL_MESSAGE_SHARED			26			//The answer to either: auiData[0-3] the KERNAL_PROCESS_* result, [4] the block.
 #define KERNAL_MESSAGE_UNMAP_SHARED		27			//To MPU0: the sender maps shared block auiData[0] no more.
+#define KERNAL_MESSAGE_FOREGROUND		28			//To MPU0: the sender's process auiData[0] gives the foreground to its child [1] (C12).
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -212,7 +213,8 @@ struct SKernalForwardedCall
 	uint16			uiX;
 	uint16			uiY;
 	uint8			uiCall;			//KERNAL_CALL_*.
-	uint16			uiCaller;		//Whose call: its processor above KERNAL_DEVICE_PROCESSOR_SHIFT and its process (C6).
+	uint16			uiCaller;		//Whose call: its processor above KERNAL_DEVICE_PROCESSOR_SHIFT and its process (C6),
+	uint8			uiFlags;		//and its KERNAL_PROCESS_* flags (KernalCallerFlags: whether it shares the console, C12).
 };
 
 
@@ -236,14 +238,15 @@ struct SKernalShared
 	SKernalMessageQueue	aasQueues[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To].
 	uint8				auiSharedOwners[KERNAL_NUM_BANKS];			//MPU0's: the shared block each physical bank is, 0 if none (C11),
 	uint8				auiSharedSizes[KERNAL_MAX_SHARED_BLOCKS];	//and each block's banks.
+	volatile uint16		uiForeground;		//MPU0's: the program with the console's foreground (KernalForegroundID, C12).
 };
 
+extern SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
 
-//Which processor this is: 0 (MPU0, the master, and the Small Mainboard's) to 2.
-inline uint8 KernalProcessorNumber(void)
-{
-	return (uint8)(*(volatile uint8*)KERNAL_NMI_STATE_ADDRESS >> KERNAL_PROCESSOR_SHIFT);
-}
+
+//Which processor this is: 0 (MPU0, the master, and the Small Mainboard's) to 2.  Not inline: its 43 copies were
+//1.2KB (2026-12-10).
+__attribute__((noinline)) uint8 KernalProcessorNumber(void);
 
 
 SKernalBootBlock*	KernalFindBootBlock(bool bSum);
@@ -265,7 +268,9 @@ bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA,
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);
 void				KernalForwardMain(void);
-uint16				KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcessor, uint16* puiProgram);
+uint16				KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram);
+void				KernalTellForeground(uint8 uiParent, uint8 uiChild);
+bool				KernalIsRemoteRunning(uint16 uiProgram);
 uint16				KernalWaitForRemote(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);
 
 extern "C" volatile uint8	gbKernalSignalled;		//Not 0: a signal came; the queues are looked at.

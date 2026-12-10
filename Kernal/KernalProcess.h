@@ -99,6 +99,7 @@ extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
 uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
 bool	KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters, uint16 uiCaller);
 bool	KernalForwardRunningCall(uint8 uiTo, uint32 uiTicks);
+bool	KernalForwardCallAgain(uint8 uiTo, uint8 uiCall, SKernalCall* psRegisters, uint32 uiTicks);
 void	KernalFreeCallerResources(uint16 uiCaller);
 uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);

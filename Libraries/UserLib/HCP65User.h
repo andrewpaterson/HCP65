@@ -97,7 +97,8 @@ struct SKernalProgramInfo
 //MPU0 if they are as busy), or on the one KERNAL_START_ON names, and it stays there; a program on MPU1 or MPU2 starts
 //one on its own processor.  One on MPU1 or MPU2 reads files through MPU0 (C1); KERNAL_RESULT_NO_PROCESSOR if that
 //processor isn't up.  Every program's ID has its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT (C15):
-//KernalWaitForProgram, KernalEndProgram and KernalNextProgram take any; KernalGiveConsole only MPU0's yet.
+//KernalWaitForProgram, KernalEndProgram, KernalNextProgram and KernalGiveConsole take any.  The console and the screen
+//are MPU0's: a program on MPU1 or MPU2 uses them as one on MPU0 does, its calls carried there (C12).
 extern "C" uint16	KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram);
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
@@ -118,8 +119,8 @@ extern "C" uint16	KernalNextProgram(uint16 uiAfter, SKernalProgramInfo* psInfo);
 //Sleeps for uiTicks of the timer while other programs run.  KERNAL_RESULT_ENDED if the program was asked to end first.
 extern "C" uint16	KernalSleep(uint32 uiTicks);
 
-//Gives the console to uiProgram; it goes back to the caller when uiProgram ends.  KERNAL_RESULT_NOT_FOREGROUND if the
-//caller hasn't got it, KERNAL_RESULT_NOT_FOUND if there is no such program running.
+//Gives the console to uiProgram, on any processor; it goes back to the caller when uiProgram ends.
+//KERNAL_RESULT_NOT_FOREGROUND if the caller hasn't got it, KERNAL_RESULT_NOT_FOUND if there is no such program running.
 extern "C" uint16	KernalGiveConsole(uint16 uiProgram);
 
 //The program's own ID.

@@ -24,6 +24,7 @@
 #define SHELL_KEY_DELETE		0x7F
 #define SHELL_KEY_CANCEL		0x03		//Ctrl-C: the line is dropped.
 #define SHELL_KEY_ESCAPE		0x1B		//A terminal's escape sequence (an arrow key): skipped.
+#define SHELL_MAX_JOBS			8			//The jobs started with & that jobs lists at once.
 
 
 typedef bool	(*ShellCommandFunction)(uint16 uiWords, char** aszWords);
@@ -37,10 +38,20 @@ struct SShellCommand
 };
 
 
+//A program started with &.  The shell keeps its own list, as a job may run on any processor of the Full Mainboard,
+//and a processor lists only its own programs.
+struct SShellJob
+{
+	uint16	uiProgram;		//Its ID (with its processor), 0 if the entry is free.
+	char	szPath[SHELL_PATH_LENGTH];
+};
+
+
 char	gszShellDirectory[SHELL_PATH_LENGTH];	//The current directory as FAT has it: "\" or "\NAME\NAME", no '\' at the end.
 uint8	gauiShellBuffer[SHELL_COPY_SIZE];
 char	gacShellOutput[SHELL_OUTPUT_SIZE];		//What is written and not yet sent to the console.
 uint16	guiShellOutput;
+SShellJob	gasShellJobs[SHELL_MAX_JOBS];
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -865,37 +876,79 @@ static void ShellWriteEnded(const char* szPath, uint16 uiResult, uint16 uiExitCo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The programs the shell started with & (and those they left behind),
-// running or ended; an ended one's exit code is shown once, and then it
-// is forgotten.
+// The program uiProgram, started with & from szPath, kept for jobs; false
+// if the list is full.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellAddJob(uint16 uiProgram, const char* szPath)
+{
+	uint16	i;
+
+	for (i = 0; i < SHELL_MAX_JOBS; i++)
+	{
+		if (gasShellJobs[i].uiProgram == 0)
+		{
+			gasShellJobs[i].uiProgram = uiProgram;
+			strcpy(gasShellJobs[i].szPath, szPath);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The job uiProgram is forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellForgetJob(uint16 uiProgram)
+{
+	uint16	i;
+
+	for (i = 0; i < SHELL_MAX_JOBS; i++)
+	{
+		if (gasShellJobs[i].uiProgram == uiProgram)
+		{
+			gasShellJobs[i].uiProgram = 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The programs the shell started with &, on any processor, running or
+// ended; an ended one's exit code is shown once, and then it is
+// forgotten.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellJobs(uint16 uiWords, char** aszWords)
 {
-	SKernalProgramInfo	sInfo;
-	uint16				uiShell;
-	uint16				uiAfter;
-	uint16				uiExitCode;
+	SShellJob*	psJob;
+	uint16		uiResult;
+	uint16		uiExitCode;
+	uint16		i;
 
-	uiShell = KernalProgramID();
-	uiAfter = 0;
-	while (KernalNextProgram(uiAfter, &sInfo) == KERNAL_RESULT_SUCCESS)
+	for (i = 0; i < SHELL_MAX_JOBS; i++)
 	{
-		uiAfter = sInfo.uiProgram;
-		//A parent is a program on the child's own processor.
-		if ((sInfo.uiParent != (uiShell & 0xFF)) || ((sInfo.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT) != (uiShell >> KERNAL_PROGRAM_PROCESSOR_SHIFT)))
+		psJob = &gasShellJobs[i];
+		if (psJob->uiProgram == 0)
 		{
 			continue;
 		}
 		ShellWriteChar('[');
-		ShellWriteNumber(sInfo.uiProgram, 0);
+		ShellWriteNumber(psJob->uiProgram, 0);
 		ShellWrite("] ");
-		ShellWritePath(sInfo.szPath);
-		if (sInfo.uiState != KERNAL_PROGRAM_ENDED)
+		ShellWritePath(psJob->szPath);
+		uiExitCode = 0;
+		uiResult = KernalWaitForProgram(psJob->uiProgram, 0, &uiExitCode);
+		if (uiResult == KERNAL_RESULT_RUNNING)
 		{
 			ShellWrite(" running\n");
+			continue;
 		}
-		else if (KernalWaitForProgram(sInfo.uiProgram, 0, &uiExitCode) == KERNAL_RESULT_EXITED)
+		if (uiResult == KERNAL_RESULT_EXITED)
 		{
 			ShellWrite(" done, exit code ");
 			ShellWriteNumber(uiExitCode, 0);
@@ -905,6 +958,7 @@ static bool ShellJobs(uint16 uiWords, char** aszWords)
 		{
 			ShellWrite(" done\n");
 		}
+		psJob->uiProgram = 0;
 	}
 	return true;
 }
@@ -922,7 +976,7 @@ static bool ShellFg(uint16 uiWords, char** aszWords)
 	uint16	uiResult;
 	uint16	uiExitCode;
 
-	if (!ShellNeeds(uiWords, 2, "fg <job>"))
+	if (!ShellNeeds(uiWords, 1, "fg <job>"))
 	{
 		return true;
 	}
@@ -938,6 +992,7 @@ static bool ShellFg(uint16 uiWords, char** aszWords)
 	}
 	uiExitCode = 0;
 	uiResult = KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
+	ShellForgetJob(uiProgram);
 	if (uiResult == KERNAL_RESULT_NOT_CHILD)
 	{
 		ShellWrite("It isn't the shell's job.\n");
@@ -955,7 +1010,7 @@ static bool ShellFg(uint16 uiWords, char** aszWords)
 //////////////////////////////////////////////////////////////////////////
 static bool ShellKill(uint16 uiWords, char** aszWords)
 {
-	if (!ShellNeeds(uiWords, 2, "kill <job>"))
+	if (!ShellNeeds(uiWords, 1, "kill <job>"))
 	{
 		return true;
 	}
@@ -1093,7 +1148,7 @@ static void ShellRun(uint16 uiWords, char** aszWords)
 		}
 		ShellWriteChar('[');
 		ShellWriteNumber(uiProgram, 0);
-		ShellWrite("]\n");
+		ShellWrite(ShellAddJob(uiProgram, szPath) ? "]\n" : "], not listed by jobs: it lists 8 at once\n");
 		return;
 	}
 	uiResult = KernalExecute(szPath, uiArgument, &uiExitCode);

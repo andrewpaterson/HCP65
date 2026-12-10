@@ -67,12 +67,13 @@
 #define KERNAL_GATE_SCREEN			25
 #define KERNAL_GATE_FORWARD			26			//A satellite's one forwarded call at a time (KernalProcessors.h).
 #define KERNAL_NUM_GATES			27
+#define KERNAL_GATE_NO_WAITER		KERNAL_KERNAL_CONTEXT	//No process waits for the gate (KernalTakeGates).
 #define KERNAL_GATE(uiSlot)			(1ul << (uiSlot))
 
 
 void	KernalInitScheduler(void);
 void	KernalStartForwarding(void);
-uint16	KernalCallerID(void);
+KERNAL_NO_INLINE uint16	KernalCallerID(void);
 uint8	KernalLoad(void);
 bool	KernalCanSleepForCall(void);
 
@@ -88,7 +89,7 @@ void	KernalEndAllProcesses(void);
 bool	KernalIsEndAsked(void);
 uint8	KernalProcessState(uint8 uiProcess);
 uint8	KernalProcessParent(uint8 uiProcess);
-uint8	KernalProcessFlags(uint8 uiProcess);
+KERNAL_NO_INLINE uint8	KernalProcessFlags(uint8 uiProcess);
 uint8	KernalNextProcess(uint8 uiAfter);
 
 void	KernalSleepForInterrupt(void);
@@ -97,11 +98,19 @@ void	KernalSleepForEventOrTicks(uint32 uiTicks);
 bool	KernalSleepTicks(uint32 uiTicks);
 void	KernalEvent(void);
 
-uint8	KernalForeground(void);
-bool	KernalIsForeground(void);
-uint16	KernalGiveForeground(uint8 uiProcess);
+KERNAL_NO_INLINE uint16	KernalForegroundID(void);
+KERNAL_NO_INLINE bool	KernalIsForeground(void);
+uint16	KernalGiveForeground(uint16 uiProgram);
+KERNAL_NO_INLINE void	KernalPassForeground(uint16 uiFrom, uint16 uiTo);
+void	KernalForegroundEnded(uint16 uiEnded);
+KERNAL_NO_INLINE uint8	KernalCallerFlags(void);
+
+extern uint8	guiKernalForwardFlags;
+
+#define KERNAL_FOREGROUND_NONE		0xFF		//KernalForegroundIndex: not a process.
 
 bool	KernalIsProcessID(uint8 uiProcess);
+KERNAL_NO_INLINE bool	KernalIsLive(uint8 uiProcess);
 void	KernalTakeGates(uint32 uiGates);
 void	KernalLeaveGates(uint32 uiGates);
 

@@ -293,11 +293,20 @@ preempts.
 
 A board's driver is entered by one process at a time: device calls take its gate ([`KernalTakeGates`]), and a
 second caller sleeps until the first leaves, so a call that sleeps part way through a driver is safe.  The console
-and the screen have gates of their own; a console wait for a key holds only the input board's.  The file system
+and the screen have gates of their own; a console wait for a key holds only the input board's.  A gate let go goes
+to the first process that slept for it: one that finds it free with another waiting steps aside for a tick, once.
+Without that a wait for a key, which lets the input board's gate go and takes it again at once, kept it from an
+ending process's [`KernalCloseDrivers`] for ever, and a killed program never ended.  The file system
 never sleeps (the SD Card Board's DMA wait doesn't switch), so it needs no gate.
 
-The console's foreground ([`KernalForeground`]) is the start up program's, passed to a program it executes and back
-when that ends, or given with [`KernalGiveForeground`].  A background process's console reads return nothing, its
+The console's foreground ([`KernalForegroundID`]) is the start up program's, passed to a program it executes and back
+when that ends, or given with [`KernalGiveForeground`].  It is a program ID with its processor (MPU0 keeps it, and
+mirrors it in the shared area for the satellites): on Mainboard Full a program on MPU1 or MPU2 can have it (C12).
+A satellite's console and screen calls are forwarded to MPU0 with the caller's flags ([`KernalCallerFlags`]), and
+its wait for a key polls MPU0 every [`KERNAL_CONSOLE_POLL_TICKS`] (MPU0's forwarding context serves one call at a
+time, so it must not sleep there).  When a satellite's program ends MPU0 takes back its screen images and gives the
+console back; MPU0 handles the ends that came before a forwarded call first, as the call's program may have a new
+process's ID that an end still to be handled would take from it.  A background process's console reads return nothing, its
 writes are dropped unless it was started with [`KERNAL_PROCESS_SHARE`], and its input wait sleeps until it has the
 foreground.  A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the
 start up program ends, [`KernalEndAllProcesses`] ends the rest.

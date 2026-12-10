@@ -1725,7 +1725,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 			return gsKernalCall.uiA;
 		}
 	}
-	else if ((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber())
+	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && (sCall.uiCall != KERNAL_PROGRAM_CALL_GIVE_CONSOLE))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
@@ -1742,17 +1742,17 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		//has the processor's number above.
 		uiProcess = (uint8)(sCall.uiValue >> (16 + KERNAL_START_PROCESSOR_SHIFT));
 		uiProcess = (uiProcess == 0) ? KernalPlaceProgram() : (uint8)(uiProcess - 1);
-		if (uiProcess != KernalProcessorNumber())
-		{
-			uiRemote = 0;
-			uiResult = KernalStartRemote(szPath, (uint16)sCall.uiValue, uiProcess, &uiRemote);
-			sCall.uiResult = uiRemote;
-			break;
-		}
 		uiFlags = KERNAL_PROCESS_BACKGROUND;
 		if ((sCall.uiValue >> 16) & KERNAL_START_SHARE)
 		{
 			uiFlags |= KERNAL_PROCESS_SHARE;
+		}
+		if (uiProcess != KernalProcessorNumber())
+		{
+			uiRemote = 0;
+			uiResult = KernalStartRemote(szPath, (uint16)sCall.uiValue, uiFlags, uiProcess, &uiRemote);
+			sCall.uiResult = uiRemote;
+			break;
 		}
 		uiProcess = 0;
 		uiResult = KernalCreateProcess(szPath, (uint16)sCall.uiValue, uiFlags, &uiProcess);
@@ -1785,7 +1785,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		sInfo.uiProgram = (uint16)(((uint16)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | uiProcess);
 		sInfo.uiParent = KernalProcessParent(uiProcess);
 		sInfo.uiState = KernalProcessState(uiProcess);
-		sInfo.bConsole = KernalForeground() == uiProcess;
+		sInfo.bConsole = KernalForegroundID() == sInfo.uiProgram;
 		strcpy(sInfo.szPath, KernalProcessPathOf(uiProcess));
 		if (!KernalCopyToUser(sCall.uiAddress, (uint8*)&sInfo, sizeof(SKernalProgramInfo)))
 		{
@@ -1796,12 +1796,17 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 	case KERNAL_PROGRAM_CALL_SLEEP:
 		return KernalSleepTicks(sCall.uiValue) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_ENDED;
 
+	//C12: the foreground is MPU0's.  A satellite checks its own programs, as MPU0 can't.
 	case KERNAL_PROGRAM_CALL_GIVE_CONSOLE:
-		if (sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)
+		if (KernalProcessorNumber() == 0)
+		{
+			return KernalGiveForeground(sCall.uiProgram);
+		}
+		if (((sCall.uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT) == KernalProcessorNumber()) && !KernalIsLive((uint8)sCall.uiProgram))
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
-		return KernalGiveForeground((uint8)sCall.uiProgram);
+		return KernalForwardRunningCall(0, KERNAL_FORWARD_TICKS) ? gsKernalCall.uiA : KERNAL_PROCESS_NO_PROCESSOR;
 
 	case KERNAL_PROGRAM_CALL_ID:
 		sCall.uiResult = ((uint32)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | guiKernalProcess;
@@ -1962,9 +1967,19 @@ extern "C" void KernalCopCall(void)
 	}
 
 	//The calls that never sleep run on the file stack (KernalOnFileStack), the rest on the process's.  A satellite's
-	//processes' file calls run on MPU0, which has the card (C4): the process sleeps for the answer, on its own stack.
+	//processes' file calls run on MPU0, which has the card (C4), and their screen calls, as the screen is MPU0's (C12):
+	//the process sleeps for the answer, on its own stack.
 	switch (guiKernalCallNumber)
 	{
+	case KERNAL_CALL_SCREEN:
+		if (KernalProcessorNumber() != 0)
+		{
+			KernalForwardProcessCall();
+			break;
+		}
+		KernalCopDispatch();
+		break;
+
 	case KERNAL_CALL_FILE_SIZE:
 	case KERNAL_CALL_FILE_LOAD:
 	case KERNAL_CALL_FILE_READ:
@@ -2025,6 +2040,7 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	case KERNAL_CALL_FILE:
 	case KERNAL_CALL_DEVICE:
 	case KERNAL_CALL_PROGRAM:
+	case KERNAL_CALL_SCREEN:
 		break;
 	default:
 		return false;
@@ -2050,7 +2066,7 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	bRan = (gpuiKernalArguments != NULL);
 	if (bRan)
 	{
-		if ((uiCall == KERNAL_CALL_DEVICE) || (uiCall == KERNAL_CALL_PROGRAM))
+		if ((uiCall == KERNAL_CALL_DEVICE) || (uiCall == KERNAL_CALL_PROGRAM) || (uiCall == KERNAL_CALL_SCREEN))
 		{
 			KernalCopDispatch();
 		}
@@ -2080,6 +2096,20 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 bool KernalForwardRunningCall(uint8 uiTo, uint32 uiTicks)
 {
 	return KernalForwardCall(uiTo, guiKernalCallNumber, KernalRemapPage(guiKernalProcess), &gsKernalCall.uiA, &gsKernalCall.uiX, &gsKernalCall.uiY, uiTicks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running process's call uiCall, with the registers in *psRegisters,
+// run by processor uiTo as KernalForwardRunningCall does: for a call
+// that forwards again after it has slept, when guiKernalCallNumber and
+// gsKernalCall's registers may be another call's (C12).
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalForwardCallAgain(uint8 uiTo, uint8 uiCall, SKernalCall* psRegisters, uint32 uiTicks)
+{
+	return KernalForwardCall(uiTo, uiCall, KernalRemapPage(guiKernalProcess), &psRegisters->uiA, &psRegisters->uiX, &psRegisters->uiY, uiTicks);
 }
 
 

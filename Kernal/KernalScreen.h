@@ -23,11 +23,13 @@
 
 extern "C" SKernalImage	gasKernalScreenImages[KERNAL_SCREEN_MAX_IMAGES];
 
+uint8	KernalScreenOwner(uint16 uiProgram);
+
 class CKernalScreen
 {
 protected:
 	CKernalDriver*	mpcVideo;		//The Video Board's driver while a process has the picture.
-	uint8			muiProcess;		//That process, 0 if none.
+	uint8			muiProcess;		//That process (KernalScreenOwner), 0 if none.
 	uint8			muiPalette;		//The palette set (KERNAL_SCREEN_CALL_SET_PALETTE), which an image's blit puts back.
 
 public:

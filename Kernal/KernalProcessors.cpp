@@ -12,6 +12,7 @@
 #include "KernalProcessors.h"
 #include "KernalSystemCalls.h"
 #include "KernalScheduler.h"
+#include "KernalScreen.h"
 
 
 #define KERNAL_PROCESSOR_FULL_ADDRESS	(KERNAL_REGISTERS + (uint32)KERNAL_PROCESSOR_DEVICE_SLOT * KERNAL_SMALL_SLOT_SIZE)	//32 bit: int is 16.
@@ -26,12 +27,13 @@
 
 volatile uint8			gbKernalSignalled;
 uint8					guiKernalRaised;
-static SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
+SKernalShared*			gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
 static volatile uint8	gbKernalBusy;			//A satellite: KERNAL_MESSAGE_BUSY asked it to write main memory.
 static uint16			guiKernalForwardTag;	//Its last forwarded call's.
 static bool				gbKernalServing;		//MPU0: in KernalServeMessages.
 static volatile uint8	guiKernalCallsPending;	//Bit n: MPUn's forwarded call waits for the forwarding context (Q25),
-static uint16			gauiKernalCallTags[KERNAL_MAX_PROCESSORS];	//with its tag.
+static uint16			gauiKernalCallTags[KERNAL_MAX_PROCESSORS];	//with its tag,
+static volatile uint8	guiKernalEndsFirst;		//and bit n set if ends were waiting when it came (KernalForwardMain).
 static volatile uint8	gauiKernalLoads[KERNAL_MAX_PROCESSORS];	//MPU0: each satellite's answer to KERNAL_MESSAGE_ASK_LOAD,
 static volatile uint8	guiKernalLoadsIn;		//bit n set once MPUn's has come (KernalPlaceProgram).
 static volatile uint16	gauiKernalEndsPending[KERNAL_MAX_PROCESSORS];	//Bit n: MPUm's process KERNAL_PROCESS_BASE_ID + n ended,
@@ -357,6 +359,10 @@ static void KernalCallMessage(uint8 uiFrom, SKernalMessage* psMessage)
 	{
 		gauiKernalCallTags[uiFrom] = psMessage->uiTag;
 		guiKernalCallsPending = (uint8)(guiKernalCallsPending | (1 << uiFrom));
+		if (gauiKernalEndsPending[0] | gauiKernalEndsPending[1] | gauiKernalEndsPending[2])
+		{
+			guiKernalEndsFirst = (uint8)(guiKernalEndsFirst | (1 << uiFrom));
+		}
 	}
 	else if (psMessage->uiType == KERNAL_MESSAGE_LOAD)
 	{
@@ -382,8 +388,11 @@ static void KernalCallMessage(uint8 uiFrom, SKernalMessage* psMessage)
 //////////////////////////////////////////////////////////////////////////
 //
 // The forwarding context's main (Q25, KernalStartForwarding): runs the
-// calls the other processors forward, one at a time, sleeping between.
-// Doesn't return.
+// calls the other processors forward, one at a time, sleeping between,
+// and handles the ends of their processes.  A call that came after ends
+// waits until they are handled (C12): its caller may be a new process
+// with an ended one's ID, whose end would otherwise take its images and
+// the console.  Doesn't return.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalForwardMain(void)
@@ -397,12 +406,16 @@ void KernalForwardMain(void)
 		bMore = false;
 		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
 		{
-			if (guiKernalCallsPending & (1 << uiFrom))
+			if ((guiKernalCallsPending & ~guiKernalEndsFirst) & (1 << uiFrom))
 			{
 				guiKernalCallsPending = (uint8)(guiKernalCallsPending & ~(1 << uiFrom));
 				KernalServeCall(uiFrom, gauiKernalCallTags[uiFrom]);
 				bMore = true;
 			}
+		}
+		guiKernalEndsFirst = 0;
+		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
+		{
 			for (i = 0; i < 16; i++)
 			{
 				if (gauiKernalEndsPending[uiFrom] & (1 << i))
@@ -430,8 +443,19 @@ void KernalForwardMain(void)
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalRemoteProcessEnded(uint8 uiProcessor, uint8 uiProcess)
 {
-	KernalFreeCallerResources((uint16)(((uint16)uiProcessor << KERNAL_DEVICE_PROCESSOR_SHIFT) | uiProcess));
-	KernalPassEnd(uiProcessor, uiProcess);
+	uint16	uiCaller;
+
+	uiCaller = (uint16)(((uint16)uiProcessor << KERNAL_DEVICE_PROCESSOR_SHIFT) | uiProcess);
+	KernalFreeCallerResources(uiCaller);
+
+	//Only MPU0 passes it on: a satellite that did sent it back to MPU0, which handled it again once the processor
+	//had given the ID to a new process, closing its files and handles (C12).
+	if (KernalProcessorNumber() == 0)
+	{
+		gcKernalScreen.ProcessEnded(KernalScreenOwner(uiCaller));
+		KernalForegroundEnded(uiCaller);
+		KernalPassEnd(uiProcessor, uiProcess);
+	}
 }
 
 
@@ -632,6 +656,47 @@ void KernalTellProcessEnded(uint8 uiProcess)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite (C12): its process uiParent, which has the foreground, has
+// started uiChild to run in it, so MPU0 gives it to uiChild
+// (KERNAL_MESSAGE_FOREGROUND), before uiChild's first console call.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalTellForeground(uint8 uiParent, uint8 uiChild)
+{
+	SKernalMessage	sMessage;
+
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = KERNAL_MESSAGE_FOREGROUND;
+	sMessage.auiData[0] = uiParent;
+	sMessage.auiData[1] = uiChild;
+	KernalSendMessage(0, &sMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU0: whether uiProgram (by processor and ID) is a program MPU0
+// started on a satellite that hasn't ended (C12).
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE bool KernalIsRemoteRunning(uint16 uiProgram)
+{
+	uint8	i;
+
+	for (i = 0; i < KERNAL_MAX_REMOTE_PROGRAMS; i++)
+	{
+		if ((gasKernalRemotes[i].uiState == KERNAL_REMOTE_RUNNING) && (gasKernalRemotes[i].uiProcessor == (uint8)(uiProgram >> KERNAL_PROGRAM_PROCESSOR_SHIFT)) &&
+			(gasKernalRemotes[i].uiProcess == (uint8)uiProgram))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Runs processor uiFrom's forwarded call (its SKernalForwardedCall), in
 // the forwarding context, and answers it.
 //
@@ -648,6 +713,7 @@ KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 	sRegisters.uiA = psCall->uiA;
 	sRegisters.uiX = psCall->uiX;
 	sRegisters.uiY = psCall->uiY;
+	guiKernalForwardFlags = psCall->uiFlags;
 	bRan = KernalRunForwardedCall(KernalForwardPage(uiFrom), psCall->uiCall, psCall->auiPage, &sRegisters, psCall->uiCaller);
 	psCall->uiA = sRegisters.uiA;
 	psCall->uiX = sRegisters.uiX;
@@ -707,6 +773,10 @@ KERNAL_NO_INLINE static void KernalServeMessage(uint8 uiFrom, SKernalMessage* ps
 	else if (psMessage->uiType == KERNAL_MESSAGE_UNMAP_SHARED)
 	{
 		KernalDropShared(psMessage->auiData[0]);
+	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_FOREGROUND)
+	{
+		KernalPassForeground((uint16)(((uint16)uiFrom << KERNAL_DEVICE_PROCESSOR_SHIFT) | psMessage->auiData[0]), (uint16)(((uint16)uiFrom << KERNAL_DEVICE_PROCESSOR_SHIFT) | psMessage->auiData[1]));
 	}
 }
 
@@ -862,6 +932,7 @@ bool KernalForwardCall(uint8 uiTo, uint8 uiCall, const uint8* puiPage, uint16* p
 	psCall->uiY = *puiY;
 	psCall->uiCall = uiCall;
 	psCall->uiCaller = KernalCallerID();
+	psCall->uiFlags = KernalCallerFlags();
 
 	if (bSleep)
 	{
@@ -1616,6 +1687,7 @@ void KernalStartSatellites(void)
 	}
 	memset(gpsKernalShared, 0, sizeof(SKernalShared));
 	memcpy(gpsKernalShared->auiTableBanks, gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS);
+	gpsKernalShared->uiForeground = KernalForegroundID();
 	psBlock->psShared = gpsKernalShared;
 	psBlock->uiNumParts = KERNAL_BOOT_BLOCK_PARTS;
 	for (i = 0; i < KERNAL_MAX_PROCESSORS; i++)
@@ -1687,7 +1759,7 @@ static void KernalSatellitePrograms(SKernalMessage* psMessage)
 		uiSize = KernalGetLong(&psMessage->auiData[4]);
 		uiProcess = 0;
 		uiResult = KernalCreateProcessFrom((const char*)&puiBytes[uiSize], puiBytes, uiSize, (uint16)(psMessage->auiData[8] | (psMessage->auiData[9] << 8)),
-										   KERNAL_PROCESS_BACKGROUND, &uiProcess);
+										   (uint8)(KERNAL_PROCESS_BACKGROUND | (psMessage->auiData[10] & KERNAL_PROCESS_SHARE)), &uiProcess);
 		if (uiResult == KERNAL_PROCESS_NONE)
 		{
 			gauiKernalRunTags[uiProcess - KERNAL_PROCESS_BASE_ID] = psMessage->uiTag;
@@ -1772,6 +1844,8 @@ static void KernalReadRemoteJob(void)
 {
 	CFatFile	cFile;
 	lsize		uiRead;
+	uint32		uiDone;
+	uint32		uiPiece;
 
 	gpuiKernalRemoteBytes = NULL;
 	guiKernalRemoteResult = KERNAL_PROCESS_NOT_FOUND;
@@ -1782,11 +1856,24 @@ static void KernalReadRemoteJob(void)
 	}
 	guiKernalRemoteSize = cFile.Size();
 	guiKernalRemoteResult = KERNAL_PROCESS_NO_MEMORY;
-	gpuiKernalRemoteBytes = (uint8*)KernalMainMalloc(guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH, true);
+	gpuiKernalRemoteBytes = (uint8*)KernalMainMalloc(guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH, KERNAL_MAIN_ANY_BANKS);
 	if (gpuiKernalRemoteBytes)
 	{
+		//Read a piece at a time, none crossing a bank: the SD Card Board's DMA doesn't count past one.
 		guiKernalRemoteResult = KERNAL_PROCESS_BAD_FILE;
-		if ((cFile.Read(gpuiKernalRemoteBytes, guiKernalRemoteSize, &uiRead) == FAT_SUCCESS) && (uiRead == guiKernalRemoteSize))
+		for (uiDone = 0; uiDone < guiKernalRemoteSize; uiDone += uiPiece)
+		{
+			uiPiece = 0x10000 - (((uint32)gpuiKernalRemoteBytes + uiDone) & 0xFFFF);
+			if (uiPiece > guiKernalRemoteSize - uiDone)
+			{
+				uiPiece = guiKernalRemoteSize - uiDone;
+			}
+			if ((cFile.Read(&gpuiKernalRemoteBytes[uiDone], uiPiece, &uiRead) != FAT_SUCCESS) || (uiRead != uiPiece))
+			{
+				break;
+			}
+		}
+		if (uiDone >= guiKernalRemoteSize)
 		{
 			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize], gszKernalRemotePath);
 			guiKernalRemoteResult = KERNAL_PROCESS_NONE;
@@ -1814,7 +1901,7 @@ static void KernalReadRemoteJob(void)
 // read them).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcessor, uint16* puiProgram)
+uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram)
 {
 	SKernalRemoteProgram*	psRemote;
 	SKernalMessage			sMessage;
@@ -1860,6 +1947,7 @@ uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiProcesso
 	KernalPutLong(&sMessage.auiData[4], guiKernalRemoteSize);
 	sMessage.auiData[8] = (uint8)uiArgument;
 	sMessage.auiData[9] = (uint8)(uiArgument >> 8);
+	sMessage.auiData[10] = uiFlags;
 	if (!KernalSendMessage(uiProcessor, &sMessage))
 	{
 		psRemote->uiState = KERNAL_REMOTE_FREE;

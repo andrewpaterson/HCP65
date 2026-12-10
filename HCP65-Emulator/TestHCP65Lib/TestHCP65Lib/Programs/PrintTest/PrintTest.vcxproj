@@ -9,6 +9,7 @@
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserDevices.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserPrograms.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserScreen.cpp" />
     <ClCompile Include="PrintTest.cpp" />
   </ItemGroup>
 </Project>

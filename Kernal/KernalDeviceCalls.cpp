@@ -294,7 +294,9 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 // A wait on the console's input for uiValue, up to uiTicks.  A process in
 // the background sleeps until it has the foreground first.  Only the
 // input board's gate is held while it sleeps for what is typed, so the
-// console's output goes on meanwhile.
+// console's output goes on meanwhile.  Another processor's caller's wait
+// doesn't sleep, as the forwarding context would keep every other
+// processor's calls waiting: it asks again (KernalForwardConsoleWait).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalConsoleWait(uint32 uiValue, uint16 uiTicks)
@@ -306,11 +308,15 @@ static uint16 KernalConsoleWait(uint32 uiValue, uint16 uiTicks)
 	uint16	uiResult;
 	bool	bSleep;
 
+	if (KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT)
+	{
+		uiTicks = 0;
+	}
 	uiStart = KernalTicks();
 	while (!KernalIsForeground())
 	{
 		uiWaited = KernalTicks() - uiStart;
-		if ((uiWaited > uiTicks) || KernalIsEndAsked())
+		if ((uiWaited >= uiTicks) || KernalIsEndAsked())
 		{
 			return KERNAL_DEVICE_TIMEOUT;
 		}
@@ -351,7 +357,7 @@ static uint16 KernalConsoleCall(SKernalDeviceCall* psCall, uint32 uiAddress)
 	uint16	uiResult;
 
 	bInput = psCall->uiHandle == KERNAL_STANDARD_INPUT;
-	bShown = KernalIsForeground() || (KernalProcessFlags(KernalCurrentProcess()) & KERNAL_PROCESS_SHARE);
+	bShown = KernalIsForeground() || (KernalCallerFlags() & KERNAL_PROCESS_SHARE);
 	psCall->uiResult = 0;
 	switch (psCall->uiCall)
 	{
@@ -420,6 +426,42 @@ static uint16 KernalConsoleCall(SKernalDeviceCall* psCall, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A satellite (C12): a wait on the console's input, up to uiTicks: MPU0
+// answers at once (KernalConsoleWait), so the process asks again every
+// KERNAL_CONSOLE_POLL_TICKS until it has the input or the time is up.
+// The call's registers are kept here, as once the process has slept
+// the running call's may be another's.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalForwardConsoleWait(uint16 uiTicks)
+{
+	SKernalCall	sRegisters;
+	uint32		uiStart;
+	uint32		uiWaited;
+	uint16		uiResult;
+
+	uiStart = KernalTicks();
+	for (;;)
+	{
+		sRegisters.uiA = gsKernalCall.uiA;
+		sRegisters.uiX = gsKernalCall.uiX;
+		sRegisters.uiY = gsKernalCall.uiY;
+		uiResult = KernalForwardCallAgain(0, KERNAL_CALL_DEVICE, &sRegisters, KERNAL_FORWARD_TICKS) ? sRegisters.uiA : KERNAL_DEVICE_NOT_FOUND;
+		uiWaited = KernalTicks() - uiStart;
+		if ((uiResult != KERNAL_DEVICE_TIMEOUT) || (uiWaited >= uiTicks))
+		{
+			return uiResult;
+		}
+		if (!KernalSleepTicks(((uiTicks - uiWaited) < KERNAL_CONSOLE_POLL_TICKS) ? (uiTicks - uiWaited) : KERNAL_CONSOLE_POLL_TICKS))
+		{
+			return KERNAL_DEVICE_TIMEOUT;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The device call whose block is at uiAddress in the running process's
 // memory.  On Mainboard Full (C5) a board on another processor is opened
 // with its number above KERNAL_DEVICE_PROCESSOR_SHIFT in the index, and
@@ -449,7 +491,12 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 	}
 	else if ((sCall.uiCall != KERNAL_DEVICE_CALL_OPEN) && (sCall.uiHandle < KERNAL_FIRST_DEVICE_HANDLE))
 	{
-		uiProcessor = KernalProcessorNumber();		//The standard handles are the caller's own console's.
+		//The standard handles are the console's, which is MPU0's (C12).
+		uiProcessor = 0;
+		if ((sCall.uiCall == KERNAL_DEVICE_CALL_WAIT) && (sCall.uiHandle == KERNAL_STANDARD_INPUT) && (KernalProcessorNumber() != 0))
+		{
+			return KernalForwardConsoleWait(sCall.uiCode);
+		}
 	}
 	if (uiProcessor != KernalProcessorNumber())
 	{

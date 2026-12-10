@@ -92,16 +92,18 @@ current directory unless they start with `/`, and case doesn't matter.
 | `mode [0\|1\|2]` | The console's size, or the Video Board's mode |
 | `clear` | Clears the screen |
 | `uname` | The shell's version |
-| `jobs` | The programs started with `&`: running, or how they ended (each ended one shown once) |
+| `jobs` | The programs started with `&`, on any processor: running, or how they ended (each ended one shown once) |
 | `fg <job>` | Gives a job the console and waits for it to end |
-| `kill <job>` | Ends a program |
+| `kill <job>` | Asks a program to end: it ends as it next leaves the kernel, and `jobs` then shows it done |
 | `#!text exit` | Ends the shell (`INIT.EXE` starts it again) |
 
 Anything else is a program to run.  It is looked for as given and then in `\OS`, with `.EXE` added
 if it has no extension.  A number after it is its argument.  The shell waits for it to exit, and
 shows its exit code if that isn't 0.  With `&` last it starts the program in the background as a job
 ([`KernalStartProgram`]) and shows its number (the program's ID) instead: the job reads nothing and what it
-writes is dropped until `fg` gives it the console.  Jobs left running when the shell exits run on until they end.
+writes is dropped until `fg` gives it the console.  On Mainboard Full the job may run on MPU1 or MPU2: the shell keeps
+its own list of the jobs it started (up to 8 at once), as each processor lists only its own programs, and `fg` gives
+the console to a job wherever it runs.  Jobs left running when the shell exits run on until they end.
 
 The emulator's default machine (`Machines/SmallMainboard.xml`) has a Video Board and a PS2 Board,
 so it starts in the shell on its screen, with the host's keyboard.

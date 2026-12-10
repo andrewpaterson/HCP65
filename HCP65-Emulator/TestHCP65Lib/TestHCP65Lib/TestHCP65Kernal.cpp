@@ -1904,6 +1904,10 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	STestKernalStatus	sStatus;
 	CHCP65SDCard*		pcSDCard;
 	CChars				szOutput;
+	char				szJob[64];
+	const char*			pc;
+	uint16				uiJob;
+	uint16				i;
 
 	if (!TestKernalPutSystemFiles())
 	{
@@ -1971,6 +1975,34 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	AssertTrue(TestShellHas(&szOutput, "nosuch isn't a command or a program."));
 	AssertTrue(TestShellCommand(&sShell, "help", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "lsdev    The boards in the device sockets"));
+
+	//Jobs (A7, C12): the shell lists the programs it started with &, which may be on any processor, from its own list.
+	//A second shell started in the background runs; ended, it is shown once as done, then forgotten.
+	AssertTrue(TestShellCommand(&sShell, "shell &", &szOutput));
+	pc = strchr(szOutput.Text(), '[');
+	AssertNotNull(pc);
+	uiJob = pc ? (uint16)atoi(pc + 1) : 0;
+	AssertTrue(uiJob != 0);
+	sprintf(szJob, "[%u] /OS/shell.EXE running\n", (unsigned int)uiJob);
+	AssertTrue(TestShellCommand(&sShell, "jobs", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, szJob));
+	sprintf(szJob, "kill %u", (unsigned int)uiJob);
+	AssertTrue(TestShellCommand(&sShell, szJob, &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "No job"));
+	//The job ends as it next leaves the kernal, once it has the UART's gate, which the first shell's wait for a key
+	//lets go each second: it comes before the first shell's next wait (KernalTakeGates).
+	sprintf(szJob, "[%u] /OS/shell.EXE done, exit code 65534\n", (unsigned int)uiJob);
+	for (i = 0; i < TEST_HCP65_SHELL_KILL_TRIES; i++)
+	{
+		AssertTrue(TestShellCommand(&sShell, "jobs", &szOutput));
+		if (!TestShellHas(&szOutput, "running"))
+		{
+			break;
+		}
+	}
+	AssertTrue(TestShellHas(&szOutput, szJob));
+	AssertTrue(TestShellCommand(&sShell, "jobs", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "shell.EXE"));
 
 	//A program run from the shell: the shell itself, found in \OS, whose exit comes back here.
 	AssertTrue(TestShellCommand(&sShell, "shell", &szOutput));
