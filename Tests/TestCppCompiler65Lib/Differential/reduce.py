@@ -13,7 +13,8 @@
 #     compiler refuses it with the same first error (difftest.Message's form);
 #   anything else (differs, unfinished, stopped, bad stores, no checksum, crashed, timeout): it is valid as above;
 #     gcc or g++ -m32 at -O0 and -O2, and clang -m32, build it with no warning of the kinds that hide undefined
-#     behaviour, and run it to the same checksum within 5 s; and this compiler's outcome is the same (for differs, a
+#     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
+#     uint32_t printed by %X); and this compiler's outcome is the same (for differs, a
 #     checksum other than the native one).  Last, as they are slowest: built with UBSan and ASan it runs clean to
 #     the same checksum.  Reducers make undefined behaviour from defined programs, hence two compilers and both
 #     sanitizers.
@@ -34,6 +35,7 @@ CLANG_WARNINGS = ['-Wall', '-Wextra', '-Werror=format', '-Werror=uninitialized',
 				  '-Werror=unsequenced', '-Werror=return-type', '-Werror=array-bounds', '-Werror=division-by-zero',
 				  '-Werror=shift-count-overflow', '-Werror=shift-negative-value']
 INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"\s*$')
+AVR_COMPILER = {'c': ['avr-gcc', '-std=c99'], 'cpp': ['avr-g++', '-std=c++14']}
 
 
 def Inline(szText, szRuntime, aszOpen=()):
@@ -84,6 +86,11 @@ def Test(szConfig, szFile):
 			return 'clang with warnings: ' + (err.splitlines() or [''])[0]
 	szReference = None
 	if d['kind'] != 'refused':
+		#printf's formats as a 16 bit int sees them: a reducer drops a cast and prints a uint32_t by %X, which reads an
+		#int, so the W65C816 prints part of it, and on -m32 the two are one type, so no warning above says so.
+		rc, out, err, t = difftest.Run(AVR_COMPILER[szLang] + ['-mmcu=atmega1284p', '-fsyntax-only', '-Wformat', '-Werror=format', szFile], 300)
+		if rc != 0:
+			return 'avr-gcc -Werror=format (a 16 bit int): ' + (err.splitlines() or [''])[0]
 		szReference = Native(aszCompiler, szFile, 'n0', ['-O0', '-w'])
 		if szReference is None:
 			return 'native -O0 failed'
