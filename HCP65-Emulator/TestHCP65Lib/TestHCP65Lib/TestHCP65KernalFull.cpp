@@ -14,6 +14,11 @@
 #define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 0\r\nconsole uart\r\n"
 #define TEST_HCP65_FULL_PRINTED		"Total Failed: 0\n"		//print.exe's first line (TEST_HCP65_PRINT_TEXT's).
 
+//MPU0's check of the messages and pauses (Kernal/KernalProcessors.h's KERNAL_MESSAGES_*).
+#define TEST_KERNAL_MESSAGES_PONG		0x0001		//<< n: MPUn answered a ping.
+#define TEST_KERNAL_MESSAGES_RELAYED	0x0008		//MPU1 and MPU2 pinged each other through MPU0.
+#define TEST_KERNAL_MESSAGES_PAUSED		0x0010		//<< n: MPUn wrote main memory throughout and paused around a DMA.
+
 
 //A Mainboard Full machine as the emulator app makes it (HCP65Emulator's SetUpMachine): a processor for each Processor
 //Board fitted, each with the boot loader's ROM, sharing main memory.
@@ -24,6 +29,7 @@ struct STestFull
 	CTestMainboard		cMainboard;
 	bool				abMade[HCP65_MAINBOARD_MAX_PROCESSORS];
 	STestKernalStatus	asStatus[HCP65_MAINBOARD_MAX_PROCESSORS];
+	bool				abContention[HCP65_MAINBOARD_MAX_PROCESSORS];
 };
 
 
@@ -32,8 +38,8 @@ struct STestFull
 // Boots szMachine (Full.xml or FullTwo.xml) with the Full card until
 // MPU0's start up program has exited, its console's text (MPU0's UART
 // Board's TTL port) going to pfFile.  Each processor's status is read
-// into psFull->asStatus at the end; a processor not fitted is left out
-// of the machine.
+// into psFull->asStatus at the end, and whether it saw Contention; a
+// processor not fitted is left out of the machine.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile)
@@ -107,6 +113,7 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		{
 			TestKernalReadStatus(psFull->acHCP65[i].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &psFull->asStatus[i]);
 		}
+		psFull->abContention[i] = psFull->abMade[i] && psFull->acHCP65[i].IsContention();
 	}
 
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
@@ -150,7 +157,10 @@ static void TestKernalFullPrinted(FILE* pfFile)
 // loaders copy them from there and start the kernal as satellites; each
 // says it is up, and MPU0 runs its start up program (print.exe) as
 // before.  Without MPU2's Processor Board MPU0 waits for it in vain and
-// goes on with MPU1.
+// goes on with MPU1.  C3: MPU0's check of the messages (uiMessages) finds
+// each satellite answering a ping, MPU1 and MPU2 pinging each other
+// through MPU0, and each pausing around the card's DMA while it writes
+// main memory without stopping, and no processor sees Contention.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -178,6 +188,11 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
 		AssertInt(0, sFull.asStatus[1].uiProcessors);
+		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PONG << 2) | TEST_KERNAL_MESSAGES_RELAYED |
+				  (TEST_KERNAL_MESSAGES_PAUSED << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 2), sFull.asStatus[0].uiMessages);
+		AssertFalse(sFull.abContention[0]);
+		AssertFalse(sFull.abContention[1]);
+		AssertFalse(sFull.abContention[2]);
 
 		//A satellite's boards are its own sockets': MPU1 has its UART Board, MPU2 none.
 		AssertTrue((sFull.asStatus[1].uiDevices & (1 << TEST_HCP65_FULL_UART_SOCKET)) != 0);
@@ -195,6 +210,9 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
+		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PAUSED << 1), sFull.asStatus[0].uiMessages);
+		AssertFalse(sFull.abContention[0]);
+		AssertFalse(sFull.abContention[1]);
 		TestKernalFullPrinted(pfFile);
 		fclose(pfFile);
 	}

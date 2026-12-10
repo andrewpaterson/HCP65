@@ -108,6 +108,33 @@ Decisions:
 - MPU0 finds the Processor Full Device by writing and reading back its register 1 (Q20): it has no device ROM.
   Device 7 stays enabled on Mainboard Full, since putting it in reset would hold MPU1 and MPU2 again.
 
+Once they are up the processors talk through messages (C3, [`KernalSendMessage`], [`KernalReceiveMessage`]): a
+queue in main memory for each direction between each pair ([`SKernalShared`], which MPU0 makes and names in the boot
+block), each with one writer and one reader and 8 bit indices, so nothing needs an atomic instruction.  MPU0 signals
+a satellite with an NMI, its Break 2, through the Processor Full Device; a satellite signals MPU0 with its Processor
+Small Device's request, MPU0's device 7 interrupt, whose handler signals every satellite in turn, so MPU1 and MPU2
+reach each other through MPU0.  A satellite's kernal answers its messages and otherwise waits
+([`KernalSatellite`]); after the satellites are up MPU0 checks it all and says what it found in the status's
+`uiMessages` ([`KERNAL_MESSAGES_PONG`]).  Decisions:
+
+- A message is 16 bytes, a type, the sender, a tag and 12 bytes of data; a queue holds 16.  A full queue is the
+  sender's to deal with ([`KernalSendMessage`] returns false).
+- The request is a level the satellite raises, so MPU0 can't lower it.  The satellite counts its raises in main
+  memory and MPU0 notes the count it has seen before it answers with an NMI; the satellite's NMI handler lowers the
+  request only if MPU0 has seen every raise.  An NMI that merges with another is lost, so every processor looks at
+  its queues whenever it wakes: a lost signal costs at most a tick (3.9 ms).
+- MPU0 to a satellite is an NMI, not the plan's IRQ: the Full Device's IRQ line is a level the satellite can't
+  lower, and a satellite in kernel mode has interrupts off.  The IRQ line is the pause's (below).
+- Nothing arbitrates the main memory bus, so MPU0 pauses the satellites around each of its DMA copies, the SD Card
+  Board's blocks and the Blitter and Graphics Boards' copies (Q23, [`KernalPauseSatellites`]): it holds their
+  device 7 interrupt line and sends them an NMI.  A satellite's NMI handler sees the line, lowers its request, says
+  it is paused in main memory and spins in MPU RAM, counting its ticks, until MPU0 lets the line go.  MPU0 sends the
+  NMI again if a satellite doesn't answer, in case it merged with another, and holds one that doesn't answer in a
+  quarter of a second in reset (C8).  The satellites lose about the copy's own time, and a Blitter copy on
+  Mainboard Full costs a round trip besides.
+- MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
+  satellites write main memory without stopping, so a pause that didn't work would latch Contention.
+
 ## Processes
 
 Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each

@@ -21,6 +21,19 @@ KERNAL_FILE_STACK_TOP	= 0xFEFF		; KernalScheduler.h's: the stack the calls that 
 KERNAL_INTERRUPT_DEPTH	= 0x100009	; The processor board's interrupt depth register.
 KERNAL_NMI_STATE	= 0x100007		; D0: the timer's NMI (written 1: cleared).
 KERNAL_NMI_TIMER	= 0x01
+KERNAL_NMI_BREAK_2	= 0x04		; MPU0's NMI to a satellite (KernalProcessors.h).
+KERNAL_NMI_SOURCES	= 0x0F
+KERNAL_NMI_PROCESSOR	= 0xC0		; D6 and D7: which processor this is, 0 for MPU0.
+KERNAL_DEVICE_INTERRUPTS	= 0x100000	; D1-D7: devices 1-7, 0 = interrupting.
+KERNAL_PROCESSOR_DEVICE	= 0x138000	; A satellite's Processor Small Device: D0, its request to MPU0.
+KERNAL_NMI_PAGE		= 0xC100		; KernalProcessors.h's: the NMIs' direct pages.
+NMI_SLOT_SIZE		= 0x10
+NMI_SLOTS_MASK		= 0x30			; KERNAL_NMI_SLOTS of them.
+NMI_SLOT_A			= 0
+NMI_SLOT_D			= 2
+NMI_SLOT_MASK		= 4
+NMI_SLOT_PAUSED		= 8
+NMI_SLOT_SEEN		= 12
 
 
 		.section rodata.NativeVectors, at 0xFFE4, keep
@@ -156,20 +169,99 @@ KernalIrqEnded:
 		jmp KernalCopExit
 
 
-		; The timer's NMI (Start.asm's own; the boot loader's is StartRuntime.inc's KernalNmi): the tick is counted
-		; (guiKernalTicks) and cleared.  If it came from user mode once the running process's turn is over
-		; (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves them and
-		; the scheduler may switch to another process (KernalPreemptCheck).  Otherwise nothing goes on the stack but the
+		; An NMI (Start.asm's own; the boot loader's is StartRuntime.inc's KernalNmi).  Nothing goes on the stack but the
 		; frame (an NMI can come at any time, even while an IRQ or COP is changing stacks: from user mode nothing is), and
-		; only A is used.
+		; only A and D are used.  Once a source is cleared another NMI can come, nested in this one, so each takes the
+		; next of KERNAL_NMI_SLOTS direct pages (KernalProcessors.h) for the A and D it found, saved before it clears
+		; anything; it handles every latched source and looks again until none is (a source latched while another still
+		; is makes no new edge), then gives A and D back from its own page.
+		;
+		; The timer's tick is counted (guiKernalTicks).  If it came from user mode once the running process's turn is
+		; over (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves
+		; them and the scheduler may switch to another process (KernalPreemptCheck).  On a satellite (MPU1 or MPU2) Break
+		; 2 is MPU0's NMI: a pause while MPU0 holds this processor's device 7 interrupt line, a signal to look at the
+		; queues otherwise (C3, Q23).  A pause lowers the request, says it is paused in main memory and spins until the
+		; line is let go, counting the ticks.  Then the request is lowered if MPU0 has seen every raise of it.  Other
+		; sources (Break 1, Contention, is never cleared by anyone else) are cleared.
 KernalNmiTick:
 		rep m
 		sta [_guiKernalNmiSave]:24
+		tdc
+		sta [_guiKernalNmiSaveD]:24
+		lda [_guiKernalNmiNext]:24
+		and NMI_SLOTS_MASK
+		ora KERNAL_NMI_PAGE
+		tcd
+		clc
+		adc NMI_SLOT_SIZE
+		and NMI_SLOTS_MASK
+		sta [_guiKernalNmiNext]:24
+		lda [_guiKernalNmiSave]:24
+		sta [D + NMI_SLOT_A]
+		lda [_guiKernalNmiSaveD]:24
+		sta [D + NMI_SLOT_D]
+KernalNmiSources:
 		sep m
+		.width A, 8
+		lda [KERNAL_NMI_STATE]:24
+		and KERNAL_NMI_SOURCES
+		bne KernalNmiLatched
+		jmp KernalNmiRestore
+KernalNmiLatched:
+		.width A, 8
+		sta [D + NMI_SLOT_MASK]
+		and KERNAL_NMI_BREAK_2
+		beq KernalNmiTimer
+		lda [KERNAL_NMI_STATE]:24
+		and KERNAL_NMI_PROCESSOR
+		beq KernalNmiTimer
+		lda [KERNAL_DEVICE_INTERRUPTS]:24
+		bmi KernalNmiSignal
+		lda 0
+		sta [KERNAL_PROCESSOR_DEVICE]:24
+		lda 1
+		sta [[D + NMI_SLOT_PAUSED]:24]
+KernalNmiPaused:
+		.width A, 8
 		lda [KERNAL_NMI_STATE]:24
 		and KERNAL_NMI_TIMER
-		beq KernalNmiTickDone
+		beq KernalNmiPausedTicked
 		sta [KERNAL_NMI_STATE]:24
+		rep m
+		lda [_guiKernalTicks]:24
+		inc A
+		sta [_guiKernalTicks]:24
+		bne KernalNmiPausedCounted
+		lda [_guiKernalTicks + 2]:24
+		inc A
+		sta [_guiKernalTicks + 2]:24
+KernalNmiPausedCounted:
+		sep m
+KernalNmiPausedTicked:
+		.width A, 8
+		lda [KERNAL_DEVICE_INTERRUPTS]:24
+		bpl KernalNmiPaused
+		lda 0
+		sta [[D + NMI_SLOT_PAUSED]:24]
+		lda [D + NMI_SLOT_MASK]
+		and 0xFF ^ KERNAL_NMI_TIMER
+		sta [D + NMI_SLOT_MASK]
+KernalNmiSignal:
+		.width A, 8
+		lda 1
+		sta [_gbKernalSignalled]:24
+		lda [[D + NMI_SLOT_SEEN]:24]
+		eor [_guiKernalRaised]:24
+		beq KernalNmiRequest
+		lda 1
+KernalNmiRequest:
+		.width A, 8
+		sta [KERNAL_PROCESSOR_DEVICE]:24
+KernalNmiTimer:
+		.width A, 8
+		lda [D + NMI_SLOT_MASK]
+		and KERNAL_NMI_TIMER
+		beq KernalNmiClear
 		rep m
 		lda [_guiKernalTicks]:24
 		inc A
@@ -181,24 +273,62 @@ KernalNmiTick:
 KernalNmiTickCounted:
 		sep m
 		lda [KERNAL_INTERRUPT_DEPTH]:24
-		rep m
-		and 0xFF
 		cmp 1
-		bne KernalNmiTickDone
+		bne KernalNmiClear
+		rep m
 		lda [_guiKernalTicks]:24
 		sec
 		sbc [_guiKernalSliceStart]:24
 		cmp KERNAL_SLICE_TICKS
-		bcs KernalNmiFromUser
-KernalNmiTickDone:
+		bcc KernalNmiInSlice
+		jmp KernalNmiFromUser
+KernalNmiInSlice:
+		sep m
+KernalNmiClear:
+		.width A, 8
+		lda [D + NMI_SLOT_MASK]
+		sta [KERNAL_NMI_STATE]:24
+		jmp KernalNmiSources
+KernalNmiRestore:
 		rep m
-		lda [_guiKernalNmiSave]:24
+		.width A, 16
+		tdc
+		and NMI_SLOTS_MASK
+		beq KernalNmiRestore0
+		cmp NMI_SLOT_SIZE
+		beq KernalNmiRestore1
+		cmp NMI_SLOT_SIZE * 2
+		beq KernalNmiRestore2
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE * 3 + NMI_SLOT_D]:24
+		tcd
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE * 3 + NMI_SLOT_A]:24
 		rti
+KernalNmiRestore0:
+		.width A, 16
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_D]:24
+		tcd
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_A]:24
+		rti
+KernalNmiRestore1:
+		.width A, 16
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE + NMI_SLOT_D]:24
+		tcd
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE + NMI_SLOT_A]:24
+		rti
+KernalNmiRestore2:
+		.width A, 16
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE * 2 + NMI_SLOT_D]:24
+		tcd
+		lda [KERNAL_NMI_PAGE + NMI_SLOT_SIZE * 2 + NMI_SLOT_A]:24
+		rti
+		; From user mode with the turn over: the registers as the NMI found them go where the process's own are, then
+		; the tick is cleared.  A source latched meanwhile (no edge came for it) is handled first, and the switch is
+		; left for the next tick.
 KernalNmiFromUser:
 		.dfunction "[Interrupt]", userinterrupt
 		rep (m, x)
 		.width (A, X), 16
-		lda [_guiKernalNmiSave]:24
+		lda [D + NMI_SLOT_A]
 		sta [_gsKernalCall + 0]:24
 		txa
 		sta [_gsKernalCall + 2]:24
@@ -206,8 +336,19 @@ KernalNmiFromUser:
 		sta [_gsKernalCall + 4]:24
 		tsc
 		sta [_gsKernalCall + 6]:24
-		tdc
+		lda [D + NMI_SLOT_D]
 		sta [_gsKernalCall + 8]:24
+		sep m
+		.width A, 8
+		lda [D + NMI_SLOT_MASK]
+		sta [KERNAL_NMI_STATE]:24
+		lda [KERNAL_NMI_STATE]:24
+		and KERNAL_NMI_SOURCES
+		beq KernalNmiSwitch
+		jmp KernalNmiSources
+KernalNmiSwitch:
+		rep m
+		.width A, 16
 		lda [_gsKernalCall + 12]:24
 		tcs
 		lda 0
@@ -220,6 +361,8 @@ KernalNmiFromUser:
 		plb
 		lda [_gsKernalCall + 6]:24
 		pha
+		lda [_gsKernalCall + 8]:24
+		tcd
 		phd
 		.dframe S, 4
 		.dsaved D, -3

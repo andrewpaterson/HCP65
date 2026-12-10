@@ -39,6 +39,10 @@ heap (the SD bounce buffer) and the maths tables that the compiler's multiply an
 
 The Blitter Board's copies have the bus the same way ([`KernalMainCopy`]), and set the same flag while they run.
 
+On Mainboard Full every processor reaches main memory, so MPU0 pauses MPU1 and MPU2 around its SD reads and Blitter
+and Graphics copies ([`KernalPauseSatellites`]; [On Mainboard Full](kernal.md#on-mainboard-full)).  A board on a
+satellite's socket that has the bus isn't handled yet (C5).
+
 The emulator models it ([`CHCP65::SetMainMemoryBusy`], [`CHCP65::IsContention`]): main memory reads `$FF`, writes
 are lost and NMI fires, so a kernal that breaks the rule is caught.  TestHCP65Contention checks the model with a
 hand assembled program, and the kernal's boot and Blitter tests assert that it was never latched.
@@ -56,9 +60,28 @@ doesn't use DBR, so the entry only saves and restores them.
   last and `RTI`s from the process's stack.
 - **From kernel mode** (a wait let the IRQ in) the registers are pushed on the kernal's stack as usual.
 
-`KernalNmi` ([`Kernal/StartRuntime.inc`]) pushes nothing but its frame, since an NMI can come while an IRQ or a
-call is changing stacks; it saves A in [`guiKernalNmiSave`], counts the timer's tick in [`guiKernalTicks`] and
-clears it.  The timer runs at speed 7, a tick every 3.90625 ms, 256 a second ([`KernalInitInterrupts`]).
+The boot loader's `KernalNmi` ([`Kernal/StartRuntime.inc`]) pushes nothing but its frame, since an NMI can come
+while an IRQ or a call is changing stacks; it saves A in [`guiKernalNmiSave`], counts the timer's tick in
+[`guiKernalTicks`] and clears it.  The timer runs at speed 7, a tick every 3.90625 ms, 256 a second
+([`KernalInitInterrupts`]).
+
+The kernal's, `KernalNmiTick` in [`Kernal/Start.asm`], has more sources: on Mainboard Full MPU0's NMI to a
+satellite (Break 2) comes at any time, so another NMI can come while one is being handled.  NMI is an edge: a
+source latched while another still is makes no new one, and once the handler clears a source the next one nests in
+it.  So the handler, still with A and D only and nothing on the stack:
+
+- saves A and D first in [`guiKernalNmiSave`] and [`guiKernalNmiSaveD`], before it clears anything, so nothing can
+  nest yet, then copies them to the next of four direct pages at `$C100` ([`KERNAL_NMI_PAGE`]) and works from
+  there; a nested NMI takes the page after, and each gives back A and D from its own;
+- handles every latched source, clears them, and looks again until none is latched;
+- clears Break 1 (Contention) and Break 3 too: nothing else does, and a source left latched holds NMI low, which
+  stops the timer's NMIs.  Contention is caught from the emulator ([`CHCP65::IsContention`]), not by the kernal;
+- from user mode with the process's turn over, copies the registers to where the process's own go before clearing
+  the tick, as before.
+
+On a satellite Break 2 is a pause while MPU0 holds its device 7 interrupt line, and a signal to look at its message
+queues otherwise ([`Kernal/KernalProcessors.h`]).  A pause spins in the handler, counting the ticks itself, until the
+line goes: Break 2 stays latched meanwhile, so no tick nests in it.
 
 The boot loader has its own entry, `BootIrq` in [`Boot/BootStart.asm`], and the same dispatch: it only runs in
 kernel mode.  Before it jumps to OS.SYS it puts every board back in reset, which clears their handlers
@@ -166,7 +189,8 @@ And:
 - Only the SD read runs the pending handlers; a Blitter Board copy sets the busy flag but doesn't, so a handler
   deferred during one would wait for the next SD read.  The copy also polls the board's count rather than waiting
   for its interrupt.
-- NMI's break sources are left alone (they are the emulator's breakpoints' business); `BRK` and `ABORT` return at
-  once.
+- `BRK` and `ABORT` return at once.
+- The Video Board's driver gives the Blitter Board copies of its own (its text) without pausing the satellites, so
+  on Mainboard Full with satellites up they could latch Contention (C5 and C12, the screen's board on MPU0).
 - C interrupt handlers in the compiler (W65C816.txt step 8) aren't built; the entry and exit stay assembly.
 - The LCD and SNES Board's driver doesn't use interrupts.

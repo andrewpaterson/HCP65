@@ -16,8 +16,12 @@ volatile uint32		guiKernalInterrupts;
 //Start.asm's KernalIrq and KernalNmi save registers here (without the stack).
 extern "C" uint16	gauiKernalIrqSave[5];
 extern "C" uint16	guiKernalNmiSave;
+extern "C" uint16	guiKernalNmiSaveD;
+extern "C" uint16	guiKernalNmiNext;	//The next NMI's direct page's offset from KERNAL_NMI_PAGE (Start.asm).
 uint16				gauiKernalIrqSave[5];
 uint16				guiKernalNmiSave;
+uint16				guiKernalNmiSaveD;
+uint16				guiKernalNmiNext;
 
 
 //////////////////////////////////////////////////////////////////////////

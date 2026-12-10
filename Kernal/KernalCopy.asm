@@ -1,5 +1,6 @@
 ; The kernal's copies in main memory (KernalDriver.h's KernalMainCopy): a Blitter Board's if there is one and the copy is
-; long enough to be worth its registers being written, the processor's if not.
+; long enough to be worth its registers being written, the processor's if not.  These are the ...Now entries:
+; KernalProcessors.cpp's KernalMainCopy and the others call them, pausing Mainboard Full's satellites around them (Q23).
 ;
 ; A C function with the W65C816 compiler's register arguments (CppCompilerLib/W65C816.txt): the destination in A (low
 ; word) and X (bank), the count in Y, and the source then the transparent colour above the return address.  Only the
@@ -37,8 +38,8 @@ C_TRANSPARENT	= 20
 
 
 ; void KernalMainCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent)
-		.global _KernalMainCopy__FPhPKhjj.axssy
-_KernalMainCopy__FPhPKhjj.axssy:
+		.global _KernalMainCopyNow__FPhPKhjj.axssy
+_KernalMainCopyNow__FPhPKhjj.axssy:
 		.width (A, X), 16
 		phd
 		phx
@@ -194,8 +195,8 @@ S_COUNT			= 20
 S_TRANSPARENT	= 22
 GRAPHICS_COUNT_MASK	= 0x7FFF
 
-		.global _KernalMainScaledCopy__FPhPKhjjj.axssy
-_KernalMainScaledCopy__FPhPKhjjj.axssy:
+		.global _KernalMainScaledCopyNow__FPhPKhjjj.axssy
+_KernalMainScaledCopyNow__FPhPKhjjj.axssy:
 		.width (A, X), 16
 		phd
 		phx
@@ -333,8 +334,8 @@ B_COUNT			= R_BLOCK + SR_COUNT
 B_TRANSPARENT	= R_BLOCK + SR_TRANSPARENT
 B_STOP			= R_BLOCK + SR_STOP
 
-		.global _KernalMainScaledRows__FPC17SKernalScaledRows.ax
-_KernalMainScaledRows__FPC17SKernalScaledRows.ax:
+		.global _KernalMainScaledRowsNow__FPC17SKernalScaledRows.ax
+_KernalMainScaledRowsNow__FPC17SKernalScaledRows.ax:
 		.width (A, X), 16
 		phd
 		phx

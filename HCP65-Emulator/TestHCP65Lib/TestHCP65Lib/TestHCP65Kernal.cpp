@@ -503,6 +503,7 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 	psStatus->uiMainHeapPeak = TestKernalRead32(&p);
 	psStatus->uiMainBanks = TestKernalRead16(&p);
 	psStatus->uiProcessors = TestKernalRead16(&p);
+	psStatus->uiMessages = TestKernalRead16(&p);
 }
 
 
@@ -1462,6 +1463,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertTrue(sStatus.uiMainHeapPeak >= 512);
 	AssertInt(64, sStatus.uiMainBanks);
 	AssertInt(1, sStatus.uiProcessors);
+	AssertInt(0, sStatus.uiMessages);
 	if (getenv("TEST_HCP65_VERBOSE"))
 	{
 		printf("kernal heap peak %u bytes, main memory heap peak %u bytes\n", (unsigned int)sStatus.uiHeapPeak, (unsigned int)sStatus.uiMainHeapPeak);

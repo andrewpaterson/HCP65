@@ -322,7 +322,7 @@ struct STestKernal
 
 
 //The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
-//order.  uiProcessors, the last, is checked after a boot, so a member added to one and not the other is noticed.
+//order.  uiMessages, the last, is checked after a boot, so a member added to one and not the other is noticed.
 struct STestKernalStatus
 {
 	uint16	uiState;
@@ -347,6 +347,7 @@ struct STestKernalStatus
 	uint32	uiMainHeapPeak;
 	uint16	uiMainBanks;
 	uint16	uiProcessors;
+	uint16	uiMessages;
 };
 
 

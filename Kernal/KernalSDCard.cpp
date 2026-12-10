@@ -2,6 +2,7 @@
 #include <string.h>
 #include "KernalSDCard.h"
 #include "KernalInterrupts.h"
+#include "KernalProcessors.h"
 #include "KernalMemory.h"
 
 
@@ -522,6 +523,7 @@ bool CKernalSDCard::ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* pui
 		mpuiRegisters[SD_CLEAR_INTERRUPT] = 0;
 		mpuiRegisters[SD_FLAGS] = (uint8)(muiFlags | SD_FLAG_INTERRUPT);
 		gbKernalSDBlockDone = 0;
+		KernalPauseSatellites();
 		gbKernalMainBusBusy = 1;
 		mpuiRegisters[SD_READ_START] = 0;
 		uiStart = KernalTicks();
@@ -530,6 +532,7 @@ bool CKernalSDCard::ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* pui
 			KernalWaitForInterrupt();
 		}
 		gbKernalMainBusBusy = 0;
+		KernalResumeSatellites();
 		if (!gbKernalSDBlockDone)
 		{
 			muiError = KERNAL_SD_READ_TIMEOUT;

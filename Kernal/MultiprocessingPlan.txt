@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot) and C1's roles
-Next: C3 (messages between the processors), then C4-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
-Waiting on the user: Q22 and Q23 to read (the boot block's place, built as recommended; the satellites paused around MPU0's DMA, being built as recommended)
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read), B7 and B7b (Board Configuration and board scene for Mainboard Full, laid out in place), B8 (the faults modelled fixed; contention is Break 1) and B9 (the tests): Part B is done; C2 (the satellites boot), C1's roles and C3 (messages, and Q23's pause around MPU0's DMA)
+Next: C4 (forwarded calls), then C5-C9; INIT not ending after a long TestBaseLib run (found 2026-12-10, after Part A's Room)
+Waiting on the user: Q22 and Q23 to read (the boot block's place; the satellites paused around MPU0's DMA: both built as recommended)
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -372,6 +372,25 @@ C3  Messages (my choice): a queue in main memory for each direction between each
     writer and one reader and 8 bit indices, so no atomic instructions are needed (H7).  A message's arrival is an
     IRQ: MPU0 interrupts MPU1/MPU2 through the Processor Full Device, they interrupt MPU0 through their Processor Small
     Devices, and MPU0's handler passes a signal on between MPU1 and MPU2 (decision B).
+    Built 2026-12-10 (KernalProcessors.h and .cpp, Start.asm's KernalNmiTick), with MPU0 to a satellite an NMI, not
+    an IRQ: the Full Device's IRQ line is a level the satellite can't lower, and a satellite in kernel mode has
+    interrupts off.  The queues ([From][To], 16 messages of 16 bytes) are in SKernalShared, which MPU0 allocates in
+    main memory and names in the boot block.  A satellite raises its request and counts the raises in main memory;
+    MPU0's device 7 handler notes the count it has seen and sends every satellite an NMI (the signal passed on, and
+    the answer); a satellite's NMI handler lowers the request once MPU0 has seen every raise.  A lost signal (an NMI
+    merged with another) costs a tick: every processor looks at its queues whenever it wakes.  With Q23's pause
+    (built as (a)) the NMI handler was rewritten: it may now nest in itself, so each NMI saves A and D in the next of
+    four direct pages at $C100 before it clears anything, handles every latched source and looks again until none is
+    (Break 1, Contention, is cleared too, so it no longer stops the timer: B8's leftover).  A satellite's kernal
+    answers messages (KernalSatelliteRun); MPU0 checks them once the satellites are up (KernalCheckMessages: a ping
+    each, MPU1 pinging MPU2 through MPU0, and a card read while the satellites write main memory without stopping)
+    and says what it found in the status's uiMessages.  The kernal's Blitter and Graphics copies are wrapped
+    (KernalCopy.asm's entries are ...Now) to pause around them.  Found while building: the 816 compiler makes struct X
+    in a member's "struct X*" a member of the enclosing struct, where C++ declares it in the namespace (a forward
+    declaration was added).  Test: the Full group checks uiMessages and that no processor latched Contention; with the
+    pause taken out MPU0 doesn't get past mounting the card.  Not done: the Video Board driver's own Blitter copies
+    (its text) don't pause the satellites; a board with DMA on a satellite's socket (C5).  Docs: design/kernal.md's
+    On Mainboard Full, design/interrupts.md.
 C4  Forwarded calls (decision A): a call for a file, or for a board on another processor, goes as a message with the
     caller's remap page entries for the buffers it names.  The owner writes them into its page for that processor
     (A1's two pages), sets guiKernalProcess to it and runs the ordinary call, so KernalCopyToUser/FromUser,
@@ -562,4 +581,4 @@ Q23 MPU0's DMA and the satellites (C3, found while building).  There is no arbit
     no hardware change, and it costs the satellites about the DMA's own time, about 1,100 cycles a 512 byte block,
     plus a round trip of a few microseconds); (b) a bus arbiter on the board, so a DMA waits for the processors'
     slots (a hardware change; the emulator would model it); (c) no file or Blitter work while a satellite runs a
-    program (no use).  Building (a), on Claude's choice; open to the user.
+    program (no use).  Built (a) 2026-12-10 with C3, on Claude's choice; open to the user.
