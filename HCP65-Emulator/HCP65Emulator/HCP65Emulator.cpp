@@ -447,6 +447,50 @@ void CHCP65EmulatorApp::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every board out of every processor's sockets (kept by the mainboard, to
+// go in again), and the machine back to MPU0 alone, for the mainboard to
+// change (CHCP65Mainboard::SetType).  The runner is paused.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorApp::TakeDownMachine(void)
+{
+	const char*	aszNone[HCP65_NUM_DEVICE_SLOTS];
+	CChars		szError;
+	int			i;
+
+	memset(aszNone, 0, sizeof(aszNone));
+	szError.Init();
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		if (mcMainboard.IsFitted(i))
+		{
+			mcMainboard.ChangeBoards(GetProcessor(i), aszNone, &szError, i);
+		}
+		GetProcessor(i)->SetDevice(HCP65_PROCESSOR_DEVICE_SOCKET, NULL);
+		GetProcessor(i)->SetHeldInReset(false);
+	}
+	szError.Kill();
+	mcHCP65.GetRegisters()->SetMPUID(0);
+	mcRunner.SetMachine(NULL);
+	mcMachine.Kill();
+	mcMachine.Init();
+	mbMachine = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Processor iProcessor: MPU0 is mcHCP65.
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65* CHCP65EmulatorApp::GetProcessor(int iProcessor)
+{
+	return (iProcessor == 0) ? &mcHCP65 : &macOthers[iProcessor - 1];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Mainboard Full: the processors fitted beside MPU0 (mcHCP65), each with
 // the same boot ROM and its own boards, run together with it.
 //
@@ -545,24 +589,45 @@ bool CHCP65EmulatorApp::Run(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 {
-	const char*	aszTypes[HCP65_NUM_DEVICE_SLOTS];
-	uint8		auiBreakouts[HCP65_NUM_DEVICE_SLOTS];
-	int			i;
+	const char*		aszTypes[BOARD_SCENE_NUM_TYPES];
+	uint8			auiBreakouts[BOARD_SCENE_NUM_TYPES];
+	bool			abFitted[HCP65_MAINBOARD_MAX_PROCESSORS];
+	EHCP65Mainboard	eMainboard;
+	bool			bOK;
+	int				i;
 
-	//Only the Small Mainboard has a model.
-	if (mpBoardScene.IsNull() && (mcMainboard.GetType() == HMB_Small) && CBoardSceneDraw::HasMainboardModel())
+	//Another mainboard chosen closes the dialog, to be shown again laid out for it.
+	eMainboard = mcMainboard.GetType();
+	for (;;)
 	{
-		mpBoardScene = OMalloc<CBoardSceneDraw>(mpTheme);
+		//The Small Mainboard and Mainboard Full have models; the scene is one mainboard's.
+		if (mpBoardScene.IsNotNull() && (mpBoardScene->GetMainboard() != eMainboard))
+		{
+			mpBoardScene->StopLoading();
+			mpBoardScene = NULL;
+		}
+		if (mpBoardScene.IsNull() && CBoardSceneDraw::HasMainboardModel(eMainboard))
+		{
+			mpBoardScene = OMalloc<CBoardSceneDraw>(mpTheme, eMainboard);
+		}
+		mpBoardDialog = OMalloc<CBoardConfigurationDialog>(mpWindow, &msDialogLook, &mcMainboard, mpBoardScene, eMainboard);
+		bOK = mpBoardDialog->Show();
+		if (!mpBoardDialog->IsMainboardChanged())
+		{
+			break;
+		}
+		eMainboard = mpBoardDialog->GetChosenMainboard();
+		mpBoardDialog = NULL;
 	}
-	mpBoardDialog = OMalloc<CBoardConfigurationDialog>(mpWindow, &msDialogLook, &mcMainboard, mpBoardScene);
-	if (mpBoardDialog->Show())
+	if (bOK)
 	{
 		mpBoardDialog->GetTypes(aszTypes);
-		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+		mpBoardDialog->GetFitted(abFitted);
+		for (i = 0; i < BOARD_SCENE_NUM_TYPES; i++)
 		{
-			auiBreakouts[i] = mpBoardDialog->GetBreakouts(i);
+			auiBreakouts[i] = mpBoardDialog->GetBreakouts(i / HCP65_NUM_DEVICE_SLOTS, i % HCP65_NUM_DEVICE_SLOTS);
 		}
-		ChangeBoards(aszTypes, auiBreakouts);
+		ChangeBoards(eMainboard, aszTypes, abFitted, auiBreakouts);
 	}
 	mpBoardDialog = NULL;
 }
@@ -780,29 +845,58 @@ void CHCP65EmulatorApp::WriteMachine(void)
 // thread plays the board, is locked while the board heard changes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHCP65EmulatorApp::ChangeBoards(const char** aszTypes, const uint8* auiBreakouts)
+void CHCP65EmulatorApp::ChangeBoards(EHCP65Mainboard eMainboard, const char** aszTypes, const bool* abFitted, const uint8* auiBreakouts)
 {
 	CChars				szError;
 	CHCP65VIABoard*		pcVIA;
 	const char*			szType;
 	int					iSocket;
+	int					iProcessor;
 	int					i;
 	bool				bChanged;
+	bool				bRebuild;
 
 	mcRunner.Pause();
 	szError.Init();
-	bChanged = mcMainboard.ChangeBoards(&mcHCP65, aszTypes, &szError);
-	if (bChanged)
+
+	//Another mainboard, or another processor fitted or taken out, makes the machine again, its boards kept.
+	bRebuild = eMainboard != mcMainboard.GetType();
+	for (iProcessor = 1; (iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS) && (eMainboard == HMB_Full); iProcessor++)
 	{
-		for (iSocket = 0; iSocket < HCP65_NUM_DEVICE_SLOTS; iSocket++)
+		bRebuild |= abFitted[iProcessor] != mcMainboard.IsFitted(iProcessor);
+	}
+	bChanged = true;
+	if (bRebuild)
+	{
+		TakeDownMachine();
+		bChanged = mcMainboard.SetType(eMainboard);
+		for (iProcessor = 1; (iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS) && (eMainboard == HMB_Full); iProcessor++)
 		{
-			szType = mcMainboard.GetBoardType(iSocket);
+			mcMainboard.SetFitted(iProcessor, abFitted[iProcessor]);
+		}
+		bChanged = bChanged && mcMainboard.PlugIn(&mcHCP65) && SetUpMachine();
+		if (!bChanged)
+		{
+			szError.Set("Could not change the mainboard");
+		}
+	}
+
+	for (iProcessor = 0; bChanged && (iProcessor < CHCP65Mainboard::NumProcessors(eMainboard)); iProcessor++)
+	{
+		if (!mcMainboard.IsFitted(iProcessor))
+		{
+			continue;
+		}
+		bChanged = mcMainboard.ChangeBoards(GetProcessor(iProcessor), &aszTypes[iProcessor * HCP65_NUM_DEVICE_SLOTS], &szError, iProcessor);
+		for (iSocket = 0; bChanged && (iSocket < HCP65_NUM_DEVICE_SLOTS); iSocket++)
+		{
+			szType = mcMainboard.GetBoardType(iSocket, iProcessor);
 			if (szType && (strcmp(szType, HCP65_VIA_BOARD_NAME) == 0))
 			{
-				pcVIA = (CHCP65VIABoard*)mcMainboard.GetBoard(iSocket);
+				pcVIA = (CHCP65VIABoard*)mcMainboard.GetBoard(iSocket, iProcessor);
 				for (i = 0; i < HCP65_VIA_NUM_BREAKOUTS; i++)
 				{
-					pcVIA->SetBreakout(i, (auiBreakouts[iSocket] & (1 << i)) != 0);
+					pcVIA->SetBreakout(i, (auiBreakouts[iProcessor * HCP65_NUM_DEVICE_SLOTS + iSocket] & (1 << i)) != 0);
 				}
 			}
 		}

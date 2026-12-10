@@ -62,6 +62,7 @@
 //renamed then: the z up ones in Output/Models are no longer read.
 #define BOARD_SCENE_MODEL_DIRECTORY	"Output/ModelsYUp"
 #define BOARD_SCENE_MAINBOARD		0
+#define BOARD_SCENE_MAINBOARD_FULL	15
 #define BOARD_SCENE_PROCESSOR		1
 #define BOARD_SCENE_FIRST_CARD		2
 
@@ -69,24 +70,48 @@
 #define BOARD_SCENE_FIRST_SOCKET_CONNECTION	1
 
 
-//A socket on the Small Mainboard: the device it is, -1 for the Processor Board's (MPU0), and the y of its footprint (DEV3,
-//say) in the PCB.  A socket's row A is 5.08mm less than that and its row D is at it, along x from 0 to 129.54mm.
+//A socket on a mainboard: the processor whose it is, the device it is (-1 for the processor's Processor Board), and the
+//y of its footprint (DEV3, say) in the PCB.  A socket's row A is 5.08mm less than that and its row D is at it, along x
+//from 0 to 129.54mm.
 struct SBoardSceneSocket
 {
+	int			iProcessor;
 	int			iSocket;
 	float64		fFootprintY;
 };
 
 
-static const SBoardSceneSocket gasBoardSceneSockets[BOARD_SCENE_NUM_SOCKETS] =
+#define BOARD_SCENE_SMALL_SOCKETS	7
+static const SBoardSceneSocket gasBoardSceneSmallSockets[BOARD_SCENE_SMALL_SOCKETS] =
 {
-	{ -1,	68.58 },
-	{ 3,	203.3362 },
-	{ 4,	172.8562 },
-	{ 16,	5.08 },
-	{ 17,	35.56 },
-	{ 18,	147.4562 },
-	{ 19,	101.6 },
+	{ 0,	-1,	68.58 },
+	{ 0,	3,	203.3362 },
+	{ 0,	4,	172.8562 },
+	{ 0,	16,	5.08 },
+	{ 0,	17,	35.56 },
+	{ 0,	18,	147.4562 },
+	{ 0,	19,	101.6 },
+};
+
+
+//Mainboard Full's, from its PCB (MPU0, MPU0 DEV3 and so on): all in one row along y, as the Small Mainboard's are.
+static const SBoardSceneSocket gasBoardSceneFullSockets[BOARD_SCENE_NUM_SOCKETS] =
+{
+	{ 0,	-1,	119.38 },
+	{ 1,	-1,	50.8 },
+	{ 2,	-1,	279.4 },
+	{ 0,	3,	325.12 },
+	{ 0,	4,	233.68 },
+	{ 0,	5,	210.82 },
+	{ 0,	6,	165.1 },
+	{ 0,	16,	73.66 },
+	{ 0,	17,	96.52 },
+	{ 0,	18,	187.96 },
+	{ 0,	19,	142.24 },
+	{ 1,	16,	5.08 },
+	{ 1,	17,	27.94 },
+	{ 2,	16,	302.26 },
+	{ 2,	17,	256.54 },
 };
 
 
@@ -138,6 +163,7 @@ static const SBoardSceneModel gasBoardSceneModels[BOARD_SCENE_NUM_MODELS] =
 	{ HCP65_GRAPHICS_NAME,		"../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.wrl",		"Graphics Board",	2.54,	4.445,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
 	{ HCP65_COPROCESSOR_BOARD_NAME,	"../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.wrl",	"Coprocessor Board - Main",	2.54,	5.08,	BOARD_SCENE_CARD_MAX_ERROR_MM,	BOARD_SCENE_COPROCESSOR_ADDITIONAL,	BOARD_SCENE_COPROCESSOR_STACK_HEIGHT },
 	{ NULL,						"../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.wrl",	"Coprocessor Board - Additional",	2.54,	0.0,	BOARD_SCENE_CARD_MAX_ERROR_MM,	0,	0.0 },
+	{ NULL,						"../../Kicad/Computer/Main/Mainboard Full/Mainboard Full.wrl",		"Mainboard Full",	1000.0,	0.0,	BOARD_SCENE_MAINBOARD_MAX_ERROR_MM,	0,	0.0 },
 };
 
 
@@ -197,12 +223,26 @@ static void BoardSceneToMeshAxes(SFloat4x4* psMatrix)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme)
+void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard)
 {
 	ARGB32	sColour;
 	int		i;
 
 	PreInit();
+	meMainboard = eMainboard;
+	if (eMainboard == HMB_Full)
+	{
+		miMainboardModel = BOARD_SCENE_MAINBOARD_FULL;
+		mpsSockets = gasBoardSceneFullSockets;
+		miSockets = BOARD_SCENE_NUM_SOCKETS;
+	}
+	else
+	{
+		miMainboardModel = BOARD_SCENE_MAINBOARD;
+		mpsSockets = gasBoardSceneSmallSockets;
+		miSockets = BOARD_SCENE_SMALL_SOCKETS;
+	}
+	miHeight = GetHeight(eMainboard);
 
 	CCanvasDraw::Init();
 	mpCelDraw = OMalloc<CImageCanvasDraw>(Ptr<CImageCel>(), false);
@@ -250,18 +290,21 @@ void CBoardSceneDraw::InitScene(void)
 	mpScene = OMalloc<CScene>();
 
 	mpMainboard = OMalloc<CInstance>();
-	mpMainboard->mszName.Set(gasBoardSceneModels[BOARD_SCENE_MAINBOARD].szSaved);
+	mpMainboard->mszName.Set(gasBoardSceneModels[miMainboardModel].szSaved);
 	pBoard = OMalloc<CConnection>();
 	mpMainboard->mapConnections.Add(pBoard);
 	for (uiSocket = 0; uiSocket < BOARD_SCENE_NUM_SOCKETS; uiSocket++)
 	{
-		pSocket = OMalloc<CConnection>();
-		pSocket->mpParent = pBoard;
-		pSocket->msLocalMatrix.pos.Init(0.0f, (float32)(BOARD_SCENE_SLOT_MIDDLE - gasBoardSceneSockets[uiSocket].fFootprintY), (float32)BOARD_SCENE_SEAT, 1.0f);
-		BoardSceneToMeshAxes(&pSocket->msLocalMatrix);
-		mpMainboard->mapConnections.Add(pSocket);
 		maiShown[uiSocket] = -1;
 		mabStackShown[uiSocket] = false;
+	}
+	for (uiSocket = 0; uiSocket < (size)miSockets; uiSocket++)
+	{
+		pSocket = OMalloc<CConnection>();
+		pSocket->mpParent = pBoard;
+		pSocket->msLocalMatrix.pos.Init(0.0f, (float32)(BOARD_SCENE_SLOT_MIDDLE - mpsSockets[uiSocket].fFootprintY), (float32)BOARD_SCENE_SEAT, 1.0f);
+		BoardSceneToMeshAxes(&pSocket->msLocalMatrix);
+		mpMainboard->mapConnections.Add(pSocket);
 	}
 	mbMainboardShown = false;
 
@@ -296,6 +339,11 @@ void CBoardSceneDraw::Class(void)
 	U_Data(int[BOARD_SCENE_NUM_SOCKETS], maiShown);
 	U_Data(bool[BOARD_SCENE_NUM_SOCKETS], mabStackShown);
 	U_Bool(mbMainboardShown);
+	U_Data(EHCP65Mainboard, meMainboard);
+	U_SInt(miMainboardModel);
+	U_Pointer(mpsSockets);
+	U_SInt(miSockets);
+	U_SInt(miHeight);
 	U_Unknown(CRasterRenderFactory, mcFactory);
 	M_Pointer(mpRenderScene);
 	M_Pointer(mpFrame);
@@ -358,11 +406,15 @@ bool CBoardSceneDraw::Load(CObjectReader* pcFile)
 // from elsewhere): there's nothing to show without it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBoardSceneDraw::HasMainboardModel(void)
+bool CBoardSceneDraw::HasMainboardModel(EHCP65Mainboard eMainboard)
 {
 	CFileUtil	cFileUtil;
 
-	return cFileUtil.Exists(gasBoardSceneModels[BOARD_SCENE_MAINBOARD].szFile);
+	if ((eMainboard != HMB_Small) && (eMainboard != HMB_Full))
+	{
+		return false;
+	}
+	return cFileUtil.Exists(gasBoardSceneModels[(eMainboard == HMB_Full) ? BOARD_SCENE_MAINBOARD_FULL : BOARD_SCENE_MAINBOARD].szFile);
 }
 
 
@@ -374,7 +426,7 @@ SInt32Vec2 CBoardSceneDraw::GetDesiredSize(void)
 {
 	SInt32Vec2	sSize;
 
-	sSize.Init(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT);
+	sSize.Init(BOARD_SCENE_WIDTH, miHeight);
 	return sSize;
 }
 
@@ -408,9 +460,9 @@ bool CBoardSceneDraw::Render(void)
 
 	if (mpImage.IsNull())
 	{
-		mpImage = OMalloc<CImage>(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
+		mpImage = OMalloc<CImage>(BOARD_SCENE_WIDTH, miHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
 		mpCelDraw->SetCel(OMalloc<CImageCel>(mpImage));
-		if (!mcTarget.Init((uint32*)mpImage->GetData(), BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT, BOARD_SCENE_WIDTH))
+		if (!mcTarget.Init((uint32*)mpImage->GetData(), BOARD_SCENE_WIDTH, miHeight, BOARD_SCENE_WIDTH))
 		{
 			return false;
 		}
@@ -451,15 +503,15 @@ bool CBoardSceneDraw::Render(void)
 // the scene is shown.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::Load(const char** aszTypes, const bool* abStacks)
+void CBoardSceneDraw::Load(const char** aszTypes, const bool* abFitted, const bool* abStacks)
 {
 	size	uiSocket;
 	int		iModel;
 
-	StartLoad(BOARD_SCENE_MAINBOARD);
-	for (uiSocket = 0; uiSocket < BOARD_SCENE_NUM_SOCKETS; uiSocket++)
+	StartLoad(miMainboardModel);
+	for (uiSocket = 0; uiSocket < (size)miSockets; uiSocket++)
 	{
-		iModel = FindModel(uiSocket, aszTypes);
+		iModel = FindModel(uiSocket, aszTypes, abFitted);
 		if (iModel >= 0)
 		{
 			StartLoad(iModel);
@@ -641,17 +693,23 @@ void CBoardSceneDraw::StopLoading(void)
 // for an empty socket.
 //
 //////////////////////////////////////////////////////////////////////////
-int CBoardSceneDraw::FindModel(size uiSocket, const char** aszTypes)
+int CBoardSceneDraw::FindModel(size uiSocket, const char** aszTypes, const bool* abFitted)
 {
 	const char*	szType;
 	int			iModel;
+	int			iProcessor;
 
-	if (gasBoardSceneSockets[uiSocket].iSocket < 0)
+	iProcessor = mpsSockets[uiSocket].iProcessor;
+	if (mpsSockets[uiSocket].iSocket < 0)
 	{
-		return BOARD_SCENE_PROCESSOR;
+		return (abFitted ? abFitted[iProcessor] : (iProcessor == 0)) ? BOARD_SCENE_PROCESSOR : -1;
+	}
+	if (abFitted ? !abFitted[iProcessor] : (iProcessor != 0))
+	{
+		return -1;
 	}
 
-	szType = aszTypes[gasBoardSceneSockets[uiSocket].iSocket];
+	szType = aszTypes[TypeIndex(uiSocket)];
 	if (szType == NULL)
 	{
 		return -1;
@@ -676,11 +734,54 @@ int CBoardSceneDraw::FindModel(size uiSocket, const char** aszTypes)
 //////////////////////////////////////////////////////////////////////////
 bool CBoardSceneDraw::IsStackFitted(size uiSocket, const bool* abStacks)
 {
-	if ((abStacks == NULL) || (gasBoardSceneSockets[uiSocket].iSocket < 0))
+	if ((abStacks == NULL) || (mpsSockets[uiSocket].iSocket < 0))
 	{
 		return true;
 	}
-	return abStacks[gasBoardSceneSockets[uiSocket].iSocket];
+	return abStacks[TypeIndex(uiSocket)];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the scene's socket uiSocket's board is in aszTypes and abStacks.
+//
+//////////////////////////////////////////////////////////////////////////
+int CBoardSceneDraw::TypeIndex(size uiSocket)
+{
+	return mpsSockets[uiSocket].iProcessor * HCP65_NUM_DEVICE_SLOTS + mpsSockets[uiSocket].iSocket;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+EHCP65Mainboard CBoardSceneDraw::GetMainboard(void)
+{
+	return meMainboard;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int CBoardSceneDraw::GetHeight(void)
+{
+	return miHeight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The picture's height for an eMainboard scene: Mainboard Full's dialog has
+// more rows under it.
+//
+//////////////////////////////////////////////////////////////////////////
+int CBoardSceneDraw::GetHeight(EHCP65Mainboard eMainboard)
+{
+	return (eMainboard == HMB_Full) ? BOARD_SCENE_FULL_HEIGHT : BOARD_SCENE_HEIGHT;
 }
 
 
@@ -971,7 +1072,7 @@ void CBoardSceneDraw::FitCamera(void)
 	CRasterCamera*			pcCamera;
 	SInt32Vec3				sMax;
 
-	pRenderMesh = mpRenderScene->GetMesh(mapModels.Get(BOARD_SCENE_MAINBOARD));
+	pRenderMesh = mpRenderScene->GetMesh(mapModels.Get(miMainboardModel));
 	if (pRenderMesh.IsNull())
 	{
 		return;
@@ -985,8 +1086,8 @@ void CBoardSceneDraw::FitCamera(void)
 	sMax = pMainboard->msMax;
 	sMax.y = BoardSceneUnits(BOARD_SCENE_SEAT + BOARD_SCENE_TALLEST_CARD);
 	pcCamera = mpFrame->GetCamera();
-	pcCamera->Fit(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT);
-	pcCamera->FitOrbit(&pMainboard->msMin, &sMax, BOARD_SCENE_PITCH, BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT, BOARD_SCENE_MARGIN);
+	pcCamera->Fit(BOARD_SCENE_WIDTH, miHeight);
+	pcCamera->FitOrbit(&pMainboard->msMin, &sMax, BOARD_SCENE_PITCH, BOARD_SCENE_WIDTH, miHeight, BOARD_SCENE_MARGIN);
 	mbFitted = true;
 }
 
@@ -1053,7 +1154,7 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 // is only made again when that's changed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abStacks)
+void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abFitted, const bool* abStacks)
 {
 	Ptr<CInstanceMesh>	pInstanceMesh;
 	int					aiShown[BOARD_SCENE_NUM_SOCKETS];
@@ -1063,11 +1164,11 @@ void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abStacks)
 	size				uiSocket;
 	int					iModel;
 
-	bMainboard = IsLoaded(BOARD_SCENE_MAINBOARD);
+	bMainboard = IsLoaded(miMainboardModel);
 	bChanged = bMainboard != mbMainboardShown;
-	for (uiSocket = 0; uiSocket < BOARD_SCENE_NUM_SOCKETS; uiSocket++)
+	for (uiSocket = 0; uiSocket < (size)miSockets; uiSocket++)
 	{
-		iModel = FindModel(uiSocket, aszTypes);
+		iModel = FindModel(uiSocket, aszTypes, abFitted);
 		aiShown[uiSocket] = ((iModel >= 0) && IsLoaded(iModel)) ? iModel : -1;
 		abStackShown[uiSocket] = (aiShown[uiSocket] >= 0) && gasBoardSceneModels[iModel].iStacked && IsStackFitted(uiSocket, abStacks) && IsLoaded(gasBoardSceneModels[iModel].iStacked);
 		bChanged |= (aiShown[uiSocket] != maiShown[uiSocket]) || (abStackShown[uiSocket] != mabStackShown[uiSocket]);
@@ -1081,15 +1182,15 @@ void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abStacks)
 	mpMainboard->mapMeshes.RemoveAll();
 	if (bMainboard)
 	{
-		pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(BOARD_SCENE_MAINBOARD));
-		GiveRenderMesh(BOARD_SCENE_MAINBOARD);
+		pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(miMainboardModel));
+		GiveRenderMesh(miMainboardModel);
 		pInstanceMesh->mapConnections.Add(mpMainboard->mapConnections.Get(0));
 		mpMainboard->mapMeshes.Add(pInstanceMesh);
 	}
 	mpScene->mapInstances.Add(mpMainboard);
 	mbMainboardShown = bMainboard;
 
-	for (uiSocket = 0; uiSocket < BOARD_SCENE_NUM_SOCKETS; uiSocket++)
+	for (uiSocket = 0; uiSocket < (size)miSockets; uiSocket++)
 	{
 		maiShown[uiSocket] = aiShown[uiSocket];
 		mabStackShown[uiSocket] = abStackShown[uiSocket];

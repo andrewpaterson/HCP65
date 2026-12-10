@@ -77,11 +77,19 @@ What the window shows comes from the boards across that thread boundary, under e
   Key Mappings dialog ([`CSNESMappingDialog`]), whose OK also gives the first controller the mapping it shows.  A
   controller's mapping is the board's, kept in the machine description (`<Controller Port="1" Keys="WASD"/>`),
   which a choice in either writes.
-- The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) changes the boards in the sockets, over a
-  turning 3D picture of the Small Mainboard with the chosen boards standing in it ([`CBoardSceneDraw`]).  The
-  models are KiCad's VRML exports, which take seconds to read, so each is read on one of four loader threads when
-  first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as every mesh is); the dialog answers
-  meanwhile.  OK writes the description and resets the HCP65.
+- The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) chooses the mainboard and changes the boards
+  in the sockets, over a turning 3D picture of the mainboard with the chosen boards standing in it
+  ([`CBoardSceneDraw`]): the Small Mainboard, or Mainboard Full with a Processor Board in each processor socket
+  fitted, its sockets placed from its PCB.  The models are KiCad's VRML exports, which take seconds to read, so each
+  is read on one of four loader threads when first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as
+  every mesh is); the dialog answers meanwhile.  On Mainboard Full MPU0's sockets are one column and MPU1's and
+  MPU2's another, each with a check box for whether its Processor Board is fitted; a board needing a memory window
+  isn't offered to them ([`CHCP65Mainboard::Fits`]).  A dialog's layout is fixed once shown, so choosing another
+  mainboard closes it and the app shows it again laid out for that one (`MultiprocessingPlan.txt` Q21).  OK writes
+  the description and resets the HCP65; when the mainboard or the processors fitted changed, the app first takes
+  every board out and the machine down ([`CHCP65EmulatorApp::TakeDownMachine`]), changes the mainboard
+  ([`CHCP65Mainboard::SetType`]) and makes the machine again (`Machines/FullMainboard.xml` is Mainboard Full's
+  example).
 
 The window redraws only what changed; `HCP65_EMULATOR_VERIFY_REDRAW` checks each partial paint against a whole one.
 `HCP65_EMULATOR_TRACE` prints how far the HCP65 has got each second, and `HCP65_EMULATOR_SECONDS` closes the window
@@ -205,8 +213,8 @@ calls.
   exited), then stops on the failed assert.  modplay doesn't get past that wait, so this is a hang, not slowness.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
-- With a debugger attached only MPU0 runs on Mainboard Full, until `MultiprocessingPlan.txt` D1; the Board
-  Configuration dialog and the board scene know only the Small Mainboard until B7.
+- With a debugger attached only MPU0 runs on Mainboard Full, until `MultiprocessingPlan.txt` D1.  The Board
+  Configuration dialog doesn't offer the Any mainboard unless the machine has it (it has no model).
 - The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
   has no Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run

@@ -1,6 +1,6 @@
-Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it) and B6 (read)
-Next: B7 (the Board Configuration dialog and board scene for Mainboard Full), then B8, B9
-Waiting on the user: Q19 was built on Claude's choice and is open to the user; Q20 is for C1
+Status: in progress 2026-12-10 — Part A built on the Small Mainboard (A0-A10); B1 (main memory the machine's), B2 (Full Mainboard descriptions), B3 (processor devices), B4 (interleaving), B5 (the app runs it), B6 (read) and B7 (Board Configuration and board scene for Mainboard Full)
+Next: B8 (the board as intended, its faults fixed), then B9
+Waiting on the user: Q19 and Q21 were built on Claude's choice and are open to the user; Q20 is for C1
 
 Multitasking and the Full Mainboard - plan
 ==========================================
@@ -258,6 +258,16 @@ B6  The Main Memory Full Abort board and the two Main Memory Small Abort boards 
 B7  The Board Configuration dialog chooses the mainboard and offers MPU1's and MPU2's sockets; the board scene draws
     Mainboard Full.wrl (committed 2c6739f) with its sockets measured from its PCB, and a Processor Board in each
     processor socket fitted.  Machines/FullMainboard.xml.
+    Built 2026-12-10: the dialog's Mainboard row (Small, Full, and Any only on a machine that has it); on Full,
+    MPU0's sockets in one column and MPU1's and MPU2's in another, each with its Processor Board check box, the boards
+    offered from CHCP65Mainboard::Fits (no memory-window board on MPU1/MPU2).  Choosing another mainboard reopens the
+    dialog laid out for it (Q21).  OK with another mainboard or other processors fitted takes every board out, takes
+    the machine down, CHCP65Mainboard::SetType, makes the machine again and puts the boards back.  The scene has
+    Mainboard Full's model (number 15) and its 15 sockets from the PCB (x 0, y as Mainboard Full.kicad_pcb's
+    footprints), a Processor Board in MPU1's and MPU2's sockets when fitted; the Small picture is 745 high and Full's
+    634, so both dialogs are the same height.  Checked by hand in Xephyr (Full to Small, Small to Full with MPU1,
+    MPU2 taken out: each rebooted to the shell and wrote the description).  Tests: Fits and SetType in
+    TestHCP65MainboardFull.
 B8  The board is modelled as intended, its faults fixed (Q9).
 B9  Tests in TestHCP65Lib: the three run, take main memory in turn, the Processor Full/Small Devices' resets, NMIs and
     IRQs, the identity bits, the exact mode.
@@ -441,3 +451,11 @@ Q20 How the kernal knows it is on Mainboard Full (B3, for C1).  The Processor Fu
     an undriven read, so a probe with a second check (write $07, read back) (my recommendation for C1: no hardware
     change); (b) a device ROM added to the Full Device (a board change); (c) a setting on the boot card.  Nothing is
     built on it yet: the emulator models the boards as they are.
+Q21 Changing the mainboard in the Board Configuration dialog (B7, decided while building).  A shown dialog can't be
+    laid out again, so: (a) choosing another mainboard closes the dialog and it opens again laid out for that one,
+    the choices kept by socket, nothing changed until OK (built, my recommendation: the dialog stays one simple
+    layout per mainboard); (b) a dialog with every mainboard's rows, hiding those of the mainboard not chosen (one
+    dialog, but WindowLib's forms would need to hide rows across columns, and Full's columns are laid out apart);
+    (c) the mainboard chosen only in the machine description, not the dialog.  Built as (a), on Claude's choice;
+    open to the user.  Also chosen while building: Mainboard Full's sockets in two columns, so the dialog fits as
+    high as the Small Mainboard's.

@@ -782,15 +782,34 @@ bool CHCP65Mainboard::PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, 
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65Mainboard::CanHold(int iSocket, const char* szType, int iProcessor)
 {
+	if (!IsProcessor(iProcessor) || !mabFitted[iProcessor])
+	{
+		return false;
+	}
+	return Fits(meType, iProcessor, iSocket, szType);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a board of szType goes in processor iProcessor's iSocket on an
+// eType mainboard, the processor fitted or not.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::Fits(EHCP65Mainboard eType, int iProcessor, int iSocket, const char* szType)
+{
+	CHCP65Mainboard	cMaker;
 	CHCP65Device*	pcBoard;
 	const char*		szKnownType;
 	bool			bResult;
 
-	if (!IsProcessor(iProcessor) || !mabFitted[iProcessor] || !HasSocket(meType, iProcessor, iSocket) || ((iProcessor != 0) && NeedsWindow(szType)))
+	if ((iProcessor < 0) || (iProcessor >= NumProcessors(eType)) || !HasSocket(eType, iProcessor, iSocket) || ((iProcessor != 0) && NeedsWindow(szType)))
 	{
 		return false;
 	}
-	pcBoard = CreateBoard(szType, &szKnownType);
+	cMaker.Init();
+	pcBoard = cMaker.CreateBoard(szType, &szKnownType);
+	cMaker.Kill();
 	if (pcBoard == NULL)
 	{
 		return false;
@@ -829,6 +848,54 @@ const char* CHCP65Mainboard::GetBoardTypeName(size uiIndex)
 EHCP65Mainboard CHCP65Mainboard::GetType(void) const
 {
 	return meType;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mainboard is eType, with MPU0 alone fitted, if no board is in a
+// socket (see the class).  Mainboard Full's processor devices are made,
+// or freed if it's another.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::SetType(EHCP65Mainboard eType)
+{
+	int		iProcessor;
+	int		i;
+
+	if ((eType != HMB_Any) && (eType != HMB_Small) && (eType != HMB_Full))
+	{
+		return false;
+	}
+	for (iProcessor = 0; iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS; iProcessor++)
+	{
+		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+		{
+			if (mapcBoards[iProcessor][i])
+			{
+				return false;
+			}
+		}
+	}
+	meType = eType;
+	for (iProcessor = 0; iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS; iProcessor++)
+	{
+		mabFitted[iProcessor] = (iProcessor == 0);
+	}
+	if (eType == HMB_Full)
+	{
+		MakeProcessorDevices();
+	}
+	else
+	{
+		for (iProcessor = 0; iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS; iProcessor++)
+		{
+			SafeKill(mapcSmallDevices[iProcessor]);
+		}
+		SafeKill(mpcFullDevice);
+		muiBurst = 0;
+	}
+	return true;
 }
 
 

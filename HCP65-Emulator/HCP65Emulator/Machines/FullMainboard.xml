@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mainboard Full: three processors, MPU0 with sockets 3 to 6 (32KB) and 16 to 19 (128KB), MPU1 and MPU2 with 16 and -->
+<!-- 17 each, which take no board with a memory window.  Each processor's device 7 is on the board, its Processor Full -->
+<!-- or Small Device, and device 1 its main memory channel.  MPU0 boots the system card into the shell, on the Video -->
+<!-- Board's screen with the PS2 Board's keyboard, as the Small Mainboard does; MPU1 and MPU2 are held in reset until -->
+<!-- MPU0's kernal lets them go (MultiprocessingPlan.txt part C).  Interleave="Instruction" runs the three an -->
+<!-- instruction at a time.  Files are relative to this one. -->
+<Mainboard Type="Full">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="0" File="../../TestHCP65Lib/TestHCP65Lib/Output/SDCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Sound Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="PS2 Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+	</Processor>
+	<Processor Index="2"/>
+</Mainboard>

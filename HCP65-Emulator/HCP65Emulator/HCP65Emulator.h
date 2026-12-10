@@ -92,7 +92,7 @@ protected:
 	Ptr<CWindowTheme>		mpTheme;
 	SDialogLook				msDialogLook;
 	Ptr<CBoardConfigurationDialog>	mpBoardDialog;	//While it's shown.
-	Ptr<CBoardSceneDraw>	mpBoardScene;	//Made when the dialog is first shown and kept, as it holds the models.  NULL if there's no model.
+	Ptr<CBoardSceneDraw>	mpBoardScene;	//Made when the dialog is first shown and kept, as it holds the models, for one mainboard.  NULL if there's no model.
 	CChars					mszMachine;		//The mainboard description the boards were read from.
 	CChars					mszKeepCard;	//--keep-card's file, or empty.
 	Ptr<CInput>				mpInput;
@@ -130,7 +130,9 @@ public:
 
 protected:
 	void	KeepCard(void);
-	void	ChangeBoards(const char** aszTypes, const uint8* auiBreakouts);
+	void	ChangeBoards(EHCP65Mainboard eMainboard, const char** aszTypes, const bool* abFitted, const uint8* auiBreakouts);
+	void	TakeDownMachine(void);
+	CHCP65*	GetProcessor(int iProcessor);
 	void	PlugInDevices(void);
 	bool	SetUpMachine(void);
 	void	MakeLCDRow(void);

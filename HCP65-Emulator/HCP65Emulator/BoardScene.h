@@ -13,6 +13,7 @@
 #include "WindowLib/ImageCanvasDraw.h"
 #include "WindowLib/WindowTheme.h"
 #include "HCP65Lib/HCP65.h"
+#include "HCP65Lib/HCP65Mainboard.h"
 #include "BaseLib/ThreadRole.h"
 
 
@@ -21,11 +22,13 @@ THREAD_NAME(SceneRaster);	//Its rasteriser's threads, CBoardScene::mcJobs.
 
 
 #define BOARD_SCENE_WIDTH		640
-#define BOARD_SCENE_HEIGHT		782		//With the combo boxes under it the dialog fits over the emulator's window.
+#define BOARD_SCENE_HEIGHT		745		//With the Mainboard row and the combo boxes under it the dialog fits over the emulator's window.
+#define BOARD_SCENE_FULL_HEIGHT	634		//Mainboard Full's: its rows, in two columns, are three more, so the dialog is as high as the Small Mainboard's.
 #define BOARD_SCENE_WORKERS		8		//One a core here.  More only added hyperthreads, for 4ms a frame.
 #define BOARD_SCENE_LOADERS		4		//The threads that read models: as many are read at once.
-#define BOARD_SCENE_NUM_MODELS	15		//The Small Mainboard, the Processor Board and the boards CHCP65Mainboard can make, with those stacked on them.
-#define BOARD_SCENE_NUM_SOCKETS	7		//The Processor Board's and the six the Small Mainboard has for devices.
+#define BOARD_SCENE_NUM_MODELS	16		//The Small Mainboard, the Processor Board, the boards CHCP65Mainboard can make, with those stacked on them, and Mainboard Full.
+#define BOARD_SCENE_NUM_SOCKETS	15		//The most a mainboard has: Mainboard Full's three Processor Boards' and its twelve for devices.
+#define BOARD_SCENE_NUM_TYPES	(HCP65_MAINBOARD_MAX_PROCESSORS * HCP65_NUM_DEVICE_SLOTS)	//aszTypes': each processor's sockets.
 
 
 //Where a model's load is.  The scene's thread and a loader's both read and write it (atomically).
@@ -77,8 +80,8 @@ protected:
 };
 
 
-//The Small Mainboard's 3D model with the Processor Board in its socket and the boards chosen for its other sockets
-//standing in them, turning, in perspective with the eye 30 degrees up from the mainboard's plane.
+//A mainboard's 3D model (the Small Mainboard's or Mainboard Full's) with a Processor Board in each processor socket
+//fitted and the boards chosen for its other sockets standing in them, turning, in perspective with the eye 30 degrees up from the mainboard's plane.
 //
 //It's a scene, in millimetres.  The mainboard is an instance whose connections are its own and, as their children, one for
 //each socket, at the middle of the floor of its slot.  A board standing in a socket is an instance whose connection is a child
@@ -97,7 +100,10 @@ protected:
 //waits for them: call it before the scene is let go of, and not from a Free, as a loader may be waiting for the objects'
 //lock, which a thread in a Free holds.
 //
-//Where a board goes comes from the KiCad boards: see gasBoardSceneSockets and gasBoardSceneModels.
+//Where a board goes comes from the KiCad boards: see gasBoardSceneSmallSockets, gasBoardSceneFullSockets and
+//gasBoardSceneModels.  The boards are given as aszTypes, BOARD_SCENE_NUM_TYPES of them, processor p's socket s at
+//p * HCP65_NUM_DEVICE_SLOTS + s (NULL for empty), abFitted says which processors are (NULL: MPU0 alone), and abStacks,
+//as aszTypes, which boards have the board stacked on them (NULL: every board that can).
 class CBoardSceneDraw : public CCanvasDraw
 {
 CONSTRUCTABLE(CBoardSceneDraw);
@@ -116,6 +122,11 @@ protected:
 	int						maiShown[BOARD_SCENE_NUM_SOCKETS];	//The model standing in each socket, or -1.
 	bool					mabStackShown[BOARD_SCENE_NUM_SOCKETS];	//The board stacked on it is shown too.
 	bool					mbMainboardShown;
+	EHCP65Mainboard			meMainboard;
+	int						miMainboardModel;
+	const struct SBoardSceneSocket*	mpsSockets;	//The mainboard's, miSockets of them.
+	int						miSockets;
+	int						miHeight;
 	CRasterRenderFactory	mcFactory;
 	Ptr<CRenderScene>		mpRenderScene;
 	Ptr<CRasterFrame>		mpFrame;
@@ -129,7 +140,7 @@ protected:
 	bool					mbDirty;
 
 public:
-	void		Init(Ptr<CWindowTheme> pTheme);
+	void		Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard);
 	void		Class(void) override;
 	void		Free(void) override;
 	bool		Save(CObjectWriter* pcFile) override;
@@ -138,13 +149,16 @@ public:
 	bool		Draw(Ptr<CCanvas> pCanvas) override;
 	SInt32Vec2	GetDesiredSize(void) override;
 
-	void		Load(const char** aszTypes, const bool* abStacks = NULL);
+	void		Load(const char** aszTypes, const bool* abFitted = NULL, const bool* abStacks = NULL);
 	bool		IsLoading(void);
 	void		StopLoading(void);
-	void		SetBoards(const char** aszTypes, const bool* abStacks = NULL);
+	void		SetBoards(const char** aszTypes, const bool* abFitted = NULL, const bool* abStacks = NULL);
+	EHCP65Mainboard	GetMainboard(void);
+	int			GetHeight(void);
+	static int	GetHeight(EHCP65Mainboard eMainboard);
 	void		SetYaw(float32 fYaw);
 
-	static bool	HasMainboardModel(void);
+	static bool	HasMainboardModel(EHCP65Mainboard eMainboard);
 
 protected:
 	bool		Render(void);
@@ -154,7 +168,8 @@ protected:
 	bool		TakeLoaded(void);
 	void		GiveRenderMesh(int iModel);
 	bool		IsLoaded(int iModel);
-	int			FindModel(size uiSocket, const char** aszTypes);
+	int			FindModel(size uiSocket, const char** aszTypes, const bool* abFitted);
+	int			TypeIndex(size uiSocket);
 	void		AddStandingBoard(int iModel, size uiSocket, bool bStack);
 	bool		IsStackFitted(size uiSocket, const bool* abStacks);
 	void		FitCamera(void);

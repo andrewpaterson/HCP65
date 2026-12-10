@@ -10,24 +10,44 @@
 
 
 //The order of the rows, which is the order of the sockets along the Small Mainboard: 3 and 4, then 18, 19, 17 and 16.  The
-//sockets it hasn't got are skipped.  Any socket a mainboard can have must be here.
+//sockets it hasn't got are skipped.  Any socket the Small Mainboard or the Any mainboard can have must be here.
 static const int gaiBoardConfigurationSockets[] = { 2, 3, 4, 5, 6, 7, 18, 19, 17, 16 };
 
+//Mainboard Full's, each processor's along the mainboard in the same direction.
+static const int gaiBoardConfigurationFullSockets[] = { 3, 4, 5, 18, 6, 19, 17, 16 };
+static const int gaiBoardConfigurationFullMPU1Sockets[] = { 17, 16 };
+static const int gaiBoardConfigurationFullMPU2Sockets[] = { 16, 17 };
+
+//The Mainboard combo box's items: Any only when the machine has it.
+static const char*		gaszBoardConfigurationMainboards[] = { "Small", "Full", "Any" };
+static const EHCP65Mainboard	gaeBoardConfigurationMainboards[] = { HMB_Small, HMB_Full, HMB_Any };
+
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The mainboard isn't held.  pScene can be NULL, for no picture.
+// The mainboard isn't held.  pScene can be NULL, for no picture; else it
+// is eMainboard's.  The rows are eMainboard's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene)
+void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene, EHCP65Mainboard eMainboard)
 {
 	Ptr<CGridContainer>	pColumns;
+	Ptr<CGridContainer>	pProcessors;
+	Ptr<CCanvas>		pGap;
 	size				i;
+	int					iProcessor;
 
 	PreInit();
 
+	meMainboard = eMainboard;
+	meChosenMainboard = eMainboard;
+	for (iProcessor = 0; iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS; iProcessor++)
+	{
+		mapFitted[iProcessor] = NULL;
+	}
 	maCombos.Init();
 	maiComboSockets.Init();
+	maiComboProcessors.Init();
 	maiComboRows.Init();
 	maBreakouts.Init();
 	maiBreakoutsShown.Init();
@@ -47,20 +67,49 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	pColumns->AddComponent(mpRows, 1, 0);
 	AddSideSpace(pColumns, 2);
 	mpDialog->AddEditor(NULL, pColumns);
+	mpSocketRows = mpRows;
+	maComboForms.Init();
+	if (eMainboard == HMB_Full)
+	{
+		pProcessors = OMalloc<CGridContainer>(mpDialog->GetWindow());
+		pProcessors->SetAlignment(CSH_Center, CSV_Top);
+		for (i = 0; i < 2; i++)
+		{
+			mapProcessorRows[i] = OMalloc<CForm>(mpDialog->GetWindow(), psLook);
+			mapProcessorRows[i]->SetDesiredSize((BOARD_SCENE_WIDTH - psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2) / 2, -1);
+			mapProcessorRows[i]->SetAlignment(CSH_Left, CSV_Top);
+			pProcessors->AddComponent(mapProcessorRows[i], (int)i * 2, 0);
+		}
+		pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(psLook->pcTheme->GetColour(TC_DialogBackground)));
+		pGap->SetDesiredSize(psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2, 1);
+		pProcessors->AddComponent(pGap, 1, 0);
+		pColumns->AddComponent(pProcessors, 1, 1);
+	}
 
 	if (pScene.IsNotNull())
 	{
 		mpSceneCanvas = OMalloc<CCanvas>(mpDialog->GetWindow(), pScene);
-		mpSceneCanvas->SetDesiredSize(BOARD_SCENE_WIDTH, BOARD_SCENE_HEIGHT);
+		mpSceneCanvas->SetDesiredSize(BOARD_SCENE_WIDTH, pScene->GetHeight());
 		mpSceneCanvas->SetAlignment(CSH_Center, CSV_Center);
 		mpRows->AddRow(NULL, mpSceneCanvas);
 		mpDialog->SetTicker(this, &CBoardConfigurationDialog::TickScene);
 	}
-	for (i = 0; i < sizeof(gaiBoardConfigurationSockets) / sizeof(int); i++)
+	AddMainboard();
+	if (eMainboard == HMB_Full)
 	{
-		if (CHCP65Mainboard::HasSocket(pcMainboard->GetType(), 0, gaiBoardConfigurationSockets[i]))
+		for (iProcessor = 0; iProcessor < HCP65_MAINBOARD_MAX_PROCESSORS; iProcessor++)
 		{
-			AddSocket(gaiBoardConfigurationSockets[i]);
+			AddProcessor(iProcessor);
+		}
+	}
+	else
+	{
+		for (i = 0; i < sizeof(gaiBoardConfigurationSockets) / sizeof(int); i++)
+		{
+			if (CHCP65Mainboard::HasSocket(eMainboard, 0, gaiBoardConfigurationSockets[i]))
+			{
+				AddSocket(0, gaiBoardConfigurationSockets[i]);
+			}
 		}
 	}
 	ShowBreakouts();
@@ -77,8 +126,19 @@ void CBoardConfigurationDialog::Class(void)
 {
 	M_Pointer(mpDialog);
 	M_Pointer(mpRows);
+	M_Pointer(mapProcessorRows[0]);
+	M_Pointer(mapProcessorRows[1]);
+	M_Pointer(mpSocketRows);
+	M_Embedded(maComboForms);
 	M_Embedded(maCombos);
 	U_Unknown(CArrayInt, maiComboSockets);
+	U_Unknown(CArrayInt, maiComboProcessors);
+	M_Pointer(mpMainboardCombo);
+	M_Pointer(mapFitted[0]);
+	M_Pointer(mapFitted[1]);
+	M_Pointer(mapFitted[2]);
+	U_Data(EHCP65Mainboard, meMainboard);
+	U_Data(EHCP65Mainboard, meChosenMainboard);
 	U_Unknown(CArrayInt, maiComboRows);
 	M_Embedded(maBreakouts);
 	U_Unknown(CArrayInt, maiBreakoutsShown);
@@ -110,8 +170,13 @@ void CBoardConfigurationDialog::Free(void)
 	{
 		maBreakoutBoxes.Get(i)->GetChangeEvent()->Remove(this);
 	}
+	if (mpMainboardCombo.IsNotNull())
+	{
+		mpMainboardCombo->GetSelectionEvent()->Remove(this);
+	}
 	maiBreakoutsShown.Kill();
 	maiComboRows.Kill();
+	maiComboProcessors.Kill();
 	maiComboSockets.Kill();
 }
 
@@ -146,20 +211,22 @@ bool CBoardConfigurationDialog::Load(CObjectReader* pcFile)
 //////////////////////////////////////////////////////////////////////////
 void CBoardConfigurationDialog::TickScene(void)
 {
-	const char*	aszTypes[HCP65_NUM_DEVICE_SLOTS];
-	bool		abStacks[HCP65_NUM_DEVICE_SLOTS];
+	const char*	aszTypes[BOARD_SCENE_NUM_TYPES];
+	bool		abStacks[BOARD_SCENE_NUM_TYPES];
+	bool		abFitted[HCP65_MAINBOARD_MAX_PROCESSORS];
 	int64		iNow;
 
 	GetTypes(aszTypes);
+	GetFitted(abFitted);
 	GetStacks(aszTypes, abStacks);
-	mpScene->Load(aszTypes, abStacks);
+	mpScene->Load(aszTypes, abFitted, abStacks);
 
 	iNow = GetDebugTickCount();
 	if (miStartTime < 0)
 	{
 		miStartTime = iNow;
 	}
-	mpScene->SetBoards(aszTypes, abStacks);
+	mpScene->SetBoards(aszTypes, abFitted, abStacks);
 	mpScene->SetYaw((float32)((iNow - miStartTime) % BOARD_CONFIGURATION_TURN_MS) * 6.28318530718f / BOARD_CONFIGURATION_TURN_MS);
 	mpSceneCanvas->Invalidate();
 	mpDialog->GetWindow()->RequestTick(BOARD_CONFIGURATION_FRAME_MS);
@@ -180,15 +247,15 @@ void CBoardConfigurationDialog::GetStacks(const char** aszTypes, bool* abStacks)
 	const char*				szCurrent;
 	int						i;
 
-	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	for (i = 0; i < BOARD_SCENE_NUM_TYPES; i++)
 	{
 		abStacks[i] = true;
 		if (aszTypes[i] && (strcmp(aszTypes[i], HCP65_COPROCESSOR_BOARD_NAME) == 0))
 		{
-			szCurrent = mpcMainboard->GetBoardType(i);
+			szCurrent = mpcMainboard->GetBoardType(i % HCP65_NUM_DEVICE_SLOTS, i / HCP65_NUM_DEVICE_SLOTS);
 			if (szCurrent && (strcmp(szCurrent, HCP65_COPROCESSOR_BOARD_NAME) == 0))
 			{
-				pcCoprocessor = (CHCP65CoprocessorBoard*)mpcMainboard->GetBoard(i);
+				pcCoprocessor = (CHCP65CoprocessorBoard*)mpcMainboard->GetBoard(i % HCP65_NUM_DEVICE_SLOTS, i / HCP65_NUM_DEVICE_SLOTS);
 			}
 			else
 			{
@@ -202,11 +269,140 @@ void CBoardConfigurationDialog::GetStacks(const char** aszTypes, bool* abStacks)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A row for iSocket: Empty and the boards that fit it, with the one in it
-// chosen.
+// The Mainboard row.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardConfigurationDialog::AddSocket(int iSocket)
+void CBoardConfigurationDialog::AddMainboard(void)
+{
+	const char*	aszItems[3];
+	size		uiNumItems;
+	size		i;
+	int			iSelected;
+
+	uiNumItems = 0;
+	iSelected = 0;
+	for (i = 0; i < sizeof(gaeBoardConfigurationMainboards) / sizeof(gaeBoardConfigurationMainboards[0]); i++)
+	{
+		if ((gaeBoardConfigurationMainboards[i] != HMB_Any) || (meMainboard == HMB_Any) || (mpcMainboard->GetType() == HMB_Any))
+		{
+			if (gaeBoardConfigurationMainboards[i] == meMainboard)
+			{
+				iSelected = (int)uiNumItems;
+			}
+			aszItems[uiNumItems] = gaszBoardConfigurationMainboards[i];
+			uiNumItems++;
+		}
+	}
+	mpMainboardCombo = mpRows->AddComboBox("Mainboard", aszItems, uiNumItems, iSelected);
+	mpMainboardCombo->GetSelectionEvent()->Add(this, &CBoardConfigurationDialog::MainboardChosen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mainboard Full's iProcessor: its divider, whether it's fitted (MPU0
+// always is) and its sockets' rows.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::AddProcessor(int iProcessor)
+{
+	const int*	aiSockets;
+	size		uiSockets;
+	size		i;
+	char		szTitle[8];
+
+	snprintf(szTitle, sizeof(szTitle), "MPU%d", iProcessor);
+	mpSocketRows = mapProcessorRows[(iProcessor == 0) ? 0 : 1];
+	mpSocketRows->AddDivider(szTitle);
+	if (iProcessor == 0)
+	{
+		aiSockets = gaiBoardConfigurationFullSockets;
+		uiSockets = sizeof(gaiBoardConfigurationFullSockets) / sizeof(int);
+	}
+	else
+	{
+		mapFitted[iProcessor] = mpSocketRows->AddCheckBox("Processor Board", (mpcMainboard->GetType() == HMB_Full) && mpcMainboard->IsFitted(iProcessor));
+		aiSockets = (iProcessor == 1) ? gaiBoardConfigurationFullMPU1Sockets : gaiBoardConfigurationFullMPU2Sockets;
+		uiSockets = 2;
+	}
+	for (i = 0; i < uiSockets; i++)
+	{
+		AddSocket(iProcessor, aiSockets[i]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another mainboard was chosen: the dialog closes, to be shown laid out
+// for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::MainboardChosen(void)
+{
+	const char*	szChosen;
+	size		i;
+
+	szChosen = mpMainboardCombo->GetSelectedText();
+	for (i = 0; i < sizeof(gaeBoardConfigurationMainboards) / sizeof(gaeBoardConfigurationMainboards[0]); i++)
+	{
+		if (strcmp(szChosen, gaszBoardConfigurationMainboards[i]) == 0)
+		{
+			meChosenMainboard = gaeBoardConfigurationMainboards[i];
+		}
+	}
+	if (meChosenMainboard != meMainboard)
+	{
+		mpDialog->Close(NULL);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the dialog closed because another mainboard was chosen.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBoardConfigurationDialog::IsMainboardChanged(void)
+{
+	return meChosenMainboard != meMainboard;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+EHCP65Mainboard CBoardConfigurationDialog::GetChosenMainboard(void)
+{
+	return meChosenMainboard;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which processors are fitted: MPU0, and on Mainboard Full MPU1 and MPU2
+// where ticked.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::GetFitted(bool* abFitted)
+{
+	int		i;
+
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		abFitted[i] = (i == 0) || (mapFitted[i].IsNotNull() && mapFitted[i]->IsTicked());
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A row for iProcessor's iSocket: Empty and the boards that fit it, with
+// the one in it chosen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::AddSocket(int iProcessor, int iSocket)
 {
 	CWindowTheme*	pcTheme;
 	Ptr<CComboBox>	pCombo;
@@ -219,14 +415,14 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 	int			iSelected;
 	int32		iRow;
 
-	szCurrent = mpcMainboard->GetBoardType(iSocket);
+	szCurrent = mpcMainboard->GetBoardType(iSocket, iProcessor);
 	aszItems[0] = BOARD_CONFIGURATION_EMPTY;
 	uiNumItems = 1;
 	iSelected = 0;
 	for (i = 0; i < CHCP65Mainboard::NumBoardTypes(); i++)
 	{
 		szName = CHCP65Mainboard::GetBoardTypeName(i);
-		if (mpcMainboard->CanHold(iSocket, szName))
+		if (CHCP65Mainboard::Fits(meMainboard, iProcessor, iSocket, szName))
 		{
 			if (szCurrent && (strcmp(szCurrent, szName) == 0))
 			{
@@ -248,12 +444,14 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 	pCombo->Select(iSelected);
 	pCombo->SetAlignment(CSH_Stretch, CSV_Center);
 	pCombo->GetSelectionEvent()->Add(this, &CBoardConfigurationDialog::ShowBreakouts);
-	iRow = mpRows->AddRow(szLabel, pCombo);
+	iRow = mpSocketRows->AddRow(szLabel, pCombo);
 
 	maCombos.Add(pCombo);
+	maComboForms.Add(mpSocketRows);
 	maiComboSockets.Add(iSocket);
+	maiComboProcessors.Add(iProcessor);
 	maiComboRows.Add(iRow);
-	AddBreakouts(iSocket);
+	AddBreakouts(iProcessor, iSocket);
 }
 
 
@@ -264,7 +462,7 @@ void CBoardConfigurationDialog::AddSocket(int iSocket)
 // the rows until ShowBreakouts puts them there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardConfigurationDialog::AddBreakouts(int iSocket)
+void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
 {
 	CWindowTheme*		pcTheme;
 	Ptr<CGridContainer>	pGrid;
@@ -277,10 +475,10 @@ void CBoardConfigurationDialog::AddBreakouts(int iSocket)
 	int					i;
 
 	uiFitted = BOARD_CONFIGURATION_ALL_BREAKOUTS;
-	szCurrent = mpcMainboard->GetBoardType(iSocket);
+	szCurrent = mpcMainboard->GetBoardType(iSocket, iProcessor);
 	if (szCurrent && (strcmp(szCurrent, HCP65_VIA_BOARD_NAME) == 0))
 	{
-		pcVIA = (CHCP65VIABoard*)mpcMainboard->GetBoard(iSocket);
+		pcVIA = (CHCP65VIABoard*)mpcMainboard->GetBoard(iSocket, iProcessor);
 		uiFitted = 0;
 		for (i = 0; i < HCP65_VIA_NUM_BREAKOUTS; i++)
 		{
@@ -335,12 +533,12 @@ void CBoardConfigurationDialog::ShowBreakouts(void)
 		bShown = maiBreakoutsShown.GetValue(i) != 0;
 		if (bWanted && !bShown)
 		{
-			mpRows->AddPair(maiComboRows.GetValue(i), NULL, maBreakouts.Get(i));
+			maComboForms.Get(i)->AddPair(maiComboRows.GetValue(i), NULL, maBreakouts.Get(i));
 			bChanged = true;
 		}
 		else if (!bWanted && bShown)
 		{
-			mpRows->RemovePair(maiComboRows.GetValue(i), maBreakouts.Get(i));
+			maComboForms.Get(i)->RemovePair(maiComboRows.GetValue(i), maBreakouts.Get(i));
 			bChanged = true;
 		}
 		maiBreakoutsShown.SetValue(i, bWanted ? 1 : 0);
@@ -385,7 +583,7 @@ void CBoardConfigurationDialog::BreakoutChanged(CCheckBox* pcBox)
 // Every one for a socket without a row.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CBoardConfigurationDialog::GetBreakouts(int iSocket)
+uint8 CBoardConfigurationDialog::GetBreakouts(int iProcessor, int iSocket)
 {
 	uint8	uiFitted;
 	size	i;
@@ -393,7 +591,7 @@ uint8 CBoardConfigurationDialog::GetBreakouts(int iSocket)
 
 	for (i = 0; i < maCombos.NumElements(); i++)
 	{
-		if (maiComboSockets.GetValue(i) == iSocket)
+		if ((maiComboSockets.GetValue(i) == iSocket) && (maiComboProcessors.GetValue(i) == iProcessor))
 		{
 			uiFitted = 0;
 			for (j = 0; j < HCP65_VIA_NUM_BREAKOUTS; j++)
@@ -452,29 +650,23 @@ void CBoardConfigurationDialog::GetTypes(const char** aszTypes)
 {
 	const char*	szChosen;
 	size		uiCombo;
-	size		uiRow;
 	size		i;
-	int			iSocket;
+	int			iIndex;
 
-	for (iSocket = 0; iSocket < HCP65_NUM_DEVICE_SLOTS; iSocket++)
+	for (iIndex = 0; iIndex < BOARD_SCENE_NUM_TYPES; iIndex++)
 	{
-		aszTypes[iSocket] = NULL;
+		aszTypes[iIndex] = NULL;
 	}
 
-	uiCombo = 0;
-	for (uiRow = 0; uiRow < sizeof(gaiBoardConfigurationSockets) / sizeof(int); uiRow++)
+	for (uiCombo = 0; uiCombo < maCombos.NumElements(); uiCombo++)
 	{
-		iSocket = gaiBoardConfigurationSockets[uiRow];
-		if (CHCP65Mainboard::HasSocket(mpcMainboard->GetType(), 0, iSocket))
+		iIndex = maiComboProcessors.GetValue(uiCombo) * HCP65_NUM_DEVICE_SLOTS + maiComboSockets.GetValue(uiCombo);
+		szChosen = maCombos.Get(uiCombo)->GetSelectedText();
+		for (i = 0; i < CHCP65Mainboard::NumBoardTypes(); i++)
 		{
-			szChosen = maCombos.Get(uiCombo)->GetSelectedText();
-			uiCombo++;
-			for (i = 0; i < CHCP65Mainboard::NumBoardTypes(); i++)
+			if (strcmp(szChosen, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
 			{
-				if (strcmp(szChosen, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
-				{
-					aszTypes[iSocket] = CHCP65Mainboard::GetBoardTypeName(i);
-				}
+				aszTypes[iIndex] = CHCP65Mainboard::GetBoardTypeName(i);
 			}
 		}
 	}

@@ -1090,6 +1090,35 @@ void TestHCP65MainboardFull(void)
 	cWritten.Kill();
 	szError.Set("");
 
+	//What fits where, for the Board Configuration dialog, whatever the mainboard is now.
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 1, 16, HCP65_UART_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Full, 1, 16, HCP65_VIDEO_BOARD_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Full, 1, 3, HCP65_UART_NAME));
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 0, 5, HCP65_UART_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Full, 0, 3, HCP65_VIDEO_BOARD_NAME));
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 0, 16, HCP65_VIDEO_BOARD_NAME));
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 0, 18, HCP65_MEMORY_BOARD_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Small, 0, 5, HCP65_UART_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Small, 1, 16, HCP65_UART_NAME));
+	AssertFalse(CHCP65Mainboard::Fits(HMB_Full, 0, 16, "Nonsense Board"));
+
+	//SetType: not while a board is in a socket; then the processor devices come and go with Mainboard Full.
+	AssertFalse(cMainboard.SetType(HMB_Small));
+	AssertTrue(cMainboard.GetType() == HMB_Full);
+	cWritten.Init();
+	AssertTrue(cWritten.SetType(HMB_Full));
+	AssertTrue(cWritten.GetType() == HMB_Full);
+	AssertNotNull(cWritten.GetProcessorDevice(0));
+	AssertNotNull(cWritten.GetProcessorDevice(2));
+	AssertFalse(cWritten.IsFitted(1));
+	cWritten.SetFitted(1, true);
+	AssertTrue(cWritten.SetType(HMB_Small));
+	AssertNull(cWritten.GetProcessorDevice(0));
+	AssertFalse(cWritten.IsFitted(1));
+	AssertFalse(cWritten.SetType((EHCP65Mainboard)99));
+	AssertTrue(cWritten.GetType() == HMB_Small);
+	cWritten.Kill();
+
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		acHCP65[i].Kill();

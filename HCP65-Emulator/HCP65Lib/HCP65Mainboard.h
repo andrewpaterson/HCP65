@@ -61,6 +61,9 @@ enum EHCP65Mainboard
 //in the description: the mainboard makes them, plugs them in with each processor's boards and links them (PlugIn),
 //and gives each processor its identifier (NMI State's D6 and D7, the mainboard's straps).
 //
+//SetType changes the mainboard (the Board Configuration dialog's choice) once every board is out of its socket: take
+//them out with ChangeBoards, and the processor devices out of each processor's device 7, first.
+//
 //The mainboard makes and owns the boards: Kill them after the HCP65 they are plugged into.  A subclass can make more
 //kinds of board (a test's own) by overriding CreateBoard.
 //
@@ -96,6 +99,7 @@ public:
 	bool			ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChars* pszError, int iProcessor = 0);
 
 	EHCP65Mainboard	GetType(void) const;
+	bool			SetType(EHCP65Mainboard eType);
 	uint64			GetBurst(void) const;
 	void			SetBurst(uint64 uiBurst);
 	bool			IsFitted(int iProcessor) const;
@@ -109,6 +113,7 @@ public:
 	static int		NumProcessors(EHCP65Mainboard eType);
 	static bool		HasSocket(EHCP65Mainboard eType, int iProcessor, int iSocket);
 	static bool		NeedsWindow(const char* szType);
+	static bool		Fits(EHCP65Mainboard eType, int iProcessor, int iSocket, const char* szType);
 	static uint32	GetSocketSize(int iSocket);
 	static size		NumBoardTypes(void);
 	static const char*	GetBoardTypeName(size uiIndex);
