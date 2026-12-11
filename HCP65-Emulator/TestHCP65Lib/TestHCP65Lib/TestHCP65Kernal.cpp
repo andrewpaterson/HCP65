@@ -2469,6 +2469,16 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	pcSecond = (CHCP65SDCard*)TestKernalBoard(&sShell.cMainboard, TEST_HCP65_CARDS_SECOND_BOARD, HCP65_SD_NAME);
 	uiNoCards = TestKernalHeapUsed(&sShell, &szOutput);
 
+	//The root lists the cards that came up without mounting them (none of the kernal's heap): sockets 1 and 3 of the
+	//first board, though 3's has no volume, and the second board's socket 1; not the system card's socket or socket 2.
+	AssertTrue(TestShellCommand(&sShell, "ls /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n            SD1/\n"));
+	AssertTrue(TestShellHas(&szOutput, "\n            SD3/\n"));
+	AssertTrue(TestShellHas(&szOutput, "\n            SD1.1/\n"));
+	AssertFalse(TestShellHas(&szOutput, "SD0/"));
+	AssertFalse(TestShellHas(&szOutput, "SD2/"));
+	AssertInt(uiNoCards, TestKernalHeapUsed(&sShell, &szOutput));
+
 	//The program's checks, then what it left on the second board's card.
 	AssertTrue(TestShellCommand(&sShell, "/cardstst/cards.exe", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\ncards.exe: every check passed\n"));
@@ -2483,10 +2493,12 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 		free(pvKept);
 	}
 
-	//The root lists the cards mounted (cards.exe unmounted the second board's, so a path mounts it again), without dates.
+	//The root lists the cards (cards.exe unmounted the second board's, letting it go, so only a path brings it up and
+	//mounts it again; and found socket 3's card had no volume), without dates.
 	AssertTrue(TestShellCommand(&sShell, "ls /", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\n            SD1/\n"));
 	AssertFalse(TestShellHas(&szOutput, "SD1.1/"));
+	AssertFalse(TestShellHas(&szOutput, "SD3/"));
 	AssertTrue(TestShellCommand(&sShell, "ls /sd1.1", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\n            DIR/\n"));
 	AssertTrue(TestShellCommand(&sShell, "ls -l /", &szOutput));

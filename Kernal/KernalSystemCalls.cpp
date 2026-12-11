@@ -30,9 +30,9 @@ static bool		gbKernalMathTablesLoaded;		//Since the kernal started: they stay, m
 // The uiIndex'th entry of the directory szPath (without "." and ".."), to
 // the running process's memory at uiAddress.  KERNAL_RESULT_END after the
 // last; KERNAL_RESULT_NOT_FOUND if it isn't a directory.  The system
-// card's root lists the mounted cards after its own entries, each a
-// directory, and hides an entry with a mounted card's name
-// (KernalVolumes.h).
+// card's root lists the cards after its own entries, each a directory,
+// and hides an entry with a listed card's name; listing doesn't mount
+// them (KernalVolumes.cpp's KernalCardListed).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
@@ -52,10 +52,6 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 		return KERNAL_RESULT_NOT_FOUND;
 	}
 	bRoot = (pcVolume == &gcKernalVolume) && (strcmp(szPath, "\\") == 0);
-	if (bRoot)
-	{
-		KernalMountReadyCards();
-	}
 	sQuery.Init();
 	uiResult = KERNAL_RESULT_NOT_FOUND;
 	eResult = pcVolume->FindFirstFATEntry((char*)szPath, 0, &psEntry, &sQuery);
@@ -68,7 +64,7 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 			break;
 		}
 		if ((strcmp(szName, ".") != 0) && (strcmp(szName, "..") != 0) && !(psEntry->uiAttributes & FAT_ATTR_VOLUME_ID) &&
-			!(bRoot && KernalIsMountedCardName(szName)))
+			!(bRoot && KernalIsListedCardName(szName)))
 		{
 			if (uiIndex == 0)
 			{

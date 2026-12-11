@@ -494,9 +494,12 @@ has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [
 - A card's volume and its sector caches are on the kernal's heap, about 2KB a mounted card (1,904 to 2,456 bytes
   measured, as its sector cache grows to three unlocked sectors and those a directory listing locks); the system
   card's are counted in the boot's heap peak, the others only once a path reaches them.
-- A listing of the root lists the mounted cards after the system card's own entries, as directories without dates,
-  and hides an entry of the root with a mounted card's name ([`KernalDirectoryCall`]).  It first mounts each card
-  that came up and hasn't failed to mount ([`KernalMountReadyCards`]), but doesn't bring up an empty socket's.
+- A listing of the root lists the cards after the system card's own entries, as directories without dates, and
+  hides an entry of the root with a listed card's name ([`KernalDirectoryCall`]).  A card is listed if it is
+  mounted, or came up and hasn't failed to mount ([`KernalCardListed`]): the listing reads nothing off a card and
+  mounts none, so it takes none of the kernal's heap.  A card without a volume is listed until a path into it finds
+  none, and isn't after; an empty socket isn't brought up.  `df` without a path mounts the cards it reports
+  ([`KernalMountReadyCards`]).
 - [`KernalUnmount`] ([`KernalUnmountCall`]) refuses while a file on the card is open, else unmounts it (FAT32's
   free count and every cached sector written) and lets the card go ([`CKernalSDCardBoard::TakeDownCard`]), so it can
   be taken out; the next path that reaches it brings it up and mounts it again.
@@ -707,9 +710,10 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Open files' cluster buffers are in main memory, not the kernal's heap, and a program starts in its executable's
   folder (2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 - Every SD card a volume, a directory of the system card's root named by its socket, mounted when a path first
-  reaches it and unmounted by a call (`SeldomCodePlan.txt` E, 2026-12-11).  Claude's choices, not ruled on: a listing
-  of the root mounts the cards that came up but doesn't bring up an empty socket's, and doesn't try again a card that
-  had no volume (a path does); unmounting lets the card go, so the next path brings it up again, as a different card
+  reaches it and unmounted by a call (`SeldomCodePlan.txt` E, 2026-12-11).  A listing of the root lists the cards that
+  came up without mounting them (the user, 2026-12-12, QE1: mounting there was an unexpected side effect).  Claude's
+  choices, not ruled on: a listing doesn't bring up an empty socket's card, nor list one that had no volume (a path
+  tries it again); unmounting lets the card go, so the next path brings it up again, as a different card
   may have been put in; unmounting a card that isn't mounted succeeds.
 - A card's free space is counted from its FAT once after it is mounted, not taken from FAT32's info sector, and
   formatting is FAT32 unless the card is too small, the shell's command `mkfs` (Claude's choices, `SeldomCodePlan.txt`

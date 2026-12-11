@@ -26,7 +26,7 @@ void							KernalFlushVolumes(void);
 EFatCode						KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags);
 void							KernalMountReadyCards(void);
 uint16							KernalCardDirectoryEntry(uint16 uiIndex, char* szName);
-bool							KernalIsMountedCardName(const char* szName);
+bool							KernalIsListedCardName(const char* szName);
 uint16							KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress);
 uint16							KernalFormatCall(const char* szPath, uint32 uiLabel);
 

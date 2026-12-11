@@ -2,7 +2,7 @@ Status: in progress 2026-12-12 — Parts A to F built (the linker's seldom code;
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
-Next: QE1 (root listings without mounting); QF2 and QD2 answered, not built; QF1's plan; Part G's leftovers
+Next: QF2 and QD2 (answered, not built); QF1's plan; Part G's leftovers
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -214,8 +214,9 @@ Built 2026-12-11:
   CFatFile::Open takes its cluster's cache before looking for the file and only Close gives it back.  Every kernal
   open now closes on failure (it was in kernal.md's Not done).  Also fixed: CKernalSDCard::Kill freed its bounce
   buffer with free, though it came from the main memory heap.
-- E3 A root listing mounts the cards that came up and haven't failed (KernalMountReadyCards), lists them after the
-  root's entries as dateless directories, and hides a root entry a mounted card's name covers.
+- E3 A root listing mounts the cards that came up and haven't failed (KernalMountReadyCards; since QE1 it lists them
+  without mounting, KernalCardListed), lists them after the root's entries as dateless directories, and hides a root
+  entry a mounted card's name covers.
 - E4 KernalUnmount (system call 11, KERNAL_RESULT_IN_USE 21 while a file on it is open) unmounts and frees the
   volume and lets the card go (TakeDownCard); the shell's umount.  A rename across cards is KERNAL_RESULT_BAD_FILE.
 - E5 Sizes (hcp65build after C3, both clean): Release OS.SYS free 25,439 to 24,215, OS3.SYS 54,824 to 59,237; Debug
@@ -387,4 +388,5 @@ QF3 (Part F2, 2026-12-11) SKernalDirectoryEntry's dates are FAT's date and time 
     Answered (a), 2026-12-12.
 QE1 (Part E, 2026-12-12) Listing the root mounted every card that came up, an unexpected side effect (the user):
     about 2KB of the kernal's heap a card and its boot sector read, kept until umount.  Ruled 2026-12-12: "make root
-    listings show the cards without mounting".
+    listings show the cards without mounting".  Built 2026-12-12: KernalCardListed, a card mounted or that came up
+    and hasn't failed to mount; df without a path still mounts what it reports.

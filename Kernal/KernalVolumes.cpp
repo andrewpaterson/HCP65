@@ -288,8 +288,36 @@ extern "C" KERNAL_NO_INLINE CFatVolume* KernalCardVolume(const char** pszPath)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Mounts each card that came up and hasn't been tried: a listing of the
-// root shows the mounted ones.
+// Whether a listing of the root shows card uiCard: it is mounted, or it
+// came up and hasn't failed to mount.  Nothing is read off the card and
+// nothing mounted: a path into it mounts it (KernalCardVolume), and one
+// that finds no volume leaves it out of listings until it is brought up
+// again.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalCardListed(uint16 uiCard)
+{
+	CKernalSDCardBoard*	pcBoard;
+	uint16				uiSocket;
+
+	if (gapcKernalCards[uiCard])
+	{
+		return true;
+	}
+	uiSocket = KERNAL_CARD_SOCKET(uiCard);
+	if ((KERNAL_CARD_BOARD(uiCard) == 0) && (uiSocket == gsKernalStatus.uiSDSocket))
+	{
+		return false;		//The system card, the root itself.
+	}
+	pcBoard = KernalCardBoard(KERNAL_CARD_BOARD(uiCard));
+	return pcBoard && (pcBoard->GetReadyCards() & (1 << uiSocket)) && !(guiKernalCardsTried & (1 << uiCard));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mounts each card that came up and hasn't been tried, for df without a
+// path, which reports every mounted volume.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalMountReadyCards(void)
@@ -312,7 +340,7 @@ void KernalMountReadyCards(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The uiIndex'th mounted card's name to szName (KERNAL_CARD_NAME_LENGTH),
+// The uiIndex'th listed card's name to szName (KERNAL_CARD_NAME_LENGTH),
 // for a listing of the root after the system card's own entries.
 // KERNAL_RESULT_END after the last.
 //
@@ -323,7 +351,7 @@ uint16 KernalCardDirectoryEntry(uint16 uiIndex, char* szName)
 
 	for (i = 0; i < KERNAL_NUM_CARD_VOLUMES; i++)
 	{
-		if (gapcKernalCards[i])
+		if (KernalCardListed(i))
 		{
 			if (uiIndex == 0)
 			{
@@ -340,15 +368,15 @@ uint16 KernalCardDirectoryEntry(uint16 uiIndex, char* szName)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether szName, an entry of the system card's root, is the name of a
-// mounted card, which hides it.
+// listed card, which hides it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool KernalIsMountedCardName(const char* szName)
+bool KernalIsListedCardName(const char* szName)
 {
 	uint16	uiCard;
 	uint16	uiLength;
 
-	return KernalParseCardName(szName, &uiCard, &uiLength) && (szName[uiLength] == '\0') && gapcKernalCards[uiCard];
+	return KernalParseCardName(szName, &uiCard, &uiLength) && (szName[uiLength] == '\0') && KernalCardListed(uiCard);
 }
 
 

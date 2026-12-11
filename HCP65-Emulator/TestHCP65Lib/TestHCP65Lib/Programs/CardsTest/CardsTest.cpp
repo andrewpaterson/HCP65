@@ -42,14 +42,18 @@ static int TestCards(void)
 	uint32					uiSize;
 	uint32					uiDone;
 
-	//The root lists the cards with volumes after its own entries (the system card's SD1 hidden by the card): socket 1
-	//and the second board's socket 1, not the empty socket, the card without a volume or the system card's own socket.
+	//The root lists the cards that came up after its own entries, without mounting them (the system card's SD1 hidden
+	//by the card): socket 1, the second board's socket 1 and socket 3, whose card has no volume, until a path into it
+	//finds none; not the empty socket or the system card's own socket.
 	CHECK(RootLists("SD1") == 1);
 	CHECK(RootLists("SD1.1") == 1);
 	CHECK(RootLists("SD0") == 0);
 	CHECK(RootLists("SD2") == 0);
-	CHECK(RootLists("SD3") == 0);
+	CHECK(RootLists("SD3") == 1);
 	CHECK(RootLists("OS") == 1);
+	CHECK(KernalFileSize("\\SD3\\NONE.TXT") == KERNAL_FILE_NOT_FOUND);
+	CHECK(RootLists("SD3") == 0);
+	CHECK(RootLists("SD1") == 1);
 
 	//A card's file by path and by handle, in any case; the system card's \SD1\HIDDEN.TXT is hidden.
 	CHECK(KernalFileSize("\\SD1\\DATA.TXT") == strlen(CARDS_DATA));
