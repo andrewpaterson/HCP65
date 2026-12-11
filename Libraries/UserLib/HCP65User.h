@@ -590,8 +590,14 @@ extern "C" uint16	KernalScreenReadNumbers(uint32 uiOffset, void* pvDest, uint32 
 //picture; its handles go when it ends.  KERNAL_DEVICE_NO_HANDLES if the kernal has KERNAL_SCREEN_MAX_IMAGES already;
 //KERNAL_DEVICE_BAD_ARGUMENT for a size of 0 or memory the program hasn't; KERNAL_DEVICE_BAD_HANDLE for a handle that
 //isn't the program's (one taken back, or another program's).
+//
+//A direct colour image (KERNAL_IMAGE_DIRECT) is two planes, uiWidth by uiHeight bytes each, one after the other at
+//pvPixels: its pixels' low bytes (their indices), then their high bytes (their palette numbers).  A blit draws both,
+//whatever palette is set, so its pixels can be direct pixels or palettes' pixels.  It is opaque, and isn't scaled or
+//mirrored: KERNAL_DEVICE_BAD_ARGUMENT for a blit that asks.
 #define KERNAL_SCREEN_MAX_IMAGES		64
 #define KERNAL_IMAGE_TRANSPARENT		0x0001
+#define KERNAL_IMAGE_DIRECT				0x0002
 
 extern "C" uint16	KernalScreenAddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, uint16 uiPalette, uint16* puiImage);
 extern "C" uint16	KernalScreenRemoveImage(uint16 uiImage, void** ppvPixels);

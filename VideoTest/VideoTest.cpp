@@ -487,7 +487,7 @@ uint16 VideoTestImages(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8*
 	if ((KernalScreenAddImage(auiTiny, 0, 1, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(KernalScreenAddImage(auiTiny, 1, 0, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(KernalScreenAddImage((void*)0xC00000, 1, 1, 0, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
-		(KernalScreenAddImage(auiTiny, 1, 1, 0x0002, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenAddImage(auiTiny, 1, 1, 0x0004, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(KernalScreenAddImage(auiTiny, 1, 1, 0, KERNAL_SCREEN_NUM_PALETTES, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(VideoTestBlitImage(0, 300, 300, false, 0, 0, 0, 0) != KERNAL_DEVICE_BAD_HANDLE) ||
 		(VideoTestBlitImage(uiCrossImage, 300, 300, false, 0, 0, 0, 0) != KERNAL_DEVICE_BAD_HANDLE) ||
@@ -761,17 +761,23 @@ uint16 VideoTestScaled(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8*
 // palette is given back or changed; the lowest free is given; direct
 // colour leaves the 15 under its ramp to give, and can't start while one
 // of the ramp's is held; a direct pixel is its index and its palette
-// number, beside a palette's pixel; a change of mode keeps the palettes.
+// number, beside a palette's pixel; a direct colour image's blit draws
+// both; a change of mode keeps the palettes.
 // It leaves 1 and 2 held, direct colour off and no palette set.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 VideoTestPalettes(void)
 {
-	uint32	uiAt;
-	uint16	uiPalette;
-	uint16	uiPixel;
-	uint16	i;
-	uint8	auiRead[4];
+	//A direct colour image's planes: six pixels' low bytes, then their high: direct pixels, and one of palette 1's.
+	static const uint8	auiDirect[12] = { 0x25, 0xFF, 0x00, 0x1F, 0xE0, 0x33,   0x36, 0x7F, 0x10, 0x10, 0x13, 0x01 };
+	SKernalBlit	sBlit;
+	uint32		uiAt;
+	uint16		uiPalette;
+	uint16		uiPixel;
+	uint16		uiImage;
+	uint16		i;
+	uint8		auiRead[4];
+	uint8		auiRow[4];
 
 	if ((KernalScreenReleasePalette(3) != KERNAL_DEVICE_BAD_HANDLE) ||
 		(KernalScreenReleasePalette(KERNAL_SCREEN_WINDOW_PALETTE) != KERNAL_DEVICE_BAD_HANDLE) ||
@@ -818,6 +824,56 @@ uint16 VideoTestPalettes(void)
 		(KernalScreenReadNumbers(VIDEO_BOARD_FRAME_SIZE - 1, auiRead, 2) != KERNAL_DEVICE_BAD_ARGUMENT))
 	{
 		return 5;
+	}
+
+	//A direct colour image of 3 by 2, its two planes one after the other, drawn at (300, 200) while palette 2 is set:
+	//each pixel is its own palette number's, and palette 2 is still the one set after it.  Off the picture's left by
+	//one, its second column is the first drawn.  It isn't transparent, scaled or mirrored.
+	uiAt = (uint32)200 * VIDEO_TEST_WIDTH + 300;
+	memset(&sBlit, 0, sizeof(SKernalBlit));
+	sBlit.iX = 300;
+	sBlit.iY = 200;
+	sBlit.uiFlags = KERNAL_BLIT_IMAGE;
+	if ((KernalScreenAddImage(auiDirect, 3, 2, KERNAL_IMAGE_DIRECT | 0x0004, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenAddImage(auiDirect, 3, 2, KERNAL_IMAGE_DIRECT, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPalette(2) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 9;
+	}
+	sBlit.uiImage = uiImage;
+	if ((KernalScreenBlit(&sBlit) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRead(uiAt, auiRow, 3) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[0], 3) != 0) ||
+		(KernalScreenRead(uiAt + VIDEO_TEST_WIDTH, auiRow, 3) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[3], 3) != 0) ||
+		(KernalScreenReadNumbers(uiAt, auiRow, 3) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[6], 3) != 0) ||
+		(KernalScreenReadNumbers(uiAt + VIDEO_TEST_WIDTH, auiRow, 3) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[9], 3) != 0) ||
+		(KernalScreenWrite(uiAt + 3, auiDirect, 1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenReadNumbers(uiAt + 3, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 2))
+	{
+		return 10;
+	}
+	sBlit.iX = -1;
+	sBlit.iY = 210;
+	uiAt = (uint32)210 * VIDEO_TEST_WIDTH;
+	if ((KernalScreenBlit(&sBlit) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRead(uiAt, auiRow, 2) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[1], 2) != 0) ||
+		(KernalScreenReadNumbers(uiAt + VIDEO_TEST_WIDTH, auiRow, 2) != KERNAL_DEVICE_SUCCESS) || (memcmp(auiRow, &auiDirect[10], 2) != 0))
+	{
+		return 11;
+	}
+	sBlit.uiFlags = KERNAL_BLIT_IMAGE | KERNAL_BLIT_MIRROR_X;
+	if ((KernalScreenBlit(&sBlit) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenAddImage(auiDirect, 3, 2, KERNAL_IMAGE_DIRECT | KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 12;
+	}
+	sBlit.uiImage = uiImage;
+	sBlit.uiFlags = KERNAL_BLIT_IMAGE;
+	if ((KernalScreenBlit(&sBlit) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 13;
 	}
 
 	//Off, the next free is the ramp's first, and direct colour can't start while it is held.

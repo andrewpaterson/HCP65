@@ -184,12 +184,16 @@ uint16 CKernalScreen::AddImage(uint32 uiPixels, uint32 uiSize, uint16 uiFlags, u
 
 	uiWidth = (uint16)uiSize;
 	uiHeight = (uint16)(uiSize >> 16);
-	if ((uiWidth == 0) || (uiHeight == 0) || (uiFlags & ~KERNAL_IMAGE_TRANSPARENT) ||
+	if ((uiWidth == 0) || (uiHeight == 0) || (uiFlags & ~(KERNAL_IMAGE_TRANSPARENT | KERNAL_IMAGE_DIRECT)) ||
 		((uiPalette >= KERNAL_SCREEN_NUM_PALETTES) && (uiPalette != KERNAL_SCREEN_NO_PALETTE)))
 	{
 		return KERNAL_DEVICE_BAD_ARGUMENT;
 	}
 	uiBytes = (uint32)uiWidth * uiHeight;
+	if (uiFlags & KERNAL_IMAGE_DIRECT)
+	{
+		uiBytes <<= 1;		//Two planes.
+	}
 	for (uiAt = uiPixels; uiAt - uiPixels < uiBytes; uiAt += uiInBank)
 	{
 		if (!KernalUserMapped(uiAt, &uiInBank))

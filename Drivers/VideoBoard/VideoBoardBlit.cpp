@@ -78,17 +78,39 @@ uint16 CKernalVideoBoard::Blit(uint16 uiUnit, const SKernalBlit* psBlit)
 //
 // An image the kernal has a handle to: its rows as an opaque SFT image's
 // are drawn, a transparent one's without its 0s (and without spans);
-// scaled or mirrored, by the Graphics Board (BlitScaled).
+// scaled or mirrored, by the Graphics Board (BlitScaled).  A direct
+// colour image is two planes: its first is drawn on the pixels with no
+// palette number written, and its second, which follows it, on the
+// palette numbers, the half of the window after the pixels.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitImage(uint16 uiUnit, const SKernalBlit* psBlit, const SKernalImage* psImage)
 {
 	int32		aiClip[4];
 	uint16		uiResult;
+	uint8		uiFlags;
 
 	uiResult = BlitStart(uiUnit, psBlit, aiClip);
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
+		return uiResult;
+	}
+	if (psImage->uiFlags & KERNAL_IMAGE_DIRECT)
+	{
+		if ((psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) || (psBlit->uiFlags & (KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X | KERNAL_BLIT_MIRROR_Y)))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		uiFlags = guiVideoFlags;
+		WriteFlags((uint8)(uiFlags & ~VIDEO_FLAG_PALETTE_WRITE));
+		uiResult = BlitFlat(psBlit, psImage->uiPixels, psImage->uiWidth, psImage->uiHeight, aiClip, KERNAL_COPY_OPAQUE);
+		if (uiResult == KERNAL_DRIVER_SUCCESS)
+		{
+			muiWindow += VIDEO_BOARD_FRAME_SIZE;
+			uiResult = BlitFlat(psBlit, psImage->uiPixels + (uint32)psImage->uiWidth * psImage->uiHeight, psImage->uiWidth, psImage->uiHeight, aiClip, KERNAL_COPY_OPAQUE);
+			muiWindow -= VIDEO_BOARD_FRAME_SIZE;
+		}
+		WriteFlags(uiFlags);
 		return uiResult;
 	}
 	if (psBlit->uiFlags & (KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X | KERNAL_BLIT_MIRROR_Y))
