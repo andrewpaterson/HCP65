@@ -54,7 +54,12 @@ Two theme colours that are the same are the first one's entry.
 into the make code, flags and virtual key of a Windows raw input record: E0 and F0 prefixes, the shifts a keyboard
 fakes around some keys (dropped) and Pause's eight bytes.  The records go to InputLib's devices as WinInputLib's
 description of the standard keyboard and mouse reads them, so WindowLib's keys and chords are the ones it has on
-Windows and Linux; the descriptions' XML must be on the card.
+Windows and Linux.
+
+No XML is read on the machine.  [`WinHCP65DescribeDevices`] makes the two descriptions (their categories, formats,
+sources and the keyboard's variables) from tables, `WinHCP65DeviceTables.h`, which `DeviceTables.py` writes from
+WinInputLib's XML; [`CWinHCP65Input::AddDevicesTo`] calls it.  Reading the XML took 1,290M cycles (52 s); the tables
+take 30M.
 
 The mouse sends movement, not a place: the factory adds it to the pointer, keeps the pointer on the screen and
 tells the window on top.  A window waiting for events polls the ports every timer tick.
@@ -68,8 +73,11 @@ tells the window on top.  A window waiting for events polls the ports every time
   direct colour, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
   where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
-- The same test again with WindowLib's components: the program reads a font and the devices' descriptions from the
-  card, makes the Jewel dark theme, and shows a label and a text field with the focus.  The test types A on the
+- `TestWinHCP65`'s devices test reads WinInputLib's XML and compares the two descriptions it gives with the ones
+  the tables make: their sources, values, tests, generics and variables.  It fails when the XML changes and
+  `DeviceTables.py` hasn't been run.
+- The Window test again with WindowLib's components: the program reads a font from the card, makes the Jewel dark
+  theme, and shows a label and a text field with the focus.  The test types A on the
   PS/2 keyboard and sees the character drawn; the program's exit code says the field holds it, so the key went from
   the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
   what each part of the start cost, and `TEST_HCP65_WINDOW_PROFILE` names a file for the emulator's profile of that
@@ -86,12 +94,14 @@ nearest two million, seconds at the board's 25 MHz):
 | The font read (TestWindowLib's Inter 14, a colour PNG) | 648M | 25.9 |
 | The Jewel dark theme made (its images drawn) | 1,404M | 56.2 |
 | The label and the text field made and laid out | 36M | 1.4 |
-| The devices' descriptions read (InputLib's and WinInputLib's XML, 190 KB) | 1,290M | 51.6 |
-| The keyboard and mouse made from them | 640M | 25.6 |
+| The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
+| WindowLib's standard chords made for them | 636M | 25.4 |
 | The window first shown | 76M | 3.0 |
 | A typed character drawn | 60M | 2.4 |
 
-The start is nearly three minutes and a key takes over two seconds to show: neither is usable yet.  Where the
+The start is two minutes and a key takes over two seconds to show: neither is usable yet.  The chords are slow
+because each new chord is compared with every chord made before it (16,110 comparisons for 180 chords), each
+comparison allocating: [`CInputChords::FindMatchingChord`].  Where the
 cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
 show with its repaints is 158M, of which three paints are 140M and the conversion to the screen's pixels 40M for
 230,496 pixels, about 173 cycles each; one of the theme's images, the eye, is 351M.

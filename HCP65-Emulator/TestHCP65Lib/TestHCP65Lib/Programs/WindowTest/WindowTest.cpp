@@ -45,7 +45,6 @@
 #define WINDOW_TEST_NOT_TYPED		9
 #define WINDOW_TEST_TEXT			0x5458		//TestHCP65KernalWindow's argument for the label and the text field.
 #define WINDOW_TEST_FONT			"\\Input\\TrueTypeFont\\Inter-Regular-14pt.font"	//The font names its cels' folder, from the root.
-#define WINDOW_TEST_INPUT			"\\WinInputLib\\xml"
 #define WINDOW_TEST_FIELD			"abc"
 #define WINDOW_TEST_TYPED			"abca"
 #define WINDOW_TEST_STAGE_FONT		1			//KernalPutValue as each part of the start begins, for the test to time.
@@ -263,17 +262,13 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 
 		KernalPutValue(WINDOW_TEST_STAGE_INPUT);
 		pInput = OMalloc<CInput>((CNativeInput*)NULL);
-		if (!pInput->Read(WINDOW_TEST_INPUT))
-		{
-			iResult = WINDOW_TEST_NO_INPUT;
-		}
-		KernalPutValue(WINDOW_TEST_STAGE_DEVICES);
-		if ((iResult != 0) || !pInput->AddNativeInput(pcInput))
+		if (!pInput->AddNativeInput(pcInput))  //Which describes the keyboard and the mouse: no XML is read.
 		{
 			iResult = WINDOW_TEST_NO_INPUT;
 		}
 		else
 		{
+			KernalPutValue(WINDOW_TEST_STAGE_DEVICES);
 			pSource = OMalloc<CWindowInputSource>(pInput);
 			cComponentInput.Init(&pSource, &pWindow);
 			cComponentInput.AddKeyboards();

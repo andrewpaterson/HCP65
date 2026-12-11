@@ -96,6 +96,7 @@
     <ClCompile Include="TestHCP65KernalWindow.cpp" />
     <ClCompile Include="TestWinHCP65.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Colours.cpp" />
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Devices.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Keys.cpp" />
     <ClCompile Include="TestHCP65KernalVideo.cpp" />
     <ClCompile Include="TestHCP65KernalBlitter.cpp" />
@@ -155,6 +156,10 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\SupportLib\SupportLib.vcxproj">
       <Project>{221022f1-b103-456a-8f55-721f33f2e26d}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\InputLib\InputLib.vcxproj">
+      <Project>{2f64aa34-f1cc-43fe-90ee-90e66824ee55}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\TestLib\TestLib.vcxproj">

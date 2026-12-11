@@ -18,6 +18,12 @@
     <ClInclude Include="WinHCP65Colours.h">
       <Filter>Source</Filter>
     </ClInclude>
+    <ClInclude Include="WinHCP65Devices.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65DeviceTables.h">
+      <Filter>Source</Filter>
+    </ClInclude>
     <ClInclude Include="WinHCP65Input.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -44,6 +50,9 @@
     <ClCompile Include="WinHCP65Colours.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="WinHCP65Devices.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="WinHCP65Input.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -61,6 +70,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="DeviceTables.py">
+      <Filter>Source</Filter>
+    </None>
     <None Include="Docs\hcp65\design\windows.md">
       <Filter>Docs</Filter>
     </None>

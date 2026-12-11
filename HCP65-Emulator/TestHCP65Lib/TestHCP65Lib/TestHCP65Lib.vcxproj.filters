@@ -73,6 +73,9 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Colours.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Devices.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Keys.cpp">
       <Filter>Source</Filter>
     </ClCompile>

@@ -629,3 +629,7 @@ Q8  A WindowLib program's start and its speed (D-5's first numbers).  Of the 173
     inflated 241M (its Adler checksum 52M), unfiltered 67M and copied into the image 67M; the glyph table parsed
     from text 146M; about 90M making the 587 cels, which stays (making them lazily would touch the object system:
     not asked).  That font was TestWindowLib's colour PNG, not D-3's.
+    Built 2026-12-11: the keyboard and mouse in code (WinHCP65Devices, its tables written from the XML by
+    DeviceTables.py and compared with it by TestWinHCP65): 30M cycles where the XML's read was 1,290M.  Not
+    touched by it: WindowLib's standard chords, 636M, each new chord compared with every one before
+    (CInputChords::FindMatchingChord, 16,110 comparisons that each allocate).

@@ -2,11 +2,9 @@
 #include "BaseLib/Logger.h"
 #include "BaseLib/Timer.h"
 #include "InputLib/InputDevices.h"
+#include "WinHCP65Devices.h"
 #include "WinHCP65Input.h"
 
-
-#define WIN_HCP65_KEYBOARD_DESCRIPTION	"WinRAW Keyboard: Standard 104 Button Keyboard"
-#define WIN_HCP65_MOUSE_DESCRIPTION		"WinRAW Mouse: Standard 5 Button Mouse"
 
 //A PS/2 mouse's buttons (HCP65PS2Board.h's PS2_MOUSE_PACKET_*).
 #define WIN_HCP65_PS2_LEFT				0x01
@@ -81,7 +79,8 @@ void CWinHCP65Input::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The standard keyboard and mouse, whether or not they are there: a
-// program has the devices every platform has.
+// program has the devices every platform has.  They are described from
+// WinHCP65Devices' tables unless the program has read WinInputLib's XML.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
@@ -89,6 +88,7 @@ void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
 	CInputDeviceDesc*	pcDesc;
 	CInputDevice*		pcDevice;
 
+	WinHCP65DescribeDevices(pcDevices);
 	pcDesc = pcDevices->GetDescription(WIN_HCP65_KEYBOARD_DESCRIPTION);
 	if (pcDesc)
 	{
@@ -98,7 +98,7 @@ void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
 	}
 	else
 	{
-		gcLogger.Error2(__METHOD__, " [", WIN_HCP65_KEYBOARD_DESCRIPTION, "] has not been described.  Has WinInputLib's XML been read?", NULL);
+		gcLogger.Error2(__METHOD__, " [", WIN_HCP65_KEYBOARD_DESCRIPTION, "] could not be described.", NULL);
 	}
 
 	pcDesc = pcDevices->GetDescription(WIN_HCP65_MOUSE_DESCRIPTION);
@@ -110,7 +110,7 @@ void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
 	}
 	else
 	{
-		gcLogger.Error2(__METHOD__, " [", WIN_HCP65_MOUSE_DESCRIPTION, "] has not been described.  Has WinInputLib's XML been read?", NULL);
+		gcLogger.Error2(__METHOD__, " [", WIN_HCP65_MOUSE_DESCRIPTION, "] could not be described.", NULL);
 	}
 }
 

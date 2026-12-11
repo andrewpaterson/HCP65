@@ -30,7 +30,7 @@
 #define TEST_WINDOW_EDITOR			6
 #define TEST_WINDOW_ACCENT			10
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
-#define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font and the devices' descriptions are read and the theme made first.
+#define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
 #define TEST_WINDOW_TEXT_ROWS		100
 #define TEST_WINDOW_TEXT_DRAWN		200			//Pixels of a label and a field, at least.
@@ -43,7 +43,6 @@
 #define TEST_WINDOW_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_
 #define TEST_WINDOW_FONT_FOLDER		TEST_WINDOW_COMMON "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib" _FS_ "Input" _FS_ "TrueTypeFont" _FS_
 #define TEST_WINDOW_FONT			"Inter-Regular-14pt"
-#define TEST_WINDOW_LIBRARIES		TEST_WINDOW_COMMON "Libraries" _FS_
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -102,11 +101,8 @@ static void TestKernalWindowWriteFrame(uint32* puiFrame, const char* szVariable)
 // wintest.exe, the drivers of its machine's boards and the math tables on
 // it (the program is linked with them: without them every multiply is
 // wrong).  With bText also what WindowLib's components read: TestWindowLib's
-// font as \Input\TrueTypeFont (the folder the font names for its cels),
-// and InputLib's and WinInputLib's descriptions of the devices where they
-// are beside each other in CommonLibraries (\InputLib\xml and
-// \WinInputLib\xml: the second names the first's Categories.xml by its
-// relative path).
+// font as \Input\TrueTypeFont (the folder the font names for its cels).
+// The keyboard and the mouse are described in WinHCP65Lib, so no XML.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalPutWindowFiles(bool bText)
@@ -134,8 +130,6 @@ static bool TestKernalPutWindowFiles(bool bText)
 	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".font", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".font");
 	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".cels", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".cels");
 	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".png", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".png");
-	bResult = bResult && cImage.PutDiskFolder("\\InputLib\\xml", TEST_WINDOW_LIBRARIES "InputLib" _FS_ "xml");
-	bResult = bResult && cImage.PutDiskFolder("\\WinInputLib\\xml", TEST_WINDOW_LIBRARIES "WinInputLib" _FS_ "xml");
 	bResult = bResult && cImage.Save(TEST_HCP65_WINDOW_CARD_IMAGE);
 	cImage.Close();
 	cImage.Kill();
@@ -400,7 +394,7 @@ static bool TestKernalWindowDebugWait(CDebugServer* pcServer, CDebugClient* pcCl
 //////////////////////////////////////////////////////////////////////////
 //
 // WindowLib's components on the HCP65: wintest.exe with TEST_WINDOW_TEXT
-// reads the card's font and the devices' descriptions and shows a label
+// reads the card's font, describes its keyboard and mouse and shows a label
 // and a text field, which has the focus.  The test sees them drawn (the
 // label's and the field's pixels on the panel), types A on the PS/2
 // keyboard, sees the character drawn, and moves the mouse past the
@@ -599,7 +593,7 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 	if (getenv("TEST_HCP65_TIMES"))
 	{
 		//To the nearest run, TEST_WINDOW_RUN_CYCLES.
-		printf("Window text, cycles: to main %llu, the font %llu, the theme %llu, the components %llu, the devices' descriptions %llu, the devices %llu, "
+		printf("Window text, cycles: to main %llu, the font %llu, the theme %llu, the components %llu, the keyboard and mouse %llu, their chords %llu, "
 			"shown %llu, the typed character %llu\n", (unsigned long long)auiStageCycles[1], (unsigned long long)(auiStageCycles[2] - auiStageCycles[1]),
 			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
 			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiStageCycles[6] - auiStageCycles[5]),

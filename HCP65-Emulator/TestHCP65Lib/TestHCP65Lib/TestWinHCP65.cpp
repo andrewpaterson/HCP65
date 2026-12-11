@@ -1,8 +1,19 @@
 #include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "StandardLib/Objects.h"
+#include "InputLib/Input.h"
+#include "InputLib/InputCategory.h"
+#include "InputLib/InputChordDesc.h"
+#include "InputLib/InputChordCriteriaDesc.h"
+#include "InputLib/InputDeviceVariableValueConditionDesc.h"
 #include "WinHCP65Lib/WinHCP65Colours.h"
+#include "WinHCP65Lib/WinHCP65Devices.h"
 #include "WinHCP65Lib/WinHCP65Keys.h"
 #include "TestLib/Assert.h"
 
+
+//WinInputLib's descriptions, from the test's folder.
+#define TEST_WIN_HCP65_XML	".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Libraries" _FS_ "WinInputLib" _FS_ "xml"
 
 //A direct colour pixel (HCP65User.h's KERNAL_SCREEN_RGB).
 #define TEST_WIN_HCP65_DIRECT(red, green, blue)	(((((blue) * 28) >> 8) + 4) << 10 | (((green) >> 3) << 5) | ((red) >> 3))
@@ -161,6 +172,160 @@ void TestWinHCP65Keys(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What ToString leaves out of a device's description: each source's
+// generics, the category's having them, and the variables with their
+// values and what each value needs (a chord's key or generic, or another
+// variable's value).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWinHCP65DescribeRest(CInputDeviceDesc* pcDesc, CChars* psz)
+{
+	SSetIterator									sIter;
+	SSetIterator									sValueIter;
+	CInputSourceDesc*								pcSource;
+	CInputDeviceVariableDesc*						pcVariable;
+	CInputDeviceVariableValueDesc*					pcValue;
+	CInputDeviceVariableValueConditionDesc*			pcCondition;
+	CInputDeviceVariableValueConditionVariableDesc*	pcVariableCondition;
+	CInputChordActiveDesc*							pcActive;
+	CInputCategoryGeneric*							pcGeneric;
+	bool											bExists;
+	bool											bValue;
+	size											i;
+
+	psz->Append("Physical: ");
+	psz->AppendBool(pcDesc->IsPhysical());
+	psz->Append(", format: ");
+	psz->Append(pcDesc->GetDataFormat()->GetCommonName());
+	psz->AppendNewLine();
+	bExists = pcDesc->StartInputsIteration(&sIter, &pcSource);
+	while (bExists)
+	{
+		psz->Append(pcSource->GetFriendlyName());
+		psz->Append(":");
+		for (i = 0; i < pcSource->GetGenerics()->NumElements(); i++)
+		{
+			pcGeneric = pcSource->GetGenerics()->GetPtr(i);
+			psz->Append(" [");
+			psz->Append(pcGeneric->GetName());
+			psz->Append("]");
+			psz->AppendBool(pcDesc->GetCategory()->ContainsGeneric(pcGeneric));
+		}
+		psz->AppendNewLine();
+		bExists = pcDesc->IterateInputs(&sIter, &pcSource);
+	}
+
+	bExists = pcDesc->StartVariablesIteration(&sIter, &pcVariable);
+	while (bExists)
+	{
+		psz->Append("Variable ");
+		psz->Append(pcVariable->GetName());
+		psz->AppendNewLine();
+		bValue = pcVariable->StartValuesIteration(&sValueIter, &pcValue);
+		while (bValue)
+		{
+			psz->Append("  ");
+			psz->Append(pcValue->GetName());
+			psz->Append(pcValue->IsInitial() ? " (initial)" : "");
+			for (i = 0; i < pcValue->GetConditions()->NumElements(); i++)
+			{
+				pcCondition = (CInputDeviceVariableValueConditionDesc*)pcValue->GetConditions()->Get(i);
+				if (pcCondition->IsChord())
+				{
+					pcActive = (CInputChordActiveDesc*)((CInputDeviceVariableValueConditionChordDesc*)pcCondition)->mpcChordDesc->GetRootCriteriaDesc();
+					psz->Append((pcActive->GetType() == ICCDT_Active) ? ", active " : ", inactive ");
+					psz->Append(((CInputDeviceVariableValueConditionChordDesc*)pcCondition)->mpcChordDesc->GetActionName());
+					psz->Append(" ");
+					psz->Append(pcActive->mpcGeneric ? pcActive->mpcGeneric->GetName() : pcActive->GetSourceDesc()->GetFriendlyName());
+				}
+				else
+				{
+					pcVariableCondition = (CInputDeviceVariableValueConditionVariableDesc*)pcCondition;
+					psz->Append(", when ");
+					psz->Append(pcVariableCondition->mpcVariableValueDesc->GetVariableDesc()->GetName());
+					psz->Append(" is ");
+					psz->Append(pcVariableCondition->mpcVariableValueDesc->GetName());
+				}
+			}
+			psz->AppendNewLine();
+			bValue = pcVariable->IterateValues(&sValueIter, &pcValue);
+		}
+		bExists = pcDesc->IterateVariables(&sIter, &pcVariable);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The keyboard and the mouse WinHCP65DescribeDevices makes from its
+// tables are the ones InputLib reads from WinInputLib's XML: the tables
+// are made from that XML (DeviceTables.py), and this says they still are.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65Devices(void)
+{
+	static const char* const	aszIDs[] = { WIN_HCP65_KEYBOARD_DESCRIPTION, WIN_HCP65_MOUSE_DESCRIPTION };
+	Ptr<CInput>					pRead;
+	Ptr<CInput>					pMade;
+	CInputDeviceDesc*			pcRead;
+	CInputDeviceDesc*			pcMade;
+	CChars						szRead;
+	CChars						szMade;
+	size						i;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pRead = OMalloc<CInput>((CNativeInput*)NULL);
+	ORoot()->Add(pRead);
+	AssertTrue(pRead->Read(TEST_WIN_HCP65_XML));
+	pMade = OMalloc<CInput>((CNativeInput*)NULL);
+	ORoot()->Add(pMade);
+	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));
+	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));  //Described already: nothing is made twice.
+
+	for (i = 0; i < sizeof(aszIDs) / sizeof(aszIDs[0]); i++)
+	{
+		pcRead = pRead->GetDevices()->GetDescription(aszIDs[i]);
+		pcMade = pMade->GetDevices()->GetDescription(aszIDs[i]);
+		AssertNotNull(pcRead);
+		AssertNotNull(pcMade);
+		if (pcRead && pcMade)
+		{
+			szRead.Init();
+			szMade.Init();
+			pcRead->ToString(&szRead);
+			pcMade->ToString(&szMade);
+			AssertTrue(szRead.Length() > 1000);
+			AssertString(szRead.Text(), szMade.Text());
+			szRead.Clear();
+			szMade.Clear();
+			TestWinHCP65DescribeRest(pcRead, &szRead);
+			TestWinHCP65DescribeRest(pcMade, &szMade);
+			AssertTrue(szRead.Length() > 100);
+			AssertString(szRead.Text(), szMade.Text());
+			szRead.Kill();
+			szMade.Kill();
+		}
+	}
+
+	//The XML read after the tables changes nothing of theirs, and a program that has read it is left with its own.
+	pcMade = pRead->GetDevices()->GetDescription(WIN_HCP65_KEYBOARD_DESCRIPTION);
+	AssertTrue(WinHCP65DescribeDevices(pRead->GetDevices()));
+	AssertPointer(pcMade, pRead->GetDevices()->GetDescription(WIN_HCP65_KEYBOARD_DESCRIPTION));
+
+	ORoot()->Remove(pRead);
+	ORoot()->Remove(pMade);
+	pRead = NULL;
+	pMade = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65(void)
@@ -169,6 +334,7 @@ void TestWinHCP65(void)
 
 	TestWinHCP65Colours();
 	TestWinHCP65Keys();
+	TestWinHCP65Devices();
 
 	TestStatistics();
 }
