@@ -5,6 +5,7 @@
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65PS2Mouse.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
@@ -136,6 +137,118 @@ void TestHCP65KernalPS2(STestKernal* psKernal)
 	AssertTrue(pcPS2->GetPort(0)->IsDataHigh());
 	AssertTrue(pcPS2->GetPort(1)->IsClockHigh());
 
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The PS2 test's machine again, with a keyboard in port 1 and a mouse in
+// port 2, and ps2test.exe run with PS2_TEST_MOUSE (PS2Test.cpp's
+// PS2TestMouse), which starts the mouse with UserLib's PS2MouseStart and
+// adds up what PS2MouseRead gives it:
+//  - The keyboard doesn't start as a mouse.
+//  - The mouse starts with its wheel (four byte packets).
+//  - Once it is enabled the test moves it further than a packet says,
+//    with a button down and the wheel turned; once those packets have
+//    gone it changes the buttons and moves it back a little.  The sums
+//    and the buttons arrive.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalMouse(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65PS2Keyboard	cKeyboard;
+	CHCP65PS2Mouse		cMouse;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	uint64				uiPackets;
+	int					iStep;
+	int					i;
+
+	if (!TestKernalPutPS2Files())
+	{
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_PS2_MOUSE_ARGUMENT, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PS2_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	iStep = 0;
+	uiPackets = 0;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+
+		if ((iStep == 0) && cMouse.IsEnabled() && cMouse.HasWheel())
+		{
+			//700 across is three packets.
+			cMouse.Move(700, -300);
+			cMouse.Button(HCP65_PS2_MOUSE_LEFT, true);
+			cMouse.Wheel(-3);
+			uiPackets = cMouse.NumPackets();
+			iStep = 1;
+		}
+		else if ((iStep == 1) && (cMouse.NumPackets() >= uiPackets + 3))
+		{
+			cMouse.Button(HCP65_PS2_MOUSE_LEFT, false);
+			cMouse.Button(HCP65_PS2_MOUSE_RIGHT, true);
+			cMouse.Move(-40, 25);
+			cMouse.Wheel(1);
+			iStep = 2;
+		}
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("mouse run %d: state %d, exit %d, step %d, packets %d\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, (int)cMouse.NumPackets());
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(2, iStep);
+
+	//The mouse was left enabled with its wheel, at the 100 packets a second PS2MouseStart ends on, and sent four
+	//packets: three for the first move and one for the second.
+	AssertTrue(cMouse.IsEnabled());
+	AssertTrue(cMouse.HasWheel());
+	AssertInt(100, cMouse.GetSampleRate());
+	AssertLong(4, (int64)cMouse.NumPackets());
+	AssertLong(0, (int64)pcPS2->GetPort(1)->NumErrors());
+	AssertTrue(pcPS2->GetPort(1)->IsClockHigh());
+	AssertTrue(pcPS2->GetPort(1)->IsDataHigh());
+
+	cMouse.Kill();
 	cKeyboard.Kill();
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();

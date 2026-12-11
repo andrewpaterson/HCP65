@@ -1,5 +1,6 @@
 #ifndef __HCP65_PS2_BOARD_H__
 #define __HCP65_PS2_BOARD_H__
+#include "HCP65User.h"
 
 
 //The HCP65 PS2 Board (HCP65Lib/HCP65PS2.h has the board) through its driver, \OS\Drivers\PS2.DRV: open a port with
@@ -49,6 +50,68 @@
 #define PS2_KEYBOARD_LED_SCROLL			0x01
 #define PS2_KEYBOARD_LED_NUM			0x02
 #define PS2_KEYBOARD_LED_CAPS			0x04
+
+
+//A mouse.  After a reset (FF: FA AA and its ID, 00) it sends nothing until it is enabled (F4).  Then it sends a packet
+//whenever it moves or a button changes, as often as its sample rate: its buttons and signs (PS2_MOUSE_PACKET_*), how
+//far it moved across, and how far up the desk, each 8 bits whose ninth, the sign, is in the first byte.  A mouse with
+//a wheel answers ID 03 once its sample rate has been set to 200, 100 and 80, and its packets then have a fourth byte,
+//the wheel's turns.
+//
+//PS2MouseStart does that on an open port (UserMouse.cpp): resets what is plugged in, asks for the wheel and enables
+//it.  KERNAL_DEVICE_FAILED if it isn't a mouse (a keyboard, or nothing).  PS2MouseRead takes the packets that have
+//arrived, without waiting, and adds them up: how far it moved (iY down the screen), the wheel's turns (towards the hand
+//positive), the buttons as they are now (PS2_MOUSE_PACKET_LEFT, _RIGHT, _MIDDLE), and those that went down or up since
+//the last read.  A byte that can't start a packet is skipped, so it finds the packets again after bytes are lost.
+//KernalDeviceWait on the port waits for bytes (PS2MouseRead's are a packet's size, psMouse->uiPacketSize).
+#define PS2_MOUSE_SET_RESOLUTION		0xE8	//Argument: 0 to 3, 1, 2, 4 or 8 counts a millimetre.
+#define PS2_MOUSE_IDENTIFY				0xF2
+#define PS2_MOUSE_SET_SAMPLE_RATE		0xF3	//Argument: packets a second, 10 to 200.
+#define PS2_MOUSE_ENABLE				0xF4
+#define PS2_MOUSE_DISABLE				0xF5
+#define PS2_MOUSE_RESET					0xFF
+#define PS2_MOUSE_ACK					0xFA
+#define PS2_MOUSE_BAT_OK				0xAA
+#define PS2_MOUSE_ID					0x00
+#define PS2_MOUSE_ID_WHEEL				0x03
+
+#define PS2_MOUSE_PACKET_LEFT			0x01
+#define PS2_MOUSE_PACKET_RIGHT			0x02
+#define PS2_MOUSE_PACKET_MIDDLE			0x04
+#define PS2_MOUSE_PACKET_ALWAYS			0x08	//Set in every packet's first byte.
+#define PS2_MOUSE_PACKET_X_SIGN			0x10
+#define PS2_MOUSE_PACKET_Y_SIGN			0x20
+#define PS2_MOUSE_PACKET_OVERFLOW		0xC0	//It moved further than the packet can say: the packet is dropped.
+
+#define PS2_MOUSE_START_TICKS			(2 * KERNAL_DEVICE_TICKS_PER_SECOND)	//A mouse's self test takes up to half a second.
+#define PS2_MOUSE_ANSWER_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND / 4)
+
+
+//A mouse on a port, for PS2MouseRead.
+struct SPS2Mouse
+{
+	uint16	uiHandle;
+	uint8	uiPacketSize;		//3, or 4 with a wheel.
+	uint8	uiCount;			//Bytes of the next packet that have arrived.
+	uint8	auiPacket[4];
+	uint8	uiButtons;
+};
+
+
+//What a mouse did since the last PS2MouseRead.
+struct SPS2MouseMove
+{
+	int16	iX;
+	int16	iY;
+	int16	iWheel;
+	uint8	uiButtons;
+	uint8	uiPressed;
+	uint8	uiReleased;
+};
+
+
+uint16	PS2MouseStart(SPS2Mouse* psMouse, uint16 uiHandle);
+uint16	PS2MouseRead(SPS2Mouse* psMouse, SPS2MouseMove* psMove);
 
 
 #endif // __HCP65_PS2_BOARD_H__

@@ -76,6 +76,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_PS2_CARD_IMAGE	TestKernalOutput("PS2Card.img")	//PS2Card.hcp65card's image.
 #define TEST_HCP65_PS2_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "PS2Test" _FS_ "HCP65PS2Test.vcxproj"
 #define TEST_HCP65_PS2_PROGRAM_PATH	"\\ps2test.exe"
+#define TEST_HCP65_PS2_MOUSE_ARGUMENT	0x4D05		//PS2Test.cpp's PS2_TEST_MOUSE.
 #define TEST_HCP65_PS2_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "PS2Board" _FS_ "HCP65PS2Board.vcxproj"
 #define TEST_HCP65_PS2_DRIVER_PATH	"\\OS\\Drivers\\PS2.DRV"
 #define TEST_HCP65_INIT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "Init" _FS_ "HCP65Init.vcxproj"
@@ -566,6 +567,7 @@ void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
+void TestHCP65KernalMouse(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);

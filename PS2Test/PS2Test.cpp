@@ -8,6 +8,8 @@
 //presses and lets go of A, then Cursor Up.
 #define PS2_TEST_PATH			"\\ps2test.exe"
 #define PS2_TEST_CHILD			0xC41D		//The argument it runs itself with as the child.
+#define PS2_TEST_MOUSE			0x4D05		//TestHCP65KernalMouse's argument: PS2TestMouse.
+#define PS2_TEST_MOUSE_WAITS		40			//Of a tenth of a second each.
 #define PS2_TEST_MAX_BOARDS		20
 #define PS2_TEST_WAIT_TICKS		KERNAL_DEVICE_TICKS_PER_SECOND
 #define PS2_TEST_KEYS			8			//A down and up, Cursor Up down and up.
@@ -256,10 +258,86 @@ uint16 PS2TestChildOwnership(uint16 uiPort2)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// TestHCP65KernalMouse's run: a keyboard in port 1 and a mouse (HCP65Lib's
+// CHCP65PS2Mouse) in port 2.  The keyboard isn't a mouse.  The mouse
+// starts, with its wheel.  The test then moves it 700 across and 300 up
+// with the left button down and the wheel turned 3 away, and after that
+// lets the left button go, presses the right, moves it 40 back and 25
+// down and turns the wheel 1 towards: all of it arrives, added up.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 PS2TestMouse(void)
+{
+	SPS2Mouse		sMouse;
+	SPS2MouseMove	sMove;
+	uint16			uiPort1;
+	uint16			uiPort2;
+	int16			iX;
+	int16			iY;
+	int16			iWheel;
+	uint16			i;
+	uint8			uiPressed;
+	uint8			uiReleased;
+
+	if ((KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &uiPort1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort2) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 1;
+	}
+	if (PS2MouseStart(&sMouse, uiPort1) != KERNAL_DEVICE_FAILED)
+	{
+		return 2;
+	}
+	if ((PS2MouseStart(&sMouse, uiPort2) != KERNAL_DEVICE_SUCCESS) || (sMouse.uiPacketSize != 4) || (sMouse.uiHandle != uiPort2))
+	{
+		return 3;
+	}
+
+	iX = 0;
+	iY = 0;
+	iWheel = 0;
+	uiPressed = 0;
+	uiReleased = 0;
+	for (i = 0; i < PS2_TEST_MOUSE_WAITS; i++)
+	{
+		KernalDeviceWait(uiPort2, sMouse.uiPacketSize, KERNAL_DEVICE_TICKS_PER_SECOND / 10);
+		if (PS2MouseRead(&sMouse, &sMove) != KERNAL_DEVICE_SUCCESS)
+		{
+			return 4;
+		}
+		iX += sMove.iX;
+		iY += sMove.iY;
+		iWheel += sMove.iWheel;
+		uiPressed |= sMove.uiPressed;
+		uiReleased |= sMove.uiReleased;
+		if ((iX == 660) && (iY == -275) && (iWheel == -2) && (sMove.uiButtons == PS2_MOUSE_PACKET_RIGHT))
+		{
+			break;
+		}
+	}
+	if (i == PS2_TEST_MOUSE_WAITS)
+	{
+		return 5;
+	}
+	if ((uiPressed != (PS2_MOUSE_PACKET_LEFT | PS2_MOUSE_PACKET_RIGHT)) || (uiReleased != PS2_MOUSE_PACKET_LEFT))
+	{
+		return 6;
+	}
+	if ((KernalDeviceClose(uiPort2) != KERNAL_DEVICE_SUCCESS) || (KernalDeviceClose(uiPort1) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 7;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board driver's test (TestHCP65KernalPS2 runs it).
 // Exits 0 if everything did what it should, otherwise 100 times the step
 // that failed plus which check in it.  Run with PS2_TEST_CHILD it is the
-// child (PS2TestChild).
+// child (PS2TestChild), and with PS2_TEST_MOUSE the mouse's test
+// (PS2TestMouse), which exits 700 and the check.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
@@ -271,6 +349,11 @@ int main(void)
 	if (KernalGetArgument() == PS2_TEST_CHILD)
 	{
 		return PS2TestChild();
+	}
+	if (KernalGetArgument() == PS2_TEST_MOUSE)
+	{
+		uiResult = PS2TestMouse();
+		return (uiResult != 0) ? 700 + uiResult : 0;
 	}
 
 	uiResult = PS2TestOpen(&uiPort1, &uiPort2);
