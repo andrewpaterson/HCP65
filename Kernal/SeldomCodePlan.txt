@@ -1,8 +1,8 @@
-Status: in progress 2026-12-11 — Parts A to D, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
+Status: in progress 2026-12-11 — Parts A to E, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
-assembly only reading), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
-Next: E, then F3 and F4: the user's go given 2026-12-11
+assembly only reading; every SD card a volume), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
+Next: F3 and F4: the user's go given 2026-12-11
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -199,6 +199,32 @@ E4 A card is mounted when a path first reaches it, and a call unmounts it (flush
 E5 Most of this is seldom code.  Mainboard Full: file calls already go to MPU0, which has the cards.
    Tests: a machine with cards in two sockets (the emulator's machine files already take several); listing, reading,
    writing and copying across; unmounting; a socket with no card.
+
+Built 2026-12-11:
+- E1, E2 KernalVolumes.cpp: KernalPathVolume (early, 147 bytes) looks at a path's first part and moves it on; a path
+  starting \SD and a digit goes to KernalCardVolume, a seldom entry, which parses SDn and SDb.n (board b from 1,
+  the system card's socket on board 0 refused), and mounts the card's volume (malloc'd) the first time a path
+  reaches it, bringing the card up again first if it didn't come up when the driver started (BringUpCard), so a card
+  put in while the machine runs is found.  A card without a volume is tried once, until it is unmounted.  Every file
+  call, the program loader and the remote job reader go through it (KernalOpenPath); the boot's own files, drivers,
+  OS2.SYS and OS3.SYS stay on the system card.
+- E1 heap: about 2KB a mounted card (1,904 bytes measured, 2,456 once a listing locks sectors), on the kernal's heap
+  only once a path reaches the card.  Found while measuring it: every path call whose open failed (KernalFileSize
+  of a missing file, cat of one, running a program not found) kept 4,136 bytes of the kernal's heap, as
+  CFatFile::Open takes its cluster's cache before looking for the file and only Close gives it back.  Every kernal
+  open now closes on failure (it was in kernal.md's Not done).  Also fixed: CKernalSDCard::Kill freed its bounce
+  buffer with free, though it came from the main memory heap.
+- E3 A root listing mounts the cards that came up and haven't failed (KernalMountReadyCards), lists them after the
+  root's entries as dateless directories, and hides a root entry a mounted card's name covers.
+- E4 KernalUnmount (system call 11, KERNAL_RESULT_IN_USE 21 while a file on it is open) unmounts and frees the
+  volume and lets the card go (TakeDownCard); the shell's umount.  A rename across cards is KERNAL_RESULT_BAD_FILE.
+- E5 Sizes (hcp65build after C3, both clean): Release OS.SYS free 25,439 to 24,215, OS3.SYS 54,824 to 59,237; Debug
+  19,807 to 19,071, OS3.SYS 58,283 to 63,299.  (The shared hcp65build predates C3; built by it, D's kernal had
+  19,091 free.)
+- Tests: the Cards group (Machines/Cards.xml: the system card and a data card on the first board, a socket with no
+  card and one with an unformatted card, a second board with a card): CARDS.EXE checks the root listing, reading,
+  writing, mkdir and rename on a card, IN_USE and a rename across cards; then the shell lists, copies across cards,
+  unmounts, swaps a card and finds the new one, and the kernal's heap is back to where it started.
 
 Part F: the FAT features the kernal leaves out (in main memory)
 ---------------------------------------------------------------

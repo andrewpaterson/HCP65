@@ -75,6 +75,19 @@ extern "C" uint16 KernalMakeDirectory(const char* szPath)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalUnmount(const char* szPath)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_UNMOUNT, szPath);
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalMemoryInfo(SKernalMemoryInfo* psInfo)
 {
 	SKernalSystemCall	sCall;

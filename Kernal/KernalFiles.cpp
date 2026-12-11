@@ -5,6 +5,7 @@
 #include "KernalProcess.h"
 #include "KernalScheduler.h"
 #include "KernalStartUp.h"
+#include "KernalVolumes.h"
 #include "KernalFiles.h"
 
 
@@ -78,6 +79,8 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 {
 	SKernalOpenFile*	psFile;
 	CFatFile*			pcFile;
+	CFatVolume*			pcVolume;
+	const char*			szPath;
 	uint16				i;
 	uint8				uiAccess;
 	EFatCode			eResult;
@@ -100,7 +103,13 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 		return KERNAL_RESULT_NO_HANDLE;
 	}
 
-	pcFile = (CFatFile*)KernalMainMalloc(sizeof(CFatFile) + gcKernalVolume.GetClusterSize(), true);
+	szPath = gszKernalFilePath;
+	pcVolume = KernalPathVolume(&szPath);
+	if (!pcVolume)
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	pcFile = (CFatFile*)KernalMainMalloc(sizeof(CFatFile) + pcVolume->GetClusterSize(), true);
 	if (!pcFile)
 	{
 		return KERNAL_RESULT_NO_MEMORY;
@@ -120,9 +129,9 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 		uiAccess = (uint8)(uiAccess | FAT_FILE_ACCESS_CREATE);
 	}
 
-	pcFile->Init(&gcKernalVolume);
+	pcFile->Init(pcVolume);
 	pcFile->SetCache((uint8*)pcFile + sizeof(CFatFile));
-	eResult = pcFile->Open(gszKernalFilePath, uiAccess);
+	eResult = pcFile->Open(szPath, uiAccess);
 	if (eResult != FAT_SUCCESS)
 	{
 		//Close gives back the cache Open set up.
@@ -368,15 +377,23 @@ static uint16 KernalTruncateFile(SKernalOpenFile* psFile, uint32 uiSize)
 static void KernalFindFile(uint16* puiFound, uint32* puiSize)
 {
 	SFatDirectoryEntry	sEntry;
+	CFatVolume*			pcVolume;
+	const char*			szPath;
 
 	*puiFound = KERNAL_FIND_NONE;
 	*puiSize = 0;
-	if (strcmp(gszKernalFilePath, "\\") == 0)
+	szPath = gszKernalFilePath;
+	pcVolume = KernalPathVolume(&szPath);
+	if (!pcVolume)
+	{
+		return;
+	}
+	if (strcmp(szPath, "\\") == 0)
 	{
 		*puiFound = KERNAL_FIND_DIRECTORY;
 		return;
 	}
-	if ((gcKernalVolume.GetFileEntry(gszKernalFilePath, &sEntry) != FAT_SUCCESS) || (sEntry.szName[0] == '\0'))
+	if ((pcVolume->GetFileEntry(szPath, &sEntry) != FAT_SUCCESS) || (sEntry.szName[0] == '\0'))
 	{
 		return;
 	}
@@ -401,9 +418,17 @@ static uint16 KernalTouchFile(void)
 {
 	CFatFile	cFile;
 	EFatCode	eResult;
+	CFatVolume*	pcVolume;
+	const char*	szPath;
 
-	cFile.Init(&gcKernalVolume);
-	eResult = cFile.Open(gszKernalFilePath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
+	szPath = gszKernalFilePath;
+	pcVolume = KernalPathVolume(&szPath);
+	if (!pcVolume)
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	cFile.Init(pcVolume);
+	eResult = cFile.Open(szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
 	if (eResult != FAT_SUCCESS)
 	{
 		cFile.Close();
@@ -463,13 +488,18 @@ static uint16 KernalHandleCall(SKernalFileCall* psCall)
 //////////////////////////////////////////////////////////////////////////
 //
 // The rarely made calls on gszKernalFilePath (rename, removing a
-// directory, touch and find): their answers in psCall.  Seldom code.
+// directory, touch and find): their answers in psCall.  A rename from one
+// card to another fails: FAT moves only within its volume.  Seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE uint16 KernalSeldomFileCall(SKernalFileCall* psCall)
 {
 	uint16		uiFound;
 	EFatCode	eResult;
+	CFatVolume*	pcVolume;
+	CFatVolume*	pcOtherVolume;
+	const char*	szPath;
+	const char*	szOther;
 
 	switch (psCall->uiCall)
 	{
@@ -478,10 +508,24 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomFileCall(SKernalFileCall* psCall)
 		{
 			return KERNAL_RESULT_BAD_ADDRESS;
 		}
-		return (gcKernalVolume.Rename(gszKernalFilePath, gszKernalFileOther) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+		szPath = gszKernalFilePath;
+		szOther = gszKernalFileOther;
+		pcVolume = KernalPathVolume(&szPath);
+		pcOtherVolume = KernalPathVolume(&szOther);
+		if (!pcVolume || (pcVolume != pcOtherVolume))
+		{
+			return KERNAL_RESULT_BAD_FILE;
+		}
+		return (pcVolume->Rename(szPath, szOther) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 
 	case KERNAL_FILE_CALL_REMOVE_DIRECTORY:
-		eResult = gcKernalVolume.RemoveDirectory(gszKernalFilePath);
+		szPath = gszKernalFilePath;
+		pcVolume = KernalPathVolume(&szPath);
+		if (!pcVolume)
+		{
+			return KERNAL_RESULT_NOT_FOUND;
+		}
+		eResult = pcVolume->RemoveDirectory(szPath);
 		if (eResult == FAT_DIRECTORY_NOT_EMPTY)
 		{
 			return KERNAL_RESULT_NOT_EMPTY;
@@ -587,7 +631,7 @@ KERNAL_NO_INLINE uint16 KernalCallFile(uint32 uiAddress)
 	}
 	if (KernalFileCallChanges(sCall.uiCall))
 	{
-		gcKernalVolume.Flush();
+		KernalFlushVolumes();
 	}
 	if (!KernalCopyToUser(uiAddress, (const uint8*)&sCall, sizeof(SKernalFileCall)))
 	{
@@ -618,7 +662,27 @@ void KernalCloseFiles(uint16 uiCaller)
 	}
 	if (bClosed)
 	{
-		gcKernalVolume.Flush();
+		KernalFlushVolumes();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a file on pcVolume is open (KernalUnmountCall refuses then).
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalVolumeHasOpenFiles(CFatVolume* pcVolume)
+{
+	uint16	i;
+
+	for (i = 0; i < KERNAL_MAX_OPEN_FILES; i++)
+	{
+		if (gasKernalFiles[i].pcFile && (gasKernalFiles[i].pcFile->GetVolume() == pcVolume))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 

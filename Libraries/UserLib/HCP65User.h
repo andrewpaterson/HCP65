@@ -31,6 +31,7 @@
 #define KERNAL_RESULT_NO_PROCESSOR	18		//KernalStartProgram: the processor it names isn't up, or didn't answer.
 #define KERNAL_RESULT_NO_CLOCK		19		//KernalGetTime and KernalSetTime: the machine has no clock, or it isn't set.
 #define KERNAL_RESULT_BAD_TIME		20		//KernalSetTime and KernalSetZone: a time or zone the clock doesn't keep.
+#define KERNAL_RESULT_IN_USE		21		//KernalUnmount: a file on the card is open.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -199,6 +200,10 @@ extern "C" uint16	KernalFileRead(const char* szPath, uint32 uiOffset, void* pvDe
 //Directories and files beyond reading them (UserFiles.cpp, COP 13): an entry of a directory, a file written whole
 //(made, or emptied first), a file deleted, a directory made.  Each returns KERNAL_RESULT_SUCCESS, or
 //KERNAL_RESULT_NOT_FOUND (KernalDirectoryEntry: it isn't a directory) or KERNAL_RESULT_BAD_FILE.
+//
+//Every SD card is a directory: the card the machine started from is the root, \, and the card in socket n of the
+//first SD Card Board is \SDn (of a later board b, \SDb.n), which the root lists after its own entries.  A card is
+//mounted the first time a path reaches it, and stays so until KernalUnmount.
 #define KERNAL_FILE_NAME_LENGTH		256		//FAT's longest name (255) and its end.
 #define KERNAL_FILE_READ_ONLY		0x01		//SKernalDirectoryEntry's attributes (FAT's).
 #define KERNAL_FILE_HIDDEN			0x02
@@ -231,6 +236,11 @@ extern "C" uint16	KernalDirectoryEntry(const char* szPath, uint16 uiIndex, SKern
 extern "C" uint16	KernalFileWrite(const char* szPath, const void* pvSource, uint32 uiSize);
 extern "C" uint16	KernalFileDelete(const char* szPath);
 extern "C" uint16	KernalMakeDirectory(const char* szPath);
+
+//Lets the card szPath names (\SDn or \SDb.n) go, so it can be taken out: what the kernal has of it is written first.
+//KERNAL_RESULT_IN_USE while a file on it is open; KERNAL_RESULT_NOT_FOUND if it isn't a card's name.  A path that
+//reaches the card mounts it again.
+extern "C" uint16	KernalUnmount(const char* szPath);
 
 //The kernal's memory.
 struct SKernalMemoryInfo
@@ -307,6 +317,7 @@ extern "C" uint16	KernalUnmapShared(void* pvBank);
 #define KERNAL_SYSTEM_CALL_SHARE			8		//KernalShareBanks: the ID goes in uiResult's first byte.
 #define KERNAL_SYSTEM_CALL_MAP_SHARED		9
 #define KERNAL_SYSTEM_CALL_UNMAP_SHARED		10
+#define KERNAL_SYSTEM_CALL_UNMOUNT			11
 
 struct SKernalSystemCall
 {

@@ -464,7 +464,8 @@ static void ShellWriteFileDate(uint16 uiDate, uint16 uiTime)
 // ls [-l] [path]: the directory's entries, a file's size before its name
 // and a directory's name with a '/' after it.  With -l each starts with
 // when it was last written (made, for a directory, which FAT doesn't
-// date when it changes), in the time of the machine that wrote it.
+// date when it changes), in the time of the machine that wrote it; a
+// card (in the root's listing, after its own entries) has no date.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellLs(uint16 uiWords, char** aszWords)
@@ -493,9 +494,13 @@ static bool ShellLs(uint16 uiWords, char** aszWords)
 		{
 			ShellWriteFileDate(sEntry.uiModifyDate, sEntry.uiModifyTime);
 		}
-		else if (bLong)
+		else if (bLong && (sEntry.uiCreateDate != 0))
 		{
 			ShellWriteFileDate(sEntry.uiCreateDate, sEntry.uiCreateTime);
+		}
+		else if (bLong)
+		{
+			ShellWrite("                  ");
 		}
 		if (sEntry.uiAttributes & KERNAL_FILE_DIRECTORY)
 		{
@@ -684,6 +689,49 @@ static bool ShellMkdir(uint16 uiWords, char** aszWords)
 	{
 		ShellWritePath(szPath);
 		ShellWrite(" couldn't be made.\n");
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// umount card: lets the card (/sdn, or /sdb.n on a later SD Card Board)
+// go, so it can be taken out.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellUmount(uint16 uiWords, char** aszWords)
+{
+	char	szPath[SHELL_PATH_LENGTH];
+	uint16	uiResult;
+
+	if (!ShellNeeds(uiWords, 1, "umount <card>") || !ShellPathOf(aszWords[1], szPath))
+	{
+		return true;
+	}
+	uiResult = KernalUnmount(szPath);
+	if (uiResult == KERNAL_RESULT_IN_USE)
+	{
+		ShellWrite("umount: a file on ");
+		ShellWritePath(szPath);
+		ShellWrite(" is open.\n");
+	}
+	else if (uiResult == KERNAL_RESULT_NOT_FOUND)
+	{
+		ShellWrite("umount: ");
+		ShellWritePath(szPath);
+		ShellWrite(" isn't a card.\n");
+	}
+	else if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("umount: ");
+		ShellWritePath(szPath);
+		ShellWrite(" couldn't be written.\n");
+	}
+	else
+	{
+		ShellWritePath(szPath);
+		ShellWrite(" can be taken out.\n");
 	}
 	return true;
 }
@@ -1321,6 +1369,7 @@ static const SShellCommand	gasShellCommands[] =
 	{ "cp",			ShellCp,		"cp <from> <to>: copy a file" },
 	{ "rm",			ShellRm,		"rm <file>: delete a file" },
 	{ "mkdir",		ShellMkdir,		"mkdir <directory>: make a directory" },
+	{ "umount",		ShellUmount,	"umount <card>: let a card (/sd0 to /sd3) go, to take it out" },
 	{ "lsdev",		ShellLsdev,		"The boards in the device sockets" },
 	{ "lsmod",		ShellLsmod,		"The drivers loaded" },
 	{ "free",		ShellFree,		"Main memory and the kernal's heap" },

@@ -21,6 +21,7 @@
 #include "KernalClock.h"
 #include "KernalProcessors.h"
 #include "KernalFiles.h"
+#include "KernalVolumes.h"
 #include "KernalScheduler.h"
 #include "UserLib/HCP65User.h"
 
@@ -1181,8 +1182,7 @@ static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const ui
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
-		cFile.Init(&gcKernalVolume);
-		if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+		if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
@@ -1266,8 +1266,7 @@ KERNAL_NO_INLINE static uint16 KernalLoadPlacedHere(const char* szPath, uint8* p
 	uint16				uiResult;
 	size				i;
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
@@ -1855,8 +1854,7 @@ KERNAL_NO_INLINE static void KernalCallFileSize(void)
 	uiSize = 0xFFFFFFFF;
 	if (KernalUserString(KernalArgumentLong(0), szPath, KERNAL_MAX_PATH))
 	{
-		cFile.Init(&gcKernalVolume);
-		if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) == FAT_SUCCESS)
+		if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) == FAT_SUCCESS)
 		{
 			uiSize = cFile.Size();
 			cFile.Close();
@@ -1888,8 +1886,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileLoad(void)
 	uiDest = KernalArgumentLong(4);
 	uiMax = KernalArgumentLong(8);
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
@@ -1929,8 +1926,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 	uiDest = KernalArgumentLong(8);
 	uiSize = KernalArgumentLong(12);
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}

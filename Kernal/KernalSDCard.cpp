@@ -276,7 +276,7 @@ void CKernalSDCard::Kill(void)
 	mpuiRegisters[SD_FLAGS] = 0;
 	if (mpuiBounce)
 	{
-		free(mpuiBounce);
+		KernalMainFree(mpuiBounce);		//Init's, from the main memory heap.
 		mpuiBounce = NULL;
 	}
 }

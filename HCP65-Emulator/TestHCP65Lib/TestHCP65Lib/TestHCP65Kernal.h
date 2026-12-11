@@ -238,6 +238,17 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_CLOCK_DATE			((2026 - 1980) << 9 | 12 << 5 | 11)		//FAT's 2026-12-11,
 #define TEST_HCP65_CLOCK_HOUR_MINUTE	(14 << 6 | 35)							//and 14:35 (its time without the seconds).
 #define TEST_HCP65_CLOCK_FLOOR_DATE		(1 << 5 | 1)							//1980-01-01, the date with no clock.
+#define TEST_HCP65_CARDS_MACHINE		TEST_HCP65_MACHINES _FS_ "Cards.xml"
+#define TEST_HCP65_CARDS_PROGRAM		"Programs" _FS_ "CardsTest" _FS_ "CardsTest.vcxproj"
+#define TEST_HCP65_CARDS_PATH			"\\CARDSTST\\CARDS.EXE"
+#define TEST_HCP65_CARDS_DATA_IMAGE		TestKernalOutput("CardsData.img")		//Socket 1 of the first SD Card Board: \DATA.TXT.
+#define TEST_HCP65_CARDS_OTHER_IMAGE	TestKernalOutput("CardsOther.img")		//Put in socket 1 after it is unmounted: \OTHER.TXT.
+#define TEST_HCP65_CARDS_BLANK_IMAGE	TestKernalOutput("CardsBlank.img")		//Socket 3: no volume.
+#define TEST_HCP65_CARDS_SECOND_IMAGE	TestKernalOutput("CardsSecond.img")		//Socket 1 of the second board: empty.
+#define TEST_HCP65_CARDS_SAVED_IMAGE	TestKernalOutput("CardsSaved.img")		//The second board's card, saved to read.
+#define TEST_HCP65_CARDS_SECOND_BOARD	17			//The second SD Card Board's device socket (after the first's, 4),
+#define TEST_HCP65_CARDS_SECOND_SOCKET	1			//and its card's socket.
+#define TEST_HCP65_CARDS_HEAP			2500		//The most of the kernal's heap a mounted card may take.
 #define TEST_HCP65_CONSOLE_MACHINE	TEST_HCP65_MACHINES _FS_ "Console.xml"
 #define TEST_HCP65_BLITTER_MACHINE	TEST_HCP65_MACHINES _FS_ "Blitter.xml"
 #define TEST_HCP65_LCD_MACHINE		TEST_HCP65_MACHINES _FS_ "LCD.xml"

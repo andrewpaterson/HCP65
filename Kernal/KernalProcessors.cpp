@@ -9,6 +9,7 @@
 #include "KernalMemory.h"
 #include "Kernal.h"
 #include "KernalStartUp.h"
+#include "KernalVolumes.h"
 #include "KernalProcessors.h"
 #include "KernalSystemCalls.h"
 #include "KernalScheduler.h"
@@ -113,6 +114,7 @@ KERNAL_NO_INLINE static uint32 KernalReadBootPart(SKernalBootBlock* psBlock, uin
 	cFile.Init(&gcKernalVolume);
 	if (cFile.Open(szFile, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return 0;
 	}
 	uiSize = cFile.Size();
@@ -1531,6 +1533,7 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 	cFile.Init(&gcKernalVolume);
 	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_LOAD_NOT_FOUND;
 	}
 	psBoard->uiFileSize = cFile.Size();
@@ -1851,8 +1854,7 @@ static void KernalReadRemoteJob(void)
 
 	gpuiKernalRemoteBytes = NULL;
 	guiKernalRemoteResult = KERNAL_PROCESS_NOT_FOUND;
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(gszKernalRemotePath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenPath(&cFile, gszKernalRemotePath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
 		return;
 	}

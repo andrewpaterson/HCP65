@@ -130,6 +130,7 @@ static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsole
 	cFile.Init(&gcKernalVolume);
 	if (cFile.Open(KERNAL_STARTUP_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return;
 	}
 	uiRead = 0;
@@ -190,6 +191,7 @@ static uint16 KernalLoadLate(void)
 	cFile.Init(&gcKernalVolume);
 	if (cFile.Open(KERNAL_LATE_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_OS_NOT_FOUND;
 	}
 	if (cFile.Size() != uiSize)

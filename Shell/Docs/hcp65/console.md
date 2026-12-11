@@ -73,19 +73,22 @@ pixels, in Latin-1 order.  It is made from Terminus Font (SIL Open Font License)
 
 The shell prompts with the current directory and a `$` (`/ $` at first) and reads a line.  Backspace takes
 back the last character and Ctrl-C drops the line.  The commands have their Linux names, and
-paths are written with `/` as Linux's are (`\` is taken too): they are the card's FAT paths, from the
-current directory unless they start with `/`, and case doesn't matter.
+paths are written with `/` as Linux's are (`\` is taken too): they are the cards' FAT paths, from the
+current directory unless they start with `/`, and case doesn't matter.  `/` is the card the machine started
+from; each other card is a directory there, `/sd1` for socket 1 of the SD Card Board (`/sd1.0` to `/sd1.3`
+on a second board), which `ls /` lists after the card's own ([Files](kernel-calls.md#files)).
 
 | Command | What it does |
 |---|---|
 | `help` | Lists the commands |
-| `ls [-l] [path]` | A directory's files with their sizes, and its directories with a `/` after their names; with `-l` each starts with when it was last written (a directory: made), `2026-12-11 14:35`, in the time of the machine that wrote it |
+| `ls [-l] [path]` | A directory's files with their sizes, and its directories with a `/` after their names; with `-l` each starts with when it was last written (a directory: made), `2026-12-11 14:35`, in the time of the machine that wrote it (a card has none) |
 | `cd [path]` | Changes the current directory; to the root without a path |
 | `pwd` | Shows the current directory |
 | `cat <file>` | Shows a file |
 | `cp <from> <to>` | Copies a file of up to 32KB |
 | `rm <file>` | Deletes a file |
 | `mkdir <directory>` | Makes a directory |
+| `umount <card>` | Lets a card (`/sd1`) go, so it can be taken out; it can't while a program has a file on it open.  The next path that reaches the card mounts it again |
 | `lsdev` | The boards in the device sockets, their drivers and units; on Mainboard Full a satellite's socket is its processor, a colon and the socket (`1:16`) |
 | `lsmod` | The drivers loaded from `\OS\Drivers`, and the boards each drives |
 | `#!text free` | Main memory, what programs can have, the [low banks](memory.md#low-banks) if there are any, and the kernel's heap |

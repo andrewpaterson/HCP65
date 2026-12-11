@@ -6,6 +6,7 @@
 #include "KernalMemory.h"
 #include "KernalProcess.h"
 #include "KernalStartUp.h"
+#include "KernalVolumes.h"
 #include "KernalSystemCalls.h"
 #include "KernalScheduler.h"
 
@@ -28,7 +29,10 @@ static bool		gbKernalMathTablesLoaded;		//Since the kernal started: they stay, m
 //
 // The uiIndex'th entry of the directory szPath (without "." and ".."), to
 // the running process's memory at uiAddress.  KERNAL_RESULT_END after the
-// last; KERNAL_RESULT_NOT_FOUND if it isn't a directory.
+// last; KERNAL_RESULT_NOT_FOUND if it isn't a directory.  The system
+// card's root lists the mounted cards after its own entries, each a
+// directory, and hides an entry with a mounted card's name
+// (KernalVolumes.h).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
@@ -39,10 +43,22 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 	EFatCode				eResult;
 	uint16					uiResult;
 	const char*				szName;
+	CFatVolume*				pcVolume;
+	bool					bRoot;
 
+	pcVolume = KernalPathVolume(&szPath);
+	if (!pcVolume)
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	bRoot = (pcVolume == &gcKernalVolume) && (strcmp(szPath, "\\") == 0);
+	if (bRoot)
+	{
+		KernalMountReadyCards();
+	}
 	sQuery.Init();
 	uiResult = KERNAL_RESULT_NOT_FOUND;
-	eResult = gcKernalVolume.FindFirstFATEntry((char*)szPath, 0, &psEntry, &sQuery);
+	eResult = pcVolume->FindFirstFATEntry((char*)szPath, 0, &psEntry, &sQuery);
 	while (eResult == FAT_SUCCESS)
 	{
 		szName = (const char*)psEntry->szName;
@@ -51,7 +67,8 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 			uiResult = KERNAL_RESULT_END;
 			break;
 		}
-		if ((strcmp(szName, ".") != 0) && (strcmp(szName, "..") != 0) && !(psEntry->uiAttributes & FAT_ATTR_VOLUME_ID))
+		if ((strcmp(szName, ".") != 0) && (strcmp(szName, "..") != 0) && !(psEntry->uiAttributes & FAT_ATTR_VOLUME_ID) &&
+			!(bRoot && KernalIsMountedCardName(szName)))
 		{
 			if (uiIndex == 0)
 			{
@@ -68,9 +85,20 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 			}
 			uiIndex--;
 		}
-		eResult = gcKernalVolume.FindNextFATEntry(&psEntry, &sQuery);
+		eResult = pcVolume->FindNextFATEntry(&psEntry, &sQuery);
 	}
-	sQuery.Kill(gcKernalVolume.GetSectorCache());
+	sQuery.Kill(pcVolume->GetSectorCache());
+
+	if (bRoot && (uiResult == KERNAL_RESULT_END))
+	{
+		memset(&sEntry, 0, sizeof(SKernalDirectoryEntry));
+		uiResult = KernalCardDirectoryEntry(uiIndex, sEntry.szName);
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			sEntry.uiAttributes = KERNAL_FILE_DIRECTORY;
+			uiResult = KernalCopyToUser(uiAddress, (uint8*)&sEntry, sizeof(SKernalDirectoryEntry)) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
+		}
+	}
 	return uiResult;
 }
 
@@ -84,12 +112,19 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 uiLength)
 {
 	CFatFile	cFile;
+	CFatVolume*	pcVolume;
 	uint32		uiChunk;
 	uint16		uiResult;
 
-	cFile.Init(&gcKernalVolume);
+	pcVolume = KernalPathVolume(&szPath);
+	if (!pcVolume)
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	cFile.Init(pcVolume);
 	if (cFile.Open(szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_RESULT_NOT_FOUND;
 	}
 	uiResult = KERNAL_RESULT_SUCCESS;
@@ -136,6 +171,7 @@ KERNAL_NO_INLINE static uint16 KernalReadFileToTables(const char* szPath, uint32
 	cFile.Init(&gcKernalVolume);
 	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
+		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_RESULT_NOT_FOUND;
 	}
 	uiResult = KERNAL_RESULT_SUCCESS;
@@ -270,13 +306,15 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 //
 // The rarely made system calls: listing a directory, deleting a file,
-// making a directory and the memory listing.  Seldom code.
+// making a directory, the memory listing and unmounting a card.  Seldom
+// code.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psCall, const char* szPath)
 {
 	uint16		uiResult;
 	EFatCode	eResult;
+	CFatVolume*	pcVolume;
 
 	switch (psCall->uiCall)
 	{
@@ -284,7 +322,12 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psC
 		return KernalDirectoryCall(szPath, psCall->uiIndex, psCall->uiAddress);
 
 	case KERNAL_SYSTEM_CALL_FILE_DELETE:
-		eResult = gcKernalVolume.Delete(szPath);
+		pcVolume = KernalPathVolume(&szPath);
+		if (!pcVolume)
+		{
+			return KERNAL_RESULT_NOT_FOUND;
+		}
+		eResult = pcVolume->Delete(szPath);
 		if (eResult == FAT_SUCCESS)
 		{
 			uiResult = KERNAL_RESULT_SUCCESS;
@@ -297,13 +340,21 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psC
 		{
 			uiResult = KERNAL_RESULT_NOT_FOUND;
 		}
-		gcKernalVolume.Flush();
+		pcVolume->Flush();
 		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MAKE_DIRECTORY:
-		uiResult = (gcKernalVolume.CreateDirectory(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
-		gcKernalVolume.Flush();
+		pcVolume = KernalPathVolume(&szPath);
+		if (!pcVolume)
+		{
+			return KERNAL_RESULT_NOT_FOUND;
+		}
+		uiResult = (pcVolume->CreateDirectory(szPath) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+		pcVolume->Flush();
 		return uiResult;
+
+	case KERNAL_SYSTEM_CALL_UNMOUNT:
+		return KernalUnmountCall(szPath);
 
 	case KERNAL_SYSTEM_CALL_MEMORY:
 		return KernalMemoryCall(psCall->uiAddress);
@@ -339,7 +390,7 @@ KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
 	{
 	case KERNAL_SYSTEM_CALL_FILE_WRITE:
 		uiResult = KernalFileWriteCall(szPath, sCall.uiAddress, sCall.uiLength);
-		gcKernalVolume.Flush();		//The directory and FAT on the card, not only in the volume's sector cache.
+		KernalFlushVolumes();		//The directory and FAT on the card, not only in the volume's sector cache.
 		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MAP_BANKS:

@@ -84,6 +84,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
 | [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
 | [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
+| [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`]: a file on the card is open |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -166,9 +167,14 @@ there.  The shell's `date` shows and sets them ([The Console and the Shell](cons
 
 ## Files
 
-The SD card's first FAT32 volume.  A path is from the volume's root, with backslashes
-(`\OS\INIT.EXE`); names are FAT's, so case doesn't matter.  The calls by path and the system calls
-take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is up to 127.
+Every SD card is a FAT volume.  A path is from the root, with backslashes (`\OS\INIT.EXE`); names are
+FAT's, so case doesn't matter.  The root is the card the machine started from, the system card.  Each other
+card is a directory of the root, listed after the root's own entries: `\SDn` for the card in socket `n` of
+the first SD Card Board, `\SDb.n` for socket `n` of a later board `b` (`\SD1.1`), and the system card's own
+socket has no name.  A card is mounted the first time a path reaches it, so a card put in while the machine
+runs is found then; [`KernalUnmount`] lets it go to be taken out.  A file can't be renamed from one card to
+another: copy it.  The calls by path and the system calls take paths of up to 260 characters (FAT's longest);
+[`KernalExecute`]'s path is up to 127.
 
 | Call | What it does |
 |---|---|
@@ -179,16 +185,17 @@ take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is 
 | `KernalFileDelete(path)` | Deletes the file.  [`KERNAL_RESULT_NOT_FOUND`] if there is none, [`KERNAL_RESULT_BAD_FILE`] if it is a directory. |
 | `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size, attributes (`KERNAL_FILE_*`), and when it was made and last written, as FAT keeps them (local time; [`KERNAL_FILE_YEAR`] and the rest take them apart, and 1980-01-01 00:00 is a file written with no clock set).  [`KERNAL_RESULT_END`] after the last. |
 | `KernalMakeDirectory(path)` | Makes the directory. |
+| `KernalUnmount(path)` | Lets the card `path` names (`\SDn` or `\SDb.n`) go, so it can be taken out: what the kernel had of it is written first.  [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card.  A path that reaches the card mounts it again. |
 
 Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [`malloc`] that much and
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at
-a time.  The last four calls are system calls (`COP 13`, [`SKernalSystemCall`]).
+a time.  The last five calls are system calls (`COP 13`, [`SKernalSystemCall`]).
 
 [`KernalLoadMathTables()`] is a system call too: the kernel loads the
 [maths tables](runtime/w65c816.md#the-maths-tables) from `\OS\Math` to `$FB0000`, where every process
 has them, unless it has loaded them since it started.  A program linked with them (`UserMathTables.asm`)
 calls it as it starts, before its globals are made, and goes on if it fails; INIT calls it to say why.
-The kernel flushes the volume after each call that changes the card, so what a call wrote is on the
+The kernel flushes the volumes after each call that changes a card, so what a call wrote is on the
 card when it returns.
 
 ### Open files

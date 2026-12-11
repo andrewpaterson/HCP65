@@ -84,6 +84,9 @@
     <ClCompile Include="KernalClock.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="KernalVolumes.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="KernalExports.asm">
       <Filter>Source</Filter>
     </ClCompile>
@@ -135,6 +138,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalClock.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="KernalVolumes.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalDebug.h">

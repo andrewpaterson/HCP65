@@ -916,6 +916,28 @@ bool TestKernalPutTables(const char* szImage)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Writes szImage, a card without a volume: TEST_HCP65_BLANK_CARD_SIZE
+// zeros.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalWriteZerosCard(const char* szImage)
+{
+	uint8*	puiBlank;
+	FILE*	pFile;
+	bool	bResult;
+
+	puiBlank = (uint8*)calloc(1, TEST_HCP65_BLANK_CARD_SIZE);
+	pFile = fopen(szImage, "wb");
+	bResult = pFile && (fwrite(puiBlank, 1, TEST_HCP65_BLANK_CARD_SIZE, pFile) == TEST_HCP65_BLANK_CARD_SIZE);
+	bResult = pFile && (fclose(pFile) == 0) && bResult;
+	free(puiBlank);
+	AssertTrue(bResult);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Copies the blank SD card image to Output and puts boottest.exe (HCP65/BootTest),
 // modplay.exe (HCP65/ModPlay), the sound board's driver (HCP65/Drivers/
 // SoundBoard, \OS\Drivers\SOUND.DRV), the UART Board's (for the
@@ -927,8 +949,6 @@ bool TestKernalPutTables(const char* szImage)
 static bool TestKernalPutFiles(void)
 {
 	static const char*	aszModPlayLibraries[] = { "StandardLib", "SupportLib", NULL };
-	uint8*				puiBlank;
-	FILE*				pFile;
 	bool				bResult;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_BOOT_CARD_IMAGE))
@@ -937,13 +957,7 @@ static bool TestKernalPutFiles(void)
 	}
 
 	//The boot machine's card without a volume.
-	puiBlank = (uint8*)calloc(1, TEST_HCP65_BLANK_CARD_SIZE);
-	pFile = fopen(TEST_HCP65_BLANK_CARD_IMAGE, "wb");
-	bResult = pFile && (fwrite(puiBlank, 1, TEST_HCP65_BLANK_CARD_SIZE, pFile) == TEST_HCP65_BLANK_CARD_SIZE);
-	bResult = pFile && (fclose(pFile) == 0) && bResult;
-	free(puiBlank);
-	AssertTrue(bResult);
-	if (!bResult)
+	if (!TestKernalWriteZerosCard(TEST_HCP65_BLANK_CARD_IMAGE))
 	{
 		return false;
 	}
@@ -2155,11 +2169,12 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots szMachine (the shell's, with a <Clock>) from the system card and
-// runs to the shell's prompt; false if it couldn't.
+// Boots szMachine (the shell's: the system card, and the UART Board's
+// TTL port as the console) and runs to the shell's prompt; false if it
+// couldn't.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalStartClockShell(STestKernal* psKernal, STestShell* psShell, const char* szMachine, CChars* pszOutput)
+static bool TestKernalStartShellOn(STestKernal* psKernal, STestShell* psShell, const char* szMachine, CChars* pszOutput)
 {
 	psShell->uiStatus = TEST_KERNAL_STATUS_ADDRESS;
 	psShell->cHCP65.Init(TEST_UART_CLOCK_RATE);
@@ -2183,7 +2198,7 @@ static bool TestKernalStartClockShell(STestKernal* psKernal, STestShell* psShell
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalStopClockShell(STestShell* psShell)
+static void TestKernalStopShellOn(STestShell* psShell)
 {
 	CHCP65SDCard*	pcSDCard;
 
@@ -2246,7 +2261,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 		return;
 	}
 	szOutput.Init();
-	if (!TestKernalStartClockShell(psKernal, &sShell, TEST_HCP65_CLOCK_MACHINE, &szOutput))
+	if (!TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_MACHINE, &szOutput))
 	{
 		szOutput.Kill();
 		return;
@@ -2307,10 +2322,10 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(TestShellHas(&szOutput, "\nTuesday 29 February 2028 12:00:0"));
 	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nUTC+02:00\n"));
-	TestKernalStopClockShell(&sShell);
+	TestKernalStopShellOn(&sShell);
 
 	//A flat battery: the kernal finds the clock but it isn't set until date sets it.
-	if (!TestKernalPutSystemFiles() || !TestKernalStartClockShell(psKernal, &sShell, TEST_HCP65_CLOCK_FLAT_MACHINE, &szOutput))
+	if (!TestKernalPutSystemFiles() || !TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_FLAT_MACHINE, &szOutput))
 	{
 		szOutput.Kill();
 		return;
@@ -2330,7 +2345,163 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
-	TestKernalStopClockShell(&sShell);
+	TestKernalStopShellOn(&sShell);
+	szOutput.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A card with a volume, the blank card image, with szName holding szText.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalMakeDataCard(const char* szImage, const char* szName, const char* szText)
+{
+	CFileUtil	cFileUtil;
+	bool		bResult;
+
+	bResult = cFileUtil.Copy(TEST_HCP65_BLANK_SD_CARD, szImage);
+	bResult = bResult && (!szName || FatPutFileOnImage(szImage, szName, (uint8*)szText, strlen(szText)));
+	AssertTrue(bResult);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of the kernal's heap is used, as the shell's free says.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalHeapUsed(STestShell* psShell, CChars* pszOutput)
+{
+	const char*	szHeap;
+
+	AssertTrue(TestShellCommand(psShell, "free", pszOutput));
+	szHeap = strstr(pszOutput->Text(), "Kernal heap");
+	AssertNotNull(szHeap);
+	return szHeap ? (uint32)strtoul(szHeap + strlen("Kernal heap"), NULL, 10) : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every SD card a volume (Kernal/SeldomCodePlan.txt E), on Cards.xml's
+// machine: the system card in socket 0 of its first SD Card Board (the
+// first card with a volume, which the kernal boots from), a card with
+// \DATA.TXT in socket 1, none in socket 2, one without a volume in socket
+// 3, and an empty card in socket 1 of its second board.  The system
+// card's root has a directory SD1, which the card hides.
+// Programs/CardsTest, run from the shell, checks the calls (the root's
+// listing, reading and writing, a card that can't be unmounted while a
+// file on it is open, a rename across cards); what it wrote is read off
+// the second board's card.  Then the shell lists, copies across cards and
+// unmounts one, which is changed for another and mounted again by a path.
+// A mounted card's volume and caches are on the kernal's heap, all given
+// back when it is unmounted.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalCards(STestKernal* psKernal)
+{
+	STestShell		sShell;
+	CChars			szOutput;
+	CHCP65SDCard*	pcFirst;
+	CHCP65SDCard*	pcSecond;
+	void*			pvKept;
+	size			uiKept;
+	uint32			uiNoCards;
+	uint32			uiTwoCards;
+
+	if (!TestKernalPutSystemFiles() ||
+		!TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_CARDS_PATH, TEST_HCP65_CARDS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\SD1\\HIDDEN.TXT", (uint8*)"Hidden\n", 7) ||
+		!TestKernalMakeDataCard(TEST_HCP65_CARDS_DATA_IMAGE, "\\DATA.TXT", "On card 1\n") ||
+		!TestKernalMakeDataCard(TEST_HCP65_CARDS_OTHER_IMAGE, "\\OTHER.TXT", "Another card\n") ||
+		!TestKernalMakeDataCard(TEST_HCP65_CARDS_SECOND_IMAGE, NULL, NULL) ||
+		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_BLANK_IMAGE))
+	{
+		AssertTrue(false);
+		return;
+	}
+	szOutput.Init();
+	if (!TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CARDS_MACHINE, &szOutput))
+	{
+		szOutput.Kill();
+		return;
+	}
+	pcFirst = (CHCP65SDCard*)TestKernalBoard(&sShell.cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	pcSecond = (CHCP65SDCard*)TestKernalBoard(&sShell.cMainboard, TEST_HCP65_CARDS_SECOND_BOARD, HCP65_SD_NAME);
+	uiNoCards = TestKernalHeapUsed(&sShell, &szOutput);
+
+	//The program's checks, then what it left on the second board's card.
+	AssertTrue(TestShellCommand(&sShell, "/cardstst/cards.exe", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\ncards.exe: every check passed\n"));
+	AssertTrue(pcSecond->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, TEST_HCP65_CARDS_SECOND_SOCKET));
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, "\\DIR\\KEPT.TXT", &pvKept, &uiKept));
+	AssertSize(8, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("Written\n", pvKept, 8);
+		free(pvKept);
+	}
+
+	//The root lists the cards mounted (cards.exe unmounted the second board's, so a path mounts it again), without dates.
+	AssertTrue(TestShellCommand(&sShell, "ls /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n            SD1/\n"));
+	AssertFalse(TestShellHas(&szOutput, "SD1.1/"));
+	AssertTrue(TestShellCommand(&sShell, "ls /sd1.1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n            DIR/\n"));
+	AssertTrue(TestShellCommand(&sShell, "ls -l /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n                              SD1/\n"));
+	AssertTrue(TestShellHas(&szOutput, "\n                              SD1.1/\n"));
+	AssertTrue(TestShellCommand(&sShell, "ls /sd1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "DATA.TXT"));
+	AssertFalse(TestShellHas(&szOutput, "HIDDEN.TXT"));
+
+	//Copied from one card to another, and read back.
+	AssertTrue(TestShellCommand(&sShell, "cp /sd1/data.txt /sd1.1/copy.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n10 bytes copied.\n"));
+	AssertTrue(TestShellCommand(&sShell, "cat /sd1.1/copy.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nOn card 1\n"));
+	uiTwoCards = TestKernalHeapUsed(&sShell, &szOutput);
+	AssertTrue(uiTwoCards > uiNoCards);
+	AssertTrue(uiTwoCards - uiNoCards <= 2 * TEST_HCP65_CARDS_HEAP);
+
+	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
+	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\numount: /os isn't a card.\n"));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd1 can be taken out.\n"));
+	pcFirst->RemoveCard(1);
+	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_OTHER_IMAGE, false, 1));
+	AssertTrue(TestShellCommand(&sShell, "ls /sd1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "OTHER.TXT"));
+	AssertFalse(TestShellHas(&szOutput, "DATA.TXT"));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd1.1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd1.1 can be taken out.\n"));
+	AssertTrue(pcSecond->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, TEST_HCP65_CARDS_SECOND_SOCKET));
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, "\\COPY.TXT", &pvKept, &uiKept));
+	AssertSize(10, uiKept);
+	free(pvKept);
+
+	//Nothing is kept on the kernal's heap: not by a file that isn't there (Open's cluster cache, given back by Close),
+	//nor by a card once it is unmounted.
+	AssertTrue(TestShellCommand(&sShell, "cat /missing.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/missing.txt isn't there.\n"));
+	AssertTrue(TestShellCommand(&sShell, "cat /sd1/missing.txt", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "cat /sd2/missing.txt", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd1", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd1 can be taken out.\n"));
+	AssertInt(uiNoCards, TestKernalHeapUsed(&sShell, &szOutput));
+
+	pcFirst->RemoveCard(1);
+	pcFirst->RemoveCard(3);
+	pcFirst->RemoveCard(0);
+	pcSecond->RemoveCard(TEST_HCP65_CARDS_SECOND_SOCKET);
+	TestKernalStopShellOn(&sShell);
 	szOutput.Kill();
 }
 
@@ -4951,6 +5122,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Window", TestHCP65KernalWindow },
 	{ "Shell", TestHCP65KernalShell },
 	{ "Clock", TestHCP65KernalClock },
+	{ "Cards", TestHCP65KernalCards },
 	{ "Console", TestHCP65KernalConsole },
 	{ "Blitter", TestHCP65KernalBlitter },
 	{ "LCD", TestHCP65KernalLCD },

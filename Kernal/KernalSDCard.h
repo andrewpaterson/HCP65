@@ -79,6 +79,8 @@ public:
 
 	CKernalSDCard*	GetCard(uint16 uiSocket);
 	uint16			GetReadyCards(void) const;
+	bool			BringUpCard(uint16 uiSocket);		//KernalVolumes.cpp's: the kernal's, not the boot loader's.
+	void			TakeDownCard(uint16 uiSocket);
 
 protected:
 	uint16			OpenUnit(uint16 uiUnit) override;

@@ -61,8 +61,14 @@ at it.  Built by hcp65build (2026-12-11), below `$40000`:
 | Debug, and the file and system calls | 10,995 | 61,432 | 11,545 |
 | Debug, and the kernel's time from the clock (F1, F2) | 9,223 | 61,432 | 11,461 |
 | Debug, and the FAT write path (D) | 20,007 | 61,435 | 58,283 |
+| Release, and every card a volume (E) | 24,215 | 61,439 | 59,237 |
+| Debug, and every card a volume (E) | 19,071 | 61,439 | 63,299 |
 
-OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code.
+OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code, so any change to the
+late code moves sections between it and OS.SYS.  The rows before E were built by an hcp65build from before the
+compiler took `noinline` from every declaration (`SeldomCodePlan.txt` C3); built by one after it, the same kernal
+without E has 25,439 bytes free in Release and 19,807 in Debug, so E costs 1,224 and 736 bytes of OS.SYS and 4,413
+and 5,016 of OS3.SYS.
 The linker checks the bus rule:
 nothing the interrupt handlers' entries and the exports a driver may call from its interrupt handler reach
 (`SeldomForbidden`) may be seldom.  The exports that use main memory or the SD card, which a driver may call only from
@@ -464,8 +470,30 @@ ones it doesn't override.  The table's length is worked out by the assembler, so
 
 ## The file system
 
-The kernal's one volume, [`gcKernalVolume`], is BaseLib's [`CFatVolume`] on the first card that mounts, out of the
-four sockets of the first SD Card Board.  Each card is a [`CKernalSDCard`], a [`CFileDrive`] of 512 byte sectors.
+Every card is a volume, BaseLib's [`CFatVolume`] (`SeldomCodePlan.txt` E).  The system card's, [`gcKernalVolume`],
+is the first card that mounts, out of the four sockets of the first SD Card Board, as the boot loader finds it; its
+root is the root of every path.  Each other card is a directory of that root, `\SDn` for socket `n` of the first
+board and `\SDb.n` for socket `n` of board `b` (up to [`KERNAL_SD_MAX_BOARDS`]), and the system card's own socket
+has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [`CFileDrive`] of 512 byte sectors.
+
+- Every call that takes a path asks [`KernalPathVolume`] for its volume, which moves the path on to the part on that
+  volume.  It is early code and only looks: a path that starts `\SD` and a digit goes to [`KernalCardVolume`], a
+  seldom entry, which reads the card's name and mounts its volume the first time a path reaches it.  A card that
+  didn't come up when the board's driver started, or had no volume, is brought up again first
+  ([`CKernalSDCardBoard::BringUpCard`]), so a card put in while the machine runs is found.  [`KernalOpenPath`] opens
+  a file on any card, and closes it again when the open fails, as [`CFatFile::Open`] takes its cluster's cache
+  before it looks for the file.
+- A card's volume and its sector caches are on the kernal's heap, about 2KB a mounted card (1,904 to 2,456 bytes
+  measured, as its sector cache grows to three unlocked sectors and those a directory listing locks); the system
+  card's are counted in the boot's heap peak, the others only once a path reaches them.
+- A listing of the root lists the mounted cards after the system card's own entries, as directories without dates,
+  and hides an entry of the root with a mounted card's name ([`KernalDirectoryCall`]).  It first mounts each card
+  that came up and hasn't failed to mount ([`KernalMountReadyCards`]), but doesn't bring up an empty socket's.
+- [`KernalUnmount`] ([`KernalUnmountCall`]) refuses while a file on the card is open, else unmounts it (FAT32's
+  free count and every cached sector written) and lets the card go ([`CKernalSDCardBoard::TakeDownCard`]), so it can
+  be taken out; the next path that reaches it brings it up and mounts it again.
+- A rename from one card to another fails, as FAT moves an entry only within its volume; the shell's `cp` copies.
+  The kernel flushes every mounted volume after a call that changes one ([`KernalFlushVolumes`]).
 
 - **Commands** are bit banged through the board's GPIO register.  Until the card has its address (CMD3) the clock
   must stay under 400kHz, so the C++ path (one register write per edge) is used; after it, the assembly in
@@ -657,12 +685,16 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - The emulated SD Card Board works as intended, not as drawn (Claude's choice, 2026-10-31; not ruled on).
 - Open files' cluster buffers are in main memory, not the kernal's heap, and a program starts in its executable's
   folder (2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+- Every SD card a volume, a directory of the system card's root named by its socket, mounted when a path first
+  reaches it and unmounted by a call (`SeldomCodePlan.txt` E, 2026-12-11).  Claude's choices, not ruled on: a listing
+  of the root mounts the cards that came up but doesn't bring up an empty socket's, and doesn't try again a card that
+  had no volume (a path does); unmounting lets the card go, so the next path brings it up again, as a different card
+  may have been put in; unmounting a card that isn't mounted succeeds.
 
 ## Not done
 
 - The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
   other's writes.
-- [`KernalFileSize`] and the other path calls (`COP 4`, `5` and `11`) don't close a file whose open failed part way.
 
 - When [`CChunkFile::ReadOpen`] succeeds part way, or the object's chunks fail to read, [`KernalLoadExecutable`]
   and [`KernalLoadModule`] skip [`CChunkFile::ReadClose`] (they call it only `if (bLoaded)`), so the chunk stack

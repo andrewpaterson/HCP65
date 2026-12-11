@@ -96,7 +96,7 @@
       <LateRegion>0x70000-0x7F000</LateRegion>
       <LateEntries>_KernalLate;_KernalCopCall;_KernalLoadSeldom</LateEntries>
       <SeldomFile>OS3.SYS</SeldomFile>
-      <SeldomEntries>_KernalCallProgram;_KernalSeldomFileCall;_KernalSeldomSystemCall;_CFatFile__Write;_CFatFile__Truncate;_CFatFile__Flush;_CFatVolume__CreateFATEntry;_CFatVolume__FreeDirectoryEntry</SeldomEntries>
+      <SeldomEntries>_KernalCallProgram;_KernalSeldomFileCall;_KernalSeldomSystemCall;_CFatFile__Write;_CFatFile__Truncate;_CFatFile__Flush;_CFatVolume__CreateFATEntry;_CFatVolume__FreeDirectoryEntry;_KernalCardVolume</SeldomEntries>
       <SeldomForbidden>_KernalIrqDispatch;_KernalPreemptCheck;_KernalDriverInterrupt;_KernalRequestInterrupt;_CKernalSDCardBoard__Interrupt;_gauiKernalExports</SeldomForbidden>
     </HCP65Link>
   </ItemDefinitionGroup>
@@ -124,6 +124,7 @@
     <ClCompile Include="KernalScreen.cpp" />
     <ClCompile Include="KernalKeyboard.cpp" />
     <ClCompile Include="KernalClock.cpp" />
+    <ClCompile Include="KernalVolumes.cpp" />
     <ClCompile Include="KernalExports.asm" />
     <ClCompile Include="KernalInterrupts.cpp" />
     <ClCompile Include="KernalInterrupts.asm" />
@@ -144,6 +145,7 @@
     <ClInclude Include="KernalScreen.h" />
     <ClInclude Include="KernalKeyboard.h" />
     <ClInclude Include="KernalClock.h" />
+    <ClInclude Include="KernalVolumes.h" />
     <ClInclude Include="KernalDebug.h" />
     <ClInclude Include="KernalInterrupts.h" />
     <ClInclude Include="KernalProcessors.h" />

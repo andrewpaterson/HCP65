@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalCards's Small Mainboard: the shell's (the system card and the UART Board's TTL port as the console), -->
+<!-- the system card in socket 0 of its first SD Card Board (the first with a volume, which the kernal boots from), a -->
+<!-- card in socket 1, none in socket 2, one without a volume in socket 3, and a second SD Card Board with a card in -->
+<!-- socket 1.  Files are relative to this one; the test writes the cards into Output. -->
+<Mainboard Type="Small">
+	<Processor Index="0">
+		<Board Socket="4" Type="SD Card Board">
+			<Card Socket="0" File="../Output/SDCard.img"/>
+			<Card Socket="1" File="../Output/CardsData.img"/>
+			<Card Socket="3" File="../Output/CardsBlank.img"/>
+		</Board>
+		<Board Socket="16" Type="UART Board"/>
+		<Board Socket="17" Type="SD Card Board">
+			<Card Socket="1" File="../Output/CardsSecond.img"/>
+		</Board>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

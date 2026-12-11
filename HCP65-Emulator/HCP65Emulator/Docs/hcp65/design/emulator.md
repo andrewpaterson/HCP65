@@ -185,9 +185,9 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Shell, Console,
-Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask, Full, Files, LowBanks, LowBoards,
-LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Window, Shell,
+Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
+Walk, Large, Print, Program, Multitask, Full, FullDebug, Files, LowBanks, LowBoards, LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
 against the ones the program makes); `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.  What they write to `Output` is
 what the emulator boots (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the
 suite is run before either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of

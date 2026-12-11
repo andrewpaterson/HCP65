@@ -1,6 +1,7 @@
 #ifndef __KERNAL_FILES_H__
 #define __KERNAL_FILES_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "BaseLib/FatVolume.h"
 #include "KernalProcess.h"
 
 
@@ -14,6 +15,7 @@ uint16	KernalCallFile(uint32 uiAddress);
 //A seldom entry (Kernal.h): the path calls after open (rename, removing a directory, touch and find), in main memory.
 extern "C" KERNAL_NO_INLINE uint16	KernalSeldomFileCall(SKernalFileCall* psCall);
 void	KernalCloseFiles(uint16 uiCaller);
+bool	KernalVolumeHasOpenFiles(CFatVolume* pcVolume);
 
 
 #endif // __KERNAL_FILES_H__
