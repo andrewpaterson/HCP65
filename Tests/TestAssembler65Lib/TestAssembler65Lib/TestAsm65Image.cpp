@@ -2,6 +2,7 @@
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/DiskFile.h"
 #include "Assembler65Lib/Asm65Image.h"
+#include "Assembler65Lib/AsmW65C816Assembler.h"
 #include "TestLib/Assert.h"
 
 
@@ -139,6 +140,113 @@ void TestAsm65ImageLate(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An image with seldom code (CAsm65Linker::SetSeldom), whose entry is
+// called at its register entry too (Rare.a, as the compiler names one):
+// its module, made from the linker (MakeSeldom), is written beside the
+// image; an image whose module wasn't made isn't written.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65ImageSeldom(void)
+{
+	CAsm65Image				cImage;
+	CAsm65Object			cObject;
+	CAsm65Linker			cLinker;
+	CAsmW65C816Assembler	cAssembler;
+	CChars					szErrors;
+	CChars					szPath;
+	CFileUtil				cFileUtil;
+	CDiskFile				cFile;
+	uint8					auiRead[0x1000];
+	size					uiSize;
+
+	cObject.Init("seldom");
+	cAssembler.Init();
+	AssertTrue(cAssembler.AssembleObject(".section text.Start, keep\n"
+										 "Start:\n"
+										 "\tjsl Rare\n"
+										 "\tjsl Rare.a\n"
+										 "\tstp\n"
+										 ".section text.Rare\n"
+										 ".global Rare\n"
+										 "Rare:\n"
+										 "\tnop\n"
+										 ".global Rare.a\n"
+										 "Rare.a:\n"
+										 "\tjsl Inner\n"
+										 "\trtl\n"
+										 ".section text.Inner\n"
+										 "Inner:\n"
+										 "\trtl\n", &cObject));
+	cAssembler.Kill();
+
+	cImage.Init("Image.rom", 0x100, 0xEA, 0, 0);
+	cImage.AddRegion(0x10000, 0x10100, 0);
+	cImage.SetSeldom("Seldom.rom");
+	cImage.AddSeldomEntry("Rare");
+	cImage.AddSeldomForbidden("Start");
+	AssertTrue(cImage.HasSeldom());
+	AssertString("Seldom.rom", cImage.GetSeldomFile());
+	AssertSize(1, cImage.NumSeldomEntries());
+	AssertString("Rare", cImage.GetSeldomEntry(0));
+	AssertSize(1, cImage.NumSeldomForbidden());
+	AssertString("Start", cImage.GetSeldomForbidden(0));
+
+	//Start, the root forbidden seldom code, reaches it: the link fails.
+	cLinker.Init();
+	cLinker.SetBankSize(0x10000);
+	cLinker.SetRemoveUnused(true);
+	cLinker.AddObject(&cObject);
+	cLinker.SetSeldom();
+	cLinker.AddSeldomEntry(cImage.GetSeldomEntry(0));
+	cLinker.AddSeldomForbidden(cImage.GetSeldomForbidden(0));
+	AssertFalse(cLinker.Link());
+	cLinker.Kill();
+
+	cLinker.Init();
+	cLinker.SetBankSize(0x10000);
+	cLinker.SetRemoveUnused(true);
+	cLinker.AddObject(&cObject);
+	cLinker.SetSeldom();
+	cLinker.AddSeldomEntry(cImage.GetSeldomEntry(0));
+	AssertTrue(cLinker.Link());
+	AssertString("", cLinker.GetErrors());
+
+	szErrors.Init();
+	AssertTrue(cImage.Make(cLinker.GetOutput(), &szErrors));
+	cFileUtil.MakeDir("Output");
+	AssertFalse(cImage.Write("Output" _FS_ "Image.rom"));
+	AssertTrue(cImage.MakeSeldom(&cLinker, &szErrors));
+	AssertString("", szErrors.Text());
+	szErrors.Kill();
+
+	cImage.SeldomPath("Output" _FS_ "Image.rom", &szPath);
+	AssertString("Output" _FS_ "Seldom.rom", szPath.Text());
+	AssertTrue(cImage.Write("Output" _FS_ "Image.rom"));
+	uiSize = cImage.GetSeldom()->GetSize();
+	AssertTrue((uiSize > 0) && (uiSize <= sizeof(auiRead)));
+	cFile.Init(szPath.Text());
+	AssertTrue(cFile.Open(EFM_Read));
+	AssertLong((filePos)uiSize, cFile.Size());
+	AssertTrue(cFile.Read(auiRead, uiSize, 1) == 1);
+	cFile.Close();
+	cFile.Kill();
+	AssertTrue(memcmp(auiRead, cImage.GetSeldom()->GetBytes(), uiSize) == 0);
+	szPath.Kill();
+
+	//Made again, the module must be made again too.
+	szErrors.Init();
+	AssertTrue(cImage.Make(cLinker.GetOutput(), &szErrors));
+	szErrors.Kill();
+	AssertFalse(cImage.Write("Output" _FS_ "Image.rom"));
+
+	cLinker.Kill();
+	cImage.Kill();
+	cObject.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An image that hasn't been made writes nothing.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -164,6 +272,7 @@ void TestAsm65Image(void)
 
 	TestAsm65ImageMake();
 	TestAsm65ImageLate();
+	TestAsm65ImageSeldom();
 	TestAsm65ImageUnmade();
 
 	TestStatistics();

@@ -18,14 +18,13 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "BaseLib/StringHelper.h"
 #include "Asm65Linker.h"
 
 
 #define ASM65_SELDOM_JML				0x5C	//The W65C816's jml long.
 #define ASM65_SELDOM_TRAMPOLINE_BYTES	4
-#define ASM65_SELDOM_TRAMPOLINES		"__seldom_trampolines"
-#define ASM65_SELDOM_TRAMPOLINES_END	"__seldom_trampolines_end"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,15 +76,22 @@ void CAsm65Linker::AddSeldomForbidden(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether szName is a seldom entry, or one of its register entries
+// (_Name.ax: the compiler's entry taking its arguments in registers,
+// which is what a direct call uses).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::IsSeldomEntry(const char* szName)
 {
-	size	i;
+	size		i;
+	const char*	szEntry;
+	size		uiLength;
 
 	for (i = 0; i < maszSeldomEntries.NumElements(); i++)
 	{
-		if (StringCompare(maszSeldomEntries.GetText(i), szName) == 0)
+		szEntry = maszSeldomEntries.GetText(i);
+		uiLength = strlen(szEntry);
+		if ((strncmp(szEntry, szName, uiLength) == 0) && ((szName[uiLength] == '\0') || (szName[uiLength] == '.')))
 		{
 			return true;
 		}

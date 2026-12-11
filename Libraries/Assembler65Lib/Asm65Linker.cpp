@@ -726,6 +726,11 @@ bool CAsm65Linker::IsLinkerSymbol(const char* szName)
 		bResult = szLinkerName.Equals(szName);
 		szLinkerName.Kill();
 	}
+	if (mbSeldom && !bResult)
+	{
+		//Defined once the trampolines are planned (PlanSeldom), after the missing names are found.
+		bResult = (strcmp(szName, ASM65_SELDOM_TRAMPOLINES) == 0) || (strcmp(szName, ASM65_SELDOM_TRAMPOLINES_END) == 0);
+	}
 	return bResult;
 }
 

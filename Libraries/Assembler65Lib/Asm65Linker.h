@@ -40,6 +40,8 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_LAZY_RELATIVE			0x80000000
 #define ASM65_LAZY_RECORD_BYTES		8
 #define ASM65_LAZY_DIRECTORY_BYTES	24
+#define ASM65_SELDOM_TRAMPOLINES		"__seldom_trampolines"		//The seldom code's trampolines (SetSeldom),
+#define ASM65_SELDOM_TRAMPOLINES_END	"__seldom_trampolines_end"	//4 bytes each, which the loader fills.
 
 //An included object: its sections are uiFirstSection onwards in the linker's list.
 struct SAsm65LinkObject
@@ -278,9 +280,9 @@ public:
 	void				SetLazy(uint32 uiCodeEnd, uint32 uiSectorSize, uint32 uiFirstSector) override;
 	void				SetLate(uint32 uiStart, uint32 uiEnd) override;
 	void				AddLateEntry(const char* szName) override;
-	void				SetSeldom(void);
-	void				AddSeldomEntry(const char* szName);
-	void				AddSeldomForbidden(const char* szName);
+	void				SetSeldom(void) override;
+	void				AddSeldomEntry(const char* szName) override;
+	void				AddSeldomForbidden(const char* szName) override;
 
 	bool				Link(void) override;
 

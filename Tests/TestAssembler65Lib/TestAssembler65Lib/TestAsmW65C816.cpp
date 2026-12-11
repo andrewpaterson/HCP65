@@ -868,6 +868,11 @@ static const char* gszTestAsmW65C816Seldom =
 	".global gPointer\n"
 	"gPointer:\n"
 	"\t.long Rare\n"
+	".section data.gBounds, keep\n"
+	".global gBounds\n"
+	"gBounds:\n"
+	"\t.long __seldom_trampolines\n"
+	"\t.long __seldom_trampolines_end\n"
 	".section bss.Result\n"
 	".global Result\n"
 	"Result:\n"
@@ -918,8 +923,9 @@ static bool TestAsmW65C816LinkSeldom(CAsm65Linker* pcLinker, CAsm65Object* pcObj
 //
 // Seldom code: what only Rare reaches is the module, from offset 0 (text
 // then rodata), and the rest refers to Rare through one trampoline (the
-// call, the late code's call and the pointer).  Code late code reaches too
-// is late.  A function's address taken inside the module is its
+// call, the late code's call and the pointer), between
+// __seldom_trampolines and __seldom_trampolines_end, which the program
+// may name.  Code late code reaches too is late.  A function's address taken inside the module is its
 // trampoline too (RareOnly's), and a label's inside a function is its
 // place.  The module's relocations are its own places only.  Loaded at a
 // bank as the kernal loads a driver, with the trampolines given its
@@ -947,6 +953,7 @@ void TestAsmW65C816Seldom(void)
 	int64				iResult;
 	int64				iPointer;
 	int64				iTaken;
+	int64				iBounds;
 	int64				iValue;
 	uint32				uiAddress;
 	size				i;
@@ -966,6 +973,7 @@ void TestAsmW65C816Seldom(void)
 	AssertTrue(cLinker.GetSymbol("gPointer", &iPointer));
 	AssertTrue(cLinker.GetSymbol("Result", &iResult));
 	AssertTrue(cLinker.GetSymbol("gTaken", &iTaken));
+	AssertTrue(cLinker.GetSymbol("gBounds", &iBounds));
 	AssertFalse(cLinker.GetSymbol("RareOnly", &iValue));
 
 	//The module: Rare from 0, then RareOnly, then the rodata RarePointer and Table; in the map's seldom part.
@@ -998,6 +1006,8 @@ void TestAsmW65C816Seldom(void)
 	cMemory.Init(TEST_ASM_W65C816_RUN_MEMORY);
 	cMemory.Load(cLinker.GetOutput());
 	AssertInt((uint32)iRare, cMemory.GetLong((uint32)iPointer) & 0xFFFFFF);
+	AssertInt((uint32)iStart, cMemory.GetLong((uint32)iBounds));
+	AssertInt((uint32)iEnd, cMemory.GetLong((uint32)iBounds + 4));
 	for (i = 0; i < psSection->cBytes.NumElements(); i++)
 	{
 		cMemory.SetByte(TEST_ASM_W65C816_SELDOM_BASE + (uint32)i, psSection->cBytes.GetValue(i));

@@ -131,6 +131,9 @@ public:
 	void					SetTextAddress(uint32 uiTextAddress);
 	void					SetLate(uint32 uiStart, uint32 uiEnd);
 	void					AddLateEntry(const char* szName);
+	void					SetSeldom(void);
+	void					AddSeldomEntry(const char* szName);
+	void					AddSeldomForbidden(const char* szName);
 
 	bool					AddStartUp(void);
 	bool					AddSource(const char* szName, const char* szSource);

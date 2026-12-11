@@ -26,6 +26,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/XMLWriter.h"
 #include "BaseLib/MarkupTag.h"
 #include "Asm65Output.h"
+#include "Asm65Module.h"
 
 
 //Where the code linked at uiStart up to uiEnd goes in the image: at uiOffset.
@@ -60,6 +61,15 @@ typedef CArrayTemplate<SAsm65ImageRegion>	CArrayAsm65ImageRegions;
 //	<Late File="OS2.SYS" Start="0x70000" End="0x7F000">
 //		<Entry Name="_KernalLate"/>
 //	</Late>
+//
+//and seldom code (CAsm65Linker::SetSeldom): a module the program loads itself anywhere in main memory, from a file
+//of its own written beside the image (CAsm65Module::MakeSeldom), with what only its entries lead to.  A forbidden root
+//is one whose reach must not be seldom code (an interrupt handler).
+//
+//	<Seldom File="OS3.SYS">
+//		<Entry Name="_KernalCallProgram"/>
+//		<Forbidden Name="_KernalIrq"/>
+//	</Seldom>
 class CAsm65Image
 {
 protected:
@@ -77,6 +87,11 @@ protected:
 	CArrayChars					maszLateEntries;
 	uint8*						mpuiLate;
 	uint32						muiLateSize;
+	CChars						mszSeldomFile;		//Empty: no seldom code.
+	CArrayChars					maszSeldomEntries;
+	CArrayChars					maszSeldomForbidden;
+	CAsm65Module				mcSeldom;
+	bool						mbSeldomMade;
 
 public:
 	void				Init(void);
@@ -87,13 +102,18 @@ public:
 	void				SetText(uint32 uiText);
 	void				SetLate(const char* szFile, uint32 uiStart, uint32 uiEnd);
 	void				AddLateEntry(const char* szName);
+	void				SetSeldom(const char* szFile);
+	void				AddSeldomEntry(const char* szName);
+	void				AddSeldomForbidden(const char* szName);
 
 	void				SaveXML(CXMLWriter* pcWriter);
 	bool				LoadXML(CMarkupTag* pcTag);
 
 	bool				Make(CAsm65Output* pcOutput, CChars* pszErrors);
+	bool				MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool				Write(const char* szFilename);
 	void				LatePath(const char* szFilename, CChars* pszDest);
+	void				SeldomPath(const char* szFilename, CChars* pszDest);
 
 	const char*			GetFile(void) const;
 	uint32				GetSize(void) const;
@@ -112,9 +132,17 @@ public:
 	const char*			GetLateEntry(size uiIndex);
 	uint8*				GetLate(void) const;
 	uint32				GetLateSize(void) const;
+	bool				HasSeldom(void) const;
+	const char*			GetSeldomFile(void) const;
+	size				NumSeldomEntries(void) const;
+	const char*			GetSeldomEntry(size uiIndex);
+	size				NumSeldomForbidden(void) const;
+	const char*			GetSeldomForbidden(size uiIndex);
+	CAsm65Module*		GetSeldom(void);
 
 protected:
 	SAsm65ImageRegion*	FindRegion(uint32 uiStart, uint32 uiEnd);
+	void				BesidePath(const char* szFilename, const char* szFile, CChars* pszDest);
 };
 
 

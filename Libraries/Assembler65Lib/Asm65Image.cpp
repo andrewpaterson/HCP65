@@ -44,6 +44,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_IMAGE_LATE_END		"End"
 #define ASM65_IMAGE_ENTRY_TAG		"Entry"
 #define ASM65_IMAGE_ENTRY_NAME		"Name"
+#define ASM65_IMAGE_SELDOM_TAG		"Seldom"
+#define ASM65_IMAGE_SELDOM_FILE		"File"
+#define ASM65_IMAGE_FORBIDDEN_TAG	"Forbidden"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -76,6 +79,11 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 	maszLateEntries.Init();
 	mpuiLate = NULL;
 	muiLateSize = 0;
+	mszSeldomFile.Init();
+	maszSeldomEntries.Init();
+	maszSeldomForbidden.Init();
+	mcSeldom.Init();
+	mbSeldomMade = false;
 }
 
 
@@ -85,6 +93,10 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::Kill(void)
 {
+	mcSeldom.Kill();
+	maszSeldomForbidden.Kill();
+	maszSeldomEntries.Kill();
+	mszSeldomFile.Kill();
 	SafeFree(mpuiLate);
 	maszLateEntries.Kill();
 	mszLateFile.Kill();
@@ -148,6 +160,42 @@ void CAsm65Image::AddLateEntry(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The seldom code (CAsm65Linker::SetSeldom) is a module written to szFile
+// beside the image (MakeSeldom).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::SetSeldom(const char* szFile)
+{
+	mszSeldomFile.Set(szFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A function the program calls seldom code through
+// (CAsm65Linker::AddSeldomEntry).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::AddSeldomEntry(const char* szName)
+{
+	maszSeldomEntries.Add(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A root whose reach must not be seldom code
+// (CAsm65Linker::AddSeldomForbidden).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::AddSeldomForbidden(const char* szName)
+{
+	maszSeldomForbidden.Add(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
@@ -188,6 +236,24 @@ void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
 		}
 		pcWriter->End();
 	}
+	if (HasSeldom())
+	{
+		pcWriter->Begin(ASM65_IMAGE_SELDOM_TAG);
+		pcWriter->Attribute(ASM65_IMAGE_SELDOM_FILE, mszSeldomFile.Text());
+		for (i = 0; i < maszSeldomEntries.NumElements(); i++)
+		{
+			pcWriter->Begin(ASM65_IMAGE_ENTRY_TAG);
+			pcWriter->Attribute(ASM65_IMAGE_ENTRY_NAME, maszSeldomEntries.GetText(i));
+			pcWriter->End();
+		}
+		for (i = 0; i < maszSeldomForbidden.NumElements(); i++)
+		{
+			pcWriter->Begin(ASM65_IMAGE_FORBIDDEN_TAG);
+			pcWriter->Attribute(ASM65_IMAGE_ENTRY_NAME, maszSeldomForbidden.GetText(i));
+			pcWriter->End();
+		}
+		pcWriter->End();
+	}
 	pcWriter->End();
 }
 
@@ -196,9 +262,9 @@ void CAsm65Image::SaveXML(CXMLWriter* pcWriter)
 //
 // False if pcTag isn't an image with a file, a size and at least one
 // region, each region inside the image.  Fill (default $FF), Limit
-// (default none), Load (default zero), Text (default the linker's) and
-// Late (with a file, and its start below its end) may be left out.  Call
-// it on an image just Init'ed.
+// (default none), Load (default zero), Text (default the linker's), Late
+// (with a file, and its start below its end) and Seldom (with a file and
+// an entry) may be left out.  Call it on an image just Init'ed.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
@@ -210,6 +276,7 @@ bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
 	uint32			uiOffset;
 	CMarkupTag*		pcRegion;
 	CMarkupTag*		pcLate;
+	CMarkupTag*		pcSeldom;
 	CMarkupTag*		pcEntry;
 	char*			szName;
 	STagIterator	sIterator;
@@ -282,6 +349,39 @@ bool CAsm65Image::LoadXML(CMarkupTag* pcTag)
 			AddLateEntry(szName);
 		}
 	}
+
+	pcSeldom = pcTag->GetTag(ASM65_IMAGE_SELDOM_TAG, &sIterator);
+	if (pcSeldom)
+	{
+		szFile = pcSeldom->GetStringAttribute(ASM65_IMAGE_SELDOM_FILE);
+		if (!szFile || (szFile[0] == '\0'))
+		{
+			return false;
+		}
+		SetSeldom(szFile);
+		for (pcEntry = pcSeldom->GetTag(ASM65_IMAGE_ENTRY_TAG, &sIterator); pcEntry; pcEntry = pcSeldom->GetNextTag(&sIterator))
+		{
+			szName = pcEntry->GetStringAttribute(ASM65_IMAGE_ENTRY_NAME);
+			if (!szName || (szName[0] == '\0'))
+			{
+				return false;
+			}
+			AddSeldomEntry(szName);
+		}
+		for (pcEntry = pcSeldom->GetTag(ASM65_IMAGE_FORBIDDEN_TAG, &sIterator); pcEntry; pcEntry = pcSeldom->GetNextTag(&sIterator))
+		{
+			szName = pcEntry->GetStringAttribute(ASM65_IMAGE_ENTRY_NAME);
+			if (!szName || (szName[0] == '\0'))
+			{
+				return false;
+			}
+			AddSeldomForbidden(szName);
+		}
+		if (maszSeldomEntries.NumElements() == 0)
+		{
+			return false;
+		}
+	}
 	return masRegions.NumElements() != 0;
 }
 
@@ -324,6 +424,7 @@ bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
 	uint32				uiEnd;
 	char				szAddress[16];
 
+	mbSeldomMade = false;
 	SafeFree(mpuiImage);
 	mpuiImage = (uint8*)malloc(muiSize);
 	memset(mpuiImage, muiFill, muiSize);
@@ -372,6 +473,20 @@ bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The module of pcLinker's seldom code (CAsm65Module::MakeSeldom), for
+// Write to write beside the image.  Call it after Make, with the linker
+// whose output Make was given.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Image::MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors)
+{
+	mbSeldomMade = mcSeldom.MakeSeldom(pcLinker, pszErrors);
+	return mbSeldomMade;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool WriteImageFile(const char* szFilename, uint8* puiBytes, uint32 uiSize)
@@ -392,16 +507,18 @@ static bool WriteImageFile(const char* szFilename, uint8* puiBytes, uint32 uiSiz
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The image Made, to szFilename, and its late code to the late file
-// beside it (LatePath).
+// The image Made, to szFilename, its late code to the late file beside
+// it (LatePath) and its seldom code to the seldom file (SeldomPath).  An
+// image with seldom code that wasn't made (MakeSeldom) isn't written.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::Write(const char* szFilename)
 {
 	bool	bResult;
 	CChars	szLate;
+	CChars	szSeldom;
 
-	if (!mpuiImage)
+	if (!mpuiImage || (HasSeldom() && !mbSeldomMade))
 	{
 		return false;
 	}
@@ -411,6 +528,12 @@ bool CAsm65Image::Write(const char* szFilename)
 		LatePath(szFilename, &szLate);
 		bResult = WriteImageFile(szLate.Text(), mpuiLate, muiLateSize);
 		szLate.Kill();
+	}
+	if (bResult && HasSeldom())
+	{
+		SeldomPath(szFilename, &szSeldom);
+		bResult = mcSeldom.Write(szSeldom.Text());
+		szSeldom.Kill();
 	}
 	return bResult;
 }
@@ -423,6 +546,29 @@ bool CAsm65Image::Write(const char* szFilename)
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::LatePath(const char* szFilename, CChars* pszDest)
+{
+	BesidePath(szFilename, mszLateFile.Text(), pszDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seldom file's path, in the folder of the image's szFilename.  It
+// Inits pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::SeldomPath(const char* szFilename, CChars* pszDest)
+{
+	BesidePath(szFilename, mszSeldomFile.Text(), pszDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// szFile in the folder of the image's szFilename.  It Inits pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::BesidePath(const char* szFilename, const char* szFile, CChars* pszDest)
 {
 	const char*	szSlash;
 	const char*	szBack;
@@ -438,7 +584,7 @@ void CAsm65Image::LatePath(const char* szFilename, CChars* pszDest)
 	{
 		pszDest->Append(szFilename, (size)(szSlash - szFilename + 1));
 	}
-	pszDest->Append(mszLateFile.Text());
+	pszDest->Append(szFile);
 }
 
 
@@ -468,4 +614,11 @@ size CAsm65Image::NumLateEntries(void) const						{ return maszLateEntries.NumEl
 const char* CAsm65Image::GetLateEntry(size uiIndex)					{ return maszLateEntries.GetText(uiIndex); }
 uint8* CAsm65Image::GetLate(void) const								{ return mpuiLate; }
 uint32 CAsm65Image::GetLateSize(void) const							{ return muiLateSize; }
+bool CAsm65Image::HasSeldom(void) const							{ return !mszSeldomFile.Empty(); }
+const char* CAsm65Image::GetSeldomFile(void) const					{ return mszSeldomFile.Text(); }
+size CAsm65Image::NumSeldomEntries(void) const						{ return maszSeldomEntries.NumElements(); }
+const char* CAsm65Image::GetSeldomEntry(size uiIndex)				{ return maszSeldomEntries.GetText(uiIndex); }
+size CAsm65Image::NumSeldomForbidden(void) const					{ return maszSeldomForbidden.NumElements(); }
+const char* CAsm65Image::GetSeldomForbidden(size uiIndex)			{ return maszSeldomForbidden.GetText(uiIndex); }
+CAsm65Module* CAsm65Image::GetSeldom(void)							{ return &mcSeldom; }
 

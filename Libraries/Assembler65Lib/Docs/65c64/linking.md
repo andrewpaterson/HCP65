@@ -250,10 +250,15 @@ that isn't lazy or relocatable.  It goes with late code or without it.
 - [`CAsm65Module::MakeSeldom`] writes the module as an object with one section, `module`, and
   a relocation for each of its own places (a target section of 0, the place's offset as the
   addend), as a driver's module is written.  The loader applies them as a driver's.
+- A seldom entry's name covers its register entries too: `_KernalCallProgram` is also
+  `_KernalCallProgram.ax`, the entry the compiler's callers use when they pass arguments in
+  registers, and each has its own trampoline.
 - [`CAsm65Linker::AddSeldomForbidden`] names code that must never reach seldom code, such as an
   interrupt handler that runs while the module's memory may be shut off.  The linker follows
   everything it reaches, and the link fails if that includes seldom code, naming the sections
-  on the way.
+  on the way.  It follows sections, not functions: hand-written assembly whose section holds an
+  interrupt handler and the way into other code (a kernel call's dispatch, say) reaches all of
+  it.  Give each its own section, and keep (`keep`) a section that must stay early.
 - The map lists the seldom sections and symbols at their offsets in the module, and a seldom
   symbol with a trampoline at its trampoline.  The module's line table and debug records are
   [`CAsm65Linker::GetSeldomDebugInfo`]'s, at its offsets.
