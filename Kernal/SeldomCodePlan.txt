@@ -198,7 +198,7 @@ Claude's choices, not ruled on
 - The file's name, \OS\OS3.SYS.
 - rodata moves with seldom code (A3).
 - The trampolines and the forbidden roots (A2, A5) rather than a list kept by hand.
-- MPU0 places the satellites' copies (B2).
+- One copy of the module, MPU0's, which the satellites call (B2, QB1).
 - Socket names \SDn and \SDb.n, the system card without one, mounting on first use (E2, E4).
 
 Questions found while building
