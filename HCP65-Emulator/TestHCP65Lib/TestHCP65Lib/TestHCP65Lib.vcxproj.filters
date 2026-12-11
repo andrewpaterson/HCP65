@@ -64,6 +64,18 @@
     <ClCompile Include="TestHCP65KernalPS2.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65KernalWindow.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TestWinHCP65.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Colours.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Keys.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestHCP65KernalVideo.cpp">
       <Filter>Source</Filter>
     </ClCompile>

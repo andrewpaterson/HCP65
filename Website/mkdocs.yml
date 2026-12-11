@@ -91,6 +91,7 @@ nav:
           - Interrupts: hcp65/design/interrupts.md
           - The Emulator: hcp65/design/emulator.md
           - The Board Tester: hcp65/design/tester.md
+          - Windows: hcp65/design/windows.md
   - HCP65 C++ Compiler:
       - compiler/index.md
       - Building Programs: compiler/building.md
@@ -326,6 +327,9 @@ extra:
       site: ""
       branch: main
     - folder: HCP65/Libraries/CppCompiler65Lib/Docs
+      site: ""
+      branch: main
+    - folder: HCP65/Libraries/WinHCP65Lib/Docs
       site: ""
       branch: main
     - folder: HCP65/Libraries/Libc65/Docs

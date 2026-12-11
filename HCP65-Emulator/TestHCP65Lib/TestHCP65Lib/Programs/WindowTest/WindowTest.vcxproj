@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- wintest.exe, TestHCP65KernalWindow's program (TestHCP65KernalWindow.cpp), built by the test: it is never built by
+       Visual Studio, and only its units are listed, in link order. -->
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserStart.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserMathTables.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserPrograms.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserDevices.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserScreen.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserMouse.cpp" />
+    <ClCompile Include="WindowTest.cpp" />
+  </ItemGroup>
+</Project>

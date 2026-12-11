@@ -32,11 +32,12 @@ void HCP65KillProgramJobs(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The Visual Studio project of the common library szLibrary
-// (szCommon\szLibrary\szLibrary.vcxproj), linked as a library.
+// The Visual Studio project of the library szLibrary, linked as a
+// library: the common library's (szCommon\szLibrary\szLibrary.vcxproj),
+// or else, if there isn't one, the HCP65 library's (in pszHCP65).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool HCP65AddCommonLibrary(CCPP65Builder* pcBuilder, CChars* pszCommon, const char* szLibrary)
+static bool HCP65AddLibrary(CCPP65Builder* pcBuilder, CChars* pszCommon, CChars* pszHCP65, const char* szLibrary)
 {
 	CFileUtil	cFileUtil;
 	CChars		szPath;
@@ -46,6 +47,13 @@ static bool HCP65AddCommonLibrary(CCPP65Builder* pcBuilder, CChars* pszCommon, c
 	cFileUtil.AppendToPath(&szPath, szLibrary);
 	cFileUtil.AppendToPath(&szPath, szLibrary);
 	szPath.Append(".vcxproj");
+	if (!cFileUtil.Exists(szPath.Text()))
+	{
+		szPath.Set(*pszHCP65);
+		cFileUtil.AppendToPath(&szPath, szLibrary);
+		cFileUtil.AppendToPath(&szPath, szLibrary);
+		szPath.Append(".vcxproj");
+	}
 	bResult = pcBuilder->AddVisualStudioProject(szLibrary, szPath.Text(), true);
 	szPath.Kill();
 	return bResult;
@@ -103,10 +111,10 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 	pcBuilder->AddIncludeDirectory(szDirectory.Text(), true, false);
 
 	bResult = pcBuilder->AddVisualStudioProject(szName.Text(), szProject.Text(), false);
-	bResult &= HCP65AddCommonLibrary(pcBuilder, &szCommon, "BaseLib");
+	bResult &= HCP65AddLibrary(pcBuilder, &szCommon, &szDirectory, "BaseLib");
 	for (i = 0; aszLibraries && aszLibraries[i]; i++)
 	{
-		bResult &= HCP65AddCommonLibrary(pcBuilder, &szCommon, aszLibraries[i]);
+		bResult &= HCP65AddLibrary(pcBuilder, &szCommon, &szDirectory, aszLibraries[i]);
 	}
 	pcBuilder->AddLibc65(szLibc65.Text());
 

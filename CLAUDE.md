@@ -16,7 +16,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
 - `Libraries/`: Assembler65Lib (assembler and linker for the 65C64 and W65C816, implementing CommonLibraries'
   AssemblerLib's interfaces, and the processors' descriptions for the debug records), CppCompiler65Lib (the C++
   compiler's 65C64 and W65C816 back ends, targets and program builder; CommonLibraries' CppCompilerLib is the rest),
-  Libc65 (the C library and runtime), UserLib (program start-up and kernal calls), DebugLib, DeviceRomLib.
+  Libc65 (the C library and runtime), UserLib (program start-up and kernal calls), DebugLib, DeviceRomLib,
+  WinHCP65Lib (WindowLib's back end for the HCP65: windows on the Video Board, input from the PS2 Board).
 - `Tests/`: TestAssembler65Lib, TestLibc65, TestCppCompiler65Lib (the compiler's tests that compile and run 65 code),
   the Lib65 suites TestBaseLib65, TestStandardLib65, TestSupportLib65 and TestWindowLib65 (CommonLibraries'
   TestBaseLib's, TestStandardLib's, TestSupportLib's and TestWindowLib's tests compiled for the 65C64 and W65C816),
@@ -81,7 +82,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   -DCMAKE_BUILD_TYPE=Release`).
 - Design pages (how it is built and why, its decisions and what isn't done) are in the `hcp65/design` folders:
   `Kernal/Docs` (the kernal, interrupts), `HCP65-Emulator/HCP65Lib/Docs` (their index, the hardware),
-  `HCP65-Emulator/HCP65Emulator/Docs` (the emulator), `HCP65-Tester/HCP65Tester/Docs` (the board tester).
+  `HCP65-Emulator/HCP65Emulator/Docs` (the emulator), `HCP65-Tester/HCP65Tester/Docs` (the board tester),
+  `Libraries/WinHCP65Lib/Docs` (windows on the HCP65).
 - A design page's main classes name it in their headers, one line above the class, `//Design page: Docs/...`
   (`DocsPlan.txt` G1); a new design page adds it to its own.
 - Notes beside code: `Libraries/Assembler65Lib/Assembler65C64Syntax.txt`, `AssemblerW65C816Syntax.txt`,
@@ -101,7 +103,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   TestLibc65 and the Lib65 suites from their folders (`Tests/TestLibc65/TestLibc65`, as `ctest` does), else they
   can't find CommonLibraries' libraries and test projects.  TestHCP65Lib reads
   `Kicad/Computer`, the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy
-  needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|CoprocDebug|PS2|Mouse|Shell|Clock|Console|Blitter|LCD|Video|NoMainMemory|
+  needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|CoprocDebug|PS2|Mouse|Window|Shell|Clock|Console|Blitter|LCD|Video|NoMainMemory|
   Exceptions|Large|Print|Program|Multitask|Full|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
   `TEST_HCP65_TIMES` prints each one's time and how much of it was building, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).

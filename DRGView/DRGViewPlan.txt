@@ -1,5 +1,6 @@
-Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I, Part A (the screen, with A10) and Part B (the mouse) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part D: D-2 (WindowLib draws in palette indices), then D-1
+Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6 and D-1 (WinHCP65Lib: a window on the machine, tested) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part D: D-5's measurements of real windows (text, a menu), which decide D-2 (Q7), then D-4
+Waiting on the user: Q6 (the keyboard under the console), Q7 (D-2 after the measurements)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -251,6 +252,17 @@ Part D: WindowLib on the machine
 D-1 WinHCP65Lib (HCP65/Libraries): CNativeWindowFactory, CNativeWindow, CNativeCanvas, CNativeClipboard and
     CNativeInput over the kernal's screen calls and the PS/2 keyboard and mouse.  Its canvas draws boxes with the
     fill and copies with the boards (A6).  The clipboard is the program's own.
+    Built 2026-12-11, before D-2 and without it (Q7): a canvas is WindowLib's own image, so text, cels and blends
+    are drawn by the code that draws them everywhere, and what changed is converted to the Video Board's pixels as a
+    window presents (a theme colour to its window palette entry exactly, any other to direct colour).  Boxes and
+    opaque copies are rows copied by the Graphics Board.  The pointer is an image blitted over the picture.  The
+    keyboard's scan codes become Windows raw input's keys, so WinInputLib's descriptions and WindowLib's key map
+    are used as they are.  Its page is Libraries/WinHCP65Lib/Docs/hcp65/design/windows.md.  Tested: TestHCP65Lib's
+    TestWinHCP65 (colours and keys) and its kernal test Window, where wintest.exe shows a window of boxes on the
+    emulated machine and the test moves the mouse (the frame, the pointer, the exit).  Not yet on the machine: text
+    (a font and WinInputLib's XML on the card), a key typed into a component, a second window.  The program
+    builder finds an HCP65 library (HCP65AddProgram).  A card for a program linked with the math tables must carry
+    them (TestKernalPutTables): without them every multiply is wrong, which looks like writes through null.
 D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: canvases of a byte a pixel in the window
     palette for controls and text, direct colour for pictures and the 3D view.  How much of the image code that
     touches is not surveyed.
@@ -536,4 +548,17 @@ Q5  The emulator's window and the mouse (B1).  A PS/2 mouse says how far it move
     and sends its movement in the picture's pixels (nothing to learn, the two pointers stay together while the
     program moves its own one pixel a count, and drift when it doesn't), or a click on the screen captures the
     pointer until a key lets it go (as virtual machines do: exact, but the host's pointer is gone meanwhile).
-    Answered (the user, 2026-12-11): follow the pointer.  That is B2, not built.
+    Answered (the user, 2026-12-11): follow the pointer.  That is B2, built 2026-12-11.
+
+Q6  The keyboard under the console (D-1).  The kernal's console takes the PS2 Board's port 1 when it is first
+    used and keeps it, so a WindowLib program can't read the keys there (KERNAL_DEVICE_IN_USE) unless the console
+    is the UART's, as in the tests.  Either the console lends the keyboard to the program that has the picture and
+    takes it back with the picture (kernal bytes, and the kernal is nearly full), or the back end reads the
+    console's characters when it can't have the port (no key let go, so no held keys or chords beyond what a
+    terminal sends).  Open.
+
+Q7  D-2 after D-1.  D-1 is built over WindowLib's own canvases, converted at present, so D-2 (canvases of a byte a
+    pixel, WindowLib and SupportLib drawing palette entries) is now only a speed and memory question: it saves the
+    conversion and two or three bytes a pixel, and costs a second form of every drawer of text, cels and blends.
+    D-5's measurements of a real window say whether it is needed.  The window palette's text edge ramps (A8, Q3) are
+    used only if it is.  Open.

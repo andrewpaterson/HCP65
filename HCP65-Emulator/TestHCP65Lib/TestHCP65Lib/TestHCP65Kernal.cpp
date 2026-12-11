@@ -4774,6 +4774,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "CoprocDebug", TestHCP65KernalCoprocessorDebug },
 	{ "PS2", TestHCP65KernalPS2 },
 	{ "Mouse", TestHCP65KernalMouse },
+	{ "Window", TestHCP65KernalWindow },
 	{ "Shell", TestHCP65KernalShell },
 	{ "Clock", TestHCP65KernalClock },
 	{ "Console", TestHCP65KernalConsole },

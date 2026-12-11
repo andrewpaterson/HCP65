@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{61c5b7ad-4544-4540-9c19-ff770c30809d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{c0c9f100-6f4b-427f-983d-1e4dbf09221c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WinHCP65Canvas.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Clipboard.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Colours.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Input.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Keys.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Screen.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Window.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65WindowFactory.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WinHCP65Canvas.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Clipboard.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Colours.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Input.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Keys.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Screen.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Window.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65WindowFactory.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Docs\hcp65\design\windows.md">
+      <Filter>Docs</Filter>
+    </None>
+  </ItemGroup>
+</Project>

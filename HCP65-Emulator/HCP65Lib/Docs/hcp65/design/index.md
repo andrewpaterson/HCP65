@@ -11,6 +11,7 @@ what the HCP65 does; these pages link to them rather than repeat them.
 | [Interrupts](interrupts.md) | How the boards' interrupts reach their drivers: entry and exit, the dispatch, waiting, and keeping off main memory during a DMA. |
 | [The Emulator](emulator.md) | The HCP65Emulator program: its window and threads, sound, the reference build, the debugger's end, and TestHCP65Lib. |
 | [The Board Tester](tester.md) | HCP65Tester, which tests the real boards through a Pico based tester over a serial port. |
+| [Windows](windows.md) | WinHCP65Lib, WindowLib's back end for the HCP65: windows on the Video Board, keys and the pointer from the PS2 Board. |
 
 Elsewhere:
 

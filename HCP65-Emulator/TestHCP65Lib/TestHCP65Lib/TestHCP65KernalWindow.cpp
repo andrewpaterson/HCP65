@@ -1,0 +1,240 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "HCP65Lib/HCP65SDCard.h"
+#include "HCP65Lib/HCP65PS2.h"
+#include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65PS2Mouse.h"
+#include "HCP65Lib/HCP65Video.h"
+#include "HCP65Lib/HCP65Graphics.h"
+#include "TestLib/Assert.h"
+#include "HCP65ExeBuilder.h"
+#include "TestHCP65Kernal.h"
+
+
+#define TEST_WINDOW_WIDTH			320
+#define TEST_WINDOW_HEIGHT			240
+#define TEST_WINDOW_RUN_CYCLES		2000000
+#define TEST_WINDOW_MAX_RUNS		4000
+#define TEST_WINDOW_PANEL			5		//The window palette's entries (HCP65VideoBoard.h's VIDEO_WINDOW_COLOUR) for
+#define TEST_WINDOW_BRIGHT_TEXT		3		//WindowLib's TC_Panel, TC_BrightText, TC_Editor and TC_Accent.
+#define TEST_WINDOW_EDITOR			6
+#define TEST_WINDOW_ACCENT			10
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The colour the Video Board shows for palette 0's entry uiEntry, as a
+// frame's pixel has it.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalWindowEntry(CHCP65VideoBoard* pcVideo, uint32 uiEntry)
+{
+	return 0xFF000000 | ((uint32)pcVideo->Read(HCP65_VIDEO_RED + uiEntry) << 16) | ((uint32)pcVideo->Read(HCP65_VIDEO_GREEN + uiEntry) << 8) |
+		(uint32)pcVideo->Read(HCP65_VIDEO_BLUE + uiEntry);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pixel at (x, y) of the 320 by 240 picture in a 640 by 480 frame.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalWindowPixel(uint32* puiFrame, int x, int y)
+{
+	return puiFrame[(2 * y) * 640 + 2 * x];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// TEST_HCP65_WINDOW_FRAME names a file the window's 640 by 480 frame is
+// written to as it is first shown, four bytes a pixel (blue, green, red,
+// 255), to look at.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowWriteFrame(uint32* puiFrame)
+{
+	const char*	szFile;
+	FILE*		pFile;
+
+	szFile = getenv("TEST_HCP65_WINDOW_FRAME");
+	if (szFile && (szFile[0] != '\0'))
+	{
+		pFile = fopen(szFile, "wb");
+		if (pFile)
+		{
+			fwrite(puiFrame, sizeof(uint32), 640 * 480, pFile);
+			fclose(pFile);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// WindowLib on the HCP65 (DRGViewPlan.txt Part D): wintest.exe (Programs/
+// WindowTest) shows a WindowLib window through WinHCP65Lib on the Window
+// machine, whose PS2 Board has the test's keyboard and mouse.  The picture
+// is the window's: the theme's colours as the window palette's entries,
+// another colour in direct colour, the pointer in the middle.  The test
+// moves the mouse; the pointer follows, what it covered is drawn again,
+// and the program, which waits for the pointer to pass its line, exits.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalWindow(STestKernal* psKernal)
+{
+	static const char*		aszLibraries[] = { "StandardLib", "SupportLib", "InputLib", "WindowLib", "WinHCP65Lib", NULL };
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65VideoBoard*		pcVideo;
+	CHCP65GraphicsBoard*	pcGraphics;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	uint8*					puiRAM;
+	uint32*					puiFrame;
+	uint32					uiStatus;
+	uint32					uiWidth;
+	uint32					uiHeight;
+	uint32					uiPanel;
+	uint32					uiAccent;
+	uint32					uiBright;
+	uint32					uiEdge;
+	uint32					uiPixel;
+	uint64					uiShownCycles;
+	int						iStep;
+	int						i;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_WINDOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_HCP65_WINDOW_PROGRAM, aszLibraries, TEST_HCP65_WINDOW_HEAP, true) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER) ||
+		!TestKernalPutTables(TEST_HCP65_WINDOW_CARD_IMAGE))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, 0, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_SD, HCP65_SD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_VIDEO, HCP65_VIDEO_BOARD_NAME);
+	pcGraphics = (CHCP65GraphicsBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_GRAPHICS, HCP65_GRAPHICS_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_PS2, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	iStep = 0;
+	uiShownCycles = 0;
+	uiPanel = 0;
+	uiAccent = 0;
+	uiBright = 0;
+	uiEdge = 0;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_WINDOW_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+
+		uiWidth = 0;
+		uiHeight = 0;
+		if ((iStep < 2) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
+			uiAccent = TestKernalWindowEntry(pcVideo, TEST_WINDOW_ACCENT);
+			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
+			uiEdge = TestKernalWindowEntry(pcVideo, TEST_WINDOW_EDITOR);
+			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 5, 5) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
+			{
+				//The window: its panel, the accent box (20, 20 to 119, 79), the orange box (200, 30 to 259, 59), which
+				//is direct colour's nearest under 255, 128, 0, and the outline (20, 150 to 299, 219).
+				uiShownCycles = cHCP65.NumCycles();
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 319, 239));
+				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 20, 20));
+				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 119, 79));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 120, 80));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 19, 19));
+				uiPixel = TestKernalWindowPixel(puiFrame, 230, 45);
+				AssertInt(0xFF, (int)((uiPixel >> 16) & 0xFF));
+				AssertInt(0x84, (int)((uiPixel >> 8) & 0xFF));
+				AssertInt(0x00, (int)(uiPixel & 0xFF));
+				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 20, 150));
+				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 299, 219));
+				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 150, 150));
+				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 20, 200));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 21, 151));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 298, 218));
+
+				//The pointer, an arrow with its tip in the middle of the screen: its edge, its inside, and the window
+				//beside it.
+				AssertInt((int)uiEdge, (int)TestKernalWindowPixel(puiFrame, 160, 120));
+				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 161, 122));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 162, 120));
+
+				TestKernalWindowWriteFrame(puiFrame);
+
+				//The pointer goes 70 right and 60 down, to inside the outline.  The window draws nothing for it.
+				cMouse.Move(70, 60);
+				iStep = 1;
+			}
+			else if ((iStep == 1) && (TestKernalWindowPixel(puiFrame, 231, 183) == uiBright))
+			{
+				//The pointer is at (230, 180), and where it was is the panel again.
+				AssertInt((int)uiEdge, (int)TestKernalWindowPixel(puiFrame, 230, 180));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 160, 120));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 161, 122));
+
+				//Past the program's line: it ends.
+				cMouse.Move(60, 0);
+				iStep = 2;
+			}
+		}
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("window run %d: state %d, exit %d, step %d, frame %ux%u, pixel %08X\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, uiWidth, uiHeight,
+				(uiWidth == 640) ? TestKernalWindowPixel(puiFrame, 5, 5) : 0);
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(2, iStep);
+
+	//The boxes and the picture were the Graphics Board's work.
+	AssertTrue(pcGraphics->NumBytesCopied() > 100000);
+	if (getenv("TEST_HCP65_TIMES"))
+	{
+		printf("Window: shown after %llu cycles, ended after %llu; the Graphics Board copied %llu bytes\n", (unsigned long long)uiShownCycles,
+			(unsigned long long)cHCP65.NumCycles(), (unsigned long long)pcGraphics->NumBytesCopied());
+	}
+
+	free(puiFrame);
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
