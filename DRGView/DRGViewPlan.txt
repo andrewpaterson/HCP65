@@ -1,5 +1,6 @@
-Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I and Part A (the screen, with A10) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part B, the mouse
+Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I, Part A (the screen, with A10) and Part B (the mouse) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part D (WindowLib on the machine), when the user says to build it; E stands alone
+Waiting on the user: Q5 (how the emulator's window drives the mouse)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -180,6 +181,20 @@ Part B: the mouse
 
 B1  Find how far the PS/2 Board's driver and the emulator have a mouse (the header says a port is a keyboard or a
     mouse; nothing else was checked), and build what is missing, with a kernal test.
+
+Built 2026-12-11:
+
+  The driver had all a mouse needs: a port is the bytes its device sends and takes.  Missing, and built:
+  - HCP65Lib's CHCP65PS2Mouse, a mouse for a port as CHCP65PS2Keyboard is a keyboard: three buttons and a wheel
+    (the IntelliMouse's, asked for with the sample rates 200, 100 and 80), packets of up to 255 each way no more
+    often than its sample rate, and a mouse's commands.  TestHCP65PS2Mouse checks it in a port.
+  - UserLib's PS2MouseStart and PS2MouseRead (HCP65PS2Board.h, UserMouse.cpp): reset, wheel and enable; then the
+    packets that have arrived added up, down the screen positive, with the buttons that went down and up.
+  - TestHCP65Lib's Mouse group: ps2test.exe with a mouse in port 2 (72 asserts; PS2 80).
+  Not built: the emulator's window doesn't drive a mouse (Q5), so a program on the emulator app sees a mouse only
+  in tests.  The pointer itself (where it is, its picture, its speed) is WindowLib's on the machine, Part D.
+  A real mouse has not been tried: the PS2 Board's schematic has faults the emulator's board doesn't
+  (HCP65PS2.h), as for the keyboard.
 
 
 Part C: fixes the compile found
@@ -506,3 +521,9 @@ Q4  Plain copies on the viewer's machine.  It has a Graphics Board and no Blitte
     gains a Blitter Board, or KernalMainCopy learns the Graphics Board's plain offsets (kernal bytes, of which 1,559
     are left).  Answered (the user, 2026-12-11): the kernal's
     copy learns the Graphics Board; no Blitter Board is added.  That is A10, not built.
+Q5  The emulator's window and the mouse (B1).  A PS/2 mouse says how far it moved, so the HCP65 keeps its own
+    pointer, which needn't be where the host's is.  Either the window follows the host's pointer over the screen
+    and sends its movement in the picture's pixels (nothing to learn, the two pointers stay together while the
+    program moves its own one pixel a count, and drift when it doesn't), or a click on the screen captures the
+    pointer until a key lets it go (as virtual machines do: exact, but the host's pointer is gone meanwhile).
+    I lean to following the pointer.  Not built until answered.

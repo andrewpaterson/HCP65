@@ -91,7 +91,7 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | Sound Board | [`CHCP65Audio`] | [Below](#the-sound-board). |
 | UART Board | [`CHCP65UARTBoard`], [`CHCP65UART`] | Two TL16C550Ds on their own 1.8432MHz oscillators; the far end is the host, or a [`CHCP65Terminal`]. |
 | VIA Board | [`CHCP65VIABoard`], [`CHCP65VIA`] | Up to eight W65C22S, two per optional breakout; PHI2 is half the CPU clock (VIA Control's clock holds aren't emulated). |
-| PS2 Board | [`CHCP65PS2Board`], [`CHCP65PS2Port`] | Two ports, the line protocol in microseconds; [`CHCP65PS2Keyboard`] is an MF2 keyboard on scan code set 2. |
+| PS2 Board | [`CHCP65PS2Board`], [`CHCP65PS2Port`] | Two ports, the line protocol in microseconds; [`CHCP65PS2Keyboard`] is an MF2 keyboard on scan code set 2, [`CHCP65PS2Mouse`] a mouse of three buttons and a wheel. |
 | LCD and SNES Board | [`CHCP65LCDBoard`], [`CHCP65LCDController`] | A KS0066 16 by 2 display with its execution times, and two SNES controller latches. |
 | Video Board | [`CHCP65VideoBoard`] | Works a line at a time; its memory windows are private. |
 | Blitter Board | [`CHCP65BlitterBoard`] | Copies in main memory as the bus master, 2 processor cycles a byte. |

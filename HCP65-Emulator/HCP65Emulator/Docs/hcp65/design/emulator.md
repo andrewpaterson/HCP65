@@ -177,7 +177,7 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Audio | The sound board, on its own and played by a program. |
 | TestHCP65UART | The TL16C550D on its own, the UART Board, and the terminal and printer at a UART's far end. |
 | TestHCP65VIA | The W65C22S on its own, the VIA Board, its interrupt and its breakouts. |
-| TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, the PS2 Board and its interrupt. |
+| TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, a mouse in one, the PS2 Board and its interrupt. |
 | TestHCP65Video | The Video Board. |
 | TestHCP65Blitter | The Blitter Board. |
 | TestHCP65Graphics | The Graphics Board. |
@@ -185,7 +185,7 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Shell, Console,
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Shell, Console,
 Blitter, LCD, Video, NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask, Full, Files, LowBanks, LowBoards,
 LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
 against the ones the program makes); `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.  What they write to `Output` is
@@ -234,7 +234,8 @@ calls.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
-  display and controllers are wired to the window.  Port 2 of the PS2 Board has nothing plugged in (no mouse).
+  display and controllers are wired to the window.  Port 2 of the PS2 Board has nothing plugged in: HCP65Lib has a mouse
+  ([`CHCP65PS2Mouse`], which the tests plug in), but the window's pointer isn't wired to one yet.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL
   port, so what the kernal's console sends there (`console uart` in `STARTUP.TXT`, or a machine with no Video Board)

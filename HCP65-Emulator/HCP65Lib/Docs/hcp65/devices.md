@@ -236,6 +236,23 @@ A program uses a board through its driver with the device calls (`HCP65User.h`):
 
 They are one kernel call (COP 12) with a block of arguments.
 
+### A mouse
+
+A PS/2 mouse goes in either port of the PS2 Board; the console's keyboard is in port 1, so a mouse
+is usually in port 2.  A port is the bytes its device sends, so the driver needs nothing for a
+mouse.  UserLib reads one (`HCP65PS2Board.h`, `UserMouse.cpp`):
+
+- [`PS2MouseStart`] takes an open port.  It resets what is plugged in, asks for the wheel and
+  enables it.  It is [`KERNAL_DEVICE_FAILED`] if what answers isn't a mouse.
+- [`PS2MouseRead`] takes the packets that have arrived, without waiting, and adds them up
+  ([`SPS2MouseMove`]): how far the mouse moved, across and down the screen; the wheel's turns; the
+  buttons as they are; and the buttons that went down or up since the last read.
+- [`KernalDeviceWait`] on the port waits for a packet's bytes.
+
+A mouse says how far it moved, not where the pointer is: the program keeps the pointer.  A packet
+says up to 255 each way, and a mouse sends up to 100 a second.  A byte that can't start a packet is
+skipped, so the packets are found again after bytes are lost.
+
 ### The LCD and SNES Board
 
 The board has a 16 by 2 character display and two SNES controller ports.  Its driver, `LCD.DRV`,
