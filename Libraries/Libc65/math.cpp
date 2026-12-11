@@ -1566,7 +1566,7 @@ long double fminl(long double x, long double y) noexcept		{ return fmin(x, y); }
 long double fmaxl(long double x, long double y) noexcept		{ return fmax(x, y); }
 
 
-#ifdef __65C64__
+#if defined(__65C64__) || defined(__W65C816__)
 //A host's math.h has its own (C99 macros or C++ overloads).  A NaN is not equal to itself.
 bool isnan(double x) noexcept		{ return x != x; }
 bool isnan(float x) noexcept			{ return x != x; }
@@ -1574,5 +1574,5 @@ bool isinf(double x) noexcept		{ return IsNaNOrInfinity(x) && (x == x); }
 bool isinf(float x) noexcept			{ return isinf((double)x); }
 bool isfinite(double x) noexcept		{ return !IsNaNOrInfinity(x); }
 bool isfinite(float x) noexcept		{ return isfinite((double)x); }
-#endif // __65C64__
+#endif // __65C64__ || __W65C816__
 

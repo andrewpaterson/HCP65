@@ -1235,6 +1235,66 @@ void TestLibc65SoftFloatMathMinMax(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// isnan, isinf and isfinite, of a float and of a double: of zeros, the
+// smallest and largest numbers, the infinities and NaNs, as the host's.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65SoftFloatMathClassify(void)
+{
+	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x80000001, 0x3F800000, 0xC2F6E979, 0x7F7FFFFF, 0xFF7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000, 0xFFC00001, 0x7F800001 };
+	STestLibc65Run		sRun;
+	CChars				szSource;
+	char				szNumber[32];
+	size				i;
+	size				uiCount;
+	size				uiResult;
+	float				fX;
+	int					iExpected;
+
+	uiCount = sizeof(auiFloats) / sizeof(uint32);
+	szSource.Init();
+	szSource.Append("#include <math.h>\n#include <stdint.h>\nstatic const uint32_t gauiFloats[] = {");
+	for (i = 0; i < uiCount; i++)
+	{
+		sprintf(szNumber, "%s0x%08XUL", (i == 0) ? " " : ", ", auiFloats[i]);
+		szSource.Append(szNumber);
+	}
+	szSource.Append(" };\n"
+		"union UFloat { uint32_t ui; float f; };\n"
+		"int main(void)\n"
+		"{\n"
+		"	uint32_t*	p = (uint32_t*)0x100000;\n"
+		"	UFloat		uX;\n"
+		"	double		d;\n"
+		"	unsigned	i;\n"
+		"	for (i = 0; i < sizeof(gauiFloats) / sizeof(gauiFloats[0]); i++)\n"
+		"	{\n"
+		"		uX.ui = gauiFloats[i];\n"
+		"		d = (double)uX.f;\n"
+		"		*p++ = (isnan(uX.f) ? 1 : 0) | (isinf(uX.f) ? 2 : 0) | (isfinite(uX.f) ? 4 : 0);\n"
+		"		*p++ = (isnan(d) ? 1 : 0) | (isinf(d) ? 2 : 0) | (isfinite(d) ? 4 : 0);\n"
+		"	}\n"
+		"	return 0;\n"
+		"}\n");
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "", szSource.Text()));
+	szSource.Kill();
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	uiResult = 0;
+	for (i = 0; i < uiCount; i++)
+	{
+		memcpy(&fX, &auiFloats[i], 4);
+		iExpected = (isnan(fX) ? 1 : 0) | (isinf(fX) ? 2 : 0) | (isfinite(fX) ? 4 : 0);
+		AssertInt(iExpected, TestLibc65Result(&sRun, uiResult++));
+		AssertInt(iExpected, TestLibc65Result(&sRun, uiResult++));
+	}
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloat(void)
@@ -1248,6 +1308,7 @@ void TestLibc65SoftFloat(void)
 	TestLibc65SoftFloatMath();
 	TestLibc65SoftFloatMathFloatForms();
 	TestLibc65SoftFloatMathMinMax();
+	TestLibc65SoftFloatMathClassify();
 
 	TestStatistics();
 }

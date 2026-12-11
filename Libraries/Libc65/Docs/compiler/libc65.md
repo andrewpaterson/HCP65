@@ -281,7 +281,7 @@ nothing is pushed or removed.
 
 ## The maths library
 
-<!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms TestLibc65SoftFloatMathMinMax -->
+<!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms TestLibc65SoftFloatMathMinMax TestLibc65SoftFloatMathClassify -->
 
 `math.h` has [`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`fmod`], [`ldexp`], [`frexp`] and [`modf`]
 (exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and [`atan2`],
@@ -305,6 +305,9 @@ forms.
 [`fmin`] and [`fmax`], with their `f` and `l` forms, give the lesser and the greater of two numbers: the other
 argument when one is a NaN, and of the two zeros the negative one is the lesser
 (`#!case TestLibc65SoftFloatMathMinMax`).
+
+[`isnan`], [`isinf`] and [`isfinite`] take a `float` or a `double` on both processors
+(`#!case TestLibc65SoftFloatMathClassify`).
 
 ## Reentrancy
 
