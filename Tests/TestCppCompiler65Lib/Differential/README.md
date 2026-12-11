@@ -16,6 +16,7 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
 | `findings.py` | Source | From triaged failures to `DifferentialFindings.txt`'s entries and `Differential.txt`'s cases. |
 | `known.txt` | Source | Refusals the compiler's pages already list as not supported, which triage counts against their item. |
 | `patterns.txt` | Source | Refusals already a finding, by their first error, written by `findings.py mark -pattern`. |
+| `avr_stdout.h` | Source | The AVR's output (UART0, which simavr prints) and end, given to avr-gcc by `-include`, so a program cvise has stripped of `platform_generic.h`'s AVR branches still prints its checksum on simavr. |
 | `int16_limits.h` | Source | `<limits.h>` with a 16 bit int's limits, for `triage.py`'s and `reduce.py`'s native build that Csmith's `safe_math.h` takes the W65C816's branches in. |
 | `platform_generic.h` | Source | Ours, in place of Csmith's: prints the checksum the same way under g++, avr-gcc and Libc65. |
 
@@ -25,7 +26,8 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
   (`csmith.h`, `random_inc.h`, `safe_math.h`) aren't in the repository: each run copies them from
   `/usr/include/csmith` and changes `char* vname` to `const char*` (a string literal isn't a `char*` in C++11).
 - `gcc` and `g++` with `-m32` (`gcc-multilib`, `g++-multilib`).
-- For `reduce.py`: `cvise` (2.10.0), `clang-18`, and the 32 bit sanitizers' runtimes (`lib32ubsan1`, `lib32asan8`).
+- For `reduce.py`: `cvise` (2.10.0), `clang-18`, the 32 bit sanitizers' runtimes (`lib32ubsan1`, `lib32asan8`), and
+  `gcc-avr`, `avr-libc` and `simavr` (for a W65C816 difference).
 - For `triage.py`: `clang-18` and the sanitizers as above, and `gcc-avr`, `avr-libc` and `simavr` (an int of 16 bits
   to compare the W65C816 with).
 - A TestCppCompiler65Lib binary, Release x64, built in a private build folder from the commit to be tested.
@@ -87,9 +89,12 @@ repositories.  In order:
 3. `difftest.py` runs for `-hours`, from the seed after the last night's (`~/CodaphelaDiff/night/next_seed`; 10001
    the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.
 4. `triage.py` on every kept failure, side by side.  Then each group of the compiler's failures (pile d) that is new,
-   which no failure of any run is marked with a finding for (`findings.py mark`), no pattern of `patterns.txt` matches
-   and `known.txt` doesn't list, has
-   its first failure reduced by `reduce.py` (an hour at most each, `-reduce-hours` in all) and triaged again.
+   which no failure of any run is marked with an open finding for (`findings.py mark`), no open finding's pattern of
+   `patterns.txt` matches and `known.txt` doesn't list, has its first failure reduced by `reduce.py` (an hour at most
+   each, `-reduce-hours` in all) and triaged again.  A fixed finding's mark or pattern explains only a failure of a
+   build without the fix: with the fix it is failing again, or a new fault with the same signature (wrong code's is
+   little more than "differs"), so it is reduced too, and the report says whose signature it has
+   (DifferentialTestingPlan.txt question 20).
 5. The morning's report, `night.txt` in the run's folder, also printed: the commit, what each phase took, the run's
    `report.txt`, the failures by pile, the fixed findings failing again (below), the new groups and how far each was
    reduced, the failures each pattern of
@@ -133,12 +138,16 @@ only if it fails the same way on that target:
 - any other failure: it is valid as above; gcc at `-O0` and `-O2` and clang build it without the warnings that hide
   undefined behaviour (uninitialised, unsequenced, bounds, shifts, division by zero, falling off a function, printf's
   arguments) and run it to the same checksum; this compiler does the same as it did (for `differs`, prints another
-  checksum); and built with UBSan and ASan it runs clean.  Reducers make undefined behaviour from defined programs, so
+  checksum); on the W65C816, built natively with a 16 bit `INT_MAX` it prints the same checksum, and for `differs` the
+  AVR doesn't print the W65C816's while the program fits the AVR (its output `avr_stdout.h`'s: a reduction otherwise
+  drifts to a difference of the width, a `uint16_t` compared with a signed value, question 19); and built with UBSan
+  and ASan it runs clean.  Reducers make undefined behaviour from defined programs, so
   every test asks all of these.
 
 Options: `-jobs` (12, cvise's `--n`), `-hours` (1: then the smallest program so far is kept), `-steps` (20 million),
 `-root` and `-runtime` (the run's `runtime/csmith`).  It leaves `reduced.c` or `reduced.cpp` and `reduce.json` (the
-target, the kind, sizes before and after, the time, and cvise's last lines) in the failure's folder, and deletes its
+target, the kind, sizes before and after, the time, cvise's last lines, and for a W65C816 difference the AVR's view of
+the result) in the failure's folder, and deletes its
 work folder.  If the program as it is fails the test, nothing is reduced and `reduce.json` says which check failed.
 
 ## Triage
@@ -154,7 +163,7 @@ The rest go in the first pile that fits:
 
 | Pile | Is | How it is told |
 | --- | --- | --- |
-| a | Not the compiler's: undefined or implementation-defined behaviour Csmith let through. | gcc's UBSan or ASan stops the program; or only the W65C816 differs and the AVR (avr-gcc, an int of 16 bits, on simavr) prints the W65C816's checksum, the program as it was kept; or the program built natively with a 16 bit int's limits (`int16_limits.h`: Csmith's `safe_math.h` picks its branches by `INT_MAX`) prints the W65C816's checksum; or the W65C816 refuses it and so does avr-gcc. |
+| a | Not the compiler's: undefined or implementation-defined behaviour Csmith let through. | gcc's UBSan or ASan stops the program; or only the W65C816 differs and the AVR (avr-gcc, an int of 16 bits, on simavr) prints the W65C816's checksum, for the program as it is (through `avr_stdout.h`) or as it was kept, built at `-Os` (at `-O0` a program of a few hundred lines overflows the AVR's stack); or the program built natively with a 16 bit int's limits (`int16_limits.h`: Csmith's `safe_math.h` picks its branches by `INT_MAX`) prints the W65C816's checksum; or only the W65C816 hangs and the program built so doesn't finish in 10 s either; or the W65C816 refuses it and so does avr-gcc. |
 | b | Not the compiler's: g++'s or clang's, or behaviour the sanitizers can't see (the order of a call's arguments). | gcc and clang at `-O0` and `-O2` don't print one checksum. |
 | c | Doesn't fit the target. | Refused as too big ("Code is bigger than a bank", "Sections end past the limit", "The frame is too big"; asked before a, as avr-gcc's own limits would make it a), or `unfinished` and ending as g++ does with ten times the steps. |
 | d | The compiler's. | The rest.  Each of the runner's four switches below is tried alone and then all together, and those that cure it are named: the pass at fault.  A refusal whose first error `known.txt` lists is marked known, with the item it names. |
@@ -176,11 +185,14 @@ python3 Tests/TestCppCompiler65Lib/Differential/findings.py case <failure> -name
 
 - `list`: every kept failure (in the folders named, or that hold them; `~/CodaphelaDiff/runs/*/failures` if none),
   the compiler's (pile d) and those not yet triaged first, grouped by target, outcome, pile and first error (or the
-  switches that cure it), worst first: crashes, wrong code, valid code refused, hangs.  A group is "finding N" if one
-  of its failures is marked so, else "new".  Then piles a to c, and the failures that have gone.
+  switches that cure it), worst first: crashes, wrong code, valid code refused, hangs.  A group is "finding N" if a
+  failure of any run with its signature is marked so (or matches N's pattern), "new, or finding N failing again" if N
+  is fixed and the group's build has the fix, else "new".  Then piles a to c, and the failures that have gone.
 - A fixed finding is one whose entry in `DifferentialFindings.txt` has a "Since:" line (the last, unless a "Still
-  open" line follows it).  A failure counted against it that still fails with a build that has that commit (triage's
-  build, else the run's; `git merge-base --is-ancestor`) is "FIXED in <commit> but failing again", in `list`'s group
+  open" line follows it); its commit is HCP65's if the line says "Since: <id> in HCP65", else CommonLibraries'.  A
+  failure counted against it that still fails with a build that has that commit (triage's build, else the run's, in
+  that repository; `git merge-base --is-ancestor`) is "FIXED in <commit>; failing again" (or, counted only by its
+  signature or pattern, "failing again, or a new fault with its signature"), in `list`'s group
   and row and in the night's report; one whose build git doesn't know (a commit rewritten by a rebase) is "git can't
   tell".  A failure from a build older than the fix is just the finding's.
 - `mark`: the failure is finding N's (`finding.json` in its folder), so `list` names it, and others like it.  One

@@ -9,10 +9,12 @@
 #    ~/CodaphelaDiff/night/<run>/src: uncommitted work in the checkouts is not tested and is never touched.
 # 3. Builds the snapshot's TestCppCompiler65Lib, Release x64, in ~/CodaphelaDiff/night/<run>/build.
 # 4. difftest.py for -hours, from the seed after the last night's (~/CodaphelaDiff/night/next_seed).
-# 5. triage.py on every kept failure; then, for each group of the compiler's failures (pile d) no finding is marked
-#    with (or by a pattern of patterns.txt) and known.txt doesn't list, reduce.py on its first failure and triage.py again, for at most -reduce-hours.
-#    A failure counted against a fixed finding (its "Since:" line) by a build that has the fix is reported as failing
-#    again, before the new groups.
+# 5. triage.py on every kept failure; then, for each group of the compiler's failures (pile d) that no open finding
+#    is marked with (or by a pattern of patterns.txt) and known.txt doesn't list, reduce.py on its first failure and
+#    triage.py again, for at most -reduce-hours.  A fixed finding's mark (its "Since:" line) explains a failure only
+#    of a build without the fix: one of a build with it is failing again, or a new fault with the same signature
+#    (a wrong code signature is little more than "differs"), so it is reduced too (DifferentialTestingPlan.txt
+#    question 20).  Failures counted against a fixed finding by a build that has the fix are reported first.
 # 6. The morning's report, night.txt in the run's folder (~/CodaphelaDiff/runs/<run>), also printed.
 # 7. Deletes the snapshot and its build (unless -keep).
 import argparse, datetime, json, os, shutil, subprocess, sys, time
@@ -121,16 +123,17 @@ class CNight:
 					os.remove(szPart)
 
 	def NewGroups(self):
-		#Tonight's groups of the compiler's failures that are new: no failure of any run is marked with a finding of
-		#their signature, no pattern of patterns.txt matches it, and known.txt doesn't list their refusal.  A fault on both targets is one group, keyed by
-		#findings.Signature without its target; each group has its targets and its failures, the first to reduce.
-		aAll, dMarked = findings.Rows([])
-		aRows, dUnused = findings.Rows([self.szFailures])
+		#Tonight's groups of the compiler's failures that are new (findings.Rows' 'new'): no failure of any run marked
+		#with an open finding has their signature, no pattern of an open finding's matches it, a fixed finding's only
+		#if the build hasn't the fix, and known.txt doesn't list their refusal.  A fault on both targets is one group,
+		#keyed by findings.Signature without its target; each group has its targets, its failures, the first to
+		#reduce, and the fixed finding whose signature it has, if any.
+		aRows, dMarked = findings.Rows([self.szFailures])
 		dGroups = {}
 		for r in aRows:
-			if r['d'].get('pile') != 'd' or r['sig'] in dMarked or r['d'].get('known'):
+			if not r['new']:
 				continue
-			dGroup = dGroups.setdefault(r['sig'][1:], {'targets': [], 'failures': []})
+			dGroup = dGroups.setdefault(r['sig'][1:], {'targets': [], 'failures': [], 'fixed': r['counted']})
 			if r['target'] not in dGroup['targets']:
 				dGroup['targets'].append(r['target'])
 			if r['failure'] not in dGroup['failures']:
@@ -272,7 +275,7 @@ class CNight:
 			L.append('  finding %d, %s: %s' % (iFinding, findings.AgainText(aR[0], dFixes), ', '.join(aszFailures[:5]) + (', ...' if len(aszFailures) > 5 else '')))
 			for szWhat in sorted(set('%s %s: %s' % (r['target'], r['d'].get('kind'), r['d'].get('first_error') or ','.join(r['d'].get('cured_by', [])) or r['d'].get('why', '')) for r in aR))[:5]:
 				L.append('      ' + szWhat[:110])
-		L.append('New groups of the compiler\'s failures (pile d, no finding or pattern, not known): %d' % len(aGroups))
+		L.append('New groups of the compiler\'s failures (pile d, no open finding or pattern, not known): %d' % len(aGroups))
 		for sig, dGroup in aGroups:
 			szFailure = dGroup['failures'][0]
 			szPath = os.path.join(self.szFailures, szFailure.split('/')[-1])
@@ -285,6 +288,8 @@ class CNight:
 			else:
 				szReduced = '; not reduced (out of time)'
 			L.append('  %s, %s, %s: %s' % (findings.WHAT[findings.WORST.get(sig[0], 3)], ' and '.join(dGroup['targets']), sig[0], (sig[2] or '')[:100]))
+			if dGroup['fixed']:
+				L.append('      the signature of finding %d, fixed in %s: failing again, or a new fault' % (dGroup['fixed'], findings.FixText(dFixes[dGroup['fixed']])))
 			L.append('      %d program%s, %s%s' % (len(dGroup['failures']), '' if len(dGroup['failures']) == 1 else 's', szFailure, szReduced))
 		dPatterns = {}
 		for r in aRows:

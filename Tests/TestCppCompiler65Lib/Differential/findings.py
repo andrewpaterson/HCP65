@@ -21,6 +21,7 @@ import difftest, reduce
 
 PATTERNS = os.path.join(HERE, 'patterns.txt')
 REPOSITORY = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..', 'CommonLibraries'))
+REPOSITORIES = {'CommonLibraries': REPOSITORY, 'HCP65': os.path.normpath(os.path.join(HERE, '..', '..', '..'))}
 FINDINGS = os.path.join(REPOSITORY, 'Libraries', 'CppCompilerLib', 'DifferentialFindings.txt')
 WORST = {'crashed': 0, 'differs': 1, 'bad stores': 1, 'no checksum': 1, 'stopped': 1, 'refused': 2, 'unfinished': 3, 'timeout': 3}
 WHAT = ('crashes', 'wrong code', 'valid code refused', 'hangs')
@@ -79,8 +80,8 @@ def Matching(aPatterns, szLang, d):
 
 
 def Fixes():
-	#Each fixed finding's commit: its entry's last "Since:" line's, unless a "Still open" line follows it (a fix in
-	#parts, not all built).
+	#Each fixed finding's fix, (repository, commit): its entry's last "Since:" line's, HCP65's if it says "Since: <id>
+	#in HCP65", else CommonLibraries'; unless a "Still open" line follows it (a fix in parts, not all built).
 	dFixes = {}
 	iFinding = None
 	with open(FINDINGS, encoding='latin-1') as f:
@@ -89,39 +90,56 @@ def Fixes():
 			if m:
 				iFinding = int(m.group(1))
 				continue
-			m = re.match(r'^\s+Since: ([0-9a-f]{7,40})\b', szLine)
+			m = re.match(r'^\s+Since: ([0-9a-f]{7,40})\b( in HCP65\b)?', szLine)
 			if m and iFinding is not None:
-				dFixes[iFinding] = m.group(1)
+				dFixes[iFinding] = ('HCP65' if m.group(2) else 'CommonLibraries', m.group(1))
 			elif re.match(r'^\s+Still open', szLine) and iFinding is not None:
 				dFixes.pop(iFinding, None)
 	return dFixes
 
 
+def FixText(tFix):
+	return tFix[1] + (' in HCP65' if tFix[0] == 'HCP65' else '')
+
+
+def Commits(szCommit):
+	#A build's commits by repository, from triage's "<CommonLibraries> <HCP65>" (each perhaps "+uncommitted") or a
+	#run's "<CommonLibraries> (HCP65 <HCP65>)".
+	return dict(zip(('CommonLibraries', 'HCP65'), re.findall(r'\b[0-9a-f]{7,40}\b', szCommit or '')))
+
+
 gdHasFix = {}
-def HasFix(szFix, szCommit):
-	#True if commit szCommit's history holds szFix, False if not, None if git knows one of them not (a rebase
-	#rewrites a commit that wasn't pushed).
-	if (szFix, szCommit) not in gdHasFix:
-		rc = subprocess.run(['git', '-C', REPOSITORY, 'merge-base', '--is-ancestor', szFix, szCommit], capture_output=True).returncode
-		gdHasFix[(szFix, szCommit)] = {0: True, 1: False}.get(rc)
-	return gdHasFix[(szFix, szCommit)]
+def HasFix(tFix, szCommit):
+	#True if commit szCommit of the fix's repository holds the fix, False if not, None if git knows one of them not
+	#(a rebase rewrites a commit that wasn't pushed).
+	if (tFix, szCommit) not in gdHasFix:
+		rc = subprocess.run(['git', '-C', REPOSITORIES[tFix[0]], 'merge-base', '--is-ancestor', tFix[1], szCommit], capture_output=True).returncode
+		gdHasFix[(tFix, szCommit)] = {0: True, 1: False}.get(rc)
+	return gdHasFix[(tFix, szCommit)]
 
 
 def Again(r, dFixes):
-	#Whether a failure counted against a fixed finding still fails with a build that has the fix: 'again', or 'unsure'
-	#if git can't tell, or None (not fixed, or the build is older than the fix, or it no longer fails).
-	szFix = dFixes.get(r['counted'])
-	if not szFix or not r['commit'] or (r['d'].get('pile') not in ('d', '?')):
+	#Whether a failure counted against a fixed finding fails with a build that has the fix: 'again', or 'unsure' if
+	#git can't tell, or None (not fixed, or the build is older than the fix, or it no longer fails).
+	tFix = dFixes.get(r['counted'])
+	if not tFix or (r['d'].get('pile') not in ('d', '?')):
 		return None
-	bHas = HasFix(szFix, r['commit'])
+	szCommit = r['commits'].get(tFix[0])
+	if not szCommit:
+		return 'unsure'
+	bHas = HasFix(tFix, szCommit)
 	return 'again' if bHas else ('unsure' if bHas is None else None)
 
 
 def AgainText(r, dFixes):
+	#A failure marked with its finding fails again; one only sharing a fixed finding's signature (or pattern) may as
+	#well be a new fault, which is why it is reduced (DifferentialTestingPlan.txt question 20).
+	szFix = FixText(dFixes[r['counted']]) if r['counted'] in dFixes else ''
+	szWhat = 'failing again' if r['finding'] else 'failing again, or a new fault with its signature'
 	if r['again'] == 'again':
-		return 'FIXED in %s but failing again' % dFixes[r['counted']]
+		return 'finding %d FIXED in %s; %s' % (r['counted'], szFix, szWhat)
 	if r['again'] == 'unsure':
-		return 'fixed in %s: git can\'t tell if %s has it' % (dFixes[r['counted']], r['commit'])
+		return 'finding %d fixed in %s: git can\'t tell if %s has it; perhaps %s' % (r['counted'], szFix, r['commit'] or 'the build', szWhat)
 	return ''
 
 
@@ -132,15 +150,23 @@ def Signature(szTarget, d):
 
 
 def Rows(aszPaths):
-	#Each failing target of the failures in aszPaths, with its triage and its signature; and the signatures a failure
-	#marked with a finding has given that finding, or that a failure whose first error matches a pattern of
-	#patterns.txt has given the pattern's (a failure's own mark goes first).  Each row's 'counted' is the finding it is
-	#counted against, its 'commit' the build that last saw it fail (triage's, else the run's), and its 'again' whether
-	#that build has the finding's fix (Again).
+	#Each failing target of the failures in aszPaths, with its triage and its signature; and the signatures that a
+	#failure of any run (aszPaths' and ~/CodaphelaDiff/runs') marked with a finding has given that finding, or that a
+	#failure whose first error matches a pattern of patterns.txt has given the pattern's (a failure's own mark goes
+	#first).  Each row's 'counted' is the finding it is counted against: its own mark, else its signature's finding.
+	#Its 'commit' is the build that last saw it fail (triage's, else the run's), 'commits' that by repository, and
+	#'again' whether that build has the counted finding's fix (Again).  A signature counts a failure against a fixed
+	#finding only if its build hasn't the fix (question 20): 'new' is a failure of the compiler's (pile d, not known)
+	#that no mark of its own or open finding's signature explains, so it is reduced and reported.  The marks returned
+	#are the open findings'.
+	dFixes = Fixes()
+	aszRows = Failures(aszPaths)
+	aszAll = aszRows + [x for x in Failures([]) if x not in aszRows]
 	aRows = []
 	dMarked = {}
+	dFixed = {}
 	aPatterns = Patterns()
-	for szFailure in Failures(aszPaths):
+	for szFailure in aszAll:
 		dOutcome = Load(szFailure, 'outcome.json')
 		dTriage = Load(szFailure, 'triage.json')
 		dFinding = Load(szFailure, 'finding.json')
@@ -153,18 +179,24 @@ def Rows(aszPaths):
 				d = {'kind': szKind, 'pile': '?', 'first_error': dOutcome.get('first_errors', {}).get(szTarget), 'why': 'not triaged'}
 			r = {'failure': Name(szFailure), 'target': szTarget, 'd': d, 'finding': (dFinding or {}).get('finding'),
 				 'lines': (dReduce or {}).get('lines_after') if (dReduce or {}).get('result', '').startswith(('reduced', 'stopped')) else None}
-			r['commit'] = ((dTriage or {}).get('commit') or dOutcome.get('commit') or '').split(' ')[0]
+			szCommit = (dTriage or {}).get('commit') or dOutcome.get('commit') or ''
+			r['commit'] = szCommit.split(' ')[0]
+			r['commits'] = Commits(szCommit)
 			r['sig'] = Signature(szTarget, d)
 			r['pattern'] = Matching(aPatterns, dOutcome['lang'], d)
-			if r['finding']:
-				dMarked[r['sig']] = r['finding']
-			elif r['pattern']:
-				dMarked.setdefault(r['sig'], r['pattern'][0])
-			aRows.append(r)
-	dFixes = Fixes()
+			iMark = r['finding'] or (r['pattern'][0] if r['pattern'] else None)
+			if iMark:
+				dMarks = dFixed if iMark in dFixes else dMarked
+				if r['finding']:
+					dMarks[r['sig']] = iMark
+				else:
+					dMarks.setdefault(r['sig'], iMark)
+			if szFailure in aszRows:
+				aRows.append(r)
 	for r in aRows:
-		r['counted'] = r['finding'] or dMarked.get(r['sig'])
+		r['counted'] = r['finding'] or dMarked.get(r['sig']) or dFixed.get(r['sig'])
 		r['again'] = Again(r, dFixes)
+		r['new'] = r['d'].get('pile') == 'd' and not r['d'].get('known') and not r['finding'] and (not r['counted'] or r['again'] is not None)
 	return aRows, dMarked
 
 
@@ -179,9 +211,15 @@ def List(a):
 	aszOut.append('The compiler\'s (pile d) and not yet triaged (?), worst first:')
 	for sig, aR in sorted(dGroups.items(), key=lambda kv: (WORST.get(kv[0][1], 4), kv[0][2] == '?', kv[0][1] or '', kv[0][0] != 'W65C816', str(kv[0][3]))):
 		szTarget, szKind, szPile, szWhat = sig
-		szFinding = 'finding %s' % dMarked[sig] if sig in dMarked else 'new'
+		aNew = [r for r in aR if r['new']]
+		if not aNew:
+			szFinding = 'finding %s' % aR[0]['counted']
+		elif aNew[0]['counted']:
+			szFinding = 'new, or finding %s failing again' % aNew[0]['counted']
+		else:
+			szFinding = 'new'
 		for szAgain in ('again', 'unsure'):
-			aAgain = [r for r in aR if r['again'] == szAgain]
+			aAgain = [r for r in aR if r['again'] == szAgain and r['finding']]
 			if aAgain:
 				szFinding += ', ' + AgainText(aAgain[0], dFixes)
 				break

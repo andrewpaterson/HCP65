@@ -11,8 +11,9 @@
 #   a. not the compiler's: undefined or implementation-defined behaviour the generator let through.  For a program
 #      that runs: UBSan or ASan stops it, or only the W65C816 differs and the AVR (avr-gcc on simavr, a 16 bit int)
 #      prints the W65C816's checksum, or so does the program built natively with a 16 bit int's limits
-#      (int16_limits.h: Csmith's safe_math.h picks its branches by INT_MAX), so it depends on the width of int.  For
-#      a refusal on the W65C816: avr-gcc refuses it too.  (Signed narrowing isn't one: the compiler keeps the low bits as g++ does,
+#      (int16_limits.h: Csmith's safe_math.h picks its branches by INT_MAX), so it depends on the width of int; or
+#      only the W65C816 hangs and the program built so doesn't finish in 10 s either (question 21).  For a refusal
+#      on the W65C816: avr-gcc refuses it too.  (Signed narrowing isn't one: the compiler keeps the low bits as g++ does,
 #      Docs/compiler/reference/conversions.md, so a difference there is the compiler's.)
 #   b. g++'s or clang's, or behaviour the sanitizers can't see (the order of a call's arguments): gcc at -O0 and -O2
 #      and clang at -O0 and -O2 don't all print one checksum, and the sanitizers are clean.  Either way not the
@@ -32,6 +33,8 @@ sys.path.insert(0, HERE)
 import difftest
 
 NATIVE_TIMEOUT = 5
+HANG_TIMEOUT = 10									#A hang's 16 bit INT_MAX build: the 32 bit one ran in 0.1 s at most.
+AVR_INCLUDE = os.path.join(HERE, 'avr_stdout.h')	#The AVR's output, for a program cvise has stripped of its own.
 AVR_MCU = 'atmega1284p'								#16 KB of RAM, the most of simavr's cores (step 1).
 AVR_RAM = 16384
 AVR_STACK = 1024									#A program whose data and bss leave less for the stack doesn't fit.
@@ -40,12 +43,12 @@ TOO_BIG = re.compile(r"Code is bigger than a bank|Sections end past the limit|Th
 RUNS = ('differs', 'bad stores', 'no checksum', 'stopped')		#Wrong code: what a program that ran can do wrong.
 
 
-def Native(aszCompiler, szFile, szExe, aszOptions):
+def Native(aszCompiler, szFile, szExe, aszOptions, iTimeout=NATIVE_TIMEOUT):
 	#(checksum or None, why not).
 	rc, out, err, t = difftest.Run(aszCompiler + ['-m32'] + aszOptions + [szFile, '-o', szExe], 300)
 	if rc != 0:
 		return None, 'not built: ' + (err.strip().splitlines() or [''])[0][:200]
-	rc, out, err, t = difftest.Run([szExe], NATIVE_TIMEOUT, dEnv=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
+	rc, out, err, t = difftest.Run([szExe], iTimeout, dEnv=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
 	os.remove(szExe)
 	if rc != 0 or err.strip():
 		aszErr = [l for l in err.splitlines() if 'runtime error' in l or 'ERROR' in l] or err.strip().splitlines() or ['']
@@ -53,19 +56,22 @@ def Native(aszCompiler, szFile, szExe, aszOptions):
 	return difftest.Checksum(out), ''
 
 
-def Avr(szFile, szLang, szRuntime, szWork, bSyntax):
-	#avr-gcc's view: with bSyntax only whether it is accepted, else its checksum on simavr.
+def Avr(szFile, szLang, szRuntime, szWork, bSyntax, iTimeout=60):
+	#avr-gcc's view: with bSyntax only whether it is accepted, else its checksum on simavr, printed through
+	#avr_stdout.h's output (a reduced program has lost its own), and whether it fits the AVR's RAM.
 	aszCompiler = (['avr-gcc', '-std=c99'] if szLang == 'c' else ['avr-g++', '-std=c++14']) + ['-mmcu=' + AVR_MCU, '-I' + szRuntime]
 	if bSyntax:
 		rc, out, err, t = difftest.Run(aszCompiler + ['-pedantic-errors', '-fsyntax-only', szFile], 300)
 		return {'accepted': rc == 0, 'error': '' if rc == 0 else re.sub(r'^.*?:\d+:\d+: ', '', ([l for l in err.splitlines() if 'error' in l] or [''])[0])[:300]}
 	szElf = os.path.join(szWork, 'avr.elf')
-	rc, out, err, t = difftest.Run(aszCompiler + ['-O0', '-w', szFile, '-o', szElf], 300)
+	#-Os: at -O0 a program of a few hundred lines overflows the 16 KB's stack (its frames) and resets, printing nothing,
+	#where -Os runs it; the program is defined (UBSan, ASan and two host compilers agree), so the level doesn't change it.
+	rc, out, err, t = difftest.Run(aszCompiler + ['-Os', '-w', '-include', AVR_INCLUDE, szFile, '-o', szElf], 300)
 	if rc != 0:
 		return {'built': False, 'error': ([l for l in err.splitlines() if 'error' in l or 'overflowed' in l] or [''])[0][:300]}
 	rc, out, err, t = difftest.Run(['avr-size', '-A', szElf], 30)
 	iRam = sum(int(a[1]) for a in (l.split() for l in out.splitlines()) if len(a) >= 2 and a[0] in ('.data', '.bss'))
-	rc, out, err, t = difftest.Run(['simavr', '-m', AVR_MCU, '-f', '16000000', szElf], 60)
+	rc, out, err, t = difftest.Run(['simavr', '-m', AVR_MCU, '-f', '16000000', szElf], iTimeout)
 	os.remove(szElf)
 	return {'built': True, 'checksum': difftest.Checksum(out + err), 'ram': iRam, 'fits': iRam + AVR_STACK <= AVR_RAM}
 
@@ -168,13 +174,17 @@ class CTriage:
 
 		if dRefs['sanitizers'] != szReference:
 			return self.Pile(d, 'a', 'UBSan or ASan: ' + str(dRefs['sanitizers']))
-		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.szOriginal:
-			#The width of int, on the program as it was found (a reduced one has lost its AVR branches): the AVR
-			#printing what the W65C816 printed then.
-			d['avr'] = Avr(self.szOriginal, self.szLang, self.szRuntime, self.szWork, False)
-			szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
-			if d['avr'].get('checksum') and d['avr']['checksum'] == szFound:
-				return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the W65C816\'s checksum, %s' % szFound)
+		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+			#The width of int: the AVR printing what the W65C816 prints now, for the program as it is (a reduced one
+			#through avr_stdout.h), else what it printed for the program as it was found, often too big for the AVR.
+			d['avr'] = Avr(self.szProgram, self.szLang, self.szRuntime, self.szWork, False)
+			if d['avr'].get('checksum') and d['avr']['checksum'] == d.get('checksum'):
+				return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the W65C816\'s checksum, %s' % d['checksum'])
+			if self.szOriginal and self.szProgram != self.szOriginal:
+				d['avr_found'] = Avr(self.szOriginal, self.szLang, self.szRuntime, self.szWork, False)
+				szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
+				if d['avr_found'].get('checksum') and d['avr_found']['checksum'] == szFound:
+					return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the checksum the W65C816 printed for the program as found, %s' % szFound)
 		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
 			#The width of int as Csmith's safe_math.h sees it, which the AVR can't show for a program too big for it: the
 			#program as it is, built natively with a 16 bit int's limits (int16_limits.h), printing what the W65C816
@@ -184,6 +194,14 @@ class CTriage:
 			d['int16_limits'] = szInt16 or szWhy
 			if szInt16 and szInt16 == d.get('checksum'):
 				return self.Pile(d, 'a', 'built natively with a 16 bit INT_MAX (int16_limits.h), it prints the W65C816\'s checksum, %s' % szInt16)
+		if szNow == 'unfinished' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+			#A hang for the width (question 21): built natively with a 16 bit int's limits, it doesn't finish either,
+			#where the program as built natively ended in 0.1 s at most (difftest.py's filter).
+			szInt16, szWhy = Native(self.aszCompiler, self.szProgram, os.path.join(self.szWork, 'native16'),
+									['-O0', '-w', '-I' + self.szRuntime, '-include', os.path.join(HERE, 'int16_limits.h')], HANG_TIMEOUT)
+			d['int16_limits'] = szInt16 or szWhy
+			if szWhy.startswith('ended timeout'):
+				return self.Pile(d, 'a', 'built natively with a 16 bit INT_MAX (int16_limits.h), it doesn\'t finish in %d s either' % HANG_TIMEOUT)
 		if len(set(dRefs[k] for k in ('gcc -O0', 'gcc -O2', 'clang -O0', 'clang -O2'))) > 1:
 			return self.Pile(d, 'b', 'gcc and clang at -O0 and -O2 disagree: ' + ', '.join('%s %s' % (k, dRefs[k]) for k in ('gcc -O0', 'gcc -O2', 'clang -O0', 'clang -O2')))
 		if szNow == 'unfinished':

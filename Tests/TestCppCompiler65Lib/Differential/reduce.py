@@ -16,19 +16,22 @@
 #     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
 #     uint32_t printed by %X), and the runtime's checksum printing is as it was; on the W65C816, built natively with a
 #     16 bit INT_MAX (int16_limits.h) it prints the same checksum; and this compiler's outcome is the same (for differs, a
-#     checksum other than the native one).  Last, as they are slowest: built with UBSan and ASan it runs clean to
-#     the same checksum.  Reducers make undefined behaviour from defined programs, hence two compilers and both
+#     checksum other than the native one).  For a W65C816 difference, the AVR (avr-gcc on simavr, a 16 bit int, its
+#     output avr_stdout.h's, as cvise strips the program's own) doesn't print the W65C816's checksum, while the
+#     program fits the AVR (question 19: a reduction otherwise drifts to a difference of the width, a uint16_t compared
+#     with a signed value).  Last, as they are slowest: built with UBSan and ASan it runs clean to the same checksum.  Reducers make undefined behaviour from defined programs, hence two compilers and both
 #     sanitizers.
-# Leaves reduced.<c|cpp> and reduce.json (what was kept, sizes, times) in the failure's folder; the work folder is
-# deleted.
+# Leaves reduced.<c|cpp> and reduce.json (what was kept, sizes, times, and for a W65C816 difference the AVR's view of
+# the result) in the failure's folder; the work folder is deleted.
 import argparse, json, os, re, shutil, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True		#No __pycache__ beside the tools in the checkout.
 sys.path.insert(0, HERE)
-import difftest
+import difftest, triage
 
 NATIVE_TIMEOUT = 5
+AVR_TIMEOUT = 10		#simavr on a program being reduced: the first night's ran in 13 ms to a few seconds.
 GCC_WARNINGS = ['-Wall', '-Wextra', '-Werror=format', '-Werror=uninitialized', '-Werror=maybe-uninitialized', '-Werror=sequence-point', '-Werror=return-type',
 				'-Werror=array-bounds', '-Werror=div-by-zero', '-Werror=shift-count-overflow', '-Werror=shift-negative-value',
 				'-Werror=aggressive-loop-optimizations', '-Werror=stringop-overflow']
@@ -119,6 +122,11 @@ def Test(szConfig, szFile):
 		#the width, not the compiler (int16_limits.h).
 		if Native(aszCompiler, szFile, 'n16', ['-O0', '-w', '-include', os.path.join(HERE, 'int16_limits.h')]) != szReference:
 			return 'a 16 bit INT_MAX changes the checksum'
+		if d['kind'] == 'differs':
+			#C's own promotions, which the 16 bit INT_MAX build keeps at 32 bits: the AVR's int is 16 bits too.
+			dAvr = triage.Avr(szFile, szLang, d['include'], '.', False, AVR_TIMEOUT)
+			if dAvr.get('fits') and dAvr.get('checksum') and dAvr['checksum'] == dOurs['targets'][d['target']]['checksum']:
+				return 'the AVR (a 16 bit int) prints the W65C816\'s checksum'
 	for szCheck, aszC, aszOptions in (('-O2 with warnings', aszCompiler, ['-O2'] + GCC_WARNINGS), ('clang with warnings', aszClang, ['-O1'] + CLANG_WARNINGS),
 									  ('UBSan and ASan', aszCompiler, ['-O0', '-w', '-fsanitize=undefined,address', '-fno-sanitize-recover=all'])):
 		if Native(aszC, szFile, 'n1', aszOptions) != szReference:
@@ -191,6 +199,9 @@ def Reduce(a):
 		with open(os.path.join(szWork, 'cvise.log')) as f:
 			dResult['cvise_log_tail'] = f.read()[-1500:]
 	dResult['seconds'] = round(time.time() - fStart)
+	if szTarget == 'W65C816' and szKind == 'differs':
+		#What the AVR makes of the result, to read beside it: while the program didn't fit, the test skipped the AVR.
+		dResult['avr'] = triage.Avr(szFile, szLang, szRuntime, szWork, False, AVR_TIMEOUT)
 	with open(szFile, encoding='latin-1') as f:
 		szReduced = f.read()
 	dResult['lines_after'] = szReduced.count('\n')
