@@ -161,3 +161,44 @@ extern "C" uint16 KernalScreenReadNumbers(uint32 uiOffset, void* pvDest, uint32 
 {
 	return UserScreenCall(KERNAL_SCREEN_CALL_READ_NUMBERS, 0, pvDest, uiOffset, uiLength, NULL);
 }
+
+
+extern "C" uint16 KernalScreenFill(int16 iX, int16 iY, uint16 uiWidth, uint16 uiHeight, uint16 uiPixel, bool bDirect)
+{
+	SKernalBlit	sBlit;
+
+	memset(&sBlit, 0, sizeof(SKernalBlit));
+	sBlit.uiImage = uiPixel;
+	sBlit.iX = iX;
+	sBlit.iY = iY;
+	sBlit.uiWidth = uiWidth;
+	sBlit.uiHeight = uiHeight;
+	sBlit.uiFlags = bDirect ? (KERNAL_BLIT_FILL | KERNAL_BLIT_DIRECT) : KERNAL_BLIT_FILL;
+	return KernalScreenBlit(&sBlit);
+}
+
+
+extern "C" uint16 KernalScreenCopyMemory(void* pvDest, const void* pvSource, uint32 uiLength)
+{
+	SKernalBlit	sBlit;
+
+	memset(&sBlit, 0, sizeof(SKernalBlit));
+	sBlit.uiImage = (uint32)pvSource;
+	sBlit.uiSpans = (uint32)pvDest;
+	sBlit.uiSize = uiLength;
+	sBlit.uiFlags = KERNAL_BLIT_MEMORY;
+	return KernalScreenBlit(&sBlit);
+}
+
+
+extern "C" uint16 KernalScreenFillMemory(void* pvDest, uint8 uiValue, uint32 uiLength)
+{
+	SKernalBlit	sBlit;
+
+	memset(&sBlit, 0, sizeof(SKernalBlit));
+	sBlit.uiImage = uiValue;
+	sBlit.uiSpans = (uint32)pvDest;
+	sBlit.uiSize = uiLength;
+	sBlit.uiFlags = KERNAL_BLIT_MEMORY | KERNAL_BLIT_FILL;
+	return KernalScreenBlit(&sBlit);
+}

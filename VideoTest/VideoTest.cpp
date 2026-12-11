@@ -16,12 +16,15 @@
 
 
 #define VIDEO_TEST_GROUND		0x77	//What is under the blits.
+#define VIDEO_TEST_COPY_SIZE	2600	//More than two of a Graphics Board's copies.
 #define VIDEO_TEST_GRAPHICS		1		//The argument when there is a Graphics Board: only the screen's calls are tested.
 #define VIDEO_TEST_IMAGES_X		300		//Where the images whose palettes TestHCP65KernalVideo reads are drawn.
 #define VIDEO_TEST_IMAGES_Y		150
 
 
 uint8	gauiVideoTestRow[VIDEO_TEST_WIDTH];
+uint8			gauiVideoTestFrom[VIDEO_TEST_COPY_SIZE];	//VideoTestFills' copy in memory.
+uint8			gauiVideoTestTo[VIDEO_TEST_COPY_SIZE + 2];
 uint8	gauiVideoTestColours[SFT_COLOURS_SIZE];
 
 //A container of two images and a palette between them.  The first image is opaque, 4 by 3:
@@ -909,13 +912,124 @@ uint16 VideoTestPalettes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Fills, with the picture and palette 2 held: a rectangle's pixels are
+// the pixel's low byte with the palette set, or with a direct fill both
+// its bytes; what is outside the picture isn't drawn; rows of the
+// picture's whole width are one run.  And a copy and a fill in the
+// program's own memory, each more than one of a board's copies.  It
+// leaves no palette set.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 VideoTestFills(void)
+{
+	static const uint8	auiFilled[8] = { 0x77, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x77 };
+	static const uint8	auiGround[8] = { 0x77, 0x77, 0x77, 0x77, 0x77, 0x77, 0x77, 0x77 };
+	static const uint8	auiDirect[5] = { 0x77, 0x25, 0x25, 0x25, 0x77 };
+	static const uint8	auiEdge[4] = { 0x66, 0x66, 0x77, 0x77 };
+	uint32	uiAt;
+	uint16	i;
+	uint8	auiRow[4];
+
+	for (i = 300; i < 303; i++)
+	{
+		if (!VideoTestGround(399, i, 8))
+		{
+			return 1;
+		}
+	}
+	uiAt = (uint32)300 * VIDEO_TEST_WIDTH + 400;
+	if ((KernalScreenSetPalette(2) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenFill(400, 300, 6, 2, 0x0155, false) != KERNAL_DEVICE_SUCCESS) ||
+		!VideoTestPixels(399, 300, auiFilled, 8) || !VideoTestPixels(399, 301, auiFilled, 8) || !VideoTestPixels(399, 302, auiGround, 8) ||
+		(KernalScreenReadNumbers(uiAt, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 2) ||
+		(KernalScreenReadNumbers(uiAt + VIDEO_TEST_WIDTH + 5, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 2))
+	{
+		return 2;
+	}
+
+	//A direct fill of three pixels in the row below, whatever palette is set: and that is still set after it.
+	uiAt = (uint32)302 * VIDEO_TEST_WIDTH + 400;
+	if ((KernalScreenFill(400, 302, 3, 1, KERNAL_SCREEN_PIXEL(5, 17, 9), true) != KERNAL_DEVICE_SUCCESS) ||
+		!VideoTestPixels(399, 302, auiDirect, 5) ||
+		(KernalScreenReadNumbers(uiAt, auiRow, 3) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 0x36) || (auiRow[1] != 0x36) || (auiRow[2] != 0x36) ||
+		(KernalScreenWrite(uiAt + 3, auiFilled, 1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenReadNumbers(uiAt + 3, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 2))
+	{
+		return 3;
+	}
+
+	//Off the left, off the picture, and of no size.
+	if (!VideoTestGround(0, 310, 4) ||
+		(KernalScreenFill(-4, 310, 6, 1, 0x66, false) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenFill(VIDEO_TEST_WIDTH, 310, 5, 5, 0x11, false) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenFill(0, VIDEO_TEST_HEIGHT, 5, 5, 0x11, false) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenFill(2, 310, 0, 5, 0x11, false) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenFill(2, 310, 5, 0, 0x11, false) != KERNAL_DEVICE_SUCCESS) ||
+		!VideoTestPixels(0, 310, auiEdge, 4))
+	{
+		return 4;
+	}
+
+	//Two rows of the picture's whole width, and the row after them left.
+	if (!VideoTestGround(0, 322, 8) ||
+		(KernalScreenFill(-10, 320, VIDEO_TEST_WIDTH + 20, 2, 0x44, false) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRead((uint32)320 * VIDEO_TEST_WIDTH, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 0x44) ||
+		(KernalScreenRead((uint32)321 * VIDEO_TEST_WIDTH - 1, auiRow, 2) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 0x44) || (auiRow[1] != 0x44) ||
+		(KernalScreenRead((uint32)322 * VIDEO_TEST_WIDTH - 1, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] != 0x44) ||
+		(KernalScreenRead((uint32)320 * VIDEO_TEST_WIDTH - 1, auiRow, 1) != KERNAL_DEVICE_SUCCESS) || (auiRow[0] == 0x44) ||
+		!VideoTestPixels(0, 322, auiGround, 8) ||
+		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 5;
+	}
+
+	//The program's own memory: a copy, then a fill inside it, with what is each side of them left.
+	for (i = 0; i < VIDEO_TEST_COPY_SIZE; i++)
+	{
+		gauiVideoTestFrom[i] = (uint8)(i * 7 + 1);
+	}
+	memset(gauiVideoTestTo, 0xEE, sizeof(gauiVideoTestTo));
+	if ((KernalScreenCopyMemory(&gauiVideoTestTo[1], gauiVideoTestFrom, VIDEO_TEST_COPY_SIZE) != KERNAL_DEVICE_SUCCESS) ||
+		(memcmp(&gauiVideoTestTo[1], gauiVideoTestFrom, VIDEO_TEST_COPY_SIZE) != 0) ||
+		(gauiVideoTestTo[0] != 0xEE) || (gauiVideoTestTo[VIDEO_TEST_COPY_SIZE + 1] != 0xEE))
+	{
+		return 6;
+	}
+	if ((KernalScreenFillMemory(&gauiVideoTestTo[2], 0x5C, VIDEO_TEST_COPY_SIZE - 2) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestTo[0] != 0xEE) || (gauiVideoTestTo[1] != gauiVideoTestFrom[0]) ||
+		(gauiVideoTestTo[VIDEO_TEST_COPY_SIZE] != gauiVideoTestFrom[VIDEO_TEST_COPY_SIZE - 1]) || (gauiVideoTestTo[VIDEO_TEST_COPY_SIZE + 1] != 0xEE))
+	{
+		return 7;
+	}
+	for (i = 2; i < VIDEO_TEST_COPY_SIZE; i++)
+	{
+		if (gauiVideoTestTo[i] != 0x5C)
+		{
+			return 8;
+		}
+	}
+	if ((KernalScreenCopyMemory((void*)0xC00000, gauiVideoTestFrom, 4) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenCopyMemory(gauiVideoTestTo, (void*)0xC00000, 4) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenFillMemory((void*)0xC00000, 0, 4) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenCopyMemory(gauiVideoTestTo, gauiVideoTestFrom, 0) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestTo[0] != 0xEE))
+	{
+		return 9;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The screen's calls.  The picture is this program's from when it sets a
 // mode until it sets text: the kernal has the Video Board meanwhile, and
 // lets it go after (the console isn't on it).  Blits: an opaque and a
 // transparent image, whole, off each edge of the picture and through a
 // clip rectangle; and what isn't an image.  Then images, and scaled blits
 // (which need a Graphics Board: bGraphics says whether there is one); the
-// palettes and direct colour (VideoTestPalettes).  With bGraphics it is
+// palettes and direct colour (VideoTestPalettes), and fills
+// (VideoTestFills).  With bGraphics it is
 // left with the picture, in 320 by 240 and holding two palettes, for the
 // kernal to take back when the program ends.
 //
@@ -1144,7 +1258,12 @@ uint16 VideoTestScreen(bool bGraphics)
 	uiResult = VideoTestPalettes();
 	if (uiResult != 0)
 	{
-		return 20 + uiResult;
+		return 60 + uiResult;
+	}
+	uiResult = VideoTestFills();
+	if (uiResult != 0)
+	{
+		return 80 + uiResult;
 	}
 	if ((KernalScreenSetText() != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenFlip() != KERNAL_DEVICE_NOT_OPEN) ||

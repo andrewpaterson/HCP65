@@ -66,6 +66,7 @@
 #define LOW_SCALED_WIDTH	150			//The image drawn scaled to an image's size, and mirrored.
 #define LOW_SCALED_HEIGHT	60
 #define LOW_SCALED_SIZE		(LOW_SCALED_WIDTH * LOW_SCALED_HEIGHT)
+#define LOW_COPY_SIZE			2600	//A copy and a fill in the program's memory: more than two of the Graphics Board's.
 #define CHECK(b)			do { if (!(b)) { printf("lowbanks.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
@@ -348,6 +349,33 @@ static int LowBoards(uint8_t* puiNear, uint8_t* puiLow)
 	CHECK(SameDrawn(uiWidth, 0));
 	CHECK(BlitScaled(puiScaledNear, 0, 120, KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
 	CHECK(BlitScaled(puiScaledLow, LOW_IMAGE_LOW_X, 120, KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
+	CHECK(SameDrawn(uiWidth, 120));
+
+	//A copy and a fill in the program's own memory, which are this machine's Graphics Board's (it has no Blitter Board),
+	//more than one of its copies each; not in a low bank, which the boards can't reach.  And a fill on the picture.  The
+	//board's offsets for them are apart from a scaled blit's: one drawn after is as it was.
+	for (ui = 0; ui < LOW_COPY_SIZE; ui++)
+	{
+		puiNear[ui] = Pattern(ui * 5);
+	}
+	CHECK(KernalScreenCopyMemory(puiNear + 2 * LOW_COPY_SIZE, puiNear, LOW_COPY_SIZE) == KERNAL_DEVICE_SUCCESS);
+	CHECK(memcmp(puiNear + 2 * LOW_COPY_SIZE, puiNear, LOW_COPY_SIZE) == 0);
+	CHECK(KernalScreenFillMemory(puiNear + 1, 0xA7, LOW_COPY_SIZE - 2) == KERNAL_DEVICE_SUCCESS);
+	CHECK(puiNear[0] == Pattern(0));
+	CHECK(puiNear[1] == 0xA7);
+	CHECK(puiNear[1100] == 0xA7);
+	CHECK(puiNear[LOW_COPY_SIZE - 2] == 0xA7);
+	CHECK(puiNear[LOW_COPY_SIZE - 1] == Pattern((LOW_COPY_SIZE - 1) * 5));
+	CHECK(KernalScreenCopyMemory(puiLow, puiNear, 16) == KERNAL_DEVICE_BAD_ARGUMENT);
+	CHECK(KernalScreenCopyMemory(puiNear, puiLow, 16) == KERNAL_DEVICE_BAD_ARGUMENT);
+	CHECK(KernalScreenFillMemory(puiLow, 0, 16) == KERNAL_DEVICE_BAD_ARGUMENT);
+	CHECK(KernalScreenFill(10, 300, 20, 2, 0x5A, false) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalScreenRead((uint32_t)301 * uiWidth + 9, puiNear, 22) == KERNAL_DEVICE_SUCCESS);
+	CHECK(puiNear[0] != 0x5A);
+	CHECK(puiNear[1] == 0x5A);
+	CHECK(puiNear[20] == 0x5A);
+	CHECK(puiNear[21] != 0x5A);
+	CHECK(BlitScaled(puiScaledNear, 0, 120, KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
 	CHECK(SameDrawn(uiWidth, 120));
 	CHECK(KernalScreenSetText() == KERNAL_DEVICE_SUCCESS);
 	return 0;

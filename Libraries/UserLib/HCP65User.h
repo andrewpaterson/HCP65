@@ -540,17 +540,32 @@ extern "C" uint16	KernalDeviceCall(SKernalDeviceCall* psCall);
 //image's nearest to it, by the Graphics Board.  KERNAL_BLIT_MIRROR_X draws it right to left and KERNAL_BLIT_MIRROR_Y
 //bottom to top, scaled or not.  Spans aren't used.  KERNAL_DEVICE_NOT_FOUND without a Graphics Board (its driver,
 //\OS\Drivers\GRAPHICS.DRV); KERNAL_DEVICE_BAD_ARGUMENT for these with an SFT, or a size of 0.
+//
+//A fill (KERNAL_BLIT_FILL, KernalScreenFill) makes the uiWidth by uiHeight pixels from (iX, iY) that are in the picture
+//(and the clip rectangle) the pixel in uiImage: its low byte, with the palette set; or with KERNAL_BLIT_DIRECT both its
+//bytes, the high one its palette number, whatever palette is set (a direct pixel, KERNAL_SCREEN_PIXEL).
+//
+//With KERNAL_BLIT_MEMORY nothing is drawn: uiSize bytes of the program's own memory at uiSpans are copied from its
+//memory at uiImage (KernalScreenCopyMemory), or with KERNAL_BLIT_FILL made uiImage's low byte (KernalScreenFillMemory),
+//for a program that draws in a buffer of its own.  The two mustn't overlap.  KERNAL_DEVICE_BAD_ARGUMENT for memory the
+//program hasn't, or that is in its low banks (the boards can't reach them).
+//
+//Fills and these copies are the Graphics Board's if there is one (a fill is one byte read for every byte written), a
+//copy the Blitter Board's before that, and the processor's with neither.
 #define KERNAL_BLIT_CLIP				0x0001
 #define KERNAL_BLIT_SPANS				0x0002
 #define KERNAL_BLIT_IMAGE				0x0004
 #define KERNAL_BLIT_SCALED				0x0008
 #define KERNAL_BLIT_MIRROR_X			0x0010
 #define KERNAL_BLIT_MIRROR_Y			0x0020
+#define KERNAL_BLIT_FILL				0x0040
+#define KERNAL_BLIT_DIRECT				0x0080
+#define KERNAL_BLIT_MEMORY				0x0100
 
 struct SKernalBlit
 {
-	uint32	uiImage;		//+0
-	uint32	uiSize;			//+4
+	uint32	uiImage;		//+0   The image; a fill's pixel; a copy's source.
+	uint32	uiSize;			//+4   The image's bytes; KERNAL_BLIT_MEMORY: how many bytes.
 	int16	iX;				//+8
 	int16	iY;				//+10
 	uint16	uiFlags;		//+12  KERNAL_BLIT_*.
@@ -558,8 +573,8 @@ struct SKernalBlit
 	int16	iClipTop;		//+16
 	int16	iClipRight;		//+18
 	int16	iClipBottom;	//+20
-	uint32	uiSpans;		//+22  KERNAL_BLIT_SPANS: each row's span, two words a row.
-	uint16	uiWidth;		//+26  KERNAL_BLIT_SCALED: the size it is drawn at.
+	uint32	uiSpans;		//+22  KERNAL_BLIT_SPANS: each row's span, two words a row.  KERNAL_BLIT_MEMORY: where the bytes go.
+	uint16	uiWidth;		//+26  KERNAL_BLIT_SCALED: the size it is drawn at.  KERNAL_BLIT_FILL: the rectangle's.
 	uint16	uiHeight;		//+28
 };
 
@@ -567,6 +582,9 @@ extern "C" uint16	KernalScreenSetMode(uint16 uiMode);
 extern "C" uint16	KernalScreenSetText(void);
 extern "C" uint16	KernalScreenGetSize(uint16* puiWidth, uint16* puiHeight);
 extern "C" uint16	KernalScreenBlit(const SKernalBlit* psBlit);
+extern "C" uint16	KernalScreenFill(int16 iX, int16 iY, uint16 uiWidth, uint16 uiHeight, uint16 uiPixel, bool bDirect);
+extern "C" uint16	KernalScreenCopyMemory(void* pvDest, const void* pvSource, uint32 uiLength);
+extern "C" uint16	KernalScreenFillMemory(void* pvDest, uint8 uiValue, uint32 uiLength);
 extern "C" uint16	KernalScreenFlip(void);
 extern "C" uint16	KernalScreenWaitBlank(uint16 uiTicks);
 extern "C" uint16	KernalScreenSetColours(uint16 uiPalette, const void* pvPalette);

@@ -12,6 +12,7 @@ extern "C"
 	uint32	guiVideoPalette;
 	uint8*	gpuiVideoFont;
 	uint8*	gpuiVideoClear;
+	uint8*	gpuiVideoFill;
 	uint16	guiVideoColumns;
 	uint16	guiVideoRows;
 	uint8	guiVideoTextColour;

@@ -96,6 +96,12 @@ void TestHCP65KernalBlitter(STestKernal* psKernal)
 	TestConsoleSprites(&sConsole, puiStage, true);
 	free(puiStage);
 	AssertTrue(pcBlitter->NumBytesCopied() > uiText + 640 * 400);
+
+	//sprites draws on, so the board may be in a copy at any moment (about one in two hundred): it ends it.
+	for (i = 0; (i < 100) && pcBlitter->IsCopying(); i++)
+	{
+		sConsole.cHCP65.Run(100);
+	}
 	AssertFalse(pcBlitter->IsCopying());
 	AssertFalse(sConsole.cHCP65.IsContention());
 	TestConsoleType(&sConsole, "\x1B");
