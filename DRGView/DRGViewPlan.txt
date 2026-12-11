@@ -1,6 +1,5 @@
 Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I and Part A (the screen) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part B, the mouse, when the user says to build it
-Waiting on the user: Q2 (the palette table's place), Q3 (the window palette's pairs), Q4 (plain copies with no Blitter Board)
+Next: A10 (the kernal's plain copy by the Graphics Board) and Part B, the mouse, each when the user says to build it
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -120,6 +119,12 @@ A8  The window palette's 256 colours: the Jewel dark theme's 63, and ramps of 8 
     colours for smooth edges of text, 32 pairs (Q1, answered).  The pairs drawn are counted first.
 A9  The screen page and the driver's, and a kernal video test of each call: lowest-first, the refusal, the 15 while
     direct colour is on, release at a process's end.
+A10 The kernal's plain copy by the Graphics Board (Q4): KernalMainCopy, with no Blitter Board, copies through the
+    Graphics Board's plain offsets (0, 1, 2..., which the Video Board's driver writes, VIDEO_COPY_OFFSETS), in runs
+    of up to 1,024.  Not built.  It costs kernal bytes, of which about 670 are left (the image ends at $3FD61 after
+    the clock), so it is measured first and room made if it doesn't fit; who writes the offsets before the driver
+    is loaded, and a transparent copy, are to be designed.  Tested on LowBoards, the machine with a Graphics Board
+    alone.
 
 Built 2026-12-11 (A1 to A5, A7, and A6's palettes, direct colour and palette numbers):
 
@@ -481,7 +486,7 @@ Q2  The palette table's place (A5).  The plan said the kernal's; I put it in the
     kernal's image has no room for it (2,083 bytes before, and the link's packing by bank left it 1,641 over).  The
     driver is loaded from the card and has its own room, and the kernal's part is one case that passes the calls
     on.  A program that opens the board itself, not through the screen, can then ask the driver for palettes too;
-    it has the whole board, so nothing else is touched.  Keep it there, or make room in the kernal for it?
+    it has the whole board, so nothing else is touched.  Answered (the user, 2026-12-11): keep it in the driver.
     The same shortage will meet anything else the kernal gains (D-6's clock call, the real time clock).
 Q3  The window palette's pairs (A8).  The 32 I chose: text on the panel, the editor, the menu bar, a hovered row, a
     selection, the caret's line and a search match; bright text on the accent, its hover, the panel, the editor and a
@@ -489,10 +494,11 @@ Q3  The window palette's pairs (A8).  The 32 I chose: text on the panel, the edi
     editor, the menu bar, a hovered row and a selection; failure, success, warning and accent on the panel and the
     editor.  Left out, so drawn with the nearest: text on an occurrence, a write occurrence and a diff's six
     backgrounds, line numbers on a diff's three, and bright text on a pushed button.  Right for the viewer; an editor
-    on the HCP65 would want some of those back, at another pair's cost.  Keep these?
+    on the HCP65 would want some of those back, at another pair's cost.  Answered (the user,
+    2026-12-11): keep these 32.
 Q4  Plain copies on the viewer's machine.  It has a Graphics Board and no Blitter Board.  A6's memory copy and fills
     use the Graphics Board, but the kernal's own plain copy (KernalMainCopy: opaque and SFT blits, the console's
     clears) uses only a Blitter Board or the processor, so those are the processor's there.  Either the machine
     gains a Blitter Board, or KernalMainCopy learns the Graphics Board's plain offsets (kernal bytes, of which 1,559
-    are left).  An electronics choice, so mine: I lean to the Blitter Board, and haven't settled it, because Part B
-    measures whether those copies matter.
+    are left).  Answered (the user, 2026-12-11): the kernal's
+    copy learns the Graphics Board; no Blitter Board is added.  That is A10, not built.
