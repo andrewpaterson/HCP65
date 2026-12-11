@@ -1,7 +1,7 @@
 Status: in progress 2026-12-11 — Parts A to C built (the linker's seldom code; the kernal loads OS3.SYS, the tools
-write it, the debugger places it; the rare file and system calls moved, measured), QA1 (b), QB1 (a), QB2 (a)
-Next: F1 and F2 (file dates, closing ClockPlan.txt), on the user's go
-Waiting on the user: QC1 (the compiler's noinline on a definition)
+write it, the debugger places it; the rare file and system calls moved, measured), QA1 (b), QB1 (a), QB2 (a),
+QC1 (a)
+Next: QC1's compiler fix, then F1 and F2 (file dates, closing ClockPlan.txt), each on the user's go
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -247,3 +247,4 @@ QC1 (Part C, 2026-12-11) The C++ compiler takes noinline from a function's first
     the function is inlined.  GCC and Clang take it from any declaration.  Part C put it in the headers.  Recommended:
     (a) fix the compiler (CppCompilerLib) to take an attribute from every declaration, with a test, as its own change.
     (b) Leave it, and write in the compiler's pages that noinline goes on the first declaration.
+    Answered (a), 2026-12-11: not built yet.
