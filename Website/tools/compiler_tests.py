@@ -4,7 +4,9 @@ Two kinds of test:
   - a case: a small program with the value its main returns, or REFUSED.  The clause cases are "### Name | expect |
     reference" in HCP65/Tests/TestCppCompiler65Lib/Conformance/Clauses/*.txt (the reference starts with the N4140
     section, "7.1.5 [dcl.constexpr] p9: ..."); the hand written ones are { "Name", value, source } in a group of
-    TestCPPConformanceCases.h (gasConformanceWorks, gasConformanceStage1 ...).
+    TestCPPConformanceCases.h (gasConformanceWorks, gasConformanceStage1 ...).  Differential testing's cases,
+    the fixed findings of CppCompilerLib's DifferentialFindings.txt, are "### Name | expect | DifferentialFindings.txt
+    N: ..." in Clauses/Differential.txt, in the group Differential, with no section.
   - a test function: one a test file's entry point calls, void TestName(void), as TestCPP65IRMangledNames.  A
     program's entry points are TestCppCompilerLib's and TestCppCompiler65Lib's gasTestFiles and the functions
     TestLibc65's main calls; what an entry point calls with no arguments (TEST_PART(...) too) is a test function, and one that calls more of them is
@@ -25,6 +27,7 @@ import site_sources  # noqa: E402
 COMPILER_TESTS = os.path.join(site_sources.ROOT, 'CommonLibraries', 'Tests', 'TestCppCompilerLib')
 COMPILER_65_TESTS = os.path.join(site_sources.ROOT, 'HCP65', 'Tests', 'TestCppCompiler65Lib')
 CLAUSES = os.path.join(COMPILER_65_TESTS, 'Conformance', 'Clauses')
+DIFFERENTIAL = os.path.join(CLAUSES, 'Differential.txt')
 CASES = os.path.join(COMPILER_65_TESTS, 'TestCppCompiler65Lib', 'TestCPPConformanceCases.h')
 
 # The test programs whose test functions count: (name, folder, entry file, how the entry file names its entry points).
@@ -92,6 +95,17 @@ def clause_cases(folder=CLAUSES):
                 raise TestsError('%s:%d: the case %s\'s reference doesn\'t start with its section' % (path, number, match.group(1)))
             found.append(Test(match.group(1), 'case', path, number, section.group(1), name[:-len('.txt')],
                               match.group(2).strip() == 'REFUSED'))
+    return found
+
+
+def differential_cases(path=DIFFERENTIAL):
+    """Differential testing's cases, the fixed findings of CppCompilerLib's DifferentialFindings.txt, in their group
+    ("Differential"); their reference is the finding's number, not a section."""
+    found = []
+    for number, line in enumerate(read(path).split('\n'), 1):
+        match = CLAUSE_CASE.match(line)
+        if match:
+            found.append(Test(match.group(1), 'case', path, number, None, 'Differential', match.group(2).strip() == 'REFUSED'))
     return found
 
 
@@ -164,7 +178,7 @@ def test_functions(program, folder, entry, how):
 
 def all_tests(programs=None):
     """Every case and test function the pages must give a home (the IDE's parts on the IDE's design pages)."""
-    found = clause_cases() + hand_cases()
+    found = clause_cases() + differential_cases() + hand_cases()
     for program in programs if programs is not None else PROGRAMS:
         found += test_functions(*program)
     return found

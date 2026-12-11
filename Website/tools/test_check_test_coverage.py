@@ -36,6 +36,14 @@ class TestCompilerTests(unittest.TestCase):
             write(folder, 'Clause03.txt', '### Bad | 1 | [basic] p1: no number\n')
             self.assertRaises(compiler_tests.TestsError, compiler_tests.clause_cases, folder)
 
+    def test_differential_cases(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = write(folder, 'Differential.txt', '### Diff01A | 63 | DifferentialFindings.txt 1: one\nint main() {}\n'
+                                                     '### Diff02B | REFUSED | DifferentialFindings.txt 2, [class.bit] 1: two\n')
+            cases = compiler_tests.differential_cases(path)
+        self.assertEqual([('Diff01A', None, 'Differential', False, 1), ('Diff02B', None, 'Differential', True, 3)],
+                         [(case.name, case.section, case.origin, case.refused, case.line) for case in cases])
+
     def test_hand_cases(self):
         with tempfile.TemporaryDirectory() as folder:
             path = write(folder, 'Cases.h', 'static const SConformanceCase gasConformanceStage1[] =\n{\n\t{\n'

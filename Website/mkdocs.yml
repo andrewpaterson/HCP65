@@ -149,6 +149,7 @@ nav:
           - AssemblerLib: compiler/design/assemblerlib.md
           - Libc65: compiler/design/libc65.md
           - The 65 Test Suites: compiler/design/test-suites.md
+          - Differential Testing: compiler/design/differential.md
   - HCP65 IDE:
       - ide/index.md
       - Building and Running the IDE: ide/building-the-ide.md

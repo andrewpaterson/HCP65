@@ -1,8 +1,10 @@
 # Differential testing against g++
 
 Random programs from Csmith, built and run by g++ natively and by this compiler on the W65C816 and the 65C64; a
-checksum that differs, a valid program refused, a crash, a hang or a bad store is a finding.  The plan, and why each
-choice was made, is `Libraries/CppCompilerLib/DifferentialTestingPlan.txt`; findings are numbered in
+checksum that differs, a valid program refused, a crash, a hang or a bad store is a finding.  How it works, why, and
+the findings fixed are on the website's Differential Testing page (CommonLibraries'
+`Libraries/CppCompilerLib/Docs/compiler/design/differential.md`).  The plan, with every question and its answer, is
+`Libraries/CppCompilerLib/DifferentialTestingPlan.txt`; findings are numbered in
 `Libraries/CppCompilerLib/DifferentialFindings.txt`.
 
 | Files | Are | From |

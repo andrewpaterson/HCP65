@@ -101,7 +101,9 @@ forgets what it knows.  It removes:
   something sets it: down both sides of each branch, past instructions that leave it (a signed
   compare's top word, an `eor` and a `bpl` to a `bcc`, and `rep m`), and at a jump; a call or a
   return doesn't read it (nothing called takes the carry, and it comes back with the callee's)
-  (`#!case TestIR816BackendPeephole`).
+  (`#!case TestIR816BackendPeephole`, `#!case Diff06CompareWithWideConstant`).  Following the carry
+  so far keeps 0.02% to 0.06% more of the W65C816's bytes in the 65 suites than looking only at the
+  branches after the compare did, which dropped a compare whose carry was read later.
 
 ```text
 before:                     after:
