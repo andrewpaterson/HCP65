@@ -7,6 +7,7 @@
 #include "HCP65Lib/HCP65PS2Mouse.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Graphics.h"
+#include "BaseLib/FatImageFile.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
@@ -20,6 +21,17 @@
 #define TEST_WINDOW_BRIGHT_TEXT		3		//WindowLib's TC_Panel, TC_BrightText, TC_Editor and TC_Accent.
 #define TEST_WINDOW_EDITOR			6
 #define TEST_WINDOW_ACCENT			10
+#define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
+#define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font and the devices' descriptions are read and the theme made first.
+#define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
+#define TEST_WINDOW_TEXT_ROWS		100
+#define TEST_WINDOW_TEXT_DRAWN		200			//Pixels of a label and a field, at least.
+#define TEST_WINDOW_TEXT_TYPED		40			//Pixels more for a character typed: a caret is under 30.
+#define TEST_WINDOW_TEXT_WAIT_RUNS	10			//After the typed character is drawn, for the frame that has it.
+#define TEST_WINDOW_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_
+#define TEST_WINDOW_FONT_FOLDER		TEST_WINDOW_COMMON "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib" _FS_ "Input" _FS_ "TrueTypeFont" _FS_
+#define TEST_WINDOW_FONT			"Inter-Regular-14pt"
+#define TEST_WINDOW_LIBRARIES		TEST_WINDOW_COMMON "Libraries" _FS_
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -48,17 +60,18 @@ static uint32 TestKernalWindowPixel(uint32* puiFrame, int x, int y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// TEST_HCP65_WINDOW_FRAME names a file the window's 640 by 480 frame is
-// written to as it is first shown, four bytes a pixel (blue, green, red,
-// 255), to look at.
+// szVariable (TEST_HCP65_WINDOW_FRAME, and TEST_HCP65_WINDOW_TEXT_FRAME
+// for the label and the text field) names a file the window's 640 by 480
+// frame is written to, four bytes a pixel (blue, green, red, 255), to look
+// at.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalWindowWriteFrame(uint32* puiFrame)
+static void TestKernalWindowWriteFrame(uint32* puiFrame, const char* szVariable)
 {
 	const char*	szFile;
 	FILE*		pFile;
 
-	szFile = getenv("TEST_HCP65_WINDOW_FRAME");
+	szFile = getenv(szVariable);
 	if (szFile && (szFile[0] != '\0'))
 	{
 		pFile = fopen(szFile, "wb");
@@ -73,6 +86,53 @@ static void TestKernalWindowWriteFrame(uint32* puiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Copies the blank SD card image to Output/WindowCard.img and puts
+// wintest.exe, the drivers of its machine's boards and the math tables on
+// it (the program is linked with them: without them every multiply is
+// wrong).  With bText also what WindowLib's components read: TestWindowLib's
+// font as \Input\TrueTypeFont (the folder the font names for its cels),
+// and InputLib's and WinInputLib's descriptions of the devices where they
+// are beside each other in CommonLibraries (\InputLib\xml and
+// \WinInputLib\xml: the second names the first's Categories.xml by its
+// relative path).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalPutWindowFiles(bool bText)
+{
+	static const char*	aszLibraries[] = { "StandardLib", "SupportLib", "InputLib", "WindowLib", "WinHCP65Lib", NULL };
+	CFatImage			cImage;
+	bool				bResult;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_WINDOW_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_HCP65_WINDOW_PROGRAM, aszLibraries, TEST_HCP65_WINDOW_HEAP, true) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER) ||
+		!TestKernalPutTables(TEST_HCP65_WINDOW_CARD_IMAGE))
+	{
+		return false;
+	}
+	if (!bText)
+	{
+		return true;
+	}
+
+	cImage.Init();
+	bResult = cImage.Open(TEST_HCP65_WINDOW_CARD_IMAGE);
+	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".font", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".font");
+	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".cels", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".cels");
+	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".png", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".png");
+	bResult = bResult && cImage.PutDiskFolder("\\InputLib\\xml", TEST_WINDOW_LIBRARIES "InputLib" _FS_ "xml");
+	bResult = bResult && cImage.PutDiskFolder("\\WinInputLib\\xml", TEST_WINDOW_LIBRARIES "WinInputLib" _FS_ "xml");
+	bResult = bResult && cImage.Save(TEST_HCP65_WINDOW_CARD_IMAGE);
+	cImage.Close();
+	cImage.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // WindowLib on the HCP65 (DRGViewPlan.txt Part D): wintest.exe (Programs/
 // WindowTest) shows a WindowLib window through WinHCP65Lib on the Window
 // machine, whose PS2 Board has the test's keyboard and mouse.  The picture
@@ -82,9 +142,8 @@ static void TestKernalWindowWriteFrame(uint32* puiFrame)
 // and the program, which waits for the pointer to pass its line, exits.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalWindow(STestKernal* psKernal)
+static void TestKernalWindowBoxes(STestKernal* psKernal)
 {
-	static const char*		aszLibraries[] = { "StandardLib", "SupportLib", "InputLib", "WindowLib", "WinHCP65Lib", NULL };
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
 	CHCP65SDCard*			pcSDCard;
@@ -108,12 +167,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 	int						iStep;
 	int						i;
 
-	if (!TestKernalCopyBlankCard(TEST_HCP65_WINDOW_CARD_IMAGE) ||
-		!TestKernalPutExe(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_HCP65_WINDOW_PROGRAM, aszLibraries, TEST_HCP65_WINDOW_HEAP, true) ||
-		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
-		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
-		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER) ||
-		!TestKernalPutTables(TEST_HCP65_WINDOW_CARD_IMAGE))
+	if (!TestKernalPutWindowFiles(false))
 	{
 		AssertTrue(false);
 		return;
@@ -184,7 +238,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 161, 122));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 162, 120));
 
-				TestKernalWindowWriteFrame(puiFrame);
+				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_FRAME");
 
 				//The pointer goes 70 right and 60 down, to inside the outline.  The window draws nothing for it.
 				cMouse.Move(70, 60);
@@ -236,5 +290,202 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The sum of the pixels of the picture's top TEST_WINDOW_TEXT_ROWS rows,
+// where the label and the text field are, and how many of them aren't
+// uiPanel.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* puiDrawn)
+{
+	uint32	uiSum;
+	uint32	uiPixel;
+	int		x;
+	int		y;
+
+	uiSum = 0;
+	*puiDrawn = 0;
+	for (y = 0; y < TEST_WINDOW_TEXT_ROWS; y++)
+	{
+		for (x = 0; x < TEST_WINDOW_WIDTH; x++)
+		{
+			uiPixel = TestKernalWindowPixel(puiFrame, x, y);
+			uiSum = uiSum * 31 + uiPixel;
+			if (uiPixel != uiPanel)
+			{
+				(*puiDrawn)++;
+			}
+		}
+	}
+	return uiSum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// WindowLib's components on the HCP65: wintest.exe with TEST_WINDOW_TEXT
+// reads the card's font and the devices' descriptions and shows a label
+// and a text field, which has the focus.  The test sees them drawn (the
+// label's and the field's pixels on the panel), types A on the PS/2
+// keyboard, sees the character drawn, and moves the mouse past the
+// program's line.  The program exits with 0 only if the field then holds
+// what it began with and an a: the key went from the keyboard's scan code
+// through InputLib and WindowLib's key map to the focused component.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowText(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65VideoBoard*		pcVideo;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	uint8*					puiRAM;
+	uint32*					puiFrame;
+	uint32					uiStatus;
+	uint32					uiWidth;
+	uint32					uiHeight;
+	uint32					uiPanel;
+	uint32					uiBright;
+	uint32					uiSum;
+	uint32					uiShownSum;
+	uint32					uiDrawn;
+	uint32					uiShownDrawn;
+	uint64					uiShownCycles;
+	uint64					uiTypedCycles;
+	uint64					auiStageCycles[TEST_WINDOW_STAGES];
+	int						iStep;
+	int						iWait;
+	int						i;
+
+	if (!TestKernalPutWindowFiles(true))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_TEXT, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_SD, HCP65_SD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_VIDEO, HCP65_VIDEO_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_PS2, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	iStep = 0;
+	iWait = 0;
+	uiShownCycles = 0;
+	uiTypedCycles = 0;
+	uiShownSum = 0;
+	uiShownDrawn = 0;
+	uiDrawn = 0;
+	memset(auiStageCycles, 0, sizeof(auiStageCycles));
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_WINDOW_TEXT_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+
+		uiWidth = 0;
+		uiHeight = 0;
+		if ((iStep < 3) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
+			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
+			uiSum = TestKernalWindowTextSum(puiFrame, uiPanel, &uiDrawn);
+			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright) &&
+				(uiDrawn > TEST_WINDOW_TEXT_DRAWN))
+			{
+				//The window, with the label's and the field's pixels on the panel.
+				uiShownCycles = cHCP65.NumCycles();
+				uiShownSum = uiSum;
+				uiShownDrawn = uiDrawn;
+				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_TEXT_FRAME");
+				AssertTrue(cKeyboard.Key("A", true));
+				AssertTrue(cKeyboard.Key("A", false));
+				iStep = 1;
+			}
+			else if ((iStep == 1) && (uiDrawn > uiShownDrawn + TEST_WINDOW_TEXT_TYPED))
+			{
+				//More of the field is drawn: the character (a caret alone is fewer pixels).
+				uiTypedCycles = cHCP65.NumCycles();
+				iStep = 2;
+			}
+			else if (iStep == 2)
+			{
+				iWait++;
+				if (iWait == TEST_WINDOW_TEXT_WAIT_RUNS)
+				{
+					TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_TYPED_FRAME");
+					cMouse.Move(100, 0);
+					iStep = 3;
+				}
+			}
+		}
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if ((sStatus.uiUserValue > 0) && (sStatus.uiUserValue < TEST_WINDOW_STAGES) && (auiStageCycles[sStatus.uiUserValue] == 0))
+		{
+			auiStageCycles[sStatus.uiUserValue] = cHCP65.NumCycles();
+		}
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("window text run %d: state %d, exit %d, step %d, frame %ux%u, drawn %u\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, uiWidth, uiHeight, uiDrawn);
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(3, iStep);
+	if (getenv("TEST_HCP65_TIMES"))
+	{
+		//To the nearest run, TEST_WINDOW_RUN_CYCLES.
+		printf("Window text, cycles: to main %llu, the font %llu, the theme %llu, the components %llu, the devices' descriptions %llu, the devices %llu, "
+			"shown %llu, the typed character %llu\n", (unsigned long long)auiStageCycles[1], (unsigned long long)(auiStageCycles[2] - auiStageCycles[1]),
+			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
+			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiStageCycles[6] - auiStageCycles[5]),
+			(unsigned long long)(uiShownCycles - auiStageCycles[6]), (unsigned long long)(uiTypedCycles - uiShownCycles));
+	}
+
+	free(puiFrame);
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalWindow(STestKernal* psKernal)
+{
+	TestKernalWindowBoxes(psKernal);
+	TestKernalWindowText(psKernal);
 }
 

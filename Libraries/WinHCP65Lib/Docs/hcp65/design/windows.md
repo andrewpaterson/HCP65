@@ -68,6 +68,30 @@ tells the window on top.  A window waiting for events polls the ports every time
   direct colour, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
   where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
+- The same test again with WindowLib's components: the program reads a font and the devices' descriptions from the
+  card, makes the Jewel dark theme, and shows a label and a text field with the focus.  The test types A on the
+  PS/2 keyboard and sees the character drawn; the program's exit code says the field holds it, so the key went from
+  the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
+  what each part of the start cost.
+
+## Measured
+
+`wintest.exe`'s label and text field on the emulated machine (TestHCP65Lib Release x64, 2026-12-11; cycles to the
+nearest two million, seconds at the board's 25 MHz):
+
+| Part | Cycles | Seconds |
+|---|---|---|
+| The kernal's boot and the program's load (1.2 MB) | 241M | 9.7 |
+| The font read (TestWindowLib's Inter 14, a colour PNG) | 648M | 25.9 |
+| The Jewel dark theme made (its images drawn) | 1,404M | 56.2 |
+| The label and the text field made and laid out | 36M | 1.4 |
+| The devices' descriptions read (InputLib's and WinInputLib's XML, 190 KB) | 1,290M | 51.6 |
+| The keyboard and mouse made from them | 640M | 25.6 |
+| The window first shown | 76M | 3.0 |
+| A typed character drawn | 60M | 2.4 |
+
+The start is nearly three minutes and a key takes over two seconds to show: neither is usable yet.  Where the
+cycles go inside each part isn't measured.
 
 ## Decisions
 
@@ -85,5 +109,6 @@ tells the window on top.  A window waiting for events polls the ports every time
 - With the kernal's console on the PS2 keyboard, port 1 is the console's and the keys can't be read; they can when
   the console is the UART's (DRGViewPlan's questions).
 - A window can't be dragged, and only the first can be full screen.
+- A second window (a dialog, a menu) hasn't been shown on the machine.
 - The window palette's text edge ramps (entries 64 to 255) aren't used: a character's edges are direct colour.
 - No sound factory.

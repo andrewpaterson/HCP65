@@ -3,6 +3,11 @@
 //a colour that isn't the theme's (direct colour) and the outline of a box.  It stays until the pointer is moved to
 //the right of WINDOW_TEST_STOP_X, which the test does with the mouse, then exits with 0.  Another exit code is the
 //WINDOW_TEST_* that went wrong.
+//
+//With the argument WINDOW_TEST_TEXT the window is WindowLib's components instead: a label and a text field, with
+//the card's font, the Jewel dark theme, and the keyboard and mouse as InputLib's devices (the card's descriptions).  The field has the
+//focus; the test types a key into it, and the program exits with 0 if the field's text is then WINDOW_TEST_TYPED.
+#include <string.h>
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -15,6 +20,17 @@
 #include "WindowLib/Canvas.h"
 #include "WindowLib/CanvasDraw.h"
 #include "WindowLib/JewelTheme.h"
+#include "WindowLib/WindowTheme.h"
+#include "WindowLib/ClearCanvasDraw.h"
+#include "WindowLib/FlowContainer.h"
+#include "WindowLib/Label.h"
+#include "WindowLib/TextField.h"
+#include "WindowLib/Focus.h"
+#include "WindowLib/ComponentInput.h"
+#include "WindowLib/WindowInputSource.h"
+#include "InputLib/Input.h"
+#include "SupportLib/FontReader.h"
+#include "HCP65User.h"
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
 #include "WinHCP65Lib/WinHCP65Input.h"
 
@@ -24,6 +40,20 @@
 #define WINDOW_TEST_NO_KEYBOARD		4
 #define WINDOW_TEST_NOT_SHOWN		5
 #define WINDOW_TEST_NO_CLOCK		6
+#define WINDOW_TEST_NO_FONT			7
+#define WINDOW_TEST_NO_INPUT		8
+#define WINDOW_TEST_NOT_TYPED		9
+#define WINDOW_TEST_TEXT			0x5458		//TestHCP65KernalWindow's argument for the label and the text field.
+#define WINDOW_TEST_FONT			"\\Input\\TrueTypeFont\\Inter-Regular-14pt.font"	//The font names its cels' folder, from the root.
+#define WINDOW_TEST_INPUT			"\\WinInputLib\\xml"
+#define WINDOW_TEST_FIELD			"abc"
+#define WINDOW_TEST_TYPED			"abca"
+#define WINDOW_TEST_STAGE_FONT		1			//KernalPutValue as each part of the start begins, for the test to time.
+#define WINDOW_TEST_STAGE_THEME		2
+#define WINDOW_TEST_STAGE_COMPONENTS	3
+#define WINDOW_TEST_STAGE_INPUT		4
+#define WINDOW_TEST_STAGE_DEVICES	5
+#define WINDOW_TEST_STAGE_SHOW		6
 
 
 class CWindowTestDraw : public CCanvasDraw
@@ -181,6 +211,107 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The label and the text field.  The ticks stop the window when the
+// pointer passes the line, as for the boxes.
+//
+//////////////////////////////////////////////////////////////////////////
+static int WindowTestText(CWinHCP65Input* pcInput)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindowTestTick>		pTick;
+	Ptr<CWindow>				pWindow;
+	Ptr<CFont>					pFont;
+	Ptr<CWindowTheme>			pTheme;
+	Ptr<CFlowContainer>			pFlow;
+	Ptr<CLabel>					pLabel;
+	Ptr<CTextField>				pField;
+	Ptr<CInput>					pInput;
+	Ptr<CWindowInputSource>		pSource;
+	CComponentInput				cComponentInput;
+	int							iResult;
+
+	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	ORoot()->Add(pFactory);
+	pFactory->SetInput(pcInput);
+
+	pTick = OMalloc<CWindowTestTick>(&pFactory);
+	pWindow = OMalloc<CWindow>("Window Test", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
+		ARGB_None);
+	ORoot()->Add(pWindow);
+
+	iResult = 0;
+	KernalPutValue(WINDOW_TEST_STAGE_FONT);
+	pFont = FontReader((char*)WINDOW_TEST_FONT);
+	if (pFont.IsNull())
+	{
+		iResult = WINDOW_TEST_NO_FONT;
+	}
+	else
+	{
+		KernalPutValue(WINDOW_TEST_STAGE_THEME);
+		pTheme = CJewelTheme::CreateDarkTheme(pWindow, pFont);
+
+		KernalPutValue(WINDOW_TEST_STAGE_COMPONENTS);
+		pFlow = OMalloc<CFlowContainer>(pWindow);
+		pWindow->SetContainer(pFlow);
+		pLabel = OMalloc<CLabel>(pWindow, pFont, "Hello HCP65");
+		pFlow->AddComponent(pLabel);
+		pField = OMalloc<CTextField>(pWindow, pTheme, WINDOW_TEST_FIELD);
+		pFlow->AddComponent(pField);
+		pWindow->Layout();
+		pWindow->GetFocus()->SetFocus(pField);
+
+		KernalPutValue(WINDOW_TEST_STAGE_INPUT);
+		pInput = OMalloc<CInput>((CNativeInput*)NULL);
+		if (!pInput->Read(WINDOW_TEST_INPUT))
+		{
+			iResult = WINDOW_TEST_NO_INPUT;
+		}
+		KernalPutValue(WINDOW_TEST_STAGE_DEVICES);
+		if ((iResult != 0) || !pInput->AddNativeInput(pcInput))
+		{
+			iResult = WINDOW_TEST_NO_INPUT;
+		}
+		else
+		{
+			pSource = OMalloc<CWindowInputSource>(pInput);
+			cComponentInput.Init(&pSource, &pWindow);
+			cComponentInput.AddKeyboards();
+			cComponentInput.AddMice();
+			pWindow->SetComponentInput(&cComponentInput);
+
+			KernalPutValue(WINDOW_TEST_STAGE_SHOW);
+			if (!pWindow->Show())
+			{
+				iResult = WINDOW_TEST_NOT_SHOWN;
+			}
+			else if (strcmp(pField->GetText(), WINDOW_TEST_TYPED) != 0)
+			{
+				iResult = WINDOW_TEST_NOT_TYPED;
+			}
+			pWindow->SetComponentInput(NULL);
+			cComponentInput.Kill();
+		}
+	}
+
+	pSource = NULL;
+	pInput = NULL;
+	pField = NULL;
+	pLabel = NULL;
+	pFlow = NULL;
+	pTheme = NULL;
+	pFont = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	pTick = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	return iResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
@@ -208,7 +339,7 @@ int main(void)
 	}
 	else
 	{
-		iResult = WindowTestRun(&cInput);
+		iResult = (KernalGetArgument() == WINDOW_TEST_TEXT) ? WindowTestText(&cInput) : WindowTestRun(&cInput);
 	}
 
 	ObjectsFlush();

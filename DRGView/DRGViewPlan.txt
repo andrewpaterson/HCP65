@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6 and D-1 (WinHCP65Lib: a window on the machine, tested) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part D: D-5's measurements of real windows (text, a menu), which decide D-2 (Q7), then D-4
-Waiting on the user: Q6 (the keyboard under the console), Q7 (D-2 after the measurements)
+Next: Part D: profile the first show and a key's repaint (D-5), which decide D-2 (Q7) and the start (Q8), then D-4
+Waiting on the user: Q6 (the keyboard under the console), Q7 (D-2 after the measurements), Q8 (the start's three minutes)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -259,8 +259,9 @@ D-1 WinHCP65Lib (HCP65/Libraries): CNativeWindowFactory, CNativeWindow, CNativeC
     keyboard's scan codes become Windows raw input's keys, so WinInputLib's descriptions and WindowLib's key map
     are used as they are.  Its page is Libraries/WinHCP65Lib/Docs/hcp65/design/windows.md.  Tested: TestHCP65Lib's
     TestWinHCP65 (colours and keys) and its kernal test Window, where wintest.exe shows a window of boxes on the
-    emulated machine and the test moves the mouse (the frame, the pointer, the exit).  Not yet on the machine: text
-    (a font and WinInputLib's XML on the card), a key typed into a component, a second window.  The program
+    emulated machine and the test moves the mouse (the frame, the pointer, the exit), and again with a label and a
+    text field in the Jewel dark theme, a font and the devices' descriptions read from the card and a key typed
+    into the field.  Not yet on the machine: a second window (a dialog, a menu).  The program
     builder finds an HCP65 library (HCP65AddProgram).  A card for a program linked with the math tables must carry
     them (TestKernalPutTables): without them every multiply is wrong, which looks like writes through null.
 D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: canvases of a byte a pixel in the window
@@ -278,6 +279,12 @@ D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on th
     with FontOpacityImageWriter when Part G needs it.
 D-4 The 3D view's component: the renderer's frame in a canvas, copied to the window (the two planes of A6).
 D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
+    First numbers, 2026-12-11, wintest.exe's label and text field on the emulated machine (TestHCP65Lib Release
+    x64; cycles, and seconds at 25MHz): the boot and the program's load 241M (9.7 s), the font 648M (25.9 s), the
+    Jewel dark theme made 1,404M (56.2 s), the two components 36M (1.4 s), the devices' descriptions read 1,290M
+    (51.6 s), the keyboard and mouse made from them 640M (25.6 s), the window first shown 76M (3.0 s), a typed
+    character drawn 60M (2.4 s).  Nearly three minutes to start and over two seconds a key: Q8.  What is inside
+    each isn't measured yet (the emulator's profiler, TestHCP65KernalProfile's, is the tool).
 D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount and GetDebugMicroseconds are 0 on
     the 65s (Timer_65C64.cpp, compiled for both processors), so on the machine a changed window is never due a
     frame (CWindow::IsFrameDue) and the caret, tool tips, key repeat and drags never move; TestWindowLib65 found it
@@ -562,3 +569,10 @@ Q7  D-2 after D-1.  D-1 is built over WindowLib's own canvases, converted at pre
     conversion and two or three bytes a pixel, and costs a second form of every drawer of text, cels and blends.
     D-5's measurements of a real window say whether it is needed.  The window palette's text edge ramps (A8, Q3) are
     used only if it is.  Open.
+
+Q8  A WindowLib program's start and its speed (D-5's first numbers).  Of the 173 s to a first window, 56 s is the
+    theme's images drawn, 52 s the devices' descriptions read from XML and 26 s the devices made from them, 26 s
+    the font; a key then takes 2.4 s to show.  Things that could be done, none decided: the theme's images and the
+    font kept on the card as the machine uses them (made once, by the host or the first run), the standard keyboard
+    and mouse described in code or in a small file of their own instead of the 190 KB of XML, and a profile of the
+    show and the key's repaint before choosing between D-2 and something smaller.  Open: which, in what order.
