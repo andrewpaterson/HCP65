@@ -3,5 +3,6 @@
   <Program File="..\Drivers\PS2Board\Output\$(Platform)\$(Configuration)\PS2.DRV" Path="\OS\Drivers\PS2.DRV"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS"/>
   <Program File="..\PS2Test\Output\$(Platform)\$(Configuration)\ps2test.exe" Path="\ps2test.exe"/>
 </Card>

@@ -166,10 +166,11 @@ static uint8 KernalSatellitesUp(void)
 // bus is free): a satellite raised its request.  Notes the raises it has
 // seen, signals itself and every satellite (passing the signal on, and the
 // NMI lets the requests drop), and waits a little for them to drop; one
-// still up interrupts again.
+// still up interrupts again.  A root the seldom code is forbidden to
+// (HCP65Kernal.vcxproj's SeldomForbidden), so global.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalRequestInterrupt(void* pvContext)
+extern "C" void KernalRequestInterrupt(void* pvContext)
 {
 	uint8	uiRequests;
 	uint16	uiPolls;
@@ -1687,6 +1688,7 @@ void KernalStartSatellites(void)
 	}
 	memset(gpsKernalShared, 0, sizeof(SKernalShared));
 	memcpy(gpsKernalShared->auiTableBanks, gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS);
+	gpsKernalShared->uiSeldom = guiKernalSeldom;
 	gpsKernalShared->uiForeground = KernalForegroundID();
 	psBlock->psShared = gpsKernalShared;
 	psBlock->uiNumParts = KERNAL_BOOT_BLOCK_PARTS;
@@ -2091,6 +2093,7 @@ void KernalSatellite(void)
 	{
 		gpsKernalShared = psBlock->psShared;
 		memcpy(gauiKernalTableBanks, gpsKernalShared->auiTableBanks, KERNAL_NUM_TABLE_BANKS);
+		KernalFixSeldom(gpsKernalShared->uiSeldom);
 		KernalSetNmiPointers();
 		KernalReportBoards();
 	}

@@ -1694,10 +1694,12 @@ KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 //
 // A program call (HCP65User.h's SKernalProgramCall), whose block is at
 // uiAddress in the running process's memory: start, wait for, end and
-// list processes, sleep, and give the console.
+// list processes, sleep, and give the console.  Seldom code
+// (HCP65Kernal.vcxproj's SeldomEntries), in main memory: a call is never
+// made while the main bus is busy.
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
+extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 {
 	SKernalProgramCall	sCall;
 	SKernalProgramInfo	sInfo;

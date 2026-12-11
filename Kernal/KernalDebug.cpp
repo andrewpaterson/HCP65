@@ -103,6 +103,24 @@ void KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The seldom code, szPath, was put at uiAddress in main memory (uiSize
+// bytes, relocated, not run yet), one copy every processor calls: a
+// debugger moves its lines and symbols there.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugSeldom(const char* szPath, uint32 uiAddress, uint32 uiSize)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_SELDOM;
+	gsKernalDebugMessage.uiValue = 0;
+	gsKernalDebugMessage.uiAddress = uiAddress;
+	gsKernalDebugMessage.uiSize = uiSize;
+	KernalDebugSetName(szPath);
+	KernalDebugTell(&gsKernalDebugMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Coprocessor uiUnit of the Coprocessor Board in uiSlot was given the
 // program szPath (loaded, not run yet), or with "" was reset or closed:
 // a debugger binds the program's breakpoints in its space before it runs

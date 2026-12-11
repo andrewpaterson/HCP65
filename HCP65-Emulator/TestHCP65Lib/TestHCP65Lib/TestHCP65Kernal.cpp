@@ -514,14 +514,14 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 //
 // Whether the start up has finished: the start up program ran (or
 // couldn't), or the boot loader or the kernal stopped short (no main
-// memory, no card, no volume, no OS.SYS).  Until the boot loader has
+// memory, no card, no volume, no OS.SYS, OS2.SYS or OS3.SYS).  Until the boot loader has
 // cleared the status it is whatever MPU RAM held ($CC in fill mode, or
 // what the last boot left before a reset).
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestKernalIsDone(STestKernalStatus* psStatus)
 {
-	if (((psStatus->uiState >= TEST_KERNAL_STATE_BOOT_FAILED) && (psStatus->uiState <= TEST_KERNAL_STATE_NO_OS)) || (psStatus->uiState == TEST_KERNAL_STATE_NO_LATE))
+	if (((psStatus->uiState >= TEST_KERNAL_STATE_BOOT_FAILED) && (psStatus->uiState <= TEST_KERNAL_STATE_NO_OS)) || (psStatus->uiState == TEST_KERNAL_STATE_NO_LATE) || (psStatus->uiState == TEST_KERNAL_STATE_NO_SELDOM))
 	{
 		return true;
 	}
@@ -821,8 +821,9 @@ static bool TestKernalReadTables(uint8* puiDest)
 //////////////////////////////////////////////////////////////////////////
 //
 // Output/szImage, a copy of the emulator's blank SD card image, with the
-// kernal on it (Output/OS.SYS and OS2.SYS as \OS\OS.SYS and \OS\OS2.SYS)
-// for the boot loader and the kernal to load.
+// kernal on it (Output/OS.SYS, OS2.SYS and OS3.SYS as \OS\OS.SYS,
+// \OS\OS2.SYS and \OS\OS3.SYS) for the boot loader and the kernal to
+// load.
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestKernalCopyBlankCard(const char* szImage)
@@ -837,6 +838,7 @@ bool TestKernalCopyBlankCard(const char* szImage)
 	AssertTrue(bResult);
 	bResult = bResult && FatPutDiskFileOnImage(szImage, HCP65_OS_PATH, TEST_HCP65_OS_FILE);
 	bResult = bResult && FatPutDiskFileOnImage(szImage, HCP65_LATE_PATH, TEST_HCP65_LATE_FILE);
+	bResult = bResult && FatPutDiskFileOnImage(szImage, HCP65_SELDOM_PATH, TEST_HCP65_SELDOM_FILE);
 	AssertTrue(bResult);
 	return bResult;
 }
@@ -1092,19 +1094,19 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 	TestKernalBuilt(iStart);
 	AssertString("", pcBuilder->GetErrors());
 	AssertTrue(bBuilt);
-	if (!bBuilt)
+	if (getenv("TEST_HCP65_MAP") && pcBuilder->GetBuilder()->GetLinker())
 	{
-		return false;
-	}
-	if (getenv("TEST_HCP65_MAP"))
-	{
-		//The link map, to find what is at an address.
+		//The link map, to find what is at an address (and what didn't fit, when the image couldn't be made).
 		pFile = fopen(szMap, "wb");
 		if (pFile)
 		{
 			fputs(pcBuilder->GetBuilder()->GetLinker()->GetMap(), pFile);
 			fclose(pFile);
 		}
+	}
+	if (!bBuilt)
+	{
+		return false;
 	}
 	szMissing.Init();
 	pcBuilder->GetBuilder()->GetMissingNames(&szMissing);
@@ -1157,6 +1159,15 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue((uiAddress >= HCP65_LATE_START) && (uiAddress < HCP65_LATE_END));
 	AssertTrue(psKernal->cOS.GetSymbol("_main", &uiAddress));
 	AssertTrue(uiAddress < HCP65_OS_CODE_END);
+	//Its seldom code (OS3.SYS) is a module the rest calls through trampolines in OS.SYS: a seldom entry's address is
+	//its trampoline's.
+	psKernal->uiSeldomBanks = (psKernal->cOS.GetBuilder()->GetLinker()->GetSeldomSize() + 0xFFFF) >> 16;
+	AssertTrue(psKernal->uiSeldomBanks > 0);
+	AssertTrue(psKernal->cOS.GetBuilder()->GetLinker()->NumSeldomTrampolines() > 0);
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalCallProgram.ax", &uiAddress));
+	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
+	psKernal->uiSeldomJump = uiAddress;
 	TestKernalExports(psKernal);
 
 	//Start.asm's lines are in the line table, as the C++ units' are, so a debugger can stop at them: the native
@@ -1448,6 +1459,20 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertFalse(pcPort->TakeDriverEvent(&sDriver));
 	AssertTrue(pcStray->IsQuiet());
 
+	//The debug port was told where the seldom code (OS3.SYS) went, the start of a main memory bank, and (watched) the
+	//run stopped before it ran.
+	AssertTrue(pcPort->GetSeldom() != NULL);
+	if (pcPort->GetSeldom())
+	{
+		AssertString(HCP65_SELDOM_PATH, pcPort->GetSeldom()->szName);
+		AssertIntHex(0, pcPort->GetSeldom()->uiAddress & 0xFFFF);
+		AssertTrue(pcPort->GetSeldom()->uiAddress >= 0x200000);	//Kernel mode reaches main memory from $200000.
+		AssertTrue(pcPort->GetSeldom()->uiSize > 0);
+		AssertTrue(pcPort->GetSeldom()->uiSize <= psKernal->uiSeldomBanks * 0x10000);
+	}
+	AssertTrue(pcPort->TakeSeldomEvent(&sDriver));
+	AssertFalse(pcPort->TakeSeldomEvent(&sDriver));
+
 	//boottest.exe ran squares.cop on the coprocessor (BootCheckCoprocessor; it exits with 600 and the step if the job
 	//went wrong), which ran, and closing it stopped it.
 	AssertTrue(pcCoprocessors->GetMPU(0)->NumCycles() > 0);
@@ -1488,10 +1513,10 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	}
 
 	//The kernal doesn't clear main memory: a bank no process was given still holds the fill byte.  Processes are given
-	//banks from the lowest and the main memory heap takes them from the highest (window 1's top), so the bank below the
-	//heap's is one.
+	//banks from the lowest and the main memory heap and the seldom code take them from the highest (window 1's top), so
+	//the bank below theirs is one.
 	uiHeapBanks = (sStatus.uiMainHeapPeak + 0xFFFF) >> 16;
-	uiUnusedBank = HCP65_MEMORY_WINDOW_SIZE + ((sStatus.uiMainBanks - uiHeapBanks - 1) << 16);
+	uiUnusedBank = HCP65_MEMORY_WINDOW_SIZE + ((sStatus.uiMainBanks - uiHeapBanks - psKernal->uiSeldomBanks - 1) << 16);
 	AssertInt(HCP65_DEBUG_FILL_BYTE, *cHCP65.MainMemoryAt(uiUnusedBank));
 	AssertInt(HCP65_DEBUG_FILL_BYTE, *cHCP65.MainMemoryAt(uiUnusedBank + 0xFFFF));
 	AssertInt(20000, sStatus.uiUserValue);
@@ -1614,6 +1639,36 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertInt(100 + TEST_KERNAL_PROCESS_BAD_ADDRESS, sStatus.uiExitCode);
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cFileUtil.Delete(TEST_HCP65_MISPLACED_CARD);
+
+	//The kernal stops without its seldom code (OS3.SYS) and says why: a card without it, then a card whose OS3.SYS
+	//isn't a module.
+	for (i = 0; i < 2; i++)
+	{
+		AssertTrue(cFileUtil.Copy(TEST_HCP65_BLANK_SD_CARD, TEST_HCP65_NO_SELDOM_CARD));
+		AssertTrue(FatPutDiskFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_OS_PATH, TEST_HCP65_OS_FILE));
+		AssertTrue(FatPutDiskFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_LATE_PATH, TEST_HCP65_LATE_FILE));
+		if (i == 1)
+		{
+			memset(auiFrames, 0xAA, 64);
+			AssertTrue(FatPutFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_SELDOM_PATH, auiFrames, 64));
+		}
+		AssertTrue(pcSDCard->InsertCard(TEST_HCP65_NO_SELDOM_CARD, false, TEST_HCP65_CARD_SOCKET));
+		cHCP65.Reset();
+		sStatus.uiState = 0;
+		for (uiFrames = 0; uiFrames < TEST_HCP65_MAX_RUNS; uiFrames++)
+		{
+			cHCP65.Run(TEST_HCP65_RUN_CYCLES);
+			TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+			if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+			{
+				break;
+			}
+		}
+		AssertInt(TEST_KERNAL_STATE_NO_SELDOM, sStatus.uiState);
+		AssertInt((i == 0) ? TEST_KERNAL_LOAD_NOT_FOUND : TEST_KERNAL_LOAD_BAD_FILE, sStatus.uiBootResult);
+		pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+		cFileUtil.Delete(TEST_HCP65_NO_SELDOM_CARD);
+	}
 
 	//modplay.exe is debugged on this card (BootCard.hcp65card): there boottest.exe's argument is zero, so it plays
 	//the whole song.

@@ -3,5 +3,6 @@
   <Program File="..\Drivers\VideoBoard\Output\$(Platform)\$(Configuration)\VIDEO.DRV" Path="\OS\Drivers\VIDEO.DRV"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS"/>
   <Program File="..\VideoTest\Output\$(Platform)\$(Configuration)\vidtest.exe" Path="\vidtest.exe"/>
 </Card>

@@ -172,6 +172,7 @@ struct SKernalScaledRows
 void			KernalMainScaledRows(SKernalScaledRows* psRows);
 
 uint16			KernalStartDriver(CKernalDriver* pcDriver, uint16 uiSlot);
+extern "C" void	KernalDriverInterrupt(void* pvContext);	//The dispatch's handler for a driver's board.
 CKernalDriver*	KernalGetDriver(uint16 uiSlot);
 CKernalDriver*	KernalFindDriver(const char* szManufacturer, const char* szName, uint16 uiIndex);
 void			KernalCloseDrivers(uint8 uiProcess);

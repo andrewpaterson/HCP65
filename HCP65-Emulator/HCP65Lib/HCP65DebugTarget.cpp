@@ -1081,11 +1081,13 @@ static void HCP65DebugModule(SHCP65DebugDriver* psDriver, SDebugModule* psDest)
 
 
 bool CHCP65DebugTarget::HasModules(void) const								{ return true; }
-size CHCP65DebugTarget::NumModules(void) const								{ return mpcHCP65->GetDebugPort()->NumDrivers(); }
+size CHCP65DebugTarget::NumModules(void) const								{ return mpcHCP65->GetDebugPort()->NumDrivers() + (mpcHCP65->GetDebugPort()->GetSeldom() ? 1 : 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The kernal's seldom code first (if it put it; it does before any
+// driver), then the drivers.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::GetModule(size uiIndex, SDebugModule* psDest)
@@ -1093,6 +1095,15 @@ bool CHCP65DebugTarget::GetModule(size uiIndex, SDebugModule* psDest)
 	CHCP65DebugPort*	pcPort;
 
 	pcPort = mpcHCP65->GetDebugPort();
+	if (pcPort->GetSeldom())
+	{
+		if (uiIndex == 0)
+		{
+			HCP65DebugModule(pcPort->GetSeldom(), psDest);
+			return true;
+		}
+		uiIndex--;
+	}
 	if (uiIndex >= pcPort->NumDrivers())
 	{
 		return false;
@@ -1104,7 +1115,8 @@ bool CHCP65DebugTarget::GetModule(size uiIndex, SDebugModule* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The drivers dropped by a reset, then each one loaded since.
+// The drivers and seldom code dropped by a reset, then the seldom code
+// put since, then each driver loaded since.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65DebugTarget::TakeModuleEvent(EDebugModuleEvent* peEvent, SDebugModule* psDest)
@@ -1118,7 +1130,7 @@ bool CHCP65DebugTarget::TakeModuleEvent(EDebugModuleEvent* peEvent, SDebugModule
 		*peEvent = DME_Cleared;
 		return true;
 	}
-	if (!pcPort->TakeDriverEvent(&sDriver))
+	if (!pcPort->TakeSeldomEvent(&sDriver) && !pcPort->TakeDriverEvent(&sDriver))
 	{
 		return false;
 	}

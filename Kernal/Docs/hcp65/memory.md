@@ -19,12 +19,13 @@ physical banks, each one of:
 | For processes | The rest: each either given to a process or free. |
 | Low | Window 0's lower 2MB, banks `$01`–`$1F`, with a memory board there: only ever a program's heap ([below](#low-banks)). |
 | The copier's | One bank, taken only when there are low banks. |
+| Seldom code | The banks [OS3.SYS](boot.md#os3sys) is in: the highest free ones when it loads, after the kernel's heap took its first ([`KERNAL_BANK_SELDOM`]). |
 
 The kernel keeps a count of the banks for processes and of those free, and the lowest free one, so
 giving a bank out doesn't search the table.  Processes are given banks from the bottom of main
 memory up, the lowest free first; the kernel's heap takes them from the top down.  With one Memory
 Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the kernel's heap starts at
-`$7F`, and processes have the banks from `$44` up.  Those are physical banks: a process sees the tables
+`$7F`, the seldom code is below it at `$7E`, and processes have the banks from `$44` up.  Those are physical banks: a process sees the tables
 at `$FB0000` whichever they are.
 
 **One bank is always kept free.**  No process is given main memory's last free bank: the kernel's

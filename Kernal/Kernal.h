@@ -8,7 +8,9 @@
 //loads its late code, \OS\OS2.SYS, loads each board's driver and runs the program \OS\STARTUP.TXT names.  The late
 //code is what only KernalLate and KernalCopCall lead to (HCP65Kernal.vcxproj's LateEntries, CAsm65Linker::SetLate),
 //linked to run in MPU RAM's bank 7 below the remap table's pages: OS.SYS can't be bigger, as the ROM's boot loader runs
-//from banks 4 and 5.
+//from banks 4 and 5.  Then it loads its seldom code, \OS\OS3.SYS, into main memory (KernalLoadSeldom): what only the
+//seldom entries lead to (HCP65Kernal.vcxproj's SeldomEntries, CAsm65Linker::SetSeldom, Kernal/SeldomCodePlan.txt),
+//a module the rest calls through trampolines the loader fills (KernalFixSeldom).
 //Design page: Docs/hcp65/design/kernal.md
 #define KERNAL_OS_FILE					"\\OS\\OS.SYS"
 #define KERNAL_OS_ADDRESS				0x00FF00	//OS.SYS is the bytes from here: bank 0's stubs and vectors, then banks 1 to 3.
@@ -16,6 +18,7 @@
 #define KERNAL_LATE_FILE				"\\OS\\OS2.SYS"	//The late code, from __late_start (KERNAL_LATE_START) to __late_end.
 #define KERNAL_LATE_START				0x070000	//HCP65Kernal.vcxproj's LateRegion: up to the remap table's pages for
 #define KERNAL_LATE_END					0x07F000	//process IDs $F0 to $FF (KernalScheduler.h).
+#define KERNAL_SELDOM_FILE				"\\OS\\OS3.SYS"	//The seldom code: a module, placed at the start of a main memory bank.
 #define KERNAL_STARTUP_FILE				"\\OS\\STARTUP.TXT"	//Its first line: the program's path, then its argument (decimal), if any.
 #define KERNAL_DEFAULT_STARTUP			"\\OS\\INIT.EXE"	//Without STARTUP.TXT.
 #define KERNAL_STARTUP_LENGTH			128			//The longest first line STARTUP.TXT may have.
@@ -37,6 +40,8 @@
 #define KERNAL_STATE_KERNAL_STACK		0x000D		//A kernal stack grew past its room (KernalScheduler.h): uiBootResult is whose.
 #define KERNAL_STATE_FILE_STACK_SLEEP	0x000E		//A call slept on the file stack (KernalOnFileStack): uiBootResult is whose.
 #define KERNAL_STATE_SATELLITE			0x000F		//MPU1's or MPU2's kernal is up (KernalProcessors.h) and waiting for work.
+#define KERNAL_STATE_NO_SELDOM			0x0010		//The kernal: OS3.SYS isn't on the card, isn't the kernal's module or has no room in
+													//main memory (uiBootResult is the KERNAL_LOAD_* that says which).
 
 //uiBootResult in KERNAL_STATE_NO_OS and KERNAL_STATE_NO_LATE.
 #define KERNAL_OS_SUCCESS				0
@@ -59,7 +64,8 @@ struct SKernalStatus
 	uint32	uiNumSectors;
 	uint32	uiNumClusters;
 	uint32	uiFreeClusters;
-	uint16	uiBootResult;	//KERNAL_PROCESS_* for the start up program; KERNAL_OS_* in KERNAL_STATE_NO_OS and _NO_LATE.
+	uint16	uiBootResult;	//KERNAL_PROCESS_* for the start up program; KERNAL_OS_* in KERNAL_STATE_NO_OS and _NO_LATE;
+							//KERNAL_LOAD_* in KERNAL_STATE_NO_SELDOM.
 	uint16	uiExitCode;		//The start up program's exit code.
 	uint16	uiUserValue;	//The last value a process gave the kernal (COP 1).
 	uint16	uiBootArgument;	//The start up program's argument (KernalGetArgument), from STARTUP.TXT.
@@ -87,6 +93,10 @@ struct SKernalStatus
 //The start up's rest, once main has loaded the late code: a late entry, so never inlined into main (the linker would
 //find it reached before the late code is loaded).
 extern "C" void	KernalLate(void) __attribute__((noinline));
+
+//The seldom code's place in main memory, 0 until it is loaded, and its trampolines given it (on each processor).
+extern uint32	guiKernalSeldom;
+void			KernalFixSeldom(uint32 uiBase);
 
 
 #endif // __KERNAL_H__

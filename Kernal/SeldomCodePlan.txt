@@ -1,5 +1,7 @@
-Status: in progress 2026-12-11 — Part A built (the linker's seldom code, tested in TestAssembler65Lib), QA1 (b) with it
-Next: Part B (loading the module), the user's go given 2026-12-11
+Status: in progress 2026-12-11 — Parts A and B built (the linker's seldom code; the kernal loads OS3.SYS, the tools
+write it, the debugger places it), QA1 (b) with them
+Next: Part C (the first seldom code), on the user's go
+Waiting on the user: QB1 (one shared copy for the satellites), QB2 (a card's Lines entry for OS3.SYS)
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -96,6 +98,33 @@ B4 The tools: hcp65build and TestHCP65Lib's CHCP65KernalBuilder write OS3.SYS be
    Tests: every kernal group boots with it; a card without OS3.SYS stops with KERNAL_STATE_NO_SELDOM; a Full test
    runs seldom code on MPU1 and MPU2.
 
+Built 2026-12-11:
+- B1 KernalLoadSeldom (late code) reads OS3.SYS as a driver's module is read and puts it at the start of the highest
+  free run of main memory banks that holds it (KernalTakeBanks, KERNAL_BANK_SELDOM), not in the heap: the module is
+  whole banks for as long as the kernal runs.  KernalFixSeldom adds its place to each trampoline.  A missing or bad
+  module stops with KERNAL_STATE_NO_SELDOM (16) and the KERNAL_LOAD_* result.
+- The first seldom entry is KernalCallProgram (the program calls: start, wait, end, the listing, the clock call),
+  taken from C1 now because OS.SYS overflowed without it: with the loader and the trampolines, the late code that
+  didn't fit in bank 7 spilled into early code, past $40000.
+- The forbidden roots are the interrupt handlers' entries (KernalIrqDispatch, KernalPreemptCheck,
+  KernalDriverInterrupt, KernalRequestInterrupt, CKernalSDCardBoard::Interrupt) and the exports table
+  (gauiKernalExports, which drivers call through).  The walk follows sections, and Start.asm's one text section held
+  the COP handler with the IRQ and NMI handlers, so every root reached every call: each routine there has its own
+  section now, kept (keep) so it stays in bank 1, as KernalCop and KernalProcessEntry set the data bank from their own.
+- A seldom entry's name covers its register entries (_KernalCallProgram.ax), which the callers use.
+- B2 differs from the plan: the satellites call MPU0's one copy instead of copies of their own (QB1).  Every
+  processor's kernel mode reaches main memory at the same addresses (SKernalShared is there, and every satellite reads
+  it), and the module is read only; Q23's "a DMA meets only the processor whose socket its board is in" is about the
+  DMA, not who can read main memory.  KernalStartSatellites passes the place in SKernalShared::uiSeldom, and each
+  satellite points its own trampolines at it as it starts (its OS.SYS is the card's, unfixed).
+- B3 HCP65_DEBUG_SELDOM tells the emulator where it went (once: one copy); CHCP65DebugPort keeps it apart from the
+  drivers, and CHCP65DebugTarget lists it as the first module.  The IDE reads OS3.SYS.debug as a module's line table
+  (CIDEDebugging::AddSeldomLineTable) when the kernal's solution is in the workspace; a card's Lines entry can't say
+  OS3.SYS is a module (QB2).
+- B4 hcp65build: HCP65Link's SeldomFile, SeldomEntries and SeldomForbidden, -seldom, -seldom-entry and
+  -seldom-forbidden; it writes OS3.SYS and OS3.SYS.debug.  CHCP65KernalBuilder builds it as the vcxproj says, and
+  every test card gets it (TestKernalCopyBlankCard).
+
 Part C: the first seldom code
 -----------------------------
 
@@ -184,3 +213,14 @@ QA1 (Part A, 2026-12-11) A function's address taken inside the module is its pla
     Answered (b), 2026-12-11.  Built: CAsm65Linker::SeldomAddressTaken.  A function is a place in text reached through
     a global name, or a text section's start (the symbols have no type); calls (jsl, jml), jumps in the bank (jsr,
     jmp) and branches stay direct, and so do labels inside a function (a switch's jump table).
+
+QB1 (Part B, 2026-12-11) The plan had MPU0 give each satellite its own copy of OS3.SYS in its window.  Built instead:
+    one copy, MPU0's, which the satellites call (every processor's kernel mode reaches main memory at the same
+    addresses, as SKernalShared shows, and the module is read only).  Recommended: (a) keep the one copy: no banks or
+    boot block parts per satellite, and one debugger message.  (b) A copy for each satellite in its own window, as
+    planned, if a satellite reading MPU0's window can meet MPU0's DMA in a way I haven't found.
+QB2 (Part B, 2026-12-11) The IDE places OS3.SYS's lines and symbols when the kernal's solution is in the workspace.
+    A card file's Lines entry (the kernal on a card, its solution not open) is read as an image, at fixed addresses,
+    and nothing in the file says OS3.SYS is a module.  Recommended: (a) leave it: debugging the kernal's seldom code
+    means opening the kernal's solution.  (b) A card attribute for it (Module="true" on the Program), read by
+    BuildCard and the IDE's line tables.

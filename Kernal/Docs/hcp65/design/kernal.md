@@ -36,6 +36,16 @@ loads into MPU RAM's bank 7 at `$070000`, below the remap table's pages, then ca
 [`KernalLate`] and [`KernalCopCall`], lead to, as much as its 60KB holds ([Late code](../../65c64/linking.md#late-code)):
 with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.
 `KernalLate` is `noinline`: inlined into `main`, everything would be early.
+Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`, in main memory
+([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`): what only the seldom entries lead to
+([Seldom code](../../65c64/linking.md#seldom-code)), first [`KernalCallProgram`] (the program calls), as OS.SYS had
+no room left for the loader and the trampolines without it.  [`KernalLoadSeldom`] puts it at the start of the highest
+free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS at it.  In
+TestHCP65Lib's Release build OS.SYS's loaded bytes then end at `$3E90D` (`$3FD9D` before: 5,875 bytes free instead
+of 611), OS2.SYS is still full (61,439 bytes) and OS3.SYS has 7,085 bytes of code.  The linker checks the bus rule:
+nothing the interrupt handlers' entries and the exports table reach (`SeldomForbidden`) may be seldom.  Its walk
+follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a section of its own,
+kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take the data bank from.
 When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18): above all, a
 static helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it
 inlines, into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
@@ -70,7 +80,7 @@ What else keeps it small:
 
 [`Kernal/KernalDebug.cpp`] tells a debugger when a process starts and ends, when a main memory bank is given to a
 process, where a driver was loaded and the copier's process ID ([`KernalDebugProcessStarted`], [`KernalDebugBank`],
-[`KernalDebugCopier`] ...).  It fills an
+[`KernalDebugCopier`], [`KernalDebugSeldom`] ...).  It fills an
 [`SHCP65DebugMessage`] and executes `WDM` with its address in X:A.  A real W65C816 runs `WDM` as a two byte no-op,
 so the kernal tells on every machine without checking that anyone listens; the emulator's debug port hears it.
 This replaced a Debug Port board on 2026-11-08, freeing a socket.
@@ -564,6 +574,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   last unmap; no threads (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
   ID may map it, up to 8 blocks, cleared when made (Claude's choices, `MultiprocessingPlan.txt` Q19; not ruled on).
 - Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
+- Seldom code in main memory, chosen by hand, with every FAT feature the kernel leaves out; main memory runs as fast
+  as MPU RAM and must be fitted; late code stays in bank 7 (`SeldomCodePlan.txt` Q1, Q2, 2026-12-11).  The
+  satellites call MPU0's one copy instead of copies of their own (Claude's choice, QB1; not ruled on).
 - The real time clock holds UTC and the kernel keeps a zone (`ClockPlan.txt` Q1); [`time_t`] is 64 bits (Q2); only the
   shell's `date` sets it (Q3) (2026-12-11).  The kernel only moves its registers and Libc65 does the sums, and the
   shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled on).
@@ -618,9 +631,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
 - The files the kernel writes are dated 1980-01-01, not by the real time clock: reading it as a [`time_t`] in the kernel
-  costs about 1.3KB more ([The real time clock](#the-real-time-clock)), and `OS.SYS`'s loaded bytes end at `$3FD61`
-  in Release (`$3F061` in Debug), 671 bytes below the `$40000` the boot loader needs (2026-12-11).  The clock's alarm and periodic interrupts
-  aren't used.
+  costs about 1.3KB more ([The real time clock](#the-real-time-clock)), which OS.SYS had no room for (671 bytes left
+  below the `$40000` the boot loader needs, 2026-12-11).  Since the seldom code it has 5,875 bytes in Release.  The
+  clock's alarm and periodic interrupts aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).

@@ -12,6 +12,7 @@ void	KernalDebugProcessStarted(uint8 uiProcess, const char* szPath);
 void	KernalDebugProcessEnded(uint8 uiProcess, uint16 uiExitCode);
 void	KernalDebugBank(uint8 uiPhysical);
 void	KernalDebugDriver(uint16 uiSlot, const char* szPath, uint32 uiAddress, uint32 uiSize);
+void	KernalDebugSeldom(const char* szPath, uint32 uiAddress, uint32 uiSize);
 void	KernalDebugCopier(uint8 uiProcess);
 void	KernalDebugCoprocessor(uint16 uiSlot, uint16 uiUnit, const char* szPath);
 bool	KernalDebugBreak(uint8 uiProcess, uint32 uiAddress);

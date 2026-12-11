@@ -102,6 +102,7 @@ struct STestFull
 	bool				abMade[HCP65_MAINBOARD_MAX_PROCESSORS];
 	STestKernalStatus	asStatus[HCP65_MAINBOARD_MAX_PROCESSORS];
 	bool				abContention[HCP65_MAINBOARD_MAX_PROCESSORS];
+	uint32				auiSeldomJump[HCP65_MAINBOARD_MAX_PROCESSORS];	//Where its trampoline into the seldom code goes.
 	FILE*				apfPorts[TEST_HCP65_FULL_PORTS];	//What each port the test watches had written to it.
 };
 
@@ -123,9 +124,11 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 	CHCP65UARTPrinter	cPrinter;
 	CHCP65UARTPrinter	acPorts[TEST_HCP65_FULL_PORTS];
 	CHCP65UARTBoard*	pcUART1;
+	uint8*				puiJump;
 	int					i;
 
 	memset(psFull->asStatus, 0, sizeof(psFull->asStatus));
+	memset(psFull->auiSeldomJump, 0, sizeof(psFull->auiSeldomJump));
 	memset(psFull->apfPorts, 0, sizeof(psFull->apfPorts));
 	psFull->cMachine.Init();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
@@ -209,6 +212,8 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		if (psFull->abMade[i])
 		{
 			TestKernalReadStatus(psFull->acHCP65[i].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &psFull->asStatus[i]);
+			puiJump = &psFull->acHCP65[i].GetMPURAM()[psKernal->uiSeldomJump];
+			psFull->auiSeldomJump[i] = (uint32)puiJump[1] | ((uint32)puiJump[2] << 8) | ((uint32)puiJump[3] << 16);
 		}
 		psFull->abContention[i] = psFull->abMade[i] && psFull->acHCP65[i].IsContention();
 	}
@@ -358,6 +363,13 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertFalse(sFull.abContention[0]);
 		AssertFalse(sFull.abContention[1]);
 		AssertFalse(sFull.abContention[2]);
+
+		//B2 (SeldomCodePlan.txt): the satellites call MPU0's seldom code, in main memory, each through its own
+		//trampolines, which it pointed there as it started.  Each ran it: PrintTest's argument 8 calls time(), a program
+		//call, which is seldom code (TEST_HCP65_FULL_MPU1_RAN and _MPU2_RAN).
+		AssertTrue(sFull.auiSeldomJump[0] >= 0x200000);
+		AssertIntHex(sFull.auiSeldomJump[0], sFull.auiSeldomJump[1]);
+		AssertIntHex(sFull.auiSeldomJump[0], sFull.auiSeldomJump[2]);
 
 		//A satellite's boards are its own sockets': MPU1 has its UART Board, MPU2 none.
 		AssertTrue((sFull.asStatus[1].uiDevices & (1 << TEST_HCP65_FULL_UART_SOCKET)) != 0);

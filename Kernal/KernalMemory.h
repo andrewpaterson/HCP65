@@ -40,6 +40,7 @@
 #define KERNAL_BANK_LOW				5			//Below KERNAL_MAIN_MEMORY_BANK: only a process's heap (KernalMapHeapBanks).
 #define KERNAL_BANK_COPIER			6			//The copier's (KernalCopier.h), taken only when there are low banks.
 #define KERNAL_BANK_SATELLITE		7			//MPU0's: in MPU1's pool (C9), and KERNAL_BANK_SATELLITE + 1 in MPU2's.
+#define KERNAL_BANK_SELDOM			9			//MPU0's: the seldom code, OS3.SYS (KernalLoadSeldom), which every processor runs.
 
 //Mainboard Full (MultiprocessingPlan.txt C9): MPU0 keeps the tables of main memory's banks, and gives each satellite a
 //pool of banks when it asks (KernalGiveSatelliteBanks), at least KERNAL_POOL_BANKS at a time.  A satellite's tables
@@ -84,6 +85,7 @@ void			KernalSetBankUse(uint16 uiPhysical, uint8 uiUse);
 void			KernalSetBankOwner(uint16 uiPhysical, uint8 uiProcess);
 bool			KernalFindFreeBank(uint16* puiPhysical);
 bool			KernalFindFreeLowBank(uint16* puiPhysical);
+bool			KernalTakeBanks(uint8 uiUse, uint16 uiCount, uint8* puiFirst);
 void			KernalGiveBackBanks(uint8* puiPage, uint16 uiFirst, uint16 uiBanks, uint8 uiProcess);
 void*			KernalMainMalloc(uint32 uiBytes, bool bOneBank);
 void			KernalMainFree(void* pv);

@@ -3,5 +3,6 @@
   <Program File="..\Drivers\UARTBoard\Output\$(Platform)\$(Configuration)\UART.DRV" Path="\OS\Drivers\UART.DRV"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS"/>
   <Program File="..\UARTTest\Output\$(Platform)\$(Configuration)\uarttest.exe" Path="\uarttest.exe"/>
 </Card>

@@ -27,7 +27,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_SYSTEM_CARD_IMAGE	TestKernalOutput("SDCard.img")	//The emulator boots this and Boot.rom (HCP65Emulator.h).
 #define TEST_HCP65_BOOT_ROM			TestKernalOutput("Boot.rom")
 #define TEST_HCP65_OS_FILE			TestKernalOutput("OS.SYS")		//What each card has as \OS\OS.SYS,
-#define TEST_HCP65_LATE_FILE		TestKernalOutput(HCP65_LATE_FILE)	//and as \OS\OS2.SYS (written beside it).
+#define TEST_HCP65_LATE_FILE		TestKernalOutput(HCP65_LATE_FILE)	//and as \OS\OS2.SYS and \OS\OS3.SYS (written beside it).
+#define TEST_HCP65_SELDOM_FILE		TestKernalOutput(HCP65_SELDOM_FILE)
 #define TEST_HCP65_STARTUP_PATH		"\\OS\\STARTUP.TXT"
 #define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "UserLib"
 #define TEST_HCP65_BOOT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "BootTest" _FS_ "HCP65BootTest.vcxproj"
@@ -304,6 +305,9 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_KERNAL_STATE_OS_STARTED		11
 #define TEST_KERNAL_STATE_NO_LATE			12
 #define TEST_KERNAL_STATE_SATELLITE			15	//MPU1's or MPU2's kernal is up (Kernal/KernalProcessors.h).
+#define TEST_KERNAL_STATE_NO_SELDOM			16	//OS3.SYS isn't there or isn't the kernal's module: uiBootResult is a KERNAL_LOAD_*.
+#define TEST_KERNAL_LOAD_NOT_FOUND			1	//Kernal/KernalDriverLoader.h's KERNAL_LOAD_*.
+#define TEST_KERNAL_LOAD_BAD_FILE			2
 #define TEST_KERNAL_OS_NO_BOOT_BLOCK		5	//uiBootResult: a satellite's boot loader found no boot block.
 #define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.
@@ -312,6 +316,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_KERNAL_BREAK_EXIT_CODE			0xFFFF		//Kernal/KernalProcess.h's KERNAL_BREAK_EXIT_CODE.
 #define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
 #define TEST_HCP65_MISPLACED_CARD		TestKernalOutput("Misplaced.img")	//The card with a misplaced modplay.exe.
+#define TEST_HCP65_NO_SELDOM_CARD		TestKernalOutput("NoSeldom.img")	//Cards without OS3.SYS, or a bad one.
 #define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
 #define TEST_KERNAL_FAT32					3
 
@@ -325,6 +330,8 @@ struct STestKernal
 	CHCP65KernalBuilder	cBoot;
 	CHCP65KernalBuilder	cOS;
 	uint32				uiKernalEnd;	//The kernal's __end: its compiler is released once it is built (TestKernalBuild).
+	uint32				uiSeldomBanks;	//The main memory banks its seldom code (OS3.SYS) takes,
+	uint32				uiSeldomJump;	//and _KernalCallProgram.ax's trampoline (a jml) into it.
 	uint32				auiHeapBanks[2][TEST_HCP65_COP_ENTRIES];	//KernalMapHeapBanks' and KernalUnmapHeapBanks' entries (0 if
 																	//none), for TEST_HCP65_TIME_COP.
 	uint32				uiScreenImages;		//gasKernalScreenImages (KernalScreen.h), in MPU RAM.
@@ -516,8 +523,8 @@ bool TestKernalCacheFetch(const char* szKey, const char* szExtension, const char
 bool TestKernalCacheClaim(const char* szKey, const char* szExtension);
 void TestKernalCacheRelease(const char* szKey);
 
-//Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS and OS2.SYS as
-//\OS\OS.SYS and \OS\OS2.SYS) for the boot loader and the kernal to load.
+//Output/szImage, a copy of the emulator's blank SD card image, with the kernal on it (Output/OS.SYS, OS2.SYS and OS3.SYS
+//as \OS\OS.SYS, \OS\OS2.SYS and \OS\OS3.SYS) for the boot loader and the kernal to load.
 bool TestKernalCopyBlankCard(const char* szImage);
 
 //Makes szProgram, with uiArgument, the start up program of the SD card image szImage (its \OS\STARTUP.TXT), and gives

@@ -227,6 +227,8 @@ struct SKernalShared
 	SKernalForwardedCall	asCalls[KERNAL_MAX_PROCESSORS];	//Each processor's forwarded call, one at a time.
 	SKernalSharedBoard	aasBoards[KERNAL_MAX_PROCESSORS][KERNAL_SATELLITE_NUM_SLOTS];	//[Satellite][Socket - 16].
 	uint8				auiTableBanks[KERNAL_NUM_TABLE_BANKS];	//MPU0's maths tables' banks, which every processor maps (C13).
+	uint32				uiSeldom;				//Where MPU0 put the seldom code (KernalLoadSeldom): one copy, which every processor
+												//runs, as it is only text and rodata; each fixes its own trampolines to it.
 	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
 																	//the driver loader it uses, at the same address on every processor;
 																	//a satellite runs no late code of its own to find it, so MPU0's sets it.
@@ -252,6 +254,7 @@ __attribute__((noinline)) uint8 KernalProcessorNumber(void);
 SKernalBootBlock*	KernalFindBootBlock(bool bSum);
 uint16				KernalBootBlockSum(SKernalBootBlock* psBlock);
 void				KernalStartSatellites(void);
+extern "C" void		KernalRequestInterrupt(void* pvContext);	//MPU0's device 7 handler.
 void				KernalSatellite(void);
 bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);

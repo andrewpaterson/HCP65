@@ -32,6 +32,10 @@ void CHCP65KernalBuilder::Init(EHCP65KernalImage eImage)
 		mcImage.SetLate(HCP65_LATE_FILE, HCP65_LATE_START, HCP65_LATE_END);
 		mcImage.AddLateEntry("_KernalLate");
 		mcImage.AddLateEntry("_KernalCopCall");
+		mcImage.AddLateEntry("_KernalLoadSeldom");
+		mcImage.SetSeldom(HCP65_SELDOM_FILE);
+		AddSeldomNames(HCP65_SELDOM_ENTRIES, false);
+		AddSeldomNames(HCP65_SELDOM_FORBIDDEN, true);
 	}
 	muiCodeEnd = 0;
 	mszErrors.Init();
@@ -93,6 +97,18 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 			mcBuilder.AddLateEntry(mcImage.GetLateEntry(i));
 		}
 	}
+	if (mcImage.HasSeldom())
+	{
+		mcBuilder.SetSeldom();
+		for (i = 0; i < mcImage.NumSeldomEntries(); i++)
+		{
+			mcBuilder.AddSeldomEntry(mcImage.GetSeldomEntry(i));
+		}
+		for (i = 0; i < mcImage.NumSeldomForbidden(); i++)
+		{
+			mcBuilder.AddSeldomForbidden(mcImage.GetSeldomForbidden(i));
+		}
+	}
 	mcBuilder.SetNoFloats(true);  //No floats (the projects' HCP65Compile NoFloats).
 	bResult &= mcBuilder.Link();
 	mszErrors.Append(mcBuilder.GetErrors());
@@ -123,6 +139,10 @@ bool CHCP65KernalBuilder::MakeImage(void)
 	{
 		return false;
 	}
+	if (mcImage.HasSeldom() && !mcImage.MakeSeldom(mcBuilder.GetLinker(), &mszErrors))
+	{
+		return false;
+	}
 
 	muiCodeEnd = 0;
 	for (i = 0; i < pcOutput->NumSegments(); i++)
@@ -136,6 +156,37 @@ bool CHCP65KernalBuilder::MakeImage(void)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seldom entries (or with bForbidden the roots forbidden seldom code)
+// in szNames, separated by semicolons, as HCP65Kernal.vcxproj lists them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65KernalBuilder::AddSeldomNames(const char* szNames, bool bForbidden)
+{
+	CChars		szAll;
+	CArrayChars	aszNames;
+	size		i;
+
+	szAll.Init(szNames);
+	aszNames.Init();
+	szAll.Split(&aszNames, ';');
+	for (i = 0; i < aszNames.NumElements(); i++)
+	{
+		if (bForbidden)
+		{
+			mcImage.AddSeldomForbidden(aszNames.GetText(i));
+		}
+		else
+		{
+			mcImage.AddSeldomEntry(aszNames.GetText(i));
+		}
+	}
+	aszNames.Kill();
+	szAll.Kill();
 }
 
 

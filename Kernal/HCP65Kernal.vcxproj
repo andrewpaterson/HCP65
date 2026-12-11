@@ -94,7 +94,10 @@
       <Regions>0xFF00-0x40000@0x0</Regions>
       <LateFile>OS2.SYS</LateFile>
       <LateRegion>0x70000-0x7F000</LateRegion>
-      <LateEntries>_KernalLate;_KernalCopCall</LateEntries>
+      <LateEntries>_KernalLate;_KernalCopCall;_KernalLoadSeldom</LateEntries>
+      <SeldomFile>OS3.SYS</SeldomFile>
+      <SeldomEntries>_KernalCallProgram</SeldomEntries>
+      <SeldomForbidden>_KernalIrqDispatch;_KernalPreemptCheck;_KernalDriverInterrupt;_KernalRequestInterrupt;_CKernalSDCardBoard__Interrupt;_gauiKernalExports</SeldomForbidden>
     </HCP65Link>
   </ItemDefinitionGroup>
   <ItemGroup>

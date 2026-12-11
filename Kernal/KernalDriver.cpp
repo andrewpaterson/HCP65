@@ -13,10 +13,12 @@ volatile uint8*			gpuiKernalGraphics;
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The dispatch's handler for a driver's board: its Interrupt.
+// The dispatch's handler for a driver's board: its Interrupt.  A root
+// the kernal's seldom code is forbidden to (HCP65Kernal.vcxproj's
+// SeldomForbidden), so global.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalDriverInterrupt(void* pvContext)
+extern "C" void KernalDriverInterrupt(void* pvContext)
 {
 	((CKernalDriver*)pvContext)->Interrupt();
 }

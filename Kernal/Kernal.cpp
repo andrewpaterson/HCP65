@@ -23,6 +23,13 @@ extern CBankMallocator	gcHeap;
 extern "C" uint8		_late_start;
 extern "C" uint8		_late_end;
 
+//The seldom code's trampolines (CAsm65Linker::SetSeldom): __seldom_trampolines and __seldom_trampolines_end, a jml
+//each whose operand is a place's offset in the module.
+extern "C" uint8		_seldom_trampolines;
+extern "C" uint8		_seldom_trampolines_end;
+
+uint32	guiKernalSeldom;
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -199,6 +206,30 @@ static uint16 KernalLoadLate(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The seldom code is at uiBase (KernalLoadSeldom): each trampoline's jml
+// goes to its place there.  Once on each processor: MPU0 after loading
+// it, a satellite (whose OS.SYS is the card's) when it starts.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalFixSeldom(uint32 uiBase)
+{
+	uint8*	puiTrampoline;
+	uint32	uiTarget;
+
+	guiKernalSeldom = uiBase;
+	for (puiTrampoline = &_seldom_trampolines; puiTrampoline < &_seldom_trampolines_end; puiTrampoline += 4)
+	{
+		uiTarget = (uint32)puiTrampoline[1] | ((uint32)puiTrampoline[2] << 8) | ((uint32)puiTrampoline[3] << 16);
+		uiTarget += uiBase;
+		puiTrampoline[1] = (uint8)uiTarget;
+		puiTrampoline[2] = (uint8)(uiTarget >> 8);
+		puiTrampoline[3] = (uint8)(uiTarget >> 16);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The rest of the start up, once the late code is loaded: it is late code
 // itself (a late entry: the linker places only what it, and KernalCopCall,
 // lead to in OS2.SYS).  Starts the scheduler, loads each board's driver
@@ -236,8 +267,8 @@ extern "C" void KernalLate(void)
 // OS.SYS's main: the boot loader jumped to it (Start.asm), in kernel mode,
 // native, with interrupts disabled, and the start up has initialised its
 // globals.  Starts the devices and the SD card again, then loads the late
-// code, starts MPU1 and MPU2 on Mainboard Full and goes on in it
-// (KernalLate).  On MPU1 or MPU2 it is a satellite's kernal
+// code and the seldom code (which the satellites share), starts MPU1 and
+// MPU2 on Mainboard Full and goes on in the late code (KernalLate).  On MPU1 or MPU2 it is a satellite's kernal
 // (KernalProcessors.h): its boot loader put the late code in place.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -261,6 +292,13 @@ int main(void)
 	{
 		gsKernalStatus.uiBootResult = uiResult;
 		gsKernalStatus.uiState = KERNAL_STATE_NO_LATE;
+		return 1;
+	}
+	uiResult = KernalLoadSeldom();
+	if (uiResult != KERNAL_LOAD_SUCCESS)
+	{
+		gsKernalStatus.uiBootResult = uiResult;
+		gsKernalStatus.uiState = KERNAL_STATE_NO_SELDOM;
 		return 1;
 	}
 	KernalStartSatellites();

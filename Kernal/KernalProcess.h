@@ -97,6 +97,7 @@ extern "C" SKernalCall	gsKernalCall;
 
 extern "C" void		KernalEnterUser(void) noexcept;		//Start.asm: RTI into the process; returns when it exits.
 extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
+extern "C" KERNAL_NO_INLINE uint16	KernalCallProgram(uint32 uiAddress);	//A seldom entry (Kernal.h): the program calls.
 
 uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
 bool	KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters, uint16 uiCaller);

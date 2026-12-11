@@ -7,6 +7,7 @@
 #include "KernalDriverLoader.h"
 #include "KernalStartUp.h"
 #include "KernalProcess.h"
+#include "Kernal.h"
 
 
 #define KERNAL_DRIVER_PATH_LENGTH	(sizeof(KERNAL_DRIVER_DIRECTORY) + DEVICE_ROM_DRIVER_LENGTH)
@@ -222,6 +223,47 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The seldom code's module read from pcFile (its section's bytes still in
+// the file) is put at the start of the highest free run of main memory
+// banks that holds it, relocated, and its trampolines given its place.  The
+// debug port is told where it went (szPath's).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalPlaceSeldom(CAsm65Object* pcObject, CAbstractFile* pcFile, const char* szPath)
+{
+	SAsm65Section*	psSection;
+	uint8*			puiBase;
+	uint8			uiBank;
+	uint16			uiResult;
+
+	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
+	{
+		return KERNAL_LOAD_BAD_FILE;
+	}
+	psSection = pcObject->GetSection(0);
+	if ((psSection->uiSize == 0) || !KernalTakeBanks(KERNAL_BANK_SELDOM, (uint16)((psSection->uiSize + KERNAL_BANK_SIZE - 1) / KERNAL_BANK_SIZE), &uiBank))
+	{
+		return KERNAL_LOAD_NO_MEMORY;
+	}
+	puiBase = (uint8*)((uint32)uiBank << 16);
+	if (!pcFile->Seek(psSection->iBytesPosition, EFSO_SET) || (pcFile->Read(puiBase, 1, psSection->uiNumBytes) != (lsize)psSection->uiNumBytes))
+	{
+		return KERNAL_LOAD_BAD_FILE;
+	}
+	memset32(&puiBase[psSection->uiNumBytes], 0, psSection->uiSize - psSection->uiNumBytes);
+
+	uiResult = KernalRelocateDriver(pcObject, puiBase);
+	if (uiResult == KERNAL_LOAD_SUCCESS)
+	{
+		KernalFixSeldom((uint32)puiBase);
+		KernalDebugSeldom(szPath, (uint32)puiBase, psSection->uiSize);
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A file's bytes in memory, read as a file (KernalDriverLoader.h): a
 // satellite's driver or program, which MPU0 read into main memory.  In
 // 32 bits, which is all such a file is: the kernal has no use for the 64
@@ -292,8 +334,9 @@ bool CKernalBytesFile::Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin)
 //////////////////////////////////////////////////////////////////////////
 //
 // The driver module in pcFile put in MPU RAM for the board in uiSlot
-// (KernalPlaceDriver): its symbols and relocations go in the heap, its
-// bytes are read straight into MPU RAM once it has a place.
+// (KernalPlaceDriver), or with no psModule the seldom code put in main
+// memory (KernalPlaceSeldom): its symbols and relocations go in the heap,
+// its bytes are read straight to their place once it has one.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
@@ -308,7 +351,18 @@ KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalMo
 	cChunkFile.Init(pcFile);
 	bLoaded = cChunkFile.ReadOpen();
 	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
-	uiResult = bLoaded ? KernalPlaceDriver(&cObject, pcFile, psModule, uiSlot, szPath) : KERNAL_LOAD_BAD_FILE;
+	if (!bLoaded)
+	{
+		uiResult = KERNAL_LOAD_BAD_FILE;
+	}
+	else if (psModule)
+	{
+		uiResult = KernalPlaceDriver(&cObject, pcFile, psModule, uiSlot, szPath);
+	}
+	else
+	{
+		uiResult = KernalPlaceSeldom(&cObject, pcFile, szPath);
+	}
 	if (bLoaded)
 	{
 		cChunkFile.ReadClose();
@@ -407,6 +461,32 @@ uint16 KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize)
 	}
 	psModule->uiNumDrivers++;
 	return KERNAL_LOAD_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seldom code, \OS\OS3.SYS, loaded into main memory (main, once the
+// late code is loaded, before anything can call it): KERNAL_LOAD_SUCCESS
+// or why it couldn't be.  The module must be there: the kernal stops
+// without it.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalLoadSeldom(void)
+{
+	CFatFile			cFile;
+	CFatAbstractFile	cFatAbstractFile;
+	uint16				uiResult;
+
+	cFile.Init(&gcKernalVolume);
+	if (cFile.Open(KERNAL_SELDOM_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_LOAD_NOT_FOUND;
+	}
+	cFatAbstractFile.Init(&cFile);
+	uiResult = KernalReadModule(&cFatAbstractFile, NULL, 0, KERNAL_SELDOM_FILE);
+	cFile.Close();
+	return uiResult;
 }
 
 

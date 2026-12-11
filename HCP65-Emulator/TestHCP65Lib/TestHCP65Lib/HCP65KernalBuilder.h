@@ -17,6 +17,10 @@
 #define HCP65_LATE_PATH				"\\OS\\OS2.SYS"	//written beside OS.SYS.
 #define HCP65_LATE_START			0x070000
 #define HCP65_LATE_END				0x07F000
+#define HCP65_SELDOM_FILE			"OS3.SYS"	//The kernal's seldom code (HCP65Kernal.vcxproj's SeldomFile, SeldomEntries and
+#define HCP65_SELDOM_PATH			"\\OS\\OS3.SYS"	//SeldomForbidden), a module written beside OS.SYS.
+#define HCP65_SELDOM_ENTRIES		"_KernalCallProgram"
+#define HCP65_SELDOM_FORBIDDEN		"_KernalIrqDispatch;_KernalPreemptCheck;_KernalDriverInterrupt;_KernalRequestInterrupt;_CKernalSDCardBoard__Interrupt;_gauiKernalExports"
 #define HCP65_TABLES_START			0x400000	//The maths tables in main memory, physically (boot.exe loads them: UserMathTables.asm; a process sees them at $FB0000).
 #define HCP65_TABLES_END			0x440000	//MULT, then INVERT's upper half (HCP65User.h's KERNAL_MATH_...).
 #define HCP65_MATH_MULT_SIZE		0x20000
@@ -40,7 +44,8 @@ enum EHCP65KernalImage
 //SetMathTables(false): the start up program loads them).  The boot loader's ROM is 512KB, $FF where nothing is
 //(erased flash): the stubs and vectors at $FF00, and banks 4 and 5 what is linked to run there.  OS.SYS is the bytes
 //from $00FF00 to the end of bank 3, which the boot loader puts in MPU RAM; OS2.SYS, written beside it, its late code
-//(CAsm65Linker::SetLate), which the kernal loads into bank 7 itself.  The boot loader shares the kernal's units
+//(CAsm65Linker::SetLate), which the kernal loads into bank 7 itself; and OS3.SYS, its seldom code (CAsm65Linker::
+//SetSeldom), a module the kernal loads into main memory.  The boot loader shares the kernal's units
 //(HCP65Boot.vcxproj names them), with HCP65/Kernal as its include directory.
 class CHCP65KernalBuilder
 {
@@ -70,6 +75,7 @@ public:
 
 protected:
 	bool			MakeImage(void);
+	void			AddSeldomNames(const char* szNames, bool bForbidden);
 };
 
 

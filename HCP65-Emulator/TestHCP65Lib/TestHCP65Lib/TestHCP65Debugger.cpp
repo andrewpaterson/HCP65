@@ -484,6 +484,7 @@ static void TestHCP65DebugMessages(void)
 	EDebugProcessEvent	eEvent;
 	SDebugProcess		sProcess;
 	uint32				uiBreakAddress;
+	SHCP65DebugDriver	sDriver;
 
 	AssertSize(0, offsetof(SHCP65DebugMessage, uiCommand));
 	AssertSize(1, offsetof(SHCP65DebugMessage, uiValue));
@@ -558,6 +559,25 @@ static void TestHCP65DebugMessages(void)
 	AssertTrue(pcPort->TakeDriversCleared());
 	AssertFalse(pcPort->TakeDriversCleared());
 
+	//The kernal's seldom code is kept apart from the drivers, while watched as an event that stops the run, until a
+	//reset, which is an event as it was there.
+	AssertTrue(pcPort->GetSeldom() == NULL);
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_SELDOM, 0, 0, 0xFF0000, 0xCD2, "\\OS\\OS3.SYS");
+	pcPort->Tell(&sMessage);
+	AssertSize(0, pcPort->NumDrivers());
+	AssertTrue(pcPort->GetSeldom() != NULL);
+	AssertInt(HCP65_DEBUG_SELDOM_SLOT, pcPort->GetSeldom()->uiSlot);
+	AssertIntHex(0xFF0000, pcPort->GetSeldom()->uiAddress);
+	AssertIntHex(0xCD2, pcPort->GetSeldom()->uiSize);
+	AssertString("\\OS\\OS3.SYS", pcPort->GetSeldom()->szName);
+	AssertFalse(pcPort->TakeDriverEvent(&sDriver));
+	AssertTrue(pcPort->TakeSeldomEvent(&sDriver));
+	AssertIntHex(0xFF0000, sDriver.uiAddress);
+	AssertFalse(pcPort->TakeSeldomEvent(&sDriver));
+	cHCP65.Reset();
+	AssertTrue(pcPort->GetSeldom() == NULL);
+	AssertTrue(pcPort->TakeDriversCleared());
+
 	//A name that fills the message is cut short.
 	memset(&sMessage, 0, sizeof(sMessage));
 	sMessage.uiCommand = HCP65_DEBUG_STARTED;
@@ -601,6 +621,7 @@ void TestHCP65Debugger(void)
 	CHCP65DebugPort*		pcPort;
 	uint32					uiProcess;
 	SDebugModule*			psModule;
+	SDebugModule			sTargetModule;
 	CSharedMemoryChannel	cServerChannel;
 	CSharedMemoryChannel	cClientChannel;
 	CDebugServer			cServer;
@@ -811,7 +832,7 @@ void TestHCP65Debugger(void)
 	AssertIntHex(0x01ABCD, cClient.GetStopDataAddress());
 
 	//Modules: a driver loaded while running stops it (DS_Module) before its code runs, and the debugger is told its
-	//file, where it is and how big.  A reset drops it.
+	//file, where it is and how big.  The kernal's seldom code is a module too, listed first.  A reset drops them.
 	AssertTrue(cClient.HasModules());
 	AssertSize(0, cClient.NumModules());
 	AssertTrue(cClient.Continue());
@@ -835,8 +856,25 @@ void TestHCP65Debugger(void)
 		AssertString("\\OS\\Drivers\\UART.DRV", psModule->szName);
 	}
 	AssertTrue(cClient.FindModule("\\OS\\Drivers\\SOUND.DRV") == NULL);
-	pcPort->Reset();
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_SELDOM, 0, 0, 0xFF0000, 0xCD2, "\\OS\\OS3.SYS");
+	pcPort->Tell(&sMessage);
 	TestHCP65DebugWait(&cServer, &cClient, &CDebugClient::NumModuleChanges, 2);
+	AssertSize(2, cClient.NumModules());
+	psModule = cClient.FindModule("\\OS\\OS3.SYS");
+	AssertTrue(psModule != NULL);
+	if (psModule)
+	{
+		AssertIntHex(0xFF0000, psModule->uiAddress);
+		AssertIntHex(0xCD2, psModule->uiSize);
+	}
+	AssertSize(2, cTarget.NumModules());
+	AssertTrue(cTarget.GetModule(0, &sTargetModule));
+	AssertString("\\OS\\OS3.SYS", sTargetModule.szName);
+	AssertTrue(cTarget.GetModule(1, &sTargetModule));
+	AssertString("\\OS\\Drivers\\UART.DRV", sTargetModule.szName);
+	AssertFalse(cTarget.GetModule(2, &sTargetModule));
+	pcPort->Reset();
+	TestHCP65DebugWait(&cServer, &cClient, &CDebugClient::NumModuleChanges, 3);
 	AssertSize(0, cClient.NumModules());
 
 	//Memory through the map, both fetched in one request: RAM at 0 once native, and a device, which reads as $FF and

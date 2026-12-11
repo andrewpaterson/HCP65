@@ -5,7 +5,7 @@ reprogramming.  The ROM holds only a **boot loader**.  Everything that is likely
 kernel, its drivers and the programs it runs) is on the SD card.
 
 ```text
-ROM boot loader  ->  \OS\OS.SYS  ->  \OS\OS2.SYS  ->  the start up program  (\OS\STARTUP.TXT names it)
+ROM boot loader  ->  \OS\OS.SYS  ->  \OS\OS2.SYS, \OS\OS3.SYS  ->  the start up program  (\OS\STARTUP.TXT names it)
 ```
 
 ## The boot loader
@@ -44,7 +44,7 @@ to the remap table.
 
 The kernel starts from the beginning again: it clears the remap table's pages for processes `$FC`
 to `$FF`, its bss and its heap, then does what the boot loader did, so that it never depends on what
-the boot loader left.  Then it loads its late code, `\OS\OS2.SYS`, each board's
+the boot loader left.  Then it loads its late code, `\OS\OS2.SYS`, its seldom code, `\OS\OS3.SYS`, each board's
 [driver](devices.md#drivers) from `\OS\Drivers\`, and runs the start up program.
 
 ## OS2.SYS
@@ -60,6 +60,19 @@ only `KernalLate` (the rest of the start up) and [`KernalCopCall`] (the kernel c
 programs make) lead to, as much as fits; the rest stays in OS.SYS.  The file must be the size the
 kernel was linked with.  If it is missing, the wrong size or can't be read, the kernel stops with
 [`KERNAL_STATE_NO_LATE`] and the reason in `uiBootResult`, as the boot loader does for OS.SYS.
+
+## OS3.SYS
+
+Code the kernel seldom runs is in `\OS\OS3.SYS`, in main memory, which runs as fast as MPU RAM.
+It is chosen by hand, as the functions that lead to it (`HCP65Kernal.vcxproj`'s `SeldomEntries`;
+first the program calls, [`KernalCallProgram`]), and the linker takes what only they lead to
+([Seldom code](../65c64/linking.md#seldom-code)).  It is a module, as a driver is: once OS2.SYS is
+loaded, [`KernalLoadSeldom`] puts it at the start of the highest free main memory banks that hold
+it ([`KERNAL_BANK_SELDOM`]), relocates it and gives its trampolines in OS.SYS its place.  It must be
+there: if it is missing, isn't the kernel's module or has no room, the kernel stops with
+[`KERNAL_STATE_NO_SELDOM`] and the reason in `uiBootResult` (1 not found, 2 not a module, 3 no
+room).  Nothing an interrupt handler runs is in it, as main memory may be busy with a board's DMA
+(`SeldomForbidden`, which the linker checks).
 
 ## STARTUP.TXT
 
@@ -94,7 +107,9 @@ starts at reset: its Processor Full Device (device 7) holds the others in reset.
 above.  Once its kernel has mounted the card and loaded OS2.SYS, and before anything else uses
 main memory, it finds the Processor Full Device (it has no device ROM, so the kernel writes and
 reads back its register 1, which an empty slot can't), puts `OS.SYS` and `OS2.SYS` in main memory
-as the **boot block**, and releases MPU1 and MPU2 ([`KernalStartSatellites`]).
+as the **boot block**, and releases MPU1 and MPU2 ([`KernalStartSatellites`]).  OS3.SYS isn't in
+the boot block: the satellites call MPU0's copy, which every processor's kernel mode reaches at the
+same address, and each points its own trampolines at it as it starts.
 
 The boot block is at the start of the first memory board's window that kernel mode reaches
 (`$400000` with a memory board in window 1): the banks the [maths tables](memory.md#main-memorys-banks)
@@ -147,5 +162,6 @@ needn't know which stage is running.  Its state is one of:
 | 13 | A kernel stack grew past its room |
 | 14 | A kernel call slept on the file stack |
 | 15 | A satellite's kernel (MPU1 or MPU2 on Mainboard Full) is up |
+| 16 | The kernel found no usable `OS3.SYS`: the boot result says why (1 not found, 2 not a module, 3 no room) |
 
-States 3 to 6, 9 and 10 can come from either stage, and 7, 8 and 12 to 15 only from the kernel.
+States 3 to 6, 9 and 10 can come from either stage, and 7, 8 and 12 to 16 only from the kernel.

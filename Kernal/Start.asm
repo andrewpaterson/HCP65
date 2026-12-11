@@ -344,11 +344,46 @@ KernalNmiEnded:
 		jmp KernalCopExit
 
 
+		; Back to the process: its registers from gsKernalCall (KernalIrq, KernalNmiTick and KernalCop come here).
+KernalReturnToUser:
+		.width (A, X), 16
+		sep m
+		lda [_gsKernalCall + 10]:24
+		pha
+		plb
+		rep m
+		lda [_gsKernalCall + 8]:24
+		tcd
+		lda [_gsKernalCall + 6]:24
+		tcs
+		lda [_gsKernalCall + 4]:24
+		tay
+		lda [_gsKernalCall + 2]:24
+		tax
+		lda [_gsKernalCall + 0]:24
+		rti
+
+		; The process has exited: back on the kernal's stack, return from KernalEnterUser.  The COP's vector pull
+		; left the interrupt depth where KernalEnterUser's RTI found it.
+KernalCopExit:
+		.width (A, X), 16
+		lda [_gsKernalCall + 12]:24
+		tcs
+		pld
+		plb
+		rtl
+
+
 		; A kernal call: COP n from a process.  Its frame is on the process's stack and S still points there (in MPU
 		; RAM now), so the registers are saved without the stack, then the call runs on the process's kernal stack, below
 		; where KernalEnterUser left it (KernalProcessMain's).  KernalCopCall (C++) reads the signature byte through the
 		; remap table.  A call may sleep (KernalScheduler.cpp): other processes run and come back to it.  The exit call,
 		; or a process asked to end, goes back to KernalEnterUser's caller; every other call returns to the process.
+		; A section of its own, as each routine below is, so that what the linker finds the interrupt handlers and the
+		; scheduler reach (CAsm65Linker::AddSeldomForbidden) isn't every kernal call: it shares only the exits.  Each is
+		; kept, as the text section is, so it stays early, in bank 1: KernalCop and KernalProcessEntry set the data bank
+		; from their own (phk), and as late code (bank 7) they would set the wrong one.
+		.section text.KernalCop, keep
 KernalCop:
 		.dfunction "[Kernal call]", userinterrupt
 		rep (m, x)
@@ -383,41 +418,16 @@ KernalCop:
 		.width (A, X), 16
 		lda [_gsKernalCall + 14]:24
 		.dend
-		bne KernalCopExit
-
-		; Back to the process: its registers from gsKernalCall (KernalIrq and KernalNmiTick come here too).
-KernalReturnToUser:
-		.width (A, X), 16
-		sep m
-		lda [_gsKernalCall + 10]:24
-		pha
-		plb
-		rep m
-		lda [_gsKernalCall + 8]:24
-		tcd
-		lda [_gsKernalCall + 6]:24
-		tcs
-		lda [_gsKernalCall + 4]:24
-		tay
-		lda [_gsKernalCall + 2]:24
-		tax
-		lda [_gsKernalCall + 0]:24
-		rti
-
-		; The process has exited: back on the kernal's stack, return from KernalEnterUser.  The COP's vector pull
-		; left the interrupt depth where KernalEnterUser's RTI found it.
-KernalCopExit:
-		.width (A, X), 16
-		lda [_gsKernalCall + 12]:24
-		tcs
-		pld
-		plb
-		rtl
+		beq KernalCopReturn
+		jml KernalCopExit
+KernalCopReturn:
+		jml KernalReturnToUser
 
 
 		; extern "C" void KernalEnterUser(void): RTI into the process.  KernalRunExecutable put the frame (P, PC and
 		; the program bank) at the top of the process's stack and its S in gsKernalCall.uiUserS.  The RTI drops the
 		; interrupt depth to 0 (user mode) before it pulls, so it pulls from the process's stack.
+		.section text.KernalEnterUser, keep
 		.global _KernalEnterUser
 _KernalEnterUser:
 		.dfunction "KernalEnterUser"
@@ -435,6 +445,7 @@ _KernalEnterUser:
 		; KernalSwitchTo).  P, the data bank and D go on this one's kernal stack and S to guiKernalSwitchFrom; S comes
 		; from guiKernalSwitchTo, the other's, which pulls what it pushed when it left (or a new process's frame,
 		; returning to KernalProcessEntry).  Everything else is the caller's to keep, as for any call.
+		.section text.KernalSwitch, keep
 		.global _KernalSwitch
 _KernalSwitch:
 		.dfunction "KernalSwitch"
@@ -454,6 +465,7 @@ _KernalSwitch:
 
 		; extern "C" void KernalProcessEntry(void): where a new process's kernal stack starts (the frame
 		; KernalCreateProcess puts there for KernalSwitch to pull).  KernalProcessMain never returns.
+		.section text.KernalProcessEntry, keep
 		.global _KernalProcessEntry
 _KernalProcessEntry:
 		.dfunction "KernalProcessEntry"
@@ -471,6 +483,7 @@ KernalProcessEntryEnd:
 		; extern "C" void KernalRunOnFileStack(void): calls KernalFileStackMain with S at the file stack's top
 		; (KernalScheduler.cpp's KernalOnFileStack), and puts S back after.  Everything else is the caller's to keep, as
 		; for any call.
+		.section text.KernalRunOnFileStack, keep
 		.global _KernalRunOnFileStack
 _KernalRunOnFileStack:
 		.dfunction "KernalRunOnFileStack"

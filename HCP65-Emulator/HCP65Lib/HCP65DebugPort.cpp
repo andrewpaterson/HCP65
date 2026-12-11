@@ -21,6 +21,9 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	mbWatching = false;
 	masEvents.Init();
 	masDrivers.Init();
+	mbSeldom = false;
+	memset(&msSeldom, 0, sizeof(msSeldom));
+	mbSeldomEvent = false;
 	masDriverEvents.Init();
 	masCoprocessors.Init();
 	masCoprocessorEvents.Init();
@@ -52,15 +55,18 @@ void CHCP65DebugPort::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The machine's reset: the kernal starts again, so the drivers it loaded
-// are gone.  While watched that is an event if there were any.
+// and its seldom code are gone.  While watched that is an event if there
+// were any.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65DebugPort::Reset(void)
 {
-	if (mbWatching && (masDrivers.NumElements() > 0))
+	if (mbWatching && ((masDrivers.NumElements() > 0) || mbSeldom))
 	{
 		mbDriversCleared = true;
 	}
+	mbSeldom = false;
+	mbSeldomEvent = false;
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
 	ClearCoprocessors();
@@ -90,6 +96,19 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_DRIVER:
 		TellDriver(psMessage);
+		break;
+	case HCP65_DEBUG_SELDOM:
+		mbSeldom = true;
+		msSeldom.uiSlot = HCP65_DEBUG_SELDOM_SLOT;
+		msSeldom.uiAddress = psMessage->uiAddress;
+		msSeldom.uiSize = psMessage->uiSize;
+		memcpy(msSeldom.szName, psMessage->szName, DEBUG_MODULE_NAME_SIZE);
+		msSeldom.szName[DEBUG_MODULE_NAME_SIZE - 1] = '\0';
+		if (mbWatching)
+		{
+			mbSeldomEvent = true;
+			mpcHCP65->StopRun();
+		}
 		break;
 	case HCP65_DEBUG_COPROCESSOR:
 		TellCoprocessor(psMessage);
@@ -300,6 +319,35 @@ bool CHCP65DebugPort::TakeDriverEvent(SHCP65DebugDriver* psDest)
 		return false;
 	}
 	masDriverEvents.Pop(psDest);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the kernal put its seldom code since the last reset, NULL if it
+// hasn't.
+//
+//////////////////////////////////////////////////////////////////////////
+SHCP65DebugDriver* CHCP65DebugPort::GetSeldom(void)
+{
+	return mbSeldom ? &msSeldom : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seldom code put while watched, if it hasn't been taken.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::TakeSeldomEvent(SHCP65DebugDriver* psDest)
+{
+	if (!mbSeldomEvent)
+	{
+		return false;
+	}
+	mbSeldomEvent = false;
+	*psDest = msSeldom;
 	return true;
 }
 

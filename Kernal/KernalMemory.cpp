@@ -310,6 +310,37 @@ static bool KernalTakeBank(uint8 uiUse, uint8* puiBank)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiCount neighbouring process banks kernel mode reaches, the highest
+// such run, taken for uiUse; *puiFirst is the first.  False if there is
+// no such run.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalTakeBanks(uint8 uiUse, uint16 uiCount, uint8* puiFirst)
+{
+	uint16	uiBank;
+	uint16	uiRun;
+	uint16	i;
+
+	uiRun = 0;
+	for (uiBank = KERNAL_NUM_BANKS; uiBank > KERNAL_MAIN_MEMORY_BANK; uiBank--)
+	{
+		uiRun = KernalIsBankFree((uint16)(uiBank - 1)) ? (uint16)(uiRun + 1) : 0;
+		if ((uiRun == uiCount) && (uiCount != 0))
+		{
+			for (i = 0; i < uiCount; i++)
+			{
+				KernalSetBankUse((uint16)(uiBank - 1 + i), uiUse);
+			}
+			*puiFirst = (uint8)(uiBank - 1);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // uiCount neighbouring banks from pvBank for the main memory heap, if
 // kernel mode reaches them and no process has them.
 //

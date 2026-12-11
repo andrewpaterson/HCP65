@@ -19,7 +19,8 @@ struct SHCP65DebugPortEvent
 typedef CQueueTemplate<SHCP65DebugPortEvent>	CQueueHCP65DebugPortEvents;
 
 
-//A driver the kernal loaded: its file, where it is in MPU RAM and the slot of the first board it drives.
+//A driver the kernal loaded: its file, where it is in MPU RAM and the slot of the first board it drives.  The kernal's
+//seldom code is kept as one too, in main memory, its slot HCP65_DEBUG_SELDOM_SLOT.
 struct SHCP65DebugDriver
 {
 	uint8	uiSlot;
@@ -28,6 +29,8 @@ struct SHCP65DebugDriver
 	char	szName[DEBUG_MODULE_NAME_SIZE];
 };
 typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
+
+#define HCP65_DEBUG_SELDOM_SLOT		0xFF
 
 
 //The program a coprocessor was given: the Coprocessor Board's slot, the coprocessor's unit on it and its file, empty
@@ -56,7 +59,9 @@ typedef CArrayTemplate<SHCP65DebugCoprocessor>	CArrayHCP65DebugCoprocessors;
 //HCP65 gives it no breakpoints or data watches, and the debug target steps through it whole (IsCopier).  It keeps the
 //program each coprocessor was given (HCP65_DEBUG_COPROCESSOR, from COPROC.DRV) until it is reset or closed, or the
 //HCP65 is; while watched each is an event (TakeCoprocessorEvent), a program given stopping the Run before it runs,
-//and a reset is one for each coprocessor that had a program.
+//and a reset is one for each coprocessor that had a program.  It keeps where the kernal put its seldom code
+//(HCP65_DEBUG_SELDOM, OS3.SYS) until the next reset, apart from the drivers; while watched that is an event
+//(TakeSeldomEvent) and stops the Run before the code runs, and a reset that drops it is TakeDriversCleared's.
 class CHCP65DebugPort
 {
 protected:
@@ -66,6 +71,9 @@ protected:
 	bool						mbWatching;
 	CQueueHCP65DebugPortEvents	masEvents;
 	CArrayHCP65DebugDrivers		masDrivers;
+	bool						mbSeldom;			//The kernal put its seldom code at msSeldom.
+	SHCP65DebugDriver			msSeldom;
+	bool						mbSeldomEvent;
 	CQueueTemplate<SHCP65DebugDriver>	masDriverEvents;
 	CArrayHCP65DebugCoprocessors		masCoprocessors;	//Those with a program, and its file.
 	CQueueTemplate<SHCP65DebugCoprocessor>	masCoprocessorEvents;
@@ -92,6 +100,8 @@ public:
 	SHCP65DebugDriver*	GetDriver(size uiIndex);
 	bool				TakeDriverEvent(SHCP65DebugDriver* psDest);
 	bool				TakeDriversCleared(void);
+	SHCP65DebugDriver*	GetSeldom(void);
+	bool				TakeSeldomEvent(SHCP65DebugDriver* psDest);
 	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
 	bool				HasFinished(int* piExitCode) const;
 	bool				IsCopier(uint8 uiProcess) const;
