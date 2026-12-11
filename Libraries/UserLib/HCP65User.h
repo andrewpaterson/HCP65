@@ -242,6 +242,33 @@ extern "C" uint16	KernalMakeDirectory(const char* szPath);
 //reaches the card mounts it again.
 extern "C" uint16	KernalUnmount(const char* szPath);
 
+//A volume: the card's name (SD1, SD1.1; "" for the system card), its FAT label, its clusters' size, how many it has
+//and how many are free.  The free clusters are the FAT's, counted the first time after the card is mounted.
+#define KERNAL_VOLUME_NAME_LENGTH	8		//SDb.n and its end.
+#define KERNAL_VOLUME_LABEL_LENGTH	12		//FAT's 11 characters and the end.
+#define KERNAL_VOLUME_FAT16			16		//SKernalVolumeInfo's uiFileSystem.
+#define KERNAL_VOLUME_FAT32			32
+struct SKernalVolumeInfo
+{
+	char	szName[KERNAL_VOLUME_NAME_LENGTH];
+	char	szLabel[KERNAL_VOLUME_LABEL_LENGTH];
+	uint32	uiClusterSize;		//Bytes.
+	uint32	uiClusters;
+	uint32	uiFreeClusters;
+	uint16	uiFileSystem;		//KERNAL_VOLUME_FAT16 or KERNAL_VOLUME_FAT32.
+};
+
+//The volume szPath is on, or with szPath NULL the uiIndex'th volume: the system card's first, then each mounted card's
+//(mounting the cards that came up, as listing the root does).  KERNAL_RESULT_NOT_FOUND if szPath names a card that
+//isn't there, KERNAL_RESULT_END after the last volume, KERNAL_RESULT_BAD_FILE if the FAT couldn't be read.
+extern "C" uint16	KernalVolumeInfo(const char* szPath, uint16 uiIndex, SKernalVolumeInfo* psInfo);
+
+//Formats the card szPath names (\SDn or \SDb.n), FAT32 (FAT16 if it is under 32.5MB), labelled szLabel (up to 11
+//characters; NULL or "" for none), and mounts it: everything on it is gone.  KERNAL_RESULT_NOT_FOUND if it isn't a
+//card's name (the system card has none) or no card is in the socket, KERNAL_RESULT_IN_USE while a file on it is open,
+//KERNAL_RESULT_BAD_FILE if the label is too long or the card couldn't be written.
+extern "C" uint16	KernalFormat(const char* szPath, const char* szLabel);
+
 //The kernal's memory.
 struct SKernalMemoryInfo
 {
@@ -318,13 +345,15 @@ extern "C" uint16	KernalUnmapShared(void* pvBank);
 #define KERNAL_SYSTEM_CALL_MAP_SHARED		9
 #define KERNAL_SYSTEM_CALL_UNMAP_SHARED		10
 #define KERNAL_SYSTEM_CALL_UNMOUNT			11
+#define KERNAL_SYSTEM_CALL_VOLUME			12
+#define KERNAL_SYSTEM_CALL_FORMAT			13		//KernalFormat: uiAddress is the label, or 0.
 
 struct SKernalSystemCall
 {
 	uint16	uiCall;			//+0   KERNAL_SYSTEM_CALL_*.
-	uint16	uiIndex;		//+2   Directory: the entry.  Map and unmap banks, and share: how many.  Map shared: the ID.
+	uint16	uiIndex;		//+2   Directory and Volume: the entry.  Map and unmap banks, and share: how many.  Map shared: the ID.
 	uint32	uiPath;			//+4   The path (in the program's memory), or 0.
-	uint32	uiAddress;		//+8   Directory and Memory: where the answer goes.  File write: the bytes.  Map and unmap
+	uint32	uiAddress;		//+8   Directory, Memory and Volume: where the answer goes.  File write: the bytes.  Map and unmap
 							//     banks, share, map and unmap shared: the first bank's.
 	uint32	uiLength;		//+12  File write: how many.
 	uint32	uiResult;		//+16  Share: the ID.

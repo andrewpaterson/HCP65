@@ -88,6 +88,35 @@ extern "C" uint16 KernalUnmount(const char* szPath)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalVolumeInfo(const char* szPath, uint16 uiIndex, SKernalVolumeInfo* psInfo)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_VOLUME, szPath);
+	sCall.uiIndex = uiIndex;
+	sCall.uiAddress = (uint32)psInfo;
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalFormat(const char* szPath, const char* szLabel)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_FORMAT, szPath);
+	sCall.uiAddress = (uint32)szLabel;
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalMemoryInfo(SKernalMemoryInfo* psInfo)
 {
 	SKernalSystemCall	sCall;

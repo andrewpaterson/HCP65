@@ -1,8 +1,8 @@
-Status: in progress 2026-12-11 — Parts A to E, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
+Status: in progress 2026-12-12 — Parts A to F built (the linker's seldom code; the kernal loads OS3.SYS, the
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
-assembly only reading; every SD card a volume), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
-Next: F3 and F4: the user's go given 2026-12-11
+assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
+Next: QE1 (root listings without mounting); QF2 and QD2 answered, not built; QF1's plan; Part G's leftovers
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -278,6 +278,30 @@ Built 2026-12-11:
   path, the dates and KernalClockNow seldom, the boot loader has no write path, and both export tables.  TestBaseLib65's
   FAT tests on the W65C816 run the two halves together: as before, all but TestFatImageFileRemount, which failed the
   same way before D (see the questions).
+- F3 KernalVolumeInfo (system call 12, SKernalVolumeInfo): the volume a path is on, or by index the system card's
+  then each mounted card's (mounting the ready cards, as a root listing does): its card's name, label, cluster size,
+  clusters and free clusters; the shell's df [path].  The free clusters are counted from the FAT
+  (CFatVolume::CountFreeClusters, new in BaseLib, seldom code) the first time after a volume is mounted, then kept by
+  the volume.  Found on the way: BaseLib's SFatFileSystemInfo was laid out backwards (trail signature first), so it
+  never read a standard info sector's count and its Unmount wrote its own over the sector's ends; now in the
+  sector's order, FatW65C816.inc's offsets with it.  Sizes: Release OS.SYS 8 bytes less free, OS3.SYS +1,945 (the
+  count 736, the call 959); Debug OS3.SYS +1,815.
+- Tests: TestBaseLib's FAT16 and FAT32 tests count the FAT after writes and deletes and against a stale count put in
+  the info sector; FatGetSpaceFromImage (new) counts a card image on the host, and the Cards group checks df's lines
+  against it for the system card and both mounted cards, df of a path, and df of a card that isn't there.
+- F4 KernalFormat (system call 13): formats a card by its \SDn name with BaseLib's FatFormat, FAT32 (FAT16 if FAT32
+  can't take it, under 32.5MB), and mounts it; NOT_FOUND for the system card (it has no such name) or an empty
+  socket, IN_USE while a file on it is open, BAD_FILE for a label over 11 characters or a card FAT can't take (1MB).
+  A mounted card is unmounted first, and the card always brought up again, as it may have been changed since it came
+  up (found by the test: a card put in after a failed format was written as the old one).  The shell's mkfs <card>
+  [label].  Found on the way: FatFormat cleared only the first sector of the FAT32 root cluster, so a reformatted
+  card's old root entries came back once the root grew past that sector; fixed, with a TestBaseLib test.  Sizes:
+  Release OS.SYS 84 bytes less free (FatFormat's two cluster size tables, which the compiler puts in data though they
+  are static const), OS3.SYS +8,018 to 69,200, more than a bank; Debug OS3.SYS +11,191.  Formatting takes about 32ms
+  a sector written (16MB 3.2 seconds, 40MB 40.5): see the questions.
+- Tests: CARDS.EXE checks the refusals (in use, the system card, an empty socket, a long label); the Cards group
+  formats a 1MB card (refused), a 16MB one (FAT16) and a 40MB one (FAT32, labelled), checks df, writes a file and
+  reads it on the host, and that / can't be formatted.
    Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
    a formatted card read on the host).
 
@@ -301,6 +325,10 @@ Claude's choices, not ruled on
 - The trampolines and the forbidden roots (A2, A5) rather than a list kept by hand.
 - One copy of the module, MPU0's, which the satellites call (B2, QB1).
 - Socket names \SDn and \SDb.n, the system card without one, mounting on first use (E2, E4).
+- A root listing mounts the cards that came up, not an empty socket's; unmounting lets the card go; the shell's
+  command is umount (E3, E4).
+- A volume's free clusters counted from its FAT once after it is mounted, not taken from FAT32's info sector (F3).
+- Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).
 
 Questions found while building
 ------------------------------
@@ -332,4 +360,31 @@ QC1 (Part C, 2026-12-11) The C++ compiler takes noinline from a function's first
     the function is inlined.  GCC and Clang take it from any declaration.  Part C put it in the headers.  Recommended:
     (a) fix the compiler (CppCompilerLib) to take an attribute from every declaration, with a test, as its own change.
     (b) Leave it, and write in the compiler's pages that noinline goes on the first declaration.
-    Answered (a), 2026-12-11: not built yet.
+    Answered (a), 2026-12-11; built as C3 the same day.
+
+QF1 (Part F4, 2026-12-12) Formatting is slow: every sector is written one at a time with the CRC16s in C++, about
+    32ms a sector, so a 512MB card takes about a minute (2,048 FAT sectors) and a 32GB one would take many minutes,
+    the kernel doing nothing else meanwhile (file calls run on the file stack, which doesn't sleep).  Ordinary writes
+    are as slow (16KB a second).  Recommended: (a) make SD writes faster, for every write: the CRC16s in assembly and
+    CMD25 for runs of sectors (kernal.md's Not done), as a plan of its own.  (b) Also have FatFormat skip FAT sectors
+    that already read as zeros (reads are DMA, fast): formatting a card that is mostly empty becomes quick, a full one
+    doesn't.  (c) Leave it, documented.
+    Answered (a), 2026-12-12: a plan of its own for faster SD writes; not started.
+QF2 (Part F4, 2026-12-12) The compiler puts FatFormat's two static const tables of cluster sizes in data, not rodata,
+    so they stay in early code (84 bytes of OS.SYS).  Recommended: (a) find why in the compiler (CppCompilerLib) and
+    put const aggregates in rodata, as its own change.  (b) Leave it.
+    Answered (a), 2026-12-12: not built yet.
+QD1 (Part D, 2026-12-11) The exports a driver may call only outside its interrupt handler are a second table, not a
+    forbidden root, so the FAT write path they reach can be seldom.  Recommended: (a) keep the two tables.  (b) One
+    table, everything it reaches early.
+    Answered (a), 2026-12-12.
+QD2 (Part D, 2026-12-11) TestBaseLib65's TestFatImageFileRemount fails on the W65C816 only, as it did before D: a file
+    written on a FAT16 volume isn't found after unmounting and mounting again (FAT error 44).  Recommended: (a) find
+    and fix it, as its own change.  (b) Leave it, documented.
+    Answered (a), 2026-12-12: not built yet.
+QF3 (Part F2, 2026-12-11) SKernalDirectoryEntry's dates are FAT's date and time words, local, not time_t.
+    Recommended: (a) keep FAT's words.  (b) Two 64 bit time_t in UTC.
+    Answered (a), 2026-12-12.
+QE1 (Part E, 2026-12-12) Listing the root mounted every card that came up, an unexpected side effect (the user):
+    about 2KB of the kernal's heap a card and its boot sector read, kept until umount.  Ruled 2026-12-12: "make root
+    listings show the cards without mounting".

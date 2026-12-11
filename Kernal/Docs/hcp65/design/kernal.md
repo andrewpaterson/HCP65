@@ -63,12 +63,20 @@ at it.  Built by hcp65build (2026-12-11), below `$40000`:
 | Debug, and the FAT write path (D) | 20,007 | 61,435 | 58,283 |
 | Release, and every card a volume (E) | 24,215 | 61,439 | 59,237 |
 | Debug, and every card a volume (E) | 19,071 | 61,439 | 63,299 |
+| Release, and a volume's details (F3) | 24,215 | 61,439 | 61,182 |
+| Debug, and a volume's details (F3) | 19,071 | 61,439 | 65,114 |
+| Release, and formatting a card (F4) | 24,131 | 61,439 | 69,200 |
+| Debug, and formatting a card (F4) | 18,987 | 61,439 | 74,305 |
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code, so any change to the
 late code moves sections between it and OS.SYS.  The rows before E were built by an hcp65build from before the
 compiler took `noinline` from every declaration (`SeldomCodePlan.txt` C3); built by one after it, the same kernal
 without E has 25,439 bytes free in Release and 19,807 in Debug, so E costs 1,224 and 736 bytes of OS.SYS and 4,413
-and 5,016 of OS3.SYS.
+and 5,016 of OS3.SYS.  F3 is all seldom code (the FAT's count 736 bytes, the call 959 in Release): against the kernal
+just before it, OS.SYS has 8 bytes less free (its count's bit of bss, and strings moved).  F4 is seldom code too
+([`FatFormat`] 4,977 bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data`
+though they are `static const`.  OS3.SYS is more than a bank since F4: the linker keeps each section within one, and
+the loader puts the module at a bank's start.
 The linker checks the bus rule:
 nothing the interrupt handlers' entries and the exports a driver may call from its interrupt handler reach
 (`SeldomForbidden`) may be seldom.  The exports that use main memory or the SD card, which a driver may call only from
@@ -494,6 +502,19 @@ has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [
   be taken out; the next path that reaches it brings it up and mounts it again.
 - A rename from one card to another fails, as FAT moves an entry only within its volume; the shell's `cp` copies.
   The kernel flushes every mounted volume after a call that changes one ([`KernalFlushVolumes`]).
+- [`KernalVolumeInfo`] ([`KernalVolumeCall`], the shell's `df`) gives a volume's size and free space.  The free
+  clusters are counted from the FAT ([`CFatVolume::CountFreeClusters`]) the first time a volume is asked for after
+  it is mounted, and the volume keeps the count from then on as clusters are taken and given back: FAT32's file
+  system info sector holds a count, but another computer may have left it stale, and FAT16 has none.  Counting
+  reads the whole first FAT, 1,024 sectors on the 512MB test card.
+- [`KernalFormat`] ([`KernalFormatCall`], the shell's `mkfs`) formats a card with BaseLib's [`FatFormat`]: FAT32,
+  sized by its table (4KB clusters up to 8GB), or FAT16 on a card under 32.5MB, which FAT32 can't take.  The whole
+  card is the volume, with no partition table, as BaseLib formats; it writes both FATs a sector at a time, 2,048
+  sectors on the 512MB card.  It is refused for the system card, which has no `\SDn` name, and while a file on the
+  card is open; a mounted card is unmounted first, and the card brought up again (it may have been changed since it
+  came up), and the new volume is mounted.  It is slow, as every sector is written one at a time in C++ (see Not
+  done): about 32ms a sector, so a 16MB card took 3.2 seconds and a 40MB one 40.5 in the emulator, and a 512MB card
+  would take about a minute, with the kernel doing nothing else (the file stack doesn't sleep).
 
 - **Commands** are bit banged through the board's GPIO register.  Until the card has its address (CMD3) the clock
   must stay under 400kHz, so the C++ path (one register write per edge) is used; after it, the assembly in
@@ -690,6 +711,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   of the root mounts the cards that came up but doesn't bring up an empty socket's, and doesn't try again a card that
   had no volume (a path does); unmounting lets the card go, so the next path brings it up again, as a different card
   may have been put in; unmounting a card that isn't mounted succeeds.
+- A card's free space is counted from its FAT once after it is mounted, not taken from FAT32's info sector, and
+  formatting is FAT32 unless the card is too small, the shell's command `mkfs` (Claude's choices, `SeldomCodePlan.txt`
+  F3 and F4, 2026-12-12; not ruled on).
 
 ## Not done
 
@@ -706,7 +730,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
-- SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.
+- SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.  About 32ms a
+  sector (2026-12-12, measured formatting): 16KB a second, and a minute to format a 512MB card.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.

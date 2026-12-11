@@ -27,6 +27,8 @@ EFatCode						KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAcces
 void							KernalMountReadyCards(void);
 uint16							KernalCardDirectoryEntry(uint16 uiIndex, char* szName);
 bool							KernalIsMountedCardName(const char* szName);
+uint16							KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress);
+uint16							KernalFormatCall(const char* szPath, uint32 uiLabel);
 
 //Seldom entries (Kernal.h): KernalPathVolume's lookup of a card and its mounting, in main memory, and the unmount call
 //(reached only from seldom code, so seldom too).

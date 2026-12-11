@@ -58,8 +58,13 @@ static int TestCards(void)
 	CHECK(KernalFileReadHandle(uiHandle, szText, sizeof(szText), &uiDone) == KERNAL_RESULT_SUCCESS);
 	CHECK((uiDone == strlen(CARDS_DATA)) && (memcmp(szText, CARDS_DATA, uiDone) == 0));
 
-	//Not while a file on it is open.
+	//Not unmounted or formatted while a file on it is open; the system card is never formatted, nor a socket with no card.
 	CHECK(KernalUnmount("\\SD1") == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFormat("\\SD1", "GONE") == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFormat("\\", NULL) == KERNAL_RESULT_NOT_FOUND);
+	CHECK(KernalFormat("\\SD0", NULL) == KERNAL_RESULT_NOT_FOUND);
+	CHECK(KernalFormat("\\SD2", NULL) == KERNAL_RESULT_NOT_FOUND);
+	CHECK(KernalFormat("\\SD1", "TWELVE CHARS") == KERNAL_RESULT_BAD_FILE);
 	CHECK(KernalFileClose(uiHandle) == KERNAL_RESULT_SUCCESS);
 
 	//The second board's card written: a directory, and a file in it by handle, renamed on the card but not to another.

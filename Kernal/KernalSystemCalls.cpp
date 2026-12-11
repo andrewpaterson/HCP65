@@ -306,8 +306,8 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 //
 // The rarely made system calls: listing a directory, deleting a file,
-// making a directory, the memory listing and unmounting a card.  Seldom
-// code.
+// making a directory, the memory listing, unmounting a card, a volume's
+// details and formatting a card.  Seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psCall, const char* szPath)
@@ -355,6 +355,14 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psC
 
 	case KERNAL_SYSTEM_CALL_UNMOUNT:
 		return KernalUnmountCall(szPath);
+
+	case KERNAL_SYSTEM_CALL_VOLUME:
+		return KernalVolumeCall(szPath, psCall->uiIndex, psCall->uiAddress);
+
+	case KERNAL_SYSTEM_CALL_FORMAT:
+		uiResult = KernalFormatCall(szPath, psCall->uiAddress);
+		KernalFlushVolumes();		//The new volume's root and info sector on the card.
+		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MEMORY:
 		return KernalMemoryCall(psCall->uiAddress);

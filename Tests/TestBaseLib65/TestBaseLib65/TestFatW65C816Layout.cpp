@@ -161,11 +161,11 @@ static const STestFatW65C816Value gasTestFatW65C816Values[] =
 	FAT_W65C816_FIELD("LFN_auiChars3", SFatRawDirectoryEntry, uEntry.sFatRawLongFileName.auiChars3),
 	FAT_W65C816_SIZE(SFatRawDirectoryEntry),
 
-	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiTrailSignature),
-	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiNextFreeCluster),
-	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiNumFreeClusters),
-	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiStructSignature),
 	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiLeadSignature),
+	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiStructSignature),
+	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiNumFreeClusters),
+	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiNextFreeCluster),
+	FAT_W65C816_MEMBER(SFatFileSystemInfo, uiTrailSignature),
 	FAT_W65C816_SIZE(SFatFileSystemInfo),
 
 	FAT_W65C816_MEMBER(SFatPartitionEntry, uiStatus),

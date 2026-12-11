@@ -916,19 +916,19 @@ bool TestKernalPutTables(const char* szImage)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Writes szImage, a card without a volume: TEST_HCP65_BLANK_CARD_SIZE
-// zeros.
+// Writes szImage, a card without a volume: uiSize zeros
+// (TEST_HCP65_BLANK_CARD_SIZE unless given).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalWriteZerosCard(const char* szImage)
+static bool TestKernalWriteZerosCard(const char* szImage, size uiSize = TEST_HCP65_BLANK_CARD_SIZE)
 {
 	uint8*	puiBlank;
 	FILE*	pFile;
 	bool	bResult;
 
-	puiBlank = (uint8*)calloc(1, TEST_HCP65_BLANK_CARD_SIZE);
+	puiBlank = (uint8*)calloc(1, uiSize);
 	pFile = fopen(szImage, "wb");
-	bResult = pFile && (fwrite(puiBlank, 1, TEST_HCP65_BLANK_CARD_SIZE, pFile) == TEST_HCP65_BLANK_CARD_SIZE);
+	bResult = puiBlank && pFile && (fwrite(puiBlank, 1, uiSize, pFile) == uiSize);
 	bResult = pFile && (fclose(pFile) == 0) && bResult;
 	free(puiBlank);
 	AssertTrue(bResult);
@@ -1930,6 +1930,7 @@ struct STestShell
 	CHCP65UARTBoard*	pcUART;
 	CHCP65Terminal		cTerminal;
 	uint32				uiStatus;
+	int					iRuns;		//How many runs of TEST_UART_RUN_CYCLES the last command took.
 };
 
 
@@ -1937,10 +1938,10 @@ struct STestShell
 //
 // Runs the machine until the terminal's last line is a prompt (the current
 // directory, then TEST_HCP65_SHELL_PROMPT), the cursor after it, and puts what it shows in *pszText.  False if it
-// doesn't in TEST_HCP65_SHELL_MAX_RUNS.
+// doesn't in iMaxRuns runs of TEST_UART_RUN_CYCLES.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestShellRunToPrompt(STestShell* psShell, CChars* pszText)
+static bool TestShellRunToPrompt(STestShell* psShell, CChars* pszText, int iMaxRuns = TEST_HCP65_SHELL_MAX_RUNS)
 {
 	STestKernalStatus	sStatus;
 	size				uiLast;
@@ -1948,7 +1949,7 @@ static bool TestShellRunToPrompt(STestShell* psShell, CChars* pszText)
 	size				uiLength;
 	int					i;
 
-	for (i = 0; i < TEST_HCP65_SHELL_MAX_RUNS; i++)
+	for (i = 0; i < iMaxRuns; i++)
 	{
 		psShell->cHCP65.Run(TEST_UART_RUN_CYCLES);
 		psShell->cTerminal.Update();
@@ -1961,6 +1962,7 @@ static bool TestShellRunToPrompt(STestShell* psShell, CChars* pszText)
 			pszText->Kill();
 			pszText->Init();
 			psShell->cTerminal.GetText(pszText);
+			psShell->iRuns = i + 1;
 			return true;
 		}
 		TestKernalReadStatus(psShell->cHCP65.GetMPURAM(), psShell->uiStatus, &sStatus);
@@ -1984,10 +1986,12 @@ static bool TestShellRunToPrompt(STestShell* psShell, CChars* pszText)
 //////////////////////////////////////////////////////////////////////////
 //
 // Types szCommand and Enter at the terminal, and runs until the shell
-// prompts again.  *pszOutput is what it showed from the command's line on.
+// prompts again, for up to iMaxRuns runs of TEST_UART_RUN_CYCLES (how many
+// it took in psShell->iRuns).  *pszOutput is what it showed from the
+// command's line on.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestShellCommand(STestShell* psShell, const char* szCommand, CChars* pszOutput)
+static bool TestShellCommand(STestShell* psShell, const char* szCommand, CChars* pszOutput, int iMaxRuns = TEST_HCP65_SHELL_MAX_RUNS)
 {
 	CChars	szText;
 	CChars	szLine;
@@ -1998,7 +2002,7 @@ static bool TestShellCommand(STestShell* psShell, const char* szCommand, CChars*
 	psShell->pcUART->GetTTL()->HostSend((const uint8*)szCommand, strlen(szCommand));
 	psShell->pcUART->GetTTL()->HostSend((const uint8*)"\r", 1);
 	szText.Init();
-	bPrompted = TestShellRunToPrompt(psShell, &szText);
+	bPrompted = TestShellRunToPrompt(psShell, &szText, iMaxRuns);
 	AssertTrue(bPrompted);
 
 	//What follows the command as it was echoed.
@@ -2369,6 +2373,34 @@ static bool TestKernalMakeDataCard(const char* szImage, const char* szName, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the shell's df wrote the line of the card in iSocket of pcBoard,
+// named szName ("" the system card): its size, used and free space in KB
+// as the host counts them from the card's FAT, and its label szLabel.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalHasDfLine(CHCP65SDCard* pcBoard, int iSocket, const char* szName, const char* szLabel, CChars* pszOutput)
+{
+	uint32	uiClusters;
+	uint32	uiFree;
+	uint32	uiClusterSize;
+	uint32	uiKB;
+	char	szLine[100];
+
+	if (!pcBoard->SaveCard(TEST_HCP65_CARDS_SPACE_IMAGE, iSocket) ||
+		!FatGetSpaceFromImage(TEST_HCP65_CARDS_SPACE_IMAGE, &uiClusters, &uiFree, &uiClusterSize))
+	{
+		return false;
+	}
+	//As the shell works KB out: a cluster of 512 bytes is half a KB.
+	uiKB = uiClusterSize / 1024;
+	snprintf(szLine, sizeof(szLine), "\n/%-7s%11u%11u%11u  %s\n", szName,
+		uiKB ? uiClusters * uiKB : uiClusters / 2, uiKB ? (uiClusters - uiFree) * uiKB : (uiClusters - uiFree) / 2, uiKB ? uiFree * uiKB : uiFree / 2, szLabel);
+	return TestShellHas(pszOutput, szLine);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How much of the kernal's heap is used, as the shell's free says.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2410,6 +2442,9 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	size			uiKept;
 	uint32			uiNoCards;
 	uint32			uiTwoCards;
+	uint32			uiClusters;
+	uint32			uiFree;
+	uint32			uiClusterSize;
 
 	if (!TestKernalPutSystemFiles() ||
 		!TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_CARDS_PATH, TEST_HCP65_CARDS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
@@ -2417,7 +2452,9 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_DATA_IMAGE, "\\DATA.TXT", "On card 1\n") ||
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_OTHER_IMAGE, "\\OTHER.TXT", "Another card\n") ||
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_SECOND_IMAGE, NULL, NULL) ||
-		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_BLANK_IMAGE))
+		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_BLANK_IMAGE) ||
+		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_FAT16_IMAGE, TEST_HCP65_CARDS_FAT16_SIZE) ||
+		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_FAT32_IMAGE, TEST_HCP65_CARDS_FAT32_SIZE))
 	{
 		AssertTrue(false);
 		return;
@@ -2467,6 +2504,63 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	uiTwoCards = TestKernalHeapUsed(&sShell, &szOutput);
 	AssertTrue(uiTwoCards > uiNoCards);
 	AssertTrue(uiTwoCards - uiNoCards <= 2 * TEST_HCP65_CARDS_HEAP);
+
+	//Each volume's space, as the host counts it from the card's FAT: the system card, then the mounted cards; or the
+	//card a path is on.
+	AssertTrue(TestShellCommand(&sShell, "df", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nCard        Size KB    Used KB    Free KB  Label\n"));
+	AssertTrue(TestKernalHasDfLine(pcFirst, 0, "", "HCP65", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcFirst, 1, "SD1", "HCP65", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcSecond, TEST_HCP65_CARDS_SECOND_SOCKET, "SD1.1", "HCP65", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "df /sd1.1/dir", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcSecond, TEST_HCP65_CARDS_SECOND_SOCKET, "SD1.1", "HCP65", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "\n/SD1 "));
+	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\ndf: /sd3 isn't on a card.\n"));
+
+	//Cards without a volume formatted.  One of 1MB is too small for FAT; one of 16MB too small for FAT32, so FAT16; one
+	//of 40MB FAT32, labelled in capitals: then it is mounted and empty, and written.  A card in use, the system card and
+	//a socket with no card can't be (cards.exe), nor can a label of more than eleven characters.
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: /sd3 couldn't be formatted.\n"));
+	pcFirst->RemoveCard(3);
+	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT16_IMAGE, false, 3));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 sixteen", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is formatted.\n"));
+	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "SIXTEEN", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
+	AssertTrue(pcFirst->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
+	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
+	AssertTrue(uiClusters < 65525);		//FAT16's most.
+	pcFirst->RemoveCard(3);
+	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT32_IMAGE, false, 3));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 fresh", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is formatted.\n"));
+	AssertTrue(TestShellCommand(&sShell, "ls /sd3", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, ".TXT"));
+	AssertTrue(TestShellCommand(&sShell, "cp /sd1/data.txt /sd3/new.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n10 bytes copied.\n"));
+	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "FRESH", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: there is no card /.\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 twelve_chars", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: a label is 11 characters at most.\n"));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 can be taken out.\n"));
+	AssertTrue(pcFirst->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, "\\NEW.TXT", &pvKept, &uiKept));
+	AssertSize(10, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("On card 1\n", pvKept, 10);
+		free(pvKept);
+	}
+	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
+	AssertTrue(uiClusters >= 65525);		//FAT32's least.
 
 	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
 	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));

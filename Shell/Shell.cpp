@@ -739,6 +739,152 @@ static bool ShellUmount(uint16 uiWords, char** aszWords)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// mkfs card [label]: formats the card (/sdn, or /sdb.n), so everything on
+// it is gone; the label in capitals, as FAT keeps them.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellMkfs(uint16 uiWords, char** aszWords)
+{
+	char	szPath[SHELL_PATH_LENGTH];
+	char	szLabel[KERNAL_VOLUME_LABEL_LENGTH];
+	uint16	uiResult;
+	uint16	i;
+
+	if (!ShellNeeds(uiWords, 1, "mkfs <card> [label]") || !ShellPathOf(aszWords[1], szPath))
+	{
+		return true;
+	}
+	szLabel[0] = '\0';
+	if (uiWords > 2)
+	{
+		if (strlen(aszWords[2]) >= KERNAL_VOLUME_LABEL_LENGTH)
+		{
+			ShellWrite("mkfs: a label is 11 characters at most.\n");
+			return true;
+		}
+		for (i = 0; aszWords[2][i]; i++)
+		{
+			szLabel[i] = (char)(((aszWords[2][i] >= 'a') && (aszWords[2][i] <= 'z')) ? aszWords[2][i] - 'a' + 'A' : aszWords[2][i]);
+		}
+		szLabel[i] = '\0';
+	}
+	uiResult = KernalFormat(szPath, szLabel);
+	if (uiResult == KERNAL_RESULT_IN_USE)
+	{
+		ShellWrite("mkfs: a file on ");
+		ShellWritePath(szPath);
+		ShellWrite(" is open.\n");
+	}
+	else if (uiResult == KERNAL_RESULT_NOT_FOUND)
+	{
+		ShellWrite("mkfs: there is no card ");
+		ShellWritePath(szPath);
+		ShellWrite(".\n");
+	}
+	else if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("mkfs: ");
+		ShellWritePath(szPath);
+		ShellWrite(" couldn't be formatted.\n");
+	}
+	else
+	{
+		ShellWritePath(szPath);
+		ShellWrite(" is formatted.\n");
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiClusters clusters of uiClusterSize bytes, in KB, right aligned in 11
+// characters.  Without overflowing: a 2TB card is 2,147,483,648KB.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteClustersKB(uint32 uiClusters, uint32 uiClusterSize)
+{
+	ShellWriteNumber((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize >> 10) : uiClusters >> 1, 11);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A volume's line of df: its path, size, used and free space, and label.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteVolume(SKernalVolumeInfo* psInfo)
+{
+	uint16	uiLength;
+
+	ShellWriteChar('/');
+	ShellWrite(psInfo->szName);
+	for (uiLength = (uint16)strlen(psInfo->szName) + 1; uiLength < 8; uiLength++)
+	{
+		ShellWriteChar(' ');
+	}
+	ShellWriteClustersKB(psInfo->uiClusters, psInfo->uiClusterSize);
+	ShellWriteClustersKB(psInfo->uiClusters - psInfo->uiFreeClusters, psInfo->uiClusterSize);
+	ShellWriteClustersKB(psInfo->uiFreeClusters, psInfo->uiClusterSize);
+	ShellWrite("  ");
+	ShellWrite(psInfo->szLabel);
+	ShellWriteChar('\n');
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// df [path]: each volume (the system card, /, then each card in it), or
+// the one path is on: its size, what is used and what is free, in KB.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellDf(uint16 uiWords, char** aszWords)
+{
+	char				szPath[SHELL_PATH_LENGTH];
+	SKernalVolumeInfo	sInfo;
+	uint16				uiResult;
+	uint16				i;
+
+	if ((uiWords > 1) && !ShellPathOf(aszWords[1], szPath))
+	{
+		return true;
+	}
+	ShellWrite("Card        Size KB    Used KB    Free KB  Label\n");
+	if (uiWords > 1)
+	{
+		uiResult = KernalVolumeInfo(szPath, 0, &sInfo);
+		if (uiResult == KERNAL_RESULT_SUCCESS)
+		{
+			ShellWriteVolume(&sInfo);
+		}
+	}
+	else
+	{
+		for (i = 0; (uiResult = KernalVolumeInfo(NULL, i, &sInfo)) == KERNAL_RESULT_SUCCESS; i++)
+		{
+			ShellWriteVolume(&sInfo);
+		}
+		if (uiResult == KERNAL_RESULT_END)
+		{
+			uiResult = KERNAL_RESULT_SUCCESS;
+		}
+	}
+	if (uiResult == KERNAL_RESULT_NOT_FOUND)
+	{
+		ShellWrite("df: ");
+		ShellWritePath(szPath);
+		ShellWrite(" isn't on a card.\n");
+	}
+	else if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("df: a card's FAT couldn't be read.\n");
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // lsdev: each board in the device sockets, and its driver.  On Mainboard
 // Full a satellite's board's socket is its processor, a colon and the
 // socket (1:16).
@@ -1370,6 +1516,8 @@ static const SShellCommand	gasShellCommands[] =
 	{ "rm",			ShellRm,		"rm <file>: delete a file" },
 	{ "mkdir",		ShellMkdir,		"mkdir <directory>: make a directory" },
 	{ "umount",		ShellUmount,	"umount <card>: let a card (/sd0 to /sd3) go, to take it out" },
+	{ "mkfs",		ShellMkfs,		"mkfs <card> [label]: format a card (/sd0 to /sd3), losing what is on it" },
+	{ "df",			ShellDf,		"df [path]: each card's size and free space, or that of the card path is on" },
 	{ "lsdev",		ShellLsdev,		"The boards in the device sockets" },
 	{ "lsmod",		ShellLsmod,		"The drivers loaded" },
 	{ "free",		ShellFree,		"Main memory and the kernal's heap" },

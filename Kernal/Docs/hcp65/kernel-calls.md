@@ -186,10 +186,12 @@ another: copy it.  The calls by path and the system calls take paths of up to 26
 | `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size, attributes (`KERNAL_FILE_*`), and when it was made and last written, as FAT keeps them (local time; [`KERNAL_FILE_YEAR`] and the rest take them apart, and 1980-01-01 00:00 is a file written with no clock set).  [`KERNAL_RESULT_END`] after the last. |
 | `KernalMakeDirectory(path)` | Makes the directory. |
 | `KernalUnmount(path)` | Lets the card `path` names (`\SDn` or `\SDb.n`) go, so it can be taken out: what the kernel had of it is written first.  [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card.  A path that reaches the card mounts it again. |
+| `KernalVolumeInfo(path, index, &info)` | The volume `path` is on, or with `path` `NULL` the `index`th volume (the system card's, then each mounted card's): its card's name (`SD1`, or none for the system card), FAT label, cluster size, clusters and free clusters ([`SKernalVolumeInfo`]).  The free clusters are counted from the FAT the first time after the card is mounted, then kept as files are written and deleted.  [`KERNAL_RESULT_END`] after the last volume. |
+| `KernalFormat(path, label)` | Formats the card `path` names (`\SDn` or `\SDb.n`) as FAT32 (FAT16 if it is under 32.5MB), labelled `label` (up to 11 characters, or `NULL`), and mounts it: what was on it is gone.  [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card (the system card has no such name) or the socket is empty, [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_BAD_FILE`] for a longer label or a card that couldn't be written. |
 
 Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [`malloc`] that much and
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at
-a time.  The last five calls are system calls (`COP 13`, [`SKernalSystemCall`]).
+a time.  The last seven calls are system calls (`COP 13`, [`SKernalSystemCall`]).
 
 [`KernalLoadMathTables()`] is a system call too: the kernel loads the
 [maths tables](runtime/w65c816.md#the-maths-tables) from `\OS\Math` to `$FB0000`, where every process

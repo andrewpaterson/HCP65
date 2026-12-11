@@ -89,6 +89,8 @@ on a second board), which `ls /` lists after the card's own ([Files](kernel-call
 | `rm <file>` | Deletes a file |
 | `mkdir <directory>` | Makes a directory |
 | `umount <card>` | Lets a card (`/sd1`) go, so it can be taken out; it can't while a program has a file on it open.  The next path that reaches the card mounts it again |
+| `mkfs <card> [label]` | Formats a card (`/sd1`), labelled in capitals: what was on it is gone.  Never `/`, nor a card a program has a file open on |
+| `df [path]` | Each card's size, used and free space in KB and label, `/` first; or those of the card `path` is on.  The first `df` after a card is mounted counts its FAT, a moment on a big card |
 | `lsdev` | The boards in the device sockets, their drivers and units; on Mainboard Full a satellite's socket is its processor, a colon and the socket (`1:16`) |
 | `lsmod` | The drivers loaded from `\OS\Drivers`, and the boards each drives |
 | `#!text free` | Main memory, what programs can have, the [low banks](memory.md#low-banks) if there are any, and the kernel's heap |
