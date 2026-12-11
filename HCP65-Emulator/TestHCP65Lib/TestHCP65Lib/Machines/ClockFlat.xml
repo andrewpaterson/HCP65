@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalClock's Small Mainboard with the clock's battery flat: the shell's, as Clock.xml.  Files are -->
+<!-- relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Small">
+	<Clock Start="2026-06-30T23:59:50" Battery="Flat"/>
+	<Processor Index="0">
+		<Board Socket="4" Type="SD Card Board">
+			<Card Socket="2" File="../Output/SDCard.img"/>
+		</Board>
+		<Board Socket="16" Type="UART Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

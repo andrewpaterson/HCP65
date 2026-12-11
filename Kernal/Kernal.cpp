@@ -13,6 +13,7 @@
 #include "KernalConsole.h"
 #include "KernalScreen.h"
 #include "KernalProcessors.h"
+#include "KernalClock.h"
 
 
 //Libc65's heap.
@@ -253,6 +254,7 @@ int main(void)
 	{
 		return 1;
 	}
+	KernalClockInit();
 	KernalInitCopier();
 	uiResult = KernalLoadLate();
 	if (uiResult != KERNAL_OS_SUCCESS)

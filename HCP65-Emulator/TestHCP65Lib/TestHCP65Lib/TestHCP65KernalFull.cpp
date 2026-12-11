@@ -21,7 +21,8 @@
 #define TEST_HCP65_FULL_PRINTED		"Board 0:3 SD Card Board"	//print.exe 7's first line: the boards, MPU0's first.
 #define TEST_HCP65_FULL_MPU1_RAN	"MPU1 start 0 as 1:255, wait 5, exit 8\n"	//print.exe 8 on MPU1 (C1): started, its ID 1:$FF,
 #define TEST_HCP65_FULL_MPU2_RAN	"MPU2 start 0 as 2:255, wait 5, exit 8\n"	//it exited with 8, having read its size through MPU0
-																			//and written to the boards (C5).
+																			//and written to the boards (C5), and time() gave
+																			//MPU0's clock's time (ClockPlan.txt B6).
 #define TEST_HCP65_FULL_MPU2_NO_MPU1	"MPU2 start 0 as 2:255, wait 5, exit 48\n"	//MPU1's board gave KERNAL_DEVICE_NOT_FOUND.
 #define TEST_HCP65_FULL_MPU1_TTL	"MPU1 TTL 0, handle 258\n"		//MPU0's line to MPU1's board: MPU1's handle $0102.
 #define TEST_HCP65_FULL_NO_MPU1_TTL	"MPU1 TTL 8, handle 0\n"		//MPU1 isn't up: KERNAL_DEVICE_NOT_FOUND.

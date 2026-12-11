@@ -506,6 +506,7 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 	psStatus->uiMessages = TestKernalRead16(&p);
 	psStatus->uiSatelliteDrivers = TestKernalRead16(&p);
 	psStatus->uiTables = TestKernalRead16(&p);
+	psStatus->uiClock = TestKernalRead16(&p);
 }
 
 
@@ -1468,6 +1469,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertInt(0, sStatus.uiMessages);
 	AssertInt(0, sStatus.uiSatelliteDrivers);
 	AssertInt(0, sStatus.uiTables);
+	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
 	if (getenv("TEST_HCP65_VERBOSE"))
 	{
 		printf("kernal heap peak %u bytes, main memory heap peak %u bytes\n", (unsigned int)sStatus.uiHeapPeak, (unsigned int)sStatus.uiMainHeapPeak);
@@ -2021,6 +2023,141 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	sShell.cHCP65.Kill();
 	sShell.cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Boots szMachine (the shell's, with a <Clock>) from the system card and
+// runs to the shell's prompt; false if it couldn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalStartClockShell(STestKernal* psKernal, STestShell* psShell, const char* szMachine, CChars* pszOutput)
+{
+	psShell->uiStatus = TEST_KERNAL_STATUS_ADDRESS;
+	psShell->cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&psShell->cMainboard, &psShell->cHCP65, szMachine))
+	{
+		psShell->cHCP65.Kill();
+		psShell->cMainboard.Kill();
+		return false;
+	}
+	psShell->pcUART = (CHCP65UARTBoard*)TestKernalBoard(&psShell->cMainboard, TEST_HCP65_UART_SOCKET, HCP65_UART_NAME);
+	psShell->cTerminal.Init();
+	psShell->cTerminal.Attach(psShell->pcUART->GetTTL());
+	TestKernalStart(&psShell->cHCP65, psKernal);
+	AssertTrue(TestShellRunToPrompt(psShell, pszOutput));
+	AssertTrue(TestShellHas(pszOutput, TEST_HCP65_SHELL_BANNER));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalStopClockShell(STestShell* psShell)
+{
+	CHCP65SDCard*	pcSDCard;
+
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&psShell->cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	psShell->cTerminal.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	psShell->cHCP65.Kill();
+	psShell->cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The real time clock (Kernal/ClockPlan.txt), through the shell's date:
+// Clock.xml's clock starts ten seconds before midnight UTC on 30 June
+// 2026, and the card keeps a zone of -300 (\OS\CLOCK.TXT), which the shell
+// gives the kernal as it starts.  date shows the local time, date -zone
+// changes the zone and keeps it, and date sets the clock, which the
+// emulated chip then holds in UTC.  ClockFlat.xml's battery is flat: the
+// clock isn't set until date sets it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalClock(STestKernal* psKernal)
+{
+	STestShell			sShell;
+	STestKernalStatus	sStatus;
+	CChars				szOutput;
+	int64				iTime;
+
+	if (!TestKernalPutSystemFiles() ||
+		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\OS\\CLOCK.TXT", (uint8*)"-300\n", 5))
+	{
+		AssertTrue(false);
+		return;
+	}
+	szOutput.Init();
+	if (!TestKernalStartClockShell(psKernal, &sShell, TEST_HCP65_CLOCK_MACHINE, &szOutput))
+	{
+		szOutput.Kill();
+		return;
+	}
+	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
+
+	//The zone from the card: 18:59 or 19:00 on the 30th, local.
+	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nUTC-05:00\n"));
+	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nTuesday 30 June 2026 "));
+	AssertTrue(TestShellHas(&szOutput, " UTC-05:00\n"));
+
+	//Two hours ahead it is the 1st of July, and the zone is kept on the card.
+	AssertTrue(TestShellCommand(&sShell, "date -zone +120", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "date:"));
+	AssertTrue(TestShellCommand(&sShell, "cat /os/clock.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n+120\n"));
+	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nWednesday 1 July 2026 0"));
+	AssertTrue(TestShellHas(&szOutput, " UTC+02:00\n"));
+
+	//Setting it: the time typed is local, the chip holds UTC, two hours behind.
+	AssertTrue(TestShellCommand(&sShell, "date 2026-12-11 14:35:02", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nFriday 11 December 2026 14:35:0"));
+	iTime = sShell.cMainboard.GetClockDevice()->GetTime();
+	AssertTrue((iTime >= 1796992502LL) && (iTime < 1796992502LL + 10));
+	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
+
+	//What isn't a time or a zone.
+	AssertTrue(TestShellCommand(&sShell, "date -zone 900", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "date: the zone is the minutes ahead of UTC, -720 to +840."));
+	AssertTrue(TestShellCommand(&sShell, "date 1999-12-31 23:59:59", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "date: the clock keeps 2000 to 2199."));
+	AssertTrue(TestShellCommand(&sShell, "date 2026-13-01 00:00:00", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]"));
+	AssertTrue(TestShellCommand(&sShell, "date 2026-02-29 12:00:00", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "date: the month hasn't that day."));
+	AssertTrue(TestShellCommand(&sShell, "date 2028-02-29 12:00:00", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nTuesday 29 February 2028 12:00:0"));
+	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nUTC+02:00\n"));
+	TestKernalStopClockShell(&sShell);
+
+	//A flat battery: the kernal finds the clock but it isn't set until date sets it.
+	if (!TestKernalPutSystemFiles() || !TestKernalStartClockShell(psKernal, &sShell, TEST_HCP65_CLOCK_FLAT_MACHINE, &szOutput))
+	{
+		szOutput.Kill();
+		return;
+	}
+	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+	AssertInt(TEST_KERNAL_CLOCK_NOT_SET, sStatus.uiClock);
+	AssertFalse(sShell.cMainboard.GetClockDevice()->IsRunning());
+	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nThe clock is not set.\n"));
+	AssertTrue(TestShellCommand(&sShell, "date 2026-12-11 14:35:02", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nFriday 11 December 2026 14:35:0"));
+	AssertTrue(TestShellHas(&szOutput, " UTC+00:00\n"));
+	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
+	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
+	TestKernalStopClockShell(&sShell);
+	szOutput.Kill();
 }
 
 
@@ -4635,6 +4772,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "CoprocDebug", TestHCP65KernalCoprocessorDebug },
 	{ "PS2", TestHCP65KernalPS2 },
 	{ "Shell", TestHCP65KernalShell },
+	{ "Clock", TestHCP65KernalClock },
 	{ "Console", TestHCP65KernalConsole },
 	{ "Blitter", TestHCP65KernalBlitter },
 	{ "LCD", TestHCP65KernalLCD },

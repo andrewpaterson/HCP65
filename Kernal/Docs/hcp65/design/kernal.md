@@ -514,6 +514,27 @@ In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her tr
 as an image and 144,000 as an SFT (2026-11-22), and I chose to keep the SFT.  With a Graphics Board she is drawn scaled
 and mirrored from an image.
 
+## The real time clock
+
+The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with
+A4 set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It
+holds UTC (`ClockPlan.txt` Q1); the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up
+has scanned the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM,
+and its control, flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in
+24 hour mode with no daylight saving and no interrupts, never writes the time, and records in the status
+(`uiClock`) whether it is there and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls
+are carried to MPU0 as [`KernalGiveConsole`]'s are.
+
+[`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)), and only
+moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
+counts on from what was written as UTI clears.  Whether they are a date, and the sums between them and a [`time_t`],
+are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.  Done in the kernel, with its own checks,
+they were 2.4KB, more than the kernel's room (Q18): moving registers is about 0.9KB.  So the kernel's own [`time`] is
+still 0 ([`KernalClockInit`]'s file has its own [`time`] and [`localtime`], which Libc65's weak ones give way to, so the
+kernel doesn't link a program's way to the clock), and the files the kernel writes are dated 1980-01-01.  The zone,
+the minutes local time is ahead of UTC, is a kernel word, 0 at start up, kept until a reset; the shell keeps it in
+`\OS\CLOCK.TXT` and gives it to the kernel as it starts (`date -zone`), so the kernel has no file of its own.
+
 ## Start-up time
 
 On 2026-11-05 the HCP65 took 14.42 s at 25 MHz from reset to modplay's first sound (360.6M cycles, a sampling build
@@ -543,6 +564,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   last unmap; no threads (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
   ID may map it, up to 8 blocks, cleared when made (Claude's choices, `MultiprocessingPlan.txt` Q19; not ruled on).
 - Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
+- The real time clock holds UTC and the kernel keeps a zone (`ClockPlan.txt` Q1); [`time_t`] is 64 bits (Q2); only the
+  shell's `date` sets it (Q3) (2026-12-11).  The kernel only moves its registers and Libc65 does the sums, and the
+  shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled on).
 - Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
 - Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles without
   hashes").
@@ -593,6 +617,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   or driver file leaks a little each time.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
+- The files the kernel writes are dated 1980-01-01, not by the real time clock: reading it as a [`time_t`] in the kernel
+  costs about 1.3KB more ([The real time clock](#the-real-time-clock)).  The clock's alarm and periodic interrupts
+  aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).

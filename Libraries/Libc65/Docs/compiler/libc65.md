@@ -230,8 +230,13 @@ most 32) and the destructors of globals and static locals, on one list, so they 
 the order they were registered or made, then the destructors of globals made in the data.  [`abort`]
 is `_Exit(EXIT_FAILURE)`.
 
-There is no clock yet: [`time`] is 0 (and stores 0 when given a place) and [`clock`] is -1.
-[`gmtime`], [`localtime`] (UTC) and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,
+In a program under the HCP65 kernel [`time`] is the mainboard's real time clock's, UTC, and [`localtime`] adds the
+kernel's zone and [`mktime`] takes it away ([kernel calls](../hcp65/kernel-calls.md#the-time)); elsewhere (a bare
+machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.  The kernel moves only the clock's BCD
+registers: the sums, and whether they are a date (1980-01-01 if they aren't, or there is no clock), are here, in
+the program, where there is room (`time.cpp`'s [`__TimeKernalGet`] and [`__TimeKernalSet`], which UserLib's
+[`KernalGetTime`] and [`KernalSetTime`] are).  [`time`] and [`localtime`] are weak: the kernel has its own, which
+don't ask it.  [`clock`] is -1.  [`gmtime`], [`localtime`] and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,
 64 bits, so dates go on past 2038 (`Kernal/ClockPlan.txt` Q2): [`gmtime`] and [`localtime`] give the
 same fields for every time from year 1 to 9999, 2100 not a leap year, and [`mktime`] gives the time
 back (`#!case TestLibc65TimeGmtime`).  [`gmtime`] makes one 64 bit divide, by the seconds in a day,

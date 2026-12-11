@@ -14,10 +14,12 @@
 //With argument 6 it lists the boards (KernalDeviceInfo), a line each: the processor and socket, the name, the units
 //and the driver file, as TestHCP65KernalFull reads them (Kernal/MultiprocessingPlan.txt C5: one list for the machine).
 //With argument 7 it lists them, then runs itself with argument 8 on MPU1 and on MPU2 (C1), one after the other, and
-//says what each start and wait gave: on a satellite, 8 reads its own size through MPU0 and ends with 8 if it found it.
+//says what each start and wait gave: on a satellite, 8 reads its own size through MPU0 and ends with 8 if it found it
+//and time() gave MPU0's clock's time (Kernal/ClockPlan.txt: the emulated clock starts at 2026-01-01).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "HCP65User.h"
 #include "HCP65UARTBoard.h"
 
@@ -40,6 +42,7 @@ extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 #define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
 #define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
+#define PRINT_CLOCK_START	1767225600LL	//2026-01-01 00:00:00 UTC, where the tests' emulated clock starts.
 
 
 static bool	gbQuickExit = false;
@@ -196,8 +199,8 @@ static uint16 PrintToBoard(uint16 uiIndex, uint16 uiUnit, const char* szText, bo
 // (C6); and MPU1 leaves a file it wrote open, whose size MPU2 then finds
 // only if MPU0 closed it too (when MPU1's ran: the card keeps the file).  Exits with 8, 9 if it didn't find its size,
 // 20 + the result of the first call to MPU0's board that failed, 40 +
-// MPU1's, 60 + the file call's that failed, or 60 if MPU2 found the wrong
-// size.
+// MPU1's, 60 + the file call's that failed, 60 if MPU2 found the wrong
+// size, or 70 if time() didn't give MPU0's clock's time.
 //
 //////////////////////////////////////////////////////////////////////////
 static int PrintOnBoards(uint16 uiProcessor, bool bAfterMPU1)
@@ -238,6 +241,12 @@ static int PrintOnBoards(uint16 uiProcessor, bool bAfterMPU1)
 	if (uiResult != KERNAL_DEVICE_SUCCESS)
 	{
 		return 40 + uiResult;
+	}
+
+	//The clock is MPU0's: the time call is carried there.
+	if (time(NULL) < PRINT_CLOCK_START)
+	{
+		return 70;
 	}
 	return 8;
 }

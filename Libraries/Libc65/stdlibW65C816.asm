@@ -99,3 +99,27 @@ ___KernalBreak:
 		adc 4
 		cop 15
 		rtl
+
+
+; time.cpp's time and zone under the kernal: COP 18, the kernal's program call (UserLib's KernalProgramCall).
+		.section text.__TimeProgramCall
+		.global ___TimeProgramCall.ax
+___TimeProgramCall.ax:
+		.dfunction "__TimeProgramCall"
+		.width (A, X), 16
+		phx
+		pha
+		jsl ___TimeProgramCall
+		ply
+		ply
+		rtl
+
+		.global ___TimeProgramCall
+___TimeProgramCall:
+		.dfunction "__TimeProgramCall"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 18
+		rtl

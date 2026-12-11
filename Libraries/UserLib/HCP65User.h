@@ -1,5 +1,6 @@
 #ifndef __HCP65_USER_H__
 #define __HCP65_USER_H__
+#include <time.h>
 #include "BaseLib/PrimitiveTypes.h"
 
 
@@ -28,6 +29,8 @@
 #define KERNAL_RESULT_NOT_CHILD		16		//KernalWaitForProgram: it isn't the caller's child.
 #define KERNAL_RESULT_NOT_FOREGROUND	17	//KernalGiveConsole: the caller hasn't the console.
 #define KERNAL_RESULT_NO_PROCESSOR	18		//KernalStartProgram: the processor it names isn't up, or didn't answer.
+#define KERNAL_RESULT_NO_CLOCK		19		//KernalGetTime and KernalSetTime: the machine has no clock, or it isn't set.
+#define KERNAL_RESULT_BAD_TIME		20		//KernalSetTime and KernalSetZone: a time or zone the clock doesn't keep.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -126,6 +129,31 @@ extern "C" uint16	KernalGiveConsole(uint16 uiProgram);
 //The program's own ID.
 extern "C" uint16	KernalProgramID(void);
 
+//The time from the mainboard's real time clock, in UTC seconds since 1970 (Kernal/KernalClock.h).  KernalGetTime gives
+//1980-01-01 00:00:00 and KERNAL_RESULT_NO_CLOCK when the machine has no clock or it isn't set (or holds no date).
+//KernalSetTime sets it (KERNAL_RESULT_BAD_TIME outside 2000 to 2199; KERNAL_RESULT_NO_CLOCK with no clock).  Libc65's
+//time() is KernalGetTime's time.  The zone is the minutes local time is ahead of UTC (-720 to 840), which Libc65's
+//localtime adds and mktime takes away: the kernal keeps it until the machine is reset, 0 at start up, and the Shell
+//keeps it in \OS\CLOCK.TXT.  Programs on any processor reach MPU0's clock.
+//
+//The kernal moves only the clock's registers: the program call's uiAddress is KERNAL_CLOCK_NUM_REGISTERS bytes, BCD as
+//the BQ4802 holds them, in KERNAL_CLOCK_REGISTER_* order, and Libc65 (time.cpp) does the sums.
+#define KERNAL_ZONE_MIN				-720
+#define KERNAL_ZONE_MAX				840
+#define KERNAL_CLOCK_REGISTER_SECONDS		0
+#define KERNAL_CLOCK_REGISTER_MINUTES		1
+#define KERNAL_CLOCK_REGISTER_HOURS			2		//24 hour.
+#define KERNAL_CLOCK_REGISTER_DAY			3
+#define KERNAL_CLOCK_REGISTER_DAY_OF_WEEK	4		//1 to 7, Sunday 1.
+#define KERNAL_CLOCK_REGISTER_MONTH			5
+#define KERNAL_CLOCK_REGISTER_YEAR			6
+#define KERNAL_CLOCK_REGISTER_CENTURY		7
+#define KERNAL_CLOCK_NUM_REGISTERS			8
+extern "C" uint16	KernalGetTime(time_t* ptTime);
+extern "C" uint16	KernalSetTime(time_t tTime);
+extern "C" uint16	KernalGetZone(int16* piMinutes);
+extern "C" uint16	KernalSetZone(int16 iMinutes);
+
 //How the program calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_PROGRAM_CALL_START		0
 #define KERNAL_PROGRAM_CALL_WAIT		1
@@ -134,15 +162,19 @@ extern "C" uint16	KernalProgramID(void);
 #define KERNAL_PROGRAM_CALL_SLEEP		4
 #define KERNAL_PROGRAM_CALL_GIVE_CONSOLE	5
 #define KERNAL_PROGRAM_CALL_ID			6
+#define KERNAL_PROGRAM_CALL_GET_TIME	7
+#define KERNAL_PROGRAM_CALL_SET_TIME	8
+#define KERNAL_PROGRAM_CALL_GET_ZONE	9
+#define KERNAL_PROGRAM_CALL_SET_ZONE	10
 
 struct SKernalProgramCall
 {
 	uint16	uiCall;			//+0   KERNAL_PROGRAM_CALL_*.
 	uint16	uiProgram;		//+2   Wait, end, next (after) and give console: the program.
 	uint32	uiPath;			//+4   Start: the path (in the program's memory).
-	uint32	uiValue;		//+8   Start: the argument (low word) and flags (high word).  Wait and sleep: the ticks.
-	uint32	uiAddress;		//+12  Next: where the SKernalProgramInfo goes.
-	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.
+	uint32	uiValue;		//+8   Start: the argument (low word) and flags (high word).  Wait and sleep: the ticks.  Set zone: the zone.
+	uint32	uiAddress;		//+12  Next: where the SKernalProgramInfo goes.  Get and set time: the clock's registers.
+	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.
 };
 
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall);

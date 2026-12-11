@@ -82,6 +82,8 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NOT_CHILD`] | 16 | [`KernalWaitForProgram`]: not a program the caller started (or it was already waited for) |
 | [`KERNAL_RESULT_NOT_FOREGROUND`] | 17 | [`KernalGiveConsole`]: the caller hasn't the console to give |
 | [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
+| [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
+| [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -144,6 +146,22 @@ argument where [`KernalGetArgument`] finds it, and starts it at `UserStart` in u
 ends, everything it had goes back: its memory, its device handles (and the boards it had open), the
 screen if it had the picture, and its images.  The emulator's debugger is told of each process
 starting and ending.
+
+## The time
+
+The mainboard's real time clock keeps the date and time in UTC, on its battery
+([The Kernal](design/kernal.md#the-real-time-clock)).
+
+| Call | What it does |
+|---|---|
+| [`KernalGetTime`]`(&time)` | The time, UTC seconds since 1970 (a 64 bit [`time_t`]).  1980-01-01 00:00:00 and [`KERNAL_RESULT_NO_CLOCK`] when the machine has no clock, its battery was flat, or it holds no date. |
+| [`KernalSetTime`]`(time)` | Sets the clock, which counts on from it.  [`KERNAL_RESULT_BAD_TIME`] outside 2000 to 2199. |
+| [`KernalGetZone`]`(&minutes)` | The minutes local time is ahead of UTC. |
+| [`KernalSetZone`]`(minutes)` | Sets them, [`KERNAL_ZONE_MIN`] to [`KERNAL_ZONE_MAX`] (UTC-12:00 to UTC+14:00).  The kernel keeps them until a reset; the shell keeps them in `\OS\CLOCK.TXT` and gives them to the kernel as it starts. |
+
+Libc65's [`time`] is [`KernalGetTime`]'s time, and its [`localtime`] adds the zone and [`mktime`] takes it away
+([The C Library](../compiler/libc65.md#input-and-output)).  A program on MPU1 or MPU2 reaches MPU0's clock, its calls carried
+there.  The shell's `date` shows and sets them ([The Console and the Shell](console.md)).
 
 ## Files
 

@@ -1,4 +1,5 @@
 #include <string.h>
+#include <time.h>
 #include "HCP65User.h"
 
 
@@ -8,7 +9,8 @@
 //Linux's are ('\' is taken too): the SD card's FAT paths, which the shell gives the kernal with '\'.  One that doesn't
 //start with '/' is from the current directory, which the prompt shows before its '$'.  A program is looked for as
 //given, then in \OS, with ".EXE" added if it has no extension; a number after it is its argument (KernalGetArgument).
-//"exit" ends the shell, and INIT.EXE starts it again.
+//"exit" ends the shell, and INIT.EXE starts it again.  It gives the kernal the time zone kept in SHELL_ZONE_PATH
+//as it starts (date -zone writes it), so local times are right after a reset.
 #define SHELL_LINE_LENGTH		128
 #define SHELL_PATH_LENGTH		128
 #define SHELL_MAX_WORDS			8
@@ -17,6 +19,7 @@
 #define SHELL_COPY_SIZE			0x8000		//The largest file copy copies.
 #define SHELL_PROGRAM_DIRECTORY	"\\OS\\"
 #define SHELL_VERSION			"HCP65 shell 1"
+#define SHELL_ZONE_PATH			"\\OS\\CLOCK.TXT"	//The zone's minutes ahead of UTC, as text.
 
 #define SHELL_KEY_ENTER			'\r'
 #define SHELL_KEY_NEW_LINE		'\n'
@@ -848,6 +851,237 @@ static uint16 ShellNumber(const char* szWord)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The minutes ahead of UTC in szWord ("120", "+120" or "-300") into
+// *piMinutes.  False if it isn't one, or is outside KERNAL_ZONE_MIN to
+// KERNAL_ZONE_MAX.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellZoneOf(const char* szWord, int16* piMinutes)
+{
+	bool	bMinus;
+	int16	iMinutes;
+	uint16	uiDigits;
+
+	bMinus = (*szWord == '-');
+	if ((*szWord == '-') || (*szWord == '+'))
+	{
+		szWord++;
+	}
+	iMinutes = (int16)ShellNumber(szWord);
+	for (uiDigits = 0; (*szWord >= '0') && (*szWord <= '9'); uiDigits++)
+	{
+		szWord++;
+	}
+	if ((uiDigits == 0) || (uiDigits > 3) || ((*szWord != '\0') && (*szWord != '\r') && (*szWord != '\n')))
+	{
+		return false;
+	}
+	*piMinutes = bMinus ? (int16)-iMinutes : iMinutes;
+	return (*piMinutes >= KERNAL_ZONE_MIN) && (*piMinutes <= KERNAL_ZONE_MAX);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiDigits digits from *pszText, then cSeparator (unless it is 0), into
+// *piValue; *pszText moves past them.  False if they aren't there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellDigits(const char** pszText, uint16 uiDigits, char cSeparator, int* piValue)
+{
+	const char*	sz;
+	uint16		i;
+
+	sz = *pszText;
+	*piValue = 0;
+	for (i = 0; i < uiDigits; i++, sz++)
+	{
+		if ((*sz < '0') || (*sz > '9'))
+		{
+			return false;
+		}
+		*piValue = *piValue * 10 + (*sz - '0');
+	}
+	if (cSeparator != 0)
+	{
+		if (*sz != cSeparator)
+		{
+			return false;
+		}
+		sz++;
+	}
+	*pszText = sz;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The zone, as UTC+02:00.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteZone(int16 iMinutes)
+{
+	ShellWrite("UTC");
+	ShellWriteChar((iMinutes < 0) ? '-' : '+');
+	if (iMinutes < 0)
+	{
+		iMinutes = (int16)-iMinutes;
+	}
+	ShellWriteChar((char)('0' + iMinutes / 600));
+	ShellWriteChar((char)('0' + iMinutes / 60 % 10));
+	ShellWriteChar(':');
+	ShellWriteChar((char)('0' + iMinutes % 60 / 10));
+	ShellWriteChar((char)('0' + iMinutes % 10));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// date: the local date and time, and the zone.  date 2026-12-11 14:35:02
+// sets the clock (local time).  date -zone [minutes]: the zone, or sets
+// it (the minutes ahead of UTC) and keeps it in SHELL_ZONE_PATH.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellDate(uint16 uiWords, char** aszWords)
+{
+	static const char* const	aszDays[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+	static const char* const	aszMonths[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+	time_t		tTime;
+	struct tm*	psTime;
+	struct tm	sTime;
+	int16		iMinutes;
+	const char*	sz;
+	uint16		uiResult;
+	int			iDay;
+	char		szZone[8];
+
+	if ((uiWords > 1) && (strcmp(aszWords[1], "-zone") == 0))
+	{
+		if (uiWords == 2)
+		{
+			KernalGetZone(&iMinutes);
+			ShellWriteZone(iMinutes);
+			ShellWriteChar('\n');
+			return true;
+		}
+		if (!ShellZoneOf(aszWords[2], &iMinutes))
+		{
+			ShellWrite("date: the zone is the minutes ahead of UTC, -720 to +840.\n");
+			return true;
+		}
+		KernalSetZone(iMinutes);
+		szZone[0] = (iMinutes < 0) ? '-' : '+';
+		uiResult = (uint16)((iMinutes < 0) ? -iMinutes : iMinutes);
+		szZone[1] = (char)('0' + uiResult / 100);
+		szZone[2] = (char)('0' + uiResult / 10 % 10);
+		szZone[3] = (char)('0' + uiResult % 10);
+		szZone[4] = '\n';
+		if (KernalFileWrite(SHELL_ZONE_PATH, szZone, 5) != KERNAL_RESULT_SUCCESS)
+		{
+			ShellWrite("date: the zone couldn't be kept in " SHELL_ZONE_PATH ".\n");
+		}
+		return true;
+	}
+
+	if (uiWords > 1)
+	{
+		memset(&sTime, 0, sizeof(struct tm));
+		sz = aszWords[1];
+		if ((uiWords != 3) || !ShellDigits(&sz, 4, '-', &sTime.tm_year) || !ShellDigits(&sz, 2, '-', &sTime.tm_mon) || !ShellDigits(&sz, 2, 0, &sTime.tm_mday) || (*sz != '\0'))
+		{
+			ShellWrite("Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]\n");
+			return true;
+		}
+		sz = aszWords[2];
+		if (!ShellDigits(&sz, 2, ':', &sTime.tm_hour) || !ShellDigits(&sz, 2, ':', &sTime.tm_min) || !ShellDigits(&sz, 2, 0, &sTime.tm_sec) || (*sz != '\0') ||
+			(sTime.tm_mon < 1) || (sTime.tm_mon > 12) || (sTime.tm_mday < 1) || (sTime.tm_mday > 31) || (sTime.tm_hour > 23) || (sTime.tm_min > 59) || (sTime.tm_sec > 59))
+		{
+			ShellWrite("Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]\n");
+			return true;
+		}
+		sTime.tm_year -= 1900;
+		sTime.tm_mon--;
+		iDay = sTime.tm_mday;
+		tTime = mktime(&sTime);
+		if (sTime.tm_mday != iDay)
+		{
+			ShellWrite("date: the month hasn't that day.\n");
+			return true;
+		}
+		uiResult = KernalSetTime(tTime);
+		if (uiResult == KERNAL_RESULT_NO_CLOCK)
+		{
+			ShellWrite("date: the machine has no clock.\n");
+			return true;
+		}
+		if (uiResult != KERNAL_RESULT_SUCCESS)
+		{
+			ShellWrite("date: the clock keeps 2000 to 2199.\n");
+			return true;
+		}
+	}
+
+	if (KernalGetTime(&tTime) != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("The clock is not set.\n");
+		return true;
+	}
+	psTime = localtime(&tTime);
+	KernalGetZone(&iMinutes);
+	ShellWrite(aszDays[psTime->tm_wday]);
+	ShellWriteChar(' ');
+	ShellWriteNumber((uint32)psTime->tm_mday, 1);
+	ShellWriteChar(' ');
+	ShellWrite(aszMonths[psTime->tm_mon]);
+	ShellWriteChar(' ');
+	ShellWriteNumber((uint32)(psTime->tm_year + 1900), 1);
+	ShellWriteChar(' ');
+	ShellWriteChar((char)('0' + psTime->tm_hour / 10));
+	ShellWriteChar((char)('0' + psTime->tm_hour % 10));
+	ShellWriteChar(':');
+	ShellWriteChar((char)('0' + psTime->tm_min / 10));
+	ShellWriteChar((char)('0' + psTime->tm_min % 10));
+	ShellWriteChar(':');
+	ShellWriteChar((char)('0' + psTime->tm_sec / 10));
+	ShellWriteChar((char)('0' + psTime->tm_sec % 10));
+	ShellWriteChar(' ');
+	ShellWriteZone(iMinutes);
+	ShellWriteChar('\n');
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives the kernal the zone kept in SHELL_ZONE_PATH, if there is one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellLoadZone(void)
+{
+	char	szZone[8];
+	uint32	uiSize;
+	int16	iMinutes;
+
+	uiSize = KernalFileSize(SHELL_ZONE_PATH);
+	if ((uiSize == KERNAL_FILE_NOT_FOUND) || (uiSize >= sizeof(szZone)))
+	{
+		return;
+	}
+	if (KernalFileRead(SHELL_ZONE_PATH, 0, szZone, uiSize) != KERNAL_RESULT_SUCCESS)
+	{
+		return;
+	}
+	szZone[uiSize] = '\0';
+	if (ShellZoneOf(szZone, &iMinutes))
+	{
+		KernalSetZone(iMinutes);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How a program ended: its exit code if it isn't 0, or why it couldn't
 // run.
 //
@@ -1046,6 +1280,7 @@ static const SShellCommand	gasShellCommands[] =
 	{ "mode",		ShellMode,		"mode [0|1|2]: the console's size, or its video mode" },
 	{ "clear",		ShellClear,		"Clear the screen" },
 	{ "uname",		ShellUname,		"The shell's version" },
+	{ "date",		ShellDate,		"date [YYYY-MM-DD hh:mm:ss]: the date and time, or set them (local time); date -zone [minutes ahead of UTC]" },
 	{ "jobs",		ShellJobs,		"The programs started with &, and how those that ended did" },
 	{ "fg",			ShellFg,		"fg <job>: give a job the console and wait for it" },
 	{ "kill",		ShellKill,		"kill <job>: end a program" },
@@ -1195,6 +1430,7 @@ int main(void)
 	char	szLine[SHELL_LINE_LENGTH];
 
 	strcpy(gszShellDirectory, "\\");
+	ShellLoadZone();
 	ShellWrite(SHELL_VERSION ".  Type help for the commands.\n");
 	for (;;)
 	{

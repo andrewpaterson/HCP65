@@ -226,6 +226,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_KERNAL_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorKernal.xml"
 #define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
+#define TEST_HCP65_CLOCK_MACHINE	TEST_HCP65_MACHINES _FS_ "Clock.xml"
+#define TEST_HCP65_CLOCK_FLAT_MACHINE	TEST_HCP65_MACHINES _FS_ "ClockFlat.xml"
 #define TEST_HCP65_CONSOLE_MACHINE	TEST_HCP65_MACHINES _FS_ "Console.xml"
 #define TEST_HCP65_BLITTER_MACHINE	TEST_HCP65_MACHINES _FS_ "Blitter.xml"
 #define TEST_HCP65_LCD_MACHINE		TEST_HCP65_MACHINES _FS_ "LCD.xml"
@@ -323,7 +325,7 @@ struct STestKernal
 
 
 //The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
-//order.  uiTables, the last, is checked after a boot, so a member added to one and not the other is noticed.
+//order.  uiClock, the last, is checked after a boot, so a member added to one and not the other is noticed.
 struct STestKernalStatus
 {
 	uint16	uiState;
@@ -351,7 +353,13 @@ struct STestKernalStatus
 	uint16	uiMessages;
 	uint16	uiSatelliteDrivers;
 	uint16	uiTables;
+	uint16	uiClock;
 };
+
+//Its uiClock: the kernal's KERNAL_CLOCK_* (Kernal/KernalClock.h).
+#define TEST_KERNAL_CLOCK_NONE		0
+#define TEST_KERNAL_CLOCK_SET		1
+#define TEST_KERNAL_CLOCK_NOT_SET	2
 
 
 //A board the kernal knows nothing of that starts interrupting once armed (and enabled): the kernal has no handler for it,

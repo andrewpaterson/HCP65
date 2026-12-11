@@ -29,7 +29,10 @@ Each device also has a reset line and an interrupt line, controlled and read thr
 until the kernel enables it.
 
 On the small mainboard, device 1 is the [main memory channel](#main-memory) and device 7 is the
-processor reset device.  The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD,
+processor reset device.  Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery,
+its 16 registers (BCD) at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes), beside the Status
+Device's display, which is only written, at the offsets with A4 clear.  It has no device ROM: the kernel finds it by
+its registers' unused bits ([The Kernal](design/kernal.md#the-real-time-clock)).  The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD,
 sound, video, graphics, blitter, coprocessor) can go in any socket.
 
 ## Inside a device's slot

@@ -62,6 +62,8 @@
 #define KERNAL_PROCESS_NOT_CHILD		16		//A wait for a process that isn't the caller's child.
 #define KERNAL_PROCESS_NOT_FOREGROUND	17		//The caller hasn't the console's foreground to give.
 #define KERNAL_PROCESS_NO_PROCESSOR		18		//A start on a processor that isn't up, or didn't answer.
+#define KERNAL_PROCESS_NO_CLOCK			19		//A time call with no clock, or one not set (KernalClock.h).
+#define KERNAL_PROCESS_BAD_TIME			20		//A time or zone the clock doesn't keep.
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).

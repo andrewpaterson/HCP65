@@ -1,4 +1,4 @@
-//Time.  There is no clock yet; these are only declared.
+//Time: UTC from the HCP65 kernal's real time clock, and local time with its zone (time.cpp).
 #ifndef __LIBC65_TIME_H__
 #define __LIBC65_TIME_H__
 #include <stddef.h>

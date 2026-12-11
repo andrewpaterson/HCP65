@@ -2,6 +2,11 @@
 #include "HCP65User.h"
 
 
+//Libc65's time.cpp: the clock's registers, through the program call, as times.
+extern "C" uint16	__TimeKernalGet(time_t* ptTime) noexcept;
+extern "C" uint16	__TimeKernalSet(time_t tTime) noexcept;
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A program call's block, cleared, for uiCall on uiProgram.
@@ -125,5 +130,55 @@ extern "C" uint16 KernalProgramID(void)
 	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_ID, 0);
 	KernalProgramCall(&sCall);
 	return (uint16)sCall.uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalGetTime(time_t* ptTime)
+{
+	return __TimeKernalGet(ptTime);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalSetTime(time_t tTime)
+{
+	return __TimeKernalSet(tTime);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalGetZone(int16* piMinutes)
+{
+	SKernalProgramCall	sCall;
+	uint16				uiResult;
+
+	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_GET_ZONE, 0);
+	uiResult = KernalProgramCall(&sCall);
+	*piMinutes = (int16)sCall.uiResult;
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalSetZone(int16 iMinutes)
+{
+	SKernalProgramCall	sCall;
+
+	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_SET_ZONE, 0);
+	sCall.uiValue = (uint32)(int32)iMinutes;
+	return KernalProgramCall(&sCall);
 }
 

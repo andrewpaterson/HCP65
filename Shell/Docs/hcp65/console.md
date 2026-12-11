@@ -92,6 +92,8 @@ current directory unless they start with `/`, and case doesn't matter.
 | `mode [0\|1\|2]` | The console's size, or the Video Board's mode |
 | `clear` | Clears the screen |
 | `uname` | The shell's version |
+| `date [YYYY-MM-DD hh:mm:ss]` | The date and local time and the zone (`Friday 11 December 2026 14:35:02 UTC+02:00`), or "The clock is not set"; with a date and time, sets the clock (in local time; 2000 to 2199) |
+| `date -zone [minutes]` | The zone, or sets it: the minutes local time is ahead of UTC (`+120`, `-300`), -720 to +840, kept in `\OS\CLOCK.TXT`, which the shell gives the kernel each time it starts |
 | `jobs` | The programs started with `&`, on any processor: running, or how they ended (each ended one shown once) |
 | `fg <job>` | Gives a job the console and waits for it to end |
 | `kill <job>` | Asks a program to end: it ends as it next leaves the kernel, and `jobs` then shows it done |

@@ -120,6 +120,7 @@
     <ClCompile Include="KernalConsole.cpp" />
     <ClCompile Include="KernalScreen.cpp" />
     <ClCompile Include="KernalKeyboard.cpp" />
+    <ClCompile Include="KernalClock.cpp" />
     <ClCompile Include="KernalExports.asm" />
     <ClCompile Include="KernalInterrupts.cpp" />
     <ClCompile Include="KernalInterrupts.asm" />
@@ -139,6 +140,7 @@
     <ClInclude Include="KernalConsole.h" />
     <ClInclude Include="KernalScreen.h" />
     <ClInclude Include="KernalKeyboard.h" />
+    <ClInclude Include="KernalClock.h" />
     <ClInclude Include="KernalDebug.h" />
     <ClInclude Include="KernalInterrupts.h" />
     <ClInclude Include="KernalProcessors.h" />

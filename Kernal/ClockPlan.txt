@@ -1,6 +1,6 @@
-Status: in progress 2026-12-11 — Q1-Q4 answered; D3 (64 bit time_t) and Part F (the emulated clock) built; Part B (the kernal's clock) being built
-Next: Part B, then C, D, E, G and H
-Waiting on the user: nothing yet (questions found while building are under "Questions found while building")
+Status: in progress 2026-12-11 — Q1-Q4 answered; Parts B to H built, but the kernal's own file dates (B5) and ls -l (E3), which wait on QA and QB
+Next: the user's answers to QA and QB
+Waiting on the user: QA (the kernal's file dates) and QB (ls -l), under "Questions found while building"
 
 The real time clock in the kernal - plan
 ========================================
@@ -61,6 +61,19 @@ B5 The kernal's own time().  The kernal's time() reads the clock (B3), or gives 
    Check the linker takes the kernal's time() over Libc65's, as the kernal's other overrides do.
 B6 Mainboard Full.  MPU1 and MPU2 forward the calls of Part C to MPU0, as KernalStartProgram's calls are forwarded
    ($F0's forwarding context).  Their own time() (for their file stamps, if they write files) forwards too.
+   Built 2026-12-11, but not as written: B3's sums and checks in the kernal (KernalClock.cpp) were 2.4KB, which didn't
+   fit below $40000 even with the linker's fix below (Q18: room is made by shrinking and moving code), and a 32 bit
+   version saved too little.  So the kernal only moves the registers: KernalClockInit (B1, B2; in Kernal.cpp's main,
+   as the boot loader builds KernalStartUp.cpp) and KernalClockCall, which copies the eight time registers (seconds,
+   minutes, hours, day, day of week, month, year, century) to and from the program as BCD, under UTI.  B3's checks
+   and sums, and B4's, are Libc65's (Part D).  B5 isn't built: the kernal's own time() is 0 and its localtime is
+   gmtime (KernalClock.cpp, strong over Libc65's weak ones, so the kernal doesn't link the program's path, which
+   would look for the heap marker in its own memory), so FAT dates stay 1980-01-01 (QA).  B6 is built for the calls;
+   a satellite's own time() is 0 as MPU0's.  The start up doesn't say "not set" on the console (B2): the shell's
+   date does.  The Release kernal ends at $3FD61 (671 bytes free).
+   The linker left up to a bank's last few KB empty where a section didn't fit before the next 64KB bank: it now
+   fills the gap with the later sections of the same kind that do (CAsm65Linker::FillBank, first fit, in order;
+   TestAsmW65C816Banks), which gave the kernal 1.9KB.
 
 Part C: kernel calls
 --------------------
@@ -70,6 +83,11 @@ C1 KernalGetTime(&time) and KernalSetTime(time), program calls (KERNAL_PROGRAM_C
 C2 A result for "no clock or not set": a new KERNAL_RESULT_NO_CLOCK (19), with its row in the Results table.
    KernalGetTime still writes the floor, so a caller that ignores the result has a sane date.
 C3 KernalGetZone(&minutes) and KernalSetZone(minutes), the offset kept in \OS\CLOCK.TXT on the card.
+   Built 2026-12-11: calls 7 to 10 (KERNAL_PROGRAM_CALL_GET_TIME to _SET_ZONE), results 19 (NO_CLOCK) and 20
+   (BAD_TIME); in Docs/hcp65/kernel-calls.md's own "The time" section.  The kernal keeps the zone in a word, 0 at
+   reset, -720 to 840; the shell, not the kernal, keeps it in \OS\CLOCK.TXT (Part E), as reading a file at the
+   kernal's start up costs room it hasn't.  KernalGetTime and KernalSetTime are UserLib's names for Libc65's
+   __TimeKernalGet and __TimeKernalSet (Part D), which make the calls.
 
 Part D: Libc65
 --------------
@@ -79,6 +97,12 @@ D1 time() under the kernal: the program call, found the way stdio.cpp finds the 
    programs keep 0 unless Q4 gives the simulator a clock).
 D2 localtime: gmtime plus the zone from C3, read once per program.  mktime, gmtime and strftime are
    unchanged.
+   D1 and D2 built 2026-12-11, with B3 and B4's sums: time.cpp's __TimeKernalGet reads the registers (cop 18,
+   stdlibW65C816.asm's __TimeProgramCall), checks they are a date from 2000 to 2199 and gives the time, or the floor
+   and NO_CLOCK; __TimeKernalSet takes a time, 2000 to 2199, to the registers.  localtime reads the zone at each call
+   (a call is cheap, and a program then sees date -zone at once), and mktime takes it away, as C's mktime takes
+   local time.  time and localtime are weak.  Only the W65C816 without the coprocessor has them; elsewhere time() is
+   0 and the zone 0.
 D3 time_t becomes 64 bit (long long; Q2), as the PC's is: time.h's typedef, then time.cpp's gmtime and mktime and
    BaseLib's FatTime.cpp checked for 32 bit sums, and TestLibc65's time tests given dates past 2038.  Every 65
    program is rebuilt with it.  Before B3, which makes time_t values.
@@ -97,6 +121,9 @@ Part E: the Shell
 E1 date: prints the date and time ("Friday 11 December 2026 14:35:02"), or "The clock is not set".
 E2 date 2026-12-11 14:35:02: sets it (KernalSetTime).  date -zone +120 sets the zone (C3).
 E3 ls -l: each file's modified date and size (the dates now mean something).
+   E1 and E2 built 2026-12-11 (ShellDate): date shows "Friday 11 December 2026 14:35:02 UTC+02:00"; date -zone shows
+   or sets the zone (minutes, with or without a sign) and writes it to \OS\CLOCK.TXT ("+120"), which the shell
+   reads as it starts (ShellLoadZone).  E3 waits on QB.
 
 Part F: the emulator
 --------------------
@@ -129,6 +156,14 @@ G1 TestHCP65Lib: a Clock group (TEST_HCP65_KERNAL_ONLY=Clock) on Mainboard Small
 G2 Mainboard Full: a program on MPU1 reads the same time as one on MPU0.
 G3 TestHCP65Lib's emulator tests: CHCP65ClockDevice's registers directly (UTI holds the copy, writes apply at UTI
    clear, BCD, flags), no kernal.
+   Built 2026-12-11.  G1: TestHCP65KernalClock (Machines/Clock.xml, starting 2026-06-30 23:59:50, and ClockFlat.xml
+   with the battery flat): the zone read from the card, date across midnight in two zones, date -zone kept on the
+   card, date setting the chip to UTC, the errors, and a flat battery's "not set" then set.  Not done: file dates
+   (QA) and a user program's own time() beside the shell's (the shell is one).  Leap days and the century are
+   TestLibc65's (gmtime, 1 to 9999) and TestHCP65Clock's (the chip).  G2: print.exe 8 on MPU1 and MPU2 in the Full
+   test exits 70 unless time() gives MPU0's clock's time.  G3 was built with Part F (TestHCP65Clock).
+   TestHCP65KernalFull's FullDebug group now writes FullCard.img itself: run in a part without the Full group it
+   failed to insert the card (a bug from before the clock).
 
 Part H: documentation
 ---------------------
@@ -138,6 +173,8 @@ H1 devices.md: the Clock Device at device 2 (offsets, no ROM, shared with the St
 H2 kernal.md: a "Real time clock" section (finding it, reading, the floor, Mainboard Full); KernalClock.h's design
    page line (//Design page: Docs/...).  kernel-calls.md as in Part C.  Shell's page: date.
 H3 Libc65's page: time() and localtime under the kernal.
+   Built 2026-12-11: devices.md (device 2), hardware.md (with Part F), kernal.md's "The real time clock", its
+   decisions and not done; kernel-calls.md's "The time"; the shell's page; Libc65's page.
 
 
 Questions for the user, one at a time
@@ -163,6 +200,17 @@ Q4 The emulator's clock when a mainboard description doesn't say: the host's clo
 
 
 Questions found while building
+------------------------------
+
+QA The kernal's own file dates.  The files the kernal writes (a program's, the shell's cp and mkdir) are dated
+   1980-01-01, as the kernal's time() is 0: reading the clock as a time_t in the kernal (the sums Libc65 does for
+   programs) costs about 1.3KB, and the kernal has 671 bytes left below $40000.
+   (a) Recommended: leave them at 1980 for now, and date files when the kernal next gains room (B5 then needs
+       only the sums, its registers' path is built).
+   (b) Make the room now: move code out of OS.SYS (the BaseLib FAT units, about 2KB, are the likeliest; kernal.md's
+       not done list), then build B5.
+QB ls -l (E3): needs the dates in KernalDirectoryEntry's SKernalDirectoryEntry (more kernal code), and shows 1980 for every file the HCP65
+   wrote until QA is (b).  Recommended: wait for QA.
 ------------------------------
 
 (None for the user yet.)

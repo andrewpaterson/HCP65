@@ -18,6 +18,7 @@
 #include "KernalStartUp.h"
 #include "KernalSystemCalls.h"
 #include "KernalScreen.h"
+#include "KernalClock.h"
 #include "KernalProcessors.h"
 #include "KernalFiles.h"
 #include "KernalScheduler.h"
@@ -1725,7 +1726,7 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 			return gsKernalCall.uiA;
 		}
 	}
-	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && (sCall.uiCall != KERNAL_PROGRAM_CALL_GIVE_CONSOLE))
+	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && (sCall.uiCall != KERNAL_PROGRAM_CALL_GIVE_CONSOLE) && (sCall.uiCall < KERNAL_PROGRAM_CALL_GET_TIME))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
@@ -1810,6 +1811,18 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 
 	case KERNAL_PROGRAM_CALL_ID:
 		sCall.uiResult = ((uint32)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | guiKernalProcess;
+		break;
+
+	//The clock is MPU0's: a satellite's program's call is carried there.
+	case KERNAL_PROGRAM_CALL_GET_TIME:
+	case KERNAL_PROGRAM_CALL_SET_TIME:
+	case KERNAL_PROGRAM_CALL_GET_ZONE:
+	case KERNAL_PROGRAM_CALL_SET_ZONE:
+		if (KernalProcessorNumber() != 0)
+		{
+			return KernalForwardRunningCall(0, KERNAL_FORWARD_TICKS) ? gsKernalCall.uiA : KERNAL_PROCESS_NO_PROCESSOR;
+		}
+		uiResult = KernalClockCall(&sCall);
 		break;
 
 	default:
