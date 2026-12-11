@@ -38,6 +38,7 @@ public:
 	bool	Draw(Ptr<CCanvas> pCanvas) override;
 
 	void	SetVideo(CHCP65VideoBoard* pcVideo);
+	bool	PicturePoint(SInt32Vec2 sCanvasSize, int x, int y, int* piX, int* piY);
 	bool	Update(void);
 
 protected:

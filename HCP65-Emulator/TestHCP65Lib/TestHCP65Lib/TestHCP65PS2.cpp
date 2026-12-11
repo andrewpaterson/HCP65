@@ -429,6 +429,24 @@ void TestHCP65PS2Mouse(void)
 	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
 	AssertInt(7, auiBytes[3]);
 
+	//Points: the first says where the host's pointer is, each after it moves the mouse as far as the point moved,
+	//and after Unpoint the next is a first again.
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_ENABLE));
+	TestHCP65PS2After(&cPort, 30000, auiBytes, 16);
+	cMouse.Point(100, 50);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	cMouse.Point(103, 48);
+	cMouse.Point(104, 48);
+	AssertInt(4, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	AssertInt(4, auiBytes[1]);
+	AssertInt(2, auiBytes[2]);
+	cMouse.Unpoint();
+	cMouse.Point(0, 0);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	cMouse.Point(-1, 0);
+	AssertInt(4, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	AssertInt(0xFF, auiBytes[1]);
+
 	//A command it hasn't; and a reset takes the wheel away.
 	AssertTrue(TestHCP65PS2Send(&cPort, 0xE1));
 	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);

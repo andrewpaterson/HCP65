@@ -122,8 +122,10 @@ void TestHCP65VideoBoard(void)
 
 	//A pattern of every other clock shows each pixel twice.  Pixel 1's palette number is 1 (D7 is ignored), whose red for
 	//index 1 is $77 and green and blue 0.
+	AssertInt(1, (int)cVideo.GetPixelRepeat());
 	cVideo.Write(0x400 + HCP65_VIDEO_PATTERN_LOW, 0x0A);
 	cVideo.Write(0x400 + HCP65_VIDEO_PATTERN_HIGH, 0xAA);
+	AssertInt(2, (int)cVideo.GetPixelRepeat());
 	cVideo.GetChip(1, 1)[1] = 0x81;
 	cVideo.Write(HCP65_VIDEO_RED + 0x101, 0x77);
 	cVideo.CatchUp(560);

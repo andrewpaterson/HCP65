@@ -1,5 +1,5 @@
-Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I, Part A (the screen, with A10) and Part B's B1 (the mouse) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: B2 (the emulator's window drives the mouse) and Part D (WindowLib on the machine), each when the user says to build it; E stands alone
+Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I, Part A (the screen, with A10) and Part B (the mouse) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part D (WindowLib on the machine): D-6, the clock, first
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -180,9 +180,13 @@ Part B: the mouse
 
 B1  Find how far the PS/2 Board's driver and the emulator have a mouse (the header says a port is a keyboard or a
     mouse; nothing else was checked), and build what is missing, with a kernal test.
-B2  The emulator's window drives a mouse (Q5): a CHCP65PS2Mouse in port 2 of the first PS2 Board; while the host's
-    pointer is over the screen its movement goes to the mouse in the picture's pixels, with the buttons and the
-    wheel.  Not built.
+B2  The emulator's window drives a mouse (Q5).  Built 2026-12-11: a CHCP65PS2Mouse in port 2 of the first PS2
+    Board; a movement of the host's pointer over the screen is a point in the HCP65's picture
+    (CHCP65ScreenDraw::PicturePoint: the picture's scale and place undone, and a mode's repeated pixels counted
+    once, CHCP65VideoBoard::GetPixelRepeat), and the mouse moves as far as the point did (CHCP65PS2Mouse::Point).
+    Buttons 1, 2 and 3 are left, right and middle, and no longer typed on the keyboard; the wheel is a click a
+    turn.  Point and GetPixelRepeat are tested (TestHCP65PS2 206 asserts, TestHCP65Video 91); the app builds, but
+    its window's part has not been seen working: nothing on the HCP65 draws a pointer until Part D.
 
 Built 2026-12-11 (B1):
 
@@ -193,8 +197,7 @@ Built 2026-12-11 (B1):
   - UserLib's PS2MouseStart and PS2MouseRead (HCP65PS2Board.h, UserMouse.cpp): reset, wheel and enable; then the
     packets that have arrived added up, down the screen positive, with the buttons that went down and up.
   - TestHCP65Lib's Mouse group: ps2test.exe with a mouse in port 2 (72 asserts; PS2 80).
-  Not built: the emulator's window doesn't drive a mouse (B2), so a program on the emulator app sees a mouse only
-  in tests.  The pointer itself (where it is, its picture, its speed) is WindowLib's on the machine, Part D.
+  The pointer itself (where it is, its picture, its speed) is WindowLib's on the machine, Part D.
   A real mouse has not been tried: the PS2 Board's schematic has faults the emulator's board doesn't
   (HCP65PS2.h), as for the keyboard.
 

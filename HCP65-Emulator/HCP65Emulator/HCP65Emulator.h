@@ -30,6 +30,7 @@
 #include "WindowLib/NativeSoundFactory.h"
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65PS2Mouse.h"
 #include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65ScreenDraw.h"
 #include "HCP65LCDDraw.h"
@@ -57,8 +58,9 @@
 //removes it from the root.  The command line can make it debuggable (CEmulatorDebugger).  The HCP65 runs on a
 //thread of its own (CHCP65EmulatorRunner) while the window shows, and anything else that changes it pauses that first.
 //
-//A keyboard (CHCP65PS2Keyboard) is plugged into port 1 of the first PS2 Board, if there is one; port 2 has nothing in
-//it.  The HCP65's screen shows the first Video Board's picture (CHCP65ScreenDraw); it takes the host's keys while it has
+//A keyboard (CHCP65PS2Keyboard) is plugged into port 1 of the first PS2 Board, if there is one, and a mouse
+//(CHCP65PS2Mouse) into port 2: while the host's pointer is over the screen the mouse moves as far as the pointer
+//does in the HCP65's picture, and the host's buttons and wheel are its.  The HCP65's screen shows the first Video Board's picture (CHCP65ScreenDraw); it takes the host's keys while it has
 //the focus, which it has from the start, and gives each going down and up to the keyboard, and to a SNES controller
 //whose keys have it (CHCP65SNESKeys) as well: a program reading a controller sees its keys typed too.  Under it, while
 //there is an LCD and SNES Board, is the first one's display (CHCP65LCDDraw) with a combo box for each of its
@@ -99,6 +101,7 @@ protected:
 	Ptr<CWindowInputSource>	mpInputSource;
 	CComponentInput			mcComponentInput;
 	CHCP65PS2Keyboard		mcKeyboard;
+	CHCP65PS2Mouse			mcMouse;
 	CHCP65SNESKeys			mcSNESKeys;		//The host's keys on the first LCD and SNES Board's controllers.
 	CHCP65UARTPrinter		mcUARTPrinter;	//What the first UART Board's TTL port sends, to standard output.
 	Ptr<CSNESMappingDialog>		mpMappingDialog;	//While it's shown.
@@ -142,6 +145,9 @@ protected:
 	void	WriteMachine(void);
 	void	KeyDownAction(SComponentInputEvent* psEvent);
 	void	KeyUpAction(SComponentInputEvent* psEvent);
+	bool	MouseButton(const char* szName, bool bDown);
+	void	MovementAction(SComponentInputEvent* psEvent);
+	void	WheelAction(SComponentInputEvent* psEvent);
 };
 
 

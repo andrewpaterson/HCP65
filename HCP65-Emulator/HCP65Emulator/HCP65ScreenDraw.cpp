@@ -228,3 +228,47 @@ bool CHCP65ScreenDraw::Update(void)
 	mbScaledStale = true;
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pixel of the HCP65's picture that is at (x, y) of a canvas of
+// sCanvasSize, as Draw puts the picture in it; the nearest pixel of the
+// picture if (x, y) is outside it.  A pixel is the program's: where the
+// board's mode shows each one more than once (320 by 240), they are one.
+// False while there is no picture.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65ScreenDraw::PicturePoint(SInt32Vec2 sCanvasSize, int x, int y, int* piX, int* piY)
+{
+	int	iWidth;
+	int	iHeight;
+	int	iScale;
+	int	iRepeat;
+
+	if (!mbSignal || mpImage.IsNull() || !mpcVideo)
+	{
+		return false;
+	}
+	iWidth = mpImage->GetWidth();
+	iHeight = mpImage->GetHeight();
+	iScale = sCanvasSize.x / iWidth;
+	if (sCanvasSize.y / iHeight < iScale)
+	{
+		iScale = sCanvasSize.y / iHeight;
+	}
+	if (iScale < 1)
+	{
+		iScale = 1;
+	}
+	x -= (sCanvasSize.x - iWidth * iScale) / 2;
+	y -= (sCanvasSize.y - iHeight * iScale) / 2;
+	x = (x < 0) ? 0 : x / iScale;
+	y = (y < 0) ? 0 : y / iScale;
+	x = (x >= iWidth) ? iWidth - 1 : x;
+	y = (y >= iHeight) ? iHeight - 1 : y;
+	iRepeat = (int)mpcVideo->GetPixelRepeat();
+	*piX = x / iRepeat;
+	*piY = y / iRepeat;
+	return true;
+}

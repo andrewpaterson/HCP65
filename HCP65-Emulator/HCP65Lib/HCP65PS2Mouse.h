@@ -52,6 +52,10 @@
 //byte (what is further waits for the next packet; the overflow bits aren't used).  Move's iDown is down the screen;
 //the packet's is up the desk.  Before the computer has asked for the wheel the wheel's turns are dropped.
 //
+//Point is for a host whose own pointer is over a picture of the computer's screen: the mouse moves as far as the
+//point did since the last one (the first, or the first after Unpoint, only says where the point is), so a pointer
+//the computer moves a pixel for each count stays under the host's.
+//
 //The wheel is the IntelliMouse's: once the computer has set the sample rate to 200, 100 and 80 its ID is 03 and its
 //packets have a fourth byte, the wheel's turns (-7 to 7 a packet, towards the hand positive).
 //
@@ -68,6 +72,9 @@ protected:
 	int32			miX;				//Moved since the last packet, under mcMutex: across,
 	int32			miY;				//down the screen,
 	int32			miWheel;			//and the wheel towards the hand.
+	int32			miPointX;			//Point's last, under mcMutex.
+	int32			miPointY;
+	bool			mbPoint;			//There is one.
 	uint8			muiButtons;			//HCP65_PS2_MOUSE_LEFT, _RIGHT and _MIDDLE as they are, under mcMutex.
 	uint8			muiSentButtons;		//As the last packet had them.
 	uint8			muiCommand;			//The command whose argument is due, 0 if none.
@@ -95,6 +102,8 @@ public:
 	void	Move(int iAcross, int iDown);
 	void	Button(uint8 uiButton, bool bDown);
 	void	Wheel(int iTurns);
+	void	Point(int iX, int iY);
+	void	Unpoint(void);
 
 	bool	IsEnabled(void) const;
 	bool	HasWheel(void) const;

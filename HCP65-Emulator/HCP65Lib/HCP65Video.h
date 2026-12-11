@@ -148,6 +148,7 @@ public:
 	uint32		GetActiveWidth(void) const;
 	uint32		GetFrameLines(void) const;
 	uint32		GetActiveLines(void) const;
+	uint32		GetPixelRepeat(void) const;
 	uint16		GetLine(void) const;
 	uint32		GetHorizontal(void) const;
 	uint32		GetPixelAddress(void);

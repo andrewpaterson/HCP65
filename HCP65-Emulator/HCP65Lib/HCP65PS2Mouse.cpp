@@ -14,6 +14,9 @@ void CHCP65PS2Mouse::Init(void)
 	miX = 0;
 	miY = 0;
 	miWheel = 0;
+	miPointX = 0;
+	miPointY = 0;
+	mbPoint = false;
 	muiButtons = 0;
 	muiSentButtons = 0;
 	muiLastLength = 0;
@@ -88,6 +91,7 @@ void CHCP65PS2Mouse::Detach(void)
 	miX = 0;
 	miY = 0;
 	miWheel = 0;
+	mbPoint = false;
 	mcMutex.Unlock();
 }
 
@@ -138,6 +142,41 @@ void CHCP65PS2Mouse::Wheel(int iTurns)
 {
 	mcMutex.Lock();
 	miWheel += iTurns;
+	mcMutex.Unlock();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The host's pointer is at (iX, iY) of the computer's picture: the mouse
+// moves as far as it is from the last point, if there was one.  Any
+// thread.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65PS2Mouse::Point(int iX, int iY)
+{
+	mcMutex.Lock();
+	if (mbPoint)
+	{
+		miX += iX - miPointX;
+		miY += iY - miPointY;
+	}
+	miPointX = iX;
+	miPointY = iY;
+	mbPoint = true;
+	mcMutex.Unlock();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next Point only says where the pointer is.  Any thread.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65PS2Mouse::Unpoint(void)
+{
+	mcMutex.Lock();
+	mbPoint = false;
 	mcMutex.Unlock();
 }
 

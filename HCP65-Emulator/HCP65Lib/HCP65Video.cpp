@@ -794,6 +794,27 @@ uint32 CHCP65VideoBoard::GetActiveWidth(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many times the pattern shows each pixel across: 2 for one of
+// every other step (the 320 by 240 mode), 1 for one of every step, or
+// that doesn't repeat evenly.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65VideoBoard::GetPixelRepeat(void) const
+{
+	uint32	uiOnes;
+	int		i;
+
+	uiOnes = 0;
+	for (i = 0; i < HCP65_VIDEO_PATTERN_STEPS; i++)
+	{
+		uiOnes += (muiPattern >> i) & 1;
+	}
+	return ((uiOnes > 0) && (HCP65_VIDEO_PATTERN_STEPS % uiOnes == 0)) ? HCP65_VIDEO_PATTERN_STEPS / uiOnes : 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lines shown: Front Porch Start, inside the frame and at most
 // HCP65_VIDEO_MAX_ROWS.
 //

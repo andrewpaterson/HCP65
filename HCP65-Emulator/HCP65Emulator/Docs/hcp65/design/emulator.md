@@ -234,8 +234,10 @@ calls.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
-  display and controllers are wired to the window.  Port 2 of the PS2 Board has nothing plugged in: HCP65Lib has a mouse
-  ([`CHCP65PS2Mouse`], which the tests plug in), but the window's pointer isn't wired to one yet.
+  display and controllers are wired to the window.  A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while the
+  host's pointer is over the screen the mouse moves as far as the pointer does in the HCP65's picture
+  ([`CHCP65PS2Mouse::Point`], [`CHCP65ScreenDraw::PicturePoint`]), so a pointer the HCP65 moves a pixel a count stays
+  under the host's; one it moves faster or slower drifts.  The host's buttons and wheel are the mouse's.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL
   port, so what the kernal's console sends there (`console uart` in `STARTUP.TXT`, or a machine with no Video Board)

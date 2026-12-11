@@ -150,6 +150,7 @@ void CHCP65EmulatorApp::Init(void)
 	mcDebugger.Init();
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
+	mcMouse.Init();
 	mcSNESKeys.Init();
 	mcUARTPrinter.Init(stdout);
 	mbLCDRowShown = false;
@@ -331,6 +332,8 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		pScreen->SetCanGetFocus(true);
 		pScreen->AddInputAction(IAF_AnyKeyDown, NULL, this, &CHCP65EmulatorApp::KeyDownAction);
 		pScreen->AddInputAction(IAF_AnyKeyUp, NULL, this, &CHCP65EmulatorApp::KeyUpAction);
+		pScreen->AddInputAction(IAF_Movement, NULL, this, &CHCP65EmulatorApp::MovementAction);
+		pScreen->AddInputAction(IAF_Wheel, NULL, this, &CHCP65EmulatorApp::WheelAction);
 		pMain = OMalloc<CGridContainer>(mpWindow);
 		pMain->AddComponent(mpMenuBar, 0, 0, 1, 1, 1, 0);
 		pMain->AddComponent(pScreen, 0, 1, 1, 1, 1, 1);
@@ -392,6 +395,7 @@ void CHCP65EmulatorApp::Class(void)
 	M_Pointer(mpInputSource);
 	U_Unknown(CComponentInput, mcComponentInput);
 	U_Unknown(CHCP65PS2Keyboard, mcKeyboard);
+	U_Unknown(CHCP65PS2Mouse, mcMouse);
 	U_Unknown(CHCP65SNESKeys, mcSNESKeys);
 	M_Pointer(mpMappingDialog);
 	M_Pointer(mpScreenDraw);
@@ -435,6 +439,7 @@ void CHCP65EmulatorApp::Free(void)
 	mcRunner.Kill();
 	mcDebugger.Kill();
 	mcDebugTarget.Kill();
+	mcMouse.Kill();
 	mcKeyboard.Kill();
 	mcSNESKeys.Kill();
 	mcUARTPrinter.Kill();
@@ -979,8 +984,8 @@ bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory
 // LCD and SNES Board, standard output onto the first UART Board's TTL
 // port (what the kernal's console sends there is printed: HCP65-IDE's
 // TestBaseLibOnHCP65Plan.txt T3), the keyboard into port 1 of the
-// first PS2 Board (unplugged if there is none) and nothing into its port
-// 2.  Only while the HCP65 isn't running.
+// first PS2 Board (unplugged if there is none) and the mouse into its
+// port 2.  Only while the HCP65 isn't running.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::PlugInDevices(void)
@@ -1013,13 +1018,17 @@ void CHCP65EmulatorApp::PlugInDevices(void)
 	if (pcPS2 == NULL)
 	{
 		mcKeyboard.Detach();
+		mcMouse.Detach();
 		return;
 	}
 	if (mcKeyboard.GetPort() != pcPS2->GetPort(0))
 	{
 		mcKeyboard.Attach(pcPS2->GetPort(0));
 	}
-	pcPS2->GetPort(1)->SetPlugged(false);
+	if (mcMouse.GetPort() != pcPS2->GetPort(1))
+	{
+		mcMouse.Attach(pcPS2->GetPort(1));
+	}
 }
 
 
@@ -1033,7 +1042,7 @@ void CHCP65EmulatorApp::PlugInDevices(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::KeyDownAction(SComponentInputEvent* psEvent)
 {
-	if (psEvent->szName)
+	if (psEvent->szName && !MouseButton(psEvent->szName, true))
 	{
 		mcSNESKeys.Key(psEvent->szName, true);
 		mcKeyboard.Key(psEvent->szName, true);
@@ -1043,9 +1052,77 @@ void CHCP65EmulatorApp::KeyDownAction(SComponentInputEvent* psEvent)
 
 void CHCP65EmulatorApp::KeyUpAction(SComponentInputEvent* psEvent)
 {
-	if (psEvent->szName)
+	if (psEvent->szName && !MouseButton(psEvent->szName, false))
 	{
 		mcSNESKeys.Key(psEvent->szName, false);
 		mcKeyboard.Key(psEvent->szName, false);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// If szName is one of the host's pointer's buttons, the mouse's button
+// goes down or up: Button 1 its left, Button 2 its right and Button 3 its
+// middle.  False for anything else.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorApp::MouseButton(const char* szName, bool bDown)
+{
+	if (strcmp(szName, "Button 1") == 0)
+	{
+		mcMouse.Button(HCP65_PS2_MOUSE_LEFT, bDown);
+	}
+	else if (strcmp(szName, "Button 2") == 0)
+	{
+		mcMouse.Button(HCP65_PS2_MOUSE_RIGHT, bDown);
+	}
+	else if (strcmp(szName, "Button 3") == 0)
+	{
+		mcMouse.Button(HCP65_PS2_MOUSE_MIDDLE, bDown);
+	}
+	else
+	{
+		return strncmp(szName, "Button ", 7) == 0;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The host's pointer moved over the screen: the mouse moves as far as the
+// pointer did in the HCP65's picture (CHCP65PS2Mouse::Point), so a pointer
+// the HCP65 moves a pixel a count stays under the host's.  Outside the
+// picture it is at the picture's nearest edge.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorApp::MovementAction(SComponentInputEvent* psEvent)
+{
+	int	iX;
+	int	iY;
+
+	if (mpScreenDraw->PicturePoint(mpScreen->GetActualSize(), psEvent->x, psEvent->y, &iX, &iY))
+	{
+		mcMouse.Point(iX, iY);
+	}
+	else
+	{
+		mcMouse.Unpoint();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The host's wheel over the screen: a click of the mouse's, towards the
+// hand for down.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorApp::WheelAction(SComponentInputEvent* psEvent)
+{
+	if (psEvent->iDown != 0)
+	{
+		mcMouse.Wheel((psEvent->iDown > 0) ? 1 : -1);
 	}
 }
