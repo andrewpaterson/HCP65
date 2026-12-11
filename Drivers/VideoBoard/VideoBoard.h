@@ -45,11 +45,8 @@
 #define VIDEO_TEXT_NO_CLEAR				0xFF		//mauiRowClears: the row isn't owed a clear.
 #define VIDEO_CLEAR_SIZE				1024		//gpuiVideoClear: the widest mode's line.
 
-//Fills and plain copies (VideoBoardBlit.cpp).  The Graphics Board's last offsets are kept for them, written once: a
-//copy's, 0, 1, 2..., and a fill's, all 0, so that neither is written again between scaled blits.
-#define VIDEO_FIXED_COUNT				0x0400		//The most bytes in one such copy: the offsets of each, and gpuiVideoFill's bytes.
-#define VIDEO_COPY_OFFSETS				0x7800
-#define VIDEO_FILL_OFFSETS				0x7C00
+//Fills (VideoBoardBlit.cpp).
+#define VIDEO_FIXED_COUNT				KERNAL_GRAPHICS_ZEROS		//The most bytes in one of a fill's copies: gpuiVideoFill's bytes.
 #define VIDEO_TEXT_DEFAULT_COLOUR		0x07		//Light grey on black.
 #define VIDEO_TEXT_BLINK_FRAMES			16			//The cursor's blink: about a quarter of a second on, then off.
 #define VIDEO_TEXT_FLIP_TICKS			16			//The longest a mode change waits for a vertical blank (KERNAL_TICKS_PER_SECOND).
@@ -167,7 +164,6 @@ protected:
 	uint16			muiOffsetsSource;
 	uint16			muiOffsetsDrawn;
 	bool			mbOffsetsMirror;
-	volatile uint8*	mpuiFixedBoard;		//The board whose last offsets are the copies' and the fills' (WriteFixedOffsets), NULL if none.
 
 public:
 	uint16	Init(SKernalDevice* psDevice, uint16 uiSlot) override;
@@ -216,7 +212,7 @@ protected:
 	uint16	BlitScaled(const SKernalBlit* psBlit, const SKernalImage* psImage, const int32* paiClip);
 	bool	BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, uint8* puiDest, uint16 uiFirst, uint16 uiCount, uint16 uiDrawn, bool bMirror, uint16 uiTransparent);
 	void	WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror);
-	void	WriteFixedOffsets(void);
+	void	PlainCount(void);
 	uint16	BlitFill(const SKernalBlit* psBlit, const int32* paiClip);
 	uint16	BlitMemory(const SKernalBlit* psBlit);
 	void	StartFill(uint8 uiValue, uint32 uiLength);

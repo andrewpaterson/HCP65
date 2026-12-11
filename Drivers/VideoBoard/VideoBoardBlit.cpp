@@ -10,7 +10,7 @@
 #define VIDEO_CLIP_RIGHT	2
 #define VIDEO_CLIP_BOTTOM	3
 
-#define VIDEO_BLIT_MOST		0x8000		//The most bytes in one of a blit's copies.
+#define VIDEO_BLIT_MOST		KERNAL_MAIN_COPY_MOST		//The most bytes in one of a blit's copies.
 #define VIDEO_CODES_READ	64			//A run-coded image's codes read at a time from a low bank.
 
 
@@ -679,7 +679,7 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 	}
 	uiWidth = (psBlit->uiFlags & KERNAL_BLIT_SCALED) ? psBlit->uiWidth : psImage->uiWidth;
 	uiHeight = (psBlit->uiFlags & KERNAL_BLIT_SCALED) ? psBlit->uiHeight : psImage->uiHeight;
-	if ((uiWidth == 0) || (uiHeight == 0) || (uiWidth >= KERNAL_GRAPHICS_COUNTS) || (uiHeight >= KERNAL_GRAPHICS_COUNTS))
+	if ((uiWidth == 0) || (uiHeight == 0) || (uiWidth > KERNAL_GRAPHICS_FREE_COUNTS) || (uiHeight >= KERNAL_GRAPHICS_COUNTS))
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
 	}
@@ -717,7 +717,7 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 	sRows.puiDest = (uint8*)(muiWindow + (uint32)iTop * muiWidth + (uint32)iLeft);
 	sRows.uiDestStride = muiWidth;
 	sRows.uiRows = (uint16)(iBottom - iTop);
-	sRows.uiStart = uiFirst;
+	sRows.uiStart = (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst);
 	sRows.uiCount = uiCount;
 	sRows.uiTransparent = uiTransparent;
 
@@ -739,6 +739,7 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 		}
 		if (!BlitScaledRow(psImage, uiRowOffset, sRows.puiDest, uiFirst, uiCount, uiWidth, (psBlit->uiFlags & KERNAL_BLIT_MIRROR_X) != 0, uiTransparent))
 		{
+			PlainCount();
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
 		sRows.puiDest += muiWidth;
@@ -750,7 +751,22 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 			sRows.uiOffset += (uint32)sRows.iRowStep;
 		}
 	}
+	PlainCount();
 	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The Graphics Board's count starts at 0 again, after copies through the
+// scaled blits' offsets or the fill's: the plain copies that may be its
+// next (KernalDriver.h's gpuiKernalBlitter) leave the start as it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalVideoBoard::PlainCount(void)
+{
+	gpuiKernalGraphics[KERNAL_GRAPHICS_COUNT_START] = 0;
+	gpuiKernalGraphics[KERNAL_GRAPHICS_COUNT_START + 1] = 0;
 }
 
 
@@ -809,7 +825,7 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 	}
 	if (uiInBank >= psImage->uiWidth)
 	{
-		KernalMainScaledCopy(puiDest, puiSource, uiFirst, uiCount, uiTransparent);
+		KernalMainScaledCopy(puiDest, puiSource, (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst), uiCount, uiTransparent);
 		return true;
 	}
 
@@ -833,8 +849,9 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 		}
 	}
 	uiSplit = uiLow;
-	KernalMainScaledCopy(puiDest, bFirstNext ? puiNext : puiSource, uiFirst, (uint16)(uiSplit - uiFirst), uiTransparent);
-	KernalMainScaledCopy(puiDest + (uiSplit - uiFirst), bFirstNext ? puiSource : puiNext, uiSplit, (uint16)(uiFirst + uiCount - uiSplit), uiTransparent);
+	KernalMainScaledCopy(puiDest, bFirstNext ? puiNext : puiSource, (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst), (uint16)(uiSplit - uiFirst), uiTransparent);
+	KernalMainScaledCopy(puiDest + (uiSplit - uiFirst), bFirstNext ? puiSource : puiNext, (uint16)(KERNAL_GRAPHICS_FREE_START + uiSplit), (uint16)(uiFirst + uiCount - uiSplit),
+			uiTransparent);
 	return true;
 }
 
@@ -842,8 +859,8 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 //////////////////////////////////////////////////////////////////////////
 //
 // The Graphics Board's offsets for a row of uiDrawn drawn from one of
-// uiSource (VideoScaledOffset's, stepped without dividing), unless they
-// are already in it.
+// uiSource (VideoScaledOffset's, stepped without dividing), from count
+// KERNAL_GRAPHICS_FREE_START, unless they are already in it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror)
@@ -861,8 +878,8 @@ void CKernalVideoBoard::WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirr
 	{
 		return;
 	}
-	puiLow = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_LOW;
-	puiHigh = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_HIGH;
+	puiLow = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_LOW + KERNAL_GRAPHICS_FREE_START;
+	puiHigh = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_HIGH + KERNAL_GRAPHICS_FREE_START;
 	uiDenominator = 2 * (uint32)uiDrawn;
 	uiStep = 2 * (uint32)uiSource;
 	uiRemainder = uiSource;
@@ -888,41 +905,6 @@ void CKernalVideoBoard::WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirr
 	muiOffsetsSource = uiSource;
 	muiOffsetsDrawn = uiDrawn;
 	mbOffsetsMirror = bMirror;
-	if (uiDrawn > VIDEO_COPY_OFFSETS)
-	{
-		mpuiFixedBoard = NULL;		//It wrote over the copies' and the fills'.
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The Graphics Board's offsets for plain copies (from VIDEO_COPY_OFFSETS:
-// 0, 1, 2...) and for fills (from VIDEO_FILL_OFFSETS: all 0, every byte
-// read from the source's first), VIDEO_FIXED_COUNT of each, unless they
-// are already in it.
-//
-//////////////////////////////////////////////////////////////////////////
-void CKernalVideoBoard::WriteFixedOffsets(void)
-{
-	volatile uint8*	puiLow;
-	volatile uint8*	puiHigh;
-	uint16			i;
-
-	if (mpuiFixedBoard == gpuiKernalGraphics)
-	{
-		return;
-	}
-	puiLow = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_LOW;
-	puiHigh = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_HIGH;
-	for (i = 0; i < VIDEO_FIXED_COUNT; i++)
-	{
-		puiLow[(uint32)VIDEO_COPY_OFFSETS + i] = (uint8)i;
-		puiHigh[(uint32)VIDEO_COPY_OFFSETS + i] = (uint8)(i >> 8);
-		puiLow[(uint32)VIDEO_FILL_OFFSETS + i] = 0;
-		puiHigh[(uint32)VIDEO_FILL_OFFSETS + i] = 0;
-	}
-	mpuiFixedBoard = gpuiKernalGraphics;
 }
 
 
@@ -930,14 +912,13 @@ void CKernalVideoBoard::WriteFixedOffsets(void)
 //
 // Fills of uiValue, uiLength bytes at most in one, are to come (Fill).
 // The Graphics Board reads gpuiVideoFill's first byte for every byte it
-// writes; without it gpuiVideoFill is a line of the value to copy from.
+// writes (the offsets its driver made all 0); without it gpuiVideoFill is a line of the value to copy from.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::StartFill(uint8 uiValue, uint32 uiLength)
 {
 	if (gpuiKernalGraphics)
 	{
-		WriteFixedOffsets();
 		gpuiVideoFill[0] = uiValue;
 	}
 	else
@@ -970,7 +951,7 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 		}
 		if (gpuiKernalGraphics)
 		{
-			KernalMainScaledCopy(puiDest, gpuiVideoFill, VIDEO_FILL_OFFSETS, uiCount, KERNAL_COPY_OPAQUE);
+			KernalMainScaledCopy(puiDest, gpuiVideoFill, KERNAL_GRAPHICS_ZERO_START, uiCount, KERNAL_COPY_OPAQUE);
 		}
 		else
 		{
@@ -978,6 +959,10 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 		}
 		puiDest += uiCount;
 		uiLength -= uiCount;
+	}
+	if (gpuiKernalGraphics)
+	{
+		PlainCount();
 	}
 }
 
@@ -1056,9 +1041,8 @@ uint16 CKernalVideoBoard::BlitFill(const SKernalBlit* psBlit, const int32* paiCl
 // KERNAL_BLIT_MEMORY: nothing drawn, but the blit's uiSize bytes of the
 // running process's memory at uiSpans copied from its memory at uiImage,
 // or with KERNAL_BLIT_FILL made uiImage's low byte.  A bank of the
-// process's at a time: a copy is a Blitter Board's if there is one
-// (KernalMainCopy), else the Graphics Board's through its plain offsets,
-// else the processor's.  The boards can't reach a low bank.
+// process's at a time: a copy is KernalMainCopy's, so a board's if
+// there is one.  The boards can't reach a low bank.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)
@@ -1071,10 +1055,8 @@ uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)
 	uint32	uiCount;
 	uint32	uiInBank;
 	bool	bFill;
-	bool	bGraphics;
 
 	bFill = (psBlit->uiFlags & KERNAL_BLIT_FILL) != 0;
-	bGraphics = !bFill && gpuiKernalGraphics && !gpuiKernalBlitter;
 	uiDest = psBlit->uiSpans;
 	uiSource = psBlit->uiImage;
 	uiLength = psBlit->uiSize;
@@ -1085,10 +1067,6 @@ uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)
 			return KERNAL_DRIVER_FAILED;
 		}
 		StartFill((uint8)uiSource, uiLength);
-	}
-	else if (bGraphics)
-	{
-		WriteFixedOffsets();
 	}
 	while (uiLength > 0)
 	{
@@ -1110,16 +1088,8 @@ uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)
 				return KERNAL_DRIVER_BAD_ARGUMENT;
 			}
 			uiCount = (uiCount < uiInBank) ? uiCount : uiInBank;
-			uiInBank = bGraphics ? VIDEO_FIXED_COUNT : VIDEO_BLIT_MOST;
-			uiCount = (uiCount < uiInBank) ? uiCount : uiInBank;
-			if (bGraphics)
-			{
-				KernalMainScaledCopy(puiDest, puiSource, VIDEO_COPY_OFFSETS, (uint16)uiCount, KERNAL_COPY_OPAQUE);
-			}
-			else
-			{
-				KernalMainCopy(puiDest, puiSource, (uint16)uiCount, KERNAL_COPY_OPAQUE);
-			}
+			uiCount = (uiCount < VIDEO_BLIT_MOST) ? uiCount : VIDEO_BLIT_MOST;
+			KernalMainCopy(puiDest, puiSource, (uint16)uiCount, KERNAL_COPY_OPAQUE);
 			uiSource += uiCount;
 		}
 		uiDest += uiCount;

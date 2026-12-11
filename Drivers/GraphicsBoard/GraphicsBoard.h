@@ -18,14 +18,16 @@
 #define GRAPHICS_FLAG_ENABLE		0x40
 #define GRAPHICS_FLAG_INTERRUPT		0x80
 
-//The offsets, from the registers: KernalDriver.h's KERNAL_GRAPHICS_OFFSETS_LOW and _HIGH, which the Video Board's
-//driver writes for its scaled blits.
+//The offsets, from the registers: KernalDriver.h's KERNAL_GRAPHICS_OFFSETS_LOW and _HIGH.  The driver writes the first
+//of them, a plain copy's and a fill's; the Video Board's driver writes the rest for its scaled blits.
 
 #define GRAPHICS_BOARD_MAX_BOARDS	1		//Graphics boards it drives: the first is the kernal's.
 
 
 //The HCP65 Graphics Board's driver.  It has no units a process can use: the board is the kernal's.  The driver enables
 //it and gives the kernal its registers (gpuiKernalGraphics, KernalDriver.h), from which its offsets are found too.
+//With no Blitter Board the board is the kernal's blitter as well (gpuiKernalBlitter): a copy whose count starts at 0
+//is a plain copy.
 //
 //A copy is the offsets its counts need (written while no copy is under way), the Flags, the transparent colour, the
 //addresses, the count's start and stop and Start, then a wait for the count to reach the stop: the board has main

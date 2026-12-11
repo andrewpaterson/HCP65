@@ -1,5 +1,5 @@
-Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I and Part A (the screen) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: A10 (the kernal's plain copy by the Graphics Board) and Part B, the mouse, each when the user says to build it
+Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I and Part A (the screen, with A10) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part B, the mouse
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -119,12 +119,16 @@ A8  The window palette's 256 colours: the Jewel dark theme's 63, and ramps of 8 
     colours for smooth edges of text, 32 pairs (Q1, answered).  The pairs drawn are counted first.
 A9  The screen page and the driver's, and a kernal video test of each call: lowest-first, the refusal, the 15 while
     direct colour is on, release at a process's end.
-A10 The kernal's plain copy by the Graphics Board (Q4): KernalMainCopy, with no Blitter Board, copies through the
-    Graphics Board's plain offsets (0, 1, 2..., which the Video Board's driver writes, VIDEO_COPY_OFFSETS), in runs
-    of up to 1,024.  Not built.  It costs kernal bytes, of which about 670 are left (the image ends at $3FD61 after
-    the clock), so it is measured first and room made if it doesn't fit; who writes the offsets before the driver
-    is loaded, and a transparent copy, are to be designed.  Tested on LowBoards, the machine with a Graphics Board
-    alone.
+A10 The kernal's plain copy by the Graphics Board (Q4).  Built 2026-12-11 with no kernal bytes: the Graphics Board's
+    driver writes the board's first offsets once (4,096 that are 0, 1, 2..., then 1,024 zeros for fills) and, when
+    there is no Blitter Board, gives the kernal the board as its blitter (gpuiKernalBlitter).  KernalMainCopy and
+    the Video Board's driver's own board copies (a glyph's runs, a row's clearing) are unchanged: they write a
+    Blitter Board's registers and leave the count's start 0, which is a plain copy through those offsets,
+    transparent ones too.  The scaled blits' offsets moved up to count 5,120, so a scaled blit is at most 27,648
+    wide (was 32,767), and a scaled blit and a fill put the count's start back to 0.  A plain copy is at most 4,096
+    bytes (KERNAL_MAIN_COPY_MOST; the driver's blits were up to 32,768 a copy).  A6's own offsets for copies and
+    fills went.  LowBoards, the machine with a Graphics Board alone: the board copied 105,238 bytes before and
+    268,412 after (asserted over 200,000); Blitter 174 asserts, Video 179, Console 152, none failed.
 
 Built 2026-12-11 (A1 to A5, A7, and A6's palettes, direct colour and palette numbers):
 

@@ -34,7 +34,6 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	muiOffsetsSource = 0;
 	muiOffsetsDrawn = 0;
 	mbOffsetsMirror = false;
-	mpuiFixedBoard = NULL;
 	gpuiVideoFont = (uint8*)KernalMainMalloc(VIDEO_FONT_SIZE, KERNAL_MAIN_ONE_BANK);
 	gpuiVideoClear = (uint8*)KernalMainMalloc(VIDEO_CLEAR_SIZE, KERNAL_MAIN_ONE_BANK);
 	if (gpuiVideoClear)

@@ -28,7 +28,7 @@ uint16 CKernalBlitterBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 //////////////////////////////////////////////////////////////////////////
 void CKernalBlitterBoard::Kill(void)
 {
-	gpuiKernalBlitter = NULL;
+	gpuiKernalBlitter = gpuiKernalGraphics;		//A Graphics Board's plain copies, if there is one, else none.
 	mpuiRegisters[BLITTER_FLAGS] = 0;
 	CKernalDriver::Kill();
 }

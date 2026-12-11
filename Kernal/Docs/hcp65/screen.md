@@ -239,7 +239,7 @@ way.
 ## Scaled and mirrored blits
 
 An image can be drawn at another size: [`KERNAL_BLIT_SCALED`] in the blit's flags, and the size in
-`uiWidth` and `uiHeight` (1 to 32767 each).  Each pixel drawn is the image's nearest one: pixel *d*
+`uiWidth` (1 to 27648) and `uiHeight` (1 to 32767).  Each pixel drawn is the image's nearest one: pixel *d*
 of *n* drawn from *s* is (2*d* + 1) × *s* / 2*n*, rounded down, across and down.  So twice the size
 draws each pixel twice, half the size every other one.  [`KERNAL_BLIT_MIRROR_X`] draws the image right
 to left and [`KERNAL_BLIT_MIRROR_Y`] bottom to top, scaled or not.  Clipping is as for any blit;
@@ -279,12 +279,10 @@ work when there is one:
 | | Graphics Board | Blitter Board only | Neither |
 |---|---|---|---|
 | A fill | The board's: every byte is read from one source byte, through offsets that are all 0. | The board copies a line of the value. | The processor copies a line of the value. |
-| A copy | The board's, through the offsets 0, 1, 2... (the Blitter Board's, if both are there). | The board's. | The processor's. |
+| A copy | The board's, as a [plain copy](#the-graphics-board) (the Blitter Board's, if both are there). | The board's. | The processor's. |
 
-Both sets of offsets are the Graphics Board's last 2,048, written once and kept apart from a
-[scaled blit](#scaled-and-mirrored-blits)'s, so a fill between two scaled blits costs neither its
-table.  One of the board's copies is at most 1,024 bytes; rows of the picture's whole width are
-filled as one run.
+One of a fill's copies is at most 1,024 bytes; rows of the picture's whole width are filled as one
+run.
 
 ## The Video Board's driver
 
@@ -350,5 +348,20 @@ slot and its high byte at `$10000` + *n*.  The processor has them while no copy 
 
 The board's driver, `GRAPHICS.DRV`, enables it for the kernel, and the Video Board's driver draws
 [scaled and mirrored blits](#scaled-and-mirrored-blits) with it.
+
+With no Blitter Board in the computer the Graphics Board makes the plain copies too: a blit's runs,
+a glyph's, and the clearing of a row of text.  Its driver writes the first offsets once, and nothing
+writes them again:
+
+| Counts | Offsets | For |
+|---|---|---|
+| 0 to 4095 | 0, 1, 2... | A plain copy: with these the board is a Blitter Board. |
+| 4096 to 5119 | All 0 | A [fill](#fills-and-copies): every byte read is the source's first. |
+| 5120 to 32767 | The Video Board's driver's | Scaled and mirrored blits. |
+
+The driver gives the kernel the board as its blitter as well, so the kernel's copy, which writes a
+Blitter Board's registers and leaves the count's start at 0, needs to know nothing of it.  A copy
+that starts its count elsewhere (a scaled blit, a fill) puts the start back to 0 after it.  A plain
+copy is at most 4,096 bytes.  A Blitter Board, when there is one, is the kernel's blitter instead.
 
 As the Blitter Board's, the emulator's Graphics Board is the board as it is meant to work.

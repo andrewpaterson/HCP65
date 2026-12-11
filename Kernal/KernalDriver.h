@@ -105,23 +105,38 @@ protected:
 //puiDest, lowest first, without those that are uiTransparent unless it is KERNAL_COPY_OPAQUE.  A Blitter Board makes it
 //if there is one and the copy is long enough for that to be quicker, the processor if not (KernalCopy.asm).  The Video
 //Board's driver draws a blit's runs with it.  Neither end may be in MPU RAM, which the board can't reach.  It can't be
-//called through a pointer.
+//called through a pointer.  uiCount is KERNAL_MAIN_COPY_MOST at most: a Graphics Board that stands in for the Blitter
+//Board has that many plain offsets.
 #define KERNAL_COPY_OPAQUE				0xFFFF
+#define KERNAL_MAIN_COPY_MOST			0x1000
 
 void			KernalMainCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent);
 
 //The Blitter Board's registers while its driver is loaded, NULL when it isn't: its driver sets it.  The kernal's copies
 //and a driver that gives the board copies itself (the Video Board's text) write them; each sets all that its copy needs
-//but the count's start, which stays 0.
+//but the count's start, which stays 0.  With a Graphics Board and no Blitter Board it is the Graphics Board's (its
+//driver sets it): its registers are the Blitter Board's, and its offsets from count 0 are 0, 1, 2..., so a copy whose
+//count starts at 0 is a plain copy.
 extern "C" volatile uint8*	gpuiKernalBlitter;
 
 //The Graphics Board's registers while its driver is loaded, NULL when it isn't: its driver sets it.  Its offsets are
 //device RAM in the same slot, from the registers: each count's low byte at KERNAL_GRAPHICS_OFFSETS_LOW, its high byte at
 //KERNAL_GRAPHICS_OFFSETS_HIGH, written only while no copy is under way.
+//
+//Its driver writes the first offsets once and nothing writes them again: KERNAL_MAIN_COPY_MOST from count 0 that are 0,
+//1, 2... (a plain copy), then KERNAL_GRAPHICS_ZEROS from KERNAL_GRAPHICS_ZERO_START that are all 0 (every byte read from
+//the source's first: a fill).  The rest, from KERNAL_GRAPHICS_FREE_START, are the Video Board's driver's for its scaled
+//blits.  Who gives the board a copy whose count doesn't start at 0 puts the start (KERNAL_GRAPHICS_COUNT_START, from
+//the registers) back to 0 before a plain copy can follow.
 extern "C" volatile uint8*	gpuiKernalGraphics;
 #define KERNAL_GRAPHICS_OFFSETS_LOW		0x07C00		//$08000 in the slot.
 #define KERNAL_GRAPHICS_OFFSETS_HIGH	0x0FC00		//$10000 in the slot.
 #define KERNAL_GRAPHICS_COUNTS			0x8000		//The count is 15 bits: the offsets there are.
+#define KERNAL_GRAPHICS_ZERO_START		KERNAL_MAIN_COPY_MOST
+#define KERNAL_GRAPHICS_ZEROS			0x0400
+#define KERNAL_GRAPHICS_FREE_START		(KERNAL_GRAPHICS_ZERO_START + KERNAL_GRAPHICS_ZEROS)
+#define KERNAL_GRAPHICS_FREE_COUNTS		(KERNAL_GRAPHICS_COUNTS - KERNAL_GRAPHICS_FREE_START)
+#define KERNAL_GRAPHICS_COUNT_START		0x0C		//The count's start's register, low then high.
 
 //A Graphics Board copy in main memory (kernel mode's addresses): uiCount bytes to puiDest, each from puiSource plus the
 //offset of its count, the counts from uiStart (wrapping at KERNAL_GRAPHICS_COUNTS), without those that are

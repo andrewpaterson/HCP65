@@ -2605,8 +2605,10 @@ void TestHCP65KernalLowBoards(STestKernal* psKernal)
 	AssertInt(0, sStatus.uiExitCode);
 	AssertInt(TEST_HCP65_LARGE_MAIN_BANKS, sStatus.uiMainBanks);
 
-	//The same samples in both RAMs (LowBanksTest.cpp's Pattern), and the scaled images were the Graphics Board's.
-	AssertTrue(pcGraphics->NumBytesCopied() > 0);
+	//The same samples in both RAMs (LowBanksTest.cpp's Pattern), and the scaled images were the Graphics Board's.  So
+	//were the plain copies, as the machine has no Blitter Board: the scaled blits, the fills and the copy in the program's
+	//memory are about 105,000 bytes, and the blits' and the text's plain copies as many again and half.
+	AssertTrue(pcGraphics->NumBytesCopied() > 200000);
 	puiRAMA = pcAudio->GetRAMA() + TEST_HCP65_LOW_SAMPLES;
 	puiRAMB = pcAudio->GetRAMB() + TEST_HCP65_LOW_SAMPLES;
 	bSame = true;
