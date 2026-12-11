@@ -792,7 +792,7 @@ uint16 CKernalConsole::Control(uint16 uiCode, uint32 uiValue, uint32* puiResult)
 		return mpcOutput ? SendText("\x1B[2J\x1B[H") : KERNAL_DRIVER_SUCCESS;
 
 	case KERNAL_CONSOLE_SET_MODE:
-		if (!mbVideo || (uiValue >= VIDEO_NUM_MODES))
+		if (!mbVideo || (uiValue >= VIDEO_NUM_TEXT_MODES))
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}

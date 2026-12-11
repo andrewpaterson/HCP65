@@ -55,7 +55,9 @@
 #define VIDEO_MODE_640_480				0			//60Hz, 25.175MHz.
 #define VIDEO_MODE_800_600				1			//60Hz, 40MHz.
 #define VIDEO_MODE_1024_768				2			//60Hz, 65MHz.
-#define VIDEO_NUM_MODES					3
+#define VIDEO_MODE_320_240				3			//640x480's signal, each pixel shown twice across and each row twice down.
+#define VIDEO_NUM_MODES					4
+#define VIDEO_NUM_TEXT_MODES			3			//Text has the first three.
 
 //KernalDeviceControl codes.  The SETs return KERNAL_DEVICE_BAD_ARGUMENT for a value they don't take.
 #define VIDEO_BOARD_SET_MODE			0		//VIDEO_MODE_*.
@@ -66,13 +68,15 @@
 #define VIDEO_BOARD_GET_SHOWN			5		//The frame shown, 0 or 1 (the other is drawn).
 #define VIDEO_BOARD_GET_VBLANKS			6		//Vertical blanks since the driver started.
 #define VIDEO_BOARD_OFF					7		//Stops the picture until a mode is set again.
-#define VIDEO_BOARD_SET_TEXT_MODE		8		//VIDEO_MODE_*: text, every cell blank, no cursor.  Needs the main memory window and a font.
+#define VIDEO_BOARD_SET_TEXT_MODE		8		//VIDEO_MODE_* under VIDEO_NUM_TEXT_MODES: text, every cell blank, no cursor.  Needs the main memory window and a font.
 #define VIDEO_BOARD_GET_COLUMNS			9		//The text's, 0 when not in text.
 #define VIDEO_BOARD_GET_ROWS			10
 #define VIDEO_BOARD_SET_TEXT_COLOUR		11		//0 to VIDEO_TEXT_CURSOR_PALETTE - 1: what is written next.
 #define VIDEO_BOARD_SCROLL_TEXT			12		//1 to the rows: the text moves up that many rows, blank ones in at the bottom.
 #define VIDEO_BOARD_CLEAR_TEXT			13		//Every cell blank in the text colour, no cursor.
 #define VIDEO_BOARD_SET_CURSOR			14		//The cursor's cell (row x columns + column), VIDEO_CURSOR_NONE for none.
+#define VIDEO_BOARD_SET_DIRECT			15		//1: direct colour (below), its ramp loaded into palettes 16 to 127.  0: no longer.
+#define VIDEO_BOARD_GET_DIRECT			16		//1 while it is.
 
 #define VIDEO_PALETTE_NONE				0xFF
 #define VIDEO_CURSOR_NONE				0xFFFF
@@ -89,6 +93,11 @@
 //in bits 5 to 9 and blue + 4 in bits 10 to 14 (VIDEO_DIRECT_PIXEL).  Palettes 0 to 15 stay palettes, so a word under
 //$1000 is a palette's pixel, and 0 is palette 0's entry 0.  A ramp entry's red, green or blue is its level spread over
 //0 to 255 (VIDEO_DIRECT_LEVEL): the first is 0 and the last 255.
+//
+//VIDEO_BOARD_SET_DIRECT loads the ramp (86,016 bytes of the palettes).  A direct pixel is then written as its index, in
+//VIDEO_BOARD_PIXELS with no palette number set (VIDEO_BOARD_SET_PALETTE, VIDEO_PALETTE_NONE), and its palette number, in
+//VIDEO_BOARD_PALETTE_NUMBERS at the same offset.  It is any mode's (not text's, whose colours are the palettes).  Stopping
+//it leaves the ramp where it is until the palettes are written again.
 #define VIDEO_DIRECT_FIRST_PALETTE		16
 #define VIDEO_DIRECT_NUM_PALETTES		(VIDEO_BOARD_NUM_PALETTES - VIDEO_DIRECT_FIRST_PALETTE)
 #define VIDEO_DIRECT_REDS				32

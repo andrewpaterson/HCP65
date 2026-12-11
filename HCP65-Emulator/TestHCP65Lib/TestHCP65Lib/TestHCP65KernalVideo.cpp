@@ -127,6 +127,19 @@ void TestHCP65KernalVideo(STestKernal* psKernal)
 	AssertInt(146, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 2 * 256 + 0xA5));
 	AssertInt(170, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 2 * 256 + 0xA5));
 
+	//The driver's ramp, which vidtest.exe had it load: palette 16's first entry is black, 127's last white, the direct
+	//pixel of red 5, green 17 and blue 9 ($3625) is those levels' colour, and palette 15's last entry is vidtest.exe's.
+	AssertInt(0x5A, pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x0FFF));
+	AssertInt(0, pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x1000));
+	AssertInt(0, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x1000));
+	AssertInt(0, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x1000));
+	AssertInt(0x29, pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x3625));
+	AssertInt(0x8C, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x3625));
+	AssertInt(0x55, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x3625));
+	AssertInt(0xFF, pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x7FFF));
+	AssertInt(0xFF, pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x7FFF));
+	AssertInt(0xFF, pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x7FFF));
+
 	//vidtest.exe left two images: the kernal took their handles back when it ended (each SKernalImage's first byte is
 	//its process).
 	for (i = 0; i < TEST_KERNAL_SCREEN_MAX_IMAGES; i++)

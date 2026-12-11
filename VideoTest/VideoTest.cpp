@@ -145,6 +145,89 @@ uint16 VideoTestOpen(uint16* puiPixels, uint16* puiPalettes, uint16* puiNumbers,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// 320x240: the row table has each row at two lines.  Direct colour: the
+// ramp is in palettes 16 to 127, palette 15 as it was, and a direct pixel
+// is its index and its palette number, written and read back.  Text
+// doesn't have the mode.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 VideoTestDirect(uint16 uiPixels, uint16 uiPalettes, uint16 uiNumbers, uint16 uiRows)
+{
+	uint32	uiResult;
+	uint32	uiStart;
+	uint16	uiPixel;
+
+	if ((KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_TEXT_MODE, VIDEO_MODE_320_240, NULL) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_MODE, VIDEO_MODE_320_240, NULL) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 1;
+	}
+	if ((KernalDeviceControl(uiPixels, VIDEO_BOARD_GET_WIDTH, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 320) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_GET_HEIGHT, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 240))
+	{
+		return 2;
+	}
+
+	//Lines 0 and 1 are row 0, lines 2 and 3 row 1, and the last two row 239.
+	uiStart = 1;
+	if ((KernalDeviceRead(uiRows, 4, &uiStart, 4, NULL) != KERNAL_DEVICE_SUCCESS) || (uiStart != 0) ||
+		(KernalDeviceRead(uiRows, 8, &uiStart, 4, NULL) != KERNAL_DEVICE_SUCCESS) || (uiStart != 320) ||
+		(KernalDeviceRead(uiRows, 12, &uiStart, 4, NULL) != KERNAL_DEVICE_SUCCESS) || (uiStart != 320) ||
+		(KernalDeviceRead(uiRows, 478 * 4, &uiStart, 4, NULL) != KERNAL_DEVICE_SUCCESS) || (uiStart != (uint32)239 * 320) ||
+		(KernalDeviceRead(uiRows, 479 * 4, &uiStart, 4, NULL) != KERNAL_DEVICE_SUCCESS) || (uiStart != (uint32)239 * 320))
+	{
+		return 3;
+	}
+
+	//Palette 15's last colour, which the ramp must leave.
+	gauiVideoTestRow[0] = 0x5A;
+	uiResult = 1;
+	if ((KernalDeviceWrite(uiPalettes, VIDEO_DIRECT_FIRST_PALETTE * 256 - 1, gauiVideoTestRow, 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_GET_DIRECT, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 0) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_DIRECT, 2, NULL) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_DIRECT, 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_GET_DIRECT, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 1))
+	{
+		return 4;
+	}
+	uiPixel = VIDEO_DIRECT_PIXEL(5, 17, 9);
+	if ((KernalDeviceRead(uiPalettes, VIDEO_DIRECT_FIRST_PALETTE * 256 - 1, gauiVideoTestRow, 2, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestRow[0] != 0x5A) || (gauiVideoTestRow[1] != 0) ||
+		(KernalDeviceRead(uiPalettes, uiPixel, &gauiVideoTestRow[0], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceRead(uiPalettes, VIDEO_BOARD_GREEN + uiPixel, &gauiVideoTestRow[1], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceRead(uiPalettes, VIDEO_BOARD_BLUE + uiPixel, &gauiVideoTestRow[2], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestRow[0] != 0x29) || (gauiVideoTestRow[1] != 0x8C) || (gauiVideoTestRow[2] != 0x55) ||
+		(KernalDeviceRead(uiPalettes, VIDEO_BOARD_BLUE + VIDEO_BOARD_NUM_PALETTES * 256 - 1, gauiVideoTestRow, 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestRow[0] != 0xFF))
+	{
+		return 5;
+	}
+
+	//A direct pixel at (7, 3): its index with no palette number set, then its palette number.
+	gauiVideoTestRow[0] = (uint8)uiPixel;
+	gauiVideoTestRow[1] = (uint8)(uiPixel >> 8);
+	gauiVideoTestRow[2] = 0;
+	gauiVideoTestRow[3] = 0;
+	if ((KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_PALETTE, VIDEO_PALETTE_NONE, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceWrite(uiPixels, 3 * 320 + 7, &gauiVideoTestRow[0], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceWrite(uiNumbers, 3 * 320 + 7, &gauiVideoTestRow[1], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceRead(uiPixels, 3 * 320 + 7, &gauiVideoTestRow[2], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceRead(uiNumbers, 3 * 320 + 7, &gauiVideoTestRow[3], 1, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(gauiVideoTestRow[2] != (uint8)uiPixel) || (gauiVideoTestRow[3] != (uint8)(uiPixel >> 8)))
+	{
+		return 6;
+	}
+	if ((KernalDeviceControl(uiPixels, VIDEO_BOARD_SET_DIRECT, 0, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceControl(uiPixels, VIDEO_BOARD_GET_DIRECT, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 0))
+	{
+		return 7;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // 640x480, and palettes 0 (red i, green 255 - i, blue $40) and 5 (red).
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1033,6 +1116,11 @@ int main(void)
 	if (uiResult != 0)
 	{
 		return 100 + uiResult;
+	}
+	uiResult = VideoTestDirect(uiPixels, uiPalettes, uiNumbers, uiRows);
+	if (uiResult != 0)
+	{
+		return 600 + uiResult;
 	}
 	uiResult = VideoTestMode(uiPixels, uiPalettes);
 	if (uiResult != 0)

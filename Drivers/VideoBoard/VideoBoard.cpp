@@ -4,12 +4,14 @@
 #include "VideoBoard.h"
 
 
-//The modes' timings (VESA): 640x480, 800x600 and 1024x768, all at 60Hz.
+//The modes' timings (VESA): 640x480, 800x600 and 1024x768, all at 60Hz; and 320x240, which is 640x480's with each
+//pixel and row shown twice.
 static const SVideoMode	gasVideoModes[VIDEO_NUM_MODES] =
 {
-	{ VIDEO_CLOCK_ENABLE | 2, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, { 80, 82, 94, 100 }, { 480, 490, 492, 525 } },
-	{ VIDEO_CLOCK_ENABLE | 5, 0, { 100, 105, 121, 132 }, { 600, 601, 605, 628 } },
-	{ VIDEO_CLOCK_ENABLE | 6, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, { 128, 131, 148, 168 }, { 768, 771, 777, 806 } },
+	{ VIDEO_CLOCK_ENABLE | 2, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, 1, { 80, 82, 94, 100 }, { 480, 490, 492, 525 } },
+	{ VIDEO_CLOCK_ENABLE | 5, 0, 1, { 100, 105, 121, 132 }, { 600, 601, 605, 628 } },
+	{ VIDEO_CLOCK_ENABLE | 6, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, 1, { 128, 131, 148, 168 }, { 768, 771, 777, 806 } },
+	{ VIDEO_CLOCK_ENABLE | 2, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, 2, { 80, 82, 94, 100 }, { 480, 490, 492, 525 } },
 };
 
 
@@ -42,6 +44,7 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	mbFlip = false;
 	muiVBlanks = 0;
 	mbText = false;
+	mbDirect = false;
 	guiVideoColumns = 0;
 	guiVideoRows = 0;
 	muiWindow = ((psDevice->uiWindow != KERNAL_NO_WINDOW) && (psDevice->uiWindow != 0)) ? (uint32)psDevice->uiWindow * VIDEO_WINDOW_SIZE : 0;
@@ -263,7 +266,7 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_SET_TEXT_MODE:
-		if (uiValue >= VIDEO_NUM_MODES)
+		if (uiValue >= VIDEO_NUM_TEXT_MODES)
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
@@ -297,6 +300,22 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
 		SetCursorCell((uiValue == VIDEO_CURSOR_NONE) ? VIDEO_CURSOR_NONE : PhysicalCell((uint16)uiValue));
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_SET_DIRECT:
+		if ((uiValue > 1) || mbText)
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		if (uiValue && !mbDirect)
+		{
+			LoadRamp();
+		}
+		mbDirect = uiValue != 0;
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_GET_DIRECT:
+		*puiResult = mbDirect ? 1 : 0;
 		return KERNAL_DRIVER_SUCCESS;
 
 	default:
@@ -335,7 +354,9 @@ bool CKernalVideoBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 //
 // The output off and the clock stopped while the timing changes; a row
 // after another in the row table, the pattern a pixel a clock and the
-// sync polarities; then the clock and the output on.
+// sync polarities; then the clock and the output on.  A mode that shows
+// each pixel twice has the pattern move on every other clock, and each
+// row at two lines of the row table.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::SetMode(uint8 uiMode)
@@ -343,6 +364,8 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 	const SVideoMode*	psMode;
 	volatile uint8*		puiRow;
 	uint32				uiStart;
+	uint16				uiLines;
+	uint8				uiShown;
 	uint16				i;
 
 	psMode = &gasVideoModes[uiMode];
@@ -353,28 +376,80 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 		mpuiRegisters[VIDEO_VERTICAL + i * 2] = (uint8)psMode->auiVertical[i];
 		mpuiRegisters[VIDEO_VERTICAL + i * 2 + 1] = (uint8)(psMode->auiVertical[i] >> 8);
 	}
-	mpuiRegisters[VIDEO_PATTERN_LOW] = 0x0F;
-	mpuiRegisters[VIDEO_PATTERN_HIGH] = 0xFF;
+	mpuiRegisters[VIDEO_PATTERN_LOW] = (psMode->uiRepeat == 2) ? 0x0A : 0x0F;
+	mpuiRegisters[VIDEO_PATTERN_HIGH] = (psMode->uiRepeat == 2) ? 0xAA : 0xFF;
 
+	uiLines = psMode->auiVertical[0];
 	muiWidth = (uint16)(psMode->auiHorizontal[0] * 8);
-	muiHeight = psMode->auiVertical[0];
+	muiHeight = uiLines;
+	if (psMode->uiRepeat == 2)
+	{
+		muiWidth >>= 1;
+		muiHeight >>= 1;
+	}
 	guiVideoWidth = muiWidth;
 	puiRow = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_ROW_TABLE);
 	uiStart = 0;
-	for (i = 0; i < muiHeight; i++)
+	uiShown = 0;
+	for (i = 0; i < uiLines; i++)
 	{
 		puiRow[0] = (uint8)uiStart;
 		puiRow[1] = (uint8)(uiStart >> 8);
 		puiRow[2] = (uint8)(uiStart >> 16);
 		puiRow[3] = 0;
 		puiRow += 4;
-		uiStart += muiWidth;
+		uiShown++;
+		if (uiShown == psMode->uiRepeat)
+		{
+			uiShown = 0;
+			uiStart += muiWidth;
+		}
 	}
 
 	WriteFlags((uint8)((guiVideoFlags & ~(VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE)) | psMode->uiSyncFlags));
 	mpuiRegisters[VIDEO_CLOCK_SELECT] = psMode->uiClockSelect;
 	mpuiRegisters[VIDEO_SIGNAL_DELAY] = 0;
 	muiMode = uiMode;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Direct colour's ramp in palettes VIDEO_DIRECT_FIRST_PALETTE to 127: the
+// entry of a direct pixel's palette number and index is its levels'
+// colour (HCP65VideoBoard.h).
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalVideoBoard::LoadRamp(void)
+{
+	volatile uint8*	puiRed;
+	volatile uint8*	puiGreen;
+	volatile uint8*	puiBlue;
+	uint8			auiLevels[VIDEO_DIRECT_REDS];		//Red's and green's.
+	uint8			auiBlues[VIDEO_DIRECT_BLUES];
+	uint16			uiPixel;
+	uint16			i;
+
+	for (i = 0; i < VIDEO_DIRECT_REDS; i++)
+	{
+		auiLevels[i] = VIDEO_DIRECT_LEVEL(i, VIDEO_DIRECT_REDS);
+	}
+	for (i = 0; i < VIDEO_DIRECT_BLUES; i++)
+	{
+		auiBlues[i] = VIDEO_DIRECT_LEVEL(i, VIDEO_DIRECT_BLUES);
+	}
+	puiRed = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_PALETTES + VIDEO_DIRECT_FIRST_PALETTE * 256);
+	puiGreen = puiRed + VIDEO_BOARD_GREEN;
+	puiBlue = puiRed + VIDEO_BOARD_BLUE;
+	for (uiPixel = VIDEO_DIRECT_PIXEL(0, 0, 0); uiPixel < VIDEO_BOARD_NUM_PALETTES * 256; uiPixel++)
+	{
+		*puiRed = auiLevels[VIDEO_DIRECT_RED(uiPixel)];
+		*puiGreen = auiLevels[VIDEO_DIRECT_GREEN(uiPixel)];
+		*puiBlue = auiBlues[VIDEO_DIRECT_BLUE(uiPixel)];
+		puiRed++;
+		puiGreen++;
+		puiBlue++;
+	}
 }
 
 
