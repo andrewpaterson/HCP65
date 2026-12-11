@@ -537,7 +537,10 @@ void TestHCP65KernalFullDebug(STestKernal* psKernal)
 	bool				bListed;
 	size				i;
 
-	if (!TestKernalCopyBlankCard(TEST_HCP65_FULL_DEBUG_CARD_IMAGE) ||
+	//Full.xml names Full's card, which plugging it in inserts before this card replaces it: a blank one, as the Full
+	//group may not have run in this part (RunParallel.py).
+	if (!TestKernalCopyBlankCard(TEST_HCP65_FULL_CARD_IMAGE) ||
+		!TestKernalCopyBlankCard(TEST_HCP65_FULL_DEBUG_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
 		!TestKernalPutDriver(TEST_HCP65_FULL_DEBUG_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
 		!TestKernalPutTables(TEST_HCP65_FULL_DEBUG_CARD_IMAGE) ||
