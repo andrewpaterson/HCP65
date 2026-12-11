@@ -1,0 +1,158 @@
+Status: not started 2026-12-11 — planned from the boards' schematics and the BQ4802 datasheet; Q1-Q4 answered; nothing built
+Next: the user's go-ahead; D3 (64 bit time_t) first, then Part B and F side by side
+Waiting on the user: the go-ahead to build
+
+The real time clock in the kernal - plan
+========================================
+
+Written 2026-12-11.  The user's intent: the mainboard's real time clock (the Clock Device board) read and set by the
+OS, so programs have the date and time and files get real dates.  Today nothing reads it: Libc65's time() is 0
+(Libraries/Libc65/time.cpp), so every file the kernal makes is stamped from time 0 (BaseLib's FatTime.cpp calls
+time() and localtime()), and the emulator has no Clock Device.
+
+Not here: the timer's ticks for BaseLib's GetDebugTickCount (DRGView/DRGViewPlan.txt D-6, the 256 a second NMI
+count); the Status Device's display, which shares device 2 with the clock.
+
+
+What the hardware is (from the schematics, 2026-12-11)
+------------------------------------------------------
+
+- The Clock Device board is B8 on both mainboards (Kicad/Computer/Main/Clock Device), on MPU0's device 2: its
+  ~Select is DEV2's, its ~INT is device 2's interrupt line.  MPU1 and MPU2 on Mainboard Full can't reach it.
+- Device 2 is split on A4 (Mainboard Small Faults.txt): A4 = 0 is the Status Device (B6, a write-only display:
+  74LVC573 latches), A4 = 1 the clock.  On the clock, IC6 inverts A4 and IC4 ORs it with ~Select into the BQ4802's
+  ~CS, so the clock's 16 registers are at offsets $10-$1F of device 2, $110010-$11001F, repeating every 32 bytes.
+- There is no device ROM.  Offset 0 is the Status Device's half, which doesn't drive the bus on a read, so the
+  bus's pull-ups make it $FF: KernalScanDevices finds device 2 empty (KERNAL_DEVICE_NONE).  The clock has to be
+  found another way (B1).
+- The chip is a BQ4802LY (IC8): 3.3V, battery on BC (J5, 3V), 32.768kHz crystal Y1.  ~RST, ~WDO, WDI and VOUT are
+  not connected, so the watchdog is unused.  IC1 (74LVC541) drives H2-H0 = 100 while selected: 4 hold cycles.
+- Registers (datasheet table 2), all BCD: 0 seconds, 1 seconds alarm, 2 minutes, 3 minutes alarm, 4 hours (D7 PM
+  in 12 hour mode), 5 hours alarm, 6 day, 7 day alarm, 8 day of week (Sunday 1), 9 month, A year (00-99), B rates
+  (WD2-0, RS3-0), C enables (AIE, PIE, PWRIE, ABE), D flags (AF, PF, PWRF, BVF; reading clears AF and PF),
+  E control (UTI, STOP, 24/12, DSE), F century.  Unused bits read 0.  Leap years are right to 2100.
+- Reading: set UTI, read, clear UTI (the chip keeps counting while UTI holds the copy).  Setting: set UTI, write,
+  clear UTI; the new time starts within a second.  BVF = 0 means the battery is flat.  STOP = 0 lets the clock stop
+  on battery.  DSE = 1 applies the US daylight saving rules: it must stay 0.
+
+
+Part B: the kernal's clock
+--------------------------
+
+The kernal has 12.4KB of room left (Docs/hcp65/design/kernal.md, 2026-12-10): the clock is built in, not a
+driver file (there's no device ROM to name one), and should cost well under 1KB.  KernalClock.cpp and .h.
+
+B1 Finding it.  On MPU0, after KernalScanDevices, if device 2 is empty (KERNAL_DEVICE_NONE): read register E at
+   $11001E and register D at $11001D; their top four bits read 0 on the chip and 1 on an empty bus.  Present:
+   a new bit in SKernalStatus (uiClock, say) and lsdev shows "Clock" at 2.  Device 2 is in reset until enabled
+   (registers.md, Device Reset/Enable); Mainboard Small ties the enables of 1, 2 and 7 low (its Faults file), so
+   check what that means for the clock's half before relying on it, and enable device 2 if it needs it.
+B2 Start up.  Write E with 24/12 = 1, DSE = 0, STOP = 1, UTI = 0, and C with 0 (no interrupts: device 2's
+   interrupt line stays high, so the kernal needs no handler for it).  Never write the time at start up.  The clock
+   is "not set" when BVF is 0 or a read gives a field out of range (B3); then the kernal says so on the console at
+   start up, and time() gives the plan's floor (B5).
+B3 Reading.  Interrupts off for the few microseconds UTI is set; set UTI, read 0, 2, 4, 6, 9, A and F, clear UTI.
+   Check each field is BCD and in range (seconds 0-59, day 1-31 for its month, month 1-12, century 19-21); turn
+   them into a time_t with Libc65's mktime (integer only; the kernal already links it through FatTime.cpp).
+   Read the chip at each call: no software clock to drift, and it is cheap.
+B4 Setting.  From a time_t: gmtime, set UTI, write 0, 2, 4, 6, 8 (day of week from the date), 9, A, F, clear UTI.
+B5 The kernal's own time().  The kernal's time() reads the clock (B3), or gives the floor, 1980-01-01 00:00:00, when
+   it is missing or not set: FAT can't hold an earlier date, so files made with no clock get a real FAT date.
+   Check the linker takes the kernal's time() over Libc65's, as the kernal's other overrides do.
+B6 Mainboard Full.  MPU1 and MPU2 forward the calls of Part C to MPU0, as KernalStartProgram's calls are forwarded
+   ($F0's forwarding context).  Their own time() (for their file stamps, if they write files) forwards too.
+
+Part C: kernel calls
+--------------------
+
+C1 KernalGetTime(&time) and KernalSetTime(time), program calls (KERNAL_PROGRAM_CALL_GET_TIME and _SET_TIME after
+   _ID in HCP65User.h), UserLib stubs in UserPrograms.cpp, rows in Docs/hcp65/kernel-calls.md's Programs table.
+C2 A result for "no clock or not set": a new KERNAL_RESULT_NO_CLOCK (19), with its row in the Results table.
+   KernalGetTime still writes the floor, so a caller that ignores the result has a sane date.
+C3 KernalGetZone(&minutes) and KernalSetZone(minutes), the offset kept in \OS\CLOCK.TXT on the card.
+
+Part D: Libc65
+--------------
+
+D1 time() under the kernal: the program call, found the way stdio.cpp finds the kernal (the heap marker at
+   00FF:0304) and called as stdlibW65C816.asm's __StdioDeviceCall is; 0 elsewhere, as now (the simulator's
+   programs keep 0 unless Q4 gives the simulator a clock).
+D2 localtime: gmtime plus the zone from C3, read once per program.  mktime, gmtime and strftime are
+   unchanged.
+D3 time_t becomes 64 bit (long long; Q2), as the PC's is: time.h's typedef, then time.cpp's gmtime and mktime and
+   BaseLib's FatTime.cpp checked for 32 bit sums, and TestLibc65's time tests given dates past 2038.  Every 65
+   program is rebuilt with it.  Before B3, which makes time_t values.
+
+Part E: the Shell
+-----------------
+
+E1 date: prints the date and time ("Friday 11 December 2026 14:35:02"), or "The clock is not set".
+E2 date 2026-12-11 14:35:02: sets it (KernalSetTime).  date -zone +120 sets the zone (C3).
+E3 ls -l: each file's modified date and size (the dates now mean something).
+
+Part F: the emulator
+--------------------
+
+F1 CHCP65ClockDevice in HCP65Lib: device 2 of MPU0 on Mainboard Small and Full, made by CHCP65Mainboard as the
+   processor devices are (not from the description; HasSocket keeps 2 out of the boards' sockets there).
+   Registers $10-$1F with A4 = 1 (the 16 repeat every 32 bytes), $FF for reads with A4 = 0; UTI, STOP, 24/12, DSE
+   and BVF as the datasheet says; BCD; leap years; the century register.
+F2 Its time counts from the emulated cycles (25MHz), not the host's clock, so a test gives the same result every run
+   (Q4 for where it starts).  The mainboard description's <ClockDevice Start="2026-12-11T14:35:02" Battery="Flat"/>
+   sets it.  Without it the app starts it from the host's clock (in UTC, Q1) and TestHCP65Lib from a fixed time,
+   each program telling CHCP65Mainboard which (Q4).
+F3 Not emulated (a row in hardware.md's list): the periodic and alarm interrupts, the watchdog, power fail, and the
+   Status Device's display.
+
+Part G: tests
+-------------
+
+G1 TestHCP65Lib: a Clock group (TEST_HCP65_KERNAL_ONLY=Clock) on Mainboard Small: found at 2; a flat battery says
+   "not set" and gives the floor; date sets it and reads it back; a file made after gets that date (read back from
+   the card image on the host); a user program's time() agrees with the shell's; a leap day and a century turning
+   over (set 2099-12-31 23:59:58, run 3 seconds).
+G2 Mainboard Full: a program on MPU1 reads the same time as one on MPU0.
+G3 TestHCP65Lib's emulator tests: CHCP65ClockDevice's registers directly (UTI holds the copy, writes apply at UTI
+   clear, BCD, flags), no kernal.
+
+Part H: documentation
+---------------------
+
+H1 devices.md: the Clock Device at device 2 (offsets, no ROM, shared with the Status Device), with its register
+   table.  hardware.md: CHCP65ClockDevice's row and what isn't emulated.
+H2 kernal.md: a "Real time clock" section (finding it, reading, the floor, Mainboard Full); KernalClock.h's design
+   page line (//Design page: Docs/...).  kernel-calls.md as in Part C.  Shell's page: date.
+H3 Libc65's page: time() and localtime under the kernal.
+
+
+Questions for the user, one at a time
+-------------------------------------
+
+Q1 What the chip holds.  The user, 2026-12-11: (a), UTC with a zone the OS keeps.
+   (a) Recommended: UTC, with a time zone offset the OS keeps (C3).  time_t is UTC as C says, file dates are local
+       through localtime, and the offset changes without touching the chip.  Costs two more calls and a file.
+   (b) Local time in the chip, as DOS did: simpler (no zone at all), but time_t is then local time, and a move of
+       zone means setting the clock.
+Q2 The year 2038.  time_t is 32 bit signed, so the clock's dates end on 2038-01-19.  The user, 2026-12-11: (a), 64 bit.
+   (a) Recommended: make time_t 64 bit (long long), as the PC's is.  Every program is rebuilt anyway; the cost is
+       64 bit arithmetic in the few places that work with times.
+   (b) Make it unsigned 32 bit: good to 2106, no bigger, but a negative difference becomes a huge one.
+   (c) Leave it, and note it.
+Q3 Setting the time: the Shell's date command (Part E) only, or also from a program over the UART from the PC.
+   Recommended: date only for now.  The user, 2026-12-11: date only; setting it from the PC is for later.
+Q4 The emulator's clock when a mainboard description doesn't say: the host's clock (recommended for the app), a
+   fixed time (recommended for the tests, as F2), or "not set".  And whether the Lib65 suites' simulator gets a
+   clock for time(): recommended not (nothing there needs one).  The user, 2026-12-11: (a), the host's clock in the
+   app and a fixed time in TestHCP65Lib, each program telling the emulator which; the clock runs on emulated cycles
+   in both (a debugger pause stops it); the Lib65 suites' simulator gets none.
+
+
+Hardware notes (mine to settle; no OS work waits on them)
+---------------------------------------------------------
+
+- Hold count: the Clock Device asks for 4 holds.  Hold Count Faults.txt fault 2 swaps counts 1 and 4, so until the
+  Processor Board's B23 pins 5 and 7 are swapped the clock gets 1 hold, and fault 1 makes every hold run up to 16
+  clocks whatever is asked.  With 4 real holds at 25MHz the access is about 200ns against the BQ4802LY's 150ns
+  (the 3.3V part's tAA): enough, but check on the built board.  B3's range checks catch a bad read; if they do, read
+  twice and compare.
+- The 5V device bus into the 3.3V RTC (Mainboard Small Faults.txt): marginal, already recorded there.
