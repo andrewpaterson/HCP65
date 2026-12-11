@@ -60,14 +60,14 @@
 #define VIDEO_NUM_TEXT_MODES			3			//Text has the first three.
 
 //KernalDeviceControl codes.  The SETs return KERNAL_DEVICE_BAD_ARGUMENT for a value they don't take.
-#define VIDEO_BOARD_SET_MODE			0		//VIDEO_MODE_*.
+#define VIDEO_BOARD_SET_MODE			0		//VIDEO_MODE_*.  Palette 0's colours are the window palette's again.
 #define VIDEO_BOARD_GET_WIDTH			1		//The mode's, 0 before one is set.
 #define VIDEO_BOARD_GET_HEIGHT			2
 #define VIDEO_BOARD_SET_PALETTE			3		//0 to 127: the palette number a pixel write gives the pixel.  VIDEO_PALETTE_NONE: none.
 #define VIDEO_BOARD_FLIP				4		//Value ignored.
 #define VIDEO_BOARD_GET_SHOWN			5		//The frame shown, 0 or 1 (the other is drawn).
 #define VIDEO_BOARD_GET_VBLANKS			6		//Vertical blanks since the driver started.
-#define VIDEO_BOARD_OFF					7		//Stops the picture until a mode is set again.
+#define VIDEO_BOARD_OFF					7		//Stops the picture until a mode is set again.  Every palette is free and direct colour over.
 #define VIDEO_BOARD_SET_TEXT_MODE		8		//VIDEO_MODE_* under VIDEO_NUM_TEXT_MODES: text, every cell blank, no cursor.  Needs the main memory window and a font.
 #define VIDEO_BOARD_GET_COLUMNS			9		//The text's, 0 when not in text.
 #define VIDEO_BOARD_GET_ROWS			10
@@ -75,10 +75,16 @@
 #define VIDEO_BOARD_SCROLL_TEXT			12		//1 to the rows: the text moves up that many rows, blank ones in at the bottom.
 #define VIDEO_BOARD_CLEAR_TEXT			13		//Every cell blank in the text colour, no cursor.
 #define VIDEO_BOARD_SET_CURSOR			14		//The cursor's cell (row x columns + column), VIDEO_CURSOR_NONE for none.
-#define VIDEO_BOARD_SET_DIRECT			15		//1: direct colour (below), its ramp loaded into palettes 16 to 127.  0: no longer.
-#define VIDEO_BOARD_GET_DIRECT			16		//1 while it is.
+#define VIDEO_BOARD_GET_DIRECT			15		//1 while direct colour (below) is on.
+#define VIDEO_BOARD_GET_PALETTE_HOLDER	16		//Who holds the value's palette: VIDEO_PALETTE_FREE if nobody.
+#define VIDEO_BOARD_REQUEST_PALETTE		17		//The lowest free palette, from 1, held for who is in the value's second byte (1 to 255).
+#define VIDEO_BOARD_RELEASE_PALETTE		18		//The palette in the value's low byte, held for who is in its second byte, is free.
+#define VIDEO_BOARD_SET_DIRECT			19		//The value's low byte 1: direct colour, its ramp loaded into palettes 16 to 127;
+												//KERNAL_DEVICE_IN_USE while one of them is held.  0: no longer.
 
 #define VIDEO_PALETTE_NONE				0xFF
+#define VIDEO_PALETTE_FREE				0			//VIDEO_BOARD_GET_PALETTE_HOLDER.
+#define VIDEO_PALETTE_KERNAL			1			//Palette 0's holder: the window palette is the kernal's.
 #define VIDEO_CURSOR_NONE				0xFFFF
 #define VIDEO_FONT_SIZE					16384
 #define VIDEO_TEXT_CURSOR_PALETTE		127		//The cursor's cell's palette (the text colours are 0 to 126).
@@ -98,6 +104,15 @@
 //VIDEO_BOARD_PIXELS with no palette number set (VIDEO_BOARD_SET_PALETTE, VIDEO_PALETTE_NONE), and its palette number, in
 //VIDEO_BOARD_PALETTE_NUMBERS at the same offset.  It is any mode's (not text's, whose colours are the palettes).  Stopping
 //it leaves the ramp where it is until the palettes are written again.
+//
+//Who holds each palette is the driver's to keep, for the kernal's screen (HCP65User.h's KernalScreenRequestPalette),
+//which gives the palettes to programs: palette 0 is the kernal's; the lowest free one is given, so that 16 and up are
+//held only when 1 to 15 all are; while direct colour is on only 1 to 15 are given, and it can't start while one of its
+//own is held.  KERNAL_DEVICE_NO_HANDLES when none is free, KERNAL_DEVICE_BAD_HANDLE for a palette that isn't held for
+//who gives it back.  Text and VIDEO_BOARD_OFF free them all and end direct colour (text's colours are the palettes).
+//The palettes' memory can still be written whoever holds them.
+//
+//Palette 0 is the window palette, the colours windows and their components are drawn with: a mode loads it.
 #define VIDEO_DIRECT_FIRST_PALETTE		16
 #define VIDEO_DIRECT_NUM_PALETTES		(VIDEO_BOARD_NUM_PALETTES - VIDEO_DIRECT_FIRST_PALETTE)
 #define VIDEO_DIRECT_REDS				32

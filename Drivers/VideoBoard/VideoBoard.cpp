@@ -45,6 +45,7 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	muiVBlanks = 0;
 	mbText = false;
 	mbDirect = false;
+	FreePalettes();
 	guiVideoColumns = 0;
 	guiVideoRows = 0;
 	muiWindow = ((psDevice->uiWindow != KERNAL_NO_WINDOW) && (psDevice->uiWindow != 0)) ? (uint32)psDevice->uiWindow * VIDEO_WINDOW_SIZE : 0;
@@ -225,6 +226,7 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 		}
 		mbText = false;
 		SetMode((uint8)uiValue);
+		LoadWindowPalette();
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_GET_WIDTH:
@@ -263,6 +265,8 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 
 	case VIDEO_BOARD_OFF:
 		Off();
+		mbDirect = false;
+		FreePalettes();
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_SET_TEXT_MODE:
@@ -303,15 +307,25 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_SET_DIRECT:
-		if ((uiValue > 1) || mbText)
+		return SetDirect((uint8)uiValue);
+
+	case VIDEO_BOARD_REQUEST_PALETTE:
+		return RequestPalette((uint8)(uiValue >> 8), puiResult);
+
+	case VIDEO_BOARD_RELEASE_PALETTE:
+		if (((uint8)uiValue >= VIDEO_BOARD_NUM_PALETTES) || (uiValue <= 0xFF) || (mauiHolders[(uint8)uiValue] != (uint8)(uiValue >> 8)))
+		{
+			return KERNAL_DEVICE_BAD_HANDLE;
+		}
+		mauiHolders[(uint8)uiValue] = VIDEO_PALETTE_FREE;
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_GET_PALETTE_HOLDER:
+		if (uiValue >= VIDEO_BOARD_NUM_PALETTES)
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		if (uiValue && !mbDirect)
-		{
-			LoadRamp();
-		}
-		mbDirect = uiValue != 0;
+		*puiResult = mauiHolders[uiValue];
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_GET_DIRECT:
@@ -415,6 +429,77 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nobody holds a palette but the kernal, palette 0.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalVideoBoard::FreePalettes(void)
+{
+	memset(mauiHolders, VIDEO_PALETTE_FREE, sizeof(mauiHolders));
+	mauiHolders[0] = VIDEO_PALETTE_KERNAL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lowest free palette, of those under direct colour's while that is
+// on, is uiHolder's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalVideoBoard::RequestPalette(uint8 uiHolder, uint32* puiResult)
+{
+	uint16	uiEnd;
+	uint16	i;
+
+	if (uiHolder == VIDEO_PALETTE_FREE)
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	uiEnd = mbDirect ? VIDEO_DIRECT_FIRST_PALETTE : VIDEO_BOARD_NUM_PALETTES;
+	for (i = 0; i < uiEnd; i++)
+	{
+		if (mauiHolders[i] == VIDEO_PALETTE_FREE)
+		{
+			mauiHolders[i] = uiHolder;
+			*puiResult = i;
+			return KERNAL_DRIVER_SUCCESS;
+		}
+	}
+	return KERNAL_DEVICE_NO_HANDLES;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Direct colour starts (1: its ramp is loaded) or stops (0).  It can't
+// start while one of the ramp's palettes is held, nor in text.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalVideoBoard::SetDirect(uint8 uiValue)
+{
+	uint16	i;
+
+	if ((uiValue > 1) || mbText)
+	{
+		return KERNAL_DRIVER_BAD_ARGUMENT;
+	}
+	if (uiValue && !mbDirect)
+	{
+		for (i = VIDEO_DIRECT_FIRST_PALETTE; i < VIDEO_BOARD_NUM_PALETTES; i++)
+		{
+			if (mauiHolders[i] != VIDEO_PALETTE_FREE)
+			{
+				return KERNAL_DRIVER_IN_USE;
+			}
+		}
+		LoadRamp();
+	}
+	mbDirect = uiValue != 0;
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Direct colour's ramp in palettes VIDEO_DIRECT_FIRST_PALETTE to 127: the
 // entry of a direct pixel's palette number and index is its levels'
 // colour (HCP65VideoBoard.h).
@@ -449,6 +534,30 @@ void CKernalVideoBoard::LoadRamp(void)
 		puiRed++;
 		puiGreen++;
 		puiBlue++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Palette 0's colours the window palette's, which the kernal's screen
+// keeps for window and component drawing and a mode loads: the colours a
+// pixel's bits are
+// with no palette (HCP65SFT.h's SFTColours: red in D0-D2, green in D3-D5,
+// blue in D6-D7).
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalVideoBoard::LoadWindowPalette(void)
+{
+	volatile uint8*	puiRed;
+	uint16			i;
+
+	puiRed = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_PALETTES);
+	for (i = 0; i < 256; i++)
+	{
+		puiRed[i] = (uint8)(((i & 7) * 255 + 3) / 7);
+		puiRed[(uint32)VIDEO_BOARD_GREEN + i] = (uint8)((((i >> 3) & 7) * 255 + 3) / 7);
+		puiRed[(uint32)VIDEO_BOARD_BLUE + i] = (uint8)(((i >> 6) * 255 + 1) / 3);
 	}
 }
 

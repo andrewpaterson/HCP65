@@ -13,6 +13,11 @@
 //The Video Board's driver draws what is asked.  A blit's runs are copies in main memory (KernalMainCopy,
 //KernalDriver.h), which a Blitter Board makes if there is one.
 //
+//The palettes (KernalScreenRequestPalette) and direct colour are the driver's to keep (HCP65VideoBoard.h): the screen
+//asks it as the process with the picture (muiProcess), which alone holds any, and the driver frees them and ends direct
+//colour when the picture goes back (text, or the board off).  Palette 0, the window palette, the driver loads at each
+//mode.
+//
 //The images (KernalScreenAddImage) are gasKernalScreenImages, in MPU RAM as the driver reads them while a board has
 //main memory.  A handle is an entry's index (its low six bits) and the entry's generation (the rest), which counts
 //each time the entry is used again, from 1, so that a handle that has gone doesn't find the image after it.  A process

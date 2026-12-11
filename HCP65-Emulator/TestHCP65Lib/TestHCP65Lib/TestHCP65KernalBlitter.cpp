@@ -127,6 +127,13 @@ void TestHCP65KernalBlitter(STestKernal* psKernal)
 	}
 	AssertTrue(strncmp(szScreen.Text(), "/ $\n", 4) == 0);
 	AssertFalse(pcGraphics->IsCopying());
+
+	//sprites ended with the picture and two palettes, which the kernal took back: vidtest.exe checks that the first it
+	//is given is 1.  The window palette the kernal loaded at vidtest.exe's last mode is the colours a pixel's bits are,
+	//but where the text's colours, entries 0 and $FF, have been written since: $49 is a dark grey.
+	AssertInt(0x24, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x49));
+	AssertInt(0x24, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x49));
+	AssertInt(0x55, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x49));
 	AssertFalse(sConsole.cHCP65.IsContention());
 	szScreen.Kill();
 	sConsole.cKeyboard.Kill();

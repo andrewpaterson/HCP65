@@ -10,7 +10,7 @@
 //  "HCP65 sprites" at (8, 12), in the console's font: each letter a transparent image from its SFT container.
 //  The stage (\SPRITES\STAGE.SFT, an opaque 640 by 400, each pixel the colour its bits are: SFTColours in palette 0)
 //  at (0, SPRITES_STAGE_Y).
-//  Maki (\SPRITES\MAKI.SFT, a container of its palette, which goes in palette SPRITES_MAKI_PALETTE, and transparent 84
+//  Maki (\SPRITES\MAKI.SFT, a container of its palette, which goes in a palette asked for (guiSpritesMakiPalette), and transparent 84
 //  by 182 frames: standing then six walking, facing right, then the same facing left) standing on it, in the middle to
 //  start with.
 //  The flower at the stage's bottom right (\SPRITES\FLOWER.SFT, a transparent 80 by 94 cut from the stage by
@@ -54,8 +54,6 @@
 #define SPRITES_FRAME_TICKS		(KERNAL_DEVICE_TICKS_PER_SECOND / 10)	//The longest a vertical blank is waited for.
 #define SPRITES_NO_RECT			-1		//SSpritesRect's iX when a frame has nothing of Maki's drawn in it.
 #define SPRITES_ESCAPE			0x1B
-#define SPRITES_STAGE_PALETTE	0		//The board's palettes: SFTColours, and Maki's own.
-#define SPRITES_MAKI_PALETTE	1
 #define SPRITES_SMALL_X			500		//Maki small, above the stage: a fifth of her size.
 #define SPRITES_SMALL_Y			2
 #define SPRITES_SMALL_WIDTH		17
@@ -83,6 +81,8 @@ const void*		gapvSpritesFrames[SPRITES_MAKI_FRAMES];	//Each of her frames, in on
 uint32			gauiSpritesFrameSizes[SPRITES_MAKI_FRAMES];
 void*			gapvSpritesCopies[SPRITES_MAKI_FRAMES];	//The frames copied there, to free.
 uint8			gauiSpritesColours[SFT_COLOURS_SIZE];
+uint16			guiSpritesStagePalette;	//The palettes the kernal gave: SFTColours, for the stage and the text,
+uint16			guiSpritesMakiPalette;	//and Maki's own.
 uint8			gauiSpritesRow[SPRITES_WIDTH];
 SSpritesRect	gasSpritesDrawn[2];		//Maki in each frame: the one drawn into next is gasSpritesDrawn[guiSpritesBack].
 uint16			guiSpritesBack;
@@ -476,26 +476,33 @@ int main(void)
 	gpuiSpritesSpans = (uint16*)SpritesInOneBank(SPRITES_SPANS_SIZE);
 	gpuiSpritesMaki = SpritesLoad(SPRITES_MAKI_FILE, &guiSpritesMakiSize);
 	psMakiPalette = gpuiSpritesMaki ? SFTContainedPalette(gpuiSpritesMaki, guiSpritesMakiSize, 0) : NULL;
-	if (!gpuiSpritesSpans || !psMakiPalette || !SpritesPlaceFrames() ||
-		(SFTImageMake(gapvSpritesFrames[0], gauiSpritesFrameSizes[0], SPRITES_MAKI_PALETTE, &guiSpritesSmall) != KERNAL_DEVICE_SUCCESS) ||
-		!SpritesMakeImage(SPRITES_STAGE_FILE, SPRITES_STAGE_PALETTE, &guiSpritesStage) ||
-		!SpritesMakeImage(SPRITES_FLOWER_FILE, SPRITES_STAGE_PALETTE, &guiSpritesFlower))
+	if (!gpuiSpritesSpans || !psMakiPalette || !SpritesPlaceFrames())
 	{
 		return 3;
 	}
 	SpritesFindSpans(gpuiSpritesMaki, guiSpritesMakiSize);
-	if (KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS)
+
+	//The picture, and two palettes of its own: the images are made with them.
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRequestPalette(&guiSpritesStagePalette) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRequestPalette(&guiSpritesMakiPalette) != KERNAL_DEVICE_SUCCESS))
 	{
 		return 2;
 	}
+	if ((SFTImageMake(gapvSpritesFrames[0], gauiSpritesFrameSizes[0], guiSpritesMakiPalette, &guiSpritesSmall) != KERNAL_DEVICE_SUCCESS) ||
+		!SpritesMakeImage(SPRITES_STAGE_FILE, guiSpritesStagePalette, &guiSpritesStage) ||
+		!SpritesMakeImage(SPRITES_FLOWER_FILE, guiSpritesStagePalette, &guiSpritesFlower))
+	{
+		return 3;
+	}
 	bController = KernalDeviceOpen(LCD_BOARD_MANUFACTURER, LCD_BOARD_NAME, 0, LCD_BOARD_SNES_1, &uiHandle) == KERNAL_DEVICE_SUCCESS;
 
-	//Palette 0 the colours pixels' bits are, palette 1 Maki's.  Both frames have the background (the text in palette 0),
+	//The stage's palette the colours pixels' bits are, the other Maki's.  Both frames have the background (the text in the stage's),
 	//and nothing of Maki's yet; then her palette is the one set, for her SFT blits (the images have their own).
 	SFTColours(gauiSpritesColours);
-	KernalScreenSetColours(SPRITES_STAGE_PALETTE, gauiSpritesColours);
-	KernalScreenSetColours(SPRITES_MAKI_PALETTE, psMakiPalette);
-	KernalScreenSetPalette(SPRITES_STAGE_PALETTE);
+	KernalScreenSetColours(guiSpritesStagePalette, gauiSpritesColours);
+	KernalScreenSetColours(guiSpritesMakiPalette, psMakiPalette);
+	KernalScreenSetPalette(guiSpritesStagePalette);
 	for (guiSpritesBack = 0; guiSpritesBack < 2; guiSpritesBack++)
 	{
 		SpritesBackground();
@@ -504,7 +511,7 @@ int main(void)
 		KernalScreenWaitBlank(SPRITES_FRAME_TICKS);
 	}
 	guiSpritesBack = 0;
-	KernalScreenSetPalette(SPRITES_MAKI_PALETTE);
+	KernalScreenSetPalette(guiSpritesMakiPalette);
 
 	//Until Escape.
 	x = SPRITES_MAKI_START_X;

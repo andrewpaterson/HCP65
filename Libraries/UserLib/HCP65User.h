@@ -489,10 +489,35 @@ extern "C" uint16	KernalDeviceCall(SKernalDeviceCall* psCall);
 //the colours of an SFT palette record (HCP65SFT.h's SSFTPalette and its colours) at the indices the record has, leaving
 //the others as they were; KERNAL_DEVICE_BAD_ARGUMENT if it isn't a palette record of this layout (its hash isn't
 //looked at).  A pixel takes the palette set (KernalScreenSetPalette) as it is drawn.
+//
+//The palettes are the kernal's to give.  Palette KERNAL_SCREEN_WINDOW_PALETTE is the window palette, the colours windows
+//and their components are drawn with: the kernal loads it at each mode, any program draws with it and none changes it.
+//A program asks for a palette of its own (KernalScreenRequestPalette: the lowest free number, from 1) and only then
+//can change its colours: KernalScreenSetColours is KERNAL_DEVICE_BAD_HANDLE for a palette the program doesn't hold.
+//KernalScreenReleasePalette gives one back; they all go back when the program gives the picture back or ends (text's
+//colours are the palettes, so nothing of them is left).  KERNAL_DEVICE_NO_HANDLES when none is free.
+//
+//Direct colour (HCP65VideoBoard.h's VIDEO_DIRECT_*): a pixel's palette number and index together are its colour, red
+//in bits 0 to 4, green in 5 to 9 and blue + 4 in 10 to 14 of a word (KERNAL_SCREEN_PIXEL), because palettes
+//KERNAL_SCREEN_DIRECT_PALETTE and up hold a ramp of colours.  KernalScreenStartDirect loads it:
+//KERNAL_DEVICE_IN_USE while a program holds one of those palettes (a held palette is never moved), and while it is on
+//only palettes under KERNAL_SCREEN_DIRECT_PALETTE are given.  A direct pixel is drawn as two bytes: its low in the
+//pixels with no palette set (KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE), KernalScreenWrite) and its high in the
+//palette numbers at the same offset (KernalScreenWriteNumbers).  A word under KERNAL_SCREEN_PIXEL(0, 0, 0) is still a
+//palette's pixel, so both kinds are in one picture.  KernalScreenStopDirect ends it.  It isn't a mode's: it stays
+//through a change of mode, and ends with the picture.
 #define KERNAL_SCREEN_640_480			0			//60Hz.
 #define KERNAL_SCREEN_800_600			1
 #define KERNAL_SCREEN_1024_768			2
+#define KERNAL_SCREEN_320_240			3			//640 by 480's signal, each pixel shown as four.
+#define KERNAL_SCREEN_NUM_MODES			4
 #define KERNAL_SCREEN_NUM_PALETTES		128
+#define KERNAL_SCREEN_WINDOW_PALETTE	0
+#define KERNAL_SCREEN_DIRECT_PALETTE	16			//Direct colour's first.
+
+//A direct pixel from its red and green of 0 to 31 and its blue of 0 to 27, and from a colour's of 0 to 255 each.
+#define KERNAL_SCREEN_PIXEL(red, green, blue)	((uint16)((((blue) + 4) << 10) | ((green) << 5) | (red)))
+#define KERNAL_SCREEN_RGB(red, green, blue)		KERNAL_SCREEN_PIXEL((red) >> 3, (green) >> 3, ((blue) * 28) >> 8)
 #define KERNAL_SCREEN_NO_PALETTE		0xFF		//KernalScreenSetPalette: pixels keep the palette they have.
 
 //A blit: an image drawn with its top left at (iX, iY).  The image is an opaque or a transparent SFT image (HCP65SFT.h)
@@ -548,6 +573,12 @@ extern "C" uint16	KernalScreenSetColours(uint16 uiPalette, const void* pvPalette
 extern "C" uint16	KernalScreenSetPalette(uint16 uiPalette);
 extern "C" uint16	KernalScreenWrite(uint32 uiOffset, const void* pvSource, uint32 uiLength);
 extern "C" uint16	KernalScreenRead(uint32 uiOffset, void* pvDest, uint32 uiLength);
+extern "C" uint16	KernalScreenRequestPalette(uint16* puiPalette);
+extern "C" uint16	KernalScreenReleasePalette(uint16 uiPalette);
+extern "C" uint16	KernalScreenStartDirect(void);
+extern "C" uint16	KernalScreenStopDirect(void);
+extern "C" uint16	KernalScreenWriteNumbers(uint32 uiOffset, const void* pvSource, uint32 uiLength);
+extern "C" uint16	KernalScreenReadNumbers(uint32 uiOffset, void* pvDest, uint32 uiLength);
 
 //Images: a picture of uiWidth by uiHeight pixels, a byte each, a row after another, in the program's own memory at
 //pvPixels, which the kernal is given a handle to so that blits can draw it (KERNAL_BLIT_IMAGE) by the Blitter or the
@@ -579,16 +610,22 @@ extern "C" uint16	KernalScreenRemoveImage(uint16 uiImage, void** ppvPixels);
 #define KERNAL_SCREEN_CALL_READ			9
 #define KERNAL_SCREEN_CALL_ADD_IMAGE	10
 #define KERNAL_SCREEN_CALL_REMOVE_IMAGE	11
+#define KERNAL_SCREEN_CALL_REQUEST_PALETTE	12
+#define KERNAL_SCREEN_CALL_RELEASE_PALETTE	13
+#define KERNAL_SCREEN_CALL_SET_DIRECT	14
+#define KERNAL_SCREEN_CALL_WRITE_NUMBERS	15
+#define KERNAL_SCREEN_CALL_READ_NUMBERS	16
 
 struct SKernalScreenCall
 {
 	uint16	uiCall;			//+0   KERNAL_SCREEN_CALL_*.
-	uint16	uiValue;		//+2   The mode, the palette or the ticks.  Add Image: the palette; Remove Image: the handle.
-	uint32	uiOffset;		//+4   Write and Read: the first pixel.  Add Image: the width, and the height in its high word.
+	uint16	uiValue;		//+2   The mode, the palette or the ticks.  Add Image: the palette; Remove Image: the handle.  Set
+							//     Direct: 1 to start it, 0 to stop.
+	uint32	uiOffset;		//+4   Write and Read (and the Numbers'): the first pixel.  Add Image: the width, and the height in its high word.
 	uint32	uiAddress;		//+8   The program's memory: the blit, the colours or the pixels.
 	uint32	uiLength;		//+12  Write and Read: the pixels.  Add Image: the flags.
 	uint32	uiResult;		//+16  Get Size: the width, and the height in its high word.  Add Image: the handle; Remove
-							//     Image: where the image is.
+							//     Image: where the image is.  Request Palette: the palette.
 };
 
 extern "C" uint16	KernalScreenCall(SKernalScreenCall* psCall);

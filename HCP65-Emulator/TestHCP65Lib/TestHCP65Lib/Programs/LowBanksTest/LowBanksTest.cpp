@@ -211,6 +211,7 @@ static int LowScreen(uint8_t* puiNear, uint8_t* puiLow)
 	uint16_t	uiHeight;
 	uint16_t	uiImageNear;
 	uint16_t	uiImageLow;
+	uint16_t	uiPalette;
 	uint16_t	i;
 
 	//In low banks: the images across a bank's end.
@@ -264,7 +265,8 @@ static int LowScreen(uint8_t* puiNear, uint8_t* puiLow)
 
 	//A palette in low banks, across a bank's end.
 	SFTColours(puiPaletteLow);
-	CHECK(KernalScreenSetColours(1, puiPaletteLow) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalScreenRequestPalette(&uiPalette) == KERNAL_DEVICE_SUCCESS);
+	CHECK(KernalScreenSetColours(uiPalette, puiPaletteLow) == KERNAL_DEVICE_SUCCESS);
 	CHECK(KernalScreenSetText() == KERNAL_DEVICE_SUCCESS);
 	return 0;
 }

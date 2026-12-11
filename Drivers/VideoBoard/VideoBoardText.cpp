@@ -93,6 +93,7 @@ bool CKernalVideoBoard::SetTextMode(uint8 uiMode)
 	}
 	mbText = false;
 	mbDirect = false;		//The text's colours are the palettes.
+	FreePalettes();
 	SetMode(uiMode);
 	guiVideoColumns = (uint16)(muiWidth / VIDEO_TEXT_CELL_WIDTH);
 	guiVideoRows = (uint16)(muiHeight / VIDEO_TEXT_CELL_HEIGHT);

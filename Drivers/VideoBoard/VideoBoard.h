@@ -128,7 +128,8 @@ extern "C"
 //The HCP65 Video Board's driver: its units are the board's memories (VIDEO_BOARD_PIXELS ...) and its text
 //(VIDEO_BOARD_TEXT, VIDEO_BOARD_FONT: VideoBoardText.cpp), and a program has the whole board.  The pixels and their
 //palette numbers are the board's main memory window (the frame the processor has); the palettes and the row table its
-//device RAM.  Direct colour (HCP65VideoBoard.h) is a ramp it loads into palettes 16 to 127.  A blit draws an SFT image, or an image the kernal has a handle to, on the pixels (VideoBoardBlit.cpp).  The interrupt (trusted: only the board and the driver's own memory) is
+//device RAM.  Direct colour (HCP65VideoBoard.h) is a ramp it loads into palettes 16 to 127, and it keeps who holds each palette for
+//the kernal's screen (the kernal's own room is short: Docs/hcp65/design/kernal.md).  A blit draws an SFT image, or an image the kernal has a handle to, on the pixels (VideoBoardBlit.cpp).  The interrupt (trusted: only the board and the driver's own memory) is
 //vertical blank's: it counts them and makes a flip asked for since the last.  Without a window from the kernal (it gives a private board
 //window 3, 2 or 1, never 0, whose pixels kernel mode can't reach) the pixels can't be reached: their reads and writes
 //fail.
@@ -142,6 +143,7 @@ protected:
 	volatile uint32	muiVBlanks;
 	uint32			muiWindow;		//The main memory window's first address, 0 if it can't be reached.
 	bool			mbDirect;		//Direct colour: palettes 16 to 127 hold the ramp.
+	uint8			mauiHolders[VIDEO_BOARD_NUM_PALETTES];	//Who holds each palette (VIDEO_BOARD_REQUEST_PALETTE), VIDEO_PALETTE_FREE if nobody.
 
 	//Text (the cells themselves are the globals above).
 	bool			mbText;
@@ -179,6 +181,10 @@ protected:
 	uint8*	UnitMemory(uint16 uiUnit, uint32 uiOffset, uint32 uiLength);
 	void	SetMode(uint8 uiMode);
 	void	LoadRamp(void);
+	void	LoadWindowPalette(void);
+	void	FreePalettes(void);
+	uint16	RequestPalette(uint8 uiHolder, uint32* puiResult);
+	uint16	SetDirect(uint8 uiValue);
 	void	Off(void);
 	void	WriteFlags(uint8 uiFlags);
 

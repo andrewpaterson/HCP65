@@ -50,7 +50,8 @@ void CKernalScreen::Init(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The running process has the picture, in uiMode: the Video Board is
-// taken if it isn't already, and the console stops drawing.
+// taken if it isn't already, and the console stops drawing.  Palette 0,
+// which the driver has made the window palette again, is the one set.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalScreen::SetMode(uint16 uiMode)
@@ -62,7 +63,7 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 	{
 		return KERNAL_DEVICE_IN_USE;
 	}
-	if (uiMode >= VIDEO_NUM_MODES)
+	if (uiMode >= KERNAL_SCREEN_NUM_MODES)
 	{
 		return KERNAL_DEVICE_BAD_ARGUMENT;
 	}
@@ -102,7 +103,9 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 //////////////////////////////////////////////////////////////////////////
 //
 // No process has the picture: the console's text is back on it, or the
-// board is off if the console isn't on it; and the screen lets it go.
+// board is off if the console isn't on it (either way the driver frees
+// the process's palettes and ends direct colour); and the screen lets it
+// go.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalScreen::EndGraphics(void)
@@ -122,6 +125,7 @@ void CKernalScreen::EndGraphics(void)
 //
 // Palette uiPalette's colours from the running process's SFT palette
 // record: its uiCount reds, then greens, then blues at its uiFirst on.
+// The process must hold the palette.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalScreen::SetColours(uint16 uiPalette, uint32 uiUserAddress)
@@ -130,6 +134,7 @@ uint16 CKernalScreen::SetColours(uint16 uiPalette, uint32 uiUserAddress)
 	uint32		uiColours;
 	uint32		uiAt;
 	uint32		uiDone;
+	uint32		uiHolder;
 	uint16		uiResult;
 
 	if ((uiPalette >= VIDEO_BOARD_NUM_PALETTES) || !KernalCopyFromUser((uint8*)&sPalette, uiUserAddress, sizeof(SSFTPalette)) ||
@@ -137,6 +142,11 @@ uint16 CKernalScreen::SetColours(uint16 uiPalette, uint32 uiUserAddress)
 		((uint32)sPalette.uiFirst + sPalette.uiCount > SFT_PALETTE_COLOURS))
 	{
 		return KERNAL_DEVICE_BAD_ARGUMENT;
+	}
+	mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_GET_PALETTE_HOLDER, uiPalette, &uiHolder);
+	if (uiHolder != muiProcess)
+	{
+		return KERNAL_DEVICE_BAD_HANDLE;
 	}
 	uiColours = uiUserAddress + sizeof(SSFTPalette);
 	uiAt = (uint32)uiPalette * 256 + sPalette.uiFirst;
@@ -371,10 +381,20 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 		return uiResult;
 
 	case KERNAL_SCREEN_CALL_WRITE:
-		return mpcVideo->Write(VIDEO_BOARD_PIXELS, sCall.uiOffset, sCall.uiAddress, sCall.uiLength, &uiDone);
+	case KERNAL_SCREEN_CALL_WRITE_NUMBERS:
+		return mpcVideo->Write((sCall.uiCall == KERNAL_SCREEN_CALL_WRITE) ? VIDEO_BOARD_PIXELS : VIDEO_BOARD_PALETTE_NUMBERS, sCall.uiOffset, sCall.uiAddress, sCall.uiLength, &uiDone);
 
 	case KERNAL_SCREEN_CALL_READ:
-		return mpcVideo->Read(VIDEO_BOARD_PIXELS, sCall.uiOffset, sCall.uiAddress, sCall.uiLength, &uiDone);
+	case KERNAL_SCREEN_CALL_READ_NUMBERS:
+		return mpcVideo->Read((sCall.uiCall == KERNAL_SCREEN_CALL_READ) ? VIDEO_BOARD_PIXELS : VIDEO_BOARD_PALETTE_NUMBERS, sCall.uiOffset, sCall.uiAddress, sCall.uiLength, &uiDone);
+
+	//The palettes and direct colour are the driver's to keep, for the process: its controls follow the calls' order.
+	case KERNAL_SCREEN_CALL_REQUEST_PALETTE:
+	case KERNAL_SCREEN_CALL_RELEASE_PALETTE:
+	case KERNAL_SCREEN_CALL_SET_DIRECT:
+		uiResult = mpcVideo->Control(VIDEO_BOARD_PIXELS, (uint16)(sCall.uiCall + (VIDEO_BOARD_REQUEST_PALETTE - KERNAL_SCREEN_CALL_REQUEST_PALETTE)), (uint8)sCall.uiValue | ((uint16)muiProcess << 8), &sCall.uiResult);
+		KernalCopyToUser(uiAddress + KERNAL_SCREEN_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
+		return uiResult;
 	}
 	return KERNAL_DEVICE_BAD_ARGUMENT;
 }

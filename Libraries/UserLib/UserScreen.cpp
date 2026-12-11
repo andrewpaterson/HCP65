@@ -120,3 +120,44 @@ extern "C" uint16 KernalScreenRead(uint32 uiOffset, void* pvDest, uint32 uiLengt
 	return UserScreenCall(KERNAL_SCREEN_CALL_READ, 0, pvDest, uiOffset, uiLength, NULL);
 }
 
+
+extern "C" uint16 KernalScreenRequestPalette(uint16* puiPalette)
+{
+	uint32	uiPalette;
+	uint16	uiResult;
+
+	uiPalette = 0;
+	uiResult = UserScreenCall(KERNAL_SCREEN_CALL_REQUEST_PALETTE, 0, NULL, 0, 0, &uiPalette);
+	*puiPalette = (uint16)uiPalette;
+	return uiResult;
+}
+
+
+extern "C" uint16 KernalScreenReleasePalette(uint16 uiPalette)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_RELEASE_PALETTE, uiPalette, NULL, 0, 0, NULL);
+}
+
+
+extern "C" uint16 KernalScreenStartDirect(void)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_SET_DIRECT, 1, NULL, 0, 0, NULL);
+}
+
+
+extern "C" uint16 KernalScreenStopDirect(void)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_SET_DIRECT, 0, NULL, 0, 0, NULL);
+}
+
+
+extern "C" uint16 KernalScreenWriteNumbers(uint32 uiOffset, const void* pvSource, uint32 uiLength)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_WRITE_NUMBERS, 0, pvSource, uiOffset, uiLength, NULL);
+}
+
+
+extern "C" uint16 KernalScreenReadNumbers(uint32 uiOffset, void* pvDest, uint32 uiLength)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_READ_NUMBERS, 0, pvDest, uiOffset, uiLength, NULL);
+}

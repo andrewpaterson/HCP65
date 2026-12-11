@@ -757,12 +757,111 @@ uint16 VideoTestScaled(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The palettes, with the picture and palettes 1 and 2 held: only a held
+// palette is given back or changed; the lowest free is given; direct
+// colour leaves the 15 under its ramp to give, and can't start while one
+// of the ramp's is held; a direct pixel is its index and its palette
+// number, beside a palette's pixel; a change of mode keeps the palettes.
+// It leaves 1 and 2 held, direct colour off and no palette set.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 VideoTestPalettes(void)
+{
+	uint32	uiAt;
+	uint16	uiPalette;
+	uint16	uiPixel;
+	uint16	i;
+	uint8	auiRead[4];
+
+	if ((KernalScreenReleasePalette(3) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenReleasePalette(KERNAL_SCREEN_WINDOW_PALETTE) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenReleasePalette(KERNAL_SCREEN_NUM_PALETTES) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenReleasePalette(1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetColours(1, gauiVideoTestColours) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) || (uiPalette != 1))
+	{
+		return 1;
+	}
+
+	//Direct colour: 3 to 15 are left to give.
+	if ((KernalScreenStartDirect() != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenStartDirect() != KERNAL_DEVICE_SUCCESS))
+	{
+		return 2;
+	}
+	for (i = 3; i < KERNAL_SCREEN_DIRECT_PALETTE; i++)
+	{
+		if ((KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) || (uiPalette != i))
+		{
+			return 3;
+		}
+	}
+	if (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_NO_HANDLES)
+	{
+		return 4;
+	}
+
+	//A direct pixel in the last row, and a pixel of palette 2 after it.
+	uiAt = (uint32)(VIDEO_TEST_HEIGHT - 1) * VIDEO_TEST_WIDTH + 600;
+	uiPixel = KERNAL_SCREEN_PIXEL(5, 17, 9);
+	if ((uiPixel != 0x3625) || (KERNAL_SCREEN_RGB(255, 255, 255) != 0x7FFF) || (KERNAL_SCREEN_PIXEL(0, 0, 0) != (KERNAL_SCREEN_DIRECT_PALETTE << 8)) ||
+		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenWrite(uiAt, &uiPixel, 1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenWriteNumbers(uiAt, (uint8*)&uiPixel + 1, 1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPalette(2) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenWrite(uiAt + 1, &uiPixel, 1) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRead(uiAt, &auiRead[0], 2) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenReadNumbers(uiAt, &auiRead[2], 2) != KERNAL_DEVICE_SUCCESS) ||
+		(auiRead[0] != 0x25) || (auiRead[1] != 0x25) || (auiRead[2] != 0x36) || (auiRead[3] != 2) ||
+		(KernalScreenWriteNumbers(VIDEO_BOARD_FRAME_SIZE, auiRead, 1) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenReadNumbers(VIDEO_BOARD_FRAME_SIZE - 1, auiRead, 2) != KERNAL_DEVICE_BAD_ARGUMENT))
+	{
+		return 5;
+	}
+
+	//Off, the next free is the ramp's first, and direct colour can't start while it is held.
+	if ((KernalScreenStopDirect() != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) || (uiPalette != KERNAL_SCREEN_DIRECT_PALETTE) ||
+		(KernalScreenStartDirect() != KERNAL_DEVICE_IN_USE) ||
+		(KernalScreenReleasePalette(KERNAL_SCREEN_DIRECT_PALETTE) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenStartDirect() != KERNAL_DEVICE_SUCCESS))
+	{
+		return 6;
+	}
+
+	//A mode set again keeps the palettes and direct colour.
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_NO_HANDLES) ||
+		(KernalScreenSetColours(1, gauiVideoTestColours) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenStopDirect() != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenStopDirect() != KERNAL_DEVICE_SUCCESS))
+	{
+		return 7;
+	}
+	for (i = 3; i < KERNAL_SCREEN_DIRECT_PALETTE; i++)
+	{
+		if (KernalScreenReleasePalette(i) != KERNAL_DEVICE_SUCCESS)
+		{
+			return 8;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The screen's calls.  The picture is this program's from when it sets a
 // mode until it sets text: the kernal has the Video Board meanwhile, and
 // lets it go after (the console isn't on it).  Blits: an opaque and a
 // transparent image, whole, off each edge of the picture and through a
 // clip rectangle; and what isn't an image.  Then images, and scaled blits
-// (which need a Graphics Board: bGraphics says whether there is one).
+// (which need a Graphics Board: bGraphics says whether there is one); the
+// palettes and direct colour (VideoTestPalettes).  With bGraphics it is
+// left with the picture, in 320 by 240 and holding two palettes, for the
+// kernal to take back when the program ends.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 VideoTestScreen(bool bGraphics)
@@ -791,12 +890,14 @@ uint16 VideoTestScreen(bool bGraphics)
 	uint16			uiHandle;
 	uint16			uiWidth;
 	uint16			uiHeight;
+	uint16			uiFirst;
+	uint16			uiSecond;
 	uint16			y;
 
 	//Nothing but a mode before there is one; then the picture's size, and the board is the kernal's.
 	if ((KernalScreenFlip() != KERNAL_DEVICE_NOT_OPEN) ||
 		(KernalScreenSetText() != KERNAL_DEVICE_NOT_OPEN) ||
-		(KernalScreenSetMode(VIDEO_NUM_MODES) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenSetMode(KERNAL_SCREEN_NUM_MODES) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenGetSize(&uiWidth, &uiHeight) != KERNAL_DEVICE_SUCCESS) || (uiWidth != VIDEO_TEST_WIDTH) || (uiHeight != VIDEO_TEST_HEIGHT) ||
 		(KernalDeviceOpen(VIDEO_BOARD_MANUFACTURER, VIDEO_BOARD_NAME, 0, VIDEO_BOARD_PIXELS, &uiHandle) != KERNAL_DEVICE_IN_USE))
@@ -961,6 +1062,14 @@ uint16 VideoTestScreen(bool bGraphics)
 
 	//A palette's colours, the palette drawn with, and the frames flipped; then the picture is given back.
 	//Palette 2 all SFTColours' but the container's palette's four colours at $A1 (TestHCP65KernalVideo looks).
+	//The window palette is the kernal's and no other is the program's until it asks: the lowest free, 1 then 2.
+	if ((KernalScreenSetColours(KERNAL_SCREEN_WINDOW_PALETTE, gauiVideoTestColours) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenSetColours(1, gauiVideoTestColours) != KERNAL_DEVICE_BAD_HANDLE) ||
+		(KernalScreenRequestPalette(&uiFirst) != KERNAL_DEVICE_SUCCESS) || (uiFirst != 1) ||
+		(KernalScreenRequestPalette(&uiSecond) != KERNAL_DEVICE_SUCCESS) || (uiSecond != 2))
+	{
+		return 18;
+	}
 	if ((KernalScreenSetColours(1, gauiVideoTestColours) != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenSetColours(KERNAL_SCREEN_NUM_PALETTES, gauiVideoTestColours) != KERNAL_DEVICE_BAD_ARGUMENT) ||
 		(KernalScreenSetColours(2, gauiVideoTestColours) != KERNAL_DEVICE_SUCCESS) ||
@@ -976,10 +1085,30 @@ uint16 VideoTestScreen(bool bGraphics)
 	{
 		return 16;
 	}
+	uiResult = VideoTestPalettes();
+	if (uiResult != 0)
+	{
+		return 20 + uiResult;
+	}
 	if ((KernalScreenSetText() != KERNAL_DEVICE_SUCCESS) ||
-		(KernalScreenFlip() != KERNAL_DEVICE_NOT_OPEN))
+		(KernalScreenFlip() != KERNAL_DEVICE_NOT_OPEN) ||
+		(KernalScreenRequestPalette(&uiFirst) != KERNAL_DEVICE_NOT_OPEN))
 	{
 		return 17;
+	}
+
+	//The palettes went back with the picture, and direct colour ended: the first asked for is 1 again.  With bGraphics
+	//the program ends holding two, in 320 by 240, for the kernal to free.
+	if ((KernalScreenSetMode(KERNAL_SCREEN_320_240) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenGetSize(&uiWidth, &uiHeight) != KERNAL_DEVICE_SUCCESS) || (uiWidth != 320) || (uiHeight != 240) ||
+		(KernalScreenRequestPalette(&uiFirst) != KERNAL_DEVICE_SUCCESS) || (uiFirst != 1) ||
+		(KernalScreenRequestPalette(&uiSecond) != KERNAL_DEVICE_SUCCESS) || (uiSecond != 2))
+	{
+		return 19;
+	}
+	if (!bGraphics && (KernalScreenSetText() != KERNAL_DEVICE_SUCCESS))
+	{
+		return 19;
 	}
 	return 0;
 }
