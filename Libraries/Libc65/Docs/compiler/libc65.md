@@ -236,7 +236,9 @@ machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.  The ker
 registers: the sums, and whether they are a date (1980-01-01 if they aren't, or there is no clock), are here, in
 the program, where there is room (`time.cpp`'s [`__TimeKernalGet`] and [`__TimeKernalSet`], which UserLib's
 [`KernalGetTime`] and [`KernalSetTime`] are).  [`time`] and [`localtime`] are weak: the kernel has its own, which
-don't ask it.  [`clock`] is -1.  [`gmtime`], [`localtime`] and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,
+don't ask it.  [`clock`] is the kernel's timer's ticks (256 a second, [`KernalGetTicks`]) in milliseconds, and -1
+where there is no kernel; BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made from the same ticks
+([`__TimeKernalTicks`]), and are 0 with no kernel.  [`gmtime`], [`localtime`] and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,
 64 bits, so dates go on past 2038 (`Kernal/ClockPlan.txt` Q2): [`gmtime`] and [`localtime`] give the
 same fields for every time from year 1 to 9999, 2100 not a leap year, and [`mktime`] gives the time
 back (`#!case TestLibc65TimeGmtime`).  [`gmtime`] makes one 64 bit divide, by the seconds in a day,

@@ -1813,6 +1813,11 @@ KERNAL_NO_INLINE static uint16 KernalCallProgram(uint32 uiAddress)
 		sCall.uiResult = ((uint32)KernalProcessorNumber() << KERNAL_PROGRAM_PROCESSOR_SHIFT) | guiKernalProcess;
 		break;
 
+	//The processor's own timer's ticks.
+	case KERNAL_PROGRAM_CALL_TICKS:
+		sCall.uiResult = KernalTicks();
+		break;
+
 	//The clock is MPU0's: a satellite's program's call is carried there.
 	case KERNAL_PROGRAM_CALL_GET_TIME:
 	case KERNAL_PROGRAM_CALL_SET_TIME:

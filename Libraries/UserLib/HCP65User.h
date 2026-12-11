@@ -154,6 +154,12 @@ extern "C" uint16	KernalSetTime(time_t tTime);
 extern "C" uint16	KernalGetZone(int16* piMinutes);
 extern "C" uint16	KernalSetZone(int16 iMinutes);
 
+//The timer's ticks since the program's processor started, KERNAL_TICKS_PER_SECOND a second (they wrap after 194
+//days): what KernalSleep and the waits count.  Libc65's clock() is these in milliseconds, and BaseLib's
+//GetDebugTickCount and GetDebugMicroseconds are made from them.
+#define KERNAL_TICKS_PER_SECOND		256
+extern "C" uint32	KernalGetTicks(void);
+
 //How the program calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_PROGRAM_CALL_START		0
 #define KERNAL_PROGRAM_CALL_WAIT		1
@@ -166,6 +172,7 @@ extern "C" uint16	KernalSetZone(int16 iMinutes);
 #define KERNAL_PROGRAM_CALL_SET_TIME	8
 #define KERNAL_PROGRAM_CALL_GET_ZONE	9
 #define KERNAL_PROGRAM_CALL_SET_ZONE	10
+#define KERNAL_PROGRAM_CALL_TICKS		11
 
 struct SKernalProgramCall
 {
@@ -174,7 +181,7 @@ struct SKernalProgramCall
 	uint32	uiPath;			//+4   Start: the path (in the program's memory).
 	uint32	uiValue;		//+8   Start: the argument (low word) and flags (high word).  Wait and sleep: the ticks.  Set zone: the zone.
 	uint32	uiAddress;		//+12  Next: where the SKernalProgramInfo goes.  Get and set time: the clock's registers.
-	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.
+	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.  Ticks: the ticks.
 };
 
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall);

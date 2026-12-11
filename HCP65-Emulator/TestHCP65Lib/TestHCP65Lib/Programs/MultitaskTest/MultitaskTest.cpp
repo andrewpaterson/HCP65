@@ -18,6 +18,7 @@
 //while a child counts; the count goes on while it sleeps.
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "HCP65User.h"
 
 
@@ -182,13 +183,18 @@ static int MultiChildren(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The console: a background child's lines are dropped unless it was
-// started to share it; giving the console away; sleeping.
+// started to share it; giving the console away; sleeping, the timer's
+// ticks (as long as the sleep at least) and Libc65's clock, which is
+// them in milliseconds.
 //
 //////////////////////////////////////////////////////////////////////////
 static int MultiConsole(void)
 {
 	uint16	uiProgram;
 	uint16	uiExitCode;
+	uint32	uiTicks;
+	uint32	uiAfter;
+	clock_t	tClock;
 
 	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_HIDDEN, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
@@ -198,7 +204,14 @@ static int MultiConsole(void)
 	MULTI_CHECK(uiExitCode == MULTI_SHARED);
 
 	MULTI_CHECK(KernalGiveConsole(0xF2) == KERNAL_RESULT_NOT_FOUND);
-	MULTI_CHECK(KernalSleep(3) == KERNAL_RESULT_SUCCESS);
+	uiTicks = KernalGetTicks();
+	MULTI_CHECK(uiTicks != 0);
+	MULTI_CHECK(KernalSleep(8) == KERNAL_RESULT_SUCCESS);
+	uiAfter = KernalGetTicks();
+	MULTI_CHECK((uiAfter - uiTicks >= 8) && (uiAfter - uiTicks < 100));
+	tClock = clock();
+	MULTI_CHECK(tClock >= (clock_t)(((uint64)uiAfter * CLOCKS_PER_SEC) / KERNAL_TICKS_PER_SECOND));
+	MULTI_CHECK(tClock < (clock_t)(((uint64)(uiAfter + 100) * CLOCKS_PER_SEC) / KERNAL_TICKS_PER_SECOND));
 	return 0;
 }
 

@@ -7,6 +7,8 @@
 
 struct tm	gsTime;
 
+#define TIME_TICKS_PER_SECOND		256		//The kernal's timer's (HCP65User.h's KERNAL_TICKS_PER_SECOND).
+
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 //A program under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdlib.cpp reads it) asks it
 //with a program call (COP 18), HCP65User.h's SKernalProgramCall, KERNAL_PROGRAM_CALL_* and KERNAL_RESULT_* (Libc65
@@ -17,6 +19,7 @@ struct tm	gsTime;
 #define TIME_CALL_GET_TIME			7
 #define TIME_CALL_SET_TIME			8
 #define TIME_CALL_GET_ZONE			9
+#define TIME_CALL_TICKS				11
 #define TIME_RESULT_NO_CLOCK		19
 #define TIME_RESULT_BAD_TIME		20
 #define TIME_NO_KERNAL				0xFFFF		//TimeKernalCall: not under the kernal.
@@ -91,8 +94,33 @@ __attribute__((weak)) time_t time(time_t* ptTime) noexcept
 }
 
 
+//The kernal's timer's ticks, TIME_TICKS_PER_SECOND a second, since the program's processor started; 0 where there is
+//no kernal (BaseLib's Timer_65C64.cpp and UserLib's KernalGetTicks are this).
+extern "C" unsigned long __TimeKernalTicks(void) noexcept
+{
+#if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
+	STimeProgramCall	sCall;
+
+	if (TimeKernalCall(TIME_CALL_TICKS, &sCall, NULL) == 0)
+	{
+		return sCall.uiResult;
+	}
+#endif
+	return 0;
+}
+
+
+//Milliseconds of the kernal's timer (it wraps, as the standard lets it); -1 where there is no kernal.
 clock_t clock(void) noexcept
 {
+#if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
+	STimeProgramCall	sCall;
+
+	if (TimeKernalCall(TIME_CALL_TICKS, &sCall, NULL) == 0)
+	{
+		return (clock_t)(((unsigned long long)sCall.uiResult * CLOCKS_PER_SEC) / TIME_TICKS_PER_SECOND);
+	}
+#endif
 	return (clock_t)-1;
 }
 

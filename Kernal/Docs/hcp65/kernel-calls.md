@@ -118,6 +118,7 @@ A program is an executable on the SD card, made by the linker
 | [`KernalSleep`]`(ticks)` | Sleeps for `ticks` of the timer (256 a second) while other programs run. |
 | [`KernalGiveConsole`]`(program)` | Gives the console to another program, on any processor; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
+| [`KernalGetTicks()`] | The timer's ticks (256 a second, [`KERNAL_TICKS_PER_SECOND`]) since the program's processor started. |
 | [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`; the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |

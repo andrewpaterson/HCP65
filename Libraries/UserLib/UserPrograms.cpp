@@ -2,7 +2,8 @@
 #include "HCP65User.h"
 
 
-//Libc65's time.cpp: the clock's registers, through the program call, as times.
+//Libc65's time.cpp: the clock's registers, through the program call, as times; and the timer's ticks.
+extern "C" unsigned long	__TimeKernalTicks(void) noexcept;
 extern "C" uint16	__TimeKernalGet(time_t* ptTime) noexcept;
 extern "C" uint16	__TimeKernalSet(time_t tTime) noexcept;
 
@@ -150,6 +151,16 @@ extern "C" uint16 KernalGetTime(time_t* ptTime)
 extern "C" uint16 KernalSetTime(time_t tTime)
 {
 	return __TimeKernalSet(tTime);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint32 KernalGetTicks(void)
+{
+	return __TimeKernalTicks();
 }
 
 
