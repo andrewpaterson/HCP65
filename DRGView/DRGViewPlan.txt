@@ -1,5 +1,5 @@
 Status: in progress 2026-12-11 — Part H (CImageCopier copies rows) and D-3 (the font's 8-bit picture) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; D-3 (the font's 8-bit picture) is built
+Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; Part I (the font's load: the parser's stack, the inflater's reads, the PNG's data, stack pointers) is planned
 Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -278,6 +278,76 @@ Built 2026-12-11 (CommonLibraries: the tests' commit, then the copier's).
   for each pixel); the other row blitters multiply a pixel's x by its stride in size, 16 bits on the W65C816, which
   wraps past 65,535 bytes into a row (the new one widens first); TestFont's blit timing (under 10 ms) fails under
   valgrind, before and after.
+
+
+Part I: the font's load, after D-3
+----------------------------------
+
+Planned 2026-12-11 with the user ("Plan all 3 including measurements to see if they help"); nothing built.  The font
+of D-3 loads in 632M cycles (25 s at 25MHz).  By the profile's call tree, of the same run (the causes overlap a
+little):
+  the text parser's position stack                 149M   a realloc at every push and pop
+  the rest of parsing the font's and cels' text     92M
+  stack pointers removed (the object system)         96M   3,536 in FontReader, about 2,900 in CelsReader
+  the inflater's reads, a byte a call                57M   33,478 from the Huffman decoder, 9,206 from the bit reader
+  the rest of inflating and unfiltering             107M   the zlib checksum 13M and the rows' unfilter 12M of it
+  making 586 cels                                    37M
+  the PNG's data gathered a byte at a time           24M   42,853 Adds
+  four channels from one                             20M
+
+How each step is measured, and kept or not:
+  - On the W65C816: the font's load (TestGooberWindowFont less TestWindowBase, the scratch runner of Part D's
+    measurements, Release x64 host, the fast simulator), the same sources but the step, cycles by the profile with
+    the step's own branch of the call tree before and after.
+  - On the PC, Release x64, the same sources but the step: callgrind's instructions for the suite that uses the
+    code most (named in each step), the clock beside them.
+  - A step is kept if the W65C816's load falls by a tenth or more of what the table gives it and no suite's
+    instructions rise; else it is taken out and the plan says what was found.  Each is its own commit, its tests
+    with it.
+
+I1  The text parser's position stack (BaseLib, CTextParser::masPositions).  A small array's chunk is 1, 2, then 4,
+    and an array gives memory back when it shrinks past a chunk: the stack sits at two and three positions, on a
+    boundary, so each of about 17,000 pushes and pops is a realloc.  The stack is made with a chunk of 16.
+    Expected: about 125M of the 149M.  PC: TestBaseLib's instructions (its parser tests), and TestCppCompilerLib's
+    if the compiler's text goes through CTextParser (looked up first).  Tests: the parser's own are enough for what
+    it reads; one that parses nested text deeper than 16 positions, so the stack still grows.
+    Not in it: making every array slower to give memory back (no shrink until two chunks are free), which would
+    catch the others like it but changes every array's memory: its own question for the user, after I1's number.
+
+I2  The inflater reads from memory (StandardLib, CBitReader, CHuffmanDecoder, CInflater).  CBitReader::ReadBits
+    and FillByte fetch each byte with CFileBasic::ReadInt8, which goes through CMemoryFile::Read (two 32-bit
+    multiplies a call on the W65C816).  The reader keeps a buffer it fills from the file a block at a time (my
+    choice: 256 bytes), and takes bytes from it; at the end of the compressed data what it read ahead and didn't use
+    is given back (the file's position set to the byte after the last one used), because the zlib trailer and
+    whatever follows are read from the file after it.  Expected: most of the 57M.  PC: TestStandardLib's
+    instructions (the inflater's tests) and TestSupportLib's (every PNG read).  Tests: the inflater's and the PNG
+    reader's pass unchanged; new ones for a stream that ends mid-buffer with data after it, a stream shorter than
+    one buffer, and one cut short (the error is still reported).
+
+I3  The PNG's data added in blocks (BaseLib, CArrayTemplatePrimitiveBase::Add(M*, Count)).  It adds one element a
+    turn, 42,853 Adds for this picture's IDAT chunks; it grows the array once and copies the block.  PNGReadChunks
+    is unchanged.  Expected: most of the 24M.  PC: TestBaseLib's and TestSupportLib's instructions.  Tests: a block
+    added to an empty array, to one with elements, of no elements, and across a chunk boundary; a large array.
+    Looked up first: who else calls it, since they all change.
+
+I4  Stack pointers in the font's and cels' readers (SupportLib, ImageCelsReader.cpp and FontReader.cpp).  Each Ptr
+    made on the stack and dropped costs about 27,000 cycles on the W65C816 here (96M for about 3,500), most of it
+    the object system working out whether what it pointed to is still held.  The readers make them freely:
+    GetImageCelsCel and GetFontGlyph take the image and the cels array as Ptrs by value, a copy of each a call, a
+    Ptr for each cel, and each Get of the array returns one.
+    I4a  First, count them: which lines make the 6,400, from the profile's call sites.  No code changes.
+    I4b  Then the readers take what they don't keep by reference (Ptr<CImage>&) and read through the array without
+         a Ptr a cel where the code allows.  Expected: unknown until I4a; the plan is updated with its count.
+    Not in it: the object system itself (CObjects::FromRemoved, CDistCalculator).  If I4a shows the cost is there
+    whatever the readers do (one Ptr a cel is 586 by itself), that is put to the user with what was found, and
+    nothing in StandardLib is changed without being asked.
+    PC: TestSupportLib's instructions.  Tests: the font's and cels' tests pass unchanged; the object system's
+    consistency check (ValidateObjectsConsistency) after a font is read.
+
+Order: I1, I3, I2, I4a, I4b; each measured before the next is started, on top of the ones kept.  After them the load
+is expected to be about 400M cycles (16 s) if I1 to I3 give what the table says, before whatever I4 finds.
+Not planned: the PNG's inflating itself (the Huffman decode's own 30M and InflateCodes' 22M), the zlib checksum,
+the parser's other 92M, the 586 cels' objects.
 
 
 Order
