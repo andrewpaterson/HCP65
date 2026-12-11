@@ -1,5 +1,6 @@
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
+#include "HCP65Lib/HCP65PS2Mouse.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Machine.h"
 
@@ -264,6 +265,190 @@ void TestHCP65PS2Keyboard(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a mouse in pcPort sends in the uiTicks after now, into puiDest:
+// the port caught up every half millisecond, as a running machine's is,
+// since the mouse looks at what it has to send as the port is caught up.
+//
+//////////////////////////////////////////////////////////////////////////
+static size TestHCP65PS2After(CHCP65PS2Port* pcPort, uint64 uiTicks, uint8* puiDest, size uiMax)
+{
+	uint64	uiEnd;
+	size	uiCount;
+
+	uiCount = 0;
+	uiEnd = pcPort->GetTick() + uiTicks;
+	while (pcPort->GetTick() < uiEnd)
+	{
+		pcPort->CatchUp(pcPort->GetTick() + 500);
+		uiCount += TestHCP65PS2Drain(pcPort, puiDest + uiCount, uiMax - uiCount);
+	}
+	return uiCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mouse in a port: AA 00 when it is plugged in, and nothing of what it
+// is moved until it is enabled; then packets of its buttons and how far
+// it moved, up the desk positive, no further than 255 in one and no more
+// often than its sample rate; its wheel once the computer has asked for
+// it; its answers to the computer's commands.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65PS2Mouse(void)
+{
+	CHCP65PS2Port	cPort;
+	CHCP65PS2Mouse	cMouse;
+	uint8			auiBytes[16];
+	uint64			uiPackets;
+	size			uiCount;
+
+	cPort.Init();
+	cPort.SetHeld(false);
+	cMouse.Init();
+	cMouse.Attach(&cPort);
+	AssertInt(2, (int)TestHCP65PS2Drain(&cPort, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_BAT_OK, auiBytes[0]);
+	AssertInt(HCP65_PS2_MOUSE_ID, auiBytes[1]);
+
+	//Not enabled: nothing, and what it moved is kept.
+	cMouse.Move(5, 3);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertFalse(cMouse.IsEnabled());
+
+	//Reset (the send's own packet is first), identify and enable.
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_RESET));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(4, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
+	AssertInt(HCP65_PS2_MOUSE_BAT_OK, auiBytes[2]);
+	AssertInt(HCP65_PS2_MOUSE_ID, auiBytes[3]);
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_IDENTIFY));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
+	AssertInt(HCP65_PS2_MOUSE_ID, auiBytes[2]);
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_ENABLE));
+	uiCount = TestHCP65PS2After(&cPort, 20000, auiBytes, 16);
+	AssertTrue(cMouse.IsEnabled());
+
+	//The packet of what it moved while it wasn't enabled follows the answer: 5 across, 3 down the screen.
+	AssertInt(5, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS | HCP65_PS2_MOUSE_Y_SIGN, auiBytes[2]);
+	AssertInt(5, auiBytes[3]);
+	AssertInt(0xFD, auiBytes[4]);
+	AssertLong(1, (int64)cMouse.NumPackets());
+
+	//Nothing changed, nothing sent.  A button, then left and up with it held.
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	cMouse.Button(HCP65_PS2_MOUSE_LEFT, true);
+	AssertInt(3, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS | HCP65_PS2_MOUSE_LEFT, auiBytes[0]);
+	AssertInt(0, auiBytes[1]);
+	AssertInt(0, auiBytes[2]);
+	cMouse.Move(-2, -1);
+	cMouse.Button(HCP65_PS2_MOUSE_RIGHT | HCP65_PS2_MOUSE_MIDDLE, true);
+	AssertInt(3, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS | HCP65_PS2_MOUSE_LEFT | HCP65_PS2_MOUSE_RIGHT | HCP65_PS2_MOUSE_MIDDLE | HCP65_PS2_MOUSE_X_SIGN, auiBytes[0]);
+	AssertInt(0xFE, auiBytes[1]);
+	AssertInt(1, auiBytes[2]);
+	cMouse.Button(HCP65_PS2_MOUSE_LEFT | HCP65_PS2_MOUSE_RIGHT | HCP65_PS2_MOUSE_MIDDLE, false);
+	AssertInt(3, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS, auiBytes[0]);
+
+	//Further than a packet says: 255 in the first and the rest in the next ones.
+	cMouse.Move(300, -600);
+	AssertInt(9, (int)TestHCP65PS2After(&cPort, 60000, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS, auiBytes[0]);
+	AssertInt(255, auiBytes[1]);
+	AssertInt(255, auiBytes[2]);
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS, auiBytes[3]);
+	AssertInt(45, auiBytes[4]);
+	AssertInt(255, auiBytes[5]);
+	AssertInt(0, auiBytes[7]);
+	AssertInt(90, auiBytes[8]);
+
+	//No more often than the sample rate, 100 a second: five packets' worth takes over 40ms.
+	uiPackets = cMouse.NumPackets();
+	cMouse.Move(5 * 255, 0);
+	uiCount = TestHCP65PS2After(&cPort, 25000, auiBytes, 16);
+	AssertTrue(uiCount >= 3);
+	AssertTrue(cMouse.NumPackets() - uiPackets <= 3);
+	TestHCP65PS2After(&cPort, 100000, auiBytes, 16);
+	AssertLong(5, (int64)(cMouse.NumPackets() - uiPackets));
+
+	//The wheel's turns are dropped until the computer sets the sample rate to 200, 100 and 80: then its ID is 3 and
+	//its packets are four bytes.
+	cMouse.Wheel(2);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertFalse(cMouse.HasWheel());
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_SAMPLE_RATE));
+	AssertTrue(TestHCP65PS2Send(&cPort, 200));
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_SAMPLE_RATE));
+	AssertTrue(TestHCP65PS2Send(&cPort, 100));
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_SAMPLE_RATE));
+	AssertTrue(TestHCP65PS2Send(&cPort, 80));
+	TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertTrue(cMouse.HasWheel());
+	AssertInt(80, cMouse.GetSampleRate());
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_IDENTIFY));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ID_WHEEL, auiBytes[2]);
+	cMouse.Wheel(-9);
+	cMouse.Move(1, 0);
+	AssertInt(8, (int)TestHCP65PS2After(&cPort, 60000, auiBytes, 16));
+	AssertInt(HCP65_PS2_MOUSE_ALWAYS, auiBytes[0]);
+	AssertInt(1, auiBytes[1]);
+	AssertInt(0, auiBytes[2]);
+	AssertInt(0xF9, auiBytes[3]);
+	AssertInt(0, auiBytes[5]);
+	AssertInt(0xFE, auiBytes[7]);
+
+	//A sample rate it hasn't is refused; status; disabled, it sends nothing, but answers a read with a packet.
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_SAMPLE_RATE));
+	AssertTrue(TestHCP65PS2Send(&cPort, 5));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(HCP65_PS2_MOUSE_RESEND_ANSWER, auiBytes[uiCount - 1]);
+	AssertInt(80, cMouse.GetSampleRate());
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_DISABLE));
+	TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	cMouse.Move(7, 0);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 20000, auiBytes, 16));
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_STATUS));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(5, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
+	AssertInt(0, auiBytes[2]);
+	AssertInt(HCP65_PS2_MOUSE_DEFAULT_RESOLUTION, auiBytes[3]);
+	AssertInt(80, auiBytes[4]);
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_READ));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(6, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_ACK, auiBytes[1]);
+	AssertInt(7, auiBytes[3]);
+
+	//A command it hasn't; and a reset takes the wheel away.
+	AssertTrue(TestHCP65PS2Send(&cPort, 0xE1));
+	uiCount = TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertInt(2, (int)uiCount);
+	AssertInt(HCP65_PS2_MOUSE_RESEND_ANSWER, auiBytes[1]);
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_RESET));
+	TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertFalse(cMouse.HasWheel());
+	AssertFalse(cMouse.IsEnabled());
+	AssertInt(HCP65_PS2_MOUSE_DEFAULT_RATE, cMouse.GetSampleRate());
+	AssertLong(0, (int64)cPort.NumErrors());
+
+	cMouse.Kill();
+	AssertTrue(cPort.GetDevice() == NULL);
+	cPort.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board decodes A0-A4 (A3 and A4 low), repeating every 32 bytes.
 // Flags, State and Direct, its interrupt from a port's packet, and its
 // GPIO pulling a line low while the board is enabled.
@@ -395,6 +580,7 @@ void TestHCP65PS2(void)
 
 	TestHCP65PS2Port();
 	TestHCP65PS2Keyboard();
+	TestHCP65PS2Mouse();
 	TestHCP65PS2Board();
 	TestHCP65PS2Interrupt();
 
