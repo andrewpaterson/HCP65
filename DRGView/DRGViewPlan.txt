@@ -1,5 +1,5 @@
-Status: in progress 2026-12-11 — Part H (CImageCopier copies rows) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; D-3 (the font's 8-bit picture) is decided and can be built
+Status: in progress 2026-12-11 — Part H (CImageCopier copies rows) and D-3 (the font's 8-bit picture) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; D-3 (the font's 8-bit picture) is built
 Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -156,15 +156,15 @@ D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: can
     palette for controls and text, direct colour for pictures and the 3D view.  How much of the image code that
     touches is not surveyed.
 D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on the machine, not a file of its own
-    kind).  The font a TrueType face is written out as on the PC (FontWriter) has an RGBA picture, the glyphs'
-    colour in every pixel; the PC's own programs read the TrueType faces and have no picture.  After Part H its load
-    is 956M cycles (38 s), about 330M of it the PNG.  To design before building:
-    - the writer saves the opacity alone, as an 8-bit grey PNG; the reader takes a one channel picture as the opacity;
-    - the colour, which the picture no longer has, is given when the font is read (my choice: white unless said);
-    - whether the font in memory stays opacity and three colours (588KB for 512 by 287, what the blitters draw
-      today) or becomes the one channel (147KB, and text drawn by a blitter that takes its colour from the font):
-      the first is the small change; the second is asked of the user if the memory matters.
-    Measured as it is built: the load, before and after, on the W65C816.
+    kind).  Built 2026-12-11 in SupportLib: FontOpacityImageWriter writes a font's opacity as a grey PNG, and
+    FontReader makes the font's image from a grey one in a colour (white unless given; every pixel the colour).  The
+    font in memory is still opacity and three colours (588KB for 512 by 287), the user's choice of the small change;
+    one channel in memory (147KB, text drawn by a blitter that takes its colour from the font) is not built.
+    Measured on the W65C816, the same code but the picture: the load 956M to 632M cycles (38 s to 25 s at 25MHz),
+    the file 75,770 to 42,970 bytes; of the 632M the PNG is about 97M and making the four channels 20M.  The rest is
+    the allocator, arrays and the text of the font and cels files (44,587 and 53,241 bytes of it): what to look at
+    next if 25 s is still too long.  TestWindowLib's own font (Input/TrueTypeFont) is unchanged; DRGView's is made
+    with FontOpacityImageWriter when Part G needs it.
 D-4 The 3D view's component: the renderer's frame in a canvas, copied to the window (the two planes of A6).
 D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
 
