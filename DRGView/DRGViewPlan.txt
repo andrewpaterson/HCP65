@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6 and D-1 (WinHCP65Lib: a window on the machine, tested) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part D: profile the first show and a key's repaint (D-5), which decide D-2 (Q7) and the start (Q8), then D-4
-Waiting on the user: Q6 (the keyboard under the console), Q7 (D-2 after the measurements), Q8 (the start's three minutes)
+Next: Part D: survey WindowLib's and SupportLib's drawers for canvases of a byte a pixel (D-2, nothing built), then D-2 and D-4 on the user's go; the console lending the keyboard (Q6) on the user's go
+Waiting on the user: Q8 (the start's three minutes); the go to build D-2, D-4 and Q6's kernal change
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -267,6 +267,12 @@ D-1 WinHCP65Lib (HCP65/Libraries): CNativeWindowFactory, CNativeWindow, CNativeC
 D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: canvases of a byte a pixel in the window
     palette for controls and text, direct colour for pictures and the 3D view.  How much of the image code that
     touches is not surveyed.
+    Ruled (the user, 2026-12-11): the HCP65's canvases are palettised, a byte a pixel, an index of the window
+    palette.  No palette number is kept: a window's components are always of the window palette, and the Video
+    Board writes the Palette Byte beside every pixel written to window A while Palette Write is set, so a blit of
+    the canvas with palette 0 set writes the numbers itself.  The program converts nothing and keeps no copy of the
+    screen's planes.  Not decided: what a component's picture of other colours and text on a pair with no ramp are
+    drawn as.  Not built: the survey first.
 D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on the machine, not a file of its own
     kind).  Built 2026-12-11 in SupportLib: FontOpacityImageWriter writes a font's opacity as a grey PNG, and
     FontReader makes the font's image from a grey one in a colour (white unless given; every pixel the colour).  The
@@ -278,6 +284,23 @@ D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on th
     next if 25 s is still too long.  TestWindowLib's own font (Input/TrueTypeFont) is unchanged; DRGView's is made
     with FontOpacityImageWriter when Part G needs it.
 D-4 The 3D view's component: the renderer's frame in a canvas, copied to the window (the two planes of A6).
+    Ruled (the user, 2026-12-11), over D-2's canvases: the renderer's frame, of its own palettes or direct, is
+    blitted to the view's rectangle with both its planes; the window's canvas is then blitted over that rectangle
+    with transparency on, so a component over the view (a menu) is drawn and takes palette 0, and where the canvas
+    holds the transparent index the renderer's pixel stays, index and number.  Transparency is on only inside the
+    view's rectangle (option B): outside it the canvas is blitted opaque, every index drawn, and a window with no
+    view is never blitted transparent.  A transparent blit costs what an opaque one does (the user).  The
+    transparent index is 0, which the kernal's KERNAL_IMAGE_TRANSPARENT writes; the boards latch any byte
+    (register $02 of the Blitter Board and the Graphics Board), which the kernal doesn't pass through.
+    Checked 2026-12-11, a transparent byte writes no palette number.  The emulator: the copy makes no bus write
+    for it, so the Video Board stamps nothing (TestHCP65BlitterTransparentPalette).  The schematics: Graphics
+    Signals' ~Write is ~Counting OR CLK3 OR Transparent (IC4), and ~Main WD and ~Main Write come from it, so no
+    write strobe leaves the board; the Video Board's four frame chips all take their write enable from ~Main WD,
+    so neither plane is written.  Faults already listed that touch this path, none new: Transparency Enable is
+    the wrong way up (Blitter Board 6, Graphics Board 8), the transparency board's holding latch may close at the
+    start of a read (Graphics Board 14), and Video Data Select 1: while Palette Write is set the palette numbers'
+    chip is selected for every main bus write, not only window A's, so a write anywhere else in the machine also
+    writes the Palette Byte there until that gate is fixed.
 D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
     First numbers, 2026-12-11, wintest.exe's label and text field on the emulated machine (TestHCP65Lib Release
     x64; cycles, and seconds at 25MHz): the boot and the program's load 241M (9.7 s), the font 648M (25.9 s), the
@@ -285,6 +308,10 @@ D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, 
     (51.6 s), the keyboard and mouse made from them 640M (25.6 s), the window first shown 76M (3.0 s), a typed
     character drawn 60M (2.4 s).  Nearly three minutes to start and over two seconds a key: Q8.  What is inside
     each isn't measured yet (the emulator's profiler, TestHCP65KernalProfile's, is the tool).
+    Profiled 2026-12-11 (TEST_HCP65_WINDOW_PROFILE, the same build; the whole run 4,259M cycles): CWindow::Show
+    with its repaints 158M, of which three paints 140M and the conversion to the screen's pixels 40M for 230,496
+    pixels (about 173 cycles each, a quarter of the show); the theme's eye image alone 351M.  The rest of the
+    start isn't broken down yet.
 D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount and GetDebugMicroseconds are 0 on
     the 65s (Timer_65C64.cpp, compiled for both processors), so on the machine a changed window is never due a
     frame (CWindow::IsFrameDue) and the caret, tool tips, key repeat and drags never move; TestWindowLib65 found it
@@ -562,13 +589,15 @@ Q6  The keyboard under the console (D-1).  The kernal's console takes the PS2 Bo
     is the UART's, as in the tests.  Either the console lends the keyboard to the program that has the picture and
     takes it back with the picture (kernal bytes, and the kernal is nearly full), or the back end reads the
     console's characters when it can't have the port (no key let go, so no held keys or chords beyond what a
-    terminal sends).  Open.
+    terminal sends).
+    Answered (the user, 2026-12-11): the console lends it.  Not built: a kernal change, its room measured first.
 
 Q7  D-2 after D-1.  D-1 is built over WindowLib's own canvases, converted at present, so D-2 (canvases of a byte a
     pixel, WindowLib and SupportLib drawing palette entries) is now only a speed and memory question: it saves the
     conversion and two or three bytes a pixel, and costs a second form of every drawer of text, cels and blends.
     D-5's measurements of a real window say whether it is needed.  The window palette's text edge ramps (A8, Q3) are
-    used only if it is.  Open.
+    used only if it is.
+    Answered (the user, 2026-12-11): the canvases are palettised, a byte a pixel (D-2's ruling, and D-4's).
 
 Q8  A WindowLib program's start and its speed (D-5's first numbers).  Of the 173 s to a first window, 56 s is the
     theme's images drawn, 52 s the devices' descriptions read from XML and 26 s the devices made from them, 26 s

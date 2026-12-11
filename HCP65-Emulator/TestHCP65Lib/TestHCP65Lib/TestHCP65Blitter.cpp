@@ -1,5 +1,6 @@
 #include <string.h>
 #include "HCP65Lib/HCP65Blitter.h"
+#include "HCP65Lib/HCP65Video.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Machine.h"
 #include "TestHCP65Blitter.h"
@@ -260,6 +261,99 @@ void TestHCP65BlitterBoard(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A transparent copy into the Video Board's window A while its Palette
+// Write is set: a byte that is written takes the Palette Byte as its
+// palette number, and one that is the transparent colour makes no write,
+// so the pixel under it keeps its index and its palette number (what a
+// window blitted over a picture of other palettes needs, DRGViewPlan D-4).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65BlitterTransparentPalette(void)
+{
+	CHCP65				cHCP65;
+	CHCP65MemoryBoard	cMemory;
+	CHCP65BlitterBoard	cBlitter;
+	CHCP65VideoBoard	cVideo;
+	uint8*				puiSource;
+	uint8*				puiIndices;
+	uint8*				puiNumbers;
+	int					i;
+	bool				bSame;
+
+	static const uint8 auiKernal[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0x80, 0xFE };				//8002 bra $8002
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	TestHCP65AddMemory(&cHCP65, &cMemory);
+	cBlitter.Init();
+	AssertTrue(cHCP65.SetDevice(3, &cBlitter));
+	cVideo.Init();
+	AssertTrue(cHCP65.SetDevice(16, &cVideo));
+	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
+	cHCP65.Reset();
+	cHCP65.Run(100);
+	cBlitter.SetHeldInReset(false);
+	cVideo.SetHeldInReset(false);
+
+	//Socket Z (16) in window 1: window A is $400000 and window B $600000.  The picture under the copy is of palette
+	//$23, each pixel's index $E0 + i.
+	cHCP65.Write(0x108001, 0x40);
+	puiIndices = cVideo.GetChip(0, 0);
+	puiNumbers = cVideo.GetChip(0, 1);
+	for (i = 0; i < 8; i++)
+	{
+		puiIndices[0x100 + i] = (uint8)(0xE0 + i);
+		puiNumbers[0x100 + i] = 0x23;
+	}
+	puiSource = TestHCP65Main(&cHCP65, 0x240000);
+	for (i = 0; i < 8; i++)
+	{
+		puiSource[i] = (uint8)((i & 1) ? 0x77 : (0x10 + i));
+	}
+
+	cVideo.Write(0x400 + HCP65_VIDEO_PALETTE_BYTE, 5);
+	cVideo.Write(0x400 + HCP65_VIDEO_FLAGS, HCP65_VIDEO_FLAG_ENABLE | HCP65_VIDEO_FLAG_PALETTE_WRITE);
+	cBlitter.Write(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_TRANSPARENT_COLOUR, 0x77);
+	cBlitter.Write(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_FLAGS, HCP65_BLITTER_FLAG_ENABLE | HCP65_BLITTER_FLAG_TRANSPARENCY);
+	TestHCP65BlitterAddress(&cBlitter, HCP65_BLITTER_SOURCE_LOW, 0x240000);
+	TestHCP65BlitterAddress(&cBlitter, HCP65_BLITTER_DEST_LOW, 0x400100);
+	TestHCP65BlitterCount(&cBlitter, 0, 8);
+	cBlitter.Write(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_START, 0);
+	cHCP65.Run(100);
+	AssertFalse(cBlitter.IsCopying());
+	AssertInt(0x400108, cBlitter.GetDest());
+	bSame = true;
+	for (i = 0; i < 8; i++)
+	{
+		bSame &= puiIndices[0x100 + i] == ((i & 1) ? (0xE0 + i) : (0x10 + i));
+		bSame &= puiNumbers[0x100 + i] == ((i & 1) ? 0x23 : 5);
+	}
+	AssertTrue(bSame);
+
+	//Without transparency every byte is written and takes the Palette Byte.
+	cBlitter.Write(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_FLAGS, HCP65_BLITTER_FLAG_ENABLE);
+	TestHCP65BlitterAddress(&cBlitter, HCP65_BLITTER_SOURCE_LOW, 0x240000);
+	TestHCP65BlitterAddress(&cBlitter, HCP65_BLITTER_DEST_LOW, 0x400100);
+	cBlitter.Write(HCP65_BLITTER_REGISTERS + HCP65_BLITTER_START, 0);
+	cHCP65.Run(100);
+	bSame = true;
+	for (i = 0; i < 8; i++)
+	{
+		bSame &= puiIndices[0x100 + i] == puiSource[i];
+		bSame &= puiNumbers[0x100 + i] == 5;
+	}
+	AssertTrue(bSame);
+
+	cHCP65.Kill();
+	cVideo.Kill();
+	cBlitter.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65Blitter(void)
@@ -267,6 +361,7 @@ void TestHCP65Blitter(void)
 	BeginTests();
 
 	TestHCP65BlitterBoard();
+	TestHCP65BlitterTransparentPalette();
 
 	TestStatistics();
 }
