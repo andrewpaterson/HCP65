@@ -1,8 +1,7 @@
 Status: in progress 2026-12-11 — Parts A to C built (the linker's seldom code; the kernal loads OS3.SYS, the tools
-write it, the debugger places it; the rare file and system calls moved, measured), QA1 (b), QB1 (a), QB2 (a),
-QC1 (a)
-Next: C3 (the compiler's noinline from every declaration), then F1 and F2 (file dates, closing ClockPlan.txt), each
-on the user's go
+write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from any
+declaration), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
+Next: F1 and F2 (file dates, closing ClockPlan.txt), then D, E, F3 and F4: the user's go given 2026-12-11
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -140,6 +139,12 @@ C3 (QC1 (a), added 2026-12-11) The C++ compiler (CommonLibraries' CppCompilerLib
    TestCppCompilerLib or TestCppCompiler65Lib (noinline written only on the definition, and only on a declaration
    after the first: neither call is inlined) given its home on the compiler's pages.  The kernal's headers keep their
    noinline.
+   Built 2026-12-11: CCPPFunction's mbNoInline and mbWeak, set from every declaration the declarer reads
+   (CCPPFunctionDeclarer::ReadAttributes), asked through IsNoInline and IsWeak.  weak had the fault too (a later
+   declaration's was lost; the definition's was already read).  used is read only for variables, from their
+   definition.  TestCppCompiler65Lib's TestCPPExtensionsAttributesAnyDeclaration fails all six of its checks with the
+   compiler before (both calls inlined, the label not weak, on both processors) and passes after; written up in
+   extensions.md.
 
 Built 2026-12-11:
 - C1 Two more seldom entries: KernalSeldomFileCall (KernalFiles.cpp: rename, removing a directory, touch and find,

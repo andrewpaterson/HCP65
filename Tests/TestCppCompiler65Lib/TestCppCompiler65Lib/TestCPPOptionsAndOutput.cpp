@@ -836,6 +836,56 @@ void TestCPPExtensionsAttributes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// noinline and weak said by any declaration, as GCC and Clang take them:
+// written only on the definition (Defined), or only on a declaration
+// after the first (Later), the function is called, not inlined, and weak.
+// One that says neither (Plain) is inlined, so the calls aren't kept for
+// another reason (the HCP65's kernal says noinline in its headers:
+// Kernal/SeldomCodePlan.txt C3).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPExtensionsAttributesAnyDeclaration(void)
+{
+	static const char*	szSource =
+		"int Defined(int a);\n"
+		"__attribute__((noinline)) int Defined(int a) { return a * 3 + 1; }\n"
+		"int Later(int a);\n"
+		"int Later(int a) __attribute__((noinline));\n"
+		"int Later(int a) { return a * 5 + 2; }\n"
+		"int Plain(int a) { return a * 7 + 3; }\n"
+		"int Caller(int a) { return Defined(a) + Later(a) + Plain(a); }\n"
+		"int Weak(void);\n"
+		"int Weak(void) __attribute__((weak));\n"
+		"int Weak(void) { return 1; }\n";
+	static CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	CCPPCompileOptions	cOptions;
+	CChars				szAssembly;
+	CChars				szErrors;
+	CChars				szFunction;
+	size				i;
+
+	cOptions = *GetDefaultCPPCompileOptions();
+	for (i = 0; i < 2; i++)
+	{
+		szAssembly.Init();
+		szErrors.Init();
+		AssertTrue(TestCPPOutputGenerate(apcTargets[i], &cOptions, szSource, &szAssembly, &szErrors));
+		AssertString("", szErrors.Text());
+		TestCPPOutputFunction(&szFunction, szAssembly.Text(), "_Caller__Fi");
+		AssertFalse(szFunction.Empty());
+		AssertTrue(szFunction.Contains("_Defined__Fi"));
+		AssertTrue(szFunction.Contains("_Later__Fi"));
+		AssertFalse(szFunction.Contains("_Plain__Fi"));
+		szFunction.Kill();
+		AssertTrue(szAssembly.Contains("\t\t.weak _Weak__Fv\n"));
+		szErrors.Kill();
+		szAssembly.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // __cpp_exceptions is 199711 with exceptions, and isn't defined without
 // them, on both processors.
 //
@@ -1831,6 +1881,7 @@ void TestCPPOptionsAndOutput(void)
 	TestCPPExtensionsPragmaPack();
 	TestCPPExtensionsCSources();
 	TestCPPExtensionsAttributes();
+	TestCPPExtensionsAttributesAnyDeclaration();
 	TestCPPOptionsExceptionsMacro();
 	TestCPPOptionsPreferSize();
 	TestCPPOptionsPrintIR();
