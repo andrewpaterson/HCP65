@@ -758,6 +758,25 @@ void TestAsmW65C816Banks(void)
 	AssertTrue(strstr(cLinker.GetErrors(), "Code is bigger than a bank 'text.Huge'") != NULL);
 	cLinker.Kill();
 	cObject.Kill();
+
+	//Code that doesn't fit the rest of its bank goes in the next, and the later sections that do fit fill the gap, in
+	//order: C and E, not D, which doesn't fit after C.
+	AssertTrue(TestAsmW65C816LinkBanks(&cLinker, &cObject,
+		".section text.A\n.global FillA\nFillA:\n.space $F000\n.section text.B\n.global FillB\nFillB:\n.space $2000\n.section text.C\n.global FillC\nFillC:\n.space $800\n"
+		".section text.D\n.global FillD\nFillD:\n.space $900\n.section text.E\n.global FillE\nFillE:\n.space $100\n", 0x010000));
+	AssertString("", cLinker.GetErrors());
+	AssertTrue(cLinker.GetSymbol("FillA", &iStart));
+	AssertInt(0x010000, (int)iStart);
+	AssertTrue(cLinker.GetSymbol("FillC", &iStart));
+	AssertInt(0x01F000, (int)iStart);
+	AssertTrue(cLinker.GetSymbol("FillE", &iStart));
+	AssertInt(0x01F800, (int)iStart);
+	AssertTrue(cLinker.GetSymbol("FillB", &iStart));
+	AssertInt(0x020000, (int)iStart);
+	AssertTrue(cLinker.GetSymbol("FillD", &iStart));
+	AssertInt(0x022000, (int)iStart);
+	cLinker.Kill();
+	cObject.Kill();
 	AssertTrue(TestAsmW65C816LinkBanks(&cLinker, &cObject, ".section text.Code\nnop\n.section rodata.Table\n.space $10001\n", 0x010000));
 	AssertString("", cLinker.GetErrors());
 	cLinker.Kill();

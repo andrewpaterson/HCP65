@@ -221,7 +221,9 @@ the output: a start up or a loader clears it from `__bss_start` to `__bss_end`.
 With a bank size ([`CAsm65Linker::SetBankSize`], the W65C816's `$10000`) a section no bigger than a bank is moved
 to the next bank rather than cross the end of one, code bigger than a bank is an error (the program counter wraps
 in its bank), and only a section with an address may be in bank 0: I ruled on 2026-10-25 that bank 0 is the stack and
-the direct page, with the vectors and their `jml` stubs.
+the direct page, with the vectors and their `jml` stubs.  The gap a moved code section leaves at a bank's end is
+filled with the later code sections that fit in it, first fit in their order ([`CAsm65Linker::FillBank`]):
+without it the kernal lost about 1.9KB to bank ends (2026-12-11, `Kernal/ClockPlan.txt`).
 
 ### Removing unused sections
 

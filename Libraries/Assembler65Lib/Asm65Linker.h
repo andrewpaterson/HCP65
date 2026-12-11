@@ -281,6 +281,7 @@ protected:
 	void				LayoutAt(void);
 	void				LayoutLate(void);
 	uint64				FlowAddress(uint64 uiAddress, SAsm65Section* psSection);
+	uint64				FillBank(uint64 uiAddress, int iKind, size uiObject, size uiSection, bool* pbPlaced);
 	bool				InBank(uint64 uiAddress, uint32 uiSize);
 	void				DefineLinkerSymbols(void);
 	void				ResolveSymbols(void);

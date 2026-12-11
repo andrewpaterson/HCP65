@@ -1187,7 +1187,8 @@ void CAsm65Linker::AddStubs(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Places the core's sections kind by kind, each at its alignment, and checks the kinds
-// don't overlap or pass the limit.
+// don't overlap or pass the limit.  Code that doesn't fit the rest of its bank goes in the
+// next, and the sections after it that do fit go in the gap (FillBank).
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::Layout(void)
@@ -1202,7 +1203,10 @@ void CAsm65Linker::Layout(void)
 	SAsm65LinkSection*	psLinkSection;
 	CChars				szMessage;
 	bool				bFirst;
+	bool*				pbPlaced;
+	uint64				uiNext;
 
+	pbPlaced = (bool*)calloc(masSections.NumElements() + 1, sizeof(bool));
 	LayoutAt();
 	muiNumAtPlacements = maiPlacement.NumElements();
 	if (mbLate)
@@ -1227,11 +1231,16 @@ void CAsm65Linker::Layout(void)
 			{
 				psSection = psObject->pcObject->GetSection(j);
 				psLinkSection = GetLinkSection(i, j);
-				if ((psSection->eKind != iKind) || !IsCore(psLinkSection) || psSection->bAt || psLinkSection->bLate)
+				if ((psSection->eKind != iKind) || !IsCore(psLinkSection) || psSection->bAt || psLinkSection->bLate || pbPlaced[SectionIndex(i, j)])
 				{
 					continue;
 				}
-				uiAddress = FlowAddress(uiAddress, psSection);
+				uiNext = FlowAddress(uiAddress, psSection);
+				if ((muiBankSize != 0) && (iKind == ASK65_Text) && !bFirst && ((uiNext / muiBankSize) != (uiAddress / muiBankSize)))
+				{
+					uiNext = FlowAddress(FillBank(uiAddress, iKind, i, j, pbPlaced), psSection);
+				}
+				uiAddress = uiNext;
 				psLinkSection->uiAddress = (uint32)uiAddress;
 				if ((muiBankSize != 0) && (psSection->eKind == ASK65_Text) && (psSection->uiSize > muiBankSize))
 				{
@@ -1250,6 +1259,7 @@ void CAsm65Linker::Layout(void)
 				}
 				uiAddress += psSection->uiSize;
 				maiPlacement.Add(SectionIndex(i, j));
+				pbPlaced[SectionIndex(i, j)] = true;
 			}
 		}
 		if (uiAddress > 0xFFFFFFFFULL)
@@ -1290,6 +1300,55 @@ void CAsm65Linker::Layout(void)
 			mcErrors.Add("link", 0, 0, "Sections overlap: late and", Asm65SectionKindName((EAsm65SectionKind)iKind));
 		}
 	}
+	free(pbPlaced);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The section after uiSection of object uiObject doesn't fit the rest of uiAddress's bank:
+// places there, in order, the later core sections of iKind that do fit (first fit), so
+// the bank isn't left with a gap.  Returns where the next section may go.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CAsm65Linker::FillBank(uint64 uiAddress, int iKind, size uiObject, size uiSection, bool* pbPlaced)
+{
+	SAsm65LinkObject*	psObject;
+	SAsm65Section*		psSection;
+	SAsm65LinkSection*	psLinkSection;
+	uint64				uiBankEnd;
+	uint64				uiFit;
+	size				i;
+	size				j;
+
+	uiBankEnd = (uiAddress / muiBankSize + 1) * muiBankSize;
+	for (i = uiObject; i < masObjects.NumElements(); i++)
+	{
+		psObject = masObjects.Get(i);
+		for (j = (i == uiObject) ? uiSection + 1 : 0; j < psObject->pcObject->NumSections(); j++)
+		{
+			psSection = psObject->pcObject->GetSection(j);
+			psLinkSection = GetLinkSection(i, j);
+			if ((psSection->eKind != iKind) || !IsCore(psLinkSection) || psSection->bAt || psLinkSection->bLate || pbPlaced[SectionIndex(i, j)] || (psSection->uiSize == 0))
+			{
+				continue;
+			}
+			if (uiBankEnd - uiAddress < psSection->uiSize)
+			{
+				continue;
+			}
+			uiFit = FlowAddress(uiAddress, psSection);
+			if (uiFit + psSection->uiSize > uiBankEnd)
+			{
+				continue;
+			}
+			psLinkSection->uiAddress = (uint32)uiFit;
+			maiPlacement.Add(SectionIndex(i, j));
+			pbPlaced[SectionIndex(i, j)] = true;
+			uiAddress = uiFit + psSection->uiSize;
+		}
+	}
+	return uiAddress;
 }
 
 
