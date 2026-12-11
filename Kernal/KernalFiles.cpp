@@ -462,35 +462,17 @@ static uint16 KernalHandleCall(SKernalFileCall* psCall)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The calls on a path (open and those after flush): their answers in
-// psCall.
+// The rarely made calls on gszKernalFilePath (rename, removing a
+// directory, touch and find): their answers in psCall.  Seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalPathCall(SKernalFileCall* psCall)
+extern "C" KERNAL_NO_INLINE uint16 KernalSeldomFileCall(SKernalFileCall* psCall)
 {
-	const char*	szProgram;
 	uint16		uiFound;
 	EFatCode	eResult;
 
-	if (psCall->uiCall == KERNAL_FILE_CALL_PROGRAM_PATH)
-	{
-		szProgram = KernalProcessPath();
-		if (strlen(szProgram) >= psCall->uiLength)
-		{
-			return KERNAL_RESULT_NO_MEMORY;
-		}
-		return KernalCopyToUser(psCall->uiPath, (const uint8*)szProgram, (uint32)strlen(szProgram) + 1) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
-	}
-
-	if (!KernalUserString(psCall->uiPath, gszKernalFilePath, KERNAL_FILE_PATH_LENGTH))
-	{
-		return KERNAL_RESULT_BAD_ADDRESS;
-	}
 	switch (psCall->uiCall)
 	{
-	case KERNAL_FILE_CALL_OPEN:
-		return KernalOpenFile((uint16)psCall->uiLength, &psCall->uiHandle);
-
 	case KERNAL_FILE_CALL_RENAME:
 		if (!KernalUserString(psCall->uiAddress, gszKernalFileOther, KERNAL_FILE_PATH_LENGTH))
 		{
@@ -519,6 +501,38 @@ static uint16 KernalPathCall(SKernalFileCall* psCall)
 		return KERNAL_RESULT_SUCCESS;
 	}
 	return KERNAL_RESULT_NOT_FOUND;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The calls on a path (open and those after flush): their answers in
+// psCall.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalPathCall(SKernalFileCall* psCall)
+{
+	const char*	szProgram;
+
+	if (psCall->uiCall == KERNAL_FILE_CALL_PROGRAM_PATH)
+	{
+		szProgram = KernalProcessPath();
+		if (strlen(szProgram) >= psCall->uiLength)
+		{
+			return KERNAL_RESULT_NO_MEMORY;
+		}
+		return KernalCopyToUser(psCall->uiPath, (const uint8*)szProgram, (uint32)strlen(szProgram) + 1) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
+	}
+
+	if (!KernalUserString(psCall->uiPath, gszKernalFilePath, KERNAL_FILE_PATH_LENGTH))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	if (psCall->uiCall == KERNAL_FILE_CALL_OPEN)
+	{
+		return KernalOpenFile((uint16)psCall->uiLength, &psCall->uiHandle);
+	}
+	return KernalSeldomFileCall(psCall);
 }
 
 

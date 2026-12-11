@@ -1,7 +1,7 @@
-Status: in progress 2026-12-11 — Parts A and B built (the linker's seldom code; the kernal loads OS3.SYS, the tools
-write it, the debugger places it), QA1 (b) with them
-Next: Part C (the first seldom code), on the user's go
-Waiting on the user: QB1 (one shared copy for the satellites), QB2 (a card's Lines entry for OS3.SYS)
+Status: in progress 2026-12-11 — Parts A to C built (the linker's seldom code; the kernal loads OS3.SYS, the tools
+write it, the debugger places it; the rare file and system calls moved, measured), QA1 (b), QB1 (a), QB2 (a)
+Next: F1 and F2 (file dates, closing ClockPlan.txt), on the user's go
+Waiting on the user: QC1 (the compiler's noinline on a definition)
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -133,6 +133,22 @@ C1 Seldom entries: the handlers of rename, delete, mkdir, rmdir, touch, find and
    and the rarely used calls (the memory and program listings).  Each moves with what only it reaches.
 C2 Measure OS.SYS and OS2.SYS before and after (Release and Debug); write the numbers into kernal.md.
 
+Built 2026-12-11:
+- C1 Two more seldom entries: KernalSeldomFileCall (KernalFiles.cpp: rename, removing a directory, touch and find,
+  with KernalTouchFile, KernalFindFile and CFatVolume::RemoveDirectory) and KernalSeldomSystemCall
+  (KernalSystemCalls.cpp: listing a directory, deleting a file, making a directory and the memory listing).
+  KernalPathCall and KernalCallSystem keep the common calls and hand the rest on.  The program listing was already
+  seldom (KernalCallProgram, Part B).  The FAT assembly's Rename, Delete and CreateDirectory stay early: the
+  assembly is one section, which reading reaches (Part D splits it).
+- C2 Release OS.SYS has 8,867 bytes free below $40000 (5,891 after Part B, 671 before the plan); OS3.SYS 12,422
+  bytes; OS2.SYS stays full.  Debug: 10,995, 11,545.  The table is in kernal.md.
+- Each entry is declared noinline in its header: Release inlined both into their callers when only the definition
+  said so, and the link failed ("A seldom entry is reached another way") (QC1).
+- TestHCP65Lib's CHCP65KernalBuilder reads LateEntries, SeldomEntries and SeldomForbidden from HCP65Kernal.vcxproj
+  (AddProjectNames) instead of keeping copies, which had gone stale: the test kernal put the new entries in late code.
+  The Boot test checks each entry is a trampoline in OS.SYS.  The calls are run by the Files, Shell, Multitask and
+  LowBanks groups (FileTest, the shell's commands).
+
 Part D: the FAT assembly for booting, compiled C++ in main memory for the rest
 -------------------------------------------------------------------------------
 
@@ -219,8 +235,15 @@ QB1 (Part B, 2026-12-11) The plan had MPU0 give each satellite its own copy of O
     addresses, as SKernalShared shows, and the module is read only).  Recommended: (a) keep the one copy: no banks or
     boot block parts per satellite, and one debugger message.  (b) A copy for each satellite in its own window, as
     planned, if a satellite reading MPU0's window can meet MPU0's DMA in a way I haven't found.
+    Answered (a), 2026-12-11.
 QB2 (Part B, 2026-12-11) The IDE places OS3.SYS's lines and symbols when the kernal's solution is in the workspace.
     A card file's Lines entry (the kernal on a card, its solution not open) is read as an image, at fixed addresses,
     and nothing in the file says OS3.SYS is a module.  Recommended: (a) leave it: debugging the kernal's seldom code
     means opening the kernal's solution.  (b) A card attribute for it (Module="true" on the Program), read by
     BuildCard and the IDE's line tables.
+    Answered (a), 2026-12-11.
+QC1 (Part C, 2026-12-11) The C++ compiler takes noinline from a function's first declaration only
+    (CCPP65IRFrontEnd::WriteBody reads pcFunction->mpcDeclarator): written on the definition alone it is ignored, and
+    the function is inlined.  GCC and Clang take it from any declaration.  Part C put it in the headers.  Recommended:
+    (a) fix the compiler (CppCompilerLib) to take an attribute from every declaration, with a test, as its own change.
+    (b) Leave it, and write in the compiler's pages that noinline goes on the first declaration.

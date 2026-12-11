@@ -1164,6 +1164,13 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	psKernal->uiSeldomBanks = (psKernal->cOS.GetBuilder()->GetLinker()->GetSeldomSize() + 0xFFFF) >> 16;
 	AssertTrue(psKernal->uiSeldomBanks > 0);
 	AssertTrue(psKernal->cOS.GetBuilder()->GetLinker()->NumSeldomTrampolines() > 0);
+	//The seldom entries (HCP65Kernal.vcxproj's SeldomEntries): the program calls, and the rare file and system calls.
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalSeldomFileCall.ax", &uiAddress));
+	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalSeldomSystemCall.ax", &uiAddress));
+	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalCallProgram.ax", &uiAddress));
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);

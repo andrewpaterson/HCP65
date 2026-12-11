@@ -1,6 +1,7 @@
 #ifndef __KERNAL_FILES_H__
 #define __KERNAL_FILES_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "KernalProcess.h"
 
 
 //The file calls (COP 16: HCP65User.h's SKernalFileCall): the SD card's files by handle, KERNAL_MAX_OPEN_FILES of them
@@ -10,6 +11,8 @@
 //only the process that opened it can use it; the kernal closes a process's files when it ends (KernalRunExecutable).
 //Deleting a file, making a directory and listing one are system calls (KernalSystemCalls.h).
 uint16	KernalCallFile(uint32 uiAddress);
+//A seldom entry (Kernal.h): the path calls after open (rename, removing a directory, touch and find), in main memory.
+extern "C" KERNAL_NO_INLINE uint16	KernalSeldomFileCall(SKernalFileCall* psCall);
 void	KernalCloseFiles(uint16 uiCaller);
 
 

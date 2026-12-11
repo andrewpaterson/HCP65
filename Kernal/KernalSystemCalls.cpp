@@ -265,37 +265,19 @@ static uint16 KernalMemoryCall(uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The system call whose block is at uiAddress in the running process's
-// memory (HCP65User.h's KERNAL_SYSTEM_CALL_*).
+// The rarely made system calls: listing a directory, deleting a file,
+// making a directory and the memory listing.  Seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
+extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psCall, const char* szPath)
 {
-	SKernalSystemCall	sCall;
-	char*				szPath;
-	uint16				uiResult;
-	EFatCode			eResult;
+	uint16		uiResult;
+	EFatCode	eResult;
 
-	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalSystemCall)))
-	{
-		return KERNAL_RESULT_BAD_ADDRESS;
-	}
-	szPath = gszKernalSystemPath;
-	szPath[0] = '\0';
-	if (sCall.uiPath && !KernalUserString(sCall.uiPath, szPath, KERNAL_SYSTEM_PATH_LENGTH))
-	{
-		return KERNAL_RESULT_BAD_ADDRESS;
-	}
-
-	switch (sCall.uiCall)
+	switch (psCall->uiCall)
 	{
 	case KERNAL_SYSTEM_CALL_DIRECTORY:
-		return KernalDirectoryCall(szPath, sCall.uiIndex, sCall.uiAddress);
-
-	case KERNAL_SYSTEM_CALL_FILE_WRITE:
-		uiResult = KernalFileWriteCall(szPath, sCall.uiAddress, sCall.uiLength);
-		gcKernalVolume.Flush();		//The directory and FAT on the card, not only in the volume's sector cache.
-		return uiResult;
+		return KernalDirectoryCall(szPath, psCall->uiIndex, psCall->uiAddress);
 
 	case KERNAL_SYSTEM_CALL_FILE_DELETE:
 		eResult = gcKernalVolume.Delete(szPath);
@@ -320,7 +302,41 @@ KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
 		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MEMORY:
-		return KernalMemoryCall(sCall.uiAddress);
+		return KernalMemoryCall(psCall->uiAddress);
+	}
+	return KERNAL_RESULT_NOT_FOUND;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The system call whose block is at uiAddress in the running process's
+// memory (HCP65User.h's KERNAL_SYSTEM_CALL_*).
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
+{
+	SKernalSystemCall	sCall;
+	char*				szPath;
+	uint16				uiResult;
+
+	if (!KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalSystemCall)))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+	szPath = gszKernalSystemPath;
+	szPath[0] = '\0';
+	if (sCall.uiPath && !KernalUserString(sCall.uiPath, szPath, KERNAL_SYSTEM_PATH_LENGTH))
+	{
+		return KERNAL_RESULT_BAD_ADDRESS;
+	}
+
+	switch (sCall.uiCall)
+	{
+	case KERNAL_SYSTEM_CALL_FILE_WRITE:
+		uiResult = KernalFileWriteCall(szPath, sCall.uiAddress, sCall.uiLength);
+		gcKernalVolume.Flush();		//The directory and FAT on the card, not only in the volume's sector cache.
+		return uiResult;
 
 	case KERNAL_SYSTEM_CALL_MAP_BANKS:
 		return KernalMapHeapBanks(sCall.uiAddress, sCall.uiIndex);
@@ -345,5 +361,5 @@ KERNAL_NO_INLINE uint16 KernalCallSystem(uint32 uiAddress)
 	case KERNAL_SYSTEM_CALL_UNMAP_SHARED:
 		return KernalUnmapShared(sCall.uiAddress);
 	}
-	return KERNAL_RESULT_NOT_FOUND;
+	return KernalSeldomSystemCall(&sCall, szPath);
 }

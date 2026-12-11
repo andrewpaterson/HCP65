@@ -96,7 +96,7 @@
       <LateRegion>0x70000-0x7F000</LateRegion>
       <LateEntries>_KernalLate;_KernalCopCall;_KernalLoadSeldom</LateEntries>
       <SeldomFile>OS3.SYS</SeldomFile>
-      <SeldomEntries>_KernalCallProgram</SeldomEntries>
+      <SeldomEntries>_KernalCallProgram;_KernalSeldomFileCall;_KernalSeldomSystemCall</SeldomEntries>
       <SeldomForbidden>_KernalIrqDispatch;_KernalPreemptCheck;_KernalDriverInterrupt;_KernalRequestInterrupt;_CKernalSDCardBoard__Interrupt;_gauiKernalExports</SeldomForbidden>
     </HCP65Link>
   </ItemDefinitionGroup>

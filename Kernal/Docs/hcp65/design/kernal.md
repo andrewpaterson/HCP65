@@ -38,11 +38,24 @@ with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, 
 `KernalLate` is `noinline`: inlined into `main`, everything would be early.
 Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`, in main memory
 ([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`): what only the seldom entries lead to
-([Seldom code](../../65c64/linking.md#seldom-code)), first [`KernalCallProgram`] (the program calls), as OS.SYS had
-no room left for the loader and the trampolines without it.  [`KernalLoadSeldom`] puts it at the start of the highest
-free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS at it.  In
-TestHCP65Lib's Release build OS.SYS's loaded bytes then end at `$3E90D` (`$3FD9D` before: 5,875 bytes free instead
-of 611), OS2.SYS is still full (61,439 bytes) and OS3.SYS has 7,085 bytes of code.  The linker checks the bus rule:
+([Seldom code](../../65c64/linking.md#seldom-code)).  The seldom entries are [`KernalCallProgram`] (the program
+calls), first, as OS.SYS had no room left for the loader and the trampolines without it, then
+[`KernalSeldomFileCall`] (rename, removing a directory, touch and find) and [`KernalSeldomSystemCall`] (listing a
+directory, deleting a file, making a directory and the memory listing).  [`KernalLoadSeldom`] puts it at the start of
+the highest free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS
+at it.  Built by hcp65build (2026-12-11), below `$40000`:
+
+| Build | OS.SYS free | OS2.SYS | OS3.SYS |
+|---|---|---|---|
+| Release, before the seldom code | 671 bytes | full | |
+| Release, the program calls | 5,891 | 61,439 | 9,122 |
+| Release, and the file and system calls | 8,867 | 61,422 | 12,422 |
+| Debug, before the seldom code | 3,999 | full | |
+| Debug, the program calls | 8,067 | 61,440 | 7,881 |
+| Debug, and the file and system calls | 10,995 | 61,432 | 11,545 |
+
+OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code.
+The linker checks the bus rule:
 nothing the interrupt handlers' entries and the exports table reach (`SeldomForbidden`) may be seldom.  Its walk
 follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a section of its own,
 kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take the data bank from.
@@ -632,7 +645,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   RAM.
 - The files the kernel writes are dated 1980-01-01, not by the real time clock: reading it as a [`time_t`] in the kernel
   costs about 1.3KB more ([The real time clock](#the-real-time-clock)), which OS.SYS had no room for (671 bytes left
-  below the `$40000` the boot loader needs, 2026-12-11).  Since the seldom code it has 5,875 bytes in Release.  The
+  below the `$40000` the boot loader needs, 2026-12-11).  Since the seldom code it has 8,867 bytes in Release.  The
   clock's alarm and periodic interrupts aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
