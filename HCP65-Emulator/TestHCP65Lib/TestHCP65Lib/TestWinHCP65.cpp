@@ -1,4 +1,11 @@
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#define TestWinHCP65ChangeFolder	_chdir
+#else
+#include <unistd.h>
+#define TestWinHCP65ChangeFolder	chdir
+#endif
 #include "BaseLib/FileUtil.h"
 #include "StandardLib/Objects.h"
 #include "InputLib/Input.h"
@@ -8,12 +15,31 @@
 #include "InputLib/InputDeviceVariableValueConditionDesc.h"
 #include "WinHCP65Lib/WinHCP65Colours.h"
 #include "WinHCP65Lib/WinHCP65Devices.h"
+#include "WinHCP65Lib/WinHCP65Font.h"
 #include "WinHCP65Lib/WinHCP65Keys.h"
+#include "WinHCP65Lib/WinHCP65Theme.h"
+#include "WinHCP65Lib/WinHCP65WindowFactory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
+#include "SupportLib/ColourARGB32.h"
+#include "SupportLib/FontReader.h"
+#include "SupportLib/FontDescription.h"
+#include "WindowLib/Window.h"
+#include "WindowLib/JewelTheme.h"
+#include "WindowLib/ButtonImages.h"
+#include "WindowLib/CheckBoxImages.h"
+#include "WindowLib/ScrollBarImages.h"
+#include "WindowLib/ThemeImage.h"
+#include "TestHCP65Kernal.h"
+#include "TestWinHCP65.h"
 #include "TestLib/Assert.h"
 
 
 //WinInputLib's descriptions, from the test's folder.
 #define TEST_WIN_HCP65_XML	".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Libraries" _FS_ "WinInputLib" _FS_ "xml"
+
+//TestWindowLib's folder, from the test's, and its font from there: the font's files name each other from that folder.
+#define TEST_WIN_HCP65_FONT_ROOT	".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib"
+#define TEST_WIN_HCP65_FONT			"Input" _FS_ "TrueTypeFont" _FS_ "Inter-Regular-14pt.font"
 
 //A direct colour pixel (HCP65User.h's KERNAL_SCREEN_RGB).
 #define TEST_WIN_HCP65_DIRECT(red, green, blue)	(((((blue) * 28) >> 8) + 4) << 10 | (((green) >> 3) << 5) | ((red) >> 3))
@@ -344,6 +370,485 @@ void TestWinHCP65Devices(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The Jewel dark theme, made here as WindowLib makes it everywhere, on
+// one of the back end's windows that is never shown.  The objects must be
+// up.
+//
+//////////////////////////////////////////////////////////////////////////
+static Ptr<CWindowTheme> TestWinHCP65MakeTheme(Ptr<CWinHCP65WindowFactory>& pFactory, Ptr<CWindow>& pWindow)
+{
+	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	ORoot()->Add(pFactory);
+	pWindow = OMalloc<CWindow>("Theme", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	ORoot()->Add(pWindow);
+	return CJewelTheme::CreateDarkTheme(pWindow, Ptr<CFont>());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Writes the Jewel dark theme's images as the file the HCP65 reads
+// (WinHCP65Theme.h), for a card.  It brings the objects up and takes them
+// down again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestWinHCP65WriteThemeFile(const char* szFileName)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CWindowTheme>			pTheme;
+	CWinHCP65Colours			cColours;
+	bool						bResult;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pTheme = TestWinHCP65MakeTheme(pFactory, pWindow);
+	cColours.Init();
+	WinHCP65JewelDarkColours(&cColours);
+	bResult = pTheme.IsNotNull() && WinHCP65WriteTheme(pTheme, &cColours, szFileName);
+	cColours.Kill();
+
+	pTheme = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two cels are the same picture: their sizes, offsets and alignment, and
+// each pixel of the read one the made one's colour's entry and its
+// opacity.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertWinHCP65ThemeCel(Ptr<CImageCel> pMade, Ptr<CImageCel> pRead, CWinHCP65Colours* pcColours)
+{
+	CSubImage*	pcMade;
+	CSubImage*	pcRead;
+	CImage*		pcMadeImage;
+	CImage*		pcReadImage;
+	uint8*		puiMade;
+	uint8*		puiRead;
+	int32		x;
+	int32		y;
+	size		uiWrong;
+
+	AssertBool(pMade.IsNull(), pRead.IsNull());
+	if (pMade.IsNull() || pRead.IsNull())
+	{
+		return;
+	}
+	pcMade = pMade->GetSubImage();
+	pcRead = pRead->GetSubImage();
+	AssertInt(pcMade->GetImageWidth(), pcRead->GetImageWidth());
+	AssertInt(pcMade->GetImageHeight(), pcRead->GetImageHeight());
+	AssertInt(pcMade->GetFullWidth(), pcRead->GetFullWidth());
+	AssertInt(pcMade->GetFullHeight(), pcRead->GetFullHeight());
+	AssertInt(pcMade->GetImageLeft(), pcRead->GetImageLeft());
+	AssertInt(pcMade->GetImageTop(), pcRead->GetImageTop());
+	AssertInt(pcMade->msAlignment.x, pcRead->msAlignment.x);
+	AssertInt(pcMade->msAlignment.y, pcRead->msAlignment.y);
+
+	//The made one is red, green, blue and opacity, a byte each in that order; the read one entry and coverage.
+	pcMadeImage = &pMade->GetSourceImage();
+	pcReadImage = &pRead->GetSourceImage();
+	AssertSize(4, pcMadeImage->GetPixelByteStride());
+	AssertSize(2, pcReadImage->GetPixelByteStride());
+	uiWrong = 0;
+	for (y = 0; y < pcMade->GetImageHeight(); y++)
+	{
+		puiMade = &((uint8*)pcMadeImage->GetData())[((size)(pcMade->mcImageRect.GetTop() + y) * pcMadeImage->GetWidth() + (size)pcMade->mcImageRect.GetLeft()) * 4];
+		puiRead = &((uint8*)pcReadImage->GetData())[((size)(pcRead->mcImageRect.GetTop() + y) * pcReadImage->GetWidth() + (size)pcRead->mcImageRect.GetLeft()) * 2];
+		for (x = 0; x < pcMade->GetImageWidth(); x++)
+		{
+			if ((puiRead[1] != puiMade[3]) || (puiRead[0] != ((puiMade[3] == 0) ? 0 : pcColours->Index(puiMade[0], puiMade[1], puiMade[2]))))
+			{
+				uiWrong++;
+			}
+			puiMade += 4;
+			puiRead += 2;
+		}
+	}
+	AssertSize(0, uiWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A theme's images written for the HCP65 and read back are the theme's:
+// every cel of the button sets, the check boxes, the scroll bars and the
+// images, and the sets' sizes and colours.  The rest of the read theme
+// (colours, sizes) is the Jewel dark theme's.  A file that isn't a
+// theme's, or is cut short, isn't read.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65Theme(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CWindowTheme>			pMade;
+	Ptr<CWindowTheme>			pRead;
+	CWinHCP65Colours			cColours;
+	CChars						szFile;
+	CChars						szShort;
+	CFileBasic					cFile;
+	CFileUtil					cFileUtil;
+	void*						pvFile;
+	size						uiSize;
+	EButtonLook					aeLooks[3] = { BL_Normal, BL_Small, BL_Flat };
+	Ptr<CButtonImages>			pMadeButtons;
+	Ptr<CButtonImages>			pReadButtons;
+	size						i;
+	size						j;
+
+	DataIOInit();
+	ObjectsInit();
+
+	szFile.Init(TestKernalOutput("JewelDark.theme"));
+	szShort.Init(TestKernalOutput("JewelDarkShort.theme"));
+	pMade = TestWinHCP65MakeTheme(pFactory, pWindow);
+	AssertTrue(pMade.IsNotNull());
+	cColours.Init();
+	WinHCP65JewelDarkColours(&cColours);
+	AssertTrue(WinHCP65WriteTheme(pMade, &cColours, szFile.Text()));
+
+	pRead = WinHCP65ReadJewelDarkTheme(szFile.Text(), Ptr<CFont>());
+	AssertTrue(pRead.IsNotNull());
+	if (pRead.IsNotNull())
+	{
+		for (i = 0; i < 5; i++)
+		{
+			if (i < 3)
+			{
+				pMadeButtons = pMade->GetButtonImages(aeLooks[i]);
+				pReadButtons = pRead->GetButtonImages(aeLooks[i]);
+			}
+			else if (i == 3)
+			{
+				pMadeButtons = pMade->GetDefaultButtonImages(BL_Normal);
+				pReadButtons = pRead->GetDefaultButtonImages(BL_Normal);
+			}
+			else
+			{
+				pMadeButtons = pMade->GetMenuBarButtonImages();
+				pReadButtons = pRead->GetMenuBarButtonImages();
+			}
+			AssertTrue(pMadeButtons.IsNotNull());
+			AssertTrue(pReadButtons.IsNotNull());
+			if (pMadeButtons.IsNotNull() && pReadButtons.IsNotNull())
+			{
+				AssertInt(pMadeButtons->GetTileSize(), pReadButtons->GetTileSize());
+				for (j = 0; j < NUM_BUTTON_STATES; j++)
+				{
+					AssertInt((int)pMadeButtons->GetFaceColour((EButtonState)j), (int)pReadButtons->GetFaceColour((EButtonState)j));
+				}
+				for (j = 0; j < NUM_BUTTON_STATES * NUM_BUTTON_BORDER_PIECES; j++)
+				{
+					AssertWinHCP65ThemeCel(pMadeButtons->GetCel((EButtonState)(j / NUM_BUTTON_BORDER_PIECES), (EButtonBorderPiece)(j % NUM_BUTTON_BORDER_PIECES)),
+						pReadButtons->GetCel((EButtonState)(j / NUM_BUTTON_BORDER_PIECES), (EButtonBorderPiece)(j % NUM_BUTTON_BORDER_PIECES)), &cColours);
+				}
+			}
+		}
+		//The small set is its own, and the default one only the normal look's.
+		AssertTrue(pRead->GetButtonImages(BL_Small) != pRead->GetButtonImages(BL_Normal));
+		AssertTrue(pRead->GetDefaultButtonImages(BL_Flat).IsNull());
+
+		for (j = 0; j < 2 * NUM_CHECK_BOX_STATES; j++)
+		{
+			AssertWinHCP65ThemeCel(pMade->GetCheckBoxImages()->GetCel(j >= NUM_CHECK_BOX_STATES, (ECheckBoxState)(j % NUM_CHECK_BOX_STATES)),
+				pRead->GetCheckBoxImages()->GetCel(j >= NUM_CHECK_BOX_STATES, (ECheckBoxState)(j % NUM_CHECK_BOX_STATES)), &cColours);
+		}
+
+		AssertInt(pMade->GetScrollBarImages()->GetThickness(), pRead->GetScrollBarImages()->GetThickness());
+		AssertInt(pMade->GetScrollBarImages()->GetCapLength(), pRead->GetScrollBarImages()->GetCapLength());
+		AssertInt((int)pMade->GetScrollBarImages()->GetColour(), (int)pRead->GetScrollBarImages()->GetColour());
+		AssertInt((int)pMade->GetScrollBarImages()->GetHoverColour(), (int)pRead->GetScrollBarImages()->GetHoverColour());
+		for (j = 0; j < 2 * NUM_SCROLL_BAR_ORIENTATIONS * NUM_SCROLL_BAR_PIECES; j++)
+		{
+			AssertWinHCP65ThemeCel(
+				pMade->GetScrollBarImages()->GetCel((EScrollBarOrientation)((j / NUM_SCROLL_BAR_PIECES) % NUM_SCROLL_BAR_ORIENTATIONS), (EScrollBarPiece)(j % NUM_SCROLL_BAR_PIECES), j >= NUM_SCROLL_BAR_ORIENTATIONS * NUM_SCROLL_BAR_PIECES),
+				pRead->GetScrollBarImages()->GetCel((EScrollBarOrientation)((j / NUM_SCROLL_BAR_PIECES) % NUM_SCROLL_BAR_ORIENTATIONS), (EScrollBarPiece)(j % NUM_SCROLL_BAR_PIECES), j >= NUM_SCROLL_BAR_ORIENTATIONS * NUM_SCROLL_BAR_PIECES), &cColours);
+		}
+
+		for (j = 0; j < TI_NumImages; j++)
+		{
+			AssertWinHCP65ThemeCel(pMade->GetImage((EThemeImage)j), pRead->GetImage((EThemeImage)j), &cColours);
+		}
+		AssertTrue(pRead->GetImage(TI_Tick).IsNotNull());
+
+		AssertInt((int)pMade->GetColour(TC_Panel), (int)pRead->GetColour(TC_Panel));
+		AssertInt((int)pMade->GetColour(TC_Accent), (int)pRead->GetColour(TC_Accent));
+		AssertInt(pMade->GetMetric(TM_ComboMenuIconWidth), pRead->GetMetric(TM_ComboMenuIconWidth));
+		AssertTrue(pRead->GetMenuStyle().IsNotNull());
+		AssertTrue(pRead->GetComboMenuStyle().IsNotNull());
+	}
+	pMadeButtons = NULL;
+	pReadButtons = NULL;
+	pRead = NULL;
+
+	//The file but its last hundred bytes, then a file that starts with something else.
+	cFile.Init(DiskFile(szFile.Text()));
+	AssertTrue(cFile.Open(EFM_Read));
+	uiSize = (size)cFile.Size();
+	pvFile = malloc(uiSize);
+	AssertTrue(cFile.ReadData(pvFile, uiSize));
+	cFile.Close();
+	cFile.Kill();
+	cFileUtil.Delete(szShort.Text());  //Writing over a longer one would leave its end.
+	cFile.Init(DiskFile(szShort.Text()));
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(cFile.WriteData(pvFile, uiSize - 100));
+	cFile.Close();
+	cFile.Kill();
+	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
+	((char*)pvFile)[0] = 'X';
+	cFile.Init(DiskFile(szShort.Text()));
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(cFile.WriteData(pvFile, uiSize));
+	cFile.Close();
+	cFile.Kill();
+	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
+	AssertTrue(WinHCP65ReadJewelDarkTheme(TestKernalOutput("NoSuch.theme"), Ptr<CFont>()).IsNull());
+	free(pvFile);
+
+	cColours.Kill();
+	szShort.Kill();
+	szFile.Kill();
+	pMade = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A font read by SupportLib's reader: szFontFile, its .font file, as it is
+// named from the folder szRoot, which is where its files name each other
+// from, so it is read with that folder the current one.
+//
+//////////////////////////////////////////////////////////////////////////
+static Ptr<CFont> TestWinHCP65ReadFont(const char* szRoot, const char* szFontFile)
+{
+	CFileUtil	cFileUtil;
+	CChars		szBack;
+	Ptr<CFont>	pFont;
+
+	szBack.Init();
+	cFileUtil.CurrentDirectory(&szBack);
+	if (TestWinHCP65ChangeFolder(szRoot) == 0)
+	{
+		pFont = FontReader((char*)szFontFile);
+		TestWinHCP65ChangeFolder(szBack.Text());
+	}
+	szBack.Kill();
+	return pFont;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Reads TestWindowLib's font with SupportLib's reader and writes it as
+// the file the HCP65 reads (WinHCP65Font.h), for a card.  It brings the
+// objects up and takes them down again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestWinHCP65WriteFontFile(const char* szFileName)
+{
+	Ptr<CFont>	pFont;
+	bool		bResult;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFont = TestWinHCP65ReadFont(TEST_WIN_HCP65_FONT_ROOT, TEST_WIN_HCP65_FONT);
+	bResult = pFont.IsNotNull() && WinHCP65WriteFont(pFont, szFileName);
+	pFont = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A font written for the HCP65 and read back is the font: its name and
+// sizes, every glyph by its key (its rectangle, offsets, alignment and
+// step) and its picture (the same opacity, white).  A file that isn't a
+// font's, or is cut short, isn't read.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65Font(void)
+{
+	Ptr<CFont>					pMade;
+	Ptr<CFont>					pRead;
+	CChars						szFile;
+	CChars						szShort;
+	CFileBasic					cFile;
+	CFileUtil					cFileUtil;
+	void*						pvFile;
+	size						uiSize;
+	SIndexTreeMemoryIterator	sIterator;
+	uint8						auiKey[WIN_HCP65_FONT_KEY_MOST + 1];
+	size						uiKeyLength;
+	SGlyphDescription*			psMade;
+	SGlyphDescription*			psRead;
+	bool						bGlyph;
+	size						uiGlyphs;
+	size						uiWrong;
+	size						i;
+	size						uiPixels;
+	uint8*						puiMade;
+	uint8*						puiRead;
+	size						uiMadeStride;
+	size						uiMadeOpacity;
+	size						uiCovered;
+	Ptr<CGlyph>					pGlyph;
+
+	DataIOInit();
+	ObjectsInit();
+
+	szFile.Init(TestKernalOutput("Inter14.font65"));
+	szShort.Init(TestKernalOutput("Inter14Short.font65"));
+	pMade = TestWinHCP65ReadFont(TEST_WIN_HCP65_FONT_ROOT, TEST_WIN_HCP65_FONT);
+	AssertTrue(pMade.IsNotNull());
+	AssertTrue(WinHCP65WriteFont(pMade, szFile.Text()));
+	pRead = WinHCP65ReadFont(szFile.Text());
+	AssertTrue(pRead.IsNotNull());
+	if (pMade.IsNotNull() && pRead.IsNotNull())
+	{
+		AssertString(pMade->GetFontName(), pRead->GetFontName());
+		AssertInt(pMade->GetSpaceWidth(), pRead->GetSpaceWidth());
+		AssertInt(pMade->GetAscent(), pRead->GetAscent());
+		AssertInt(pMade->GetDescent(), pRead->GetDescent());
+		AssertInt(pMade->GetLineHeight(), pRead->GetLineHeight());
+		AssertSize(pMade->NumGlyphs(), pRead->NumGlyphs());
+		AssertSize(pMade->CalculateWidth("Hello HCP65"), pRead->CalculateWidth("Hello HCP65"));
+
+		uiGlyphs = 0;
+		uiWrong = 0;
+		bGlyph = pMade->StartIteration(&sIterator, auiKey, &uiKeyLength, WIN_HCP65_FONT_KEY_MOST + 1);
+		while (bGlyph)
+		{
+			psMade = pMade->GetGlyphDescription(auiKey, uiKeyLength);
+			psRead = pRead->GetGlyphDescription(auiKey, uiKeyLength);
+			if ((psMade == NULL) || (psRead == NULL) || (psMade->iStep != psRead->iStep) ||
+				(memcmp(&psMade->cSubImage.mcImageRect, &psRead->cSubImage.mcImageRect, sizeof(CInt32Rect)) != 0) ||
+				(psMade->cSubImage.msOffsetTopLeft.x != psRead->cSubImage.msOffsetTopLeft.x) || (psMade->cSubImage.msOffsetTopLeft.y != psRead->cSubImage.msOffsetTopLeft.y) ||
+				(psMade->cSubImage.msOffsetBottomRight.x != psRead->cSubImage.msOffsetBottomRight.x) || (psMade->cSubImage.msOffsetBottomRight.y != psRead->cSubImage.msOffsetBottomRight.y) ||
+				(psMade->cSubImage.msAlignment.x != psRead->cSubImage.msAlignment.x) || (psMade->cSubImage.msAlignment.y != psRead->cSubImage.msAlignment.y))
+			{
+				uiWrong++;
+			}
+			uiGlyphs++;
+			bGlyph = pMade->Iterate(&sIterator, auiKey, &uiKeyLength, WIN_HCP65_FONT_KEY_MOST + 1);
+		}
+		AssertSize(pMade->NumGlyphs(), uiGlyphs);
+		AssertSize(0, uiWrong);
+
+		//The read picture is opacity, red, green and blue; the made one's opacity is where its channels say.
+		AssertInt((int)pMade->GetImage()->GetWidth(), (int)pRead->GetImage()->GetWidth());
+		AssertInt((int)pMade->GetImage()->GetHeight(), (int)pRead->GetImage()->GetHeight());
+		AssertSize(4, pRead->GetImage()->GetPixelByteStride());
+		uiMadeStride = pMade->GetImage()->GetPixelByteStride();
+		uiPixels = (size)pMade->GetImage()->GetWidth() * pMade->GetImage()->GetHeight();
+		puiMade = (uint8*)pMade->GetImage()->GetData();
+		puiRead = (uint8*)pRead->GetImage()->GetData();
+		uiMadeOpacity = 0;
+		for (i = 0; i < pMade->GetImage()->GetChannelOffsets()->NumElements(); i++)
+		{
+			if (pMade->GetImage()->GetChannelOffsets()->Get(i)->iChannel == IMAGE_OPACITY)
+			{
+				uiMadeOpacity = pMade->GetImage()->GetChannelOffsets()->Get(i)->miByteOffset;
+			}
+		}
+		uiWrong = 0;
+		uiCovered = 0;
+		for (i = 0; i < uiPixels; i++)
+		{
+			if ((puiRead[i * 4] != puiMade[i * uiMadeStride + uiMadeOpacity]) || (puiRead[i * 4 + 1] != 0xFF) || (puiRead[i * 4 + 2] != 0xFF) || (puiRead[i * 4 + 3] != 0xFF))
+			{
+				uiWrong++;
+			}
+			if (puiRead[i * 4] != 0)
+			{
+				uiCovered++;
+			}
+		}
+		AssertSize(0, uiWrong);
+		AssertTrue(uiCovered > 1000);
+		AssertTrue(WinHCP65WriteFont(pRead, szShort.Text()));
+
+		//A glyph is made from it as from any font.
+		pGlyph = pRead->GetGlyph((uint16)'H', 1);
+		AssertTrue(pGlyph.IsNotNull());
+		pGlyph = NULL;
+	}
+
+	//Written from the read one, the file is the same.
+	cFile.Init(DiskFile(szFile.Text()));
+	AssertTrue(cFile.Open(EFM_Read));
+	uiSize = (size)cFile.Size();
+	pvFile = malloc(uiSize);
+	AssertTrue(cFile.ReadData(pvFile, uiSize));
+	cFile.Close();
+	cFile.Kill();
+	cFile.Init(DiskFile(szShort.Text()));
+	AssertTrue(cFile.Open(EFM_Read));
+	AssertSize(uiSize, (size)cFile.Size());
+	puiRead = (uint8*)malloc(uiSize);
+	AssertTrue(cFile.ReadData(puiRead, uiSize));
+	AssertInt(0, memcmp(pvFile, puiRead, uiSize));
+	free(puiRead);
+	cFile.Close();
+	cFile.Kill();
+
+	//The file but its last hundred bytes, then a file that starts with something else.
+	cFileUtil.Delete(szShort.Text());
+	cFile.Init(DiskFile(szShort.Text()));
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(cFile.WriteData(pvFile, uiSize - 100));
+	cFile.Close();
+	cFile.Kill();
+	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+	((char*)pvFile)[0] = 'X';
+	cFile.Init(DiskFile(szShort.Text()));
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(cFile.WriteData(pvFile, uiSize));
+	cFile.Close();
+	cFile.Kill();
+	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+	AssertTrue(WinHCP65ReadFont(TestKernalOutput("NoSuch.font65")).IsNull());
+	free(pvFile);
+
+	szShort.Kill();
+	szFile.Kill();
+	pRead = NULL;
+	pMade = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65(void)
@@ -353,6 +858,8 @@ void TestWinHCP65(void)
 	TestWinHCP65Colours();
 	TestWinHCP65Keys();
 	TestWinHCP65Devices();
+	TestWinHCP65Theme();
+	TestWinHCP65Font();
 
 	TestStatistics();
 }

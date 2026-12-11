@@ -1,5 +1,5 @@
-Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested) and D-2's canvases of palette entries built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part D (the user's go, 2026-12-11): the theme's images and the font made on the host and read from the card, D-4 the 3D view, the console lending the keyboard (Q6)
+Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card and D-4's view built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part D (the user's go, 2026-12-11): the console lending the keyboard (Q6)
 Waiting on the user: nothing
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -293,8 +293,16 @@ D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: can
     Text is blitted by SupportLib into a scratch image in colours and drawn from it in entries (its blitters can't
     be replaced from a back end).  Present is the boards' blit of each window's canvas, palette 0 set; no
     conversion, no copy of the screen.  The Window test: shown 76M to 52M cycles, a typed character 60M to 36M;
-    it now checks the text's edges are the palette's edge entries.  Not built yet of this ruling: the theme's
-    images from the card.
+    it now checks the text's edges are the palette's edge entries.
+    The theme's images from the card, built 2026-12-11 (WinHCP65Theme): the host writes a made theme's cels as
+    one picture of entry and coverage (coverage kept, as in a transparent canvas, so an image is right on any
+    background: not the ruling's byte against the image's own background), and the machine reads them into an
+    ordinary theme through WindowLib's setters and two small subclasses; WindowLib is unchanged.  The theme on
+    the machine: 1,404M to 32M cycles.  TestWinHCP65 compares a theme written and read back with the one made.
+    The font from the card, built 2026-12-11 (WinHCP65Font): one file, the glyphs in binary and the picture's
+    coverage a byte a pixel, made into SupportLib's own font through its public calls; SupportLib is unchanged.
+    The font on the machine: 648M to 44M cycles.  The start to a first window is now about 555M cycles, 22 s
+    (it was 173 s), 9 s of it the kernal's boot and the program's load.
 D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on the machine, not a file of its own
     kind).  Built 2026-12-11 in SupportLib: FontOpacityImageWriter writes a font's opacity as a grey PNG, and
     FontReader makes the font's image from a grey one in a colour (white unless given; every pixel the colour).  The
@@ -323,6 +331,13 @@ D-4 The 3D view's component: the renderer's frame in a canvas, copied to the win
     start of a read (Graphics Board 14), and Video Data Select 1: while Palette Write is set the palette numbers'
     chip is selected for every main bus write, not only window A's, so a write anywhere else in the machine also
     writes the Palette Byte there until that gate is fixed.
+    Built 2026-12-11 (WinHCP65Lib's CWinHCP65View): the view has no canvas of its own, it draws a hole of entry 0
+    in the window's canvas (CWinHCP65Canvas::DrawHole), and the factory draws the frame, then the canvas over the
+    view's rectangle through a second, transparent handle to the same pixels, and the rest of the window opaque
+    (ShowWindow).  ShowFrame shows a changed frame with nothing of the window drawn again.  Tested on the machine
+    (the Window kernal test's view scene) with a frame in the window palette; a direct colour frame, a frame of
+    its own palettes and a component over the view wait for the renderer (Parts F and G).
+
 D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
     First numbers, 2026-12-11, wintest.exe's label and text field on the emulated machine (TestHCP65Lib Release
     x64; cycles, and seconds at 25MHz): the boot and the program's load 241M (9.7 s), the font 648M (25.9 s), the

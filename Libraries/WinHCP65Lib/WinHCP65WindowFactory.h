@@ -8,12 +8,15 @@
 
 
 #define WIN_HCP65_MAX_WINDOWS	8
+#define WIN_HCP65_MAX_VIEWS		4
+#define WIN_HCP65_MAX_AREAS		16		//The parts of a window's area around its views, at most.
 #define WIN_HCP65_SCRATCH_WIDTH	320		//The scratch image: a screen's width,
 #define WIN_HCP65_SCRATCH_HEIGHT	32		//and a few rows of text.
 #define WIN_HCP65_WAIT_TICKS	1		//How long a wait for input sleeps between looks at the ports, in the kernal's ticks.
 
 
 class CWinHCP65Input;
+class CWinHCP65View;
 //Design page: Docs/hcp65/design/windows.md
 //WindowLib's windows on the HCP65: the native back end over the kernal's screen and the PS/2 keyboard and mouse, as
 //WinRefLib, WinGdiLib and X11Lib are on theirs.  A program makes one (OMalloc, rooted), gives it its input (SetInput,
@@ -22,7 +25,8 @@ class CWinHCP65Input;
 //The first window made takes the screen (CWinHCP65Screen); it is given back when the factory is freed.  The windows
 //are kept in order, the last on top.  A canvas is a byte a pixel, an entry of the window palette (CWinHCP65Canvas,
 //CWinHCP65Colours), so when a window presents, what changed of the screen is drawn again from the windows' canvases
-//as they are, lowest first, by the boards (Show).  The pointer is the factory's: the mouse says how far it moved, the
+//as they are, lowest first, by the boards (Show); where a window has a view (CWinHCP65View) the view's frame is
+//drawn first and the canvas over it with entry 0 not drawn.  The pointer is the factory's: the mouse says how far it moved, the
 //factory keeps where it is, on the screen, draws it and tells the top window, which is the only one that isn't under
 //another or disabled by a dialog.  The clipboard is the program's own.
 class CWinHCP65WindowFactory : public CNativeWindowFactory
@@ -35,6 +39,8 @@ protected:
 	CWinHCP65Input*		mpcInput;
 	CWinHCP65Window*	mapcWindows[WIN_HCP65_MAX_WINDOWS];		//Bottom first.
 	size				muiNumWindows;
+	CWinHCP65View*		mapcViews[WIN_HCP65_MAX_VIEWS];			//The views (3D views, pictures) of all the windows.
+	size				muiNumViews;
 	SInt32Vec2			msPointer;			//On the screen.
 	bool				mbPointerMoved;		//Since the screen was last shown.
 	bool				mbScreenFailed;		//The screen couldn't be started: it isn't tried again.
@@ -66,12 +72,16 @@ public:
 	void				RaiseWindow(CWinHCP65Window* pcWindow);
 	void				Moved(CInt32Rect* pcOld);
 	void				Present(CWinHCP65Window* pcWindow, CDamageArea* pcDamage);
+	bool				AddView(CWinHCP65View* pcView);
+	void				RemoveView(CWinHCP65View* pcView);
+	void				ShowView(CWinHCP65View* pcView);
 	void				ReadInput(void);
 	void				WaitForInput(int64 iMilliseconds);
 
 protected:
 	size				FindWindow(CWinHCP65Window* pcWindow);
 	void				Show(CInt32Rect* pcArea);
+	void				ShowWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcDraw);
 	void				ShowPointer(void);
 };
 

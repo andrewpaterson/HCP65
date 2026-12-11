@@ -43,8 +43,8 @@ protected:
 	size					muiStride;		//A pixel's bytes: 1, or 2 with coverage.
 	size					muiIndexAt;		//Where in a pixel its entry is,
 	size					muiCoverageAt;	//and its coverage.
-	uint16					muiScreenImage;	//The kernal's handle to the image,
-	bool					mbScreenImage;	//if it has one.
+	uint16					mauiScreenImages[2];	//The kernal's handles to the image: every entry drawn, and 0 not drawn,
+	bool					mabScreenImages[2];		//if it has them.
 
 public:
 	void			Init(CCanvas* pcCanvas, CWinHCP65WindowFactory* pcWindowFactory);
@@ -54,9 +54,10 @@ public:
 	void			CopyCanvas(CNativeCanvas* pcSourceCanvas) override;
 	Ptr<CImage>		GetNativeImage(void) const;
 	bool			HasCoverage(void) const;
-	bool			GetScreenImage(uint16* puiImage);
+	bool			GetScreenImage(uint16* puiImage, bool bTransparent);
 
 	void			DrawBox(CInt32Rect* pcRectangle, bool bFilled, ARGB32 sColour) override;
+	void			DrawHole(CInt32Rect* pcRectangle);
 	void			DrawPixel(int iX, int iY, ARGB32 sColour) override;
 	void			DrawCanvas(int iX, int iY, CNativeCanvas* pcSource, CInt32Rect* pcClip) override;
 	bool			DrawCel(int iX, int iY, Ptr<CImageCel> pSource, CInt32Rect* pcClip) override;
@@ -66,6 +67,7 @@ public:
 
 protected:
 	bool			SetColour(ARGB32 sColour);
+	void			FillBox(CInt32Rect* pcRectangle, bool bFilled);
 	uint8*			Pixel(int32 x, int32 y);
 	void			FillRow(int32 x, int32 y, int32 iCount);
 	void			Put(uint8* puiDest, uint8 uiIndex, uint8 uiCoverage);

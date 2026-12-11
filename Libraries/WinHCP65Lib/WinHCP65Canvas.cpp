@@ -25,8 +25,8 @@ void CWinHCP65Canvas::Init(CCanvas* pcCanvas, CWinHCP65WindowFactory* pcWindowFa
 	muiStride = 0;
 	muiIndexAt = 0;
 	muiCoverageAt = 0;
-	muiScreenImage = 0;
-	mbScreenImage = false;
+	mabScreenImages[0] = false;
+	mabScreenImages[1] = false;
 }
 
 
@@ -36,10 +36,15 @@ void CWinHCP65Canvas::Init(CCanvas* pcCanvas, CWinHCP65WindowFactory* pcWindowFa
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Canvas::Kill(void)
 {
-	if (mbScreenImage)
+	size	i;
+
+	for (i = 0; i < 2; i++)
 	{
-		mpcFactory->GetScreen()->RemoveImage(muiScreenImage);
-		mbScreenImage = false;
+		if (mabScreenImages[i])
+		{
+			mpcFactory->GetScreen()->RemoveImage(mauiScreenImages[i]);
+			mabScreenImages[i] = false;
+		}
 	}
 
 	//The image is held by the canvas, like the other software canvases' images.
@@ -136,25 +141,31 @@ bool CWinHCP65Canvas::HasCoverage(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // The kernal's handle to the canvas's pixels, which it is given the first
-// time: an image in the window palette, every pixel drawn.  False if the
-// canvas has coverage or no pixels, or the kernal won't take it.
+// time: an image in the window palette, every pixel drawn, or with
+// bTransparent entry 0 not drawn (the same pixels, for where a view's
+// frame is under the window).  False if the canvas has coverage or no
+// pixels, or the kernal won't take it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Canvas::GetScreenImage(uint16* puiImage)
+bool CWinHCP65Canvas::GetScreenImage(uint16* puiImage, bool bTransparent)
 {
-	if (!mbScreenImage)
+	size	uiWhich;
+
+	uiWhich = bTransparent ? 1 : 0;
+	if (!mabScreenImages[uiWhich])
 	{
 		if ((mpcImage == NULL) || (muiStride != 1) || (mpcImage->GetWidth() == 0) || (mpcImage->GetHeight() == 0))
 		{
 			return false;
 		}
-		if (!mpcFactory->GetScreen()->AddImage(mpcImage->GetData(), (uint16)mpcImage->GetWidth(), (uint16)mpcImage->GetHeight(), &muiScreenImage))
+		if (!mpcFactory->GetScreen()->AddImage(mpcImage->GetData(), (uint16)mpcImage->GetWidth(), (uint16)mpcImage->GetHeight(),
+			bTransparent ? WIN_HCP65_IMAGE_TRANSPARENT : WIN_HCP65_IMAGE_OPAQUE, WIN_HCP65_WINDOW_PALETTE, &mauiScreenImages[uiWhich]))
 		{
 			return false;
 		}
-		mbScreenImage = true;
+		mabScreenImages[uiWhich] = true;
 	}
-	*puiImage = muiScreenImage;
+	*puiImage = mauiScreenImages[uiWhich];
 	return true;
 }
 
@@ -241,6 +252,39 @@ void CWinHCP65Canvas::FillRow(int32 x, int32 y, int32 iCount)
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Canvas::DrawBox(CInt32Rect* pcRectangle, bool bFilled, ARGB32 sColour)
 {
+	if (SetColour(sColour))
+	{
+		FillBox(pcRectangle, bFilled);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rectangle (its right and bottom edges in it) becomes entry 0, which
+// no colour is: where a view's frame shows through the window
+// (CWinHCP65View).
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Canvas::DrawHole(CInt32Rect* pcRectangle)
+{
+	if (SetColour(0))
+	{
+		mauiPixel[0] = 0;
+		mauiPixel[1] = 0;
+		mbLastColour = false;
+		FillBox(pcRectangle, true);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rectangle filled, or its outline, with mauiPixel.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Canvas::FillBox(CInt32Rect* pcRectangle, bool bFilled)
+{
 	int32	iLeft;
 	int32	iTop;
 	int32	iRight;
@@ -252,10 +296,6 @@ void CWinHCP65Canvas::DrawBox(CInt32Rect* pcRectangle, bool bFilled, ARGB32 sCol
 	int32	y;
 	lsize	uiRowBytes;
 
-	if (!SetColour(sColour))
-	{
-		return;
-	}
 	iWidth = (int32)mpcImage->GetWidth();
 	iHeight = (int32)mpcImage->GetHeight();
 	iLeft = (pcRectangle->GetLeft() < 0) ? 0 : pcRectangle->GetLeft();

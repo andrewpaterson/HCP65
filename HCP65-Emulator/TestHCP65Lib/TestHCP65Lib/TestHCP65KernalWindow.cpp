@@ -19,6 +19,7 @@
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestWinHCP65.h"
 
 
 #define TEST_WINDOW_WIDTH			320
@@ -30,6 +31,10 @@
 #define TEST_WINDOW_EDITOR			6
 #define TEST_WINDOW_ACCENT			10
 #define TEST_WINDOW_WARNING			14		//TC_Warning: the theme's colour nearest the test's orange.
+#define TEST_WINDOW_VIEW			0x5657		//WindowTest.cpp's WINDOW_TEST_VIEW,
+#define TEST_WINDOW_VIEW_WIDTH		128			//its view's size
+#define TEST_WINDOW_VIEW_HEIGHT		96
+#define TEST_WINDOW_VIEW_CHANGE_X	200			//and the line past which it changes the frame.
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
@@ -43,9 +48,8 @@
 #define TEST_WINDOW_MAP				TestKernalOutput("wintest.map")		//and its map.
 #define TEST_WINDOW_PROFILE_PART	200			//A call tree node is written if it is this part of the run or more.
 #define TEST_WINDOW_PROFILE_MOST	100			//Functions in the report.
-#define TEST_WINDOW_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_
-#define TEST_WINDOW_FONT_FOLDER		TEST_WINDOW_COMMON "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib" _FS_ "Input" _FS_ "TrueTypeFont" _FS_
-#define TEST_WINDOW_FONT			"Inter-Regular-14pt"
+#define TEST_WINDOW_FONT_FILE		TestKernalOutput("WindowInter14.font65")
+#define TEST_WINDOW_THEME_FILE		TestKernalOutput("WindowJewelDark.theme")
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -103,8 +107,10 @@ static void TestKernalWindowWriteFrame(uint32* puiFrame, const char* szVariable)
 // Copies the blank SD card image to Output/WindowCard.img and puts
 // wintest.exe, the drivers of its machine's boards and the math tables on
 // it (the program is linked with them: without them every multiply is
-// wrong).  With bText also what WindowLib's components read: TestWindowLib's
-// font as \Input\TrueTypeFont (the folder the font names for its cels).
+// wrong).  With bText also what WindowLib's components read, both made here
+// as the files WinHCP65Lib reads: TestWindowLib's font
+// (TestWinHCP65WriteFontFile) and the Jewel dark theme's images
+// (TestWinHCP65WriteThemeFile).
 // The keyboard and the mouse are described in WinHCP65Lib, so no XML.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -130,9 +136,10 @@ static bool TestKernalPutWindowFiles(bool bText)
 
 	cImage.Init();
 	bResult = cImage.Open(TEST_HCP65_WINDOW_CARD_IMAGE);
-	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".font", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".font");
-	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".cels", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".cels");
-	bResult = bResult && cImage.PutDiskFile("\\Input\\TrueTypeFont\\" TEST_WINDOW_FONT ".png", TEST_WINDOW_FONT_FOLDER TEST_WINDOW_FONT ".png");
+	bResult = bResult && TestWinHCP65WriteFontFile(TEST_WINDOW_FONT_FILE);
+	bResult = bResult && cImage.PutDiskFile("\\Input\\Inter14.font65", TEST_WINDOW_FONT_FILE);
+	bResult = bResult && TestWinHCP65WriteThemeFile(TEST_WINDOW_THEME_FILE);
+	bResult = bResult && cImage.PutDiskFile("\\Input\\JewelDark.theme", TEST_WINDOW_THEME_FILE);
 	bResult = bResult && cImage.Save(TEST_HCP65_WINDOW_CARD_IMAGE);
 	cImage.Close();
 	cImage.Kill();
@@ -291,6 +298,188 @@ static void TestKernalWindowBoxes(STestKernal* psKernal)
 			(unsigned long long)cHCP65.NumCycles(), (unsigned long long)pcGraphics->NumBytesCopied());
 	}
 
+	free(puiFrame);
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// wintest.exe with a view (WinHCP65View.h): the view shows the program's
+// frame, the pointer is drawn over it, and the frame is shown again when
+// the program changes it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowView(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65VideoBoard*		pcVideo;
+	CHCP65GraphicsBoard*	pcGraphics;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	uint8*					puiRAM;
+	uint32*					puiFrame;
+	uint32					uiStatus;
+	uint32					uiWidth;
+	uint32					uiHeight;
+	uint32					uiPanel;
+	uint32					uiAccent;
+	uint32					uiBright;
+	uint32					uiEdge;
+	uint32					uiPixel;
+	uint32					uiInside;
+	uint32					uiAround;
+	int						iLeft;
+	int						iTop;
+	int						iRight;
+	int						iBottom;
+	int						x;
+	int						y;
+	int						iStep;
+	int						i;
+
+	if (!TestKernalPutWindowFiles(false))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_VIEW, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_SD, HCP65_SD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_VIDEO, HCP65_VIDEO_BOARD_NAME);
+	pcGraphics = (CHCP65GraphicsBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_GRAPHICS, HCP65_GRAPHICS_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_PS2, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	iStep = 0;
+	iLeft = 0;
+	iTop = 0;
+	iRight = 0;
+	iBottom = 0;
+	uiPanel = 0;
+	uiAccent = 0;
+	uiBright = 0;
+	uiEdge = 0;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_WINDOW_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+		uiWidth = 0;
+		uiHeight = 0;
+		if ((iStep < 3) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
+			uiAccent = TestKernalWindowEntry(pcVideo, TEST_WINDOW_ACCENT);
+			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
+			uiEdge = TestKernalWindowEntry(pcVideo, TEST_WINDOW_EDITOR);
+			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
+			{
+				//The frame where the view is, all of it and no more, and the window around it.
+				uiAround = 0;
+				uiInside = 0;
+				for (y = 0; y < TEST_WINDOW_HEIGHT; y++)
+				{
+					for (x = 0; x < TEST_WINDOW_WIDTH; x++)
+					{
+						uiPixel = TestKernalWindowPixel(puiFrame, x, y);
+						if (uiPixel == uiAccent)
+						{
+							if (uiInside == 0)
+							{
+								iLeft = x;
+								iTop = y;
+							}
+							uiInside++;
+							iRight = x;
+							iBottom = y;
+						}
+						else if (uiPixel == uiPanel)
+						{
+							uiAround++;
+						}
+					}
+				}
+				AssertInt(TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT, (int)uiInside);
+				AssertInt(TEST_WINDOW_VIEW_WIDTH - 1, iRight - iLeft);
+				AssertInt(TEST_WINDOW_VIEW_HEIGHT - 1, iBottom - iTop);
+				AssertTrue(uiAround > (uint32)(TEST_WINDOW_WIDTH * TEST_WINDOW_HEIGHT - TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT - 400));  //But the pointer.
+				AssertTrue((iRight < 160) && (iBottom < 120));
+				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_VIEW_FRAME");
+
+				//The pointer goes onto the view: it is drawn over the frame, and the window is back where it was.
+				cMouse.Move(iLeft + 40 - 160, iTop + 40 - 120);
+				iStep = 1;
+			}
+			else if ((iStep == 1) && (TestKernalWindowPixel(puiFrame, iLeft + 41, iTop + 43) == uiBright))
+			{
+				AssertInt((int)uiEdge, (int)TestKernalWindowPixel(puiFrame, iLeft + 40, iTop + 40));
+				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, iLeft + 42, iTop + 40));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 160, 120));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 161, 122));
+				//Past the line at which the program changes the frame.
+				cMouse.Move(TEST_WINDOW_VIEW_CHANGE_X + 10 - (iLeft + 40), 0);
+				iStep = 2;
+			}
+			else if ((iStep == 2) && (TestKernalWindowPixel(puiFrame, iLeft, iTop) == TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING)))
+			{
+				//The frame is the other colour, all of it, where the pointer was too; the window wasn't drawn again.
+				uiInside = 0;
+				for (y = iTop; y <= iBottom; y++)
+				{
+					for (x = iLeft; x <= iRight; x++)
+					{
+						if (TestKernalWindowPixel(puiFrame, x, y) == TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING))
+						{
+							uiInside++;
+						}
+					}
+				}
+				AssertInt(TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT, (int)uiInside);
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iRight + 1, iTop));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iLeft, iBottom + 1));
+				//Past the program's line: it ends.
+				cMouse.Move(50, 0);
+				iStep = 3;
+			}
+		}
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("window run %d: state %d, exit %d, step %d, frame %ux%u, pixel %08X\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, uiWidth, uiHeight,
+				(uiWidth == 640) ? TestKernalWindowPixel(puiFrame, 5, 5) : 0);
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(3, iStep);
 	free(puiFrame);
 	cMouse.Kill();
 	cKeyboard.Kill();
@@ -704,6 +893,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 		return;
 	}
 	TestKernalWindowBoxes(psKernal);
+	TestKernalWindowView(psKernal);
 	TestKernalWindowText(psKernal, NULL);
 }
 

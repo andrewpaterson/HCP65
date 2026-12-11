@@ -21,6 +21,9 @@
     <ClInclude Include="WinHCP65Devices.h">
       <Filter>Source</Filter>
     </ClInclude>
+    <ClInclude Include="WinHCP65Font.h">
+      <Filter>Source</Filter>
+    </ClInclude>
     <ClInclude Include="WinHCP65DeviceTables.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -31,6 +34,12 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Screen.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65Theme.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="WinHCP65View.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Window.h">
@@ -53,6 +62,9 @@
     <ClCompile Include="WinHCP65Devices.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="WinHCP65Font.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="WinHCP65Input.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -60,6 +72,12 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Screen.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65Theme.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65View.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Window.cpp">

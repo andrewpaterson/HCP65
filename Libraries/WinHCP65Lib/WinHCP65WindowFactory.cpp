@@ -3,10 +3,11 @@
 #include "WindowLib/Window.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/JewelTheme.h"
-#include "UserLib/HCP65VideoBoard.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65Clipboard.h"
 #include "WinHCP65Input.h"
+#include "WinHCP65Theme.h"
+#include "WinHCP65View.h"
 #include "WinHCP65WindowFactory.h"
 
 
@@ -26,6 +27,7 @@ void CWinHCP65WindowFactory::Init(CMallocator* pcMallocator)
 	mcColours.Init();
 	mpcInput = NULL;
 	muiNumWindows = 0;
+	muiNumViews = 0;
 	msPointer.Init(0, 0);
 	mbPointerMoved = false;
 	mbScreenFailed = false;
@@ -47,6 +49,8 @@ void CWinHCP65WindowFactory::Class(void)
 	U_Pointer(mpcInput);
 	U_Unknown(CWinHCP65Window* [WIN_HCP65_MAX_WINDOWS], mapcWindows);
 	U_Size(muiNumWindows);
+	U_Unknown(CWinHCP65View* [WIN_HCP65_MAX_VIEWS], mapcViews);
+	U_Size(muiNumViews);
 	U_2Int32(msPointer);
 	U_Bool(mbPointerMoved);
 	U_Bool(mbScreenFailed);
@@ -141,13 +145,6 @@ CNativeClipboard* CWinHCP65WindowFactory::CreateNativeClipboard(CClipboard* pcCl
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65WindowFactory::StartScreen(void)
 {
-	size	i;
-	uint32	uiRed;
-	uint32	uiGreen;
-	uint32	uiBlue;
-	uint32	uiAlpha;
-	static const uint8	gauiWinHCP65Pairs[VIDEO_WINDOW_NUM_PAIRS][2] = { VIDEO_WINDOW_PAIRS };
-
 	if (mcScreen.IsStarted())
 	{
 		return true;
@@ -159,15 +156,7 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 
 	if (mcColours.NumWindowColours() == 0)
 	{
-		for (i = 0; i < TC_NumColours; i++)
-		{
-			Get32BitColour(&uiRed, &uiGreen, &uiBlue, &uiAlpha, CJewelTheme::GetDarkColour((EThemeColour)i));
-			mcColours.AddWindowColour((uint8)uiRed, (uint8)uiGreen, (uint8)uiBlue);
-		}
-		for (i = 0; i < VIDEO_WINDOW_NUM_PAIRS; i++)
-		{
-			mcColours.AddPair(gauiWinHCP65Pairs[i][0], gauiWinHCP65Pairs[i][1]);
-		}
+		WinHCP65JewelDarkColours(&mcColours);
 	}
 	if (!mcScreen.Start(WIN_HCP65_WINDOW_COLOUR(TC_BrightText), WIN_HCP65_WINDOW_COLOUR(TC_Editor)))
 	{
@@ -314,8 +303,8 @@ void CWinHCP65WindowFactory::Moved(CInt32Rect* pcOld)
 //
 // Shows the screen again: pcArea of it has changed (NULL: only the
 // pointer may have moved).  What the screen says must be drawn is, from
-// every window's canvas, the lowest first, over black where the bottom
-// window doesn't cover it (a main window does).
+// every window (ShowWindow), the lowest first, over black where the
+// bottom window doesn't cover it (a main window does).
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
@@ -323,9 +312,6 @@ void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 	CInt32Rect			cDraw;
 	CInt32Rect			cWindow;
 	size				i;
-	Ptr<CCanvas>		pCanvas;
-	CWinHCP65Canvas*	pcNativeCanvas;
-	uint16				uiImage;
 
 	if (!mcScreen.Begin(pcArea, msPointer.x, msPointer.y, &cDraw))
 	{
@@ -345,20 +331,218 @@ void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 		}
 		for (i = 0; i < muiNumWindows; i++)
 		{
-			pCanvas = mapcWindows[i]->GetWindow()->GetCanvas();
-			if (pCanvas.IsNotNull())
-			{
-				pcNativeCanvas = (CWinHCP65Canvas*)pCanvas->GetNativeCanvas();
-				if (pcNativeCanvas && pcNativeCanvas->GetScreenImage(&uiImage))
-				{
-					mapcWindows[i]->GetScreenBounds(&cWindow);
-					mcScreen.DrawImage(uiImage, cWindow.GetLeft(), cWindow.GetTop(), &cDraw);
-				}
-			}
+			ShowWindow(mapcWindows[i], &cDraw);
 		}
 	}
 	mcScreen.End(msPointer.x, msPointer.y);
 	mbPointerMoved = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The part of the window that is in pcDraw of the screen, drawn into the
+// frame being drawn.  Its views' frames first, each where the view was
+// last drawn in the window; then the window's canvas: over a view with
+// entry 0 not drawn, so the frame shows where the window has drawn
+// nothing, and everywhere else with every entry drawn (a transparent blit
+// only where there is a view: the user's ruling, DRGViewPlan D-4).
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65WindowFactory::ShowWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcDraw)
+{
+	Ptr<CCanvas>		pCanvas;
+	CWinHCP65Canvas*	pcNativeCanvas;
+	CInt32Rect			cWindow;
+	CInt32Rect			cView;
+	CInt32Rect			cFrame;
+	CInt32Rect			acOver[WIN_HCP65_MAX_VIEWS];	//Where the canvas goes over a view.
+	CInt32Rect			acAround[WIN_HCP65_MAX_AREAS];	//The rest of the window's part.
+	CInt32Rect			acBefore[WIN_HCP65_MAX_AREAS];
+	CInt32Rect			cArea;
+	size				uiNumOver;
+	size				uiNumAround;
+	size				uiNum;
+	size				i;
+	size				j;
+	uint16				uiImage;
+	uint16				uiWidth;
+	uint16				uiHeight;
+
+	pCanvas = pcWindow->GetWindow()->GetCanvas();
+	if (pCanvas.IsNull())
+	{
+		return;
+	}
+	pcNativeCanvas = (CWinHCP65Canvas*)pCanvas->GetNativeCanvas();
+	if (pcNativeCanvas == NULL)
+	{
+		return;
+	}
+	pcWindow->GetScreenBounds(&cWindow);
+	acAround[0].Init(pcDraw);
+	acAround[0].ClipTo(&cWindow);
+	if ((acAround[0].GetWidth() <= 0) || (acAround[0].GetHeight() <= 0))
+	{
+		return;
+	}
+	uiNumAround = 1;
+	uiNumOver = 0;
+
+	for (i = 0; i < muiNumViews; i++)
+	{
+		if ((&mapcViews[i]->GetWindow() != pcWindow->GetWindow()) || !mapcViews[i]->GetWindowArea(&cView) || !mapcViews[i]->GetFrameImage(&uiImage, &uiWidth, &uiHeight))
+		{
+			continue;
+		}
+		cView.Init(cView.GetLeft() + cWindow.GetLeft(), cView.GetTop() + cWindow.GetTop(), cView.GetRight() + cWindow.GetLeft(), cView.GetBottom() + cWindow.GetTop());
+		cFrame.Init(cView.GetLeft(), cView.GetTop(), cView.GetLeft() + uiWidth, cView.GetTop() + uiHeight);
+		cView.ClipTo(pcDraw);
+		cView.ClipTo(&cWindow);
+		if ((cView.GetWidth() <= 0) || (cView.GetHeight() <= 0))
+		{
+			continue;
+		}
+
+		//The frame, over black if it is smaller than the view.
+		if ((cFrame.GetRight() < cView.GetRight()) || (cFrame.GetBottom() < cView.GetBottom()))
+		{
+			mcScreen.Fill(&cView, 0);
+		}
+		mcScreen.DrawImage(uiImage, cFrame.GetLeft(), cFrame.GetTop(), &cView);
+		acOver[uiNumOver] = cView;
+		uiNumOver++;
+
+		//What is left of the rest is what is above, below, left and right of the view.
+		uiNum = uiNumAround;
+		for (j = 0; j < uiNum; j++)
+		{
+			acBefore[j] = acAround[j];
+		}
+		uiNumAround = 0;
+		for (j = 0; j < uiNum; j++)
+		{
+			cArea = acBefore[j];
+			if ((cArea.GetLeft() >= cView.GetRight()) || (cArea.GetRight() <= cView.GetLeft()) || (cArea.GetTop() >= cView.GetBottom()) || (cArea.GetBottom() <= cView.GetTop()))
+			{
+				if (uiNumAround < WIN_HCP65_MAX_AREAS)
+				{
+					acAround[uiNumAround] = cArea;
+					uiNumAround++;
+				}
+				continue;
+			}
+			//With more parts than there is room for (many views side by side), the last aren't drawn.
+			if ((cArea.GetTop() < cView.GetTop()) && (uiNumAround < WIN_HCP65_MAX_AREAS))
+			{
+				acAround[uiNumAround].Init(cArea.GetLeft(), cArea.GetTop(), cArea.GetRight(), cView.GetTop());
+				uiNumAround++;
+			}
+			if ((cArea.GetBottom() > cView.GetBottom()) && (uiNumAround < WIN_HCP65_MAX_AREAS))
+			{
+				acAround[uiNumAround].Init(cArea.GetLeft(), cView.GetBottom(), cArea.GetRight(), cArea.GetBottom());
+				uiNumAround++;
+			}
+			if ((cArea.GetLeft() < cView.GetLeft()) && (uiNumAround < WIN_HCP65_MAX_AREAS))
+			{
+				acAround[uiNumAround].Init(cArea.GetLeft(), (cArea.GetTop() > cView.GetTop()) ? cArea.GetTop() : cView.GetTop(), cView.GetLeft(),
+					(cArea.GetBottom() < cView.GetBottom()) ? cArea.GetBottom() : cView.GetBottom());
+				uiNumAround++;
+			}
+			if ((cArea.GetRight() > cView.GetRight()) && (uiNumAround < WIN_HCP65_MAX_AREAS))
+			{
+				acAround[uiNumAround].Init(cView.GetRight(), (cArea.GetTop() > cView.GetTop()) ? cArea.GetTop() : cView.GetTop(), cArea.GetRight(),
+					(cArea.GetBottom() < cView.GetBottom()) ? cArea.GetBottom() : cView.GetBottom());
+				uiNumAround++;
+			}
+		}
+	}
+
+	if ((uiNumAround > 0) && pcNativeCanvas->GetScreenImage(&uiImage, false))
+	{
+		for (i = 0; i < uiNumAround; i++)
+		{
+			mcScreen.DrawImage(uiImage, cWindow.GetLeft(), cWindow.GetTop(), &acAround[i]);
+		}
+	}
+	if ((uiNumOver > 0) && pcNativeCanvas->GetScreenImage(&uiImage, true))
+	{
+		for (i = 0; i < uiNumOver; i++)
+		{
+			mcScreen.DrawImage(uiImage, cWindow.GetLeft(), cWindow.GetTop(), &acOver[i]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A view is the factory's from its Init to its Free.  False if there are
+// WIN_HCP65_MAX_VIEWS already: it is then never shown.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65WindowFactory::AddView(CWinHCP65View* pcView)
+{
+	if (muiNumViews == WIN_HCP65_MAX_VIEWS)
+	{
+		return gcLogger.Error2(__METHOD__, " There are too many views.", NULL);
+	}
+	mapcViews[muiNumViews] = pcView;
+	muiNumViews++;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65WindowFactory::RemoveView(CWinHCP65View* pcView)
+{
+	size	i;
+	size	j;
+
+	for (i = 0; i < muiNumViews; i++)
+	{
+		if (mapcViews[i] == pcView)
+		{
+			for (j = i + 1; j < muiNumViews; j++)
+			{
+				mapcViews[j - 1] = mapcViews[j];
+			}
+			muiNumViews--;
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A view's frame has changed: where the view is on the screen is shown
+// again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65WindowFactory::ShowView(CWinHCP65View* pcView)
+{
+	size		i;
+	CInt32Rect	cView;
+	CInt32Rect	cWindow;
+
+	if (!mcScreen.IsStarted() || !pcView->GetWindowArea(&cView))
+	{
+		return;
+	}
+	for (i = 0; i < muiNumWindows; i++)
+	{
+		if (mapcWindows[i]->GetWindow() == &pcView->GetWindow())
+		{
+			mapcWindows[i]->GetScreenBounds(&cWindow);
+			cView.Init(cView.GetLeft() + cWindow.GetLeft(), cView.GetTop() + cWindow.GetTop(), cView.GetRight() + cWindow.GetLeft(), cView.GetBottom() + cWindow.GetTop());
+			Show(&cView);
+			return;
+		}
+	}
 }
 
 

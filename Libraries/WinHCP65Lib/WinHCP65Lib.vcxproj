@@ -72,10 +72,13 @@
     <ClInclude Include="WinHCP65Clipboard.h" />
     <ClInclude Include="WinHCP65Colours.h" />
     <ClInclude Include="WinHCP65Devices.h" />
+    <ClInclude Include="WinHCP65Font.h" />
     <ClInclude Include="WinHCP65DeviceTables.h" />
     <ClInclude Include="WinHCP65Input.h" />
     <ClInclude Include="WinHCP65Keys.h" />
     <ClInclude Include="WinHCP65Screen.h" />
+    <ClInclude Include="WinHCP65Theme.h" />
+    <ClInclude Include="WinHCP65View.h" />
     <ClInclude Include="WinHCP65Window.h" />
     <ClInclude Include="WinHCP65WindowFactory.h" />
   </ItemGroup>
@@ -84,9 +87,12 @@
     <ClCompile Include="WinHCP65Clipboard.cpp" />
     <ClCompile Include="WinHCP65Colours.cpp" />
     <ClCompile Include="WinHCP65Devices.cpp" />
+    <ClCompile Include="WinHCP65Font.cpp" />
     <ClCompile Include="WinHCP65Input.cpp" />
     <ClCompile Include="WinHCP65Keys.cpp" />
     <ClCompile Include="WinHCP65Screen.cpp" />
+    <ClCompile Include="WinHCP65Theme.cpp" />
+    <ClCompile Include="WinHCP65View.cpp" />
     <ClCompile Include="WinHCP65Window.cpp" />
     <ClCompile Include="WinHCP65WindowFactory.cpp" />
   </ItemGroup>

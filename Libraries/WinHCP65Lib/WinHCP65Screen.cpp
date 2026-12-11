@@ -151,19 +151,21 @@ uint32 CWinHCP65Screen::NumShows(void) const { return muiShows; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Gives the kernal a canvas's pixels, uiWidth by uiHeight entries of the
-// window palette, every one drawn.  They must stay where they are until
-// RemoveImage.  False if the kernal has no handle left.
+// Gives the kernal an image's pixels, uiWidth by uiHeight, of kind
+// WIN_HCP65_IMAGE_* and drawn in palette uiPalette (WIN_HCP65_NO_PALETTE
+// for a direct one, whose second plane is its palette numbers).  They must
+// stay where they are until RemoveImage.  False if the kernal has no
+// handle left.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Screen::AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16* puiImage)
+bool CWinHCP65Screen::AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiKind, uint16 uiPalette, uint16* puiImage)
 {
 #if defined(__W65C816__)
 	if (!mbStarted)
 	{
 		return false;
 	}
-	return KernalScreenAddImage(pvPixels, uiWidth, uiHeight, 0, KERNAL_SCREEN_WINDOW_PALETTE, puiImage) == KERNAL_DEVICE_SUCCESS;
+	return KernalScreenAddImage(pvPixels, uiWidth, uiHeight, uiKind, uiPalette, puiImage) == KERNAL_DEVICE_SUCCESS;
 #else
 	*puiImage = 0;
 	return mbStarted;

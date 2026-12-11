@@ -16,6 +16,9 @@ Part D).
 | [`CWinHCP65Canvas`] | A canvas: an image of a byte a pixel, each an entry of the window palette, and everything drawn on it. |
 | [`CWinHCP65Colours`] | A colour's entry in the window palette, and the entry of a partly covered pixel. |
 | [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images and the pointer's, the blits and the flip. |
+| [`WinHCP65WriteTheme`], [`WinHCP65ReadJewelDarkTheme`] | A theme's images as a file made on the host and read on the machine. |
+| [`CWinHCP65View`] | A component that shows a frame something else draws: a 3D view, a picture. |
+| [`WinHCP65WriteFont`], [`WinHCP65ReadFont`] | A font as one file made on the host and read on the machine. |
 | [`CWinHCP65Input`] | The PS2 Board's two ports as InputLib's standard keyboard and mouse. |
 | [`CWinHCP65Keys`] | The keyboard's bytes as Windows raw input's keys. |
 | [`CWinHCP65Clipboard`] | Text, kept by the factory: there is nothing outside the program to share it with. |
@@ -68,6 +71,47 @@ palette hasn't it is the text or the background, whichever is more of the pixel:
 
 [`CWinHCP65Colours::Pixel`] is still a colour as a direct colour pixel, for pictures; nothing draws with it yet.
 
+### The theme's images
+
+Drawing the Jewel dark theme's images on the machine took 56 seconds, so they are made on the host and read from the
+card (the user's ruling, 2026-12-11).  [`WinHCP65WriteTheme`] takes a theme made as WindowLib makes it everywhere and
+writes every cel of its button sets, check boxes, scroll bars and images: their pixels packed into one picture of two
+bytes a pixel, the window palette's entry of the pixel's colour and its coverage, then each cel's place in the
+picture, its offsets and its alignment.  [`WinHCP65ReadJewelDarkTheme`] reads the picture into one image and makes
+the cels over it, in a theme whose colours, sizes and menu styles WindowLib makes as always
+([`CJewelTheme::SetColours`], [`CJewelTheme::SetMetrics`]); a canvas draws such a cel's entries as they are.  The
+sets are given their cels through small subclasses here, so WindowLib isn't changed.  The file's layout is in
+[`WinHCP65Lib/WinHCP65Theme.h`].
+
+The ruling was a byte a pixel, each image against its own background.  The images keep coverage instead, as
+transparent canvases do, so one image is right on any background.
+
+### A view
+
+A [`CWinHCP65View`] shows a frame the program draws itself (a 3D view's renderer): its pixels are the program's, in a
+palette of its own or in direct colour (two planes, the indices then the palette numbers), and the kernal is given
+a handle to them ([`CWinHCP65View::SetFrame`]).  The view has no pixels of its own.  When it is drawn it makes its
+part of the window's canvas entry 0, which no colour is ([`CWinHCP65Canvas::DrawHole`]); what the window draws over
+the view afterwards (the view's children, a menu) is entries again.  When the screen is drawn
+([`CWinHCP65WindowFactory::ShowWindow`]) the frame is drawn first and the window's canvas over the view's rectangle
+with entry 0 not drawn, so the frame shows where the window has drawn nothing; the rest of the window's part is drawn
+with every entry, as a window with no view is (the user's ruling, DRGViewPlan D-4: a transparent blit only where
+there is a view).  The canvas has a second handle for that, to the same pixels.
+
+[`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the
+frame, the window over it and the pointer, and nothing of the window is drawn again.  A frame is shown from the
+view's top left at its own size, over black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
+
+### The font
+
+SupportLib's font is three files, two of them text and one a PNG, and took 26 seconds to read on the machine: the PNG
+inflated and unfiltered, the glyphs and their cels parsed.  The host reads those and writes one file
+([`WinHCP65WriteFont`]): the font's name and sizes, each glyph's key, step and place in the picture in binary, and
+the picture's coverage, a byte a pixel.  [`WinHCP65ReadFont`] makes the same font from it through SupportLib's own
+[`CFontDescription::PutGlyph`] and [`CFont`], white, its picture four bytes a pixel as SupportLib's reader makes it,
+because SupportLib's blitters draw it.  The file is for the HCP65 only (the user's ruling, 2026-12-11); its layout is
+in [`WinHCP65Lib/WinHCP65Font.h`].
+
 ## Input
 
 [`CWinHCP65Input`] opens the PS2 Board's port 1 for the keyboard and port 2 for the mouse
@@ -94,11 +138,20 @@ tells the window on top.  A window waiting for events polls the ports every time
   another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
   where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
+- The kernal test's view scene (`wintest.exe` with its view argument): the frame is on the screen where the view is,
+  every pixel of it and no more, with the window around it; the pointer is drawn over the frame; and when the
+  program changes the frame and shows it, the screen has the new one, where the pointer was too.
+  `TEST_HCP65_WINDOW_VIEW_FRAME` names a file for the frame.
+- `TestWinHCP65`'s theme test writes the Jewel dark theme and reads it back: every cel's size, offsets, alignment
+  and pixels (each the made one's colour's entry and opacity), the sets' sizes and colours, and a file cut short or
+  not a theme's refused.
+- `TestWinHCP65`'s font test writes TestWindowLib's Inter 14 and reads it back: its name and sizes, every glyph by
+  its key, the picture's opacity, and a file cut short or not a font's refused.
 - `TestWinHCP65`'s devices test reads WinInputLib's XML and compares the two descriptions it gives with the ones
   the tables make: their sources, values, tests, generics and variables.  It fails when the XML changes and
   `DeviceTables.py` hasn't been run.
-- The Window test again with WindowLib's components: the program reads a font from the card, makes the Jewel dark
-  theme, and shows a label and a text field with the focus.  The test types A on the
+- The Window test again with WindowLib's components: the program reads a font and the Jewel dark
+  theme's images from the card (the test makes both files for it), and shows a label and a text field with the focus.  The test types A on the
   PS/2 keyboard and sees the character drawn, and that the label's and the field's text have smooth edges (pixels in the palette's edge
   entries); the program's exit code says the field holds it, so the key went from
   the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
@@ -113,15 +166,15 @@ nearest two million, seconds at the board's 25 MHz):
 | Part | Cycles | Seconds |
 |---|---|---|
 | The kernal's boot and the program's load (1.2 MB) | 241M | 9.7 |
-| The font read (TestWindowLib's Inter 14, a colour PNG) | 648M | 25.9 |
-| The Jewel dark theme made (its images drawn) | 1,404M | 56.2 |
+| The font read (648M, 25.9 s, as SupportLib's three files with a colour PNG; now one file) | 44M | 1.8 |
+| The Jewel dark theme made (1,404M, 56.2 s, when its images were drawn; now read from the card) | 32M | 1.3 |
 | The label and the text field made and laid out | 36M | 1.4 |
 | The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
 | WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated) | 136M | 5.4 |
 | The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented) | 52M | 2.1 |
 | A typed character drawn (60M, 2.4 s) | 36M | 1.4 |
 
-The start is a minute and forty seconds and a key takes over a second to show: neither is usable yet.  Each new
+The start is 22 seconds, 9 of them the kernal's boot and the program's load, and a key takes over a second to show: neither is usable yet.  Each new
 chord is compared with every chord made before it (16,110 comparisons for 180 chords:
 [`CInputChords::FindMatchingChord`]); a comparison no longer allocates.  Where the
 cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
@@ -150,7 +203,9 @@ gone); one of the theme's images, the eye, is 351M.
   the console is the UART's (DRGViewPlan's questions).
 - A window can't be dragged, and only the first can be full screen.
 - A second window (a dialog, a menu) hasn't been shown on the machine.
-- A picture in direct colour (a canvas is the window palette's entries only), and the 3D view (DRGViewPlan D-4).
+- A picture in direct colour drawn on a canvas (a canvas is the window palette's entries only: a
+  [`CWinHCP65View`] shows one).  A view's frame in direct colour or a palette of its own hasn't been shown on the
+  machine (the test's is the window palette's), nor a component over a view, nor a frame sized to its view.
 - A window's pixels read back ([`CWindow`]'s read-back) are entries, not colours.
 - Where two smooth edges meet in a transparent canvas, the one that covers more of the pixel stays: they aren't
   mixed.
