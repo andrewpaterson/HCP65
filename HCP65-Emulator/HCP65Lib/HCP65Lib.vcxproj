@@ -36,6 +36,7 @@
     <ClCompile Include="HCP65Blitter.cpp" />
     <ClCompile Include="HCP65Graphics.cpp" />
     <ClCompile Include="HCP65LCD.cpp" />
+    <ClCompile Include="HCP65ClockDevice.cpp" />
     <ClCompile Include="HCP65Coprocessor.cpp" />
     <ClCompile Include="HCP65VIA.cpp" />
     <ClCompile Include="HCP65MemoryBoard.cpp" />
@@ -63,6 +64,7 @@
     <ClInclude Include="HCP65Blitter.h" />
     <ClInclude Include="HCP65Graphics.h" />
     <ClInclude Include="HCP65LCD.h" />
+    <ClInclude Include="HCP65ClockDevice.h" />
     <ClInclude Include="HCP65Coprocessor.h" />
     <ClInclude Include="HCP65VIA.h" />
     <ClInclude Include="HCP65MemoryBoard.h" />

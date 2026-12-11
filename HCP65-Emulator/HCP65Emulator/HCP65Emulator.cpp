@@ -1,3 +1,4 @@
+#include <time.h>
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
@@ -145,6 +146,7 @@ void CHCP65EmulatorApp::Init(void)
 	mcMachine.Init();
 	mbMachine = false;
 	mcMainboard.Init();
+	mcMainboard.SetClockStart((int64)time(NULL));	//The Clock Device starts at the host's time (Kernal/ClockPlan.txt Q4).
 	mcDebugger.Init();
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
@@ -470,6 +472,7 @@ void CHCP65EmulatorApp::TakeDownMachine(void)
 		GetProcessor(i)->SetDevice(HCP65_PROCESSOR_DEVICE_SOCKET, NULL);
 		GetProcessor(i)->SetHeldInReset(false);
 	}
+	mcHCP65.SetDevice(HCP65_CLOCK_DEVICE_SOCKET, NULL);
 	szError.Kill();
 	mcHCP65.GetRegisters()->SetMPUID(0);
 	mcRunner.SetMachine(NULL);

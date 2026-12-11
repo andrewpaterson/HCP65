@@ -20,6 +20,7 @@ void TestHCP65Blitter(void);
 void TestHCP65Graphics(void);
 void TestHCP65LCD(void);
 void TestHCP65Coprocessor(void);
+void TestHCP65Clock(void);
 void TestHCP65Debugger(void);
 void TestHCP65Font(void);
 void TestHCP65Kernal(void);
@@ -41,6 +42,7 @@ static const STestFile gasTestFiles[] =
 	{ TestHCP65Graphics, "TestHCP65Graphics", false },
 	{ TestHCP65LCD, "TestHCP65LCD", false },
 	{ TestHCP65Coprocessor, "TestHCP65Coprocessor", false },
+	{ TestHCP65Clock, "TestHCP65Clock", false },
 	{ TestHCP65Debugger, "TestHCP65Debugger", false },
 	{ TestHCP65Kernal, "TestHCP65Kernal", true },
 };

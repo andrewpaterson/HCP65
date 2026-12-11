@@ -97,6 +97,7 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | Blitter Board | [`CHCP65BlitterBoard`] | Copies in main memory as the bus master, 2 processor cycles a byte. |
 | Graphics Board | [`CHCP65GraphicsBoard`] | A Blitter Board that reads each byte through an offset table. |
 | Coprocessor Board | [`CHCP65CoprocessorBoard`] | [Below](#the-coprocessor-board). |
+| Clock Device | [`CHCP65ClockDevice`] | MPU0's device 2 on Mainboard Small and Full, made by the mainboard: [below](#the-clock-device). |
 
 Each board makes its own device ROM with DeviceRomLib's [`CDeviceROM`], as the real board's image would be, so the
 kernal finds and drives it as it would a real one.  TestHCP65Lib checks each board's ROM against what
@@ -161,6 +162,25 @@ processor's `~NMI2`, its Break 2 input, latched on the edge; an IRQ is the proce
 Small Device's register 0, D0, asks for MPU0's attention, which is MPU0's device 7 interrupt.  Neither board has a
 device ROM: they decode A0-A4 alone, so the registers repeat every 32 bytes.  The Processor Reset Device beside the
 Full Device (its offset 8 resets the machine) isn't emulated, on either mainboard.
+
+### The Clock Device
+
+The Clock Device board is MPU0's device 2 on both mainboards: a BQ4802LY real time clock with a battery, at the
+offsets with A4 set (its 16 registers repeat every 32 bytes), beside the Status Device, a display that is only written,
+at A4 clear, which reads as the bus's pull-ups (`Kernal/ClockPlan.txt` has the schematics' reading).  It has no device
+ROM.  [`CHCP65ClockDevice`] is it: [`CHCP65Mainboard`] has one whatever the mainboard, and plugs it in with MPU0's
+boards on Small and Full ([`CHCP65Mainboard::HasClockDevice`]), as it does the processor devices.  It counts a second
+each 32,768 ticks of [`CHCP65::CrystalTick`], as the chip counts its own crystal, from the first tick it sees, so a run
+gives the same times every time.  The registers are BCD.  As the datasheet says, they are a copy of the counters made
+each second: UTI set freezes it, time registers written while UTI is set go to the copy, and clearing UTI starts the
+counters from it; one written while UTI is clear is lost.  A copy that isn't a date stops the clock until one is
+written.  12 hour mode, the day of week (which the chip only counts), the alarm, rate and enable registers and the
+century are kept as the chip keeps them.  Reset does nothing.
+
+Where it starts: a description's `<Clock Start="2026-12-11T14:35:02" Battery="Flat"/>` (UTC; a flat battery clears
+BVF and leaves registers of 0, not a date), else the program's [`CHCP65Mainboard::SetClockStart`]: the emulator gives
+the host's time, and the tests leave [`HCP65_CLOCK_DEFAULT_START`], 2026-01-01 00:00:00 (`ClockPlan.txt` Q4).  A
+description written back keeps its `<Clock>` tag as read.
 
 ### Running the processors together
 
@@ -312,6 +332,8 @@ The board has none of these; they are the emulator's:
   ignores writes to it, so its command sequences aren't modelled.
 - The device clock's holds (VIA Control's, and the other boards' Clock Hold Standard) aren't emulated: a device
   access takes the processor's cycles and no more.
+- The Clock Device's alarm and periodic interrupts (its interrupt line never goes low), its watchdog, power fail and
+  battery backup (the emulated machine never loses power), and DSE's daylight saving.
 - A coprocessor clocked while the main bus has its memory doesn't run (it would read an empty bus).  The debugger
   can't see the coprocessors yet (`Kernal/CoprocessorPlan.txt` part D).
 - Board State's presence bits beyond S0 (the timer) and S4 (the kernel mode board) aren't documented.

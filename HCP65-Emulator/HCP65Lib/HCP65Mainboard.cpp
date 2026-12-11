@@ -100,6 +100,12 @@ void CHCP65Mainboard::Init(void)
 		mapcSmallDevices[i] = NULL;
 	}
 	mpcFullDevice = NULL;
+	mpcClockDevice = NewMalloc<CHCP65ClockDevice>();
+	mpcClockDevice->Init();
+	miClockDefault = HCP65_CLOCK_DEFAULT_START;
+	miClockStart = HCP65_CLOCK_DEFAULT_START;
+	mbClockDescribed = false;
+	mbClockFlat = false;
 	muiBurst = 0;
 	masSpares.Init();
 	mszCard.Init();
@@ -129,6 +135,7 @@ void CHCP65Mainboard::Kill(void)
 		SafeKill(mapcSmallDevices[iProcessor]);
 	}
 	SafeKill(mpcFullDevice);
+	SafeKill(mpcClockDevice);
 	for (uiSpare = 0; uiSpare < masSpares.NumElements(); uiSpare++)
 	{
 		SafeKill(masSpares.Get(uiSpare)->pcBoard);
@@ -277,9 +284,18 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 		abSeen[i] = false;
 		mabFitted[i] = (i == 0);
 	}
+	mbClockDescribed = false;
+	mbClockFlat = false;
 	for (pcProcessor = pcTag->GetTag(&sIterator); pcProcessor; pcProcessor = pcTag->GetNextTag(&sIterator))
 	{
-		if (!LoadProcessor(pcProcessor, szDirectory, abSeen, pszError))
+		if (strcmp(pcProcessor->GetName(), HCP65_MAINBOARD_CLOCK_TAG) == 0)
+		{
+			if (!LoadClock(pcProcessor, pszError))
+			{
+				return false;
+			}
+		}
+		else if (!LoadProcessor(pcProcessor, szDirectory, abSeen, pszError))
 		{
 			return false;
 		}
@@ -288,6 +304,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	{
 		MakeProcessorDevices();
 	}
+	StartClock();
 	return true;
 }
 
@@ -335,6 +352,120 @@ CHCP65Device* CHCP65Mainboard::GetProcessorDevice(int iProcessor)
 		return mpcFullDevice;
 	}
 	return mapcSmallDevices[iProcessor];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The <Clock> tag: Start, a UTC date and time as 2026-12-11T14:35:02, and
+// Battery, Good (the default) or Flat.  Only Small and Full have the
+// Clock Device.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
+{
+	char*	szStart;
+	char*	szBattery;
+	int		iYear;
+	int		iMonth;
+	int		iDay;
+	int		iHour;
+	int		iMinute;
+	int		iSecond;
+	char	cEnd;
+	int		aiMonthDays[12] = { 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+
+	if ((meType != HMB_Small) && (meType != HMB_Full))
+	{
+		return HCP65XMLError(pszError, pcTag, "Only the Small and Full Mainboards have the Clock Device", NULL);
+	}
+	if (mbClockDescribed)
+	{
+		return HCP65XMLError(pszError, pcTag, "The clock is described twice", NULL);
+	}
+	mbClockDescribed = true;
+	miClockStart = miClockDefault;
+	szStart = pcTag->GetStringAttribute("Start");
+	if (szStart)
+	{
+		if ((sscanf(szStart, "%d-%d-%dT%d:%d:%d%c", &iYear, &iMonth, &iDay, &iHour, &iMinute, &iSecond, &cEnd) != 6) ||
+			(iYear < 1) || (iYear > 9999) || (iMonth < 1) || (iMonth > 12) || (iDay < 1) || (iDay > aiMonthDays[iMonth - 1]) ||
+			(iHour < 0) || (iHour > 23) || (iMinute < 0) || (iMinute > 59) || (iSecond < 0) || (iSecond > 59))
+		{
+			return HCP65XMLError(pszError, pcTag, "Start must be a date and time as 2026-12-11T14:35:02, not ", szStart);
+		}
+		miClockStart = CHCP65ClockDevice::DaysFromCivil(iYear, iMonth, iDay) * 86400 + iHour * 3600 + iMinute * 60 + iSecond;
+	}
+	szBattery = pcTag->GetStringAttribute("Battery");
+	if (szBattery)
+	{
+		if (strcmp(szBattery, "Flat") == 0)
+		{
+			mbClockFlat = true;
+		}
+		else if (strcmp(szBattery, "Good") != 0)
+		{
+			return HCP65XMLError(pszError, pcTag, "Battery must be Good or Flat, not ", szBattery);
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The clock as the description, or the program, says it starts.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Mainboard::StartClock(void)
+{
+	if (mbClockDescribed)
+	{
+		mpcClockDevice->SetTime(miClockStart, !mbClockFlat);
+	}
+	else
+	{
+		mpcClockDevice->SetTime(miClockDefault, true);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the clock starts when the description doesn't say: the emulator
+// app gives the host's time, the tests leave HCP65_CLOCK_DEFAULT_START
+// (Kernal/ClockPlan.txt Q4).  A clock already described keeps its start.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Mainboard::SetClockStart(int64 iTime)
+{
+	miClockDefault = iTime;
+	if (!mbClockDescribed)
+	{
+		mpcClockDevice->SetTime(iTime, true);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The Clock Device, whatever the mainboard (only Small and Full plug it
+// in: HasClockDevice).
+//
+//////////////////////////////////////////////////////////////////////////
+CHCP65ClockDevice* CHCP65Mainboard::GetClockDevice(void)
+{
+	return mpcClockDevice;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::HasClockDevice(void) const
+{
+	return (meType == HMB_Small) || (meType == HMB_Full);
 }
 
 
@@ -484,6 +615,12 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 {
 	int		i;
 	int		iProcessor;
+	int64	iDays;
+	int64	iSeconds;
+	int64	iYear;
+	int		iMonth;
+	int		iDay;
+	char	szStart[32];
 
 	pcWriter->Begin(HCP65_MAINBOARD_XML_TAG);
 	pcWriter->Attribute("Type", gaszHCP65MainboardTypes[meType - HMB_Any]);
@@ -513,6 +650,25 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 				mapcBoards[iProcessor][i]->SaveXML(pcWriter);
 				pcWriter->End();
 			}
+		}
+		pcWriter->End();
+	}
+	if (mbClockDescribed && HasClockDevice())
+	{
+		pcWriter->Begin(HCP65_MAINBOARD_CLOCK_TAG);
+		iDays = miClockStart / 86400;
+		iSeconds = miClockStart - iDays * 86400;
+		if (iSeconds < 0)
+		{
+			iSeconds += 86400;
+			iDays--;
+		}
+		CHCP65ClockDevice::CivilFromDays(iDays, &iYear, &iMonth, &iDay);
+		snprintf(szStart, sizeof(szStart), "%04d-%02d-%02dT%02d:%02d:%02d", (int)iYear, iMonth, iDay, (int)(iSeconds / 3600), (int)((iSeconds / 60) % 60), (int)(iSeconds % 60));
+		pcWriter->Attribute("Start", szStart);
+		if (mbClockFlat)
+		{
+			pcWriter->Attribute("Battery", "Flat");
 		}
 		pcWriter->End();
 	}
@@ -645,6 +801,10 @@ bool CHCP65Mainboard::PlugIn(CHCP65* pcHCP65, int iProcessor)
 		{
 			bResult = pcHCP65->SetDevice(i, mapcBoards[iProcessor][i]) && bResult;
 		}
+	}
+	if ((iProcessor == 0) && HasClockDevice())
+	{
+		bResult = pcHCP65->SetDevice(HCP65_CLOCK_DEVICE_SOCKET, mpcClockDevice) && bResult;
 	}
 	if (mpcFullDevice)
 	{

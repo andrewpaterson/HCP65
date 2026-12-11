@@ -5,11 +5,13 @@
 #include "BaseLib/Chars.h"
 #include "HCP65.h"
 #include "HCP65ProcessorDevices.h"
+#include "HCP65ClockDevice.h"
 
 
 #define HCP65_MAINBOARD_XML_TAG			"Mainboard"
 #define HCP65_MAINBOARD_PROCESSOR_TAG	"Processor"
 #define HCP65_MAINBOARD_BOARD_TAG		"Board"
+#define HCP65_MAINBOARD_CLOCK_TAG		"Clock"
 #define HCP65_MAINBOARD_MAX_PROCESSORS	3			//The Full Mainboard's processor sockets.
 
 
@@ -47,6 +49,7 @@ enum EHCP65Mainboard
 //      </Board>
 //      <Board Socket="16" Type="Sound Board"/>
 //    </Processor>
+//    <Clock Start="2026-12-11T14:35:02" Battery="Flat"/>	Optional, Small and Full: the Clock Device's time (UTC).
 //  </Mainboard>
 //
 //A Board's Type is the name in its device ROM; its other attributes are its own (CHCP65Device::LoadXML), with files
@@ -59,10 +62,14 @@ enum EHCP65Mainboard
 //
 //Mainboard Full's own boards, its Processor Full Device and Processor Small Devices (each processor's device 7), aren't
 //in the description: the mainboard makes them, plugs them in with each processor's boards and links them (PlugIn),
-//and gives each processor its identifier (NMI State's D6 and D7, the mainboard's straps).
+//and gives each processor its identifier (NMI State's D6 and D7, the mainboard's straps).  The Clock Device (MPU0's
+//device 2 on Mainboard Small and Full) is the same: the mainboard has it whatever its type, and plugs it in with MPU0's
+//boards.  It starts at the <Clock> tag's Start (default the program's SetClockStart, else HCP65_CLOCK_DEFAULT_START),
+//with a good battery unless Battery="Flat" (Kernal/ClockPlan.txt F2 and Q4).
 //
 //SetType changes the mainboard (the Board Configuration dialog's choice) once every board is out of its socket: take
-//them out with ChangeBoards, and the processor devices out of each processor's device 7, first.
+//them out with ChangeBoards, and the processor devices out of each processor's device 7 and the Clock Device out of
+//MPU0's device 2, first.
 //
 //The mainboard makes and owns the boards: Kill them after the HCP65 they are plugged into.  A subclass can make more
 //kinds of board (a test's own) by overriding CreateBoard.
@@ -82,6 +89,11 @@ protected:
 	uint64			muiBurst;								//Interleave's: the machine's burst, 0 for its own.
 	CHCP65ProcessorFullDevice*	mpcFullDevice;					//Mainboard Full's, NULL on the others.
 	CHCP65ProcessorSmallDevice*	mapcSmallDevices[HCP65_MAINBOARD_MAX_PROCESSORS];	//MPU1's and MPU2's.
+	CHCP65ClockDevice*	mpcClockDevice;							//Plugged in on Small and Full only.
+	int64			miClockDefault;							//SetClockStart's: the clock's start without a <Clock> tag.
+	int64			miClockStart;							//The <Clock> tag's Start.
+	bool			mbClockDescribed;						//The description has a <Clock> tag.
+	bool			mbClockFlat;							//Its Battery is Flat.
 	CArrayHCP65SpareBoards	masSpares;						//The boards taken out.
 	CChars			mszCard;								//SetCard's, put in the first SD Card Board.
 	CArrayChars		maszComments;							//Before <Mainboard> in the description read, for Write.
@@ -108,6 +120,9 @@ public:
 	const char*		GetBoardType(int iSocket, int iProcessor = 0);
 	CHCP65Device*	FindBoard(const char* szType);
 	CHCP65Device*	GetProcessorDevice(int iProcessor);
+	CHCP65ClockDevice*	GetClockDevice(void);
+	bool			HasClockDevice(void) const;
+	void			SetClockStart(int64 iTime);
 	bool			CanHold(int iSocket, const char* szType, int iProcessor = 0);
 
 	static int		NumProcessors(EHCP65Mainboard eType);
@@ -121,6 +136,8 @@ public:
 protected:
 	bool			LoadProcessor(CMarkupTag* pcTag, const char* szDirectory, bool* pbSeen, CChars* pszError);
 	bool			LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* szDirectory, CChars* pszError);
+	bool			LoadClock(CMarkupTag* pcTag, CChars* pszError);
+	void			StartClock(void);
 	bool			PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, const char* szType);
 	void			TakeOutBoard(CHCP65* pcHCP65, int iProcessor, int iSocket);
 	bool			IsProcessor(int iProcessor) const;

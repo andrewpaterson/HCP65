@@ -1,5 +1,5 @@
-Status: in progress 2026-12-11 — Q1-Q4 answered; D3 (64 bit time_t) built; Part F (the emulated clock) being built
-Next: Part F's tests, then Part B (the kernal's clock), then C, D, E, G and H
+Status: in progress 2026-12-11 — Q1-Q4 answered; D3 (64 bit time_t) and Part F (the emulated clock) built; Part B (the kernal's clock) being built
+Next: Part B, then C, D, E, G and H
 Waiting on the user: nothing yet (questions found while building are under "Questions found while building")
 
 The real time clock in the kernal - plan
@@ -111,6 +111,13 @@ F2 Its time counts from the emulated cycles (25MHz), not the host's clock, so a 
    each program telling CHCP65Mainboard which (Q4).
 F3 Not emulated (a row in hardware.md's list): the periodic and alarm interrupts, the watchdog, power fail, and the
    Status Device's display.
+   Built 2026-12-11: CHCP65ClockDevice (HCP65Lib/HCP65ClockDevice.h), counting a second each 32,768 crystal ticks
+   (CHCP65::CrystalTick) from the first it sees.  Writes to the time registers take effect only while UTI is set, as
+   the datasheet's copy works; a copy that isn't a date stops the clock.  The tag is <Clock Start=... Battery=...>
+   (shorter than F2's <ClockDevice>), refused on Mainboard Any, and written back when it was read.  The tests
+   (CHCP65Mainboard::SetClockStart unset) start at 2026-01-01 00:00:00 UTC.  TestHCP65Clock: the date sums, counting
+   over a minute, an hour, a day and a leap day, setting it, 12 hour mode, a flat battery, and the mainboard's tag
+   and a W65C816 program reading the seconds go by.  hardware.md has its section.
 
 Part G: tests
 -------------
