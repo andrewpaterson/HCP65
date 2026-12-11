@@ -1,0 +1,286 @@
+Status: in progress 2026-12-11 — Part H (CImageCopier copies rows) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; D-3 can now be designed from what H left
+Waiting on the user: the go-ahead to build; the PNG reader and the font's picture (D-3); Q1 (the window palette's colours) when Part A reaches it
+
+DRGView: a DRG viewer for the HCP65 - plan
+==========================================
+
+Written 2026-12-11.  The user's intent: a program on the HCP65 that opens a DRG scene file and shows it, Goober.DRG
+first, drawn by the Coprocessor Board's four W65C816s at ten frames a second or more, as the start of a general
+renderer, and through WindowLib.  The user's decisions are listed first; the points marked "my choice" are mechanics I
+settled, for the user to read.  Nothing here is built: the numbers are from drafts run on the emulated W65C816
+(TestSupportLib65's runner, Release x64, the fast simulator), kept in ~/CodaphelaGoober/2026-12-10 (draft, tools,
+window), not in the repositories.
+
+
+The user's decisions
+--------------------
+
+D1  The file is a real DRG with small images, read by SupportLib's own scene code (CScene::ReadFile).  The walk is
+    baked at start-up: the scene's animation code can't play it live (2026-12-10).
+D2  Everything is drawn through WindowLib: the 3D view is a WindowLib component, not a private path to the screen
+    (2026-12-10, "we're going to try for Everything through WindowLib").
+D3  The screen is 320 by 240 in direct colour, with 16 palettes kept aside (2026-12-10).
+D4  The kernal keeps one palette for window and component drawing.  A program can ask for a palette of its own, or use
+    the window one.  With nothing drawing in direct colour any unused palette can be given, otherwise any unused one
+    of the 15 (2026-12-11).  The Video Board has 128 palettes.
+D5  One program has the screen, as now.  "Eventually we'll allow windowed programs but today is not that day"
+    (2026-12-11).
+D6  The viewer is a turntable with playback, a menu bar and WindowLib's file chooser (2026-12-11).
+D7  Raster65Lib, WinHCP65Lib and DRGView are HCP65's; DRGShrink is CommonLibraries/Tools/DRGShrink.  WindowLib stays
+    in CommonLibraries, and WinHCP65Lib is one more native back end, as WinRefLib, WinGdiLib and X11Lib are
+    (2026-12-11).
+D8  DRGShrink reduces the mesh on the PC; the viewer draws what the file holds (2026-12-11).
+D9  The performance reached in the drafts "is good for now" (2026-12-10): no more renderer speed work is planned here
+    than bringing the drafts in.
+D10 The graphics device fills: one source pixel blitted across many destination pixels (2026-12-10).
+
+
+The machine (my choice)
+-----------------------
+
+A Video Board and three memory boards (10MB of main memory), a Coprocessor Board with four W65C816s at 40MHz, a
+Graphics Board, a PS/2 Board with a keyboard and a mouse, the main processor at 25MHz as the emulator runs it.
+
+
+What was measured
+-----------------
+
+Rendering, one pose of Goober, 320 by 240, one band buffer of 60 rows, on one W65C816; "at best" is four coprocessors
+at 40MHz with nothing lost to the host's copying:
+
+  Full mesh (6,134 triangles)       44.9M cycles a frame    3.6 frames a second at best
+  Quarter mesh (1,534 triangles)    18.3M cycles a frame    8.7 frames a second at best
+
+  Of the quarter mesh's 18.3M: triangle set-up and rows about 7.2M, pixels about 5.7M, the vertex stage about 2.6M,
+  the clear 1.3M, cull and sort about 1.1M.  A 16 by 16 bit multiply is about 190 cycles and a triangle needs about 23.
+
+The 8 bit, bone-relative vertex stage over the whole walk (78 steps), against exact positions: error mean 0.18 of a
+pixel, worst 0.69; its change from one frame to the next mean 0.10, worst 0.54 at ten frames a second.  Positions
+only: no animation was watched, and the lighting (from a vertex's heaviest bone only) was not checked in motion.
+
+The scene code on the W65C816, at the main processor's 25MHz:
+
+  Goober.DRG is 34.4MB, 33.5MB of it three images (2048, 2048 and 1024 square); the W65C816 has 16MB.
+  Resaved with 256 square images it is 1.68MB, with 128 square 1.14MB.
+  CScene::ReadFile of it: about 990M cycles, 40 s (27% software floating point).  The card's time is not in it.
+  One step of the walk (SetTime, Apply, UpdateConnections): about 94M cycles, 3.8 s.
+
+WindowLib on the W65C816:
+
+  All of WindowLib and TestWindowLib compile but for: getenv, fmin, fmax, fminf, fmaxf and sscanf missing from
+  Libc65; CWinRefCanvas::DrawPixel taking int32 where CNativeCanvas's takes int; two event listeners with fewer
+  arguments than their event (DiffView.cpp, TestButton.cpp), which g++ accepts and our compiler doesn't; one
+  ambiguous AssertInt (TestComponentInputGamepad.cpp).
+  Sizes: the libraries started 0.96MB; a window, a label and a font 1.64MB; TestLabel 1.86MB; TestMenu 3.04MB.
+  TestLabel passes (8.1G cycles, most of it its PNGs).  TestMenu did not finish in 4,000M instructions: unproven.
+  Reading the 14 point font: 1,733M cycles, 69 s.
+  A 320 by 240 window made and painted once: 172M.  Each full repaint: 153M, 6 s, 97% of it the background's box
+  (CImageDraw::DrawBox through the image accessors, about 2,000 cycles a pixel).
+
+
+Where the start-up's time goes (profiles, 2026-12-11):
+
+  The font (1,733M) is three files: a 44KB text file of 587 glyphs, a 53KB text file of their cels and a 76KB PNG,
+  512 by 287 in RGBA.  No floating point.  The picture's 146,944 pixels through the image accessors 27%; memory
+  moves 18% (772,000 calls) and 32 bit multiplies, divides and shifts 11%, most of them the same pixels'; the PNG's
+  decompression 17%; the allocator, objects and arrays 16%; parsing the text 5%.
+  The scene's read (1,002M): software floating point 27% (197,000 calls, about 1,400 cycles each: which operations
+  isn't known, the profile has them as one); the allocator 16%; arrays growing 14%; the mesh built a face at a time
+  as an editable mesh with its connectivity and normals 14%; 32 bit multiplies and divides 12%; objects and pointers
+  9%.  It was measured with all 6,134 faces: a reduced file's read was not measured.
+
+
+Part A: the screen
+------------------
+
+A Video Board pixel is 15 bits, an index byte and a 7 bit palette number of its own, which pick one of 32,768 palette
+entries.  Direct colour is a ramp loaded into the entries; the board doesn't change.
+
+A1  The pixel (my choice).  Palettes 0 to 15 stay palettes: existing programs use 0 and 1.  Palettes 16 to 127 hold the
+    ramp, 28,672 colours: 32 reds, 32 greens, 28 blues.  As a 16 bit word (palette number high, index low) a direct
+    pixel is red in bits 0 to 4, green in bits 5 to 9 and blue + 4 in bits 10 to 14.  Zero is palette 0's entry 0.
+A2  320 by 240 is the 640 by 480 signal with the horizontal shift pattern showing each pixel twice and the row table
+    each row twice.  The emulator models both.  Direct colour isn't tied to a mode.
+A3  A TestHCP65Lib video test first: the pattern, the row table and the ramp set by hand, a frame with both kinds of
+    pixel checked.
+A4  The Video Board's driver: the 320 by 240 mode; direct colour started and stopped, the ramp (86,016 bytes) loaded
+    when it starts; writes and reads of the palette numbers beside the indices.
+A5  The kernal's palette table (D4): each of the 128 free, the kernal's or a process's; a count of direct colour's
+    users.  Palette 0 is the window palette, loaded at each picture mode, drawn with by anyone, changed by no program.
+    The lowest free number is given first, so 16 and up are touched only when 1 to 15 are taken.  Direct colour is
+    refused (KERNAL_DEVICE_IN_USE) while any of 16 to 127 is held: a held palette is never moved.  A process's
+    palettes are released when it ends.  (The refusal and lowest-first are my choice.)
+A6  Screen calls: the mode; request and release a palette; start and stop direct colour; the palette numbers' writes
+    and reads; a direct colour image for blits (two planes); a fill (D10) and a copy between two of a program's
+    buffers, the Graphics Board's and the Blitter Board's with software when there is none.  KernalScreenSetColours
+    changes only a palette the program holds: Sprites and VideoTest ask for theirs.
+A7  UserLib: the calls, the pixel's layout, a macro making a pixel from red, green and blue.
+A8  The window palette's 256 colours: the theme's, and ramps between text and background colours for smooth edges of
+    text (Q1).
+A9  The screen page and the driver's, and a kernal video test of each call: lowest-first, the refusal, the 15 while
+    direct colour is on, release at a process's end.
+
+Not measured: a fill or a copy by the boards (the page's scaled blits are about 550 cycles a row and two a byte, so a
+whole 320 by 240 direct view would be about 0.6M); blue at 28 levels has not been drawn.
+Left out: sharing a palette between programs by its SFT hash.  A released palette's pixels still on the screen change
+colour when it is given again; clearing them is the program's.
+
+
+Part B: the mouse
+-----------------
+
+B1  Find how far the PS/2 Board's driver and the emulator have a mouse (the header says a port is a keyboard or a
+    mouse; nothing else was checked), and build what is missing, with a kernal test.
+
+
+Part C: fixes the compile found
+-------------------------------
+
+C1  Libc65: getenv (no environment: NULL), fmin, fmax, fminf, fmaxf, sscanf; TestLibc65 tests.
+C2  CWinRefCanvas::DrawPixel's int32 against CNativeCanvas's int.
+C3  The two listeners the compiler rejects: find whether the compiler or the code is wrong, and fix that one.  A
+    compiler change is put to the user first, with its size.
+C4  The ambiguous AssertInt.
+C5  TestWindowLib65, a Lib65 suite as TestSupportLib65 is, running what of TestWindowLib finishes in the suite's
+    limits; TestMenu and the file chooser's tests are the ones the viewer needs proved.
+
+
+Part D: WindowLib on the machine
+--------------------------------
+
+D-1 WinHCP65Lib (HCP65/Libraries): CNativeWindowFactory, CNativeWindow, CNativeCanvas, CNativeClipboard and
+    CNativeInput over the kernal's screen calls and the PS/2 keyboard and mouse.  Its canvas draws boxes with the
+    fill and copies with the boards (A6).  The clipboard is the program's own.
+D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: canvases of a byte a pixel in the window
+    palette for controls and text, direct colour for pictures and the 3D view.  How much of the image code that
+    touches is not surveyed.
+D-3 A font that doesn't cost 69 s: a smaller one, or one stored as it is used.  Not designed.
+D-4 The 3D view's component: the renderer's frame in a canvas, copied to the window (the two planes of A6).
+D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
+
+
+Part E: DRGShrink
+-----------------
+
+E1  SupportLib: a mesh reducer that keeps UVs and skin weights.  CMeshEdgeCollapse kept positions only when this was
+    planned, and another session was fixing it on 2026-12-11 (the user's note; its plan is CommonLibraries'
+    Libraries/SupportLib/EdgeCollapseAttributesPlan.txt): read what it became before building
+    anything, and build E1 on it, or drop E1 if it already keeps them.  The draft (decimate.py) is a half-edge quadric
+    collapse: seam vertices collapse along their seam, boundary vertices and those with three copies are locked.
+    Tests in TestSupportLib.
+E2  CommonLibraries/Tools/DRGShrink, beside PNGToSFT: reads a DRG, resamples its images to a size, reduces its meshes
+    to a triangle count, writes a DRG.  The draft (shrink.cpp) resamples only, bilinear: a box filter is wanted from
+    2048 to 256.
+E3  The small Goober a test and the cards use is made by it, as generated files with their command.
+
+Seen in the drafts: half of Goober's triangles can't be told from all of them, a quarter has a slightly coarser
+outline, an eighth is damaged.
+
+
+Part F: Raster65Lib
+-------------------
+
+F1  The renderer in C++, the reference: vertices, cull and sort into bands, triangle set-up, spans.  The drafts'
+    arithmetic: positions as three bytes from their bone's box, a bone's matrix as nine bytes, a 2,048 entry
+    reciprocal table; a slope one multiply by a reciprocal; the texture three planes of 5 bit values; light tables
+    that give the pixel (A1's, blue in 28 levels).
+F2  The W65C816 assembly, each routine checked against F1 to the pixel as the drafts were: the vertex stage
+    (GooberGeometry8.asm), the band with its spans (GooberBand.asm, made by genband.py).
+F3  From a loaded scene to the renderer's tables, on the machine at start-up: the drafts' gen.py did it on the PC in
+    Python.  Floating point; not measured.
+F4  The walk baked at start-up (D1): poses sampled with the scene's own player and kept as bone tables.  Thirteen
+    would be about 50 s; how many, and whether in between is blended, isn't decided.
+F5  Each frame, on the host: the pose's 67 bones by the turntable's view, into the 8 bit form.  Not measured.
+F6  The coprocessors: the program each runs, what the host gives each (tables once, bones a frame) and takes back
+    (a band's pixels), through CoprocLib.  The split between geometry and pixel coprocessors was the user's earlier
+    decision; the host's copying is not measured.
+F7  The 16 bit depth buffer stays.  Not drawn: the stars (1,105 particles), bumps, transparency, near plane clipping.
+
+
+Part G: DRGView
+---------------
+
+G1  HCP65/DRGView, a program folder as Shell and ModPlay are: a window, a menu bar (Open, Pause, Quit), the 3D view, a
+    status line with the file's name and the frames a second.
+G2  Open is WindowLib's file chooser on the card; a file can be named on the command line too.
+G3  The mouse or the arrow keys turn the model; a key pauses and resumes the walk.
+G4  Start-up shows what it is doing: reading, baking.  As measured it is near three minutes (40 s reading, about 50 s
+    baking, 69 s the font) before F3.
+G5  A kernal test that runs it on the emulator with the small Goober and checks a frame; its page; a card file.
+
+
+Part H: CImageCopier copies rows
+-------------------------------
+
+CommonLibraries' SupportLib, for every platform.  CImageCopier::Copy gets and sets each pixel through two accessors and
+never asks whether the layouts match.  CImageBlitter is the fast one, a row at a time through row blitters, and
+WindowLib's painting uses it.  The PNG reader (PNGCreateImage) uses the copier, a row a call: 287 calls and 146,944
+gets and sets for the font's picture, over half of the font's 69 s with the memory moves and multiplies they make.
+The copier's other users: the BMP, TGA and PNG writers, ImageReaderCommon, ImageColourConverter, ImageCombiner,
+ImageToR3G3B2A, the WinRef, X11, WinGDI and Vulkan canvases, the IDE's script.
+
+What the row blitters there are can take: CImageRowBlitterContiguous is one memcpy of a run, right when the two
+layouts are the same; CImageRowBlitterByteAlignedOpaque copies a block of colour bytes a pixel and sets alpha to 255,
+right for colours without alpha.  Neither copies alpha, and the others blend.  The font's PNG is RGBA and its image's
+channels are added opacity first, so its bytes are moved about in each pixel: that needs one row blitter more.
+
+H1  Tests first, in TestSupportLib's TestImage: the copier as it is over pairs of layouts (the same; the same channels
+    in another order; a destination with fewer channels, and with more, whose extra ones are left as they were;
+    another type for a channel; 16 bit samples with their bytes reversed; channels of bits; part of an image, and
+    off its edge), each result's bytes kept.  They pass before anything changes and are what the fast paths must
+    equal.
+H2  CImageCopier::Init works out a byte map when the layouts allow one: both images' channels on byte boundaries,
+    and each channel they share the same type in both (reversed bytes are a map too).  The map is runs of source
+    offset, destination offset and length in a pixel, joined where they touch.  No map: the copy is as now.
+H3  CImageRowBlitterByteMapped, a new row blitter beside the others: a row's pixels copied run by run from the map,
+    the destination's other bytes untouched.
+H4  CImageCopier::Copy with a map hands each row to CImageRowBlitterContiguous when the map is the whole pixel in
+    place and the strides are equal, else to H3's, through a CImageBlitterContext made from the two images
+    (its Init(pSource, pDest) has the strides).  It reads the images' data at each call, as SyncDataCache does now:
+    the PNG reader moves its one-row import image's data before every call.
+H5  Measured before and after, the same commit but the change: the font's load on the W65C816 (1,733M now), and on
+    the PC TestSupportLib's PNG reads by instruction counts (callgrind) with the clock beside them.
+H6  TestSupportLib, TestWindowLib and the IDE's checks (a canvas's presents go through the copier), 32 and 64 bit.
+    SupportLib's images page gains the paragraph.
+
+Not in it: copies that change a channel's type or have channels of bits stay a pixel at a time; the PNG's
+decompression and the font's RGBA picture are D-3's.
+
+Built 2026-12-11 (CommonLibraries: the tests' commit, then the copier's).
+  H1  TestImageCopierLayouts (47 pairs of layouts, 11 rectangles each, against a copy a pixel at a time written out in
+      the test), TestImageCopierMovedSource and TestImageCopierIntoItself; committed passing on the old copier.
+  H2  CImageCopier::MapBytes, from the two accessors' channels a pair at a time.  The map is a list of bytes, not
+      runs: a byte of the dest's pixel and the byte of the source's it is.  Simpler, and a reversed channel is the
+      same list backwards.
+  H3  CImageRowBlitterByteMapped.
+  H4  CImageCopier::CopyRows.  Not in the plan: when the two images' data overlap the copy stays a pixel at a time,
+      because an image copied into itself over what it has still to read repeats what it wrote, and a row copy
+      wouldn't.  The tests say which way each pair is copied (CopiesRows, CopiesWholePixels).
+  H5  Release x64, the same sources but the change.  TestSupportLib's instructions (callgrind): 46.4G to 37.8G;
+      CImageCopier::Copy(SImageCopy*)'s 10.1G to 1.4G.  The font's load on the W65C816: 1,733M to 956M cycles (69 s
+      to 38 s at 25MHz); the copy is now 64M of it, and the PNG's decompression about 294M, a third.
+  H6  TestSupportLib 64 bit Release, 32 bit Debug and 64 bit ASan; TestImage on the W65C816 (3,403 asserts);
+      TestWindowLib 64 bit Release; MinGW compiles the two files.  The IDE's checks from a copy of the
+      repositories: the same checks pass with the change as without it (those the copy can run: not the debugger's,
+      git's or Claude's folder's).  SupportLib's images page has a
+      Copying section.
+  Seen on the way, not changed: no conversion is defined from a bit to a crumb (CTypeConverter logs a fatal error
+  for each pixel); the other row blitters multiply a pixel's x by its stride in size, 16 bits on the W65C816, which
+  wraps past 65,535 bytes into a row (the new one widens first); TestFont's blit timing (under 10 ms) fails under
+  valgrind, before and after.
+
+
+Order
+-----
+
+A, C and H stand alone and come first; H before D-3, which is designed from what H leaves.  D needs A, B and C.
+E stands alone.  F1 and F2 need only the drafts; F3 to F6
+need E's file and the Coprocessor Board.  G needs all of them.
+
+
+Questions
+---------
+
+Q1  The window palette's colours (A8): which theme, and how many levels the edges of text get.  Asked when Part A
+    reaches it.
