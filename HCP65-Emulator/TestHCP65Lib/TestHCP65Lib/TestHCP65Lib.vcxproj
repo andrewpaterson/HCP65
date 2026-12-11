@@ -104,6 +104,7 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Input.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Screen.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Theme.cpp" />
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65TextBlitter.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65View.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Window.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65WindowFactory.cpp" />

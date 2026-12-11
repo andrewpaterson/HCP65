@@ -33,6 +33,10 @@ void CWinHCP65WindowFactory::Init(CMallocator* pcMallocator)
 	mbScreenFailed = false;
 	mszClipboardText.Init();
 	mpScratch = NULL;
+	mpTextViewport = NULL;
+	mpTextCache = NULL;
+	mcTextBlitter.Init(&mcColours);
+	mcTextDestination.Init(&mcTextBlitter, &mcTextBlitter, CCO_RGB);
 	PostInit();
 }
 
@@ -56,6 +60,10 @@ void CWinHCP65WindowFactory::Class(void)
 	U_Bool(mbScreenFailed);
 	U_String(mszClipboardText);
 	M_Pointer(mpScratch);
+	M_Pointer(mpTextViewport);
+	M_Pointer(mpTextCache);
+	U_Unknown(CImageBlitterDestination, mcTextDestination);
+	U_Unknown(CWinHCP65TextBlitter, mcTextBlitter);
 }
 
 
@@ -68,6 +76,8 @@ void CWinHCP65WindowFactory::Free(void)
 {
 	mszClipboardText.Kill();
 	mpScratch = NULL;
+	mpTextCache = NULL;
+	mpTextViewport = NULL;
 	mcColours.Kill();
 	if (mpcInput && mcScreen.IsStarted())
 	{
@@ -564,7 +574,8 @@ void CWinHCP65WindowFactory::ShowView(CWinHCP65View* pcView)
 //////////////////////////////////////////////////////////////////////////
 //
 // The image maps are blitted into, in the colours a transparent canvas
-// would have (pcCanvas's, with opacity): made the first time.
+// would have (pcCanvas's, with opacity), when their cels aren't ones the
+// text blitter draws: made the first time.
 //
 //////////////////////////////////////////////////////////////////////////
 Ptr<CImage> CWinHCP65WindowFactory::GetScratch(CCanvas* pcCanvas)
@@ -580,6 +591,53 @@ Ptr<CImage> CWinHCP65WindowFactory::GetScratch(CCanvas* pcCanvas)
 	return mpScratch;
 }
 
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cache of the blitters maps draw a canvas with: one for every
+// canvas, so each cel's blitter is made once.  Its blitters draw into
+// the text destination (GetTextDestination), through the text blitter.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImageCelBlitterCache> CWinHCP65WindowFactory::GetTextCache(void)
+{
+	if (mpTextCache.IsNull())
+	{
+		mpTextCache = OMalloc<CImageCelBlitterCache>(GetTextViewport());
+		mpTextCache->SetDestination(&mcTextDestination);
+	}
+	return mpTextCache;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The viewport maps are drawn through into a canvas, a band of it at a
+// time: only its size is used, so its pixels are a byte each.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> CWinHCP65WindowFactory::GetTextViewport(void)
+{
+	if (mpTextViewport.IsNull())
+	{
+		mpTextViewport = OMalloc<CImage>(WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, PT_uint8, WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
+	}
+	return mpTextViewport;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The destination the text cache's blitters draw into, its blitter
+// putting pixels on pcCanvas.  The canvas points it at its pixels.
+//
+//////////////////////////////////////////////////////////////////////////
+CImageBlitterDestination* CWinHCP65WindowFactory::GetTextDestination(CWinHCP65Canvas* pcCanvas)
+{
+	mcTextBlitter.SetCanvas(pcCanvas);
+	return &mcTextDestination;
+}
 
 //////////////////////////////////////////////////////////////////////////
 //

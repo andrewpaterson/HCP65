@@ -78,6 +78,7 @@
     <ClInclude Include="WinHCP65Keys.h" />
     <ClInclude Include="WinHCP65Screen.h" />
     <ClInclude Include="WinHCP65Theme.h" />
+    <ClInclude Include="WinHCP65TextBlitter.h" />
     <ClInclude Include="WinHCP65View.h" />
     <ClInclude Include="WinHCP65Window.h" />
     <ClInclude Include="WinHCP65WindowFactory.h" />
@@ -92,6 +93,7 @@
     <ClCompile Include="WinHCP65Keys.cpp" />
     <ClCompile Include="WinHCP65Screen.cpp" />
     <ClCompile Include="WinHCP65Theme.cpp" />
+    <ClCompile Include="WinHCP65TextBlitter.cpp" />
     <ClCompile Include="WinHCP65View.cpp" />
     <ClCompile Include="WinHCP65Window.cpp" />
     <ClCompile Include="WinHCP65WindowFactory.cpp" />

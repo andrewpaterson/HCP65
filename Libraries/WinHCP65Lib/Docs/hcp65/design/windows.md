@@ -17,6 +17,7 @@ Part D).
 | [`CWinHCP65Colours`] | A colour's entry in the window palette, and the entry of a partly covered pixel. |
 | [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images and the pointer's, the blits and the flip. |
 | [`WinHCP65WriteTheme`], [`WinHCP65ReadJewelDarkTheme`] | A theme's images as a file made on the host and read on the machine. |
+| [`CWinHCP65TextBlitter`] | The row blitter SupportLib's cel blitters draw text into a canvas with. |
 | [`CWinHCP65View`] | A component that shows a frame something else draws: a 3D view, a picture. |
 | [`WinHCP65WriteFont`], [`WinHCP65ReadFont`] | A font as one file made on the host and read on the machine. |
 | [`CWinHCP65Input`] | The PS2 Board's two ports as InputLib's standard keyboard and mouse. |
@@ -36,11 +37,14 @@ isn't the image WindowLib's other software back ends use, so nothing of SupportL
 - **A cel** (a theme's image, an icon) is drawn from its image's pixels: a palette image's entries as they are, 0 not
   drawn; a colour image's pixels each as its colour's entry, its opacity how much of the pixel it covers
   ([`CWinHCP65Canvas::DrawPixels`]).  A sized cel takes the nearest pixel.
-- **Maps** (all text) are blitted by SupportLib as everywhere, but into the factory's scratch image, 320 by 32 in
-  colours with opacity, a band of the canvas at a time with the maps' viewport moved to the band; each band is then
-  drawn as a cel is ([`CWinHCP65Canvas::DrawMaps`]).  SupportLib's blitters can't be replaced from a back end, which
-  is why text goes round this way; the scratch image keeps the blitters, so every canvas draws a font's cels with
-  the same ones.
+- **Maps** (all text) are blitted by SupportLib's cel blitters straight into the canvas
+  ([`CWinHCP65Canvas::DrawMaps`]), through a destination of SupportLib's ([`CImageBlitterDestination`]) whose row
+  blitter is WinHCP65Lib's ([`CWinHCP65TextBlitter`]): each pixel's colour becomes its entry, its opacity a coverage,
+  put as the canvas puts a pixel.  The blitters are the factory's one cache's, so every canvas draws a font's cels
+  with the same ones, each made once; the destination is pointed at the canvas's pixels before each blit.  The maps'
+  viewport is 320 by 32, so a canvas is drawn a band at a time with the viewport moved to the band.  Maps with a cel
+  the text blitter can't draw (not a byte of opacity and of each colour, red first) go round through the factory's
+  scratch image in colours, each band then drawn as a cel is ([`CWinHCP65Canvas::DrawMapsInColours`]).
 
 A transparent canvas (a label's, an icon's) has a second byte a pixel, its coverage: 0 where nothing is drawn, 255
 where the entry is the whole pixel, between at a smooth edge.  An edge's colour depends on what is behind it, which
@@ -175,8 +179,8 @@ nearest two million, seconds at the board's 25 MHz):
 | The label and the text field made and laid out | 36M | 1.4 |
 | The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
 | WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated) | 136M | 5.4 |
-| The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented) | 52M | 2.1 |
-| A typed character drawn (60M, 2.4 s) | 36M | 1.4 |
+| The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented; 52M while text went through a scratch image) | 46M | 1.8 |
+| A typed character drawn (60M, 2.4 s; 36M through the scratch image) | 32M | 1.3 |
 
 The start is 22 seconds, 9 of them the kernal's boot and the program's load, and a key takes over a second to show: neither is usable yet.  Each new
 chord is compared with every chord made before it (16,110 comparisons for 180 chords:
@@ -193,7 +197,8 @@ gone); one of the theme's images, the eye, is 351M.
   canvases are now a byte a pixel and the boards draw them as they are.  It could have been done in SupportLib and
   WindowLib (a palette format, index row blitters, fonts coloured for a pair, each text component naming its
   background); it is done in the back end instead, behind [`CNativeCanvas`]'s calls, so no other platform's code
-  changed.  What that costs is text drawn twice, into the scratch image and then onto the canvas.
+  changed.  Text was drawn twice at first, into a scratch image and then onto the canvas; since D-7 (the user,
+  2026-12-12) SupportLib's blitters draw it straight in, through a destination SupportLib now has for this.
 - **A transparent canvas keeps coverage, a second byte** (the user, 2026-12-11).  The other ways to a byte a pixel
   were hard edges on every label, each text component naming its background (a WindowLib change on every platform,
   wrong over anything else), or the parent's pixels copied into the label first (stale when the parent changes).

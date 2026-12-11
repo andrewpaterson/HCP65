@@ -8,6 +8,7 @@
 
 
 #define WIN_HCP65_PIXEL_MOST	2		//A pixel's bytes at most.
+#define WIN_HCP65_INDEX_CHANNEL	CHANNEL(IP_Palette0, CT_Index)	//A canvas's entries.
 
 
 class CWinHCP65WindowFactory;
@@ -33,6 +34,7 @@ class CWinHCP65Colours;
 class CWinHCP65Canvas : public CNativeCanvas
 {
 CONSTRUCTABLE(CWinHCP65Canvas);
+friend class CWinHCP65TextBlitter;
 protected:
 	CWinHCP65WindowFactory*	mpcFactory;
 	CWinHCP65Colours*		mpcColours;
@@ -71,6 +73,7 @@ protected:
 	uint8*			Pixel(int32 x, int32 y);
 	void			FillRow(int32 x, int32 y, int32 iCount);
 	void			Put(uint8* puiDest, uint8 uiIndex, uint8 uiCoverage);
+	bool			DrawMapsInColours(Ptr<CMaps> pMaps, CInt32Rect* pcArea);
 	bool			DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int32 iX, int32 iY, int32 iWidth, int32 iHeight, CInt32Rect* pcClip, bool bPremultiplied);
 };
 

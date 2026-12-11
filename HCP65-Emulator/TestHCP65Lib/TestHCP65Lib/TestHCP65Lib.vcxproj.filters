@@ -97,6 +97,9 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Theme.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65TextBlitter.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65View.cpp">
       <Filter>Source</Filter>
     </ClCompile>

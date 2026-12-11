@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view and the console lending the keyboard (Q6) built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: D-7 (text straight into the canvas, the user's go 2026-12-12), D-10 (profile the glyph set-up), then D-8 and D-9 on the user's go; Part E (DRGShrink), then F (Raster65Lib) and G (DRGView), on the user's go
-Waiting on the user: the go to build D-8 and D-9; the go for Part E
+Next: D-10 (profile the glyph set-up), D-8, D-9, then Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
+Waiting on the user: nothing
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -378,7 +378,16 @@ D-7 Text drawn straight into the palettised canvas (Q9 (a); the user, 2026-12-12
     copy 11.0M, the blit into the scratch image 12.5M (its divide by the scratch's alpha 2.6M) and each new glyph's
     blitter made once 21.6M (D-10), which the change doesn't touch.  About 13M of the 47M is the most it saves.
     The glyph blitters are now shared by every canvas, through the one scratch image: the change must keep them
-    shared, not make them again for each canvas.
+    shared, not make them again for each canvas (the user, 2026-12-12: keep them shared, reusing the blitter cache).
+    Built 2026-12-12.  SupportLib (CommonLibraries): CImageBlitterDestination, pixels its owner points it at before
+    each blit and the row blitters that draw into them; a cache given one (CImageCelBlitterCache::SetDestination)
+    makes blitters that read the destination's pixels and size at each blit, so one cache serves every canvas.
+    Only unsized cels of a byte of each colour and of opacity, in the destination's colour order.  Tested by
+    TestSupportLib's TestMapsBlitterDestination (99,423 run, 0 failed) and TestWindowLib (26,228, 0 failed),
+    Release x64.  WinHCP65Lib: CWinHCP65TextBlitter, and DrawMaps blitting into the canvas a band at a time
+    through the factory's one text cache; other cels still go through the scratch image (DrawMapsInColours).
+    The window test's frame is byte for byte the same.  The window first shown 52M to 46M cycles, a typed
+    character 36M to 32M (Release x64, to the run's 2M).
 D-8 A window's pixels read back as colours (Q9 (c)).  CCanvas::ReadPixels on the HCP65 gives the window palette's
     entries; WinHCP65Lib's canvas makes them colours through the window palette (a table of 256), with coverage as
     opacity for a transparent canvas.  Tested by TestWinHCP65 (an entry, a colour of the theme, an edge).

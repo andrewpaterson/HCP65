@@ -7,7 +7,6 @@
 #include "WinHCP65Canvas.h"
 
 
-#define WIN_HCP65_INDEX_CHANNEL		CHANNEL(IP_Palette0, CT_Index)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -768,14 +767,87 @@ bool CWinHCP65Canvas::DrawCel(int iX, int iY, int iWidth, int iHeight, Ptr<CImag
 //////////////////////////////////////////////////////////////////////////
 //
 // The maps' viewport drawn with its top left at the canvas's, inside
-// pcClip.  SupportLib blits them, in colours, into the factory's scratch
-// image, which is smaller than a canvas: a band of the canvas at a time,
-// the maps' viewport moved to it, each band then drawn as a cel's pixels
-// are.  The scratch image keeps the blitters, so every canvas draws a
-// font's cels with the same ones.
+// pcClip.  SupportLib's cel blitters draw straight into the canvas,
+// through the text blitter (CWinHCP65TextBlitter), which makes each
+// pixel's colour an entry and its opacity a coverage.  The blitters are
+// the factory's text cache's, so every canvas draws a font's cels with the
+// same ones.  The maps' viewport is a band of the canvas, so they are
+// drawn a band at a time, the viewport moved to it.  Maps with a cel the
+// text blitter can't draw are drawn through colours (DrawMapsInColours).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Canvas::DrawMaps(Ptr<CMaps> pMaps, CInt32Rect* pcClip)
+{
+	Ptr<CImage>					pViewport;
+	CImageBlitterDestination*	pcDestination;
+	CInt32Rect					cArea;
+	CInt32Rect					cBand;
+	SInt32Vec2					sPosition;
+	int32						iBandWidth;
+	int32						iBandHeight;
+	int32						x;
+	int32						y;
+	int32						iWidth;
+	int32						iHeight;
+	bool						bResult;
+
+	if (pMaps.IsNull() || (mpcImage == NULL))
+	{
+		return true;
+	}
+	cArea.Init(0, 0, (int32)mpcImage->GetWidth(), (int32)mpcImage->GetHeight());
+	if (pcClip)
+	{
+		cArea.ClipTo(pcClip);
+	}
+	if ((cArea.GetWidth() <= 0) || (cArea.GetHeight() <= 0))
+	{
+		return true;
+	}
+
+	pViewport = mpcFactory->GetTextViewport();
+	pMaps->SetCacheAndViewport(mpcFactory->GetTextCache(), pViewport);
+	if (!pMaps->HasCelBlitters())
+	{
+		if (!pMaps->CreateCelBlitters())
+		{
+			return DrawMapsInColours(pMaps, &cArea);
+		}
+	}
+
+	pcDestination = mpcFactory->GetTextDestination(this);
+	iBandWidth = (int32)pViewport->GetWidth();
+	iBandHeight = (int32)pViewport->GetHeight();
+	sPosition = pMaps->GetViewportPosition();
+	bResult = true;
+	for (y = cArea.GetTop(); bResult && (y < cArea.GetBottom()); y += iBandHeight)
+	{
+		iHeight = ((cArea.GetBottom() - y) < iBandHeight) ? (cArea.GetBottom() - y) : iBandHeight;
+		for (x = cArea.GetLeft(); bResult && (x < cArea.GetRight()); x += iBandWidth)
+		{
+			iWidth = ((cArea.GetRight() - x) < iBandWidth) ? (cArea.GetRight() - x) : iBandWidth;
+
+			//The band's top left is the destination's, its rows the canvas's.
+			pcDestination->SetPixels(Pixel(x, y), (size)mpcImage->GetWidth(), (size)iHeight, muiStride);
+			cBand.Init(0, 0, iWidth, iHeight);
+			pMaps->SetViewportPosition(sPosition.x + x, sPosition.y + y);
+			bResult = pMaps->Blit(false, &cBand);
+		}
+	}
+	pMaps->SetViewportPosition(sPosition);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The maps drawn in pcArea of the canvas as DrawMaps does, when their
+// cels aren't ones the text blitter draws: SupportLib blits them, in
+// colours, into the factory's scratch image, a band of the canvas at a
+// time, each band then drawn as a cel's pixels are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Canvas::DrawMapsInColours(Ptr<CMaps> pMaps, CInt32Rect* pcArea)
 {
 	Ptr<CImage>	pScratch;
 	CInt32Rect	cArea;
@@ -791,19 +863,7 @@ bool CWinHCP65Canvas::DrawMaps(Ptr<CMaps> pMaps, CInt32Rect* pcClip)
 	int32		iHeight;
 	bool		bResult;
 
-	if (pMaps.IsNull() || (mpcImage == NULL))
-	{
-		return true;
-	}
-	cArea.Init(0, 0, (int32)mpcImage->GetWidth(), (int32)mpcImage->GetHeight());
-	if (pcClip)
-	{
-		cArea.ClipTo(pcClip);
-	}
-	if ((cArea.GetWidth() <= 0) || (cArea.GetHeight() <= 0))
-	{
-		return true;
-	}
+	cArea = *pcArea;
 	pScratch = mpcFactory->GetScratch(mpcCanvas);
 	if (pScratch.IsNull())
 	{

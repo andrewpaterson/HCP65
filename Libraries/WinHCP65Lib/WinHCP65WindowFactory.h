@@ -2,8 +2,11 @@
 #define __WIN_HCP65_WINDOW_FACTORY_H__
 #include "BaseLib/Chars.h"
 #include "WindowLib/NativeWindowFactory.h"
+#include "SupportLib/ImageCelBlitterCache.h"
+#include "SupportLib/ImageBlitterDestination.h"
 #include "WinHCP65Colours.h"
 #include "WinHCP65Screen.h"
+#include "WinHCP65TextBlitter.h"
 #include "WinHCP65Window.h"
 
 
@@ -45,7 +48,11 @@ protected:
 	bool				mbPointerMoved;		//Since the screen was last shown.
 	bool				mbScreenFailed;		//The screen couldn't be started: it isn't tried again.
 	CChars				mszClipboardText;
-	Ptr<CImage>			mpScratch;			//Maps (text) are drawn in colours here, a band of a canvas at a time.
+	Ptr<CImage>			mpScratch;			//Maps whose cels the text blitter can't draw are drawn in colours here, a band at a time.
+	Ptr<CImage>			mpTextViewport;		//The maps' viewport (only its size: a band of a canvas) when they draw into a canvas,
+	Ptr<CImageCelBlitterCache>	mpTextCache;	//the blitters they draw it with, each cel's made once for every canvas,
+	CImageBlitterDestination	mcTextDestination;	//the canvas's pixels they draw into,
+	CWinHCP65TextBlitter		mcTextBlitter;		//and what puts each pixel there (DrawMaps).
 
 public:
 	void				Init(CMallocator* pcMallocator);
@@ -66,6 +73,9 @@ public:
 	void				GetPointer(SInt32Vec2* psDest);
 	void				SetPointer(int32 x, int32 y);
 	Ptr<CImage>			GetScratch(CCanvas* pcCanvas);
+	Ptr<CImageCelBlitterCache>	GetTextCache(void);
+	Ptr<CImage>			GetTextViewport(void);
+	CImageBlitterDestination*	GetTextDestination(CWinHCP65Canvas* pcCanvas);
 
 	void				AddWindow(CWinHCP65Window* pcWindow);
 	void				RemoveWindow(CWinHCP65Window* pcWindow);

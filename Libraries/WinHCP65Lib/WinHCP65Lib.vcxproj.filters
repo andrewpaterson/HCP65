@@ -39,6 +39,9 @@
     <ClInclude Include="WinHCP65Theme.h">
       <Filter>Source</Filter>
     </ClInclude>
+    <ClInclude Include="WinHCP65TextBlitter.h">
+      <Filter>Source</Filter>
+    </ClInclude>
     <ClInclude Include="WinHCP65View.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -75,6 +78,9 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Theme.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="WinHCP65TextBlitter.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65View.cpp">
