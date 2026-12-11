@@ -1515,6 +1515,57 @@ long double log10l(long double x) noexcept					{ return log10(x); }
 long double powl(long double x, long double y) noexcept		{ return pow(x, y); }
 
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lesser and the greater.  A NaN is missing data: the other argument
+// is the result (C99 7.12.12.2), a NaN only when both are.  Of the two
+// zeros the negative one is the lesser.
+//
+//////////////////////////////////////////////////////////////////////////
+double fmin(double x, double y) noexcept
+{
+	if (x != x)
+	{
+		return y;
+	}
+	if (y != y)
+	{
+		return x;
+	}
+	if (x == y)
+	{
+		return (DoubleBits(x) >> 63) ? x : y;
+	}
+	return (x < y) ? x : y;
+}
+
+
+double fmax(double x, double y) noexcept
+{
+	if (x != x)
+	{
+		return y;
+	}
+	if (y != y)
+	{
+		return x;
+	}
+	if (x == y)
+	{
+		return (DoubleBits(x) >> 63) ? y : x;
+	}
+	return (x > y) ? x : y;
+}
+
+
+//A float is exact as a double, and the result is one of the arguments.
+float fminf(float x, float y) noexcept						{ return (float)fmin((double)x, (double)y); }
+float fmaxf(float x, float y) noexcept						{ return (float)fmax((double)x, (double)y); }
+long double fminl(long double x, long double y) noexcept		{ return fmin(x, y); }
+long double fmaxl(long double x, long double y) noexcept		{ return fmax(x, y); }
+
+
 #ifdef __65C64__
 //A host's math.h has its own (C99 macros or C++ overloads).  A NaN is not equal to itself.
 bool isnan(double x) noexcept		{ return x != x; }

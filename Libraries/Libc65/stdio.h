@@ -55,6 +55,9 @@ int		vsnprintf(char* szDest, size_t uiSize, const char* szFormat, va_list vaArgu
 int		vprintf(const char* szFormat, va_list vaArguments) noexcept;
 int		vfprintf(FILE* pcFile, const char* szFormat, va_list vaArguments) noexcept;
 
+int		sscanf(const char* szText, const char* szFormat, ...) noexcept;
+int		vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexcept;
+
 #if defined(__W65C816__)
 //32 bit sizes and counts, for more than a size_t's 65535 of either (the buffer is then malloc32's).  fread and fwrite
 //themselves read and write size times count bytes though that is more than a size_t holds.

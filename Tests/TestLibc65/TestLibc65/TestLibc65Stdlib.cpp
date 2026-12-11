@@ -983,6 +983,34 @@ void TestLibc65StdlibAllocationAligned(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// There is no environment: getenv gives NULL for every name.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdlibGetenv(void)
+{
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	STestLibc65Run		sRun;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdlib.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long*	p = (long*)0x100000;\n"
+		"	*p++ = getenv(\"PATH\") == NULL;\n"
+		"	*p++ = getenv(\"\") == NULL;\n"
+		"	*p++ = getenv(\"WINDOW_INPUT_TIMES\") == NULL;\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 2000000));
+	AssertInt(1, TestLibc65Result(&sRun, 0));
+	AssertInt(1, TestLibc65Result(&sRun, 1));
+	AssertInt(1, TestLibc65Result(&sRun, 2));
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Stdlib(void)
@@ -1006,6 +1034,7 @@ void TestLibc65Stdlib(void)
 	TestLibc65StdlibStrtoul();
 	TestLibc65StdlibStrtolRange();
 	TestLibc65StdlibAllocationAligned();
+	TestLibc65StdlibGetenv();
 
 	TestStatistics();
 }

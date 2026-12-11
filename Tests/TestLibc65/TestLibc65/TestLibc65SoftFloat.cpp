@@ -1111,6 +1111,130 @@ void TestLibc65SoftFloatMathFloatForms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// fmin and fmax, and their float forms: the lesser and the greater of
+// every pair of these; the other argument when one is a NaN, a NaN when
+// both are; of the two zeros the negative one is the lesser.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65SoftFloatMathMinMax(void)
+{
+	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x80000001, 0x3F800000, 0xBF800000, 0x40490FDB, 0xC2F6E979, 0x7F7FFFFF, 0xFF7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000 };
+	STestLibc65Run		sRun;
+	CChars				szSource;
+	char				szNumber[32];
+	size				i;
+	size				j;
+	size				uiCount;
+	size				uiResult;
+	float				fX;
+	float				fY;
+	float				fMin;
+	float				fMax;
+	double				dMin;
+	double				dMax;
+	uint32				uiBits;
+	uint64				ulliBits;
+
+	uiCount = sizeof(auiFloats) / sizeof(uint32);
+	szSource.Init();
+	szSource.Append("#include <math.h>\n#include <stdint.h>\nstatic const uint32_t gauiFloats[] = {");
+	for (i = 0; i < uiCount; i++)
+	{
+		sprintf(szNumber, "%s0x%08XUL", (i == 0) ? " " : ", ", auiFloats[i]);
+		szSource.Append(szNumber);
+	}
+	szSource.Append(" };\n"
+		"union UFloat { uint32_t ui; float f; };\n"
+		"union UDouble { uint32_t aui[2]; double d; };\n"
+		"int main(void)\n"
+		"{\n"
+		"	uint32_t*	p = (uint32_t*)0x100000;\n"
+		"	UFloat		uX;\n"
+		"	UFloat		uY;\n"
+		"	UFloat		uOut;\n"
+		"	UDouble		uDouble;\n"
+		"	unsigned	i;\n"
+		"	unsigned	j;\n"
+		"	for (i = 0; i < sizeof(gauiFloats) / sizeof(gauiFloats[0]); i++)\n"
+		"	{\n"
+		"		uX.ui = gauiFloats[i];\n"
+		"		for (j = 0; j < sizeof(gauiFloats) / sizeof(gauiFloats[0]); j++)\n"
+		"		{\n"
+		"			uY.ui = gauiFloats[j];\n"
+		"			uOut.f = fminf(uX.f, uY.f);\n"
+		"			*p++ = uOut.ui;\n"
+		"			uOut.f = fmaxf(uX.f, uY.f);\n"
+		"			*p++ = uOut.ui;\n"
+		"			uDouble.d = fmin((double)uX.f, (double)uY.f);\n"
+		"			*p++ = uDouble.aui[0];\n"
+		"			*p++ = uDouble.aui[1];\n"
+		"			uDouble.d = fmax((double)uX.f, (double)uY.f);\n"
+		"			*p++ = uDouble.aui[0];\n"
+		"			*p++ = uDouble.aui[1];\n"
+		"		}\n"
+		"	}\n"
+		"	return 0;\n"
+		"}\n");
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "", szSource.Text()));
+	szSource.Kill();
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	uiResult = 0;
+	for (i = 0; i < uiCount; i++)
+	{
+		memcpy(&fX, &auiFloats[i], 4);
+		for (j = 0; j < uiCount; j++)
+		{
+			memcpy(&fY, &auiFloats[j], 4);
+			if (isnan(fX))
+			{
+				fMin = fY;
+				fMax = fY;
+			}
+			else if (isnan(fY))
+			{
+				fMin = fX;
+				fMax = fX;
+			}
+			else if (fX == fY)
+			{
+				fMin = signbit(fX) ? fX : fY;
+				fMax = signbit(fX) ? fY : fX;
+			}
+			else
+			{
+				fMin = (fX < fY) ? fX : fY;
+				fMax = (fX > fY) ? fX : fY;
+			}
+			dMin = (double)fMin;
+			dMax = (double)fMax;
+
+			memcpy(&uiBits, &fMin, 4);
+			AssertInt((int32)uiBits, TestLibc65Result(&sRun, uiResult++));
+			memcpy(&uiBits, &fMax, 4);
+			AssertInt((int32)uiBits, TestLibc65Result(&sRun, uiResult++));
+			memcpy(&ulliBits, &dMin, 8);
+			AssertInt((int32)(uint32)ulliBits, TestLibc65Result(&sRun, uiResult++));
+			AssertInt((int32)(uint32)(ulliBits >> 32), TestLibc65Result(&sRun, uiResult++));
+			memcpy(&ulliBits, &dMax, 8);
+			AssertInt((int32)(uint32)ulliBits, TestLibc65Result(&sRun, uiResult++));
+			AssertInt((int32)(uint32)(ulliBits >> 32), TestLibc65Result(&sRun, uiResult++));
+
+			//The host's agree, where C says which: not which zero or which NaN.
+			if ((fX != fY) && !isnan(fX) && !isnan(fY))
+			{
+				AssertTrue(fminf(fX, fY) == fMin);
+				AssertTrue(fmaxf(fX, fY) == fMax);
+			}
+		}
+	}
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloat(void)
@@ -1123,6 +1247,7 @@ void TestLibc65SoftFloat(void)
 	TestLibc65SoftFloatOperators();
 	TestLibc65SoftFloatMath();
 	TestLibc65SoftFloatMathFloatForms();
+	TestLibc65SoftFloatMathMinMax();
 
 	TestStatistics();
 }

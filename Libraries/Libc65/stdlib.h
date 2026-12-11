@@ -29,6 +29,8 @@ void*	calloc32(unsigned long ulCount, unsigned long ulBytes) noexcept;
 void*	realloc32(void* pv, unsigned long ulBytes) noexcept;
 #endif // __W65C816__
 
+char*	getenv(const char* szName) noexcept;
+
 int		abs(int i) noexcept;
 long	labs(long i) noexcept;
 long long	llabs(long long i) noexcept;

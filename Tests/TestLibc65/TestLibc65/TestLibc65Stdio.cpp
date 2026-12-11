@@ -293,6 +293,128 @@ void TestLibc65StdioFormatMacros(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// sscanf: each conversion, a width, a suppressed one, the lengths, sets,
+// white space and literal text in the format, %n, and where it stops: a
+// character that doesn't match, a number with no digits, the text's end
+// (EOF when nothing was converted before it).  int is 16 bits on the
+// W65C816, so the wide values are read with their lengths.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65StdioSscanf(void)
+{
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	STestLibc65Run		sRun;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <stdio.h>\n"
+		"#include <stdarg.h>\n"
+		"static int Scan(const char* szText, const char* szFormat, ...)\n"
+		"{\n"
+		"	va_list	vaArguments;\n"
+		"	int		iResult;\n"
+		"	va_start(vaArguments, szFormat);\n"
+		"	iResult = vsscanf(szText, szFormat, vaArguments);\n"
+		"	va_end(vaArguments);\n"
+		"	return iResult;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	char*				pc = (char*)0x108000;\n"
+		"	int					n;\n"
+		"	int					a;\n"
+		"	int					b;\n"
+		"	int					c;\n"
+		"	int					d;\n"
+		"	long				l;\n"
+		"	long long			ll;\n"
+		"	short				h;\n"
+		"	signed char			hh;\n"
+		"	unsigned long		ul;\n"
+		"	size_t				z;\n"
+		"	float				f;\n"
+		"	float				f2;\n"
+		"	double				dd;\n"
+		"	char				s1[20];\n"
+		"	char				s2[20];\n"
+		"	char				s3[20];\n"
+		"#define RESET	a = b = c = d = -1; s1[0] = s2[0] = s3[0] = 0;\n"
+		"	RESET n = sscanf(\"12 -34 0x1f 077\", \"%d %d %i %i\", &a, &b, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, a, b, c, d);\n"
+		"	RESET n = sscanf(\"ff7f00\", \"%2x%2x%2x%n\", &a, &b, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, a, b, c, d);\n"
+		"	RESET n = sscanf(\"ff7f0\", \"%2x%2x%2x%n\", &a, &b, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, a, b, c, d);\n"
+		"	RESET n = sscanf(\"zz\", \"%2x\", &a);\n"
+		"	pc += sprintf(pc, \"%d:%d|\", n, a);\n"
+		"	RESET n = sscanf(\"\", \"%d\", &a);\n"
+		"	pc += sprintf(pc, \"%d:%d|\", n, a);\n"
+		"	RESET n = sscanf(\"  \", \"%s\", s1);\n"
+		"	pc += sprintf(pc, \"%d:%s|\", n, s1);\n"
+		"	RESET n = sscanf(\"5\", \"%d %d\", &a, &b);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d|\", n, a, b);\n"
+		"	RESET n = sscanf(\"x\", \"%d%n\", &a, &b);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d|\", n, a, b);\n"
+		"	RESET n = sscanf(\"-12\", \"%2d%d\", &a, &b);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d|\", n, a, b);\n"
+		"	RESET n = sscanf(\"1 2 3\", \"%d %*d %d\", &a, &b);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d|\", n, a, b);\n"
+		"	RESET n = sscanf(\"100% 1;2\", \"%d%%%n %d,%d\", &a, &b, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, a, b, c, d);\n"
+		"	RESET n = sscanf(\"0x1 010 -0x10\", \"%i%n %i %i\", &a, &b, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, a, b, c, d);\n"
+		"	RESET n = sscanf(\"hello world\", \"%3s%s %s\", s1, s2, s3);\n"
+		"	pc += sprintf(pc, \"%d:%s,%s,%s|\", n, s1, s2, s3);\n"
+		"	RESET n = sscanf(\"key=value;rest\", \"%[^=]=%[^;];%s\", s1, s2, s3);\n"
+		"	pc += sprintf(pc, \"%d:%s,%s,%s|\", n, s1, s2, s3);\n"
+		"	RESET n = sscanf(\"abc123 ]]x a-b\", \"%[a-c]%d %[]]%s %[a-]\", s1, &a, s2, s3, s1);\n"
+		"	pc += sprintf(pc, \"%d:%s,%d,%s,%s|\", n, s1, a, s2, s3);\n"
+		"	RESET n = sscanf(\" x\", \"%c\", s1);\n"
+		"	pc += sprintf(pc, \"%d:%d|\", n, (int)s1[0]);\n"
+		"	RESET n = sscanf(\" xyz\", \" %2c%c\", s1, s2);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d|\", n, (int)s1[0], (int)s1[1], (int)s2[0]);\n"
+		"	n = sscanf(\"-70000 123456789012 200 -3\", \"%ld %lld %hhd %hd\", &l, &ll, &hh, &h);\n"
+		"	pc += sprintf(pc, \"%d:%ld,%lld,%d,%d|\", n, l, ll, (int)hh, (int)h);\n"
+		"	n = sscanf(\"4000000000 17 ffffffff\", \"%lu %zu %lx\", &ul, &z, &l);\n"
+		"	pc += sprintf(pc, \"%d:%lu,%u,%ld|\", n, ul, (unsigned)z, l);\n"
+		"	n = sscanf(\"3.25 -1e3 .5 1e\", \"%f %lf %f %lf%n\", &f, &dd, &f2, &dd, &a);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d|\", n, (int)(f * 100), (int)(f2 * 10), (int)dd);\n"
+		"	n = sscanf(\"-2.5e2x 12345 .\", \"%lf%c %2f%*d %f\", &dd, s1, &f, &f2);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d|\", n, (int)dd, (int)s1[0], (int)f);\n"
+		"	RESET n = Scan(\"7 up\", \"%d %s\", &a, s1);\n"
+		"	pc += sprintf(pc, \"%d:%d,%s\", n, a, s1);\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 100000000));
+
+	AssertString("4:12,-34,31,63|"
+				 "3:255,127,0,6|"
+				 "3:255,127,0,5|"
+				 "0:-1|"
+				 "-1:-1|"
+				 "-1:|"
+				 "1:5,-1|"
+				 "0:-1,-1|"
+				 "2:-1,2|"
+				 "2:1,3|"
+				 "2:100,4,1,-1|"
+				 "3:1,3,8,-16|"
+				 "3:hel,lo,world|"
+				 "3:key,value,rest|"
+				 "5:a-,123,]],x|"
+				 "1:32|"
+				 "2:120,121,122|"
+				 "4:-70000,123456789012,-56,-3|"
+				 "3:4000000000,17,-1|"
+				 "4:325,5,1|"
+				 "3:-250,120,12|"
+				 "2:7,up", TestLibc65Bytes(&sRun, 0));
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Stdio(void)
@@ -303,6 +425,7 @@ void TestLibc65Stdio(void)
 	TestLibc65StdioConsoleInput();
 	TestLibc65StdioSetvbuf();
 	TestLibc65StdioFormatMacros();
+	TestLibc65StdioSscanf();
 
 	TestStatistics();
 }

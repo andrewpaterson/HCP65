@@ -1348,3 +1348,537 @@ int snprintf(char* szDest, size_t uiSize, const char* szFormat, ...) noexcept
 	return iResult;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Formatted input from a string: sscanf and vsscanf.  The conversions are
+// d, i, u, o, x, X, c, s, [, n, %, and e, f, g and a (strtod's), with *,
+// a width and the lengths hh, h, l, ll, j, z, t and L.  There is no p and
+// no wide character.  Nothing is kept between calls.
+//
+//////////////////////////////////////////////////////////////////////////
+#define SCAN_LENGTH_CHAR		1
+#define SCAN_LENGTH_SHORT		2
+#define SCAN_LENGTH_INT			3
+#define SCAN_LENGTH_LONG		4
+#define SCAN_LENGTH_LONG_LONG	5
+#define SCAN_LENGTH_SIZE		6
+#define SCAN_LENGTH_PTRDIFF		7
+
+//The longest number text a floating conversion takes: more digits than a double holds change nothing.
+#define SCAN_FLOAT_TEXT			64
+
+
+static bool ScanIsSpace(char c)
+{
+	return (c == ' ') || ((c >= '\t') && (c <= '\r'));
+}
+
+
+static int ScanDigit(char c)
+{
+	if ((c >= '0') && (c <= '9'))
+	{
+		return c - '0';
+	}
+	if ((c >= 'a') && (c <= 'f'))
+	{
+		return c - 'a' + 10;
+	}
+	if ((c >= 'A') && (c <= 'F'))
+	{
+		return c - 'A' + 10;
+	}
+	return 99;
+}
+
+
+//Stores an integer conversion's value where the next argument points, as the length says it is.
+static void ScanStoreInteger(void* pv, int iLength, unsigned long long ullValue)
+{
+	if (iLength == SCAN_LENGTH_CHAR)
+	{
+		*(unsigned char*)pv = (unsigned char)ullValue;
+	}
+	else if (iLength == SCAN_LENGTH_SHORT)
+	{
+		*(unsigned short*)pv = (unsigned short)ullValue;
+	}
+	else if (iLength == SCAN_LENGTH_INT)
+	{
+		*(unsigned int*)pv = (unsigned int)ullValue;
+	}
+	else if (iLength == SCAN_LENGTH_LONG)
+	{
+		*(unsigned long*)pv = (unsigned long)ullValue;
+	}
+	else if (iLength == SCAN_LENGTH_LONG_LONG)
+	{
+		*(unsigned long long*)pv = ullValue;
+	}
+	else if (iLength == SCAN_LENGTH_SIZE)
+	{
+		*(size_t*)pv = (size_t)ullValue;
+	}
+	else
+	{
+		*(ptrdiff_t*)pv = (ptrdiff_t)ullValue;
+	}
+}
+
+
+//An integer of at most iWidth characters at sz: a sign, 0x where the base takes it (base 0 is chosen by the prefix),
+//digits.  Returns how many characters it is, 0 when there are no digits.
+static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long* pullValue)
+{
+	unsigned long long	ullValue;
+	int					iUsed;
+	int					iDigits;
+	int					iDigit;
+	bool				bNegative;
+
+	iUsed = 0;
+	bNegative = false;
+	if ((iUsed < iWidth) && ((sz[iUsed] == '-') || (sz[iUsed] == '+')))
+	{
+		bNegative = sz[iUsed] == '-';
+		iUsed++;
+	}
+
+	//The 0 of a 0x with no digit after it is the number.
+	if (((iBase == 0) || (iBase == 16)) && (iUsed + 2 < iWidth) && (sz[iUsed] == '0')
+		&& ((sz[iUsed + 1] == 'x') || (sz[iUsed + 1] == 'X')) && (ScanDigit(sz[iUsed + 2]) < 16))
+	{
+		iUsed += 2;
+		iBase = 16;
+	}
+	else if (iBase == 0)
+	{
+		iBase = (sz[iUsed] == '0') ? 8 : 10;
+	}
+
+	ullValue = 0;
+	iDigits = 0;
+	while (iUsed < iWidth)
+	{
+		iDigit = ScanDigit(sz[iUsed]);
+		if (iDigit >= iBase)
+		{
+			break;
+		}
+		ullValue = ullValue * (unsigned)iBase + (unsigned)iDigit;
+		iUsed++;
+		iDigits++;
+	}
+	if (iDigits == 0)
+	{
+		return 0;
+	}
+	*pullValue = bNegative ? (0 - ullValue) : ullValue;
+	return iUsed;
+}
+
+
+//A floating point number of at most iWidth characters at sz: a sign, digits with a point, an exponent that has
+//digits; or inf, infinity or nan.  Returns how many characters it is, 0 when it isn't one.
+static int ScanFloat(const char* sz, int iWidth, double* pdValue)
+{
+	char	szNumber[SCAN_FLOAT_TEXT];
+	char*	szEnd;
+	int		iUsed;
+	int		iDigits;
+	int		iExponent;
+	char	c;
+
+	if (iWidth > SCAN_FLOAT_TEXT - 1)
+	{
+		iWidth = SCAN_FLOAT_TEXT - 1;
+	}
+
+	iUsed = 0;
+	if ((iUsed < iWidth) && ((sz[iUsed] == '-') || (sz[iUsed] == '+')))
+	{
+		iUsed++;
+	}
+	c = sz[iUsed] | 0x20;
+	if ((c == 'i') || (c == 'n'))
+	{
+		//strtod takes them whole or not at all.
+		iUsed = 0;
+		while ((iUsed < iWidth) && (sz[iUsed] != 0))
+		{
+			szNumber[iUsed] = sz[iUsed];
+			iUsed++;
+		}
+		szNumber[iUsed] = 0;
+		*pdValue = strtod(szNumber, &szEnd);
+		return (int)(szEnd - szNumber);
+	}
+
+	iDigits = 0;
+	while ((iUsed < iWidth) && (sz[iUsed] >= '0') && (sz[iUsed] <= '9'))
+	{
+		iUsed++;
+		iDigits++;
+	}
+	if ((iUsed < iWidth) && (sz[iUsed] == '.'))
+	{
+		iUsed++;
+		while ((iUsed < iWidth) && (sz[iUsed] >= '0') && (sz[iUsed] <= '9'))
+		{
+			iUsed++;
+			iDigits++;
+		}
+	}
+	if (iDigits == 0)
+	{
+		return 0;
+	}
+	if ((iUsed < iWidth) && ((sz[iUsed] == 'e') || (sz[iUsed] == 'E')))
+	{
+		iExponent = iUsed + 1;
+		if ((iExponent < iWidth) && ((sz[iExponent] == '-') || (sz[iExponent] == '+')))
+		{
+			iExponent++;
+		}
+		if ((iExponent < iWidth) && (sz[iExponent] >= '0') && (sz[iExponent] <= '9'))
+		{
+			while ((iExponent < iWidth) && (sz[iExponent] >= '0') && (sz[iExponent] <= '9'))
+			{
+				iExponent++;
+			}
+			iUsed = iExponent;
+		}
+	}
+
+	memcpy(szNumber, sz, (size_t)iUsed);
+	szNumber[iUsed] = 0;
+	*pdValue = strtod(szNumber, NULL);
+	return iUsed;
+}
+
+
+//The set of a [ conversion, szFormat after the [: a bit for each character it takes.  Returns the format after the
+//set's ], or NULL when the set has no end.
+static const char* ScanSet(const char* szFormat, unsigned char* auiSet)
+{
+	bool			bNot;
+	unsigned char	uiFirst;
+	unsigned char	uiLast;
+	unsigned int	ui;
+
+	memset(auiSet, 0, 32);
+	bNot = false;
+	if (*szFormat == '^')
+	{
+		bNot = true;
+		szFormat++;
+	}
+
+	//A ] first is a character of the set.
+	do
+	{
+		uiFirst = (unsigned char)*szFormat;
+		if (uiFirst == 0)
+		{
+			return NULL;
+		}
+		szFormat++;
+		uiLast = uiFirst;
+		if ((szFormat[0] == '-') && (szFormat[1] != ']') && (szFormat[1] != 0))
+		{
+			uiLast = (unsigned char)szFormat[1];
+			szFormat += 2;
+		}
+		for (ui = uiFirst; ui <= uiLast; ui++)
+		{
+			auiSet[ui >> 3] |= (unsigned char)(1 << (ui & 7));
+		}
+	}
+	while (*szFormat != ']');
+
+	if (bNot)
+	{
+		for (ui = 0; ui < 32; ui++)
+		{
+			auiSet[ui] = (unsigned char)~auiSet[ui];
+		}
+		auiSet[0] &= 0xFE;  //Never the string's end.
+	}
+	return szFormat + 1;
+}
+
+
+int vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexcept
+{
+	const char*			sz;
+	unsigned char		auiSet[32];
+	unsigned long long	ullValue;
+	double				dValue;
+	char*				szDest;
+	void*				pv;
+	int					iAssigned;
+	int					iWidth;
+	int					iLength;
+	int					iUsed;
+	int					iBase;
+	bool				bSuppress;
+	bool				bConverted;
+	bool				bLongDouble;
+	char				c;
+
+	sz = szText;
+	iAssigned = 0;
+	bConverted = false;
+	while (*szFormat)
+	{
+		c = *szFormat++;
+		if (ScanIsSpace(c))
+		{
+			while (ScanIsSpace(*sz))
+			{
+				sz++;
+			}
+			continue;
+		}
+		if (c != '%')
+		{
+			if (*sz != c)
+			{
+				break;
+			}
+			sz++;
+			continue;
+		}
+
+		bSuppress = false;
+		if (*szFormat == '*')
+		{
+			bSuppress = true;
+			szFormat++;
+		}
+		iWidth = 0;
+		while ((*szFormat >= '0') && (*szFormat <= '9'))
+		{
+			iWidth = iWidth * 10 + (*szFormat - '0');
+			szFormat++;
+		}
+		iLength = SCAN_LENGTH_INT;
+		bLongDouble = false;
+		if (*szFormat == 'h')
+		{
+			szFormat++;
+			iLength = SCAN_LENGTH_SHORT;
+			if (*szFormat == 'h')
+			{
+				szFormat++;
+				iLength = SCAN_LENGTH_CHAR;
+			}
+		}
+		else if (*szFormat == 'l')
+		{
+			szFormat++;
+			iLength = SCAN_LENGTH_LONG;
+			if (*szFormat == 'l')
+			{
+				szFormat++;
+				iLength = SCAN_LENGTH_LONG_LONG;
+			}
+		}
+		else if (*szFormat == 'j')
+		{
+			szFormat++;
+			iLength = SCAN_LENGTH_LONG_LONG;
+		}
+		else if (*szFormat == 'z')
+		{
+			szFormat++;
+			iLength = SCAN_LENGTH_SIZE;
+		}
+		else if (*szFormat == 't')
+		{
+			szFormat++;
+			iLength = SCAN_LENGTH_PTRDIFF;
+		}
+		else if (*szFormat == 'L')
+		{
+			szFormat++;
+			bLongDouble = true;
+		}
+
+		c = *szFormat;
+		if (c == 0)
+		{
+			break;
+		}
+		szFormat++;
+
+		if (c == 'n')
+		{
+			if (!bSuppress)
+			{
+				ScanStoreInteger(va_arg(vaArguments, void*), iLength, (unsigned long long)(sz - szText));
+			}
+			continue;
+		}
+		if (c == '%')
+		{
+			while (ScanIsSpace(*sz))
+			{
+				sz++;
+			}
+			if (*sz != '%')
+			{
+				break;
+			}
+			sz++;
+			continue;
+		}
+
+		//All but c and [ skip the white space before them.  The text ending before a conversion has anything is an
+		//input failure: EOF if nothing was converted before it.
+		if ((c != 'c') && (c != '['))
+		{
+			while (ScanIsSpace(*sz))
+			{
+				sz++;
+			}
+		}
+		if (*sz == 0)
+		{
+			if (!bConverted)
+			{
+				return EOF;
+			}
+			break;
+		}
+
+		if ((c == 'd') || (c == 'i') || (c == 'u') || (c == 'o') || (c == 'x') || (c == 'X'))
+		{
+			iBase = 10;
+			if (c == 'i')
+			{
+				iBase = 0;
+			}
+			else if (c == 'o')
+			{
+				iBase = 8;
+			}
+			else if ((c == 'x') || (c == 'X'))
+			{
+				iBase = 16;
+			}
+			iUsed = ScanInteger(sz, (iWidth == 0) ? 0x7FFF : iWidth, iBase, &ullValue);
+			if (iUsed == 0)
+			{
+				break;
+			}
+			sz += iUsed;
+			if (!bSuppress)
+			{
+				ScanStoreInteger(va_arg(vaArguments, void*), iLength, ullValue);
+				iAssigned++;
+			}
+		}
+		else if ((c == 'e') || (c == 'f') || (c == 'g') || (c == 'a') || (c == 'E') || (c == 'F') || (c == 'G') || (c == 'A'))
+		{
+			iUsed = ScanFloat(sz, (iWidth == 0) ? 0x7FFF : iWidth, &dValue);
+			if (iUsed == 0)
+			{
+				break;
+			}
+			sz += iUsed;
+			if (!bSuppress)
+			{
+				pv = va_arg(vaArguments, void*);
+				if ((iLength == SCAN_LENGTH_LONG) || bLongDouble)
+				{
+					*(double*)pv = dValue;
+				}
+				else
+				{
+					*(float*)pv = (float)dValue;
+				}
+				iAssigned++;
+			}
+		}
+		else if (c == 'c')
+		{
+			if (iWidth == 0)
+			{
+				iWidth = 1;
+			}
+			iUsed = 0;
+			while ((iUsed < iWidth) && (sz[iUsed] != 0))
+			{
+				iUsed++;
+			}
+			//Fewer than the width, at the text's end, are stored as they are (as glibc does).
+			if (!bSuppress)
+			{
+				memcpy(va_arg(vaArguments, char*), sz, (size_t)iUsed);
+				iAssigned++;
+			}
+			sz += iUsed;
+		}
+		else if ((c == 's') || (c == '['))
+		{
+			if (c == '[')
+			{
+				szFormat = ScanSet(szFormat, auiSet);
+				if (szFormat == NULL)
+				{
+					break;
+				}
+			}
+			else
+			{
+				//Everything but white space and the string's end.
+				memset(auiSet, 0xFF, 32);
+				auiSet[0] = 0xFE;
+				auiSet[1] = 0xC1;
+				auiSet[4] = 0xFE;
+			}
+			if (iWidth == 0)
+			{
+				iWidth = 0x7FFF;
+			}
+			iUsed = 0;
+			while ((iUsed < iWidth) && (auiSet[(unsigned char)sz[iUsed] >> 3] & (1 << ((unsigned char)sz[iUsed] & 7))))
+			{
+				iUsed++;
+			}
+			if (iUsed == 0)
+			{
+				break;
+			}
+			if (!bSuppress)
+			{
+				szDest = va_arg(vaArguments, char*);
+				memcpy(szDest, sz, (size_t)iUsed);
+				szDest[iUsed] = 0;
+				iAssigned++;
+			}
+			sz += iUsed;
+		}
+		else
+		{
+			//Not a conversion.
+			break;
+		}
+		bConverted = true;
+	}
+	return iAssigned;
+}
+
+
+int sscanf(const char* szText, const char* szFormat, ...) noexcept
+{
+	va_list	vaArguments;
+	int		iResult;
+
+	va_start(vaArguments, szFormat);
+	iResult = vsscanf(szText, szFormat, vaArguments);
+	va_end(vaArguments);
+	return iResult;
+}

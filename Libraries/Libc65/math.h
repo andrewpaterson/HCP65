@@ -59,6 +59,10 @@ double	hypot(double x, double y) noexcept;
 float	hypotf(float x, float y) noexcept;
 float	asinf(float x) noexcept;
 float	acosf(float x) noexcept;
+double	fmin(double x, double y) noexcept;
+float	fminf(float x, float y) noexcept;
+double	fmax(double x, double y) noexcept;
+float	fmaxf(float x, float y) noexcept;
 
 //long double is double.
 long double	fabsl(long double x) noexcept;
@@ -72,6 +76,8 @@ long double	powl(long double x, long double y) noexcept;
 long double	logl(long double x) noexcept;
 long double	log10l(long double x) noexcept;
 long double	expl(long double x) noexcept;
+long double	fminl(long double x, long double y) noexcept;
+long double	fmaxl(long double x, long double y) noexcept;
 }
 
 

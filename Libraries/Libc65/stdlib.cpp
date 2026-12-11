@@ -332,6 +332,14 @@ void* realloc(void* pv, size_t uiBytes) noexcept
 }
 
 
+//There is no environment: no name has a value.
+char* getenv(const char* szName) noexcept
+{
+	(void)szName;
+	return NULL;
+}
+
+
 int abs(int i) noexcept
 {
 	return (i < 0) ? -i : i;

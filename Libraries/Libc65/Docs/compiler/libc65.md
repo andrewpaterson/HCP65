@@ -18,7 +18,7 @@ and shifts, and the memory and string functions), and where their arguments and 
 <!-- tests TestLibc65CtypeAll TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65StdlibRand
 TestLibc65StdlibQsort TestLibc65StdlibSignal TestLibc65StringFunctions TestLibc65String32
 TestCPP816AssemblyLargeCounts TestLibc65StdioLargeReadWrite TestLibc65StdlibSignalNumbers
-TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange -->
+TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange TestLibc65StdlibGetenv -->
 
 | Header | Has |
 |---|---|
@@ -64,6 +64,8 @@ number as an `unsigned long`, so `-1` is [`ULONG_MAX`] (`#!case TestLibc65Stdlib
 [`strtol`], [`strtoul`], [`strtoll`] and [`strtoull`] alike; one in range leaves it as it was
 (`#!case TestLibc65StdlibStrtolRange`).  [`atoi`] and [`atol`] convert in base 10 the same way
 (`#!case TestLibc65StdlibAllocation`).
+
+There is no environment: [`getenv`] gives NULL for every name (`#!case TestLibc65StdlibGetenv`).
 
 [`rand`] is the C standard's example generator, with 32 bits of state on both processors; its seed
 is 1 until [`srand`] sets another, and [`RAND_MAX`] is 32767 (`#!case TestLibc65StdlibRand`).
@@ -173,7 +175,7 @@ the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCal
 ## Input and output
 
 <!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
-TestLibc65TimeMktimeNormalise -->
+TestLibc65TimeMktimeNormalise TestLibc65StdioSscanf -->
 
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
@@ -189,6 +191,14 @@ On an emulator [`stdin`] reads the console's input.  [`fgets`] stops after a new
 keeps, at its size less one, or at the input's end; then [`feof`] is set and [`getchar`] gives [`EOF`]
 and [`fgets`] NULL, as the first read does when there is no input
 (`#!case TestLibc65StdioConsoleInput`).
+
+[`sscanf`] and [`vsscanf`] read a string: the conversions `d`, `i`, `u`, `o`, `x`, `c`, `s`, `[`, `n` and `%`, and
+`e`, `f` and `g` through [`strtod`], each with `*`, a width and the lengths `hh`, `h`, `l`, `ll`, `j`, `z`, `t` and
+`L`.  There is no `p` and no wide character, and no `scanf` or `fscanf`: a program reads a line with [`fgets`] and
+scans it.  A number ends after its last digit, as [`strtol`]'s does: the `0` of a `0x` with no
+digit after it, and the `1` of a `1e` with no exponent, are the number (glibc takes the `x` and the `e` too).  A `c`
+with a width takes what there is when the string ends first, as glibc does.  The result is the count of values
+stored, or [`EOF`] when the string ends before the first conversion (`#!case TestLibc65StdioSscanf`).
 
 `host.h`'s files (BaseLib's on the 65s) are the host's, through the host file device: a program running
 on an emulator reads and writes files on the computer running it.  Under the HCP65 kernal they are the
@@ -271,7 +281,7 @@ nothing is pushed or removed.
 
 ## The maths library
 
-<!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms -->
+<!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms TestLibc65SoftFloatMathMinMax -->
 
 `math.h` has [`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`fmod`], [`ldexp`], [`frexp`] and [`modf`]
 (exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and [`atan2`],
@@ -292,6 +302,10 @@ is exact in `double`, so the one rounding is to `float`, as the host's are, bit 
 (`#!case TestLibc65SoftFloatMathFloatForms`).  [`ldexp`], [`frexp`] and [`modf`] have no `l`
 forms.
 
+[`fmin`] and [`fmax`], with their `f` and `l` forms, give the lesser and the greater of two numbers: the other
+argument when one is a NaN, and of the two zeros the negative one is the lesser
+(`#!case TestLibc65SoftFloatMathMinMax`).
+
 ## Reentrancy
 
 <!-- tests TestLibc65ReentrantInterrupts -->
@@ -305,7 +319,7 @@ which library functions may be to the implementation ([reentrancy]).  In Libc65 
 | `string.h`, `memory.h` | Every function on the 65C64.  On the W65C816 every function but [`memcpy`], [`memmove`] and [`memset`] and their 32 forms, which write their banks into their own `mvn` and `mvp`. |
 | `ctype.h`, `math.h` | Every function. |
 | `stdlib.h` | [`abs`], [`div`] and their `long` and `long long` forms; [`qsort`] and [`bsearch`] when the compare function is; [`strtol`], [`strtod`], [`atoi`] and the other conversions, but for [`errno`], which they set when a number is out of range. |
-| `stdio.h` | [`sprintf`], [`snprintf`], [`vsprintf`] and [`vsnprintf`]. |
+| `stdio.h` | [`sprintf`], [`snprintf`], [`vsprintf`] and [`vsnprintf`]; [`sscanf`] and [`vsscanf`], but for [`errno`], which a floating conversion out of range sets. |
 | `<atomic>` | Every operation. |
 | The runtime | The soft float routines and the compiler's runtime routines, so `float` and `double` arithmetic and, on the W65C816, multiplying, dividing, shifting and copying objects (`#!text R816_CopyBytes`, not [`memcpy`]). |
 
