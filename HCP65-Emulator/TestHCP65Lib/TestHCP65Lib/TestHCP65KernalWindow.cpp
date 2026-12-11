@@ -29,11 +29,14 @@
 #define TEST_WINDOW_BRIGHT_TEXT		3		//WindowLib's TC_Panel, TC_BrightText, TC_Editor and TC_Accent.
 #define TEST_WINDOW_EDITOR			6
 #define TEST_WINDOW_ACCENT			10
+#define TEST_WINDOW_WARNING			14		//TC_Warning: the theme's colour nearest the test's orange.
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
 #define TEST_WINDOW_TEXT_ROWS		100
 #define TEST_WINDOW_TEXT_DRAWN		200			//Pixels of a label and a field, at least.
+#define TEST_WINDOW_TEXT_EDGES		100			//Pixels of them that are text's smooth edges, at least.
+#define TEST_WINDOW_FIRST_EDGE		64			//HCP65VideoBoard.h's VIDEO_WINDOW_FIRST_EDGE.
 #define TEST_WINDOW_TEXT_TYPED		40			//Pixels more for a character typed: a caret is under 30.
 #define TEST_WINDOW_TEXT_WAIT_RUNS	10			//After the typed character is drawn, for the frame that has it.
 #define TEST_WINDOW_DEBUG			TestKernalOutput("wintest.debug")	//TestKernalPutExe's,
@@ -143,7 +146,7 @@ static bool TestKernalPutWindowFiles(bool bText)
 // WindowTest) shows a WindowLib window through WinHCP65Lib on the Window
 // machine, whose PS2 Board has the test's keyboard and mouse.  The picture
 // is the window's: the theme's colours as the window palette's entries,
-// another colour in direct colour, the pointer in the middle.  The test
+// another colour as the entry nearest it, the pointer in the middle.  The test
 // moves the mouse; the pointer follows, what it covered is drawn again,
 // and the program, which waits for the pointer to pass its line, exits.
 //
@@ -168,7 +171,6 @@ static void TestKernalWindowBoxes(STestKernal* psKernal)
 	uint32					uiAccent;
 	uint32					uiBright;
 	uint32					uiEdge;
-	uint32					uiPixel;
 	uint64					uiShownCycles;
 	int						iStep;
 	int						i;
@@ -220,17 +222,16 @@ static void TestKernalWindowBoxes(STestKernal* psKernal)
 			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 5, 5) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
 			{
 				//The window: its panel, the accent box (20, 20 to 119, 79), the orange box (200, 30 to 259, 59), which
-				//is direct colour's nearest under 255, 128, 0, and the outline (20, 150 to 299, 219).
+				//is the window palette's entry nearest 255, 128, 0 (a canvas is entries only), and the outline (20, 150 to 299, 219).
 				uiShownCycles = cHCP65.NumCycles();
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 319, 239));
 				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 20, 20));
 				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 119, 79));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 120, 80));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 19, 19));
-				uiPixel = TestKernalWindowPixel(puiFrame, 230, 45);
-				AssertInt(0xFF, (int)((uiPixel >> 16) & 0xFF));
-				AssertInt(0x84, (int)((uiPixel >> 8) & 0xFF));
-				AssertInt(0x00, (int)(uiPixel & 0xFF));
+				AssertInt((int)TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING), (int)TestKernalWindowPixel(puiFrame, 230, 45));
+				AssertInt((int)TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING), (int)TestKernalWindowPixel(puiFrame, 259, 59));
+				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 260, 60));
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 20, 150));
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 299, 219));
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 150, 150));
@@ -328,6 +329,48 @@ static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* 
 		}
 	}
 	return uiSum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of the picture's top TEST_WINDOW_TEXT_ROWS rows are an
+// edge of text: one of the window palette's entries between a text colour
+// and its background (VIDEO_WINDOW_FIRST_EDGE on), which only smooth text
+// is drawn in.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalWindowTextEdges(CHCP65VideoBoard* pcVideo, uint32* puiFrame)
+{
+	uint32	auiEdges[256 - TEST_WINDOW_FIRST_EDGE];
+	uint32	uiEdges;
+	uint32	uiPixel;
+	int		i;
+	int		x;
+	int		y;
+
+	for (i = TEST_WINDOW_FIRST_EDGE; i < 256; i++)
+	{
+		auiEdges[i - TEST_WINDOW_FIRST_EDGE] = TestKernalWindowEntry(pcVideo, (uint32)i);
+	}
+
+	uiEdges = 0;
+	for (y = 0; y < TEST_WINDOW_TEXT_ROWS; y++)
+	{
+		for (x = 0; x < TEST_WINDOW_WIDTH; x++)
+		{
+			uiPixel = TestKernalWindowPixel(puiFrame, x, y);
+			for (i = 0; i < 256 - TEST_WINDOW_FIRST_EDGE; i++)
+			{
+				if (auiEdges[i] == uiPixel)
+				{
+					uiEdges++;
+					break;
+				}
+			}
+		}
+	}
+	return uiEdges;
 }
 
 
@@ -542,7 +585,9 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright) &&
 				(uiDrawn > TEST_WINDOW_TEXT_DRAWN))
 			{
-				//The window, with the label's and the field's pixels on the panel.
+				//The window, with the label's and the field's pixels on the panel, the text's edges smooth: the
+				//label's canvas is transparent, so its edges took their colours when it was drawn on the panel.
+				AssertTrue(TestKernalWindowTextEdges(pcVideo, puiFrame) > TEST_WINDOW_TEXT_EDGES);
 				uiShownCycles = cHCP65.NumCycles();
 				uiShownSum = uiSum;
 				uiShownDrawn = uiDrawn;

@@ -1,8 +1,8 @@
 //wintest.exe, TestHCP65KernalWindow's program (TestHCP65KernalWindow.cpp): a WindowLib window on the HCP65's screen,
 //through WinHCP65Lib.  The window is the whole screen: the theme's panel colour, a box of its accent colour, a box of
-//a colour that isn't the theme's (direct colour) and the outline of a box.  It stays until the pointer is moved to
-//the right of WINDOW_TEST_STOP_X, which the test does with the mouse, then exits with 0.  Another exit code is the
-//WINDOW_TEST_* that went wrong.
+//a colour that isn't the theme's (drawn as the palette's nearest) and the outline of a box.  It stays until the
+//pointer is moved to the right of WINDOW_TEST_STOP_X, which the test does with the mouse, then exits with 0.  Another
+//exit code is the WINDOW_TEST_* that went wrong.
 //
 //With the argument WINDOW_TEST_TEXT the window is WindowLib's components instead: a label and a text field, with
 //the card's font, the Jewel dark theme, and the keyboard and mouse as InputLib's devices (the card's descriptions).  The field has the

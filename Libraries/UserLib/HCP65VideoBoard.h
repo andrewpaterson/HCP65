@@ -140,7 +140,8 @@
 //background, and has the VIDEO_WINDOW_BETWEEN colours between the two, evenly spaced, nearest the background first.
 //VIDEO_WINDOW_EDGE(pair, level) is one's entry, level 1 to VIDEO_WINDOW_BETWEEN; with the background and the text
 //themselves an edge has VIDEO_WINDOW_LEVELS.  VIDEO_WINDOW_PAIRS is the pairs, each { text, background }, for a table
-//(it names EThemeColour's): a pair that isn't among them is drawn with the nearest that is.
+//(it names EThemeColour's): text on a pair that isn't among them is drawn with hard edges (WinHCP65Lib's
+//CWinHCP65Colours::Edge).
 #define VIDEO_WINDOW_NUM_COLOURS		63
 #define VIDEO_WINDOW_NUM_PAIRS			32
 #define VIDEO_WINDOW_LEVELS				8

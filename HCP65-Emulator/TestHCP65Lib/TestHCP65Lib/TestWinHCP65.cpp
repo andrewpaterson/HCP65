@@ -25,15 +25,13 @@
 // they are added; the second of two the same is the first's entry.  Any
 // other colour is a direct colour pixel: red's top five bits, then
 // green's, then one of 28 blues, 4 on, so that its palette number is 16
-// or more.
+// or more.  Index is a colour as windows are drawn, an entry always, and
+// Edge the entry of a partly covered pixel.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65Colours(void)
 {
 	CWinHCP65Colours	cColours;
-	uint8				auiSource[5 * 4];
-	uint8				auiIndices[5];
-	uint8				auiNumbers[5];
 	int					i;
 
 	cColours.Init();
@@ -57,21 +55,41 @@ void TestWinHCP65Colours(void)
 	AssertInt(31 << 10, cColours.Pixel(7, 7, 255));
 	AssertInt(7 << 10, cColours.Pixel(0, 0, 32));
 
-	//A row of pixels, four bytes each with red third, green second and blue first, into the screen's two planes.
-	memset(auiSource, 0xEE, sizeof(auiSource));
-	auiSource[0] = 0x31;	auiSource[1] = 0x2D;	auiSource[2] = 0x2B;
-	auiSource[4] = 0x31;	auiSource[5] = 0x2D;	auiSource[6] = 0x2B;
-	auiSource[8] = 0x00;	auiSource[9] = 0x80;	auiSource[10] = 0xFF;
-	auiSource[12] = 0xF0;	auiSource[13] = 0x74;	auiSource[14] = 0x35;
-	auiSource[16] = 0x00;	auiSource[17] = 0x80;	auiSource[18] = 0xFF;
-	memset(auiIndices, 0xEE, sizeof(auiIndices));
-	memset(auiNumbers, 0xEE, sizeof(auiNumbers));
-	cColours.Convert(auiSource, 4, 2, 1, 0, auiIndices, auiNumbers, 5);
-	AssertInt(1, auiIndices[0]);	AssertInt(0, auiNumbers[0]);
-	AssertInt(1, auiIndices[1]);	AssertInt(0, auiNumbers[1]);
-	AssertInt(0x1F, auiIndices[2]);	AssertInt(0x12, auiNumbers[2]);
-	AssertInt(4, auiIndices[3]);	AssertInt(0, auiNumbers[3]);
-	AssertInt(0x1F, auiIndices[4]);	AssertInt(0x12, auiNumbers[4]);
+	//Windows are drawn in the palette's entries: a theme's colour is its own, any other the nearest's, never 0.
+	AssertInt(1, cColours.Index(0x2B, 0x2D, 0x31));
+	AssertInt(2, cColours.Index(0xFF, 0xFF, 0xFF));
+	AssertInt(4, cColours.Index(0x35, 0x74, 0xF0));
+	AssertInt(1, cColours.Index(0x2B, 0x2D, 0x30));
+	AssertInt(1, cColours.Index(0, 0, 0));
+	AssertInt(2, cColours.Index(250, 250, 250));
+	AssertInt(4, cColours.Index(0x30, 0x70, 0xE0));
+	AssertInt(4, cColours.Index(0x30, 0x70, 0xE0));
+	AssertInt(2, cColours.Index(200, 200, 201));
+
+	//Text's edges: white on the first colour, then blue on the third, which is the first's entry.  A pair has six
+	//entries between its background and its text, after the colours' 63 and entry 0.
+	AssertSize(0, cColours.NumPairs());
+	AssertInt(2, cColours.Edge(2, 1, 128));
+	AssertInt(1, cColours.Edge(2, 1, 127));
+	AssertTrue(cColours.AddPair(1, 0));
+	AssertTrue(cColours.AddPair(3, 2));
+	AssertFalse(cColours.AddPair(4, 0));
+	AssertFalse(cColours.AddPair(0, 4));
+	AssertSize(2, cColours.NumPairs());
+	AssertInt(1, cColours.Edge(2, 1, 0));
+	AssertInt(1, cColours.Edge(2, 1, 18));
+	AssertInt(64, cColours.Edge(2, 1, 19));
+	AssertInt(67, cColours.Edge(2, 1, 128));
+	AssertInt(69, cColours.Edge(2, 1, 236));
+	AssertInt(2, cColours.Edge(2, 1, 237));
+	AssertInt(2, cColours.Edge(2, 1, 255));
+	AssertInt(70, cColours.Edge(4, 1, 19));
+	AssertInt(73, cColours.Edge(4, 1, 128));
+	//A pair the palette hasn't: whichever is more of the pixel.
+	AssertInt(2, cColours.Edge(4, 2, 127));
+	AssertInt(4, cColours.Edge(4, 2, 128));
+	AssertInt(1, cColours.Edge(1, 2, 128));
+	AssertInt(2, cColours.Edge(2, 2, 100));
 
 	//No more than the palette's 63.
 	for (i = 4; i < WIN_HCP65_WINDOW_COLOURS; i++)

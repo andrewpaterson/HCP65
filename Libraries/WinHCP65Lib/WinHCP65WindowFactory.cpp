@@ -3,6 +3,7 @@
 #include "WindowLib/Window.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/JewelTheme.h"
+#include "UserLib/HCP65VideoBoard.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65Clipboard.h"
 #include "WinHCP65Input.h"
@@ -29,7 +30,7 @@ void CWinHCP65WindowFactory::Init(CMallocator* pcMallocator)
 	mbPointerMoved = false;
 	mbScreenFailed = false;
 	mszClipboardText.Init();
-	muiConverted = 0;
+	mpScratch = NULL;
 	PostInit();
 }
 
@@ -50,7 +51,7 @@ void CWinHCP65WindowFactory::Class(void)
 	U_Bool(mbPointerMoved);
 	U_Bool(mbScreenFailed);
 	U_String(mszClipboardText);
-	U_UInt32(muiConverted);
+	M_Pointer(mpScratch);
 }
 
 
@@ -62,6 +63,7 @@ void CWinHCP65WindowFactory::Class(void)
 void CWinHCP65WindowFactory::Free(void)
 {
 	mszClipboardText.Kill();
+	mpScratch = NULL;
 	mcColours.Kill();
 	mcScreen.Kill();
 	muiNumWindows = 0;
@@ -144,6 +146,7 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 	uint32	uiGreen;
 	uint32	uiBlue;
 	uint32	uiAlpha;
+	static const uint8	gauiWinHCP65Pairs[VIDEO_WINDOW_NUM_PAIRS][2] = { VIDEO_WINDOW_PAIRS };
 
 	if (mcScreen.IsStarted())
 	{
@@ -160,6 +163,10 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 		{
 			Get32BitColour(&uiRed, &uiGreen, &uiBlue, &uiAlpha, CJewelTheme::GetDarkColour((EThemeColour)i));
 			mcColours.AddWindowColour((uint8)uiRed, (uint8)uiGreen, (uint8)uiBlue);
+		}
+		for (i = 0; i < VIDEO_WINDOW_NUM_PAIRS; i++)
+		{
+			mcColours.AddPair(gauiWinHCP65Pairs[i][0], gauiWinHCP65Pairs[i][1]);
 		}
 	}
 	if (!mcScreen.Start(WIN_HCP65_WINDOW_COLOUR(TC_BrightText), WIN_HCP65_WINDOW_COLOUR(TC_Editor)))
@@ -192,7 +199,6 @@ CWinHCP65Screen* CWinHCP65WindowFactory::GetScreen(void) { return &mcScreen; }
 CWinHCP65Colours* CWinHCP65WindowFactory::GetColours(void) { return &mcColours; }
 CChars* CWinHCP65WindowFactory::GetClipboardText(void) { return &mszClipboardText; }
 void CWinHCP65WindowFactory::GetPointer(SInt32Vec2* psDest) { *psDest = msPointer; }
-uint32 CWinHCP65WindowFactory::NumConverted(void) const { return muiConverted; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -259,9 +265,7 @@ void CWinHCP65WindowFactory::RemoveWindow(CWinHCP65Window* pcWindow)
 	muiNumWindows--;
 	if (mcScreen.IsStarted() && (muiNumWindows > 0))
 	{
-		Compose(&cArea, 0);
-		mcScreen.Show(&cArea, msPointer.x, msPointer.y);
-		mbPointerMoved = false;
+		Show(&cArea);
 	}
 }
 
@@ -287,9 +291,7 @@ void CWinHCP65WindowFactory::RaiseWindow(CWinHCP65Window* pcWindow)
 	}
 	mapcWindows[muiNumWindows - 1] = pcWindow;
 	pcWindow->GetScreenBounds(&cArea);
-	Compose(&cArea, muiNumWindows - 1);
-	mcScreen.Show(&cArea, msPointer.x, msPointer.y);
-	mbPointerMoved = false;
+	Show(&cArea);
 }
 
 
@@ -303,175 +305,87 @@ void CWinHCP65WindowFactory::Moved(CInt32Rect* pcOld)
 {
 	if (mcScreen.IsStarted())
 	{
-		Compose(pcOld, 0);
-		mcScreen.Show(pcOld, msPointer.x, msPointer.y);
-		mbPointerMoved = false;
+		Show(pcOld);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// pcArea of the screen's pixels made again from the windows, from
-// uiFirstWindow up: 0 if what is under the lowest that changed may show
-// (black where no window is).
+// Shows the screen again: pcArea of it has changed (NULL: only the
+// pointer may have moved).  What the screen says must be drawn is, from
+// every window's canvas, the lowest first, over black where the bottom
+// window doesn't cover it (a main window does).
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65WindowFactory::Compose(CInt32Rect* pcArea, size uiFirstWindow)
+void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 {
-	CInt32Rect	cArea;
-	CInt32Rect	cScreen;
-	size		i;
-	int32		y;
-	size		x;
-	uint8*		puiIndices;
-	uint8*		puiNumbers;
-	lsize		uiOffset;
+	CInt32Rect			cDraw;
+	CInt32Rect			cWindow;
+	size				i;
+	Ptr<CCanvas>		pCanvas;
+	CWinHCP65Canvas*	pcNativeCanvas;
+	uint16				uiImage;
 
-	cScreen.Init(0, 0, mcScreen.GetWidth(), mcScreen.GetHeight());
-	cArea.Init(pcArea);
-	cArea.ClipTo(&cScreen);
-	if ((cArea.GetWidth() <= 0) || (cArea.GetHeight() <= 0))
+	if (!mcScreen.Begin(pcArea, msPointer.x, msPointer.y, &cDraw))
 	{
 		return;
 	}
 
-	if (uiFirstWindow == 0)
+	if ((cDraw.GetWidth() > 0) && (cDraw.GetHeight() > 0))
 	{
-		//Unless the bottom window covers it all, as a main window does.
 		if (muiNumWindows > 0)
 		{
-			mapcWindows[0]->GetScreenBounds(&cScreen);
+			mapcWindows[0]->GetScreenBounds(&cWindow);
 		}
-		if ((muiNumWindows == 0) || (cScreen.GetLeft() > cArea.GetLeft()) || (cScreen.GetTop() > cArea.GetTop()) ||
-			(cScreen.GetRight() < cArea.GetRight()) || (cScreen.GetBottom() < cArea.GetBottom()))
+		if ((muiNumWindows == 0) || (cWindow.GetLeft() > cDraw.GetLeft()) || (cWindow.GetTop() > cDraw.GetTop()) ||
+			(cWindow.GetRight() < cDraw.GetRight()) || (cWindow.GetBottom() < cDraw.GetBottom()))
 		{
-			puiIndices = mcScreen.GetIndices();
-			puiNumbers = mcScreen.GetNumbers();
-			for (y = cArea.GetTop(); y < cArea.GetBottom(); y++)
+			mcScreen.Fill(&cDraw, 0);
+		}
+		for (i = 0; i < muiNumWindows; i++)
+		{
+			pCanvas = mapcWindows[i]->GetWindow()->GetCanvas();
+			if (pCanvas.IsNotNull())
 			{
-				uiOffset = (lsize)y * (lsize)mcScreen.GetWidth() + (lsize)cArea.GetLeft();
-				for (x = 0; x < (size)cArea.GetWidth(); x++)
+				pcNativeCanvas = (CWinHCP65Canvas*)pCanvas->GetNativeCanvas();
+				if (pcNativeCanvas && pcNativeCanvas->GetScreenImage(&uiImage))
 				{
-					puiIndices[uiOffset + x] = 0;
-					puiNumbers[uiOffset + x] = 0;
+					mapcWindows[i]->GetScreenBounds(&cWindow);
+					mcScreen.DrawImage(uiImage, cWindow.GetLeft(), cWindow.GetTop(), &cDraw);
 				}
 			}
 		}
 	}
-	for (i = uiFirstWindow; i < muiNumWindows; i++)
-	{
-		ConvertWindow(mapcWindows[i], &cArea);
-	}
+	mcScreen.End(msPointer.x, msPointer.y);
+	mbPointerMoved = false;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The part of the window's canvas that is in pcArea of the screen, as the
-// screen's pixels.
+// The image maps are blitted into, in the colours a transparent canvas
+// would have (pcCanvas's, with opacity): made the first time.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65WindowFactory::ConvertWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcArea)
+Ptr<CImage> CWinHCP65WindowFactory::GetScratch(CCanvas* pcCanvas)
 {
-	CInt32Rect				cArea;
-	CInt32Rect				cWindow;
-	Ptr<CCanvas>			pCanvas;
-	Ptr<CImage>				pImage;
-	CNativeCanvas*			pcNativeCanvas;
-	CArrayChannelOffset*	pacChannels;
-	CChannel*				pcChannel;
-	size					i;
-	size					uiRed;
-	size					uiGreen;
-	size					uiBlue;
-	size					uiFound;
-	size					uiStride;
-	int32					y;
-	int32					iWidth;
-	uint8*					puiSource;
-	lsize					uiOffset;
+	EColourFormat	eFormat;
 
-	pCanvas = pcWindow->GetWindow()->GetCanvas();
-	if (pCanvas.IsNull())
+	if (mpScratch.IsNull())
 	{
-		return;
+		eFormat = pcCanvas->GetColourFormat();
+		eFormat = ((eFormat == CFT_XRGB) || (eFormat == CFT_ARGB)) ? CFT_ARGB : CFT_RGBA;
+		mpScratch = OMalloc<CImage>(WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, eFormat, pcCanvas->GetColourOrder(), pcCanvas->GetColourBits(), ARGB_8bit);
 	}
-	pcNativeCanvas = pCanvas->GetNativeCanvas();
-	if (pcNativeCanvas == NULL)
-	{
-		return;
-	}
-	pImage = ((CWinHCP65Canvas*)pcNativeCanvas)->GetNativeImage();
-	if (pImage.IsNull())
-	{
-		return;
-	}
-
-	//Only what of the area is in the window, and in the window's image.
-	pcWindow->GetScreenBounds(&cWindow);
-	cArea.Init(pcArea);
-	cArea.ClipTo(&cWindow);
-	iWidth = cWindow.GetLeft() + (int32)pImage->GetWidth();
-	y = cWindow.GetTop() + (int32)pImage->GetHeight();
-	cWindow.Init(cWindow.GetLeft(), cWindow.GetTop(), iWidth, y);
-	cArea.ClipTo(&cWindow);
-	if ((cArea.GetWidth() <= 0) || (cArea.GetHeight() <= 0))
-	{
-		return;
-	}
-
-	//Where a pixel's red, green and blue bytes are.
-	uiRed = 0;
-	uiGreen = 0;
-	uiBlue = 0;
-	uiFound = 0;
-	pacChannels = pImage->GetChannelOffsets();
-	for (i = 0; i < pacChannels->NumElements(); i++)
-	{
-		pcChannel = pacChannels->Get(i);
-		if (pcChannel->miByteSize == 1)
-		{
-			if (pcChannel->iChannel == IMAGE_DIFFUSE_RED)
-			{
-				uiRed = pcChannel->miByteOffset;
-				uiFound++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_GREEN)
-			{
-				uiGreen = pcChannel->miByteOffset;
-				uiFound++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_BLUE)
-			{
-				uiBlue = pcChannel->miByteOffset;
-				uiFound++;
-			}
-		}
-	}
-	if (uiFound != 3)
-	{
-		gcLogger.Error2(__METHOD__, " A window's canvas must have red, green and blue channels of a byte each.", NULL);
-		return;
-	}
-
-	uiStride = pImage->GetPixelByteStride();
-	iWidth = cArea.GetWidth();
-	for (y = cArea.GetTop(); y < cArea.GetBottom(); y++)
-	{
-		puiSource = &((uint8*)pImage->GetData())[((lsize)(y - cWindow.GetTop()) * (lsize)pImage->GetWidth() + (lsize)(cArea.GetLeft() - cWindow.GetLeft())) * uiStride];
-		uiOffset = (lsize)y * (lsize)mcScreen.GetWidth() + (lsize)cArea.GetLeft();
-		mcColours.Convert(puiSource, uiStride, uiRed, uiGreen, uiBlue, &mcScreen.GetIndices()[uiOffset], &mcScreen.GetNumbers()[uiOffset], (size)iWidth);
-	}
-	muiConverted += (uint32)iWidth * (uint32)cArea.GetHeight();
+	return mpScratch;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // A window presents pcDamage (in the window): each area of it, and of
-// the windows over it, becomes the screen's pixels, and the screen is
-// shown once.
+// the windows over it, is drawn again on the screen, which is shown once.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::Present(CWinHCP65Window* pcWindow, CDamageArea* pcDamage)
@@ -493,7 +407,6 @@ void CWinHCP65WindowFactory::Present(CWinHCP65Window* pcWindow, CDamageArea* pcD
 	bShown = false;
 	if (pcDamage->IsAll())
 	{
-		Compose(&cWindow, uiIndex);
 		cShown.Init(&cWindow);
 		bShown = true;
 	}
@@ -506,7 +419,6 @@ void CWinHCP65WindowFactory::Present(CWinHCP65Window* pcWindow, CDamageArea* pcD
 			cArea.ClipTo(&cWindow);
 			if ((cArea.GetWidth() > 0) && (cArea.GetHeight() > 0))
 			{
-				Compose(&cArea, uiIndex);
 				if (bShown)
 				{
 					cShown.GrowToContain(&cArea);
@@ -521,8 +433,7 @@ void CWinHCP65WindowFactory::Present(CWinHCP65Window* pcWindow, CDamageArea* pcD
 	}
 	if (bShown || mbPointerMoved)
 	{
-		mcScreen.Show(bShown ? &cShown : NULL, msPointer.x, msPointer.y);
-		mbPointerMoved = false;
+		Show(bShown ? &cShown : NULL);
 	}
 }
 
@@ -593,8 +504,7 @@ void CWinHCP65WindowFactory::ShowPointer(void)
 {
 	if (mbPointerMoved && mcScreen.IsStarted())
 	{
-		mcScreen.Show(NULL, msPointer.x, msPointer.y);
-		mbPointerMoved = false;
+		Show(NULL);
 	}
 }
 

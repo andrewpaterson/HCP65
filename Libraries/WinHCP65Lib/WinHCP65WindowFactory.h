@@ -8,6 +8,8 @@
 
 
 #define WIN_HCP65_MAX_WINDOWS	8
+#define WIN_HCP65_SCRATCH_WIDTH	320		//The scratch image: a screen's width,
+#define WIN_HCP65_SCRATCH_HEIGHT	32		//and a few rows of text.
 #define WIN_HCP65_WAIT_TICKS	1		//How long a wait for input sleeps between looks at the ports, in the kernal's ticks.
 
 
@@ -18,11 +20,11 @@ class CWinHCP65Input;
 //the CWinHCP65Input it gave InputLib) and makes its windows with it.
 //
 //The first window made takes the screen (CWinHCP65Screen); it is given back when the factory is freed.  The windows
-//are kept in order, the last on top.  When one presents, what changed of it becomes the screen's pixels: each row of
-//its canvas's image is converted (CWinHCP65Colours: the theme's colours are the window palette's entries, anything
-//else direct colour), then the same rows of the windows above it, and the screen is shown.  The pointer is the
-//factory's: the mouse says how far it moved, the factory keeps where it is, on the screen, draws it and tells the top
-//window, which is the only one that isn't under another or disabled by a dialog.  The clipboard is the program's own.
+//are kept in order, the last on top.  A canvas is a byte a pixel, an entry of the window palette (CWinHCP65Canvas,
+//CWinHCP65Colours), so when a window presents, what changed of the screen is drawn again from the windows' canvases
+//as they are, lowest first, by the boards (Show).  The pointer is the factory's: the mouse says how far it moved, the
+//factory keeps where it is, on the screen, draws it and tells the top window, which is the only one that isn't under
+//another or disabled by a dialog.  The clipboard is the program's own.
 class CWinHCP65WindowFactory : public CNativeWindowFactory
 {
 CONSTRUCTABLE(CWinHCP65WindowFactory);
@@ -37,7 +39,7 @@ protected:
 	bool				mbPointerMoved;		//Since the screen was last shown.
 	bool				mbScreenFailed;		//The screen couldn't be started: it isn't tried again.
 	CChars				mszClipboardText;
-	uint32				muiConverted;		//Pixels converted, for measuring.
+	Ptr<CImage>			mpScratch;			//Maps (text) are drawn in colours here, a band of a canvas at a time.
 
 public:
 	void				Init(CMallocator* pcMallocator);
@@ -57,7 +59,7 @@ public:
 	CChars*				GetClipboardText(void);
 	void				GetPointer(SInt32Vec2* psDest);
 	void				SetPointer(int32 x, int32 y);
-	uint32				NumConverted(void) const;
+	Ptr<CImage>			GetScratch(CCanvas* pcCanvas);
 
 	void				AddWindow(CWinHCP65Window* pcWindow);
 	void				RemoveWindow(CWinHCP65Window* pcWindow);
@@ -69,8 +71,7 @@ public:
 
 protected:
 	size				FindWindow(CWinHCP65Window* pcWindow);
-	void				Compose(CInt32Rect* pcArea, size uiFirstWindow);
-	void				ConvertWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcArea);
+	void				Show(CInt32Rect* pcArea);
 	void				ShowPointer(void);
 };
 

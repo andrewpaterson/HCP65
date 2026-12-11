@@ -33,11 +33,9 @@ static const char*	gaszWinHCP65Pointer[WIN_HCP65_POINTER_HEIGHT] =
 void CWinHCP65Screen::Init(CMallocator* pcMallocator)
 {
 	mpcMallocator = pcMallocator;
-	mpuiPlanes = NULL;
 	mpuiPointer = NULL;
 	muiWidth = 0;
 	muiHeight = 0;
-	muiImage = 0;
 	muiPointerImage = 0;
 	mbStarted = false;
 	mbPrevious = false;
@@ -59,7 +57,7 @@ void CWinHCP65Screen::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Takes the picture: 320 by 240 in direct colour, black.  The pointer is
+// Takes the picture: 320 by 240, with direct colour started.  The pointer is
 // drawn in the window palette's entries uiPointerFill and uiPointerEdge.
 // False if the kernal won't give the picture (another program has it, or
 // there is no Video Board) or there isn't the memory.
@@ -67,9 +65,6 @@ void CWinHCP65Screen::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
 {
-	lsize	uiPlane;
-	lsize	uiDone;
-	size	uiPart;
 	size	x;
 	size	y;
 	char	c;
@@ -93,18 +88,11 @@ bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
 	}
 #endif
 
-	uiPlane = (lsize)muiWidth * muiHeight;
-	mpuiPlanes = (uint8*)mpcMallocator->Malloc(uiPlane * 2);
 	mpuiPointer = (uint8*)mpcMallocator->Malloc(WIN_HCP65_POINTER_WIDTH * WIN_HCP65_POINTER_HEIGHT);
-	if ((mpuiPlanes == NULL) || (mpuiPointer == NULL))
+	if (mpuiPointer == NULL)
 	{
 		Stop();
 		return false;
-	}
-	for (uiDone = 0; uiDone < uiPlane * 2; uiDone += uiPart)
-	{
-		uiPart = ((uiPlane * 2 - uiDone) > WIN_HCP65_COPY_MOST) ? WIN_HCP65_COPY_MOST : (size)(uiPlane * 2 - uiDone);
-		memset(&mpuiPlanes[uiDone], 0, uiPart);
 	}
 	for (y = 0; y < WIN_HCP65_POINTER_HEIGHT; y++)
 	{
@@ -116,8 +104,7 @@ bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
 	}
 
 #if defined(__W65C816__)
-	if ((KernalScreenAddImage(mpuiPlanes, muiWidth, muiHeight, KERNAL_IMAGE_DIRECT, KERNAL_SCREEN_NO_PALETTE, &muiImage) != KERNAL_DEVICE_SUCCESS) ||
-		(KernalScreenAddImage(mpuiPointer, WIN_HCP65_POINTER_WIDTH, WIN_HCP65_POINTER_HEIGHT, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_WINDOW_PALETTE, &muiPointerImage) != KERNAL_DEVICE_SUCCESS))
+	if (KernalScreenAddImage(mpuiPointer, WIN_HCP65_POINTER_WIDTH, WIN_HCP65_POINTER_HEIGHT, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_WINDOW_PALETTE, &muiPointerImage) != KERNAL_DEVICE_SUCCESS)
 	{
 		Stop();
 		return false;
@@ -143,19 +130,13 @@ void CWinHCP65Screen::Stop(void)
 		KernalScreenSetText();
 	}
 #endif
-	if (mpuiPlanes && mpcMallocator)
-	{
-		mpcMallocator->Free(mpuiPlanes);
-	}
 	if (mpuiPointer && mpcMallocator)
 	{
 		mpcMallocator->Free(mpuiPointer);
 	}
-	mpuiPlanes = NULL;
 	mpuiPointer = NULL;
 	muiWidth = 0;
 	muiHeight = 0;
-	muiImage = 0;
 	muiPointerImage = 0;
 	mbStarted = false;
 	mbPrevious = false;
@@ -165,63 +146,140 @@ void CWinHCP65Screen::Stop(void)
 bool CWinHCP65Screen::IsStarted(void) const { return mbStarted; }
 int32 CWinHCP65Screen::GetWidth(void) const { return muiWidth; }
 int32 CWinHCP65Screen::GetHeight(void) const { return muiHeight; }
-uint8* CWinHCP65Screen::GetIndices(void) { return mpuiPlanes; }
-uint8* CWinHCP65Screen::GetNumbers(void) { return mpuiPlanes ? &mpuiPlanes[(lsize)muiWidth * muiHeight] : NULL; }
 uint32 CWinHCP65Screen::NumShows(void) const { return muiShows; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Shows the planes with the pointer's top left at (iPointerX, iPointerY):
-// pcArea of them has changed since the last Show (NULL: nothing has, only
-// the pointer may have moved).  Waits for the flip, a frame at most.
+// Gives the kernal a canvas's pixels, uiWidth by uiHeight entries of the
+// window palette, every one drawn.  They must stay where they are until
+// RemoveImage.  False if the kernal has no handle left.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65Screen::Show(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY)
+bool CWinHCP65Screen::AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16* puiImage)
 {
-	CInt32Rect	cPointer;
+#if defined(__W65C816__)
+	if (!mbStarted)
+	{
+		return false;
+	}
+	return KernalScreenAddImage(pvPixels, uiWidth, uiHeight, 0, KERNAL_SCREEN_WINDOW_PALETTE, puiImage) == KERNAL_DEVICE_SUCCESS;
+#else
+	*puiImage = 0;
+	return mbStarted;
+#endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Screen::RemoveImage(uint16 uiImage)
+{
+#if defined(__W65C816__)
+	void*	pvPixels;
+
+	if (mbStarted)
+	{
+		KernalScreenRemoveImage(uiImage, &pvPixels);
+	}
+#endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts a show with the pointer's top left at (iPointerX, iPointerY):
+// pcArea of the picture has changed since the last (NULL: nothing has,
+// only the pointer may have moved).  pcDraw is what must be drawn again
+// before End.  False if nothing can be shown.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Screen::Begin(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY, CInt32Rect* pcDraw)
+{
 	CInt32Rect	cNow;
-	CInt32Rect	cDraw;
 	CInt32Rect	cScreen;
 
 	if (!mbStarted)
 	{
-		return;
+		return false;
 	}
 
-	//The pointer is drawn over the frame, not in the planes, so where it is drawn is drawn again from them next time.
-	cPointer.Init(iPointerX, iPointerY, iPointerX + WIN_HCP65_POINTER_WIDTH, iPointerY + WIN_HCP65_POINTER_HEIGHT);
-	cNow.Init(&cPointer);
+	//The pointer is drawn over the frame, so where it is drawn is drawn again from the windows next time.
+	cNow.Init(iPointerX, iPointerY, iPointerX + WIN_HCP65_POINTER_WIDTH, iPointerY + WIN_HCP65_POINTER_HEIGHT);
 	if (pcArea)
 	{
 		cNow.GrowToContain(pcArea);
 	}
-	cDraw.Init(&cNow);
+	pcDraw->Init(&cNow);
 	if (mbPrevious)
 	{
-		cDraw.GrowToContain(&mcPrevious);
+		pcDraw->GrowToContain(&mcPrevious);
 	}
 	else
 	{
-		cDraw.Init(0, 0, muiWidth, muiHeight);
+		pcDraw->Init(0, 0, muiWidth, muiHeight);
 	}
 	cScreen.Init(0, 0, muiWidth, muiHeight);
-	cDraw.ClipTo(&cScreen);
+	pcDraw->ClipTo(&cScreen);
 	mcPrevious.Init(&cNow);
 	mbPrevious = true;
 	muiShows++;
+	return true;
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// pcArea of the frame being drawn made the window palette's entry
+// uiIndex.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Screen::Fill(CInt32Rect* pcArea, uint8 uiIndex)
+{
+#if defined(__W65C816__)
+	KernalScreenSetPalette(KERNAL_SCREEN_WINDOW_PALETTE);
+	KernalScreenFill((int16)pcArea->GetLeft(), (int16)pcArea->GetTop(), (uint16)pcArea->GetWidth(), (uint16)pcArea->GetHeight(), uiIndex, false);
+#endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The part of an image (AddImage) that is in pcClip drawn into the frame
+// being drawn, the image's top left at (iX, iY).
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Screen::DrawImage(uint16 uiImage, int32 iX, int32 iY, CInt32Rect* pcClip)
+{
 #if defined(__W65C816__)
 	SKernalBlit	sBlit;
 
 	memset(&sBlit, 0, sizeof(SKernalBlit));
-	sBlit.uiImage = muiImage;
+	sBlit.uiImage = uiImage;
+	sBlit.iX = (int16)iX;
+	sBlit.iY = (int16)iY;
 	sBlit.uiFlags = KERNAL_BLIT_IMAGE | KERNAL_BLIT_CLIP;
-	sBlit.iClipLeft = (int16)cDraw.GetLeft();
-	sBlit.iClipTop = (int16)cDraw.GetTop();
-	sBlit.iClipRight = (int16)cDraw.GetRight();
-	sBlit.iClipBottom = (int16)cDraw.GetBottom();
+	sBlit.iClipLeft = (int16)pcClip->GetLeft();
+	sBlit.iClipTop = (int16)pcClip->GetTop();
+	sBlit.iClipRight = (int16)pcClip->GetRight();
+	sBlit.iClipBottom = (int16)pcClip->GetBottom();
 	KernalScreenBlit(&sBlit);
+#endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ends a show: the pointer is drawn over the frame and it is shown.
+// Waits for the flip, a frame at most.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Screen::End(int32 iPointerX, int32 iPointerY)
+{
+#if defined(__W65C816__)
+	SKernalBlit	sBlit;
 
 	memset(&sBlit, 0, sizeof(SKernalBlit));
 	sBlit.uiImage = muiPointerImage;
@@ -229,7 +287,6 @@ void CWinHCP65Screen::Show(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY)
 	sBlit.iY = (int16)iPointerY;
 	sBlit.uiFlags = KERNAL_BLIT_IMAGE;
 	KernalScreenBlit(&sBlit);
-
 	KernalScreenFlip();
 	KernalScreenWaitBlank(WIN_HCP65_BLANK_TICKS);
 #endif

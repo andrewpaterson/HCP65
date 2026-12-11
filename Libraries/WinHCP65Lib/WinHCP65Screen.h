@@ -13,23 +13,23 @@
 
 
 //Design page: Docs/hcp65/design/windows.md
-//The HCP65's screen as WinHCP65Lib's windows use it: the kernal's 320 by 240 picture in direct colour
-//(HCP65User.h's screen calls).  The windows' pixels are kept here as the Video Board's own two planes, each pixel's
-//index then each pixel's palette number, which the kernal knows as one direct colour image: Show has the boards draw
-//the part of it that changed into the frame that isn't shown, with the pointer over it, and flips.  The frame before
-//was drawn a flip ago, so what changed then is drawn again with what changed now.
+//The HCP65's screen as WinHCP65Lib's windows use it: the kernal's 320 by 240 picture (HCP65User.h's screen calls).
+//A window's canvas is an image of the window palette's entries, which the kernal is given a handle to (AddImage).  To
+//show what changed, the part of the picture that did is drawn again into the frame that isn't shown, by the boards:
+//Begin says which part (the frame before was drawn a flip ago, so what changed then is drawn again with what changed
+//now), Fill and DrawImage draw it, the lowest window first, and End draws the pointer over it and flips.  No copy of
+//the picture is kept and nothing is converted: the Video Board writes the window palette's number beside every pixel
+//drawn.
 //
-//On anything but the W65C816 there is no kernal: the planes are kept and nothing is shown.
+//On anything but the W65C816 there is no kernal: nothing is shown.
 class CWinHCP65Screen
 {
 protected:
 	CMallocator*	mpcMallocator;
-	uint8*			mpuiPlanes;			//Indices, then palette numbers.
 	uint8*			mpuiPointer;		//The pointer's picture, a transparent image in the window palette.
 	uint16			muiWidth;
 	uint16			muiHeight;
-	uint16			muiImage;			//The kernal's handles.
-	uint16			muiPointerImage;
+	uint16			muiPointerImage;	//The kernal's handle.
 	bool			mbStarted;
 	bool			mbPrevious;			//mcPrevious is an area.
 	CInt32Rect		mcPrevious;			//What the last Show drew.
@@ -45,11 +45,14 @@ public:
 
 	int32	GetWidth(void) const;
 	int32	GetHeight(void) const;
-	uint8*	GetIndices(void);
-	uint8*	GetNumbers(void);
 	uint32	NumShows(void) const;
 
-	void	Show(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY);
+	bool	AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16* puiImage);
+	void	RemoveImage(uint16 uiImage);
+	bool	Begin(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY, CInt32Rect* pcDraw);
+	void	Fill(CInt32Rect* pcArea, uint8 uiIndex);
+	void	DrawImage(uint16 uiImage, int32 iX, int32 iY, CInt32Rect* pcClip);
+	void	End(int32 iPointerX, int32 iPointerY);
 
 	static void		Copy(void* pvDest, const void* pvSource, lsize uiLength);
 	static uint32	Ticks(void);

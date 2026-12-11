@@ -11,41 +11,62 @@ Part D).
 
 | Class | Does |
 |---|---|
-| [`CWinHCP65WindowFactory`] | Makes the windows, canvases and clipboard; keeps the windows in order, bottom first; composes and presents them; owns the pointer. |
+| [`CWinHCP65WindowFactory`] | Makes the windows, canvases and clipboard; keeps the windows in order, bottom first; presents them; owns the pointer. |
 | [`CWinHCP65Window`] | A window: the first is the whole screen, one it owns (a dialog, a menu) its asked size, centred. |
-| [`CWinHCP65Canvas`] | A canvas, an image in WindowLib's own format, with the boxes, pixels and copies drawn straight into its bytes. |
-| [`CWinHCP65Colours`] | A colour's pixel on the Video Board. |
-| [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the screen's two planes as an image, the pointer's image, the blit and the flip. |
+| [`CWinHCP65Canvas`] | A canvas: an image of a byte a pixel, each an entry of the window palette, and everything drawn on it. |
+| [`CWinHCP65Colours`] | A colour's entry in the window palette, and the entry of a partly covered pixel. |
+| [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images and the pointer's, the blits and the flip. |
 | [`CWinHCP65Input`] | The PS2 Board's two ports as InputLib's standard keyboard and mouse. |
 | [`CWinHCP65Keys`] | The keyboard's bytes as Windows raw input's keys. |
 | [`CWinHCP65Clipboard`] | Text, kept by the factory: there is nothing outside the program to share it with. |
 
 ## Drawing
 
-A canvas is the image WindowLib's other software back ends use, so SupportLib's text, cels and maps are drawn into
-it by the code that draws them everywhere else, and a transparent canvas (a label, an icon) is blended onto the one
-under it as it is on the reference screen.  What the back end adds is speed where WinRefLib has none: a box is one
-pixel made by SupportLib (so that the bytes are right whatever the format) and then copied, across its first row
-and down its rows, by [`CWinHCP65Screen::Copy`], which hands a copy of 512 bytes or more to the Graphics Board and
-copies less itself.  An opaque canvas drawn onto another is copied row by row the same way.
+A canvas is an image of a byte a pixel, each an entry of the window palette (the user's ruling, 2026-12-11).  It
+isn't the image WindowLib's other software back ends use, so nothing of SupportLib's draws on it directly:
+[`CWinHCP65Canvas`] overrides every drawing call of [`CNativeCanvas`] and draws in entries.
 
-Nothing is converted as it is drawn.  When a window presents, [`CWinHCP65WindowFactory::Present`] converts the
-area that changed, from the window's canvas into the screen's two planes: the indices and the palette numbers, which
-the program holds as one direct image ([`KERNAL_IMAGE_DIRECT`]).  [`CWinHCP65Colours::Convert`] does a row at a
-time and remembers the last colour, so a run of one colour is looked up once.  Windows above the one that presented
-are converted over it where they cover the area, so a dialog stays on top of what changes under it.
-[`CWinHCP65Screen::Show`] then blits the area from the image to the back buffer with the pointer's image over it,
-flips at the next vertical blank, and waits for it.  The area shown is what changed, what changed last time (the
-back buffer is two frames old) and where the pointer was and is.
+- **A box or a pixel** is its colour's entry ([`CWinHCP65Colours::Index`]), written once and copied across its first
+  row and down its rows by [`CWinHCP65Screen::Copy`], which hands a copy of 512 bytes or more to the Graphics Board
+  and copies less itself.
+- **An opaque canvas drawn onto another** is copied row by row the same way.
+- **A cel** (a theme's image, an icon) is drawn from its image's pixels: a palette image's entries as they are, 0 not
+  drawn; a colour image's pixels each as its colour's entry, its opacity how much of the pixel it covers
+  ([`CWinHCP65Canvas::DrawPixels`]).  A sized cel takes the nearest pixel.
+- **Maps** (all text) are blitted by SupportLib as everywhere, but into the factory's scratch image, 320 by 32 in
+  colours with opacity, a band of the canvas at a time with the maps' viewport moved to the band; each band is then
+  drawn as a cel is ([`CWinHCP65Canvas::DrawMaps`]).  SupportLib's blitters can't be replaced from a back end, which
+  is why text goes round this way; the scratch image keeps the blitters, so every canvas draws a font's cels with
+  the same ones.
+
+A transparent canvas (a label's, an icon's) has a second byte a pixel, its coverage: 0 where nothing is drawn, 255
+where the entry is the whole pixel, between at a smooth edge.  An edge's colour depends on what is behind it, which
+isn't known until the canvas is drawn on its parent, so the canvas keeps how much instead of which colour, and
+[`CWinHCP65Canvas::Put`] chooses the entry then.  The coverage never reaches a window's canvas or the screen.
+
+When a window presents, nothing is converted and no copy of the screen is kept.  The window's canvas is an image
+the kernal has a handle to ([`CWinHCP65Canvas::GetScreenImage`]), in the window palette.
+[`CWinHCP65WindowFactory::Show`] has the boards draw the area that changed from every window's canvas, the lowest
+first, into the back buffer ([`CWinHCP65Screen::DrawImage`]), black first where the bottom window doesn't cover it,
+then the pointer's image, flips at the next vertical blank and waits for it.  The Video Board writes palette 0's
+number beside every pixel.  The area drawn is what changed, what changed last time (the back buffer is two frames
+old) and where the pointer was and is.
 
 ### Colours
 
 The Video Board's palette 0 is the window palette: entry 0 black, entries 1 to 63 the Jewel dark theme's colours in
-[`EThemeColour`]'s order.  [`CWinHCP65Colours`] is given the same colours in the same order
-([`CJewelTheme::GetDarkColour`]) and a colour that is exactly one of them becomes that entry, so a panel, a border
-or a selection is the theme's colour to the bit.  Any other colour, the edge of a character or a pixel of a picture,
-becomes the nearest direct colour ([`CWinHCP65Colours::Pixel`]), five bits of red and green and 28 levels of blue.
-Two theme colours that are the same are the first one's entry.
+[`EThemeColour`]'s order, entries 64 to 255 the edges of text.  [`CWinHCP65Colours`] is given the same colours in
+the same order ([`CJewelTheme::GetDarkColour`]) and a colour that is exactly one of them is that entry, so a panel, a
+border or a selection is the theme's colour to the bit.  Any other colour is the entry of the theme's colour nearest
+it (the user's ruling): 63 comparisons, remembered for the last 64 such colours.  Two theme colours that are the
+same are the first one's entry.  Entry 0 is never a colour's.
+
+An edge of text is a pair, a text colour on a background, and the palette has 32 of them
+([`VIDEO_WINDOW_PAIRS`]), each with six entries between the background and the text.
+[`CWinHCP65Colours::Edge`] gives the entry for a pixel so much covered by the one over the other; for a pair the
+palette hasn't it is the text or the background, whichever is more of the pixel: hard edges (the user's ruling).
+
+[`CWinHCP65Colours::Pixel`] is still a colour as a direct colour pixel, for pictures; nothing draws with it yet.
 
 ## Input
 
@@ -66,11 +87,11 @@ tells the window on top.  A window waiting for events polls the ports every time
 
 ## Tested
 
-- TestHCP65Lib's `TestWinHCP65`: the colours (a theme's entry, the nearest direct colour, a row converted, the
-  palette full) and the keys (pressed and let go, extended, faked shifts, Pause, what is no key's).
+- TestHCP65Lib's `TestWinHCP65`: the colours (a theme's entry, the nearest direct colour, the nearest entry, a pair's
+  edges and a hard edge, the palette full) and the keys (pressed and let go, extended, faked shifts, Pause, what is no key's).
 - Its kernal test `Window` (`TEST_HCP65_KERNAL_ONLY=Window`): `wintest.exe` shows a WindowLib window on the Window
-  machine; the test reads the Video Board's frame (the panel and a box as the window palette's entries, a box in
-  direct colour, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
+  machine; the test reads the Video Board's frame (the panel and a box as the window palette's entries, a box of
+  another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
   where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
 - `TestWinHCP65`'s devices test reads WinInputLib's XML and compares the two descriptions it gives with the ones
@@ -78,7 +99,8 @@ tells the window on top.  A window waiting for events polls the ports every time
   `DeviceTables.py` hasn't been run.
 - The Window test again with WindowLib's components: the program reads a font from the card, makes the Jewel dark
   theme, and shows a label and a text field with the focus.  The test types A on the
-  PS/2 keyboard and sees the character drawn; the program's exit code says the field holds it, so the key went from
+  PS/2 keyboard and sees the character drawn, and that the label's and the field's text have smooth edges (pixels in the palette's edge
+  entries); the program's exit code says the field holds it, so the key went from
   the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
   what each part of the start cost, and `TEST_HCP65_WINDOW_PROFILE` names a file for the emulator's profile of that
   scene alone (its lines and functions, and beside it `.tree`, the call tree).
@@ -96,26 +118,28 @@ nearest two million, seconds at the board's 25 MHz):
 | The label and the text field made and laid out | 36M | 1.4 |
 | The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
 | WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated) | 136M | 5.4 |
-| The window first shown | 76M | 3.0 |
-| A typed character drawn | 60M | 2.4 |
+| The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented) | 52M | 2.1 |
+| A typed character drawn (60M, 2.4 s) | 36M | 1.4 |
 
-The start is a minute and forty seconds and a key takes over two seconds to show: neither is usable yet.  Each new
+The start is a minute and forty seconds and a key takes over a second to show: neither is usable yet.  Each new
 chord is compared with every chord made before it (16,110 comparisons for 180 chords:
 [`CInputChords::FindMatchingChord`]); a comparison no longer allocates.  Where the
 cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
 show with its repaints is 158M, of which three paints are 140M and the conversion to the screen's pixels 40M for
-230,496 pixels, about 173 cycles each; one of the theme's images, the eye, is 351M.
+230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries, and the conversion is
+gone); one of the theme's images, the eye, is 351M.
 
 ## Decisions
 
-- **WindowLib's canvases, converted at present** (2026-12-11).  The other way is a canvas of Video Board pixels,
-  with WindowLib and SupportLib drawing palette entries: no conversion, half the memory, but every drawer of text,
-  cels and blends would need a second form.  This way nothing above the back end changes.  What it costs is the
-  conversion of each changed pixel and three or four bytes a pixel for each window's canvas; whether that is too
-  much is for measurements of real windows to say (DRGViewPlan D-5).  Ruled since (the user, 2026-12-11) and not
-  yet built: the canvases become a byte a pixel, an index of the window palette, blitted with palette 0 set so the
-  Video Board writes the palette numbers itself, and blitted transparent over a 3D view's rectangle (DRGViewPlan
-  D-2 and D-4).
+- **Canvases of palette entries, drawn by the back end** (the user's rulings, 2026-12-11; built the same day).
+  D-1 was built over WindowLib's own canvases, colours converted to the screen's pixels at each present.  The
+  canvases are now a byte a pixel and the boards draw them as they are.  It could have been done in SupportLib and
+  WindowLib (a palette format, index row blitters, fonts coloured for a pair, each text component naming its
+  background); it is done in the back end instead, behind [`CNativeCanvas`]'s calls, so no other platform's code
+  changed.  What that costs is text drawn twice, into the scratch image and then onto the canvas.
+- **A transparent canvas keeps coverage, a second byte** (the user, 2026-12-11).  The other ways to a byte a pixel
+  were hard edges on every label, each text component naming its background (a WindowLib change on every platform,
+  wrong over anything else), or the parent's pixels copied into the label first (stale when the parent changes).
 - **The pointer is an image blitted over the picture, not a hardware sprite.**  The Video Board has none.  It is
   drawn after the window's area into the back buffer, so the window's canvas never holds it.
 - **One screen, 320 by 240.**  The first window is the screen; it can't be moved or sized.
@@ -126,5 +150,8 @@ show with its repaints is 158M, of which three paints are 140M and the conversio
   the console is the UART's (DRGViewPlan's questions).
 - A window can't be dragged, and only the first can be full screen.
 - A second window (a dialog, a menu) hasn't been shown on the machine.
-- The window palette's text edge ramps (entries 64 to 255) aren't used: a character's edges are direct colour.
+- A picture in direct colour (a canvas is the window palette's entries only), and the 3D view (DRGViewPlan D-4).
+- A window's pixels read back ([`CWindow`]'s read-back) are entries, not colours.
+- Where two smooth edges meet in a transparent canvas, the one that covers more of the pixel stays: they aren't
+  mixed.
 - No sound factory.
