@@ -730,12 +730,13 @@ static uint32 TestKernalImageLong(CHCP65KernalBuilder* pcOS, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's exports (Kernal/KernalExports.asm) as OS.SYS has them:
-// each name is the symbol at its address in the kernal's link, so a
-// driver that imports the name gets that symbol.
+// One of the kernal's export tables (Kernal/KernalExports.asm) as OS.SYS
+// has it, szTable with szCount exports: each name is the symbol at its
+// address in the kernal's link, so a driver that imports the name gets
+// that symbol.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalExports(STestKernal* psKernal)
+static void TestKernalExportTable(STestKernal* psKernal, const char* szTable, const char* szCount)
 {
 	uint8*	puiCount;
 	uint32	uiTable;
@@ -747,8 +748,8 @@ static void TestKernalExports(STestKernal* psKernal)
 	uint32	uiNumExports;
 	uint32	i;
 
-	AssertTrue(psKernal->cOS.GetSymbol("_gauiKernalExports", &uiTable));
-	AssertTrue(psKernal->cOS.GetSymbol("_guiKernalNumExports", &uiCount));
+	AssertTrue(psKernal->cOS.GetSymbol(szTable, &uiTable));
+	AssertTrue(psKernal->cOS.GetSymbol(szCount, &uiCount));
 	puiCount = psKernal->cOS.GetImageAt(uiCount);
 	AssertTrue(puiCount != NULL);
 	uiNumExports = puiCount ? ((uint32)puiCount[0] | ((uint32)puiCount[1] << 8)) : 0;
@@ -770,6 +771,20 @@ static void TestKernalExports(STestKernal* psKernal)
 	}
 	AssertString("", szWrong.Text());
 	szWrong.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's two export tables: what a driver may call from its
+// interrupt handler too, and what it calls only outside it (main memory's
+// and the SD card's, which may reach seldom code: the bus rule).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalExports(STestKernal* psKernal)
+{
+	TestKernalExportTable(psKernal, "_gauiKernalExports", "_guiKernalNumExports");
+	TestKernalExportTable(psKernal, "_gauiKernalCallExports", "_guiKernalNumCallExports");
 }
 
 
@@ -1119,6 +1134,34 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the kernal's link map lists szSymbol among its seldom symbols
+// (OS3.SYS's), as " G szSymbol (".
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalIsSeldom(STestKernal* psKernal, const char* szSymbol)
+{
+	const char*	szMap;
+	const char*	szSeldom;
+	const char*	szEnd;
+	const char*	szFound;
+	CChars		szFind;
+
+	szMap = psKernal->cOS.GetBuilder()->GetLinker()->GetMap();
+	szSeldom = strstr(szMap, "\nSeldom symbols");
+	if (!szSeldom)
+	{
+		return false;
+	}
+	szEnd = strstr(szSeldom, "\nSymbols");
+	szFind.Init(" G ")->Append(szSymbol)->Append(" (");
+	szFound = strstr(szSeldom, szFind.Text());
+	szFind.Kill();
+	return szFound && (!szEnd || (szFound < szEnd));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Builds the boot loader's ROM and the kernal, and writes them to
 // Output/Boot.rom (which the emulator boots) and Output/OS.SYS (which
 // TestKernalCopyBlankCard puts on every card).  The boot loader runs from
@@ -1130,6 +1173,7 @@ static bool TestKernalBuildImage(CHCP65KernalBuilder* pcBuilder, const char* szF
 static bool TestKernalBuild(STestKernal* psKernal)
 {
 	static const char*	aszEntries[TEST_HCP65_COP_ENTRIES] = { "", ".axy", ".ax", ".a" };
+	static const char*	aszFatWriteEntries[] = { "_CFatFile__Write.ax", "_CFatFile__Truncate.ax", "_CFatFile__Flush", "_CFatVolume__CreateFATEntry", "_CFatVolume__FreeDirectoryEntry", NULL };
 	CAsmLineTable*		pcLines;
 	SAsmLineEntry*		psLine;
 	uint32				uiAddress;
@@ -1144,6 +1188,9 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	}
 	AssertTrue(psKernal->cBoot.GetCodeEnd() > HCP65_BOOT_TEXT);
 	AssertTrue(psKernal->cBoot.GetCodeEnd() <= HCP65_BOOT_END);
+	//The boot loader only reads: its own refusing ways into the FAT write path (Boot.cpp) keep BaseLib's out.
+	AssertFalse(psKernal->cBoot.GetSymbol("_CFatFile__Write", &uiAddress));
+	AssertFalse(psKernal->cBoot.GetSymbol("_CFatVolume__CreateDirectory__FPKc", &uiAddress));
 	AssertTrue(psKernal->cBoot.GetSymbol("_main", &uiAddress));
 	AssertTrue(uiAddress >= HCP65_BOOT_TEXT);
 	AssertTrue(psKernal->cOS.GetCodeEnd() > 0x10000);
@@ -1175,6 +1222,24 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
 	psKernal->uiSeldomJump = uiAddress;
+	//BaseLib's FAT write path is compiled C++ in the seldom code, reached through its ways in (FAT_WRITE_ENTRY, seldom
+	//entries); the read path, the FAT assembly, stays in OS.SYS; and the clock's reading, which only the write path's
+	//dates use, is seldom too (SeldomCodePlan.txt D).
+	for (i = 0; aszFatWriteEntries[i]; i++)
+	{
+		AssertTrue(psKernal->cOS.GetSymbol(aszFatWriteEntries[i], &uiAddress));
+		AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+		AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
+	}
+	AssertTrue(psKernal->cOS.GetSymbol("_CFatFile__Read", &uiAddress));
+	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatFile__Read"));
+	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatVolume__GetFileEntry"));
+	AssertTrue(TestKernalIsSeldom(psKernal, "_CFatFile__Write"));
+	AssertTrue(TestKernalIsSeldom(psKernal, "_CFatFile__FlushCacheUpdateAccess"));
+	AssertTrue(TestKernalIsSeldom(psKernal, "_CFatVolume__CreateDirectory__FPKc"));
+	AssertTrue(TestKernalIsSeldom(psKernal, "_FatSetModifyDateTime__FPC21SFatRawDirectoryEntry"));
+	AssertTrue(TestKernalIsSeldom(psKernal, "_KernalClockNow"));
 	TestKernalExports(psKernal);
 
 	//Start.asm's lines are in the line table, as the C++ units' are, so a debugger can stop at them: the native

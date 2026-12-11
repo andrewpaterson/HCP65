@@ -81,10 +81,9 @@ static void KernalClockMove(uint8* auiRegisters, bool bSet)
 // The clock's time, UTC, into *ptTime: 1980-01-01 00:00:00 if there is no
 // clock (a satellite, whose files MPU0 writes and dates), it isn't set or
 // it doesn't hold a date.  The files the kernal writes are dated by it
-// (BaseLib's FatTime.cpp through time()).  Early code for now: the
-// exports table, which must not reach seldom code, reaches the FAT
-// assembly, one section, and with it the write path's dates
-// (Kernal/SeldomCodePlan.txt F1); Part D's split makes it seldom.
+// (BaseLib's FatTime.cpp through time()), and only they read it, so it
+// is seldom code, with the FAT write path (Kernal/SeldomCodePlan.txt F1,
+// D5).
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE void KernalClockNow(time_t* ptTime)

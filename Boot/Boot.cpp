@@ -1,5 +1,6 @@
 #include <string.h>
 #include "BaseLib/FatFile.h"
+#include "BaseLib/FatVolume.h"
 #include "KernalInterrupts.h"
 #include "Kernal.h"
 #include "KernalStartUp.h"
@@ -16,6 +17,35 @@ typedef void	(*BootEntry)(void);
 
 
 static uint8	gauiBootFirstPage[BOOT_FIRST_PAGE_SIZE];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The boot loader only reads.  The FAT assembly's ways into the write
+// path (BaseLib's FAT_WRITE_ENTRY: creating a file as it is opened,
+// freeing an overwritten one's clusters, flushing a written one as it is
+// closed) are these, which refuse, so BaseLib's compiled write path isn't
+// linked: a library's object is linked only for a name nothing else
+// defines (Kernal/SeldomCodePlan.txt D4).  Linking it for another name
+// would define these twice, and fail.
+//
+//////////////////////////////////////////////////////////////////////////
+EFatCode CFatVolume::CreateFATEntry(SFatRawDirectoryEntry* psParentDirectory, const char* szName, uint8 uiAttributes, uint32 uiEntryCluster, SFatDirectoryEntry* psNewEntry) noexcept
+{
+	return FAT_FEATURE_NOT_SUPPORTED;
+}
+
+
+EFatCode CFatVolume::FreeDirectoryEntry(SFatDirectoryEntry* psEntry) noexcept
+{
+	return FAT_FEATURE_NOT_SUPPORTED;
+}
+
+
+EFatCode CFatFile::Flush(void) noexcept
+{
+	return FAT_FEATURE_NOT_SUPPORTED;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

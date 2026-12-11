@@ -41,7 +41,11 @@ Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`,
 ([Seldom code](../../65c64/linking.md#seldom-code)).  The seldom entries are [`KernalCallProgram`] (the program
 calls), first, as OS.SYS had no room left for the loader and the trampolines without it, then
 [`KernalSeldomFileCall`] (rename, removing a directory, touch and find) and [`KernalSeldomSystemCall`] (listing a
-directory, deleting a file, making a directory and the memory listing).  [`KernalLoadSeldom`] puts it at the start of
+directory, deleting a file, making a directory and the memory listing), then BaseLib's FAT write path, compiled C++
+again, through its ways in ([`FAT_WRITE_ENTRY`]: [`CFatFile::Write`], [`CFatFile::Truncate`], [`CFatFile::Flush`],
+[`CFatVolume::CreateFATEntry`] and [`CFatVolume::FreeDirectoryEntry`]), while the FAT assembly keeps the reading
+(`SeldomCodePlan.txt` D, [Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
+With it go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path uses.  [`KernalLoadSeldom`] puts it at the start of
 the highest free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS
 at it.  Built by hcp65build (2026-12-11), below `$40000`:
 
@@ -51,14 +55,19 @@ at it.  Built by hcp65build (2026-12-11), below `$40000`:
 | Release, the program calls | 5,891 | 61,439 | 9,122 |
 | Release, and the file and system calls | 8,867 | 61,422 | 12,422 |
 | Release, and the kernel's time from the clock (F1, F2) | 6,567 | 61,422 | 12,460 |
+| Release, and the FAT write path (D) | 19,091 | 61,430 | 54,824 |
 | Debug, before the seldom code | 3,999 | full | |
 | Debug, the program calls | 8,067 | 61,440 | 7,881 |
 | Debug, and the file and system calls | 10,995 | 61,432 | 11,545 |
 | Debug, and the kernel's time from the clock (F1, F2) | 9,223 | 61,432 | 11,461 |
+| Debug, and the FAT write path (D) | 20,007 | 61,435 | 58,283 |
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code.
 The linker checks the bus rule:
-nothing the interrupt handlers' entries and the exports table reach (`SeldomForbidden`) may be seldom.  Its walk
+nothing the interrupt handlers' entries and the exports a driver may call from its interrupt handler reach
+(`SeldomForbidden`) may be seldom.  The exports that use main memory or the SD card, which a driver may call only from
+its calls (copying to and from a process, the main memory heap and copies, loading a coprocessor's program, the maths
+tables), are a second table that isn't a root, so they may reach seldom code ([Drivers](#drivers)).  Its walk
 follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a section of its own,
 kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take the data bank from.
 When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18): above all, a
@@ -87,9 +96,10 @@ What else keeps it small:
   24KB.
 - Executables and drivers are chunk files read without hashes ([`CChunkFile::Init`]; [`CChunkFile::InitHashed`] is
   the writer's), so the kernal links no MD5.
-- BaseLib's FAT code is W65C816 assembly ([Libc65
+- BaseLib's FAT reading is W65C816 assembly ([Libc65
   Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)): the kernal had grown to 194.8KB of
-  its 192KB on 2026-10-31, and `FatVolume.cpp` alone compiled to 63.9KB.
+  its 192KB on 2026-10-31, and `FatVolume.cpp` alone compiled to 63.9KB.  Since 2026-12-11 the write path is the
+  compiled C++ again, in the seldom code.
 
 ### Telling the emulator
 
@@ -442,8 +452,12 @@ relocatable module: an Assembler65Lib object with one section, `module`, whose i
 below the heap ([`KernalDriverMemory`]; drivers are never unloaded), reads its bytes straight from the card,
 relocates it and runs its globals' constructors.
 
-The names a driver may import are the table in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`]; a
-name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  A C++ function has two entries, one
+The names a driver may import are the two tables in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`];
+a name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  The first is what a driver may
+call from its interrupt handler too; the second, what uses main memory or the SD card, it calls only from its calls
+(Load, Read, Write, Control and the rest), as a DMA or a Blitter copy may have main memory while an interrupt handler
+runs.  Only the first is the seldom code's forbidden root ([Two images](#two-images-the-boot-loader-and-ossys)), so
+the second may reach seldom code; a driver's interrupt handler touches only its board's registers and MPU RAM.  A C++ function has two entries, one
 taking its arguments on the stack and one with a suffix for those it takes in registers, and both are exported when
 drivers call it directly.  [`CKernalDriver`]'s virtual functions are exported because a driver's vtables hold the
 ones it doesn't override.  The table's length is worked out by the assembler, so adding an entry is enough.
@@ -558,10 +572,10 @@ registers itself and does the same sums with Libc65's [`__TimeFromRegisters`] ([
 [`localtime`] adds the zone, so the files the kernel writes are dated in local time; with no clock set they are dated
 1980-01-01 00:00, FAT's first date (`SeldomCodePlan.txt` F1, 2026-12-11).  [`KernalClockInit`]'s file has its own
 [`time`] and [`localtime`], which Libc65's weak ones give way to, so the kernel doesn't link a program's way to the
-clock.  [`KernalClockNow`] is early code for now: the exports table, which drivers call through and which must not
-reach seldom code, reaches the FAT assembly, one section, and through it the write path's dates.  It costs 2,300 bytes
-of OS.SYS in Release, [`__TimeFromRegisters`] most of it (1,779 bytes, its calendar sums inlined; a loop over the
-registers made it 772 bytes smaller), and becomes seldom when Part D splits the assembly.  The zone,
+clock.  Only the FAT write path's dates read it, so [`KernalClockNow`] is seldom code with the write path
+(`SeldomCodePlan.txt` D5).  While it was early (F1, until Part D) it cost 2,300 bytes of OS.SYS in Release,
+[`__TimeFromRegisters`] most of it (1,779 bytes, its calendar sums inlined; a loop over the registers made it 772
+bytes smaller).  The zone,
 the minutes local time is ahead of UTC, is a kernel word, 0 at start up, kept until a reset; the shell keeps it in
 `\OS\CLOCK.TXT` and gives it to the kernel as it starts (`date -zone`), so the kernel has no file of its own.
 
@@ -596,7 +610,13 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
 - Seldom code in main memory, chosen by hand, with every FAT feature the kernel leaves out; main memory runs as fast
   as MPU RAM and must be fitted; late code stays in bank 7 (`SeldomCodePlan.txt` Q1, Q2, 2026-12-11).  The
-  satellites call MPU0's one copy instead of copies of their own (Claude's choice, QB1; not ruled on).
+  satellites call MPU0's one copy instead of copies of their own (Claude's choice, QB1; not ruled on).  BaseLib's FAT
+  assembly is pared down to the reading, and the write path is the compiled C++ in the seldom code (2026-12-11:
+  the assembly "exists only because the compiled code didn't fit").
+- The exports a driver may call only outside its interrupt handler, those using main memory or the SD card, are a
+  table of their own, so they may reach seldom code (Claude's choice, `SeldomCodePlan.txt` D, 2026-12-11; not ruled
+  on): the exports table as one root kept the FAT write path, which loading a coprocessor's program reaches, out of
+  the seldom code.
 - The real time clock holds UTC and the kernel keeps a zone (`ClockPlan.txt` Q1); [`time_t`] is 64 bits (Q2); only the
   shell's `date` sets it (Q3) (2026-12-11).  The kernel only moves its registers and Libc65 does the sums, and the
   shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled on).
@@ -654,9 +674,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
-- BaseLib's small FAT units ([`BaseLib/FatCommon.cpp`], [`BaseLib/FatTime.cpp`], [`BaseLib/FatFormat.cpp`],
-  [`BaseLib/FatDebug.cpp`], [`BaseLib/FatAbstractFile.cpp`]) are still compiled C++ in the kernal, about 2KB; I had
-  asked for all of the FAT code in assembly (2026-10-31).
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access

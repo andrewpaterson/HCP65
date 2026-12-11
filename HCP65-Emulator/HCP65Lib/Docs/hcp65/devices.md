@@ -196,7 +196,8 @@ SD card to load anything else ([Starting Up](boot.md)).  Once it has mounted the
 A driver is a relocatable W65C816 module, built from its project in `HCP65/Drivers`.  The kernel
 puts it in free MPU RAM after its own code and data, within one bank, and fills in the addresses
 in it.  A driver calls the kernel by name: the kernel's *exports* (`Kernal/KernalExports.asm`) are
-the names a driver may use, and a driver that uses any other name isn't loaded.  The kernel then
+the names a driver may use (those using main memory or the SD card only from its calls, never from
+its interrupt handler), and a driver that uses any other name isn't loaded.  The kernel then
 runs the driver's constructors and calls its `KernalCreateDriver(index)`, which returns the driver
 (a [`CKernalDriver`]) the kernel starts for the board.  A driver file is loaded once however many
 boards use it: each board gets the next index (the sound board's driver drives up to four; the UART

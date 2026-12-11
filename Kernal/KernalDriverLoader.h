@@ -57,9 +57,13 @@ struct SKernalExport
 };
 
 
-//The table (KernalExports.asm): its first byte and how many exports it has.
+//The tables (KernalExports.asm): each one's first byte and how many exports it has.  gauiKernalExports is what a
+//driver may call from its interrupt handler too, gauiKernalCallExports what it calls only outside it (main memory and
+//the SD card's: the bus rule).
 extern "C" const uint8			gauiKernalExports;
 extern "C" const uint16			guiKernalNumExports;
+extern "C" const uint8			gauiKernalCallExports;
+extern "C" const uint16			guiKernalNumCallExports;
 
 
 void*	KernalFindExport(const char* szName);

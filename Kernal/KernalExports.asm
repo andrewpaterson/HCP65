@@ -9,6 +9,8 @@
 ;
 ; gauiKernalExports is guiKernalNumExports SKernalExports (KernalDriverLoader.h): each the name's address then the
 ; symbol's, four bytes each.  guiKernalNumExports is worked out from the table's size, so adding to it is enough.
+; It is what a driver may call from its interrupt handler too; gauiKernalCallExports (guiKernalNumCallExports) is what
+; it may call only outside it, and is searched as well.
 
 		.section rodata.KernalExports
 		.align 4
@@ -133,6 +135,52 @@ _gauiKernalExports:
 		.long _gbKernalMainBusBusy
 		.long Export_guiKernalTicks
 		.long _guiKernalTicks
+		; The program a coprocessor was given, told to a debugger, for the Coprocessor Board's driver (KernalDebug.h).
+		.long Export_KernalDebugCoprocessor__FjjPKc
+		.long _KernalDebugCoprocessor__FjjPKc
+		.long Export_KernalDebugCoprocessor__FjjPKc_ax
+		.long _KernalDebugCoprocessor__FjjPKc.ax
+		; A coprocessor's memory mapped into its process and out again, for the Coprocessor Board's driver (KernalProcess.h).
+		.long Export_KernalMapDeviceBanks__FhhjPm
+		.long _KernalMapDeviceBanks__FhhjPm
+		.long Export_KernalMapDeviceBanks__FhhjPm_axy
+		.long _KernalMapDeviceBanks__FhhjPm.axy
+		.long Export_KernalUnmapDeviceBanks__Fhmhj
+		.long _KernalUnmapDeviceBanks__Fhmhj
+		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
+		.long _KernalUnmapDeviceBanks__Fhmhj.axy
+		; A coprocessor used by the kernal or a driver (KernalDeviceCalls.h, CoprocessorPlan.txt B9).
+		.long Export_KernalCoprocessorOpen__FjjPj
+		.long _KernalCoprocessorOpen__FjjPj
+		.long Export_KernalCoprocessorOpen__FjjPj_ax
+		.long _KernalCoprocessorOpen__FjjPj.ax
+		.long Export_KernalCoprocessorControl__FjjmPm
+		.long _KernalCoprocessorControl__FjjmPm
+		.long Export_KernalCoprocessorControl__FjjmPm_ax
+		.long _KernalCoprocessorControl__FjjmPm.ax
+		.long Export_KernalCoprocessorWait__Fjj
+		.long _KernalCoprocessorWait__Fjj
+		.long Export_KernalCoprocessorWait__Fjj_ax
+		.long _KernalCoprocessorWait__Fjj.ax
+		.long Export_KernalCoprocessorClose__Fj
+		.long _KernalCoprocessorClose__Fj
+		.long Export_KernalCoprocessorClose__Fj_a
+		.long _KernalCoprocessorClose__Fj.a
+KernalExportsEnd:
+
+		; The assembler counts them: eight bytes each.
+		.global _guiKernalNumExports
+_guiKernalNumExports:
+		.word (KernalExportsEnd - _gauiKernalExports) / 8
+
+		; The exports a driver calls only from its calls (Load, Read, Write, Control and the rest), never from its
+		; interrupt handler: they use main memory or the SD card, which a DMA or a Blitter copy may have shut off
+		; while an interrupt handler runs (the bus rule, Kernal/SeldomCodePlan.txt).  So they may reach the kernal's
+		; seldom code, and gauiKernalExports, the linker's SeldomForbidden root, doesn't list them.
+		.section rodata.KernalCallExports
+		.align 4
+		.global _gauiKernalCallExports
+_gauiKernalCallExports:
 		; The running process's memory (KernalProcess.h).
 		.long Export_KernalUserPointer__FmPm
 		.long _KernalUserPointer__FmPm
@@ -184,43 +232,11 @@ _gauiKernalExports:
 		.long _KernalCopyMathTables__FPh
 		.long Export_KernalCopyMathTables__FPh_ax
 		.long _KernalCopyMathTables__FPh.ax
-		; The program a coprocessor was given, told to a debugger, for the Coprocessor Board's driver (KernalDebug.h).
-		.long Export_KernalDebugCoprocessor__FjjPKc
-		.long _KernalDebugCoprocessor__FjjPKc
-		.long Export_KernalDebugCoprocessor__FjjPKc_ax
-		.long _KernalDebugCoprocessor__FjjPKc.ax
-		; A coprocessor's memory mapped into its process and out again, for the Coprocessor Board's driver (KernalProcess.h).
-		.long Export_KernalMapDeviceBanks__FhhjPm
-		.long _KernalMapDeviceBanks__FhhjPm
-		.long Export_KernalMapDeviceBanks__FhhjPm_axy
-		.long _KernalMapDeviceBanks__FhhjPm.axy
-		.long Export_KernalUnmapDeviceBanks__Fhmhj
-		.long _KernalUnmapDeviceBanks__Fhmhj
-		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
-		.long _KernalUnmapDeviceBanks__Fhmhj.axy
-		; A coprocessor used by the kernal or a driver (KernalDeviceCalls.h, CoprocessorPlan.txt B9).
-		.long Export_KernalCoprocessorOpen__FjjPj
-		.long _KernalCoprocessorOpen__FjjPj
-		.long Export_KernalCoprocessorOpen__FjjPj_ax
-		.long _KernalCoprocessorOpen__FjjPj.ax
-		.long Export_KernalCoprocessorControl__FjjmPm
-		.long _KernalCoprocessorControl__FjjmPm
-		.long Export_KernalCoprocessorControl__FjjmPm_ax
-		.long _KernalCoprocessorControl__FjjmPm.ax
-		.long Export_KernalCoprocessorWait__Fjj
-		.long _KernalCoprocessorWait__Fjj
-		.long Export_KernalCoprocessorWait__Fjj_ax
-		.long _KernalCoprocessorWait__Fjj.ax
-		.long Export_KernalCoprocessorClose__Fj
-		.long _KernalCoprocessorClose__Fj
-		.long Export_KernalCoprocessorClose__Fj_a
-		.long _KernalCoprocessorClose__Fj.a
-KernalExportsEnd:
+KernalCallExportsEnd:
 
-		; The assembler counts them: eight bytes each.
-		.global _guiKernalNumExports
-_guiKernalNumExports:
-		.word (KernalExportsEnd - _gauiKernalExports) / 8
+		.global _guiKernalNumCallExports
+_guiKernalNumCallExports:
+		.word (KernalCallExportsEnd - _gauiKernalCallExports) / 8
 
 		.section rodata.KernalExportNames
 Export_CKernalDriver__Init:

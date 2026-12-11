@@ -1,7 +1,8 @@
-Status: in progress 2026-12-11 — Parts A to C, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
+Status: in progress 2026-12-11 — Parts A to D, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
-any declaration; the kernal's files dated by the clock, ls -l), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
-Next: D, then E, F3 and F4: the user's go given 2026-12-11
+any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
+assembly only reading), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
+Next: E, then F3 and F4: the user's go given 2026-12-11
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -225,6 +226,32 @@ Built 2026-12-11:
 - Tests: the Clock group copies a file and makes a directory after date sets the clock, saves the card and reads
   their entries' dates on the host (BaseLib's new FatGetEntryFromImage, tested in TestBaseLib), and checks ls -l; on
   the flat battery machine a directory made before the clock is set is dated 1980-01-01 00:00.
+- D1, D2 FatVolumeW65C816.asm and FatFileW65C816.asm keep mounting, unmounting, entries and queries, opening,
+  seeking, reading, closing and the getters (with DirtySector, Flush and the caches); the rest went (FatVolume's
+  assembly 6,785 lines to 3,818, 5.9KB of code; FatFile's 2,022 to 1,504, 2.3KB).  FatVolume.cpp and FatFile.cpp guard
+  each function the assembly keeps, and compile the rest.  Close calls CFatFile::Flush only for a file opened to
+  write, so reading never reaches the write path (nor the seldom code, which matters before OS3.SYS is loaded).
+- D3 The seldom entries are the write path's ways in from early and late code, not every public write function
+  (callers of the rest, rename, delete, mkdir, are seldom already): CFatFile::Write, Truncate and Flush, and
+  CFatVolume::CreateFATEntry and FreeDirectoryEntry, which the assembly calls.  BaseLib marks those five
+  FAT_WRITE_ENTRY (FatCommon.h: noinline under __W65C816_ASSEMBLY__): the compiler inlined CFatFile::Flush into
+  CFatAbstractFile::Flush, an early caller, and the inlined copy kept FlushCacheUpdateAccess and the dates early.
+- The bus rule: the exports table, a SeldomForbidden root, reached the write path through KernalCopyMathTables and
+  KernalLoadPlacedObject (both read the card).  The exports that use main memory or the SD card are now a second
+  table, gauiKernalCallExports, which KernalFindExport also searches and which isn't a root: a driver calls them only
+  from its calls, never its interrupt handler (the drivers' handlers touch only their registers and MPU RAM).  Claude's
+  choice; see the questions.
+- D4 The boot loader links the same units but defines the three ways in the assembly names itself, refusing
+  (Boot.cpp), so BaseLib's write path isn't linked (a library's object is linked only for a name nothing defines).
+  Its Debug build, which didn't link before this plan, links now.
+- D5 KernalClockNow needed no entry: only the write path's dates reach it, so it went seldom with them, and Libc65's
+  calendar sums (time.cpp, 4.9KB) with it.
+- Sizes (hcp65build): Release OS.SYS free 6,567 to 19,091, OS3.SYS 12,460 to 54,824 (FatVolume.cpp's write path
+  31,952 bytes, FatFile.cpp's 2,964); Debug 9,223 to 20,007, OS3.SYS 11,461 to 58,283.  One bank still holds OS3.SYS.
+- Tests: TestHCP65Lib's build test checks the five ways in are trampolines, the read path is early and the write
+  path, the dates and KernalClockNow seldom, the boot loader has no write path, and both export tables.  TestBaseLib65's
+  FAT tests on the W65C816 run the two halves together: as before, all but TestFatImageFileRemount, which failed the
+  same way before D (see the questions).
    Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
    a formatted card read on the host).
 

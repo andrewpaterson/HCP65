@@ -22,7 +22,8 @@ out of the kernel's way, and the ROM image has it at the same offsets.
    their [main memory windows](devices.md#main-memory), starts the NMI timer and the SD Card Board's
    driver, and mounts the first card with a FAT volume.
 3. It reads `\OS\OS.SYS`: the first 256 bytes into a buffer, and the rest straight to MPU RAM from
-   `$010000`.  The boot loader isn't there, so nothing needs moving.
+   `$010000`.  The boot loader isn't there, so nothing needs moving.  It only reads: BaseLib's FAT write path
+   isn't linked into it, as its own ways into it refuse ([`Boot/Boot.cpp`]).
 4. It puts every board back in reset, disables interrupts and turns the NMI timer's NMI off.  Then
    it copies the first 256 bytes to `$00FF00`, the kernel's stubs and vectors, and jumps to
    `$00FF00`.

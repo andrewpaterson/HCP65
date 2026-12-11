@@ -38,16 +38,17 @@ static uint16		guiKernalNumModules;
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's export called szName, NULL if there is none.
+// The export called szName in the table puiTable of uiNumExports
+// SKernalExports, NULL if it has none.
 //
 //////////////////////////////////////////////////////////////////////////
-void* KernalFindExport(const char* szName)
+static void* KernalFindExportIn(const uint8* puiTable, uint16 uiNumExports, const char* szName)
 {
 	const SKernalExport*	psExport;
 	uint16					i;
 
-	psExport = (const SKernalExport*)&gauiKernalExports;
-	for (i = 0; i < guiKernalNumExports; i++)
+	psExport = (const SKernalExport*)puiTable;
+	for (i = 0; i < uiNumExports; i++)
 	{
 		if (strcmp(psExport[i].szName, szName) == 0)
 		{
@@ -55,6 +56,25 @@ void* KernalFindExport(const char* szName)
 		}
 	}
 	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's export called szName, from either table, NULL if there is
+// none.
+//
+//////////////////////////////////////////////////////////////////////////
+void* KernalFindExport(const char* szName)
+{
+	void*	pvAddress;
+
+	pvAddress = KernalFindExportIn(&gauiKernalExports, guiKernalNumExports, szName);
+	if (!pvAddress)
+	{
+		pvAddress = KernalFindExportIn(&gauiKernalCallExports, guiKernalNumCallExports, szName);
+	}
+	return pvAddress;
 }
 
 

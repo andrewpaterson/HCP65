@@ -21,7 +21,7 @@ for bit.  The C++ compiles to nothing where the assembly replaces it:
 | [`Libc65/softfloat.cpp`] | `__65C64__`, or `__W65C816_ASSEMBLY__` | [`Libc65/softfloat.asm`], [`Libc65/softfloatW65C816.asm`] |
 | [`Libc65/string.cpp`] (all but [`strstr`]) | `__65C64__` or `__W65C816__` | [`Libc65/string.asm`], [`Libc65/stringW65C816.asm`] and [`Libc65/stringW65C816_16.asm`] |
 | [`Libc65/math.cpp`]'s bit functions ([`floor`], [`fmod`] ...) | `__W65C816_ASSEMBLY__` | [`Libc65/softfloatW65C816.asm`] |
-| BaseLib's FAT units | `__W65C816_ASSEMBLY__` | [`BaseLib/FatVolumeW65C816.asm`] and its neighbours ([below](#fat16-and-fat32-in-w65c816-assembly)) |
+| BaseLib's FAT units' reading (`FatVolume.cpp` and `FatFile.cpp` function by function) | `__W65C816_ASSEMBLY__` | [`BaseLib/FatVolumeW65C816.asm`] and its neighbours ([below](#fat16-and-fat32-in-w65c816-assembly)); the write path stays C++ |
 
 On the W65C816 a unit's assembly is the file beside it named `XW65C816.asm`, which [`CCPP65Builder::AddAssemblyUnit`]
 adds next to `X.cpp`; the target then defines `__W65C816_ASSEMBLY__`.  [`CCPPCompileOptions::SetAssemblyUnits`] false
@@ -273,6 +273,28 @@ done, in cycles to sound on:
 
 The forward seek is in both the C++ and [`BaseLib/FatFileW65C816.asm`] (`SeekTo`).  The position's cluster is
 ambiguous only at the end of a file that fills its last cluster; then the walk starts from the first.
+
+**Only the reading in assembly (2026-12-11).**  The kernal now keeps code it seldom runs in main memory (`OS3.SYS`,
+HCP65's `Kernal/SeldomCodePlan.txt` D), so the assembly was pared down to what booting and reading need: mounting
+and unmounting, finding entries and querying directories, opening, seeking, reading and closing, and the caches.  The
+write path (allocating and freeing clusters, creating, updating and freeing entries, writing, flushing and truncating
+a file, mkdir, delete, rename) is the compiled C++ again: `FatVolume.cpp` and `FatFile.cpp` leave out, each in its
+own `#ifndef __W65C816_ASSEMBLY__`, only the functions the assembly has, and the protected C++ functions the write
+path calls are compiled with it (the assembly's are local labels, so nothing clashes).  The assembly calls the write
+path by name where reading meets it: [`CFatVolume::CreateFATEntry`] as [`CFatFile::Open`] creates a file,
+[`CFatVolume::FreeDirectoryEntry`] as it overwrites one, and [`CFatFile::Flush`] as [`CFatFile::Close`] closes one
+opened for writing (a file opened only to read never reaches it).  Those and [`CFatFile::Write`] and
+[`CFatFile::Truncate`] are [`FAT_WRITE_ENTRY`], never inlined, so a program can keep the write path apart: the kernal
+makes them its seldom entries.  The boot loader, which only reads, defines those three itself, refusing, so BaseLib's
+write path isn't linked into it.
+
+| Assembly | Before (2026-10-31) | Now |
+|---|---|---|
+| [`BaseLib/FatVolumeW65C816.asm`] | 10.2KB | 5.9KB |
+| [`BaseLib/FatFileW65C816.asm`] | 2.9KB | 2.3KB |
+
+The compiled write path is 31,952 bytes from `FatVolume.cpp` and 2,964 from `FatFile.cpp` (Release).  TestBaseLib65's
+FAT tests on the W65C816 run the two halves together.
 
 ## Decisions
 
