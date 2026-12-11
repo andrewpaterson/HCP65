@@ -8,6 +8,14 @@
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Graphics.h"
 #include "BaseLib/FatImageFile.h"
+#include "BaseLib/TextFile.h"
+#include "AssemblerLib/AsmProfile.h"
+#include "Assembler65Lib/Asm65ProfileRecorder.h"
+#include "Assembler65Lib/Asm65ProfiledCore.h"
+#include "ThreadLib/SharedMemoryChannel.h"
+#include "EmulatorDebugLib/DebugServer.h"
+#include "EmulatorDebugLib/DebugClient.h"
+#include "HCP65Lib/HCP65DebugTarget.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
@@ -28,6 +36,10 @@
 #define TEST_WINDOW_TEXT_DRAWN		200			//Pixels of a label and a field, at least.
 #define TEST_WINDOW_TEXT_TYPED		40			//Pixels more for a character typed: a caret is under 30.
 #define TEST_WINDOW_TEXT_WAIT_RUNS	10			//After the typed character is drawn, for the frame that has it.
+#define TEST_WINDOW_DEBUG			TestKernalOutput("wintest.debug")	//TestKernalPutExe's,
+#define TEST_WINDOW_MAP				TestKernalOutput("wintest.map")		//and its map.
+#define TEST_WINDOW_PROFILE_PART	200			//A call tree node is written if it is this part of the run or more.
+#define TEST_WINDOW_PROFILE_MOST	100			//Functions in the report.
 #define TEST_WINDOW_COMMON			".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_
 #define TEST_WINDOW_FONT_FOLDER		TEST_WINDOW_COMMON "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib" _FS_ "Input" _FS_ "TrueTypeFont" _FS_
 #define TEST_WINDOW_FONT			"Inter-Regular-14pt"
@@ -327,6 +339,66 @@ static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Writes the profile's call tree under uiNode, a line a node (its depth,
+// cycles with its callees', calls, own cycles and function), leaving out
+// what is less than ulliLeast cycles.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowWriteTree(FILE* pFile, CAsmProfile* pcProfile, uint32 uiNode, int iDepth, uint64 ulliLeast)
+{
+	SAsmCallTreeNode*	psNode;
+	int32				iChild;
+
+	psNode = pcProfile->GetTreeNode(uiNode);
+	if ((uiNode != ASM_TREE_ROOT) && (psNode->ulliCycles < ulliLeast))
+	{
+		return;
+	}
+	if (uiNode != ASM_TREE_ROOT)
+	{
+		fprintf(pFile, "%*s%llu cycles, %llu calls, own %llu: %s\n", iDepth * 2, "", (unsigned long long)psNode->ulliCycles, (unsigned long long)psNode->ulliCalls,
+			(unsigned long long)psNode->ulliOwnCycles, pcProfile->GetTreeLabel(psNode->uiLabel));
+	}
+	for (iChild = psNode->iFirstChild; iChild >= 0; iChild = pcProfile->GetTreeNode((uint32)iChild)->iNext)
+	{
+		TestKernalWindowWriteTree(pFile, pcProfile, (uint32)iChild, iDepth + 1, ulliLeast);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ticks the server and polls the client until it has stopped for
+// something other than a process started or a driver loaded.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalWindowDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
+{
+	size	uiStops;
+	int		i;
+
+	uiStops = pcClient->NumStops() + 1;
+	for (i = 0; i < TEST_WINDOW_MAX_RUNS; i++)
+	{
+		pcServer->Tick(TEST_WINDOW_RUN_CYCLES);
+		pcClient->Poll(1);
+		if (pcClient->NumStops() < uiStops)
+		{
+			continue;
+		}
+		if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module))
+		{
+			return true;
+		}
+		uiStops = pcClient->NumStops() + 1;
+		pcClient->Continue();
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // WindowLib's components on the HCP65: wintest.exe with TEST_WINDOW_TEXT
 // reads the card's font and the devices' descriptions and shows a label
 // and a text field, which has the focus.  The test sees them drawn (the
@@ -336,9 +408,30 @@ static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* 
 // what it began with and an a: the key went from the keyboard's scan code
 // through InputLib and WindowLib's key map to the focused component.
 //
+// With szProfile (TEST_HCP65_WINDOW_PROFILE names the file) the program is
+// profiled from its start to its end, through the debugger as
+// TestHCP65KernalProfile's is: the report of its functions is written to
+// the file and its call tree to the file with ".tree" after it.  It runs
+// many times slower.
+//
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalWindowText(STestKernal* psKernal)
+static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 {
+	CHCP65DebugTarget		cTarget;
+	CSharedMemoryChannel	cServerChannel;
+	CSharedMemoryChannel	cClientChannel;
+	CDebugServer			cServer;
+	CDebugClient			cClient;
+	CAsmDebugInfo			cDebug;
+	CTextFile				cMap;
+	CAsmProfile				cProfile;
+	CAsm65ProfileRecorder	cRecorder;
+	CAsmProfileCounts		cCounts;
+	CChars					szTree;
+	FILE*					pFile;
+	uint32					uiUser;
+	uint32					uiProcess;
+	bool					bProfiled;
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
 	CHCP65SDCard*			pcSDCard;
@@ -388,6 +481,31 @@ static void TestKernalWindowText(STestKernal* psKernal)
 	cMouse.Attach(pcPS2->GetPort(1));
 	TestKernalStart(&cHCP65, psKernal);
 
+	bProfiled = false;
+	uiUser = 0;
+	uiProcess = DEBUG_PROCESS_ANY;
+	if (szProfile)
+	{
+		cDebug.Init();
+		AssertTrue(cDebug.ReadFile(TEST_WINDOW_DEBUG));
+		cMap.Init();
+		AssertTrue(cMap.Read(TEST_WINDOW_MAP));
+		cProfile.Init();
+		cRecorder.Init(&cProfile, cMap.Text(), cDebug.GetLines(), ASM65_PROFILE_REGISTERS_W65C816);
+		cTarget.Init(&cHCP65);
+		cServerChannel.Init();
+		cClientChannel.Init();
+		AssertTrue(cServerChannel.Create("TestHCP65KernalWindow"));
+		AssertTrue(cClientChannel.Connect("TestHCP65KernalWindow"));
+		cServer.Init(&cServerChannel, &cTarget);
+		cClient.Init(&cClientChannel);
+		AssertTrue(cClient.Hello());
+		AssertTrue(TestKernalWindowDebugWait(&cServer, &cClient));
+		AssertTrue(cClient.CanProfile());
+		AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
+		AssertTrue(cClient.Continue());
+	}
+
 	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	iStep = 0;
 	iWait = 0;
@@ -400,7 +518,25 @@ static void TestKernalWindowText(STestKernal* psKernal)
 	puiRAM = cHCP65.GetMPURAM();
 	for (i = 0; i < TEST_WINDOW_TEXT_MAX_RUNS; i++)
 	{
-		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+		if (szProfile)
+		{
+			//Counted in the program's process, from its start.
+			cServer.Tick(TEST_WINDOW_RUN_CYCLES);
+			cClient.Poll(1);
+			if (!bProfiled && cClient.IsStopped() && (cClient.GetStopReason() == DS_Process) && cClient.FindProcess(TEST_HCP65_WINDOW_PATH, &uiProcess))
+			{
+				AssertTrue(cClient.Profile(cRecorder.GetProgram(), uiUser, uiProcess));
+				bProfiled = true;
+			}
+			if (cClient.IsStopped())
+			{
+				cClient.Continue();
+			}
+		}
+		else
+		{
+			cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+		}
 
 		uiWidth = 0;
 		uiHeight = 0;
@@ -470,6 +606,41 @@ static void TestKernalWindowText(STestKernal* psKernal)
 			(unsigned long long)(uiShownCycles - auiStageCycles[6]), (unsigned long long)(uiTypedCycles - uiShownCycles));
 	}
 
+	if (szProfile)
+	{
+		//Its counts came when it ended.
+		for (i = 0; (i < 100) && (cClient.NumProfileCounts() == 0); i++)
+		{
+			cServer.Tick(0);
+			cClient.Poll(1);
+		}
+		AssertTrue(bProfiled);
+		AssertInt(1, (int)cClient.NumProfileCounts());
+		cCounts.Init();
+		AssertTrue(cClient.GetProfileCounts(&cCounts));
+		AssertTrue(cRecorder.AddCounts(&cCounts));
+		cCounts.Kill();
+		AssertTrue(cProfile.WriteReport(szProfile, TEST_WINDOW_PROFILE_MOST));
+		szTree.Init(szProfile)->Append(".tree");
+		pFile = fopen(szTree.Text(), "w");
+		if (pFile)
+		{
+			fprintf(pFile, "%llu cycles\n", (unsigned long long)cProfile.NumCycles());
+			TestKernalWindowWriteTree(pFile, &cProfile, ASM_TREE_ROOT, -1, cProfile.NumCycles() / TEST_WINDOW_PROFILE_PART);
+			fclose(pFile);
+		}
+		szTree.Kill();
+		cClient.Kill();
+		cServer.Kill();
+		cClientChannel.Kill();
+		cServerChannel.Kill();
+		cTarget.Kill();
+		cRecorder.Kill();
+		cProfile.Kill();
+		cMap.Kill();
+		cDebug.Kill();
+	}
+
 	free(puiFrame);
 	cMouse.Kill();
 	cKeyboard.Kill();
@@ -485,7 +656,15 @@ static void TestKernalWindowText(STestKernal* psKernal)
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalWindow(STestKernal* psKernal)
 {
+	const char*	szProfile;
+
+	szProfile = getenv("TEST_HCP65_WINDOW_PROFILE");
+	if (szProfile && (szProfile[0] != '\0'))
+	{
+		TestKernalWindowText(psKernal, szProfile);
+		return;
+	}
 	TestKernalWindowBoxes(psKernal);
-	TestKernalWindowText(psKernal);
+	TestKernalWindowText(psKernal, NULL);
 }
 

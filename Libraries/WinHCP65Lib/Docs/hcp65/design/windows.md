@@ -72,7 +72,8 @@ tells the window on top.  A window waiting for events polls the ports every time
   card, makes the Jewel dark theme, and shows a label and a text field with the focus.  The test types A on the
   PS/2 keyboard and sees the character drawn; the program's exit code says the field holds it, so the key went from
   the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
-  what each part of the start cost.
+  what each part of the start cost, and `TEST_HCP65_WINDOW_PROFILE` names a file for the emulator's profile of that
+  scene alone (its lines and functions, and beside it `.tree`, the call tree).
 
 ## Measured
 
@@ -91,7 +92,9 @@ nearest two million, seconds at the board's 25 MHz):
 | A typed character drawn | 60M | 2.4 |
 
 The start is nearly three minutes and a key takes over two seconds to show: neither is usable yet.  Where the
-cycles go inside each part isn't measured.
+cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
+show with its repaints is 158M, of which three paints are 140M and the conversion to the screen's pixels 40M for
+230,496 pixels, about 173 cycles each; one of the theme's images, the eye, is 351M.
 
 ## Decisions
 
@@ -99,7 +102,10 @@ cycles go inside each part isn't measured.
   with WindowLib and SupportLib drawing palette entries: no conversion, half the memory, but every drawer of text,
   cels and blends would need a second form.  This way nothing above the back end changes.  What it costs is the
   conversion of each changed pixel and three or four bytes a pixel for each window's canvas; whether that is too
-  much is for measurements of real windows to say (DRGViewPlan D-5).
+  much is for measurements of real windows to say (DRGViewPlan D-5).  Ruled since (the user, 2026-12-11) and not
+  yet built: the canvases become a byte a pixel, an index of the window palette, blitted with palette 0 set so the
+  Video Board writes the palette numbers itself, and blitted transparent over a 3D view's rectangle (DRGViewPlan
+  D-2 and D-4).
 - **The pointer is an image blitted over the picture, not a hardware sprite.**  The Video Board has none.  It is
   drawn after the window's area into the back buffer, so the window's canvas never holds it.
 - **One screen, 320 by 240.**  The first window is the screen; it can't be moved or sized.
