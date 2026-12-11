@@ -1093,7 +1093,7 @@ Ptr<CMeshEditor> CBoardSceneLoad::LoadSource(const char* szSaved)
 	pSource->Scale((float32)psModel->fMillimetresPerUnit);
 	pSource->AddModifier<CMeshFixReversed>();
 	pSource->AddModifier<CMeshWeldCorners>();
-	pSource->AddModifier<CMeshEdgeCollapse>((float32)psModel->fMaxErrorMillimetres);
+	pSource->AddModifier<CMeshEdgeCollapse>((float32)psModel->fMaxErrorMillimetres, 0.0f);  //The boards have no skin.
 	pSource->AddModifier<CMeshRemoveDegenerate>();
 	pSource->AddModifier<CMeshMergeNormals>(BOARD_SCENE_MAX_NORMAL_ANGLE);
 
