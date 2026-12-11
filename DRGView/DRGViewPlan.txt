@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C (the fixes, and TestWindowLib65), Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: the user's go-ahead for a part; Part A (the screen) depends on nothing else
-Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it; Part C's questions (at its end)
+Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -146,8 +146,8 @@ C3  The two listeners the compiler rejected.  Nothing to do: both compile for th
     the user asked for (CommonLibraries 31ac07479).
 C4  The ambiguous AssertInt.  Built: TestComponentInputGamepad's -32768 is written -32767 - 1.
 C5  TestWindowLib65, a Lib65 suite as TestSupportLib65 is.  Built: HCP65/Tests/TestWindowLib65; TestWindowLib's main
-    calls its tests itself, in a loop of passes, with the tests a processor can't run guarded.  65C64: 58 programs,
-    10,283 asserts; W65C816: 51 programs, 8,363 asserts (Release x64, 2026-12-11).  What is left out and why is on
+    calls its tests itself, in a loop of passes, with the tests a processor can't run guarded.  65C64: 59 programs,
+    10,571 asserts; W65C816: 53 programs, 8,883 asserts (Release x64, 2026-12-11).  What is left out and why is on
     the 65 test suites' page (compiler/design/test-suites.md).  TestMenu and TestFileChooser, the ones the viewer
     needs proved, pass on the W65C816 given longer than the suite's 4G instructions (35.7G and 15.9G cycles), so the
     suite leaves them out there; both run on the 65C64.
@@ -159,18 +159,22 @@ C5  TestWindowLib65, a Lib65 suite as TestSupportLib65 is.  Built: HCP65/Tests/T
     the XM player's table of played rows (65,536) and the reader's sample headers (102,400) were sized as 0 and
     36,864; Libc65's isnan, isinf and isfinite were the 65C64's only.
 
-    Questions for the user:
-    1  TestWindowLib's main: the test calls moved from RunWindowTests into main, in a loop of passes, so the Lib65
-       runner (which reads main) finds them.  Keep, or teach the runner to read RunWindowTests?
-    2  sscanf differs from glibc for "0x" with no digit and "1e" with no exponent: it takes the 0 or the 1 only, as
-       strtol and strtod do, where glibc also takes the x or e and fails the conversion.  Keep?
-    3  Four tests are left out on both processors as the simulators' environment (TestRefWindowScreen and
-       TestComponentInputDevices time things by the clock; TestComponentInputWinRaw and TestComponentInputGamepad
-       read WinInputLib's XML by a path outside the test's folder).  The reasons are read from the asserts that
-       failed, not proved.  TestComponentInputDevices fails only its last timing check: guard that check alone
-       inside the test and keep the rest on the 65s?
-    4  TestTree (W65C816) and TestWindowRedraw (both) were stopped at 40G instructions, not run to their ends: run
-       them to the end once, to know they pass?
+    The user's answers, 2026-12-11, all built:
+    1  TestWindowLib's main keeps its test calls, in the loop of passes.
+    2  sscanf matches glibc: a 0x with no digit is taken whole as 0, and an exponent's e and sign with no digit
+       are taken, the number being what came before (glibc measured: it stores the value and counts it).
+    3  TestComponentInputDevices runs on the 65s with its one check against the clock guarded in the test: the 65s
+       have no clock (GetDebugTickCount is 0 there).  TestRefWindowScreen stays out for the same reason;
+       TestComponentInputWinRaw's and TestComponentInputGamepad's reason (WinInputLib's XML is outside a
+       program's folder) is read from the asserts that failed, not proved.
+    4  TestTree and TestWindowRedraw were run for 86 minutes without ending and stopped (the user), and their
+       sources read instead.  TestWindowRedraw can't end on the 65s: a changed window is painted when its frame is
+       due by the clock.  TestTree's TestTreeManyRows adds 100,000 rows, more than a size counts on the W65C816:
+       it is guarded in the test and the rest of TestTree runs there.
+    The suite then: 65C64 59 programs, 10,571 asserts; W65C816 53 programs, 8,883 asserts (Release x64).
+
+    Seen on the way, left alone: with no clock, a loop that waits on GetDebugTickCount has a constant condition on
+    the 65s and the compiler drops the empty loop.
 
 
 Part D: WindowLib on the machine
