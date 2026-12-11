@@ -618,7 +618,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
 - The files the kernel writes are dated 1980-01-01, not by the real time clock: reading it as a [`time_t`] in the kernel
-  costs about 1.3KB more ([The real time clock](#the-real-time-clock)).  The clock's alarm and periodic interrupts
+  costs about 1.3KB more ([The real time clock](#the-real-time-clock)), and `OS.SYS`'s loaded bytes end at `$3FD61`
+  in Release (`$3F061` in Debug), 671 bytes below the `$40000` the boot loader needs (2026-12-11).  The clock's alarm and periodic interrupts
   aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib

@@ -2583,7 +2583,7 @@ void TestCPP816MemSwp(void)
 void TestCPP816BaseLib(void)
 {
 	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
-	static const char*	aszMersenneTwister[] = { "BaseLib/MersenneTwister.cpp", "Libc65/time.cpp", "Input/CPP65/MersenneTwisterProject/Main.cpp", NULL };
+	static const char*	aszMersenneTwister[] = { "BaseLib/MersenneTwister.cpp", "Libc65/time.cpp", "Libc65/stdlibW65C816.asm", "Input/CPP65/MersenneTwisterProject/Main.cpp", NULL };
 	static const char*	aszSort[] = { "BaseLib/QuickSort.cpp", "BaseLib/BubbleSort.cpp", "BaseLib/BinarySearch.cpp", "Input/CPP65/SortProject/MemSwpStub.cpp", "Input/CPP65/SortProject/Main.cpp", NULL };
 	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "BaseLib/BankMallocator.cpp", "Libc65/stdlibW65C816.asm", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
 	static const char*	aszStatic[] = { "Input/CPP65/StaticProject/Other.cpp", NULL };

@@ -2,7 +2,6 @@
 //(Kernal/KernalClock.h), else 0 (1970-01-01); processor time is unavailable.  localtime and mktime add and take away
 //the kernal's zone (0 elsewhere).  Only integer arithmetic is used.  time and localtime are weak: the kernal has its
 //own (KernalClock.cpp: time is 0 there, and localtime is gmtime), so it links none of the program's way to the clock.
-#include <string.h>
 #include <time.h>
 
 
@@ -49,9 +48,12 @@ static unsigned short TimeKernalCall(unsigned short uiCall, STimeProgramCall* ps
 	{
 		return TIME_NO_KERNAL;
 	}
-	memset(psCall, 0, sizeof(STimeProgramCall));
 	psCall->uiCall = uiCall;
+	psCall->uiProgram = 0;
+	psCall->uiPath = 0;
+	psCall->uiValue = 0;
 	psCall->uiAddress = (unsigned long)pvAddress;
+	psCall->uiResult = 0;
 	return __TimeProgramCall(psCall);
 }
 #endif // __W65C816__ && !__HCP65_COPROCESSOR__
