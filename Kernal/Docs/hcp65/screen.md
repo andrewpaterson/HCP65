@@ -8,9 +8,11 @@ open the Video Board itself.
 
 The screen shows the [console](console.md)'s text until a program sets a mode.
 
-- `KernalScreenSetMode(mode)` makes the picture the program's: 640x480, 800x600 or 1024x768.
+- `KernalScreenSetMode(mode)` makes the picture the program's: 640x480, 800x600, 1024x768 or 320x240
+  ([`KERNAL_SCREEN_320_240`]: 640x480's signal with each pixel shown as four).
 - [`KernalScreenSetText()`] gives it back, and the console's text starts again, blank.
 - The picture also goes back to the console when the program ends.
+- The program's [palettes](#palettes) and [direct colour](#direct-colour) go back with it.
 
 While a program has the picture, what is written to the console isn't shown.  The keyboard still
 works.  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
@@ -28,19 +30,26 @@ The picture is two frames: one is shown while the other is drawn.
 | `KernalScreenRead(offset, dest, length)` | Pixels back from it. |
 | [`KernalScreenFlip()`] | Shows the frame that was drawn, at the next vertical blank. |
 | `KernalScreenWaitBlank(ticks)` | Waits for the next vertical blank. |
-| `KernalScreenSetColours(palette, record)` | A palette's colours from an SFT palette record (below): its colours at its indices, the rest left as they were. |
+| `KernalScreenFill(x, y, width, height, pixel, direct)` | Makes a rectangle one pixel: see [Fills and copies](#fills-and-copies). |
+| `KernalScreenRequestPalette(&palette)` | A palette of the program's own: see [Palettes](#palettes). |
+| `KernalScreenReleasePalette(palette)` | Gives it back. |
+| `KernalScreenSetColours(palette, record)` | A palette's colours from an SFT palette record (below): its colours at its indices, the rest left as they were.  The palette must be the program's. |
 | `KernalScreenSetPalette(palette)` | The palette each pixel drawn from now on takes. |
+| `KernalScreenWriteNumbers(offset, source, length)` | Palette numbers into the frame being drawn, one for each pixel, at the pixels' offsets. |
+| `KernalScreenReadNumbers(offset, dest, length)` | Palette numbers back from it. |
+| [`KernalScreenStartDirect()`], [`KernalScreenStopDirect()`] | Direct colour on and off: see [Direct colour](#direct-colour). |
 | `KernalScreenAddImage(pixels, width, height, flags, palette, &image)` | A handle to an image in the program's memory: see [Images](#images). |
 | `KernalScreenRemoveImage(image, &pixels)` | Takes the handle back, and says where the image is. |
 
-A pixel is a byte.  The colour it shows is that entry of its palette, and there are 128 palettes.
+A pixel is a byte, and beside it the number of its palette.  The colour it shows is that entry of that
+palette, and there are 128 palettes.
 
 The screen calls are one kernel call (COP 14) with a block of arguments ([Kernel Calls](kernel-calls.md)).
 [Sprites](sprites.md) is how to draw a moving picture with them.
 
 `sprites` in the shell (`HCP65/Sprites`) draws with them: a stage (`\SPRITES\STAGE.SFT`, an opaque
 640 by 400, made an [image](#images)) and Maki standing on it (`\SPRITES\MAKI.SFT`, a container of
-her palette, which goes in palette 1, and her transparent frames: standing and six walking, each
+her palette, which goes in a palette it asks for, and her transparent frames: standing and six walking, each
 way), with letters blitted from the console's font.  With a Graphics Board it draws her small
 above the stage too, facing each way: [scaled and mirrored blits](#scaled-and-mirrored-blits) of an
 image of her first frame.  The first SNES
@@ -51,6 +60,69 @@ blank.  It draws a frame in about 10ms on the emulator's 25MHz processor, so she
 pixels) every frame, 60 a second.  The flower at the stage's bottom right
 (`\SPRITES\FLOWER.SFT`, cut from the stage by `Images/MakeFlower.py`) is in front of her: it is
 drawn again over her while she is across it.  Escape ends it.
+
+## Palettes
+
+The board's 128 palettes are the kernel's to give.
+
+- Palette 0 ([`KERNAL_SCREEN_WINDOW_PALETTE`]) is the [window palette](#the-window-palette).  It is
+  loaded at each mode.  Any program draws with it and none changes it.
+- [`KernalScreenRequestPalette`] gives the program a palette of its own: the lowest free number, from
+  1.  Only then can it change the palette's colours: [`KernalScreenSetColours`] is
+  [`KERNAL_DEVICE_BAD_HANDLE`] for a palette the program doesn't hold.  When none is free the request
+  is [`KERNAL_DEVICE_NO_HANDLES`].
+- [`KernalScreenReleasePalette`] gives one back.  The pixels drawn with it stay on the screen, and
+  change colour when the palette is given again: clearing them is the program's.
+- Only the program with the picture holds palettes.  They all go back when it gives the picture back
+  or ends: text's colours are the palettes, so nothing of them is left.
+
+[`KernalScreenSetPalette`] sets the palette number each pixel drawn from then on takes;
+[`KERNAL_SCREEN_NO_PALETTE`] leaves pixels the number they have.  [`KernalScreenWriteNumbers`] and
+[`KernalScreenReadNumbers`] write and read the numbers themselves, whatever is set.
+
+### The window palette
+
+Palette 0 holds what windows and their components are drawn in, so that every program's windows
+look alike and none spends a palette on them.  `HCP65VideoBoard.h` has its layout:
+
+| Entries | What |
+|---|---|
+| 0 | Black. |
+| 1 to 63 | A window theme's colours: WindowLib's [`EThemeColour`], in its order.  [`VIDEO_WINDOW_COLOUR`]`(TC_Panel)` is the panel colour's entry.  They are the Jewel dark theme's. |
+| 64 to 255 | The colours of text's edges: six for each of 32 pairs of a text colour on a background. |
+
+Text has smooth edges: a pixel half covered by a letter is a colour half way between the
+background and the text.  A palette can't mix two colours, so the colours between are entries of
+their own.  A pair has six, evenly spaced, nearest the background first:
+[`VIDEO_WINDOW_EDGE`]`(pair, level)`, level 1 to 6.  With the background and the text themselves that
+is eight levels to an edge.  [`VIDEO_WINDOW_PAIRS`] lists the pairs: text, bright text, dim text and
+icons on the panel, the editor, the menu bar, a hovered row and a selection; the success, failure,
+warning and accent colours on the panel and the editor.  Text in a pair that isn't listed is drawn
+with the nearest colours that are.
+
+### Direct colour
+
+With direct colour a pixel's palette number and index together are its colour, with no palette to
+load: 28,672 colours.
+
+- [`KernalScreenStartDirect`] fills palettes 16 ([`KERNAL_SCREEN_DIRECT_PALETTE`]) to 127 with a ramp
+  of every colour of 32 reds, 32 greens and 28 blues.  It is [`KERNAL_DEVICE_IN_USE`] while a program
+  holds one of those palettes: a held palette is never moved.
+- A direct pixel is a word: red in bits 0 to 4, green in bits 5 to 9 and blue plus 4 in bits 10 to
+  14.  [`KERNAL_SCREEN_PIXEL`]`(red, green, blue)` makes one from those levels and
+  [`KERNAL_SCREEN_RGB`] from a colour's 0 to 255 each.  Its low byte is the pixel and its high byte
+  the pixel's palette number.
+- While it is on, [`KernalScreenRequestPalette`] gives only palettes 1 to 15.  A word under
+  `KERNAL_SCREEN_PIXEL(0, 0, 0)` is still a palette's pixel, so both kinds are in one picture: a
+  direct view with windows around it.
+- [`KernalScreenStopDirect`] ends it.  It isn't a mode's: it stays through a change of mode, and ends
+  with the picture.
+
+A program draws direct pixels as two writes ([`KernalScreenWrite`] with no palette set, then
+[`KernalScreenWriteNumbers`] at the same offset), as a [direct fill](#fills-and-copies), or as a
+[direct colour image](#images).
+
+Blue has fewer levels than red and green: 32 by 32 by 28 colours is what the 112 palettes hold.
 
 ## Blits
 
@@ -140,6 +212,7 @@ from the image from then on.  [`SFTImageFree`] takes the handle back and frees t
 | Flag | What |
 |---|---|
 | [`KERNAL_IMAGE_TRANSPARENT`] | Its pixels that are 0 aren't drawn (an SFT's transparent image's undrawn pixels are 0). |
+| [`KERNAL_IMAGE_DIRECT`] | A [direct colour](#direct-colour) image: two planes, its pixels' low bytes and then, a width by a height later, their high bytes.  It is drawn whatever palette is set.  It can't be transparent, scaled or mirrored ([`KERNAL_DEVICE_BAD_ARGUMENT`]). |
 
 An image has the palette its pixels are drawn with, or [`KERNAL_SCREEN_NO_PALETTE`] for the one set
 by [`KernalScreenSetPalette`], which a blit of an image with its own palette puts back after it.
@@ -184,6 +257,52 @@ On the emulator a scaled blit costs about 10,000 processor cycles, the kernel ca
 included, and about 550 more for each row drawn, plus the board's two cycles for each pixel (the
 processor waits for it): the rows in each bank of the image are drawn by one assembly loop, which
 sets only each row's source and destination.  A row that crosses a bank costs about 3,000.
+
+## Fills and copies
+
+`KernalScreenFill(x, y, width, height, pixel, direct)` makes a rectangle of the picture one pixel.
+What is off the picture isn't drawn.  Without `direct` the pixel's low byte is drawn, with the
+palette set.  With it both bytes are: a [direct pixel](#direct-colour), whatever palette is set.
+
+A program that draws in a buffer of its own, and blits that, has the same help for its buffer:
+
+- `KernalScreenCopyMemory(dest, source, length)` copies bytes of the program's memory.  The two
+  mustn't overlap.
+- `KernalScreenFillMemory(dest, value, length)` makes them one value.
+
+Memory the program hasn't, or that is in its [low banks](memory.md#low-banks), which the boards
+can't reach, is [`KERNAL_DEVICE_BAD_ARGUMENT`].
+
+They are blits ([`KERNAL_BLIT_FILL`], [`KERNAL_BLIT_DIRECT`], [`KERNAL_BLIT_MEMORY`]), and the boards'
+work when there is one:
+
+| | Graphics Board | Blitter Board only | Neither |
+|---|---|---|---|
+| A fill | The board's: every byte is read from one source byte, through offsets that are all 0. | The board copies a line of the value. | The processor copies a line of the value. |
+| A copy | The board's, through the offsets 0, 1, 2... (the Blitter Board's, if both are there). | The board's. | The processor's. |
+
+Both sets of offsets are the Graphics Board's last 2,048, written once and kept apart from a
+[scaled blit](#scaled-and-mirrored-blits)'s, so a fill between two scaled blits costs neither its
+table.  One of the board's copies is at most 1,024 bytes; rows of the picture's whole width are
+filled as one run.
+
+## The Video Board's driver
+
+The kernel draws through the Video Board's driver (`\OS\Drivers\VIDEO.DRV`, `HCP65/Drivers/VideoBoard`),
+and `HCP65VideoBoard.h` has its units and controls for a program that opens the board itself.
+
+- The driver, not the kernel, keeps who holds each palette, loads the window palette at each mode
+  and direct colour's ramp when it starts, and frees every palette when text starts or the board is
+  turned off.  The kernel's part is to pass the screen's calls on with the program's number.  The
+  kernel's image has no room for the table; the driver is loaded from the card and has its own.
+- 320x240 is 640x480's signal with the board's shift pattern showing each pixel twice and each row
+  at two lines of the row table.  Text has the first three modes only.
+- A direct colour image is two flat blits: its first plane to the pixels with the board's palette
+  write off, its second to the palette numbers.
+
+`vidtest` (`HCP65/VideoTest`) checks the driver's controls and the screen's calls, and
+TestHCP65Lib's kernal tests run it with no board, with both boards, and (`LowBanksTest`) with a
+Graphics Board alone.
 
 ## The Blitter Board
 

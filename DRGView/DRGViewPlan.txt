@@ -1,6 +1,6 @@
-Status: in progress 2026-12-11 — Part C, Part H, D-3 and Part I built; Part A's A1 to A5 and A7 built, with A6's palette, direct colour and palette number calls; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: A6's direct colour image, fill and copy; A8's window palette; A9's pages
-Waiting on the user: Q2 (the palette table is in the driver, as the kernal has no room)
+Status: in progress 2026-12-11 — Part C, Part H, D-3, Part I and Part A (the screen) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part B, the mouse, when the user says to build it
+Waiting on the user: Q2 (the palette table's place), Q3 (the window palette's pairs), Q4 (plain copies with no Blitter Board)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -135,16 +135,33 @@ Built 2026-12-11 (A1 to A5, A7, and A6's palettes, direct colour and palette num
       Palette 0 is loaded by the driver at each mode: the colours a pixel's bits are (SFTColours) until A8.
   A6  KernalScreenRequestPalette, ReleasePalette, StartDirect, StopDirect, WriteNumbers, ReadNumbers;
       KERNAL_SCREEN_320_240; KernalScreenSetColours is KERNAL_DEVICE_BAD_HANDLE for a palette not held.  Sprites,
-      VideoTest and LowBanksTest ask for theirs.  Not yet: the direct colour image, the fill, the copy.
+      VideoTest and LowBanksTest ask for theirs.
+      KERNAL_IMAGE_DIRECT is the direct colour image: two planes, drawn as two flat blits whatever palette is set.
+      KernalScreenFill (a rectangle one pixel, a palette's or a direct one), KernalScreenCopyMemory and
+      KernalScreenFillMemory (a program's own buffer) are blits, KERNAL_BLIT_FILL, DIRECT and MEMORY, handled in the
+      driver, so the kernal gained nothing.  A fill is the Graphics Board's through offsets that are all 0 (one
+      source byte), a copy the Blitter Board's, else the Graphics Board's through offsets 0, 1, 2...; both sets are
+      the board's last 2,048 offsets, written once.  With no board the processor copies.  Low banks are refused: the
+      boards can't reach them.
   A7  KERNAL_SCREEN_PIXEL and KERNAL_SCREEN_RGB (HCP65User.h).
+  A8  Palette 0 is entry 0 black, entries 1 to 63 WindowLib's EThemeColour in its order (the Jewel dark theme's
+      colours, copied into the driver from JewelTheme.cpp), and 64 to 255 six colours between background and text
+      for each of 32 pairs: HCP65VideoBoard.h's VIDEO_WINDOW_*.  The pairs were counted by reading WindowLib's
+      drawing, not by running it: 44 of a text colour on a background, of which the 12 that only a code editor or
+      a diff draws (text on occurrences and on a diff's lines) are left out (Q3).  Nothing draws with them yet.
+  A9  Kernal/Docs/hcp65/screen.md: palettes, the window palette, direct colour, fills and copies, the driver.
   Tests: VideoTest's VideoTestDirect (the driver) and VideoTestPalettes (the screen); TestHCP65KernalVideo 179
       asserts, Blitter 161 (sprites ends holding two palettes, then vidtest is given 1), LowBanks 84, the whole of
       TestHCP65Lib 5,701 with 1 failed that isn't this: FullDebug boots Machines/Full.xml, whose card the Full group
       makes, so it fails in a part, or alone, without Full (another session's test, HCP65 3dc2ae8).
   The kernal's room after it: 1,559 bytes (Release), with the clock's time_t change beside it.
+  After A6's rest and A8: Video 179 asserts, Blitter 174, Console 152, LowBoards 76 (the fill and the copy on a
+      Graphics Board alone), LowBanks 84; the whole of TestHCP65Lib 5,838 with the same 1 failed, before A8.  The
+      site builds with the pages.  TestHCP65KernalBlitter's check that the Blitter Board is idle sampled one moment
+      of sprites drawing and failed about once in two hundred: it waits for the copy to end now.
 
-Not measured: a fill or a copy by the boards (the page's scaled blits are about 550 cycles a row and two a byte, so a
-whole 320 by 240 direct view would be about 0.6M); blue at 28 levels has not been drawn.
+Not measured: the cycles of a fill or a copy by the boards (the page's scaled blits are about 550 cycles a row and two
+a byte, so a whole 320 by 240 direct view would be about 0.6M); blue at 28 levels has not been drawn.
 Left out: sharing a palette between programs by its SFT hash.  A released palette's pixels still on the screen change
 colour when it is given again; clearing them is the program's.
 
@@ -466,3 +483,16 @@ Q2  The palette table's place (A5).  The plan said the kernal's; I put it in the
     on.  A program that opens the board itself, not through the screen, can then ask the driver for palettes too;
     it has the whole board, so nothing else is touched.  Keep it there, or make room in the kernal for it?
     The same shortage will meet anything else the kernal gains (D-6's clock call, the real time clock).
+Q3  The window palette's pairs (A8).  The 32 I chose: text on the panel, the editor, the menu bar, a hovered row, a
+    selection, the caret's line and a search match; bright text on the accent, its hover, the panel, the editor and a
+    selection; dim text on the first six of text's; the active line number on the editor; icons on the panel, the
+    editor, the menu bar, a hovered row and a selection; failure, success, warning and accent on the panel and the
+    editor.  Left out, so drawn with the nearest: text on an occurrence, a write occurrence and a diff's six
+    backgrounds, line numbers on a diff's three, and bright text on a pushed button.  Right for the viewer; an editor
+    on the HCP65 would want some of those back, at another pair's cost.  Keep these?
+Q4  Plain copies on the viewer's machine.  It has a Graphics Board and no Blitter Board.  A6's memory copy and fills
+    use the Graphics Board, but the kernal's own plain copy (KernalMainCopy: opaque and SFT blits, the console's
+    clears) uses only a Blitter Board or the processor, so those are the processor's there.  Either the machine
+    gains a Blitter Board, or KernalMainCopy learns the Graphics Board's plain offsets (kernal bytes, of which 1,559
+    are left).  An electronics choice, so mine: I lean to the Blitter Board, and haven't settled it, because Part B
+    measures whether those copies matter.

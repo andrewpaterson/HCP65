@@ -208,9 +208,9 @@ What is drawn is the same with or without them.
 `HCP65/Sprites/Sprites.cpp` puts this together:
 
 - It loads the console's font for its text, an SFT container of 256 glyphs, which it blits as SFTs.
-- It makes images of the stage and the flower in palette 0, which it loads with [`SFTColours`], and
-  frees their SFTs.
-- It loads Maki's container, puts her palette in palette 1, and keeps her frames as SFTs, each in
+- It asks for two palettes ([`KernalScreenRequestPalette`]).  It makes images of the stage and the
+  flower in the first, which it loads with [`SFTColours`], and frees their SFTs.
+- It loads Maki's container, puts her palette in the second, and keeps her frames as SFTs, each in
   one bank of its memory so the driver's quickest path draws it; it works out her spans, and makes
   an image of her first frame for the scaled blits.
 - It sets 640x480, draws the background into both frames, and then each frame puts the stage back
