@@ -1,6 +1,5 @@
-Status: in progress 2026-12-11 — Q1-Q4 answered; Parts B to H built, but the kernal's own file dates (B5) and ls -l (E3), which wait on QA and QB
-Next: the user's answers to QA and QB
-Waiting on the user: QA (the kernal's file dates: (c), seldom code in main memory, is being considered) and QB (ls -l), under "Questions found while building"
+Status: in progress 2026-12-11 — Parts B to H built but for the kernal's own file dates (B5) and ls -l (E3), which are SeldomCodePlan.txt's F1 and F2 (QA, QB)
+Next: SeldomCodePlan.txt
 
 The real time clock in the kernal - plan
 ========================================
@@ -228,8 +227,10 @@ QA The kernal's own file dates.  The files the kernal writes (a program's, the s
          in the module, as it does late code: linker work, and the debugger must learn the module's address as it
          does a driver's.
        Claude recommends (c), planned as its own piece of work before B5.
+   Answered 2026-12-11: (c), planned in SeldomCodePlan.txt (B5 is its F1).
 QB ls -l (E3): needs the dates in KernalDirectoryEntry's SKernalDirectoryEntry (more kernal code), and shows 1980 for every file the HCP65
    wrote until QA is (b).  Recommended: wait for QA.
+   Answered with QA: SeldomCodePlan.txt's F2.
 ------------------------------
 
 (None for the user yet.)

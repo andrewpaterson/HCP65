@@ -214,5 +214,8 @@
     <None Include="MultiprocessingPlan.txt">
       <Filter>Plans</Filter>
     </None>
+    <None Include="SeldomCodePlan.txt">
+      <Filter>Plans</Filter>
+    </None>
   </ItemGroup>
 </Project>

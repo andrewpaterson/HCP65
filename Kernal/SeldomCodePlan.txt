@@ -1,0 +1,158 @@
+Status: not started 2026-12-11 — planned with the user (Q1-Q4 answered); waiting for the go to build
+Next: Part A (the linker's seldom code), when the user says to build
+Waiting on the user: the go to build
+
+Seldom used kernal code in main memory - plan
+=============================================
+
+Written 2026-12-11.  The user's intent: give the kernal a bank of main memory for seldom used code, so OS.SYS has room
+again (Kernal/ClockPlan.txt QA: the kernal's own file dates need about 1.3KB and OS.SYS had 671 bytes left below
+$40000), and with it every FAT feature the kernal leaves out, and more SD cards.
+
+What is there to build on:
+- OS.SYS (early code) must end below $40000: the boot loader runs from MPU RAM banks 4 and 5 while it reads it.
+- Late code (\OS\OS2.SYS, MPU RAM bank 7, $070000-$07F000, full): the linker places in it what only the late entries
+  _KernalLate and _KernalCopCall lead to (HCP65Kernal.vcxproj's LateFile, LateRegion, LateEntries;
+  Docs/65c64/linking.md "Late code").  main loads it once the card is mounted (KernalLoadLate).
+- Lazy loading: the linker already sends every reference to a unit from outside it (a call, a function pointer, a
+  vtable) to a resident trampoline, jmp [slot], and writes the units' relocations (linking.md "Lazy loading").
+- Driver modules: Assembler65Lib objects the kernal relocates where it puts them (KernalDriverLoader.cpp's
+  KernalRelocateDriver), and KernalDebugDriver tells the debugger where one went.
+- Kernel mode reaches main memory directly from $200000, and every kernal call is a jsl.
+
+The user's rulings (2026-12-11):
+- Main memory runs at the same speed as MPU RAM: code there costs no time.  What moves is chosen only by the bus rule.
+- Q1 (a): code is chosen by hand: entries are marked seldom and the linker moves what only they lead to.  And every
+  FAT feature the kernal leaves out is added, in main memory.
+- The module must be present: no fallbacks.  A machine without it stops at start up and says why.
+- If easy, rename, delete, mkdir, rmdir, touch, find and the directory listing move too.
+- The FAT assembly exists only because the compiled code didn't fit (BaseLib's Fat*W65C816.asm): it can be pared down
+  to what booting needs, the rest compiled C++ in main memory.  (Replaces kernal.md's "I had asked for all of the FAT
+  code in assembly (2026-10-31)".)
+- Q2 (a): late code stays in MPU RAM bank 7; the seldom module is a third image.
+- Q3 (a): every card in every SD Card Board socket is mounted as its own volume.
+- Q4 (a): the system card is /, and the card in socket n is /sdn, a directory under the root.
+
+The bus rule.  There is no arbiter on the main bus: while a DMA (the SD Card Board's) or a Blitter copy has it, main
+memory is shut off and the processor must stay off it (hardware.md, 2026-11-05).  The kernal waits for those in MPU
+RAM code, with only interrupt handlers running meanwhile, so the rule is: nothing an interrupt handler runs is seldom
+code (the trusted handlers already never touch main memory).  A call made while the bus is busy can't happen on a
+call path, so seldom code needs no check that the bus is free.
+
+
+Part A: the linker's seldom code
+--------------------------------
+
+A1 Settings, beside the late ones: SeldomFile (\OS\OS3.SYS) and SeldomEntries (the functions marked seldom).  Each
+   used text section is early, late or seldom: seldom if it is reached only through seldom entries, late if only
+   through late entries (not through a seldom entry), else early.  A seldom entry is declared noinline, and it is an
+   error for one to be reached another way (as for late entries).
+A2 Seldom code calls early and late code and uses early data directly (late code is at its fixed address, loaded
+   before the module).  Every reference to a seldom symbol from outside the module (a call, a function pointer, a
+   vtable, an export) goes to an early trampoline, jml [slot], as lazy loading's, its slot filled in by the loader.
+   References inside the module stay direct.
+A3 rodata only seldom code uses goes with it (constant data in main memory is under the same bus rule as code);
+   data and bss stay early.  Claude's choice, to settle by measuring.
+A4 The module is written linked at address 0 with its own relocations only (everything outside it resolved at link
+   time), as Assembler65Lib's module object, so the kernal relocates it as a driver's (KernalRelocateDriver,
+   generalised).  Each section stays in a bank; the module is placed as one or more whole banks (the compiled FAT
+   code of Part D may take it past one).
+A5 The bus rule, checked: SeldomForbidden names roots whose reach must not be seldom: the IRQ dispatch, the NMI
+   handler, every kernal interrupt handler registered by pointer (KernalRequestInterrupt, the SD card's, the
+   timer's, the keyboard's ...) and the export table (Kernal/KernalExports.asm: a driver may call an export from
+   its interrupt handler).  The linker fails a link that breaks it, naming the path.
+A6 The map lists the seldom sections; OS.SYS.debug keeps them with module offsets.
+   Tests: TestAsmW65C816's linker tests (placement, trampolines, rodata, relocations, the forbidden roots' error).
+
+Part B: loading it
+------------------
+
+B1 main loads \OS\OS3.SYS after KernalLoadLate: whole banks from the main memory heap (KernalMainMalloc, top down),
+   reads it, relocates it and fills the slots, before anything can call seldom code.  A missing or bad module stops
+   the start up as a missing OS2.SYS does (a new KERNAL_STATE_NO_SELDOM, with uiBootResult).  The NoMainMemory group
+   still passes: the kernal finds there is no main memory first.
+B2 Mainboard Full: MPU0 relocates a copy for each satellite into banks of that satellite's own window (no satellite
+   reaches MPU0's) and gives its place in the boot block, as it puts OS.SYS and OS2.SYS there.
+B3 The debugger: a KernalDebug message with the module's base on each processor (as KernalDebugDriver), and the
+   emulator's debugger and the IDE place its lines and symbols there.
+B4 The tools: hcp65build and TestHCP65Lib's CHCP65KernalBuilder write OS3.SYS beside OS.SYS and OS2.SYS;
+   TestKernalPutSystemFiles puts it on every test card; the Cards/ files list it.
+   Tests: every kernal group boots with it; a card without OS3.SYS stops with KERNAL_STATE_NO_SELDOM; a Full test
+   runs seldom code on MPU1 and MPU2.
+
+Part C: the first seldom code
+-----------------------------
+
+C1 Seldom entries: the handlers of rename, delete, mkdir, rmdir, touch, find and the directory listing
+   (KernalFiles.cpp, KernalSystemCalls.cpp: most of them are late code now), CFatVolume::RemoveDirectory (C++),
+   and the rarely used calls (the memory and program listings).  Each moves with what only it reaches.
+C2 Measure OS.SYS and OS2.SYS before and after (Release and Debug); write the numbers into kernal.md.
+
+Part D: the FAT assembly for booting, compiled C++ in main memory for the rest
+-------------------------------------------------------------------------------
+
+D1 The assembly keeps what booting and reading need: mounting, GetFileEntry and the directory queries, opening,
+   reading, seeking and closing, and the sector and cluster caches.  What the boot loader, KernalLoadLate and B1 run.
+D2 The rest is compiled from FatVolume.cpp and FatFile.cpp: writing, truncating, allocating and freeing clusters,
+   creating and updating entries, delete, rename, mkdir, writing sectors back.  The #ifndef __W65C816_ASSEMBLY__
+   guards go round each function the assembly keeps instead of the whole file; the C++ copies of the assembly's
+   helpers come with the code that calls them (in the assembly they are local labels, so nothing clashes).
+D3 Those C++ functions are seldom entries themselves, so late code's file writes reach them through trampolines and
+   they don't fill bank 7.  An assembly function that calls one (opening a file to create it, closing a written
+   one) jsl's to its trampoline.
+D4 The boot loader builds the same units and links only the read path.  (Its Debug build already doesn't link,
+   from before this plan: "Sections end past the limit 0x00060000 'bss'".)
+   Tests: TestBaseLib65 (BaseLib's FAT tests on the W65C816 with the assembly units: the two halves together),
+   TestBaseLib's on the PC, TestHCP65Lib's Files and Shell groups.  Measure OS.SYS again.
+
+Part E: every card a volume
+---------------------------
+
+E1 Each card that mounts, in every socket of every SD Card Board, is a volume: a CKernalSDCard and a CFatVolume each,
+   in the main memory heap.  The system card is the one the boot loader booted from, as now.
+E2 Paths: the system card is \ (/ in the shell and Libc65); the card in socket n of the first SD Card Board is \SDn,
+   of a later board b \SDb.n.  The kernal reads a path's first part; a directory named SDn in the system card's root
+   is hidden by the card.  The system card's own socket has no SDn name.  Libc65 and programs see plain paths.
+E3 The root's listing shows the mounted cards as directories after its own entries.
+E4 A card is mounted when a path first reaches it, and a call unmounts it (flushes, and fails while it has open
+   files) so it can be taken out.  Rename across cards fails (FAT can't); the shell's cp copies across.
+E5 Most of this is seldom code.  Mainboard Full: file calls already go to MPU0, which has the cards.
+   Tests: a machine with cards in two sockets (the emulator's machine files already take several); listing, reading,
+   writing and copying across; unmounting; a socket with no card.
+
+Part F: the FAT features the kernal leaves out (in main memory)
+---------------------------------------------------------------
+
+F1 File dates (ClockPlan.txt B5): the kernal's time() (KernalClock.cpp, early) calls a seldom function that reads
+   the clock's registers and does the sums, so the files the kernal writes are dated by the clock.
+F2 Dates in SKernalDirectoryEntry (created and modified), and the shell's ls -l (ClockPlan.txt E3).
+F3 A call for a volume's details: label, cluster size, total and free space; the shell's df.
+F4 Formatting (BaseLib's FatFormat, not linked today): a call that formats a card, refused for the system card and
+   for a mounted card with open files; a shell command for it.
+F5 Not FatDebug: it prints for the host's tests, nothing a program needs.
+   Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
+   a formatted card read on the host).
+
+Part G: documentation
+---------------------
+
+G1 linking.md: seldom code.  kernal.md: a "Seldom code" section (the rule, what is there and why), Q18 widened (room
+   is made by shrinking and moving code, into the module too), the FAT ruling.  interrupts.md: the rule beside the
+   trusted handlers.  boot.md: OS3.SYS.  memory.md: the module's banks.  kernel-calls.md: paths with cards, the new
+   calls.  The shell's page: ls -l, df, the card commands.  HCP65/CLAUDE.md: any new test group.
+
+Order: A, B, C (the first move, measured), F1 and F2 (closing ClockPlan.txt), D, E, F3 and F4; tests and pages with
+each part.
+
+
+Claude's choices, not ruled on
+------------------------------
+
+- The file's name, \OS\OS3.SYS.
+- rodata moves with seldom code (A3).
+- The trampolines and the forbidden roots (A2, A5) rather than a list kept by hand.
+- MPU0 places the satellites' copies (B2).
+- Socket names \SDn and \SDb.n, the system card without one, mounting on first use (E2, E4).
+
+Questions found while building
+------------------------------
