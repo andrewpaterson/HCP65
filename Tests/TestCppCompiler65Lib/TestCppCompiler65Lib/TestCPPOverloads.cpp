@@ -192,6 +192,29 @@ void TestCPPSpecialisationMatch(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// using Base::f; in a class with member templates named f of its own makes
+// the base's member templates its overloads too (WindowLib's
+// CComponentValueEvent::Add beside CComponentEvent's).  A member template's
+// parameter that names its class template's parameter is deduced as that
+// class's argument.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsUsingTemplates(void)
+{
+	AssertInt(12, TestCPP65Main("struct L { int n; void One(int* p) { n = 1; } void Two(int* p, int v) { n = 2; } void None() { n = 3; } };\nstruct B { int r; template <class M, class O> void Add(O* o, void (M::*f)(int*)) { r = 1; } };\nstruct D : B { using B::Add; template <class M, class O> void Add(O* o, void (M::*f)(int*, int)) { r = 2; } };\nint main() { L l; D d; d.Add(&l, &L::One); int a = d.r; d.Add(&l, &L::Two); return a * 10 + d.r; }"));
+
+	//The base and the class are class templates, the base's two templates among the candidates.
+	AssertInt(123, TestCPP65Main("struct L { int n; void One(int* p) { n = 1; } void Two(int* p, int v) { n = 2; } void None() { n = 3; } };\ntemplate <class S> struct B { int r; template <class M, class O> void Add(O* o, void (M::*f)(S*)) { r = 1; } template <class M, class O> void Add(O* o, void (M::*f)()) { r = 3; } };\ntemplate <class S, class V> struct D : B<S> { using B<S>::Add; template <class M, class O> void Add(O* o, void (M::*f)(S*, V)) { this->r = 2; } };\nint main() { L l; D<int, int> d; d.Add(&l, &L::One); int a = d.r; d.Add(&l, &L::Two); int b = d.r; d.Add(&l, &L::None); return a * 100 + b * 10 + d.r; }"));
+	AssertInt(12, TestCPP65Main("struct L { int n; void One(int* p) { n = 1; } void Two(int* p, int v) { n = 2; } void None() { n = 3; } };\ntemplate <class S> struct B { int r; template <class M, class O> void Add(O* o, void (M::*f)(S*)) { r = 1; } template <class M, class O> void Add(O* o, void (M::*f)()) { r = 3; } };\nstruct D : B<int> { using B<int>::Add; template <class M, class O> void Add(O* o, void (M::*f)(int*, int)) { this->r = 2; } };\nint main() { L l; D d; d.Add(&l, &L::One); int a = d.r; d.Add(&l, &L::Two); return a * 10 + d.r; }"));
+	AssertInt(13, TestCPP65Main("struct L { int n; void One(int* p) { n = 1; } void Two(int* p, int v) { n = 2; } void None() { n = 3; } };\ntemplate <class S> struct B { int r; template <class M, class O> void Add(O* o, void (M::*f)(S*)) { r = 1; } template <class M, class O> void Add(O* o, void (M::*f)()) { r = 3; } };\nint main() { L l; B<int> d; d.Add(&l, &L::One); int a = d.r; d.Add(&l, &L::None); return a * 10 + d.r; }"));
+
+	//Without the using-declaration the class's own hide the base's.
+	AssertInt(2, TestCPP65Main("struct L { int n; void One(int* p) { n = 1; } void Two(int* p, int v) { n = 2; } void None() { n = 3; } };\nstruct B { int r; template <class M, class O> void Add(O* o, void (M::*f)(int*)) { r = 1; } };\nstruct D : B { template <class M, class O> void Add(O* o, void (M::*f)(int*, int)) { r = 2; } };\nint main() { L l; D d; d.Add(&l, &L::Two); return d.r; }"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPOverloads(void)
@@ -207,6 +230,7 @@ void TestCPPOverloads(void)
 	TestCPPOverloadsCalledObject();
 	TestCPPOverloadsBasesAndConversions();
 	TestCPPOverloadsTemplates();
+	TestCPPOverloadsUsingTemplates();
 	TestCPPDeduction();
 	TestCPPSpecialisationMatch();
 
