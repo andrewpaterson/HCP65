@@ -95,13 +95,13 @@ nearest two million, seconds at the board's 25 MHz):
 | The Jewel dark theme made (its images drawn) | 1,404M | 56.2 |
 | The label and the text field made and laid out | 36M | 1.4 |
 | The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
-| WindowLib's standard chords made for them | 636M | 25.4 |
+| WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated) | 136M | 5.4 |
 | The window first shown | 76M | 3.0 |
 | A typed character drawn | 60M | 2.4 |
 
-The start is two minutes and a key takes over two seconds to show: neither is usable yet.  The chords are slow
-because each new chord is compared with every chord made before it (16,110 comparisons for 180 chords), each
-comparison allocating: [`CInputChords::FindMatchingChord`].  Where the
+The start is a minute and forty seconds and a key takes over two seconds to show: neither is usable yet.  Each new
+chord is compared with every chord made before it (16,110 comparisons for 180 chords:
+[`CInputChords::FindMatchingChord`]); a comparison no longer allocates.  Where the
 cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
 show with its repaints is 158M, of which three paints are 140M and the conversion to the screen's pixels 40M for
 230,496 pixels, about 173 cycles each; one of the theme's images, the eye, is 351M.

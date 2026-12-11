@@ -633,3 +633,5 @@ Q8  A WindowLib program's start and its speed (D-5's first numbers).  Of the 173
     DeviceTables.py and compared with it by TestWinHCP65): 30M cycles where the XML's read was 1,290M.  Not
     touched by it: WindowLib's standard chords, 636M, each new chord compared with every one before
     (CInputChords::FindMatchingChord, 16,110 comparisons that each allocate).
+    The chords, built 2026-12-11 (the user's CArrayTemplateEmbedded): CInputChord::MatchesSameAs flattens into
+    arrays that hold eight inputs in themselves, so a comparison allocates nothing: 636M to 136M cycles.
