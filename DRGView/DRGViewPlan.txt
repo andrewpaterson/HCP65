@@ -1,5 +1,5 @@
 Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6 and D-1 (WinHCP65Lib: a window on the machine, tested) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part D: survey WindowLib's and SupportLib's drawers for canvases of a byte a pixel (D-2, nothing built), then D-2 and D-4 on the user's go; the console lending the keyboard (Q6) on the user's go
+Next: Part D: D-2 (surveyed and ruled) and D-4 on the user's go; the console lending the keyboard (Q6) on the user's go
 Waiting on the user: Q8 (the start's three minutes); the go to build D-2, D-4 and Q6's kernal change
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -271,8 +271,22 @@ D-2 WindowLib (CommonLibraries) draws in palette indices as well as colours: can
     palette.  No palette number is kept: a window's components are always of the window palette, and the Video
     Board writes the Palette Byte beside every pixel written to window A while Palette Write is set, so a blit of
     the canvas with palette 0 set writes the numbers itself.  The program converts nothing and keeps no copy of the
-    screen's planes.  Not decided: what a component's picture of other colours and text on a pair with no ramp are
-    drawn as.  Not built: the survey first.
+    screen's planes.
+    Surveyed 2026-12-11, nothing built.  The components draw through CCanvas's nine calls to CNativeCanvas (boxes
+    20 places, cels 8, canvases 6, maps 4), so they barely change.  What changes: WinHCP65Lib's canvas, present and
+    colours (a byte a pixel, a canvas drawn onto another skipping index 0, the conversion gone); SupportLib's
+    colour format (a palette index format; 24 files read the format and each needs a look), two new row blitters
+    with their sizing forms (an index copy, and one that skips a key) and CImageBlitter's choice of them, and
+    CFontColours (a font coloured for a text colour and a background, its glyphs' pixels the pair's ramp);
+    WindowLib's CCanvas (the transparent format, the solid colour shortcut), its text components naming their
+    background, and its image generators (JewelImageGenerator, ButtonImages, ScrollBarImages, the rounded box and
+    corner draws).  CImage has palette channels already (IP_Palette0).  The other back ends keep their formats;
+    their suites are run again.  Not read: every component for one that writes pixels itself (the search found
+    only the window's read-back and the generators).
+    Ruled (the user, 2026-12-11): text on a pair with no ramp is drawn with hard edges; the theme's images are
+    made on the host, each pixel the nearest window palette entry against the image's background and index 0
+    where it is transparent, and read from the card (which also takes their 1,391M cycles out of the start, Q8);
+    a colour that isn't the palette's is drawn as its nearest entry.  Not built.
 D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on the machine, not a file of its own
     kind).  Built 2026-12-11 in SupportLib: FontOpacityImageWriter writes a font's opacity as a grey PNG, and
     FontReader makes the font's image from a grey one in a colour (white unless given; every pixel the colour).  The
@@ -311,7 +325,9 @@ D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, 
     Profiled 2026-12-11 (TEST_HCP65_WINDOW_PROFILE, the same build; the whole run 4,259M cycles): CWindow::Show
     with its repaints 158M, of which three paints 140M and the conversion to the screen's pixels 40M for 230,496
     pixels (about 173 cycles each, a quarter of the show); the theme's eye image alone 351M.  The rest of the
-    start isn't broken down yet.
+    The start, from the call tree: the Jewel theme 1,391M (its own images 809M, the check boxes 238M, the three
+    sets of buttons 271M, the scroll bars 41M), the devices' XML read 1,260M, the font 639M (its cels read 520M),
+    the keyboard and mouse made 619M (CComponentInput::AddChordCommands, 67 calls).
 D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount and GetDebugMicroseconds are 0 on
     the 65s (Timer_65C64.cpp, compiled for both processors), so on the machine a changed window is never due a
     frame (CWindow::IsFrameDue) and the caret, tool tips, key repeat and drags never move; TestWindowLib65 found it
