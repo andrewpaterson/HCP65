@@ -133,5 +133,55 @@
 #define VIDEO_DIRECT_LEVEL(level, levels)	((uint8)((((level) * 255) + (((levels) - 1) / 2)) / ((levels) - 1)))
 
 
+//The window palette, palette 0, which VIDEO_BOARD_SET_MODE loads and no program changes: what windows and their
+//components are drawn in.  Entry 0 is black.  Entries 1 to 63 are a window theme's colours, WindowLib's EThemeColour
+//(WindowLib/ThemeColour.h) in its order, so a colour's entry is VIDEO_WINDOW_COLOUR(TC_Panel): the Jewel dark theme's
+//(WindowLib/JewelTheme.cpp).  The rest are for the edges of text, which are smooth: a pair is a text colour on a
+//background, and has the VIDEO_WINDOW_BETWEEN colours between the two, evenly spaced, nearest the background first.
+//VIDEO_WINDOW_EDGE(pair, level) is one's entry, level 1 to VIDEO_WINDOW_BETWEEN; with the background and the text
+//themselves an edge has VIDEO_WINDOW_LEVELS.  VIDEO_WINDOW_PAIRS is the pairs, each { text, background }, for a table
+//(it names EThemeColour's): a pair that isn't among them is drawn with the nearest that is.
+#define VIDEO_WINDOW_NUM_COLOURS		63
+#define VIDEO_WINDOW_NUM_PAIRS			32
+#define VIDEO_WINDOW_LEVELS				8
+#define VIDEO_WINDOW_BETWEEN			(VIDEO_WINDOW_LEVELS - 2)
+#define VIDEO_WINDOW_FIRST_EDGE			(1 + VIDEO_WINDOW_NUM_COLOURS)
+#define VIDEO_WINDOW_COLOUR(colour)		((uint8)(1 + (colour)))
+#define VIDEO_WINDOW_EDGE(pair, level)	((uint8)(VIDEO_WINDOW_FIRST_EDGE + (pair) * VIDEO_WINDOW_BETWEEN + ((level) - 1)))
+#define VIDEO_WINDOW_PAIRS \
+	{ TC_Text, TC_Panel }, \
+	{ TC_Text, TC_Editor }, \
+	{ TC_Text, TC_MenuBar }, \
+	{ TC_Text, TC_ListHover }, \
+	{ TC_Text, TC_TextSelection }, \
+	{ TC_Text, TC_CaretLine }, \
+	{ TC_Text, TC_SearchMatch }, \
+	{ TC_BrightText, TC_Accent }, \
+	{ TC_BrightText, TC_AccentHover }, \
+	{ TC_BrightText, TC_Panel }, \
+	{ TC_BrightText, TC_Editor }, \
+	{ TC_BrightText, TC_TextSelection }, \
+	{ TC_DimText, TC_Panel }, \
+	{ TC_DimText, TC_Editor }, \
+	{ TC_DimText, TC_MenuBar }, \
+	{ TC_DimText, TC_ListHover }, \
+	{ TC_DimText, TC_TextSelection }, \
+	{ TC_DimText, TC_CaretLine }, \
+	{ TC_LineNumberActive, TC_Editor }, \
+	{ TC_Icon, TC_Panel }, \
+	{ TC_Icon, TC_Editor }, \
+	{ TC_Icon, TC_MenuBar }, \
+	{ TC_Icon, TC_ListHover }, \
+	{ TC_Icon, TC_TextSelection }, \
+	{ TC_Failure, TC_Panel }, \
+	{ TC_Failure, TC_Editor }, \
+	{ TC_Success, TC_Panel }, \
+	{ TC_Success, TC_Editor }, \
+	{ TC_Warning, TC_Panel }, \
+	{ TC_Warning, TC_Editor }, \
+	{ TC_Accent, TC_Panel }, \
+	{ TC_Accent, TC_Editor },
+
+
 #endif // __HCP65_VIDEO_BOARD_H__
 

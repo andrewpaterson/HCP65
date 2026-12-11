@@ -1,6 +1,7 @@
 #include <string.h>
 #include "KernalInterrupts.h"
 #include "KernalProcess.h"
+#include "WindowLib/ThemeColour.h"
 #include "VideoBoard.h"
 
 
@@ -542,26 +543,122 @@ void CKernalVideoBoard::LoadRamp(void)
 }
 
 
+//The window palette's theme colours, each red, green and blue, by EThemeColour: the Jewel dark theme's, as
+//WindowLib/JewelTheme.cpp's gasJewelThemeColours has them (a change there is made here).
+static const uint8	gauiVideoWindowColours[VIDEO_WINDOW_NUM_COLOURS][3] =
+{
+	{ 0xDF, 0xE1, 0xE5 },	//TC_Text
+	{ 0x4B, 0x50, 0x59 },	//TC_DimText
+	{ 0xFF, 0xFF, 0xFF },	//TC_BrightText
+	{ 0xCE, 0xD0, 0xD6 },	//TC_Icon
+	{ 0x2B, 0x2D, 0x30 },	//TC_Panel
+	{ 0x1E, 0x1F, 0x22 },	//TC_Editor
+	{ 0x43, 0x45, 0x4A },	//TC_Separator
+	{ 0x4E, 0x51, 0x57 },	//TC_Border
+	{ 0x6F, 0x73, 0x7A },	//TC_BorderHover
+	{ 0x35, 0x74, 0xF0 },	//TC_Accent
+	{ 0x46, 0x82, 0xFA },	//TC_AccentHover
+	{ 0x4E, 0xA8, 0x5C },	//TC_Success
+	{ 0xDB, 0x4E, 0x4E },	//TC_Failure
+	{ 0xD9, 0xA3, 0x43 },	//TC_Warning
+	{ 0x2E, 0x43, 0x6E },	//TC_TextSelection
+	{ 0x2B, 0x33, 0x45 },	//TC_TextOccurrence
+	{ 0x40, 0x33, 0x2B },	//TC_TextWriteOccurrence
+	{ 0xCE, 0xD0, 0xD6 },	//TC_Caret
+	{ 0x26, 0x28, 0x2E },	//TC_CaretLine
+	{ 0x32, 0x59, 0x3D },	//TC_SearchMatch
+	{ 0x2E, 0x43, 0x6E },	//TC_ListSelected
+	{ 0x39, 0x3B, 0x40 },	//TC_ListHover
+	{ 0x1E, 0x1F, 0x22 },	//TC_TabBar
+	{ 0x39, 0x3B, 0x40 },	//TC_TabHover
+	{ 0x35, 0x74, 0xF0 },	//TC_TabUnderline
+	{ 0x43, 0x45, 0x4A },	//TC_TabSeparator
+	{ 0x27, 0x28, 0x2E },	//TC_MenuBar
+	{ 0x2B, 0x2D, 0x30 },	//TC_MenuBackground
+	{ 0x43, 0x45, 0x4A },	//TC_MenuBorder
+	{ 0x2E, 0x43, 0x6E },	//TC_MenuSelected
+	{ 0x39, 0x3B, 0x40 },	//TC_MenuHover
+	{ 0x43, 0x45, 0x4A },	//TC_MenuSeparator
+	{ 0x2B, 0x2D, 0x30 },	//TC_DialogBackground
+	{ 0x43, 0x45, 0x4A },	//TC_DialogDivider
+	{ 0x4B, 0x50, 0x59 },	//TC_LineNumber
+	{ 0xA1, 0xA3, 0xAB },	//TC_LineNumberActive
+	{ 0x1E, 0x1F, 0x22 },	//TC_Gutter
+	{ 0x29, 0x44, 0x36 },	//TC_DiffInsertedLines
+	{ 0x48, 0x4A, 0x4A },	//TC_DiffDeletedLines
+	{ 0x38, 0x55, 0x70 },	//TC_DiffModifiedLines
+	{ 0x44, 0x71, 0x52 },	//TC_DiffInsertedChanges
+	{ 0x65, 0x6E, 0x76 },	//TC_DiffDeletedChanges
+	{ 0x43, 0x69, 0x8D },	//TC_DiffModifiedChanges
+	{ 0x1E, 0x1F, 0x22 },	//TC_DiffDivider
+	{ 0x1E, 0x1F, 0x22 },	//TC_DockTitleBar
+	{ 0x2E, 0x43, 0x6E },	//TC_DockActiveTitleBar
+	{ 0x2B, 0x2D, 0x30 },	//TC_DockSash
+	{ 0x2B, 0x2D, 0x30 },	//TC_DockBackground
+	{ 0x1E, 0x1F, 0x22 },	//TC_DockIsland
+	{ 0x2B, 0x2D, 0x30 },	//TC_DockStrip
+	{ 0x2B, 0x2D, 0x30 },	//TC_DockStripTab
+	{ 0x39, 0x3B, 0x40 },	//TC_DockStripTabHover
+	{ 0x4E, 0x51, 0x57 },	//TC_DockStripTabLine
+	{ 0x2B, 0x2D, 0x30 },	//TC_DockGuide
+	{ 0x6F, 0x73, 0x7A },	//TC_DockGuideBorder
+	{ 0x2E, 0x43, 0x6E },	//TC_DockGuideHover
+	{ 0x35, 0x74, 0xF0 },	//TC_DockGuideArrow
+	{ 0x35, 0x74, 0xF0 },	//TC_DockPreview
+	{ 0x35, 0x74, 0xF0 },	//TC_DockPreviewBorder
+	{ 0x43, 0x45, 0x4A },	//TC_DockFrameBorder
+	{ 0x1E, 0x1F, 0x22 },	//TC_SplitSash
+	{ 0x2B, 0x2D, 0x30 },	//TC_ToolTip
+	{ 0x43, 0x45, 0x4A },	//TC_ToolTipBorder
+};
+static_assert(TC_NumColours == VIDEO_WINDOW_NUM_COLOURS, "The window palette has an entry for each EThemeColour.");
+
+//The pairs whose edges the window palette has colours for: { text, background }.
+static const uint8	gauiVideoWindowPairs[VIDEO_WINDOW_NUM_PAIRS][2] =
+{
+	VIDEO_WINDOW_PAIRS
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// Palette 0's colours the window palette's, which the kernal's screen
-// keeps for window and component drawing and a mode loads: the colours a
-// pixel's bits are
-// with no palette (HCP65SFT.h's SFTColours: red in D0-D2, green in D3-D5,
-// blue in D6-D7).
+// Palette 0's colours the window palette's (HCP65VideoBoard.h's
+// VIDEO_WINDOW_*), which a mode loads: black, the theme's colours
+// (gauiVideoWindowColours), and for each of gauiVideoWindowPairs the
+// colours between its background and its text.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::LoadWindowPalette(void)
 {
 	volatile uint8*	puiRed;
-	uint16			i;
+	uint16			uiEntry;
+	uint16			uiText;
+	uint16			uiBackground;
+	uint8			uiPart;
+	uint8			uiLevel;
+	uint8			i;
 
 	puiRed = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_PALETTES);
-	for (i = 0; i < 256; i++)
+	for (uiPart = 0; uiPart < 3; uiPart++)
 	{
-		puiRed[i] = (uint8)(((i & 7) * 255 + 3) / 7);
-		puiRed[(uint32)VIDEO_BOARD_GREEN + i] = (uint8)((((i >> 3) & 7) * 255 + 3) / 7);
-		puiRed[(uint32)VIDEO_BOARD_BLUE + i] = (uint8)(((i >> 6) * 255 + 1) / 3);
+		puiRed[0] = 0;
+		for (i = 0; i < VIDEO_WINDOW_NUM_COLOURS; i++)
+		{
+			puiRed[VIDEO_WINDOW_COLOUR(i)] = gauiVideoWindowColours[i][uiPart];
+		}
+		uiEntry = VIDEO_WINDOW_FIRST_EDGE;
+		for (i = 0; i < VIDEO_WINDOW_NUM_PAIRS; i++)
+		{
+			uiText = gauiVideoWindowColours[gauiVideoWindowPairs[i][0]][uiPart];
+			uiBackground = gauiVideoWindowColours[gauiVideoWindowPairs[i][1]][uiPart];
+			for (uiLevel = 1; uiLevel <= VIDEO_WINDOW_BETWEEN; uiLevel++)
+			{
+				puiRed[uiEntry] = (uint8)((uiBackground * ((VIDEO_WINDOW_LEVELS - 1) - uiLevel) + uiText * uiLevel + (VIDEO_WINDOW_LEVELS - 1) / 2) /
+						(VIDEO_WINDOW_LEVELS - 1));
+				uiEntry++;
+			}
+		}
+		puiRed += VIDEO_BOARD_GREEN;
 	}
 }
 

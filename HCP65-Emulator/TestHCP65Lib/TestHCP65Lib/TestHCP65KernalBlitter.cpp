@@ -135,11 +135,29 @@ void TestHCP65KernalBlitter(STestKernal* psKernal)
 	AssertFalse(pcGraphics->IsCopying());
 
 	//sprites ended with the picture and two palettes, which the kernal took back: vidtest.exe checks that the first it
-	//is given is 1.  The window palette the kernal loaded at vidtest.exe's last mode is the colours a pixel's bits are,
-	//but where the text's colours, entries 0 and $FF, have been written since: $49 is a dark grey.
-	AssertInt(0x24, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x49));
-	AssertInt(0x24, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x49));
-	AssertInt(0x55, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x49));
+	//is given is 1.  The window palette the driver loaded at vidtest.exe's last mode is still there, but where
+	//the text's colours, entries 0 and $FF, have been written since: entry 1 is the theme's text colour and $49 the
+	//fourth of the six colours between the editor's background and it.
+	AssertInt(0xDF, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 1));
+	AssertInt(0xE1, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 1));
+	AssertInt(0xE5, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 1));
+	AssertInt(0x8C, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x49));
+	AssertInt(0x8E, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x49));
+	AssertInt(0x91, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x49));
+
+	//The theme's colours are entries 1 to 63 (the panel's is the fifth, a tool tip's border the last), then six colours
+	//for each pair's edges: the first is the nearest the panel to text on it ($40), and the last but one the fifth
+	//between the editor and the accent ($FE).
+	AssertInt(0x2B, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 5));
+	AssertInt(0x2D, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 5));
+	AssertInt(0x30, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 5));
+	AssertInt(0x43, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 63));
+	AssertInt(0x45, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 0x40));
+	AssertInt(0x47, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0x40));
+	AssertInt(0x4A, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0x40));
+	AssertInt(0x2E, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_RED + 0xFE));
+	AssertInt(0x5C, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_GREEN + 0xFE));
+	AssertInt(0xB5, sConsole.pcVideo->Read(TEST_HCP65_VIDEO_BLUE + 0xFE));
 	AssertFalse(sConsole.cHCP65.IsContention());
 	szScreen.Kill();
 	sConsole.cKeyboard.Kill();
