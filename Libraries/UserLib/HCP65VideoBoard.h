@@ -83,5 +83,31 @@
 #define VIDEO_WAIT_VBLANK				0
 
 
+//Direct colour.  The board has no mode for it: palettes VIDEO_DIRECT_FIRST_PALETTE to 127 are loaded with a ramp, 32
+//reds by 32 greens by 28 blues (28,672 colours), so that a pixel's palette number and index together are its colour.
+//As a 16 bit word, the palette number its high byte and the index its low, a direct pixel is red in bits 0 to 4, green
+//in bits 5 to 9 and blue + 4 in bits 10 to 14 (VIDEO_DIRECT_PIXEL).  Palettes 0 to 15 stay palettes, so a word under
+//$1000 is a palette's pixel, and 0 is palette 0's entry 0.  A ramp entry's red, green or blue is its level spread over
+//0 to 255 (VIDEO_DIRECT_LEVEL): the first is 0 and the last 255.
+#define VIDEO_DIRECT_FIRST_PALETTE		16
+#define VIDEO_DIRECT_NUM_PALETTES		(VIDEO_BOARD_NUM_PALETTES - VIDEO_DIRECT_FIRST_PALETTE)
+#define VIDEO_DIRECT_REDS				32
+#define VIDEO_DIRECT_GREENS				32
+#define VIDEO_DIRECT_BLUES				28
+#define VIDEO_DIRECT_COLOURS			(VIDEO_DIRECT_NUM_PALETTES * 256)		//28,672.
+#define VIDEO_DIRECT_BLUE_FIRST			4		//Blue + this is the pixel's bits 10 to 14.
+
+//A direct pixel from its levels: red and green 0 to 31, blue 0 to 27.
+#define VIDEO_DIRECT_PIXEL(red, green, blue)	((uint16)((((blue) + VIDEO_DIRECT_BLUE_FIRST) << 10) | ((green) << 5) | (red)))
+//And from a colour's red, green and blue of 0 to 255, each the nearest level below.
+#define VIDEO_DIRECT_RGB(red, green, blue)		VIDEO_DIRECT_PIXEL((red) >> 3, (green) >> 3, ((blue) * VIDEO_DIRECT_BLUES) >> 8)
+//A direct pixel's levels.
+#define VIDEO_DIRECT_RED(pixel)			((pixel) & 0x1F)
+#define VIDEO_DIRECT_GREEN(pixel)		(((pixel) >> 5) & 0x1F)
+#define VIDEO_DIRECT_BLUE(pixel)		((((pixel) >> 10) & 0x1F) - VIDEO_DIRECT_BLUE_FIRST)
+//What a level of so many shows as, 0 to 255.
+#define VIDEO_DIRECT_LEVEL(level, levels)	((uint8)((((level) * 255) + (((levels) - 1) / 2)) / ((levels) - 1)))
+
+
 #endif // __HCP65_VIDEO_BOARD_H__
 
