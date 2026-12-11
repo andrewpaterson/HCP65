@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; Part I (the font's load) is built, 627M cycles to 382M
-Waiting on the user: the go-ahead to build; whether to look at the object system's cost of a stack pointer (Part I, what is left); Q1 (the window palette's colours) when Part A reaches it
+Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -368,6 +368,16 @@ sub image, PutGlyph's parameter), four a cel (19.6M: the cel's own Ptr, the arra
 Init's parameters).  Their cost is the object system's (CObjects::FromRemoved and CDistCalculator, for each Ptr
 that leaves the stack), not the readers': not touched, and put to the user.
 Not run: the 65 suites, TestWindowLib, 32-bit and ASan builds, the IDE's checks, the website's build.
+
+Won't do (the user, 2026-12-11, after both were looked at; no code changed for either):
+  - The object system's cost of a stack pointer.  The 78.9M is three costs: one tear-down when the reader returns
+    (the cels' array and its 587 cels freed, about 27M), about 5,000 cycles of bookkeeping a pointer (about 35M),
+    and a recalculation a glyph (591, 14.1M) because an object not yet attached to the root is known held only
+    through an older object, and a cel is held by a glyph made after it (seen on the PC with a print in a scratch
+    copy; not traced on the W65C816).  Changing it changes when an object is freed, for under 4% of the load.
+  - Arrays keeping memory when they shrink (the general form of I1).  After Part I the load has 2,553 reallocations,
+    13.5M cycles, 3.5%, three of them shrinks; it would change every array's memory.  Another array found thrashing
+    on a chunk's boundary is given a starting chunk, as I1.
 
 
 Order
