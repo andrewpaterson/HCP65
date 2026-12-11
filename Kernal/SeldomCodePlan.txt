@@ -108,8 +108,10 @@ D4 The boot loader builds the same units and links only the read path.  (Its Deb
 Part E: every card a volume
 ---------------------------
 
-E1 Each card that mounts, in every socket of every SD Card Board, is a volume: a CKernalSDCard and a CFatVolume each,
-   in the main memory heap.  The system card is the one the boot loader booted from, as now.
+E1 Each card that mounts, in every socket of every SD Card Board, is a volume: a CKernalSDCard and a CFatVolume each.
+   A volume's caches are the FAT code's plain mallocs, so each card adds its sector cache (three or more 512 byte
+   sectors) to the kernal's heap in MPU RAM bank 6; the boot test's heap peak check covers it, and the peak goes in
+   the pages.  The system card is the one the boot loader booted from, as now.
 E2 Paths: the system card is \ (/ in the shell and Libc65); the card in socket n of the first SD Card Board is \SDn,
    of a later board b \SDb.n.  The kernal reads a path's first part; a directory named SDn in the system card's root
    is hidden by the card.  The system card's own socket has no SDn name.  Libc65 and programs see plain paths.
