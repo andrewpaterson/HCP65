@@ -115,7 +115,9 @@ in [`WinHCP65Lib/WinHCP65Font.h`].
 ## Input
 
 [`CWinHCP65Input`] opens the PS2 Board's port 1 for the keyboard and port 2 for the mouse
-([`PS2MouseStart`]) and reads both without waiting.  [`CWinHCP65Keys::Byte`] turns the keyboard's scan code set 2
+([`PS2MouseStart`]) and reads both without waiting.  The kernal's console has port 1 when its keyboard is the PS2
+Board's, and lends it with the screen: the factory opens the keyboard again when it has taken the screen
+([`CWinHCP65Input::OpenKeyboard`]) and closes it before it gives the screen back.  [`CWinHCP65Keys::Byte`] turns the keyboard's scan code set 2
 into the make code, flags and virtual key of a Windows raw input record: E0 and F0 prefixes, the shifts a keyboard
 fakes around some keys (dropped) and Pause's eight bytes.  The records go to InputLib's devices as WinInputLib's
 description of the standard keyboard and mouse reads them, so WindowLib's keys and chords are the ones it has on
@@ -142,6 +144,8 @@ tells the window on top.  A window waiting for events polls the ports every time
   every pixel of it and no more, with the window around it; the pointer is drawn over the frame; and when the
   program changes the frame and shows it, the screen has the new one, where the pointer was too.
   `TEST_HCP65_WINDOW_VIEW_FRAME` names a file for the frame.
+- The kernal test's lending scene: the program writes to the console first, so the console has the keyboard and
+  the program can't open it; with the screen the keyboard is the program's, and after it the console's again.
 - `TestWinHCP65`'s theme test writes the Jewel dark theme and reads it back: every cel's size, offsets, alignment
   and pixels (each the made one's colour's entry and opacity), the sets' sizes and colours, and a file cut short or
   not a theme's refused.
@@ -199,8 +203,6 @@ gone); one of the theme's images, the eye, is 351M.
 
 ## Not done
 
-- With the kernal's console on the PS2 keyboard, port 1 is the console's and the keys can't be read; they can when
-  the console is the UART's (DRGViewPlan's questions).
 - A window can't be dragged, and only the first can be full screen.
 - A second window (a dialog, a menu) hasn't been shown on the machine.
 - A picture in direct colour drawn on a canvas (a canvas is the window palette's entries only: a

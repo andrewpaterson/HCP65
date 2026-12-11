@@ -853,7 +853,13 @@ void TestWinHCP65Font(void)
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65(void)
 {
+	CFileUtil	cFileUtil;
+
 	BeginTests();
+
+	//The theme's and the font's files are written in the run's folder.
+	cFileUtil.TouchDir("Output");
+	cFileUtil.TouchDir(TEST_HCP65_OUTPUT);
 
 	TestWinHCP65Colours();
 	TestWinHCP65Keys();

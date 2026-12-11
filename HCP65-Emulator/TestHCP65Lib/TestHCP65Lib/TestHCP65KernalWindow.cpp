@@ -35,6 +35,7 @@
 #define TEST_WINDOW_VIEW_WIDTH		128			//its view's size
 #define TEST_WINDOW_VIEW_HEIGHT		96
 #define TEST_WINDOW_VIEW_CHANGE_X	200			//and the line past which it changes the frame.
+#define TEST_WINDOW_LEND			0x4C45		//WindowTest.cpp's WINDOW_TEST_LEND.
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
@@ -156,9 +157,11 @@ static bool TestKernalPutWindowFiles(bool bText)
 // another colour as the entry nearest it, the pointer in the middle.  The test
 // moves the mouse; the pointer follows, what it covered is drawn again,
 // and the program, which waits for the pointer to pass its line, exits.
+// uiArgument is the program's: TEST_WINDOW_LEND for the console lending
+// the keyboard with the screen, which the program's exit code tells.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalWindowBoxes(STestKernal* psKernal)
+static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
 {
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
@@ -187,7 +190,7 @@ static void TestKernalWindowBoxes(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
-	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, 0, &uiStatus);
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, uiArgument, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
@@ -892,7 +895,8 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 		TestKernalWindowText(psKernal, szProfile);
 		return;
 	}
-	TestKernalWindowBoxes(psKernal);
+	TestKernalWindowBoxes(psKernal, 0);
+	TestKernalWindowBoxes(psKernal, TEST_WINDOW_LEND);
 	TestKernalWindowView(psKernal);
 	TestKernalWindowText(psKernal, NULL);
 }

@@ -61,7 +61,7 @@ void CWinHCP65WindowFactory::Class(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The screen goes back to the console.
+// The screen goes back to the console, and the keyboard before it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::Free(void)
@@ -69,6 +69,10 @@ void CWinHCP65WindowFactory::Free(void)
 	mszClipboardText.Kill();
 	mpScratch = NULL;
 	mcColours.Kill();
+	if (mpcInput && mcScreen.IsStarted())
+	{
+		mpcInput->CloseKeyboard();
+	}
 	mcScreen.Kill();
 	muiNumWindows = 0;
 	mpcInput = NULL;
@@ -79,12 +83,19 @@ void CWinHCP65WindowFactory::Free(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The input the pointer's movement is taken from, and that is read as
-// the windows execute.  It must outlive the factory's windows.
+// the windows execute.  It must outlive the factory.  Its keyboard is
+// opened when the factory has the screen, if it couldn't be before (the
+// kernal's console lends it with the screen), and closed when the
+// factory gives the screen back.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::SetInput(CWinHCP65Input* pcInput)
 {
 	mpcInput = pcInput;
+	if (mpcInput && mcScreen.IsStarted())
+	{
+		mpcInput->OpenKeyboard();
+	}
 }
 
 
@@ -164,6 +175,10 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 		return gcLogger.Error2(__METHOD__, " The kernal didn't give the screen: another program has it, there is no Video Board, or there isn't the memory.", NULL);
 	}
 	msPointer.Init(mcScreen.GetWidth() / 2, mcScreen.GetHeight() / 2);
+	if (mpcInput)
+	{
+		mpcInput->OpenKeyboard();
+	}
 	return true;
 }
 

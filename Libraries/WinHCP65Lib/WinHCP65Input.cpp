@@ -14,7 +14,10 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Opens the two ports and starts the mouse.
+// Opens the two ports and starts the mouse.  The keyboard's can't be
+// opened while the kernal's console has it: the console lends it with the
+// screen, so the factory opens it again when it has taken the screen
+// (OpenKeyboard).
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Input::Init(void)
@@ -29,15 +32,10 @@ void CWinHCP65Input::Init(void)
 	miMoveX = 0;
 	miMoveY = 0;
 
+	OpenKeyboard();
 #if defined(__W65C816__)
 	uint16	uiHandle;
-	uint32	uiResult;
 
-	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &muiKeyboard) == KERNAL_DEVICE_SUCCESS)
-	{
-		KernalDeviceControl(muiKeyboard, PS2_BOARD_FLUSH, 0, &uiResult);
-		mbKeyboardOpen = true;
-	}
 	memset(&msMouse, 0, sizeof(SPS2Mouse));
 	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiHandle) == KERNAL_DEVICE_SUCCESS)
 	{
@@ -60,19 +58,54 @@ void CWinHCP65Input::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Input::Kill(void)
 {
+	CloseKeyboard();
 #if defined(__W65C816__)
-	if (mbKeyboardOpen)
-	{
-		KernalDeviceClose(muiKeyboard);
-	}
 	if (mbMouseOpen)
 	{
 		KernalDeviceClose(msMouse.uiHandle);
 	}
 #endif
-	mbKeyboardOpen = false;
 	mbMouseOpen = false;
 	masEvents.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Opens the keyboard's port, if it isn't open.  False if it can't be: the
+// console has it (until this program has the screen), or there is no PS2
+// Board.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Input::OpenKeyboard(void)
+{
+#if defined(__W65C816__)
+	uint32	uiResult;
+
+	if (!mbKeyboardOpen && (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &muiKeyboard) == KERNAL_DEVICE_SUCCESS))
+	{
+		KernalDeviceControl(muiKeyboard, PS2_BOARD_FLUSH, 0, &uiResult);
+		mbKeyboardOpen = true;
+	}
+#endif
+	return mbKeyboardOpen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Closes the keyboard's port, for the console to take again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Input::CloseKeyboard(void)
+{
+#if defined(__W65C816__)
+	if (mbKeyboardOpen)
+	{
+		KernalDeviceClose(muiKeyboard);
+	}
+#endif
+	mbKeyboardOpen = false;
 }
 
 

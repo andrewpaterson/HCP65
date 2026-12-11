@@ -99,12 +99,22 @@ void CKernalConsole::Finish(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A process has the picture (the text isn't drawn) or has given it back:
-// the text starts again in its mode, blank.
+// the text starts again in its mode, blank.  The keyboard is lent with
+// the picture: the console closes the PS2 Board's port, for the process
+// to open and read the keys' codes, and takes it again (Take) the next
+// time something is read from the console, if no process has it then.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalConsole::SetGraphics(bool bGraphics)
 {
 	mbGraphics = bGraphics;
+	if (bGraphics && mbKeyboard)
+	{
+		mpcInput->Close(PS2_BOARD_PORT_1, KERNAL_CONSOLE_OWNER);
+		mpcInput = NULL;
+		mbKeyboard = false;
+		muiTyped = 0;
+	}
 	if (!bGraphics && mbVideo)
 	{
 		VideoMode(muiVideoMode);
@@ -238,9 +248,10 @@ void CKernalConsole::Take(void)
 		TakeCopy();
 		return;
 	}
-	if (mbGraphics && !mpcOutput)
+	if (mbGraphics)
 	{
-		//A process has the picture: the output is taken once it is given back.
+		//A process has the picture: the output is taken once it is given back.  The keyboard was lent with the
+		//picture (SetGraphics); a process that reads the console instead gets it back here, if none has opened it.
 		if (!mpcInput)
 		{
 			TakeKeyboard();

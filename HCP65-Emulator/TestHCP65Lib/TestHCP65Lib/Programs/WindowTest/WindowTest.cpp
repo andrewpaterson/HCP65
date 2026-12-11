@@ -11,8 +11,13 @@
 //With the argument WINDOW_TEST_VIEW the window has a view (WinHCP65View.h) of a frame the program fills with one
 //entry of the window palette, WINDOW_TEST_FRAME_FIRST; when the pointer is moved to the right of
 //WINDOW_TEST_CHANGE_X the program fills the frame with WINDOW_TEST_FRAME_SECOND and shows it.
+//
+//With the argument WINDOW_TEST_LEND the program writes to the console first, which takes the keyboard, so the
+//program can't open it; the window is the boxes', and the keyboard must be the program's while it has the screen
+//(the console lends it) and the console's again after.
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -35,6 +40,7 @@
 #include "WindowLib/WindowInputSource.h"
 #include "InputLib/Input.h"
 #include "HCP65User.h"
+#include "HCP65PS2Board.h"
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
 #include "WinHCP65Lib/WinHCP65Font.h"
 #include "WinHCP65Lib/WinHCP65Input.h"
@@ -52,6 +58,10 @@
 #define WINDOW_TEST_NOT_TYPED		9
 #define WINDOW_TEST_NO_THEME		10
 #define WINDOW_TEST_NO_VIEW			11
+#define WINDOW_TEST_NOT_HELD		13			//The console hadn't the keyboard,
+#define WINDOW_TEST_NOT_LENT		14			//didn't lend it,
+#define WINDOW_TEST_NOT_BACK		15			//or didn't take it back.
+#define WINDOW_TEST_LEND			0x4C45		//TestHCP65KernalWindow's argument for the console's keyboard.
 #define WINDOW_TEST_NOT_CHANGED		12
 #define WINDOW_TEST_VIEW			0x5657		//TestHCP65KernalWindow's argument for the view.
 #define WINDOW_TEST_VIEW_WIDTH		128
@@ -229,6 +239,7 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	Ptr<CWindowTestDraw>		pDraw;
 	Ptr<CWindow>				pWindow;
 	bool						bShown;
+	bool						bKeyboard;
 	int64						iTotal;
 
 	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
@@ -241,6 +252,7 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	ORoot()->Add(pWindow);
 	bShown = pWindow->Show();
 	iTotal = pTick->GetTotal();
+	bKeyboard = pcInput->HasKeyboard();
 
 	ORoot()->Remove(pWindow);
 	pWindow = NULL;
@@ -251,6 +263,10 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	if (!bShown)
 	{
 		return WINDOW_TEST_NOT_SHOWN;
+	}
+	if (!bKeyboard)
+	{
+		return WINDOW_TEST_NOT_LENT;
 	}
 	return (iTotal > 0) ? 0 : WINDOW_TEST_NO_CLOCK;
 }
@@ -431,8 +447,15 @@ int main(void)
 {
 	CWinHCP65Input	cInput;
 	int				iResult;
+	bool			bLend;
+	uint16			uiHandle;
 
 	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
+	bLend = KernalGetArgument() == WINDOW_TEST_LEND;
+	if (bLend)
+	{
+		puts("wintest");
+	}
 	cInput.Init();
 
 	TypesInit();
@@ -446,7 +469,11 @@ int main(void)
 	{
 		iResult = WINDOW_TEST_NO_MOUSE;
 	}
-	else if (!cInput.HasKeyboard())
+	else if (bLend && cInput.HasKeyboard())
+	{
+		iResult = WINDOW_TEST_NOT_HELD;
+	}
+	else if (!bLend && !cInput.HasKeyboard())
 	{
 		iResult = WINDOW_TEST_NO_KEYBOARD;
 	}
@@ -463,6 +490,15 @@ int main(void)
 		else
 		{
 			iResult = WindowTestRun(&cInput);
+			if (bLend && (iResult == 0))
+			{
+				//The screen is the console's again, and the keyboard with it once the console is used.
+				puts("wintest");
+				if (cInput.HasKeyboard() || (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &uiHandle) != KERNAL_DEVICE_IN_USE))
+				{
+					iResult = WINDOW_TEST_NOT_BACK;
+				}
+			}
 		}
 	}
 

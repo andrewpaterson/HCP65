@@ -82,6 +82,8 @@ public:
 	bool	Poll(void);
 	bool	TakeMovement(int32* piX, int32* piY);
 	bool	HasKeyboard(void) const;
+	bool	OpenKeyboard(void);
+	void	CloseKeyboard(void);
 	bool	HasMouse(void) const;
 
 	void	KeyboardByte(uint8 uiByte);

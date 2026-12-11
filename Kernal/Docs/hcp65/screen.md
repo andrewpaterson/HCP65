@@ -15,7 +15,10 @@ The screen shows the [console](console.md)'s text until a program sets a mode.
 - The program's [palettes](#palettes) and [direct colour](#direct-colour) go back with it.
 
 While a program has the picture, what is written to the console isn't shown.  The keyboard still
-works.  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
+works, and is lent with the picture: the console closes the PS2 Board's port 1 when a program takes the
+picture, so that program can open it and read the keys' codes (a key let go, held keys), and the console
+takes it again the next time something is read from it, if no program has it open then
+([`CKernalConsole::SetGraphics`]).  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
 that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
 ## Drawing
