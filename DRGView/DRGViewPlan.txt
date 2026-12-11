@@ -1,6 +1,6 @@
-Status: in progress 2026-12-11 — Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; Part I (the font's load) is built, 627M cycles to 382M
-Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
+Status: in progress 2026-12-11 — Part C (the fixes, and TestWindowLib65), Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: the user's go-ahead for a part; Part A (the screen) depends on nothing else
+Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it; Part C's questions (at its end)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -137,13 +137,40 @@ B1  Find how far the PS/2 Board's driver and the emulator have a mouse (the head
 Part C: fixes the compile found
 -------------------------------
 
-C1  Libc65: getenv (no environment: NULL), fmin, fmax, fminf, fmaxf, sscanf; TestLibc65 tests.
-C2  CWinRefCanvas::DrawPixel's int32 against CNativeCanvas's int.
-C3  The two listeners the compiler rejects: find whether the compiler or the code is wrong, and fix that one.  A
-    compiler change is put to the user first, with its size.
-C4  The ambiguous AssertInt.
-C5  TestWindowLib65, a Lib65 suite as TestSupportLib65 is, running what of TestWindowLib finishes in the suite's
-    limits; TestMenu and the file chooser's tests are the ones the viewer needs proved.
+Built 2026-12-10 and 11.
+
+C1  Libc65: getenv (no environment: NULL), fmin, fmax and their f and l forms, sscanf and vsscanf; TestLibc65 tests.
+    Built.
+C2  CWinRefCanvas::DrawPixel's int32 against CNativeCanvas's int.  Built: the native canvases' DrawPixel takes int.
+C3  The two listeners the compiler rejected.  Nothing to do: both compile for the W65C816 since the compiler change
+    the user asked for (CommonLibraries 31ac07479).
+C4  The ambiguous AssertInt.  Built: TestComponentInputGamepad's -32768 is written -32767 - 1.
+C5  TestWindowLib65, a Lib65 suite as TestSupportLib65 is.  Built: HCP65/Tests/TestWindowLib65; TestWindowLib's main
+    calls its tests itself, in a loop of passes, with the tests a processor can't run guarded.  65C64: 58 programs,
+    10,283 asserts; W65C816: 51 programs, 8,363 asserts (Release x64, 2026-12-11).  What is left out and why is on
+    the 65 test suites' page (compiler/design/test-suites.md).  TestMenu and TestFileChooser, the ones the viewer
+    needs proved, pass on the W65C816 given longer than the suite's 4G instructions (35.7G and 15.9G cycles), so the
+    suite leaves them out there; both run on the 65C64.
+
+    Its first W65C816 run found 16 bit faults no other suite had, all fixed: InputLib's program device kept its
+    source id in an int where its format reads 32 bits (no test keyboard or mouse event reached a window); the sound
+    mixer's and voices' buffers were allocated by byte counts cast to size; CNativeCanvas::ReadPixels' and two more
+    row offsets wrapped at 64KB; TextAreaTiles' pixel positions and the clipboard history's 1MB limit were 16 bit;
+    the XM player's table of played rows (65,536) and the reader's sample headers (102,400) were sized as 0 and
+    36,864; Libc65's isnan, isinf and isfinite were the 65C64's only.
+
+    Questions for the user:
+    1  TestWindowLib's main: the test calls moved from RunWindowTests into main, in a loop of passes, so the Lib65
+       runner (which reads main) finds them.  Keep, or teach the runner to read RunWindowTests?
+    2  sscanf differs from glibc for "0x" with no digit and "1e" with no exponent: it takes the 0 or the 1 only, as
+       strtol and strtod do, where glibc also takes the x or e and fails the conversion.  Keep?
+    3  Four tests are left out on both processors as the simulators' environment (TestRefWindowScreen and
+       TestComponentInputDevices time things by the clock; TestComponentInputWinRaw and TestComponentInputGamepad
+       read WinInputLib's XML by a path outside the test's folder).  The reasons are read from the asserts that
+       failed, not proved.  TestComponentInputDevices fails only its last timing check: guard that check alone
+       inside the test and keep the rest on the 65s?
+    4  TestTree (W65C816) and TestWindowRedraw (both) were stopped at 40G instructions, not run to their ends: run
+       them to the end once, to know they pass?
 
 
 Part D: WindowLib on the machine
@@ -175,7 +202,8 @@ Part E: DRGShrink
 E1  SupportLib: a mesh reducer that keeps UVs and skin weights.  CMeshEdgeCollapse kept positions only when this was
     planned, and another session was fixing it on 2026-12-11 (the user's note; its plan is CommonLibraries'
     Libraries/SupportLib/EdgeCollapseAttributesPlan.txt): read what it became before building
-    anything, and build E1 on it, or drop E1 if it already keeps them.  The draft (decimate.py) is a half-edge quadric
+    anything, and build E1 on it, or drop E1 if it already keeps them (its steps 2 to 5, materials, skin, UVs and
+    corner normals, were committed by 2026-12-11).  The draft (decimate.py) is a half-edge quadric
     collapse: seam vertices collapse along their seam, boundary vertices and those with three copies are locked.
     Tests in TestSupportLib.
 E2  CommonLibraries/Tools/DRGShrink, beside PNGToSFT: reads a DRG, resamples its images to a size, reduces its meshes
@@ -215,7 +243,7 @@ G1  HCP65/DRGView, a program folder as Shell and ModPlay are: a window, a menu b
 G2  Open is WindowLib's file chooser on the card; a file can be named on the command line too.
 G3  The mouse or the arrow keys turn the model; a key pauses and resumes the walk.
 G4  Start-up shows what it is doing: reading, baking.  As measured it is near three minutes (40 s reading, about 50 s
-    baking, 69 s the font) before F3.
+    baking, 69 s the font) before F3; the font is about 15 s since Part I.
 G5  A kernal test that runs it on the emulator with the small Goober and checks a frame; its page; a card file.
 
 
