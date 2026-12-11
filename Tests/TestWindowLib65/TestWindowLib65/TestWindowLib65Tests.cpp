@@ -25,10 +25,10 @@ void TestWindowLib65Tests(void)
 
 	sProject.szTestProject = "TestWindowLib";
 	sProject.aszLibraries = gaszTestWindowLib65Libraries;
-	sProject.uiMinPrograms = 58;
-	sProject.iMinTestsRun = 10283;
-	sProject.uiMinProgramsW65C816 = 51;
-	sProject.iMinTestsRunW65C816 = 8363;
+	sProject.uiMinPrograms = 59;
+	sProject.iMinTestsRun = 10571;
+	sProject.uiMinProgramsW65C816 = 52;
+	sProject.iMinTestsRunW65C816 = 8651;
 	TestProject65RunTests(&sProject);
 
 	TestStatistics();
