@@ -108,7 +108,8 @@ static void TestLibc65AssertTime(STestLibc65Time* psExpected, STestLibc65Run* ps
 
 //////////////////////////////////////////////////////////////////////////
 //
-// gmtime and localtime (UTC on the 65C64) of each time, and mktime back again.
+// gmtime and localtime (UTC on the 65C64) of each time, and mktime back again: time_t is 64 bits, so from year 1
+// to 9999.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65TimeGmtime(void)
@@ -124,8 +125,15 @@ void TestLibc65TimeGmtime(void)
 		951868800,		//2000-03-01
 		978307199,		//2000-12-31 23:59:59, day 365 of a leap year
 		1700000000,
-		2147483647,		//2038-01-19 03:14:07
+		2147483647,		//2038-01-19 03:14:07, the last second of a 32 bit time_t
 		-2147483647 - 1,	//1901-12-13 20:45:52
+		2147483648LL,		//2038-01-19 03:14:08
+		-2147483649LL,
+		4102444799LL,		//2099-12-31 23:59:59
+		4107456000LL,		//2100-02-28: 2100 isn't a leap year
+		4107542400LL,		//2100-03-01
+		253402300799LL,		//9999-12-31 23:59:59
+		-62135596800LL,		//0001-01-01 00:00:00
 	};
 	STestLibc65Run		sRun;
 	STestLibc65Time		sExpected;
@@ -134,16 +142,16 @@ void TestLibc65TimeGmtime(void)
 	size				i;
 
 	uiTimes = sizeof(aiTimes) / sizeof(int64);
-	szSource.Init("#include <time.h>\nlong gaTimes[] = {");
+	szSource.Init("#include <time.h>\ntime_t gaTimes[] = {");
 	for (i = 0; i < uiTimes; i++)
 	{
 		if (aiTimes[i] == -2147483647 - 1)
 		{
-			szSource.Append(" -2147483647L - 1,");
+			szSource.Append(" -2147483647LL - 1,");
 		}
 		else
 		{
-			szSource.Append(' ')->Append(aiTimes[i])->Append("L,");
+			szSource.Append(' ')->Append(aiTimes[i])->Append("LL,");
 		}
 	}
 	szSource.Append(" };\n");
@@ -172,7 +180,9 @@ void TestLibc65TimeGmtime(void)
 		"		s = *gmtime(&gaTimes[i]);\n"
 		"		Write(&p, &s);\n"
 		"		Write(&p, localtime(&gaTimes[i]));\n"
-		"		*p++ = (long)mktime(&s);\n"
+		"		time_t t = mktime(&s);\n"
+		"		*p++ = (long)t;\n"
+		"		*p++ = (long)(t >> 32);\n"
 		"	}\n"
 		"	return 0;\n"
 		"}\n");
@@ -183,9 +193,10 @@ void TestLibc65TimeGmtime(void)
 	for (i = 0; i < uiTimes; i++)
 	{
 		TestLibc65ExpectedTime(&sExpected, aiTimes[i]);
-		TestLibc65AssertTime(&sExpected, &sRun, 19 * i);
-		TestLibc65AssertTime(&sExpected, &sRun, 19 * i + 9);
-		AssertInt((int32)aiTimes[i], TestLibc65Result(&sRun, 19 * i + 18));
+		TestLibc65AssertTime(&sExpected, &sRun, 20 * i);
+		TestLibc65AssertTime(&sExpected, &sRun, 20 * i + 9);
+		AssertInt((int32)aiTimes[i], TestLibc65Result(&sRun, 20 * i + 18));
+		AssertInt((int32)(aiTimes[i] >> 32), TestLibc65Result(&sRun, 20 * i + 19));
 	}
 
 	TestLibc65End(&sRun);
@@ -274,6 +285,64 @@ void TestLibc65TimeMktimeNormalise(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// gmtime gives NULL for a time more than 11,000,000 days from 1970 (its
+// year wouldn't fit the W65C816's 16 bit int), and mktime gives -1 for one.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65TimeOutOfRange(void)
+{
+	static const char*	aszUnits[] = { "time.cpp", NULL };
+	STestLibc65Run		sRun;
+	STestLibc65Time		sExpected;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <time.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	struct tm s;\n"
+		"	time_t t;\n"
+		"	t = 11000000LL * 86400 + 86399;\n"
+		"	*p++ = gmtime(&t) != NULL;\n"
+		"	*p++ = gmtime(&t)->tm_year;\n"
+		"	t++;\n"
+		"	*p++ = gmtime(&t) == NULL;\n"
+		"	t = -11000000LL * 86400;\n"
+		"	*p++ = gmtime(&t) != NULL;\n"
+		"	*p++ = gmtime(&t)->tm_year;\n"
+		"	t--;\n"
+		"	*p++ = gmtime(&t) == NULL;\n"
+		"	s.tm_year = 30500;\n"
+		"	s.tm_mon = 0;\n"
+		"	s.tm_mday = 1;\n"
+		"	s.tm_hour = 0;\n"
+		"	s.tm_min = 0;\n"
+		"	s.tm_sec = 0;\n"
+		"	s.tm_isdst = 0;\n"
+		"	t = mktime(&s);\n"
+		"	*p++ = (long)t;\n"
+		"	*p++ = (long)(t >> 32);\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	AssertInt(1, TestLibc65Result(&sRun, 0));
+	TestLibc65ExpectedTime(&sExpected, 11000000LL * 86400);
+	AssertInt(sExpected.iYear, TestLibc65Result(&sRun, 1));
+	AssertInt(1, TestLibc65Result(&sRun, 2));
+	AssertInt(1, TestLibc65Result(&sRun, 3));
+	TestLibc65ExpectedTime(&sExpected, -11000000LL * 86400);
+	AssertInt(sExpected.iYear, TestLibc65Result(&sRun, 4));
+	AssertInt(1, TestLibc65Result(&sRun, 5));
+	AssertInt(-1, TestLibc65Result(&sRun, 6));
+	AssertInt(-1, TestLibc65Result(&sRun, 7));
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Time(void)
@@ -282,6 +351,7 @@ void TestLibc65Time(void)
 
 	TestLibc65TimeGmtime();
 	TestLibc65TimeMktimeNormalise();
+	TestLibc65TimeOutOfRange();
 
 	TestStatistics();
 }

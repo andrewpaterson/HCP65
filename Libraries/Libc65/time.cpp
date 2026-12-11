@@ -57,21 +57,33 @@ static int DaysBeforeMonth(int iYear, int iMonth)
 }
 
 
+//The days either side of 1970 gmtime gives a date for: about 30,000 years, so the year fits an int (16 bits on the
+//W65C816).  Outside them it gives NULL, as the C standard allows.
+#define TIME_MAX_DAYS		11000000L
+
+
 struct tm* gmtime(const time_t* ptTime) noexcept
 {
+	time_t	tDays;
 	long	lDays;
 	long	lSeconds;
 	int		iYear;
 	int		iMonth;
 	int		iYearDay;
 
-	lDays = *ptTime / 86400;
-	lSeconds = *ptTime % 86400;
+	//One 64 bit divide; the rest is in 32 bits and less.
+	tDays = *ptTime / 86400;
+	lSeconds = (long)(*ptTime - tDays * 86400);
 	if (lSeconds < 0)
 	{
 		lSeconds += 86400;
-		lDays--;
+		tDays--;
 	}
+	if ((tDays > TIME_MAX_DAYS) || (tDays < -TIME_MAX_DAYS))
+	{
+		return NULL;
+	}
+	lDays = (long)tDays;
 	gsTime.tm_sec = (int)(lSeconds % 60);
 	gsTime.tm_min = (int)((lSeconds / 60) % 60);
 	gsTime.tm_hour = (int)(lSeconds / 3600);
@@ -116,10 +128,11 @@ struct tm* localtime(const time_t* ptTime) noexcept
 //normalised and has tm_wday and tm_yday.
 time_t mktime(struct tm* psTime) noexcept
 {
-	long	lDays;
-	int		iYear;
-	int		iMonths;
-	time_t	tTime;
+	long		lDays;
+	int			iYear;
+	int			iMonths;
+	time_t		tTime;
+	struct tm*	psNormal;
 
 	iYear = psTime->tm_year + 1900 + psTime->tm_mon / 12;
 	iMonths = psTime->tm_mon % 12;
@@ -130,8 +143,13 @@ time_t mktime(struct tm* psTime) noexcept
 	}
 
 	lDays = DaysBeforeYear(iYear) + DaysBeforeMonth(iYear, iMonths) + psTime->tm_mday - 1;
-	tTime = ((lDays * 24 + psTime->tm_hour) * 60 + psTime->tm_min) * 60 + psTime->tm_sec;
-	*psTime = *gmtime(&tTime);
+	tTime = (((time_t)lDays * 24 + psTime->tm_hour) * 60 + psTime->tm_min) * 60 + psTime->tm_sec;
+	psNormal = gmtime(&tTime);
+	if (psNormal == NULL)
+	{
+		return (time_t)-1;
+	}
+	*psTime = *psNormal;
 	return tTime;
 }
 

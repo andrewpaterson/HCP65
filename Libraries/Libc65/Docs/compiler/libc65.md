@@ -175,7 +175,7 @@ the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCal
 ## Input and output
 
 <!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
-TestLibc65TimeMktimeNormalise TestLibc65StdioSscanf -->
+TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf -->
 
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
@@ -231,11 +231,14 @@ the order they were registered or made, then the destructors of globals made in 
 is `_Exit(EXIT_FAILURE)`.
 
 There is no clock yet: [`time`] is 0 (and stores 0 when given a place) and [`clock`] is -1.
-[`gmtime`], [`localtime`] (UTC) and [`mktime`] work in integers only.  A [`time_t`] is a `long`, 32
-bits: [`gmtime`] and [`localtime`] give the same fields for every one, from 1901-12-13 20:45:52 to
-2038-01-19 03:14:07, and [`mktime`] gives the time back (`#!case TestLibc65TimeGmtime`).
-[`mktime`] brings fields outside their ranges into them and sets `tm_wday` and `tm_yday`
-(`#!case TestLibc65TimeMktimeNormalise`).
+[`gmtime`], [`localtime`] (UTC) and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,
+64 bits, so dates go on past 2038 (`Kernal/ClockPlan.txt` Q2): [`gmtime`] and [`localtime`] give the
+same fields for every time from year 1 to 9999, 2100 not a leap year, and [`mktime`] gives the time
+back (`#!case TestLibc65TimeGmtime`).  [`gmtime`] makes one 64 bit divide, by the seconds in a day,
+and works in 32 bits from there.  It gives NULL for a time more than 11,000,000 days (about 30,000
+years) either side of 1970, whose year wouldn't fit the W65C816's 16 bit `int`, and [`mktime`] gives
+-1 for one (`#!case TestLibc65TimeOutOfRange`).  [`mktime`] brings fields outside their ranges into
+them and sets `tm_wday` and `tm_yday` (`#!case TestLibc65TimeMktimeNormalise`).
 
 ## Floating point
 

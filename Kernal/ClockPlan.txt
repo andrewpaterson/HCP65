@@ -1,6 +1,6 @@
-Status: not started 2026-12-11 — planned from the boards' schematics and the BQ4802 datasheet; Q1-Q4 answered; nothing built
-Next: the user's go-ahead; D3 (64 bit time_t) first, then Part B and F side by side
-Waiting on the user: the go-ahead to build
+Status: in progress 2026-12-11 — Q1-Q4 answered; D3 (64 bit time_t) built; Part F (the emulated clock) being built
+Next: Part F's tests, then Part B (the kernal's clock), then C, D, E, G and H
+Waiting on the user: nothing yet (questions found while building are under "Questions found while building")
 
 The real time clock in the kernal - plan
 ========================================
@@ -82,6 +82,14 @@ D2 localtime: gmtime plus the zone from C3, read once per program.  mktime, gmti
 D3 time_t becomes 64 bit (long long; Q2), as the PC's is: time.h's typedef, then time.cpp's gmtime and mktime and
    BaseLib's FatTime.cpp checked for 32 bit sums, and TestLibc65's time tests given dates past 2038.  Every 65
    program is rebuilt with it.  Before B3, which makes time_t values.
+   Built 2026-12-11.  gmtime makes one 64 bit divide (by the seconds in a day) and works in 32 bits from there; it
+   gives NULL more than 11,000,000 days (about 30,000 years) from 1970, where the year wouldn't fit the W65C816's
+   16 bit int, and mktime gives -1 (TestLibc65TimeOutOfRange; TestLibc65TimeGmtime now runs from year 1 to 9999).
+   BaseLib's FatTime.cpp has one encoder, FatEncodeDateTime, which clamps to FAT's 1980 to 2107 (a machine with no
+   clock had 1970 wrap round to a nonsense date) and takes a NULL localtime as 1980; TestFatEncodeDateTime.
+   FatFormat.cpp wrote time() through a cast into the 4 byte volume ID, 8 bytes on the PC: now a plain assignment.
+   It costs the Release kernal 520 bytes, leaving about 1.6KB below $40000 (OS.SYS ends at $3F981; the Debug
+   kernal ends at $3EA39); OS2.SYS was already full.
 
 Part E: the Shell
 -----------------
@@ -145,6 +153,19 @@ Q4 The emulator's clock when a mainboard description doesn't say: the host's clo
    clock for time(): recommended not (nothing there needs one).  The user, 2026-12-11: (a), the host's clock in the
    app and a fixed time in TestHCP65Lib, each program telling the emulator which; the clock runs on emulated cycles
    in both (a debugger pause stops it); the Lib65 suites' simulator gets none.
+
+
+Questions found while building
+------------------------------
+
+(None for the user yet.)
+
+Notes from building:
+- 2026-12-11: one run of the whole TestHCP65Lib (8 jobs) had TestHCP65KernalPart3 die after group 11 (Full)
+  couldn't insert Output/TestHCP65KernalPart3/FullCard.img; the Full group alone passed (3241 tests).  Watched for
+  in later runs.
+- 2026-12-11: the main checkout's Release kernal overflows $40000 by about 1.7KB with other sessions' uncommitted
+  work in it; built from HEAD in a private copy it fits.  The kernal's tests for this plan run from a private copy.
 
 
 Hardware notes (mine to settle; no OS work waits on them)

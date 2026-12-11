@@ -7,7 +7,7 @@
 #define CLOCKS_PER_SEC	1000
 
 
-typedef long		time_t;
+typedef long long	time_t;		//64 bits, so dates go on past 2038 (Kernal/ClockPlan.txt Q2).
 typedef long		clock_t;
 
 
