@@ -198,6 +198,16 @@ D-3 The font's picture is an 8-bit PNG (the user, 2026-12-11; not TrueType on th
     with FontOpacityImageWriter when Part G needs it.
 D-4 The 3D view's component: the renderer's frame in a canvas, copied to the window (the two planes of A6).
 D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, the file chooser, the view's copy.
+D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount and GetDebugMicroseconds are 0 on
+    the 65s (Timer_65C64.cpp, compiled for both processors), so on the machine a changed window is never due a
+    frame (CWindow::IsFrameDue) and the caret, tool tips, key repeat and drags never move; TestWindowLib65 found it
+    (TestWindowRedraw can't end, and a loop that waits on the clock is dropped by the compiler as constant).  Under
+    the kernal they read its timer's ticks, 256 a second (3.90625 ms each; milliseconds are ticks * 1000 / 256, in
+    64 bits), which is enough for a frame rate and a caret.  A program with no kernal (the Lib65 suites' programs
+    on the simulator) keeps 0 unless the simulator is given a count to read.  Before D-1's window is shown.
+    Not here: the mainboard's real time clock (the Clock Device board, a BQ4802 with its battery) has no driver
+    that I found, and Libc65's time() is 0; a date and time of day is not needed by the viewer.  The instruction
+    counter (registers 12 to 15) counts work, not time.
 
 
 Part E: DRGShrink
