@@ -127,7 +127,19 @@ void CAsm65Linker::Init(void)
 	muiLateEnd = 0;
 	muiLateUsed = 0;
 	maszLateEntries.Init();
-	mbMarkingEarly = false;
+	meWalk = AW65_Used;
+	mbSeldom = false;
+	maszSeldomEntries.Init();
+	maszSeldomForbidden.Init();
+	maiWalkFrom.Init();
+	maiSeldomPlacement.Init();
+	masSeldomTrampolines.Init();
+	mcSeldom.Init("seldom trampolines");
+	muiSeldomObject = 0;
+	muiSeldomSize = 0;
+	mcSeldomOutput.Init();
+	masSeldomFixups.Init();
+	mcSeldomDebugInfo.Init();
 
 	mcOutput.Init();
 	mszMap.Init();
@@ -148,6 +160,15 @@ void CAsm65Linker::Kill(void)
 	mszMap.Kill();
 	mcOutput.Kill();
 
+	mcSeldomDebugInfo.Kill();
+	masSeldomFixups.Kill();
+	mcSeldomOutput.Kill();
+	mcSeldom.Kill();
+	masSeldomTrampolines.Kill();
+	maiSeldomPlacement.Kill();
+	maiWalkFrom.Kill();
+	maszSeldomForbidden.Kill();
+	maszSeldomEntries.Kill();
 	maszLateEntries.Kill();
 	maiForbiddenUsers.Kill();
 	mszForbiddenReason.Kill();
@@ -424,6 +445,11 @@ bool CAsm65Linker::Link(void)
 	{
 		MarkEarly();
 	}
+	if (mbSeldom && (mcErrors.NumErrors() == 0))
+	{
+		MarkSeldom();
+		CheckForbidden();
+	}
 	if (mcErrors.NumErrors() != 0)
 	{
 		return false;
@@ -436,8 +462,17 @@ bool CAsm65Linker::Link(void)
 			return false;
 		}
 	}
+	if (mbSeldom)
+	{
+		PlanSeldom();
+	}
 
 	Layout();
+	if (mbSeldom)
+	{
+		LayoutSeldom();
+		FillSeldomTrampolines();
+	}
 	DefineLinkerSymbols();
 	ResolveSymbols();
 	if (mcErrors.NumErrors() != 0)
@@ -446,8 +481,16 @@ bool CAsm65Linker::Link(void)
 	}
 
 	Relocate();
+	if (mbSeldom)
+	{
+		RelocateSeldom();
+	}
 	WriteMap();
-	BuildDebugInfo();
+	BuildDebugInfo(&mcDebugInfo, false);
+	if (mbSeldom)
+	{
+		BuildDebugInfo(&mcSeldomDebugInfo, true);
+	}
 	return mcErrors.NumErrors() == 0;
 }
 
@@ -485,6 +528,9 @@ void CAsm65Linker::Include(CAsm65Object* pcObject)
 		psLinkSection->bUsed = true;
 		psLinkSection->bEarly = false;
 		psLinkSection->bLate = false;
+		psLinkSection->bReached = false;
+		psLinkSection->bSeldom = false;
+		psLinkSection->bWalked = false;
 		psLinkSection->iUnit = -1;
 		psLinkSection->uiFirstRelocation = 0;
 		psLinkSection->uiNumRelocations = 0;
@@ -804,7 +850,7 @@ void CAsm65Linker::MarkUsed(void)
 		masSections.Get(i)->bUsed = false;
 	}
 	mcUsedReferences.ReInit();
-	mbMarkingEarly = false;
+	meWalk = AW65_Used;
 	Walk();
 }
 
@@ -812,7 +858,8 @@ void CAsm65Linker::MarkUsed(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Marks the used sections that are early: those the roots lead to without
-// a late entry on the way.  The used text sections that aren't are late.
+// a late or seldom entry on the way.  The used text sections that aren't
+// are late (unless they are seldom, MarkSeldom).
 // A late entry that is early anyway (reached some other way, or through
 // its own object without its name) is an error: its code would be early,
 // and so everything it calls.
@@ -837,9 +884,9 @@ void CAsm65Linker::MarkEarly(void)
 	{
 		masSections.Get(i)->bEarly = false;
 	}
-	mbMarkingEarly = true;
+	meWalk = AW65_Early;
 	Walk();
-	mbMarkingEarly = false;
+	meWalk = AW65_Used;
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -892,28 +939,38 @@ bool CAsm65Linker::IsLateEntry(const char* szName)
 //
 // Marks what the roots lead to (kept sections, init and fini sections not
 // associated with another, KeepSymbol's), following every relocation: as
-// used (MarkUsed), or as early (MarkEarly, which doesn't follow a late
-// entry, marks only used sections, and has every used init and fini
-// section as a root: a global's constructor runs at the start even when
-// only late code uses the global).
+// used (MarkUsed), or as early (MarkEarly, which doesn't follow a late or
+// seldom entry) or reached (MarkSeldom, which doesn't follow a seldom
+// entry).  Those two mark only used sections, and have every used init and
+// fini section as a root: a global's constructor runs at the start even
+// when only late code uses the global.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::Walk(void)
 {
-	CArraySize			aiWork;
+	CArraySize	aiWork;
+
+	aiWork.Init();
+	WalkRoots(&aiWork);
+	Follow(&aiWork);
+	aiWork.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The roots Walk starts from.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::WalkRoots(CArraySize* paiWork)
+{
 	SAsm65LinkObject*	psObject;
 	SAsm65Section*		psSection;
 	SAsm65LinkSymbol*	psGlobal;
 	SAsm65ObjectSymbol*	psSymbol;
-	SAsm65LinkSection*	psLinkSection;
-	SAsm65LinkSection*	psAssociated;
-	size				uiSection;
-	size				uiObject;
 	size				i;
 	size				j;
-	bool				bAdded;
 
-	aiWork.Init();
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
 		psObject = masObjects.Get(i);
@@ -921,9 +978,9 @@ void CAsm65Linker::Walk(void)
 		{
 			psSection = psObject->pcObject->GetSection(j);
 			//Every init entry that is linked runs at the start, before late code is loaded: an associated one too.
-			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini)) && ((psSection->iAssociated < 0) || mbMarkingEarly)))
+			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini)) && ((psSection->iAssociated < 0) || (meWalk != AW65_Used))))
 			{
-				UseSection(SectionIndex(i, j), &aiWork);
+				UseSection(SectionIndex(i, j), paiWork);
 			}
 		}
 	}
@@ -935,27 +992,47 @@ void CAsm65Linker::Walk(void)
 			psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
 			if (psSymbol->iSection >= 0)
 			{
-				UseSection(SectionIndex((size)psGlobal->iObject, (size)psSymbol->iSection), &aiWork);
+				UseSection(SectionIndex((size)psGlobal->iObject, (size)psSymbol->iSection), paiWork);
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Follows the relocations of the sections in paiWork, and of those they
+// lead to, and the sections associated with one marked.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::Follow(CArraySize* paiWork)
+{
+	SAsm65LinkObject*	psObject;
+	SAsm65Section*		psSection;
+	SAsm65LinkSection*	psLinkSection;
+	SAsm65LinkSection*	psAssociated;
+	size				uiSection;
+	size				uiObject;
+	size				i;
+	size				j;
+	bool				bAdded;
 
 	do
 	{
-		while (aiWork.NumElements() > 0)
+		while (paiWork->NumElements() > 0)
 		{
-			uiSection = aiWork.Pop();
+			uiSection = paiWork->Pop();
 			uiObject = ObjectOfSection(uiSection);
 			psObject = masObjects.Get(uiObject);
 			psLinkSection = masSections.Get(uiSection);
 			muiUsingSection = uiSection;
 			for (i = 0; i < psLinkSection->uiNumRelocations; i++)
 			{
-				UseTarget(uiObject, psObject->pcObject->GetRelocation(maiRelocations.GetValue(psLinkSection->uiFirstRelocation + i)), &aiWork);
+				UseTarget(uiObject, psObject->pcObject->GetRelocation(maiRelocations.GetValue(psLinkSection->uiFirstRelocation + i)), paiWork);
 			}
 		}
 
-		//Associated sections whose section is used (or early).
+		//Associated sections whose section is marked.
 		bAdded = false;
 		for (i = 0; i < masObjects.NumElements(); i++)
 		{
@@ -969,41 +1046,76 @@ void CAsm65Linker::Walk(void)
 				}
 				psLinkSection = GetLinkSection(i, j);
 				psAssociated = GetLinkSection(i, psSection->iAssociated);
-				if (mbMarkingEarly ? (!psLinkSection->bEarly && psAssociated->bEarly) : (!psLinkSection->bUsed && psAssociated->bUsed))
+				if (!*WalkFlag(psLinkSection) && *WalkFlag(psAssociated))
 				{
-					UseSection(SectionIndex(i, j), &aiWork);
+					muiUsingSection = SectionIndex(i, psSection->iAssociated);
+					UseSection(SectionIndex(i, j), paiWork);
 					bAdded = true;
 				}
 			}
 		}
 	}
 	while (bAdded);
-	aiWork.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The flag the walk (meWalk) marks a section with.
+//
+//////////////////////////////////////////////////////////////////////////
+bool* CAsm65Linker::WalkFlag(SAsm65LinkSection* psLinkSection)
+{
+	switch (meWalk)
+	{
+	case AW65_Early:		return &psLinkSection->bEarly;
+	case AW65_Reached:		return &psLinkSection->bReached;
+	case AW65_Forbidden:	return &psLinkSection->bWalked;
+	default:				return &psLinkSection->bUsed;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks the section and adds it to paiWork.  The forbidden roots' walk
+// notes where it came from (muiUsingSection) and stops at seldom code,
+// an error naming the way there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::UseSection(size uiSection, CArraySize* paiWork)
 {
 	SAsm65LinkSection*	psLinkSection;
+	CChars				szPath;
 
 	psLinkSection = masSections.Get(uiSection);
-	if (mbMarkingEarly)
+	if (meWalk == AW65_Used)
 	{
-		if (IsPlaced(psLinkSection) && !psLinkSection->bEarly)
+		if (psLinkSection->bKept && !psLinkSection->bUsed)
 		{
-			psLinkSection->bEarly = true;
+			psLinkSection->bUsed = true;
 			paiWork->Add(uiSection);
 		}
+		return;
 	}
-	else if (psLinkSection->bKept && !psLinkSection->bUsed)
+	if (!IsPlaced(psLinkSection) || *WalkFlag(psLinkSection))
 	{
-		psLinkSection->bUsed = true;
-		paiWork->Add(uiSection);
+		return;
 	}
+	*WalkFlag(psLinkSection) = true;
+	if (meWalk == AW65_Forbidden)
+	{
+		maiWalkFrom.SetValue(uiSection, muiUsingSection);
+		if (psLinkSection->bSeldom)
+		{
+			szPath.Init();
+			ForbiddenPath(uiSection, &szPath);
+			mcErrors.Add("link", 0, 0, "Seldom code is reached from a root that must not reach it", szPath.Text());
+			szPath.Kill();
+			return;
+		}
+	}
+	paiWork->Add(uiSection);
 }
 
 
@@ -1037,9 +1149,17 @@ void CAsm65Linker::UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArr
 	}
 
 	psGlobal = GetGlobal(psSymbol->szName.Text());
-	if (mbMarkingEarly)
+	if (meWalk != AW65_Used)
 	{
-		if ((psGlobal == NULL) || IsLateEntry(psSymbol->szName.Text()))
+		if (psGlobal == NULL)
+		{
+			return;
+		}
+		if ((meWalk == AW65_Early) && (IsLateEntry(psSymbol->szName.Text()) || IsSeldomEntry(psSymbol->szName.Text())))
+		{
+			return;
+		}
+		if ((meWalk == AW65_Reached) && IsSeldomEntry(psSymbol->szName.Text()))
 		{
 			return;
 		}
@@ -1051,7 +1171,7 @@ void CAsm65Linker::UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArr
 	}
 	if (psGlobal->iObject >= 0)
 	{
-		if (!mbMarkingEarly && (maszForbidden.NumElements() > 0) && IsForbidden((size)psGlobal->iObject) && !IsForbidden(uiObject))
+		if ((meWalk == AW65_Used) && (maszForbidden.NumElements() > 0) && IsForbidden((size)psGlobal->iObject) && !IsForbidden(uiObject))
 		{
 			ForbiddenUse(uiObject, psRelocation, psSymbol->szName.Text());
 		}
@@ -1130,12 +1250,12 @@ bool CAsm65Linker::IsPlaced(SAsm65LinkSection* psLinkSection)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A placed section that is in the core (not a lazy unit).
+// A placed section that is in the core (not a lazy unit or seldom code).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::IsCore(SAsm65LinkSection* psLinkSection)
 {
-	return IsPlaced(psLinkSection) && (psLinkSection->iUnit < 0);
+	return IsPlaced(psLinkSection) && (psLinkSection->iUnit < 0) && !psLinkSection->bSeldom;
 }
 
 
@@ -1587,8 +1707,9 @@ void CAsm65Linker::ResolveSymbols(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A defined symbol's value: its section's address plus its offset, or its absolute
-// value.  A symbol in a lazy unit is its trampoline.  False when its section is not
-// placed (a dropped COMDAT copy or removed), or in a unit with no trampoline there.
+// value.  A symbol in a lazy unit or in seldom code is its trampoline.  False when its
+// section is not placed (a dropped COMDAT copy or removed), or in a unit or seldom code
+// with no trampoline there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::SymbolAddress(size uiObject, SAsm65ObjectSymbol* psSymbol, int64* piValue)
@@ -1610,6 +1731,16 @@ bool CAsm65Linker::SymbolAddress(size uiObject, SAsm65ObjectSymbol* psSymbol, in
 			return false;
 		}
 		*piValue = TrampolineAddress(iTrampoline);
+		return true;
+	}
+	if (psLinkSection->bSeldom)
+	{
+		iTrampoline = FindSeldomTrampoline(SectionIndex(uiObject, psSymbol->iSection), (uint32)psSymbol->iValue);
+		if (iTrampoline < 0)
+		{
+			return false;
+		}
+		*piValue = SeldomTrampolineAddress(iTrampoline);
 		return true;
 	}
 	*piValue += psLinkSection->uiAddress;
@@ -1741,8 +1872,8 @@ void CAsm65Linker::AddFixup(uint32 uiAddress, SAsm65Relocation* psRelocation, in
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The relocation's target plus its addend as an address: a place in a lazy unit is
-// its trampoline.
+// The relocation's target plus its addend as an address: a place in a lazy unit or in
+// seldom code is its trampoline.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::Target(size uiObject, SAsm65Relocation* psRelocation, int64* piValue)
@@ -1760,6 +1891,17 @@ bool CAsm65Linker::Target(size uiObject, SAsm65Relocation* psRelocation, int64* 
 		return true;
 	}
 	psLinkSection = masSections.Get((size)iSection);
+	if (psLinkSection->bSeldom)
+	{
+		iTrampoline = FindSeldomTrampoline((size)iSection, (uint32)*piValue);
+		if (iTrampoline < 0)
+		{
+			Error(masObjects.Get(uiObject)->pcObject, psRelocation, "Refers inside seldom code", NULL);
+			return false;
+		}
+		*piValue = SeldomTrampolineAddress(iTrampoline);
+		return true;
+	}
 	if (psLinkSection->iUnit < 0)
 	{
 		*piValue += psLinkSection->uiAddress;
@@ -1788,10 +1930,11 @@ bool CAsm65Linker::Target(size uiObject, SAsm65Relocation* psRelocation, int64* 
 // their addresses, then a line of 0, no line, at the end of a section that
 // has any, so code after it isn't taken for its last line; the
 // fingerprints of the objects with a placed section) and each object's
-// debug records at their placed sections' addresses.
+// debug records at their placed sections' addresses.  The core's
+// (bSeldom false) or the seldom module's, at its offsets (bSeldom).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::BuildDebugInfo(void)
+void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 {
 	SAsm65LinkObject*	psObject;
 	SAsm65LinkSection*	psLinkSection;
@@ -1805,8 +1948,8 @@ void CAsm65Linker::BuildDebugInfo(void)
 	size				j;
 	bool				bPlaced;
 
-	mcDebugInfo.Clear();
-	pcLines = mcDebugInfo.GetLines();
+	pcDebugInfo->Clear();
+	pcLines = pcDebugInfo->GetLines();
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
 		psObject = masObjects.Get(i);
@@ -1816,9 +1959,9 @@ void CAsm65Linker::BuildDebugInfo(void)
 		for (j = 0; j < pcObject->NumSections(); j++)
 		{
 			psLinkSection = GetLinkSection(i, (uint32)j);
-			auiAddresses.Add(IsPlaced(psLinkSection) ? psLinkSection->uiAddress : ASM_DEBUG_NONE);
+			auiAddresses.Add((IsPlaced(psLinkSection) && (psLinkSection->bSeldom == bSeldom)) ? psLinkSection->uiAddress : ASM_DEBUG_NONE);
 		}
-		mcDebugInfo.GetRecords()->Append(pcObject->GetDebug(), &auiAddresses);
+		pcDebugInfo->GetRecords()->Append(pcObject->GetDebug(), &auiAddresses);
 		auiAddresses.Kill();
 
 		if (pcObject->NumSourceLines() == 0)
@@ -1832,7 +1975,7 @@ void CAsm65Linker::BuildDebugInfo(void)
 		{
 			psSourceLine = pcObject->GetSourceLine(j);
 			psLinkSection = GetLinkSection(i, psSourceLine->uiSection);
-			if (IsPlaced(psLinkSection))
+			if (IsPlaced(psLinkSection) && (psLinkSection->bSeldom == bSeldom))
 			{
 				pcLines->AddLine(psLinkSection->uiAddress + psSourceLine->uiOffset, pcObject->GetSourceFile(psSourceLine->uiFile), psSourceLine->uiLine);
 				auiHasLines.SetValue(psSourceLine->uiSection, 1);
@@ -1855,7 +1998,7 @@ void CAsm65Linker::BuildDebugInfo(void)
 		}
 	}
 	pcLines->Sort();
-	mcDebugInfo.GetRecords()->Sort();
+	pcDebugInfo->GetRecords()->Sort();
 }
 
 
@@ -2004,6 +2147,10 @@ void CAsm65Linker::WriteMap(void)
 	}
 	AppendMapSections("Dropped COMDAT sections\n", false);
 	AppendMapSections("Removed unused sections\n", true);
+	if (mbSeldom)
+	{
+		AppendMapSeldom();
+	}
 	if (masUnits.NumElements() > 0)
 	{
 		mszMap.Append("Lazy units (sector, size)\n");

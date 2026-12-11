@@ -255,6 +255,71 @@ bool CAsm65Module::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The module of pcLinker's seldom code (Linked with SetSeldom).  False,
+// with pszErrors saying why, if it can't be written.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Module::MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors)
+{
+	CAsm65Object		cObject;
+	CAsm65Output*		pcOutput;
+	SAsm65Section*		psSection;
+	SAsm65Segment*		psSegment;
+	SAsm65Relocation*	psRelocation;
+	SAsm65Fixup*		psFixup;
+	size				i;
+	bool				bResult;
+
+	macBytes.Kill();
+	macBytes.Init();
+	muiBase = 0;
+	pcOutput = pcLinker->GetSeldomOutput();
+
+	cObject.Init("Module");
+	psSection = cObject.GetSection(cObject.AddSection(ASM65_MODULE_SECTION, "", ASK65_Text));
+	psSection->bKeep = true;
+	psSection->uiAlignment = 4;
+	psSection->uiSize = pcLinker->GetSeldomSize();
+	psSection->cBytes.Resize(psSection->uiSize);
+	memset(psSection->cBytes.GetData(), 0, psSection->uiSize);
+	for (i = 0; i < pcOutput->NumSegments(); i++)
+	{
+		psSegment = pcOutput->GetSegment(i);
+		if (psSegment->uiAddress + psSegment->cBytes.NumElements() > psSection->uiSize)
+		{
+			pszErrors->Append("The seldom code wrote outside the module.\n");
+			cObject.Kill();
+			return false;
+		}
+		memcpy(psSection->cBytes.GetData() + psSegment->uiAddress, psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
+	}
+
+	for (i = 0; i < pcLinker->NumSeldomFixups(); i++)
+	{
+		psFixup = pcLinker->GetSeldomFixup(i);
+		psRelocation = cObject.AddRelocation();
+		psRelocation->uiSection = 0;
+		psRelocation->uiOffset = psFixup->uiAddress;
+		psRelocation->iTargetSection = 0;
+		psRelocation->iAddend = psFixup->iValue;
+		psRelocation->uiBytes = psFixup->uiBytes;
+		psRelocation->bSigned = psFixup->bSigned;
+		psRelocation->bRelative = false;
+		psRelocation->uiForm = psFixup->uiForm;
+	}
+
+	bResult = cObject.WriteBytes(&macBytes);
+	if (!bResult)
+	{
+		pszErrors->Append("Could not write the module.\n");
+	}
+	cObject.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The module Made, to szFilename.
 //
 //////////////////////////////////////////////////////////////////////////

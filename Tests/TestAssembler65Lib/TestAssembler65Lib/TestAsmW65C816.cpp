@@ -1,5 +1,6 @@
 #include <string.h>
 #include "BaseLib/Chars.h"
+#include "BaseLib/MemoryFile.h"
 #include "MicroprocessorLib/W65C816InstructionFactory.h"
 #include "MicroprocessorLib/W65Instruction.h"
 #include "MicroprocessorLib/W65InstructionCycles.h"
@@ -7,6 +8,7 @@
 #include "Assembler65Lib/AsmW65C816Assembler.h"
 #include "Assembler65Lib/Asm65Linker.h"
 #include "Assembler65Lib/AsmW65C816Lockstep.h"
+#include "Assembler65Lib/Asm65Module.h"
 #include "TestLib/Assert.h"
 
 
@@ -784,6 +786,304 @@ void TestAsmW65C816Banks(void)
 }
 
 
+//A program with seldom code (CAsm65Linker::SetSeldom) and a late region.  Rare, the seldom entry, calls early code
+//(Early, which Start calls), code late code calls too (Shared, so late) and code only it calls (RareOnly), and reads rodata only it reads
+//(Table) and early data (gValue).  Start and the late code call Rare, and gPointer holds it.
+#define TEST_ASM_W65C816_SELDOM_BASE	0x020000
+static const char* gszTestAsmW65C816Seldom =
+	".section rodata.Vectors, at $FFFC, keep\n"
+	"\t.word ResetStub\n"
+	".section text.ResetStub, at $FF00\n"
+	"ResetStub:\n"
+	"\tjml Start\n"
+	".section text.Start\n"
+	".global Start\n"
+	"Start:\n"
+	"\tclc\n"
+	"\txce\n"
+	"\trep (m, x)\n"
+	"\tlda 0\n"
+	"\tjsl Early\n"
+	"\tjsl Late\n"
+	"\tjsl Rare\n"
+	"\tsta [Result]:24\n"
+	"\tstp\n"
+	".section text.Early\n"
+	"Early:\n"
+	"\t.width A, 16\n"
+	"\tclc\n"
+	"\tadc 1\n"
+	"\trtl\n"
+	".section text.Late\n"
+	".global Late\n"
+	"Late:\n"
+	"\tjsl Shared\n"
+	"\tjsl Rare\n"
+	"\trtl\n"
+	".section text.Shared\n"
+	".global Shared\n"
+	"Shared:\n"
+	"\t.width A, 16\n"
+	"\tclc\n"
+	"\tadc 10\n"
+	"\trtl\n"
+	".section text.Rare\n"
+	".global Rare\n"
+	"Rare:\n"
+	"\tjsl Early\n"
+	"\tjsl Shared\n"
+	"\tjsl RareOnly\n"
+	"\tclc\n"
+	"\tadc [Table]:24\n"
+	"\tclc\n"
+	"\tadc [gValue]:24\n"
+	"\trtl\n"
+	".section text.RareOnly\n"
+	"RareOnly:\n"
+	"\t.width A, 16\n"
+	"\tclc\n"
+	"\tadc 100\n"
+	"\trtl\n"
+	".section rodata.Table\n"
+	"Table:\n"
+	"\t.word 1000\n"
+	".section data.gValue\n"
+	"gValue:\n"
+	"\t.word 5000\n"
+	".section data.gPointer, keep\n"
+	".global gPointer\n"
+	"gPointer:\n"
+	"\t.long Rare\n"
+	".section bss.Result\n"
+	".global Result\n"
+	"Result:\n"
+	"\t.space 2\n";
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Links szSource with seldom code (Rare its entry), szForbidden (if not
+// NULL) forbidden it, and a late region (Late its entry) if bLate.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestAsmW65C816LinkSeldom(CAsm65Linker* pcLinker, CAsm65Object* pcObject, const char* szSource, const char* szForbidden, bool bRemoveUnused, bool bLate)
+{
+	CAsmW65C816Assembler	cAssembler;
+
+	pcObject->Init("seldom");
+	cAssembler.Init();
+	AssertTrue(cAssembler.AssembleObject(szSource, pcObject));
+	AssertString("", cAssembler.GetErrors());
+	cAssembler.Kill();
+
+	pcLinker->Init();
+	pcLinker->SetBankSize(0x10000);
+	pcLinker->SetRemoveUnused(bRemoveUnused);
+	pcLinker->AddObject(pcObject);
+	pcLinker->SetAddress(ASK65_Text, 0x010000);
+	if (bLate)
+	{
+		pcLinker->SetLate(0x01C000, 0x01D000);
+		pcLinker->AddLateEntry("Late");
+	}
+	pcLinker->SetSeldom();
+	pcLinker->AddSeldomEntry("Rare");
+	if (szForbidden)
+	{
+		pcLinker->AddSeldomForbidden(szForbidden);
+	}
+	return pcLinker->Link();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Seldom code: what only Rare reaches is the module, from offset 0 (text
+// then rodata), and the rest refers to Rare through one trampoline (the
+// call, the late code's call and the pointer).  Code late code reaches too
+// is late.  The module's relocations are its own places only.  Loaded at
+// a bank as the kernal loads a driver, with the trampolines given its
+// address, the program runs.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsmW65C816Seldom(void)
+{
+	CAsm65Object		cObject;
+	CAsm65Object		cModuleObject;
+	CAsm65Linker		cLinker;
+	CAsm65Module		cModule;
+	CFastW65C816		cFast;
+	CAsm65Memory		cMemory;
+	CAsmW65C816Lockstep	cLockstep;
+	CChars				szErrors;
+	SAsm65Section*		psSection;
+	SAsm65Relocation*	psRelocation;
+	CMemoryFile*		pcFile;
+	const char*			szSeldomMap;
+	int64				iRare;
+	int64				iShared;
+	int64				iStart;
+	int64				iEnd;
+	int64				iResult;
+	int64				iPointer;
+	int64				iValue;
+	uint32				uiAddress;
+	size				i;
+	uint8				j;
+
+	AssertTrue(TestAsmW65C816LinkSeldom(&cLinker, &cObject, gszTestAsmW65C816Seldom, NULL, true, true));
+	AssertString("", cLinker.GetErrors());
+	AssertSize(1, cLinker.NumSeldomTrampolines());
+	AssertTrue(cLinker.GetSymbol("Rare", &iRare));
+	AssertTrue(cLinker.GetSymbol("__seldom_trampolines", &iStart));
+	AssertTrue(cLinker.GetSymbol("__seldom_trampolines_end", &iEnd));
+	AssertLong(iStart, iRare);
+	AssertLong(4, iEnd - iStart);
+	AssertTrue(cLinker.GetSymbol("Shared", &iShared));
+	AssertTrue((iShared >= 0x01C000) && (iShared < 0x01D000));
+	AssertTrue(iRare < 0x01C000);
+	AssertTrue(cLinker.GetSymbol("gPointer", &iPointer));
+	AssertTrue(cLinker.GetSymbol("Result", &iResult));
+	AssertFalse(cLinker.GetSymbol("RareOnly", &iValue));
+
+	//The module: Rare from 0, then RareOnly, then the rodata Table; both in the map's seldom part.
+	szSeldomMap = strstr(cLinker.GetMap(), "Seldom sections (offset in the module)\n");
+	AssertNotNull(szSeldomMap);
+	AssertTrue(strstr(szSeldomMap, "  0x00000000 0x00000017 text.Rare (seldom)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "text.RareOnly (seldom)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "rodata.Table (seldom)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "  0x00000000 G Rare (seldom)\n") != NULL);
+	AssertNull(strstr(szSeldomMap, "text.Shared"));
+	AssertInt(0x17 + 5 + 2, cLinker.GetSeldomSize());
+
+	//Two fixups, the call to RareOnly and the read of Table; the rest are outside the module.
+	szErrors.Init();
+	cModule.Init();
+	AssertTrue(cModule.MakeSeldom(&cLinker, &szErrors));
+	AssertString("", szErrors.Text());
+	pcFile = MemoryFile(cModule.GetBytes(), (filePos)cModule.GetSize());  //Read frees it.
+	cModuleObject.Init("");
+	AssertTrue(cModuleObject.Read(pcFile));
+	AssertSize(1, cModuleObject.NumSections());
+	psSection = cModuleObject.GetSection(0);
+	AssertString(ASM65_MODULE_SECTION, psSection->szName.Text());
+	AssertInt(cLinker.GetSeldomSize(), psSection->uiSize);
+	AssertSize(2, cModuleObject.NumRelocations());
+	AssertSize(0, cModuleObject.NumSymbols());
+
+	//Loaded as the kernal loads a module, then the trampolines given its address.
+	cMemory.Init(TEST_ASM_W65C816_RUN_MEMORY);
+	cMemory.Load(cLinker.GetOutput());
+	AssertInt((uint32)iRare, cMemory.GetLong((uint32)iPointer) & 0xFFFFFF);
+	for (i = 0; i < psSection->cBytes.NumElements(); i++)
+	{
+		cMemory.SetByte(TEST_ASM_W65C816_SELDOM_BASE + (uint32)i, psSection->cBytes.GetValue(i));
+	}
+	for (i = 0; i < cModuleObject.NumRelocations(); i++)
+	{
+		psRelocation = cModuleObject.GetRelocation(i);
+		AssertInt(0, psRelocation->iTargetSection);
+		uiAddress = TEST_ASM_W65C816_SELDOM_BASE + psRelocation->uiOffset;
+		iValue = TEST_ASM_W65C816_SELDOM_BASE + psRelocation->iAddend;
+		AssertTrue(Asm65ApplyForm(psRelocation->uiForm, uiAddress, &iValue));
+		for (j = 0; j < psRelocation->uiBytes; j++)
+		{
+			cMemory.SetByte(uiAddress + j, (uint8)(iValue >> (8 * j)));
+		}
+	}
+	for (uiAddress = (uint32)iStart; uiAddress < (uint32)iEnd; uiAddress += 4)
+	{
+		AssertInt(0x5C, cMemory.GetByte(uiAddress));
+		iValue = (cMemory.GetLong(uiAddress + 1) & 0xFFFFFF) + TEST_ASM_W65C816_SELDOM_BASE;
+		for (j = 0; j < 3; j++)
+		{
+			cMemory.SetByte(uiAddress + 1 + j, (uint8)(iValue >> (8 * j)));
+		}
+	}
+	cModuleObject.Kill();
+	cModule.Kill();
+	szErrors.Kill();
+
+	cMemory.InitFast65816(&cFast);
+	cFast.Reset();
+	cLockstep.Init(&cMemory, &cFast);
+	cLockstep.Run(1000, 1);
+	AssertString("", cLockstep.GetDifferences());
+	AssertTrue(cLockstep.IsStopped());
+	AssertInt(1 + 10 + (1 + 10 + 100 + 1000 + 5000) * 2, cMemory.GetWord((uint32)iResult));
+	AssertInt(0, (int)cMemory.NumBadAccesses());
+	cLockstep.Kill();
+	cFast.Kill();
+	cMemory.Kill();
+	cLinker.Kill();
+	cObject.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Seldom code's errors: an entry reached another way (a label in its
+// section), an entry nothing defines, a forbidden root (an interrupt
+// handler) whose code reaches seldom code, a relative or in bank reference
+// from seldom code to a place outside it, and a link that doesn't remove
+// unused sections.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsmW65C816SeldomErrors(void)
+{
+	CAsm65Object		cObject;
+	CAsm65Linker		cLinker;
+	CChars				szSource;
+	const char*			szLate;
+
+	szLate = ".section text.Late\n.global Late\nLate:\nrtl\n";
+
+	szSource.Init(".section text.Start, keep\njsl Late\njsl RareToo\nstp\n.section text.Rare\n.global Rare\nRare:\nnop\n.global RareToo\nRareToo:\nrtl\n");
+	szSource.Append(szLate);
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), NULL, true, true));
+	AssertString("link: A seldom entry is reached another way 'Rare'\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
+	szSource.Init(".section text.Start, keep\njsl Late\nstp\n");
+	szSource.Append(szLate);
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), NULL, true, true));
+	AssertString("link: A seldom entry isn't defined 'Rare'\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
+	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section text.Irq, keep\n.global Irq\nIrq:\njsl Middle\nrti\n"
+				  ".section text.Middle\nMiddle:\njsl Rare\nrtl\n.section text.Rare\n.global Rare\nRare:\nrtl\n");
+	szSource.Append(szLate);
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Irq", true, true));
+	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (seldom) > text.Middle (seldom) > text.Rare (seldom)'\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Nowhere", true, true));
+	AssertString("link: A root forbidden seldom code isn't defined 'Nowhere'\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
+	szSource.Init(".section text.Start, keep\njsl Late\njsl Early\njsl Rare\nstp\n.section text.Early\nEarly:\nrtl\n.section data.gValue, keep\ngValue:\n.word 0\n"
+				  ".section text.Rare\n.global Rare\nRare:\nbrl Early\nlda [gValue]\nrtl\n");
+	szSource.Append(szLate);
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), NULL, true, true));
+	AssertTrue(strstr(cLinker.GetErrors(), "Seldom code refers relatively to a place outside it 'text.Rare'") != NULL);
+	AssertTrue(strstr(cLinker.GetErrors(), "Seldom code refers to a place outside it as in its own bank 'text.Rare'") != NULL);
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, gszTestAsmW65C816Seldom, NULL, false, false));
+	AssertString("link: Seldom code needs unused sections removed, and a program that isn't lazy or relocatable\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -799,6 +1099,8 @@ void TestAsmW65C816(void)
 	TestAsmW65C816Object();
 	TestAsmW65C816Run();
 	TestAsmW65C816Banks();
+	TestAsmW65C816Seldom();
+	TestAsmW65C816SeldomErrors();
 
 	CW65C816InstructionFactory::GetInstance()->Kill();
 	TestStatistics();

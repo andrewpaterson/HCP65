@@ -54,7 +54,9 @@ struct SAsm65LinkObject
 //uiFirstRelocation in the linker's maiRelocations.  A section loaded lazily is
 //iUnit (-1 when it is in the core).  With a late region (SetLate) a used section is early
 //when what runs before the late code is loaded reaches it, and a used text section that
-//isn't is late.
+//isn't is late.  With seldom code (SetSeldom) a used text or rodata section is seldom when
+//nothing reaches it but through a seldom entry (bReached false): uiAddress is then its
+//offset in the module.
 struct SAsm65LinkSection
 {
 	uint32	uiAddress;
@@ -62,6 +64,9 @@ struct SAsm65LinkSection
 	bool	bUsed;
 	bool	bEarly;
 	bool	bLate;
+	bool	bReached;
+	bool	bSeldom;
+	bool	bWalked;
 	int32	iUnit;
 	size	uiFirstRelocation;
 	size	uiNumRelocations;
@@ -84,6 +89,26 @@ struct SAsm65LinkTrampoline
 {
 	int32	iUnit;
 	uint32	uiOffset;
+};
+
+
+//A place in the seldom module that code outside it refers to: its trampoline, jml offset, has the module's base
+//added by the loader.  uiSection indexes the linker's sections; uiOffset is in that section.
+struct SAsm65SeldomTrampoline
+{
+	size	uiSection;
+	uint32	uiOffset;
+};
+
+
+//What CAsm65Linker::Walk marks: the used sections, the early ones, those reached without a seldom entry, or those a
+//root SetSeldom forbids reaching seldom code from leads to.
+enum EAsm65Walk
+{
+	AW65_Used,
+	AW65_Early,
+	AW65_Reached,
+	AW65_Forbidden,
 };
 
 
@@ -156,6 +181,9 @@ typedef CArrayTemplate<SAsm65Fixup>	CArrayAsm65Fixups;
 //with the other text).  What runs first is what the roots of removing unused sections reach (kept sections, every
 //linked init and fini entry, KeepSymbol's), not following a reference to a late entry: the program calls those only
 //once it has loaded the late code.  Only text is late.  The linker defines __late_start and __late_end, where the late code is.
+//Seldom code (SetSeldom, AddSeldomEntry) is a module the program loads itself, anywhere, such as the kernal's OS3.SYS:
+//the text, and the rodata, that nothing reaches but through a seldom entry, linked from address 0 (GetSeldomOutput) with
+//its own relocations (GetSeldomFixup).  Everything outside the module refers to a place in it through a trampoline.
 //Design page: Docs/compiler/design/assembler.md
 class CAsm65Linker : public CAsmLinker
 {
@@ -212,7 +240,19 @@ protected:
 	uint32									muiLateEnd;
 	uint32									muiLateUsed;		//Where the last late section ends.
 	CArrayChars								maszLateEntries;
-	bool									mbMarkingEarly;		//MarkUsed's walk marks what is early (MarkEarly).
+	EAsm65Walk								meWalk;				//What Walk marks.
+	bool									mbSeldom;
+	CArrayChars								maszSeldomEntries;
+	CArrayChars								maszSeldomForbidden;
+	CArraySize								maiWalkFrom;		//The section the forbidden roots' walk came from to each.
+	CArraySize								maiSeldomPlacement;
+	CArrayTemplate<SAsm65SeldomTrampoline>	masSeldomTrampolines;
+	CAsm65Object							mcSeldom;			//The trampolines.
+	size									muiSeldomObject;
+	uint32									muiSeldomSize;
+	CAsm65Output							mcSeldomOutput;
+	CArrayAsm65Fixups						masSeldomFixups;
+	CAsmDebugInfo							mcSeldomDebugInfo;
 
 	CAsm65Output							mcOutput;
 	CChars									mszMap;
@@ -238,6 +278,9 @@ public:
 	void				SetLazy(uint32 uiCodeEnd, uint32 uiSectorSize, uint32 uiFirstSector) override;
 	void				SetLate(uint32 uiStart, uint32 uiEnd) override;
 	void				AddLateEntry(const char* szName) override;
+	void				SetSeldom(void);
+	void				AddSeldomEntry(const char* szName);
+	void				AddSeldomForbidden(const char* szName);
 
 	bool				Link(void) override;
 
@@ -256,6 +299,12 @@ public:
 	SAsm65Fixup*		GetFixup(size uiIndex);
 	size				NumUnits(void) const override;
 	CArrayUint8*		GetLazyImage(void) override;
+	CAsm65Output*		GetSeldomOutput(void);
+	uint32				GetSeldomSize(void) const;
+	size				NumSeldomFixups(void) const;
+	SAsm65Fixup*		GetSeldomFixup(size uiIndex);
+	size				NumSeldomTrampolines(void) const;
+	CAsmDebugInfo*		GetSeldomDebugInfo(void);
 
 protected:
 	void				Include(CAsm65Object* pcObject);
@@ -269,6 +318,9 @@ protected:
 	void				MarkUsed(void);
 	void				MarkEarly(void);
 	void				Walk(void);
+	void				WalkRoots(CArraySize* paiWork);
+	void				Follow(CArraySize* paiWork);
+	bool*				WalkFlag(SAsm65LinkSection* psLinkSection);
 	bool				IsLateEntry(const char* szName);
 	void				UseSection(size uiSection, CArraySize* paiWork);
 	void				UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArraySize* paiWork);
@@ -291,7 +343,7 @@ protected:
 	int32				FindImport(const char* szName);
 	void				AddFixup(uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue);
 	void				WriteMap(void);
-	void				BuildDebugInfo(void);
+	void				BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom);
 	void				AppendMapSections(const char* szTitle, bool bRemoved);
 	void				AppendMapSection(size uiObject, size uiSection, bool bPlaced);
 	size				ObjectOfSection(size uiSection);
@@ -314,6 +366,20 @@ protected:
 	void				PadLazyImage(uint32 uiSector);
 	SAsm65Section*		UnitSection(SAsm65LinkUnit* psUnit);
 	void				Error(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, const char* szMessage, const char* szDetail);
+
+	//Asm65LinkerSeldom.cpp: the module of seldom code.
+	bool				IsSeldomEntry(const char* szName);
+	void				MarkSeldom(void);
+	void				CheckForbidden(void);
+	void				ForbiddenPath(size uiSection, CChars* pszDest);
+	void				PlanSeldom(void);
+	int32				FindSeldomTrampoline(size uiSection, uint32 uiOffset);
+	int64				SeldomTrampolineAddress(int32 iTrampoline);
+	void				LayoutSeldom(void);
+	void				FillSeldomTrampolines(void);
+	void				RelocateSeldom(void);
+	void				AppendMapSeldom(void);
+	const char*			SectionName(size uiSection);
 };
 
 

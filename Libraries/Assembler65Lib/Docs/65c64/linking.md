@@ -221,6 +221,42 @@ It needs unused sections removed, and a program that isn't lazy.
   or inlined into early code: declare it `__attribute__((noinline))`), and for one that isn't
   defined.
 
+## Seldom code
+
+A W65C816 program can keep the code it seldom runs in a module of its own, which it loads
+anywhere once it has started, as the HCP65 kernel keeps `\OS\OS3.SYS` in main memory.
+[`CAsm65Linker::SetSeldom`] makes one and [`CAsm65Linker::AddSeldomEntry`] names the functions
+the rest of the program reaches it through.  It needs unused sections removed, and a program
+that isn't lazy or relocatable.  It goes with late code or without it.
+
+- Seldom code is the used text and `rodata` that nothing reaches except through a seldom
+  entry.  Code that a seldom entry and a late entry both reach is late; code that a seldom
+  entry and early code both reach is early.  Data, `init`, `fini` and `bss` are never seldom,
+  nor a section placed at an address.
+- The module is linked from address 0: text then `rodata`, in order, each kept in a bank.  It
+  may be more than a bank.  The loader puts it at the start of a bank, so its sections keep
+  their banks.
+- Seldom code calls the rest of the program and uses its data directly, at the addresses they
+  are linked at.  A reference from seldom code to a place outside it can't be relative, nor in
+  the instruction's own bank: the module moves.
+- The rest of the program reaches a place in the module (a call, a function pointer, a vtable
+  entry) through a trampoline, a `jml` whose operand is the place's offset in the module.  The
+  trampolines are early code, from `__seldom_trampolines` to `__seldom_trampolines_end`, 4 bytes
+  each.  The loader adds the module's address to each operand.  References inside the module
+  stay direct.  A function's address taken inside the module isn't the one taken outside it.
+- [`CAsm65Module::MakeSeldom`] writes the module as an object with one section, `module`, and
+  a relocation for each of its own places (a target section of 0, the place's offset as the
+  addend), as a driver's module is written.  The loader applies them as a driver's.
+- [`CAsm65Linker::AddSeldomForbidden`] names code that must never reach seldom code, such as an
+  interrupt handler that runs while the module's memory may be shut off.  The linker follows
+  everything it reaches, and the link fails if that includes seldom code, naming the sections
+  on the way.
+- The map lists the seldom sections and symbols at their offsets in the module, and a seldom
+  symbol with a trampoline at its trampoline.  The module's line table and debug records are
+  [`CAsm65Linker::GetSeldomDebugInfo`]'s, at its offsets.
+- It is an error for a seldom entry to be reached another way (declare it
+  `__attribute__((noinline))`), and for one that isn't defined.
+
 ## Lazy loading
 
 The linker can make a program whose code is loaded from a drive as it is first called.  Each

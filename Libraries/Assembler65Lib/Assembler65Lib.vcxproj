@@ -93,6 +93,7 @@
     <ClCompile Include="Asm65Coprocessor.cpp" />
     <ClCompile Include="Asm65Attributes.cpp" />
     <ClCompile Include="Asm65LinkerLazy.cpp" />
+    <ClCompile Include="Asm65LinkerSeldom.cpp" />
     <ClCompile Include="Asm65Memory.cpp" />
     <ClCompile Include="Asm65Object.cpp" />
     <ClCompile Include="Asm65C64Operands.cpp" />

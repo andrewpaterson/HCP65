@@ -48,6 +48,10 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //	<Module File="UART.DRV" Entry="_KernalCreateDriver" Limit="0x20000"/>
 //
 //with numbers in hexadecimal (0x) or decimal.
+//
+//A link's seldom code (CAsm65Linker::SetSeldom, MakeSeldom) is a module too: its section is the seldom code linked from
+//address 0 (the base is 0) and may be more than a bank, it has no symbols and its relocations are all of its own places
+//(a target section of 0, the place's offset as the addend).  The loader puts it at the start of a bank.
 class CAsm65Module
 {
 protected:
@@ -66,6 +70,7 @@ public:
 	bool		LoadXML(CMarkupTag* pcTag);
 
 	bool		Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors);
+	bool		MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool		Write(const char* szFilename);
 
 	const char*	GetFile(void) const;

@@ -1,6 +1,6 @@
-Status: not started 2026-12-11 — planned with the user (Q1-Q4 answered); waiting for the go to build
-Next: Part A (the linker's seldom code), when the user says to build
-Waiting on the user: the go to build
+Status: in progress 2026-12-11 — Part A built (the linker's seldom code, tested in TestAssembler65Lib)
+Next: Part B (loading the module), when the user says to build it
+Waiting on the user: the go for Part B; QA1 below
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -63,6 +63,23 @@ A5 The bus rule, checked: SeldomForbidden names roots whose reach must not be se
    its interrupt handler).  The linker fails a link that breaks it, naming the path.
 A6 The map lists the seldom sections; OS.SYS.debug keeps them with module offsets.
    Tests: TestAsmW65C816's linker tests (placement, trampolines, rodata, relocations, the forbidden roots' error).
+   Built 2026-12-11 (Assembler65Lib's Asm65LinkerSeldom.cpp; linking.md "Seldom code", assembler.md "Seldom code"):
+   - CAsm65Linker::SetSeldom, AddSeldomEntry and AddSeldomForbidden are A1's and A5's settings.  The project's
+     settings (HCP65Link's SeldomFile, SeldomEntries and SeldomForbidden, CAsm65Image, the IDE's build options,
+     CAsmLinker and CCPPProgramLinker) come with B4, where the tools write OS3.SYS: until something writes the file
+     they would do nothing.
+   - A trampoline is jml long, its operand the place's offset in the module, and the loader adds the module's base to
+     each from __seldom_trampolines to __seldom_trampolines_end (4 bytes each).  Not jml [slot]: the W65C816 reads
+     that slot from bank 0, where only sections with an address go.  B1's loader does the adding.
+   - The walk that marks seldom code is the linker's walk with a mode (EAsm65Walk): used, early (not through late or
+     seldom entries), reached (not through seldom entries) and forbidden (everything, noting the way, for A5's
+     error).  Code a seldom entry and a late entry both reach is late; one a seldom entry and early code both reach is
+     early.
+   - Seldom code can't refer to a place outside it relatively or as in its own bank (the module moves): an error.
+   - A6: the map has "Seldom sections" and "Seldom symbols" at module offsets; the module's line table and debug
+     records are CAsm65Linker::GetSeldomDebugInfo's, at its offsets, for B3 to write and place.
+   - CAsm65Module::MakeSeldom writes the module object: one section, no symbols, a relocation per fixup (target
+     section 0, the offset as the addend), which KernalRelocateDriver already applies.  Its size can pass a bank.
 
 Part B: loading it
 ------------------
@@ -158,3 +175,10 @@ Claude's choices, not ruled on
 
 Questions found while building
 ------------------------------
+
+QA1 (Part A, 2026-12-11) A function's address taken inside the module is its place in the module; taken outside, it
+    is its trampoline.  So the two don't compare equal.  It matters only if the kernal compares function pointers that
+    seldom code took (registering and releasing a handler by pointer, say).  Recommended: (a) leave it, documented in
+    linking.md, until something needs it.  (b) Send every reference inside the module that isn't a call (rodata, and
+    code's address forms other than jsl's) through the trampoline too, so pointers always agree: a little more linker
+    code and a trampoline per function whose address is taken.

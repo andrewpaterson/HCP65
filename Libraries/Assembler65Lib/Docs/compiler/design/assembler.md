@@ -198,10 +198,13 @@ needs; objects added directly are always linked.
 | [`CAsm65Linker::Include`] | Each object added: its sections, its globals and the names it needs.  A COMDAT group's sections are kept from the first object that has the group; a later copy is dropped with its symbols.  A global defined twice is an error; a global replaces a weak; the first weak wins over a later one. |
 | [`CAsm65Linker::MarkUsed`], [`CAsm65Linker::PullLibraries`] | With unused sections removed: the used sections marked from the roots, then the library objects the used sections need included, and again until nothing more comes in.  Otherwise the library objects any included object needs. |
 | [`CAsm65Linker::FindMissing`], [`CAsm65Linker::AddStubs`] | The names needed (not only weakly) that nothing defines: errors, stubs or imports (below). |
-| [`CAsm65Linker::PlanLazy`] | With lazy loading: the units and their trampolines. |
+| [`CAsm65Linker::MarkEarly`] | With late code: what the roots reach without a late or seldom entry is early; the other used text is late. |
+| [`CAsm65Linker::MarkSeldom`], [`CAsm65Linker::CheckForbidden`] | With seldom code: what the roots reach without a seldom entry; the used text and rodata not reached are seldom.  Then the walk from the roots forbidden seldom code. |
+| [`CAsm65Linker::PlanLazy`], [`CAsm65Linker::PlanSeldom`] | With lazy loading: the units and their trampolines.  With seldom code: its trampolines. |
 | [`CAsm65Linker::Layout`] | Sections with an address placed first ([`CAsm65Linker::LayoutAt`]), then each kind in order, each section where it flows to ([`CAsm65Linker::FlowAddress`]: aligned, not across a bank, round the placed ones).  Kinds that overlap or end past the limit are errors. |
 | [`CAsm65Linker::DefineLinkerSymbols`], [`CAsm65Linker::ResolveSymbols`] | `__<kind>_start`, `__<kind>_end` and `__end`, unless an object defines them; then every global's address. |
-| [`CAsm65Linker::Relocate`] | Each placed section's bytes copied, its fields written, the copies written to the output in address order.  The objects aren't changed, so they can be linked again ([`CCPP65Builder::LinkWith`] links the same compiled objects with one source after another). |
+| [`CAsm65Linker::LayoutSeldom`] | With seldom code: its sections from address 0, and the trampolines' operands. |
+| [`CAsm65Linker::Relocate`], [`CAsm65Linker::RelocateSeldom`] | Each placed section's bytes copied, its fields written, the copies written to the output in address order (the seldom code's to its own output, with its own fixups).  The objects aren't changed, so they can be linked again ([`CCPP65Builder::LinkWith`] links the same compiled objects with one source after another). |
 | [`CAsm65Linker::WriteMap`], [`CAsm65Linker::BuildDebugInfo`] | The map and the debug info. |
 
 ### 32 bits, and `.org` absolute only
@@ -270,6 +273,26 @@ itself ([`Assembler65Lib/Asm65LinkerLazy.cpp`]).  A field loaded with a unit mus
 drive is the simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, which I chose to start from (the one
 the FAT32 tests use).  [`CCPP65Builder::SetLazy`] builds a C++ program this way.
 
+### Seldom code
+
+[`CAsm65Linker::SetSeldom`] (2026-12-11, `Kernal/SeldomCodePlan.txt` Part A) is for the W65C816 kernal's seldom code
+in main memory: I asked for "a bank of main memory for seldom used code", chosen by hand as seldom entries.  It is
+built on the lazy and relocatable links ([`Assembler65Lib/Asm65LinkerSeldom.cpp`]):
+
+- The sections are marked by a third walk ([`EAsm65Walk`]): the used one, the early one (not through a late or seldom
+  entry) and the reached one (not through a seldom entry).  Used text and rodata not reached are seldom.  Rodata goes
+  with the code so that the module's memory being shut off stops nothing else; data and bss stay where they were, so a
+  global's place doesn't depend on who uses it.
+- The module is linked from 0 and loaded at the start of a bank, so a reference inside it that must be in its own bank
+  still is.  Its fixups are those of a relocatable link with no imports: everything outside the module is at a fixed
+  address when it is loaded.
+- A trampoline is `jml long`, its operand the place's offset in the module, which the loader adds the module's
+  address to.  The plan's `jml [slot]` would read its slot from bank 0 (the W65C816's `jml [abs]`), where only
+  sections with an address go.
+- The forbidden roots' walk ([`CAsm65Linker::CheckForbidden`]) follows everything, late and seldom entries too, and
+  keeps where it came from to each section, so the error names the way to the seldom code.  It is the kernal's bus
+  rule, checked: nothing an interrupt handler runs may be in main memory.
+
 ## Outputs
 
 [`CAsm65Linker::GetOutput`] is the program as segments of bytes at addresses ([`CAsm65Output`]), as absolute mode
@@ -323,8 +346,8 @@ debugger:
 
 ## Tests
 
-TestAssembler65Lib (`HCP65/Tests/TestAssembler65Lib`) has encoding, error, object, linker, lazy, image and stack
-walker tests, and whole programs in `Input/*.asm` (a sieve, queens, quicksort, SHA-256, Life, Mandelbrot and
+TestAssembler65Lib (`HCP65/Tests/TestAssembler65Lib`) has encoding, error, object, linker, lazy, seldom, image and
+stack walker tests, and whole programs in `Input/*.asm` (a sieve, queens, quicksort, SHA-256, Life, Mandelbrot and
 others, described in [Worked Examples](../../65c64/examples.md)) run on the emulator and checked against the same
 calculation in C++.  The expected encodings were worked out by hand from the instruction sheet.  It also assembles
 every `asm` block on the site's 65C64 pages.
@@ -346,6 +369,8 @@ every `asm` block on the site's 65C64 pages.
 - Unused sections removed, with the caution that much global data will look used (2026-10-23); libraries pulled only for
   used sections.
 - Lazy units are never dropped once loaded (2026-10-23), tested on a simulated drive first.
+- Seldom code chosen by hand, by its entries (2026-12-11, `Kernal/SeldomCodePlan.txt` Q1); Claude's choices, not ruled
+  on: rodata moving with it, the trampolines, the forbidden roots.
 - Bank 0 holds only the stack, the direct page, the vectors and their stubs (2026-10-25): only sections with an address
   go there.
 - The source read a line at a time, so an assembly is never all in memory (2026-10-31).

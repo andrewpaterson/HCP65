@@ -90,6 +90,9 @@
     <ClCompile Include="Asm65LinkerLazy.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Asm65LinkerSeldom.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="Asm65Memory.cpp">
       <Filter>Source</Filter>
     </ClCompile>
