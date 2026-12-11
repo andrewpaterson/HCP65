@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C (the fixes, and TestWindowLib65), Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: the user's go-ahead for a part; Part A (the screen) depends on nothing else
-Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
+Waiting on the user: the go-ahead to build
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -116,8 +116,8 @@ A6  Screen calls: the mode; request and release a palette; start and stop direct
     buffers, the Graphics Board's and the Blitter Board's with software when there is none.  KernalScreenSetColours
     changes only a palette the program holds: Sprites and VideoTest ask for theirs.
 A7  UserLib: the calls, the pixel's layout, a macro making a pixel from red, green and blue.
-A8  The window palette's 256 colours: the theme's, and ramps between text and background colours for smooth edges of
-    text (Q1).
+A8  The window palette's 256 colours: the Jewel dark theme's 63, and ramps of 8 levels between text and background
+    colours for smooth edges of text, 32 pairs (Q1, answered).  The pairs drawn are counted first.
 A9  The screen page and the driver's, and a kernal video test of each call: lowest-first, the refusal, the 15 while
     direct colour is on, release at a process's end.
 
@@ -433,5 +433,8 @@ need E's file and the Coprocessor Board.  G needs all of them.
 Questions
 ---------
 
-Q1  The window palette's colours (A8): which theme, and how many levels the edges of text get.  Asked when Part A
-    reaches it.
+Q1  The window palette's colours (A8): which theme, and how many levels the edges of text get.  Answered (the user,
+    2026-12-11): the Jewel dark theme, WindowLib's one built theme and the IDE's, and 8 levels to an edge of text,
+    the text's colour and the background's being two of them.  The theme's 63 colours leave 193 entries; at 6 a
+    pair that is 32 pairs of a text colour on a background.  Which pairs the theme and the viewer's components draw
+    is not counted yet: A8 counts them, and a pair past the 32 takes its nearest colours.
