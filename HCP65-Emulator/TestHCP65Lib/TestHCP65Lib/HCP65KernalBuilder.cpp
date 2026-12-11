@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
 #include "BaseLib/PointerFunctions.h"
 #include "HCP65ProgramBuild.h"
 #include "HCP65KernalBuilder.h"
@@ -30,12 +31,7 @@ void CHCP65KernalBuilder::Init(EHCP65KernalImage eImage)
 		mcImage.Init("OS.SYS", HCP65_OS_SIZE, 0xFF, HCP65_RAM_END, HCP65_OS_START);
 		mcImage.AddRegion(HCP65_OS_START, HCP65_OS_CODE_END, 0);
 		mcImage.SetLate(HCP65_LATE_FILE, HCP65_LATE_START, HCP65_LATE_END);
-		mcImage.AddLateEntry("_KernalLate");
-		mcImage.AddLateEntry("_KernalCopCall");
-		mcImage.AddLateEntry("_KernalLoadSeldom");
 		mcImage.SetSeldom(HCP65_SELDOM_FILE);
-		AddSeldomNames(HCP65_SELDOM_ENTRIES, false);
-		AddSeldomNames(HCP65_SELDOM_FORBIDDEN, true);
 	}
 	muiCodeEnd = 0;
 	mszErrors.Init();
@@ -82,6 +78,10 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	}
 	mcBuilder.SetMathTables(false);  //The tables aren't in memory until the start up program loads them (MathTables="false").
 	bResult = HCP65AddProgram(&mcBuilder, szCommonLibraries, szHCP65Libraries, szProject.Text(), (meImage == HKI_Boot) ? szKernal : NULL, NULL);
+	if (meImage != HKI_Boot)
+	{
+		bResult = AddProjectNames(szProject.Text()) && bResult;
+	}
 	szProject.Kill();
 
 	mcBuilder.SetLimit(mcImage.GetLimit());
@@ -161,32 +161,87 @@ bool CHCP65KernalBuilder::MakeImage(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The seldom entries (or with bForbidden the roots forbidden seldom code)
-// in szNames, separated by semicolons, as HCP65Kernal.vcxproj lists them.
+// The names the element szElement of szProject (a Visual Studio project's
+// text) lists, separated by semicolons, into paszNames.  False if
+// szProject hasn't the element.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHCP65KernalBuilder::AddSeldomNames(const char* szNames, bool bForbidden)
+static bool HCP65ProjectNames(const char* szProject, const char* szElement, CArrayChars* paszNames)
 {
-	CChars		szAll;
-	CArrayChars	aszNames;
+	CChars		szOpen;
+	CChars		szNames;
+	const char*	szStart;
+	const char*	szEnd;
+
+	szOpen.Init("<");
+	szOpen.Append(szElement);
+	szOpen.Append(">");
+	szStart = strstr(szProject, szOpen.Text());
+	szEnd = szStart ? strchr(szStart + szOpen.Length(), '<') : NULL;
+	if (szEnd)
+	{
+		szStart += szOpen.Length();
+		szNames.Init(szStart, 0, (int)(szEnd - szStart));
+		szNames.Split(paszNames, ';');
+		szNames.Kill();
+	}
+	szOpen.Kill();
+	return szEnd != NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The late entries, seldom entries and the roots forbidden seldom code,
+// as the kernal's project (szProjectFile) lists them in its HCP65Link
+// group (LateEntries, SeldomEntries and SeldomForbidden), so the kernal
+// is built here with the lists hcp65build uses.  False, with an error, if
+// it can't be read or one is missing.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65KernalBuilder::AddProjectNames(const char* szProjectFile)
+{
+	CTextFile	cProject;
+	CArrayChars	aszLate;
+	CArrayChars	aszEntries;
+	CArrayChars	aszForbidden;
+	bool		bResult;
 	size		i;
 
-	szAll.Init(szNames);
-	aszNames.Init();
-	szAll.Split(&aszNames, ';');
-	for (i = 0; i < aszNames.NumElements(); i++)
+	cProject.Init();
+	aszLate.Init();
+	aszEntries.Init();
+	aszForbidden.Init();
+	bResult = cProject.Read(szProjectFile) &&
+			  HCP65ProjectNames(cProject.Text(), "LateEntries", &aszLate) &&
+			  HCP65ProjectNames(cProject.Text(), "SeldomEntries", &aszEntries) &&
+			  HCP65ProjectNames(cProject.Text(), "SeldomForbidden", &aszForbidden);
+	if (bResult)
 	{
-		if (bForbidden)
+		for (i = 0; i < aszLate.NumElements(); i++)
 		{
-			mcImage.AddSeldomForbidden(aszNames.GetText(i));
+			mcImage.AddLateEntry(aszLate.GetText(i));
 		}
-		else
+		for (i = 0; i < aszEntries.NumElements(); i++)
 		{
-			mcImage.AddSeldomEntry(aszNames.GetText(i));
+			mcImage.AddSeldomEntry(aszEntries.GetText(i));
+		}
+		for (i = 0; i < aszForbidden.NumElements(); i++)
+		{
+			mcImage.AddSeldomForbidden(aszForbidden.GetText(i));
 		}
 	}
-	aszNames.Kill();
-	szAll.Kill();
+	else
+	{
+		mszErrors.Append("The kernal's project has no LateEntries, SeldomEntries or SeldomForbidden: ");
+		mszErrors.Append(szProjectFile);
+		mszErrors.AppendNewLine();
+	}
+	aszForbidden.Kill();
+	aszEntries.Kill();
+	aszLate.Kill();
+	cProject.Kill();
+	return bResult;
 }
 
 
