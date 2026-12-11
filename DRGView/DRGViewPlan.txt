@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view and the console lending the keyboard (Q6) built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part E (DRGShrink), then F (Raster65Lib) and G (DRGView), on the user's go
-Waiting on the user: the go to build Q9 (c) and (e), and to make the SupportLib change if Q9 (a)'s profile shows it is worth it; the go for Part E
+Next: D-7 (text straight into the canvas, the user's go 2026-12-12), D-10 (profile the glyph set-up), then D-8 and D-9 on the user's go; Part E (DRGShrink), then F (Raster65Lib) and G (DRGView), on the user's go
+Waiting on the user: the go to build D-8 and D-9; the go for Part E
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -370,6 +370,30 @@ D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount a
     BaseLib's Timer_65C64.cpp makes milliseconds and microseconds of them.  Each read is a kernal call.  Tested by
     multi.exe (the ticks pass a sleep, clock agrees); BaseLib's two lines are compiled by modplay.exe's build but
     nothing on the machine reads them until D-1.
+D-7 Text drawn straight into the palettised canvas (Q9 (a); the user, 2026-12-12: make the SupportLib change).
+    SupportLib's blitter can draw a cel only into an image of colours, so WinHCP65Lib blits text into a scratch
+    image and copies that into the canvas.  The change lets SupportLib's cel blitter draw into a canvas of palette
+    entries, each pixel's colour made an entry and its opacity a coverage, as the copy does now.  Profiled first
+    (2026-12-12, the window text test, TestHCP65Lib Release x64, all four paints): text 47M cycles, of which the
+    copy 11.0M, the blit into the scratch image 12.5M (its divide by the scratch's alpha 2.6M) and each new glyph's
+    blitter made once 21.6M (D-10), which the change doesn't touch.  About 13M of the 47M is the most it saves.
+    The glyph blitters are now shared by every canvas, through the one scratch image: the change must keep them
+    shared, not make them again for each canvas.
+D-8 A window's pixels read back as colours (Q9 (c)).  CCanvas::ReadPixels on the HCP65 gives the window palette's
+    entries; WinHCP65Lib's canvas makes them colours through the window palette (a table of 256), with coverage as
+    opacity for a transparent canvas.  Tested by TestWinHCP65 (an entry, a colour of the theme, an edge).
+D-9 The console takes the keyboard back once it is free (Q9 (e)).  A program that gives the picture back still
+    holding the PS2 Board's port 1 leaves the console on the UART's port if the console is read meanwhile.  The
+    kernal's console tries the keyboard again at each read while its input has fallen back to the UART and there is
+    a PS2 Board, and closes the UART's port when it has the keyboard.  Its kernal bytes measured from the link's
+    maps.  Tested by a scene of the Window kernal test: the program gives the screen back holding the keyboard,
+    writes to the console, then closes the keyboard; the console's next read has it.
+D-10 Profile the glyph set-up (the user, 2026-12-12).  Each new glyph's blitter is made once and cached: 21.6M
+    cycles for 15 blitters in the window text test (CImageCelBlitterCache::CreateImageBlitter), of which
+    CImageBlitter::Configure 11.5M (PopulateOpacityFormat 7.6M, 5.3M of it converting bytes to floats through
+    SoftFloat; the row blitters 2.9M), FindCel 3.5M and RemoveForgottenBlitters 3.6M (2.3M of it the object
+    system's stack pointers).  Profile it on its own, a glyph at a time, and say what could be done; nothing built
+    without the user's go.
 
 
 Part E: DRGShrink
@@ -671,13 +695,14 @@ Q8  A WindowLib program's start and its speed (D-5's first numbers).  Of the 173
 Q9  Part D's questions after it was built (asked one by one, 2026-12-12).
     (a) Text is drawn into a scratch image, then copied into the palettised canvas, because SupportLib's blitter
         can't draw into one; the direct fix is a SupportLib change letting a canvas give its own blitter.
-        Answered (the user): profile the typed character first, then decide with the number.
+        Answered (the user): profile the typed character first, then decide with the number.  Profiled
+        (D-7's numbers); the user, 2026-12-12: make the change (D-7), and profile the glyph set-up (D-10).
     (b) The theme's images keep a coverage byte (an entry and its coverage, two bytes a pixel), not one byte
         blended against the image's own background as D-2's ruling said.  Answered (the user): keep the coverage.
     (c) A window's pixels read back (CCanvas::ReadPixels) are palette entries on the HCP65.  Answered (the
-        user): convert them to colours through the window palette.  Not built.
+        user): convert them to colours through the window palette.  Planned as D-8.
     (d) Drawing over a view: the view cuts a hole in the window's canvas, so what is over the 3D picture is a
         child component or a later window.  Answered (the user): children only, as built.
     (e) A program that gives the picture back still holding the keyboard leaves the console on the UART's port
         if the console is read meanwhile.  Answered (the user): a kernal guard, the console trying the keyboard
-        again while its input has fallen back to the UART and there is a PS2 Board.  Not built.
+        again while its input has fallen back to the UART and there is a PS2 Board.  Planned as D-9.
