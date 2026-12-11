@@ -195,8 +195,9 @@ and [`fgets`] NULL, as the first read does when there is no input
 [`sscanf`] and [`vsscanf`] read a string: the conversions `d`, `i`, `u`, `o`, `x`, `c`, `s`, `[`, `n` and `%`, and
 `e`, `f` and `g` through [`strtod`], each with `*`, a width and the lengths `hh`, `h`, `l`, `ll`, `j`, `z`, `t` and
 `L`.  There is no `p` and no wide character, and no `scanf` or `fscanf`: a program reads a line with [`fgets`] and
-scans it.  A number ends after its last digit, as [`strtol`]'s does: the `0` of a `0x` with no
-digit after it, and the `1` of a `1e` with no exponent, are the number (glibc takes the `x` and the `e` too).  A `c`
+scans it.  A `0x` with no digit after it is taken, `x` and all, as 0, and a number's `e` and sign with no digit after
+them are taken and the number is what came before, as glibc's are ([`strtol`] and [`strtod`] leave the `x` and the
+`e`).  A `c`
 with a width takes what there is when the string ends first, as glibc does.  The result is the count of values
 stored, or [`EOF`] when the string ends before the first conversion (`#!case TestLibc65StdioSscanf`).
 

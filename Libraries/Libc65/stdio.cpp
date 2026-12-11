@@ -1428,7 +1428,8 @@ static void ScanStoreInteger(void* pv, int iLength, unsigned long long ullValue)
 
 
 //An integer of at most iWidth characters at sz: a sign, 0x where the base takes it (base 0 is chosen by the prefix),
-//digits.  Returns how many characters it is, 0 when there are no digits.
+//digits.  Returns how many characters it is, 0 when there are no digits.  A 0x with no digit after it is taken, x
+//and all, as 0, as glibc's is (strtol leaves the x).
 static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long* pullValue)
 {
 	unsigned long long	ullValue;
@@ -1445,20 +1446,20 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 		iUsed++;
 	}
 
-	//The 0 of a 0x with no digit after it is the number.
-	if (((iBase == 0) || (iBase == 16)) && (iUsed + 2 < iWidth) && (sz[iUsed] == '0')
-		&& ((sz[iUsed + 1] == 'x') || (sz[iUsed + 1] == 'X')) && (ScanDigit(sz[iUsed + 2]) < 16))
+	ullValue = 0;
+	iDigits = 0;
+	if (((iBase == 0) || (iBase == 16)) && (iUsed + 1 < iWidth) && (sz[iUsed] == '0')
+		&& ((sz[iUsed + 1] == 'x') || (sz[iUsed + 1] == 'X')))
 	{
 		iUsed += 2;
 		iBase = 16;
+		iDigits = 1;  //Its 0.
 	}
 	else if (iBase == 0)
 	{
 		iBase = (sz[iUsed] == '0') ? 8 : 10;
 	}
 
-	ullValue = 0;
-	iDigits = 0;
 	while (iUsed < iWidth)
 	{
 		iDigit = ScanDigit(sz[iUsed]);
@@ -1479,15 +1480,16 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 }
 
 
-//A floating point number of at most iWidth characters at sz: a sign, digits with a point, an exponent that has
-//digits; or inf, infinity or nan.  Returns how many characters it is, 0 when it isn't one.
+//A floating point number of at most iWidth characters at sz: a sign, digits with a point, an exponent; or inf,
+//infinity or nan.  Returns how many characters it is, 0 when it isn't one.  An exponent's e and sign with no digit
+//after them are taken and the number is what came before, as glibc's is (strtod leaves the e).
 static int ScanFloat(const char* sz, int iWidth, double* pdValue)
 {
 	char	szNumber[SCAN_FLOAT_TEXT];
 	char*	szEnd;
 	int		iUsed;
 	int		iDigits;
-	int		iExponent;
+	int		iNumber;
 	char	c;
 
 	if (iWidth > SCAN_FLOAT_TEXT - 1)
@@ -1534,25 +1536,26 @@ static int ScanFloat(const char* sz, int iWidth, double* pdValue)
 	{
 		return 0;
 	}
+	iNumber = iUsed;
 	if ((iUsed < iWidth) && ((sz[iUsed] == 'e') || (sz[iUsed] == 'E')))
 	{
-		iExponent = iUsed + 1;
-		if ((iExponent < iWidth) && ((sz[iExponent] == '-') || (sz[iExponent] == '+')))
+		iUsed++;
+		if ((iUsed < iWidth) && ((sz[iUsed] == '-') || (sz[iUsed] == '+')))
 		{
-			iExponent++;
+			iUsed++;
 		}
-		if ((iExponent < iWidth) && (sz[iExponent] >= '0') && (sz[iExponent] <= '9'))
+		if ((iUsed < iWidth) && (sz[iUsed] >= '0') && (sz[iUsed] <= '9'))
 		{
-			while ((iExponent < iWidth) && (sz[iExponent] >= '0') && (sz[iExponent] <= '9'))
+			while ((iUsed < iWidth) && (sz[iUsed] >= '0') && (sz[iUsed] <= '9'))
 			{
-				iExponent++;
+				iUsed++;
 			}
-			iUsed = iExponent;
+			iNumber = iUsed;
 		}
 	}
 
-	memcpy(szNumber, sz, (size_t)iUsed);
-	szNumber[iUsed] = 0;
+	memcpy(szNumber, sz, (size_t)iNumber);
+	szNumber[iNumber] = 0;
 	*pdValue = strtod(szNumber, NULL);
 	return iUsed;
 }

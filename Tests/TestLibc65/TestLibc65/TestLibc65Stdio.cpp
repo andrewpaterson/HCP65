@@ -380,6 +380,10 @@ void TestLibc65StdioSscanf(void)
 		"	pc += sprintf(pc, \"%d:%d,%d,%d|\", n, (int)(f * 100), (int)(f2 * 10), (int)dd);\n"
 		"	n = sscanf(\"-2.5e2x 12345 .\", \"%lf%c %2f%*d %f\", &dd, s1, &f, &f2);\n"
 		"	pc += sprintf(pc, \"%d:%d,%d,%d|\", n, (int)dd, (int)s1[0], (int)f);\n"
+		"	RESET n = sscanf(\"0xz 0x\", \"%i%n%c %i%n\", &a, &b, s1, &c, &d);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d,%d|\", n, a, b, (int)s1[0], c, d);\n"
+		"	RESET n = sscanf(\"1e+z 2.5e\", \"%lf%n%c %f%n\", &dd, &a, s1, &f, &b);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d,%d|\", n, (int)dd, a, (int)s1[0], (int)(f * 10), b);\n"
 		"	RESET n = Scan(\"7 up\", \"%d %s\", &a, s1);\n"
 		"	pc += sprintf(pc, \"%d:%d,%s\", n, a, s1);\n"
 		"	return 0;\n"
@@ -407,6 +411,8 @@ void TestLibc65StdioSscanf(void)
 				 "3:4000000000,17,-1|"
 				 "4:325,5,1|"
 				 "3:-250,120,12|"
+				 "3:0,2,122,0,6|"  //A 0x with no digit and an e with none are taken whole, as glibc's are.
+				 "3:1,3,122,25,9|"
 				 "2:7,up", TestLibc65Bytes(&sRun, 0));
 
 	TestLibc65End(&sRun);
