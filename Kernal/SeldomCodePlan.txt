@@ -1,7 +1,7 @@
-Status: in progress 2026-12-11 — Parts A to C built (the linker's seldom code; the kernal loads OS3.SYS, the tools
-write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from any
-declaration), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
-Next: F1 and F2 (file dates, closing ClockPlan.txt), then D, E, F3 and F4: the user's go given 2026-12-11
+Status: in progress 2026-12-11 — Parts A to C, F1 and F2 built (the linker's seldom code; the kernal loads OS3.SYS, the
+tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
+any declaration; the kernal's files dated by the clock, ls -l), QA1 (b), QB1 (a), QB2 (a), QC1 (a)
+Next: D, then E, F3 and F4: the user's go given 2026-12-11
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -178,6 +178,9 @@ D4 The boot loader builds the same units and links only the read path.  (Its Deb
    from before this plan: "Sections end past the limit 0x00060000 'bss'".)
    Tests: TestBaseLib65 (BaseLib's FAT tests on the W65C816 with the assembly units: the two halves together),
    TestBaseLib's on the PC, TestHCP65Lib's Files and Shell groups.  Measure OS.SYS again.
+D5 (added 2026-12-11, F1) KernalClockNow becomes a seldom entry once the read path no longer reaches the write path's
+   dates.
+
 
 Part E: every card a volume
 ---------------------------
@@ -206,6 +209,22 @@ F3 A call for a volume's details: label, cluster size, total and free space; the
 F4 Formatting (BaseLib's FatFormat, not linked today): a call that formats a card, refused for the system card and
    for a mounted card with open files; a shell command for it.
 F5 Not FatDebug: it prints for the host's tests, nothing a program needs.
+
+Built 2026-12-11:
+- F1 The kernal's time() reads the clock (KernalClockNow: its registers with UTI held, then Libc65's
+  __TimeFromRegisters, the sums __TimeKernalGet did, now shared), and its localtime adds the zone, so the kernal's
+  files are dated in local time; with no clock set, 1980-01-01 00:00.  KernalClockNow is early code, not seldom as
+  planned: the exports table (a forbidden root) reaches the FAT assembly, one section, and through it
+  FatSetModifyDateTime and time().  It costs 2,300 bytes of OS.SYS in Release (6,567 left); __TimeFromRegisters is
+  1,779 of them, written as a loop over the registers with each sum once (2,551 as first written).  D splits the
+  assembly and then makes KernalClockNow a seldom entry.
+- F2 SKernalDirectoryEntry has the entry's FAT create and modify dates and times (local, as the card holds them; the
+  kernal copies them, no sums), with KERNAL_FILE_YEAR and the rest to take them apart; Libc65's host.cpp's copy of
+  the struct grew with it (the kernal writes the whole entry).  ls -l starts each line with the modify date (a
+  directory's create date: FAT doesn't date a directory's changes).
+- Tests: the Clock group copies a file and makes a directory after date sets the clock, saves the card and reads
+  their entries' dates on the host (BaseLib's new FatGetEntryFromImage, tested in TestBaseLib), and checks ls -l; on
+  the flat battery machine a directory made before the clock is set is dated 1980-01-01 00:00.
    Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
    a formatted card read on the host).
 

@@ -2132,13 +2132,39 @@ static void TestKernalStopClockShell(STestShell* psShell)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The shell's card, saved to Output, has szName with its date (create, or
+// with bModified modify) uiDate and its time's hour and minute uiHourMinute
+// (FAT's: the hour above six bits of minutes), as the kernal dated it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalClockDated(STestShell* psShell, const char* szName, bool bModified, uint16 uiDate, uint16 uiHourMinute)
+{
+	CHCP65SDCard*		pcSDCard;
+	SFatDirectoryEntry	sEntry;
+	uint16				uiEntryDate;
+	uint16				uiEntryTime;
+
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&psShell->cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	AssertTrue(pcSDCard->SaveCard(TEST_HCP65_CLOCK_DATED_IMAGE, TEST_HCP65_CARD_SOCKET));
+	AssertTrue(FatGetEntryFromImage(TEST_HCP65_CLOCK_DATED_IMAGE, szName, &sEntry));
+	uiEntryDate = bModified ? sEntry.sRaw.uEntry.sFatRawCommon.uiModifyDate : sEntry.sRaw.uEntry.sFatRawCommon.uiCreateDate;
+	uiEntryTime = bModified ? sEntry.sRaw.uEntry.sFatRawCommon.uiModifyTime : sEntry.sRaw.uEntry.sFatRawCommon.uiCreateTime;
+	AssertIntHex(uiDate, uiEntryDate);
+	AssertIntHex(uiHourMinute, uiEntryTime >> 5);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The real time clock (Kernal/ClockPlan.txt), through the shell's date:
 // Clock.xml's clock starts ten seconds before midnight UTC on 30 June
 // 2026, and the card keeps a zone of -300 (\OS\CLOCK.TXT), which the shell
 // gives the kernal as it starts.  date shows the local time, date -zone
 // changes the zone and keeps it, and date sets the clock, which the
-// emulated chip then holds in UTC.  ClockFlat.xml's battery is flat: the
-// clock isn't set until date sets it.
+// emulated chip then holds in UTC; what the kernal writes then is dated
+// by it, in local time (Kernal/SeldomCodePlan.txt F1).  ClockFlat.xml's
+// battery is flat: the clock isn't set until date sets it, and what is
+// written before is dated 1980-01-01 00:00, FAT's first date.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalClock(STestKernal* psKernal)
@@ -2186,6 +2212,23 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue((iTime >= 1796992502LL) && (iTime < 1796992502LL + 10));
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 
+	//A file copied and a directory made are dated 2026-12-11 14:35, local.
+	AssertTrue(TestShellCommand(&sShell, "cp /os/clock.txt /dated.txt", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "cp:"));
+	AssertTrue(TestShellCommand(&sShell, "mkdir /dated", &szOutput));
+	AssertFalse(TestShellHas(&szOutput, "mkdir:"));
+	TestKernalClockDated(&sShell, "\\DATED.TXT", false, TEST_HCP65_CLOCK_DATE, TEST_HCP65_CLOCK_HOUR_MINUTE);
+	TestKernalClockDated(&sShell, "\\DATED.TXT", true, TEST_HCP65_CLOCK_DATE, TEST_HCP65_CLOCK_HOUR_MINUTE);
+	TestKernalClockDated(&sShell, "\\DATED", false, TEST_HCP65_CLOCK_DATE, TEST_HCP65_CLOCK_HOUR_MINUTE);
+
+	//F2: ls -l shows when each was written (CLOCK.TXT is "+120\n", 5 bytes); ls alone doesn't.
+	AssertTrue(TestShellCommand(&sShell, "ls -l /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n2026-12-11 14:35           5  dated.txt\n"));
+	AssertTrue(TestShellHas(&szOutput, "\n2026-12-11 14:35              dated/\n"));
+	AssertTrue(TestShellCommand(&sShell, "ls /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n         5  dated.txt\n"));
+	AssertFalse(TestShellHas(&szOutput, "2026-12-11"));
+
 	//What isn't a time or a zone.
 	AssertTrue(TestShellCommand(&sShell, "date -zone 900", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "date: the zone is the minutes ahead of UTC, -720 to +840."));
@@ -2212,6 +2255,10 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertFalse(sShell.cMainboard.GetClockDevice()->IsRunning());
 	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nThe clock is not set.\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkdir /undated", &szOutput));
+	TestKernalClockDated(&sShell, "\\UNDATED", false, TEST_HCP65_CLOCK_FLOOR_DATE, 0);
+	AssertTrue(TestShellCommand(&sShell, "ls -l /", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n1980-01-01 00:00              undated/\n"));
 	AssertTrue(TestShellCommand(&sShell, "date 2026-12-11 14:35:02", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nFriday 11 December 2026 14:35:0"));
 	AssertTrue(TestShellHas(&szOutput, " UTC+00:00\n"));

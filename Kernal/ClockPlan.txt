@@ -1,5 +1,4 @@
-Status: in progress 2026-12-11 — Parts B to H built but for the kernal's own file dates (B5) and ls -l (E3), which are SeldomCodePlan.txt's F1 and F2 (QA, QB)
-Next: SeldomCodePlan.txt
+Status: finished 2026-12-11 — Parts B to H built; B5 (the kernal's own file dates) and E3 (ls -l) as SeldomCodePlan.txt's F1 and F2; kept as the record KernalClock.h cites
 
 The real time clock in the kernal - plan
 ========================================
@@ -55,6 +54,7 @@ B3 Reading.  Interrupts off for the few microseconds UTI is set; set UTI, read 0
    them into a time_t with Libc65's mktime (integer only; the kernal already links it through FatTime.cpp).
    Read the chip at each call: no software clock to drift, and it is cheap.
 B4 Setting.  From a time_t: gmtime, set UTI, write 0, 2, 4, 6, 8 (day of week from the date), 9, A, F, clear UTI.
+B5 (Built 2026-12-11 as SeldomCodePlan.txt F1: KernalClockNow and Libc65's __TimeFromRegisters.)
 B5 The kernal's own time().  The kernal's time() reads the clock (B3), or gives the floor, 1980-01-01 00:00:00, when
    it is missing or not set: FAT can't hold an earlier date, so files made with no clock get a real FAT date.
    Check the linker takes the kernal's time() over Libc65's, as the kernal's other overrides do.
@@ -123,6 +123,8 @@ E3 ls -l: each file's modified date and size (the dates now mean something).
    E1 and E2 built 2026-12-11 (ShellDate): date shows "Friday 11 December 2026 14:35:02 UTC+02:00"; date -zone shows
    or sets the zone (minutes, with or without a sign) and writes it to \OS\CLOCK.TXT ("+120"), which the shell
    reads as it starts (ShellLoadZone).  E3 waits on QB.
+   E3 built 2026-12-11 as SeldomCodePlan.txt F2: ls -l starts each line with when it was last written,
+   "2026-12-11 14:35", from SKernalDirectoryEntry's FAT dates.
 
 Part F: the emulator
 --------------------

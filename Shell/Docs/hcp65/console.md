@@ -79,7 +79,7 @@ current directory unless they start with `/`, and case doesn't matter.
 | Command | What it does |
 |---|---|
 | `help` | Lists the commands |
-| `ls [path]` | A directory's files with their sizes, and its directories with a `/` after their names |
+| `ls [-l] [path]` | A directory's files with their sizes, and its directories with a `/` after their names; with `-l` each starts with when it was last written (a directory: made), `2026-12-11 14:35`, in the time of the machine that wrote it |
 | `cd [path]` | Changes the current directory; to the root without a path |
 | `pwd` | Shows the current directory |
 | `cat <file>` | Shows a file |

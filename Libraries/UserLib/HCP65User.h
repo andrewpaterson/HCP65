@@ -206,12 +206,25 @@ extern "C" uint16	KernalFileRead(const char* szPath, uint32 uiOffset, void* pvDe
 #define KERNAL_FILE_DIRECTORY		0x10
 #define KERNAL_FILE_ARCHIVE			0x20
 
+//An entry's dates and times are FAT's, as the card holds them, in the local time of the machine that wrote them:
+//KERNAL_FILE_YEAR and the rest take them apart.  1980-01-01 00:00 is a file written with no clock set.
 struct SKernalDirectoryEntry
 {
 	char	szName[KERNAL_FILE_NAME_LENGTH];
 	uint32	uiSize;
 	uint8	uiAttributes;		//KERNAL_FILE_*.
+	uint16	uiCreateDate;
+	uint16	uiCreateTime;
+	uint16	uiModifyDate;		//When it was last written.
+	uint16	uiModifyTime;
 };
+
+#define KERNAL_FILE_YEAR(uiDate)		(((uiDate) >> 9) + 1980)
+#define KERNAL_FILE_MONTH(uiDate)		(((uiDate) >> 5) & 0xF)		//1 to 12.
+#define KERNAL_FILE_DAY(uiDate)			((uiDate) & 0x1F)			//1 to 31.
+#define KERNAL_FILE_HOUR(uiTime)		((uiTime) >> 11)
+#define KERNAL_FILE_MINUTE(uiTime)		(((uiTime) >> 5) & 0x3F)
+#define KERNAL_FILE_SECOND(uiTime)		(((uiTime) & 0x1F) * 2)		//Even: FAT keeps two second steps.
 
 //The uiIndex'th entry (from 0, without "." and "..") of the directory szPath.  KERNAL_RESULT_END after the last.
 extern "C" uint16	KernalDirectoryEntry(const char* szPath, uint16 uiIndex, SKernalDirectoryEntry* psEntry);

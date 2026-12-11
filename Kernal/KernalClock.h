@@ -1,7 +1,9 @@
 #ifndef __KERNAL_CLOCK_H__
 #define __KERNAL_CLOCK_H__
+#include <time.h>
 #include "BaseLib/PrimitiveTypes.h"
 #include "UserLib/HCP65User.h"
+#include "KernalProcess.h"
 
 
 //SKernalStatus's uiClock.
@@ -27,6 +29,8 @@
 #define KERNAL_CLOCK_RUN			0x06	//The control register as the kernal keeps it: 24 hour, STOP set (runs on its battery), no DSE.
 #define KERNAL_CLOCK_UTI			0x08	//Holds the registers still, to read or set them.
 
+#define KERNAL_CLOCK_FLOOR			315532800LL		//1980-01-01 00:00:00: the time with no clock, FAT's first date.
+
 
 //The mainboard's real time clock: the Clock Device's BQ4802 on MPU0's device 2, kept in UTC (Kernal/ClockPlan.txt).
 //It has no device ROM, so KernalClockInit finds it by what device 2 reads after the scan found nothing there: the
@@ -35,15 +39,18 @@
 //programs ask MPU0 (KernalProgramCall forwards their calls).  No lock: kernal code isn't preempted, and the clock's
 //handful of accesses don't sleep.
 //
-//The kernal only moves the clock's registers (KernalClockCall, MPU0's side of HCP65User.h's KernalGetTime and
-//KernalSetTime), with UTI holding them still: the calendar's sums, BCD to time_t and back and whether the registers
-//are a date, are Libc65's (time.cpp), in the program, as the kernal's room is short (Docs/hcp65/design/kernal.md,
-//Q18).  So the kernal's own time() is still 0, 1980-01-01 in the files it dates (BaseLib's FatTime.cpp): it and
-//localtime are KernalClock.cpp's, which Libc65's weak ones, a program's way to the clock, give way to.  The zone is the kernal's until a reset, 0 at start up; the Shell keeps it on the card
+//For programs the kernal only moves the clock's registers (KernalClockCall, MPU0's side of HCP65User.h's KernalGetTime
+//and KernalSetTime), with UTI holding them still: the calendar's sums, BCD to time_t and back and whether the
+//registers are a date, are Libc65's (time.cpp), in the program.  The kernal's own time() reads them itself and does
+//the sums with Libc65's __TimeFromRegisters (KernalClockNow: Kernal/SeldomCodePlan.txt F1), and its
+//localtime adds the zone, so the files it writes are dated in local time (BaseLib's FatTime.cpp); both are
+//KernalClock.cpp's, which Libc65's weak ones, a program's way to the clock, give way to.  Without a set clock its
+//time is 1980-01-01 00:00:00, FAT's first date.  The zone is the kernal's until a reset, 0 at start up; the Shell keeps it on the card
 //(\OS\CLOCK.TXT), so the kernal has no file of its own for it.
 //Design page: Docs/hcp65/design/kernal.md
 void		KernalClockInit(void);
 uint16		KernalClockCall(SKernalProgramCall* psCall);
+extern "C" KERNAL_NO_INLINE void	KernalClockNow(time_t* ptTime);
 
 
 #endif // __KERNAL_CLOCK_H__

@@ -428,8 +428,43 @@ static bool ShellHelp(uint16 uiWords, char** aszWords);
 
 //////////////////////////////////////////////////////////////////////////
 //
-// ls [path]: the directory's entries, a file's size before its name and a
-// directory's name with a '/' after it.
+// uiValue (0 to 99) in two digits.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteTwo(uint16 uiValue)
+{
+	ShellWriteChar((char)('0' + uiValue / 10));
+	ShellWriteChar((char)('0' + uiValue % 10));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An entry's FAT date and time (SKernalDirectoryEntry's) as
+// "2026-12-11 14:35  ".
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteFileDate(uint16 uiDate, uint16 uiTime)
+{
+	ShellWriteNumber(KERNAL_FILE_YEAR(uiDate), 4);
+	ShellWriteChar('-');
+	ShellWriteTwo(KERNAL_FILE_MONTH(uiDate));
+	ShellWriteChar('-');
+	ShellWriteTwo(KERNAL_FILE_DAY(uiDate));
+	ShellWriteChar(' ');
+	ShellWriteTwo(KERNAL_FILE_HOUR(uiTime));
+	ShellWriteChar(':');
+	ShellWriteTwo(KERNAL_FILE_MINUTE(uiTime));
+	ShellWrite("  ");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// ls [-l] [path]: the directory's entries, a file's size before its name
+// and a directory's name with a '/' after it.  With -l each starts with
+// when it was last written (made, for a directory, which FAT doesn't
+// date when it changes), in the time of the machine that wrote it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellLs(uint16 uiWords, char** aszWords)
@@ -438,8 +473,12 @@ static bool ShellLs(uint16 uiWords, char** aszWords)
 	char					szPath[SHELL_PATH_LENGTH];
 	uint16					uiIndex;
 	uint16					uiResult;
+	uint16					uiFirst;
+	bool					bLong;
 
-	if (!ShellPathOf((uiWords > 1) ? aszWords[1] : ".", szPath))
+	bLong = (uiWords > 1) && (strcmp(aszWords[1], "-l") == 0);
+	uiFirst = bLong ? 2 : 1;
+	if (!ShellPathOf((uiWords > uiFirst) ? aszWords[uiFirst] : ".", szPath))
 	{
 		return true;
 	}
@@ -449,6 +488,14 @@ static bool ShellLs(uint16 uiWords, char** aszWords)
 		if (uiResult != KERNAL_RESULT_SUCCESS)
 		{
 			break;
+		}
+		if (bLong && (sEntry.uiModifyDate != 0))
+		{
+			ShellWriteFileDate(sEntry.uiModifyDate, sEntry.uiModifyTime);
+		}
+		else if (bLong)
+		{
+			ShellWriteFileDate(sEntry.uiCreateDate, sEntry.uiCreateTime);
 		}
 		if (sEntry.uiAttributes & KERNAL_FILE_DIRECTORY)
 		{
@@ -1267,7 +1314,7 @@ static bool ShellExit(uint16 uiWords, char** aszWords)
 static const SShellCommand	gasShellCommands[] =
 {
 	{ "help",		ShellHelp,		"What the commands are" },
-	{ "ls",			ShellLs,		"ls [path]: a directory's files" },
+	{ "ls",			ShellLs,		"ls [-l] [path]: a directory's files, with -l their dates" },
 	{ "cd",			ShellCd,		"cd [path]: change the current directory (to the root without a path)" },
 	{ "pwd",		ShellPwd,		"The current directory" },
 	{ "cat",		ShellCat,		"cat <file>: show a file" },

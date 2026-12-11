@@ -97,6 +97,10 @@ struct SHostDirectoryEntry
 	char		szName[HOST_KERNAL_NAME_LENGTH];
 	uint32_t	uiSize;
 	uint8_t		uiAttributes;
+	uint16_t	uiCreateDate;		//FAT's: the kernal writes the whole entry, so they are here though unread.
+	uint16_t	uiCreateTime;
+	uint16_t	uiModifyDate;
+	uint16_t	uiModifyTime;
 };
 
 //stdlibW65C816.asm: COP 16, the kernal's file call, and COP 13, its system call.

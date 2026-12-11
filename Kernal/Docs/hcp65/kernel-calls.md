@@ -177,7 +177,7 @@ take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is 
 | `KernalFileRead(path, offset, dest, size)` | Reads `#!text size` bytes of the file from `offset`.  [`KERNAL_RESULT_BAD_FILE`] if the file hasn't them all. |
 | `KernalFileWrite(path, source, size)` | Writes the file whole: made if it isn't there, emptied first if it is. |
 | `KernalFileDelete(path)` | Deletes the file.  [`KERNAL_RESULT_NOT_FOUND`] if there is none, [`KERNAL_RESULT_BAD_FILE`] if it is a directory. |
-| `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size and attributes (`KERNAL_FILE_*`).  [`KERNAL_RESULT_END`] after the last. |
+| `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size, attributes (`KERNAL_FILE_*`), and when it was made and last written, as FAT keeps them (local time; [`KERNAL_FILE_YEAR`] and the rest take them apart, and 1980-01-01 00:00 is a file written with no clock set).  [`KERNAL_RESULT_END`] after the last. |
 | `KernalMakeDirectory(path)` | Makes the directory. |
 
 Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [`malloc`] that much and

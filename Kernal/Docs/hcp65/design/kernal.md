@@ -50,9 +50,11 @@ at it.  Built by hcp65build (2026-12-11), below `$40000`:
 | Release, before the seldom code | 671 bytes | full | |
 | Release, the program calls | 5,891 | 61,439 | 9,122 |
 | Release, and the file and system calls | 8,867 | 61,422 | 12,422 |
+| Release, and the kernel's time from the clock (F1, F2) | 6,567 | 61,422 | 12,460 |
 | Debug, before the seldom code | 3,999 | full | |
 | Debug, the program calls | 8,067 | 61,440 | 7,881 |
 | Debug, and the file and system calls | 10,995 | 61,432 | 11,545 |
+| Debug, and the kernel's time from the clock (F1, F2) | 9,223 | 61,432 | 11,461 |
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code.
 The linker checks the bus rule:
@@ -551,10 +553,15 @@ are carried to MPU0 as [`KernalGiveConsole`]'s are.
 [`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)), and only
 moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
 counts on from what was written as UTI clears.  Whether they are a date, and the sums between them and a [`time_t`],
-are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.  Done in the kernel, with its own checks,
-they were 2.4KB, more than the kernel's room (Q18): moving registers is about 0.9KB.  So the kernel's own [`time`] is
-still 0 ([`KernalClockInit`]'s file has its own [`time`] and [`localtime`], which Libc65's weak ones give way to, so the
-kernel doesn't link a program's way to the clock), and the files the kernel writes are dated 1980-01-01.  The zone,
+are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.  The kernel's own [`time`] reads the
+registers itself and does the same sums with Libc65's [`__TimeFromRegisters`] ([`KernalClockNow`]), and its
+[`localtime`] adds the zone, so the files the kernel writes are dated in local time; with no clock set they are dated
+1980-01-01 00:00, FAT's first date (`SeldomCodePlan.txt` F1, 2026-12-11).  [`KernalClockInit`]'s file has its own
+[`time`] and [`localtime`], which Libc65's weak ones give way to, so the kernel doesn't link a program's way to the
+clock.  [`KernalClockNow`] is early code for now: the exports table, which drivers call through and which must not
+reach seldom code, reaches the FAT assembly, one section, and through it the write path's dates.  It costs 2,300 bytes
+of OS.SYS in Release, [`__TimeFromRegisters`] most of it (1,779 bytes, its calendar sums inlined; a loop over the
+registers made it 772 bytes smaller), and becomes seldom when Part D splits the assembly.  The zone,
 the minutes local time is ahead of UTC, is a kernel word, 0 at start up, kept until a reset; the shell keeps it in
 `\OS\CLOCK.TXT` and gives it to the kernel as it starts (`date -zone`), so the kernel has no file of its own.
 
@@ -643,10 +650,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   or driver file leaks a little each time.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
-- The files the kernel writes are dated 1980-01-01, not by the real time clock: reading it as a [`time_t`] in the kernel
-  costs about 1.3KB more ([The real time clock](#the-real-time-clock)), which OS.SYS had no room for (671 bytes left
-  below the `$40000` the boot loader needs, 2026-12-11).  Since the seldom code it has 8,867 bytes in Release.  The
-  clock's alarm and periodic interrupts aren't used.
+- The clock's alarm and periodic interrupts aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).

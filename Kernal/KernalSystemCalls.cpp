@@ -59,6 +59,10 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 				strncpy(sEntry.szName, szName, KERNAL_FILE_NAME_LENGTH - 1);
 				sEntry.uiAttributes = psEntry->uiAttributes;
 				sEntry.uiSize = psEntry->uiSize;
+				sEntry.uiCreateDate = psEntry->sRaw.uEntry.sFatRawCommon.uiCreateDate;
+				sEntry.uiCreateTime = psEntry->sRaw.uEntry.sFatRawCommon.uiCreateTime;
+				sEntry.uiModifyDate = psEntry->sRaw.uEntry.sFatRawCommon.uiModifyDate;
+				sEntry.uiModifyTime = psEntry->sRaw.uEntry.sFatRawCommon.uiModifyTime;
 				uiResult = KernalCopyToUser(uiAddress, (uint8*)&sEntry, sizeof(SKernalDirectoryEntry)) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_ADDRESS;
 				break;
 			}

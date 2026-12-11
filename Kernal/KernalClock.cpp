@@ -18,6 +18,9 @@ static const uint8	gauiKernalClockRegisters[KERNAL_CLOCK_NUM_REGISTERS] =
 //The minutes local time is ahead of UTC (KernalSetZone).
 static int16		giKernalClockZone;
 
+//Libc65's time.cpp: the clock's registers as a time, 1980-01-01 00:00:00 (and not 0) if they aren't a date.
+extern "C" uint16	__TimeFromRegisters(const uint8* puiRegisters, time_t* ptTime) noexcept;
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -47,24 +50,83 @@ void KernalClockInit(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Reads the clock's registers into auiRegisters (or with bSet writes
+// them), in HCP65User.h's KERNAL_CLOCK_REGISTER_* order, with UTI holding
+// them still: the chip counts on from those set as UTI clears.  The clock
+// must be there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalClockMove(uint8* auiRegisters, bool bSet)
+{
+	uint16	i;
+
+	gpuiKernalClock[KERNAL_CLOCK_CONTROL] = KERNAL_CLOCK_RUN | KERNAL_CLOCK_UTI;
+	for (i = 0; i < KERNAL_CLOCK_NUM_REGISTERS; i++)
+	{
+		if (bSet)
+		{
+			gpuiKernalClock[gauiKernalClockRegisters[i]] = auiRegisters[i];
+		}
+		else
+		{
+			auiRegisters[i] = gpuiKernalClock[gauiKernalClockRegisters[i]];
+		}
+	}
+	gpuiKernalClock[KERNAL_CLOCK_CONTROL] = KERNAL_CLOCK_RUN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The clock's time, UTC, into *ptTime: 1980-01-01 00:00:00 if there is no
+// clock (a satellite, whose files MPU0 writes and dates), it isn't set or
+// it doesn't hold a date.  The files the kernal writes are dated by it
+// (BaseLib's FatTime.cpp through time()).  Early code for now: the
+// exports table, which must not reach seldom code, reaches the FAT
+// assembly, one section, and with it the write path's dates
+// (Kernal/SeldomCodePlan.txt F1); Part D's split makes it seldom.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" KERNAL_NO_INLINE void KernalClockNow(time_t* ptTime)
+{
+	uint8	auiRegisters[KERNAL_CLOCK_NUM_REGISTERS];
+
+	if (gsKernalStatus.uiClock != KERNAL_CLOCK_SET)
+	{
+		*ptTime = KERNAL_CLOCK_FLOOR;
+		return;
+	}
+	KernalClockMove(auiRegisters, false);
+	__TimeFromRegisters(auiRegisters, ptTime);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kernal's time and localtime, which Libc65's weak ones (a program's,
-// which ask the kernal) give way to: 0, as the kernal doesn't read the
-// clock for itself (KernalClock.h), and UTC.
+// which ask the kernal) give way to: the clock's time (KernalClockNow),
+// and that with the zone added.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" time_t time(time_t* ptTime) noexcept
 {
+	time_t	tTime;
+
+	KernalClockNow(&tTime);
 	if (ptTime)
 	{
-		*ptTime = 0;
+		*ptTime = tTime;
 	}
-	return 0;
+	return tTime;
 }
 
 
 extern "C" struct tm* localtime(const time_t* ptTime) noexcept
 {
-	return gmtime(ptTime);
+	time_t	tLocal;
+
+	tLocal = *ptTime + (time_t)giKernalClockZone * 60;
+	return gmtime(&tLocal);
 }
 
 
@@ -81,7 +143,6 @@ extern "C" struct tm* localtime(const time_t* ptTime) noexcept
 uint16 KernalClockCall(SKernalProgramCall* psCall)
 {
 	uint8	auiRegisters[KERNAL_CLOCK_NUM_REGISTERS];
-	uint16	i;
 	bool	bSet;
 
 	if (psCall->uiCall == KERNAL_PROGRAM_CALL_GET_ZONE)
@@ -108,19 +169,7 @@ uint16 KernalClockCall(SKernalProgramCall* psCall)
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
-	gpuiKernalClock[KERNAL_CLOCK_CONTROL] = KERNAL_CLOCK_RUN | KERNAL_CLOCK_UTI;
-	for (i = 0; i < KERNAL_CLOCK_NUM_REGISTERS; i++)
-	{
-		if (bSet)
-		{
-			gpuiKernalClock[gauiKernalClockRegisters[i]] = auiRegisters[i];
-		}
-		else
-		{
-			auiRegisters[i] = gpuiKernalClock[gauiKernalClockRegisters[i]];
-		}
-	}
-	gpuiKernalClock[KERNAL_CLOCK_CONTROL] = KERNAL_CLOCK_RUN;
+	KernalClockMove(auiRegisters, bSet);
 	if (bSet)
 	{
 		gsKernalStatus.uiClock = KERNAL_CLOCK_SET;

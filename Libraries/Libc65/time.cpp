@@ -1,7 +1,8 @@
 //Time for the 65C64 and the W65C816, in C++.  time is UTC: in a program under the HCP65 kernal its real time clock's
 //(Kernal/KernalClock.h), else 0 (1970-01-01); processor time is unavailable.  localtime and mktime add and take away
 //the kernal's zone (0 elsewhere).  Only integer arithmetic is used.  time and localtime are weak: the kernal has its
-//own (KernalClock.cpp: time is 0 there, and localtime is gmtime), so it links none of the program's way to the clock.
+//own (KernalClock.cpp: it reads the clock's registers itself and does the sums with __TimeFromRegisters), so it
+//links none of the program's way to the clock.
 #include <time.h>
 
 
@@ -281,6 +282,45 @@ static unsigned char TimeToBCD(int iValue)
 }
 
 
+//The least and most each of the clock's registers may hold (TimeFromBCD), in their order: the day of the week isn't
+//read.
+static const unsigned char	gauiTimeRegisterMin[TIME_NUM_REGISTERS] = { 0, 0, 0, 1, 0, 1, 0, 20 };
+static const unsigned char	gauiTimeRegisterMax[TIME_NUM_REGISTERS] = { 59, 59, 23, 31, 99, 12, 99, 21 };
+
+
+//The clock's registers (TIME_NUM_REGISTERS bytes of BCD, in HCP65User.h's KERNAL_CLOCK_REGISTER_* order) as a time
+//into *ptTime: 0, or KERNAL_RESULT_NO_CLOCK with 1980-01-01 00:00:00 when they aren't a date from 2000 to 2199.  The
+//kernal's own time() uses it too (Kernal/KernalClock.cpp), reading the registers itself, so it is written small: a
+//loop over the registers, and each sum once.
+extern "C" unsigned short __TimeFromRegisters(const unsigned char* puiRegisters, time_t* ptTime) noexcept
+{
+	int		aiValues[TIME_NUM_REGISTERS];
+	int		iYear;
+	int		iMonth;
+	int		iBefore;
+	int		i;
+
+	*ptTime = TIME_FLOOR;
+	for (i = 0; i < TIME_NUM_REGISTERS; i++)
+	{
+		if (!TimeFromBCD(puiRegisters[i], gauiTimeRegisterMin[i], gauiTimeRegisterMax[i], &aiValues[i]))
+		{
+			return TIME_RESULT_NO_CLOCK;
+		}
+	}
+	iYear = aiValues[7] * 100 + aiValues[6];
+	iMonth = aiValues[5] - 1;
+	iBefore = DaysBeforeMonth(iYear, iMonth);
+	if (aiValues[3] > DaysBeforeMonth(iYear, iMonth + 1) - iBefore)
+	{
+		return TIME_RESULT_NO_CLOCK;
+	}
+	//One 64 bit multiply: the days, then the seconds of the day in 32 bits.
+	*ptTime = (time_t)(DaysBeforeYear(iYear) + iBefore + aiValues[3] - 1) * 86400 + (((long)aiValues[2] * 60 + aiValues[1]) * 60 + aiValues[0]);
+	return 0;
+}
+
+
 //The clock's time into *ptTime: KERNAL_RESULT_SUCCESS (0), or KERNAL_RESULT_NO_CLOCK with 1980-01-01 00:00:00 when
 //the machine has no clock, it isn't set or its registers aren't a date from 2000 to 2199 (0 when there's no kernal).
 extern "C" unsigned short __TimeKernalGet(time_t* ptTime) noexcept
@@ -288,13 +328,6 @@ extern "C" unsigned short __TimeKernalGet(time_t* ptTime) noexcept
 	STimeProgramCall	sCall;
 	unsigned char		auiRegisters[TIME_NUM_REGISTERS];
 	unsigned short		uiResult;
-	int					iSecond;
-	int					iMinute;
-	int					iHour;
-	int					iDay;
-	int					iMonth;
-	int					iYear;
-	int					iCentury;
 
 	uiResult = TimeKernalCall(TIME_CALL_GET_TIME, &sCall, auiRegisters);
 	if (uiResult == TIME_NO_KERNAL)
@@ -307,21 +340,7 @@ extern "C" unsigned short __TimeKernalGet(time_t* ptTime) noexcept
 	{
 		return uiResult;
 	}
-	if (!TimeFromBCD(auiRegisters[0], 0, 59, &iSecond) || !TimeFromBCD(auiRegisters[1], 0, 59, &iMinute) ||
-		!TimeFromBCD(auiRegisters[2], 0, 23, &iHour) || !TimeFromBCD(auiRegisters[3], 1, 31, &iDay) ||
-		!TimeFromBCD(auiRegisters[5], 1, 12, &iMonth) || !TimeFromBCD(auiRegisters[6], 0, 99, &iYear) ||
-		!TimeFromBCD(auiRegisters[7], 20, 21, &iCentury))
-	{
-		return TIME_RESULT_NO_CLOCK;
-	}
-	iYear += iCentury * 100;
-	iMonth--;
-	if (iDay > DaysBeforeMonth(iYear, iMonth + 1) - DaysBeforeMonth(iYear, iMonth))
-	{
-		return TIME_RESULT_NO_CLOCK;
-	}
-	*ptTime = (((time_t)(DaysBeforeYear(iYear) + DaysBeforeMonth(iYear, iMonth) + iDay - 1) * 24 + iHour) * 60 + iMinute) * 60 + iSecond;
-	return 0;
+	return __TimeFromRegisters(auiRegisters, ptTime);
 }
 
 
