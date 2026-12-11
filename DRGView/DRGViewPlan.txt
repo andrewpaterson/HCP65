@@ -1,6 +1,6 @@
-Status: in progress 2026-12-11 — Part H (CImageCopier copies rows) and D-3 (the font's 8-bit picture) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; Part I (the font's load: the parser's stack, the inflater's reads, the PNG's data, stack pointers) is planned
-Waiting on the user: the go-ahead to build; Q1 (the window palette's colours) when Part A reaches it
+Status: in progress 2026-12-11 — Part H (CImageCopier copies rows), D-3 (the font's 8-bit picture) and Part I (the font's load) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: the user's go-ahead for a part; Part A (the screen) and Part C (the fixes) depend on nothing else; Part I (the font's load) is built, 627M cycles to 382M
+Waiting on the user: the go-ahead to build; whether to look at the object system's cost of a stack pointer (Part I, what is left); Q1 (the window palette's colours) when Part A reaches it
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -348,6 +348,26 @@ Order: I1, I3, I2, I4a, I4b; each measured before the next is started, on top of
 is expected to be about 400M cycles (16 s) if I1 to I3 give what the table says, before whatever I4 finds.
 Not planned: the PNG's inflating itself (the Huffman decode's own 30M and InflateCodes' 22M), the zlib checksum,
 the parser's other 92M, the 586 cels' objects.
+
+Built 2026-12-11, all four kept, each its own commit in CommonLibraries.  The font's load on the W65C816 (the
+profile's ReadLabelFont, same runner, Release x64 host) and the PC's instructions (callgrind, Release x64, the same
+sources but the step):
+  before                                           627.0M
+  I1  the parser keeps room for 16 positions       492.4M   TestBaseLib 25.882G -> 25.855G
+  I3  a block added to a primitive array at once   466.1M   TestSupportLib 38.176G -> 37.884G
+  I2  the inflater reads a buffer at a time        408.5M   TestSupportLib 37.889G -> 37.038G; TestStandardLib
+                                                            30.704G -> 28.371G (without its new test)
+  I4b the readers' pointers by reference           382.4M   TestSupportLib 37.043G -> 37.007G
+382M cycles is 15.3 s at 25MHz, from 25 s.  I2 as built: CFileReader can't seek, so the buffer is used for a
+CFileBasic only (CBitReader::Init(CFileBasic*), GiveBack) and a CFileReader is read a byte at a time as before; the
+inflater's whole bytes (the zlib header and trailer, stored blocks) go through the reader.
+I4a found 8,250 stack pointers dropped, 95.8M: six a glyph in the font's reader (3,536, 17,000 cycles each), six a
+cel in the cels' reader and the cel's OMalloc (4,700, 5,000 to 8,000 each).  I4b took five a glyph and two a cel
+away.  What is left, 78.9M: three a glyph (1,774, 28,500 cycles each, 50.6M: the cel the array's Get returns, its
+sub image, PutGlyph's parameter), four a cel (19.6M: the cel's own Ptr, the array's Add, OMalloc's and CImageCel's
+Init's parameters).  Their cost is the object system's (CObjects::FromRemoved and CDistCalculator, for each Ptr
+that leaves the stack), not the readers': not touched, and put to the user.
+Not run: the 65 suites, TestWindowLib, 32-bit and ASan builds, the IDE's checks, the website's build.
 
 
 Order
