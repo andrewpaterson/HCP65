@@ -1,6 +1,6 @@
 Status: in progress 2026-12-11 — Q1-Q4 answered; Parts B to H built, but the kernal's own file dates (B5) and ls -l (E3), which wait on QA and QB
 Next: the user's answers to QA and QB
-Waiting on the user: QA (the kernal's file dates) and QB (ls -l), under "Questions found while building"
+Waiting on the user: QA (the kernal's file dates: (c), seldom code in main memory, is being considered) and QB (ls -l), under "Questions found while building"
 
 The real time clock in the kernal - plan
 ========================================
@@ -209,6 +209,25 @@ QA The kernal's own file dates.  The files the kernal writes (a program's, the s
        only the sums, its registers' path is built).
    (b) Make the room now: move code out of OS.SYS (the BaseLib FAT units, about 2KB, are the likeliest; kernal.md's
        not done list), then build B5.
+   (c) The user's suggestion, 2026-12-11: give the kernal a bank of main memory for seldom used code.  Claude's view,
+       not yet ruled on: it works with what is there, and it makes room for good rather than once.
+       - Kernel mode reaches main memory directly above $200000 (the kernal's main heap is there), and every call is
+         a jsl, so code runs from a main memory bank as from MPU RAM.  The bank isn't known until the memory boards
+         are found, so the code must be relocatable: a module like a driver's (KernalPlaceDriver's relocation),
+         loaded from the card once the card is mounted, as OS2.SYS is, into the main heap.
+       - The bus: there is no arbiter, and a processor must keep off main memory while a DMA or a Blitter copy
+         has it (hardware.md, 2026-11-05).  The kernal already waits for those in MPU RAM code, with only interrupt
+         handlers running meanwhile, so the one rule is that no interrupt handler reaches seldom code (trusted
+         handlers already never touch main memory).  A call made while the bus is busy can't happen on the call
+         path; so "it waits until the bus is free" holds without a check.
+       - A machine without main memory (the NoMainMemory group) has no seldom code: each entry needs a fallback
+         (time() 0, so dates 1980).  On Mainboard Full each satellite would load its own copy into its own window,
+         or do without (its clock calls go to MPU0 anyway).
+       - What goes there: the date sums (B5), then the BaseLib FAT units, FatFormat and other code no driver and no
+         interrupt needs.  Its entries are marked as KernalLate is, and the linker places what only they lead to
+         in the module, as it does late code: linker work, and the debugger must learn the module's address as it
+         does a driver's.
+       Claude recommends (c), planned as its own piece of work before B5.
 QB ls -l (E3): needs the dates in KernalDirectoryEntry's SKernalDirectoryEntry (more kernal code), and shows 1980 for every file the HCP65
    wrote until QA is (b).  Recommended: wait for QA.
 ------------------------------
