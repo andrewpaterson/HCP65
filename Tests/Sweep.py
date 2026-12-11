@@ -19,14 +19,15 @@ sSpec.loader.exec_module(Sweep)
 
 #By exe: the suites run side by side in parts, by RunParallel.py, as many processes as their weight.
 PARALLEL = ["TestCppCompiler65Lib", "TestHCP65Lib"]
-WEIGHTS = {"TestCppCompiler65Lib": 8, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestHCP65Lib": 8}	#By exe; 1 for the others.
+WEIGHTS = {"TestCppCompiler65Lib": 8, "TestBaseLib65": 4, "TestStandardLib65": 4, "TestSupportLib65": 4, "TestWindowLib65": 4, "TestHCP65Lib": 8}	#By exe; 1 for the others.
 #Seconds the longest solutions' suites take (Release|x64), for the order until a sweep has kept its own.
 DEFAULT_SECONDS = {"HCP65Emulator.sln": 600, "TestSupportLib65.sln": 1165, "TestBaseLib65.sln": 372, "TestStandardLib65.sln": 429,
 				   "TestCppCompiler65Lib.sln": 210}
 #The *65 suites copy their non-65 suite's directory (TestProject65CopyDirectory), so they don't run beside it.
-COPIES = {"TestBaseLib65": "TestBaseLib", "TestStandardLib65": "TestStandardLib", "TestSupportLib65": "TestSupportLib"}	#By exe.
+COPIES = {"TestBaseLib65": "TestBaseLib", "TestStandardLib65": "TestStandardLib", "TestSupportLib65": "TestSupportLib",
+		  "TestWindowLib65": "TestWindowLib"}	#By exe.
 #The *65 suites' two processors run at the same time (each in its own Output/<target>), each with its own log.
-TOGETHER = ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65"]	#By exe.
+TOGETHER = ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65", "TestWindowLib65"]	#By exe.
 
 
 def Items():
@@ -34,7 +35,7 @@ def Items():
 	Suite = Sweep.Suite
 	aItems = Sweep.Items()
 	#The *65 suites: Release|x64 only (2026-11-08), on both processors (2026-11-19).
-	for szTest in ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65"]:
+	for szTest in ["TestBaseLib65", "TestStandardLib65", "TestSupportLib65", "TestWindowLib65"]:
 		sSuite = Suite("HCP65", szTest)
 		aItems.append((os.path.join(ROOT, "HCP65", "Tests", szTest, szTest + ".sln"),
 					   [sSuite, (szTest + " 816", sSuite[1], szTest, ["816"])], ["Release|x64"]))
