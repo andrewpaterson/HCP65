@@ -380,6 +380,8 @@ protected:
 	void				RelocateSeldom(void);
 	void				AppendMapSeldom(void);
 	const char*			SectionName(size uiSection);
+	EAsm65SectionKind	SectionKind(size uiSection);
+	bool				SeldomAddressTaken(size uiObject, SAsm65Relocation* psRelocation, size uiTarget, int64 iValue);
 };
 
 

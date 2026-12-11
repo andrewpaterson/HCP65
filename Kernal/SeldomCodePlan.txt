@@ -1,6 +1,5 @@
-Status: in progress 2026-12-11 — Part A built (the linker's seldom code, tested in TestAssembler65Lib)
-Next: Part B (loading the module), when the user says to build it
-Waiting on the user: the go for Part B; QA1 below
+Status: in progress 2026-12-11 — Part A built (the linker's seldom code, tested in TestAssembler65Lib), QA1 (b) with it
+Next: Part B (loading the module), the user's go given 2026-12-11
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -182,3 +181,6 @@ QA1 (Part A, 2026-12-11) A function's address taken inside the module is its pla
     linking.md, until something needs it.  (b) Send every reference inside the module that isn't a call (rodata, and
     code's address forms other than jsl's) through the trampoline too, so pointers always agree: a little more linker
     code and a trampoline per function whose address is taken.
+    Answered (b), 2026-12-11.  Built: CAsm65Linker::SeldomAddressTaken.  A function is a place in text reached through
+    a global name, or a text section's start (the symbols have no type); calls (jsl, jml), jumps in the bank (jsr,
+    jmp) and branches stay direct, and so do labels inside a function (a switch's jump table).

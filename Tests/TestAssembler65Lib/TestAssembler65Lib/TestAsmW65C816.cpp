@@ -788,7 +788,8 @@ void TestAsmW65C816Banks(void)
 
 //A program with seldom code (CAsm65Linker::SetSeldom) and a late region.  Rare, the seldom entry, calls early code
 //(Early, which Start calls), code late code calls too (Shared, so late) and code only it calls (RareOnly), and reads rodata only it reads
-//(Table) and early data (gValue).  Start and the late code call Rare, and gPointer holds it.
+//(Table) and early data (gValue).  Start and the late code call Rare, and gPointer holds it.  Rare takes RareOnly's
+//address and reads it from rodata (RarePointer), and takes a label's inside it (Inner), into gTaken.
 #define TEST_ASM_W65C816_SELDOM_BASE	0x020000
 static const char* gszTestAsmW65C816Seldom =
 	".section rodata.Vectors, at $FFFC, keep\n"
@@ -830,6 +831,15 @@ static const char* gszTestAsmW65C816Seldom =
 	".section text.Rare\n"
 	".global Rare\n"
 	"Rare:\n"
+	"\t.width A, 16\n"
+	"\tpha\n"
+	"\tlda RareOnly & $FFFF\n"
+	"\tsta [gTaken]:24\n"
+	"\tlda [RarePointer]:24\n"
+	"\tsta [gTaken + 2]:24\n"
+	"\tlda Inner & $FFFF\n"
+	"\tsta [gTaken + 4]:24\n"
+	"\tpla\n"
 	"\tjsl Early\n"
 	"\tjsl Shared\n"
 	"\tjsl RareOnly\n"
@@ -843,7 +853,11 @@ static const char* gszTestAsmW65C816Seldom =
 	"\t.width A, 16\n"
 	"\tclc\n"
 	"\tadc 100\n"
+	"Inner:\n"
 	"\trtl\n"
+	".section rodata.RarePointer\n"
+	"RarePointer:\n"
+	"\t.long RareOnly\n"
 	".section rodata.Table\n"
 	"Table:\n"
 	"\t.word 1000\n"
@@ -857,7 +871,11 @@ static const char* gszTestAsmW65C816Seldom =
 	".section bss.Result\n"
 	".global Result\n"
 	"Result:\n"
-	"\t.space 2\n";
+	"\t.space 2\n"
+	".section bss.gTaken\n"
+	".global gTaken\n"
+	"gTaken:\n"
+	"\t.space 6\n";
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -901,8 +919,10 @@ static bool TestAsmW65C816LinkSeldom(CAsm65Linker* pcLinker, CAsm65Object* pcObj
 // Seldom code: what only Rare reaches is the module, from offset 0 (text
 // then rodata), and the rest refers to Rare through one trampoline (the
 // call, the late code's call and the pointer).  Code late code reaches too
-// is late.  The module's relocations are its own places only.  Loaded at
-// a bank as the kernal loads a driver, with the trampolines given its
+// is late.  A function's address taken inside the module is its
+// trampoline too (RareOnly's), and a label's inside a function is its
+// place.  The module's relocations are its own places only.  Loaded at a
+// bank as the kernal loads a driver, with the trampolines given its
 // address, the program runs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -926,6 +946,7 @@ void TestAsmW65C816Seldom(void)
 	int64				iEnd;
 	int64				iResult;
 	int64				iPointer;
+	int64				iTaken;
 	int64				iValue;
 	uint32				uiAddress;
 	size				i;
@@ -933,30 +954,32 @@ void TestAsmW65C816Seldom(void)
 
 	AssertTrue(TestAsmW65C816LinkSeldom(&cLinker, &cObject, gszTestAsmW65C816Seldom, NULL, true, true));
 	AssertString("", cLinker.GetErrors());
-	AssertSize(1, cLinker.NumSeldomTrampolines());
+	AssertSize(2, cLinker.NumSeldomTrampolines());
 	AssertTrue(cLinker.GetSymbol("Rare", &iRare));
 	AssertTrue(cLinker.GetSymbol("__seldom_trampolines", &iStart));
 	AssertTrue(cLinker.GetSymbol("__seldom_trampolines_end", &iEnd));
 	AssertLong(iStart, iRare);
-	AssertLong(4, iEnd - iStart);
+	AssertLong(8, iEnd - iStart);
 	AssertTrue(cLinker.GetSymbol("Shared", &iShared));
 	AssertTrue((iShared >= 0x01C000) && (iShared < 0x01D000));
 	AssertTrue(iRare < 0x01C000);
 	AssertTrue(cLinker.GetSymbol("gPointer", &iPointer));
 	AssertTrue(cLinker.GetSymbol("Result", &iResult));
+	AssertTrue(cLinker.GetSymbol("gTaken", &iTaken));
 	AssertFalse(cLinker.GetSymbol("RareOnly", &iValue));
 
-	//The module: Rare from 0, then RareOnly, then the rodata Table; both in the map's seldom part.
+	//The module: Rare from 0, then RareOnly, then the rodata RarePointer and Table; in the map's seldom part.
 	szSeldomMap = strstr(cLinker.GetMap(), "Seldom sections (offset in the module)\n");
 	AssertNotNull(szSeldomMap);
-	AssertTrue(strstr(szSeldomMap, "  0x00000000 0x00000017 text.Rare (seldom)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "  0x00000000 0x0000002f text.Rare (seldom)\n") != NULL);
 	AssertTrue(strstr(szSeldomMap, "text.RareOnly (seldom)\n") != NULL);
 	AssertTrue(strstr(szSeldomMap, "rodata.Table (seldom)\n") != NULL);
 	AssertTrue(strstr(szSeldomMap, "  0x00000000 G Rare (seldom)\n") != NULL);
 	AssertNull(strstr(szSeldomMap, "text.Shared"));
-	AssertInt(0x17 + 5 + 2, cLinker.GetSeldomSize());
+	AssertInt(0x2F + 5 + 4 + 2, cLinker.GetSeldomSize());
 
-	//Two fixups, the call to RareOnly and the read of Table; the rest are outside the module.
+	//Four fixups: the call to RareOnly, the reads of RarePointer and Table and Inner's address.  RareOnly's address
+	//(in Rare and RarePointer) is its trampoline; the rest are outside the module.
 	szErrors.Init();
 	cModule.Init();
 	AssertTrue(cModule.MakeSeldom(&cLinker, &szErrors));
@@ -968,7 +991,7 @@ void TestAsmW65C816Seldom(void)
 	psSection = cModuleObject.GetSection(0);
 	AssertString(ASM65_MODULE_SECTION, psSection->szName.Text());
 	AssertInt(cLinker.GetSeldomSize(), psSection->uiSize);
-	AssertSize(2, cModuleObject.NumRelocations());
+	AssertSize(4, cModuleObject.NumRelocations());
 	AssertSize(0, cModuleObject.NumSymbols());
 
 	//Loaded as the kernal loads a module, then the trampolines given its address.
@@ -1011,6 +1034,9 @@ void TestAsmW65C816Seldom(void)
 	AssertString("", cLockstep.GetDifferences());
 	AssertTrue(cLockstep.IsStopped());
 	AssertInt(1 + 10 + (1 + 10 + 100 + 1000 + 5000) * 2, cMemory.GetWord((uint32)iResult));
+	AssertInt((uint32)(iStart + 4) & 0xFFFF, (uint32)cMemory.GetWord((uint32)iTaken));
+	AssertInt((uint32)(iStart + 4) & 0xFFFF, (uint32)cMemory.GetWord((uint32)iTaken + 2));
+	AssertInt((TEST_ASM_W65C816_SELDOM_BASE + 0x2F + 4) & 0xFFFF, cMemory.GetWord((uint32)iTaken + 4));
 	AssertInt(0, (int)cMemory.NumBadAccesses());
 	cLockstep.Kill();
 	cFast.Kill();

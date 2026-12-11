@@ -263,10 +263,70 @@ const char* CAsm65Linker::SectionName(size uiSection)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+EAsm65SectionKind CAsm65Linker::SectionKind(size uiSection)
+{
+	SAsm65LinkObject*	psObject;
+
+	psObject = masObjects.Get(ObjectOfSection(uiSection));
+	return psObject->pcObject->GetSection(uiSection - psObject->uiFirstSection)->eKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the relocation psRelocation of object uiObject, whose target is
+// iValue in the seldom section uiTarget, takes a function's address inside
+// the module: then it is the function's trampoline, as outside, so a
+// function's address is the same wherever it is taken (the user,
+// 2026-12-11, SeldomCodePlan.txt QA1 (b)).  A function is a place in text
+// reached through a global name, or the start of a text section (the
+// compiler gives each function its own); a local label inside a function
+// (a switch's jump table) isn't.  Calls and jumps aren't taking an
+// address: a 3 byte plain field in code (jsl, jml), a field in the bank
+// of the instruction (jsr, jmp) and a relative one (a branch).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::SeldomAddressTaken(size uiObject, SAsm65Relocation* psRelocation, size uiTarget, int64 iValue)
+{
+	CAsm65Object*		pcObject;
+	SAsm65LinkObject*	psTargetObject;
+	SAsm65ObjectSymbol*	psSymbol;
+	bool				bGlobal;
+
+	pcObject = masObjects.Get(uiObject)->pcObject;
+	if (psRelocation->bRelative || (psRelocation->uiForm == ASM65RF_InBank))
+	{
+		return false;
+	}
+	if ((pcObject->GetSection(psRelocation->uiSection)->eKind == ASK65_Text) && (psRelocation->uiForm == ASM65RF_Plain) && (psRelocation->uiBytes == 3))
+	{
+		return false;
+	}
+	psTargetObject = masObjects.Get(ObjectOfSection(uiTarget));
+	if (psTargetObject->pcObject->GetSection(uiTarget - psTargetObject->uiFirstSection)->eKind != ASK65_Text)
+	{
+		return false;
+	}
+	bGlobal = false;
+	if (psRelocation->iTargetSection == ASM65_TARGET_SYMBOL)
+	{
+		psSymbol = pcObject->GetSymbol(psRelocation->uiTargetSymbol);
+		bGlobal = (psSymbol->eBinding != AB65_Local) || (psSymbol->iSection == ASM65_SECTION_UNDEFINED);
+	}
+	return bGlobal || (iValue == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A trampoline for every place in seldom code that a placed section
-// outside it refers to, and the object holding them (included, early).
-// Their operands are written once the module is laid out
-// (FillSeldomTrampolines).
+// outside it refers to, and for every function whose address seldom code
+// takes (SeldomAddressTaken), and the object holding them (included,
+// early).  Their operands are written once the module is laid out
+// (FillSeldomTrampolines).  Only code has a trampoline: a place outside
+// it can't refer to seldom rodata.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::PlanSeldom(void)
@@ -290,12 +350,21 @@ void CAsm65Linker::PlanSeldom(void)
 		{
 			psRelocation = psObject->pcObject->GetRelocation(j);
 			psLinkSection = GetLinkSection(i, psRelocation->uiSection);
-			if (!IsPlaced(psLinkSection) || psLinkSection->bSeldom)
+			if (!IsPlaced(psLinkSection))
 			{
 				continue;
 			}
 			if (!TargetPlace(i, psRelocation, &iSection, &iValue) || (iSection < 0) || !masSections.Get((size)iSection)->bSeldom)
 			{
+				continue;
+			}
+			if (psLinkSection->bSeldom && !SeldomAddressTaken(i, psRelocation, (size)iSection, iValue))
+			{
+				continue;
+			}
+			if (!psLinkSection->bSeldom && (SectionKind((size)iSection) != ASK65_Text))
+			{
+				Error(psObject->pcObject, psRelocation, "Refers to seldom rodata from outside seldom code", SectionName((size)iSection));
 				continue;
 			}
 			if (FindSeldomTrampoline((size)iSection, (uint32)iValue) < 0)
@@ -516,7 +585,11 @@ void CAsm65Linker::RelocateSeldom(void)
 			}
 			iField = (int64)psLinkSection->uiAddress + psRelocation->uiOffset;
 			psTarget = (iSection >= 0) ? masSections.Get((size)iSection) : NULL;
-			if (psTarget && psTarget->bSeldom)
+			if (psTarget && psTarget->bSeldom && SeldomAddressTaken(i, psRelocation, (size)iSection, iValue))
+			{
+				iValue = SeldomTrampolineAddress(FindSeldomTrampoline((size)iSection, (uint32)iValue));
+			}
+			else if (psTarget && psTarget->bSeldom)
 			{
 				iValue += psTarget->uiAddress;
 				if (!psRelocation->bRelative)

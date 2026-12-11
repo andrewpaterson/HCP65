@@ -289,6 +289,11 @@ built on the lazy and relocatable links ([`Assembler65Lib/Asm65LinkerSeldom.cpp`
 - A trampoline is `jml long`, its operand the place's offset in the module, which the loader adds the module's
   address to.  The plan's `jml [slot]` would read its slot from bank 0 (the W65C816's `jml [abs]`), where only
   sections with an address go.
+- A function's address is its trampoline inside the module too, so a pointer to it compares equal wherever it was
+  taken: I ruled (b) on 2026-12-11 (`SeldomCodePlan.txt` QA1).  The symbols don't say what a function is, so it is a
+  place in text reached through a global name or a text section's start (the compiler gives each function its own);
+  a call (a 3 byte field in code, `jsl` or `jml`), a field in the instruction's bank (`jsr`, `jmp`) and a branch
+  aren't taking its address ([`CAsm65Linker::SeldomAddressTaken`]).
 - The forbidden roots' walk ([`CAsm65Linker::CheckForbidden`]) follows everything, late and seldom entries too, and
   keeps where it came from to each section, so the error names the way to the seldom code.  It is the kernal's bus
   rule, checked: nothing an interrupt handler runs may be in main memory.

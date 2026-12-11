@@ -242,8 +242,11 @@ that isn't lazy or relocatable.  It goes with late code or without it.
 - The rest of the program reaches a place in the module (a call, a function pointer, a vtable
   entry) through a trampoline, a `jml` whose operand is the place's offset in the module.  The
   trampolines are early code, from `__seldom_trampolines` to `__seldom_trampolines_end`, 4 bytes
-  each.  The loader adds the module's address to each operand.  References inside the module
-  stay direct.  A function's address taken inside the module isn't the one taken outside it.
+  each.  The loader adds the module's address to each operand.  Calls, jumps and branches inside
+  the module stay direct, and so does the address of a label inside a function (a switch's jump
+  table).  A function's address taken inside the module (a function pointer, a vtable entry) is
+  its trampoline too, so it is the same wherever it is taken.  A function is a place in text
+  reached through a global name, or the start of a text section.
 - [`CAsm65Module::MakeSeldom`] writes the module as an object with one section, `module`, and
   a relocation for each of its own places (a target section of 0, the place's offset as the
   addend), as a driver's module is written.  The loader applies them as a driver's.
