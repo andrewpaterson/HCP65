@@ -10,7 +10,8 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
 | Files | Are | From |
 | --- | --- | --- |
 | `difftest.py` | Source | The driver: generates, filters, runs and compares; one folder per run. |
-| `night.py` | Source | A night's run: a snapshot of what is committed, built, run for hours, triaged and reduced, then a report. |
+| `night.py` | Source | A night's run: a snapshot of what is committed, built, run for hours, EMI, triaged and reduced, then a report. |
+| `emi.py` | Source | EMI: variants of a run's programs that agreed, lines their run never reached replaced by `;`, which must print the same checksum. |
 | `reduce.py` | Source | The reducer: a kept failure shrunk by cvise while it fails the same way. |
 | `triage.py` | Source | Triage: whose fault a kept failure is, in one of four piles. |
 | `findings.py` | Source | From triaged failures to `DifferentialFindings.txt`'s entries and `Differential.txt`'s cases. |
@@ -87,7 +88,8 @@ repositories.  In order:
 2. The snapshot goes in `~/CodaphelaDiff/night/<date>-<time>/src`, and its TestCppCompiler65Lib is built Release x64
    beside it.
 3. `difftest.py` runs for `-hours`, from the seed after the last night's (`~/CodaphelaDiff/night/next_seed`; 10001
-   the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.
+   the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.  Then `emi.py` for `-emi-hours` on that run's
+   programs that agreed (EMI, below); its failures go in the run's `failures` with the rest.
 4. `triage.py` on every kept failure, side by side.  Then each group of the compiler's failures (pile d) that is new,
    which no failure of any run is marked with an open finding for (`findings.py mark`), no open finding's pattern of
    `patterns.txt` matches and `known.txt` doesn't list, has its first failure reduced by `reduce.py` (an hour at most
@@ -96,16 +98,17 @@ repositories.  In order:
    little more than "differs"), so it is reduced too, and the report says whose signature it has
    (DifferentialTestingPlan.txt question 20).
 5. The morning's report, `night.txt` in the run's folder, also printed: the commit, what each phase took, the run's
-   `report.txt`, the failures by pile, the fixed findings failing again (below), the new groups and how far each was
+   `report.txt` and `emi.txt`, the failures by pile, the fixed findings failing again (below), the new groups and how far each was
    reduced, the failures each pattern of
    `patterns.txt` counted against its finding (with their first errors, to see a pattern isn't too wide), and the
    disk used.
-6. The snapshot and its build are deleted (`-keep` keeps them).  Logs: the run's `difftest.txt`, `triage.txt` and
-   `reduce.txt`.
+6. The snapshot and its build are deleted (`-keep` keeps them).  Logs: the run's `difftest.txt`, `emi-log.txt`,
+   `triage.txt` and `reduce.txt`.
 
 | Option | Default | Is |
 | --- | --- | --- |
 | `-hours` | 7 | Hours to start programs in. |
+| `-emi-hours` | 2 | Hours of EMI after the programs, added to `-hours` (DifferentialTestingPlan.txt question 23); 0 for none. |
 | `-reduce-hours` | 2 | Hours to reduce the new groups in. |
 | `-jobs` | 12 | Programs, triages and cvise's jobs at once. |
 | `-steps` | 20 | Millions of steps a program may run on a target. |
@@ -122,6 +125,35 @@ nohup python3 Tests/TestCppCompiler65Lib/Differential/night.py > ~/CodaphelaDiff
 
 In the morning, `cat ~/CodaphelaDiff/night/last.txt`, or the newest run's `night.txt`; then `findings.py list` on its
 `failures` folder and `draft` for each new group.
+
+## EMI
+
+```sh
+python3 Tests/TestCppCompiler65Lib/Differential/emi.py ~/CodaphelaDiff/runs/<run> -exe <build>/TestCppCompiler65Lib -root <folder> -hours 2
+```
+
+Equivalence modulo inputs (DifferentialTestingPlan.txt step 10; Le, Afshari and Su, PLDI 2014).  Each program of the
+run that agreed on both targets and has `-min-lines` lines or more (200: shorter ones run every line) is made again
+from its seed and checked to print the run's checksum, built natively by gcc `--coverage` at `-O0` and run, and gcov
+says which lines never ran (question 22: gcc's coverage, not our line table, which in an optimised build has no lines
+for code folded away).  A variant replaces some of those lines' statements by `;`: an expression statement, `break`,
+`continue`, `goto` or `return`; never a declaration, a label or the head of an `if`, a loop or a `switch`.  Each
+variant's lines are chosen with a probability of its own, 0.1 to 0.9, from a generator seeded with its name, so it can
+be made again.  The run never reached those lines, so every variant means what the program meant for it.  A variant is
+used only if gcc or g++ `-pedantic-errors` takes it and it prints the program's checksum natively at `-O0`; then this
+compiler builds and runs it on both targets, and a target that doesn't agree is a failure, kept as `difftest.py` keeps
+one: `failures/<set>-<lang>-<seed>-emi<k>`, with the variant `p<seed>e<k>.<lang>` (which `triage.py` and `reduce.py`
+take), the program as made, `original.<lang>`, and `outcome.json` (its `emi` says the variant, its probability and the
+lines replaced).  Every program gets a first variant, then a second, to `-variants` (50), until `-hours` have gone.  A
+W65C816 run can take another path where `int` is 16 bits; such a variant's difference is the width's, and triage's
+AVR check puts it in pile a.  It leaves `emi.csv` (a row a variant) and `emi.txt` (the counts) in the run's folder.
+
+| Option | Default | Is |
+| --- | --- | --- |
+| `-exe`, `-root`, `-jobs`, `-steps`, `-commit` | | As `difftest.py`'s; `-commit` the run's if not given. |
+| `-hours` | 2 | Start no variant after this many hours. |
+| `-min-lines` | 200 | The shortest program, in Csmith's lines, to make variants of. |
+| `-variants` | 50 | The most variants of one program. |
 
 ## Reducing a failure
 

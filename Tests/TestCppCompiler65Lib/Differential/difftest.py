@@ -27,6 +27,16 @@ SETS = {
 CHECKSUM = re.compile(r'checksum = ([0-9A-F]{8})')
 
 
+def CsmithArgs(szSet, szLang, iSeed):
+	#Csmith's command for a program of a set and language: the same seed gives the same program (emi.py makes them again).
+	return ['csmith', '--seed', str(iSeed)] + SETS[szSet][0] + (['--lang-cpp', '--cpp11'] if szLang == 'cpp' else [])
+
+
+def PlatformInfo(szSet):
+	#The platform.info Csmith reads in the folder it runs in: the set's int size (question 10).
+	return 'integer size = %d\npointer size = 4\n' % SETS[szSet][1]
+
+
 def Run(aszArgs, fTimeout, szCwd=None, dEnv=None):
 	#(return code or 'timeout', stdout, stderr, seconds).
 	fStart = time.time()
@@ -145,7 +155,7 @@ class CRun:
 				szGen = self.GenDir(szSet, szLang)
 				os.makedirs(szGen)
 				with open(os.path.join(szGen, 'platform.info'), 'w') as f:
-					f.write('integer size = %d\npointer size = 4\n' % SETS[szSet][1])
+					f.write(PlatformInfo(szSet))
 
 	def GenDir(self, szSet, szLang):
 		return os.path.join(self.szDir, 'gen', '%s-%s' % (szSet, szLang))
@@ -168,8 +178,7 @@ class CRun:
 		szFile = os.path.join(szWork, 'p%d.%s' % (iSeed, szLang))
 		d = {'set': szSet, 'lang': szLang, 'seed': iSeed, 'times': {}}
 
-		aszArgs = ['csmith', '--seed', str(iSeed)] + SETS[szSet][0] + (['--lang-cpp', '--cpp11'] if szLang == 'cpp' else [])
-		rc, out, err, t = Run(aszArgs, 120, self.GenDir(szSet, szLang))
+		rc, out, err, t = Run(CsmithArgs(szSet, szLang, iSeed), 120, self.GenDir(szSet, szLang))
 		d['times']['generate'] = t
 		d['lines'] = out.count('\n')
 		if rc != 0:

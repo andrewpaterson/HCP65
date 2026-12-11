@@ -2,13 +2,15 @@
 # night.py: a night's differential run (CppCompilerLib/DifferentialTestingPlan.txt step 9).  README.md beside this
 # says how to run it.
 #
-#   python3 night.py [-hours 7] [-reduce-hours 2] [-jobs 12] [-min-free 50] [-seed <first>] [-keep]
+#   python3 night.py [-hours 7] [-emi-hours 2] [-reduce-hours 2] [-jobs 12] [-min-free 50] [-seed <first>] [-keep]
 #
 # 1. Refuses to start with less than -min-free GB free, or while another night's run is going.
 # 2. Snapshots what is committed (git archive HEAD of CommonLibraries, and of HCP65's Libraries and this suite) into
 #    ~/CodaphelaDiff/night/<run>/src: uncommitted work in the checkouts is not tested and is never touched.
 # 3. Builds the snapshot's TestCppCompiler65Lib, Release x64, in ~/CodaphelaDiff/night/<run>/build.
 # 4. difftest.py for -hours, from the seed after the last night's (~/CodaphelaDiff/night/next_seed).
+# 4b. emi.py for -emi-hours on that run's programs that agreed (step 10; question 23: added after the 7, not taken
+#    from them): their variants' failures go in the run's failures folder with the rest.
 # 5. triage.py on every kept failure; then, for each group of the compiler's failures (pile d) that no open finding
 #    is marked with (or by a pattern of patterns.txt) and known.txt doesn't list, reduce.py on its first failure and
 #    triage.py again, for at most -reduce-hours.  A fixed finding's mark (its "Since:" line) explains a failure only
@@ -214,6 +216,13 @@ class CNight:
 		shutil.copy(szDiffLog, os.path.join(self.szRun, 'difftest.txt'))
 		Log('Programs done: %s' % self.szRun)
 
+		if a.emi_hours > 0:
+			fStart = time.time()
+			Run([sys.executable, os.path.join(HERE, 'emi.py'), self.szRun, '-exe', self.szExe, '-root', self.szSrc, '-hours', str(a.emi_hours),
+				 '-jobs', str(a.jobs), '-steps', str(a.steps), '-commit', self.szCommit], os.path.join(self.szRun, 'emi-log.txt'))
+			self.Phase('emi', fStart)
+			Log('EMI done: %s' % os.path.join(self.szRun, 'emi.txt'))
+
 		aszFailures = findings.Failures([self.szFailures])
 		fStart = time.time()
 		szTriageLog = os.path.join(self.szRun, 'triage.txt')
@@ -258,6 +267,10 @@ class CNight:
 		with open(os.path.join(self.szRun, 'report.txt')) as f:
 			L += ['  ' + l for l in f.read().splitlines()]
 		L.append('')
+		if os.path.exists(os.path.join(self.szRun, 'emi.txt')):
+			with open(os.path.join(self.szRun, 'emi.txt')) as f:
+				L += ['  ' + l for l in f.read().splitlines()]
+			L.append('')
 		aRows, dMarked = findings.Rows([self.szFailures])
 		L.append('Kept failures by pile, per failing target: ' + (', '.join('%s %d' % (p, sum(1 for r in aRows if r['d'].get('pile') == p)) for p in ('a', 'b', 'c', 'd')) if aRows else 'none'))
 		iGone = sum(1 for r in aRows if r['d'].get('pile') is None)
@@ -315,6 +328,7 @@ def main():
 	os.environ['LC_ALL'] = 'C'		#gcc's messages in plain quotes, as triage.py wants.
 	p = argparse.ArgumentParser(description='A night\'s differential run (README.md).')
 	p.add_argument('-hours', type=float, default=7, help='hours to start programs in')
+	p.add_argument('-emi-hours', dest='emi_hours', type=float, default=2, help='hours of EMI variants after the programs (emi.py); 0 for none')
 	p.add_argument('-reduce-hours', dest='reduce_hours', type=float, default=2, help='hours to reduce the new groups in, at most one each')
 	p.add_argument('-jobs', type=int, default=12)
 	p.add_argument('-steps', type=int, default=20, help='millions of steps a program may run on a target')
