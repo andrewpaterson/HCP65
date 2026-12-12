@@ -30,8 +30,6 @@ void CHCP65KernalBuilder::Init(EHCP65KernalImage eImage)
 		//in the banks the boot loader reads it into.
 		mcImage.Init("OS.SYS", HCP65_OS_SIZE, 0xFF, HCP65_RAM_END, HCP65_OS_START);
 		mcImage.AddRegion(HCP65_OS_START, HCP65_OS_CODE_END, 0);
-		mcImage.SetLate(HCP65_LATE_FILE, HCP65_LATE_START, HCP65_LATE_END);
-		mcImage.SetSeldom(HCP65_SELDOM_FILE);
 	}
 	muiCodeEnd = 0;
 	mszErrors.Init();
@@ -80,7 +78,7 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	bResult = HCP65AddProgram(&mcBuilder, szCommonLibraries, szHCP65Libraries, szProject.Text(), (meImage == HKI_Boot) ? szKernal : NULL, NULL);
 	if (meImage != HKI_Boot)
 	{
-		bResult = AddProjectNames(szProject.Text()) && bResult;
+		bResult = ReadProjectLink(szProject.Text()) && bResult;
 	}
 	szProject.Kill();
 
@@ -192,32 +190,53 @@ static bool HCP65ProjectNames(const char* szProject, const char* szElement, CArr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The late entries, seldom entries and the roots forbidden seldom code,
-// as the kernal's project (szProjectFile) lists them in its HCP65Link
-// group (LateEntries, SeldomEntries and SeldomForbidden), so the kernal
-// is built here with the lists hcp65build uses.  False, with an error, if
+// The kernal's late code and seldom code, as its project (szProjectFile)
+// says in its HCP65Link group (LateFile, LateRegion as Start-End,
+// LateEntries, SeldomFile, SeldomEntries and SeldomForbidden), so the
+// kernal is built here as hcp65build builds it.  False, with an error, if
 // it can't be read or one is missing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65KernalBuilder::AddProjectNames(const char* szProjectFile)
+bool CHCP65KernalBuilder::ReadProjectLink(const char* szProjectFile)
 {
 	CTextFile	cProject;
+	CArrayChars	aszLateFile;
+	CArrayChars	aszLateRegion;
 	CArrayChars	aszLate;
+	CArrayChars	aszSeldomFile;
 	CArrayChars	aszEntries;
 	CArrayChars	aszForbidden;
+	char*		szEnd;
+	uint32		uiStart;
+	uint32		uiEnd;
 	bool		bResult;
 	size		i;
 
 	cProject.Init();
+	aszLateFile.Init();
+	aszLateRegion.Init();
 	aszLate.Init();
+	aszSeldomFile.Init();
 	aszEntries.Init();
 	aszForbidden.Init();
 	bResult = cProject.Read(szProjectFile) &&
+			  HCP65ProjectNames(cProject.Text(), "LateFile", &aszLateFile) && (aszLateFile.NumElements() == 1) &&
+			  HCP65ProjectNames(cProject.Text(), "LateRegion", &aszLateRegion) && (aszLateRegion.NumElements() == 1) &&
 			  HCP65ProjectNames(cProject.Text(), "LateEntries", &aszLate) &&
+			  HCP65ProjectNames(cProject.Text(), "SeldomFile", &aszSeldomFile) && (aszSeldomFile.NumElements() == 1) &&
 			  HCP65ProjectNames(cProject.Text(), "SeldomEntries", &aszEntries) &&
 			  HCP65ProjectNames(cProject.Text(), "SeldomForbidden", &aszForbidden);
 	if (bResult)
 	{
+		uiStart = (uint32)strtoul(aszLateRegion.GetText(0), &szEnd, 0);
+		bResult = (*szEnd == '-');
+		uiEnd = bResult ? (uint32)strtoul(szEnd + 1, &szEnd, 0) : 0;
+		bResult = bResult && (*szEnd == '\0') && (uiEnd > uiStart);
+	}
+	if (bResult)
+	{
+		mcImage.SetLate(aszLateFile.GetText(0), uiStart, uiEnd);
+		mcImage.SetSeldom(aszSeldomFile.GetText(0));
 		for (i = 0; i < aszLate.NumElements(); i++)
 		{
 			mcImage.AddLateEntry(aszLate.GetText(i));
@@ -233,13 +252,16 @@ bool CHCP65KernalBuilder::AddProjectNames(const char* szProjectFile)
 	}
 	else
 	{
-		mszErrors.Append("The kernal's project has no LateEntries, SeldomEntries or SeldomForbidden: ");
+		mszErrors.Append("The kernal's project hasn't each of LateFile, LateRegion (Start-End), LateEntries, SeldomFile, SeldomEntries and SeldomForbidden: ");
 		mszErrors.Append(szProjectFile);
 		mszErrors.AppendNewLine();
 	}
 	aszForbidden.Kill();
 	aszEntries.Kill();
+	aszSeldomFile.Kill();
 	aszLate.Kill();
+	aszLateRegion.Kill();
+	aszLateFile.Kill();
 	cProject.Kill();
 	return bResult;
 }
@@ -344,6 +366,18 @@ const char* CHCP65KernalBuilder::GetErrors(void) const
 CCPP65Builder* CHCP65KernalBuilder::GetBuilder(void)
 {
 	return mbBuilder ? &mcBuilder : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The image's layout: its regions, late code and seldom code, as Build
+// read them from the project.
+//
+//////////////////////////////////////////////////////////////////////////
+CAsm65Image* CHCP65KernalBuilder::GetLayout(void)
+{
+	return &mcImage;
 }
 
 

@@ -13,12 +13,12 @@
 #define HCP65_OS_SIZE				(HCP65_OS_CODE_END - HCP65_OS_START)
 #define HCP65_RAM_END				0x07FC00	//MPU RAM below the remap table: the kernal's code, data and bss.
 #define HCP65_OS_PATH				"\\OS\\OS.SYS"
-#define HCP65_LATE_FILE				"OS2.SYS"	//The kernal's late code (HCP65Kernal.vcxproj's LateFile, LateRegion and LateEntries, which Build reads),
-#define HCP65_LATE_PATH				"\\OS\\OS2.SYS"	//written beside OS.SYS.
+#define HCP65_LATE_FILE				"OS2.SYS"	//The kernal's late code, written beside OS.SYS, as HCP65Kernal.vcxproj's LateFile and
+#define HCP65_LATE_PATH				"\\OS\\OS2.SYS"	//LateRegion say (Build reads them and LateEntries; the Boot test checks they are these).
 #define HCP65_LATE_START			0x070000
 #define HCP65_LATE_END				0x07F000
-#define HCP65_SELDOM_FILE			"OS3.SYS"	//The kernal's seldom code (HCP65Kernal.vcxproj's SeldomFile, SeldomEntries and
-#define HCP65_SELDOM_PATH			"\\OS\\OS3.SYS"	//SeldomForbidden, which Build reads), a module written beside OS.SYS.
+#define HCP65_SELDOM_FILE			"OS3.SYS"	//The kernal's seldom code, a module written beside OS.SYS, as its SeldomFile says (Build
+#define HCP65_SELDOM_PATH			"\\OS\\OS3.SYS"	//reads it, SeldomEntries and SeldomForbidden).
 #define HCP65_TABLES_START			0x400000	//The maths tables in main memory, physically (boot.exe loads them: UserMathTables.asm; a process sees them at $FB0000).
 #define HCP65_TABLES_END			0x440000	//MULT, then INVERT's upper half (HCP65User.h's KERNAL_MATH_...).
 #define HCP65_MATH_MULT_SIZE		0x20000
@@ -70,10 +70,11 @@ public:
 	bool			GetSymbol(const char* szName, uint32* puiAddress);
 	const char*		GetErrors(void) const;
 	CCPP65Builder*	GetBuilder(void);
+	CAsm65Image*	GetLayout(void);
 
 protected:
 	bool			MakeImage(void);
-	bool			AddProjectNames(const char* szProjectFile);
+	bool			ReadProjectLink(const char* szProjectFile);
 };
 
 

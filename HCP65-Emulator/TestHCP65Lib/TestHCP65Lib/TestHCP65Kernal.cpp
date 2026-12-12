@@ -1192,6 +1192,34 @@ static bool TestKernalIsSeldom(STestKernal* psKernal, const char* szSymbol)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// szEntry, a seldom entry of the kernal, is reached through its trampoline
+// in OS.SYS, a jml: its register entry's (szEntry.ax) if it has one, as a
+// direct call uses that, else its own.  Its address, or 0.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalSeldomTrampoline(STestKernal* psKernal, const char* szEntry)
+{
+	CChars	szName;
+	uint32	uiAddress;
+	bool	bFound;
+
+	szName.Init(szEntry);
+	szName.Append(".ax");
+	bFound = psKernal->cOS.GetSymbol(szName.Text(), &uiAddress) || psKernal->cOS.GetSymbol(szEntry, &uiAddress);
+	szName.Kill();
+	AssertTrue(bFound);
+	if (!bFound)
+	{
+		return 0;
+	}
+	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
+	AssertInt(ASM65_SELDOM_JML, psKernal->cOS.GetImageAt(uiAddress)[0]);
+	return uiAddress;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Builds the boot loader's ROM and the kernal, and writes them to
 // Output/Boot.rom (which the emulator boots) and Output/OS.SYS (which
 // TestKernalCopyBlankCard puts on every card).  The boot loader runs from
@@ -1203,11 +1231,12 @@ static bool TestKernalIsSeldom(STestKernal* psKernal, const char* szSymbol)
 static bool TestKernalBuild(STestKernal* psKernal)
 {
 	static const char*	aszEntries[TEST_HCP65_COP_ENTRIES] = { "", ".axy", ".ax", ".a" };
-	static const char*	aszFatWriteEntries[] = { "_CFatFile__Write.ax", "_CFatFile__Truncate.ax", "_CFatFile__Flush", "_CFatVolume__CreateFATEntry", "_CFatVolume__FreeDirectoryEntry", NULL };
 	CAsmLineTable*		pcLines;
 	SAsmLineEntry*		psLine;
+	CAsm65Image*		pcLayout;
 	uint32				uiAddress;
 	char				szName[64];
+	size				k;
 	int					i;
 	int					j;
 
@@ -1225,7 +1254,7 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue(uiAddress >= HCP65_BOOT_TEXT);
 	AssertTrue(psKernal->cOS.GetCodeEnd() > 0x10000);
 	AssertTrue(psKernal->cOS.GetCodeEnd() <= HCP65_OS_CODE_END);
-	AssertInt(0x5C, psKernal->cOS.GetImage()[0]);
+	AssertInt(ASM65_SELDOM_JML, psKernal->cOS.GetImage()[0]);
 	AssertInt(HCP65_OS_SIZE, psKernal->cOS.GetImageSize());
 	//Its late code (OS2.SYS) is in bank 7 below the remap table's pages, and the rest of the start up is in it.
 	AssertTrue(psKernal->cOS.GetSymbol("__late_start", &uiAddress));
@@ -1241,26 +1270,21 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	psKernal->uiSeldomBanks = (psKernal->cOS.GetBuilder()->GetLinker()->GetSeldomSize() + 0xFFFF) >> 16;
 	AssertTrue(psKernal->uiSeldomBanks > 0);
 	AssertTrue(psKernal->cOS.GetBuilder()->GetLinker()->NumSeldomTrampolines() > 0);
-	//The seldom entries (HCP65Kernal.vcxproj's SeldomEntries): the program calls, and the rare file and system calls.
-	AssertTrue(psKernal->cOS.GetSymbol("_KernalSeldomFileCall.ax", &uiAddress));
-	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
-	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
-	AssertTrue(psKernal->cOS.GetSymbol("_KernalSeldomSystemCall.ax", &uiAddress));
-	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
-	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
-	AssertTrue(psKernal->cOS.GetSymbol("_KernalCallProgram.ax", &uiAddress));
-	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
-	AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
-	psKernal->uiSeldomJump = uiAddress;
-	//BaseLib's FAT write path is compiled C++ in the seldom code, reached through its ways in (FAT_WRITE_ENTRY, seldom
-	//entries); the read path, the FAT assembly, stays in OS.SYS; and the clock's reading, which only the write path's
-	//dates use, is seldom too (SeldomCodePlan.txt D).
-	for (i = 0; aszFatWriteEntries[i]; i++)
+	//The seldom entries (HCP65Kernal.vcxproj's SeldomEntries, as the builder read them): the program calls, the rare
+	//file and system calls, the card's volume, and BaseLib's FAT write path, compiled C++ reached through its ways in
+	//(FAT_WRITE_ENTRY).  The read path, the FAT assembly, stays in OS.SYS; and the clock's reading, which only the write
+	//path's dates use, is seldom too (SeldomCodePlan.txt D).
+	pcLayout = psKernal->cOS.GetLayout();
+	AssertString(HCP65_LATE_FILE, pcLayout->GetLateFile());
+	AssertInt(HCP65_LATE_START, pcLayout->GetLateStart());
+	AssertInt(HCP65_LATE_END, pcLayout->GetLateEnd());
+	AssertString(HCP65_SELDOM_FILE, pcLayout->GetSeldomFile());
+	AssertTrue(pcLayout->NumSeldomEntries() >= 9);
+	for (k = 0; k < pcLayout->NumSeldomEntries(); k++)
 	{
-		AssertTrue(psKernal->cOS.GetSymbol(aszFatWriteEntries[i], &uiAddress));
-		AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
-		AssertInt(0x5C, psKernal->cOS.GetImageAt(uiAddress)[0]);
+		TestKernalSeldomTrampoline(psKernal, pcLayout->GetSeldomEntry(k));
 	}
+	psKernal->uiSeldomJump = TestKernalSeldomTrampoline(psKernal, "_KernalCallProgram");
 	AssertTrue(psKernal->cOS.GetSymbol("_CFatFile__Read", &uiAddress));
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatFile__Read"));
