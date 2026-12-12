@@ -94,6 +94,33 @@ bool CHCP65ScreenDraw::Draw(Ptr<CCanvas> pCanvas)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many times as big as the frame fits sSize, at least once: Scale's
+// and PicturePoint's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65ScreenDraw::FitScale(SInt32Vec2 sSize)
+{
+	uint32	uiWidth;
+	uint32	uiHeight;
+	uint32	uiScale;
+
+	if ((sSize.x <= 0) || (sSize.y <= 0))
+	{
+		return 1;
+	}
+	uiWidth = (uint32)mpImage->GetWidth();
+	uiHeight = (uint32)mpImage->GetHeight();
+	uiScale = (uint32)sSize.x / uiWidth;
+	if ((uint32)sSize.y / uiHeight < uiScale)
+	{
+		uiScale = (uint32)sSize.y / uiHeight;
+	}
+	return (uiScale < 1) ? 1 : uiScale;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The cel is the frame as many times as big as fits sSize (at least once),
 // each pixel a square of them.  Made again when the frame or the scale
 // changes.
@@ -114,19 +141,7 @@ void CHCP65ScreenDraw::Scale(SInt32Vec2 sSize)
 
 	uiWidth = (uint32)mpImage->GetWidth();
 	uiHeight = (uint32)mpImage->GetHeight();
-	uiScale = 1;
-	if ((sSize.x > 0) && (sSize.y > 0))
-	{
-		uiScale = (uint32)sSize.x / uiWidth;
-		if ((uint32)sSize.y / uiHeight < uiScale)
-		{
-			uiScale = (uint32)sSize.y / uiHeight;
-		}
-		if (uiScale < 1)
-		{
-			uiScale = 1;
-		}
-	}
+	uiScale = FitScale(sSize);
 
 	if (uiScale != muiScale)
 	{
@@ -252,15 +267,7 @@ bool CHCP65ScreenDraw::PicturePoint(SInt32Vec2 sCanvasSize, int x, int y, int* p
 	}
 	iWidth = mpImage->GetWidth();
 	iHeight = mpImage->GetHeight();
-	iScale = sCanvasSize.x / iWidth;
-	if (sCanvasSize.y / iHeight < iScale)
-	{
-		iScale = sCanvasSize.y / iHeight;
-	}
-	if (iScale < 1)
-	{
-		iScale = 1;
-	}
+	iScale = (int)FitScale(sCanvasSize);
 	x -= (sCanvasSize.x - iWidth * iScale) / 2;
 	y -= (sCanvasSize.y - iHeight * iScale) / 2;
 	x = (x < 0) ? 0 : x / iScale;

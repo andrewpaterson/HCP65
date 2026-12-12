@@ -43,6 +43,7 @@ public:
 
 protected:
 	void	Scale(SInt32Vec2 sSize);
+	uint32	FitScale(SInt32Vec2 sSize);
 };
 
 
