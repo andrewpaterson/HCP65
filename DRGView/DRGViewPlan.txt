@@ -568,7 +568,8 @@ G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,68
       Instead DRGView bakes each pose at the time of its nearest key (CConnectionAnimation::GetMatrix gives the key
       itself, no decomposing, when the time is a key's): at most 1/120 s from now, which can't be seen.  The pose
       times come from the first track's keys; a track whose keys are at other times blends as now.  DRGView only,
-      no SupportLib change.  Saves the 289M and the blends around them, about 300M of Apply's 479M (estimate).
+      no SupportLib change.  At a key GetMatrix copies the key, so all of its blending goes: the decomposes 289M,
+      the composes 101M, the slerps 52M and the blend's own floats 66M, about 505M of Apply's 539M (the call tree).
       Not recommended: DRGShrink baking the poses into the DRG on the PC (a new chunk, the DRG tied to Raster65's
       bones), or the keys stored decomposed in the file (the DRG's format changes, every DRG written again).
   (c) The bone lookup: CInstance::GetBoneConnection searches the instance's connections, making a Ptr of each it
@@ -586,9 +587,12 @@ G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,68
       SupportLib API; the other way, a CImageAccessor::GetRow, would need CChannelsAccessor (StandardLib) to
       read a run too.
   (e) The cooked mesh's material lookups: CookedMesh.cpp takes a CMaterial* from CArray<CMaterial>::Get (a Ptr made
-      and freed) per face and per corner, 6,139 calls, 90M.  GetPlain instead where only the pointer is kept (four
-      places; the one adding to mapMaterials keeps its Ptr): about 88M.  RenderLib; TestCookedMesh as it is.
-      Not done: CScene::UpdateConnections' SFloat4x4::Determinant (46M) for each connection's parity.
+      and freed) per face and per corner, 6,139 calls: 90M in Get, which makes two Ptrs, and 22M freeing the one it
+      returns, about 18K cycles a lookup.  GetPlain instead where only the pointer is kept (four places; the one
+      adding to mapMaterials keeps its Ptr): about 110M.  RenderLib; TestCookedMesh as it is.
+      Not planned, from the call tree: CScene::UpdateConnections' SFloat4x4::Determinant (52M, 603 calls) for each
+      connection's parity; CSceneAnimation::GetDuration making 201 Ptrs a call over the tracks (12.8M, 10 calls);
+      reading the faces reallocating an array on each of 4,602 adds (22M); CMeshNormals::AddFace's floats (75M).
 
 
 Part H: CImageCopier copies rows
