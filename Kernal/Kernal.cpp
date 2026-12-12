@@ -109,15 +109,18 @@ static void KernalReadSettings(const char* szText, bool* pbConsoleUART)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The start up program and its argument: STARTUP.TXT's first line, a path
-// and then (after spaces) a decimal number, or KERNAL_DEFAULT_STARTUP and
-// 0 without the file.  szPath holds KERNAL_STARTUP_LENGTH.  The lines
+// The start up program and its arguments: STARTUP.TXT's first line, a
+// path and then (after spaces) its arguments to the line's end, or
+// KERNAL_DEFAULT_STARTUP and none without the file.  szPath holds
+// KERNAL_STARTUP_LENGTH, szArguments KERNAL_STARTUP_LENGTH + 1: arguments
+// as long as KERNAL_COMMAND_LINE_SIZE are kept so, for KernalCreateProcess
+// to refuse, not cut.  The lines
 // after it are settings, one a line: KERNAL_STARTUP_CONSOLE_UART sets
 // *pbConsoleUART (the console's text goes to the UART as well, HCP65-IDE's
 // TestBaseLibOnHCP65Plan.txt T3).  Anything else is ignored.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsoleUART)
+static void KernalReadStartUp(char* szPath, char* szArguments, bool* pbConsoleUART)
 {
 	CFatFile	cFile;
 	char		szLine[KERNAL_STARTUP_READ];
@@ -126,7 +129,7 @@ static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsole
 	uint16		uiLength;
 
 	strcpy(szPath, KERNAL_DEFAULT_STARTUP);
-	*puiArgument = 0;
+	szArguments[0] = '\0';
 	*pbConsoleUART = false;
 	if (KernalOpenOn(&cFile, &gcKernalVolume, KERNAL_STARTUP_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
@@ -164,11 +167,17 @@ static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsole
 	{
 		pc++;
 	}
-	while ((*pc >= '0') && (*pc <= '9'))
+	uiLength = 0;
+	while ((pc[uiLength] != '\0') && (pc[uiLength] != '\r') && (pc[uiLength] != '\n') && (uiLength < KERNAL_STARTUP_LENGTH))
 	{
-		*puiArgument = (uint16)(*puiArgument * 10 + (*pc - '0'));
-		pc++;
+		uiLength++;
 	}
+	while ((uiLength > 0) && ((pc[uiLength - 1] == ' ') || (pc[uiLength - 1] == '\t')))
+	{
+		uiLength--;
+	}
+	memcpy(szArguments, pc, uiLength);
+	szArguments[uiLength] = '\0';
 }
 
 
@@ -240,7 +249,7 @@ void KernalFixSeldom(uint32 uiBase)
 extern "C" void KernalLate(void)
 {
 	char	szStartUp[KERNAL_STARTUP_LENGTH];
-	uint16	uiArgument;
+	char	szArguments[KERNAL_STARTUP_LENGTH + 1];
 	bool	bConsoleUART;
 
 	KernalInitScheduler();
@@ -249,10 +258,10 @@ extern "C" void KernalLate(void)
 	gcKernalConsole.Init();
 	gcKernalScreen.Init();
 
-	KernalReadStartUp(szStartUp, &uiArgument, &bConsoleUART);
+	KernalReadStartUp(szStartUp, szArguments, &bConsoleUART);
 	gcKernalConsole.SetCopyToUART(bConsoleUART);
-	gsKernalStatus.uiBootArgument = uiArgument;
-	gsKernalStatus.uiBootResult = KernalRunExecutable(szStartUp, uiArgument, &gsKernalStatus.uiExitCode);
+	gsKernalStatus.uiBootArguments = (uint16)strlen(szArguments);
+	gsKernalStatus.uiBootResult = KernalRunExecutable(szStartUp, szArguments, &gsKernalStatus.uiExitCode);
 	KernalEndAllProcesses();
 	gcKernalConsole.Finish();
 	gsKernalStatus.uiHeapPeak = (uint32)gcHeap.PeakBytes();

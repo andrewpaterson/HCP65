@@ -342,6 +342,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_KERNAL_PROCESS_EXITED			5
 #define TEST_KERNAL_BREAK_EXIT_CODE			0xFFFF		//Kernal/KernalProcess.h's KERNAL_BREAK_EXIT_CODE.
 #define TEST_KERNAL_PROCESS_BAD_ADDRESS		7
+#define TEST_KERNAL_PROCESS_BAD_ARGUMENTS	22		//Kernal/KernalProcess.h's KERNAL_PROCESS_BAD_ARGUMENTS.
 #define TEST_HCP65_MISPLACED_CARD		TestKernalOutput("Misplaced.img")	//The card with a misplaced modplay.exe.
 #define TEST_HCP65_NO_SELDOM_CARD		TestKernalOutput("NoSeldom.img")	//Cards without OS3.SYS, or a bad one.
 #define TEST_HCP65_MISPLACED_AT			0xFB0000	//In the maths tables' banks, where no code may go.
@@ -382,7 +383,7 @@ struct STestKernalStatus
 	uint16	uiBootResult;
 	uint16	uiExitCode;
 	uint16	uiUserValue;
-	uint16	uiBootArgument;
+	uint16	uiBootArguments;
 	uint16	uiSDCards;
 	uint16	uiSDSocket;
 	uint32	uiStrayInterrupts;

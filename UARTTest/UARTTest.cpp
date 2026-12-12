@@ -21,6 +21,10 @@
 uint8	gauiUARTTestBuffer[256];
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The child, while the parent has the TTL port open: the TTL port is in
@@ -176,7 +180,7 @@ uint16 UARTTestChildOwnership(uint16 uiRS232, uint16* puiRS232)
 		return 1;
 	}
 	uiExitCode = 0xFFFF;
-	if (KernalExecute(UART_TEST_PATH, UART_TEST_CHILD, &uiExitCode) != KERNAL_RESULT_EXITED)
+	if (KernalExecute(UART_TEST_PATH, KernalNumberArguments(UART_TEST_CHILD, gszArguments), &uiExitCode) != KERNAL_RESULT_EXITED)
 	{
 		return 2;
 	}
@@ -345,13 +349,14 @@ uint16 UARTTestEcho(uint16 uiTTL)
 // UART_TEST_CHILD it is the child (UARTTestChild).
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiTTL;
 	uint16	uiRS232;
 	uint16	uiResult;
 
-	if (KernalGetArgument() == UART_TEST_CHILD)
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == UART_TEST_CHILD)
 	{
 		return UARTTestChild();
 	}

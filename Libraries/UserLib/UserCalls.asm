@@ -29,20 +29,24 @@ _KernalPutValue:
 		rtl
 
 		.section text.KernalExecute
-		.global _KernalExecute.axy
-_KernalExecute.axy:
+		.global _KernalExecute.ax
+_KernalExecute.ax:
 		.dfunction "KernalExecute"
 		.width (A, X), 16
 		pha
-		lda [S + 8]
+		lda [S + 12]
 		pha
-		lda [S + 8]
+		lda [S + 12]
 		pha
-		phy
+		lda [S + 12]
+		pha
+		lda [S + 12]
+		pha
 		phx
-		lda [S + 9]
+		lda [S + 11]
 		pha
 		jsl _KernalExecute
+		ply
 		ply
 		ply
 		ply
@@ -59,17 +63,6 @@ _KernalExecute:
 		clc
 		adc 4
 		cop 2
-		rtl
-
-		.section text.KernalGetArgument
-		.global _KernalGetArgument
-_KernalGetArgument:
-		.dfunction "KernalGetArgument"
-		.width (A, X), 16
-		tsc
-		clc
-		adc 4
-		cop 3
 		rtl
 
 		.section text.KernalFileSize

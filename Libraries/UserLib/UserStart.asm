@@ -5,7 +5,8 @@
 ; the direct page (at USER_DIRECT_PAGE: the bank's first bytes are the kernal's NULL canary, and $000200 its stack
 ; canary, which the stack must stay above: Kernal/KernalProcess.h), clears bss, has the kernal load the maths tables in a
 ; program linked with them (UserMathTables.asm's KernalLoadMathTables), calls the init table's routines (each global's R_Initialise, in link order) and main
-; (std::terminate if an exception leaves it, in a program built with exceptions), then
+; with argc and argv (Libc65's __MainArguments, from the command line the kernal wrote: HCP65User.h's
+; SKernalCommandLine) (std::terminate if an exception leaves it, in a program built with exceptions), then
 ; runs the exit lists (Libc65's __RunAtExit when stdlib.cpp is linked, else the compiler's R_RunExitLists: the atexit
 ; functions and the destructors of what was made at start up and of static locals, last first) and the fini table's
 ; routines last first, and exits with main's result (COP 0), after Libc65's console has written the line it holds
@@ -103,8 +104,19 @@ UserInitialiseCall:
 		sta [D + 2]
 		bra UserInitialise
 UserMain:
+		; main(int argc, char** argv) at its stack entry, the arguments pushed in reverse and taken off after it, so a
+		; main declared with none is called the same way: Libc65's __MainArguments splits the command line the kernal
+		; wrote at KERNAL_COMMAND_LINE_ADDRESS into __MainArgv and returns argc.  ply keeps main's carry and A.
+		jsl ___MainArguments
+		.width (A, X), 16
+		pea ___MainArgv >> 16
+		pea ___MainArgv & 0xFFFF
+		pha
 		jsl _main
 		.width (A, X), 16
+		ply
+		ply
+		ply
 		; In a program built with exceptions (R_Exceptions: its units define it) main returns with the carry set when an
 		; exception nobody caught left it: std::terminate, Libc65's __Terminate, linked when anything throws.  Without
 		; exceptions the carry is as it fell.  A is main's result, kept in Y meanwhile.

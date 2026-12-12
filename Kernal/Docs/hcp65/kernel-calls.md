@@ -14,8 +14,8 @@ instruction's signature byte, says which call it is.
 |---|---|---|
 | 0 | Exit | The exit code in A (`UserStart.asm`: returning from `main` makes it) |
 | 1 | Put value | A word |
-| 2 | Execute | A path, an argument and where the exit code goes |
-| 3 | Get argument | None |
+| 2 | Execute | A path, the arguments and where the exit code goes |
+| 3 | Not used (was the argument, before the command line) | |
 | 4 | File size | A path |
 | 5 | File load | A path, where to and the most to read |
 | 11 | File read | A path, an offset, where to and how many |
@@ -111,8 +111,8 @@ A program is an executable on the SD card, made by the linker
 
 | Call | What it does |
 |---|---|
-| `KernalExecute(path, argument, &exitCode)` | Runs the executable at `path` as a new program and waits for it to end; it has the console while it runs if the caller had it.  [`KERNAL_RESULT_EXITED`] with its exit code ([`KERNAL_ENDED_EXIT_CODE`] if it was ended), or why it couldn't run. |
-| [`KernalStartProgram`]`(path, argument, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown.  On Mainboard Full a program on MPU0 starts it on the least busy processor (2 for each program that runs, 1 for each that sleeps; MPU0 if they are as busy), or on the one [`KERNAL_START_ON`]`(n)` names, where it stays; a program on MPU1 or MPU2 starts it on its own. |
+| `KernalExecute(path, arguments, &exitCode)` | Runs the executable at `path` as a new program, with `arguments` as its command line, and waits for it to end; it has the console while it runs if the caller had it.  [`KERNAL_RESULT_EXITED`] with its exit code ([`KERNAL_ENDED_EXIT_CODE`] if it was ended), or why it couldn't run ([`KERNAL_RESULT_BAD_ARGUMENTS`] for arguments 128 bytes long or more). |
+| [`KernalStartProgram`]`(path, arguments, flags, &program)` | Starts the executable at `path` as a new program in the background, and goes on.  [`KERNAL_START_SHARE`]: what it writes to the console is shown.  On Mainboard Full a program on MPU0 starts it on the least busy processor (2 for each program that runs, 1 for each that sleeps; MPU0 if they are as busy), or on the one [`KERNAL_START_ON`]`(n)` names, where it stays; a program on MPU1 or MPU2 starts it on its own. |
 | [`KernalWaitForProgram`]`(program, ticks, &exitCode)` | Waits up to `ticks` ([`KERNAL_WAIT_FOREVER`]) for a program the caller started to end, and forgets it: its result as [`KernalExecute`]'s, or [`KERNAL_RESULT_RUNNING`]. |
 | [`KernalEndProgram`]`(program)` | Asks a program to end: it ends at its next kernel call or turn, and a call it is waiting in gives up. |
 | [`KernalNextProgram`]`(after, &info)` | The running programs, highest ID first, MPU0's, then MPU1's and MPU2's: each one's ID, parent, state, whether it has the console, and path. |
@@ -120,9 +120,19 @@ A program is an executable on the SD card, made by the linker
 | [`KernalGiveConsole`]`(program)` | Gives the console to another program, on any processor; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
 | [`KernalGetTicks()`] | The timer's ticks (256 a second, [`KERNAL_TICKS_PER_SECOND`]) since the program's processor started. |
-| [`KernalGetArgument()`] | The argument the program was run with: the start up program's is the number after its path in `\OS\STARTUP.TXT`; the shell gives the number after a program's name. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |
+
+A program's command line is its path and the arguments its parent gave ([`KernalExecute`],
+[`KernalStartProgram`]): the start up program's are what follows its path on `\OS\STARTUP.TXT`'s first line,
+`INIT.EXE`'s run setting passes what follows the path on its line, and the shell what follows the program's name, as
+typed.  The kernel writes them at [`KERNAL_COMMAND_LINE_ADDRESS`] (`$FF0400`, [`SKernalCommandLine`]) as it loads
+the program, and `UserStart` has Libc65 split them before calling `main(int argc, char** argv)`: `argv[0]` is the
+path, and the words follow, split at spaces and tabs, double quotes keeping spaces in a word and taken off
+(`"\OS\My File.DRG"` is one).  A `main` declared with no parameters is called the same way and ignores them.
+Arguments are shorter than [`KERNAL_COMMAND_LINE_SIZE`] (128 bytes, with their end); longer ones are refused, never
+cut.  A program that took a number before the command line reads it with [`KernalArgumentNumber`], and gives one
+with [`KernalNumberArguments`].
 
 Up to 13 programs run side by side, each a process with its own memory ([Memory Management](memory.md)) and ID:
 the start up program is `$FF`, and the next takes the highest ID free, from `$FE` down to `$F2` (`$FB` is the
@@ -143,8 +153,8 @@ program that ends before the programs it started leaves them running, the kernel
 [`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program ends, every program does.
 The shell's `&`, `jobs`, `fg` and `kill` use these calls ([The Console and the Shell](console.md)).
 
-The kernel loads the executable into banks of the new process's own, maps its heap, puts its
-argument where [`KernalGetArgument`] finds it, and starts it at `UserStart` in user mode.  When it
+The kernel loads the executable into banks of the new process's own, maps its heap, writes its
+command line in its bank `$FF`, and starts it at `UserStart` in user mode.  When it
 ends, everything it had goes back: its memory, its device handles (and the boards it had open), the
 screen if it had the picture, and its images.  The emulator's debugger is told of each process
 starting and ending.

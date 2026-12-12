@@ -70,6 +70,9 @@
 #define CHECK(b)			do { if (!(b)) { printf("lowbanks.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 static uint8_t Pattern(uint32_t ui)
 {
 	return (uint8_t)((ui * 7) + (ui >> 8));
@@ -446,7 +449,7 @@ static int LowRunNested(uint8_t* puiSteps, int iSteps, uint8_t* puiBlock)
 	CHECK(sBefore.uiFreeBanks == 1 + LOW_NESTED_BANKS);
 
 	uiExitCode = 0xFFFF;
-	CHECK(KernalExecute(LOW_PATH, LOW_RUN_NESTED, &uiExitCode) == KERNAL_RESULT_EXITED);
+	CHECK(KernalExecute(LOW_PATH, KernalNumberArguments(LOW_RUN_NESTED, gszArguments), &uiExitCode) == KERNAL_RESULT_EXITED);
 	if (uiExitCode != 0)
 	{
 		return uiExitCode;
@@ -684,7 +687,7 @@ static int RunLowBanks(uint16_t uiArgument)
 	CHECK(KernalMemoryInfo(&sBefore) == KERNAL_RESULT_SUCCESS);
 	CHECK(sBefore.uiFreeLowBanks == LOW_BANKS);
 	uiExitCode = 0xFFFF;
-	CHECK(KernalExecute(LOW_PATH, (uint16_t)(uiArgument | LOW_RUN_LOW), &uiExitCode) == KERNAL_RESULT_EXITED);
+	CHECK(KernalExecute(LOW_PATH, KernalNumberArguments((uint16_t)(uiArgument | LOW_RUN_LOW), gszArguments), &uiExitCode) == KERNAL_RESULT_EXITED);
 	if (uiExitCode != 0)
 	{
 		return uiExitCode;
@@ -697,11 +700,11 @@ static int RunLowBanks(uint16_t uiArgument)
 }
 
 
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16_t	uiArgument;
 
-	uiArgument = KernalGetArgument();
+	uiArgument = KernalArgumentNumber(argc, argv);
 	if (uiArgument & LOW_RUN_NESTED)
 	{
 		return LowNested();

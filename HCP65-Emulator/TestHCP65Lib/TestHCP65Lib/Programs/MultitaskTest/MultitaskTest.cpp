@@ -47,6 +47,9 @@
 static volatile uint16	guiMultiSpun;
 
 
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The program after uiAfter (KernalNextProgram), into *psInfo: false
@@ -92,8 +95,8 @@ static int MultiSpinners(void)
 	uint16				uiExitCode;
 
 	MULTI_CHECK(KernalProgramID() == 0xFF);
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &uiFirst) == KERNAL_RESULT_SUCCESS);
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &uiSecond) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiFirst) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiSecond) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(uiFirst == 0xFE);
 	MULTI_CHECK(uiSecond == 0xFD);
 
@@ -139,13 +142,13 @@ static int MultiChildren(void)
 	uint16				uiStarted;
 	uint16				i;
 
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_SLEEP, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SLEEP, gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, 2, &uiExitCode) == KERNAL_RESULT_RUNNING);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
 	MULTI_CHECK(uiExitCode == MULTI_SLEPT);
 
 	//The orphan's parent ended: it is the kernal's, and gone once it is ended.
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ORPHAN, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_ORPHAN, gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
 	uiOrphan = uiExitCode;
 	MULTI_CHECK(uiOrphan != 0);
@@ -163,7 +166,7 @@ static int MultiChildren(void)
 	uiStarted = 0;
 	for (i = 0; i < MULTI_PROGRAMS; i++)
 	{
-		if (KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &auiPrograms[i]) != KERNAL_RESULT_SUCCESS)
+		if (KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &auiPrograms[i]) != KERNAL_RESULT_SUCCESS)
 		{
 			break;
 		}
@@ -171,7 +174,7 @@ static int MultiChildren(void)
 		uiStarted++;
 	}
 	MULTI_CHECK(uiStarted == MULTI_PROGRAMS - 1);
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &uiProgram) == KERNAL_RESULT_NO_PROCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiProgram) == KERNAL_RESULT_NO_PROCESS);
 	for (i = 0; i < uiStarted; i++)
 	{
 		MULTI_CHECK(MultiEnd(auiPrograms[i]));
@@ -196,10 +199,10 @@ static int MultiConsole(void)
 	uint32	uiAfter;
 	clock_t	tClock;
 
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_HIDDEN, 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_HIDDEN, gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
 	MULTI_CHECK(uiExitCode == MULTI_HIDDEN);
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_SHARED, KERNAL_START_SHARE, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SHARED, gszArguments), KERNAL_START_SHARE, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	MULTI_CHECK(KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) == KERNAL_RESULT_EXITED);
 	MULTI_CHECK(uiExitCode == MULTI_SHARED);
 
@@ -242,7 +245,7 @@ static uint16 MultiRunChild(uint16 uiMode, uint8 uiShared)
 	uint16	uiProgram;
 	uint16	uiExitCode;
 
-	if (KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(uiMode, uiShared), 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
+	if (KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_ARGUMENT(uiMode, uiShared), gszArguments), 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
 	{
 		return 0;
 	}
@@ -307,7 +310,7 @@ static int MultiShared(void)
 
 	//Unmapped here while a child still maps it: freed only when the child ends.
 	puiBlock[2] = 0;
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(MULTI_HOLD, uiShared), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_ARGUMENT(MULTI_HOLD, uiShared), gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	for (i = 0; (i < 100) && (puiBlock[2] == 0); i++)
 	{
 		KernalSleep(1);
@@ -367,7 +370,7 @@ static int MultiKey(void)
 
 	MULTI_CHECK(KernalShareBanks((void*)MULTI_PARENT_BANK, 1, &uiShared) == KERNAL_RESULT_SUCCESS);
 	puiCount = (volatile uint16*)MULTI_PARENT_BANK;
-	MULTI_CHECK(KernalStartProgram(MULTI_PATH, MULTI_ARGUMENT(MULTI_COUNT, uiShared), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_ARGUMENT(MULTI_COUNT, uiShared), gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 	for (i = 0; (i < 100) && (*puiCount == 0); i++)
 	{
 		KernalSleep(1);
@@ -435,13 +438,13 @@ static int MultiChildShared(uint16 uiMode, uint8 uiShared)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiProgram;
 	uint16	uiArgument;
 	int		iFailed;
 
-	uiArgument = KernalGetArgument();
+	uiArgument = KernalArgumentNumber(argc, argv);
 	if ((uiArgument & 0xFF) >= MULTI_MAP)
 	{
 		iFailed = MultiChildShared((uint16)(uiArgument & 0xFF), (uint8)(uiArgument >> 8));
@@ -460,7 +463,7 @@ int main(void)
 		return MULTI_SLEPT;
 
 	case MULTI_ORPHAN:
-		if (KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
+		if (KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiProgram) != KERNAL_RESULT_SUCCESS)
 		{
 			return 0;
 		}
@@ -495,7 +498,7 @@ int main(void)
 	}
 
 	//A spinner left running: the kernal ends it when this exits.
-	KernalStartProgram(MULTI_PATH, MULTI_SPIN, 0, &uiProgram);
+	KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiProgram);
 	printf("End\n");
 	return iFailed;
 }

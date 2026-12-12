@@ -42,7 +42,6 @@ static const uint8 gauiKernalProcessBanks[] = { 0x00, 0xFF };
 
 SKernalCall			gsKernalCall;
 static uint8		guiKernalProcess;							//The process running (or calling), 0 for none.
-static uint16		gauiKernalArguments[256];					//Each process ID's argument.
 static char			gaszKernalProcessPaths[KERNAL_NUM_PROCESS_PAGES][KERNAL_MAX_PATH];	//Each's path, as it was run, by ID less
 																//KERNAL_PROCESS_BASE_ID.
 static uint8		gauiKernalHeapBanks[KERNAL_NUM_PROCESS_PAGES];	//Each process's heap's first bank (the loader's), by ID
@@ -1507,17 +1506,20 @@ KERNAL_NO_INLINE static uint16 KernalLoadExecutableObject(CAsm65Object* pcObject
 //////////////////////////////////////////////////////////////////////////
 //
 // Loads an executable (see KernalLoadExecutable) as process uiProcess,
-// with its argument and path, and the state its first call starts from:
+// with its path, its command line in its memory (SKernalCommandLine, its
+// arguments shorter than KERNAL_COMMAND_LINE_SIZE: KernalCreateProcessFrom
+// checks) and the state its first call starts from:
 // the part of KernalCreateProcess (KernalScheduler.cpp) that is the
 // process's memory.  From puiBytes (uiSize of them) if they are given (a
 // satellite's program, C10), else from szPath on the card.  The emulator
 // is told of it starting.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState)
+uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, const char* szArguments, uint8 uiProcess, SKernalCallState* psState)
 {
-	uint8	uiCaller;
-	uint16	uiResult;
+	uint8				uiCaller;
+	uint16				uiResult;
+	SKernalCommandLine*	psCommandLine;
 
 	//The process's memory is read and written through guiKernalProcess's remap page.
 	uiCaller = guiKernalProcess;
@@ -1534,7 +1536,11 @@ uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSiz
 	memset(psState, 0, sizeof(SKernalCallState));
 	psState->sCall.uiUserS = KERNAL_USER_STACK_TOP - 4;
 	psState->puiCanaries = (uint32*)KernalUserAddress(KERNAL_USER_NULL_CANARY);
-	gauiKernalArguments[uiProcess] = uiArgument;
+	psCommandLine = (SKernalCommandLine*)KernalUserAddress(KERNAL_COMMAND_LINE_ADDRESS);
+	strncpy(psCommandLine->szPath, szPath, KERNAL_PROGRAM_PATH_LENGTH - 1);
+	psCommandLine->szPath[KERNAL_PROGRAM_PATH_LENGTH - 1] = '\0';
+	strncpy(psCommandLine->szArguments, szArguments, KERNAL_COMMAND_LINE_SIZE - 1);
+	psCommandLine->szArguments[KERNAL_COMMAND_LINE_SIZE - 1] = '\0';
 	strncpy(gaszKernalProcessPaths[uiProcess - KERNAL_PROCESS_BASE_ID], szPath, KERNAL_MAX_PATH - 1);
 	gaszKernalProcessPaths[uiProcess - KERNAL_PROCESS_BASE_ID][KERNAL_MAX_PATH - 1] = '\0';
 	KernalDebugProcessStarted(uiProcess, szPath);
@@ -1645,12 +1651,12 @@ void KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess)
 // while it waited (the process goes on), or why it couldn't run.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode)
+uint16 KernalRunExecutable(const char* szPath, const char* szArguments, uint16* puiExitCode)
 {
 	uint16	uiResult;
 	uint8	uiProcess;
 
-	uiResult = KernalCreateProcess(szPath, uiArgument, 0, &uiProcess);
+	uiResult = KernalCreateProcess(szPath, szArguments, 0, &uiProcess);
 	if (uiResult != KERNAL_PROCESS_NONE)
 	{
 		return uiResult;
@@ -1661,14 +1667,28 @@ uint16 KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExi
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The execute call: the path, the argument and where the exit code goes.
+// A program's arguments for a program it runs, at uiAddress in its memory,
+// into szDest (KERNAL_COMMAND_LINE_SIZE): none if uiAddress is NULL.
+// False if they are too long or not in its memory.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalUserArguments(uint32 uiAddress, char* szDest)
+{
+	szDest[0] = '\0';
+	return (uiAddress == 0) || KernalUserString(uiAddress, szDest, KERNAL_COMMAND_LINE_SIZE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The execute call: the path, the arguments and where the exit code goes.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
+	char		szArguments[KERNAL_COMMAND_LINE_SIZE];
 	uint32		uiExitCodeAddress;
-	uint16		uiArgument;
 	uint16		uiExitCode;
 	uint16		uiResult;
 	uint8		auiExitCode[2];
@@ -1677,11 +1697,14 @@ KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
-	uiArgument = KernalArgumentWord(4);
-	uiExitCodeAddress = KernalArgumentLong(6);
+	if (!KernalUserArguments(KernalArgumentLong(4), szArguments))
+	{
+		return KERNAL_PROCESS_BAD_ARGUMENTS;
+	}
+	uiExitCodeAddress = KernalArgumentLong(8);
 
 	uiExitCode = 0;
-	uiResult = KernalRunExecutable(szPath, uiArgument, &uiExitCode);
+	uiResult = KernalRunExecutable(szPath, szArguments, &uiExitCode);
 	auiExitCode[0] = (uint8)uiExitCode;
 	auiExitCode[1] = (uint8)(uiExitCode >> 8);
 	KernalCopyToUser(uiExitCodeAddress, auiExitCode, 2);
@@ -1717,6 +1740,7 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 	SKernalProgramCall	sCall;
 	SKernalProgramInfo	sInfo;
 	char				szPath[KERNAL_MAX_PATH];
+	char				szArguments[KERNAL_COMMAND_LINE_SIZE];
 	uint16				uiExitCode;
 	uint16				uiResult;
 	uint16				uiRemote;
@@ -1754,6 +1778,10 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
+		if (!KernalUserArguments(sCall.uiAddress, szArguments))
+		{
+			return KERNAL_PROCESS_BAD_ARGUMENTS;
+		}
 		//On the processor named (KERNAL_START_ON), or the least busy (C10); on another one (KernalProcessors.h) its ID
 		//has the processor's number above.
 		uiProcess = (uint8)(sCall.uiValue >> (16 + KERNAL_START_PROCESSOR_SHIFT));
@@ -1766,12 +1794,12 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 		if (uiProcess != KernalProcessorNumber())
 		{
 			uiRemote = 0;
-			uiResult = KernalStartRemote(szPath, (uint16)sCall.uiValue, uiFlags, uiProcess, &uiRemote);
+			uiResult = KernalStartRemote(szPath, szArguments, uiFlags, uiProcess, &uiRemote);
 			sCall.uiResult = uiRemote;
 			break;
 		}
 		uiProcess = 0;
-		uiResult = KernalCreateProcess(szPath, (uint16)sCall.uiValue, uiFlags, &uiProcess);
+		uiResult = KernalCreateProcess(szPath, szArguments, uiFlags, &uiProcess);
 		sCall.uiResult = uiProcess;
 		break;
 
@@ -2183,10 +2211,6 @@ KERNAL_NO_INLINE static void KernalCopDispatch(void)
 
 	case KERNAL_CALL_EXECUTE:
 		gsKernalCall.uiA = KernalCallExecute();
-		break;
-
-	case KERNAL_CALL_GET_ARGUMENT:
-		gsKernalCall.uiA = gauiKernalArguments[guiKernalProcess];
 		break;
 
 	case KERNAL_CALL_FILE_SIZE:

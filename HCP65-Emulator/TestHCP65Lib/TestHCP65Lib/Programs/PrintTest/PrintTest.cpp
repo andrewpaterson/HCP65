@@ -16,6 +16,8 @@
 //With argument 7 it lists them, then runs itself with argument 8 on MPU1 and on MPU2 (C1), one after the other, and
 //says what each start and wait gave: on a satellite, 8 reads its own size through MPU0 and ends with 8 if it found it
 //and time() gave MPU0's clock's time (Kernal/ClockPlan.txt: the emulated clock starts at 2026-01-01).
+//With argument 15 it prints its argc, then each of its argv in brackets, on a line, and ends with 15
+//(DRGView/DRGViewPlan.txt G2: the command line the kernal gave it, split by Libc65 before main).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,6 +82,10 @@ static void PrintAtQuickExitSecond(void)
 }
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //Products of 16 bit numbers, the runtime's multiply (the maths tables' MULT), against shifts and adds.
 static bool PrintProductsRight(void)
 {
@@ -91,7 +97,7 @@ static bool PrintProductsRight(void)
 	uint32	uiAdd;
 	int		i;
 
-	uiX = (uint16)(KernalGetArgument() + 0x1234);
+	uiX = (uint16)(guiArgument + 0x1234);
 	for (i = 0; i < 200; i++)
 	{
 		uiX ^= (uint16)(uiX << 7);
@@ -265,7 +271,7 @@ static void PrintOnSatellites(void)
 	{
 		uiProgram = 0;
 		uiExitCode = 0;
-		uiResult = KernalStartProgram(PRINT_PATH, (uint16)(8 | (uiProcessor << 8) | uiAfterMPU1), KERNAL_START_ON(uiProcessor), &uiProgram);
+		uiResult = KernalStartProgram(PRINT_PATH, KernalNumberArguments((uint16)(8 | (uiProcessor << 8) | uiAfterMPU1), gszArguments), KERNAL_START_ON(uiProcessor), &uiProgram);
 		if ((uiProcessor == 1) && (uiResult == KERNAL_RESULT_SUCCESS))
 		{
 			uiAfterMPU1 = 0x8000;
@@ -386,7 +392,7 @@ static void PrintShared(void)
 	}
 	strcpy((char*)pcFirst, "From MPU0");
 	uiProgram = 0;
-	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(13 | (uiShared << 8)), KERNAL_START_ON(1), &uiProgram);
+	uiResult = KernalStartProgram(PRINT_PATH, KernalNumberArguments((uint16)(13 | (uiShared << 8)), gszArguments), KERNAL_START_ON(1), &uiProgram);
 	printf(", MPU1 start %u\n", (unsigned int)uiResult);
 	if (uiResult == KERNAL_RESULT_SUCCESS)
 	{
@@ -505,7 +511,7 @@ static void PrintConsole(void)
 
 	uiProgram = 0;
 	uiExitCode = 0;
-	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(14 | (1 << 8)), (uint16)(KERNAL_START_ON(1) | KERNAL_START_SHARE), &uiProgram);
+	uiResult = KernalStartProgram(PRINT_PATH, KernalNumberArguments((uint16)(14 | (1 << 8)), gszArguments), (uint16)(KERNAL_START_ON(1) | KERNAL_START_SHARE), &uiProgram);
 	if (uiResult == KERNAL_RESULT_SUCCESS)
 	{
 		KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode);
@@ -524,7 +530,7 @@ static void PrintConsole(void)
 		KernalScreenRemoveImage(auiImages[uiImages], &pvPixels);
 	}
 
-	uiResult = KernalStartProgram(PRINT_PATH, (uint16)(14 | (2 << 8)), KERNAL_START_ON(1), &uiProgram);
+	uiResult = KernalStartProgram(PRINT_PATH, KernalNumberArguments((uint16)(14 | (2 << 8)), gszArguments), KERNAL_START_ON(1), &uiProgram);
 	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
 		printf("Console start %u\n", (unsigned int)uiResult);
@@ -560,7 +566,7 @@ static void PrintPlaced(void)
 	for (i = 0; i < PRINT_PLACED; i++)
 	{
 		auiPrograms[i] = 0;
-		uiResult = KernalStartProgram(PRINT_PATH, 11, 0, &auiPrograms[i]);
+		uiResult = KernalStartProgram(PRINT_PATH, KernalNumberArguments(11, gszArguments), 0, &auiPrograms[i]);
 		if (uiResult == KERNAL_RESULT_SUCCESS)
 		{
 			printf(" %u", (unsigned int)(auiPrograms[i] >> KERNAL_PROGRAM_PROCESSOR_SHIFT));
@@ -595,23 +601,43 @@ static void PrintPlaced(void)
 }
 
 
-int main(void)
+//Argument 15: its command line, as main was given it.
+static int PrintArguments(int argc, char** argv)
 {
 	int		i;
 
-	if (KernalGetArgument() == 1)
+	printf("%d", argc);
+	for (i = 0; i < argc; i++)
+	{
+		printf(" [%s]", argv[i]);
+	}
+	printf("\n");
+	return 15;
+}
+
+
+int main(int argc, char** argv)
+{
+	int		i;
+
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == 15)
+	{
+		return PrintArguments(argc, argv);
+	}
+	if (guiArgument == 1)
 	{
 		printf("Failing a check\n");
 		fputs("Not flushed yet", stdout);
 		__Break();
 		return 0;
 	}
-	if (KernalGetArgument() == 3)
+	if (guiArgument == 3)
 	{
 		printf(PrintProductsRight() ? "Products right\n" : "Products wrong\n");
 		return 3;
 	}
-	if (KernalGetArgument() == 4)
+	if (guiArgument == 4)
 	{
 		gbQuickExit = true;
 		atexit(PrintAtExit);
@@ -620,27 +646,27 @@ int main(void)
 		printf("Before quick_exit\n");
 		quick_exit(4);
 	}
-	if (KernalGetArgument() == 5)
+	if (guiArgument == 5)
 	{
 		return (PrintProfileWork() != 0) ? 5 : 6;
 	}
-	if ((KernalGetArgument() & 0xFF) == 14)
+	if ((guiArgument & 0xFF) == 14)
 	{
-		return PrintConsoleChild((uint8)(KernalGetArgument() >> 8));
+		return PrintConsoleChild((uint8)(guiArgument >> 8));
 	}
-	if ((KernalGetArgument() & 0xFF) == 13)
+	if ((guiArgument & 0xFF) == 13)
 	{
-		return PrintSharedChild((uint8)(KernalGetArgument() >> 8));
+		return PrintSharedChild((uint8)(guiArgument >> 8));
 	}
-	if (KernalGetArgument() == 11)
+	if (guiArgument == 11)
 	{
 		return (KernalSleep(PRINT_PLACED_SLEEP) == KERNAL_RESULT_ENDED) ? 11 : 12;
 	}
-	if ((KernalGetArgument() & 0xFF) == 8)
+	if ((guiArgument & 0xFF) == 8)
 	{
-		return PrintOnBoards((KernalGetArgument() >> 8) & 0x7F, (KernalGetArgument() & 0x8000) != 0);
+		return PrintOnBoards((guiArgument >> 8) & 0x7F, (guiArgument & 0x8000) != 0);
 	}
-	if ((KernalGetArgument() == 6) || (KernalGetArgument() == 7))
+	if ((guiArgument == 6) || (guiArgument == 7))
 	{
 		SKernalDeviceInfo	sInfo;
 		uint16				uiIndex;
@@ -650,7 +676,7 @@ int main(void)
 			printf("Board %u:%u %s, %u units, %s\n", (unsigned int)(sInfo.uiSlot >> KERNAL_DEVICE_PROCESSOR_SHIFT), (unsigned int)(sInfo.uiSlot & KERNAL_DEVICE_SOCKET_MASK),
 				   sInfo.szName, (unsigned int)sInfo.uiNumUnits, sInfo.szDriverFile[0] ? sInfo.szDriverFile : "-");
 		}
-		if (KernalGetArgument() == 7)
+		if (guiArgument == 7)
 		{
 			PrintOnSatellites();
 			PrintToMPU1();
@@ -660,7 +686,7 @@ int main(void)
 		}
 		return 0;
 	}
-	if (KernalGetArgument() == 2)
+	if (guiArgument == 2)
 	{
 		__BreakGoesOnUnwatched(true);
 		printf("Failing a check\n");

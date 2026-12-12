@@ -20,6 +20,10 @@ uint8	gauiPS2TestBuffer[16];
 static const uint8	gauiPS2TestKeys[PS2_TEST_KEYS] = { 0x1C, PS2_KEYBOARD_BREAK, 0x1C, PS2_KEYBOARD_EXTENDED, 0x75, PS2_KEYBOARD_EXTENDED, PS2_KEYBOARD_BREAK, 0x75 };
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The child, while the parent has port 1 open: port 1 is in use, port 2
@@ -244,7 +248,7 @@ uint16 PS2TestChildOwnership(uint16 uiPort2)
 		return 1;
 	}
 	uiExitCode = 0xFFFF;
-	if (KernalExecute(PS2_TEST_PATH, PS2_TEST_CHILD, &uiExitCode) != KERNAL_RESULT_EXITED)
+	if (KernalExecute(PS2_TEST_PATH, KernalNumberArguments(PS2_TEST_CHILD, gszArguments), &uiExitCode) != KERNAL_RESULT_EXITED)
 	{
 		return 2;
 	}
@@ -340,17 +344,18 @@ uint16 PS2TestMouse(void)
 // (PS2TestMouse), which exits 700 and the check.
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiPort1;
 	uint16	uiPort2;
 	uint16	uiResult;
 
-	if (KernalGetArgument() == PS2_TEST_CHILD)
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == PS2_TEST_CHILD)
 	{
 		return PS2TestChild();
 	}
-	if (KernalGetArgument() == PS2_TEST_MOUSE)
+	if (guiArgument == PS2_TEST_MOUSE)
 	{
 		uiResult = PS2TestMouse();
 		return (uiResult != 0) ? 700 + uiResult : 0;

@@ -29,7 +29,7 @@
 #define KERNAL_CALL_EXIT			0			//A is the exit code.  Doesn't return.
 #define KERNAL_CALL_PUT_VALUE		1
 #define KERNAL_CALL_EXECUTE			2
-#define KERNAL_CALL_GET_ARGUMENT	3
+															//3 was the argument (DRGViewPlan G2: SKernalCommandLine now).
 #define KERNAL_CALL_FILE_SIZE		4
 #define KERNAL_CALL_FILE_LOAD		5
 #define KERNAL_CALL_FILE_READ		11			//Part of a file: the path, the offset, the destination and the size.
@@ -64,6 +64,7 @@
 #define KERNAL_PROCESS_NO_PROCESSOR		18		//A start on a processor that isn't up, or didn't answer.
 #define KERNAL_PROCESS_NO_CLOCK			19		//A time call with no clock, or one not set (KernalClock.h).
 #define KERNAL_PROCESS_BAD_TIME			20		//A time or zone the clock doesn't keep.
+#define KERNAL_PROCESS_BAD_ARGUMENTS	22		//A command line KERNAL_COMMAND_LINE_SIZE or longer, or not in the caller's memory.
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).
@@ -99,12 +100,12 @@ extern "C" void		KernalEnterUser(void) noexcept;		//Start.asm: RTI into the proc
 extern "C" void		KernalCopCall(void);		//Called by Start.asm's COP handler.
 extern "C" KERNAL_NO_INLINE uint16	KernalCallProgram(uint32 uiAddress);	//A seldom entry (Kernal.h): the program calls.
 
-uint16	KernalRunExecutable(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
+uint16	KernalRunExecutable(const char* szPath, const char* szArguments, uint16* puiExitCode);
 bool	KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage, SKernalCall* psRegisters, uint16 uiCaller);
 bool	KernalForwardRunningCall(uint8 uiTo, uint32 uiTicks);
 bool	KernalForwardCallAgain(uint8 uiTo, uint8 uiCall, SKernalCall* psRegisters, uint32 uiTicks);
 void	KernalFreeCallerResources(uint16 uiCaller);
-uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiProcess, SKernalCallState* psState);
+uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSize, const char* szArguments, uint8 uiProcess, SKernalCallState* psState);
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
 void	KernalSaveCallState(SKernalCallState* psState);
 void	KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess);

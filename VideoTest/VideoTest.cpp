@@ -88,6 +88,9 @@ static const uint8	gauiVideoTestPastEnd[] = { 0x53, 0x46, SFT_VERSION, SFT_TYPE_
 static const uint8	gauiVideoTestVersion[] = { 0x53, 0x46, SFT_VERSION + 1, SFT_TYPE_PALETTE, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 3 };
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The board is there with its six units; it opens and refuses what it
@@ -1396,7 +1399,7 @@ uint16 VideoTestRows(uint16 uiPixels, uint16 uiRows)
 // picture shown.
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiPixels;
 	uint16	uiPalettes;
@@ -1404,9 +1407,10 @@ int main(void)
 	uint16	uiRows;
 	uint16	uiResult;
 
+	guiArgument = KernalArgumentNumber(argc, argv);
 	//With VIDEO_TEST_GRAPHICS (from the shell, on a computer with a Graphics Board and the console on the Video Board)
 	//only the screen's calls.
-	if (KernalGetArgument() == VIDEO_TEST_GRAPHICS)
+	if (guiArgument == VIDEO_TEST_GRAPHICS)
 	{
 		uiResult = VideoTestScreen(true);
 		return (uiResult != 0) ? 500 + uiResult : 0;

@@ -133,6 +133,9 @@ public:
 };
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -558,20 +561,21 @@ static int WindowTestFiles(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	CWinHCP65Input	cInput;
 	int				iResult;
 	bool			bLend;
 	uint16			uiHandle;
 
-	if (KernalGetArgument() == WINDOW_TEST_GUARD)
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == WINDOW_TEST_GUARD)
 	{
 		return WindowTestGuard();
 	}
 
 	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
-	bLend = KernalGetArgument() == WINDOW_TEST_LEND;
+	bLend = guiArgument == WINDOW_TEST_LEND;
 	if (bLend)
 	{
 		puts("wintest");
@@ -585,7 +589,7 @@ int main(void)
 	ObjectsInit();
 	gcObjects.DisableValidation();
 
-	if (KernalGetArgument() == WINDOW_TEST_FILES)
+	if (guiArgument == WINDOW_TEST_FILES)
 	{
 		iResult = WindowTestFiles();
 	}
@@ -603,11 +607,11 @@ int main(void)
 	}
 	else
 	{
-		if (KernalGetArgument() == WINDOW_TEST_TEXT)
+		if (guiArgument == WINDOW_TEST_TEXT)
 		{
 			iResult = WindowTestText(&cInput);
 		}
-		else if (KernalGetArgument() == WINDOW_TEST_VIEW)
+		else if (guiArgument == WINDOW_TEST_VIEW)
 		{
 			iResult = WindowTestView(&cInput);
 		}

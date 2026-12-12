@@ -1072,3 +1072,76 @@ void quick_exit(int iStatus) noexcept
 	RunExitList(&gpsQuickExitList);
 	_Exit(iStatus);
 }
+
+
+#if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
+//The program's command line under the HCP65 kernal (HCP65User.h's SKernalCommandLine, which the kernal writes at
+//KERNAL_COMMAND_LINE_ADDRESS in the program's bank $FF: its path, then its arguments), split into main's argc and
+//argv by UserStart.asm before it calls main (DRGView/DRGViewPlan.txt G2).  argv[0] is the path; the words follow, split
+//at spaces and tabs, double quotes keeping spaces in a word and taken off; argv[argc] is NULL.
+#define MAIN_PATH_ADDRESS		((const char*)0x00FF0400)
+#define MAIN_PATH_LENGTH		128
+#define MAIN_ARGUMENTS_ADDRESS	((const char*)0x00FF0480)
+#define MAIN_ARGUMENTS_LENGTH	128
+#define MAIN_MOST_WORDS			(MAIN_ARGUMENTS_LENGTH / 2)
+
+static char		gszMainPath[MAIN_PATH_LENGTH];
+static char		gszMainWords[MAIN_ARGUMENTS_LENGTH];
+extern "C"
+{
+char*			__MainArgv[MAIN_MOST_WORDS + 2];	//Defined here: in braces, as "extern "C" T x;" alone only declares it.
+}
+
+
+//Splits the command line into __MainArgv and returns how many words it has, the path included.
+extern "C" int __MainArguments(void)
+{
+	const char*	szFrom;
+	char*		szTo;
+	char*		szEnd;
+	int			iArgc;
+	bool		bQuoted;
+
+	strncpy(gszMainPath, MAIN_PATH_ADDRESS, MAIN_PATH_LENGTH - 1);
+	gszMainPath[MAIN_PATH_LENGTH - 1] = '\0';
+	__MainArgv[0] = gszMainPath;
+	iArgc = 1;
+
+	szFrom = MAIN_ARGUMENTS_ADDRESS;
+	szTo = gszMainWords;
+	szEnd = &gszMainWords[MAIN_ARGUMENTS_LENGTH - 1];
+	for (;;)
+	{
+		while ((*szFrom == ' ') || (*szFrom == '\t'))
+		{
+			szFrom++;
+		}
+		if ((*szFrom == '\0') || (szTo >= szEnd) || (iArgc > MAIN_MOST_WORDS))
+		{
+			break;
+		}
+
+		//A word, to a space or a tab outside quotes.
+		__MainArgv[iArgc] = szTo;
+		iArgc++;
+		bQuoted = false;
+		while ((*szFrom != '\0') && (szTo < szEnd) && (bQuoted || ((*szFrom != ' ') && (*szFrom != '\t'))))
+		{
+			if (*szFrom == '"')
+			{
+				bQuoted = !bQuoted;
+			}
+			else
+			{
+				*szTo = *szFrom;
+				szTo++;
+			}
+			szFrom++;
+		}
+		*szTo = '\0';
+		szTo++;
+	}
+	__MainArgv[iArgc] = NULL;
+	return iArgc;
+}
+#endif // __W65C816__ && !__HCP65_COPROCESSOR__

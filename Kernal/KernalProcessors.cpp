@@ -47,7 +47,8 @@ static volatile bool	gbKernalRunPending;		//started yet.
 static uint16			gauiKernalRunTags[KERNAL_NUM_PROCESS_PAGES];	//A satellite: MPU0's tag for each of its kernal's processes.
 static SKernalRemoteProgram	gasKernalRemotes[KERNAL_MAX_REMOTE_PROGRAMS];	//MPU0: the programs it started on the satellites.
 static uint8			guiKernalRemoteStarts;
-static const char*		gszKernalRemotePath;	//MPU0: KernalReadRemoteJob's file, and what it read.
+static const char*		gszKernalRemotePath;	//MPU0: KernalReadRemoteJob's file, the program's arguments,
+static const char*		gszKernalRemoteArguments;	//and what it read.
 static uint8*			gpuiKernalRemoteBytes;
 static uint32			guiKernalRemoteSize;
 static uint16			guiKernalRemoteResult;
@@ -1759,7 +1760,7 @@ static void KernalSatellitePrograms(SKernalMessage* psMessage)
 		puiBytes = (const uint8*)KernalGetLong(psMessage->auiData);
 		uiSize = KernalGetLong(&psMessage->auiData[4]);
 		uiProcess = 0;
-		uiResult = KernalCreateProcessFrom((const char*)&puiBytes[uiSize], puiBytes, uiSize, (uint16)(psMessage->auiData[8] | (psMessage->auiData[9] << 8)),
+		uiResult = KernalCreateProcessFrom((const char*)&puiBytes[uiSize], puiBytes, uiSize, (const char*)&puiBytes[uiSize + KERNAL_PROGRAM_PATH_LENGTH],
 										   (uint8)(KERNAL_PROCESS_BACKGROUND | (psMessage->auiData[10] & KERNAL_PROCESS_SHARE)), &uiProcess);
 		if (uiResult == KERNAL_PROCESS_NONE)
 		{
@@ -1838,7 +1839,9 @@ static void KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage)
 //////////////////////////////////////////////////////////////////////////
 //
 // MPU0, on the file stack, for KernalStartRemote: reads
-// gszKernalRemotePath into main memory, its path after its bytes.
+// gszKernalRemotePath into main memory, its path after its bytes and its
+// arguments after that (KERNAL_PROGRAM_PATH_LENGTH on; shorter than
+// KERNAL_COMMAND_LINE_SIZE, as KernalStartRemote checks).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalReadRemoteJob(void)
@@ -1856,7 +1859,7 @@ static void KernalReadRemoteJob(void)
 	}
 	guiKernalRemoteSize = cFile.Size();
 	guiKernalRemoteResult = KERNAL_PROCESS_NO_MEMORY;
-	gpuiKernalRemoteBytes = (uint8*)KernalMainMalloc(guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH, KERNAL_MAIN_ANY_BANKS);
+	gpuiKernalRemoteBytes = (uint8*)KernalMainMalloc(guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH + KERNAL_COMMAND_LINE_SIZE, KERNAL_MAIN_ANY_BANKS);
 	if (gpuiKernalRemoteBytes)
 	{
 		//Read a piece at a time, none crossing a bank: the SD Card Board's DMA doesn't count past one.
@@ -1876,6 +1879,7 @@ static void KernalReadRemoteJob(void)
 		if (uiDone >= guiKernalRemoteSize)
 		{
 			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize], gszKernalRemotePath);
+			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH], gszKernalRemoteArguments);
 			guiKernalRemoteResult = KERNAL_PROCESS_NONE;
 		}
 		else
@@ -1892,7 +1896,7 @@ static void KernalReadRemoteJob(void)
 //
 // MPU0's start call for satellite uiProcessor (C1, C10), from the running
 // process's call: reads szPath (shorter than KERNAL_PROGRAM_PATH_LENGTH) into main
-// memory, has the satellite run it with uiArgument, and sleeps until it
+// memory, has the satellite run it with szArguments, and sleeps until it
 // answers.  The program is the caller's child: its ID, with the
 // processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT, goes in
 // *puiProgram.  KERNAL_PROCESS_NONE, or why it didn't start
@@ -1901,7 +1905,7 @@ static void KernalReadRemoteJob(void)
 // read them).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram)
+uint16 KernalStartRemote(const char* szPath, const char* szArguments, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram)
 {
 	SKernalRemoteProgram*	psRemote;
 	SKernalMessage			sMessage;
@@ -1925,7 +1929,12 @@ uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, u
 	{
 		return KERNAL_PROCESS_NO_PROCESS;
 	}
+	if (strlen(szArguments) >= KERNAL_COMMAND_LINE_SIZE)
+	{
+		return KERNAL_PROCESS_BAD_ARGUMENTS;
+	}
 	gszKernalRemotePath = szPath;
+	gszKernalRemoteArguments = szArguments;
 	KernalOnFileStack(KernalReadRemoteJob);
 	if (guiKernalRemoteResult != KERNAL_PROCESS_NONE)
 	{
@@ -1945,8 +1954,6 @@ uint16 KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, u
 	sMessage.uiTag = psRemote->uiTag;
 	KernalPutLong(sMessage.auiData, (uint32)puiBytes);
 	KernalPutLong(&sMessage.auiData[4], guiKernalRemoteSize);
-	sMessage.auiData[8] = (uint8)uiArgument;
-	sMessage.auiData[9] = (uint8)(uiArgument >> 8);
 	sMessage.auiData[10] = uiFlags;
 	if (!KernalSendMessage(uiProcessor, &sMessage))
 	{

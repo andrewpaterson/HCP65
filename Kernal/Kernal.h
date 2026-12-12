@@ -68,7 +68,7 @@ struct SKernalStatus
 							//KERNAL_LOAD_* in KERNAL_STATE_NO_SELDOM.
 	uint16	uiExitCode;		//The start up program's exit code.
 	uint16	uiUserValue;	//The last value a process gave the kernal (COP 1).
-	uint16	uiBootArgument;	//The start up program's argument (KernalGetArgument), from STARTUP.TXT.
+	uint16	uiBootArguments;	//The length of the start up program's arguments (SKernalCommandLine), from STARTUP.TXT.
 	uint16	uiSDCards;		//Bit n set: the card in socket n came up.
 	uint16	uiSDSocket;		//The socket whose card's volume is mounted.
 	uint32	uiStrayInterrupts;	//Bit n set: device n interrupted with no handler, and was reset (KernalInterrupts.asm).

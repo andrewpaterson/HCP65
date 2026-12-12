@@ -271,7 +271,7 @@ bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA,
 bool				KernalAskForBanks(uint16 uiCount);
 uint16				KernalAskForTables(void);
 void				KernalForwardMain(void);
-uint16				KernalStartRemote(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram);
+uint16				KernalStartRemote(const char* szPath, const char* szArguments, uint8 uiFlags, uint8 uiProcessor, uint16* puiProgram);
 void				KernalTellForeground(uint8 uiParent, uint8 uiChild);
 bool				KernalIsRemoteRunning(uint16 uiProgram);
 uint16				KernalWaitForRemote(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);

@@ -39,6 +39,8 @@ public:
 	CAsmDebugInfo*		GetDebugInfo(void);
 	const char*		GetMap(void);
 	const char*		GetErrors(void) const;
+	size			NumMissing(void);
+	char*			GetMissing(size uiIndex);
 
 protected:
 	bool			MakeExecutable(void);

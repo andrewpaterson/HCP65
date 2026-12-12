@@ -56,7 +56,7 @@ uint16								guiKernalFileStackFrom;
 static void							(*gfKernalFileJob)(void);
 static bool							gbKernalOnFileStack;
 static const char*					gszKernalLoadPath;		//KernalLoadJob's arguments and result.
-static uint16						guiKernalLoadArgument;
+static const char*					gszKernalLoadArguments;
 static const uint8*					gpuiKernalLoadBytes;
 static uint32						guiKernalLoadSize;
 static uint8						guiKernalLoadProcess;
@@ -525,7 +525,7 @@ extern "C" void KernalFileStackMain(void)
 //////////////////////////////////////////////////////////////////////////
 static void KernalLoadJob(void)
 {
-	guiKernalLoadResult = KernalLoadProcess(gszKernalLoadPath, gpuiKernalLoadBytes, guiKernalLoadSize, guiKernalLoadArgument, guiKernalLoadProcess, gpsKernalLoadState);
+	guiKernalLoadResult = KernalLoadProcess(gszKernalLoadPath, gpuiKernalLoadBytes, guiKernalLoadSize, gszKernalLoadArguments, guiKernalLoadProcess, gpsKernalLoadState);
 }
 
 
@@ -813,16 +813,18 @@ extern "C" void KernalProcessMain(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Loads szPath as a new process, a child of the one running, ready to
-// run: it runs when the scheduler next picks it.  Unless uiFlags has
+// Loads szPath as a new process, a child of the one running, with its
+// arguments szArguments (SKernalCommandLine; KERNAL_PROCESS_BAD_ARGUMENTS
+// if they are KERNAL_COMMAND_LINE_SIZE or longer), ready to run: it runs
+// when the scheduler next picks it.  Unless uiFlags has
 // KERNAL_PROCESS_BACKGROUND it takes the foreground if its parent has it.
 // The highest free ID is given, as before there was a scheduler: the
 // start up program is $FF and the first it runs $FE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess)
+uint16 KernalCreateProcess(const char* szPath, const char* szArguments, uint8 uiFlags, uint8* puiProcess)
 {
-	return KernalCreateProcessFrom(szPath, NULL, 0, uiArgument, uiFlags, puiProcess);
+	return KernalCreateProcessFrom(szPath, NULL, 0, szArguments, uiFlags, puiProcess);
 }
 
 
@@ -833,13 +835,18 @@ uint16 KernalCreateProcess(const char* szPath, uint16 uiArgument, uint8 uiFlags,
 // C10), else from szPath on the card.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32 uiSize, uint16 uiArgument, uint8 uiFlags, uint8* puiProcess)
+uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32 uiSize, const char* szArguments, uint8 uiFlags, uint8* puiProcess)
 {
 	SKernalProcessEntry*	psEntry;
 	uint8*					puiStack;
 	uint32					uiEntry;
 	uint16					uiResult;
 	uint8					uiProcess;
+
+	if (strlen(szArguments) >= KERNAL_COMMAND_LINE_SIZE)
+	{
+		return KERNAL_PROCESS_BAD_ARGUMENTS;
+	}
 
 	for (uiProcess = KERNAL_FIRST_PROCESS_ID; uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
 	{
@@ -858,7 +865,7 @@ uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32
 	gszKernalLoadPath = szPath;
 	gpuiKernalLoadBytes = puiBytes;
 	guiKernalLoadSize = uiSize;
-	guiKernalLoadArgument = uiArgument;
+	gszKernalLoadArguments = szArguments;
 	guiKernalLoadProcess = uiProcess;
 	gpsKernalLoadState = &psEntry->sState;
 	KernalOnFileStack(KernalLoadJob);

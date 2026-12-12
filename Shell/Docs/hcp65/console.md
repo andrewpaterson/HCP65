@@ -105,7 +105,9 @@ on a second board), which `ls /` lists after the card's own ([Files](kernel-call
 | `#!text exit` | Ends the shell (`INIT.EXE` starts it again) |
 
 Anything else is a program to run.  It is looked for as given and then in `\OS`, with `.EXE` added
-if it has no extension.  A number after it is its argument.  The shell waits for it to exit, and
+if it has no extension.  The rest of the line is its arguments, as typed: the program's `main` gets them split into
+words, double quotes keeping spaces in one ([Kernel Calls](kernel-calls.md#programs)).  The shell
+waits for it to exit, and
 shows its exit code if that isn't 0.  With `&` last it starts the program in the background as a job
 ([`KernalStartProgram`]) and shows its number (the program's ID) instead: the job reads nothing and what it
 writes is dropped until `fg` gives it the console.  On Mainboard Full the job may run on MPU1 or MPU2: the shell keeps

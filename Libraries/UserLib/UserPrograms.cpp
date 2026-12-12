@@ -25,14 +25,15 @@ static void UserProgramCall(SKernalProgramCall* psCall, uint16 uiCall, uint16 ui
 //
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" uint16 KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram)
+extern "C" uint16 KernalStartProgram(const char* szPath, const char* szArguments, uint16 uiFlags, uint16* puiProgram)
 {
 	SKernalProgramCall	sCall;
 	uint16				uiResult;
 
 	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_START, 0);
 	sCall.uiPath = (uint32)szPath;
-	sCall.uiValue = (uint32)uiArgument | ((uint32)uiFlags << 16);
+	sCall.uiValue = (uint32)uiFlags << 16;
+	sCall.uiAddress = (uint32)szArguments;
 	uiResult = KernalProgramCall(&sCall);
 	*puiProgram = (uint16)sCall.uiResult;
 	return uiResult;

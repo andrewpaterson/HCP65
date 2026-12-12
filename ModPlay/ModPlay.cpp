@@ -161,7 +161,7 @@ void ModPlaySong(CModPlayer* pcPlayer, lsize uiMaxFrames)
 // board.  Its argument is how many seconds to play, zero for all of it.
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	CModPlayer		cPlayer;
 	Ptr<CModSong>	pcSong;
@@ -171,7 +171,7 @@ int main(void)
 	uint16			uiSeconds;
 	int				iResult;
 
-	uiSeconds = KernalGetArgument();
+	uiSeconds = KernalArgumentNumber(argc, argv);
 	uiMaxFrames = (uiSeconds == 0) ? (lsize)-1 : (lsize)uiSeconds * MODPLAY_SAMPLE_RATE;
 
 	uiSize = KernalFileSize(MODPLAY_FILE);

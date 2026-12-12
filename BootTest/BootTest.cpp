@@ -35,6 +35,10 @@ uint8*	gpuiNull = NULL;
 extern "C" char	_end;
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Checks the device calls do what they should with what any HCP65 with a
@@ -138,7 +142,7 @@ uint16 BootCheckDevices(void)
 		return 15;
 	}
 	uiExitCode = 1;
-	if ((KernalExecute(BOOT_SELF, (uiSoundBoards > 1) ? BOOT_CHILD_TWO : BOOT_CHILD, &uiExitCode) != KERNAL_RESULT_EXITED) || (uiExitCode != 0))
+	if ((KernalExecute(BOOT_SELF, KernalNumberArguments((uiSoundBoards > 1) ? BOOT_CHILD_TWO : BOOT_CHILD, gszArguments), &uiExitCode) != KERNAL_RESULT_EXITED) || (uiExitCode != 0))
 	{
 		return 16;
 	}
@@ -333,7 +337,7 @@ uint16 BootOverflow(uint16 uiDepth)
 	uint8	auiFrame[BOOT_FRAME];
 
 	memset(auiFrame, (uint8)uiDepth, BOOT_FRAME);
-	KernalGetArgument();
+	KernalProgramID();
 	return (uint16)(BootOverflow((uint16)(uiDepth + 1)) + auiFrame[uiDepth & (BOOT_FRAME - 1)]);
 }
 
@@ -350,12 +354,12 @@ uint16 BootCheckCanaries(void)
 	uint16	uiExitCode;
 
 	uiExitCode = 1;
-	if ((KernalExecute(BOOT_SELF, BOOT_STACK, &uiExitCode) != KERNAL_RESULT_STACK_OVERFLOW) || (uiExitCode != 0))
+	if ((KernalExecute(BOOT_SELF, KernalNumberArguments(BOOT_STACK, gszArguments), &uiExitCode) != KERNAL_RESULT_STACK_OVERFLOW) || (uiExitCode != 0))
 	{
 		return 1;
 	}
 	uiExitCode = 1;
-	if ((KernalExecute(BOOT_SELF, BOOT_NULL, &uiExitCode) != KERNAL_RESULT_NULL_WRITE) || (uiExitCode != 0))
+	if ((KernalExecute(BOOT_SELF, KernalNumberArguments(BOOT_NULL, gszArguments), &uiExitCode) != KERNAL_RESULT_NULL_WRITE) || (uiExitCode != 0))
 	{
 		return 2;
 	}
@@ -443,27 +447,28 @@ uint16 BootCheckCoprocessor(void)
 // through a NULL pointer and makes a kernal call.
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiResult;
 	uint16	uiExitCode;
 
-	if (KernalGetArgument() == BOOT_CHILD)
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == BOOT_CHILD)
 	{
 		return BootChild(false);
 	}
-	if (KernalGetArgument() == BOOT_CHILD_TWO)
+	if (guiArgument == BOOT_CHILD_TWO)
 	{
 		return BootChild(true);
 	}
-	if (KernalGetArgument() == BOOT_STACK)
+	if (guiArgument == BOOT_STACK)
 	{
 		return BootOverflow(0);
 	}
-	if (KernalGetArgument() == BOOT_NULL)
+	if (guiArgument == BOOT_NULL)
 	{
 		gpuiNull[3] = 0x42;
-		KernalGetArgument();
+		KernalProgramID();
 		return 1;
 	}
 
@@ -506,7 +511,7 @@ int main(void)
 	}
 
 	uiExitCode = 0;
-	uiResult = KernalExecute(BOOT_PROGRAM, KernalGetArgument(), &uiExitCode);
+	uiResult = KernalExecute(BOOT_PROGRAM, KernalNumberArguments(guiArgument, gszArguments), &uiExitCode);
 	if (uiResult != KERNAL_RESULT_EXITED)
 	{
 		return 100 + uiResult;

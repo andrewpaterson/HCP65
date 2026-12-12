@@ -8,7 +8,8 @@
 //the program it names.  The commands have their Linux names (ls, cat, cp ...) and paths are written with '/', as
 //Linux's are ('\' is taken too): the SD card's FAT paths, which the shell gives the kernal with '\'.  One that doesn't
 //start with '/' is from the current directory, which the prompt shows before its '$'.  A program is looked for as
-//given, then in \OS, with ".EXE" added if it has no extension; a number after it is its argument (KernalGetArgument).
+//given, then in \OS, with ".EXE" added if it has no extension; the rest of the line is its arguments, as typed
+//(HCP65User.h's SKernalCommandLine: the program splits them into its argv, double quotes keeping spaces in a word).
 //"exit" ends the shell, and INIT.EXE starts it again.  It gives the kernal the time zone kept in SHELL_ZONE_PATH
 //as it starts (date -zone writes it), so local times are right after a reset.
 #define SHELL_LINE_LENGTH		128
@@ -1579,37 +1580,48 @@ static bool ShellFindProgram(const char* szName, char* szPath)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Runs the program aszWords[0] names, with aszWords[1] as its argument if
-// it is a number, and waits for it to exit; with "&" last, starts it in
-// the background as a job and goes on.
+// Runs the program aszWords[0] names, with szArguments, the rest of the
+// line after its name as it was typed, and waits for it to exit; with "&"
+// last, starts it in the background as a job and goes on.
 //
 //////////////////////////////////////////////////////////////////////////
-static void ShellRun(uint16 uiWords, char** aszWords)
+static void ShellRun(char** aszWords, char* szArguments)
 {
 	char	szPath[SHELL_PATH_LENGTH];
-	uint16	uiArgument;
+	uint16	uiLength;
 	uint16	uiExitCode;
 	uint16	uiResult;
 	uint16	uiProgram;
 	bool	bBackground;
 
-	bBackground = strcmp(aszWords[uiWords - 1], "&") == 0;
+	//The arguments without the spaces after them, and without "&" last.
+	uiLength = (uint16)strlen(szArguments);
+	while ((uiLength > 0) && ((szArguments[uiLength - 1] == ' ') || (szArguments[uiLength - 1] == '\t')))
+	{
+		uiLength--;
+	}
+	bBackground = (uiLength > 0) && (szArguments[uiLength - 1] == '&') && ((uiLength == 1) || (szArguments[uiLength - 2] == ' ') || (szArguments[uiLength - 2] == '\t'));
 	if (bBackground)
 	{
-		uiWords--;
+		uiLength--;
+		while ((uiLength > 0) && ((szArguments[uiLength - 1] == ' ') || (szArguments[uiLength - 1] == '\t')))
+		{
+			uiLength--;
+		}
 	}
+	szArguments[uiLength] = '\0';
+
 	if (!ShellFindProgram(aszWords[0], szPath))
 	{
 		ShellWrite(aszWords[0]);
 		ShellWrite(" isn't a command or a program.\n");
 		return;
 	}
-	uiArgument = (uiWords > 1) ? ShellNumber(aszWords[1]) : 0;
 	uiExitCode = 0;
 	ShellFlush();
 	if (bBackground)
 	{
-		uiResult = KernalStartProgram(szPath, uiArgument, 0, &uiProgram);
+		uiResult = KernalStartProgram(szPath, szArguments, 0, &uiProgram);
 		if (uiResult != KERNAL_RESULT_SUCCESS)
 		{
 			ShellWriteEnded(szPath, uiResult, 0);
@@ -1620,7 +1632,7 @@ static void ShellRun(uint16 uiWords, char** aszWords)
 		ShellWrite(ShellAddJob(uiProgram, szPath) ? "]\n" : "], not listed by jobs: it lists 8 at once\n");
 		return;
 	}
-	uiResult = KernalExecute(szPath, uiArgument, &uiExitCode);
+	uiResult = KernalExecute(szPath, szArguments, &uiExitCode);
 	ShellWriteEnded(szPath, uiResult, uiExitCode);
 }
 
@@ -1635,7 +1647,10 @@ static bool ShellDo(char* szLine)
 	char*					aszWords[SHELL_MAX_WORDS];
 	uint16					uiWords;
 	const SShellCommand*	psCommand;
+	char					szWhole[SHELL_LINE_LENGTH];
+	char*					szArguments;
 
+	strcpy(szWhole, szLine);
 	uiWords = ShellSplit(szLine, aszWords);
 	if (uiWords == 0)
 	{
@@ -1648,7 +1663,13 @@ static bool ShellDo(char* szLine)
 			return psCommand->fCommand(uiWords, aszWords);
 		}
 	}
-	ShellRun(uiWords, aszWords);
+	//A program's arguments are the line after its name, as typed, quotes and all.
+	szArguments = &szWhole[(aszWords[0] - szLine) + strlen(aszWords[0])];
+	while ((*szArguments == ' ') || (*szArguments == '\t'))
+	{
+		szArguments++;
+	}
+	ShellRun(aszWords, szArguments);
 	return true;
 }
 

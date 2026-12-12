@@ -15,7 +15,7 @@
 #define INIT_SHELL			"\\OS\\SHELL.EXE"
 #define INIT_STARTUP		"\\OS\\STARTUP.TXT"
 #define INIT_STARTUP_READ	256			//STARTUP.TXT's bytes read, as the kernal reads (KERNAL_STARTUP_READ).
-#define INIT_RUN_SETTING	"run "		//A setting: the program to run, its path then its argument (decimal), if any.
+#define INIT_RUN_SETTING	"run "		//A setting: the program to run, its path then its arguments, if any.
 #define INIT_RUN_LENGTH		128			//The longest path it may have.
 #define INIT_NO_TABLES		100
 #define INIT_NO_SHELL		200
@@ -36,11 +36,13 @@ static void InitWrite(const char* szText)
 //////////////////////////////////////////////////////////////////////////
 //
 // STARTUP.TXT's "run" setting, a line after its first: the path in szPath
-// (which holds INIT_RUN_LENGTH) and the argument after it in
-// *puiArgument.  False if there is none (or no STARTUP.TXT).
+// (which holds INIT_RUN_LENGTH) and the arguments after it, to the line's
+// end, in szArguments (which holds KERNAL_COMMAND_LINE_SIZE + 1: arguments
+// too long are kept so, for the kernal to refuse, not cut).  False if
+// there is none (or no STARTUP.TXT).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool InitFindRun(char* szPath, uint16* puiArgument)
+static bool InitFindRun(char* szPath, char* szArguments)
 {
 	char		szText[INIT_STARTUP_READ];
 	uint32		uiSize;
@@ -94,12 +96,17 @@ static bool InitFindRun(char* szPath, uint16* puiArgument)
 			{
 				pc++;
 			}
-			*puiArgument = 0;
-			while ((*pc >= '0') && (*pc <= '9'))
+			uiLength = 0;
+			while ((pc[uiLength] != '\0') && (pc[uiLength] != '\r') && (pc[uiLength] != '\n') && (uiLength < KERNAL_COMMAND_LINE_SIZE))
 			{
-				*puiArgument = (uint16)(*puiArgument * 10 + (*pc - '0'));
-				pc++;
+				uiLength++;
 			}
+			while ((uiLength > 0) && ((pc[uiLength - 1] == ' ') || (pc[uiLength - 1] == '\t')))
+			{
+				uiLength--;
+			}
+			memcpy(szArguments, pc, uiLength);
+			szArguments[uiLength] = '\0';
 			return true;
 		}
 		pc = strchr(pc, '\n');
@@ -117,7 +124,7 @@ int main(void)
 	uint16	uiResult;
 	uint16	uiExitCode;
 	char	szRun[INIT_RUN_LENGTH];
-	uint16	uiArgument;
+	char	szArguments[KERNAL_COMMAND_LINE_SIZE + 1];
 
 	uiResult = KernalLoadMathTables();
 	if (uiResult != KERNAL_RESULT_SUCCESS)
@@ -126,10 +133,10 @@ int main(void)
 		return INIT_NO_TABLES + uiResult;
 	}
 
-	if (InitFindRun(szRun, &uiArgument))
+	if (InitFindRun(szRun, szArguments))
 	{
 		uiExitCode = 0;
-		uiResult = KernalExecute(szRun, uiArgument, &uiExitCode);
+		uiResult = KernalExecute(szRun, szArguments, &uiExitCode);
 		if (uiResult != KERNAL_RESULT_EXITED)
 		{
 			InitWrite("INIT: STARTUP.TXT's run program couldn't be run.\n");
@@ -141,7 +148,7 @@ int main(void)
 	for (;;)
 	{
 		uiExitCode = 0;
-		uiResult = KernalExecute(INIT_SHELL, 0, &uiExitCode);
+		uiResult = KernalExecute(INIT_SHELL, "", &uiExitCode);
 		if (uiResult != KERNAL_RESULT_EXITED)
 		{
 			InitWrite("INIT: " INIT_SHELL " couldn't be run.\n");

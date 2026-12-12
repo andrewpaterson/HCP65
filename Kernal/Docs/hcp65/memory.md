@@ -89,7 +89,7 @@ Each process sees its own 16MB: in user mode every bank of an address is looked 
 | `$01` up | The banks its code and data are in, at the addresses they were linked at |
 | From `$20`, or the bank after its code and data if that is higher, to `$FA` | Its heap, as it asks for it, and `UserHeapSize` of it at once if the program has that symbol; and the [shared blocks](#shared-memory) it maps |
 | `$FB`–`$FE` | The maths tables: the same physical banks in every process |
-| `$FF` | A bank of its own, with the heap block at `$FF0300` |
+| `$FF` | A bank of its own, with the heap block at `$FF0300` and the program's command line at `$FF0400` ([`SKernalCommandLine`]) |
 
 The kernel reads the executable's sections straight from the SD card into the process's banks.  A
 section anywhere else (in bank 0, or from `$FB0000`, the tables') is refused, [`KERNAL_RESULT_BAD_ADDRESS`],
@@ -156,7 +156,7 @@ at banks of its own heap.  There are no threads; a program and the helpers it st
 - The banks must be heap banks the program hasn't mapped, or the call is [`KERNAL_RESULT_BAD_ADDRESS`]; a program
   maps a block once.  Choose banks the heap won't grow into, the highest below `$FB0000` say: the heap's
   [`KernalMapBanks`] refuses a bank a block is mapped at, so [`malloc`] would stop there.
-- A program gives a block's ID to the programs it starts, as their argument for instance.  Any program with the ID
+- A program gives a block's ID to the programs it starts, in their arguments for instance.  Any program with the ID
   can map it, on any processor of the Full Mainboard: a block is the machine's, not one processor's.
 - The kernel frees a block when the last program mapping it unmaps it or ends.  [`KernalMapShared`] on a freed
   block, or an ID that was never given, is [`KERNAL_RESULT_NOT_FOUND`].

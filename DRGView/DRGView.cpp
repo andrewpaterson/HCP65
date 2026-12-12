@@ -691,7 +691,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	CWinHCP65Input	cInput;
 	SDRGView*		psView;
@@ -700,7 +700,7 @@ int main(void)
 
 	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
 	cInput.Init();
-	bTest = KernalGetArgument() == DRG_VIEW_TEST;
+	bTest = KernalArgumentNumber(argc, argv) == DRG_VIEW_TEST;
 
 	TypesInit();
 	TypeConverterInit();

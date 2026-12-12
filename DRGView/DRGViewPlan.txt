@@ -1,5 +1,5 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2)): G2a the kernal's command line first, then G2b, G2c, the chooser
+Next: G2 (planned in Q10 (f2)): G2a to G2c built; the chooser and DRGView's argv[1] next
 Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -963,6 +963,33 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
             status line saying which stage it is at, then shown.  The chooser on the 65 has no drives, home or
             desktop (CFileUtil's 65C64 FindRootDirectories, HomeDirectory and DesktopDirectory give none); its
             buttons for them are left out there.
+        G2a-c built 2026-12-12.  The kernal writes the command line (SKernalCommandLine: the path, then the
+            arguments) at KERNAL_COMMAND_LINE_ADDRESS, $FF0400 in the program's own bank $FF, as it loads it, so
+            it keeps nothing per process (the 512 bytes of gauiKernalArguments went with the argument call, COP 3,
+            now unused).  KernalExecute and KernalStartProgram take the arguments (the start call's uiAddress); a
+            program started on a satellite has them after its path in the main memory MPU0 reads it into.
+            Arguments of KERNAL_COMMAND_LINE_SIZE (128) or more are KERNAL_RESULT_BAD_ARGUMENTS (22).
+            UserStart.asm calls Libc65's __MainArguments (stdlib.cpp, so no program's project changes), which
+            splits them into __MainArgv, then pushes argv and argc and calls main at its stack entry and takes
+            them off, so a main(void) is called the same way.  STARTUP.TXT's line and Init's run setting pass the
+            rest of their line, the shell the rest of its line after the program's name as typed (quotes kept for
+            the program to split; a last "&" taken off).  The programs that took a number read argv[1] with
+            KernalArgumentNumber and give one with KernalNumberArguments (HCP65User.h); the status's
+            uiBootArgument is uiBootArguments, their length.
+            Found on the way: "extern "C" T x[n];" alone only declares x, and the test builds' linker stubs a
+            missing name (SetStubMissing) where it falls, so __MainArgv sat on Init's strings until it was
+            defined in braces; and BootTest's KernalProgramID (which took the place of the argument call its stack
+            and NULL checks made, a kernal call for the kernal to check them at) was stubbed too, as its project
+            didn't list UserPrograms.cpp.  TestKernalPutExe now asserts a program has no missing names (but the
+            maths tables' routines, in one built without them), which named it.  And the DRGView test's first
+            frame was read off the screen at the first poll after the frame's value, before the window had painted
+            it (it paints after the tick that drew the frame): a few hundred thousand cycles more at start-up moved
+            the poll and the screen was black.  It is read at the second frame's value now, as the menu's is.
+            Tests: print.exe's argument 15 prints argc and argv; the Print group runs it from STARTUP.TXT (spaces,
+            a tab, quotes in and around words), from Init's run setting (an empty quoted word), and with 128 bytes
+            of arguments, refused (the boot fails with 22, nothing printed); the Shell group types
+            "/print.exe 15 a "b  c"".  The docs: Kernal Calls' Programs, boot.md, console.md, memory.md,
+            CommonLibraries' startup.md.
         G2e Tests: a kernal test of the command line (a program prints its argc and argv, from STARTUP.TXT and from
             the shell); DRGView's test opens the chooser, and names the file on its command line; D-5's chooser
             measured.

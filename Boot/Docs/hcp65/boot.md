@@ -77,14 +77,17 @@ room).  Nothing an interrupt handler runs is in it, as main memory may be busy w
 
 ## STARTUP.TXT
 
-`\OS\STARTUP.TXT`'s first line names the start up program and, after spaces, its argument as a
-decimal number (what [`KernalGetArgument`] gives it, 0 if there isn't one):
+`\OS\STARTUP.TXT`'s first line names the start up program and, after spaces, its arguments, to the
+line's end: its command line ([`SKernalCommandLine`]), which its `main` gets as `argc` and `argv`, split at
+spaces with double quotes keeping spaces in a word ([Kernel Calls](kernel-calls.md#programs)).
+Arguments 128 bytes long or more aren't cut: the program isn't run, and the boot fails with
+[`KERNAL_RESULT_BAD_ARGUMENTS`].
 
 ```text
 \boottest.exe 1
 ```
 
-Without the file the kernel runs `\OS\INIT.EXE` with argument 0, which has the maths tables loaded and
+Without the file the kernel runs `\OS\INIT.EXE` with no arguments, which has the maths tables loaded and
 keeps the shell running ([The Console and the Shell](console.md)).  The program runs as process `$FF` in user mode.
 
 The lines after the first are settings, one a line; a line the kernel doesn't know is ignored, and

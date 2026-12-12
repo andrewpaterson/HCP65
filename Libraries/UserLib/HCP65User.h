@@ -32,6 +32,8 @@
 #define KERNAL_RESULT_NO_CLOCK		19		//KernalGetTime and KernalSetTime: the machine has no clock, or it isn't set.
 #define KERNAL_RESULT_BAD_TIME		20		//KernalSetTime and KernalSetZone: a time or zone the clock doesn't keep.
 #define KERNAL_RESULT_IN_USE		21		//KernalUnmount and KernalFormat: a file on the card is open.
+#define KERNAL_RESULT_BAD_ARGUMENTS	22		//KernalExecute and KernalStartProgram: the arguments are KERNAL_COMMAND_LINE_SIZE
+											//or longer, or not in the caller's memory.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -52,17 +54,104 @@
 #define KERNAL_MATH_INVERT_SIZE		0x20000
 
 
+#define KERNAL_PROGRAM_PATH_LENGTH	128		//The longest path a program is run from, with its end.
+
 //Gives the kernal a value it keeps in its status (for tests).
 extern "C" void		KernalPutValue(uint16 uiValue);
 
-//Runs the executable szPath as a new program, the caller's child, and waits for it to exit.  It gets uiArgument
-//(KernalGetArgument), and the console while it runs if the caller has it.  Returns KERNAL_RESULT_EXITED with its exit
-//code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or why it couldn't run.
-extern "C" uint16	KernalExecute(const char* szPath, uint16 uiArgument, uint16* puiExitCode);
+//Runs the executable szPath as a new program, the caller's child, and waits for it to exit.  It gets szArguments (its
+//command line after its path: see SKernalCommandLine), and the console while it runs if the caller has it.  Returns
+//KERNAL_RESULT_EXITED with its exit code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or why it couldn't
+//run (KERNAL_RESULT_BAD_ARGUMENTS for arguments KERNAL_COMMAND_LINE_SIZE or longer).
+extern "C" uint16	KernalExecute(const char* szPath, const char* szArguments, uint16* puiExitCode);
 
-//The argument the process was run with (the start up program's is the number after its path in \OS\STARTUP.TXT, 0
-//without one).
-extern "C" uint16	KernalGetArgument(void);
+//A program's command line (DRGView's DRGViewPlan G2): the kernal writes its path and its arguments, as its parent gave
+//them, at KERNAL_COMMAND_LINE_ADDRESS in its bank $FF as it loads it (the start up program's arguments are what follows
+//its path on \OS\STARTUP.TXT's first line, the shell's what follows the program's name).  UserStart.asm has Libc65
+//split them into words before main(int argc, char** argv): argv[0] is the path, the words follow, split at spaces and
+//tabs, double quotes keeping spaces in a word and taken off ("\OS\My File.DRG" is one).
+#define KERNAL_COMMAND_LINE_ADDRESS	0xFF0400
+#define KERNAL_COMMAND_LINE_SIZE	128		//The longest arguments, with their end.
+
+struct SKernalCommandLine
+{
+	char	szPath[KERNAL_PROGRAM_PATH_LENGTH];		//+0
+	char	szArguments[KERNAL_COMMAND_LINE_SIZE];	//+128
+};
+
+//For a program that takes a number (a program's argument was one 16 bit number before the command line): uiNumber
+//in decimal into szDest, KERNAL_NUMBER_ARGUMENTS long, as the arguments of a program it runs,
+#define KERNAL_NUMBER_ARGUMENTS		6
+
+static inline const char* KernalNumberArguments(uint16 uiNumber, char* szDest)
+{
+	char	szDigits[KERNAL_NUMBER_ARGUMENTS];
+	uint16	uiDigits;
+	uint16	i;
+
+	uiDigits = 0;
+	do
+	{
+		szDigits[uiDigits] = (char)('0' + (uiNumber % 10));
+		uiNumber = (uint16)(uiNumber / 10);
+		uiDigits++;
+	}
+	while (uiNumber != 0);
+	for (i = 0; i < uiDigits; i++)
+	{
+		szDest[i] = szDigits[uiDigits - 1 - i];
+	}
+	szDest[uiDigits] = '\0';
+	return szDest;
+}
+
+//and its first argument read back: argv[1] as a number, decimal or hexadecimal after "0x", 0 without one or if it
+//isn't one.
+static inline uint16 KernalArgumentNumber(int argc, char** argv)
+{
+	const char*	sz;
+	uint16		uiNumber;
+	uint16		uiBase;
+	uint16		uiDigit;
+
+	if ((argc < 2) || (argv[1] == NULL))
+	{
+		return 0;
+	}
+	sz = argv[1];
+	uiBase = 10;
+	if ((sz[0] == '0') && ((sz[1] == 'x') || (sz[1] == 'X')))
+	{
+		uiBase = 16;
+		sz += 2;
+	}
+	uiNumber = 0;
+	for (; *sz != '\0'; sz++)
+	{
+		if ((*sz >= '0') && (*sz <= '9'))
+		{
+			uiDigit = (uint16)(*sz - '0');
+		}
+		else if ((uiBase == 16) && (*sz >= 'a') && (*sz <= 'f'))
+		{
+			uiDigit = (uint16)(*sz - 'a' + 10);
+		}
+		else if ((uiBase == 16) && (*sz >= 'A') && (*sz <= 'F'))
+		{
+			uiDigit = (uint16)(*sz - 'A' + 10);
+		}
+		else
+		{
+			return 0;
+		}
+		if (uiDigit >= uiBase)
+		{
+			return 0;
+		}
+		uiNumber = (uint16)(uiNumber * uiBase + uiDigit);
+	}
+	return uiNumber;
+}
 
 //Programs running together (UserPrograms.cpp, COP 18).  Up to 13 programs run at once, each in turns of
 //KERNAL_PROGRAM_TURN_TICKS while it doesn't sleep in a kernal call.  KernalExecute runs one and waits for it, giving it
@@ -71,7 +160,6 @@ extern "C" uint16	KernalGetArgument(void);
 //KERNAL_START_SHARE, and KernalDeviceWait on KERNAL_STANDARD_INPUT sleeps until it is given the console
 //(KernalGiveConsole).  A program that ends before its children leaves them running, the kernal's: they are
 //forgotten as they end.  When the start up program ends, every program does.
-#define KERNAL_PROGRAM_PATH_LENGTH	128		//The longest path a program is run from, with its end.
 #define KERNAL_PROGRAM_TURN_TICKS	5		//A turn, in the timer's ticks (KernalTicks: 256 a second).
 #define KERNAL_WAIT_FOREVER			0xFFFFFFFF
 
@@ -94,8 +182,8 @@ struct SKernalProgramInfo
 	char	szPath[KERNAL_PROGRAM_PATH_LENGTH];
 };
 
-//Starts the executable szPath as a new program, the caller's child, in the background with uiArgument
-//(KernalGetArgument) and uiFlags (KERNAL_START_*); its ID goes in *puiProgram.  KERNAL_RESULT_SUCCESS or why it
+//Starts the executable szPath as a new program, the caller's child, in the background with szArguments
+//(SKernalCommandLine) and uiFlags (KERNAL_START_*); its ID goes in *puiProgram.  KERNAL_RESULT_SUCCESS or why it
 //couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).  On Mainboard Full a program on MPU0 starts one on the
 //least busy processor (Kernal/MultiprocessingPlan.txt C10: 2 for each program that runs, 1 for each that sleeps;
 //MPU0 if they are as busy), or on the one KERNAL_START_ON names, and it stays there; a program on MPU1 or MPU2 starts
@@ -103,7 +191,7 @@ struct SKernalProgramInfo
 //processor isn't up.  Every program's ID has its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT (C15):
 //KernalWaitForProgram, KernalEndProgram, KernalNextProgram and KernalGiveConsole take any.  The console and the screen
 //are MPU0's: a program on MPU1 or MPU2 uses them as one on MPU0 does, its calls carried there (C12).
-extern "C" uint16	KernalStartProgram(const char* szPath, uint16 uiArgument, uint16 uiFlags, uint16* puiProgram);
+extern "C" uint16	KernalStartProgram(const char* szPath, const char* szArguments, uint16 uiFlags, uint16* puiProgram);
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
 //KERNAL_RESULT_EXITED with its exit code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or
@@ -181,8 +269,8 @@ struct SKernalProgramCall
 	uint16	uiCall;			//+0   KERNAL_PROGRAM_CALL_*.
 	uint16	uiProgram;		//+2   Wait, end, next (after) and give console: the program.
 	uint32	uiPath;			//+4   Start: the path (in the program's memory).
-	uint32	uiValue;		//+8   Start: the argument (low word) and flags (high word).  Wait and sleep: the ticks.  Set zone: the zone.
-	uint32	uiAddress;		//+12  Next: where the SKernalProgramInfo goes.  Get and set time: the clock's registers.
+	uint32	uiValue;		//+8   Start: the flags (high word).  Wait and sleep: the ticks.  Set zone: the zone.
+	uint32	uiAddress;		//+12  Start: the arguments.  Next: where the SKernalProgramInfo goes.  Get and set time: the clock's registers.
 	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.  Ticks: the ticks.
 };
 

@@ -17,6 +17,10 @@
 uint8	gauiVIATestBuffer[VIA_NUM_REGISTERS];
 
 
+static uint16	guiArgument;	//The program's argument, a number (KernalArgumentNumber).
+static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The child, while the parent has AB and XJ open: XJ is in use, CD isn't.
@@ -232,7 +236,7 @@ uint16 VIATestChildOwnership(void)
 	uint16	uiExitCode;
 
 	uiExitCode = 0xFFFF;
-	if (KernalExecute(VIA_TEST_PATH, VIA_TEST_CHILD, &uiExitCode) != KERNAL_RESULT_EXITED)
+	if (KernalExecute(VIA_TEST_PATH, KernalNumberArguments(VIA_TEST_CHILD, gszArguments), &uiExitCode) != KERNAL_RESULT_EXITED)
 	{
 		return 1;
 	}
@@ -252,13 +256,14 @@ uint16 VIATestChildOwnership(void)
 // child (VIATestChild).
 //
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main(int argc, char** argv)
 {
 	uint16	uiAB;
 	uint16	uiXJ;
 	uint16	uiResult;
 
-	if (KernalGetArgument() == VIA_TEST_CHILD)
+	guiArgument = KernalArgumentNumber(argc, argv);
+	if (guiArgument == VIA_TEST_CHILD)
 	{
 		return VIATestChild();
 	}

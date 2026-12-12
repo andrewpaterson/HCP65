@@ -57,6 +57,7 @@
 #define TEST_DRGVIEW_POSE_WALK		0.375f		//its pose, DRG_VIEW_TEST_POSE of DRG_VIEW_POSES,
 #define TEST_DRGVIEW_ANGLE			0.35f		//its DRG_VIEW_TEST_ANGLE
 #define TEST_DRGVIEW_FRAMES			5			//and its DRG_VIEW_TEST_FRAMES,
+#define TEST_DRGVIEW_SHOWN_FRAME	1			//the first after the first frame was painted (the window paints after the tick that drew it),
 #define TEST_DRGVIEW_MENU_FRAME		3			//the first drawn after the View menu was opened (before the third frame) and painted.
 #define TEST_DRGVIEW_STAGE_FIRST	0x5101		//DRG_VIEW_STAGE_READ,
 #define TEST_DRGVIEW_STAGES			6			//to DRG_VIEW_STAGE_WINDOW,
@@ -395,10 +396,12 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			}
 		}
 
-		//The screen once the first frame has been shown, while the program draws the second.
+		//The screen once the first frame has been painted: the window paints after the tick that drew a frame, so until
+		//the second frame's value the view may not be on the screen yet.  The second may be being painted over it, the
+		//same: every test frame is the same pose from the same angle.
 		uiWidth = 0;
 		uiHeight = 0;
-		if (!bCaptured && (auiFrameCycles[0] != 0) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		if (!bCaptured && (auiFrameCycles[TEST_DRGVIEW_SHOWN_FRAME] != 0) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
 			bCaptured = true;
 			TestKernalDRGViewWriteFrame(puiFrame, "TEST_HCP65_DRGVIEW_FRAME");

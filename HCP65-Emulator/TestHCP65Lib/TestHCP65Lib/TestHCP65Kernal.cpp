@@ -491,7 +491,7 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 	psStatus->uiBootResult = TestKernalRead16(&p);
 	psStatus->uiExitCode = TestKernalRead16(&p);
 	psStatus->uiUserValue = TestKernalRead16(&p);
-	psStatus->uiBootArgument = TestKernalRead16(&p);
+	psStatus->uiBootArguments = TestKernalRead16(&p);
 	psStatus->uiSDCards = TestKernalRead16(&p);
 	psStatus->uiSDSocket = TestKernalRead16(&p);
 	psStatus->uiStrayInterrupts = TestKernalRead32(&p);
@@ -541,6 +541,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	CHCP65ExeBuilder	cExe;
 	CChars				szDebug;
 	CChars				szKey;
+	CChars				szMissing;
 	CArrayUint8			aiCached;
 	const char*			szFile;
 	FILE*				pFile;
@@ -588,6 +589,20 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	AssertTrue(bBuilt);
 	if (bBuilt)
 	{
+		//Nothing it calls is missing: the linker would stub it with stp, and the program would stop where it calls it
+		//(BootTest's KernalProgramID, from a UserLib unit its project didn't list, and Libc65's __MainArgv, declared
+		//but not defined, were so).  Without the maths tables their routines may be: nothing it runs calls them.
+		szMissing.Init();
+		for (i = 0; i < cExe.NumMissing(); i++)
+		{
+			if (bMathTables || ((strcmp(cExe.GetMissing(i), "MathMult") != 0) && (strcmp(cExe.GetMissing(i), "MathInvertHigh") != 0)))
+			{
+				szMissing.Append(szMissing.Empty() ? "" : " ")->Append(cExe.GetMissing(i));
+			}
+		}
+		AssertString("", szMissing.Text());
+		szMissing.Kill();
+
 		AssertTrue(cExe.GetDebugInfo()->WriteFile(szDebug.Text()));
 		TestKernalCacheStore(szDebug.Text(), szKey.Text(), ".debug");
 
@@ -1407,6 +1422,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	uint8				auiFrames[0x1000 * 2];
 	uint32				uiStatus;
 	uint32				uiSeconds;
+	char				szSeconds[16];
 	uint64				uiRunCycles;
 	uint32				uiFrames;
 	uint32				uiFirstDifference;
@@ -1491,7 +1507,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 		}
 		if (getenv("TEST_HCP65_VERBOSE"))
 		{
-			printf("run %d: state %d (boot %d, exit %d, argument %d), process $%02X, depth %d, kernel %d, PC $%06X, sound %s, counter $%04X, frames %d\n", i, sStatus.uiState, sStatus.uiBootResult, sStatus.uiExitCode, sStatus.uiBootArgument, cHCP65.GetProcessID(), cHCP65.GetInterruptDepth(), cHCP65.IsKernelMode(), cHCP65.GetMPU()->GetProgramAddress(), pcAudio->IsEnabled() ? "on" : "off", pcAudio->GetCounter(), (int)(acPlayed.NumElements() / 2));
+			printf("run %d: state %d (boot %d, exit %d, arguments %d), process $%02X, depth %d, kernel %d, PC $%06X, sound %s, counter $%04X, frames %d\n", i, sStatus.uiState, sStatus.uiBootResult, sStatus.uiExitCode, sStatus.uiBootArguments, cHCP65.GetProcessID(), cHCP65.GetInterruptDepth(), cHCP65.IsKernelMode(), cHCP65.GetMPU()->GetProgramAddress(), pcAudio->IsEnabled() ? "on" : "off", pcAudio->GetCounter(), (int)(acPlayed.NumElements() / 2));
 			fflush(stdout);
 		}
 		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
@@ -1563,7 +1579,8 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	//went wrong), which ran, and closing it stopped it.
 	AssertTrue(pcCoprocessors->GetMPU(0)->NumCycles() > 0);
 	AssertFalse(pcCoprocessors->IsRunning(0));
-	AssertInt(uiSeconds, (uint32)sStatus.uiBootArgument);
+	snprintf(szSeconds, sizeof(szSeconds), "%u", (unsigned int)uiSeconds);
+	AssertInt((int)strlen(szSeconds), (int)sStatus.uiBootArguments);
 
 	//boottest.exe ran in user mode (process $FF), multiplied and divided with the tables, gave the kernal 300 * 200 / 3
 	//and ran modplay.exe (process $FE), whose exit code it exited with; the kernal is back in kernel mode.
@@ -1903,6 +1920,7 @@ bool TestKernalPutSystemFiles(void)
 	bResult = bResult && TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_SHELL_PATH, TEST_HCP65_SHELL_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false);
 	bResult = bResult && TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_SPRITES_PATH, TEST_HCP65_SPRITES_PROGRAM, NULL, TEST_HCP65_SPRITES_HEAP, false);
 	bResult = bResult && TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_LCD_PROGRAM_PATH, TEST_HCP65_LCD_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false);
+	bResult = bResult && TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PRINT_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false);
 	bResult = bResult && TestKernalPutDriver(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER);
 	bResult = bResult && TestKernalPutDriver(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER);
 	bResult = bResult && TestKernalPutDriver(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER);
@@ -2041,7 +2059,8 @@ static bool TestShellHas(CChars* pszText, const char* szPart)
 // maths tables and runs the shell; the shell lists directories, shows,
 // copies and deletes files, makes a directory, says what the boards and
 // drivers are, what the memory is and how big the console is, refuses
-// what isn't a command or a program, and runs a program (itself).  "exit"
+// what isn't a command or a program, runs print.exe with the rest of its
+// line as its arguments, and runs a program (itself).  "exit"
 // ends it, and INIT.EXE starts it again.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2150,6 +2169,10 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	AssertTrue(TestShellHas(&szOutput, szJob));
 	AssertTrue(TestShellCommand(&sShell, "jobs", &szOutput));
 	AssertFalse(TestShellHas(&szOutput, "shell.EXE"));
+
+	//A program's arguments are the rest of its line, as typed (DRGViewPlan G2): print.exe's argument 15 prints them.
+	AssertTrue(TestShellCommand(&sShell, "/print.exe 15 a \"b  c\"", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "4 [" TEST_HCP65_PRINT_PATH "] [15] [a] [b  c]\n"));
 
 	//A program run from the shell: the shell itself, found in \OS, whose exit comes back here.
 	AssertTrue(TestShellCommand(&sShell, "shell", &szOutput));
@@ -4157,6 +4180,7 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 	FILE*				pfFile;
 	CChars				szText;
 	CChars				szExpected;
+	CChars				szLong;
 	int					i;
 	SDebugProcess		sBreak;
 	uint32				uiBreakAddress;
@@ -4305,6 +4329,53 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		AssertString(TEST_HCP65_PRINT_PATH, sBreak.szName);
 		fclose(pfFile);
 	}
+
+	//The command line (DRGViewPlan G2): STARTUP.TXT's first line after the path, split by Libc65 into main's argv at
+	//spaces and tabs, double quotes keeping spaces in a word; Init's run setting passes its line's rest the same way.
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_PRINT_PATH "  15 one \"two  words\"\tthr\"e\"e  \r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(15, sStatus.uiExitCode);
+		AssertInt(27, sStatus.uiBootArguments);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("5 [" TEST_HCP65_PRINT_PATH "] [15] [one] [two  words] [three]\n", szText.Text());
+		fclose(pfFile);
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, TEST_HCP65_INIT_PATH "\r\nconsole uart\r\nrun " TEST_HCP65_PRINT_PATH " 15 \"\" last\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+		AssertInt(15, sStatus.uiExitCode);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("4 [" TEST_HCP65_PRINT_PATH "] [15] [] [last]\n", szText.Text());
+		fclose(pfFile);
+	}
+
+	//Arguments KERNAL_COMMAND_LINE_SIZE long (128 bytes) are refused, not cut: the program isn't run.
+	szLong.Init(TEST_HCP65_PRINT_PATH " 15 ");
+	for (i = 3; i < 128; i++)
+	{
+		szLong.Append('x');
+	}
+	szLong.Append("\r\nconsole uart\r\n");
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (pfFile)
+	{
+		TestKernalBootPrint(psKernal, szLong.Text(), pfFile, &sStatus, &sBreak, &uiBreakAddress);
+		AssertInt(TEST_KERNAL_STATE_BOOT_FAILED, sStatus.uiState);
+		AssertInt(TEST_KERNAL_PROCESS_BAD_ARGUMENTS, sStatus.uiBootResult);
+		AssertInt(128, sStatus.uiBootArguments);
+		TestKernalReadPrinted(pfFile, &szText);
+		AssertString("", szText.Text());
+		fclose(pfFile);
+	}
+	szLong.Kill();
 	szExpected.Kill();
 	szText.Kill();
 }
