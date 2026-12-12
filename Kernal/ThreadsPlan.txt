@@ -1,7 +1,7 @@
-Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1
-to Q3 answered (a); Q4 to Q8 for the user; nothing built
-Next: the user's answers to Q4 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
-Waiting on the user: Q4 to Q8, and the go to build
+Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1,
+Q2, Q3 and Q5 answered (a); Q4 waits for A1's numbers; Q6 to Q8 for the user; nothing built
+Next: the user's answers to Q6 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
+Waiting on the user: Q6 to Q8, Q4 once A1 is measured, and the go to build
 
 Threads on the HCP65 - plan
 ===========================
@@ -246,6 +246,7 @@ Q4  StandardLib's locking on the W65C816, after A1's numbers: (a) compiled in fo
     threads, the others as today.
 Q5  The debugger (T9): (a) a break stops every thread of the program (all-stop), the Threads window chooses which
     one's Call Stack, a step runs only its thread; or (b) only the thread that broke stops (non-stop).
+    Answered 2026-12-12: (a), all-stop.
 Q6  The standard library's <thread>, <mutex> and <condition_variable>: (a) later, with the rest of the library
     (C++ compliance's open part), BaseLib's CNativeThread and CMutex being what the code uses now; or (b) now, thin
     over T3 and T4.
