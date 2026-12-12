@@ -21,7 +21,7 @@ reads.
 | Files | Are | From |
 |---|---|---|
 | `**/*.kicad_sch`, `**/*.kicad_pcb`, `**/*.kicad_pro`, `*.kicad_wks`, `**/*.round-tracks-config`, `**/*.par`, `**/*.frb`, `**/sym-lib-table`, `Old/**/*.sch`, `Old/**/*.pro`, `Old/**/*.dcm` | Source | Drawn in KiCad 8 (`Old`'s `.sch`, `.pro` and `.dcm` in KiCad 5); the round tracks plugin's settings and Freerouting's files. |
-| `**/*.txt` | Source | Notes: each review's faults, pin lists. |
+| `**/*.txt` | Source | Notes: each review's faults, pin lists, and the plans for boards not finished (`Computer/SDRAM/SDRAMBoardPlan.txt`). |
 | `Symbols/*.kicad_sym`, `HCP65_Parts.pretty/*.kicad_mod` | Source | Drawn and kept here (the makers' symbols were begun from SamacSys's, and corrected as `Symbols/Symbol Faults.txt` says). |
 | `SamacSys_Parts.pretty/*.kicad_mod`, `SamacSys_Parts.3dshapes/*` | Third-party | SamacSys's Component Search Engine: each part's footprint and 3D model as its Library Loader downloaded it. |
 | `**/*.g[bt][losp]`, `**/*.gm1`, `**/*.gbr`, `**/*.gbrjob`, `**/*.drl` | Generated | A board's Gerber and drill files, plotted from its `.kicad_pcb` by KiCad 8's Pcbnew (File, Fabrication Outputs: Gerbers, then Drill Files; `kicad-cli pcb export gerbers` and `kicad-cli pcb export drill` make the same) into a folder named for the board beside it. |

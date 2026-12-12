@@ -1,0 +1,422 @@
+Status: in progress 2026-12-12 — steps 1 and 2 drawn, reviewed and redrawn for a byte every two Main CLKs, the
+        review's faults fixed but 4 (the 12V to 5V regulator) and 5 (the main memory slot)
+Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description
+
+SDRAM Board plan
+================
+
+An HCP65 device board holding up to eight AS4C32M8SA-6 SDRAMs (32MB each, 256MB in all) as expanded RAM.  The
+processor never addresses it: the board copies bytes between it and main memory by DMA, as the Blitter and the SD
+Card Board do.  Most of its use will be CObjects: records the Codabase keeps out of main memory, and the
+self-hosted compiler's spill store (CommonLibraries' CppCompilerLib/Docs/compiler/design/self-hosting.md: "128MB of
+SDRAM as a block device").
+
+
+A. What it is planned from
+--------------------------
+
+The SDRAM (Datasheets/AS4C32M8SA.pdf):
+  - 4 banks of 8192 rows of 1024 columns of 8 bits.  A row is 1KB.
+  - Bursts of 1, 2, 4, 8 or a full page (1024), sequential, ended early by Burst Stop.  CAS latency 2 or 3.
+  - tRAS max 120µs: a row may be open no longer than that, which bounds how long one burst can last.
+  - tRC 60ns, tRFC 60ns, tRCD 18ns, tRP 18ns, tWR 12ns, tCK 6ns or more at CL 3.  The clock may be stopped.
+  - 8192 refreshes every 64ms (tREFI 7.8µs).  Auto Refresh needs all banks idle; Self Refresh lasts as long as CKE is
+    held low, and needs tXSR (tRC + tIS) before the next command once CKE is high again.
+  - Power up: CKE low, DQM high and the inputs at NOP while the supply comes up; 200µs of clock; precharge all; Mode
+    Register Set; at least two Auto Refreshes.
+  - 3.3V only: its inputs must not see 5V.
+
+The main bus (HCP65-Emulator/HCP65Lib/Docs/hcp65):
+  - 24 bit addresses, 8 bit data, the edge connector's AM0-AM23, DM0-DM7, ~Main, ~Main Access, ~Main RD, ~Main WD,
+    Main CLK.
+  - A board that masters it owns it for the whole DMA.  There is no arbiter: the kernal keeps the processor off main
+    memory meanwhile (design/hardware.md, contention), and caps one copy at KERNAL_MAIN_COPY_MOST, 0x1000 bytes
+    (Kernal/KernalDriver.h), so that deferred interrupts don't wait long.
+  - Main CLK is 25MHz by design and about 12.5MHz on the small mainboard being built.
+
+CObjects (CommonLibraries' BaseLib/Docs/libraries/baselib/codabase.md, BaseLib/CodabaseLayers.txt):
+  - It stores and loads one whole serialised record at a time, at its exact size, through CDataConnection's Put and
+    Get.  Records are usually under 2KB (the reader's stack buffer); a small object is about 140 bytes.
+  - The data files keep one file per record size, a slot per record.  The RAM cache (CMemoryCache) is one ring.
+  - CodabaseLayers.txt plans a "virtual memory layer (writable, not durable)": objects kept out of main memory without
+    being made durable.  It isn't built, and nothing yet can evict part of memory (StandardLib's ThreadSafetyPlan.txt).
+  - On the HCP65 today CObjects runs in memory only (ObjectsInit with no connection).
+
+
+B. The board as drawn (step 1)
+------------------------------
+
+Kicad/Computer/SDRAM/SDRAM 32MB: the daughter board.  An AS4C32M8SA-6TIN, its own AP7365 (5V to 3.3V, as the
+Memory 4MB has), a 1µF beside each VDD and VDDQ pin, and a 2x20 W22.86mm footprint (HCP65_SDRAM_32MB, symbol
+HCP65:SDRAM_32MB):
+
+   1 A0       21 GND
+   2 A1       22 5V
+   3 A2       23 CLK
+   4 A3       24 CKE
+   5 A4       25 ~CS
+   6 A5       26 ~RAS
+   7 GND      27 ~CAS
+   8 A6       28 ~WE
+   9 A7       29 DQM
+  10 A8       30 GND
+  11 A9       31 D0
+  12 A10      32 D1
+  13 A11      33 D2
+  14 GND      34 D3
+  15 A12      35 D4
+  16 BA0      36 D5
+  17 BA1      37 D6
+  18 5V       38 D7
+  19 Present  39 N.C.
+  20 GND      40 GND
+
+Present is the board's 3.3V, so it reads 1 only with the board fitted and its regulator working.
+
+Kicad/Computer/SDRAM/SDRAM Board: the device board.
+  - Edge connector, 12V to 5V (LD1117S50C) and the device interface copied from the SD Card Board: Device Buffer
+    (B1, with DD0 on pin 24, which the Blitter Board has the wrong way round, its fault 3), Device Decode Stage A (B2),
+    two Device Decode Stage Bs (B3 for $400-$407, B4 for $408-$40F), Clock Hold Standard (B5), Flags & Interrupt (B6)
+    and the Device ROM (IC3, ROM_Driver SDRAM.DRV).
+  - The main memory master copied from the SD Card Board: Counter 24bit (B7, the main address, loaded from the data
+    bus and stepped by the controller), Main Memory Address (B8) and Main Memory Data (B9).  Both directions are
+    used, so their ~RD and ~WD are the controller's ~Main Read and ~Main Write, not tied as on the SD Card Board.
+  - 5V to 3.3V (AP7365, IC2) for the SDRAM bus.
+  - Eight SDRAM 32MB sockets (B11-B18) on one bus: SDRAM A0-A12, BA0-BA1, D0-D7, CLK, CKE, DQM, ~RAS, ~CAS, ~WE
+    shared, ~SDRAM CS0-~CS7 and Present0-Present7 one each.  Commands every chip must see (precharge all, refresh,
+    self refresh, mode register) go to all eight by taking every ~CS low together.
+  - Presence (register $40B): Present0-7 pulled down (RN1, RN2), read through a 74LVC541 (IC4) enabled by the
+    inverted Read Presence strobe (IC5).
+  - The controller (step 2, drawn 2026-12-12): the microcoded sequencer, G.  Step 1's power up pulls on the chip
+    selects and DQM went with it: the microword is held clear until the board is enabled, which gives the chips CKE
+    low, DQM high and every ~CS high.  CKE keeps a pull-down (R5) for while the 3.3V comes up.
+  - Register writes take hold code 3 (B5), for the controller's synchronous loads (G).
+
+The faults it takes with the boards it copies, to fix where they are:
+  - The Main Memory Address symbol's M~WD and M~RD are crossed system wide (SD Card Board Faults.txt, fault 4).
+  - Device Decode Stage A and B: the 74LVC02 symbol has a '00 pinout (their Faults files).
+  - Clock Hold Standard: a NOR where an OR is needed (its Faults file).
+  - Flags & Interrupt: the symbol names pin 32 (~Reset) N.C., so reset doesn't clear Enable (Blitter Board Faults.txt,
+    fault 1).  Here too B6 pin 32 is left unconnected; Run is cleared by ~Reset, but Enable can come up set after it.
+  - Counter 16bit, faults 1 and 2: the upper bits count without Count Enable, and TC_{12..15} ignores the low nibble.
+    B21 and B22 (the SDRAM address) need both fixed; B19 (the load counter, Count Enable always high) doesn't.
+  - Counter 24bit, fault 1: the same, on B7 (the main address).
+
+
+C. Registers
+------------
+
+The offsets repeat through $400-$7FF, as on every device board.
+
+  $400-$402  W    Main Address Low, High, Bank: B7, as the SD Card Board's
+  $403-$406  W    SDRAM Address bytes 0-3: a 28 bit byte address
+  $407-$408  W    Count Low, High: minus the byte count, 1-65536 (0 is 65536)
+  $409       W    Command: writing it starts one (D); D0 set Initialise, clear a copy; D1 Direction (set: SDRAM
+                  to main memory)
+  $40A       W    Clear Interrupt
+  $40B       R    Presence: bit n set when socket n has an SDRAM 32MB
+  $40C       R/W  Flags: D6 Enable, D7 interrupt enable (write) and interrupt (read); F0 unused
+  $40D       R    Status: D0-D5 the sequencer's state, D6 Go, D7 Idle
+  $40D       W    Step Microcode: the load counter to the next byte (G)
+  $40E       W    Microcode Data: the byte at the load counter (G)
+
+The SDRAM address, low bit first: column (10 bits, A0-A9), bank (2, BA0-BA1), row (13, A0-A12), socket (3, ~CS0-7).
+With the bank below the row, one row's next KB is in the next bank, so the controller can open it while it finishes
+the last (optional: it saves tRP + tRCD, a few clocks a KB).  An absent socket's addresses read as whatever floats on
+SDRAM D0-D7; the driver keeps to the sockets Presence shows.
+
+
+D. Commands and chunks
+----------------------
+
+One command moves Count bytes between the main address and the SDRAM address, the way Direction says.  It is byte
+for byte: a record moves at its exact size, and nothing is read back to be merged, so CObjects' records of any size
+cost only their bytes.
+
+Inside the board a command runs as row pieces.  Each piece is: activate the row; READ or WRITE at the start column,
+full page burst; one byte every two Main CLKs (Q2), each one a main memory access; Burst Stop and precharge when the
+row or the count ends; the refreshes that are owed; the next row.  The address counters, main and SDRAM, keep counting
+across pieces.
+
+A piece is at most 1024 bytes; at two Main CLKs a byte a whole row would take 164µs at 12.5MHz, past tRAS's 120µs,
+but G's refresh breaks end a piece every 32 bytes anyway.
+
+Refresh:
+  - Idle: the chips are put in Self Refresh and keep their own data.  It is also their low power state (2mA each).
+  - During a command: a counter asks for a refresh every 64 Main CLKs (2.6µs at 25MHz, 5.1µs at 12.5MHz, both
+    inside tREFI's 7.8µs, down to 8.2MHz), and counts what is owed.  The controller pays the debt between pieces with
+    Auto Refreshes to all chips (60ns each, about two clocks): a 1KB piece owes 16, about 3% of its time.
+  - Leaving Self Refresh, one Auto Refresh first, as the datasheet asks of distributed refresh.
+
+The commands:
+  - Copy to SDRAM, copy from SDRAM: as above.
+  - Initialise: the power up sequence after the 200µs the driver waits (precharge all, two Auto Refreshes, Mode
+    Register Set: full page burst, sequential, CL 2 or 3 by Main CLK).
+  - Self Refresh on, Self Refresh off.
+
+The chunks software uses:
+  - Kernal: one command copies at most 4KB (KERNAL_MAIN_COPY_MOST), about 720µs at 12.5MHz (G), so deferred interrupts
+    wait about as long as for a Blitter copy.  A bigger request is split.
+  - A command costs about ten register writes, a few clocks a piece and two Main CLKs a byte.  A 140 byte record is
+    about 320 Main CLKs (G).
+  - Allocation: the kernal hands out the SDRAM in 64KB pages (as main memory in 64KB banks): 4096 pages for 256MB, a
+    512 byte bitmap.  A process owns its pages until it frees them or ends.  Inside its pages a program places bytes
+    as it likes: the board doesn't round.
+  - CObjects: records keep their exact size.  Placed as the data files place them, one region per record size and a
+    slot per record, a record is one command and a free slot fits any record of its size.
+  - Block device: 512 byte sectors (half a row), as the SD card's, so a FAT volume and the compiler's spill store work
+    unchanged.
+
+
+E. Steps
+--------
+
+1. The boards: SDRAM 32MB, its symbol and footprint, and the SDRAM Board without its controller.  (Drawn
+   2026-12-12.)
+2. The controller, the microcoded sequencer of G (Q1), on the SDRAM Board itself, from the libraries' parts and the
+   Counter 16bit and Selector 12bit daughter boards.  (Drawn 2026-12-12; reviewed 2026-12-12, SDRAM Board
+   Faults.txt; redrawn 2026-12-12 for a byte every two Main CLKs, with the review's faults fixed but 4 and 5.)  Left:
+   the microcode listing and the tool that assembles it into the Device ROM's image, and the Device ROM's
+   description from the schematic (DeviceROM/MakeImages.ps1, a devices.md section).
+3. The emulator: CHCP65SDRAMBoard in HCP65Lib (32KB device, main bus master, the registers above, a byte every two
+   Main CLKs and the piece and refresh overheads, the sockets fitted read from the machine file), with
+   TestHCP65SDRAMBoard and the schematic-against-ROM check in TestHCP65Machine.
+4. The kernal driver, Drivers/SDRAMBoard, SDRAM.DRV: Init (presence, size, the power up wait, Initialise, Self
+   Refresh); page allocation; read and write of a byte range of a process's pages into main memory, split into 4KB
+   commands, under the same DMA rules as KernalMainCopy.  Kernal calls for user mode, and UserLib/Libc65 wrappers
+   that turn a program's addresses into physical ones.  A kernal test group, "SDRAM".
+5. BaseLib: an expanded memory interface (allocate, free, read, write a byte range), a host implementation in plain
+   memory for the PC and the 65 test machine, and an HCP65 one over the kernal calls.
+6. CObjects over it: the Codabase's virtual memory layer (CodabaseLayers.txt), a CDataConnection keeping records by
+   OIndex in expanded memory, its index in main memory (Q3).
+7. A RAM disk: a kernal CFileDrive over the board, 512 byte sectors, for FAT volumes and the compiler's spill store.
+8. The website: the board's devices.md section and a hardware design section.
+
+
+F. Questions
+------------
+
+Q1. How the controller is built.  (Decided 2026-12-12: a, the microcoded sequencer, as G works it out.)
+    The rest of the board waits on it.  The choices:
+    a. A microcoded sequencer (recommended; G works it out): a state counter addressing a fast memory whose latched
+       outputs are the SDRAM command lines and the DMA strobes; the count, the row's end and the refresh pick the next
+       state.  It is built from the parts the other boards use, and a command is changed by changing the microcode,
+       not the wiring.  At a state a Main CLK it needs memory faster than 40ns at 25MHz: not the SST39VF010 (70ns),
+       but 10ns SRAMs like the Memory 4MB's, loaded from the Device ROM by the driver at Init.
+    b. A wired state machine of flip-flops and gates, as the Graphics Signals and SD Card Read Signals boards are: no
+       microcode, but every change is rewiring, and those boards' Faults files show how easily such machines go wrong.
+    c. The processor sends each SDRAM command through registers (as the Pico SDRAM Test Board does with its latches),
+       and the hardware does only the burst and the main memory accesses: the least logic, but about five register
+       writes a row and the chips in Self Refresh between commands.
+    d. Programmable logic (a CPLD) on the board: the fewest parts and the fastest, but unlike every other HCP65 board.
+
+Q2. A byte a Main CLK, or two.  (Decided 2026-12-12: two.  First decided one if it seems doable, reasoned from the
+    processor's own accesses, a main access every Main CLK with its data in PHI2's high half.  The review found that
+    reasoning doesn't hold: on the Processor Board PHI2 is Main CLK inverted, so the board's write strobe is in the
+    other half; the main memory slot (~Main Access) isn't settled; and on Mainboard Full a slot is a third of a cycle
+    (SDRAM Board Faults.txt, fault 5).  So two: G runs the SDRAM and the sequencer from Main CLK ÷2, with the refresh
+    at ÷32 of that.)
+    Main memory takes an access a clock: the Blitter's two clocks a byte are a read and a write
+    (HCP65_BLITTER_CYCLES_PER_BYTE), so a byte a clock is one access a clock, as the Blitter makes.
+    One clocks the SDRAM and the sequencer from Main CLK: 12.5MB/s at 12.5MHz, 25MB/s at 25MHz, less G's refresh
+    breaks, but the strobes have half a clock and the sequencer's loop 40ns at 25MHz.  Two runs them from Main CLK ÷2:
+    half the rate, but every strobe has a whole Main CLK with half a clock either side, and the loop 80ns.
+
+Q3. Which software comes first.  (Later: after step 3.)
+    The kernal calls, then CObjects' virtual memory layer (recommended), or the RAM disk first, which needs no BaseLib
+    change but puts FAT and the durable file's double write in every record's way.
+
+Q4. The kernal's allocation unit.  (Later: at step 4.)
+    64KB pages (recommended), like main memory's banks; or 1KB rows, finer but a 32KB bitmap.
+
+
+G. The microcoded sequencer (Q1 a, chosen 2026-12-12; drawn 2026-12-12, redrawn the same day)
+---------------------------------------------------------------------------------------------
+
+The controller, as drawn on the SDRAM Board (IC6-IC48, B19-B23, R2-R5).  Where it differs from D it is marked
+"(changes D)".
+
+The idea: a 4096 word by 24 bit microcode memory, three 10ns SRAMs (IC12-IC14, IS61WV5128FBLL-10TLI, as on the
+Memory 1MB).  Its address is the state (6 bits) and six conditions; the word at an address is the next state's
+microword, read into a register (IC18-IC20, 74LVC273) every Sequencer CLK.  So every state is a branch on all six
+conditions at once, and the state's number is in its own word.
+
+   conditions (Last, Count End,     +-------------+   +-------------+   +--------------------+
+   Refresh Due, Go, Direction,  --> | B20         |   | IC12-IC14   |   | IC18-IC20, 24 bits |--> SDRAM bus, chip
+   Initialise)                      | running:    |-->| 4096 x 24   |-->| on Sequencer CLK,  |    selects, row or
+   State0-5 ----------------------> | state+conds |   | 10ns SRAMs  |   | clear while Run is |    column, steps,
+   B19 load counter --------------> | loading: B19|   +-------------+   | low                |    main bus strobes,
+                                    +-------------+         ^           +--------------------+    Done, Idle
+                                   device bus D0-D7 (IC15-IC17, while loading)
+
+Clocks (Q2: a byte every two Main CLKs).  IC9's first flip-flop halves Main CLK into Half CLK.  The SDRAM's clock is
+Half CLK (IC6 and R4 to the eight sockets): it samples on Half CLK's rising edge.  The sequencer's is Half CLK
+inverted (IC8's last two gates): Sequencer CLK (through R2, for the board's registers and counters) and Counter CLK
+(through R3, for the counters inside B7, B21 and B22), so the microword, the counters and the flip-flops change a
+whole Main CLK (40ns at 25MHz) before the SDRAM samples them (tIS 1.5ns, tIH 0.8ns).  The loop, condition register
+to B20 to SRAM to IC18-IC20, is about 29ns of the 80ns at 25MHz.  The conditions go straight onto the SRAM's
+address, with no condition multiplexer (there is no 3.3V '151 in the libraries), which is also why the memory is
+4096 words and not 256.
+
+IC9's second flip-flop, clocked on Main CLK's falling edge, makes Main Window: high for the Main CLK in the middle of
+each Sequencer CLK, half a Main CLK after the main address (B7) and the data (IC43) change and half a Main CLK before
+they change again.  The main strobes are in it (IC45, IC46), and the write register (IC44) takes main memory's byte as
+it ends.
+
+CAS latency 2 always: the -6 part allows it down to a 10ns clock, and the SDRAM's clock is never faster than 80ns
+(changes D's "CL 2 or 3").  At 80ns every one of tRP, tRCD, tRFC, tXSR and tWR is a clock.
+
+The microword (24 bits, one SRAM and one 74LVC273 a byte):
+
+  IC18  State0-5        the state this word is: its row of the microcode, and Status D0-D5
+        Idle            set only in IDLE: while it is clear Go is cleared (IC11), and Status D7
+        Done            ~Done (IC8) to the Flags & Interrupt (B6), latched on Main CLK: the interrupt
+  IC19  ~RAS ~CAS ~WE   the SDRAM command, to every socket
+        CKE             also enables IC40, so no socket is chosen while CKE is low
+        DQ Enable       DQM is its inverse (IC38), so a cleared word holds DQM high
+        All Chips       every ~CS low (precharge all, refresh, self refresh, mode register); else the socket the
+                        SDRAM address's top 3 bits choose (IC40, IC41, IC42)
+        Row             SDRAM A0-A12 from the address's row field (B23 B inputs, IC39 for A12); else its column,
+                        with A11 and A12 low
+        Column A10      A10 in column mode: 1 for precharge all
+  IC20  SDRAM Count     step the SDRAM address (B21, B22)
+        Step Always     step the byte count and the column a clock ahead (below); in the state before a piece's first
+                        byte
+        Step Unless Last   the same, unless Last: in the piece's transfer states
+        Transfer        SDRAM to main memory: this clock's SDRAM byte is written to main memory 3 clocks later (CL + 1),
+                        by the delay line in IC21, which makes Main Write Enable
+        Main Read       main memory to SDRAM: read a byte (~Main Read in Main Window); with Step it steps the main
+                        address
+        Drive D         the write register (IC44) drives SDRAM D0-D7
+        Own Main        ~Main: the board masters the main bus
+        Refresh Clear   clear Refresh Due
+
+A cleared microword is IDLE: state 0, CKE low, DQM high, every chip deselected (IC40 is enabled by CKE, and All Chips
+is clear), the main bus let go.
+
+The conditions, all held on Sequencer CLK so the SRAM's address only changes on its edges:
+  - Count End and Column End (IC21): the byte count (IC27-IC30, 74LVC161, loaded with minus the count) and the column
+    (IC31-IC33, loaded with the start column) step a clock ahead of the bytes, on Step: Step Always in the state
+    before a piece's first byte, Step Unless Last in its transfer states.  Each counter's carries run up its CET chain
+    with Step on every CEP, so its top TC (Count Ones; IC34's AND for Column Ones at 1023) is a plain "all ones" of
+    the count, and IC21 holds it for the next clock: the clock of the piece's last byte.  A Last clock doesn't step, so
+    the next piece's first byte is counted where it was left.
+  - Refresh Due (IC21): IC35-IC36 count Sequencer CLKs and IC37 ticks every 32 (64 Main CLKs: 2.6µs at 25MHz, 5.1µs
+    at 12.5MHz, inside tREFI's 7.8µs down to 8.2MHz); Refresh Due stays set until Refresh Clear.
+  - Last (IC24): Count End or Column End or Refresh Due.
+  - Go (IC21): a Command write sets IC22's first flip-flop as it ends, IC21 synchronises it in two stages, and any
+    state but IDLE clears it (so a Command write while a command runs is lost).
+  - Initialise and Direction: Command's D0 and D1, loaded into IC23 (a 74LVC161 held from counting) on a Sequencer CLK
+    inside the Command write, as the counters are loaded (changes C: Direction was Flags F0).
+
+Refresh ends a piece (changes D): no debt counter.  When Refresh Due is set the burst stops, all banks are
+precharged, one Auto Refresh is given and the row is opened again at the next byte.  A piece is then at most 32
+bytes, so tRAS's 120µs never bounds Main CLK; the refresh rate's 8.2MHz does.  It costs 3 clocks in 32 reading, 4
+writing (9% and 12%).
+
+Precharges are always to all banks of all chips: after a row's last byte the address has moved to the next bank, or
+the next socket, so the open row is no longer the one the address names.
+
+The main bus:
+  - SDRAM to main memory: IC43 captures SDRAM D0-D7 every Sequencer CLK; a byte READ in clock n is on SDRAM D in
+    clock n + 2 and in IC43 through clock n + 3, when Main Write Enable (IC21's delay line) drives it onto MD0-MD7 and
+    IC45 makes ~Main Write in Main Window.  The main address steps on Main Write Enable at the clock's end.
+  - Main memory to SDRAM: IC46 makes ~Main Read in Main Window; IC44 captures MD0-MD7 as it ends (~Main Window) and
+    drives SDRAM D0-D7 in the next clock, the WRITE or burst clock.  The main address steps on Step with Main Read,
+    so the read in a Last clock (the byte after the piece) is thrown away and read again by the next piece.
+
+The microcode (a clock is a Sequencer CLK, two Main CLKs; the image works at any Main CLK up to 25MHz):
+
+  IDLE  Idle, CKE low, all chips: Self Refresh holds (after Initialise), or the power up NOP does.
+                                                                            Go? (Initialise? I1 : X1) : IDLE
+
+  Initialise (the driver has put the mode word, full page, sequential, CL 2, in the SDRAM address's row field, with
+  A10 and the bank 0):
+  I1    CKE high, NOP (DQ Enable clear: DQM high)
+  I2    precharge all
+  I3    Auto Refresh                        I4 Auto Refresh
+  I5    Mode Register Set (Row)             I6 NOP (tMRD)
+  I7    Self Refresh entry, Done            -> IDLE
+
+  A copy starts:
+  X1    CKE high, NOP (Self Refresh exit)
+  X2    Auto Refresh, Refresh Clear                                         Direction? F0 : W0
+
+  SDRAM to main memory (Own Main throughout):
+  F0    ACTIVATE (Row), Step Always
+  F1    READ (column), SDRAM Count, Step Unless Last, Transfer   Count End? F3E : (Last? F3 : F2)
+  F2    NOP, SDRAM Count, Step Unless Last, Transfer: a byte a clock    the same
+  F3    precharge all (ends the burst; its last byte comes out a clock later)
+                                                                            Refresh Due? F5 : F0
+  F5    Auto Refresh, Refresh Clear         -> F0
+  F3E   precharge all                       -> E1
+  E1    NOP                                 E2 NOP (the delay line empties)
+  E3    Self Refresh entry, Done            -> IDLE
+
+  Main memory to SDRAM (Own Main throughout):
+  W0    ACTIVATE (Row), Main Read, Step Always, Drive D: the first byte into the write register
+  W1    WRITE (column), Drive D, SDRAM Count, Main Read, Step Unless Last
+                                                                   Count End? W3E : (Last? W3 : W2)
+  W2    NOP, Drive D, SDRAM Count, Main Read, Step Unless Last             the same
+  W3    Burst Stop                          W4 precharge all (tWR)          Refresh Due? W6 : W0
+  W6    Auto Refresh, Refresh Clear         -> W0
+  W3E   Burst Stop                          W4E precharge all (tWR)         -> E3
+
+  Count End is high only in the clock of the last byte (the count steps on to $0000 the clock before), so the
+  transfer states branch on it themselves (SDRAM Board Faults.txt, fault 2).  Drive D in W0 changes nothing at
+  ACTIVATE; it turns IC44's outputs on a clock early.
+
+  A 3 byte read, clock by clock: X1-X2, F0 ACTIVATE at 2, READ at 3, the bytes on SDRAM D at 5, 6 and 7, written to
+  main memory at 6, 7 and 8; Count End at 5, precharge at 6, Self Refresh and Done at 9.  Burst Stop and precharge
+  come N clocks after the READ or WRITE, as the datasheet's figures 16 and 17 show.
+
+What it costs to use (a clock is two Main CLKs):
+  - A command: 2 clocks to leave Self Refresh and refresh, 4 to finish, then a byte a clock with a refresh break
+    every 32.  A 140 byte record is about 160 clocks (320 Main CLKs: 12.8µs at 25MHz, 25.6µs at 12.5MHz); a 4KB
+    command about 4,500 (9,000 Main CLKs: 360µs at 25MHz, 720µs at 12.5MHz, about a Blitter copy's time).
+  - Rows: a row break costs 2 clocks reading, 3 writing.
+
+Loading and starting:
+  - While Flags' Enable is clear Run (IC7, Enable on Sequencer CLK, cleared by ~Reset) is low: the microword and the
+    conditions are held clear, so the chips see CKE low with every ~CS high, and a chip in Self Refresh stays there,
+    keeping its data, while the board is disabled.  The SRAMs' outputs are off, B20 gives them the load counter's
+    address and IC15-IC17 put the device bus on their data pins.
+  - The load counter (B19) is cleared by ~Reset and held at 0 while Run is high (IC39), so it starts at 0 after a reset
+    or a run without the sequencer ever running unloaded microcode.  For each byte of the image the driver writes
+    Microcode Data ($40E, IC10 strobes the SRAM of its lane) and Step Microcode ($40D, write).  Writing and stepping
+    are separate writes so the address never changes under a write strobe.  The image is 16KB, four bytes a word with
+    the fourth unused: about 33,000 register writes, some tens of milliseconds at Init.  The driver writes no Flags
+    while loading (the Flags & Interrupt's fault 2 can pulse Run).
+  - Setting Enable starts the sequencer in IDLE.  The driver clears Enable, and writes Command, only when Status says
+    Idle: clearing it in a copy drops CKE with a row open, not in Self Refresh.
+  - Status ($40D, read; IC47): D0-D5 the state, D6 Go, D7 Idle: the state is the first thing to look at when the board
+    hangs.
+  - Register writes take hold code 3 (B5's H0 and H1 from its own 3.3V): a register write lasts 3.5 Main CLKs, so a
+    Sequencer CLK edge (every 2) comes inside it after the data is valid at both phases, for the synchronous loads of
+    B21, B22, IC23 and IC27-IC33.  That needs the Clock Hold Standard's fault 1 and the Hold Count's faults 1 and 2
+    fixed.
+  - The image is 16KB of the Device ROM, written as a text listing like the one above and assembled by a small tool
+    (not written yet: the rest of step 2).  The emulator (step 3) runs the same image a state every two Main CLKs and
+    checks the SDRAM's rules (tRCD, tRP, tRFC, tXSR, tMRD, refresh rate, burst ends), so the microcode is tested before
+    a board is made.
+
+Parts, beyond step 1: 43 ICs, 5 daughter boards and 4 resistors.
+  - Clocks: IC9 (74LVC74, Half CLK and Main Window), IC6 (74LVC1G34, SDRAM CLK), IC8's last two inverters, R2-R4
+    (33 ohms in series with Sequencer CLK, Counter CLK and SDRAM CLK), R5 (10K, CKE low until the 3.3V is up).
+  - Microcode: IC12-IC14 (SRAMs, on their own 3.3V from IC48), B20 (Selector 12bit, the run or load address), B19
+    (Counter 16bit, the load counter), IC10 (74LVC139, a lane's write strobe), IC15-IC17 (74LVC541, the device bus to
+    the lanes).
+  - The microword and the conditions: IC18-IC21 (74LVC273), IC7 (74LVC2G74, Run), IC22 (74LVC74, Go), IC23
+    (74LVC161, Initialise and Direction), IC24 (74LVC1G332, Last), IC27-IC30 (byte count), IC31-IC33 and IC34
+    (column), IC35-IC37 (refresh), with gates IC11, IC25, IC39 and inverters IC8, IC26, IC38.
+  - SDRAM addresses: B21 and B22 (Counter 16bit, 28 bits, loaded from $403-$406), B23 (Selector 12bit) and IC39 for
+    the row or column, IC40 (74LVC138) and IC41-IC42 (74LVC08) for the chip selects.
+  - Data: IC43 (74LVC574, SDRAM to main), IC44 (74LVC574, main to SDRAM), IC45-IC46 (74LVC1G00, ~Main Write and ~Main
+    Read), IC47 (74LVC541, Status).
+  - A 1µF beside each IC (C9-C51, C9 the third for step 1's IC3-IC5).
+
+The review (2026-12-12, of the first drawing): SDRAM Board/SDRAM Board Faults.txt.  Redrawn the same day for a byte
+every two Main CLKs, with its faults 1-3, 7, 8 and 10-14 fixed (2 in the listing above); 6 and 9 went with the
+slower clock.  Left: fault 4 (IC1, the 12V to 5V regulator, can't carry the board) and fault 5 (the main memory slot,
+~Main Access, which isn't settled).  Still to check: IC44 takes main memory's byte on the edge that ends ~Main Read,
+so its hold is the strobe's way out and the data's way back (B8, the memory, B9), a few ns.

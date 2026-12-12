@@ -1,0 +1,291 @@
+SDRAM Board - schematic faults
+==============================
+
+From the review of 2026-12-12, of the board as first drawn (steps 1 and 2 of SDRAMBoardPlan.txt).  Gate delays are
+datasheet maximums at 3.0-3.6V, -40 to 85°C, 50pF, unless called typical.
+
+The board was redrawn the same day for a byte every two Main CLKs, with faults 1-3, 7, 8 and 10-14 fixed; 6 and 9
+went with the slower clock.  The faults below name the parts as first drawn; the redraw added IC9 (the clock
+divider), IC23 (Initialise and Direction) and IC46 (~Main Read), so from the old IC9 on the numbers moved up (old
+IC9-IC20 are IC10-IC21, IC21 is IC22, IC22-IC42 are IC24-IC44, IC43 is IC45, IC44-IC45 are IC47-IC48), and R2-R5.
+
+What the board does: a device board copying byte ranges between eight SDRAM 32MB sockets (B11-B18) and main memory.
+Its device interface (B1-B6, IC3) and main memory master (B7-B9) are the SD Card Board's.  The controller is a
+microcoded sequencer (SDRAMBoardPlan.txt, section G): three 10ns SRAMs (IC11-IC13) addressed by the state and six
+conditions (B20), the microword held in IC17-IC19 on Sequencer CLK (Main CLK inverted, IC8), the conditions in IC20,
+the byte count (IC25-IC28) and the column (IC29-IC31) a clock ahead of the transfers, refresh every 64 clocks
+(IC33-IC35), the SDRAM address on B21-B22 and B23, the data through IC41 (to main memory) and IC42 (to the SDRAM).
+
+
+1. B19-B23 have no power or ground
+
+   The netlist has the 5V and GND pins of B19, B21 and B22 (Counter 16bit: 5V on 3 and 23, GND on 7, 14, 27 and 34)
+   and of B20 and B23 (Selector 12bit: 5V on 20, GND on 40) unconnected.  The drawing put no-connect flags on them,
+   and the symbols type them as passive, so ERC says nothing.
+
+   Effect: each of these boards makes its own 3.3V from its 5V pins, so all five are dead: the load counter (B19),
+   the microcode address (B20, so Microcode A0-A11 float), the SDRAM address (B21-B22: BA0-BA1, the row's top bit and
+   the socket float) and the row or column (B23: SDRAM A0-A11 float).  Nothing works.
+
+   Fix: their 5V pins to /5V and their GND pins to /GND.
+
+   Fixed 2026-12-12.
+
+2. Count End is gone by the clock that tests it (G's microcode: F3 and W4)
+
+   Count End is IC28's TC (the count all ones) held in IC20, so Count End in clock k is "the count was $FFFF in clock
+   k-1".  From F0 in clock a the count is -N + j in clock a + j, so Count End is high in clock a + N only: the clock of
+   the last byte, where it makes Last.  The count steps to $0000 at the end of clock a + N - 1, so in F3 (or W4), a
+   clock or two later, Count End is low again.
+
+   Effect: a copy that ends on its count goes on to another piece (F0 or F5), and Count End is missed every time
+   after: the copy runs on through the next 65536 bytes and beyond, over main memory or the SDRAM, until a
+   coincidence stops it.  The other way round, a piece ended by Column End or Refresh Due with two bytes left leaves
+   the count at $FFFF, F3 sees Count End and the last byte is dropped.
+
+   Fix (microcode only; done in G's listing 2026-12-12): branch on Count End in the transfer states themselves, as the
+   address has Count End and Refresh Due as their own bits: F1 and F2 go "Count End? F3E : Last? F3 : F2", F3E being a
+   precharge then E1-E3, and W1 and W2 the same into W3E and W4E then E3; F3 and W4 no longer test Count End.  Walked
+   for N = 1 and 2, and for pieces ended by a row or a refresh with 1 or 2 bytes left: the count, the column, B21 and
+   B7 stay in step.
+
+3. Loading the microcode runs random microcode
+
+   B19's ~Reset is ~Run only, so after a system reset the load counter holds whatever it powered up with.  G zeroes it
+   by having the driver set Enable and clear it again.  At the first Init the SRAMs hold power-up garbage, so for the
+   microseconds between those two writes IC17-IC19 load random words: Own Main, Main Read, Transfer (so Main Write
+   Enable), Drive D, CKE and the SDRAM commands.
+
+   Effect: the board drives ~Main and the main strobes at whatever address B7 holds, while the processor is running
+   from main memory: contention, which shuts main memory off until reset and raises an NMI.  G's "the sequencer sits
+   in IDLE meanwhile" holds only once an image is loaded.  The Flags & Interrupt's fault 1 (reset doesn't clear
+   Enable, B6 pin 32) can do the same at power up, so on this board it must be fixed before the board is fitted; its
+   fault 2 (Enable can glitch during a Flags write) can pulse Run for a clock and reset B19 in the middle of a load.
+
+   Fix: B19's ~Reset = ~Run AND ~Reset (IC37's gates 3 and 4 are spare), the Enable pulse dropped from the load, and
+   no Flags write during a load.
+
+   Fixed 2026-12-12: B19's ~Reset is ~Load Reset (IC39, the old IC37, gate 3), and the plan's loading has no Enable
+   pulse and no Flags writes.
+
+4. IC1 (LD1117S50C, 12V to 5V) can't carry the board
+
+   Everything on the board runs from IC1's 5V: the eight sockets' own regulators, the SRAMs' (IC45), the board's 3.3V
+   (IC2), the daughter boards and B1's and B5's ABT parts.  During a copy: the selected SDRAM at IDD4 (62mA), the
+   other seven held out of Self Refresh by the shared CKE at IDD2N (30mA each, the datasheet's table 15), the SRAMs
+   (~CE tied low, so active whenever the address changes, about 25-35mA each), the logic and B8-B9 driving the main
+   bus: about 0.4-0.6A, 2.8-4W at a 7V drop, in a SOT-223 of 110°C/W.  Idle, with the chips in Self Refresh (2mA
+   each), about 150mA is still about 1W.  IC1's tab (pin 4) has no net, so it gets no copper either.
+
+   Effect: IC1 goes into thermal shutdown during copies, if not at idle.
+
+   Fix: a switching regulator for 12V to 5V.  Optionally a CKE for each socket, so the chips not being copied stay in
+   Self Refresh (2mA, not 30mA).
+
+5. Possible: the board ignores ~Main Access, and its strobes may sit outside the main memory slot
+
+   B8 and B9 drive the main bus only while ~Main and ~Main Access (J1.B11, the mainboard's slot) are both low, but
+   nothing in the sequencer waits for the slot: the counts go on and bytes are lost while it is closed (the Blitter
+   Board has the same).  On the Processor Board PHI2 is Main CLK inverted, so ~Main Write (IC43, Main CLK high) is in
+   PHI2's low half, the opposite of the processor's strobes, and IC42 captures a read on Main CLK's falling edge.  The
+   Triple MPU Clock Generator's fault 1 says the slot has to move to cover PHI2 high; once it does, this board's write
+   strobe falls outside it.  On Mainboard Full each slot is a third of a cycle, so a byte every Main CLK isn't there
+   to be had at all.
+
+   Effect: depends on the slot timing, which isn't settled.  The plan's Q2 ("a byte a Main CLK", reasoned from the
+   processor's own accesses) doesn't hold as reasoned.
+
+   Fix: once the slot is settled, time the main strobes and IC42's capture from ~Main Access (or PHI2), and at least
+   gate ~Main Write and the main address count with it.
+
+   Still open.  The redraw at a byte every two Main CLKs puts the strobes in Main Window, the middle Main CLK of each
+   byte's two, which helps once the slot is settled but doesn't wait for it.
+
+6. Possible: ~Main Write ends on the edge that changes the main address and the write data
+
+   IC43 makes ~Main Write = NAND(Main Write Enable, Main CLK), so it rises 0.5-4.7ns after Main CLK falls.  The same
+   edge, through IC8 (1.0-4.5ns), clocks B7 (the address changes 1.5-7.3ns later) and IC41 (the data, 1.5-7.0ns
+   later).  At the board edge, both through B8's 74LVC16244, the address can change 2.2ns before the strobe ends; B9
+   (74LVC543) latches the data up to 9.5ns after the edge while IC41 can change after 2.5ns.  Typical figures leave
+   about 1-3ns, where the W65C816 itself gives 10ns of hold.  The write data also reaches DM late: Main CLK rise + 4.7
+   + 4.8 + 7.7 = 17.2ns, as B9 drives only while ~WD is low, against the strobe's end at 20ns and the main SRAM's 6ns
+   data setup at 25MHz.
+
+   Effect: writes to main memory can go to the next address, or take the next byte, at any clock rate.
+
+   Fix: change the address and data half a clock away from the strobe's end (B7's count and IC41 on Main CLK rising,
+   with Main Write Enable retimed), or end the strobe earlier.
+
+   Gone with the redraw: the sequencer runs on Main CLK / 2 and both strobes are in Main Window (IC9's second
+   flip-flop, on Main CLK falling), so the address and data change half a Main CLK after a strobe ends.
+
+7. Possible: register writes against Sequencer CLK (synchronous loads, Go and Initialise)
+
+   The register loads are synchronous: B21, B22 and IC25-IC31 load on a Sequencer CLK rising edge inside the write
+   strobe, with the data steady (setup 2.5ns for Dn, 3.0ns for ~PE).  Sequencer CLK rises with PHI2 (Main CLK
+   inverted), so it rises as each strobe begins, before the processor's data is valid, and next one Main CLK later.
+   With this board's register hold code of 1 (B5: H0_REG high), that second edge is inside the strobe: 40ns after
+   PHI2 rises at 25MHz, against the W65C816's write data delay (30ns at 14MHz) plus the Device Buffer and Stage B,
+   which is marginal; 80ns at 12.5MHz, which is fine.  How long the strobe really is depends on the Clock Hold
+   Standard's fault 1 and the Hold Count's faults 1 and 2 (until they are fixed the hold is up to 16 clocks).
+
+   Go and Initialise race: a Command write sets Go Request as the strobe begins (IC21 ~1SD), Go reaches the
+   microcode address two Sequencer edges later and IDLE branches on Initialise at the third, but Initialise (IC21 2Q)
+   is only latched as the strobe ends.  The strobe has to end within about 56ns at 25MHz (three edges less 24ns for
+   IC21, B20 and the SRAM); one hold clock gives about 60ns, which fails, and the Hold Count's fault 2 fails it at
+   12.5MHz too.  Latching D0 as ~WD rises also needs D0 held about 15ns after it (B1, B4's 74LVC2G34 and NOR, IC24),
+   where the processor holds it 10ns.  And Initialise and Direction (B6 F0, a transparent '573) go straight to the
+   microcode address, not through IC20 as G says: a change near a Sequencer edge can catch the SRAMs' outputs
+   changing, even between two addresses holding the same word.
+
+   Effect: a command can start as a copy when Initialise was asked for; registers can load the wrong data at 25MHz.
+
+   Fix: a register hold code of 2 (H1_REG high, H0_REG low), so a Sequencer edge comes well inside every register
+   write; Go Request set as the write ends (1D to 3.3V, 1CP to ~Write Command, ~1SD to 3.3V); Initialise and
+   Direction through a register on Sequencer CLK (better, D0 captured on a Sequencer edge inside the strobe, as the
+   counters load).
+
+   Fixed 2026-12-12, for Sequencer CLK at Main CLK / 2 (an edge every two Main CLKs, at one of two phases against
+   PHI2): register hold code 3 (H0_REG and H1_REG high), so a register write lasts 3.5 Main CLKs and has an edge
+   after the data is valid at either phase; Go Request set as the write ends (IC22, the old IC21: 1D to 3.3V, 1CP to
+   ~Write Command); Initialise and Direction are Command's D0 and D1, loaded into IC23 (a 74LVC161 held from
+   counting) on the Sequencer CLK inside the write, as the counters load.  Direction left Flags F0 (B6 pin 18 is
+   unused).  The hold code still needs the Clock Hold Standard's fault 1 and the Hold Count's faults 1 and 2 fixed.
+
+8. Possible at 25MHz: SDRAM setup margins are thinner than half a clock
+
+   From Main CLK falling to SDRAM CLK rising is 20ns plus IC6 (at least 0.5ns); less tIS (1.5ns), every SDRAM input
+   must be steady about 19ns after Main CLK falls.  The microword's own bits (IC8, IC18) are at 12.7ns, but:
+     - ~CS with All Chips (IC24, then IC39 or IC40): 21.3ns, about 2.3ns late;
+     - Row to SDRAM A0-A11 (B23, S to Y): 19.2ns, about 0.2ns late;
+     - the first byte of a write, in W1 (IC19, IC24, IC42's output enable 7.5ns): 24.7ns, about 5.7ns late (the later
+       bytes are at 11.5ns).
+   Typical figures leave about 8ns; a slow SDRAM CLK edge takes more (the datasheet's note 9).  At 12.5MHz there are
+   20ns more.  IC41's capture of read data is fine at both rates (data valid 10.1ns after Main CLK rises at the
+   latest, captured 21ns or more after).
+
+   Fix: Drive D in W0 as well (the SDRAM ignores DQ with ACTIVATE); All Chips stored inverted in the microword, so
+   IC24 leaves the ~CS path; Main Read (without Step) one clock before W0 (in X4, W4 or W7), so the first byte isn't
+   captured at its deadline (about 1ns spare otherwise, as B9 turns its outputs on late).
+
+   Fixed 2026-12-12 by the slower clock: the SDRAM's inputs now have a whole Main CLK, about 38.5ns at 25MHz, against
+   the worst path's 24.7ns.  Drive D is in W0 as well.  All Chips stays as it was, not inverted: a cleared microword
+   must deselect every chip (fault 11), and its ~CS path now fits.
+
+9. Possible at 25MHz: the count enables and carries (this corrects G)
+
+   The main address count, from IC20 through IC22, IC24, IC10, IC23, IC37 and IC23, is 33.3ns; with the Counter
+   24bit's fault 1 fixed on B7 (Count Enable on IC3's CET) add IC3's CET to TC (6.0) and the upper stages' CEP setup
+   (5.0): 44.3ns, over a 40ns clock.  That is one CET stage, not G's six: so long as the Counter 24bit's fault 2 is
+   left as it is on B7 (TC_{20..23} isn't used here), as its fix would put Count Enable through the whole CET chain,
+   about 24ns more.  The SDRAM address's carry, B21 to B22 with B21's faults 1 and 2 and B22's fault 1 fixed:
+   8.2 + 4 x 6.0 + 6.0 + 5.0 = 43.2ns (B22 needs only fault 1: its TC_{12..15} isn't used).  The main read, before the
+   memory board's own decode: IC8, B7, B8, the SRAM's 10ns, B9's 7ns and IC42's setup, about 34ns, 6ns spare at
+   25MHz.  At 12.5MHz all of these fit.  Checked and fine at both rates: the microcode loop (29.2ns), Step to
+   IC25-IC31 (30.4ns), Count Ones to IC20 (26.8ns).
+
+   Fix, for 25MHz: B21's TC_{12..15} held in a flip-flop on Sequencer CLK as B22's Count Enable (the bank, row and
+   socket aren't used until F0 or W0, at least two clocks after the column wraps); a faster main address count.
+
+   Gone with the redraw: a Sequencer CLK is 80ns at 25MHz, so the 44.3ns and 43.2ns paths fit.  So long as the
+   Counter 24bit's fault 2 is left unfixed on B7: its fix would add about 24ns.
+
+10. Possible: the load on Sequencer CLK and SDRAM CLK
+
+   IC8's first gate drives 30 clock inputs: 16 on this board, and inside the daughter boards 6 on B7 and 4 each on
+   B21 and B22.  The tightest hold is IC19 Q0 (SDRAM Count, 1.5ns at the fastest) to B21's CEP and CET (0.5ns hold):
+   if B21's clock arrives more than about 1ns after IC19's, B21 miscounts.  IC6 alone drives SDRAM CLK to eight
+   sockets, unterminated.
+
+   Fix: IC8's gates 5 and 6 are spare (inputs grounded): give B7 and B21-B22 their own clock drivers, with series
+   resistors; about 22-33 ohms in series with SDRAM CLK.
+
+   Fixed 2026-12-12: IC8's gates 5 and 6 drive Sequencer CLK (this board's 16 clock inputs) through R2 and Counter
+   CLK (B7, B21 and B22) through R3, both from Half CLK in the same package; SDRAM CLK goes through R4, all 33 ohms.
+
+11. Note: what a cleared microword does, and power up
+
+   For the clock after Run rises the cleared word is still on IC17-IC19 with ~RAS, ~CAS and ~WE low and IC38
+   enabled, so the socket B22 points at sees a Mode Register Set, ignored only because CKE is low.  Clearing Enable in
+   the middle of a copy drops CKE with a row open: the chips aren't in Self Refresh (their data lasts 64ms) and no
+   Done comes, so the driver may disable the board only when Status says Idle.  At power up a cleared word gives DQM
+   low, where the datasheet's note 11 asks for high; and until IC2's 3.3V is up CKE is undriven while the sockets'
+   own regulators may already be up (step 2 took away step 1's pull-down on CKE).  A 10k pull-down on SDRAM CKE would
+   cover that.
+
+   Fixed 2026-12-12: IC40 (the old IC38) is enabled by SDRAM CKE, not Run, so a cleared word selects no socket; the
+   microword holds DQ Enable and DQM is its inverse (IC38, the old IC36, gate 6, freed when ~Main Read moved to IC46),
+   so a cleared word holds DQM high; R5 (10K) pulls CKE down.  The driver disables the board only in IDLE (the
+   plan's G).
+
+12. LED1 is the wrong way round
+
+   Its anode (pin 2) is on GND and its cathode (pin 1) goes through R1 to 5V, so it never lights.  The SD Card and
+   Blitter Boards, which this was copied from, are drawn the same way.
+
+   Fixed 2026-12-12, in the schematics only, here and on every board with it: the Default, Blitter, UART, Audio and
+   SD Card Boards, the EPM570 Programmer, the LCD Dual 7 Segment and LCD 14 Segment Testers, and Speed (LED2).
+
+13. Note: two regulators drive /3.3V
+
+   B5 pin 24 (Clock Hold Standard's own 3.3V regulator output) is on /3.3V, which IC2 drives too.  On the SD Card and
+   Blitter Boards that pin was the only 3.3V source.  Fix: H0_REG tied to B5.24 alone, the rest of B5.24 off /3.3V.
+
+   Fixed 2026-12-12: B5.24 drives only Hold High (H0_REG and H1_REG, fault 7).
+
+14. Note: decoupling, one capacitor short
+
+   /3.3V feeds 39 ICs (IC3-IC10, IC14-IC44) with 38 1µF capacitors (C5, C6, C9-C13, C17-C47): step 1's IC3-IC5 share
+   C5 and C6.
+
+   Fixed 2026-12-12: C9 is the third, and each IC added in the redraw has its own (C10-C51).
+
+15. Note: the Selector 12bit's possible fault 1 (one GND pin) matters more here
+
+   B20 switches twelve microcode address lines every clock, and B23 drives the SDRAM address bus to eight sockets.
+
+16. Note: a Command write when not in IDLE
+
+   With ~SD and ~RD both low IC21's Q is high, so a Command write landing in E3 can still start a command.  The driver
+   writes Command only when Status says Idle.
+
+   Since the redraw a Command write sets Go Request only as it ends, through its clock, which ~RD holds off: a
+   Command write while not in IDLE, E3 included, is lost.  It still loads Initialise and Direction, which only IDLE
+   and X2 test.
+
+
+Where the board depends on other boards' faults being fixed
+-----------------------------------------------------------
+
+Besides those listed in SDRAMBoardPlan.txt section B:
+  - Flags & Interrupt fault 1: critical here (fault 3).  Its fault 2 can pulse Run during a load, and glitches
+    Direction straight onto the microcode address.
+  - Device Decode Stage B fault 2: the synchronous loads are right only if a Sequencer CLK edge comes inside the
+    strobe after the data is valid (fault 7).  B19's Step Microcode and Go Request use the strobe's start, which needs
+    no data.
+  - Hold Count faults 1 and 2 and Clock Hold Standard fault 1: they set how long a register write is (fault 7).
+  - Main Memory Address fault 1: B8.60 (M~WD) goes to D10 (~Main RD), as on the Processor Board, so the system wide
+    fix on the symbol covers this board.  Its fault 2: faults 5 and 6 here.
+  - Device Buffer fault 2: ABT levels into IC3, the 3.3V-only flash, as on the SD Card Board.
+
+
+Checked and found right
+-----------------------
+
+  - Every IC's pins against its datasheet (IC3-IC45, the SRAMs' 44 pin TSOP), the AS4C32M8SA's 54 pins on the SDRAM
+    32MB with a 1µF on each of its seven supply pins, and the regulators' pinouts and capacitors.
+  - Every unused input tied; every reset and enable the right way up (IC17-IC20, IC33-IC34 ~MR on Run; IC14-IC16
+    ~OE1 on Run; the SRAMs' ~OE on ~Run; IC38 E3 on Run; B20 S on ~Run; IC9 gated by ~Run; IC7).
+  - The register map and decode against the plan's section C ($400-$40E); the bit order through B1, B8 and B9; the
+    edge connector, pin for pin the SD Card Board's.
+  - The SDRAM address fields: the column to B21 C0-C9 and IC29-IC31, the bank to C10-C11, the row to B23's B inputs
+    and IC37 for A12, the socket from B22 C9-C11 to IC38; Column A10 for precharge all; A11 and A12 low for a column.
+  - The conditions: Step = Step Always + Step Unless Last x ~Last; Last = Count End + Column End + Refresh Due;
+    Refresh Due set and held; a tick every 64 clocks; the CET chains; the delay line (CL + 1 = 3, IC41 holding byte n
+    through clock n + 3).
+  - The SDRAM's timing at 12.5 and 25MHz: tRCD, tRP, tRFC, tXSR (61.5ns in 80ns), tMRD, tWR, tRAS, tRC, CL 2 (tCK
+    10ns or more); Burst Stop and precharge where the datasheet's figures 9, 16 and 17 put them.
+  - G's walks, but for fault 2: the 3 byte read, the row and refresh breaks, keeping the count, the column, B21 and B7
+    in step.
+  - The microcode load path (B19's lanes and address bits, IC9, IC14-IC16), and the Status and Presence reads.
+  - Both AP7365s well inside their ratings (about 0.17W each).
