@@ -1,0 +1,297 @@
+Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V, W and K not started; Part S (the
+cards) built, being tested; Part T (the clock) in part built (T1 to T5, T7, T9, T10 and K8), not committed;
+Parts L and O not started
+Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then the repetition and dead code, then the
+tests; Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it, then L1 to L3, then Parts L and O
+Waiting on the user: nothing; V1 and V2 wait for the RTC session's commit of TestHCP65Kernal.cpp and .h, K5 and K10
+for its commit of HCP65User.h (Part S's commit)
+
+HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
+=============================================================================
+
+Written 2026-12-12.  The user's intent: "Go through all your written code and look for code smell, missed tests,
+repetition, anything pointless.  In short make it elegant and consistent", and "don't explicitly look for problems in
+other sessions' code but if you find them then list them too".
+
+The code is what DRGViewPlan.txt built from 2026-12-10 to 12: Raster65Lib, DRGView and DRGShrink, WinHCP65Lib and its
+tests, and the kernal, driver and emulator parts of the screen (Part A), the mouse (Part B) and the window (Part D).
+Four reviews found 70 things: 19 are fixed, 49 are open, one is handed to another session and two are reported only.
+
+Parts S, T, L and O are the RTC session's own code, from Kernal/ClockPlan.txt and Kernal/SeldomCodePlan.txt
+(2026-12-11 and 12): the cards' calls and the shell's df, mkfs and umount, BaseLib's FAT pieces they use, the clock
+and file dates, the linker's seldom code, and the kernal's loading of OS3.SYS.  Four reviews of it found 51 things,
+and 11 in others' code: three fixed where Part S needed them (S3, S12), eight listed in Part X (X3 to X10).
+SeldomCodePlan.txt's answered questions (QF5, QF4, QD2, QF2 and QF1's plan) wait for this clean-up, and then for the
+user's go.  The plan was DRGView's; it moved here, beside the kernal's plans, when Parts S to O joined it.
+
+Rules: each step is committed by path with its tests; a bug's fix comes with a test that fails without it.  The
+object system (StandardLib) and other sessions' code are not changed (but where a part's own fix needs it, as S3
+and S12); what is found there is listed in Part X.  The
+files another session has uncommitted edits in wait for its commit (git status first).  Where a value has to stay
+copied (the kernal and a driver can't share a header with the emulator), a static_assert checks the copies agree.
+
+
+Part R: Raster65Lib
+-------------------
+
+Built 2026-12-12 (HCP65 commit "Raster65Lib after a review"; TestRaster65 243 asserts, none failed; the DRGView
+kernal test 10,934 pixels, none different).
+  R1  The geometry job refuses a frame with no runs or vertices, or more than it holds; Draw before Load is refused
+      (RASTER65_HOST_NO_MESH).
+  R2  A mesh of 8,192 items is refused: its bytes don't fit a 16 bit size.
+  R3  An item's offset (item times 6) is worked out as uint16, not int.
+  R4  The palette is checked against the skin's matrices (muiNumMatrices, now documented).
+  R5  raster.md: band 3 is drawn on band 0's coprocessor.
+  R6  Raster65Band.py asserts the screen is 320 wide.
+  R7  The screen and band tables are in Raster65Shared.cpp, so the pixel program doesn't link the bin.
+  R8  The screen's centre (RASTER65_CENTRE_X and _Y) and the host's counts' size come from defines.
+  R9  RASTER65_FRAME_PIXELS and _BYTES are worked out, in Raster65.h, not Raster65Host.h.
+  R10 Raster65FirstCentre: the first pixel centre's rounding, shared by the bin and the band.
+  R11 The extras check, which couldn't fail, is gone.
+  R12 Open closes what was open first.
+  R13 RASTER65_JOB_BAD_ARGUMENT for a job's argument out of range (a band past the last too).
+  R14 The host's style: boxed headers, uint16 counters, the counts set only on success.
+  R15 TestRaster65's comment fTime is fWalk.
+  R16 TestRaster65's set-up and tear-down (TestRaster65Begin and End) and frame (TestRaster65MakeFrame) shared.
+  R17 TestRaster65's coprocessors named: TEST_RASTER65_UNITS, the masks from it, TestRaster65BandUnit.
+  R18 Tests: Make with no editor fails; the bin drops a triangle facing away, one off the screen and one too near and
+      bins one across three bands; an unknown command, a frame with no runs and band 4 fail; 1,345 vertices and 67
+      bones.
+Left:
+  R18b Tests of a rigid mesh, of vertices with no weights, and of a material with no image.
+
+
+Part V: DRGView and DRGShrink
+-----------------------------
+
+V1  The profile's set-up (the debug server and client, the recorder, the report and its .tree) is copied in the
+    Window, DRGView and Profile kernal tests: one helper in TestHCP65Kernal.cpp.  After the RTC session's commit.
+V2  TestKernalWindowDebugWait repeats TestKernalDebugWait: deleted, the window test using the shared one.  With V1.
+V3  Bug: DRGView's malloc and malloc32 aren't checked.  A failed one ends the program with DRG_VIEW_NO_MEMORY.
+V4  The defines DRGView and its kernal test share (the test's pose and walk from DRG_VIEW_TEST_POSE and
+    DRG_VIEW_POSES) are copied: a DRGView.h both include.
+V5  The README's wording about the workspace: workspaces are git-ignored, not tracked.
+V6  Bug: DRGShrink divides by zero when the total is 0.
+V7  Bug: DRGShrink's target can come out as 0; it is at least 1.
+V8  Tests: DRGView with no scene and with no coprocessors (its error paths); the interactive path (keys and a drag);
+    DRGShrink (in TestSupportLib if what it tests is SupportLib's).
+V9  Boxed headers on DRGView's tick methods.
+V10 string.h included and unused; a needless (float32) cast; DRGShrinkImage's return unused.
+V11 The kernal test's stage print says "to main"; it is the start-up before main.
+V12 The kernal test's magic numbers (the number of coprocessors, the mouse's move, the heap's size in a comment) named;
+    the .tree file's fopen fails silently: it fails the test.
+
+
+Part W: WinHCP65Lib
+-------------------
+
+Bugs
+W1  WinHCP65Font: malloc((size_t)...) wraps at 16 bits past 2,114 glyphs, so too little is allocated and then written
+    past.  The size is worked out as lsize, checked, and allocated with malloc32 when it is over 64KB (or refused).
+    A font file could cause it: a heap overflow, so a security risk as well as a bug.
+W2  WinHCP65Theme: malloc((size_t)uiRest), where uiRest can underflow: checked before it is used.  The same risk.
+W3  WinHCP65Screen's Start sets the width before SetMode, and sets the text twice: in order, once.
+W4  AddWindow returns void, so a ninth window seems made when it isn't: it returns false, and its caller fails.
+W5  OMalloc<CImage> isn't checked in the canvas's ReadPixels, the theme and the font.
+
+Comments
+W6  WinHCP65Canvas.h's comment on the scratch image is stale.
+W7  WinHCP65Input.h's comment on the XML is stale; muiKeyboard has none.
+W8  WindowTest.cpp's comment at line 8 is stale, and its line too long.
+
+Repetition
+W9  The Video Board's constants are copied in WinHCP65Colours.h and .cpp, WinHCP65WindowFactory, TestWinHCP65,
+    TestHCP65KernalWindow and WindowTest: from HCP65VideoBoard.h.
+W10 THEME_INDEX_CHANNEL is defined twice.
+W11 The scan for a channel's offset is written four times: one helper.
+W12 Three last-colour caches: one, in CWinHCP65Colours::Index.
+W13 DrawMaps and DrawMapsInColours repeat the band loop.
+W14 TestHCP65KernalWindow repeats itself; WindowTest's argument codes go in a header the test shares.
+W15 The window's Kill repeats DestroyNativeWindow.
+
+Dead code
+W16 TextSum, a hash nothing reads.
+W17 muiShows and NumShows, GetNativeImage, HasCoverage: unused.
+W18 CWinHCP65Colours's Pixel() and mauiDirectBlue: only the tests use them; the tests use what the code uses.
+W19 CopyCanvas, an empty override.
+
+Consistency
+W20 RaiseWindow's IsStarted check; locals declared in #if; the gasDevices prefix; a table that should be static; the
+    SCRATCH name; the font's and theme's rectangles written two ways; strcmp where the others compare otherwise.
+
+Tests
+W21 The canvas's drawing on the PC (TestWinHCP65).
+W22 The input's and the view's geometry.
+
+
+Part K: the kernal, the drivers, the emulator and the programs
+--------------------------------------------------------------
+
+Bugs
+K3  VIDEO_BOARD_NUM_PALETTES * 256 overflows a 16 bit int: VIDEO_BOARD_PALETTE_ENTRIES, worked out as lsize.
+K11 KernalMainCopy's 4,096 byte limit isn't enforced: a longer copy is refused.
+K15 GetDarkColour doesn't check its bounds.
+
+Pages
+K1  screen.md says "nearest colours": the edges are hard.
+K6  emulator.md: the DRGView kernal test group, and the TestWinHCP65 and TestRaster65 rows.
+
+Repetition
+K4  The Video Board driver returns KERNAL_DEVICE_* codes where KERNAL_DRIVER_NO_HANDLES and _BAD_HANDLE are meant.
+K5  KernalScreen's values that copy the Video Board's (KERNAL_SCREEN_PIXEL and _RGB, _DIRECT_PALETTE, _NUM_MODES,
+    _320_240 in HCP65User.h): a static_assert each.  After the RTC session's commit of HCP65User.h.
+K9  PicturePoint repeats Scale.
+K10 GRAPHICS_COUNT_START and PALETTE_FREE and _KERNAL are copied: a static_assert each.  With K5.
+K13 VideoTest returns 19 for two failures, and Sprites 3 for two: each its own code.
+K14 ImageCelsReader's and FontReader's "used to" comments are stale.
+
+Tests
+K2  The driver's copy of the window colours, against the Jewel theme's: all 63.
+K12 UserMouse's overflow path.
+
+To check
+K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf, nan and %L tests.
+
+Handed on
+K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined five times (KernalInterrupts.h,
+    HCP65User.h twice, Libc65's time.cpp, BaseLib's Timer_65C64.cpp): the RTC session took it, 2026-12-12, as it
+    sits beside its clock work (Part T).
+
+
+Part S: the cards (df, mkfs and umount)
+---------------------------------------
+
+Built 2026-12-12, not committed (the Cards kernal tests 309, none failed; TestBaseLib 328,061, none failed).
+Bugs
+  S1  mkfs's label: 12 to 23 characters gave BAD_FILE and 24 or more BAD_ADDRESS.  Now BAD_FILE for any too long, and
+      BAD_ADDRESS only for a label outside the program.  The FAT16 fallback asks for FAT16, not "any".
+  S2  FatFormat wrote the root's label entry as given (lower case) and the boot sector's in capitals; a mount reads
+      the root's.  Both are capitals now, from SetFatVolumeLabel, and the shell no longer changes the case.
+  S3  FatFormat checked only a label's length (a "todo"), and KernalFormat passes a program's label: a label with a
+      '.' or a character FAT refuses is now FAT_INVALID_VOLUME_LABEL (IsValidFatVolumeLabel).  An input check on
+      what a program gives the kernal.
+Repetition
+  S4  Unmounting and formatting shared a block: KernalReleaseCard.
+  S5  KernalIsCard, KERNAL_CARD(board, socket) and KernalParseCardPath, used by the card name and path parsers, the
+      listing and KernalMountReadyCards (which made names to parse back).
+  S6  The walks to the nth card (KernalVolumeCall twice, KernalCardDirectoryEntry): KernalNthCard.
+  S7  Opening a file on a volume (Init, Open, Close on failure), written seven times: KernalOpenOn, and
+      KernalOpenPath from it.
+  S8  The shell's umount and mkfs results: ShellWriteCardResult; padding: ShellWritePadded (it was there already);
+      the column widths named; a blank date written by ShellWriteFileDate.
+  S9  FatImageFile's three readers each opened, mounted and closed an image: CFatImageVolume.  It also stops a leak
+      after a failed mount, and an unmount of a volume never mounted.
+  S10 CountFreeClusters's FAT16 and FAT32 loops: one.
+Smells
+  S11 KernalUnmountCall was extern "C" and noinline for a seldom entry it isn't; KERNAL_CARD_NAME_LENGTH is
+      KERNAL_VOLUME_NAME_LENGTH.
+  S12 The literal 65525 (FAT16_MAX_CLUSTERS) and the file system info sector's signatures, written in two files
+      (FAT_FILE_SYSTEM_INFO_LEAD, _STRUCT and _TRAIL).
+Tests
+  S13 Unmounting a card not mounted; KernalVolumeInfo past the end and with a bad address, its file system type and
+      a path's card; KernalFormat with labels too long, with a '.', with a '*' and outside the program (the card
+      unchanged after); the info sector at the standard's offsets (0, 484, 488, 508); FatFormat's bad labels.
+Pages
+  S14 KernalUnmount's BAD_FILE, KernalFormat's labels, IN_USE naming KernalFormat, and KernalVolumeInfo, which doesn't
+      mount (kernel-calls.md and HCP65User.h); SeldomCodePlan.txt's stale lines.
+
+
+Part T: the clock and file dates
+--------------------------------
+
+Bugs
+  T1  localtime in the kernal added the zone to the time with no clock: 1980-01-01 02:00 in South Africa.  Built: the
+      time with no clock is the same in every zone.  Left: a test (CLOCK.TXT +120 on a flat battery).
+  T2  The emulator's <Clock Start> took the 29th of February in every year.  Built, with tests: 2026-02-29 and
+      2100-02-29 refused, 2028-02-29 taken, a trailing Z and a date with no time refused.
+Repetition
+  T3  The emulator's date sums, written three times: CHCP65ClockDevice's DaysInMonth, TimeFromCivil and
+      CivilFromTime, and HCP65_CLOCK_SECONDS_PER_DAY in its header.  Built, with tests.
+  T4  The program call's check of another processor's caller (uiCall >= KERNAL_PROGRAM_CALL_GET_TIME):
+      KernalCallForAnyProcessor names the calls.  Built.
+  T5  The shell's date: one function for each of its three jobs (ShellDate, ShellDateSet, ShellDateZone), one "Use:"
+      message, ShellWriteTwo for two digits, the days' and months' names at file scope.  Built.
+Dead code and smells
+  T6  FatTime.cpp's GetSystemClockDate and GetSystemClockTime have no callers; FatEncodeDateTime's NULL check.
+  T7  CHCP65ClockDevice::Thaw's result was never read: void.  Built.
+  T8  HCP65User.h's KERNAL_CLOCK_REGISTER_* are named only in comments: used or deleted.
+  T9  Libc65's time.cpp named the clock's registers by number (TIME_REGISTER_*) and the seconds in a day
+      (TIME_SECONDS_PER_DAY).  Built.
+  T10 Reading a clock that isn't set copied its registers to the program, then said NO_CLOCK: it says so first.
+      Built.
+  K8  (from Part K) clock() calls __TimeKernalTicks; 256 ticks a second is HCP65User.h's KERNAL_TICKS_PER_SECOND
+      (KERNAL_DEVICE_TICKS_PER_SECOND is it) and Libc65 time.h's __TIME_KERNAL_TICKS_PER_SECOND, which BaseLib's
+      Timer_65C64.cpp and UserLib use with time.h's __TimeKernalTicks; the kernal checks KERNAL_TICK_SPEED makes it
+      (an #error).  Built.
+Tests
+  T11 A machine with no clock (Mainboard Any): KERNAL_CLOCK_NONE, and the shell's date messages.
+  T12 Libc65's __TimeFromRegisters and __TimeKernalSet at their edges, in TestLibc65 (a name in libc65.md's tests
+      comment).
+  T13 The shell's zones: +345, -330, the limits -720 and +840, "-zone abc", and a CLOCK.TXT that isn't a number.
+
+
+Part L: the linker's seldom code, the tools and the compiler
+------------------------------------------------------------
+
+Bugs
+  L1  Read-only data reached only by seldom code but pointed at by data fails the link: unmarked as seldom over and
+      over until nothing changes (or the error documented and tested).
+  L2  Seldom code on the 65C64 (a bank size of 0) isn't refused.
+  L3  IsLateEntry matches names exactly and IsSeldomEntry also their .ax forms: one IsEntry.
+Repetition
+  L4  The entry checks' loop (twice), a global's name to its section (three times), and the walk mode set and put
+      back.
+  L5  RelocateSeldom copies Relocate (the byte arrays, the field write, the output), its message has drifted, and its
+      fix-up is built by hand.
+  L6  Asm65Module's MakeSeldom repeats Make.
+  L7  A section index to its object to GetSection, written inline: GetSection(uiSection).
+  L8  The bank's alignment and the next bank, and "bigger than a bank", copied; 0x1000000 and the trampoline's 3 and
+      +1 not named.
+  L9  CAsm65Image's SaveXML and LoadXML have no callers: deleted, or their three loops over the names factored and
+      tested.
+  L10 BuildConfigurationProject's ReadLate splits names beside SplitNames: it uses it.
+Tests
+  L11 An empty seldom list; a module over a bank; the lazy and relocatable refusals; a forbidden walk through a late
+      entry; -show-plain's seldom arguments; ReadSeldom's error; hcp65build writing OS3.SYS and its .debug; the IDE's
+      AddSeldomLineTable check.
+  L12 The fixture's object named "seldom".
+  L13 WeakDefined: weak given only on the definition.
+Smells and pages
+  L14 CPPFunctionDeclarer's IsWeak and IsNoInline from three sources, through lambdas.
+  L15 EAsm65Walk's comment; ForbiddenPath's cycle guard can't fire.
+  L16 hcp65build's message for the seldom debug information.
+
+
+Part O: the kernal's seldom code (OS3.SYS) and the FAT write path
+-----------------------------------------------------------------
+
+  O1  The Boot test lists the seldom entries by hand, and misses _KernalCardVolume: a loop over the image's entries,
+      its block (four times) a helper, and the JML opcode named.
+  O2  KernalPlaceSeldom and KernalLoadSeldom copy the driver loader; KernalReadModule takes NULL as a mode;
+      KernalRelocateDriver relocates any module: KernalRelocateModule.
+  O3  Dead assembly: FatVolumeW65C816.asm's VTABLE_ERASE, F_VALUE and Q_PASS, FatFileW65C816.asm's CheckBusy, and the
+      18 FatW65C816.inc names only the old write path used (with their generator and the layout test).
+  O4  HCP65KernalBuilder hard-codes LateFile, LateRegion and SeldomFile, and its comments say it reads them: it does.
+  O5  noinline is spelt three ways: KERNAL_NO_INLINE, in a base header, on declarations only.
+  O6  HCP65DebugPort's SELDOM case repeats TellDriver, with a made-up slot 0xFF.
+  O7  OS3.SYS's NO_MEMORY, wrong section and BAD_RELOCATION results untested; Kernal.h and boot.md list three of the
+      five reasons; KernalDriverLoader.h's result comments say "driver" only; kernal.md's list of the seldom entries
+      lacks KernalCardVolume.
+  O8  FAT_WRITE_ENTRY's prefix breaks the declarations' columns.
+  O9  The trampoline's size (4) and its operand's offsets in Kernal.cpp and the linker: one constant.
+
+
+Part X: reported, not changed
+-----------------------------
+
+X1  WindowLib: CNativeCanvas::BeginPixels lends out its index image.
+X2  CBitReader keeps 256 bytes on the stack.
+X3  BaseLib's ChunkFileIndex.cpp: g++ warns of a memset overflowing its target (stringop-overflow, Release).
+X4  Libc65's time.h declares difftime and strftime, and nothing defines them: a program using them fails to link.
+X5  BaseLib's FatTime.cpp: FAT_DECODE_DATE and FAT_DECODE_TIME are wrong and unused; lines commented out.
+X6  TestHCP65Lib's TEST_HCP65_CLOCK_RATE has two values in two files, one of them the processor's rate: that one
+    renamed.
+X7  HCP65KernalBuilder and HCP65Build each copy a configuration's image settings: one CCPP65Builder::SetImage.
+X8  Asm65Linker.cpp: a comment about Relocate left where the code it described has gone.
+X9  CCPP65IRFrontEnd::IsWeak only wraps another call.
+X10 The kernal's calls that take a path each find its volume with the same few lines (about nine times).
