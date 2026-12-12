@@ -9,6 +9,14 @@
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
 #include "BaseLib/FatImageFile.h"
+#include "BaseLib/TextFile.h"
+#include "AssemblerLib/AsmProfile.h"
+#include "Assembler65Lib/Asm65ProfileRecorder.h"
+#include "Assembler65Lib/Asm65ProfiledCore.h"
+#include "ThreadLib/SharedMemoryChannel.h"
+#include "EmulatorDebugLib/DebugServer.h"
+#include "EmulatorDebugLib/DebugClient.h"
+#include "HCP65Lib/HCP65DebugTarget.h"
 #include "TestLib/Assert.h"
 #include "Raster65Lib/Raster65.h"
 #include "TestHCP65Kernal.h"
@@ -19,6 +27,8 @@
 #define TEST_DRGVIEW_MACHINE		TEST_HCP65_MACHINES _FS_ "DRGView.xml"
 #define TEST_DRGVIEW_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "HCP65DRGView.vcxproj"
 #define TEST_DRGVIEW_PATH			"\\drgview.exe"
+#define TEST_DRGVIEW_DEBUG			TestKernalOutput("drgview.debug")	//TestKernalPutExe's,
+#define TEST_DRGVIEW_MAP			TestKernalOutput("drgview.map")		//and its map.
 #define TEST_DRGVIEW_HEAP			0x380000	//The scene, the mesh's tables and the window.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
 #define TEST_DRGVIEW_SCENE_PATH		"\\GOOBER.DRG"
@@ -44,6 +54,8 @@
 #define TEST_DRGVIEW_STAGE_FRAME	0x5200		//and DRG_VIEW_STAGE_FRAME.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
 #define TEST_DRGVIEW_POINTER_Y		220
+#define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
+#define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -122,6 +134,11 @@ static void TestKernalDRGViewWriteFrame(uint32* puiFrame, const char* szVariable
 // cycles are printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME
 // names a file for the screen.
 //
+// TEST_HCP65_DRGVIEW_PROFILE names a file: the program is profiled from
+// its start to its end, through the debugger as TestHCP65KernalWindow's
+// text is, and the report of its functions is written to the file and its
+// call tree to the file with ".tree" after it.  It runs many times slower.
+//
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalDRGView(STestKernal* psKernal)
 {
@@ -133,6 +150,22 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	CHCP65CoprocessorBoard*	pcCoprocessors;
 	CHCP65PS2Keyboard		cKeyboard;
 	CHCP65PS2Mouse			cMouse;
+	CHCP65DebugTarget		cTarget;
+	CSharedMemoryChannel	cServerChannel;
+	CSharedMemoryChannel	cClientChannel;
+	CDebugServer			cServer;
+	CDebugClient			cClient;
+	CAsmDebugInfo			cDebug;
+	CTextFile				cMap;
+	CAsmProfile				cProfile;
+	CAsm65ProfileRecorder	cRecorder;
+	CAsmProfileCounts		cCounts;
+	CChars					szTree;
+	FILE*					pFile;
+	const char*				szProfile;
+	uint32					uiUser;
+	uint32					uiProcess;
+	bool					bProfiled;
 	STestKernalStatus		sStatus;
 	uint8*					puiRAM;
 	uint32*					puiFrame;
@@ -179,6 +212,36 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	cMouse.Attach(pcPS2->GetPort(1));
 	TestKernalStart(&cHCP65, psKernal);
 
+	szProfile = getenv("TEST_HCP65_DRGVIEW_PROFILE");
+	if (szProfile && (szProfile[0] == '\0'))
+	{
+		szProfile = NULL;
+	}
+	bProfiled = false;
+	uiUser = 0;
+	uiProcess = DEBUG_PROCESS_ANY;
+	if (szProfile)
+	{
+		cDebug.Init();
+		AssertTrue(cDebug.ReadFile(TEST_DRGVIEW_DEBUG));
+		cMap.Init();
+		AssertTrue(cMap.Read(TEST_DRGVIEW_MAP));
+		cProfile.Init();
+		cRecorder.Init(&cProfile, cMap.Text(), cDebug.GetLines(), ASM65_PROFILE_REGISTERS_W65C816);
+		cTarget.Init(&cHCP65);
+		cServerChannel.Init();
+		cClientChannel.Init();
+		AssertTrue(cServerChannel.Create("TestHCP65KernalDRGView"));
+		AssertTrue(cClientChannel.Connect("TestHCP65KernalDRGView"));
+		cServer.Init(&cServerChannel, &cTarget);
+		cClient.Init(&cClientChannel);
+		AssertTrue(cClient.Hello());
+		AssertTrue(TestKernalDebugWait(&cServer, &cClient));
+		AssertTrue(cClient.CanProfile());
+		AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
+		AssertTrue(cClient.Continue());
+	}
+
 	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
 	memset(auiFrameCycles, 0, sizeof(auiFrameCycles));
@@ -187,7 +250,25 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	puiRAM = cHCP65.GetMPURAM();
 	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
 	{
-		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		if (szProfile)
+		{
+			//Counted in the program's process, from its start.
+			cServer.Tick(TEST_DRGVIEW_RUN_CYCLES);
+			cClient.Poll(1);
+			if (!bProfiled && cClient.IsStopped() && (cClient.GetStopReason() == DS_Process) && cClient.FindProcess(TEST_DRGVIEW_PATH, &uiProcess))
+			{
+				AssertTrue(cClient.Profile(cRecorder.GetProgram(), uiUser, uiProcess));
+				bProfiled = true;
+			}
+			if (cClient.IsStopped())
+			{
+				cClient.Continue();
+			}
+		}
+		else
+		{
+			cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		}
 		if (!bMoved && cMouse.IsEnabled())
 		{
 			cMouse.Move(400, 300);
@@ -242,6 +323,41 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
 			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[5]),
 			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
+	}
+
+	if (szProfile)
+	{
+		//Its counts came when it ended.
+		for (i = 0; (i < 100) && (cClient.NumProfileCounts() == 0); i++)
+		{
+			cServer.Tick(0);
+			cClient.Poll(1);
+		}
+		AssertTrue(bProfiled);
+		AssertInt(1, (int)cClient.NumProfileCounts());
+		cCounts.Init();
+		AssertTrue(cClient.GetProfileCounts(&cCounts));
+		AssertTrue(cRecorder.AddCounts(&cCounts));
+		cCounts.Kill();
+		AssertTrue(cProfile.WriteReport(szProfile, TEST_DRGVIEW_PROFILE_MOST));
+		szTree.Init(szProfile)->Append(".tree");
+		pFile = fopen(szTree.Text(), "w");
+		if (pFile)
+		{
+			fprintf(pFile, "%llu cycles\n", (unsigned long long)cProfile.NumCycles());
+			TestKernalWriteProfileTree(pFile, &cProfile, ASM_TREE_ROOT, -1, cProfile.NumCycles() / TEST_DRGVIEW_PROFILE_PART);
+			fclose(pFile);
+		}
+		szTree.Kill();
+		cClient.Kill();
+		cServer.Kill();
+		cClientChannel.Kill();
+		cServerChannel.Kill();
+		cTarget.Kill();
+		cRecorder.Kill();
+		cProfile.Kill();
+		cMap.Kill();
+		cDebug.Kill();
 	}
 
 	//The PC's frame, and which of its pixels show: the screen's are the same but for a few.

@@ -3146,7 +3146,7 @@ static uint32 TestKernalLineAddress(CAsmLineTable* pcLines, const char* szName, 
 // False if it didn't stop.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
+bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
 {
 	size	uiStops;
 	int		i;
@@ -3168,6 +3168,35 @@ static bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
 		pcClient->Continue();
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Writes the profile's call tree under uiNode, a line a node (its depth,
+// cycles with its callees', calls, own cycles and function), leaving out
+// what is less than ulliLeast cycles.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestKernalWriteProfileTree(FILE* pFile, CAsmProfile* pcProfile, uint32 uiNode, int iDepth, uint64 ulliLeast)
+{
+	SAsmCallTreeNode*	psNode;
+	int32				iChild;
+
+	psNode = pcProfile->GetTreeNode(uiNode);
+	if ((uiNode != ASM_TREE_ROOT) && (psNode->ulliCycles < ulliLeast))
+	{
+		return;
+	}
+	if (uiNode != ASM_TREE_ROOT)
+	{
+		fprintf(pFile, "%*s%llu cycles, %llu calls, own %llu: %s\n", iDepth * 2, "", (unsigned long long)psNode->ulliCycles, (unsigned long long)psNode->ulliCalls,
+			(unsigned long long)psNode->ulliOwnCycles, pcProfile->GetTreeLabel(psNode->uiLabel));
+	}
+	for (iChild = psNode->iFirstChild; iChild >= 0; iChild = pcProfile->GetTreeNode((uint32)iChild)->iNext)
+	{
+		TestKernalWriteProfileTree(pFile, pcProfile, (uint32)iChild, iDepth + 1, ulliLeast);
+	}
 }
 
 

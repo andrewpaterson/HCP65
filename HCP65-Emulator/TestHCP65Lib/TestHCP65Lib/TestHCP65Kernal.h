@@ -1,5 +1,6 @@
 #ifndef __TEST_HCP65_KERNAL_H__
 #define __TEST_HCP65_KERNAL_H__
+#include <stdio.h>
 #include <string.h>
 #include "BaseLib/Chars.h"
 #include "BaseLib/ConstructorCall.h"
@@ -10,6 +11,11 @@
 #include "HCP65Lib/HCP65PS2Keyboard.h"
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65KernalBuilder.h"
+
+
+class CDebugServer;
+class CDebugClient;
+class CAsmProfile;
 
 
 //Relative to the test's directory (TestHCP65Lib/TestHCP65Lib), as Visual Studio runs it.
@@ -551,6 +557,14 @@ bool TestKernalCopyBlankCard(const char* szImage);
 //Makes szProgram, with uiArgument, the start up program of the SD card image szImage (its \OS\STARTUP.TXT), and gives
 //where the status is (the boot loader's and then the kernal's: KERNAL_STATUS_ADDRESS).
 void TestKernalSetStartUp(const char* szImage, const char* szProgram, uint16 uiArgument, uint32* puiStatus);
+
+//Ticks the debug server and polls the client until it has stopped once more, going on past the stops for a process
+//started or a driver loaded.  False if it didn't stop.
+bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient);
+
+//Writes a profile's call tree under uiNode, a line a node (its depth, cycles with its callees', calls, own cycles and
+//function), leaving out what is less than ulliLeast cycles.
+void TestKernalWriteProfileTree(FILE* pFile, CAsmProfile* pcProfile, uint32 uiNode, int iDepth, uint64 ulliLeast);
 
 //Watches the debug port, loads the boot loader's ROM and resets the machine, its boards in place.  Fill mode: memory
 //nothing wrote reads $CC (the kernal doesn't clear the banks it gives processes), so a program that relied on zeroed
