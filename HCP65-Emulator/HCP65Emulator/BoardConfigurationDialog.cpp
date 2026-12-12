@@ -56,13 +56,13 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	miWidth = 0;
 	mbSceneShown = false;
 	InitChoices();
-	mpDialog = OMalloc<CDialog>(pOwner, psLook, "Board Configuration");
+	OMallocHeld<CDialog>(mpDialog, pOwner, psLook, "Board Configuration");
 
-	mpRows = OMalloc<CForm>(mpDialog->GetWindow(), psLook);
+	OMallocHeld<CForm>(mpRows, mpDialog->GetWindow(), psLook);
 	mpRows->SetDesiredSize(BOARD_SCENE_WIDTH, -1);
 	mpRows->SetAlignment(CSH_Center, CSV_Top);
 
-	mpColumns = OMalloc<CGridContainer>(mpDialog->GetWindow());
+	OMallocHeld<CGridContainer>(mpColumns, mpDialog->GetWindow());
 	mpColumns->SetAlignment(CSH_Stretch, CSV_Top);
 	AddSideSpace(mpColumns, 0);
 	mpColumns->AddComponent(mpRows, 1, 0);
@@ -72,7 +72,7 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	maComboForms.Init();
 
 	//Mainboard Full's two columns of sockets, under mpRows while it's chosen.
-	mpProcessors = OMalloc<CGridContainer>(mpDialog->GetWindow());
+	OMallocHeld<CGridContainer>(mpProcessors, mpDialog->GetWindow());
 	mpProcessors->SetAlignment(CSH_Center, CSV_Top);
 	for (i = 0; i < 2; i++)
 	{
@@ -88,7 +88,7 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 
 	if (pScene.IsNotNull())
 	{
-		mpSceneCanvas = OMalloc<CCanvas>(mpDialog->GetWindow(), pScene);
+		OMallocHeld<CCanvas>(mpSceneCanvas, mpDialog->GetWindow(), pScene);
 		mpSceneCanvas->SetAlignment(CSH_Center, CSV_Center);
 		mpDialog->SetTicker(this, &CBoardConfigurationDialog::TickScene);
 	}

@@ -232,7 +232,7 @@ void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard)
 	SetMainboardType(eMainboard);
 
 	CCanvasDraw::Init();
-	mpCelDraw = OMalloc<CImageCanvasDraw>(Ptr<CImageCel>(), false);
+	OMallocHeld<CImageCanvasDraw>(mpCelDraw, Ptr<CImageCel>(), false);
 	mapModels.Init();
 	mapLoads.Init();
 	for (i = 0; i < BOARD_SCENE_NUM_MODELS; i++)
@@ -327,7 +327,7 @@ void CBoardSceneDraw::MakeMainboard(void)
 	Ptr<CConnection>	pSocket;
 	size				uiSocket;
 
-	mpMainboard = OMalloc<CInstance>();
+	OMallocHeld<CInstance>(mpMainboard);
 	mpMainboard->mszName.Set(gasBoardSceneModels[miMainboardModel].szSaved);
 	pBoard = OMalloc<CConnection>();
 	mpMainboard->mapConnections.Add(pBoard);
@@ -359,7 +359,7 @@ void CBoardSceneDraw::InitScene(void)
 {
 	Ptr<CCamera>		pCamera;
 
-	mpScene = OMalloc<CScene>();
+	OMallocHeld<CScene>(mpScene);
 	MakeMainboard();
 
 	pCamera = OMalloc<CCamera>();
@@ -369,8 +369,8 @@ void CBoardSceneDraw::InitScene(void)
 	mpScene->UpdateConnections();
 
 	mcFactory.Init(BOARD_SCENE_UNITS_PER_MM);
-	mpRenderScene = OMalloc<CRenderScene>(mpScene, &mcFactory, mcFactory.CreateRenderer());
-	mpFrame = OMalloc<CRasterFrame>(mpRenderScene, pCamera);
+	OMallocHeld<CRenderScene>(mpRenderScene, mpScene, &mcFactory, mcFactory.CreateRenderer());
+	OMallocHeld<CRasterFrame>(mpFrame, mpRenderScene, pCamera);
 }
 
 
@@ -514,7 +514,7 @@ bool CBoardSceneDraw::Render(void)
 
 	if (mpImage.IsNull())
 	{
-		mpImage = OMalloc<CImage>(BOARD_SCENE_WIDTH, miHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
+		OMallocHeld<CImage>(mpImage, BOARD_SCENE_WIDTH, miHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
 		mpCelDraw->SetCel(OMalloc<CImageCel>(mpImage));
 		if (!mcTarget.Init((uint32*)mpImage->GetData(), BOARD_SCENE_WIDTH, miHeight, BOARD_SCENE_WIDTH))
 		{

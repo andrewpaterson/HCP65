@@ -152,8 +152,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		ORoot()->Add(pNativeFactory);
 
 		//The app (and its window) is held by the root while it runs.
-		pApp = OMalloc<CTesterApp>();
-		ORoot()->Add(pApp);
+		pApp = OMallocHeldByRoot<CTesterApp>();
 		if (pApp->Setup(&pNativeFactory))
 		{
 			pApp->Run();

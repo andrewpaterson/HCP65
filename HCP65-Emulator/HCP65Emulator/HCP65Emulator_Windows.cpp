@@ -63,8 +63,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		//Both rooted while the emulator runs.  Its windows and mixer hold them too, so they're freed after the last of those.
 		pNativeFactory = CreateVulkanOrGDIWindowFactory(bVulkan, &gcMemoryAllocator, hInstance, hPrevInstance, nCmdShow, "HCP65Emulator");
 		ORoot()->Add(pNativeFactory);
-		pSoundFactory = OMalloc<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
-		ORoot()->Add(pSoundFactory);
+		pSoundFactory = OMallocHeldByRoot<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
 
 		//The emulator's input reads the devices from the XML, then adds these.
 		cWinInput.Init(NULL, false);

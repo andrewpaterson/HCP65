@@ -69,8 +69,7 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 	bool					bRead;
 
 	*ppcInstanceMesh = NULL;
-	pScene = OMalloc<CScene>();
-	ORoot()->Add(pScene);
+	pScene = OMallocHeldByRoot<CScene>();
 	bRead = pScene->ReadFile(TEST_RASTER65_GOOBER);
 	AssertTrue(bRead);
 	if (!bRead)

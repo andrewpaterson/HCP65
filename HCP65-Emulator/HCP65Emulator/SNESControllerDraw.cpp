@@ -64,10 +64,10 @@ void CSNESControllerDraw::Init(Ptr<CFont> pFont, Ptr<CWindowTheme> pTheme)
 	msPressedFace = pTheme->GetColour(TC_ListSelected);
 
 	CCanvasDraw::Init();
-	mpCelDraw = OMalloc<CImageCanvasDraw>(Ptr<CImageCel>(), false);
+	OMallocHeld<CImageCanvasDraw>(mpCelDraw, Ptr<CImageCel>(), false);
 	mpFont = pFont;
-	mpLayout = OMalloc<CTextLayout>();
-	mpGlyphs = OMalloc<CGlyphListFontDraw>();
+	OMallocHeld<CTextLayout>(mpLayout);
+	OMallocHeld<CGlyphListFontDraw>(mpGlyphs);
 	msCelSize.Init(-1, -1);
 	muiPressed = 0;
 	miFocused = -1;

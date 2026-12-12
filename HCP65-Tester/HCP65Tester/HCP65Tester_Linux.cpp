@@ -31,14 +31,12 @@ int main(int argc, char* argv[])
 		Ptr<CTesterApp>			pApp;
 
 		//Rooted while the tester runs.  Its windows hold it too, so it's freed after the last of them.
-		pNativeFactory = OMalloc<CX11WindowFactory>(&gcMemoryAllocator, (const char*)NULL);
-		ORoot()->Add(pNativeFactory);
+		pNativeFactory = OMallocHeldByRoot<CX11WindowFactory>(&gcMemoryAllocator, (const char*)NULL);
 		bResult = pNativeFactory->IsOpen();
 		if (bResult)
 		{
 			//The app (and its window) is held by the root while it runs.
-			pApp = OMalloc<CTesterApp>();
-			ORoot()->Add(pApp);
+			pApp = OMallocHeldByRoot<CTesterApp>();
 			bResult = pApp->Setup(&pNativeFactory) && pApp->Run();
 			ORoot()->Remove(pApp);
 			pApp = NULL;

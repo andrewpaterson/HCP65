@@ -587,7 +587,7 @@ Ptr<CImage> CWinHCP65WindowFactory::GetScratch(CCanvas* pcCanvas)
 	{
 		eFormat = pcCanvas->GetColourFormat();
 		eFormat = ((eFormat == CFT_XRGB) || (eFormat == CFT_ARGB)) ? CFT_ARGB : CFT_RGBA;
-		mpScratch = OMalloc<CImage>(WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, eFormat, pcCanvas->GetColourOrder(), pcCanvas->GetColourBits(), ARGB_8bit);
+		OMallocHeld<CImage>(mpScratch, WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, eFormat, pcCanvas->GetColourOrder(), pcCanvas->GetColourBits(), ARGB_8bit);
 	}
 	return mpScratch;
 }
@@ -605,7 +605,7 @@ Ptr<CImageCelBlitterCache> CWinHCP65WindowFactory::GetTextCache(void)
 {
 	if (mpTextCache.IsNull())
 	{
-		mpTextCache = OMalloc<CImageCelBlitterCache>(GetTextViewport());
+		OMallocHeld<CImageCelBlitterCache>(mpTextCache, GetTextViewport());
 		mpTextCache->SetDestination(&mcTextDestination);
 	}
 	return mpTextCache;
@@ -622,7 +622,7 @@ Ptr<CImage> CWinHCP65WindowFactory::GetTextViewport(void)
 {
 	if (mpTextViewport.IsNull())
 	{
-		mpTextViewport = OMalloc<CImage>(WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, PT_uint8, WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
+		OMallocHeld<CImage>(mpTextViewport, WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, PT_uint8, WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
 	}
 	return mpTextViewport;
 }

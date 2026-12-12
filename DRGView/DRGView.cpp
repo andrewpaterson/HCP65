@@ -370,8 +370,7 @@ void CDRGViewTick::ShowChooser(void)
 	}
 	sLook.Init(mpcTheme, mpcFont);
 	sLook.pcWatcher = mbTest ? this : NULL;
-	pChooser = OMalloc<CFileChooser>(Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
-	ORoot()->Add(pChooser);
+	pChooser = OMallocHeldByRoot<CFileChooser>(Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
 	pChooser->Show();
 	ORoot()->Remove(pChooser);
 	pChooser = NULL;
@@ -593,8 +592,7 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	int						iResult;
 
 	DRGViewStage(DRG_VIEW_STAGE_READ, "Reading the scene");
-	pScene = OMalloc<CScene>();
-	ORoot()->Add(pScene);
+	pScene = OMallocHeldByRoot<CScene>();
 	if (!pScene->ReadFile(szScene))
 	{
 		ORoot()->Remove(pScene);
@@ -710,12 +708,10 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		return DRG_VIEW_NO_THEME;
 	}
 
-	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
-	ORoot()->Add(pFactory);
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 	pTick = OMalloc<CDRGViewTick>(&pFactory, psView, bTest);
-	pWindow = OMalloc<CWindow>("DRGView", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
-	ORoot()->Add(pWindow);
+	pWindow = OMallocHeldByRoot<CWindow>("DRGView", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	pFill = OMalloc<CFillContainer>(pWindow);
 	pWindow->SetContainer(pFill);
 	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, RASTER65_WIDTH, RASTER65_HEIGHT);

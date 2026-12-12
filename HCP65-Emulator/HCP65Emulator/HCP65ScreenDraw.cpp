@@ -16,7 +16,7 @@ void CHCP65ScreenDraw::Init(ARGB32 sBackground)
 	PreInit();
 
 	CCanvasDraw::Init();
-	mpImageDraw = OMalloc<CImageCanvasDraw>(Ptr<CImageCel>(), false);
+	OMallocHeld<CImageCanvasDraw>(mpImageDraw, Ptr<CImageCel>(), false);
 	mpImageDraw->SetCelAlignment(CSH_Center, CSV_Center);
 	msBackground = sBackground;
 	mpcVideo = NULL;
@@ -138,7 +138,7 @@ void CHCP65ScreenDraw::Scale(SInt32Vec2 sSize)
 		}
 		else
 		{
-			mpScaled = OMalloc<CImage>((int)(uiWidth * uiScale), (int)(uiHeight * uiScale), PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
+			OMallocHeld<CImage>(mpScaled, (int)(uiWidth * uiScale), (int)(uiHeight * uiScale), PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
 			mpImageDraw->SetCel(OMalloc<CImageCel>(mpScaled));
 		}
 		mbScaledStale = true;
@@ -218,7 +218,7 @@ bool CHCP65ScreenDraw::Update(void)
 	bSignal = mpcVideo->GetFrame(mpImage.IsNotNull() ? (uint32*)mpImage->GetData() : NULL, uiImageWidth, uiImageHeight, &uiWidth, &uiHeight);
 	if (bSignal && ((uiWidth != uiImageWidth) || (uiHeight != uiImageHeight)))
 	{
-		mpImage = OMalloc<CImage>((int)uiWidth, (int)uiHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
+		OMallocHeld<CImage>(mpImage, (int)uiWidth, (int)uiHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
 		mpScaled = NULL;
 		muiScale = 0;
 		bSignal = mpcVideo->GetFrame((uint32*)mpImage->GetData(), uiWidth, uiHeight, &uiWidth, &uiHeight);

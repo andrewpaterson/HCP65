@@ -26,9 +26,9 @@ void CSNESMappingDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, Ptr<CWin
 
 	mpcKeys = pcKeys;
 	maFields.Init();
-	mpDialog = OMalloc<CDialog>(pOwner, psLook, "SNES Key Mappings");
+	OMallocHeld<CDialog>(mpDialog, pOwner, psLook, "SNES Key Mappings");
 
-	mpMappings = OMalloc<CComboBox>(mpDialog->GetWindow(), pTheme);
+	OMallocHeld<CComboBox>(mpMappings, mpDialog->GetWindow(), pTheme);
 	for (i = HCP65_SNES_KEYS_NONE + 1; i < pcKeys->NumMappings(); i++)
 	{
 		mpMappings->AddItem(pcKeys->GetName(i));
@@ -37,14 +37,14 @@ void CSNESMappingDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, Ptr<CWin
 	mpMappings->SetAlignment(CSH_Stretch, CSV_Center);
 	mpDialog->AddEditor("Mapping", mpMappings);
 
-	mpName = OMalloc<CTextField>(mpDialog->GetWindow(), pTheme, "");
+	OMallocHeld<CTextField>(mpName, mpDialog->GetWindow(), pTheme, "");
 	mpName->SetAlignment(CSH_Stretch, CSV_Center);
 	mpDialog->AddEditor("Name", mpName);
 
 	mpDialog->AddEditor(NULL, MakeFields());
 
-	mpController = OMalloc<CSNESControllerDraw>(pTheme->GetFont(), pTheme);
-	mpCanvas = OMalloc<CCanvas>(mpDialog->GetWindow(), mpController);
+	OMallocHeld<CSNESControllerDraw>(mpController, pTheme->GetFont(), pTheme);
+	OMallocHeld<CCanvas>(mpCanvas, mpDialog->GetWindow(), mpController);
 	mpCanvas->SetAlignment(CSH_Center, CSV_Center);
 	mpDialog->AddEditor(NULL, mpCanvas);
 

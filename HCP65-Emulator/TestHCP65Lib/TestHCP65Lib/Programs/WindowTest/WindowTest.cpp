@@ -264,14 +264,12 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	bool						bKeyboard;
 	int64						iTotal;
 
-	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
-	ORoot()->Add(pFactory);
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 
 	pTick = OMalloc<CWindowTestTick>(&pFactory);
 	pDraw = OMalloc<CWindowTestDraw>();
-	pWindow = OMalloc<CWindow>("Window Test", &pFactory, pTick, pDraw, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
-	ORoot()->Add(pWindow);
+	pWindow = OMallocHeldByRoot<CWindow>("Window Test", &pFactory, pTick, pDraw, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	bShown = pWindow->Show();
 	iTotal = pTick->GetTotal();
 	bKeyboard = pcInput->HasKeyboard();
@@ -309,8 +307,7 @@ static int WindowTestView(CWinHCP65Input* pcInput)
 	uint8*						puiFrame;
 	int							iResult;
 
-	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
-	ORoot()->Add(pFactory);
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 	pTick = OMalloc<CWindowTestTick>(&pFactory);
 	pWindow = OMalloc<CWindow>("Window Test", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
@@ -378,8 +375,7 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 	CComponentInput				cComponentInput;
 	int							iResult;
 
-	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
-	ORoot()->Add(pFactory);
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 
 	pTick = OMalloc<CWindowTestTick>(&pFactory);
