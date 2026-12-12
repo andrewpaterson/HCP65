@@ -1,10 +1,9 @@
 Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V, W and K not started; Part S (the
 cards) built, being tested; Part T (the clock) in part built (T1 to T5, T7, T9, T10 and K8), not committed;
 Parts L and O not started
-Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then the repetition and dead code, then the
-tests; Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it, then L1 to L3, then Parts L and O
-Waiting on the user: nothing; V1 and V2 wait for the RTC session's commit of TestHCP65Kernal.cpp and .h, K5 and K10
-for its commit of HCP65User.h (Part S's commit)
+Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then DRGViewPlan's steps, then the rest of
+Parts V, W and K (the order below); Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it, then L1 to L3, then Parts L and O
+Waiting on the user: nothing; K5 and K10 wait for the RTC session's commit of HCP65User.h (Part T's)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -29,6 +28,15 @@ object system (StandardLib) and other sessions' code are not changed (but where 
 and S12); what is found there is listed in Part X.  The
 files another session has uncommitted edits in wait for its commit (git status first).  Where a value has to stay
 copied (the kernal and a driver can't share a header with the emulator), a static_assert checks the copies agree.
+
+The order of Parts V, W and K against DRGViewPlan.txt's steps (the user, 2026-12-12: "Note that order"), as they touch
+the same code (DRGView, the kernal tests, WinHCP65Lib):
+  1  The bugs: W1 and W2 (heap overflows from a font or theme file) first, then W4, W5, W3, V3, V6, V7, K3, K11 and
+     K15.  G1's menu runs on WinHCP65Lib, so it is made safe before it grows.
+  2  DRGViewPlan's steps: D-10 (a) and (b), G6 (b) to (e) if the user says go, then G1's menu bar and status line,
+     G4's start-up messages and D-5's measurements.
+  3  The rest of Parts V, W and K: the repetition, the dead code and the comments, then the tests (and R18b), once
+     G1 has stopped changing WinHCP65Lib.
 
 
 Part R: Raster65Lib
