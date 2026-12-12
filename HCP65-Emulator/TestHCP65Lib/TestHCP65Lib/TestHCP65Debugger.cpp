@@ -566,7 +566,6 @@ static void TestHCP65DebugMessages(void)
 	pcPort->Tell(&sMessage);
 	AssertSize(0, pcPort->NumDrivers());
 	AssertTrue(pcPort->GetSeldom() != NULL);
-	AssertInt(HCP65_DEBUG_SELDOM_SLOT, pcPort->GetSeldom()->uiSlot);
 	AssertIntHex(0xFF0000, pcPort->GetSeldom()->uiAddress);
 	AssertIntHex(0xCD2, pcPort->GetSeldom()->uiSize);
 	AssertString("\\OS\\OS3.SYS", pcPort->GetSeldom()->szName);

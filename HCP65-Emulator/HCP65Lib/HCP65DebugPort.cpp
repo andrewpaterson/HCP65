@@ -77,6 +77,22 @@ void CHCP65DebugPort::Reset(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The module the kernal's message psMessage says it put (a driver, or the
+// seldom code): its slot, place, size and file.
+//
+//////////////////////////////////////////////////////////////////////////
+static void HCP65DebugPortModule(SHCP65DebugMessage* psMessage, SHCP65DebugDriver* psDest)
+{
+	psDest->uiSlot = (uint8)psMessage->uiValue;
+	psDest->uiAddress = psMessage->uiAddress;
+	psDest->uiSize = psMessage->uiSize;
+	memcpy(psDest->szName, psMessage->szName, DEBUG_MODULE_NAME_SIZE);
+	psDest->szName[DEBUG_MODULE_NAME_SIZE - 1] = '\0';
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A message from the kernal.  A command it doesn't know is ignored.  A
 // failed check is answered in the message (HCP65_DEBUG_WATCHED).
 //
@@ -99,11 +115,7 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_SELDOM:
 		mbSeldom = true;
-		msSeldom.uiSlot = HCP65_DEBUG_SELDOM_SLOT;
-		msSeldom.uiAddress = psMessage->uiAddress;
-		msSeldom.uiSize = psMessage->uiSize;
-		memcpy(msSeldom.szName, psMessage->szName, DEBUG_MODULE_NAME_SIZE);
-		msSeldom.szName[DEBUG_MODULE_NAME_SIZE - 1] = '\0';
+		HCP65DebugPortModule(psMessage, &msSeldom);
 		if (mbWatching)
 		{
 			mbSeldomEvent = true;
@@ -272,11 +284,7 @@ void CHCP65DebugPort::TellDriver(SHCP65DebugMessage* psMessage)
 	SHCP65DebugDriver*	psDriver;
 
 	psDriver = masDrivers.Add();
-	psDriver->uiSlot = psMessage->uiValue;
-	psDriver->uiAddress = psMessage->uiAddress;
-	psDriver->uiSize = psMessage->uiSize;
-	memcpy(psDriver->szName, psMessage->szName, DEBUG_MODULE_NAME_SIZE);
-	psDriver->szName[DEBUG_MODULE_NAME_SIZE - 1] = '\0';
+	HCP65DebugPortModule(psMessage, psDriver);
 	if (mbWatching)
 	{
 		masDriverEvents.Push(psDriver);

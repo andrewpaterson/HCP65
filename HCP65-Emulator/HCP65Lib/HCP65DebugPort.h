@@ -20,7 +20,7 @@ typedef CQueueTemplate<SHCP65DebugPortEvent>	CQueueHCP65DebugPortEvents;
 
 
 //A driver the kernal loaded: its file, where it is in MPU RAM and the slot of the first board it drives.  The kernal's
-//seldom code is kept as one too, in main memory, its slot HCP65_DEBUG_SELDOM_SLOT.
+//seldom code is kept as one too, in main memory; it drives no board, so its slot means nothing.
 struct SHCP65DebugDriver
 {
 	uint8	uiSlot;
@@ -29,8 +29,6 @@ struct SHCP65DebugDriver
 	char	szName[DEBUG_MODULE_NAME_SIZE];
 };
 typedef CArrayTemplate<SHCP65DebugDriver>	CArrayHCP65DebugDrivers;
-
-#define HCP65_DEBUG_SELDOM_SLOT		0xFF
 
 
 //The program a coprocessor was given: the Coprocessor Board's slot, the coprocessor's unit on it and its file, empty

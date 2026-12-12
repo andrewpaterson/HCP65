@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles wait on question 1); Part S built; Part
-T built; Part L built but L11's IDE check (with Part O); Part O's O1 to O5 built; ThreadsPlan.txt's Part A done
-Next: Part O (O6 to O9, and L11's IDE check), then ThreadsPlan.txt's Parts B to G,
+T built; Part L built but L11's IDE check (with Part O); Part O's O1 to O6 built; ThreadsPlan.txt's Part A done
+Next: Part O (O7 to O9, and L11's IDE check), then ThreadsPlan.txt's Parts B to G,
 SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 Waiting on the user: question 1 (the font's and the theme's rectangles), question 2 (ThreadsPlan Q9)
 
@@ -467,6 +467,8 @@ design is SeldomCodePlan.txt's Parts B to D and kernal.md's "Seldom code".
       Built 2026-12-13: KERNAL_NO_INLINE in Kernal.h, the kernal's base header, on declarations; the raw attributes on
       KernalLate, KernalLoadSeldom and KernalProcessorNumber (and its definition) gone.  Kernal.map the same; Boot 293.
   O6  HCP65DebugPort's SELDOM case repeats TellDriver, with a made-up slot 0xFF.
+      Built 2026-12-13: HCP65DebugPortModule copies both; HCP65_DEBUG_SELDOM_SLOT deleted (nothing read it).
+      TestHCP65Debugger 335.
   O7  OS3.SYS's NO_MEMORY, wrong section and BAD_RELOCATION results untested; Kernal.h and boot.md list three of the
       five reasons; KernalDriverLoader.h's result comments say "driver" only; kernal.md's list of the seldom entries
       lacks KernalCardVolume.
