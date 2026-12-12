@@ -2,7 +2,7 @@ Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b (R19 foun
 V3, V6, V7, K3, K11, K15), their rest not started; Part S (the
 cards) built; Part T (the clock) built but T6, T8 and T11 to T14; Parts L and O not started (the RTC session
 stopped there, 2026-12-12: "Continuing Parts T, L and O" says how to go on)
-Next: FromRemoved's scratch arrays (StandardLib), ThreadsPlan.txt's Part A, then the rest of Parts V, W and K (the
+Next: ThreadsPlan.txt's Part A (step 2a, FromRemoved's scratch arrays, built 2026-12-12), then the rest of Parts V, W and K (the
 order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of Parts L and O, then
 ThreadsPlan.txt's Parts B to G, SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order
 below)
@@ -45,6 +45,11 @@ the same code (DRGView, the kernal tests, WinHCP65Lib):
      (CommonLibraries), no HCP65 code; its baseline is DRGView's profile at HCP65 b5f79c7b (window and first frame
      386M, chooser 378M, closing 78M; CDistCalculator::Calculate 207.8M over 8,729 calls).  First, as it changes the
      object system's hot path, which ThreadsPlan.txt's A1 measures on the W65C816.
+     Built 2026-12-12 (CommonLibraries 53881411f): CDistCalculators, one calculator for each removal
+     under way, its arrays emptied, not freed, and given back past 1,024 elements.  DRGView: Calculate 218.9M to
+     125.1M cycles, the program 2,275.7M to 2,168.4M; the window and first frame 386M to 366M, the chooser 378M to
+     354M, closing it 78M to 62M.  TestStandardLib (two new tests) and TestWindowLib pass; TestSupportLib's three
+     failures are X11's.
   2b ThreadsPlan.txt's Part A: the measurements, reading only (A1 StandardLib's locking on the W65C816 in a
      threaded program, its Q4 answered; A2 the kernal's bytes; A3 the kernal's uses of the running slot; A4 the stacks' depths).  Early, as
      reading only.
@@ -425,3 +430,6 @@ X7  HCP65KernalBuilder and HCP65Build each copy a configuration's image settings
 X8  Asm65Linker.cpp: a comment about Relocate left where the code it described has gone.
 X9  CCPP65IRFrontEnd::IsWeak only wraps another call.
 X10 The kernal's calls that take a path each find its volume with the same few lines (about nine times).
+X11 TestSupportLib's TestVectorPath.cpp lines 194 to 196 (VectorEllipseArcPoints, CommonLibraries' StrokePlan.txt
+    step 5a, b1e6b539b) compare the arc's end points with == against cos and sin worked out in the test: under MSVC's
+    /fp:fast (Common.props) they differ in the last bits, so Release x64 fails 3 (seen 2026-12-12).  A tolerance.
