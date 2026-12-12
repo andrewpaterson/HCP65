@@ -1,7 +1,7 @@
-Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); questions
-Q1 to Q8 for the user; nothing built
-Next: the user's answers to Q1 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
-Waiting on the user: Q1 to Q8, and the go to build
+Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1
+answered (a); Q2 to Q8 for the user; nothing built
+Next: the user's answers to Q2 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
+Waiting on the user: Q2 to Q8, and the go to build
 
 Threads on the HCP65 - plan
 ===========================
@@ -232,6 +232,7 @@ Q1  A thread's memory (T1): (a) one address space: the program's threads share i
     60KB of stack is split between the threads, and a thread_local read is a few cycles slower than a global; or (b)
     each thread a remap page of its own but for bank 0, its own 60KB stack and thread_local at fixed addresses, but a
     pointer to a local is wrong in another thread, and StandardLib's stack Ptrs break across threads (R1).
+    Answered 2026-12-12: (a), one address space.
 Q2  thread_local (T6): (a) in the compiler, so StandardLib's OBJECTS_PER_THREAD, errno and the exceptions are
     thread_local as on the hosts; or (b) no compiler change: Libc65 and StandardLib reach a per thread block through
     hand-written accessors, and thread_local refused while the program has threads.
