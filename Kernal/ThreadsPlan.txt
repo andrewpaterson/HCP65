@@ -1,8 +1,7 @@
-Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1 to
-Q8 answered (a); nothing built
-Next: Part A (the measurements, reading only): HCP65CleanupPlan1.txt's first order, step 2b (after the object
-system's FromRemoved, step 2a); Parts B to G its step 4
-Waiting on the user: the go to build
+Status: in progress 2026-12-12 — planned and reviewed; Q1 to Q8 answered (a); the user's go given ("Build all of the
+outstanding items"); Part A's A2, A3 and A4 done, A1 under way
+Next: A1 (StandardLib's guards over a flag on the W65C816, DRGView's cycles); then Parts B to G as
+HCP65CleanupPlan1.txt's first order, step 4
 
 Threads on the HCP65 - plan
 ===========================
