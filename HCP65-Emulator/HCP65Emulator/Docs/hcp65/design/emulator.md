@@ -179,14 +179,17 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65VIA | The W65C22S on its own, the VIA Board, its interrupt and its breakouts. |
 | TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, a mouse in one, the PS2 Board and its interrupt. |
 | TestHCP65Video | The Video Board. |
+| TestWinHCP65 | WinHCP65Lib on the PC: its colours and the theme's palette, the keys and input devices, the theme's and fonts' files (a small font, a large one, one past 2,114 glyphs), many windows, and reading a canvas's pixels back. |
+| TestRaster65 | Raster65Lib: the small Goober's tables, the bins' triangles, a frame drawn by the C stages on the PC (`Output/Raster65Goober.png`), and the coprocessor programs, assembly and C, on the emulated Coprocessor Board against the PC's vertices, bands and pixels, with their cycles and their errors. |
 | TestHCP65Blitter | The Blitter Board. |
 | TestHCP65Graphics | The Graphics Board. |
 | TestHCP65LCD | The LCD and SNES Board. |
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Window, Shell,
-Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Window,
+DRGView (drgview.exe drawing a scene through the coprocessors in a window, its menus and chooser, timed by stage),
+Shell, Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
 Walk, Large, Print, Program, Multitask, Full, FullDebug, Files, LowBanks, LowBoards, LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
 against the ones the program makes); `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.  What they write to `Output` is
 what the emulator boots (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the

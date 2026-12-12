@@ -212,6 +212,9 @@ Board's driver calls KernalMainCopy, always within the limit (VIDEO_BLIT_MOST, a
 Pages
 K1  screen.md says "nearest colours": the edges are hard.
 K6  emulator.md: the DRGView kernal test group, and the TestWinHCP65 and TestRaster65 rows.
+Built 2026-12-12, K1, K6 and V5: screen.md says text in a pair that isn't listed has hard edges (half covered or
+more is the text, CWinHCP65Colours::Edge); emulator.md's design page has the DRGView group in its order and rows for
+TestWinHCP65 and TestRaster65; DRGView's README says workspaces are your own and git-ignored.
 
 Repetition
 K4  The Video Board driver returns KERNAL_DEVICE_* codes where KERNAL_DRIVER_NO_HANDLES and _BAD_HANDLE are meant.

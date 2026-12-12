@@ -103,8 +103,9 @@ their own.  A pair has six, evenly spaced, nearest the background first:
 [`VIDEO_WINDOW_EDGE`]`(pair, level)`, level 1 to 6.  With the background and the text themselves that
 is eight levels to an edge.  [`VIDEO_WINDOW_PAIRS`] lists the pairs: text, bright text, dim text and
 icons on the panel, the editor, the menu bar, a hovered row and a selection; the success, failure,
-warning and accent colours on the panel and the editor.  Text in a pair that isn't listed is drawn
-with the nearest colours that are.
+warning and accent colours on the panel and the editor.  Text in a pair that isn't listed has hard
+edges: a pixel is the text if the letter covers half of it or more, else the background
+([`CWinHCP65Colours::Edge`]).
 
 ### Direct colour
 

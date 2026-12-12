@@ -4,7 +4,8 @@ A DRG viewer for the HCP65, `drgview.exe`: a scene drawn by Raster65Lib on the C
 WindowLib (`DRGViewPlan.txt`).  `HCP65DRGView.sln` builds it with `hcp65build`; TestHCP65Lib's kernal test group
 DRGView runs it on the emulated machine.  Its run configurations (`.run`) debug it on HCP65Emulator's DRGView machine
 with `DRGView.hcp65card`'s card, which has the two coprocessor programs (Raster65Lib's `Programs`): a workspace with
-their solutions builds all three.
+their solutions builds all three.  Workspaces (`.hcp65workspace`) are your own and git-ignored, not tracked: make one
+in the IDE with the three solutions.
 
 | Files | Are | From |
 |---|---|---|
