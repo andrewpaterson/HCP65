@@ -12,6 +12,13 @@
 //seldom entries lead to (HCP65Kernal.vcxproj's SeldomEntries, CAsm65Linker::SetSeldom, Kernal/SeldomCodePlan.txt),
 //a module the rest calls through trampolines the loader fills (KernalFixSeldom).
 //Design page: Docs/hcp65/design/kernal.md
+//Never inlined: the kernal's one way of saying it, on any declaration of the function (the compiler takes it from any,
+//as GCC does).  BaseLib's NO_INLINE is nothing under the 65 compilers (Define.h's __LIBC65__); the kernal needs it
+//where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h), where a static
+//helper with several callers would be copied into each (the kernal's room, MultiprocessingPlan.txt Q18), and on the
+//late and seldom entries, which the linker must find called, not inlined into what is loaded first.
+#define KERNAL_NO_INLINE				__attribute__((noinline))
+
 #define KERNAL_OS_FILE					"\\OS\\OS.SYS"
 #define KERNAL_OS_ADDRESS				0x00FF00	//OS.SYS is the bytes from here: bank 0's stubs and vectors, then banks 1 to 3.
 #define KERNAL_OS_MAX_SIZE				0x30100		//To the end of bank 3.
@@ -92,7 +99,7 @@ struct SKernalStatus
 
 //The start up's rest, once main has loaded the late code: a late entry, so never inlined into main (the linker would
 //find it reached before the late code is loaded).
-extern "C" void	KernalLate(void) __attribute__((noinline));
+extern "C" KERNAL_NO_INLINE void	KernalLate(void);
 
 //The seldom code's place in main memory, 0 until it is loaded, and its trampolines given it (on each processor).
 extern uint32	guiKernalSeldom;

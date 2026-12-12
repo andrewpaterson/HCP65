@@ -3,6 +3,7 @@
 #include "BaseLib/PrimitiveTypes.h"
 #include "KernalDriver.h"
 #include "KernalMemory.h"
+#include "Kernal.h"
 #include "BaseLib/AbstractFile.h"
 
 
@@ -71,7 +72,7 @@ uint16	KernalLoadDriver(uint16 uiSlot);
 uint16	KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize);
 
 //The seldom code (Kernal.h's KERNAL_SELDOM_FILE), which main loads once the late code is: a late entry, so never inlined.
-extern "C" uint16	KernalLoadSeldom(void) __attribute__((noinline));
+extern "C" KERNAL_NO_INLINE uint16	KernalLoadSeldom(void);
 
 
 #endif // __KERNAL_DRIVER_LOADER_H__

@@ -13,7 +13,7 @@ static const uint32	gauiKernalBootPlaces[] = { 0x400000, 0x800000, 0xC00000, (ui
 // boot loader has it too.
 //
 //////////////////////////////////////////////////////////////////////////
-__attribute__((noinline)) uint8 KernalProcessorNumber(void)
+uint8 KernalProcessorNumber(void)
 {
 	return (uint8)(*(volatile uint8*)KERNAL_NMI_STATE_ADDRESS >> KERNAL_PROCESSOR_SHIFT);
 }

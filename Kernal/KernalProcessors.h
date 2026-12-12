@@ -3,6 +3,7 @@
 #include "BaseLib/PrimitiveTypes.h"
 #include "KernalDevices.h"
 #include "KernalMemory.h"
+#include "Kernal.h"
 
 
 //Mainboard Full's three processors (MultiprocessingPlan.txt part C).  Every Processor Board has the same ROM and runs the
@@ -248,7 +249,7 @@ extern SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite 
 
 //Which processor this is: 0 (MPU0, the master, and the Small Mainboard's) to 2.  Not inline: its 43 copies were
 //1.2KB (2026-12-10).
-__attribute__((noinline)) uint8 KernalProcessorNumber(void);
+KERNAL_NO_INLINE uint8 KernalProcessorNumber(void);
 
 
 SKernalBootBlock*	KernalFindBootBlock(bool bSum);
