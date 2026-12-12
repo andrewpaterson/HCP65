@@ -86,7 +86,7 @@ public:
 	CArrayLargeUint8			mauiTextureGreen;
 	CArrayLargeUint8			mauiTextureBlue;
 	CArrayRaster65BoneShape		masBones;
-	size						muiNumMatrices;
+	size						muiNumMatrices;	//The bones the instance's palette poses (one for a rigid mesh): all but the unweighted bone.
 	SRaster65Turntable			msTurntable;
 	size						muiClamped;		//Items further from their bone's centre than a byte reaches.
 	CChars						mszError;

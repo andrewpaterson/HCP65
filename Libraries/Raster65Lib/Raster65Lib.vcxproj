@@ -70,8 +70,8 @@
   <!-- Raster65Lib, DRGViewPlan Part F.  Compiled into a host program (ClCompile): the mesh's tables made from a scene,
        the bones each frame, and the coprocessors driven (Raster65Host).  The coprocessors' units (None here) are
        compiled by the programs that run them: the geometry program, Raster65Geometry.cpp, Raster65Geometry.asm,
-       Raster65Bin.cpp and Raster65GeometryMain.cpp; the pixel program, Raster65Band.cpp, Raster65Band.asm,
-       Raster65Bin.cpp and Raster65PixelsMain.cpp (Programs/Raster65Geometry and Raster65Pixels).
+       Raster65Bin.cpp, Raster65Shared.cpp and Raster65GeometryMain.cpp; the pixel program, Raster65Band.cpp,
+       Raster65Band.asm, Raster65Shared.cpp and Raster65PixelsMain.cpp (Programs/Raster65Geometry and Raster65Pixels).
        Raster65Load.cpp is the PC's, for the reference.  Raster65Band.asm is made by Raster65Band.py. -->
   <ItemGroup>
     <ClInclude Include="Raster65.h" />
@@ -89,6 +89,7 @@
     <None Include="Raster65Geometry.asm" />
     <None Include="Raster65GeometryMain.cpp" />
     <None Include="Raster65Bin.cpp" />
+    <None Include="Raster65Shared.cpp" />
     <None Include="Raster65Band.cpp" />
     <None Include="Raster65Band.asm" />
     <None Include="Raster65Band.py" />

@@ -95,6 +95,7 @@ sub("ZB","ZT"); E("jsr Raster65BandMultiply"); p32("ZS")
 for a,v in (("U","US"),("V","VS"),("S","SSTEP")):
     sub(a+"B",a+"T"); E("jsr Raster65BandMultiply","lda "+d("P",2),"sta "+d(v))
 e("Raster65BandRowsStart:")
+assert WIDTH==320  #ROWPIX is the row times 64 plus times 256.
 E("lda "+d("FIRST"),"sta "+d("ROW"),"sec","sbc "+d("ROWTOP"),"asl A","asl A","asl A","asl A","asl A","asl A","sta "+d("TMP"),"asl A","asl A","clc","adc "+d("TMP"),"sta "+d("ROWPIX"))
 for F,T in (("T","M"),("M","B")):
     skip=new()

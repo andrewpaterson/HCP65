@@ -46,8 +46,13 @@ int main(void)
 			Raster65PixelsPoint();
 			CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
 		}
-		else if (((uiCommand == RASTER65_PIXELS_BAND) || (uiCommand == RASTER65_PIXELS_BAND_C)) && (CoprocJob.uiBand < RASTER65_BANDS))
+		else if ((uiCommand == RASTER65_PIXELS_BAND) || (uiCommand == RASTER65_PIXELS_BAND_C))
 		{
+			if (CoprocJob.uiBand >= RASTER65_BANDS)
+			{
+				CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_FAILED, RASTER65_JOB_BAD_ARGUMENT);
+				continue;
+			}
 			Raster65ClearBand();
 			if (uiCommand == RASTER65_PIXELS_BAND)
 			{

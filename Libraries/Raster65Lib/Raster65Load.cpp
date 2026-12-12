@@ -28,6 +28,6 @@ void CRaster65Mesh::Load(void)
 	memcpy(gauiRaster65TextureGreen, mauiTextureGreen.GetData(), RASTER65_TEXELS);
 	memcpy(gauiRaster65TextureBlue, mauiTextureBlue.GetData(), RASTER65_TEXELS);
 	guiRaster65Ambient = RASTER65_AMBIENT;
-	giRaster65CentreX = (RASTER65_WIDTH * RASTER65_SUBPIXELS) / 2;
-	giRaster65CentreY = (RASTER65_HEIGHT * RASTER65_SUBPIXELS) / 2;
+	giRaster65CentreX = RASTER65_CENTRE_X;
+	giRaster65CentreY = RASTER65_CENTRE_Y;
 }

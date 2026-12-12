@@ -10,7 +10,7 @@
 //////////////////////////////////////////////////////////////////////////
 void CRaster65Host::Init(void)
 {
-	int		i;
+	uint16	i;
 
 	for (i = 0; i < RASTER65_HOST_UNITS; i++)
 	{
@@ -35,7 +35,7 @@ void CRaster65Host::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CRaster65Host::Kill(void)
 {
-	int		i;
+	uint16	i;
 
 	Close();
 	for (i = 0; i < RASTER65_HOST_UNITS; i++)
@@ -47,14 +47,32 @@ void CRaster65Host::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Why the last call failed: 0 or RASTER65_HOST_*, with the coprocessor's
-// result (KERNAL_DEVICE_* or COPROCESSOR_*) in GetResult.
+// Why the last call failed: 0 or RASTER65_HOST_*.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CRaster65Host::GetError(void) { return muiError; }
-uint16 CRaster65Host::GetResult(void) { return muiResult; }
+uint16 CRaster65Host::GetError(void)
+{
+	return muiError;
+}
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The coprocessor's result (KERNAL_DEVICE_* or COPROCESSOR_*) of the step
+// that failed.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRaster65Host::GetResult(void)
+{
+	return muiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The call failed at uiError's step, the coprocessor giving uiResult.
+//
+//////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::Fail(uint16 uiError, uint16 uiResult)
 {
 	muiError = uiError;
@@ -69,6 +87,7 @@ bool CRaster65Host::Fail(uint16 uiError, uint16 uiResult)
 // and szPixels (r65pix.cop) on the others, and their tables made: the
 // depth reciprocals for a focal length of uiFocal subpixels, and the
 // band's.  Their job blocks are read back, for where their tables are.
+// Anything open before is closed first.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::Open(const char* szGeometry, const char* szPixels, uint16 uiFocal)
@@ -76,6 +95,7 @@ bool CRaster65Host::Open(const char* szGeometry, const char* szPixels, uint16 ui
 	uint16	uiResult;
 	uint16	i;
 
+	Close();
 	muiError = 0;
 	muiResult = 0;
 	mpuiScreen = (uint8*)malloc(sizeof(SRaster65Vertex) * RASTER65_MAX_VERTICES);
@@ -171,25 +191,29 @@ bool CRaster65Host::Write(CCoprocessor* pcUnit, uint32 uiAddress, const void* pv
 // The mesh's tables (CRaster65Mesh::Make's) written into the programs:
 // the geometry's items, vertices, extras, UVs and triangles and its
 // counts, and each pixel coprocessor's texture and triangles.  False if
-// the mesh is larger than the tables.
+// the mesh is empty or larger than the tables; Draw then has no mesh.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::Load(CRaster65Mesh* pcMesh)
 {
 	CCoprocessor*	pcUnit;
-	uint16			auiCounts[8];
+	uint16			auiCounts[RASTER65_HOST_COUNTS];
 	uint16			uiResult;
 	uint16			i;
 
 	muiError = 0;
 	muiResult = 0;
+	muiNumVertices = 0;
+	muiNumBones = 0;
+	if (pcMesh->NumVertices() == 0)
+	{
+		return Fail(RASTER65_HOST_NO_MESH, 0);
+	}
 	if ((pcMesh->NumVertices() > RASTER65_MAX_VERTICES) || (pcMesh->NumTriangles() > RASTER65_MAX_TRIANGLES) || (pcMesh->NumBones() > RASTER65_MAX_BONES) ||
-		(pcMesh->NumItems() > RASTER65_MAX_ITEMS))
+		(pcMesh->NumItems() >= RASTER65_MAX_ITEMS))
 	{
 		return Fail(RASTER65_HOST_TOO_LARGE, 0);
 	}
-	muiNumVertices = (uint16)pcMesh->NumVertices();
-	muiNumBones = (uint16)pcMesh->NumBones();
 
 	pcUnit = &macUnits[0];
 	if (!Write(pcUnit, msGeometry.pRuns.GetAddress(), pcMesh->mauiRuns.GetData(), (uint32)pcMesh->mauiRuns.ByteSize()) ||
@@ -206,12 +230,12 @@ bool CRaster65Host::Load(CRaster65Mesh* pcMesh)
 
 	//uiNumRuns to iCentreY, in the block's order.
 	auiCounts[0] = (uint16)(pcMesh->mauiRuns.NumElements() / 2);
-	auiCounts[1] = muiNumVertices;
+	auiCounts[1] = (uint16)pcMesh->NumVertices();
 	auiCounts[2] = (uint16)pcMesh->NumTriangles();
 	auiCounts[3] = RASTER65_AMBIENT;
-	auiCounts[4] = (RASTER65_WIDTH * RASTER65_SUBPIXELS) / 2;
-	auiCounts[5] = (RASTER65_HEIGHT * RASTER65_SUBPIXELS) / 2;
-	uiResult = pcUnit->WriteJob(offsetof(SRaster65GeometryJob, uiNumRuns), auiCounts, sizeof(uint16) * 6);
+	auiCounts[4] = RASTER65_CENTRE_X;
+	auiCounts[5] = RASTER65_CENTRE_Y;
+	uiResult = pcUnit->WriteJob(offsetof(SRaster65GeometryJob, uiNumRuns), auiCounts, sizeof(auiCounts));
 	if (uiResult != KERNAL_DEVICE_SUCCESS)
 	{
 		return Fail(RASTER65_HOST_NOT_WRITTEN, uiResult);
@@ -228,6 +252,8 @@ bool CRaster65Host::Load(CRaster65Mesh* pcMesh)
 			return false;
 		}
 	}
+	muiNumVertices = (uint16)pcMesh->NumVertices();
+	muiNumBones = (uint16)pcMesh->NumBones();
 	return true;
 }
 
@@ -304,6 +330,10 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 
 	muiError = 0;
 	muiResult = 0;
+	if (muiNumVertices == 0)
+	{
+		return Fail(RASTER65_HOST_NO_MESH, 0);
+	}
 
 	//The vertex stage and the bin.
 	pcUnit = &macUnits[0];
@@ -359,7 +389,7 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 		}
 	}
 
-	//Bands 0 to 2 side by side, then band 3 on the first's coprocessor.
+	//Bands 0 to 2 side by side, then band 3 on band 0's coprocessor.
 	for (i = 0; i < RASTER65_HOST_PIXEL_UNITS; i++)
 	{
 		if (!Band(i, i))
@@ -384,12 +414,13 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The coprocessors closed (the driver resets them) and the buffers freed.
+// The coprocessors closed (the driver resets them) and the buffers freed:
+// a mesh must be loaded again.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRaster65Host::Close(void)
 {
-	int		i;
+	uint16	i;
 
 	for (i = 0; i < RASTER65_HOST_UNITS; i++)
 	{
@@ -409,4 +440,6 @@ void CRaster65Host::Close(void)
 		free(mpuiBands);
 		mpuiBands = NULL;
 	}
+	muiNumVertices = 0;
+	muiNumBones = 0;
 }

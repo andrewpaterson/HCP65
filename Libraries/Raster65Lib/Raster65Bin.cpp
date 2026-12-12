@@ -1,14 +1,6 @@
 #include "Raster65.h"
 
 
-//Both coprocessors' tables (Raster65.h).
-SRaster65Vertex	gasRaster65Screen[RASTER65_MAX_VERTICES];
-uint16			gauiRaster65Triangles[RASTER65_MAX_TRIANGLES * 3];
-uint16			guiRaster65NumTriangles;
-uint16			gauiRaster65BandTriangles[RASTER65_BANDS * RASTER65_MAX_TRIANGLES];
-uint16			gauiRaster65BandCounts[RASTER65_BANDS];
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether a corner is one a band can draw: on the screen, not too near
@@ -72,8 +64,8 @@ void Raster65Bin(void)
 		if (psB->y > iMax) iMax = psB->y;
 		if (psC->y < iMin) iMin = psC->y;
 		if (psC->y > iMax) iMax = psC->y;
-		iFirst = (int16)((iMin + 7) >> 4);
-		iLast = (int16)(((iMax + 7) >> 4) - 1);
+		iFirst = Raster65FirstCentre(iMin);
+		iLast = (int16)(Raster65FirstCentre(iMax) - 1);
 		if (iLast >= iFirst)
 		{
 			uiBand = (uint16)iFirst / RASTER65_BAND_ROWS;

@@ -58,7 +58,7 @@
     <ClCompile Include="..\..\..\CoprocLib\CoprocMathTables.asm" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.cpp" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.asm" />
-    <ClCompile Include="..\..\..\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Shared.cpp" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65PixelsMain.cpp" />
   </ItemGroup>
   <ItemGroup>

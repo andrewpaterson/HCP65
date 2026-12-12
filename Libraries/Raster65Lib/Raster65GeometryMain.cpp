@@ -52,6 +52,13 @@ int main(void)
 		}
 		else if ((uiCommand == RASTER65_GEOMETRY_FRAME) || (uiCommand == RASTER65_GEOMETRY_FRAME_C))
 		{
+			//The assembly needs a run and a vertex.
+			if ((CoprocJob.uiNumRuns == 0) || (CoprocJob.uiNumRuns > RASTER65_MAX_BONES) || (CoprocJob.uiNumVertices == 0) || (CoprocJob.uiNumVertices > RASTER65_MAX_VERTICES) ||
+				(CoprocJob.uiNumTriangles > RASTER65_MAX_TRIANGLES))
+			{
+				CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_FAILED, RASTER65_JOB_BAD_ARGUMENT);
+				continue;
+			}
 			guiRaster65NumRuns = CoprocJob.uiNumRuns;
 			guiRaster65NumVertices = CoprocJob.uiNumVertices;
 			guiRaster65NumTriangles = CoprocJob.uiNumTriangles;

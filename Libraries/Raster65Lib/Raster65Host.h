@@ -8,9 +8,8 @@
 
 #define RASTER65_HOST_UNITS			4		//The Coprocessor Board's: the geometry on the first, the bands on the others.
 #define RASTER65_HOST_PIXEL_UNITS	(RASTER65_HOST_UNITS - 1)
+#define RASTER65_HOST_COUNTS		6		//SRaster65GeometryJob's words from uiNumRuns to iCentreY.
 #define RASTER65_HOST_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND * 8)	//The longest a load or a job may take.
-#define RASTER65_FRAME_PIXELS		76800L	//320 by 240: a long, more than a 16 bit int holds.
-#define RASTER65_FRAME_BYTES		(RASTER65_FRAME_PIXELS * 2)
 
 //CRaster65Host's errors (GetError): the step that failed.
 #define RASTER65_HOST_NO_MEMORY		1
@@ -22,6 +21,7 @@
 #define RASTER65_HOST_GEOMETRY		7
 #define RASTER65_HOST_NOT_READ		8
 #define RASTER65_HOST_BAND			9
+#define RASTER65_HOST_NO_MESH		10		//Draw before a mesh was loaded.
 
 
 //Design page: Docs/hcp65/design/raster.md

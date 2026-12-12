@@ -78,16 +78,16 @@ its u's.
 
 ## Measured
 
-TestRaster65 (TestHCP65Lib, Release x64, 2026-12-12) draws the small Goober (1,534 triangles, 1,392 vertices, 67
-bones) at a step of his walk on the emulated board, the geometry on coprocessor 0 and the bands on 1 to 3, and
-compares every byte with the C on the PC:
+TestRaster65 (TestHCP65Lib, Release x64, 2026-12-12) draws the small Goober (1,534 triangles, 1,345 vertices, 67
+bones, cooked without tangents as no bumps are drawn) at a step of his walk on the emulated board, the geometry on
+coprocessor 0 and the bands on 1 to 3, and compares every byte with the C on the PC:
 
 | Job | Assembly | C |
 |---|---|---|
-| The geometry (vertex stage and bin) | 4.89M cycles | 11.08M |
+| The geometry (vertex stage and bin) | 4.83M cycles | 10.88M |
 | Band 0 (70 triangles) | 0.88M | 1.18M |
-| Band 1 (450 triangles) | 5.45M | 8.74M |
-| Band 2 (303 triangles) | 3.72M | 5.69M |
+| Band 1 (450 triangles) | 5.45M | 8.76M |
+| Band 2 (303 triangles) | 3.72M | 5.70M |
 | Band 3 (40 triangles) | 0.74M | 0.99M |
 | The depth reciprocals; the pixel tables (once) | 2.43M; 5.86M (C) | |
 
@@ -101,7 +101,7 @@ coprocessor.
 program onto coprocessor 0 and the pixel program onto 1 to 3 and runs their first jobs side by side;
 [`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  Each frame [`CRaster65Host::Draw`] writes the
 bone words and runs the geometry, copies the screen's vertices and the bands' lists to the three pixel coprocessors,
-draws bands 0 to 2 side by side and then band 3 on the first to finish, and reads each band's two planes into the
+draws bands 0 to 2 side by side and then band 3 on band 0's coprocessor, and reads each band's two planes into the
 view's frame.  A coprocessor is stopped between jobs, so the host reads and writes its memory then.
 
 DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's kernal test group DRGView runs it on an

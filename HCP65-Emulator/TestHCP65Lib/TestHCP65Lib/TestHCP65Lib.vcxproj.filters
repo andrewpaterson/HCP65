@@ -112,6 +112,9 @@
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Shared.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp">
       <Filter>Source</Filter>
     </ClCompile>

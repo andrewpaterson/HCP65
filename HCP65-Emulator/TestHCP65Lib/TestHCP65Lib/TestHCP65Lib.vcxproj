@@ -112,6 +112,7 @@
     <ClCompile Include="TestHCP65KernalDRGView.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Shared.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Mesh.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bones.cpp" />

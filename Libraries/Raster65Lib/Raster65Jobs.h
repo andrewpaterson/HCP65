@@ -31,7 +31,8 @@
 #define RASTER65_PIXELS_BAND		2
 #define RASTER65_PIXELS_BAND_C		3
 
-#define RASTER65_JOB_UNKNOWN		7			//uiError for a command it doesn't know.
+#define RASTER65_JOB_UNKNOWN		7			//uiError for a command it doesn't know,
+#define RASTER65_JOB_BAD_ARGUMENT	8			//and for a band or a count its tables can't take.
 
 
 struct SRaster65GeometryJob

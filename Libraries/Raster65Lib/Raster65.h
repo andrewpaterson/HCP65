@@ -20,19 +20,23 @@
 #define RASTER65_WIDTH				320
 #define RASTER65_HEIGHT				240
 #define RASTER65_SUBPIXELS			16		//A screen position's x and y have 4 bits of fraction.
+#define RASTER65_CENTRE_X			(RASTER65_WIDTH * RASTER65_SUBPIXELS / 2)	//The screen's centre in subpixels.
+#define RASTER65_CENTRE_Y			(RASTER65_HEIGHT * RASTER65_SUBPIXELS / 2)
 #define RASTER65_BAND_ROWS			60
 #define RASTER65_BANDS				4
 #define RASTER65_BAND_PIXELS		(RASTER65_BAND_ROWS * RASTER65_WIDTH)
+#define RASTER65_FRAME_PIXELS		((lsize)RASTER65_BAND_PIXELS * RASTER65_BANDS)	//More than a 16 bit size holds.
+#define RASTER65_FRAME_BYTES		(RASTER65_FRAME_PIXELS * 2)	//A view's two planes: the indices, then the palette numbers.
 #define RASTER65_MAX_VERTICES		4096
 #define RASTER65_MAX_TRIANGLES		4096
 #define RASTER65_MAX_BONES			128
-#define RASTER65_MAX_ITEMS			8192U	//Unsigned: four words each is 32768, more than a 16 bit int holds.
+#define RASTER65_MAX_ITEMS			8192U	//A mesh has fewer: four words each, its items' bytes fit a 16 bit size.
 #define RASTER65_MAX_EXTRAS			8192U
 #define RASTER65_BONE_WORDS			16		//A bone's words in gauiRaster65Bones and gauiRaster65BoneFlags: a bone's are at its number times 32 bytes.
 #define RASTER65_RECIPROCALS		5200	//Of a height or a width in subpixels: more than the screen's width.
 #define RASTER65_DEPTH_RECIPROCALS	4096	//Of a depth over 16: every depth a uint16 holds.
 #define RASTER65_TEXTURE_SIZE		256		//The texture is 256 by 256, a plane of 5 bit values for each of red, green and blue.
-#define RASTER65_TEXELS				0x10000L	//256 by 256: a long, more than a 16 bit int holds.
+#define RASTER65_TEXELS				((lsize)RASTER65_TEXTURE_SIZE * RASTER65_TEXTURE_SIZE)	//More than a 16 bit size holds.
 #define RASTER65_LIGHT_LEVELS		32
 #define RASTER65_LIGHT_ENTRIES		(RASTER65_LIGHT_LEVELS * 32)
 #define RASTER65_BRIGHTEST			247		//The most a vertex's light is, over 256.
@@ -131,6 +135,9 @@ void	Raster65BandByAssembly(uint16 uiBand);
 //tables.
 void	Raster65MakeDepthReciprocals(uint16 uiFocal);
 void	Raster65MakePixelTables(void);
+
+//The first row (or column) whose centre a position in subpixels reaches.
+inline int16 Raster65FirstCentre(int16 iSubpixel) { return (int16)((iSubpixel + 7) >> 4); }
 
 
 #endif // __RASTER_65_H__

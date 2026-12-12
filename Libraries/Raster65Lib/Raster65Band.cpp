@@ -183,8 +183,8 @@ void Raster65Band(uint16 uiBand)
 		if (psBottom->y < psTop->y) { psSwap = psTop; psTop = psBottom; psBottom = psSwap; }
 		if (psBottom->y < psMiddle->y) { psSwap = psMiddle; psMiddle = psBottom; psBottom = psSwap; }
 
-		iFirst = (int16)((psTop->y + 7) >> 4);
-		iLast = (int16)(((psBottom->y + 7) >> 4) - 1);
+		iFirst = Raster65FirstCentre(psTop->y);
+		iLast = (int16)(Raster65FirstCentre(psBottom->y) - 1);
 		if (iFirst < iRowTop) iFirst = iRowTop;
 		if (iLast > iRowEnd) iLast = iRowEnd;
 		if (iLast < iFirst)
@@ -270,7 +270,7 @@ void Raster65Band(uint16 uiBand)
 				psFrom = psMiddle;
 				psTo = psBottom;
 			}
-			iHalfLast = (int16)(((psTo->y + 7) >> 4) - 1);
+			iHalfLast = (int16)(Raster65FirstCentre(psTo->y) - 1);
 			if (iHalfLast > iLast) iHalfLast = iLast;
 			if (iHalfLast < iRow)
 			{
@@ -286,14 +286,14 @@ void Raster65Band(uint16 uiBand)
 			{
 				if (iDirection > 0)
 				{
-					iColumn = (int16)(((int16)(iLongX >> 16) + 7) >> 4);
-					iEnd = (int16)((((int16)(iShortX >> 16) + 7) >> 4) - 1);
+					iColumn = Raster65FirstCentre((int16)(iLongX >> 16));
+					iEnd = (int16)(Raster65FirstCentre((int16)(iShortX >> 16)) - 1);
 					iCount = (int16)(iEnd - iColumn + 1);
 				}
 				else
 				{
-					iColumn = (int16)((((int16)(iLongX >> 16) + 7) >> 4) - 1);
-					iEnd = (int16)(((int16)(iShortX >> 16) + 7) >> 4);
+					iColumn = (int16)(Raster65FirstCentre((int16)(iLongX >> 16)) - 1);
+					iEnd = Raster65FirstCentre((int16)(iShortX >> 16));
 					iCount = (int16)(iColumn - iEnd + 1);
 				}
 				if (iCount > 0)

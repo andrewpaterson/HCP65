@@ -308,7 +308,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 
 	pMesh = pcInstanceMesh->mpEditor->GetOutput();
 	pCooked = OMalloc<CCookedMesh>();
-	pCooked->Cook(&pMesh);
+	pCooked->Cook(&pMesh, false);	//No bumps are drawn.
 	pcCooked = &pCooked;
 	uiNumVertices = pcCooked->NumVertices();
 	uiNumTriangles = pcCooked->NumTriangles();
@@ -370,7 +370,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 	aiFirst.Add((int)aiBone.NumElements());
 	uiNumBones = muiNumMatrices + (bUnweighted ? 1 : 0);
 	uiNumItems = aiBone.NumElements();
-	if ((uiNumBones > RASTER65_MAX_BONES) || (uiNumItems > RASTER65_MAX_ITEMS) || (uiNumItems - uiNumVertices > RASTER65_MAX_EXTRAS))
+	if ((uiNumBones > RASTER65_MAX_BONES) || (uiNumItems >= RASTER65_MAX_ITEMS))
 	{
 		mszError.Append("The mesh has ");
 		mszError.Append(uiNumBones);
@@ -488,7 +488,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 		aiN[0] = Raster65Round(sNormal.x * 63.0f, -63, 63) + 64;
 		aiN[1] = Raster65Round(sNormal.y * 63.0f, -63, 63) + 64;
 		aiN[2] = Raster65Round(sNormal.z * 63.0f, -63, 63) + 64;
-		mauiVertexA.Add((uint16)(aiItem.GetValue(i) * 6));
+		mauiVertexA.Add((uint16)((uint16)aiItem.GetValue(i) * 6U));
 		mauiVertexA.Add((uint16)uiCount);
 		mauiVertexA.Add((uint16)(aiBone.GetValue(i) * 32));
 		mauiVertexA.Add((uint16)(128 * (aiN[0] + aiN[1] + aiN[2])));
@@ -503,7 +503,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 			{
 				iWeight = 127;
 			}
-			mauiExtras.Add((uint16)(aiItem.GetValue(i + j) * 6));
+			mauiExtras.Add((uint16)((uint16)aiItem.GetValue(i + j) * 6U));
 			mauiExtras.Add((uint16)(iWeight << 9));
 			mauiExtras.Add((uint16)(iWeight << 8));
 			mauiExtras.Add(0);
@@ -549,7 +549,8 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 //
 // The instance mesh's palette now: each skin matrix's bind to world, or a
 // rigid mesh's connection, then the bone that leaves a vertex with no
-// weights where it was bound.  False if a connection is missing.
+// weights where it was bound.  False if a connection or a skin matrix is
+// missing.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool Raster65Palette(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, CArrayFloat4x4* pasPalette)
@@ -570,11 +571,15 @@ static bool Raster65Palette(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh
 		}
 		pasPalette->Add(&pcInstanceMesh->mapConnections.Get(0)->msWorldMatrix);
 	}
+	if (pasPalette->NumElements() < pcMesh->muiNumMatrices)
+	{
+		return false;
+	}
 	while (pasPalette->NumElements() < pcMesh->NumBones())
 	{
 		Float4x4Identity(pasPalette->Add());
 	}
-	return pasPalette->NumElements() >= pcMesh->NumBones();
+	return true;
 }
 
 

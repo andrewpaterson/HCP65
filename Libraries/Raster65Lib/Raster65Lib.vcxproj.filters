@@ -46,6 +46,9 @@
     <None Include="Raster65Bin.cpp">
       <Filter>Source</Filter>
     </None>
+    <None Include="Raster65Shared.cpp">
+      <Filter>Source</Filter>
+    </None>
     <None Include="Raster65Band.cpp">
       <Filter>Source</Filter>
     </None>

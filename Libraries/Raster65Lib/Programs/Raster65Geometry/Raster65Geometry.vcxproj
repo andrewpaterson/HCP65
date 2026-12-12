@@ -60,6 +60,7 @@
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Geometry.cpp" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Geometry.asm" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Shared.cpp" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65GeometryMain.cpp" />
   </ItemGroup>
   <ItemGroup>
