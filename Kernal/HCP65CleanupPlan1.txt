@@ -406,8 +406,12 @@ Repetition
       _MOST_BYTES in Asm65Linker.h beside the trampoline's size and jml.
   L9  CAsm65Image's SaveXML and LoadXML have no callers: deleted, or their three loops over the names factored and
       tested.
+      Built 2026-12-13: deleted, with CAsm65Executable's, CAsm65Module's and CAsm65Coprocessor's, which have none either
+      (the build reads HCP65Link's settings); assembler.md says so.
   L10 BuildConfigurationProject's ReadLate splits names beside SplitNames: it uses it (HCP65-IDE's
       Libraries/BuildLib/BuildConfigurationProject.cpp; tests in Tests/TestBuildLib).
+      Built 2026-12-13 (HCP65-IDE), with TestBuildWorkspaceBadLink: LateEntries and SeldomEntries of separators only
+      are refused (L11's ReadSeldom error).  TestBuildLib 1,649 asserts, none failed.
 Tests
   L11 An empty seldom list; a module over a bank; the lazy and relocatable refusals; a forbidden walk through a late
       entry; -show-plain's seldom arguments; ReadSeldom's error; hcp65build writing OS3.SYS and its .debug; the IDE's
