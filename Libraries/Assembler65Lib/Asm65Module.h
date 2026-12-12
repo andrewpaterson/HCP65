@@ -79,6 +79,9 @@ public:
 	uint32		GetBase(void) const;
 	uint8*		GetBytes(void) const;
 	size		GetSize(void) const;
+
+protected:
+	bool		WriteModule(CAsm65Object* pcObject, CChars* pszErrors);
 };
 
 

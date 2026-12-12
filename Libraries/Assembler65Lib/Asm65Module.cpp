@@ -135,6 +135,76 @@ static void Asm65ModuleSymbol(CAsm65Object* pcObject, const char* szName, int64 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The module's one section in pcObject, uiSize bytes, uiBytes of them
+// written (bss follows), with pcOutput's segments at their addresses less
+// iBase.  They must be inside it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void Asm65ModuleSection(CAsm65Object* pcObject, uint32 uiSize, size uiBytes, CAsm65Output* pcOutput, int64 iBase)
+{
+	SAsm65Section*	psSection;
+	SAsm65Segment*	psSegment;
+	size			i;
+
+	psSection = pcObject->GetSection(pcObject->AddSection(ASM65_MODULE_SECTION, "", ASK65_Text));
+	psSection->bKeep = true;
+	psSection->uiAlignment = 4;
+	psSection->uiSize = uiSize;
+	psSection->cBytes.Resize(uiBytes);
+	memset(psSection->cBytes.GetData(), 0, uiBytes);
+	for (i = 0; i < pcOutput->NumSegments(); i++)
+	{
+		psSegment = pcOutput->GetSegment(i);
+		memcpy(psSection->cBytes.GetData() + (psSegment->uiAddress - iBase), psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The link's fix-up as the module's relocation, of a place in it (its
+// address less iBase).
+//
+//////////////////////////////////////////////////////////////////////////
+static SAsm65Relocation* Asm65ModuleRelocation(CAsm65Object* pcObject, SAsm65Fixup* psFixup, int64 iBase)
+{
+	SAsm65Relocation*	psRelocation;
+
+	psRelocation = pcObject->AddRelocation();
+	psRelocation->uiSection = 0;
+	psRelocation->uiOffset = (uint32)(psFixup->uiAddress - iBase);
+	psRelocation->iTargetSection = 0;
+	psRelocation->iAddend = psFixup->iValue - iBase;
+	psRelocation->uiBytes = psFixup->uiBytes;
+	psRelocation->bSigned = psFixup->bSigned;
+	psRelocation->bRelative = psFixup->bRelative;
+	psRelocation->uiForm = psFixup->uiForm;
+	return psRelocation;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// pcObject written as the module's bytes, then killed.  False, with
+// pszErrors saying so, if it can't be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Module::WriteModule(CAsm65Object* pcObject, CChars* pszErrors)
+{
+	bool	bResult;
+
+	bResult = pcObject->WriteBytes(&macBytes);
+	if (!bResult)
+	{
+		pszErrors->Append("Could not write the module.\n");
+	}
+	pcObject->Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The module from a relocatable link (pcLinker, Linked with
 // SetRelocatable).  False, with pszErrors saying why, if it can't be one.
 //
@@ -142,7 +212,6 @@ static void Asm65ModuleSymbol(CAsm65Object* pcObject, const char* szName, int64 
 bool CAsm65Module::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors)
 {
 	CAsm65Object		cObject;
-	SAsm65Section*		psSection;
 	SAsm65Segment*		psSegment;
 	SAsm65ObjectSymbol*	psSymbol;
 	SAsm65Relocation*	psRelocation;
@@ -153,9 +222,7 @@ bool CAsm65Module::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* 
 	int64				iInitStart;
 	int64				iInitEnd;
 	int64				iBytesEnd;
-	uint32				uiImport;
 	size				i;
-	bool				bResult;
 
 	macBytes.Kill();
 	macBytes.Init();
@@ -194,17 +261,7 @@ bool CAsm65Module::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* 
 	}
 
 	cObject.Init("Module");
-	psSection = cObject.GetSection(cObject.AddSection(ASM65_MODULE_SECTION, "", ASK65_Text));
-	psSection->bKeep = true;
-	psSection->uiAlignment = 4;
-	psSection->uiSize = (uint32)(iEnd - iBase);
-	psSection->cBytes.Resize((size)(iBytesEnd - iBase));
-	memset(psSection->cBytes.GetData(), 0, (size)(iBytesEnd - iBase));
-	for (i = 0; i < pcOutput->NumSegments(); i++)
-	{
-		psSegment = pcOutput->GetSegment(i);
-		memcpy(psSection->cBytes.GetData() + (psSegment->uiAddress - iBase), psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
-	}
+	Asm65ModuleSection(&cObject, (uint32)(iEnd - iBase), (size)(iBytesEnd - iBase), pcOutput, iBase);
 
 	Asm65ModuleSymbol(&cObject, mszEntry.Text(), iEntry, iBase);
 	Asm65ModuleSymbol(&cObject, ASM65_MODULE_INIT_START, iInitStart, iBase);
@@ -218,38 +275,22 @@ bool CAsm65Module::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* 
 	for (i = 0; i < pcLinker->NumFixups(); i++)
 	{
 		psFixup = pcLinker->GetFixup(i);
-		psRelocation = cObject.AddRelocation();
-		psRelocation->uiSection = 0;
-		psRelocation->uiOffset = (uint32)(psFixup->uiAddress - iBase);
+		psRelocation = Asm65ModuleRelocation(&cObject, psFixup, iBase);
 		if (psFixup->iImport >= 0)
 		{
-			uiImport = cObject.PutSymbol(pcLinker->GetMissing((size)psFixup->iImport));
+			//The loader finds what another module or the kernal exports.
 			psRelocation->iTargetSection = ASM65_TARGET_SYMBOL;
-			psRelocation->uiTargetSymbol = uiImport;
+			psRelocation->uiTargetSymbol = cObject.PutSymbol(pcLinker->GetMissing((size)psFixup->iImport));
 			psRelocation->iAddend = psFixup->iValue;
 		}
-		else
-		{
-			psRelocation->iTargetSection = 0;
-			psRelocation->iAddend = psFixup->iValue - iBase;
-		}
-		psRelocation->uiBytes = psFixup->uiBytes;
-		psRelocation->bSigned = psFixup->bSigned;
-		psRelocation->bRelative = psFixup->bRelative;
-		psRelocation->uiForm = psFixup->uiForm;
 	}
 
-	bResult = cObject.WriteBytes(&macBytes);
-	if (bResult)
+	if (!WriteModule(&cObject, pszErrors))
 	{
-		muiBase = (uint32)iBase;
+		return false;
 	}
-	else
-	{
-		pszErrors->Append("Could not write the module.\n");
-	}
-	cObject.Kill();
-	return bResult;
+	muiBase = (uint32)iBase;
+	return true;
 }
 
 
@@ -263,58 +304,30 @@ bool CAsm65Module::MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors)
 {
 	CAsm65Object		cObject;
 	CAsm65Output*		pcOutput;
-	SAsm65Section*		psSection;
 	SAsm65Segment*		psSegment;
-	SAsm65Relocation*	psRelocation;
-	SAsm65Fixup*		psFixup;
 	size				i;
-	bool				bResult;
 
 	macBytes.Kill();
 	macBytes.Init();
 	muiBase = 0;
 	pcOutput = pcLinker->GetSeldomOutput();
-
-	cObject.Init("Module");
-	psSection = cObject.GetSection(cObject.AddSection(ASM65_MODULE_SECTION, "", ASK65_Text));
-	psSection->bKeep = true;
-	psSection->uiAlignment = 4;
-	psSection->uiSize = pcLinker->GetSeldomSize();
-	psSection->cBytes.Resize(psSection->uiSize);
-	memset(psSection->cBytes.GetData(), 0, psSection->uiSize);
 	for (i = 0; i < pcOutput->NumSegments(); i++)
 	{
 		psSegment = pcOutput->GetSegment(i);
-		if (psSegment->uiAddress + psSegment->cBytes.NumElements() > psSection->uiSize)
+		if (psSegment->uiAddress + psSegment->cBytes.NumElements() > pcLinker->GetSeldomSize())
 		{
 			pszErrors->Append("The seldom code wrote outside the module.\n");
-			cObject.Kill();
 			return false;
 		}
-		memcpy(psSection->cBytes.GetData() + psSegment->uiAddress, psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
 	}
 
+	cObject.Init("Module");
+	Asm65ModuleSection(&cObject, pcLinker->GetSeldomSize(), pcLinker->GetSeldomSize(), pcOutput, 0);
 	for (i = 0; i < pcLinker->NumSeldomFixups(); i++)
 	{
-		psFixup = pcLinker->GetSeldomFixup(i);
-		psRelocation = cObject.AddRelocation();
-		psRelocation->uiSection = 0;
-		psRelocation->uiOffset = psFixup->uiAddress;
-		psRelocation->iTargetSection = 0;
-		psRelocation->iAddend = psFixup->iValue;
-		psRelocation->uiBytes = psFixup->uiBytes;
-		psRelocation->bSigned = psFixup->bSigned;
-		psRelocation->bRelative = false;
-		psRelocation->uiForm = psFixup->uiForm;
+		Asm65ModuleRelocation(&cObject, pcLinker->GetSeldomFixup(i), 0);
 	}
-
-	bResult = cObject.WriteBytes(&macBytes);
-	if (!bResult)
-	{
-		pszErrors->Append("Could not write the module.\n");
-	}
-	cObject.Kill();
-	return bResult;
+	return WriteModule(&cObject, pszErrors);
 }
 
 
