@@ -31,7 +31,7 @@
 #define KERNAL_RESULT_NO_PROCESSOR	18		//KernalStartProgram: the processor it names isn't up, or didn't answer.
 #define KERNAL_RESULT_NO_CLOCK		19		//KernalGetTime and KernalSetTime: the machine has no clock, or it isn't set.
 #define KERNAL_RESULT_BAD_TIME		20		//KernalSetTime and KernalSetZone: a time or zone the clock doesn't keep.
-#define KERNAL_RESULT_IN_USE		21		//KernalUnmount: a file on the card is open.
+#define KERNAL_RESULT_IN_USE		21		//KernalUnmount and KernalFormat: a file on the card is open.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -238,7 +238,8 @@ extern "C" uint16	KernalFileDelete(const char* szPath);
 extern "C" uint16	KernalMakeDirectory(const char* szPath);
 
 //Lets the card szPath names (\SDn or \SDb.n) go, so it can be taken out: what the kernal has of it is written first.
-//KERNAL_RESULT_IN_USE while a file on it is open; KERNAL_RESULT_NOT_FOUND if it isn't a card's name.  A path that
+//KERNAL_RESULT_IN_USE while a file on it is open; KERNAL_RESULT_NOT_FOUND if it isn't a card's name;
+//KERNAL_RESULT_BAD_FILE if what the kernal had couldn't be written (the card is let go all the same).  A path that
 //reaches the card mounts it again.
 extern "C" uint16	KernalUnmount(const char* szPath);
 
@@ -258,15 +259,17 @@ struct SKernalVolumeInfo
 	uint16	uiFileSystem;		//KERNAL_VOLUME_FAT16 or KERNAL_VOLUME_FAT32.
 };
 
-//The volume szPath is on, or with szPath NULL the uiIndex'th volume: the system card's first, then each mounted card's
-//(mounting the cards that came up, as listing the root does).  KERNAL_RESULT_NOT_FOUND if szPath names a card that
-//isn't there, KERNAL_RESULT_END after the last volume, KERNAL_RESULT_BAD_FILE if the FAT couldn't be read.
+//The volume szPath is on, or with szPath NULL the uiIndex'th volume: the system card's first, then each card's
+//(mounting the cards that came up, which listing the root doesn't).  KERNAL_RESULT_NOT_FOUND if szPath names a card
+//that isn't there, KERNAL_RESULT_END after the last volume, KERNAL_RESULT_BAD_FILE if the FAT couldn't be read,
+//KERNAL_RESULT_BAD_ADDRESS if psInfo isn't the program's memory.
 extern "C" uint16	KernalVolumeInfo(const char* szPath, uint16 uiIndex, SKernalVolumeInfo* psInfo);
 
 //Formats the card szPath names (\SDn or \SDb.n), FAT32 (FAT16 if it is under 32.5MB), labelled szLabel (up to 11
-//characters; NULL or "" for none), and mounts it: everything on it is gone.  KERNAL_RESULT_NOT_FOUND if it isn't a
-//card's name (the system card has none) or no card is in the socket, KERNAL_RESULT_IN_USE while a file on it is open,
-//KERNAL_RESULT_BAD_FILE if the label is too long or the card couldn't be written.
+//characters a short name can have, but no full stop, kept in capitals; NULL or "" for none), and mounts it: everything
+//on it is gone.  KERNAL_RESULT_NOT_FOUND if it isn't a card's name (the system card has none) or no card is in the
+//socket, KERNAL_RESULT_IN_USE while a file on it is open, KERNAL_RESULT_BAD_FILE for a label FAT can't have, a card
+//too small for FAT or one that couldn't be written, KERNAL_RESULT_BAD_ADDRESS if szLabel isn't the program's memory.
 extern "C" uint16	KernalFormat(const char* szPath, const char* szLabel);
 
 //The kernal's memory.

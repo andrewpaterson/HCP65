@@ -2373,6 +2373,18 @@ static bool TestKernalMakeDataCard(const char* szImage, const char* szName, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiClusters of uiClusterSize bytes in KB, as the shell's df works it out
+// (a cluster of 512 bytes is half a KB).
+//
+//////////////////////////////////////////////////////////////////////////
+static unsigned int TestKernalKB(uint32 uiClusters, uint32 uiClusterSize)
+{
+	return (unsigned int)((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize / 1024) : uiClusters / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the shell's df wrote the line of the card in iSocket of pcBoard,
 // named szName ("" the system card): its size, used and free space in KB
 // as the host counts them from the card's FAT, and its label szLabel.
@@ -2383,7 +2395,6 @@ static bool TestKernalHasDfLine(CHCP65SDCard* pcBoard, int iSocket, const char* 
 	uint32	uiClusters;
 	uint32	uiFree;
 	uint32	uiClusterSize;
-	uint32	uiKB;
 	char	szLine[100];
 
 	if (!pcBoard->SaveCard(TEST_HCP65_CARDS_SPACE_IMAGE, iSocket) ||
@@ -2391,10 +2402,8 @@ static bool TestKernalHasDfLine(CHCP65SDCard* pcBoard, int iSocket, const char* 
 	{
 		return false;
 	}
-	//As the shell works KB out: a cluster of 512 bytes is half a KB.
-	uiKB = uiClusterSize / 1024;
-	snprintf(szLine, sizeof(szLine), "\n/%-7s%11u%11u%11u  %s\n", szName,
-		uiKB ? uiClusters * uiKB : uiClusters / 2, uiKB ? (uiClusters - uiFree) * uiKB : (uiClusters - uiFree) / 2, uiKB ? uiFree * uiKB : uiFree / 2, szLabel);
+	snprintf(szLine, sizeof(szLine), "\n/%-7s%11u%11u%11u  %s\n", szName, TestKernalKB(uiClusters, uiClusterSize),
+		TestKernalKB(uiClusters - uiFree, uiClusterSize), TestKernalKB(uiFree, uiClusterSize), szLabel);
 	return TestShellHas(pszOutput, szLine);
 }
 
@@ -2544,7 +2553,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
 	AssertTrue(pcFirst->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
-	AssertTrue(uiClusters < 65525);		//FAT16's most.
+	AssertTrue(uiClusters <= FAT16_MAX_CLUSTERS);
 	pcFirst->RemoveCard(3);
 	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT32_IMAGE, false, 3));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 fresh", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
@@ -2556,7 +2565,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
 	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "FRESH", &szOutput));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /", &szOutput));
-	AssertTrue(TestShellHas(&szOutput, "\nmkfs: there is no card /.\n"));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: / isn't a card.\n"));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 twelve_chars", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nmkfs: a label is 11 characters at most.\n"));
 	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
@@ -2572,7 +2581,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 		free(pvKept);
 	}
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
-	AssertTrue(uiClusters >= 65525);		//FAT32's least.
+	AssertTrue(uiClusters > FAT16_MAX_CLUSTERS);
 
 	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
 	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));

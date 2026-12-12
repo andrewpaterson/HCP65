@@ -84,7 +84,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
 | [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
 | [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
-| [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`]: a file on the card is open |
+| [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`], [`KernalFormat`]: a file on the card is open |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -186,9 +186,9 @@ another: copy it.  The calls by path and the system calls take paths of up to 26
 | `KernalFileDelete(path)` | Deletes the file.  [`KERNAL_RESULT_NOT_FOUND`] if there is none, [`KERNAL_RESULT_BAD_FILE`] if it is a directory. |
 | `KernalDirectoryEntry(path, index, &entry)` | The `index`th entry (from 0, without `.` and `..`) of the directory: its name, size, attributes (`KERNAL_FILE_*`), and when it was made and last written, as FAT keeps them (local time; [`KERNAL_FILE_YEAR`] and the rest take them apart, and 1980-01-01 00:00 is a file written with no clock set).  [`KERNAL_RESULT_END`] after the last. |
 | `KernalMakeDirectory(path)` | Makes the directory. |
-| `KernalUnmount(path)` | Lets the card `path` names (`\SDn` or `\SDb.n`) go, so it can be taken out: what the kernel had of it is written first.  [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card.  A path that reaches the card mounts it again. |
-| `KernalVolumeInfo(path, index, &info)` | The volume `path` is on, or with `path` `NULL` the `index`th volume (the system card's, then each mounted card's): its card's name (`SD1`, or none for the system card), FAT label, cluster size, clusters and free clusters ([`SKernalVolumeInfo`]).  The free clusters are counted from the FAT the first time after the card is mounted, then kept as files are written and deleted.  [`KERNAL_RESULT_END`] after the last volume. |
-| `KernalFormat(path, label)` | Formats the card `path` names (`\SDn` or `\SDb.n`) as FAT32 (FAT16 if it is under 32.5MB), labelled `label` (up to 11 characters, or `NULL`), and mounts it: what was on it is gone.  [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card (the system card has no such name) or the socket is empty, [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_BAD_FILE`] for a longer label or a card that couldn't be written. |
+| `KernalUnmount(path)` | Lets the card `path` names (`\SDn` or `\SDb.n`) go, so it can be taken out: what the kernel had of it is written first.  [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card, [`KERNAL_RESULT_BAD_FILE`] if what the kernel had couldn't be written (the card is let go all the same).  A path that reaches the card mounts it again. |
+| `KernalVolumeInfo(path, index, &info)` | The volume `path` is on, or with `path` `NULL` the `index`th volume (the system card's, then each card's, mounting the cards that came up): its card's name (`SD1`, or none for the system card), FAT label, cluster size, clusters, free clusters and FAT16 or FAT32 ([`SKernalVolumeInfo`]).  The free clusters are counted from the FAT the first time after the card is mounted, then kept as files are written and deleted.  [`KERNAL_RESULT_END`] after the last volume, [`KERNAL_RESULT_NOT_FOUND`] if `path` names a card that isn't there, [`KERNAL_RESULT_BAD_FILE`] if the FAT couldn't be read. |
+| `KernalFormat(path, label)` | Formats the card `path` names (`\SDn` or `\SDb.n`) as FAT32 (FAT16 if it is under 32.5MB), labelled `label` (up to 11 characters a short name can have, but no full stop, kept in capitals; or `NULL`), and mounts it: what was on it is gone.  [`KERNAL_RESULT_NOT_FOUND`] if it isn't a card (the system card has no such name) or the socket is empty, [`KERNAL_RESULT_IN_USE`] while a file on it is open, [`KERNAL_RESULT_BAD_FILE`] for a label FAT can't have, a card too small for FAT or one that couldn't be written. |
 
 Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [`malloc`] that much and
 [`KernalFileLoad`].  [`KernalFileRead`] reads a part of one, so a program can take a big file a piece at

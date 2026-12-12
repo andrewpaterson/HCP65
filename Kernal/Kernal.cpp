@@ -14,6 +14,7 @@
 #include "KernalScreen.h"
 #include "KernalProcessors.h"
 #include "KernalClock.h"
+#include "KernalVolumes.h"
 
 
 //Libc65's heap.
@@ -127,10 +128,8 @@ static void KernalReadStartUp(char* szPath, uint16* puiArgument, bool* pbConsole
 	strcpy(szPath, KERNAL_DEFAULT_STARTUP);
 	*puiArgument = 0;
 	*pbConsoleUART = false;
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(KERNAL_STARTUP_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, KERNAL_STARTUP_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return;
 	}
 	uiRead = 0;
@@ -188,10 +187,8 @@ static uint16 KernalLoadLate(void)
 	bool		bRead;
 
 	uiSize = (uint32)(&_late_end - &_late_start);
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(KERNAL_LATE_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, KERNAL_LATE_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_OS_NOT_FOUND;
 	}
 	if (cFile.Size() != uiSize)

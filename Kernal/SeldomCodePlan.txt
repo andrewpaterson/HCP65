@@ -193,7 +193,8 @@ E1 Each card that mounts, in every socket of every SD Card Board, is a volume: a
 E2 Paths: the system card is \ (/ in the shell and Libc65); the card in socket n of the first SD Card Board is \SDn,
    of a later board b \SDb.n.  The kernal reads a path's first part; a directory named SDn in the system card's root
    is hidden by the card.  The system card's own socket has no SDn name.  Libc65 and programs see plain paths.
-E3 The root's listing shows the mounted cards as directories after its own entries.
+E3 The root's listing shows the cards as directories after its own entries (the mounted ones as planned; since QE1
+   the cards that came up, without mounting them).
 E4 A card is mounted when a path first reaches it, and a call unmounts it (flushes, and fails while it has open
    files) so it can be taken out.  Rename across cards fails (FAT can't); the shell's cp copies across.
 E5 Most of this is seldom code.  Mainboard Full: file calls already go to MPU0, which has the cards.
@@ -237,6 +238,8 @@ F3 A call for a volume's details: label, cluster size, total and free space; the
 F4 Formatting (BaseLib's FatFormat, not linked today): a call that formats a card, refused for the system card and
    for a mounted card with open files; a shell command for it.
 F5 Not FatDebug: it prints for the host's tests, nothing a program needs.
+   Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
+   a formatted card read on the host).
 
 Built 2026-12-11:
 - F1 The kernal's time() reads the clock (KernalClockNow: its registers with UTI held, then Libc65's
@@ -303,8 +306,6 @@ Built 2026-12-11:
 - Tests: CARDS.EXE checks the refusals (in use, the system card, an empty socket, a long label); the Cards group
   formats a 1MB card (refused), a 16MB one (FAT16) and a 40MB one (FAT32, labelled), checks df, writes a file and
   reads it on the host, and that / can't be formatted.
-   Tests: TestHCP65Lib (a file's dates read back from the card image on the host, df's numbers against the image,
-   a formatted card read on the host).
 
 Part G: documentation
 ---------------------
@@ -326,8 +327,8 @@ Claude's choices, not ruled on
 - The trampolines and the forbidden roots (A2, A5) rather than a list kept by hand.
 - One copy of the module, MPU0's, which the satellites call (B2, QB1).
 - Socket names \SDn and \SDb.n, the system card without one, mounting on first use (E2, E4).
-- A root listing mounts the cards that came up, not an empty socket's; unmounting lets the card go; the shell's
-  command is umount (E3, E4).
+- A root listing lists the cards that came up (mounting them until QE1), not an empty socket's; unmounting lets the
+  card go; the shell's command is umount (E3, E4).
 - A volume's free clusters counted from its FAT once after it is mounted, not taken from FAT32's info sector (F3).
 - Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).  Names and the count ruled on 2026-12-12 (QE3, QF6).
 

@@ -10,11 +10,14 @@
 #include "BaseLib/FatFormat.h"
 
 
+#define KERNAL_SYSTEM_VOLUME	KERNAL_NUM_CARD_VOLUMES		//The system card's number beside the cards' (its counted bit).
+
+
 static CFatVolume*	gapcKernalCards[KERNAL_NUM_CARD_VOLUMES];		//Each card's volume while it is mounted, else NULL.
 static uint16		guiKernalCardsTried;		//Bit n set: card n came up but had no volume, so a listing of the root
 												//doesn't try it again; a path naming it does (it may have been changed).
 static uint16		guiKernalVolumesCounted;	//Bit n set: card n's free clusters counted since it was mounted (the
-												//volume keeps the count since); bit KERNAL_NUM_CARD_VOLUMES the system card's.
+												//volume keeps the count since); bit KERNAL_SYSTEM_VOLUME the system card's.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -41,29 +44,38 @@ KERNAL_NO_INLINE CFatVolume* KernalPathVolume(const char** pszPath)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Opens the file szPath, a kernal path on any card, as pcFile with FAT's
-// uiAccessFlags.  If it can't be opened it is closed again: Open takes its
-// cluster's cache before it looks for the file, and only Close gives it
-// back.
+// Opens the file szPath on pcVolume as pcFile with FAT's uiAccessFlags.
+// If it can't be opened it is closed again: Open takes its cluster's
+// cache before it looks for the file, and only Close gives it back.
 //
 //////////////////////////////////////////////////////////////////////////
-EFatCode KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags)
+EFatCode KernalOpenOn(CFatFile* pcFile, CFatVolume* pcVolume, const char* szPath, uint8 uiAccessFlags)
 {
-	CFatVolume*	pcVolume;
 	EFatCode	eResult;
 
-	pcVolume = KernalPathVolume(&szPath);
-	pcFile->Init(pcVolume ? pcVolume : &gcKernalVolume);
-	if (!pcVolume)
-	{
-		return FAT_FILE_NOT_FOUND;
-	}
+	pcFile->Init(pcVolume);
 	eResult = pcFile->Open(szPath, uiAccessFlags);
 	if (eResult != FAT_SUCCESS)
 	{
 		pcFile->Close();
 	}
 	return eResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Opens the file szPath, a kernal path on any card, as pcFile with FAT's
+// uiAccessFlags (KernalOpenOn).  FAT_FILE_NOT_FOUND if it names a card
+// that isn't there.
+//
+//////////////////////////////////////////////////////////////////////////
+EFatCode KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags)
+{
+	CFatVolume*	pcVolume;
+
+	pcVolume = KernalPathVolume(&szPath);
+	return pcVolume ? KernalOpenOn(pcFile, pcVolume, szPath, uiAccessFlags) : FAT_FILE_NOT_FOUND;
 }
 
 
@@ -102,6 +114,18 @@ static CKernalSDCardBoard* KernalCardBoard(uint16 uiBoard)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether card uiCard can be one: its board is there, and it isn't the
+// system card's socket (the root itself).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsCard(uint16 uiCard)
+{
+	return ((KERNAL_CARD_BOARD(uiCard) != 0) || (KERNAL_CARD_SOCKET(uiCard) != gsKernalStatus.uiSDSocket)) && KernalCardBoard(KERNAL_CARD_BOARD(uiCard));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether szName starts with a card's name, SDn or SDb.n (any case), of a
 // socket on a board there is that isn't the system card's: the card's
 // number (its board times KERNAL_SD_NUM_SOCKETS and its socket) in
@@ -134,16 +158,32 @@ KERNAL_NO_INLINE static bool KernalParseCardName(const char* szName, uint16* pui
 		uiSocket = (uint16)(szName[2] - '0');
 		*puiLength = 3;
 	}
-	if ((uiBoard >= KERNAL_SD_MAX_BOARDS) || (uiSocket >= KERNAL_SD_NUM_SOCKETS) || !KernalCardBoard(uiBoard))
+	if ((uiBoard >= KERNAL_SD_MAX_BOARDS) || (uiSocket >= KERNAL_SD_NUM_SOCKETS))
 	{
 		return false;
 	}
-	if ((uiBoard == 0) && (uiSocket == gsKernalStatus.uiSDSocket))
+	*puiCard = KERNAL_CARD(uiBoard, uiSocket);
+	return KernalIsCard(*puiCard);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether szPath starts with a card's name, \SDn or \SDb.n, and ends
+// there or goes on with a \: the card in *puiCard and the rest of the
+// path, its \ or its end, in *pszRest.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalParseCardPath(const char* szPath, uint16* puiCard, const char** pszRest)
+{
+	uint16	uiLength;
+
+	if ((szPath[0] != '\\') || !KernalParseCardName(&szPath[1], puiCard, &uiLength))
 	{
 		return false;
 	}
-	*puiCard = (uint16)((uiBoard << 2) | uiSocket);
-	return true;
+	*pszRest = &szPath[1 + uiLength];
+	return (**pszRest == '\0') || (**pszRest == '\\');
 }
 
 
@@ -225,10 +265,6 @@ KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp
 		return gapcKernalCards[uiCard];
 	}
 	pcBoard = KernalCardBoard(KERNAL_CARD_BOARD(uiCard));
-	if (!pcBoard)
-	{
-		return NULL;
-	}
 	uiSocket = KERNAL_CARD_SOCKET(uiCard);
 	uiBit = (uint16)(1 << uiCard);
 	if (!(pcBoard->GetReadyCards() & (1 << uiSocket)) || (guiKernalCardsTried & uiBit))
@@ -267,20 +303,18 @@ KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE CFatVolume* KernalCardVolume(const char** pszPath)
 {
-	const char*	szPath;
 	CFatVolume*	pcVolume;
+	const char*	szRest;
 	uint16		uiCard;
-	uint16		uiLength;
 
-	szPath = *pszPath;
-	if (!KernalParseCardName(&szPath[1], &uiCard, &uiLength) || ((szPath[1 + uiLength] != '\0') && (szPath[1 + uiLength] != '\\')))
+	if (!KernalParseCardPath(*pszPath, &uiCard, &szRest))
 	{
 		return &gcKernalVolume;
 	}
 	pcVolume = KernalMountCard(uiCard, true);
 	if (pcVolume)
 	{
-		*pszPath = (szPath[1 + uiLength] == '\0') ? "\\" : &szPath[1 + uiLength];
+		*pszPath = (szRest[0] == '\0') ? "\\" : szRest;
 	}
 	return pcVolume;
 }
@@ -297,20 +331,8 @@ extern "C" KERNAL_NO_INLINE CFatVolume* KernalCardVolume(const char** pszPath)
 //////////////////////////////////////////////////////////////////////////
 static bool KernalCardListed(uint16 uiCard)
 {
-	CKernalSDCardBoard*	pcBoard;
-	uint16				uiSocket;
-
-	if (gapcKernalCards[uiCard])
-	{
-		return true;
-	}
-	uiSocket = KERNAL_CARD_SOCKET(uiCard);
-	if ((KERNAL_CARD_BOARD(uiCard) == 0) && (uiSocket == gsKernalStatus.uiSDSocket))
-	{
-		return false;		//The system card, the root itself.
-	}
-	pcBoard = KernalCardBoard(KERNAL_CARD_BOARD(uiCard));
-	return pcBoard && (pcBoard->GetReadyCards() & (1 << uiSocket)) && !(guiKernalCardsTried & (1 << uiCard));
+	return gapcKernalCards[uiCard] || (KernalIsCard(uiCard) && !(guiKernalCardsTried & (1 << uiCard)) &&
+		(KernalCardBoard(KERNAL_CARD_BOARD(uiCard))->GetReadyCards() & (1 << KERNAL_CARD_SOCKET(uiCard))));
 }
 
 
@@ -322,19 +344,42 @@ static bool KernalCardListed(uint16 uiCard)
 //////////////////////////////////////////////////////////////////////////
 void KernalMountReadyCards(void)
 {
-	char	szName[KERNAL_CARD_NAME_LENGTH];
-	uint16	uiCard;
-	uint16	uiLength;
 	uint16	i;
 
 	for (i = 0; i < KERNAL_NUM_CARD_VOLUMES; i++)
 	{
-		KernalCardName(i, szName);
-		if (KernalParseCardName(szName, &uiCard, &uiLength))
+		if (KernalIsCard(i))
 		{
 			KernalMountCard(i, false);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The uiIndex'th card (from 0) that is listed (KernalCardListed), or
+// without bListed mounted: its number in *puiCard.  False if there are
+// fewer.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalNthCard(uint16 uiIndex, bool bListed, uint16* puiCard)
+{
+	uint16	i;
+
+	for (i = 0; i < KERNAL_NUM_CARD_VOLUMES; i++)
+	{
+		if (bListed ? KernalCardListed(i) : (gapcKernalCards[i] != NULL))
+		{
+			if (uiIndex == 0)
+			{
+				*puiCard = i;
+				return true;
+			}
+			uiIndex--;
+		}
+	}
+	return false;
 }
 
 
@@ -347,21 +392,14 @@ void KernalMountReadyCards(void)
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalCardDirectoryEntry(uint16 uiIndex, char* szName)
 {
-	uint16	i;
+	uint16	uiCard;
 
-	for (i = 0; i < KERNAL_NUM_CARD_VOLUMES; i++)
+	if (!KernalNthCard(uiIndex, true, &uiCard))
 	{
-		if (KernalCardListed(i))
-		{
-			if (uiIndex == 0)
-			{
-				KernalCardName(i, szName);
-				return KERNAL_RESULT_SUCCESS;
-			}
-			uiIndex--;
-		}
+		return KERNAL_RESULT_END;
 	}
-	return KERNAL_RESULT_END;
+	KernalCardName(uiCard, szName);
+	return KERNAL_RESULT_SUCCESS;
 }
 
 
@@ -388,31 +426,26 @@ bool KernalIsListedCardName(const char* szName)
 //////////////////////////////////////////////////////////////////////////
 static bool KernalCardOfPath(const char* szPath, uint16* puiCard)
 {
-	uint16	uiLength;
+	const char*	szRest;
 
-	return (szPath[0] == '\\') && KernalParseCardName(&szPath[1], puiCard, &uiLength) &&
-		((szPath[1 + uiLength] == '\0') || ((szPath[1 + uiLength] == '\\') && (szPath[2 + uiLength] == '\0')));
+	return KernalParseCardPath(szPath, puiCard, &szRest) && ((szRest[0] == '\0') || (szRest[1] == '\0'));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Unmounts the card szPath names (\SDn or \SDb.n): what its volume has
-// cached is written, and the card let go so it can be taken out; a path
-// naming it mounts it again.  KERNAL_RESULT_IN_USE while a file on it is
-// open, KERNAL_RESULT_NOT_FOUND if it isn't a card's name.  Seldom code.
+// Lets card uiCard's volume go if it is mounted (what it has cached
+// written and its memory freed), and forgets that the card was tried or
+// counted.  KERNAL_RESULT_IN_USE while a file on it is open, and nothing
+// let go; KERNAL_RESULT_BAD_FILE if what was cached couldn't be written.
 //
 //////////////////////////////////////////////////////////////////////////
-extern "C" KERNAL_NO_INLINE uint16 KernalUnmountCall(const char* szPath)
+static uint16 KernalReleaseCard(uint16 uiCard)
 {
 	CFatVolume*	pcVolume;
 	EFatCode	eResult;
-	uint16		uiCard;
+	uint16		uiBit;
 
-	if (!KernalCardOfPath(szPath, &uiCard))
-	{
-		return KERNAL_RESULT_NOT_FOUND;
-	}
 	pcVolume = gapcKernalCards[uiCard];
 	eResult = FAT_SUCCESS;
 	if (pcVolume)
@@ -425,10 +458,38 @@ extern "C" KERNAL_NO_INLINE uint16 KernalUnmountCall(const char* szPath)
 		free(pcVolume);
 		gapcKernalCards[uiCard] = NULL;
 	}
-	guiKernalCardsTried = (uint16)(guiKernalCardsTried & ~(1 << uiCard));
-	guiKernalVolumesCounted = (uint16)(guiKernalVolumesCounted & ~(1 << uiCard));
-	KernalCardBoard(KERNAL_CARD_BOARD(uiCard))->TakeDownCard(KERNAL_CARD_SOCKET(uiCard));
+	uiBit = (uint16)(1 << uiCard);
+	guiKernalCardsTried = (uint16)(guiKernalCardsTried & ~uiBit);
+	guiKernalVolumesCounted = (uint16)(guiKernalVolumesCounted & ~uiBit);
 	return (eResult == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalUnmount: lets the card szPath names (\SDn or \SDb.n) go, so it
+// can be taken out: what its volume has cached is written first, and a
+// path naming it mounts it again.  KERNAL_RESULT_IN_USE while a file on
+// it is open, KERNAL_RESULT_NOT_FOUND if it isn't a card's name,
+// KERNAL_RESULT_BAD_FILE if what was cached couldn't be written (the card
+// is let go all the same).  Seldom code.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalUnmountCall(const char* szPath)
+{
+	uint16	uiCard;
+	uint16	uiResult;
+
+	if (!KernalCardOfPath(szPath, &uiCard))
+	{
+		return KERNAL_RESULT_NOT_FOUND;
+	}
+	uiResult = KernalReleaseCard(uiCard);
+	if (uiResult != KERNAL_RESULT_IN_USE)
+	{
+		KernalCardBoard(KERNAL_CARD_BOARD(uiCard))->TakeDownCard(KERNAL_CARD_SOCKET(uiCard));
+	}
+	return uiResult;
 }
 
 
@@ -446,45 +507,33 @@ uint16 KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
 {
 	SKernalVolumeInfo	sInfo;
 	CFatVolume*			pcVolume;
+	const char*			szRest;
 	uint16				uiVolume;
+	uint16				uiCard;
 	uint16				uiBit;
 	uint32				uiFree;
 
+	uiVolume = KERNAL_SYSTEM_VOLUME;
 	if (szPath[0] != '\0')
 	{
-		pcVolume = KernalPathVolume(&szPath);
-		if (!pcVolume)
+		if (KernalParseCardPath(szPath, &uiCard, &szRest))
 		{
-			return KERNAL_RESULT_NOT_FOUND;
-		}
-		for (uiVolume = 0; (uiVolume < KERNAL_NUM_CARD_VOLUMES) && (gapcKernalCards[uiVolume] != pcVolume); uiVolume++)
-		{
+			if (!KernalMountCard(uiCard, true))
+			{
+				return KERNAL_RESULT_NOT_FOUND;
+			}
+			uiVolume = uiCard;
 		}
 	}
 	else
 	{
 		KernalMountReadyCards();
-		uiVolume = KERNAL_NUM_CARD_VOLUMES;
-		if (uiIndex > 0)
+		if ((uiIndex > 0) && !KernalNthCard((uint16)(uiIndex - 1), false, &uiVolume))
 		{
-			for (uiVolume = 0; uiVolume < KERNAL_NUM_CARD_VOLUMES; uiVolume++)
-			{
-				if (gapcKernalCards[uiVolume])
-				{
-					uiIndex--;
-					if (uiIndex == 0)
-					{
-						break;
-					}
-				}
-			}
-			if (uiVolume == KERNAL_NUM_CARD_VOLUMES)
-			{
-				return KERNAL_RESULT_END;
-			}
+			return KERNAL_RESULT_END;
 		}
-		pcVolume = (uiVolume < KERNAL_NUM_CARD_VOLUMES) ? gapcKernalCards[uiVolume] : &gcKernalVolume;
 	}
+	pcVolume = (uiVolume == KERNAL_SYSTEM_VOLUME) ? &gcKernalVolume : gapcKernalCards[uiVolume];
 
 	uiBit = (uint16)(1 << uiVolume);
 	if (!(guiKernalVolumesCounted & uiBit))
@@ -497,7 +546,7 @@ uint16 KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
 	}
 
 	memset(&sInfo, 0, sizeof(SKernalVolumeInfo));
-	if (uiVolume < KERNAL_NUM_CARD_VOLUMES)
+	if (uiVolume != KERNAL_SYSTEM_VOLUME)
 	{
 		KernalCardName(uiVolume, sInfo.szName);
 	}
@@ -521,42 +570,27 @@ uint16 KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalFormatCall(const char* szPath, uint32 uiLabel)
 {
-	char				szLabel[KERNAL_VOLUME_LABEL_LENGTH * 2];
+	char				szLabel[KERNAL_VOLUME_LABEL_LENGTH];
 	CKernalSDCardBoard*	pcBoard;
-	CFatVolume*			pcVolume;
+	CFileDrive*			pcCard;
 	EFatCode			eResult;
 	uint16				uiCard;
 	uint16				uiSocket;
-	uint16				uiBit;
 
 	if (!KernalCardOfPath(szPath, &uiCard))
 	{
 		return KERNAL_RESULT_NOT_FOUND;
 	}
-	szLabel[0] = '\0';
+	memset(szLabel, 0, sizeof(szLabel));
 	if (uiLabel && !KernalUserString(uiLabel, szLabel, sizeof(szLabel)))
 	{
-		return KERNAL_RESULT_BAD_ADDRESS;
+		//Too long fills the buffer; not in the program's memory stops before its end.
+		return (szLabel[sizeof(szLabel) - 1] != '\0') ? KERNAL_RESULT_BAD_FILE : KERNAL_RESULT_BAD_ADDRESS;
 	}
-	if (strlen(szLabel) >= KERNAL_VOLUME_LABEL_LENGTH)
+	if (KernalReleaseCard(uiCard) == KERNAL_RESULT_IN_USE)		//Not what it had cached: it is about to go.
 	{
-		return KERNAL_RESULT_BAD_FILE;
+		return KERNAL_RESULT_IN_USE;
 	}
-
-	pcVolume = gapcKernalCards[uiCard];
-	if (pcVolume)
-	{
-		if (KernalVolumeHasOpenFiles(pcVolume))
-		{
-			return KERNAL_RESULT_IN_USE;
-		}
-		pcVolume->Unmount();		//What it had cached is written, though it is about to go.
-		free(pcVolume);
-		gapcKernalCards[uiCard] = NULL;
-	}
-	uiBit = (uint16)(1 << uiCard);
-	guiKernalCardsTried = (uint16)(guiKernalCardsTried & ~uiBit);
-	guiKernalVolumesCounted = (uint16)(guiKernalVolumesCounted & ~uiBit);
 
 	pcBoard = KernalCardBoard(KERNAL_CARD_BOARD(uiCard));
 	uiSocket = KERNAL_CARD_SOCKET(uiCard);
@@ -564,14 +598,15 @@ uint16 KernalFormatCall(const char* szPath, uint32 uiLabel)
 	{
 		return KERNAL_RESULT_NOT_FOUND;		//No card in the socket.
 	}
-	eResult = FatFormat(FAT_FS_TYPE_FAT32, szLabel, 0, pcBoard->GetCard(uiSocket));
+	pcCard = pcBoard->GetCard(uiSocket);
+	eResult = FatFormat(FAT_FS_TYPE_FAT32, szLabel, 0, pcCard);
 	if (eResult == FAT_INVALID_FORMAT_PARAMETERS)
 	{
-		eResult = FatFormat(FAT_FS_TYPE_UNSPECIFIED, szLabel, 0, pcBoard->GetCard(uiSocket));		//Under 32.5MB: FAT16.
+		eResult = FatFormat(FAT_FS_TYPE_FAT16, szLabel, 0, pcCard);		//Under 32.5MB.
 	}
 	if (eResult != FAT_SUCCESS)
 	{
-		return KERNAL_RESULT_BAD_FILE;
+		return KERNAL_RESULT_BAD_FILE;		//Too small for FAT16 too, a label FAT can't have, or not written.
 	}
 	return KernalMountCard(uiCard, false) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 }

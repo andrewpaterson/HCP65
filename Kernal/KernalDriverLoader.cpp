@@ -8,6 +8,7 @@
 #include "KernalStartUp.h"
 #include "KernalProcess.h"
 #include "Kernal.h"
+#include "KernalVolumes.h"
 
 
 #define KERNAL_DRIVER_PATH_LENGTH	(sizeof(KERNAL_DRIVER_DIRECTORY) + DEVICE_ROM_DRIVER_LENGTH)
@@ -434,10 +435,8 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	}
 	else
 	{
-		cFile.Init(&gcKernalVolume);
-		if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+		if (KernalOpenOn(&cFile, &gcKernalVolume, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 		{
-			cFile.Close();		//Open's cluster cache back.
 			return KERNAL_LOAD_NOT_FOUND;
 		}
 		cFatAbstractFile.Init(&cFile);
@@ -499,10 +498,8 @@ extern "C" uint16 KernalLoadSeldom(void)
 	CFatAbstractFile	cFatAbstractFile;
 	uint16				uiResult;
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(KERNAL_SELDOM_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, KERNAL_SELDOM_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_LOAD_NOT_FOUND;
 	}
 	cFatAbstractFile.Init(&cFile);

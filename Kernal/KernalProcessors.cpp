@@ -111,10 +111,8 @@ KERNAL_NO_INLINE static uint32 KernalReadBootPart(SKernalBootBlock* psBlock, uin
 	lsize				uiRead;
 	bool				bRead;
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szFile, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, szFile, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return 0;
 	}
 	uiSize = cFile.Size();
@@ -1530,10 +1528,8 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 
 	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
 	strcat(szPath, psBoard->szDriverFile);
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_LOAD_NOT_FOUND;
 	}
 	psBoard->uiFileSize = cFile.Size();

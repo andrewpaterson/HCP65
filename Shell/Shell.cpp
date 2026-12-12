@@ -17,6 +17,10 @@
 #define SHELL_READ_SIZE			256			//What cat moves at a time.
 #define SHELL_OUTPUT_SIZE		256			//The most kept before it is sent to the console.
 #define SHELL_COPY_SIZE			0x8000		//The largest file copy copies.
+#define SHELL_SIZE_WIDTH		10			//ls's sizes.
+#define SHELL_DATE_WIDTH		18			//ls -l's dates, "2026-12-11 14:35" and two spaces.
+#define SHELL_VOLUME_WIDTH		8			//df's card names, "/SD1.1" and spaces.
+#define SHELL_SPACE_WIDTH		11			//df's sizes in KB (a 2TB card is 2,147,483,648KB).
 #define SHELL_PROGRAM_DIRECTORY	"\\OS\\"
 #define SHELL_VERSION			"HCP65 shell 1"
 #define SHELL_ZONE_PATH			"\\OS\\CLOCK.TXT"	//The zone's minutes ahead of UTC, as text.
@@ -441,11 +445,16 @@ static void ShellWriteTwo(uint16 uiValue)
 //////////////////////////////////////////////////////////////////////////
 //
 // An entry's FAT date and time (SKernalDirectoryEntry's) as
-// "2026-12-11 14:35  ".
+// "2026-12-11 14:35  ", or spaces if it has none.
 //
 //////////////////////////////////////////////////////////////////////////
 static void ShellWriteFileDate(uint16 uiDate, uint16 uiTime)
 {
+	if (uiDate == 0)
+	{
+		ShellWritePadded("", SHELL_DATE_WIDTH);
+		return;
+	}
 	ShellWriteNumber(KERNAL_FILE_YEAR(uiDate), 4);
 	ShellWriteChar('-');
 	ShellWriteTwo(KERNAL_FILE_MONTH(uiDate));
@@ -494,23 +503,19 @@ static bool ShellLs(uint16 uiWords, char** aszWords)
 		{
 			ShellWriteFileDate(sEntry.uiModifyDate, sEntry.uiModifyTime);
 		}
-		else if (bLong && (sEntry.uiCreateDate != 0))
+		else if (bLong)
 		{
 			ShellWriteFileDate(sEntry.uiCreateDate, sEntry.uiCreateTime);
 		}
-		else if (bLong)
-		{
-			ShellWrite("                  ");
-		}
 		if (sEntry.uiAttributes & KERNAL_FILE_DIRECTORY)
 		{
-			ShellWrite("            ");
+			ShellWritePadded("", SHELL_SIZE_WIDTH + 2);
 			ShellWrite(sEntry.szName);
 			ShellWriteChar('/');
 		}
 		else
 		{
-			ShellWriteNumber(sEntry.uiSize, 10);
+			ShellWriteNumber(sEntry.uiSize, SHELL_SIZE_WIDTH);
 			ShellWrite("  ");
 			ShellWrite(sEntry.szName);
 		}
@@ -696,6 +701,37 @@ static bool ShellMkdir(uint16 uiWords, char** aszWords)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a call on the card szPath (umount's, mkfs's) came to: szDone after
+// the card's name, or why szCommand failed (szFailed after its name if it
+// couldn't be written).
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteCardResult(const char* szCommand, const char* szPath, uint16 uiResult, const char* szFailed, const char* szDone)
+{
+	if (uiResult == KERNAL_RESULT_SUCCESS)
+	{
+		ShellWritePath(szPath);
+		ShellWrite(szDone);
+		return;
+	}
+	ShellWrite(szCommand);
+	if (uiResult == KERNAL_RESULT_IN_USE)
+	{
+		ShellWrite(": a file on ");
+		ShellWritePath(szPath);
+		ShellWrite(" is open.\n");
+	}
+	else
+	{
+		ShellWrite(": ");
+		ShellWritePath(szPath);
+		ShellWrite((uiResult == KERNAL_RESULT_NOT_FOUND) ? " isn't a card.\n" : szFailed);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // umount card: lets the card (/sdn, or /sdb.n on a later SD Card Board)
 // go, so it can be taken out.
 //
@@ -703,35 +739,10 @@ static bool ShellMkdir(uint16 uiWords, char** aszWords)
 static bool ShellUmount(uint16 uiWords, char** aszWords)
 {
 	char	szPath[SHELL_PATH_LENGTH];
-	uint16	uiResult;
 
-	if (!ShellNeeds(uiWords, 1, "umount <card>") || !ShellPathOf(aszWords[1], szPath))
+	if (ShellNeeds(uiWords, 1, "umount <card>") && ShellPathOf(aszWords[1], szPath))
 	{
-		return true;
-	}
-	uiResult = KernalUnmount(szPath);
-	if (uiResult == KERNAL_RESULT_IN_USE)
-	{
-		ShellWrite("umount: a file on ");
-		ShellWritePath(szPath);
-		ShellWrite(" is open.\n");
-	}
-	else if (uiResult == KERNAL_RESULT_NOT_FOUND)
-	{
-		ShellWrite("umount: ");
-		ShellWritePath(szPath);
-		ShellWrite(" isn't a card.\n");
-	}
-	else if (uiResult != KERNAL_RESULT_SUCCESS)
-	{
-		ShellWrite("umount: ");
-		ShellWritePath(szPath);
-		ShellWrite(" couldn't be written.\n");
-	}
-	else
-	{
-		ShellWritePath(szPath);
-		ShellWrite(" can be taken out.\n");
+		ShellWriteCardResult("umount", szPath, KernalUnmount(szPath), " couldn't be written.\n", " can be taken out.\n");
 	}
 	return true;
 }
@@ -740,71 +751,36 @@ static bool ShellUmount(uint16 uiWords, char** aszWords)
 //////////////////////////////////////////////////////////////////////////
 //
 // mkfs card [label]: formats the card (/sdn, or /sdb.n), so everything on
-// it is gone; the label in capitals, as FAT keeps them.
+// it is gone; FAT keeps the label in capitals.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellMkfs(uint16 uiWords, char** aszWords)
 {
 	char	szPath[SHELL_PATH_LENGTH];
-	char	szLabel[KERNAL_VOLUME_LABEL_LENGTH];
-	uint16	uiResult;
-	uint16	i;
 
 	if (!ShellNeeds(uiWords, 1, "mkfs <card> [label]") || !ShellPathOf(aszWords[1], szPath))
 	{
 		return true;
 	}
-	szLabel[0] = '\0';
-	if (uiWords > 2)
+	if ((uiWords > 2) && (strlen(aszWords[2]) >= KERNAL_VOLUME_LABEL_LENGTH))
 	{
-		if (strlen(aszWords[2]) >= KERNAL_VOLUME_LABEL_LENGTH)
-		{
-			ShellWrite("mkfs: a label is 11 characters at most.\n");
-			return true;
-		}
-		for (i = 0; aszWords[2][i]; i++)
-		{
-			szLabel[i] = (char)(((aszWords[2][i] >= 'a') && (aszWords[2][i] <= 'z')) ? aszWords[2][i] - 'a' + 'A' : aszWords[2][i]);
-		}
-		szLabel[i] = '\0';
+		ShellWrite("mkfs: a label is 11 characters at most.\n");
+		return true;
 	}
-	uiResult = KernalFormat(szPath, szLabel);
-	if (uiResult == KERNAL_RESULT_IN_USE)
-	{
-		ShellWrite("mkfs: a file on ");
-		ShellWritePath(szPath);
-		ShellWrite(" is open.\n");
-	}
-	else if (uiResult == KERNAL_RESULT_NOT_FOUND)
-	{
-		ShellWrite("mkfs: there is no card ");
-		ShellWritePath(szPath);
-		ShellWrite(".\n");
-	}
-	else if (uiResult != KERNAL_RESULT_SUCCESS)
-	{
-		ShellWrite("mkfs: ");
-		ShellWritePath(szPath);
-		ShellWrite(" couldn't be formatted.\n");
-	}
-	else
-	{
-		ShellWritePath(szPath);
-		ShellWrite(" is formatted.\n");
-	}
+	ShellWriteCardResult("mkfs", szPath, KernalFormat(szPath, (uiWords > 2) ? aszWords[2] : NULL), " couldn't be formatted.\n", " is formatted.\n");
 	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiClusters clusters of uiClusterSize bytes, in KB, right aligned in 11
-// characters.  Without overflowing: a 2TB card is 2,147,483,648KB.
+// uiClusters clusters of uiClusterSize bytes, in KB, right aligned in a
+// df column.  Without overflowing: a cluster is half a KB or whole KBs.
 //
 //////////////////////////////////////////////////////////////////////////
 static void ShellWriteClustersKB(uint32 uiClusters, uint32 uiClusterSize)
 {
-	ShellWriteNumber((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize >> 10) : uiClusters >> 1, 11);
+	ShellWriteNumber((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize >> 10) : uiClusters >> 1, SHELL_SPACE_WIDTH);
 }
 
 
@@ -815,14 +791,8 @@ static void ShellWriteClustersKB(uint32 uiClusters, uint32 uiClusterSize)
 //////////////////////////////////////////////////////////////////////////
 static void ShellWriteVolume(SKernalVolumeInfo* psInfo)
 {
-	uint16	uiLength;
-
 	ShellWriteChar('/');
-	ShellWrite(psInfo->szName);
-	for (uiLength = (uint16)strlen(psInfo->szName) + 1; uiLength < 8; uiLength++)
-	{
-		ShellWriteChar(' ');
-	}
+	ShellWritePadded(psInfo->szName, SHELL_VOLUME_WIDTH - 1);
 	ShellWriteClustersKB(psInfo->uiClusters, psInfo->uiClusterSize);
 	ShellWriteClustersKB(psInfo->uiClusters - psInfo->uiFreeClusters, psInfo->uiClusterSize);
 	ShellWriteClustersKB(psInfo->uiFreeClusters, psInfo->uiClusterSize);
@@ -853,6 +823,13 @@ static bool ShellDf(uint16 uiWords, char** aszWords)
 	if (uiWords > 1)
 	{
 		uiResult = KernalVolumeInfo(szPath, 0, &sInfo);
+		if (uiResult == KERNAL_RESULT_NOT_FOUND)
+		{
+			ShellWrite("df: ");
+			ShellWritePath(szPath);
+			ShellWrite(" isn't on a card.\n");
+			return true;
+		}
 		if (uiResult == KERNAL_RESULT_SUCCESS)
 		{
 			ShellWriteVolume(&sInfo);
@@ -864,18 +841,8 @@ static bool ShellDf(uint16 uiWords, char** aszWords)
 		{
 			ShellWriteVolume(&sInfo);
 		}
-		if (uiResult == KERNAL_RESULT_END)
-		{
-			uiResult = KERNAL_RESULT_SUCCESS;
-		}
 	}
-	if (uiResult == KERNAL_RESULT_NOT_FOUND)
-	{
-		ShellWrite("df: ");
-		ShellWritePath(szPath);
-		ShellWrite(" isn't on a card.\n");
-	}
-	else if (uiResult != KERNAL_RESULT_SUCCESS)
+	if ((uiResult != KERNAL_RESULT_SUCCESS) && (uiResult != KERNAL_RESULT_END))
 	{
 		ShellWrite("df: a card's FAT couldn't be read.\n");
 	}
@@ -1515,8 +1482,8 @@ static const SShellCommand	gasShellCommands[] =
 	{ "cp",			ShellCp,		"cp <from> <to>: copy a file" },
 	{ "rm",			ShellRm,		"rm <file>: delete a file" },
 	{ "mkdir",		ShellMkdir,		"mkdir <directory>: make a directory" },
-	{ "umount",		ShellUmount,	"umount <card>: let a card (/sd0 to /sd3) go, to take it out" },
-	{ "mkfs",		ShellMkfs,		"mkfs <card> [label]: format a card (/sd0 to /sd3), losing what is on it" },
+	{ "umount",		ShellUmount,	"umount <card>: let a card (/sdn, or /sdb.n on board b) go, to take it out" },
+	{ "mkfs",		ShellMkfs,		"mkfs <card> [label]: format a card (/sdn or /sdb.n), losing what is on it" },
 	{ "df",			ShellDf,		"df [path]: each card's size and free space, or that of the card path is on" },
 	{ "lsdev",		ShellLsdev,		"The boards in the device sockets" },
 	{ "lsmod",		ShellLsmod,		"The drivers loaded" },

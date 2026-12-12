@@ -108,19 +108,11 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 uiLength)
 {
 	CFatFile	cFile;
-	CFatVolume*	pcVolume;
 	uint32		uiChunk;
 	uint16		uiResult;
 
-	pcVolume = KernalPathVolume(&szPath);
-	if (!pcVolume)
+	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE) != FAT_SUCCESS)
 	{
-		return KERNAL_RESULT_NOT_FOUND;
-	}
-	cFile.Init(pcVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE) != FAT_SUCCESS)
-	{
-		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_RESULT_NOT_FOUND;
 	}
 	uiResult = KERNAL_RESULT_SUCCESS;
@@ -164,10 +156,8 @@ KERNAL_NO_INLINE static uint16 KernalReadFileToTables(const char* szPath, uint32
 	lsize		uiRead;
 	uint16		uiResult;
 
-	cFile.Init(&gcKernalVolume);
-	if (cFile.Open(szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	if (KernalOpenOn(&cFile, &gcKernalVolume, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
 	{
-		cFile.Close();		//Open's cluster cache back.
 		return KERNAL_RESULT_NOT_FOUND;
 	}
 	uiResult = KERNAL_RESULT_SUCCESS;

@@ -418,21 +418,11 @@ static uint16 KernalTouchFile(void)
 {
 	CFatFile	cFile;
 	EFatCode	eResult;
-	CFatVolume*	pcVolume;
-	const char*	szPath;
 
-	szPath = gszKernalFilePath;
-	pcVolume = KernalPathVolume(&szPath);
-	if (!pcVolume)
-	{
-		return KERNAL_RESULT_NOT_FOUND;
-	}
-	cFile.Init(pcVolume);
-	eResult = cFile.Open(szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
+	eResult = KernalOpenPath(&cFile, gszKernalFilePath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
 	if (eResult != FAT_SUCCESS)
 	{
-		cFile.Close();
-		return KERNAL_RESULT_BAD_FILE;
+		return (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE;
 	}
 	return (cFile.Close() == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 }
