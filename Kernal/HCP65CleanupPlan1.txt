@@ -1,7 +1,8 @@
-Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V, W and K not started; Part S (the
+Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b (R19 found and built); the bugs of Parts V, W and K built (W1 to W5,
+V3, V6, V7, K3, K11, K15), their rest not started; Part S (the
 cards) built; Part T (the clock) built but T6, T8 and T11 to T14; Parts L and O not started (the RTC session
 stopped there, 2026-12-12: "Continuing Parts T, L and O" says how to go on)
-Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then DRGViewPlan's steps, then the rest of
+Next: DRGViewPlan's steps, then the rest of
 Parts V, W and K (the order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of
 Parts L and O, then SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 
