@@ -240,6 +240,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
 #define TEST_HCP65_CLOCK_MACHINE	TEST_HCP65_MACHINES _FS_ "Clock.xml"
 #define TEST_HCP65_CLOCK_FLAT_MACHINE	TEST_HCP65_MACHINES _FS_ "ClockFlat.xml"
+#define TEST_HCP65_CLOCK_NONE_MACHINE	TEST_HCP65_MACHINES _FS_ "ClockNone.xml"
 #define TEST_HCP65_CLOCK_DATED_IMAGE	TestKernalOutput("ClockDated.img")	//The Clock group's card, saved to read its dates.
 #define TEST_HCP65_CLOCK_DATE			((2026 - 1980) << 9 | 12 << 5 | 11)		//FAT's 2026-12-11,
 #define TEST_HCP65_CLOCK_HOUR_MINUTE	(14 << 6 | 35)							//and 14:35 (its time without the seconds).

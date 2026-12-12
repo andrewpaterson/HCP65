@@ -2240,6 +2240,26 @@ static void TestKernalStopShellOn(STestShell* psShell)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// date -zone szZone, which the shell takes if bTaken (else it says what a
+// zone is), then date -zone, which must show szShown.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalClockZone(STestShell* psShell, const char* szZone, bool bTaken, const char* szShown, CChars* pszOutput)
+{
+	CChars	szCommand;
+
+	szCommand.Init("date -zone ");
+	szCommand.Append(szZone);
+	AssertTrue(TestShellCommand(psShell, szCommand.Text(), pszOutput));
+	szCommand.Kill();
+	AssertBool(!bTaken, TestShellHas(pszOutput, "date: the zone is the minutes ahead of UTC, -720 to +840."));
+	AssertTrue(TestShellCommand(psShell, "date -zone", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, szShown));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The shell's card, saved to Output, has szName with its date (create, or
 // with bModified modify) uiDate and its time's hour and minute uiHourMinute
 // (FAT's: the hour above six bits of minutes), as the kernal dated it.
@@ -2273,7 +2293,10 @@ static void TestKernalClockDated(STestShell* psShell, const char* szName, bool b
 // by it, in local time (Kernal/SeldomCodePlan.txt F1).  ClockFlat.xml's
 // battery is flat: the clock isn't set until date sets it, and what is
 // written before is dated 1980-01-01 00:00, FAT's first date, whatever
-// the zone (+120 there).
+// the zone (+120 there).  ClockNone.xml has no clock: date says the clock
+// isn't set and can't be, and its CLOCK.TXT isn't a number, so the zone is
+// 0.  A program's time() agrees with the shell's date (print.exe 16), and
+// the zone can be any minute from -720 to +840.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalClock(STestKernal* psKernal)
@@ -2321,6 +2344,11 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue((iTime >= 1796992502LL) && (iTime < 1796992502LL + 10));
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 
+	//A program's own time() and localtime agree with the shell's (HCP65CleanupPlan1 T14): print.exe 16 ends with 16.
+	AssertTrue(TestShellCommand(&sShell, "/print.exe 16 2026-12-11 14:35", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n2026-12-11 14:35\n") || TestShellHas(&szOutput, "\n2026-12-11 14:36\n"));
+	AssertTrue(TestShellHas(&szOutput, "Exit code 16"));
+
 	//A file copied and a directory made are dated 2026-12-11 14:35, local.
 	AssertTrue(TestShellCommand(&sShell, "cp /os/clock.txt /dated.txt", &szOutput));
 	AssertFalse(TestShellHas(&szOutput, "cp:"));
@@ -2351,6 +2379,15 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(TestShellHas(&szOutput, "\nTuesday 29 February 2028 12:00:0"));
 	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nUTC+02:00\n"));
+
+	//Zones not whole hours, the limits, and what isn't a zone (HCP65CleanupPlan1 T13).
+	TestKernalClockZone(&sShell, "+345", true, "\nUTC+05:45\n", &szOutput);
+	TestKernalClockZone(&sShell, "-330", true, "\nUTC-05:30\n", &szOutput);
+	TestKernalClockZone(&sShell, "-720", true, "\nUTC-12:00\n", &szOutput);
+	TestKernalClockZone(&sShell, "+840", true, "\nUTC+14:00\n", &szOutput);
+	TestKernalClockZone(&sShell, "-721", false, "\nUTC+14:00\n", &szOutput);
+	TestKernalClockZone(&sShell, "+841", false, "\nUTC+14:00\n", &szOutput);
+	TestKernalClockZone(&sShell, "abc", false, "\nUTC+14:00\n", &szOutput);
 	TestKernalStopShellOn(&sShell);
 
 	//A flat battery: the kernal finds the clock but it isn't set until date sets it.
@@ -2376,6 +2413,24 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
+	TestKernalStopShellOn(&sShell);
+
+	//No clock (HCP65CleanupPlan1 T11), and a CLOCK.TXT that isn't a number (T13): the shell's zone is 0.
+	if (!TestKernalPutSystemFiles() ||
+		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\OS\\CLOCK.TXT", (uint8*)"abc\n", 4) ||
+		!TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_NONE_MACHINE, &szOutput))
+	{
+		szOutput.Kill();
+		return;
+	}
+	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+	AssertInt(TEST_KERNAL_CLOCK_NONE, sStatus.uiClock);
+	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nUTC+00:00\n"));
+	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nThe clock is not set.\n"));
+	AssertTrue(TestShellCommand(&sShell, "date 2026-12-11 14:35:02", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\ndate: the machine has no clock.\n"));
 	TestKernalStopShellOn(&sShell);
 	szOutput.Kill();
 }

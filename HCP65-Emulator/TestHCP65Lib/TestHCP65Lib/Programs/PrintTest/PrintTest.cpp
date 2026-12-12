@@ -18,6 +18,9 @@
 //and time() gave MPU0's clock's time (Kernal/ClockPlan.txt: the emulated clock starts at 2026-01-01).
 //With argument 15 it prints its argc, then each of its argv in brackets, on a line, and ends with 15
 //(DRGView/DRGViewPlan.txt G2: the command line the kernal gave it, split by Libc65 before main).
+//With argument 16 and a local date and time after it (YYYY-MM-DD hh:mm, as the shell's date set it), it prints its
+//own, from time() and localtime, and ends with 16 if they agree (its time in that minute or the next), else 70
+//(Kernal/HCP65CleanupPlan1.txt T14).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -616,6 +619,30 @@ static int PrintArguments(int argc, char** argv)
 }
 
 
+//Argument 16: whether time(), in local time, is the minute argv[2] and argv[3] give, or the next.
+static int PrintTimeAgrees(int argc, char** argv)
+{
+	struct tm	sGiven;
+	struct tm*	psNow;
+	time_t		tNow;
+	time_t		tGiven;
+
+	tNow = time(NULL);
+	psNow = localtime(&tNow);
+	printf("%04d-%02d-%02d %02d:%02d\n", psNow->tm_year + 1900, psNow->tm_mon + 1, psNow->tm_mday, psNow->tm_hour, psNow->tm_min);
+	memset(&sGiven, 0, sizeof(struct tm));
+	if ((argc != 4) || (sscanf(argv[2], "%d-%d-%d", &sGiven.tm_year, &sGiven.tm_mon, &sGiven.tm_mday) != 3) ||
+		(sscanf(argv[3], "%d:%d", &sGiven.tm_hour, &sGiven.tm_min) != 2))
+	{
+		return 70;
+	}
+	sGiven.tm_year -= 1900;
+	sGiven.tm_mon--;
+	tGiven = mktime(&sGiven);
+	return ((tNow >= tGiven) && (tNow < tGiven + 120)) ? 16 : 70;
+}
+
+
 int main(int argc, char** argv)
 {
 	int		i;
@@ -624,6 +651,10 @@ int main(int argc, char** argv)
 	if (guiArgument == 15)
 	{
 		return PrintArguments(argc, argv);
+	}
+	if (guiArgument == 16)
+	{
+		return PrintTimeAgrees(argc, argv);
 	}
 	if (guiArgument == 1)
 	{

@@ -362,6 +362,10 @@ Tests
       number (the shell starts with zone 0).  In TestHCP65KernalClock.
   T14 A program's own time() on MPU0 against the shell's date (ClockPlan.txt G1's not done; print.exe checks it on
       MPU1 and MPU2 in the Full group): print.exe in TestHCP65KernalClock, exiting 70 unless they agree.
+  Built 2026-12-13, T11, T13 and T14: Machines/ClockNone.xml (the Any Mainboard, no clock: status NONE, "The clock
+  is not set." and "date: the machine has no clock.", and a CLOCK.TXT of "abc" gives zone 0); the zones +345,
+  -330, -720 and +840 taken, -721, +841 and abc refused (TestKernalClockZone); print.exe 16 prints its own local
+  time and ends with 16 if it is the minute the shell set or the next, else 70.  Clock 414 asserts, none failed.
 
 
 Part L: the linker's seldom code, the tools and the compiler
