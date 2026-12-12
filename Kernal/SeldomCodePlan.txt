@@ -2,7 +2,9 @@ Status: in progress 2026-12-12 — Parts A to F built (the linker's seldom code;
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
-Next: QF4 and QF5 (mkfs), QF2 and QD2 (answered, not built); QF1's plan; Part G's leftovers
+Next: in HCP65CleanupPlan1.txt's second order: its Parts T, L and O (this plan's code, cleaned up) with G1's
+interrupts.md, then QD2, QF5 and QF4, FastSDWritesPlan.txt (QF1) and QF2, each on the user's go ("Continuing"
+below says how)
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -315,9 +317,37 @@ G1 linking.md: seldom code.  kernal.md: a "Seldom code" section (the rule, what 
    trusted handlers.  boot.md: OS3.SYS.  memory.md: the module's banks.  kernel-calls.md: paths with cards, the new
    calls.  The shell's page: ls -l, df, the card commands.  HCP65/CLAUDE.md: any new test group.
 
-Order: A, B, C (the first move, measured, and C3, the compiler's noinline), F1 and F2 (closing ClockPlan.txt), D, E, F3 and F4; tests and pages with
-each part.
+Order: A, B, C (the first move, measured, and C3, the compiler's noinline), F1 and F2 (closing ClockPlan.txt), D,
+E, F3 and F4; tests and pages with each part.
 
+
+Continuing
+----------
+
+Written by the RTC session as it stopped, 2026-12-12, for whichever session goes on.  The clean-up of this plan's
+code is HCP65CleanupPlan1.txt's Parts S (built), T, L and O; its "Continuing Parts T, L and O" has the recipes for
+building and testing from a private copy.  The user answered the questions below but hasn't said to build them:
+ask before each.
+- QF5, mkfs asks first: in Shell/Shell.cpp's ShellMkfs, before KernalFormat, KernalVolumeInfo on the card's path
+  (a card that won't mount is formatted without asking); write its label and used space and ask "Format it? (y/n)"
+  with ShellReadLine; -y (aszWords[1], the card then aszWords[2]) skips it.  The Cards kernal tests and CARDS.EXE
+  (HCP65-Emulator/TestHCP65Lib/TestHCP65Lib) call mkfs through TestShellCommand: give them -y, and test the
+  question, a "n" and -y.  console.md's mkfs row.
+- QF4, a partition table: BaseLib's FatFormat writes an MBR in sector 0 with one partition (FAT32 LBA, type 0x0C;
+  FAT16 0x0E) starting where the SD standard's formatter puts it (aligned to the card's erase size, 4MB on most
+  cards: check the SD Part 2 File System Specification before choosing), and the volume in it.  CFatVolume's mount
+  already reads MBRs (FindBiosParameterBlock).  Tests: TestBaseLib's TestFatFormat (the MBR's bytes, a mount after),
+  TestBaseLib65 on the W65C816, and the Cards group's formats; df's sizes lose the gap.
+- QD2: TestBaseLib65's TestFatImageFileRemount fails on the W65C816 only (CommonLibraries'
+  Tests/TestBaseLib/TestBaseLib/TestFatImageFile.cpp, the assert near line 207: FAT error 44).  Try CommonLibraries'
+  CLAUDE.md's mechanical catchers for W65C816 size bugs first (the BASELIB_SIZE16 host build, the W65C816 warnings
+  the suite prints), then bisect on the simulator.  The fix is BaseLib's or the compiler's, each its own commit.
+- QF2: why CppCompilerLib puts a static const array of structs (FatFormat.cpp's two cluster size tables) in data
+  and not rodata; the fix in the front end or the 65 back end, with a TestCppCompiler65Lib test and its page's
+  <!-- tests --> name; then OS.SYS's free bytes (Kernal's Release map) should grow by 84.
+- QF1: Kernal/FastSDWritesPlan.txt, planned 2026-12-12; its questions Q1 to Q3 wait for the user.
+- G1's last page: interrupts.md (Kernal/Docs/hcp65/design) has no rule for seldom code beside the trusted handlers
+  (an interrupt handler never calls seldom code: the forbidden roots, Part A5).
 
 Claude's choices, not ruled on
 ------------------------------
@@ -330,7 +360,8 @@ Claude's choices, not ruled on
 - A root listing lists the cards that came up (mounting them until QE1), not an empty socket's; unmounting lets the
   card go; the shell's command is umount (E3, E4).
 - A volume's free clusters counted from its FAT once after it is mounted, not taken from FAT32's info sector (F3).
-- Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).  Names and the count ruled on 2026-12-12 (QE3, QF6).
+- Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).  Names
+  and the count ruled on 2026-12-12 (QE3, QF6).
 
 Questions found while building
 ------------------------------
@@ -371,7 +402,8 @@ QF1 (Part F4, 2026-12-12) Formatting is slow: every sector is written one at a t
     CMD25 for runs of sectors (kernal.md's Not done), as a plan of its own.  (b) Also have FatFormat skip FAT sectors
     that already read as zeros (reads are DMA, fast): formatting a card that is mostly empty becomes quick, a full one
     doesn't.  (c) Leave it, documented.
-    Answered (a), 2026-12-12: a plan of its own for faster SD writes; not started.
+    Answered (a), 2026-12-12: a plan of its own for faster SD writes, Kernal/FastSDWritesPlan.txt (planned, not
+    built).
 QF2 (Part F4, 2026-12-12) The compiler puts FatFormat's two static const tables of cluster sizes in data, not rodata,
     so they stay in early code (84 bytes of OS.SYS).  Recommended: (a) find why in the compiler (CppCompilerLib) and
     put const aggregates in rodata, as its own change.  (b) Leave it.

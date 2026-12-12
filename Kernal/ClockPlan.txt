@@ -159,8 +159,9 @@ G3 TestHCP65Lib's emulator tests: CHCP65ClockDevice's registers directly (UTI ho
    clear, BCD, flags), no kernal.
    Built 2026-12-11.  G1: TestHCP65KernalClock (Machines/Clock.xml, starting 2026-06-30 23:59:50, and ClockFlat.xml
    with the battery flat): the zone read from the card, date across midnight in two zones, date -zone kept on the
-   card, date setting the chip to UTC, the errors, and a flat battery's "not set" then set.  Not done: file dates
-   (QA) and a user program's own time() beside the shell's (the shell is one).  Leap days and the century are
+   card, date setting the chip to UTC, the errors, and a flat battery's "not set" then set.  File dates (QA) were
+   built and tested as SeldomCodePlan.txt's F1 and F2.  Not done: a program's own time() on MPU0 beside the shell's
+   date (G2 checks it on MPU1 and MPU2): HCP65CleanupPlan1.txt's T14.  Leap days and the century are
    TestLibc65's (gmtime, 1 to 9999) and TestHCP65Clock's (the chip).  G2: print.exe 8 on MPU1 and MPU2 in the Full
    test exits 70 unless time() gives MPU0's clock's time.  G3 was built with Part F (TestHCP65Clock).
    TestHCP65KernalFull's FullDebug group now writes FullCard.img itself: run in a part without the Full group it
@@ -192,7 +193,8 @@ Q2 The year 2038.  time_t is 32 bit signed, so the clock's dates end on 2038-01-
    (b) Make it unsigned 32 bit: good to 2106, no bigger, but a negative difference becomes a huge one.
    (c) Leave it, and note it.
 Q3 Setting the time: the Shell's date command (Part E) only, or also from a program over the UART from the PC.
-   Recommended: date only for now.  The user, 2026-12-11: date only; setting it from the PC is for later.
+   Recommended: date only for now.  The user, 2026-12-11: date only; setting it from the PC is for later.  Dropped
+   2026-12-12 (the user): date is enough; the clock isn't set from the PC.
 Q4 The emulator's clock when a mainboard description doesn't say: the host's clock (recommended for the app), a
    fixed time (recommended for the tests, as F2), or "not set".  And whether the Lib65 suites' simulator gets a
    clock for time(): recommended not (nothing there needs one).  The user, 2026-12-11: (a), the host's clock in the
@@ -233,9 +235,6 @@ QA The kernal's own file dates.  The files the kernal writes (a program's, the s
 QB ls -l (E3): needs the dates in KernalDirectoryEntry's SKernalDirectoryEntry (more kernal code), and shows 1980 for every file the HCP65
    wrote until QA is (b).  Recommended: wait for QA.
    Answered with QA: SeldomCodePlan.txt's F2.
-------------------------------
-
-(None for the user yet.)
 
 Notes from building:
 - 2026-12-11: one run of the whole TestHCP65Lib (8 jobs) had TestHCP65KernalPart3 die after group 11 (Full)

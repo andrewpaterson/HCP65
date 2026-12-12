@@ -1,10 +1,10 @@
 Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V, W and K not started; Part S (the
-cards) built, being tested; Part T (the clock) in part built (T1 to T5, T7, T9, T10 and K8), not committed;
-Parts L and O not started
+cards) built; Part T (the clock) built but T6, T8 and T11 to T14; Parts L and O not started (the RTC session
+stopped there, 2026-12-12: "Continuing Parts T, L and O" says how to go on)
 Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then DRGViewPlan's steps, then the rest of
-Parts V, W and K (the order below); Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it,
-then L1 to L3, then Parts L and O
-Waiting on the user: nothing; K5 and K10 wait for the RTC session's commit of HCP65User.h (Part T's)
+Parts V, W and K (the order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of
+Parts L and O, then SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
+Waiting on the user: a go for each step of the second order from 2 on
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -26,8 +26,8 @@ user's go.  The plan was DRGView's; it moved here, beside the kernal's plans, wh
 
 Rules: each step is committed by path with its tests; a bug's fix comes with a test that fails without it.  The
 object system (StandardLib) and other sessions' code are not changed (but where a part's own fix needs it, as S3
-and S12); what is found there is listed in Part X.  The
-files another session has uncommitted edits in wait for its commit (git status first).  Where a value has to stay
+and S12); what is found there is listed in Part X.  The files another session has uncommitted edits in wait for its
+commit (git status first).  Where a value has to stay
 copied (the kernal and a driver can't share a header with the emulator), a static_assert checks the copies agree.
 
 The order of Parts V, W and K against DRGViewPlan.txt's steps (the user, 2026-12-12: "Note that order"), as they touch
@@ -38,6 +38,24 @@ the same code (DRGView, the kernal tests, WinHCP65Lib):
      G4's start-up messages and D-5's measurements.
   3  The rest of Parts V, W and K: the repetition, the dead code and the comments, then the tests (and R18b), once
      G1 has stopped changing WinHCP65Lib.
+
+The order of Parts T, L and O against SeldomCodePlan.txt's answered questions and FastSDWritesPlan.txt (the user,
+2026-12-12), as they touch the same code (BaseLib's FAT, FatFormat, the shell's mkfs, the seldom code's loader).  It
+runs beside the order above, which touches other code; where both reach TestHCP65Kernal.cpp or HCP65User.h, git
+status first.  The plans' own steps are each built on the user's go.
+  1  The rest of this plan's Parts T, L and O: L1 to L3 (the linker's bugs) first, then Part T's rest (T6, T8, T11 to
+     T14), then the rest of L, then O, with SeldomCodePlan.txt's G1 (interrupts.md's rule for seldom code) beside O.
+     The user asked for the clean-up "before we begin".
+  2  SeldomCodePlan.txt's QD2: TestFatImageFileRemount, failing on the W65C816.  Steps 4 and 5 change BaseLib's FAT
+     code, so its tests pass whole first, and a failure after is new.
+  3  SeldomCodePlan.txt's QF5: mkfs asks before formatting, unless -y.  The shell only; it keeps a card's contents
+     from being lost by accident, and the Cards tests' mkfs calls take -y before step 5 times them.
+  4  SeldomCodePlan.txt's QF4: an MBR with one FAT partition.  It changes FatFormat's layout.
+  5  FastSDWritesPlan.txt, once the user has answered its Q1 to Q3: its C3 changes how FatFormat writes runs, so it
+     builds on step 4's FatFormat, and its Part A measures the final layout.  Its Q1 (the sector writes into OS3.SYS)
+     leans on the loader step 1's Part O tidies.
+  6  SeldomCodePlan.txt's QF2: const tables in rodata, a compiler change touching nothing above (84 bytes of
+     OS.SYS).  Last, or by another session at any time.
 
 
 Part R: Raster65Lib
@@ -170,7 +188,9 @@ K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined 
 Part S: the cards (df, mkfs and umount)
 ---------------------------------------
 
-Built 2026-12-12, not committed (the Cards kernal tests 309, none failed; TestBaseLib 328,061, none failed).
+Built 2026-12-12 (CommonLibraries "BaseLib FAT after a review", HCP65 "Kernal and shell cards after a review";
+TestHCP65Lib 10,171 run, none failed; TestBaseLib 328,061, none failed; TestBaseLib65's FAT tests on the W65C816
+1,039 of 1,040, the one failing TestFatImageFileRemount, SeldomCodePlan.txt's QD2, as before).
 Bugs
   S1  mkfs's label: 12 to 23 characters gave BAD_FILE and 24 or more BAD_ADDRESS.  Now BAD_FILE for any too long, and
       BAD_ADDRESS only for a label outside the program.  The FAT16 fallback asks for FAT16, not "any".
@@ -210,7 +230,7 @@ Part T: the clock and file dates
 
 Bugs
   T1  localtime in the kernal added the zone to the time with no clock: 1980-01-01 02:00 in South Africa.  Built: the
-      time with no clock is the same in every zone.  Left: a test (CLOCK.TXT +120 on a flat battery).
+      time with no clock is the same in every zone; the Clock kernal test's flat battery has a zone of +120.
   T2  The emulator's <Clock Start> took the 29th of February in every year.  Built, with tests: 2026-02-29 and
       2100-02-29 refused, 2028-02-29 taken, a trailing Z and a date with no time refused.
 Repetition
@@ -221,9 +241,13 @@ Repetition
   T5  The shell's date: one function for each of its three jobs (ShellDate, ShellDateSet, ShellDateZone), one "Use:"
       message, ShellWriteTwo for two digits, the days' and months' names at file scope.  Built.
 Dead code and smells
-  T6  FatTime.cpp's GetSystemClockDate and GetSystemClockTime have no callers; FatEncodeDateTime's NULL check.
+  T6  BaseLib's FatTime.cpp: GetSystemClockDate and GetSystemClockTime (and FatTime.h's lines) have no callers in
+      any repository: deleted.  FatEncodeDateTime tests localtime's result for NULL twice (iYear's line and the if):
+      once.  The NULL test stays, as a host's localtime can fail.
   T7  CHCP65ClockDevice::Thaw's result was never read: void.  Built.
-  T8  HCP65User.h's KERNAL_CLOCK_REGISTER_* are named only in comments: used or deleted.
+  T8  HCP65User.h's KERNAL_CLOCK_REGISTER_* are named only in comments (KernalClock.cpp's gauiKernalClockRegisters,
+      Libc65's TIME_REGISTER_*): deleted, the comments naming "HCP65User.h's KernalGetTime order" instead, or the
+      kernal's table indexed by them.  Libc65 can't include UserLib, so time.cpp keeps its copy.
   T9  Libc65's time.cpp named the clock's registers by number (TIME_REGISTER_*) and the seconds in a day
       (TIME_SECONDS_PER_DAY).  Built.
   T10 Reading a clock that isn't set copied its registers to the program, then said NO_CLOCK: it says so first.
@@ -233,14 +257,26 @@ Dead code and smells
       Timer_65C64.cpp and UserLib use with time.h's __TimeKernalTicks; the kernal checks KERNAL_TICK_SPEED makes it
       (an #error).  Built.
 Tests
-  T11 A machine with no clock (Mainboard Any): KERNAL_CLOCK_NONE, and the shell's date messages.
-  T12 Libc65's __TimeFromRegisters and __TimeKernalSet at their edges, in TestLibc65 (a name in libc65.md's tests
-      comment).
-  T13 The shell's zones: +345, -330, the limits -720 and +840, "-zone abc", and a CLOCK.TXT that isn't a number.
+  T11 A machine with no clock (Mainboard Any): KERNAL_CLOCK_NONE, and the shell's date messages ("The clock is not
+      set." and "date: the machine has no clock.").  In TestHCP65KernalClock, a third machine (TestHCP65Kernal.cpp,
+      TEST_HCP65_CLOCK_MACHINE and _FLAT_MACHINE are the other two).
+  T12 Libc65's __TimeFromRegisters and __TimeKernalSet at their edges, in TestLibc65: registers not BCD, the 31st of
+      a 30 day month, the 29th of February 2100, 2199-12-31 23:59:59, 1999-12-31 and 2200-01-01 refused.  A new test
+      function's name goes in the <!-- tests --> comment of Libraries/Libc65/Docs' time section (check with
+      Website/tools/check_test_coverage.py).
+  T13 The shell's zones: +345 (UTC+05:45), -330, the limits -720 and +840, "-zone abc", and a CLOCK.TXT that isn't a
+      number (the shell starts with zone 0).  In TestHCP65KernalClock.
+  T14 A program's own time() on MPU0 against the shell's date (ClockPlan.txt G1's not done; print.exe checks it on
+      MPU1 and MPU2 in the Full group): print.exe in TestHCP65KernalClock, exiting 70 unless they agree.
 
 
 Part L: the linker's seldom code, the tools and the compiler
 ------------------------------------------------------------
+
+The linker's seldom code is HCP65's Libraries/Assembler65Lib/Asm65LinkerSeldom.cpp (IsSeldomEntry, ForbiddenPath,
+RelocateSeldom), beside Asm65Linker.cpp (IsLateEntry, Relocate), Asm65Module.cpp and Asm65Image.cpp (MakeSeldom);
+its tests are TestAssembler65Lib's TestAsm65Image.cpp and TestAsmW65C816.cpp.  The design is SeldomCodePlan.txt's
+Part A and the linking.md page (Libraries/Assembler65Lib/Docs).
 
 Bugs
   L1  Read-only data reached only by seldom code but pointed at by data fails the link: unmarked as seldom over and
@@ -258,7 +294,8 @@ Repetition
       +1 not named.
   L9  CAsm65Image's SaveXML and LoadXML have no callers: deleted, or their three loops over the names factored and
       tested.
-  L10 BuildConfigurationProject's ReadLate splits names beside SplitNames: it uses it.
+  L10 BuildConfigurationProject's ReadLate splits names beside SplitNames: it uses it (HCP65-IDE's
+      Libraries/BuildLib/BuildConfigurationProject.cpp; tests in Tests/TestBuildLib).
 Tests
   L11 An empty seldom list; a module over a bank; the lazy and relocatable refusals; a forbidden walk through a late
       entry; -show-plain's seldom arguments; ReadSeldom's error; hcp65build writing OS3.SYS and its .debug; the IDE's
@@ -266,13 +303,22 @@ Tests
   L12 The fixture's object named "seldom".
   L13 WeakDefined: weak given only on the definition.
 Smells and pages
-  L14 CPPFunctionDeclarer's IsWeak and IsNoInline from three sources, through lambdas.
+  L14 CPPFunctionDeclarer's IsWeak and IsNoInline from three sources, through lambdas (CommonLibraries'
+      CppCompilerLib CPPFunctionDeclarer.cpp and CppParserDeclarations.cpp; L13 in TestCppCompilerLib, with a home on
+      a compiler page as CLAUDE.md says).
   L15 EAsm65Walk's comment; ForbiddenPath's cycle guard can't fire.
   L16 hcp65build's message for the seldom debug information.
 
 
 Part O: the kernal's seldom code (OS3.SYS) and the FAT write path
 -----------------------------------------------------------------
+
+The loader is Kernal/KernalDriverLoader.cpp (KernalRelocateDriver, KernalPlaceSeldom, KernalReadModule,
+KernalLoadSeldom), the trampolines Kernal.cpp's (above KernalLoadSeldom's call), the Boot test TestHCP65Kernal.cpp's
+(its list of _KernalCallProgram and the others), the builder TestHCP65Lib's HCP65KernalBuilder.cpp, the debugger's
+side HCP65Lib's HCP65DebugPort.cpp; the FAT assembly is CommonLibraries' BaseLib FatVolumeW65C816.asm,
+FatFileW65C816.asm and FatW65C816.inc, FAT_WRITE_ENTRY in FatCommon.h, KERNAL_NO_INLINE in KernalProcess.h.  The
+design is SeldomCodePlan.txt's Parts B to D and kernal.md's "Seldom code".
 
   O1  The Boot test lists the seldom entries by hand, and misses _KernalCardVolume: a loop over the image's entries,
       its block (four times) a helper, and the JML opcode named.
@@ -289,6 +335,28 @@ Part O: the kernal's seldom code (OS3.SYS) and the FAT write path
   O8  FAT_WRITE_ENTRY's prefix breaks the declarations' columns.
   O9  The trampoline's size (4) and its operand's offsets in Kernal.cpp and the linker: one constant.
 
+
+Continuing Parts T, L and O
+---------------------------
+
+Written by the RTC session as it stopped, 2026-12-12, for whichever session goes on.
+- On another machine, after pulling: build hcp65build from HEAD first (HCP65-IDE, into ../build/HCP65IDERelease, as
+  HCP65/CLAUDE.md says).  The kernal needs the compiler's noinline from any declaration (SeldomCodePlan.txt C3) and
+  the linker's seldom code; an older hcp65build links a kernal whose OS.SYS overflows or whose OS3.SYS is wrong.
+- Build and test from a private copy, as other sessions edit the checkouts: `git archive HEAD` of CommonLibraries and
+  HCP65 into a scratch folder side by side, then the changed files copied over it.  Configure a private
+  TestHCP65Lib (cmake -S HCP65/HCP65-Emulator/TestHCP65Lib -B ../build/<name>, as CLAUDE.md says) and run it from
+  the copy's HCP65-Emulator/TestHCP65Lib/TestHCP65Lib: TEST_HCP65_KERNAL_ONLY=Clock (296 tests, about 2 minutes),
+  Cards (309), Boot, then the whole of it with RunParallel.py -jobs 8 (10,171 tests, about 8 minutes).
+- BaseLib's FAT code on the W65C816: TestBaseLib65 (Release), from the copy's Tests/TestBaseLib65/TestBaseLib65 with
+  TEST_PROJECT65_ONLY=TestFat16,TestFat32,TestFatStress,TestFatFormat,TestFatImageFile and the argument W65C816.
+  TestFatImageFileRemount fails there before any change (QD2).
+- The kernal's own build: hcp65build Kernal/HCP65Kernal.sln -config "Release|HCP65C816" in the copy's HCP65; its
+  OS.SYS must stay under $40000 (the map's free bytes; 22,639 at Part S's commit).  A change to what is seldom (the
+  SeldomEntries in HCP65Kernal.vcxproj) needs the Boot test's list changed (O1).
+- A page changed: cd HCP65 && python3 web.py index (new names), then python3 web.py build.
+- Parts L and O change the linker and the kernal's loader, which every program and the kernal use: after each,
+  TestAssembler65Lib, the whole of TestHCP65Lib and TestHCP65Lib's Boot group, and the IDE's TestBuildLib for L10.
 
 Part X: reported, not changed
 -----------------------------

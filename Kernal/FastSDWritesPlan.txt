@@ -1,0 +1,134 @@
+Status: not started 2026-12-12 — planned, from SeldomCodePlan.txt's QF1 (answered (a): faster SD writes, a plan of
+its own); nothing built
+Next: the user's answers to Q1 to Q3; then, after SeldomCodePlan.txt's QF4 (HCP65CleanupPlan1.txt's second order,
+step 5), Part A (the measurements) on the user's go
+Waiting on the user: Q1 to Q3; a go to build
+
+Faster SD card writes - plan
+============================
+
+Written 2026-12-12.  The user's intent (SeldomCodePlan.txt QF1, 2026-12-12): make SD writes faster, for every
+write, not only formatting: "the CRC16s in assembly and CMD25 for runs of sectors", as a plan of its own.
+
+Today a sector takes about 32ms of emulated time to write (kernal.md's Not done, measured formatting on
+2026-12-12): 16KB a second, a 512MB card a minute to format, and the kernel doing nothing else meanwhile (file
+calls run on the file stack, which doesn't sleep).
+
+
+Where the time goes
+-------------------
+
+CKernalSDCard::WriteSector (Kernal/KernalSDCard.cpp), in OS.SYS, 1,810 bytes, does for each sector:
+1. CMD24, bit banged in assembly (KernalSDCard.asm, about 1MHz at 25MHz), and its R1 response.
+2. The four DAT lines' CRC16s in C++, a bit at a time: 1,024 nybbles, four lines each, a shift, a test and an
+   exclusive or for each of the 4,096 bits.
+3. The 521 byte stream stored to the board's Write Data register in C++, one nybble behind the data (the start
+   nybble 0 first), then the CRC nybbles gathered a bit at a time from the four CRCs, and the end nybble F.
+4. The card's CRC status and busy clocked through the GPIO register in C++, two register stores a clock.
+
+Step 2 is probably most of the 32ms, and steps 3 and 4 most of the rest, but nothing has measured it: Part A does,
+before anything changes.  The board has no DMA for writes (the hardware page, "A block write is the DAT stream
+written a byte at a time to Write Data"), so the CPU stores every byte whatever is done; this plan doesn't change
+the board.
+
+
+The CRCs: four in one, and no table
+-----------------------------------
+
+My finding, checked in Python on 2026-12-12 against the driver's bit at a time sums over 202 sectors (all 0, all FF
+and 200 random: the same 16 CRC nybbles each time), to be checked again in A2's test: the four lines' CRC16s
+(x^16 + x^12 + x^5 + 1 each) kept interleaved, bit j of line L's CRC as bit L of nybble j of one 64 bit register R,
+are one CRC over the stream's nybbles with the polynomial x^64 + x^48 + x^20 + 1: a nybble D moves R to
+(R << 4) ^ f ^ (f << 20) ^ (f << 48), f being R's top nybble ^ D.  Taking a byte (two nybbles, high first) at a
+time, the table a byte at a time CRC would use is the byte itself at three places, so there is no table:
+
+    x = (R >> 56) ^ byte
+    R = (R << 8) ^ x ^ (x << 20) ^ (x << 48)
+
+And R's eight bytes, top first, are the 16 CRC nybbles in the order the stream sends them (bit 15 of every line
+first), so step 3's bit gathering goes too: the stream is the 512 data bytes then R's 8 bytes, all stored one
+nybble behind, with 0 before and F after.  In assembly R is eight direct page bytes; the shift by 8 is a byte
+rotate, done by unrolling eight bytes so each one's place is fixed, and x goes into three bytes (x << 20 straddles
+two).  The data bytes, R's bytes and the stores to Write Data are one pass.
+
+
+Part A: measure
+---------------
+
+A1 The time a sector write takes, split into its four steps, from the kernal's profiler (the Profile kernal test
+   group's recorder, on the Cards group's 16MB format), and the formats' times (TEST_HCP65_CARDS_FORMAT_RUNS: 16MB
+   316 runs of 10ms, 40MB 4,051 on 2026-12-12) and a file's (cp of a 64KB file).  Recorded here.
+A2 The interleaved CRC above, in C++ on the host, checked against the emulated card's bit at a time CRC16
+   (CHCP65SDCard::FinishWrite) over random sectors and the edge cases (all 0, all FF): a test in TestHCP65Lib, so
+   the finding is kept as a test and not only as this note.
+
+
+Part B: one sector, faster
+--------------------------
+
+B1 KernalSDWriteBlock in KernalSDCard.asm: the stream and the CRCs in one pass, as above, storing to Write Data.
+   WriteSector calls it after CMD24.  The emulated card keeps its own bit at a time CRC16, so every test checks the
+   assembly against an independent sum.
+B2 The CRC status and busy in assembly, on DAT0, as KernalSDWaitStart is on CMD: KernalSDWaitData.
+B3 Bug: the busy wait gives up after 1,000 clocks (about a millisecond) and WriteSector returns true, so a real
+   card still programming gets the next command.  It waits until DAT0 is high, up to the write timeout the SD
+   Physical Layer Specification gives (I recall 250ms for SDHC, to be checked there before it is written), else
+   KERNAL_SD_WRITE_TIMEOUT.  A test: the emulated card held busy longer than the limit (B4).
+B4 The emulated card's busy after a block: how many clocks it is held low, settable from a test (now always 4).
+B5 Measured as A1, and compared.  The pages: kernal.md's SD writes and its Not done, hardware.md unchanged.
+
+
+Part C: runs of sectors, CMD25
+------------------------------
+
+C1 The emulated card takes CMD25: blocks one after another in the receiving state, each with its CRC status and
+   busy, until CMD12, whose busy follows.  Tests of the board: two blocks and CMD12, a bad CRC in the second (the
+   card's status says so, and the first block was written), CMD25 past the card's end.
+C2 CKernalSDCard::Write(uiSector, uiNumSectors, pvData) uses CMD25 for more than one sector, then CMD12, and waits
+   for its busy; one sector stays CMD24.  On a failed block it sends CMD12 and fails with the card's status.
+C3 Its callers write runs: FatFormat's FATs and root are runs of zero sectors (a buffer of a few sectors written
+   repeatedly, or a drive call writing the same sector n times, whichever reads better); the FAT cache's flush and
+   a file's whole clusters go through the run call where they are contiguous.  Which of these the kernal reaches is
+   checked first (BaseLib's FatClusterCache and FatFile, and the kernal's CFileDrive).
+C4 Measured as A1 and B5.  In the emulator CMD25 saves only the commands; on a real card it also saves the
+   programming between blocks, which Q2 is about.
+
+
+Part D: pages and the plans
+---------------------------
+
+D1 kernal.md: the SD writes paragraph and Not done; SeldomCodePlan.txt's QF1 marked built; the shell's page if
+   mkfs's time is given there.
+
+
+Tests run for each part
+-----------------------
+
+TestHCP65Lib whole (RunParallel.py, -jobs 8) and its Cards and Files groups alone; TestBaseLib and TestBaseLib65 on
+the W65C816 for C3's BaseLib changes; the kernal's sizes (OS.SYS's free bytes, OS3.SYS's size) after each part.  The
+cards stay 4 bit (HCP65/CLAUDE.md).
+
+
+Questions for the user
+----------------------
+
+Q1 Where the write path lives.  WriteSector (1,810 bytes) is in OS.SYS, which has about 22.6KB left; only the FAT
+   write path, which is seldom code already (OS3.SYS), calls it.  Recommended: (a) move the sector writes into
+   OS3.SYS with the new assembly, freeing about 1.8KB of OS.SYS; the linker refuses it if anything early reaches
+   them.  (b) Keep them in OS.SYS.
+Q2 The emulated card's programming time.  A real card is busy for some time after each block (it varies by card,
+   commonly a millisecond or more), and CMD25 is fastest on real cards largely because it programs blocks together;
+   the emulated card is busy for 4 clocks, so the emulator will show little of CMD25's gain.  Recommended: (a) leave
+   the card as it is (B4 makes the busy settable for tests only), and measure CMD25 on the real board when it runs.
+   (b) Give the emulated card a busy time per block, set in the machine's description, so the emulator's timings
+   are closer to a real card's.
+Q3 ACMD23 (the number of blocks to pre-erase) before CMD25: some cards write runs faster with it; it is optional
+   in the standard.  Recommended: (a) leave it out, as the emulator can't show its effect.  (b) Send it.
+
+
+Claude's choices, not ruled on
+------------------------------
+
+- The interleaved CRC, with no table (2KB of table would be the usual way).
+- The emulated card's CRC16 stays a bit at a time, as the independent check.
+- The read path is unchanged: it is the board's DMA already.

@@ -175,6 +175,7 @@
     <None Include="ClockPlan.txt" />
     <None Include="CoprocessorDebugPlan.txt" />
     <None Include="CoprocessorPlan.txt" />
+    <None Include="FastSDWritesPlan.txt" />
     <None Include="HCP65CleanupPlan1.txt" />
     <None Include="KernalInterrupts.txt" />
     <None Include="LowBanksPlan.txt" />
