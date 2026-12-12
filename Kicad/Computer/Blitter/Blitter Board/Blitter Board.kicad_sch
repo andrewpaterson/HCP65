@@ -32310,7 +32310,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:LED")
-		(at 101.6 55.88 270)
+		(at 101.6 55.88 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)

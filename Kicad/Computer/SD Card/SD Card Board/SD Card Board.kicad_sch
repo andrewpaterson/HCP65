@@ -37690,7 +37690,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:LED")
-		(at 77.47 375.92 270)
+		(at 77.47 375.92 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)

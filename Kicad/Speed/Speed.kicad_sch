@@ -21874,7 +21874,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:LED")
-		(at 81.28 195.58 270)
+		(at 81.28 195.58 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
