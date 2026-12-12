@@ -269,3 +269,28 @@ possible ones:
    CLK1 and CLK3 are the Q and ~Q of one flip-flop, and ~Main Write goes through one more gate (IC4, 74LVC1G332) than
    ~Main Read.  So when a write ends and the next read begins, ~Main Read falls about one gate delay before ~Main Write
    rises, and B4 and B14 both drive AM for that time.  B7's 543 has the same short overlap on its A side.
+
+
+Found in the 32KB SRAM check of 2026-12-12
+------------------------------------------
+
+The offset tables (B2, B3) are Memory 32KB with Output boards with the 5V IS61C256AL-12TLI, which is what was bought.
+Checked: each socket has 5V on pin 20 and GND on 21 and 40; the SRAMs' inputs come from 3.3V logic (VIH is 2.2V);
+their 5V outputs reach only the 74LVC245 and 74LVC573 on their own boards; and they never drive while the 245 writes
+into them (M~{OE} is ~RD and M~{WE} is ~WD, each with the RAM's select, from B18, and ~RD and ~WD are never low
+together).
+
+16. IC1, the 12V to 5V linear regulator, has no copper on its tab (pad 4)
+
+   IC1 (LD1117S50C, SOT-223) supplies the board's 5V, from 12V.  In the schematic its second 5.0V Out pin (4, the
+   tab) is on no net, so on the PCB the tab's pad (3.81 x 5.84mm) has no copper beyond itself.
+
+   Effect: two IS61C256AL-12s draw 25-40mA each from 5V, always (their ~{CE} is tied low on the Memory 32KB with
+   Output, so they never go into standby), so 50-80mA, which alone is 0.35-0.56W in IC1 dropping 7V from 12V.  Every
+   daughter board's 3.3V comes from the same 5V through its own AP7365, so all of the board's logic adds to that.
+   The SOT-223 is about 110 C/W with copper on its tab, and more with none, and the LD1117 is rated to a 125C
+   junction, so the board's own logic need only add a little before it runs too hot.
+
+   Fix: put pad 4 on 5V with as much copper as the board allows (it is the same output as pin 2, inside the part).
+   That helps, but doesn't change a 7V drop: a switching regulator, or 5V from elsewhere, as the Video Board -
+   Memory's fault 4 says.

@@ -10,7 +10,7 @@ IC3 (74LVC573) latches DM0-7 on LLE and drives LQ0-7 under L~{OE}, the output fo
 VIH takes IC2's 3.3V writes, and its 5V reads are within the LVC parts' 5V tolerance.  The board itself looks right;
 one point to check:
 
-1. Possible: ISSI numbers the TSOP pins differently from the footprint (IC1)
+1. ISSI marks pin 1 of the TSOP away from the footprint's pin 1 (IC1)
 
    The symbol and footprint use the usual numbering, with pin 1 (~{OE}) at a corner of the package.  ISSI's
    IS61C256AL datasheet numbers the 28-pin TSOP from A14, in the middle of that row, as pin 1 (its ~{OE} is pin 22,
@@ -22,3 +22,10 @@ one point to check:
 
    Fix: check the marking on a real part (or ISSI's package drawing) before assembly, and add a note on the
    silkscreen showing which corner ~{OE} is.
+
+   Confirmed 2026-12-12 from the IS61C256AL datasheet (Rev. C1, 01/17/2020): its 28L 8x13.4mm TSOP-I package
+   outline (rev. G, 10/28/2019) puts the "PIN1 Laser dot" beside A14, the eighth pin of the row from the ~{OE}
+   corner, and a round mould mark in the ~{OE} corner (its pin 22).  So the footprint's pin 1 goes to the corner with
+   the round mark, not to the end the dot is nearer: turned the other way, the corner pin by the dot's end is A3
+   (footprint pin 14).  The signals' positions match the footprint, as above; the part was bought as the 5V
+   IS61C256AL-12TLI, which the board is drawn for (VDD on 5V, the data only into the LVC245 and LVC573).
