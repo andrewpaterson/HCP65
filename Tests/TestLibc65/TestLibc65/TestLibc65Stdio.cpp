@@ -334,6 +334,7 @@ void TestLibc65StdioSscanf(void)
 		"	float				f;\n"
 		"	float				f2;\n"
 		"	double				dd;\n"
+		"	long double			ld;\n"
 		"	char				s1[20];\n"
 		"	char				s2[20];\n"
 		"	char				s3[20];\n"
@@ -384,6 +385,10 @@ void TestLibc65StdioSscanf(void)
 		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d,%d|\", n, a, b, (int)s1[0], c, d);\n"
 		"	RESET n = sscanf(\"1e+z 2.5e\", \"%lf%n%c %f%n\", &dd, &a, s1, &f, &b);\n"
 		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d,%d|\", n, (int)dd, a, (int)s1[0], (int)(f * 10), b);\n"
+		"	n = sscanf(\"inf -Infinity nan 2.5 1e2\", \"%f %lf %f %Lf %a\", &f, &dd, &f2, &ld, &f);\n"
+		"	pc += sprintf(pc, \"%d:%d,%d,%d,%d|\", n, (int)(f2 != f2), (int)(dd < -1e300), (int)(ld * 10), (int)f);\n"
+		"	RESET n = sscanf(\"infinity\", \"%3f%s\", &f, s1);\n"
+		"	pc += sprintf(pc, \"%d:%d,%s|\", n, (int)(f > 1e30f), s1);\n"
 		"	RESET n = Scan(\"7 up\", \"%d %s\", &a, s1);\n"
 		"	pc += sprintf(pc, \"%d:%d,%s\", n, a, s1);\n"
 		"	return 0;\n"
@@ -413,6 +418,8 @@ void TestLibc65StdioSscanf(void)
 				 "3:-250,120,12|"
 				 "3:0,2,122,0,6|"  //A 0x with no digit and an e with none are taken whole, as glibc's are.
 				 "3:1,3,122,25,9|"
+				 "5:1,1,25,100|"  //inf, infinity and nan, %Lf, and %a on a decimal (hex floats aren't read).
+				 "2:1,inity|"
 				 "2:7,up", TestLibc65Bytes(&sRun, 0));
 
 	TestLibc65End(&sRun);
