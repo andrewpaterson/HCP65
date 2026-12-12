@@ -3,8 +3,8 @@ tools write it, the debugger places it; the rare file and system calls moved, me
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
 Next: in HCP65CleanupPlan1.txt's second order: its Parts T, L and O (this plan's code, cleaned up) with G1's
-interrupts.md, then QD2, QF5 and QF4, FastSDWritesPlan.txt (QF1) and QF2, each on the user's go ("Continuing"
-below says how)
+interrupts.md, then QD2, QF5 and QF4, FastSDWritesPlan.txt (QF1) and QF2, the go given for all, 2026-12-12
+("Continuing" below says how)
 
 Seldom used kernal code in main memory - plan
 =============================================

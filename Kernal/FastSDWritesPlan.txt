@@ -1,8 +1,6 @@
 Status: not started 2026-12-12 — planned, from SeldomCodePlan.txt's QF1 (answered (a): faster SD writes, a plan of
-its own); nothing built
-Next: the user's answers to Q1 to Q3; then, after SeldomCodePlan.txt's QF4 (HCP65CleanupPlan1.txt's second order,
-step 5), Part A (the measurements) on the user's go
-Waiting on the user: Q1 to Q3; a go to build
+its own); Q1 to Q3 answered (a) 2026-12-12 and the go given ("Build everything"); nothing built
+Next: after SeldomCodePlan.txt's QF4 (HCP65CleanupPlan1.txt's second order, step 5), Part A (the measurements)
 
 Faster SD card writes - plan
 ============================
@@ -116,14 +114,17 @@ Q1 Where the write path lives.  WriteSector (1,810 bytes) is in OS.SYS, which ha
    write path, which is seldom code already (OS3.SYS), calls it.  Recommended: (a) move the sector writes into
    OS3.SYS with the new assembly, freeing about 1.8KB of OS.SYS; the linker refuses it if anything early reaches
    them.  (b) Keep them in OS.SYS.
+   Answered (a), 2026-12-12.
 Q2 The emulated card's programming time.  A real card is busy for some time after each block (it varies by card,
    commonly a millisecond or more), and CMD25 is fastest on real cards largely because it programs blocks together;
    the emulated card is busy for 4 clocks, so the emulator will show little of CMD25's gain.  Recommended: (a) leave
    the card as it is (B4 makes the busy settable for tests only), and measure CMD25 on the real board when it runs.
    (b) Give the emulated card a busy time per block, set in the machine's description, so the emulator's timings
    are closer to a real card's.
+   Answered (a), 2026-12-12.
 Q3 ACMD23 (the number of blocks to pre-erase) before CMD25: some cards write runs faster with it; it is optional
    in the standard.  Recommended: (a) leave it out, as the emulator can't show its effect.  (b) Send it.
+   Answered (a), 2026-12-12.
 
 
 Claude's choices, not ruled on

@@ -4,7 +4,6 @@ stopped there, 2026-12-12: "Continuing Parts T, L and O" says how to go on)
 Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then DRGViewPlan's steps, then the rest of
 Parts V, W and K (the order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of
 Parts L and O, then SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
-Waiting on the user: a go for each step of the second order from 2 on
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -21,8 +20,9 @@ Parts S, T, L and O are the RTC session's own code, from Kernal/ClockPlan.txt an
 (2026-12-11 and 12): the cards' calls and the shell's df, mkfs and umount, BaseLib's FAT pieces they use, the clock
 and file dates, the linker's seldom code, and the kernal's loading of OS3.SYS.  Four reviews of it found 51 things,
 and 11 in others' code: three fixed where Part S needed them (S3, S12), eight listed in Part X (X3 to X10).
-SeldomCodePlan.txt's answered questions (QF5, QF4, QD2, QF2 and QF1's plan) wait for this clean-up, and then for the
-user's go.  The plan was DRGView's; it moved here, beside the kernal's plans, when Parts S to O joined it.
+SeldomCodePlan.txt's answered questions (QF5, QF4, QD2, QF2 and QF1's plan) wait for this clean-up; the user gave the
+go for all of them, and for both orders below, 2026-12-12 ("Build everything.  Clean-up and commit as you go.  Keep
+a list of questions for me and add tests as needed").  The plan was DRGView's; it moved here, beside the kernal's plans, when Parts S to O joined it.
 
 Rules: each step is committed by path with its tests; a bug's fix comes with a test that fails without it.  The
 object system (StandardLib) and other sessions' code are not changed (but where a part's own fix needs it, as S3
@@ -357,6 +357,14 @@ Written by the RTC session as it stopped, 2026-12-12, for whichever session goes
 - A page changed: cd HCP65 && python3 web.py index (new names), then python3 web.py build.
 - Parts L and O change the linker and the kernal's loader, which every program and the kernal use: after each,
   TestAssembler65Lib, the whole of TestHCP65Lib and TestHCP65Lib's Boot group, and the IDE's TestBuildLib for L10.
+
+Questions for the user
+----------------------
+
+Kept as they come up while building (the user, 2026-12-12: "Keep a list of questions for me"); one that blocks a
+step is asked at once.
+  (none open)
+
 
 Part X: reported, not changed
 -----------------------------

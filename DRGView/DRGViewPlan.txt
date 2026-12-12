@@ -1,7 +1,6 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 (a) built and G6 (b) to (e) planned, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: after HCP65CleanupPlan1's bugs (its order), D-10's (a) and (b), G1's menu bar and status line, G4's start-up
 messages, D-5 (the user's go, 2026-12-12)
-Waiting on the user: Q10 (b) and (d); a go for G6 (b) to (e), the start-up's steps
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -861,10 +860,12 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         20.8M cycles, 1M a glyph made.  Both are SupportLib changes.  The user, 2026-12-12: make both.
     (b) F4: how many poses of the walk are baked at start-up, and whether frames between them are blended.  Eight
         for now (DRG_VIEW_POSES): 4.4 s each on the machine.
+        The user, 2026-12-12: keep eight, no blending.
     (c) The small Goober (E3) is a quarter of the faces and 256 pixel images, and DRGShrink's skin weight limit
         is 1 (my choices, from the drafts' measurements and E2's pictures).
     (d) G2: the kernal gives a program a 16 bit argument, not a command line, so naming the file on the command
         line needs the kernal to pass strings.  A kernal change: build it, or leave G2 to the file chooser?
+        The user, 2026-12-12: the kernal passes strings (and the file chooser too).
     (e) A frame is 0.72 s on the 25MHz host, about 1.4 a second, against the coprocessors' 7.3 (D9 says no speed
         work; reported only).  About two thirds of it is the host's; where isn't measured.
     (f) The start-up is about 2 minutes 10 seconds, nearly half of it making the tables and baking (G4 will show
