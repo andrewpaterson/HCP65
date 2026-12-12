@@ -108,6 +108,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="DRGViewPlan.txt" />
+    <None Include="HCP65CleanupPlan1.txt" />
     <None Include="README.md" />
   </ItemGroup>
   <ItemGroup>

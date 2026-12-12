@@ -1,0 +1,154 @@
+Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V, W and K not started
+Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then the repetition and dead code, then the tests
+Waiting on the user: nothing; V1 and V2 wait for the RTC session's commit of TestHCP65Kernal.cpp and .h, K5 and K10
+for its commit of HCP65User.h
+
+HCP65 clean-up 1: the DRGView plan's code - plan
+================================================
+
+Written 2026-12-12.  The user's intent: "Go through all your written code and look for code smell, missed tests,
+repetition, anything pointless.  In short make it elegant and consistent", and "don't explicitly look for problems in
+other sessions' code but if you find them then list them too".
+
+The code is what DRGViewPlan.txt built from 2026-12-10 to 12: Raster65Lib, DRGView and DRGShrink, WinHCP65Lib and its
+tests, and the kernal, driver and emulator parts of the screen (Part A), the mouse (Part B) and the window (Part D).
+Four reviews found 70 things: 19 are fixed, 49 are open, one is handed to another session and two are reported only.
+
+Rules: each step is committed by path with its tests; a bug's fix comes with a test that fails without it.  The
+object system (StandardLib) and other sessions' code are not changed; what is found there is listed in Part X.  The
+files another session has uncommitted edits in wait for its commit (git status first).  Where a value has to stay
+copied (the kernal and a driver can't share a header with the emulator), a static_assert checks the copies agree.
+
+
+Part R: Raster65Lib
+-------------------
+
+Built 2026-12-12 (HCP65 commit "Raster65Lib after a review"; TestRaster65 243 asserts, none failed; the DRGView
+kernal test 10,934 pixels, none different).
+  R1  The geometry job refuses a frame with no runs or vertices, or more than it holds; Draw before Load is refused
+      (RASTER65_HOST_NO_MESH).
+  R2  A mesh of 8,192 items is refused: its bytes don't fit a 16 bit size.
+  R3  An item's offset (item times 6) is worked out as uint16, not int.
+  R4  The palette is checked against the skin's matrices (muiNumMatrices, now documented).
+  R5  raster.md: band 3 is drawn on band 0's coprocessor.
+  R6  Raster65Band.py asserts the screen is 320 wide.
+  R7  The screen and band tables are in Raster65Shared.cpp, so the pixel program doesn't link the bin.
+  R8  The screen's centre (RASTER65_CENTRE_X and _Y) and the host's counts' size come from defines.
+  R9  RASTER65_FRAME_PIXELS and _BYTES are worked out, in Raster65.h, not Raster65Host.h.
+  R10 Raster65FirstCentre: the first pixel centre's rounding, shared by the bin and the band.
+  R11 The extras check, which couldn't fail, is gone.
+  R12 Open closes what was open first.
+  R13 RASTER65_JOB_BAD_ARGUMENT for a job's argument out of range (a band past the last too).
+  R14 The host's style: boxed headers, uint16 counters, the counts set only on success.
+  R15 TestRaster65's comment fTime is fWalk.
+  R16 TestRaster65's set-up and tear-down (TestRaster65Begin and End) and frame (TestRaster65MakeFrame) shared.
+  R17 TestRaster65's coprocessors named: TEST_RASTER65_UNITS, the masks from it, TestRaster65BandUnit.
+  R18 Tests: Make with no editor fails; the bin drops a triangle facing away, one off the screen and one too near and
+      bins one across three bands; an unknown command, a frame with no runs and band 4 fail; 1,345 vertices and 67
+      bones.
+Left:
+  R18b Tests of a rigid mesh, of vertices with no weights, and of a material with no image.
+
+
+Part V: DRGView and DRGShrink
+-----------------------------
+
+V1  The profile's set-up (the debug server and client, the recorder, the report and its .tree) is copied in the
+    Window, DRGView and Profile kernal tests: one helper in TestHCP65Kernal.cpp.  After the RTC session's commit.
+V2  TestKernalWindowDebugWait repeats TestKernalDebugWait: deleted, the window test using the shared one.  With V1.
+V3  Bug: DRGView's malloc and malloc32 aren't checked.  A failed one ends the program with DRG_VIEW_NO_MEMORY.
+V4  The defines DRGView and its kernal test share (the test's pose and walk from DRG_VIEW_TEST_POSE and
+    DRG_VIEW_POSES) are copied: a DRGView.h both include.
+V5  The README's wording about the workspace: workspaces are git-ignored, not tracked.
+V6  Bug: DRGShrink divides by zero when the total is 0.
+V7  Bug: DRGShrink's target can come out as 0; it is at least 1.
+V8  Tests: DRGView with no scene and with no coprocessors (its error paths); the interactive path (keys and a drag);
+    DRGShrink (in TestSupportLib if what it tests is SupportLib's).
+V9  Boxed headers on DRGView's tick methods.
+V10 string.h included and unused; a needless (float32) cast; DRGShrinkImage's return unused.
+V11 The kernal test's stage print says "to main"; it is the start-up before main.
+V12 The kernal test's magic numbers (the number of coprocessors, the mouse's move, the heap's size in a comment) named;
+    the .tree file's fopen fails silently: it fails the test.
+
+
+Part W: WinHCP65Lib
+-------------------
+
+Bugs
+W1  WinHCP65Font: malloc((size_t)...) wraps at 16 bits past 2,114 glyphs, so too little is allocated and then written
+    past.  The size is worked out as lsize, checked, and allocated with malloc32 when it is over 64KB (or refused).
+    A font file could cause it: a heap overflow, so a security risk as well as a bug.
+W2  WinHCP65Theme: malloc((size_t)uiRest), where uiRest can underflow: checked before it is used.  The same risk.
+W3  WinHCP65Screen's Start sets the width before SetMode, and sets the text twice: in order, once.
+W4  AddWindow returns void, so a ninth window seems made when it isn't: it returns false, and its caller fails.
+W5  OMalloc<CImage> isn't checked in the canvas's ReadPixels, the theme and the font.
+
+Comments
+W6  WinHCP65Canvas.h's comment on the scratch image is stale.
+W7  WinHCP65Input.h's comment on the XML is stale; muiKeyboard has none.
+W8  WindowTest.cpp's comment at line 8 is stale, and its line too long.
+
+Repetition
+W9  The Video Board's constants are copied in WinHCP65Colours.h and .cpp, WinHCP65WindowFactory, TestWinHCP65,
+    TestHCP65KernalWindow and WindowTest: from HCP65VideoBoard.h.
+W10 THEME_INDEX_CHANNEL is defined twice.
+W11 The scan for a channel's offset is written four times: one helper.
+W12 Three last-colour caches: one, in CWinHCP65Colours::Index.
+W13 DrawMaps and DrawMapsInColours repeat the band loop.
+W14 TestHCP65KernalWindow repeats itself; WindowTest's argument codes go in a header the test shares.
+W15 The window's Kill repeats DestroyNativeWindow.
+
+Dead code
+W16 TextSum, a hash nothing reads.
+W17 muiShows and NumShows, GetNativeImage, HasCoverage: unused.
+W18 CWinHCP65Colours's Pixel() and mauiDirectBlue: only the tests use them; the tests use what the code uses.
+W19 CopyCanvas, an empty override.
+
+Consistency
+W20 RaiseWindow's IsStarted check; locals declared in #if; the gasDevices prefix; a table that should be static; the
+    SCRATCH name; the font's and theme's rectangles written two ways; strcmp where the others compare otherwise.
+
+Tests
+W21 The canvas's drawing on the PC (TestWinHCP65).
+W22 The input's and the view's geometry.
+
+
+Part K: the kernal, the drivers, the emulator and the programs
+--------------------------------------------------------------
+
+Bugs
+K3  VIDEO_BOARD_NUM_PALETTES * 256 overflows a 16 bit int: VIDEO_BOARD_PALETTE_ENTRIES, worked out as lsize.
+K11 KernalMainCopy's 4,096 byte limit isn't enforced: a longer copy is refused.
+K15 GetDarkColour doesn't check its bounds.
+
+Pages
+K1  screen.md says "nearest colours": the edges are hard.
+K6  emulator.md: the DRGView kernal test group, and the TestWinHCP65 and TestRaster65 rows.
+
+Repetition
+K4  The Video Board driver returns KERNAL_DEVICE_* codes where KERNAL_DRIVER_NO_HANDLES and _BAD_HANDLE are meant.
+K5  KernalScreen's values that copy the Video Board's (KERNAL_SCREEN_PIXEL and _RGB, _DIRECT_PALETTE, _NUM_MODES,
+    _320_240 in HCP65User.h): a static_assert each.  After the RTC session's commit of HCP65User.h.
+K9  PicturePoint repeats Scale.
+K10 GRAPHICS_COUNT_START and PALETTE_FREE and _KERNAL are copied: a static_assert each.  With K5.
+K13 VideoTest returns 19 for two failures, and Sprites 3 for two: each its own code.
+K14 ImageCelsReader's and FontReader's "used to" comments are stale.
+
+Tests
+K2  The driver's copy of the window colours, against the Jewel theme's: all 63.
+K12 UserMouse's overflow path.
+
+To check
+K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf, nan and %L tests.
+
+Handed on
+K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined five times (KernalInterrupts.h,
+    HCP65User.h twice, Libc65's time.cpp, BaseLib's Timer_65C64.cpp): the RTC session took it, 2026-12-12, as it
+    sits beside its clock work.
+
+
+Part X: reported, not changed
+-----------------------------
+
+X1  WindowLib: CNativeCanvas::BeginPixels lends out its index image.
+X2  CBitReader keeps 256 bytes on the stack.
