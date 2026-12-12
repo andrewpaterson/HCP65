@@ -1,7 +1,7 @@
-Status: in progress 2026-12-12 — planned and reviewed; Q1 to Q8 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A's A2, A3 and A4 done, A1 under way
-Next: A1 (StandardLib's guards over a flag on the W65C816, DRGView's cycles); then Parts B to G as
-HCP65CleanupPlan1.txt's first order, step 4
+Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q8 answered (a); the user's go given ("Build all of the
+outstanding items"); Part A done (A1 measured 2026-12-13)
+Next: Parts B to G, after HCP65CleanupPlan1.txt's second order
+Waiting on the user: Q9 (how a threaded program's StandardLib gets the threads define; needed by E2 only)
 
 Threads on the HCP65 - plan
 ===========================
@@ -133,6 +133,17 @@ A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side,
     second registered thread doing nothing), and the bytes it adds to a program.  Q4 (answered: only programs that
     ask for threads) leaves it the threaded program's cost, and whether hcp65build and its build cache can compile
     StandardLib with and without the define in one solution.
+    Done 2026-12-13, on DRGView's profiled kernal test (its start-up, scene and chooser; Release x64 TestHCP65Lib,
+    the same folder each time).  The host's guard over a global flag (OBJECTS_WRITE and OBJECTS_READ a guard
+    object testing gbObjectsLocking, the lock and unlock functions not inlined): today 2,168,736,774 cycles and
+    drgview.exe 2,599,180 bytes; compiled in and off 2,182,557,820 (+13.8M, 0.64%) and 2,809,764 bytes (+210,584,
+    8.1%); on, a lock no other thread holds (a count up and down), 2,218,905,321 (+50.2M, 2.31%) and 2,810,341.
+    So the cycles are small and the bytes are not: the guard's test and its destructor are inlined at every
+    guarded method.  E2 should put the test in the lock function (one call a guard, the flag read there) unless
+    a threaded program's bytes don't matter; Q4 already keeps both costs out of programs without threads.
+    TestStandardLib65 wasn't measured: DRGView is a whole program over the same guards, and Q4 settles who pays.
+    hcp65build: a define is per library per configuration (the .vcxproj's), and the build cache keys on it, so
+    one solution can't build StandardLib both ways today: question Q9.
 A2  The kernal's bytes for T2 to T5 (a rough build of the calls in the seldom code and the scheduler's part in the
     kernal proper, Q8), against OS.SYS's room.
     Done 2026-12-12, as an estimate from the functions the new ones are most like (OS.SYS's Release map), not a
@@ -325,3 +336,10 @@ Q7  Processors (T10): (a) threads on their program's processor, on any processor
 Q8  The kernal's room: (a) start, end, wait and let go in the seldom code (rare), wait and wake on an address and the
     scheduler's part in the kernal proper (hot); or (b) all in the kernal proper.
     Answered 2026-12-12: (a), split by how often it runs.
+
+Q9  How a threaded program's StandardLib gets the threads define (A1: hcp65build's defines are each library's own,
+    per configuration): (a) hcp65build passes a program's threads define to the libraries it links, each library
+    built once per define set (the build cache keys on the defines already); or (b) a configuration of its own
+    ("Release Threads|HCP65C816") in every library a threaded program links.  Recommended (a): a program asks for
+    threads in one place, and nothing else changes; (b) doubles every library's configurations.  Waiting on the
+    user; needed by E2 only.
