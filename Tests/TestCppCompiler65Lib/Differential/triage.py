@@ -9,7 +9,8 @@
 # again with this build first: a failure that has gone says so ("no longer fails") and is put in no pile.  The others
 # are put in the first of four piles that fits, in this order:
 #   a. not the compiler's: undefined or implementation-defined behaviour the generator let through.  For a program
-#      that runs: UBSan or ASan stops it, or only the W65C816 differs and the AVR (avr-gcc on simavr, a 16 bit int)
+#      that runs: UBSan or ASan stops it, or (Csmith's sets only: cppgen.py's set g depends on no width of int,
+#      question 24) only the W65C816 differs and the AVR (avr-gcc on simavr, a 16 bit int)
 #      prints the W65C816's checksum, or so does the program built natively with a 16 bit int's limits
 #      (int16_limits.h: Csmith's safe_math.h picks its branches by INT_MAX), so it depends on the width of int; or
 #      only the W65C816 hangs and the program built so doesn't finish in 10 s either (question 21).  For a refusal
@@ -115,7 +116,8 @@ class CTriage:
 		self.szProgram = szReduced if os.path.exists(szReduced) else self.szOriginal
 		self.szWork = os.path.join(self.szFailure, 'triage')
 		self.aszCompiler = difftest.Compiler(self.szLang)
-		self.aszClang = ['clang-18', '-std=c99'] if self.szLang == 'c' else ['clang-18', '-x', 'c++', '-std=c++14']
+		self.aszClang = ['clang-18', '-std=c99'] if self.szLang == 'c' else ['clang++-18', '-std=c++14']	#clang++ links C++'s runtime.
+		self.bWidth = self.dOutcome.get('set') != difftest.GENERATED		#Whether the width of int can explain a W65C816 difference.
 
 	def Ours(self, szTarget, aszSwitches=(), iSteps=None):
 		return difftest.Ours(os.path.abspath(self.a.exe), self.szTestDir, self.szProgram, self.szRuntime, iSteps or self.a.steps, szTarget, aszSwitches)
@@ -126,7 +128,8 @@ class CTriage:
 		aszI = ['-w', '-I' + self.szRuntime]
 		for szName, aszC, aszOptions in (('gcc -O0', self.aszCompiler, ['-O0']), ('gcc -O2', self.aszCompiler, ['-O2']),
 										 ('clang -O0', self.aszClang, ['-O0']), ('clang -O2', self.aszClang, ['-O2']),
-										 ('sanitizers', self.aszCompiler, ['-O0', '-fsanitize=undefined,address', '-fno-sanitize-recover=all'])):
+										 ('sanitizers', self.aszCompiler, ['-O0', '-fsanitize=undefined,address', '-fno-sanitize-recover=all']),
+('no elision', self.aszCompiler, ['-O0', '-fno-elide-constructors'])):
 			szChecksum, szWhy = Native(aszC, self.szProgram, os.path.join(self.szWork, 'native'), aszOptions + aszI)
 			d[szName] = szChecksum or szWhy
 		return d
@@ -163,7 +166,7 @@ class CTriage:
 			#Too big first: the AVR's own limits (an object over 32 KB) would put it in pile a, wrongly.
 			if TOO_BIG.search(d['errors']):
 				return self.Pile(d, 'c', 'too big for the ' + szTarget + ': ' + TOO_BIG.search(d['errors']).group(0))
-			if szTarget == 'W65C816':
+			if szTarget == 'W65C816' and self.bWidth:
 				d['avr'] = Avr(self.szProgram, self.szLang, self.szRuntime, self.szWork, True)
 				if not d['avr']['accepted']:
 					return self.Pile(d, 'a', 'avr-gcc refuses it too (a 16 bit int): ' + d['avr']['error'])
@@ -174,7 +177,10 @@ class CTriage:
 
 		if dRefs['sanitizers'] != szReference:
 			return self.Pile(d, 'a', 'UBSan or ASan: ' + str(dRefs['sanitizers']))
-		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+		if dRefs['no elision'] != szReference:
+			#C++14 allows a copy to be elided but doesn't require it: a checksum that depends on it is the program's.
+			return self.Pile(d, 'a', 'built without copy elision it prints %s' % dRefs['no elision'])
+		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
 			#The width of int: the AVR printing what the W65C816 prints now, for the program as it is (a reduced one
 			#through avr_stdout.h), else what it printed for the program as it was found, often too big for the AVR.
 			d['avr'] = Avr(self.szProgram, self.szLang, self.szRuntime, self.szWork, False)
@@ -185,7 +191,7 @@ class CTriage:
 				szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
 				if d['avr_found'].get('checksum') and d['avr_found']['checksum'] == szFound:
 					return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the checksum the W65C816 printed for the program as found, %s' % szFound)
-		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
 			#The width of int as Csmith's safe_math.h sees it, which the AVR can't show for a program too big for it: the
 			#program as it is, built natively with a 16 bit int's limits (int16_limits.h), printing what the W65C816
 			#prints now.  C's own promotions (a uint16_t becomes an unsigned int) still differ natively.
@@ -194,7 +200,7 @@ class CTriage:
 			d['int16_limits'] = szInt16 or szWhy
 			if szInt16 and szInt16 == d.get('checksum'):
 				return self.Pile(d, 'a', 'built natively with a 16 bit INT_MAX (int16_limits.h), it prints the W65C816\'s checksum, %s' % szInt16)
-		if szNow == 'unfinished' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees':
+		if szNow == 'unfinished' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
 			#A hang for the width (question 21): built natively with a 16 bit int's limits, it doesn't finish either,
 			#where the program as built natively ended in 0.1 s at most (difftest.py's filter).
 			szInt16, szWhy = Native(self.aszCompiler, self.szProgram, os.path.join(self.szWork, 'native16'),

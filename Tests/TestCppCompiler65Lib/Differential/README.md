@@ -1,6 +1,7 @@
 # Differential testing against g++
 
-Random programs from Csmith, built and run by g++ natively and by this compiler on the W65C816 and the 65C64; a
+Random programs from Csmith (C, and C++ only as C) and from our own generator, `cppgen.py` (C++'s object model,
+templates, lambdas and exceptions), built and run by g++ natively and by this compiler on the W65C816 and the 65C64; a
 checksum that differs, a valid program refused, a crash, a hang or a bad store is a finding.  How it works, why, and
 the findings fixed are on the website's Differential Testing page (CommonLibraries'
 `Libraries/CppCompilerLib/Docs/compiler/design/differential.md`).  The plan, with every question and its answer, is
@@ -10,6 +11,9 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
 | Files | Are | From |
 | --- | --- | --- |
 | `difftest.py` | Source | The driver: generates, filters, runs and compares; one folder per run. |
+| `cppgen.py` | Source | Our C++ generator (step 11): programs whose checksum doesn't depend on int's width, the order of evaluation or copy elision, set `g`. |
+| `trace.py` | Source | Where a program of set `g` first goes another way on this compiler than under g++: every `Mix`, with its line, from both. |
+| `test_cppgen.py` | Source | `cppgen.py`'s tests: its overload resolution, a seed making one program, and a few programs agreeing under g++, clang++ and the sanitizers. |
 | `night.py` | Source | A night's run: a snapshot of what is committed, built, run for hours, EMI, triaged and reduced, then a report. |
 | `emi.py` | Source | EMI: variants of a run's programs that agreed, lines their run never reached replaced by `;`, which must print the same checksum. |
 | `reduce.py` | Source | The reducer: a kept failure shrunk by cvise while it fails the same way. |
@@ -27,6 +31,7 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
   (`csmith.h`, `random_inc.h`, `safe_math.h`) aren't in the repository: each run copies them from
   `/usr/include/csmith` and changes `char* vname` to `const char*` (a string literal isn't a `char*` in C++11).
 - `gcc` and `g++` with `-m32` (`gcc-multilib`, `g++-multilib`).
+- For set `g`: `clang++-18` (a reference beside g++), and the 32 bit sanitizers' runtimes as below.
 - For `reduce.py`: `cvise` (2.10.0), `clang-18`, the 32 bit sanitizers' runtimes (`lib32ubsan1`, `lib32asan8`), and
   `gcc-avr`, `avr-libc` and `simavr` (for a W65C816 difference).
 - For `triage.py`: `clang-18` and the sanitizers as above, and `gcc-avr`, `avr-libc` and `simavr` (an int of 16 bits
@@ -45,7 +50,7 @@ python3 Tests/TestCppCompiler65Lib/Differential/difftest.py -exe <build>/TestCpp
 | `-root` | this checkout's parent | The folder holding `CommonLibraries` and `HCP65` the binary was built from. |
 | `-runs` | `~/CodaphelaDiff/runs` | Where each run's folder is made. |
 | `-seeds` | `1-100` | Csmith's seeds, first-last. |
-| `-sets` | `a,b` | Option sets: `a` is everything Csmith writes, generated for a 16 bit int; `b` leaves out bit-fields, unions, volatiles and packed structs. |
+| `-sets` | `a,b` | Option sets: `a` is everything Csmith writes, generated for a 16 bit int; `b` leaves out bit-fields, unions, volatiles and packed structs; `g` is `cppgen.py`'s programs (C++ only, its seeds from `-seeds`). |
 | `-langs` | `c,cpp` | Each seed as C (`gcc -std=c99`) and as C++ (`--lang-cpp --cpp11`, `g++ -std=c++14`). |
 | `-jobs` | 12 | Programs in flight at once. |
 | `-steps` | 20 | Millions of steps a program may run on a target. |
@@ -53,10 +58,15 @@ python3 Tests/TestCppCompiler65Lib/Differential/difftest.py -exe <build>/TestCpp
 | `-min-free` | 50 | GB that must be free where the run goes, or it doesn't start. |
 | `-commit` | `git rev-parse` of CommonLibraries and HCP65 | The commits the binary was built from, where `-root` has no git. |
 | `-hours` | | Start no program after this many hours.  With it, `-seeds` may be open, `10001-`: the seeds run until then. |
+| `-gen-hours` | | Then `cppgen.py`'s programs, set `g`, for this many hours more (question 26). |
+| `-gen-seeds` | `1-` | `cppgen.py`'s seeds for `-gen-hours`. |
 
 Each program is generated, then checked with `-pedantic-errors` (most of Csmith's output fails and is dropped as not
 valid), built `-m32` at `-O0` and `-O2` and run (both must print the same checksum), then built and run on both
-targets by one TestCppCompiler65Lib process, so a compiler crash costs only that program.  The run works in its own copy
+targets by one TestCppCompiler65Lib process, so a compiler crash costs only that program.  A program of set `g` is also
+built with UBSan, ASan and `-fno-elide-constructors` and run (`native sanitizers` if it stops or prints another
+checksum; the first five a run are kept, as the generator's faults), and one with `try`, `throw` or `catch` is built
+by this compiler with exceptions.  The run works in its own copy
 of the test's folder, never in the shared one.
 
 ## What a run leaves
@@ -88,7 +98,8 @@ repositories.  In order:
 2. The snapshot goes in `~/CodaphelaDiff/night/<date>-<time>/src`, and its TestCppCompiler65Lib is built Release x64
    beside it.
 3. `difftest.py` runs for `-hours`, from the seed after the last night's (`~/CodaphelaDiff/night/next_seed`; 10001
-   the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.  Then `emi.py` for `-emi-hours` on that run's
+   the first time), then `cppgen.py`'s programs for `-gen-hours` from the seed after its last night's
+   (`next_gen_seed`; 1 the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.  Then `emi.py` for `-emi-hours` on that run's
    programs that agreed (EMI, below); its failures go in the run's `failures` with the rest.
 4. `triage.py` on every kept failure, side by side.  Then each group of the compiler's failures (pile d) that is new,
    which no failure of any run is marked with an open finding for (`findings.py mark`), no open finding's pattern of
@@ -107,13 +118,14 @@ repositories.  In order:
 
 | Option | Default | Is |
 | --- | --- | --- |
-| `-hours` | 7 | Hours to start programs in. |
+| `-hours` | 4 | Hours to start Csmith's programs in. |
+| `-gen-hours` | 4 | Hours to start `cppgen.py`'s programs in, after Csmith's (question 26); 0 for none. |
 | `-emi-hours` | 2 | Hours of EMI after the programs, added to `-hours` (DifferentialTestingPlan.txt question 23); 0 for none. |
 | `-reduce-hours` | 2 | Hours to reduce the new groups in. |
 | `-jobs` | 12 | Programs, triages and cvise's jobs at once. |
 | `-steps` | 20 | Millions of steps a program may run on a target. |
 | `-min-free` | 50 | GB that must be free to start. |
-| `-seed` | the next | The first seed, in place of `next_seed`'s. |
+| `-seed`, `-gen-seed` | the next | Csmith's and `cppgen.py`'s first seeds, in place of `next_seed`'s and `next_gen_seed`'s. |
 | `-work`, `-runs` | `~/CodaphelaDiff/night`, `~/CodaphelaDiff/runs` | Where the snapshot and the run go. |
 | `-keep` | | Keep the snapshot and its build. |
 
@@ -255,6 +267,7 @@ run alone, from a copy of `Tests/TestCppCompiler65Lib/TestCppCompiler65Lib`:
 | `TEST_CPP_DIFFERENTIAL_TARGETS` | `W65C816`, `65C64` or both (the default). |
 | `TEST_CPP_DIFFERENTIAL_INCLUDE` | A directory for the program's includes (the run's copy of Csmith's runtime). |
 | `TEST_CPP_DIFFERENTIAL_STEPS` | Millions of steps on a target; 20 if not given. |
+| `TEST_CPP_DIFFERENTIAL_EXCEPTIONS` | Built with exceptions (step 11c); `difftest.py` sets it for a program with `try`, `throw` or `catch`. |
 | `TEST_CPP_DIFFERENTIAL_NO_OPTIMISE`, `_NO_INLINE` | Triage: the optimiser's passes, or inlining, off. |
 | `TEST_PROJECT65_STACK_ARGUMENTS`, `TEST_PROJECT65_NO_TAIL_CALLS` | Triage: as the 65 suites' switches. |
 
@@ -263,3 +276,44 @@ output's segments; the W65C816's include about 300 KB of Garth Wilson's maths ta
 `MathInvert.asm`, when linked), `steps`, `status` (what main returned), `bad_accesses`, `frame_writes` (the W65C816's
 stores into a caller's frame), `console` and `errors`.  Libc65's `stdio.cpp`, `host.cpp` and `math.cpp` and its library
 units are linked only if the program uses them.
+
+## Our generator
+
+```sh
+python3 Tests/TestCppCompiler65Lib/Differential/cppgen.py -seed 7 [-features all|none|<list>] [-show-features]
+python3 -m unittest test_cppgen    # from this folder
+```
+
+`cppgen.py` writes a C++14 program from a seed (DifferentialTestingPlan.txt step 11): classes with constructors and
+destructors, single, multiple and virtual inheritance, virtual calls, overloads, user conversions, references,
+default arguments, enums and operators (11a); class and function templates, partial ordering, perfect forwarding,
+variadic templates, member pointers, lambdas, range-based for, `new` and `delete`, and `constexpr` checked by
+`static_assert` (11b); and exceptions thrown through frames that destroy their objects, caught by reference, by a base
+and by value, and rethrown (11c).  Each seed chooses its features at random (swarm testing); `-features` names them.
+Its checksum is the same on any target because it is written so:
+
+- every operation is on `uint32_t` or `uint64_t`, its operands cast first, so int's width never shows;
+- at most one operand of an operator or a call has a side effect, so the order of evaluation never shows;
+- copy and move constructors log nothing, and an object that may be a copy elided (one returned by value, a
+  temporary passed by value, a thrown exception) adds its destructor's value to a sum, whose order doesn't count;
+- each call of an overload set has an argument matching one candidate exactly, or by a derived-to-base conversion or
+  a user conversion no int promotion takes part in, as its resolver (`Resolve`) decides.
+
+A program of set `g` must agree under g++ at `-O0` and `-O2`, with the sanitizers and without copy elision; triage
+and the reducer add clang++.  `test_cppgen.py` checks the resolver, that a seed makes one program, a few programs,
+and that `trace.py` leaves a program's checksum as it was.
+
+### Tracing a failure
+
+```sh
+python3 Tests/TestCppCompiler65Lib/Differential/trace.py ~/CodaphelaDiff/runs/<run>/failures/g-cpp-<seed> -exe <build>/TestCppCompiler65Lib -root <folder>
+```
+
+Every `Mix` the program makes once `main` has begun is printed with the line it is called from, natively (g++
+`-m32`) and on `-target` (the 65C64 by default; a set `g` program differs on both targets alike when the front end is
+at fault), and the first that differs is shown with its line: a call that chose another function, a branch taken the
+other way.  Then the checksum's terms at the start of `main` and at its end (`g_sum`'s order doesn't count, so only
+its total is shown).  It builds the program twice, where cvise builds each try six ways, so it is the first thing to
+run on a failure; findings 10 to 13 were found so.  It works in a temporary folder (`-work` keeps one, with its copy
+of the test folder, for the next trace) and writes nothing in the failure's.  Options: `-steps` (400 million:
+printing is slow) and `-root`, as `difftest.py`'s.

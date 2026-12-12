@@ -2,15 +2,18 @@
 # night.py: a night's differential run (CppCompilerLib/DifferentialTestingPlan.txt step 9).  README.md beside this
 # says how to run it.
 #
-#   python3 night.py [-hours 7] [-emi-hours 2] [-reduce-hours 2] [-jobs 12] [-min-free 50] [-seed <first>] [-keep]
+#   python3 night.py [-hours 4] [-gen-hours 4] [-emi-hours 2] [-reduce-hours 2] [-jobs 12] [-min-free 50] [-seed <first>]
+#                    [-gen-seed <first>] [-keep]
 #
 # 1. Refuses to start with less than -min-free GB free, or while another night's run is going.
 # 2. Snapshots what is committed (git archive HEAD of CommonLibraries, and of HCP65's Libraries and this suite) into
 #    ~/CodaphelaDiff/night/<run>/src: uncommitted work in the checkouts is not tested and is never touched.
 # 3. Builds the snapshot's TestCppCompiler65Lib, Release x64, in ~/CodaphelaDiff/night/<run>/build.
-# 4. difftest.py for -hours, from the seed after the last night's (~/CodaphelaDiff/night/next_seed).
-# 4b. emi.py for -emi-hours on that run's programs that agreed (step 10; question 23: added after the 7, not taken
-#    from them): their variants' failures go in the run's failures folder with the rest.
+# 4. difftest.py for -hours, from the seed after the last night's (~/CodaphelaDiff/night/next_seed), then for
+#    -gen-hours our own generator's, cppgen.py, from the seed after its last night's (next_gen_seed; step 11, question
+#    26: 3 of Csmith's 7 hours and 1 more).
+# 4b. emi.py for -emi-hours on that run's programs that agreed, both generators' (step 10; question 23: added after
+#    the programs, not taken from them): their variants' failures go in the run's failures folder with the rest.
 # 5. triage.py on every kept failure; then, for each group of the compiler's failures (pile d) that no open finding
 #    is marked with (or by a pattern of patterns.txt) and known.txt doesn't list, reduce.py on its first failure and
 #    triage.py again, for at most -reduce-hours.  A fixed finding's mark (its "Since:" line) explains a failure only
@@ -64,6 +67,7 @@ class CNight:
 		self.szRuns = os.path.expanduser(a.runs)
 		self.szLock = os.path.join(self.szNight, 'lock')
 		self.szNext = os.path.join(self.szNight, 'next_seed')
+		self.szNextGen = os.path.join(self.szNight, 'next_gen_seed')		#cppgen.py's.
 		self.aszReport = []
 		self.dTimes = {}
 
@@ -195,11 +199,13 @@ class CNight:
 				iSeed = int(f.read())
 		else:
 			iSeed = FIRST_SEED
+		iGenSeed = a.gen_seed or (int(open(self.szNextGen).read()) if os.path.exists(self.szNextGen) else 1)
 		fStart = time.time()
 		szDiffLog = os.path.join(szLogs, 'difftest.txt')
 		setBefore = set(os.listdir(self.szRuns))
 		Run([sys.executable, os.path.join(HERE, 'difftest.py'), '-exe', self.szExe, '-root', self.szSrc, '-runs', self.szRuns, '-seeds', '%d-' % iSeed,
-			 '-hours', str(a.hours), '-jobs', str(a.jobs), '-steps', str(a.steps), '-min-free', '0', '-commit', self.szCommit], szDiffLog)
+			 '-hours', str(a.hours), '-jobs', str(a.jobs), '-steps', str(a.steps), '-min-free', '0', '-commit', self.szCommit]
+			+ (['-gen-hours', str(a.gen_hours), '-gen-seeds', '%d-' % iGenSeed] if a.gen_hours > 0 else []), szDiffLog)
 		self.Phase('programs', fStart)
 		aszNew = sorted(setBefore ^ set(os.listdir(self.szRuns)))
 		if len(aszNew) != 1 or not os.path.exists(os.path.join(self.szRuns, aszNew[0], 'run.json')):
@@ -213,6 +219,9 @@ class CNight:
 		if dRun.get('last_seed') is not None:
 			with open(self.szNext, 'w') as f:
 				f.write('%d\n' % (dRun['last_seed'] + 1))
+		if dRun.get('last_gen_seed') is not None:
+			with open(self.szNextGen, 'w') as f:
+				f.write('%d\n' % (dRun['last_gen_seed'] + 1))
 		shutil.copy(szDiffLog, os.path.join(self.szRun, 'difftest.txt'))
 		Log('Programs done: %s' % self.szRun)
 
@@ -327,13 +336,15 @@ class CNight:
 def main():
 	os.environ['LC_ALL'] = 'C'		#gcc's messages in plain quotes, as triage.py wants.
 	p = argparse.ArgumentParser(description='A night\'s differential run (README.md).')
-	p.add_argument('-hours', type=float, default=7, help='hours to start programs in')
+	p.add_argument('-hours', type=float, default=4, help='hours to start Csmith\'s programs in')
+	p.add_argument('-gen-hours', dest='gen_hours', type=float, default=4, help='hours to start cppgen.py\'s programs in, after them; 0 for none')
 	p.add_argument('-emi-hours', dest='emi_hours', type=float, default=2, help='hours of EMI variants after the programs (emi.py); 0 for none')
 	p.add_argument('-reduce-hours', dest='reduce_hours', type=float, default=2, help='hours to reduce the new groups in, at most one each')
 	p.add_argument('-jobs', type=int, default=12)
 	p.add_argument('-steps', type=int, default=20, help='millions of steps a program may run on a target')
 	p.add_argument('-min-free', dest='min_free', type=int, default=50, help='GB that must be free to start')
 	p.add_argument('-seed', type=int, help='the first seed; else the one after the last night\'s')
+	p.add_argument('-gen-seed', dest='gen_seed', type=int, help='cppgen.py\'s first seed; else the one after the last night\'s')
 	p.add_argument('-work', default='~/CodaphelaDiff/night', help='where the snapshot and its build go')
 	p.add_argument('-runs', default='~/CodaphelaDiff/runs', help='where the run\'s folder is made')
 	p.add_argument('-keep', action='store_true', help='keep the snapshot and its build')

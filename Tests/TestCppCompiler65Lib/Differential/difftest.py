@@ -6,6 +6,12 @@
 #
 #   python3 difftest.py -exe <TestCppCompiler65Lib> [-root <folder>] [-runs <folder>] [-seeds 1-100] [-sets a,b]
 #                       [-langs c,cpp] [-jobs 12] [-steps 20] [-slow 0.1] [-min-free 50] [-commit <id>] [-hours <h>]
+#                       [-gen-seeds 1-] [-gen-hours <h>]
+#
+# Set g is our own generator's, cppgen.py (step 11): C++ only, checked by g++ -pedantic-errors and, as nothing like
+# Csmith's safe_math keeps it defined, run clean under UBSan and ASan too, built without copy elision (which the
+# checksum mustn't depend on).  With -gen-hours it runs after the sets of
+# -sets, from -gen-seeds, for that many hours more (question 26).
 import argparse, csv, datetime, itertools, json, os, re, shutil, subprocess, sys, threading, time
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -23,8 +29,26 @@ RUNNER_TIMEOUT = 600								#Seconds for one TestCppCompiler65Lib process, both 
 SETS = {
 	'a': (['--no-argc'], 2),
 	'b': (['--no-argc', '--no-bitfields', '--no-unions', '--no-volatiles', '--no-packed-struct'], 4),
+	'g': None,
 }
+GENERATED = 'g'										#The set cppgen.py writes.
+#cppgen.py's programs' check: UBSan and ASan, and no copy elision, which C++14 allows but doesn't require, so a
+#program whose checksum depends on it is the generator's fault (step 11's rules).
+SANITIZERS = ['-fsanitize=undefined,address', '-fno-sanitize-recover=all', '-fno-elide-constructors']
+EXCEPTIONS = re.compile(r'\b(try|throw|catch)\b')
 CHECKSUM = re.compile(r'checksum = ([0-9A-F]{8})')
+
+
+def Langs(szSet, aszLangs):
+	#The languages a set is made in: cppgen.py's programs are C++ only.
+	return ['cpp'] if szSet == GENERATED else aszLangs
+
+
+def GenerateArgs(szSet, szLang, iSeed):
+	#The command that writes a program of a set to stdout, run in a folder holding its platform.info for Csmith's sets.
+	if szSet == GENERATED:
+		return [sys.executable, '-B', os.path.join(HERE, 'cppgen.py'), '-seed', str(iSeed)]
+	return CsmithArgs(szSet, szLang, iSeed)
 
 
 def CsmithArgs(szSet, szLang, iSeed):
@@ -85,6 +109,9 @@ def Ours(szExe, szTestDir, szFile, szInclude, iSteps, szTargets=None, aszSwitche
 	#TestCppCompiler65Lib's TEST_CPP_DIFFERENTIAL on szFile, run in szTestDir: each target's JSON line, with its checksum.
 	#aszSwitches: triage's environment variables (README.md's "The runner"), each set to 1.
 	dEnv = dict(os.environ, TEST_CPP_DIFFERENTIAL=szFile, TEST_CPP_DIFFERENTIAL_INCLUDE=szInclude, TEST_CPP_DIFFERENTIAL_STEPS=str(iSteps), BASELIB_BREAK='0')
+	with open(szFile, encoding='latin-1') as f:
+		if EXCEPTIONS.search(f.read()):
+			dEnv['TEST_CPP_DIFFERENTIAL_EXCEPTIONS'] = '1'		#Built with exceptions (step 11c).
 	if szTargets:
 		dEnv['TEST_CPP_DIFFERENTIAL_TARGETS'] = szTargets
 	for szSwitch in aszSwitches:
@@ -143,6 +170,7 @@ class CRun:
 		self.szFailures = os.path.join(self.szDir, 'failures')
 		self.cLock = threading.Lock()
 		self.aszRefusals = set()		#(target, first error) pairs a kept program has shown (question 15).
+		self.iGeneratorKept = 0
 
 	def Prepare(self):
 		#The run's folder: Csmith's runtime with our header, a private copy of the test's folder (CLAUDE.md: tests
@@ -150,24 +178,28 @@ class CRun:
 		CopyRuntime(self.szRuntime)
 		self.szTestDir = CopyTree(self.szRoot, self.szTree)
 		os.makedirs(self.szFailures)
-		for szSet in self.a.sets:
-			for szLang in self.a.langs:
+		for szSet in self.a.sets + ([GENERATED] if self.a.gen_hours and GENERATED not in self.a.sets else []):
+			for szLang in Langs(szSet, self.a.langs):
 				szGen = self.GenDir(szSet, szLang)
 				os.makedirs(szGen)
-				with open(os.path.join(szGen, 'platform.info'), 'w') as f:
-					f.write(PlatformInfo(szSet))
+				if szSet != GENERATED:
+					with open(os.path.join(szGen, 'platform.info'), 'w') as f:
+						f.write(PlatformInfo(szSet))
 
 	def GenDir(self, szSet, szLang):
 		return os.path.join(self.szDir, 'gen', '%s-%s' % (szSet, szLang))
 
-	def Native(self, szFile, szLang, szOpt, szWork):
-		szExe = os.path.join(szWork, 'native' + szOpt)
-		rc, out, err, fCompile = Run(Compiler(szLang) + ['-m32', szOpt, '-w', '-I' + self.szRuntime, szFile, '-o', szExe], 300)
+	def Native(self, szFile, szLang, szOpt, szWork, aszMore=()):
+		szExe = os.path.join(szWork, 'native' + szOpt + ('san' if aszMore else ''))
+		rc, out, err, fCompile = Run(Compiler(szLang) + ['-m32', szOpt, '-w', '-I' + self.szRuntime] + list(aszMore) + [szFile, '-o', szExe], 300)
 		if rc != 0:
 			return {'built': False, 'compile_s': round(fCompile, 3)}
-		rc, out, err, fRun = Run([szExe], NATIVE_TIMEOUT)
+		rc, out, err, fRun = Run([szExe], NATIVE_TIMEOUT * (4 if aszMore else 1), dEnv=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
 		os.remove(szExe)
-		return {'built': True, 'rc': rc, 'checksum': Checksum(out), 'compile_s': round(fCompile, 3), 'run_s': round(fRun, 3)}
+		d = {'built': True, 'rc': rc, 'checksum': Checksum(out), 'compile_s': round(fCompile, 3), 'run_s': round(fRun, 3)}
+		if err.strip():
+			d['stderr'] = err.strip()[:500]
+		return d
 
 
 	def One(self, tJob):
@@ -178,7 +210,7 @@ class CRun:
 		szFile = os.path.join(szWork, 'p%d.%s' % (iSeed, szLang))
 		d = {'set': szSet, 'lang': szLang, 'seed': iSeed, 'times': {}}
 
-		rc, out, err, t = Run(CsmithArgs(szSet, szLang, iSeed), 120, self.GenDir(szSet, szLang))
+		rc, out, err, t = Run(GenerateArgs(szSet, szLang, iSeed), 120, self.GenDir(szSet, szLang))
 		d['times']['generate'] = t
 		d['lines'] = out.count('\n')
 		if rc != 0:
@@ -197,6 +229,8 @@ class CRun:
 			d['O0'] = self.Native(szFile, szLang, '-O0', szWork)
 			if d['O0'].get('rc') == 0 and d['O0'].get('checksum') and d['O0']['run_s'] <= self.a.slow:
 				d['O2'] = self.Native(szFile, szLang, '-O2', szWork)
+				if szSet == GENERATED:
+					d['sanitizers'] = self.Native(szFile, szLang, '-O0', szWork, SANITIZERS)
 			d['times']['native'] = time.time() - fStart
 
 		if not d['valid']:
@@ -207,6 +241,8 @@ class CRun:
 			d['outcome'] = 'native slow'
 		elif d['O2'].get('checksum') != d['O0']['checksum']:
 			d['outcome'] = 'native O0 != O2'
+		elif 'sanitizers' in d and (d['sanitizers'].get('rc') != 0 or d['sanitizers'].get('stderr') or d['sanitizers'].get('checksum') != d['O0']['checksum']):
+			d['outcome'] = 'native sanitizers'		#cppgen.py's fault, not the compiler's: the first few are kept.
 		else:
 			d['ours'] = Ours(self.szExe, self.szTestDir, szFile, self.szRuntime, self.a.steps)
 			d['times']['ours'] = d['ours']['wall_s']
@@ -214,7 +250,7 @@ class CRun:
 			d['first_errors'] = {t: FirstError(d['ours'], t) for t in TARGETS if d['targets'][t] == 'refused'}
 			d['outcome'] = 'agrees' if all(o == 'agrees' for o in d['targets'].values()) else 'failed'
 
-		d['kept'] = d['outcome'] == 'failed' and self.Keep(d)
+		d['kept'] = (d['outcome'] == 'failed' and self.Keep(d)) or (d['outcome'] == 'native sanitizers' and self.KeepGenerator())
 		if d['kept']:
 			szKeep = os.path.join(self.szFailures, szName)
 			os.makedirs(szKeep)
@@ -224,6 +260,12 @@ class CRun:
 				json.dump(d, f, indent=1)
 		shutil.rmtree(szWork)
 		return d
+
+	def KeepGenerator(self):
+		#The first five of cppgen.py's programs the sanitizers stop: its faults, kept beside the compiler's to mend it.
+		with self.cLock:
+			self.iGeneratorKept += 1
+			return self.iGeneratorKept <= 5
 
 	def Keep(self, d):
 		#Whether a failing program keeps its folder (DifferentialTestingPlan.txt step 5, question 15): always for wrong
@@ -266,14 +308,20 @@ class CRun:
 		print('Run %s: commit %s, %s' % (self.szDir, self.szCommit, szCsmith), flush=True)
 
 		#The seeds in order, each with every set and language; with -hours no program starts after that time, and an
-		#open range ("1001-") runs until it.
+		#open range ("1001-") runs until it.  With -gen-hours, then cppgen.py's from -gen-seeds for that long (a phase
+		#of its own, its seeds counted apart).
 		iFirst, szLast = a.seeds.split('-')
 		iFirst = int(iFirst)
 		cSeeds = itertools.count(iFirst) if szLast == '' else range(iFirst, int(szLast) + 1)
-		iJobs = None if szLast == '' else (int(szLast) - iFirst + 1) * len(a.sets) * len(a.langs)
-		cJobs = ((s, l, i) for i in cSeeds for s in a.sets for l in a.langs)
-		fDeadline = time.time() + a.hours * 3600 if a.hours else None
-		iLastSeed = None
+		iJobs = None if szLast == '' else (int(szLast) - iFirst + 1) * sum(len(Langs(s, a.langs)) for s in a.sets)
+		cJobs = ((s, l, i) for i in cSeeds for s in a.sets for l in Langs(s, a.langs))
+		aPhases = [[cJobs, time.time() + a.hours * 3600 if a.hours else None, 'seeds', None]]
+		if a.gen_hours:
+			iGenFirst, szGenLast = a.gen_seeds.split('-')
+			cGenSeeds = itertools.count(int(iGenFirst)) if szGenLast == '' else range(int(iGenFirst), int(szGenLast) + 1)
+			aPhases.append([((GENERATED, 'cpp', i) for i in cGenSeeds), None, 'gen_seeds', a.gen_hours])
+			iJobs = None
+		dLast = {}
 		aszColumns = ['set', 'lang', 'seed', 'lines', 'outcome', 'kept', 'native', 'native_s'] + ['%s_%s' % (t, k) for t in TARGETS for k in ('outcome', 'checksum', 'steps', 'compile_s', 'first_error')] + ['runner_s', 'generate_s', 'strict_s', 'native_total_s']
 		aResults = []
 		fStart = time.time()
@@ -282,13 +330,19 @@ class CRun:
 			cWriter.writerow(aszColumns)
 			setRunning = set()
 			i = 0
+			iPhase = 0
 			while True:
-				#Twice the jobs in flight, so the pool never waits for the next to be submitted.
-				while len(setRunning) < 2 * a.jobs and (fDeadline is None or time.time() < fDeadline):
-					tJob = next(cJobs, None)
+				#Twice the jobs in flight, so the pool never waits for the next to be submitted.  A phase ends when its
+				#seeds or its hours do; the next one's hours start then.
+				while iPhase < len(aPhases) and len(setRunning) < 2 * a.jobs:
+					aPhase = aPhases[iPhase]
+					if aPhase[1] is None and aPhase[3]:
+						aPhase[1] = time.time() + aPhase[3] * 3600
+					tJob = next(aPhase[0], None) if aPhase[1] is None or time.time() < aPhase[1] else None
 					if tJob is None:
-						break
-					iLastSeed = tJob[2]
+						iPhase += 1
+						continue
+					dLast[aPhase[2]] = tJob[2]
 					setRunning.add(cPool.submit(self.One, tJob))
 				if not setRunning:
 					break
@@ -306,16 +360,22 @@ class CRun:
 					fCsv.flush()
 					i += 1
 					if i % 100 == 0:
-						print('%d of %s' % (i, iJobs or 'until %s' % time.strftime('%H:%M', time.localtime(fDeadline))), flush=True)
+						fUntil = aPhases[min(iPhase, len(aPhases) - 1)][1]
+						print('%d of %s' % (i, iJobs or 'until %s' % time.strftime('%H:%M', time.localtime(fUntil or time.time()))), flush=True)
 		fWall = time.time() - fStart
 
 		shutil.rmtree(os.path.join(self.szDir, 'gen'))
 		shutil.rmtree(os.path.join(self.szDir, 'work'), ignore_errors=True)
 		shutil.rmtree(self.szTree)
 		dRun['finished'] = datetime.datetime.now().isoformat(timespec='seconds')
+		iLastSeed = dLast.get('seeds')
 		dRun['seeds'] = '%d-%d' % (iFirst, iLastSeed) if iLastSeed is not None else a.seeds
 		dRun['last_seed'] = iLastSeed
 		dRun['hours'] = a.hours
+		if a.gen_hours:
+			dRun['gen_seeds'] = '%s-%d' % (a.gen_seeds.split('-')[0], dLast['gen_seeds']) if 'gen_seeds' in dLast else a.gen_seeds
+			dRun['last_gen_seed'] = dLast.get('gen_seeds')
+			dRun['gen_hours'] = a.gen_hours
 		dRun['wall_s'] = round(fWall)
 		with open(os.path.join(self.szDir, 'run.json'), 'w') as f:
 			json.dump(dRun, f, indent=1)
@@ -336,7 +396,15 @@ def Report(aResults, dRun, szDir):
 	aszLines = []
 	fWall = dRun['wall_s']
 	aszLines.append('Differential run %s, commit %s, %s' % (os.path.basename(szDir), dRun['commit'], dRun['csmith']))
-	aszLines.append('Seeds %s, sets %s, languages %s, %d jobs, %d million steps; %d programs in %d s (%.0f an hour)' % (dRun['seeds'], ','.join(dRun['sets']), ','.join(dRun['langs']), dRun['jobs'], dRun['steps_millions'], len(aResults), fWall, len(aResults) * 3600.0 / max(fWall, 1)))
+	aszLangs = sorted(set(szLang for szSet in dRun['sets'] for szLang in Langs(szSet, dRun['langs'])))
+	aszLines.append('Seeds %s, sets %s, languages %s, %d jobs, %d million steps; %d programs in %d s (%.0f an hour)' % (dRun['seeds'], ','.join(dRun['sets']), ','.join(aszLangs), dRun['jobs'], dRun['steps_millions'], len(aResults), fWall, len(aResults) * 3600.0 / max(fWall, 1)))
+	if dRun.get('gen_hours'):
+		aszLines.append('Then cppgen.py\'s programs (set g) for %g hours, seeds %s' % (dRun['gen_hours'], dRun['gen_seeds']))
+	aszSets = sorted(set(d['set'] for d in aResults))
+	if len(aszSets) > 1:
+		for szSet in aszSets:
+			cSet = Counter(d['outcome'] for d in aResults if d['set'] == szSet)
+			aszLines.append('  Set %s: %s' % (szSet, ', '.join('%s %d' % (k, v) for k, v in cSet.most_common())))
 	aszLines.append('')
 	cOutcomes = Counter(d['outcome'] for d in aResults)
 	aszLines.append('Programs: ' + ', '.join('%s %d' % (k, v) for k, v in cOutcomes.most_common()))
@@ -399,6 +467,8 @@ def main():
 	p.add_argument('-min-free', dest='min_free', type=int, default=50, help='GB that must be free to start')
 	p.add_argument('-commit', help='the commit the exe was built from, where -root has no git')
 	p.add_argument('-hours', type=float, help='start no program after this many hours; needed for an open range of seeds, "1001-"')
+	p.add_argument('-gen-hours', dest='gen_hours', type=float, help='then cppgen.py\'s programs (set g) for this many hours more')
+	p.add_argument('-gen-seeds', dest='gen_seeds', default='1-', help='cppgen.py\'s seeds for -gen-hours, first-last or first-')
 	a = p.parse_args()
 	if not re.fullmatch(r'\d+-\d*', a.seeds):
 		p.error('-seeds is first-last, or first- with -hours')

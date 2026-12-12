@@ -32,8 +32,10 @@ import difftest
 
 #A statement that can be replaced by ";": a line that ends with ';' and isn't a declaration, a label or a loop's
 #head (for (a; b; c) spans one line in Csmith's programs, but a line ending in ';' inside one isn't a statement).
+#cppgen.py's programs (set g) declare its classes K<n>, enums E<n>, class templates B<n>, literal classes L<n>, auto and
+#constexpr.
 DECLARATION = re.compile(r'^(static\s+|const\s+|volatile\s+|register\s+)*(u?int(8|16|32|64)_t|struct\s+S\d+|union\s+U\d+|'
-						 r'int|char|short|long|unsigned|signed|void|float|double)\b')
+						 r'int|char|short|long|unsigned|signed|void|float|double|K\d+|E\d+|B\d+|L\d+|auto|bool|constexpr)\b')
 HEAD = re.compile(r'^(for|while|if|switch|do|else|case|default)\b')
 LABEL = re.compile(r'^\w+\s*:')
 
@@ -49,13 +51,21 @@ def Deletable(szLine):
 
 
 def Unreached(szGcov):
-	#The line numbers gcov's text marks as code that never ran ("#####"), of the program's own file.
-	aiLines = []
+	#The line numbers gcov's text marks as code that never ran ("#####"), of the program's own file.  A template's
+	#lines are listed again for each instance (cppgen.py's programs, set g): a line that ran in any of them, or in the
+	#file's own listing, ran.
+	setNever = set()
+	setRan = set()
 	for szLine in szGcov.splitlines():
 		aszParts = szLine.split(':', 2)
-		if len(aszParts) == 3 and aszParts[0].strip() == '#####':
-			aiLines.append(int(aszParts[1]))
-	return aiLines
+		if len(aszParts) != 3 or not aszParts[1].strip().isdigit():
+			continue
+		szCount = aszParts[0].strip().rstrip('*')
+		if szCount == '#####':
+			setNever.add(int(aszParts[1]))
+		elif szCount.isdigit() or re.match(r'^\d+(\.\d+)?[kMGT]?$', szCount):
+			setRan.add(int(aszParts[1]))
+	return sorted(setNever - setRan)
 
 
 def Variant(aszLines, aiCandidates, szKey):
@@ -99,9 +109,10 @@ class CEmi:
 		szName = self.Name(r)
 		szDir = os.path.join(self.szWork, szName)
 		os.makedirs(szDir)
-		with open(os.path.join(szDir, 'platform.info'), 'w') as f:
-			f.write(difftest.PlatformInfo(r['set']))
-		rc, out, err, t = difftest.Run(difftest.CsmithArgs(r['set'], r['lang'], int(r['seed'])), 120, szDir)
+		if r['set'] != difftest.GENERATED:
+			with open(os.path.join(szDir, 'platform.info'), 'w') as f:
+				f.write(difftest.PlatformInfo(r['set']))
+		rc, out, err, t = difftest.Run(difftest.GenerateArgs(r['set'], r['lang'], int(r['seed'])), 120, szDir)
 		if rc != 0:
 			return None
 		szFile = os.path.join(szDir, 'p%s.%s' % (r['seed'], r['lang']))
