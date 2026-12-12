@@ -60,6 +60,10 @@ char	gacShellOutput[SHELL_OUTPUT_SIZE];		//What is written and not yet sent to t
 uint16	guiShellOutput;
 SShellJob	gasShellJobs[SHELL_MAX_JOBS];
 
+//The days and months, as date writes them.
+static const char* const	gaszShellDays[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+static const char* const	gaszShellMonths[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -1136,98 +1140,120 @@ static void ShellWriteZone(int16 iMinutes)
 	{
 		iMinutes = (int16)-iMinutes;
 	}
-	ShellWriteChar((char)('0' + iMinutes / 600));
-	ShellWriteChar((char)('0' + iMinutes / 60 % 10));
+	ShellWriteTwo((uint16)(iMinutes / 60));
 	ShellWriteChar(':');
-	ShellWriteChar((char)('0' + iMinutes % 60 / 10));
-	ShellWriteChar((char)('0' + iMinutes % 10));
+	ShellWriteTwo((uint16)(iMinutes % 60));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// date -zone [minutes]: the zone, or sets it (the minutes ahead of UTC)
+// and keeps it in SHELL_ZONE_PATH.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellDateZone(uint16 uiWords, char** aszWords)
+{
+	char	szZone[8];
+	int16	iMinutes;
+	uint16	uiMinutes;
+
+	if (uiWords == 2)
+	{
+		KernalGetZone(&iMinutes);
+		ShellWriteZone(iMinutes);
+		ShellWriteChar('\n');
+		return;
+	}
+	if (!ShellZoneOf(aszWords[2], &iMinutes))
+	{
+		ShellWrite("date: the zone is the minutes ahead of UTC, -720 to +840.\n");
+		return;
+	}
+	KernalSetZone(iMinutes);
+	uiMinutes = (uint16)((iMinutes < 0) ? -iMinutes : iMinutes);
+	szZone[0] = (iMinutes < 0) ? '-' : '+';
+	szZone[1] = (char)('0' + uiMinutes / 100);
+	szZone[2] = (char)('0' + uiMinutes / 10 % 10);
+	szZone[3] = (char)('0' + uiMinutes % 10);
+	szZone[4] = '\n';
+	if (KernalFileWrite(SHELL_ZONE_PATH, szZone, 5) != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("date: the zone couldn't be kept in " SHELL_ZONE_PATH ".\n");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// date YYYY-MM-DD hh:mm:ss: sets the clock to that local time.  False,
+// having said why, if it isn't set.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellDateSet(uint16 uiWords, char** aszWords)
+{
+	struct tm	sTime;
+	time_t		tTime;
+	const char*	szDate;
+	const char*	szTime;
+	uint16		uiResult;
+	int			iDay;
+
+	memset(&sTime, 0, sizeof(struct tm));
+	szDate = aszWords[1];
+	szTime = (uiWords == 3) ? aszWords[2] : "";
+	if ((uiWords != 3) ||
+		!ShellDigits(&szDate, 4, '-', &sTime.tm_year) || !ShellDigits(&szDate, 2, '-', &sTime.tm_mon) || !ShellDigits(&szDate, 2, 0, &sTime.tm_mday) || (*szDate != '\0') ||
+		!ShellDigits(&szTime, 2, ':', &sTime.tm_hour) || !ShellDigits(&szTime, 2, ':', &sTime.tm_min) || !ShellDigits(&szTime, 2, 0, &sTime.tm_sec) || (*szTime != '\0') ||
+		(sTime.tm_mon < 1) || (sTime.tm_mon > 12) || (sTime.tm_mday < 1) || (sTime.tm_mday > 31) || (sTime.tm_hour > 23) || (sTime.tm_min > 59) || (sTime.tm_sec > 59))
+	{
+		ShellWrite("Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]\n");
+		return false;
+	}
+	sTime.tm_year -= 1900;
+	sTime.tm_mon--;
+	iDay = sTime.tm_mday;
+	tTime = mktime(&sTime);
+	if (sTime.tm_mday != iDay)
+	{
+		ShellWrite("date: the month hasn't that day.\n");
+		return false;
+	}
+	uiResult = KernalSetTime(tTime);
+	if (uiResult == KERNAL_RESULT_NO_CLOCK)
+	{
+		ShellWrite("date: the machine has no clock.\n");
+		return false;
+	}
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite("date: the clock keeps 2000 to 2199.\n");
+		return false;
+	}
+	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // date: the local date and time, and the zone.  date 2026-12-11 14:35:02
-// sets the clock (local time).  date -zone [minutes]: the zone, or sets
-// it (the minutes ahead of UTC) and keeps it in SHELL_ZONE_PATH.
+// sets the clock first (ShellDateSet); date -zone (ShellDateZone).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellDate(uint16 uiWords, char** aszWords)
 {
-	static const char* const	aszDays[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
-	static const char* const	aszMonths[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 	time_t		tTime;
 	struct tm*	psTime;
-	struct tm	sTime;
 	int16		iMinutes;
-	const char*	sz;
-	uint16		uiResult;
-	int			iDay;
-	char		szZone[8];
 
 	if ((uiWords > 1) && (strcmp(aszWords[1], "-zone") == 0))
 	{
-		if (uiWords == 2)
-		{
-			KernalGetZone(&iMinutes);
-			ShellWriteZone(iMinutes);
-			ShellWriteChar('\n');
-			return true;
-		}
-		if (!ShellZoneOf(aszWords[2], &iMinutes))
-		{
-			ShellWrite("date: the zone is the minutes ahead of UTC, -720 to +840.\n");
-			return true;
-		}
-		KernalSetZone(iMinutes);
-		szZone[0] = (iMinutes < 0) ? '-' : '+';
-		uiResult = (uint16)((iMinutes < 0) ? -iMinutes : iMinutes);
-		szZone[1] = (char)('0' + uiResult / 100);
-		szZone[2] = (char)('0' + uiResult / 10 % 10);
-		szZone[3] = (char)('0' + uiResult % 10);
-		szZone[4] = '\n';
-		if (KernalFileWrite(SHELL_ZONE_PATH, szZone, 5) != KERNAL_RESULT_SUCCESS)
-		{
-			ShellWrite("date: the zone couldn't be kept in " SHELL_ZONE_PATH ".\n");
-		}
+		ShellDateZone(uiWords, aszWords);
 		return true;
 	}
-
-	if (uiWords > 1)
+	if ((uiWords > 1) && !ShellDateSet(uiWords, aszWords))
 	{
-		memset(&sTime, 0, sizeof(struct tm));
-		sz = aszWords[1];
-		if ((uiWords != 3) || !ShellDigits(&sz, 4, '-', &sTime.tm_year) || !ShellDigits(&sz, 2, '-', &sTime.tm_mon) || !ShellDigits(&sz, 2, 0, &sTime.tm_mday) || (*sz != '\0'))
-		{
-			ShellWrite("Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]\n");
-			return true;
-		}
-		sz = aszWords[2];
-		if (!ShellDigits(&sz, 2, ':', &sTime.tm_hour) || !ShellDigits(&sz, 2, ':', &sTime.tm_min) || !ShellDigits(&sz, 2, 0, &sTime.tm_sec) || (*sz != '\0') ||
-			(sTime.tm_mon < 1) || (sTime.tm_mon > 12) || (sTime.tm_mday < 1) || (sTime.tm_mday > 31) || (sTime.tm_hour > 23) || (sTime.tm_min > 59) || (sTime.tm_sec > 59))
-		{
-			ShellWrite("Use: date [YYYY-MM-DD hh:mm:ss] or date -zone [minutes]\n");
-			return true;
-		}
-		sTime.tm_year -= 1900;
-		sTime.tm_mon--;
-		iDay = sTime.tm_mday;
-		tTime = mktime(&sTime);
-		if (sTime.tm_mday != iDay)
-		{
-			ShellWrite("date: the month hasn't that day.\n");
-			return true;
-		}
-		uiResult = KernalSetTime(tTime);
-		if (uiResult == KERNAL_RESULT_NO_CLOCK)
-		{
-			ShellWrite("date: the machine has no clock.\n");
-			return true;
-		}
-		if (uiResult != KERNAL_RESULT_SUCCESS)
-		{
-			ShellWrite("date: the clock keeps 2000 to 2199.\n");
-			return true;
-		}
+		return true;
 	}
 
 	if (KernalGetTime(&tTime) != KERNAL_RESULT_SUCCESS)
@@ -1237,22 +1263,19 @@ static bool ShellDate(uint16 uiWords, char** aszWords)
 	}
 	psTime = localtime(&tTime);
 	KernalGetZone(&iMinutes);
-	ShellWrite(aszDays[psTime->tm_wday]);
+	ShellWrite(gaszShellDays[psTime->tm_wday]);
 	ShellWriteChar(' ');
 	ShellWriteNumber((uint32)psTime->tm_mday, 1);
 	ShellWriteChar(' ');
-	ShellWrite(aszMonths[psTime->tm_mon]);
+	ShellWrite(gaszShellMonths[psTime->tm_mon]);
 	ShellWriteChar(' ');
 	ShellWriteNumber((uint32)(psTime->tm_year + 1900), 1);
 	ShellWriteChar(' ');
-	ShellWriteChar((char)('0' + psTime->tm_hour / 10));
-	ShellWriteChar((char)('0' + psTime->tm_hour % 10));
+	ShellWriteTwo((uint16)psTime->tm_hour);
 	ShellWriteChar(':');
-	ShellWriteChar((char)('0' + psTime->tm_min / 10));
-	ShellWriteChar((char)('0' + psTime->tm_min % 10));
+	ShellWriteTwo((uint16)psTime->tm_min);
 	ShellWriteChar(':');
-	ShellWriteChar((char)('0' + psTime->tm_sec / 10));
-	ShellWriteChar((char)('0' + psTime->tm_sec % 10));
+	ShellWriteTwo((uint16)psTime->tm_sec);
 	ShellWriteChar(' ');
 	ShellWriteZone(iMinutes);
 	ShellWriteChar('\n');

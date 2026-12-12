@@ -3,9 +3,6 @@
 #include "HCP65ClockDevice.h"
 
 
-#define HCP65_CLOCK_SECONDS_PER_DAY		86400
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // iValue (0 to 99) in BCD.
@@ -136,6 +133,51 @@ void CHCP65ClockDevice::CivilFromDays(int64 iDays, int64* piYear, int* piMonth, 
 	*piDay = (int)(iDayOfYear - (153 * iMonthIndex + 2) / 5 + 1);
 	*piMonth = (int)((iMonthIndex < 10) ? iMonthIndex + 3 : iMonthIndex - 9);
 	*piYear = iYearOfEra + iEra * 400 + ((*piMonth <= 2) ? 1 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The days in month iMonth (1 to 12) of iYear.
+//
+//////////////////////////////////////////////////////////////////////////
+int CHCP65ClockDevice::DaysInMonth(int64 iYear, int iMonth)
+{
+	return (int)(DaysFromCivil(iYear + ((iMonth == 12) ? 1 : 0), (iMonth % 12) + 1, 1) - DaysFromCivil(iYear, iMonth, 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// UTC seconds since 1970 of a date and time.
+//
+//////////////////////////////////////////////////////////////////////////
+int64 CHCP65ClockDevice::TimeFromCivil(int64 iYear, int iMonth, int iDay, int iHour, int iMinute, int iSecond)
+{
+	return DaysFromCivil(iYear, iMonth, iDay) * HCP65_CLOCK_SECONDS_PER_DAY + iHour * 3600 + iMinute * 60 + iSecond;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The date of iTime (UTC seconds since 1970), and the seconds into its day
+// returned.
+//
+//////////////////////////////////////////////////////////////////////////
+int64 CHCP65ClockDevice::CivilFromTime(int64 iTime, int64* piYear, int* piMonth, int* piDay)
+{
+	int64	iDays;
+	int64	iSeconds;
+
+	iDays = iTime / HCP65_CLOCK_SECONDS_PER_DAY;
+	iSeconds = iTime % HCP65_CLOCK_SECONDS_PER_DAY;
+	if (iSeconds < 0)
+	{
+		iSeconds += HCP65_CLOCK_SECONDS_PER_DAY;
+		iDays--;
+	}
+	CivilFromDays(iDays, piYear, piMonth, piDay);
+	return iSeconds;
 }
 
 
@@ -377,7 +419,7 @@ void CHCP65ClockDevice::Freeze(void)
 // date in the mode the control register says; otherwise they stop.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65ClockDevice::Thaw(void)
+void CHCP65ClockDevice::Thaw(void)
 {
 	int		iSecond;
 	int		iMinute;
@@ -389,8 +431,6 @@ bool CHCP65ClockDevice::Thaw(void)
 	int		iWeekday;
 	uint8	uiHours;
 	int64	iDays;
-	int		aiMonthDays[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-	bool	bLeap;
 
 	mbWritten = false;
 	iSecond = HCP65ClockFromBCD(mauiRegisters[HCP65_CLOCK_SECONDS], 0, 59);
@@ -416,21 +456,19 @@ bool CHCP65ClockDevice::Thaw(void)
 	if ((iMonth >= 0) && (iYear >= 0) && (iCentury >= 0))
 	{
 		iYear += iCentury * 100;
-		bLeap = ((iYear % 4) == 0) && (((iYear % 100) != 0) || ((iYear % 400) == 0));
-		iDay = HCP65ClockFromBCD(mauiRegisters[HCP65_CLOCK_DAY], 1, aiMonthDays[iMonth - 1] + (((iMonth == 2) && bLeap) ? 1 : 0));
+		iDay = HCP65ClockFromBCD(mauiRegisters[HCP65_CLOCK_DAY], 1, DaysInMonth(iYear, iMonth));
 	}
 	if ((iSecond < 0) || (iMinute < 0) || (iHour < 0) || (iDay < 0) || (iWeekday < 0))
 	{
 		mbRunning = false;
-		return false;
+		return;
 	}
 
 	iDays = DaysFromCivil(iYear, iMonth, iDay);
-	miTime = iDays * HCP65_CLOCK_SECONDS_PER_DAY + iHour * 3600 + iMinute * 60 + iSecond;
+	miTime = TimeFromCivil(iYear, iMonth, iDay, iHour, iMinute, iSecond);
 	muiTimeTick = muiTick;
 	miWeekdayOffset = (int)((iWeekday - 1 - ((iDays + 4) % 7) + 14) % 7);
 	mbRunning = true;
-	return true;
 }
 
 
@@ -454,14 +492,8 @@ uint8 CHCP65ClockDevice::TimeRegister(int iRegister)
 	{
 		return mauiRegisters[iRegister];
 	}
-	iDays = miTime / HCP65_CLOCK_SECONDS_PER_DAY;
-	iSeconds = miTime % HCP65_CLOCK_SECONDS_PER_DAY;
-	if (iSeconds < 0)
-	{
-		iSeconds += HCP65_CLOCK_SECONDS_PER_DAY;
-		iDays--;
-	}
-	CivilFromDays(iDays, &iYear, &iMonth, &iDay);
+	iSeconds = CivilFromTime(miTime, &iYear, &iMonth, &iDay);
+	iDays = (miTime - iSeconds) / HCP65_CLOCK_SECONDS_PER_DAY;
 	switch (iRegister)
 	{
 	case HCP65_CLOCK_SECONDS:

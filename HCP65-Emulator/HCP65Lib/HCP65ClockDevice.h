@@ -6,6 +6,7 @@
 #define HCP65_CLOCK_DEVICE_NAME			"Clock Device"
 #define HCP65_CLOCK_DEVICE_SOCKET		2				//MPU0's device 2 on Mainboard Small and Full, shared with the Status Device.
 #define HCP65_CLOCK_DEFAULT_START		1767225600LL	//2026-01-01 00:00:00 UTC: where a clock no one has set starts (Kernal/ClockPlan.txt Q4).
+#define HCP65_CLOCK_SECONDS_PER_DAY		86400
 
 //The BQ4802's registers, at offsets with A4 set (A0-A3 pick one; every 32 bytes alias them).  All BCD.
 #define HCP65_CLOCK_A4					0x10
@@ -78,11 +79,14 @@ public:
 
 	static int64	DaysFromCivil(int64 iYear, int iMonth, int iDay);
 	static void		CivilFromDays(int64 iDays, int64* piYear, int* piMonth, int* piDay);
+	static int		DaysInMonth(int64 iYear, int iMonth);
+	static int64	TimeFromCivil(int64 iYear, int iMonth, int iDay, int iHour, int iMinute, int iSecond);
+	static int64	CivilFromTime(int64 iTime, int64* piYear, int* piMonth, int* piDay);
 
 protected:
 	void	Advance(void);
 	void	Freeze(void);
-	bool	Thaw(void);
+	void	Thaw(void);
 	uint8	TimeRegister(int iRegister);
 };
 

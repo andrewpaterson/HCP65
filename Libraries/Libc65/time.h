@@ -25,8 +25,14 @@ struct tm
 };
 
 
+//An extension: the HCP65 kernal's timer's ticks since the program's processor started, __TIME_KERNAL_TICKS_PER_SECOND
+//a second (HCP65User.h's KernalGetTicks and KERNAL_TICKS_PER_SECOND); 0 where there is no kernal.
+#define __TIME_KERNAL_TICKS_PER_SECOND		256
+
+
 extern "C"
 {
+unsigned long	__TimeKernalTicks(void) noexcept;
 time_t		time(time_t* ptTime) noexcept;
 clock_t		clock(void) noexcept;
 struct tm*	localtime(const time_t* ptTime) noexcept;

@@ -2248,7 +2248,8 @@ static void TestKernalClockDated(STestShell* psShell, const char* szName, bool b
 // emulated chip then holds in UTC; what the kernal writes then is dated
 // by it, in local time (Kernal/SeldomCodePlan.txt F1).  ClockFlat.xml's
 // battery is flat: the clock isn't set until date sets it, and what is
-// written before is dated 1980-01-01 00:00, FAT's first date.
+// written before is dated 1980-01-01 00:00, FAT's first date, whatever
+// the zone (+120 there).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalClock(STestKernal* psKernal)
@@ -2329,7 +2330,9 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	TestKernalStopShellOn(&sShell);
 
 	//A flat battery: the kernal finds the clock but it isn't set until date sets it.
-	if (!TestKernalPutSystemFiles() || !TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_FLAT_MACHINE, &szOutput))
+	if (!TestKernalPutSystemFiles() ||
+		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\OS\\CLOCK.TXT", (uint8*)"+120\n", 5) ||
+		!TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_FLAT_MACHINE, &szOutput))
 	{
 		szOutput.Kill();
 		return;
@@ -2345,7 +2348,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(TestShellHas(&szOutput, "\n1980-01-01 00:00              undated/\n"));
 	AssertTrue(TestShellCommand(&sShell, "date 2026-12-11 14:35:02", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nFriday 11 December 2026 14:35:0"));
-	AssertTrue(TestShellHas(&szOutput, " UTC+00:00\n"));
+	AssertTrue(TestShellHas(&szOutput, " UTC+02:00\n"));
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);

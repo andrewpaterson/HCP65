@@ -1,6 +1,7 @@
 #ifndef __KERNAL_INTERRUPTS_H__
 #define __KERNAL_INTERRUPTS_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "UserLib/HCP65User.h"
 #include "KernalDevices.h"
 
 
@@ -38,9 +39,12 @@ extern "C" volatile uint32		guiKernalTicks;			//NMI timer ticks (KERNAL_TICK_SPE
 extern "C" volatile uint32		guiKernalInterrupts;	//Handlers called.
 
 
-//Timer Speed register value: a tick (an NMI) every 2^(21 - 2 * 7) = 128 crystal ticks, 3.90625ms.
+//Timer Speed register value: a tick (an NMI) every 2^(21 - 2 * 7) = 128 crystal ticks, 3.90625ms: HCP65User.h's
+//KERNAL_TICKS_PER_SECOND of the 32768Hz crystal.
 #define KERNAL_TICK_SPEED		7
-#define KERNAL_TICKS_PER_SECOND	256
+#if KERNAL_TICKS_PER_SECOND != (32768 >> (21 - 2 * KERNAL_TICK_SPEED))
+#error KERNAL_TICK_SPEED doesn't make HCP65User.h's KERNAL_TICKS_PER_SECOND.
+#endif
 
 
 void				KernalInitInterrupts(void);

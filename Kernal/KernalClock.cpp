@@ -104,7 +104,7 @@ extern "C" KERNAL_NO_INLINE void KernalClockNow(time_t* ptTime)
 //
 // The kernal's time and localtime, which Libc65's weak ones (a program's,
 // which ask the kernal) give way to: the clock's time (KernalClockNow),
-// and that with the zone added.
+// and that with the zone added (but for the time with no clock).
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" time_t time(time_t* ptTime) noexcept
@@ -124,7 +124,11 @@ extern "C" struct tm* localtime(const time_t* ptTime) noexcept
 {
 	time_t	tLocal;
 
-	tLocal = *ptTime + (time_t)giKernalClockZone * 60;
+	tLocal = *ptTime;
+	if (tLocal != KERNAL_CLOCK_FLOOR)
+	{
+		tLocal += (time_t)giKernalClockZone * 60;		//The time with no clock is 1980-01-01 00:00 in every zone.
+	}
 	return gmtime(&tLocal);
 }
 
@@ -159,11 +163,11 @@ uint16 KernalClockCall(SKernalProgramCall* psCall)
 		return KERNAL_PROCESS_NONE;
 	}
 
-	if (gsKernalStatus.uiClock == KERNAL_CLOCK_NONE)
-	{
-		return KERNAL_PROCESS_NO_CLOCK;
-	}
 	bSet = (psCall->uiCall == KERNAL_PROGRAM_CALL_SET_TIME);
+	if ((gsKernalStatus.uiClock == KERNAL_CLOCK_NONE) || (!bSet && (gsKernalStatus.uiClock != KERNAL_CLOCK_SET)))
+	{
+		return KERNAL_PROCESS_NO_CLOCK;		//No clock, or one not set to read.
+	}
 	if (bSet && !KernalCopyFromUser(auiRegisters, psCall->uiAddress, KERNAL_CLOCK_NUM_REGISTERS))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
@@ -174,9 +178,5 @@ uint16 KernalClockCall(SKernalProgramCall* psCall)
 		gsKernalStatus.uiClock = KERNAL_CLOCK_SET;
 		return KERNAL_PROCESS_NONE;
 	}
-	if (!KernalCopyToUser(psCall->uiAddress, auiRegisters, KERNAL_CLOCK_NUM_REGISTERS))
-	{
-		return KERNAL_PROCESS_BAD_ADDRESS;
-	}
-	return (gsKernalStatus.uiClock == KERNAL_CLOCK_SET) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_NO_CLOCK;
+	return KernalCopyToUser(psCall->uiAddress, auiRegisters, KERNAL_CLOCK_NUM_REGISTERS) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_BAD_ADDRESS;
 }

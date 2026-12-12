@@ -373,7 +373,6 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 	int		iMinute;
 	int		iSecond;
 	char	cEnd;
-	int		aiMonthDays[12] = { 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
 	if ((meType != HMB_Small) && (meType != HMB_Full))
 	{
@@ -389,12 +388,12 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 	if (szStart)
 	{
 		if ((sscanf(szStart, "%d-%d-%dT%d:%d:%d%c", &iYear, &iMonth, &iDay, &iHour, &iMinute, &iSecond, &cEnd) != 6) ||
-			(iYear < 1) || (iYear > 9999) || (iMonth < 1) || (iMonth > 12) || (iDay < 1) || (iDay > aiMonthDays[iMonth - 1]) ||
+			(iYear < 1) || (iYear > 9999) || (iMonth < 1) || (iMonth > 12) || (iDay < 1) || (iDay > CHCP65ClockDevice::DaysInMonth(iYear, iMonth)) ||
 			(iHour < 0) || (iHour > 23) || (iMinute < 0) || (iMinute > 59) || (iSecond < 0) || (iSecond > 59))
 		{
 			return HCP65XMLError(pszError, pcTag, "Start must be a date and time as 2026-12-11T14:35:02, not ", szStart);
 		}
-		miClockStart = CHCP65ClockDevice::DaysFromCivil(iYear, iMonth, iDay) * 86400 + iHour * 3600 + iMinute * 60 + iSecond;
+		miClockStart = CHCP65ClockDevice::TimeFromCivil(iYear, iMonth, iDay, iHour, iMinute, iSecond);
 	}
 	szBattery = pcTag->GetStringAttribute("Battery");
 	if (szBattery)
@@ -615,7 +614,6 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 {
 	int		i;
 	int		iProcessor;
-	int64	iDays;
 	int64	iSeconds;
 	int64	iYear;
 	int		iMonth;
@@ -656,14 +654,7 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 	if (mbClockDescribed && HasClockDevice())
 	{
 		pcWriter->Begin(HCP65_MAINBOARD_CLOCK_TAG);
-		iDays = miClockStart / 86400;
-		iSeconds = miClockStart - iDays * 86400;
-		if (iSeconds < 0)
-		{
-			iSeconds += 86400;
-			iDays--;
-		}
-		CHCP65ClockDevice::CivilFromDays(iDays, &iYear, &iMonth, &iDay);
+		iSeconds = CHCP65ClockDevice::CivilFromTime(miClockStart, &iYear, &iMonth, &iDay);
 		snprintf(szStart, sizeof(szStart), "%04d-%02d-%02dT%02d:%02d:%02d", (int)iYear, iMonth, iDay, (int)(iSeconds / 3600), (int)((iSeconds / 60) % 60), (int)(iSeconds % 60));
 		pcWriter->Attribute("Start", szStart);
 		if (mbClockFlat)

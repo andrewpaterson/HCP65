@@ -6,9 +6,10 @@
 #include <time.h>
 
 
-struct tm	gsTime;
+#define TIME_SECONDS_PER_DAY		86400L
 
-#define TIME_TICKS_PER_SECOND		256		//The kernal's timer's (HCP65User.h's KERNAL_TICKS_PER_SECOND).
+
+struct tm	gsTime;
 
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 //A program under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdlib.cpp reads it) asks it
@@ -24,7 +25,15 @@ struct tm	gsTime;
 #define TIME_RESULT_NO_CLOCK		19
 #define TIME_RESULT_BAD_TIME		20
 #define TIME_NO_KERNAL				0xFFFF		//TimeKernalCall: not under the kernal.
-#define TIME_NUM_REGISTERS			8			//Seconds, minutes, hours, day, day of week, month, year, century.
+#define TIME_NUM_REGISTERS			8			//HCP65User.h's KERNAL_CLOCK_REGISTER_*, in order:
+#define TIME_REGISTER_SECONDS		0
+#define TIME_REGISTER_MINUTES		1
+#define TIME_REGISTER_HOURS			2
+#define TIME_REGISTER_DAY			3
+#define TIME_REGISTER_DAY_OF_WEEK	4
+#define TIME_REGISTER_MONTH			5
+#define TIME_REGISTER_YEAR			6
+#define TIME_REGISTER_CENTURY		7
 #define TIME_FLOOR					315532800LL		//1980-01-01 00:00:00: the time with no clock.
 #define TIME_CLOCK_FIRST			946684800LL		//2000-01-01 00:00:00: the clock's first.
 #define TIME_CLOCK_LAST				7258118399LL	//2199-12-31 23:59:59: its last.
@@ -95,8 +104,7 @@ __attribute__((weak)) time_t time(time_t* ptTime) noexcept
 }
 
 
-//The kernal's timer's ticks, TIME_TICKS_PER_SECOND a second, since the program's processor started; 0 where there is
-//no kernal (BaseLib's Timer_65C64.cpp and UserLib's KernalGetTicks are this).
+//The kernal's timer's ticks (time.h; BaseLib's Timer_65C64.cpp and UserLib's KernalGetTicks are this).
 extern "C" unsigned long __TimeKernalTicks(void) noexcept
 {
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
@@ -115,11 +123,9 @@ extern "C" unsigned long __TimeKernalTicks(void) noexcept
 clock_t clock(void) noexcept
 {
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
-	STimeProgramCall	sCall;
-
-	if (TimeKernalCall(TIME_CALL_TICKS, &sCall, NULL) == 0)
+	if (TIME_KERNAL_MARKER == TIME_KERNAL_HEAP_MARKER)
 	{
-		return (clock_t)(((unsigned long long)sCall.uiResult * CLOCKS_PER_SEC) / TIME_TICKS_PER_SECOND);
+		return (clock_t)(((unsigned long long)__TimeKernalTicks() * CLOCKS_PER_SEC) / __TIME_KERNAL_TICKS_PER_SECOND);
 	}
 #endif
 	return (clock_t)-1;
@@ -176,11 +182,11 @@ struct tm* gmtime(const time_t* ptTime) noexcept
 	int		iYearDay;
 
 	//One 64 bit divide; the rest is in 32 bits and less.
-	tDays = *ptTime / 86400;
-	lSeconds = (long)(*ptTime - tDays * 86400);
+	tDays = *ptTime / TIME_SECONDS_PER_DAY;
+	lSeconds = (long)(*ptTime - tDays * TIME_SECONDS_PER_DAY);
 	if (lSeconds < 0)
 	{
-		lSeconds += 86400;
+		lSeconds += TIME_SECONDS_PER_DAY;
 		tDays--;
 	}
 	if ((tDays > TIME_MAX_DAYS) || (tDays < -TIME_MAX_DAYS))
@@ -308,15 +314,16 @@ extern "C" unsigned short __TimeFromRegisters(const unsigned char* puiRegisters,
 			return TIME_RESULT_NO_CLOCK;
 		}
 	}
-	iYear = aiValues[7] * 100 + aiValues[6];
-	iMonth = aiValues[5] - 1;
+	iYear = aiValues[TIME_REGISTER_CENTURY] * 100 + aiValues[TIME_REGISTER_YEAR];
+	iMonth = aiValues[TIME_REGISTER_MONTH] - 1;
 	iBefore = DaysBeforeMonth(iYear, iMonth);
-	if (aiValues[3] > DaysBeforeMonth(iYear, iMonth + 1) - iBefore)
+	if (aiValues[TIME_REGISTER_DAY] > DaysBeforeMonth(iYear, iMonth + 1) - iBefore)
 	{
 		return TIME_RESULT_NO_CLOCK;
 	}
 	//One 64 bit multiply: the days, then the seconds of the day in 32 bits.
-	*ptTime = (time_t)(DaysBeforeYear(iYear) + iBefore + aiValues[3] - 1) * 86400 + (((long)aiValues[2] * 60 + aiValues[1]) * 60 + aiValues[0]);
+	*ptTime = (time_t)(DaysBeforeYear(iYear) + iBefore + aiValues[TIME_REGISTER_DAY] - 1) * TIME_SECONDS_PER_DAY +
+		(((long)aiValues[TIME_REGISTER_HOURS] * 60 + aiValues[TIME_REGISTER_MINUTES]) * 60 + aiValues[TIME_REGISTER_SECONDS]);
 	return 0;
 }
 
@@ -360,14 +367,14 @@ extern "C" unsigned short __TimeKernalSet(time_t tTime) noexcept
 	}
 	psTime = gmtime(&tTime);
 	iYear = psTime->tm_year + 1900;
-	auiRegisters[0] = TimeToBCD(psTime->tm_sec);
-	auiRegisters[1] = TimeToBCD(psTime->tm_min);
-	auiRegisters[2] = TimeToBCD(psTime->tm_hour);
-	auiRegisters[3] = TimeToBCD(psTime->tm_mday);
-	auiRegisters[4] = (unsigned char)(psTime->tm_wday + 1);
-	auiRegisters[5] = TimeToBCD(psTime->tm_mon + 1);
-	auiRegisters[6] = TimeToBCD(iYear % 100);
-	auiRegisters[7] = TimeToBCD(iYear / 100);
+	auiRegisters[TIME_REGISTER_SECONDS] = TimeToBCD(psTime->tm_sec);
+	auiRegisters[TIME_REGISTER_MINUTES] = TimeToBCD(psTime->tm_min);
+	auiRegisters[TIME_REGISTER_HOURS] = TimeToBCD(psTime->tm_hour);
+	auiRegisters[TIME_REGISTER_DAY] = TimeToBCD(psTime->tm_mday);
+	auiRegisters[TIME_REGISTER_DAY_OF_WEEK] = (unsigned char)(psTime->tm_wday + 1);
+	auiRegisters[TIME_REGISTER_MONTH] = TimeToBCD(psTime->tm_mon + 1);
+	auiRegisters[TIME_REGISTER_YEAR] = TimeToBCD(iYear % 100);
+	auiRegisters[TIME_REGISTER_CENTURY] = TimeToBCD(iYear / 100);
 	uiResult = TimeKernalCall(TIME_CALL_SET_TIME, &sCall, auiRegisters);
 	return (uiResult == TIME_NO_KERNAL) ? TIME_RESULT_NO_CLOCK : uiResult;
 }

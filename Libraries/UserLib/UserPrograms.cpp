@@ -1,9 +1,9 @@
 #include <string.h>
+#include <time.h>		//Libc65's: the timer's ticks, __TimeKernalTicks.
 #include "HCP65User.h"
 
 
-//Libc65's time.cpp: the clock's registers, through the program call, as times; and the timer's ticks.
-extern "C" unsigned long	__TimeKernalTicks(void) noexcept;
+//Libc65's time.cpp: the clock's registers, through the program call, as times.
 extern "C" uint16	__TimeKernalGet(time_t* ptTime) noexcept;
 extern "C" uint16	__TimeKernalSet(time_t tTime) noexcept;
 

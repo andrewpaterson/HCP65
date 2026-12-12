@@ -1691,9 +1691,23 @@ KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether another processor's caller may make program call uiCall here:
+// giving the console, the clock's and the zone's calls, and the ticks;
+// not those on processes.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalCallForAnyProcessor(uint16 uiCall)
+{
+	return (uiCall == KERNAL_PROGRAM_CALL_GIVE_CONSOLE) || ((uiCall >= KERNAL_PROGRAM_CALL_GET_TIME) && (uiCall <= KERNAL_PROGRAM_CALL_TICKS));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A program call (HCP65User.h's SKernalProgramCall), whose block is at
 // uiAddress in the running process's memory: start, wait for, end and
-// list processes, sleep, and give the console.  Seldom code
+// list processes, sleep, give the console, the clock, the zone and the
+// ticks.  Seldom code
 // (HCP65Kernal.vcxproj's SeldomEntries), in main memory: a call is never
 // made while the main bus is busy.
 //
@@ -1727,7 +1741,7 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 			return gsKernalCall.uiA;
 		}
 	}
-	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && (sCall.uiCall != KERNAL_PROGRAM_CALL_GIVE_CONSOLE) && (sCall.uiCall < KERNAL_PROGRAM_CALL_GET_TIME))
+	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && !KernalCallForAnyProcessor(sCall.uiCall))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}

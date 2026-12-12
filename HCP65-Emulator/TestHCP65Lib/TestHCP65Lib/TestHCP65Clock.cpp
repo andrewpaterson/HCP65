@@ -19,7 +19,33 @@
 //////////////////////////////////////////////////////////////////////////
 static int64 TestHCP65ClockTime(int iYear, int iMonth, int iDay, int iHour, int iMinute, int iSecond)
 {
-	return CHCP65ClockDevice::DaysFromCivil(iYear, iMonth, iDay) * 86400 + iHour * 3600 + iMinute * 60 + iSecond;
+	return CHCP65ClockDevice::TimeFromCivil(iYear, iMonth, iDay, iHour, iMinute, iSecond);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a Full Mainboard whose <Clock> starts at szStart is read
+// (bGood), or refused, saying why.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65MainboardClockStart(const char* szStart, bool bGood)
+{
+	CHCP65Mainboard	cMainboard;
+	CChars			szText;
+	CChars			szError;
+
+	szText.Init("<Mainboard Type=\"Full\"><Clock Start=\"");
+	szText.Append(szStart);
+	szText.Append("\"/></Mainboard>");
+	TestHCP65WriteFile("Output" _FS_ "MainboardClockStart.xml", szText.Text(), 0);
+	szText.Kill();
+	szError.Init();
+	cMainboard.Init();
+	AssertBool(bGood, cMainboard.Read("Output" _FS_ "MainboardClockStart.xml", &szError));
+	AssertBool(!bGood, szError.Contains("Start"));
+	cMainboard.Kill();
+	szError.Kill();
 }
 
 
@@ -103,6 +129,21 @@ void TestHCP65ClockCivil(void)
 	AssertLong(0, iYear);
 	AssertInt(3, iMonth);
 	AssertInt(1, iDay);
+
+	AssertInt(29, CHCP65ClockDevice::DaysInMonth(2028, 2));
+	AssertInt(28, CHCP65ClockDevice::DaysInMonth(2026, 2));
+	AssertInt(28, CHCP65ClockDevice::DaysInMonth(2100, 2));
+	AssertInt(29, CHCP65ClockDevice::DaysInMonth(2000, 2));
+	AssertInt(31, CHCP65ClockDevice::DaysInMonth(2026, 12));
+	AssertInt(30, CHCP65ClockDevice::DaysInMonth(2026, 11));
+	AssertLong(14 * 3600 + 35 * 60 + 2, CHCP65ClockDevice::CivilFromTime(TestHCP65ClockTime(2026, 12, 11, 14, 35, 2), &iYear, &iMonth, &iDay));
+	AssertLong(2026, iYear);
+	AssertInt(12, iMonth);
+	AssertInt(11, iDay);
+	AssertLong(23 * 3600 + 59 * 60 + 59, CHCP65ClockDevice::CivilFromTime(-1, &iYear, &iMonth, &iDay));
+	AssertLong(1969, iYear);
+	AssertInt(12, iMonth);
+	AssertInt(31, iDay);
 }
 
 
@@ -338,12 +379,12 @@ void TestHCP65ClockMainboard(void)
 	AssertTrue(szError.Contains("Clock Device"));
 	cMainboard.Kill();
 	szError.Set("");
-	TestHCP65WriteFile("Output" _FS_ "MainboardClockBad.xml", "<Mainboard Type=\"Full\"><Clock Start=\"2026-02-30T00:00:00\"/></Mainboard>", 0);
-	cMainboard.Init();
-	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardClockBad.xml", &szError));
-	AssertTrue(szError.Contains("Start"));
-	cMainboard.Kill();
-	szError.Set("");
+	TestHCP65MainboardClockStart("2026-02-30T00:00:00", false);
+	TestHCP65MainboardClockStart("2026-02-29T00:00:00", false);
+	TestHCP65MainboardClockStart("2028-02-29T00:00:00", true);
+	TestHCP65MainboardClockStart("2100-02-29T00:00:00", false);
+	TestHCP65MainboardClockStart("2026-12-11T14:35:02Z", false);
+	TestHCP65MainboardClockStart("2026-12-11", false);
 	TestHCP65WriteFile("Output" _FS_ "MainboardClockBad.xml", "<Mainboard Type=\"Small\"><Clock Battery=\"Low\"/></Mainboard>", 0);
 	cMainboard.Init();
 	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardClockBad.xml", &szError));

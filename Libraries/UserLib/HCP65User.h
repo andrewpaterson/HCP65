@@ -157,7 +157,8 @@ extern "C" uint16	KernalSetZone(int16 iMinutes);
 
 //The timer's ticks since the program's processor started, KERNAL_TICKS_PER_SECOND a second (they wrap after 194
 //days): what KernalSleep and the waits count.  Libc65's clock() is these in milliseconds, and BaseLib's
-//GetDebugTickCount and GetDebugMicroseconds are made from them.
+//GetDebugTickCount and GetDebugMicroseconds are made from them (Libc65's time.h has them as __TimeKernalTicks and
+//__TIME_KERNAL_TICKS_PER_SECOND, as it doesn't include UserLib).
 #define KERNAL_TICKS_PER_SECOND		256
 extern "C" uint32	KernalGetTicks(void);
 
@@ -496,7 +497,7 @@ extern "C" uint16	KernalFileCall(SKernalFileCall* psCall);
 
 #define KERNAL_DEVICE_NAME_LENGTH		64
 #define KERNAL_DEVICE_DRIVER_LENGTH		32
-#define KERNAL_DEVICE_TICKS_PER_SECOND	256		//KernalDeviceWait's ticks.
+#define KERNAL_DEVICE_TICKS_PER_SECOND	KERNAL_TICKS_PER_SECOND		//KernalDeviceWait's ticks: the timer's.
 
 //A board in a device socket (KernalDeviceInfo): its device ROM's description.  uiSlot is its socket; on Mainboard
 //Full a board in MPU1's or MPU2's sockets has the processor's number above KERNAL_DEVICE_PROCESSOR_SHIFT (MPU1's
