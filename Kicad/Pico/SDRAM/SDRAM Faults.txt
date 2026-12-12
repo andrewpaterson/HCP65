@@ -1,8 +1,8 @@
 SDRAM - schematic faults
 ========================
 
-From the socket review of 2026-11-23: every socket's pins were compared with its daughter board.  The rest of the
-board hasn't been reviewed.
+From the socket review of 2026-11-23: every socket's pins were compared with its daughter board.  Items 2 to 5 are
+from a read of the whole netlist on 2026-12-12; the PCB hasn't been reviewed.
 
 1. The Pico's RUN pin is driven by the 5V reset (B7, Power and Reset, pin 29)
 
@@ -14,3 +14,46 @@ board hasn't been reviewed.
    isn't 5V tolerant, so this can damage the Pico.
 
    Fix: swap the two pin names in the Power_and_Reset symbol, update it here, and take /~{Reset} from pin 32.
+
+2. Decoder glitches can clock the wrong latch
+
+   IC7 (74LVC138) decodes GA0-GA2 into ~Y0-~Y3.  ~Y0-~Y2 are inverted by IC6 (74LVC14) to give the CP inputs of IC3,
+   IC4 and IC5 (74LVC574), which latch on the rising edge, that is when their code is selected.  ~Y3 drives ~LEAB of
+   IC2 (SN74LVC543).  The 138 is always enabled, so one output is always low.
+
+   Effect: when more than one GA bit changes at once (1 to 2, say), the 138 can briefly decode 0 or 3 while the bits
+   settle.  The resulting pulse of a few nanoseconds is long enough for the 74LVC14 and 74LVC574, so a latch that
+   wasn't addressed can capture whatever is on GP0-GP7.  A stray IC5 clock changes ~RAS, ~CAS, ~WE or CKE.
+
+   Fix: in firmware, change GA one bit at a time (Gray code), or always go through an unused code (4-7) and move to
+   the wanted code with a one bit change.  On the board, the 138 could be gated by an enable from a spare GPIO, so
+   GA settles while the 138 is disabled.
+
+3. The GP0-GP7 net names aren't the Pico's GPIO numbers
+
+   The data bus nets GP0-GP7 are on J5 pins 2, 4, 5, 6, 7, 9, 10 and 11, which are Pico GP1-GP8.  CLK is on J5 pin 1,
+   which is Pico GP0.  GA0-GA2 are Pico GP9-GP11 and AB is Pico GP12.
+
+   Effect: firmware written from the net names is off by one GPIO.
+
+   Fix: rename the nets D0-D7 (or Bus0-Bus7), or write the Pico GPIO numbers in the firmware from this list.
+
+4. IC2 drives the SDRAM data pins whenever AB is high
+
+   AB goes to ~OEAB (pin 13) of IC2 and, inverted by IC6, to ~OEBA (pin 2).  ~LEBA and ~CEBA are tied to GND, so the
+   Pico to SDRAM direction is transparent and drives D0-D7 whenever AB is high.
+
+   Effect: an SDRAM read (or the read latency after one) with AB high makes IC1 and IC2 fight over D0-D7.  At power-up
+   the RP2040's default pull-down holds GP12 low, so IC2 drives the Pico side only, and its pins are inputs then.
+
+   Fix: in firmware, set AB low before issuing a READ and keep it low until the data has been latched (GA = 3) and
+   the burst has ended.  Optionally a pull-down on AB so the board is safe with no Pico fitted.
+
+5. The SWD pin order is reversed between J1 and J4 (to check)
+
+   J1 has SWCLK on pin 1 and SWDIO on pin 3; J4 has SWDIO on pin 1 and SWCLK on pin 3.  GND is pin 2 on both.
+
+   Effect: if neither header is meant to be mirrored, a debug probe on one of them has SWCLK and SWDIO swapped.
+
+   Fix: check which header mates with the Pico's debug pads and which takes the probe; if the reversal isn't for
+   mating, swap J4 pins 1 and 3.
