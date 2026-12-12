@@ -1,5 +1,5 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2)): G2a to G2c built; the chooser and DRGView's argv[1] next
+Next: G2 (planned in Q10 (f2)): G2a to G2c and G2d's command line built; for File > Open's chooser, a second window on the machine and the HCP65's own theme and font (question (v))
 Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -990,6 +990,14 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
             of arguments, refused (the boot fails with 22, nothing printed); the Shell group types
             "/print.exe 15 a "b  c"".  The docs: Kernal Calls' Programs, boot.md, console.md, memory.md,
             CommonLibraries' startup.md.
+        G2d's command line built 2026-12-12: drgview.exe [scene] [-test], in either order; the first word that
+            isn't DRG_VIEW_TEST ("-test", which was the number 0x4447) is the scene, DRG_VIEW_SCENE (\GOOBER.DRG)
+            without one, and the status line shows its file name.  My choice of form, as the test's number had to
+            move off argv[1].  The kernal test puts the Goober in \Scenes and names it, quoted; a second boot names
+            none and DRGView exits with DRG_VIEW_NOT_READ.  The chooser is next; what Open does with the file chosen
+            waits for (iv).
+            Next: a second window on the machine (modal, over the first, no bigger than the screen) and the
+            HCP65's own theme and font (question (v)), then the chooser on them.
         G2e Tests: a kernal test of the command line (a program prints its argc and argv, from STARTUP.TXT and from
             the shell); DRGView's test opens the chooser, and names the file on its command line; D-5's chooser
             measured.
@@ -1005,6 +1013,11 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
               stage, painted at each; input waits.  OPEN AGAIN: the user, 2026-12-12, "We're going to have to come
               back to 'The window can't run during that time'".  G2d's loading after Open waits for it; G2a to G2c
               (the command line) and the chooser itself don't depend on it.
+        (v)   The chooser is a modal window of its own, 860 by 440 in the Jewel theme, and the screen is 320 by 240,
+              where WinHCP65Lib has shown no second window yet: how does it fit?  Both (the user, 2026-12-12): the
+              back end never makes a window bigger than the screen (centred, at most 320 by 240), and the HCP65 has
+              a theme of its own with smaller sizes and a smaller font, so the chooser shows several rows of files.
+              That answers (g) too: the menu bar and the status line shrink with it.
     (g) G1's bars in Inter 14 take 40 and 24 of the screen's 240 rows (the theme's sizes are the PC's).  A smaller
         font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
         your call; they stay as they are for now.

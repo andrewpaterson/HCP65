@@ -34,7 +34,7 @@
 #define TEST_DRGVIEW_MAP			TestKernalOutput("drgview.map")		//and its map.
 #define TEST_DRGVIEW_HEAP			0x200000	//The heap it starts with (it grows by the kernal's banks): HCP65DRGView.vcxproj's UserHeapSize.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
-#define TEST_DRGVIEW_SCENE_PATH		"\\GOOBER.DRG"
+#define TEST_DRGVIEW_SCENE_PATH		"\\Scenes\\GOOBER.DRG"	//Not DRGView.cpp's DRG_VIEW_SCENE: the command line names it.
 #define TEST_DRGVIEW_FONT_FILE		TestKernalOutput("DRGViewInter14.font65")	//TestWinHCP65WriteFontFile's,
 #define TEST_DRGVIEW_FONT_PATH		"\\OS\\Fonts\\Inter14.font65"				//DRGView.cpp's DRG_VIEW_FONT,
 #define TEST_DRGVIEW_THEME_FILE		TestKernalOutput("DRGViewJewelDark.theme")	//TestWinHCP65WriteThemeFile's,
@@ -53,7 +53,8 @@
 #define TEST_DRGVIEW_PS2			18
 #define TEST_DRGVIEW_RUN_CYCLES		2000000
 #define TEST_DRGVIEW_MAX_RUNS		20000
-#define TEST_DRGVIEW_ARGUMENT		0x4447		//DRGView.cpp's DRG_VIEW_TEST,
+#define TEST_DRGVIEW_NOT_READ		6			//DRGView.cpp's DRG_VIEW_NOT_READ.
+#define TEST_DRGVIEW_ARGUMENT		"-test"		//DRGView.cpp's DRG_VIEW_TEST,
 #define TEST_DRGVIEW_POSE_WALK		0.375f		//its pose, DRG_VIEW_TEST_POSE of DRG_VIEW_POSES,
 #define TEST_DRGVIEW_ANGLE			0.35f		//its DRG_VIEW_TEST_ANGLE
 #define TEST_DRGVIEW_FRAMES			5			//and its DRG_VIEW_TEST_FRAMES,
@@ -203,8 +204,63 @@ static void TestKernalDRGViewWriteFrame(uint32* puiFrame, const char* szVariable
 
 //////////////////////////////////////////////////////////////////////////
 //
+// drgview.exe with no scene on its command line (DRGViewPlan G2d): it
+// reads DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the test's
+// Goober is in \Scenes), and exits with DRG_VIEW_NOT_READ.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewNoScene(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	char					szStartUp[96];
+	int						i;
+
+	snprintf(szStartUp, sizeof(szStartUp), "%s %s\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_ARGUMENT);
+	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_DRGVIEW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_SD, HCP65_SD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_PS2, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_DRGVIEW_NOT_READ, sStatus.uiExitCode);
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView on the HCP65 (DRGViewPlan.txt G5): drgview.exe on the DRGView
-// machine reads the small Goober from the card, makes his tables, bakes
+// machine reads the small Goober from the card (from \Scenes, as its
+// command line says), makes his tables, bakes
 // his walk and loads the coprocessors, then draws TEST_DRGVIEW_FRAMES
 // frames of one pose and exits.  The screen shows him where the PC draws
 // him (TestRaster65DrawGoober): the pixels that aren't black are the
@@ -232,7 +288,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	char					acConsole[512];
 	size_t					uiConsole;
 	const char*				szAt;
-	char					szStartUp[64];
+	char					szStartUp[96];
 	CHCP65PS2Keyboard		cKeyboard;
 	CHCP65PS2Mouse			cMouse;
 	CHCP65DebugTarget		cTarget;
@@ -281,8 +337,9 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
-	//The console is sent to the UART too ("console uart"), for its start-up lines (DRGViewPlan G4).
-	snprintf(szStartUp, sizeof(szStartUp), "%s %u\r\nconsole uart\r\n", TEST_DRGVIEW_PATH, (unsigned int)TEST_DRGVIEW_ARGUMENT);
+	//The console is sent to the UART too ("console uart"), for its start-up lines (DRGViewPlan G4).  The scene is
+	//named on the command line, quoted (G2d).
+	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\" %s\r\nconsole uart\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH, TEST_DRGVIEW_ARGUMENT);
 	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
 	uiStatus = TEST_KERNAL_STATUS_ADDRESS;
 
@@ -570,4 +627,6 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
+
+	TestKernalDRGViewNoScene(psKernal);
 }

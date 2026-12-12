@@ -3,7 +3,8 @@
 //screen, turning on a turntable and walking through its first animation, baked at start-up into DRG_VIEW_POSES poses.
 //The cursor keys or the mouse dragged with its left button turn it, space pauses and resumes the walk, and Esc quits.
 //
-//With the argument DRG_VIEW_TEST it draws DRG_VIEW_TEST_FRAMES frames of DRG_VIEW_TEST_POSE at DRG_VIEW_TEST_ANGLE,
+//Its command line is the scene to show, DRG_VIEW_SCENE if it names none, and DRG_VIEW_TEST anywhere on it
+//(DRGViewPlan G2d: drgview.exe "\My Scenes\WALK.DRG" -test, its quotes Libc65's).  With DRG_VIEW_TEST it draws DRG_VIEW_TEST_FRAMES frames of DRG_VIEW_TEST_POSE at DRG_VIEW_TEST_ANGLE,
 //still, and exits with 0; TestHCP65KernalDRGView checks the last.  Each stage puts its DRG_VIEW_STAGE_* value
 //(KernalPutValue) as it starts, and each frame DRG_VIEW_STAGE_FRAME and its number, for the test to time them.  Another exit code is the
 //DRG_VIEW_* that went wrong.
@@ -48,7 +49,7 @@
 #include "Raster65Lib/Raster65Host.h"
 
 
-#define DRG_VIEW_SCENE				"\\GOOBER.DRG"
+#define DRG_VIEW_SCENE				"\\GOOBER.DRG"		//The scene shown when the command line names none.
 #define DRG_VIEW_GEOMETRY			"\\R65GEOM.COP"
 #define DRG_VIEW_PIXELS				"\\R65PIX.COP"
 #define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter14.font65"		//The menus' and the status line's font (WinHCP65Font.h)
@@ -60,7 +61,7 @@
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
 
-#define DRG_VIEW_TEST				0x4447		//The test's argument,
+#define DRG_VIEW_TEST				"-test"		//The test's argument, anywhere on the command line,
 #define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third),
 #define DRG_VIEW_TEST_POSE			3			//its pose (3 of 8: 0.375 of the walk)
 #define DRG_VIEW_TEST_ANGLE			0.35f		//and its angle.
@@ -105,6 +106,7 @@ struct SDRGView
 	uint16				auiFlags[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
 	uint8*				puiFrame;		//The view's two planes.
 	float32				fDuration;		//The walk's, in seconds.
+	const char*			szScene;		//The scene's file, as the command line named it.
 };
 
 
@@ -556,6 +558,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CStatusBar>				pStatus;
 	Ptr<CLabel>					pName;
 	Ptr<CLabel>					pRate;
+	const char*					szName;
 	Ptr<CInput>					pInput;
 	Ptr<CWindowInputSource>		pSource;
 	CComponentInput				cComponentInput;
@@ -597,7 +600,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 
 	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);
 	pName = pStatus->AddField(-1);
-	pName->SetText(&DRG_VIEW_SCENE[1]);
+	szName = strrchr(psView->szScene, '\\');
+	pName->SetText(szName ? &szName[1] : psView->szScene);
 	pStatus->AddSeparator();
 	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
 	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
@@ -689,6 +693,36 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The command line: DRG_VIEW_TEST anywhere on it, and the first other
+// word the scene's file (DRG_VIEW_SCENE without one).
+//
+//////////////////////////////////////////////////////////////////////////
+static void DRGViewArguments(int argc, char** argv, const char** pszScene, bool* pbTest)
+{
+	int		i;
+
+	*pszScene = NULL;
+	*pbTest = false;
+	for (i = 1; i < argc; i++)
+	{
+		if (strcmp(argv[i], DRG_VIEW_TEST) == 0)
+		{
+			*pbTest = true;
+		}
+		else if (*pszScene == NULL)
+		{
+			*pszScene = argv[i];
+		}
+	}
+	if (*pszScene == NULL)
+	{
+		*pszScene = DRG_VIEW_SCENE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char** argv)
@@ -697,10 +731,11 @@ int main(int argc, char** argv)
 	SDRGView*		psView;
 	int				iResult;
 	bool			bTest;
+	const char*		szScene;
 
 	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
 	cInput.Init();
-	bTest = KernalArgumentNumber(argc, argv) == DRG_VIEW_TEST;
+	DRGViewArguments(argc, argv, &szScene, &bTest);
 
 	TypesInit();
 	TypeConverterInit();
@@ -716,6 +751,7 @@ int main(int argc, char** argv)
 		psView->cMesh.Init();
 		psView->cHost.Init();
 		psView->pasPoses = NULL;
+		psView->szScene = szScene;
 		psView->puiFrame = (uint8*)malloc32(RASTER65_FRAME_BYTES);
 	}
 
@@ -733,7 +769,7 @@ int main(int argc, char** argv)
 	}
 	else
 	{
-		iResult = DRGViewMake(psView, DRG_VIEW_SCENE);
+		iResult = DRGViewMake(psView, psView->szScene);
 		if (iResult == 0)
 		{
 			DRGViewStage(DRG_VIEW_STAGE_COPROCESSORS, "Loading the coprocessors");
