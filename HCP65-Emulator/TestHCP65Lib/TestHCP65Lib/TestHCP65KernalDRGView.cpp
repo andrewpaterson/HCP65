@@ -61,6 +61,7 @@
 #define TEST_DRGVIEW_STAGE_FIRST	0x5101		//DRG_VIEW_STAGE_READ,
 #define TEST_DRGVIEW_STAGES			6			//to DRG_VIEW_STAGE_WINDOW,
 #define TEST_DRGVIEW_STAGE_FRAME	0x5200		//and DRG_VIEW_STAGE_FRAME.
+#define TEST_DRGVIEW_REDRAW_CHECKED	0x5300		//DRG_VIEW_REDRAW_CHECKED: the partial paints checked, and how many differed.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
 #define TEST_DRGVIEW_POINTER_Y		220
 #define TEST_DRGVIEW_BAR_BOTTOM		44			//The frame's rows from here to the status line's are only the frame:
@@ -264,6 +265,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	uint64					auiFrameCycles[TEST_DRGVIEW_FRAMES];
 	uint16					uiValue;
 	bool					bMoved;
+	int						iMismatches;
 	bool					bCaptured;
 	bool					bShown;
 	bool					bExpected;
@@ -343,6 +345,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
 	memset(auiFrameCycles, 0, sizeof(auiFrameCycles));
 	bMoved = false;
+	iMismatches = -1;
 	bCaptured = false;
 	puiRAM = cHCP65.GetMPURAM();
 	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
@@ -382,6 +385,15 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			auiFrameCycles[uiValue - TEST_DRGVIEW_STAGE_FRAME] = cHCP65.NumCycles();
 		}
+		if ((uiValue & 0xFF00) == TEST_DRGVIEW_REDRAW_CHECKED)
+		{
+			//Put as the window closes, so the last frame's value may have gone before it was read.
+			iMismatches = uiValue & 0xFF;
+			if (auiFrameCycles[TEST_DRGVIEW_FRAMES - 1] == 0)
+			{
+				auiFrameCycles[TEST_DRGVIEW_FRAMES - 1] = cHCP65.NumCycles();
+			}
+		}
 
 		//The screen once the first frame has been shown, while the program draws the second.
 		uiWidth = 0;
@@ -418,6 +430,10 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertInt(0, sStatus.uiExitCode);
 	AssertTrue(bCaptured);
 	AssertTrue(bMenuCaptured);
+
+	//The window paints partially (DRGViewPlan D-5); from the menu opening on, the program checked each partial paint
+	//against drawing all of it, and none differed.
+	AssertInt(0, iMismatches);
 	if (getenv("TEST_HCP65_TIMES"))
 	{
 		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.
@@ -426,7 +442,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
 			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[5]),
 			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
-		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
+		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu (with the partial paints checked)\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
 	}
 
 	if (szProfile)

@@ -201,6 +201,13 @@ show with its repaints is 158M, of which three paints are 140M and the conversio
 230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries, and the conversion is
 gone); one of the theme's images, the eye, is 351M.
 
+A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
+default).  DRGView's window, painted on every pass because it is continuous, took 32M cycles a frame with its menu bar
+and status line painted all over again each time; painting partially, nothing of it is drawn when only the view's
+frame changed (the view is under the window's canvas), and a frame is 16M.  Its kernal test checks each partial
+paint, once the menu is open, against painting all of the window ([`CWindow::SetVerifyRedraw`]): none differ.  A
+window that changes only on input paints only when something changed, so it gains less.
+
 ## Decisions
 
 - **Canvases of palette entries, drawn by the back end** (the user's rulings, 2026-12-11; built the same day).

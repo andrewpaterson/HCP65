@@ -87,7 +87,8 @@
 #define DRG_VIEW_STAGE_COPROCESSORS	0x5104		//loading the coprocessors,
 #define DRG_VIEW_STAGE_LOAD			0x5105		//giving them the mesh,
 #define DRG_VIEW_STAGE_WINDOW		0x5106		//making the window,
-#define DRG_VIEW_STAGE_FRAME		0x5200		//and each frame drawn, this and its number's low byte.
+#define DRG_VIEW_STAGE_FRAME		0x5200		//and each frame drawn, this and its number's low byte;
+#define DRG_VIEW_REDRAW_CHECKED		0x5300		//the test's partial paints checked, this and how many differed (to 255).
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -404,6 +405,10 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		if ((muiFrames == 2) && (mpcBar != NULL) && (mpcBar->NumMenus() > 1))
 		{
 			mpcBar->OpenMenu(mpcBar->GetItem(1), false);
+
+			//From here each partial paint is checked against drawing all of the window: the frames' cycles after
+			//the second include the checks.
+			pWindow->SetVerifyRedraw(true);
 		}
 	}
 	else
@@ -555,6 +560,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CWindowInputSource>		pSource;
 	CComponentInput				cComponentInput;
 	int							iResult;
+	size						uiMismatches;
 
 	DRGViewStage(DRG_VIEW_STAGE_WINDOW, "Making the window");
 	pFont = WinHCP65ReadFont(DRG_VIEW_FONT);
@@ -631,7 +637,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		pTick->SetView(&pView, &cComponentInput);
 		pTick->SetBars(&pBar, &pPause, &pQuit, &pMiddle, &pRate);
 		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
-		pWindow->SetContinuous(true);		//Drawn as fast as the coprocessors go, not only on input.
+		pWindow->SetContinuous(true);		//Drawn as fast as the coprocessors go, not only on input,
+		pWindow->SetPartialRedraw(true);	//but the bars only when they change: the view is under the window's canvas.
 		if (!pWindow->Show())
 		{
 			iResult = DRG_VIEW_NOT_SHOWN;
@@ -639,6 +646,11 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		else
 		{
 			iResult = pTick->GetError();
+		}
+		if (bTest)
+		{
+			uiMismatches = CWindow::GetTotalRedrawMismatches();
+			KernalPutValue((uint16)(DRG_VIEW_REDRAW_CHECKED | ((uiMismatches > 0xFF) ? 0xFF : uiMismatches)));
 		}
 		pBar->GetItemClickEvent()->Remove(&pTick);
 		pTick->SetBars(NULL, NULL, NULL, NULL, NULL);

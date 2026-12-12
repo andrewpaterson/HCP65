@@ -124,9 +124,10 @@ cycles):
 | The two programs loaded and their tables made | 77M | 3.1 |
 | The mesh's tables written to the coprocessors | 10M | 0.4 |
 | The window (with its menu bar and status line) and the first frame | 508M | 20.3 |
-| A frame | 32M | 1.3 |
+| A frame | 16M | 0.64 |
 
-A frame is about 0.8 a second (1.4 before the menu bar and the status line, DRGViewPlan G1).  The coprocessors' part
+A frame is about 1.6 a second (1.4 before the menu bar and the status line, 0.8 with them until the window painted
+only what changed: DRGViewPlan G1 and D-5).  The coprocessors' part
 of it is about 0.26 s (the geometry, then the busiest band); the rest is the host's: the view and the bone words in
 soft floats, the copying, showing the frame and painting the window.  How it divides is not measured.
 

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: D-5 (the user's go, 2026-12-12), then G2
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: G2
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -354,6 +354,19 @@ D-5 Measured as it is built: a repaint of the viewer's window, the menu opened, 
     text field): the first window shown 50M cycles (2.0 s), a typed character 36M (1.4 s); the start to a first
     window about 555M (22 s), of it the font 44M, the theme 32M, the keyboard and mouse 28M and their chords
     138M.  The viewer's window, its menu, the file chooser and the view's copy are measured with Part G.
+    The viewer's window measured 2026-12-12 (the DRGView kernal test, Release x64; the profile with
+    TEST_HCP65_DRGVIEW_PROFILE): with G1's bars a frame was 32M cycles, against 18M before them, because the
+    window painted all of itself on every pass (WindowLib's partial redraw is off by default, and DRGView's window is
+    continuous): each frame drew the four labels again, 22 text draws in five paints (41M), the canvases 22M, and
+    walked every component (PrepareDraw 11M, ContentChanged 6M).  The status line's rate also laid the whole window
+    out each second (17M), fixed in CLabel::SetText (G1).  Fixed: DRGView paints partially, so a frame where only
+    the view's frame changed draws nothing of the window: a frame is 16M (0.64 s at 25MHz).  The view's copy
+    (CWinHCP65View::Draw) is 0.6M a paint.  The menu opened: OpenMenu 25M in the tick (the popup laid out three
+    times, 5.6M each, and its scroll pane's two scroll bars made, 6.7M), and the frame after it 40M; the frame
+    after that 54M (146M with the partial paint checked), then 20M with the menu still open.  The window and the
+    first frame 512M: the font 40M, the theme 31M, the first layout 17M.  The test now checks the partial paints
+    from the menu's opening against painting all of the window (CWindow::SetVerifyRedraw, the count put as
+    DRG_VIEW_REDRAW_CHECKED): none differ.  The file chooser is measured with G2.
 D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount and GetDebugMicroseconds are 0 on
     the 65s (Timer_65C64.cpp, compiled for both processors), so on the machine a changed window is never due a
     frame (CWindow::IsFrameDue) and the caret, tool tips, key repeat and drags never move; TestWindowLib65 found it
