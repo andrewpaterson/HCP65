@@ -182,9 +182,12 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 
 
 //TEST_CPP_DIFFERENTIAL's program (DifferentialTestingPlan.txt): C conversions if its file is a .c, the include
-//directory TEST_CPP_DIFFERENTIAL_INCLUDE names, and Libc65's stdio and what it stands on as a library.
+//directory TEST_CPP_DIFFERENTIAL_INCLUDE names, and Libc65's stdio and what it stands on as a library; built with
+//exceptions if TEST_CPP_DIFFERENTIAL_EXCEPTIONS is set (difftest.py sets it for a program with try, throw or catch,
+//step 11c).
 static bool			gbConformanceDifferential = false;
 static bool			gbConformanceDifferentialC = false;
+static bool			gbConformanceDifferentialExceptions = false;
 
 
 //What a program missing one of is built again with the library for (stdlib.cpp's, new.cpp's, and exception.cpp's
@@ -855,7 +858,7 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 	szLine.Init();
 	cBuilder.Init();
 	tStart = clock();
-	bBuilt = ConformanceBuild(&cBuilder, szSource, pcTarget, false, &szErrors);
+	bBuilt = ConformanceBuild(&cBuilder, szSource, pcTarget, gbConformanceDifferentialExceptions, &szErrors);
 	fCompile = (double)(clock() - tStart) / CLOCKS_PER_SEC;
 	uiSteps = 0;
 	uiBytes = 0;
@@ -962,6 +965,7 @@ static void TestCPPConformanceDifferential(const char* szFileName)
 	szName.Init(szFileName);
 	gbConformanceDifferential = true;
 	gbConformanceDifferentialC = szName.EndsWith(".c");
+	gbConformanceDifferentialExceptions = getenv("TEST_CPP_DIFFERENTIAL_EXCEPTIONS") != NULL;
 	szName.Kill();
 	szTargets = getenv("TEST_CPP_DIFFERENTIAL_TARGETS") ? getenv("TEST_CPP_DIFFERENTIAL_TARGETS") : "W65C816,65C64";
 	if (strstr(szTargets, "W65C816"))
