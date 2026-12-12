@@ -106,18 +106,21 @@ view's frame.  A coprocessor is stopped between jobs, so the host reads and writ
 
 DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's kernal test group DRGView runs it on an
 emulated machine with the Coprocessor Board, reading the small Goober from the card, and checks that the frame on the
-screen shows the pixels the PC's C draws for the same pose: all 10,934 of them, none different.  The Coprocessor Board
+screen shows the pixels the PC's C draws for the same pose: 10,972 of them, 2 different (the test allows 1 in 50; none
+were before the poses were baked at their keys).  The poses are baked at the key nearest each one's time
+([`Raster65NearestKeyTime`]), where a track's matrix is the key itself, so nothing is decomposed or blended.  The Coprocessor Board
 is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
-Measured on the emulator (Release x64, 2026-12-12, the host at 25MHz, to the nearest 2M cycles):
+Measured on the emulator (Release x64, 2026-12-12, after DRGViewPlan G6, the host at 25MHz, to the nearest 2M
+cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
 | From reset to reading the scene | 272M | 10.9 |
-| Reading the scene | 680M | 27.2 |
-| The mesh's tables ([`CRaster65Mesh::Make`]) | 1,108M | 44.3 |
-| Eight poses baked | 878M | 35.1 |
+| Reading the scene | 534M | 21.4 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 368M | 14.7 |
+| Eight poses baked | 372M | 14.9 |
 | The two programs loaded and their tables made | 77M | 3.1 |
 | The mesh's tables written to the coprocessors | 10M | 0.4 |
 | The window and the first frame | 196M | 7.8 |
