@@ -402,6 +402,8 @@ Repetition
       Built 2026-12-13: CAsm65Linker::GetSection, in seven places (SectionName, SectionKind and UnitSection too).
   L8  The bank's alignment and the next bank, and "bigger than a bank", copied; 0x1000000 and the trampoline's 3 and
       +1 not named.
+      Built 2026-12-13: NextBank, AlignInBank and CheckBankSize; ASM65_SELDOM_OPERAND, _OPERAND_BYTES and
+      _MOST_BYTES in Asm65Linker.h beside the trampoline's size and jml.
   L9  CAsm65Image's SaveXML and LoadXML have no callers: deleted, or their three loops over the names factored and
       tested.
   L10 BuildConfigurationProject's ReadLate splits names beside SplitNames: it uses it (HCP65-IDE's

@@ -1405,11 +1405,7 @@ void CAsm65Linker::Layout(void)
 				}
 				uiAddress = uiNext;
 				psLinkSection->uiAddress = (uint32)uiAddress;
-				if ((muiBankSize != 0) && (psSection->eKind == ASK65_Text) && (psSection->uiSize > muiBankSize))
-				{
-					//The program counter wraps in its bank: code can't run on into the next one.
-					mcErrors.Add(psObject->pcObject->GetName(), 0, 0, "Code is bigger than a bank", psSection->szName.Text());
-				}
+				CheckBankSize(psObject->pcObject, psSection);
 				if (bFirst)
 				{
 					mauiStart[iKind] = (uint32)uiAddress;
@@ -1484,7 +1480,7 @@ uint64 CAsm65Linker::FillBank(uint64 uiAddress, int iKind, size uiObject, size u
 	size				i;
 	size				j;
 
-	uiBankEnd = (uiAddress / muiBankSize + 1) * muiBankSize;
+	uiBankEnd = NextBank(uiAddress);
 	for (i = uiObject; i < masObjects.NumElements(); i++)
 	{
 		psObject = masObjects.Get(i);
@@ -1622,23 +1618,16 @@ void CAsm65Linker::LayoutAt(void)
 //////////////////////////////////////////////////////////////////////////
 uint64 CAsm65Linker::FlowAddress(uint64 uiAddress, SAsm65Section* psSection)
 {
-	uint32				uiAlignment;
 	size				k;
 	size				uiAt;
 	SAsm65Section*		psAt;
 	SAsm65LinkSection*	psAtLink;
 	bool				bMoved;
 
-	uiAlignment = psSection->uiAlignment;
 	do
 	{
 		bMoved = false;
-		uiAddress = (uiAddress + uiAlignment - 1) & ~(uint64)(uiAlignment - 1);
-		if (!InBank(uiAddress, psSection->uiSize))
-		{
-			uiAddress = (uiAddress / muiBankSize + 1) * muiBankSize;
-			bMoved = true;
-		}
+		uiAddress = AlignInBank(uiAddress, psSection);
 		//Only the sections with an address can be in the way, and LayoutAt placed them first.
 		for (k = 0; k < muiNumAtPlacements; k++)
 		{
@@ -1671,6 +1660,49 @@ bool CAsm65Linker::InBank(uint64 uiAddress, uint32 uiSize)
 		return true;
 	}
 	return (uiAddress / muiBankSize) == ((uiAddress + uiSize - 1) / muiBankSize);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The start of the bank after uiAddress's.  Only with banks.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CAsm65Linker::NextBank(uint64 uiAddress)
+{
+	return (uiAddress / muiBankSize + 1) * muiBankSize;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first address from uiAddress at psSection's alignment where it
+// stays in one bank (InBank).
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CAsm65Linker::AlignInBank(uint64 uiAddress, SAsm65Section* psSection)
+{
+	uiAddress = (uiAddress + psSection->uiAlignment - 1) & ~(uint64)(psSection->uiAlignment - 1);
+	if (!InBank(uiAddress, psSection->uiSize))
+	{
+		uiAddress = NextBank(uiAddress);
+	}
+	return uiAddress;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Code bigger than a bank is an error: the program counter wraps in its
+// bank, so code can't run on into the next one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::CheckBankSize(CAsm65Object* pcObject, SAsm65Section* psSection)
+{
+	if ((muiBankSize != 0) && (psSection->eKind == ASK65_Text) && (psSection->uiSize > muiBankSize))
+	{
+		mcErrors.Add(pcObject->GetName(), 0, 0, "Code is bigger than a bank", psSection->szName.Text());
+	}
 }
 
 

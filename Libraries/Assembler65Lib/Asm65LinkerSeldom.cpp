@@ -23,9 +23,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Linker.h"
 
 
-#define ASM65_SELDOM_JML				0x5C	//The W65C816's jml long.
-#define ASM65_SELDOM_TRAMPOLINE_BYTES	4
-
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -473,22 +470,15 @@ void CAsm65Linker::LayoutSeldom(void)
 				{
 					continue;
 				}
-				uiAddress = (uiAddress + psSection->uiAlignment - 1) & ~(uint64)(psSection->uiAlignment - 1);
-				if (!InBank(uiAddress, psSection->uiSize))
-				{
-					uiAddress = (uiAddress / muiBankSize + 1) * muiBankSize;
-				}
-				if ((muiBankSize != 0) && (psSection->eKind == ASK65_Text) && (psSection->uiSize > muiBankSize))
-				{
-					mcErrors.Add(psObject->pcObject->GetName(), 0, 0, "Code is bigger than a bank", psSection->szName.Text());
-				}
+				uiAddress = AlignInBank(uiAddress, psSection);
+				CheckBankSize(psObject->pcObject, psSection);
 				psLinkSection->uiAddress = (uint32)uiAddress;
 				uiAddress += psSection->uiSize;
 				maiSeldomPlacement.Add(SectionIndex(i, j));
 			}
 		}
 	}
-	if (uiAddress > 0x1000000ULL)
+	if (uiAddress > ASM65_SELDOM_MOST_BYTES)
 	{
 		mcErrors.Add("link", 0, 0, "Seldom code is more than 16MB", NULL);
 	}
@@ -514,9 +504,9 @@ void CAsm65Linker::FillSeldomTrampolines(void)
 	{
 		psTrampoline = masSeldomTrampolines.Get(i);
 		uiTarget = masSections.Get(psTrampoline->uiSection)->uiAddress + psTrampoline->uiOffset;
-		for (k = 0; k < 3; k++)
+		for (k = 0; k < ASM65_SELDOM_OPERAND_BYTES; k++)
 		{
-			psSection->cBytes.SetValue(i * ASM65_SELDOM_TRAMPOLINE_BYTES + 1 + k, (uint8)(uiTarget >> (8 * k)));
+			psSection->cBytes.SetValue(i * ASM65_SELDOM_TRAMPOLINE_BYTES + ASM65_SELDOM_OPERAND + k, (uint8)(uiTarget >> (8 * k)));
 		}
 	}
 }

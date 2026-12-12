@@ -42,6 +42,11 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_LAZY_DIRECTORY_BYTES	24
 #define ASM65_SELDOM_TRAMPOLINES		"__seldom_trampolines"		//The seldom code's trampolines (SetSeldom),
 #define ASM65_SELDOM_TRAMPOLINES_END	"__seldom_trampolines_end"	//4 bytes each, which the loader fills.
+#define ASM65_SELDOM_TRAMPOLINE_BYTES	4			//A trampoline: a jml (ASM65_SELDOM_JML),
+#define ASM65_SELDOM_JML				0x5C		//the W65C816's jml long,
+#define ASM65_SELDOM_OPERAND			1			//then its operand, a place's offset in the module,
+#define ASM65_SELDOM_OPERAND_BYTES		3			//3 bytes,
+#define ASM65_SELDOM_MOST_BYTES			0x1000000	//so the module is at most 16MB.
 
 //An included object: its sections are uiFirstSection onwards in the linker's list.
 struct SAsm65LinkObject
@@ -339,6 +344,9 @@ protected:
 	uint64				FlowAddress(uint64 uiAddress, SAsm65Section* psSection);
 	uint64				FillBank(uint64 uiAddress, int iKind, size uiObject, size uiSection, bool* pbPlaced);
 	bool				InBank(uint64 uiAddress, uint32 uiSize);
+	uint64				NextBank(uint64 uiAddress);
+	uint64				AlignInBank(uint64 uiAddress, SAsm65Section* psSection);
+	void				CheckBankSize(CAsm65Object* pcObject, SAsm65Section* psSection);
 	void				DefineLinkerSymbols(void);
 	void				ResolveSymbols(void);
 	bool				TargetPlace(size uiObject, SAsm65Relocation* psRelocation, int64* piSection, int64* piValue);
