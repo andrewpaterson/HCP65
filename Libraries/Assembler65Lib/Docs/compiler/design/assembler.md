@@ -311,10 +311,9 @@ makes.  A build makes one of four files from it:
 | [`CAsm65Coprocessor`] (2026-12-09) | A program for a processor with an address space of its own (a Coprocessor Board's W65C816): written as an executable is ([`CAsm65Executable::MakeAbsolute`]), its entry the only symbol, and nothing past its limit, the address space's size. |
 
 An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them all, and the format, its
-validation and its writing are the linker's already.  Each is described in a build configuration as an XML element
-([`CAsm65Image::LoadXML`], [`CAsm65Executable::LoadXML`], [`CAsm65Module::LoadXML`], [`CAsm65Coprocessor::LoadXML`]), with numbers written in
-hexadecimal and read in either ([`Assembler65Lib/Asm65Attributes.h`]); `Limit` on each is the highest address the
-linker may place anything at.
+validation and its writing are the linker's already.  Each is described in a project's `HCP65Link` settings, which
+the build reads (HCP65-IDE's BuildLib), with numbers written in hexadecimal and read in either
+([`Assembler65Lib/Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
 
 ## Debug info
 

@@ -19,17 +19,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
-#include "BaseLib/StringHelper.h"
-#include "Asm65Attributes.h"
 #include "Asm65Object.h"
 #include "Asm65Executable.h"
 #include "Asm65Coprocessor.h"
-
-
-#define ASM65_COPROCESSOR_TAG		"Coprocessor"
-#define ASM65_COPROCESSOR_FILE		"File"
-#define ASM65_COPROCESSOR_ENTRY		"Entry"
-#define ASM65_COPROCESSOR_LIMIT		"Limit"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -65,53 +57,6 @@ void CAsm65Coprocessor::Kill(void)
 	macBytes.Kill();
 	mszEntry.Kill();
 	mszFile.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65Coprocessor::SaveXML(CXMLWriter* pcWriter)
-{
-	pcWriter->Begin(ASM65_COPROCESSOR_TAG);
-	pcWriter->Attribute(ASM65_COPROCESSOR_FILE, mszFile.Text());
-	pcWriter->Attribute(ASM65_COPROCESSOR_ENTRY, mszEntry.Text());
-	Asm65WriteHexAttribute(pcWriter, ASM65_COPROCESSOR_LIMIT, muiLimit);
-	pcWriter->End();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// False if pcTag isn't a coprocessor program with a file and an entry.
-// Limit (default none) may be left out.  Call it on one just Init'ed.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CAsm65Coprocessor::LoadXML(CMarkupTag* pcTag)
-{
-	char*	szFile;
-	char*	szEntry;
-
-	if (StringCompare(pcTag->GetName(), ASM65_COPROCESSOR_TAG) != 0)
-	{
-		return false;
-	}
-	szFile = pcTag->GetStringAttribute(ASM65_COPROCESSOR_FILE);
-	szEntry = pcTag->GetStringAttribute(ASM65_COPROCESSOR_ENTRY);
-	if (!szFile || (szFile[0] == '\0') || !szEntry || (szEntry[0] == '\0'))
-	{
-		return false;
-	}
-	mszFile.Set(szFile);
-	mszEntry.Set(szEntry);
-
-	muiLimit = 0;
-	if (pcTag->GetStringAttribute(ASM65_COPROCESSOR_LIMIT))
-	{
-		return Asm65ReadUint32Attribute(pcTag, ASM65_COPROCESSOR_LIMIT, &muiLimit);
-	}
-	return true;
 }
 
 

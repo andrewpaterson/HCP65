@@ -22,8 +22,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define __ASM65_COPROCESSOR_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/ArrayUint8.h"
-#include "BaseLib/XMLWriter.h"
-#include "BaseLib/MarkupTag.h"
 #include "Asm65Output.h"
 #include "Asm65Linker.h"
 
@@ -55,9 +53,6 @@ public:
 	void		Init(void);
 	void		Init(const char* szFile, const char* szEntry, uint32 uiLimit);
 	void		Kill(void);
-
-	void		SaveXML(CXMLWriter* pcWriter);
-	bool		LoadXML(CMarkupTag* pcTag);
 
 	bool		Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool		Write(const char* szFilename);

@@ -19,16 +19,8 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BaseLib/StringHelper.h"
-#include "Asm65Attributes.h"
 #include "Asm65Object.h"
 #include "Asm65Module.h"
-
-
-#define ASM65_MODULE_TAG			"Module"
-#define ASM65_MODULE_FILE			"File"
-#define ASM65_MODULE_ENTRY			"Entry"
-#define ASM65_MODULE_LIMIT			"Limit"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,53 +58,6 @@ void CAsm65Module::Kill(void)
 	macBytes.Kill();
 	mszEntry.Kill();
 	mszFile.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65Module::SaveXML(CXMLWriter* pcWriter)
-{
-	pcWriter->Begin(ASM65_MODULE_TAG);
-	pcWriter->Attribute(ASM65_MODULE_FILE, mszFile.Text());
-	pcWriter->Attribute(ASM65_MODULE_ENTRY, mszEntry.Text());
-	Asm65WriteHexAttribute(pcWriter, ASM65_MODULE_LIMIT, muiLimit);
-	pcWriter->End();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// False if pcTag isn't a module with a file and an entry.  Limit
-// (default none) may be left out.  Call it on a module just Init'ed.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CAsm65Module::LoadXML(CMarkupTag* pcTag)
-{
-	char*	szFile;
-	char*	szEntry;
-
-	if (StringCompare(pcTag->GetName(), ASM65_MODULE_TAG) != 0)
-	{
-		return false;
-	}
-	szFile = pcTag->GetStringAttribute(ASM65_MODULE_FILE);
-	szEntry = pcTag->GetStringAttribute(ASM65_MODULE_ENTRY);
-	if (!szFile || (szFile[0] == '\0') || !szEntry || (szEntry[0] == '\0'))
-	{
-		return false;
-	}
-	mszFile.Set(szFile);
-	mszEntry.Set(szEntry);
-
-	muiLimit = 0;
-	if (pcTag->GetStringAttribute(ASM65_MODULE_LIMIT))
-	{
-		return Asm65ReadUint32Attribute(pcTag, ASM65_MODULE_LIMIT, &muiLimit);
-	}
-	return true;
 }
 
 

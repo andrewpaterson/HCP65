@@ -21,19 +21,8 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "BaseLib/StringHelper.h"
-#include "Asm65Attributes.h"
 #include "Asm65Object.h"
 #include "Asm65Executable.h"
-
-
-#define ASM65_EXECUTABLE_TAG			"Executable"
-#define ASM65_EXECUTABLE_FILE			"File"
-#define ASM65_EXECUTABLE_ENTRY			"Entry"
-#define ASM65_EXECUTABLE_LIMIT			"Limit"
-#define ASM65_EXECUTABLE_SYMBOL_TAG		"Symbol"
-#define ASM65_EXECUTABLE_SYMBOL_NAME	"Name"
-#define ASM65_EXECUTABLE_SYMBOL_VALUE	"Value"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -84,84 +73,6 @@ void CAsm65Executable::AddSymbol(const char* szName, int64 iValue)
 {
 	maszSymbols.Add(szName);
 	*maiValues.Add() = iValue;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65Executable::SaveXML(CXMLWriter* pcWriter)
-{
-	size	i;
-
-	pcWriter->Begin(ASM65_EXECUTABLE_TAG);
-	pcWriter->Attribute(ASM65_EXECUTABLE_FILE, mszFile.Text());
-	pcWriter->Attribute(ASM65_EXECUTABLE_ENTRY, mszEntry.Text());
-	Asm65WriteHexAttribute(pcWriter, ASM65_EXECUTABLE_LIMIT, muiLimit);
-	for (i = 0; i < maszSymbols.NumElements(); i++)
-	{
-		pcWriter->Begin(ASM65_EXECUTABLE_SYMBOL_TAG);
-		pcWriter->Attribute(ASM65_EXECUTABLE_SYMBOL_NAME, maszSymbols.GetText(i));
-		Asm65WriteHexAttribute(pcWriter, ASM65_EXECUTABLE_SYMBOL_VALUE, *maiValues.Get(i));
-		pcWriter->End();
-	}
-	pcWriter->End();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// False if pcTag isn't an executable with a file and an entry, or a
-// symbol hasn't a name and a value.  Limit (default none) may be left
-// out.  Call it on an executable just Init'ed.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CAsm65Executable::LoadXML(CMarkupTag* pcTag)
-{
-	char*			szFile;
-	char*			szEntry;
-	char*			szName;
-	int64			iValue;
-	CMarkupTag*		pcSymbol;
-	STagIterator	sIterator;
-
-	if (StringCompare(pcTag->GetName(), ASM65_EXECUTABLE_TAG) != 0)
-	{
-		return false;
-	}
-	szFile = pcTag->GetStringAttribute(ASM65_EXECUTABLE_FILE);
-	szEntry = pcTag->GetStringAttribute(ASM65_EXECUTABLE_ENTRY);
-	if (!szFile || (szFile[0] == '\0') || !szEntry || (szEntry[0] == '\0'))
-	{
-		return false;
-	}
-	mszFile.Set(szFile);
-	mszEntry.Set(szEntry);
-
-	muiLimit = 0;
-	if (pcTag->GetStringAttribute(ASM65_EXECUTABLE_LIMIT))
-	{
-		if (!Asm65ReadUint32Attribute(pcTag, ASM65_EXECUTABLE_LIMIT, &muiLimit))
-		{
-			return false;
-		}
-	}
-
-	maszSymbols.Kill();
-	maszSymbols.Init();
-	maiValues.Kill();
-	maiValues.Init();
-	for (pcSymbol = pcTag->GetTag(ASM65_EXECUTABLE_SYMBOL_TAG, &sIterator); pcSymbol; pcSymbol = pcTag->GetNextTag(&sIterator))
-	{
-		szName = pcSymbol->GetStringAttribute(ASM65_EXECUTABLE_SYMBOL_NAME);
-		if (!szName || (szName[0] == '\0') || !Asm65ReadNumberAttribute(pcSymbol, ASM65_EXECUTABLE_SYMBOL_VALUE, &iValue))
-		{
-			return false;
-		}
-		AddSymbol(szName, iValue);
-	}
-	return true;
 }
 
 

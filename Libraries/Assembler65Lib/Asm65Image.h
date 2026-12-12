@@ -23,8 +23,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/Chars.h"
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/ArrayChars.h"
-#include "BaseLib/XMLWriter.h"
-#include "BaseLib/MarkupTag.h"
 #include "Asm65Output.h"
 #include "Asm65Module.h"
 
@@ -105,9 +103,6 @@ public:
 	void				SetSeldom(const char* szFile);
 	void				AddSeldomEntry(const char* szName);
 	void				AddSeldomForbidden(const char* szName);
-
-	void				SaveXML(CXMLWriter* pcWriter);
-	bool				LoadXML(CMarkupTag* pcTag);
 
 	bool				Make(CAsm65Output* pcOutput, CChars* pszErrors);
 	bool				MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors);

@@ -24,8 +24,6 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/ArrayChars.h"
 #include "BaseLib/ArrayUint8.h"
 #include "BaseLib/ArrayTemplate.h"
-#include "BaseLib/XMLWriter.h"
-#include "BaseLib/MarkupTag.h"
 #include "Asm65Output.h"
 #include "Asm65Linker.h"
 
@@ -61,9 +59,6 @@ public:
 	void		Kill(void);
 
 	void		AddSymbol(const char* szName, int64 iValue);
-
-	void		SaveXML(CXMLWriter* pcWriter);
-	bool		LoadXML(CMarkupTag* pcTag);
 
 	bool		Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool		Write(const char* szFilename);
