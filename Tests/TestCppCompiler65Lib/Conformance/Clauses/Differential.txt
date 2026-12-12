@@ -239,3 +239,155 @@ int main()
 	if (g) return Shift(-7) + Shift(-96) + ShiftS(-5, -3) + (int)ShiftW(g_w, -40) + (int)ShiftL(3u, 70000);
 	return Shift(3) + ShiftS(-64, 2) + (int)(ShiftW(g_w, 33) >> 33) + (int)ShiftL(3u, 4);
 }
+### Diff10ExplicitTemplateArguments | 127 | DifferentialFindings.txt 10: f<T>(x) names only the templates' specialisations, not a plain function declared beside them
+static int f(unsigned x) { return 1; }
+template <typename T> static int f(T x) { return 2; }
+static int g(int x) { return 1; }
+template <typename T> static int g(T x) { return 2; }
+template <typename T> static int h(T x) { return 2; }
+static int h(unsigned x) { return 1; }
+static int k(unsigned x, unsigned y) { return 1; }
+template <typename T, typename U> static int k(T x, U y) { return 2; }
+struct S
+{
+	int m(unsigned x) { return 1; }
+	template <typename T> int m(T x) { return 2; }
+};
+int main()
+{
+	S s;
+	int r = 0;
+	if (f<unsigned>(5u) == 2) r += 1;
+	if (f(5u) == 1) r += 2;
+	if (g<>(5) == 2) r += 4;
+	if (f<long>(5u) == 2) r += 8;
+	if (h<unsigned>(5u) == 2 && h(5u) == 1) r += 16;
+	if (s.m<unsigned>(5u) == 2 && s.m(5u) == 1) r += 32;
+	if (k<unsigned>(1u, 2u) == 2 && k(1u, 2u) == 1) r += 64;
+	return r;
+}
+### Diff11ConversionHidden | 63 | DifferentialFindings.txt 11: a derived class's conversion function hides its base's to the same type
+struct A
+{
+	operator int() const { return 1; }
+	operator long() const { return 10; }
+	explicit operator bool() const { return false; }
+	virtual operator short() const { return 100; }
+};
+struct B : A
+{
+	operator int() const { return 2; }
+	explicit operator bool() const { return true; }
+	operator short() const override { return 200; }
+};
+struct C : B
+{
+};
+struct D : C
+{
+	operator int() const { return 3; }
+};
+int main()
+{
+	B b;
+	C c;
+	D d;
+	const A& r = b;
+	int r0 = 0;
+	if ((int)b == 2 && static_cast<int>(c) == 2 && (int)d == 3) r0 += 1;
+	int i = d;
+	if (i == 3) r0 += 2;
+	if ((long)b == 10) r0 += 4;
+	if (b && c) r0 += 8;
+	if ((int)r == 1 && (short)r == 200) r0 += 16;
+	if (!(bool)r) r0 += 32;
+	return r0;
+}
+### Diff12DerivedTemporaryToConst | 127 | DifferentialFindings.txt 12: a temporary of a derived class binds to const A&, not A&, and to A&& before const A&
+struct A { int v; };
+struct B : A { };
+struct C : B { };
+static int f(A&) { return 1; }
+static int f(const A&) { return 2; }
+static int g(A&&) { return 1; }
+static int g(const A&) { return 2; }
+static B Make() { B b; b.v = 5; return b; }
+int main()
+{
+	B b;
+	C c;
+	int r = 0;
+	if (f(B()) == 2) r += 1;
+	if (f(Make()) == 2) r += 2;
+	if (f(C()) == 2) r += 4;
+	if (f(b) == 1 && f(c) == 1) r += 8;
+	if (f(A()) == 2) r += 16;
+	if (f((b, C())) == 2) r += 32;
+	if (g(B()) == 1 && g(A()) == 1 && g(b) == 2) r += 64;
+	return r;
+}
+### Diff13ConversionOverrides | 15 | DifferentialFindings.txt 13: a conversion function overrides only a virtual one to the same type
+struct A
+{
+	virtual explicit operator bool() const { return false; }
+	virtual operator long() const { return 10; }
+	virtual ~A() {}
+};
+struct B : A
+{
+	operator int() const { return 3; }
+	operator long() const override { return 20; }
+};
+struct C : B
+{
+	explicit operator bool() const override { return true; }
+	virtual operator int() const { return 4; }
+};
+int main()
+{
+	B b;
+	C c;
+	const A& ra = b;
+	const A& rc = c;
+	const B& rb = c;
+	int r = 0;
+	if ((int)b == 3 && !(bool)ra) r += 1;
+	if ((long)ra == 20 && (long)rc == 20) r += 2;
+	if ((bool)rc && (int)c == 4) r += 4;
+	if ((int)rb == 3) r += 8;
+	return r;
+}
+### Diff14CopyBaseWithVirtualBases | 63 | DifferentialFindings.txt 14: B(o) in a constructor, of a base with virtual bases and no copy constructor of its own
+int n;
+struct F { int v; F() : v(1) { } F(const F& o) : v(o.v + 10) { n++; } };
+struct V { int a; explicit V(int v) : a(v) { } V(const V& o) : a(o.a + 1) { } virtual int Get() const { return a; } };
+struct W : virtual V { int w; explicit W(int v) : V(v), w(v) { } };
+struct B : W { int b; F f; explicit B(int v) : V(v), W(v), b(v) { } int Get() const override { return a + b + w; } };
+struct C : B
+{
+	int c;
+	explicit C(int v) : V(v), B(v), c(v) { }
+	C(const C& o) : V(o), B(o), c(o.c * 2) { }
+};
+struct D : C
+{
+	explicit D(int v) : V(v), C(v) { }
+	D(const D& o) : V(100), C(o) { }
+};
+int main()
+{
+	C c(3);
+	C d(c);
+	D e(5);
+	D g(e);
+	C h(e);
+	const V& r = g;
+	int r0 = 0;
+	if (d.a == 4 && d.b == 3 && d.w == 3 && d.c == 6 && d.f.v == 11) r0 += 1;
+	if (d.Get() == 10) r0 += 2;
+	if (g.a == 100 && g.b == 5 && g.w == 5 && g.c == 10 && g.f.v == 11) r0 += 4;
+	if (r.Get() == 110) r0 += 8;
+	if (h.a == 6 && h.b == 5 && h.c == 10 && h.f.v == 11) r0 += 16;
+	if (n == 3) r0 += 32;
+	return r0;
+}
