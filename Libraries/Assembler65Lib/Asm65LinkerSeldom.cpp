@@ -88,8 +88,6 @@ void CAsm65Linker::MarkSeldom(void)
 	SAsm65LinkObject*	psObject;
 	SAsm65Section*		psSection;
 	SAsm65LinkSection*	psLinkSection;
-	SAsm65LinkSymbol*	psGlobal;
-	SAsm65ObjectSymbol*	psSymbol;
 	size				i;
 	size				j;
 
@@ -107,9 +105,7 @@ void CAsm65Linker::MarkSeldom(void)
 	{
 		masSections.Get(i)->bReached = false;
 	}
-	meWalk = AW65_Reached;
-	Walk();
-	meWalk = AW65_Used;
+	Walk(AW65_Reached);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -127,20 +123,7 @@ void CAsm65Linker::MarkSeldom(void)
 		}
 	}
 	KeepPointedAtRodata();
-	for (i = 0; i < maszSeldomEntries.NumElements(); i++)
-	{
-		psGlobal = GetGlobal(maszSeldomEntries.GetText(i));
-		if ((psGlobal == NULL) || (psGlobal->iObject < 0))
-		{
-			mcErrors.Add("link", 0, 0, "A seldom entry isn't defined", maszSeldomEntries.GetText(i));
-			continue;
-		}
-		psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
-		if ((psSymbol->iSection < 0) || !GetLinkSection((size)psGlobal->iObject, (size)psSymbol->iSection)->bSeldom)
-		{
-			mcErrors.Add("link", 0, 0, "A seldom entry is reached another way", maszSeldomEntries.GetText(i));
-		}
-	}
+	CheckEntries(&maszSeldomEntries, &SAsm65LinkSection::bSeldom, "A seldom entry isn't defined", "A seldom entry is reached another way");
 }
 
 
@@ -203,9 +186,7 @@ void CAsm65Linker::KeepPointedAtRodata(void)
 void CAsm65Linker::CheckForbidden(void)
 {
 	CArraySize			aiWork;
-	SAsm65LinkSymbol*	psGlobal;
-	SAsm65ObjectSymbol*	psSymbol;
-	size				uiSection;
+	int64				iSection;
 	size				i;
 
 	if (maszSeldomForbidden.NumElements() == 0)
@@ -223,18 +204,14 @@ void CAsm65Linker::CheckForbidden(void)
 	meWalk = AW65_Forbidden;
 	for (i = 0; i < maszSeldomForbidden.NumElements(); i++)
 	{
-		psGlobal = GetGlobal(maszSeldomForbidden.GetText(i));
-		if ((psGlobal == NULL) || (psGlobal->iObject < 0))
+		if (!GlobalSection(maszSeldomForbidden.GetText(i), &iSection))
 		{
 			mcErrors.Add("link", 0, 0, "A root forbidden seldom code isn't defined", maszSeldomForbidden.GetText(i));
-			continue;
 		}
-		psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
-		if (psSymbol->iSection >= 0)
+		else if (iSection >= 0)
 		{
-			uiSection = SectionIndex((size)psGlobal->iObject, (size)psSymbol->iSection);
-			muiUsingSection = uiSection;
-			UseSection(uiSection, &aiWork);
+			muiUsingSection = (size)iSection;
+			UseSection((size)iSection, &aiWork);
 		}
 	}
 	Follow(&aiWork);

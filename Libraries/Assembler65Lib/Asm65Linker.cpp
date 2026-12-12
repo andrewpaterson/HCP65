@@ -855,8 +855,7 @@ void CAsm65Linker::MarkUsed(void)
 		masSections.Get(i)->bUsed = false;
 	}
 	mcUsedReferences.ReInit();
-	meWalk = AW65_Used;
-	Walk();
+	Walk(AW65_Used);
 }
 
 
@@ -875,8 +874,6 @@ void CAsm65Linker::MarkEarly(void)
 	SAsm65LinkObject*	psObject;
 	SAsm65Section*		psSection;
 	SAsm65LinkSection*	psLinkSection;
-	SAsm65LinkSymbol*	psGlobal;
-	SAsm65ObjectSymbol*	psSymbol;
 	size				i;
 	size				j;
 
@@ -889,9 +886,7 @@ void CAsm65Linker::MarkEarly(void)
 	{
 		masSections.Get(i)->bEarly = false;
 	}
-	meWalk = AW65_Early;
-	Walk();
-	meWalk = AW65_Used;
+	Walk(AW65_Early);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -903,20 +898,59 @@ void CAsm65Linker::MarkEarly(void)
 			psLinkSection->bLate = IsPlaced(psLinkSection) && !psLinkSection->bEarly && (psSection->eKind == ASK65_Text) && !psSection->bAt;
 		}
 	}
-	for (i = 0; i < maszLateEntries.NumElements(); i++)
+	CheckEntries(&maszLateEntries, &SAsm65LinkSection::bLate, "A late entry isn't defined", "A late entry is reached before the late code is loaded");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of paszEntries must be defined (else szUndefined) and in a section
+// whose pbIn is set (else szReached): late code's, or seldom code's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::CheckEntries(CArrayChars* paszEntries, bool SAsm65LinkSection::* pbIn, const char* szUndefined, const char* szReached)
+{
+	size	i;
+	int64	iSection;
+
+	for (i = 0; i < paszEntries->NumElements(); i++)
 	{
-		psGlobal = GetGlobal(maszLateEntries.GetText(i));
-		if ((psGlobal == NULL) || (psGlobal->iObject < 0))
+		if (!GlobalSection(paszEntries->GetText(i), &iSection))
 		{
-			mcErrors.Add("link", 0, 0, "A late entry isn't defined", maszLateEntries.GetText(i));
-			continue;
+			mcErrors.Add("link", 0, 0, szUndefined, paszEntries->GetText(i));
 		}
-		psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
-		if ((psSymbol->iSection < 0) || !GetLinkSection((size)psGlobal->iObject, (size)psSymbol->iSection)->bLate)
+		else if ((iSection < 0) || !(masSections.Get((size)iSection)->*pbIn))
 		{
-			mcErrors.Add("link", 0, 0, "A late entry is reached before the late code is loaded", maszLateEntries.GetText(i));
+			mcErrors.Add("link", 0, 0, szReached, paszEntries->GetText(i));
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The section (an index into masSections) of the global szName into
+// *piSection, -1 if it is a value in none.  False if no object defines
+// it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::GlobalSection(const char* szName, int64* piSection)
+{
+	SAsm65LinkSymbol*	psGlobal;
+	SAsm65ObjectSymbol*	psSymbol;
+
+	*piSection = -1;
+	psGlobal = GetGlobal(szName);
+	if ((psGlobal == NULL) || (psGlobal->iObject < 0))
+	{
+		return false;
+	}
+	psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
+	if (psSymbol->iSection >= 0)
+	{
+		*piSection = (int64)SectionIndex((size)psGlobal->iObject, (size)psSymbol->iSection);
+	}
+	return true;
 }
 
 
@@ -955,17 +989,20 @@ bool CAsm65Linker::IsEntry(CArrayChars* paszEntries, const char* szName)
 // seldom entry) or reached (MarkSeldom, which doesn't follow a seldom
 // entry).  Those two mark only used sections, and have every used init and
 // fini section as a root: a global's constructor runs at the start even
-// when only late code uses the global.
+// when only late code uses the global.  eWalk says which; the walk is
+// AW65_Used again after.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::Walk(void)
+void CAsm65Linker::Walk(EAsm65Walk eWalk)
 {
 	CArraySize	aiWork;
 
+	meWalk = eWalk;
 	aiWork.Init();
 	WalkRoots(&aiWork);
 	Follow(&aiWork);
 	aiWork.Kill();
+	meWalk = AW65_Used;
 }
 
 
@@ -978,10 +1015,9 @@ void CAsm65Linker::WalkRoots(CArraySize* paiWork)
 {
 	SAsm65LinkObject*	psObject;
 	SAsm65Section*		psSection;
-	SAsm65LinkSymbol*	psGlobal;
-	SAsm65ObjectSymbol*	psSymbol;
 	size				i;
 	size				j;
+	int64				iSection;
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -998,14 +1034,9 @@ void CAsm65Linker::WalkRoots(CArraySize* paiWork)
 	}
 	for (i = 0; i < maszKept.NumElements(); i++)
 	{
-		psGlobal = GetGlobal(maszKept.GetText(i));
-		if (psGlobal && (psGlobal->iObject >= 0))
+		if (GlobalSection(maszKept.GetText(i), &iSection) && (iSection >= 0))
 		{
-			psSymbol = masObjects.Get((size)psGlobal->iObject)->pcObject->GetSymbol(psGlobal->uiSymbol);
-			if (psSymbol->iSection >= 0)
-			{
-				UseSection(SectionIndex((size)psGlobal->iObject, (size)psSymbol->iSection), paiWork);
-			}
+			UseSection((size)iSection, paiWork);
 		}
 	}
 }

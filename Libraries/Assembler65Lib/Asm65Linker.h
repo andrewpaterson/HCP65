@@ -319,7 +319,9 @@ protected:
 	void				IndexRelocations(void);
 	void				MarkUsed(void);
 	void				MarkEarly(void);
-	void				Walk(void);
+	void				Walk(EAsm65Walk eWalk);
+	bool				GlobalSection(const char* szName, int64* piSection);
+	void				CheckEntries(CArrayChars* paszEntries, bool SAsm65LinkSection::* pbIn, const char* szUndefined, const char* szReached);
 	void				WalkRoots(CArraySize* paiWork);
 	void				Follow(CArraySize* paiWork);
 	bool*				WalkFlag(SAsm65LinkSection* psLinkSection);

@@ -382,6 +382,8 @@ Bugs
 Repetition
   L4  The entry checks' loop (twice), a global's name to its section (three times), and the walk mode set and put
       back.
+      Built 2026-12-13: CheckEntries (the late and the seldom entries), GlobalSection (four places: those and
+      the kept names and the forbidden roots), and Walk(eWalk) sets the mode and puts it back.
   L5  RelocateSeldom copies Relocate (the byte arrays, the field write, the output), its message has drifted, and its
       fix-up is built by hand.
   L6  Asm65Module's MakeSeldom repeats Make.
