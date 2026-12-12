@@ -1,0 +1,26 @@
+SDRAM Clock - schematic faults
+==============================
+
+From the review of 2026-12-12, as drawn (SDRAMBoardPlan.txt, H3-H5): the board's chips were moved from the SDRAM
+Board, where they were loose, and only its header, regulator and capacitors are new.
+
+What the board does: IC1's first flip-flop halves Main CLK into Half CLK; IC3 buffers it as SDRAM CLK and IC4
+inverts it twice as Sequencer CLK and Counter CLK, each through 33 ohms (R1-R3) at the board's edge.  IC1's second
+flip-flop, on Main CLK falling (IC5), makes Main Window.  IC2 takes Enable on Sequencer CLK as Run, cleared by
+~Reset.
+
+No faults found.
+
+
+Checked and found right
+-----------------------
+
+  - Flattened with the SDRAM Board (this board's netlist through its header into the SDRAM Board's), every chip pin
+    is on the net it was on when the chip was loose on the SDRAM Board (the drawing after H2), and no net is split
+    or joined by the header.
+  - The header's power pins (the tester's standard layout for its size) on 5V and GND at both ends.
+  - Every IC with a 1µF on its own supply, the AP7365's two 10µFs, every unused input tied; ERC clean.
+  - Each clock out beside a GND pin (Main CLK 5, Counter CLK 17, Sequencer CLK 20, SDRAM CLK 22).
+
+Notes for the PCB, not faults: Sequencer CLK reaches B26-B29, B31 and B33 and Counter CLK B7, B21 and B22, each from
+one 33 ohm resistor as they did when this board's chips were loose; route each as one chain, this board at one end.

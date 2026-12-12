@@ -8,6 +8,9 @@ The board was redrawn the same day for a byte every two Main CLKs, with faults 1
 went with the slower clock.  The faults below name the parts as first drawn; the redraw added IC9 (the clock
 divider), IC23 (Initialise and Direction) and IC46 (~Main Read), so from the old IC9 on the numbers moved up (old
 IC9-IC20 are IC10-IC21, IC21 is IC22, IC22-IC42 are IC24-IC44, IC43 is IC45, IC44-IC45 are IC47-IC48), and R2-R5.
+Later the same day the sockets became SDRAM 64MB, two chips each, decoding their own chip selects: IC41-IC42 went,
+their numbers left unused.
+
 
 What the board does: a device board copying byte ranges between eight SDRAM 32MB sockets (B11-B18) and main memory.
 Its device interface (B1-B6, IC3) and main memory master (B7-B9) are the SD Card Board's.  The controller is a
@@ -81,6 +84,9 @@ the byte count (IC25-IC28) and the column (IC29-IC31) a clock ahead of the trans
 
    Fix: a switching regulator for 12V to 5V.  Optionally a CKE for each socket, so the chips not being copied stay in
    Self Refresh (2mA, not 30mA).
+
+   Worse since the sockets became SDRAM 64MB: sixteen chips, fifteen of them at IDD2N during a copy, about 0.45A more
+   from 5V (through each board's AP7365).  Still open.
 
 5. Possible: the board ignores ~Main Access, and its strobes may sit outside the main memory slot
 
@@ -289,3 +295,18 @@ Checked and found right
     in step.
   - The microcode load path (B19's lanes and address bits, IC9, IC14-IC16), and the Status and Presence reads.
   - Both AP7365s well inside their ratings (about 0.17W each).
+
+Every chip onto a daughter board (2026-12-12, SDRAMBoardPlan.txt H1-H5)
+-----------------------------------------------------------------------
+
+The board was redrawn with two sockets of the 56 pin SDRAM 64MB (B11, B12; H1) and every chip but the regulators and the
+Device ROM on daughter boards, so each can be tested alone.  The faults above name the parts as they were; they went:
+IC4-IC5 to B24 (State Reader 8bit, Presence) and IC47 to B25 (Status); IC27-IC30 to B26, IC31-IC33 to B27, IC35-IC36 to
+B28 (Counter 16bits); IC10 and IC12-IC20 to B29 (Microcode Memory 4K x 24, the SRAMs now the 5V IS61C256AL, and IC48
+gone); IC6, IC7, IC9 and R2-R4 to B30 (SDRAM Clock); IC43-IC46 to B31 (SDRAM Data Path); IC21-IC25, IC34, IC37, IC40 and
+the gates of IC8, IC11, IC26, IC38 and IC39 to B33 (SDRAM Conditions).  Their numbers are left unused.
+
+Reviewed the same day by flattening: each daughter board's netlist taken through its header into this board's, every
+chip pin is on the net it had when loose, and no net is split or joined by a header; the only difference is the one
+meant, ~Microcode Write one NAND.  Each new board has its own Faults file.  No new faults.  Faults 4 (the 12V to 5V
+regulator, which now also feeds B29's three 5V SRAMs, 75-120mA) and 5 (the main memory slot) are still open.

@@ -1,0 +1,27 @@
+Microcode Memory 4K x 24 - schematic faults
+===========================================
+
+From the review of 2026-12-12, as drawn (SDRAMBoardPlan.txt, H3-H5): the board's chips were moved from the SDRAM
+Board, where they were loose, and only its header, regulator and capacitors are new.
+
+What the board does: three IS61C256AL-12TLIs (IC2-IC4, 32K x 8 at 5V, A12-A14 low, so 4K words) hold a 24 bit
+microcode.  While Run is low the 74LVC541s (IC5-IC7) drive D0-D7 to all three, the SRAMs' outputs are off (~OE on
+~Run) and a Write strobes the lane Lane0-Lane1 picks (IC1, 74LVC139, enabled by IC11's NAND of Write and ~Run); the
+register is cleared.  While Run is high the SRAMs are read at A0-A11 and the 74LVC273s (IC8-IC10) take the word on
+each rising CLK: Q0-Q23.
+
+No faults found.
+
+
+Checked and found right
+-----------------------
+
+  - Flattened with the SDRAM Board (this board's netlist through its header into the SDRAM Board's), every chip pin is
+    on the net it was on when the chip was loose on the SDRAM Board (the drawing after H2), and no net is split or
+    joined by the header.  Two differences, both meant: ~Microcode Write is one 74LVC1G00 (IC11) where the SDRAM Board
+    had an AND (its IC11) and an inverter (its IC8); and the SRAMs are the 5V 32K x 8 (HQ1), compared by pin name.
+  - The header's power pins (the tester's standard layout for its size) on 5V and GND at both ends.
+  - Every IC with a 1µF on its own supply, the AP7365's two 10µFs, every unused input tied; ERC clean.
+  - The SRAMs' 5V outputs reach only the 74LVC273s' inputs and the 74LVC541s' outputs, which are off while the SRAMs
+    drive (OE1 on Run): both 5V tolerant.  Their inputs come from this board's 3.3V logic (VIH 2.2V).
+  - All 50 signal pins used; CLK (pin 38) beside GND (37).

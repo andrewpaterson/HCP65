@@ -1,0 +1,25 @@
+SDRAM Conditions - schematic faults
+===================================
+
+From the review of 2026-12-12, as drawn (SDRAMBoardPlan.txt, H3-H5): the board's chips were moved from the SDRAM
+Board, where they were loose, and only its header, regulator and capacitors are new.
+
+What the board does: the SDRAM sequencer's conditions and glue.  IC1 (74LVC273) holds Count End, Column End, Refresh
+Due, Go (through Go Sync) and the main memory write delay line (Transfer 1-2, Main Write Enable) on Sequencer CLK,
+cleared while Run is low; IC2 sets Go Request as a Command write ends, cleared by ~Go Clear (Idle and Run); IC3
+(74LVC161) loads Initialise and Direction from D0-D1.  IC4 makes Last, IC5 Refresh Next, Step and Main Address Count,
+IC6-IC7 the inverted outputs, IC8-IC9 the ANDs, IC10 the refresh tick (the refresh counter's low five bits all ones),
+IC11-IC13 Column Ones (TC_{0..3} and C4-C9, HQ2), and IC14 (74LVC138) the socket selects, ~Socket 0-1 from Socket 0
+while SDRAM CKE is high, its ~Y2-~Y7 unconnected.
+
+No faults found.
+
+
+Checked and found right
+-----------------------
+
+  - Flattened with the SDRAM Board (this board's netlist through its header into the SDRAM Board's), every chip pin
+    is on the net it was on when the chip was loose on the SDRAM Board (the drawing after H2), and no net is split
+    or joined by the header.
+  - The header's power pins (the tester's standard layout for its size) on 5V and GND at both ends.
+  - Every IC with a 1µF on its own supply, the AP7365's two 10µFs, every unused input tied; ERC clean.

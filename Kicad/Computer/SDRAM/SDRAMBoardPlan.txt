@@ -1,15 +1,21 @@
 Status: in progress 2026-12-12 — steps 1 and 2 drawn, reviewed and redrawn for a byte every two Main CLKs, the
-        review's faults fixed but 4 (the 12V to 5V regulator) and 5 (the main memory slot)
-Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description
+        review's faults fixed but 4 (the 12V to 5V regulator) and 5 (the main memory slot); H1-H5 built and
+        reviewed: two sockets of the 56 pin SDRAM 64MB, every chip but the regulators and the Device ROM on
+        daughter boards (four new: Microcode Memory 4K x 24, SDRAM Clock, SDRAM Data Path, SDRAM Conditions)
+Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description; H6, the new
+      boards' tester descriptions; the new boards' PCBs
+Waiting on the user: Update PCB from Schematic on the SDRAM, Counter 16bit and State Reader 8bit Boards, and
+                     their PCBs rerouted; the four new boards' PCBs drawn
 
 SDRAM Board plan
 ================
 
-An HCP65 device board holding up to eight AS4C32M8SA-6 SDRAMs (32MB each, 256MB in all) as expanded RAM.  The
-processor never addresses it: the board copies bytes between it and main memory by DMA, as the Blitter and the SD
-Card Board do.  Most of its use will be CObjects: records the Codabase keeps out of main memory, and the
-self-hosted compiler's spill store (CommonLibraries' CppCompilerLib/Docs/compiler/design/self-hosting.md: "128MB of
-SDRAM as a block device").
+An HCP65 device board holding one or two SDRAM 64MB boards, each two AS4C32M8SA-6 SDRAMs (32MB each), so 64MB or
+128MB, as expanded RAM (eight sockets, 512MB, until 2026-12-12, when the card couldn't hold them and H's boards: HQ5,
+built in H1).  The processor never addresses it: the board copies bytes between it and main memory by DMA, as the
+Blitter and the SD Card Board do.  Most of its use will be CObjects: records the Codabase keeps out of main memory,
+and the self-hosted compiler's spill store (CommonLibraries' CppCompilerLib/Docs/compiler/design/self-hosting.md:
+"128MB of SDRAM as a block device").
 
 
 A. What it is planned from
@@ -46,47 +52,54 @@ CObjects (CommonLibraries' BaseLib/Docs/libraries/baselib/codabase.md, BaseLib/C
 B. The board as drawn (step 1)
 ------------------------------
 
-Kicad/Computer/SDRAM/SDRAM 32MB: the daughter board.  An AS4C32M8SA-6TIN, its own AP7365 (5V to 3.3V, as the
-Memory 4MB has), a 1µF beside each VDD and VDDQ pin, and a 2x20 W22.86mm footprint (HCP65_SDRAM_32MB, symbol
-HCP65:SDRAM_32MB):
+Kicad/Computer/SDRAM/SDRAM 64MB: the daughter board (SDRAM 32MB with one chip until 2026-12-12, then 40 pins until H1).
+Two AS4C32M8SA-6TIN (IC1, IC2), always both fitted, its own AP7365 (5V to 3.3V, as the Memory 4MB has), a 1µF beside
+each VDD and VDDQ pin, and a 2x28 W22.86mm footprint (HCP65_SDRAM_64MB, symbol HCP65:SDRAM_64MB), the standard 56 pin
+layout (HQ5): 5V on 3 and 31, GND on 9, 20, 37 and 48, each side taking the chips' pin row beside it.  The chips share
+every line but ~CS: IC3 (half a 74LVC139) decodes the socket's ~CS with Chip into ~Chip 0 and ~Chip 1, and IC4
+(74LVC2G08) ANDs each with ~All, so ~All low selects both chips, for the commands every chip takes.
 
-   1 A0       21 GND
-   2 A1       22 5V
-   3 A2       23 CLK
-   4 A3       24 CKE
-   5 A4       25 ~CS
-   6 A5       26 ~RAS
-   7 GND      27 ~CAS
-   8 A6       28 ~WE
-   9 A7       29 DQM
-  10 A8       30 GND
-  11 A9       31 D0
-  12 A10      32 D1
-  13 A11      33 D2
-  14 GND      34 D3
-  15 A12      35 D4
-  16 BA0      36 D5
-  17 BA1      37 D6
-  18 5V       38 D7
-  19 Present  39 N.C.
-  20 GND      40 GND
+   1 D0       56 D7
+   2 D1       55 D6
+   3 5V       54 D5
+   4 D2       53 D4
+   5 D3       52 DQM
+   6 ~WE      51 N.C.
+   7 ~CAS     50 N.C.
+   8 ~RAS     49 CLK
+   9 GND      48 GND
+  10 ~CS      47 CKE
+  11 Chip     46 A12
+  12 ~All     45 A11
+  13 BA0      44 A9
+  14 BA1      43 A8
+  15 A10      42 A7
+  16 A0       41 A6
+  17 A1       40 A5
+  18 A2       39 A4
+  19 A3       38 Present
+  20 GND      37 GND
+  21-28 N.C.  36-32 N.C.
+              31 5V
+              30-29 N.C.
 
 Present is the board's 3.3V, so it reads 1 only with the board fitted and its regulator working.
 
 Kicad/Computer/SDRAM/SDRAM Board: the device board.
-  - Edge connector, 12V to 5V (LD1117S50C) and the device interface copied from the SD Card Board: Device Buffer
-    (B1, with DD0 on pin 24, which the Blitter Board has the wrong way round, its fault 3), Device Decode Stage A (B2),
-    two Device Decode Stage Bs (B3 for $400-$407, B4 for $408-$40F), Clock Hold Standard (B5), Flags & Interrupt (B6)
-    and the Device ROM (IC3, ROM_Driver SDRAM.DRV).
+  - Edge connector (the 98 pin card edge, J1, where the Video Board - Signals has it), 12V to 5V (LD1117S50C) and the
+    device interface copied from the SD Card Board: Device Buffer (B1, with DD0 on pin 24, which the Blitter Board has
+    the wrong way round, its fault 3), Device Decode Stage A (B2), two Device Decode Stage Bs (B3 for $400-$407, B4 for
+    $408-$40F), Clock Hold Standard (B5), Flags & Interrupt (B6) and the Device ROM (IC3, ROM_Driver SDRAM.DRV).
   - The main memory master copied from the SD Card Board: Counter 24bit (B7, the main address, loaded from the data
     bus and stepped by the controller), Main Memory Address (B8) and Main Memory Data (B9).  Both directions are
     used, so their ~RD and ~WD are the controller's ~Main Read and ~Main Write, not tied as on the SD Card Board.
   - 5V to 3.3V (AP7365, IC2) for the SDRAM bus.
-  - Eight SDRAM 32MB sockets (B11-B18) on one bus: SDRAM A0-A12, BA0-BA1, D0-D7, CLK, CKE, DQM, ~RAS, ~CAS, ~WE
-    shared, ~SDRAM CS0-~CS7 and Present0-Present7 one each.  Commands every chip must see (precharge all, refresh,
-    self refresh, mode register) go to all eight by taking every ~CS low together.
-  - Presence (register $40B): Present0-7 pulled down (RN1, RN2), read through a 74LVC541 (IC4) enabled by the
-    inverted Read Presence strobe (IC5).
+  - Two SDRAM 64MB sockets (B11, B12; eight, B11-B18, until H1), one or both fitted, on one bus: SDRAM A0-A12,
+    BA0-BA1, D0-D7, CLK, CKE, DQM, ~RAS, ~CAS, ~WE, SDRAM Chip and ~All Chips shared, ~Socket 0-1 (IC40) and
+    Present0-Present1 one each.  Commands every chip must see (precharge all, refresh, self refresh, mode register)
+    go to all four chips by ~All Chips.
+  - Presence (register $40B): Present0-1 pulled down (R6, R7, 6.8KΩ; RN1 and RN2 until H1), read through a State
+    Reader 8bit (B24, its other six inputs low; IC4 and IC5, a 74LVC541 and its strobe's inverter, until H2).
   - The controller (step 2, drawn 2026-12-12): the microcoded sequencer, G.  Step 1's power up pulls on the chip
     selects and DQM went with it: the microword is held clear until the board is enabled, which gives the chips CKE
     low, DQM high and every ~CS high.  CKE keeps a pull-down (R5) for while the 3.3V comes up.
@@ -109,18 +122,19 @@ C. Registers
 The offsets repeat through $400-$7FF, as on every device board.
 
   $400-$402  W    Main Address Low, High, Bank: B7, as the SD Card Board's
-  $403-$406  W    SDRAM Address bytes 0-3: a 28 bit byte address
+  $403-$406  W    SDRAM Address bytes 0-3: a 27 bit byte address
   $407-$408  W    Count Low, High: minus the byte count, 1-65536 (0 is 65536)
   $409       W    Command: writing it starts one (D); D0 set Initialise, clear a copy; D1 Direction (set: SDRAM
                   to main memory)
   $40A       W    Clear Interrupt
-  $40B       R    Presence: bit n set when socket n has an SDRAM 32MB
+  $40B       R    Presence: bit n set when socket n has an SDRAM 64MB (bits 0 and 1; the rest read 0)
   $40C       R/W  Flags: D6 Enable, D7 interrupt enable (write) and interrupt (read); F0 unused
   $40D       R    Status: D0-D5 the sequencer's state, D6 Go, D7 Idle
   $40D       W    Step Microcode: the load counter to the next byte (G)
   $40E       W    Microcode Data: the byte at the load counter (G)
 
-The SDRAM address, low bit first: column (10 bits, A0-A9), bank (2, BA0-BA1), row (13, A0-A12), socket (3, ~CS0-7).
+The SDRAM address, low bit first: column (10 bits, A0-A9), bank (2, BA0-BA1), row (13, A0-A12), chip (1, SDRAM Chip),
+socket (1, ~Socket 0-1).
 With the bank below the row, one row's next KB is in the next bank, so the controller can open it while it finishes
 the last (optional: it saves tRP + tRCD, a few clocks a KB).  An absent socket's addresses read as whatever floats on
 SDRAM D0-D7; the driver keeps to the sockets Presence shows.
@@ -159,9 +173,9 @@ The chunks software uses:
     wait about as long as for a Blitter copy.  A bigger request is split.
   - A command costs about ten register writes, a few clocks a piece and two Main CLKs a byte.  A 140 byte record is
     about 320 Main CLKs (G).
-  - Allocation: the kernal hands out the SDRAM in 64KB pages (as main memory in 64KB banks): 4096 pages for 256MB, a
-    512 byte bitmap.  A process owns its pages until it frees them or ends.  Inside its pages a program places bytes
-    as it likes: the board doesn't round.
+  - Allocation: the kernal hands out the SDRAM in 64KB pages (as main memory in 64KB banks): 2048 pages for 128MB, a
+    256 byte bitmap (1024 pages with one board).  A process owns its pages until it frees them or ends.  Inside its
+    pages a program places bytes as it likes: the board doesn't round.
   - CObjects: records keep their exact size.  Placed as the data files place them, one region per record size and a
     slot per record, a record is one command and a free slot fits any record of its size.
   - Block device: 512 byte sectors (half a row), as the SD card's, so a FAT volume and the compiler's spill store work
@@ -171,8 +185,8 @@ The chunks software uses:
 E. Steps
 --------
 
-1. The boards: SDRAM 32MB, its symbol and footprint, and the SDRAM Board without its controller.  (Drawn
-   2026-12-12.)
+1. The boards: SDRAM 64MB (first drawn as SDRAM 32MB), its symbol and footprint, and the SDRAM Board without its
+   controller.  (Drawn 2026-12-12; two chips a board 2026-12-12.)
 2. The controller, the microcoded sequencer of G (Q1), on the SDRAM Board itself, from the libraries' parts and the
    Counter 16bit and Selector 12bit daughter boards.  (Drawn 2026-12-12; reviewed 2026-12-12, SDRAM Board
    Faults.txt; redrawn 2026-12-12 for a byte every two Main CLKs, with the review's faults fixed but 4 and 5.)  Left:
@@ -233,13 +247,15 @@ Q4. The kernal's allocation unit.  (Later: at step 4.)
 G. The microcoded sequencer (Q1 a, chosen 2026-12-12; drawn 2026-12-12, redrawn the same day)
 ---------------------------------------------------------------------------------------------
 
-The controller, as drawn on the SDRAM Board (IC6-IC48, B19-B23, R2-R5).  Where it differs from D it is marked
-"(changes D)".
+The controller, as first drawn on the SDRAM Board (IC6-IC48 but IC41-IC42, B19-B23, R2-R5), and named so here;
+since H5 its chips are on daughter boards (B19-B33; "Parts" below says where each went).  Where it differs from D it
+is marked "(changes D)".
 
 The idea: a 4096 word by 24 bit microcode memory, three 10ns SRAMs (IC12-IC14, IS61WV5128FBLL-10TLI, as on the
-Memory 1MB).  Its address is the state (6 bits) and six conditions; the word at an address is the next state's
-microword, read into a register (IC18-IC20, 74LVC273) every Sequencer CLK.  So every state is a branch on all six
-conditions at once, and the state's number is in its own word.
+Memory 1MB; H3 makes them IS61C256AL-12TLI, 32K x 8 at 5V, for room on the daughter board).  Its address is the state
+(6 bits) and six conditions; the word at an address is the next state's microword, read into a register (IC18-IC20,
+74LVC273) every Sequencer CLK.  So every state is a branch on all six conditions at once, and the state's number is
+in its own word.
 
    conditions (Last, Count End,     +-------------+   +-------------+   +--------------------+
    Refresh Due, Go, Direction,  --> | B20         |   | IC12-IC14   |   | IC18-IC20, 24 bits |--> SDRAM bus, chip
@@ -250,13 +266,13 @@ conditions at once, and the state's number is in its own word.
                                    device bus D0-D7 (IC15-IC17, while loading)
 
 Clocks (Q2: a byte every two Main CLKs).  IC9's first flip-flop halves Main CLK into Half CLK.  The SDRAM's clock is
-Half CLK (IC6 and R4 to the eight sockets): it samples on Half CLK's rising edge.  The sequencer's is Half CLK
+Half CLK (IC6 and R4 to the sockets): it samples on Half CLK's rising edge.  The sequencer's is Half CLK
 inverted (IC8's last two gates): Sequencer CLK (through R2, for the board's registers and counters) and Counter CLK
 (through R3, for the counters inside B7, B21 and B22), so the microword, the counters and the flip-flops change a
 whole Main CLK (40ns at 25MHz) before the SDRAM samples them (tIS 1.5ns, tIH 0.8ns).  The loop, condition register
-to B20 to SRAM to IC18-IC20, is about 29ns of the 80ns at 25MHz.  The conditions go straight onto the SRAM's
-address, with no condition multiplexer (there is no 3.3V '151 in the libraries), which is also why the memory is
-4096 words and not 256.
+to B20 to SRAM to IC18-IC20, is about 29ns of the 80ns at 25MHz (31ns with H3's 12ns SRAMs).  The conditions go
+straight onto the SRAM's address, with no condition multiplexer (there is no 3.3V '151 in the libraries), which is
+also why the memory is 4096 words and not 256.
 
 IC9's second flip-flop, clocked on Main CLK's falling edge, makes Main Window: high for the Main CLK in the middle of
 each Sequencer CLK, half a Main CLK after the main address (B7) and the data (IC43) change and half a Main CLK before
@@ -274,8 +290,9 @@ The microword (24 bits, one SRAM and one 74LVC273 a byte):
   IC19  ~RAS ~CAS ~WE   the SDRAM command, to every socket
         CKE             also enables IC40, so no socket is chosen while CKE is low
         DQ Enable       DQM is its inverse (IC38), so a cleared word holds DQM high
-        All Chips       every ~CS low (precharge all, refresh, self refresh, mode register); else the socket the
-                        SDRAM address's top 3 bits choose (IC40, IC41, IC42)
+        All Chips       every chip selected, through ~All Chips (IC26) to every socket (precharge all, refresh, self
+                        refresh, mode register); else the chip the SDRAM address's top 4 bits choose: the socket by
+                        IC40, the chip on it by SDRAM Chip (top 2 bits)
         Row             SDRAM A0-A12 from the address's row field (B23 B inputs, IC39 for A12); else its column,
                         with A11 and A12 low
         Column A10      A10 in column mode: 1 for precharge all
@@ -295,14 +312,16 @@ A cleared microword is IDLE: state 0, CKE low, DQM high, every chip deselected (
 is clear), the main bus let go.
 
 The conditions, all held on Sequencer CLK so the SRAM's address only changes on its edges:
-  - Count End and Column End (IC21): the byte count (IC27-IC30, 74LVC161, loaded with minus the count) and the column
-    (IC31-IC33, loaded with the start column) step a clock ahead of the bytes, on Step: Step Always in the state
-    before a piece's first byte, Step Unless Last in its transfer states.  Each counter's carries run up its CET chain
-    with Step on every CEP, so its top TC (Count Ones; IC34's AND for Column Ones at 1023) is a plain "all ones" of
-    the count, and IC21 holds it for the next clock: the clock of the piece's last byte.  A Last clock doesn't step, so
-    the next piece's first byte is counted where it was left.
-  - Refresh Due (IC21): IC35-IC36 count Sequencer CLKs and IC37 ticks every 32 (64 Main CLKs: 2.6µs at 25MHz, 5.1µs
-    at 12.5MHz, inside tREFI's 7.8µs down to 8.2MHz); Refresh Due stays set until Refresh Clear.
+  - Count End and Column End (IC21): the byte count (B26, a Counter 16bit, loaded with minus the count) and the column
+    (B27, loaded with the start column) step a clock ahead of the bytes, on Step: Step Always in the state before a
+    piece's first byte, Step Unless Last in its transfer states.  Each counter's carries run up its CET chain from Step
+    (the Counter 16bit's faults 1 and 2 fixed), so its top TC (Count Ones, B26's TC_{12..15}; Column Ones at 1023, B27's
+    TC_{0..3} and C4-C9 through IC34, IC49 and IC50) is "all ones while stepping" (HQ2), and IC21 holds it for the next
+    clock: the clock of the piece's last byte.  (Until H2, IC27-IC30 and IC31-IC34.)  A Last clock doesn't step, so the
+    next piece's first byte is counted where it was left.
+  - Refresh Due (IC21): B28 (Counter 16bit; IC35-IC36 until H2) counts Sequencer CLKs and IC37 ticks every 32 (64 Main
+    CLKs: 2.6µs at 25MHz, 5.1µs at 12.5MHz, inside tREFI's 7.8µs down to 8.2MHz); Refresh Due stays set until Refresh
+    Clear.
   - Last (IC24): Count End or Column End or Refresh Due.
   - Go (IC21): a Command write sets IC22's first flip-flop as it ends, IC21 synchronises it in two stages, and any
     state but IDLE clears it (so a Command write while a command runs is lost).
@@ -389,34 +408,410 @@ Loading and starting:
     while loading (the Flags & Interrupt's fault 2 can pulse Run).
   - Setting Enable starts the sequencer in IDLE.  The driver clears Enable, and writes Command, only when Status says
     Idle: clearing it in a copy drops CKE with a row open, not in Self Refresh.
-  - Status ($40D, read; IC47): D0-D5 the state, D6 Go, D7 Idle: the state is the first thing to look at when the board
-    hangs.
+  - Status ($40D, read; B25, a State Reader 8bit, IC47 until H2): D0-D5 the state, D6 Go, D7 Idle, latched as the
+    read starts: the state is the first thing to look at when the board hangs.
   - Register writes take hold code 3 (B5's H0 and H1 from its own 3.3V): a register write lasts 3.5 Main CLKs, so a
     Sequencer CLK edge (every 2) comes inside it after the data is valid at both phases, for the synchronous loads of
-    B21, B22, IC23 and IC27-IC33.  That needs the Clock Hold Standard's fault 1 and the Hold Count's faults 1 and 2
+    B21, B22, IC23, B26 and B27.  That needs the Clock Hold Standard's fault 1 and the Hold Count's faults 1 and 2
     fixed.
   - The image is 16KB of the Device ROM, written as a text listing like the one above and assembled by a small tool
     (not written yet: the rest of step 2).  The emulator (step 3) runs the same image a state every two Main CLKs and
     checks the SDRAM's rules (tRCD, tRP, tRFC, tXSR, tMRD, refresh rate, burst ends), so the microcode is tested before
     a board is made.
 
-Parts, beyond step 1: 43 ICs, 5 daughter boards and 4 resistors.
-  - Clocks: IC9 (74LVC74, Half CLK and Main Window), IC6 (74LVC1G34, SDRAM CLK), IC8's last two inverters, R2-R4
-    (33 ohms in series with Sequencer CLK, Counter CLK and SDRAM CLK), R5 (10K, CKE low until the 3.3V is up).
-  - Microcode: IC12-IC14 (SRAMs, on their own 3.3V from IC48), B20 (Selector 12bit, the run or load address), B19
-    (Counter 16bit, the load counter), IC10 (74LVC139, a lane's write strobe), IC15-IC17 (74LVC541, the device bus to
-    the lanes).
-  - The microword and the conditions: IC18-IC21 (74LVC273), IC7 (74LVC2G74, Run), IC22 (74LVC74, Go), IC23
-    (74LVC161, Initialise and Direction), IC24 (74LVC1G332, Last), IC27-IC30 (byte count), IC31-IC33 and IC34
-    (column), IC35-IC37 (refresh), with gates IC11, IC25, IC39 and inverters IC8, IC26, IC38.
-  - SDRAM addresses: B21 and B22 (Counter 16bit, 28 bits, loaded from $403-$406), B23 (Selector 12bit) and IC39 for
-    the row or column, IC40 (74LVC138) and IC41-IC42 (74LVC08) for the chip selects.
-  - Data: IC43 (74LVC574, SDRAM to main), IC44 (74LVC574, main to SDRAM), IC45-IC46 (74LVC1G00, ~Main Write and ~Main
-    Read), IC47 (74LVC541, Status).
-  - A 1µF beside each IC (C9-C51, C9 the third for step 1's IC3-IC5).
+Parts, beyond step 1, since H5: 12 daughter boards and R5 (10K, CKE low until the 3.3V is up), no loose logic.  This
+section names the chips by their numbers as they were loose; they went (H2-H5):
+  - Clocks, B30 (SDRAM Clock): IC9 (74LVC74, Half CLK and Main Window), IC7 (74LVC2G74, Run), IC6 (74LVC1G34, SDRAM
+    CLK), IC8's clock inverters, R2-R4 (33 ohms in series with Sequencer CLK, Counter CLK and SDRAM CLK).
+  - Microcode, B29 (Microcode Memory 4K x 24): IC12-IC14 (the SRAMs, now three 5V IS61C256AL-12TLIs, HQ1, so IC48,
+    their 3.3V, went), IC10 (74LVC139, a lane's write strobe, now enabled by a NAND of Write Microcode and ~Run),
+    IC15-IC17 (74LVC541, the device bus to the lanes), IC18-IC20 (74LVC273, the microword).  B20 (Selector 12bit,
+    the run or load address) and B19 (Counter 16bit, the load counter) stay.
+  - The conditions, B33 (SDRAM Conditions): IC21 (74LVC273), IC22 (74LVC74, Go), IC23 (74LVC161, Initialise and
+    Direction), IC24 (74LVC1G332, Last), IC25 (74LVC32), Column Ones (IC34, IC49, IC50), the refresh tick (IC37), and
+    the gates of IC8, IC11, IC26, IC38 and IC39 that weren't the clocks', the microcode's or the data path's, and IC40
+    (74LVC138, the socket selects).
+  - The counters: B26 (byte count, IC27-IC30), B27 (column, IC31-IC33), B28 (refresh, IC35-IC36), all Counter 16bit.
+  - SDRAM addresses: B21 and B22 (Counter 16bit, 27 bits, loaded from $403-$406; B22's C11-C12 unused), B23 (Selector
+    12bit) and B33's AND for the row or column; B33's IC40 (74LVC138, A1-A2 low, ~Y0-~Y1) for the sockets.
+  - Data, B31 (SDRAM Data Path): IC43 (74LVC574, SDRAM to main), IC44 (74LVC574, main to SDRAM), IC45-IC46
+    (74LVC1G00, ~Main Write and ~Main Read), IC26's two enable inverters.
+  - Presence B24 (IC4, IC5) and Status B25 (IC47), State Reader 8bits.
+  - IC41-IC42 went when each SDRAM 64MB came to decode its own chip selects.  The numbers IC4-IC50, R2-R4 and their
+    capacitors are left unused; C9 is IC3's 1µF.
 
 The review (2026-12-12, of the first drawing): SDRAM Board/SDRAM Board Faults.txt.  Redrawn the same day for a byte
 every two Main CLKs, with its faults 1-3, 7, 8 and 10-14 fixed (2 in the listing above); 6 and 9 went with the
 slower clock.  Left: fault 4 (IC1, the 12V to 5V regulator, can't carry the board) and fault 5 (the main memory slot,
 ~Main Access, which isn't settled).  Still to check: IC44 takes main memory's byte on the edge that ends ~Main Read,
 so its hold is the strobe's way out and the data's way back (B8, the memory, B9), a few ns.
+
+
+H. Daughter boards for the loose chips (planned 2026-12-12, H1-H5 built)
+------------------------------------------------------------------------
+
+Every chip on the SDRAM Board goes onto a daughter board, so each can be tested on its own on a Pico board tester
+(Kicad/Pico: 24, 32, 40, 56 and 64 pin) before the board is built, as the computer's other boards are.
+
+The pattern the Component Boards set (Counter 16bit, Selector 12bit, D Flip Flop 16bit and 24bit, State Reader 8bit,
+Flags Enable Interrupt and the rest):
+  - One function a board, its pins named for the function, not for this board (IN0, OUT0, D0, C0, Latch_Low).
+    Flags Enable Interrupt shows a board of mixed logic made for one job is allowed too.
+  - 5V in, its own 3.3V from an AP7365, a 1µF beside each IC and the regulator's capacitors.
+  - A 2xN header, W15.24mm (W22.86mm for the memories), with the standard power pins of its size, which the tester
+    knows (HCP65Tester/CommonBoard.cpp): 24 pins 5V 1, 13 and GND 4, 9, 16, 21; 32 pins 5V 1, 17 and GND 5, 12, 21,
+    28; 40 pins 5V 3, 23 and GND 7, 14, 27, 34; 56 pins 5V 3, 31 and GND 9, 20, 37, 48; 64 pins 5V 3, 35 and GND
+    10, 23, 42, 55 (or an alternate: 5V at N/2 and GND at N, as Selector 12bit).
+  - Its own folder in Kicad/Computer/Component Boards, a symbol and footprint in the HCP65 libraries naming its
+    schematic (the hidden Schematic property), and a Faults file once reviewed.
+
+What stays on the SDRAM Board: the edge connector, IC1 and IC2 (power), the Device ROM (IC3, as on every device board),
+LED1, R6 and R7 (the Present pull-downs), R5 (CKE's pull-down), the sockets and the daughter boards.
+
+The boards, with the signals each needs (counted from the netlist; power pins on top):
+
+  Board                       Takes                                              Signals   Header
+  Existing:
+  State Reader 8bit (x2)      IC4-IC5 (Presence) and IC47 (Status); Read_State       17   24 pins
+                              is active high, so IC5 and IC8's Read Status gate go
+  Counter 16bit (x3)          the byte count IC27-IC30 (Latch_Low and High = Write   13   40 pins
+                              Count Low and High, Count_Enable = Step,
+                              TC_{12..15} = Count Ones); the column IC31-IC33 (but
+                              Column Ones, below); the refresh timer IC35-IC36
+                              (Latches low, ~Reset = Run, the tick from TC_{0..3}
+                              and C4).  IC38's four strobe inverters go: the board
+                              inverts its own Latch strobes
+  New:
+  Microcode Memory 4K x 24    IC10, IC12-IC20 and IC11's Microcode Write gate        50   56 pins,
+                              (a 74LVC1G00 there: ~Write = NAND(Write Microcode,              W22.86mm
+                              ~Run)), IC48 gone: the SRAMs, the load buffers and
+                              lanes, and the microword register (address A0-A11,
+                              D0-D7, Load Lane 0-1, Write Microcode, Run, ~Run,
+                              CLK; the 24 bit word out).  The SRAMs become 32K x 8
+                              at 5V (HQ1)
+  SDRAM Clock                 IC6, IC7, IC9, IC8's three clock gates, R2-R4         10   24 pins
+                              (Main CLK, Enable, ~Reset in; SDRAM CLK, Sequencer
+                              CLK, Counter CLK, Main Window, ~Main Window, Run,
+                              ~Run out)
+  SDRAM Conditions            IC21-IC25 and the rest of the glue (IC8's ~Done,       48   56 pins
+                              IC11's Go Clear, Refresh Hold and Step Gated, IC26
+                              but its two Data Path inverters, IC38's DQM and
+                              Refresh Clear, IC39), the refresh tick, Column
+                              Ones, and IC40 (the socket selects: Socket 0 and
+                              SDRAM CKE in, ~Socket 0-1 out)
+  SDRAM Data Path             IC43-IC46 and IC26's ~Main Write Enable and ~Drive     24   32 pins
+                              D: the two data registers and the main strobes
+                              (MD0-MD7, SDRAM D0-D7, Sequencer CLK, Main Window,
+                              ~Main Window, Main Read, Main Write Enable, Drive D;
+                              ~Main Read and ~Main Write out)
+
+  So nine more daughter boards (the controller has 14, where it had B19-B23), and no loose logic.  Each new board's
+  chips are moved, not redesigned: its netlist inside is what the SDRAM Board has now, but the microcode SRAMs.
+
+How the existing boards are wired (the SDRAM Board's 3.3V for a pin tied high):
+  - State Reader 8bit, Presence: S0-S1 Present0-1 (their pull-downs stay on the SDRAM Board), S2-S7 low, Read_State
+    Read Presence.
+  - State Reader 8bit, Status: S0-S5 State0-5, S6 Go, S7 Idle, Read_State Read Status (high, so IC8's gate goes).
+    It latches the state as the read starts, a snapshot, where IC47 passed it straight through.
+  - Counter 16bit, byte count: Latch_Low and Latch_High Write Count Low and High, CLK Sequencer CLK, Count_Enable
+    Step, ~Reset high, TC_{12..15} Count Ones.
+  - Counter 16bit, column: Latch_Low and Latch_High Write SDRAM Address 0 and 1, CLK Sequencer CLK, Count_Enable
+    Step, ~Reset high; C4-C9 with TC_{0..3} to the Conditions board (Column Ones, HQ2); B23's column comes from B21.
+  - Counter 16bit, refresh timer: CLK Sequencer CLK, Count_Enable high, ~Reset Run, the Latches and D0-D7 low;
+    TC_{0..3} and C4 to the Conditions board (the tick, every 32).
+
+The new boards, pin by pin.  Each has its own AP7365 and a 1µF beside each IC; the area is the parts' courtyards
+against what is inside the pin rows (W15.24mm boards are about 12.5mm wide inside them, W22.86mm about 20mm).
+
+  SDRAM Clock (24 pins, W15.24mm, 18.8 x 33.2mm): IC9 (74LVC74: Half CLK, Main Window), IC7 (74LVC2G74: Run), IC6
+  (74LVC1G34: SDRAM CLK), a 74LVC2G04 and a 74LVC1G04 (~Main CLK and the two Half CLK drivers), R2-R4 (33 ohms at
+  the outputs, as now).  About 200mm² of 390, 51%, as the State Reader 8bit.
+
+     1 5V              13 5V
+     2 ~Reset          14 Run
+     3 Enable          15 ~Run
+     4 GND             16 GND
+     5 Main CLK        17 Counter CLK
+     6 N.C.            18 Main Window
+     7 N.C.            19 ~Main Window
+     8 N.C.            20 Sequencer CLK
+     9 GND             21 GND
+    10 N.C.            22 SDRAM CLK
+    11 N.C.            23 N.C.
+    12 N.C.            24 N.C.
+
+  SDRAM Data Path (32 pins, W15.24mm, 18.8 x 43.3mm): IC43 and IC44 (74LVC574), IC45 and IC46 (74LVC1G00), a
+  74LVC2G04 (~Main Write Enable for IC43's ~OE, ~Drive D for IC44's).  About 215mm² of 510, 42%.
+
+     1 5V              17 5V
+     2 Main Read       18 N.C.
+     3 Main Write En.  19 N.C.
+     4 Drive D         20 ~Main Window
+     5 GND             21 GND
+     6 MD0             22 Sequencer CLK
+     7 MD1             23 Main Window
+     8 MD2             24 SDRAM D0
+     9 MD3             25 SDRAM D1
+    10 MD4             26 SDRAM D2
+    11 MD5             27 SDRAM D3
+    12 GND             28 GND
+    13 MD6             29 SDRAM D4
+    14 MD7             30 SDRAM D5
+    15 ~Main Read      31 SDRAM D6
+    16 ~Main Write     32 SDRAM D7
+
+  Decoder 3-to-8: was IC40 alone on a 24 pin board, every pin out; a board for one chip was pointless, so IC40 went
+  onto the SDRAM Conditions board (2026-12-12).
+
+  Microcode Memory 4K x 24 (56 pins, W22.86mm, 26.7 x 80.0mm; HQ1): IC10 (74LVC139), IC12-IC14 (IS61C256AL-12TLI),
+  IC15-IC17 (74LVC541), IC18-IC20 (74LVC273), a 74LVC1G00 (~Write).  About 875mm² of 1,560, 56%.  Its pins are
+  named for the board, not this use: Q0-Q7 are IC18 (State0-5, Idle, Done), Q8-Q15 IC19 (~RAS, ~CAS, ~WE, CKE, DQ
+  Enable, All Chips, Row, Column A10), Q16-Q23 IC20 (SDRAM Count, Step Always, Step Unless Last, Transfer, Main
+  Read, Drive D, Own Main, Refresh Clear).  Every one of the 50 signal pins is used.
+
+     1 A0              56 Q0
+     2 A1              55 Q1
+     3 5V              54 Q2
+     4 A2              53 Q3
+     5 A3              52 Q4
+     6 A4              51 Q5
+     7 A5              50 Q6
+     8 A6              49 Q7
+     9 GND             48 GND
+    10 A7              47 Q8
+    11 A8              46 Q9
+    12 A9              45 Q10
+    13 A10             44 Q11
+    14 A11             43 Q12
+    15 D0              42 Q13
+    16 D1              41 Q14
+    17 D2              40 Q15
+    18 D3              39 Q16
+    19 D4              38 CLK
+    20 GND             37 GND
+    21 D5              36 Q17
+    22 D6              35 Q18
+    23 D7              34 Q19
+    24 Lane0           33 Q20
+    25 Lane1           32 Q21
+    26 Write           31 5V
+    27 Run             30 Q22
+    28 ~Run            29 Q23
+
+  SDRAM Conditions (56 pins, W15.24mm, 18.8 x 73.8mm): IC21 (74LVC273), IC22 (74LVC74), IC23 (74LVC161), IC24
+  (74LVC1G332), IC25 (74LVC32), a 74LVC04 and a 74LVC1G04 (the seven inverters: ~All Chips, ~Last, ~Write Command,
+  ~Main, ~Done, DQM, ~Refresh Clear), a 74LVC08 and a 74LVC2G08 (the six ANDs: ~Go Clear, Refresh Hold, Step Gated, Step
+  Main, SDRAM A12, ~Load Reset), four 74LVC1G11 (the refresh tick, and Column Ones from TC_{0..3} and C4-C9 in three,
+  HQ2), and IC40 (74LVC138, the socket selects, ~Y2-~Y7 unconnected).  About 540mm² of 900, 60%.  31 signals in, 17 out,
+  2 pins spare.
+
+     1 ~Reset          56 DQ Enable
+     2 Run             55 Done
+     3 5V              54 Idle
+     4 ~Run            53 Refresh Clear
+     5 Write Command   52 Count End
+     6 D0              51 Last
+     7 D1              50 Refresh Due
+     8 Sequencer CLK   49 Go
+     9 GND             48 GND
+    10 Count Ones      47 Direction
+    11 Column TC0..3   46 Initialise
+    12 Column C4       45 Step
+    13 Column C5       44 Main Address Count
+    14 Column C6       43 Main Write Enable
+    15 Column C7       42 ~Main
+    16 Column C8       41 ~All Chips
+    17 Column C9       40 SDRAM DQM
+    18 Refresh TC0..3  39 SDRAM A12
+    19 Refresh C4      38 ~Done
+    20 GND             37 GND
+    21 SDRAM Addr. 24  36 ~Load Reset
+    22 Transfer        35 ~Socket 1
+    23 Step Always     34 ~Socket 0
+    24 Step Unless L.  33 SDRAM CKE
+    25 Main Read       32 Socket 0
+    26 Own Main        31 5V
+    27 Row             30 N.C.
+    28 All Chips       29 N.C.
+
+Whether the SDRAM Board still fits a card.  The biggest cards are 248.9 x 161.9mm (Graphics, Video, Coprocessor Main;
+the Processor Board 257.7 x 161.9mm), and their parts' courtyards and daughter boards cover 56-74% of them (the
+Processor Board 96%).  The SDRAM Board with eight sockets was about 33,000mm² (the eight SDRAM 64MBs 13,300 of it), 82%
+of the biggest card, already past the others; with H, less the loose chips' 2,750mm² and plus the ten boards' 9,960mm²,
+about 40,200mm², the whole card (HQ5).  With two sockets of the 56 pin SDRAM 64MB (2,134mm² each) in place of eight of
+the 40 pin (HQ5, built in H1): about 24,000mm² as drawn, 60%, and about 31,200mm² with H, 77%, just past the SD Card
+Board's 74%, which the placing proves or not.  Packed by program (2026-12-12: every board's footprint courtyard, 1mm
+apart as on the Video Board - Signals, the edge connector, Device ROM, Device Buffer, LD1117, LED and mounting holes
+where that board has them), the 26 daughter boards fit 248.9 x 161.9mm, the Video, Graphics and Coprocessor Main cards'
+size, down to about 156mm tall or 245mm long; and 257.7 x 161.9mm, the Processor Board's.  Not 248.9 x 150mm (three
+small boards over), 225.1 x 150mm (the SD Card Board's) or 248.9 x 110.2mm (the Blitter's, whose whole area is less than
+the parts').  So 248.9 x 161.9mm, with about 6mm to spare, and no room for routing channels beyond the 1mm gaps the
+other cards have.  (Decided 2026-12-12: the SDRAM Board is 248.9 x 161.9mm, as the Video, Graphics and Coprocessor Main
+cards, with their edge connector, Device ROM, Device Buffer, LD1117, LED and mounting holes where those cards put them.)
+
+What each board's test is (HCP65Tester: a CBoardPins description and a test loop; the tester itself tests nothing
+yet, its own Not done list): the registers and counters are clocked by the tester and read back; the Microcode Memory
+is loaded through its D pins and read back through its register, word by word; the Clock board's outputs are read
+at each phase of a slow Main CLK the tester makes; the Conditions board's inputs are driven through every case of G's
+branches.  At the tester's speed they prove the wiring and the logic, not the timing at 25MHz.
+
+Where this depends on other boards' faults: the Counter 16bit's faults 1 and 2 fixed as its Faults file says (with
+them, TC_{12..15} is "$FFFF while counting": the byte count is right with that, and a piece that stops with two bytes
+left no longer raises Count End early); the State Reader 8bit's fault 1 (IC3 has no supply).
+
+The SDRAM 64MB itself: its 40 pin header wasn't the standard layout (5V on 18, GND on 7, 14, 20, 21, 30 and 40), so
+the 40 pin tester couldn't take it.  On the standard 56 pin layout (H1: 5V 3, 31; GND 9, 20, 37, 48) a 56 pin tester
+can, and its test is the SDRAM's own power up, a write and a read, driven slowly from the tester.
+
+Steps (each needs the word to build):
+  H1. The SDRAM 64MB on a 56 pin W22.86mm board, with HQ5's pins: its schematic, the SDRAM_64MB symbol and footprint,
+      B's pin table; and the SDRAM Board down to two sockets (B11, B12; B13-B18 go, with Present2-7, RN1 and RN2 cut
+      to two pull-downs, B22's C11-C12 unused, IC40's A1-A2 low) and the 27 bit address in A, C and G.  Update PCB
+      from Schematic then swaps the two sockets' footprints and removes the other six.  (Built 2026-12-12, checked
+      by ERC and by the netlists before and after: every other pin as it was.  With it the PCB took the Video Board
+      - Signals' outline and J1 the card edge footprint it has.)
+  H2. The State Reader 8bit and Counter 16bit fixes, and the SDRAM Board using them for Presence, Status, the byte
+      count, the column and the refresh timer.  (Built 2026-12-12, checked by ERC and by the netlists before and after:
+      the Counter 16bit's IC1 and IC2 CET on Count Enable and TC_{0..3} (its faults 1 and 2); the State Reader
+      8bit's 3.3V label, drawn 2.54mm off IC3's pin 5, moved onto it (its fault 1).  On the SDRAM Board B24
+      (Presence), B25 (Status), B26 (byte count), B27 (column) and B28 (refresh) in place of IC4, IC5, IC27-IC33,
+      IC35, IC36 and IC47, and IC38's and IC8's strobe inverters; Column Ones is IC34, IC49 and IC50 (three 1G11s,
+      HQ2) and the refresh tick IC37, loose until H5 puts them on the Conditions board.)
+  H3. Microcode Memory 4K x 24 (HQ1, HQ4); the SDRAM Board's IC12-IC14 change with it, and IC48 goes.  (Built
+      2026-12-12: Kicad/Computer/Component Boards/Microcode Memory 4K x 24, its symbol and footprint; ~Microcode Write
+      one 74LVC1G00, as above.)
+  H4. SDRAM Clock, SDRAM Data Path and Decoder 3-to-8.  (Built 2026-12-12: SDRAM Clock and SDRAM Data Path, each in
+      its Component Boards folder with its symbol and footprint; the Decoder 3-to-8 was drawn too, then its one chip
+      went onto the Conditions board, H5.)
+  H5. SDRAM Conditions, which takes what glue is left, and the SDRAM Board redrawn with no loose logic; a review.
+      (Built 2026-12-12, with its own Component Boards folder, symbol and footprint; the SDRAM Board left with IC1-IC3,
+      R1, R5-R7, LED1 and the capacitors those need.  IC40, the socket decoder, is on this board too (its pins 32-35),
+      in place of the one chip Decoder 3-to-8.  The review: ERC on each, and every daughter board's netlist flattened
+      through its header into the SDRAM Board's, against the drawing after H2: every chip pin on the net it had, no
+      net split or joined, the one difference meant (~Microcode Write one NAND).  No faults: each new board's Faults
+      file, and SDRAM Board Faults.txt's last section.)
+  H6. Each new board's tester description (HCP65Tester), when the tester tests boards.
+
+Questions:
+  HQ1. The Microcode Memory and the microword register on one board, and what fits there.  (Decided 2026-12-12: one
+       board, with three 32K x 8 SRAMs, the 5V IS61C256AL-12TLI the Audio, Graphics and Video Boards use.)
+       The pins fit: 50 signals are the 56 pin header's 50 signal pins, none spare.  The parts didn't: inside a 56
+       pin W22.86mm board's pin rows is about 20 x 78mm, and the three IS61WV5128s (TSOP-44, courtyard 13.25 x
+       19.04mm, too wide for a TSSOP beside one) take 57mm of it, leaving 21mm where the seven TSSOPs need about
+       30mm; the courtyards come to about 1,240mm², 80% of the board, where the densest daughter boards are at 43%
+       (Counter 24bit with IO) and 48% (Memory 4MB).  As two boards the memory alone was 67%.
+       The microcode uses 4K words, so the SRAMs become IS61C256AL-12TLI (ISSI, 32K x 8, 5V, 12ns, the part the
+       Memory 32KB with Output uses and the one bought, its symbol in the ISSI library, footprint SOP55P1340X120-28N,
+       courtyard 14.85 x 8.6mm; A12-A14 to GND): about 875mm², 56%, the SRAMs in 26mm of the length.  (The 3.3V
+       IS61LV256AL-10TLI fits the same footprint; one part for every board was chosen over its 2ns.)
+       At 5V: VDD from the board's 5V, so IC48 and its capacitors go and the board has one AP7365, for the logic.
+       The SRAMs' inputs come from 3.3V logic (B20, IC10, ~Run, the 541s while loading; VIH is 2.2V), and their 5V
+       outputs reach only IC18-IC20's inputs and the 541s' outputs, which are off while they read: both 74LVC,
+       tolerant of 5V.  The 541s write only while ~Run holds the SRAMs' ~OE high.  12ns makes the loop about 31ns of
+       the 80ns at 25MHz.  Three SRAMs always selected draw 75-120mA from 5V (25-40mA each), on the supply fault 4
+       is about.  Fit pin 1 by the ~OE corner, not ISSI's laser dot (Memory 32KB with Output's fault 1).
+       Not one 128K x 8: the microword is read 24 bits at once every Sequencer CLK, its State bits giving the next
+       address; one x8 chip would need three reads a state, a 50MHz clock to time them, three more latches and about
+       60ns of the 80ns.  Not a x32 SRAM: BGA or TQFP-100, no smaller.
+  HQ2. Column Ones.  A Counter 16bit gives the column's C0-C9 but no "1023" output, so the Conditions board ANDs its
+       TC_{0..3} with C4-C9 (recommended: the counter is the existing board, the AND three 74LVC1G11s);
+       or a new Counter 10bit board with that output.  (Decided 2026-12-12: the Conditions board ANDs them.)
+       With the Counter 16bit's fault 1 fixed, TC_{0..3} carries Count Enable (Step), so Column Ones is "1023 while
+       stepping", not G's plain "all ones", as Count Ones becomes "$FFFF while counting".  It changes nothing: Column
+       End is used only through Last in F1-F2 and W1-W2, the clock before each of those is F0, W0 (Step Always) or a
+       transfer state without Last (Step high), and after a clock with Last (Step low) comes F3, F3E, W3 or W3E,
+       which don't look at it.
+  HQ3. The SDRAM 64MB re-pinned to the standard 40 pin layout (recommended), or left as it is with its own tester
+       description.  (Decided 2026-12-12: re-pinned, if it fits.  Then a 56 pin board instead, by HQ5: the standard
+       56 pin layout and HQ5's table, the 40 pin table below kept as the reasoning.)
+       The pins fit: the standard layout leaves 34 signal pins and the board has 33 (A0-A12, BA0-BA1, D0-D7, CLK,
+       CKE, ~CS, ~RAS, ~CAS, ~WE, DQM, Chip, ~All, Present), so one is spare.  Each side of the header takes the
+       signals of the chips' row beside it, in that row's order (IC1 and IC2 stacked along the board, pin 1 at the top
+       with the header's): the left row (pins 1-27) has D0-D3, ~WE, ~CAS, ~RAS, ~CS, BA0, BA1, A10 and A0-A3, the right
+       (54 down to 28) D7-D4, DQM, CLK, CKE, A12, A11 and A9-A4.  So no signal crosses the board, and each runs
+       straight from its header pin to the two chips' pins of the same number.  CLK is beside a GND:
+
+          1 D0       40 D7
+          2 D1       39 D6
+          3 5V       38 D5
+          4 D2       37 D4
+          5 D3       36 DQM
+          6 ~WE      35 CLK
+          7 GND      34 GND
+          8 ~CAS     33 CKE
+          9 ~RAS     32 A12
+         10 ~CS      31 A11
+         11 Chip     30 A9
+         12 ~All     29 A8
+         13 BA0      28 A7
+         14 GND      27 GND
+         15 BA1      26 A6
+         16 A10      25 A5
+         17 A0       24 A4
+         18 A1       23 5V
+         19 A2       22 Present
+         20 A3       21 N.C.
+
+       (The header numbers down the left side and back up the right, so each row reads down the page.)  Pin 21 is left
+       unconnected, not a fifth GND: the standard layout has none there (SetupStandard40PinBoard), and the tester's
+       description of the board lists only its 33 signals.
+       The parts fit too, as they did before the re-pin, which changes none of them: inside the W22.86mm 40 pin
+       board's pin rows is about 20 x 58mm.  The two TSOP-54s (courtyard 13.25 x 22.85mm) take 46mm of the length,
+       their fourteen 1µF capacitors the 3.4mm strips beside them (seven a chip, in its two strips; six fit a strip),
+       and IC3 (TSSOP-16), IC4 (TSSOP-8) and IC5 (SOT-23-5), 17.5mm side by side, a 5.7mm row of the 12mm left, with
+       C1, C2, C17 and C18.  The courtyards come to about 800mm², 69%: denser than any daughter board yet (the Memory
+       4MB, two TSOP-44s on the same board, is 48%, routed on two layers).  The 31 lines the chips share, 15 a side,
+       go from IC1 to IC2 under the bodies (about 9.6mm between their pad rows) and in the strips; on two layers that
+       is tight, and four (ground and 3.3V inside) leave both outside layers for them.  Which, when the PCB is laid
+       out.
+  HQ4. The Microcode Memory's header W22.86mm, or W15.24mm as the Component Boards.  (Settled by HQ1's fit: inside
+       a 56 pin W15.24mm board is about 12.5 x 72mm, which the parts would fill at 97%; W22.86mm, as the Memory 4MB's.)
+  HQ5. How the SDRAM Board fits a card, with H about 40,200mm² of parts on a 40,300mm² card (above, "Whether the
+       SDRAM Board still fits a card"; areas by courtyard, to be proved by placing them).  (Decided 2026-12-12: two
+       sockets, one or both fitted, 64MB or 128MB, and the SDRAM 64MB on a 56 pin W22.86mm board, 26.7 x 80.0mm, for
+       room to route: its parts are about 800mm² of 1,560, 51%, with 32mm of the length past the two TSOP-54s.  The
+       card comes to about 77% with H.  The self-hosted compiler's spill store asks for 128MB, which two boards give.)
+       The 56 pin standard layout (5V 3, 31; GND 9, 20, 37, 48) leaves 50 signal pins for the 33: each side takes the
+       chips' row beside it in its order, as HQ3's table did, and 17 are spare.
+
+          1 D0       56 D7
+          2 D1       55 D6
+          3 5V       54 D5
+          4 D2       53 D4
+          5 D3       52 DQM
+          6 ~WE      51 N.C.
+          7 ~CAS     50 N.C.
+          8 ~RAS     49 CLK
+          9 GND      48 GND
+         10 ~CS      47 CKE
+         11 Chip     46 A12
+         12 ~All     45 A11
+         13 BA0      44 A9
+         14 BA1      43 A8
+         15 A10      42 A7
+         16 A0       41 A6
+         17 A1       40 A5
+         18 A2       39 A4
+         19 A3       38 Present
+         20 GND      37 GND
+         21-28 N.C.  36-32 N.C.
+                     31 5V
+                     30-29 N.C.
+
+       The options were:
+       a. Four-chip SDRAM 128MBs, two chips on each side, in four sockets (was recommended): the same 40 pin W22.86mm
+          board, so the same area each, with IC1-IC2 on top as now and two more under them; four sockets hold 512MB.
+          About 33,800mm² with H, 84%, past every card but the Processor Board (96%), so it is the placing that
+          decides.  The chips under the board sit in the gap the socket leaves above the card (a TSOP is 1.2mm).  It
+          takes a second Chip line (Chip 0 and Chip 1, so the 34th signal pin: every pin used) and a 2-to-4 decode on
+          the daughter board, two-sided assembly, and most likely four layers (the bottom chips' pins are mirrored, so
+          the shared lines cross through vias).
+       b. Four sockets of SDRAM 64MB, 256MB: the same 84%, half the memory, nothing new.
+       c. Two cards: the controller in the device slot and the eight sockets on a second card, joined by a cable or a
+          second slot; each card then has room, but the SDRAM bus (about 30 lines at 12.5MHz) crosses the join.
+       d. The SDRAM 64MBs upright, on edge in 2x20 sockets at 2.54mm like memory modules, about 80 x 6mm of the card
+          each: about 31,000mm² with H, 77%.  But the Mainboard Full's slots are 22.86mm apart, which leaves about
+          19mm above a card before the next card's leads, and an upright board needs its socket, the header's pad
+          rows (about 5mm of its height) and a TSOP-54's 13.25mm: over 19mm.  So it takes the slot beside it as well
+          (or the last slot), as c does; the Mainboard Small's slots are 25.4-45.9mm apart, where it fits most of
+          them.  And it is a new form of daughter board, which the 40 pin tester takes through an adapter.

@@ -1,0 +1,21 @@
+SDRAM Data Path - schematic faults
+==================================
+
+From the review of 2026-12-12, as drawn (SDRAMBoardPlan.txt, H3-H5): the board's chips were moved from the SDRAM
+Board, where they were loose, and only its header, regulator and capacitors are new.
+
+What the board does: IC1 (74LVC574) takes SDRAM D0-D7 on Sequencer CLK and drives MD0-MD7 while Main Write Enable;
+IC2 takes MD0-MD7 as Main Window ends and drives SDRAM D0-D7 while Drive D (IC5 inverts both enables).  IC3 and IC4
+(74LVC1G00) make ~Main Write and ~Main Read inside Main Window.
+
+No faults found.
+
+
+Checked and found right
+-----------------------
+
+  - Flattened with the SDRAM Board (this board's netlist through its header into the SDRAM Board's), every chip pin
+    is on the net it was on when the chip was loose on the SDRAM Board (the drawing after H2), and no net is split
+    or joined by the header.
+  - The header's power pins (the tester's standard layout for its size) on 5V and GND at both ends.
+  - Every IC with a 1µF on its own supply, the AP7365's two 10µFs, every unused input tied; ERC clean.
