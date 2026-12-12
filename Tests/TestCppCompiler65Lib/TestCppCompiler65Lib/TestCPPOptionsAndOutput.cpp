@@ -838,7 +838,8 @@ void TestCPPExtensionsAttributes(void)
 //
 // noinline and weak said by any declaration, as GCC and Clang take them:
 // written only on the definition (Defined), or only on a declaration
-// after the first (Later), the function is called, not inlined, and weak.
+// after the first (Later), the function is called, not inlined, and weak
+// (Weak, and WeakDefined on its definition only).
 // One that says neither (Plain) is inlined, so the calls aren't kept for
 // another reason (the HCP65's kernal says noinline in its headers:
 // Kernal/SeldomCodePlan.txt C3).
@@ -856,7 +857,9 @@ void TestCPPExtensionsAttributesAnyDeclaration(void)
 		"int Caller(int a) { return Defined(a) + Later(a) + Plain(a); }\n"
 		"int Weak(void);\n"
 		"int Weak(void) __attribute__((weak));\n"
-		"int Weak(void) { return 1; }\n";
+		"int Weak(void) { return 1; }\n"
+		"int WeakDefined(void);\n"
+		"__attribute__((weak)) int WeakDefined(void) { return 2; }\n";
 	static CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
 	CCPPCompileOptions	cOptions;
 	CChars				szAssembly;
@@ -878,6 +881,7 @@ void TestCPPExtensionsAttributesAnyDeclaration(void)
 		AssertFalse(szFunction.Contains("_Plain__Fi"));
 		szFunction.Kill();
 		AssertTrue(szAssembly.Contains("\t\t.weak _Weak__Fv\n"));
+		AssertTrue(szAssembly.Contains("\t\t.weak _WeakDefined__Fv\n"));
 		szErrors.Kill();
 		szAssembly.Kill();
 	}
