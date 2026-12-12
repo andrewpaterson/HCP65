@@ -715,9 +715,10 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   choices, not ruled on: a listing doesn't bring up an empty socket's card, nor list one that had no volume (a path
   tries it again); unmounting lets the card go, so the next path brings it up again, as a different card
   may have been put in; unmounting a card that isn't mounted succeeds.
-- A card's free space is counted from its FAT once after it is mounted, not taken from FAT32's info sector, and
-  formatting is FAT32 unless the card is too small, the shell's command `mkfs` (Claude's choices, `SeldomCodePlan.txt`
-  F3 and F4, 2026-12-12; not ruled on).
+- A card's free space is counted from its FAT once after it is mounted, not taken from FAT32's info sector, and the
+  shell's commands are Linux's `umount`, `mkfs` and `df` (the user, 2026-12-12, `SeldomCodePlan.txt` QE3 and QF6).
+  Formatting is FAT32 unless the card is too small (Claude's choice, F4); a partition table and mkfs asking first are
+  ruled for but not built (QF4, QF5).
 
 ## Not done
 

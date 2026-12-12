@@ -329,7 +329,7 @@ Claude's choices, not ruled on
 - A root listing mounts the cards that came up, not an empty socket's; unmounting lets the card go; the shell's
   command is umount (E3, E4).
 - A volume's free clusters counted from its FAT once after it is mounted, not taken from FAT32's info sector (F3).
-- Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).
+- Formatting is FAT32, FAT16 only on a card FAT32 can't take; the shell's command is mkfs, as Linux's (F4).  Names and the count ruled on 2026-12-12 (QE3, QF6).
 
 Questions found while building
 ------------------------------
@@ -400,3 +400,6 @@ QF5 (Part F4, 2026-12-12) mkfs formats a mounted card without asking, unless a f
     Answered (a), 2026-12-12: not built yet.
 QE2 (Part E, 2026-12-12) The shared hcp65build (../build/HCP65IDERelease) predated C3.  Answered: rebuild it now;
     rebuilt 2026-12-12, and the kernal it builds matches the measured sizes.
+QE3 (Parts E and F, 2026-12-12) The shell's commands take Linux's names, umount, mkfs and df.  Answered: keep them.
+QF6 (Part F3, 2026-12-12) Free clusters counted from the FAT once a mount, not FAT32's info sector's count.
+    Answered: keep it.
