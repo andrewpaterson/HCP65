@@ -19,8 +19,6 @@ void CWinHCP65Canvas::Init(CCanvas* pcCanvas, CWinHCP65WindowFactory* pcWindowFa
 	mpcFactory = pcWindowFactory;
 	mpcColours = pcWindowFactory->GetColours();
 	mpcImage = NULL;
-	msLastColour = 0;
-	mbLastColour = false;
 	muiStride = 0;
 	muiIndexAt = 0;
 	muiCoverageAt = 0;
@@ -55,15 +53,45 @@ void CWinHCP65Canvas::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The byte offset in a pixel of pcImage's channel iChannel, if it has it
+// and it is a byte.
+//
+//////////////////////////////////////////////////////////////////////////
+bool WinHCP65ByteChannel(CImage* pcImage, size iChannel, size* puiOffset)
+{
+	CChannel*	pcChannel;
+
+	pcChannel = pcImage->GetChannel(iChannel);
+	if ((pcChannel == NULL) || (pcChannel->miByteSize != 1))
+	{
+		return false;
+	}
+	*puiOffset = pcChannel->miByteOffset;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The byte offsets of pcImage's red, green and blue, if it has all three
+// and each is a byte.
+//
+//////////////////////////////////////////////////////////////////////////
+bool WinHCP65ColourChannels(CImage* pcImage, size* puiRed, size* puiGreen, size* puiBlue)
+{
+	return WinHCP65ByteChannel(pcImage, IMAGE_DIFFUSE_RED, puiRed) && WinHCP65ByteChannel(pcImage, IMAGE_DIFFUSE_GREEN, puiGreen) &&
+		WinHCP65ByteChannel(pcImage, IMAGE_DIFFUSE_BLUE, puiBlue);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Canvas::CreateNativeCanvas(void)
 {
 	SInt32Vec2				sSize;
 	Ptr<CImage>				pImage;
-	CArrayChannelOffset*	pacChannels;
-	CChannel*				pcChannel;
-	size					i;
 
 	sSize = mpcCanvas->GetNativeSize();
 	if (mpcCanvas->IsTransparent())
@@ -88,52 +116,57 @@ bool CWinHCP65Canvas::CreateNativeCanvas(void)
 	muiStride = mpcImage->GetPixelByteStride();
 	muiIndexAt = 0;
 	muiCoverageAt = 0;
-	pacChannels = mpcImage->GetChannelOffsets();
-	for (i = 0; i < pacChannels->NumElements(); i++)
-	{
-		pcChannel = pacChannels->Get(i);
-		if (pcChannel->iChannel == WIN_HCP65_INDEX_CHANNEL)
-		{
-			muiIndexAt = pcChannel->miByteOffset;
-		}
-		else if (pcChannel->iChannel == IMAGE_OPACITY)
-		{
-			muiCoverageAt = pcChannel->miByteOffset;
-		}
-	}
-	mbLastColour = false;
+	WinHCP65ByteChannel(mpcImage, WIN_HCP65_INDEX_CHANNEL, &muiIndexAt);
+	WinHCP65ByteChannel(mpcImage, IMAGE_OPACITY, &muiCoverageAt);
 	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The source canvas's pixels replace this one's, top left on top left,
+// where the two overlap.  A pixel's entry is the source's, and so is its
+// coverage if both have coverage; one copied from a canvas without
+// coverage is all covered.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Canvas::CopyCanvas(CNativeCanvas* pcSourceCanvas)
 {
-}
+	CWinHCP65Canvas*	pcSource;
+	uint8*				puiSource;
+	uint8*				puiDest;
+	int32				iWidth;
+	int32				iHeight;
+	int32				x;
+	int32				y;
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The canvas's pixels: entries of the window palette, and their coverage
-// if it has it.
-//
-//////////////////////////////////////////////////////////////////////////
-Ptr<CImage> CWinHCP65Canvas::GetNativeImage(void) const
-{
-	return GetImage();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Canvas::HasCoverage(void) const
-{
-	return muiStride == 2;
+	pcSource = (CWinHCP65Canvas*)pcSourceCanvas;
+	if ((pcSource == NULL) || (pcSource->mpcImage == NULL) || (mpcImage == NULL))
+	{
+		return;
+	}
+	iWidth = ((int32)pcSource->mpcImage->GetWidth() < (int32)mpcImage->GetWidth()) ? (int32)pcSource->mpcImage->GetWidth() : (int32)mpcImage->GetWidth();
+	iHeight = ((int32)pcSource->mpcImage->GetHeight() < (int32)mpcImage->GetHeight()) ? (int32)pcSource->mpcImage->GetHeight() : (int32)mpcImage->GetHeight();
+	for (y = 0; y < iHeight; y++)
+	{
+		puiSource = pcSource->Pixel(0, y);
+		puiDest = Pixel(0, y);
+		if ((pcSource->muiStride == muiStride) && (pcSource->muiIndexAt == muiIndexAt) && (pcSource->muiCoverageAt == muiCoverageAt))
+		{
+			memcpy(puiDest, puiSource, (size)iWidth * muiStride);
+			continue;
+		}
+		for (x = 0; x < iWidth; x++)
+		{
+			puiDest[muiIndexAt] = puiSource[pcSource->muiIndexAt];
+			if (muiStride == 2)
+			{
+				puiDest[muiCoverageAt] = (pcSource->muiStride == 2) ? puiSource[pcSource->muiCoverageAt] : WIN_HCP65_COVERED;
+			}
+			puiSource += pcSource->muiStride;
+			puiDest += muiStride;
+		}
+	}
 }
 
 
@@ -198,11 +231,6 @@ bool CWinHCP65Canvas::SetColour(ARGB32 sColour)
 	{
 		return false;
 	}
-	if (mbLastColour && (sColour == msLastColour))
-	{
-		return true;
-	}
-
 	Get32BitColour(&uiRed, &uiGreen, &uiBlue, &uiAlpha, sColour);
 	if (muiStride == 2)
 	{
@@ -213,8 +241,6 @@ bool CWinHCP65Canvas::SetColour(ARGB32 sColour)
 	{
 		mauiPixel[0] = mpcColours->Index((uint8)uiRed, (uint8)uiGreen, (uint8)uiBlue);
 	}
-	msLastColour = sColour;
-	mbLastColour = true;
 	return true;
 }
 
@@ -271,7 +297,6 @@ void CWinHCP65Canvas::DrawHole(CInt32Rect* pcRectangle)
 	{
 		mauiPixel[0] = 0;
 		mauiPixel[1] = 0;
-		mbLastColour = false;
 		FillBox(pcRectangle, true);
 	}
 }
@@ -511,15 +536,11 @@ void CWinHCP65Canvas::DrawCanvas(int iX, int iY, CNativeCanvas* pcSource, CInt32
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Canvas::DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int32 iX, int32 iY, int32 iWidth, int32 iHeight, CInt32Rect* pcClip, bool bPremultiplied)
 {
-	CArrayChannelOffset*	pacChannels;
-	CChannel*				pcChannel;
-	size					i;
 	size					uiRed;
 	size					uiGreen;
 	size					uiBlue;
 	size					uiOpacity;
 	size					uiIndex;
-	size					uiColours;
 	bool					bOpacity;
 	bool					bIndexed;
 	size					uiSourceStride;
@@ -541,12 +562,6 @@ bool CWinHCP65Canvas::DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int
 	uint8					r;
 	uint8					g;
 	uint8					b;
-	uint8					uiLastRed;
-	uint8					uiLastGreen;
-	uint8					uiLastBlue;
-	uint8					uiLastAlpha;
-	uint8					uiLast;
-	bool					bLast;
 	uint16					uiPart;
 
 	if ((mpcImage == NULL) || (pcSource == NULL))
@@ -559,43 +574,9 @@ bool CWinHCP65Canvas::DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int
 	uiBlue = 0;
 	uiOpacity = 0;
 	uiIndex = 0;
-	uiColours = 0;
-	bOpacity = false;
-	bIndexed = false;
-	pacChannels = pcSource->GetChannelOffsets();
-	for (i = 0; i < pacChannels->NumElements(); i++)
-	{
-		pcChannel = pacChannels->Get(i);
-		if (pcChannel->miByteSize == 1)
-		{
-			if (pcChannel->iChannel == IMAGE_DIFFUSE_RED)
-			{
-				uiRed = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_GREEN)
-			{
-				uiGreen = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_BLUE)
-			{
-				uiBlue = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_OPACITY)
-			{
-				uiOpacity = pcChannel->miByteOffset;
-				bOpacity = true;
-			}
-			else if (pcChannel->iChannel == WIN_HCP65_INDEX_CHANNEL)
-			{
-				uiIndex = pcChannel->miByteOffset;
-				bIndexed = true;
-			}
-		}
-	}
-	if (!bIndexed && (uiColours != 3))
+	bOpacity = WinHCP65ByteChannel(pcSource, IMAGE_OPACITY, &uiOpacity);
+	bIndexed = WinHCP65ByteChannel(pcSource, WIN_HCP65_INDEX_CHANNEL, &uiIndex);
+	if (!bIndexed && !WinHCP65ColourChannels(pcSource, &uiRed, &uiGreen, &uiBlue))
 	{
 		return gcLogger.Error2(__METHOD__, " An image drawn on a canvas must be a palette image or have red, green and blue channels of a byte each.", NULL);
 	}
@@ -626,12 +607,6 @@ bool CWinHCP65Canvas::DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int
 	iPartY = (int32)(((int64)(cDest.GetTop() - iY) * iSourceHeight) % iHeight);
 
 	uiSourceStride = pcSource->GetPixelByteStride();
-	bLast = false;
-	uiLast = 0;
-	uiLastRed = 0;
-	uiLastGreen = 0;
-	uiLastBlue = 0;
-	uiLastAlpha = 0;
 	for (y = cDest.GetTop(); y < cDest.GetBottom(); y++)
 	{
 		puiDest = Pixel(cDest.GetLeft(), y);
@@ -653,25 +628,16 @@ bool CWinHCP65Canvas::DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int
 				r = puiSource[uiRed];
 				g = puiSource[uiGreen];
 				b = puiSource[uiBlue];
-				if (!bLast || (r != uiLastRed) || (g != uiLastGreen) || (b != uiLastBlue) || (uiAlpha != uiLastAlpha))
+				if (bPremultiplied && (uiAlpha != WIN_HCP65_COVERED))
 				{
-					uiLastRed = r;
-					uiLastGreen = g;
-					uiLastBlue = b;
-					uiLastAlpha = uiAlpha;
-					bLast = true;
-					if (bPremultiplied && (uiAlpha != WIN_HCP65_COVERED))
-					{
-						uiPart = (uint16)(((uint16)r * 255) / uiAlpha);
-						r = (uiPart > 255) ? 255 : (uint8)uiPart;
-						uiPart = (uint16)(((uint16)g * 255) / uiAlpha);
-						g = (uiPart > 255) ? 255 : (uint8)uiPart;
-						uiPart = (uint16)(((uint16)b * 255) / uiAlpha);
-						b = (uiPart > 255) ? 255 : (uint8)uiPart;
-					}
-					uiLast = mpcColours->Index(r, g, b);
+					uiPart = (uint16)(((uint16)r * 255) / uiAlpha);
+					r = (uiPart > 255) ? 255 : (uint8)uiPart;
+					uiPart = (uint16)(((uint16)g * 255) / uiAlpha);
+					g = (uiPart > 255) ? 255 : (uint8)uiPart;
+					uiPart = (uint16)(((uint16)b * 255) / uiAlpha);
+					b = (uiPart > 255) ? 255 : (uint8)uiPart;
 				}
-				Put(puiDest, uiLast, uiAlpha);
+				Put(puiDest, mpcColours->Index(r, g, b), uiAlpha);
 			}
 
 			puiDest += muiStride;
@@ -849,18 +815,8 @@ Ptr<CImage> CWinHCP65Canvas::ReadPixels(CInt32Rect* pcArea)
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Canvas::DrawMaps(Ptr<CMaps> pMaps, CInt32Rect* pcClip)
 {
-	Ptr<CImage>					pViewport;
-	CImageBlitterDestination*	pcDestination;
-	CInt32Rect					cArea;
-	CInt32Rect					cBand;
-	SInt32Vec2					sPosition;
-	int32						iBandWidth;
-	int32						iBandHeight;
-	int32						x;
-	int32						y;
-	int32						iWidth;
-	int32						iHeight;
-	bool						bResult;
+	Ptr<CImage>	pViewport;
+	CInt32Rect	cArea;
 
 	if (pMaps.IsNull() || (mpcImage == NULL))
 	{
@@ -886,27 +842,7 @@ bool CWinHCP65Canvas::DrawMaps(Ptr<CMaps> pMaps, CInt32Rect* pcClip)
 		}
 	}
 
-	pcDestination = mpcFactory->GetTextDestination(this);
-	iBandWidth = (int32)pViewport->GetWidth();
-	iBandHeight = (int32)pViewport->GetHeight();
-	sPosition = pMaps->GetViewportPosition();
-	bResult = true;
-	for (y = cArea.GetTop(); bResult && (y < cArea.GetBottom()); y += iBandHeight)
-	{
-		iHeight = ((cArea.GetBottom() - y) < iBandHeight) ? (cArea.GetBottom() - y) : iBandHeight;
-		for (x = cArea.GetLeft(); bResult && (x < cArea.GetRight()); x += iBandWidth)
-		{
-			iWidth = ((cArea.GetRight() - x) < iBandWidth) ? (cArea.GetRight() - x) : iBandWidth;
-
-			//The band's top left is the destination's, its rows the canvas's.
-			pcDestination->SetPixels(Pixel(x, y), (size)mpcImage->GetWidth(), (size)iHeight, muiStride);
-			cBand.Init(0, 0, iWidth, iHeight);
-			pMaps->SetViewportPosition(sPosition.x + x, sPosition.y + y);
-			bResult = pMaps->Blit(false, &cBand);
-		}
-	}
-	pMaps->SetViewportPosition(sPosition);
-	return bResult;
+	return BlitMapsInBands(pMaps, &cArea, (int32)pViewport->GetWidth(), (int32)pViewport->GetHeight(), mpcFactory->GetTextDestination(this), NULL);
 }
 
 
@@ -921,20 +857,7 @@ bool CWinHCP65Canvas::DrawMaps(Ptr<CMaps> pMaps, CInt32Rect* pcClip)
 bool CWinHCP65Canvas::DrawMapsInColours(Ptr<CMaps> pMaps, CInt32Rect* pcArea)
 {
 	Ptr<CImage>	pScratch;
-	CInt32Rect	cArea;
-	CInt32Rect	cBand;
-	SInt32Vec2	sPosition;
-	int32		iScratchWidth;
-	int32		iScratchHeight;
-	size		uiScratchStride;
-	int32		x;
-	int32		y;
-	int32		iRow;
-	int32		iWidth;
-	int32		iHeight;
-	bool		bResult;
 
-	cArea = *pcArea;
 	pScratch = mpcFactory->GetScratch(mpcCanvas);
 	if (pScratch.IsNull())
 	{
@@ -950,27 +873,59 @@ bool CWinHCP65Canvas::DrawMapsInColours(Ptr<CMaps> pMaps, CInt32Rect* pcArea)
 		}
 	}
 
-	iScratchWidth = (int32)pScratch->GetWidth();
-	iScratchHeight = (int32)pScratch->GetHeight();
-	uiScratchStride = pScratch->GetPixelByteStride();
+	return BlitMapsInBands(pMaps, pcArea, (int32)pScratch->GetWidth(), (int32)pScratch->GetHeight(), NULL, &pScratch);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The maps blitted over pcArea of the canvas a band of iBandWidth by
+// iBandHeight at a time, the maps' viewport moved to each.  With
+// pcDestination (DrawMaps) a band is blitted straight into the canvas,
+// the destination's top left the band's; else (DrawMapsInColours) into
+// pcScratch, cleared first, then drawn into the canvas as a cel's pixels
+// are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Canvas::BlitMapsInBands(Ptr<CMaps> pMaps, CInt32Rect* pcArea, int32 iBandWidth, int32 iBandHeight, CImageBlitterDestination* pcDestination, CImage* pcScratch)
+{
+	CInt32Rect	cBand;
+	SInt32Vec2	sPosition;
+	size		uiScratchStride;
+	int32		x;
+	int32		y;
+	int32		iRow;
+	int32		iWidth;
+	int32		iHeight;
+	bool		bResult;
+
+	uiScratchStride = pcScratch ? pcScratch->GetPixelByteStride() : 0;
 	sPosition = pMaps->GetViewportPosition();
 	bResult = true;
-	for (y = cArea.GetTop(); bResult && (y < cArea.GetBottom()); y += iScratchHeight)
+	for (y = pcArea->GetTop(); bResult && (y < pcArea->GetBottom()); y += iBandHeight)
 	{
-		iHeight = ((cArea.GetBottom() - y) < iScratchHeight) ? (cArea.GetBottom() - y) : iScratchHeight;
-		for (x = cArea.GetLeft(); bResult && (x < cArea.GetRight()); x += iScratchWidth)
+		iHeight = ((pcArea->GetBottom() - y) < iBandHeight) ? (pcArea->GetBottom() - y) : iBandHeight;
+		for (x = pcArea->GetLeft(); bResult && (x < pcArea->GetRight()); x += iBandWidth)
 		{
-			iWidth = ((cArea.GetRight() - x) < iScratchWidth) ? (cArea.GetRight() - x) : iScratchWidth;
-			for (iRow = 0; iRow < iHeight; iRow++)
+			iWidth = ((pcArea->GetRight() - x) < iBandWidth) ? (pcArea->GetRight() - x) : iBandWidth;
+			if (pcDestination)
 			{
-				memset(&((uint8*)pScratch->GetData())[(lsize)iRow * (lsize)iScratchWidth * uiScratchStride], 0, (size)iWidth * uiScratchStride);
+				//The band's top left is the destination's, its rows the canvas's.
+				pcDestination->SetPixels(Pixel(x, y), (size)mpcImage->GetWidth(), (size)iHeight, muiStride);
+			}
+			else
+			{
+				for (iRow = 0; iRow < iHeight; iRow++)
+				{
+					memset(&((uint8*)pcScratch->GetData())[(lsize)iRow * (lsize)iBandWidth * uiScratchStride], 0, (size)iWidth * uiScratchStride);
+				}
 			}
 			cBand.Init(0, 0, iWidth, iHeight);
 			pMaps->SetViewportPosition(sPosition.x + x, sPosition.y + y);
 			bResult = pMaps->Blit(false, &cBand);
-			if (bResult)
+			if (bResult && (pcDestination == NULL))
 			{
-				bResult = DrawPixels(&pScratch, &cBand, x, y, iWidth, iHeight, NULL, true);
+				bResult = DrawPixels(pcScratch, &cBand, x, y, iWidth, iHeight, NULL, true);
 			}
 		}
 	}

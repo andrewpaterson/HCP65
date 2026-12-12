@@ -14,6 +14,7 @@
 #include "WindowLib/ScrollBarImages.h"
 #include "WindowLib/ThemeImage.h"
 #include "UserLib/HCP65VideoBoard.h"
+#include "WinHCP65Canvas.h"
 #include "WinHCP65Theme.h"
 
 
@@ -23,7 +24,6 @@
 #define WIN_HCP65_THEME_SCROLL_CELS		(NUM_SCROLL_BAR_ORIENTATIONS * NUM_SCROLL_BAR_PIECES)
 #define WIN_HCP65_THEME_CEL_NUMBERS		10
 #define WIN_HCP65_THEME_CEL_BYTES		(WIN_HCP65_THEME_CEL_NUMBERS * 2)
-#define WIN_HCP65_THEME_INDEX_CHANNEL	CHANNEL(IP_Palette0, CT_Index)
 #define WIN_HCP65_THEME_HEADER_BYTES	8		//The magic, the width and the height.
 
 //What follows the picture, always this long (WinHCP65Theme.h's layout): the button sets (each a byte, the tile size
@@ -318,15 +318,11 @@ static void WinHCP65ThemeCels(Ptr<CWindowTheme> pTheme, CArrayWinHCP65ThemeCels*
 static bool WinHCP65ThemePixels(CImageCel* pcCel, CWinHCP65Colours* pcColours, uint8* puiPicture, int32 iLeft, int32 iTop)
 {
 	Ptr<CImage>				pImage;
-	CArrayChannelOffset*	pacChannels;
-	CChannel*				pcChannel;
 	CInt32Rect*				pcRect;
-	size					i;
 	size					uiRed;
 	size					uiGreen;
 	size					uiBlue;
 	size					uiOpacity;
-	size					uiColours;
 	bool					bOpacity;
 	size					uiStride;
 	int32					x;
@@ -340,37 +336,8 @@ static bool WinHCP65ThemePixels(CImageCel* pcCel, CWinHCP65Colours* pcColours, u
 	uiGreen = 0;
 	uiBlue = 0;
 	uiOpacity = 0;
-	uiColours = 0;
-	bOpacity = false;
-	pacChannels = pImage->GetChannelOffsets();
-	for (i = 0; i < pacChannels->NumElements(); i++)
-	{
-		pcChannel = pacChannels->Get(i);
-		if (pcChannel->miByteSize == 1)
-		{
-			if (pcChannel->iChannel == IMAGE_DIFFUSE_RED)
-			{
-				uiRed = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_GREEN)
-			{
-				uiGreen = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_DIFFUSE_BLUE)
-			{
-				uiBlue = pcChannel->miByteOffset;
-				uiColours++;
-			}
-			else if (pcChannel->iChannel == IMAGE_OPACITY)
-			{
-				uiOpacity = pcChannel->miByteOffset;
-				bOpacity = true;
-			}
-		}
-	}
-	if (uiColours != 3)
+	bOpacity = WinHCP65ByteChannel(&pImage, IMAGE_OPACITY, &uiOpacity);
+	if (!WinHCP65ColourChannels(&pImage, &uiRed, &uiGreen, &uiBlue))
 	{
 		return false;
 	}
@@ -630,7 +597,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	pvRest = NULL;
 	if (bResult)
 	{
-		pPicture = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, (EChannel)WIN_HCP65_THEME_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
+		pPicture = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
 		bResult = pPicture.IsNotNull() && (pPicture->GetData() != NULL) && cDisk.ReadData(pPicture->GetData(), uiPicture);
 	}
 	if (bResult)

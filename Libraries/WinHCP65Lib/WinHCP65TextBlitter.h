@@ -18,11 +18,6 @@ class CWinHCP65TextBlitter : public CBaseImageRowBlitter
 protected:
 	CWinHCP65Canvas*	mpcCanvas;
 	CWinHCP65Colours*	mpcColours;
-	uint8				muiLastRed;		//The colour last made an entry,
-	uint8				muiLastGreen;
-	uint8				muiLastBlue;
-	uint8				muiLastEntry;	//and its entry,
-	bool				mbLast;			//if there is one.
 
 public:
 	void	Init(CWinHCP65Colours* pcColours);

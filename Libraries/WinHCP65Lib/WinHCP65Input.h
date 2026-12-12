@@ -51,8 +51,8 @@ typedef CArrayTemplate<SWinHCP65InputEvent> CArrayWinHCP65InputEvent;
 
 //Design page: Docs/hcp65/design/windows.md
 //The HCP65's keyboard and mouse, the first PS2 Board's port 1 and port 2 (HCP65PS2Board.h), given to InputLib as
-//Windows raw input gives them, so WinInputLib's standard keyboard's and mouse's descriptions (its XML must have been
-//read) and WindowLib's key map work unchanged, as X11Lib's input does.  Poll reads what the two have sent since the
+//Windows raw input gives them, so WinInputLib's standard keyboard's and mouse's descriptions (made from WinHCP65Devices'
+//tables, unless the program has read WinInputLib's XML) and WindowLib's key map work unchanged, as X11Lib's input does.  Poll reads what the two have sent since the
 //last: the window factory calls it as its windows execute and wait.  A port that can't be opened (no board, nothing
 //plugged in, or the kernal's console has the keyboard) is a device that is never pressed.
 //
@@ -66,7 +66,7 @@ protected:
 	int							miMouse;
 	bool						mbKeyboardOpen;
 	bool						mbMouseOpen;
-	uint16						muiKeyboard;	//The ports' handles.
+	uint16						muiKeyboard;	//The keyboard's port's handle; the mouse is read through msMouse (UserLib's UserMouse).
 	int32						miMoveX;		//Movement not yet taken.
 	int32						miMoveY;
 #if defined(__W65C816__)

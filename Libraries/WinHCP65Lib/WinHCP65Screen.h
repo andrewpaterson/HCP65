@@ -39,7 +39,6 @@ protected:
 	bool			mbStarted;
 	bool			mbPrevious;			//mcPrevious is an area.
 	CInt32Rect		mcPrevious;			//What the last Show drew.
-	uint32			muiShows;
 
 public:
 	void	Init(CMallocator* pcMallocator);
@@ -51,7 +50,6 @@ public:
 
 	int32	GetWidth(void) const;
 	int32	GetHeight(void) const;
-	uint32	NumShows(void) const;
 
 	bool	AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiKind, uint16 uiPalette, uint16* puiImage);
 	void	RemoveImage(uint16 uiImage);

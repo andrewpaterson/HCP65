@@ -204,6 +204,18 @@ W20 RaiseWindow's IsStarted check; locals declared in #if; the gasDevices prefix
 Tests
 W21 The canvas's drawing on the PC (TestWinHCP65).
 W22 The input's and the view's geometry.
+Built 2026-12-12: W6, W7, W8; W9 WinHCP65Lib uses HCP65VideoBoard.h's VIDEO_WINDOW_* (its copies deleted), the
+tests VIDEO_WINDOW_COLOUR(TC_*); W10; W11 WinHCP65ByteChannel and WinHCP65ColourChannels; W12 one cache in
+Index, at 297K cycles of the DRGView profile's 2,168M (0.014%) for TextBlitter::Copy and DrawPixels asking Index
+where they kept their own; W13 BlitMapsInBands; W14 WindowTest.h, wintest.exe's codes, which the test includes
+instead of copying; W15; W16 (the test's TestKernalWindowTextDrawn instead); W17; W18 (TestWinHCP65Colours tests
+Index); W19 CopyCanvas copies (TestWinHCP65ReadPixels); W20 RemoveWindow and Moved don't check IsStarted (Show
+does nothing until the screen starts), WinHCP65Input's handle declared in its own #if, WIN_HCP65_BAND_WIDTH and
+_HEIGHT; gasDevices is named as its generated siblings are (DeviceTables.py), no table that should be static was
+found, and the one strcmp left compares a const char* as everything does; the rectangles are question 1.  W21
+TestWinHCP65Drawing (an outline, a hole, a transparent canvas drawn onto an opaque one, cut by a clip, an image in
+the palette's nearest entries); W22 TestWinHCP65Geometry (the pointer kept on the screen, the top window told it in
+its own space, a view's hole exactly its size).
 
 
 Part K: the kernal, the drivers, the emulator and the programs
@@ -245,6 +257,9 @@ K2  The driver's copy of the window colours, against the Jewel theme's: all 63.
 K12 UserMouse's overflow path.
 Built 2026-12-12: K12 the emulated mouse sends a packet with its overflow bits (CHCP65PS2Mouse::Overflow), and the
 Mouse kernal test's step 2 has UserMouse drop it (Mouse 116 asserts, none failed).
+Built 2026-12-12: K2 the Window kernal test asserts each of the driver's 63 window colours is CJewelTheme's
+(AssertKernalWindowJewel).  Writing it found the test's first steps could pass before the driver loaded the palette
+(every entry black, so the panel and the bright text alike): they now wait for the two to differ.
 
 To check
 K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf, nan and %L tests.
@@ -439,7 +454,11 @@ Questions for the user
 
 Kept as they come up while building (the user, 2026-12-12: "Keep a list of questions for me"); one that blocks a
 step is asked at once.
-  (none open)
+  1. (W20) A font's glyphs are written as left, top, right and bottom (WinHCP65Font), a theme's cels as left, top,
+     width and height (SWinHCP65ThemeCel).  Written one way, both readers and both writers change, and the font and
+     theme files on the cards are made again (TestHCP65KernalWindow makes them, so the tests follow).  Recommended:
+     leave them; each matches what it is read into (the font's CFontGlyph rectangles, the theme's CImageCel), and a
+     format change costs every card's files for no behaviour.  Or: both left, top, width, height.
 
 
 Part X: reported, not changed

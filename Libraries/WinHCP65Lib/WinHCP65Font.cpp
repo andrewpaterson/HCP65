@@ -5,6 +5,7 @@
 #include "BaseLib/MemoryFile.h"
 #include "BaseLib/FileBasic.h"
 #include "SupportLib/FontDescription.h"
+#include "WinHCP65Canvas.h"
 #include "WinHCP65Font.h"
 
 
@@ -27,8 +28,6 @@ bool WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName)
 	Ptr<CImage>					pImage;
 	SIndexTreeMemoryIterator	sIterator;
 	SGlyphDescription*			psGlyph;
-	CArrayChannelOffset*		pacChannels;
-	CChannel*					pcChannel;
 	uint8						auiKey[WIN_HCP65_FONT_KEY_MOST + 1];
 	size						uiKeyLength;
 	size						uiNameLength;
@@ -56,17 +55,7 @@ bool WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName)
 	}
 
 	uiOpacity = 0;
-	bOpacity = false;
-	pacChannels = pImage->GetChannelOffsets();
-	for (i = 0; i < pacChannels->NumElements(); i++)
-	{
-		pcChannel = pacChannels->Get((size)i);
-		if ((pcChannel->iChannel == IMAGE_OPACITY) && (pcChannel->miByteSize == 1))
-		{
-			uiOpacity = pcChannel->miByteOffset;
-			bOpacity = true;
-		}
-	}
+	bOpacity = WinHCP65ByteChannel(&pImage, IMAGE_OPACITY, &uiOpacity);
 	if (!bOpacity)
 	{
 		return false;

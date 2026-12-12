@@ -13,8 +13,8 @@
 #define WIN_HCP65_MAX_WINDOWS	8
 #define WIN_HCP65_MAX_VIEWS		4
 #define WIN_HCP65_MAX_AREAS		16		//The parts of a window's area around its views, at most.
-#define WIN_HCP65_SCRATCH_WIDTH	320		//The scratch image: a screen's width,
-#define WIN_HCP65_SCRATCH_HEIGHT	32		//and a few rows of text.
+#define WIN_HCP65_BAND_WIDTH	320		//The scratch image and the text viewport, a band of the screen: its width,
+#define WIN_HCP65_BAND_HEIGHT	32		//and a few rows of text.
 #define WIN_HCP65_WAIT_TICKS	1		//How long a wait for input sleeps between looks at the ports, in the kernal's ticks.
 
 

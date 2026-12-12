@@ -40,7 +40,6 @@ void CWinHCP65Screen::Init(CMallocator* pcMallocator)
 	mbStarted = false;
 	mbPrevious = false;
 	mcPrevious.Init(0, 0, 0, 0);
-	muiShows = 0;
 }
 
 
@@ -155,7 +154,6 @@ void CWinHCP65Screen::Stop(void)
 bool CWinHCP65Screen::IsStarted(void) const { return mbStarted; }
 int32 CWinHCP65Screen::GetWidth(void) const { return muiWidth; }
 int32 CWinHCP65Screen::GetHeight(void) const { return muiHeight; }
-uint32 CWinHCP65Screen::NumShows(void) const { return muiShows; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -236,7 +234,6 @@ bool CWinHCP65Screen::Begin(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY
 	pcDraw->ClipTo(&cScreen);
 	mcPrevious.Init(&cNow);
 	mbPrevious = true;
-	muiShows++;
 	return true;
 }
 

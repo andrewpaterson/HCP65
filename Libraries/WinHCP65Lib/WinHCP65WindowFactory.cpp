@@ -12,7 +12,6 @@
 
 
 //The window palette's entry for a theme's colour (HCP65VideoBoard.h's VIDEO_WINDOW_COLOUR).
-#define WIN_HCP65_WINDOW_COLOUR(colour)		((uint8)(1 + (colour)))
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -179,7 +178,7 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 	{
 		WinHCP65JewelDarkColours(&mcColours);
 	}
-	if (!mcScreen.Start(WIN_HCP65_WINDOW_COLOUR(TC_BrightText), WIN_HCP65_WINDOW_COLOUR(TC_Editor)))
+	if (!mcScreen.Start(VIDEO_WINDOW_COLOUR(TC_BrightText), VIDEO_WINDOW_COLOUR(TC_Editor)))
 	{
 		mbScreenFailed = true;
 		return gcLogger.Error2(__METHOD__, " The kernal didn't give the screen: another program has it, there is no Video Board, or there isn't the memory.", NULL);
@@ -278,7 +277,7 @@ void CWinHCP65WindowFactory::RemoveWindow(CWinHCP65Window* pcWindow)
 		mapcWindows[i - 1] = mapcWindows[i];
 	}
 	muiNumWindows--;
-	if (mcScreen.IsStarted() && (muiNumWindows > 0))
+	if (muiNumWindows > 0)
 	{
 		Show(&cArea);
 	}
@@ -318,10 +317,7 @@ void CWinHCP65WindowFactory::RaiseWindow(CWinHCP65Window* pcWindow)
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::Moved(CInt32Rect* pcOld)
 {
-	if (mcScreen.IsStarted())
-	{
-		Show(pcOld);
-	}
+	Show(pcOld);
 }
 
 
@@ -330,7 +326,8 @@ void CWinHCP65WindowFactory::Moved(CInt32Rect* pcOld)
 // Shows the screen again: pcArea of it has changed (NULL: only the
 // pointer may have moved).  What the screen says must be drawn is, from
 // every window (ShowWindow), the lowest first, over black where the
-// bottom window doesn't cover it (a main window does).
+// bottom window doesn't cover it (a main window does).  Nothing while the
+// screen isn't started (CWinHCP65Screen::Begin).
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
@@ -587,7 +584,7 @@ Ptr<CImage> CWinHCP65WindowFactory::GetScratch(CCanvas* pcCanvas)
 	{
 		eFormat = pcCanvas->GetColourFormat();
 		eFormat = ((eFormat == CFT_XRGB) || (eFormat == CFT_ARGB)) ? CFT_ARGB : CFT_RGBA;
-		OMallocHeld<CImage>(mpScratch, WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, eFormat, pcCanvas->GetColourOrder(), pcCanvas->GetColourBits(), ARGB_8bit);
+		OMallocHeld<CImage>(mpScratch, WIN_HCP65_BAND_WIDTH, WIN_HCP65_BAND_HEIGHT, eFormat, pcCanvas->GetColourOrder(), pcCanvas->GetColourBits(), ARGB_8bit);
 	}
 	return mpScratch;
 }
@@ -622,7 +619,7 @@ Ptr<CImage> CWinHCP65WindowFactory::GetTextViewport(void)
 {
 	if (mpTextViewport.IsNull())
 	{
-		OMallocHeld<CImage>(mpTextViewport, WIN_HCP65_SCRATCH_WIDTH, WIN_HCP65_SCRATCH_HEIGHT, PT_uint8, WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
+		OMallocHeld<CImage>(mpTextViewport, WIN_HCP65_BAND_WIDTH, WIN_HCP65_BAND_HEIGHT, PT_uint8, WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
 	}
 	return mpTextViewport;
 }

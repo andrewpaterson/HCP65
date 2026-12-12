@@ -1,9 +1,6 @@
 #include "WinHCP65Colours.h"
 
 
-#define WIN_HCP65_DIRECT_BLUES		28		//HCP65VideoBoard.h's VIDEO_DIRECT_BLUES,
-#define WIN_HCP65_DIRECT_BLUE_FIRST	4		//VIDEO_DIRECT_BLUE_FIRST
-#define WIN_HCP65_WINDOW_FIRST		1		//and VIDEO_WINDOW_COLOUR's first entry.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -25,12 +22,8 @@ void CWinHCP65Colours::Init(void)
 		mauiNearIndex[i] = 0;
 	}
 
-	//A direct pixel is red in bits 0 to 4, green in 5 to 9 and blue + 4 in 10 to 14: blue is bits 2 to 6 of its high
-	//byte.
-	for (i = 0; i < 256; i++)
-	{
-		mauiDirectBlue[i] = (uint8)((((i * WIN_HCP65_DIRECT_BLUES) >> 8) + WIN_HCP65_DIRECT_BLUE_FIRST) << 2);
-	}
+	//With no colours every colour's entry is 0 (IndexOther's).
+	Last(0, 0, 0, 0);
 }
 
 
@@ -66,7 +59,7 @@ bool CWinHCP65Colours::AddWindowColour(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 	uint8	uiColour;
 	uint8	uiLast;
 
-	if (muiNumColours == WIN_HCP65_WINDOW_COLOURS)
+	if (muiNumColours == VIDEO_WINDOW_NUM_COLOURS)
 	{
 		return false;
 	}
@@ -93,6 +86,9 @@ bool CWinHCP65Colours::AddWindowColour(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 		mauiNext[uiLast] = muiNumColours;
 	}
 	muiNumColours++;
+
+	//The colour Index last gave may now be this one's: this is the last, its entry the first of the same colour.
+	Last(uiRed, uiGreen, uiBlue, VIDEO_WINDOW_COLOUR(Find(uiRed, uiGreen, uiBlue)));
 	return true;
 }
 
@@ -132,32 +128,14 @@ uint8 CWinHCP65Colours::Find(uint8 uiRed, uint8 uiGreen, uint8 uiBlue) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The colour's pixel: the window palette's entry if it is one of the
-// theme's colours, else the direct pixel nearest under it.
+// Index's entry for a colour it wasn't last asked for: its own if it is
+// one of the theme's colours, else the entry of the theme's colour
+// nearest it (the least sum of the squares of the differences of its
+// red, green and blue), remembered in the near table.  0 only when there
+// are no colours.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CWinHCP65Colours::Pixel(uint8 uiRed, uint8 uiGreen, uint8 uiBlue) const
-{
-	uint8	uiColour;
-
-	uiColour = Find(uiRed, uiGreen, uiBlue);
-	if (uiColour != WIN_HCP65_NO_COLOUR)
-	{
-		return (uint16)(WIN_HCP65_WINDOW_FIRST + uiColour);
-	}
-	return (uint16)(((uint16)(mauiDirectBlue[uiBlue] | (uiGreen >> 6)) << 8) | (uint8)(((uiGreen >> 3) << 5) | (uiRed >> 3)));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The colour's entry in the window palette: its own if it is one of the
-// theme's colours, else the entry of the theme's colour nearest it (the
-// least sum of the squares of the differences of its red, green and
-// blue).  0 only when there are no colours.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 CWinHCP65Colours::Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
+uint8 CWinHCP65Colours::IndexOther(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 {
 	uint8	uiColour;
 	size	uiNear;
@@ -170,13 +148,13 @@ uint8 CWinHCP65Colours::Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 	uiColour = Find(uiRed, uiGreen, uiBlue);
 	if (uiColour != WIN_HCP65_NO_COLOUR)
 	{
-		return (uint8)(WIN_HCP65_WINDOW_FIRST + uiColour);
+		return Last(uiRed, uiGreen, uiBlue, VIDEO_WINDOW_COLOUR(uiColour));
 	}
 
 	uiNear = (size)((uiRed ^ (uiGreen << 2) ^ (uiBlue >> 1) ^ (uiBlue << 4)) & (WIN_HCP65_NEAREST - 1));
 	if ((mauiNearIndex[uiNear] != 0) && (mauiNearRed[uiNear] == uiRed) && (mauiNearGreen[uiNear] == uiGreen) && (mauiNearBlue[uiNear] == uiBlue))
 	{
-		return mauiNearIndex[uiNear];
+		return Last(uiRed, uiGreen, uiBlue, mauiNearIndex[uiNear]);
 	}
 
 	uiNearest = 0;
@@ -192,7 +170,7 @@ uint8 CWinHCP65Colours::Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 		if (uiDistance < uiLeast)
 		{
 			uiLeast = uiDistance;
-			uiNearest = (uint8)(WIN_HCP65_WINDOW_FIRST + i);
+			uiNearest = VIDEO_WINDOW_COLOUR(i);
 		}
 	}
 	if (uiNearest != 0)
@@ -202,7 +180,22 @@ uint8 CWinHCP65Colours::Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 		mauiNearBlue[uiNear] = uiBlue;
 		mauiNearIndex[uiNear] = uiNearest;
 	}
-	return uiNearest;
+	return Last(uiRed, uiGreen, uiBlue, uiNearest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiEntry, kept as the colour Index was last asked for's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CWinHCP65Colours::Last(uint8 uiRed, uint8 uiGreen, uint8 uiBlue, uint8 uiEntry)
+{
+	muiLastRed = uiRed;
+	muiLastGreen = uiGreen;
+	muiLastBlue = uiBlue;
+	muiLastEntry = uiEntry;
+	return uiEntry;
 }
 
 
@@ -216,13 +209,13 @@ uint8 CWinHCP65Colours::Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue)
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Colours::AddPair(size uiTextColour, size uiBackgroundColour)
 {
-	if ((muiNumPairs == WIN_HCP65_WINDOW_PAIRS) || (uiTextColour >= muiNumColours) || (uiBackgroundColour >= muiNumColours))
+	if ((muiNumPairs == VIDEO_WINDOW_NUM_PAIRS) || (uiTextColour >= muiNumColours) || (uiBackgroundColour >= muiNumColours))
 	{
 		return false;
 	}
 	//As Index gives them: the first of two colours that are the same.
-	mauiPairText[muiNumPairs] = (uint8)(WIN_HCP65_WINDOW_FIRST + Find(mauiRed[uiTextColour], mauiGreen[uiTextColour], mauiBlue[uiTextColour]));
-	mauiPairBackground[muiNumPairs] = (uint8)(WIN_HCP65_WINDOW_FIRST + Find(mauiRed[uiBackgroundColour], mauiGreen[uiBackgroundColour], mauiBlue[uiBackgroundColour]));
+	mauiPairText[muiNumPairs] = VIDEO_WINDOW_COLOUR(Find(mauiRed[uiTextColour], mauiGreen[uiTextColour], mauiBlue[uiTextColour]));
+	mauiPairBackground[muiNumPairs] = VIDEO_WINDOW_COLOUR(Find(mauiRed[uiBackgroundColour], mauiGreen[uiBackgroundColour], mauiBlue[uiBackgroundColour]));
 	muiNumPairs++;
 	return true;
 }
@@ -241,7 +234,7 @@ size CWinHCP65Colours::NumPairs(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // The entry for a pixel uiCoverage of 255 covered by entry uiText over
-// entry uiBackground: one of the pair's WIN_HCP65_WINDOW_LEVELS (the
+// entry uiBackground: one of the pair's VIDEO_WINDOW_LEVELS (the
 // background, the colours between, the text) if the palette has the
 // pair, else the text if it covers half the pixel or more and the
 // background if it doesn't.
@@ -260,16 +253,16 @@ uint8 CWinHCP65Colours::Edge(uint8 uiText, uint8 uiBackground, uint8 uiCoverage)
 	{
 		if ((mauiPairText[i] == uiText) && (mauiPairBackground[i] == uiBackground))
 		{
-			uiLevel = ((size)uiCoverage * (WIN_HCP65_WINDOW_LEVELS - 1) + 127) / 255;
+			uiLevel = ((size)uiCoverage * (VIDEO_WINDOW_LEVELS - 1) + 127) / 255;
 			if (uiLevel == 0)
 			{
 				return uiBackground;
 			}
-			if (uiLevel == WIN_HCP65_WINDOW_LEVELS - 1)
+			if (uiLevel == VIDEO_WINDOW_LEVELS - 1)
 			{
 				return uiText;
 			}
-			return (uint8)(WIN_HCP65_WINDOW_FIRST_EDGE + i * (WIN_HCP65_WINDOW_LEVELS - 2) + (uiLevel - 1));
+			return VIDEO_WINDOW_EDGE(i, uiLevel);
 		}
 	}
 	return (uiCoverage >= 128) ? uiText : uiBackground;
@@ -298,26 +291,26 @@ bool CWinHCP65Colours::Colour(uint8 uiEntry, uint8* puiRed, uint8* puiGreen, uin
 	{
 		return true;
 	}
-	if (uiEntry < WIN_HCP65_WINDOW_FIRST_EDGE)
+	if (uiEntry < VIDEO_WINDOW_FIRST_EDGE)
 	{
-		if ((size)(uiEntry - WIN_HCP65_WINDOW_FIRST) >= muiNumColours)
+		if ((size)(uiEntry - VIDEO_WINDOW_COLOUR(0)) >= muiNumColours)
 		{
 			return false;
 		}
-		*puiRed = mauiRed[uiEntry - WIN_HCP65_WINDOW_FIRST];
-		*puiGreen = mauiGreen[uiEntry - WIN_HCP65_WINDOW_FIRST];
-		*puiBlue = mauiBlue[uiEntry - WIN_HCP65_WINDOW_FIRST];
+		*puiRed = mauiRed[uiEntry - VIDEO_WINDOW_COLOUR(0)];
+		*puiGreen = mauiGreen[uiEntry - VIDEO_WINDOW_COLOUR(0)];
+		*puiBlue = mauiBlue[uiEntry - VIDEO_WINDOW_COLOUR(0)];
 		return true;
 	}
 
-	uiPair = (size)(uiEntry - WIN_HCP65_WINDOW_FIRST_EDGE) / (WIN_HCP65_WINDOW_LEVELS - 2);
-	uiLevel = (size)(uiEntry - WIN_HCP65_WINDOW_FIRST_EDGE) % (WIN_HCP65_WINDOW_LEVELS - 2) + 1;
+	uiPair = (size)(uiEntry - VIDEO_WINDOW_FIRST_EDGE) / VIDEO_WINDOW_BETWEEN;
+	uiLevel = (size)(uiEntry - VIDEO_WINDOW_FIRST_EDGE) % VIDEO_WINDOW_BETWEEN + 1;
 	if (uiPair >= muiNumPairs)
 	{
 		return false;
 	}
-	uiText = (uint8)(mauiPairText[uiPair] - WIN_HCP65_WINDOW_FIRST);
-	uiBackground = (uint8)(mauiPairBackground[uiPair] - WIN_HCP65_WINDOW_FIRST);
+	uiText = (uint8)(mauiPairText[uiPair] - VIDEO_WINDOW_COLOUR(0));
+	uiBackground = (uint8)(mauiPairBackground[uiPair] - VIDEO_WINDOW_COLOUR(0));
 	*puiRed = Between(mauiRed[uiText], mauiRed[uiBackground], uiLevel);
 	*puiGreen = Between(mauiGreen[uiText], mauiGreen[uiBackground], uiLevel);
 	*puiBlue = Between(mauiBlue[uiText], mauiBlue[uiBackground], uiLevel);
@@ -327,11 +320,11 @@ bool CWinHCP65Colours::Colour(uint8 uiEntry, uint8* puiRed, uint8* puiGreen, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Level uiLevel of an edge, 1 to WIN_HCP65_WINDOW_LEVELS - 2, from the
+// Level uiLevel of an edge, 1 to VIDEO_WINDOW_BETWEEN, from the
 // background to the text, rounded to the nearest.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CWinHCP65Colours::Between(uint8 uiText, uint8 uiBackground, size uiLevel)
 {
-	return (uint8)(((size)uiBackground * ((WIN_HCP65_WINDOW_LEVELS - 1) - uiLevel) + (size)uiText * uiLevel + (WIN_HCP65_WINDOW_LEVELS - 1) / 2) / (WIN_HCP65_WINDOW_LEVELS - 1));
+	return (uint8)(((size)uiBackground * ((VIDEO_WINDOW_LEVELS - 1) - uiLevel) + (size)uiText * uiLevel + (VIDEO_WINDOW_LEVELS - 1) / 2) / (VIDEO_WINDOW_LEVELS - 1));
 }

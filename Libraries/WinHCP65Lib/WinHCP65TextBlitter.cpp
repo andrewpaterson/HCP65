@@ -12,11 +12,6 @@ void CWinHCP65TextBlitter::Init(CWinHCP65Colours* pcColours)
 {
 	mpcCanvas = NULL;
 	mpcColours = pcColours;
-	muiLastRed = 0;
-	muiLastGreen = 0;
-	muiLastBlue = 0;
-	muiLastEntry = 0;
-	mbLast = false;
 }
 
 
@@ -54,15 +49,7 @@ void CWinHCP65TextBlitter::Copy(CImageBlitterContext* pcContext, void* pvSource,
 		if (uiAlpha != 0)
 		{
 			puiColour = &puiSource[pcContext->muiSourceColourOffset];
-			if (!mbLast || (puiColour[0] != muiLastRed) || (puiColour[1] != muiLastGreen) || (puiColour[2] != muiLastBlue))
-			{
-				muiLastRed = puiColour[0];
-				muiLastGreen = puiColour[1];
-				muiLastBlue = puiColour[2];
-				muiLastEntry = mpcColours->Index(muiLastRed, muiLastGreen, muiLastBlue);
-				mbLast = true;
-			}
-			mpcCanvas->Put(puiDest, muiLastEntry, uiAlpha);
+			mpcCanvas->Put(puiDest, mpcColours->Index(puiColour[0], puiColour[1], puiColour[2]), uiAlpha);
 		}
 		puiSource += pcContext->miSourcePixelStride;
 		puiDest += pcContext->miDestPixelStride;

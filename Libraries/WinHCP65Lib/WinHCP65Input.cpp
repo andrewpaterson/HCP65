@@ -22,6 +22,10 @@
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Input::Init(void)
 {
+#if defined(__W65C816__)
+	uint16	uiHandle;
+#endif
+
 	masEvents.Init();
 	mcKeys.Init();
 	miKeyboard = -1;
@@ -34,8 +38,6 @@ void CWinHCP65Input::Init(void)
 
 	OpenKeyboard();
 #if defined(__W65C816__)
-	uint16	uiHandle;
-
 	memset(&msMouse, 0, sizeof(SPS2Mouse));
 	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiHandle) == KERNAL_DEVICE_SUCCESS)
 	{

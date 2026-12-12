@@ -8,48 +8,32 @@
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Graphics.h"
 #include "BaseLib/FatImageFile.h"
-#include "BaseLib/TextFile.h"
-#include "AssemblerLib/AsmProfile.h"
-#include "Assembler65Lib/Asm65ProfileRecorder.h"
-#include "Assembler65Lib/Asm65ProfiledCore.h"
-#include "ThreadLib/SharedMemoryChannel.h"
-#include "EmulatorDebugLib/DebugServer.h"
-#include "EmulatorDebugLib/DebugClient.h"
-#include "HCP65Lib/HCP65DebugTarget.h"
+#include "SupportLib/ColourARGB32.h"
+#include "WindowLib/JewelTheme.h"
+#include "UserLib/HCP65VideoBoard.h"
+#include "TestHCP65KernalProfiler.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
+#include "Programs/WindowTest/WindowTest.h"
 #include "TestHCP65Kernal.h"
 #include "TestWinHCP65.h"
+
+
+static_assert(TEST_WIN_HCP65_MANY_GLYPHS == WINDOW_TEST_MANY_GLYPHS, "wintest.exe reads the many glyphs' font TestWinHCP65 writes.");
 
 
 #define TEST_WINDOW_WIDTH			320
 #define TEST_WINDOW_HEIGHT			240
 #define TEST_WINDOW_RUN_CYCLES		2000000
 #define TEST_WINDOW_MAX_RUNS		4000
-#define TEST_WINDOW_PANEL			5		//The window palette's entries (HCP65VideoBoard.h's VIDEO_WINDOW_COLOUR) for
-#define TEST_WINDOW_BRIGHT_TEXT		3		//WindowLib's TC_Panel, TC_BrightText, TC_Editor and TC_Accent.
-#define TEST_WINDOW_EDITOR			6
-#define TEST_WINDOW_ACCENT			10
-#define TEST_WINDOW_WARNING			14		//TC_Warning: the theme's colour nearest the test's orange.
-#define TEST_WINDOW_VIEW			0x5657		//WindowTest.cpp's WINDOW_TEST_VIEW,
-#define TEST_WINDOW_VIEW_WIDTH		128			//its view's size
-#define TEST_WINDOW_VIEW_HEIGHT		96
-#define TEST_WINDOW_VIEW_CHANGE_X	200			//and the line past which it changes the frame.
-#define TEST_WINDOW_LEND			0x4C45		//WindowTest.cpp's WINDOW_TEST_LEND.
-#define TEST_WINDOW_GUARD			0x4755		//WindowTest.cpp's WINDOW_TEST_GUARD.
 #define TEST_WINDOW_GUARD_RUNS		200
-#define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
-#define TEST_WINDOW_FILES			0x4649		//WindowTest.cpp's WINDOW_TEST_FILES,
-#define TEST_WINDOW_FILES_RUNS		2000		//which reads TEST_WIN_HCP65_MANY_GLYPHS glyphs.
-#define TEST_WINDOW_LONG_BYTES		70000		//WindowTest.cpp's WINDOW_TEST_LONG_THEME's bytes past the theme's.
+#define TEST_WINDOW_FILES_RUNS		2000		//WINDOW_TEST_FILES's run, which reads TEST_WIN_HCP65_MANY_GLYPHS glyphs.
 #define TEST_WINDOW_MANY_FILE		TestKernalOutput("WindowMany.font65")
 #define TEST_WINDOW_LONG_FILE		TestKernalOutput("WindowLong.theme")
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
-#define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
 #define TEST_WINDOW_TEXT_ROWS		100
 #define TEST_WINDOW_TEXT_DRAWN		200			//Pixels of a label and a field, at least.
 #define TEST_WINDOW_TEXT_EDGES		100			//Pixels of them that are text's smooth edges, at least.
-#define TEST_WINDOW_FIRST_EDGE		64			//HCP65VideoBoard.h's VIDEO_WINDOW_FIRST_EDGE.
 #define TEST_WINDOW_TEXT_TYPED		40			//Pixels more for a character typed: a caret is under 30.
 #define TEST_WINDOW_TEXT_WAIT_RUNS	10			//After the typed character is drawn, for the frame that has it.
 #define TEST_WINDOW_DEBUG			TestKernalOutput("wintest.debug")	//TestKernalPutExe's,
@@ -70,6 +54,29 @@ static uint32 TestKernalWindowEntry(CHCP65VideoBoard* pcVideo, uint32 uiEntry)
 {
 	return 0xFF000000 | ((uint32)pcVideo->Read(HCP65_VIDEO_RED + uiEntry) << 16) | ((uint32)pcVideo->Read(HCP65_VIDEO_GREEN + uiEntry) << 8) |
 		(uint32)pcVideo->Read(HCP65_VIDEO_BLUE + uiEntry);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The window palette's theme colours (the Video Board driver's copy,
+// loaded in palette 0) are the Jewel dark theme's: each EThemeColour's
+// entry against CJewelTheme::GetDarkColour.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertKernalWindowJewel(CHCP65VideoBoard* pcVideo)
+{
+	int		i;
+	uint32	uiRed;
+	uint32	uiGreen;
+	uint32	uiBlue;
+	uint32	uiAlpha;
+
+	for (i = 0; i < TC_NumColours; i++)
+	{
+		Get32BitColour(&uiRed, &uiGreen, &uiBlue, &uiAlpha, CJewelTheme::GetDarkColour((EThemeColour)i));
+		AssertInt((int)(0xFF000000 | (uiRed << 16) | (uiGreen << 8) | uiBlue), (int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(i)));
+	}
 }
 
 
@@ -166,7 +173,7 @@ static bool TestKernalPutWindowFiles(bool bText)
 // another colour as the entry nearest it, the pointer in the middle.  The test
 // moves the mouse; the pointer follows, what it covered is drawn again,
 // and the program, which waits for the pointer to pass its line, exits.
-// uiArgument is the program's: TEST_WINDOW_LEND for the console lending
+// uiArgument is the program's: WINDOW_TEST_LEND for the console lending
 // the keyboard with the screen, which the program's exit code tells.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -234,22 +241,24 @@ static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
 		uiHeight = 0;
 		if ((iStep < 2) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
-			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
-			uiAccent = TestKernalWindowEntry(pcVideo, TEST_WINDOW_ACCENT);
-			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
-			uiEdge = TestKernalWindowEntry(pcVideo, TEST_WINDOW_EDITOR);
-			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 5, 5) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
+			uiPanel = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Panel));
+			uiAccent = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Accent));
+			uiBright = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_BrightText));
+			uiEdge = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Editor));
+			if ((iStep == 0) && cMouse.IsEnabled() && (uiPanel != uiBright) && (TestKernalWindowPixel(puiFrame, 5, 5) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
 			{
 				//The window: its panel, the accent box (20, 20 to 119, 79), the orange box (200, 30 to 259, 59), which
 				//is the window palette's entry nearest 255, 128, 0 (a canvas is entries only), and the outline (20, 150 to 299, 219).
+				//The palette's theme colours are all the Jewel dark theme's.
 				uiShownCycles = cHCP65.NumCycles();
+				AssertKernalWindowJewel(pcVideo);
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 319, 239));
 				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 20, 20));
 				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, 119, 79));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 120, 80));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 19, 19));
-				AssertInt((int)TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING), (int)TestKernalWindowPixel(puiFrame, 230, 45));
-				AssertInt((int)TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING), (int)TestKernalWindowPixel(puiFrame, 259, 59));
+				AssertInt((int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)), (int)TestKernalWindowPixel(puiFrame, 230, 45));
+				AssertInt((int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)), (int)TestKernalWindowPixel(puiFrame, 259, 59));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 260, 60));
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 20, 150));
 				AssertInt((int)uiBright, (int)TestKernalWindowPixel(puiFrame, 299, 219));
@@ -363,7 +372,7 @@ static void TestKernalWindowView(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
-	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_VIEW, &uiStatus);
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, WINDOW_TEST_VIEW, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
@@ -400,11 +409,11 @@ static void TestKernalWindowView(STestKernal* psKernal)
 		uiHeight = 0;
 		if ((iStep < 3) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
-			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
-			uiAccent = TestKernalWindowEntry(pcVideo, TEST_WINDOW_ACCENT);
-			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
-			uiEdge = TestKernalWindowEntry(pcVideo, TEST_WINDOW_EDITOR);
-			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
+			uiPanel = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Panel));
+			uiAccent = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Accent));
+			uiBright = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_BrightText));
+			uiEdge = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Editor));
+			if ((iStep == 0) && cMouse.IsEnabled() && (uiPanel != uiBright) && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright))
 			{
 				//The frame where the view is, all of it and no more, and the window around it.
 				uiAround = 0;
@@ -431,10 +440,10 @@ static void TestKernalWindowView(STestKernal* psKernal)
 						}
 					}
 				}
-				AssertInt(TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT, (int)uiInside);
-				AssertInt(TEST_WINDOW_VIEW_WIDTH - 1, iRight - iLeft);
-				AssertInt(TEST_WINDOW_VIEW_HEIGHT - 1, iBottom - iTop);
-				AssertTrue(uiAround > (uint32)(TEST_WINDOW_WIDTH * TEST_WINDOW_HEIGHT - TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT - 400));  //But the pointer.
+				AssertInt(WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT, (int)uiInside);
+				AssertInt(WINDOW_TEST_VIEW_WIDTH - 1, iRight - iLeft);
+				AssertInt(WINDOW_TEST_VIEW_HEIGHT - 1, iBottom - iTop);
+				AssertTrue(uiAround > (uint32)(TEST_WINDOW_WIDTH * TEST_WINDOW_HEIGHT - WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT - 400));  //But the pointer.
 				AssertTrue((iRight < 160) && (iBottom < 120));
 				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_VIEW_FRAME");
 
@@ -449,10 +458,10 @@ static void TestKernalWindowView(STestKernal* psKernal)
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 160, 120));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, 161, 122));
 				//Past the line at which the program changes the frame.
-				cMouse.Move(TEST_WINDOW_VIEW_CHANGE_X + 10 - (iLeft + 40), 0);
+				cMouse.Move(WINDOW_TEST_CHANGE_X + 10 - (iLeft + 40), 0);
 				iStep = 2;
 			}
-			else if ((iStep == 2) && (TestKernalWindowPixel(puiFrame, iLeft, iTop) == TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING)))
+			else if ((iStep == 2) && (TestKernalWindowPixel(puiFrame, iLeft, iTop) == TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning))))
 			{
 				//The frame is the other colour, all of it, where the pointer was too; the window wasn't drawn again.
 				uiInside = 0;
@@ -460,13 +469,13 @@ static void TestKernalWindowView(STestKernal* psKernal)
 				{
 					for (x = iLeft; x <= iRight; x++)
 					{
-						if (TestKernalWindowPixel(puiFrame, x, y) == TestKernalWindowEntry(pcVideo, TEST_WINDOW_WARNING))
+						if (TestKernalWindowPixel(puiFrame, x, y) == TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)))
 						{
 							uiInside++;
 						}
 					}
 				}
-				AssertInt(TEST_WINDOW_VIEW_WIDTH * TEST_WINDOW_VIEW_HEIGHT, (int)uiInside);
+				AssertInt(WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT, (int)uiInside);
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iRight + 1, iTop));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iLeft, iBottom + 1));
 				//Past the program's line: it ends.
@@ -565,7 +574,7 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
-	TestKernalWindowExits(psKernal, TEST_WINDOW_GUARD, TEST_WINDOW_GUARD_RUNS);
+	TestKernalWindowExits(psKernal, WINDOW_TEST_GUARD, TEST_WINDOW_GUARD_RUNS);
 }
 
 
@@ -574,7 +583,7 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 // Files hard to read, on the machine (HCP65CleanupPlan1 W1 and W2):
 // wintest.exe reads a font of TEST_WIN_HCP65_MANY_GLYPHS glyphs whole,
 // more than 64KB of them, and refuses the Jewel dark theme's file with
-// TEST_WINDOW_LONG_BYTES more.  Each was allocated by a 16 bit size that
+// WINDOW_TEST_LONG_BYTES more.  Each was allocated by a 16 bit size that
 // wrapped, and then written past.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -586,7 +595,7 @@ static void TestKernalWindowFiles(STestKernal* psKernal)
 	bResult = TestKernalPutWindowFiles(false);
 	bResult = bResult && TestWinHCP65WriteManyGlyphsFont(TEST_WINDOW_MANY_FILE, TEST_WIN_HCP65_MANY_GLYPHS);
 	bResult = bResult && TestWinHCP65WriteThemeFile(TEST_WINDOW_LONG_FILE);
-	bResult = bResult && TestWinHCP65AddZeros(TEST_WINDOW_LONG_FILE, TEST_WINDOW_LONG_BYTES);
+	bResult = bResult && TestWinHCP65AddZeros(TEST_WINDOW_LONG_FILE, WINDOW_TEST_LONG_BYTES);
 	cImage.Init();
 	bResult = bResult && cImage.Open(TEST_HCP65_WINDOW_CARD_IMAGE);
 	bResult = bResult && cImage.PutDiskFile("\\Input\\Many.font65", TEST_WINDOW_MANY_FILE);
@@ -597,40 +606,35 @@ static void TestKernalWindowFiles(STestKernal* psKernal)
 	AssertTrue(bResult);
 	if (bResult)
 	{
-		TestKernalWindowExits(psKernal, TEST_WINDOW_FILES, TEST_WINDOW_FILES_RUNS);
+		TestKernalWindowExits(psKernal, WINDOW_TEST_FILES, TEST_WINDOW_FILES_RUNS);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The sum of the pixels of the picture's top TEST_WINDOW_TEXT_ROWS rows,
-// where the label and the text field are, and how many of them aren't
-// uiPanel.
+// How many of the pixels of the picture's top TEST_WINDOW_TEXT_ROWS rows,
+// where the label and the text field are, aren't uiPanel.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* puiDrawn)
+static uint32 TestKernalWindowTextDrawn(uint32* puiFrame, uint32 uiPanel)
 {
-	uint32	uiSum;
-	uint32	uiPixel;
+	uint32	uiDrawn;
 	int		x;
 	int		y;
 
-	uiSum = 0;
-	*puiDrawn = 0;
+	uiDrawn = 0;
 	for (y = 0; y < TEST_WINDOW_TEXT_ROWS; y++)
 	{
 		for (x = 0; x < TEST_WINDOW_WIDTH; x++)
 		{
-			uiPixel = TestKernalWindowPixel(puiFrame, x, y);
-			uiSum = uiSum * 31 + uiPixel;
-			if (uiPixel != uiPanel)
+			if (TestKernalWindowPixel(puiFrame, x, y) != uiPanel)
 			{
-				(*puiDrawn)++;
+				uiDrawn++;
 			}
 		}
 	}
-	return uiSum;
+	return uiDrawn;
 }
 
 
@@ -644,16 +648,16 @@ static uint32 TestKernalWindowTextSum(uint32* puiFrame, uint32 uiPanel, uint32* 
 //////////////////////////////////////////////////////////////////////////
 static uint32 TestKernalWindowTextEdges(CHCP65VideoBoard* pcVideo, uint32* puiFrame)
 {
-	uint32	auiEdges[256 - TEST_WINDOW_FIRST_EDGE];
+	uint32	auiEdges[256 - VIDEO_WINDOW_FIRST_EDGE];
 	uint32	uiEdges;
 	uint32	uiPixel;
 	int		i;
 	int		x;
 	int		y;
 
-	for (i = TEST_WINDOW_FIRST_EDGE; i < 256; i++)
+	for (i = VIDEO_WINDOW_FIRST_EDGE; i < 256; i++)
 	{
-		auiEdges[i - TEST_WINDOW_FIRST_EDGE] = TestKernalWindowEntry(pcVideo, (uint32)i);
+		auiEdges[i - VIDEO_WINDOW_FIRST_EDGE] = TestKernalWindowEntry(pcVideo, (uint32)i);
 	}
 
 	uiEdges = 0;
@@ -662,7 +666,7 @@ static uint32 TestKernalWindowTextEdges(CHCP65VideoBoard* pcVideo, uint32* puiFr
 		for (x = 0; x < TEST_WINDOW_WIDTH; x++)
 		{
 			uiPixel = TestKernalWindowPixel(puiFrame, x, y);
-			for (i = 0; i < 256 - TEST_WINDOW_FIRST_EDGE; i++)
+			for (i = 0; i < 256 - VIDEO_WINDOW_FIRST_EDGE; i++)
 			{
 				if (auiEdges[i] == uiPixel)
 				{
@@ -678,38 +682,7 @@ static uint32 TestKernalWindowTextEdges(CHCP65VideoBoard* pcVideo, uint32* puiFr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Ticks the server and polls the client until it has stopped for
-// something other than a process started or a driver loaded.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool TestKernalWindowDebugWait(CDebugServer* pcServer, CDebugClient* pcClient)
-{
-	size	uiStops;
-	int		i;
-
-	uiStops = pcClient->NumStops() + 1;
-	for (i = 0; i < TEST_WINDOW_MAX_RUNS; i++)
-	{
-		pcServer->Tick(TEST_WINDOW_RUN_CYCLES);
-		pcClient->Poll(1);
-		if (pcClient->NumStops() < uiStops)
-		{
-			continue;
-		}
-		if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module))
-		{
-			return true;
-		}
-		uiStops = pcClient->NumStops() + 1;
-		pcClient->Continue();
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// WindowLib's components on the HCP65: wintest.exe with TEST_WINDOW_TEXT
+// WindowLib's components on the HCP65: wintest.exe with WINDOW_TEST_TEXT
 // reads the card's font, describes its keyboard and mouse and shows a label
 // and a text field, which has the focus.  The test sees them drawn (the
 // label's and the field's pixels on the panel), types A on the PS/2
@@ -727,21 +700,7 @@ static bool TestKernalWindowDebugWait(CDebugServer* pcServer, CDebugClient* pcCl
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 {
-	CHCP65DebugTarget		cTarget;
-	CSharedMemoryChannel	cServerChannel;
-	CSharedMemoryChannel	cClientChannel;
-	CDebugServer			cServer;
-	CDebugClient			cClient;
-	CAsmDebugInfo			cDebug;
-	CTextFile				cMap;
-	CAsmProfile				cProfile;
-	CAsm65ProfileRecorder	cRecorder;
-	CAsmProfileCounts		cCounts;
-	CChars					szTree;
-	FILE*					pFile;
-	uint32					uiUser;
-	uint32					uiProcess;
-	bool					bProfiled;
+	CTestKernalProfiler		cProfiler;
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
 	CHCP65SDCard*			pcSDCard;
@@ -757,13 +716,11 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 	uint32					uiHeight;
 	uint32					uiPanel;
 	uint32					uiBright;
-	uint32					uiSum;
-	uint32					uiShownSum;
 	uint32					uiDrawn;
 	uint32					uiShownDrawn;
 	uint64					uiShownCycles;
 	uint64					uiTypedCycles;
-	uint64					auiStageCycles[TEST_WINDOW_STAGES];
+	uint64					auiStageCycles[WINDOW_TEST_STAGES];
 	int						iStep;
 	int						iWait;
 	int						i;
@@ -773,7 +730,7 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 		AssertTrue(false);
 		return;
 	}
-	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_TEXT, &uiStatus);
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, WINDOW_TEST_TEXT, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
@@ -791,29 +748,9 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 	cMouse.Attach(pcPS2->GetPort(1));
 	TestKernalStart(&cHCP65, psKernal);
 
-	bProfiled = false;
-	uiUser = 0;
-	uiProcess = DEBUG_PROCESS_ANY;
 	if (szProfile)
 	{
-		cDebug.Init();
-		AssertTrue(cDebug.ReadFile(TEST_WINDOW_DEBUG));
-		cMap.Init();
-		AssertTrue(cMap.Read(TEST_WINDOW_MAP));
-		cProfile.Init();
-		cRecorder.Init(&cProfile, cMap.Text(), cDebug.GetLines(), ASM65_PROFILE_REGISTERS_W65C816);
-		cTarget.Init(&cHCP65);
-		cServerChannel.Init();
-		cClientChannel.Init();
-		AssertTrue(cServerChannel.Create("TestHCP65KernalWindow"));
-		AssertTrue(cClientChannel.Connect("TestHCP65KernalWindow"));
-		cServer.Init(&cServerChannel, &cTarget);
-		cClient.Init(&cClientChannel);
-		AssertTrue(cClient.Hello());
-		AssertTrue(TestKernalWindowDebugWait(&cServer, &cClient));
-		AssertTrue(cClient.CanProfile());
-		AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
-		AssertTrue(cClient.Continue());
+		cProfiler.Init(&cHCP65, TEST_WINDOW_DEBUG, TEST_WINDOW_MAP, "TestHCP65KernalWindow", TEST_HCP65_WINDOW_PATH);
 	}
 
 	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
@@ -821,7 +758,6 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 	iWait = 0;
 	uiShownCycles = 0;
 	uiTypedCycles = 0;
-	uiShownSum = 0;
 	uiShownDrawn = 0;
 	uiDrawn = 0;
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
@@ -831,17 +767,7 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 		if (szProfile)
 		{
 			//Counted in the program's process, from its start.
-			cServer.Tick(TEST_WINDOW_RUN_CYCLES);
-			cClient.Poll(1);
-			if (!bProfiled && cClient.IsStopped() && (cClient.GetStopReason() == DS_Process) && cClient.FindProcess(TEST_HCP65_WINDOW_PATH, &uiProcess))
-			{
-				AssertTrue(cClient.Profile(cRecorder.GetProgram(), uiUser, uiProcess));
-				bProfiled = true;
-			}
-			if (cClient.IsStopped())
-			{
-				cClient.Continue();
-			}
+			cProfiler.Tick(TEST_WINDOW_RUN_CYCLES);
 		}
 		else
 		{
@@ -852,17 +778,16 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 		uiHeight = 0;
 		if ((iStep < 3) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
-			uiPanel = TestKernalWindowEntry(pcVideo, TEST_WINDOW_PANEL);
-			uiBright = TestKernalWindowEntry(pcVideo, TEST_WINDOW_BRIGHT_TEXT);
-			uiSum = TestKernalWindowTextSum(puiFrame, uiPanel, &uiDrawn);
-			if ((iStep == 0) && cMouse.IsEnabled() && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright) &&
+			uiPanel = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Panel));
+			uiBright = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_BrightText));
+			uiDrawn = TestKernalWindowTextDrawn(puiFrame, uiPanel);
+			if ((iStep == 0) && cMouse.IsEnabled() && (uiPanel != uiBright) && (TestKernalWindowPixel(puiFrame, 319, 239) == uiPanel) && (TestKernalWindowPixel(puiFrame, 161, 123) == uiBright) &&
 				(uiDrawn > TEST_WINDOW_TEXT_DRAWN))
 			{
 				//The window, with the label's and the field's pixels on the panel, the text's edges smooth: the
 				//label's canvas is transparent, so its edges took their colours when it was drawn on the panel.
 				AssertTrue(TestKernalWindowTextEdges(pcVideo, puiFrame) > TEST_WINDOW_TEXT_EDGES);
 				uiShownCycles = cHCP65.NumCycles();
-				uiShownSum = uiSum;
 				uiShownDrawn = uiDrawn;
 				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_TEXT_FRAME");
 				AssertTrue(cKeyboard.Key("A", true));
@@ -888,7 +813,7 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 		}
 
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
-		if ((sStatus.uiUserValue > 0) && (sStatus.uiUserValue < TEST_WINDOW_STAGES) && (auiStageCycles[sStatus.uiUserValue] == 0))
+		if ((sStatus.uiUserValue > 0) && (sStatus.uiUserValue < WINDOW_TEST_STAGES) && (auiStageCycles[sStatus.uiUserValue] == 0))
 		{
 			auiStageCycles[sStatus.uiUserValue] = cHCP65.NumCycles();
 		}
@@ -920,37 +845,11 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 
 	if (szProfile)
 	{
-		//Its counts came when it ended.
-		for (i = 0; (i < 100) && (cClient.NumProfileCounts() == 0); i++)
+		if (cProfiler.Counts())
 		{
-			cServer.Tick(0);
-			cClient.Poll(1);
+			cProfiler.WriteReport(szProfile, TEST_WINDOW_PROFILE_MOST, TEST_WINDOW_PROFILE_PART);
 		}
-		AssertTrue(bProfiled);
-		AssertInt(1, (int)cClient.NumProfileCounts());
-		cCounts.Init();
-		AssertTrue(cClient.GetProfileCounts(&cCounts));
-		AssertTrue(cRecorder.AddCounts(&cCounts));
-		cCounts.Kill();
-		AssertTrue(cProfile.WriteReport(szProfile, TEST_WINDOW_PROFILE_MOST));
-		szTree.Init(szProfile)->Append(".tree");
-		pFile = fopen(szTree.Text(), "w");
-		if (pFile)
-		{
-			fprintf(pFile, "%llu cycles\n", (unsigned long long)cProfile.NumCycles());
-			TestKernalWriteProfileTree(pFile, &cProfile, ASM_TREE_ROOT, -1, cProfile.NumCycles() / TEST_WINDOW_PROFILE_PART);
-			fclose(pFile);
-		}
-		szTree.Kill();
-		cClient.Kill();
-		cServer.Kill();
-		cClientChannel.Kill();
-		cServerChannel.Kill();
-		cTarget.Kill();
-		cRecorder.Kill();
-		cProfile.Kill();
-		cMap.Kill();
-		cDebug.Kill();
+		cProfiler.Kill();
 	}
 
 	free(puiFrame);
@@ -977,7 +876,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 		return;
 	}
 	TestKernalWindowBoxes(psKernal, 0);
-	TestKernalWindowBoxes(psKernal, TEST_WINDOW_LEND);
+	TestKernalWindowBoxes(psKernal, WINDOW_TEST_LEND);
 	TestKernalWindowView(psKernal);
 	TestKernalWindowGuard(psKernal);
 	TestKernalWindowFiles(psKernal);

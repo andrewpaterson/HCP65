@@ -71,14 +71,14 @@ The Video Board's palette 0 is the window palette: entry 0 black, entries 1 to 6
 the same order ([`CJewelTheme::GetDarkColour`]) and a colour that is exactly one of them is that entry, so a panel, a
 border or a selection is the theme's colour to the bit.  Any other colour is the entry of the theme's colour nearest
 it (the user's ruling): 63 comparisons, remembered for the last 64 such colours.  Two theme colours that are the
-same are the first one's entry.  Entry 0 is never a colour's.
+same are the first one's entry.  Entry 0 is never a colour's.  [`CWinHCP65Colours::Index`] keeps the last colour it
+was asked for and its entry, the only such cache: a canvas's runs and a font's cels ask for the same colour again and
+again.
 
 An edge of text is a pair, a text colour on a background, and the palette has 32 of them
 ([`VIDEO_WINDOW_PAIRS`]), each with six entries between the background and the text.
 [`CWinHCP65Colours::Edge`] gives the entry for a pixel so much covered by the one over the other; for a pair the
 palette hasn't it is the text or the background, whichever is more of the pixel: hard edges (the user's ruling).
-
-[`CWinHCP65Colours::Pixel`] is still a colour as a direct colour pixel, for pictures; nothing draws with it yet.
 
 ### The theme's images
 

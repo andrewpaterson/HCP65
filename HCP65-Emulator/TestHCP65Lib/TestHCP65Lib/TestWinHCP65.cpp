@@ -14,6 +14,12 @@
 #include "InputLib/InputChordCriteriaDesc.h"
 #include "InputLib/InputDeviceVariableValueConditionDesc.h"
 #include "WinHCP65Lib/WinHCP65Colours.h"
+#include "WinHCP65Lib/WinHCP65Canvas.h"
+#include "WinHCP65Lib/WinHCP65Screen.h"
+#include "WinHCP65Lib/WinHCP65View.h"
+#include "WindowLib/Focus.h"
+#include "WindowLib/ClearCanvasDraw.h"
+#include "WindowLib/FlowContainer.h"
 #include "WinHCP65Lib/WinHCP65Devices.h"
 #include "WinHCP65Lib/WinHCP65Font.h"
 #include "WinHCP65Lib/WinHCP65Keys.h"
@@ -46,7 +52,6 @@
 #define TEST_WIN_HCP65_SMALL_SIZE	12.0f		//The HCP65's own font's pixels (DRGViewPlan G2d-1, question (v)).
 
 //A direct colour pixel (HCP65User.h's KERNAL_SCREEN_RGB).
-#define TEST_WIN_HCP65_DIRECT(red, green, blue)	(((((blue) * 28) >> 8) + 4) << 10 | (((green) >> 3) << 5) | ((red) >> 3))
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -65,11 +70,11 @@ static void AssertWinHCP65Colour(uint8 uiRed, uint8 uiGreen, uint8 uiBlue, uint8
 //////////////////////////////////////////////////////////////////////////
 //
 // A theme's colours are the window palette's entries, 1 on, in the order
-// they are added; the second of two the same is the first's entry.  Any
-// other colour is a direct colour pixel: red's top five bits, then
-// green's, then one of 28 blues, 4 on, so that its palette number is 16
-// or more.  Index is a colour as windows are drawn, an entry always, and
-// Edge the entry of a partly covered pixel.
+// they are added; the second of two the same is the first's entry.  Index
+// is a colour as windows are drawn, an entry always (0 only while there
+// are no colours), and Edge the entry of a partly covered pixel.  Index
+// remembers the last colour it was asked for: a colour added since is
+// its own entry, though it was another's before.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65Colours(void)
@@ -82,24 +87,14 @@ void TestWinHCP65Colours(void)
 
 	cColours.Init();
 	AssertSize(0, cColours.NumWindowColours());
-	AssertInt(0x1000, cColours.Pixel(0, 0, 0));
+	AssertInt(0, cColours.Index(0, 0, 0));
+	AssertInt(0, cColours.Index(9, 9, 9));
 
 	AssertTrue(cColours.AddWindowColour(0x2B, 0x2D, 0x31));
 	AssertTrue(cColours.AddWindowColour(0xFF, 0xFF, 0xFF));
 	AssertTrue(cColours.AddWindowColour(0x2B, 0x2D, 0x31));
 	AssertTrue(cColours.AddWindowColour(0x35, 0x74, 0xF0));
 	AssertSize(4, cColours.NumWindowColours());
-	AssertInt(0x0001, cColours.Pixel(0x2B, 0x2D, 0x31));
-	AssertInt(0x0002, cColours.Pixel(0xFF, 0xFF, 0xFF));
-	AssertInt(0x0004, cColours.Pixel(0x35, 0x74, 0xF0));
-
-	//One off a theme's colour isn't it.
-	AssertInt(TEST_WIN_HCP65_DIRECT(0x2B, 0x2D, 0x30), cColours.Pixel(0x2B, 0x2D, 0x30));
-	AssertInt((9 << 10) | (5 << 5) | 5, cColours.Pixel(0x2B, 0x2D, 0x30));
-	AssertInt(0x121F, cColours.Pixel(255, 128, 0));
-	AssertInt((31 << 10) | (31 << 5) | 31, cColours.Pixel(255, 255, 254));
-	AssertInt(31 << 10, cColours.Pixel(7, 7, 255));
-	AssertInt(7 << 10, cColours.Pixel(0, 0, 32));
 
 	//Windows are drawn in the palette's entries: a theme's colour is its own, any other the nearest's, never 0.
 	AssertInt(1, cColours.Index(0x2B, 0x2D, 0x31));
@@ -158,15 +153,20 @@ void TestWinHCP65Colours(void)
 	AssertFalse(cColours.Colour(76, &r, &g, &b));
 	AssertFalse(cColours.Colour(255, &r, &g, &b));
 
+	//The colour Index was last asked for, then added: its own entry, no longer the nearest's.
+	AssertInt(1, cColours.Index(4, 12, 9));
+	AssertTrue(cColours.AddWindowColour(4, 12, 9));
+	AssertInt(5, cColours.Index(4, 12, 9));
+
 	//No more than the palette's 63.
-	for (i = 4; i < WIN_HCP65_WINDOW_COLOURS; i++)
+	for (i = 5; i < VIDEO_WINDOW_NUM_COLOURS; i++)
 	{
 		AssertTrue(cColours.AddWindowColour((uint8)i, (uint8)(i * 3), 9));
 	}
 	AssertFalse(cColours.AddWindowColour(1, 2, 3));
-	AssertSize(WIN_HCP65_WINDOW_COLOURS, cColours.NumWindowColours());
-	AssertInt(WIN_HCP65_WINDOW_COLOURS, cColours.Pixel(62, 186, 9));
-	AssertInt(0x0001, cColours.Pixel(0x2B, 0x2D, 0x31));
+	AssertSize(VIDEO_WINDOW_NUM_COLOURS, cColours.NumWindowColours());
+	AssertInt(VIDEO_WINDOW_NUM_COLOURS, cColours.Index(62, 186, 9));
+	AssertInt(1, cColours.Index(0x2B, 0x2D, 0x31));
 	cColours.Kill();
 }
 
@@ -1210,7 +1210,9 @@ void TestWinHCP65Font(void)
 // A canvas's pixels read back are colours (DRGViewPlan D-8): each entry's
 // colour in the window palette, a byte each of red, green and blue, and on
 // a transparent canvas its coverage as opacity.  A colour drawn that isn't
-// the palette's reads back as the nearest that is.
+// the palette's reads back as the nearest that is.  A canvas copied onto
+// another (CopyCanvas) replaces its pixels where they overlap: onto an
+// opaque one row by row, onto a transparent one all covered.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65ReadPixels(void)
@@ -1219,6 +1221,7 @@ void TestWinHCP65ReadPixels(void)
 	Ptr<CWindow>				pWindow;
 	Ptr<CCanvas>				pOpaque;
 	Ptr<CCanvas>				pTransparent;
+	Ptr<CCanvas>				pCopy;
 	Ptr<CImage>					pImage;
 	CWinHCP65Colours*			pcColours;
 	CInt32Rect					cBox;
@@ -1297,9 +1300,293 @@ void TestWinHCP65ReadPixels(void)
 		AssertInt(0, puiPixel[3]);
 	}
 
+	//The opaque canvas copied onto another opaque one, smaller: the text's pixel is in it.
+	sSize.Init(6, 2);
+	pCopy = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	AssertTrue(pCopy->PrepareNativeCanvas(sSize));
+	pCopy->CopyCanvas(pOpaque);
+	pImage = pCopy->ReadPixels();
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		puiPixel = &((uint8*)pImage->GetData())[(1 * 6 + 5) * 3];
+		AssertWinHCP65Colour(ur, ug, ub, puiPixel[0], puiPixel[1], puiPixel[2]);
+		puiPixel = &((uint8*)pImage->GetData())[(1 * 6 + 4) * 3];
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+	}
+
+	//And onto the transparent one: the text's pixel there is the panel's, all covered, as is every other.
+	pTransparent->CopyCanvas(pOpaque);
+	pImage = pTransparent->ReadPixels();
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		puiPixel = &((uint8*)pImage->GetData())[(1 * 4 + 2) * 4];
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+		AssertInt(255, puiPixel[3]);
+		puiPixel = (uint8*)pImage->GetData();
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+		AssertInt(255, puiPixel[3]);
+	}
+
+	pImage = NULL;
+	pCopy = NULL;
+	pOpaque = NULL;
+	pTransparent = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The colour of pixel (x, y) of an image ReadPixels gave and, if
+// iOpacity isn't -1, its opacity.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertWinHCP65Read(Ptr<CImage> pImage, int x, int y, uint8 r, uint8 g, uint8 b, int iOpacity)
+{
+	uint8*	puiPixel;
+	size	uiStride;
+
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNull())
+	{
+		return;
+	}
+	uiStride = pImage->GetPixelByteStride();
+	puiPixel = &((uint8*)pImage->GetData())[((size)y * (size)pImage->GetWidth() + (size)x) * uiStride];
+	AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+	if (iOpacity >= 0)
+	{
+		AssertSize(4, uiStride);
+		AssertInt(iOpacity, puiPixel[3]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A canvas's drawing on the PC (HCP65CleanupPlan1 W21), read back through
+// ReadPixels: a box's outline, its right and bottom edges in it; a hole
+// (DrawHole, where a view shows through) in a transparent canvas, no
+// colour and no opacity; a transparent canvas drawn onto an opaque one,
+// only what it covers, and cut by a clip; and an image drawn in the
+// palette's entries, each pixel its colour's nearest.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65Drawing(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CCanvas>				pOpaque;
+	Ptr<CCanvas>				pTransparent;
+	Ptr<CImage>					pImage;
+	CWinHCP65Colours*			pcColours;
+	CWinHCP65Canvas*			pcNative;
+	CInt32Rect					cBox;
+	SInt32Vec2					sSize;
+	uint8*						puiPixel;
+	uint8						r;
+	uint8						g;
+	uint8						b;
+	uint8						ur;
+	uint8						ug;
+	uint8						ub;
+	uint8						ar;
+	uint8						ag;
+	uint8						ab;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pcColours = pFactory->GetColours();
+	WinHCP65JewelDarkColours(pcColours);
+	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Panel), &r, &g, &b));
+	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Text), &ur, &ug, &ub));
+	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Accent), &ar, &ag, &ab));
+	pWindow = OMallocHeldByRoot<CWindow>("Drawing", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+
+	//The panel, and the accent's outline from (1, 1) to (5, 3).
+	sSize.Init(8, 6);
+	pOpaque = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	AssertTrue(pOpaque->PrepareNativeCanvas(sSize));
+	cBox.Init(0, 0, 7, 5);
+	pOpaque->DrawBox(&cBox, true, Set32BitColour(r, g, b, (uint8)255));
+	cBox.Init(1, 1, 5, 3);
+	pOpaque->DrawBox(&cBox, false, Set32BitColour(ar, ag, ab, (uint8)255));
+	pImage = pOpaque->ReadPixels();
+	AssertWinHCP65Read(pImage, 1, 1, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 5, 3, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 3, 1, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 1, 2, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 3, 2, r, g, b, -1);
+	AssertWinHCP65Read(pImage, 6, 3, r, g, b, -1);
+	AssertWinHCP65Read(pImage, 0, 0, r, g, b, -1);
+
+	//A transparent canvas: the text's colour over all of it, then a hole of two pixels.
+	sSize.Init(3, 3);
+	pTransparent = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	AssertTrue(pTransparent->SetTransparent(true));
+	AssertTrue(pTransparent->PrepareNativeCanvas(sSize));
+	cBox.Init(0, 0, 2, 2);
+	pTransparent->DrawBox(&cBox, true, Set32BitColour(ur, ug, ub, (uint8)255));
+	pcNative = (CWinHCP65Canvas*)pTransparent->GetNativeCanvas();
+	cBox.Init(0, 0, 1, 0);
+	pcNative->DrawHole(&cBox);
+	pImage = pTransparent->ReadPixels();
+	AssertWinHCP65Read(pImage, 0, 0, 0, 0, 0, 0);
+	AssertWinHCP65Read(pImage, 1, 0, 0, 0, 0, 0);
+	AssertWinHCP65Read(pImage, 2, 0, ur, ug, ub, 255);
+	AssertWinHCP65Read(pImage, 1, 1, ur, ug, ub, 255);
+
+	//Drawn onto the opaque one at (4, 2): its hole leaves the panel and the outline under it.
+	pOpaque->DrawCanvas(4, 2, pTransparent);
+	pImage = pOpaque->ReadPixels();
+	AssertWinHCP65Read(pImage, 4, 2, r, g, b, -1);
+	AssertWinHCP65Read(pImage, 5, 2, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 6, 2, ur, ug, ub, -1);
+	AssertWinHCP65Read(pImage, 5, 3, ur, ug, ub, -1);
+	AssertWinHCP65Read(pImage, 6, 4, ur, ug, ub, -1);
+	AssertWinHCP65Read(pImage, 7, 4, r, g, b, -1);
+
+	//Again at (0, 3), cut to the canvas's first column: only (0, 4) and (0, 5).
+	cBox.Init(0, 0, 1, 6);
+	pOpaque->DrawCanvas(0, 3, pTransparent, &cBox);
+	pImage = pOpaque->ReadPixels();
+	AssertWinHCP65Read(pImage, 0, 3, r, g, b, -1);
+	AssertWinHCP65Read(pImage, 0, 4, ur, ug, ub, -1);
+	AssertWinHCP65Read(pImage, 0, 5, ur, ug, ub, -1);
+	AssertWinHCP65Read(pImage, 1, 4, r, g, b, -1);
+
+	//An image of two pixels, the accent's colour and one off the panel's, at (2, 4).
+	pImage = OMalloc<CImage>(2, 1, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	puiPixel = (uint8*)pImage->GetData();
+	puiPixel[0] = ar;
+	puiPixel[1] = ag;
+	puiPixel[2] = ab;
+	puiPixel[3] = (uint8)(r ^ 1);
+	puiPixel[4] = g;
+	puiPixel[5] = b;
+	pOpaque->DrawImage(2, 4, pImage);
+	pImage = pOpaque->ReadPixels();
+	AssertWinHCP65Read(pImage, 2, 4, ar, ag, ab, -1);
+	AssertWinHCP65Read(pImage, 3, 4, r, g, b, -1);
+
 	pImage = NULL;
 	pOpaque = NULL;
 	pTransparent = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the pointer and a view are (HCP65CleanupPlan1 W22): the pointer is
+// kept on the screen; the top window is told where it is in its own
+// space; and a view laid out in a window at (40, 30) of the screen leaves
+// a hole of exactly its size in the window's canvas, for its frame.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65Geometry(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CFlowContainer>			pFlow;
+	Ptr<CWinHCP65View>			pView;
+	Ptr<CImage>					pImage;
+	CInt32Rect					cScreen;
+	CInt32Rect					cArea;
+	SInt32Vec2					sPointer;
+	uint8*						puiPixel;
+	int32						x;
+	int32						y;
+	size						uiHole;
+	size						uiInside;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	WinHCP65JewelDarkColours(pFactory->GetColours());
+
+	//No screen started: the pointer is kept on one WIN_HCP65_SCREEN_WIDTH by WIN_HCP65_SCREEN_HEIGHT.
+	pFactory->SetPointer(-5, 500);
+	pFactory->GetPointer(&sPointer);
+	AssertInt(0, sPointer.x);
+	AssertInt(WIN_HCP65_SCREEN_HEIGHT - 1, sPointer.y);
+	pFactory->SetPointer(400, -3);
+	pFactory->GetPointer(&sPointer);
+	AssertInt(WIN_HCP65_SCREEN_WIDTH - 1, sPointer.x);
+	AssertInt(0, sPointer.y);
+
+	pWindow = OMallocHeldByRoot<CWindow>("Geometry", &pFactory, Ptr<CWindowTick>(), OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	cScreen.Init(40, 30, 140, 110);
+	pWindow->SetScreenRectangle(&cScreen);
+	AssertTrue(pFactory->AddWindow((CWinHCP65Window*)pWindow->GetNativeWindow()));
+
+	//The pointer at (50, 45) of the screen is at (10, 15) of the window.
+	pFactory->SetPointer(50, 45);
+	sPointer = pWindow->GetFocus()->GetPointer();
+	AssertInt(10, sPointer.x);
+	AssertInt(15, sPointer.y);
+
+	pFlow = OMalloc<CFlowContainer>(pWindow);
+	pWindow->SetContainer(pFlow);
+	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 16);
+	pFlow->AddComponent(pView);
+	pWindow->Layout();
+	pWindow->Paint();
+
+	AssertTrue(pView->GetWindowArea(&cArea));
+	AssertInt(24, cArea.GetWidth());
+	AssertInt(16, cArea.GetHeight());
+	AssertTrue((cArea.GetLeft() >= 0) && (cArea.GetRight() <= 100) && (cArea.GetTop() >= 0) && (cArea.GetBottom() <= 80));
+
+	//The hole is entry 0, black; nothing else in the window is.
+	pImage = pWindow->GetCanvas()->ReadPixels();
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		AssertInt(100, pImage->GetWidth());
+		AssertInt(80, pImage->GetHeight());
+		uiHole = 0;
+		uiInside = 0;
+		for (y = 0; y < 80; y++)
+		{
+			for (x = 0; x < 100; x++)
+			{
+				puiPixel = &((uint8*)pImage->GetData())[((size)y * 100 + (size)x) * pImage->GetPixelByteStride()];
+				if ((puiPixel[0] == 0) && (puiPixel[1] == 0) && (puiPixel[2] == 0))
+				{
+					uiHole++;
+					if ((x >= cArea.GetLeft()) && (x < cArea.GetRight()) && (y >= cArea.GetTop()) && (y < cArea.GetBottom()))
+					{
+						uiInside++;
+					}
+				}
+			}
+		}
+		AssertSize(24 * 16, uiHole);
+		AssertSize(24 * 16, uiInside);
+	}
+
+	pImage = NULL;
+	pFactory->RemoveWindow((CWinHCP65Window*)pWindow->GetNativeWindow());
+	pView = NULL;
+	pFlow = NULL;
 	ORoot()->Remove(pWindow);
 	pWindow = NULL;
 	ORoot()->Remove(pFactory);
@@ -1333,6 +1620,8 @@ void TestWinHCP65(void)
 	TestWinHCP65FontManyGlyphs();
 	TestWinHCP65ManyWindows();
 	TestWinHCP65ReadPixels();
+	TestWinHCP65Drawing();
+	TestWinHCP65Geometry();
 
 	TestStatistics();
 }

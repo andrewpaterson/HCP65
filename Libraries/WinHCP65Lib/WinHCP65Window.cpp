@@ -22,11 +22,7 @@ void CWinHCP65Window::Init(CWindow* pcWindow, CNativeWindowFactory* pcWindowFact
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Window::Kill(void)
 {
-	if (mbCreated)
-	{
-		GetFactory()->RemoveWindow(this);
-		mbCreated = false;
-	}
+	DestroyNativeWindow();
 	mcPresenting.Kill();
 	CNativeWindow::Kill();
 }

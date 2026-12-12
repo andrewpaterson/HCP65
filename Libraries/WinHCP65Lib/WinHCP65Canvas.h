@@ -15,6 +15,10 @@ class CWinHCP65WindowFactory;
 class CWinHCP65Colours;
 
 
+bool	WinHCP65ByteChannel(CImage* pcImage, size iChannel, size* puiOffset);
+bool	WinHCP65ColourChannels(CImage* pcImage, size* puiRed, size* puiGreen, size* puiBlue);
+
+
 //Design page: Docs/hcp65/design/windows.md
 //A canvas on the HCP65: an image of a byte a pixel, each an entry of the window palette (CWinHCP65Colours::Index), so
 //that the window's canvas is drawn on the screen as it is, by the boards, with nothing converted
@@ -29,8 +33,10 @@ class CWinHCP65Colours;
 //A box is its entry written once and copied along its first row, then the row copied down, and an opaque canvas drawn
 //on another is copied a row at a time, both by the Graphics or Blitter Board when the kernal gives them the copy
 //(CWinHCP65Screen::Copy).  A cel is drawn from its image's pixels: entries as they are if it is a palette image (0
-//isn't drawn), else each colour's entry and its opacity as coverage.  Maps (text) are drawn by SupportLib as
-//everywhere, into the factory's scratch image in colours, a band at a time, and each band is then drawn as a cel is.
+//isn't drawn), else each colour's entry and its opacity as coverage.  Maps (text) are drawn by SupportLib's cel
+//blitters straight onto the canvas through the text blitter (CWinHCP65TextBlitter), a band of the factory's text
+//viewport at a time; maps it can't draw go into the factory's scratch image in colours, a band at a time, each band
+//then drawn as a cel is (DrawMapsInColours).
 class CWinHCP65Canvas : public CNativeCanvas
 {
 CONSTRUCTABLE(CWinHCP65Canvas);
@@ -39,9 +45,7 @@ protected:
 	CWinHCP65WindowFactory*	mpcFactory;
 	CWinHCP65Colours*		mpcColours;
 	CImage*					mpcImage;		//The canvas holds the image (SetImage); this is just quick to get at.
-	ARGB32					msLastColour;
-	bool					mbLastColour;	//mauiPixel is msLastColour's.
-	uint8					mauiPixel[WIN_HCP65_PIXEL_MOST];	//msLastColour's pixel: its entry, then its coverage.
+	uint8					mauiPixel[WIN_HCP65_PIXEL_MOST];	//The colour's pixel (SetColour): its entry, then its coverage.
 	size					muiStride;		//A pixel's bytes: 1, or 2 with coverage.
 	size					muiIndexAt;		//Where in a pixel its entry is,
 	size					muiCoverageAt;	//and its coverage.
@@ -54,8 +58,6 @@ public:
 
 	bool			CreateNativeCanvas(void) override;
 	void			CopyCanvas(CNativeCanvas* pcSourceCanvas) override;
-	Ptr<CImage>		GetNativeImage(void) const;
-	bool			HasCoverage(void) const;
 	bool			GetScreenImage(uint16* puiImage, bool bTransparent);
 	Ptr<CImage>		ReadPixels(CInt32Rect* pcArea) override;
 
@@ -75,6 +77,7 @@ protected:
 	void			FillRow(int32 x, int32 y, int32 iCount);
 	void			Put(uint8* puiDest, uint8 uiIndex, uint8 uiCoverage);
 	bool			DrawMapsInColours(Ptr<CMaps> pMaps, CInt32Rect* pcArea);
+	bool			BlitMapsInBands(Ptr<CMaps> pMaps, CInt32Rect* pcArea, int32 iBandWidth, int32 iBandHeight, CImageBlitterDestination* pcDestination, CImage* pcScratch);
 	bool			DrawPixels(CImage* pcSource, CInt32Rect* pcSourceRect, int32 iX, int32 iY, int32 iWidth, int32 iHeight, CInt32Rect* pcClip, bool bPremultiplied);
 };
 
