@@ -164,6 +164,21 @@ protected:
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A stage of the start-up begun (DRGViewPlan G4): its DRG_VIEW_STAGE_*
+// put (KernalPutValue) for the test to time, and what it is doing written
+// to the console, which shows until the window takes the screen.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DRGViewStage(uint16 uiStage, const char* szDoing)
+{
+	KernalPutValue(uiStage);
+	printf("%s\n", szDoing);
+	fflush(stdout);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Puts (KernalPutValue) why the coprocessors failed: Raster65Host's
 // RASTER65_HOST_* error in the high byte and the call's result, a
 // KERNAL_DEVICE_* or COPROCESSOR_*, in the low.
@@ -439,7 +454,7 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	uint16					i;
 	int						iResult;
 
-	KernalPutValue(DRG_VIEW_STAGE_READ);
+	DRGViewStage(DRG_VIEW_STAGE_READ, "Reading the scene");
 	pScene = OMalloc<CScene>();
 	ORoot()->Add(pScene);
 	if (!pScene->ReadFile(szScene))
@@ -469,14 +484,14 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	}
 
 	iResult = 0;
-	KernalPutValue(DRG_VIEW_STAGE_MAKE);
+	DRGViewStage(DRG_VIEW_STAGE_MAKE, "Making the mesh's tables");
 	if (!psView->cMesh.Make(pcInstanceMesh, DRG_VIEW_FIELD_OF_VIEW))
 	{
 		iResult = DRG_VIEW_NOT_MADE;
 	}
 	else
 	{
-		KernalPutValue(DRG_VIEW_STAGE_BAKE);
+		DRGViewStage(DRG_VIEW_STAGE_BAKE, "Baking the walk's poses");
 		psView->pasPoses = (SRaster65BakedBone*)malloc(sizeof(SRaster65BakedBone) * DRG_VIEW_POSES * psView->cMesh.NumBones());
 		if (psView->pasPoses == NULL)
 		{
@@ -541,7 +556,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	CComponentInput				cComponentInput;
 	int							iResult;
 
-	KernalPutValue(DRG_VIEW_STAGE_WINDOW);
+	DRGViewStage(DRG_VIEW_STAGE_WINDOW, "Making the window");
 	pFont = WinHCP65ReadFont(DRG_VIEW_FONT);
 	if (pFont.IsNull())
 	{
@@ -709,7 +724,7 @@ int main(void)
 		iResult = DRGViewMake(psView, DRG_VIEW_SCENE);
 		if (iResult == 0)
 		{
-			KernalPutValue(DRG_VIEW_STAGE_COPROCESSORS);
+			DRGViewStage(DRG_VIEW_STAGE_COPROCESSORS, "Loading the coprocessors");
 			if (!psView->cHost.Open(DRG_VIEW_GEOMETRY, DRG_VIEW_PIXELS, psView->cMesh.msTurntable.uiFocal))
 			{
 				DRGViewPutHostError(&psView->cHost);
@@ -717,7 +732,7 @@ int main(void)
 			}
 			else
 			{
-				KernalPutValue(DRG_VIEW_STAGE_LOAD);
+				DRGViewStage(DRG_VIEW_STAGE_LOAD, "Giving them the mesh");
 				if (!psView->cHost.Load(&psView->cMesh))
 				{
 					DRGViewPutHostError(&psView->cHost);

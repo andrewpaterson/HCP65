@@ -8,6 +8,8 @@
 #include "HCP65Lib/HCP65Video.h"
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
+#include "HCP65Lib/HCP65UART.h"
+#include "HCP65Lib/HCP65UARTPrinter.h"
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/TextFile.h"
 #include "AssemblerLib/AsmProfile.h"
@@ -44,6 +46,7 @@
 #define TEST_DRGVIEW_PIXELS_IMAGE	TestKernalOutput("r65pix.cop")
 #define TEST_DRGVIEW_PIXELS_PATH	"\\R65PIX.COP"
 #define TEST_DRGVIEW_SD				5			//The machine's sockets.
+#define TEST_DRGVIEW_UART			6
 #define TEST_DRGVIEW_COPROCESSORS	4
 #define TEST_DRGVIEW_VIDEO			16
 #define TEST_DRGVIEW_GRAPHICS		17
@@ -65,6 +68,7 @@
 #define TEST_DRGVIEW_MENU_LEFT		16			//Where the View menu opens, below its button, in the frame's pixels.
 #define TEST_DRGVIEW_MENU_RIGHT		160
 #define TEST_DRGVIEW_MENU_BOTTOM	80
+#define TEST_DRGVIEW_CONSOLE		TestKernalOutput("DRGViewConsole.txt")	//What the console wrote, through the UART.
 #define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
 #define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
 
@@ -220,6 +224,13 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	CHCP65PS2Board*			pcPS2;
 	CHCP65VideoBoard*		pcVideo;
 	CHCP65CoprocessorBoard*	pcCoprocessors;
+	CHCP65UARTBoard*		pcUART;
+	CHCP65UARTPrinter		cPrinter;
+	FILE*					pfConsole;
+	char					acConsole[512];
+	size_t					uiConsole;
+	const char*				szAt;
+	char					szStartUp[64];
 	CHCP65PS2Keyboard		cKeyboard;
 	CHCP65PS2Mouse			cMouse;
 	CHCP65DebugTarget		cTarget;
@@ -267,7 +278,10 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
-	TestKernalSetStartUp(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_PATH, TEST_DRGVIEW_ARGUMENT, &uiStatus);
+	//The console is sent to the UART too ("console uart"), for its start-up lines (DRGViewPlan G4).
+	snprintf(szStartUp, sizeof(szStartUp), "%s %u\r\nconsole uart\r\n", TEST_DRGVIEW_PATH, (unsigned int)TEST_DRGVIEW_ARGUMENT);
+	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	uiStatus = TEST_KERNAL_STATUS_ADDRESS;
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_DRGVIEW_MACHINE))
@@ -286,6 +300,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	cKeyboard.Attach(pcPS2->GetPort(0));
 	cMouse.Init();
 	cMouse.Attach(pcPS2->GetPort(1));
+	pcUART = (CHCP65UARTBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_UART, HCP65_UART_NAME);
+	pfConsole = fopen(TEST_DRGVIEW_CONSOLE, "w+b");
+	AssertNotNull(pfConsole);
+	cPrinter.Init(pfConsole);
+	cPrinter.Attach(pcUART->GetTTL());
 	TestKernalStart(&cHCP65, psKernal);
 
 	szProfile = getenv("TEST_HCP65_DRGVIEW_PROFILE");
@@ -494,6 +513,35 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			AssertTrue(iChanged > 100);
 		}
 		printf("\n");
+	}
+
+	//The start-up's lines, in order, on the console (DRGViewPlan G4).
+	cPrinter.Flush();
+	cPrinter.Detach();
+	uiConsole = 0;
+	if (pfConsole)
+	{
+		fflush(pfConsole);
+		rewind(pfConsole);
+		uiConsole = fread(acConsole, 1, sizeof(acConsole) - 1, pfConsole);
+	}
+	acConsole[uiConsole] = '\0';
+	szAt = strstr(acConsole, "Reading the scene");
+	AssertNotNull(szAt);
+	szAt = szAt ? strstr(szAt, "Making the mesh's tables") : NULL;
+	AssertNotNull(szAt);
+	szAt = szAt ? strstr(szAt, "Baking the walk's poses") : NULL;
+	AssertNotNull(szAt);
+	szAt = szAt ? strstr(szAt, "Loading the coprocessors") : NULL;
+	AssertNotNull(szAt);
+	szAt = szAt ? strstr(szAt, "Giving them the mesh") : NULL;
+	AssertNotNull(szAt);
+	szAt = szAt ? strstr(szAt, "Making the window") : NULL;
+	AssertNotNull(szAt);
+	cPrinter.Kill();
+	if (pfConsole)
+	{
+		fclose(pfConsole);
 	}
 
 	free(puiMenuFrame);

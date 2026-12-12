@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: D-5 (the user's go, 2026-12-12), then G2
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -582,6 +582,12 @@ TestHCP65KernalDRGView.cpp, Machines/DRGView.xml; the design page raster.md's "O
       Measured (the test's stages, Release x64, to 2M cycles): the window and the first frame 196M to 508M (the font
       46M and the theme 32M of it, the rest the bars made and first painted); a frame 18M to 32M (1.3 s at 25MHz), with
       the menu open 42M to 66M.  Where a frame's extra goes is D-5's to measure.
+  G4  Built 2026-12-12: each start-up stage writes what it is doing to the console as it begins (DRGViewStage, with
+      its DRG_VIEW_STAGE_* value): reading the scene, making the mesh's tables, baking the walk's poses, loading the
+      coprocessors, giving them the mesh, making the window.  The console shows on the screen until the window takes
+      it.  The test's STARTUP.TXT sends the console to the UART too ("console uart"), and a printer on the UART
+      Board's TTL port writes it to Output/DRGViewConsole.txt, which must have the six lines in order.  The stages
+      are about 21, 15, 15, 3, 0.3 and 20 s at 25MHz (the test's).
 
 G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,689M cycles of the program's own.  A Ptr
     made and freed is about 13-15K cycles (the object system's stack pointers, which stay as they are): 6,901 in
