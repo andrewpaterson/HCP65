@@ -333,9 +333,12 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_KERNAL_STATE_OS_STARTED		11
 #define TEST_KERNAL_STATE_NO_LATE			12
 #define TEST_KERNAL_STATE_SATELLITE			15	//MPU1's or MPU2's kernal is up (Kernal/KernalProcessors.h).
-#define TEST_KERNAL_STATE_NO_SELDOM			16	//OS3.SYS isn't there or isn't the kernal's module: uiBootResult is a KERNAL_LOAD_*.
+#define TEST_KERNAL_STATE_NO_SELDOM			16	//OS3.SYS couldn't be loaded: uiBootResult is the KERNAL_LOAD_* that says why.
 #define TEST_KERNAL_LOAD_NOT_FOUND			1	//Kernal/KernalDriverLoader.h's KERNAL_LOAD_*.
 #define TEST_KERNAL_LOAD_BAD_FILE			2
+#define TEST_KERNAL_LOAD_NO_MEMORY			3
+#define TEST_KERNAL_LOAD_MISSING_EXPORT		4
+#define TEST_KERNAL_LOAD_BAD_RELOCATION		5
 #define TEST_KERNAL_OS_NO_BOOT_BLOCK		5	//uiBootResult: a satellite's boot loader found no boot block.
 #define TEST_KERNAL_STATUS_ADDRESS			0x00C000	//Kernal/Kernal.h's KERNAL_STATUS_ADDRESS.
 #define TEST_KERNAL_MPU_HEAP_SIZE			0x10000		//Kernal/KernalMemory.h's.

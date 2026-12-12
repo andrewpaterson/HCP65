@@ -43,7 +43,8 @@ calls), first, as OS.SYS had no room left for the loader and the trampolines wit
 [`KernalSeldomFileCall`] (rename, removing a directory, touch and find) and [`KernalSeldomSystemCall`] (listing a
 directory, deleting a file, making a directory and the memory listing), then BaseLib's FAT write path, compiled C++
 again, through its ways in ([`FAT_WRITE_ENTRY`]: [`CFatFile::Write`], [`CFatFile::Truncate`], [`CFatFile::Flush`],
-[`CFatVolume::CreateFATEntry`] and [`CFatVolume::FreeDirectoryEntry`]), while the FAT assembly keeps the reading
+[`CFatVolume::CreateFATEntry`] and [`CFatVolume::FreeDirectoryEntry`]), and [`KernalCardVolume`] (a card's volume,
+mounted the first time a path reaches it), while the FAT assembly keeps the reading
 (`SeldomCodePlan.txt` D, [Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
 With it go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path uses.  [`KernalLoadSeldom`] puts it at the start of
 the highest free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS

@@ -12,14 +12,14 @@
 #define KERNAL_MAX_MODULES				16						//Different driver files loaded.
 #define KERNAL_DRIVER_MEMORY_END		KERNAL_MPU_HEAP_START	//Drivers go in MPU RAM after the kernal, up to its heap.
 
-//What loading a board's driver came to.
+//What loading a board's driver or the seldom code (KernalLoadSeldom) came to.
 #define KERNAL_LOAD_SUCCESS				0
 #define KERNAL_LOAD_NOT_FOUND			1		//No such file.
-#define KERNAL_LOAD_BAD_FILE			2		//Not a driver module.
-#define KERNAL_LOAD_NO_MEMORY			3		//No room in MPU RAM.
+#define KERNAL_LOAD_BAD_FILE			2		//Not a module, or a driver's without its entry and init table.
+#define KERNAL_LOAD_NO_MEMORY			3		//No room: a driver's in MPU RAM, the seldom code's in main memory.
 #define KERNAL_LOAD_MISSING_EXPORT		4		//It uses a name the kernal doesn't export.
 #define KERNAL_LOAD_BAD_RELOCATION		5		//A field it can't be written in where it was put.
-#define KERNAL_LOAD_NO_DRIVER			6		//Its create function gave no driver, or the driver couldn't drive the board.
+#define KERNAL_LOAD_NO_DRIVER			6		//A driver's create function gave no driver, or the driver couldn't drive the board.
 #define KERNAL_LOAD_TOO_MANY			7		//KERNAL_MAX_MODULES driver files are loaded already.
 
 

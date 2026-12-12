@@ -1121,6 +1121,54 @@ static bool TestKernalMakeMisplacedExe(uint32 uiAt, CArrayUint8* pacDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An OS3.SYS the kernal must refuse, of 16 bytes: iCase 0 its section
+// isn't the module's, 1 it is bigger than main memory, 2 it imports a name
+// the kernal doesn't export, 3 a byte holds its own address.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalMakeBadSeldom(int iCase, CArrayUint8* pacDest)
+{
+	CAsm65Object		cObject;
+	SAsm65Section*		psSection;
+	SAsm65Relocation*	psRelocation;
+	bool				bResult;
+
+	cObject.Init("Module");
+	psSection = cObject.GetSection(cObject.AddSection((iCase == 0) ? "text" : ASM65_MODULE_SECTION, "", ASK65_Text));
+	psSection->bKeep = true;
+	psSection->uiAlignment = 4;
+	psSection->uiSize = (iCase == 1) ? 0xFF0000 : 16;
+	psSection->cBytes.Resize(16);
+	memset(psSection->cBytes.GetData(), 0, 16);
+	if (iCase >= 2)
+	{
+		psRelocation = cObject.AddRelocation();
+		psRelocation->uiSection = 0;
+		psRelocation->uiOffset = 4;
+		psRelocation->uiBytes = (iCase == 2) ? 3 : 1;
+		psRelocation->bSigned = false;
+		psRelocation->bRelative = false;
+		psRelocation->uiForm = ASM65RF_Plain;
+		if (iCase == 2)
+		{
+			psRelocation->iTargetSection = ASM65_TARGET_SYMBOL;
+			psRelocation->uiTargetSymbol = cObject.PutSymbol("_KernalNowhere");
+			psRelocation->iAddend = 0;
+		}
+		else
+		{
+			psRelocation->iTargetSection = 0;
+			psRelocation->iAddend = 4;
+		}
+	}
+	bResult = cObject.WriteBytes(pacDest);
+	cObject.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Builds one of the two images, which must link with nothing stubbed (it
 // is built without the maths tables, so nothing it links may read
 // MathMult or MathInvert), and writes it to Output as szFile.  szMap is
@@ -1427,6 +1475,7 @@ void TestKernalRunTimingCops(CHCP65* pcHCP65, STestKernal* psKernal, uint64 uiCy
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalBoot(STestKernal* psKernal)
 {
+	static const int	aiNoSeldom[6] = { TEST_KERNAL_LOAD_NOT_FOUND, TEST_KERNAL_LOAD_BAD_FILE, TEST_KERNAL_LOAD_BAD_FILE, TEST_KERNAL_LOAD_NO_MEMORY, TEST_KERNAL_LOAD_MISSING_EXPORT, TEST_KERNAL_LOAD_BAD_RELOCATION };
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
 	CHCP65Audio*		pcAudio;
@@ -1768,9 +1817,10 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cFileUtil.Delete(TEST_HCP65_MISPLACED_CARD);
 
-	//The kernal stops without its seldom code (OS3.SYS) and says why: a card without it, then a card whose OS3.SYS
-	//isn't a module.
-	for (i = 0; i < 2; i++)
+	//The kernal stops without its seldom code (OS3.SYS) and says why: a card without it, then cards whose OS3.SYS isn't
+	//an object, isn't a module (TestKernalMakeBadSeldom's cases), has no room in main memory, imports what the kernal
+	//doesn't export, and has a field its value doesn't fit.
+	for (i = 0; i < 6; i++)
 	{
 		AssertTrue(cFileUtil.Copy(TEST_HCP65_BLANK_SD_CARD, TEST_HCP65_NO_SELDOM_CARD));
 		AssertTrue(FatPutDiskFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_OS_PATH, TEST_HCP65_OS_FILE));
@@ -1779,6 +1829,13 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 		{
 			memset(auiFrames, 0xAA, 64);
 			AssertTrue(FatPutFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_SELDOM_PATH, auiFrames, 64));
+		}
+		else if (i >= 2)
+		{
+			acMisplaced.Init();
+			AssertTrue(TestKernalMakeBadSeldom(i - 2, &acMisplaced));
+			AssertTrue(FatPutFileOnImage(TEST_HCP65_NO_SELDOM_CARD, HCP65_SELDOM_PATH, acMisplaced.GetData(), acMisplaced.NumElements()));
+			acMisplaced.Kill();
 		}
 		AssertTrue(pcSDCard->InsertCard(TEST_HCP65_NO_SELDOM_CARD, false, TEST_HCP65_CARD_SOCKET));
 		cHCP65.Reset();
@@ -1793,7 +1850,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 			}
 		}
 		AssertInt(TEST_KERNAL_STATE_NO_SELDOM, sStatus.uiState);
-		AssertInt((i == 0) ? TEST_KERNAL_LOAD_NOT_FOUND : TEST_KERNAL_LOAD_BAD_FILE, sStatus.uiBootResult);
+		AssertInt(aiNoSeldom[i], sStatus.uiBootResult);
 		pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 		cFileUtil.Delete(TEST_HCP65_NO_SELDOM_CARD);
 	}

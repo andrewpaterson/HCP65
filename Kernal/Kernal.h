@@ -47,8 +47,9 @@
 #define KERNAL_STATE_KERNAL_STACK		0x000D		//A kernal stack grew past its room (KernalScheduler.h): uiBootResult is whose.
 #define KERNAL_STATE_FILE_STACK_SLEEP	0x000E		//A call slept on the file stack (KernalOnFileStack): uiBootResult is whose.
 #define KERNAL_STATE_SATELLITE			0x000F		//MPU1's or MPU2's kernal is up (KernalProcessors.h) and waiting for work.
-#define KERNAL_STATE_NO_SELDOM			0x0010		//The kernal: OS3.SYS isn't on the card, isn't the kernal's module or has no room in
-													//main memory (uiBootResult is the KERNAL_LOAD_* that says which).
+#define KERNAL_STATE_NO_SELDOM			0x0010		//The kernal: OS3.SYS isn't on the card, isn't the kernal's module, has no room in main
+													//memory, imports a name the kernal doesn't export or has a field it can't write
+													//(uiBootResult is the KERNAL_LOAD_* that says which).
 
 //uiBootResult in KERNAL_STATE_NO_OS and KERNAL_STATE_NO_LATE.
 #define KERNAL_OS_SUCCESS				0

@@ -70,9 +70,10 @@ first the program calls, [`KernalCallProgram`]), and the linker takes what only 
 ([Seldom code](../65c64/linking.md#seldom-code)).  It is a module, as a driver is: once OS2.SYS is
 loaded, [`KernalLoadSeldom`] puts it at the start of the highest free main memory banks that hold
 it ([`KERNAL_BANK_SELDOM`]), relocates it and gives its trampolines in OS.SYS its place.  It must be
-there: if it is missing, isn't the kernel's module or has no room, the kernel stops with
-[`KERNAL_STATE_NO_SELDOM`] and the reason in `uiBootResult` (1 not found, 2 not a module, 3 no
-room).  Nothing an interrupt handler runs is in it, as main memory may be busy with a board's DMA
+there: if it is missing, isn't the kernel's module, has no room, imports a name the kernel doesn't
+export or has a field it can't write, the kernel stops with [`KERNAL_STATE_NO_SELDOM`] and the
+reason in `uiBootResult` (1 not found, 2 not a module, 3 no room, 4 a missing export, 5 a bad
+relocation).  Nothing an interrupt handler runs is in it, as main memory may be busy with a board's DMA
 (`SeldomForbidden`, which the linker checks).
 
 ## STARTUP.TXT
@@ -166,6 +167,6 @@ needn't know which stage is running.  Its state is one of:
 | 13 | A kernel stack grew past its room |
 | 14 | A kernel call slept on the file stack |
 | 15 | A satellite's kernel (MPU1 or MPU2 on Mainboard Full) is up |
-| 16 | The kernel found no usable `OS3.SYS`: the boot result says why (1 not found, 2 not a module, 3 no room) |
+| 16 | The kernel found no usable `OS3.SYS`: the boot result says why (1 not found, 2 not a module, 3 no room, 4 a missing export, 5 a bad relocation) |
 
 States 3 to 6, 9 and 10 can come from either stage, and 7, 8 and 12 to 16 only from the kernel.
