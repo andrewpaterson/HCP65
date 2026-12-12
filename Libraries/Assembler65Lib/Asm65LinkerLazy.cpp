@@ -615,8 +615,5 @@ void CAsm65Linker::PadLazyImage(uint32 uiSector)
 //////////////////////////////////////////////////////////////////////////
 SAsm65Section* CAsm65Linker::UnitSection(SAsm65LinkUnit* psUnit)
 {
-	size	uiObject;
-
-	uiObject = ObjectOfSection(psUnit->uiSection);
-	return masObjects.Get(uiObject)->pcObject->GetSection(psUnit->uiSection - masObjects.Get(uiObject)->uiFirstSection);
+	return GetSection(psUnit->uiSection);
 }

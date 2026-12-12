@@ -399,6 +399,7 @@ Repetition
   L6  Asm65Module's MakeSeldom repeats Make.
       Built 2026-12-13: Asm65ModuleSection, Asm65ModuleRelocation and WriteModule, which both use.
   L7  A section index to its object to GetSection, written inline: GetSection(uiSection).
+      Built 2026-12-13: CAsm65Linker::GetSection, in seven places (SectionName, SectionKind and UnitSection too).
   L8  The bank's alignment and the next bank, and "bigger than a bank", copied; 0x1000000 and the trampoline's 3 and
       +1 not named.
   L9  CAsm65Image's SaveXML and LoadXML have no callers: deleted, or their three loops over the names factored and

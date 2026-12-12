@@ -266,10 +266,7 @@ void CAsm65Linker::ForbiddenPath(size uiSection, CChars* pszDest)
 //////////////////////////////////////////////////////////////////////////
 const char* CAsm65Linker::SectionName(size uiSection)
 {
-	SAsm65LinkObject*	psObject;
-
-	psObject = masObjects.Get(ObjectOfSection(uiSection));
-	return psObject->pcObject->GetSection(uiSection - psObject->uiFirstSection)->szName.Text();
+	return GetSection(uiSection)->szName.Text();
 }
 
 
@@ -279,10 +276,7 @@ const char* CAsm65Linker::SectionName(size uiSection)
 //////////////////////////////////////////////////////////////////////////
 EAsm65SectionKind CAsm65Linker::SectionKind(size uiSection)
 {
-	SAsm65LinkObject*	psObject;
-
-	psObject = masObjects.Get(ObjectOfSection(uiSection));
-	return psObject->pcObject->GetSection(uiSection - psObject->uiFirstSection)->eKind;
+	return GetSection(uiSection)->eKind;
 }
 
 
@@ -303,7 +297,6 @@ EAsm65SectionKind CAsm65Linker::SectionKind(size uiSection)
 bool CAsm65Linker::SeldomAddressTaken(size uiObject, SAsm65Relocation* psRelocation, size uiTarget, int64 iValue)
 {
 	CAsm65Object*		pcObject;
-	SAsm65LinkObject*	psTargetObject;
 	SAsm65ObjectSymbol*	psSymbol;
 	bool				bGlobal;
 
@@ -316,8 +309,7 @@ bool CAsm65Linker::SeldomAddressTaken(size uiObject, SAsm65Relocation* psRelocat
 	{
 		return false;
 	}
-	psTargetObject = masObjects.Get(ObjectOfSection(uiTarget));
-	if (psTargetObject->pcObject->GetSection(uiTarget - psTargetObject->uiFirstSection)->eKind != ASK65_Text)
+	if (SectionKind(uiTarget) != ASK65_Text)
 	{
 		return false;
 	}

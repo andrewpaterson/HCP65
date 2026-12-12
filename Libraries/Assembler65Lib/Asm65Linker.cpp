@@ -1271,7 +1271,7 @@ void CAsm65Linker::ForbiddenUse(size uiObject, SAsm65Relocation* psRelocation, c
 	}
 	maiForbiddenUsers.Add(muiUsingSection);
 	psObject = masObjects.Get(uiObject);
-	psSection = psObject->pcObject->GetSection(muiUsingSection - psObject->uiFirstSection);
+	psSection = GetSection(muiUsingSection);
 	szDetail.Init(psSection->szName.Text());
 	szDetail.Append(" uses ");
 	szDetail.Append(szName);
@@ -1601,7 +1601,7 @@ void CAsm65Linker::LayoutAt(void)
 			{
 				uiOther = maiPlacement.GetValue(k);
 				psOtherLink = masSections.Get(uiOther);
-				psOther = masObjects.Get(ObjectOfSection(uiOther))->pcObject->GetSection(uiOther - masObjects.Get(ObjectOfSection(uiOther))->uiFirstSection);
+				psOther = GetSection(uiOther);
 				if ((psSection->uiSize != 0) && (psOther->uiSize != 0) &&
 					((uint64)psSection->uiAt < (uint64)psOtherLink->uiAddress + psOther->uiSize) && ((uint64)psOtherLink->uiAddress < (uint64)psSection->uiAt + psSection->uiSize))
 				{
@@ -1627,7 +1627,6 @@ uint64 CAsm65Linker::FlowAddress(uint64 uiAddress, SAsm65Section* psSection)
 	size				uiAt;
 	SAsm65Section*		psAt;
 	SAsm65LinkSection*	psAtLink;
-	SAsm65LinkObject*	psObject;
 	bool				bMoved;
 
 	uiAlignment = psSection->uiAlignment;
@@ -1644,8 +1643,7 @@ uint64 CAsm65Linker::FlowAddress(uint64 uiAddress, SAsm65Section* psSection)
 		for (k = 0; k < muiNumAtPlacements; k++)
 		{
 			uiAt = maiPlacement.GetValue(k);
-			psObject = masObjects.Get(ObjectOfSection(uiAt));
-			psAt = psObject->pcObject->GetSection(uiAt - psObject->uiFirstSection);
+			psAt = GetSection(uiAt);
 			psAtLink = masSections.Get(uiAt);
 			if (psAt->bAt && (psAt->uiSize != 0) && (psSection->uiSize != 0) &&
 				(uiAddress < (uint64)psAtLink->uiAddress + psAt->uiSize) && ((uint64)psAtLink->uiAddress < uiAddress + psSection->uiSize))
@@ -2413,6 +2411,20 @@ size CAsm65Linker::ObjectOfSection(size uiSection)
 		}
 	}
 	return uiLow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The object's section that uiSection (an index into masSections) is.
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65Section* CAsm65Linker::GetSection(size uiSection)
+{
+	SAsm65LinkObject*	psObject;
+
+	psObject = masObjects.Get(ObjectOfSection(uiSection));
+	return psObject->pcObject->GetSection(uiSection - psObject->uiFirstSection);
 }
 
 
