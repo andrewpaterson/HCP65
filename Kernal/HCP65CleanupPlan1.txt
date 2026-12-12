@@ -231,6 +231,10 @@ K12 UserMouse's overflow path.
 
 To check
 K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf, nan and %L tests.
+    Looked at 2026-12-12: 3f219ee and acb5d8c0 are this project's own (DRGViewPlan.txt C1, Libc65's sscanf for
+    WindowLib), so ours to change.  %a and %A go the way %e, %f and %g do (ScanFloat): decimals, inf, infinity and
+    nan, but not C99's hex floats, so "0x1p3" reads as 0 and stops at the x.  Next: TestLibc65 tests of inf, nan
+    and %Lf, and of %a on a decimal; hex floats only if something needs them (strtod doesn't read them either).
 
 Handed on
 K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined five times (KernalInterrupts.h,
