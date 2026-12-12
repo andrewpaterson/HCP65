@@ -100,6 +100,27 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65TextBlitter.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestRaster65.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Mesh.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bones.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Load.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65View.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -151,6 +172,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Machine.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="TestHCP65Coprocessor.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Blitter.h">

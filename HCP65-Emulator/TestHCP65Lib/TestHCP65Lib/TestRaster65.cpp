@@ -1,0 +1,565 @@
+#include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/GlobalDataTypesIO.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/AnimationPlayer.h"
+#include "SupportLib/Image.h"
+#include "SupportLib/ImageChannel.h"
+#include "SupportLib/ImageWriter.h"
+#include "SupportLib/Instance.h"
+#include "SupportLib/Scene.h"
+#include "Raster65Lib/Raster65.h"
+#include "Raster65Lib/Raster65Mesh.h"
+#include "Raster65Lib/Raster65Jobs.h"
+#include "TestLib/Assert.h"
+#include "HCP65CoprocessorBuilder.h"
+#include "HCP65KernalBuilder.h"
+#include "TestHCP65Coprocessor.h"
+#include "TestHCP65Kernal.h"
+
+
+#define TEST_RASTER65_GOOBER		".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
+#define TEST_RASTER65_FIELD_OF_VIEW	0.9f
+#define TEST_RASTER65_WALK			0.375f		//How far through its walk Goober is posed.
+#define TEST_RASTER65_ANGLE			0.35f		//How far the turntable is turned, in radians.
+#define TEST_RASTER65_GEOMETRY		"Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
+#define TEST_RASTER65_PIXELS		"Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
+#define TEST_RASTER65_STEP			1000		//Main processor cycles between looks at the coprocessors.
+#define TEST_RASTER65_STEPS			40000
+
+
+//A frame of direct colour pixels, as the bands make it.
+static uint16	gauiTestRaster65Frame[RASTER65_WIDTH * RASTER65_HEIGHT];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The small Goober read, posed fTime of the way through its walk: its
+// scene is in the root, and its one mesh in ppcInstanceMesh.
+//
+//////////////////////////////////////////////////////////////////////////
+static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInstanceMesh)
+{
+	Ptr<CScene>				pScene;
+	Ptr<CInstance>			pInstance;
+	Ptr<CAnimationPlayer>	pPlayer;
+	bool					bRead;
+
+	*ppcInstanceMesh = NULL;
+	pScene = OMalloc<CScene>();
+	ORoot()->Add(pScene);
+	bRead = pScene->ReadFile(TEST_RASTER65_GOOBER);
+	AssertTrue(bRead);
+	if (!bRead)
+	{
+		return pScene;
+	}
+	AssertSize(1, pScene->mapInstances.NumElements());
+	AssertSize(1, pScene->mapAnimations.NumElements());
+	pInstance = pScene->mapInstances.Get(0);
+	AssertSize(1, pInstance->mapMeshes.NumElements());
+	pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pInstance, true);
+	pPlayer->SetTime((float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk));
+	pPlayer->Apply();
+	pScene->UpdateConnections();
+	*ppcInstanceMesh = &pInstance->mapMeshes.Get(0);
+	return pScene;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The frame drawn by the C stages: the vertex stage, the bin, and each
+// band in turn.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65DrawFrame(void)
+{
+	uint16	uiBand;
+
+	Raster65Geometry();
+	Raster65Bin();
+	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
+	{
+		Raster65ClearBand();
+		Raster65Band(uiBand);
+		memcpy(&gauiTestRaster65Frame[uiBand * RASTER65_BAND_PIXELS], gauiRaster65BandColour, sizeof(gauiRaster65BandColour));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The frame as a picture, its direct colour pixels (DRGViewPlan A1) as
+// 8 bit channels.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestRaster65WriteFrame(const char* szFile)
+{
+	Ptr<CImage>	pImage;
+	uint8*		puiPixel;
+	uint16		uiColour;
+	size		i;
+	int32		iBlue;
+	CChars		szName;
+	bool		bWritten;
+
+	pImage = OMalloc<CImage>((uint32)RASTER65_WIDTH, (uint32)RASTER65_HEIGHT, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	puiPixel = (uint8*)pImage->GetData();
+	for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
+	{
+		uiColour = gauiTestRaster65Frame[i];
+		iBlue = uiColour ? (int32)((uiColour >> 10) & 0x1F) - 4 : 0;
+		puiPixel[i * 3] = (uint8)(((uiColour & 0x1F) * 255 + 15) / 31);
+		puiPixel[i * 3 + 1] = (uint8)((((uiColour >> 5) & 0x1F) * 255 + 15) / 31);
+		puiPixel[i * 3 + 2] = (uint8)((iBlue * 255 + 13) / 27);
+	}
+	szName.Init(szFile);
+	bWritten = WriteImage(pImage, szName.Text());
+	szName.Kill();
+	return bWritten;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The small Goober's tables (DRGView/Scenes/GOOBER.DRG, DRGShrink's): his
+// vertices, triangles, bones and items, the turntable that fits him on
+// the screen, and his texture.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65Mesh(void)
+{
+	Ptr<CScene>		pScene;
+	CInstanceMesh*	pcInstanceMesh;
+	CRaster65Mesh	cMesh;
+
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	pScene = TestRaster65ReadGoober(TEST_RASTER65_WALK, &pcInstanceMesh);
+	AssertNotNull(pcInstanceMesh);
+	if (pcInstanceMesh)
+	{
+		cMesh.Init();
+		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+		AssertString("", cMesh.mszError.Text());
+		printf("Raster65: %d vertices, %d triangles, %d bones, %d items, %d runs, %d clamped; scale %f, distance %d, focal %d\n", (int)cMesh.NumVertices(), (int)cMesh.NumTriangles(), (int)cMesh.NumBones(), (int)cMesh.NumItems(), (int)cMesh.mauiRuns.NumElements() / 2, (int)cMesh.muiClamped, cMesh.msTurntable.fScale, cMesh.msTurntable.iDistance, cMesh.msTurntable.uiFocal);
+		AssertSize(1534, cMesh.NumTriangles());
+		AssertSize(0, cMesh.muiClamped);
+		cMesh.Kill();
+	}
+
+	ORoot()->Remove(pScene);
+	pScene = NULL;
+	ImageChannelDescriptorKill();
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A frame of the small Goober drawn by the C stages on the PC, written
+// as Output/Raster65Goober.png to be looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65Frame(void)
+{
+	Ptr<CScene>			pScene;
+	CInstanceMesh*		pcInstanceMesh;
+	CRaster65Mesh		cMesh;
+	SRaster65BakedBone	asBones[RASTER65_MAX_BONES];
+	SRaster65View		sView;
+	size				i;
+	size				uiCovered;
+	CFileUtil			cFileUtil;
+
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	pScene = TestRaster65ReadGoober(TEST_RASTER65_WALK, &pcInstanceMesh);
+	if (pcInstanceMesh)
+	{
+		cMesh.Init();
+		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+		cMesh.Load();
+		AssertTrue(Raster65BakeBones(pcInstanceMesh, &cMesh, asBones));
+		Raster65MakeView(&sView, &cMesh.msTurntable, TEST_RASTER65_ANGLE);
+		Raster65BoneWords(asBones, (uint16)cMesh.NumBones(), &sView, gauiRaster65Bones, gauiRaster65BoneFlags);
+		Raster65MakeDepthReciprocals(cMesh.msTurntable.uiFocal);
+		Raster65MakePixelTables();
+
+		TestRaster65DrawFrame();
+		printf("Raster65: bands of %d, %d, %d and %d triangles\n", gauiRaster65BandCounts[0], gauiRaster65BandCounts[1], gauiRaster65BandCounts[2], gauiRaster65BandCounts[3]);
+		uiCovered = 0;
+		for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
+		{
+			if (gauiTestRaster65Frame[i] != 0)
+			{
+				uiCovered++;
+			}
+		}
+		printf("Raster65: %d pixels covered\n", (int)uiCovered);
+		AssertTrue(uiCovered > 5000);
+		cFileUtil.TouchDir("Output");
+		AssertTrue(TestRaster65WriteFrame("Output" _FS_ "Raster65Goober.png"));
+		cMesh.Kill();
+	}
+
+	ORoot()->Remove(pScene);
+	pScene = NULL;
+	ImageChannelDescriptorKill();
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A 32 bit value in a coprocessor's memory, and bytes copied in and out.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestRaster65Read32(CHCP65CoprocessorBoard* pcBoard, int iCoprocessor, uint32 uiAddress)
+{
+	uint8*	puiMemory;
+
+	puiMemory = pcBoard->GetMemory(iCoprocessor) + uiAddress;
+	return (uint32)puiMemory[0] | ((uint32)puiMemory[1] << 8) | ((uint32)puiMemory[2] << 16) | ((uint32)puiMemory[3] << 24);
+}
+
+
+static void TestRaster65Write(CHCP65CoprocessorBoard* pcBoard, int iCoprocessor, uint32 uiAddress, const void* pvData, size uiSize)
+{
+	AssertTrue(uiAddress + uiSize <= COPROCESSOR_TABLES_ADDRESS);
+	memcpy(pcBoard->GetMemory(iCoprocessor) + uiAddress, pvData, uiSize);
+}
+
+
+static void TestRaster65Write16(CHCP65CoprocessorBoard* pcBoard, int iCoprocessor, uint32 uiAddress, uint16 uiValue)
+{
+	TestRaster65Write(pcBoard, iCoprocessor, uiAddress, &uiValue, sizeof(uint16));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The coprocessor program szProject built, ending below the maths tables,
+// and its job block's address.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestRaster65Build(CHCP65CoprocessorBuilder* pcBuilder, const char* szProject, uint32* puiJob)
+{
+	bool	bBuilt;
+	int64	iValue;
+
+	pcBuilder->Init();
+	bBuilt = pcBuilder->Build(TEST_HCP65_COMMON, TEST_HCP65_LIBRARIES, szProject, true);
+	AssertString("", pcBuilder->GetErrors());
+	AssertTrue(bBuilt);
+	if (!bBuilt)
+	{
+		return false;
+	}
+	AssertTrue(pcBuilder->GetSymbol("__end", &iValue));
+	printf("Raster65: %s ends at 0x%06X\n", szProject, (unsigned int)iValue);
+	AssertTrue(iValue < COPROCESSOR_TABLES_ADDRESS);
+	AssertTrue(pcBuilder->GetSymbol("_CoprocJob", &iValue));
+	*puiJob = (uint32)iValue;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coprocessor table, found by its symbol, the same as the PC's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckTable(CHCP65CoprocessorBuilder* pcBuilder, CHCP65CoprocessorBoard* pcBoard, int iCoprocessor, const char* szSymbol, const void* pvExpected, size uiSize)
+{
+	int64	iAddress;
+
+	AssertTrue(pcBuilder->GetSymbol(szSymbol, &iAddress));
+	AssertMemory(pvExpected, pcBoard->GetMemory(iCoprocessor) + iAddress, uiSize);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The coprocessors in iMask let go and run until each has finished its
+// job, the cycles each took in auiCycles.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestRaster65Run(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, int iMask, uint64* auiCycles)
+{
+	uint64	auiStart[HCP65_COPROCESSOR_MAX];
+	int		iDone;
+	int		iStep;
+	int		i;
+
+	for (i = 0; i < HCP65_COPROCESSOR_MAX; i++)
+	{
+		auiStart[i] = pcBoard->GetMPU(i)->NumCycles();
+		auiCycles[i] = 0;
+	}
+	TestCoprocessorGo(pcHCP65, iMask);
+	iDone = 0;
+	for (iStep = 0; (iStep < TEST_RASTER65_STEPS) && (iDone != iMask); iStep++)
+	{
+		pcHCP65->Run(TEST_RASTER65_STEP);
+		for (i = 0; i < HCP65_COPROCESSOR_MAX; i++)
+		{
+			if ((iMask & (1 << i)) && !(iDone & (1 << i)) && pcBoard->IsInterruptSet(i))
+			{
+				iDone |= 1 << i;
+				auiCycles[i] = pcBoard->GetMPU(i)->NumCycles() - auiStart[i];
+			}
+		}
+	}
+	AssertInt(iMask, iDone);
+	return TestCoprocessorRunUntilDone(pcHCP65, pcBoard, iMask);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A job's status done.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckDone(CHCP65CoprocessorBoard* pcBoard, int iCoprocessor, uint32 uiJob)
+{
+	AssertInt(COPROCESSOR_JOB_DONE, (uint16)TestRaster65Read32(pcBoard, iCoprocessor, uiJob + offsetof(SCoprocJobHeader, uiStatus)));
+	AssertInt(0, (uint16)TestRaster65Read32(pcBoard, iCoprocessor, uiJob + offsetof(SCoprocJobHeader, uiError)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The small Goober's frame drawn on the Coprocessor Board (DRGViewPlan
+// F2): the geometry program on coprocessor 0, the pixel program on 1, 2
+// and 3, their tables made by them the same as the PC's, the mesh's
+// written by the test.  The geometry, by the assembly and by the C, gives
+// the PC's screen vertices and bands; the bands, copied to the pixel
+// coprocessors and drawn by the assembly and by the C, the PC's pixels,
+// band 3 a second job for coprocessor 1.  The cycles each takes are
+// printed.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65Coprocessor(void)
+{
+	Ptr<CScene>					pScene;
+	CInstanceMesh*				pcInstanceMesh;
+	CRaster65Mesh				cMesh;
+	SRaster65BakedBone			asBones[RASTER65_MAX_BONES];
+	SRaster65View				sView;
+	CHCP65CoprocessorBuilder	cGeometry;
+	CHCP65CoprocessorBuilder	cPixels;
+	CHCP65						cHCP65;
+	CHCP65MemoryBoard			cMemory;
+	CHCP65CoprocessorBoard		cBoard;
+	uint32						uiGeometryJob;
+	uint32						uiPixelJob;
+	uint8*						puiTables;
+	uint8*						puiFlat;
+	uint64						auiCycles[HCP65_COPROCESSOR_MAX];
+	int							i;
+	int							iPass;
+	uint16						uiBand;
+	int							iCoprocessor;
+	uint32						uiAddress;
+	uint32						uiScreen;
+	uint32						uiBandTriangles;
+	uint32						uiBandCounts;
+	SRaster65Vertex*			psScreen;
+	uint16*						puiBandTriangles;
+	uint16						auiBandCounts[RASTER65_BANDS];
+
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	pScene = TestRaster65ReadGoober(TEST_RASTER65_WALK, &pcInstanceMesh);
+	if (!pcInstanceMesh)
+	{
+		ORoot()->Remove(pScene);
+		pScene = NULL;
+		ImageChannelDescriptorKill();
+		ObjectsFlush();
+		ObjectsKill();
+		DataIOKill();
+		return;
+	}
+
+	//The PC's frame, its screen vertices and bands kept.
+	cMesh.Init();
+	AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+	cMesh.Load();
+	AssertTrue(Raster65BakeBones(pcInstanceMesh, &cMesh, asBones));
+	Raster65MakeView(&sView, &cMesh.msTurntable, TEST_RASTER65_ANGLE);
+	Raster65BoneWords(asBones, (uint16)cMesh.NumBones(), &sView, gauiRaster65Bones, gauiRaster65BoneFlags);
+	Raster65MakeDepthReciprocals(cMesh.msTurntable.uiFocal);
+	Raster65MakePixelTables();
+	TestRaster65DrawFrame();
+	psScreen = (SRaster65Vertex*)malloc(sizeof(gasRaster65Screen));
+	memcpy(psScreen, gasRaster65Screen, sizeof(gasRaster65Screen));
+	puiBandTriangles = (uint16*)malloc(sizeof(gauiRaster65BandTriangles));
+	memcpy(puiBandTriangles, gauiRaster65BandTriangles, sizeof(gauiRaster65BandTriangles));
+	memcpy(auiBandCounts, gauiRaster65BandCounts, sizeof(auiBandCounts));
+
+	//The programs, each coprocessor's with the maths tables where the driver copies them.
+	if (TestRaster65Build(&cGeometry, TEST_RASTER65_GEOMETRY, &uiGeometryJob) && TestRaster65Build(&cPixels, TEST_RASTER65_PIXELS, &uiPixelJob))
+	{
+		puiTables = (uint8*)malloc(HCP65_MATH_MULT_SIZE + HCP65_MATH_INVERT_SIZE);
+		AssertTrue(TestKernalReadTables(puiTables));
+		TestCoprocessorMachine(&cHCP65, &cMemory, &cBoard, 4);
+		for (i = 0; i < 4; i++)
+		{
+			puiFlat = (i == 0) ? cGeometry.GetFlat() : cPixels.GetFlat();
+			memcpy(cBoard.GetMemory(i), puiFlat, (i == 0) ? cGeometry.GetFlatSize() : cPixels.GetFlatSize());
+			memcpy(cBoard.GetMemory(i) + COPROCESSOR_TABLES_ADDRESS, puiTables, HCP65_MATH_MULT_SIZE);
+			memcpy(cBoard.GetMemory(i) + COPROCESSOR_TABLES_ADDRESS + HCP65_MATH_MULT_SIZE, &puiTables[HCP65_MATH_INVERT_OFFSET], HCP65_MATH_INVERT_SIZE - HCP65_MATH_INVERT_OFFSET);
+		}
+		free(puiTables);
+
+		//Started, each touches once it waits for a job.
+		cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, HCP65_COPROCESSOR_FLAG_ENABLE | HCP65_COPROCESSOR_FLAG_INTERRUPT | 0x0F);
+		AssertTrue(TestRaster65Run(&cHCP65, &cBoard, 0x0F, auiCycles));
+
+		//Their tables.
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, uiFocal), cMesh.msTurntable.uiFocal);
+		TestCoprocessorStartJob(&cHCP65, 0, uiGeometryJob, RASTER65_GEOMETRY_TABLES);
+		for (i = 1; i < 4; i++)
+		{
+			TestCoprocessorStartJob(&cHCP65, i, uiPixelJob, RASTER65_PIXELS_TABLES);
+		}
+		AssertTrue(TestRaster65Run(&cHCP65, &cBoard, 0x0F, auiCycles));
+		printf("Raster65: depth reciprocals in %llu cycles, the pixel tables in %llu\n", (unsigned long long)auiCycles[0], (unsigned long long)auiCycles[1]);
+		TestRaster65CheckDone(&cBoard, 0, uiGeometryJob);
+		TestRaster65CheckTable(&cGeometry, &cBoard, 0, "_gauiRaster65DepthReciprocals", gauiRaster65DepthReciprocals, sizeof(gauiRaster65DepthReciprocals));
+		for (i = 1; i < 4; i++)
+		{
+			TestRaster65CheckDone(&cBoard, i, uiPixelJob);
+			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65Reciprocals", gauiRaster65Reciprocals, sizeof(gauiRaster65Reciprocals));
+			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65StepReciprocals", gauiRaster65StepReciprocals, sizeof(gauiRaster65StepReciprocals));
+			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65LightRed", gauiRaster65LightRed, sizeof(gauiRaster65LightRed));
+			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65LightGreen", gauiRaster65LightGreen, sizeof(gauiRaster65LightGreen));
+			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65LightBlue", gauiRaster65LightBlue, sizeof(gauiRaster65LightBlue));
+		}
+
+		//The mesh: the geometry's tables, the counts and the frame's bones; the pixels' texture and triangles.
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBones)), gauiRaster65Bones, sizeof(gauiRaster65Bones));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBoneFlags)), gauiRaster65BoneFlags, sizeof(gauiRaster65BoneFlags));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pRuns)), gauiRaster65Runs, sizeof(gauiRaster65Runs));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pItems)), gauiRaster65Items, sizeof(gauiRaster65Items));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pVertexA)), gauiRaster65VertexA, sizeof(gauiRaster65VertexA));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pVertexB)), gauiRaster65VertexB, sizeof(gauiRaster65VertexB));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pExtras)), gauiRaster65Extras, sizeof(gauiRaster65Extras));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pU)), gauiRaster65U, sizeof(gauiRaster65U));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pV)), gauiRaster65V, sizeof(gauiRaster65V));
+		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pTriangles)), gauiRaster65Triangles, sizeof(gauiRaster65Triangles));
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, uiNumRuns), (uint16)guiRaster65NumRuns);
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, uiNumVertices), (uint16)guiRaster65NumVertices);
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, uiNumTriangles), (uint16)guiRaster65NumTriangles);
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, uiAmbient), (uint16)guiRaster65Ambient);
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, iCentreX), (uint16)giRaster65CentreX);
+		TestRaster65Write16(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, iCentreY), (uint16)giRaster65CentreY);
+		for (i = 1; i < 4; i++)
+		{
+			TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pTextureRed)), gauiRaster65TextureRed, sizeof(gauiRaster65TextureRed));
+			TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pTextureGreen)), gauiRaster65TextureGreen, sizeof(gauiRaster65TextureGreen));
+			TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pTextureBlue)), gauiRaster65TextureBlue, sizeof(gauiRaster65TextureBlue));
+			TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pTriangles)), gauiRaster65Triangles, sizeof(gauiRaster65Triangles));
+		}
+
+		//The frame by the C, then by the assembly.
+		for (iPass = 0; iPass < 2; iPass++)
+		{
+			memset(cBoard.GetMemory(0) + TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pScreen)), 0, sizeof(gasRaster65Screen));
+			TestCoprocessorStartJob(&cHCP65, 0, uiGeometryJob, (iPass == 0) ? RASTER65_GEOMETRY_FRAME_C : RASTER65_GEOMETRY_FRAME);
+			AssertTrue(TestRaster65Run(&cHCP65, &cBoard, 0x01, auiCycles));
+			TestRaster65CheckDone(&cBoard, 0, uiGeometryJob);
+			printf("Raster65: the geometry by the %s in %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[0]);
+			uiScreen = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pScreen));
+			uiBandTriangles = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBandTriangles));
+			uiBandCounts = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBandCounts));
+			AssertMemory(psScreen, cBoard.GetMemory(0) + uiScreen, guiRaster65NumVertices * sizeof(SRaster65Vertex));
+			AssertMemory(auiBandCounts, cBoard.GetMemory(0) + uiBandCounts, sizeof(auiBandCounts));
+			for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
+			{
+				uiAddress = uiBandTriangles + uiBand * RASTER65_MAX_TRIANGLES * sizeof(uint16);
+				AssertMemory(&puiBandTriangles[uiBand * RASTER65_MAX_TRIANGLES], cBoard.GetMemory(0) + uiAddress, auiBandCounts[uiBand] * sizeof(uint16));
+			}
+
+			//The screen and the bands, the geometry's, given to the pixel coprocessors.
+			for (i = 1; i < 4; i++)
+			{
+				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pScreen)), cBoard.GetMemory(0) + uiScreen, sizeof(gasRaster65Screen));
+				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandTriangles)), cBoard.GetMemory(0) + uiBandTriangles, sizeof(gauiRaster65BandTriangles));
+				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandCounts)), cBoard.GetMemory(0) + uiBandCounts, sizeof(gauiRaster65BandCounts));
+			}
+
+			//Bands 0 to 2 on coprocessors 1 to 3 side by side, then band 3 on 1.
+			for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
+			{
+				iCoprocessor = (uiBand < 3) ? uiBand + 1 : 1;
+				TestRaster65Write16(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, uiBand), uiBand);
+				TestCoprocessorStartJob(&cHCP65, iCoprocessor, uiPixelJob, (iPass == 0) ? RASTER65_PIXELS_BAND_C : RASTER65_PIXELS_BAND);
+				if ((uiBand == 2) || (uiBand == 3))
+				{
+					AssertTrue(TestRaster65Run(&cHCP65, &cBoard, (uiBand == 2) ? 0x0E : 0x02, auiCycles));
+					if (uiBand == 2)
+					{
+						printf("Raster65: bands 0 to 2 by the %s in %llu, %llu and %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[1], (unsigned long long)auiCycles[2], (unsigned long long)auiCycles[3]);
+					}
+					else
+					{
+						printf("Raster65: band 3 by the %s in %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[1]);
+					}
+					for (i = (uiBand == 2) ? 0 : 3; i <= (int)uiBand; i++)
+					{
+						iCoprocessor = (i < 3) ? i + 1 : 1;
+						TestRaster65CheckDone(&cBoard, iCoprocessor, uiPixelJob);
+						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandColour));
+						AssertMemory(&gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS], cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS * sizeof(uint16));
+					}
+				}
+			}
+		}
+
+		cHCP65.Kill();
+		cBoard.Kill();
+		cMemory.Kill();
+	}
+	cPixels.Kill();
+	cGeometry.Kill();
+
+	free(puiBandTriangles);
+	free(psScreen);
+	cMesh.Kill();
+	ORoot()->Remove(pScene);
+	pScene = NULL;
+	ImageChannelDescriptorKill();
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65(void)
+{
+	BeginTests();
+
+	TestRaster65Mesh();
+	TestRaster65Frame();
+	TestRaster65Coprocessor();
+
+	TestStatistics();
+}

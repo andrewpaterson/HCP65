@@ -1,0 +1,368 @@
+#include <string.h>
+#include "Raster65.h"
+
+
+//The band's tables, the pixel coprocessor's (Raster65.h).
+uint16	gauiRaster65BandColour[RASTER65_BAND_PIXELS];
+uint16	gauiRaster65Depth[RASTER65_BAND_PIXELS];
+uint8	gauiRaster65TextureRed[RASTER65_TEXELS];
+uint8	gauiRaster65TextureGreen[RASTER65_TEXELS];
+uint8	gauiRaster65TextureBlue[RASTER65_TEXELS];
+uint16	gauiRaster65Reciprocals[RASTER65_RECIPROCALS];
+uint16	gauiRaster65StepReciprocals[RASTER65_RECIPROCALS];
+uint16	gauiRaster65LightRed[RASTER65_LIGHT_ENTRIES];
+uint16	gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
+uint16	gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
+int16	giRaster65BandRowTop;
+uint16	guiRaster65BandCount;
+uint16	guiRaster65BandListOffset;
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A value part of the way from one to another: uiFraction of 65536.
+//
+//////////////////////////////////////////////////////////////////////////
+static int16 Raster65Part(int16 iFrom, int16 iTo, uint16 uiFraction)
+{
+	return (int16)(iFrom + (int16)(((int32)(int16)(iTo - iFrom) * (int32)uiFraction) >> 16));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Raster65Part with the top 8 bits of the fraction.
+//
+//////////////////////////////////////////////////////////////////////////
+static int16 Raster65Part8(int16 iFrom, int16 iTo, uint16 uiFraction)
+{
+	return (int16)(iFrom + (int16)(((int32)(int16)(iTo - iFrom) * (int32)(uiFraction >> 8)) >> 8));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far along an edge a row's centre is: 0 to 65535 of 65536.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 Raster65Along(int16 iCentre, int16 iStart, uint16 uiReciprocal)
+{
+	uint32	uiAlong;
+
+	uiAlong = (uint32)(uint16)(iCentre - iStart) * uiReciprocal;
+	if (uiAlong > 65535)
+	{
+		uiAlong = 65535;
+	}
+	return (uint16)uiAlong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A span's pixels: each nearer than the band's depth there takes the
+// texel at its UV, lit at its level.
+//
+//////////////////////////////////////////////////////////////////////////
+static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 iZ, int32 iZAcross, uint16 uiU, uint16 uiV, uint16 uiS, int16 iUAcross, int16 iVAcross, int16 iSAcross)
+{
+	uint16	uiDepth;
+	uint16	uiTexel;
+	uint16	uiLevel;
+
+	for (; iCount > 0; iCount--)
+	{
+		uiDepth = (uint16)(iZ >> 16);
+		if (uiDepth < gauiRaster65Depth[uiPixel])
+		{
+			gauiRaster65Depth[uiPixel] = uiDepth;
+			uiTexel = (uint16)((uiV & 0xFF00) | (uiU >> 8));
+			uiLevel = (uint16)((uiS >> 6) & 0x03E0);
+			gauiRaster65BandColour[uiPixel] = (uint16)(gauiRaster65LightRed[uiLevel + gauiRaster65TextureRed[uiTexel]] |
+													   gauiRaster65LightGreen[uiLevel + gauiRaster65TextureGreen[uiTexel]] |
+													   gauiRaster65LightBlue[uiLevel + gauiRaster65TextureBlue[uiTexel]]);
+		}
+		uiPixel = (uint16)(uiPixel + iDirection);
+		iZ += iZAcross;
+		uiU = (uint16)(uiU + iUAcross);
+		uiV = (uint16)(uiV + iVAcross);
+		uiS = (uint16)(uiS + iSAcross);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The band's depths as far as can be, and its colours black.
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65ClearBand(void)
+{
+	memset(gauiRaster65Depth, 0xFF, sizeof(gauiRaster65Depth));
+	memset(gauiRaster65BandColour, 0, sizeof(gauiRaster65BandColour));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A band's triangles, set up and filled, as Raster65Band.asm does it.
+// The long edge (top to bottom) carries x, depth, UV and light down the
+// rows, and a span is drawn from it towards the other edge, so the steps
+// across are the same whichever side it is.  A step is one multiply by a
+// reciprocal of 16 over the distance; the long edge's values level with
+// the middle corner are found with an 8 bit fraction; a triangle whose
+// first row is within a row of its top corner starts with that corner's
+// depth, UV and light.  The band is cleared already.
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65Band(uint16 uiBand)
+{
+	uint16*				puiList;
+	uint16*				puiTriangle;
+	SRaster65Vertex*	psTop;
+	SRaster65Vertex*	psMiddle;
+	SRaster65Vertex*	psBottom;
+	SRaster65Vertex*	psSwap;
+	SRaster65Vertex*	psFrom;
+	SRaster65Vertex*	psTo;
+	uint16				uiTriangle;
+	uint16				uiNumTriangles;
+	int16				iRowTop;
+	int16				iRowEnd;
+	int16				iFirst;
+	int16				iLast;
+	int16				iRow;
+	int16				iHalfLast;
+	int16				iCentre;
+	int16				iDY;
+	int16				iWidth;
+	int16				iDirection;
+	uint16				uiReciprocal;
+	uint16				uiAlong;
+	uint16				uiAcross;
+	uint16				uiStep;
+	int32				iLongX;
+	int32				iLongXStep;
+	int32				iShortX;
+	int32				iShortXStep;
+	int32				iZ;
+	int32				iZStep;
+	int32				iZAcross;
+	uint16				uiU;
+	uint16				uiV;
+	uint16				uiS;
+	int16				iUStep;
+	int16				iVStep;
+	int16				iSStep;
+	int16				iUAcross;
+	int16				iVAcross;
+	int16				iSAcross;
+	int16				iColumn;
+	int16				iEnd;
+	int16				iCount;
+	uint16				uiRowPixel;
+	uint16				uiHalf;
+
+	iRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
+	iRowEnd = (int16)(iRowTop + RASTER65_BAND_ROWS - 1);
+	puiList = &gauiRaster65BandTriangles[uiBand * RASTER65_MAX_TRIANGLES];
+	uiNumTriangles = gauiRaster65BandCounts[uiBand];
+	for (uiTriangle = 0; uiTriangle < uiNumTriangles; uiTriangle++)
+	{
+		puiTriangle = &gauiRaster65Triangles[puiList[uiTriangle] * 3];
+		psTop = &gasRaster65Screen[puiTriangle[0]];
+		psMiddle = &gasRaster65Screen[puiTriangle[1]];
+		psBottom = &gasRaster65Screen[puiTriangle[2]];
+		if (psMiddle->y < psTop->y) { psSwap = psTop; psTop = psMiddle; psMiddle = psSwap; }
+		if (psBottom->y < psTop->y) { psSwap = psTop; psTop = psBottom; psBottom = psSwap; }
+		if (psBottom->y < psMiddle->y) { psSwap = psMiddle; psMiddle = psBottom; psBottom = psSwap; }
+
+		iFirst = (int16)((psTop->y + 7) >> 4);
+		iLast = (int16)(((psBottom->y + 7) >> 4) - 1);
+		if (iFirst < iRowTop) iFirst = iRowTop;
+		if (iLast > iRowEnd) iLast = iRowEnd;
+		if (iLast < iFirst)
+		{
+			continue;
+		}
+
+		//Across: from the long edge, level with the middle corner, to the middle corner.
+		iDY = (int16)(psBottom->y - psTop->y);
+		uiReciprocal = gauiRaster65Reciprocals[iDY];
+		uiAlong = Raster65Along(psMiddle->y, psTop->y, uiReciprocal);
+		iWidth = (int16)(psMiddle->x - Raster65Part(psTop->x, psBottom->x, uiAlong));
+		iDirection = 1;
+		if (iWidth < 0)
+		{
+			iWidth = (int16)-iWidth;
+			iDirection = -1;
+		}
+		if (iWidth >= 16)
+		{
+			uiAcross = gauiRaster65StepReciprocals[iWidth];
+			iZAcross = (int32)(int16)(psMiddle->z - (uint16)Raster65Part8((int16)psTop->z, (int16)psBottom->z, uiAlong)) * (int32)uiAcross;
+			iUAcross = (int16)(((int32)(int16)(psMiddle->u - (uint16)Raster65Part8((int16)psTop->u, (int16)psBottom->u, uiAlong)) * (int32)uiAcross) >> 16);
+			iVAcross = (int16)(((int32)(int16)(psMiddle->v - (uint16)Raster65Part8((int16)psTop->v, (int16)psBottom->v, uiAlong)) * (int32)uiAcross) >> 16);
+			iSAcross = (int16)(((int32)(int16)(psMiddle->s - (uint16)Raster65Part8((int16)psTop->s, (int16)psBottom->s, uiAlong)) * (int32)uiAcross) >> 16);
+		}
+		else
+		{
+			iZAcross = 0;
+			iUAcross = 0;
+			iVAcross = 0;
+			iSAcross = 0;
+		}
+
+		//Down the long edge, from the first row's centre.
+		iCentre = (int16)((iFirst << 4) + 8);
+		uiAlong = Raster65Along(iCentre, psTop->y, uiReciprocal);
+		iLongX = (int32)Raster65Part(psTop->x, psBottom->x, uiAlong) << 16;
+		if ((uint16)(iCentre - psTop->y) <= 16)
+		{
+			iZ = (int32)psTop->z << 16;
+			uiU = psTop->u;
+			uiV = psTop->v;
+			uiS = psTop->s;
+		}
+		else
+		{
+			iZ = (int32)(uint16)Raster65Part((int16)psTop->z, (int16)psBottom->z, uiAlong) << 16;
+			uiU = (uint16)Raster65Part((int16)psTop->u, (int16)psBottom->u, uiAlong);
+			uiV = (uint16)Raster65Part((int16)psTop->v, (int16)psBottom->v, uiAlong);
+			uiS = (uint16)Raster65Part((int16)psTop->s, (int16)psBottom->s, uiAlong);
+		}
+		if (iDY >= 16)
+		{
+			uiStep = gauiRaster65StepReciprocals[iDY];
+			iLongXStep = (int32)(int16)(psBottom->x - psTop->x) * (int32)uiStep;
+			iZStep = (int32)(int16)(psBottom->z - psTop->z) * (int32)uiStep;
+			iUStep = (int16)(((int32)(int16)(psBottom->u - psTop->u) * (int32)uiStep) >> 16);
+			iVStep = (int16)(((int32)(int16)(psBottom->v - psTop->v) * (int32)uiStep) >> 16);
+			iSStep = (int16)(((int32)(int16)(psBottom->s - psTop->s) * (int32)uiStep) >> 16);
+		}
+		else
+		{
+			iLongXStep = 0;
+			iZStep = 0;
+			iUStep = 0;
+			iVStep = 0;
+			iSStep = 0;
+		}
+
+		iRow = iFirst;
+		uiRowPixel = (uint16)((iFirst - iRowTop) * RASTER65_WIDTH);
+		for (uiHalf = 0; uiHalf < 2; uiHalf++)
+		{
+			//The other edge: top to middle, then middle to bottom.
+			if (uiHalf == 0)
+			{
+				psFrom = psTop;
+				psTo = psMiddle;
+			}
+			else
+			{
+				psFrom = psMiddle;
+				psTo = psBottom;
+			}
+			iHalfLast = (int16)(((psTo->y + 7) >> 4) - 1);
+			if (iHalfLast > iLast) iHalfLast = iLast;
+			if (iHalfLast < iRow)
+			{
+				continue;
+			}
+			iDY = (int16)(psTo->y - psFrom->y);
+			uiReciprocal = gauiRaster65Reciprocals[iDY];
+			iCentre = (int16)((iRow << 4) + 8);
+			iShortX = (int32)Raster65Part(psFrom->x, psTo->x, Raster65Along(iCentre, psFrom->y, uiReciprocal)) << 16;
+			iShortXStep = (iDY >= 16) ? ((int32)(int16)(psTo->x - psFrom->x) * (int32)gauiRaster65StepReciprocals[iDY]) : 0;
+
+			for (; iRow <= iHalfLast; iRow++)
+			{
+				if (iDirection > 0)
+				{
+					iColumn = (int16)(((int16)(iLongX >> 16) + 7) >> 4);
+					iEnd = (int16)((((int16)(iShortX >> 16) + 7) >> 4) - 1);
+					iCount = (int16)(iEnd - iColumn + 1);
+				}
+				else
+				{
+					iColumn = (int16)((((int16)(iLongX >> 16) + 7) >> 4) - 1);
+					iEnd = (int16)(((int16)(iShortX >> 16) + 7) >> 4);
+					iCount = (int16)(iColumn - iEnd + 1);
+				}
+				if (iCount > 0)
+				{
+					Raster65Span((uint16)(uiRowPixel + iColumn), iCount, iDirection, iZ, iZAcross, uiU, uiV, uiS, iUAcross, iVAcross, iSAcross);
+				}
+				uiRowPixel += RASTER65_WIDTH;
+				iLongX += iLongXStep;
+				iShortX += iShortXStep;
+				iZ += iZStep;
+				uiU = (uint16)(uiU + iUStep);
+				uiV = (uint16)(uiV + iVStep);
+				uiS = (uint16)(uiS + iSStep);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The band by Raster65Band.asm: what it draws given where its triangles'
+// list is, how many there are and its first row.  The band is cleared
+// already.
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65BandByAssembly(uint16 uiBand)
+{
+	giRaster65BandRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
+	guiRaster65BandCount = gauiRaster65BandCounts[uiBand];
+	guiRaster65BandListOffset = (uint16)(uiBand * RASTER65_MAX_TRIANGLES * 2);
+	if (guiRaster65BandCount != 0)
+	{
+		Raster65BandAssembly();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The band's reciprocals: of a height in subpixels, 65536 over it, and of
+// a step, 16 times that; and the light tables, a level (0 to 31) by a
+// texel's 5 bit channel giving the channel lit, in its place in a direct
+// colour pixel: red in bits 0 to 4, green 5 to 9, blue (28 levels) plus 4
+// in 10 to 14 (DRGViewPlan A1).
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65MakePixelTables(void)
+{
+	uint32	uiReciprocal;
+	uint16	uiLevel;
+	uint16	uiChannel;
+	uint16	uiLit;
+	uint16	uiBlue;
+	uint16	i;
+
+	gauiRaster65Reciprocals[0] = 0;
+	gauiRaster65StepReciprocals[0] = 0;
+	for (i = 1; i < RASTER65_RECIPROCALS; i++)
+	{
+		uiReciprocal = 65536UL / i;
+		gauiRaster65Reciprocals[i] = (uint16)((uiReciprocal > 65535) ? 65535 : uiReciprocal);
+		uiReciprocal = (65536UL * 16) / i;
+		gauiRaster65StepReciprocals[i] = (uint16)((uiReciprocal > 65535) ? 65535 : uiReciprocal);
+	}
+
+	for (uiLevel = 0; uiLevel < RASTER65_LIGHT_LEVELS; uiLevel++)
+	{
+		for (uiChannel = 0; uiChannel < 32; uiChannel++)
+		{
+			uiLit = (uint16)((uiChannel * uiLevel * 2 + 31) / 62);
+			uiBlue = (uint16)((uiChannel * uiLevel * 27 * 2 + 961) / (961 * 2));
+			gauiRaster65LightRed[uiLevel * 32 + uiChannel] = uiLit;
+			gauiRaster65LightGreen[uiLevel * 32 + uiChannel] = (uint16)(uiLit << 5);
+			gauiRaster65LightBlue[uiLevel * 32 + uiChannel] = (uint16)((uiBlue + 4) << 10);
+		}
+	}
+}

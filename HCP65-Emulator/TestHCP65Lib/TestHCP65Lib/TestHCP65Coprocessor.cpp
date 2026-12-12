@@ -13,15 +13,12 @@
 #include "UserLib/HCP65CoprocessorBoard.h"
 #include "Programs/CoprocTest/CoprocTest.h"
 #include "HCP65CoprocessorBuilder.h"
+#include "TestHCP65Coprocessor.h"
 #include "TestHCP65Kernal.h"
 #undef TEST_HCP65_CLOCK_RATE		//These tests run at the machine tests' clock (TestHCP65Machine.h's), not the kernal's.
 #include "TestHCP65Machine.h"
 
 
-#define TEST_COPROCESSOR_SLOT		3				//Socket X: the channel's register 1, D3-D2.
-#define TEST_COPROCESSOR_DEVICE		0x118000		//Slot 3 in kernel mode.
-#define TEST_COPROCESSOR_REGISTERS	(TEST_COPROCESSOR_DEVICE + HCP65_COPROCESSOR_REGISTERS)
-#define TEST_COPROCESSOR_WINDOW		0x400000		//Window 1.
 #define TEST_COPROCESSOR_PROGRAM	"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_COPROCESSOR_STDIO		"Programs" _FS_ "CoprocStdio" _FS_ "CoprocStdio.vcxproj"
 #define TEST_COPROCESSOR_MATHS		"Programs" _FS_ "CoprocMaths" _FS_ "CoprocMaths.vcxproj"
@@ -36,7 +33,7 @@
 // if NULL), and the board is out of reset.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65CoprocessorBoard* pcBoard, int iFitted, const uint8* puiCPU = NULL, size uiCPULength = 0)
+void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65CoprocessorBoard* pcBoard, int iFitted, const uint8* puiCPU, size uiCPULength)
 {
 	static const uint8	auiLoop[] = { 0x80, 0xFE };		//BRA *
 
@@ -552,7 +549,7 @@ static void TestCoprocessorWrite(CHCP65* pcHCP65, int iCoprocessor, uint32 uiAdd
 // stopped.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCoprocessorGo(CHCP65* pcHCP65, int iMask)
+void TestCoprocessorGo(CHCP65* pcHCP65, int iMask)
 {
 	pcHCP65->Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, (uint8)(0xFF & ~iMask));
 	pcHCP65->Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, (uint8)(0xFF & ~iMask & ~(iMask << 4)));
@@ -573,7 +570,7 @@ static void TestCoprocessorHalt(CHCP65* pcHCP65, int iMask)
 // cleared.  False if they didn't in TEST_COPROCESSOR_RUNS.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestCoprocessorRunUntilDone(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, int iMask)
+bool TestCoprocessorRunUntilDone(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, int iMask)
 {
 	int		iRun;
 	int		i;
@@ -614,7 +611,7 @@ static bool TestCoprocessorRunUntilDone(CHCP65* pcHCP65, CHCP65CoprocessorBoard*
 // busy.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCoprocessorStartJob(CHCP65* pcHCP65, int iCoprocessor, uint32 uiJob, uint16 uiCommand)
+void TestCoprocessorStartJob(CHCP65* pcHCP65, int iCoprocessor, uint32 uiJob, uint16 uiCommand)
 {
 	TestCoprocessorWrite(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocJobHeader, uiCommand), uiCommand, 2);
 	TestCoprocessorWrite(pcHCP65, iCoprocessor, uiJob + offsetof(SCoprocJobHeader, uiError), 0, 2);

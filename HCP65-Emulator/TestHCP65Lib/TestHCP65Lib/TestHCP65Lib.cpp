@@ -17,6 +17,7 @@ void TestHCP65VIA(void);
 void TestHCP65PS2(void);
 void TestHCP65Video(void);
 void TestWinHCP65(void);
+void TestRaster65(void);
 void TestHCP65Blitter(void);
 void TestHCP65Graphics(void);
 void TestHCP65LCD(void);
@@ -40,6 +41,7 @@ static const STestFile gasTestFiles[] =
 	{ TestHCP65PS2, "TestHCP65PS2", false },
 	{ TestHCP65Video, "TestHCP65Video", false },
 	{ TestWinHCP65, "TestWinHCP65", false },
+	{ TestRaster65, "TestRaster65", false },
 	{ TestHCP65Blitter, "TestHCP65Blitter", false },
 	{ TestHCP65Graphics, "TestHCP65Graphics", false },
 	{ TestHCP65LCD, "TestHCP65LCD", false },

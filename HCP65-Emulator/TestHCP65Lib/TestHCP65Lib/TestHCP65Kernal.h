@@ -598,6 +598,7 @@ void TestHCP65KernalUART(STestKernal* psKernal);
 void TestHCP65KernalVIA(STestKernal* psKernal);
 void TestHCP65KernalCoprocessor(STestKernal* psKernal);
 bool TestKernalPutTables(const char* szImage);
+bool TestKernalReadTables(uint8* puiDest);
 bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables);
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);

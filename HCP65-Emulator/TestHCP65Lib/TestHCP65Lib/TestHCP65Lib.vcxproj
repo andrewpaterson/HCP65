@@ -108,6 +108,13 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65View.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Window.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65WindowFactory.cpp" />
+    <ClCompile Include="TestRaster65.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Mesh.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bones.cpp" />
+    <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Load.cpp" />
     <ClCompile Include="TestHCP65KernalVideo.cpp" />
     <ClCompile Include="TestHCP65KernalBlitter.cpp" />
     <ClCompile Include="TestHCP65KernalLCD.cpp" />
@@ -124,6 +131,7 @@
     <ClInclude Include="HCP65CoprocessorBuilder.h" />
     <ClInclude Include="HCP65ProgramBuild.h" />
     <ClInclude Include="TestHCP65Machine.h" />
+    <ClInclude Include="TestHCP65Coprocessor.h" />
     <ClInclude Include="TestHCP65Blitter.h" />
     <ClInclude Include="TestHCP65Kernal.h" />
     <ClInclude Include="TestWinHCP65.h" />
@@ -179,6 +187,10 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\TestLib\TestLib.vcxproj">
       <Project>{d06d265e-a503-42f8-a93a-a0a1c0b058ff}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\RenderLib\RenderLib.vcxproj">
+      <Project>{b3f6d2a8-5c41-4e97-9a0d-2e8c7b154f63}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\KicadLib\KicadLib.vcxproj">

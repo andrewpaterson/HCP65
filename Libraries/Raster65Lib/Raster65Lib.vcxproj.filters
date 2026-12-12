@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{86722865-dcf5-4111-9a21-75f1ef867743}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{44537929-989d-4c7a-96fa-98255ed52f21}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Raster65.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Raster65Jobs.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Raster65Mesh.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Raster65Mesh.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Raster65Bones.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Raster65Geometry.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Geometry.asm">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65GeometryMain.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Bin.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Band.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Band.asm">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Band.py">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65PixelsMain.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Raster65Load.cpp">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="README.md">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="Docs\hcp65\design\raster.md">
+      <Filter>Docs</Filter>
+    </None>
+  </ItemGroup>
+</Project>

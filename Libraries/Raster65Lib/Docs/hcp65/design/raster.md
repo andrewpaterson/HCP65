@@ -1,0 +1,98 @@
+# Drawing a Mesh on the Coprocessors
+
+Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's four
+W65C816s.  It was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part F), to show the small Goober walking,
+and is the start of a general renderer.  The host makes the tables from a scene; a geometry coprocessor turns the
+vertices and sorts the triangles into bands; pixel coprocessors fill the bands.
+
+## What it is built from
+
+| Part | Does | Where it runs |
+|---|---|---|
+| [`CRaster65Mesh`] | Makes a mesh's tables from an instance's mesh: its vertices as bytes from their bones, its triangles, its texture, and the turntable that fits it on the screen. | The host, once. |
+| [`Raster65BakeBones`] | A pose's bones, baked: each bone's turn, where it puts its centre and its scale. | The host, for each pose. |
+| [`Raster65MakeView`], [`Raster65BoneWords`] | The eye and the light for the turntable's angle; a pose's bones turned for it into the vertex stage's words, in whole numbers. | The host, each frame. |
+| [`Raster65Geometry`], [`Raster65GeometryAssembly`] | The vertex stage: every vertex skinned, lit and projected into [`SRaster65Vertex`]. | The geometry coprocessor. |
+| [`Raster65Bin`] | The triangles that face the eye into the list of each band they have rows in. | The geometry coprocessor. |
+| [`Raster65Band`], [`Raster65BandByAssembly`] | A band's triangles set up and filled: depth, texture and light. | A pixel coprocessor. |
+| [`SRaster65GeometryJob`], [`SRaster65PixelJob`] | The two programs' job blocks, which the host and the coprocessors share. | Both. |
+
+Each stage is written in C, the reference, and the vertex stage and the band in W65C816 assembly too: the assembly
+gives the same bytes as the C.  The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it
+reads them), to make the frames the tests compare.  `Raster65Band.asm` is written by `Raster65Band.py`, which unrolls
+the spans; `Raster65Geometry.asm` is by hand.
+
+## The split between the coprocessors
+
+The user's decision (DRGViewPlan F6): geometry coprocessors hold the meshes and write the screen's triangles by band;
+pixel coprocessors hold the textures and fill.  Each coprocessor has its own 1MB, so a table is where the stage that
+reads it runs: the geometry program has the mesh's items, vertices and bones; the pixel program has the texture and
+the light tables; both have the screen's vertices, the triangles and the bands' lists, which the host copies from one
+to the other.  The programs are resident (CoprocLib's job loop): `Raster65GeometryMain.cpp` and
+`Raster65PixelsMain.cpp`.  Their first job makes the tables they make themselves (the depth reciprocals; the
+reciprocals and the light tables) and points the job block at the tables the host writes, so the host finds them
+without the programs' symbols.
+
+The screen is four bands of [`RASTER65_BAND_ROWS`] rows.  A pixel program draws one band a job into a band of colours
+and depths, cleared first, and leaves the colours for the host.
+
+## The vertex stage
+
+A vertex's position is kept as three bytes from the centre of each bone that moves it (an item), so a bone's matrix
+is nine bytes and each product is one read of the maths tables' `MathMult`: there is no multiply on the W65C816 to
+call.  A bone's items are kept together (a run), so the stage turns every item by its bone first, then makes each
+vertex from its heaviest bone's item and the others' weighted towards theirs.  A byte b is kept as b + 128 (the
+table's unsigned operand), and each sum is corrected for it; a matrix byte of 128 or more is a flag that chooses the
+signed half of the table.
+
+My choices (2026-12-12):
+
+- **Weights** are bytes adding up to 256, the remainder going to the heaviest; another bone's weight is at most 127.
+  A vertex with no weights gets a bone of its own that leaves it where it was bound.
+- **A bone's box**: its items' step is its half size over 127, but no larger than lets its matrix bytes stay bytes,
+  so an item is never clamped (the small Goober clamps none).
+- **The light** is from the vertex's heaviest bone's turn of its normal, plus an ambient of 64 of 256, at most 247.
+- **Projection** is by a table of 4,096 depth reciprocals for the focal length, made on the coprocessor.
+- **The turntable** turns about the middle of the posed bounds, which fit nine tenths of the screen however the mesh
+  is turned; the farthest point is 24,000 view units away, so every depth fits 16 bits.
+
+## The bin
+
+A triangle is drawn only when every corner is on the screen and between 256 and 32,767 view units away, and it faces
+the eye (its area, with y down, is negative).  There is no clipping: a triangle with a corner off the screen is left
+out.  The bin is C on the coprocessor; it is a small part of the geometry's time.
+
+## The band
+
+The long edge (top to bottom) carries x, depth, UV and light down the rows, and a span is drawn from it towards the
+other edge, so the steps across are the same whichever side it is.  A step is one multiply by a reciprocal; the long
+edge's values level with the middle corner are found with an 8 bit fraction.  A pixel nearer than the band's depth
+there takes the texel at its UV, lit by the light tables: a level (0 to 31) by a texel's 5 bit channel gives the
+channel lit, already in its place in a direct colour pixel (DRGViewPlan A1: red in bits 0 to 4, green 5 to 9, blue in
+28 levels plus 4 in 10 to 14).  The texture is three 64KB planes, so a texel's address is its v's whole part then
+its u's.
+
+## Measured
+
+TestRaster65 (TestHCP65Lib, Release x64, 2026-12-12) draws the small Goober (1,534 triangles, 1,392 vertices, 67
+bones) at a step of his walk on the emulated board, the geometry on coprocessor 0 and the bands on 1 to 3, and
+compares every byte with the C on the PC:
+
+| Job | Assembly | C |
+|---|---|---|
+| The geometry (vertex stage and bin) | 4.89M cycles | 11.08M |
+| Band 0 (70 triangles) | 0.87M | 1.15M |
+| Band 1 (450 triangles) | 5.32M | 8.34M |
+| Band 2 (303 triangles) | 3.65M | 5.49M |
+| Band 3 (40 triangles) | 0.73M | 0.96M |
+| The depth reciprocals; the pixel tables (once) | 2.43M; 5.86M (C) | |
+
+At 40MHz the busiest band is 133 ms: about 7.5 frames a second with the geometry on one coprocessor and the bands on
+the other three, before the host's copying.  The bands are of fixed rows, so the middle of the figure lands on one
+coprocessor.
+
+## Not done
+
+- The host's side on the HCP65: the tables made from a scene read on the machine, the poses baked at start-up, and
+  copying the bones and the bands each frame (DRGViewPlan F3 to F6).
+- The stars (particles), bumps, transparency and clipping at the near plane are not drawn (F7).

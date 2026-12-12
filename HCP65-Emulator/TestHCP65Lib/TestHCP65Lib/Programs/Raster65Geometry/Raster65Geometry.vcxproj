@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- r65geom.cop, Raster65Lib's geometry coprocessor program (Raster65GeometryMain.cpp) with the maths tables, which
+       TestRaster65 runs on the Coprocessor Board: built by the test, never by Visual Studio, and only its units are
+       listed, in link order. -->
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocVectors.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocStart.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocJob.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\CoprocLib\CoprocMathTables.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65Geometry.asm" />
+    <ClCompile Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65GeometryMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\Libraries\CoprocLib\Coproc.h" />
+    <ClInclude Include="..\..\..\..\..\Libraries\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65.h" />
+    <ClInclude Include="..\..\..\..\..\Libraries\Raster65Lib\Raster65Jobs.h" />
+  </ItemGroup>
+</Project>

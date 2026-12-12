@@ -92,6 +92,7 @@ nav:
           - The Emulator: hcp65/design/emulator.md
           - The Board Tester: hcp65/design/tester.md
           - Windows: hcp65/design/windows.md
+          - Drawing a Mesh: hcp65/design/raster.md
   - HCP65 C++ Compiler:
       - compiler/index.md
       - Building Programs: compiler/building.md
@@ -330,6 +331,9 @@ extra:
       site: ""
       branch: main
     - folder: HCP65/Libraries/WinHCP65Lib/Docs
+      site: ""
+      branch: main
+    - folder: HCP65/Libraries/Raster65Lib/Docs
       site: ""
       branch: main
     - folder: HCP65/Libraries/Libc65/Docs

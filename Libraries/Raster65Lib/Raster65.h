@@ -1,0 +1,134 @@
+#ifndef __RASTER_65_H__
+#define __RASTER_65_H__
+#include "BaseLib/PrimitiveTypes.h"
+
+
+//Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's W65C816s
+//(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and sorts the
+//triangles into bands (Raster65Bin); a pixel coprocessor sets up and fills a band's triangles (Raster65Band).  Each stage
+//is written in C, the reference, and the vertex stage and the band in W65C816 assembly too, which give the same bytes:
+//the C runs on the PC as well, to make the frames the tests compare.
+//
+//The stages read and write the tables below, by name (the assembly reads them as globals): the program that runs a stage
+//has the tables it reads, and the host fills them.  The host makes the mesh's tables once (CRaster65Mesh) and the bones'
+//each frame (Raster65BoneWords); the reciprocals and the light tables are made where they are used
+//(Raster65MakeDepthReciprocals, Raster65MakePixelTables).
+
+//Design page: Docs/hcp65/design/raster.md
+
+
+#define RASTER65_WIDTH				320
+#define RASTER65_HEIGHT				240
+#define RASTER65_SUBPIXELS			16		//A screen position's x and y have 4 bits of fraction.
+#define RASTER65_BAND_ROWS			60
+#define RASTER65_BANDS				4
+#define RASTER65_BAND_PIXELS		(RASTER65_BAND_ROWS * RASTER65_WIDTH)
+#define RASTER65_MAX_VERTICES		4096
+#define RASTER65_MAX_TRIANGLES		4096
+#define RASTER65_MAX_BONES			128
+#define RASTER65_MAX_ITEMS			8192U	//Unsigned: four words each is 32768, more than a 16 bit int holds.
+#define RASTER65_MAX_EXTRAS			8192U
+#define RASTER65_BONE_WORDS			16		//A bone's words in gauiRaster65Bones and gauiRaster65BoneFlags: a bone's are at its number times 32 bytes.
+#define RASTER65_RECIPROCALS		5200	//Of a height or a width in subpixels: more than the screen's width.
+#define RASTER65_DEPTH_RECIPROCALS	4096	//Of a depth over 16: every depth a uint16 holds.
+#define RASTER65_TEXTURE_SIZE		256		//The texture is 256 by 256, a plane of 5 bit values for each of red, green and blue.
+#define RASTER65_TEXELS				0x10000L	//256 by 256: a long, more than a 16 bit int holds.
+#define RASTER65_LIGHT_LEVELS		32
+#define RASTER65_LIGHT_ENTRIES		(RASTER65_LIGHT_LEVELS * 32)
+#define RASTER65_BRIGHTEST			247		//The most a vertex's light is, over 256.
+#define RASTER65_NEAREST			256		//A triangle with a corner nearer than this, or 32768 and more away, isn't drawn.
+#define RASTER65_FARTHEST			32767
+
+
+//A vertex on the screen, as the vertex stage writes it and the band reads it (Raster65Band.asm reads it by these
+//offsets).  x and y are subpixels; z is the depth, nearer smaller; u and v are texels with 8 bits of fraction; s is the
+//light, 0 to RASTER65_BRIGHTEST with 8 bits of fraction.
+struct SRaster65Vertex
+{
+	int16	x;	//0
+	int16	y;	//2
+	uint16	z;	//4
+	uint16	u;	//6
+	uint16	v;	//8
+	uint16	s;	//10
+};
+
+
+extern "C"
+{
+//The vertex stage's: what it reads.  A vertex's position is kept as three bytes from the centre of each bone that moves
+//it (an item), a bone's items together (a run), so a bone's matrix is nine bytes and a product is one read of the maths
+//tables' MathMult.  A byte b is kept as b + 128, and each sum is corrected for it.
+//
+//gauiRaster65Bones, a bone's 16 words: its matrix's bytes shifted left 9 (0 to 8, by rows), where its centre is (9 to 11),
+//the light in its space as bytes shifted left 1 (12 to 14), and the light's correction (15).  gauiRaster65BoneFlags, a
+//bone's 16 words: 0x8000 for each matrix byte of 128 or more (0 to 8), each row's correction (9 to 11), then zeros.
+//gauiRaster65Runs: a run's bone (its number times 32) and its count.  gauiRaster65Items: an item's three bytes shifted left
+//1, and their correction.  gauiRaster65VertexA: a vertex's heaviest item (its number times 6), its number of bones, its
+//heaviest bone (times 32) and its normal's correction.  gauiRaster65VertexB: its normal's three bytes shifted left 9, and
+//a zero.  gauiRaster65Extras, a vertex's other bones in turn after its heaviest's: the item (times 6), its weight over 256
+//shifted left 9 and left 8, and a zero.
+extern uint16			gauiRaster65Bones[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
+extern uint16			gauiRaster65BoneFlags[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
+extern uint16			gauiRaster65Runs[RASTER65_MAX_BONES * 2];
+extern uint16			guiRaster65NumRuns;
+extern uint16			gauiRaster65Items[RASTER65_MAX_ITEMS * 4];
+extern uint16			gauiRaster65VertexA[RASTER65_MAX_VERTICES * 4];
+extern uint16			gauiRaster65VertexB[RASTER65_MAX_VERTICES * 4];
+extern uint16			gauiRaster65Extras[RASTER65_MAX_EXTRAS * 4];
+extern uint16			gauiRaster65U[RASTER65_MAX_VERTICES];
+extern uint16			gauiRaster65V[RASTER65_MAX_VERTICES];
+extern uint16			gauiRaster65DepthReciprocals[RASTER65_DEPTH_RECIPROCALS];
+extern uint16			guiRaster65NumVertices;
+extern uint16			guiRaster65Ambient;
+extern int16			giRaster65CentreX;
+extern int16			giRaster65CentreY;
+extern int16			gaiRaster65Out[RASTER65_MAX_ITEMS * 3];	//Each item where its bone puts it.
+
+//Both coprocessors': the vertex stage writes the screen's vertices and the bin the bands' triangles; a band reads them.
+extern SRaster65Vertex	gasRaster65Screen[RASTER65_MAX_VERTICES];
+extern uint16			gauiRaster65Triangles[RASTER65_MAX_TRIANGLES * 3];
+extern uint16			guiRaster65NumTriangles;
+extern uint16			gauiRaster65BandTriangles[RASTER65_BANDS * RASTER65_MAX_TRIANGLES];
+extern uint16			gauiRaster65BandCounts[RASTER65_BANDS];
+
+//The band's: a band of colours (direct colour pixels, DRGView A1) and depths, the texture, the reciprocals and the
+//light tables, which give a channel at a level already in its place in the pixel.  giRaster65BandRowTop,
+//guiRaster65BandCount and guiRaster65BandListOffset are the band Raster65Band.asm draws.
+extern uint16			gauiRaster65BandColour[RASTER65_BAND_PIXELS];
+extern uint16			gauiRaster65Depth[RASTER65_BAND_PIXELS];
+extern uint8			gauiRaster65TextureRed[RASTER65_TEXELS];
+extern uint8			gauiRaster65TextureGreen[RASTER65_TEXELS];
+extern uint8			gauiRaster65TextureBlue[RASTER65_TEXELS];
+extern uint16			gauiRaster65Reciprocals[RASTER65_RECIPROCALS];
+extern uint16			gauiRaster65StepReciprocals[RASTER65_RECIPROCALS];
+extern uint16			gauiRaster65LightRed[RASTER65_LIGHT_ENTRIES];
+extern uint16			gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
+extern uint16			gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
+extern int16			giRaster65BandRowTop;
+extern uint16			guiRaster65BandCount;
+extern uint16			guiRaster65BandListOffset;
+
+void	Raster65GeometryAssembly(void);
+void	Raster65BandAssembly(void);
+}
+
+
+//The vertex stage: every item by its bone, then every vertex from its items, lit and projected, into gasRaster65Screen.
+void	Raster65Geometry(void);
+
+//The triangles that face the eye, with every corner on the screen, into the list of each band they have rows in.
+void	Raster65Bin(void);
+
+//A band cleared, then its triangles set up and filled: in C, or by Raster65Band.asm.
+void	Raster65ClearBand(void);
+void	Raster65Band(uint16 uiBand);
+void	Raster65BandByAssembly(uint16 uiBand);
+
+//The vertex stage's depth reciprocals for a focal length of uiFocal subpixels, and the band's reciprocals and light
+//tables.
+void	Raster65MakeDepthReciprocals(uint16 uiFocal);
+void	Raster65MakePixelTables(void);
+
+
+#endif // __RASTER_65_H__

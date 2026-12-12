@@ -823,7 +823,7 @@ static bool TestKernalReadTable(const char* szHexFile, uint8* puiDest, uint32 ui
 // puiDest (HCP65_MATH_MULT_SIZE + HCP65_MATH_INVERT_SIZE bytes).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalReadTables(uint8* puiDest)
+bool TestKernalReadTables(uint8* puiDest)
 {
 	bool	bResult;
 

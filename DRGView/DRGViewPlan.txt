@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Parts F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 and F2 (Raster65Lib's C and assembly, on the emulated coprocessors) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: F3 to F7 (Raster65Lib on the HCP65's host), then Part G (DRGView) (the user's go, 2026-12-12)
 Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -484,6 +484,35 @@ F6  The coprocessors: the program each runs, what the host gives each (tables on
     (a band's pixels), through CoprocLib.  The split between geometry and pixel coprocessors was the user's earlier
     decision; the host's copying is not measured.
 F7  The 16 bit depth buffer stays.  Not drawn: the stars (1,105 particles), bumps, transparency, near plane clipping.
+
+Built 2026-12-12 (HCP65: Libraries/Raster65Lib, TestHCP65Lib's TestRaster65; the design page hcp65/design/raster.md).
+  F1  The C: CRaster65Mesh::Make makes the tables from an instance's mesh (cooked by RenderLib) and its diffuse image
+      (resampled to 256 by 256, by the box when shrinking, into three 5 bit planes); Raster65BakeBones,
+      Raster65MakeView and Raster65BoneWords (F5's, in whole numbers); Raster65Geometry, Raster65Bin and
+      Raster65Band.  Weights are bytes adding up to 256; a bone's box is sized so no item is clamped (none in the
+      small Goober).  Not in the plan: the turntable fits nine tenths of the screen's height, and of its width
+      however the mesh turns.  TestRaster65Mesh and TestRaster65Frame: 1,392 vertices, 1,534 triangles, 67 bones,
+      2,310 items; a frame of 9,162 pixels written as Output/Raster65Goober.png and looked at.  CRaster65Mesh::Load,
+      which puts the tables where the C reads them on the PC, is Raster65Load.cpp, so a host on the HCP65 doesn't
+      link the coprocessors' tables.
+  F2  The drafts' assembly: Raster65Geometry.asm (GooberGeometry8.asm) and Raster65Band.asm, written by
+      Raster65Band.py (genband.py), the names changed.  Two resident coprocessor programs (TestHCP65Lib's
+      Programs/Raster65Geometry and Raster65Pixels; their job blocks are Raster65Jobs.h, part of F6): their first job
+      makes their own tables and points the block at the ones the host writes.  TestRaster65Coprocessor runs them on
+      the emulated board, the geometry on coprocessor 0 and the bands on 1 to 3, band 3 a second job: the depth
+      reciprocals, the pixel tables, the screen's vertices, the bands' lists and every band's pixels are the PC's
+      byte for byte, by the C and by the assembly.  Cycles (Release x64, the walk at 0.375, turned 0.35 radians):
+                                        assembly    C
+        the geometry (vertex stage, bin)   4.89M    11.08M
+        band 0 (70 triangles)              0.87M     1.15M
+        band 1 (450)                       5.32M     8.34M
+        band 2 (303)                       3.65M     5.49M
+        band 3 (40)                        0.73M     0.96M
+      the depth reciprocals 2.43M and the pixel tables 5.86M, once.  At 40MHz the busiest band is 133 ms, about 7.5
+      frames a second with the bands on three coprocessors, before the host's copying (the drafts' 8.7 was the
+      whole frame's cycles over four).  On the way: the W65C816's int is 16 bits, so RASTER65_MAX_ITEMS and
+      _EXTRAS are unsigned and RASTER65_TEXELS a long, else their arrays' sizes overflow.
+  Left: F3 (Make on the machine), F4 (Q10 (b)), F5 on the machine, the host's side of F6, F7's notes.
 
 
 Part G: DRGView
