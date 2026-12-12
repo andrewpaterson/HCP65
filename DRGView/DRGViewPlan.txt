@@ -1,5 +1,5 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 400M cycles); what Open does with the file waits for (iv)
+Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 378M cycles built attached); what Open does with the file waits for (iv)
 Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -1024,7 +1024,9 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
                 skipped while the object is still held (CommonLibraries, CDistCalculator::IsStillHeld) the chooser
                 is 400M and the window with its first frame 346M (was 476M).  The rest: about 157M of the chooser's
                 ticks and paints (the profile files them under the outer window's nodes, already running), the
-                calculator's scratch arrays made afresh for each removal.
+                calculator's scratch arrays made afresh for each removal.  Then built attached (CommonLibraries'
+                RootedBuildPlan.txt, 2026-12-12; the chooser in the tick's mpChooser, the theme held by the
+                window): the chooser 378M, its next tick and closing 78M, the window with its first frame 386M.
         G2e Tests: a kernal test of the command line (a program prints its argc and argv, from STARTUP.TXT and from
             the shell); DRGView's test opens the chooser, and names the file on its command line; D-5's chooser
             measured.

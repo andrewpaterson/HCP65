@@ -319,10 +319,8 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		//The menu bar along the top over the HCP65's screen, which is only a blank canvas so far.
 		OMallocHeld<CMenuBar>(mpMenuBar, mpWindow, mpTheme);
 		mpMenuBar->SetAlignment(CSH_Stretch, CSV_Stretch);
-		pFileMenu = OMalloc<CMenuContainer>(mpWindow, mpTheme);
-		mpMenuBar->AddMenu("File", pFileMenu);
-		pHCP65Menu = OMalloc<CMenuContainer>(mpWindow, mpTheme);
-		mpMenuBar->AddMenu("HCP65", pHCP65Menu);
+		pFileMenu = mpMenuBar->CreateMenu("File");
+		pHCP65Menu = mpMenuBar->CreateMenu("HCP65");
 		OMallocHeld<CHCP65ScreenDraw>(mpScreenDraw, mpTheme->GetColour(TC_Editor));
 		mpTick->SetScreen(mpScreenDraw);
 		mpScreenDraw->SetVideo((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));

@@ -403,6 +403,7 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 	else
 	{
 		KernalPutValue(WINDOW_TEST_STAGE_COMPONENTS);
+		pWindow->HoldTheme(pTheme);
 		pFlow = OMalloc<CFlowContainer>(pWindow);
 		pWindow->SetContainer(pFlow);
 		pLabel = OMalloc<CLabel>(pWindow, pFont, "Hello HCP65");

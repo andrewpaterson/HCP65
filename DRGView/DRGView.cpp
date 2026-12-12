@@ -712,20 +712,20 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pFactory->SetInput(pcInput);
 	pTick = OMalloc<CDRGViewTick>(&pFactory, psView, bTest);
 	pWindow = OMallocHeldByRoot<CWindow>("DRGView", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	//The window keeps the theme, so it stays near the root while the components that use it are placed.
+	pWindow->HoldTheme(pTheme);
 	pFill = OMalloc<CFillContainer>(pWindow);
 	pWindow->SetContainer(pFill);
 	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, RASTER65_WIDTH, RASTER65_HEIGHT);
 	pFill->AddComponent(pView);
 
-	pFileMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
+	pBar = OMalloc<CMenuBar>(pWindow, pTheme);
+	pFileMenu = pBar->CreateMenu("File");
 	pOpen = pFileMenu->AddItem("Open...");
 	pFileMenu->AddSeparator();
 	pQuit = pFileMenu->AddItem("Quit");
-	pViewMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
+	pViewMenu = pBar->CreateMenu("View");
 	pPause = pViewMenu->AddItem("Pause");
-	pBar = OMalloc<CMenuBar>(pWindow, pTheme);
-	pBar->AddMenu("File", pFileMenu);
-	pBar->AddMenu("View", pViewMenu);
 	pBar->SetAlignment(CSH_Stretch, CSV_Stretch);
 
 	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);

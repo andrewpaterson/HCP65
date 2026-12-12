@@ -214,7 +214,9 @@ the screen, in its middle ([`CWinHCP65Window`]).  DRGView's File > Open shows Wi
 kernal test reads the screen once the chooser has painted): 320 by 240, the whole screen, in the HCP65's sizes.
 Making it and its first paint took 1,016M cycles (40 seconds at 25MHz), 69% of it StandardLib walking the chooser, built
 before it is rooted, each time a pointer inside it was let go; with that walk skipped while the object is still held
-([`CDistCalculator::IsStillHeld`], 2026-12-12) it is 400M (16 seconds).  Its next tick and closing take 132M.
+([`CDistCalculator::IsStillHeld`], 2026-12-12) it was 400M (16 seconds), its next tick and closing 132M.  Built
+attached, the chooser in a field of DRGView's tick (CommonLibraries' `RootedBuildPlan.txt`, WindowLib's
+"What holds a component"), it is 378M and closing 78M; the window with its first frame went from 346M to 386M.
 
 ## Decisions
 
