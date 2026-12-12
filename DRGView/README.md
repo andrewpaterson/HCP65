@@ -1,6 +1,8 @@
 # DRGView
 
-A DRG viewer for the HCP65: being built (`DRGViewPlan.txt`).
+A DRG viewer for the HCP65, `drgview.exe`: a scene drawn by Raster65Lib on the Coprocessor Board and shown through
+WindowLib (`DRGViewPlan.txt`).  `HCP65DRGView.sln` builds it with `hcp65build`; TestHCP65Lib's kernal test group
+DRGView runs it on the emulated machine.
 
 | Files | Are | From |
 |---|---|---|

@@ -16,6 +16,7 @@
 #include "HCP65KernalBuilder.h"
 #include "TestHCP65Coprocessor.h"
 #include "TestHCP65Kernal.h"
+#include "TestRaster65.h"
 
 
 #define TEST_RASTER65_GOOBER		".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
@@ -34,6 +35,22 @@ static uint16	gauiTestRaster65Frame[RASTER65_WIDTH * RASTER65_HEIGHT];
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The small Goober posed fWalk of the way through his walk.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65PoseGoober(Ptr<CScene> pScene, float32 fWalk)
+{
+	Ptr<CAnimationPlayer>	pPlayer;
+
+	pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pScene->mapInstances.Get(0), true);
+	pPlayer->SetTime((float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk));
+	pPlayer->Apply();
+	pScene->UpdateConnections();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The small Goober read, posed fTime of the way through its walk: its
 // scene is in the root, and its one mesh in ppcInstanceMesh.
 //
@@ -42,7 +59,6 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 {
 	Ptr<CScene>				pScene;
 	Ptr<CInstance>			pInstance;
-	Ptr<CAnimationPlayer>	pPlayer;
 	bool					bRead;
 
 	*ppcInstanceMesh = NULL;
@@ -58,10 +74,7 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 	AssertSize(1, pScene->mapAnimations.NumElements());
 	pInstance = pScene->mapInstances.Get(0);
 	AssertSize(1, pInstance->mapMeshes.NumElements());
-	pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pInstance, true);
-	pPlayer->SetTime((float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk));
-	pPlayer->Apply();
-	pScene->UpdateConnections();
+	TestRaster65PoseGoober(pScene, fWalk);
 	*ppcInstanceMesh = &pInstance->mapMeshes.Get(0);
 	return pScene;
 }
@@ -123,6 +136,58 @@ static bool TestRaster65WriteFrame(const char* szFile)
 	bWritten = WriteImage(pImage, szName.Text());
 	szName.Kill();
 	return bWritten;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The small Goober drawn on the PC as DRGView draws him: his tables made
+// fMakeWalk of the way through his walk, then posed at fPoseWalk and
+// turned fAngle.  The frame's direct colour pixels in puiFrame
+// (RASTER65_WIDTH by RASTER65_HEIGHT); false if he couldn't be read.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestRaster65DrawGoober(float32 fMakeWalk, float32 fPoseWalk, float32 fAngle, uint16* puiFrame)
+{
+	Ptr<CScene>			pScene;
+	CInstanceMesh*		pcInstanceMesh;
+	CRaster65Mesh		cMesh;
+	SRaster65BakedBone	asBones[RASTER65_MAX_BONES];
+	SRaster65View		sView;
+	bool				bDrawn;
+
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	bDrawn = false;
+	pScene = TestRaster65ReadGoober(fMakeWalk, &pcInstanceMesh);
+	if (pcInstanceMesh)
+	{
+		cMesh.Init();
+		bDrawn = cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW);
+		if (bDrawn)
+		{
+			cMesh.Load();
+			TestRaster65PoseGoober(pScene, fPoseWalk);
+			bDrawn = Raster65BakeBones(pcInstanceMesh, &cMesh, asBones);
+			Raster65MakeView(&sView, &cMesh.msTurntable, fAngle);
+			Raster65BoneWords(asBones, (uint16)cMesh.NumBones(), &sView, gauiRaster65Bones, gauiRaster65BoneFlags);
+			Raster65MakeDepthReciprocals(cMesh.msTurntable.uiFocal);
+			Raster65MakePixelTables();
+			TestRaster65DrawFrame();
+			memcpy(puiFrame, gauiTestRaster65Frame, sizeof(gauiTestRaster65Frame));
+		}
+		cMesh.Kill();
+	}
+
+	ORoot()->Remove(pScene);
+	pScene = NULL;
+	ImageChannelDescriptorKill();
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	return bDrawn;
 }
 
 

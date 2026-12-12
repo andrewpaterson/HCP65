@@ -16,6 +16,7 @@ vertices and sorts the triangles into bands; pixel coprocessors fill the bands.
 | [`Raster65Bin`] | The triangles that face the eye into the list of each band they have rows in. | The geometry coprocessor. |
 | [`Raster65Band`], [`Raster65BandByAssembly`] | A band's triangles set up and filled: depth, texture and light. | A pixel coprocessor. |
 | [`SRaster65GeometryJob`], [`SRaster65PixelJob`] | The two programs' job blocks, which the host and the coprocessors share. | Both. |
+| [`CRaster65Host`] | The host's side of the board: loads the two programs, writes a mesh's tables into them, and draws a frame from a pose's bone words. | The host, on the HCP65. |
 
 Each stage is written in C, the reference, and the vertex stage and the band in W65C816 assembly too: the assembly
 gives the same bytes as the C.  The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it
@@ -94,8 +95,38 @@ At 40MHz the busiest band is 136 ms: about 7.3 frames a second with the geometry
 the other three, before the host's copying.  The bands are of fixed rows, so the middle of the figure lands on one
 coprocessor.
 
+## On the HCP65
+
+[`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] loads the geometry
+program onto coprocessor 0 and the pixel program onto 1 to 3 and runs their first jobs side by side;
+[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  Each frame [`CRaster65Host::Draw`] writes the
+bone words and runs the geometry, copies the screen's vertices and the bands' lists to the three pixel coprocessors,
+draws bands 0 to 2 side by side and then band 3 on the first to finish, and reads each band's two planes into the
+view's frame.  A coprocessor is stopped between jobs, so the host reads and writes its memory then.
+
+DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's kernal test group DRGView runs it on an
+emulated machine with the Coprocessor Board, reading the small Goober from the card, and checks that the frame on the
+screen shows the pixels the PC's C draws for the same pose: all 10,934 of them, none different.  The Coprocessor Board
+is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
+the machine has two Memory Boards, 8MB of main memory.
+
+Measured on the emulator (Release x64, 2026-12-12, the host at 25MHz, to the nearest 2M cycles):
+
+| Stage | Cycles | Seconds |
+|---|---|---|
+| From reset to reading the scene | 272M | 10.9 |
+| Reading the scene | 680M | 27.2 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 1,108M | 44.3 |
+| Eight poses baked | 878M | 35.1 |
+| The two programs loaded and their tables made | 77M | 3.1 |
+| The mesh's tables written to the coprocessors | 10M | 0.4 |
+| The window and the first frame | 196M | 7.8 |
+| A frame | 18M | 0.72 |
+
+A frame is about 1.4 a second.  The coprocessors' part of it is about 0.26 s (the geometry, then the busiest band);
+the rest is the host's: the view and the bone words in soft floats, the copying, and showing the frame.  How it
+divides is not measured.
+
 ## Not done
 
-- The host's side on the HCP65: the tables made from a scene read on the machine, the poses baked at start-up, and
-  copying the bones and the bands each frame (DRGViewPlan F3 to F6).
 - The stars (particles), bumps, transparency and clipping at the near plane are not drawn (F7).

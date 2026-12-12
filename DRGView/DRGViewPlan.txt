@@ -1,6 +1,6 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 and F2 (Raster65Lib's C and assembly, on the emulated coprocessors) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: F3 to F7 (Raster65Lib on the HCP65's host), then Part G (DRGView) (the user's go, 2026-12-12)
-Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input and kernal test (G1 in part, G3, G5) built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: G1's menu bar and status line, G4's start-up messages, G5's card file, D-5 (the user's go, 2026-12-12)
+Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib; Q10 (b) and (d)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -514,7 +514,11 @@ Built 2026-12-12 (HCP65: Libraries/Raster65Lib, TestHCP65Lib's TestRaster65; the
       frames a second with the bands on three coprocessors, before the host's copying (the drafts' 8.7 was the
       whole frame's cycles over four).  On the way: the W65C816's int is 16 bits, so RASTER65_MAX_ITEMS and
       _EXTRAS are unsigned and RASTER65_TEXELS a long, else their arrays' sizes overflow.
-  Left: F3 (Make on the machine), F4 (Q10 (b)), F5 on the machine, the host's side of F6, F7's notes.
+  Built 2026-12-12 with Part G: F3 to F6 on the machine.  CRaster65Mesh::Make, Raster65BakeBones and the bone
+      words run on the HCP65 (DRGView); CRaster65Host is the host's side of F6 (Raster65Host.cpp): it loads the
+      programs, writes a mesh's tables and draws a frame.  On the way: the texture's planes are large arrays (65,536
+      texels is more than the W65C816's 16 bit size counts), and the frame is malloc32's (153,600 bytes).
+  Left: F4's count (Q10 (b), 8 for now), F7's notes.
 
 
 Part G: DRGView
@@ -527,6 +531,22 @@ G3  The mouse or the arrow keys turn the model; a key pauses and resumes the wal
 G4  Start-up shows what it is doing: reading, baking.  As measured it is near three minutes (40 s reading, about 50 s
     baking, 69 s the font) before F3; the font is about 15 s since Part I.
 G5  A kernal test that runs it on the emulator with the small Goober and checks a frame; its page; a card file.
+
+Built 2026-12-12 (HCP65: DRGView's DRGView.cpp, HCP65DRGView.sln; Raster65Lib's Raster65Host; TestHCP65Lib's
+TestHCP65KernalDRGView.cpp, Machines/DRGView.xml; the design page raster.md's "On the HCP65").
+  G1  Part of it: the window, a view the size of the screen in direct colour (D-4), drawn each tick (the window is
+      continuous).  Not yet: the menu bar and the status line.
+  G3  Built: the cursor keys and a drag with the left button turn him, Space pauses the walk, Esc ends it.
+  G5  The kernal test group DRGView: drgview.exe (a 3.5MB heap) on a machine with the Video, Graphics, PS2, UART and
+      SD Card Boards, the Coprocessor Board with four coprocessors and two Memory Boards.  Argument $4447 draws two
+      frames of pose 3, turned 0.35, and exits; the first frame on the screen shows the same 10,934 pixels as the PC's
+      C, none different (TestRaster65DrawGoober).  The board is private memory in a memory socket, so it takes a
+      window: with the Video Board's, two of the four 4MB windows are left for Memory Boards (my choice of machine).
+      Stages (Release x64, the host at 25MHz, to 2M cycles): reset to reading 10.9 s, reading 27.2 s, the tables
+      44.3 s, eight poses 35.1 s, the coprocessors 3.1 s, the mesh to them 0.4 s, the window and the first frame
+      7.8 s; a frame 0.72 s, about 1.4 a second (the coprocessors' part about 0.26 s; the rest the host's, not
+      divided).  Not yet: the card file and an hcp65build project for the two coprocessor programs.
+  Left: G1's menu bar and status line, G2 (Q10 (d)), G4, the card file; D-5 can be measured now.
 
 
 Part H: CImageCopier copies rows
@@ -792,6 +812,13 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
     (a) The glyph set-up (D-10): (a) read an 8-bit opacity as a byte, not through floats, and (b) walk the blitter
         cache without stack pointers and look for forgotten blitters only after a cel is freed.  About 12M of
         20.8M cycles, 1M a glyph made.  Both are SupportLib changes.
-    (b) F4: how many poses of the walk are baked at start-up, and whether frames between them are blended.
+    (b) F4: how many poses of the walk are baked at start-up, and whether frames between them are blended.  Eight
+        for now (DRG_VIEW_POSES): 4.4 s each on the machine.
     (c) The small Goober (E3) is a quarter of the faces and 256 pixel images, and DRGShrink's skin weight limit
         is 1 (my choices, from the drafts' measurements and E2's pictures).
+    (d) G2: the kernal gives a program a 16 bit argument, not a command line, so naming the file on the command
+        line needs the kernal to pass strings.  A kernal change: build it, or leave G2 to the file chooser?
+    (e) A frame is 0.72 s on the 25MHz host, about 1.4 a second, against the coprocessors' 7.3 (D9 says no speed
+        work; reported only).  About two thirds of it is the host's; where isn't measured.
+    (f) The start-up is about 2 minutes 10 seconds, nearly half of it making the tables and baking (G4 will show
+        it).

@@ -5226,6 +5226,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "PS2", TestHCP65KernalPS2 },
 	{ "Mouse", TestHCP65KernalMouse },
 	{ "Window", TestHCP65KernalWindow },
+	{ "DRGView", TestHCP65KernalDRGView },
 	{ "Shell", TestHCP65KernalShell },
 	{ "Clock", TestHCP65KernalClock },
 	{ "Cards", TestHCP65KernalCards },

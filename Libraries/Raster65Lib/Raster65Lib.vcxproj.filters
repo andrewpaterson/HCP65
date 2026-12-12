@@ -18,12 +18,18 @@
     <ClInclude Include="Raster65Mesh.h">
       <Filter>Source</Filter>
     </ClInclude>
+    <ClInclude Include="Raster65Host.h">
+      <Filter>Source</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Raster65Mesh.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Raster65Bones.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Raster65Host.cpp">
       <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>

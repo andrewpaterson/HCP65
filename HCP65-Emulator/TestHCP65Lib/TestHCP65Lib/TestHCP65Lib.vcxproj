@@ -109,6 +109,7 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Window.cpp" />
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65WindowFactory.cpp" />
     <ClCompile Include="TestRaster65.cpp" />
+    <ClCompile Include="TestHCP65KernalDRGView.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp" />
@@ -132,6 +133,7 @@
     <ClInclude Include="HCP65ProgramBuild.h" />
     <ClInclude Include="TestHCP65Machine.h" />
     <ClInclude Include="TestHCP65Coprocessor.h" />
+    <ClInclude Include="TestRaster65.h" />
     <ClInclude Include="TestHCP65Blitter.h" />
     <ClInclude Include="TestHCP65Kernal.h" />
     <ClInclude Include="TestWinHCP65.h" />

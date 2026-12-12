@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalDRGView's Any Mainboard, DRGViewPlan's machine: the SD Card Board, the Video Board (window 3), a -->
+<!-- Graphics Board, a PS2 Board with the test's keyboard and mouse, a UART Board, a Coprocessor Board with four -->
+<!-- coprocessors (window 2: a private board's memory needs a window and a memory socket) and two Memory Boards (windows -->
+<!-- 1 and 0), as the four windows allow.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Any">
+	<Processor Index="0">
+		<Board Socket="2" Type="SD Card Board">
+			<Card Socket="2" File="../Output/DRGViewCard.img"/>
+		</Board>
+		<Board Socket="3" Type="Memory Board"/>
+		<Board Socket="4" Type="Coprocessor Board" Coprocessors="4"/>
+		<Board Socket="5" Type="UART Board"/>
+		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="17" Type="Graphics Board"/>
+		<Board Socket="18" Type="PS2 Board"/>
+		<Board Socket="19" Type="Memory Board"/>
+	</Processor>
+</Mainboard>

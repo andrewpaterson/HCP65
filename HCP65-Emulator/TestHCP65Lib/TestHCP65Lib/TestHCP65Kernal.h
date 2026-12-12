@@ -604,6 +604,7 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal);
+void TestHCP65KernalDRGView(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalMouse(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);

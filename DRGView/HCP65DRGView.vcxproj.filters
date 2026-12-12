@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{1846f3e8-85ab-4bff-b611-1bbf8df8bf75}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Libraries\UserLib\UserStart.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserCalls.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserMathTables.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserPrograms.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserFiles.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserDevices.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserScreen.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserMouse.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserCoprocessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\CommonLibraries\Libraries\RenderLib\CookedMesh.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="DRGView.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Libraries\UserLib\HCP65User.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Libraries\UserLib\HCP65CoprocessorBoard.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DRGViewPlan.txt">
+      <Filter>Source</Filter>
+    </None>
+    <None Include="README.md">
+      <Filter>Source</Filter>
+    </None>
+  </ItemGroup>
+</Project>
