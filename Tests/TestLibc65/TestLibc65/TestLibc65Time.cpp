@@ -343,6 +343,108 @@ void TestLibc65TimeOutOfRange(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The W65C816's clock sums at their edges (HCP65CleanupPlan1 T12):
+// __TimeFromRegisters refuses registers that aren't BCD, the 31st of a 30
+// day month, the 29th of February 2100, 1999 and 2200 (giving 1980-01-01,
+// the time with no clock), and takes the 29th of February 2000, the
+// clock's first second and its last, 2199-12-31 23:59:59;
+// __TimeKernalSet refuses the second before the first and after the last
+// before it asks the kernal (there is none, so the clock's own are "no
+// clock").  On the 65C64 the program writes what the W65C816 gives.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65TimeClockRegisters(void)
+{
+	static const char*	aszUnits[] = { "time.cpp", NULL };
+	static const int32	aiResults[] = { 19, 19, 19, 0, 0, 19, 19, 0 };
+	static const int64	aiTimes[] = { 315532800LL, 315532800LL, 315532800LL, 951825600LL, 7258118399LL, 315532800LL, 315532800LL, 946684800LL };
+	static const int32	aiSets[] = { 20, 20, 19, 19 };
+	STestLibc65Run		sRun;
+	size				i;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <time.h>\n"
+		"#if defined(__W65C816__)\n"
+		"extern \"C\" unsigned short __TimeFromRegisters(const unsigned char* puiRegisters, time_t* ptTime) noexcept;\n"
+		"extern \"C\" unsigned short __TimeKernalSet(time_t tTime) noexcept;\n"
+		"static long* From(long* p, unsigned char s, unsigned char m, unsigned char h, unsigned char d, unsigned char o, unsigned char y, unsigned char c)\n"
+		"{\n"
+		"	unsigned char	a[8] = { s, m, h, d, 1, o, y, c };\n"
+		"	time_t			t;\n"
+		"	*p++ = __TimeFromRegisters(a, &t);\n"
+		"	*p++ = (long)t;\n"
+		"	*p++ = (long)(t >> 32);\n"
+		"	return p;\n"
+		"}\n"
+		"#endif\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"#if defined(__W65C816__)\n"
+		"	p = From(p, 0x5A, 0x00, 0x00, 0x01, 0x01, 0x26, 0x20);\n"
+		"	p = From(p, 0x00, 0x00, 0x00, 0x31, 0x04, 0x26, 0x20);\n"
+		"	p = From(p, 0x00, 0x00, 0x00, 0x29, 0x02, 0x00, 0x21);\n"
+		"	p = From(p, 0x00, 0x00, 0x12, 0x29, 0x02, 0x00, 0x20);\n"
+		"	p = From(p, 0x59, 0x59, 0x23, 0x31, 0x12, 0x99, 0x21);\n"
+		"	p = From(p, 0x59, 0x59, 0x23, 0x31, 0x12, 0x99, 0x19);\n"
+		"	p = From(p, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x22);\n"
+		"	p = From(p, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x20);\n"
+		"	*p++ = __TimeKernalSet(946684799LL);\n"
+		"	*p++ = __TimeKernalSet(7258118400LL);\n"
+		"	*p++ = __TimeKernalSet(946684800LL);\n"
+		"	*p++ = __TimeKernalSet(7258118399LL);\n"
+		"#else\n"
+		"	//No clock on the 65C64: what the W65C816 gives.\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 315532800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 315532800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 315532800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 951825600L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = -1331816193L;\n"
+		"	*p++ = 1L;\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 315532800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 315532800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 946684800L;\n"
+		"	*p++ = 0L;\n"
+		"	*p++ = 20L;\n"
+		"	*p++ = 20L;\n"
+		"	*p++ = 19L;\n"
+		"	*p++ = 19L;\n"
+		"#endif\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	for (i = 0; i < 8; i++)
+	{
+		AssertInt(aiResults[i], TestLibc65Result(&sRun, i * 3));
+		AssertInt((int32)(aiTimes[i] & 0xFFFFFFFF), TestLibc65Result(&sRun, i * 3 + 1));
+		AssertInt((int32)(aiTimes[i] >> 32), TestLibc65Result(&sRun, i * 3 + 2));
+	}
+	for (i = 0; i < 4; i++)
+	{
+		AssertInt(aiSets[i], TestLibc65Result(&sRun, 24 + i));
+	}
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Time(void)
@@ -352,6 +454,7 @@ void TestLibc65Time(void)
 	TestLibc65TimeGmtime();
 	TestLibc65TimeMktimeNormalise();
 	TestLibc65TimeOutOfRange();
+	TestLibc65TimeClockRegisters();
 
 	TestStatistics();
 }

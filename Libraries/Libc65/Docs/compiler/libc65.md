@@ -175,7 +175,7 @@ the unit that wanted the kernal (`stdio.cpp: Undefined symbol '___StdioDeviceCal
 ## Input and output
 
 <!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
-TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf -->
+TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf TestLibc65TimeClockRegisters -->
 
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
@@ -235,7 +235,9 @@ kernel's zone and [`mktime`] takes it away ([kernel calls](../hcp65/kernel-calls
 machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.  The kernel moves only the clock's BCD
 registers: the sums, and whether they are a date (1980-01-01 if they aren't, or there is no clock), are here, in
 the program, where there is room (`time.cpp`'s [`__TimeKernalGet`] and [`__TimeKernalSet`], which UserLib's
-[`KernalGetTime`] and [`KernalSetTime`] are).  [`time`] and [`localtime`] are weak: the kernel has its own, which
+[`KernalGetTime`] and [`KernalSetTime`] are).  The registers are a date from 2000-01-01 to 2199-12-31 23:59:59
+in BCD, the day one the month has (the 29th of February 2100 isn't), and setting the clock outside those is refused
+before the kernel is asked (`#!case TestLibc65TimeClockRegisters`).  [`time`] and [`localtime`] are weak: the kernel has its own, which
 don't ask it.  [`clock`] is the kernel's timer's ticks (256 a second, [`KernalGetTicks`]) in milliseconds, and -1
 where there is no kernel; BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made from the same ticks
 ([`__TimeKernalTicks`]), and are 0 with no kernel.  [`gmtime`], [`localtime`] and [`mktime`] work in integers only.  A [`time_t`] is a `long long`,

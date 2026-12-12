@@ -355,6 +355,9 @@ Tests
       a 30 day month, the 29th of February 2100, 2199-12-31 23:59:59, 1999-12-31 and 2200-01-01 refused.  A new test
       function's name goes in the <!-- tests --> comment of Libraries/Libc65/Docs' time section (check with
       Website/tools/check_test_coverage.py).
+      Built 2026-12-13: TestLibc65TimeClockRegisters (on the 65C64 the program writes what the W65C816 gives), in
+      libc65.md's time paragraph.  TestLibc65 156,857 (65C64) and 156,917 (W65C816) asserts, none failed.
+      check_test_coverage.py needs PyYAML, which Windows' Python hasn't: not run.
   T13 The shell's zones: +345 (UTC+05:45), -330, the limits -720 and +840, "-zone abc", and a CLOCK.TXT that isn't a
       number (the shell starts with zone 0).  In TestHCP65KernalClock.
   T14 A program's own time() on MPU0 against the shell's date (ClockPlan.txt G1's not done; print.exe checks it on
