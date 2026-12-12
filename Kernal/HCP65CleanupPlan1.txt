@@ -2,9 +2,10 @@ Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b (R19 foun
 V3, V6, V7, K3, K11, K15), their rest not started; Part S (the
 cards) built; Part T (the clock) built but T6, T8 and T11 to T14; Parts L and O not started (the RTC session
 stopped there, 2026-12-12: "Continuing Parts T, L and O" says how to go on)
-Next: DRGViewPlan's steps, then the rest of
-Parts V, W and K (the order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of
-Parts L and O, then SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
+Next: FromRemoved's scratch arrays (StandardLib), ThreadsPlan.txt's Part A, then the rest of Parts V, W and K (the
+order below); beside them L1 to L3, the rest of Part T (T6, T8, T11 to T14), the rest of Parts L and O, then
+ThreadsPlan.txt's Parts B to G, SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order
+below)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -27,7 +28,7 @@ a list of questions for me and add tests as needed").  The plan was DRGView's; i
 
 Rules: each step is committed by path with its tests; a bug's fix comes with a test that fails without it.  The
 object system (StandardLib) and other sessions' code are not changed (but where a part's own fix needs it, as S3
-and S12); what is found there is listed in Part X.  The files another session has uncommitted edits in wait for its
+and S12, and the first order's steps 2a and 4, which the user put here); what is found there is listed in Part X.  The files another session has uncommitted edits in wait for its
 commit (git status first).  Where a value has to stay
 copied (the kernal and a driver can't share a header with the emulator), a static_assert checks the copies agree.
 
@@ -36,9 +37,26 @@ the same code (DRGView, the kernal tests, WinHCP65Lib):
   1  The bugs: W1 and W2 (heap overflows from a font or theme file) first, then W4, W5, W3, V3, V6, V7, K3, K11 and
      K15.  G1's menu runs on WinHCP65Lib, so it is made safe before it grows.
   2  DRGViewPlan's steps: D-10 (a) and (b), G6 (b) to (e) if the user says go, then G1's menu bar and status line,
-     G4's start-up messages and D-5's measurements.
+     G4's start-up messages and D-5's measurements.  Built, and G2 but what Open does with the file (its question
+     (iv), which ThreadsPlan.txt's Part G answers); D-5's chooser led to CommonLibraries' RootedBuildPlan.txt
+     (finished 2026-12-12).
+  2a FromRemoved's scratch arrays (the user, 2026-12-12: in amongst this plan): RootedBuildPlan.txt's "Not in this
+     plan", CObjects::FromRemoved making a CDistCalculator, and its scratch arrays, for every removal.  StandardLib's
+     (CommonLibraries), no HCP65 code; its baseline is DRGView's profile at HCP65 b5f79c7b (window and first frame
+     386M, chooser 378M, closing 78M; CDistCalculator::Calculate 207.8M over 8,729 calls).  First, as it changes the
+     object system's hot path, which ThreadsPlan.txt's A1 measures on the W65C816.
+  2b ThreadsPlan.txt's Part A: the measurements, reading only (A1 StandardLib's locking on the W65C816, which
+     answers its Q4; A2 the kernal's bytes; A3 the kernal's uses of the running slot; A4 the stacks' depths).  Early,
+     so its Q4 is answered while step 3 is built.
   3  The rest of Parts V, W and K: the repetition, the dead code and the comments, then the tests (and R18b), once
      G1 has stopped changing WinHCP65Lib.
+  4  ThreadsPlan.txt's Parts B to G (the user, 2026-12-12: in amongst this plan), once step 3 and the second order's
+     step 1 are done: its kernal part changes the scheduler, the process code and TestHCP65Kernal.cpp that step 3's
+     K and V tidy, its rare calls go in the seldom code (its Q8) whose loader Part O tidies, and its thread_local
+     sections change the linker Part L tidies.  Its Part G, DRGView's loader thread, is last, and with it DRGViewPlan's
+     G2d: what Open does with the chosen file.  Beside the second order's steps 2 to 6 (FAT code it doesn't touch);
+     its Part C and step 6's QF2 both change the W65C816 back end's sections: whichever goes second builds on the
+     first.
 
 The order of Parts T, L and O against SeldomCodePlan.txt's answered questions and FastSDWritesPlan.txt (the user,
 2026-12-12), as they touch the same code (BaseLib's FAT, FatFormat, the shell's mkfs, the seldom code's loader).  It

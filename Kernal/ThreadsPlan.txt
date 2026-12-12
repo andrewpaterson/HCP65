@@ -1,6 +1,7 @@
 Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1,
 Q2, Q3 and Q5 to Q8 answered (a); Q4 waits for A1's numbers; nothing built
-Next: on the user's go, Part A (the measurements, reading only), then Q4
+Next: Part A (the measurements, reading only), then Q4: HCP65CleanupPlan1.txt's first order, step 2b (after the
+object system's FromRemoved, step 2a); Parts B to G its step 4
 Waiting on the user: Q4 once A1 is measured, and the go to build
 
 Threads on the HCP65 - plan
