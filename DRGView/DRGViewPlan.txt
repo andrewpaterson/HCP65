@@ -1,5 +1,5 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2
+Next: G2 (planned in Q10 (f2); its questions being asked)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -947,6 +947,33 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         vertex is fine in principle, the real cost being a Ptr made and freed, about 15K cycles on the W65C816
         (G6 (e)).  The chords' allocations were cut 2026-12-11 (636M to 136M); the 121M left is 16,110
         comparisons.
+    (f2) G2's plan, 2026-12-12 (the user: the kernal passes strings, and the file chooser stays too; G2's own
+        questions asked one at a time).  Today a program gets one 16 bit number (KernalGetArgument): STARTUP.TXT's
+        line is a path and a decimal number (Init's InitFindRun), the shell's run takes its second word as a number
+        (ShellNumber), and KernalExecute and KernalStartProgram take a uint16.  main is called with nothing
+        (UserStart.asm's jsl _main).  The steps:
+        G2a The kernal keeps each process's command line, a string the parent gives at KernalExecute or
+            KernalStartProgram, copied into the child's memory as it is loaded; a program call hands it back.
+        G2b UserLib's start splits it into words and calls main(int argc, char** argv), as C does; Libc65 keeps
+            the strings.
+        G2c Init passes STARTUP.TXT's line after the path, the shell its words after the program's, as they are.
+        G2d DRGView opens argv[1] if it is given, else GOOBER.DRG; File > Open shows WindowLib's CFileChooser on
+            the card (Files of Type: DRG files), and a file chosen is read, made and baked as at the start, the
+            status line saying which stage it is at, then shown.  The chooser on the 65 has no drives, home or
+            desktop (CFileUtil's 65C64 FindRootDirectories, HomeDirectory and DesktopDirectory give none); its
+            buttons for them are left out there.
+        G2e Tests: a kernal test of the command line (a program prints its argc and argv, from STARTUP.TXT and from
+            the shell); DRGView's test opens the chooser, and names the file on its command line; D-5's chooser
+            measured.
+        Questions, one at a time:
+        (i)   Does the string replace the 16 bit argument (the programs that read a number parse argv[1]), or do
+              both stay?
+        (ii)  The command line's longest: 127 bytes (a fixed buffer for each process), or as long as the parent
+              likes (copied to the child's heap)?
+        (iii) Words: split at spaces, with double quotes keeping spaces in a word ("\OS\My File.DRG"), or spaces
+              only?
+        (iv)  While DRGView reads, makes and bakes a chosen file (about 50 s for the small Goober) the window can't
+              run: shown as it was with the status line's stage, or back to the console's messages (G4)?
     (g) G1's bars in Inter 14 take 40 and 24 of the screen's 240 rows (the theme's sizes are the PC's).  A smaller
         font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
         your call; they stay as they are for now.
