@@ -1,6 +1,7 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 378M cycles built attached); what Open does with the file waits for (iv)
-Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
+Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to: Kernal/ThreadsPlan.txt
+(2026-12-12) plans threads for the HCP65, whose Part G would answer it with a loader thread
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -1041,7 +1042,8 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         (iv)  While DRGView reads, makes and bakes a chosen file?  The window stays, its status line saying the
               stage, painted at each; input waits.  OPEN AGAIN: the user, 2026-12-12, "We're going to have to come
               back to 'The window can't run during that time'".  G2d's loading after Open waits for it; G2a to G2c
-              (the command line) and the chooser itself don't depend on it.
+              (the command line) and the chooser itself don't depend on it.  A child process can't hand objects back (shared
+              memory holds offsets); a loader thread can: Kernal/ThreadsPlan.txt (planned 2026-12-12), its Part G.
         (v)   The chooser is a modal window of its own, 860 by 440 in the Jewel theme, and the screen is 320 by 240,
               where WinHCP65Lib has shown no second window yet: how does it fit?  Both (the user, 2026-12-12): the
               back end never makes a window bigger than the screen (centred, at most 320 by 240), and the HCP65 has

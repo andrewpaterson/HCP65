@@ -229,5 +229,8 @@
     <None Include="SeldomCodePlan.txt">
       <Filter>Plans</Filter>
     </None>
+    <None Include="ThreadsPlan.txt">
+      <Filter>Plans</Filter>
+    </None>
   </ItemGroup>
 </Project>
