@@ -25,9 +25,12 @@ extern "C" uint8		_late_start;
 extern "C" uint8		_late_end;
 
 //The seldom code's trampolines (CAsm65Linker::SetSeldom): __seldom_trampolines and __seldom_trampolines_end, a jml
-//each whose operand is a place's offset in the module.
+//each whose operand is a place's offset in the module.  The sizes are Assembler65Lib's ASM65_SELDOM_* (Asm65Linker.h,
+//which the kernal doesn't include).
 extern "C" uint8		_seldom_trampolines;
 extern "C" uint8		_seldom_trampolines_end;
+#define KERNAL_SELDOM_TRAMPOLINE_BYTES	4	//ASM65_SELDOM_TRAMPOLINE_BYTES: a jml,
+#define KERNAL_SELDOM_OPERAND			1	//then (ASM65_SELDOM_OPERAND) its 3 byte operand.
 
 uint32	guiKernalSeldom;
 
@@ -222,16 +225,18 @@ static uint16 KernalLoadLate(void)
 void KernalFixSeldom(uint32 uiBase)
 {
 	uint8*	puiTrampoline;
+	uint8*	puiOperand;
 	uint32	uiTarget;
 
 	guiKernalSeldom = uiBase;
-	for (puiTrampoline = &_seldom_trampolines; puiTrampoline < &_seldom_trampolines_end; puiTrampoline += 4)
+	for (puiTrampoline = &_seldom_trampolines; puiTrampoline < &_seldom_trampolines_end; puiTrampoline += KERNAL_SELDOM_TRAMPOLINE_BYTES)
 	{
-		uiTarget = (uint32)puiTrampoline[1] | ((uint32)puiTrampoline[2] << 8) | ((uint32)puiTrampoline[3] << 16);
+		puiOperand = puiTrampoline + KERNAL_SELDOM_OPERAND;
+		uiTarget = (uint32)puiOperand[0] | ((uint32)puiOperand[1] << 8) | ((uint32)puiOperand[2] << 16);
 		uiTarget += uiBase;
-		puiTrampoline[1] = (uint8)uiTarget;
-		puiTrampoline[2] = (uint8)(uiTarget >> 8);
-		puiTrampoline[3] = (uint8)(uiTarget >> 16);
+		puiOperand[0] = (uint8)uiTarget;
+		puiOperand[1] = (uint8)(uiTarget >> 8);
+		puiOperand[2] = (uint8)(uiTarget >> 16);
 	}
 }
 
