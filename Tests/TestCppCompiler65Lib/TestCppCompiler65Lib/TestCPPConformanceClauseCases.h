@@ -22226,4 +22226,31 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return r0;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 15: a temporary a converting constructor or a conversion function by value makes binds to const K& or K&&, not K&
+	{
+		"Diff15ConvertedTemporaryToConst", 63,
+		"struct K { unsigned v; K(unsigned x) : v(x) { } };\n"
+		"struct ByValue { operator K() const { return K(3u); } };\n"
+		"struct ByReference { K k; ByReference() : k(4u) { } operator K&() { return k; } };\n"
+		"static int ov(K& x) { return 1; }\n"
+		"static int ov(const K& x) { return 2 + (int)x.v; }\n"
+		"static int mv(K& x) { return 1; }\n"
+		"static int mv(K&& x) { return 2; }\n"
+		"static int cv(const K& x) { return 1; }\n"
+		"static int cv(K&& x) { return 2; }\n"
+		"int main()\n"
+		"{\n"
+		"	unsigned u = 6u;\n"
+		"	ByValue b;\n"
+		"	ByReference r;\n"
+		"	int i = 0;\n"
+		"	if (ov(5u) == 7) i += 1;\n"
+		"	if (ov(u) == 8) i += 2;\n"
+		"	if (ov(b) == 5) i += 4;\n"
+		"	if (ov(r) == 1) i += 8;\n"
+		"	if (mv(5u) == 2 && mv(u) == 2) i += 16;\n"
+		"	if (cv(u) == 2 && cv(5u) == 2) i += 32;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

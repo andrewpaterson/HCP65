@@ -394,3 +394,27 @@ int main()
 	if (n == 3) r0 += 32;
 	return r0;
 }
+### Diff15ConvertedTemporaryToConst | 63 | DifferentialFindings.txt 15: a temporary a converting constructor or a conversion function by value makes binds to const K& or K&&, not K&
+struct K { unsigned v; K(unsigned x) : v(x) { } };
+struct ByValue { operator K() const { return K(3u); } };
+struct ByReference { K k; ByReference() : k(4u) { } operator K&() { return k; } };
+static int ov(K& x) { return 1; }
+static int ov(const K& x) { return 2 + (int)x.v; }
+static int mv(K& x) { return 1; }
+static int mv(K&& x) { return 2; }
+static int cv(const K& x) { return 1; }
+static int cv(K&& x) { return 2; }
+int main()
+{
+	unsigned u = 6u;
+	ByValue b;
+	ByReference r;
+	int i = 0;
+	if (ov(5u) == 7) i += 1;
+	if (ov(u) == 8) i += 2;
+	if (ov(b) == 5) i += 4;
+	if (ov(r) == 1) i += 8;
+	if (mv(5u) == 2 && mv(u) == 2) i += 16;
+	if (cv(u) == 2 && cv(5u) == 2) i += 32;
+	return i;
+}
