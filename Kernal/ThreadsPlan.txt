@@ -1,7 +1,7 @@
 Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1
-and Q2 answered (a); Q3 to Q8 for the user; nothing built
-Next: the user's answers to Q3 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
-Waiting on the user: Q3 to Q8, and the go to build
+to Q3 answered (a); Q4 to Q8 for the user; nothing built
+Next: the user's answers to Q4 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
+Waiting on the user: Q4 to Q8, and the go to build
 
 Threads on the HCP65 - plan
 ===========================
@@ -240,6 +240,7 @@ Q2  thread_local (T6): (a) in the compiler, so StandardLib's OBJECTS_PER_THREAD,
 Q3  Atomic against threads (T5): (a) the timer's NMI doesn't switch away from code with I set for up to a turn more,
     so Libc65's <atomic> is whole against threads with no change, and uncontended locks cost a few instructions; or
     (b) the NMI switches as now, and <atomic> and every lock go through a kernal call (about 3,100 cycles each).
+    Answered 2026-12-12: (a), the timer doesn't switch while I is set (for up to a turn more).
 Q4  StandardLib's locking on the W65C816, after A1's numbers: (a) compiled in for every W65C816 program, off unless
     another thread registers (a flag test on each way in); or (b) only in programs built with a define that asks for
     threads, the others as today.
