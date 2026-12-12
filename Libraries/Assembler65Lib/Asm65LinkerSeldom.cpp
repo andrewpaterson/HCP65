@@ -548,30 +548,13 @@ void CAsm65Linker::RelocateSeldom(void)
 	SAsm65LinkSection*			psLinkSection;
 	SAsm65LinkSection*			psTarget;
 	SAsm65Relocation*			psRelocation;
-	SAsm65Fixup*				psFixup;
 	int64						iSection;
 	int64						iValue;
 	int64						iField;
 	size						i;
 	size						j;
-	size						uiGlobal;
-	uint8						k;
-	CChars						szValue;
 
-	acBytes.Init();
-	for (i = 0; i < masObjects.NumElements(); i++)
-	{
-		psObject = masObjects.Get(i);
-		for (j = 0; j < psObject->pcObject->NumSections(); j++)
-		{
-			pcBytes = acBytes.Add();
-			pcBytes->Init();
-			if (GetLinkSection(i, j)->bSeldom)
-			{
-				pcBytes->Copy(&psObject->pcObject->GetSection(j)->cBytes);
-			}
-		}
-	}
+	SectionBytes(&acBytes, true);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -606,14 +589,7 @@ void CAsm65Linker::RelocateSeldom(void)
 				iValue += psTarget->uiAddress;
 				if (!psRelocation->bRelative)
 				{
-					psFixup = masSeldomFixups.Add();
-					psFixup->uiAddress = (uint32)iField;
-					psFixup->iImport = -1;
-					psFixup->iValue = iValue;
-					psFixup->uiBytes = psRelocation->uiBytes;
-					psFixup->bSigned = psRelocation->bSigned;
-					psFixup->bRelative = false;
-					psFixup->uiForm = psRelocation->uiForm;
+					AddFixup(&masSeldomFixups, (uint32)iField, psRelocation, iValue);
 				}
 			}
 			else
@@ -633,46 +609,10 @@ void CAsm65Linker::RelocateSeldom(void)
 					continue;
 				}
 			}
-			if (psRelocation->bRelative)
-			{
-				iValue -= iField;
-			}
-			if (!Asm65ApplyForm(psRelocation->uiForm, iField, &iValue))
-			{
-				Error(psObject->pcObject, psRelocation, "Address is not in the bank of the instruction using it", psSection->szName.Text());
-				continue;
-			}
-			if (!Asm65Fits(iValue, psRelocation->uiBytes, psRelocation->bSigned))
-			{
-				szValue.Init();
-				szValue.Append(iValue);
-				Error(psObject->pcObject, psRelocation, "Relocated value does not fit", szValue.Text());
-				szValue.Kill();
-				continue;
-			}
-			for (k = 0; k < psRelocation->uiBytes; k++)
-			{
-				pcBytes->SetValue(psRelocation->uiOffset + k, (uint8)((uint64)iValue >> (8 * k)));
-			}
+			WriteField(psObject->pcObject, psRelocation, pcBytes, iField, iValue);
 		}
 	}
-
-	for (i = 0; i < maiSeldomPlacement.NumElements(); i++)
-	{
-		uiGlobal = maiSeldomPlacement.GetValue(i);
-		pcBytes = acBytes.Get(uiGlobal);
-		psLinkSection = masSections.Get(uiGlobal);
-		for (j = 0; j < pcBytes->NumElements(); j++)
-		{
-			mcSeldomOutput.Write(psLinkSection->uiAddress + (uint32)j, pcBytes->GetValue(j));
-		}
-	}
-
-	for (i = 0; i < acBytes.NumElements(); i++)
-	{
-		acBytes.Get(i)->Kill();
-	}
-	acBytes.Kill();
+	WriteSectionBytes(&acBytes, &maiSeldomPlacement, &mcSeldomOutput);
 }
 
 

@@ -345,7 +345,10 @@ protected:
 	bool				Target(size uiObject, SAsm65Relocation* psRelocation, int64* piValue);
 	void				Relocate(void);
 	int32				FindImport(const char* szName);
-	void				AddFixup(uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue);
+	void				AddFixup(CArrayAsm65Fixups* pasFixups, uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue);
+	void				SectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, bool bSeldom);
+	void				WriteSectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, CArraySize* paiPlacement, CAsm65Output* pcOutput);
+	bool				WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, CArrayUint8* pcBytes, int64 iField, int64 iValue);
 	void				WriteMap(void);
 	void				BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom);
 	void				AppendMapSections(const char* szTitle, bool bRemoved);

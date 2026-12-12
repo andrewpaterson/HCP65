@@ -386,6 +386,8 @@ Repetition
       the kept names and the forbidden roots), and Walk(eWalk) sets the mode and puts it back.
   L5  RelocateSeldom copies Relocate (the byte arrays, the field write, the output), its message has drifted, and its
       fix-up is built by hand.
+      Built 2026-12-13: SectionBytes, WriteField (one message: a value that doesn't fit gives its bytes, tested in
+      TestAsmW65C816SeldomErrors) and WriteSectionBytes, and AddFixup takes the fix-ups' array.
   L6  Asm65Module's MakeSeldom repeats Make.
   L7  A section index to its object to GetSection, written inline: GetSection(uiSection).
   L8  The bank's alignment and the next bank, and "bigger than a bank", copied; 0x1000000 and the trampoline's 3 and

@@ -1114,6 +1114,17 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
+	//A value too big for its field in seldom code says so as the core's does (HCP65CleanupPlan1 L5).
+	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section data.gValue, keep\ngValue:\n.word 0\n"
+				  ".section text.Rare\n.global Rare\nRare:\nrtl\n.byte gValue\n");
+	szSource.Append(szLate);
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), NULL, true, true));
+	AssertTrue(strstr(cLinker.GetErrors(), "Relocated value does not fit") != NULL);
+	AssertTrue(strstr(cLinker.GetErrors(), " in 1 bytes'") != NULL);
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
 	//Data only Rare reads points at rodata, which points at more: neither is seldom (HCP65CleanupPlan1 L1).
 	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section text.Rare\n.global Rare\nRare:\nlda [gNames]:24\nrtl\n"
 				  ".section data.gNames\ngNames:\n.long Name\n.section rodata.Name\nName:\n.long Text\n.section rodata.Text\nText:\n.word 7\n");

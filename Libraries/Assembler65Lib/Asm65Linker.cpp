@@ -1894,15 +1894,16 @@ int32 CAsm65Linker::FindImport(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A relocatable link's field at uiAddress, from psRelocation, whose target
-// (plus its addend) TargetPlace found to be iValue.
+// A field at uiAddress for the loader to write, from psRelocation, whose
+// target (plus its addend) TargetPlace found to be iValue: a relocatable
+// link's (masFixups) or the seldom module's (masSeldomFixups).
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::AddFixup(uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue)
+void CAsm65Linker::AddFixup(CArrayAsm65Fixups* pasFixups, uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue)
 {
 	SAsm65Fixup*	psFixup;
 
-	psFixup = masFixups.Add();
+	psFixup = pasFixups->Add();
 	psFixup->uiAddress = uiAddress;
 	psFixup->iImport = miTargetImport;
 	psFixup->iValue = iValue;
@@ -2046,6 +2047,115 @@ void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 
 
 //////////////////////////////////////////////////////////////////////////
+//
+// A copy of each section's bytes, in masSections' order, to relocate: the
+// core's (IsCore) or, if bSeldom, the seldom module's; the others empty.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::SectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, bool bSeldom)
+{
+	SAsm65LinkObject*	psObject;
+	SAsm65LinkSection*	psLinkSection;
+	CArrayUint8*		pcBytes;
+	size				i;
+	size				j;
+
+	pacBytes->Init();
+	for (i = 0; i < masObjects.NumElements(); i++)
+	{
+		psObject = masObjects.Get(i);
+		for (j = 0; j < psObject->pcObject->NumSections(); j++)
+		{
+			pcBytes = pacBytes->Add();
+			pcBytes->Init();
+			psLinkSection = GetLinkSection(i, j);
+			if (bSeldom ? psLinkSection->bSeldom : IsCore(psLinkSection))
+			{
+				pcBytes->Copy(&psObject->pcObject->GetSection(j)->cBytes);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The relocated bytes of the sections paiPlacement lists, at their
+// addresses, into pcOutput; then the copies are freed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::WriteSectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, CArraySize* paiPlacement, CAsm65Output* pcOutput)
+{
+	CArrayUint8*		pcBytes;
+	SAsm65LinkSection*	psLinkSection;
+	size				uiGlobal;
+	size				i;
+	size				j;
+
+	for (i = 0; i < paiPlacement->NumElements(); i++)
+	{
+		uiGlobal = paiPlacement->GetValue(i);
+		pcBytes = pacBytes->Get(uiGlobal);
+		psLinkSection = masSections.Get(uiGlobal);
+		for (j = 0; j < pcBytes->NumElements(); j++)
+		{
+			pcOutput->Write(psLinkSection->uiAddress + (uint32)j, pcBytes->GetValue(j));
+		}
+	}
+
+	for (i = 0; i < pacBytes->NumElements(); i++)
+	{
+		pacBytes->Get(i)->Kill();
+	}
+	pacBytes->Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iValue written into psRelocation's field, at iField, in pcBytes (its
+// section's): made relative to the field if the relocation is, put in its
+// form, and checked to fit.  False, with an error, if it can't be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, CArrayUint8* pcBytes, int64 iField, int64 iValue)
+{
+	CChars	szValue;
+	uint8	k;
+
+	if (psRelocation->bRelative)
+	{
+		iValue -= iField;
+	}
+	if (!Asm65ApplyForm(psRelocation->uiForm, iField, &iValue))
+	{
+		Error(pcObject, psRelocation, "Address is not in the bank of the instruction using it", pcObject->GetSection(psRelocation->uiSection)->szName.Text());
+		return false;
+	}
+	if (!Asm65Fits(iValue, psRelocation->uiBytes, psRelocation->bSigned))
+	{
+		szValue.Init();
+		szValue.Append(iValue);
+		szValue.Append(" in ");
+		szValue.Append((uint32)psRelocation->uiBytes);
+		szValue.Append(psRelocation->bSigned ? " signed bytes" : " bytes");
+		Error(pcObject, psRelocation, "Relocated value does not fit", szValue.Text());
+		szValue.Kill();
+		return false;
+	}
+	for (k = 0; k < psRelocation->uiBytes; k++)
+	{
+		pcBytes->SetValue(psRelocation->uiOffset + k, (uint8)((uint64)iValue >> (8 * k)));
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The core's sections relocated into mcOutput.
+//
+//////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::Relocate(void)
 {
 	CArrayTemplate<CArrayUint8>	acBytes;
@@ -2057,24 +2167,9 @@ void CAsm65Linker::Relocate(void)
 	int64						iValue;
 	size						i;
 	size						j;
-	size						uiGlobal;
 	uint8						k;
-	CChars						szValue;
 
-	acBytes.Init();
-	for (i = 0; i < masObjects.NumElements(); i++)
-	{
-		psObject = masObjects.Get(i);
-		for (j = 0; j < psObject->pcObject->NumSections(); j++)
-		{
-			pcBytes = acBytes.Add();
-			pcBytes->Init();
-			if (IsCore(GetLinkSection(i, j)))
-			{
-				pcBytes->Copy(&psObject->pcObject->GetSection(j)->cBytes);
-			}
-		}
-	}
+	SectionBytes(&acBytes, false);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
@@ -2100,7 +2195,7 @@ void CAsm65Linker::Relocate(void)
 			}
 			if (mbRelocatable && ((miTargetImport >= 0) || (mbTargetMoves && !psRelocation->bRelative)))
 			{
-				AddFixup(psLinkSection->uiAddress + psRelocation->uiOffset, psRelocation, iValue);
+				AddFixup(&masFixups, psLinkSection->uiAddress + psRelocation->uiOffset, psRelocation, iValue);
 				if (miTargetImport >= 0)
 				{
 					//The loader writes it.
@@ -2111,49 +2206,10 @@ void CAsm65Linker::Relocate(void)
 					continue;
 				}
 			}
-			if (psRelocation->bRelative)
-			{
-				iValue -= (int64)psLinkSection->uiAddress + psRelocation->uiOffset;
-			}
-			if (!Asm65ApplyForm(psRelocation->uiForm, (int64)psLinkSection->uiAddress + psRelocation->uiOffset, &iValue))
-			{
-				Error(psObject->pcObject, psRelocation, "Address is not in the bank of the instruction using it", psSection->szName.Text());
-				continue;
-			}
-			if (!Asm65Fits(iValue, psRelocation->uiBytes, psRelocation->bSigned))
-			{
-				szValue.Init();
-				szValue.Append(iValue);
-				szValue.Append(" in ");
-				szValue.Append((uint32)psRelocation->uiBytes);
-				szValue.Append(psRelocation->bSigned ? " signed bytes" : " bytes");
-				Error(psObject->pcObject, psRelocation, "Relocated value does not fit", szValue.Text());
-				szValue.Kill();
-				continue;
-			}
-			for (k = 0; k < psRelocation->uiBytes; k++)
-			{
-				pcBytes->SetValue(psRelocation->uiOffset + k, (uint8)((uint64)iValue >> (8 * k)));
-			}
+			WriteField(psObject->pcObject, psRelocation, pcBytes, (int64)psLinkSection->uiAddress + psRelocation->uiOffset, iValue);
 		}
 	}
-
-	for (i = 0; i < maiPlacement.NumElements(); i++)
-	{
-		uiGlobal = maiPlacement.GetValue(i);
-		pcBytes = acBytes.Get(uiGlobal);
-		psLinkSection = masSections.Get(uiGlobal);
-		for (j = 0; j < pcBytes->NumElements(); j++)
-		{
-			mcOutput.Write(psLinkSection->uiAddress + (uint32)j, pcBytes->GetValue(j));
-		}
-	}
-
-	for (i = 0; i < acBytes.NumElements(); i++)
-	{
-		acBytes.Get(i)->Kill();
-	}
-	acBytes.Kill();
+	WriteSectionBytes(&acBytes, &maiPlacement, &mcOutput);
 
 	if (mbLazy)
 	{
