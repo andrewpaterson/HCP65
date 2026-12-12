@@ -24,6 +24,7 @@
 #include "SupportLib/FontReader.h"
 #include "SupportLib/FontDescription.h"
 #include "WindowLib/Window.h"
+#include "WindowLib/Canvas.h"
 #include "WindowLib/JewelTheme.h"
 #include "WindowLib/ButtonImages.h"
 #include "WindowLib/CheckBoxImages.h"
@@ -47,6 +48,19 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A colour read is the one expected.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertWinHCP65Colour(uint8 uiRed, uint8 uiGreen, uint8 uiBlue, uint8 r, uint8 g, uint8 b)
+{
+	AssertInt(uiRed, r);
+	AssertInt(uiGreen, g);
+	AssertInt(uiBlue, b);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A theme's colours are the window palette's entries, 1 on, in the order
 // they are added; the second of two the same is the first's entry.  Any
 // other colour is a direct colour pixel: red's top five bits, then
@@ -59,6 +73,9 @@ void TestWinHCP65Colours(void)
 {
 	CWinHCP65Colours	cColours;
 	int					i;
+	uint8				r;
+	uint8				g;
+	uint8				b;
 
 	cColours.Init();
 	AssertSize(0, cColours.NumWindowColours());
@@ -116,6 +133,27 @@ void TestWinHCP65Colours(void)
 	AssertInt(4, cColours.Edge(4, 2, 128));
 	AssertInt(1, cColours.Edge(1, 2, 128));
 	AssertInt(2, cColours.Edge(2, 2, 100));
+
+	//Each entry's colour, as the Video Board's driver loads the palette: an edge's level is between its pair's
+	//background and text, rounded.  Entries the palette has no colour in are black.
+	AssertTrue(cColours.Colour(0, &r, &g, &b));
+	AssertWinHCP65Colour(0, 0, 0, r, g, b);
+	AssertTrue(cColours.Colour(3, &r, &g, &b));
+	AssertWinHCP65Colour(0x2B, 0x2D, 0x31, r, g, b);
+	AssertTrue(cColours.Colour(4, &r, &g, &b));
+	AssertWinHCP65Colour(0x35, 0x74, 0xF0, r, g, b);
+	AssertFalse(cColours.Colour(5, &r, &g, &b));
+	AssertWinHCP65Colour(0, 0, 0, r, g, b);
+	AssertTrue(cColours.Colour(64, &r, &g, &b));
+	AssertWinHCP65Colour(73, 75, 78, r, g, b);
+	AssertTrue(cColours.Colour(67, &r, &g, &b));
+	AssertWinHCP65Colour(164, 165, 167, r, g, b);
+	AssertTrue(cColours.Colour(69, &r, &g, &b));
+	AssertWinHCP65Colour(225, 225, 226, r, g, b);
+	AssertTrue(cColours.Colour(70, &r, &g, &b));
+	AssertWinHCP65Colour(44, 55, 76, r, g, b);
+	AssertFalse(cColours.Colour(76, &r, &g, &b));
+	AssertFalse(cColours.Colour(255, &r, &g, &b));
 
 	//No more than the palette's 63.
 	for (i = 4; i < WIN_HCP65_WINDOW_COLOURS; i++)
@@ -849,6 +887,113 @@ void TestWinHCP65Font(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A canvas's pixels read back are colours (DRGViewPlan D-8): each entry's
+// colour in the window palette, a byte each of red, green and blue, and on
+// a transparent canvas its coverage as opacity.  A colour drawn that isn't
+// the palette's reads back as the nearest that is.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65ReadPixels(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CCanvas>				pOpaque;
+	Ptr<CCanvas>				pTransparent;
+	Ptr<CImage>					pImage;
+	CWinHCP65Colours*			pcColours;
+	CInt32Rect					cBox;
+	CInt32Rect					cArea;
+	SInt32Vec2					sSize;
+	uint8						r;
+	uint8						g;
+	uint8						b;
+	uint8						ur;
+	uint8						ug;
+	uint8						ub;
+	uint8*						puiPixel;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	ORoot()->Add(pFactory);
+	pcColours = pFactory->GetColours();
+	WinHCP65JewelDarkColours(pcColours);
+	AssertTrue(pcColours->Colour((uint8)(1 + TC_Panel), &r, &g, &b));
+	AssertTrue(pcColours->Colour((uint8)(1 + TC_Text), &ur, &ug, &ub));
+	pWindow = OMalloc<CWindow>("Pixels", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	ORoot()->Add(pWindow);
+
+	//An opaque canvas: the panel's colour, and one off the text's, which is drawn as the text's.
+	sSize.Init(8, 3);
+	pOpaque = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	AssertTrue(pOpaque->PrepareNativeCanvas(sSize));
+	cBox.Init(0, 0, 7, 2);
+	pOpaque->DrawBox(&cBox, true, Set32BitColour(r, g, b, (uint8)255));
+	pOpaque->DrawPixel(5, 1, Set32BitColour((uint8)(ur ^ 1), ug, ub, (uint8)255));
+	pImage = pOpaque->ReadPixels();
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		AssertInt(8, pImage->GetWidth());
+		AssertInt(3, pImage->GetHeight());
+		AssertSize(3, pImage->GetPixelByteStride());
+		puiPixel = (uint8*)pImage->GetData();
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+		puiPixel = &((uint8*)pImage->GetData())[(1 * 8 + 5) * 3];
+		AssertWinHCP65Colour(ur, ug, ub, puiPixel[0], puiPixel[1], puiPixel[2]);
+		puiPixel = &((uint8*)pImage->GetData())[(2 * 8 + 7) * 3];
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+	}
+
+	//Part of it.
+	cArea.Init(4, 1, 7, 3);
+	pImage = pOpaque->ReadPixels(&cArea);
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		AssertInt(3, pImage->GetWidth());
+		AssertInt(2, pImage->GetHeight());
+		puiPixel = &((uint8*)pImage->GetData())[1 * 3];
+		AssertWinHCP65Colour(ur, ug, ub, puiPixel[0], puiPixel[1], puiPixel[2]);
+		puiPixel = (uint8*)pImage->GetData();
+		AssertWinHCP65Colour(r, g, b, puiPixel[0], puiPixel[1], puiPixel[2]);
+	}
+
+	//A transparent canvas: what isn't drawn is black with no opacity.
+	sSize.Init(4, 2);
+	pTransparent = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	AssertTrue(pTransparent->SetTransparent(true));
+	AssertTrue(pTransparent->PrepareNativeCanvas(sSize));
+	pTransparent->DrawPixel(2, 1, Set32BitColour(ur, ug, ub, (uint8)255));
+	pImage = pTransparent->ReadPixels();
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNotNull())
+	{
+		AssertSize(4, pImage->GetPixelByteStride());
+		puiPixel = &((uint8*)pImage->GetData())[(1 * 4 + 2) * 4];
+		AssertWinHCP65Colour(ur, ug, ub, puiPixel[0], puiPixel[1], puiPixel[2]);
+		AssertInt(255, puiPixel[3]);
+		puiPixel = (uint8*)pImage->GetData();
+		AssertWinHCP65Colour(0, 0, 0, puiPixel[0], puiPixel[1], puiPixel[2]);
+		AssertInt(0, puiPixel[3]);
+	}
+
+	pImage = NULL;
+	pOpaque = NULL;
+	pTransparent = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65(void)
@@ -866,6 +1011,7 @@ void TestWinHCP65(void)
 	TestWinHCP65Devices();
 	TestWinHCP65Theme();
 	TestWinHCP65Font();
+	TestWinHCP65ReadPixels();
 
 	TestStatistics();
 }

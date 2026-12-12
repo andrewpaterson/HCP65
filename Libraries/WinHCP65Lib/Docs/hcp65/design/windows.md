@@ -51,6 +51,11 @@ where the entry is the whole pixel, between at a smooth edge.  An edge's colour 
 isn't known until the canvas is drawn on its parent, so the canvas keeps how much instead of which colour, and
 [`CWinHCP65Canvas::Put`] chooses the entry then.  The coverage never reaches a window's canvas or the screen.
 
+A canvas's pixels read back ([`CWinHCP65Canvas::ReadPixels`], for the redraw check and tests) are colours, as on
+every other platform: a byte each of red, green and blue, each pixel's entry's colour in the window palette
+([`CWinHCP65Colours::Colour`], an edge's worked out as the Video Board's driver loads it), and on a transparent canvas
+a byte of opacity, its coverage (the user, 2026-12-12).
+
 When a window presents, nothing is converted and no copy of the screen is kept.  The window's canvas is an image
 the kernal has a handle to ([`CWinHCP65Canvas::GetScreenImage`]), in the window palette.
 [`CWinHCP65WindowFactory::Show`] has the boards draw the area that changed from every window's canvas, the lowest
@@ -138,7 +143,7 @@ tells the window on top.  A window waiting for events polls the ports every time
 ## Tested
 
 - TestHCP65Lib's `TestWinHCP65`: the colours (a theme's entry, the nearest direct colour, the nearest entry, a pair's
-  edges and a hard edge, the palette full) and the keys (pressed and let go, extended, faked shifts, Pause, what is no key's).
+  edges and a hard edge, the palette full, each entry's colour) and the keys (pressed and let go, extended, faked shifts, Pause, what is no key's).
 - Its kernal test `Window` (`TEST_HCP65_KERNAL_ONLY=Window`): `wintest.exe` shows a WindowLib window on the Window
   machine; the test reads the Video Board's frame (the panel and a box as the window palette's entries, a box of
   another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
@@ -155,6 +160,8 @@ tells the window on top.  A window waiting for events polls the ports every time
   not a theme's refused.
 - `TestWinHCP65`'s font test writes TestWindowLib's Inter 14 and reads it back: its name and sizes, every glyph by
   its key, the picture's opacity, and a file cut short or not a font's refused.
+- `TestWinHCP65`'s read-back test draws on an opaque canvas and a transparent one and reads them back as colours: a
+  theme's colour, a colour near the text's read as the text's, part of a canvas, and coverage as opacity.
 - `TestWinHCP65`'s devices test reads WinInputLib's XML and compares the two descriptions it gives with the ones
   the tables make: their sources, values, tests, generics and variables.  It fails when the XML changes and
   `DeviceTables.py` hasn't been run.
@@ -213,7 +220,6 @@ gone); one of the theme's images, the eye, is 351M.
 - A picture in direct colour drawn on a canvas (a canvas is the window palette's entries only: a
   [`CWinHCP65View`] shows one).  A view's frame in direct colour or a palette of its own hasn't been shown on the
   machine (the test's is the window palette's), nor a component over a view, nor a frame sized to its view.
-- A window's pixels read back ([`CWindow`]'s read-back) are entries, not colours.
 - Where two smooth edges meet in a transparent canvas, the one that covers more of the pixel stays: they aren't
   mixed.
 - No sound factory.

@@ -274,3 +274,64 @@ uint8 CWinHCP65Colours::Edge(uint8 uiText, uint8 uiBackground, uint8 uiCoverage)
 	}
 	return (uiCoverage >= 128) ? uiText : uiBackground;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The colour the window palette shows uiEntry as: 0 black, a theme's
+// colour its own, an edge's the colour its level is between its pair's
+// background and text, as the Video Board's driver makes it.  False, and
+// black, for an entry the palette has no colour in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Colours::Colour(uint8 uiEntry, uint8* puiRed, uint8* puiGreen, uint8* puiBlue) const
+{
+	size	uiPair;
+	size	uiLevel;
+	uint8	uiText;
+	uint8	uiBackground;
+
+	*puiRed = 0;
+	*puiGreen = 0;
+	*puiBlue = 0;
+	if (uiEntry == 0)
+	{
+		return true;
+	}
+	if (uiEntry < WIN_HCP65_WINDOW_FIRST_EDGE)
+	{
+		if ((size)(uiEntry - WIN_HCP65_WINDOW_FIRST) >= muiNumColours)
+		{
+			return false;
+		}
+		*puiRed = mauiRed[uiEntry - WIN_HCP65_WINDOW_FIRST];
+		*puiGreen = mauiGreen[uiEntry - WIN_HCP65_WINDOW_FIRST];
+		*puiBlue = mauiBlue[uiEntry - WIN_HCP65_WINDOW_FIRST];
+		return true;
+	}
+
+	uiPair = (size)(uiEntry - WIN_HCP65_WINDOW_FIRST_EDGE) / (WIN_HCP65_WINDOW_LEVELS - 2);
+	uiLevel = (size)(uiEntry - WIN_HCP65_WINDOW_FIRST_EDGE) % (WIN_HCP65_WINDOW_LEVELS - 2) + 1;
+	if (uiPair >= muiNumPairs)
+	{
+		return false;
+	}
+	uiText = (uint8)(mauiPairText[uiPair] - WIN_HCP65_WINDOW_FIRST);
+	uiBackground = (uint8)(mauiPairBackground[uiPair] - WIN_HCP65_WINDOW_FIRST);
+	*puiRed = Between(mauiRed[uiText], mauiRed[uiBackground], uiLevel);
+	*puiGreen = Between(mauiGreen[uiText], mauiGreen[uiBackground], uiLevel);
+	*puiBlue = Between(mauiBlue[uiText], mauiBlue[uiBackground], uiLevel);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Level uiLevel of an edge, 1 to WIN_HCP65_WINDOW_LEVELS - 2, from the
+// background to the text, rounded to the nearest.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CWinHCP65Colours::Between(uint8 uiText, uint8 uiBackground, size uiLevel)
+{
+	return (uint8)(((size)uiBackground * ((WIN_HCP65_WINDOW_LEVELS - 1) - uiLevel) + (size)uiText * uiLevel + (WIN_HCP65_WINDOW_LEVELS - 1) / 2) / (WIN_HCP65_WINDOW_LEVELS - 1));
+}

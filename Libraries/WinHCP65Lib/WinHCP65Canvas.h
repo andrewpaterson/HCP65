@@ -57,6 +57,7 @@ public:
 	Ptr<CImage>		GetNativeImage(void) const;
 	bool			HasCoverage(void) const;
 	bool			GetScreenImage(uint16* puiImage, bool bTransparent);
+	Ptr<CImage>		ReadPixels(CInt32Rect* pcArea) override;
 
 	void			DrawBox(CInt32Rect* pcRectangle, bool bFilled, ARGB32 sColour) override;
 	void			DrawHole(CInt32Rect* pcRectangle);

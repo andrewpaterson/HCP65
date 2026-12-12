@@ -1,6 +1,6 @@
-Status: in progress 2026-12-11 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view and the console lending the keyboard (Q6) built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: D-10 (profile the glyph set-up), D-8, D-9, then Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
-Waiting on the user: nothing
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back) and D-10's profile built: Part D is built but D-9 and D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: D-9, then Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
+Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -391,6 +391,10 @@ D-7 Text drawn straight into the palettised canvas (Q9 (a); the user, 2026-12-12
 D-8 A window's pixels read back as colours (Q9 (c)).  CCanvas::ReadPixels on the HCP65 gives the window palette's
     entries; WinHCP65Lib's canvas makes them colours through the window palette (a table of 256), with coverage as
     opacity for a transparent canvas.  Tested by TestWinHCP65 (an entry, a colour of the theme, an edge).
+    Built 2026-12-12: CWinHCP65Colours::Colour gives an entry's colour (an edge's worked out as the driver loads
+    it, no table), CWinHCP65Canvas::ReadPixels a byte each of red, green and blue, and of opacity on a transparent
+    canvas.  TestWinHCP65's colours test checks entries and edges, its read-back test an opaque canvas, part of it
+    and a transparent one (2,814 run, 0 failed, Release x64).
 D-9 The console takes the keyboard back once it is free (Q9 (e)).  A program that gives the picture back still
     holding the PS2 Board's port 1 leaves the console on the UART's port if the console is read meanwhile.  The
     kernal's console tries the keyboard again at each read while its input has fallen back to the UART and there is
@@ -403,6 +407,20 @@ D-10 Profile the glyph set-up (the user, 2026-12-12).  Each new glyph's blitter 
     SoftFloat; the row blitters 2.9M), FindCel 3.5M and RemoveForgottenBlitters 3.6M (2.3M of it the object
     system's stack pointers).  Profile it on its own, a glyph at a time, and say what could be done; nothing built
     without the user's go.
+    Profiled 2026-12-12, after D-7 (the window text test, TestHCP65Lib Release x64, the profile's call tree): the
+    run is 434M cycles (452M before D-7), text 29.6M (47M), of which the glyph set-up 20.8M: 15 glyphs asked for,
+    12 made, 1.4M a glyph asked for (56 ms at 25 MHz), 1.7M a glyph made.
+      CImageBlitter::Configure (ConfigureDestination) 10.7M, 0.9M a glyph: PopulateOpacityFormat 7.5M, which
+        reads 1,457 opacities through a channel accessor that converts each byte to a float (SoftFloat 3.3M, 3 calls
+        a read, about 5,200 cycles a read); the row blitters by opacity 2.7M.
+      CImageCelBlitterCache::FindCel 3.5M and RemoveForgottenBlitters 3.6M, each walking the cache's blitters once
+        a glyph with stack pointers (2.2M and 2.3M of it the object system's RemoveStackFromTryFree, 495 and 510
+        calls).
+    What could be done, all SupportLib (none built; the user's go asked):
+      (a) PopulateOpacityFormat reads an 8-bit opacity as the byte it is, no float: about 7M of the 7.5M.
+      (b) FindCel and RemoveForgottenBlitters walk the blitters with plain pointers, not Ptrs, and the forgotten
+        blitters are looked for only when a cel has been freed since the last look: about 5-6M of the 7.1M.
+      Together about 12M of 20.8M, 1M a glyph made (40 ms at 25 MHz).
 
 
 Part E: DRGShrink

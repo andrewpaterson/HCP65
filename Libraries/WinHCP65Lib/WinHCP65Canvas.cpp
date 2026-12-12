@@ -766,6 +766,73 @@ bool CWinHCP65Canvas::DrawCel(int iX, int iY, int iWidth, int iHeight, Ptr<CImag
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The canvas's pixels in pcArea (all of them if it is NULL) in colours: a
+// byte of red, green and blue each, the window palette's colour of each
+// pixel's entry, then on a transparent canvas a byte of opacity, its
+// coverage.  The redraw check and tests read them; a pixel not drawn on
+// a transparent canvas is black with no opacity.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> CWinHCP65Canvas::ReadPixels(CInt32Rect* pcArea)
+{
+	Ptr<CImage>	pDest;
+	CInt32Rect	cRead;
+	uint8*		puiSource;
+	uint8*		puiDest;
+	size		uiDestStride;
+	int32		x;
+	int32		y;
+
+	if (mbPixelsLent)
+	{
+		gcLogger.Error2(__METHOD__, " Can't read the canvas's pixels while they are lent.", NULL);
+		return NULL;
+	}
+	if ((mpcImage == NULL) || (mpcImage->GetWidth() == 0) || (mpcImage->GetHeight() == 0))
+	{
+		return NULL;
+	}
+	cRead.Init(0, 0, (int32)mpcImage->GetWidth(), (int32)mpcImage->GetHeight());
+	if (pcArea)
+	{
+		cRead.ClipTo(pcArea);
+	}
+	if ((cRead.GetWidth() <= 0) || (cRead.GetHeight() <= 0))
+	{
+		return NULL;
+	}
+
+	if (muiStride == 1)
+	{
+		pDest = OMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		uiDestStride = 3;
+	}
+	else
+	{
+		pDest = OMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
+		uiDestStride = 4;
+	}
+	puiDest = (uint8*)pDest->GetData();
+	for (y = cRead.GetTop(); y < cRead.GetBottom(); y++)
+	{
+		puiSource = Pixel(cRead.GetLeft(), y);
+		for (x = cRead.GetLeft(); x < cRead.GetRight(); x++)
+		{
+			mpcColours->Colour(puiSource[muiIndexAt], &puiDest[0], &puiDest[1], &puiDest[2]);
+			if (uiDestStride == 4)
+			{
+				puiDest[3] = puiSource[muiCoverageAt];
+			}
+			puiSource += muiStride;
+			puiDest += uiDestStride;
+		}
+	}
+	return pDest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The maps' viewport drawn with its top left at the canvas's, inside
 // pcClip.  SupportLib's cel blitters draw straight into the canvas,
 // through the text blitter (CWinHCP65TextBlitter), which makes each

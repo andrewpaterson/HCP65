@@ -57,10 +57,13 @@ public:
 	uint16	Pixel(uint8 uiRed, uint8 uiGreen, uint8 uiBlue) const;
 	uint8	Index(uint8 uiRed, uint8 uiGreen, uint8 uiBlue);
 	uint8	Edge(uint8 uiText, uint8 uiBackground, uint8 uiCoverage) const;
+	bool	Colour(uint8 uiEntry, uint8* puiRed, uint8* puiGreen, uint8* puiBlue) const;
 
 protected:
 	size	Bucket(uint8 uiRed, uint8 uiGreen, uint8 uiBlue) const;
 	uint8	Find(uint8 uiRed, uint8 uiGreen, uint8 uiBlue) const;
+
+	static uint8	Between(uint8 uiText, uint8 uiBackground, size uiLevel);
 };
 
 
