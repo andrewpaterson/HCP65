@@ -40,8 +40,9 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 // a vtable entry) through a trampoline, a W65C816 jml whose operand is the
 // place's offset in the module: the loader adds the module's address to
 // each, from __seldom_trampolines to __seldom_trampolines_end, 4 bytes
-// apiece.  It needs unused sections removed (SetRemoveUnused), and isn't
-// for a lazy or relocatable program.
+// apiece.  It needs unused sections removed (SetRemoveUnused) and banks
+// (SetBankSize: the 65C64 has none), and isn't for a lazy or relocatable
+// program.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::SetSeldom(void)
@@ -76,32 +77,6 @@ void CAsm65Linker::AddSeldomForbidden(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether szName is a seldom entry, or one of its register entries
-// (_Name.ax: the compiler's entry taking its arguments in registers,
-// which is what a direct call uses).
-//
-//////////////////////////////////////////////////////////////////////////
-bool CAsm65Linker::IsSeldomEntry(const char* szName)
-{
-	size		i;
-	const char*	szEntry;
-	size		uiLength;
-
-	for (i = 0; i < maszSeldomEntries.NumElements(); i++)
-	{
-		szEntry = maszSeldomEntries.GetText(i);
-		uiLength = strlen(szEntry);
-		if ((strncmp(szEntry, szName, uiLength) == 0) && ((szName[uiLength] == '\0') || (szName[uiLength] == '.')))
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Marks what the roots reach without a seldom entry; the used text and
 // rodata sections that aren't reached are seldom (sections placed with an
 // address and the linker's stubs aren't).  Data and bss are never seldom.
@@ -121,6 +96,11 @@ void CAsm65Linker::MarkSeldom(void)
 	if (!mbRemoveUnused || mbLazy || mbRelocatable)
 	{
 		mcErrors.Add("link", 0, 0, "Seldom code needs unused sections removed, and a program that isn't lazy or relocatable");
+		return;
+	}
+	if (muiBankSize == 0)
+	{
+		mcErrors.Add("link", 0, 0, "Seldom code needs banks (SetBankSize): it is the W65C816's");
 		return;
 	}
 	for (i = 0; i < masSections.NumElements(); i++)
@@ -146,6 +126,7 @@ void CAsm65Linker::MarkSeldom(void)
 			}
 		}
 	}
+	KeepPointedAtRodata();
 	for (i = 0; i < maszSeldomEntries.NumElements(); i++)
 	{
 		psGlobal = GetGlobal(maszSeldomEntries.GetText(i));
@@ -160,6 +141,54 @@ void CAsm65Linker::MarkSeldom(void)
 			mcErrors.Add("link", 0, 0, "A seldom entry is reached another way", maszSeldomEntries.GetText(i));
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Rodata a placed section outside seldom code points at isn't seldom: a
+// place outside the module can't hold the address of rodata in it (only
+// code has trampolines).  It happens when data only seldom code reads
+// points at rodata (data is never seldom).  Unmarked, and what that rodata
+// points at in turn, until nothing changes; it is early.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::KeepPointedAtRodata(void)
+{
+	SAsm65LinkObject*	psObject;
+	SAsm65LinkSection*	psLinkSection;
+	SAsm65LinkSection*	psTarget;
+	SAsm65Relocation*	psRelocation;
+	int64				iSection;
+	int64				iValue;
+	size				i;
+	size				j;
+	bool				bChanged;
+
+	do
+	{
+		bChanged = false;
+		for (i = 0; i < masObjects.NumElements(); i++)
+		{
+			psObject = masObjects.Get(i);
+			for (j = 0; j < psObject->pcObject->NumRelocations(); j++)
+			{
+				psRelocation = psObject->pcObject->GetRelocation(j);
+				psLinkSection = GetLinkSection(i, psRelocation->uiSection);
+				if (!IsPlaced(psLinkSection) || psLinkSection->bSeldom || !TargetPlace(i, psRelocation, &iSection, &iValue) || (iSection < 0))
+				{
+					continue;
+				}
+				psTarget = masSections.Get((size)iSection);
+				if (psTarget->bSeldom && (SectionKind((size)iSection) == ASK65_ReadOnly))
+				{
+					psTarget->bSeldom = false;
+					bChanged = true;
+				}
+			}
+		}
+	}
+	while (bChanged);
 }
 
 

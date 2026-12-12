@@ -1067,10 +1067,11 @@ void TestAsmW65C816Seldom(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816SeldomErrors(void)
 {
-	CAsm65Object		cObject;
-	CAsm65Linker		cLinker;
-	CChars				szSource;
-	const char*			szLate;
+	CAsm65Object			cObject;
+	CAsm65Linker			cLinker;
+	CAsmW65C816Assembler	cAssembler;
+	CChars					szSource;
+	const char*				szLate;
 
 	szLate = ".section text.Late\n.global Late\nLate:\nrtl\n";
 
@@ -1113,8 +1114,65 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
+	//Data only Rare reads points at rodata, which points at more: neither is seldom (HCP65CleanupPlan1 L1).
+	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section text.Rare\n.global Rare\nRare:\nlda [gNames]:24\nrtl\n"
+				  ".section data.gNames\ngNames:\n.long Name\n.section rodata.Name\nName:\n.long Text\n.section rodata.Text\nText:\n.word 7\n");
+	szSource.Append(szLate);
+	AssertTrue(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), NULL, true, true));
+	AssertString("", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
 	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, gszTestAsmW65C816Seldom, NULL, false, false));
 	AssertString("link: Seldom code needs unused sections removed, and a program that isn't lazy or relocatable\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+
+	//No banks, as on the 65C64 (HCP65CleanupPlan1 L2).
+	cObject.Init("seldom");
+	cAssembler.Init();
+	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
+	cAssembler.Kill();
+	cLinker.Init();
+	cLinker.SetRemoveUnused(true);
+	cLinker.AddObject(&cObject);
+	cLinker.SetAddress(ASK65_Text, 0x010000);
+	cLinker.SetSeldom();
+	cLinker.AddSeldomEntry("Rare");
+	AssertFalse(cLinker.Link());
+	AssertString("link: Seldom code needs banks (SetBankSize): it is the W65C816's\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A late entry and a seldom entry each match their register entries too
+// (Name.ax, which a direct call uses): code reached only through Late.ax
+// is late, and Rare.ax is seldom: its address is its trampoline
+// (HCP65CleanupPlan1 L3).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsmW65C816EntryForms(void)
+{
+	CAsm65Object	cObject;
+	CAsm65Linker	cLinker;
+	int64			iLate;
+	int64			iRare;
+	int64			iTrampolines;
+
+	AssertTrue(TestAsmW65C816LinkSeldom(&cLinker, &cObject,
+		".section text.Start, keep\njsl Late.ax\njsl Rare.ax\nstp\n"
+		".section text.Late\n.global Late\n.global Late.ax\nLate:\nLate.ax:\nrtl\n"
+		".section text.Rare\n.global Rare\n.global Rare.ax\nRare:\nRare.ax:\nrtl\n", NULL, true, true));
+	AssertString("", cLinker.GetErrors());
+	AssertTrue(cLinker.GetSymbol("Late.ax", &iLate));
+	AssertTrue((iLate >= 0x01C000) && (iLate < 0x01D000));
+	AssertTrue(cLinker.GetSymbol("Rare.ax", &iRare));
+	AssertTrue(cLinker.GetSymbol("__seldom_trampolines", &iTrampolines));
+	AssertLong(iTrampolines, iRare);
 	cLinker.Kill();
 	cObject.Kill();
 }
@@ -1137,6 +1195,7 @@ void TestAsmW65C816(void)
 	TestAsmW65C816Banks();
 	TestAsmW65C816Seldom();
 	TestAsmW65C816SeldomErrors();
+	TestAsmW65C816EntryForms();
 
 	CW65C816InstructionFactory::GetInstance()->Kill();
 	TestStatistics();

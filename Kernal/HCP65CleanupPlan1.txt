@@ -373,6 +373,12 @@ Bugs
       over until nothing changes (or the error documented and tested).
   L2  Seldom code on the 65C64 (a bank size of 0) isn't refused.
   L3  IsLateEntry matches names exactly and IsSeldomEntry also their .ax forms: one IsEntry.
+  Built 2026-12-12: L1 KeepPointedAtRodata, in MarkSeldom: rodata a placed section outside seldom code points at, and
+  what it points at in turn, isn't seldom; L2 seldom code with no banks is refused ("Seldom code needs banks"); L3
+  IsEntry, for both lists.  TestAsmW65C816SeldomErrors (data only Rare reads pointing at rodata pointing at more,
+  which failed to link before; no banks) and TestAsmW65C816EntryForms (Late.ax late, Rare.ax seldom).
+  TestAssembler65Lib 2,543 asserts, none failed.  No link that worked changes: L1's and L2's cases were errors, and
+  the kernal's late entries have no .ax forms (Kernal.map).
 Repetition
   L4  The entry checks' loop (twice), a global's name to its section (three times), and the walk mode set and put
       back.

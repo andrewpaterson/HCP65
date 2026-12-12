@@ -922,16 +922,23 @@ void CAsm65Linker::MarkEarly(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether szName is one AddLateEntry named.
+// Whether szName is one of paszEntries (AddLateEntry's or
+// AddSeldomEntry's), or one of its register entries (_Name.ax: the
+// compiler's entry taking its arguments in registers, which is what a
+// direct call uses).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65Linker::IsLateEntry(const char* szName)
+bool CAsm65Linker::IsEntry(CArrayChars* paszEntries, const char* szName)
 {
-	size	i;
+	size		i;
+	const char*	szEntry;
+	size		uiLength;
 
-	for (i = 0; i < maszLateEntries.NumElements(); i++)
+	for (i = 0; i < paszEntries->NumElements(); i++)
 	{
-		if (StringCompare(maszLateEntries.GetText(i), szName) == 0)
+		szEntry = paszEntries->GetText(i);
+		uiLength = strlen(szEntry);
+		if ((strncmp(szEntry, szName, uiLength) == 0) && ((szName[uiLength] == '\0') || (szName[uiLength] == '.')))
 		{
 			return true;
 		}
@@ -1160,11 +1167,11 @@ void CAsm65Linker::UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArr
 		{
 			return;
 		}
-		if ((meWalk == AW65_Early) && (IsLateEntry(psSymbol->szName.Text()) || IsSeldomEntry(psSymbol->szName.Text())))
+		if ((meWalk == AW65_Early) && (IsEntry(&maszLateEntries, psSymbol->szName.Text()) || IsEntry(&maszSeldomEntries, psSymbol->szName.Text())))
 		{
 			return;
 		}
-		if ((meWalk == AW65_Reached) && IsSeldomEntry(psSymbol->szName.Text()))
+		if ((meWalk == AW65_Reached) && IsEntry(&maszSeldomEntries, psSymbol->szName.Text()))
 		{
 			return;
 		}

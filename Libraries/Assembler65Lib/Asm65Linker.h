@@ -323,7 +323,7 @@ protected:
 	void				WalkRoots(CArraySize* paiWork);
 	void				Follow(CArraySize* paiWork);
 	bool*				WalkFlag(SAsm65LinkSection* psLinkSection);
-	bool				IsLateEntry(const char* szName);
+	bool				IsEntry(CArrayChars* paszEntries, const char* szName);
 	void				UseSection(size uiSection, CArraySize* paiWork);
 	void				UseTarget(size uiObject, SAsm65Relocation* psRelocation, CArraySize* paiWork);
 	bool				IsForbidden(size uiObject);
@@ -370,7 +370,7 @@ protected:
 	void				Error(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, const char* szMessage, const char* szDetail);
 
 	//Asm65LinkerSeldom.cpp: the module of seldom code.
-	bool				IsSeldomEntry(const char* szName);
+	void				KeepPointedAtRodata(void);
 	void				MarkSeldom(void);
 	void				CheckForbidden(void);
 	void				ForbiddenPath(size uiSection, CChars* pszDest);
