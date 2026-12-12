@@ -1286,7 +1286,7 @@ uint16 VideoTestScreen(bool bGraphics)
 	}
 	if (!bGraphics && (KernalScreenSetText() != KERNAL_DEVICE_SUCCESS))
 	{
-		return 19;
+		return 20;
 	}
 	return 0;
 }

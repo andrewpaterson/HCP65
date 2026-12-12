@@ -493,7 +493,7 @@ int main(void)
 		!SpritesMakeImage(SPRITES_STAGE_FILE, guiSpritesStagePalette, &guiSpritesStage) ||
 		!SpritesMakeImage(SPRITES_FLOWER_FILE, guiSpritesStagePalette, &guiSpritesFlower))
 	{
-		return 3;
+		return 4;
 	}
 	bController = KernalDeviceOpen(LCD_BOARD_MANUFACTURER, LCD_BOARD_NAME, 0, LCD_BOARD_SNES_1, &uiHandle) == KERNAL_DEVICE_SUCCESS;
 
