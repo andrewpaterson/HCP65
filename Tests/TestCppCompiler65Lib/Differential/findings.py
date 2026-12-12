@@ -178,7 +178,8 @@ def Rows(aszPaths):
 		dFinding = Load(szFailure, 'finding.json')
 		dReduce = Load(szFailure, 'reduce.json')
 		dTrace = Load(szFailure, 'trace.json')
-		for szTarget, szKind in dOutcome['targets'].items():
+		#A program the sanitizers stopped (the generator's fault, question 31) was never built by this compiler: no targets.
+		for szTarget, szKind in dOutcome.get('targets', {}).items():
 			if szKind == 'agrees':
 				continue
 			d = (dTriage or {}).get('targets', {}).get(szTarget)
@@ -267,7 +268,7 @@ def Mark(a):
 			return 2
 		dOutcome = Load(szFailure, 'outcome.json')
 		dTriage = Load(szFailure, 'triage.json') or {'targets': {}}
-		aszErrors = [dTriage['targets'].get(t, {}).get('first_error') or dOutcome.get('first_errors', {}).get(t) for t, k in dOutcome['targets'].items() if k != 'agrees']
+		aszErrors = [dTriage['targets'].get(t, {}).get('first_error') or dOutcome.get('first_errors', {}).get(t) for t, k in dOutcome.get('targets', {}).items() if k != 'agrees']
 		aszErrors = [x for x in aszErrors if x]
 		if not any(cPattern.search(x) for x in aszErrors):
 			print('The pattern matches none of %s\'s first errors:\n%s' % (Name(szFailure), '\n'.join('  ' + x for x in aszErrors) or '  (it has none: only a refusal has one)'))
@@ -320,7 +321,7 @@ def Draft(a):
 		aszOut.append('       ... (%d lines in all: %s)' % (len(aszLines), szProgram))
 	szNative = (dTriage.get('references') or {}).get('gcc -O0') or dOutcome.get('O0', {}).get('checksum')
 	aszOut.append('   %s -pedantic-errors accepts it%s.' % ('gcc' if dOutcome['lang'] == 'c' else 'g++', (', and -m32 prints checksum ' + szNative) if szNative and re.match(r'^[0-9A-F]{8}$', szNative) else ''))
-	for szTarget, szKind in dOutcome['targets'].items():
+	for szTarget, szKind in dOutcome.get('targets', {}).items():
 		d = dTriage['targets'].get(szTarget, {})
 		if szKind == 'agrees':
 			aszOut.append('   The %s agrees.' % szTarget)

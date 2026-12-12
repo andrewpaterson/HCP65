@@ -7,12 +7,12 @@
 # call it writes must resolve to one candidate, and the same one whatever int's width), a seed always making the same
 # program, the constexpr values it checks with static_assert, and a few programs built by g++ and clang++ and run
 # with the sanitizers and without copy elision, all printing one checksum.
-import os, re, shutil, subprocess, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import cppgen, trace
+import cppgen, findings, trace
 from cppgen import CArg, CClass, CEnum, CParam, Resolve
 
 
@@ -136,6 +136,28 @@ class TestGenerator(unittest.TestCase):
 				if m.group(1) in ('0', '1'):
 					continue
 				self.fail('a bare int literal %s in: %s' % (m.group(1), szLine.strip()))
+
+
+class TestFindings(unittest.TestCase):
+	def test_rows_skip_native_failures(self):
+		#A kept program the sanitizers stopped (the generator's fault, question 31) has no targets: Rows passes it by
+		#and goes on with the compiler's failures (the night of 2026-12-12 stopped there, before reducing).
+		szHome = tempfile.mkdtemp()
+		szOld = os.environ.get('HOME')
+		try:
+			os.environ['HOME'] = szHome
+			szFailures = os.path.join(szHome, 'CodaphelaDiff', 'runs', 'r', 'failures')
+			for szName, dOutcome in (('g-cpp-1', {'set': 'g', 'lang': 'cpp', 'seed': '1', 'outcome': 'native sanitizers', 'valid': True}),
+									 ('g-cpp-2', {'set': 'g', 'lang': 'cpp', 'seed': '2', 'outcome': 'failed', 'valid': True,
+												  'targets': {'W65C816': 'differs', '65C64': 'agrees'}, 'first_errors': {}})):
+				os.makedirs(os.path.join(szFailures, szName))
+				with open(os.path.join(szFailures, szName, 'outcome.json'), 'w') as f:
+					json.dump(dOutcome, f)
+			aRows, dMarked = findings.Rows([szFailures])
+			self.assertEqual([(r['failure'], r['target']) for r in aRows], [('r/g-cpp-2', 'W65C816')])
+		finally:
+			os.environ['HOME'] = szOld
+			shutil.rmtree(szHome)
 
 
 @unittest.skipUnless(shutil.which('g++') and shutil.which('clang++-18'), 'needs g++ and clang++-18')
