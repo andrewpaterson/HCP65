@@ -17,7 +17,8 @@
 //button sets, check boxes, scroll bars and images, their pixels packed into one picture of two bytes a pixel, the
 //window palette's entry of the pixel's colour and how much of the pixel it covers, which is what a canvas draws
 //(CWinHCP65Canvas).  The machine reads the picture and makes the cels over it (WinHCP65ReadJewelDarkTheme), in a
-//theme whose colours, sizes and menu styles are made by WindowLib as always.
+//theme whose colours and menu styles are made by WindowLib as always, and whose sizes are the HCP65's own
+//(WinHCP65SetMetrics: its 320 by 240 screen, where a dialog opens the screen's size).
 //
 //The file: WIN_HCP65_THEME_MAGIC; the picture's width and height (uint16 each) and its pixels, a row after another,
 //each its entry then its coverage; then, each with a byte that says it is there, five button sets (normal, default,
@@ -29,6 +30,7 @@
 void				WinHCP65JewelDarkColours(CWinHCP65Colours* pcColours);
 bool				WinHCP65WriteTheme(Ptr<CWindowTheme> pTheme, CWinHCP65Colours* pcColours, const char* szFileName);
 Ptr<CWindowTheme>	WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> pFont);
+void				WinHCP65SetMetrics(Ptr<CWindowTheme> pTheme);
 
 
 #endif // __WIN_HCP65_THEME_H__

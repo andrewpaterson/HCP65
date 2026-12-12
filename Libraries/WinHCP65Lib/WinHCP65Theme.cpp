@@ -65,6 +65,104 @@ struct SWinHCP65ThemeCel
 static_assert(sizeof(SWinHCP65ThemeCel) == WIN_HCP65_THEME_CEL_BYTES, "A cel is ten int16 in the file.");
 
 
+//The HCP65's sizes, in EThemeMetric's order, for its 320 by 240 screen and a font of about 15 pixels a line (DRGViewPlan
+//question (v)): a dialog or a file chooser opens the screen's size, and the gaps and insets are about half the Jewel's
+//(CJewelTheme's, which a PC's are).  The icons are the Jewel's 16 pixels.
+static const int32	gaiWinHCP65ThemeMetrics[] =
+{
+	4,		//TM_ButtonPaddingX
+	0,		//TM_ButtonPaddingY
+	2,		//TM_ButtonIconGap
+	3,		//TM_FieldPaddingX
+	0,		//TM_FieldPaddingY
+	3,		//TM_CheckBoxGap
+	12,		//TM_ComboChevronWidth
+	4,		//TM_ComboChevronGap
+	12,		//TM_TreeChevronWidth
+	18,		//TM_TreeIconWidth
+	10,		//TM_TreeIndent
+	2,		//TM_TreeRowPadding
+	5,		//TM_TabSideGap
+	3,		//TM_TabGap
+	3,		//TM_TabTopGap
+	2,		//TM_TabBottomGap
+	2,		//TM_TabUnderline
+	16,		//TM_TabIconSize, the theme's icons'
+	1,		//TM_MenuInsetX
+	3,		//TM_MenuInsetY
+	20,		//TM_MenuIconWidth
+	7,		//TM_ComboMenuIconWidth
+	14,		//TM_MenuChevronWidth
+	2,		//TM_MenuItemPadding
+	5,		//TM_MenuSeparatorHeight
+	1,		//TM_MenuBarPaddingX
+	0,		//TM_MenuBarPaddingY
+	3,		//TM_MenuSelectionRadius
+	3,		//TM_MenuSelectionInset
+	4,		//TM_MenuSeparatorInset
+	6,		//TM_DialogInset
+	6,		//TM_DialogLabelGap
+	2,		//TM_DialogRowGap
+	5,		//TM_DialogDividerGap
+	6,		//TM_DialogButtonGap
+	52,		//TM_DialogButtonWidth
+	200,	//TM_DialogMinWidth
+	4,		//TM_MessageItemsGap
+	8,		//TM_MessageItemIndent
+	320,	//TM_FileChooserWidth, the screen
+	240,	//TM_FileChooserHeight
+	240,	//TM_FileChooserMinWidth
+	180,	//TM_FileChooserMinHeight
+	16,		//TM_FileChooserRowHeight
+	20,		//TM_FileChooserIconWidth
+	4,		//TM_FileChooserGap
+	320,	//TM_GoToWidth
+	240,	//TM_GoToHeight
+	16,		//TM_GoToRowHeight
+	18,		//TM_GoToIconWidth
+	4,		//TM_GoToGap
+	320,	//TM_FindWidth
+	240,	//TM_FindHeight
+	240,	//TM_ChooserWidth
+	160,	//TM_ChooserPreviewWidth
+	8,		//TM_ChooserRows
+	3,		//TM_DockFrameBorder
+	20,		//TM_DockGuideSize
+	22,		//TM_DockGuideStep
+	5,		//TM_DockGuideInset
+	4,		//TM_DockGuideArrowLength
+	2,		//TM_DockGuideArrowTip
+	5,		//TM_DockGuideIconInset
+	2,		//TM_DockGuideIconTitle
+	3,		//TM_DockGuideBarInset
+	2,		//TM_DockGuideBarWidth
+	5,		//TM_DockGuideBarEnd
+	3,		//TM_DockSashSize
+	3,		//TM_DockIslandMargin
+	5,		//TM_DockIslandRadius
+	18,		//TM_DockTitleBarHeight
+	5,		//TM_DockTitleGap
+	16,		//TM_DockTitleButtonWidth
+	16,		//TM_AutoHideStripSize
+	6,		//TM_AutoHideTabGap
+	3,		//TM_AutoHideTabSpacing
+	2,		//TM_AutoHideLine
+	3,		//TM_AutoHideEdge
+	3,		//TM_SplitSashSize
+	22,		//TM_ToolbarThickness
+	2,		//TM_ToolbarInset
+	7,		//TM_ToolbarSeparatorSpace
+	14,		//TM_ToolbarSeparatorLength
+	16,		//TM_StatusBarHeight
+	4,		//TM_StatusFieldGap
+	10,		//TM_StatusSeparatorLength
+	4,		//TM_ToolTipPaddingX
+	2,		//TM_ToolTipPaddingY
+	16,		//TM_ToolTipOffset
+};
+static_assert(sizeof(gaiWinHCP65ThemeMetrics) / sizeof(gaiWinHCP65ThemeMetrics[0]) == TM_NumMetrics, "gaiWinHCP65ThemeMetrics needs a row for each EThemeMetric.");
+
+
 typedef CArrayTemplate<CImageCel*>	CArrayWinHCP65ThemeCels;
 
 
@@ -633,10 +731,27 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	pTheme->SetCheckBoxImages(pChecks);
 	pTheme->SetScrollBarImages(pScroll);
 	CJewelTheme::SetColours(pTheme);
-	CJewelTheme::SetMetrics(pTheme);
+	WinHCP65SetMetrics(pTheme);
 	pTheme->SetMenuStyle(OMalloc<CMenuStyle>(pTheme));
 	pComboStyle = OMalloc<CMenuStyle>(pTheme);
 	pComboStyle->SetIconWidth(pTheme->GetMetric(TM_ComboMenuIconWidth));
 	pTheme->SetComboMenuStyle(pComboStyle);
 	return pTheme;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65's sizes (gaiWinHCP65ThemeMetrics) set on a theme, in place of
+// the Jewel's.
+//
+//////////////////////////////////////////////////////////////////////////
+void WinHCP65SetMetrics(Ptr<CWindowTheme> pTheme)
+{
+	size	i;
+
+	for (i = 0; i < TM_NumMetrics; i++)
+	{
+		pTheme->SetMetric((EThemeMetric)i, gaiWinHCP65ThemeMetrics[i]);
+	}
 }

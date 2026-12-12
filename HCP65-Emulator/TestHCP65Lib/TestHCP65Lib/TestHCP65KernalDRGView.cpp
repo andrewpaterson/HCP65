@@ -12,6 +12,7 @@
 #include "HCP65Lib/HCP65UARTPrinter.h"
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/TextFile.h"
+#include "BaseLib/StringHelper.h"
 #include "AssemblerLib/AsmProfile.h"
 #include "Assembler65Lib/Asm65ProfileRecorder.h"
 #include "Assembler65Lib/Asm65ProfiledCore.h"
@@ -35,8 +36,8 @@
 #define TEST_DRGVIEW_HEAP			0x200000	//The heap it starts with (it grows by the kernal's banks): HCP65DRGView.vcxproj's UserHeapSize.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
 #define TEST_DRGVIEW_SCENE_PATH		"\\Scenes\\GOOBER.DRG"	//Not DRGView.cpp's DRG_VIEW_SCENE: the command line names it.
-#define TEST_DRGVIEW_FONT_FILE		TestKernalOutput("DRGViewInter14.font65")	//TestWinHCP65WriteFontFile's,
-#define TEST_DRGVIEW_FONT_PATH		"\\OS\\Fonts\\Inter14.font65"				//DRGView.cpp's DRG_VIEW_FONT,
+#define TEST_DRGVIEW_FONT_FILE		TestKernalOutput("DRGViewInter12.font65")	//TestWinHCP65WriteSmallFontFile's,
+#define TEST_DRGVIEW_FONT_PATH		"\\OS\\Fonts\\Inter12.font65"				//DRGView.cpp's DRG_VIEW_FONT,
 #define TEST_DRGVIEW_THEME_FILE		TestKernalOutput("DRGViewJewelDark.theme")	//TestWinHCP65WriteThemeFile's,
 #define TEST_DRGVIEW_THEME_PATH		"\\OS\\Themes\\JewelDark.theme"			//and its DRG_VIEW_THEME.
 #define TEST_DRGVIEW_GEOMETRY		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
@@ -64,16 +65,21 @@
 #define TEST_DRGVIEW_STAGES			6			//to DRG_VIEW_STAGE_WINDOW,
 #define TEST_DRGVIEW_STAGE_FRAME	0x5200		//and DRG_VIEW_STAGE_FRAME.
 #define TEST_DRGVIEW_REDRAW_CHECKED	0x5300		//DRG_VIEW_REDRAW_CHECKED: the partial paints checked, and how many differed.
+#define TEST_DRGVIEW_CHOOSER_FIRST	0x5401		//DRG_VIEW_CHOOSER_OPENING, then _SHOWN and _CLOSED:
+#define TEST_DRGVIEW_CHOOSER_VALUES	3			//File > Open's chooser made, painted and closed.
+#define TEST_DRGVIEW_CHOOSER_SHOWN	1			//The value the chooser is on the screen at.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
 #define TEST_DRGVIEW_POINTER_Y		220
-#define TEST_DRGVIEW_BAR_BOTTOM		44			//The frame's rows from here to the status line's are only the frame:
-#define TEST_DRGVIEW_STATUS_TOP		212			//the menu bar is above, the status line from here down.
-#define TEST_DRGVIEW_MENU_LEFT		16			//Where the View menu opens, below its button, in the frame's pixels.
-#define TEST_DRGVIEW_MENU_RIGHT		160
-#define TEST_DRGVIEW_MENU_BOTTOM	80
+#define TEST_DRGVIEW_BAR_BOTTOM		30			//The frame's rows from here to the status line's are only the frame:
+#define TEST_DRGVIEW_STATUS_TOP		222			//the menu bar is above, the status line from here down (the HCP65's theme, Inter 12).
+#define TEST_DRGVIEW_MENU_LEFT		34			//Where the View menu opens, below its button, in the frame's pixels.
+#define TEST_DRGVIEW_MENU_RIGHT		110
+#define TEST_DRGVIEW_MENU_BOTTOM	56
 #define TEST_DRGVIEW_CONSOLE		TestKernalOutput("DRGViewConsole.txt")	//What the console wrote, through the UART.
 #define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
 #define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
+#define TEST_DRGVIEW_PROFILE_CHOOSER	"ShowChooser"	//The call tree from File > Open's chooser down is written on its own,
+#define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -82,7 +88,7 @@
 // drgview.exe, the drivers of its machine's boards, the console's font,
 // the maths tables, the small Goober, the two coprocessor programs, and
 // the window's font and theme, made here as the files WinHCP65Lib reads
-// (TestWinHCP65WriteFontFile and TestWinHCP65WriteThemeFile), on it.
+// (TestWinHCP65WriteSmallFontFile and TestWinHCP65WriteThemeFile), on it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalPutDRGViewFiles(void)
@@ -103,7 +109,7 @@ static bool TestKernalPutDRGViewFiles(void)
 		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_GEOMETRY_PATH, TEST_DRGVIEW_GEOMETRY_IMAGE) &&
 		TestKernalMakeCoprocessorImage(TEST_DRGVIEW_PIXELS, TEST_DRGVIEW_PIXELS_IMAGE, true) &&
 		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_PIXELS_PATH, TEST_DRGVIEW_PIXELS_IMAGE) &&
-		TestWinHCP65WriteFontFile(TEST_DRGVIEW_FONT_FILE) &&
+		TestWinHCP65WriteSmallFontFile(TEST_DRGVIEW_FONT_FILE) &&
 		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_FONT_PATH, TEST_DRGVIEW_FONT_FILE) &&
 		TestWinHCP65WriteThemeFile(TEST_DRGVIEW_THEME_FILE) &&
 		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_THEME_PATH, TEST_DRGVIEW_THEME_FILE);
@@ -163,6 +169,35 @@ static int TestKernalDRGViewCount(uint32* puiScreen, uint32* puiOther, int xStar
 		}
 	}
 	return iBright;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first call tree node, depth first, whose label has szPart in it, or
+// -1.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 TestKernalDRGViewFindNode(CAsmProfile* pcProfile, uint32 uiNode, const char* szPart)
+{
+	SAsmCallTreeNode*	psNode;
+	int32				iChild;
+	int32				iFound;
+
+	psNode = pcProfile->GetTreeNode(uiNode);
+	if ((uiNode != ASM_TREE_ROOT) && StrIStr(pcProfile->GetTreeLabel(psNode->uiLabel), szPart))
+	{
+		return (int32)uiNode;
+	}
+	for (iChild = psNode->iFirstChild; iChild >= 0; iChild = pcProfile->GetTreeNode((uint32)iChild)->iNext)
+	{
+		iFound = TestKernalDRGViewFindNode(pcProfile, (uint32)iChild, szPart);
+		if (iFound >= 0)
+		{
+			return iFound;
+		}
+	}
+	return -1;
 }
 
 
@@ -271,7 +306,9 @@ static void TestKernalDRGViewNoScene(STestKernal* psKernal)
 // TEST_HCP65_DRGVIEW_PROFILE names a file: the program is profiled from
 // its start to its end, through the debugger as TestHCP65KernalWindow's
 // text is, and the report of its functions is written to the file and its
-// call tree to the file with ".tree" after it.  It runs many times slower.
+// call tree to the file with ".tree" after it, File > Open's chooser's part
+// of the tree, in more detail, to the file with ".chooser" after it.  It
+// runs many times slower.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalDRGView(STestKernal* psKernal)
@@ -302,6 +339,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	CAsm65ProfileRecorder	cRecorder;
 	CAsmProfileCounts		cCounts;
 	CChars					szTree;
+	int32					iNode;
 	FILE*					pFile;
 	const char*				szProfile;
 	uint32					uiUser;
@@ -312,6 +350,9 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	uint32*					puiFrame;
 	uint32*					puiMenuFrame;
 	bool					bMenuCaptured;
+	uint32*					puiChooserFrame;
+	bool					bChooserCaptured;
+	uint64					auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES];
 	int						iBright;
 	int						iChanged;
 	uint16*					puiExpected;
@@ -400,6 +441,9 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	puiMenuFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	bMenuCaptured = false;
+	puiChooserFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	bChooserCaptured = false;
+	memset(auiChooserCycles, 0, sizeof(auiChooserCycles));
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
 	memset(auiFrameCycles, 0, sizeof(auiFrameCycles));
 	bMoved = false;
@@ -463,6 +507,17 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			bCaptured = true;
 			TestKernalDRGViewWriteFrame(puiFrame, "TEST_HCP65_DRGVIEW_FRAME");
 		}
+		if ((uiValue >= TEST_DRGVIEW_CHOOSER_FIRST) && (uiValue < TEST_DRGVIEW_CHOOSER_FIRST + TEST_DRGVIEW_CHOOSER_VALUES) && (auiChooserCycles[uiValue - TEST_DRGVIEW_CHOOSER_FIRST] == 0))
+		{
+			auiChooserCycles[uiValue - TEST_DRGVIEW_CHOOSER_FIRST] = cHCP65.NumCycles();
+		}
+
+		//File > Open's chooser once it has painted (DRGViewPlan G2d-4), a second window over the first.
+		if (!bChooserCaptured && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN] != 0) && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN + 1] == 0) && pcVideo->GetFrame(puiChooserFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			bChooserCaptured = true;
+			TestKernalDRGViewWriteFrame(puiChooserFrame, "TEST_HCP65_DRGVIEW_CHOOSER_FRAME");
+		}
 		if (!bMenuCaptured && (auiFrameCycles[TEST_DRGVIEW_MENU_FRAME] != 0) && pcVideo->GetFrame(puiMenuFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
 			bMenuCaptured = true;
@@ -490,6 +545,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertInt(0, sStatus.uiExitCode);
 	AssertTrue(bCaptured);
 	AssertTrue(bMenuCaptured);
+	AssertTrue(bChooserCaptured);
+	for (i = 0; i < TEST_DRGVIEW_CHOOSER_VALUES; i++)
+	{
+		AssertTrue(auiChooserCycles[i] != 0);
+	}
 
 	//The window paints partially (DRGViewPlan D-5); from the menu opening on, the program checked each partial paint
 	//against drawing all of it, and none differed.
@@ -529,6 +589,19 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			fclose(pFile);
 		}
 		szTree.Kill();
+		iNode = TestKernalDRGViewFindNode(&cProfile, ASM_TREE_ROOT, TEST_DRGVIEW_PROFILE_CHOOSER);
+		AssertTrue(iNode >= 0);
+		if (iNode >= 0)
+		{
+			szTree.Init(szProfile)->Append(".chooser");
+			pFile = fopen(szTree.Text(), "w");
+			if (pFile)
+			{
+				TestKernalWriteProfileTree(pFile, &cProfile, (uint32)iNode, 0, cProfile.GetTreeNode((uint32)iNode)->ulliCycles / TEST_DRGVIEW_CHOOSER_PART);
+				fclose(pFile);
+			}
+			szTree.Kill();
+		}
 		cClient.Kill();
 		cServer.Kill();
 		cClientChannel.Kill();
@@ -591,6 +664,20 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		printf("\n");
 	}
 
+	//The chooser, the screen's size in the HCP65's theme (question (v)), over all of the window: most of the screen
+	//changed, its text (the Goober's file, its buttons) bright on the panel.
+	if (bCaptured && bChooserCaptured)
+	{
+		iBright = TestKernalDRGViewCount(puiChooserFrame, puiFrame, 0, 0, RASTER65_WIDTH, RASTER65_HEIGHT, &iChanged);
+		printf("DRGView: the chooser %d bright, %d of the screen's %d pixels changed\n", iBright, iChanged, RASTER65_WIDTH * RASTER65_HEIGHT);
+		AssertTrue(iBright > 200);
+		AssertTrue(iChanged > RASTER65_WIDTH * RASTER65_HEIGHT / 2);
+	}
+	if (getenv("TEST_HCP65_TIMES"))
+	{
+		printf("DRGView, cycles: the chooser made and painted %llu, its next tick and closing %llu\n", (unsigned long long)(auiChooserCycles[1] - auiChooserCycles[0]), (unsigned long long)(auiChooserCycles[2] - auiChooserCycles[1]));
+	}
+
 	//The start-up's lines, in order, on the console (DRGViewPlan G4).
 	cPrinter.Flush();
 	cPrinter.Detach();
@@ -620,6 +707,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		fclose(pfConsole);
 	}
 
+	free(puiChooserFrame);
 	free(puiMenuFrame);
 	free(puiFrame);
 	cMouse.Kill();

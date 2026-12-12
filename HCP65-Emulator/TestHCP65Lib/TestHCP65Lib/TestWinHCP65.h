@@ -9,6 +9,7 @@ bool TestWinHCP65WriteThemeFile(const char* szFileName);
 //Reads TestWindowLib's font with SupportLib's reader and writes it as the file the HCP65 reads
 //(WinHCP65Lib/WinHCP65Font.h).
 bool TestWinHCP65WriteFontFile(const char* szFileName);
+bool TestWinHCP65WriteSmallFontFile(const char* szFileName);
 
 
 //Writes a font file the HCP65 reads of uiGlyphs glyphs, each with a key of its own (TestWinHCP65ManyGlyphsKey) and its

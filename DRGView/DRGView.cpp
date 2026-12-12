@@ -38,6 +38,7 @@
 #include "WindowLib/WindowTheme.h"
 #include "WindowLib/ComponentInput.h"
 #include "WindowLib/WindowInputSource.h"
+#include "WindowLib/FileChooser.h"
 #include "InputLib/Input.h"
 #include "HCP65User.h"
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
@@ -52,9 +53,9 @@
 #define DRG_VIEW_SCENE				"\\GOOBER.DRG"		//The scene shown when the command line names none.
 #define DRG_VIEW_GEOMETRY			"\\R65GEOM.COP"
 #define DRG_VIEW_PIXELS				"\\R65PIX.COP"
-#define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter14.font65"		//The menus' and the status line's font (WinHCP65Font.h)
+#define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter12.font65"		//The menus', the status line's and the chooser's font, the HCP65's own (WinHCP65Font.h)
 #define DRG_VIEW_THEME				"\\OS\\Themes\\JewelDark.theme"		//and the Jewel dark theme's images (WinHCP65Theme.h).
-#define DRG_VIEW_RATE_WIDTH			172			//The status line's frames a second field, in pixels,
+#define DRG_VIEW_RATE_WIDTH			128			//The status line's frames a second field, in pixels,
 #define DRG_VIEW_RATE_MILLISECONDS	5000		//and how long it counts frames for: showing a new rate costs about a quarter of a frame.
 #define DRG_VIEW_POSES				8			//My choice for now (DRGViewPlan Q10 (b)): the walk's poses, none blended.
 #define DRG_VIEW_FIELD_OF_VIEW		0.9f		//Across the screen, in radians.
@@ -89,7 +90,12 @@
 #define DRG_VIEW_STAGE_LOAD			0x5105		//giving them the mesh,
 #define DRG_VIEW_STAGE_WINDOW		0x5106		//making the window,
 #define DRG_VIEW_STAGE_FRAME		0x5200		//and each frame drawn, this and its number's low byte;
-#define DRG_VIEW_REDRAW_CHECKED		0x5300		//the test's partial paints checked, this and how many differed (to 255).
+#define DRG_VIEW_REDRAW_CHECKED		0x5300		//the test's partial paints checked, this and how many differed (to 255);
+#define DRG_VIEW_CHOOSER_OPENING	0x5401		//File > Open's chooser being made (the test opens it after its frames),
+#define DRG_VIEW_CHOOSER_SHOWN		0x5402		//painted (its second tick: a window paints after its tick),
+#define DRG_VIEW_CHOOSER_CLOSED		0x5403		//and closed (the test's at its third tick, as Cancel).
+#define DRG_VIEW_CHOOSER_SHOWN_TICK	2
+#define DRG_VIEW_CHOOSER_CLOSE_TICK	3
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -110,16 +116,27 @@ struct SDRGView
 };
 
 
+//File > Open's Files of Type.
+static SFileChooserType	gasDRGViewTypes[] =
+{
+	{ "DRG Files (*.drg)", "drg" },
+	{ "All Files", NULL },
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The window's tick: a frame each, turned and walked as the keys and the
-// mouse say, and the menus' Pause and Quit.  The keys and a drag turn him
+// mouse say, and the menus' Open, Pause and Quit.  Open shows the file
+// chooser (DRGViewPlan G2d), posted to the window as a dialog must be; in
+// test mode the tick watches the chooser (the dialog look's watcher) to
+// say when it has painted and to close it.  The keys and a drag turn him
 // only while no menu is open, a drag only from the view between the menu
 // bar and the status line.  The status line's rate is the frames drawn in
 // the last DRG_VIEW_RATE_MILLISECONDS or more.
 //
 //////////////////////////////////////////////////////////////////////////
-class CDRGViewTick : public CWindowTick
+class CDRGViewTick : public CWindowTick, public CDialogWatcher
 {
 CONSTRUCTABLE(CDRGViewTick);
 DESTRUCTABLE(CDRGViewTick);
@@ -141,8 +158,15 @@ protected:
 	uint16					muiFrames;
 	uint16					muiError;
 	CMenuBar*				mpcBar;
+	CMenuItem*				mpcOpen;
 	CMenuItem*				mpcPause;
 	CMenuItem*				mpcQuit;
+	CWindow*				mpcWindow;		//The window, the theme and the font the chooser is shown with.
+	CWindowTheme*			mpcTheme;
+	CFont*					mpcFont;
+	CDialog*				mpcWatched;		//The test's chooser while it is shown, and its ticks.
+	uint16					muiDialogTicks;
+	bool					mbChooserPosted;
 	CComponent*				mpcMiddle;		//The view's part between the bars, where a drag turns him.
 	CLabel*					mpcRate;
 	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
@@ -154,8 +178,13 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 
 	void	SetView(CWinHCP65View* pcView, CComponentInput* pcInput);
-	void	SetBars(CMenuBar* pcBar, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate);
+	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate);
+	void	SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont);
 	void	MenuItemClicked(CMenuItem* pcItem);
+	void	ShowChooser(void);
+	void	WatchDialog(Ptr<CDialog> pDialog) override;
+	void	StopWatchingDialog(void) override;
+	void	DialogTick(void);
 
 	uint16	GetError(void);
 
@@ -214,8 +243,15 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	muiFrames = 0;
 	muiError = 0;
 	mpcBar = NULL;
+	mpcOpen = NULL;
 	mpcPause = NULL;
 	mpcQuit = NULL;
+	mpcWindow = NULL;
+	mpcTheme = NULL;
+	mpcFont = NULL;
+	mpcWatched = NULL;
+	muiDialogTicks = 0;
+	mbChooserPosted = false;
 	mpcMiddle = NULL;
 	mpcRate = NULL;
 	miRateStart = -1;
@@ -244,8 +280,15 @@ void CDRGViewTick::Class(void)
 	U_UInt16(muiFrames);
 	U_UInt16(muiError);
 	U_Pointer(mpcBar);
+	U_Pointer(mpcOpen);
 	U_Pointer(mpcPause);
 	U_Pointer(mpcQuit);
+	U_Pointer(mpcWindow);
+	U_Pointer(mpcTheme);
+	U_Pointer(mpcFont);
+	U_Pointer(mpcWatched);
+	U_UInt16(muiDialogTicks);
+	U_Bool(mbChooserPosted);
 	U_Pointer(mpcMiddle);
 	U_Pointer(mpcRate);
 	U_Int64(miRateStart);
@@ -265,9 +308,10 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 
 
 //The menu bar and its items, the view's part between the bars and the status line's rate field; NULLs before they go.
-void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate)
+void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate)
 {
 	mpcBar = pcBar;
+	mpcOpen = pcOpen;
 	mpcPause = pcPause;
 	mpcQuit = pcQuit;
 	mpcMiddle = pcMiddle;
@@ -275,16 +319,101 @@ void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcPause, CMenuItem* pcQui
 }
 
 
-//The menu bar's item click event: Pause pauses or resumes the walk, Quit ends it at the next tick.
+//The window the chooser is shown over, with the theme and the font; NULLs before they go.
+void CDRGViewTick::SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont)
+{
+	mpcWindow = pcWindow;
+	mpcTheme = pcTheme;
+	mpcFont = pcFont;
+}
+
+
+//The menu bar's item click event: Open shows the chooser at the next tick, Pause pauses or resumes the walk, Quit
+//ends it at the next tick.
 void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
 {
-	if (pcItem == mpcPause)
+	if ((pcItem == mpcOpen) && mpcWindow)
+	{
+		mpcWindow->Post(this, &CDRGViewTick::ShowChooser);
+	}
+	else if (pcItem == mpcPause)
 	{
 		mbPaused = !mbPaused;
 	}
 	else if (pcItem == mpcQuit)
 	{
 		mbQuit = true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// File > Open: WindowLib's file chooser over the window, from the scene's
+// folder, its DRG files listed.  What a file chosen does waits for
+// DRGViewPlan G2's question (iv): for now nothing.  In test mode the
+// tick watches it, and the window stops once it has closed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::ShowChooser(void)
+{
+	SDialogLook			sLook;
+	Ptr<CFileChooser>	pChooser;
+
+	if ((mpcWindow == NULL) || (mpcTheme == NULL))
+	{
+		return;
+	}
+	if (mbTest)
+	{
+		KernalPutValue(DRG_VIEW_CHOOSER_OPENING);
+	}
+	sLook.Init(mpcTheme, mpcFont);
+	sLook.pcWatcher = mbTest ? this : NULL;
+	pChooser = OMalloc<CFileChooser>(Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
+	ORoot()->Add(pChooser);
+	pChooser->Show();
+	ORoot()->Remove(pChooser);
+	pChooser = NULL;
+	sLook.Kill();
+	if (mbTest)
+	{
+		KernalPutValue(DRG_VIEW_CHOOSER_CLOSED);
+		mpcWindow->Stop();
+	}
+}
+
+
+//The test's chooser about to be shown: its ticks are counted.
+void CDRGViewTick::WatchDialog(Ptr<CDialog> pDialog)
+{
+	mpcWatched = &pDialog;
+	muiDialogTicks = 0;
+	pDialog->SetTicker(this, &CDRGViewTick::DialogTick);
+}
+
+
+void CDRGViewTick::StopWatchingDialog(void)
+{
+	if (mpcWatched)
+	{
+		mpcWatched->ClearTicker();
+		mpcWatched = NULL;
+	}
+}
+
+
+//A tick of the test's chooser: by its second it has painted, and at its third it is closed as Cancel.
+void CDRGViewTick::DialogTick(void)
+{
+	muiDialogTicks++;
+	if (muiDialogTicks == DRG_VIEW_CHOOSER_SHOWN_TICK)
+	{
+		KernalPutValue(DRG_VIEW_CHOOSER_SHOWN);
+	}
+	else if ((muiDialogTicks == DRG_VIEW_CHOOSER_CLOSE_TICK) && mpcWatched)
+	{
+		mpcWatched->Close("Cancel");
 	}
 }
 
@@ -438,9 +567,11 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 	CountFrame(iTotalTimeInMillieconds);
 	KernalPutValue((uint16)(DRG_VIEW_STAGE_FRAME | (muiFrames & 0xFF)));
 	muiFrames++;
-	if (mbTest && (muiFrames >= DRG_VIEW_TEST_FRAMES))
+	if (mbTest && (muiFrames >= DRG_VIEW_TEST_FRAMES) && !mbChooserPosted)
 	{
-		pWindow->Stop();
+		//Then File > Open's chooser, which stops the window as it closes.
+		mbChooserPosted = true;
+		pWindow->Post(this, &CDRGViewTick::ShowChooser);
 	}
 }
 
@@ -549,6 +680,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CGridContainer>			pGrid;
 	Ptr<CMenuContainer>			pFileMenu;
 	Ptr<CMenuContainer>			pViewMenu;
+	Ptr<CMenuItem>				pOpen;
 	Ptr<CMenuItem>				pQuit;
 	Ptr<CMenuItem>				pPause;
 	Ptr<CMenuBar>				pBar;
@@ -590,6 +722,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pFill->AddComponent(pView);
 
 	pFileMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
+	pOpen = pFileMenu->AddItem("Open...");
+	pFileMenu->AddSeparator();
 	pQuit = pFileMenu->AddItem("Quit");
 	pViewMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
 	pPause = pViewMenu->AddItem("Pause");
@@ -639,7 +773,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		cComponentInput.AddMice();
 		pWindow->SetComponentInput(&cComponentInput);
 		pTick->SetView(&pView, &cComponentInput);
-		pTick->SetBars(&pBar, &pPause, &pQuit, &pMiddle, &pRate);
+		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pRate);
+		pTick->SetLook(&pWindow, &pTheme, &pFont);
 		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
 		pWindow->SetContinuous(true);		//Drawn as fast as the coprocessors go, not only on input,
 		pWindow->SetPartialRedraw(true);	//but the bars only when they change: the view is under the window's canvas.
@@ -657,7 +792,9 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 			KernalPutValue((uint16)(DRG_VIEW_REDRAW_CHECKED | ((uiMismatches > 0xFF) ? 0xFF : uiMismatches)));
 		}
 		pBar->GetItemClickEvent()->Remove(&pTick);
-		pTick->SetBars(NULL, NULL, NULL, NULL, NULL);
+		pWindow->CancelPosted(&pTick);
+		pTick->SetLook(NULL, NULL, NULL);
+		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL);
 		pTick->SetView(NULL, NULL);
 		pWindow->SetComponentInput(NULL);
 		cComponentInput.Kill();
@@ -675,6 +812,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pBar = NULL;
 	pPause = NULL;
 	pQuit = NULL;
+	pOpen = NULL;
 	pViewMenu = NULL;
 	pFileMenu = NULL;
 	pGrid = NULL;

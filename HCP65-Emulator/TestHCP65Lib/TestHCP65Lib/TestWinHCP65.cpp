@@ -22,6 +22,7 @@
 #include "BaseLib/GlobalMemoryAllocator.h"
 #include "SupportLib/ColourARGB32.h"
 #include "SupportLib/FontReader.h"
+#include "SupportLib/TrueTypeFontFactory.h"
 #include "SupportLib/FontDescription.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/Canvas.h"
@@ -41,6 +42,8 @@
 //TestWindowLib's folder, from the test's, and its font from there: the font's files name each other from that folder.
 #define TEST_WIN_HCP65_FONT_ROOT	".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib"
 #define TEST_WIN_HCP65_FONT			"Input" _FS_ "TrueTypeFont" _FS_ "Inter-Regular-14pt.font"
+#define TEST_WIN_HCP65_SMALL_TTF	TEST_WIN_HCP65_FONT_ROOT _FS_ "Input" _FS_ "TrueTypeFont" _FS_ "InterVariable.ttf"
+#define TEST_WIN_HCP65_SMALL_SIZE	12.0f		//The HCP65's own font's pixels (DRGViewPlan G2d-1, question (v)).
 
 //A direct colour pixel (HCP65User.h's KERNAL_SCREEN_RGB).
 #define TEST_WIN_HCP65_DIRECT(red, green, blue)	(((((blue) * 28) >> 8) + 4) << 10 | (((green) >> 3) << 5) | ((red) >> 3))
@@ -847,7 +850,13 @@ void TestWinHCP65Theme(void)
 
 		AssertInt((int)pMade->GetColour(TC_Panel), (int)pRead->GetColour(TC_Panel));
 		AssertInt((int)pMade->GetColour(TC_Accent), (int)pRead->GetColour(TC_Accent));
-		AssertInt(pMade->GetMetric(TM_ComboMenuIconWidth), pRead->GetMetric(TM_ComboMenuIconWidth));
+		//Its sizes are the HCP65's (DRGViewPlan question (v)), not the PC's it was made with: a file chooser opens the
+		//screen's size.
+		AssertInt(860, pMade->GetMetric(TM_FileChooserWidth));
+		AssertInt(320, pRead->GetMetric(TM_FileChooserWidth));
+		AssertInt(240, pRead->GetMetric(TM_FileChooserHeight));
+		AssertInt(7, pRead->GetMetric(TM_ComboMenuIconWidth));
+		AssertInt(16, pRead->GetMetric(TM_StatusBarHeight));
 		AssertTrue(pRead->GetMenuStyle().IsNotNull());
 		AssertTrue(pRead->GetComboMenuStyle().IsNotNull());
 	}
@@ -955,6 +964,75 @@ bool TestWinHCP65WriteFontFile(const char* szFileName)
 	ObjectsKill();
 	DataIOKill();
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65's own font (DRGViewPlan G2d-1): Inter's printable ASCII,
+// TEST_WIN_HCP65_SMALL_SIZE pixels, made from InterVariable.ttf by
+// SupportLib's ReadTrueTypeFont and written as the file the HCP65 reads,
+// for a card.  It brings the objects up and takes them down again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestWinHCP65WriteSmallFontFile(const char* szFileName)
+{
+	Ptr<CFont>	pFont;
+	bool		bResult;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFont = ReadTrueTypeFont(TEST_WIN_HCP65_SMALL_TTF, "Inter 12", TEST_WIN_HCP65_SMALL_SIZE, CCO_RGB);
+	bResult = pFont.IsNotNull() && WinHCP65WriteFont(pFont, szFileName);
+	pFont = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65's own font, written and read back: its lines are shorter
+// than Inter 14's, and its glyphs are there.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65SmallFont(void)
+{
+	Ptr<CFont>	pSmall;
+	Ptr<CFont>	pLarge;
+	CChars		szSmall;
+	CChars		szLarge;
+
+	szSmall.Init(TestKernalOutput("Inter12.font65"));
+	szLarge.Init(TestKernalOutput("Inter14Compare.font65"));
+	AssertTrue(TestWinHCP65WriteSmallFontFile(szSmall.Text()));
+	AssertTrue(TestWinHCP65WriteFontFile(szLarge.Text()));
+
+	DataIOInit();
+	ObjectsInit();
+	pSmall = WinHCP65ReadFont(szSmall.Text());
+	pLarge = WinHCP65ReadFont(szLarge.Text());
+	AssertTrue(pSmall.IsNotNull());
+	AssertTrue(pLarge.IsNotNull());
+	if (pSmall.IsNotNull() && pLarge.IsNotNull())
+	{
+		AssertTrue(pSmall->GetLineHeight() < pLarge->GetLineHeight());
+		AssertTrue(pSmall->GetLineHeight() >= 12);
+		AssertTrue(pSmall->GetLineHeight() <= 17);
+		AssertTrue(pSmall->GetGlyph((uint16)'A', 1).IsNotNull());
+		AssertTrue(pSmall->GetGlyph((uint16)'~', 1).IsNotNull());
+	}
+	pSmall = NULL;
+	pLarge = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	szLarge.Kill();
+	szSmall.Kill();
 }
 
 
@@ -1257,6 +1335,7 @@ void TestWinHCP65(void)
 	TestWinHCP65Keys();
 	TestWinHCP65Devices();
 	TestWinHCP65Theme();
+	TestWinHCP65SmallFont();
 	TestWinHCP65Font();
 	TestWinHCP65FontManyGlyphs();
 	TestWinHCP65ManyWindows();

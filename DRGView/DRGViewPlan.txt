@@ -1,5 +1,5 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2)): G2a to G2c and G2d's command line built; for File > Open's chooser, a second window on the machine and the HCP65's own theme and font (question (v))
+Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 400M cycles); what Open does with the file waits for (iv)
 Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -996,8 +996,35 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
             move off argv[1].  The kernal test puts the Goober in \Scenes and names it, quoted; a second boot names
             none and DRGView exits with DRG_VIEW_NOT_READ.  The chooser is next; what Open does with the file chosen
             waits for (iv).
-            Next: a second window on the machine (modal, over the first, no bigger than the screen) and the
-            HCP65's own theme and font (question (v)), then the chooser on them.
+            The chooser, planned 2026-12-12 after question (v):
+            G2d-1 The HCP65's own sizes: WinHCP65Lib's table of every EThemeMetric for the 320 by 240 screen (the
+                chooser the screen's size, gaps and insets about half the Jewel's, rows to the smaller font's line),
+                set by WinHCP65ReadJewelDarkTheme in place of CJewelTheme's; and a smaller Inter, made from
+                InterVariable.ttf by SupportLib's ReadTrueTypeFont at 12 pixels (my choice) and written as the
+                HCP65's font file, on DRGView's card in place of Inter 14.  The theme's images stay the Jewel's.
+                CWinHCP65Window already makes an owned window no bigger than the screen, in its middle: it is
+                shown on the machine for the first time here.
+            G2d-2 DRGView's File > Open... shows WindowLib's CFileChooser over the window (DRG files, All Files),
+                from the folder of the scene shown; what OK does with the file waits for (iv).
+            G2d-3 CFileChooser leaves Home and Desktop out where CFileUtil has no home or desktop, as on the 65.
+            G2d-4 The kernal test: in test mode DRGView opens the chooser after its frames, watches it (the look's
+                CDialogWatcher and the dialog's ticker), puts a value once it has painted and closes it; the test
+                reads the screen there (the chooser drawn, inside the screen, over the frame) and D-5's chooser is
+                measured: its making, first paint and closing.
+            G2d-1 to G2d-4 built 2026-12-12.  WinHCP65SetMetrics sets gaiWinHCP65ThemeMetrics; the test harness
+                writes Inter 12 (TestWinHCP65WriteSmallFontFile, its line 15 pixels) and TestWinHCP65SmallFont reads
+                it back; TestWinHCP65Theme checks the read theme's sizes are the HCP65's.  The chooser's folder and
+                file icons are the theme's now (WindowLib's TI_Folder and TI_File, drawn by CJewelTheme), so the
+                HCP65's theme file carries them as its other images.  The menu bar and status line take 28 and 16
+                rows (were 40 and 24), and a frame is 14M (was 16M).  The chooser on the machine: Look In /Scenes,
+                GOOBER.DRG listed and named, DRG Files, Open and Cancel; its toolbar doesn't fit beside Look In at
+                320 pixels and goes into the overflow chevron.  Made and painted 1,016M cycles (40 s), its next tick
+                and closing 132M.  The profile (TEST_HCP65_DRGVIEW_PROFILE's new ".chooser" tree): 69% was StandardLib
+                walking the chooser, unrooted while it is built, each time a pointer inside it went; with the walk
+                skipped while the object is still held (CommonLibraries, CDistCalculator::IsStillHeld) the chooser
+                is 400M and the window with its first frame 346M (was 476M).  The rest: about 157M of the chooser's
+                ticks and paints (the profile files them under the outer window's nodes, already running), the
+                calculator's scratch arrays made afresh for each removal.
         G2e Tests: a kernal test of the command line (a program prints its argc and argv, from STARTUP.TXT and from
             the shell); DRGView's test opens the chooser, and names the file on its command line; D-5's chooser
             measured.
@@ -1020,4 +1047,5 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
               That answers (g) too: the menu bar and the status line shrink with it.
     (g) G1's bars in Inter 14 take 40 and 24 of the screen's 240 rows (the theme's sizes are the PC's).  A smaller
         font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
-        your call; they stay as they are for now.
+        your call; they stay as they are for now.  Answered with G2's (v), 2026-12-12: both, the HCP65's own sizes and
+        Inter 12 (G2d-1); the bars take 28 and 16 rows.

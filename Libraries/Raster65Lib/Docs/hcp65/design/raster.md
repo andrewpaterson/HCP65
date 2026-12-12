@@ -112,7 +112,7 @@ were before the poses were baked at their keys).  The poses are baked at the key
 is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
-Measured on the emulator (Release x64, 2026-12-12, after DRGViewPlan G6, the host at 25MHz, to the nearest 2M
+Measured on the emulator (Release x64, 2026-12-12, after DRGViewPlan G6; the window and frame after G2d-1; the host at 25MHz, to the nearest 2M
 cycles):
 
 | Stage | Cycles | Seconds |
@@ -123,11 +123,11 @@ cycles):
 | Eight poses baked | 372M | 14.9 |
 | The two programs loaded and their tables made | 77M | 3.1 |
 | The mesh's tables written to the coprocessors | 10M | 0.4 |
-| The window (with its menu bar and status line) and the first frame | 508M | 20.3 |
-| A frame | 16M | 0.64 |
+| The window (with its menu bar and status line) and the first frame | 346M | 13.8 |
+| A frame | 14M | 0.56 |
 
-A frame is about 1.6 a second (1.4 before the menu bar and the status line, 0.8 with them until the window painted
-only what changed: DRGViewPlan G1 and D-5).  The coprocessors' part
+A frame is about 1.8 a second (1.4 before the menu bar and the status line, 0.8 with them until the window painted
+only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).  The coprocessors' part
 of it is about 0.26 s (the geometry, then the busiest band); the rest is the host's: the view and the bone words in
 soft floats, the copying, showing the frame and painting the window.  How it divides is not measured.
 

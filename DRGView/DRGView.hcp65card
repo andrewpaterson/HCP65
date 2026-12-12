@@ -6,6 +6,6 @@
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
   <File Source="..\Drivers\CoprocessorBoard\Output\HCP65C816\Release\COPROC.DRV" Path="\OS\Drivers\COPROC.DRV"/>
   <File Source="Scenes\GOOBER.DRG" Path="\GOOBER.DRG"/>
-  <File Source="..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\DRGViewInter14.font65" Path="\OS\Fonts\Inter14.font65"/>
+  <File Source="..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\DRGViewInter12.font65" Path="\OS\Fonts\Inter12.font65"/>
   <File Source="..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\DRGViewJewelDark.theme" Path="\OS\Themes\JewelDark.theme"/>
 </Card>

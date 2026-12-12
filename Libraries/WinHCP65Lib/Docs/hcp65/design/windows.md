@@ -204,9 +204,17 @@ gone); one of the theme's images, the eye, is 351M.
 A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
 default).  DRGView's window, painted on every pass because it is continuous, took 32M cycles a frame with its menu bar
 and status line painted all over again each time; painting partially, nothing of it is drawn when only the view's
-frame changed (the view is under the window's canvas), and a frame is 16M.  Its kernal test checks each partial
+frame changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own sizes and font,
+below).  Its kernal test checks each partial
 paint, once the menu is open, against painting all of the window ([`CWindow::SetVerifyRedraw`]): none differ.  A
 window that changes only on input paints only when something changed, so it gains less.
+
+A second window, a dialog, is shown over the first as a window with an owner: the size it asks for, no bigger than
+the screen, in its middle ([`CWinHCP65Window`]).  DRGView's File > Open shows WindowLib's [`CFileChooser`] so (its
+kernal test reads the screen once the chooser has painted): 320 by 240, the whole screen, in the HCP65's sizes.
+Making it and its first paint took 1,016M cycles (40 seconds at 25MHz), 69% of it StandardLib walking the chooser, built
+before it is rooted, each time a pointer inside it was let go; with that walk skipped while the object is still held
+([`CDistCalculator::IsStillHeld`], 2026-12-12) it is 400M (16 seconds).  Its next tick and closing take 132M.
 
 ## Decisions
 
@@ -223,11 +231,19 @@ window that changes only on input paints only when something changed, so it gain
 - **The pointer is an image blitted over the picture, not a hardware sprite.**  The Video Board has none.  It is
   drawn after the window's area into the back buffer, so the window's canvas never holds it.
 - **One screen, 320 by 240.**  The first window is the screen; it can't be moved or sized.
+- **The HCP65's own sizes and font** (the user, 2026-12-12, DRGViewPlan question (v)).  The theme's sizes are
+  [`WinHCP65SetMetrics`]'s, not the Jewel's for a PC: a dialog or a file chooser opens the screen's size, and the gaps
+  and insets are about half the Jewel's, for a font of about 15 pixels a line, Inter at 12 pixels (made from
+  InterVariable.ttf by SupportLib's [`ReadTrueTypeFont`]).  The theme's images stay the Jewel's, its icons 16 pixels.
+  DRGView's menu bar and status line went from 40 and 24 of the screen's rows to 28 and 16.  Both: a window is also
+  never bigger than the screen, so a dialog sized for a PC still shows.
 
 ## Not done
 
 - A window can't be dragged, and only the first can be full screen.
-- A second window (a dialog, a menu) hasn't been shown on the machine.
+- A second window has been shown on the machine only as DRGView's file chooser, which the test closes itself; one
+  driven by the keyboard and the mouse hasn't.  At 320 pixels the chooser's toolbar doesn't fit beside Look In and
+  goes into its overflow chevron.
 - A picture in direct colour drawn on a canvas (a canvas is the window palette's entries only: a
   [`CWinHCP65View`] shows one).  A view's frame in direct colour or a palette of its own hasn't been shown on the
   machine (the test's is the window palette's), nor a component over a view, nor a frame sized to its view.
