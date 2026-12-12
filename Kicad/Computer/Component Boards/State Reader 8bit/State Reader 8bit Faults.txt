@@ -16,3 +16,7 @@ order is straight through.
    IC2 may drive D0-D7 all the time, fighting every other read on the bus, or never drive it at all.
 
    Fix: connect IC3 pin 5 to 3.3V, with its own decoupling capacitor.
+
+   Fixed in the schematic 2026-12-12 (the SDRAM Board's plan, H2, which uses two of these boards): the sheet had a
+   3.3V label for it, drawn 2.54mm above the pin, so it touched nothing; it is on pin 5 now.  C1, between IC2 and IC3
+   on the PCB, is its capacitor.  The PCB is still to be updated from the schematic and pad 5 routed to 3.3V.

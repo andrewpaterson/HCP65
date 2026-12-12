@@ -20,6 +20,9 @@ the socket (pins 19 and 20).  No host board uses this board at present.
 
    Fix: put Count Enable on IC1's CET (pin 10) too.
 
+   Fixed in the schematic 2026-12-12 (the SDRAM Board's plan, H2, which uses three of these boards): IC1's CET is
+   Count Enable.  The PCB is still to be updated from the schematic and its track rerouted.
+
 2. TC_{12..15} ignores the low nibble (IC2 pin 10)
 
    IC2's CET (pin 10) is tied to 3.3V, so the CET chain IC2 -> IC3 -> IC4 starts at C4.  TC_{12..15} (IC4 pin 15,
@@ -31,3 +34,6 @@ the socket (pins 19 and 20).  No host board uses this board at present.
    Fix: feed IC2's CET from TC_{0..3} in place of 3.3V (after fault 1's fix TC_{0..3} carries Count Enable too), so
    that TC_{12..15} is high only at $FFFF while counting.  The CET chain is then four stages, about 4 x 7.5ns
    worst case, well inside a clock.
+
+   Fixed in the schematic 2026-12-12, with fault 1: IC2's CET is TC_{0..3}.  The PCB is still to be updated and
+   rerouted.

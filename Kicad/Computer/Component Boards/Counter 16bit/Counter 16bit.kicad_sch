@@ -4221,7 +4221,7 @@
 		)
 		(uuid "c33a7709-61de-46a3-930a-09fcf8bf91d3")
 	)
-	(label "3.3V"
+	(label "Count Enable"
 		(at 116.84 44.45 180)
 		(effects
 			(font
@@ -4301,7 +4301,7 @@
 		)
 		(uuid "d8563bbf-4818-4976-83d9-64391813f48d")
 	)
-	(label "3.3V"
+	(label "TC_{0..3}"
 		(at 161.29 44.45 180)
 		(effects
 			(font
