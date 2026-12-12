@@ -137,6 +137,44 @@ A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side,
 A2  The kernal's bytes for T2 to T5 (a rough build of the calls in the seldom code and the scheduler's part in the
     kernal proper, Q8), against OS.SYS's room.
 A3  The audit of T2: every use of the running slot, sorted, written here before Part B changes any.
+    Done 2026-12-12 (reading every kernal file and the drivers).  About 800 uses: CONTEXT (the thread's slot) about
+    280, OWNER (the program) about 475, BOTH about 49.  KernalScheduler.cpp 115 / 75 / 23, KernalProcess.cpp
+    57 / 135 / 12, Start.asm 45 / 4 / 0, KernalProcessors.cpp 12 / 55 / 1, KernalDeviceCalls.cpp 10 / 42 / 1, the
+    rest (screen, memory, driver, console, files, copier, debug, system calls, exports, headers, the Coprocessor and
+    Video Boards' drivers) mostly OWNER.
+    The split is half made already: guiKernalRunning is the slot, guiKernalProcess (KernalCurrentProcess) the page,
+    set by KernalLoadCallState at each switch, and KernalCallerID the owner.  The forwarding context runs with a page
+    that isn't its slot (guiKernalForwardPage, KernalSwitchTo; KernalCallerID gives guiKernalForwardCaller): the
+    model for a thread.  So most OWNER code (files, handles, the screen, banks, copies to and from the user) needs no
+    change once the switch loads the program's page into guiKernalProcess and the process ID register.  Where B1 has
+    to work:
+      1  KernalSwitchTo passes the slot as the page to KernalLoadCallState: it passes the slot's program.
+      2  SKernalProcessEntry mixes the slot's state (call state, wake, S) with the program's (uiParent, BACKGROUND,
+         SHARE, ORPHAN); uiState, uiResult and uiExitCode are both (a thread has a result and a wait too).  A slot
+         gains uiProgram; the program's fields stay on its main slot's entry.
+      3  KernalProcessEnded does a thread's end (its gates, its slot) and the program's (resources, foreground,
+         orphans, exit code) together: split, the program's part at its last thread.
+      4  KernalCreateProcessFrom takes one free ID as slot, page and program; a thread takes a slot and no page
+         (KernalFreeProcess and KernalLoadProcess clear and fill the page of the program's ID only).
+      5  KernalPreemptCheck's foreground boost compares the foreground (a program) with the running slot and switches
+         to the foreground's slot: it finds which of that program's slots waits on the interrupt.
+      6  END_ASKED is per slot but asked of a program (KernalEndProcess, the shell's kill): every slot of the program
+         flagged, read where it is today (KernalIsReady, KernalPreemptCheck, KernalProcessMain, KernalCopCall, the
+         drivers' WaitFor, the device calls, the forwarded calls).
+      7  guiKernalRunning used as an owner: the parent (KernalCreateProcessFrom), the wait's "is it my child"
+         (KernalWaitForProcess) and the foreground passed to a child (KernalForegroundToChild): the program instead,
+         else a child started by a thread isn't main's.
+      8  The canaries: gpuiKernalCanaries is per slot and points into the program's bank 0; the NULL canary is the
+         program's, the stack canary at $0200 main's only; T1's thread canaries go where its stack ends.
+      9  The exit call (gsKernalCall.uiExit, KernalCopDispatch, KernalProcessMain, Start.asm) ends the slot that made
+         it: exit ends every slot of the program (T3), the thread's end call only its own.
+      10 The lists that walk slots (KernalNextProcess, KernalLoad, KernalEndAllProcesses, the orphans' loop,
+         KernalSatellitePrograms): each counts programs, or slots, on purpose (KernalLoad's placement counts slots).
+      11 Gates are rightly the slot's (two threads in one driver exclude each other); a thread's end frees its own.
+      12 Remote handles and files kept by caller ID (KernalTellProcessEnded, gauiKernalEndsPending,
+         KernalFreeCallerResources) go at the program's end only.
+    guiKernalCallNumber and guiKernalCallReturn aren't saved per slot, read before a call sleeps: processes already
+    rely on that, so threads add nothing new (B1 checks the handlers that sleep).
 A4  How deep programs' stacks go (a pattern written below the stack at the start, the untouched part read at the
     end): DRGView's main and its loading code, WindowLib's chooser, the shell, TESTBASE.EXE.  It says how much of
     bank 0's 60KB a thread can have, and a thread's default stack size.
