@@ -2,8 +2,8 @@
 # night.py: a night's differential run (CppCompilerLib/DifferentialTestingPlan.txt step 9).  README.md beside this
 # says how to run it.
 #
-#   python3 night.py [-hours 4] [-gen-hours 4] [-emi-hours 2] [-reduce-hours 2] [-jobs 12] [-min-free 50] [-seed <first>]
-#                    [-gen-seed <first>] [-keep]
+#   python3 night.py [-hours 4] [-gen-hours 4] [-emi-hours 2] [-trace-hours 1] [-reduce-hours 2] [-jobs 12] [-min-free 50]
+#                    [-seed <first>] [-gen-seed <first>] [-keep]
 #
 # 1. Refuses to start with less than -min-free GB free, or while another night's run is going.
 # 2. Snapshots what is committed (git archive HEAD of CommonLibraries, and of HCP65's Libraries and this suite) into
@@ -20,15 +20,17 @@
 #    of a build without the fix: one of a build with it is failing again, or a new fault with the same signature
 #    (a wrong code signature is little more than "differs"), so it is reduced too (DifferentialTestingPlan.txt
 #    question 20).  Failures counted against a fixed finding by a build that has the fix are reported first.
+#    Before grouping, each failure of set g whose program differs is traced (trace.py, for at most -trace-hours,
+#    question 29): the shape of the statement where it first differs is its signature, so a group is one construct.
 # 6. The morning's report, night.txt in the run's folder (~/CodaphelaDiff/runs/<run>), also printed.
 # 7. Deletes the snapshot and its build (unless -keep).
-import argparse, datetime, json, os, shutil, subprocess, sys, time
+import argparse, datetime, json, os, queue, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True		#No __pycache__ beside the tools in the checkout.
 sys.path.insert(0, HERE)
-import findings
+import findings, trace
 
 CHECKOUTS = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))
 FIRST_SEED = 10001									#Above the seeds the plan's steps 1 to 4 ran.
@@ -127,6 +129,44 @@ class CNight:
 					with open(szPart) as fPart:
 						f.write(fPart.read())
 					os.remove(szPart)
+
+	def Traces(self, aszFailures, szWork, szLog):
+		#Each failure of set g whose program differs on a target traced there, the 65C64 first (trace.py; question 29),
+		#side by side, each job in its own work folder (its copy of the test folder made once), none started after
+		#-trace-hours.  What it found goes in the failure's trace.json, for findings.Signature.  How many were traced.
+		aWork = []
+		for szFailure in aszFailures:
+			dOutcome = findings.Load(szFailure, 'outcome.json') or {}
+			aszTargets = sorted((t for t, k in dOutcome.get('targets', {}).items() if k == 'differs'), key=lambda t: t != '65C64')
+			szProgram, szInclude = trace.Program(szFailure)
+			if aszTargets and szProgram and not os.path.exists(os.path.join(szFailure, 'trace.json')):
+				with open(szProgram, encoding='latin-1') as f:
+					if trace.IsTraceable(f.read()):
+						aWork.append((szFailure, szProgram, szInclude, aszTargets[0]))
+		cSlots = queue.Queue()
+		for i in range(self.a.jobs):
+			cSlots.put(os.path.join(szWork, 'trace%d' % i))
+		fDeadline = time.time() + self.a.trace_hours * 3600
+
+		def One(tWork):
+			szFailure, szProgram, szInclude, szTarget = tWork
+			if time.time() > fDeadline:
+				return None
+			szSlot = cSlots.get()
+			try:
+				d = trace.Trace(szProgram, szInclude, self.szExe, self.szSrc, szTarget, 400, szSlot)
+			finally:
+				cSlots.put(szSlot)
+			with open(os.path.join(szFailure, 'trace.json'), 'w') as f:
+				json.dump(d, f, indent=1)
+			return '%s %s: %s' % (os.path.basename(szFailure), szTarget, d.get('shape') or d.get('error'))
+		with ThreadPoolExecutor(self.a.jobs) as cPool:
+			aszDone = [x for x in cPool.map(One, aWork) if x]
+		with open(szLog, 'a') as f:
+			f.write(''.join(x + '\n' for x in aszDone))
+			if len(aszDone) < len(aWork):
+				f.write('%d not traced: past -trace-hours\n' % (len(aWork) - len(aszDone)))
+		return len(aszDone), len(aWork)
 
 	def NewGroups(self):
 		#Tonight's groups of the compiler's failures that are new (findings.Rows' 'new'): no failure of any run marked
@@ -239,6 +279,13 @@ class CNight:
 		self.Phase('triage', fStart)
 		Log('Triaged %d failures' % len(aszFailures))
 
+		self.iTraced = self.iTraceable = 0
+		if a.trace_hours > 0:
+			fStart = time.time()
+			self.iTraced, self.iTraceable = self.Traces(aszFailures, szWork, os.path.join(self.szRun, 'trace.txt'))
+			self.Phase('trace', fStart)
+			Log('Traced %d of %d failures of set g that differ' % (self.iTraced, self.iTraceable))
+
 		fStart = time.time()
 		aGroups = self.NewGroups()
 		aReduced = []
@@ -295,8 +342,10 @@ class CNight:
 		for (iFinding, szAgain), aR in sorted(dAgain.items()):
 			aszFailures = sorted(set(r['failure'].split('/')[-1] for r in aR))
 			L.append('  finding %d, %s: %s' % (iFinding, findings.AgainText(aR[0], dFixes), ', '.join(aszFailures[:5]) + (', ...' if len(aszFailures) > 5 else '')))
-			for szWhat in sorted(set('%s %s: %s' % (r['target'], r['d'].get('kind'), r['d'].get('first_error') or ','.join(r['d'].get('cured_by', [])) or r['d'].get('why', '')) for r in aR))[:5]:
+			for szWhat in sorted(set('%s %s: %s' % (r['target'], r['d'].get('kind'), findings.What(r['d'])) for r in aR))[:5]:
 				L.append('      ' + szWhat[:110])
+		if self.iTraceable:
+			L.append('Set g\'s failures that differ traced (trace.txt): %d of %d%s' % (self.iTraced, self.iTraceable, '' if self.iTraced == self.iTraceable else ', the rest past -trace-hours'))
 		L.append('New groups of the compiler\'s failures (pile d, no open finding or pattern, not known): %d' % len(aGroups))
 		for sig, dGroup in aGroups:
 			szFailure = dGroup['failures'][0]
@@ -339,6 +388,7 @@ def main():
 	p.add_argument('-hours', type=float, default=4, help='hours to start Csmith\'s programs in')
 	p.add_argument('-gen-hours', dest='gen_hours', type=float, default=4, help='hours to start cppgen.py\'s programs in, after them; 0 for none')
 	p.add_argument('-emi-hours', dest='emi_hours', type=float, default=2, help='hours of EMI variants after the programs (emi.py); 0 for none')
+	p.add_argument('-trace-hours', dest='trace_hours', type=float, default=1, help='hours to trace set g\'s failures that differ in (trace.py); 0 for none')
 	p.add_argument('-reduce-hours', dest='reduce_hours', type=float, default=2, help='hours to reduce the new groups in, at most one each')
 	p.add_argument('-jobs', type=int, default=12)
 	p.add_argument('-steps', type=int, default=20, help='millions of steps a program may run on a target')

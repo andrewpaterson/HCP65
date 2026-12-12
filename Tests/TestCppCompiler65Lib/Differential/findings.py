@@ -143,10 +143,16 @@ def AgainText(r, dFixes):
 	return ''
 
 
+def What(d):
+	#What a failing target did, as a signature has it: the first error, or for a program of set g that differs the
+	#shape of the statement where it first differs (trace.py, its trace.json), or the switches that cure it.
+	return d.get('first_error') or d.get('trace') or ','.join(d.get('cured_by', [])) or d.get('why', '')
+
+
 def Signature(szTarget, d):
-	#What two failures share to be the same fault: the target's outcome, the pile, and the first error or the
-	#switches that cure it.
-	return (szTarget, d.get('kind'), d.get('pile'), d.get('first_error') or ','.join(d.get('cured_by', [])) or d.get('why', ''))
+	#What two failures share to be the same fault: the target's outcome, the pile, and What.  Without a trace a
+	#wrong code's is little more than "differs" (question 29).
+	return (szTarget, d.get('kind'), d.get('pile'), What(d))
 
 
 def Rows(aszPaths):
@@ -171,12 +177,15 @@ def Rows(aszPaths):
 		dTriage = Load(szFailure, 'triage.json')
 		dFinding = Load(szFailure, 'finding.json')
 		dReduce = Load(szFailure, 'reduce.json')
+		dTrace = Load(szFailure, 'trace.json')
 		for szTarget, szKind in dOutcome['targets'].items():
 			if szKind == 'agrees':
 				continue
 			d = (dTriage or {}).get('targets', {}).get(szTarget)
 			if d is None:
 				d = {'kind': szKind, 'pile': '?', 'first_error': dOutcome.get('first_errors', {}).get(szTarget), 'why': 'not triaged'}
+			if dTrace and dTrace.get('shape') and szKind == 'differs':
+				d = dict(d, trace=dTrace['shape'])
 			r = {'failure': Name(szFailure), 'target': szTarget, 'd': d, 'finding': (dFinding or {}).get('finding'),
 				 'lines': (dReduce or {}).get('lines_after') if (dReduce or {}).get('result', '').startswith(('reduced', 'stopped')) else None}
 			szCommit = (dTriage or {}).get('commit') or dOutcome.get('commit') or ''

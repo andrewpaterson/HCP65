@@ -81,7 +81,9 @@ of the test's folder, never in the shared one.
   the disk used.  `run.json`: the options, the commit and Csmith's version.
 - `failures/<set>-<lang>-<seed>/`: the program and `outcome.json` (both targets' consoles, errors and counts, and the
   commit).  Every failure but a refusal keeps one; a refusal keeps one only for the first program of each first error
-  in the run.  A program that agrees keeps nothing: its seed, set and language make it again.
+  in the run.  A program that agrees keeps nothing: its seed, set and language make it again.  Triage, the reducer,
+  the night's trace and `findings.py mark` add `triage.json`, `reduced.cpp` and `reduce.json`, `trace.json` and
+  `finding.json`.
 
 ## A night's run
 
@@ -101,26 +103,29 @@ repositories.  In order:
    the first time), then `cppgen.py`'s programs for `-gen-hours` from the seed after its last night's
    (`next_gen_seed`; 1 the first time), into `~/CodaphelaDiff/runs/<date>-<n>` as above.  Then `emi.py` for `-emi-hours` on that run's
    programs that agreed (EMI, below); its failures go in the run's `failures` with the rest.
-4. `triage.py` on every kept failure, side by side.  Then each group of the compiler's failures (pile d) that is new,
-   which no failure of any run is marked with an open finding for (`findings.py mark`), no open finding's pattern of
-   `patterns.txt` matches and `known.txt` doesn't list, has its first failure reduced by `reduce.py` (an hour at most
-   each, `-reduce-hours` in all) and triaged again.  A fixed finding's mark or pattern explains only a failure of a
-   build without the fix: with the fix it is failing again, or a new fault with the same signature (wrong code's is
-   little more than "differs"), so it is reduced too, and the report says whose signature it has
-   (DifferentialTestingPlan.txt question 20).
+4. `triage.py` on every kept failure, side by side.  Then `trace.py` on each failure of set `g` that differs (on the
+   65C64 if it differs there, for at most `-trace-hours`; question 29): its `trace.json` says where it first differs,
+   and the shape of that statement (its numbers and its names' numbers left out) is its signature, so a group is one
+   construct and a new fault's failures aren't counted against an older finding's.  Then each group of the compiler's
+   failures (pile d) that is new, which no failure of any run is marked with an open finding for (`findings.py
+   mark`), no open finding's pattern of `patterns.txt` matches and `known.txt` doesn't list, has its first failure
+   reduced by `reduce.py` (an hour at most each, `-reduce-hours` in all) and triaged again.  A fixed finding's mark
+   or pattern explains only a failure of a build without the fix: with the fix it is failing again, or a new fault
+   with the same signature (wrong code's is little more than "differs" for a program that isn't traced), so it is
+   reduced too, and the report says whose signature it has (DifferentialTestingPlan.txt question 20).
 5. The morning's report, `night.txt` in the run's folder, also printed: the commit, what each phase took, the run's
-   `report.txt` and `emi.txt`, the failures by pile, the fixed findings failing again (below), the new groups and how far each was
-   reduced, the failures each pattern of
-   `patterns.txt` counted against its finding (with their first errors, to see a pattern isn't too wide), and the
-   disk used.
+   `report.txt` and `emi.txt`, the failures by pile, the fixed findings failing again (below), how many were traced,
+   the new groups and how far each was reduced, the failures each pattern of `patterns.txt` counted against its
+   finding (with their first errors, to see a pattern isn't too wide), and the disk used.
 6. The snapshot and its build are deleted (`-keep` keeps them).  Logs: the run's `difftest.txt`, `emi-log.txt`,
-   `triage.txt` and `reduce.txt`.
+   `triage.txt`, `trace.txt` (each traced failure's shape) and `reduce.txt`.
 
 | Option | Default | Is |
 | --- | --- | --- |
 | `-hours` | 4 | Hours to start Csmith's programs in. |
 | `-gen-hours` | 4 | Hours to start `cppgen.py`'s programs in, after Csmith's (question 26); 0 for none. |
 | `-emi-hours` | 2 | Hours of EMI after the programs, added to `-hours` (DifferentialTestingPlan.txt question 23); 0 for none. |
+| `-trace-hours` | 1 | Hours to trace set `g`'s failures in, at most (44 took 24 s at 6 jobs); 0 for none. |
 | `-reduce-hours` | 2 | Hours to reduce the new groups in. |
 | `-jobs` | 12 | Programs, triages and cvise's jobs at once. |
 | `-steps` | 20 | Millions of steps a program may run on a target. |
@@ -301,7 +306,7 @@ Its checksum is the same on any target because it is written so:
 
 A program of set `g` must agree under g++ at `-O0` and `-O2`, with the sanitizers and without copy elision; triage
 and the reducer add clang++.  `test_cppgen.py` checks the resolver, that a seed makes one program, a few programs,
-and that `trace.py` leaves a program's checksum as it was.
+that `trace.py` leaves a program's checksum as it was (a reduced one's too) and the shapes it gives.
 
 ### Tracing a failure
 
@@ -314,6 +319,10 @@ Every `Mix` the program makes once `main` has begun is printed with the line it 
 at fault), and the first that differs is shown with its line: a call that chose another function, a branch taken the
 other way.  Then the checksum's terms at the start of `main` and at its end (`g_sum`'s order doesn't count, so only
 its total is shown).  It builds the program twice, where cvise builds each try six ways, so it is the first thing to
-run on a failure; findings 10 to 13 were found so.  It works in a temporary folder (`-work` keeps one, with its copy
-of the test folder, for the next trace) and writes nothing in the failure's.  Options: `-steps` (400 million:
-printing is slow) and `-root`, as `difftest.py`'s.
+run on a failure; findings 10 to 13 were found so.  Last it gives the difference's shape, the statement with its
+numbers and its names' numbers left out (`ov#(K#(N))`), or `did not end`, `a Mix missing`, `an extra Mix`, `the
+term <name>`, `before main` or `ends early`: what `night.py` keeps in a failure's `trace.json` and `findings.py` groups
+by.  A reduced program (cvise lays it out its own way, and may have taken out `platform_main_begin`, when it is
+traced from `main`'s start) is traced in place of the original.  It works in a temporary folder (`-work` keeps one,
+with its copy of the test folder, for the next trace) and writes nothing in the failure's.  Options: `-steps` (400
+million: printing is slow) and `-root`, as `difftest.py`'s.

@@ -108,6 +108,36 @@ class TestGenerator(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which('g++') and shutil.which('clang++-18'), 'needs g++ and clang++-18')
+class TestTrace(unittest.TestCase):
+	#trace.py's comparison and shapes (question 29: night.py groups set g's failures by them).
+	LINES = ['int main()', '{', '\tMix(ov3(K12(5u)));', '\tMix(0x101u ^ v);', '}']
+
+	def test_shape(self):
+		self.assertEqual(trace.Shape('Mix(ov3(K12(5u)));'), trace.Shape('  Mix(ov7(K1(40u)));'))
+		self.assertEqual(trace.Shape('Mix(0x1F2u ^ g_12);'), 'Mix(N ^ g_#);')
+		self.assertEqual(trace.Shape('uint32_t x = f0_1;'), 'uint32_t x = f0_#;')
+
+	def test_first_difference(self):
+		d = trace.Compare(['S 1 0', 'M 00000005 3', 'M 00000007 4', 'T 2 g_crc'], ['S 1 0', 'M 00000005 3', 'M 00000008 4', 'T 3 g_crc'], self.LINES, 'ended')
+		self.assertEqual((d['first']['mix'], d['first']['g++_line'], d['shape']), (1, 4, 'Mix(N ^ v);'))
+
+	def test_another_function(self):
+		#A call that ran another overload: both functions, as the generator lays them out, a constructor without its
+		#initialisers.
+		aszLines = ['template <typename T>', 'static uint32_t tv3(T x)', '{', '\tMix(0x144u);', '}', 'static uint32_t tv3(uint32_t x)', '{',
+					'\tif (x)', '\t{', '\t\tMix(0x143u);', '\t}', '}', 'K2(uint32_t v) : f0_1(v), k0_born(v)', '{', '\tMix(0x101u ^ v);', '}']
+		d = trace.Compare(['M 1 4'], ['M 2 10'], aszLines, 'ended')
+		self.assertEqual(d['shape'], 'in template <typename T> static uint32_t tv#(T x), not static uint32_t tv#(uint32_t x)')
+		self.assertEqual(trace.Function(aszLines, 15), 'K#(uint32_t v)')
+
+	def test_other_shapes(self):
+		self.assertEqual(trace.Compare(['M 5 3', 'T 2 g_crc'], ['M 5 3'], self.LINES, 'timeout')['shape'], 'did not end: timeout')
+		self.assertEqual(trace.Compare(['M 5 3', 'M 6 4', 'T 2 g_crc'], ['M 5 3', 'T 2 g_crc'], self.LINES, 'ended')['shape'], 'a Mix missing: Mix(N ^ v);')
+		self.assertEqual(trace.Compare(['M 5 3', 'T 2 g_crc', 'T 4 g_sum'], ['M 5 3', 'T 2 g_crc', 'T 5 g_sum'], self.LINES, 'ended')['shape'], 'the term g_sum')
+		self.assertEqual(trace.Compare(['S 1 0', 'M 5 3'], ['S 2 0', 'M 5 3'], self.LINES, 'ended')['shape'], 'before main: g_crc')
+		self.assertEqual(trace.Compare(['M 5 3'], ['M 5 3'], self.LINES, 'ended')['shape'], 'the same')
+
+
 class TestNative(unittest.TestCase):
 	def test_programs_agree(self):
 		#Each program accepted by -pedantic-errors and printing one checksum from g++ at -O0 and -O2, with UBSan and
@@ -152,6 +182,35 @@ class TestNative(unittest.TestCase):
 			self.assertTrue(aszMix)
 			for szMix in aszMix[:50]:
 				self.assertIn('Mix(', aszLines[int(szMix.split()[2]) - 1])
+		finally:
+			shutil.rmtree(szWork)
+
+	def test_trace_reduced_layout(self):
+		#A program as cvise leaves one: Mix's body on its own lines, no platform_main_begin, the end's terms on one line
+		#with platform_main_end's definition before them.  The trace starts at main and names main's lines.
+		szSource = '''#include <stdint.h>
+#include <stdio.h>
+  static void platform_main_end(uint32_t crc, int flag) { (void)flag; printf("checksum = %08X\\n", (unsigned int)crc); }
+static uint32_t g_crc = 0xFFFFFFFFu; static uint32_t g_sum = 0u;
+  static void Mix(uint32_t v) {
+ 	g_crc = (uint32_t)((g_crc ^ v) * 0x01000193u);
+ }
+struct K { K() { Mix(1u); } } g_k;
+int main() {
+	Mix(5u);
+	Mix(6u);
+ 	platform_main_end(g_crc ^ g_sum, 0);
+}
+'''
+		szWork = tempfile.mkdtemp()
+		try:
+			szFile = os.path.join(szWork, 'p.cpp')
+			with open(szFile, 'w') as f:
+				f.write(trace.Instrument(szSource))
+			c = subprocess.run(['g++', '-std=c++14', '-m32', '-w', szFile, '-o', os.path.join(szWork, 'a')], capture_output=True, text=True)
+			self.assertEqual(c.returncode, 0, c.stderr[:500])
+			aszOut = subprocess.run([os.path.join(szWork, 'a')], capture_output=True, text=True, timeout=20).stdout.splitlines()
+			self.assertEqual([x.split()[0] + ' ' + x.split()[-1] for x in aszOut if x[0] in 'MT'], ['M 10', 'M 11', 'T g_crc', 'T g_sum'])
 		finally:
 			shutil.rmtree(szWork)
 
