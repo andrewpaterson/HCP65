@@ -191,6 +191,20 @@ A3  The audit of T2: every use of the running slot, sorted, written here before 
 A4  How deep programs' stacks go (a pattern written below the stack at the start, the untouched part read at the
     end): DRGView's main and its loading code, WindowLib's chooser, the shell, TESTBASE.EXE.  It says how much of
     bank 0's 60KB a thread can have, and a thread's default stack size.
+    Done 2026-12-12, by the emulator rather than a pattern: a temporary check in CHCP65's step loop kept each
+    process ID's lowest S at user mode instruction boundaries (not committed), over TestHCP65Lib's kernal groups
+    (Release x64).  The deepest each went below $EFFF:
+      DRGView (its start-up, the scene read and baked, five frames, the menus and File > Open's chooser)  10,502
+      wintest.exe (the Window group's runs: the boxes, WindowLib's components, the view, the console's keyboard)
+        8,703, 5,380, 5,124, 1,037
+      VideoTest 2,566; the Shell group's shell 1,033 and the programs it ran 3,101 and 2,375; the LCD group's 1,033,
+        2,077 and 1,798
+    The copier (process $FB, its own stack at $03FF) never pushed.  TESTBASE.EXE wasn't run (it is
+    TestBaseLibHCP65's).  So WindowLib programs go to about 10.5KB, the rest under 3.2KB: a thread's default stack
+    16KB (above the deepest seen, with room for a worker's object system walks, which the chooser's 10.5KB already
+    includes), any size a multiple of 256 asked for at its start; main keeps $EFFF down to the threads' stacks,
+    three 16KB threads leaving it about 12KB of the 60KB.  B2 checks a worker thread's depth when DRGView's loader
+    runs on one (Part G).
 
 Part B: the kernal and UserLib
 B1  T2: the slot, the page and the program, with no threads yet (every program has one): the whole of
