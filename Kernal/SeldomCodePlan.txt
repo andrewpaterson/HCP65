@@ -2,7 +2,7 @@ Status: in progress 2026-12-12 — Parts A to F built (the linker's seldom code;
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
-Next: QF2 and QD2 (answered, not built); QF1's plan; Part G's leftovers
+Next: QF4 and QF5 (mkfs), QF2 and QD2 (answered, not built); QF1's plan; Part G's leftovers
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -390,3 +390,13 @@ QE1 (Part E, 2026-12-12) Listing the root mounted every card that came up, an un
     about 2KB of the kernal's heap a card and its boot sector read, kept until umount.  Ruled 2026-12-12: "make root
     listings show the cards without mounting".  Built 2026-12-12: KernalCardListed, a card mounted or that came up
     and hasn't failed to mount; df without a path still mounts what it reports.
+QF4 (Part F4, 2026-12-12) mkfs writes FAT from the card's first sector, without a partition table (a superfloppy).
+    Recommended: (a) keep it.  (b) An MBR with one FAT partition, as the SD standard's formatter writes (BaseLib's
+    FatFormat has no MBR writer).
+    Answered (b), 2026-12-12: not built yet.
+QF5 (Part F4, 2026-12-12) mkfs formats a mounted card without asking, unless a file on it is open.  Recommended: (a)
+    the shell asks to confirm, showing the label and used space, unless given -y; the kernal call as built.  (b) Keep
+    it.  (c) The kernal refuses a mounted card.
+    Answered (a), 2026-12-12: not built yet.
+QE2 (Part E, 2026-12-12) The shared hcp65build (../build/HCP65IDERelease) predated C3.  Answered: rebuild it now;
+    rebuilt 2026-12-12, and the kernal it builds matches the measured sizes.
