@@ -691,7 +691,7 @@
 		(uuid "12806dff-a3c5-4984-a07a-c1406fbfde37")
 	)
 	(embedded_fonts no)
-	(model "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Conditions/SDRAM Conditions.wrl"
+	(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Conditions/SDRAM Conditions.wrl"
 		(offset
 			(xyz 0 0 3)
 		)

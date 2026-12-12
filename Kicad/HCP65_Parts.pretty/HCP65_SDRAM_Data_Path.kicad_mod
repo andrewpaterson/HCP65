@@ -499,7 +499,7 @@
 		(uuid "6ab00ebc-a09b-4e41-902f-9f4c1bed8cdd")
 	)
 	(embedded_fonts no)
-	(model "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Data Path/SDRAM Data Path.wrl"
+	(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.wrl"
 		(offset
 			(xyz 0 0 3)
 		)

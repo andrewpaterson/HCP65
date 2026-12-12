@@ -135169,7 +135169,7 @@
 				(hide yes)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -136270,7 +136270,7 @@
 				(hide yes)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Clock/SDRAM Clock.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -136803,7 +136803,7 @@
 				(hide yes)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Data Path/SDRAM Data Path.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -137474,7 +137474,7 @@
 				(hide yes)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Conditions/SDRAM Conditions.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Conditions/SDRAM Conditions.kicad_sch"
 			(at 0 0 0)
 			(effects
 				(font

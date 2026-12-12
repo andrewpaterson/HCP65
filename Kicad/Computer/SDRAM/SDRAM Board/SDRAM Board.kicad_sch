@@ -11275,7 +11275,7 @@
 					)
 				)
 			)
-			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -13760,7 +13760,7 @@
 					)
 				)
 			)
-			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Clock/SDRAM Clock.kicad_sch"
+			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -14311,7 +14311,7 @@
 					)
 				)
 			)
-			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Conditions/SDRAM Conditions.kicad_sch"
+			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Conditions/SDRAM Conditions.kicad_sch"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -15432,7 +15432,7 @@
 					)
 				)
 			)
-			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Data Path/SDRAM Data Path.kicad_sch"
+			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -28800,6 +28800,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "SDRAM Conditions"
+			(at 266.7 528.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Conditions/SDRAM Conditions.kicad_sch"
+			(at 266.7 528.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "bc3bcc60-ec2d-4eb1-bfba-5cf80d612147")
 		)
@@ -29041,6 +29059,15 @@
 				)
 			)
 		)
+		(property "Silkscreen" "State Reader 8bit"
+			(at 358.14 690.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "db6c90af-2560-43cb-9ef3-571eb8af87fb")
 		)
@@ -29184,6 +29211,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Main Memory Address"
+			(at 406.4 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -29449,6 +29485,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 464.82 525.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -29723,6 +29768,15 @@
 				)
 			)
 		)
+		(property "Silkscreen" "SDRAM 64MB"
+			(at 508 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "7a05c747-d7f8-499b-8b01-e00cb291dad8")
 		)
@@ -29962,6 +30016,78 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Height" "15.4"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "EDAC"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "395-098-520-350"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "587-395-098-520-350"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/EDAC/395-098-520-350?qs=U4pz39agNJAWEyGruTa5gg%3D%3D"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Arrow Part Number" ""
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Arrow Price/Stock" ""
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "Standard Card Edge Connectors 98P Solder Tail 5.08mm ROW SPACE"
+			(at 38.1 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "A1"
@@ -30331,6 +30457,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Selector 12bit"
+			(at 180.34 589.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch"
+			(at 180.34 589.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8c2be9bd-dfdc-421d-9b96-289dc9bcbdda")
 		)
@@ -30524,6 +30668,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "SDRAM Data Path"
+			(at 558.8 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch"
+			(at 558.8 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "638b0319-6df8-4b7a-b185-80a30a96a914")
 		)
@@ -30691,6 +30853,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Device Buffer"
+			(at 127 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Buffer/Device Buffer.kicad_sch"
+			(at 127 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -30958,6 +31138,15 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 375.92 525.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "4c012b51-7bef-471b-abff-d719ea7d45d9")
 		)
@@ -31151,6 +31340,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Clock Hold Standard"
+			(at 213.36 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch"
+			(at 213.36 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "ae7ab09d-3b41-4b57-ad52-e798967cff86")
 		)
@@ -31294,6 +31501,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Flags & Interrupt"
+			(at 213.36 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch"
+			(at 213.36 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -31463,6 +31688,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Selector 12bit"
+			(at 457.2 607.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch"
+			(at 457.2 607.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -31737,6 +31980,78 @@
 				)
 			)
 		)
+		(property "Height" "1.3"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Diodes Inc."
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "AP7365-33WG-7"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "621-AP7365-33WG-7"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Diodes-Incorporated/AP7365-33WG-7?qs=abZ1nkZpTuOZFvxvoFPL0w%3D%3D"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Arrow Part Number" "AP7365-33WG-7"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Arrow Price/Stock" "https://www.arrow.com/en/products/ap7365-33wg-7/diodes-incorporated?region=nac"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "AP7365"
+			(at 76.2 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "df5a9c7f-da47-4728-9eb3-e7e18add4d99")
 		)
@@ -31981,6 +32296,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 370.84 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -32486,6 +32810,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Device Decode Stage A"
+			(at 127 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage A/Device Decode stage A.kicad_sch"
+			(at 127 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d5227a1c-4430-4aa7-b0ea-dbc819523519")
 		)
@@ -32655,6 +32997,51 @@
 				)
 			)
 		)
+		(property "Height" "1.8"
+			(at 76.2 327.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "STMicroelectronics"
+			(at 76.2 327.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "LD1117S50C"
+			(at 76.2 327.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "LD1117S50"
+			(at 76.2 327.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "IC: voltage regulator; LDO, linear, fixed; 5.0V; 0.95A; SOT223; SMD"
+			(at 76.2 327.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a41ccb3b-4104-471c-ac96-f71bf218a805")
 		)
@@ -32738,6 +33125,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Counter 24bit"
+			(at 309.88 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -32979,6 +33375,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Device Decode Stage B"
+			(at 127 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch"
+			(at 127 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -33227,6 +33641,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 365.76 607.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -33501,6 +33924,15 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 185.42 505.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "47a2c9a3-4644-4a0c-a3a3-f25ec115cbc3")
 		)
@@ -33771,6 +34203,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 464.82 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -34067,6 +34508,69 @@
 				)
 			)
 		)
+		(property "Height" "8.2"
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Microchip"
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "SST39VF010-70-4I-NHE"
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" ""
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" ""
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "SST39VF010-70"
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "Preci-Dip 1.27mm Pitch Female PLCC Socket, 32 Way, Through Hole, Tin Plated Contacts 1A"
+			(at 213.36 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "14de15f5-a062-46b3-972f-590729a138ce")
 		)
@@ -34234,6 +34738,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "State Reader 8bit"
+			(at 309.88 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -34534,6 +35047,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Microcode Memory 4K x 24"
+			(at 266.7 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+			(at 266.7 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -34856,6 +35387,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "Device Decode Stage B"
+			(at 127 297.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch"
+			(at 127 297.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "248d996c-d645-4c1a-8c63-24fe4da30779")
 		)
@@ -35025,6 +35574,24 @@
 				)
 			)
 		)
+		(property "Silkscreen" "SDRAM Clock"
+			(at 177.8 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch"
+			(at 177.8 441.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "da384943-48ae-4689-85e8-e241347df3fb")
 		)
@@ -35168,6 +35735,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "SDRAM 64MB"
+			(at 584.2 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -35409,6 +35985,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Silkscreen" "Main Memory Data"
+			(at 406.4 215.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"

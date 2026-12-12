@@ -435,7 +435,7 @@
 		(uuid "231e9cd0-6cf9-4b29-94d6-ad10a995613a")
 	)
 	(embedded_fonts no)
-	(model "${_658_COMPUTER_}/Kicad/Computer/Component Boards/SDRAM Clock/SDRAM Clock.wrl"
+	(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.wrl"
 		(offset
 			(xyz 0 0 3)
 		)

@@ -3,9 +3,9 @@ Status: in progress 2026-12-12 — steps 1 and 2 drawn, reviewed and redrawn for
         reviewed: two sockets of the 56 pin SDRAM 64MB, every chip but the regulators and the Device ROM on
         daughter boards (four new: Microcode Memory 4K x 24, SDRAM Clock, SDRAM Data Path, SDRAM Conditions)
 Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description; H6, the new
-      boards' tester descriptions; the new boards' PCBs
+      boards' tester descriptions
 Waiting on the user: Update PCB from Schematic on the SDRAM, Counter 16bit and State Reader 8bit Boards, and
-                     their PCBs rerouted; the four new boards' PCBs drawn
+                     their PCBs rerouted; the five new boards' PCBs (parts placed 2026-12-12) routed
 
 SDRAM Board plan
 ================
@@ -462,8 +462,9 @@ Flags Enable Interrupt and the rest):
     knows (HCP65Tester/CommonBoard.cpp): 24 pins 5V 1, 13 and GND 4, 9, 16, 21; 32 pins 5V 1, 17 and GND 5, 12, 21,
     28; 40 pins 5V 3, 23 and GND 7, 14, 27, 34; 56 pins 5V 3, 31 and GND 9, 20, 37, 48; 64 pins 5V 3, 35 and GND
     10, 23, 42, 55 (or an alternate: 5V at N/2 and GND at N, as Selector 12bit).
-  - Its own folder in Kicad/Computer/Component Boards, a symbol and footprint in the HCP65 libraries naming its
-    schematic (the hidden Schematic property), and a Faults file once reviewed.
+  - Its own folder in Kicad/Computer/SDRAM, next to SDRAM 64MB (they belong to this board, not with the general
+    Component Boards), a symbol and footprint in the HCP65 libraries naming its schematic (the hidden Schematic
+    property), and a Faults file once reviewed.
 
 What stays on the SDRAM Board: the edge connector, IC1 and IC2 (power), the Device ROM (IC3, as on every device board),
 LED1, R6 and R7 (the Present pull-downs), R5 (CKE's pull-down), the sockets and the daughter boards.
@@ -678,18 +679,18 @@ Steps (each needs the word to build):
       IC35, IC36 and IC47, and IC38's and IC8's strobe inverters; Column Ones is IC34, IC49 and IC50 (three 1G11s,
       HQ2) and the refresh tick IC37, loose until H5 puts them on the Conditions board.)
   H3. Microcode Memory 4K x 24 (HQ1, HQ4); the SDRAM Board's IC12-IC14 change with it, and IC48 goes.  (Built
-      2026-12-12: Kicad/Computer/Component Boards/Microcode Memory 4K x 24, its symbol and footprint; ~Microcode Write
+      2026-12-12: Kicad/Computer/SDRAM/Microcode Memory 4K x 24, its symbol and footprint; ~Microcode Write
       one 74LVC1G00, as above.)
   H4. SDRAM Clock, SDRAM Data Path and Decoder 3-to-8.  (Built 2026-12-12: SDRAM Clock and SDRAM Data Path, each in
-      its Component Boards folder with its symbol and footprint; the Decoder 3-to-8 was drawn too, then its one chip
-      went onto the Conditions board, H5.)
+      its folder in Kicad/Computer/SDRAM with its symbol and footprint; the Decoder 3-to-8 was drawn too, then its one
+      chip went onto the Conditions board, H5.)
   H5. SDRAM Conditions, which takes what glue is left, and the SDRAM Board redrawn with no loose logic; a review.
-      (Built 2026-12-12, with its own Component Boards folder, symbol and footprint; the SDRAM Board left with IC1-IC3,
-      R1, R5-R7, LED1 and the capacitors those need.  IC40, the socket decoder, is on this board too (its pins 32-35),
-      in place of the one chip Decoder 3-to-8.  The review: ERC on each, and every daughter board's netlist flattened
-      through its header into the SDRAM Board's, against the drawing after H2: every chip pin on the net it had, no
-      net split or joined, the one difference meant (~Microcode Write one NAND).  No faults: each new board's Faults
-      file, and SDRAM Board Faults.txt's last section.)
+      (Built 2026-12-12, with its own folder in Kicad/Computer/SDRAM, symbol and footprint; the SDRAM Board left with
+      IC1-IC3, R1, R5-R7, LED1 and the capacitors those need.  IC40, the socket decoder, is on this board too (its pins
+      32-35), in place of the one chip Decoder 3-to-8.  The review: ERC on each, and every daughter board's netlist
+      flattened through its header into the SDRAM Board's, against the drawing after H2: every chip pin on the net it
+      had, no net split or joined, the one difference meant (~Microcode Write one NAND).  No faults: each new board's
+      Faults file, and SDRAM Board Faults.txt's last section.)
   H6. Each new board's tester description (HCP65Tester), when the tester tests boards.
 
 Questions:
