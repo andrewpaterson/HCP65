@@ -1,7 +1,7 @@
 Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1,
-Q2, Q3, Q5 and Q6 answered (a); Q4 waits for A1's numbers; Q7 and Q8 for the user; nothing built
-Next: the user's answers to Q7 and Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
-Waiting on the user: Q7 and Q8, Q4 once A1 is measured, and the go to build
+Q2, Q3, Q5, Q6 and Q7 answered (a); Q4 waits for A1's numbers; Q8 for the user; nothing built
+Next: the user's answer to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
+Waiting on the user: Q8, Q4 once A1 is measured, and the go to build
 
 Threads on the HCP65 - plan
 ===========================
@@ -253,5 +253,6 @@ Q6  The standard library's <thread>, <mutex> and <condition_variable>: (a) later
     Answered 2026-12-12: (a), later.
 Q7  Processors (T10): (a) threads on their program's processor, on any processor, tested on MPU0 and one satellite;
     or (b) MPU0 only for now.
+    Answered 2026-12-12: (a), any processor.
 Q8  The kernal's room: (a) start, end, wait and let go in the seldom code (rare), wait and wake on an address and the
     scheduler's part in the kernal proper (hot); or (b) all in the kernal proper.
