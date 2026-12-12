@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RunConfiguration Name="DRGView Debug" Configuration="Debug|HCP65C816" Arguments="--machine Machines/DRGView.xml --fast" Card="DRGView.hcp65card">
+  <Load File="..\Boot\Output\HCP65C816\Release\Boot.rom" Address="0x0"/>
+  <StartUp Line="\OS\INIT.EXE"/>
+  <StartUp Line="run \drgview.exe"/>
+</RunConfiguration>

@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- r65geom.cop, Raster65Lib's geometry coprocessor program (Raster65GeometryMain.cpp): it turns a mesh's
+       vertices and sorts its triangles into bands.  Built by HCP65-IDE's HCP65C816 configurations (hcp65build), not by
+       Visual Studio; its units are in link order.  TestHCP65Lib's TestRaster65 and kernal test group DRGView build it
+       from this project too. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3107A32A-0EA4-4F22-9355-E2CEDAEE0F4A}</ProjectGuid>
+    <RootNamespace>Raster65Geometry</RootNamespace>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <NMakeIncludeSearchPath>..\..\..;..\..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..;..\..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
+    <HCP65Compile>
+      <MathTables>true</MathTables>
+    </HCP65Compile>
+    <HCP65Link>
+      <Coprocessor>r65geom.cop</Coprocessor>
+      <Entry>CoprocStart</Entry>
+      <Limit>0x100000</Limit>
+    </HCP65Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|HCP65C816'">
+    <HCP65Compile>
+      <Debug>true</Debug>
+    </HCP65Compile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\CoprocLib\CoprocVectors.asm" />
+    <ClCompile Include="..\..\..\CoprocLib\CoprocStart.asm" />
+    <ClCompile Include="..\..\..\CoprocLib\CoprocJob.cpp" />
+    <ClCompile Include="..\..\..\CoprocLib\CoprocMathTables.asm" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Geometry.cpp" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Geometry.asm" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Bin.cpp" />
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65GeometryMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\CoprocLib\Coproc.h" />
+    <ClInclude Include="..\..\..\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\..\..\Raster65Lib\Raster65.h" />
+    <ClInclude Include="..\..\..\Raster65Lib\Raster65Jobs.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

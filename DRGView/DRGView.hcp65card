@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Card Image="Output\DRGView.img" Base="..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\SDCard.img">
+  <Program File="Output\$(Platform)\$(Configuration)\drgview.exe" Path="\drgview.exe"/>
+  <Program File="..\Libraries\Raster65Lib\Programs\Raster65Geometry\Output\$(Platform)\$(Configuration)\r65geom.cop" Path="\R65GEOM.COP"/>
+  <Program File="..\Libraries\Raster65Lib\Programs\Raster65Pixels\Output\$(Platform)\$(Configuration)\r65pix.cop" Path="\R65PIX.COP"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <File Source="..\Drivers\CoprocessorBoard\Output\HCP65C816\Release\COPROC.DRV" Path="\OS\Drivers\COPROC.DRV"/>
+  <File Source="Scenes\GOOBER.DRG" Path="\GOOBER.DRG"/>
+</Card>

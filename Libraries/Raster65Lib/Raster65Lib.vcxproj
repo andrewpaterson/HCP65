@@ -71,7 +71,7 @@
        the bones each frame, and the coprocessors driven (Raster65Host).  The coprocessors' units (None here) are
        compiled by the programs that run them: the geometry program, Raster65Geometry.cpp, Raster65Geometry.asm,
        Raster65Bin.cpp and Raster65GeometryMain.cpp; the pixel program, Raster65Band.cpp, Raster65Band.asm,
-       Raster65Bin.cpp and Raster65PixelsMain.cpp (TestHCP65Lib's Programs/Raster65Geometry and Raster65Pixels).
+       Raster65Bin.cpp and Raster65PixelsMain.cpp (Programs/Raster65Geometry and Raster65Pixels).
        Raster65Load.cpp is the PC's, for the reference.  Raster65Band.asm is made by Raster65Band.py. -->
   <ItemGroup>
     <ClInclude Include="Raster65.h" />

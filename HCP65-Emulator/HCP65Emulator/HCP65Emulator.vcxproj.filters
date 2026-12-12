@@ -133,6 +133,9 @@
     <None Include="Machines\Coprocessor.xml">
       <Filter>Machines</Filter>
     </None>
+    <None Include="Machines\DRGView.xml">
+      <Filter>Machines</Filter>
+    </None>
     <None Include="Machines\FullMainboard.xml">
       <Filter>Machines</Filter>
     </None>

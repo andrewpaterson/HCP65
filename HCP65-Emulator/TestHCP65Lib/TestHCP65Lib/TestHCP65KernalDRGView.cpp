@@ -22,13 +22,13 @@
 #define TEST_DRGVIEW_HEAP			0x380000	//The scene, the mesh's tables and the window.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
 #define TEST_DRGVIEW_SCENE_PATH		"\\GOOBER.DRG"
-#define TEST_DRGVIEW_GEOMETRY		"Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
+#define TEST_DRGVIEW_GEOMETRY		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
 #define TEST_DRGVIEW_GEOMETRY_IMAGE	TestKernalOutput("r65geom.cop")
 #define TEST_DRGVIEW_GEOMETRY_PATH	"\\R65GEOM.COP"
-#define TEST_DRGVIEW_PIXELS			"Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
+#define TEST_DRGVIEW_PIXELS			".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
 #define TEST_DRGVIEW_PIXELS_IMAGE	TestKernalOutput("r65pix.cop")
 #define TEST_DRGVIEW_PIXELS_PATH	"\\R65PIX.COP"
-#define TEST_DRGVIEW_SD				2			//The machine's sockets.
+#define TEST_DRGVIEW_SD				5			//The machine's sockets.
 #define TEST_DRGVIEW_COPROCESSORS	4
 #define TEST_DRGVIEW_VIDEO			16
 #define TEST_DRGVIEW_GRAPHICS		17

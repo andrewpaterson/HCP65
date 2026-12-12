@@ -30,7 +30,7 @@ pixel coprocessors hold the textures and fill.  Each coprocessor has its own 1MB
 reads it runs: the geometry program has the mesh's items, vertices and bones; the pixel program has the texture and
 the light tables; both have the screen's vertices, the triangles and the bands' lists, which the host copies from one
 to the other.  The programs are resident (CoprocLib's job loop): `Raster65GeometryMain.cpp` and
-`Raster65PixelsMain.cpp`.  Their first job makes the tables they make themselves (the depth reciprocals; the
+`Raster65PixelsMain.cpp`, built as `r65geom.cop` and `r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the depth reciprocals; the
 reciprocals and the light tables) and points the job block at the tables the host writes, so the host finds them
 without the programs' symbols.
 

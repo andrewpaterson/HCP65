@@ -23,8 +23,8 @@
 #define TEST_RASTER65_FIELD_OF_VIEW	0.9f
 #define TEST_RASTER65_WALK			0.375f		//How far through its walk Goober is posed.
 #define TEST_RASTER65_ANGLE			0.35f		//How far the turntable is turned, in radians.
-#define TEST_RASTER65_GEOMETRY		"Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
-#define TEST_RASTER65_PIXELS		"Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
+#define TEST_RASTER65_GEOMETRY		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
+#define TEST_RASTER65_PIXELS		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
 #define TEST_RASTER65_STEP			1000		//Main processor cycles between looks at the coprocessors.
 #define TEST_RASTER65_STEPS			40000
 
