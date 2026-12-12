@@ -22,6 +22,7 @@ void CHCP65PS2Mouse::Init(void)
 	muiLastLength = 0;
 	muiNextPacket = 0;
 	muiPackets = 0;
+	mbOverflow = false;
 	Defaults();
 }
 
@@ -148,6 +149,21 @@ void CHCP65PS2Mouse::Wheel(int iTurns)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The next packet says the mouse moved further than it can say, both
+// ways (a real one's, moved too fast for its rate): a computer drops it.
+// It is sent even if nothing else has changed.  Any thread.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65PS2Mouse::Overflow(void)
+{
+	mcMutex.Lock();
+	mbOverflow = true;
+	mcMutex.Unlock();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The host's pointer is at (iX, iY) of the computer's picture: the mouse
 // moves as far as it is from the last point, if there was one.  Any
 // thread.
@@ -200,7 +216,7 @@ void CHCP65PS2Mouse::CatchUp(CHCP65PS2Port* pcPort)
 	{
 		miWheel = 0;
 	}
-	bChanged = (miX != 0) || (miY != 0) || (miWheel != 0) || (muiButtons != muiSentButtons);
+	bChanged = (miX != 0) || (miY != 0) || (miWheel != 0) || (muiButtons != muiSentButtons) || mbOverflow;
 	mcMutex.Unlock();
 	if (bChanged)
 	{
@@ -223,8 +239,11 @@ void CHCP65PS2Mouse::SendPacket(bool bAcknowledge)
 	int32	iY;
 	int32	iWheel;
 	uint8	uiLength;
+	uint8	uiOverflow;
 
 	mcMutex.Lock();
+	uiOverflow = mbOverflow ? (uint8)(HCP65_PS2_MOUSE_X_OVERFLOW | HCP65_PS2_MOUSE_Y_OVERFLOW) : 0;
+	mbOverflow = false;
 	iX = (miX > HCP65_PS2_MOUSE_MOST) ? HCP65_PS2_MOUSE_MOST : ((miX < -HCP65_PS2_MOUSE_MOST) ? -HCP65_PS2_MOUSE_MOST : miX);
 	iY = (miY > HCP65_PS2_MOUSE_MOST) ? HCP65_PS2_MOUSE_MOST : ((miY < -HCP65_PS2_MOUSE_MOST) ? -HCP65_PS2_MOUSE_MOST : miY);
 	iWheel = !mbWheel ? 0 : ((miWheel > HCP65_PS2_MOUSE_MOST_WHEEL) ? HCP65_PS2_MOUSE_MOST_WHEEL :
@@ -237,7 +256,7 @@ void CHCP65PS2Mouse::SendPacket(bool bAcknowledge)
 
 	//Up the desk is positive.
 	iY = -iY;
-	auiPacket[0] = (uint8)(muiSentButtons | HCP65_PS2_MOUSE_ALWAYS | ((iX < 0) ? HCP65_PS2_MOUSE_X_SIGN : 0) | ((iY < 0) ? HCP65_PS2_MOUSE_Y_SIGN : 0));
+	auiPacket[0] = (uint8)(muiSentButtons | HCP65_PS2_MOUSE_ALWAYS | ((iX < 0) ? HCP65_PS2_MOUSE_X_SIGN : 0) | ((iY < 0) ? HCP65_PS2_MOUSE_Y_SIGN : 0) | uiOverflow);
 	auiPacket[1] = (uint8)iX;
 	auiPacket[2] = (uint8)iY;
 	auiPacket[3] = (uint8)iWheel;

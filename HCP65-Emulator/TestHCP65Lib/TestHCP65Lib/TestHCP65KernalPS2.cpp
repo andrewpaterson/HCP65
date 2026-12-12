@@ -154,8 +154,10 @@ void TestHCP65KernalPS2(STestKernal* psKernal)
 //  - The mouse starts with its wheel (four byte packets).
 //  - Once it is enabled the test moves it further than a packet says,
 //    with a button down and the wheel turned; once those packets have
-//    gone it changes the buttons and moves it back a little.  The sums
-//    and the buttons arrive.
+//    gone it sends a packet that says it overflowed, moved 100 each way,
+//    which PS2MouseRead drops; then it changes the buttons and moves it
+//    back a little.  The sums and the buttons arrive, without the dropped
+//    packet's.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalMouse(STestKernal* psKernal)
@@ -213,11 +215,18 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 		}
 		else if ((iStep == 1) && (cMouse.NumPackets() >= uiPackets + 3))
 		{
+			cMouse.Move(100, 100);
+			cMouse.Overflow();
+			uiPackets = cMouse.NumPackets();
+			iStep = 2;
+		}
+		else if ((iStep == 2) && (cMouse.NumPackets() >= uiPackets + 1))
+		{
 			cMouse.Button(HCP65_PS2_MOUSE_LEFT, false);
 			cMouse.Button(HCP65_PS2_MOUSE_RIGHT, true);
 			cMouse.Move(-40, 25);
 			cMouse.Wheel(1);
-			iStep = 2;
+			iStep = 3;
 		}
 
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
@@ -236,14 +245,14 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
-	AssertInt(2, iStep);
+	AssertInt(3, iStep);
 
-	//The mouse was left enabled with its wheel, at the 100 packets a second PS2MouseStart ends on, and sent four
-	//packets: three for the first move and one for the second.
+	//The mouse was left enabled with its wheel, at the 100 packets a second PS2MouseStart ends on, and sent five
+	//packets: three for the first move, the overflowed one and one for the second.
 	AssertTrue(cMouse.IsEnabled());
 	AssertTrue(cMouse.HasWheel());
 	AssertInt(100, cMouse.GetSampleRate());
-	AssertLong(4, (int64)cMouse.NumPackets());
+	AssertLong(5, (int64)cMouse.NumPackets());
 	AssertLong(0, (int64)pcPS2->GetPort(1)->NumErrors());
 	AssertTrue(pcPS2->GetPort(1)->IsClockHigh());
 	AssertTrue(pcPS2->GetPort(1)->IsDataHigh());

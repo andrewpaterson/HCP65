@@ -34,6 +34,8 @@
 #define HCP65_PS2_MOUSE_ALWAYS			0x08
 #define HCP65_PS2_MOUSE_X_SIGN			0x10
 #define HCP65_PS2_MOUSE_Y_SIGN			0x20
+#define HCP65_PS2_MOUSE_X_OVERFLOW		0x40
+#define HCP65_PS2_MOUSE_Y_OVERFLOW		0x80
 
 #define HCP65_PS2_MOUSE_DEFAULT_RATE	100		//Packets a second.
 #define HCP65_PS2_MOUSE_DEFAULT_RESOLUTION	2	//4 counts a millimetre.
@@ -85,6 +87,7 @@ protected:
 	uint8			mauiRates[3];		//The last three sample rates set: the wheel's knock.
 	uint64			muiNextPacket;		//The port's tick a packet may next be sent at.
 	uint64			muiPackets;
+	bool			mbOverflow;			//The next packet says it overflowed (Overflow), under mcMutex.
 	bool			mbEnabled;
 	bool			mbRemote;
 	bool			mbWrap;
@@ -104,6 +107,7 @@ public:
 	void	Wheel(int iTurns);
 	void	Point(int iX, int iY);
 	void	Unpoint(void);
+	void	Overflow(void);
 
 	bool	IsEnabled(void) const;
 	bool	HasWheel(void) const;

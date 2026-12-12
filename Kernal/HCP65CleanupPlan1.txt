@@ -233,6 +233,8 @@ HCP65VideoBoard.h's; K10 the Graphics and Blitter Boards' COUNT_START are assert
 Tests
 K2  The driver's copy of the window colours, against the Jewel theme's: all 63.
 K12 UserMouse's overflow path.
+Built 2026-12-12: K12 the emulated mouse sends a packet with its overflow bits (CHCP65PS2Mouse::Overflow), and the
+Mouse kernal test's step 2 has UserMouse drop it (Mouse 116 asserts, none failed).
 
 To check
 K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf, nan and %L tests.

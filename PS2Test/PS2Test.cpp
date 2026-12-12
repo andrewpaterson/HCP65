@@ -265,9 +265,11 @@ uint16 PS2TestChildOwnership(uint16 uiPort2)
 // TestHCP65KernalMouse's run: a keyboard in port 1 and a mouse (HCP65Lib's
 // CHCP65PS2Mouse) in port 2.  The keyboard isn't a mouse.  The mouse
 // starts, with its wheel.  The test then moves it 700 across and 300 up
-// with the left button down and the wheel turned 3 away, and after that
-// lets the left button go, presses the right, moves it 40 back and 25
-// down and turns the wheel 1 towards: all of it arrives, added up.
+// with the left button down and the wheel turned 3 away, then sends a
+// packet that says it overflowed (which PS2MouseRead drops, so its 100
+// each way never arrives), and after that lets the left button go,
+// presses the right, moves it 40 back and 25 down and turns the wheel 1
+// towards: all the rest arrives, added up.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 PS2TestMouse(void)
