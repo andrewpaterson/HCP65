@@ -416,7 +416,14 @@ Tests
   L11 An empty seldom list; a module over a bank; the lazy and relocatable refusals; a forbidden walk through a late
       entry; -show-plain's seldom arguments; ReadSeldom's error; hcp65build writing OS3.SYS and its .debug; the IDE's
       AddSeldomLineTable check.
+      Built 2026-12-13 but the IDE's check: TestAssembler65Lib's TestAsmW65C816SeldomEmpty and SeldomRefused, the
+      forbidden path through Late, and a module over a bank in TestAsm65LinkerRelocatable (2,572); TestBuildLib's
+      -show-plain of Linked's image, TestBuildCommandLinePlainSeldom (s.rom, s3.rom and both .debug files) and
+      TestBuildWorkspaceBadLink (1,663).  The IDE check of AddSeldomLineTable (a breakpoint in the kernal's seldom
+      code bound once OS3.SYS is loaded) goes with Part O, which changes the kernal's seldom code, when the IDE checks
+      run with the emulators rebuilt.
   L12 The fixture's object named "seldom".
+      Built 2026-12-13: "program"; the map's and the forbidden paths' "(seldom)" was its name.
   L13 WeakDefined: weak given only on the definition.
 Smells and pages
   L14 CPPFunctionDeclarer's IsWeak and IsNoInline from three sources, through lambdas (CommonLibraries'
@@ -424,6 +431,7 @@ Smells and pages
       a compiler page as CLAUDE.md says).
   L15 EAsm65Walk's comment; ForbiddenPath's cycle guard can't fire.
   L16 hcp65build's message for the seldom debug information.
+      Built 2026-12-13 (HCP65-IDE): "Wrote its seldom code's debug info to ...", as the image's.
 
 
 Part O: the kernal's seldom code (OS3.SYS) and the FAT write path

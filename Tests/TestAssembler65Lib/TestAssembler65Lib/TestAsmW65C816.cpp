@@ -893,7 +893,7 @@ static bool TestAsmW65C816LinkSeldom(CAsm65Linker* pcLinker, CAsm65Object* pcObj
 {
 	CAsmW65C816Assembler	cAssembler;
 
-	pcObject->Init("seldom");
+	pcObject->Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(szSource, pcObject));
 	AssertString("", cAssembler.GetErrors());
@@ -979,10 +979,10 @@ void TestAsmW65C816Seldom(void)
 	//The module: Rare from 0, then RareOnly, then the rodata RarePointer and Table; in the map's seldom part.
 	szSeldomMap = strstr(cLinker.GetMap(), "Seldom sections (offset in the module)\n");
 	AssertNotNull(szSeldomMap);
-	AssertTrue(strstr(szSeldomMap, "  0x00000000 0x0000002f text.Rare (seldom)\n") != NULL);
-	AssertTrue(strstr(szSeldomMap, "text.RareOnly (seldom)\n") != NULL);
-	AssertTrue(strstr(szSeldomMap, "rodata.Table (seldom)\n") != NULL);
-	AssertTrue(strstr(szSeldomMap, "  0x00000000 G Rare (seldom)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "  0x00000000 0x0000002f text.Rare (program)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "text.RareOnly (program)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "rodata.Table (program)\n") != NULL);
+	AssertTrue(strstr(szSeldomMap, "  0x00000000 G Rare (program)\n") != NULL);
 	AssertNull(strstr(szSeldomMap, "text.Shared"));
 	AssertInt(0x2F + 5 + 4 + 2, cLinker.GetSeldomSize());
 
@@ -1068,7 +1068,7 @@ static void TestAsmW65C816SeldomRefused(int iMode)
 	CAsm65Linker			cLinker;
 	CAsmW65C816Assembler	cAssembler;
 
-	cObject.Init("seldom");
+	cObject.Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
 	cAssembler.Kill();
@@ -1134,7 +1134,7 @@ void TestAsmW65C816SeldomErrors(void)
 				  ".section text.Middle\nMiddle:\njsl Rare\nrtl\n.section text.Rare\n.global Rare\nRare:\nrtl\n");
 	szSource.Append(szLate);
 	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Irq", true, true));
-	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (seldom) > text.Middle (seldom) > text.Rare (seldom)'\n", cLinker.GetErrors());
+	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (program) > text.Middle (program) > text.Rare (program)'\n", cLinker.GetErrors());
 	cLinker.Kill();
 	cObject.Kill();
 	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Nowhere", true, true));
@@ -1147,7 +1147,7 @@ void TestAsmW65C816SeldomErrors(void)
 	szSource.Init(".section text.Start, keep\njsl Late\nstp\n.section text.Irq, keep\n.global Irq\nIrq:\njsl Late\nrti\n"
 				  ".section text.Late\n.global Late\nLate:\njsl Rare\nrtl\n.section text.Rare\n.global Rare\nRare:\nrtl\n");
 	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Irq", true, true));
-	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (seldom) > text.Late (seldom) > text.Rare (seldom)'\n", cLinker.GetErrors());
+	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (program) > text.Late (program) > text.Rare (program)'\n", cLinker.GetErrors());
 	cLinker.Kill();
 	cObject.Kill();
 	szSource.Kill();
@@ -1191,7 +1191,7 @@ void TestAsmW65C816SeldomErrors(void)
 	TestAsmW65C816SeldomRefused(1);
 
 	//No banks, as on the 65C64 (HCP65CleanupPlan1 L2).
-	cObject.Init("seldom");
+	cObject.Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
 	cAssembler.Kill();
@@ -1223,7 +1223,7 @@ void TestAsmW65C816SeldomEmpty(void)
 	CChars					szErrors;
 	int64					iRare;
 
-	cObject.Init("seldom");
+	cObject.Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
 	cAssembler.Kill();

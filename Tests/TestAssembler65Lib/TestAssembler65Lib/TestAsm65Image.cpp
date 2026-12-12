@@ -159,7 +159,7 @@ void TestAsm65ImageSeldom(void)
 	uint8					auiRead[0x1000];
 	size					uiSize;
 
-	cObject.Init("seldom");
+	cObject.Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(".section text.Start, keep\n"
 										 "Start:\n"
