@@ -315,25 +315,6 @@ void Raster65Band(uint16 uiBand)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The band by Raster65Band.asm: what it draws given where its triangles'
-// list is, how many there are and its first row.  The band is cleared
-// already.
-//
-//////////////////////////////////////////////////////////////////////////
-void Raster65BandByAssembly(uint16 uiBand)
-{
-	giRaster65BandRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
-	guiRaster65BandCount = gauiRaster65BandCounts[uiBand];
-	guiRaster65BandListOffset = (uint16)(uiBand * RASTER65_MAX_TRIANGLES * 2);
-	if (guiRaster65BandCount != 0)
-	{
-		Raster65BandAssembly();
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The band's reciprocals: of a height in subpixels, 65536 over it, and of
 // a step, 16 times that; and the light tables, a level (0 to 31) by a
 // texel's 5 bit channel giving the channel lit, in its place in a direct

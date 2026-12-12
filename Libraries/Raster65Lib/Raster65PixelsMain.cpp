@@ -29,6 +29,26 @@ static void Raster65PixelsPoint(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The band by Raster65Band.asm: what it draws given where its triangles'
+// list is, how many there are and its first row.  The band is cleared
+// already.  Here, not in Raster65Band.cpp, as only the pixel program
+// links the assembly (the PC's tests compile Raster65Band.cpp).
+//
+//////////////////////////////////////////////////////////////////////////
+static void Raster65BandByAssembly(uint16 uiBand)
+{
+	giRaster65BandRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
+	guiRaster65BandCount = gauiRaster65BandCounts[uiBand];
+	guiRaster65BandListOffset = (uint16)(uiBand * RASTER65_MAX_TRIANGLES * 2);
+	if (guiRaster65BandCount != 0)
+	{
+		Raster65BandAssembly();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The job loop: resident, it waits for a job, does it and tells the main
 // processor.
 //

@@ -126,10 +126,10 @@ void	Raster65Geometry(void);
 //The triangles that face the eye, with every corner on the screen, into the list of each band they have rows in.
 void	Raster65Bin(void);
 
-//A band cleared, then its triangles set up and filled: in C, or by Raster65Band.asm.
+//A band cleared, then its triangles set up and filled in C (Raster65PixelsMain.cpp's Raster65BandByAssembly fills
+//them by Raster65Band.asm).
 void	Raster65ClearBand(void);
 void	Raster65Band(uint16 uiBand);
-void	Raster65BandByAssembly(uint16 uiBand);
 
 //The vertex stage's depth reciprocals for a focal length of uiFocal subpixels, and the band's reciprocals and light
 //tables.
