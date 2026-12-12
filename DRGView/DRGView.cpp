@@ -171,6 +171,7 @@ protected:
 	CLabel*					mpcRate;
 	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
 	uint16					muiRateFrames;
+	Ptr<CFileChooser>		mpChooser;		//The chooser while it is shown: made held, so it is built attached and freed by letting go once.
 
 public:
 	void	Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, bool bTest);
@@ -293,6 +294,7 @@ void CDRGViewTick::Class(void)
 	U_Pointer(mpcRate);
 	U_Int64(miRateStart);
 	U_UInt16(muiRateFrames);
+	M_Pointer(mpChooser);
 }
 
 
@@ -358,7 +360,6 @@ void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
 void CDRGViewTick::ShowChooser(void)
 {
 	SDialogLook			sLook;
-	Ptr<CFileChooser>	pChooser;
 
 	if ((mpcWindow == NULL) || (mpcTheme == NULL))
 	{
@@ -370,10 +371,9 @@ void CDRGViewTick::ShowChooser(void)
 	}
 	sLook.Init(mpcTheme, mpcFont);
 	sLook.pcWatcher = mbTest ? this : NULL;
-	pChooser = OMallocHeldByRoot<CFileChooser>(Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
-	pChooser->Show();
-	ORoot()->Remove(pChooser);
-	pChooser = NULL;
+	OMallocHeld<CFileChooser>(mpChooser, Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
+	mpChooser->Show();
+	mpChooser = NULL;
 	sLook.Kill();
 	if (mbTest)
 	{
