@@ -170,7 +170,7 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 	uint8					uiBlue;
 	int32					x;
 	int32					y;
-	size					i;
+	lsize					i;		//Past 64KB: a 16 bit size can't count the texels.
 
 	mauiTextureRed.Resize(RASTER65_TEXELS);
 	mauiTextureGreen.Resize(RASTER65_TEXELS);

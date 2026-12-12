@@ -82,9 +82,9 @@ public:
 	CArrayUint16				mauiU;
 	CArrayUint16				mauiV;
 	CArrayUint16				mauiTriangles;
-	CArrayUint8					mauiTextureRed;
-	CArrayUint8					mauiTextureGreen;
-	CArrayUint8					mauiTextureBlue;
+	CArrayLargeUint8			mauiTextureRed;
+	CArrayLargeUint8			mauiTextureGreen;
+	CArrayLargeUint8			mauiTextureBlue;
 	CArrayRaster65BoneShape		masBones;
 	size						muiNumMatrices;
 	SRaster65Turntable			msTurntable;
