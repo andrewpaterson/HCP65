@@ -136,6 +136,19 @@ A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side,
     StandardLib with and without the define in one solution.
 A2  The kernal's bytes for T2 to T5 (a rough build of the calls in the seldom code and the scheduler's part in the
     kernal proper, Q8), against OS.SYS's room.
+    Done 2026-12-12, as an estimate from the functions the new ones are most like (OS.SYS's Release map), not a
+    build: a build of half-written calls would measure nothing the real ones keep.  B1 and B2 record the real sizes.
+    Room: OS.SYS about 19,000 bytes free (SeldomCodePlan.txt's 19,091 less its 92 since); OS3.SYS about 69,200, in
+    two of the main memory heap's banks (SeldomCodePlan.txt B1 takes whole banks).
+    Kernal proper (Q8's hot part): T2's switch loading the program's page (KernalLoadCallState 202 bytes,
+    KernalSwitchTo 421 grow by a table read), END_ASKED over a program's slots, the foreground boost finding the
+    program's slot, the NMI's I rule (T5, a test in Start.asm): about 1 to 1.5KB.  T4's wait and wake on an address
+    (like KernalSleepForEvent's 1,158 and KernalTakeGates' 1,447, a little of each): about 1.5 to 2KB.  So 2.5 to
+    3.5KB of the 19,000.
+    Seldom code (OS3.SYS): T3's start, end, wait and let go of (KernalCreateProcessFrom and KernalCallProgram's
+    2,056 for the call's dispatch, KernalWaitForProcess 2,914, KernalProcessEnded 1,477 split): about 4 to 6KB; the
+    debug reports and the <thread> listing are later (Q6).  That keeps OS3.SYS in its two banks (69,200 + 6,000 of
+    131,072), so threads cost no more main memory.
 A3  The audit of T2: every use of the running slot, sorted, written here before Part B changes any.
     Done 2026-12-12 (reading every kernal file and the drivers).  About 800 uses: CONTEXT (the thread's slot) about
     280, OWNER (the program) about 475, BOTH about 49.  KernalScheduler.cpp 115 / 75 / 23, KernalProcess.cpp
