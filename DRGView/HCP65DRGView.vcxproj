@@ -105,6 +105,7 @@
   <ItemGroup>
     <ClInclude Include="..\Libraries\UserLib\HCP65User.h" />
     <ClInclude Include="..\Libraries\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="DRGView.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="DRGViewPlan.txt" />

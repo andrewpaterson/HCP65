@@ -50,6 +50,7 @@
 #include "HCP65ExeBuilder.h"
 #include "HCP65DriverBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65KernalProfiler.h"
 
 
 #define TEST_KERNAL_OUTPUT_PATHS	64	//TestKernalOutput's names.
@@ -3450,27 +3451,16 @@ void TestHCP65KernalProfile(STestKernal* psKernal)
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
 	CHCP65SDCard*			pcSDCard;
-	CHCP65DebugTarget		cTarget;
-	CSharedMemoryChannel	cServerChannel;
-	CSharedMemoryChannel	cClientChannel;
-	CDebugServer			cServer;
-	CDebugClient			cClient;
-	CAsmDebugInfo			cDebug;
-	CTextFile				cMap;
-	CAsmProfile				cProfile;
-	CAsm65ProfileRecorder	cRecorder;
-	CAsmProfileCounts		cCounts;
+	CTestKernalProfiler		cProfiler;
+	CAsmProfile*			pcProfile;
 	SAsmFunctionProfile*	psFunction;
 	SAsmCallTreeNode*		psNode;
 	SAsmCallTreeNode*		psChild;
 	STestKernalStatus		sStatus;
 	uint32					uiStatus;
-	uint32					uiUser;
-	uint32					uiProcess;
 	uint64					ulliChildren;
 	int32					iWork;
 	int32					iChild;
-	bool					bProfiled;
 	size					ui;
 	int						i;
 
@@ -3482,101 +3472,57 @@ void TestHCP65KernalProfile(STestKernal* psKernal)
 		return;
 	}
 	TestKernalSetStartUp(TEST_HCP65_PRINT_CARD_IMAGE, TEST_HCP65_PRINT_PATH, TEST_HCP65_PROFILE_ARGUMENT, &uiStatus);
-	cDebug.Init();
-	AssertTrue(cDebug.ReadFile(TEST_HCP65_PROFILE_DEBUG));
-	cMap.Init();
-	AssertTrue(cMap.Read(TEST_HCP65_PROFILE_MAP));
-	cProfile.Init();
-	cRecorder.Init(&cProfile, cMap.Text(), cDebug.GetLines(), ASM65_PROFILE_REGISTERS_W65C816);
 
 	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PRINT_MACHINE))
 	{
-		cRecorder.Kill();
-		cProfile.Kill();
-		cMap.Kill();
-		cDebug.Kill();
 		cHCP65.Kill();
 		cMainboard.Kill();
 		return;
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_LARGE_SD_SOCKET, HCP65_SD_NAME);
 	TestKernalStart(&cHCP65, psKernal);
-	cTarget.Init(&cHCP65);
-	cServerChannel.Init();
-	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65KernalProfile"));
-	AssertTrue(cClientChannel.Connect("TestHCP65KernalProfile"));
-	cServer.Init(&cServerChannel, &cTarget);
-	cClient.Init(&cClientChannel);
-	AssertTrue(cClient.Hello());
-	AssertTrue(TestKernalDebugWait(&cServer, &cClient));
-	AssertInt(DS_Start, cClient.GetStopReason());
-	AssertTrue(cClient.CanProfile());
-	AssertTrue(cClient.FindBreakpointSpace("User", &uiUser));
 
 	//On to print.exe's start: counted in its process from there.  Then on to the end of the boot.
-	bProfiled = false;
-	uiProcess = DEBUG_PROCESS_ANY;
-	AssertTrue(cClient.Continue());
+	cProfiler.Init(&cHCP65, TEST_HCP65_PROFILE_DEBUG, TEST_HCP65_PROFILE_MAP, "TestHCP65KernalProfile", TEST_HCP65_PRINT_PATH);
 	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
 	{
-		cServer.Tick(TEST_HCP65_RUN_CYCLES);
-		cClient.Poll(1);
-		if (!bProfiled && cClient.IsStopped() && (cClient.GetStopReason() == DS_Process) && cClient.FindProcess(TEST_HCP65_PRINT_PATH, &uiProcess))
-		{
-			AssertTrue(cClient.Profile(cRecorder.GetProgram(), uiUser, uiProcess));
-			bProfiled = true;
-		}
-		if (cClient.IsStopped())
-		{
-			cClient.Continue();
-		}
+		cProfiler.Tick(TEST_HCP65_RUN_CYCLES);
 		TestKernalReadStatus(cHCP65.GetMPURAM(), uiStatus, &sStatus);
 		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
 		{
 			break;
 		}
 	}
-	for (i = 0; (i < 100) && (cClient.NumProfileCounts() == 0); i++)
-	{
-		cServer.Tick(0);
-		cClient.Poll(1);
-	}
-	AssertTrue(bProfiled);
+	//Its counts came when it ended.
+	AssertTrue(cProfiler.Counts());
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_HCP65_PROFILE_ARGUMENT, sStatus.uiExitCode);
+	AssertTrue(cProfiler.NumCountedCycles() > 0);
+	AssertTrue(cProfiler.NumCountedCycles() < cHCP65.GetMPU()->NumCycles());
+	pcProfile = cProfiler.GetProfile();
 
-	//Its counts came when it ended.
-	AssertInt(1, (int)cClient.NumProfileCounts());
-	cCounts.Init();
-	AssertTrue(cClient.GetProfileCounts(&cCounts));
-	AssertTrue(cRecorder.AddCounts(&cCounts));
-	AssertTrue(cCounts.mulliCycles > 0);
-	AssertTrue(cCounts.mulliCycles < cHCP65.GetMPU()->NumCycles());
-	cCounts.Kill();
-
-	psFunction = cProfile.Get("_main");
+	psFunction = pcProfile->Get("_main");
 	AssertNotNull(psFunction);
 	if (psFunction)
 	{
 		AssertLong(1, psFunction->ulliCalls);
 	}
-	psFunction = cProfile.Get("_PrintProfileWork__Fv");
+	psFunction = pcProfile->Get("_PrintProfileWork__Fv");
 	AssertNotNull(psFunction);
 	if (psFunction)
 	{
 		AssertLong(1, psFunction->ulliCalls);
 		AssertFalse(psFunction->bRecursive);
 	}
-	psFunction = cProfile.Get("_PrintProfileFib__Fi");
+	psFunction = pcProfile->Get("_PrintProfileFib__Fi");
 	AssertNotNull(psFunction);
 	if (psFunction)
 	{
 		AssertLong(177, psFunction->ulliCalls);
 		AssertTrue(psFunction->bRecursive);
 	}
-	psFunction = cProfile.Get("_PrintProfileLeaf__Fi");
+	psFunction = pcProfile->Get("_PrintProfileLeaf__Fi");
 	AssertNotNull(psFunction);
 	if (psFunction)
 	{
@@ -3584,42 +3530,34 @@ void TestHCP65KernalProfile(STestKernal* psKernal)
 	}
 
 	//The tree: Work's node has Fib's (its recursion folded in) and Leaf's under it.
-	iWork = TestKernalProfileNode(&cProfile, "_PrintProfileWork__Fv");
+	iWork = TestKernalProfileNode(pcProfile, "_PrintProfileWork__Fv");
 	AssertTrue(iWork > 0);
 	if (iWork > 0)
 	{
-		iChild = cProfile.FindTreeChild((uint32)iWork, "_PrintProfileFib__Fi");
+		iChild = pcProfile->FindTreeChild((uint32)iWork, "_PrintProfileFib__Fi");
 		AssertTrue(iChild > 0);
-		AssertLong(177, (iChild > 0) ? cProfile.GetTreeNode((uint32)iChild)->ulliCalls : 0);
-		AssertInt(-1, (iChild > 0) ? cProfile.FindTreeChild((uint32)iChild, "_PrintProfileFib__Fi") : 0);
-		iChild = cProfile.FindTreeChild((uint32)iWork, "_PrintProfileLeaf__Fi");
+		AssertLong(177, (iChild > 0) ? pcProfile->GetTreeNode((uint32)iChild)->ulliCalls : 0);
+		AssertInt(-1, (iChild > 0) ? pcProfile->FindTreeChild((uint32)iChild, "_PrintProfileFib__Fi") : 0);
+		iChild = pcProfile->FindTreeChild((uint32)iWork, "_PrintProfileLeaf__Fi");
 		AssertTrue(iChild > 0);
-		AssertLong(50, (iChild > 0) ? cProfile.GetTreeNode((uint32)iChild)->ulliCalls : 0);
+		AssertLong(50, (iChild > 0) ? pcProfile->GetTreeNode((uint32)iChild)->ulliCalls : 0);
 	}
-	for (ui = 1; ui < cProfile.NumTreeNodes(); ui++)
+	for (ui = 1; ui < pcProfile->NumTreeNodes(); ui++)
 	{
-		psNode = cProfile.GetTreeNode((uint32)ui);
+		psNode = pcProfile->GetTreeNode((uint32)ui);
 		ulliChildren = 0;
 		for (iChild = psNode->iFirstChild; iChild >= 0; iChild = psChild->iNext)
 		{
-			psChild = cProfile.GetTreeNode((uint32)iChild);
+			psChild = pcProfile->GetTreeNode((uint32)iChild);
 			ulliChildren += psChild->ulliCycles;
 		}
 		AssertLong(psNode->ulliOwnCycles + ulliChildren, psNode->ulliCycles);
 	}
 
-	cClient.Kill();
-	cServer.Kill();
-	cClientChannel.Kill();
-	cServerChannel.Kill();
-	cTarget.Kill();
+	cProfiler.Kill();
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
-	cRecorder.Kill();
-	cProfile.Kill();
-	cMap.Kill();
-	cDebug.Kill();
 }
 
 

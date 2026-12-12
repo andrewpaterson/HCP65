@@ -47,6 +47,7 @@
 #include "WinHCP65Lib/WinHCP65Font.h"
 #include "WinHCP65Lib/WinHCP65Theme.h"
 #include "Raster65Lib/Raster65Mesh.h"
+#include "DRGView.h"
 #include "Raster65Lib/Raster65Host.h"
 
 
@@ -57,43 +58,10 @@
 #define DRG_VIEW_THEME				"\\OS\\Themes\\JewelDark.theme"		//and the Jewel dark theme's images (WinHCP65Theme.h).
 #define DRG_VIEW_RATE_WIDTH			128			//The status line's frames a second field, in pixels,
 #define DRG_VIEW_RATE_MILLISECONDS	5000		//and how long it counts frames for: showing a new rate costs about a quarter of a frame.
-#define DRG_VIEW_POSES				8			//My choice for now (DRGViewPlan Q10 (b)): the walk's poses, none blended.
 #define DRG_VIEW_FIELD_OF_VIEW		0.9f		//Across the screen, in radians.
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
 
-#define DRG_VIEW_TEST				"-test"		//The test's argument, anywhere on the command line,
-#define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third),
-#define DRG_VIEW_TEST_POSE			3			//its pose (3 of 8: 0.375 of the walk)
-#define DRG_VIEW_TEST_ANGLE			0.35f		//and its angle.
-
-#define DRG_VIEW_NO_MOUSE			3
-#define DRG_VIEW_NO_KEYBOARD		4
-#define DRG_VIEW_NOT_SHOWN			5
-#define DRG_VIEW_NOT_READ			6
-#define DRG_VIEW_NO_MESH			7
-#define DRG_VIEW_NOT_MADE			8
-#define DRG_VIEW_NOT_BAKED			9
-#define DRG_VIEW_NO_COPROCESSORS	10			//Raster65Host's error and result are put first (DRGViewPutHostError),
-#define DRG_VIEW_NOT_LOADED			11
-#define DRG_VIEW_NOT_DRAWN			12			//and here too.
-#define DRG_VIEW_NO_VIEW			13
-#define DRG_VIEW_NO_INPUT			14
-#define DRG_VIEW_NO_MEMORY			15			//The view or its frame couldn't be allocated.
-#define DRG_VIEW_NO_FONT			16			//DRG_VIEW_FONT couldn't be read,
-#define DRG_VIEW_NO_THEME			17			//nor DRG_VIEW_THEME.
-
-#define DRG_VIEW_STAGE_READ			0x5101		//KernalPutValue's: reading the scene,
-#define DRG_VIEW_STAGE_MAKE			0x5102		//making the mesh's tables,
-#define DRG_VIEW_STAGE_BAKE			0x5103		//baking the poses,
-#define DRG_VIEW_STAGE_COPROCESSORS	0x5104		//loading the coprocessors,
-#define DRG_VIEW_STAGE_LOAD			0x5105		//giving them the mesh,
-#define DRG_VIEW_STAGE_WINDOW		0x5106		//making the window,
-#define DRG_VIEW_STAGE_FRAME		0x5200		//and each frame drawn, this and its number's low byte;
-#define DRG_VIEW_REDRAW_CHECKED		0x5300		//the test's partial paints checked, this and how many differed (to 255);
-#define DRG_VIEW_CHOOSER_OPENING	0x5401		//File > Open's chooser being made (the test opens it after its frames),
-#define DRG_VIEW_CHOOSER_SHOWN		0x5402		//painted (its second tick: a window paints after its tick),
-#define DRG_VIEW_CHOOSER_CLOSED		0x5403		//and closed (the test's at its third tick, as Cancel).
 #define DRG_VIEW_CHOOSER_SHOWN_TICK	2
 #define DRG_VIEW_CHOOSER_CLOSE_TICK	3
 
@@ -223,6 +191,10 @@ static void DRGViewPutHostError(CRaster65Host* pcHost)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, bool bTest)
 {
 	PreInit();
@@ -261,6 +233,10 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::Class(void)
 {
 	CWindowTick::Class();
@@ -298,10 +274,22 @@ void CDRGViewTick::Class(void)
 }
 
 
-uint16 CDRGViewTick::GetError(void) { return muiError; }
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CDRGViewTick::GetError(void)
+{
+	return muiError;
+}
 
 
-//The view drawn into and the input read, once the window has them; NULL stops the drawing.
+//////////////////////////////////////////////////////////////////////////
+//
+// The view drawn into and the input read, once the window has them; NULL
+// stops the drawing.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 {
 	mpcView = pcView;
@@ -309,7 +297,12 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 }
 
 
-//The menu bar and its items, the view's part between the bars and the status line's rate field; NULLs before they go.
+//////////////////////////////////////////////////////////////////////////
+//
+// The menu bar and its items, the view's part between the bars and the
+// status line's rate field; NULLs before they go.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate)
 {
 	mpcBar = pcBar;
@@ -321,7 +314,12 @@ void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPaus
 }
 
 
-//The window the chooser is shown over, with the theme and the font; NULLs before they go.
+//////////////////////////////////////////////////////////////////////////
+//
+// The window the chooser is shown over, with the theme and the font;
+// NULLs before they go.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont)
 {
 	mpcWindow = pcWindow;
@@ -330,8 +328,12 @@ void CDRGViewTick::SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFo
 }
 
 
-//The menu bar's item click event: Open shows the chooser at the next tick, Pause pauses or resumes the walk, Quit
-//ends it at the next tick.
+//////////////////////////////////////////////////////////////////////////
+//
+// The menu bar's item click event: Open shows the chooser at the next
+// tick, Pause pauses or resumes the walk, Quit ends it at the next tick.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
 {
 	if ((pcItem == mpcOpen) && mpcWindow)
@@ -383,7 +385,11 @@ void CDRGViewTick::ShowChooser(void)
 }
 
 
-//The test's chooser about to be shown: its ticks are counted.
+//////////////////////////////////////////////////////////////////////////
+//
+// The test's chooser about to be shown: its ticks are counted.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::WatchDialog(Ptr<CDialog> pDialog)
 {
 	mpcWatched = &pDialog;
@@ -392,6 +398,10 @@ void CDRGViewTick::WatchDialog(Ptr<CDialog> pDialog)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::StopWatchingDialog(void)
 {
 	if (mpcWatched)
@@ -402,7 +412,12 @@ void CDRGViewTick::StopWatchingDialog(void)
 }
 
 
-//A tick of the test's chooser: by its second it has painted, and at its third it is closed as Cancel.
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of the test's chooser: by its second it has painted, and at its
+// third it is closed as Cancel.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::DialogTick(void)
 {
 	muiDialogTicks++;
@@ -417,6 +432,10 @@ void CDRGViewTick::DialogTick(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
 {
 	SInt32Vec2	sPosition;
@@ -432,8 +451,12 @@ bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
 }
 
 
-//A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since the count began, the status line shows the rate,
-//to a tenth.
+//////////////////////////////////////////////////////////////////////////
+//
+// A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since
+// the count began, the status line shows the rate, to a tenth.
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
 {
 	char	szRate[32];
@@ -460,6 +483,10 @@ void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds)
 {
 	SRaster65View	sView;
@@ -486,7 +513,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		bSpace = mpcInput->IsSourceDown("Space");
 		if (!bMenu)
 		{
-			if (mpcInput->IsSourceDown("Esc"))
+			if (mpcInput->IsSourceDown("Escape"))
 			{
 				pWindow->Stop();
 				return;

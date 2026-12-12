@@ -144,6 +144,14 @@ V10 string.h included and unused; a needless (float32) cast; DRGShrinkImage's re
 V11 The kernal test's stage print says "to main"; it is the start-up before main.
 V12 The kernal test's magic numbers (the number of coprocessors, the mouse's move, the heap's size in a comment) named;
     the .tree file's fopen fails silently: it fails the test.
+Built 2026-12-12: V1 and V2 CTestKernalProfiler (TestHCP65KernalProfiler.h), the Window, DRGView and Profile tests'
+one profile set-up, and the one debug wait; V4 DRGView.h; V9; V10 was gone already; V11; V12.  V8 DRGView with no
+scene (DRG_VIEW_NOT_READ) and on a machine with no Coprocessor Board (Machines/DRGViewNoCoprocessors.xml:
+DRG_VIEW_NO_COPROCESSORS, the host's RASTER65_HOST_NOT_OPENED and the kernal's KERNAL_DEVICE_NOT_FOUND), and
+interactive (TestKernalDRGViewKeys: Space pauses the walk, Right turns the camera, a drag turns it back the other
+way, Escape quits).  It found a bug: DRGView asked for the key "Esc", which no keyboard calls it (the HCP65's and the
+PC's tables call it "Escape"), so Escape never quit.  DRGShrink's part is TestSupportLib's TestSceneShrink.  DRGView
+group 204 asserts, none failed.
 
 
 Part W: WinHCP65Lib
