@@ -108,14 +108,13 @@ struct SAsm65SeldomTrampoline
 };
 
 
-//What CAsm65Linker::Walk marks: the used sections, the early ones, those reached without a seldom entry, or those a
-//root SetSeldom forbids reaching seldom code from leads to.
+//What CAsm65Linker::Walk marks.
 enum EAsm65Walk
 {
-	AW65_Used,
-	AW65_Early,
-	AW65_Reached,
-	AW65_Forbidden,
+	AW65_Used,			//The sections the roots use (bUsed): the rest are removed.
+	AW65_Early,			//Those reached without a late entry (bEarly): the rest are late.
+	AW65_Reached,		//Those reached without a seldom entry (bReached): the rest are seldom.
+	AW65_Forbidden,		//Those the roots AddSeldomForbidden names lead to (bWalked): none may be seldom.
 };
 
 

@@ -220,7 +220,9 @@ void CAsm65Linker::CheckForbidden(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // "a (x) > b (y) > c (z)": the sections the forbidden roots' walk went
-// through to reach uiSection, from its root.
+// through to reach uiSection, from its root.  It ends: a section's
+// maiWalkFrom is set once, when the walk first reaches it, to one reached
+// before it, and a root's is itself.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::ForbiddenPath(size uiSection, CChars* pszDest)
@@ -234,7 +236,7 @@ void CAsm65Linker::ForbiddenPath(size uiSection, CChars* pszDest)
 	for (;;)
 	{
 		uiFrom = maiWalkFrom.GetValue(uiSection);
-		if ((uiFrom == uiSection) || (aiPath.NumElements() > masSections.NumElements()))
+		if (uiFrom == uiSection)
 		{
 			break;
 		}

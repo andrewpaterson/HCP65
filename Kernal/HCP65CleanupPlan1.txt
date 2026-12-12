@@ -430,6 +430,7 @@ Smells and pages
       CppCompilerLib CPPFunctionDeclarer.cpp and CppParserDeclarations.cpp; L13 in TestCppCompilerLib, with a home on
       a compiler page as CLAUDE.md says).
   L15 EAsm65Walk's comment; ForbiddenPath's cycle guard can't fire.
+      Built 2026-12-13: a comment on each walk; the guard deleted, and why the path ends said.
   L16 hcp65build's message for the seldom debug information.
       Built 2026-12-13 (HCP65-IDE): "Wrote its seldom code's debug info to ...", as the image's.
 
