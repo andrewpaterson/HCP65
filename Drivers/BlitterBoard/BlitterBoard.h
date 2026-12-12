@@ -13,6 +13,7 @@
 #define BLITTER_SOURCE				0x08	//Low, high and bank.
 #define BLITTER_COUNT_START			0x0C	//Low and high.  Read: the count, its high byte kept as the low one is read.
 #define BLITTER_COUNT_STOP			0x0E	//Low and high.
+static_assert(BLITTER_COUNT_START == KERNAL_GRAPHICS_COUNT_START, "The kernal's copy (KernalDriver.h) is the board's.");
 
 #define BLITTER_FLAG_TRANSPARENCY	0x01
 #define BLITTER_FLAG_ENABLE			0x40

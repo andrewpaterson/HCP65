@@ -14,6 +14,8 @@
 #define KERNAL_DRIVER_FAILED			6
 #define KERNAL_DRIVER_TIMEOUT			7
 #define KERNAL_DRIVER_NOT_FOUND			8		//A board it needs isn't there (a scaled blit's Graphics Board).
+#define KERNAL_DRIVER_NO_HANDLES		9		//None of what it hands out is left (a palette).
+#define KERNAL_DRIVER_BAD_HANDLE		10		//Not one the caller holds.
 
 struct SKernalBlit;
 

@@ -319,7 +319,7 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 	case VIDEO_BOARD_RELEASE_PALETTE:
 		if (((uint8)uiValue >= VIDEO_BOARD_NUM_PALETTES) || (uiValue <= 0xFF) || (mauiHolders[(uint8)uiValue] != (uint8)(uiValue >> 8)))
 		{
-			return KERNAL_DEVICE_BAD_HANDLE;
+			return KERNAL_DRIVER_BAD_HANDLE;
 		}
 		mauiHolders[(uint8)uiValue] = VIDEO_PALETTE_FREE;
 		return KERNAL_DRIVER_SUCCESS;
@@ -468,7 +468,7 @@ uint16 CKernalVideoBoard::RequestPalette(uint8 uiHolder, uint32* puiResult)
 			return KERNAL_DRIVER_SUCCESS;
 		}
 	}
-	return KERNAL_DEVICE_NO_HANDLES;
+	return KERNAL_DRIVER_NO_HANDLES;
 }
 
 

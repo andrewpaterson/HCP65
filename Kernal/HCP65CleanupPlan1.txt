@@ -224,6 +224,11 @@ K9  PicturePoint repeats Scale.
 K10 GRAPHICS_COUNT_START and PALETTE_FREE and _KERNAL are copied: a static_assert each.  With K5.
 K13 VideoTest returns 19 for two failures, and Sprites 3 for two: each its own code.
 K14 ImageCelsReader's and FontReader's "used to" comments are stale.
+Built 2026-12-12: K9 (HCP65 2f8169f7, FitScale), K13 (ecd44a43), K14 (CommonLibraries 9be624bfd); K4 the Video Board
+driver returns KERNAL_DRIVER_NO_HANDLES and _BAD_HANDLE (KernalDriver.h), and KernalDeviceCalls.cpp asserts each
+KERNAL_DRIVER_* code is its KERNAL_DEVICE_* code; K5 KernalScreen.cpp asserts its modes, palettes and samples are
+HCP65VideoBoard.h's; K10 the Graphics and Blitter Boards' COUNT_START are asserted to be the kernal's
+(PALETTE_FREE and _KERNAL have one definition already).
 
 Tests
 K2  The driver's copy of the window colours, against the Jewel theme's: all 63.
