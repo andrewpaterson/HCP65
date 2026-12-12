@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Parts F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
 Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -448,6 +448,23 @@ E3  The small Goober a test and the cards use is made by it, as generated files 
 Seen in the drafts: half of Goober's triangles can't be told from all of them, a quarter has a slightly coarser
 outline, an eighth is damaged.
 
+Built 2026-12-12:
+E1  Dropped: EdgeCollapseAttributesPlan.txt finished 2026-12-11, and CMeshEdgeCollapse keeps materials, skin, UVs and
+    corner normals.  DRGShrink uses it as it is.
+E2  SupportLib: IR_Box, a box filter for CImageResampler (ResampleBox: each pixel the average of the source area it
+    covers, rows then columns in float64), tested by TestImageResampler (halving, an eighth, thirds, flat images
+    smaller and larger; TestSupportLib 99,462 run, 0 failed, Release x64).  CommonLibraries/Tools/DRGShrink, with
+    PNGToSFT's CMake build: --size shrinks each material image by the box and makes its mip levels again if it had
+    them; --triangles reduces each mesh to its share by edge collapse, searching for the error (doubled from
+    1e-5 of the mesh's size, then twenty halvings); --weights is the collapse's skin weight limit.  My choice: 1, with
+    UV and normal weights of 0.3 and 1 (the collapse's header's values to start from).  Goober at 1,534 faces:
+    0.25 stops at 1,604; 0.5 gets there at an error of 9.6 but bends the face; 1 at 5.0 and 2 at 4.1 look alike
+    (RenderSceneFile, built privately, key 0, a still pose: animation not watched).  The arm's spikes go at a
+    quarter at every limit.  The same input gives the same file byte for byte, in about a second.
+E3  HCP65/DRGView/Scenes/GOOBER.DRG, 1,341,299 bytes: a quarter of the faces (1,534) and 256 pixel images (my choice,
+    from the drafts' measurements: 8.7 frames a second at best at a quarter); its command is in DRGView/README.md.
+    It reads back through CScene and writes the same bytes.
+
 
 Part F: Raster65Lib
 -------------------
@@ -740,3 +757,10 @@ Q9  Part D's questions after it was built (asked one by one, 2026-12-12).
     (e) A program that gives the picture back still holding the keyboard leaves the console on the UART's port
         if the console is read meanwhile.  Answered (the user): a kernal guard, the console trying the keyboard
         again while its input has fallen back to the UART and there is a PS2 Board.  Planned as D-9.
+Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-12), for the user; none stops the build.
+    (a) The glyph set-up (D-10): (a) read an 8-bit opacity as a byte, not through floats, and (b) walk the blitter
+        cache without stack pointers and look for forgotten blitters only after a cel is freed.  About 12M of
+        20.8M cycles, 1M a glyph made.  Both are SupportLib changes.
+    (b) F4: how many poses of the walk are baked at start-up, and whether frames between them are blended.
+    (c) The small Goober (E3) is a quarter of the faces and 256 pixel images, and DRGShrink's skin weight limit
+        is 1 (my choices, from the drafts' measurements and E2's pictures).
