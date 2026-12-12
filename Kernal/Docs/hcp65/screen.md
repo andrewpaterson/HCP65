@@ -18,7 +18,10 @@ While a program has the picture, what is written to the console isn't shown.  Th
 works, and is lent with the picture: the console closes the PS2 Board's port 1 when a program takes the
 picture, so that program can open it and read the keys' codes (a key let go, held keys), and the console
 takes it again the next time something is read from it, if no program has it open then
-([`CKernalConsole::SetGraphics`]).  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
+([`CKernalConsole::SetGraphics`]).  A program that gives the picture back still holding the keyboard leaves the
+console's input on the UART Board's TTL port, if there is one, while it holds it; the console asks for the keyboard
+again each time it is read or written, and once it has it lets the UART's port go, unless its output is there too
+([`CKernalConsole::RetakeKeyboard`]).  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
 that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
 ## Drawing

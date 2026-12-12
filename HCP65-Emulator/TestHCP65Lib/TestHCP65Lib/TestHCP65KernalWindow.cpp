@@ -36,6 +36,8 @@
 #define TEST_WINDOW_VIEW_HEIGHT		96
 #define TEST_WINDOW_VIEW_CHANGE_X	200			//and the line past which it changes the frame.
 #define TEST_WINDOW_LEND			0x4C45		//WindowTest.cpp's WINDOW_TEST_LEND.
+#define TEST_WINDOW_GUARD			0x4755		//WindowTest.cpp's WINDOW_TEST_GUARD.
+#define TEST_WINDOW_GUARD_RUNS		200
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
@@ -106,9 +108,9 @@ static void TestKernalWindowWriteFrame(uint32* puiFrame, const char* szVariable)
 //////////////////////////////////////////////////////////////////////////
 //
 // Copies the blank SD card image to Output/WindowCard.img and puts
-// wintest.exe, the drivers of its machine's boards and the math tables on
-// it (the program is linked with them: without them every multiply is
-// wrong).  With bText also what WindowLib's components read, both made here
+// wintest.exe, the drivers of its machine's boards, the console's font
+// (for its text on the Video Board) and the math tables on it (the
+// program is linked with them: without them every multiply is wrong).  With bText also what WindowLib's components read, both made here
 // as the files WinHCP65Lib reads: TestWindowLib's font
 // (TestWinHCP65WriteFontFile) and the Jewel dark theme's images
 // (TestWinHCP65WriteThemeFile).
@@ -126,6 +128,8 @@ static bool TestKernalPutWindowFiles(bool bText)
 		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
 		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
 		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
 		!TestKernalPutTables(TEST_HCP65_WINDOW_CARD_IMAGE))
 	{
 		return false;
@@ -486,6 +490,62 @@ static void TestKernalWindowView(STestKernal* psKernal)
 	free(puiFrame);
 	cMouse.Kill();
 	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The console takes the keyboard again (DRGViewPlan D-9): wintest.exe
+// gives the screen back holding the keyboard, so the console's input is
+// the UART Board's; once the program lets the keyboard go, the console's
+// next read has it, and the UART's port is free.  The program checks it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowGuard(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	int					i;
+
+	if (!TestKernalPutWindowFiles(false))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_GUARD, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_SD, HCP65_SD_NAME);
+	TestKernalStart(&cHCP65, psKernal);
+
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_WINDOW_GUARD_RUNS; i++)
+	{
+		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
@@ -898,6 +958,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 	TestKernalWindowBoxes(psKernal, 0);
 	TestKernalWindowBoxes(psKernal, TEST_WINDOW_LEND);
 	TestKernalWindowView(psKernal);
+	TestKernalWindowGuard(psKernal);
 	TestKernalWindowText(psKernal, NULL);
 }
 

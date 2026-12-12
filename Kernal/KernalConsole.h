@@ -44,6 +44,7 @@ protected:
 	CKernalDriver*	mpcInput;
 	uint16			muiInputUnit;
 	bool			mbKeyboard;			//The input is the PS2 Board's keyboard.
+	bool			mbKeyboardBusy;		//A process had the keyboard when the console last asked for it: Take asks again.
 	bool			mbCopyToUART;		//SetCopyToUART: the Video Board's text goes to mpcCopy too.
 	CKernalDriver*	mpcCopy;			//The UART Board, once taken for the copy.
 	uint16			muiCopyUnit;
@@ -81,6 +82,7 @@ protected:
 	void	Take(void);
 	bool	TakeVideo(void);
 	bool	TakeKeyboard(void);
+	void	RetakeKeyboard(void);
 	void	TakeCopy(void);
 	uint16	Send(const uint8* puiBytes, uint32 uiLength);
 	uint16	SendTo(CKernalDriver* pcDriver, uint16 uiUnit, const uint8* puiBytes, uint32 uiLength);

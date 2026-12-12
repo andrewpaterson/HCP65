@@ -15,6 +15,10 @@
 //With the argument WINDOW_TEST_LEND the program writes to the console first, which takes the keyboard, so the
 //program can't open it; the window is the boxes', and the keyboard must be the program's while it has the screen
 //(the console lends it) and the console's again after.
+//
+//With the argument WINDOW_TEST_GUARD the program takes the screen, opens the keyboard and gives the screen back still
+//holding it: the console's input falls back to the UART Board's TTL port, and once the program closes the keyboard
+//the console's next read takes it again and lets the UART's port go.  No window is made.
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -41,6 +45,7 @@
 #include "InputLib/Input.h"
 #include "HCP65User.h"
 #include "HCP65PS2Board.h"
+#include "HCP65UARTBoard.h"
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
 #include "WinHCP65Lib/WinHCP65Font.h"
 #include "WinHCP65Lib/WinHCP65Input.h"
@@ -62,6 +67,10 @@
 #define WINDOW_TEST_NOT_LENT		14			//didn't lend it,
 #define WINDOW_TEST_NOT_BACK		15			//or didn't take it back.
 #define WINDOW_TEST_LEND			0x4C45		//TestHCP65KernalWindow's argument for the console's keyboard.
+#define WINDOW_TEST_NO_SCREEN		16			//The program couldn't take the screen,
+#define WINDOW_TEST_NOT_UART		17			//the console's input didn't fall back to the UART Board,
+#define WINDOW_TEST_UART_HELD		18			//or kept the UART's port once it had the keyboard again.
+#define WINDOW_TEST_GUARD			0x4755		//TestHCP65KernalWindow's argument for the console's keyboard taken again.
 #define WINDOW_TEST_NOT_CHANGED		12
 #define WINDOW_TEST_VIEW			0x5657		//TestHCP65KernalWindow's argument for the view.
 #define WINDOW_TEST_VIEW_WIDTH		128
@@ -441,6 +450,56 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// WINDOW_TEST_GUARD's scene: the keyboard held past the picture, then let
+// go.  Run before anything opens the boards.
+//
+//////////////////////////////////////////////////////////////////////////
+static int WindowTestGuard(void)
+{
+	uint16	uiKeyboard;
+	uint16	uiUART;
+	uint32	uiDone;
+	char	c;
+
+	if (KernalScreenSetMode(KERNAL_SCREEN_320_240) != KERNAL_DEVICE_SUCCESS)
+	{
+		return WINDOW_TEST_NO_SCREEN;
+	}
+	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &uiKeyboard) != KERNAL_DEVICE_SUCCESS)
+	{
+		KernalScreenSetText();
+		return WINDOW_TEST_NO_KEYBOARD;
+	}
+	KernalScreenSetText();
+
+	//The console is used while the program holds the keyboard: its input is the UART Board's TTL port.
+	puts("wintest");
+	uiDone = 0;
+	KernalDeviceRead(KERNAL_STANDARD_INPUT, 0, &c, 1, &uiDone);
+	if (KernalDeviceOpen(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, 0, UART_BOARD_TTL, &uiUART) != KERNAL_DEVICE_IN_USE)
+	{
+		return WINDOW_TEST_NOT_UART;
+	}
+
+	//Let go, the console's next read has the keyboard, and the UART's port is free.
+	KernalDeviceClose(uiKeyboard);
+	uiDone = 0;
+	KernalDeviceRead(KERNAL_STANDARD_INPUT, 0, &c, 1, &uiDone);
+	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_1, &uiKeyboard) != KERNAL_DEVICE_IN_USE)
+	{
+		return WINDOW_TEST_NOT_BACK;
+	}
+	if (KernalDeviceOpen(UART_BOARD_MANUFACTURER, UART_BOARD_NAME, 0, UART_BOARD_TTL, &uiUART) != KERNAL_DEVICE_SUCCESS)
+	{
+		return WINDOW_TEST_UART_HELD;
+	}
+	KernalDeviceClose(uiUART);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
@@ -449,6 +508,11 @@ int main(void)
 	int				iResult;
 	bool			bLend;
 	uint16			uiHandle;
+
+	if (KernalGetArgument() == WINDOW_TEST_GUARD)
+	{
+		return WindowTestGuard();
+	}
 
 	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
 	bLend = KernalGetArgument() == WINDOW_TEST_LEND;

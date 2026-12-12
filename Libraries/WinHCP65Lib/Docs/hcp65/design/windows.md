@@ -155,6 +155,10 @@ tells the window on top.  A window waiting for events polls the ports every time
   `TEST_HCP65_WINDOW_VIEW_FRAME` names a file for the frame.
 - The kernal test's lending scene: the program writes to the console first, so the console has the keyboard and
   the program can't open it; with the screen the keyboard is the program's, and after it the console's again.
+- The kernal test's guard scene (`wintest.exe` with its guard argument, no window): the program takes the screen,
+  opens the keyboard and gives the screen back holding it; the console's input is then the UART Board's, and once
+  the program closes the keyboard the console's next read has it and the UART's port is free.  The Window machine
+  has a UART Board for it, and its card the UART's driver and the console's font.
 - `TestWinHCP65`'s theme test writes the Jewel dark theme and reads it back: every cel's size, offsets, alignment
   and pixels (each the made one's colour's entry and opacity), the sets' sizes and colours, and a file cut short or
   not a theme's refused.
@@ -180,7 +184,7 @@ nearest two million, seconds at the board's 25 MHz):
 
 | Part | Cycles | Seconds |
 |---|---|---|
-| The kernal's boot and the program's load (1.2 MB) | 241M | 9.7 |
+| The kernal's boot and the program's load (1.2 MB; 241M before the Window machine had a UART Board, whose driver is loaded at boot) | 252M | 10.1 |
 | The font read (648M, 25.9 s, as SupportLib's three files with a colour PNG; now one file) | 44M | 1.8 |
 | The Jewel dark theme made (1,404M, 56.2 s, when its images were drawn; now read from the card) | 32M | 1.3 |
 | The label and the text field made and laid out | 36M | 1.4 |

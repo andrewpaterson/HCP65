@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back) and D-10's profile built: Part D is built but D-9 and D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: D-9, then Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Parts E (DRGShrink), F (Raster65Lib) and G (DRGView) (the user's go, 2026-12-12)
 Waiting on the user: D-10's (a) and (b), the glyph set-up made cheaper in SupportLib
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -401,6 +401,13 @@ D-9 The console takes the keyboard back once it is free (Q9 (e)).  A program tha
     a PS2 Board, and closes the UART's port when it has the keyboard.  Its kernal bytes measured from the link's
     maps.  Tested by a scene of the Window kernal test: the program gives the screen back holding the keyboard,
     writes to the console, then closes the keyboard; the console's next read has it.
+    Built 2026-12-12: CKernalConsole::TakeKeyboard notes that a process had the keyboard (mbKeyboardBusy), and
+    Take, while no process has the picture, asks for it again (RetakeKeyboard) each time the console is used, closing
+    the UART's unit once it has it unless the output or the copy is there.  Its kernal code is 865 bytes (Take +342,
+    TakeKeyboard +41, RetakeKeyboard 471, Init +11; the map's total +1,673 as sections moved between banks).  The
+    guard scene is WindowTest.cpp's WINDOW_TEST_GUARD (TestKernalWindowGuard); the Window machine has a UART Board
+    for it, in socket 5, and its card the UART's driver and the console's font, so the console's text is the Video
+    Board's there now: the boot and load are 252M cycles (241M).
 D-10 Profile the glyph set-up (the user, 2026-12-12).  Each new glyph's blitter is made once and cached: 21.6M
     cycles for 15 blitters in the window text test (CImageCelBlitterCache::CreateImageBlitter), of which
     CImageBlitter::Configure 11.5M (PopulateOpacityFormat 7.6M, 5.3M of it converting bytes to floats through

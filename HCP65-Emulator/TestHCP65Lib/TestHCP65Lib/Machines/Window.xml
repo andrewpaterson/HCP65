@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalWindow's Any Mainboard: the SD Card Board, the Video Board, a Graphics Board, a PS2 Board with the -->
-<!-- test's keyboard in port 1 and its mouse in port 2, and three Memory Boards (windows 1, 2 and 0, the Video Board -->
-<!-- window 3): a WindowLib program's machine.  Files are relative to this one; the test writes the card into Output. -->
+<!-- test's keyboard in port 1 and its mouse in port 2, three Memory Boards (windows 1, 2 and 0, the Video Board -->
+<!-- window 3), and a UART Board, for the console's input while a program holds the keyboard: a WindowLib program's -->
+<!-- machine.  Files are relative to this one; the test writes the card into Output. -->
 <Mainboard Type="Any">
 	<Processor Index="0">
 		<Board Socket="2" Type="SD Card Board">
@@ -9,6 +10,7 @@
 		</Board>
 		<Board Socket="3" Type="Memory Board"/>
 		<Board Socket="4" Type="Memory Board"/>
+		<Board Socket="5" Type="UART Board"/>
 		<Board Socket="16" Type="Video Board"/>
 		<Board Socket="17" Type="Graphics Board"/>
 		<Board Socket="18" Type="PS2 Board"/>

@@ -573,7 +573,8 @@ extern "C" uint16	KernalDeviceCall(SKernalDeviceCall* psCall);
 //Board when there is one to give the drawing to).  It shows the console's text until a program asks for a mode
 //(KernalScreenSetMode): then it is that program's picture until the program gives it back (KernalScreenSetText) or
 //ends, and what is written to the console meanwhile isn't shown.  The console's keyboard is lent with the picture:
-//the program can open the PS2 Board's port 1 while it has it.  KERNAL_DEVICE_IN_USE while another program has it;
+//the program can open the PS2 Board's port 1 while it has it (one that gives the picture back still holding it leaves
+//the console reading the UART Board's TTL port until it lets it go).  KERNAL_DEVICE_IN_USE while another program has it;
 //KERNAL_DEVICE_NOT_OPEN for what needs a mode from a program that hasn't set one.  The results are KERNAL_DEVICE_*.
 //
 //The picture is two frames: one is shown while the other is drawn, and KernalScreenFlip swaps them at the next

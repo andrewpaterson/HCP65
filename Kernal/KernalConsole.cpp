@@ -27,6 +27,7 @@ void CKernalConsole::Init(void)
 	mpcInput = NULL;
 	muiInputUnit = 0;
 	mbKeyboard = false;
+	mbKeyboardBusy = false;
 	mbCopyToUART = false;
 	mpcCopy = NULL;
 	muiCopyUnit = 0;
@@ -214,7 +215,7 @@ bool CKernalConsole::TakeVideo(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The PS2 Board's port 1, for a keyboard.  False if there is no PS2
-// Board.
+// Board, or a process has the port (mbKeyboardBusy).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalConsole::TakeKeyboard(void)
@@ -222,14 +223,49 @@ bool CKernalConsole::TakeKeyboard(void)
 	CKernalDriver*	pcPS2;
 
 	pcPS2 = KernalFindDriver(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0);
-	if (!pcPS2 || (pcPS2->Open(PS2_BOARD_PORT_1, KERNAL_CONSOLE_OWNER) != KERNAL_DRIVER_SUCCESS))
+	if (!pcPS2)
 	{
+		mbKeyboardBusy = false;
+		return false;
+	}
+	if (pcPS2->Open(PS2_BOARD_PORT_1, KERNAL_CONSOLE_OWNER) != KERNAL_DRIVER_SUCCESS)
+	{
+		mbKeyboardBusy = true;
 		return false;
 	}
 	mpcInput = pcPS2;
 	muiInputUnit = PS2_BOARD_PORT_1;
 	mbKeyboard = true;
+	mbKeyboardBusy = false;
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The console's input fell back to the UART Board because a process had
+// the keyboard (a program that gave the picture back still holding it):
+// the keyboard is asked for again, and once it is the console's the
+// UART's unit is closed, unless the output or the copy uses it too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalConsole::RetakeKeyboard(void)
+{
+	CKernalDriver*	pcUART;
+	uint16			uiUnit;
+
+	pcUART = mpcInput;
+	uiUnit = muiInputUnit;
+	if (!TakeKeyboard())
+	{
+		return;
+	}
+	muiTyped = 0;
+	if (((mpcOutput == pcUART) && (muiOutputUnit == uiUnit)) || ((mpcCopy == pcUART) && (muiCopyUnit == uiUnit)))
+	{
+		return;
+	}
+	pcUART->Close(uiUnit, KERNAL_CONSOLE_OWNER);
 }
 
 
@@ -245,6 +281,11 @@ void CKernalConsole::Take(void)
 
 	if (mpcOutput && mpcInput)
 	{
+		//Not while a process has the picture: the keyboard is lent with it.
+		if (mbKeyboardBusy && !mbKeyboard && !mbGraphics)
+		{
+			RetakeKeyboard();
+		}
 		TakeCopy();
 		return;
 	}
