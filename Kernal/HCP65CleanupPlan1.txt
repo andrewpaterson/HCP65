@@ -45,9 +45,9 @@ the same code (DRGView, the kernal tests, WinHCP65Lib):
      (CommonLibraries), no HCP65 code; its baseline is DRGView's profile at HCP65 b5f79c7b (window and first frame
      386M, chooser 378M, closing 78M; CDistCalculator::Calculate 207.8M over 8,729 calls).  First, as it changes the
      object system's hot path, which ThreadsPlan.txt's A1 measures on the W65C816.
-  2b ThreadsPlan.txt's Part A: the measurements, reading only (A1 StandardLib's locking on the W65C816, which
-     answers its Q4; A2 the kernal's bytes; A3 the kernal's uses of the running slot; A4 the stacks' depths).  Early,
-     so its Q4 is answered while step 3 is built.
+  2b ThreadsPlan.txt's Part A: the measurements, reading only (A1 StandardLib's locking on the W65C816 in a
+     threaded program, its Q4 answered; A2 the kernal's bytes; A3 the kernal's uses of the running slot; A4 the stacks' depths).  Early, as
+     reading only.
   3  The rest of Parts V, W and K: the repetition, the dead code and the comments, then the tests (and R18b), once
      G1 has stopped changing WinHCP65Lib.
   4  ThreadsPlan.txt's Parts B to G (the user, 2026-12-12: in amongst this plan), once step 3 and the second order's

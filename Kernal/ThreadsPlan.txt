@@ -1,8 +1,8 @@
-Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1,
-Q2, Q3 and Q5 to Q8 answered (a); Q4 waits for A1's numbers; nothing built
-Next: Part A (the measurements, reading only), then Q4: HCP65CleanupPlan1.txt's first order, step 2b (after the
-object system's FromRemoved, step 2a); Parts B to G its step 4
-Waiting on the user: Q4 once A1 is measured, and the go to build
+Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); Q1 to
+Q8 answered (a); nothing built
+Next: Part A (the measurements, reading only): HCP65CleanupPlan1.txt's first order, step 2b (after the object
+system's FromRemoved, step 2a); Parts B to G its step 4
+Waiting on the user: the go to build
 
 Threads on the HCP65 - plan
 ===========================
@@ -112,7 +112,7 @@ T7  Libc65: errno and the exceptions' state thread_local; malloc and free, the e
 T8  BaseLib and StandardLib on the W65C816: CNativeThread, CMutex, CSharedMutex, CConditionVariable, Atomic.h,
     RecursiveLock and SpinLock over T3 to T5 (new _W65C816 files; the 65C64 keeps today's _65C64 ones; a spin lock
     yields at once, as one processor gains nothing by spinning); OBJECTS_PER_THREAD is thread_local; ObjectsLock.h's
-    stubs stay for the 65C64 only (or by Q4's answer).
+    stubs stay for the 65C64 and for W65C816 programs without the threads define (Q4).
 T9  The debugger (Q5): the emulator's process ID register shows the program, not the thread (T2), so the kernal's
     debug port (WDM #$D6) also tells which slot runs; the debug server tells of each program's threads (their slots,
     states and stack ranges); the IDE shows a Threads window, the Call Stack of the chosen thread, and stops every
@@ -131,7 +131,9 @@ Part A: measurements (reading and timing only; nothing committed but this plan's
 A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side, with the locks over plain flags,
     and OBJECTS_PER_THREAD a global read through a pointer, as T6's would be): the cost with the locking off
     (TestStandardLib65's cycles on the W65C816, DRGView's start-up and chooser against today's), and with it on (a
-    second registered thread doing nothing), and the bytes it adds to a program.  It answers Q4.
+    second registered thread doing nothing), and the bytes it adds to a program.  Q4 (answered: only programs that
+    ask for threads) leaves it the threaded program's cost, and whether hcp65build and its build cache can compile
+    StandardLib with and without the define in one solution.
 A2  The kernal's bytes for T2 to T5 (a rough build of the calls in the seldom code and the scheduler's part in the
     kernal proper, Q8), against OS.SYS's room.
 A3  The audit of T2: every use of the running slot, sorted, written here before Part B changes any.
@@ -242,9 +244,10 @@ Q3  Atomic against threads (T5): (a) the timer's NMI doesn't switch away from co
     so Libc65's <atomic> is whole against threads with no change, and uncontended locks cost a few instructions; or
     (b) the NMI switches as now, and <atomic> and every lock go through a kernal call (about 3,100 cycles each).
     Answered 2026-12-12: (a), the timer doesn't switch while I is set (for up to a turn more).
-Q4  StandardLib's locking on the W65C816, after A1's numbers: (a) compiled in for every W65C816 program, off unless
-    another thread registers (a flag test on each way in); or (b) only in programs built with a define that asks for
-    threads, the others as today.
+Q4  StandardLib's locking on the W65C816: (a) only in programs built with a define that asks for threads, the others
+    as today (they can't get slower or bigger, so it needs no measuring first); (b) profile first (A1), then decide;
+    or (c) compiled in for every W65C816 program, off unless another thread registers (a flag test on each way in).
+    Answered 2026-12-12: (a), only in programs that ask for threads (the user had expected that answer).
 Q5  The debugger (T9): (a) a break stops every thread of the program (all-stop), the Threads window chooses which
     one's Call Stack, a step runs only its thread; or (b) only the thread that broke stops (non-stop).
     Answered 2026-12-12: (a), all-stop.
