@@ -2,7 +2,8 @@ Status: in progress 2026-12-12 — Part R (Raster65Lib) built but R18b; Parts V,
 cards) built, being tested; Part T (the clock) in part built (T1 to T5, T7, T9, T10 and K8), not committed;
 Parts L and O not started
 Next: the bugs first (W1, W2, W4, W5, W3, V3, V6, V7, K3, K11, K15), then DRGViewPlan's steps, then the rest of
-Parts V, W and K (the order below); Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it, then L1 to L3, then Parts L and O
+Parts V, W and K (the order below); Part S's commit, then Part T's tests (T1, T11 to T13) and the rest of it,
+then L1 to L3, then Parts L and O
 Waiting on the user: nothing; K5 and K10 wait for the RTC session's commit of HCP65User.h (Part T's)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
