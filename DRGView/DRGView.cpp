@@ -62,6 +62,7 @@
 #define DRG_VIEW_NOT_DRAWN			12			//and here too.
 #define DRG_VIEW_NO_VIEW			13
 #define DRG_VIEW_NO_INPUT			14
+#define DRG_VIEW_NO_MEMORY			15			//The view or its frame couldn't be allocated.
 
 #define DRG_VIEW_STAGE_READ			0x5101		//KernalPutValue's: reading the scene,
 #define DRG_VIEW_STAGE_MAKE			0x5102		//making the mesh's tables,
@@ -337,6 +338,10 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	{
 		KernalPutValue(DRG_VIEW_STAGE_BAKE);
 		psView->pasPoses = (SRaster65BakedBone*)malloc(sizeof(SRaster65BakedBone) * DRG_VIEW_POSES * psView->cMesh.NumBones());
+		if (psView->pasPoses == NULL)
+		{
+			iResult = DRG_VIEW_NO_MEMORY;
+		}
 		for (i = 0; (i < DRG_VIEW_POSES) && (iResult == 0); i++)
 		{
 			if (pPlayer.IsNotNull())
@@ -345,7 +350,7 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 				pPlayer->Apply();
 				pScene->UpdateConnections();
 			}
-			if ((psView->pasPoses == NULL) || !Raster65BakeBones(pcInstanceMesh, &psView->cMesh, &psView->pasPoses[i * psView->cMesh.NumBones()]))
+			if (!Raster65BakeBones(pcInstanceMesh, &psView->cMesh, &psView->pasPoses[i * psView->cMesh.NumBones()]))
 			{
 				iResult = DRG_VIEW_NOT_BAKED;
 			}
@@ -460,12 +465,19 @@ int main(void)
 	ImageChannelDescriptorInit();
 
 	psView = (SDRGView*)malloc(sizeof(SDRGView));
-	psView->cMesh.Init();
-	psView->cHost.Init();
-	psView->pasPoses = NULL;
-	psView->puiFrame = (uint8*)malloc32(RASTER65_FRAME_BYTES);
+	if (psView)
+	{
+		psView->cMesh.Init();
+		psView->cHost.Init();
+		psView->pasPoses = NULL;
+		psView->puiFrame = (uint8*)malloc32(RASTER65_FRAME_BYTES);
+	}
 
-	if (!cInput.HasMouse())
+	if ((psView == NULL) || (psView->puiFrame == NULL))
+	{
+		iResult = DRG_VIEW_NO_MEMORY;
+	}
+	else if (!cInput.HasMouse())
 	{
 		iResult = DRG_VIEW_NO_MOUSE;
 	}
@@ -501,14 +513,20 @@ int main(void)
 		}
 	}
 
-	psView->cHost.Kill();
-	psView->cMesh.Kill();
-	if (psView->pasPoses)
+	if (psView)
 	{
-		free(psView->pasPoses);
+		psView->cHost.Kill();
+		psView->cMesh.Kill();
+		if (psView->pasPoses)
+		{
+			free(psView->pasPoses);
+		}
+		if (psView->puiFrame)
+		{
+			free(psView->puiFrame);
+		}
+		free(psView);
 	}
-	free(psView->puiFrame);
-	free(psView);
 
 	ImageChannelDescriptorKill();
 	ObjectsFlush();

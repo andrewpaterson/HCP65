@@ -86,6 +86,10 @@ kernal test 10,934 pixels, none different).
       bones.
 Left:
   R18b Tests of a rigid mesh, of vertices with no weights, and of a material with no image.
+Found on Windows, 2026-12-12:
+  R19 TestHCP65Lib didn't link with MSVC: Raster65Band.cpp's Raster65BandByAssembly calls the pixel program's
+      assembly, and g++'s sections dropped it on Linux.  It is the pixel program's, in Raster65PixelsMain.cpp, as
+      the geometry program's call of its assembly is in Raster65GeometryMain.cpp.
 
 
 Part V: DRGView and DRGShrink
@@ -100,6 +104,13 @@ V4  The defines DRGView and its kernal test share (the test's pose and walk from
 V5  The README's wording about the workspace: workspaces are git-ignored, not tracked.
 V6  Bug: DRGShrink divides by zero when the total is 0.
 V7  Bug: DRGShrink's target can come out as 0; it is at least 1.
+Built 2026-12-12, V3, V6 and V7: DRGView's view and frame are checked (DRG_VIEW_NO_MEMORY, also for the poses).  V3
+has no test that fails without it: a program's heap grows by the kernal's banks (Libc65's CHeapKernalBanks), its
+size in the exe only where it starts, and a Memory Board is always 4MB, so no machine leaves too little for the
+frame at the start (tried: heaps of 128KB, 192KB and 256KB all read the scene and went on to the tables).  DRGShrink's shrinking moved to SupportLib
+(SceneShrink.h: ShrinkMeshShare, ShrinkMeshToFaces, ShrinkMaterialImage), the tool its command line and its printing,
+so TestSupportLib tests it (TestSceneShrink, part of V8): a mesh's share is at least 1 and a total of 0 divides
+nothing.
 V8  Tests: DRGView with no scene and with no coprocessors (its error paths); the interactive path (keys and a drag);
     DRGShrink (in TestSupportLib if what it tests is SupportLib's).
 V9  Boxed headers on DRGView's tick methods.
@@ -120,6 +131,16 @@ W2  WinHCP65Theme: malloc((size_t)uiRest), where uiRest can underflow: checked b
 W3  WinHCP65Screen's Start sets the width before SetMode, and sets the text twice: in order, once.
 W4  AddWindow returns void, so a ninth window seems made when it isn't: it returns false, and its caller fails.
 W5  OMalloc<CImage> isn't checked in the canvas's ReadPixels, the theme and the font.
+Built 2026-12-12, W1 to W5: the glyphs' bytes are an lsize (malloc32's on the W65C816); the theme's file must be the
+picture and WIN_HCP65_THEME_REST_BYTES exactly (the rest's size worked out from the layout, a static_assert on a cel's
+bytes); found while fixing them, and fixed with them, the same risk from the same files: a cel or a glyph whose
+rectangle isn't inside its picture is refused (it would be drawn from outside it).  The screen's Start takes the
+picture before setting the width, and gives it back once (Stop) on a failure; AddWindow returns false for a ninth
+window and CreateNativeWindow fails; an image that can't be allocated (its data NULL) fails the canvas, ReadPixels, the
+theme and the font.  Tests: TestWinHCP65's font of 2,200 glyphs (TestWinHCP65FontManyGlyphs), the theme 100 bytes
+long, a cel and a glyph outside their pictures, nine windows (TestWinHCP65ManyWindows); the Window kernal test's
+files run (TestKernalWindowFiles, wintest.exe's WINDOW_TEST_FILES) reads the 2,200 glyph font and refuses the theme
+with 70,000 bytes more on the W65C816, which W1 and W2 wrote past.
 
 Comments
 W6  WinHCP65Canvas.h's comment on the scratch image is stale.
@@ -158,6 +179,11 @@ Bugs
 K3  VIDEO_BOARD_NUM_PALETTES * 256 overflows a 16 bit int: VIDEO_BOARD_PALETTE_ENTRIES, worked out as lsize.
 K11 KernalMainCopy's 4,096 byte limit isn't enforced: a longer copy is refused.
 K15 GetDarkColour doesn't check its bounds.
+Built 2026-12-12: K3 VIDEO_BOARD_PALETTE_ENTRIES (unsigned long) bounds the direct palette's loop; K11 KernalCopy.asm
+copies nothing past COPY_MOST (KERNAL_MAIN_COPY_MOST), as KernalDriver.h now says; K15 GetDarkColour gives 0 for a
+colour that isn't an EThemeColour (TestWindowTheme's TestWindowThemeJewelDarkColours).  K3 and K11 have no test that
+fails without them: K3's int overflowed to -32,768 and the unsigned compare happened to be right, and only the Video
+Board's driver calls KernalMainCopy, always within the limit (VIDEO_BLIT_MOST, a row's runs).
 
 Pages
 K1  screen.md says "nearest colours": the edges are hard.

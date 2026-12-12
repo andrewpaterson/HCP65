@@ -1,6 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 (a) built and G6 (b) to (e) planned, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: after HCP65CleanupPlan1's bugs (its order), D-10's (a) and (b), G1's menu bar and status line, G4's start-up
-messages, D-5 (the user's go, 2026-12-12)
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 (a) built and G6 (b) to (e) planned, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: G6 (b) to (e), G1's menu bar and status line, G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -428,6 +427,16 @@ D-10 Profile the glyph set-up (the user, 2026-12-12).  Each new glyph's blitter 
       (b) FindCel and RemoveForgottenBlitters walk the blitters with plain pointers, not Ptrs, and the forgotten
         blitters are looked for only when a cel has been freed since the last look: about 5-6M of the 7.1M.
       Together about 12M of 20.8M, 1M a glyph made (40 ms at 25 MHz).
+    Built 2026-12-12 (CommonLibraries' SupportLib), the user's go (Q10 (a)): (a) a whole byte opacity, 255 opaque, is
+    read as bytes, stopping at the first partly covered pixel (any other through the float accessor, as before;
+    TestImageOpacity's TestImageOpacityByteFormat, CImageBlitter::GetSourceOpacity); (b) FindCel and
+    RemoveForgottenBlitters walk the blitters with plain pointers (CImageBlitter::SourceCel, now public).  The other
+    half of (b), looking for forgotten blitters only after a cel is freed, isn't built: the one place that knows,
+    CWeakHolder::ClearWeak, is to "NULL it, and do nothing else", and the walk is now a pointer a blitter.
+    Measured (the same profile, TestHCP65Lib Release x64, with HCP65CleanupPlan1's W fixes in too, which don't touch
+    text): the glyph set-up 20.8M to 5.6M cycles, 1.7M to 0.46M a glyph made (18 ms at 25 MHz); Configure 10.7M to
+    3.4M, of it the row blitters by opacity 2.7M; PopulateOpacityFormat, FindCel and RemoveForgottenBlitters under
+    the call tree's 0.1%.  The run 434M to 420M.
 
 
 Part E: DRGShrink
