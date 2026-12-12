@@ -3,8 +3,9 @@
 
 
 //The band's tables, the pixel coprocessor's (Raster65.h).
-uint16	gauiRaster65BandColour[RASTER65_BAND_PIXELS];
 uint16	gauiRaster65Depth[RASTER65_BAND_PIXELS];
+uint8	gauiRaster65BandIndices[RASTER65_BAND_PIXELS];
+uint8	gauiRaster65BandPalettes[RASTER65_BAND_PIXELS];
 uint8	gauiRaster65TextureRed[RASTER65_TEXELS];
 uint8	gauiRaster65TextureGreen[RASTER65_TEXELS];
 uint8	gauiRaster65TextureBlue[RASTER65_TEXELS];
@@ -61,7 +62,8 @@ static uint16 Raster65Along(int16 iCentre, int16 iStart, uint16 uiReciprocal)
 //////////////////////////////////////////////////////////////////////////
 //
 // A span's pixels: each nearer than the band's depth there takes the
-// texel at its UV, lit at its level.
+// texel at its UV, lit at its level: the colour's low byte in the
+// indices' plane and its high byte in the palette numbers'.
 //
 //////////////////////////////////////////////////////////////////////////
 static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 iZ, int32 iZAcross, uint16 uiU, uint16 uiV, uint16 uiS, int16 iUAcross, int16 iVAcross, int16 iSAcross)
@@ -69,6 +71,7 @@ static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 i
 	uint16	uiDepth;
 	uint16	uiTexel;
 	uint16	uiLevel;
+	uint16	uiColour;
 
 	for (; iCount > 0; iCount--)
 	{
@@ -78,9 +81,11 @@ static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 i
 			gauiRaster65Depth[uiPixel] = uiDepth;
 			uiTexel = (uint16)((uiV & 0xFF00) | (uiU >> 8));
 			uiLevel = (uint16)((uiS >> 6) & 0x03E0);
-			gauiRaster65BandColour[uiPixel] = (uint16)(gauiRaster65LightRed[uiLevel + gauiRaster65TextureRed[uiTexel]] |
-													   gauiRaster65LightGreen[uiLevel + gauiRaster65TextureGreen[uiTexel]] |
-													   gauiRaster65LightBlue[uiLevel + gauiRaster65TextureBlue[uiTexel]]);
+			uiColour = (uint16)(gauiRaster65LightRed[uiLevel + gauiRaster65TextureRed[uiTexel]] |
+								gauiRaster65LightGreen[uiLevel + gauiRaster65TextureGreen[uiTexel]] |
+								gauiRaster65LightBlue[uiLevel + gauiRaster65TextureBlue[uiTexel]]);
+			gauiRaster65BandIndices[uiPixel] = (uint8)uiColour;
+			gauiRaster65BandPalettes[uiPixel] = (uint8)(uiColour >> 8);
 		}
 		uiPixel = (uint16)(uiPixel + iDirection);
 		iZ += iZAcross;
@@ -99,7 +104,8 @@ static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 i
 void Raster65ClearBand(void)
 {
 	memset(gauiRaster65Depth, 0xFF, sizeof(gauiRaster65Depth));
-	memset(gauiRaster65BandColour, 0, sizeof(gauiRaster65BandColour));
+	memset(gauiRaster65BandIndices, 0, sizeof(gauiRaster65BandIndices));
+	memset(gauiRaster65BandPalettes, 0, sizeof(gauiRaster65BandPalettes));
 }
 
 

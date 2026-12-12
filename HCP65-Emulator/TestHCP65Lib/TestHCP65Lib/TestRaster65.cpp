@@ -70,12 +70,14 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 //////////////////////////////////////////////////////////////////////////
 //
 // The frame drawn by the C stages: the vertex stage, the bin, and each
-// band in turn.
+// band in turn, its two planes put together again as direct colour
+// pixels.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRaster65DrawFrame(void)
 {
 	uint16	uiBand;
+	size	i;
 
 	Raster65Geometry();
 	Raster65Bin();
@@ -83,7 +85,10 @@ static void TestRaster65DrawFrame(void)
 	{
 		Raster65ClearBand();
 		Raster65Band(uiBand);
-		memcpy(&gauiTestRaster65Frame[uiBand * RASTER65_BAND_PIXELS], gauiRaster65BandColour, sizeof(gauiRaster65BandColour));
+		for (i = 0; i < RASTER65_BAND_PIXELS; i++)
+		{
+			gauiTestRaster65Frame[uiBand * RASTER65_BAND_PIXELS + i] = (uint16)(gauiRaster65BandIndices[i] | (gauiRaster65BandPalettes[i] << 8));
+		}
 	}
 }
 
@@ -344,8 +349,8 @@ static void TestRaster65CheckDone(CHCP65CoprocessorBoard* pcBoard, int iCoproces
 // and 3, their tables made by them the same as the PC's, the mesh's
 // written by the test.  The geometry, by the assembly and by the C, gives
 // the PC's screen vertices and bands; the bands, copied to the pixel
-// coprocessors and drawn by the assembly and by the C, the PC's pixels,
-// band 3 a second job for coprocessor 1.  The cycles each takes are
+// coprocessors and drawn by the assembly and by the C, the PC's pixels
+// in their two planes, band 3 a second job for coprocessor 1.  The cycles each takes are
 // printed.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -377,6 +382,9 @@ void TestRaster65Coprocessor(void)
 	SRaster65Vertex*			psScreen;
 	uint16*						puiBandTriangles;
 	uint16						auiBandCounts[RASTER65_BANDS];
+	static uint8				auiIndices[RASTER65_BAND_PIXELS];
+	static uint8				auiPalettes[RASTER65_BAND_PIXELS];
+	size						j;
 
 	DataIOInit();
 	ObjectsInit();
@@ -523,8 +531,15 @@ void TestRaster65Coprocessor(void)
 					{
 						iCoprocessor = (i < 3) ? i + 1 : 1;
 						TestRaster65CheckDone(&cBoard, iCoprocessor, uiPixelJob);
-						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandColour));
-						AssertMemory(&gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS], cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS * sizeof(uint16));
+						for (j = 0; j < RASTER65_BAND_PIXELS; j++)
+						{
+							auiIndices[j] = (uint8)gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS + j];
+							auiPalettes[j] = (uint8)(gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS + j] >> 8);
+						}
+						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandIndices));
+						AssertMemory(auiIndices, cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS);
+						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandPalettes));
+						AssertMemory(auiPalettes, cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS);
 					}
 				}
 			}

@@ -92,11 +92,13 @@ extern uint16			guiRaster65NumTriangles;
 extern uint16			gauiRaster65BandTriangles[RASTER65_BANDS * RASTER65_MAX_TRIANGLES];
 extern uint16			gauiRaster65BandCounts[RASTER65_BANDS];
 
-//The band's: a band of colours (direct colour pixels, DRGView A1) and depths, the texture, the reciprocals and the
-//light tables, which give a channel at a level already in its place in the pixel.  giRaster65BandRowTop,
+//The band's: a band of colours (direct colour pixels, DRGView A1) as the two planes of a view's frame (their low bytes,
+//the indices, and their high bytes, the palette numbers) and depths, the texture, the reciprocals and the light
+//tables, which give a channel at a level already in its place in the pixel.  giRaster65BandRowTop,
 //guiRaster65BandCount and guiRaster65BandListOffset are the band Raster65Band.asm draws.
-extern uint16			gauiRaster65BandColour[RASTER65_BAND_PIXELS];
 extern uint16			gauiRaster65Depth[RASTER65_BAND_PIXELS];
+extern uint8			gauiRaster65BandIndices[RASTER65_BAND_PIXELS];
+extern uint8			gauiRaster65BandPalettes[RASTER65_BAND_PIXELS];
 extern uint8			gauiRaster65TextureRed[RASTER65_TEXELS];
 extern uint8			gauiRaster65TextureGreen[RASTER65_TEXELS];
 extern uint8			gauiRaster65TextureBlue[RASTER65_TEXELS];

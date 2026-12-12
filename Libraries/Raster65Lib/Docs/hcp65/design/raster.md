@@ -34,7 +34,10 @@ reciprocals and the light tables) and points the job block at the tables the hos
 without the programs' symbols.
 
 The screen is four bands of [`RASTER65_BAND_ROWS`] rows.  A pixel program draws one band a job into a band of colours
-and depths, cleared first, and leaves the colours for the host.
+and depths, cleared first, and leaves the colours for the host as the two planes of a WinHCP65Lib view's frame
+([`CWinHCP65View::SetFrame`]): the pixels' low bytes, the indices, and their high bytes, the palette numbers.  The band
+writes both bytes as it draws a pixel, which costs the busiest band about 0.13M cycles; splitting a band of colour
+words afterwards, in C, cost 2.1M.
 
 ## The vertex stage
 
@@ -81,13 +84,13 @@ compares every byte with the C on the PC:
 | Job | Assembly | C |
 |---|---|---|
 | The geometry (vertex stage and bin) | 4.89M cycles | 11.08M |
-| Band 0 (70 triangles) | 0.87M | 1.15M |
-| Band 1 (450 triangles) | 5.32M | 8.34M |
-| Band 2 (303 triangles) | 3.65M | 5.49M |
-| Band 3 (40 triangles) | 0.73M | 0.96M |
+| Band 0 (70 triangles) | 0.88M | 1.18M |
+| Band 1 (450 triangles) | 5.45M | 8.74M |
+| Band 2 (303 triangles) | 3.72M | 5.69M |
+| Band 3 (40 triangles) | 0.74M | 0.99M |
 | The depth reciprocals; the pixel tables (once) | 2.43M; 5.86M (C) | |
 
-At 40MHz the busiest band is 133 ms: about 7.5 frames a second with the geometry on one coprocessor and the bands on
+At 40MHz the busiest band is 136 ms: about 7.3 frames a second with the geometry on one coprocessor and the bands on
 the other three, before the host's copying.  The bands are of fixed rows, so the middle of the figure lands on one
 coprocessor.
 

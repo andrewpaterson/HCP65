@@ -501,14 +501,16 @@ Built 2026-12-12 (HCP65: Libraries/Raster65Lib, TestHCP65Lib's TestRaster65; the
       makes their own tables and points the block at the ones the host writes.  TestRaster65Coprocessor runs them on
       the emulated board, the geometry on coprocessor 0 and the bands on 1 to 3, band 3 a second job: the depth
       reciprocals, the pixel tables, the screen's vertices, the bands' lists and every band's pixels are the PC's
-      byte for byte, by the C and by the assembly.  Cycles (Release x64, the walk at 0.375, turned 0.35 radians):
+      byte for byte, by the C and by the assembly.  A band's colours are left as the two planes of a view's frame
+      (D-4), written as each pixel is drawn (my choice: splitting the band's words afterwards, in C, cost 2.1M cycles a
+      band; writing two bytes costs the busiest 0.13M).  Cycles (Release x64, the walk at 0.375, turned 0.35 radians):
                                         assembly    C
         the geometry (vertex stage, bin)   4.89M    11.08M
-        band 0 (70 triangles)              0.87M     1.15M
-        band 1 (450)                       5.32M     8.34M
-        band 2 (303)                       3.65M     5.49M
-        band 3 (40)                        0.73M     0.96M
-      the depth reciprocals 2.43M and the pixel tables 5.86M, once.  At 40MHz the busiest band is 133 ms, about 7.5
+        band 0 (70 triangles)              0.88M     1.18M
+        band 1 (450)                       5.45M     8.74M
+        band 2 (303)                       3.72M     5.69M
+        band 3 (40)                        0.74M     0.99M
+      the depth reciprocals 2.43M and the pixel tables 5.86M, once.  At 40MHz the busiest band is 136 ms, about 7.3
       frames a second with the bands on three coprocessors, before the host's copying (the drafts' 8.7 was the
       whole frame's cycles over four).  On the way: the W65C816's int is 16 bits, so RASTER65_MAX_ITEMS and
       _EXTRAS are unsigned and RASTER65_TEXELS a long, else their arrays' sizes overflow.

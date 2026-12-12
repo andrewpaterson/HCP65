@@ -22,7 +22,8 @@ static void Raster65PixelsPoint(void)
 	CoprocJob.pScreen.Set(gasRaster65Screen);
 	CoprocJob.pBandTriangles.Set(gauiRaster65BandTriangles);
 	CoprocJob.pBandCounts.Set(gauiRaster65BandCounts);
-	CoprocJob.pBandColour.Set(gauiRaster65BandColour);
+	CoprocJob.pBandIndices.Set(gauiRaster65BandIndices);
+	CoprocJob.pBandPalettes.Set(gauiRaster65BandPalettes);
 }
 
 

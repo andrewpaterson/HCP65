@@ -1,9 +1,10 @@
 		; Raster65BandAssembly: Raster65Band (Raster65Band.cpp) by hand, with the spans in it, giving the same bytes.  Written by
 		; Raster65Band.py: change that, not this.  The triangles of a band, guiRaster65BandCount of them from
 		; guiRaster65BandListOffset in gauiRaster65BandTriangles, whose first row is giRaster65BandRowTop, set up and filled into
-		; gauiRaster65Depth and gauiRaster65BandColour, which are cleared already.  Every corner is on the screen (Raster65Bin).  A
-		; multiply is Raster65BandMultiply: a signed 16 bit value by an unsigned one Raster65BandPrepare was given, four words read
-		; from MathMult, the product at P.  D is pointed at a page of the stack, on a page boundary.
+		; gauiRaster65Depth and the colours' two planes, gauiRaster65BandIndices and gauiRaster65BandPalettes, which are cleared
+		; already.  Every corner is on the screen (Raster65Bin).  A multiply is Raster65BandMultiply: a signed 16 bit value by an
+		; unsigned one Raster65BandPrepare was given, four words read from MathMult, the product at P.  D is pointed at a page of
+		; the stack, on a page boundary.
 		.section text.Raster65BandAssembly
 		.global _Raster65BandAssembly
 _Raster65BandAssembly:
@@ -752,8 +753,16 @@ Raster65BandL35:
 		tax
 		lda [_gauiRaster65LightBlue + X]:24
 		ora [D + 130]
-		ldx [D + 126]
-		sta [_gauiRaster65BandColour + X]:24
+		tay
+		lda [D + 126]
+		lsr A
+		tax
+		tya
+		sep m
+		sta [_gauiRaster65BandIndices + X]:24
+		xba
+		sta [_gauiRaster65BandPalettes + X]:24
+		rep m
 Raster65BandL36:
 		lda [D + 126]
 		clc

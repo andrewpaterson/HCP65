@@ -17,7 +17,8 @@
 //The pixel program (Raster65PixelsMain.cpp) draws a band: its first job, RASTER65_PIXELS_TABLES, makes its
 //reciprocals and light tables and points the block at its tables, and the host writes the texture and the triangles
 //once and, each frame, the screen's vertices and the band's list.  RASTER65_PIXELS_BAND clears the band and draws it by
-//the assembly, and RASTER65_PIXELS_BAND_C by the C.  The band's colours are left in pBandColour.
+//the assembly, and RASTER65_PIXELS_BAND_C by the C.  The band's colours are left as the two planes of a view's frame,
+//in pBandIndices and pBandPalettes.
 #define RASTER65_GEOMETRY_ID		0x4F454752	//"RGEO".
 #define RASTER65_PIXELS_ID			0x58495052	//"RPIX".
 #define RASTER65_JOB_VERSION		1
@@ -72,7 +73,8 @@ struct SRaster65PixelJob
 	TCoprocPointer<SRaster65Vertex>		pScreen;
 	TCoprocPointer<uint16>				pBandTriangles;
 	TCoprocPointer<uint16>				pBandCounts;
-	TCoprocPointer<uint16>				pBandColour;
+	TCoprocPointer<uint8>				pBandIndices;
+	TCoprocPointer<uint8>				pBandPalettes;
 };
 
 
