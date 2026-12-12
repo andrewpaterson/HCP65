@@ -217,6 +217,7 @@ It needs unused sections removed, and a program that isn't lazy.
 - Late code calls early code and uses early data directly.  Early code reaches late code only
   through a late entry, so nothing runs late code before the program has loaded it.
 - The linker defines `__late_start` and `__late_end`, where the late code is.
+- A late entry's name covers its register entries too, as a seldom entry's does (below).
 - It is an error for a late entry to be reached some other way (a label in its section, say,
   or inlined into early code: declare it `__attribute__((noinline))`), and for one that isn't
   defined.
@@ -226,13 +227,16 @@ It needs unused sections removed, and a program that isn't lazy.
 A W65C816 program can keep the code it seldom runs in a module of its own, which it loads
 anywhere once it has started, as the HCP65 kernel keeps `\OS\OS3.SYS` in main memory.
 [`CAsm65Linker::SetSeldom`] makes one and [`CAsm65Linker::AddSeldomEntry`] names the functions
-the rest of the program reaches it through.  It needs unused sections removed, and a program
-that isn't lazy or relocatable.  It goes with late code or without it.
+the rest of the program reaches it through.  It needs unused sections removed, banks
+([`CAsm65Linker::SetBankSize`]: the 65C64 has none), and a program that isn't lazy or
+relocatable.  It goes with late code or without it.
 
 - Seldom code is the used text and `rodata` that nothing reaches except through a seldom
   entry.  Code that a seldom entry and a late entry both reach is late; code that a seldom
   entry and early code both reach is early.  Data, `init`, `fini` and `bss` are never seldom,
-  nor a section placed at an address.
+  nor a section placed at an address.  Nor is `rodata` that a place outside the module points
+  at (data only seldom code reads, holding a string's address, say), nor what that `rodata`
+  points at in turn: only code has trampolines.
 - The module is linked from address 0: text then `rodata`, in order, each kept in a bank.  It
   may be more than a bank.  The loader puts it at the start of a bank, so its sections keep
   their banks.
