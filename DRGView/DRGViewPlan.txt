@@ -1,5 +1,6 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2), its questions answered): G2a the kernal's command line first
+Next: G2 (planned in Q10 (f2)): G2a the kernal's command line first, then G2b, G2c, the chooser
+Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -974,7 +975,9 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         (iii) Words?  Split at spaces, double quotes keeping spaces in a word ("\OS\My File.DRG"), the quotes
               taken off.
         (iv)  While DRGView reads, makes and bakes a chosen file?  The window stays, its status line saying the
-              stage, painted at each; input waits.
+              stage, painted at each; input waits.  OPEN AGAIN: the user, 2026-12-12, "We're going to have to come
+              back to 'The window can't run during that time'".  G2d's loading after Open waits for it; G2a to G2c
+              (the command line) and the chooser itself don't depend on it.
     (g) G1's bars in Inter 14 take 40 and 24 of the screen's 240 rows (the theme's sizes are the PC's).  A smaller
         font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
         your call; they stay as they are for now.
