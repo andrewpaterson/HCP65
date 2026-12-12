@@ -50,6 +50,7 @@
 #define VIDEO_BOARD_PALETTES_SIZE		0x18000
 #define VIDEO_BOARD_ROWS_SIZE			0x1000		//1024 rows.
 #define VIDEO_BOARD_NUM_PALETTES		128
+#define VIDEO_BOARD_PALETTE_ENTRIES		((unsigned long)VIDEO_BOARD_NUM_PALETTES * 256)	//32,768: past a 16 bit int.
 
 //Modes.
 #define VIDEO_MODE_640_480				0			//60Hz, 25.175MHz.

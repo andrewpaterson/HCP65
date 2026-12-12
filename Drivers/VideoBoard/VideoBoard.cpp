@@ -530,7 +530,7 @@ void CKernalVideoBoard::LoadRamp(void)
 	puiRed = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_PALETTES + VIDEO_DIRECT_FIRST_PALETTE * 256);
 	puiGreen = puiRed + VIDEO_BOARD_GREEN;
 	puiBlue = puiRed + VIDEO_BOARD_BLUE;
-	for (uiPixel = VIDEO_DIRECT_PIXEL(0, 0, 0); uiPixel < VIDEO_BOARD_NUM_PALETTES * 256; uiPixel++)
+	for (uiPixel = VIDEO_DIRECT_PIXEL(0, 0, 0); uiPixel < VIDEO_BOARD_PALETTE_ENTRIES; uiPixel++)
 	{
 		*puiRed = auiLevels[VIDEO_DIRECT_RED(uiPixel)];
 		*puiGreen = auiLevels[VIDEO_DIRECT_GREEN(uiPixel)];

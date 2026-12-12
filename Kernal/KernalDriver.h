@@ -105,8 +105,8 @@ protected:
 //puiDest, lowest first, without those that are uiTransparent unless it is KERNAL_COPY_OPAQUE.  A Blitter Board makes it
 //if there is one and the copy is long enough for that to be quicker, the processor if not (KernalCopy.asm).  The Video
 //Board's driver draws a blit's runs with it.  Neither end may be in MPU RAM, which the board can't reach.  It can't be
-//called through a pointer.  uiCount is KERNAL_MAIN_COPY_MOST at most: a Graphics Board that stands in for the Blitter
-//Board has that many plain offsets.
+//called through a pointer.  uiCount is KERNAL_MAIN_COPY_MOST at most, and nothing is copied if it is more: a Graphics
+//Board that stands in for the Blitter Board has that many plain offsets.
 #define KERNAL_COPY_OPAQUE				0xFFFF
 #define KERNAL_MAIN_COPY_MOST			0x1000
 

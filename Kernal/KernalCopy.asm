@@ -22,6 +22,7 @@ BLITTER_OPAQUE				= 0x40
 BLITTER_TRANSPARENT			= 0x41
 
 COPY_OPAQUE					= 0xFFFF	; KERNAL_COPY_OPAQUE.
+COPY_MOST					= 0x1000	; KERNAL_MAIN_COPY_MOST: a longer copy is refused (nothing is copied).
 
 ; The frame.
 C_BOARD			= 1			; The board's registers (a 4 byte pointer), 0 if there is none.
@@ -52,6 +53,8 @@ _KernalMainCopy__FPhPKhjj.axssy:
 		tcd
 		lda [D + C_COUNT]
 		beq CopyDone
+		cmp COPY_MOST + 1
+		bcs CopyDone
 		lda [D + C_BOARD]
 		ora [D + C_BOARD + 2]
 		beq CopyProcessor
