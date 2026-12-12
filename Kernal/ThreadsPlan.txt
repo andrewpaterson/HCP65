@@ -1,4 +1,5 @@
-Status: not started 2026-12-12 — planned; questions Q1 to Q8 for the user; nothing built
+Status: not started 2026-12-12 — planned and reviewed (the review below changed T1, T4 to T7, C2 and Q1); questions
+Q1 to Q8 for the user; nothing built
 Next: the user's answers to Q1 to Q8 (asked one at a time), then Part A (the measurements, reading only) and Q4
 Waiting on the user: Q1 to Q8, and the go to build
 
@@ -19,31 +20,38 @@ What there is
 -------------
 
 - The kernal (Docs/hcp65/design/kernal.md, KernalScheduler.h): up to 13 processes ($FF to $FC, $FA to $F2; $FB is
-  the copier's, $F0 and $F1 the Full Mainboard's), each a 256 byte page of the remap table in MPU RAM bank 7 and a
-  3KB kernal stack in bank 0 ($0400 to $9FFF holds all 13).  Round robin, a turn of 5 ticks (19.5ms), preempted only
-  on the way back to user mode, by the timer's NMI (Start.asm's KernalNmiTick, KernalPreemptCheck).  Kernel mode is
-  never preempted, so drivers need only the gates.  Sleepers wait for an interrupt, a tick or a kernal event.
-- A process's bank 0 (memory-map.md): the NULL canary, the direct page it starts with at $0100, the stack canary at
-  $0200, the stack from $EFFF down, the kernel's vectors at $FFE0.  Every bank of a user address goes through the
-  process's remap page, bank 0 too, so each process has a bank 0 of its own.
+  the copier's, $F0 and $F1 the Full Mainboard's).  Today a process's ID is three things at once: its slot in the
+  scheduler, its 256 byte page of the remap table in MPU RAM bank 7 (the process ID register selects it in user
+  mode), and its 3KB kernal stack in bank 0 ($0400 to $9FFF holds all 13).  Round robin, a turn of 5 ticks
+  (19.5ms), preempted only on the way back to user mode, by the timer's NMI (Start.asm's KernalNmiTickCounted: from
+  user mode, with the turn over, KernalNmiFromUser and KernalPreemptCheck).  Kernel mode is never preempted, so
+  drivers need only the gates.  The shortest kernal call is about 3,100 cycles (kernel-calls.md).
+- A process's bank 0 (memory-map.md): the NULL canary at $0000, bytes nothing uses to $00FF, the direct page it starts with
+  at $0100, the stack canary at $0200, the stack from $EFFF down (about 60KB), the kernel's vectors at $FFE0.  Every
+  bank of a user address goes through the process's remap page, bank 0 too, so each process has its own bank 0.
 - Shared memory (A8): whole banks mapped into several processes, at banks each chooses.
 - The W65C816 code (CppCompiler65Lib's w65c816.md): D is the frame and the scratch bytes are the caller's, so
   compiled code and the runtime's multiplies and divides are reentrant on any stack.  Globals are long addresses.
 - Libc65's <atomic> (atomicW65C816.asm): every operation holds I set (php, sei) only while it reads and writes the
   object.  That is whole against an IRQ, not against the NMI, which can preempt in the middle of one.
 - Libc65's state that would be per thread: errno (stdlib.cpp), the exceptions' in flight and handled lists
-  (exception.cpp's gsExceptions, and its pool).  Shared, and to be guarded: malloc and free (CTrueMallocator over
-  the kernal's heap banks), stdio's line buffer and FILE list, atexit's lists.  Static locals' guards have three
-  states already (front-end.md), so a thread finding one in progress can wait.
-- The compiler accepts thread_local (C++14 7.1.1) and keeps a thread exit list (__ThreadExitList, CPPTarget.cpp,
-  CPP65IRFrontEnd.cpp), but places a thread_local as a plain global: one copy.
+  (exception.cpp's gsExceptions), and the compiler's __ThreadExitList (CPPTarget.cpp: one head, in the start-up).
+  Shared, and to be guarded: malloc and free (a CTrueMallocator over the kernal's heap banks; BaseLib's
+  CSystemAllocator calls malloc32 on the 65, so it is covered by the same lock), the exceptions' pool, stdio's line
+  buffer and FILE list, atexit's lists, host.cpp's path buffers.
+- Static locals' guards (front-end.md, question 6): three states, and reaching one while it is being made traps
+  (R_RecursiveInit).  With threads that is wrong for another thread, which must wait.
+- The compiler accepts thread_local (C++14 7.1.1; front-end.md question 7: static storage on its own exit list, run
+  first), but places one as a plain global: one copy.
 - BaseLib (CommonLibraries): NativeThread_65C64.cpp, Mutex_65C64.cpp and SharedMutex_65C64.cpp, built for both 65
   processors (__LIBC65__), say "one thread": nothing starts and nothing locks.  Atomic.h's are plain reads and writes.
 - StandardLib's thread safety (threads.md, ThreadSafetyPlan.txt, finished): three levels.  Level 3 fits a loader
   best: a worker thread with an object system of its own (ObjectsWorkerInit) builds a graph without the main lock,
   then hands it over (ObjectsAdopt), as Sculpt's baker and the emulator's model loaders do.  The home thread turns the
   locking on while other threads are registered (ObjectsLocking).  On __LIBC65__ ObjectsLock.h compiles all of it out
-  (stubs), and the per thread variables (gpcObjectsOwn, gpsObjectsReader and three more) are OBJECTS_PER_THREAD.
+  (stubs).  Its per thread variables (gpcObjectsOwn, gpsObjectsReader and three more) are OBJECTS_PER_THREAD.  A stack
+  Ptr is known by its address (CStackPointer), and freeing an object writes NULL through that address
+  (CStackPointer::ClearPointer), on whichever thread frees it.
 - The kernal's room: OS.SYS must stay under $40000 (22,639 bytes free at HCP65CleanupPlan1's Part S); the late code
   in bank 7 has 6 bytes; seldom code (SeldomCodePlan.txt) is where rare calls go.
 
@@ -51,50 +59,64 @@ What there is
 The design
 ----------
 
-A thread is a schedulable context of a program: its registers, its kernal stack, its own stack and direct page, its
-thread_local data.  Threads of one program share everything else: the heap's banks, shared memory, handles, files,
-boards, the console and the program's ID.  The 65C64 keeps one thread (its user-mode remapping is outside its scope).
+A thread is a schedulable context of a program: its registers, its kernal stack, its own stack, its thread_local
+data.  Threads of one program share everything else: the whole address space (bank 0 too), the heap's banks, shared
+memory, handles, files, boards, the console and the program's ID.  The 65C64 keeps one thread (its user-mode
+remapping is outside its scope).
 
-T1  A thread is a remap page of its own (Q1).  Starting one takes a free process slot (its page and its 3KB kernal
-    stack) and a free bank for its bank 0; its page is a copy of its program's, but for bank 0.  So each thread's
-    stack, direct page, canaries and thread_local data sit at the same addresses as main's, in a bank of its own:
-    compiled code doesn't change, a NULL write or a stack overflow is caught per thread as now, and a thread_local is
-    a fixed bank 0 address.  The cost: a thread is a slot of the 13 (main counts as one), and 64KB of main memory.
-    Every change to the program's mapping (the heap's KernalMapHeapBanks and KernalUnmapHeapBanks, KernalMapShared
-    and KernalUnmapShared, a low bank) writes each of its threads' pages.
-T2  The program and the thread.  Each slot's entry gains its program (the slot of the thread that started it, main's
-    for main), and what a program owns is kept by its program, not by the slot: handles, files, boards, banks, gates
-    held across calls, the console's foreground, the program calls' IDs (KernalNextProgram lists programs; a thread
-    is not a program).  An audit of the kernal's uses of the running slot (KernalCurrentProcess, guiKernalRunning,
-    about 256 uses of uiProcess in nine files) sorts each into "the context" or "the owner".
-T3  The calls (UserLib's HCP65User.h, KERNAL_SYSTEM_CALL_*): start a thread (an entry, an argument, a stack size
-    under the bank's room; returns its ID); end the running thread (a result); wait for a thread (its result; the
-    thread's slot and bank freed then, or at its end if it was let go); let a thread go (detach); yield.  Returning
-    from main or exit() ends every thread of the program (C++ [basic.start.term]); a thread returning from its entry
-    ends only itself; ending a program (KernalEndProcess, the shell's kill) ends all its threads.  Its resources are
-    freed when its last thread has gone.
-T4  Waiting on an address (futex-like): wait (an address in the caller's memory, the 16 bit value it is expected to
-    hold, a timeout in ticks) sleeps only if the address still holds the value, all under I, so no wake is lost;
-    wake (an address, how many) wakes threads of the same program waiting on it.  A mutex is a word taken with an
-    atomic exchange in user mode, and only a contended one makes calls.
+T1  One address space (Q1).  A program's threads share its remap page, so every address means the same memory in
+    each, bank 0 too: a pointer to a local handed to another thread works, as C++ and StandardLib expect (a stack
+    Ptr is cleared through its address by whichever thread frees its object).  Each thread's stack is a part of the
+    program's bank 0, from $EFFF down: main's first, each thread's below it, of the size it was started with, each
+    with an 8 byte canary at its bottom that the kernal checks at the thread's calls and switches, as it checks
+    main's.  A thread costs a slot of the 13 (its kernal stack) and the stack bytes it asks for; no bank.
+T2  The slot, the page and the program.  The slot (the scheduler's entry and its kernal stack) is the thread's; the
+    page and everything a program owns are the program's: handles, files, boards, banks, the console's foreground, the
+    program calls' IDs (KernalNextProgram lists programs; a thread is not a program).  A thread's slot takes an ID from
+    the same $F2 to $FF as now, but the switch writes its program's page to the process ID register; the thread's own
+    page goes unused.  An audit of the kernal's uses of the running slot (KernalCurrentProcess, guiKernalRunning, about
+    256 lines naming uiProcess in nine files) sorts each into "the context" (the slot) or "the owner" (the program).
+T3  The calls (UserLib's HCP65User.h, KERNAL_SYSTEM_CALL_*): start a thread (an entry, an argument, its stack's
+    size; returns its ID); end the running thread (a result); wait for a thread (its result; its slot and stack freed
+    then, or at its end if it was let go); let a thread go; yield.  Returning from main or exit() ends every thread of
+    the program (C++ [basic.start.term]); a thread returning from its entry ends only itself; ending a program
+    (KernalEndProcess, the shell's kill) ends all its threads.  The program's resources are freed when its last
+    thread has gone.  A thread's stack room comes from the bank 0 bytes below the lowest stack in use (first fit
+    among freed ones).  UserLib's thread start (D at the stack's top, the entry called, the thread's exit list run,
+    the end call) comes with the calls.
+T4  Waiting on an address (futex-like): wait (an address in the program's memory, the 16 bit value it is expected
+    to hold, a timeout in ticks) sleeps only if the address still holds the value, read under I in the kernal, so no
+    wake is lost; wake (an address, how many) wakes the program's threads waiting on it.  Keyed by the program and the
+    address (one address space, T1).  An address in a low bank (KERNAL_BANK_LOW, where the heap may be) is read
+    through the copier (KernalCopyFromUser), which costs more: a lock word may live there.  A mutex is a word taken
+    with an atomic exchange in user mode; only a contended one makes the calls (about 3,100 cycles each).  StandardLib's
+    locks, the heap's and stdio's are such mutexes: they are held across long work (a Ptr change can walk thousands of
+    objects), which must not run with I set.
 T5  Atomic against the program's other threads (Q3): the timer's NMI doesn't switch away from user code that has I
-    set, but looks again at the next tick.  Libc65's <atomic> then is whole against threads, as it is against
-    interrupts, and a short critical section is php, sei ... plp.  The IRQs' rule doesn't change.
-T6  thread_local (Q2): the W65C816 back end and the linker put thread_local objects in sections of their own,
-    .tdata (with values) and .tbss (zeroes), placed in bank 0 above the stack canary (the stack's room shrinks by
-    them; the canary moves up).  The kernal copies .tdata's image into a new thread's bank 0 and clears .tbss; main's
-    is loaded as now.  Constructed thread_local objects are made on first use per thread, and the thread exit list
-    runs at a thread's end.  The 65C64 keeps one copy.
-T7  Libc65 and UserLib: UserLib's thread start (D at its direct page, the entry called, the exit list, the end call);
-    errno and the exceptions' state thread_local; malloc and free, stdio and atexit under a lock (a T4 mutex); static
-    locals' guards wait (yield) while another thread is making one.  <thread>, <mutex> and <condition_variable> are
-    Q6.
+    set (the P it pushed on the thread's stack), but looks again at the next tick; after a whole turn more (5 ticks)
+    it switches anyway, so a program spinning with I set can't stop the machine's other programs (only its own
+    atomicity is lost, and it was wrong).  Libc65's <atomic> then is whole against threads, as it is against
+    interrupts.  I set is for a few instructions only (it holds the IRQs off, the UART's and the keyboard's too).
+T6  thread_local (Q2): each thread has a block of the program's thread_local data (.tdata's values, .tbss's zeroes),
+    main's where the linker puts it, a new thread's at the bottom of its stack room (above its canary); the address of
+    the running thread's block is a word in the program's bank 0 that the switch writes, above the stack ($F000 to
+    $FFDF, between the stack's top and the vectors, is in no table of memory-map.md: B2 makes sure it is free), not
+    in the free bytes after the NULL canary, where a write through a NULL structure's pointer would land on it.  The W65C816 back end reaches a thread_local through it (a long load of the word, then the
+    offset through the scratch pointer).  __ThreadExitList is thread_local; constructed thread_local objects are made
+    on first use per thread, destroyed by the thread's exit list at its end.  The 65C64 keeps one copy, as now.
+T7  Libc65: errno and the exceptions' state thread_local; malloc and free, the exceptions' pool, stdio, atexit and
+    host.cpp's buffers under T4 mutexes; static locals' guards record the thread making them: the same thread
+    reaching one in progress traps as now (R_RecursiveInit), another waits (a T4 wait on the guard).  <thread>, <mutex>
+    and <condition_variable> are Q6.
 T8  BaseLib and StandardLib on the W65C816: CNativeThread, CMutex, CSharedMutex, CConditionVariable, Atomic.h,
-    RecursiveLock and SpinLock over T3 to T5 (new _W65C816 files; the 65C64 keeps today's _65C64 ones);
-    OBJECTS_PER_THREAD is thread_local; ObjectsLock.h's stubs stay for the 65C64 only (or by Q4's answer).
-T9  The debugger (Q5): the emulator's debug server tells of each program's threads (their pages and states); the IDE
-    shows a Threads window, the Call Stack of the chosen thread, and stops every thread of the program at a break; a
-    step stays in its thread, as a step stays in its process now (MultiprocessingPlan.txt Part D).
+    RecursiveLock and SpinLock over T3 to T5 (new _W65C816 files; the 65C64 keeps today's _65C64 ones; a spin lock
+    yields at once, as one processor gains nothing by spinning); OBJECTS_PER_THREAD is thread_local; ObjectsLock.h's
+    stubs stay for the 65C64 only (or by Q4's answer).
+T9  The debugger (Q5): the emulator's process ID register shows the program, not the thread (T2), so the kernal's
+    debug port (WDM #$D6) also tells which slot runs; the debug server tells of each program's threads (their slots,
+    states and stack ranges); the IDE shows a Threads window, the Call Stack of the chosen thread, and stops every
+    thread of the program at a break; a step stays in its thread, as a step stays in its process now
+    (MultiprocessingPlan.txt Part D).
 T10 Threads run on their program's processor, on any processor of the Full Mainboard (each runs its own scheduler);
     a thread on another processor is not built (Q7).
 
@@ -105,58 +127,98 @@ Parts
 Each step is committed by path with its tests; the order is the one below.
 
 Part A: measurements (reading and timing only; nothing committed but this plan's notes)
-A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side, with the locks over plain flags):
-    the cost with the locking off (TestStandardLib65's cycles on the W65C816, DRGView's start-up and chooser against
-    today's), and with it on (a second registered thread doing nothing), and the bytes it adds to a program.  It
-    answers Q4.
+A1  StandardLib's locking compiled in on the W65C816 (ObjectsLock.h's host side, with the locks over plain flags,
+    and OBJECTS_PER_THREAD a global read through a pointer, as T6's would be): the cost with the locking off
+    (TestStandardLib65's cycles on the W65C816, DRGView's start-up and chooser against today's), and with it on (a
+    second registered thread doing nothing), and the bytes it adds to a program.  It answers Q4.
 A2  The kernal's bytes for T2 to T5 (a rough build of the calls in the seldom code and the scheduler's part in the
     kernal proper, Q8), against OS.SYS's room.
 A3  The audit of T2: every use of the running slot, sorted, written here before Part B changes any.
+A4  How deep programs' stacks go (a pattern written below the stack at the start, the untouched part read at the
+    end): DRGView's main and its loading code, WindowLib's chooser, the shell, TESTBASE.EXE.  It says how much of
+    bank 0's 60KB a thread can have, and a thread's default stack size.
 
-Part B: the kernal
-B1  T2: the program and the thread, the owner and the context, with no threads yet (every program has one): the
-    whole of TestHCP65Lib passes unchanged.
-B2  T1 and T3: starting, ending, waiting for and letting go of a thread; the pages kept in step with the program's
-    mapping; a program ending with threads running.
-B3  T4: wait and wake on an address.
-B4  T5: the NMI's rule for I set.
+Part B: the kernal and UserLib
+B1  T2: the slot, the page and the program, with no threads yet (every program has one): the whole of
+    TestHCP65Lib passes unchanged.
+B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the stacks and their canaries, UserLib's
+    thread start; a program ending with threads running.
+B3  T4: wait and wake on an address, in a low bank too.
+B4  T5: the NMI's rule for I set, and its limit.
 B5  The kernal test group Threads (threads.exe): threads started and waited for; their results; each its own stack
-    and canaries (a thread's NULL write and overflow end its program); twelve threads and main, and a thirteenth
-    refused; the heap grown by one thread seen by another; shared memory mapped after the threads start; a mutex
-    contended by eight threads counting (the total exact); wait with a timeout; a thread let go; main returning
-    with threads running; the shell's kill of a threaded program; the I set rule (a thread spinning with I set for
-    a few ticks isn't switched away from, and is once it clears it).
-B6  The pages: kernal.md (a Threads section; the scheduler's slots), kernel-calls.md (the calls), memory-map.md (a
-    thread's bank 0, thread_local's place).
+    and canary (a thread's overflow ends its program); a pointer to main's local read and written by a thread; as
+    many threads as there are free slots, and one more refused; the heap grown by one thread seen by another; shared
+    memory mapped after the threads start; a mutex contended by eight threads counting (the total exact), its word in
+    a low bank too; wait with a timeout; a thread let go; main returning with threads running; the shell's kill of a
+    threaded program; the I set rule (a thread spinning with I set for 3 ticks isn't switched away from, one spinning
+    for 20 is, and the shell still runs).
+B6  The pages: kernal.md (a Threads section; the slots, pages and programs; its decisions list loses "no threads"),
+    kernel-calls.md (the calls), memory-map.md (a program's bank 0 with threads' stacks and the thread block's word).
 
 Part C: the toolchain (CommonLibraries' CppCompilerLib and HCP65's CppCompiler65Lib and Assembler65Lib)
-C1  T6: thread_local's sections, the linker's placing of them in bank 0, the image's record of them for the kernal;
-    TestCppCompiler65Lib cases (a thread_local int, an array, a constructed object, its destructor at the thread's
-    end on the exit list) that run in the Threads group too, with two threads.
-C2  Static locals' guards wait while in progress (T7), with a case.
+C1  T6: thread_local's sections, the image's record of them for UserLib, the back end's access through the word,
+    __ThreadExitList thread_local; TestCppCompiler65Lib cases (a thread_local int, an array, a constructed object, its
+    destructor at the thread's end) that run in the Threads group too, with two threads.
+C2  T7's static locals' guards: another thread waits, the same thread traps; a case of each.
 
-Part D: Libc65 and UserLib
-D1  T7: the thread start, errno and the exceptions per thread, the locks on malloc, stdio and atexit; a test in the
-    Threads group for each (errno set by one thread unseen by another; an exception thrown and caught on two threads
-    at once; malloc and free from four threads).
+Part D: Libc65
+D1  T7: errno and the exceptions per thread, the locks on malloc, the pool, stdio, atexit and host.cpp; a test in
+    the Threads group for each (errno set by one thread unseen by another; an exception thrown and caught on two
+    threads at once; malloc and free from four threads).
 
 Part E: BaseLib and StandardLib (CommonLibraries)
 E1  T8's BaseLib files; TestBaseLibHCP65 (TESTBASE.EXE on the kernal) runs TestBaseLib's thread tests on the W65C816.
 E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's thread tests on the kernal (a
-    TestStandardLibHCP65, as TestBaseLibHCP65 is, if they can't run in TestStandardLib65, whose programs run on the
-    simulator without a kernal); a worker building and adopting a graph (Level 3).
+    TestStandardLibHCP65, as TestBaseLibHCP65 is: TestStandardLib65's programs run on the simulator, with no kernal
+    and so no threads); a worker building and adopting a graph (Level 3).
 
 Part F: the debugger (HCP65's emulator and HCP65-IDE)
-F1  T9: the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the IDE checks.
+F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the
+    IDE checks.
 
 Part G: DRGView (answers DRGViewPlan.txt G2 (iv))
-G1  The loader on a worker thread: reading, the mesh's tables and the baking in the worker's object system
-    (ObjectsWorkerInit), adopted when done (ObjectsAdopt); the window ticks meanwhile, the status line saying the
-    stage (an atomic the worker sets), File > Open and Esc asking it to stop at the next stage.  The first scene, at
-    start-up, loads the same way.
-G2  The kernal test: a scene opened from the chooser, frames painted while it loads, the frame after it checked as
-    now.  Measured: the load's cycles against today's (the window takes a share of the one processor), and the
-    window's frame while loading.
+G1  The loader on a worker thread: reading, the mesh's tables and the baking (today's DRGView.cpp from
+    DRG_VIEW_STAGE_READ to the end of DRG_VIEW_STAGE_BAKE) in the worker's object system (ObjectsWorkerInit), into a
+    view of its own, adopted when done (ObjectsAdopt); loading the coprocessors and giving them the mesh stay on the
+    window's thread, after.  Meanwhile the window ticks and paints its status line (the stage, an atomic the worker
+    sets) but draws no frames, so the load has nearly all of the processor; File > Open and Esc ask the worker to stop
+    at the next stage.  The old scene is freed before the new one loads, unless A4's and the heap's numbers say two
+    fit in DRGView's heap (3.5MB for the small Goober alone today).  Raster65Lib's and RenderLib's globals the loading
+    code touches are listed first (none may be shared with the window's thread unguarded).  The first scene, at
+    start-up, loads the same way once the window is up.
+G2  The kernal test: a scene opened from the chooser, the status line painted while it loads, the frame after it
+    checked as now; G4's stages still reach the console in order.  Measured: the load's cycles against today's, and
+    the window's tick while loading.
+
+
+Review, 2026-12-12
+------------------
+
+The user asked for the plan to be gone through for problems.  What was found, against the code, and what changed:
+
+R1  The first T1 gave each thread a remap page of its own with its own bank 0.  Then a pointer to a local handed
+    to another thread would reach that thread's own bank 0, not the memory meant; and StandardLib clears a stack Ptr
+    by writing through its address (CStackPointer::ClearPointer), on whichever thread frees the object, so main
+    freeing an object a worker's stack held after ObjectsAdopt would write into main's own stack.  T1 is now one
+    address space, the stacks carved from the shared bank 0; Q1's recommendation is turned round.
+R2  So the slot, the page and the program part (T2): the process ID register shows the program, and the debugger
+    needs the slot from the kernal (T9).
+R3  thread_local can't be a fixed bank 0 address once bank 0 is shared: a word the switch writes points at the
+    running thread's block (T6).  __ThreadExitList is one global head today and has to be per thread.
+R4  Static locals' guards trap when reached while being made (R_RecursiveInit); the first plan said a thread could
+    wait.  The guard has to record which thread is making it (T7, C2).
+R5  A kernal call costs about 3,100 cycles, not "about 100" (Q3 (b) said so).  It makes Q3 (b) worse, and means every
+    lock must be taken in user mode when uncontended (T4).
+R6  T5 as first written let a program spinning with I set stop every program on its processor, the shell too: the
+    NMI now switches anyway after a further turn.  And I set holds the IRQs off, so long-held locks (StandardLib's
+    walks) must be T4 mutexes, not I set.
+R7  T4's wait reads the user's word, which may be in a low bank that kernel mode can't reach: through the copier.
+R8  B5's "twelve threads and main" ignored the other programs' slots (the shell's at least): as many as are free.
+R9  B5's threads.exe needs UserLib's thread start, which was in Part D: it moves to B2.
+R10 DRGView's loader builds into the one view the window draws from, and only the reading and baking stages can
+    move to a thread (the coprocessors' stages stay); two scenes may not fit the heap; the window drawing frames
+    while it loads would take the processor from the load (G1).
+R11 Stack room: with stacks sharing bank 0, how deep programs go has to be measured first (A4).
 
 
 Questions for the user
@@ -164,20 +226,18 @@ Questions for the user
 
 Asked one at a time, the recommended answer first.
 
-Q1  A thread's memory (T1): (a) each thread a remap page of its own, a copy of its program's but for bank 0, so it
-    has its own bank 0 (stack, direct page, canaries, thread_local data at the addresses main has): compiled code
-    unchanged, a thread_local is a fixed address, but each thread costs a 64KB bank and the mapping calls write every
-    thread's page; or (b) one page for all, the threads' stacks carved out of the one bank 0 (about 60KB between
-    them), thread_local reached through a pointer the kernal keeps per thread (a call, or a word the switch writes),
-    and a NULL write or overflow no longer caught per thread.
-Q2  thread_local (T6): (a) in the compiler, in sections the linker puts in bank 0, so StandardLib's
-    OBJECTS_PER_THREAD, errno and the exceptions are thread_local as on the hosts; or (b) one fixed per thread block
-    in bank 0 that Libc65 and StandardLib reach through hand-written accessors, and thread_local refused while the
-    program has threads.
-Q3  Atomic against threads (T5): (a) the timer's NMI doesn't switch away from code with I set, so Libc65's <atomic>
-    and php, sei ... plp sections are whole against threads, and a program holding I set too long only holds its
-    turn; or (b) the NMI switches as now, <atomic> and every lock go through kernal calls (a COP each, about 100
-    cycles or more).
+Q1  A thread's memory (T1): (a) one address space: the program's threads share its remap page and bank 0, each
+    thread's stack a part of bank 0 below main's, with its own canary, and thread_local reached through a word the
+    switch writes; pointers to locals work across threads, as StandardLib needs (R1); the cost is that bank 0's
+    60KB of stack is split between the threads, and a thread_local read is a few cycles slower than a global; or (b)
+    each thread a remap page of its own but for bank 0, its own 60KB stack and thread_local at fixed addresses, but a
+    pointer to a local is wrong in another thread, and StandardLib's stack Ptrs break across threads (R1).
+Q2  thread_local (T6): (a) in the compiler, so StandardLib's OBJECTS_PER_THREAD, errno and the exceptions are
+    thread_local as on the hosts; or (b) no compiler change: Libc65 and StandardLib reach a per thread block through
+    hand-written accessors, and thread_local refused while the program has threads.
+Q3  Atomic against threads (T5): (a) the timer's NMI doesn't switch away from code with I set for up to a turn more,
+    so Libc65's <atomic> is whole against threads with no change, and uncontended locks cost a few instructions; or
+    (b) the NMI switches as now, and <atomic> and every lock go through a kernal call (about 3,100 cycles each).
 Q4  StandardLib's locking on the W65C816, after A1's numbers: (a) compiled in for every W65C816 program, off unless
     another thread registers (a flag test on each way in); or (b) only in programs built with a define that asks for
     threads, the others as today.
