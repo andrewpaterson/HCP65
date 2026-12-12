@@ -108,8 +108,10 @@ kernal test 10,934 pixels, none different).
   R18 Tests: Make with no editor fails; the bin drops a triangle facing away, one off the screen and one too near and
       bins one across three bands; an unknown command, a frame with no runs and band 4 fail; 1,345 vertices and 67
       bones.
-Left:
-  R18b Tests of a rigid mesh, of vertices with no weights, and of a material with no image.
+  R18b Tests of a rigid mesh, of vertices with no weights, and of a material with no image.  Built 2026-12-12:
+      TestRaster65Rigid (a box with one bone and no material, so its texture one colour; drawn; with no connection
+      its bones can't be baked) and TestRaster65Unweighted (a skinned box whose corners at x = 0 have no weights:
+      eight items, two bones, drawn).  TestRaster65 271 asserts, none failed.
 Found on Windows, 2026-12-12:
   R19 TestHCP65Lib didn't link with MSVC: Raster65Band.cpp's Raster65BandByAssembly calls the pixel program's
       assembly, and g++'s sections dropped it on Linux.  It is the pixel program's, in Raster65PixelsMain.cpp, as

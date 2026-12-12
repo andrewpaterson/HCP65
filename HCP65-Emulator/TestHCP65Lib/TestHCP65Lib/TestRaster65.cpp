@@ -342,6 +342,167 @@ void TestRaster65Mesh(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A box two across, its corners at -1 and 1, twelve faces; with bSkinned
+// the corners with x of 1 weighted to the skin's one matrix and the
+// others with no weights, the matrix's bone the instance's connection.
+// The instance mesh, with one connection where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static Ptr<CInstanceMesh> TestRaster65Box(bool bSkinned)
+{
+	static const int	aiFaces[12][3] = { { 0, 2, 1 }, { 1, 2, 3 }, { 4, 5, 6 }, { 5, 7, 6 }, { 0, 1, 4 }, { 1, 5, 4 },
+										   { 2, 6, 3 }, { 3, 6, 7 }, { 0, 4, 2 }, { 2, 4, 6 }, { 1, 3, 5 }, { 3, 7, 5 } };
+	Ptr<CMesh>			pMesh;
+	Ptr<CMeshEditor>	pEditor;
+	Ptr<CInstanceMesh>	pInstanceMesh;
+	Ptr<CBone>			pBone;
+	SFloat4x4			sIdentity;
+	CMeshSkinVert*		pcVert;
+	SSkinWeight*		psWeight;
+	int					i;
+
+	pMesh = OMalloc<CMesh>();
+	pMesh->mcSkin.mbInUse = bSkinned;
+	for (i = 0; i < 8; i++)
+	{
+		pMesh->AddCorner((i & 1) ? 1.0f : -1.0f, (i & 2) ? 1.0f : -1.0f, (i & 4) ? 1.0f : -1.0f);
+		if (bSkinned && (i & 1))
+		{
+			pcVert = pMesh->mcSkin.mcSkinVerts.Get(pMesh->NumCorners() - 1);
+			psWeight = pcVert->mcWeights.Add();
+			psWeight->fWeight = 1.0f;
+			psWeight->iMatrix = 0;
+		}
+	}
+	for (i = 0; i < 12; i++)
+	{
+		pMesh->AddFace(aiFaces[i][0], aiFaces[i][1], aiFaces[i][2]);
+	}
+	if (bSkinned)
+	{
+		sIdentity.Identity();
+		pBone = OMalloc<CBone>("Bone", Ptr<CBone>(), &sIdentity, 0);
+		pMesh->mcSkin.mapBones.Add(pBone);
+		pMesh->mcSkin.mcInverseSkinMatricies.Add(&sIdentity);
+	}
+	pEditor = OMalloc<CMeshEditor>(pMesh);
+	pInstanceMesh = OMallocHeldByRoot<CInstanceMesh>(pEditor);
+	pInstanceMesh->mapConnections.Add(OMalloc<CConnection>());
+	return pInstanceMesh;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The non-black pixels of the frame TestRaster65DrawFrame drew.
+//
+//////////////////////////////////////////////////////////////////////////
+static size TestRaster65CountDrawn(void)
+{
+	size	i;
+	size	uiDrawn;
+
+	uiDrawn = 0;
+	for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
+	{
+		if (gauiTestRaster65Frame[i] != 0)
+		{
+			uiDrawn++;
+		}
+	}
+	return uiDrawn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A rigid mesh (one not skinned): one bone, its instance mesh's first
+// connection, and every vertex its item.  It has no material, so no
+// image: its texture is one colour.  It is drawn; with no connection its
+// bones can't be baked.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65Rigid(void)
+{
+	Ptr<CScene>			pNone;
+	Ptr<CInstanceMesh>	pBox;
+	CRaster65Mesh		cMesh;
+	SRaster65BakedBone	asBones[RASTER65_MAX_BONES];
+	size				i;
+	size				uiDiffering;
+
+	TestRaster65Begin();
+	pBox = TestRaster65Box(false);
+	AssertFalse(pBox->IsSkinned());
+	cMesh.Init();
+	AssertTrue(cMesh.Make(&pBox, TEST_RASTER65_FIELD_OF_VIEW));
+	AssertString("", cMesh.mszError.Text());
+	AssertSize(8, cMesh.NumVertices());
+	AssertSize(12, cMesh.NumTriangles());
+	AssertSize(1, cMesh.muiNumMatrices);
+	AssertSize(1, cMesh.NumBones());
+	AssertSize(8, cMesh.NumItems());
+
+	AssertSize(RASTER65_TEXELS, cMesh.mauiTextureRed.NumElements());
+	uiDiffering = 0;
+	for (i = 1; i < RASTER65_TEXELS; i++)
+	{
+		if ((cMesh.mauiTextureRed.GetValue(i) != cMesh.mauiTextureRed.GetValue(0)) || (cMesh.mauiTextureGreen.GetValue(i) != cMesh.mauiTextureGreen.GetValue(0)) ||
+			(cMesh.mauiTextureBlue.GetValue(i) != cMesh.mauiTextureBlue.GetValue(0)))
+		{
+			uiDiffering++;
+		}
+	}
+	AssertSize(0, uiDiffering);
+
+	AssertTrue(TestRaster65MakeFrame(&pBox, &cMesh, TEST_RASTER65_ANGLE));
+	AssertTrue(TestRaster65CountDrawn() > 1000);
+
+	pBox->mapConnections.RemoveAll();
+	AssertFalse(Raster65BakeBones(&pBox, &cMesh, asBones));
+	cMesh.Kill();
+	ORoot()->Remove(pBox);
+	pBox = NULL;
+	TestRaster65End(pNone);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A skinned mesh whose corners with x of -1 have no weights: they are
+// given a bone of their own, after the skin's one matrix, that leaves
+// them where they were bound.  Two bones, every vertex one item, and it
+// is drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65Unweighted(void)
+{
+	Ptr<CScene>			pNone;
+	Ptr<CInstanceMesh>	pBox;
+	CRaster65Mesh		cMesh;
+
+	TestRaster65Begin();
+	pBox = TestRaster65Box(true);
+	AssertTrue(pBox->IsSkinned());
+	cMesh.Init();
+	AssertTrue(cMesh.Make(&pBox, TEST_RASTER65_FIELD_OF_VIEW));
+	AssertString("", cMesh.mszError.Text());
+	AssertSize(8, cMesh.NumVertices());
+	AssertSize(1, cMesh.muiNumMatrices);
+	AssertSize(2, cMesh.NumBones());
+	AssertSize(8, cMesh.NumItems());
+
+	AssertTrue(TestRaster65MakeFrame(&pBox, &cMesh, TEST_RASTER65_ANGLE));
+	AssertTrue(TestRaster65CountDrawn() > 1000);
+	cMesh.Kill();
+	ORoot()->Remove(pBox);
+	pBox = NULL;
+	TestRaster65End(pNone);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A screen vertex at x and y (pixels on the screen, in subpixels) and
 // depth z.
 //
@@ -799,6 +960,8 @@ void TestRaster65(void)
 	BeginTests();
 
 	TestRaster65Mesh();
+	TestRaster65Rigid();
+	TestRaster65Unweighted();
 	TestRaster65Bin();
 	TestRaster65Frame();
 	TestRaster65Coprocessor();
