@@ -30,6 +30,20 @@ struct SKernalModule
 };
 
 
+//Where a module read is placed: a driver's (its module, for the board in uiSlot) or the seldom code (neither).  szPath
+//is the file's, for the debug port.
+struct SKernalModulePlace
+{
+	SKernalModule*	psModule;
+	uint16			uiSlot;
+	const char*		szPath;
+};
+
+
+//Places a module read (KernalReadModule): KernalPlaceDriver or KernalPlaceSeldom.
+typedef uint16	(*KernalModulePlacer)(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModulePlace* psPlace);
+
+
 extern "C" uint8	_end;		//The linker's __end: the end of the kernal's bss.
 
 static uint32		guiKernalDriverMemory;		//The next free MPU RAM for a driver, 0 until the first.
@@ -130,11 +144,44 @@ static int32 KernalModuleSymbol(CAsm65Object* pcObject, const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The module's one section, KERNAL_MODULE_SECTION; NULL if it isn't a
+// module.
+//
+//////////////////////////////////////////////////////////////////////////
+static SAsm65Section* KernalModuleSection(CAsm65Object* pcObject)
+{
+	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
+	{
+		return NULL;
+	}
+	return pcObject->GetSection(0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The module's section's bytes read from pcFile to puiBase, and its bss
+// after them zeroed.  False if they can't be read.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalReadModuleBytes(CAbstractFile* pcFile, SAsm65Section* psSection, uint8* puiBase)
+{
+	if (!pcFile->Seek(psSection->iBytesPosition, EFSO_SET) || (pcFile->Read(puiBase, 1, psSection->uiNumBytes) != (lsize)psSection->uiNumBytes))
+	{
+		return false;
+	}
+	memset32(&puiBase[psSection->uiNumBytes], 0, psSection->uiSize - psSection->uiNumBytes);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Writes the module's relocated fields now that it is at puiBase: its own
 // places and the kernal's exports it imports.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalRelocateDriver(CAsm65Object* pcObject, uint8* puiBase)
+static uint16 KernalRelocateModule(CAsm65Object* pcObject, uint8* puiBase)
 {
 	SAsm65Relocation*	psRelocation;
 	void*				pvExport;
@@ -184,13 +231,13 @@ static uint16 KernalRelocateDriver(CAsm65Object* pcObject, uint8* puiBase)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The module read from pcFile (its section's bytes still in the file) is
-// put in MPU RAM, relocated (the emulator is told where, for the board
-// in uiSlot) and its globals constructed.  psModule gets its create
-// function.
+// The driver's module read from pcFile (its section's bytes still in the
+// file) is put in MPU RAM, relocated (the emulator is told where, for the
+// board in psPlace's slot) and its globals constructed.  psPlace's module
+// gets its create function.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
+static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModulePlace* psPlace)
 {
 	SAsm65Section*				psSection;
 	uint8*						puiBase;
@@ -200,7 +247,8 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 	int32						iInit;
 	uint16						uiResult;
 
-	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
+	psSection = KernalModuleSection(pcObject);
+	if (!psSection)
 	{
 		return KERNAL_LOAD_BAD_FILE;
 	}
@@ -212,24 +260,21 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 		return KERNAL_LOAD_BAD_FILE;
 	}
 
-	psSection = pcObject->GetSection(0);
 	puiBase = KernalDriverMemory(psSection->uiSize);
 	if (!puiBase)
 	{
 		return KERNAL_LOAD_NO_MEMORY;
 	}
-	if (!pcFile->Seek(psSection->iBytesPosition, EFSO_SET) || (pcFile->Read(puiBase, 1, psSection->uiNumBytes) != (lsize)psSection->uiNumBytes))
+	if (!KernalReadModuleBytes(pcFile, psSection, puiBase))
 	{
 		return KERNAL_LOAD_BAD_FILE;
 	}
-	memset32(&puiBase[psSection->uiNumBytes], 0, psSection->uiSize - psSection->uiNumBytes);
-
-	uiResult = KernalRelocateDriver(pcObject, puiBase);
+	uiResult = KernalRelocateModule(pcObject, puiBase);
 	if (uiResult != KERNAL_LOAD_SUCCESS)
 	{
 		return uiResult;
 	}
-	KernalDebugDriver(uiSlot, szPath, (uint32)puiBase, psSection->uiSize);
+	KernalDebugDriver(psPlace->uiSlot, psPlace->szPath, (uint32)puiBase, psSection->uiSize);
 
 	//Its globals' constructors, in link order, as the start up runs the kernal's.
 	for (iInit = iInitStart; iInit < iInitEnd; iInit += 4)
@@ -237,7 +282,7 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 		((KernalInitRoutine)(*(uint32*)&puiBase[iInit]))();
 	}
 
-	psModule->fCreate = (KernalCreateDriverFunction)&puiBase[iEntry];
+	psPlace->psModule->fCreate = (KernalCreateDriverFunction)&puiBase[iEntry];
 	return KERNAL_LOAD_SUCCESS;
 }
 
@@ -247,37 +292,35 @@ static uint16 KernalPlaceDriver(CAsm65Object* pcObject, CAbstractFile* pcFile, S
 // The seldom code's module read from pcFile (its section's bytes still in
 // the file) is put at the start of the highest free run of main memory
 // banks that holds it, relocated, and its trampolines given its place.  The
-// debug port is told where it went (szPath's).
+// debug port is told where it went (psPlace's path's).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalPlaceSeldom(CAsm65Object* pcObject, CAbstractFile* pcFile, const char* szPath)
+static uint16 KernalPlaceSeldom(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModulePlace* psPlace)
 {
 	SAsm65Section*	psSection;
 	uint8*			puiBase;
 	uint8			uiBank;
 	uint16			uiResult;
 
-	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
+	psSection = KernalModuleSection(pcObject);
+	if (!psSection)
 	{
 		return KERNAL_LOAD_BAD_FILE;
 	}
-	psSection = pcObject->GetSection(0);
 	if ((psSection->uiSize == 0) || !KernalTakeBanks(KERNAL_BANK_SELDOM, (uint16)((psSection->uiSize + KERNAL_BANK_SIZE - 1) / KERNAL_BANK_SIZE), &uiBank))
 	{
 		return KERNAL_LOAD_NO_MEMORY;
 	}
 	puiBase = (uint8*)((uint32)uiBank << 16);
-	if (!pcFile->Seek(psSection->iBytesPosition, EFSO_SET) || (pcFile->Read(puiBase, 1, psSection->uiNumBytes) != (lsize)psSection->uiNumBytes))
+	if (!KernalReadModuleBytes(pcFile, psSection, puiBase))
 	{
 		return KERNAL_LOAD_BAD_FILE;
 	}
-	memset32(&puiBase[psSection->uiNumBytes], 0, psSection->uiSize - psSection->uiNumBytes);
-
-	uiResult = KernalRelocateDriver(pcObject, puiBase);
+	uiResult = KernalRelocateModule(pcObject, puiBase);
 	if (uiResult == KERNAL_LOAD_SUCCESS)
 	{
 		KernalFixSeldom((uint32)puiBase);
-		KernalDebugSeldom(szPath, (uint32)puiBase, psSection->uiSize);
+		KernalDebugSeldom(psPlace->szPath, (uint32)puiBase, psSection->uiSize);
 	}
 	return uiResult;
 }
@@ -354,13 +397,13 @@ bool CKernalBytesFile::Seek(filePos iOffset, EFileSeekOrigin iSeekOrigin)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The driver module in pcFile put in MPU RAM for the board in uiSlot
-// (KernalPlaceDriver), or with no psModule the seldom code put in main
-// memory (KernalPlaceSeldom): its symbols and relocations go in the heap,
-// its bytes are read straight to their place once it has one.
+// The module in pcFile placed by fPlace (a driver in MPU RAM,
+// KernalPlaceDriver, or the seldom code in main memory,
+// KernalPlaceSeldom): its symbols and relocations go in the heap, its
+// bytes are read straight to their place once it has one.
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalModule* psModule, uint16 uiSlot, const char* szPath)
+KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, KernalModulePlacer fPlace, SKernalModulePlace* psPlace)
 {
 	CAsm65Object	cObject;
 	CChunkFile		cChunkFile;
@@ -372,24 +415,36 @@ KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalMo
 	cChunkFile.Init(pcFile);
 	bLoaded = cChunkFile.ReadOpen();
 	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
-	if (!bLoaded)
-	{
-		uiResult = KERNAL_LOAD_BAD_FILE;
-	}
-	else if (psModule)
-	{
-		uiResult = KernalPlaceDriver(&cObject, pcFile, psModule, uiSlot, szPath);
-	}
-	else
-	{
-		uiResult = KernalPlaceSeldom(&cObject, pcFile, szPath);
-	}
+	uiResult = bLoaded ? fPlace(&cObject, pcFile, psPlace) : KERNAL_LOAD_BAD_FILE;
 	if (bLoaded)
 	{
 		cChunkFile.ReadClose();
 	}
 	cChunkFile.Kill();
 	cObject.Kill();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The module at psPlace's path on the card, read and placed by fPlace:
+// KERNAL_LOAD_NOT_FOUND if there isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalReadModuleFile(KernalModulePlacer fPlace, SKernalModulePlace* psPlace)
+{
+	CFatFile			cFile;
+	CFatAbstractFile	cFatAbstractFile;
+	uint16				uiResult;
+
+	if (KernalOpenOn(&cFile, &gcKernalVolume, psPlace->szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	{
+		return KERNAL_LOAD_NOT_FOUND;
+	}
+	cFatAbstractFile.Init(&cFile);
+	uiResult = KernalReadModule(&cFatAbstractFile, fPlace, psPlace);
+	cFile.Close();
 	return uiResult;
 }
 
@@ -404,9 +459,8 @@ KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, SKernalMo
 static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* puiBytes, uint32 uiSize, SKernalModule** ppsModule)
 {
 	char				szPath[KERNAL_DRIVER_PATH_LENGTH];
-	CFatFile			cFile;
-	CFatAbstractFile	cFatAbstractFile;
 	CKernalBytesFile	cBytesFile;
+	SKernalModulePlace	sPlace;
 	SKernalModule*		psModule;
 	uint16				uiResult;
 	uint16				i;
@@ -428,20 +482,17 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
 	strcat(szPath, szFile);
 	psModule = &gasKernalModules[guiKernalNumModules];
+	sPlace.psModule = psModule;
+	sPlace.uiSlot = uiSlot;
+	sPlace.szPath = szPath;
 	if (puiBytes)
 	{
 		cBytesFile.Init(puiBytes, uiSize);
-		uiResult = KernalReadModule(&cBytesFile, psModule, uiSlot, szPath);
+		uiResult = KernalReadModule(&cBytesFile, KernalPlaceDriver, &sPlace);
 	}
 	else
 	{
-		if (KernalOpenOn(&cFile, &gcKernalVolume, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
-		{
-			return KERNAL_LOAD_NOT_FOUND;
-		}
-		cFatAbstractFile.Init(&cFile);
-		uiResult = KernalReadModule(&cFatAbstractFile, psModule, uiSlot, szPath);
-		cFile.Close();
+		uiResult = KernalReadModuleFile(KernalPlaceDriver, &sPlace);
 	}
 	if (uiResult == KERNAL_LOAD_SUCCESS)
 	{
@@ -494,18 +545,12 @@ uint16 KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize)
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalLoadSeldom(void)
 {
-	CFatFile			cFile;
-	CFatAbstractFile	cFatAbstractFile;
-	uint16				uiResult;
+	SKernalModulePlace	sPlace;
 
-	if (KernalOpenOn(&cFile, &gcKernalVolume, KERNAL_SELDOM_FILE, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
-	{
-		return KERNAL_LOAD_NOT_FOUND;
-	}
-	cFatAbstractFile.Init(&cFile);
-	uiResult = KernalReadModule(&cFatAbstractFile, NULL, 0, KERNAL_SELDOM_FILE);
-	cFile.Close();
-	return uiResult;
+	sPlace.psModule = NULL;
+	sPlace.uiSlot = 0;
+	sPlace.szPath = KERNAL_SELDOM_FILE;
+	return KernalReadModuleFile(KernalPlaceSeldom, &sPlace);
 }
 
 
