@@ -1,6 +1,6 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10's profile built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 (a) built and G6 (b) to (e) planned, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: D-10's (a) and (b), G1's menu bar and status line, G4's start-up messages, D-5 (the user's go, 2026-12-12)
-Waiting on the user: Q10 (b) and (d), and what Q10 (f)'s profile of the start-up leads to
+Waiting on the user: Q10 (b) and (d); a go for G6 (b) to (e), the start-up's steps
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -555,6 +555,41 @@ TestHCP65KernalDRGView.cpp, Machines/DRGView.xml; the design page raster.md's "O
       IDE's when a run starts, which I haven't run.
   Left: G1's menu bar and status line, G2 (Q10 (d)), G4; D-5 can be measured now.
 
+G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,689M cycles of the program's own.  A Ptr
+    made and freed is about 13-15K cycles (the object system's stack pointers, which stay as they are): 6,901 in
+    the bone lookups, 6,139 in the material lookups.  Each step is measured with TEST_HCP65_DRGVIEW_PROFILE before
+    and after, and the frame checked (10,934 pixels, none different).
+  (a) Built 2026-12-12: CCookedMesh::Cook(pMesh, bTangents) can leave the tangents out, and Raster65Lib's mesh does
+      (no bumps are drawn): its tables 1,108M cycles to 570M, the frame the same (RenderLib, TestCookedMesh).
+  (b) The animation baked on the host.  Measured: the walk has 67 tracks of 80 keys (5,360, 1.32 s at 60 keys a
+      second), and the eight poses blend 469 pairs of keys, 938 keys, none used twice.  Each blend decomposes both
+      keys (Float4x4Decompose, about 308K cycles each, 289M).  So decomposing the keys once, at load or the first
+      time each is used, is no good: 5,360 decompositions would be about 1,650M, and a cache saves nothing.
+      Instead DRGView bakes each pose at the time of its nearest key (CConnectionAnimation::GetMatrix gives the key
+      itself, no decomposing, when the time is a key's): at most 1/120 s from now, which can't be seen.  The pose
+      times come from the first track's keys; a track whose keys are at other times blends as now.  DRGView only,
+      no SupportLib change.  Saves the 289M and the blends around them, about 300M of Apply's 479M (estimate).
+      Not recommended: DRGShrink baking the poses into the DRG on the PC (a new chunk, the DRG tied to Raster65's
+      bones), or the keys stored decomposed in the file (the DRG's format changes, every DRG written again).
+  (c) The bone lookup: CInstance::GetBoneConnection searches the instance's connections, making a Ptr of each it
+      looks at (CArray<M>::Get): 67 lookups binding the bones (89.6M) and 67 more in CAnimationPlayer::Init (61M),
+      6,901 Ptrs.  It walks them with CArray<M>::GetPlain instead, comparing plain pointers, and makes one Ptr, of
+      the one found: about 140M of the 151M.  A further step, looking first at the connection MakeBones put for the
+      bone (its skeleton's muiIndex after the first bone's), would save the rest, but needs the instance to keep
+      where its bones start; not proposed.  SupportLib (Instance.cpp), tested by TestSkeleton as it is.
+  (d) SupportLib reads a row at a time.  MakeTexture gets each of the 65,536 texels through CImageAccessor::Get
+      (67M), then converts each colour byte with a multiply and a divide (15M) and sets three CArrayLarge planes a
+      value at a time (12.5M): 106M.  Part H's CImageCopier already copies a row at a time when the layouts are
+      whole bytes (its byte map): MakeTexture copies each row into a 256 by 1 image of red, green and blue bytes,
+      turns each byte to 5 bits by a 256 entry table, and writes the planes through their data: about 10M
+      (estimate).  A layout that isn't whole bytes is still right, a pixel at a time, as the copier does.  No new
+      SupportLib API; the other way, a CImageAccessor::GetRow, would need CChannelsAccessor (StandardLib) to
+      read a run too.
+  (e) The cooked mesh's material lookups: CookedMesh.cpp takes a CMaterial* from CArray<CMaterial>::Get (a Ptr made
+      and freed) per face and per corner, 6,139 calls, 90M.  GetPlain instead where only the pointer is kept (four
+      places; the one adding to mapMaterials keeps its Ptr): about 88M.  RenderLib; TestCookedMesh as it is.
+      Not done: CScene::UpdateConnections' SFloat4x4::Determinant (46M) for each connection's parity.
+
 
 Part H: CImageCopier copies rows
 -------------------------------
@@ -842,3 +877,8 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
             46M), Raster65BakeBones 168M (CInstanceMesh::GetPalette 72M).
           The window, 193M: CComponentInput::AddDevices 126M, its chord commands 121M (CInputChord::MatchesSameAs
             79M).
+        The user's answers, 2026-12-12: the tangents left out, built (G6 (a)); plan the animation baked on the host
+        (G6 (b)), the bone lookup (G6 (c)) and SupportLib reading a row at a time (G6 (d)); the material lookup a
+        vertex is fine in principle, the real cost being a Ptr made and freed, about 15K cycles on the W65C816
+        (G6 (e)).  The chords' allocations were cut 2026-12-11 (636M to 136M); the 121M left is 16,110
+        comparisons.
