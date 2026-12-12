@@ -290,11 +290,13 @@ python3 -m unittest test_cppgen    # from this folder
 ```
 
 `cppgen.py` writes a C++14 program from a seed (DifferentialTestingPlan.txt step 11): classes with constructors and
-destructors, single, multiple and virtual inheritance, virtual calls, overloads, user conversions, references,
-default arguments, enums and operators (11a); class and function templates, partial ordering, perfect forwarding,
-variadic templates, member pointers, lambdas, range-based for, `new` and `delete`, and `constexpr` checked by
-`static_assert` (11b); and exceptions thrown through frames that destroy their objects, caught by reference, by a base
-and by value, and rethrown (11c).  Each seed chooses its features at random (swarm testing); `-features` names them.
+destructors, single, multiple and virtual inheritance, virtual calls, overloads, user conversions (converting
+constructors, `operator uint32_t`, and conversion functions returning a member's class as `M&`, `M&&` or `M`, in
+calls and declarations), references, default arguments, enums and operators (11a); class and function templates,
+partial ordering, perfect forwarding, variadic templates, member pointers, lambdas, range-based for, `new` and
+`delete`, and `constexpr` checked by `static_assert` (11b); and exceptions thrown through frames that destroy their
+objects, caught by reference, by a base and by value, and rethrown (11c).  Each seed chooses its features at random
+(swarm testing); `-features` names them.
 Its checksum is the same on any target because it is written so:
 
 - every operation is on `uint32_t` or `uint64_t`, its operands cast first, so int's width never shows;

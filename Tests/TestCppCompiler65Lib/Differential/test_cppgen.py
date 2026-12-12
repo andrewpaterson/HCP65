@@ -66,6 +66,37 @@ class TestResolve(unittest.TestCase):
 		#An exact arithmetic parameter beats the conversion.
 		self.assertEqual(Resolve(CArg('arith', 'x', szType='uint32_t'), aParams + [CParam('arith', szType='uint32_t')]), 2)
 
+	def test_class_conversion(self):
+		#An object of K4 converting to K2 (derived from K1, from K0) by its one conversion function: what operator K2&
+		#returns binds to K1& (better than const K1&) but not K1&&; what operator K2&& or operator K2 returns binds to
+		#K1&& (better than const K1&) but not K1&; a const K4 calls only operator K2() const; the nearer class wins.
+		k0, k1, k2, k3 = Chain()
+		k4 = CClass(4)
+		aRef = [CParam('class', cClass=k1, szHow='ref'), CParam('class', cClass=k1, szHow='cref')]
+		aRvalue = [CParam('class', cClass=k1, szHow='rref'), CParam('class', cClass=k1, szHow='cref')]
+		k4.tConv = (k2, 'lref', 'm4')
+		self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), aRef), 0)
+		self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), aRvalue), 1)
+		self.assertIsNone(Resolve(CArg('class', 'o', cClass=k4, szCat='clval'), aRef))
+		self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), [CParam('class', cClass=k0, szHow='cref'), CParam('class', cClass=k1, szHow='ref')]), 1)
+		for szConv in ('rref', 'val'):
+			k4.tConv = (k2, szConv, 'm4')
+			self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), aRef), 1)
+			self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), aRvalue), 0)
+		self.assertEqual(Resolve(CArg('class', 'o', cClass=k4, szCat='clval'), aRvalue), 0)
+		self.assertIsNone(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), [CParam('class', cClass=k1, szHow='val'), CParam('class', cClass=k0, szHow='val')]))
+
+	def test_class_conversion_unsure(self):
+		#Two conversion functions (one from each base), or one to a class beside operator uint32_t: no call is written.
+		k0, k1, k2, k3 = Chain()
+		k4, k5, k6 = CClass(4), CClass(5), CClass(6)
+		k4.tConv = (k2, 'lref', 'm4')
+		k5.tConv = (k1, 'val', 'm5')
+		k6.aBases = [(k4, False), (k5, False)]
+		self.assertIsNone(Resolve(CArg('class', 'o', cClass=k6, szCat='lval'), [CParam('class', cClass=k1, szHow='cref')]))
+		k4.setOps.add('u32')
+		self.assertIsNone(Resolve(CArg('class', 'o', cClass=k4, szCat='lval'), [CParam('class', cClass=k1, szHow='cref'), CParam('arith', szType='uint32_t')]))
+
 	def test_enum(self):
 		e = CEnum(0, 'int16_t', False, [1, 2])
 		aParams = [CParam('enum', cEnum=e), CParam('arith', szType='int16_t')]
@@ -144,7 +175,7 @@ class TestNative(unittest.TestCase):
 		#ASan, without copy elision, and from clang++.
 		szWork = tempfile.mkdtemp()
 		try:
-			for iSeed in (1, 2, 3):
+			for iSeed in (1, 2, 3, 8):
 				szFile = os.path.join(szWork, 'p%d.cpp' % iSeed)
 				with open(szFile, 'w') as f:
 					f.write(cppgen.CGen(iSeed, set(n for n, x in cppgen.FEATURES)).Program())

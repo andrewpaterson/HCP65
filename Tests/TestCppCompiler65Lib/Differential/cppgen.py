@@ -73,6 +73,8 @@ class CClass:
 		self.bMemberOverloads = False
 		self.bStatic = False		#A static data member s<i> and a static function sf<i>.
 		self.setOps = set()			#Operators: '+', '==', '+=', '[]', '()', 'bool', 'u32', '-', '++'.
+		self.tConv = None			#A conversion function to its member's class: (CClass, 'lref' operator M&, 'rref' operator
+									#M&&, or 'val' operator M() const, the member's name).
 
 	def Ancestors(self):
 		set_ = set()
@@ -99,6 +101,10 @@ class CClass:
 	def Converts(self):
 		#An implicit conversion from uint32_t: its own constructor, not explicit.
 		return not self.bExplicit
+
+	def Conversions(self):
+		#The conversion functions to a class an object of it has: its own and its ancestors'.
+		return [c.tConv for c in [self] + sorted(self.Ancestors(), key=lambda c: c.i) if c.tConv]
 
 	def Getters(self):
 		#The getters a reference to this class can call: its own and its ancestors'.
@@ -164,7 +170,7 @@ def Viable(cArg, cParam):
 		return None
 	if cParam.szKind == 'class':
 		if not cArg.cClass.IsA(cParam.cClass):
-			return None
+			return Converted(cArg, cParam)
 		bRvalue = cArg.szCat in ('xval', 'prval')
 		if cParam.szHow == 'ref' and cArg.szCat != 'lval':
 			return None
@@ -173,6 +179,46 @@ def Viable(cArg, cParam):
 		return 'exact' if cArg.cClass is cParam.cClass else 'base'
 	if cParam.szKind == 'arith' and any('u32' in c.setOps for c in [cArg.cClass] + list(cArg.cClass.Ancestors())):
 		return 'user'
+	return None
+
+
+def Converted(cArg, cParam):
+	#Whether an object of a class that isn't cParam's, nor derived from it, converts to it by a conversion function to a
+	#class: 'user', None, or 'unsure' when it has more than one (the generator then doesn't call).  What operator M& returns
+	#is an lvalue, binding to M& and const M& but not M&&; what operator M&& or operator M returns is an rvalue, binding
+	#to const M& and M&& but not M&.  A const object calls only operator M() const.  [over.match.ref], [dcl.init.ref] 5
+	aConv = cArg.cClass.Conversions()
+	if len(aConv) > 1:
+		return 'unsure'
+	if not aConv:
+		return None
+	cTarget, szConv, szMember = aConv[0]
+	if not cTarget.IsA(cParam.cClass) or (szConv != 'val' and cArg.szCat == 'clval'):
+		return None
+	if cParam.szHow == 'ref':
+		return 'user' if szConv == 'lref' else None
+	if cParam.szHow == 'rref':
+		return 'user' if szConv != 'lref' else None
+	return 'user'
+
+
+def BetterConverted(x, y):
+	#Two class parameters an object reaches through its one conversion function: by the second conversion, the class
+	#nearer the function's result, or for the same class M& over const M& (an lvalue) and M&& over const M& (an rvalue;
+	#Converted leaves only the pair that are both viable).  [over.ics.rank] 3.3, 3.2.3, 3.2.6, 4.4
+	if x.cClass is y.cClass:
+		aHows = {x.szHow, y.szHow}
+		if aHows == {'ref', 'cref'}:
+			return x.szHow == 'ref'
+		if aHows == {'rref', 'cref'}:
+			return x.szHow == 'rref'
+		return None
+	if 'val' in (x.szHow, y.szHow):
+		return None
+	if y.cClass in x.cClass.Ancestors():
+		return True
+	if x.cClass in y.cClass.Ancestors():
+		return False
 	return None
 
 
@@ -189,6 +235,11 @@ def Better(cArg, x, y):
 		#The same conversion (an arithmetic value through one class's constructor, or a class through its operator
 		#uint32_t to arithmetic parameters): then the second conversion decides.
 		if cArg.szKind == 'class':
+			if cX.szKind == 'class' and cY.szKind == 'class':
+				return BetterConverted(cX, cY)
+			if cX.szKind == 'class' or cY.szKind == 'class':
+				#Two conversion functions, operator uint32_t and one to a class: ambiguous.
+				return None
 			bX = cX.szKind == 'arith' and cX.szType == 'uint32_t'
 			bY = cY.szKind == 'arith' and cY.szType == 'uint32_t'
 			return True if bX and not bY else (False if bY and not bX else None)
@@ -225,6 +276,8 @@ def Resolve(cArg, aParams):
 	aViable = []
 	for i, cParam in enumerate(aParams):
 		szHow = Viable(cArg, cParam)
+		if szHow == 'unsure':
+			return None
 		if szHow:
 			aViable.append((i, cParam, szHow))
 	if not aViable:
@@ -511,8 +564,10 @@ class CGen:
 			if self.aEnums and r.random() < 0.4:
 				aParams.append(CParam('enum', cEnum=r.choice(self.aEnums)))
 			if self.aClasses and r.random() < 0.8:
-				#Classes from one line of descent, each with one way of passing it, or a pair the rules rank.
-				c = r.choice(self.aClasses)
+				#Classes from one line of descent, each with one way of passing it, or a pair the rules rank; half the
+				#time, where a class converts to another, that one's line.
+				aTargets = [x.tConv[0] for x in self.aClasses if x.tConv]
+				c = r.choice(aTargets) if aTargets and r.random() < 0.5 else r.choice(self.aClasses)
 				aLine = [c] + sorted([a for a in c.Ancestors() if not a.VirtualBases() and len(a.aBases) <= 1], key=lambda a: -a.i)
 				aLine = [x for x in aLine if len(x.aBases) <= 1]
 				szStyle = r.choice(['cref', 'cref', 'val', 'pair'] if self.F('references') else ['cref', 'val'])
@@ -577,6 +632,14 @@ class CGen:
 			szText = r.choice(aVars)[0] if aVars and r.random() < 0.5 else cEnum.Value(r.randrange(len(cEnum.aiValues)))
 			return CArg('enum', szText, cEnum=cEnum)
 		c = cParam.cClass
+		if self.F('conversions') and r.random() < 0.5:
+			#An object of another class whose conversion function gives a c (Resolve says whether it binds).
+			aConv = [(v[0], v[2], v[1] == 'cobj') for v in cScope.All() if v[1] in ('obj', 'cobj', 'ref')]
+			aConv += [(szName, cClass, False) for szName, cClass in self.aGlobalObjects]
+			aConv = [o for o in aConv if not o[1].IsA(c) and len(o[1].Conversions()) == 1 and o[1].Conversions()[0][0].IsA(c)]
+			if aConv:
+				szName, cClass, bConst = r.choice(aConv)
+				return CArg('class', szName, cClass=cClass, szCat='clval' if bConst else 'lval')
 		if cParam.szHow in ('cref', 'rref') and c.Converts() and self.F('conversions') and r.random() < 0.3:
 			szType = r.choice(['uint32_t', 'uint16_t', 'int16_t', 'uint8_t'])
 			return CArg('arith', '(%s)%s' % (szType, self.Pure(cScope, 1)), szType=szType)
@@ -649,6 +712,8 @@ class CGen:
 			aMemberable = [x for x in self.aClasses if x.bLogged and x not in c.Ancestors()]
 			if aMemberable and r.random() < 0.3:
 				c.aMembers.append(('m%d' % i, r.choice(aMemberable)))
+				if self.F('conversions') and r.random() < 0.5 and not any(a.tConv for a in c.Ancestors()):
+					c.tConv = (c.aMembers[0][1], r.choice(['lref', 'rref', 'val']), c.aMembers[0][0])
 			c.bLogged = r.random() < 0.7 or not c.aBases
 			c.bExplicit = r.random() < 0.3 or not self.F('conversions')
 			c.bDefault = r.random() < 0.5
@@ -872,6 +937,13 @@ class CGen:
 			self.Emit('{', 1)
 			self.Emit('return (uint32_t)(g%d() ^ %s);' % (i, self.Lit()), 2)
 			self.Emit('}', 1)
+		if c.tConv:
+			cM, szConv, szMember = c.tConv
+			self.Emit({'lref': 'operator %s&()', 'rref': 'operator %s&&()', 'val': 'operator %s() const'}[szConv] % cM.szName, 1)
+			self.Emit('{', 1)
+			self.Emit('Mix(%s);' % self.Id(), 2)
+			self.Emit('return %s;' % ('std::move(%s)' % szMember if szConv == 'rref' else szMember), 2)
+			self.Emit('}', 1)
 		if '-' in c.setOps:
 			self.Emit('uint32_t operator-() const', 1)
 			self.Emit('{', 1)
@@ -1090,7 +1162,9 @@ class CGen:
 
 	def ObjectDecl(self, cScope, iIndent):
 		r = self.r
-		c = r.choice(self.aClasses)
+		#A class with a conversion function to a class more often, for the calls that use it (ArgAt).
+		aConverting = [x for x in self.aClasses if x.tConv]
+		c = r.choice(aConverting) if aConverting and r.random() < 0.3 else r.choice(self.aClasses)
 		szName = self.Name('o')
 		iWhich = r.randrange(10)
 		def E(szLine):
@@ -1133,6 +1207,8 @@ class CGen:
 			E('%s %s = %s;' % (e.szName, szE, e.Value(r.randrange(len(e.aiValues)))))
 			cScope.aVars.append((szE, 'enum', e))
 			return
+		elif iWhich in (7, 8) and self.ConvertedDecl(cScope, szName, E):
+			return
 		elif iWhich == 6 and aSame:
 			#Assigned: copy assignment from a variable, or from a quiet prvalue.
 			aTarget = [v for v in cScope.All() if v[1] == 'obj' and v[2] is c]
@@ -1148,6 +1224,38 @@ class CGen:
 		else:
 			E('%s %s(%s);' % (c.szName, szName, self.Pure(cScope, 1)))
 		cScope.aVars.append((szName, 'obj', c))
+
+	def ConvertedDecl(self, cScope, szName, E):
+		#A variable initialised from an object of another class through its conversion function to M, of M or a base
+		#of it that the object isn't: a copy (copy initialisation, so the class's own constructors don't compete), a
+		#const reference, a reference to what operator M& returns, or an rvalue reference to what operator M&& or
+		#operator M returns.  False if no object converts.
+		r = self.r
+		aObjs = [(v[0], v[2], v[1] == 'cobj') for v in cScope.All() if v[1] in ('obj', 'cobj', 'ref')]
+		aObjs += [(szN, cClass, False) for szN, cClass in self.aGlobalObjects]
+		aObjs = [o for o in aObjs if len(o[1].Conversions()) == 1 and (not o[2] or o[1].Conversions()[0][1] == 'val')]
+		if not aObjs:
+			return False
+		szFrom, cFrom, bConst = r.choice(aObjs)
+		cTarget, szConv, szMember = cFrom.Conversions()[0]
+		aClasses = [x for x in [cTarget] + sorted(cTarget.Ancestors(), key=lambda x: x.i) if not cFrom.IsA(x)]
+		if not aClasses:
+			return False
+		c = r.choice(aClasses)
+		aWays = ['copy', 'cref']
+		if self.F('references'):
+			aWays.append('ref' if szConv == 'lref' else 'rref')
+		szWay = r.choice(aWays)
+		if szWay == 'copy':
+			E('%s %s = %s;' % (c.szName, szName, szFrom))
+			cScope.aVars.append((szName, 'obj', c))
+		elif szWay == 'cref':
+			E('const %s& %s = %s;' % (c.szName, szName, szFrom))
+			cScope.aVars.append((szName, 'cobj', c))
+		else:
+			E('%s%s %s = %s;' % (c.szName, '&' if szWay == 'ref' else '&&', szName, szFrom))
+			cScope.aVars.append((szName, 'ref', c))
+		return True
 
 	def Feature11b(self, cScope, iIndent, iDepth):
 		#A statement of step 11b's and 11c's features; False if none was written.
