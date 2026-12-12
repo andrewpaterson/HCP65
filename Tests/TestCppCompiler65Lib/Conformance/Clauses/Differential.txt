@@ -303,7 +303,7 @@ int main()
 	if (!(bool)r) r0 += 32;
 	return r0;
 }
-### Diff12DerivedTemporaryToConst | 127 | DifferentialFindings.txt 12: a temporary of a derived class binds to const A&, not A&, and to A&& before const A&
+### Diff12DerivedTemporaryToConst | 255 | DifferentialFindings.txt 12: a temporary of a derived class binds to const A&, not A&, and to A&& before const A& or A&
 struct A { int v; };
 struct B : A { };
 struct C : B { };
@@ -311,6 +311,8 @@ static int f(A&) { return 1; }
 static int f(const A&) { return 2; }
 static int g(A&&) { return 1; }
 static int g(const A&) { return 2; }
+static int h(A&&) { return 1; }
+static int h(A&) { return 2; }
 static B Make() { B b; b.v = 5; return b; }
 int main()
 {
@@ -324,6 +326,7 @@ int main()
 	if (f(A()) == 2) r += 16;
 	if (f((b, C())) == 2) r += 32;
 	if (g(B()) == 1 && g(A()) == 1 && g(b) == 2) r += 64;
+	if (h(B()) == 1 && h(C()) == 1 && h(b) == 2) r += 128;
 	return r;
 }
 ### Diff13ConversionOverrides | 15 | DifferentialFindings.txt 13: a conversion function overrides only a virtual one to the same type

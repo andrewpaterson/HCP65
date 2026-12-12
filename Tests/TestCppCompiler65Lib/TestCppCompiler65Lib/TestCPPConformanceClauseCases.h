@@ -22126,9 +22126,9 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return r0;\n"
 		"}\n"
 	},
-	//DifferentialFindings.txt 12: a temporary of a derived class binds to const A&, not A&, and to A&& before const A&
+	//DifferentialFindings.txt 12: a temporary of a derived class binds to const A&, not A&, and to A&& before const A& or A&
 	{
-		"Diff12DerivedTemporaryToConst", 127,
+		"Diff12DerivedTemporaryToConst", 255,
 		"struct A { int v; };\n"
 		"struct B : A { };\n"
 		"struct C : B { };\n"
@@ -22136,6 +22136,8 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"static int f(const A&) { return 2; }\n"
 		"static int g(A&&) { return 1; }\n"
 		"static int g(const A&) { return 2; }\n"
+		"static int h(A&&) { return 1; }\n"
+		"static int h(A&) { return 2; }\n"
 		"static B Make() { B b; b.v = 5; return b; }\n"
 		"int main()\n"
 		"{\n"
@@ -22149,6 +22151,7 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	if (f(A()) == 2) r += 16;\n"
 		"	if (f((b, C())) == 2) r += 32;\n"
 		"	if (g(B()) == 1 && g(A()) == 1 && g(b) == 2) r += 64;\n"
+		"	if (h(B()) == 1 && h(C()) == 1 && h(b) == 2) r += 128;\n"
 		"	return r;\n"
 		"}\n"
 	},
