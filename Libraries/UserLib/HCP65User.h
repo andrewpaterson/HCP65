@@ -226,18 +226,11 @@ extern "C" uint16	KernalProgramID(void);
 //keeps it in \OS\CLOCK.TXT.  Programs on any processor reach MPU0's clock.
 //
 //The kernal moves only the clock's registers: the program call's uiAddress is KERNAL_CLOCK_NUM_REGISTERS bytes, BCD as
-//the BQ4802 holds them, in KERNAL_CLOCK_REGISTER_* order, and Libc65 (time.cpp) does the sums.
+//the BQ4802 holds them, and Libc65 (time.cpp) does the sums.  Their order (KernalGetTime's): the seconds, the minutes,
+//the hours (24 hour), the day, the day of the week (1 to 7, Sunday 1), the month, the year and the century.
 #define KERNAL_ZONE_MIN				-720
 #define KERNAL_ZONE_MAX				840
-#define KERNAL_CLOCK_REGISTER_SECONDS		0
-#define KERNAL_CLOCK_REGISTER_MINUTES		1
-#define KERNAL_CLOCK_REGISTER_HOURS			2		//24 hour.
-#define KERNAL_CLOCK_REGISTER_DAY			3
-#define KERNAL_CLOCK_REGISTER_DAY_OF_WEEK	4		//1 to 7, Sunday 1.
-#define KERNAL_CLOCK_REGISTER_MONTH			5
-#define KERNAL_CLOCK_REGISTER_YEAR			6
-#define KERNAL_CLOCK_REGISTER_CENTURY		7
-#define KERNAL_CLOCK_NUM_REGISTERS			8
+#define KERNAL_CLOCK_NUM_REGISTERS	8
 extern "C" uint16	KernalGetTime(time_t* ptTime);
 extern "C" uint16	KernalSetTime(time_t tTime);
 extern "C" uint16	KernalGetZone(int16* piMinutes);

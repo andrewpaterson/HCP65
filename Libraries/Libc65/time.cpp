@@ -25,7 +25,7 @@ struct tm	gsTime;
 #define TIME_RESULT_NO_CLOCK		19
 #define TIME_RESULT_BAD_TIME		20
 #define TIME_NO_KERNAL				0xFFFF		//TimeKernalCall: not under the kernal.
-#define TIME_NUM_REGISTERS			8			//HCP65User.h's KERNAL_CLOCK_REGISTER_*, in order:
+#define TIME_NUM_REGISTERS			8			//HCP65User.h's KERNAL_CLOCK_NUM_REGISTERS, in its KernalGetTime order:
 #define TIME_REGISTER_SECONDS		0
 #define TIME_REGISTER_MINUTES		1
 #define TIME_REGISTER_HOURS			2
@@ -294,7 +294,7 @@ static const unsigned char	gauiTimeRegisterMin[TIME_NUM_REGISTERS] = { 0, 0, 0, 
 static const unsigned char	gauiTimeRegisterMax[TIME_NUM_REGISTERS] = { 59, 59, 23, 31, 99, 12, 99, 21 };
 
 
-//The clock's registers (TIME_NUM_REGISTERS bytes of BCD, in HCP65User.h's KERNAL_CLOCK_REGISTER_* order) as a time
+//The clock's registers (TIME_NUM_REGISTERS bytes of BCD, in HCP65User.h's KernalGetTime order) as a time
 //into *ptTime: 0, or KERNAL_RESULT_NO_CLOCK with 1980-01-01 00:00:00 when they aren't a date from 2000 to 2199.  The
 //kernal's own time() uses it too (Kernal/KernalClock.cpp), reading the registers itself, so it is written small: a
 //loop over the registers, and each sum once.

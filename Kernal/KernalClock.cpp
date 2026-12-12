@@ -8,7 +8,7 @@
 #define KERNAL_CLOCK_SLOT			2		//MPU0's device 2.
 #define gpuiKernalClock				((volatile uint8*)KERNAL_CLOCK_ADDRESS)
 
-//The registers a time call moves, in HCP65User.h's KERNAL_CLOCK_REGISTER_* order.
+//The registers a time call moves, in HCP65User.h's KernalGetTime order.
 static const uint8	gauiKernalClockRegisters[KERNAL_CLOCK_NUM_REGISTERS] =
 {
 	KERNAL_CLOCK_SECONDS, KERNAL_CLOCK_MINUTES, KERNAL_CLOCK_HOURS, KERNAL_CLOCK_DAY,
@@ -51,7 +51,7 @@ void KernalClockInit(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Reads the clock's registers into auiRegisters (or with bSet writes
-// them), in HCP65User.h's KERNAL_CLOCK_REGISTER_* order, with UTI holding
+// them), in HCP65User.h's KernalGetTime order, with UTI holding
 // them still: the chip counts on from those set as UTI clears.  The clock
 // must be there.
 //

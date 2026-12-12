@@ -332,10 +332,13 @@ Dead code and smells
   T6  BaseLib's FatTime.cpp: GetSystemClockDate and GetSystemClockTime (and FatTime.h's lines) have no callers in
       any repository: deleted.  FatEncodeDateTime tests localtime's result for NULL twice (iYear's line and the if):
       once.  The NULL test stays, as a host's localtime can fail.
+      Built 2026-12-13 (CommonLibraries 2588f810e), with FatTime.cpp's FAT_DECODE_DATE and _TIME, unused and broken
+      (an unbalanced bracket, a parameter misnamed): a failed localtime is year 0, so 1980-01-01.
   T7  CHCP65ClockDevice::Thaw's result was never read: void.  Built.
   T8  HCP65User.h's KERNAL_CLOCK_REGISTER_* are named only in comments (KernalClock.cpp's gauiKernalClockRegisters,
       Libc65's TIME_REGISTER_*): deleted, the comments naming "HCP65User.h's KernalGetTime order" instead, or the
       kernal's table indexed by them.  Libc65 can't include UserLib, so time.cpp keeps its copy.
+      Built 2026-12-13: deleted; HCP65User.h says the order once, in words, and the comments name it.
   T9  Libc65's time.cpp named the clock's registers by number (TIME_REGISTER_*) and the seconds in a day
       (TIME_SECONDS_PER_DAY).  Built.
   T10 Reading a clock that isn't set copied its registers to the program, then said NO_CLOCK: it says so first.
