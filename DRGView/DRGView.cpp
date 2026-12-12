@@ -9,6 +9,7 @@
 //DRG_VIEW_* that went wrong.
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -25,7 +26,15 @@
 #include "WindowLib/WindowTick.h"
 #include "WindowLib/JewelTheme.h"
 #include "WindowLib/ClearCanvasDraw.h"
-#include "WindowLib/FlowContainer.h"
+#include "WindowLib/Canvas.h"
+#include "WindowLib/FillContainer.h"
+#include "WindowLib/GridContainer.h"
+#include "WindowLib/Label.h"
+#include "WindowLib/MenuBar.h"
+#include "WindowLib/MenuContainer.h"
+#include "WindowLib/MenuItem.h"
+#include "WindowLib/StatusBar.h"
+#include "WindowLib/WindowTheme.h"
 #include "WindowLib/ComponentInput.h"
 #include "WindowLib/WindowInputSource.h"
 #include "InputLib/Input.h"
@@ -33,6 +42,8 @@
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
 #include "WinHCP65Lib/WinHCP65Input.h"
 #include "WinHCP65Lib/WinHCP65View.h"
+#include "WinHCP65Lib/WinHCP65Font.h"
+#include "WinHCP65Lib/WinHCP65Theme.h"
 #include "Raster65Lib/Raster65Mesh.h"
 #include "Raster65Lib/Raster65Host.h"
 
@@ -40,13 +51,17 @@
 #define DRG_VIEW_SCENE				"\\GOOBER.DRG"
 #define DRG_VIEW_GEOMETRY			"\\R65GEOM.COP"
 #define DRG_VIEW_PIXELS				"\\R65PIX.COP"
+#define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter14.font65"		//The menus' and the status line's font (WinHCP65Font.h)
+#define DRG_VIEW_THEME				"\\OS\\Themes\\JewelDark.theme"		//and the Jewel dark theme's images (WinHCP65Theme.h).
+#define DRG_VIEW_RATE_WIDTH			172			//The status line's frames a second field, in pixels,
+#define DRG_VIEW_RATE_MILLISECONDS	5000		//and how long it counts frames for: showing a new rate costs about a quarter of a frame.
 #define DRG_VIEW_POSES				8			//My choice for now (DRGViewPlan Q10 (b)): the walk's poses, none blended.
 #define DRG_VIEW_FIELD_OF_VIEW		0.9f		//Across the screen, in radians.
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
 
 #define DRG_VIEW_TEST				0x4447		//The test's argument,
-#define DRG_VIEW_TEST_FRAMES		2			//its frames,
+#define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third),
 #define DRG_VIEW_TEST_POSE			3			//its pose (3 of 8: 0.375 of the walk)
 #define DRG_VIEW_TEST_ANGLE			0.35f		//and its angle.
 
@@ -63,6 +78,8 @@
 #define DRG_VIEW_NO_VIEW			13
 #define DRG_VIEW_NO_INPUT			14
 #define DRG_VIEW_NO_MEMORY			15			//The view or its frame couldn't be allocated.
+#define DRG_VIEW_NO_FONT			16			//DRG_VIEW_FONT couldn't be read,
+#define DRG_VIEW_NO_THEME			17			//nor DRG_VIEW_THEME.
 
 #define DRG_VIEW_STAGE_READ			0x5101		//KernalPutValue's: reading the scene,
 #define DRG_VIEW_STAGE_MAKE			0x5102		//making the mesh's tables,
@@ -93,7 +110,10 @@ struct SDRGView
 //////////////////////////////////////////////////////////////////////////
 //
 // The window's tick: a frame each, turned and walked as the keys and the
-// mouse say.
+// mouse say, and the menus' Pause and Quit.  The keys and a drag turn him
+// only while no menu is open, a drag only from the view between the menu
+// bar and the status line.  The status line's rate is the frames drawn in
+// the last DRG_VIEW_RATE_MILLISECONDS or more.
 //
 //////////////////////////////////////////////////////////////////////////
 class CDRGViewTick : public CWindowTick
@@ -113,8 +133,17 @@ protected:
 	bool					mbPaused;
 	bool					mbSpace;
 	bool					mbTest;
+	bool					mbButton;		//The left button was down last tick.
+	bool					mbQuit;			//Quit was clicked.
 	uint16					muiFrames;
 	uint16					muiError;
+	CMenuBar*				mpcBar;
+	CMenuItem*				mpcPause;
+	CMenuItem*				mpcQuit;
+	CComponent*				mpcMiddle;		//The view's part between the bars, where a drag turns him.
+	CLabel*					mpcRate;
+	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
+	uint16					muiRateFrames;
 
 public:
 	void	Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, bool bTest);
@@ -122,8 +151,14 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 
 	void	SetView(CWinHCP65View* pcView, CComponentInput* pcInput);
+	void	SetBars(CMenuBar* pcBar, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate);
+	void	MenuItemClicked(CMenuItem* pcItem);
 
 	uint16	GetError(void);
+
+protected:
+	bool	InMiddle(SInt32Vec2* psPointer);
+	void	CountFrame(int64 iTotalTimeInMillieconds);
 };
 
 
@@ -156,8 +191,17 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	mbPaused = false;
 	mbSpace = false;
 	mbTest = bTest;
+	mbButton = false;
+	mbQuit = false;
 	muiFrames = 0;
 	muiError = 0;
+	mpcBar = NULL;
+	mpcPause = NULL;
+	mpcQuit = NULL;
+	mpcMiddle = NULL;
+	mpcRate = NULL;
+	miRateStart = -1;
+	muiRateFrames = 0;
 	PostInit();
 }
 
@@ -177,8 +221,17 @@ void CDRGViewTick::Class(void)
 	U_Bool(mbPaused);
 	U_Bool(mbSpace);
 	U_Bool(mbTest);
+	U_Bool(mbButton);
+	U_Bool(mbQuit);
 	U_UInt16(muiFrames);
 	U_UInt16(muiError);
+	U_Pointer(mpcBar);
+	U_Pointer(mpcPause);
+	U_Pointer(mpcQuit);
+	U_Pointer(mpcMiddle);
+	U_Pointer(mpcRate);
+	U_Int64(miRateStart);
+	U_UInt16(muiRateFrames);
 }
 
 
@@ -193,53 +246,134 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 }
 
 
+//The menu bar and its items, the view's part between the bars and the status line's rate field; NULLs before they go.
+void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate)
+{
+	mpcBar = pcBar;
+	mpcPause = pcPause;
+	mpcQuit = pcQuit;
+	mpcMiddle = pcMiddle;
+	mpcRate = pcRate;
+}
+
+
+//The menu bar's item click event: Pause pauses or resumes the walk, Quit ends it at the next tick.
+void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
+{
+	if (pcItem == mpcPause)
+	{
+		mbPaused = !mbPaused;
+	}
+	else if (pcItem == mpcQuit)
+	{
+		mbQuit = true;
+	}
+}
+
+
+bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
+{
+	SInt32Vec2	sPosition;
+	SInt32Vec2	sSize;
+
+	if (mpcMiddle == NULL)
+	{
+		return true;
+	}
+	sPosition = mpcMiddle->GetPosition();
+	sSize = mpcMiddle->GetActualSize();
+	return (psPointer->x >= sPosition.x) && (psPointer->x < sPosition.x + sSize.x) && (psPointer->y >= sPosition.y) && (psPointer->y < sPosition.y + sSize.y);
+}
+
+
+//A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since the count began, the status line shows the rate,
+//to a tenth.
+void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
+{
+	char	szRate[32];
+	uint32	uiTenths;
+	uint32	uiMilliseconds;
+
+	if (miRateStart < 0)
+	{
+		miRateStart = iTotalTimeInMillieconds;
+		muiRateFrames = 0;
+		return;
+	}
+	muiRateFrames++;
+	uiMilliseconds = (uint32)(iTotalTimeInMillieconds - miRateStart);
+	if ((uiMilliseconds < DRG_VIEW_RATE_MILLISECONDS) || (mpcRate == NULL))
+	{
+		return;
+	}
+	uiTenths = ((uint32)muiRateFrames * 10000 + uiMilliseconds / 2) / uiMilliseconds;
+	snprintf(szRate, sizeof(szRate), "%lu.%lu frames a second", (unsigned long)(uiTenths / 10), (unsigned long)(uiTenths % 10));
+	mpcRate->SetText(szRate);
+	miRateStart = iTotalTimeInMillieconds;
+	muiRateFrames = 0;
+}
+
+
 void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds)
 {
 	SRaster65View	sView;
 	SInt32Vec2		sPointer;
 	uint16			uiPose;
 	bool			bSpace;
+	bool			bButton;
+	bool			bMenu;
 
 	if ((mpcView == NULL) || (mpcInput == NULL))
 	{
 		return;
 	}
+	if (mbQuit)
+	{
+		pWindow->Stop();
+		return;
+	}
+	bMenu = (mpcBar != NULL) && mpcBar->GetOpenItem().IsNotNull();
 
-	//The keys and the mouse.
+	//The keys and the mouse: while a menu is open they are the menu's.
 	if (!mbTest)
 	{
-		if (mpcInput->IsSourceDown("Esc"))
-		{
-			pWindow->Stop();
-			return;
-		}
-		if (mpcInput->IsSourceDown("Cursor Left"))
-		{
-			mfAngle -= DRG_VIEW_TURN_KEY;
-		}
-		if (mpcInput->IsSourceDown("Cursor Right"))
-		{
-			mfAngle += DRG_VIEW_TURN_KEY;
-		}
 		bSpace = mpcInput->IsSourceDown("Space");
-		if (bSpace && !mbSpace)
+		if (!bMenu)
 		{
-			mbPaused = !mbPaused;
+			if (mpcInput->IsSourceDown("Esc"))
+			{
+				pWindow->Stop();
+				return;
+			}
+			if (mpcInput->IsSourceDown("Cursor Left"))
+			{
+				mfAngle -= DRG_VIEW_TURN_KEY;
+			}
+			if (mpcInput->IsSourceDown("Cursor Right"))
+			{
+				mfAngle += DRG_VIEW_TURN_KEY;
+			}
+			if (bSpace && !mbSpace)
+			{
+				mbPaused = !mbPaused;
+			}
 		}
 		mbSpace = bSpace;
 		mpcFactory->GetPointer(&sPointer);
-		if (mpcInput->IsSourceDown("Button 1"))
+		bButton = mpcInput->IsSourceDown("Button 1");
+		if (bButton && mbDragging)
 		{
-			if (mbDragging)
-			{
-				mfAngle += (float32)(sPointer.x - miPointerX) * DRG_VIEW_TURN_MOUSE;
-			}
-			mbDragging = true;
+			mfAngle += (float32)(sPointer.x - miPointerX) * DRG_VIEW_TURN_MOUSE;
 		}
-		else
+		else if (bButton && !mbButton)
+		{
+			mbDragging = !bMenu && InMiddle(&sPointer);
+		}
+		else if (!bButton)
 		{
 			mbDragging = false;
 		}
+		mbButton = bButton;
 		miPointerX = sPointer.x;
 		if (!mbPaused && (miLast >= 0))
 		{
@@ -248,10 +382,14 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		miLast = iTotalTimeInMillieconds;
 	}
 
-	//The pose now, seen from the turntable's angle.
+	//The pose now, seen from the turntable's angle.  The test's third frame is drawn with the View menu open over it.
 	if (mbTest)
 	{
 		uiPose = DRG_VIEW_TEST_POSE;
+		if ((muiFrames == 2) && (mpcBar != NULL) && (mpcBar->NumMenus() > 1))
+		{
+			mpcBar->OpenMenu(mpcBar->GetItem(1), false);
+		}
 	}
 	else
 	{
@@ -275,6 +413,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		return;
 	}
 	mpcView->ShowFrame();
+	CountFrame(iTotalTimeInMillieconds);
 	KernalPutValue((uint16)(DRG_VIEW_STAGE_FRAME | (muiFrames & 0xFF)));
 	muiFrames++;
 	if (mbTest && (muiFrames >= DRG_VIEW_TEST_FRAMES))
@@ -368,7 +507,12 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The window: the view the size of the screen, drawn into each tick.
+// The window: the view the size of the screen, drawn into each tick, and
+// over its top and bottom the menu bar (File: Quit; View: Pause) and the
+// status line (the file's name, the frames a second), in the font and the
+// Jewel dark theme read from the card.  The view's part between them is
+// left clear, so the frame shows there; a menu opened is drawn over it.
+// The status line is on a panel of its own, as it draws no background.
 //
 //////////////////////////////////////////////////////////////////////////
 static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
@@ -376,24 +520,80 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CWinHCP65WindowFactory>	pFactory;
 	Ptr<CDRGViewTick>			pTick;
 	Ptr<CWindow>				pWindow;
-	Ptr<CFlowContainer>			pFlow;
+	Ptr<CFont>					pFont;
+	Ptr<CWindowTheme>			pTheme;
+	Ptr<CFillContainer>			pFill;
 	Ptr<CWinHCP65View>			pView;
+	Ptr<CGridContainer>			pGrid;
+	Ptr<CMenuContainer>			pFileMenu;
+	Ptr<CMenuContainer>			pViewMenu;
+	Ptr<CMenuItem>				pQuit;
+	Ptr<CMenuItem>				pPause;
+	Ptr<CMenuBar>				pBar;
+	Ptr<CFillContainer>			pMiddle;
+	Ptr<CFillContainer>			pStatusPanel;
+	Ptr<CCanvas>				pStatusBack;
+	Ptr<CStatusBar>				pStatus;
+	Ptr<CLabel>					pName;
+	Ptr<CLabel>					pRate;
 	Ptr<CInput>					pInput;
 	Ptr<CWindowInputSource>		pSource;
 	CComponentInput				cComponentInput;
 	int							iResult;
 
 	KernalPutValue(DRG_VIEW_STAGE_WINDOW);
+	pFont = WinHCP65ReadFont(DRG_VIEW_FONT);
+	if (pFont.IsNull())
+	{
+		return DRG_VIEW_NO_FONT;
+	}
+	pTheme = WinHCP65ReadJewelDarkTheme(DRG_VIEW_THEME, pFont);
+	if (pTheme.IsNull())
+	{
+		pFont = NULL;
+		return DRG_VIEW_NO_THEME;
+	}
+
 	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	ORoot()->Add(pFactory);
 	pFactory->SetInput(pcInput);
 	pTick = OMalloc<CDRGViewTick>(&pFactory, psView, bTest);
 	pWindow = OMalloc<CWindow>("DRGView", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	ORoot()->Add(pWindow);
-	pFlow = OMalloc<CFlowContainer>(pWindow);
-	pWindow->SetContainer(pFlow);
+	pFill = OMalloc<CFillContainer>(pWindow);
+	pWindow->SetContainer(pFill);
 	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, RASTER65_WIDTH, RASTER65_HEIGHT);
-	pFlow->AddComponent(pView);
+	pFill->AddComponent(pView);
+
+	pFileMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
+	pQuit = pFileMenu->AddItem("Quit");
+	pViewMenu = OMalloc<CMenuContainer>(pWindow, pTheme);
+	pPause = pViewMenu->AddItem("Pause");
+	pBar = OMalloc<CMenuBar>(pWindow, pTheme);
+	pBar->AddMenu("File", pFileMenu);
+	pBar->AddMenu("View", pViewMenu);
+	pBar->SetAlignment(CSH_Stretch, CSV_Stretch);
+
+	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);
+	pName = pStatus->AddField(-1);
+	pName->SetText(&DRG_VIEW_SCENE[1]);
+	pStatus->AddSeparator();
+	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
+	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
+	pStatusBack = OMalloc<CCanvas>(pWindow, OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_Panel)));
+	pStatusBack->SetAlignment(CSH_Stretch, CSV_Stretch);
+	pStatusPanel = OMalloc<CFillContainer>(pWindow);
+	pStatusPanel->AddComponent(pStatusBack);
+	pStatusPanel->AddComponent(pStatus);
+	pStatusPanel->SetAlignment(CSH_Stretch, CSV_Stretch);
+
+	pMiddle = OMalloc<CFillContainer>(pWindow);
+	pGrid = OMalloc<CGridContainer>(pWindow);
+	pGrid->SetAlignment(CSH_Stretch, CSV_Stretch);
+	pGrid->AddComponent(pBar, 0, 0, 1, 1, 1, 0);
+	pGrid->AddComponent(pMiddle, 0, 1, 1, 1, 1, 1);
+	pGrid->AddComponent(pStatusPanel, 0, 2, 1, 1, 1, 0);
+	pFill->AddComponent(pGrid);
 	pWindow->Layout();
 
 	iResult = 0;
@@ -414,6 +614,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		cComponentInput.AddMice();
 		pWindow->SetComponentInput(&cComponentInput);
 		pTick->SetView(&pView, &cComponentInput);
+		pTick->SetBars(&pBar, &pPause, &pQuit, &pMiddle, &pRate);
+		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
 		pWindow->SetContinuous(true);		//Drawn as fast as the coprocessors go, not only on input.
 		if (!pWindow->Show())
 		{
@@ -423,6 +625,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		{
 			iResult = pTick->GetError();
 		}
+		pBar->GetItemClickEvent()->Remove(&pTick);
+		pTick->SetBars(NULL, NULL, NULL, NULL, NULL);
 		pTick->SetView(NULL, NULL);
 		pWindow->SetComponentInput(NULL);
 		cComponentInput.Kill();
@@ -431,13 +635,27 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 
 	pSource = NULL;
 	pInput = NULL;
+	pRate = NULL;
+	pName = NULL;
+	pStatus = NULL;
+	pStatusBack = NULL;
+	pStatusPanel = NULL;
+	pMiddle = NULL;
+	pBar = NULL;
+	pPause = NULL;
+	pQuit = NULL;
+	pViewMenu = NULL;
+	pFileMenu = NULL;
+	pGrid = NULL;
 	pView = NULL;
-	pFlow = NULL;
+	pFill = NULL;
 	ORoot()->Remove(pWindow);
 	pWindow = NULL;
 	pTick = NULL;
 	ORoot()->Remove(pFactory);
 	pFactory = NULL;
+	pTheme = NULL;
+	pFont = NULL;
 	return iResult;
 }
 

@@ -86,7 +86,7 @@
       <Executable>drgview.exe</Executable>
       <Entry>UserStart</Entry>
       <Limit>0x200000</Limit>
-      <Symbols>UserHeapSize=0x380000</Symbols>
+      <Symbols>UserHeapSize=0x200000</Symbols>
     </HCP65Link>
   </ItemDefinitionGroup>
   <ItemGroup>

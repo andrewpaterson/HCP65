@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G1's menu bar and status line, G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -563,6 +563,25 @@ TestHCP65KernalDRGView.cpp, Machines/DRGView.xml; the design page raster.md's "O
       hcp65build -card writes the three programs onto the card; the base, the files and the start-up lines are the
       IDE's when a run starts, which I haven't run.
   Left: G1's menu bar and status line, G2 (Q10 (d)), G4; D-5 can be measured now.
+  G1  The rest built 2026-12-12: the menu bar (File: Quit; View: Pause) and the status line (the file's name and the
+      frames a second, counted over 5 s) over the frame's top and bottom, in TestWindowLib's Inter 14 and the Jewel
+      dark theme read from the card (\OS\Fonts\Inter14.font65, \OS\Themes\JewelDark.theme); the window is a
+      CFillContainer of the view and, over it, a grid of the bar, an empty middle and the status line on a panel of
+      its own (CStatusBar draws no background).  The keys and a drag turn him only while no menu is open, a drag
+      only from the middle.  Open comes with G2.  My choices: the bars over the frame rather than beside it (D-4's
+      ruling, the frame kept 320 by 240 and its check), File and View as the menus.
+      Its test: the frame's check leaves out the bars' rows, the bars' text is checked drawn, and the program opens
+      the View menu before its third frame, which the test checks is drawn over the view; five frames now.  The
+      card's font and theme are the test's files (TestWinHCP65WriteFontFile, TestWinHCP65WriteThemeFile), and
+      DRGView.hcp65card takes them from TestHCP65Lib's Output.  drgview.exe is 2.2MB now, so it didn't load with a
+      3.5MB heap (KERNAL_RESULT_NO_MEMORY): it starts with 2MB (UserHeapSize), as its heap grows by the kernal's
+      banks anyway.
+      Found and fixed in WindowLib: CLabel::SetText laid the whole window out again for any text, 17M cycles a
+      time; now only if the label's size changes (or it shortens), else it is drawn again (TestLabel's
+      TestLabelSetTextLayout).
+      Measured (the test's stages, Release x64, to 2M cycles): the window and the first frame 196M to 508M (the font
+      46M and the theme 32M of it, the rest the bars made and first painted); a frame 18M to 32M (1.3 s at 25MHz), with
+      the menu open 42M to 66M.  Where a frame's extra goes is D-5's to measure.
 
 G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,689M cycles of the program's own.  A Ptr
     made and freed is about 13-15K cycles (the object system's stack pointers, which stay as they are): 6,901 in
@@ -909,3 +928,6 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         vertex is fine in principle, the real cost being a Ptr made and freed, about 15K cycles on the W65C816
         (G6 (e)).  The chords' allocations were cut 2026-12-11 (636M to 136M); the 121M left is 16,110
         comparisons.
+    (g) G1's bars in Inter 14 take 40 and 24 of the screen's 240 rows (the theme's sizes are the PC's).  A smaller
+        font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
+        your call; they stay as they are for now.

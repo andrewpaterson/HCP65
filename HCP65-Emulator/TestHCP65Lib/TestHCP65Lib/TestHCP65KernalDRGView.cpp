@@ -21,6 +21,7 @@
 #include "Raster65Lib/Raster65.h"
 #include "TestHCP65Kernal.h"
 #include "TestRaster65.h"
+#include "TestWinHCP65.h"
 
 
 #define TEST_DRGVIEW_CARD_IMAGE		TestKernalOutput("DRGViewCard.img")
@@ -29,9 +30,13 @@
 #define TEST_DRGVIEW_PATH			"\\drgview.exe"
 #define TEST_DRGVIEW_DEBUG			TestKernalOutput("drgview.debug")	//TestKernalPutExe's,
 #define TEST_DRGVIEW_MAP			TestKernalOutput("drgview.map")		//and its map.
-#define TEST_DRGVIEW_HEAP			0x380000	//The scene, the mesh's tables and the window.
+#define TEST_DRGVIEW_HEAP			0x200000	//The heap it starts with (it grows by the kernal's banks): HCP65DRGView.vcxproj's UserHeapSize.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
 #define TEST_DRGVIEW_SCENE_PATH		"\\GOOBER.DRG"
+#define TEST_DRGVIEW_FONT_FILE		TestKernalOutput("DRGViewInter14.font65")	//TestWinHCP65WriteFontFile's,
+#define TEST_DRGVIEW_FONT_PATH		"\\OS\\Fonts\\Inter14.font65"				//DRGView.cpp's DRG_VIEW_FONT,
+#define TEST_DRGVIEW_THEME_FILE		TestKernalOutput("DRGViewJewelDark.theme")	//TestWinHCP65WriteThemeFile's,
+#define TEST_DRGVIEW_THEME_PATH		"\\OS\\Themes\\JewelDark.theme"			//and its DRG_VIEW_THEME.
 #define TEST_DRGVIEW_GEOMETRY		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Geometry" _FS_ "Raster65Geometry.vcxproj"
 #define TEST_DRGVIEW_GEOMETRY_IMAGE	TestKernalOutput("r65geom.cop")
 #define TEST_DRGVIEW_GEOMETRY_PATH	"\\R65GEOM.COP"
@@ -48,12 +53,18 @@
 #define TEST_DRGVIEW_ARGUMENT		0x4447		//DRGView.cpp's DRG_VIEW_TEST,
 #define TEST_DRGVIEW_POSE_WALK		0.375f		//its pose, DRG_VIEW_TEST_POSE of DRG_VIEW_POSES,
 #define TEST_DRGVIEW_ANGLE			0.35f		//its DRG_VIEW_TEST_ANGLE
-#define TEST_DRGVIEW_FRAMES			2			//and its DRG_VIEW_TEST_FRAMES.
+#define TEST_DRGVIEW_FRAMES			5			//and its DRG_VIEW_TEST_FRAMES,
+#define TEST_DRGVIEW_MENU_FRAME		3			//the first drawn after the View menu was opened (before the third frame) and painted.
 #define TEST_DRGVIEW_STAGE_FIRST	0x5101		//DRG_VIEW_STAGE_READ,
 #define TEST_DRGVIEW_STAGES			6			//to DRG_VIEW_STAGE_WINDOW,
 #define TEST_DRGVIEW_STAGE_FRAME	0x5200		//and DRG_VIEW_STAGE_FRAME.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
 #define TEST_DRGVIEW_POINTER_Y		220
+#define TEST_DRGVIEW_BAR_BOTTOM		44			//The frame's rows from here to the status line's are only the frame:
+#define TEST_DRGVIEW_STATUS_TOP		212			//the menu bar is above, the status line from here down.
+#define TEST_DRGVIEW_MENU_LEFT		16			//Where the View menu opens, below its button, in the frame's pixels.
+#define TEST_DRGVIEW_MENU_RIGHT		160
+#define TEST_DRGVIEW_MENU_BOTTOM	80
 #define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
 #define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
 
@@ -62,8 +73,9 @@
 //
 // Copies the blank SD card image to Output/DRGViewCard.img and puts
 // drgview.exe, the drivers of its machine's boards, the console's font,
-// the maths tables, the small Goober and the two coprocessor programs on
-// it.
+// the maths tables, the small Goober, the two coprocessor programs, and
+// the window's font and theme, made here as the files WinHCP65Lib reads
+// (TestWinHCP65WriteFontFile and TestWinHCP65WriteThemeFile), on it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalPutDRGViewFiles(void)
@@ -83,7 +95,67 @@ static bool TestKernalPutDRGViewFiles(void)
 		TestKernalMakeCoprocessorImage(TEST_DRGVIEW_GEOMETRY, TEST_DRGVIEW_GEOMETRY_IMAGE, true) &&
 		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_GEOMETRY_PATH, TEST_DRGVIEW_GEOMETRY_IMAGE) &&
 		TestKernalMakeCoprocessorImage(TEST_DRGVIEW_PIXELS, TEST_DRGVIEW_PIXELS_IMAGE, true) &&
-		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_PIXELS_PATH, TEST_DRGVIEW_PIXELS_IMAGE);
+		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_PIXELS_PATH, TEST_DRGVIEW_PIXELS_IMAGE) &&
+		TestWinHCP65WriteFontFile(TEST_DRGVIEW_FONT_FILE) &&
+		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_FONT_PATH, TEST_DRGVIEW_FONT_FILE) &&
+		TestWinHCP65WriteThemeFile(TEST_DRGVIEW_THEME_FILE) &&
+		FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_THEME_PATH, TEST_DRGVIEW_THEME_FILE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The screen's pixel at the frame's x, y (the screen is 640 by 480, a
+// frame pixel two by two of it).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalDRGViewPixel(uint32* puiScreen, int x, int y)
+{
+	return puiScreen[(2 * y) * 640 + 2 * x] & 0xFFFFFF;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a screen pixel is text drawn in the font (white) or near it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalDRGViewBright(uint32 uiPixel)
+{
+	return ((uiPixel & 0xFF) > 0xA0) && (((uiPixel >> 8) & 0xFF) > 0xA0) && (((uiPixel >> 16) & 0xFF) > 0xA0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pixels in the frame's rectangle from x, y to xEnd, yEnd (not
+// included) that are bright, and if puiOther isn't NULL those that differ
+// from it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int TestKernalDRGViewCount(uint32* puiScreen, uint32* puiOther, int xStart, int yStart, int xEnd, int yEnd, int* piDiffering)
+{
+	int		x;
+	int		y;
+	int		iBright;
+
+	iBright = 0;
+	*piDiffering = 0;
+	for (y = yStart; y < yEnd; y++)
+	{
+		for (x = xStart; x < xEnd; x++)
+		{
+			if (TestKernalDRGViewBright(TestKernalDRGViewPixel(puiScreen, x, y)))
+			{
+				iBright++;
+			}
+			if (puiOther && (TestKernalDRGViewPixel(puiScreen, x, y) != TestKernalDRGViewPixel(puiOther, x, y)))
+			{
+				(*piDiffering)++;
+			}
+		}
+	}
+	return iBright;
 }
 
 
@@ -169,6 +241,10 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	STestKernalStatus		sStatus;
 	uint8*					puiRAM;
 	uint32*					puiFrame;
+	uint32*					puiMenuFrame;
+	bool					bMenuCaptured;
+	int						iBright;
+	int						iChanged;
 	uint16*					puiExpected;
 	uint32					uiStatus;
 	uint32					uiWidth;
@@ -243,6 +319,8 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	}
 
 	puiFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	puiMenuFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	bMenuCaptured = false;
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
 	memset(auiFrameCycles, 0, sizeof(auiFrameCycles));
 	bMoved = false;
@@ -294,6 +372,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			bCaptured = true;
 			TestKernalDRGViewWriteFrame(puiFrame, "TEST_HCP65_DRGVIEW_FRAME");
 		}
+		if (!bMenuCaptured && (auiFrameCycles[TEST_DRGVIEW_MENU_FRAME] != 0) && pcVideo->GetFrame(puiMenuFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			bMenuCaptured = true;
+			TestKernalDRGViewWriteFrame(puiMenuFrame, "TEST_HCP65_DRGVIEW_MENU_FRAME");
+		}
 		if (getenv("TEST_HCP65_VERBOSE"))
 		{
 			printf("drgview run %d: state %d, exit %d, value $%04X\n", i, sStatus.uiState, sStatus.uiExitCode, uiValue);
@@ -315,6 +398,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertTrue(bCaptured);
+	AssertTrue(bMenuCaptured);
 	if (getenv("TEST_HCP65_TIMES"))
 	{
 		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.
@@ -323,6 +407,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
 			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[5]),
 			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
+		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
 	}
 
 	if (szProfile)
@@ -371,7 +456,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			for (x = 0; x < RASTER65_WIDTH; x++)
 			{
-				if ((x >= TEST_DRGVIEW_POINTER_X) && (y >= TEST_DRGVIEW_POINTER_Y))
+				if (((x >= TEST_DRGVIEW_POINTER_X) && (y >= TEST_DRGVIEW_POINTER_Y)) || (y < TEST_DRGVIEW_BAR_BOTTOM) || (y >= TEST_DRGVIEW_STATUS_TOP))
 				{
 					continue;
 				}
@@ -391,8 +476,27 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		AssertTrue(iCovered > 5000);
 		AssertTrue(iDiffering * 50 < iCovered);
 		free(puiExpected);
+
+		//The menu bar's File and View, and the status line's file name, drawn over the frame.
+		iBright = TestKernalDRGViewCount(puiFrame, NULL, 0, 0, RASTER65_WIDTH, TEST_DRGVIEW_BAR_BOTTOM, &iChanged);
+		printf("DRGView: %d bright pixels in the menu bar,", iBright);
+		AssertTrue(iBright > 20);
+		iBright = TestKernalDRGViewCount(puiFrame, NULL, 0, TEST_DRGVIEW_STATUS_TOP, TEST_DRGVIEW_POINTER_X, RASTER65_HEIGHT, &iChanged);
+		printf(" %d in the status line", iBright);
+		AssertTrue(iBright > 20);
+
+		//The View menu, opened over the frame: its Pause is drawn where the view was.
+		if (bMenuCaptured)
+		{
+			iBright = TestKernalDRGViewCount(puiMenuFrame, puiFrame, TEST_DRGVIEW_MENU_LEFT, TEST_DRGVIEW_BAR_BOTTOM, TEST_DRGVIEW_MENU_RIGHT, TEST_DRGVIEW_MENU_BOTTOM, &iChanged);
+			printf(", and the menu %d bright, %d changed", iBright, iChanged);
+			AssertTrue(iBright > 10);
+			AssertTrue(iChanged > 100);
+		}
+		printf("\n");
 	}
 
+	free(puiMenuFrame);
 	free(puiFrame);
 	cMouse.Kill();
 	cKeyboard.Kill();
