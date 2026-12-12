@@ -287,7 +287,8 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 //////////////////////////////////////////////////////////////////////////
 //
 // The scene read, its mesh's tables made at the walk's start, and its
-// poses baked: DRG_VIEW_POSES through its first animation.
+// poses baked: DRG_VIEW_POSES through its first animation, each at the
+// key nearest its time, so nothing is blended (Raster65NearestKeyTime).
 //
 //////////////////////////////////////////////////////////////////////////
 static int DRGViewMake(SDRGView* psView, const char* szScene)
@@ -346,7 +347,7 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 		{
 			if (pPlayer.IsNotNull())
 			{
-				pPlayer->SetTime(psView->fDuration * (float32)i / (float32)DRG_VIEW_POSES);
+				pPlayer->SetTime(Raster65NearestKeyTime(&pScene->mapAnimations.Get(0), psView->fDuration * (float32)i / (float32)DRG_VIEW_POSES));
 				pPlayer->Apply();
 				pScene->UpdateConnections();
 			}

@@ -4,6 +4,8 @@
 #include "StandardLib/Objects.h"
 #include "SupportLib/AnimationPlayer.h"
 #include "SupportLib/Image.h"
+#include "SupportLib/ImageAccessorCreator.h"
+#include "SupportLib/MeshEditor.h"
 #include "SupportLib/ImageChannel.h"
 #include "SupportLib/ImageWriter.h"
 #include "SupportLib/Instance.h"
@@ -39,7 +41,8 @@ static uint16	gauiTestRaster65Frame[RASTER65_WIDTH * RASTER65_HEIGHT];
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The small Goober posed fWalk of the way through his walk.
+// The small Goober posed at the key nearest fWalk of the way through his
+// walk, as DRGView bakes its poses (Raster65NearestKeyTime).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRaster65PoseGoober(Ptr<CScene> pScene, float32 fWalk)
@@ -47,7 +50,7 @@ static void TestRaster65PoseGoober(Ptr<CScene> pScene, float32 fWalk)
 	Ptr<CAnimationPlayer>	pPlayer;
 
 	pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pScene->mapInstances.Get(0), true);
-	pPlayer->SetTime((float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk));
+	pPlayer->SetTime(Raster65NearestKeyTime(&pScene->mapAnimations.Get(0), (float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk)));
 	pPlayer->Apply();
 	pScene->UpdateConnections();
 }
@@ -230,6 +233,76 @@ bool TestRaster65DrawGoober(float32 fMakeWalk, float32 fPoseWalk, float32 fAngle
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The mesh's texture planes are its material's diffuse image, each byte
+// made 5 bits, read here through an accessor a texel at a time as
+// MakeTexture did before it read rows (DRGViewPlan G6 (d)).  The small
+// Goober's image is 256 by 256 RGB bytes, so it needs no resampling.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckTexture(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh)
+{
+	Ptr<CMesh>				pMesh;
+	Ptr<CImage>				pImage;
+	CImageAccessorCreator	cCreator;
+	CImageAccessor*			pcAccessor;
+	uint8*					puiTexel;
+	size					i;
+	size					uiDiffering;
+	size					uiNotFirst;
+	int32					x;
+	int32					y;
+	lsize					uiTexel;
+
+	pMesh = pcInstanceMesh->mpEditor->GetOutput();
+	for (i = 0; (i < pMesh->mcMaterials.mapMaterials.NumElements()) && pImage.IsNull(); i++)
+	{
+		pImage = pMesh->mcMaterials.mapMaterials.Get(i)->GetImage(MI_Diffuse)->mpImage;
+	}
+	AssertTrue(pImage.IsNotNull());
+	if (pImage.IsNull())
+	{
+		return;
+	}
+	AssertInt(RASTER65_TEXTURE_SIZE, pImage->GetWidth());
+	AssertInt(RASTER65_TEXTURE_SIZE, pImage->GetHeight());
+
+	cCreator.Init(&pImage);
+	cCreator.AddAccess(IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, PT_uint8);
+	pcAccessor = cCreator.CreateAndKill();
+	AssertNotNull(pcAccessor);
+	if (pcAccessor == NULL)
+	{
+		return;
+	}
+	uiDiffering = 0;
+	uiNotFirst = 0;
+	uiTexel = 0;
+	for (y = 0; y < RASTER65_TEXTURE_SIZE; y++)
+	{
+		for (x = 0; x < RASTER65_TEXTURE_SIZE; x++)
+		{
+			puiTexel = (uint8*)pcAccessor->Get(x, y);
+			if ((pcMesh->mauiTextureRed.GetValue(uiTexel) != (puiTexel[0] * 31 + 127) / 255) ||
+				(pcMesh->mauiTextureGreen.GetValue(uiTexel) != (puiTexel[1] * 31 + 127) / 255) ||
+				(pcMesh->mauiTextureBlue.GetValue(uiTexel) != (puiTexel[2] * 31 + 127) / 255))
+			{
+				uiDiffering++;
+			}
+			if (pcMesh->mauiTextureRed.GetValue(uiTexel) != pcMesh->mauiTextureRed.GetValue(0))
+			{
+				uiNotFirst++;
+			}
+			uiTexel++;
+		}
+	}
+	pcAccessor->Kill();
+	AssertSize(0, uiDiffering);
+	AssertTrue(uiNotFirst > 1000);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The small Goober's tables (DRGView/Scenes/GOOBER.DRG, DRGShrink's): his
 // vertices, triangles, bones and items, the turntable that fits him on
 // the screen, and his texture.  A mesh with no editor makes none.
@@ -256,6 +329,7 @@ void TestRaster65Mesh(void)
 		AssertSize(67, cMesh.NumBones());
 		AssertSize(0, cMesh.muiClamped);
 		AssertSize(RASTER65_TEXELS, cMesh.mauiTextureRed.NumElements());
+		TestRaster65CheckTexture(pcInstanceMesh, &cMesh);
 
 		pEmpty = OMalloc<CInstanceMesh>(Ptr<CMeshEditor>());
 		AssertFalse(cMesh.Make(&pEmpty, TEST_RASTER65_FIELD_OF_VIEW));

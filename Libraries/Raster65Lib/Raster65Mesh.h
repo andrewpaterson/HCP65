@@ -10,6 +10,7 @@
 
 class CInstanceMesh;
 class CCookedMesh;
+class CSceneAnimation;
 
 
 //How a mesh is turned and seen: the point it turns about (where it is posed, in the scene's units), the view's units
@@ -110,6 +111,10 @@ protected:
 
 //The instance mesh's bones as its connections pose them now, baked into pasBones (pcMesh->NumBones of them).
 bool	Raster65BakeBones(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, SRaster65BakedBone* pasBones);
+
+//The time of the animation's first track's key nearest fTime, fTime if it has none: a pose baked there is its keys,
+//with nothing blended (DRGViewPlan G6 (b)).
+float32	Raster65NearestKeyTime(CSceneAnimation* pcAnimation, float32 fTime);
 
 //A view looking at the turntable turned by fAngle (radians, about the vertical), lit from the light's usual place.
 void	Raster65MakeView(SRaster65View* psView, SRaster65Turntable* psTurntable, float32 fAngle);

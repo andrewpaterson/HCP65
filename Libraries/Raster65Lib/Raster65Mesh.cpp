@@ -1,6 +1,7 @@
 #include <math.h>
 #include <string.h>
 #include "BaseLib/ArrayInt.h"
+#include "SupportLib/ConnectionAnimation.h"
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageResampler.h"
 #include "SupportLib/Instance.h"
@@ -150,9 +151,45 @@ bool CRaster65Mesh::MakeTurntable(CInstanceMesh* pcInstanceMesh, float32 fFieldO
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The byte offset in a pixel of the image's channel iChannel, if it is a
+// whole byte (uint8, not reversed), else -1.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 Raster65ByteChannel(CChannels* pcChannels, size iChannel)
+{
+	CArrayChannelOffset*	pacChannels;
+	CChannel*				pcChannel;
+	size					i;
+
+	pacChannels = pcChannels->GetChannelOffsets();
+	for (i = 0; i < pacChannels->NumElements(); i++)
+	{
+		pcChannel = pacChannels->Get(i);
+		if (pcChannel->iChannel == iChannel)
+		{
+			if ((pcChannel->eType == PT_uint8) && !pcChannel->bReverse && (pcChannel->miByteSize == 1) && pcChannel->Is8BitAligned())
+			{
+				return (int32)pcChannel->miByteOffset;
+			}
+			return -1;
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The texture: the first submesh's material's diffuse image (the
 // instance's in its slot, if it has one there) at 256 by 256, each
 // channel 5 bits; with no image, the submesh's colour.
+//
+// An image whose red, green and blue are whole bytes is read a row at a
+// time from its pixels, each byte made 5 bits by a table, and the planes
+// written through their data (DRGViewPlan G6 (d): a texel through an
+// accessor, a multiply and a divide a channel and a plane's SetValue were
+// 106M cycles on the W65C816).  Any other through an accessor, a texel at
+// a time.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCooked)
@@ -164,6 +201,18 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 	CImageAccessor*			pcAccessor;
 	SCookedSubmesh*			psSubmesh;
 	uint8*					puiTexel;
+	uint8*					puiRow;
+	uint8*					puiRed;
+	uint8*					puiGreen;
+	uint8*					puiBlue;
+	uint8					auiFive[256];
+	CChannels*				pcChannels;
+	int32					iRedOffset;
+	int32					iGreenOffset;
+	int32					iBlueOffset;
+	size					uiStride;
+	size					uiX;		//The row's texel: a 16 bit count on the W65C816.
+	bool					bBytes;
 	uint32					uiColour;
 	uint8					uiRed;
 	uint8					uiGreen;
@@ -199,7 +248,31 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 			pResampler = OMalloc<CImageResampler>(((pImage->GetWidth() > RASTER65_TEXTURE_SIZE) || (pImage->GetHeight() > RASTER65_TEXTURE_SIZE)) ? IR_Box : IR_Bilinear, RASTER65_TEXTURE_SIZE, RASTER65_TEXTURE_SIZE);
 			pImage = pResampler->Modify(pImage);
 		}
-		if (pImage.IsNotNull())
+	}
+
+	for (x = 0; x < 256; x++)
+	{
+		auiFive[x] = (uint8)((x * 31 + 127) / 255);
+	}
+	puiRed = mauiTextureRed.GetData();
+	puiGreen = mauiTextureGreen.GetData();
+	puiBlue = mauiTextureBlue.GetData();
+
+	bBytes = false;
+	pcChannels = NULL;
+	iRedOffset = -1;
+	iGreenOffset = -1;
+	iBlueOffset = -1;
+	uiStride = 0;
+	if (pImage.IsNotNull())
+	{
+		pcChannels = pImage->GetChannelsToRead();
+		iRedOffset = Raster65ByteChannel(pcChannels, IMAGE_DIFFUSE_RED);
+		iGreenOffset = Raster65ByteChannel(pcChannels, IMAGE_DIFFUSE_GREEN);
+		iBlueOffset = Raster65ByteChannel(pcChannels, IMAGE_DIFFUSE_BLUE);
+		uiStride = pcChannels->GetByteStride();
+		bBytes = (iRedOffset >= 0) && (iGreenOffset >= 0) && (iBlueOffset >= 0) && (pcChannels->GetData() != NULL);
+		if (!bBytes)
 		{
 			cCreator.Init(&pImage);
 			cCreator.AddAccess(IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, PT_uint8);
@@ -207,24 +280,37 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 		}
 	}
 
-	uiRed = (uint8)((((uiColour >> 16) & 0xFF) * 31 + 127) / 255);
-	uiGreen = (uint8)((((uiColour >> 8) & 0xFF) * 31 + 127) / 255);
-	uiBlue = (uint8)(((uiColour & 0xFF) * 31 + 127) / 255);
+	uiRed = auiFive[(uiColour >> 16) & 0xFF];
+	uiGreen = auiFive[(uiColour >> 8) & 0xFF];
+	uiBlue = auiFive[uiColour & 0xFF];
 	i = 0;
 	for (y = 0; y < RASTER65_TEXTURE_SIZE; y++)
 	{
+		if (bBytes)
+		{
+			puiRow = (uint8*)pcChannels->GetData() + (lsize)y * RASTER65_TEXTURE_SIZE * uiStride;
+			for (uiX = 0; uiX < RASTER65_TEXTURE_SIZE; uiX++)
+			{
+				puiRed[i] = auiFive[puiRow[iRedOffset]];
+				puiGreen[i] = auiFive[puiRow[iGreenOffset]];
+				puiBlue[i] = auiFive[puiRow[iBlueOffset]];
+				puiRow += uiStride;
+				i++;
+			}
+			continue;
+		}
 		for (x = 0; x < RASTER65_TEXTURE_SIZE; x++)
 		{
 			if (pcAccessor)
 			{
 				puiTexel = (uint8*)pcAccessor->Get(x, y);
-				uiRed = (uint8)((puiTexel[0] * 31 + 127) / 255);
-				uiGreen = (uint8)((puiTexel[1] * 31 + 127) / 255);
-				uiBlue = (uint8)((puiTexel[2] * 31 + 127) / 255);
+				uiRed = auiFive[puiTexel[0]];
+				uiGreen = auiFive[puiTexel[1]];
+				uiBlue = auiFive[puiTexel[2]];
 			}
-			mauiTextureRed.SetValue(i, uiRed);
-			mauiTextureGreen.SetValue(i, uiGreen);
-			mauiTextureBlue.SetValue(i, uiBlue);
+			puiRed[i] = uiRed;
+			puiGreen[i] = uiGreen;
+			puiBlue[i] = uiBlue;
 			i++;
 		}
 	}
@@ -580,6 +666,51 @@ static bool Raster65Palette(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh
 		Float4x4Identity(pasPalette->Add());
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The time of the animation's first track that has keys' key nearest
+// fTime, or fTime.  CConnectionAnimation::GetMatrix gives a key itself at
+// its time, so a pose there decomposes, blends and composes nothing: the
+// walk's tracks are keyed together at 60 a second, so it is at most 1/120
+// of a second from fTime, which can't be seen (DRGViewPlan G6 (b)).  A
+// track keyed at other times blends as before.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 Raster65NearestKeyTime(CSceneAnimation* pcAnimation, float32 fTime)
+{
+	CConnectionAnimation*	pcTrack;
+	size					uiTrack;
+	size					i;
+	float32					fNearest;
+	float32					fDistance;
+	float32					fBest;
+	float32					fKey;
+
+	for (uiTrack = 0; uiTrack < pcAnimation->mapTracks.NumElements(); uiTrack++)
+	{
+		pcTrack = pcAnimation->mapTracks.GetPlain(uiTrack);
+		if (pcTrack->NumKeys() == 0)
+		{
+			continue;
+		}
+		fNearest = pcTrack->GetKey(0)->fTime;
+		fBest = fabsf(fNearest - fTime);
+		for (i = 1; i < pcTrack->NumKeys(); i++)
+		{
+			fKey = pcTrack->GetKey(i)->fTime;
+			fDistance = fabsf(fKey - fTime);
+			if (fDistance < fBest)
+			{
+				fBest = fDistance;
+				fNearest = fKey;
+			}
+		}
+		return fNearest;
+	}
+	return fTime;
 }
 
 

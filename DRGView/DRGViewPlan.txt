@@ -1,5 +1,5 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 (a) built and G6 (b) to (e) planned, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G6 (b) to (e), G1's menu bar and status line, G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
+Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built but D-5's measurements of the viewer's own window, which wait for Part G; Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1 in part, G3, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: G1's menu bar and status line, G4's start-up messages, D-5 (the user's go, 2026-12-12), then G2
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -599,6 +599,18 @@ G6  The start-up made faster (Q10 (f); the user, 2026-12-12).  Its profile: 2,68
       and freed) per face and per corner, 6,139 calls: 90M in Get, which makes two Ptrs, and 22M freeing the one it
       returns, about 18K cycles a lookup.  GetPlain instead where only the pointer is kept (four places; the one
       adding to mapMaterials keeps its Ptr): about 110M.  RenderLib; TestCookedMesh as it is.
+  Built 2026-12-12, (b) to (e): (b) Raster65NearestKeyTime (Raster65Lib, beside Raster65BakeBones) gives the first
+      track's key nearest a pose's time, and DRGView bakes there, as TestRaster65's posing does so the frames still
+      compare; (c) CInstance::GetBoneConnection walks with GetPlain and makes one Ptr (SupportLib); (d) MakeTexture
+      reads an image of whole byte red, green and blue a row at a time from its pixels, a 256 entry table to 5 bits,
+      the planes written through their data, any other image a texel at a time as before (TestRaster65Mesh checks
+      every texel against an accessor's); (e) CookedMesh.cpp's four lookups keeping only the pointer use GetPlain.
+      Measured (TEST_HCP65_DRGVIEW_PROFILE, TestHCP65Lib Release x64, the program's own cycles): 2,156M to 1,310M;
+      CAnimationPlayer::Apply 539M to 36M, MakeTexture 106M to 18M, CCookedMesh::Cook 199M to 88M,
+      GetBoneConnection 151M to about 7M (CScene::ReadFile 427M to 340M, CAnimationPlayer::Init 64M to 5.6M).  The
+      stages (the test's, to 2M cycles): reading 680M to 534M, the tables 570M to 368M, baking 878M to 372M; reset
+      to the first frame about 2,684M to 1,830M cycles, 107 s to 73 s at 25MHz.  The frame: 10,972 pixels shown on
+      the PC (the pose at its key now), 2 of them different on the machine (none before; the test allows 1 in 50).
       Not planned, from the call tree: CScene::UpdateConnections' SFloat4x4::Determinant (52M, 603 calls) for each
       connection's parity; CSceneAnimation::GetDuration making 201 Ptrs a call over the tracks (12.8M, 10 calls);
       reading the faces reallocating an array on each of 4,602 adds (22M); CMeshNormals::AddFace's floats (75M).
