@@ -418,3 +418,38 @@ int main()
 	if (cv(u) == 2 && cv(5u) == 2) i += 32;
 	return i;
 }
+### Diff16ConversionResultCategory | 63 | DifferentialFindings.txt 16: a conversion function's result binds to K&& as an rvalue when it is a K or a K&&, and to K& when it is a K&; a reference binds to what a K& or K&& returned refers to, and a K copied from it is copied or moved
+struct K { unsigned v; K(unsigned x) : v(x) { } K(const K& o) : v(o.v + 10) { } K(K&& o) : v(o.v + 20) { o.v = 0; } };
+struct D : K { D(unsigned x) : K(x) { } };
+struct ByValue { operator K() const { return K(3u); } };
+struct ByReference { K k; ByReference() : k(4u) { } operator K&() { return k; } };
+struct ByRvalue { K k; ByRvalue() : k(5u) { } operator K&&() { return static_cast<K&&>(k); } };
+struct ByDerived { D d; ByDerived() : d(7u) { } operator D&() { return d; } };
+static int mv(K& x) { return 1; }
+static int mv(K&& x) { return 2; }
+static int cv(const K& x) { return 1; }
+static int cv(K&& x) { return 2; }
+static unsigned take(const K& x) { return x.v; }
+int main()
+{
+	ByValue b;
+	ByReference r;
+	ByRvalue q;
+	ByDerived e;
+	int i = 0;
+	if (mv(b) == 2 && mv(r) == 1 && mv(q) == 2 && mv(e) == 1) i += 1;
+	if (cv(b) == 2 && cv(r) == 1 && cv(q) == 2 && cv(e) == 1) i += 2;
+	K&& x = q;
+	const K& y = r;
+	K& z = r;
+	const K& w = b;
+	if (&x == &q.k && &y == &r.k && &z == &r.k && w.v == 3) i += 4;
+	K copied = r;
+	K sliced = e;
+	if (copied.v == 14 && r.k.v == 4 && sliced.v == 17) i += 8;
+	z.v = 40;
+	if (take(r) == 40 && take(e) == 7) i += 16;
+	K moved = q;
+	if (moved.v == 25 && q.k.v == 0) i += 32;
+	return i;
+}
