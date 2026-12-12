@@ -1052,6 +1052,29 @@ void TestAsm65LinkerRelocatable(void)
 	cModule.Kill();
 	szErrors.Kill();
 	LinkTestKill(&sTest);
+
+	//A module is kept in one bank: its bss counts (HCP65CleanupPlan1 L11).
+	LinkTestInit(&sTest);
+	LinkTestObject(&sTest,
+		"	.section text.Entry\n"
+		"	.global Entry\n"
+		"Entry:\n"
+		"	add A, [gBig]\n"
+		"	ret\n"
+		"	.section bss.gBig\n"
+		"gBig:\n"
+		"	.space 0x10000\n");
+	sTest.cLinker.SetRemoveUnused(true);
+	sTest.cLinker.SetRelocatable(true);
+	sTest.cLinker.KeepSymbol("Entry");
+	AssertTrue(sTest.cLinker.Link());
+	szErrors.Init();
+	cModule.Init("Big.DRV", "Entry", 0);
+	AssertFalse(cModule.Make(sTest.cLinker.GetOutput(), &sTest.cLinker, &szErrors));
+	AssertString("The module is more than a bank.\n", szErrors.Text());
+	cModule.Kill();
+	szErrors.Kill();
+	LinkTestKill(&sTest);
 }
 
 

@@ -1058,11 +1058,50 @@ void TestAsmW65C816Seldom(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// gszTestAsmW65C816Seldom linked with seldom code (Rare its entry) in a
+// lazy link (iMode 0) or a relocatable one (1): refused.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAsmW65C816SeldomRefused(int iMode)
+{
+	CAsm65Object			cObject;
+	CAsm65Linker			cLinker;
+	CAsmW65C816Assembler	cAssembler;
+
+	cObject.Init("seldom");
+	cAssembler.Init();
+	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
+	cAssembler.Kill();
+	cLinker.Init();
+	cLinker.SetBankSize(0x10000);
+	cLinker.SetRemoveUnused(true);
+	if (iMode == 0)
+	{
+		cLinker.SetLazy(0x01C000, 512, 1);
+	}
+	else
+	{
+		cLinker.SetRelocatable(true);
+	}
+	cLinker.AddObject(&cObject);
+	cLinker.SetAddress(ASK65_Text, 0x010000);
+	cLinker.SetSeldom();
+	cLinker.AddSeldomEntry("Rare");
+	AssertFalse(cLinker.Link());
+	AssertTrue(strstr(cLinker.GetErrors(), "link: Seldom code needs unused sections removed, and a program that isn't lazy or relocatable\n") != NULL);
+	cLinker.Kill();
+	cObject.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Seldom code's errors: an entry reached another way (a label in its
 // section), an entry nothing defines, a forbidden root (an interrupt
-// handler) whose code reaches seldom code, a relative or in bank reference
-// from seldom code to a place outside it, and a link that doesn't remove
-// unused sections.
+// handler) whose code reaches seldom code, directly or through late code,
+// a relative or in bank reference from seldom code to a place outside it,
+// and a link that doesn't remove unused sections, or is lazy or
+// relocatable.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816SeldomErrors(void)
@@ -1104,6 +1143,15 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
+	//The forbidden root reaches seldom code through a late entry (HCP65CleanupPlan1 L11).
+	szSource.Init(".section text.Start, keep\njsl Late\nstp\n.section text.Irq, keep\n.global Irq\nIrq:\njsl Late\nrti\n"
+				  ".section text.Late\n.global Late\nLate:\njsl Rare\nrtl\n.section text.Rare\n.global Rare\nRare:\nrtl\n");
+	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Irq", true, true));
+	AssertString("link: Seldom code is reached from a root that must not reach it 'text.Irq (seldom) > text.Late (seldom) > text.Rare (seldom)'\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+	szSource.Kill();
+
 	szSource.Init(".section text.Start, keep\njsl Late\njsl Early\njsl Rare\nstp\n.section text.Early\nEarly:\nrtl\n.section data.gValue, keep\ngValue:\n.word 0\n"
 				  ".section text.Rare\n.global Rare\nRare:\nbrl Early\nlda [gValue]\nrtl\n");
 	szSource.Append(szLate);
@@ -1139,6 +1187,8 @@ void TestAsmW65C816SeldomErrors(void)
 	AssertString("link: Seldom code needs unused sections removed, and a program that isn't lazy or relocatable\n", cLinker.GetErrors());
 	cLinker.Kill();
 	cObject.Kill();
+	TestAsmW65C816SeldomRefused(0);
+	TestAsmW65C816SeldomRefused(1);
 
 	//No banks, as on the 65C64 (HCP65CleanupPlan1 L2).
 	cObject.Init("seldom");
@@ -1153,6 +1203,49 @@ void TestAsmW65C816SeldomErrors(void)
 	cLinker.AddSeldomEntry("Rare");
 	AssertFalse(cLinker.Link());
 	AssertString("link: Seldom code needs banks (SetBankSize): it is the W65C816's\n", cLinker.GetErrors());
+	cLinker.Kill();
+	cObject.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Seldom code with no entries is empty: no trampolines, a module of no
+// bytes, and the program as without it (HCP65CleanupPlan1 L11).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsmW65C816SeldomEmpty(void)
+{
+	CAsm65Object			cObject;
+	CAsm65Linker			cLinker;
+	CAsm65Module			cModule;
+	CAsmW65C816Assembler	cAssembler;
+	CChars					szErrors;
+	int64					iRare;
+
+	cObject.Init("seldom");
+	cAssembler.Init();
+	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
+	cAssembler.Kill();
+	cLinker.Init();
+	cLinker.SetBankSize(0x10000);
+	cLinker.SetRemoveUnused(true);
+	cLinker.AddObject(&cObject);
+	cLinker.SetAddress(ASK65_Text, 0x010000);
+	cLinker.SetSeldom();
+	AssertTrue(cLinker.Link());
+	AssertString("", cLinker.GetErrors());
+	AssertSize(0, cLinker.NumSeldomTrampolines());
+	AssertInt(0, cLinker.GetSeldomSize());
+	AssertTrue(cLinker.GetSymbol("Rare", &iRare));
+	AssertTrue(iRare >= 0x010000);
+	szErrors.Init();
+	cModule.Init();
+	AssertTrue(cModule.MakeSeldom(&cLinker, &szErrors));
+	AssertString("", szErrors.Text());
+	AssertTrue(cModule.GetSize() > 0);
+	cModule.Kill();
+	szErrors.Kill();
 	cLinker.Kill();
 	cObject.Kill();
 }
@@ -1206,6 +1299,7 @@ void TestAsmW65C816(void)
 	TestAsmW65C816Banks();
 	TestAsmW65C816Seldom();
 	TestAsmW65C816SeldomErrors();
+	TestAsmW65C816SeldomEmpty();
 	TestAsmW65C816EntryForms();
 
 	CW65C816InstructionFactory::GetInstance()->Kill();
