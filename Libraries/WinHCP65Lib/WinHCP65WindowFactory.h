@@ -77,7 +77,7 @@ public:
 	Ptr<CImage>			GetTextViewport(void);
 	CImageBlitterDestination*	GetTextDestination(CWinHCP65Canvas* pcCanvas);
 
-	void				AddWindow(CWinHCP65Window* pcWindow);
+	bool				AddWindow(CWinHCP65Window* pcWindow);
 	void				RemoveWindow(CWinHCP65Window* pcWindow);
 	void				RaiseWindow(CWinHCP65Window* pcWindow);
 	void				Moved(CInt32Rect* pcOld);

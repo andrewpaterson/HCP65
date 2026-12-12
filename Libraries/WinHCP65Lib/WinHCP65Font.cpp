@@ -139,6 +139,18 @@ bool WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a glyph's rectangle (left, top, right, bottom) is inside the
+// font's picture, uiWidth by uiHeight.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool WinHCP65FontRectangleInside(int16* ai, uint16 uiWidth, uint16 uiHeight)
+{
+	return (ai[0] >= 0) && (ai[1] >= 0) && (ai[0] <= ai[2]) && (ai[1] <= ai[3]) && ((int32)ai[2] <= (int32)uiWidth) && ((int32)ai[3] <= (int32)uiHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The font WinHCP65WriteFont wrote, white.  NULL if the file can't be
 // read or isn't one.
 //
@@ -166,6 +178,7 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	uint8					auiKey[WIN_HCP65_FONT_KEY_MOST];
 	int16					iStep;
 	int16					ai[WIN_HCP65_FONT_GLYPH_NUMBERS];
+	lsize					uiGlyphBytes;
 	lsize					uiPixels;
 	lsize					uiDone;
 	size					uiPart;
@@ -191,18 +204,24 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	bResult = bResult && cDisk.ReadInt16(&uiWidth) && cDisk.ReadInt16(&uiHeight) && cDisk.ReadInt16(&uiGlyphs) && (uiWidth != 0) && (uiHeight != 0);
 
 	//The glyphs all at once, then the coverage a part at a time, each byte a pixel of the font's picture: its
-	//opacity, then white, as SupportLib's FontReader makes one.
+	//opacity, then white, as SupportLib's FontReader makes one.  The glyphs' bytes can pass 64KB (past 2,114 glyphs),
+	//so they are an lsize, which malloc takes as malloc32's on the W65C816.
 	puiGlyphs = NULL;
 	puiCoverage = NULL;
+	uiGlyphBytes = (lsize)uiGlyphs * WIN_HCP65_FONT_GLYPH_BYTES;
 	if (bResult)
 	{
-		puiGlyphs = (uint8*)malloc((size_t)uiGlyphs * WIN_HCP65_FONT_GLYPH_BYTES + 1);
+		puiGlyphs = (uint8*)malloc(uiGlyphBytes + 1);
 		puiCoverage = (uint8*)malloc(WIN_HCP65_FONT_READ_MOST);
-		bResult = (puiGlyphs != NULL) && (puiCoverage != NULL) && cDisk.ReadData(puiGlyphs, (lsize)uiGlyphs * WIN_HCP65_FONT_GLYPH_BYTES);
+		bResult = (puiGlyphs != NULL) && (puiCoverage != NULL) && cDisk.ReadData(puiGlyphs, uiGlyphBytes);
 	}
 	if (bResult)
 	{
 		pImage = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, IMAGE_OPACITY, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		bResult = pImage.IsNotNull() && (pImage->GetData() != NULL);
+	}
+	if (bResult)
+	{
 		puiPixel = (uint8*)pImage->GetData();
 		uiPixels = (lsize)uiWidth * uiHeight;
 		for (uiDone = 0; bResult && (uiDone < uiPixels); uiDone += uiPart)
@@ -236,12 +255,12 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	}
 
 	pDescription = OMalloc<CFontDescription>(szName, iSpaceWidth, iAscent, iDescent, (int32)uiWidth, (int32)uiHeight);
-	cFile.Init(MemoryFile(puiGlyphs, (lsize)uiGlyphs * WIN_HCP65_FONT_GLYPH_BYTES));
+	cFile.Init(MemoryFile(puiGlyphs, uiGlyphBytes));
 	cFile.Open(EFM_Read);
 	for (i = 0; bResult && (i < uiGlyphs); i++)
 	{
 		bResult = cFile.ReadInt8(&uiKeyLength) && cFile.ReadData(auiKey, WIN_HCP65_FONT_KEY_MOST) && cFile.ReadInt16(&iStep) &&
-			cFile.ReadData(ai, sizeof(ai)) && (uiKeyLength <= WIN_HCP65_FONT_KEY_MOST);
+			cFile.ReadData(ai, sizeof(ai)) && (uiKeyLength <= WIN_HCP65_FONT_KEY_MOST) && WinHCP65FontRectangleInside(ai, uiWidth, uiHeight);
 		if (bResult)
 		{
 			cSubImage.Init(ai[0], ai[1], ai[2], ai[3], ai[4], ai[5], ai[6], ai[7]);

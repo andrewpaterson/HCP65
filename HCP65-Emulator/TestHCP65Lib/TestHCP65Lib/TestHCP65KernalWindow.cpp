@@ -39,6 +39,11 @@
 #define TEST_WINDOW_GUARD			0x4755		//WindowTest.cpp's WINDOW_TEST_GUARD.
 #define TEST_WINDOW_GUARD_RUNS		200
 #define TEST_WINDOW_TEXT			0x5458		//WindowTest.cpp's WINDOW_TEST_TEXT.
+#define TEST_WINDOW_FILES			0x4649		//WindowTest.cpp's WINDOW_TEST_FILES,
+#define TEST_WINDOW_FILES_RUNS		2000		//which reads TEST_WIN_HCP65_MANY_GLYPHS glyphs.
+#define TEST_WINDOW_LONG_BYTES		70000		//WindowTest.cpp's WINDOW_TEST_LONG_THEME's bytes past the theme's.
+#define TEST_WINDOW_MANY_FILE		TestKernalOutput("WindowMany.font65")
+#define TEST_WINDOW_LONG_FILE		TestKernalOutput("WindowLong.theme")
 #define TEST_WINDOW_TEXT_MAX_RUNS	8000		//The font is read and the theme and the devices made first.
 #define TEST_WINDOW_STAGES			7			//WindowTest.cpp's WINDOW_TEST_STAGE_*, and one.
 #define TEST_WINDOW_TEXT_ROWS		100
@@ -498,13 +503,11 @@ static void TestKernalWindowView(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The console takes the keyboard again (DRGViewPlan D-9): wintest.exe
-// gives the screen back holding the keyboard, so the console's input is
-// the UART Board's; once the program lets the keyboard go, the console's
-// next read has it, and the UART's port is free.  The program checks it.
+// wintest.exe run with uiArgument on the card made already, at most
+// iRuns runs: it checks what it is given and exits with 0.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalWindowGuard(STestKernal* psKernal)
+static void TestKernalWindowExits(STestKernal* psKernal, uint16 uiArgument, int iRuns)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -514,12 +517,7 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 	uint32				uiStatus;
 	int					i;
 
-	if (!TestKernalPutWindowFiles(false))
-	{
-		AssertTrue(false);
-		return;
-	}
-	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, TEST_WINDOW_GUARD, &uiStatus);
+	TestKernalSetStartUp(TEST_HCP65_WINDOW_CARD_IMAGE, TEST_HCP65_WINDOW_PATH, uiArgument, &uiStatus);
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_WINDOW_MACHINE))
@@ -532,7 +530,7 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 	TestKernalStart(&cHCP65, psKernal);
 
 	puiRAM = cHCP65.GetMPURAM();
-	for (i = 0; i < TEST_WINDOW_GUARD_RUNS; i++)
+	for (i = 0; i < iRuns; i++)
 	{
 		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
@@ -549,6 +547,58 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The console takes the keyboard again (DRGViewPlan D-9): wintest.exe
+// gives the screen back holding the keyboard, so the console's input is
+// the UART Board's; once the program lets the keyboard go, the console's
+// next read has it, and the UART's port is free.  The program checks it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowGuard(STestKernal* psKernal)
+{
+	if (!TestKernalPutWindowFiles(false))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalWindowExits(psKernal, TEST_WINDOW_GUARD, TEST_WINDOW_GUARD_RUNS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Files hard to read, on the machine (HCP65CleanupPlan1 W1 and W2):
+// wintest.exe reads a font of TEST_WIN_HCP65_MANY_GLYPHS glyphs whole,
+// more than 64KB of them, and refuses the Jewel dark theme's file with
+// TEST_WINDOW_LONG_BYTES more.  Each was allocated by a 16 bit size that
+// wrapped, and then written past.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowFiles(STestKernal* psKernal)
+{
+	CFatImage	cImage;
+	bool		bResult;
+
+	bResult = TestKernalPutWindowFiles(false);
+	bResult = bResult && TestWinHCP65WriteManyGlyphsFont(TEST_WINDOW_MANY_FILE, TEST_WIN_HCP65_MANY_GLYPHS);
+	bResult = bResult && TestWinHCP65WriteThemeFile(TEST_WINDOW_LONG_FILE);
+	bResult = bResult && TestWinHCP65AddZeros(TEST_WINDOW_LONG_FILE, TEST_WINDOW_LONG_BYTES);
+	cImage.Init();
+	bResult = bResult && cImage.Open(TEST_HCP65_WINDOW_CARD_IMAGE);
+	bResult = bResult && cImage.PutDiskFile("\\Input\\Many.font65", TEST_WINDOW_MANY_FILE);
+	bResult = bResult && cImage.PutDiskFile("\\Input\\Long.theme", TEST_WINDOW_LONG_FILE);
+	bResult = bResult && cImage.Save(TEST_HCP65_WINDOW_CARD_IMAGE);
+	cImage.Close();
+	cImage.Kill();
+	AssertTrue(bResult);
+	if (bResult)
+	{
+		TestKernalWindowExits(psKernal, TEST_WINDOW_FILES, TEST_WINDOW_FILES_RUNS);
+	}
 }
 
 
@@ -930,6 +980,7 @@ void TestHCP65KernalWindow(STestKernal* psKernal)
 	TestKernalWindowBoxes(psKernal, TEST_WINDOW_LEND);
 	TestKernalWindowView(psKernal);
 	TestKernalWindowGuard(psKernal);
+	TestKernalWindowFiles(psKernal);
 	TestKernalWindowText(psKernal, NULL);
 }
 

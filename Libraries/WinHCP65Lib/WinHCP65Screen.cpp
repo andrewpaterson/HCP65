@@ -68,24 +68,33 @@ bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
 	size	x;
 	size	y;
 	char	c;
+	uint16	uiWidth;
+	uint16	uiHeight;
 
 	if (mbStarted)
 	{
 		return true;
 	}
 
-	muiWidth = WIN_HCP65_SCREEN_WIDTH;
-	muiHeight = WIN_HCP65_SCREEN_HEIGHT;
 #if defined(__W65C816__)
 	if (KernalScreenSetMode(KERNAL_SCREEN_320_240) != KERNAL_DEVICE_SUCCESS)
 	{
 		return false;
 	}
-	if ((KernalScreenGetSize(&muiWidth, &muiHeight) != KERNAL_DEVICE_SUCCESS) || (KernalScreenStartDirect() != KERNAL_DEVICE_SUCCESS))
+#endif
+	//The picture is the program's from here, and Stop gives it back: a width that isn't 0 says so.
+	uiWidth = WIN_HCP65_SCREEN_WIDTH;
+	uiHeight = WIN_HCP65_SCREEN_HEIGHT;
+	muiWidth = uiWidth;
+	muiHeight = uiHeight;
+#if defined(__W65C816__)
+	if ((KernalScreenGetSize(&uiWidth, &uiHeight) != KERNAL_DEVICE_SUCCESS) || (KernalScreenStartDirect() != KERNAL_DEVICE_SUCCESS))
 	{
-		KernalScreenSetText();
+		Stop();
 		return false;
 	}
+	muiWidth = uiWidth;
+	muiHeight = uiHeight;
 #endif
 
 	mpuiPointer = (uint8*)mpcMallocator->Malloc(WIN_HCP65_POINTER_WIDTH * WIN_HCP65_POINTER_HEIGHT);

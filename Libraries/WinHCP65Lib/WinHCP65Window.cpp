@@ -68,7 +68,10 @@ bool CWinHCP65Window::CreateNativeWindow(void)
 	CNativeWindow::SetScreenRectangle(&cScreen);
 	mcBounds.Init(0, 0, iWidth, iHeight);
 
-	pcFactory->AddWindow(this);
+	if (!pcFactory->AddWindow(this))
+	{
+		return false;
+	}
 	mbCreated = true;
 	return true;
 }

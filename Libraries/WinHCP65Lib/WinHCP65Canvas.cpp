@@ -74,7 +74,7 @@ bool CWinHCP65Canvas::CreateNativeCanvas(void)
 	{
 		pImage = OMalloc<CImage>(sSize.x, sSize.y, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
 	}
-	if (pImage.IsNull())
+	if (pImage.IsNull() || (pImage->GetData() == NULL))
 	{
 		SetSize(-1, -1);
 		return false;
@@ -811,6 +811,10 @@ Ptr<CImage> CWinHCP65Canvas::ReadPixels(CInt32Rect* pcArea)
 	{
 		pDest = OMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
 		uiDestStride = 4;
+	}
+	if (pDest.IsNull() || (pDest->GetData() == NULL))
+	{
+		return NULL;
 	}
 	puiDest = (uint8*)pDest->GetData();
 	for (y = cRead.GetTop(); y < cRead.GetBottom(); y++)

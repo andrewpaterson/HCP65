@@ -22,7 +22,17 @@
 #define WIN_HCP65_THEME_CHECK_CELS		(2 * NUM_CHECK_BOX_STATES)
 #define WIN_HCP65_THEME_SCROLL_CELS		(NUM_SCROLL_BAR_ORIENTATIONS * NUM_SCROLL_BAR_PIECES)
 #define WIN_HCP65_THEME_CEL_NUMBERS		10
+#define WIN_HCP65_THEME_CEL_BYTES		(WIN_HCP65_THEME_CEL_NUMBERS * 2)
 #define WIN_HCP65_THEME_INDEX_CHANNEL	CHANNEL(IP_Palette0, CT_Index)
+#define WIN_HCP65_THEME_HEADER_BYTES	8		//The magic, the width and the height.
+
+//What follows the picture, always this long (WinHCP65Theme.h's layout): the button sets (each a byte, the tile size
+//and the states' colours, then its cels), the check boxes (a byte, then their cels), the scroll bars (a byte, the
+//thickness and two colours, then their cels, not hovered then hovered) and the images' cels.
+#define WIN_HCP65_THEME_REST_BYTES		(WIN_HCP65_THEME_BUTTON_SETS * (1 + 4 + 4 * NUM_BUTTON_STATES + WIN_HCP65_THEME_CEL_BYTES * WIN_HCP65_THEME_BUTTON_CELS) + \
+										 1 + WIN_HCP65_THEME_CEL_BYTES * WIN_HCP65_THEME_CHECK_CELS + \
+										 1 + 3 * 4 + WIN_HCP65_THEME_CEL_BYTES * 2 * WIN_HCP65_THEME_SCROLL_CELS + \
+										 WIN_HCP65_THEME_CEL_BYTES * TI_NumImages)
 
 
 //A button set whose cels are given it, not cut from strips.
@@ -52,6 +62,7 @@ struct SWinHCP65ThemeCel
 {
 	int16	aiNumbers[WIN_HCP65_THEME_CEL_NUMBERS];	//Left, top, width, height, the four offsets, the alignment.
 };
+static_assert(sizeof(SWinHCP65ThemeCel) == WIN_HCP65_THEME_CEL_BYTES, "A cel is ten int16 in the file.");
 
 
 typedef CArrayTemplate<CImageCel*>	CArrayWinHCP65ThemeCels;
@@ -440,7 +451,8 @@ bool WinHCP65WriteTheme(Ptr<CWindowTheme> pTheme, CWinHCP65Colours* pcColours, c
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The file's next cel, over the picture; NULL if the theme hadn't it.
+// The file's next cel, over the picture; NULL if the theme hadn't it.  A
+// cel not inside the picture isn't one: *pbResult is made false.
 //
 //////////////////////////////////////////////////////////////////////////
 static Ptr<CImageCel> WinHCP65ThemeReadCel(CFileBasic* pcFile, Ptr<CImage> pPicture, bool* pbResult)
@@ -457,6 +469,12 @@ static Ptr<CImageCel> WinHCP65ThemeReadCel(CFileBasic* pcFile, Ptr<CImage> pPict
 	pi = sCel.aiNumbers;
 	if (pi[0] == WIN_HCP65_THEME_NO_CEL)
 	{
+		return NULL;
+	}
+	if ((pi[0] < 0) || (pi[1] < 0) || (pi[2] < 0) || (pi[3] < 0) ||
+		((int32)pi[0] + pi[2] > (int32)pPicture->GetWidth()) || ((int32)pi[1] + pi[3] > (int32)pPicture->GetHeight()))
+	{
+		*pbResult = false;
 		return NULL;
 	}
 	pCel = OMalloc<CImageCel>(pPicture, (int32)pi[0], (int32)pi[1], (int32)(pi[0] + pi[2]), (int32)(pi[1] + pi[3]), (int32)pi[4], (int32)pi[5], (int32)pi[6], (int32)pi[7]);
@@ -489,7 +507,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	int32							iSize;
 	uint32							auiColours[NUM_BUTTON_STATES];
 	void*							pvRest;
-	lsize							uiRest;
+	lsize							uiPicture;
 	size							i;
 	size							j;
 	bool							bResult;
@@ -506,16 +524,21 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	uiHeight = 0;
 	bResult = cDisk.ReadData(acMagic, 4) && (memcmp(acMagic, WIN_HCP65_THEME_MAGIC, 4) == 0);
 	bResult = bResult && cDisk.ReadInt16(&uiWidth) && cDisk.ReadInt16(&uiHeight) && (uiWidth != 0) && (uiHeight != 0);
+
+	//The file is the picture and the rest, exactly.  The picture is read into the image it stays in; the rest, which
+	//is small, all at once.
+	uiPicture = (lsize)uiWidth * uiHeight * 2;
+	bResult = bResult && (cDisk.Size() == (filePos)(WIN_HCP65_THEME_HEADER_BYTES + uiPicture + WIN_HCP65_THEME_REST_BYTES));
 	pvRest = NULL;
-	uiRest = 0;
 	if (bResult)
 	{
-		//The picture is read into the image it stays in; the rest, which is small, all at once.
 		pPicture = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, (EChannel)WIN_HCP65_THEME_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
-		bResult = cDisk.ReadData(pPicture->GetData(), (lsize)uiWidth * uiHeight * 2);
-		uiRest = (lsize)(cDisk.Size() - (filePos)(8 + (lsize)uiWidth * uiHeight * 2));
-		pvRest = malloc((size_t)uiRest);
-		bResult = bResult && (pvRest != NULL) && cDisk.ReadData(pvRest, uiRest);
+		bResult = pPicture.IsNotNull() && (pPicture->GetData() != NULL) && cDisk.ReadData(pPicture->GetData(), uiPicture);
+	}
+	if (bResult)
+	{
+		pvRest = malloc((size)WIN_HCP65_THEME_REST_BYTES);
+		bResult = (pvRest != NULL) && cDisk.ReadData(pvRest, WIN_HCP65_THEME_REST_BYTES);
 	}
 	cDisk.Close();
 	cDisk.Kill();
@@ -529,7 +552,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 		return NULL;
 	}
 
-	cFile.Init(MemoryFile(pvRest, uiRest));
+	cFile.Init(MemoryFile(pvRest, WIN_HCP65_THEME_REST_BYTES));
 	cFile.Open(EFM_Read);
 	pTheme = OMalloc<CWindowTheme>(pFont);
 	for (i = 0; i < WIN_HCP65_THEME_BUTTON_SETS; i++)

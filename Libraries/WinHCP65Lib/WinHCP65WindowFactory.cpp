@@ -236,22 +236,23 @@ size CWinHCP65WindowFactory::FindWindow(CWinHCP65Window* pcWindow)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On top.  It is shown when it first presents.
+// On top.  It is shown when it first presents.  False if there are
+// WIN_HCP65_MAX_WINDOWS already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65WindowFactory::AddWindow(CWinHCP65Window* pcWindow)
+bool CWinHCP65WindowFactory::AddWindow(CWinHCP65Window* pcWindow)
 {
 	if (FindWindow(pcWindow) != muiNumWindows)
 	{
-		return;
+		return true;
 	}
 	if (muiNumWindows == WIN_HCP65_MAX_WINDOWS)
 	{
-		gcLogger.Error2(__METHOD__, " Too many windows.", NULL);
-		return;
+		return gcLogger.Error2(__METHOD__, " Too many windows.", NULL);
 	}
 	mapcWindows[muiNumWindows] = pcWindow;
 	muiNumWindows++;
+	return true;
 }
 
 

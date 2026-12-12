@@ -19,6 +19,10 @@
 //With the argument WINDOW_TEST_GUARD the program takes the screen, opens the keyboard and gives the screen back still
 //holding it: the console's input falls back to the UART Board's TTL port, and once the program closes the keyboard
 //the console's next read takes it again and lets the UART's port go.  No window is made.
+//
+//With the argument WINDOW_TEST_FILES the program reads the files TestHCP65KernalWindow made to be hard to read
+//(HCP65CleanupPlan1 W1 and W2): a font of WINDOW_TEST_MANY_GLYPHS glyphs, more than 64KB of them, which must be read
+//whole, and the Jewel dark theme's file with 70,000 bytes more, which must be refused.  No window is made.
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -79,6 +83,12 @@
 #define WINDOW_TEST_FRAME_SECOND	14			//and its warning colour.
 #define WINDOW_TEST_CHANGE_X		200
 #define WINDOW_TEST_TEXT			0x5458		//TestHCP65KernalWindow's argument for the label and the text field.
+#define WINDOW_TEST_FILES			0x4649		//TestHCP65KernalWindow's argument for the files hard to read.
+#define WINDOW_TEST_MANY_FONT		"\\Input\\Many.font65"		//TestWinHCP65WriteManyGlyphsFont's,
+#define WINDOW_TEST_MANY_GLYPHS		2200							//of TEST_WIN_HCP65_MANY_GLYPHS glyphs.
+#define WINDOW_TEST_LONG_THEME		"\\Input\\Long.theme"			//The Jewel dark theme's file and 70,000 bytes more.
+#define WINDOW_TEST_MANY_WRONG		19			//The many glyphs' font wasn't read whole,
+#define WINDOW_TEST_LONG_READ		20			//or the long theme was read.
 #define WINDOW_TEST_FONT			"\\Input\\Inter14.font65"		//TestWindowLib's Inter 14, written by the test for the card.
 #define WINDOW_TEST_THEME			"\\Input\\JewelDark.theme"		//The Jewel dark theme's images, made by the test for the card.
 #define WINDOW_TEST_FIELD			"abc"
@@ -500,6 +510,52 @@ static int WindowTestGuard(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// WINDOW_TEST_FILES's: the font of many glyphs read whole, its last glyph
+// its last (its step its index, as TestWinHCP65ManyGlyphsKey makes its
+// key), and the long theme refused.
+//
+//////////////////////////////////////////////////////////////////////////
+static int WindowTestFiles(void)
+{
+	Ptr<CFont>			pFont;
+	Ptr<CWindowTheme>	pTheme;
+	SGlyphDescription*	psGlyph;
+	uint8				auiKey[2];
+	int					iResult;
+
+	iResult = 0;
+	pFont = WinHCP65ReadFont(WINDOW_TEST_MANY_FONT);
+	if (pFont.IsNull() || (pFont->NumGlyphs() != WINDOW_TEST_MANY_GLYPHS))
+	{
+		iResult = WINDOW_TEST_MANY_WRONG;
+	}
+	else
+	{
+		auiKey[0] = (uint8)(1 + (WINDOW_TEST_MANY_GLYPHS - 1) / 255);
+		auiKey[1] = (uint8)(1 + (WINDOW_TEST_MANY_GLYPHS - 1) % 255);
+		psGlyph = pFont->GetGlyphDescription(auiKey, 2);
+		if ((psGlyph == NULL) || (psGlyph->iStep != WINDOW_TEST_MANY_GLYPHS - 1))
+		{
+			iResult = WINDOW_TEST_MANY_WRONG;
+		}
+	}
+	pFont = NULL;
+
+	if (iResult == 0)
+	{
+		pTheme = WinHCP65ReadJewelDarkTheme(WINDOW_TEST_LONG_THEME, Ptr<CFont>());
+		if (pTheme.IsNotNull())
+		{
+			iResult = WINDOW_TEST_LONG_READ;
+		}
+		pTheme = NULL;
+	}
+	return iResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int main(void)
@@ -529,7 +585,11 @@ int main(void)
 	ObjectsInit();
 	gcObjects.DisableValidation();
 
-	if (!cInput.HasMouse())
+	if (KernalGetArgument() == WINDOW_TEST_FILES)
+	{
+		iResult = WindowTestFiles();
+	}
+	else if (!cInput.HasMouse())
 	{
 		iResult = WINDOW_TEST_NO_MOUSE;
 	}

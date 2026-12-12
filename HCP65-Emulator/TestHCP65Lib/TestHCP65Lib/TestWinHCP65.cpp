@@ -408,6 +408,226 @@ void TestWinHCP65Devices(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A little endian uint16 in a file's bytes, and one set.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 TestWinHCP65Uint16(void* pvFile, size uiAt)
+{
+	return (uint16)(((uint8*)pvFile)[uiAt] | (((uint8*)pvFile)[uiAt + 1] << 8));
+}
+
+
+static void TestWinHCP65SetUint16(void* pvFile, size uiAt, uint16 uiValue)
+{
+	((uint8*)pvFile)[uiAt] = (uint8)uiValue;
+	((uint8*)pvFile)[uiAt + 1] = (uint8)(uiValue >> 8);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A file of uiSize bytes, in place of any there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWinHCP65WriteBytes(const char* szFileName, void* pvBytes, lsize uiSize)
+{
+	CFileBasic	cFile;
+	CFileUtil	cFileUtil;
+
+	cFileUtil.Delete(szFileName);  //Writing over a longer one would leave its end.
+	cFile.Init(DiskFile(szFileName));
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(cFile.WriteData(pvBytes, uiSize));
+	cFile.Close();
+	cFile.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestWinHCP65AddZeros(const char* szFileName, lsize uiBytes)
+{
+	CFileBasic	cFile;
+	void*		pvFile;
+	lsize		uiSize;
+	bool		bResult;
+
+	cFile.Init(DiskFile(szFileName));
+	if (!cFile.Open(EFM_Read))
+	{
+		cFile.Kill();
+		return false;
+	}
+	uiSize = (lsize)cFile.Size();
+	pvFile = calloc(1, uiSize + uiBytes);
+	bResult = cFile.ReadData(pvFile, uiSize);
+	cFile.Close();
+	cFile.Kill();
+	if (bResult)
+	{
+		TestWinHCP65WriteBytes(szFileName, pvFile, uiSize + uiBytes);
+	}
+	free(pvFile);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The many glyph font's key of a glyph: two bytes, neither 0.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65ManyGlyphsKey(size uiGlyph, uint8* puiKey)
+{
+	puiKey[0] = (uint8)(1 + uiGlyph / 255);
+	puiKey[1] = (uint8)(1 + uiGlyph % 255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each glyph is a pixel's rectangle of a picture that is all covered.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestWinHCP65WriteManyGlyphsFont(const char* szFileName, size uiGlyphs)
+{
+	CFileBasic	cFile;
+	CFileUtil	cFileUtil;
+	uint8		auiKey[WIN_HCP65_FONT_KEY_MOST];
+	int16		ai[10];
+	uint8		auiCoverage[TEST_WIN_HCP65_MANY_SIZE * TEST_WIN_HCP65_MANY_SIZE];
+	size		i;
+	bool		bResult;
+
+	cFileUtil.Delete(szFileName);
+	cFile.Init(DiskFile(szFileName));
+	if (!cFile.Open(EFM_Write_Create))
+	{
+		cFile.Kill();
+		return false;
+	}
+	bResult = cFile.WriteData(WIN_HCP65_FONT_MAGIC, 4);
+	bResult &= cFile.WriteInt8((uint8)4);
+	bResult &= cFile.WriteData("Many", 4);
+	bResult &= cFile.WriteInt16((int16)4);
+	bResult &= cFile.WriteInt16((int16)12);
+	bResult &= cFile.WriteInt16((int16)4);
+	bResult &= cFile.WriteInt16((uint16)TEST_WIN_HCP65_MANY_SIZE);
+	bResult &= cFile.WriteInt16((uint16)TEST_WIN_HCP65_MANY_SIZE);
+	bResult &= cFile.WriteInt16((uint16)uiGlyphs);
+	memset(auiKey, 0, sizeof(auiKey));
+	memset(ai, 0, sizeof(ai));
+	ai[2] = 1;
+	ai[3] = 1;
+	for (i = 0; bResult && (i < uiGlyphs); i++)
+	{
+		TestWinHCP65ManyGlyphsKey(i, auiKey);
+		bResult &= cFile.WriteInt8((uint8)2);
+		bResult &= cFile.WriteData(auiKey, WIN_HCP65_FONT_KEY_MOST);
+		bResult &= cFile.WriteInt16((int16)i);
+		bResult &= cFile.WriteData(ai, sizeof(ai));
+	}
+	memset(auiCoverage, 0xFF, sizeof(auiCoverage));
+	bResult &= cFile.WriteData(auiCoverage, sizeof(auiCoverage));
+	bResult &= cFile.Close();
+	cFile.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A font of TEST_WIN_HCP65_MANY_GLYPHS glyphs, more than 64KB of them, is
+// read whole (HCP65CleanupPlan1 W1: their bytes were a 16 bit size on the
+// W65C816, which wrapped; the Window kernal test reads the same file on
+// the machine).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65FontManyGlyphs(void)
+{
+	CChars				szFile;
+	Ptr<CFont>			pRead;
+	SGlyphDescription*	psGlyph;
+	uint8				auiKey[2];
+
+	DataIOInit();
+	ObjectsInit();
+
+	szFile.Init(TestKernalOutput("Many.font65"));
+	AssertTrue(TestWinHCP65WriteManyGlyphsFont(szFile.Text(), TEST_WIN_HCP65_MANY_GLYPHS));
+	pRead = WinHCP65ReadFont(szFile.Text());
+	AssertTrue(pRead.IsNotNull());
+	if (pRead.IsNotNull())
+	{
+		AssertSize(TEST_WIN_HCP65_MANY_GLYPHS, pRead->NumGlyphs());
+		TestWinHCP65ManyGlyphsKey(TEST_WIN_HCP65_MANY_GLYPHS - 1, auiKey);
+		psGlyph = pRead->GetGlyphDescription(auiKey, 2);
+		AssertTrue(psGlyph != NULL);
+		if (psGlyph)
+		{
+			AssertInt(TEST_WIN_HCP65_MANY_GLYPHS - 1, psGlyph->iStep);
+		}
+	}
+	pRead = NULL;
+	szFile.Kill();
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A factory takes WIN_HCP65_MAX_WINDOWS windows and refuses the next
+// (HCP65CleanupPlan1 W4: it seemed taken, and the window made).  One it
+// has already is taken again.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65ManyWindows(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				apWindows[WIN_HCP65_MAX_WINDOWS + 1];
+	SLogConfig					sLog;
+	size						i;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFactory = OMalloc<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	ORoot()->Add(pFactory);
+	for (i = 0; i <= WIN_HCP65_MAX_WINDOWS; i++)
+	{
+		apWindows[i] = OMalloc<CWindow>("Many", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+		ORoot()->Add(apWindows[i]);
+	}
+	for (i = 0; i < WIN_HCP65_MAX_WINDOWS; i++)
+	{
+		AssertTrue(pFactory->AddWindow((CWinHCP65Window*)apWindows[i]->GetNativeWindow()));
+	}
+	AssertTrue(pFactory->AddWindow((CWinHCP65Window*)apWindows[0]->GetNativeWindow()));
+	sLog = gcLogger.SetSilent();
+	AssertFalse(pFactory->AddWindow((CWinHCP65Window*)apWindows[WIN_HCP65_MAX_WINDOWS]->GetNativeWindow()));
+	gcLogger.SetConfig(&sLog);
+	for (i = 0; i <= WIN_HCP65_MAX_WINDOWS; i++)
+	{
+		pFactory->RemoveWindow((CWinHCP65Window*)apWindows[i]->GetNativeWindow());
+		ORoot()->Remove(apWindows[i]);
+		apWindows[i] = NULL;
+	}
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The Jewel dark theme, made here as WindowLib makes it everywhere, on
 // one of the back end's windows that is never shown.  The objects must be
 // up.
@@ -541,6 +761,9 @@ void TestWinHCP65Theme(void)
 	CFileUtil					cFileUtil;
 	void*						pvFile;
 	size						uiSize;
+	size						uiPicture;
+	size						uiCel;
+	uint16						uiLeft;
 	EButtonLook					aeLooks[3] = { BL_Normal, BL_Small, BL_Flat };
 	Ptr<CButtonImages>			pMadeButtons;
 	Ptr<CButtonImages>			pReadButtons;
@@ -647,12 +870,24 @@ void TestWinHCP65Theme(void)
 	cFile.Close();
 	cFile.Kill();
 	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
+
+	//The file and a hundred bytes more (HCP65CleanupPlan1 W2: what follows the picture was allocated by the file's
+	//size), then a cel outside the picture: the first button set's first cel's left at the picture's right.
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
+	AssertTrue(TestWinHCP65AddZeros(szShort.Text(), 100));
+	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
+	uiPicture = (size)TestWinHCP65Uint16(pvFile, 4) * TestWinHCP65Uint16(pvFile, 6) * 2;
+	uiCel = 8 + uiPicture + 1 + 4 + 4 * NUM_BUTTON_STATES;
+	uiLeft = TestWinHCP65Uint16(pvFile, uiCel);
+	TestWinHCP65SetUint16(pvFile, uiCel, WIN_HCP65_THEME_WIDTH);
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
+	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
+	TestWinHCP65SetUint16(pvFile, uiCel, uiLeft);
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
+	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNotNull());
+
 	((char*)pvFile)[0] = 'X';
-	cFile.Init(DiskFile(szShort.Text()));
-	AssertTrue(cFile.Open(EFM_Write_Create));
-	AssertTrue(cFile.WriteData(pvFile, uiSize));
-	cFile.Close();
-	cFile.Kill();
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
 	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
 	AssertTrue(WinHCP65ReadJewelDarkTheme(TestKernalOutput("NoSuch.theme"), Ptr<CFont>()).IsNull());
 	free(pvFile);
@@ -757,6 +992,9 @@ void TestWinHCP65Font(void)
 	size						uiMadeOpacity;
 	size						uiCovered;
 	Ptr<CGlyph>					pGlyph;
+	size						uiHeader;
+	size						uiGlyph;
+	uint16						uiRight;
 
 	DataIOInit();
 	ObjectsInit();
@@ -864,12 +1102,21 @@ void TestWinHCP65Font(void)
 	cFile.Close();
 	cFile.Kill();
 	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+
+	//The first glyph's right past the picture's (the glyph after the header, its rectangle after its key's length,
+	//its key and its step), then put back.
+	uiHeader = 4 + 1 + ((uint8*)pvFile)[4] + 6 * 2;
+	uiGlyph = uiHeader + 1 + WIN_HCP65_FONT_KEY_MOST + 2;
+	uiRight = TestWinHCP65Uint16(pvFile, uiGlyph + 4);
+	TestWinHCP65SetUint16(pvFile, uiGlyph + 4, (uint16)(TestWinHCP65Uint16(pvFile, uiHeader - 6) + 1));
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
+	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+	TestWinHCP65SetUint16(pvFile, uiGlyph + 4, uiRight);
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
+	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNotNull());
+
 	((char*)pvFile)[0] = 'X';
-	cFile.Init(DiskFile(szShort.Text()));
-	AssertTrue(cFile.Open(EFM_Write_Create));
-	AssertTrue(cFile.WriteData(pvFile, uiSize));
-	cFile.Close();
-	cFile.Kill();
+	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
 	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
 	AssertTrue(WinHCP65ReadFont(TestKernalOutput("NoSuch.font65")).IsNull());
 	free(pvFile);
@@ -1011,6 +1258,8 @@ void TestWinHCP65(void)
 	TestWinHCP65Devices();
 	TestWinHCP65Theme();
 	TestWinHCP65Font();
+	TestWinHCP65FontManyGlyphs();
+	TestWinHCP65ManyWindows();
 	TestWinHCP65ReadPixels();
 
 	TestStatistics();
