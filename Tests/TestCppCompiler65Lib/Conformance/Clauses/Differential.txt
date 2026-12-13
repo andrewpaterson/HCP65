@@ -612,3 +612,48 @@ short g_13 = -1;
 short g_27;
 unsigned g_35;
 int main() { g_35 = (g_13 >= (g_27 = g_3)) + g_3; return (int)g_35 + 7; }
+
+### Diff23AssignmentTakingObjectByValue | 63 | DifferentialFindings.txt 23, [class.copy] 17: a base's or member's operator=(K0), taking its object by value, is a copy assignment the implicit one calls, its parameter copied (or moved) from the part, passed by address and destroyed after, or as its pieces
+unsigned g_log = 0u;
+void Log(unsigned v) { g_log = g_log * 31u + v; }
+struct P { unsigned z; P() : z(1u) { } void operator=(P) { z = 50u; } };
+struct Q { unsigned z; Q() : z(1u) { } Q(const Q& o) : z(o.z + 100u) { Log(2u); if (o.z == 77u) throw 7; } Q(Q&& o) : z(o.z + 1000u) { Log(5u); }
+	~Q() { Log(3u); } Q& operator=(Q o) { Log(4u); if (o.z == 166u) throw 6; z = o.z; return *this; } };
+struct R { unsigned char c; unsigned short s; R() : c(1), s(2) { } void operator=(const R o) { c = o.c + 1; s = o.s + 2; } };
+struct P1 : P { unsigned f; };
+struct Q1 : Q { unsigned f; };
+struct R1 { unsigned f; R m; R a[2]; };
+int main()
+{
+	int i = 0;
+	P1 a;
+	P1 b;
+	a.f = 6u;
+	b.f = 0u;
+	a = b;
+	if ((a.z == 50u) && (a.f == 0u)) i += 1;
+	{
+		Q1 c;
+		Q1 d;
+		d.z = 5u;
+		g_log = 0u;
+		c = d;
+		if ((c.z == 105u) && (g_log == (2u * 31u + 4u) * 31u + 3u)) i += 2;
+		g_log = 0u;
+		c = Q1();
+		if ((c.z == 1001u) && (g_log == ((5u * 31u + 4u) * 31u + 3u) * 31u + 3u)) i += 4;
+		d.z = 66u;
+		g_log = 0u;
+		try { c = d; } catch (int e) { if (e == 6) i += 8; }
+		d.z = 77u;
+		try { c = d; } catch (int e) { if ((e == 7) && (c.z == 1001u) && (g_log == ((2u * 31u + 4u) * 31u + 3u) * 31u + 2u)) i += 16; }
+	}
+	R1 x;
+	R1 y;
+	y.m.c = 7;
+	y.a[1].s = 9;
+	y.f = 3u;
+	x = y;
+	if ((x.m.c == 8) && (x.m.s == 4) && (x.a[0].c == 2) && (x.a[1].s == 11) && (x.f == 3u)) i += 32;
+	return i;
+}
