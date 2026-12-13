@@ -12,7 +12,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import cppgen, findings, trace, triage
+import cppgen, findings, reduce, trace, triage
 from cppgen import CArg, CClass, CEnum, CParam, Resolve
 
 
@@ -247,6 +247,13 @@ class TestNative(unittest.TestCase):
 				self.assertEqual(dAvr["checksum"], triage.difftest.Checksum(c.stdout), "seed %d" % iSeed)
 				iRan += 1
 			self.assertGreater(iRan, 0, 'no program fitted the AVR')
+			#reduce.py's format check takes a program that throws (with every feature, as seed 1 does).
+			szFile = os.path.join(szWork, 'e1.cpp')
+			with open(szFile, 'w') as f:
+				f.write(cppgen.CGen(1, set(n for n, x in cppgen.FEATURES)).Program())
+			self.assertIn('throw', open(szFile).read())
+			c = subprocess.run(reduce.AVR_COMPILER['cpp'] + ['-mmcu=atmega1284p', '-I' + HERE, '-fsyntax-only', '-Wformat', '-Werror=format', szFile], capture_output=True, text=True)
+			self.assertEqual(c.returncode, 0, c.stderr[:500])
 		finally:
 			shutil.rmtree(szWork)
 

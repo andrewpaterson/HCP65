@@ -47,7 +47,8 @@ INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"\s*$')
 #it isn't kept, as cvise otherwise makes it print by an int, or a cast to one, which a 16 bit int prints half of, so
 #the W65C816 "differs" only for that (2026-12-09-1's a-c-53016, twice).
 CHECKSUM_PRINT = ['platform_main_end(uint32_tcrc,', 'printf("checksum=%04X%04X\\n",(unsignedint)(crc>>16),(unsignedint)(crc&0xFFFFu));']
-AVR_COMPILER = {'c': ['avr-gcc', '-std=c99'], 'cpp': ['avr-g++', '-std=c++14', '-I' + triage.AVR_STD]}
+#avr-g++ with -fexceptions: it has no runtime for them, but the format check builds nothing (set g's seed 96 throws).
+AVR_COMPILER = {'c': ['avr-gcc', '-std=c99'], 'cpp': ['avr-g++', '-std=c++14', '-fexceptions', '-I' + triage.AVR_STD]}
 
 
 def Inline(szText, szRuntime, aszOpen=()):
