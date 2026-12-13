@@ -1294,3 +1294,29 @@ int main()
 	KR r;
 	return G(r);
 }
+
+### Diff38SubscriptOperatorMayThrow | 63 | DifferentialFindings.txt 38, [expr.unary.noexcept] 3, [over.sub] 1: noexcept of a[i] by an object's operator[] asks the function chosen, the const one for a const object, and the conversion making its index
+struct K7 { operator int() { return 1; } };
+struct K9 { operator int() noexcept { return 1; } };
+struct A { int v[3]; int& operator[](int i) { return v[i]; } };
+struct Z { int v[3]; int& operator[](int i) noexcept { return v[i]; } const int& operator[](int i) const { return v[i]; } };
+struct S { int operator[](const char*) noexcept { return 1; } int operator[](K7) noexcept { return 2; } };
+int main()
+{
+	int i = 0;
+	A a;
+	Z z;
+	const Z& cz = z;
+	S s;
+	K7 o;
+	K9 p;
+	if (!noexcept(a[1]) && noexcept(z[1]) && !noexcept(cz[1])) i += 1;
+	if (!noexcept(z[o]) && noexcept(z[p])) i += 2;
+	if (noexcept(s["x"]) && noexcept(s[o])) i += 4;
+	if (!noexcept(a[1] = 2) && noexcept(z[1] = 2)) i += 8;
+	a[1] = 5;
+	z[o] = 6;
+	if ((a[1] == 5) && (cz[1] == 6) && (s[o] == 2)) i += 16;
+	if (!noexcept(z[1] + o)) i += 32;
+	return i;
+}

@@ -23214,4 +23214,32 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return G(r);\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 38, [expr.unary.noexcept] 3, [over.sub] 1: noexcept of a[i] by an object's operator[] asks the function chosen, the const one for a const object, and the conversion making its index
+	{
+		"Diff38SubscriptOperatorMayThrow", 63,
+		"struct K7 { operator int() { return 1; } };\n"
+		"struct K9 { operator int() noexcept { return 1; } };\n"
+		"struct A { int v[3]; int& operator[](int i) { return v[i]; } };\n"
+		"struct Z { int v[3]; int& operator[](int i) noexcept { return v[i]; } const int& operator[](int i) const { return v[i]; } };\n"
+		"struct S { int operator[](const char*) noexcept { return 1; } int operator[](K7) noexcept { return 2; } };\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	A a;\n"
+		"	Z z;\n"
+		"	const Z& cz = z;\n"
+		"	S s;\n"
+		"	K7 o;\n"
+		"	K9 p;\n"
+		"	if (!noexcept(a[1]) && noexcept(z[1]) && !noexcept(cz[1])) i += 1;\n"
+		"	if (!noexcept(z[o]) && noexcept(z[p])) i += 2;\n"
+		"	if (noexcept(s[\"x\"]) && noexcept(s[o])) i += 4;\n"
+		"	if (!noexcept(a[1] = 2) && noexcept(z[1] = 2)) i += 8;\n"
+		"	a[1] = 5;\n"
+		"	z[o] = 6;\n"
+		"	if ((a[1] == 5) && (cz[1] == 6) && (s[o] == 2)) i += 16;\n"
+		"	if (!noexcept(z[1] + o)) i += 32;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };
