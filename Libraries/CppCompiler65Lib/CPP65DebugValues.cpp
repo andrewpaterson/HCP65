@@ -83,8 +83,6 @@ static bool IsCharacter(SAsmDebugType* psType)
 //////////////////////////////////////////////////////////////////////////
 static void AppendCharacter(CChars* pszDest, uint8 uiCharacter, char cQuote)
 {
-	char	sz[8];
-
 	switch (uiCharacter)
 	{
 	case '\n':
@@ -113,8 +111,7 @@ static void AppendCharacter(CChars* pszDest, uint8 uiCharacter, char cQuote)
 	}
 	else
 	{
-		snprintf(sz, sizeof(sz), "\\x%02x", uiCharacter);
-		pszDest->Append(sz);
+		pszDest->Append("\\x")->AppendHexLower(uiCharacter, 2);
 	}
 }
 
@@ -415,13 +412,11 @@ bool CCPP65DebugValues::Format(SCPP65DebugValue* psValue, CChars* pszDest)
 		{
 			if (psValue->uiFormat != CPP65DF_String)
 			{
-				snprintf(sz, sizeof(sz), "0x%0*x ", CPP65DebugAddressDigits(psValue->pcRecords), uiAddress);
-				pszDest->Append(sz);
+				pszDest->Append("0x")->AppendHexLower(uiAddress, CPP65DebugAddressDigits(psValue->pcRecords))->Append(' ');
 			}
 			return AppendString(psValue->pcRecords, (EAsmStackSpace)psValue->uiSpace, uiAddress, CPP65_DEBUG_STRING_MOST, pszDest);
 		}
-		snprintf(sz, sizeof(sz), "0x%0*x", CPP65DebugAddressDigits(psValue->pcRecords), uiAddress);
-		pszDest->Append(sz);
+		pszDest->Append("0x")->AppendHexLower(uiAddress, CPP65DebugAddressDigits(psValue->pcRecords));
 		return true;
 	}
 }
@@ -955,22 +950,20 @@ bool CCPP65DebugValues::ReadLong(CAsmDebugRecords* pcRecords, EAsmStackSpace eSp
 void CCPP65DebugValues::AppendInteger(SCPP65DebugValue* psValue, SAsmDebugType* psType, uint64 uiValue, CChars* pszDest)
 {
 	uint64	uiMask;
-	char	sz[32];
 
 	uiMask = (psType->uiBytes >= 8) ? ~(uint64)0 : ((uint64)1 << (psType->uiBytes * 8)) - 1;
 	if ((psValue->uiFormat == CPP65DF_Hexadecimal) || (mbHexadecimal && (psValue->uiFormat != CPP65DF_Decimal)))
 	{
-		snprintf(sz, sizeof(sz), "0x%0*llx", (int)(psType->uiBytes * 2), (unsigned long long)(uiValue & uiMask));
+		pszDest->Append("0x")->AppendHexLower(uiValue & uiMask, psType->uiBytes * 2);
 	}
 	else if (psType->uiFlags & ADTF_Signed)
 	{
-		snprintf(sz, sizeof(sz), "%lld", (long long)uiValue);
+		pszDest->Append((int64)uiValue);
 	}
 	else
 	{
-		snprintf(sz, sizeof(sz), "%llu", (unsigned long long)(uiValue & uiMask));
+		pszDest->Append((uint64)(uiValue & uiMask));
 	}
-	pszDest->Append(sz);
 	if (IsCharacter(psType))
 	{
 		pszDest->Append(" '");
