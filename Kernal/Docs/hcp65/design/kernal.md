@@ -381,7 +381,9 @@ slot's call state ([`SKernalCallState`]'s `iThreadDelta`, 0 for main), and [`Ker
 `$F000` in the program's bank 0 as it switches to the slot.  The compiler adds that word to every `thread_local`'s
 address ([Start-up and Exit](../../compiler/reference/startup.md#each-threads-own)).  UserLib makes the thread's
 objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from the thread's own exit list
-in [`KernalEndThread`].
+in [`KernalEndThread`].  A static local the threads share has a guard recording which thread makes it: another
+thread reaching it sleeps on the guard with the same wait on an address a lock uses, until the maker wakes it
+([Objects at Run Time](../../compiler/reference/objects.md#static-local-guards)).
 
 A program ends when its main returns, a thread calls exit, or it is ended: [`KernalProcessEnded`] records the
 program's result on its main slot once, asks every other slot of the program to end, and frees the program's

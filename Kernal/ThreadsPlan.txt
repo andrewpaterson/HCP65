@@ -1,6 +1,6 @@
-Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); Part B and C1 built 2026-12-13
-Next: C2 (static locals' guards: written, switched off; a test program loops with it on), then D1 to G
+Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
+outstanding items"); Part A done (A1 measured 2026-12-13); Parts B and C built 2026-12-13
+Next: D1 (Libc65 per thread and its locks, with the threads define: Q10), then E1 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -309,6 +309,15 @@ C2  T7's static locals' guards: another thread waits, the same thread traps; a c
     with COP 22 when it was 3.  Those three routines aren't committed: added to Libc65's IRW65C816Runtime-Common.asm,
     they hang the three parts even with the guard off (16 s without them, over 2 minutes with either section alone;
     not the weak reference to __ThreadDelta).  Next: find the hang, then turn it on, then the cases.
+    Done 2026-12-13.  There was no hang: after plp the assembler didn't know A's width, so the runtime file failed to
+    assemble, every routine was missing from the link, and the tests (BASELIB_BREAK=0) ran empty memory in lockstep
+    to the step limit.  A .width after each plp; the guard turned on; the routines in Libc65's
+    IRW65C816Runtime-Common.asm (the kernal links them into its seldom code; __data_end $3BD99).  A driver, linked
+    against the kernal with no start up, reads __ThreadDelta as 0 through a weak reference.  Tests:
+    TestCPP816SharedGuards (made once; reached again by its maker, the program stops in R_GuardAcquire),
+    TestCPPObjectsGuardReset's W65C816 text (R_GuardAbort when the initialiser throws), and threads.exe's
+    ThreadsStaticLocals (a second thread reaches a static local whose constructor sleeps, waits, and gets the made
+    object; fails when R_GuardAcquire doesn't wait).
 
 Part D: Libc65
 D1  T7: errno and the exceptions per thread, the locks on malloc, the pool, stdio, atexit and host.cpp; a test in

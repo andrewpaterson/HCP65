@@ -1000,10 +1000,11 @@ void TestCPPObjectsDynamicCastArguments(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // With exceptions, a static local whose constructor throws has its guard
-// set back to 0, so it is made again the next time; a static local of an
-// inline function has its object and guard labelled for the function,
-// global and COMDAT, and one of a function only its unit writes local
-// labels.
+// set back to 0, so it is made again the next time (on the W65C816 the
+// runtime's R_GuardAbort does it, the guard being shared by threads:
+// CCPPTarget::HasSharedGuard); a static local of an inline function has
+// its object and guard labelled for the function, global and COMDAT, and
+// one of a function only its unit writes local labels.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPObjectsGuardReset(void)
@@ -1019,15 +1020,17 @@ void TestCPPObjectsGuardReset(void)
 	{
 		"\t\t.section bss._h__Fi__S0_w, comdat\n",
 		"\t\t.global _h__Fi__S0_w\n",
-		"\t\t.section bss._h__Fi__G0_w, comdat\n"
-		"\t\t.global _h__Fi__G0_w\n"
-		"_h__Fi__G0_w:\n",
-		"\t\t.section bss.G0_v\n"
-		"G0_v:\n",
 		NULL
 	};
 	static const char*	asz65C64[] =
 	{
+		"\t\t.section bss._h__Fi__G0_w, comdat\n"
+		"\t\t.global _h__Fi__G0_w\n"
+		"_h__Fi__G0_w:\n"
+		"\t\t.space 1\n",
+		"\t\t.section bss.G0_v\n"
+		"G0_v:\n"
+		"\t\t.space 1\n",
 		"\t\tcpy A, 0\n"
 		"\t\tcpyx [_h__Fi__G0_w]:8, A\n",
 		"\t\tcpy A, 0\n"
@@ -1036,10 +1039,18 @@ void TestCPPObjectsGuardReset(void)
 	};
 	static const char*	aszW65C816[] =
 	{
-		"\t\tlda 0\n"
-		"\t\tsta [_h__Fi__G0_w + 0]:24\n",
-		"\t\tlda 0\n"
-		"\t\tsta [G0_v + 0]:24\n",
+		"\t\t.section bss._h__Fi__G0_w, comdat\n"
+		"\t\t.align 2\n"
+		"\t\t.global _h__Fi__G0_w\n"
+		"_h__Fi__G0_w:\n"
+		"\t\t.space 6\n",
+		"\t\t.section bss.G0_v\n"
+		"\t\t.align 2\n"
+		"G0_v:\n"
+		"\t\t.space 6\n",
+		"\t\tjsl R_GuardAcquire\n",
+		"\t\tjsl R_GuardRelease\n",
+		"\t\tjsl R_GuardAbort\n",
 		NULL
 	};
 	static const char*	aszNeither[] =

@@ -2,7 +2,8 @@
 //B2 to C1).  Run as the start up program (argument 0) it starts threads and checks what the thread calls
 //(HCP65User.h's KernalStartThread and the rest) do; a lock on KernalWaitOnAddress that eight threads count under;
 //the heap and shared memory one thread maps seen by another; that code with I set isn't switched away from until
-//a whole turn more (T5); and each thread's own thread_local objects, made as it starts and destroyed as it ends (T6).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
+//a whole turn more (T5); each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
+//a static local that a second thread reaches while the first is making it, which it waits for (T7).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
 //check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
 //     with KERNAL_RESULT_STACK_OVERFLOW.
@@ -63,6 +64,15 @@ struct SThreadsLocal
 };
 static thread_local uint16			gtuiThreadsValue = 4;
 static thread_local SThreadsLocal	gtsThreadsLocal;
+
+//A static local slow to make (T7): its constructor sleeps, so another thread reaches it while it is made.
+static volatile uint16	guiThreadsSlowMade;
+struct SThreadsSlow
+{
+	uint16	uiValue;
+
+	SThreadsSlow() { guiThreadsSlowMade++; KernalSleep(5); uiValue = 42; }
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -744,6 +754,47 @@ static int ThreadsThreadLocals(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The slow static local's value: the first thread to reach it makes it,
+// sleeping as it does; another waits until it is made.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsSlowValue(void* pvArgument)
+{
+	static SThreadsSlow	sSlow;
+
+	return (void*)(uint32)sSlow.uiValue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A static local's guard shared by threads (T7, the compiler's
+// CCPPTarget::HasSharedGuard): two threads reach it, the second while the
+// first sleeps in its constructor; it is made once and both get its value.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsStaticLocals(void)
+{
+	uint16	auiThreads[2];
+	void*	pvResult;
+
+	THREADS_CHECK(KernalStartThread(ThreadsSlowValue, NULL, 0, &auiThreads[0]) == KERNAL_RESULT_SUCCESS);
+	KernalSleep(1);
+	THREADS_CHECK(guiThreadsSlowMade == 1);
+	THREADS_CHECK(KernalStartThread(ThreadsSlowValue, NULL, 0, &auiThreads[1]) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitForThread(auiThreads[0], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK((uint32)pvResult == 42);
+	THREADS_CHECK(KernalWaitForThread(auiThreads[1], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK((uint32)pvResult == 42);
+	THREADS_CHECK(guiThreadsSlowMade == 1);
+	THREADS_CHECK((uint32)ThreadsSlowValue(NULL) == 42);
+	THREADS_CHECK(guiThreadsSlowMade == 1);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Programs with threads ending: by a thread's overflow, main's return,
 // their parent and a thread's exit.  Each leaves every slot free.
 //
@@ -854,6 +905,11 @@ int main(int argc, char** argv)
 		return iLine;
 	}
 	iLine = ThreadsThreadLocals();
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	iLine = ThreadsStaticLocals();
 	if (iLine != 0)
 	{
 		return iLine;

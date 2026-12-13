@@ -6613,6 +6613,53 @@ void TestCPP816ThreadBlocks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A static local's guard that threads share (CCPPTarget::HasSharedGuard,
+// Kernal/ThreadsPlan.txt C2): taken through the runtime's R_GuardAcquire,
+// the object is made once however often its declaration is reached; and
+// reached again by the thread making it (here through its own
+// initialiser), the program stops in R_GuardAcquire, before the second
+// Log, with its stack where it was (the run doesn't return).  Another thread waiting for it is threads.exe's (TestHCP65Lib).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816SharedGuards(void)
+{
+	static const char*	szOnce =
+		"int giMade;\n"
+		"struct W { int w; W(int a) : w(a) { giMade++; } ~W() { giMade += 100; } };\n"
+		"int Get(int a) { static W w(a); return w.w; }\n"
+		"int main(void) { int r = Get(3) + Get(4) + Get(5); return r * 10 + giMade; }\n";
+	static const char*	szAgain =
+		"int giNext;\n"
+		"void Log(long l) { ((volatile long*)0x100000)[giNext] = l; giNext++; }\n"
+		"int Make(int n);\n"
+		"int Get(int n) { static int v = Make(n); return v; }\n"
+		"int Make(int n) { Log(n + 10); return (n > 0) ? Get(n - 1) : 5; }\n"
+		"int main(void) { Log(1); Get(1); Log(2); return 0; }\n";
+	static const char*	aszNone[] = { NULL };
+	uint32				auiResults[4];
+	CChars				szListing;
+
+	AssertInt(91, TestCPP816Run(szOnce, false));
+	szListing.Init();
+	TestCPP816RunListed(szOnce, aszNone, &szListing, NULL, 0, false);
+	AssertTrue(szListing.Contains("jsl R_GuardAcquire"));
+	AssertTrue(szListing.Contains("jsl R_GuardRelease"));
+	AssertFalse(szListing.Contains("R_RecursiveInit"));
+	szListing.Kill();
+
+	memset(auiResults, 0, sizeof(auiResults));
+	szListing.Init();
+	TestCPP816RunListed(szAgain, aszNone, &szListing, auiResults, 4, false);
+	szListing.Kill();
+	AssertInt(1, (int)auiResults[0]);
+	AssertInt(11, (int)auiResults[1]);
+	AssertInt(0, (int)auiResults[2]);
+	AssertInt(0, (int)auiResults[3]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What is in an inline function or a template's instance is one thing in
 // every unit (TestCPP65GeneratorSharedInline's project, for the W65C816):
 // static locals, lambdas' closures and their static locals, a lambda's
@@ -7437,6 +7484,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816Exit());
 	TEST_PART(TestCPP816ExitOrder());
 	TEST_PART(TestCPP816ThreadBlocks());
+	TEST_PART(TestCPP816SharedGuards());
 	TEST_PART(TestCPP816SharedInline());
 	TEST_PART(TestCPP816InlineVariable());
 	TEST_PART(TestCPP816KeepUnusedObjects());

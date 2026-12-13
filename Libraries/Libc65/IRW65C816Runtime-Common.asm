@@ -3040,3 +3040,142 @@ R816_Ctz32_HighHigh:
 R816_Ctz32_Zero:
 		lda 32
 		rtl
+
+
+; R_GuardAcquire, R_GuardRelease and R_GuardAbort: a static local's guard that the program's threads share
+; (CommonLibraries' CCPPTarget::HasSharedGuard, Kernal/ThreadsPlan.txt T7), each taking the guard's address pushed, as a
+; call does.  The guard is a byte, 0 (not made), 1 (being made), 2 (made) or 3 (being made and waited for), a byte of
+; 0, then the __ThreadDelta of the thread making it, which is each thread's own (0 for main, and where the start up
+; doesn't define it: a weak reference).  The compiled code tests for 2 itself.  The guard is read and written with
+; I set, which the kernal doesn't switch threads in (T5); plp puts back the caller's widths, 16 bits.
+;	R_GuardAcquire: 1 in A when the guard was 0, now 1 and this thread's: the caller makes the object.  0 when it is
+;	made.  Being made by this thread is a declaration reached again while its object is made: the program stops, as
+;	R_RecursiveInit does.  Being made by another, it is marked 3 and the thread waits on its first word (the kernal's
+;	wait on an address, COP 21, for the word 0x0003) until woken, then looks again.
+;	R_GuardRelease: 2 (made); R_GuardAbort: 0 (its initialiser threw, and the next to reach it makes it).  Either
+;	wakes every thread waiting when it was 3 (COP 22).
+		.section text.R_GuardAcquire
+		.weak __ThreadDelta
+		.global R_GuardAcquire
+R_GuardAcquire:
+		.width (A, X), 16
+		phd
+		tsc
+		tcd
+R_GuardAcquire_Again:
+		php
+		sei
+		ldy 0
+		lda [[D + 6]:24 + Y]
+		and 0xFF
+		bne R_GuardAcquire_Started
+		lda 1
+		sta [[D + 6]:24 + Y]
+		jsr R_GuardThread
+		ldy 2
+		sta [[D + 6]:24 + Y]
+		ldy 4
+		txa
+		sta [[D + 6]:24 + Y]
+		plp
+		.width (A, X), 16
+		lda 1
+		pld
+		rtl
+R_GuardAcquire_Started:
+		cmp 2
+		bne R_GuardAcquire_Busy
+		plp
+		.width (A, X), 16
+		lda 0
+		pld
+		rtl
+R_GuardAcquire_Busy:
+		jsr R_GuardThread
+		ldy 2
+		cmp [[D + 6]:24 + Y]
+		bne R_GuardAcquire_Wait
+		txa
+		ldy 4
+		cmp [[D + 6]:24 + Y]
+		bne R_GuardAcquire_Wait
+		stp
+R_GuardAcquire_Wait:
+		ldy 0
+		lda 3
+		sta [[D + 6]:24 + Y]
+		plp
+		.width (A, X), 16
+		pea 0xFFFF
+		pea 0xFFFF
+		pea 3
+		lda [D + 8]
+		pha
+		lda [D + 6]
+		pha
+		tsc
+		inc A
+		cop 21
+		ply
+		ply
+		ply
+		ply
+		ply
+		bra R_GuardAcquire_Again
+
+; The running thread's __ThreadDelta in A (low) and X (high), 0 without one.
+R_GuardThread:
+		lda __ThreadDelta & 0xFFFF
+		ora __ThreadDelta >> 16
+		beq R_GuardThread_None
+		lda [__ThreadDelta + 2]:24
+		tax
+		lda [__ThreadDelta + 0]:24
+		rts
+R_GuardThread_None:
+		ldx 0
+		rts
+
+		.section text.R_GuardRelease
+		.global R_GuardRelease, R_GuardAbort
+R_GuardRelease:
+		.width (A, X), 16
+		lda 2
+		bra R_GuardGiveUp
+R_GuardAbort:
+		.width (A, X), 16
+		lda 0
+R_GuardGiveUp:
+		phd
+		tax
+		tsc
+		tcd
+		php
+		sei
+		ldy 0
+		lda [[D + 6]:24 + Y]
+		tay
+		txa
+		tyx
+		ldy 0
+		sta [[D + 6]:24 + Y]
+		plp
+		.width (A, X), 16
+		txa
+		and 0xFF
+		cmp 3
+		bne R_GuardGiveUp_Done
+		pea 0xFFFF
+		lda [D + 8]
+		pha
+		lda [D + 6]
+		pha
+		tsc
+		inc A
+		cop 22
+		ply
+		ply
+		ply
+R_GuardGiveUp_Done:
+		pld
+		rtl
