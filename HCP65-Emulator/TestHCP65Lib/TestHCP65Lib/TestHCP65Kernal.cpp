@@ -53,7 +53,7 @@
 #include "TestHCP65KernalProfiler.h"
 
 
-#define TEST_KERNAL_OUTPUT_PATHS	64	//TestKernalOutput's names.
+#define TEST_KERNAL_OUTPUT_PATHS	256	//TestKernalOutput's names: a whole run has 75 cards (2026-12-13).
 #define TEST_KERNAL_CACHE_WAIT		900	//Seconds TestKernalCacheClaim waits for another process's build.
 #include "../../../ModPlay/ModPlaySamples.h"
 
