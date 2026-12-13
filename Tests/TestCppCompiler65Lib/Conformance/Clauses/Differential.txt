@@ -453,3 +453,60 @@ int main()
 	if (moved.v == 25 && q.k.v == 0) i += 32;
 	return i;
 }
+
+### Diff17ConvertedToBaseObject | 7 | DifferentialFindings.txt 17: an object initialised from a conversion function returning a class derived from its own is copied from that class's temporary, not made in its place, which it would write past
+struct X { unsigned x; X() : x(5u) { } };
+struct K3 { unsigned a; K3(unsigned v) : a(v) { } K3(const K3& o) : a(o.a + 10u) { } virtual unsigned f() const { return 1u; } virtual ~K3() { } };
+struct K4 : X, K3 { long long b; unsigned c; K4(unsigned v) : K3(v), b(-1), c(0xFFFFFFFFu) { } unsigned f() const { return 2u; } };
+struct K7 { unsigned m; K7(unsigned v) : m(v) { } operator K4() const { return K4(m); } };
+struct P3 { unsigned a; };
+struct P4 : P3 { long long b; unsigned c; };
+struct P7 { P4 p; operator P4() const { return p; } };
+static unsigned sliced(unsigned v)
+{
+	unsigned before = v;
+	K7 o(v);
+	unsigned after = v + 1u;
+	K3 s = o;
+	return (s.a == v + 10u && s.f() == 1u && before == v && after == v + 1u) ? 1u : 0u;
+}
+int main()
+{
+	int i = 0;
+	if (sliced(3u) == 1u) i += 1;
+	unsigned before = 9u;
+	P7 q;
+	unsigned after = 10u;
+	q.p.a = 6u;
+	q.p.b = -1;
+	q.p.c = 0xFFFFFFFFu;
+	P3 t = q;
+	if (t.a == 6u && before == 9u && after == 10u) i += 2;
+	unsigned last = 11u;
+	P3 u = q;
+	if (u.a == 6u && last == 11u) i += 4;
+	return i;
+}
+
+### Diff19ConvertedToBaseReference | 7 | DifferentialFindings.txt 19: a const reference to a base bound through a conversion function returning a derived class binds to the base part of a temporary of that class, which lasts as long as the reference (a parameter's, the call)
+static int g_dead = 0;
+struct X { unsigned x; X() : x(5u) { } virtual ~X() { } };
+struct K0 { unsigned a; K0(unsigned v) : a(v) { } virtual unsigned f() const { return a; } virtual ~K0() { } };
+struct K1 : X, K0 { long long b; unsigned c; K1(unsigned v) : K0(v), b(-1), c(v * 2u) { } K1(const K1& o) : X(o), K0(o), b(o.b), c(o.c) { } unsigned f() const { return a + c + x; } ~K1() { g_dead++; } };
+struct K2 { unsigned m; K2(unsigned v) : m(v) { } operator K1() const { return K1(m); } };
+static unsigned use(const K0& r) { return r.f(); }
+int main()
+{
+	int i = 0;
+	unsigned before = 1u;
+	K2 o(4u);
+	unsigned after = 2u;
+	{
+		const K0& r = o;
+		if (r.f() == 4u + 8u + 5u && r.a == 4u && g_dead == 0) i += 1;
+	}
+	if (g_dead == 1 && before == 1u && after == 2u) i += 2;
+	unsigned used = use(o);
+	if (used == 17u && g_dead == 2) i += 4;
+	return i;
+}
