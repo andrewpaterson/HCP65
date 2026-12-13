@@ -657,3 +657,93 @@ int main()
 	if ((x.m.c == 8) && (x.m.s == 4) && (x.a[0].c == 2) && (x.a[1].s == 11) && (x.f == 3u)) i += 32;
 	return i;
 }
+
+### Diff25ConstObjectConvertedByConstFunction | 31 | DifferentialFindings.txt 25, [over.match.funcs] 4, [over.match.best] 1: a const object is converted only by its class's const conversion functions, to a class, to int, to a const reference, to bool and for an argument; with a function and a const one, a const object takes the const one and another object the other
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K1 { unsigned a; };
+struct K7 { K4 m; int v; operator K4() const { K4 k = m; k.c += 10u; return k; } operator int() const { return v; } explicit operator bool() const { return v > 2; }
+	operator const K1&() const { static K1 s = { 9u }; return s; } };
+struct K8 { K4 m; operator K4() { K4 k = m; k.c = 1u; return k; } operator K4() const { K4 k = m; k.c = 2u; return k; } };
+unsigned f(int i) { return (unsigned)i + 1u; }
+unsigned h(K4 k) { return k.c; }
+int main()
+{
+	int i = 0;
+	K7 o0;
+	o0.m.c = 2u;
+	o0.v = 3;
+	const K7 o = o0;
+	K4 k = o;
+	K4 j = K4(o);
+	int n = o;
+	const K1& r = o;
+	if ((k.c == 12u) && (j.c == 12u)) i += 1;
+	if ((n == 3) && (f(o) == 4u)) i += 2;
+	if ((r.a == 9u) && (h(o) == 12u)) i += 4;
+	if (o) i += 8;
+	const K8 c{};
+	K8 d{};
+	K4 a = c;
+	K4 b = d;
+	if ((a.c == 2u) && (b.c == 1u)) i += 16;
+	return i;
+}
+
+### Diff25ConstObjectToClassRefused | REFUSED | DifferentialFindings.txt 25, [over.match.copy] 1, [over.match.funcs] 4: K4 k = o, o a const object whose operator K4() isn't const
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K1 { unsigned a; };
+struct K7 { K4 m; operator K4() { return m; } };
+int main()
+{
+	const K7 o{};
+	K4 k = o;
+	return (int)k.c;
+}
+
+### Diff25ConstObjectToIntRefused | REFUSED | DifferentialFindings.txt 25, [over.match.conv] 1, [over.match.funcs] 4: int i = o, o a const object whose operator int() isn't const
+struct K7 { int v; operator int() { return v; } };
+int main()
+{
+	const K7 o{3};
+	int i = o;
+	return i;
+}
+
+### Diff25ConstObjectConditionRefused | REFUSED | DifferentialFindings.txt 25, [conv] 4, [over.match.funcs] 4: if (o), o a const object whose explicit operator bool() isn't const
+struct K7 { int v; explicit operator bool() { return v != 0; } };
+int main()
+{
+	const K7 o{3};
+	if (o) return 1;
+	return 0;
+}
+
+### Diff25ConstObjectReferenceRefused | REFUSED | DifferentialFindings.txt 25, [over.match.ref] 1, [over.match.funcs] 4: const K1& r = o, o a const object whose operator K1&() isn't const
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K1 { unsigned a; };
+struct K7 { K1 m; operator K1&() { return m; } };
+int main()
+{
+	const K7 o{{5u}};
+	const K1& r = o;
+	return (int)r.a;
+}
+
+### Diff25ConstObjectArgumentRefused | REFUSED | DifferentialFindings.txt 25, [over.best.ics] 4, [over.match.funcs] 4: f(o), f(int), o a const object whose operator int() isn't const
+struct K7 { int v; operator int() { return v; } };
+int f(int i) { return i + 1; }
+int main()
+{
+	const K7 o{3};
+	return f(o);
+}
+
+### Diff25ConstThisConvertedRefused | REFUSED | DifferentialFindings.txt 25, [class.this] 1, [over.match.funcs] 4: *this in a const member function converted by an operator K4() that isn't const
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K1 { unsigned a; };
+struct K7 { K4 m; operator K4() { return m; } unsigned g() const { K4 k = *this; return k.c; } };
+int main()
+{
+	K7 o;
+	return (int)o.g();
+}

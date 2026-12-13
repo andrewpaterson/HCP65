@@ -22511,4 +22511,108 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 25, [over.match.funcs] 4, [over.match.best] 1: a const object is converted only by its class's const conversion functions, to a class, to int, to a const reference, to bool and for an argument; with a function and a const one, a const object takes the const one and another object the other
+	{
+		"Diff25ConstObjectConvertedByConstFunction", 31,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct K1 { unsigned a; };\n"
+		"struct K7 { K4 m; int v; operator K4() const { K4 k = m; k.c += 10u; return k; } operator int() const { return v; } explicit operator bool() const { return v > 2; }\n"
+		"	operator const K1&() const { static K1 s = { 9u }; return s; } };\n"
+		"struct K8 { K4 m; operator K4() { K4 k = m; k.c = 1u; return k; } operator K4() const { K4 k = m; k.c = 2u; return k; } };\n"
+		"unsigned f(int i) { return (unsigned)i + 1u; }\n"
+		"unsigned h(K4 k) { return k.c; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	K7 o0;\n"
+		"	o0.m.c = 2u;\n"
+		"	o0.v = 3;\n"
+		"	const K7 o = o0;\n"
+		"	K4 k = o;\n"
+		"	K4 j = K4(o);\n"
+		"	int n = o;\n"
+		"	const K1& r = o;\n"
+		"	if ((k.c == 12u) && (j.c == 12u)) i += 1;\n"
+		"	if ((n == 3) && (f(o) == 4u)) i += 2;\n"
+		"	if ((r.a == 9u) && (h(o) == 12u)) i += 4;\n"
+		"	if (o) i += 8;\n"
+		"	const K8 c{};\n"
+		"	K8 d{};\n"
+		"	K4 a = c;\n"
+		"	K4 b = d;\n"
+		"	if ((a.c == 2u) && (b.c == 1u)) i += 16;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [over.match.copy] 1, [over.match.funcs] 4: K4 k = o, o a const object whose operator K4() isn't const
+	{
+		"Diff25ConstObjectToClassRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct K1 { unsigned a; };\n"
+		"struct K7 { K4 m; operator K4() { return m; } };\n"
+		"int main()\n"
+		"{\n"
+		"	const K7 o{};\n"
+		"	K4 k = o;\n"
+		"	return (int)k.c;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [over.match.conv] 1, [over.match.funcs] 4: int i = o, o a const object whose operator int() isn't const
+	{
+		"Diff25ConstObjectToIntRefused", CONFORMANCE_REFUSED,
+		"struct K7 { int v; operator int() { return v; } };\n"
+		"int main()\n"
+		"{\n"
+		"	const K7 o{3};\n"
+		"	int i = o;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [conv] 4, [over.match.funcs] 4: if (o), o a const object whose explicit operator bool() isn't const
+	{
+		"Diff25ConstObjectConditionRefused", CONFORMANCE_REFUSED,
+		"struct K7 { int v; explicit operator bool() { return v != 0; } };\n"
+		"int main()\n"
+		"{\n"
+		"	const K7 o{3};\n"
+		"	if (o) return 1;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [over.match.ref] 1, [over.match.funcs] 4: const K1& r = o, o a const object whose operator K1&() isn't const
+	{
+		"Diff25ConstObjectReferenceRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct K1 { unsigned a; };\n"
+		"struct K7 { K1 m; operator K1&() { return m; } };\n"
+		"int main()\n"
+		"{\n"
+		"	const K7 o{{5u}};\n"
+		"	const K1& r = o;\n"
+		"	return (int)r.a;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [over.best.ics] 4, [over.match.funcs] 4: f(o), f(int), o a const object whose operator int() isn't const
+	{
+		"Diff25ConstObjectArgumentRefused", CONFORMANCE_REFUSED,
+		"struct K7 { int v; operator int() { return v; } };\n"
+		"int f(int i) { return i + 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	const K7 o{3};\n"
+		"	return f(o);\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 25, [class.this] 1, [over.match.funcs] 4: *this in a const member function converted by an operator K4() that isn't const
+	{
+		"Diff25ConstThisConvertedRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct K1 { unsigned a; };\n"
+		"struct K7 { K4 m; operator K4() { return m; } unsigned g() const { K4 k = *this; return k.c; } };\n"
+		"int main()\n"
+		"{\n"
+		"	K7 o;\n"
+		"	return (int)o.g();\n"
+		"}\n"
+	},
 };

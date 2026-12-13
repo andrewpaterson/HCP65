@@ -66,4 +66,6 @@ static const SConformanceChecked gasConformanceChecked[] =
 		"" },
 	{ "Clause20",
 		"MetaPolymorphicIncompleteRefused(M) MetaBaseOfIncompleteDerivedRefused(M) " },
+	{ "Differential",
+		"Diff25ConstObjectConvertedByConstFunction(F) Diff25ConstObjectConditionRefused(M) " },
 };
