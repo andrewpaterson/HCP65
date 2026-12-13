@@ -23040,4 +23040,45 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 36, [expr.static.cast] 4, [expr.cast] 4, [dcl.init.ref] 5: static_cast<T&>(x) and (T&)x are the reference T& t(x) would be where x is of no type of T's: bound to what x's conversion function returns, or to a temporary made from x; (T&)x is a reinterpret_cast only where that isn't one
+	{
+		"Diff36ReferenceCastInitialises", 255,
+		"struct K4 { unsigned c; K4() noexcept : c(7u) { } K4(unsigned v) : c(v) { } };\n"
+		"struct KR { unsigned pad[3]; K4 m; KR() : pad{1u, 2u, 3u} { } operator K4&() { m.c = 9u; return m; } };\n"
+		"struct KV { operator K4() { K4 k; k.c = 11u; return k; } operator unsigned() { return 13u; } };\n"
+		"struct B { unsigned c; B() : c(3u) { } };\n"
+		"struct D : B { unsigned e; D() : e(4u) { } };\n"
+		"unsigned G(const K4& k) { return k.c; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	KR r;\n"
+		"	KV v;\n"
+		"	D d;\n"
+		"	B& b = d;\n"
+		"	float f = 2.5f;\n"
+		"	unsigned long u = 0x40000000ul;\n"
+		"	if ((static_cast<K4&>(r).c == 9u) && (((K4&)r).c == 9u)) i += 1;\n"
+		"	static_cast<K4&>(r).c = 21u;\n"
+		"	if (r.m.c == 21u) i += 2;\n"
+		"	if ((static_cast<const K4&>(v).c == 11u) && (((const K4&)v).c == 11u) && (static_cast<K4&&>(v).c == 11u)) i += 4;\n"
+		"	if ((static_cast<const unsigned&>(v) == 13u) && (static_cast<const K4&>(5u).c == 5u)) i += 8;\n"
+		"	if (((int)(const int&)f == 2) && ((int)static_cast<const int&>(f) == 2)) i += 16;\n"
+		"	if ((unsigned long)(float&)u == 2ul) i += 32;\n"
+		"	if ((static_cast<D&>(b).e == 4u) && (((D&)b).e == 4u) && (static_cast<B&>(d).c == 3u)) i += 64;\n"
+		"	if ((G(static_cast<const K4&>(v)) == 11u) && (G((K4&)r) == 9u)) i += 128;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 36, [expr.static.cast] 4, [dcl.init.ref] 5: static_cast<K4&>(v) by an operator K4() returning a value, refused: a K4& binds to no temporary
+	{
+		"Diff36ReferenceCastTemporaryRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct KV { operator K4() { return K4(); } };\n"
+		"int main()\n"
+		"{\n"
+		"	KV v;\n"
+		"	return (int)static_cast<K4&>(v).c;\n"
+		"}\n"
+	},
 };

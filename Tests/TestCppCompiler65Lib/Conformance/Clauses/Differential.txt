@@ -1138,3 +1138,40 @@ int main()
 	if ((m.c == 7u) && (static_cast<int>(f) == 4) && ((int)o == 1)) i += 64;
 	return i;
 }
+
+### Diff36ReferenceCastInitialises | 255 | DifferentialFindings.txt 36, [expr.static.cast] 4, [expr.cast] 4, [dcl.init.ref] 5: static_cast<T&>(x) and (T&)x are the reference T& t(x) would be where x is of no type of T's: bound to what x's conversion function returns, or to a temporary made from x; (T&)x is a reinterpret_cast only where that isn't one
+struct K4 { unsigned c; K4() noexcept : c(7u) { } K4(unsigned v) : c(v) { } };
+struct KR { unsigned pad[3]; K4 m; KR() : pad{1u, 2u, 3u} { } operator K4&() { m.c = 9u; return m; } };
+struct KV { operator K4() { K4 k; k.c = 11u; return k; } operator unsigned() { return 13u; } };
+struct B { unsigned c; B() : c(3u) { } };
+struct D : B { unsigned e; D() : e(4u) { } };
+unsigned G(const K4& k) { return k.c; }
+int main()
+{
+	int i = 0;
+	KR r;
+	KV v;
+	D d;
+	B& b = d;
+	float f = 2.5f;
+	unsigned long u = 0x40000000ul;
+	if ((static_cast<K4&>(r).c == 9u) && (((K4&)r).c == 9u)) i += 1;
+	static_cast<K4&>(r).c = 21u;
+	if (r.m.c == 21u) i += 2;
+	if ((static_cast<const K4&>(v).c == 11u) && (((const K4&)v).c == 11u) && (static_cast<K4&&>(v).c == 11u)) i += 4;
+	if ((static_cast<const unsigned&>(v) == 13u) && (static_cast<const K4&>(5u).c == 5u)) i += 8;
+	if (((int)(const int&)f == 2) && ((int)static_cast<const int&>(f) == 2)) i += 16;
+	if ((unsigned long)(float&)u == 2ul) i += 32;
+	if ((static_cast<D&>(b).e == 4u) && (((D&)b).e == 4u) && (static_cast<B&>(d).c == 3u)) i += 64;
+	if ((G(static_cast<const K4&>(v)) == 11u) && (G((K4&)r) == 9u)) i += 128;
+	return i;
+}
+
+### Diff36ReferenceCastTemporaryRefused | REFUSED | DifferentialFindings.txt 36, [expr.static.cast] 4, [dcl.init.ref] 5: static_cast<K4&>(v) by an operator K4() returning a value, refused: a K4& binds to no temporary
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct KV { operator K4() { return K4(); } };
+int main()
+{
+	KV v;
+	return (int)static_cast<K4&>(v).c;
+}
