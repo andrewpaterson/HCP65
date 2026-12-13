@@ -1017,3 +1017,40 @@ int main()
 	int i = e;
 	return i;
 }
+
+### Diff31ArgumentConversionMayThrow | 127 | DifferentialFindings.txt 31, [expr.unary.noexcept] 3, [dcl.init.ref] 5, [over.match.copy]: noexcept of a call or an assignment whose argument an object's conversion function makes asks that function, and what is made from or destroyed with its result: noexcept for a noexcept one, a throwing one may throw though the class's move constructor is noexcept
+struct K4 { unsigned c; K4() noexcept : c(7u) { } K4(const K4& o) : c(o.c) { } K4(K4&& o) noexcept : c(o.c) { } };
+struct KD { unsigned c; KD() noexcept : c(7u) { } ~KD() noexcept(false) { } };
+struct K3 { unsigned c; K3() noexcept : c(1u) { } };
+struct K7 { operator K4() { return K4(); } };
+struct K9 { operator K4() noexcept { return K4(); } };
+struct KR { K4 m; operator K4&() noexcept { return m; } };
+struct KX { operator KD() noexcept { return KD(); } };
+struct K3n { operator K3() noexcept { return K3(); } };
+struct K3r { K3 m; operator K3&() noexcept { return m; } };
+void f(const K4&) noexcept { }
+void g(K4&&) noexcept { }
+void h(K4) noexcept { }
+void d(const KD&) noexcept { }
+int main()
+{
+	int i = 0;
+	K7 o;
+	K9 p;
+	KR q;
+	KX x;
+	K3 a;
+	K3n an;
+	K3r ar;
+	if (!noexcept(f(o))) i += 1;
+	if (noexcept(f(p)) && noexcept(g(p)) && noexcept(h(p))) i += 2;
+	if (noexcept(f(q))) i += 4;
+	if (!noexcept(h(q))) i += 8;
+	if (!noexcept(d(x))) i += 16;
+	if (noexcept(a = an) && noexcept(a = ar)) i += 32;
+	f(o);
+	h(p);
+	a = ar;
+	if (a.c == 1u) i += 64;
+	return i;
+}
