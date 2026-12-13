@@ -627,7 +627,7 @@ void CIR65Code::AddTextLine(CArrayChars* paszLines, CArrayTemplate<uint8>* pauiW
 {
 	const char*	szName;
 	size		uiName;
-	uint8		uiMnemonic;
+	size		uiMnemonic;
 
 	if ((szLine[0] == '\t') && (szLine[1] == '\t'))
 	{
@@ -635,17 +635,11 @@ void CIR65Code::AddTextLine(CArrayChars* paszLines, CArrayTemplate<uint8>* pauiW
 		for (uiName = 0; (szName[uiName] != '\0') && (szName[uiName] != ' '); uiName++)
 		{
 		}
-		for (uiMnemonic = 0; uiMnemonic < IR65M_Unknown; uiMnemonic++)
-		{
-			if ((StrLen(gasIR65CodeMnemonics[uiMnemonic].szName) == uiName) && (strncmp(gasIR65CodeMnemonics[uiMnemonic].szName, szName, uiName) == 0))
-			{
-				break;
-			}
-		}
-		if ((uiMnemonic < IR65M_Unknown) && ((szName[uiName] == '\0') || (szName[uiName + 1] != '\0')))
+		uiMnemonic = FindStringInTable(szName, uiName, &gasIR65CodeMnemonics[0].szName, sizeof(SIR65CodeMnemonic), IR65M_Unknown);
+		if ((uiMnemonic != ARRAY_ELEMENT_NOT_FOUND) && ((szName[uiName] == '\0') || (szName[uiName + 1] != '\0')))
 		{
 			paszLines->Add((szName[uiName] == '\0') ? "" : szName + uiName + 1);
-			pauiWritten->Add()[0] = uiMnemonic;
+			pauiWritten->Add()[0] = (uint8)uiMnemonic;
 			return;
 		}
 	}
@@ -1166,7 +1160,7 @@ bool CIR65Code::DecodeText(CChars* pszLine, SIR65CodeLine* psLine)
 	const char*					szText;
 	char						szMnemonic[8];
 	size						uiMnemonic;
-	const SIR65CodeMnemonic*	psMnemonic;
+	size						uiFound;
 
 	memset(psLine, 0, sizeof(SIR65CodeLine));
 	psLine->iFirst = -1;
@@ -1206,18 +1200,12 @@ bool CIR65Code::DecodeText(CChars* pszLine, SIR65CodeLine* psLine)
 		szMnemonic[uiMnemonic] = szText[uiMnemonic];
 	}
 	szMnemonic[uiMnemonic] = '\0';
-	for (psMnemonic = gasIR65CodeMnemonics; psMnemonic->szName != NULL; psMnemonic++)
-	{
-		if (StringCompare(psMnemonic->szName, szMnemonic) == 0)
-		{
-			break;
-		}
-	}
-	if (psMnemonic->szName == NULL)
+	uiFound = FindStringInTable(szMnemonic, &gasIR65CodeMnemonics[0].szName, sizeof(SIR65CodeMnemonic));
+	if (uiFound == ARRAY_ELEMENT_NOT_FOUND)
 	{
 		return false;
 	}
-	return DecodeInstruction((uint8)(psMnemonic - gasIR65CodeMnemonics), szText + uiMnemonic, psLine);
+	return DecodeInstruction((uint8)uiFound, szText + uiMnemonic, psLine);
 }
 
 

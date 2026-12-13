@@ -21,6 +21,7 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "IRW65C816BackendInternal.h"
 
 
@@ -103,14 +104,8 @@ static const SIR816Routine* IR816FindRoutine(const char* szName)
 {
 	size	ui;
 
-	for (ui = 0; gasIR816Routines[ui].szName; ui++)
-	{
-		if (StringCompare(gasIR816Routines[ui].szName, szName) == 0)
-		{
-			return &gasIR816Routines[ui];
-		}
-	}
-	return NULL;
+	ui = FindStringInTable(szName, &gasIR816Routines[0].szName, sizeof(SIR816Routine));
+	return (ui != ARRAY_ELEMENT_NOT_FOUND) ? &gasIR816Routines[ui] : NULL;
 }
 
 
@@ -125,14 +120,8 @@ bool IR816IndexedRoutine(const char* szOperand, size uiOperand)
 {
 	size	ui;
 
-	for (ui = 0; gasIR816Routines[ui].szName; ui++)
-	{
-		if (gasIR816Routines[ui].bIndexed && (strlen(gasIR816Routines[ui].szName) == uiOperand) && (strncmp(gasIR816Routines[ui].szName, szOperand, uiOperand) == 0))
-		{
-			return true;
-		}
-	}
-	return false;
+	ui = FindStringInTable(szOperand, uiOperand, &gasIR816Routines[0].szName, sizeof(SIR816Routine));
+	return (ui != ARRAY_ELEMENT_NOT_FOUND) && gasIR816Routines[ui].bIndexed;
 }
 
 
