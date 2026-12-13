@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
 outstanding items"); Part A done (A1 measured 2026-12-13); Part B and C1 built 2026-12-13
-Next: C2 (static locals' guards), then D1 to G
+Next: C2 (static locals' guards: written, switched off; a test program loops with it on), then D1 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -300,6 +300,15 @@ C1  T6: thread_local's sections, the image's record of them for UserLib, the bac
     ThreadsThreadLocals (two threads yielding to each other twenty times find their own, made and destroyed by
     returning and by KernalEndThread; main's untouched; fails with the kernal's write turned off).
 C2  T7's static locals' guards: another thread waits, the same thread traps; a case of each.
+    In progress 2026-12-13, committed switched off (CCPPTarget::HasSharedGuard returns false): with it on, three parts
+    of TestCppCompiler65Lib's TestIRW65C816Backend ran for 20 minutes instead of finishing, so a program loops in the
+    new code.  What is written: a static local that isn't thread_local, on a target with thread blocks, has a six byte
+    guard (state, 0, the maker's __ThreadDelta); the compiled code tests for 2 (made) and otherwise calls
+    R_GuardAcquire, which takes it (1), says it is made, stops the program when this thread is making it, or marks it
+    3 and waits on it with COP 21; R_GuardRelease (2) and R_GuardAbort (0, for a throwing initialiser) wake the waiters
+    with COP 22 when it was 3.  Those three routines aren't committed: added to Libc65's IRW65C816Runtime-Common.asm,
+    they hang the three parts even with the guard off (16 s without them, over 2 minutes with either section alone;
+    not the weak reference to __ThreadDelta).  Next: find the hang, then turn it on, then the cases.
 
 Part D: Libc65
 D1  T7: errno and the exceptions per thread, the locks on malloc, the pool, stdio, atexit and host.cpp; a test in
