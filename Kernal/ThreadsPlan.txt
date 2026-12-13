@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q8 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13)
-Next: Parts B to G, after HCP65CleanupPlan1.txt's second order
+outstanding items"); Part A done (A1 measured 2026-12-13); B1 built 2026-12-13
+Next: B2 (starting, ending and waiting for threads), then B3 to G
 Waiting on the user: Q9 (how a threaded program's StandardLib gets the threads define; needed by E2 only)
 
 Threads on the HCP65 - plan
@@ -219,6 +219,13 @@ A4  How deep programs' stacks go (a pattern written below the stack at the start
 Part B: the kernal and UserLib
 B1  T2: the slot, the page and the program, with no threads yet (every program has one): the whole of
     TestHCP65Lib passes unchanged.
+    Done 2026-12-13 (KernalScheduler.cpp): every slot has uiProgram, its main slot's ID (its own while no program has
+    threads), and the switch loads that program's page (A3 1); the program's fields stay on the main slot (2); the
+    end is split, the program's part (resources, foreground, orphans, result) at its last slot (3); the foreground
+    boost finds the slot of the foreground program an interrupt woke (5); ending is asked of every slot of the
+    program (6); the parent, the wait's "my child" and the foreground passed to a child are the running program's
+    (7); KernalNextProcess lists programs (10); a program's remote handles and files go at its end only (12).  Items
+    4, 8 and 9 matter only once a program has a second slot: B2.  TestHCP65Lib 10,972 checks, none failed.
 B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the stacks and their canaries, UserLib's
     thread start; a program ending with threads running.
 B3  T4: wait and wake on an address, in a low bank too.

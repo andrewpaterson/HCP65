@@ -33,6 +33,10 @@ struct SKernalGate
 };
 
 
+//A slot: a schedulable context, with its kernal stack (ThreadsPlan.txt T2).  A program's main slot is the one its ID
+//names, and keeps what is the program's: its parent, KERNAL_PROCESS_BACKGROUND, _SHARE and _ORPHAN, and its result
+//and exit code once it has ended.  Every slot of a program has uiProgram, the main slot's ID, whose remap page the
+//switch loads; until threads (Part B2) a program has only its main slot.
 struct SKernalProcessEntry
 {
 	SKernalCallState	sState;				//Its call's state while another runs.
@@ -45,8 +49,9 @@ struct SKernalProcessEntry
 	uint16				uiExitCode;
 	uint8				uiState;			//KERNAL_PROCESS_STATE_FREE, _RUNNABLE, _SLEEPING, _ENDED.
 	uint8				uiFlags;			//KERNAL_PROCESS_BACKGROUND, _SHARE, _END_ASKED.
-	uint8				uiParent;			//The process that ran or started it, KERNAL_KERNAL_CONTEXT for the kernal.
+	uint8				uiParent;			//The program that ran or started it, KERNAL_KERNAL_CONTEXT for the kernal.
 	uint8				uiWake;				//KERNAL_WAKE_* while it sleeps.
+	uint8				uiProgram;			//Its program's main slot (its own ID for a program's main slot).
 };
 
 
@@ -107,10 +112,32 @@ static uint8 KernalEntryID(uint8 uiIndex)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether uiProcess is an ID a process may have: $FF to $F2 but the
-// copier's.
+// The program the slot uiSlot runs (its main slot's ID): itself for the
+// kernal's main and the forwarding context, which aren't programs.
 //
 //////////////////////////////////////////////////////////////////////////
+static uint8 KernalSlotProgram(uint8 uiSlot)
+{
+	if ((uiSlot == KERNAL_KERNAL_CONTEXT) || (uiSlot == KERNAL_FORWARD_CONTEXT))
+	{
+		return uiSlot;
+	}
+	return KernalEntry(uiSlot)->uiProgram;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The program the running slot runs (KernalSlotProgram): the owner of
+// what it makes, where KernalCallerID is also the processor's.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalRunningProgram(void)
+{
+	return KernalSlotProgram(guiKernalRunning);
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Who the running call is for: the processor above
@@ -264,6 +291,7 @@ void KernalInitScheduler(void)
 			memcpy(KernalStackBottom(i), gauiKernalStackCanary, KERNAL_CANARY_SIZE);
 		}
 		gasKernalProcesses[i].uiParent = KERNAL_KERNAL_CONTEXT;
+		gasKernalProcesses[i].uiProgram = KernalEntryID(i);
 	}
 	gasKernalProcesses[KERNAL_KERNAL_INDEX].uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 	memcpy((uint8*)KERNAL_FILE_STACK_BOTTOM, gauiKernalStackCanary, KERNAL_CANARY_SIZE);
@@ -309,6 +337,7 @@ void KernalStartForwarding(void)
 	memset(psEntry, 0, sizeof(SKernalProcessEntry));
 	psEntry->uiS = (uint16)((uint32)puiStack - 1);
 	psEntry->uiParent = KERNAL_KERNAL_CONTEXT;
+	psEntry->uiProgram = KERNAL_FORWARD_CONTEXT;
 	psEntry->uiFlags = KERNAL_PROCESS_BACKGROUND;
 	psEntry->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 }
@@ -429,7 +458,7 @@ static void KernalSwitchTo(uint8 uiIndex)
 	}
 
 	KernalSaveCallState(&psFrom->sState);
-	KernalLoadCallState(&psTo->sState, (uiTo == KERNAL_FORWARD_CONTEXT) ? guiKernalForwardPage : uiTo);
+	KernalLoadCallState(&psTo->sState, (uiTo == KERNAL_FORWARD_CONTEXT) ? guiKernalForwardPage : KernalSlotProgram(uiTo));
 	psTo->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 	gpsKernalPrevious = psFrom;
 	guiKernalRunning = uiTo;
@@ -681,7 +710,7 @@ extern "C" void KernalPreemptCheck(void)
 	SKernalProcessEntry*	psRunning;
 	SKernalProcessEntry*	psForeground;
 	uint8					uiIndex;
-	bool					bBoost;
+	uint8					uiBoost;
 
 	if (gbKernalSignalled && gfKernalServeMessages && !gbKernalCopierRunning)
 	{
@@ -692,17 +721,25 @@ extern "C" void KernalPreemptCheck(void)
 		return;
 	}
 	psRunning = KernalEntry(guiKernalRunning);
-	bBoost = false;
-	if ((guiKernalForeground != guiKernalRunning) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
+	uiBoost = KERNAL_NUM_ENTRIES;
+	if ((guiKernalForeground != KernalRunningProgram()) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
 	{
-		psForeground = KernalEntry((uint8)guiKernalForeground);
-		bBoost = (psForeground->uiState == KERNAL_PROCESS_STATE_SLEEPING) && (psForeground->uiWake & KERNAL_WAKE_INTERRUPT) &&
-				 (psForeground->uiWakeInterrupts != guiKernalInterrupts);
+		//The foreground program's slot an interrupt has woken (a program's slots: ThreadsPlan.txt T2).
+		for (uiIndex = 0; uiIndex < KERNAL_NUM_PROCESS_PAGES; uiIndex++)
+		{
+			psForeground = &gasKernalProcesses[uiIndex];
+			if ((psForeground->uiProgram == (uint8)guiKernalForeground) && (psForeground->uiState == KERNAL_PROCESS_STATE_SLEEPING) &&
+				(psForeground->uiWake & KERNAL_WAKE_INTERRUPT) && (psForeground->uiWakeInterrupts != guiKernalInterrupts))
+			{
+				uiBoost = uiIndex;
+				break;
+			}
+		}
 	}
-	if (bBoost)
+	if (uiBoost < KERNAL_NUM_ENTRIES)
 	{
 		psRunning->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
-		KernalSwitchTo((uint8)(guiKernalForeground - KERNAL_PROCESS_BASE_ID));
+		KernalSwitchTo(uiBoost);
 	}
 	else if ((uint16)((uint16)guiKernalTicks - guiKernalSliceStart) >= KERNAL_SLICE_TICKS)
 	{
@@ -728,9 +765,37 @@ extern "C" void KernalPreemptCheck(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Gives the process's ending (its debug report, its screen, handles,
-// files, boards and banks) and its result to whoever waits for it, and
-// hands on the foreground and its children.  Then it never runs again.
+// Whether the running slot is the last of its program's that hasn't
+// ended (ThreadsPlan.txt T2): the program ends with it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsLastSlot(void)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8					uiProgram;
+	uint8					i;
+
+	uiProgram = KernalRunningProgram();
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		psEntry = &gasKernalProcesses[i];
+		if ((KernalEntryID(i) != guiKernalRunning) && (psEntry->uiProgram == uiProgram) &&
+			((psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING)))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running slot has ended: the gates it holds are let go.  If it was
+// its program's last, the program has ended: its ending (its debug report,
+// its screen, handles, files, boards and banks) and its result go to
+// whoever waits for it, and the foreground and its children are handed
+// on.  Then the slot never runs again.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
@@ -739,16 +804,30 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 	SKernalGate*			psGate;
 	uint8					uiProcess;
 	uint8					i;
+	bool					bLast;
 
-	uiProcess = guiKernalRunning;
-	psRunning = KernalEntry(uiProcess);
-	KernalFreeProcessResources(uiProcess, uiExitCode);
+	uiProcess = KernalRunningProgram();
+	psRunning = KernalEntry(guiKernalRunning);
+	bLast = KernalIsLastSlot();
+	if (bLast)
+	{
+		KernalFreeProcessResources(uiProcess, uiExitCode);
+	}
 	for (i = 0; i < KERNAL_NUM_GATES; i++)
 	{
 		psGate = &gasKernalGates[i];
-		if ((psGate->uiDepth > 0) && (psGate->uiHolder == uiProcess))
+		if ((psGate->uiDepth > 0) && (psGate->uiHolder == guiKernalRunning))
 		{
 			psGate->uiDepth = 0;
+		}
+	}
+	if (!bLast)
+	{
+		psRunning->uiState = KERNAL_PROCESS_STATE_FREE;
+		KernalEvent();
+		for (;;)
+		{
+			KernalSchedule();
 		}
 	}
 
@@ -887,7 +966,8 @@ uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32
 	puiStack[6] = (uint8)(uiEntry >> 16);
 	psEntry->uiS = (uint16)((uint32)puiStack - 1);
 
-	psEntry->uiParent = guiKernalRunning;
+	psEntry->uiParent = KernalRunningProgram();
+	psEntry->uiProgram = uiProcess;
 	psEntry->uiFlags = (uint8)(uiFlags & (KERNAL_PROCESS_BACKGROUND | KERNAL_PROCESS_SHARE));
 	psEntry->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 	if (!(uiFlags & KERNAL_PROCESS_BACKGROUND))
@@ -921,7 +1001,7 @@ uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode
 	uiStart = guiKernalTicks;
 	for (;;)
 	{
-		if ((psEntry->uiState == KERNAL_PROCESS_STATE_FREE) || (psEntry->uiParent != guiKernalRunning))
+		if ((psEntry->uiState == KERNAL_PROCESS_STATE_FREE) || (psEntry->uiProgram != uiProcess) || (psEntry->uiParent != KernalRunningProgram()))
 		{
 			return KERNAL_PROCESS_NOT_CHILD;
 		}
@@ -959,11 +1039,19 @@ uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalEndProcess(uint8 uiProcess)
 {
-	if (!KernalIsLive(uiProcess))
+	uint8	i;
+
+	if (!KernalIsLive(uiProcess) || (KernalEntry(uiProcess)->uiProgram != uiProcess))
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
-	KernalEntry(uiProcess)->uiFlags |= KERNAL_PROCESS_END_ASKED;
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiProgram == uiProcess))
+		{
+			gasKernalProcesses[i].uiFlags |= KERNAL_PROCESS_END_ASKED;
+		}
+	}
 	KernalEvent();
 	return KERNAL_PROCESS_NONE;
 }
@@ -1055,7 +1143,7 @@ uint8 KernalNextProcess(uint8 uiAfter)
 
 	for (uiProcess = (uint8)(uiAfter - 1); uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
 	{
-		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState != KERNAL_PROCESS_STATE_FREE))
+		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState != KERNAL_PROCESS_STATE_FREE) && (KernalEntry(uiProcess)->uiProgram == uiProcess))
 		{
 			return uiProcess;
 		}
@@ -1198,11 +1286,11 @@ KERNAL_NO_INLINE static void KernalForegroundToChild(uint8 uiProcess)
 	}
 	if (KernalProcessorNumber() == 0)
 	{
-		KernalPassForeground(guiKernalRunning, uiProcess);
+		KernalPassForeground(KernalRunningProgram(), uiProcess);
 	}
 	else
 	{
-		KernalTellForeground(guiKernalRunning, uiProcess);
+		KernalTellForeground(KernalRunningProgram(), uiProcess);
 	}
 }
 
