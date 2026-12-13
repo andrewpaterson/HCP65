@@ -928,6 +928,7 @@ void TestAsm65LinkerRelocatable(void)
 {
 	SLinkTest			sTest;
 	SAsm65Fixup*		psFixup;
+	CFileUtil			cFileUtil;
 	CAsm65Module		cModule;
 	CAsm65Object		cObject;
 	CMemoryFile*		pcFile;
@@ -1049,6 +1050,18 @@ void TestAsm65LinkerRelocatable(void)
 	}
 
 	cObject.Kill();
+
+	//Written, it is a module file (as a debugger reading a card's line tables asks); the debug info beside it, and a
+	//file that isn't there, aren't.
+	cFileUtil.TouchDir("Output");
+	AssertTrue(cModule.Write("Output" _FS_ "Test.DRV"));
+	AssertTrue(Asm65IsModuleFile("Output" _FS_ "Test.DRV"));
+	AssertTrue(sTest.cLinker.GetDebugInfo()->WriteFile("Output" _FS_ "Test.DRV.debug"));
+	AssertFalse(Asm65IsModuleFile("Output" _FS_ "Test.DRV.debug"));
+	AssertFalse(Asm65IsModuleFile("Output" _FS_ "Missing.DRV"));
+	cFileUtil.Delete("Output" _FS_ "Test.DRV");
+	cFileUtil.Delete("Output" _FS_ "Test.DRV.debug");
+
 	cModule.Kill();
 	szErrors.Kill();
 	LinkTestKill(&sTest);

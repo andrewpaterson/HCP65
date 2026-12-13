@@ -80,4 +80,9 @@ protected:
 };
 
 
+//Whether szFilename is a module (a driver, a link's seldom code): an object of one section, ASM65_MODULE_SECTION.  A
+//debugger reading a card's line tables takes a module's as moved to where the loader put it, an image's as it is.
+bool	Asm65IsModuleFile(const char* szFilename);
+
+
 #endif // __ASM65_MODULE_H__

@@ -19,6 +19,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/DiskFile.h"
 #include "Asm65Object.h"
 #include "Asm65Module.h"
 
@@ -284,6 +285,25 @@ bool CAsm65Module::MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors)
 bool CAsm65Module::Write(const char* szFilename)
 {
 	return Asm65WriteFile(szFilename, &macBytes);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether szFilename is a module: an object of the one section
+// ASM65_MODULE_SECTION.  Reading leaves the section's bytes in the file.
+//
+//////////////////////////////////////////////////////////////////////////
+bool Asm65IsModuleFile(const char* szFilename)
+{
+	CAsm65Object	cObject;
+	bool			bResult;
+
+	cObject.Init("");
+	bResult = cObject.Read(DiskFile(szFilename));
+	bResult = bResult && (cObject.NumSections() == 1) && (cObject.FindSection(ASM65_MODULE_SECTION, "") == 0);
+	cObject.Kill();
+	return bResult;
 }
 
 
