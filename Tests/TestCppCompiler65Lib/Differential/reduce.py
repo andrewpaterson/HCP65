@@ -14,13 +14,14 @@
 #   anything else (differs, unfinished, stopped, bad stores, no checksum, crashed, timeout): it is valid as above;
 #     gcc or g++ -m32 at -O0 and -O2, and clang -m32, build it with no warning of the kinds that hide undefined
 #     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
-#     uint32_t printed by %X; not for cppgen.py's set g, which avr-g++ can't build, having no <utility>), and the
-#     runtime's checksum printing is as it was; on the W65C816 (Csmith's sets only), built natively with a
-#     16 bit INT_MAX (int16_limits.h) it prints the same checksum; and this compiler's outcome is the same (for differs, a
-#     checksum other than the native one).  For a W65C816 difference, the AVR (avr-gcc on simavr, a 16 bit int, its
-#     output avr_stdout.h's, as cvise strips the program's own) doesn't print the W65C816's checksum, while the
-#     program fits the AVR (question 19: a reduction otherwise drifts to a difference of the width, a uint16_t compared
-#     with a signed value).  Last, as they are slowest: built with UBSan and ASan it runs clean to the same checksum, and
+#     uint32_t printed by %X), and the runtime's checksum printing is as it was; on the W65C816 (Csmith's sets only:
+#     safe_math.h's branches), built natively with a 16 bit INT_MAX (int16_limits.h) it prints the same checksum; and
+#     this compiler's outcome is the same (for differs, a checksum other than the native one).  For a W65C816
+#     difference, the AVR (avr-gcc on simavr, a 16 bit int, its output avr_stdout.h's, as cvise strips the program's
+#     own) doesn't print the W65C816's checksum, while the program fits the AVR (question 19: a reduction otherwise
+#     drifts to a difference of the width, a uint16_t compared with a signed value; set g's too, which cvise strips of
+#     casts, avr-g++ finding what it uses of C++'s library in avr_std: 2026-12-12-1's g-cpp-1020 drifted to an
+#     int16_t times 41).  Last, as they are slowest: built with UBSan and ASan it runs clean to the same checksum, and
 #     built without copy elision (g++ -fno-elide-constructors) it prints it too: C++14 allows an elision but doesn't
 #     require one, and a reduction otherwise drifts to a program whose copies are seen (cppgen.py's g-cpp-16,
 #     2026-12-12).  Reducers make undefined behaviour from defined programs, hence two compilers and both sanitizers.
@@ -46,7 +47,7 @@ INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"\s*$')
 #it isn't kept, as cvise otherwise makes it print by an int, or a cast to one, which a 16 bit int prints half of, so
 #the W65C816 "differs" only for that (2026-12-09-1's a-c-53016, twice).
 CHECKSUM_PRINT = ['platform_main_end(uint32_tcrc,', 'printf("checksum=%04X%04X\\n",(unsignedint)(crc>>16),(unsignedint)(crc&0xFFFFu));']
-AVR_COMPILER = {'c': ['avr-gcc', '-std=c99'], 'cpp': ['avr-g++', '-std=c++14']}
+AVR_COMPILER = {'c': ['avr-gcc', '-std=c99'], 'cpp': ['avr-g++', '-std=c++14', '-I' + triage.AVR_STD]}
 
 
 def Inline(szText, szRuntime, aszOpen=()):
@@ -89,7 +90,7 @@ def Test(szConfig, szFile):
 	if rc != 0:
 		return 'not valid (-pedantic-errors): ' + (err.splitlines() or [''])[0]
 	aszClang = ['clang-18', '-std=c99'] if szLang == 'c' else ['clang++-18', '-std=c++14']		#clang++ links C++'s runtime.
-	bWidth = d.get('set') != difftest.GENERATED
+	bSafeMath = d.get('set') != difftest.GENERATED		#Csmith's: safe_math.h picks its branches by INT_MAX.
 	if d['kind'] == 'refused':
 		#clang's warnings that hide undefined behaviour, without building: an index past an array a reduced
 		#program's initialiser makes, which -pedantic-errors doesn't see.
@@ -104,10 +105,9 @@ def Test(szConfig, szFile):
 			return 'the runtime\'s checksum printing changed'
 		#printf's formats as a 16 bit int sees them: a reducer drops a cast and prints a uint32_t by %X, which reads an
 		#int, so the W65C816 prints part of it, and on -m32 the two are one type, so no warning above says so.
-		if bWidth:
-			rc, out, err, t = difftest.Run(AVR_COMPILER[szLang] + ['-mmcu=atmega1284p', '-fsyntax-only', '-Wformat', '-Werror=format', szFile], 300)
-			if rc != 0:
-				return 'avr-gcc -Werror=format (a 16 bit int): ' + (err.splitlines() or [''])[0]
+		rc, out, err, t = difftest.Run(AVR_COMPILER[szLang] + ['-mmcu=atmega1284p', '-fsyntax-only', '-Wformat', '-Werror=format', szFile], 300)
+		if rc != 0:
+			return 'avr-gcc -Werror=format (a 16 bit int): ' + (err.splitlines() or [''])[0]
 		szReference = Native(aszCompiler, szFile, 'n0', ['-O0', '-w'])
 		if szReference is None:
 			return 'native -O0 failed'
@@ -122,10 +122,10 @@ def Test(szConfig, szFile):
 	if szOutcome != d['kind']:
 		return 'the target\'s outcome is ' + szOutcome
 
-	if d['target'] == 'W65C816' and bWidth:
+	if d['target'] == 'W65C816':
 		#The W65C816's int is 16 bits: a program whose safe_math branches for that alone print its checksum differs for
 		#the width, not the compiler (int16_limits.h).
-		if Native(aszCompiler, szFile, 'n16', ['-O0', '-w', '-include', os.path.join(HERE, 'int16_limits.h')]) != szReference:
+		if bSafeMath and Native(aszCompiler, szFile, 'n16', ['-O0', '-w', '-include', os.path.join(HERE, 'int16_limits.h')]) != szReference:
 			return 'a 16 bit INT_MAX changes the checksum'
 		if d['kind'] == 'differs':
 			#C's own promotions, which the 16 bit INT_MAX build keeps at 32 bits: the AVR's int is 16 bits too.

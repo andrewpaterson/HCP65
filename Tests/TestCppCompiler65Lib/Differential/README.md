@@ -21,7 +21,8 @@ the findings fixed are on the website's Differential Testing page (CommonLibrari
 | `findings.py` | Source | From triaged failures to `DifferentialFindings.txt`'s entries and `Differential.txt`'s cases. |
 | `known.txt` | Source | Refusals the compiler's pages already list as not supported, which triage counts against their item. |
 | `patterns.txt` | Source | Refusals already a finding, by their first error, written by `findings.py mark -pattern`. |
-| `avr_stdout.h` | Source | The AVR's output (UART0, which simavr prints) and end, given to avr-gcc by `-include`, so a program cvise has stripped of `platform_generic.h`'s AVR branches still prints its checksum on simavr. |
+| `avr_stdout.h` | Source | The AVR's output (UART0, which simavr prints) and end, given to avr-gcc by `-include`, so a program cvise has stripped of `platform_generic.h`'s AVR branches still prints its checksum on simavr; and, for C++, `new` and `delete` from `malloc` and `free`. |
+| `avr_std/utility`, `avr_std/initializer_list` | Source | What `cppgen.py`'s programs use of C++'s library (`std::move`, `std::forward`, `std::initializer_list`), which avr-g++ lacks, found by `-I` in `triage.py`'s and `reduce.py`'s AVR builds, so set g's reductions are checked on the AVR's 16 bit int too. |
 | `int16_limits.h` | Source | `<limits.h>` with a 16 bit int's limits, for `triage.py`'s and `reduce.py`'s native build that Csmith's `safe_math.h` takes the W65C816's branches in. |
 | `platform_generic.h` | Source | Ours, in place of Csmith's: prints the checksum the same way under g++, avr-gcc and Libc65. |
 
@@ -187,9 +188,10 @@ only if it fails the same way on that target:
 - any other failure: it is valid as above; gcc at `-O0` and `-O2` and clang build it without the warnings that hide
   undefined behaviour (uninitialised, unsequenced, bounds, shifts, division by zero, falling off a function, printf's
   arguments) and run it to the same checksum; this compiler does the same as it did (for `differs`, prints another
-  checksum); on the W65C816, built natively with a 16 bit `INT_MAX` it prints the same checksum, and for `differs` the
-  AVR doesn't print the W65C816's while the program fits the AVR (its output `avr_stdout.h`'s: a reduction otherwise
-  drifts to a difference of the width, a `uint16_t` compared with a signed value, question 19); and built with UBSan
+  checksum); on the W65C816, built natively with a 16 bit `INT_MAX` it prints the same checksum (Csmith's sets), and for
+  `differs` the AVR doesn't print the W65C816's while the program fits the AVR (its output `avr_stdout.h`'s, and set g's
+  C++ library `avr_std`'s: a reduction otherwise drifts to a difference of the width, a `uint16_t` compared with a
+  signed value, question 19, or set g's `int16_t` times 41, 2026-12-12-1's g-cpp-1020); and built with UBSan
   and ASan it runs clean.  Reducers make undefined behaviour from defined programs, so
   every test asks all of these.
 

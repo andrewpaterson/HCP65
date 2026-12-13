@@ -1,0 +1,29 @@
+/* avr_std/utility: what cppgen.py's programs use of <utility> (std::move and std::forward), for avr-g++, which has no
+   C++ library: reduce.py's and triage.py's AVR builds find it by -I (with -isystem avr-g++ takes it as C), so a program of set g runs on the AVR's
+   16 bit int too (DifferentialTestingPlan.txt question 19). */
+#ifndef AVR_STD_UTILITY
+#define AVR_STD_UTILITY
+
+namespace std
+{
+	template <typename T> struct remove_reference { typedef T type; };
+	template <typename T> struct remove_reference<T&> { typedef T type; };
+	template <typename T> struct remove_reference<T&&> { typedef T type; };
+
+	template <typename T> constexpr typename remove_reference<T>::type&& move(T&& t) noexcept
+	{
+		return static_cast<typename remove_reference<T>::type&&>(t);
+	}
+
+	template <typename T> constexpr T&& forward(typename remove_reference<T>::type& t) noexcept
+	{
+		return static_cast<T&&>(t);
+	}
+
+	template <typename T> constexpr T&& forward(typename remove_reference<T>::type&& t) noexcept
+	{
+		return static_cast<T&&>(t);
+	}
+}
+
+#endif

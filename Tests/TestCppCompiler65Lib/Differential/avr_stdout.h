@@ -35,4 +35,16 @@ __attribute__((destructor)) static void reduce_avr_end(void)
 	sleep_mode();
 }
 
+#ifdef __cplusplus
+/* avr-g++ has no C++ library: new and delete, which cppgen.py's programs use, from malloc and free (avr_std holds the
+   headers they include). */
+#include <stdlib.h>
+void* operator new(size_t iSize) { return malloc(iSize); }
+void* operator new[](size_t iSize) { return malloc(iSize); }
+void operator delete(void* pv) noexcept { free(pv); }
+void operator delete[](void* pv) noexcept { free(pv); }
+void operator delete(void* pv, size_t) noexcept { free(pv); }
+void operator delete[](void* pv, size_t) noexcept { free(pv); }
+#endif
+
 #endif /* AVR_STDOUT_H */

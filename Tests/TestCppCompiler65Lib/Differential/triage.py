@@ -36,6 +36,7 @@ import difftest
 NATIVE_TIMEOUT = 5
 HANG_TIMEOUT = 10									#A hang's 16 bit INT_MAX build: the 32 bit one ran in 0.1 s at most.
 AVR_INCLUDE = os.path.join(HERE, 'avr_stdout.h')	#The AVR's output, for a program cvise has stripped of its own.
+AVR_STD = os.path.join(HERE, 'avr_std')				#What cppgen.py's programs use of C++'s library, which avr-g++ lacks.
 AVR_MCU = 'atmega1284p'								#16 KB of RAM, the most of simavr's cores (step 1).
 AVR_RAM = 16384
 AVR_STACK = 1024									#A program whose data and bss leave less for the stack doesn't fit.
@@ -60,7 +61,7 @@ def Native(aszCompiler, szFile, szExe, aszOptions, iTimeout=NATIVE_TIMEOUT):
 def Avr(szFile, szLang, szRuntime, szWork, bSyntax, iTimeout=60):
 	#avr-gcc's view: with bSyntax only whether it is accepted, else its checksum on simavr, printed through
 	#avr_stdout.h's output (a reduced program has lost its own), and whether it fits the AVR's RAM.
-	aszCompiler = (['avr-gcc', '-std=c99'] if szLang == 'c' else ['avr-g++', '-std=c++14']) + ['-mmcu=' + AVR_MCU, '-I' + szRuntime]
+	aszCompiler = (['avr-gcc', '-std=c99'] if szLang == 'c' else ['avr-g++', '-std=c++14', '-I' + AVR_STD]) + ['-mmcu=' + AVR_MCU, '-I' + szRuntime]
 	if bSyntax:
 		rc, out, err, t = difftest.Run(aszCompiler + ['-pedantic-errors', '-fsyntax-only', szFile], 300)
 		return {'accepted': rc == 0, 'error': '' if rc == 0 else re.sub(r'^.*?:\d+:\d+: ', '', ([l for l in err.splitlines() if 'error' in l] or [''])[0])[:300]}

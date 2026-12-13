@@ -12,7 +12,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import cppgen, findings, trace
+import cppgen, findings, trace, triage
 from cppgen import CArg, CClass, CEnum, CParam, Resolve
 
 
@@ -222,6 +222,31 @@ class TestNative(unittest.TestCase):
 					self.assertEqual((c.returncode, c.stderr), (0, ''), ' '.join(aszCompiler))
 					setSums.add(c.stdout.strip())
 				self.assertEqual(len(setSums), 1, 'seed %d: %s' % (iSeed, setSums))
+		finally:
+			shutil.rmtree(szWork)
+
+	@unittest.skipUnless(shutil.which('avr-g++') and shutil.which('simavr'), 'needs avr-g++ and simavr')
+	def test_avr_builds_programs(self):
+		#avr-g++ builds set g's programs with avr_std's headers and avr_stdout.h's new and delete, and the AVR (a 16 bit
+		#int) prints g++'s checksum, so reduce.py can check set g's reductions for a drift to the width.  Not with
+		#exceptions, which avr-g++ has no runtime for: a program throwing one isn't checked on the AVR.
+		szWork = tempfile.mkdtemp()
+		try:
+			iRan = 0
+			for iSeed in range(1, 9):
+				szFile = os.path.join(szWork, 'p%d.cpp' % iSeed)
+				with open(szFile, 'w') as f:
+					f.write(cppgen.CGen(iSeed, set(n for n, x in cppgen.FEATURES) - {'exceptions'}).Program())
+				dAvr = triage.Avr(szFile, 'cpp', HERE, szWork, False, 20)
+				self.assertTrue(dAvr.get('built'), 'seed %d: %s' % (iSeed, dAvr.get('error')))
+				if not dAvr['fits']:
+					continue
+				c = subprocess.run(['g++', '-std=c++14', '-m32', '-w', '-I' + HERE, szFile, '-o', os.path.join(szWork, 'a')], capture_output=True, text=True)
+				self.assertEqual(c.returncode, 0, c.stderr[:500])
+				c = subprocess.run([os.path.join(szWork, 'a')], capture_output=True, text=True, timeout=20)
+				self.assertEqual(dAvr["checksum"], triage.difftest.Checksum(c.stdout), "seed %d" % iSeed)
+				iRan += 1
+			self.assertGreater(iRan, 0, 'no program fitted the AVR')
 		finally:
 			shutil.rmtree(szWork)
 
