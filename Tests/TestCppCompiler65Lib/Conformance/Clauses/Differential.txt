@@ -510,3 +510,39 @@ int main()
 	if (used == 17u && g_dead == 2) i += 4;
 	return i;
 }
+
+### Diff20QualifiedImplicitAssignment | 15 | DifferentialFindings.txt 20: K1::operator=(o), K1 declaring no operator=, is the operator= the compiler declares for K1, which hides its bases'; a qualified call of it assigns the K1 part, copying or moving as the value is
+struct K0 { unsigned z; K0() : z(1u) { } void operator=(const K0&) { z = 50u; } };
+struct K1 : K0 { unsigned f; };
+struct K5 : K1 { unsigned g; K5& operator=(const K5& o) { K1::operator=(o); g = o.g + 1u; return *this; } };
+struct M { unsigned m; M() : m(0u) { } M& operator=(const M& o) { m = o.m + 1u; return *this; } M& operator=(M&& o) { m = o.m + 2u; return *this; } };
+struct P1 { unsigned a; M mm; P1(unsigned v) : a(v) { } };
+struct P2 : P1 { P2() : P1(0u) { } P2& operator=(P2&& o) { P1::operator=(static_cast<P1&&>(o)); return *this; } };
+int main()
+{
+	int i = 0;
+	K1 a;
+	K1 b;
+	a.f = 6u;
+	b.f = 0u;
+	a.K1::operator=(b);
+	if (a.f == 0u && a.z == 50u) i += 1;
+	K5 c;
+	K5 d;
+	c.f = 7u;
+	c.g = 7u;
+	d.f = 2u;
+	d.g = 3u;
+	c = d;
+	if (c.f == 2u && c.g == 4u && c.z == 50u) i += 2;
+	P2 e;
+	P2 h;
+	h.a = 9u;
+	h.mm.m = 5u;
+	e = static_cast<P2&&>(h);
+	if (e.a == 9u && e.mm.m == 7u) i += 4;
+	P1 k(2u);
+	k.P1::operator=(5u);
+	if (k.a == 5u && k.mm.m == 2u) i += 8;
+	return i;
+}
