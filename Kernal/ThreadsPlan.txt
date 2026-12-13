@@ -412,5 +412,10 @@ Q9  How a threaded program's StandardLib gets the threads define (A1: hcp65build
     per configuration): (a) hcp65build passes a program's threads define to the libraries it links, each library
     built once per define set (the build cache keys on the defines already); or (b) a configuration of its own
     ("Release Threads|HCP65C816") in every library a threaded program links.  Recommended (a): a program asks for
-    threads in one place, and nothing else changes; (b) doubles every library's configurations.  Needed by E2 only.
+    threads in one place, and nothing else changes; (b) doubles every library's configurations.  Needed by E2 (and D1: Q10).
     Answered 2026-12-13: (a), hcp65build passes the program's threads define to the libraries it links.
+Q10 Libc65's locks (D1: malloc and free, the exceptions' pool, stdio, atexit, host.cpp; errno and the exceptions'
+    state per thread): (a) only in programs built with the threads define, as StandardLib's (Q4), Libc65 built once
+    with it and once without (Q9 (a) passes it), so programs without threads, the kernal and Boot are unchanged; or
+    (b) compiled into every program, a few instructions a call and a few hundred bytes, the kernal's too.
+    Answered 2026-12-13: (a), only with the threads define.
