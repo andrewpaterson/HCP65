@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); B1 built 2026-12-13
-Next: B2 (starting, ending and waiting for threads), then B3 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); B1 and B2 built 2026-12-13
+Next: B3 (wait and wake on an address) and B4 (I set), with B5's tests of them, then B6 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -227,6 +227,25 @@ B1  T2: the slot, the page and the program, with no threads yet (every program h
     4, 8 and 9 matter only once a program has a second slot: B2.  TestHCP65Lib 10,972 checks, none failed.
 B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the stacks and their canaries, UserLib's
     thread start; a program ending with threads running.
+    Done 2026-12-13 (KernalScheduler.cpp, KernalProcess.cpp, UserLib's HCP65User.h, UserCalls.asm and UserThreads.cpp):
+    KernalStartThread, KernalEndThread, KernalWaitForThread (a timeout; KERNAL_RESULT_RUNNING when it runs out),
+    KernalLetGoThread, KernalYield and KernalThreadID.  Not system calls, as T3 said: a system call runs on the file
+    system's stack, where a wait can't sleep.  The five rare ones are one COP of their own (KERNAL_CALL_THREAD, a
+    block, SKernalThreadCall), whose code is seldom (KernalCallThread, OS3.SYS); yield is a COP of its own
+    (KERNAL_CALL_YIELD), resident, as SeldomCodePlan Q8 splits by how often a thing runs.  A thread's stack room is
+    first fit from $0200 up, sizes rounded up to 256 bytes (0 asks for KERNAL_THREAD_STACK_SIZE, 16KB), and never
+    within KERNAL_THREAD_MAIN_ROOM (1KB) of main's stack pointer; its canary is at the room's bottom, and main's moves
+    to just above the highest room while threads run.  UserThreadStart (UserCalls.asm) calls the entry with D at the
+    stack's top and ends the thread with what it returns; the thread's exit list comes with thread_local (C1, D1).
+    A program's end (main returning, exit() from any thread, KernalEndProcess) asks each of its other slots to end,
+    and its resources are freed at its last slot's end, with that slot's own waits still working (the first whole
+    TestHCP65Lib run found the running slot asked too, so the console's waits in KernalFreeProcessResources gave up
+    and the sprites program never gave the screen back).  The kernal's resident code grew 2,566 bytes over B1 and B2
+    (__data_end $3ABA5 to $3B5AB; before the calls were seldom it was 7,626), most of it functions the full late bank
+    spilled.  Tested by TestHCP65KernalThreads (threads.exe, the Threads group): results, a local through a pointer,
+    IDs, the calls' refusals, timeouts, letting go, stacks too big and room running out, and a program ended four
+    ways with threads running (a stack overflow, main returning, its parent ending it, exit() from a thread), every
+    slot free after each.
 B3  T4: wait and wake on an address, in a low bank too.
 B4  T5: the NMI's rule for I set, and its limit.
 B5  The kernal test group Threads (threads.exe): threads started and waited for; their results; each its own stack

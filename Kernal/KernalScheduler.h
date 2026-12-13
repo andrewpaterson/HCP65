@@ -54,12 +54,18 @@
 #define KERNAL_PROCESS_STATE_RUNNABLE	1
 #define KERNAL_PROCESS_STATE_SLEEPING	2
 #define KERNAL_PROCESS_STATE_ENDED		3		//It has exited: its result and exit code wait to be taken (KernalWaitForProcess).
+#define KERNAL_PROCESS_STATE_EXITING	4		//A program's main slot that has ended while its threads still run: the program
+												//ends with the last of them (ThreadsPlan.txt T3).
 
 //What a process was started with (KernalCreateProcess) and has been asked.
 #define KERNAL_PROCESS_BACKGROUND	0x01		//Started without waiting (the start call): not the foreground.
 #define KERNAL_PROCESS_SHARE		0x02		//Its writes to the console are shown even in the background.
 #define KERNAL_PROCESS_END_ASKED	0x04		//KernalEndProcess: it ends at its next way back to user mode.
 #define KERNAL_PROCESS_ORPHAN		0x08		//Its parent ended first: it is the kernal's, freed as it ends.
+#define KERNAL_PROCESS_THREAD_ENDED	0x10		//A thread that ended itself (KernalEndThread), not its program.
+#define KERNAL_PROCESS_LET_GO		0x20		//A thread let go (KernalLetGoThread): freed as it ends, never waited for.
+#define KERNAL_PROCESS_EXIT_SET		0x40		//A program's main slot: the first of its slots to end the program has given it
+												//its result and exit code.
 
 //The gates (KernalTakeGates): a bit for each device slot (KernalDevices.h's KERNAL_NUM_DEVICE_SLOTS, fewer than 24),
 //then the console's and the screen's own.
@@ -72,6 +78,9 @@
 
 
 void	KernalInitScheduler(void);
+extern "C" KERNAL_NO_INLINE uint16	KernalCallThread(uint32 uiAddress);	//COP KERNAL_CALL_THREAD (a seldom entry, Kernal.h): a thread
+																		//call's block (HCP65User.h's SKernalThreadCall).
+void	KernalYield(void);						//COP KERNAL_CALL_YIELD.
 void	KernalStartForwarding(void);
 KERNAL_NO_INLINE uint16	KernalCallerID(void);
 uint8	KernalLoad(void);

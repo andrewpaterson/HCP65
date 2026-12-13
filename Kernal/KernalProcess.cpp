@@ -161,8 +161,15 @@ static const uint8	gauiKernalCanary[KERNAL_CANARY_SIZE] = { 0xA5, 0x5A, 0xC3, 0x
 #define KERNAL_CANARY_HIGH			0xF00F6996
 
 //The running process's bank 0 where it really is (its NULL canary's first byte), set as it starts and put back when a
-//process it ran ends: a process's bank 0 doesn't move while it runs.
+//process it ran ends: a process's bank 0 doesn't move while it runs.  And where the running stack's canary is in it:
+//the bottom of a thread's stack, or of the program's main stack, which moves up as threads' stacks are made below it
+//(ThreadsPlan.txt T1).
 static uint32*		gpuiKernalCanaries = NULL;
+static uint16		guiKernalStackCanary = KERNAL_USER_STACK_CANARY;
+
+//A new thread's frame at the top of its stack (KernalThreadState): what RTI pulls (P, the PC and its bank), then the
+//thread's entry and its argument, for UserLib's thread start.
+#define KERNAL_THREAD_FRAME_SIZE	12
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -170,7 +177,7 @@ static uint32*		gpuiKernalCanaries = NULL;
 // Whether the running process's canaries are as the loader wrote them:
 // KERNAL_PROCESS_NONE if they are, KERNAL_PROCESS_NULL_WRITE if the one at
 // the bottom of its bank 0 isn't, else KERNAL_PROCESS_STACK_OVERFLOW if
-// the one at the bottom of its stack isn't.
+// the one at the bottom of its stack (the running thread's) isn't.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalCheckCanaries(void)
@@ -182,7 +189,7 @@ static uint16 KernalCheckCanaries(void)
 	{
 		return KERNAL_PROCESS_NULL_WRITE;
 	}
-	puiBank = (uint32*)((uint8*)puiBank + KERNAL_USER_STACK_CANARY);
+	puiBank = (uint32*)((uint8*)puiBank + guiKernalStackCanary);
 	if ((puiBank[0] != KERNAL_CANARY_LOW) || (puiBank[1] != KERNAL_CANARY_HIGH))
 	{
 		return KERNAL_PROCESS_STACK_OVERFLOW;
@@ -1536,6 +1543,7 @@ uint16 KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSiz
 	memset(psState, 0, sizeof(SKernalCallState));
 	psState->sCall.uiUserS = KERNAL_USER_STACK_TOP - 4;
 	psState->puiCanaries = (uint32*)KernalUserAddress(KERNAL_USER_NULL_CANARY);
+	psState->uiStackCanary = KERNAL_USER_STACK_CANARY;
 	psCommandLine = (SKernalCommandLine*)KernalUserAddress(KERNAL_COMMAND_LINE_ADDRESS);
 	strncpy(psCommandLine->szPath, szPath, KERNAL_PROGRAM_PATH_LENGTH - 1);
 	psCommandLine->szPath[KERNAL_PROGRAM_PATH_LENGTH - 1] = '\0';
@@ -1617,6 +1625,7 @@ void KernalSaveCallState(SKernalCallState* psState)
 	memcpy(&psState->sCall, &gsKernalCall, sizeof(SKernalCall));
 	psState->puiArguments = gpuiKernalArguments;
 	psState->puiCanaries = gpuiKernalCanaries;
+	psState->uiStackCanary = guiKernalStackCanary;
 	psState->bKernalCopy = gbKernalCopy;
 }
 
@@ -1632,12 +1641,78 @@ void KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess)
 	memcpy(&gsKernalCall, &psState->sCall, sizeof(SKernalCall));
 	gpuiKernalArguments = psState->puiArguments;
 	gpuiKernalCanaries = psState->puiCanaries;
+	guiKernalStackCanary = psState->uiStackCanary;
 	gbKernalCopy = psState->bKernalCopy;
 	guiKernalProcess = uiProcess;
 	if (uiProcess != 0)
 	{
 		KernalWriteRegister(8, uiProcess);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The four bytes of uiValue at puiDest, low first.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalPutLong(uint8* puiDest, uint32 uiValue)
+{
+	puiDest[0] = (uint8)uiValue;
+	puiDest[1] = (uint8)(uiValue >> 8);
+	puiDest[2] = (uint8)(uiValue >> 16);
+	puiDest[3] = (uint8)(uiValue >> 24);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A new thread's first state (ThreadsPlan.txt T1 and T3), its stack in
+// the running program's bank 0 from uiTop down to uiBottom: the canary at
+// uiBottom, and at uiTop KERNAL_THREAD_FRAME_SIZE bytes, the frame
+// KernalEnterUser's RTI pulls (P, then uiStart, UserLib's thread start,
+// which pulls uiEntry and uiArgument from above it).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, SKernalCallState* psState)
+{
+	uint8*	puiBank;
+	uint8*	puiFrame;
+
+	puiBank = (uint8*)gpuiKernalCanaries;
+	memcpy(puiBank + uiBottom, gauiKernalCanary, KERNAL_CANARY_SIZE);
+	puiFrame = puiBank + uiTop + 1 - KERNAL_THREAD_FRAME_SIZE;
+	puiFrame[0] = KERNAL_PROCESS_STATUS;
+	puiFrame[1] = (uint8)uiStart;
+	puiFrame[2] = (uint8)(uiStart >> 8);
+	puiFrame[3] = (uint8)(uiStart >> 16);
+	KernalPutLong(&puiFrame[4], uiEntry);
+	KernalPutLong(&puiFrame[8], uiArgument);
+
+	memset(psState, 0, sizeof(SKernalCallState));
+	psState->sCall.uiUserS = (uint16)(uiTop - KERNAL_THREAD_FRAME_SIZE);
+	psState->puiCanaries = gpuiKernalCanaries;
+	psState->uiStackCanary = uiBottom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts the stack canary of psState's call (the running call's if psState
+// is NULL) at uiOffset in its bank 0: a program's main stack's bottom
+// moves as its threads' stacks come and go (ThreadsPlan.txt T1).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset)
+{
+	if (psState == NULL)
+	{
+		memcpy((uint8*)gpuiKernalCanaries + uiOffset, gauiKernalCanary, KERNAL_CANARY_SIZE);
+		guiKernalStackCanary = uiOffset;
+		return;
+	}
+	memcpy((uint8*)psState->puiCanaries + uiOffset, gauiKernalCanary, KERNAL_CANARY_SIZE);
+	psState->uiStackCanary = uiOffset;
 }
 
 
@@ -2243,6 +2318,14 @@ KERNAL_NO_INLINE static void KernalCopDispatch(void)
 
 	case KERNAL_CALL_PROGRAM:
 		gsKernalCall.uiA = KernalCallProgram(KernalArgumentLong(0));
+		break;
+
+	case KERNAL_CALL_THREAD:
+		gsKernalCall.uiA = KernalCallThread(KernalArgumentLong(0));
+		break;
+
+	case KERNAL_CALL_YIELD:
+		KernalYield();
 		break;
 
 	case KERNAL_CALL_BREAK:

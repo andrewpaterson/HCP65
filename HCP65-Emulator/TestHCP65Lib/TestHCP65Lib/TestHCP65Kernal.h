@@ -135,6 +135,9 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_MULTI_PATH		"\\multi.exe"
 #define TEST_HCP65_MULTI_TEXT		"Start\nShared\nKey\nEnd\n"	//MultitaskTest.cpp's lines and its shared child's.
 #define TEST_HCP65_MULTI_KEY_TEXT	"Key\n"		//Where it waits for a key, which the test types.
+#define TEST_HCP65_THREADS_CARD_IMAGE	TestKernalOutput("ThreadsCard.img")
+#define TEST_HCP65_THREADS_PROGRAM	"Programs" _FS_ "ThreadsTest" _FS_ "ThreadsTest.vcxproj"
+#define TEST_HCP65_THREADS_PATH		"\\threads.exe"
 #define TEST_HCP65_MAIN_STACK		0xA000		//KernalScheduler.h's kernal stacks: the main one,
 #define TEST_HCP65_MAIN_STACK_SIZE	0x2000
 #define TEST_HCP65_STACK_SIZE		0x0C00		//a process's, from $FF's below the main one down,
@@ -273,6 +276,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_LARGE_UART_SOCKET	4
 #define TEST_HCP65_PRINT_MACHINE	TEST_HCP65_MACHINES _FS_ "Print.xml"
 #define TEST_HCP65_MULTI_MACHINE	TEST_HCP65_MACHINES _FS_ "Multitask.xml"
+#define TEST_HCP65_THREADS_MACHINE	TEST_HCP65_MACHINES _FS_ "Threads.xml"
 #define TEST_HCP65_FULL_MACHINE		TEST_HCP65_MACHINES _FS_ "Full.xml"		//Mainboard Full: MPU0, MPU1 and MPU2 fitted,
 #define TEST_HCP65_FULL_TWO_MACHINE	TEST_HCP65_MACHINES _FS_ "FullTwo.xml"	//and only MPU0 and MPU1.
 #define TEST_HCP65_FULL_UART_SOCKET	16			//MPU1's UART Board.

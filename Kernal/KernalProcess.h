@@ -40,6 +40,8 @@
 #define KERNAL_CALL_FILE			16			//A file call's block (KernalFiles.h).
 #define KERNAL_CALL_COPIED			17			//The copier's (KernalCopier.h), not a process's: it has moved its span.
 #define KERNAL_CALL_PROGRAM			18			//A program call's block (HCP65User.h's SKernalProgramCall).
+#define KERNAL_CALL_THREAD			19			//A thread call's block (HCP65User.h's SKernalThreadCall).
+#define KERNAL_CALL_YIELD			20			//No arguments: the rest of the turn to another (HCP65User.h's KernalYield).
 
 //Call results (KERNAL_RESULT_* in HCP65User.h).
 #define KERNAL_PROCESS_NONE				0
@@ -85,6 +87,8 @@ struct SKernalCallState
 	SKernalCall	sCall;
 	uint8*		puiArguments;
 	uint32*		puiCanaries;
+	uint16		uiStackCanary;		//Where its stack's canary is in its bank 0 (KERNAL_USER_STACK_CANARY for a program's main
+									//stack without threads; a thread's is at the bottom of its stack: ThreadsPlan.txt T1).
 	bool		bKernalCopy;
 };
 
@@ -104,6 +108,8 @@ uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSiz
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
 void	KernalSaveCallState(SKernalCallState* psState);
 void	KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess);
+void	KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, SKernalCallState* psState);
+void	KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset);
 void	KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks);
 uint16	KernalMapHeapBanks(uint32 uiAddress, uint16 uiBanks);
 uint16	KernalUnmapHeapBanks(uint32 uiAddress, uint16 uiBanks);

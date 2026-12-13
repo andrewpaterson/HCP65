@@ -4237,6 +4237,48 @@ void TestHCP65KernalMultitask(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program's threads (Kernal/ThreadsPlan.txt B2): Programs/ThreadsTest,
+// run as \threads.exe, the start up program, starts threads, waits for
+// them, lets them go and ends them, and runs copies of itself whose
+// threads overflow their stack, run on when main returns, are ended with
+// their program, and exit.  It exits with the line of the check that
+// failed (0 if none did).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalThreads(STestKernal* psKernal)
+{
+	STestKernalStatus	sStatus;
+	SDebugProcess		sBreak;
+	FILE*				pfFile;
+	uint32				uiBreakAddress;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_THREADS_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_PATH, TEST_HCP65_THREADS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
+		!TestKernalPutTables(TEST_HCP65_THREADS_CARD_IMAGE))
+	{
+		AssertTrue(false);
+		return;
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (!pfFile)
+	{
+		return;
+	}
+	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+	fclose(pfFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Libc65's stdout and stderr under the kernal go to its console a line at
 // a time (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  On the Large
 // machine the console is the Video Board's text; STARTUP.TXT's "console
@@ -5427,6 +5469,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Print", TestHCP65KernalPrint },
 	{ "Program", TestHCP65KernalProgramTemplate },
 	{ "Multitask", TestHCP65KernalMultitask },
+	{ "Threads", TestHCP65KernalThreads },
 	{ "Full", TestHCP65KernalFull },
 	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },

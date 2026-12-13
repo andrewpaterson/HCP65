@@ -269,6 +269,65 @@ struct SKernalProgramCall
 
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall);
 
+
+//Threads (UserThreads.cpp, COP 19; Kernal/ThreadsPlan.txt).  A program's threads share all of its memory, bank 0 too, so
+//a pointer to one's local works in another.  Each thread's stack is a part of the program's bank 0: main's from $EFFF
+//down, the threads' from $0200 up, each with a canary at its bottom that the kernal checks at the thread's kernal calls
+//(a stack grown past it ends the program, KERNAL_RESULT_STACK_OVERFLOW).  A thread takes one of the 13 places programs
+//have.  It runs fEntry(pvArgument) from UserThreadStart (UserCalls.asm); returning from fEntry, or KernalEndThread,
+//ends the thread, its result kept until KernalWaitForThread takes it, unless it was let go (KernalLetGoThread): then
+//it is forgotten as it ends.  Returning from main, exit() and KernalEndProgram end every thread of the program; the
+//program's handles, files and memory are freed when its last thread has gone.  Thread IDs are a program's.
+#define KERNAL_THREAD_STACK_SIZE	0x4000		//The stack a thread gets if it asks for 0; others are rounded up to 256 bytes.
+
+typedef void* (*KernalThreadEntry)(void* pvArgument);
+
+//Starts a thread running fEntry(pvArgument) on a stack of uiStackSize bytes; its ID goes in *puiThread.
+//KERNAL_RESULT_SUCCESS, KERNAL_RESULT_NO_PROCESS (13 programs and threads are running), KERNAL_RESULT_NO_MEMORY (no
+//room for its stack in bank 0 that leaves main's 1KB below where it is now) or KERNAL_RESULT_ENDED (the program is
+//being ended).
+extern "C" uint16	KernalStartThread(KernalThreadEntry fEntry, void* pvArgument, uint16 uiStackSize, uint16* puiThread);
+
+//Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the program's thread uiThread to end, then forgets it: its result in
+//*ppvResult.  KERNAL_RESULT_SUCCESS, KERNAL_RESULT_RUNNING if it hasn't ended yet, KERNAL_RESULT_NOT_CHILD if it
+//isn't another of the program's threads (or was let go, or waited for already), KERNAL_RESULT_ENDED if the caller is
+//asked to end while it waits.
+extern "C" uint16	KernalWaitForThread(uint16 uiThread, uint32 uiTicks, void** ppvResult);
+
+//Lets the program's thread uiThread go: nothing waits for it, and it is forgotten as it ends.  KERNAL_RESULT_NOT_CHILD
+//as KernalWaitForThread.
+extern "C" uint16	KernalLetGoThread(uint16 uiThread);
+
+//Ends the calling thread with pvResult.  It returns only in main, which isn't a thread: KERNAL_RESULT_NOT_FOUND.
+extern "C" uint16	KernalEndThread(void* pvResult);
+
+//Gives the rest of the caller's turn to the next program or thread that can run (COP 20, UserCalls.asm).
+extern "C" void		KernalYield(void);
+
+//The calling thread's ID (main's is the program's own ID).
+extern "C" uint16	KernalThreadID(void);
+
+//How the thread calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
+#define KERNAL_THREAD_CALL_START	0
+#define KERNAL_THREAD_CALL_END		1
+#define KERNAL_THREAD_CALL_WAIT		2
+#define KERNAL_THREAD_CALL_LET_GO	3
+#define KERNAL_THREAD_CALL_ID		4
+
+struct SKernalThreadCall
+{
+	uint16	uiCall;			//+0   KERNAL_THREAD_CALL_*.
+	uint16	uiThread;		//+2   Wait and let go: the thread.
+	uint32	uiStart;		//+4   Start: UserThreadStart, which calls the entry.
+	uint32	uiEntry;		//+8   Start: the entry.
+	uint32	uiArgument;		//+12  Start: the entry's argument.  End: the result.
+	uint32	uiValue;		//+16  Start: the stack's size.  Wait: the ticks.
+	uint32	uiResult;		//+20  Start: the ID.  Wait: the result.  ID: the ID.
+};
+
+extern "C" uint16	KernalThreadCall(SKernalThreadCall* psCall);
+extern "C" void		UserThreadStart(void);
+
 //The size of the file szPath, or KERNAL_FILE_NOT_FOUND.
 extern "C" uint32	KernalFileSize(const char* szPath);
 

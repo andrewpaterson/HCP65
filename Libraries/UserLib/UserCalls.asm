@@ -233,6 +233,76 @@ _KernalProgramCall:
 		cop 18
 		rtl
 
+		.section text.KernalThreadCall
+		.global _KernalThreadCall.ax
+_KernalThreadCall.ax:
+		.dfunction "KernalThreadCall"
+		.width (A, X), 16
+		phx
+		pha
+		jsl _KernalThreadCall
+		ply
+		ply
+		rtl
+
+		.global _KernalThreadCall
+_KernalThreadCall:
+		.dfunction "KernalThreadCall"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 19
+		rtl
+
+		.section text.KernalYield
+		.global _KernalYield
+_KernalYield:
+		.dfunction "KernalYield"
+		.width (A, X), 16
+		cop 20
+		rtl
+
+		; Where a thread starts (HCP65User.h's KernalStartThread), from the kernal's RTI (Kernal/KernalProcess.cpp's
+		; KernalThreadState) in user mode, with 8 bit registers and S just below the thread's entry and its argument at
+		; the top of its stack.  D goes there (each function keeps its caller's D), then the entry is called with the
+		; argument pushed, as a function pointer takes it, and the thread ends with the entry's result (A low, X high).
+		; The thread's exit list comes with thread_local (Kernal/ThreadsPlan.txt C1).
+		.section text.UserThreadStart
+		.global _UserThreadStart
+_UserThreadStart:
+		.dfunction "UserThreadStart"
+		.width (A, X), 8
+		rep (m, x)
+		.width (A, X), 16
+		tsc
+		tcd
+		phk
+		plb
+		lda [D + 7]
+		pha
+		lda [D + 5]
+		pha
+		phk
+		per UserThreadReturn - 1
+		sep m
+		.width A, 8
+		lda [D + 3]
+		pha
+		rep m
+		.width A, 16
+		lda [D + 1]
+		dec A
+		pha
+		rtl
+UserThreadReturn:
+		.width (A, X), 16
+		ply
+		ply
+		jsl _KernalEndThread.ax
+UserThreadEnded:
+		bra UserThreadEnded
+
 		.section text.KernalFileCall
 		.global _KernalFileCall.ax
 _KernalFileCall.ax:

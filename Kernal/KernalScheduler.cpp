@@ -21,6 +21,13 @@
 #define KERNAL_NEW_FRAME_SIZE		7
 #define KERNAL_NEW_STATUS			0x04		//16 bit registers, interrupts disabled.
 
+//A thread's stack (ThreadsPlan.txt T1, T3): its room in its program's bank 0, from KERNAL_USER_STACK_CANARY up, first fit,
+//a multiple of 256 bytes; the program's main stack keeps $EFFF down to above the highest room, and a room is made only
+//if the main stack keeps KERNAL_THREAD_MAIN_ROOM bytes below where it is now.
+#define KERNAL_THREAD_MIN_STACK		0x100
+#define KERNAL_THREAD_MAX_STACK		0xE000
+#define KERNAL_THREAD_MAIN_ROOM		0x400
+
 static const uint8	gauiKernalStackCanary[KERNAL_CANARY_SIZE] = { 0x5A, 0xA5, 0x3C, 0xC3, 0x69, 0x96, 0xF0, 0x0F };
 
 
@@ -52,6 +59,9 @@ struct SKernalProcessEntry
 	uint8				uiParent;			//The program that ran or started it, KERNAL_KERNAL_CONTEXT for the kernal.
 	uint8				uiWake;				//KERNAL_WAKE_* while it sleeps.
 	uint8				uiProgram;			//Its program's main slot (its own ID for a program's main slot).
+	uint32				uiThreadResult;		//A thread's result (KernalEndThread), once it has ended.
+	uint16				uiRoomBottom;		//A thread's stack room in its program's bank 0, its canary at the bottom
+	uint16				uiRoomSize;			//(KernalFindRoom); no room for a program's main slot.
 };
 
 
@@ -227,19 +237,32 @@ KERNAL_NO_INLINE static void KernalForegroundToChild(uint8 uiProcess);
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether uiProcess is a process that hasn't ended.
+// Whether table entry psEntry is a slot that hasn't ended: a program's
+// main slot that has ended while its threads run has.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsSlotLive(SKernalProcessEntry* psEntry)
+{
+	return (psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether uiProcess is a program that hasn't ended (not a thread's slot:
+// ThreadsPlan.txt T2).
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE bool KernalIsLive(uint8 uiProcess)
 {
-	uint8	uiState;
+	SKernalProcessEntry*	psEntry;
 
 	if (!KernalIsProcessID(uiProcess))
 	{
 		return false;
 	}
-	uiState = KernalEntry(uiProcess)->uiState;
-	return (uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (uiState == KERNAL_PROCESS_STATE_SLEEPING);
+	psEntry = KernalEntry(uiProcess);
+	return (psEntry->uiProgram == uiProcess) && (KernalIsSlotLive(psEntry) || (psEntry->uiState == KERNAL_PROCESS_STATE_EXITING));
 }
 
 
@@ -779,8 +802,7 @@ static bool KernalIsLastSlot(void)
 	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 	{
 		psEntry = &gasKernalProcesses[i];
-		if ((KernalEntryID(i) != guiKernalRunning) && (psEntry->uiProgram == uiProgram) &&
-			((psEntry->uiState == KERNAL_PROCESS_STATE_RUNNABLE) || (psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING)))
+		if ((KernalEntryID(i) != guiKernalRunning) && (psEntry->uiProgram == uiProgram) && KernalIsSlotLive(psEntry))
 		{
 			return false;
 		}
@@ -791,28 +813,93 @@ static bool KernalIsLastSlot(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The running slot has ended: the gates it holds are let go.  If it was
-// its program's last, the program has ended: its ending (its debug report,
-// its screen, handles, files, boards and banks) and its result go to
-// whoever waits for it, and the foreground and its children are handed
-// on.  Then the slot never runs again.
+// Asks every slot of the program uiProcess but uiExcept (a slot's ID, or
+// KERNAL_KERNAL_CONTEXT for none) to end (T3): each ends at its next way
+// back to user mode, and its waits give up.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
+static void KernalAskProgramToEnd(uint8 uiProcess, uint8 uiExcept)
 {
-	SKernalProcessEntry*	psRunning;
-	SKernalGate*			psGate;
-	uint8					uiProcess;
-	uint8					i;
-	bool					bLast;
+	uint8	i;
 
-	uiProcess = KernalRunningProgram();
-	psRunning = KernalEntry(guiKernalRunning);
-	bLast = KernalIsLastSlot();
-	if (bLast)
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 	{
-		KernalFreeProcessResources(uiProcess, uiExitCode);
+		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiProgram == uiProcess) &&
+			(KernalEntryID(i) != uiExcept))
+		{
+			gasKernalProcesses[i].uiFlags |= KERNAL_PROCESS_END_ASKED;
+		}
 	}
+	KernalEvent();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether table entry psEntry is a slot of uiProgram's with a stack room
+// (a thread's that hasn't been freed).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalHasRoom(SKernalProcessEntry* psEntry, uint8 uiProgram)
+{
+	return (psEntry->uiState != KERNAL_PROCESS_STATE_FREE) && (psEntry->uiProgram == uiProgram) && (psEntry->uiRoomSize != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts uiProgram's main stack's canary above the highest of its threads'
+// stack rooms (T1), at KERNAL_USER_STACK_CANARY when it has none.  Not
+// once its main slot has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalPlaceMainCanary(uint8 uiProgram)
+{
+	SKernalProcessEntry*	psEntry;
+	uint16					uiTop;
+	uint8					i;
+
+	uiTop = KERNAL_USER_STACK_CANARY;
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		psEntry = &gasKernalProcesses[i];
+		if (KernalHasRoom(psEntry, uiProgram) && ((uint16)(psEntry->uiRoomBottom + psEntry->uiRoomSize) > uiTop))
+		{
+			uiTop = (uint16)(psEntry->uiRoomBottom + psEntry->uiRoomSize);
+		}
+	}
+	psEntry = KernalEntry(uiProgram);
+	if (!KernalIsSlotLive(psEntry))
+	{
+		return;
+	}
+	KernalMoveStackCanary((guiKernalRunning == uiProgram) ? NULL : &psEntry->sState, uiTop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thread's slot, psEntry, uiProgram's, is free again, and its stack
+// room with it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalFreeThread(SKernalProcessEntry* psEntry, uint8 uiProgram)
+{
+	psEntry->uiState = KERNAL_PROCESS_STATE_FREE;
+	KernalPlaceMainCanary(uiProgram);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The gates the running slot holds are let go: it has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalLeaveSlotGates(void)
+{
+	SKernalGate*	psGate;
+	uint8			i;
+
 	for (i = 0; i < KERNAL_NUM_GATES; i++)
 	{
 		psGate = &gasKernalGates[i];
@@ -821,13 +908,77 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 			psGate->uiDepth = 0;
 		}
 	}
-	if (!bLast)
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The running slot has ended: the gates it holds are let go (after its
+// program's resources are freed, if it was the last).  Unless it
+// was a thread ending itself (KernalEndThread) its program ends too (T3:
+// exit, main's return, a canary, the program asked to end): the first of
+// its slots to end it gives the program its result and exit code, and
+// asks the others to end.  When the last of them has, the program has
+// ended: its ending (its debug report, its screen, handles, files, boards
+// and banks) and its result go to whoever waits for it, and the foreground
+// and its children are handed on.  Then the slot never runs again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
+{
+	SKernalProcessEntry*	psRunning;
+	SKernalProcessEntry*	psMain;
+	SKernalProcessEntry*	psEntry;
+	uint8					uiProcess;
+	uint8					i;
+
+	uiProcess = KernalRunningProgram();
+	psRunning = KernalEntry(guiKernalRunning);
+	psMain = KernalEntry(uiProcess);
+	if (!(psRunning->uiFlags & KERNAL_PROCESS_THREAD_ENDED))
 	{
-		psRunning->uiState = KERNAL_PROCESS_STATE_FREE;
+		if (!(psMain->uiFlags & KERNAL_PROCESS_EXIT_SET))
+		{
+			psMain->uiResult = uiResult;
+			psMain->uiExitCode = uiExitCode;
+			psMain->uiFlags |= KERNAL_PROCESS_EXIT_SET;
+		}
+		KernalAskProgramToEnd(uiProcess, guiKernalRunning);
+	}
+
+	//Not the program's last slot: a thread that ended itself keeps its result until it is waited for (unless it was let
+	//go); the main slot waits, ended, for the program's end.
+	if (!KernalIsLastSlot())
+	{
+		KernalLeaveSlotGates();
+		if (psRunning == psMain)
+		{
+			psRunning->uiState = KERNAL_PROCESS_STATE_EXITING;
+		}
+		else if ((psRunning->uiFlags & (KERNAL_PROCESS_THREAD_ENDED | KERNAL_PROCESS_LET_GO)) == KERNAL_PROCESS_THREAD_ENDED)
+		{
+			psRunning->uiState = KERNAL_PROCESS_STATE_ENDED;
+		}
+		else
+		{
+			KernalFreeThread(psRunning, uiProcess);
+		}
 		KernalEvent();
 		for (;;)
 		{
 			KernalSchedule();
+		}
+	}
+
+	//The program has ended: its threads' slots are free, the running one's too (it runs on until it is switched away from).
+	KernalFreeProcessResources(uiProcess, psMain->uiExitCode);
+	KernalLeaveSlotGates();
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		psEntry = &gasKernalProcesses[i];
+		if ((psEntry != psMain) && (psEntry->uiState != KERNAL_PROCESS_STATE_FREE) && (psEntry->uiProgram == uiProcess))
+		{
+			psEntry->uiState = KERNAL_PROCESS_STATE_FREE;
 		}
 	}
 
@@ -840,7 +991,8 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 	}
 	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 	{
-		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiParent == uiProcess))
+		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiParent == uiProcess) &&
+			(gasKernalProcesses[i].uiProgram == KernalEntryID(i)))
 		{
 			gasKernalProcesses[i].uiParent = KERNAL_KERNAL_CONTEXT;
 			gasKernalProcesses[i].uiFlags |= KERNAL_PROCESS_ORPHAN;
@@ -851,9 +1003,7 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 		}
 	}
 
-	psRunning->uiResult = uiResult;
-	psRunning->uiExitCode = uiExitCode;
-	psRunning->uiState = (psRunning->uiFlags & KERNAL_PROCESS_ORPHAN) ? KERNAL_PROCESS_STATE_FREE : KERNAL_PROCESS_STATE_ENDED;
+	psMain->uiState = (psMain->uiFlags & KERNAL_PROCESS_ORPHAN) ? KERNAL_PROCESS_STATE_FREE : KERNAL_PROCESS_STATE_ENDED;
 	KernalEvent();
 	for (;;)
 	{
@@ -892,6 +1042,51 @@ extern "C" void KernalProcessMain(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The highest free slot's ID, 0 if all are taken.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 KernalFreeSlot(void)
+{
+	uint8	uiProcess;
+
+	for (uiProcess = KERNAL_FIRST_PROCESS_ID; uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
+	{
+		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState == KERNAL_PROCESS_STATE_FREE))
+		{
+			return uiProcess;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Slot uiProcess's kernal stack, KernalSwitch's frame on it, so that it
+// "returns" to KernalProcessEntry: D, B (the entry's bank), P, the entry
+// less one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalPutNewFrame(uint8 uiProcess, SKernalProcessEntry* psEntry)
+{
+	uint8*	puiStack;
+	uint32	uiEntry;
+
+	uiEntry = (uint32)&KernalProcessEntry - 1;
+	puiStack = KernalStackBottom((uint8)(uiProcess - KERNAL_PROCESS_BASE_ID)) + KERNAL_PROCESS_STACK_SIZE - KERNAL_NEW_FRAME_SIZE;
+	puiStack[0] = 0;
+	puiStack[1] = 0;
+	puiStack[2] = (uint8)(uiEntry >> 16);
+	puiStack[3] = KERNAL_NEW_STATUS;
+	puiStack[4] = (uint8)uiEntry;
+	puiStack[5] = (uint8)(uiEntry >> 8);
+	puiStack[6] = (uint8)(uiEntry >> 16);
+	psEntry->uiS = (uint16)((uint32)puiStack - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Loads szPath as a new process, a child of the one running, with its
 // arguments szArguments (SKernalCommandLine; KERNAL_PROCESS_BAD_ARGUMENTS
 // if they are KERNAL_COMMAND_LINE_SIZE or longer), ready to run: it runs
@@ -917,8 +1112,6 @@ uint16 KernalCreateProcess(const char* szPath, const char* szArguments, uint8 ui
 uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32 uiSize, const char* szArguments, uint8 uiFlags, uint8* puiProcess)
 {
 	SKernalProcessEntry*	psEntry;
-	uint8*					puiStack;
-	uint32					uiEntry;
 	uint16					uiResult;
 	uint8					uiProcess;
 
@@ -927,14 +1120,8 @@ uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32
 		return KERNAL_PROCESS_BAD_ARGUMENTS;
 	}
 
-	for (uiProcess = KERNAL_FIRST_PROCESS_ID; uiProcess >= KERNAL_PROCESS_BASE_ID + 2; uiProcess--)
-	{
-		if (KernalIsProcessID(uiProcess) && (KernalEntry(uiProcess)->uiState == KERNAL_PROCESS_STATE_FREE))
-		{
-			break;
-		}
-	}
-	if (uiProcess < KERNAL_PROCESS_BASE_ID + 2)
+	uiProcess = KernalFreeSlot();
+	if (uiProcess == 0)
 	{
 		return KERNAL_PROCESS_NO_PROCESS;
 	}
@@ -954,18 +1141,7 @@ uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32
 		return uiResult;
 	}
 
-	//KernalSwitch's frame, so that it "returns" to KernalProcessEntry: D, B (the entry's bank), P, the entry less one.
-	uiEntry = (uint32)&KernalProcessEntry - 1;
-	puiStack = KernalStackBottom((uint8)(uiProcess - KERNAL_PROCESS_BASE_ID)) + KERNAL_PROCESS_STACK_SIZE - KERNAL_NEW_FRAME_SIZE;
-	puiStack[0] = 0;
-	puiStack[1] = 0;
-	puiStack[2] = (uint8)(uiEntry >> 16);
-	puiStack[3] = KERNAL_NEW_STATUS;
-	puiStack[4] = (uint8)uiEntry;
-	puiStack[5] = (uint8)(uiEntry >> 8);
-	puiStack[6] = (uint8)(uiEntry >> 16);
-	psEntry->uiS = (uint16)((uint32)puiStack - 1);
-
+	KernalPutNewFrame(uiProcess, psEntry);
 	psEntry->uiParent = KernalRunningProgram();
 	psEntry->uiProgram = uiProcess;
 	psEntry->uiFlags = (uint8)(uiFlags & (KERNAL_PROCESS_BACKGROUND | KERNAL_PROCESS_SHARE));
@@ -1039,20 +1215,11 @@ uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalEndProcess(uint8 uiProcess)
 {
-	uint8	i;
-
-	if (!KernalIsLive(uiProcess) || (KernalEntry(uiProcess)->uiProgram != uiProcess))
+	if (!KernalIsLive(uiProcess))
 	{
 		return KERNAL_PROCESS_NOT_FOUND;
 	}
-	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
-	{
-		if ((gasKernalProcesses[i].uiState != KERNAL_PROCESS_STATE_FREE) && (gasKernalProcesses[i].uiProgram == uiProcess))
-		{
-			gasKernalProcesses[i].uiFlags |= KERNAL_PROCESS_END_ASKED;
-		}
-	}
-	KernalEvent();
+	KernalAskProgramToEnd(uiProcess, KERNAL_KERNAL_CONTEXT);
 	return KERNAL_PROCESS_NONE;
 }
 
@@ -1076,7 +1243,7 @@ void KernalEndAllProcesses(void)
 		for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
 		{
 			psEntry = &gasKernalProcesses[i];
-			if (KernalIsLive(KernalEntryID(i)))
+			if (KernalIsProcessID(KernalEntryID(i)) && (KernalIsSlotLive(psEntry) || (psEntry->uiState == KERNAL_PROCESS_STATE_EXITING)))
 			{
 				psEntry->uiFlags |= KERNAL_PROCESS_END_ASKED;
 				bLive = true;
@@ -1107,7 +1274,18 @@ void KernalEndAllProcesses(void)
 //////////////////////////////////////////////////////////////////////////
 uint8 KernalProcessState(uint8 uiProcess)
 {
-	return KernalIsProcessID(uiProcess) ? KernalEntry(uiProcess)->uiState : KERNAL_PROCESS_STATE_FREE;
+	SKernalProcessEntry*	psEntry;
+
+	if (!KernalIsProcessID(uiProcess))
+	{
+		return KERNAL_PROCESS_STATE_FREE;
+	}
+	psEntry = KernalEntry(uiProcess);
+	if (psEntry->uiProgram != uiProcess)
+	{
+		return KERNAL_PROCESS_STATE_FREE;
+	}
+	return (psEntry->uiState == KERNAL_PROCESS_STATE_EXITING) ? KERNAL_PROCESS_STATE_SLEEPING : psEntry->uiState;
 }
 
 
@@ -1428,4 +1606,301 @@ void KernalLeaveGates(uint32 uiGates)
 	{
 		KernalEvent();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bottom of the lowest stack room of uiSize bytes in uiProgram's bank
+// 0 that none of its threads' has, from KERNAL_USER_STACK_CANARY up (first
+// fit), which leaves its main stack KERNAL_THREAD_MAIN_ROOM bytes below
+// where it is now (T1, T3); 0 if there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalFindRoom(uint8 uiProgram, uint16 uiSize)
+{
+	SKernalProcessEntry*	psEntry;
+	uint32					uiBottom;
+	uint32					uiEnd;
+	uint16					uiMainS;
+	uint8					i;
+	bool					bMoved;
+
+	uiBottom = KERNAL_USER_STACK_CANARY;
+	do
+	{
+		bMoved = false;
+		for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+		{
+			psEntry = &gasKernalProcesses[i];
+			uiEnd = (uint32)psEntry->uiRoomBottom + psEntry->uiRoomSize;
+			if (KernalHasRoom(psEntry, uiProgram) && (uiBottom < uiEnd) && (psEntry->uiRoomBottom < uiBottom + uiSize))
+			{
+				uiBottom = uiEnd;
+				bMoved = true;
+			}
+		}
+	}
+	while (bMoved);
+
+	uiMainS = (guiKernalRunning == uiProgram) ? gsKernalCall.uiUserS : KernalEntry(uiProgram)->sState.sCall.uiUserS;
+	if (uiBottom + uiSize + KERNAL_CANARY_SIZE + KERNAL_THREAD_MAIN_ROOM > uiMainS)
+	{
+		return 0;
+	}
+	return (uint16)uiBottom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts a thread of the running program (T3): it runs uiEntry with
+// uiArgument, through uiStart (UserLib's thread start), on a stack of
+// uiStackSize bytes (KERNAL_THREAD_STACK_SIZE if 0, else rounded up to a
+// multiple of 256) in the program's bank 0, sharing all the rest; its ID
+// in *puiThread.  KERNAL_PROCESS_NO_PROCESS if every slot is taken,
+// KERNAL_PROCESS_NO_MEMORY if there is no room for its stack,
+// KERNAL_PROCESS_ENDED if the program is being ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalStartThread(uint32 uiStart, uint32 uiEntry, uint32 uiArgument, uint32 uiStackSize, uint8* puiThread)
+{
+	SKernalProcessEntry*	psEntry;
+	uint32					uiSize;
+	uint16					uiBottom;
+	uint8					uiProgram;
+	uint8					uiThread;
+
+	if (KernalIsEndAsked())
+	{
+		return KERNAL_PROCESS_ENDED;
+	}
+	uiProgram = KernalRunningProgram();
+	uiSize = (uiStackSize == 0) ? KERNAL_THREAD_STACK_SIZE : ((uiStackSize + 0xFF) & ~(uint32)0xFF);
+	if ((uiSize < KERNAL_THREAD_MIN_STACK) || (uiSize > KERNAL_THREAD_MAX_STACK))
+	{
+		return KERNAL_PROCESS_NO_MEMORY;
+	}
+	uiThread = KernalFreeSlot();
+	if (uiThread == 0)
+	{
+		return KERNAL_PROCESS_NO_PROCESS;
+	}
+	uiBottom = KernalFindRoom(uiProgram, (uint16)uiSize);
+	if (uiBottom == 0)
+	{
+		return KERNAL_PROCESS_NO_MEMORY;
+	}
+
+	psEntry = KernalEntry(uiThread);
+	memset(psEntry, 0, sizeof(SKernalProcessEntry));
+	KernalThreadState(uiBottom, (uint16)(uiBottom + uiSize - 1), uiStart, uiEntry, uiArgument, &psEntry->sState);
+	KernalPutNewFrame(uiThread, psEntry);
+	psEntry->uiParent = KERNAL_KERNAL_CONTEXT;
+	psEntry->uiProgram = uiProgram;
+	psEntry->uiRoomBottom = uiBottom;
+	psEntry->uiRoomSize = (uint16)uiSize;
+	psEntry->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
+	KernalPlaceMainCanary(uiProgram);
+	*puiThread = uiThread;
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ends the running thread with uiResult, which KernalWaitForThread takes
+// (T3): it goes on to KernalProcessEnded as the exit call does.  A
+// program's main slot isn't a thread: KERNAL_PROCESS_NOT_FOUND.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalEndThread(uint32 uiResult)
+{
+	SKernalProcessEntry*	psRunning;
+
+	if (guiKernalRunning == KernalRunningProgram())
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
+	}
+	psRunning = KernalEntry(guiKernalRunning);
+	psRunning->uiThreadResult = uiResult;
+	psRunning->uiFlags |= KERNAL_PROCESS_THREAD_ENDED;
+	gsKernalCall.uiExit = KERNAL_PROCESS_EXITED;
+	gsKernalCall.uiExitCode = 0;
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table entry of uiThread if it is a thread of the running program
+// that hasn't been let go or waited for, not the running one: NULL if it
+// isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static SKernalProcessEntry* KernalOwnThread(uint8 uiThread)
+{
+	SKernalProcessEntry*	psEntry;
+	uint8					uiProgram;
+
+	uiProgram = KernalRunningProgram();
+	if (!KernalIsProcessID(uiThread) || (uiThread == uiProgram) || (uiThread == guiKernalRunning))
+	{
+		return NULL;
+	}
+	psEntry = KernalEntry(uiThread);
+	if ((psEntry->uiState == KERNAL_PROCESS_STATE_FREE) || (psEntry->uiProgram != uiProgram) || (psEntry->uiFlags & KERNAL_PROCESS_LET_GO))
+	{
+		return NULL;
+	}
+	return psEntry;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits up to uiTicks (KERNAL_WAIT_FOREVER: no limit) for uiThread, a
+// thread of the running program, to end, and frees its slot and stack: its
+// result in *puiResult (T3).  KERNAL_PROCESS_RUNNING if it hasn't ended in
+// time, KERNAL_PROCESS_NOT_CHILD if it isn't such a thread (or was let go
+// or waited for), KERNAL_PROCESS_ENDED if the waiter was asked to end
+// first.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalWaitForThread(uint8 uiThread, uint32 uiTicks, uint32* puiResult)
+{
+	SKernalProcessEntry*	psEntry;
+	uint32					uiStart;
+
+	uiStart = guiKernalTicks;
+	for (;;)
+	{
+		psEntry = KernalOwnThread(uiThread);
+		if (psEntry == NULL)
+		{
+			return KERNAL_PROCESS_NOT_CHILD;
+		}
+		if (psEntry->uiState == KERNAL_PROCESS_STATE_ENDED)
+		{
+			*puiResult = psEntry->uiThreadResult;
+			KernalFreeThread(psEntry, KernalRunningProgram());
+			return KERNAL_PROCESS_NONE;
+		}
+		if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+		{
+			return KERNAL_PROCESS_RUNNING;
+		}
+		if (KernalIsEndAsked())
+		{
+			return KERNAL_PROCESS_ENDED;
+		}
+		if (uiTicks == KERNAL_WAIT_FOREVER)
+		{
+			KernalSleepFor(KERNAL_WAKE_EVENT, 0);
+		}
+		else
+		{
+			KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Lets uiThread go (T3): nothing will wait for it, and its slot and stack
+// are freed as it ends (now if it has).  KERNAL_PROCESS_NOT_CHILD as
+// KernalWaitForThread.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalLetGoThread(uint8 uiThread)
+{
+	SKernalProcessEntry*	psEntry;
+
+	psEntry = KernalOwnThread(uiThread);
+	if (psEntry == NULL)
+	{
+		return KERNAL_PROCESS_NOT_CHILD;
+	}
+	if (psEntry->uiState == KERNAL_PROCESS_STATE_ENDED)
+	{
+		KernalFreeThread(psEntry, KernalRunningProgram());
+	}
+	else
+	{
+		psEntry->uiFlags |= KERNAL_PROCESS_LET_GO;
+	}
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives the rest of the running slot's turn to the next that can run, if
+// any can: resident, a call of its own, as a program may yield often
+// where the thread calls are seldom code.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalYield(void)
+{
+	uint8	uiIndex;
+
+	uiIndex = KernalPickNext();
+	if ((uiIndex < KERNAL_NUM_ENTRIES) && (&gasKernalProcesses[uiIndex] != KernalEntry(guiKernalRunning)))
+	{
+		KernalSwitchTo(uiIndex);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// COP KERNAL_CALL_THREAD from a program: the thread call's block at
+// uiAddress (HCP65User.h's SKernalThreadCall).  On the slot's own kernal
+// stack, as a wait sleeps.  A seldom entry (SeldomCodePlan.txt Q8: a
+// program starts and waits for threads seldom).
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalCallThread(uint32 uiAddress)
+{
+	SKernalThreadCall	sCall;
+	uint16				uiResult;
+	uint8				uiThread;
+
+	if (!KernalIsProcessID(guiKernalRunning) || !KernalCopyFromUser((uint8*)&sCall, uiAddress, sizeof(SKernalThreadCall)))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+
+	uiResult = KERNAL_PROCESS_NONE;
+	switch (sCall.uiCall)
+	{
+	case KERNAL_THREAD_CALL_START:
+		uiThread = 0;
+		uiResult = KernalStartThread(sCall.uiStart, sCall.uiEntry, sCall.uiArgument, sCall.uiValue, &uiThread);
+		sCall.uiResult = uiThread;
+		break;
+
+	case KERNAL_THREAD_CALL_END:
+		return KernalEndThread(sCall.uiArgument);
+
+	case KERNAL_THREAD_CALL_WAIT:
+		uiResult = KernalWaitForThread((uint8)sCall.uiThread, sCall.uiValue, &sCall.uiResult);
+		break;
+
+	case KERNAL_THREAD_CALL_LET_GO:
+		return KernalLetGoThread((uint8)sCall.uiThread);
+
+	case KERNAL_THREAD_CALL_ID:
+		sCall.uiResult = guiKernalRunning;
+		break;
+
+	default:
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	if (!KernalCopyToUser(uiAddress, (const uint8*)&sCall, sizeof(SKernalThreadCall)))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	return uiResult;
 }
