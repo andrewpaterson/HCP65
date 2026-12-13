@@ -501,7 +501,7 @@ void CCPP65Builder::AddAssemblyUnit(const char* szLibrary, const char* szDirecto
 	{
 		return;
 	}
-	szExtension = strrchr(szSource, '.');
+	szExtension = FindPathExtension(szSource);
 	if ((szExtension == NULL) || (StringInsensitiveCompare(szExtension, ".cpp") != 0))
 	{
 		return;
