@@ -774,3 +774,54 @@ int main()
 	if (o) return 1;
 	return 0;
 }
+
+### Diff27AssignedByConversionFunction | 63 | DifferentialFindings.txt 27, [class.copy] 18, [dcl.init.ref] 5, [over.ics.rank] 3: k = o, o of a class that converts to K4, through K4's own operator=: moved from a K4 or a derived K5 its conversion function makes, copied from the K4 its operator K4&() refers to; made by K3's converting constructor from another class; qualified as k.K4::operator=(o); and o's conversion may throw
+unsigned g_copies;
+unsigned g_moves;
+struct M { unsigned v; M() : v(1u) { } M(const M& o) : v(o.v) { } M(M&& o) : v(o.v) { } M& operator=(const M& o) { v = o.v; g_copies++; return *this; } M& operator=(M&& o) { v = o.v; g_moves++; return *this; } };
+struct K4 { unsigned c; M m; K4() : c(7u) { } };
+struct K5 : K4 { unsigned e; K5() : e(3u) { } };
+struct K6;
+struct K3 { unsigned c; K3() : c(7u) { } K3(const K6& o); };
+struct K6 { unsigned d; };
+K3::K3(const K6& o) : c(o.d + 100u) { }
+struct K7 { K4 r; operator K4() { K4 k = r; k.c += 1u; return k; } };
+struct K8 { K4 r; operator K4&() { return r; } };
+struct K9 { K5 r; operator K5() { return r; } };
+int main()
+{
+	int i = 0;
+	K4 k;
+	K7 o;
+	o.r.c = 10u;
+	k = o;
+	if (k.c == 11u && g_moves == 1u && g_copies == 0u) i += 1;
+	K8 p;
+	p.r.c = 20u;
+	k = p;
+	if (k.c == 20u && g_copies == 1u && g_moves == 1u) i += 2;
+	K9 q;
+	q.r.c = 30u;
+	k = q;
+	if (k.c == 30u && g_moves == 2u) i += 4;
+	K6 s{5u};
+	K3 t;
+	t = s;
+	if (t.c == 105u) i += 8;
+	o.r.c = 40u;
+	k.K4::operator=(o);
+	if (k.c == 41u && g_moves == 3u) i += 16;
+	if (!noexcept(k = o)) i += 32;
+	return i;
+}
+
+### Diff27AssignedByExplicitConversionRefused | REFUSED | DifferentialFindings.txt 27, [class.conv.fct] 2, [dcl.init.ref] 5: k = o, o of a class whose only conversion to K4 is explicit, refused: the parameter of K4's own operator= is copy initialised
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K7 { explicit operator K4() { return K4(); } };
+int main()
+{
+	K7 o;
+	K4 k;
+	k = o;
+	return (int)k.c;
+}
