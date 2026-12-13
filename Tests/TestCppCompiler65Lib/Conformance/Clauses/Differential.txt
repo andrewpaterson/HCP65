@@ -1175,3 +1175,39 @@ int main()
 	KV v;
 	return (int)static_cast<K4&>(v).c;
 }
+
+### Diff35BuiltinOperandConversionMayThrow | 511 | DifferentialFindings.txt 35, [expr.unary.noexcept] 3, [over.match.oper] 7, [over.built], [expr.cond] 6: noexcept of a built-in operator asks the conversion function an object operand is converted by: arithmetic, comparisons, assignments, !, && and ||, ?: (its condition and branches), * and []
+struct K7 { operator int() { return 1; } };
+struct K9 { operator int() noexcept { return 2; } };
+struct KB { explicit operator bool() { return true; } };
+struct KC { explicit operator bool() noexcept { return true; } };
+struct KP { int a[2]; operator int*() { return a; } };
+struct KQ { int a[2]; operator int*() noexcept { return a; } };
+struct A { int operator+(int) noexcept { return 3; } };
+struct Z { int operator+(int) { return 4; } };
+int main()
+{
+	int i = 0;
+	int n = 0;
+	K7 o;
+	K9 p;
+	KB b;
+	KC c;
+	KP q;
+	KQ r;
+	A a;
+	Z z;
+	int* x = r.a;
+	bool t = true;
+	if (!noexcept(o + 1) && noexcept(p + 1) && !noexcept(-o) && noexcept(~p) && !noexcept(o * p)) i += 1;
+	if (!noexcept(o < 2) && !noexcept(o == p) && !noexcept(x + o) && noexcept(x + p)) i += 2;
+	if (!noexcept(n += o) && !noexcept(n = o) && noexcept(n = p) && noexcept(n -= p)) i += 4;
+	if (!noexcept(!b) && noexcept(!c) && !noexcept(b && c) && noexcept(c || c)) i += 8;
+	if (!noexcept(b ? 1 : 2) && noexcept(c ? 1 : 2) && !noexcept(t ? o : 2) && noexcept(t ? p : 2)) i += 16;
+	if (!noexcept(*q) && noexcept(*r) && !noexcept(x[o]) && !noexcept(q[1]) && noexcept(r[1])) i += 32;
+	if (noexcept(a + 1) && !noexcept(z + 1) && noexcept((n, o))) i += 64;
+	n = o;
+	if ((n == 1) && (o + p == 3) && (*r == 0) && !(!c)) i += 128;
+	if ((t ? p : 5) == 2) i += 256;
+	return i;
+}
