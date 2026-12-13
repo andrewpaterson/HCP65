@@ -55,18 +55,20 @@ Part A: measure
 
 A1 The time a sector write takes, split into its four steps, from the kernal's profiler (the Profile kernal test
    group's recorder, on the Cards group's 16MB format), and the formats' times (TEST_HCP65_CARDS_FORMAT_RUNS: 16MB
-   316 runs of 10ms, 40MB 4,051 on 2026-12-12) and a file's (cp of a 64KB file).  Recorded here.
+   316 runs of 10ms, 40MB 4,051 on 2026-12-12) and a file's (cp of a 64KB file); a sector read's time too, only to
+   see that reads aren't slow (Q6).  Recorded here.
 A2 The interleaved CRC above, in C++ on the host, checked against the emulated card's bit at a time CRC16
    (CHCP65SDCard::FinishWrite) over random sectors and the edge cases (all 0, all FF): a test in TestHCP65Lib, so
-   the finding is kept as a test and not only as this note.
+   the finding is kept as a test and not only as this note.  The bit at a time CRC16 moves into the test as its
+   reference, and the emulated card then takes the interleaved CRC (Q5 (b)), so the emulator writes blocks faster.
 
 
 Part B: one sector, faster
 --------------------------
 
 B1 KernalSDWriteBlock in KernalSDCard.asm: the stream and the CRCs in one pass, as above, storing to Write Data.
-   WriteSector calls it after CMD24.  The emulated card keeps its own bit at a time CRC16, so every test checks the
-   assembly against an independent sum.
+   WriteSector calls it after CMD24.  The emulated card's interleaved CRC (A2, Q5) checks the assembly on every
+   write; A2's test checks that CRC against the bit at a time sum.
 B2 The CRC status and busy in assembly, on DAT0, as KernalSDWaitStart is on CMD: KernalSDWaitData.
 B3 Bug: the busy wait gives up after 1,000 clocks (about a millisecond) and WriteSector returns true, so a real
    card still programming gets the next command.  It waits until DAT0 is high, up to the write timeout the SD
@@ -125,11 +127,16 @@ Q2 The emulated card's programming time.  A real card is busy for some time afte
 Q3 ACMD23 (the number of blocks to pre-erase) before CMD25: some cards write runs faster with it; it is optional
    in the standard.  Recommended: (a) leave it out, as the emulator can't show its effect.  (b) Send it.
    Answered (a), 2026-12-12.
-
-
-Claude's choices, not ruled on
-------------------------------
-
-- The interleaved CRC, with no table (2KB of table would be the usual way).
-- The emulated card's CRC16 stays a bit at a time, as the independent check.
-- The read path is unchanged: it is the board's DMA already.
+Q4 (Claude's choice, put to the user) The CRCs: the four lines' CRC16s interleaved as one 64 bit CRC, a byte at a
+   time with no table (the table's entry for a byte is the byte at three places), in one pass with the stores; the
+   bit gathering goes.  Recommended: (a) as planned.  (b) A table driven CRC16 for each line (about 2KB), the bit
+   gathering kept.
+   Answered (a), 2026-12-13.
+Q5 (Claude's choice, put to the user) The emulated card's CRC16.  Recommended: (a) it stays a bit at a time, an
+   independent check of the kernal's interleaved assembly on every write.  (b) It takes the interleaved CRC a byte
+   at a time, for a faster emulator; only A2's test then holds a bit at a time sum.
+   Answered (b), 2026-12-13.
+Q6 (Claude's choice, put to the user) The read path, the board's DMA already.  Recommended: (a) unchanged, A1
+   measuring a sector read only to see it isn't slow.  (b) A part measuring reads and making them faster if slow
+   (the copy out of the board, CMD18 for runs).
+   Answered (a), 2026-12-13.
