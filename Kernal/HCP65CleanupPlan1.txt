@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles wait on question 1); Part S built; Part
-T built; Part L built but L11's IDE check (with Part O); Part O's O1 to O9 built; ThreadsPlan.txt's Part A done
-Next: L11's IDE check, then ThreadsPlan.txt's Parts B to G,
+T built; Parts L and O built; ThreadsPlan.txt's Part A done
+Next: ThreadsPlan.txt's Parts B to G,
 SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 Waiting on the user: question 1 (the font's and the theme's rectangles), question 2 (ThreadsPlan Q9)
 
@@ -422,6 +422,12 @@ Tests
       TestBuildWorkspaceBadLink (1,663).  The IDE check of AddSeldomLineTable (a breakpoint in the kernal's seldom
       code bound once OS3.SYS is loaded) goes with Part O, which changes the kernal's seldom code, when the IDE checks
       run with the emulators rebuilt.
+      IDE check built 2026-12-13: debug-kernal-seldom (HCP65-IDE's debugger.py), in the ModPlay workspace, stops in
+      KernalCallProgram in OS3.SYS at $7E:031A.  It found three faults, fixed with it: four cards (the two templates',
+      TestBaseLibHCP65's, the IDE's Debugging card) had no OS3.SYS, only their bases'; the IDE put a built OS.SYS on
+      the card but not OS2.SYS or OS3.SYS (BuildLib's AddImageCardFiles; TestBuildWorkspaceImages); and a card's Lines
+      read every file as an image (Asm65IsModuleFile: OS3.SYS's, a module's, is now moved to where the kernal put it,
+      and the cards mark it).  TestAssembler65Lib 2,577, TestBuildLib 1,677.
   L12 The fixture's object named "seldom".
       Built 2026-12-13: "program"; the map's and the forbidden paths' "(seldom)" was its name.
   L13 WeakDefined: weak given only on the definition.
@@ -481,6 +487,9 @@ design is SeldomCodePlan.txt's Parts B to D and kernal.md's "Seldom code".
       Built 2026-12-13: the linker's ASM65_SELDOM_* (L8, Asm65Linker.h); Kernal.cpp's KERNAL_SELDOM_TRAMPOLINE_BYTES and
       KERNAL_SELDOM_OPERAND name them, as KERNAL_MODULE_SECTION does ASM65_MODULE_SECTION (the kernal doesn't include
       the linker's headers).  Kernal.map unchanged; Boot 325.
+  After Part O (2026-12-13): the whole TestHCP65Lib 10,972 asserts, none failed (867 s, -jobs 8).  Release OS.SYS
+  (the IDE's build, as hcp65build's) ends at __data_end $3AAED: 21,779 bytes free below $40000 (its bss runs on
+  past, unloaded).  Part S's 22,639 may have been measured otherwise.
 
 
 Continuing Parts T, L and O
