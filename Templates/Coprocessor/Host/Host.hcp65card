@@ -3,7 +3,9 @@
   <Program File="Output\$(Platform)\$(Configuration)\host.exe" Path="\host.exe"/>
   <Program File="..\Squares\Output\$(Platform)\$(Configuration)\squares.cop" Path="\squares.cop"/>
   <Program File="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\..\..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS" Lines="Kernel"/>
   <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS"/>
   <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS"/>
   <File Source="..\..\..\Drivers\CoprocessorBoard\Output\HCP65C816\Release\COPROC.DRV" Path="\OS\Drivers\COPROC.DRV"/>
 </Card>

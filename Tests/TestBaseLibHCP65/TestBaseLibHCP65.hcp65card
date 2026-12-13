@@ -3,6 +3,7 @@
   <Program File="Output\$(Platform)\$(Configuration)\TESTBASE.EXE" Path="\TESTBASE\TESTBASE.EXE"/>
   <Program File="..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
   <Program File="..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS" Lines="Kernel"/>
   <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Input" Path="\TESTBASE\Input"/>
   <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\Finder" Path="\TESTBASE\Finder"/>
   <Folder Source="..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\InFile" Path="\TESTBASE\InFile"/>

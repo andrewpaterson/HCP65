@@ -4,6 +4,7 @@
   <Program File="..\Libraries\Raster65Lib\Programs\Raster65Geometry\Output\$(Platform)\$(Configuration)\r65geom.cop" Path="\R65GEOM.COP"/>
   <Program File="..\Libraries\Raster65Lib\Programs\Raster65Pixels\Output\$(Platform)\$(Configuration)\r65pix.cop" Path="\R65PIX.COP"/>
   <Program File="..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS" Lines="Kernel"/>
   <File Source="..\Drivers\CoprocessorBoard\Output\HCP65C816\Release\COPROC.DRV" Path="\OS\Drivers\COPROC.DRV"/>
   <File Source="Scenes\GOOBER.DRG" Path="\GOOBER.DRG"/>
   <File Source="..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\DRGViewInter12.font65" Path="\OS\Fonts\Inter12.font65"/>
