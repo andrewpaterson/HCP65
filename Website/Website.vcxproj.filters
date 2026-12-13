@@ -110,6 +110,12 @@
     <None Include="tools\test_check_test_coverage.py">
       <Filter>tools</Filter>
     </None>
+    <None Include="tools\check_containers.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\test_check_containers.py">
+      <Filter>tools</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\case_references.py">

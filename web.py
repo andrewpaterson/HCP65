@@ -48,6 +48,8 @@ CHECKS = [
     ['tools/test_code_examples.py', '-q'],
     ['tools/check_test_coverage.py'],
     ['tools/test_check_test_coverage.py', '-q'],
+    ['tools/check_containers.py'],
+    ['tools/test_check_containers.py', '-q'],
     ['tools/test_case_references.py', '-q'],
 ]
 

@@ -2,6 +2,9 @@
 
 The common libraries, in dependency order.  Each library's design pages are written next to its code.
 
+Before writing something a library might already have, read [Existing Facilities](facilities.md), an index of what
+there is by what it does, and for a container [Choosing a Container](baselib/choosing.md).
+
 | Library | Is |
 |---|---|
 | [BaseLib](baselib/index.md) | The foundation: containers; strings; memory and its allocators; numbers; parsers and the markup tree; files; and the Codabase. |
