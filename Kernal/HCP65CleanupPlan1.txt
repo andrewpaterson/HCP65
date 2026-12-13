@@ -71,7 +71,7 @@ status first.  The plans' own steps are each built on the user's go.
   3  SeldomCodePlan.txt's QF5: mkfs asks before formatting, unless -y.  The shell only; it keeps a card's contents
      from being lost by accident, and the Cards tests' mkfs calls take -y before step 5 times them.
   4  SeldomCodePlan.txt's QF4: an MBR with one FAT partition.  It changes FatFormat's layout.
-  5  FastSDWritesPlan.txt, once the user has answered its Q1 to Q3: its C3 changes how FatFormat writes runs, so it
+  5  FastSDWritesPlan.txt (its Q1 to Q3 answered (a), 2026-12-12): its C3 changes how FatFormat writes runs, so it
      builds on step 4's FatFormat, and its Part A measures the final layout.  Its Q1 (the sector writes into OS3.SYS)
      leans on the loader step 1's Part O tidies.
   6  SeldomCodePlan.txt's QF2: const tables in rodata, a compiler change touching nothing above (84 bytes of
