@@ -22615,4 +22615,35 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return (int)o.g();\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 26, [over.match.copy] 1: K4 k = o, o of a class whose operator K4() makes it, in the semantic pass (the IDE's check) as in a build; the conversion function is the one conversion, which no constructor of K4's is
+	{
+		"Diff26CopyInitialisedByConversionFunction", 7,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct K7 { K4 m; operator K4() { K4 k = m; k.c += 1u; return k; } };\n"
+		"struct K8 { K4 m; operator K4() const { return m; } };\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	K7 o;\n"
+		"	K4 k = o;\n"
+		"	if (k.c == 8u) i += 1;\n"
+		"	const K8 c{};\n"
+		"	K4 j = c;\n"
+		"	if (j.c == 7u) i += 2;\n"
+		"	K4 m = K7();\n"
+		"	if (m.c == 8u) i += 4;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 26, [stmt.select] 4, [conv] 4: if (o), o of a class with no conversion to bool, refused by the semantic pass (the IDE's check) as by a build
+	{
+		"Diff26ConditionWithoutConversionRefused", CONFORMANCE_REFUSED,
+		"struct K7 { int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	K7 o{3};\n"
+		"	if (o) return 1;\n"
+		"	return 0;\n"
+		"}\n"
+	},
 };

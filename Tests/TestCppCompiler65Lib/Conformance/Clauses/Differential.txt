@@ -747,3 +747,30 @@ int main()
 	K7 o;
 	return (int)o.g();
 }
+
+### Diff26CopyInitialisedByConversionFunction | 7 | DifferentialFindings.txt 26, [over.match.copy] 1: K4 k = o, o of a class whose operator K4() makes it, in the semantic pass (the IDE's check) as in a build; the conversion function is the one conversion, which no constructor of K4's is
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K7 { K4 m; operator K4() { K4 k = m; k.c += 1u; return k; } };
+struct K8 { K4 m; operator K4() const { return m; } };
+int main()
+{
+	int i = 0;
+	K7 o;
+	K4 k = o;
+	if (k.c == 8u) i += 1;
+	const K8 c{};
+	K4 j = c;
+	if (j.c == 7u) i += 2;
+	K4 m = K7();
+	if (m.c == 8u) i += 4;
+	return i;
+}
+
+### Diff26ConditionWithoutConversionRefused | REFUSED | DifferentialFindings.txt 26, [stmt.select] 4, [conv] 4: if (o), o of a class with no conversion to bool, refused by the semantic pass (the IDE's check) as by a build
+struct K7 { int v; };
+int main()
+{
+	K7 o{3};
+	if (o) return 1;
+	return 0;
+}
