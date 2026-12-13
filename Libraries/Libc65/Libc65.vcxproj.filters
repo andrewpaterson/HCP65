@@ -104,6 +104,9 @@
     <ClInclude Include="host.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="libc65lock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="float.h">
       <Filter>Header Files</Filter>
     </ClInclude>

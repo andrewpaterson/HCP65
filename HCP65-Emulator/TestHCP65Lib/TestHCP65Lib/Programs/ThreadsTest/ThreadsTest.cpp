@@ -3,7 +3,9 @@
 //(HCP65User.h's KernalStartThread and the rest) do; a lock on KernalWaitOnAddress that eight threads count under;
 //the heap and shared memory one thread maps seen by another; that code with I set isn't switched away from until
 //a whole turn more (T5); each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
-//a static local that a second thread reaches while the first is making it, which it waits for (T7).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
+//a static local that a second thread reaches while the first is making it, which it waits for (T7); and Libc65 in a
+//program with threads (its project defines __HCP65_THREADS__: D1), errno each thread's own, exceptions thrown and
+//caught on two threads at once, and malloc and free from four.  And it runs copies of itself, which do as their argument says.  It exits with the line of the
 //check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
 //     with KERNAL_RESULT_STACK_OVERFLOW.
@@ -14,6 +16,8 @@
 //  5  Takes heap until the kernal gives it low banks, and has eight threads count under a lock whose word is in them.
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <exception>
 #include <atomic>
 #include "HCP65User.h"
 
@@ -49,8 +53,8 @@ static std::atomic<uint16>* volatile	gpThreadsLock;
 static volatile uint16* volatile		gpuiThreadsCount;
 static volatile uint16					guiThreadsWaits;
 
-extern "C" void	ThreadsInterruptsOff(void);		//ThreadsTest.asm.
-extern "C" void	ThreadsInterruptsOn(void);
+extern "C" void	ThreadsInterruptsOff(void) noexcept;		//ThreadsTest.asm.
+extern "C" void	ThreadsInterruptsOn(void) noexcept;
 
 //Each thread's own (T6): made as the thread starts, from the tinit table, and destroyed as it ends.
 static volatile uint16	guiThreadsMade;
@@ -795,6 +799,176 @@ static int ThreadsStaticLocals(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Sets errno to its argument, yields so that the others run and set
+// theirs, then returns what errno holds: its own still (D1).
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsErrno(void* pvArgument)
+{
+	int	i;
+
+	errno = (int)(uint32)pvArgument;
+	for (i = 0; i < 4; i++)
+	{
+		KernalYield();
+	}
+	return (void*)(uint32)errno;
+}
+
+
+#define THREADS_MALLOC_ROUNDS	200
+
+//Yields as it is destroyed: while an exception leaves its block, so that another thread runs with it in flight.
+struct SThreadsYielder
+{
+	~SThreadsYielder() { KernalYield(); }
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Throws its argument and catches it, again and again, yielding while
+// each is in flight (SThreadsYielder) and while it is handled, so that
+// another thread's exceptions are thrown and caught at the same time:
+// how many were caught with the value thrown and no exception of this
+// thread's in flight (D1).  Shared, the exceptions' state mixes the two.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsExceptions(void* pvArgument)
+{
+	uint16	uiCaught;
+	uint16	i;
+
+	uiCaught = 0;
+	for (i = 0; i < 20; i++)
+	{
+		try
+		{
+			SThreadsYielder	sYielder;
+
+			KernalYield();
+			throw (int)((uint32)pvArgument + i);	//An int: uint16 is unsigned int, and int + unsigned int is unsigned.
+		}
+		catch (int iThrown)
+		{
+			KernalYield();
+			if ((iThrown == (int)((uint32)pvArgument + i)) && !std::uncaught_exception())
+			{
+				uiCaught++;
+			}
+		}
+	}
+	return (void*)(uint32)uiCaught;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Mallocs blocks of sizes its argument picks, fills each with a byte of
+// its own, then checks and frees them, many times over: how many blocks
+// were found as they were filled (D1).  Four run at once, switched by the
+// timer's turns, mostly in malloc and free (the blocks are small); without
+// the heap's lock two are given the same block, or the heap is broken.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsMalloc(void* pvArgument)
+{
+	uint8*	apuiBlocks[8];
+	uint16	uiGood;
+	uint16	uiByte;
+	uint16	uiSize;
+	uint16	uiRound;
+	uint16	i;
+	uint16	j;
+
+	uiGood = 0;
+	uiByte = (uint16)(uint32)pvArgument;
+	for (uiRound = 0; uiRound < THREADS_MALLOC_ROUNDS; uiRound++)
+	{
+		for (i = 0; i < 8; i++)
+		{
+			uiSize = (uint16)(4 + ((uiByte * 37 + i * 53 + uiRound * 11) & 0x1F));
+			apuiBlocks[i] = (uint8*)malloc(uiSize);
+			if (apuiBlocks[i])
+			{
+				memset(apuiBlocks[i], uiByte, uiSize);
+			}
+		}
+		for (i = 0; i < 8; i++)
+		{
+			if (apuiBlocks[i])
+			{
+				uiSize = (uint16)(4 + ((uiByte * 37 + i * 53 + uiRound * 11) & 0x1F));
+				for (j = 0; j < uiSize; j++)
+				{
+					if (apuiBlocks[i][j] != uiByte)
+					{
+						break;
+					}
+				}
+				if (j == uiSize)
+				{
+					uiGood++;
+				}
+				free(apuiBlocks[i]);
+			}
+		}
+	}
+	return (void*)(uint32)uiGood;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Libc65 in a program with threads (D1): errno is each thread's own, each
+// thread's exceptions are its own while another's are thrown and caught,
+// and four threads malloc and free at once.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsLibc65(void)
+{
+	uint16	auiThreads[4];
+	void*	pvResult;
+	uint16	i;
+
+	errno = 77;
+	for (i = 0; i < 3; i++)
+	{
+		THREADS_CHECK(KernalStartThread(ThreadsErrno, (void*)(uint32)(i + 1), 0, &auiThreads[i]) == KERNAL_RESULT_SUCCESS);
+	}
+	for (i = 0; i < 3; i++)
+	{
+		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+		THREADS_CHECK((uint32)pvResult == (uint32)(i + 1));
+	}
+	THREADS_CHECK(errno == 77);
+
+	for (i = 0; i < 2; i++)
+	{
+		THREADS_CHECK(KernalStartThread(ThreadsExceptions, (void*)(uint32)(i * 1000), 0, &auiThreads[i]) == KERNAL_RESULT_SUCCESS);
+	}
+	for (i = 0; i < 2; i++)
+	{
+		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+		THREADS_CHECK((uint32)pvResult == 20);
+	}
+	THREADS_CHECK(!std::uncaught_exception());
+
+	for (i = 0; i < 4; i++)
+	{
+		THREADS_CHECK(KernalStartThread(ThreadsMalloc, (void*)(uint32)(0x31 + i), 0x1000, &auiThreads[i]) == KERNAL_RESULT_SUCCESS);	//Four of 16KB don't fit in bank 0.
+	}
+	for (i = 0; i < 4; i++)
+	{
+		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+		THREADS_CHECK((uint32)pvResult == THREADS_MALLOC_ROUNDS * 8);
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Programs with threads ending: by a thread's overflow, main's return,
 // their parent and a thread's exit.  Each leaves every slot free.
 //
@@ -910,6 +1084,11 @@ int main(int argc, char** argv)
 		return iLine;
 	}
 	iLine = ThreadsStaticLocals();
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	iLine = ThreadsLibc65();
 	if (iLine != 0)
 	{
 		return iLine;

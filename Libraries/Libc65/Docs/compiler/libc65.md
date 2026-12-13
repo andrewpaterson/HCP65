@@ -357,6 +357,32 @@ program calls them all again and again and checks its own; the interrupt line is
 instructions after each handler returns, over a thousand times, and neither is ever wrong on either
 processor (`#!case TestLibc65ReentrantInterrupts`).
 
+## Threads
+
+A program the HCP65 kernal runs can start threads ([`KernalStartThread`]).  Built with the threads
+define, `__HCP65_THREADS__` ([Building Programs](building.md#the-projects-hcp65-settings) says how
+a program asks for it), Libc65 is safe to call from all of them at once:
+
+- [`errno`] and the exceptions' own state (what is in flight and what is being handled, so
+  `std::uncaught_exception`) are each thread's, `thread_local`.  A thread's exception is caught by
+  its own handlers while others are thrown and caught.
+- [`malloc`], [`free`], [`calloc`] and [`realloc`] (so `new` and `delete`), the exceptions'
+  pool and an `exception_ptr`'s count, every function of a [`FILE`] and the console's, `host.h`'s
+  paths, and [`atexit`] each hold a lock around what the threads share.  A [`printf`] or
+  [`fputs`] holds its file's lock throughout, so its text isn't mixed with another thread's.
+  Reading the console (`stdin`) has a lock of its own: a thread waiting for what is typed doesn't
+  stop the others writing.
+- The program's exit list is pushed with interrupts held off, by `atexit` and by the compiled code
+  for a static local with a destructor ([Objects at Run Time](reference/objects.md#static-local-guards)).
+
+A lock (`libc65lock.h`) is a word taken with interrupts held off, which the kernal doesn't switch
+threads in; a thread finding it held by another sleeps on it with the kernal's wait on an address,
+and the thread holding it may take it again, as stdio's functions call each other.  It costs a
+call and a few instructions when no other thread holds it.  Without the define the locks are
+nothing and the state is the program's, so the kernal, Boot, the coprocessors' programs and
+programs without threads are as they were.  [`rand`], [`gmtime`] and [`localtime`] are still the
+program's: they aren't locked.
+
 ## Testing
 
 `HCP65/Tests/TestLibc65` compiles Libc65's tests for each processor and runs them on the emulators:

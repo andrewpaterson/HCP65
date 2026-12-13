@@ -3,6 +3,7 @@
 //instead, through its file and system calls (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 #include <string.h>
 #include <host.h>
+#include <libc65lock.h>
 
 
 #define HOST_DEVICE			0x00FF0200
@@ -110,6 +111,7 @@ extern "C" uint16_t	__HeapSystemCall(SHeapSystemCall* psCall) noexcept;
 static char		gszHostDirectory[HOST_PATH_LENGTH];		//"/TESTBASE"; "" until first wanted.
 static char		gszHostPath[HOST_PATH_LENGTH];			//The calls' paths as the kernal wants them.
 static char		gszHostOther[HOST_PATH_LENGTH];
+LIBC65_LOCK_DECLARE(gsHostLock)		//The three paths' lock in a program with threads (libc65lock.h).
 
 
 static bool IsKernal(void)
@@ -133,6 +135,7 @@ static const char* KernalDirectory(void)
 	char*			pcLast;
 	char*			pc;
 
+	LIBC65_LOCK(gsHostLock);
 	if (gszHostDirectory[0] == '\0')
 	{
 		memset(&sCall, 0, sizeof(SHostFileCall));
@@ -245,6 +248,7 @@ static bool KernalPath(const char* szPath, char* szDest)
 
 static uint16_t KernalPathCall(uint16_t uiCall, const char* szPath, SHostFileCall* psCall)
 {
+	LIBC65_LOCK(gsHostLock);
 	memset(psCall, 0, sizeof(SHostFileCall));
 	if (!KernalPath(szPath, gszHostPath))
 	{
@@ -259,6 +263,7 @@ static uint16_t KernalSystemCall(uint16_t uiCall, const char* szPath, uint16_t u
 {
 	SHeapSystemCall	sCall;
 
+	LIBC65_LOCK(gsHostLock);
 	memset(&sCall, 0, sizeof(SHeapSystemCall));
 	if (!KernalPath(szPath, gszHostPath))
 	{
@@ -358,6 +363,7 @@ static int KernalRemoveDirectory(const char* szPath)
 {
 	uint32_t	uiLength;
 
+	LIBC65_LOCK(gsHostLock);
 	if (!KernalPath(szPath, gszHostOther) || !KernalPath(KernalDirectory(), gszHostPath))
 	{
 		return 0;
@@ -405,6 +411,7 @@ int HostOpen(const char* szPath, int iMode) noexcept
 
 	if (IsKernal())
 	{
+		LIBC65_LOCK(gsHostLock);
 		memset(&sCall, 0, sizeof(SHostFileCall));
 		if (!KernalPath(szPath, gszHostPath))
 		{
@@ -581,6 +588,7 @@ int HostRename(const char* szOld, const char* szNew) noexcept
 
 	if (IsKernal())
 	{
+		LIBC65_LOCK(gsHostLock);
 		if (!KernalPath(szNew, gszHostOther))
 		{
 			return 0;

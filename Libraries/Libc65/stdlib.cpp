@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <inttypes.h>
+#include <libc65lock.h>
 #include "BaseLib/TrueMallocator.h"
 #if defined(__W65C816__)
 #include <new>
@@ -14,7 +15,10 @@
 #endif // __W65C816__
 
 
-int		errno = 0;
+LIBC65_THREAD int	errno = 0;
+
+//malloc, calloc, realloc and free's lock in a program with threads (libc65lock.h).
+LIBC65_LOCK_DECLARE(gsHeapLock)
 
 
 //The heap is 0008:0000 to 000F:FFFF, or from 0020:0000 (or the end of a program that goes past it) to the top of
@@ -194,6 +198,7 @@ static void InitHeap(void)
 
 static void* HeapMalloc(uint32_t uiBytes)
 {
+	LIBC65_LOCK(gsHeapLock);
 	if (!gbHeap)
 	{
 		InitHeap();
@@ -204,12 +209,14 @@ static void* HeapMalloc(uint32_t uiBytes)
 
 static void HeapFree(void* pv)
 {
+	LIBC65_LOCK(gsHeapLock);
 	gcHeap.Free(pv);
 }
 
 
 static void* HeapRealloc(void* pv, uint32_t uiBytes)
 {
+	LIBC65_LOCK(gsHeapLock);
 	if (!gbHeap)
 	{
 		InitHeap();
@@ -271,6 +278,7 @@ static void InitHeap(void)
 
 static void* HeapMalloc(uint32_t uiBytes)
 {
+	LIBC65_LOCK(gsHeapLock);
 	if (!gbHeap)
 	{
 		InitHeap();
@@ -281,12 +289,14 @@ static void* HeapMalloc(uint32_t uiBytes)
 
 static void HeapFree(void* pv)
 {
+	LIBC65_LOCK(gsHeapLock);
 	gcHeap.Free(pv);
 }
 
 
 static void* HeapRealloc(void* pv, uint32_t uiBytes)
 {
+	LIBC65_LOCK(gsHeapLock);
 	if (!gbHeap)
 	{
 		InitHeap();
@@ -972,21 +982,36 @@ extern "C" thread_local SExitNode*	_ThreadExitList;
 static SExitNode	gasAtExit[ATEXIT_MAX];
 static int			giAtExits;
 
+//atexit's and at_quick_exit's lock in a program with threads (libc65lock.h).  The exit list itself is linked with
+//interrupts held off (stdlibW65C816.asm's __PushExitNode), as the compiled code pushes a static local's whose guard the
+//threads share (the compiler's CCPP65IRFrontEnd::PushExitNode), which no lock of Libc65's can see.
+LIBC65_LOCK_DECLARE(gsAtExitLock)
+#if LIBC65_LOCKS
+extern "C" void	__PushExitNode(SExitNode* psNode) noexcept;
+#endif // LIBC65_LOCKS
+
 
 //Registers fFunction to be called by exit.  Returns -1 when ATEXIT_MAX are registered already.
 int atexit(void (*fFunction)(void)) noexcept
 {
 	SExitNode*	psNode;
 
-	if (giAtExits == ATEXIT_MAX)
 	{
-		return -1;
+		LIBC65_LOCK(gsAtExitLock);
+		if (giAtExits == ATEXIT_MAX)
+		{
+			return -1;
+		}
+		psNode = &gasAtExit[giAtExits];
+		giAtExits++;
 	}
-	psNode = &gasAtExit[giAtExits];
-	giAtExits++;
 	psNode->pfFunction = fFunction;
+#if LIBC65_LOCKS
+	__PushExitNode(psNode);
+#else
 	psNode->psNext = _ExitList;
 	_ExitList = psNode;
+#endif // LIBC65_LOCKS
 	return 0;
 }
 
@@ -1051,6 +1076,7 @@ int at_quick_exit(void (*fFunction)(void)) noexcept
 {
 	SExitNode*	psNode;
 
+	LIBC65_LOCK(gsAtExitLock);
 	if (giAtQuickExits == AT_QUICK_EXIT_MAX)
 	{
 		return -1;

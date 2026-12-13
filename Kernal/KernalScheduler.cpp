@@ -1860,7 +1860,7 @@ static uint16 KernalLetGoThread(uint8 uiThread)
 // where the thread calls are seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
-void KernalYield(void)
+void KernalYield(void) noexcept
 {
 	uint8	uiIndex;
 

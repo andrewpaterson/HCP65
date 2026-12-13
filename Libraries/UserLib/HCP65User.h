@@ -57,13 +57,13 @@
 #define KERNAL_PROGRAM_PATH_LENGTH	128		//The longest path a program is run from, with its end.
 
 //Gives the kernal a value it keeps in its status (for tests).
-extern "C" void		KernalPutValue(uint16 uiValue);
+extern "C" void		KernalPutValue(uint16 uiValue) noexcept;
 
 //Runs the executable szPath as a new program, the caller's child, and waits for it to exit.  It gets szArguments (its
 //command line after its path: see SKernalCommandLine), and the console while it runs if the caller has it.  Returns
 //KERNAL_RESULT_EXITED with its exit code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or why it couldn't
 //run (KERNAL_RESULT_BAD_ARGUMENTS for arguments KERNAL_COMMAND_LINE_SIZE or longer).
-extern "C" uint16	KernalExecute(const char* szPath, const char* szArguments, uint16* puiExitCode);
+extern "C" uint16	KernalExecute(const char* szPath, const char* szArguments, uint16* puiExitCode) noexcept;
 
 //A program's command line (DRGView's DRGViewPlan G2): the kernal writes its path and its arguments, as its parent gave
 //them, at KERNAL_COMMAND_LINE_ADDRESS in its bank $FF as it loads it (the start up program's arguments are what follows
@@ -267,7 +267,7 @@ struct SKernalProgramCall
 	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.  Ticks: the ticks.
 };
 
-extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall);
+extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall) noexcept;
 
 
 //Threads (UserThreads.cpp, COP 19; Kernal/ThreadsPlan.txt).  A program's threads share all of its memory, bank 0 too,
@@ -305,7 +305,7 @@ extern "C" uint16	KernalLetGoThread(uint16 uiThread);
 extern "C" uint16	KernalEndThread(void* pvResult);
 
 //Gives the rest of the caller's turn to the next program or thread that can run (COP 20, UserCalls.asm).
-extern "C" void		KernalYield(void);
+extern "C" void		KernalYield(void) noexcept;
 
 //The calling thread's ID (main's is the program's own ID).
 extern "C" uint16	KernalThreadID(void);
@@ -322,8 +322,8 @@ extern "C" uint16	KernalThreadID(void);
 //Code that has I set (sei) isn't switched away from by the timer's turns, for up to a whole turn more
 //(KERNAL_PROGRAM_TURN_TICKS), so it is atomic against the program's other threads, as Libc65's <atomic> is: hold it
 //only for a few instructions (it holds off the machine's interrupts too).
-extern "C" uint16	KernalWaitOnAddress(volatile uint16* puiWord, uint16 uiValue, uint32 uiTicks);
-extern "C" uint16	KernalWakeAddress(volatile uint16* puiWord, uint16 uiCount);
+extern "C" uint16	KernalWaitOnAddress(volatile uint16* puiWord, uint16 uiValue, uint32 uiTicks) noexcept;
+extern "C" uint16	KernalWakeAddress(volatile uint16* puiWord, uint16 uiCount) noexcept;
 
 //How the thread calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_THREAD_CALL_START	0
@@ -345,19 +345,19 @@ struct SKernalThreadCall
 	uint32	uiBlockSize;	//+28  this many bytes (__tdata_end - __tdata_start).
 };
 
-extern "C" uint16	KernalThreadCall(SKernalThreadCall* psCall);
-extern "C" void		UserThreadStart(void);
+extern "C" uint16	KernalThreadCall(SKernalThreadCall* psCall) noexcept;
+extern "C" void		UserThreadStart(void) noexcept;
 extern "C" void		UserThreadBegin(void);		//UserThreadStart's: makes the thread's thread_local objects (tinit).
 
 //The size of the file szPath, or KERNAL_FILE_NOT_FOUND.
-extern "C" uint32	KernalFileSize(const char* szPath);
+extern "C" uint32	KernalFileSize(const char* szPath) noexcept;
 
 //Reads up to uiMaxSize bytes of the file szPath to pvDest.  KERNAL_RESULT_SUCCESS if it read the whole file.
-extern "C" uint16	KernalFileLoad(const char* szPath, void* pvDest, uint32 uiMaxSize);
+extern "C" uint16	KernalFileLoad(const char* szPath, void* pvDest, uint32 uiMaxSize) noexcept;
 
 //Reads the uiSize bytes of the file szPath from uiOffset to pvDest.  KERNAL_RESULT_SUCCESS, KERNAL_RESULT_NOT_FOUND,
 //or KERNAL_RESULT_BAD_FILE if the file doesn't have them all.
-extern "C" uint16	KernalFileRead(const char* szPath, uint32 uiOffset, void* pvDest, uint32 uiSize);
+extern "C" uint16	KernalFileRead(const char* szPath, uint32 uiOffset, void* pvDest, uint32 uiSize) noexcept;
 
 //Directories and files beyond reading them (UserFiles.cpp, COP 13): an entry of a directory, a file written whole
 //(made, or emptied first), a file deleted, a directory made.  Each returns KERNAL_RESULT_SUCCESS, or
@@ -524,7 +524,7 @@ struct SKernalSystemCall
 	uint32	uiResult;		//+16  Share: the ID.
 };
 
-extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall);
+extern "C" uint16	KernalSystemCall(SKernalSystemCall* psCall) noexcept;
 
 //Has the kernal load the maths tables (KERNAL_MATH_*) unless they are loaded (UserMathTables.asm).  UserStart calls it
 //in a program linked with them, and goes on if they couldn't be: the program then has whatever memory holds there.
@@ -600,7 +600,7 @@ struct SKernalFileCall
 							//     uiHandle, KERNAL_FIND_*.
 };
 
-extern "C" uint16	KernalFileCall(SKernalFileCall* psCall);
+extern "C" uint16	KernalFileCall(SKernalFileCall* psCall) noexcept;
 
 //Devices: the boards in the device sockets, through their drivers (the kernal's, or a driver it loaded from
 //\OS\Drivers).  A program opens a unit of a board and gets a handle, which the other calls take; it has the whole
@@ -731,7 +731,7 @@ struct SKernalDeviceCall
 	uint32	uiResult;		//+20  Control: what it gives back.  Open: the handle.  Read and Write: the bytes moved.
 };
 
-extern "C" uint16	KernalDeviceCall(SKernalDeviceCall* psCall);
+extern "C" uint16	KernalDeviceCall(SKernalDeviceCall* psCall) noexcept;
 
 
 //The screen: the picture the computer shows, which is the kernal's (it is drawn on the Video Board, and by a Blitter
@@ -911,7 +911,7 @@ struct SKernalScreenCall
 							//     Image: where the image is.  Request Palette: the palette.
 };
 
-extern "C" uint16	KernalScreenCall(SKernalScreenCall* psCall);
+extern "C" uint16	KernalScreenCall(SKernalScreenCall* psCall) noexcept;
 
 
 #endif // __HCP65_USER_H__

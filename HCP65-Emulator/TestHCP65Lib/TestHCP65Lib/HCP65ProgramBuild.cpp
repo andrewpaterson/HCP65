@@ -1,4 +1,5 @@
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
 #include "BaseLib/ThreadRole.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "CppCompiler65Lib/CPPTargetW65C816.h"
@@ -62,6 +63,51 @@ static bool HCP65AddLibrary(CCPP65Builder* pcBuilder, CChars* pszCommon, CChars*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The project defines CPP65_THREADS_NAME (among its PreprocessorDefinitions,
+// with or without a value): a program with threads, as hcp65build has it
+// (Kernal/ThreadsPlan.txt Q9), whose libraries get the define too.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HCP65ProjectHasThreads(const char* szProjectFile)
+{
+	CTextFile	cFile;
+	CChars		szDefines;
+	CArrayChars	aszDefines;
+	const char*	szStart;
+	const char*	szEnd;
+	size		i;
+	bool		bThreads;
+
+	bThreads = false;
+	cFile.Init();
+	if (cFile.Read(szProjectFile))
+	{
+		szStart = strstr(cFile.mcText.Text(), "<PreprocessorDefinitions>");
+		szEnd = szStart ? strstr(szStart, "</PreprocessorDefinitions>") : NULL;
+		if (szEnd)
+		{
+			szStart += strlen("<PreprocessorDefinitions>");
+			szDefines.Init(szStart, 0, (int)(szEnd - szStart));
+			aszDefines.Init();
+			szDefines.Split(&aszDefines, ';');
+			for (i = 0; i < aszDefines.NumElements(); i++)
+			{
+				if ((StringCompare(aszDefines.GetText(i), CPP65_THREADS_NAME) == 0) || (strncmp(aszDefines.GetText(i), CPP65_THREADS_NAME "=", strlen(CPP65_THREADS_NAME) + 1) == 0))
+				{
+					bThreads = true;
+				}
+			}
+			aszDefines.Kill();
+			szDefines.Kill();
+		}
+	}
+	cFile.Kill();
+	return bThreads;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, const char* szHCP65Libraries, const char* szProjectFile, const char* szIncludeDirectory, const char** aszLibraries)
@@ -93,6 +139,7 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 		gbHCP65ProgramJobs = true;
 	}
 	pcBuilder->SetTarget(&gcHCP65ProgramTarget);
+	pcBuilder->SetThreads(HCP65ProjectHasThreads(szProject.Text()));
 	pcBuilder->SetJobs(&gcHCP65ProgramJobs);
 	pcBuilder->SetHeaderCache(true);
 	pcBuilder->SetRemoveUnused(true);

@@ -189,7 +189,9 @@ from `$EFFF` down, the threads' from `$0200` up, each with a canary at its botto
 `thread_local` variables, at the bottom of its room below the canary: cleared, then made as main's were, before its
 entry runs, and destroyed as it ends ([Start-up and Exit](../compiler/reference/startup.md#each-threads-own)).  A
 static local reached by a second thread while the first is making it waits until it is made
-([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).  A stack grown past its canary ends the program, as main's
+([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).  A program that starts threads defines
+`__HCP65_THREADS__` ([Building Programs](../compiler/building.md#the-projects-hcp65-settings)), so Libc65's
+[`malloc`], stdio and the rest lock what the threads share ([Libc65](../compiler/libc65.md#threads)).  A stack grown past its canary ends the program, as main's
 does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.
 
 Returning from `main`, [`exit`] from any thread, and [`KernalEndProgram`] (the shell's `kill`) end every thread of

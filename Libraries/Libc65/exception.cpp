@@ -7,6 +7,7 @@
 #include <exception>
 #include <typeinfo>
 #include <stdlib.h>
+#include <libc65lock.h>
 
 
 //A type info as the compiler writes it (CppCompilerLib/CPPVtable.h): its name and a word whose low byte is its kind,
@@ -67,27 +68,35 @@ struct SException
 	SException*			psNextHandled;
 	void*				pvCaught;		//What a handler of a pointer type is given, when it isn't the thrown pointer as it is.
 	unsigned int		uiHandlers;		//How many handlers are in it (a rethrown one can be caught again while its first handler is left).
-	unsigned int		uiHeld;			//How many exception_ptrs hold it.
+	unsigned int		uiHeld;			//How many exception_ptrs hold it (which another thread may: under the lock).
 	bool				bInFlight;
 	bool				bPooled;
+	bool				bDestroyed;		//DestroyIfDone has it: whichever thread finds it done first destroys it.
 };
 
 
-//All the state there is.  It has an initialiser so that it is in the data, zero whether or not the start up clears
-//the bss, as the exit lists' heads are.
+//All the state there is: a thread's own (each thread's in a program with threads, libc65lock.h) and the program's,
+//which the threads share under gsExceptionsLock.  Each has an initialiser so that it is in the data, zero whether or
+//not the start up clears the bss, as the exit lists' heads are.
 struct SExceptions
 {
 	SException*				psInFlight;		//The newest first.
 	SException*				psHandled;		//The newest first.
 	unsigned int			uiUncaught;
-	std::terminate_handler	pfTerminate;
-	std::unexpected_handler	pfUnexpected;
-	unsigned int			uiPoolUsed;		//A bit for each of the pool's blocks.
 	SException*				psPending;		//What rethrow_exception's throw; is to throw (__Rethrow), else NULL.
 };
 
+struct SExceptionsShared
+{
+	std::terminate_handler	pfTerminate;
+	std::unexpected_handler	pfUnexpected;
+	unsigned int			uiPoolUsed;		//A bit for each of the pool's blocks.
+};
 
-static SExceptions	gsExceptions = { NULL, NULL, 0, NULL, NULL, 0, NULL };
+
+static LIBC65_THREAD SExceptions	gsExceptions = { NULL, NULL, 0, NULL };
+static SExceptionsShared			gsExceptionsShared = { NULL, NULL, 0 };
+LIBC65_LOCK_DECLARE(gsExceptionsLock)
 
 
 //When malloc has nothing: enough to throw bad_alloc and a few more.
@@ -122,11 +131,11 @@ extern "C" void __Terminate(void) noexcept
 {
 	std::terminate_handler	pfHandler;
 
-	pfHandler = gsExceptions.pfTerminate;
+	pfHandler = gsExceptionsShared.pfTerminate;
 	if (pfHandler)
 	{
 		//Called once: a handler that calls terminate again stops.
-		gsExceptions.pfTerminate = NULL;
+		gsExceptionsShared.pfTerminate = NULL;
 		pfHandler();
 	}
 	abort();
@@ -138,9 +147,9 @@ extern "C" void __Terminate(void) noexcept
 //list again; one that returns is terminate.  [except.unexpected]
 extern "C" void __Unexpected(void)
 {
-	if (gsExceptions.pfUnexpected)
+	if (gsExceptionsShared.pfUnexpected)
 	{
-		gsExceptions.pfUnexpected();
+		gsExceptionsShared.pfUnexpected();
 	}
 	__Terminate();
 }
@@ -182,6 +191,7 @@ extern "C" void* __CurrentException(void) noexcept
 	{
 		return NULL;
 	}
+	LIBC65_LOCK(gsExceptionsLock);
 	psException->uiHeld++;
 	return ObjectOf(psException);
 }
@@ -191,6 +201,7 @@ extern "C" void __ExceptionPtrCopy(void* pvObject) noexcept
 {
 	if (pvObject)
 	{
+		LIBC65_LOCK(gsExceptionsLock);
 		ExceptionOf(pvObject)->uiHeld++;
 	}
 }
@@ -203,7 +214,10 @@ extern "C" void __ExceptionPtrRelease(void* pvObject) noexcept
 	if (pvObject)
 	{
 		psException = ExceptionOf(pvObject);
-		psException->uiHeld--;
+		{
+			LIBC65_LOCK(gsExceptionsLock);
+			psException->uiHeld--;
+		}
 		DestroyIfDone(psException);
 	}
 }
@@ -218,17 +232,20 @@ extern "C" void* __AllocateException(size_t uiBytes) noexcept
 	if (psException)
 	{
 		psException->bPooled = false;
+		psException->bDestroyed = false;
 		return ObjectOf(psException);
 	}
 	if (uiBytes <= EXCEPTION_POOL_BYTES)
 	{
+		LIBC65_LOCK(gsExceptionsLock);
 		for (ui = 0; ui < EXCEPTION_POOL_BLOCKS; ui++)
 		{
-			if (!(gsExceptions.uiPoolUsed & (1u << ui)))
+			if (!(gsExceptionsShared.uiPoolUsed & (1u << ui)))
 			{
-				gsExceptions.uiPoolUsed |= 1u << ui;
+				gsExceptionsShared.uiPoolUsed |= 1u << ui;
 				psException = &gasExceptionPool[ui].sHeader;
 				psException->bPooled = true;
+				psException->bDestroyed = false;
 				return ObjectOf(psException);
 			}
 		}
@@ -247,22 +264,29 @@ static void FreeException(SException* psException)
 		free(psException);
 		return;
 	}
+	LIBC65_LOCK(gsExceptionsLock);
 	for (ui = 0; ui < EXCEPTION_POOL_BLOCKS; ui++)
 	{
 		if (psException == &gasExceptionPool[ui].sHeader)
 		{
-			gsExceptions.uiPoolUsed &= ~(1u << ui);
+			gsExceptionsShared.uiPoolUsed &= ~(1u << ui);
 		}
 	}
 }
 
 
 //An exception nothing is in (no handler, not in flight, no exception_ptr) is destroyed and its memory given back.
+//Its handlers and its flight are its thread's, but an exception_ptr may be another's: the thread that finds it done
+//first, under the lock, destroys it, outside the lock (its destructor may take others).
 static void DestroyIfDone(SException* psException)
 {
-	if (psException->bInFlight || (psException->uiHandlers != 0) || (psException->uiHeld != 0))
 	{
-		return;
+		LIBC65_LOCK(gsExceptionsLock);
+		if (psException->bInFlight || (psException->uiHandlers != 0) || (psException->uiHeld != 0) || psException->bDestroyed)
+		{
+			return;
+		}
+		psException->bDestroyed = true;
 	}
 	if (psException->pfDestroy)
 	{
@@ -629,15 +653,15 @@ namespace std
 	{
 		terminate_handler	pfOld;
 
-		pfOld = gsExceptions.pfTerminate;
-		gsExceptions.pfTerminate = pfHandler;
+		pfOld = gsExceptionsShared.pfTerminate;
+		gsExceptionsShared.pfTerminate = pfHandler;
 		return pfOld;
 	}
 
 
 	terminate_handler get_terminate(void) noexcept
 	{
-		return gsExceptions.pfTerminate;
+		return gsExceptionsShared.pfTerminate;
 	}
 
 
@@ -652,15 +676,15 @@ namespace std
 	{
 		unexpected_handler	pfOld;
 
-		pfOld = gsExceptions.pfUnexpected;
-		gsExceptions.pfUnexpected = pfHandler;
+		pfOld = gsExceptionsShared.pfUnexpected;
+		gsExceptionsShared.pfUnexpected = pfHandler;
 		return pfOld;
 	}
 
 
 	unexpected_handler get_unexpected(void) noexcept
 	{
-		return gsExceptions.pfUnexpected;
+		return gsExceptionsShared.pfUnexpected;
 	}
 
 

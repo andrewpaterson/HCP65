@@ -58,6 +58,7 @@ void CCPP65Builder::Init(void)
 	maszOutsideLibraries.Init();
 	mbRuntime = false;
 	mbCoprocessor = false;
+	mbThreads = false;
 	mbLibraryAdded = false;
 	mcHeaderCache.Init();
 	mcProject.SetHeaderCache(&mcHeaderCache);
@@ -131,6 +132,10 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 		if (mbCoprocessor)
 		{
 			pcConfig->AddDefine(CPP65_COPROCESSOR_DEFINE);
+		}
+		if (mbThreads)
+		{
+			pcConfig->AddDefine(CPP65_THREADS_DEFINE);
 		}
 		if (bLinkAsLibrary)
 		{
@@ -998,6 +1003,38 @@ void CCPP65Builder::SetCoprocessor(bool bCoprocessor)
 		mszErrors.Append("CCPP65Builder::SetCoprocessor must be called before anything is added.\n");
 	}
 	mbCoprocessor = bCoprocessor;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A program with threads (false unless set; Kernal/ThreadsPlan.txt Q9 and
+// Q10): every unit is compiled with CPP65_THREADS_DEFINE, the libraries'
+// as well as the program's, so Libc65 (and StandardLib) build their locks
+// and their state per thread in, which programs without threads, the
+// kernal and Boot leave out.  The build cache keys on the defines, so a
+// library is compiled once each way.  hcp65build sets it for a program
+// whose own project defines CPP65_THREADS_NAME.  Call before anything is
+// added.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetThreads(bool bThreads)
+{
+	if (mbLibraryAdded && (mbThreads != bThreads))
+	{
+		mszErrors.Append("CCPP65Builder::SetThreads must be called before anything is added.\n");
+	}
+	mbThreads = bThreads;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCPP65Builder::IsThreads(void)
+{
+	return mbThreads;
 }
 
 

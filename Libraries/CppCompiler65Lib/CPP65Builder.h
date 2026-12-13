@@ -39,6 +39,8 @@ class CAsmProfile;
 
 
 #define CPP65_COPROCESSOR_DEFINE	"__HCP65_COPROCESSOR__=1"	//Every unit of a coprocessor program has it (SetCoprocessor).
+#define CPP65_THREADS_NAME			"__HCP65_THREADS__"			//A program with threads defines it in its own project (SetThreads).
+#define CPP65_THREADS_DEFINE		"__HCP65_THREADS__=1"		//Every unit of a program with threads has it, its libraries' too.
 #define CPP65_LIBC65_KERNAL_UNIT	"stdlibW65C816.asm"			//Libc65's calls to the HCP65 kernal, which a coprocessor program hasn't.
 
 
@@ -76,6 +78,7 @@ protected:
 	CArrayChars						maszOutsideLibraries;	//source's library (AddVisualStudioProject), each pair at an index.
 	bool							mbRuntime;			//The target's runtime units have been added (AddRuntime).
 	bool							mbCoprocessor;		//A coprocessor program (SetCoprocessor).
+	bool							mbThreads;			//A program with threads (SetThreads).
 	bool							mbLibraryAdded;		//AddUnit has made a library, with its defines.
 	CPPHeaderCache					mcHeaderCache;			//Headers' preprocessed output (SetHeaderCache).
 	CCPPCompileStatistics			mcStatistics;			//The units' counts and times, and the builder's own (linking).
@@ -113,6 +116,8 @@ public:
 	void					SetNoFloats(bool bNoFloats);
 	void					SetMathTables(bool bMathTables);
 	void					SetCoprocessor(bool bCoprocessor);
+	void					SetThreads(bool bThreads);
+	bool					IsThreads(void);
 	CAsmLineTable*			GetLineTable(void);
 	CAsmDebugInfo*			GetDebugInfo(void);
 

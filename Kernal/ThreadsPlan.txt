@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); Parts B and C built 2026-12-13
-Next: D1 (Libc65 per thread and its locks, with the threads define: Q10), then E1 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13
+Next: E1 (BaseLib's thread classes on the W65C816, TestBaseLibHCP65), then E2 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -323,6 +323,23 @@ Part D: Libc65
 D1  T7: errno and the exceptions per thread, the locks on malloc, the pool, stdio, atexit and host.cpp; a test in
     the Threads group for each (errno set by one thread unseen by another; an exception thrown and caught on two
     threads at once; malloc and free from four threads).
+    Done 2026-12-13.  The threads define is __HCP65_THREADS__ (CppCompiler65Lib's CPP65_THREADS_NAME): a program's
+    own project defines it, and CCPP65Builder::SetThreads, which hcp65build (CHCP65Build::IsThreadsProgram) and
+    TestHCP65Lib's program builder call for it, gives it to every unit, the libraries' too (Q9).  Libc65's
+    libc65lock.h: a recursive lock (stdlibW65C816.asm's __Libc65Lock, taken with I set, a waiter on COP 21), nothing
+    without the define (Q10).  errno and the exceptions' own state are thread_local; the heap, the exceptions' pool and
+    exception_ptr counts (an exception is destroyed by whichever thread finds it done first), stdio (stdin's reads a
+    lock of their own, so a thread waiting for typing doesn't stop the others printing), host.cpp's paths and atexit
+    are locked.  Found on the way: two threads making two static locals at once could both push on __ExitList, so a
+    shared static local's node goes on through the runtime's R_PushExitNode (I set), as atexit's does
+    (CommonLibraries' CCPP65IRFrontEnd::PushExitNode).  And: assembly C++ calls returns with the carry clear in a
+    program with exceptions (the new routines had plp's carry); HCP65User.h's assembly calls are noexcept, as a
+    program with exceptions needs (the kernal's KernalYield too, which it shares).  Tests: threads.exe's
+    ThreadsLibc65, threads.exe built with the define and exceptions; each check fails with its part undone (errno
+    without the define, line 935; the exceptions' state shared, 953; the locks nothing, the program never exits).
+    Not done: rand, gmtime and localtime stay the program's (the C library doesn't promise them); an exception_ptr
+    rethrown on another thread while its first is still handling it shares one in-flight link (C++ allows a copy;
+    Libc65 makes none).
 
 Part E: BaseLib and StandardLib (CommonLibraries)
 E1  T8's BaseLib files; TestBaseLibHCP65 (TESTBASE.EXE on the kernal) runs TestBaseLib's thread tests on the W65C816.

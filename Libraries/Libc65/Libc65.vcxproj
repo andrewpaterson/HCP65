@@ -109,6 +109,7 @@
     <ClInclude Include="ctype.h" />
     <ClInclude Include="errno.h" />
     <ClInclude Include="host.h" />
+    <ClInclude Include="libc65lock.h" />
     <ClInclude Include="float.h" />
     <ClInclude Include="inttypes.h" />
     <ClInclude Include="iso646.h" />

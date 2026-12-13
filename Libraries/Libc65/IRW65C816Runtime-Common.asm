@@ -3047,7 +3047,8 @@ R816_Ctz32_Zero:
 ; call does.  The guard is a byte, 0 (not made), 1 (being made), 2 (made) or 3 (being made and waited for), a byte of
 ; 0, then the __ThreadDelta of the thread making it, which is each thread's own (0 for main, and where the start up
 ; doesn't define it: a weak reference).  The compiled code tests for 2 itself.  The guard is read and written with
-; I set, which the kernal doesn't switch threads in (T5); plp puts back the caller's widths, 16 bits.
+; I set, which the kernal doesn't switch threads in (T5); plp puts back the caller's widths, 16 bits.  Each returns with
+; the carry clear, as compiled code does in a program with exceptions (where a set carry is an exception leaving).
 ;	R_GuardAcquire: 1 in A when the guard was 0, now 1 and this thread's: the caller makes the object.  0 when it is
 ;	made.  Being made by this thread is a declaration reached again while its object is made: the program stops, as
 ;	R_RecursiveInit does.  Being made by another, it is marked 3 and the thread waits on its first word (the kernal's
@@ -3081,6 +3082,7 @@ R_GuardAcquire_Again:
 		.width (A, X), 16
 		lda 1
 		pld
+		clc
 		rtl
 R_GuardAcquire_Started:
 		cmp 2
@@ -3089,6 +3091,7 @@ R_GuardAcquire_Started:
 		.width (A, X), 16
 		lda 0
 		pld
+		clc
 		rtl
 R_GuardAcquire_Busy:
 		jsr R_GuardThread
@@ -3178,4 +3181,37 @@ R_GuardGiveUp:
 		ply
 R_GuardGiveUp_Done:
 		pld
+		clc
+		rtl
+
+; R_PushExitNode: a node (two pointers: the next node, then the function; the function stored already) pushed on
+; __ExitList, its address pushed, as a call does.  The list is linked with I set, which the kernal doesn't switch
+; threads in (Kernal/ThreadsPlan.txt T5): a static local whose guard the program's threads share is pushed this way
+; (CommonLibraries' CCPP65IRFrontEnd::PushExitNode), and so is atexit's node in a program with threads (Libc65's
+; __PushExitNode).  A program that pushes has a start up defining __ExitList; one linked without (the IR tests') has
+; this routine removed as unused, so the reference is weak.
+		.section text.R_PushExitNode
+		.weak __ExitList
+		.global R_PushExitNode
+R_PushExitNode:
+		.width (A, X), 16
+		phd
+		tsc
+		tcd
+		php
+		sei
+		ldy 0
+		lda [__ExitList + 0]:24
+		sta [[D + 6]:24 + Y]
+		ldy 2
+		lda [__ExitList + 2]:24
+		sta [[D + 6]:24 + Y]
+		lda [D + 6]
+		sta [__ExitList + 0]:24
+		lda [D + 8]
+		sta [__ExitList + 2]:24
+		plp
+		.width (A, X), 16
+		pld
+		clc
 		rtl

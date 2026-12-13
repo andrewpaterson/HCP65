@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <host.h>
+#include <libc65lock.h>
 
 
 //The console: a byte stored here is printed.
@@ -47,6 +48,19 @@ static FILE		gsStderr = { FILE_CONSOLE, 0, 0, 0 };
 FILE*	stdin = &gsStdin;
 FILE*	stdout = &gsStdout;
 FILE*	stderr = &gsStderr;
+
+//stdio's locks in a program with threads (libc65lock.h).  Reading the console (stdin) has one of its own, as a read
+//waits for what is typed and the other threads go on writing meanwhile; everything else (the files, their list, the
+//console's line) has gsStdioLock, which a read of the console takes too, briefly, to write the line first.  A function
+//holds its file's lock throughout, so that what one printf or fputs writes isn't mixed with another thread's.
+LIBC65_LOCK_DECLARE(gsStdioLock)
+LIBC65_LOCK_DECLARE(gsStdioInputLock)
+#if LIBC65_LOCKS
+static SLibc65Lock* StdioLockOf(FILE* pcFile)
+{
+	return (pcFile == &gsStdin) ? &gsStdioInputLock : &gsStdioLock;
+}
+#endif // LIBC65_LOCKS
 
 
 //Where formatted output goes: a file, or a buffer of uiSize bytes (the count goes on past it).
@@ -158,6 +172,7 @@ static bool FileFlushBuffer(FILE* pcFile)
 static void KernalLineFlush(void)
 {
 #if defined(__W65C816__)
+	LIBC65_LOCK(gsStdioLock);
 	if (guiKernalLine > 0)
 	{
 		KernalConsoleCall(STDIO_DEVICE_CALL_WRITE, STDIO_STANDARD_OUTPUT, gacKernalLine, guiKernalLine, 0);
@@ -173,6 +188,7 @@ extern "C" void __StdioFlush(void) noexcept
 #if defined(__W65C816__)
 	FILE*	pcFile;
 
+	LIBC65_LOCK(gsStdioLock);
 	KernalLineFlush();
 	for (pcFile = gpcFiles; pcFile; pcFile = pcFile->pcNext)
 	{
@@ -254,6 +270,7 @@ int putchar(int c) noexcept
 
 int fputs(const char* sz, FILE* pcFile) noexcept
 {
+	LIBC65_LOCK(*StdioLockOf(pcFile));
 	while (*sz)
 	{
 		if (fputc(*sz, pcFile) == EOF)
@@ -268,6 +285,7 @@ int fputs(const char* sz, FILE* pcFile) noexcept
 
 int puts(const char* sz) noexcept
 {
+	LIBC65_LOCK(gsStdioLock);
 	if (fputs(sz, stdout) == EOF)
 	{
 		return EOF;
@@ -304,6 +322,7 @@ FILE* fopen(const char* szName, const char* szMode) noexcept
 		iMode |= HOST_READ | HOST_WRITE;
 	}
 
+	LIBC65_LOCK(gsStdioLock);
 	iHandle = HostOpen(szName, iMode);
 	if (iHandle == 0)
 	{
@@ -335,6 +354,7 @@ int fclose(FILE* pcFile) noexcept
 	{
 		return EOF;
 	}
+	LIBC65_LOCK(gsStdioLock);
 	iResult = 0;
 #if defined(__W65C816__)
 	FILE**	ppcFile;
@@ -377,6 +397,7 @@ static uint32_t FileRead(void* pv, uint32_t uiSize, uint32_t uiCount, FILE* pcFi
 	{
 		return 0;
 	}
+	LIBC65_LOCK(*StdioLockOf(pcFile));
 	uiBytes = uiSize * uiCount;
 	if (pcFile->iKind == FILE_CONSOLE)
 	{
@@ -455,6 +476,7 @@ int setvbuf(FILE* pcFile, char* pcBuffer, int iMode, size_t uiSize) noexcept
 	{
 		return -1;
 	}
+	LIBC65_LOCK(gsStdioLock);
 #if defined(__W65C816__)
 	if ((pcFile->uiBuffered > 0) || (pcFile->bOwnBuffer && pcFile->pcBuffer))
 	{
@@ -505,6 +527,7 @@ static uint32_t FileWrite(const void* pv, uint32_t uiSize, uint32_t uiCount, FIL
 	{
 		return 0;
 	}
+	LIBC65_LOCK(gsStdioLock);
 	uiBytes = uiSize * uiCount;
 	if (pcFile->iKind == FILE_CONSOLE)
 	{
@@ -561,6 +584,7 @@ int fseek(FILE* pcFile, long iOffset, int iOrigin) noexcept
 	{
 		return -1;
 	}
+	LIBC65_LOCK(gsStdioLock);
 	pcFile->iEnd = 0;
 #if defined(__W65C816__)
 	if (!FileFlushBuffer(pcFile))
@@ -578,6 +602,7 @@ long ftell(FILE* pcFile) noexcept
 	{
 		return -1;
 	}
+	LIBC65_LOCK(gsStdioLock);
 #if defined(__W65C816__)
 	if (!FileFlushBuffer(pcFile))
 	{
@@ -590,6 +615,7 @@ long ftell(FILE* pcFile) noexcept
 
 int fflush(FILE* pcFile) noexcept
 {
+	LIBC65_LOCK(gsStdioLock);
 	if (pcFile && (pcFile->iKind == FILE_HOST))
 	{
 #if defined(__W65C816__)
@@ -646,6 +672,7 @@ char* fgets(char* sz, int iSize, FILE* pcFile) noexcept
 	{
 		return NULL;
 	}
+	LIBC65_LOCK(*StdioLockOf(pcFile));
 	for (i = 0; i < iSize - 1; i++)
 	{
 		c = fgetc(pcFile);
@@ -1287,6 +1314,7 @@ int vfprintf(FILE* pcFile, const char* szFormat, va_list vaArguments) noexcept
 {
 	SFormatOutput	sOutput;
 
+	LIBC65_LOCK(*StdioLockOf(pcFile));
 	sOutput.pcFile = pcFile;
 	sOutput.szDest = NULL;
 	sOutput.uiSize = 0;
