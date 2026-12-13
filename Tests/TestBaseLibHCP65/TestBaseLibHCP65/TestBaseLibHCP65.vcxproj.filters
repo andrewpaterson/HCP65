@@ -264,6 +264,12 @@
     <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
+      <Filter>HCP65</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
       <Filter>HCP65</Filter>
     </ClCompile>

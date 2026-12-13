@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
 Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered
-Next: ThreadsPlan.txt's E1 to G (B to D built 2026-12-13), SeldomCodePlan.txt's QD2, QF5 and QF4,
+Next: ThreadsPlan.txt's E1's open fault, E2 to G (B to D and E1 built 2026-12-13), SeldomCodePlan.txt's QD2, QF5 and QF4,
 FastSDWritesPlan.txt and QF2 (the second order below)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan

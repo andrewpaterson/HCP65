@@ -95,6 +95,7 @@ static const char* gaszTestProject65NotCopied[] = { "Output", "Debug", "Release"
 #define TEST_PROJECT65_GUARD_65X		"NO_65X"		//On both processors.
 #define TEST_PROJECT65_GUARD_816		"NO_816"		//On the W65C816.
 #define TEST_PROJECT65_GUARD_65C64		"NO_65C64"		//On the 65C64.
+#define TEST_PROJECT65_GUARD_THREADS	"NO_65_THREADS"	//On both processors: the simulator has no kernal to run threads.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -105,7 +106,7 @@ static const char* gaszTestProject65NotCopied[] = { "Output", "Debug", "Release"
 //////////////////////////////////////////////////////////////////////////
 static bool TestProject65IsExcluded(const char* szGuard)
 {
-	if (StringCompare(szGuard, TEST_PROJECT65_GUARD_65X) == 0)
+	if ((StringCompare(szGuard, TEST_PROJECT65_GUARD_65X) == 0) || (StringCompare(szGuard, TEST_PROJECT65_GUARD_THREADS) == 0))
 	{
 		return true;
 	}
@@ -219,7 +220,7 @@ static bool TestProject65Directive(const char* szLine, CChars* pszGuard, bool* p
 	{
 		szName.Init(szStripped.Text() + 8);
 		szName.StripWhitespace();
-		if (szName.Equals(TEST_PROJECT65_GUARD_65X) || szName.Equals(TEST_PROJECT65_GUARD_816) || szName.Equals(TEST_PROJECT65_GUARD_65C64))
+		if (szName.Equals(TEST_PROJECT65_GUARD_65X) || szName.Equals(TEST_PROJECT65_GUARD_816) || szName.Equals(TEST_PROJECT65_GUARD_65C64) || szName.Equals(TEST_PROJECT65_GUARD_THREADS))
 		{
 			pszGuard->Append(szName);
 			*pbGuard = true;

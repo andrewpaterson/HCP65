@@ -1,6 +1,7 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13
-Next: E1 (BaseLib's thread classes on the W65C816, TestBaseLibHCP65), then E2 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13; E1 committed
+2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note)
+Next: E1's open fault (TestReadTransactionThreads: a mismatch or a hang now and then), then E2 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -343,6 +344,19 @@ D1  T7: errno and the exceptions per thread, the locks on malloc, the pool, stdi
 
 Part E: BaseLib and StandardLib (CommonLibraries)
 E1  T8's BaseLib files; TestBaseLibHCP65 (TESTBASE.EXE on the kernal) runs TestBaseLib's thread tests on the W65C816.
+    Committed 2026-12-13 ("Commit E1 now, and continue trying to find the bug"): KernalThreads_W65C816.h (the kernal's
+    thread calls, a futex lock word) under Mutex_, ConditionVariable_, SharedMutex_ and NativeThread_W65C816.cpp,
+    Atomic.h on Libc65's <atomic>, LogString's scratch pad 2KB in a threaded program (each thread's room in bank 0
+    holds a copy of the thread_local data: 18KB let two threads start), 3KB stacks (eight threads fit; 4KB fits
+    seven); NO_65_THREADS keeps the thread tests out of the 65 suites, and TestBaseLibHCP65 defines
+    __HCP65_THREADS__.  Passed on the kernal: TestMutex, TestSpinLock, TestSharedMutex, TestRecursiveLock,
+    TestWriteTransaction.  Open fault: TestReadTransactionThreads (three readers, one writer, 200 commits) passes
+    most runs but now and then each reader sees one mismatch (one run of five, 8KB stacks) or the program never
+    ends (one run of two to three of six), and once with 3KB stacks it exited with 16387; 20 and 50 commits passed.
+    Ruled out by reading: the kernal's wait and wake on an address (atomic: the copier's runs aren't preempted),
+    Libc65's atomics (php, sei), Libc65's heap (locked), Codabase's snapshot code (all under its mutex).  Not
+    finished before committing: the whole TESTBASE run, TestTransactionConcurrency, TestBaseLib natively,
+    TestBaseLib65's guard check, CheckAlone, the pages (test-suites.md, kernel-calls.md, the IDE's building.md).
 E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's thread tests on the kernal (a
     TestStandardLibHCP65, as TestBaseLibHCP65 is: TestStandardLib65's programs run on the simulator, with no kernal
     and so no threads); a worker building and adopting a graph (Level 3).

@@ -77,13 +77,18 @@
        TestBaseLibOnHCP65Plan.txt T1; HCP65's since CommonLibraries' AssemblerLibPlan.txt Q20): TestBaseLib's files
        where they are, built by the HCP65 IDE and hcp65build, not by Visual Studio, which has no HCP65C816 platform
        (the solution builds nothing in the others).  A file added to TestBaseLib is added here too.  UserLib's units
-       are its start up, its kernal calls and the maths tables' addresses (the libraries are built with the tables). -->
+       are its start up, its kernal calls (its threads' too) and the maths tables' addresses (the libraries are built
+       with the tables).  It asks for threads (Kernal/ThreadsPlan.txt E1): its units and its libraries' are compiled
+       with __HCP65_THREADS__, so BaseLib's thread classes are the kernal's and TestBaseLib's thread tests run. -->
   <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
     <HCP65Link>
       <Executable>TESTBASE.EXE</Executable>
       <Entry>UserStart</Entry>
       <Limit>0xFB0000</Limit>
     </HCP65Link>
+    <ClCompile>
+      <PreprocessorDefinitions>__HCP65_THREADS__</PreprocessorDefinitions>
+    </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
@@ -92,6 +97,16 @@
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
