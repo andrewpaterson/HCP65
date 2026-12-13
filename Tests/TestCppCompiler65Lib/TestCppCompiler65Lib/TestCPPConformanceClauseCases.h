@@ -22390,4 +22390,32 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 18: with exceptions on, an object copied outside its class's constructors whose copy of a later base throws destroys the bases already copied, a base with virtual bases given its VTT entries in the copied class's
+	{
+		"Diff18CopyPartsDestroyedWithVTT", 31,
+		"unsigned g_log = 0u;\n"
+		"void Log(unsigned v) { g_log = g_log * 31u + v; }\n"
+		"struct V { unsigned v; V() : v(3u) { } V(const V& o) : v(o.v + 1u) { Log(10u); } ~V() { Log(11u + v); } };\n"
+		"struct D { unsigned d; D() : d(5u) { } D(const D& o) : d(o.d) { Log(20u); } ~D() { Log(21u + d); } };\n"
+		"struct A : virtual V { D d; unsigned a; A() : a(7u) { } virtual unsigned f() { return a + v; } ~A() { Log(30u + a + v); } };\n"
+		"struct B { unsigned n; B() : n(0u) { } B(const B& o) : n(o.n) { Log(40u); if (o.n == 1u) throw 9; } };\n"
+		"struct C : A, B { unsigned c; C() : c(2u) { } };\n"
+		"struct E : C { };\n"
+		"unsigned f(C c) { return c.f() + c.c; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	C k;\n"
+		"	if (f(k) == 13u) i += 1;\n"
+		"	k.n = 1u;\n"
+		"	g_log = 0u;\n"
+		"	try { f(k); } catch (int e) { if (e == 9) i += 2; }\n"
+		"	if (g_log == ((((10u * 31u + 20u) * 31u + 40u) * 31u + 41u) * 31u + 26u) * 31u + 15u) i += 4;\n"
+		"	E e;\n"
+		"	e.n = 1u;\n"
+		"	try { E e2(e); i += 64; } catch (int x) { if (x == 9) i += 8; }\n"
+		"	try { C c3(e); i += 64; } catch (int x) { if (x == 9) i += 16; }\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

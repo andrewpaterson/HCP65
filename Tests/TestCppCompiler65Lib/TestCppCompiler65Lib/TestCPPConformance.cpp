@@ -505,6 +505,54 @@ static const char* ConformanceCase(const SConformanceCase* psCase, CCPPTarget* p
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether c can be part of a name.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ConformanceIsWordChar(char c)
+{
+	return ((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9')) || (c == '_');
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a case is compiled with exceptions: its group's are, and so is a
+// case of the Differential group that has try, throw or catch, as
+// difftest.py builds a program of a run (DifferentialFindings.txt 18).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ConformanceWithExceptions(const SConformanceGroup* psGroup, const SConformanceCase* psCase)
+{
+	static const char*	aszWords[] = { "try", "throw", "catch" };
+	const char*			szFound;
+	size				i;
+	size				uiLength;
+
+	if (psGroup->bExceptions)
+	{
+		return true;
+	}
+	if (strcmp(psGroup->szName, "Differential") != 0)
+	{
+		return false;
+	}
+	for (i = 0; i < sizeof(aszWords) / sizeof(aszWords[0]); i++)
+	{
+		uiLength = strlen(aszWords[i]);
+		for (szFound = strstr(psCase->szSource, aszWords[i]); szFound; szFound = strstr(szFound + 1, aszWords[i]))
+		{
+			if (((szFound == psCase->szSource) || !ConformanceIsWordChar(szFound[-1])) && !ConformanceIsWordChar(szFound[uiLength]))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A group's cases on a target: those not done are the group's list.  With
 // TEST_CPP_CONFORMANCE_LISTS in the environment the lists are written to
 // stderr and not checked, to see where the compiler is.
@@ -521,7 +569,7 @@ static void TestCPPConformanceGroup(const SConformanceGroup* psGroup, CCPPTarget
 	uiNotDone = 0;
 	for (i = 0; i < psGroup->uiNumCases; i++)
 	{
-		szCaseNotDone = ConformanceCase(&psGroup->pasCases[i], pcTarget, psGroup->bExceptions);
+		szCaseNotDone = ConformanceCase(&psGroup->pasCases[i], pcTarget, ConformanceWithExceptions(psGroup, &psGroup->pasCases[i]));
 		if (szCaseNotDone)
 		{
 			szNotDone.Append(psGroup->pasCases[i].szName);
@@ -657,7 +705,7 @@ static void TestCPPConformanceChecked(const SConformanceGroup* psGroup)
 			continue;
 		}
 		uiCases++;
-		bChecks = ConformanceChecks(psCase->szName, psCase->szSource, psGroup->bExceptions);
+		bChecks = ConformanceChecks(psCase->szName, psCase->szSource, ConformanceWithExceptions(psGroup, psCase));
 		if (bChecks != (psCase->iExpected != CONFORMANCE_REFUSED))
 		{
 			szNotDone.Append(psCase->szName);
