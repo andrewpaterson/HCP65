@@ -103,6 +103,11 @@ void TestCPPOverloadsBasesAndConversions(void)
 	AssertInt(5, TestCPP65Main("struct B { int i; int F(int a) { return 5; } };\nstruct D : B { int G() { return F(1); } };\nint main() { D d; d.i = 0; return d.G(); }"));
 	AssertInt(6, TestCPP65Main("struct B { int i; int F(int a) { return 5; } };\nstruct D : B { int F(char c) { return 6; } };\nint main() { D d; d.i = 0; return d.F(1000); }"));
 	AssertInt(5, TestCPP65Main("struct B { int i; int F(int a) { return 5; } };\nstruct D : B { using B::F; int F(char c) { return 6; } };\nint main() { D d; d.i = 0; return d.F(1000); }"));
+
+	//The base a using-declaration names may have the function from its own base: the name is looked up in it.
+	//[namespace.udecl] 1 (BaseLib's CArrayTemplatePrimitiveBase, using TEMPLATE::QuickSort for CArrayBlockBase's.)
+	AssertInt(56, TestCPP65Main("struct A { int i; int F(int a, int b) { return 5; } };\nstruct B : A { };\nstruct D : B { using B::F; int F() { return 6; } };\nint main() { D d; d.i = 0; return d.F(1, 2) * 10 + d.F(); }"));
+	AssertInt(56, TestCPP65Main("struct A { int i; int F(int a, int b) { return 5; } };\ntemplate <class M> struct B : A { };\ntemplate <class M, class T> struct D : T { using T::F; int F() { return 6; } };\nint main() { D<int, B<int> > d; d.i = 0; return d.F(1, 2) * 10 + d.F(); }"));
 	AssertInt(7, TestCPP65Main("struct S { int i; operator int() { return 7; } };\nint main() { S s; s.i = 0; int a = s; return a; }"));
 	AssertInt(8, TestCPP65Main("struct S { int i; operator char*() { return 0; } operator int() { return 8; } };\nint main() { S s; s.i = 0; int a = s; return a; }"));
 
