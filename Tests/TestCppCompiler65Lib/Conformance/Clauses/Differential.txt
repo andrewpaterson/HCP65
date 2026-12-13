@@ -853,3 +853,36 @@ int main()
 	if (j.c == 3u && g_moves == 5u && g_copies == 10u) i += 16;
 	return i;
 }
+
+### Diff29ImplicitAssignmentMayThrow | 255 | DifferentialFindings.txt 29, [expr.unary.noexcept] 3, [except.spec] 14: noexcept(k = j) for a class with no operator= of its own (or a = default one) asks the copy or move assignment of its parts, whichever the value takes, and a temporary's constructor; k = j and k.K4::operator=(j) alike
+struct MC { MC() noexcept { } MC(const MC&) noexcept { } MC(MC&&) noexcept { } MC& operator=(const MC&) { return *this; } MC& operator=(MC&&) noexcept { return *this; } };
+struct K4 { unsigned c; MC m; K4() noexcept : c(7u) { } K4(unsigned v) noexcept : c(v) { } K4(char v) : c((unsigned)v) { } };
+struct K5 : K4 { };
+struct K6 { K4 a[2]; };
+struct K9 { unsigned c; MC m; K9& operator=(const K9&) = default; K9& operator=(K9&&) = default; };
+int main()
+{
+	int i = 0;
+	K4 j;
+	K4 k;
+	K5 d;
+	K6 s;
+	K6 t;
+	K9 p;
+	K9 q;
+	const K4 c{};
+	unsigned n = 3u;
+	char ch = 'a';
+	if (!noexcept(k = j) && noexcept(k = static_cast<K4&&>(j))) i += 1;
+	if (!noexcept(k = c) && !noexcept(k = d)) i += 2;
+	if (noexcept(k = n) && !noexcept(k = ch) && noexcept(k = {})) i += 4;
+	if (!noexcept(s = t) && noexcept(s = static_cast<K6&&>(t))) i += 8;
+	if (!noexcept(p = q) && noexcept(p = static_cast<K9&&>(q))) i += 16;
+	if (!noexcept(k.K4::operator=(j)) && noexcept(k.K4::operator=(static_cast<K4&&>(j)))) i += 32;
+	k = j;
+	k = static_cast<K4&&>(j);
+	if (k.c == 7u) i += 64;
+	k = n;
+	if (k.c == 3u) i += 128;
+	return i;
+}
