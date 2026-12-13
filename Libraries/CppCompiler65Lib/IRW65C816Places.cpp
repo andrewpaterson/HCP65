@@ -857,6 +857,56 @@ static bool IR816PlacedAfter(CIRW65C816LiveRanges* pcRanges, CArrayTemplate<int3
 }
 
 
+//What CompareIR816Placing is given: the ranges and each temporary's start weight.
+struct SIR816PlacingOrder
+{
+	CIRW65C816LiveRanges*	pcRanges;
+	CArrayTemplate<int32>*	paiStartWeights;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two temporaries in the order PackTemporaries places them (pvContext is an
+// SIR816PlacingOrder).
+//
+//////////////////////////////////////////////////////////////////////////
+static int CompareIR816Placing(const void* pvLeft, const void* pvRight, void* pvContext)
+{
+	SIR816PlacingOrder*	psOrder;
+	int32					iLeft;
+	int32					iRight;
+
+	psOrder = (SIR816PlacingOrder*)pvContext;
+	iLeft = *((int32*)pvLeft);
+	iRight = *((int32*)pvRight);
+	if (IR816PlacedAfter(psOrder->pcRanges, psOrder->paiStartWeights, iLeft, iRight))
+	{
+		return 1;
+	}
+	return IR816PlacedAfter(psOrder->pcRanges, psOrder->paiStartWeights, iRight, iLeft) ? -1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two temporaries by score, highest first (pvContext is the scores, by
+// temporary).
+//
+//////////////////////////////////////////////////////////////////////////
+static int CompareIR816XScores(const void* pvLeft, const void* pvRight, void* pvContext)
+{
+	int32*	aiScores;
+	int32	iLeft;
+	int32	iRight;
+
+	aiScores = (int32*)pvContext;
+	iLeft = aiScores[*((int32*)pvLeft)];
+	iRight = aiScores[*((int32*)pvRight)];
+	return (iLeft > iRight) ? -1 : ((iLeft < iRight) ? 1 : 0);
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The depth of the innermost loop both blocks are in, 0 when they share
@@ -1262,9 +1312,9 @@ void CIRW65C816Places::AddSuccessorPackEvents(CIRW65C816LiveRanges* pcRanges, SI
 void CIRW65C816Places::OrderTemporaries(CIRW65C816LiveRanges* pcRanges, CArrayTemplate<bool>* pabParameter, CArrayTemplate<int32>* paiOrder)
 {
 	CArrayTemplate<int32>	aiStartWeights;	//Per temporary: the weight of its heaviest pair where it starts, or -1.
+	SIR816PlacingOrder		sOrder;
 	size					uiTemporaries;
 	size					ui;
-	size					uj;
 	int32					iPair;
 	int32					iWeight;
 	int32					iTemporary;
@@ -1291,15 +1341,10 @@ void CIRW65C816Places::OrderTemporaries(CIRW65C816LiveRanges* pcRanges, CArrayTe
 			paiOrder->Add(&iTemporary);
 		}
 	}
-	for (ui = 1; ui < paiOrder->NumElements(); ui++)
-	{
-		iTemporary = *paiOrder->Get(ui);
-		for (uj = ui; (uj > 0) && IR816PlacedAfter(pcRanges, &aiStartWeights, *paiOrder->Get(uj - 1), iTemporary); uj--)
-		{
-			*paiOrder->Get(uj) = *paiOrder->Get(uj - 1);
-		}
-		*paiOrder->Get(uj) = iTemporary;
-	}
+	//Stable: temporaries placed alike keep their order.
+	sOrder.pcRanges = pcRanges;
+	sOrder.paiStartWeights = &aiStartWeights;
+	paiOrder->TimSort(&CompareIR816Placing, &sOrder);
 	aiStartWeights.Kill();
 }
 
@@ -2063,15 +2108,8 @@ void CIRW65C816Places::AllocateX(CIRW65C816LiveRanges* pcRanges, CArrayTemplate<
 			aiOrder.Add(&iTemporary);
 		}
 	}
-	for (ui = 1; ui < aiOrder.NumElements(); ui++)
-	{
-		iTemporary = *aiOrder.Get(ui);
-		for (uj = ui; (uj > 0) && (*aiScore.Get(*aiOrder.Get(uj - 1)) < *aiScore.Get(iTemporary)); uj--)
-		{
-			*aiOrder.Get(uj) = *aiOrder.Get(uj - 1);
-		}
-		*aiOrder.Get(uj) = iTemporary;
-	}
+	//Stable: candidates of one score keep their order.
+	aiOrder.TimSort(&CompareIR816XScores, aiScore.GetData());
 
 	aiInX.Init(CIRW65C816Backend::GetScratch());
 	for (ui = 0; ui < aiOrder.NumElements(); ui++)
