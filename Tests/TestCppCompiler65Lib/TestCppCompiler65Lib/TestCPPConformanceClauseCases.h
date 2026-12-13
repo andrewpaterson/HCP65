@@ -22446,4 +22446,22 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 21: on the 65C64, an int8 compared at its own width when one operand is kept in B and the other in Y: both are narrowed, as cmp works at its first operand's width
+	{
+		"Diff21NarrowCompareInB", 7,
+		"int g_3;\n"
+		"signed char g_13 = -1;\n"
+		"signed char g_27;\n"
+		"unsigned g_35;\n"
+		"int main() { g_35 = (g_13 >= (g_27 = g_3)) + g_3; return (int)g_35 + 7; }\n"
+	},
+	//DifferentialFindings.txt 21: the same with a short
+	{
+		"Diff21NarrowCompareInB16", 7,
+		"int g_3;\n"
+		"short g_13 = -1;\n"
+		"short g_27;\n"
+		"unsigned g_35;\n"
+		"int main() { g_35 = (g_13 >= (g_27 = g_3)) + g_3; return (int)g_35 + 7; }\n"
+	},
 };

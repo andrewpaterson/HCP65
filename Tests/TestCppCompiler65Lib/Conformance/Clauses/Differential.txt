@@ -598,3 +598,17 @@ int main()
 	if (h.c == 4u) i += 8;
 	return i;
 }
+
+### Diff21NarrowCompareInB | 7 | DifferentialFindings.txt 21: on the 65C64, an int8 compared at its own width when one operand is kept in B and the other in Y: both are narrowed, as cmp works at its first operand's width
+int g_3;
+signed char g_13 = -1;
+signed char g_27;
+unsigned g_35;
+int main() { g_35 = (g_13 >= (g_27 = g_3)) + g_3; return (int)g_35 + 7; }
+
+### Diff21NarrowCompareInB16 | 7 | DifferentialFindings.txt 21: the same with a short
+int g_3;
+short g_13 = -1;
+short g_27;
+unsigned g_35;
+int main() { g_35 = (g_13 >= (g_27 = g_3)) + g_3; return (int)g_35 + 7; }

@@ -94,6 +94,26 @@ void CIR65Selector::CompareOperands(SIRReference sFirst, SIRReference sSecond)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// True if sValue is kept in a register whose width can be set for a
+// compare at the value's own: X, Y or B (V and W hold only 32 bit values,
+// and are always 32 bits wide).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIR65Selector::NarrowableRegister(SIRReference sValue)
+{
+	SIR65Place*	psPlace;
+
+	if (!mpcBackend->mcPlaces.InRegister(sValue))
+	{
+		return false;
+	}
+	psPlace = mpcBackend->mcPlaces.PlaceOf(sValue);
+	return (psPlace->iOffset == IR65R_X) || (psPlace->iOffset == IR65R_Y) || (psPlace->iOffset == IR65R_B);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // True if sValue, not in A, can be cmp's second operand as memory (its
 // pseudo register, its place in the frame, or a deferred load), which a
 // narrowed A reads at its own width.  pszOperand (empty) gets the operand
@@ -159,12 +179,15 @@ bool CIR65Selector::IntegerCompare(SIRInstruction* psInstruction, bool bJumpIf, 
 		//Signed i8 and i16 are compared at their own width (the registers narrowed), which needs no extending; so
 		//are unsigned ones of values only ever compared, whose extending then goes (CIR65Widths).
 		iBits = bWide ? 64 : psInstruction->sType.IntegerBits();
-		if (!bWide && (iBits != 1) && mpcBackend->mcPlaces.InRegister(sLeft) && mpcBackend->mcPlaces.InRegister(sRight) && (mpcBackend->mcPlaces.PlaceOf(sLeft)->iOffset != mpcBackend->mcPlaces.PlaceOf(sRight)->iOffset))
+		if (!bWide && (iBits != 1) && NarrowableRegister(sLeft) && NarrowableRegister(sRight) && (mpcBackend->mcPlaces.PlaceOf(sLeft)->iOffset != mpcBackend->mcPlaces.PlaceOf(sRight)->iOffset))
 		{
-			//Both kept in X and Y: those are narrowed instead.
-			mpcBackend->Line(IR65M_Wtth, "(X, Y), ")->Append(iBits);
+			//Both kept in registers (two of X, Y and B): those two are narrowed instead.  cmp works at its first
+			//operand's width, so both must be: a B left 32 bits wide compared its zero extended value (finding 21).
+			szOperand.Append('(')->Append(mpcBackend->mcPlaces.RegisterName(mpcBackend->mcPlaces.PlaceOf(sLeft)))->Append(", ")->Append(mpcBackend->mcPlaces.RegisterName(mpcBackend->mcPlaces.PlaceOf(sRight)))->Append(')');
+			mpcBackend->Line(IR65M_Wtth)->Append(szOperand)->Append(", ")->Append(iBits);
 			mpcBackend->Line(IR65M_Cmp)->Append(mpcBackend->mcPlaces.RegisterName(mpcBackend->mcPlaces.PlaceOf(bSwap ? sRight : sLeft)))->Append(", ")->Append(mpcBackend->mcPlaces.RegisterName(mpcBackend->mcPlaces.PlaceOf(bSwap ? sLeft : sRight)));
-			mpcBackend->Line(IR65M_Wtth, "(X, Y), 32");
+			mpcBackend->Line(IR65M_Wtth)->Append(szOperand)->Append(", 32");
+			szOperand.Clear();
 		}
 		else if (!bWide && (iBits != 1) && !bSwap && mpcBackend->mcPlaces.InRegister(sLeft) && Immediate(sRight, psInstruction->sType))
 		{
