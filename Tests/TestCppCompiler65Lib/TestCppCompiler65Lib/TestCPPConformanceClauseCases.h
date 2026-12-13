@@ -22701,4 +22701,34 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return (int)k.c;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 30, [over.match.oper] 3, [class.copy] 28: k = n, n a variable K4's converting constructor takes, is k = K4(n): the temporary is moved from whether n is an lvalue, const, in parentheses, or k is assigned through a pointer or by k.K4::operator=(n); a member whose class has no move assignment is copied
+	{
+		"Diff30AssignedTemporaryMovedFrom", 31,
+		"unsigned g_copies;\n"
+		"unsigned g_moves;\n"
+		"struct M { unsigned v; M() : v(1u) { } M(const M& o) : v(o.v) { } M(M&& o) : v(o.v) { } M& operator=(const M& o) { v = o.v; g_copies++; return *this; } M& operator=(M&& o) { v = o.v; g_moves++; return *this; } };\n"
+		"struct N { unsigned v; N() : v(1u) { } N(const N& o) : v(o.v) { } N& operator=(const N& o) { v = o.v; g_copies += 10u; return *this; } };\n"
+		"struct K4 { unsigned c; M m; K4() : c(7u) { } K4(unsigned v) : c(v) { } };\n"
+		"struct K5 { unsigned c; M m; N q; K5() : c(7u) { } K5(unsigned v) : c(v) { } };\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	unsigned n = 3u;\n"
+		"	const unsigned d = 4u;\n"
+		"	K4 k;\n"
+		"	k = n;\n"
+		"	if (k.c == 3u && g_moves == 1u && g_copies == 0u) i += 1;\n"
+		"	k = d;\n"
+		"	if (k.c == 4u && g_moves == 2u && g_copies == 0u) i += 2;\n"
+		"	K4* p = &k;\n"
+		"	*p = (n);\n"
+		"	if (k.c == 3u && g_moves == 3u && g_copies == 0u) i += 4;\n"
+		"	k.K4::operator=(d);\n"
+		"	if (k.c == 4u && g_moves == 4u && g_copies == 0u) i += 8;\n"
+		"	K5 j;\n"
+		"	j = n;\n"
+		"	if (j.c == 3u && g_moves == 5u && g_copies == 10u) i += 16;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

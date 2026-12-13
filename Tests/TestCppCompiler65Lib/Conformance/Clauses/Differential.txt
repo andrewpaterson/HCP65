@@ -825,3 +825,31 @@ int main()
 	k = o;
 	return (int)k.c;
 }
+
+### Diff30AssignedTemporaryMovedFrom | 31 | DifferentialFindings.txt 30, [over.match.oper] 3, [class.copy] 28: k = n, n a variable K4's converting constructor takes, is k = K4(n): the temporary is moved from whether n is an lvalue, const, in parentheses, or k is assigned through a pointer or by k.K4::operator=(n); a member whose class has no move assignment is copied
+unsigned g_copies;
+unsigned g_moves;
+struct M { unsigned v; M() : v(1u) { } M(const M& o) : v(o.v) { } M(M&& o) : v(o.v) { } M& operator=(const M& o) { v = o.v; g_copies++; return *this; } M& operator=(M&& o) { v = o.v; g_moves++; return *this; } };
+struct N { unsigned v; N() : v(1u) { } N(const N& o) : v(o.v) { } N& operator=(const N& o) { v = o.v; g_copies += 10u; return *this; } };
+struct K4 { unsigned c; M m; K4() : c(7u) { } K4(unsigned v) : c(v) { } };
+struct K5 { unsigned c; M m; N q; K5() : c(7u) { } K5(unsigned v) : c(v) { } };
+int main()
+{
+	int i = 0;
+	unsigned n = 3u;
+	const unsigned d = 4u;
+	K4 k;
+	k = n;
+	if (k.c == 3u && g_moves == 1u && g_copies == 0u) i += 1;
+	k = d;
+	if (k.c == 4u && g_moves == 2u && g_copies == 0u) i += 2;
+	K4* p = &k;
+	*p = (n);
+	if (k.c == 3u && g_moves == 3u && g_copies == 0u) i += 4;
+	k.K4::operator=(d);
+	if (k.c == 4u && g_moves == 4u && g_copies == 0u) i += 8;
+	K5 j;
+	j = n;
+	if (j.c == 3u && g_moves == 5u && g_copies == 10u) i += 16;
+	return i;
+}
