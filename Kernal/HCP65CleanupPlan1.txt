@@ -1,8 +1,7 @@
-Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles to build: question 1 answered 2026-12-13); Part S built; Part
-T built; Parts L and O built; ThreadsPlan.txt's Part A done
+Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles still to build, question 1 answered
+2026-12-13); Part S built; Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered
 Next: W20's rectangles (question 1), ThreadsPlan.txt's Parts B to G,
 SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
-Waiting on the user: question 1 (the font's and the theme's rectangles), question 2 (ThreadsPlan Q9)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -527,7 +526,7 @@ step is asked at once.
      Answered 2026-12-13: "let's be consistent": both left, top, width and height.
   2. (ThreadsPlan.txt Q9) How a threaded program's StandardLib gets the threads define: (a) hcp65build passes the
      program's define to the libraries it links (recommended), or (b) a "Release Threads" configuration in every
-     library.  Needed by ThreadsPlan E2 only.
+     library.  Needed by ThreadsPlan E2 only.  Answered 2026-12-13: (a).
 
 
 Part X: reported, not changed

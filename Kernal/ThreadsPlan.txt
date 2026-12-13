@@ -1,7 +1,6 @@
-Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q8 answered (a); the user's go given ("Build all of the
+Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
 outstanding items"); Part A done (A1 measured 2026-12-13); B1 built 2026-12-13
 Next: B2 (starting, ending and waiting for threads), then B3 to G
-Waiting on the user: Q9 (how a threaded program's StandardLib gets the threads define; needed by E2 only)
 
 Threads on the HCP65 - plan
 ===========================
@@ -348,5 +347,5 @@ Q9  How a threaded program's StandardLib gets the threads define (A1: hcp65build
     per configuration): (a) hcp65build passes a program's threads define to the libraries it links, each library
     built once per define set (the build cache keys on the defines already); or (b) a configuration of its own
     ("Release Threads|HCP65C816") in every library a threaded program links.  Recommended (a): a program asks for
-    threads in one place, and nothing else changes; (b) doubles every library's configurations.  Waiting on the
-    user; needed by E2 only.
+    threads in one place, and nothing else changes; (b) doubles every library's configurations.  Needed by E2 only.
+    Answered 2026-12-13: (a), hcp65build passes the program's threads define to the libraries it links.
