@@ -1017,10 +1017,12 @@ class CGen:
 			self.Emit('}')
 			self.Emit('')
 		for szName, c in self.aMakers:
-			#Returned by value: the object is quiet, as its copy may be elided (RVO, or NRVO for a named one).
+			#Returned by value: the object is quiet, as its copy may be elided (RVO, or NRVO for a named one).  Its mt<i>
+			#only for a class without a static member, which mt<i> changes: a maker is called in expressions beside
+			#sf<i>, which reads it, in either order (set g seed 2229 under UBSan).
 			self.Emit('static %s %s(uint32_t x)' % (c.szName, szName))
 			self.Emit('{')
-			if self.r.random() < 0.5:
+			if self.r.random() < 0.5 and not c.bStatic:
 				self.Emit('%s k(x, true);' % c.szName, 1)
 				self.Emit('k.mt%d(%s);' % (c.i, self.Lit()), 1)
 				self.Emit('return k;', 1)

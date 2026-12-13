@@ -120,6 +120,15 @@ class TestGenerator(unittest.TestCase):
 		self.assertEqual(g.CfValue(('cf0', 3, 2), 5), ((5 * 3 + 0) * 3 + 1) & 0xFFFFFFFF)
 		self.assertEqual(g.CfValue(('cf0', 0xFFFFFFFF, 1), 2), (2 * 0xFFFFFFFF) & 0xFFFFFFFF)
 
+	def test_maker_changes_no_static(self):
+		#make<i> is called in expressions, so it changes nothing another operand may read: no mt<i> of a class with a
+		#static member, which mt<i> changes and sf<i> reads.
+		for iSeed in range(1, 301):
+			szProgram = cppgen.CGen(iSeed).Program()
+			for m in re.finditer(r'static K(\d+) make\d+\(uint32_t x\)\n\{\n(.*?)\n\}', szProgram, re.S):
+				if 'k.mt' in m.group(2):
+					self.assertNotIn('static uint32_t s%s;' % m.group(1), szProgram, 'seed %d' % iSeed)
+
 	def test_enum_cast(self):
 		g = cppgen.CGen(1)
 		g.aEnums = [CEnum(0, 'int8_t', True, [0, 1])]
