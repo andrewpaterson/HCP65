@@ -53,8 +53,11 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #define ASM65_OBJECT_VERSION	6
 
 
-//The kind of a section comes from its name: "text", "text.anything", "rodata.x" ...
-//The linker places the kinds in this order.
+//The kind of a section comes from its name: "text", "text.anything", "rodata.x" ...  The linker places the kinds in
+//Asm65PlacedKind's order: text, rodata, init, fini, tinit, data, tdata, bss.  tinit is the table of the routines that
+//make a thread's thread_local objects, which a new thread runs (an init table's main runs too); tdata is the
+//thread_local data, all of it a thread's block, which a new thread has a copy of (Kernal/ThreadsPlan.txt T6).  They are
+//last in the enum so that an object's kinds keep their numbers.
 enum EAsm65SectionKind
 {
 	ASK65_Text,
@@ -63,6 +66,8 @@ enum EAsm65SectionKind
 	ASK65_Fini,
 	ASK65_Data,
 	ASK65_Bss,
+	ASK65_ThreadInit,
+	ASK65_ThreadData,
 	ASK65_NumKinds,
 };
 
@@ -242,6 +247,7 @@ protected:
 
 bool		Asm65SectionKind(const char* szName, size uiLength, EAsm65SectionKind* peKind);
 const char*	Asm65SectionKindName(EAsm65SectionKind eKind);
+EAsm65SectionKind	Asm65PlacedKind(int iIndex);
 bool		Asm65Fits(int64 iValue, uint8 uiBytes, bool bSigned);
 bool		Asm65ApplyForm(uint8 uiForm, int64 iFieldAddress, int64* piValue);
 bool		Asm65WriteText(CFileWriter* pcWriter, const char* szText);

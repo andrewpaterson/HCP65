@@ -168,6 +168,11 @@ static const uint8	gauiKernalCanary[KERNAL_CANARY_SIZE] = { 0xA5, 0x5A, 0xC3, 0x
 static uint32*		gpuiKernalCanaries = NULL;
 static uint16		guiKernalStackCanary = KERNAL_USER_STACK_CANARY;
 
+//The word in a program's bank 0 above its stack (USER_STACK_TOP) that is the running thread's distance from the linked
+//thread_local data (UserStart.asm's __ThreadDelta, the compiler's CCPPTargetW65C816::HasThreadBlocks): written as a
+//slot is switched to (KernalLoadCallState).
+#define KERNAL_THREAD_DELTA_ADDRESS		0xF000
+
 //A new thread's frame at the top of its stack (KernalThreadState): what RTI pulls (P, the PC and its bank), then the
 //thread's entry and its argument, for UserLib's thread start.
 #define KERNAL_THREAD_FRAME_SIZE	12
@@ -1649,6 +1654,10 @@ void KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess)
 	{
 		KernalWriteRegister(8, uiProcess);
 	}
+	if (gpuiKernalCanaries)
+	{
+		*(int32*)((uint8*)gpuiKernalCanaries + KERNAL_THREAD_DELTA_ADDRESS) = psState->iThreadDelta;
+	}
 }
 
 
@@ -1675,7 +1684,7 @@ static void KernalPutLong(uint8* puiDest, uint32 uiValue)
 // which pulls uiEntry and uiArgument from above it).
 //
 //////////////////////////////////////////////////////////////////////////
-void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, SKernalCallState* psState)
+void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, int32 iThreadDelta, SKernalCallState* psState)
 {
 	uint8*	puiBank;
 	uint8*	puiFrame;
@@ -1694,6 +1703,19 @@ void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiE
 	psState->sCall.uiUserS = (uint16)(uiTop - KERNAL_THREAD_FRAME_SIZE);
 	psState->puiCanaries = gpuiKernalCanaries;
 	psState->uiStackCanary = uiBottom;
+	psState->iThreadDelta = iThreadDelta;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Clears uiBytes of the running program's bank 0 from uiOffset (a new
+// thread's thread_local data: ThreadsPlan.txt T6).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalClearUser(uint16 uiOffset, uint16 uiBytes)
+{
+	memset((uint8*)gpuiKernalCanaries + uiOffset, 0, uiBytes);
 }
 
 

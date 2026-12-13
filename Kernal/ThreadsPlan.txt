@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); Part B built 2026-12-13
-Next: C1 (thread_local) and C2 (static locals' guards), then D1 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); Part B and C1 built 2026-12-13
+Next: C2 (static locals' guards), then D1 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -281,6 +281,24 @@ Part C: the toolchain (CommonLibraries' CppCompilerLib and HCP65's CppCompiler65
 C1  T6: thread_local's sections, the image's record of them for UserLib, the back end's access through the word,
     __ThreadExitList thread_local; TestCppCompiler65Lib cases (a thread_local int, an array, a constructed object, its
     destructor at the thread's end) that run in the Threads group too, with two threads.
+    Done 2026-12-13, differing from T6 in four ways, each simpler with nothing lost:
+    - the word holds how far the running thread's block is from the linked one (0 for main), not its address: an
+      access is the label plus the word, a long load and an add (CCPP65IRFrontEnd::ThreadAddress), and a target with
+      one thread (the compiler's own start-up, the coprocessors', the kernal's and Boot's) defines it as 0 in data;
+    - the block is all zeros (tdata, no tbss): every thread_local's initialiser runs as code, even a constant one, so
+      a new thread's copy is only cleared; main's routines are in the init table and also in a new tinit table;
+    - so namespace-scope thread_locals are made as a thread starts (UserThreadBegin runs tinit), not on first use;
+      [basic.start.init] p4 allows either.  Block-scope ones stay lazy, each thread's guard in its block;
+    - the block is at the room's bottom with the canary above it, so an overflowing stack hits the canary before the
+      data; and UserLib passes __tdata_start and the size in the start call (SKernalThreadCall's uiBlockStart and
+      uiBlockSize) rather than the image recording them.
+    The linker places tinit after fini and tdata after data (Asm65PlacedKind), with __tinit_* and __tdata_*; the
+    W65C816 target says HasThreadBlocks; KernalStartThread clears the block, and KernalLoadCallState writes the slot's
+    iThreadDelta at $F000.  UserLib's KernalEndThread runs the thread's exit list (exit() from a thread runs that
+    thread's list, then the program's).  Tests: TestAsm65LinkerThreadSections; TestCPP816ThreadBlocks (a second
+    block made by hand: an int, an array, an object and its destructor, a block-scope counter); threads.exe's
+    ThreadsThreadLocals (two threads yielding to each other twenty times find their own, made and destroyed by
+    returning and by KernalEndThread; main's untouched; fails with the kernal's write turned off).
 C2  T7's static locals' guards: another thread waits, the same thread traps; a case of each.
 
 Part D: Libc65

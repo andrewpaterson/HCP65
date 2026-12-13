@@ -186,6 +186,20 @@ bool CCPPTargetW65C816::HasZeroedBss(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The HCP65 kernal runs a program's threads (Kernal/ThreadsPlan.txt), each
+// with its own thread_local data: the word __ThreadDelta is the running
+// thread's distance from the linked copy.  A program with one thread (the
+// simulator's, a coprocessor's) keeps it 0, in its start up's data.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCPPTargetW65C816::HasThreadBlocks(void)
+{
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A 16 bit index is scaled and added in 16 bits, not widened to 32 first.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -549,6 +563,12 @@ void CCPPTargetW65C816::AppendStartUp(CChars* pszDest, bool bExceptions)
 	pszDest->Append("\t\t.global __ExitEnd\n");
 	pszDest->Append("__ExitEnd:\n");
 	AppendExitLists(pszDest);
+	//One thread: its thread_local data is the linked copy (HasThreadBlocks).
+	pszDest->Append("\t\t.section data.ThreadDelta, keep\n");
+	pszDest->Append("\t\t.align 4\n");
+	pszDest->Append("\t\t.global __ThreadDelta\n");
+	pszDest->Append("__ThreadDelta:\n");
+	pszDest->Append("\t\t.long 0\n");
 	pszDest->AppendNewLine();
 }
 

@@ -44,6 +44,7 @@ public:
 	void		AppendAsmRoutine(CChars* pszDest, const char* szText) override;
 	void		AppendVirtualCallThunk(CChars* pszDest, int iVtableOffset, int iEntryOffset) override;
 	bool		HasZeroedBss(void) override;
+	bool		HasThreadBlocks(void) override;
 	bool		NarrowsSubscripts(void) override;
 	bool		HasDecimalMode(void) override;
 	const char*	GetCountRoutine(bool bLeading, int iBytes) override;

@@ -103,7 +103,8 @@ affected.
 | `$0000`–`$0007` | The NULL canary |
 | `$0100`–`$01FF` | The direct page the program starts with |
 | `$0200`–`$0207` | The stack canary |
-| `$0208`–`$EFFF` | The stack, from `$EFFF` down; a program's threads' stacks from `$0200` up |
+| `$0208`–`$EFFF` | The stack, from `$EFFF` down; a program's threads' rooms from `$0200` up, each its `thread_local` data, a canary, then its stack |
+| `$F000`–`$F003` | The running thread's `thread_local` data's distance from the program's linked copy, 0 for main, written by the kernel as it switches to a thread |
 | `$FFE0`–`$FFFF` | The copy of the kernel's vectors |
 
 The kernel writes the two canaries, eight bytes of a pattern, when it loads the program, and looks

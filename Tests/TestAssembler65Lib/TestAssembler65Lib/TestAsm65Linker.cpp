@@ -167,13 +167,71 @@ void TestAsm65LinkerCall(void)
 		"  0x00010024 G __fini_start (linker)\n"
 		"  0x00010024 G __init_end (linker)\n"
 		"  0x00010024 G __init_start (linker)\n"
-		"  0x00010024 G __rodata_end (linker)\n",
+		"  0x00010024 G __rodata_end (linker)\n"
+		"  0x00010024 G __tdata_end (linker)\n"
+		"  0x00010024 G __tdata_start (linker)\n"
+		"  0x00010024 G __tinit_end (linker)\n"
+		"  0x00010024 G __tinit_start (linker)\n",
 		sTest.cLinker.GetMap());
 	AssertLongLongIntHex(0x10000, LinkedSymbol(&sTest, "__text_start"));
 	AssertLongLongIntHex(0x1001A, LinkedSymbol(&sTest, "AddThree"));
 	AssertLongLongIntHex(0x10020, LinkedSymbol(&sTest, "__text_end"));
 	AssertLongLongIntHex(0x10020, LinkedSymbol(&sTest, "__rodata_start"));
 	AssertLongLongIntHex(0x10024, LinkedSymbol(&sTest, "__end"));
+	TestAsm65End(&sRun);
+	LinkTestKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thread's sections (Kernal/ThreadsPlan.txt T6): tinit is placed after
+// fini, before data, and kept as init is; tdata after data, before bss, so
+// a thread's block (__tdata_start to __tdata_end) is one run of bytes.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerThreadSections(void)
+{
+	SLinkTest		sTest;
+	STestAsm65Run	sRun;
+
+	LinkTestInit(&sTest);
+	LinkTestObject(&sTest,
+		"	.global Local, Other, Count, Zero\n"
+		"Start:\n"
+		"	cpy A, [Local]\n"
+		"	add A, [Other]\n"
+		"	stp\n"
+		"	.section bss\n"
+		"Zero:\n"
+		"	.space 4\n"
+		"	.section tdata.Local\n"
+		"Local:\n"
+		"	.long 5\n"
+		"	.section data\n"
+		"Other:\n"
+		"	.long 7\n"
+		"	.section tinit.Make\n"
+		"	.long Start\n"
+		"	.section init.Made\n"
+		"	.long Start\n"
+		"	.section tdata.Count\n"
+		"Count:\n"
+		"	.space 2\n");
+
+	AssertLong(12, LinkAndRun(&sTest, &sRun));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__init_end"), LinkedSymbol(&sTest, "__fini_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__fini_end"), LinkedSymbol(&sTest, "__tinit_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tinit_start") + 4, LinkedSymbol(&sTest, "__tinit_end"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tinit_end"), LinkedSymbol(&sTest, "__data_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_start"), LinkedSymbol(&sTest, "Other"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_end"), LinkedSymbol(&sTest, "__tdata_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tdata_start"), LinkedSymbol(&sTest, "Local"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "Local") + 4, LinkedSymbol(&sTest, "Count"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "Count") + 2, LinkedSymbol(&sTest, "__tdata_end"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tdata_end"), LinkedSymbol(&sTest, "__bss_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__bss_start"), LinkedSymbol(&sTest, "Zero"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__init_start") + 4, LinkedSymbol(&sTest, "__init_end"));
 	TestAsm65End(&sRun);
 	LinkTestKill(&sTest);
 }
@@ -2122,6 +2180,7 @@ void TestAsm65Linker(void)
 	BeginTests();
 
 	TestAsm65LinkerCall();
+	TestAsm65LinkerThreadSections();
 	TestAsm65LinkerOffsetAddresses();
 	TestAsm65LinkerLabelEndsSection();
 	TestAsm65LinkerWeak();

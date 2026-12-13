@@ -270,14 +270,17 @@ struct SKernalProgramCall
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall);
 
 
-//Threads (UserThreads.cpp, COP 19; Kernal/ThreadsPlan.txt).  A program's threads share all of its memory, bank 0 too, so
-//a pointer to one's local works in another.  Each thread's stack is a part of the program's bank 0: main's from $EFFF
-//down, the threads' from $0200 up, each with a canary at its bottom that the kernal checks at the thread's kernal calls
-//(a stack grown past it ends the program, KERNAL_RESULT_STACK_OVERFLOW).  A thread takes one of the 13 places programs
-//have.  It runs fEntry(pvArgument) from UserThreadStart (UserCalls.asm); returning from fEntry, or KernalEndThread,
-//ends the thread, its result kept until KernalWaitForThread takes it, unless it was let go (KernalLetGoThread): then
-//it is forgotten as it ends.  Returning from main, exit() and KernalEndProgram end every thread of the program; the
-//program's handles, files and memory are freed when its last thread has gone.  Thread IDs are a program's.
+//Threads (UserThreads.cpp, COP 19; Kernal/ThreadsPlan.txt).  A program's threads share all of its memory, bank 0 too,
+//so a pointer to one's local works in another.  Each thread's stack is a part of the program's bank 0: main's from
+//$EFFF down, the threads' from $0200 up, each with a canary at its bottom that the kernal checks at the thread's kernal
+//calls (a stack grown past it ends the program, KERNAL_RESULT_STACK_OVERFLOW).  A thread takes one of the 13 places
+//programs have, and its stack room has its copy of the program's thread_local data (each thread's own: the compiler's
+//CCPPTargetW65C816::HasThreadBlocks), cleared, then made as main's was (the tinit table, UserThreadBegin), and
+//destroyed from the thread's exit list as it ends.  It runs fEntry(pvArgument) from UserThreadStart (UserCalls.asm);
+//returning from fEntry, or KernalEndThread, ends the thread, its result kept until KernalWaitForThread takes it, unless
+//it was let go (KernalLetGoThread): then it is forgotten as it ends.  Returning from main, exit() and KernalEndProgram
+//end every thread of the program; the program's handles, files and memory are freed when its last thread has gone.
+//Thread IDs are a program's.
 #define KERNAL_THREAD_STACK_SIZE	0x4000		//The stack a thread gets if it asks for 0; others are rounded up to 256 bytes.
 
 typedef void* (*KernalThreadEntry)(void* pvArgument);
@@ -338,10 +341,13 @@ struct SKernalThreadCall
 	uint32	uiArgument;		//+12  Start: the entry's argument.  End: the result.
 	uint32	uiValue;		//+16  Start: the stack's size.  Wait: the ticks.
 	uint32	uiResult;		//+20  Start: the ID.  Wait: the result.  ID: the ID.
+	uint32	uiBlockStart;	//+24  Start: the linked thread_local data (__tdata_start), of which the thread has a copy,
+	uint32	uiBlockSize;	//+28  this many bytes (__tdata_end - __tdata_start).
 };
 
 extern "C" uint16	KernalThreadCall(SKernalThreadCall* psCall);
 extern "C" void		UserThreadStart(void);
+extern "C" void		UserThreadBegin(void);		//UserThreadStart's: makes the thread's thread_local objects (tinit).
 
 //The size of the file szPath, or KERNAL_FILE_NOT_FOUND.
 extern "C" uint32	KernalFileSize(const char* szPath);

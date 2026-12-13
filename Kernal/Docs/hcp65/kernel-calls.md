@@ -185,7 +185,9 @@ thread's local works in another, and its handles, files and boards.
 
 A thread takes one of the 13 places programs have, and its stack is a part of the program's bank 0: main's stack
 from `$EFFF` down, the threads' from `$0200` up, each with a canary at its bottom
-([A process's bank 0](memory-map.md#a-processs-bank-0)).  A stack grown past its canary ends the program, as main's
+([A process's bank 0](memory-map.md#a-processs-bank-0)).  Each thread has its own copy of the program's
+`thread_local` variables, at the bottom of its room below the canary: cleared, then made as main's were, before its
+entry runs, and destroyed as it ends ([Start-up and Exit](../compiler/reference/startup.md#each-threads-own)).  A stack grown past its canary ends the program, as main's
 does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.
 
 Returning from `main`, [`exit`] from any thread, and [`KernalEndProgram`] (the shell's `kill`) end every thread of

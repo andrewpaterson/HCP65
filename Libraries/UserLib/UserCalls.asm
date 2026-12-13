@@ -324,7 +324,8 @@ _KernalWakeAddress:
 		; KernalThreadState) in user mode, with 8 bit registers and S just below the thread's entry and its argument at
 		; the top of its stack.  D goes there (each function keeps its caller's D), then the entry is called with the
 		; argument pushed, as a function pointer takes it, and the thread ends with the entry's result (A low, X high).
-		; The thread's exit list comes with thread_local (Kernal/ThreadsPlan.txt C1).
+		; First its thread_local objects are made (UserThreadBegin: the tinit table); the thread's exit list destroys them
+		; as it ends (UserThreads.cpp's KernalEndThread).
 		.section text.UserThreadStart
 		.global _UserThreadStart
 _UserThreadStart:
@@ -336,6 +337,8 @@ _UserThreadStart:
 		tcd
 		phk
 		plb
+		jsl _UserThreadBegin
+		.width (A, X), 16
 		lda [D + 7]
 		pha
 		lda [D + 5]

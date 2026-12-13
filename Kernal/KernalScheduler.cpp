@@ -1676,10 +1676,11 @@ static uint16 KernalFindRoom(uint8 uiProgram, uint16 uiSize)
 // KERNAL_PROCESS_ENDED if the program is being ended.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalStartThread(uint32 uiStart, uint32 uiEntry, uint32 uiArgument, uint32 uiStackSize, uint8* puiThread)
+static uint16 KernalStartThread(uint32 uiStart, uint32 uiEntry, uint32 uiArgument, uint32 uiStackSize, uint32 uiBlockStart, uint32 uiBlockSize, uint8* puiThread)
 {
 	SKernalProcessEntry*	psEntry;
 	uint32					uiSize;
+	uint32					uiBlock;
 	uint16					uiBottom;
 	uint8					uiProgram;
 	uint8					uiThread;
@@ -1689,8 +1690,12 @@ static uint16 KernalStartThread(uint32 uiStart, uint32 uiEntry, uint32 uiArgumen
 		return KERNAL_PROCESS_ENDED;
 	}
 	uiProgram = KernalRunningProgram();
-	uiSize = (uiStackSize == 0) ? KERNAL_THREAD_STACK_SIZE : ((uiStackSize + 0xFF) & ~(uint32)0xFF);
-	if ((uiSize < KERNAL_THREAD_MIN_STACK) || (uiSize > KERNAL_THREAD_MAX_STACK))
+	//The room: the thread's copy of the thread_local data at its bottom, then the stack's canary (so a stack grown too far
+	//writes over the canary before the data), then the stack.  T6
+	uiBlock = (uiBlockSize + 1) & ~(uint32)1;
+	uiSize = (uiStackSize == 0) ? KERNAL_THREAD_STACK_SIZE : uiStackSize;
+	uiSize = (uiSize + uiBlock + 0xFF) & ~(uint32)0xFF;
+	if ((uiSize < KERNAL_THREAD_MIN_STACK) || (uiSize > KERNAL_THREAD_MAX_STACK) || (uiBlockSize > KERNAL_THREAD_MAX_STACK))
 	{
 		return KERNAL_PROCESS_NO_MEMORY;
 	}
@@ -1707,7 +1712,8 @@ static uint16 KernalStartThread(uint32 uiStart, uint32 uiEntry, uint32 uiArgumen
 
 	psEntry = KernalEntry(uiThread);
 	memset(psEntry, 0, sizeof(SKernalProcessEntry));
-	KernalThreadState(uiBottom, (uint16)(uiBottom + uiSize - 1), uiStart, uiEntry, uiArgument, &psEntry->sState);
+	KernalClearUser(uiBottom, (uint16)uiBlock);
+	KernalThreadState((uint16)(uiBottom + uiBlock), (uint16)(uiBottom + uiSize - 1), uiStart, uiEntry, uiArgument, (int32)uiBottom - (int32)uiBlockStart, &psEntry->sState);
 	KernalPutNewFrame(uiThread, psEntry);
 	psEntry->uiParent = KERNAL_KERNAL_CONTEXT;
 	psEntry->uiProgram = uiProgram;
@@ -1890,7 +1896,7 @@ extern "C" uint16 KernalCallThread(uint32 uiAddress)
 	{
 	case KERNAL_THREAD_CALL_START:
 		uiThread = 0;
-		uiResult = KernalStartThread(sCall.uiStart, sCall.uiEntry, sCall.uiArgument, sCall.uiValue, &uiThread);
+		uiResult = KernalStartThread(sCall.uiStart, sCall.uiEntry, sCall.uiArgument, sCall.uiValue, sCall.uiBlockStart, sCall.uiBlockSize, &uiThread);
 		sCall.uiResult = uiThread;
 		break;
 

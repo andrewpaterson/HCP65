@@ -6553,6 +6553,66 @@ void TestCPP816ExitOrder(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each thread's thread_local data (Kernal/ThreadsPlan.txt C1): a
+// thread_local is reached at its label plus the word __ThreadDelta, so
+// with the word moved to a second copy of the block (tdata) every access
+// goes there: an object, an array, a block-scope one's guard and the
+// thread's exit list.  The copy is cleared and made from the tinit table,
+// as the kernal and UserLib make a new thread's; main's copy is untouched.
+// Each check is a bit of the result.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816ThreadBlocks(void)
+{
+	static const char*	szSource =
+		"extern \"C\" char _tdata_start;\n"
+		"extern \"C\" char _tdata_end;\n"
+		"extern \"C\" char _tinit_start;\n"
+		"extern \"C\" char _tinit_end;\n"
+		"extern \"C\" volatile long _ThreadDelta;\n"
+		"struct SExitNode { SExitNode* psNext; void (*pfFunction)(void); };\n"
+		"extern \"C\" thread_local SExitNode* _ThreadExitList;\n"
+		"typedef void (*FInit)(void);\n"
+		"int giMade;\n"
+		"struct S { int v; S() : v(5) { giMade++; } ~S() { giMade += 10; } };\n"
+		"thread_local int gt = 3;\n"
+		"thread_local int ga[4] = { 1, 2, 3, 4 };\n"
+		"thread_local S gs;\n"
+		"int Count() { thread_local int n = 10; return ++n; }\n"
+		"char gacBlock[64];\n"
+		"int main(void) {\n"
+		"	int iFirst = Count();\n"
+		"	int iSize = (int)(&_tdata_end - &_tdata_start);\n"
+		"	int i;\n"
+		"	FInit* pf;\n"
+		"	SExitNode* psNode;\n"
+		"	if ((iSize > 64) || (iSize < 16)) return 0;\n"
+		"	for (i = 0; i < 64; i++) gacBlock[i] = 0;\n"
+		"	_ThreadDelta = (long)gacBlock - (long)&_tdata_start;\n"
+		"	int iZero = gt + ga[2] + gs.v;\n"
+		"	for (pf = (FInit*)&_tinit_start; pf != (FInit*)&_tinit_end; pf++) (*pf)();\n"
+		"	int iMade = gt * 100 + ga[2] * 10 + gs.v;\n"
+		"	gt = 7; ga[2] = 9;\n"
+		"	int iCount = Count();\n"
+		"	int iCount2 = Count();\n"
+		"	bool bListed = _ThreadExitList != 0;\n"
+		"	while (_ThreadExitList) { psNode = _ThreadExitList; _ThreadExitList = psNode->psNext; psNode->pfFunction(); }\n"
+		"	int iDestroyed = giMade;\n"
+		"	_ThreadDelta = 0;\n"
+		"	int iMain = gt * 100 + ga[2] * 10 + gs.v;\n"
+		"	_ThreadDelta = (long)gacBlock - (long)&_tdata_start;\n"
+		"	int iThread = gt * 10 + ga[2];\n"
+		"	_ThreadDelta = 0;\n"
+		"	return (iZero == 0) + (iMade == 335) * 2 + (iCount == 11) * 4 + (iCount2 == 12) * 8 + bListed * 16 + (iDestroyed == 12) * 32\n"
+		"		+ (iMain == 335) * 64 + (iThread == 79) * 128 + (iFirst == 11) * 256 + (Count() == 12) * 512 + (_ThreadExitList != 0) * 1024;\n"
+		"}\n";
+
+	AssertInt(2047, TestCPP816RunProject(NULL, "", szSource));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What is in an inline function or a template's instance is one thing in
 // every unit (TestCPP65GeneratorSharedInline's project, for the W65C816):
 // static locals, lambdas' closures and their static locals, a lambda's
@@ -7376,6 +7436,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816ObjectArguments());
 	TEST_PART(TestCPP816Exit());
 	TEST_PART(TestCPP816ExitOrder());
+	TEST_PART(TestCPP816ThreadBlocks());
 	TEST_PART(TestCPP816SharedInline());
 	TEST_PART(TestCPP816InlineVariable());
 	TEST_PART(TestCPP816KeepUnusedObjects());

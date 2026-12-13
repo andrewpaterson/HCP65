@@ -16,6 +16,12 @@
 USER_STACK_TOP		= 0xEFFF
 USER_DIRECT_PAGE	= 0x0100
 
+; The running thread's distance from the linked copy of the thread_local data (tdata), which the compiler adds to a
+; thread_local's address (CCPPTargetW65C816::HasThreadBlocks): a word in bank 0 above the stack that the kernal writes
+; as it switches to a thread, 0 for main (Kernal/ThreadsPlan.txt T6).
+__ThreadDelta		= 0x00F000
+		.global __ThreadDelta
+
 
 		.section text, keep
 		.global UserStart
@@ -221,11 +227,15 @@ __Exit:
 		lda [S + 4]
 		bra UserExit
 
-		; The exit lists' heads (the compiler's start up has its own, CCPPTarget::AppendExitLists): empty.
+		; The exit lists' heads (the compiler's start up has its own, CCPPTarget::AppendExitLists): empty, the thread's in
+		; tdata, each thread's own.
 		.section data.ExitLists, keep
 		.align 4
-		.global __ExitList, __ThreadExitList
+		.global __ExitList
 __ExitList:
 		.long 0
+		.section tdata.ThreadExitList, keep
+		.align 4
+		.global __ThreadExitList
 __ThreadExitList:
 		.long 0

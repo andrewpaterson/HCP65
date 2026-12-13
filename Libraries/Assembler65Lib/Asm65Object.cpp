@@ -25,7 +25,8 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include "Asm65Object.h"
 
 
-static const char* gaszSectionKinds[ASK65_NumKinds] = { "text", "rodata", "init", "fini", "data", "bss" };
+static const char* gaszSectionKinds[ASK65_NumKinds] = { "text", "rodata", "init", "fini", "data", "bss", "tinit", "tdata" };
+static const EAsm65SectionKind gaePlacedKinds[ASK65_NumKinds] = { ASK65_Text, ASK65_ReadOnly, ASK65_Init, ASK65_Fini, ASK65_ThreadInit, ASK65_Data, ASK65_ThreadData, ASK65_Bss };
 static const char* gaszBindings[3] = { "local", "global", "weak" };
 
 
@@ -65,6 +66,17 @@ bool Asm65SectionKind(const char* szName, size uiLength, EAsm65SectionKind* peKi
 const char* Asm65SectionKindName(EAsm65SectionKind eKind)
 {
 	return gaszSectionKinds[eKind];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind the linker places iIndex'th (0 to ASK65_NumKinds - 1).
+//
+//////////////////////////////////////////////////////////////////////////
+EAsm65SectionKind Asm65PlacedKind(int iIndex)
+{
+	return gaePlacedKinds[iIndex];
 }
 
 

@@ -374,6 +374,15 @@ its canary is at the room's bottom, and main's moves to just above the highest r
 ([`KernalMoveStackCanary`]).  A new thread's kernal stack is given a frame that `RTI`s into UserLib's
 [`UserThreadStart`], which calls the entry and ends the thread with what it returns.
 
+A thread's `thread_local` data is the bottom of its room, its canary just above it, so a stack grown too far writes
+over the canary first.  The thread call that starts it carries the program's block (`__tdata_start` and its size);
+the kernal clears the room's copy ([`KernalClearUser`]) and keeps the copy's distance from the linked block in the
+slot's call state ([`SKernalCallState`]'s `iThreadDelta`, 0 for main), and [`KernalLoadCallState`] writes it to
+`$F000` in the program's bank 0 as it switches to the slot.  The compiler adds that word to every `thread_local`'s
+address ([Start-up and Exit](../../compiler/reference/startup.md#each-threads-own)).  UserLib makes the thread's
+objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from the thread's own exit list
+in [`KernalEndThread`].
+
 A program ends when its main returns, a thread calls exit, or it is ended: [`KernalProcessEnded`] records the
 program's result on its main slot once, asks every other slot of the program to end, and frees the program's
 resources at the end of its last slot.  The rest end as a killed program does, at their next way back to user mode,

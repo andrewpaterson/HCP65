@@ -1026,7 +1026,8 @@ void CAsm65Linker::WalkRoots(CArraySize* paiWork)
 		{
 			psSection = psObject->pcObject->GetSection(j);
 			//Every init entry that is linked runs at the start, before late code is loaded: an associated one too.
-			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini)) && ((psSection->iAssociated < 0) || (meWalk != AW65_Used))))
+			if (psSection->bKeep || (((psSection->eKind == ASK65_Init) || (psSection->eKind == ASK65_Fini) || (psSection->eKind == ASK65_ThreadInit)) &&
+				((psSection->iAssociated < 0) || (meWalk != AW65_Used))))
 			{
 				UseSection(SectionIndex(i, j), paiWork);
 			}
@@ -1358,6 +1359,7 @@ void CAsm65Linker::Layout(void)
 {
 	uint64				uiAddress;
 	int					iKind;
+	int					iPlaced;
 	int					iOther;
 	size				i;
 	size				j;
@@ -1377,8 +1379,9 @@ void CAsm65Linker::Layout(void)
 		LayoutLate();
 	}
 	uiAddress = mauiAddress[ASK65_Text];
-	for (iKind = 0; iKind < ASK65_NumKinds; iKind++)
+	for (iPlaced = 0; iPlaced < ASK65_NumKinds; iPlaced++)
 	{
+		iKind = Asm65PlacedKind(iPlaced);
 		if (mabFixed[iKind])
 		{
 			uiAddress = mauiAddress[iKind];

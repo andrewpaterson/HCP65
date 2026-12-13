@@ -111,3 +111,11 @@ BootIrq:
 		plx
 		pla
 		rti
+
+		; The running thread's distance from the linked thread_local data, which the compiler adds to a thread_local's
+		; address (CCPPTargetW65C816::HasThreadBlocks): the boot ROM has one thread, so it is always 0.
+		.section rodata.ThreadDelta, keep
+		.align 4
+		.global __ThreadDelta
+__ThreadDelta:
+		.long 0

@@ -311,11 +311,20 @@ _CoprocDone:
 		rep m
 		rtl
 
-		; The exit lists' heads (UserStart.asm's): empty.
+		; The exit lists' heads (UserStart.asm's): empty, the thread's in tdata.  A coprocessor program has one thread, so
+		; its thread_local data is the linked copy: __ThreadDelta is 0 (CCPPTargetW65C816::HasThreadBlocks).
 		.section data.ExitLists, keep
 		.align 4
-		.global __ExitList, __ThreadExitList
+		.global __ExitList
 __ExitList:
 		.long 0
+		.section tdata.ThreadExitList, keep
+		.align 4
+		.global __ThreadExitList
 __ThreadExitList:
+		.long 0
+		.section data.ThreadDelta, keep
+		.align 4
+		.global __ThreadDelta
+__ThreadDelta:
 		.long 0

@@ -956,15 +956,15 @@ extern "C" void __Break(void) noexcept
 
 //The start up's exit lists: what is done when the program ends, last pushed first.  An object made at start up or a
 //static local is pushed when it has been made (the compiler's CCPP65IRFrontEnd::PushExitNode), and a function atexit
-//registers when it is registered, so they interleave; thread_local objects have their own list, run first.
-//[basic.start.term] 1, 3
+//registers when it is registered, so they interleave; thread_local objects have their own list, run first, each
+//thread's own (the compiler's CCPPTarget::HasThreadBlocks).  [basic.start.term] 1, 3
 struct SExitNode
 {
 	SExitNode*	psNext;
 	void		(*pfFunction)(void);
 };
 extern "C" SExitNode*	_ExitList;
-extern "C" SExitNode*	_ThreadExitList;
+extern "C" thread_local SExitNode*	_ThreadExitList;
 
 
 //The nodes of the functions atexit registered.

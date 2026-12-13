@@ -1,8 +1,8 @@
 //threads.exe, TestHCP65KernalThreads's program (TestHCP65Kernal.cpp): a program's threads (Kernal/ThreadsPlan.txt
-//B2 to B5).  Run as the start up program (argument 0) it starts threads and checks what the thread calls
+//B2 to C1).  Run as the start up program (argument 0) it starts threads and checks what the thread calls
 //(HCP65User.h's KernalStartThread and the rest) do; a lock on KernalWaitOnAddress that eight threads count under;
-//the heap and shared memory one thread maps seen by another; and that code with I set isn't switched away from until
-//a whole turn more (T5).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
+//the heap and shared memory one thread maps seen by another; that code with I set isn't switched away from until
+//a whole turn more (T5); and each thread's own thread_local objects, made as it starts and destroyed as it ends (T6).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
 //check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
 //     with KERNAL_RESULT_STACK_OVERFLOW.
@@ -50,6 +50,19 @@ static volatile uint16					guiThreadsWaits;
 
 extern "C" void	ThreadsInterruptsOff(void);		//ThreadsTest.asm.
 extern "C" void	ThreadsInterruptsOn(void);
+
+//Each thread's own (T6): made as the thread starts, from the tinit table, and destroyed as it ends.
+static volatile uint16	guiThreadsMade;
+static volatile uint16	guiThreadsDestroyed;
+struct SThreadsLocal
+{
+	uint16	uiValue;
+
+	SThreadsLocal() : uiValue(6) { guiThreadsMade++; }
+	~SThreadsLocal() { guiThreadsDestroyed++; }
+};
+static thread_local uint16			gtuiThreadsValue = 4;
+static thread_local SThreadsLocal	gtsThreadsLocal;
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -637,6 +650,100 @@ static int ThreadsLowLock(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A block-scope thread_local: 11 the first time a thread calls it, then
+// 12, each thread's own.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ThreadsLocalCount(void)
+{
+	thread_local uint16	uiCount = 10;
+
+	uiCount++;
+	return uiCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts with its own thread_local objects as they were made, then writes
+// them from its argument and yields to the other thread doing the same,
+// twenty times, finding its own each time.  Returns its last value, the
+// one with argument 200 by KernalEndThread; any other result is the step
+// that failed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsLocals(void* pvArgument)
+{
+	uint16	uiMine;
+	uint16	i;
+
+	uiMine = (uint16)(uint32)pvArgument;
+	if ((gtuiThreadsValue != 4) || (gtsThreadsLocal.uiValue != 6))
+	{
+		return (void*)1;
+	}
+	if (ThreadsLocalCount() != 11)
+	{
+		return (void*)2;
+	}
+	for (i = 0; i < 20; i++)
+	{
+		gtuiThreadsValue = (uint16)(uiMine + i);
+		gtsThreadsLocal.uiValue = (uint16)(uiMine + 2 * i);
+		KernalYield();
+		if ((gtuiThreadsValue != uiMine + i) || (gtsThreadsLocal.uiValue != uiMine + 2 * i))
+		{
+			return (void*)3;
+		}
+	}
+	if (ThreadsLocalCount() != 12)
+	{
+		return (void*)4;
+	}
+	if (uiMine == 200)
+	{
+		KernalEndThread((void*)(uint32)gtuiThreadsValue);
+	}
+	return (void*)(uint32)gtuiThreadsValue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each thread's thread_local objects (T6): two threads find their own,
+// made as they start and destroyed as they end, by returning and by
+// KernalEndThread (as every thread before them was), and main's are left
+// as main left them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsThreadLocals(void)
+{
+	uint16	auiThreads[2];
+	uint16	uiMade;
+	void*	pvResult;
+
+	uiMade = guiThreadsMade;
+	THREADS_CHECK(uiMade == guiThreadsDestroyed + 1);
+	THREADS_CHECK(gtsThreadsLocal.uiValue == 6);
+	THREADS_CHECK(ThreadsLocalCount() == 11);
+	gtuiThreadsValue = 9;
+	gtsThreadsLocal.uiValue = 8;
+	THREADS_CHECK(KernalStartThread(ThreadsLocals, (void*)100, 0, &auiThreads[0]) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalStartThread(ThreadsLocals, (void*)200, THREADS_SMALL_STACK, &auiThreads[1]) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitForThread(auiThreads[0], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK((uint32)pvResult == 119);
+	THREADS_CHECK(KernalWaitForThread(auiThreads[1], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK((uint32)pvResult == 219);
+	THREADS_CHECK(guiThreadsMade == uiMade + 2);
+	THREADS_CHECK(guiThreadsDestroyed == uiMade + 1);
+	THREADS_CHECK((gtuiThreadsValue == 9) && (gtsThreadsLocal.uiValue == 8));
+	THREADS_CHECK(ThreadsLocalCount() == 12);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Programs with threads ending: by a thread's overflow, main's return,
 // their parent and a thread's exit.  Each leaves every slot free.
 //
@@ -742,6 +849,11 @@ int main(int argc, char** argv)
 		return iLine;
 	}
 	iLine = ThreadsShared();
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	iLine = ThreadsThreadLocals();
 	if (iLine != 0)
 	{
 		return iLine;

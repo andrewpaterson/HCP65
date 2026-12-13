@@ -92,6 +92,8 @@ struct SKernalCallState
 	uint16		uiStackCanary;		//Where its stack's canary is in its bank 0 (KERNAL_USER_STACK_CANARY for a program's main
 									//stack without threads; a thread's is at the bottom of its stack: ThreadsPlan.txt T1).
 	bool		bKernalCopy;
+	int32		iThreadDelta;		//Its thread_local data's distance from the linked copy, 0 for main (T6): written at
+									//KERNAL_THREAD_DELTA_ADDRESS in its bank 0 as it is switched to.
 };
 
 
@@ -110,7 +112,8 @@ uint16	KernalLoadProcess(const char* szPath, const uint8* puiBytes, uint32 uiSiz
 void	KernalFreeProcessResources(uint8 uiProcess, uint16 uiExitCode);
 void	KernalSaveCallState(SKernalCallState* psState);
 void	KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess);
-void	KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, SKernalCallState* psState);
+void	KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, int32 iThreadDelta, SKernalCallState* psState);
+void	KernalClearUser(uint16 uiOffset, uint16 uiBytes);
 void	KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset);
 bool	KernalUserInterruptsOff(void);
 void	KernalCountProcessBanks(uint16* puiProcessBanks, uint16* puiFreeBanks);
