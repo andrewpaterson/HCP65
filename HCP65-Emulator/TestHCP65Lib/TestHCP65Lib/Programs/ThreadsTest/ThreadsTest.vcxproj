@@ -7,7 +7,9 @@
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserMathTables.asm" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserPrograms.cpp" />
+    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
     <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserThreads.cpp" />
+    <ClCompile Include="ThreadsTest.asm" />
     <ClCompile Include="ThreadsTest.cpp" />
   </ItemGroup>
 </Project>

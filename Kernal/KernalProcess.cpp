@@ -29,6 +29,7 @@
 #define KERNAL_PROCESS_ENTRY_SYMBOL		"UserStart"
 #define KERNAL_PROCESS_HEAP_SYMBOL		"UserHeapSize"
 #define KERNAL_PROCESS_STATUS			0x30		//The process starts with 8 bit registers and interrupts on.
+#define KERNAL_STATUS_I					0x04		//P's interrupt disable bit.
 #define KERNAL_MAX_PATH					KERNAL_PROGRAM_PATH_LENGTH
 #define KERNAL_PROGRAM_CALL_RESULT		16		//SKernalProgramCall's uiResult.
 
@@ -1698,6 +1699,19 @@ void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiE
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the running process was interrupted with I set
+// (ThreadsPlan.txt T5): the P its interrupt pushed on its stack, just
+// above where gsKernalCall.uiUserS points.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalUserInterruptsOff(void)
+{
+	return (*KernalUserAddress((uint32)gsKernalCall.uiUserS + 1) & KERNAL_STATUS_I) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Puts the stack canary of psState's call (the running call's if psState
 // is NULL) at uiOffset in its bank 0: a program's main stack's bottom
 // moves as its threads' stacks come and go (ThreadsPlan.txt T1).
@@ -2326,6 +2340,14 @@ KERNAL_NO_INLINE static void KernalCopDispatch(void)
 
 	case KERNAL_CALL_YIELD:
 		KernalYield();
+		break;
+
+	case KERNAL_CALL_WAIT_ADDRESS:
+		gsKernalCall.uiA = KernalWaitOnAddress(KernalArgumentLong(0), KernalArgumentWord(4), KernalArgumentLong(6));
+		break;
+
+	case KERNAL_CALL_WAKE_ADDRESS:
+		gsKernalCall.uiA = KernalWakeAddress(KernalArgumentLong(0), KernalArgumentWord(4));
 		break;
 
 	case KERNAL_CALL_BREAK:

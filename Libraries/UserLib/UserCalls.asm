@@ -263,6 +263,63 @@ _KernalYield:
 		cop 20
 		rtl
 
+		.section text.KernalWaitOnAddress
+		.global _KernalWaitOnAddress.axy
+_KernalWaitOnAddress.axy:
+		.dfunction "KernalWaitOnAddress"
+		.width (A, X), 16
+		pha
+		lda [S + 8]
+		pha
+		lda [S + 8]
+		pha
+		phy
+		phx
+		lda [S + 9]
+		pha
+		jsl _KernalWaitOnAddress
+		ply
+		ply
+		ply
+		ply
+		ply
+		ply
+		rtl
+
+		.global _KernalWaitOnAddress
+_KernalWaitOnAddress:
+		.dfunction "KernalWaitOnAddress"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 21
+		rtl
+
+		.section text.KernalWakeAddress
+		.global _KernalWakeAddress.axy
+_KernalWakeAddress.axy:
+		.dfunction "KernalWakeAddress"
+		.width (A, X), 16
+		phy
+		phx
+		pha
+		jsl _KernalWakeAddress
+		ply
+		ply
+		ply
+		rtl
+
+		.global _KernalWakeAddress
+_KernalWakeAddress:
+		.dfunction "KernalWakeAddress"
+		.width (A, X), 16
+		tsc
+		clc
+		adc 4
+		cop 22
+		rtl
+
 		; Where a thread starts (HCP65User.h's KernalStartThread), from the kernal's RTI (Kernal/KernalProcess.cpp's
 		; KernalThreadState) in user mode, with 8 bit registers and S just below the thread's entry and its argument at
 		; the top of its stack.  D goes there (each function keeps its caller's D), then the entry is called with the

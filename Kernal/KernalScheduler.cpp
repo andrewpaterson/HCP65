@@ -12,6 +12,7 @@
 #define KERNAL_WAKE_INTERRUPT		0x01		//An interrupt handled or a tick.
 #define KERNAL_WAKE_EVENT			0x02		//KernalEvent.
 #define KERNAL_WAKE_DEADLINE		0x04		//uiDeadline ticks after uiWakeTicks.
+#define KERNAL_WAKE_ADDRESS			0x08		//KernalWakeAddress on uiWaitAddress, which it clears.
 
 #define KERNAL_KERNAL_INDEX			KERNAL_NUM_PROCESS_PAGES	//The kernal's main's entry, after the pages'.
 #define KERNAL_NUM_ENTRIES			(KERNAL_NUM_PROCESS_PAGES + 1)
@@ -51,6 +52,7 @@ struct SKernalProcessEntry
 	uint32				uiWakeTicks;		//guiKernalTicks then.
 	uint32				uiWakeEvents;		//guiKernalEvents then.
 	uint32				uiDeadline;			//Ticks from uiWakeTicks, with KERNAL_WAKE_DEADLINE.
+	uint32				uiWaitAddress;		//The word it waits on with KERNAL_WAKE_ADDRESS (KernalWaitOnAddress), 0 once woken.
 	uint16				uiS;				//Its kernal stack pointer while another runs.
 	uint16				uiResult;			//KERNAL_PROCESS_EXITED or why it ended, once ended.
 	uint16				uiExitCode;
@@ -426,6 +428,10 @@ static bool KernalIsReady(SKernalProcessEntry* psEntry)
 	{
 		return true;
 	}
+	if ((psEntry->uiWake & KERNAL_WAKE_ADDRESS) && (psEntry->uiWaitAddress == 0))
+	{
+		return true;
+	}
 	return false;
 }
 
@@ -723,7 +729,10 @@ bool KernalIsEndAsked(void)
 // From Start.asm's NMI handler (when the running process's turn is over)
 // and IRQ handler, with the processor in user mode: switches to another
 // process if the turn is over, or an interrupt has woken the foreground
-// process.  Never while the copier runs.  First, on Mainboard Full, MPU0
+// process; but not, until a whole turn more is over, from code that had
+// I set (ThreadsPlan.txt T5: atomic against its program's other threads,
+// as Libc65's <atomic> is, yet unable to stop the machine's other
+// programs for longer).  Never while the copier runs.  First, on Mainboard Full, MPU0
 // serves what the satellites sent (KernalServeMessages).  A process that has been asked
 // to end ends instead of going back to user mode (gsKernalCall.uiExit).
 //
@@ -734,6 +743,8 @@ extern "C" void KernalPreemptCheck(void)
 	SKernalProcessEntry*	psForeground;
 	uint8					uiIndex;
 	uint8					uiBoost;
+	uint16					uiTurn;
+	bool					bHeld;
 
 	if (gbKernalSignalled && gfKernalServeMessages && !gbKernalCopierRunning)
 	{
@@ -744,8 +755,10 @@ extern "C" void KernalPreemptCheck(void)
 		return;
 	}
 	psRunning = KernalEntry(guiKernalRunning);
+	uiTurn = (uint16)((uint16)guiKernalTicks - guiKernalSliceStart);
+	bHeld = (uiTurn < 2 * KERNAL_SLICE_TICKS) && KernalUserInterruptsOff();
 	uiBoost = KERNAL_NUM_ENTRIES;
-	if ((guiKernalForeground != KernalRunningProgram()) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
+	if (!bHeld && (guiKernalForeground != KernalRunningProgram()) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
 	{
 		//The foreground program's slot an interrupt has woken (a program's slots: ThreadsPlan.txt T2).
 		for (uiIndex = 0; uiIndex < KERNAL_NUM_PROCESS_PAGES; uiIndex++)
@@ -764,7 +777,7 @@ extern "C" void KernalPreemptCheck(void)
 		psRunning->uiState = KERNAL_PROCESS_STATE_RUNNABLE;
 		KernalSwitchTo(uiBoost);
 	}
-	else if ((uint16)((uint16)guiKernalTicks - guiKernalSliceStart) >= KERNAL_SLICE_TICKS)
+	else if (!bHeld && (uiTurn >= KERNAL_SLICE_TICKS))
 	{
 		uiIndex = KernalPickNext();
 		if ((uiIndex < KERNAL_NUM_ENTRIES) && (&gasKernalProcesses[uiIndex] != psRunning))
@@ -1903,4 +1916,92 @@ extern "C" uint16 KernalCallThread(uint32 uiAddress)
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}
 	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sleeps the running slot until another of its program's calls
+// KernalWakeAddress on uiAddress, for up to uiTicks (KERNAL_WAIT_FOREVER:
+// no limit), but only if the word at uiAddress in the program's memory
+// holds uiValue (ThreadsPlan.txt T4): read here, where nothing else runs
+// between the look and the sleep, so no wake is lost.  A word in a low
+// bank is read through the copier.  KERNAL_PROCESS_NONE if it was woken
+// or the word didn't hold uiValue, KERNAL_PROCESS_RUNNING if the time ran
+// out, KERNAL_PROCESS_ENDED if the slot was asked to end,
+// KERNAL_PROCESS_BAD_ADDRESS if the word isn't the program's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalWaitOnAddress(uint32 uiAddress, uint16 uiValue, uint32 uiTicks)
+{
+	SKernalProcessEntry*	psRunning;
+	uint32					uiStart;
+	uint16					uiWord;
+
+	if ((uiAddress == 0) || !KernalIsProcessID(guiKernalRunning) || !KernalCopyFromUser((uint8*)&uiWord, uiAddress, sizeof(uint16)))
+	{
+		return KERNAL_PROCESS_BAD_ADDRESS;
+	}
+	if (uiWord != uiValue)
+	{
+		return KERNAL_PROCESS_NONE;
+	}
+
+	psRunning = KernalEntry(guiKernalRunning);
+	psRunning->uiWaitAddress = uiAddress;
+	uiStart = guiKernalTicks;
+	for (;;)
+	{
+		if (KernalIsEndAsked())
+		{
+			psRunning->uiWaitAddress = 0;
+			return KERNAL_PROCESS_ENDED;
+		}
+		if (uiTicks == KERNAL_WAIT_FOREVER)
+		{
+			KernalSleepFor(KERNAL_WAKE_ADDRESS, 0);
+		}
+		else
+		{
+			if (guiKernalTicks - uiStart >= uiTicks)
+			{
+				psRunning->uiWaitAddress = 0;
+				return KERNAL_PROCESS_RUNNING;
+			}
+			KernalSleepFor(KERNAL_WAKE_ADDRESS | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+		}
+		if (psRunning->uiWaitAddress == 0)
+		{
+			return KERNAL_PROCESS_NONE;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wakes up to uiCount of the running program's slots sleeping in
+// KernalWaitOnAddress on uiAddress (T4): how many it woke.  They run when
+// the scheduler next picks them.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalWakeAddress(uint32 uiAddress, uint16 uiCount)
+{
+	SKernalProcessEntry*	psEntry;
+	uint16					uiWoken;
+	uint8					uiProgram;
+	uint8					i;
+
+	uiProgram = KernalRunningProgram();
+	uiWoken = 0;
+	for (i = 0; (i < KERNAL_NUM_PROCESS_PAGES) && (uiWoken < uiCount) && (uiAddress != 0); i++)
+	{
+		psEntry = &gasKernalProcesses[i];
+		if ((psEntry->uiState == KERNAL_PROCESS_STATE_SLEEPING) && (psEntry->uiProgram == uiProgram) && (psEntry->uiWaitAddress == uiAddress))
+		{
+			psEntry->uiWaitAddress = 0;
+			uiWoken++;
+		}
+	}
+	return uiWoken;
 }

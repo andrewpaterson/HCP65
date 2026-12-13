@@ -307,6 +307,21 @@ extern "C" void		KernalYield(void);
 //The calling thread's ID (main's is the program's own ID).
 extern "C" uint16	KernalThreadID(void);
 
+//Waiting on a word (Kernal/ThreadsPlan.txt T4: a futex), for locks between a program's threads: a lock is a word taken
+//with an atomic exchange (Libc65's <atomic>), and only a thread that finds it taken calls the kernal (about 3,100
+//cycles).  KernalWaitOnAddress sleeps until another of the program's threads calls KernalWakeAddress on puiWord, for
+//up to uiTicks (or KERNAL_WAIT_FOREVER), but only if *puiWord holds uiValue: the kernal reads it, and nothing runs
+//between its look and the sleep, so no wake is lost.  KERNAL_RESULT_SUCCESS if it was woken or the word didn't hold
+//uiValue, KERNAL_RESULT_RUNNING if the time ran out, KERNAL_RESULT_ENDED if the program is being ended,
+//KERNAL_RESULT_BAD_ADDRESS if the word isn't the program's.  The word may be in a low bank (the heap may be there),
+//which costs more.  KernalWakeAddress wakes up to uiCount of them, and returns how many it woke.  (COP 21 and 22.)
+//
+//Code that has I set (sei) isn't switched away from by the timer's turns, for up to a whole turn more
+//(KERNAL_PROGRAM_TURN_TICKS), so it is atomic against the program's other threads, as Libc65's <atomic> is: hold it
+//only for a few instructions (it holds off the machine's interrupts too).
+extern "C" uint16	KernalWaitOnAddress(volatile uint16* puiWord, uint16 uiValue, uint32 uiTicks);
+extern "C" uint16	KernalWakeAddress(volatile uint16* puiWord, uint16 uiCount);
+
 //How the thread calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_THREAD_CALL_START	0
 #define KERNAL_THREAD_CALL_END		1

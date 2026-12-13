@@ -1,15 +1,19 @@
 //threads.exe, TestHCP65KernalThreads's program (TestHCP65Kernal.cpp): a program's threads (Kernal/ThreadsPlan.txt
-//B2).  Run as the start up program (argument 0) it starts threads and checks what the thread calls (HCP65User.h's
-//KernalStartThread and the rest) do, and runs copies of itself, which do as their argument says.  It exits with the
-//line of the check that failed, 0 if none did.
+//B2 to B5).  Run as the start up program (argument 0) it starts threads and checks what the thread calls
+//(HCP65User.h's KernalStartThread and the rest) do; a lock on KernalWaitOnAddress that eight threads count under;
+//the heap and shared memory one thread maps seen by another; and that code with I set isn't switched away from until
+//a whole turn more (T5).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
+//check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
 //     with KERNAL_RESULT_STACK_OVERFLOW.
 //  2  Starts threads that spin without kernal calls and one that sleeps, and returns THREADS_RETURNED from main: every
 //     thread ends with it.
 //  3  Starts threads that spin without kernal calls, and spins in main: ended by its parent (KernalEndProgram).
 //  4  A thread calls exit(THREADS_EXITED) while main waits for it: the program ends with that exit code.
+//  5  Takes heap until the kernal gives it low banks, and has eight threads count under a lock whose word is in them.
 #include <stdlib.h>
 #include <string.h>
+#include <atomic>
 #include "HCP65User.h"
 
 
@@ -18,11 +22,19 @@
 #define THREADS_RETURN		2
 #define THREADS_ENDED		3
 #define THREADS_EXIT		4
+#define THREADS_LOW			5
 #define THREADS_RETURNED	77
 #define THREADS_EXITED		55
 #define THREADS_SLOTS		12		//Threads that can run beside main when it runs alone: 13 slots, main's one of them.
 #define THREADS_SMALL_STACK	512
 #define THREADS_SPINNERS	3
+#define THREADS_LOCKERS		8
+#define THREADS_LOCK_ROUNDS	100
+#define THREADS_HEAP_SIZE	0x30000		//More than a bank: the heap grows by banks the kernal maps.
+#define THREADS_SHARED_BANK	0x800000	//Where a thread shares a block: Libc65's heap takes small blocks' banks from its
+										//bottom and big blocks' from its top (THREADS_HEAP_SIZE's, kept as a spare).
+#define THREADS_LOW_STEP	0x8000		//What the low bank run takes at a time until the kernal gives low banks.
+#define THREADS_LOW_STEPS	1000
 
 #define THREADS_CHECK(bTrue)	if (!(bTrue)) { return __LINE__; }
 
@@ -32,6 +44,12 @@ static volatile uint16	gauiThreadsCounts[THREADS_SLOTS + 1];
 static volatile uint16	guiThreadsProgram;
 static void* volatile	gpvThreadsLocal;
 static char				gszArguments[KERNAL_NUMBER_ARGUMENTS];
+static std::atomic<uint16>* volatile	gpThreadsLock;
+static volatile uint16* volatile		gpuiThreadsCount;
+static volatile uint16					guiThreadsWaits;
+
+extern "C" void	ThreadsInterruptsOff(void);		//ThreadsTest.asm.
+extern "C" void	ThreadsInterruptsOn(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -162,6 +180,202 @@ static void* ThreadsExit(void* pvArgument)
 {
 	exit(THREADS_EXITED);
 	return pvArgument;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes the lock at pLock (T4): 0 free, 1 taken, 2 taken with threads
+// waiting (the second mutex of Drepper's "Futexes Are Tricky").
+//
+//////////////////////////////////////////////////////////////////////////
+static void ThreadsLock(std::atomic<uint16>* pLock)
+{
+	uint16	uiOld;
+
+	uiOld = 0;
+	if (pLock->compare_exchange_strong(uiOld, 1))
+	{
+		return;
+	}
+	if (uiOld != 2)
+	{
+		uiOld = pLock->exchange(2);
+	}
+	while (uiOld != 0)
+	{
+		guiThreadsWaits++;
+		KernalWaitOnAddress((volatile uint16*)pLock, 2, KERNAL_WAIT_FOREVER);
+		uiOld = pLock->exchange(2);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Lets go of the lock at pLock, waking a waiter if there may be one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ThreadsUnlock(std::atomic<uint16>* pLock)
+{
+	if (pLock->fetch_sub(1) != 1)
+	{
+		pLock->store(0);
+		KernalWakeAddress((volatile uint16*)pLock, 1);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Counts THREADS_LOCK_ROUNDS times under gpThreadsLock, giving way while
+// it holds it, so the others find it taken: returns its argument.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsCount(void* pvArgument)
+{
+	uint16	uiCount;
+	uint16	i;
+
+	for (i = 0; i < THREADS_LOCK_ROUNDS; i++)
+	{
+		ThreadsLock(gpThreadsLock);
+		uiCount = *gpuiThreadsCount;
+		KernalYield();
+		*gpuiThreadsCount = (uint16)(uiCount + 1);
+		ThreadsUnlock(gpThreadsLock);
+	}
+	return pvArgument;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits on the word its argument points at while it holds 5: returns
+// what the wait returned.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsWaiter(void* pvArgument)
+{
+	return (void*)(uint32)KernalWaitOnAddress((volatile uint16*)pvArgument, 5, KERNAL_WAIT_FOREVER);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes THREADS_HEAP_SIZE bytes of the heap, which grows, and writes a
+// pattern in them: returns them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsAllocate(void* pvArgument)
+{
+	uint8*	puiBlock;
+	uint32	ui;
+
+	puiBlock = (uint8*)malloc32(THREADS_HEAP_SIZE);
+	if (puiBlock != NULL)
+	{
+		for (ui = 0; ui < THREADS_HEAP_SIZE; ui++)
+		{
+			puiBlock[ui] = (uint8)(ui * 7);
+		}
+	}
+	return puiBlock;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Shares a bank at THREADS_SHARED_BANK and writes $1234 in its sixth word:
+// returns its ID, NULL if it couldn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsShare(void* pvArgument)
+{
+	uint8	uiShared;
+
+	uiShared = 0;
+	if (KernalShareBanks((void*)THREADS_SHARED_BANK, 1, &uiShared) != KERNAL_RESULT_SUCCESS)
+	{
+		return NULL;
+	}
+	((volatile uint16*)THREADS_SHARED_BANK)[5] = 0x1234;
+	return (void*)(uint32)uiShared;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Counts in gauiThreadsCounts[0] until guiThreadsGo, without a kernal
+// call.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsSpinUntilGo(void* pvArgument)
+{
+	while (!guiThreadsGo)
+	{
+		gauiThreadsCounts[0]++;
+	}
+	return pvArgument;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far another thread (ThreadsSpinUntilGo) counted while this one spun
+// for uiTicks with I set, from the start of a turn (it gives way first).
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ThreadsHeld(uint32 uiTicks)
+{
+	uint32	uiStart;
+	uint16	uiBefore;
+
+	KernalYield();
+	ThreadsInterruptsOff();
+	uiStart = KernalGetTicks();
+	uiBefore = gauiThreadsCounts[0];
+	while (KernalGetTicks() - uiStart < uiTicks)
+	{
+	}
+	uiBefore = (uint16)(gauiThreadsCounts[0] - uiBefore);
+	ThreadsInterruptsOn();
+	return uiBefore;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// THREADS_LOCKERS threads counting under the lock at pLock into the word
+// at puiCount: the total exact, the lock free after, and threads waited
+// for it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsCountUnder(std::atomic<uint16>* pLock, volatile uint16* puiCount)
+{
+	uint16	auiThreads[THREADS_LOCKERS];
+	uint16	i;
+	void*	pvResult;
+
+	pLock->store(0);
+	*puiCount = 0;
+	guiThreadsWaits = 0;
+	gpThreadsLock = pLock;
+	gpuiThreadsCount = puiCount;
+	for (i = 0; i < THREADS_LOCKERS; i++)
+	{
+		THREADS_CHECK(KernalStartThread(ThreadsCount, (void*)(uint32)i, THREADS_SMALL_STACK, &auiThreads[i]) == KERNAL_RESULT_SUCCESS);
+	}
+	for (i = 0; i < THREADS_LOCKERS; i++)
+	{
+		pvResult = NULL;
+		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+		THREADS_CHECK((uint32)pvResult == i);
+	}
+	THREADS_CHECK(*puiCount == THREADS_LOCKERS * THREADS_LOCK_ROUNDS);
+	THREADS_CHECK(pLock->load() == 0);
+	THREADS_CHECK(guiThreadsWaits != 0);
+	return 0;
 }
 
 
@@ -310,6 +524,119 @@ static int ThreadsBasics(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Waiting on a word and a lock on it (T4), in other memory and in low
+// banks; the heap and shared memory one thread maps seen by another; and
+// I set holding off the timer's turns for up to a whole turn more (T5).
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsShared(void)
+{
+	std::atomic<uint16>	cLock;
+	volatile uint16		uiCount;
+	volatile uint16		uiWord;
+	uint16				uiThread;
+	uint16				uiExitCode;
+	uint32				ui;
+	void*				pvResult;
+	uint8*				puiBlock;
+	int					iLine;
+	int					i;
+
+	//A word that doesn't hold the value; one that does, until the time runs out; no one to wake; not the program's.
+	uiWord = 5;
+	THREADS_CHECK(KernalWaitOnAddress(&uiWord, 6, KERNAL_WAIT_FOREVER) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitOnAddress(&uiWord, 5, 3) == KERNAL_RESULT_RUNNING);
+	THREADS_CHECK(KernalWakeAddress(&uiWord, 1) == 0);
+	THREADS_CHECK(KernalWaitOnAddress(NULL, 0, 1) == KERNAL_RESULT_BAD_ADDRESS);
+
+	//Woken by another thread: main's local, which the waiter has a pointer to.
+	THREADS_CHECK(KernalStartThread(ThreadsWaiter, (void*)&uiWord, THREADS_SMALL_STACK, &uiThread) == KERNAL_RESULT_SUCCESS);
+	for (i = 0; (i < 100) && (KernalWakeAddress(&uiWord, 1) == 0); i++)
+	{
+		KernalSleep(1);
+	}
+	THREADS_CHECK(i < 100);
+	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK((uint32)pvResult == KERNAL_RESULT_SUCCESS);
+
+	//The lock, on main's stack, and in low banks (a child).
+	iLine = ThreadsCountUnder(&cLock, &uiCount);
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	THREADS_CHECK(ThreadsRun(THREADS_LOW, &uiExitCode) == KERNAL_RESULT_EXITED);
+	THREADS_CHECK(uiExitCode == 0);
+
+	//The heap grown by a thread.
+	THREADS_CHECK(KernalStartThread(ThreadsAllocate, NULL, 0, &uiThread) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	puiBlock = (uint8*)pvResult;
+	THREADS_CHECK(puiBlock != NULL);
+	for (ui = 0; ui < THREADS_HEAP_SIZE; ui += 0x101)
+	{
+		THREADS_CHECK(puiBlock[ui] == (uint8)(ui * 7));
+	}
+	free(puiBlock);
+
+	//Shared memory a thread maps.
+	THREADS_CHECK(KernalStartThread(ThreadsShare, NULL, 0, &uiThread) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(pvResult != NULL);
+	THREADS_CHECK(((volatile uint16*)THREADS_SHARED_BANK)[5] == 0x1234);
+	THREADS_CHECK(KernalUnmapShared((void*)THREADS_SHARED_BANK) == KERNAL_RESULT_SUCCESS);
+
+	//I set: 3 and 7 ticks from a turn's start aren't switched away from, though a turn is 5; 20 are.
+	guiThreadsGo = 0;
+	gauiThreadsCounts[0] = 0;
+	THREADS_CHECK(KernalStartThread(ThreadsSpinUntilGo, NULL, THREADS_SMALL_STACK, &uiThread) == KERNAL_RESULT_SUCCESS);
+	KernalSleep(2);
+	THREADS_CHECK(gauiThreadsCounts[0] != 0);
+	THREADS_CHECK(ThreadsHeld(3) == 0);
+	THREADS_CHECK(ThreadsHeld(2 * KERNAL_PROGRAM_TURN_TICKS - 3) == 0);
+	THREADS_CHECK(ThreadsHeld(20) != 0);
+	guiThreadsGo = 1;
+	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The low bank run (THREADS_LOW): heap taken until the kernal gives low
+// banks, then the lock's word and the count in them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsLowLock(void)
+{
+	SKernalMemoryInfo	sInfo;
+	uint8*				puiLow;
+	uint16				uiFreeLow;
+	int					iSteps;
+
+	THREADS_CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+	uiFreeLow = sInfo.uiFreeLowBanks;
+	THREADS_CHECK(uiFreeLow != 0);
+	for (iSteps = 0; iSteps < THREADS_LOW_STEPS; iSteps++)
+	{
+		THREADS_CHECK(malloc32(THREADS_LOW_STEP) != NULL);
+		THREADS_CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+		if (sInfo.uiFreeLowBanks < uiFreeLow)
+		{
+			break;
+		}
+	}
+	THREADS_CHECK(iSteps < THREADS_LOW_STEPS);
+	puiLow = (uint8*)malloc32(THREADS_LOW_STEP);
+	THREADS_CHECK(puiLow != NULL);
+	THREADS_CHECK(KernalMemoryInfo(&sInfo) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(sInfo.uiFreeBanks <= 1);
+	return ThreadsCountUnder((std::atomic<uint16>*)puiLow, (volatile uint16*)(puiLow + sizeof(uint16)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Programs with threads ending: by a thread's overflow, main's return,
 // their parent and a thread's exit.  Each leaves every slot free.
 //
@@ -386,6 +713,9 @@ static int ThreadsChild(uint16 uiMode)
 		THREADS_CHECK(KernalStartThread(ThreadsExit, NULL, 0, &uiThread) == KERNAL_RESULT_SUCCESS);
 		KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult);
 		return __LINE__;
+
+	case THREADS_LOW:
+		return ThreadsLowLock();
 	}
 	return __LINE__;
 }
@@ -407,6 +737,11 @@ int main(int argc, char** argv)
 	}
 	THREADS_CHECK(ThreadsFreeSlots() == THREADS_SLOTS);
 	iLine = ThreadsBasics();
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	iLine = ThreadsShared();
 	if (iLine != 0)
 	{
 		return iLine;

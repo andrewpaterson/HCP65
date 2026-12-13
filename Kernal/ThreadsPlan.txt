@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); B1 and B2 built 2026-12-13
-Next: B3 (wait and wake on an address) and B4 (I set), with B5's tests of them, then B6 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); B1 to B5 built 2026-12-13
+Next: B6 (the pages), then C1 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -247,7 +247,14 @@ B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the sta
     ways with threads running (a stack overflow, main returning, its parent ending it, exit() from a thread), every
     slot free after each.
 B3  T4: wait and wake on an address, in a low bank too.
+    Done 2026-12-13: KernalWaitOnAddress and KernalWakeAddress (HCP65User.h; COP 21 and 22, resident as a lock's
+    calls are, not seldom).  The word is read with KernalCopyFromUser, so in a low bank too; a waiter keeps the
+    address in its slot (uiWaitAddress) and sleeps with KERNAL_WAKE_ADDRESS, and a wake clears it.  They cost the
+    kernal 1,532 resident bytes with B4 (__data_end $3B5AB to $3BBA7): the two calls went in the late bank and
+    pushed others out of it.
 B4  T5: the NMI's rule for I set, and its limit.
+    Done 2026-12-13: KernalPreemptCheck neither ends a turn nor boosts the foreground while the P the NMI pushed has
+    I set (KernalUserInterruptsOff), until two turns from the turn's start (10 ticks).
 B5  The kernal test group Threads (threads.exe): threads started and waited for; their results; each its own stack
     and canary (a thread's overflow ends its program); a pointer to main's local read and written by a thread; as
     many threads as there are free slots, and one more refused; the heap grown by one thread seen by another; shared
@@ -255,6 +262,14 @@ B5  The kernal test group Threads (threads.exe): threads started and waited for;
     a low bank too; wait with a timeout; a thread let go; main returning with threads running; the shell's kill of a
     threaded program; the I set rule (a thread spinning with I set for 3 ticks isn't switched away from, one spinning
     for 20 is, and the shell still runs).
+    Done 2026-12-13 (with B2's checks): a lock (Drepper's second mutex, std::atomic<uint16> and the address calls)
+    that eight threads count under 100 times each, giving way while they hold it, the total exact and the waits seen,
+    on main's stack and, in a child that takes heap until the kernal gives it low banks, in a low bank; a waiter woken
+    through a pointer to main's local; a wait whose word doesn't hold the value, one that times out, a wake with no one
+    to wake, a NULL word; a 192KB block of heap a thread took read by main; a block a thread shared read by main; and
+    I set (ThreadsTest.asm's sei and cli) at 3 and 7 ticks from a turn's start not switched away from, at 20 switched
+    (7 fails without B4: checked by breaking it).  The shell's kill is KernalEndProgram, which B2's checks end a
+    threaded program with; the machine's other programs running past a spinner is the 20 tick check's switch.
 B6  The pages: kernal.md (a Threads section; the slots, pages and programs; its decisions list loses "no threads"),
     kernel-calls.md (the calls), memory-map.md (a program's bank 0 with threads' stacks and the thread block's word).
 

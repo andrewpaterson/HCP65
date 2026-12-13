@@ -81,6 +81,8 @@ void	KernalInitScheduler(void);
 extern "C" KERNAL_NO_INLINE uint16	KernalCallThread(uint32 uiAddress);	//COP KERNAL_CALL_THREAD (a seldom entry, Kernal.h): a thread
 																		//call's block (HCP65User.h's SKernalThreadCall).
 void	KernalYield(void);						//COP KERNAL_CALL_YIELD.
+uint16	KernalWaitOnAddress(uint32 uiAddress, uint16 uiValue, uint32 uiTicks);	//COP KERNAL_CALL_WAIT_ADDRESS.
+uint16	KernalWakeAddress(uint32 uiAddress, uint16 uiCount);					//COP KERNAL_CALL_WAKE_ADDRESS.
 void	KernalStartForwarding(void);
 KERNAL_NO_INLINE uint16	KernalCallerID(void);
 uint8	KernalLoad(void);
