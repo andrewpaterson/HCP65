@@ -23119,4 +23119,99 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1: a reference is bound through a conversion function where its result fits it: a const T& or a T&& to a T returned, a T& or a const T& to a T& returned, a T&& to a T&& returned, as variables and as arguments
+	{
+		"Diff37ConversionBindsReference", 255,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct KV { operator K4() { K4 k; k.c = 11u; return k; } operator unsigned() { return 13u; } };\n"
+		"struct KR { K4 m; unsigned u; KR() : u(17u) { } operator K4&() { m.c = 9u; return m; } operator unsigned&() { return u; } };\n"
+		"struct KM { K4 m; operator K4&&() { m.c = 19u; return static_cast<K4&&>(m); } };\n"
+		"unsigned A(const K4& k) { return k.c; }\n"
+		"unsigned B(K4&& k) { return k.c; }\n"
+		"unsigned C(K4& k) { return k.c; }\n"
+		"unsigned D(unsigned&& k) { return k; }\n"
+		"unsigned E(unsigned& k) { return k; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	KV v;\n"
+		"	KR r;\n"
+		"	KM m;\n"
+		"	const K4& a = v;\n"
+		"	K4&& b = v;\n"
+		"	K4& c = r;\n"
+		"	const K4& d = r;\n"
+		"	K4&& e = m;\n"
+		"	if ((a.c == 11u) && (b.c == 11u)) i += 1;\n"
+		"	if ((c.c == 9u) && (d.c == 9u) && (e.c == 19u)) i += 2;\n"
+		"	const unsigned& f = v;\n"
+		"	unsigned&& g = v;\n"
+		"	unsigned& h = r;\n"
+		"	if ((f == 13u) && (g == 13u) && (h == 17u)) i += 4;\n"
+		"	h = 18u;\n"
+		"	if (r.u == 18u) i += 8;\n"
+		"	if ((A(v) == 11u) && (A(r) == 9u)) i += 16;\n"
+		"	if ((B(v) == 11u) && (B(m) == 19u)) i += 32;\n"
+		"	if (C(r) == 9u) i += 64;\n"
+		"	if ((D(v) == 13u) && (E(r) == 18u)) i += 128;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1.1: K4& k = v by an operator K4() returning a value, refused: a K4& that isn't const binds to an lvalue
+	{
+		"Diff37LvalueReferenceToValueRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct KV { operator K4() { return K4(); } };\n"
+		"int main()\n"
+		"{\n"
+		"	KV v;\n"
+		"	K4& k = v;\n"
+		"	return (int)k.c;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1.1: unsigned& k = v by an operator unsigned() returning a value, refused
+	{
+		"Diff37ScalarLvalueReferenceToValueRefused", CONFORMANCE_REFUSED,
+		"struct KV { operator unsigned() { return 13u; } };\n"
+		"int main()\n"
+		"{\n"
+		"	KV v;\n"
+		"	unsigned& k = v;\n"
+		"	return (int)k;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): K4&& k = r by an operator K4&() returning an lvalue, refused: the reference is bound to its result, not to a copy
+	{
+		"Diff37RvalueReferenceToLvalueRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"struct KR { K4 m; operator K4&() { return m; } };\n"
+		"int main()\n"
+		"{\n"
+		"	KR r;\n"
+		"	K4&& k = r;\n"
+		"	return (int)k.c;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): unsigned&& k = r by an operator unsigned&() returning an lvalue, refused
+	{
+		"Diff37ScalarRvalueReferenceToLvalueRefused", CONFORMANCE_REFUSED,
+		"struct KR { unsigned u; KR() : u(17u) { } operator unsigned&() { return u; } };\n"
+		"int main()\n"
+		"{\n"
+		"	KR r;\n"
+		"	unsigned&& k = r;\n"
+		"	return (int)k;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): G(r) to an unsigned&& by an operator unsigned&() returning an lvalue, refused
+	{
+		"Diff37RvalueReferenceArgumentToLvalueRefused", CONFORMANCE_REFUSED,
+		"struct KR { unsigned u; KR() : u(17u) { } operator unsigned&() { return u; } };\n"
+		"int G(unsigned&& k) { return (int)k; }\n"
+		"int main()\n"
+		"{\n"
+		"	KR r;\n"
+		"	return G(r);\n"
+		"}\n"
+	},
 };

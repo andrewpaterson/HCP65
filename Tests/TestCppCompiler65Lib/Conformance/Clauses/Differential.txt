@@ -1211,3 +1211,86 @@ int main()
 	if ((t ? p : 5) == 2) i += 256;
 	return i;
 }
+
+### Diff37ConversionBindsReference | 255 | DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1: a reference is bound through a conversion function where its result fits it: a const T& or a T&& to a T returned, a T& or a const T& to a T& returned, a T&& to a T&& returned, as variables and as arguments
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct KV { operator K4() { K4 k; k.c = 11u; return k; } operator unsigned() { return 13u; } };
+struct KR { K4 m; unsigned u; KR() : u(17u) { } operator K4&() { m.c = 9u; return m; } operator unsigned&() { return u; } };
+struct KM { K4 m; operator K4&&() { m.c = 19u; return static_cast<K4&&>(m); } };
+unsigned A(const K4& k) { return k.c; }
+unsigned B(K4&& k) { return k.c; }
+unsigned C(K4& k) { return k.c; }
+unsigned D(unsigned&& k) { return k; }
+unsigned E(unsigned& k) { return k; }
+int main()
+{
+	int i = 0;
+	KV v;
+	KR r;
+	KM m;
+	const K4& a = v;
+	K4&& b = v;
+	K4& c = r;
+	const K4& d = r;
+	K4&& e = m;
+	if ((a.c == 11u) && (b.c == 11u)) i += 1;
+	if ((c.c == 9u) && (d.c == 9u) && (e.c == 19u)) i += 2;
+	const unsigned& f = v;
+	unsigned&& g = v;
+	unsigned& h = r;
+	if ((f == 13u) && (g == 13u) && (h == 17u)) i += 4;
+	h = 18u;
+	if (r.u == 18u) i += 8;
+	if ((A(v) == 11u) && (A(r) == 9u)) i += 16;
+	if ((B(v) == 11u) && (B(m) == 19u)) i += 32;
+	if (C(r) == 9u) i += 64;
+	if ((D(v) == 13u) && (E(r) == 18u)) i += 128;
+	return i;
+}
+
+### Diff37LvalueReferenceToValueRefused | REFUSED | DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1.1: K4& k = v by an operator K4() returning a value, refused: a K4& that isn't const binds to an lvalue
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct KV { operator K4() { return K4(); } };
+int main()
+{
+	KV v;
+	K4& k = v;
+	return (int)k.c;
+}
+
+### Diff37ScalarLvalueReferenceToValueRefused | REFUSED | DifferentialFindings.txt 37, [dcl.init.ref] 5, [over.match.ref] 1.1: unsigned& k = v by an operator unsigned() returning a value, refused
+struct KV { operator unsigned() { return 13u; } };
+int main()
+{
+	KV v;
+	unsigned& k = v;
+	return (int)k;
+}
+
+### Diff37RvalueReferenceToLvalueRefused | REFUSED | DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): K4&& k = r by an operator K4&() returning an lvalue, refused: the reference is bound to its result, not to a copy
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct KR { K4 m; operator K4&() { return m; } };
+int main()
+{
+	KR r;
+	K4&& k = r;
+	return (int)k.c;
+}
+
+### Diff37ScalarRvalueReferenceToLvalueRefused | REFUSED | DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): unsigned&& k = r by an operator unsigned&() returning an lvalue, refused
+struct KR { unsigned u; KR() : u(17u) { } operator unsigned&() { return u; } };
+int main()
+{
+	KR r;
+	unsigned&& k = r;
+	return (int)k;
+}
+
+### Diff37RvalueReferenceArgumentToLvalueRefused | REFUSED | DifferentialFindings.txt 37, [dcl.init.ref] 5.2.2 (CWG 1604): G(r) to an unsigned&& by an operator unsigned&() returning an lvalue, refused
+struct KR { unsigned u; KR() : u(17u) { } operator unsigned&() { return u; } };
+int G(unsigned&& k) { return (int)k; }
+int main()
+{
+	KR r;
+	return G(r);
+}
