@@ -1111,3 +1111,30 @@ int main()
 	delete h;
 	return i;
 }
+
+### Diff34ConstructionConversionMayThrow | 127 | DifferentialFindings.txt 34, [expr.unary.noexcept] 3, [expr.static.cast] 4, [expr.cast] 4, [expr.type.conv] 1: noexcept of a direct initialisation or a cast asks the conversion function that makes its argument or its value, an explicit one too, and not only the constructor
+struct K4 { unsigned c; K4() noexcept : c(7u) { } K4(const K4& o) : c(o.c) { } K4(K4&& o) noexcept : c(o.c) { } };
+struct K7 { operator K4() { return K4(); } operator int() { return 1; } };
+struct K9 { operator K4() noexcept { return K4(); } operator int() noexcept { return 2; } };
+struct KE { explicit operator int() { return 3; } };
+struct KF { explicit operator int() noexcept { return 4; } };
+struct KN { KN() noexcept { } KN(int) { } explicit KN(double) noexcept { } };
+int main()
+{
+	int i = 0;
+	K7 o;
+	K9 p;
+	KE e;
+	KF f;
+	K4 k;
+	double x = 1.5;
+	if (!noexcept(K4(o)) && !noexcept(K4{o}) && noexcept(K4(p)) && noexcept(K4{p})) i += 1;
+	if (!noexcept(static_cast<K4>(o)) && !noexcept((K4)o) && noexcept(static_cast<K4>(p)) && noexcept((K4)p)) i += 2;
+	if (!noexcept(static_cast<int>(o)) && !noexcept((int)o) && !noexcept(int(o)) && noexcept(int(p))) i += 4;
+	if (!noexcept(static_cast<int>(e)) && noexcept(static_cast<int>(f))) i += 8;
+	if (!noexcept(static_cast<K4>(k)) && noexcept(static_cast<K4>(static_cast<K4&&>(k)))) i += 16;
+	if (!noexcept(static_cast<KN>(1)) && noexcept(static_cast<KN>(x)) && noexcept(static_cast<void>(o))) i += 32;
+	K4 m = static_cast<K4>(p);
+	if ((m.c == 7u) && (static_cast<int>(f) == 4) && ((int)o == 1)) i += 64;
+	return i;
+}

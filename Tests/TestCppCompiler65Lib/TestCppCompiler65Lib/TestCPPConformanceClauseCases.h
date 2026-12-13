@@ -23011,4 +23011,33 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 34, [expr.unary.noexcept] 3, [expr.static.cast] 4, [expr.cast] 4, [expr.type.conv] 1: noexcept of a direct initialisation or a cast asks the conversion function that makes its argument or its value, an explicit one too, and not only the constructor
+	{
+		"Diff34ConstructionConversionMayThrow", 127,
+		"struct K4 { unsigned c; K4() noexcept : c(7u) { } K4(const K4& o) : c(o.c) { } K4(K4&& o) noexcept : c(o.c) { } };\n"
+		"struct K7 { operator K4() { return K4(); } operator int() { return 1; } };\n"
+		"struct K9 { operator K4() noexcept { return K4(); } operator int() noexcept { return 2; } };\n"
+		"struct KE { explicit operator int() { return 3; } };\n"
+		"struct KF { explicit operator int() noexcept { return 4; } };\n"
+		"struct KN { KN() noexcept { } KN(int) { } explicit KN(double) noexcept { } };\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	K7 o;\n"
+		"	K9 p;\n"
+		"	KE e;\n"
+		"	KF f;\n"
+		"	K4 k;\n"
+		"	double x = 1.5;\n"
+		"	if (!noexcept(K4(o)) && !noexcept(K4{o}) && noexcept(K4(p)) && noexcept(K4{p})) i += 1;\n"
+		"	if (!noexcept(static_cast<K4>(o)) && !noexcept((K4)o) && noexcept(static_cast<K4>(p)) && noexcept((K4)p)) i += 2;\n"
+		"	if (!noexcept(static_cast<int>(o)) && !noexcept((int)o) && !noexcept(int(o)) && noexcept(int(p))) i += 4;\n"
+		"	if (!noexcept(static_cast<int>(e)) && noexcept(static_cast<int>(f))) i += 8;\n"
+		"	if (!noexcept(static_cast<K4>(k)) && noexcept(static_cast<K4>(static_cast<K4&&>(k)))) i += 16;\n"
+		"	if (!noexcept(static_cast<KN>(1)) && noexcept(static_cast<KN>(x)) && noexcept(static_cast<void>(o))) i += 32;\n"
+		"	K4 m = static_cast<K4>(p);\n"
+		"	if ((m.c == 7u) && (static_cast<int>(f) == 4) && ((int)o == 1)) i += 64;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };
