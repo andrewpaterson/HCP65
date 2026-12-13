@@ -1,6 +1,6 @@
-Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles wait on question 1); Part S built; Part
+Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles to build: question 1 answered 2026-12-13); Part S built; Part
 T built; Parts L and O built; ThreadsPlan.txt's Part A done
-Next: ThreadsPlan.txt's Parts B to G,
+Next: W20's rectangles (question 1), ThreadsPlan.txt's Parts B to G,
 SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 Waiting on the user: question 1 (the font's and the theme's rectangles), question 2 (ThreadsPlan Q9)
 
@@ -524,6 +524,7 @@ step is asked at once.
      theme files on the cards are made again (TestHCP65KernalWindow makes them, so the tests follow).  Recommended:
      leave them; each matches what it is read into (the font's CFontGlyph rectangles, the theme's CImageCel), and a
      format change costs every card's files for no behaviour.  Or: both left, top, width, height.
+     Answered 2026-12-13: "let's be consistent": both left, top, width and height.
   2. (ThreadsPlan.txt Q9) How a threaded program's StandardLib gets the threads define: (a) hcp65build passes the
      program's define to the libraries it links (recommended), or (b) a "Release Threads" configuration in every
      library.  Needed by ThreadsPlan E2 only.
