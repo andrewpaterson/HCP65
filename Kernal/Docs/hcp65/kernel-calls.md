@@ -1,6 +1,6 @@
 # Kernel Calls
 
-A program asks the kernel for everything it can't do itself: running another program, reading and
+A program asks the kernel for everything it can't do itself: running another program or a thread, reading and
 writing files, more memory, the boards in the device sockets and the screen.  Each of these is a
 kernel call, made with the W65C816's `COP` instruction.  The calls are declared in
 `HCP65/Libraries/UserLib/HCP65User.h`, and a program links UserLib's files for the ones it uses.
@@ -24,14 +24,20 @@ instruction's signature byte, says which call it is.
 | 14 | Screen call | A block ([`SKernalScreenCall`]) |
 | 15 | Break | What to do: 0 ends the program, 1 goes on unless a debugger watches.  A failed check (Libc65's `__Break`, BaseLib's `BREAK()`) tells a debugger where, then ends the program with exit code -1; with 1 and no debugger watching it returns 0 and the program goes on (TestLib's, so a run counts its failures) |
 | 16 | File call | A block ([`SKernalFileCall`]) |
+| 17 | Not a program's: the kernel's copier says it has copied | |
+| 18 | Program call | A block ([`SKernalProgramCall`]) |
+| 19 | Thread call | A block ([`SKernalThreadCall`]) |
+| 20 | Yield | None |
+| 21 | Wait on an address | The word's address, the value it must hold and the ticks |
+| 22 | Wake an address | The word's address and how many to wake |
 
 Calls 6 to 10 were the sound board's, before it had a driver; they are no longer used.
 
 UserLib does this for a program: each call is a C function (`UserCalls.asm` for the simple ones,
-`UserFiles.cpp`, `UserDevices.cpp` and `UserScreen.cpp` for the ones made of a block).  The
-function's arguments are pushed in order on the program's stack, A is set to where the first of them
+`UserFiles.cpp`, `UserDevices.cpp`, `UserScreen.cpp`, `UserPrograms.cpp` and `UserThreads.cpp` for the ones made of
+a block).  The function's arguments are pushed in order on the program's stack, A is set to where the first of them
 is, and the `COP` is made; the result comes back in A, or A (low word) and X (high word) for a long.
-The four block calls take one block in the program's memory, which the kernel reads and writes the
+The block calls take one block in the program's memory, which the kernel reads and writes the
 answers into: one `COP` number covers many calls of a kind.
 
 ### What the kernel does with a call
@@ -64,12 +70,12 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | Result | Value | What |
 |---|---|---|
 | [`KERNAL_RESULT_SUCCESS`] | 0 | |
-| [`KERNAL_RESULT_NOT_FOUND`] | 1 | No such file (or directory), or no such shared block |
+| [`KERNAL_RESULT_NOT_FOUND`] | 1 | No such file (or directory), or no such shared block; [`KernalEndThread`] from main |
 | [`KERNAL_RESULT_BAD_FILE`] | 2 | Not an executable, or a file that couldn't be read or written |
-| [`KERNAL_RESULT_NO_MEMORY`] | 3 | Not the memory: for a program to run, a bank to map, or a shared block |
+| [`KERNAL_RESULT_NO_MEMORY`] | 3 | Not the memory: for a program to run, a bank to map, a shared block, or a thread's stack |
 | [`KERNAL_RESULT_NO_ENTRY`] | 4 | An executable without `UserStart` |
 | [`KERNAL_RESULT_EXITED`] | 5 | [`KernalExecute`]: the program ran and exited |
-| [`KERNAL_RESULT_NO_PROCESS`] | 6 | [`KernalExecute`], [`KernalStartProgram`]: 13 programs are running |
+| [`KERNAL_RESULT_NO_PROCESS`] | 6 | [`KernalExecute`], [`KernalStartProgram`], [`KernalStartThread`]: 13 programs and threads are running |
 | [`KERNAL_RESULT_BAD_ADDRESS`] | 7 | Memory the program hasn't, or an executable with code in bank 0 or the maths tables' banks |
 | [`KERNAL_RESULT_END`] | 8 | [`KernalDirectoryEntry`]: there are no more entries |
 | [`KERNAL_RESULT_STACK_OVERFLOW`] | 9 | [`KernalExecute`]: the program's stack grew past its room |
@@ -77,9 +83,9 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_HANDLE`] | 11 | [`KernalFileOpen`]: the kernel has no file handles left |
 | [`KERNAL_RESULT_BAD_HANDLE`] | 12 | Not a file handle of this program's |
 | [`KERNAL_RESULT_NOT_EMPTY`] | 13 | [`KernalRemoveDirectory`]: the directory has files or directories in it |
-| [`KERNAL_RESULT_ENDED`] | 14 | [`KernalWaitForProgram`], [`KernalSleep`]: the caller was asked to end while it waited |
-| [`KERNAL_RESULT_RUNNING`] | 15 | [`KernalWaitForProgram`]: the program hasn't ended yet |
-| [`KERNAL_RESULT_NOT_CHILD`] | 16 | [`KernalWaitForProgram`]: not a program the caller started (or it was already waited for) |
+| [`KERNAL_RESULT_ENDED`] | 14 | [`KernalWaitForProgram`], [`KernalSleep`], [`KernalWaitForThread`], [`KernalWaitOnAddress`]: the caller was asked to end while it waited; [`KernalStartThread`]: the program is being ended |
+| [`KERNAL_RESULT_RUNNING`] | 15 | [`KernalWaitForProgram`], [`KernalWaitForThread`]: it hasn't ended yet; [`KernalWaitOnAddress`]: no wake came in time |
+| [`KERNAL_RESULT_NOT_CHILD`] | 16 | [`KernalWaitForProgram`]: not a program the caller started (or it was already waited for); [`KernalWaitForThread`], [`KernalLetGoThread`]: not another of the program's threads (or it was let go, or waited for already) |
 | [`KERNAL_RESULT_NOT_FOREGROUND`] | 17 | [`KernalGiveConsole`]: the caller hasn't the console to give |
 | [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
 | [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
@@ -134,7 +140,8 @@ Arguments are shorter than [`KERNAL_COMMAND_LINE_SIZE`] (128 bytes, with their e
 cut.  A program that took a number before the command line reads it with [`KernalArgumentNumber`], and gives one
 with [`KernalNumberArguments`].
 
-Up to 13 programs run side by side, each a process with its own memory ([Memory Management](memory.md)) and ID:
+Up to 13 programs and [threads](#threads) run side by side, each program a process with its own memory
+([Memory Management](memory.md)) and ID:
 the start up program is `$FF`, and the next takes the highest ID free, from `$FE` down to `$F2` (`$FB` is the
 kernel's copier's).  They take turns of five timer ticks (20ms), and one waiting in a kernel call (a key, a
 device, [`KernalSleep`], another program) lets the others run until what it waits for happens; the program with the
@@ -158,6 +165,41 @@ command line in its bank `$FF`, and starts it at `UserStart` in user mode.  When
 ends, everything it had goes back: its memory, its device handles (and the boards it had open), the
 screen if it had the picture, and its images.  The emulator's debugger is told of each process
 starting and ending.
+
+## Threads
+
+A program can run more than one thread: each runs a function of the program's beside the others, as programs run
+beside each other, taking turns.  A program's threads share all of its memory, bank 0 too, so a pointer to one
+thread's local works in another, and its handles, files and boards.
+
+| Call | What it does |
+|---|---|
+| [`KernalStartThread`]`(entry, argument, stackSize, &thread)` | Starts a thread running `entry(argument)` (a `void* (*)(void*)`) on a stack of `stackSize` bytes, rounded up to 256 (0 gives [`KERNAL_THREAD_STACK_SIZE`], 16KB); its ID goes in `thread`.  [`KERNAL_RESULT_NO_PROCESS`] when 13 programs and threads are running, [`KERNAL_RESULT_NO_MEMORY`] when bank 0 has no room for the stack. |
+| [`KernalWaitForThread`]`(thread, ticks, &result)` | Waits up to `ticks` ([`KERNAL_WAIT_FOREVER`]) for another of the program's threads to end, and forgets it: what its entry returned, or gave [`KernalEndThread`], in `result`; or [`KERNAL_RESULT_RUNNING`]. |
+| [`KernalLetGoThread`]`(thread)` | Nothing will wait for the thread: it is forgotten as it ends. |
+| [`KernalEndThread`]`(result)` | Ends the calling thread, as returning from its entry does.  Main isn't a thread: there it returns [`KERNAL_RESULT_NOT_FOUND`]. |
+| [`KernalYield()`] | Gives the rest of the turn to the next program or thread. |
+| [`KernalThreadID()`] | The calling thread's ID; main's is the program's ([`KernalProgramID()`]). |
+| [`KernalWaitOnAddress`]`(&word, value, ticks)` | Sleeps until another of the program's threads wakes `word`, for up to `ticks`, but only if `word` still holds `value`. |
+| [`KernalWakeAddress`]`(&word, count)` | Wakes up to `count` of the program's threads waiting on `word`, and says how many it woke. |
+
+A thread takes one of the 13 places programs have, and its stack is a part of the program's bank 0: main's stack
+from `$EFFF` down, the threads' from `$0200` up, each with a canary at its bottom
+([A process's bank 0](memory-map.md#a-processs-bank-0)).  A stack grown past its canary ends the program, as main's
+does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.
+
+Returning from `main`, [`exit`] from any thread, and [`KernalEndProgram`] (the shell's `kill`) end every thread of
+the program; a thread returning from its entry ends only itself.  The program's memory, handles and files are freed
+when its last thread has gone, and its parent then sees it end with main's exit code.
+
+Two threads changing the same data need a lock.  A lock is a word taken with an atomic exchange (Libc65's
+`<atomic>`), and only a thread that finds it taken calls the kernel: it waits on the word with
+[`KernalWaitOnAddress`], and the thread letting the lock go wakes it with [`KernalWakeAddress`].  The kernel reads the
+word itself before it sleeps, with nothing running between its look and the sleep, so no wake is lost; the word may
+be in any of the program's memory, a low bank of the heap too.  Code that sets I (`SEI`) isn't switched away from by
+the timer for up to a whole turn more ([`KERNAL_PROGRAM_TURN_TICKS`], 5 ticks), so a few instructions with I set are
+atomic against the program's other threads, as they are against interrupts; a thread that leaves I set longer is
+switched away from anyway, so the machine's other programs still run.
 
 ## The time
 

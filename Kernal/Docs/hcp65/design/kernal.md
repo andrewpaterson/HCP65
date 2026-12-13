@@ -333,7 +333,8 @@ call sleeps:
   Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
   sleeps, and is ready once what it waits for has changed.
 - The timer's NMI (`KernalNmiTick` in [`Kernal/Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
-  is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin.
+  is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin
+  (not, for up to a turn more, from code with I set: [Threads](#threads)).
 - An IRQ from user mode calls it too after its dispatch: if the interrupt woke the program with the console, that one
   runs next.
 
@@ -360,6 +361,34 @@ process's ID that an end still to be handled would take from it.  A background p
 writes are dropped unless it was started with [`KERNAL_PROCESS_SHARE`], and its input wait sleeps until it has the
 foreground.  A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the
 start up program ends, [`KernalEndAllProcesses`] ends the rest.
+
+### Threads
+
+A program's threads ([Kernel Calls](../kernel-calls.md#threads), `Kernal/ThreadsPlan.txt`) are slots of the
+scheduler, as its main is: each slot has a kernal stack and a scheduler entry, and its program
+([`SKernalProcessEntry`]'s `uiProgram`, [`KernalSlotProgram`]) is the main slot's ID.  Everything a program owns
+(its remap page, handles, files, boards, banks, the console) is keyed by that ID, so the switch writes the program's
+page to the process ID register ([`KernalSwitchTo`]) and a thread's own page goes unused.  A thread's stack is a room
+in the program's bank 0, first fit from `$0200` up ([`KernalFindRoom`]), never within 1KB of main's stack pointer;
+its canary is at the room's bottom, and main's moves to just above the highest room while threads run
+([`KernalMoveStackCanary`]).  A new thread's kernal stack is given a frame that `RTI`s into UserLib's
+[`UserThreadStart`], which calls the entry and ends the thread with what it returns.
+
+A program ends when its main returns, a thread calls exit, or it is ended: [`KernalProcessEnded`] records the
+program's result on its main slot once, asks every other slot of the program to end, and frees the program's
+resources at the end of its last slot.  The rest end as a killed program does, at their next way back to user mode,
+their waits giving up.  The slot doing the freeing isn't asked: its own waits, the console's among them, must work.
+
+The thread calls are one `COP` of their own, with a block ([`KernalCallThread`]), and seldom code: they run when a
+thread starts or ends.  Yield and the address waits are `COP`s of their own and resident, since a contended lock
+makes them.  They aren't system calls, which run on the file stack where nothing may sleep.  A wait on an address
+reads the word with [`KernalCopyFromUser`], so a lock in a low bank works, and keeps the address in its slot; a wake
+clears it, and the sleeper is ready once it is clear.
+
+The timer's NMI doesn't end a turn, or boost the foreground, while the P it pushed has I set
+([`KernalUserInterruptsOff`]), until two turns from the turn's start: a few instructions with I set are atomic
+against the program's other threads, as Libc65's `<atomic>` expects, and a program spinning with I set loses only
+its own atomicity, not the machine's other programs' turns.
 
 ### Shared memory
 
@@ -658,8 +687,14 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   2026-12-09 up to 13 with a scheduler (`MultiprocessingPlan.txt` Q2 to Q8: round robin with the foreground woken
   first, short turns, a background console that drops writes, started programs that outlive their parent).
 - Processes share memory in whole banks at a bank each chooses, holding offsets rather than pointers, freed by the
-  last unmap; no threads (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
+  last unmap; no threads then (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
   ID may map it, up to 8 blocks, cleared when made (Claude's choices, `MultiprocessingPlan.txt` Q19; not ruled on).
+- Threads (`ThreadsPlan.txt` Q1 to Q9, 2026-12-12 and 2026-12-13; built from 2026-12-13): one address space, bank 0
+  too, the stacks rooms in it; thread_local in the compiler; the timer doesn't switch from code with I set, for up
+  to a turn more; StandardLib's locks only in programs that ask for threads, by a define hcp65build passes to the
+  libraries a program links; a break stops every thread (all-stop); `<thread>`, `<mutex>` and
+  `<condition_variable>` later, with the rest of the library; threads on their program's processor, any processor of
+  the Full Mainboard; the thread calls seldom or resident by how often they run.
 - Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
 - Seldom code in main memory, chosen by hand, with every FAT feature the kernel leaves out; main memory runs as fast
   as MPU RAM and must be fitted; late code stays in bank 7 (`SeldomCodePlan.txt` Q1, Q2, 2026-12-11).  The

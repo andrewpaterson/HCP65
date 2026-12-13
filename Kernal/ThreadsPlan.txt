@@ -1,6 +1,6 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q9 answered (a); the user's go given ("Build all of the
-outstanding items"); Part A done (A1 measured 2026-12-13); B1 to B5 built 2026-12-13
-Next: B6 (the pages), then C1 to G
+outstanding items"); Part A done (A1 measured 2026-12-13); Part B built 2026-12-13
+Next: C1 (thread_local) and C2 (static locals' guards), then D1 to G
 
 Threads on the HCP65 - plan
 ===========================
@@ -272,6 +272,10 @@ B5  The kernal test group Threads (threads.exe): threads started and waited for;
     threaded program with; the machine's other programs running past a spinner is the 20 tick check's switch.
 B6  The pages: kernal.md (a Threads section; the slots, pages and programs; its decisions list loses "no threads"),
     kernel-calls.md (the calls), memory-map.md (a program's bank 0 with threads' stacks and the thread block's word).
+    Done 2026-12-13: kernel-calls.md's Threads section (the calls, the stacks, a program's end, locks and I set), the
+    COP table's 17 to 22 and the results' thread cases; kernal.md's Threads section (slots and programs, stack rooms,
+    the end, the calls' split, the I set rule), its scheduler's note and its decisions; memory-map.md's threads'
+    stacks.  The thread block's word goes in with C1, which makes it.
 
 Part C: the toolchain (CommonLibraries' CppCompilerLib and HCP65's CppCompiler65Lib and Assembler65Lib)
 C1  T6: thread_local's sections, the image's record of them for UserLib, the back end's access through the word,

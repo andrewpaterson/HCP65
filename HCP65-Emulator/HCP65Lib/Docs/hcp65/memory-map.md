@@ -103,7 +103,7 @@ affected.
 | `$0000`–`$0007` | The NULL canary |
 | `$0100`–`$01FF` | The direct page the program starts with |
 | `$0200`–`$0207` | The stack canary |
-| `$0208`–`$EFFF` | The stack, from `$EFFF` down |
+| `$0208`–`$EFFF` | The stack, from `$EFFF` down; a program's threads' stacks from `$0200` up |
 | `$FFE0`–`$FFFF` | The copy of the kernel's vectors |
 
 The kernel writes the two canaries, eight bytes of a pattern, when it loads the program, and looks
@@ -116,6 +116,11 @@ happened since the program's last call; and a write past a canary that misses it
 NULL pointer's read, isn't noticed.  The direct page starts above the NULL canary so that nothing a
 program does on purpose touches it.  The check costs about 200 cycles of each call, which takes
 about 2,900 without it.
+
+A program with [threads](kernel-calls.md#threads) has their stacks in the same bank 0, each of the size it was
+started with, placed from `$0200` up in the first room free, never within 1KB of main's stack pointer.  Each has a
+stack canary at its bottom, and main's moves to just above the highest thread's stack while threads run, so a stack
+grown into the one below it ends the program as main's grown past `$0200` does.
 
 ### A program's memory
 
