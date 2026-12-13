@@ -22819,4 +22819,98 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 28, [class.access] 4, [class.access.base] 5: a conversion function that isn't public is used where it may be named: in a member and a friend of its class, a protected one in a member of a derived class, and a public one of a public base
+	{
+		"Diff28ConversionFunctionAccessible", 63,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"class A { operator K4() { K4 k; k.c = 8u; return k; } operator int() { return 3; } friend unsigned Fr(A& o); public: unsigned G() { K4 k = *this; int i = *this; switch (*this) { default: break; } return k.c + (unsigned)i; } };\n"
+		"unsigned Fr(A& o) { K4 k = o; return k.c; }\n"
+		"class Bs { protected: operator int() { return 4; } };\n"
+		"struct Dp : Bs { unsigned F(Dp& o) { int i = o; return (unsigned)i; } };\n"
+		"struct Pb { operator int() { return 5; } };\n"
+		"struct Dq : Pb { };\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	A a;\n"
+		"	Dp d;\n"
+		"	Dq q;\n"
+		"	if (a.G() == 11u) i += 1;\n"
+		"	if (Fr(a) == 8u) i += 2;\n"
+		"	if (d.F(d) == 4u) i += 4;\n"
+		"	int n = q;\n"
+		"	if (n == 5) i += 8;\n"
+		"	if (q) i += 16;\n"
+		"	switch (q) { case 5: i += 32; break; default: break; }\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4: K4 k = a by a private operator K4(), refused
+	{
+		"Diff28PrivateConversionInitialiserRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"class A { operator K4() { return K4(); } };\n"
+		"int main()\n"
+		"{\n"
+		"	A a;\n"
+		"	K4 k = a;\n"
+		"	return (int)k.c;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4: g(b), b converted to g's int by a private operator int(), refused
+	{
+		"Diff28PrivateConversionArgumentRefused", CONFORMANCE_REFUSED,
+		"class B { operator int() { return 3; } };\n"
+		"int g(int i) { return i; }\n"
+		"int main()\n"
+		"{\n"
+		"	B b;\n"
+		"	return g(b);\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4: if (c) by a private operator bool(), refused (a build works a statement's condition out in the IR front end)
+	{
+		"Diff28PrivateConversionConditionRefused", CONFORMANCE_REFUSED,
+		"class C { operator bool() { return true; } };\n"
+		"int main()\n"
+		"{\n"
+		"	C c;\n"
+		"	if (c) return 1;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4, [stmt.switch] 2: switch (b) by a private operator int(), refused
+	{
+		"Diff28PrivateConversionSwitchRefused", CONFORMANCE_REFUSED,
+		"class B { operator int() { return 3; } };\n"
+		"int main()\n"
+		"{\n"
+		"	B b;\n"
+		"	switch (b) { default: return 1; }\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4, [dcl.init.ref] 5: const K4& k = d by a private operator K4&(), refused
+	{
+		"Diff28PrivateReferenceConversionRefused", CONFORMANCE_REFUSED,
+		"struct K4 { unsigned c; K4() : c(7u) { } };\n"
+		"class D { K4 s; operator K4&() { return s; } };\n"
+		"int main()\n"
+		"{\n"
+		"	D d;\n"
+		"	const K4& k = d;\n"
+		"	return (int)k.c;\n"
+		"}\n"
+	},
+	//DifferentialFindings.txt 28, [class.access] 4: int i = e by a protected operator int() of its base, outside the classes, refused
+	{
+		"Diff28ProtectedConversionRefused", CONFORMANCE_REFUSED,
+		"class E { protected: operator int() { return 3; } };\n"
+		"struct F : E { };\n"
+		"int main()\n"
+		"{\n"
+		"	F e;\n"
+		"	int i = e;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

@@ -937,3 +937,83 @@ int main()
 	if (!noexcept(a6 = static_cast<P6&&>(b6)) && noexcept(a4 = static_cast<P4&&>(b4))) i += 256;
 	return i;
 }
+
+### Diff28ConversionFunctionAccessible | 63 | DifferentialFindings.txt 28, [class.access] 4, [class.access.base] 5: a conversion function that isn't public is used where it may be named: in a member and a friend of its class, a protected one in a member of a derived class, and a public one of a public base
+struct K4 { unsigned c; K4() : c(7u) { } };
+class A { operator K4() { K4 k; k.c = 8u; return k; } operator int() { return 3; } friend unsigned Fr(A& o); public: unsigned G() { K4 k = *this; int i = *this; switch (*this) { default: break; } return k.c + (unsigned)i; } };
+unsigned Fr(A& o) { K4 k = o; return k.c; }
+class Bs { protected: operator int() { return 4; } };
+struct Dp : Bs { unsigned F(Dp& o) { int i = o; return (unsigned)i; } };
+struct Pb { operator int() { return 5; } };
+struct Dq : Pb { };
+int main()
+{
+	int i = 0;
+	A a;
+	Dp d;
+	Dq q;
+	if (a.G() == 11u) i += 1;
+	if (Fr(a) == 8u) i += 2;
+	if (d.F(d) == 4u) i += 4;
+	int n = q;
+	if (n == 5) i += 8;
+	if (q) i += 16;
+	switch (q) { case 5: i += 32; break; default: break; }
+	return i;
+}
+
+### Diff28PrivateConversionInitialiserRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4: K4 k = a by a private operator K4(), refused
+struct K4 { unsigned c; K4() : c(7u) { } };
+class A { operator K4() { return K4(); } };
+int main()
+{
+	A a;
+	K4 k = a;
+	return (int)k.c;
+}
+
+### Diff28PrivateConversionArgumentRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4: g(b), b converted to g's int by a private operator int(), refused
+class B { operator int() { return 3; } };
+int g(int i) { return i; }
+int main()
+{
+	B b;
+	return g(b);
+}
+
+### Diff28PrivateConversionConditionRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4: if (c) by a private operator bool(), refused (a build works a statement's condition out in the IR front end)
+class C { operator bool() { return true; } };
+int main()
+{
+	C c;
+	if (c) return 1;
+	return 0;
+}
+
+### Diff28PrivateConversionSwitchRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4, [stmt.switch] 2: switch (b) by a private operator int(), refused
+class B { operator int() { return 3; } };
+int main()
+{
+	B b;
+	switch (b) { default: return 1; }
+}
+
+### Diff28PrivateReferenceConversionRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4, [dcl.init.ref] 5: const K4& k = d by a private operator K4&(), refused
+struct K4 { unsigned c; K4() : c(7u) { } };
+class D { K4 s; operator K4&() { return s; } };
+int main()
+{
+	D d;
+	const K4& k = d;
+	return (int)k.c;
+}
+
+### Diff28ProtectedConversionRefused | REFUSED | DifferentialFindings.txt 28, [class.access] 4: int i = e by a protected operator int() of its base, outside the classes, refused
+class E { protected: operator int() { return 3; } };
+struct F : E { };
+int main()
+{
+	F e;
+	int i = e;
+	return i;
+}
