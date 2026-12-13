@@ -4,7 +4,7 @@
 #include "SupportLib/Font.h"
 
 
-#define WIN_HCP65_FONT_MAGIC		"WHF1"
+#define WIN_HCP65_FONT_MAGIC		"WHF2"		//WHF1's rectangles were left, top, right and bottom.
 #define WIN_HCP65_FONT_KEY_MOST		8		//A glyph's key's bytes at most.
 #define WIN_HCP65_FONT_NAME_MOST	255
 
@@ -18,8 +18,8 @@
 //The file: WIN_HCP65_FONT_MAGIC; the name's length (a byte) and the name; the space's width, the ascent and the
 //descent (int16 each); the picture's width and height (uint16 each); how many glyphs (uint16); the glyphs; then the
 //picture's coverage, a byte a pixel, a row after another.  A glyph is its key's length (a byte), its key in
-//WIN_HCP65_FONT_KEY_MOST bytes, its step (int16) and ten int16: its rectangle in the picture (left, top, right,
-//bottom), its four offsets and its alignment.  Numbers are little endian.
+//WIN_HCP65_FONT_KEY_MOST bytes, its step (int16) and ten int16: its rectangle in the picture (left, top, width,
+//height, as a theme's cels are, WinHCP65Theme.h), its four offsets and its alignment.  Numbers are little endian.
 bool		WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName);
 Ptr<CFont>	WinHCP65ReadFont(const char* szFileName);
 

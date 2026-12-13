@@ -520,7 +520,7 @@ bool TestWinHCP65WriteManyGlyphsFont(const char* szFileName, size uiGlyphs)
 	bResult &= cFile.WriteInt16((uint16)uiGlyphs);
 	memset(auiKey, 0, sizeof(auiKey));
 	memset(ai, 0, sizeof(ai));
-	ai[2] = 1;
+	ai[2] = 1;		//A pixel wide and high at 0, 0.
 	ai[3] = 1;
 	for (i = 0; bResult && (i < uiGlyphs); i++)
 	{

@@ -1,6 +1,5 @@
-Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles still to build, question 1 answered
-2026-12-13); Part S built; Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered
-Next: W20's rectangles (question 1), ThreadsPlan.txt's Parts B to G,
+Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built; Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered
+Next: ThreadsPlan.txt's Parts C to G (B built 2026-12-13),
 SeldomCodePlan.txt's QD2, QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
@@ -208,7 +207,10 @@ instead of copying; W15; W16 (the test's TestKernalWindowTextDrawn instead); W17
 Index); W19 CopyCanvas copies (TestWinHCP65ReadPixels); W20 RemoveWindow and Moved don't check IsStarted (Show
 does nothing until the screen starts), WinHCP65Input's handle declared in its own #if, WIN_HCP65_BAND_WIDTH and
 _HEIGHT; gasDevices is named as its generated siblings are (DeviceTables.py), no table that should be static was
-found, and the one strcmp left compares a const char* as everything does; the rectangles are question 1.  W21
+found, and the one strcmp left compares a const char* as everything does; the rectangles are question 1, built
+2026-12-13: a font's glyphs are written left, top, width and height as a theme's cels are (WinHCP65Font.h, its magic
+WHF2, so a WHF1 file on an old card is refused rather than misread; TestWinHCP65 and the Window and DRGView groups
+pass).  W21
 TestWinHCP65Drawing (an outline, a hole, a transparent canvas drawn onto an opaque one, cut by a clip, an image in
 the palette's nearest entries); W22 TestWinHCP65Geometry (the pointer kept on the screen, the top window told it in
 its own space, a view's hole exactly its size).
@@ -523,7 +525,7 @@ step is asked at once.
      theme files on the cards are made again (TestHCP65KernalWindow makes them, so the tests follow).  Recommended:
      leave them; each matches what it is read into (the font's CFontGlyph rectangles, the theme's CImageCel), and a
      format change costs every card's files for no behaviour.  Or: both left, top, width, height.
-     Answered 2026-12-13: "let's be consistent": both left, top, width and height.
+     Answered 2026-12-13: "let's be consistent": both left, top, width and height.  Built 2026-12-13 (W20).
   2. (ThreadsPlan.txt Q9) How a threaded program's StandardLib gets the threads define: (a) hcp65build passes the
      program's define to the libraries it links (recommended), or (b) a "Release Threads" configuration in every
      library.  Needed by ThreadsPlan E2 only.  Answered 2026-12-13: (a).

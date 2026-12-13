@@ -93,8 +93,8 @@ bool WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName)
 		bResult &= cFile.WriteInt16(psGlyph->iStep);
 		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetLeft());
 		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetTop());
-		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetRight());
-		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetBottom());
+		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetWidth());
+		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.mcImageRect.GetHeight());
 		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.msOffsetTopLeft.x);
 		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.msOffsetTopLeft.y);
 		bResult &= cFile.WriteInt16((int16)psGlyph->cSubImage.msOffsetBottomRight.x);
@@ -128,13 +128,13 @@ bool WinHCP65WriteFont(Ptr<CFont> pFont, const char* szFileName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a glyph's rectangle (left, top, right, bottom) is inside the
+// Whether a glyph's rectangle (left, top, width, height) is inside the
 // font's picture, uiWidth by uiHeight.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool WinHCP65FontRectangleInside(int16* ai, uint16 uiWidth, uint16 uiHeight)
 {
-	return (ai[0] >= 0) && (ai[1] >= 0) && (ai[0] <= ai[2]) && (ai[1] <= ai[3]) && ((int32)ai[2] <= (int32)uiWidth) && ((int32)ai[3] <= (int32)uiHeight);
+	return (ai[0] >= 0) && (ai[1] >= 0) && (ai[2] >= 0) && (ai[3] >= 0) && ((int32)ai[0] + ai[2] <= (int32)uiWidth) && ((int32)ai[1] + ai[3] <= (int32)uiHeight);
 }
 
 
@@ -252,7 +252,7 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 			cFile.ReadData(ai, sizeof(ai)) && (uiKeyLength <= WIN_HCP65_FONT_KEY_MOST) && WinHCP65FontRectangleInside(ai, uiWidth, uiHeight);
 		if (bResult)
 		{
-			cSubImage.Init(ai[0], ai[1], ai[2], ai[3], ai[4], ai[5], ai[6], ai[7]);
+			cSubImage.Init(ai[0], ai[1], ai[0] + ai[2], ai[1] + ai[3], ai[4], ai[5], ai[6], ai[7]);
 			cSubImage.msAlignment.Init(ai[8], ai[9]);
 			pDescription->PutGlyph(auiKey, uiKeyLength, &cSubImage, iStep);
 		}
