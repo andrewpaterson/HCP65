@@ -572,3 +572,29 @@ int main()
 	try { C c3(e); i += 64; } catch (int x) { if (x == 9) i += 16; }
 	return i;
 }
+
+### Diff22DirectFromConversion | 15 | DifferentialFindings.txt 22, [dcl.init] 17.6.2: (K)o, static_cast<K>(o), K(o) and K k(o), o of a class whose conversion function makes a K, take K's copy or move constructor (declared or the compiler's) with the conversion's result, which is made in place
+struct K4 { unsigned c; K4() : c(7u) { } };
+struct K5 { unsigned c; K5() : c(1u) { } K5(const K5& o) : c(o.c + 1u) { } };
+struct K6 { unsigned c; };
+struct K7 { K4 m; K5 n; K6 p; operator K4() { return m; } operator K5() { return n; } operator K6() { return p; } };
+unsigned f(K4 k) { return k.c; }
+int main()
+{
+	int i = 0;
+	K7 o;
+	o.m.c = 3u;
+	o.p.c = 4u;
+	K4 a = (K4)o;
+	K4 b = static_cast<K4>(o);
+	K4 c(o);
+	if (a.c == 3u && b.c == 3u && c.c == 3u) i += 1;
+	K4 d = K4(o);
+	if (d.c == 3u && f(K4(o)) == 3u) i += 2;
+	K5 e = K5(o);
+	K5 g(o);
+	if (e.c == 2u && g.c == 2u) i += 4;
+	K6 h = (K6)o;
+	if (h.c == 4u) i += 8;
+	return i;
+}
