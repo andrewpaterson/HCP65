@@ -90,7 +90,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_24bit"
 		(layer "F.Cu")
 		(uuid "0486838f-3fde-4135-9cc3-7155ece50a16")
-		(at 52.07 -39.37 180)
+		(at 41.91 -39.37 180)
 		(descr "HCP65 Counter 24bit")
 		(tags "HCP65 Counter 24bit")
 		(property "Reference" "B7"
@@ -136,6 +136,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 24bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "557edf5d-59cb-4386-a8c7-8bae27628b46")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -963,7 +976,7 @@
 	(footprint "HCP65_Parts:HCP65_SDRAM_Data_Path"
 		(layer "F.Cu")
 		(uuid "0497bb93-4546-4fa8-949d-792dffb01909")
-		(at 160.02 -62.23)
+		(at 149.86 -62.23)
 		(descr "HCP65 SDRAM Data Path")
 		(tags "HCP65 SDRAM Data Path")
 		(property "Reference" "B31"
@@ -1011,6 +1024,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "SDRAM Data Path"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0a2b959c-c697-4a7e-b03a-b688bae22ada")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7747f6b4-4fe1-4782-87e4-2b1f3c28385c")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1693,7 +1732,7 @@
 	(footprint "HCP65_Parts:HCP65_Device_Decode_Stage_A"
 		(layer "F.Cu")
 		(uuid "07112365-1e50-42f8-817e-e5e5db4172eb")
-		(at 16.51 -118.11)
+		(at 6.35 -118.11)
 		(descr "HCP65 Device Decode Stage A")
 		(tags "HCP65 Device Decode Stage A")
 		(property "Reference" "B2"
@@ -1741,6 +1780,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Device Decode Stage A"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "feed3b24-18a6-4f5e-8f82-4daf6353d2f5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage A/Device Decode stage A.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "99d422cf-7e9f-445e-b2f4-bb643e60ef02")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2303,7 +2368,7 @@
 	(footprint "HCP65_Parts:HCP65_SDRAM_64MB"
 		(layer "F.Cu")
 		(uuid "0cb5437c-4747-4a07-a99a-41a571965021")
-		(at 142.24 -68.58 90)
+		(at 133.35 -68.58 90)
 		(descr "HCP65 SDRAM 64MB")
 		(tags "HCP65 SDRAM 64MB")
 		(property "Reference" "B11"
@@ -2355,7 +2420,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "${Silkscreen}"
+		(property "Silkscreen" "SDRAM 64MB"
 			(at 11.557 75.311 90)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -2371,6 +2436,16 @@
 		(path "/10af5e87-d8c6-4788-834b-13efd540042b")
 		(sheetname "/")
 		(sheetfile "SDRAM Board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "10" "12" "11" "8" "7" "6" "49" "47" "52" "13" "14" "46" "45" "15"
+					"44" "43" "42" "41" "40" "39" "19" "18" "17" "16" "3" "31" "56" "55"
+					"54" "53" "5" "4" "2" "1" "9" "20" "48" "37" "38" "21" "22" "23" "24"
+					"25" "26" "27" "28" "29" "30" "32" "33" "34" "35" "36" "50" "51"
+				)
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2556,6 +2631,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D0")
+			(pinfunction "D0_1")
+			(pintype "tri_state")
 			(uuid "9c131342-24db-41ee-8ac1-135f33444517")
 		)
 		(pad "2" thru_hole circle
@@ -2565,6 +2642,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D1")
+			(pinfunction "D1_2")
+			(pintype "tri_state")
 			(uuid "6a09beb6-056e-4b3c-98a2-dfddb0103bd8")
 		)
 		(pad "3" thru_hole circle
@@ -2574,6 +2653,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/5V")
+			(pinfunction "5V_3")
+			(pintype "passive")
 			(uuid "e50fe61f-9783-424e-80ac-6c1e7f11a1bc")
 		)
 		(pad "4" thru_hole circle
@@ -2583,6 +2664,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D2")
+			(pinfunction "D2_4")
+			(pintype "tri_state")
 			(uuid "765afb25-bb5e-4d12-820a-659c7202a162")
 		)
 		(pad "5" thru_hole circle
@@ -2592,6 +2675,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D3")
+			(pinfunction "D3_5")
+			(pintype "tri_state")
 			(uuid "f2db7e3d-a9c0-46ea-9a2d-339b815daf20")
 		)
 		(pad "6" thru_hole circle
@@ -2601,6 +2686,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM WE}")
+			(pinfunction "~{WE}_6")
+			(pintype "input")
 			(uuid "e2c7b236-aaf7-44f0-9517-909b28c46b2e")
 		)
 		(pad "7" thru_hole circle
@@ -2610,6 +2697,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM CAS}")
+			(pinfunction "~{CAS}_7")
+			(pintype "input")
 			(uuid "52dcb778-9a7a-4441-9e5f-a1339a9fa2b7")
 		)
 		(pad "8" thru_hole circle
@@ -2619,6 +2708,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM RAS}")
+			(pinfunction "~{RAS}_8")
+			(pintype "input")
 			(uuid "6863f9a4-030f-48e0-8540-90c610e909c2")
 		)
 		(pad "9" thru_hole circle
@@ -2628,6 +2719,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_9")
+			(pintype "passive")
 			(uuid "25f2c3d4-8bfd-40bc-ae97-ba711021b9cb")
 		)
 		(pad "10" thru_hole circle
@@ -2637,6 +2730,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{Socket 0}")
+			(pinfunction "~{CS}_10")
+			(pintype "input")
 			(uuid "70f8870e-7550-45ea-b653-f4c4d110fdfa")
 		)
 		(pad "11" thru_hole circle
@@ -2646,6 +2741,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM Chip")
+			(pinfunction "Chip_11")
+			(pintype "input")
 			(uuid "557b190c-6d8e-448c-8c24-d86775410e16")
 		)
 		(pad "12" thru_hole circle
@@ -2655,6 +2752,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{All Chips}")
+			(pinfunction "~{All}_12")
+			(pintype "input")
 			(uuid "88240bae-db6a-450c-9590-c43f1a965e4b")
 		)
 		(pad "13" thru_hole circle
@@ -2664,6 +2763,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM BA0")
+			(pinfunction "BA0_13")
+			(pintype "input")
 			(uuid "8a5e825a-2c4e-4e14-937e-b240aa25eed9")
 		)
 		(pad "14" thru_hole circle
@@ -2673,6 +2774,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM BA1")
+			(pinfunction "BA1_14")
+			(pintype "input")
 			(uuid "c6be3dfd-cfbf-460c-b062-483abeb3a930")
 		)
 		(pad "15" thru_hole circle
@@ -2682,6 +2785,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A10")
+			(pinfunction "A10_15")
+			(pintype "input")
 			(uuid "01a245f0-5830-40d6-b323-729a2b64c552")
 		)
 		(pad "16" thru_hole circle
@@ -2691,6 +2796,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A0")
+			(pinfunction "A0_16")
+			(pintype "input")
 			(uuid "1b9ca27a-c6fc-4ec7-9aad-a1e14a41d539")
 		)
 		(pad "17" thru_hole circle
@@ -2700,6 +2807,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A1")
+			(pinfunction "A1_17")
+			(pintype "input")
 			(uuid "15066507-a688-49a6-8174-331b59d631be")
 		)
 		(pad "18" thru_hole circle
@@ -2709,6 +2818,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A2")
+			(pinfunction "A2_18")
+			(pintype "input")
 			(uuid "37bf471c-33de-4a62-b5e6-9135dc5d7a54")
 		)
 		(pad "19" thru_hole circle
@@ -2718,6 +2829,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A3")
+			(pinfunction "A3_19")
+			(pintype "input")
 			(uuid "8b55707a-5142-4767-b3e4-a5e31b46173d")
 		)
 		(pad "20" thru_hole circle
@@ -2727,6 +2840,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_20")
+			(pintype "passive")
 			(uuid "1f190e00-89df-466f-b665-1f33098ab123")
 		)
 		(pad "21" thru_hole circle
@@ -2736,6 +2851,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad21)")
+			(pinfunction "N.C._21")
+			(pintype "no_connect")
 			(uuid "e28819e7-344e-45d1-baf0-1087ce6868cc")
 		)
 		(pad "22" thru_hole circle
@@ -2745,6 +2862,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad22)")
+			(pinfunction "N.C._22")
+			(pintype "no_connect")
 			(uuid "6737b59b-ab54-4f7a-a743-519ebec83070")
 		)
 		(pad "23" thru_hole circle
@@ -2754,6 +2873,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad23)")
+			(pinfunction "N.C._23")
+			(pintype "no_connect")
 			(uuid "da1cdbae-df16-4a48-9bb1-064a0b9e6c75")
 		)
 		(pad "24" thru_hole circle
@@ -2763,6 +2884,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad24)")
+			(pinfunction "N.C._24")
+			(pintype "no_connect")
 			(uuid "83a8701a-22ed-4fcc-8b30-aa66550ff233")
 		)
 		(pad "25" thru_hole circle
@@ -2772,6 +2895,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad25)")
+			(pinfunction "N.C._25")
+			(pintype "no_connect")
 			(uuid "273a24f6-89a0-4416-9cab-c15ad9cc63e6")
 		)
 		(pad "26" thru_hole circle
@@ -2781,6 +2906,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad26)")
+			(pinfunction "N.C._26")
+			(pintype "no_connect")
 			(uuid "29b33679-0cb3-4bbc-9d63-b941f3d94a0c")
 		)
 		(pad "27" thru_hole circle
@@ -2790,6 +2917,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad27)")
+			(pinfunction "N.C._27")
+			(pintype "no_connect")
 			(uuid "4de62cb9-a82c-44e1-a3df-1dd63afd1248")
 		)
 		(pad "28" thru_hole circle
@@ -2799,6 +2928,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad28)")
+			(pinfunction "N.C._28")
+			(pintype "no_connect")
 			(uuid "4b9de6c7-1b1b-40e0-9961-12cbe47602f2")
 		)
 		(pad "29" thru_hole circle
@@ -2808,6 +2939,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad29)")
+			(pinfunction "N.C._29")
+			(pintype "no_connect")
 			(uuid "b63ddf0b-8695-4464-9369-2cfc90ef660c")
 		)
 		(pad "30" thru_hole circle
@@ -2817,6 +2950,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad30)")
+			(pinfunction "N.C._30")
+			(pintype "no_connect")
 			(uuid "c1c6a226-1fc9-4731-ab74-44841e02c34f")
 		)
 		(pad "31" thru_hole circle
@@ -2826,6 +2961,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/5V")
+			(pinfunction "5V_31")
+			(pintype "passive")
 			(uuid "d97ad267-ff0f-445e-a1a6-23cdb64c1dc1")
 		)
 		(pad "32" thru_hole circle
@@ -2835,6 +2972,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad32)")
+			(pinfunction "N.C._32")
+			(pintype "no_connect")
 			(uuid "3ecc32ce-b6f8-4428-905b-e07e398c2caf")
 		)
 		(pad "33" thru_hole circle
@@ -2844,6 +2983,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad33)")
+			(pinfunction "N.C._33")
+			(pintype "no_connect")
 			(uuid "d3994725-e8a8-4b24-8478-8cf30c08c35c")
 		)
 		(pad "34" thru_hole circle
@@ -2853,6 +2994,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad34)")
+			(pinfunction "N.C._34")
+			(pintype "no_connect")
 			(uuid "7060b6b4-8ac8-4eb3-90fa-00f7c8ec7a0b")
 		)
 		(pad "35" thru_hole circle
@@ -2862,6 +3005,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad35)")
+			(pinfunction "N.C._35")
+			(pintype "no_connect")
 			(uuid "c9c09e9e-d1e3-492b-899f-b591972a0684")
 		)
 		(pad "36" thru_hole circle
@@ -2871,6 +3016,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad36)")
+			(pinfunction "N.C._36")
+			(pintype "no_connect")
 			(uuid "57fe0f50-f948-4ed3-990d-c21e4b972137")
 		)
 		(pad "37" thru_hole circle
@@ -2880,6 +3027,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_37")
+			(pintype "passive")
 			(uuid "1dd470c7-d283-434f-9ce6-2b2c47285abc")
 		)
 		(pad "38" thru_hole circle
@@ -2889,6 +3038,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/Present0")
+			(pinfunction "Present_38")
+			(pintype "output")
 			(uuid "a8a9e20d-3943-4c7d-8d3f-463e9171acb1")
 		)
 		(pad "39" thru_hole circle
@@ -2898,6 +3049,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A4")
+			(pinfunction "A4_39")
+			(pintype "input")
 			(uuid "21a77a00-ec75-46c1-be0d-7a269ae1fccc")
 		)
 		(pad "40" thru_hole circle
@@ -2907,6 +3060,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A5")
+			(pinfunction "A5_40")
+			(pintype "input")
 			(uuid "9ea265ab-ae6d-4a90-8a18-c517d6265dc2")
 		)
 		(pad "41" thru_hole circle
@@ -2916,6 +3071,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A6")
+			(pinfunction "A6_41")
+			(pintype "input")
 			(uuid "c0d75342-7248-4d93-a67f-0a350bbec966")
 		)
 		(pad "42" thru_hole circle
@@ -2925,6 +3082,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A7")
+			(pinfunction "A7_42")
+			(pintype "input")
 			(uuid "c37fe203-5927-4ce6-8104-17631d77fd8b")
 		)
 		(pad "43" thru_hole circle
@@ -2934,6 +3093,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A8")
+			(pinfunction "A8_43")
+			(pintype "input")
 			(uuid "56dd3509-a832-44e0-962e-802b9ed48c46")
 		)
 		(pad "44" thru_hole circle
@@ -2943,6 +3104,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A9")
+			(pinfunction "A9_44")
+			(pintype "input")
 			(uuid "28bd5d4e-8ac6-4f28-976a-8817333d3393")
 		)
 		(pad "45" thru_hole circle
@@ -2952,6 +3115,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A11")
+			(pinfunction "A11_45")
+			(pintype "input")
 			(uuid "0c7f2393-3e58-4de1-bfd7-d87c191ce24b")
 		)
 		(pad "46" thru_hole circle
@@ -2961,6 +3126,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A12")
+			(pinfunction "A12_46")
+			(pintype "input")
 			(uuid "c4a1d626-a83a-4bf1-b749-17bdef3e93db")
 		)
 		(pad "47" thru_hole circle
@@ -2970,6 +3137,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM CKE")
+			(pinfunction "CKE_47")
+			(pintype "input")
 			(uuid "386e1a02-1200-4e8b-83d1-014be099358f")
 		)
 		(pad "48" thru_hole circle
@@ -2979,6 +3148,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_48")
+			(pintype "passive")
 			(uuid "1dff4f03-64be-4843-ab63-cdab70f39595")
 		)
 		(pad "49" thru_hole circle
@@ -2988,6 +3159,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM CLK")
+			(pinfunction "CLK_49")
+			(pintype "input")
 			(uuid "a50dbbb1-da55-478c-99f9-b28308506afd")
 		)
 		(pad "50" thru_hole circle
@@ -2997,6 +3170,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad50)")
+			(pinfunction "N.C._50")
+			(pintype "no_connect")
 			(uuid "cb37588d-78c0-4f2c-acf8-9f31c2689e37")
 		)
 		(pad "51" thru_hole circle
@@ -3006,6 +3181,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B11-N.C.-Pad51)")
+			(pinfunction "N.C._51")
+			(pintype "no_connect")
 			(uuid "3ccf6ed0-e429-4a9b-86c2-a8730ab7fc11")
 		)
 		(pad "52" thru_hole circle
@@ -3015,6 +3192,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM DQM")
+			(pinfunction "DQM_52")
+			(pintype "input")
 			(uuid "f19622b7-227d-468a-be47-0c5650f41b1b")
 		)
 		(pad "53" thru_hole circle
@@ -3024,6 +3203,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D4")
+			(pinfunction "D4_53")
+			(pintype "tri_state")
 			(uuid "addf2169-2801-48c7-9978-060d1f911b7b")
 		)
 		(pad "54" thru_hole circle
@@ -3033,6 +3214,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D5")
+			(pinfunction "D5_54")
+			(pintype "tri_state")
 			(uuid "c6b22e86-109d-4215-acf5-7101496b22f0")
 		)
 		(pad "55" thru_hole circle
@@ -3042,6 +3225,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D6")
+			(pinfunction "D6_55")
+			(pintype "tri_state")
 			(uuid "7d57ede6-33f5-41eb-b9e1-ca8ceef243c1")
 		)
 		(pad "56" thru_hole circle
@@ -3051,6 +3236,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D7")
+			(pinfunction "D7_56")
+			(pintype "tri_state")
 			(uuid "dcc3ca3d-c137-4e20-98f7-f74e5a41e4a5")
 		)
 		(embedded_fonts no)
@@ -3069,7 +3256,7 @@
 	(footprint "HCP65_Parts:HCP65_SDRAM_64MB"
 		(layer "F.Cu")
 		(uuid "0db85016-9b5d-4b36-8f9e-0a56d7a6a0f0")
-		(at 142.24 -97.79 90)
+		(at 133.35 -97.79 90)
 		(descr "HCP65 SDRAM 64MB")
 		(tags "HCP65 SDRAM 64MB")
 		(property "Reference" "B12"
@@ -3121,7 +3308,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "${Silkscreen}"
+		(property "Silkscreen" "SDRAM 64MB"
 			(at 11.557 75.311 90)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -3137,6 +3324,16 @@
 		(path "/ec44e8bc-5c12-4425-a6e4-d67cc7482ff5")
 		(sheetname "/")
 		(sheetfile "SDRAM Board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "10" "12" "11" "8" "7" "6" "49" "47" "52" "13" "14" "46" "45" "15"
+					"44" "43" "42" "41" "40" "39" "19" "18" "17" "16" "3" "31" "56" "55"
+					"54" "53" "5" "4" "2" "1" "9" "20" "48" "37" "38" "21" "22" "23" "24"
+					"25" "26" "27" "28" "29" "30" "32" "33" "34" "35" "36" "50" "51"
+				)
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3322,6 +3519,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D0")
+			(pinfunction "D0_1")
+			(pintype "tri_state")
 			(uuid "81777d04-70c6-4f31-924e-b73a07e3be59")
 		)
 		(pad "2" thru_hole circle
@@ -3331,6 +3530,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D1")
+			(pinfunction "D1_2")
+			(pintype "tri_state")
 			(uuid "6e5e9682-2f3c-4442-bd2c-369b9e92191f")
 		)
 		(pad "3" thru_hole circle
@@ -3340,6 +3541,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/5V")
+			(pinfunction "5V_3")
+			(pintype "passive")
 			(uuid "1ed4158c-585a-4171-8e4e-b554bb93c6e0")
 		)
 		(pad "4" thru_hole circle
@@ -3349,6 +3552,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D2")
+			(pinfunction "D2_4")
+			(pintype "tri_state")
 			(uuid "e2006862-5ef2-4689-a55b-29d43ee6c08f")
 		)
 		(pad "5" thru_hole circle
@@ -3358,6 +3563,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D3")
+			(pinfunction "D3_5")
+			(pintype "tri_state")
 			(uuid "ede27ebb-2a4d-4a4a-a7c5-494cff1ce739")
 		)
 		(pad "6" thru_hole circle
@@ -3367,6 +3574,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM WE}")
+			(pinfunction "~{WE}_6")
+			(pintype "input")
 			(uuid "da8d437c-6acd-479d-9e01-d32cc333bbc4")
 		)
 		(pad "7" thru_hole circle
@@ -3376,6 +3585,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM CAS}")
+			(pinfunction "~{CAS}_7")
+			(pintype "input")
 			(uuid "05f5910f-c3ae-4000-8674-1de5d70a5eed")
 		)
 		(pad "8" thru_hole circle
@@ -3385,6 +3596,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{SDRAM RAS}")
+			(pinfunction "~{RAS}_8")
+			(pintype "input")
 			(uuid "16ded307-bfe9-45ce-b2f4-95c2b82657e9")
 		)
 		(pad "9" thru_hole circle
@@ -3394,6 +3607,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_9")
+			(pintype "passive")
 			(uuid "811d53d7-5f61-430c-912b-aa01f63f877d")
 		)
 		(pad "10" thru_hole circle
@@ -3403,6 +3618,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{Socket 1}")
+			(pinfunction "~{CS}_10")
+			(pintype "input")
 			(uuid "a559f117-737e-4942-84a2-fe279322de1d")
 		)
 		(pad "11" thru_hole circle
@@ -3412,6 +3629,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM Chip")
+			(pinfunction "Chip_11")
+			(pintype "input")
 			(uuid "c2db3ed2-9583-46f3-a328-80e85666749a")
 		)
 		(pad "12" thru_hole circle
@@ -3421,6 +3640,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/~{All Chips}")
+			(pinfunction "~{All}_12")
+			(pintype "input")
 			(uuid "057e98be-d33f-4701-82f6-e6dc0e30c0f2")
 		)
 		(pad "13" thru_hole circle
@@ -3430,6 +3651,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM BA0")
+			(pinfunction "BA0_13")
+			(pintype "input")
 			(uuid "338577ad-ebbe-43c1-8ef0-38de716e802f")
 		)
 		(pad "14" thru_hole circle
@@ -3439,6 +3662,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM BA1")
+			(pinfunction "BA1_14")
+			(pintype "input")
 			(uuid "b2c879c3-041e-4ab4-a1aa-b02d3b47dfc7")
 		)
 		(pad "15" thru_hole circle
@@ -3448,6 +3673,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A10")
+			(pinfunction "A10_15")
+			(pintype "input")
 			(uuid "4c84ad6e-e687-4f61-8438-b084bed3d00c")
 		)
 		(pad "16" thru_hole circle
@@ -3457,6 +3684,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A0")
+			(pinfunction "A0_16")
+			(pintype "input")
 			(uuid "bd75fa33-d32b-42f0-b13d-a41c21e82b79")
 		)
 		(pad "17" thru_hole circle
@@ -3466,6 +3695,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A1")
+			(pinfunction "A1_17")
+			(pintype "input")
 			(uuid "f19e1190-71a9-4207-a4f3-cc71bb56ac8a")
 		)
 		(pad "18" thru_hole circle
@@ -3475,6 +3706,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A2")
+			(pinfunction "A2_18")
+			(pintype "input")
 			(uuid "7e432344-2b6c-4016-b4ac-887a1dfdc554")
 		)
 		(pad "19" thru_hole circle
@@ -3484,6 +3717,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A3")
+			(pinfunction "A3_19")
+			(pintype "input")
 			(uuid "f63fac47-9d63-4605-a99f-68e3fe9a19fb")
 		)
 		(pad "20" thru_hole circle
@@ -3493,6 +3728,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_20")
+			(pintype "passive")
 			(uuid "1772dd2d-20a8-4904-9388-29647b11c880")
 		)
 		(pad "21" thru_hole circle
@@ -3502,6 +3739,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad21)")
+			(pinfunction "N.C._21")
+			(pintype "no_connect")
 			(uuid "33f67257-292f-4135-abf2-b09b299c3b44")
 		)
 		(pad "22" thru_hole circle
@@ -3511,6 +3750,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad22)")
+			(pinfunction "N.C._22")
+			(pintype "no_connect")
 			(uuid "93da2d85-4a74-4906-88e0-cf43a6685cc4")
 		)
 		(pad "23" thru_hole circle
@@ -3520,6 +3761,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad23)")
+			(pinfunction "N.C._23")
+			(pintype "no_connect")
 			(uuid "33edadab-a927-4313-99ad-faf6627deb3c")
 		)
 		(pad "24" thru_hole circle
@@ -3529,6 +3772,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad24)")
+			(pinfunction "N.C._24")
+			(pintype "no_connect")
 			(uuid "df423c72-20d0-416f-aca0-e78a5c5f3144")
 		)
 		(pad "25" thru_hole circle
@@ -3538,6 +3783,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad25)")
+			(pinfunction "N.C._25")
+			(pintype "no_connect")
 			(uuid "1a2619cb-eb53-455d-ac82-f8aed8913fa8")
 		)
 		(pad "26" thru_hole circle
@@ -3547,6 +3794,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad26)")
+			(pinfunction "N.C._26")
+			(pintype "no_connect")
 			(uuid "43e78e0c-b998-4bab-bea5-29b74b1f0f78")
 		)
 		(pad "27" thru_hole circle
@@ -3556,6 +3805,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad27)")
+			(pinfunction "N.C._27")
+			(pintype "no_connect")
 			(uuid "25f447a3-616d-4a42-9ebf-8240262fb10b")
 		)
 		(pad "28" thru_hole circle
@@ -3565,6 +3816,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad28)")
+			(pinfunction "N.C._28")
+			(pintype "no_connect")
 			(uuid "6f169594-945b-4e7c-89f5-1eeea4206785")
 		)
 		(pad "29" thru_hole circle
@@ -3574,6 +3827,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad29)")
+			(pinfunction "N.C._29")
+			(pintype "no_connect")
 			(uuid "ea8eee07-9458-4c75-a6c9-740c189e1286")
 		)
 		(pad "30" thru_hole circle
@@ -3583,6 +3838,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad30)")
+			(pinfunction "N.C._30")
+			(pintype "no_connect")
 			(uuid "0a5f8a3a-1456-41dc-80db-f083a7f81cae")
 		)
 		(pad "31" thru_hole circle
@@ -3592,6 +3849,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/5V")
+			(pinfunction "5V_31")
+			(pintype "passive")
 			(uuid "6d9c1a52-4206-41af-95f5-d825d8eb141b")
 		)
 		(pad "32" thru_hole circle
@@ -3601,6 +3860,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad32)")
+			(pinfunction "N.C._32")
+			(pintype "no_connect")
 			(uuid "3cbd49be-43dc-42fb-ba4e-016354e5e207")
 		)
 		(pad "33" thru_hole circle
@@ -3610,6 +3871,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad33)")
+			(pinfunction "N.C._33")
+			(pintype "no_connect")
 			(uuid "57f6f21a-4447-4de4-94b3-46af539d9304")
 		)
 		(pad "34" thru_hole circle
@@ -3619,6 +3882,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad34)")
+			(pinfunction "N.C._34")
+			(pintype "no_connect")
 			(uuid "22584645-288c-40e2-b132-72b636f71ed0")
 		)
 		(pad "35" thru_hole circle
@@ -3628,6 +3893,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad35)")
+			(pinfunction "N.C._35")
+			(pintype "no_connect")
 			(uuid "dabda357-2104-46c5-b819-b38ea83871ae")
 		)
 		(pad "36" thru_hole circle
@@ -3637,6 +3904,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad36)")
+			(pinfunction "N.C._36")
+			(pintype "no_connect")
 			(uuid "f02e8bb9-785d-4177-9004-40d91964bb08")
 		)
 		(pad "37" thru_hole circle
@@ -3646,6 +3915,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_37")
+			(pintype "passive")
 			(uuid "49cc4e4c-f086-40a7-922a-3124fd5254d9")
 		)
 		(pad "38" thru_hole circle
@@ -3655,6 +3926,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/Present1")
+			(pinfunction "Present_38")
+			(pintype "output")
 			(uuid "2da26ba7-49df-40b4-9a97-4091be54a4ee")
 		)
 		(pad "39" thru_hole circle
@@ -3664,6 +3937,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A4")
+			(pinfunction "A4_39")
+			(pintype "input")
 			(uuid "80a53e68-8ef2-4f4d-8876-f98c37c1279b")
 		)
 		(pad "40" thru_hole circle
@@ -3673,6 +3948,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A5")
+			(pinfunction "A5_40")
+			(pintype "input")
 			(uuid "51514e21-555f-4b9a-aa24-08137dfeccff")
 		)
 		(pad "41" thru_hole circle
@@ -3682,6 +3959,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A6")
+			(pinfunction "A6_41")
+			(pintype "input")
 			(uuid "6adf3098-260d-441a-90e0-11eab8438f34")
 		)
 		(pad "42" thru_hole circle
@@ -3691,6 +3970,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A7")
+			(pinfunction "A7_42")
+			(pintype "input")
 			(uuid "86b69d4d-a674-4294-8185-f46376d48a4b")
 		)
 		(pad "43" thru_hole circle
@@ -3700,6 +3981,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A8")
+			(pinfunction "A8_43")
+			(pintype "input")
 			(uuid "243929b4-23a9-45e6-8061-a54322df7067")
 		)
 		(pad "44" thru_hole circle
@@ -3709,6 +3992,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A9")
+			(pinfunction "A9_44")
+			(pintype "input")
 			(uuid "d15d27f6-a141-4a2f-b402-de62542594bf")
 		)
 		(pad "45" thru_hole circle
@@ -3718,6 +4003,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A11")
+			(pinfunction "A11_45")
+			(pintype "input")
 			(uuid "7d4d3af8-671d-4aa2-a8f4-5aab03b9b489")
 		)
 		(pad "46" thru_hole circle
@@ -3727,6 +4014,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM A12")
+			(pinfunction "A12_46")
+			(pintype "input")
 			(uuid "f9f0f52c-f9e7-48b0-a32c-14a675c77603")
 		)
 		(pad "47" thru_hole circle
@@ -3736,6 +4025,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM CKE")
+			(pinfunction "CKE_47")
+			(pintype "input")
 			(uuid "a8fe1056-b403-438f-9961-2c5158824513")
 		)
 		(pad "48" thru_hole circle
@@ -3745,6 +4036,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_48")
+			(pintype "passive")
 			(uuid "541801d5-1f8d-42cf-96d1-f249254cf06a")
 		)
 		(pad "49" thru_hole circle
@@ -3754,6 +4047,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM CLK")
+			(pinfunction "CLK_49")
+			(pintype "input")
 			(uuid "1b561914-c815-4742-adb9-bf12fc8f81e8")
 		)
 		(pad "50" thru_hole circle
@@ -3763,6 +4058,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad50)")
+			(pinfunction "N.C._50")
+			(pintype "no_connect")
 			(uuid "12340e05-7e08-45cf-8b50-92df244217f8")
 		)
 		(pad "51" thru_hole circle
@@ -3772,6 +4069,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(B12-N.C.-Pad51)")
+			(pinfunction "N.C._51")
+			(pintype "no_connect")
 			(uuid "b63ecef8-0dc7-408a-bcf6-14677c77d091")
 		)
 		(pad "52" thru_hole circle
@@ -3781,6 +4080,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM DQM")
+			(pinfunction "DQM_52")
+			(pintype "input")
 			(uuid "c7679f03-bd3b-4dbb-a537-1318e3ddf253")
 		)
 		(pad "53" thru_hole circle
@@ -3790,6 +4091,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D4")
+			(pinfunction "D4_53")
+			(pintype "tri_state")
 			(uuid "13d2927f-ead4-463a-aaa3-831185a319ef")
 		)
 		(pad "54" thru_hole circle
@@ -3799,6 +4102,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D5")
+			(pinfunction "D5_54")
+			(pintype "tri_state")
 			(uuid "d5fb242e-4b68-49a9-92dd-6fd5c281eaf5")
 		)
 		(pad "55" thru_hole circle
@@ -3808,6 +4113,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D6")
+			(pinfunction "D6_55")
+			(pintype "tri_state")
 			(uuid "78ad62b9-7b71-40e6-9022-47d8103d3146")
 		)
 		(pad "56" thru_hole circle
@@ -3817,6 +4124,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SDRAM D7")
+			(pinfunction "D7_56")
+			(pintype "tri_state")
 			(uuid "4b3db674-2d36-46b0-922a-d2c12016d18c")
 		)
 		(embedded_fonts no)
@@ -3835,7 +4144,7 @@
 	(footprint "HCP65_Parts:HCP65_Main_Memory_Address"
 		(layer "F.Cu")
 		(uuid "1741f87b-0db6-41bb-9ad8-5f315115aa52")
-		(at 97.79 -97.79)
+		(at 87.63 -97.79)
 		(descr "HCP65 Main Memory Address")
 		(tags "HCP65 Main Memory Address")
 		(property "Reference" "B8"
@@ -3883,6 +4192,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Main Memory Address"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fe5a6095-d835-421e-9a49-263c1c752bd8")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -4799,11 +5121,11 @@
 	(footprint "SamacSys_Parts:R_0805"
 		(layer "F.Cu")
 		(uuid "1c26b639-5a0a-4935-8e3b-d30d35edf667")
-		(at 194.31 -153.67 90)
+		(at 180.34 -116.83 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R7"
-			(at 0 -2.032 270)
+			(at 0 -2.032 90)
 			(layer "F.SilkS")
 			(uuid "751ed621-fc4c-47a0-a136-4a0c3f153c62")
 			(effects
@@ -4860,16 +5182,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.725 0.227064)
-			(end 0.725 -0.227064)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "904f9107-a2a9-4caf-9657-f446351d848f")
-		)
-		(fp_line
 			(start -0.745 0.227064)
 			(end -0.745 -0.227064)
 			(stroke
@@ -4880,34 +5192,14 @@
 			(uuid "9367ca32-289a-416f-9d92-c633bbbd6acc")
 		)
 		(fp_line
-			(start 0.94 -1.68)
-			(end 0.94 1.68)
+			(start 0.725 0.227064)
+			(end 0.725 -0.227064)
 			(stroke
-				(width 0.05)
+				(width 0.12)
 				(type solid)
 			)
-			(layer "F.CrtYd")
-			(uuid "27758cd7-6fed-482c-931e-585049f26d38")
-		)
-		(fp_line
-			(start -0.96 -1.68)
-			(end 0.94 -1.68)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "88fa2c9d-73ca-4f2a-aeb0-5648b1e7fb14")
-		)
-		(fp_line
-			(start 0.94 1.68)
-			(end -0.96 1.68)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "fed6ab2a-30ff-4430-8640-df9c8c73b64b")
+			(layer "F.SilkS")
+			(uuid "904f9107-a2a9-4caf-9657-f446351d848f")
 		)
 		(fp_line
 			(start -0.96 1.68)
@@ -4920,24 +5212,44 @@
 			(uuid "b11626f5-97c0-4e9d-a0b7-1d2faaa28ad0")
 		)
 		(fp_line
-			(start 0.615 -1)
-			(end 0.615 1)
+			(start 0.94 1.68)
+			(end -0.96 1.68)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "d00127de-8696-4a26-ba1c-90b2d1127be0")
+			(layer "F.CrtYd")
+			(uuid "fed6ab2a-30ff-4430-8640-df9c8c73b64b")
 		)
 		(fp_line
-			(start -0.635 -1)
-			(end 0.615 -1)
+			(start -0.96 -1.68)
+			(end 0.94 -1.68)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "88fa2c9d-73ca-4f2a-aeb0-5648b1e7fb14")
+		)
+		(fp_line
+			(start 0.94 -1.68)
+			(end 0.94 1.68)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "27758cd7-6fed-482c-931e-585049f26d38")
+		)
+		(fp_line
+			(start -0.635 1)
+			(end -0.635 -1)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "1f0514b6-a243-442d-b454-b495302d9ae1")
+			(uuid "42534e05-9ce4-46e6-949a-7ea1c1c14e7b")
 		)
 		(fp_line
 			(start 0.615 1)
@@ -4950,17 +5262,27 @@
 			(uuid "a37389ca-8e1b-4b2d-b1ad-38b75a9fac62")
 		)
 		(fp_line
-			(start -0.635 1)
-			(end -0.635 -1)
+			(start -0.635 -1)
+			(end 0.615 -1)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "42534e05-9ce4-46e6-949a-7ea1c1c14e7b")
+			(uuid "1f0514b6-a243-442d-b454-b495302d9ae1")
+		)
+		(fp_line
+			(start 0.615 -1)
+			(end 0.615 1)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "d00127de-8696-4a26-ba1c-90b2d1127be0")
 		)
 		(pad "1" smd roundrect
-			(at -0.01 0.9125 180)
+			(at -0.01 0.9125)
 			(size 1.025 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
@@ -4970,7 +5292,7 @@
 			(uuid "15774e5f-25eb-49bf-91bd-692e97a898e6")
 		)
 		(pad "2" smd roundrect
-			(at -0.01 -0.9125 180)
+			(at -0.01 -0.9125)
 			(size 1.025 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
@@ -4995,7 +5317,7 @@
 	(footprint "HCP65_Parts:HCP65_Selector_12bit"
 		(layer "F.Cu")
 		(uuid "1efb2d59-943b-4ea7-8226-275c5be5c7cc")
-		(at 118.11 -153.67)
+		(at 107.95 -153.67)
 		(descr "HCP65 Selector 12bit")
 		(tags "HCP65 Selector 12bit")
 		(property "Reference" "B20"
@@ -5043,6 +5365,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Selector 12bit"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "700948e2-b77f-4774-8a49-d3b148d31d46")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3fd75e66-4cf5-4a0b-b4d5-b113ca900838")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -5875,885 +6223,10 @@
 			)
 		)
 	)
-	(footprint "HCP65_Parts:HCP65_Microcode_Memory_4K_x_24"
-		(layer "F.Cu")
-		(uuid "28548717-cc1e-4bbe-b450-c15339b2f2eb")
-		(at 210.82 -149.86 -90)
-		(descr "HCP65 Microcode Memory 4K x 24")
-		(tags "HCP65 Microcode Memory 4K x 24")
-		(property "Reference" "B29"
-			(at 11.43 -3.81 270)
-			(layer "F.SilkS")
-			(uuid "34f21be5-69a6-4a8d-b7ec-3eaf9d1b71cd")
-			(effects
-				(font
-					(size 0.635 0.635)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "Microcode Memory 4K x 24"
-			(at 11.43 77.47 270)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "dec1c3ee-0aea-4752-bbca-cd1402c6f569")
-			(effects
-				(font
-					(size 0.635 0.635)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 270)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "b6e0f6ef-fa79-4156-9a94-82693ae1fb9d")
-			(effects
-				(font
-					(size 0.635 0.635)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Description" "Microcode Memory 4K x 24"
-			(at 0 0 270)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "940bd2bc-aeb2-41c3-a2a4-ed89068ba17a")
-			(effects
-				(font
-					(size 0.635 0.635)
-					(thickness 0.15)
-				)
-			)
-		)
-		(path "/df229a2f-4ac8-5f90-80cc-21673fbd364d")
-		(sheetname "/")
-		(sheetfile "SDRAM Board.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15"
-					"16" "17" "18" "19" "20" "21" "22" "23" "24" "25" "26" "27" "28" "56"
-					"55" "54" "53" "52" "51" "50" "49" "48" "47" "46" "45" "44" "43" "42"
-					"41" "40" "39" "38" "37" "36" "35" "34" "33" "32" "31" "30" "29"
-				)
-			)
-		)
-		(attr through_hole)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start 19.685 74.295)
-			(end 3.175 74.295)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3622a6f1-25fd-4b58-8548-c2887cb1d578")
-		)
-		(fp_line
-			(start 24.765 69.215)
-			(end 24.765 -0.635)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0b9a8178-56cd-479b-a10a-5c550d99b045")
-		)
-		(fp_line
-			(start -1.905 -0.635)
-			(end -1.905 69.215)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4d817a12-033a-4fe2-a89f-9daedb7c709f")
-		)
-		(fp_line
-			(start 10.43 -5.616)
-			(end 2.286 -5.616)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "372dfe56-8143-4092-86e8-93e43af00769")
-		)
-		(fp_line
-			(start 20.574 -5.616)
-			(end 12.43 -5.616)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2e7409bf-065b-4b62-9646-1767dccf1bea")
-		)
-		(fp_line
-			(start 10.414 -5.715)
-			(end 3.175 -5.715)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e48233b5-4bf3-453a-b779-0875ae97b116")
-		)
-		(fp_line
-			(start 19.685 -5.715)
-			(end 12.446 -5.715)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1b78c22f-d4b8-47e0-936a-eea2ae0b5ae5")
-		)
-		(fp_arc
-			(start 3.175 74.295)
-			(mid -0.417102 72.807102)
-			(end -1.905 69.215)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b3b5019b-b3a5-472e-98d2-135c9678accb")
-		)
-		(fp_arc
-			(start 24.765 69.215)
-			(mid 23.277102 72.807102)
-			(end 19.685 74.295)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "aed6b86e-247b-47df-bfb5-870b345ad8d5")
-		)
-		(fp_arc
-			(start -1.905 -0.635)
-			(mid -0.417102 -4.227102)
-			(end 3.175 -5.715)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b7f20896-c07a-4578-9d16-8cbe3ada1ef2")
-		)
-		(fp_arc
-			(start 12.43 -5.616)
-			(mid 11.43 -4.616)
-			(end 10.43 -5.616)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "71b75c7a-2947-4e2e-b63a-0f736399ce94")
-		)
-		(fp_arc
-			(start 19.685 -5.715)
-			(mid 23.277102 -4.227102)
-			(end 24.765 -0.635)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "068d3ccc-d91f-48fc-b7c8-c5b76f735709")
-		)
-		(fp_circle
-			(center 0 -1.322605)
-			(end 0.179605 -1.322605)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(fill yes)
-			(layer "F.SilkS")
-			(uuid "d55117bb-c7c1-4208-a9e3-643d2066fc21")
-		)
-		(fp_line
-			(start -2.286 74.676)
-			(end 25.146 74.676)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "729b4344-9f2f-453f-9e3f-c34db6161d80")
-		)
-		(fp_line
-			(start 25.146 74.676)
-			(end 25.146 -6.096)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4e3c3965-bcc9-4f81-bf43-68c573ba4388")
-		)
-		(fp_line
-			(start -2.286 -6.096)
-			(end -2.286 74.676)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c038e907-d4ff-4473-99c0-025ee1ce16fa")
-		)
-		(fp_line
-			(start -2.286 -6.096)
-			(end 25.146 -6.096)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c22912de-0c01-4d2f-bc35-77746d55f1c2")
-		)
-		(pad "1" thru_hole circle
-			(at 0 0 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A0")
-			(pinfunction "A0_1")
-			(pintype "input")
-			(uuid "6a0750f3-fe94-46e1-852f-922bbe3dd3c9")
-		)
-		(pad "2" thru_hole circle
-			(at 0 2.54 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A1")
-			(pinfunction "A1_2")
-			(pintype "input")
-			(uuid "e07f274a-878d-4bef-b341-31829aa2a658")
-		)
-		(pad "3" thru_hole circle
-			(at 0 5.08 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/5V")
-			(pinfunction "5V_3")
-			(pintype "passive")
-			(uuid "9c00f28c-ea9e-4e9b-981a-8740dcd0c042")
-		)
-		(pad "4" thru_hole circle
-			(at 0 7.62 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A2")
-			(pinfunction "A2_4")
-			(pintype "input")
-			(uuid "9ee51b7a-c0ad-4873-a19c-358e587b8ccf")
-		)
-		(pad "5" thru_hole circle
-			(at 0 10.16 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A3")
-			(pinfunction "A3_5")
-			(pintype "input")
-			(uuid "cf8fbc13-59ce-4b29-81b7-47176e8b85f0")
-		)
-		(pad "6" thru_hole circle
-			(at 0 12.7 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A4")
-			(pinfunction "A4_6")
-			(pintype "input")
-			(uuid "9218b679-d0d3-4235-852b-03565861c0b2")
-		)
-		(pad "7" thru_hole circle
-			(at 0 15.24 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A5")
-			(pinfunction "A5_7")
-			(pintype "input")
-			(uuid "b9721b53-6b3c-40bc-afad-c5978297734d")
-		)
-		(pad "8" thru_hole circle
-			(at 0 17.78 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A6")
-			(pinfunction "A6_8")
-			(pintype "input")
-			(uuid "2df683d7-eefc-4cf3-8484-00e67a7710e2")
-		)
-		(pad "9" thru_hole circle
-			(at 0 20.32 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(pinfunction "GND_9")
-			(pintype "passive")
-			(uuid "f1291777-e59c-4c5c-b60b-5b3701cf5b0c")
-		)
-		(pad "10" thru_hole circle
-			(at 0 22.86 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A7")
-			(pinfunction "A7_10")
-			(pintype "input")
-			(uuid "146b3415-8868-4607-9119-83d4b7ab574f")
-		)
-		(pad "11" thru_hole circle
-			(at 0 25.4 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A8")
-			(pinfunction "A8_11")
-			(pintype "input")
-			(uuid "e75437b3-4ff9-4436-8544-ee2ea6731695")
-		)
-		(pad "12" thru_hole circle
-			(at 0 27.94 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A9")
-			(pinfunction "A9_12")
-			(pintype "input")
-			(uuid "7d05f46a-11c9-469a-922c-4e5e6281ed66")
-		)
-		(pad "13" thru_hole circle
-			(at 0 30.48 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A10")
-			(pinfunction "A10_13")
-			(pintype "input")
-			(uuid "cdbffe89-001f-4143-a0fc-7a30976e5510")
-		)
-		(pad "14" thru_hole circle
-			(at 0 33.02 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Microcode A11")
-			(pinfunction "A11_14")
-			(pintype "input")
-			(uuid "12fcfe02-e2c6-420a-8a54-16acf5ac4e5d")
-		)
-		(pad "15" thru_hole circle
-			(at 0 35.56 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D0")
-			(pinfunction "D0_15")
-			(pintype "tri_state")
-			(uuid "53b8d971-2b1f-42f1-ba70-d84df5ca8bf7")
-		)
-		(pad "16" thru_hole circle
-			(at 0 38.1 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D1")
-			(pinfunction "D1_16")
-			(pintype "tri_state")
-			(uuid "c5e81231-e925-4257-8621-77b2665e246a")
-		)
-		(pad "17" thru_hole circle
-			(at 0 40.64 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D2")
-			(pinfunction "D2_17")
-			(pintype "tri_state")
-			(uuid "ec739b18-bf28-4406-94b6-9680d0e4e3fa")
-		)
-		(pad "18" thru_hole circle
-			(at 0 43.18 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D3")
-			(pinfunction "D3_18")
-			(pintype "tri_state")
-			(uuid "6c76f84d-122f-4b88-8831-6432748bb004")
-		)
-		(pad "19" thru_hole circle
-			(at 0 45.72 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D4")
-			(pinfunction "D4_19")
-			(pintype "tri_state")
-			(uuid "82a1cc6f-21b3-4ff2-baf0-7f019a9453b3")
-		)
-		(pad "20" thru_hole circle
-			(at 0 48.26 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(pinfunction "GND_20")
-			(pintype "passive")
-			(uuid "0462693c-f032-4806-b2d9-0b54df906eba")
-		)
-		(pad "21" thru_hole circle
-			(at 0 50.8 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D5")
-			(pinfunction "D5_21")
-			(pintype "tri_state")
-			(uuid "93a658b5-eda7-4a0e-aed3-8c2a8a5efe9c")
-		)
-		(pad "22" thru_hole circle
-			(at 0 53.34 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D6")
-			(pinfunction "D6_22")
-			(pintype "tri_state")
-			(uuid "8b7ef2e2-99ca-4d4a-96a4-4912ad82a2f0")
-		)
-		(pad "23" thru_hole circle
-			(at 0 55.88 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/D7")
-			(pinfunction "D7_23")
-			(pintype "tri_state")
-			(uuid "fbcfbb91-5029-4e02-a311-2e0ef263eb4c")
-		)
-		(pad "24" thru_hole circle
-			(at 0 58.42 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Load Lane 0")
-			(pinfunction "Lane0_24")
-			(pintype "input")
-			(uuid "214be928-bf0d-4d38-9c3a-4d169275b0aa")
-		)
-		(pad "25" thru_hole circle
-			(at 0 60.96 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Load Lane 1")
-			(pinfunction "Lane1_25")
-			(pintype "input")
-			(uuid "85020d52-bdd4-41f9-9eab-a75da1cacc11")
-		)
-		(pad "26" thru_hole circle
-			(at 0 63.5 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Write Microcode")
-			(pinfunction "Write_26")
-			(pintype "input")
-			(uuid "fbd40d17-b33a-4c71-b26e-4e052b982eab")
-		)
-		(pad "27" thru_hole circle
-			(at 0 66.04 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Run")
-			(pinfunction "Run_27")
-			(pintype "input")
-			(uuid "e92ba44d-f614-401a-a5e8-0afb0c5612e9")
-		)
-		(pad "28" thru_hole circle
-			(at 0 68.58 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/~{Run}")
-			(pinfunction "~{Run}_28")
-			(pintype "input")
-			(uuid "18e5d200-fa43-48e5-a1f2-6aacd1ad42f2")
-		)
-		(pad "29" thru_hole circle
-			(at 22.86 68.58 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Refresh Clear")
-			(pinfunction "Q23_29")
-			(pintype "output")
-			(uuid "0c47a8ec-13ed-400b-86d7-d2e904564ec1")
-		)
-		(pad "30" thru_hole circle
-			(at 22.86 66.04 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Own Main")
-			(pinfunction "Q22_30")
-			(pintype "output")
-			(uuid "64c7bb76-7fb8-42ed-9c21-60ebcb82e627")
-		)
-		(pad "31" thru_hole circle
-			(at 22.86 63.5 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/5V")
-			(pinfunction "5V_31")
-			(pintype "passive")
-			(uuid "c4df82ed-ccf3-4ad6-97d2-c36c236a830a")
-		)
-		(pad "32" thru_hole circle
-			(at 22.86 60.96 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Drive D")
-			(pinfunction "Q21_32")
-			(pintype "output")
-			(uuid "8df2ea2a-42c5-45fd-9efa-0a2789611966")
-		)
-		(pad "33" thru_hole circle
-			(at 22.86 58.42 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Main Read")
-			(pinfunction "Q20_33")
-			(pintype "output")
-			(uuid "72b73a3f-c917-4ae6-b06a-5ca72a68b0e0")
-		)
-		(pad "34" thru_hole circle
-			(at 22.86 55.88 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Transfer")
-			(pinfunction "Q19_34")
-			(pintype "output")
-			(uuid "9bec9209-22ad-4480-80eb-614c701dd7fb")
-		)
-		(pad "35" thru_hole circle
-			(at 22.86 53.34 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Step Unless Last")
-			(pinfunction "Q18_35")
-			(pintype "output")
-			(uuid "64238f9e-e929-44b1-bfe4-2b592551d790")
-		)
-		(pad "36" thru_hole circle
-			(at 22.86 50.8 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Step Always")
-			(pinfunction "Q17_36")
-			(pintype "output")
-			(uuid "1a1b0459-ea30-489c-af39-195afb008c7e")
-		)
-		(pad "37" thru_hole circle
-			(at 22.86 48.26 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(pinfunction "GND_37")
-			(pintype "passive")
-			(uuid "345322a3-e8df-4ee5-a4ae-2f6d3e5dc103")
-		)
-		(pad "38" thru_hole circle
-			(at 22.86 45.72 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Sequencer CLK")
-			(pinfunction "CLK_38")
-			(pintype "input")
-			(uuid "30a15842-c783-4d9d-b839-064a33290711")
-		)
-		(pad "39" thru_hole circle
-			(at 22.86 43.18 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/SDRAM Count")
-			(pinfunction "Q16_39")
-			(pintype "output")
-			(uuid "14a9ecd4-b0f0-4cad-9d1b-18ecfc487341")
-		)
-		(pad "40" thru_hole circle
-			(at 22.86 40.64 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Column A10")
-			(pinfunction "Q15_40")
-			(pintype "output")
-			(uuid "afe9cc3b-11c8-4ff1-96ed-a9df27d5bf1b")
-		)
-		(pad "41" thru_hole circle
-			(at 22.86 38.1 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Row")
-			(pinfunction "Q14_41")
-			(pintype "output")
-			(uuid "7eea9c28-89ae-4d56-8389-aa8814985976")
-		)
-		(pad "42" thru_hole circle
-			(at 22.86 35.56 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/All Chips")
-			(pinfunction "Q13_42")
-			(pintype "output")
-			(uuid "d57eb212-93d2-4e2e-a85b-9125c15e4c4d")
-		)
-		(pad "43" thru_hole circle
-			(at 22.86 33.02 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/DQ Enable")
-			(pinfunction "Q12_43")
-			(pintype "output")
-			(uuid "3ca55934-77d4-4bcf-8e4f-65a5f640f5f3")
-		)
-		(pad "44" thru_hole circle
-			(at 22.86 30.48 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/SDRAM CKE")
-			(pinfunction "Q11_44")
-			(pintype "output")
-			(uuid "96bc1c5e-90ef-4880-9a05-c1a81bfb2616")
-		)
-		(pad "45" thru_hole circle
-			(at 22.86 27.94 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/~{SDRAM WE}")
-			(pinfunction "Q10_45")
-			(pintype "output")
-			(uuid "05f16e58-edb1-420a-9ec1-e9bd93097ef7")
-		)
-		(pad "46" thru_hole circle
-			(at 22.86 25.4 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/~{SDRAM CAS}")
-			(pinfunction "Q9_46")
-			(pintype "output")
-			(uuid "7c077823-2a31-493a-94f8-f1014d137924")
-		)
-		(pad "47" thru_hole circle
-			(at 22.86 22.86 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/~{SDRAM RAS}")
-			(pinfunction "Q8_47")
-			(pintype "output")
-			(uuid "d77efbf2-a522-43a0-89e6-000d13c79f2d")
-		)
-		(pad "48" thru_hole circle
-			(at 22.86 20.32 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/GND")
-			(pinfunction "GND_48")
-			(pintype "passive")
-			(uuid "c7f21707-dc47-4cf4-944e-c9a1b7b0d7d9")
-		)
-		(pad "49" thru_hole circle
-			(at 22.86 17.78 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Done")
-			(pinfunction "Q7_49")
-			(pintype "output")
-			(uuid "ffc83e1f-8b94-41ab-81ef-6aad44d5c0aa")
-		)
-		(pad "50" thru_hole circle
-			(at 22.86 15.24 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/Idle")
-			(pinfunction "Q6_50")
-			(pintype "output")
-			(uuid "8705bc56-aac9-4118-80c3-78a3cb26eb15")
-		)
-		(pad "51" thru_hole circle
-			(at 22.86 12.7 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State5")
-			(pinfunction "Q5_51")
-			(pintype "output")
-			(uuid "1e9655ef-3488-453c-b76c-0e5ce29d72fd")
-		)
-		(pad "52" thru_hole circle
-			(at 22.86 10.16 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State4")
-			(pinfunction "Q4_52")
-			(pintype "output")
-			(uuid "b0d6026f-2bb1-4094-94d5-9ce2cdd92fba")
-		)
-		(pad "53" thru_hole circle
-			(at 22.86 7.62 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State3")
-			(pinfunction "Q3_53")
-			(pintype "output")
-			(uuid "c8831902-5d05-48bd-98af-fd93cc9f40da")
-		)
-		(pad "54" thru_hole circle
-			(at 22.86 5.08 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State2")
-			(pinfunction "Q2_54")
-			(pintype "output")
-			(uuid "01daa27a-706c-4c17-b814-2e1240d3605f")
-		)
-		(pad "55" thru_hole circle
-			(at 22.86 2.54 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State1")
-			(pinfunction "Q1_55")
-			(pintype "output")
-			(uuid "ccba8543-68f8-4d90-ad66-dfb6eb657683")
-		)
-		(pad "56" thru_hole circle
-			(at 22.86 0 270)
-			(size 1.5 1.5)
-			(drill 1)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(net "/State0")
-			(pinfunction "Q0_56")
-			(pintype "output")
-			(uuid "5c572eda-7ae2-4298-8373-ecc09a4b40c8")
-		)
-		(embedded_fonts no)
-		(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.wrl"
-			(offset
-				(xyz 0 0 3)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "HCP65_Parts:HCP65_Device_Decode_Stage_B"
 		(layer "F.Cu")
 		(uuid "2c74f8c5-9c88-4a06-b291-cfc66fd1adbf")
-		(at 36.83 -153.67)
+		(at 26.67 -153.67)
 		(descr "HCP65 Device Decode Stage B")
 		(tags "HCP65 Device Decode Stage B")
 		(property "Reference" "B4"
@@ -6801,6 +6274,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Device Decode Stage B"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "227bdc4a-4a10-44a8-88e6-0de8bdb47c17")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a2364080-7f51-46ae-8667-2ab12967af5e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -7434,6 +6933,97 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "d190de44-a318-45a1-b1ff-5fd2db547836")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Height" "8.2"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e0ccee16-f04f-4978-8404-83b9084b32e7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Name" "Microchip"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cda799a4-f843-4c91-9ec9-4820a8e77cd3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Part_Number" "SST39VF010-70-4I-NHE"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ce893906-70eb-48fe-89ca-7698c2b4a0bc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Part Number" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "68346be9-6d1e-4a20-878b-85c11d97b669")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Price/Stock" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "059cc0df-ca90-43ca-85e7-c9aa5ab27417")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "SST39VF010-70"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5eaf0644-c0fb-479d-a9b6-9e0608a4624d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Garbage" "Preci-Dip 1.27mm Pitch Female PLCC Socket, 32 Way, Through Hole, Tin Plated Contacts 1A"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "860e444b-70ae-4d58-bc3b-a92fa958111d")
 			(effects
 				(font
 					(size 1 1)
@@ -8290,7 +7880,7 @@
 	(footprint "HCP65_Parts:HCP65_Device_Decode_Stage_B"
 		(layer "F.Cu")
 		(uuid "442b86c7-8a1e-43a3-b124-e2713bf0a94d")
-		(at 57.15 -118.11)
+		(at 46.99 -118.11)
 		(descr "HCP65 Device Decode Stage B")
 		(tags "HCP65 Device Decode Stage B")
 		(property "Reference" "B3"
@@ -8338,6 +7928,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Device Decode Stage B"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "46e64a2b-34b3-420e-9507-04b6a7cd67bf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a2887cf6-ed00-410d-8a2d-917259ef5f97")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -8900,7 +8516,7 @@
 	(footprint "HCP65_Parts:HCP65_State_Reader_8bit"
 		(layer "F.Cu")
 		(uuid "598c0678-a52a-47dc-8f21-9da2c6f09d71")
-		(at 16.51 -153.67)
+		(at 6.35 -153.67)
 		(descr "HCP65 State Reader 8bit")
 		(tags "HCP65 State Reader 8bit")
 		(property "Reference" "B25"
@@ -8949,6 +8565,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "State Reader 8bit"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "773d7c9b-ce14-4183-9749-0f1c1cc33757")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -9471,6 +9100,71 @@
 				)
 			)
 		)
+		(property "Height" "1.8"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8934c1d9-1bd7-41cc-8b8d-ae96da506430")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Name" "STMicroelectronics"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9b5182c3-f541-4c15-becf-e2f5446255d5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Part_Number" "LD1117S50C"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a07ee681-b6d6-4077-84ca-4835af9f9148")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "LD1117S50"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b91fcd04-c536-476c-9040-93345ae00e1d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Garbage" "IC: voltage regulator; LDO, linear, fixed; 5.0V; 0.95A; SOT223; SMD"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8162d838-e84f-43d1-8390-65f3ced7f350")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/7e75b6d7-1f7b-48aa-89f4-6dffcdbfddd7")
 		(sheetname "/")
 		(sheetfile "SDRAM Board.kicad_sch")
@@ -9676,7 +9370,7 @@
 	(footprint "HCP65_Parts:HCP65_Clock_Hold_Standard"
 		(layer "F.Cu")
 		(uuid "6353f04e-5285-4f31-b471-5e3039c320b6")
-		(at 16.51 -72.39)
+		(at 6.35 -72.39)
 		(descr "HCP65 Clock Hold Standard")
 		(tags "HCP65 Clock Hold Standard")
 		(property "Reference" "B5"
@@ -9724,6 +9418,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Clock Hold Standard"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3cf06666-9627-4e4a-872a-8c136309536a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "be7431e5-167e-4c88-babd-0cab0c85de34")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -10245,6 +9965,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Device Buffer"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1f7a1c2f-4e61-4c5e-bfd1-32bb4c5bb825")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Device Buffer/Device Buffer.kicad_sch"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6d04a32e-d8e0-4ba0-b75c-3968e6f22e8f")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -11161,11 +10907,11 @@
 	(footprint "SamacSys_Parts:R_0805"
 		(layer "F.Cu")
 		(uuid "6b6830a7-c620-4e64-b50d-b76272bb7837")
-		(at 187.96 -153.67 90)
+		(at 180.34 -87.63 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R6"
-			(at 0 -2.032 270)
+			(at 0 -2.032 90)
 			(layer "F.SilkS")
 			(uuid "24eec775-5877-4c43-8593-287f8aee7298")
 			(effects
@@ -11222,16 +10968,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.725 0.227064)
-			(end 0.725 -0.227064)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c17369ee-d959-4bb3-820b-612773482ecc")
-		)
-		(fp_line
 			(start -0.745 0.227064)
 			(end -0.745 -0.227064)
 			(stroke
@@ -11242,34 +10978,14 @@
 			(uuid "f03b72b4-c389-4d15-a100-936e82def6d4")
 		)
 		(fp_line
-			(start 0.94 -1.68)
-			(end 0.94 1.68)
+			(start 0.725 0.227064)
+			(end 0.725 -0.227064)
 			(stroke
-				(width 0.05)
+				(width 0.12)
 				(type solid)
 			)
-			(layer "F.CrtYd")
-			(uuid "04bfa1a8-4ace-4d71-a95f-6efdddb02346")
-		)
-		(fp_line
-			(start -0.96 -1.68)
-			(end 0.94 -1.68)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8b6eede4-fe7e-49bf-9a9b-cd239dd40eda")
-		)
-		(fp_line
-			(start 0.94 1.68)
-			(end -0.96 1.68)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8624c007-8a46-4097-8590-e782adb9d99b")
+			(layer "F.SilkS")
+			(uuid "c17369ee-d959-4bb3-820b-612773482ecc")
 		)
 		(fp_line
 			(start -0.96 1.68)
@@ -11282,24 +10998,44 @@
 			(uuid "c86d7e3e-f998-49b1-8d70-427c1b1f1b79")
 		)
 		(fp_line
-			(start 0.615 -1)
-			(end 0.615 1)
+			(start 0.94 1.68)
+			(end -0.96 1.68)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "ca8e562d-644d-4598-919d-25593517c10b")
+			(layer "F.CrtYd")
+			(uuid "8624c007-8a46-4097-8590-e782adb9d99b")
 		)
 		(fp_line
-			(start -0.635 -1)
-			(end 0.615 -1)
+			(start -0.96 -1.68)
+			(end 0.94 -1.68)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "8b6eede4-fe7e-49bf-9a9b-cd239dd40eda")
+		)
+		(fp_line
+			(start 0.94 -1.68)
+			(end 0.94 1.68)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "04bfa1a8-4ace-4d71-a95f-6efdddb02346")
+		)
+		(fp_line
+			(start -0.635 1)
+			(end -0.635 -1)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "0d744a42-de20-4a02-b011-30949fdc951b")
+			(uuid "9c30fe15-d1f9-4cb3-a5da-b54d0134e1b2")
 		)
 		(fp_line
 			(start 0.615 1)
@@ -11312,17 +11048,27 @@
 			(uuid "48183b54-9e88-49b7-9af3-3c8d94596a7e")
 		)
 		(fp_line
-			(start -0.635 1)
-			(end -0.635 -1)
+			(start -0.635 -1)
+			(end 0.615 -1)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "9c30fe15-d1f9-4cb3-a5da-b54d0134e1b2")
+			(uuid "0d744a42-de20-4a02-b011-30949fdc951b")
+		)
+		(fp_line
+			(start 0.615 -1)
+			(end 0.615 1)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "ca8e562d-644d-4598-919d-25593517c10b")
 		)
 		(pad "1" smd roundrect
-			(at -0.01 0.9125 180)
+			(at -0.01 0.9125)
 			(size 1.025 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
@@ -11332,7 +11078,7 @@
 			(uuid "eae3db45-eaa6-47d4-a56c-c630dee00106")
 		)
 		(pad "2" smd roundrect
-			(at -0.01 -0.9125 180)
+			(at -0.01 -0.9125)
 			(size 1.025 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
@@ -12621,6 +12367,110 @@
 				)
 			)
 		)
+		(property "Height" "1.3"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ff8752d9-eb72-4049-8576-dbcac67dbbac")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Name" "Diodes Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "531807e6-0ed5-43d1-92ac-b5bb709b5e5c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Part_Number" "AP7365-33WG-7"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "eedfdb63-8a8e-47e2-bc48-54b68c60ebac")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Part Number" "621-AP7365-33WG-7"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6c74db91-7a6e-4dc5-9c49-64c38e60acfd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Diodes-Incorporated/AP7365-33WG-7?qs=abZ1nkZpTuOZFvxvoFPL0w%3D%3D"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "86d140c4-418d-46bd-93ef-8f30fb12959c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Arrow Part Number" "AP7365-33WG-7"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "be290f63-1901-4863-89bf-a2b876cc2c2e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Arrow Price/Stock" "https://www.arrow.com/en/products/ap7365-33wg-7/diodes-incorporated?region=nac"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9928e90d-acfa-4ae3-96b9-6a49e3dcfa6f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "AP7365"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3f88b6d7-79ab-470a-af12-82028ff9a87e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/4a407e02-bef7-4d55-b8d2-2cf7666393c6")
 		(sheetname "/")
 		(sheetfile "SDRAM Board.kicad_sch")
@@ -13224,7 +13074,7 @@
 	(footprint "HCP65_Parts:HCP65_SDRAM_Clock"
 		(layer "F.Cu")
 		(uuid "9168bd4b-438c-4168-8947-19857013cc9a")
-		(at 133.35 -13.97 180)
+		(at 123.19 -13.97 180)
 		(descr "HCP65 SDRAM Clock")
 		(tags "HCP65 SDRAM Clock")
 		(property "Reference" "B30"
@@ -13272,6 +13122,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "SDRAM Clock"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1599b2d9-ff0a-4d84-bbed-f4d2f747adc2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "774284de-7443-48e6-908c-b865a8598952")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -13742,6 +13618,784 @@
 			)
 		)
 	)
+	(footprint "HCP65_Parts:HCP65_Microcode_Memory_4K_x_24"
+		(layer "F.Cu")
+		(uuid "9cc6d95c-1b24-4d3b-a6fb-ef6699213814")
+		(at 212.09 -149.86 -90)
+		(descr "HCP65 Microcode Memory 4K x 24")
+		(tags "HCP65 Microcode Memory 4K x 24")
+		(property "Reference" "B29"
+			(at 11.43 -3.81 270)
+			(layer "F.SilkS")
+			(uuid "7b2e7703-15ee-4471-819c-5a9d4e531813")
+			(effects
+				(font
+					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "Microcode Memory 4K x 24"
+			(at 11.43 77.47 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f91497d1-55f9-4436-8d7c-bd0129c1b871")
+			(effects
+				(font
+					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5f0746aa-6924-46d7-8d8b-17024243d63e")
+			(effects
+				(font
+					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Description" "Microcode Memory 4K x 24"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4ac851c0-d6f4-4870-b851-65a52a438105")
+			(effects
+				(font
+					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Microcode Memory 4K x 24"
+			(at 11.557 75.311 270)
+			(unlocked yes)
+			(layer "F.SilkS")
+			(uuid "2b77cc5c-51e3-49a3-8331-75b3212ac285")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.2)
+					(bold yes)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "03ba36a5-3b7a-4ff8-88a0-7216cf7de2d1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/df229a2f-4ac8-5f90-80cc-21673fbd364d")
+		(sheetname "/")
+		(sheetfile "SDRAM Board.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start 19.685 74.295)
+			(end 3.175 74.295)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "49006903-bb1b-4a18-91ba-ce464d27b70c")
+		)
+		(fp_line
+			(start 24.765 69.215)
+			(end 24.765 -0.635)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "26fa11ff-2ed9-4fba-9ac5-153d36ee4abb")
+		)
+		(fp_line
+			(start -1.905 -0.635)
+			(end -1.905 69.215)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "579f4bdf-9043-4b48-b7ae-3d3dd1e85c31")
+		)
+		(fp_line
+			(start 10.43 -5.616)
+			(end 2.286 -5.616)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "804b0930-656a-4138-b53b-4fd555ff6aa3")
+		)
+		(fp_line
+			(start 20.574 -5.616)
+			(end 12.43 -5.616)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "8af03f8b-c814-4639-a042-7124f081e939")
+		)
+		(fp_line
+			(start 10.414 -5.715)
+			(end 3.175 -5.715)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "51b72a6f-b03a-4ac4-867d-d63ee5b5874f")
+		)
+		(fp_line
+			(start 19.685 -5.715)
+			(end 12.446 -5.715)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "2db71d64-cc7a-4716-a1b1-26d2d1980fd8")
+		)
+		(fp_arc
+			(start 3.175 74.295)
+			(mid -0.417102 72.807102)
+			(end -1.905 69.215)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "816c6ec0-29fd-4a7e-8511-921cd97d4ba6")
+		)
+		(fp_arc
+			(start 24.765 69.215)
+			(mid 23.277102 72.807102)
+			(end 19.685 74.295)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "75b842b1-a6fc-4d59-a384-589f733efcf9")
+		)
+		(fp_arc
+			(start -1.905 -0.635)
+			(mid -0.417102 -4.227102)
+			(end 3.175 -5.715)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "9b89661e-b641-429b-bc2e-e5699f7966a0")
+		)
+		(fp_arc
+			(start 12.43 -5.616)
+			(mid 11.43 -4.616)
+			(end 10.43 -5.616)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "fbf1f059-279d-4bfa-bd79-782c920982a0")
+		)
+		(fp_arc
+			(start 19.685 -5.715)
+			(mid 23.277102 -4.227102)
+			(end 24.765 -0.635)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "e160f7bb-16b4-4fda-aa13-91fe71d4425b")
+		)
+		(fp_circle
+			(center 0 -1.322605)
+			(end 0.179605 -1.322605)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "dbbbf829-c1b8-4f47-b3f2-4d86d42099a0")
+		)
+		(fp_line
+			(start -2.286 74.676)
+			(end 25.146 74.676)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "b03b337f-10f2-4710-bb45-19f201eec77b")
+		)
+		(fp_line
+			(start 25.146 74.676)
+			(end 25.146 -6.096)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "6c89c44c-f9c3-408a-bfd5-5506ac492842")
+		)
+		(fp_line
+			(start -2.286 -6.096)
+			(end -2.286 74.676)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "88c91b84-bf6c-4167-9914-4607b0752c7d")
+		)
+		(fp_line
+			(start -2.286 -6.096)
+			(end 25.146 -6.096)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "88cfbf36-b68b-49e4-b2bb-4261bd8b838a")
+		)
+		(pad "1" thru_hole circle
+			(at 0 0 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/~{SDRAM RAS}")
+			(uuid "f69a32a3-af85-4125-87ce-3ebd4b6f30ec")
+		)
+		(pad "2" thru_hole circle
+			(at 0 2.54 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/~{SDRAM CAS}")
+			(uuid "9e70c2ea-ad35-4a17-80e8-2d61f6772cc2")
+		)
+		(pad "3" thru_hole circle
+			(at 0 5.08 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/5V")
+			(uuid "89af24e6-6faa-4bbd-9502-cbc6b4a69d7e")
+		)
+		(pad "4" thru_hole circle
+			(at 0 7.62 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/SDRAM CKE")
+			(uuid "bdfb7009-0c52-4532-a896-653251f98070")
+		)
+		(pad "5" thru_hole circle
+			(at 0 10.16 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Run")
+			(uuid "70465f96-0db9-433e-bb85-3fd96503e275")
+		)
+		(pad "6" thru_hole circle
+			(at 0 12.7 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D0")
+			(uuid "00975378-a1d7-470b-8626-eb5edc32af22")
+		)
+		(pad "7" thru_hole circle
+			(at 0 15.24 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D1")
+			(uuid "4b8863d1-e1f8-4764-a6f7-8ddd9284b898")
+		)
+		(pad "8" thru_hole circle
+			(at 0 17.78 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D2")
+			(uuid "2fa80fe6-c6e3-4018-aae6-45bf8f344aee")
+		)
+		(pad "9" thru_hole circle
+			(at 0 20.32 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "c0dc5601-ec07-4a3f-887b-7f7a10c5ecbb")
+		)
+		(pad "10" thru_hole circle
+			(at 0 22.86 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D3")
+			(uuid "4d496312-f1a4-4d04-a1ea-b0e002508242")
+		)
+		(pad "11" thru_hole circle
+			(at 0 25.4 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D5")
+			(uuid "1e702f6b-f2f1-41a9-b88e-b03d583e0869")
+		)
+		(pad "12" thru_hole circle
+			(at 0 27.94 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/~{Run}")
+			(uuid "7d79ed77-d493-48d2-b0c5-f866629b72b8")
+		)
+		(pad "13" thru_hole circle
+			(at 0 30.48 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D6")
+			(uuid "aca83353-99b3-4217-a515-fec1aa600581")
+		)
+		(pad "14" thru_hole circle
+			(at 0 33.02 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D7")
+			(uuid "8c090845-9007-4a6f-986d-e5847278fd6c")
+		)
+		(pad "15" thru_hole circle
+			(at 0 35.56 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A11")
+			(uuid "78b71013-3b0c-4eff-868b-f82670039cc6")
+		)
+		(pad "16" thru_hole circle
+			(at 0 38.1 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A9")
+			(uuid "ef45e8d1-68b4-4b99-ac62-53825cb5c982")
+		)
+		(pad "17" thru_hole circle
+			(at 0 40.64 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A8")
+			(uuid "cc050c00-cefd-44f9-bead-6e7092209fad")
+		)
+		(pad "18" thru_hole circle
+			(at 0 43.18 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Write Microcode")
+			(uuid "2bc95e1d-2949-4a1b-9a57-7e4949e7b271")
+		)
+		(pad "19" thru_hole circle
+			(at 0 45.72 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A6")
+			(uuid "9dc99b52-ed50-45ab-a9c9-b8cd3d1c662b")
+		)
+		(pad "20" thru_hole circle
+			(at 0 48.26 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "9a226480-fbc6-45bf-8bbb-73c8562a4e7a")
+		)
+		(pad "21" thru_hole circle
+			(at 0 50.8 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A5")
+			(uuid "6f6d189d-f46b-48bc-99c6-6a0ed5c44b62")
+		)
+		(pad "22" thru_hole circle
+			(at 0 53.34 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/D4")
+			(uuid "7154edfb-1a85-45d2-89e7-bb09996a8792")
+		)
+		(pad "23" thru_hole circle
+			(at 0 55.88 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Step Always")
+			(uuid "9be26bc2-0398-445d-aab7-5b77bbb84802")
+		)
+		(pad "24" thru_hole circle
+			(at 0 58.42 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Step Unless Last")
+			(uuid "1cd4c576-b978-45e2-b821-40e4d5ceea32")
+		)
+		(pad "25" thru_hole circle
+			(at 0 60.96 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Transfer")
+			(uuid "744534c3-9b1b-45d8-b496-953c42b03628")
+		)
+		(pad "26" thru_hole circle
+			(at 0 63.5 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A7")
+			(uuid "98bff83b-f553-4ef5-b7ce-dfb85398f8ad")
+		)
+		(pad "27" thru_hole circle
+			(at 0 66.04 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A4")
+			(uuid "f2c383c1-b4a9-4b30-a7f9-c71c9d1cfddd")
+		)
+		(pad "28" thru_hole circle
+			(at 0 68.58 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A3")
+			(uuid "dd327cfc-a968-4dd5-925e-0f8eef4ba5eb")
+		)
+		(pad "29" thru_hole circle
+			(at 22.86 68.58 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A2")
+			(uuid "609543c1-519d-489b-91e4-749836583acb")
+		)
+		(pad "30" thru_hole circle
+			(at 22.86 66.04 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A1")
+			(uuid "28bf6623-f92d-424f-98dd-f913f22ab2fa")
+		)
+		(pad "31" thru_hole circle
+			(at 22.86 63.5 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/5V")
+			(uuid "f9e85d2e-4bd3-42eb-be1d-b5edae3b3c87")
+		)
+		(pad "32" thru_hole circle
+			(at 22.86 60.96 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A10")
+			(uuid "af9c6b14-4540-43f8-bc35-0698206165ec")
+		)
+		(pad "33" thru_hole circle
+			(at 22.86 58.42 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Microcode A0")
+			(uuid "b8baf1a7-bd02-4d41-9453-aee5bae31604")
+		)
+		(pad "34" thru_hole circle
+			(at 22.86 55.88 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Main Read")
+			(uuid "c37c3a11-b2d2-4e72-a9e2-0542d15de0ad")
+		)
+		(pad "35" thru_hole circle
+			(at 22.86 53.34 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Drive D")
+			(uuid "d1f3e1c0-e99d-44f1-a9ee-eb19d2ad067b")
+		)
+		(pad "36" thru_hole circle
+			(at 22.86 50.8 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Own Main")
+			(uuid "f9969f37-7a01-4977-b1c4-8f1f67a104b9")
+		)
+		(pad "37" thru_hole circle
+			(at 22.86 48.26 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "83daf8f1-936f-4cf0-a6c0-3023e09a6559")
+		)
+		(pad "38" thru_hole circle
+			(at 22.86 45.72 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Sequencer CLK")
+			(uuid "08e06cda-36f8-4776-8582-09d964367be8")
+		)
+		(pad "39" thru_hole circle
+			(at 22.86 43.18 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/SDRAM Count")
+			(uuid "68a661c7-7e87-4f8f-8f85-6d6e1aee7cf4")
+		)
+		(pad "40" thru_hole circle
+			(at 22.86 40.64 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Load Lane 1")
+			(uuid "745e903c-6199-4af7-adfb-e74ea7196384")
+		)
+		(pad "41" thru_hole circle
+			(at 22.86 38.1 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State3")
+			(uuid "68554f0e-cdd1-43c2-80b9-51290a649d13")
+		)
+		(pad "42" thru_hole circle
+			(at 22.86 35.56 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Load Lane 0")
+			(uuid "39f5a347-81ca-4ea4-8c0f-419eddc09015")
+		)
+		(pad "43" thru_hole circle
+			(at 22.86 33.02 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Refresh Clear")
+			(uuid "a59a6a23-421a-4663-b67f-8554baffb944")
+		)
+		(pad "44" thru_hole circle
+			(at 22.86 30.48 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State4")
+			(uuid "ac8aa219-d2be-4f49-a76e-d4d99295f92f")
+		)
+		(pad "45" thru_hole circle
+			(at 22.86 27.94 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State5")
+			(uuid "c456c38e-6c6f-4329-b142-5fa89a8bd6f9")
+		)
+		(pad "46" thru_hole circle
+			(at 22.86 25.4 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Idle")
+			(uuid "163b92d8-1e71-4928-a0b0-2f06efd087eb")
+		)
+		(pad "47" thru_hole circle
+			(at 22.86 22.86 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Done")
+			(uuid "ba00c54c-d920-459c-b1b7-ba522765900b")
+		)
+		(pad "48" thru_hole circle
+			(at 22.86 20.32 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/GND")
+			(uuid "35cd2f1f-af30-4690-a1df-634eec512073")
+		)
+		(pad "49" thru_hole circle
+			(at 22.86 17.78 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State2")
+			(uuid "c5018a30-a43f-417d-8a4f-ab2221ed5c7c")
+		)
+		(pad "50" thru_hole circle
+			(at 22.86 15.24 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State1")
+			(uuid "fa9913f5-1816-47e3-a630-59a078611ecc")
+		)
+		(pad "51" thru_hole circle
+			(at 22.86 12.7 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/State0")
+			(uuid "cf0ab252-2eec-4105-badc-f66fa26882a2")
+		)
+		(pad "52" thru_hole circle
+			(at 22.86 10.16 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/DQ Enable")
+			(uuid "22194abd-961b-4e4c-9ba8-b0ecef480b86")
+		)
+		(pad "53" thru_hole circle
+			(at 22.86 7.62 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/All Chips")
+			(uuid "903f4a2b-262a-4ddb-bdb4-1e184b2a5924")
+		)
+		(pad "54" thru_hole circle
+			(at 22.86 5.08 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Row")
+			(uuid "b5a471d0-0a97-4330-ae0e-c00716b1e850")
+		)
+		(pad "55" thru_hole circle
+			(at 22.86 2.54 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/Column A10")
+			(uuid "f20dab28-6421-4bee-a678-0c8c080e11ac")
+		)
+		(pad "56" thru_hole circle
+			(at 22.86 0 270)
+			(size 1.5 1.5)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/~{SDRAM WE}")
+			(uuid "92765f75-ea73-4a90-b6eb-deb997e8e1ad")
+		)
+		(embedded_fonts no)
+		(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.wrl"
+			(offset
+				(xyz 0 0 3)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "SamacSys_Parts:C_0805"
 		(layer "F.Cu")
 		(uuid "9ddc4ae1-e628-4a44-b458-ed0a3c82e337")
@@ -13940,11 +14594,11 @@
 	(footprint "SamacSys_Parts:R_0805"
 		(layer "F.Cu")
 		(uuid "a2eaf424-5709-4821-95f6-594b3fd5cc77")
-		(at 180.34 -153.67 90)
+		(at 77.8275 -95.26 90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R5"
-			(at 0 -2.032 270)
+			(at 0 -2.032 90)
 			(layer "F.SilkS")
 			(uuid "16b2e582-95b7-4ebc-aae2-8cbb4e02c8e1")
 			(effects
@@ -14376,6 +15030,110 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Height" "15.4"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7d5e9600-3b7e-4c72-9aa1-520f6bcf7985")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Name" "EDAC"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "abb3b43e-655b-4040-b49b-09ea5ddcef1f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer_Part_Number" "395-098-520-350"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c515bdf9-f7e9-4bb5-86ff-8edea29f950f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Part Number" "587-395-098-520-350"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c7258a04-abf7-45bd-938e-4b6c8b31d64b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/EDAC/395-098-520-350?qs=U4pz39agNJAWEyGruTa5gg%3D%3D"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b5caab86-1f8c-4406-aed8-4237713ebf55")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Arrow Part Number" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fbb0190d-30c0-4b99-9563-a85082b4d549")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Arrow Price/Stock" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c6f76eb8-d6e4-40dc-9d5b-25ad8fd80035")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Garbage" "Standard Card Edge Connectors 98P Solder Tail 5.08mm ROW SPACE"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f1280efd-b92d-4126-8065-ec01834e51bb")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -17400,7 +18158,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "adb436ad-5586-4c5b-97ba-b789ad0a8398")
-		(at 133.35 -49.53 180)
+		(at 123.19 -49.53 180)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B27"
@@ -17448,6 +18206,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6d5a7f43-903f-4578-87d2-64cfd4e7e8a4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -19192,7 +19963,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "bc4eecad-e701-48bb-9aff-ae68e9c2b634")
-		(at 11.43 -49.53 180)
+		(at 1.27 -49.53 180)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B26"
@@ -19240,6 +20011,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "69ff7894-7e2f-4411-a57f-a90564531ce7")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -19890,7 +20674,7 @@
 	(footprint "HCP65_Parts:HCP65_Flags_Interrupt"
 		(layer "F.Cu")
 		(uuid "d04465d1-2d4f-4088-9706-4b2808711972")
-		(at 57.15 -72.39)
+		(at 46.99 -72.39)
 		(descr "HCP65 Flags Interrupt")
 		(tags "HCP65 Flags Enable Interrupt DAC 2.54mm 22.86mm")
 		(property "Reference" "B6"
@@ -19938,6 +20722,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Flags & Interrupt"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cd5284cb-db9b-4c25-a7e3-96258515b386")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6797a991-5629-446f-84ab-344397f99f37")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -20500,7 +21310,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "d31c1065-7812-423c-8939-07e24e1ce6c7")
-		(at -3.81 -153.67)
+		(at -13.97 -153.67)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B28"
@@ -20548,6 +21358,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9edb43f3-3bc3-488b-98c3-d01adc2b9870")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -21198,7 +22021,7 @@
 	(footprint "HCP65_Parts:HCP65_SDRAM_Conditions"
 		(layer "F.Cu")
 		(uuid "d56ff351-67fb-4279-aa4a-88a4bae01570")
-		(at 77.47 -153.67)
+		(at 67.31 -153.67)
 		(descr "HCP65 SDRAM Conditions")
 		(tags "HCP65 SDRAM Conditions")
 		(property "Reference" "B33"
@@ -21246,6 +22069,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "SDRAM Conditions"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "219fb635-b5c2-419c-9734-e4d8cbf3cbfa")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM Conditions/SDRAM Conditions.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "16aa6854-50d1-46d0-a7f4-ff5b939316d0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -22073,7 +22922,7 @@
 	(footprint "HCP65_Parts:HCP65_State_Reader_8bit"
 		(layer "F.Cu")
 		(uuid "e2e0cf47-b4f2-4a43-930e-5a86c0f7c19a")
-		(at 57.15 -153.67)
+		(at 46.99 -153.67)
 		(descr "HCP65 State Reader 8bit")
 		(tags "HCP65 State Reader 8bit")
 		(property "Reference" "B24"
@@ -22122,6 +22971,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "State Reader 8bit"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e7dfa0e4-e2ec-4bd9-9218-1e146084658a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -22595,7 +23457,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "ebb06a1f-2c30-46ec-b281-a90757f1dbdb")
-		(at 154.94 -13.97 180)
+		(at 144.78 -13.97 180)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B22"
@@ -22643,6 +23505,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "96c82c32-e2e9-4c71-abbc-a4570740900a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -23293,7 +24168,7 @@
 	(footprint "HCP65_Parts:HCP65_Selector_12bit"
 		(layer "F.Cu")
 		(uuid "ecd6aff2-789c-46a2-9f0e-c80e4a3d2cee")
-		(at 180.34 -62.23)
+		(at 170.18 -62.23)
 		(descr "HCP65 Selector 12bit")
 		(tags "HCP65 Selector 12bit")
 		(property "Reference" "B23"
@@ -23341,6 +24216,32 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Selector 12bit"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "efbbb437-b23d-43cc-9fdb-ea8d5ee6e278")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "170a3134-b24f-4e3e-883d-59983352dee4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -23981,7 +24882,7 @@
 	(footprint "HCP65_Parts:HCP65_Main_Memory_Data"
 		(layer "F.Cu")
 		(uuid "f40e98d8-2b82-402d-b168-f77f4dc7a552")
-		(at 92.71 -39.37 180)
+		(at 82.55 -39.37 180)
 		(descr "HCP65 Main Memory Data")
 		(tags "HCP65 Main Memory Data")
 		(property "Reference" "B9"
@@ -24029,6 +24930,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Main Memory Data"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e8fb3dae-e72d-446c-901a-278a62f86668")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -24591,7 +25505,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "f583c274-be99-40f8-bb90-340f703a80f5")
-		(at 215.9 -13.97 180)
+		(at 205.74 -13.97 180)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B21"
@@ -24639,6 +25553,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "12f8fe07-7f65-4a64-9fe9-0e65310d1b8e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -25289,7 +26216,7 @@
 	(footprint "HCP65_Parts:HCP65_Counter_16bit"
 		(layer "F.Cu")
 		(uuid "f93d70b8-e3ba-4479-82ff-0c48fba56669")
-		(at 113.03 -105.41 180)
+		(at 102.87 -105.41 180)
 		(descr "HCP65 Counter 16bit")
 		(tags "HCP65 Counter 16bit")
 		(property "Reference" "B19"
@@ -25337,6 +26264,19 @@
 			(effects
 				(font
 					(size 0.635 0.635)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Silkscreen" "Counter 16bit"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ff9ea86b-09ee-474d-9e1e-ed19c1796656")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)

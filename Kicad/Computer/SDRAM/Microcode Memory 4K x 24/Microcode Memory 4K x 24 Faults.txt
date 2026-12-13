@@ -24,4 +24,5 @@ Checked and found right
   - Every IC with a 1µF on its own supply, the AP7365's two 10µFs, every unused input tied; ERC clean.
   - The SRAMs' 5V outputs reach only the 74LVC273s' inputs and the 74LVC541s' outputs, which are off while the SRAMs
     drive (OE1 on Run): both 5V tolerant.  Their inputs come from this board's 3.3V logic (VIH 2.2V).
-  - All 50 signal pins used; CLK (pin 38) beside GND (37).
+  - All 50 signal pins used; CLK (pin 38) beside GND (37).  Re-pinned 2026-12-13 from the hand placement
+    (SDRAMBoardPlan.txt), CLK kept where it was.

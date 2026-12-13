@@ -565,39 +565,45 @@ against what is inside the pin rows (W15.24mm boards are about 12.5mm wide insid
   onto the SDRAM Conditions board (2026-12-12).
 
   Microcode Memory 4K x 24 (56 pins, W22.86mm, 26.7 x 80.0mm; HQ1): IC10 (74LVC139), IC12-IC14 (IS61C256AL-12TLI),
-  IC15-IC17 (74LVC541), IC18-IC20 (74LVC273), a 74LVC1G00 (~Write).  About 875mm² of 1,560, 56%.  Its pins are
-  named for the board, not this use: Q0-Q7 are IC18 (State0-5, Idle, Done), Q8-Q15 IC19 (~RAS, ~CAS, ~WE, CKE, DQ
-  Enable, All Chips, Row, Column A10), Q16-Q23 IC20 (SDRAM Count, Step Always, Step Unless Last, Transfer, Main
-  Read, Drive D, Own Main, Refresh Clear).  Every one of the 50 signal pins is used.
+  IC15-IC17 (74LVC541), IC18-IC20 (74LVC273), a 74LVC1G00 (~Write).  About 875mm² of 1,560, 56%.  It went to 64 pins for
+  routing room (2026-12-13), and came back to 56 the same day once I'd placed the parts by hand in the 56 pin length:
+  three lanes of SRAM, '541 and '273, the '139 and the 1G00 between them.  The header was then re-pinned from that
+  placement, each signal on the free pin nearest its chips (a minimum cost match, then swaps while the ratsnest crossed
+  less): the longest pin to chip run went from 42mm to 16mm and the ratsnest from 1,920mm to 1,555mm.  The power pins
+  stay the standard 56 pin ones, and CLK stays on 38, beside GND (37), swapped back with Q23.  Its pins are named for
+  the board, not this use: Q0-Q7 are IC18 (State0-5, Idle, Done), Q8-Q15 IC19 (~RAS, ~CAS, ~WE, CKE, DQ Enable, All
+  Chips, Row, Column A10), Q16-Q23 IC20 (SDRAM Count, Step Always, Step Unless Last, Transfer, Main Read, Drive D, Own
+  Main, Refresh Clear).  Every one of the 50 signal pins is used.  On the SDRAM Board's sheet R5 (CKE's pull down) was
+  wired to B29's CKE pin; with CKE moved to the other side it takes an SDRAM CKE label instead.
 
-     1 A0              56 Q0
-     2 A1              55 Q1
-     3 5V              54 Q2
-     4 A2              53 Q3
-     5 A3              52 Q4
-     6 A4              51 Q5
-     7 A5              50 Q6
-     8 A6              49 Q7
+     1 Q8              56 Q10
+     2 Q9              55 Q15
+     3 5V              54 Q14
+     4 Q11             53 Q13
+     5 Run             52 Q12
+     6 D0              51 Q0
+     7 D1              50 Q1
+     8 D2              49 Q2
      9 GND             48 GND
-    10 A7              47 Q8
-    11 A8              46 Q9
-    12 A9              45 Q10
-    13 A10             44 Q11
-    14 A11             43 Q12
-    15 D0              42 Q13
-    16 D1              41 Q14
-    17 D2              40 Q15
-    18 D3              39 Q16
-    19 D4              38 CLK
+    10 D3              47 Q7
+    11 D5              46 Q6
+    12 ~Run            45 Q5
+    13 D6              44 Q4
+    14 D7              43 Q23
+    15 A11             42 Lane0
+    16 A9              41 Q3
+    17 A8              40 Lane1
+    18 Write           39 Q16
+    19 A6              38 CLK
     20 GND             37 GND
-    21 D5              36 Q17
-    22 D6              35 Q18
-    23 D7              34 Q19
-    24 Lane0           33 Q20
-    25 Lane1           32 Q21
-    26 Write           31 5V
-    27 Run             30 Q22
-    28 ~Run            29 Q23
+    21 A5              36 Q22
+    22 D4              35 Q21
+    23 Q17             34 Q20
+    24 Q18             33 A0
+    25 Q19             32 A10
+    26 A7              31 5V
+    27 A4              30 A1
+    28 A3              29 A2
 
   SDRAM Conditions (56 pins, W15.24mm, 18.8 x 73.8mm): IC21 (74LVC273), IC22 (74LVC74), IC23 (74LVC161), IC24
   (74LVC1G332), IC25 (74LVC32), a 74LVC04 and a 74LVC1G04 (the seven inverters: ~All Chips, ~Last, ~Write Command,
