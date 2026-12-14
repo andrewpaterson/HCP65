@@ -869,7 +869,7 @@ static bool IR816SwapsInA(CIRW65C816Code* pcCode, size uiFrom, const char* szWor
 // store through a pointer might be to it, an address taken local).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IR816KeepsAWord(SIRW65C816Line* psLine, const char* szA)
+static bool IR816KeepsAWord(SIRW65C816Line* psLine, const char* szA, size uiA)
 {
 	if ((psLine->uiFlags & (IR816MF_LOAD_INDEX | IR816MF_CARRY | IR816MF_COPIES_A | IR816MF_BRANCH_ZN | IR816MF_BRANCH_C)) ||
 		(psLine->uiMnemonic == IR816M_Cmp) || (psLine->uiMnemonic == IR816M_Pea) || (psLine->uiMnemonic == IR816M_Per) || (psLine->uiMnemonic == IR816M_Phk))
@@ -878,7 +878,7 @@ static bool IR816KeepsAWord(SIRW65C816Line* psLine, const char* szA)
 	}
 	if ((psLine->uiFlags & (IR816MF_STORE | IR816MF_SHIFT_STEP)) && !IR816OperandIsA(psLine))
 	{
-		return psLine->bDirect && !IR816OperandIs(psLine, szA, StrLen(szA));
+		return psLine->bDirect && !IR816OperandIs(psLine, szA, uiA);
 	}
 	return false;
 }
@@ -935,12 +935,16 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 {
 	CIRW65C816Code	cOut;
 	SIRW65C816Line	sLine;
-	char		szA[32];		//The direct page operand A holds ("[D + 12]"), or empty.
-	char		szKept[32];		//The word whose store was left out, its value kept in A for its next lda, or empty.
+	const char*	szA;			//The direct page operand A holds ("[D + 12]"), uiA long (0 if none)...
+	size		uiA;
+	const char*	szKept;			//The word whose store was left out, its value kept in A for its next lda...
+	size		uiKept;
 	size		uiSwapLoad;		//An lda left out: the value kept in A is the first operand instead (IR816SwapsInA)...
 	size		uiSwapUse;		//...of this instruction, which takes the lda's operand.
-	char		szSwapped[64];
-	char		szY[32];		//The constant Y holds, or empty.
+	const char*	szSwapped;
+	size		uiSwapped;
+	const char*	szY;			//The constant Y holds.
+	size		uiY;
 	size		ui;
 	size		uiDeadLoad;		//cOut's last line if it is an lda of a direct page word or a constant, else IR816_NO_LINE.
 	bool		bClearCarry;
@@ -949,10 +953,16 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 	bool		bZNFromY;		//...from Y.
 	bool		bKeep;
 
+	//Each operand kept is pcCode's text, which doesn't change until the end, where cOut is taken; none is copied.
 	cOut.Init();
-	szA[0] = '\0';
-	szY[0] = '\0';
-	szKept[0] = '\0';
+	szA = "";
+	uiA = 0;
+	szY = "";
+	uiY = 0;
+	szKept = "";
+	uiKept = 0;
+	szSwapped = "";
+	uiSwapped = 0;
 	uiSwapLoad = IR816_NO_LINE;
 	uiSwapUse = IR816_NO_LINE;
 	bClearCarry = false;
@@ -967,8 +977,8 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 		//A label, or a directive: nothing is known after it.
 		if (!pcCode->IsTabbed(ui) || !pcCode->Instruction(ui, &sLine))
 		{
-			szA[0] = '\0';
-			szY[0] = '\0';
+			uiA = 0;
+			uiY = 0;
 			bClearCarry = false;
 			bZNFromA = false;
 			bZNFromX = false;
@@ -981,11 +991,11 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 		//A value kept in A instead of its store and load, or as the first operand of a commutative instruction.
 		if (sLine.bMarked && sLine.bDirect && (sLine.uiMnemonic == IR816M_Sta) && IR816KeepsInA(pcCode, ui + 1, sLine.szOperand, sLine.uiOperand))
 		{
-			memcpy(szKept, sLine.szOperand, sLine.uiOperand);
-			szKept[sLine.uiOperand] = '\0';
+			szKept = sLine.szOperand;
+			uiKept = sLine.uiOperand;
 			continue;
 		}
-		if (sLine.bMarked && sLine.bDirect && (szKept[0] == '\0') && (sLine.uiMnemonic == IR816M_Sta) &&
+		if (sLine.bMarked && sLine.bDirect && (uiKept == 0) && (sLine.uiMnemonic == IR816M_Sta) &&
 			IR816SwapsInA(pcCode, ui + 1, sLine.szOperand, sLine.uiOperand, &uiSwapLoad, &uiSwapUse))
 		{
 			continue;
@@ -993,15 +1003,18 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 		if (ui == uiSwapLoad)
 		{
 			//The lda's operand goes to the instruction it was loaded for.
-			snprintf(szSwapped, sizeof(szSwapped), "%.*s", (int)sLine.uiOperand, sLine.szOperand);
+			szSwapped = sLine.szOperand;
+			uiSwapped = sLine.uiOperand;
 			uiSwapLoad = IR816_NO_LINE;
 			continue;
 		}
 		if (ui == uiSwapUse)
 		{
-			cOut.AppendInstruction(sLine.uiMnemonic, szSwapped);
+			sLine.szOperand = szSwapped;
+			sLine.uiOperand = uiSwapped;
+			cOut.AppendInstruction(&sLine, false);
 			uiSwapUse = IR816_NO_LINE;
-			szA[0] = '\0';
+			uiA = 0;
 			bClearCarry = false;
 			bZNFromA = true;
 			bZNFromX = false;
@@ -1009,9 +1022,9 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 			uiDeadLoad = IR816_NO_LINE;
 			continue;
 		}
-		if (((sLine.uiMnemonic == IR816M_Lda) || (sLine.uiMnemonic == IR816M_Pei)) && IR816OperandIs(&sLine, szKept, StrLen(szKept)))
+		if (((sLine.uiMnemonic == IR816M_Lda) || (sLine.uiMnemonic == IR816M_Pei)) && IR816OperandIs(&sLine, szKept, uiKept))
 		{
-			szKept[0] = '\0';
+			uiKept = 0;
 			if (sLine.uiMnemonic == IR816M_Pei)
 			{
 				cOut.AppendInstruction(IR816M_Pha);
@@ -1019,7 +1032,7 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 			}
 			continue;
 		}
-		if ((sLine.uiMnemonic == IR816M_Pei) && IR816OperandIs(&sLine, szA, StrLen(szA)))
+		if ((sLine.uiMnemonic == IR816M_Pei) && IR816OperandIs(&sLine, szA, uiA))
 		{
 			//A holds the word: pha pushes it for less.
 			cOut.AppendInstruction(IR816M_Pha);
@@ -1027,12 +1040,12 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 			continue;
 		}
 
-		if ((sLine.uiMnemonic == IR816M_Lda) && sLine.bDirect && IR816OperandIs(&sLine, szA, StrLen(szA)) && (bZNFromA || !IR816BranchesOnZN(pcCode, ui)))
+		if ((sLine.uiMnemonic == IR816M_Lda) && sLine.bDirect && IR816OperandIs(&sLine, szA, uiA) && (bZNFromA || !IR816BranchesOnZN(pcCode, ui)))
 		{
 			//A holds the word, and a branch after it finds N and Z as the lda would leave them.
 			bKeep = false;
 		}
-		else if ((sLine.uiMnemonic == IR816M_Ldy) && (sLine.uiOperand < 30) && IR816OperandIs(&sLine, szY, StrLen(szY)))
+		else if ((sLine.uiMnemonic == IR816M_Ldy) && (sLine.uiOperand < 30) && IR816OperandIs(&sLine, szY, uiY))
 		{
 			bKeep = false;
 		}
@@ -1040,7 +1053,7 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 		{
 			bKeep = false;
 		}
-		else if ((sLine.uiMnemonic == IR816M_Sta) && sLine.bDirect && IR816OperandIs(&sLine, szA, StrLen(szA)))
+		else if ((sLine.uiMnemonic == IR816M_Sta) && sLine.bDirect && IR816OperandIs(&sLine, szA, uiA))
 		{
 			//The word already holds A.
 			bKeep = false;
@@ -1085,26 +1098,26 @@ void CIRW65C816Backend::Peephole(CIRW65C816Code* pcCode)
 		//What A and Y hold after it.
 		if (((sLine.uiMnemonic == IR816M_Lda) || (sLine.uiMnemonic == IR816M_Sta)) && sLine.bDirect)
 		{
-			memcpy(szA, sLine.szOperand, sLine.uiOperand);
-			szA[sLine.uiOperand] = '\0';
+			szA = sLine.szOperand;
+			uiA = sLine.uiOperand;
 		}
-		else if (!IR816KeepsAWord(&sLine, szA))
+		else if (!IR816KeepsAWord(&sLine, szA, uiA))
 		{
-			szA[0] = '\0';
+			uiA = 0;
 		}
 
 		if ((sLine.uiMnemonic == IR816M_Ldy) && (sLine.uiOperand < 30) && IR816IsDecimal(sLine.szOperand))
 		{
-			memcpy(szY, sLine.szOperand, sLine.uiOperand);
-			szY[sLine.uiOperand] = '\0';
+			szY = sLine.szOperand;
+			uiY = sLine.uiOperand;
 		}
 		else if (IR816ChangesYConstant(&sLine))
 		{
-			szY[0] = '\0';
+			uiY = 0;
 		}
 		if (sLine.uiFlags & (IR816MF_WIDTH | IR816MF_CALL | IR816MF_SETS_D))
 		{
-			szA[0] = '\0';
+			uiA = 0;
 		}
 		bClearCarry = (sLine.uiMnemonic == IR816M_Clc) || (bClearCarry && (sLine.uiMnemonic == IR816M_Lda));
 	}
