@@ -4163,6 +4163,38 @@ static uint32 TestKernalStackUnused(const uint8* puiBank0, uint32 uiBottom, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every kernal stack in bank 0 as a run left it (the main one, the file
+// stack and each process's) still has its canary (KernalScheduler.cpp's
+// gauiKernalStackCanary) and bytes above it never written (Kernal/
+// ThreadsPlan.txt E1a step 4): nothing ran past a kernal stack's bottom,
+// and no interrupt's frame landed on one's canary (Q11).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalStacksSurvived(uint8* puiBank0)
+{
+	static const uint8	auiCanary[TEST_HCP65_STACK_CANARY] = { 0x5A, 0xA5, 0x3C, 0xC3, 0x69, 0x96, 0xF0, 0x0F };
+	uint32				uiBottom;
+	int					iProcess;
+
+	AssertMemory(auiCanary, &puiBank0[TEST_HCP65_MAIN_STACK], TEST_HCP65_STACK_CANARY);
+	AssertTrue(TestKernalStackUnused(puiBank0, TEST_HCP65_MAIN_STACK, TEST_HCP65_MAIN_STACK_SIZE) > 0);
+	AssertMemory(auiCanary, &puiBank0[TEST_HCP65_FILE_STACK], TEST_HCP65_STACK_CANARY);
+	AssertTrue(TestKernalStackUnused(puiBank0, TEST_HCP65_FILE_STACK, TEST_HCP65_FILE_STACK_SIZE) > 0);
+	uiBottom = TEST_HCP65_MAIN_STACK;
+	for (iProcess = 0xFF; iProcess >= 0xF2; iProcess--)
+	{
+		if (iProcess != TEST_HCP65_COPIER_PROCESS)
+		{
+			uiBottom -= TEST_HCP65_STACK_SIZE;
+			AssertMemory(auiCanary, &puiBank0[uiBottom], TEST_HCP65_STACK_CANARY);
+			AssertTrue(TestKernalStackUnused(puiBank0, uiBottom, TEST_HCP65_STACK_SIZE) > 0);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kernal's scheduler (Kernal/MultiprocessingPlan.txt part A):
 // Programs/MultitaskTest, run as \multi.exe, the start up program, starts
 // copies of itself that spin, sleep, leave a child behind and write to
@@ -4242,7 +4274,8 @@ void TestHCP65KernalMultitask(STestKernal* psKernal)
 // them, lets them go and ends them, and runs copies of itself whose
 // threads overflow their stack, run on when main returns, are ended with
 // their program, and exit.  It exits with the line of the check that
-// failed (0 if none did).
+// failed (0 if none did).  Every kernal stack survives it
+// (TestKernalStacksSurvived).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalThreads(STestKernal* psKernal)
@@ -4251,6 +4284,7 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	SDebugProcess		sBreak;
 	FILE*				pfFile;
 	uint32				uiBreakAddress;
+	uint8*				puiBank0;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_THREADS_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_PATH, TEST_HCP65_THREADS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false, true) ||
@@ -4268,11 +4302,15 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	{
 		return;
 	}
-	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE);
+	puiBank0 = (uint8*)malloc(TEST_HCP65_BANK0_SIZE);
+	memset(puiBank0, 0, TEST_HCP65_BANK0_SIZE);
+	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE, puiBank0);
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
+	TestKernalStacksSurvived(puiBank0);
+	free(puiBank0);
 	fclose(pfFile);
 }
 
