@@ -424,9 +424,10 @@ E1a E1's fault: interrupt frames in the kernal's bank 0 (Q11, planned 2026-12-14
        threaded run (the probe's canary test, kept as a kernal self-check: KernalSwitchTo already halts on a broken
        canary); the emulator gets a unit test of the mask (vector pull masks, RTI unmasks, an edge latched before
        the pull is taken after it).  Then E1's staged card: eight runs, stage C passing in all, no canary break.
-    5. Then T5's hold fix is committed (KernalCallSeen in kernal.md and B4's note), E1's instrumentation comes out
-       (the emulator's probes, the stack painting, the test's watchdog and stages, E1_ONLY_READ, the 8KB stacks),
-       the emulator is rebuilt without the probe, and E1's unfinished checks run.
+    5. Then E1's unfinished checks run.  Done before E1a, 2026-12-14: T5's hold fix committed (KernalCallSeen in
+       kernal.md and B4's note; the Threads group 134 passed), E1's instrumentation taken out (the emulator's probes,
+       the stack painting, the test's watchdog and stages, E1_ONLY_READ, the 8KB stacks; kept as patches outside the
+       repositories to put back for step 4's runs if needed) and the emulator rebuilt without the probe.
     6. Thread stacks as Q13 (a) says: CNativeThread takes a stack size (0 for the default), passed down to the
        kernal's thread start on the W65C816 (KernalThreads_W65C816.h's 3KB stays the default; the hosts ignore it or
        pass it to their thread start); TestReadTransactionThreads asks 6KB for its writer and 4KB for each reader.
