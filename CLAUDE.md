@@ -24,7 +24,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   TestBaseLib's, TestStandardLib's, TestSupportLib's and TestWindowLib's tests compiled for the 65C64 and W65C816),
   TestEmulatorDebugLib,
   TestBaseLibHCP65 (CommonLibraries' TestBaseLib as one HCP65 program, TESTBASE.EXE, from TestBaseLib's files where
-  they are: a test file added to TestBaseLib is added to its project too).
+  they are: a test file added to TestBaseLib is added to its project too), TestStandardLibHCP65 (TestStandardLib's
+  likewise, TESTSTD.EXE, with `__HCP65_THREADS__`: its thread tests run on the kernal's threads).
   `Sweep.py` is the whole Windows test sweep, as one: CommonLibraries' suites and HCP65's, HCP65-IDE's, LogiCim's and
   HCP65-Sculpt's solutions (CommonLibraries' `Tests/Sweep.py`, whose code it runs, sweeps only CommonLibraries', for a
   CommonLibraries checked out alone; never both at once); `CompilerProof.py` and

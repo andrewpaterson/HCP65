@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Card Image="TestStandardLibHCP65\Output\HCP65Card.img" Base="..\..\HCP65-Emulator\TestHCP65Lib\TestHCP65Lib\Output\SDCard.img">
+  <Program File="Output\$(Platform)\$(Configuration)\TESTSTD.EXE" Path="\TESTSTD\TESTSTD.EXE"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS" Lines="Kernel"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
+  <Program File="..\..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS" Lines="Kernel"/>
+  <Folder Source="..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\Input" Path="\TESTSTD\Input"/>
+</Card>

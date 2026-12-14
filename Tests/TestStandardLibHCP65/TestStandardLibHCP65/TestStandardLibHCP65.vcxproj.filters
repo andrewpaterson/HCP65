@@ -1,0 +1,432 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="HCP65">
+      <UniqueIdentifier>{11d7ade2-2601-4da0-bd40-36546f454a77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plans">
+      <UniqueIdentifier>{f94c4f6e-d52a-486e-8c86-7c5cf46fc8c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source">
+      <UniqueIdentifier>{76003f76-e2ce-4113-aec7-4d04752f37e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Dependency">
+      <UniqueIdentifier>{df965982-5dad-4468-9ceb-c81627c135c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Compression">
+      <UniqueIdentifier>{2f077dcb-ec3a-421d-97c8-9ae1a5680d15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Channel">
+      <UniqueIdentifier>{bda71b34-5714-4e56-813b-07ad4e201bc1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Events">
+      <UniqueIdentifier>{d7743630-c7ac-42ce-a13c-1d66e1a4ebc2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object">
+      <UniqueIdentifier>{c215e9ca-f8e2-4f2d-83a8-60a44c48daa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Parameters">
+      <UniqueIdentifier>{ee55e623-239e-4f99-b0f3-521ff3584e1e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object">
+      <UniqueIdentifier>{117d2ee9-f64d-47aa-9d9f-3f1a733be97b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\IO">
+      <UniqueIdentifier>{2401dd11-82bb-46b4-9796-b87047792aa4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown">
+      <UniqueIdentifier>{f30d18fe-ce3c-4b08-a096-4ee4d2668631}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Collections">
+      <UniqueIdentifier>{d03a9bcb-19ec-4ac2-b84b-e6e79d520e8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Collections\Array">
+      <UniqueIdentifier>{821216be-f04b-4105-81dd-b25b9571f81e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Collections\Set">
+      <UniqueIdentifier>{7c5083ac-45fe-4b4a-801b-2f43de97bd33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Collections\Map">
+      <UniqueIdentifier>{70a210e2-6ce8-432d-912d-c741299b97ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Source">
+      <UniqueIdentifier>{281e95c5-5992-4e41-b811-83942989cce3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Pointer">
+      <UniqueIdentifier>{a820a87c-b4fd-4ba6-82b7-6e2aa417382b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Serialisation">
+      <UniqueIdentifier>{6ee4bb77-57bd-496f-80b6-636bb30f6a8e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Serialisation\Graph">
+      <UniqueIdentifier>{46a81763-5ffd-4dec-9270-8f6ea7f34c37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\IO\Chunked">
+      <UniqueIdentifier>{7bc16bbe-a25f-472e-a6ed-52717855b07c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\IO\Simple">
+      <UniqueIdentifier>{f553194d-9fd0-466f-a948-cf4476b96f44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection">
+      <UniqueIdentifier>{3d0ea913-1f78-4626-b4db-803d877cd650}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection\Common">
+      <UniqueIdentifier>{09217f32-ea61-4b1e-a5cc-9d6bd6bb9500}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection\Array">
+      <UniqueIdentifier>{7ee6331e-5685-4a4b-9050-cbd30834e472}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection\Set">
+      <UniqueIdentifier>{a0b7fbe2-0aba-4aec-a99d-b55664c9dc19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Distance">
+      <UniqueIdentifier>{c71ff53c-ed92-4c82-9370-616a46a484a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\String">
+      <UniqueIdentifier>{4477ee1f-6298-4ce4-8a86-8bfb33057350}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Class">
+      <UniqueIdentifier>{3150f299-3c7e-40a2-a0ad-15df6874b2e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Hollow">
+      <UniqueIdentifier>{ab8aac95-1268-49ee-b080-2627c850d79e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\IndexTreeMemory">
+      <UniqueIdentifier>{b7c20375-d6f0-4e1c-9c32-cbe95226899a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection\Map">
+      <UniqueIdentifier>{30ea6e21-91ac-417e-b8ce-45c15583f4ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Index">
+      <UniqueIdentifier>{bd62e0d1-ae99-44e4-b1d6-e4836e337936}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Collection\Index">
+      <UniqueIdentifier>{304365b7-7172-461f-9491-5fa435788dd6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Embedded">
+      <UniqueIdentifier>{070a75fe-d198-418b-a7bd-fb9aa60b36fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\Free">
+      <UniqueIdentifier>{31c9f2c8-fb73-4e0c-b9ec-a97da3c13943}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
+      <Filter>HCP65</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.cpp">
+      <Filter>Source\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.cpp">
+      <Filter>Source\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.cpp">
+      <Filter>Source\Object\Object\IO\Chunked</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayObject.cpp">
+      <Filter>Source\Object\Object\Collection\Array</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayCommonObject.cpp">
+      <Filter>Source\Object\Object\Collection\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestClass.cpp">
+      <Filter>Source\Object\Class</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDehollowfication.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDistToRootCalculator.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDistToRootUpdate.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsSpeed.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsThreads.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestPointerLocations.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDistToStackCalculator.cpp">
+      <Filter>Source\Object\Object\Distance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbedded.cpp">
+      <Filter>Source\Object\Object\Embedded</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbeddedObjectRemapTos.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestFreeObjects.cpp">
+      <Filter>Source\Object\Object\Free</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestOrderer.cpp">
+      <Filter>Source\Dependency</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTextDiff.cpp">
+      <Filter>Source\Dependency</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexObject.cpp">
+      <Filter>Source\Object\Object\Collection\Index</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexUnknown.cpp">
+      <Filter>Source\Object\Unknown\Index</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapObject.cpp">
+      <Filter>Source\Object\Object\Collection\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapUnknownUnknown.cpp">
+      <Filter>Source\Object\Unknown\Collections\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFree.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStackEmbeddedReInit.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbeddedStackPointers.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestFreeEmbedded.cpp">
+      <Filter>Source\Object\Object\Embedded</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestHollowObject.cpp">
+      <Filter>Source\Object\Object\Hollow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexTreeMemory.cpp">
+      <Filter>Source\IndexTreeMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexedObjects.cpp">
+      <Filter>Source\IndexTreeMemory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestKill.cpp">
+      <Filter>Source\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestNamedObject.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectAllocator.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectConverter.cpp">
+      <Filter>Source\Object\Object\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectDirty.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectGraphDeserialiser.cpp">
+      <Filter>Source\Object\Object\Serialisation\Graph</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestExternalObjectDeserialiser.cpp">
+      <Filter>Source\Object\Object\Serialisation\Graph</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectReadFailure.cpp">
+      <Filter>Source\Object\Object\Serialisation\Graph</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestCollectionDirty.cpp">
+      <Filter>Source\Object\Object\Collection\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectGraphWriting.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectReaderChunked.cpp">
+      <Filter>Source\Object\Object\IO\Chunked</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectReaderSimple.cpp">
+      <Filter>Source\Object\Object\IO\Simple</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjects.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsEvictVsKill.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsSimple.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestLayeredObjects.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStoredObjects.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStack.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStackPointers.cpp">
+      <Filter>Source\Object\Object\Pointer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectWriterChunked.cpp">
+      <Filter>Source\Object\Object\IO\Chunked</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestPointer.cpp">
+      <Filter>Source\Object\Object\Pointer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestReplaceAndRemap.cpp">
+      <Filter>Source\Object\Object\Hollow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetObject.cpp">
+      <Filter>Source\Object\Object\Collection\Set</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStackPointers.cpp">
+      <Filter>Source\Object\Object\Pointer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStandardLib.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestChannelAccessor.cpp">
+      <Filter>Source\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestChannelPadder.cpp">
+      <Filter>Source\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestChannels.cpp">
+      <Filter>Source\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestExternalChannels.cpp">
+      <Filter>Source\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSingleChannelAccessor.cpp">
+      <Filter>Source\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestCompressionZLib.cpp">
+      <Filter>Source\Compression</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestActionEvent.cpp">
+      <Filter>Source\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMemberCalls.cpp">
+      <Filter>Source\Events</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestParameters.cpp">
+      <Filter>Source\Object\Parameters</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObject.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestRoot.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectGraphSerialiser.cpp">
+      <Filter>Source\Object\Object\Serialisation\Graph</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestString.cpp">
+      <Filter>Source\Object\Object\String</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStringOverride.cpp">
+      <Filter>Source\Object\Object\String</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestUnknowns.cpp">
+      <Filter>Source\Object\Unknown</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestUsage.cpp">
+      <Filter>Source\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownKillList.cpp">
+      <Filter>Source\Object\Unknown</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownObjectHolderTestClasses.cpp">
+      <Filter>Source\Object\Object\Free</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownTestClasses.cpp">
+      <Filter>Source\Object\Unknown</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayType.cpp">
+      <Filter>Source\Object\Unknown\Collections\Array</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayUnknown.cpp">
+      <Filter>Source\Object\Unknown\Collections\Array</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetType.cpp">
+      <Filter>Source\Object\Unknown\Collections\Set</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetUnknown.cpp">
+      <Filter>Source\Object\Unknown\Collections\Set</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapStringUnknown.cpp">
+      <Filter>Source\Object\Unknown\Collections\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestWeakPointer.cpp">
+      <Filter>Source\Object\Object\Free</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.h">
+      <Filter>Source\Object\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.h">
+      <Filter>Source\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.h">
+      <Filter>Source\Object\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.h">
+      <Filter>Source\Object\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.h">
+      <Filter>Source\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.h">
+      <Filter>Source\Object\Object\IO\Chunked</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayObject.h">
+      <Filter>Source\Object\Object\Collection\Array</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestBaseObject.h">
+      <Filter>Source\Object\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestClass.h">
+      <Filter>Source\Object\Class</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbedded.h">
+      <Filter>Source\Object\Object\Embedded</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexObject.h">
+      <Filter>Source\Object\Object\Collection\Index</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapObject.h">
+      <Filter>Source\Object\Object\Collection\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.h">
+      <Filter>Source\Object\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetObject.h">
+      <Filter>Source\Object\Object\Collection\Set</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownObjectHolderTestClasses.h">
+      <Filter>Source\Object\Object\Free</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownKillList.h">
+      <Filter>Source\Object\Unknown</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownTestClasses.h">
+      <Filter>Source\Object\Unknown</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
