@@ -2,7 +2,7 @@ Status: in progress 2026-12-14 — part 1 (the 12V Supply Board): Q1-Q4 decided,
         and its PCB placed, not routed); part 2 (the Power Regulator, a component board in place of each card's
         LD1117): Q5-Q10 decided, not started
 Next: step 7, the Power Regulator's schematic (steps 3 and 4 need its footprint for the mainboards' own LD1117s)
-Waiting on the user: routing the 12V Supply Board by hand
+Waiting on the user: placing and routing the 12V Supply Board by hand (its outline extended out the back, step 2)
 
 Power plan
 ==========
@@ -70,7 +70,8 @@ B. The board
 - One regulator for each rail (Full: 12V_{0}, 12V_{1} and 12V_{2}; Small: one), so a short on one card's rail
   doesn't take down the others, and each regulator carries a third of the machine.  Q3 says which regulator.
 - Each output: bulk and ceramic capacitance and an LED.
-- Out to the mainboard: each rail on two pins, and GND on as many again.
+- Out to the mainboard: each rail on two pins, and GND on as many again.  (Step 2 spreads them over three headers:
+  J2, and rows at the board's two ends.)
 - 18V Switched out on a pin as well, for a later 5V supply (C).
 
 
@@ -149,6 +150,15 @@ E. Steps
    Mainboard Small's mounting hole H13.  The jack and C1 sit between the cards; everything else is 3.1mm tall or
    less.  DRC with schematic parity: no courtyard, clearance or parity errors (the 12V net class's clearance is
    0.3mm, for the AP63300's 0.95mm pins); the silkscreen and the routing are left.
+   Changed the same day: the three rails' 12V tracks couldn't pass each other in the 13.6mm column, which can't get
+   wider (the card sockets start 0.8mm past its right edge, the bracket holes and radial capacitors are on its left).
+   So the board's first 35.5mm runs 16mm past the mainboard's back edge (x -45.5), the first card's bracket through a
+   slot (r 12.75-22.75).  Placed again: the jack (its mouth at the new back edge), C1 and rail 1 out the back; F1 and
+   D2 above the slot; Q1, D1, R1 and rail 0 beside it; rail 2 in the column under J2, then J4, the board ending at r
+   53.9 (not 78.3).  Two rows hold the board too: J3 (1 x 6, across r 0-3.6) takes 18V Socket and 18V Switched to the
+   switch, J4 (1 x 4, at the column's end) takes 12V_{2} down.  J2's pins 1-4 and 15-16 are GND, and pin 6 is 18V
+   with pin 5: a track can only cross J2's two rows through a column of two pins on one net, and 18V has to reach
+   rail 2.  DRC with schematic parity: no courtyard, clearance or parity errors; the silkscreen and the routing left.
 3. Mainboard Full: J3, D1, IC1, IC2, IC5 and their 18V capacitors out, the board's sockets in; 12V_{0-2} and GND
    to its pins.  Update PCB from Schematic and placement on the left strip; /18V Socket and /18V Switched widened
    to about 2.5mm (Q4).  The mainboard's own LD1117s become Power Regulators (Q5 b), once part 2's board is drawn
