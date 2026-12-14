@@ -112,7 +112,10 @@ copies a constant [`memcpy`] of up to 64 bytes in place ([`CPP65_INLINE_MEMCPY`]
 
 **W65C816.**  The moves use `mvn` and `mvp`, 7 cycles a byte.  Their source and destination banks are operand bytes
 of the instruction, so each move writes them into its own code first: the code runs in RAM, and I allowed it
-(2026-10-29).  It makes the routines non-reentrant, so an interrupt handler mustn't call them.  A move stops at the
+(2026-10-29).  It makes the routines non-reentrant, so an interrupt handler mustn't call them.  A program's threads
+share them too, so each move holds I set from writing its banks to its end (the kernal doesn't switch threads with I
+set) and moves at most 256 bytes, about 1,800 cycles of IRQs held off (HCP65's `Kernal/ThreadsPlan.txt` E2 and Q15;
+threads.exe's ThreadsCopy tests it).  A move stops at the
 end of the source's or the destination's bank, since X and Y wrap there, and the next goes on from there.  Two files,
 because [`size_t`] is 16 bits ([W65C816 Back End Design](w65c816.md#widths-int-size-and-lsize)):
 

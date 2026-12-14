@@ -5,7 +5,8 @@
 //a whole turn more (T5), from the first tick that finds it, though its turn ran on in a kernal call; each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
 //a static local that a second thread reaches while the first is making it, which it waits for (T7); and Libc65 in a
 //program with threads (its project defines __HCP65_THREADS__: D1), errno each thread's own, exceptions thrown and
-//caught on two threads at once, and malloc and free from four; and how deep a thread doing ordinary Libc65 work goes
+//caught on two threads at once, malloc and free from four, and memcpy, memmove and memset from four, whose block moves
+//change their own code; and how deep a thread doing ordinary Libc65 work goes
 //into its stack, within BaseLib's CNativeThread's 3KB default (ThreadsPlan.txt Q13).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
 //check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
@@ -980,11 +981,125 @@ static void* ThreadsMalloc(void* pvArgument)
 }
 
 
+#define THREADS_COPY_ROUNDS	6
+#define THREADS_COPY_SIZE	0x8000
+#define THREADS_COPY_STEP	7		//Every seventh byte is looked at: a move gone wrong is 256 bytes or more.
+#define THREADS_COPY_SHORT	4000	//Short copies: most of a short copy's time is outside its move, writing the banks.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether every THREADS_COPY_STEP'th of the THREADS_COPY_SIZE bytes at
+// puiBlock is what ThreadsCopy put in its source (uiByte 0) or uiByte.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ThreadsCopied(uint8* puiBlock, uint16 uiSeed, uint16 uiByte)
+{
+	uint32	ui;
+
+	for (ui = 0; ui < THREADS_COPY_SIZE; ui += THREADS_COPY_STEP)
+	{
+		if (puiBlock[ui] != ((uiByte == 0) ? (uint8)(uiSeed + ui * 3) : (uint8)uiByte))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Copies a block from a bank of its own to another with memcpy or
+// memmove32 and sets the copy with memset, many times over, then makes
+// THREADS_COPY_SHORT short copies: how many long copies and sets were found
+// right, and one more if every short copy was.  The moves write their banks
+// into their own code (the mvn's and mvp's operand), which the threads
+// share: unless a move holds I set from that write to its end, a thread
+// switched away in between goes on between another thread's banks.  Four
+// run at once.  The long copies are mostly in their moves when the timer
+// switches; the short ones, most of them between the write and the move,
+// are what found it (E2's StandardLib tests copy small blocks all the time).
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsCopy(void* pvArgument)
+{
+	uint8*	puiBlock;
+	uint8*	puiSource;
+	uint8*	puiDestination;
+	uint16	uiSeed;
+	uint16	uiGood;
+	uint16	uiRound;
+	uint16	uiBad;
+	uint16	uiOffset;
+	uint16	uiSize;
+	uint16	uiLast;
+	uint32	ui;
+
+	uiSeed = (uint16)(uint32)pvArgument;
+	puiBlock = (uint8*)malloc32(0x20000);	//More than a bank: whole banks of its own (ThreadsAllocate).
+	if (puiBlock == NULL)
+	{
+		return NULL;
+	}
+	puiSource = puiBlock;
+	puiDestination = puiBlock + 0x10000;	//Another bank.
+	for (ui = 0; ui < THREADS_COPY_SIZE; ui++)
+	{
+		puiSource[ui] = (uint8)(uiSeed + ui * 3);
+	}
+
+	uiGood = 0;
+	for (uiRound = 0; uiRound < THREADS_COPY_ROUNDS; uiRound++)
+	{
+		if (uiRound & 1)
+		{
+			memmove32(puiDestination, puiSource, THREADS_COPY_SIZE);
+		}
+		else
+		{
+			memcpy(puiDestination, puiSource, THREADS_COPY_SIZE);
+		}
+		if (ThreadsCopied(puiDestination, uiSeed, 0))
+		{
+			uiGood++;
+		}
+		memset(puiDestination, uiSeed, THREADS_COPY_SIZE);
+		if (ThreadsCopied(puiDestination, uiSeed, uiSeed))
+		{
+			uiGood++;
+		}
+	}
+
+	//Each short copy's ends are looked at and then spoilt, so the next copy there must write them again.
+	uiBad = 0;
+	for (ui = 0; ui < THREADS_COPY_SHORT; ui++)
+	{
+		uiOffset = (uint16)((ui * 97) & 0x3FFF);
+		uiSize = (uint16)(8 + (ui & 31));
+		uiLast = uiOffset + uiSize - 1;
+		memcpy(puiDestination + uiOffset, puiSource + uiOffset, uiSize);
+		if ((puiDestination[uiOffset] != puiSource[uiOffset]) || (puiDestination[uiLast] != puiSource[uiLast]))
+		{
+			uiBad++;
+		}
+		puiDestination[uiOffset] = (uint8)~puiSource[uiOffset];
+		puiDestination[uiLast] = (uint8)~puiSource[uiLast];
+	}
+	if (uiBad == 0)
+	{
+		uiGood++;
+	}
+	free(puiBlock);
+	return (void*)(uint32)uiGood;
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Libc65 in a program with threads (D1): errno is each thread's own, each
 // thread's exceptions are its own while another's are thrown and caught,
-// and four threads malloc and free at once.
+// and four threads malloc and free at once, and copy and set blocks.
 //
 //////////////////////////////////////////////////////////////////////////
 static int ThreadsLibc65(void)
@@ -1024,6 +1139,16 @@ static int ThreadsLibc65(void)
 	{
 		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
 		THREADS_CHECK((uint32)pvResult == THREADS_MALLOC_ROUNDS * 8);
+	}
+
+	for (i = 0; i < 4; i++)
+	{
+		THREADS_CHECK(KernalStartThread(ThreadsCopy, (void*)(uint32)(0x41 + i), 0x1000, &auiThreads[i]) == KERNAL_RESULT_SUCCESS);
+	}
+	for (i = 0; i < 4; i++)
+	{
+		THREADS_CHECK(KernalWaitForThread(auiThreads[i], KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+		THREADS_CHECK((uint32)pvResult == THREADS_COPY_ROUNDS * 2 + 1);
 	}
 	return 0;
 }

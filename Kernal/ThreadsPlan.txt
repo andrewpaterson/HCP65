@@ -3,9 +3,10 @@ outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D buil
 2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note); its cause
 found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14;
 E1a built 2026-12-14 at the user's word ("Build E1a, E2, F1, G1 and G2"), steps 1 to 6, and E1's fault gone
-(eight staged runs passed); E2 under way
-Next: E2 (TestStandardLibHCP65 on the kernal), then F1, G1, G2
-Waiting on the user: Q14 (built as the recommended (a); asked with the rest at the end)
+(eight staged runs passed); E2's first part committed 2026-12-14 (TestStandardLibHCP65: TestObjectsThreads passes on
+the kernal's threads, after Q15's fix of Libc65's block moves)
+Next: E2's Level 3 part (a worker building and adopting a graph) and its follow-ups (E2's note), then F1, G1, G2
+Waiting on the user: Q14 and Q15 (each built as its recommendation's first part; asked with the rest at the end)
 
 Threads on the HCP65 - plan
 ===========================
@@ -454,6 +455,19 @@ E1a E1's fault: interrupt frames in the kernal's bank 0 (Q11, planned 2026-12-14
 E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's thread tests on the kernal (a
     TestStandardLibHCP65, as TestBaseLibHCP65 is: TestStandardLib65's programs run on the simulator, with no kernal
     and so no threads); a worker building and adopting a graph (Level 3).
+    First part committed 2026-12-14: StandardLib's locking compiled in for a Libc65 program with __HCP65_THREADS__
+    (CommonLibraries fad3373b2: the per-thread variables thread_local, IndexTreeCopyData whole at any alignment on the
+    65s, CORRUPT_MEMORY $200 on the W65C816), TestStandardLibHCP65 (42b289b6b), and TestObjectsThreads' W65C816 sizes
+    (4 threads, 8KB stacks).  All 38 of TestObjectsThreads' tests pass on the kernal (124 checks, run in four slices
+    side by side, twice).  Found and fixed on the way: a forwarded kernal call kept the stack's thread delta, not the
+    running thread's; the emulator now sees a stack overflow as it happens (HCP65_DEBUG_STACK, kernal.md's Canaries);
+    hcp65build -card makes the whole card; and E2's last fault, Libc65's block moves shared between threads (Q15),
+    which threads.exe's ThreadsCopy now tests (it fails without the fix, at its short copies: the long ones alone
+    passed).
+    Still to do: the Level 3 part; TestStandardLibHCP65 in Sweep.py (about 20 minutes, so maybe behind a switch); a
+    TestBaseLib check that IndexTreeCopyData copies a pointer-sized value right at odd addresses; a check that a
+    kernal test fails without the forwarded call's delta fix, and one added if none does.  (No host test forcing an
+    interleaving: the fault was Libc65's, not StandardLib's.)
 
 Part F: the debugger (HCP65's emulator and HCP65-IDE)
 F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the
@@ -560,6 +574,7 @@ Q10 Libc65's locks (D1: malloc and free, the exceptions' pool, stdio, atexit, ho
     state per thread): (a) only in programs built with the threads define, as StandardLib's (Q4), Libc65 built once
     with it and once without (Q9 (a) passes it), so programs without threads, the kernal and Boot are unchanged; or
     (b) compiled into every program, a few instructions a call and a few hundred bytes, the kernal's too.
+    Answered 2026-12-13: (a), only with the threads define.
 Q11 Interrupt frames in the kernal's bank 0 (E1's fault, found 2026-12-13).  A timer NMI taken in kernel mode while S
     still holds a process's S writes its 4-byte frame into the kernal's bank 0 at that address.  S holds it in
     KernalReturnToUser (from its tcs to its rti) and at the start of KernalCop and KernalIrq (until they move S).
@@ -610,4 +625,16 @@ Q14 Instruction fetches while bank 0 is let go (E1a step 3): an interrupt from u
     beyond Q12's, but a program can overwrite its stubs and run its own code in kernel mode at its next interrupt.
     Recommended (a).  Built as (a) so the work could go on (the emulator's CFastW65C816::IsFetching, CHCP65's
     IsProcessBank0, Kernal Mode Faults.txt fault 11); (b) would undo that and add the copy.
-    Answered 2026-12-13: (a), only with the threads define.
+Q15 Libc65's block moves (E2, found 2026-12-14): memcpy, memmove and memset (stringW65C816.asm and its _16) write
+    their banks into their mvn or mvp, code a program's threads share, so a thread switched away between that write
+    and the move's end came back to another thread's banks and copied between them.  That was E2's last fault:
+    TestObjectsThreadsStoredCollections' readers lost entries of their tables of stack froms (a RemoveAt's copy went
+    elsewhere), and slice 3's stray writes and wild jumps.  (a) Every move holds I set from the write to its end (the
+    kernal doesn't switch threads with I set, T5) and moves at most 256 bytes, about 1,800 cycles of IRQs held off, in
+    every program: Libc65's assembly has no conditional assembly.  Long copies are slower, by about 7% as counted (not
+    measured: the loop runs every 256 bytes, not once a bank), short ones by 9 cycles.  (b) As (a), but only once the program has started a
+    thread: thread start sets a Libc65 word that each move tests, so a program without threads (and main before its
+    first thread) moves as it does today, for one test a move; the same "only in programs that ask for threads" as Q4
+    and Q10.  (c) No shared code: each move puts its mvn and an rtl on its own stack and calls them there, I left
+    clear; no IRQs held off, but more to set up for every move (most are short) and code run from the stack.
+    Recommended (b).  Built as (a) so the work could go on; (b) adds the word and the test.

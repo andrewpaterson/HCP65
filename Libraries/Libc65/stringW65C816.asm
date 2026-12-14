@@ -8,7 +8,10 @@
 ; These are the 32 suffixed ones (memcpy32 and the others, with 32 bit counts, for what can pass 64KB): size_t is 16
 ; bits on the W65C816, and stringW65C816_16.asm has memcpy and the like.
 ; The bit array finders (with lsize counts) and the tables they share with stringW65C816_16.asm's are at the end.
-; The code changes itself, so it isn't reentrant: an interrupt handler mustn't call these.
+; The code changes itself, so it isn't reentrant: an interrupt handler mustn't call these.  A program's threads share
+; it, so each move holds I set from writing its banks to its end (the kernal doesn't switch threads with I set,
+; Kernal/ThreadsPlan.txt T5): a thread switched away in between would come back to another thread's banks.  A move is
+; at most 256 bytes (Limit), about 1,800 cycles, as I set holds the IRQs off too.
 ; The calling convention is the compiler's register arguments (IR816Backend.h, W65C816.txt):
 ; the C functions here take the first argument (a pointer) in A (low) and X (high) and an int
 ; after it in Y, the rest pushed last first (pointers and counts 4 bytes, int 2); A and X are 16
@@ -365,6 +368,8 @@ UpSource:
 		sta [D + Count]
 UpDestination:
 		.width (A, X), 16
+		php
+		sei
 		sep m
 		lda [D + Src + 2]
 		sta [Up + 2]:24
@@ -376,6 +381,8 @@ UpDestination:
 		lda [D + Count]
 Up:
 		mvn 0, 0
+		plp
+		.width (A, X), 16
 		sec
 		lda [D + Src]
 		adc [D + Count]
@@ -460,6 +467,8 @@ DownSource:
 		sta [D + Count]
 DownDestination:
 		.width (A, X), 16
+		php
+		sei
 		sep m
 		lda [D + Src + 2]
 		sta [Down + 2]:24
@@ -471,6 +480,8 @@ DownDestination:
 		lda [D + Count]
 Down:
 		mvp 0, 0
+		plp
+		.width (A, X), 16
 		clc
 		lda [D + Src]
 		sbc [D + Count]
@@ -511,12 +522,14 @@ Limit:
 		lda [D + Bytes + 2]
 		bne Most
 		lda [D + Bytes]
+		cmp 257
+		bcs Most
 		dec A
 		sta [D + Count]
 		rts
 Most:
 		.width (A, X), 16
-		lda 65535
+		lda 255
 		sta [D + Count]
 		rts
 

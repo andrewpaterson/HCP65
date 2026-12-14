@@ -5,7 +5,8 @@
 ; in a word, but the pointers are 24 bit and a block can still cross into the next bank:
 ; the moves (mvn and mvp) stop at a bank's end as stringW65C816.asm's do.  Y never wraps in the
 ; others ([[D + n]:24 + Y] adds Y to all 24 bits).  The code changes itself (the moves'
-; banks), so it isn't reentrant: an interrupt handler mustn't call these.
+; banks), so it isn't reentrant: an interrupt handler mustn't call these.  A program's threads share it, so each move
+; holds I set from writing its banks to its end, and is at most 256 bytes, as stringW65C816.asm's are.
 ; The calling convention is the compiler's register arguments (IR816Backend.h, W65C816.txt):
 ; the first argument (a pointer) in A (low) and X (high), and the next that fits (a count, or
 ; memset's value) in Y, the rest pushed last first (pointers 4 bytes, size and int 2); A and
@@ -272,6 +273,11 @@ MoveUp:
 		lda [D + Bytes]
 		beq Exit
 		dec A
+		cmp 256
+		bcc UpMost
+		lda 255
+UpMost:
+		.width (A, X), 16
 		sta [D + Count]
 		lda [D + Src]
 		eor 65535
@@ -287,6 +293,8 @@ UpSource:
 		sta [D + Count]
 UpDestination:
 		.width (A, X), 16
+		php
+		sei
 		sep m
 		lda [D + Src + 2]
 		sta [Up + 2]:24
@@ -298,6 +306,8 @@ UpDestination:
 		lda [D + Count]
 Up:
 		mvn 0, 0
+		plp
+		.width (A, X), 16
 		sec
 		lda [D + Src]
 		adc [D + Count]
@@ -368,6 +378,11 @@ DownLoop:
 		lda [D + Bytes]
 		beq Exit
 		dec A
+		cmp 256
+		bcc DownMost
+		lda 255
+DownMost:
+		.width (A, X), 16
 		sta [D + Count]
 		lda [D + Src]
 		cmp [D + Count]
@@ -381,6 +396,8 @@ DownSource:
 		sta [D + Count]
 DownDestination:
 		.width (A, X), 16
+		php
+		sei
 		sep m
 		lda [D + Src + 2]
 		sta [Down + 2]:24
@@ -392,6 +409,8 @@ DownDestination:
 		lda [D + Count]
 Down:
 		mvp 0, 0
+		plp
+		.width (A, X), 16
 		clc
 		lda [D + Src]
 		sbc [D + Count]
