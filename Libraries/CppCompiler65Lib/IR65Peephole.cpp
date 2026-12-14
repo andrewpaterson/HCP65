@@ -352,7 +352,7 @@ int16 CIR65Peephole::AddValue(const char* szOperand, size uiLength)
 		for (ui = 0; ui < uiLength; ui++)
 		{
 			c = szOperand[ui];
-			if (!(((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z')) || ((c >= '0') && (c <= '9')) || (c == '_') || ((c == '-') && (ui == 0))))
+			if (!(IsAsciiNameCharacter(c) || ((c == '-') && (ui == 0))))
 			{
 				return IR65_VALUE_UNKNOWN;
 			}
