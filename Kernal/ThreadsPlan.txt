@@ -1,7 +1,9 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
 outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13; E1 committed
-2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note)
-Next: E1's open fault (TestReadTransactionThreads: a mismatch or a hang now and then), then E2 to G
+2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note); its cause
+found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14
+Next: E1a (E1's fault, Q11 (a)): planned 2026-12-14; then E2 to G
+Waiting on the user: the word to build E1a (Q11 to Q13 answered 2026-12-14)
 
 Threads on the HCP65 - plan
 ===========================
@@ -256,6 +258,15 @@ B3  T4: wait and wake on an address, in a low bank too.
 B4  T5: the NMI's rule for I set, and its limit.
     Done 2026-12-13: KernalPreemptCheck neither ends a turn nor boosts the foreground while the P the NMI pushed has
     I set (KernalUserInterruptsOff), until two turns from the turn's start (10 ticks).
+    Fixed 2026-12-13 (E1's open fault; the user: "Build T5 as written: count the 5 ticks from the first tick that
+    finds I set"): counted from the turn's start, a thread whose turn ran on in a kernal call (a Codabase commit's
+    file writes) had no hold at all, and the first NMI to find it with I set, inside an atomic operation (a mutex's
+    unlock), switched away from it half done, where a lock word's wake could be lost or two threads hold one lock.
+    KernalIsHeld counts the turn more from the first look that finds I set, and a kernal call made with I clear
+    (KernalCallSeen, from KernalCopCall) starts the count again.  It wasn't E1's fault after all: the mismatches and
+    hangs went on with it (Q11, E1a).  threads.exe's ThreadsHeldAfterCall: 3 ticks with I set straight after a kernal call of more than two turns
+    (a 4KB file written) aren't switched away from, 20 are (failed on the old rule); its spins are mostly user code
+    (ThreadsSpinTicks), so the NMI, which looks only from user mode, finds them nearly every tick.
 B5  The kernal test group Threads (threads.exe): threads started and waited for; their results; each its own stack
     and canary (a thread's overflow ends its program); a pointer to main's local read and written by a thread; as
     many threads as there are free slots, and one more refused; the heap grown by one thread seen by another; shared
@@ -357,6 +368,72 @@ E1  T8's BaseLib files; TestBaseLibHCP65 (TESTBASE.EXE on the kernal) runs TestB
     Libc65's atomics (php, sei), Libc65's heap (locked), Codabase's snapshot code (all under its mutex).  Not
     finished before committing: the whole TESTBASE run, TestTransactionConcurrency, TestBaseLib natively,
     TestBaseLib65's guard check, CheckAlone, the pages (test-suites.md, kernel-calls.md, the IDE's building.md).
+E1a E1's fault: interrupt frames in the kernal's bank 0 (Q11, planned 2026-12-14 at the user's word "Plan (a), check
+    the schematic first").  The cause is Q11's: a timer NMI in kernel mode while S still holds a program's S pushes
+    its 4 bytes into the kernal's bank 0 at that address, and thread stacks lie over the kernal's live stacks.
+    What the schematic already does (traced with a script over the .kicad_sch files, 2026-12-14):
+    - The Kernal Mode board makes Enter Interrupt from ~{VP} (IC6, every vector pull: IRQ, NMI, COP, BRK, ABORT,
+      RESET) and RTI from opcode $40 (IC12, a '138 on OP0-OP7).  The Processor Board wires Enter Interrupt to the MPU
+      NMI board's Set Disable NMI (J2.27) and RTI to its Set Enable NMI (J2.26).
+    - On the MPU NMI board those set and clear the mask flip-flop (IC4A) beside Register 7's D5 and D4.  So every
+      vector pull masks the NMI and every RTI unmasks it; a source latched meanwhile stays latched and makes a fresh
+      edge when the mask lifts (MPU NMI Faults.txt's "what the board is meant to do").
+    - Neither the emulator nor the pages have it: CHCP65::Signal counts the depth on a vector pull and an RTI but
+      never touches the mask, CHCP65Registers changes it only on a Register 7 write, registers.md doesn't mention
+      it, and the kernal enables NMIs once, at start up (KernalInterrupts.cpp).  On the board as drawn the kernal
+      would run every call with the tick masked, and its idle WAI would never wake on a tick.
+    So (a)'s holding is mostly built: the board needs nothing new for the masks, only the emulator and the kernal
+    following it.  But the masks don't close every window.  The W65C816 datasheet (2.21): "A high to low transition
+    initiates an interrupt sequence after the current instruction is completed", and "an interrupt will occur if
+    there is a negative transition while servicing a previous interrupt".  A tick whose edge comes in the cycles of
+    a COP, BRK or IRQ sequence before its vector pull is latched inside the processor, so it is taken right after
+    the sequence, before the handler's first instruction: kernel mode, S the program's, its 4 bytes in the kernal's
+    bank 0.  That is run 4's frame, $0102E7, KernalCop's first byte.  About six cycles a kernal entry, against about
+    seventy open now: ten times rarer, not gone (Q12).
+    Steps:
+    1. The emulator follows the board: a vector pull masks the NMI and an RTI unmasks it (CHCP65::Signal, the
+       registers' mask).  The vector pull first brings the timer up to the pull's cycle, and a source latched before
+       it gives the processor its edge (CFastW65C816::SetNMI), so the emulator has the six-cycle hole as the board
+       does and a test can see it closed.  registers.md's NMI State and the hardware design page say so.
+    2. The kernal unmasks the NMI once S is on a kernal stack: KernalCop, KernalIrqFromUser and KernalNmiFromUser
+       each write Register 7's D4 after their tcs; a kernel-mode NMI or IRQ (a wait let it in) is unmasked by its
+       own RTI.  Before an exit's tcs (KernalReturnToUser, KernalEnterUser, which the copier uses too) it writes D5,
+       and the exit's RTI unmasks it.  That closes the exit window and all of the entry window but Q12's hole.
+       kernal.md's interrupts section says so.
+    3. The hole closed as Q12 (i) says: bank 0 stays the program's until the kernal claims it.
+       a. The board: a Bank 0 Claimed flag on the Kernal Mode board, written through register 4 (not connected
+          today; Bad Access Detection.txt proposes register 1, so not that one): D0 set claims, D0 clear lets go,
+          reading gives it back; reset claims (the boot runs as now).  While it is clear, a kernel-mode access whose
+          bank byte is 0 is decoded as a user-mode one: Kernal Mode for that access is the count above zero and not
+          (bank 0 and not claimed), so the bank byte goes through the remap page and the memory boards see main
+          memory.  Parts: the flip-flop, a NOR of the bank byte, a gate on the mode; the timing checked against the
+          bank latch and Kernal Mode Faults.txt 3's latched mode.  Noted as Kernal Mode Faults.txt's fault 11
+          (2026-12-14, at the user's word), for the user to draw; the schematic isn't changed here.
+       b. The emulator: the flag, register 4, and CHCP65's mode per access (bank 0 unclaimed in kernel mode reads
+          and writes the process's bank 0); the vector's second byte then comes from the process's bank 0 too (it
+          holds the kernal's vectors).  registers.md and memory-map.md say so.
+       c. The kernal: each entry from user mode (KernalCop, KernalIrqFromUser, KernalNmiFromUser) claims bank 0
+          after its tcs and before anything of the kernal's in bank 0 (its direct pages, its stacks); each exit
+          (KernalReturnToUser after its plb, KernalEnterUser after its phd) lets it go before its tcs.  The NMI handler
+          reads the flag, claims it (its direct pages are at $C100), and puts it back before its RTI, whose pulls
+          then come from where the push went; the kernel-mode IRQ path the same.  Boot and the copier as the exits.
+          kernal.md's interrupts section says so.
+       d. The masks of step 2 stay: they keep the kernal's calls free of ticks only until it unmasks, and the
+          flag makes any push in a window harmless.
+    4. Tests: TestHCP65Lib's Threads group gets a check that the canary and every slot's kernal stack survive a long
+       threaded run (the probe's canary test, kept as a kernal self-check: KernalSwitchTo already halts on a broken
+       canary); the emulator gets a unit test of the mask (vector pull masks, RTI unmasks, an edge latched before
+       the pull is taken after it).  Then E1's staged card: eight runs, stage C passing in all, no canary break.
+    5. Then T5's hold fix is committed (KernalCallSeen in kernal.md and B4's note), E1's instrumentation comes out
+       (the emulator's probes, the stack painting, the test's watchdog and stages, E1_ONLY_READ, the 8KB stacks),
+       the emulator is rebuilt without the probe, and E1's unfinished checks run.
+    6. Thread stacks as Q13 (a) says: CNativeThread takes a stack size (0 for the default), passed down to the
+       kernal's thread start on the W65C816 (KernalThreads_W65C816.h's 3KB stays the default; the hosts ignore it or
+       pass it to their thread start); TestReadTransactionThreads asks 6KB for its writer and 4KB for each reader.
+       The temporary 8KB default goes back to 3KB.  A stack too small for its thread is still found by the stack
+       painting's measure, kept as a test: the Threads group's ThreadsTest reports each thread's deepest use.
+    Hardware: the board needs only the existing faults fixed (Kernal Mode Faults.txt 1-8, MPU NMI Faults.txt 1-2)
+    for the masks to work; Q12 (i) adds to it.
 E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's thread tests on the kernal (a
     TestStandardLibHCP65, as TestBaseLibHCP65 is: TestStandardLib65's programs run on the simulator, with no kernal
     and so no threads); a worker building and adopting a graph (Level 3).
@@ -364,6 +441,14 @@ E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's t
 Part F: the debugger (HCP65's emulator and HCP65-IDE)
 F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the
     IDE checks.
+    Found 2026-12-13 (the other session's IDE checks): debug-kernal-seldom (HCP65CleanupPlan1 L11) times out.  Its
+    breakpoint in KernalCallProgram stays at its offset in OS3.SYS ("at $000593") and is never moved to where the
+    kernal put the seldom code, so it never stops.  It passed when built (beb830c4, 02:39), before B1 (6a15c9d1) and
+    the thread commits after it: one of those broke the seldom message's path to the debugger.  Fix it here.
+  Wider than that (the other session, 2026-12-13, at HEAD d8affd68): every W65C816 debugging check that waits for a
+    breakpoint in the user's program times out (about 23, debug-call-stack among them, even run alone); their 65C64
+    versions pass, and debug-break connects and breaks in.  Not the emulator (unchanged since 06:27), nor the
+    compiler changes it ruled out.
 
 Part G: DRGView (answers DRGViewPlan.txt G2 (iv))
 G1  The loader on a worker thread: reading, the mesh's tables and the baking (today's DRGView.cpp from
@@ -458,4 +543,45 @@ Q10 Libc65's locks (D1: malloc and free, the exceptions' pool, stdio, atexit, ho
     state per thread): (a) only in programs built with the threads define, as StandardLib's (Q4), Libc65 built once
     with it and once without (Q9 (a) passes it), so programs without threads, the kernal and Boot are unchanged; or
     (b) compiled into every program, a few instructions a call and a few hundred bytes, the kernal's too.
+Q11 Interrupt frames in the kernal's bank 0 (E1's fault, found 2026-12-13).  A timer NMI taken in kernel mode while S
+    still holds a process's S writes its 4-byte frame into the kernal's bank 0 at that address.  S holds it in
+    KernalReturnToUser (from its tcs to its rti) and at the start of KernalCop and KernalIrq (until they move S).
+    Main's stack is near the top of bank 0, over the kernal's file stack, which is never in use then, so it was
+    harmless.  Thread stacks are lower, over the kernal's live slot stacks and main stack, so each unlucky tick
+    damages a sleeping slot's saved frame.  Seen: frames with PCs $0102D0-$0102FD (those windows) at $A001-$A004,
+    the kernal main's stack canary, and TestReadTransactionThreads' garbage indexes, freezes and halts.
+    (a) Hardware holds the NMI: from a vector pull out of user mode until the kernal says S is on a kernal stack (a
+    register write), and from the kernal's word before KernalReturnToUser's tcs until RTI leaves kernel mode.  The
+    emulator, the board's interrupt logic and the kernal change; programs don't.  Closes every window.
+    (b) Kernal only: thread stacks only where the kernal's bank 0 is scratch at those moments (the file stack's
+    range), made larger by shrinking the slots' kernal stacks (measured 1,122 bytes of 3KB): about 24KB for main's
+    and every thread's stack together.  The Codabase tests would run fewer or smaller threads on the HCP65.
+    (c) The timer tick becomes an IRQ, so the windows (I set) are safe.  But code with I set then holds off ticks
+    and switching for as long as I stays set, which T5 (Q3 (a)) chose against.
+    Answered 2026-12-14: (a), planned as E1a.  The schematic already masks the NMI on every vector pull and unmasks
+    it on RTI; the emulator and kernal don't yet follow it, and one hole is left (Q12).
+Q12 The hole the masks leave (E1a): a tick whose edge comes in the six or so cycles of a COP, BRK or IRQ sequence
+    before its vector pull is taken right after it, with S still the program's, and its 4 bytes land in the
+    kernal's bank 0.  The processor latches the edge itself, so no mask outside it can take it back.
+    (i) Bank 0 stays the program's until the kernal claims it: a flag on the Kernal Mode board, set and cleared by a
+    register write and set at reset, and while it is clear a kernel-mode access to bank 0 is decoded as in user
+    mode (to the program's own bank 0 through its remap page).  The kernal claims bank 0 after each entry's tcs and
+    lets it go before each exit's tcs; the NMI handler claims it for itself and puts it back before its RTI.  Every
+    push in a window then lands in the program's own stack below its S, which is free, whatever the processor's
+    timing.  Costs: a flip-flop and its register bit, a NOR of the bank byte and a gate on the mode, checked for
+    timing against the bank latch; a few instructions in each entry, exit and NMI.  The board and the emulator
+    change; programs don't.
+    (ii) Kernal only: thread stacks (and the copier's, at $03FF) only where the kernal's bank 0 is scratch at those
+    moments, as Q11 (b) said: about 24KB for main's stack and all the threads' together.  The masks still close
+    most windows; the restriction makes the rest harmless.
+    (iii) Leave it: about ten times rarer than now, so a long threaded run fails now and then instead of most of
+    the time.  Not a fix.
+    Answered 2026-12-14: (i), bank 0 stays the program's until the kernal claims it (E1a step 3).
+Q13 Thread stacks (E1): measured on the kernal, Codabase's writer needs about 6KB of stack and each reader about
+    3.4KB, against E1's 3KB (eight threads fit in the shared bank 0 with 3KB; TestBaseLib's lock tests start eight).
+    (a) A size for each thread: NativeThread takes a stack size, the 3KB default stays, and the Codabase tests ask
+    for more; (b) a bigger default (6KB) and TestBaseLib's lock tests start fewer threads on the HCP65; or (c) shrink
+    what the stacks hold (CStackMemory's buffers, and the linker's padding of thread_local data) so 3KB is enough.
+    Settled by Q12 (ii) if that is chosen (the room for stacks is fixed then).
+    Answered 2026-12-14: (a), a size for each thread (E1a step 6).
     Answered 2026-12-13: (a), only with the threads define.
