@@ -23273,4 +23273,32 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 42, [class.conv.fct], [over.match.copy], [over.call.object] 2: a conversion function a base declares, the base virtual or not at the object's start, is called on that base's part of the object, to a class (copied, a reference bound, passed by value) and to a function pointer (object())
+	{
+		"Diff42BaseConversionFunctionObject", 63,
+		"struct K0 { int a; int b; K0(int v) : a(v), b(2) { } };\n"
+		"struct X { int z[3]; X() : z{7, 8, 9} { } };\n"
+		"int Twice(int v) { return v * 2; }\n"
+		"struct K2 { int f; K0 m; K2(int v) : f(v), m(v + 1) { } operator K0() const { return m; } typedef int (*PF)(int); operator PF() const { return f == 3 ? Twice : nullptr; } };\n"
+		"struct K3 : X, K2 { K3() : K2(3) { } };\n"
+		"struct K4 : virtual K2 { int q[2]; K4() : K2(3) { } };\n"
+		"int ByValue(K0 k) { return k.a; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	K3 g;\n"
+		"	K4 h;\n"
+		"	K0 k = g;\n"
+		"	const K0& r = g;\n"
+		"	K0&& rr = h;\n"
+		"	K0 l = h;\n"
+		"	if ((k.a == 4) && (k.b == 2)) i += 1;\n"
+		"	if ((r.a == 4) && (r.b == 2)) i += 2;\n"
+		"	if (ByValue(g) + ByValue(h) == 8) i += 4;\n"
+		"	if ((rr.a == 4) && (l.a == 4)) i += 8;\n"
+		"	if (g(21) == 42) i += 16;\n"
+		"	if (h(5) == 10) i += 32;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

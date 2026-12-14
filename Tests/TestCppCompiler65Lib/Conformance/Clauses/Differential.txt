@@ -1349,3 +1349,29 @@ int main()
 	if ((a + o == 1) && (a * p == 4) && (o / a == 5) && (a - c == 2)) i += 64;
 	return i;
 }
+
+### Diff42BaseConversionFunctionObject | 63 | DifferentialFindings.txt 42, [class.conv.fct], [over.match.copy], [over.call.object] 2: a conversion function a base declares, the base virtual or not at the object's start, is called on that base's part of the object, to a class (copied, a reference bound, passed by value) and to a function pointer (object())
+struct K0 { int a; int b; K0(int v) : a(v), b(2) { } };
+struct X { int z[3]; X() : z{7, 8, 9} { } };
+int Twice(int v) { return v * 2; }
+struct K2 { int f; K0 m; K2(int v) : f(v), m(v + 1) { } operator K0() const { return m; } typedef int (*PF)(int); operator PF() const { return f == 3 ? Twice : nullptr; } };
+struct K3 : X, K2 { K3() : K2(3) { } };
+struct K4 : virtual K2 { int q[2]; K4() : K2(3) { } };
+int ByValue(K0 k) { return k.a; }
+int main()
+{
+	int i = 0;
+	K3 g;
+	K4 h;
+	K0 k = g;
+	const K0& r = g;
+	K0&& rr = h;
+	K0 l = h;
+	if ((k.a == 4) && (k.b == 2)) i += 1;
+	if ((r.a == 4) && (r.b == 2)) i += 2;
+	if (ByValue(g) + ByValue(h) == 8) i += 4;
+	if ((rr.a == 4) && (l.a == 4)) i += 8;
+	if (g(21) == 42) i += 16;
+	if (h(5) == 10) i += 32;
+	return i;
+}
