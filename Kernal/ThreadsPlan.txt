@@ -445,7 +445,7 @@ F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads win
     breakpoint in KernalCallProgram stays at its offset in OS3.SYS ("at $000593") and is never moved to where the
     kernal put the seldom code, so it never stops.  It passed when built (beb830c4, 02:39), before B1 (6a15c9d1) and
     the thread commits after it: one of those broke the seldom message's path to the debugger.  Fix it here.
-  Wider than that (the other session, 2026-12-13, at HEAD d8affd68): every W65C816 debugging check that waits for a
+  Wider than that (the other session, 2026-12-13, at HEAD 84cdf905): every W65C816 debugging check that waits for a
     breakpoint in the user's program times out (about 23, debug-call-stack among them, even run alone); their 65C64
     versions pass, and debug-break connects and breaks in.  Not the emulator (unchanged since 06:27), nor the
     compiler changes it ruled out.
