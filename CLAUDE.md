@@ -129,6 +129,12 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   `hcp65index`; `../HCP65-IDE/HCP65IDE/HCP65IDE/Docs/ide/analysis.md`, "Finding a class that already exists").  If a
   new one is written all the same, its commit message says what was looked for and why what was found wouldn't do
   (CommonLibraries' `ExistingFacilitiesPlan.txt` step 3).
+- Each commit starts the Analyse command's run over its lines in the background (a post-commit hook, put in with
+  `python3 ../CommonLibraries/analysis_hook.py install`; CommonLibraries' `ExistingFacilitiesPlan.txt` step 5).  The
+  next commit prints what each run finished since found; `../CommonLibraries/analysis_hook.py status` lists the runs
+  and `show [<commit>]` prints one.  Answer a run's findings before committing again: change the code, or keep a
+  finding out with `//noinspection <Check>: <reason>` on the line above it.  `ANALYSIS_HOOK=0` skips the run (a
+  rebase, a series of mechanical commits).
 - Generated assembly (the compilers' back ends, thunks, linker maps) writes numbers as `0xFF` and `0b1010`, never
   `$FF`; hand-written `.asm` may use `$`.  Peepholes that match emitted text match the `0x` form.
 - In 65C64 assembly, a label goes on its own line above the instruction it labels; constants stay on one line.
