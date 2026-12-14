@@ -3,13 +3,15 @@
 
 
 //Libc65's reentrant functions called from an interrupt handler while main calls them too: sprintf, strtol, strlen,
-//strchr, strcpy, memcmp, toupper, div, abs, qsort, the soft float, the runtime's multiply and divide, and an object's
-//copy (90 bytes: a call of the runtime's R816_CopyBytes on the W65C816, of memcpy on the 65C64).  Work checks
+//strchr, strcpy, memcmp, toupper, div, abs, qsort, the soft float, the runtime's multiply and divide, an object's
+//copy (90 bytes: a call of the runtime's R816_CopyBytes on the W65C816, of memcpy on the 65C64), and memcpy,
+//memmove (down and up, short and long: on the W65C816 each runs its mvn or mvp from the stack, HCP65's
+//Kernal/ThreadsPlan.txt Q15) and memset, into main's block
+//from malloc (another bank than the stack, on the W65C816) or the handler's on its stack.  Work checks
 //each answer against another worked out a different way, and gives a bit for each that is wrong.  The handler does
 //Work every 32nd time it is let in, so that main gets on, and counts the times it went wrong in guiWrong.  7 if main
 //and the handler were never wrong and the handler ran often.  The handler's assembly counts each time in guiInterrupts
-//as it returns, as the interrupt line is raised again a few instructions after.  The W65C816's memcpy, memmove and
-//memset change their own code, so neither calls them.
+//as it returns, as the interrupt line is raised again a few instructions after.
 static const char gszReentrantInterrupts[] =
 	"#include <stdio.h>\n"
 	"#include <stdlib.h>\n"
@@ -17,7 +19,7 @@ static const char gszReentrantInterrupts[] =
 	"#include <ctype.h>\n"
 	"extern \"C\" { volatile unsigned short guiInterrupts; volatile unsigned short guiWrong; void TestInterruptsOn(); void TestInterruptsOff(); void InterruptWork(); }\n"
 	"static int Compare(const void* pv1, const void* pv2) { return *(const int*)pv1 - *(const int*)pv2; }\n"
-	"static int Work(int i)\n"
+	"static int Work(int i, unsigned char* puc)\n"
 	"{\n"
 	"	char	sz[24];\n"
 	"	char	szCopy[24];\n"
@@ -57,6 +59,21 @@ static const char gszReentrantInterrupts[] =
 	"	for (k = 0; k < 90; k++) sFrom.auc[k] = (unsigned char)(i + k * 3);\n"
 	"	sTo = sFrom;\n"
 	"	for (k = 0; k < 90; k++) if (sTo.auc[k] != (unsigned char)(i + k * 3)) iWrong |= 1024;\n"
+	"	memset(puc, 0, 90);\n"
+	"	memcpy(puc, sFrom.auc, 90);\n"
+	"	if (memcmp(puc, sFrom.auc, 90) != 0) iWrong |= 2048;\n"
+	"	memmove(puc + 3, puc, 6);\n"
+	"	memmove(puc + 50, puc + 20, 40);\n"
+	"	memmove(puc + 10, puc + 12, 5);\n"
+	"	memmove(puc + 30, puc + 60, 20);\n"
+	"	for (k = 0; k < 3; k++) if (puc[k] != (unsigned char)(i + k * 3)) iWrong |= 4096;\n"
+	"	for (k = 3; k < 9; k++) if (puc[k] != (unsigned char)(i + (k - 3) * 3)) iWrong |= 4096;\n"
+	"	for (k = 10; k < 15; k++) if (puc[k] != (unsigned char)(i + (k + 2) * 3)) iWrong |= 4096;\n"
+	"	for (k = 30; k < 50; k++) if (puc[k] != (unsigned char)(i + k * 3)) iWrong |= 4096;\n"
+	"	for (k = 70; k < 90; k++) if (puc[k] != (unsigned char)(i + (k - 30) * 3)) iWrong |= 4096;\n"
+	"	memset(puc + 1, i, 50);\n"
+	"	for (k = 1; k < 51; k++) if (puc[k] != (unsigned char)i) iWrong |= 8192;\n"
+	"	if (puc[0] != (unsigned char)i || puc[51] != (unsigned char)(i + 21 * 3)) iWrong |= 8192;\n"
 	"	return iWrong;\n"
 	"}\n"
 	"extern \"C\" void InterruptWork()\n"
@@ -64,17 +81,21 @@ static const char gszReentrantInterrupts[] =
 	"	static int	siCalls;\n"
 	"	if (((siCalls++) & 31) == 0)\n"
 	"	{\n"
-	"		if (Work(1000 + (siCalls & 1023)) != 0) guiWrong++;\n"
+	"		unsigned char	auc[90];\n"
+	"		if (Work(1000 + (siCalls & 1023), auc) != 0) guiWrong++;\n"
 	"	}\n"
 	"}\n"
 	"int main()\n"
 	"{\n"
-	"	int	i;\n"
-	"	int	iWrong;\n"
+	"	int				i;\n"
+	"	int				iWrong;\n"
+	"	unsigned char*	puc;\n"
 	"	iWrong = 0;\n"
+	"	puc = (unsigned char*)malloc(90);\n"
 	"	TestInterruptsOn();\n"
-	"	for (i = 1; i <= 30; i++) iWrong |= Work(i);\n"
+	"	for (i = 1; i <= 30; i++) iWrong |= Work(i, puc);\n"
 	"	TestInterruptsOff();\n"
+	"	free(puc);\n"
 	"	return (iWrong == 0) + (guiWrong == 0) * 2 + (guiInterrupts > 1000) * 4;\n"
 	"}\n";
 

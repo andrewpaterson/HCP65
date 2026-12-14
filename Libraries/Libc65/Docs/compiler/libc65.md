@@ -332,7 +332,7 @@ which library functions may be to the implementation ([reentrancy]).  In Libc65 
 
 | Header | Reentrant |
 |---|---|
-| `string.h`, `memory.h` | Every function on the 65C64.  On the W65C816 every function but [`memcpy`], [`memmove`] and [`memset`] and their 32 forms, which write their banks into their own `mvn` and `mvp`. |
+| `string.h`, `memory.h` | Every function.  On the W65C816 [`memcpy`], [`memmove`] and [`memset`] run their `mvn` and `mvp` from the stack, not from code they change. |
 | `ctype.h`, `math.h` | Every function. |
 | `stdlib.h` | [`abs`], [`div`] and their `long` and `long long` forms; [`qsort`] and [`bsearch`] when the compare function is; [`strtol`], [`strtod`], [`atoi`] and the other conversions, but for [`errno`], which they set when a number is out of range. |
 | `stdio.h` | [`sprintf`], [`snprintf`], [`vsprintf`] and [`vsnprintf`]; [`sscanf`] and [`vsscanf`], but for [`errno`], which a floating conversion out of range sets. |

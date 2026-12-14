@@ -1,17 +1,18 @@
 ; memcpy, memmove and memset for the W65C816, with its block moves: mvn copies A + 1 bytes
 ; from [source bank : X] up to [destination bank : Y], 7 cycles a byte; mvp copies down from
-; the ends.  The banks are the instruction's operand bytes, so each move writes them first
-; (the code runs in RAM).  X and Y wrap in their bank, so a move stops at the end of the
-; source's or the destination's bank and the next goes on from there.  memset stores the
-; first byte and moves the rest up from one byte below, so each byte copies the one before
-; it.  string.cpp has the other string functions (and these, for the 65C64's reference).
+; the ends.  The banks are the instruction's operand bytes, and the code a program's threads
+; share mustn't change (a thread switched away between writing them and the move's end would
+; come back to another thread's banks), so each move puts its mvn or mvp and an rtl on the
+; stack and runs them there (StackMove, Kernal/ThreadsPlan.txt Q15 (c1)).  X and Y wrap in
+; their bank, so a move stops at the end of the source's or the destination's bank and the
+; next goes on from there.  memset stores the first byte and moves the rest up from one byte
+; below, so each byte copies the one before it.  string.cpp has the other string functions (and these, for the 65C64's reference).
 ; These are the 32 suffixed ones (memcpy32 and the others, with 32 bit counts, for what can pass 64KB): size_t is 16
 ; bits on the W65C816, and stringW65C816_16.asm has memcpy and the like.
 ; The bit array finders (with lsize counts) and the tables they share with stringW65C816_16.asm's are at the end.
-; The code changes itself, so it isn't reentrant: an interrupt handler mustn't call these.  A program's threads share
-; it, so each move holds I set from writing its banks to its end (the kernal doesn't switch threads with I set,
-; Kernal/ThreadsPlan.txt T5): a thread switched away in between would come back to another thread's banks.  A move is
-; at most 256 bytes (Limit), about 1,800 cycles, as I set holds the IRQs off too.
+; Nothing changes the code, so these are reentrant (an interrupt handler may call them) and hold no interrupts off.
+; Measured against holding I set round a move written into the code (Q15 (a)): 0.03% to 0.3% more cycles in the Lib65
+; suites on the W65C816.
 ; The calling convention is the compiler's register arguments (IR816Backend.h, W65C816.txt):
 ; the C functions here take the first argument (a pointer) in A (low) and X (high) and an int
 ; after it in Y, the rest pushed last first (pointers and counts 4 bytes, int 2); A and X are 16
@@ -368,21 +369,8 @@ UpSource:
 		sta [D + Count]
 UpDestination:
 		.width (A, X), 16
-		php
-		sei
-		sep m
-		lda [D + Src + 2]
-		sta [Up + 2]:24
-		lda [D + Dst + 2]
-		sta [Up + 1]:24
-		rep m
-		ldx [D + Src]
-		ldy [D + Dst]
-		lda [D + Count]
-Up:
-		mvn 0, 0
-		plp
-		.width (A, X), 16
+		lda 0x54
+		jsr StackMove
 		sec
 		lda [D + Src]
 		adc [D + Count]
@@ -467,21 +455,8 @@ DownSource:
 		sta [D + Count]
 DownDestination:
 		.width (A, X), 16
-		php
-		sei
-		sep m
-		lda [D + Src + 2]
-		sta [Down + 2]:24
-		lda [D + Dst + 2]
-		sta [Down + 1]:24
-		rep m
-		ldx [D + Src]
-		ldy [D + Dst]
-		lda [D + Count]
-Down:
-		mvp 0, 0
-		plp
-		.width (A, X), 16
+		lda 0x44
+		jsr StackMove
 		clc
 		lda [D + Src]
 		sbc [D + Count]
@@ -522,14 +497,12 @@ Limit:
 		lda [D + Bytes + 2]
 		bne Most
 		lda [D + Bytes]
-		cmp 257
-		bcs Most
 		dec A
 		sta [D + Count]
 		rts
 Most:
 		.width (A, X), 16
-		lda 255
+		lda 65535
 		sta [D + Count]
 		rts
 
@@ -543,6 +516,43 @@ Moved:
 		lda [D + Bytes + 2]
 		sbc 0
 		sta [D + Bytes + 2]
+		rts
+
+; Moves [D + Count] + 1 bytes from [D + Src] to [D + Dst] with the block move whose opcode is in A (0x54 mvn, up;
+; 0x44 mvp, down, from the last bytes), run from the stack: its banks are its operand, and code a program's threads
+; share mustn't change (Kernal/ThreadsPlan.txt Q15 (c1)).  The move and an rtl are pushed (above S, where an
+; interrupt's frame can't reach them), then this code's return and the move's address less 1, and an rtl goes there.
+StackMove:
+		.width (A, X), 16
+		tax
+		lda [D + Src + 2]
+		and 0x00FF
+		ora 0x6B00
+		pha
+		phx
+		sep m
+		lda [D + Dst + 2]
+		sta [S + 2]
+		phk
+		rep m
+		per StackBack
+		sep m
+		lda 0
+		pha
+		rep m
+		tsc
+		clc
+		adc 4
+		pha
+		ldx [D + Src]
+		ldy [D + Dst]
+		lda [D + Count]
+		rtl
+StackBack:
+		.width (A, X), 16
+		nop
+		pla
+		pla
 		rts
 
 

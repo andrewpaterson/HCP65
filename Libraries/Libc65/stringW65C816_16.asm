@@ -4,9 +4,9 @@
 ; counts, and the other string functions.  The count is pushed as 2 bytes and kept
 ; in a word, but the pointers are 24 bit and a block can still cross into the next bank:
 ; the moves (mvn and mvp) stop at a bank's end as stringW65C816.asm's do.  Y never wraps in the
-; others ([[D + n]:24 + Y] adds Y to all 24 bits).  The code changes itself (the moves'
-; banks), so it isn't reentrant: an interrupt handler mustn't call these.  A program's threads share it, so each move
-; holds I set from writing its banks to its end, and is at most 256 bytes, as stringW65C816.asm's are.
+; others ([[D + n]:24 + Y] adds Y to all 24 bits).  A move runs its mvn or mvp from the stack
+; (StackMove, as stringW65C816.asm's: Kernal/ThreadsPlan.txt Q15 (c1)): nothing changes the
+; code, so these are reentrant and a program's threads may share them.
 ; The calling convention is the compiler's register arguments (IR816Backend.h, W65C816.txt):
 ; the first argument (a pointer) in A (low) and X (high), and the next that fits (a count, or
 ; memset's value) in Y, the rest pushed last first (pointers 4 bytes, size and int 2); A and
@@ -273,11 +273,6 @@ MoveUp:
 		lda [D + Bytes]
 		beq Exit
 		dec A
-		cmp 256
-		bcc UpMost
-		lda 255
-UpMost:
-		.width (A, X), 16
 		sta [D + Count]
 		lda [D + Src]
 		eor 65535
@@ -293,21 +288,8 @@ UpSource:
 		sta [D + Count]
 UpDestination:
 		.width (A, X), 16
-		php
-		sei
-		sep m
-		lda [D + Src + 2]
-		sta [Up + 2]:24
-		lda [D + Dst + 2]
-		sta [Up + 1]:24
-		rep m
-		ldx [D + Src]
-		ldy [D + Dst]
-		lda [D + Count]
-Up:
-		mvn 0, 0
-		plp
-		.width (A, X), 16
+		lda 0x54
+		jsr StackMove
 		sec
 		lda [D + Src]
 		adc [D + Count]
@@ -378,11 +360,6 @@ DownLoop:
 		lda [D + Bytes]
 		beq Exit
 		dec A
-		cmp 256
-		bcc DownMost
-		lda 255
-DownMost:
-		.width (A, X), 16
 		sta [D + Count]
 		lda [D + Src]
 		cmp [D + Count]
@@ -396,21 +373,8 @@ DownSource:
 		sta [D + Count]
 DownDestination:
 		.width (A, X), 16
-		php
-		sei
-		sep m
-		lda [D + Src + 2]
-		sta [Down + 2]:24
-		lda [D + Dst + 2]
-		sta [Down + 1]:24
-		rep m
-		ldx [D + Src]
-		ldy [D + Dst]
-		lda [D + Count]
-Down:
-		mvp 0, 0
-		plp
-		.width (A, X), 16
+		lda 0x44
+		jsr StackMove
 		clc
 		lda [D + Src]
 		sbc [D + Count]
@@ -450,6 +414,43 @@ Moved:
 		lda [D + Bytes]
 		sbc [D + Count]
 		sta [D + Bytes]
+		rts
+
+; Moves [D + Count] + 1 bytes from [D + Src] to [D + Dst] with the block move whose opcode is in A (0x54 mvn, up;
+; 0x44 mvp, down, from the last bytes), run from the stack: its banks are its operand, and code a program's threads
+; share mustn't change (Kernal/ThreadsPlan.txt Q15 (c1)).  The move and an rtl are pushed (above S, where an
+; interrupt's frame can't reach them), then this code's return and the move's address less 1, and an rtl goes there.
+StackMove:
+		.width (A, X), 16
+		tax
+		lda [D + Src + 2]
+		and 0x00FF
+		ora 0x6B00
+		pha
+		phx
+		sep m
+		lda [D + Dst + 2]
+		sta [S + 2]
+		phk
+		rep m
+		per StackBack
+		sep m
+		lda 0
+		pha
+		rep m
+		tsc
+		clc
+		adc 4
+		pha
+		ldx [D + Src]
+		ldy [D + Dst]
+		lda [D + Count]
+		rtl
+StackBack:
+		.width (A, X), 16
+		nop
+		pla
+		pla
 		rts
 
 

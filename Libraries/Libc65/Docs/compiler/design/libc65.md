@@ -111,11 +111,15 @@ compiled C++'s 15093, [`strcmp`] 3212 against 60081; TestStandardLib65 went from
 copies a constant [`memcpy`] of up to 64 bytes in place ([`CPP65_INLINE_MEMCPY`], [`CCPPBuiltins::IsInlineMemcpy`]).
 
 **W65C816.**  The moves use `mvn` and `mvp`, 7 cycles a byte.  Their source and destination banks are operand bytes
-of the instruction, so each move writes them into its own code first: the code runs in RAM, and I allowed it
-(2026-10-29).  It makes the routines non-reentrant, so an interrupt handler mustn't call them.  A program's threads
-share them too, so each move holds I set from writing its banks to its end (the kernal doesn't switch threads with I
-set) and moves at most 256 bytes, about 1,800 cycles of IRQs held off (HCP65's `Kernal/ThreadsPlan.txt` E2 and Q15;
-threads.exe's ThreadsCopy tests it).  A move stops at the
+of the instruction.  The moves first wrote them into the routines' own code, which ran in RAM, but a program's
+threads share that code: a thread switched away between the write and the move's end came back to another thread's
+banks (HCP65's `Kernal/ThreadsPlan.txt` E2; threads.exe's ThreadsCopy tests it).  So each move puts its `mvn` or
+`mvp` and an `rtl` on the stack and runs them there (Q15 (c1), about 80 cycles a move more than writing the code).
+Nothing changes the code, so the routines are reentrant and hold no interrupts off.  Measured against holding I set
+round a move written into the code, 256 bytes at a time: 0.03% to 0.3% more cycles in the Lib65 suites on the
+W65C816.  Copying a word at a time through the long pointers (Q15 (c3)) measured slower, 0.4% to 2.4% more.  Using
+it for moves under 8 bytes and the stack's move for the rest was 0.01% to 0.03% faster than the stack's move alone,
+but made the kernal's image too big.  A move stops at the
 end of the source's or the destination's bank, since X and Y wrap there, and the next goes on from there.  Two files,
 because [`size_t`] is 16 bits ([W65C816 Back End Design](w65c816.md#widths-int-size-and-lsize)):
 
