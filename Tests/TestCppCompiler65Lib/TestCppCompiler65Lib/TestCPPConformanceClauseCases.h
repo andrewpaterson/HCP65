@@ -23324,4 +23324,34 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 41, [class.copy] 13 and 15, [dcl.init] 17.6.2: an object made from a call returning a reference to its class, whose copy and move constructors are the compiler's and not trivial, is copied or moved by them, a member's own constructors run
+	{
+		"Diff41CopyFromReturnedReference", 31,
+		"struct S { int a; S() : a(3) { } S(const S& o) : a(o.a + 1) { } S(S&& o) : a(o.a + 10) { } };\n"
+		"struct B { S s; int b; B() : b(4) { } B& operator+=(int v) { b += v; return *this; } };\n"
+		"struct T { int a; int b; };\n"
+		"B g;\n"
+		"T t = { 5, 6 };\n"
+		"B& R() { return g; }\n"
+		"const B& CR() { return g; }\n"
+		"B&& MR() { return static_cast<B&&>(g); }\n"
+		"T& TR() { return t; }\n"
+		"int F(B x) { return x.s.a; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	B x = R();\n"
+		"	B m = MR();\n"
+		"	B y;\n"
+		"	B z = (y += 2);\n"
+		"	T u = TR();\n"
+		"	if ((x.s.a == 4) && (x.b == 4)) i += 1;\n"
+		"	if (F(CR()) == 4) i += 2;\n"
+		"	if (m.s.a == 13) i += 4;\n"
+		"	if ((z.s.a == 4) && (z.b == 6)) i += 8;\n"
+		"	u.a = 1;\n"
+		"	if ((u.a == 1) && (t.a == 5) && (u.b == 6)) i += 16;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

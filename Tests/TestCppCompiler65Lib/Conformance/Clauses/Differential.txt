@@ -1396,3 +1396,31 @@ int main()
 	if (h(c) == 2) i += 8;
 	return i;
 }
+
+### Diff41CopyFromReturnedReference | 31 | DifferentialFindings.txt 41, [class.copy] 13 and 15, [dcl.init] 17.6.2: an object made from a call returning a reference to its class, whose copy and move constructors are the compiler's and not trivial, is copied or moved by them, a member's own constructors run
+struct S { int a; S() : a(3) { } S(const S& o) : a(o.a + 1) { } S(S&& o) : a(o.a + 10) { } };
+struct B { S s; int b; B() : b(4) { } B& operator+=(int v) { b += v; return *this; } };
+struct T { int a; int b; };
+B g;
+T t = { 5, 6 };
+B& R() { return g; }
+const B& CR() { return g; }
+B&& MR() { return static_cast<B&&>(g); }
+T& TR() { return t; }
+int F(B x) { return x.s.a; }
+int main()
+{
+	int i = 0;
+	B x = R();
+	B m = MR();
+	B y;
+	B z = (y += 2);
+	T u = TR();
+	if ((x.s.a == 4) && (x.b == 4)) i += 1;
+	if (F(CR()) == 4) i += 2;
+	if (m.s.a == 13) i += 4;
+	if ((z.s.a == 4) && (z.b == 6)) i += 8;
+	u.a = 1;
+	if ((u.a == 1) && (t.a == 5) && (u.b == 6)) i += 16;
+	return i;
+}
