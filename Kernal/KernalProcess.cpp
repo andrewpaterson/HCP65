@@ -2217,6 +2217,11 @@ bool KernalRunForwardedCall(uint8 uiProcess, uint8 uiCall, const uint8* puiPage,
 	}
 
 	KernalSaveCallState(&sSaved);
+	if (sSaved.puiCanaries)
+	{
+		//KernalLoadCallState puts the thread delta back: what is there now, not what the stack held.
+		sSaved.iThreadDelta = *(int32*)((uint8*)sSaved.puiCanaries + KERNAL_THREAD_DELTA_ADDRESS);
+	}
 	guiKernalForwardPage = uiProcess;
 	guiKernalForwardCaller = uiCaller;
 	uiSavedProcess = guiKernalProcess;
