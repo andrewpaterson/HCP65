@@ -23242,4 +23242,35 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 39, [expr.unary.noexcept] 3, [over.match.oper] 2: noexcept of an operator function's call asks its operands given its parameters, as a call's arguments: a conversion function making one, and a class's copy for an lvalue passed by value, its move for an rvalue
+	{
+		"Diff39OperatorArgumentMayThrow", 127,
+		"struct K7 { operator int() { return 1; } };\n"
+		"struct K9 { operator int() noexcept { return 1; } };\n"
+		"struct C { C() noexcept { } C(const C&) { } C(C&&) noexcept { } };\n"
+		"struct A { int operator+(int) noexcept { return 1; } A& operator=(int) noexcept { return *this; } A& operator+=(int) noexcept { return *this; } A operator++(int) noexcept { return *this; } int operator-(C) noexcept { return 2; } };\n"
+		"int operator*(A, int) noexcept { return 4; }\n"
+		"int operator/(int, const A&) noexcept { return 5; }\n"
+		"int operator%(C, C) noexcept { return 6; }\n"
+		"struct B { int c; B(int v) : c(v) { } };\n"
+		"int operator&(const A&, const B&) noexcept { return 8; }\n"
+		"void F(C) noexcept { }\n"
+		"C M() noexcept { return C(); }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	A a;\n"
+		"	K7 o;\n"
+		"	K9 p;\n"
+		"	C c;\n"
+		"	if (!noexcept(a + o) && noexcept(a + p) && noexcept(a + 1)) i += 1;\n"
+		"	if (!noexcept(a = o) && noexcept(a = p) && !noexcept(a += o) && noexcept(a++)) i += 2;\n"
+		"	if (!noexcept(a * o) && !noexcept(o / a) && noexcept(p / a)) i += 4;\n"
+		"	if (!noexcept(a - c) && noexcept(a - static_cast<C&&>(c)) && !noexcept(c % c)) i += 8;\n"
+		"	if (!noexcept(a & 1)) i += 16;\n"
+		"	if (!noexcept(F(c)) && noexcept(F(static_cast<C&&>(c))) && noexcept(F(M()))) i += 32;\n"
+		"	if ((a + o == 1) && (a * p == 4) && (o / a == 5) && (a - c == 2)) i += 64;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

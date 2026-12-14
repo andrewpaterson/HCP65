@@ -1320,3 +1320,32 @@ int main()
 	if (!noexcept(z[1] + o)) i += 32;
 	return i;
 }
+
+### Diff39OperatorArgumentMayThrow | 127 | DifferentialFindings.txt 39, [expr.unary.noexcept] 3, [over.match.oper] 2: noexcept of an operator function's call asks its operands given its parameters, as a call's arguments: a conversion function making one, and a class's copy for an lvalue passed by value, its move for an rvalue
+struct K7 { operator int() { return 1; } };
+struct K9 { operator int() noexcept { return 1; } };
+struct C { C() noexcept { } C(const C&) { } C(C&&) noexcept { } };
+struct A { int operator+(int) noexcept { return 1; } A& operator=(int) noexcept { return *this; } A& operator+=(int) noexcept { return *this; } A operator++(int) noexcept { return *this; } int operator-(C) noexcept { return 2; } };
+int operator*(A, int) noexcept { return 4; }
+int operator/(int, const A&) noexcept { return 5; }
+int operator%(C, C) noexcept { return 6; }
+struct B { int c; B(int v) : c(v) { } };
+int operator&(const A&, const B&) noexcept { return 8; }
+void F(C) noexcept { }
+C M() noexcept { return C(); }
+int main()
+{
+	int i = 0;
+	A a;
+	K7 o;
+	K9 p;
+	C c;
+	if (!noexcept(a + o) && noexcept(a + p) && noexcept(a + 1)) i += 1;
+	if (!noexcept(a = o) && noexcept(a = p) && !noexcept(a += o) && noexcept(a++)) i += 2;
+	if (!noexcept(a * o) && !noexcept(o / a) && noexcept(p / a)) i += 4;
+	if (!noexcept(a - c) && noexcept(a - static_cast<C&&>(c)) && !noexcept(c % c)) i += 8;
+	if (!noexcept(a & 1)) i += 16;
+	if (!noexcept(F(c)) && noexcept(F(static_cast<C&&>(c))) && noexcept(F(M()))) i += 32;
+	if ((a + o == 1) && (a * p == 4) && (o / a == 5) && (a - c == 2)) i += 64;
+	return i;
+}
