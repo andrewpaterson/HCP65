@@ -10,7 +10,7 @@ repeat every 16 bytes through to `$107FFF`.
 | 1 | `$100001` | Not connected | |
 | 2 | `$100002` | [Device Interrupt 16–19](#0-and-2-device-interrupt) | Read |
 | 3 | `$100003` | [Device Reset/Enable 1–7](#3-and-5-device-resetenable) | Read and write |
-| 4 | `$100004` | Not connected | |
+| 4 | `$100004` | [Bank 0 Claimed](#4-bank-0-claimed) (proposed) | Read and write |
 | 5 | `$100005` | [Device Reset/Enable 16–19](#3-and-5-device-resetenable) | Read and write |
 | 6 | `$100006` | [Timer Speed Select](#6-timer-speed-select) | Read and write |
 | 7 | `$100007` | [NMI State](#7-nmi-state) | Read and write |
@@ -47,6 +47,18 @@ until the kernel enables it.
 |---|---|---|---|---|---|---|---|---|
 | 3 | Device 7 | Device 6 | Device 5 | Device 4 | Device 3 | Device 2 | Device 1 | |
 | 5 | | | | | Device 19 | Device 18 | Device 17 | Device 16 |
+
+## 4: Bank 0 Claimed
+
+Proposed for the *HCP65 Kernal Mode* sheet (its faults list's fault 11): the emulator has it, the board doesn't yet.
+
+D0 set means the kernel has claimed bank 0; reset claims it.  While it is clear, a kernel mode data access to bank 0
+(a push or a pull, a read or a write, an interrupt vector's bytes; not an instruction fetch) goes to the running
+process's bank 0 through its page of the [bank remapping table](memory-map.md#bank-remapping), as in user mode.  The
+kernel lets bank 0 go before it loads a process's stack pointer to return to it, and claims it once an interrupt from
+user mode has moved the stack pointer to a kernel stack.  An interrupt taken between, such as an NMI whose edge the
+processor latched before the vector pull disabled NMIs, then pushes on the process's own stack below its stack
+pointer, not into the kernel's bank 0 at the process's stack address.
 
 ## 6: Timer Speed Select
 

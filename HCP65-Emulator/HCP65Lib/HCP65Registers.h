@@ -8,6 +8,7 @@
 #define HCP65_REGISTER_DEVICE_INTERRUPT_LOW		0	//Read: D1-D7 = devices 1-7, 0 = interrupting.
 #define HCP65_REGISTER_DEVICE_INTERRUPT_HIGH	2	//Read: D0-D3 = devices 16-19, 0 = interrupting.
 #define HCP65_REGISTER_DEVICE_ENABLE_LOW		3	//D1-D7 = devices 1-7, 0 = held in reset.
+#define HCP65_REGISTER_BANK_CLAIM				4	//D0: the kernel has claimed bank 0 (Kernal Mode Faults.txt 11).
 #define HCP65_REGISTER_DEVICE_ENABLE_HIGH		5	//D0-D3 = devices 16-19, 0 = held in reset.
 #define HCP65_REGISTER_TIMER_SPEED				6	//D0-D2.
 #define HCP65_REGISTER_NMI_STATE				7
@@ -28,6 +29,8 @@
 #define HCP65_NMI_SOURCES		0x0F
 #define HCP65_NMI_ENABLED		0x10
 #define HCP65_NMI_DISABLE		0x20
+
+#define HCP65_BANK_0_CLAIMED	0x01
 
 
 //The processor board's 16 registers, device slot 0 (HCP65 MPU Address Decode, MPU NMI, MPU Timer, Device

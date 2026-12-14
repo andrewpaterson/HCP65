@@ -98,6 +98,7 @@ protected:
 
 	uint64				muiClockRate;
 	bool				mbNativeLatch;
+	bool				mbBank0Claimed;		//Register 4: kernel mode's data accesses to bank 0 are the kernel's; clear, the process's.
 	bool				mbKernel;
 	uint8				muiInterruptDepth;
 	uint8				muiProcessID;
@@ -161,6 +162,8 @@ public:
 	bool				IsNativeLatched(void) const;
 	uint8				GetInterruptDepth(void) const;
 	void				SetInterruptDepth(uint8 uiDepth);
+	bool				IsBank0Claimed(void) const;
+	void				SetBank0Claimed(bool bClaimed);
 	uint8				GetProcessID(void) const;
 	void				SetProcessID(uint8 uiProcessID);
 	uint32				GetDeviceEnables(void) const;
@@ -197,6 +200,7 @@ protected:
 	void				WatchPhysical(uint32 uiPhysical, bool bWrite);
 	void				FillMemoryChips(void);
 	uint32				UserAddress(uint32 uiAddress);
+	bool				IsProcessBank0(uint32 uiAddress, bool bFetch) const;
 	CHCP65Device*		DecodeDevice(uint32 uiAddress, uint32* puiOffset);
 	void				CatchUpDevices(uint64 uiCycle);
 	uint64				NextDeviceEvent(void);

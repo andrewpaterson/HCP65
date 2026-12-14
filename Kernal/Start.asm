@@ -25,6 +25,7 @@ KERNAL_NMI_BREAK_2	= 0x04		; MPU0's NMI to a satellite (KernalProcessors.h).
 KERNAL_NMI_SOURCES	= 0x0F
 KERNAL_NMI_ENABLE	= 0x10		; Written: NMIs unmasked (a vector pull masks them, an RTI unmasks them).
 KERNAL_NMI_DISABLE	= 0x20		; Written: NMIs masked.
+KERNAL_BANK_CLAIM	= 0x100004	; D0: bank 0 claimed (1) or the process's for data (0): Kernal Mode Faults.txt 11.
 KERNAL_NMI_PROCESSOR	= 0xC0		; D6 and D7: which processor this is, 0 for MPU0.
 KERNAL_PROCESSOR_DEVICE	= 0x138000	; A satellite's Processor Small Device: D0, its request to MPU0.
 KERNAL_NMI_PAGE		= 0xC100		; KernalProcessors.h's: the NMIs' direct pages.
@@ -34,6 +35,7 @@ NMI_SLOT_A			= 0
 NMI_SLOT_D			= 2
 NMI_SLOT_MASK		= 4
 NMI_SLOT_SEEN		= 8
+NMI_SLOT_CLAIM		= 12			; Register 4 as the NMI found it (after SEEN's four bytes).
 
 
 		.section rodata.NativeVectors, at 0xFFE4, keep
@@ -143,6 +145,8 @@ KernalIrqFromUser:
 		lda [_gsKernalCall + 12]:24
 		tcs
 		sep m
+		lda 1
+		sta [KERNAL_BANK_CLAIM]:24
 		lda KERNAL_NMI_ENABLE
 		sta [KERNAL_NMI_STATE]:24
 		rep m
@@ -180,7 +184,10 @@ KernalIrqEnded:
 		; (KernalNmiSwitch), so another nests in it only then, or when the processor latched its edge before this one's
 		; vector pull; each takes the next of KERNAL_NMI_SLOTS direct pages (KernalProcessors.h) for the A and D it
 		; found, saved before it clears anything; it handles every latched source and looks again until none is (a
-		; source latched while another still is makes no new edge), then gives A and D back from its own page.
+		; source latched while another still is makes no new edge), then gives A and D back from its own page.  It claims
+		; bank 0 for its pages (Register 4, Kernal Mode Faults.txt 11), keeping in its page whether it found it claimed,
+		; and lets it go again before its RTI if not: that NMI's frame went on the process's stack, where the RTI pulls it
+		; from (its A comes from bank 4 then, guiKernalNmiReleaseA, as its page is in the kernal's bank 0).
 		;
 		; The timer's tick is counted (guiKernalTicks).  If it came from user mode once the running process's turn is
 		; over (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves
@@ -190,6 +197,12 @@ KernalIrqEnded:
 KernalNmiTick:
 		rep m
 		sta [_guiKernalNmiSave]:24
+		sep m
+		lda [KERNAL_BANK_CLAIM]:24
+		sta [_guiKernalNmiClaim]:24
+		lda 1
+		sta [KERNAL_BANK_CLAIM]:24
+		rep m
 		tdc
 		sta [_guiKernalNmiSaveD]:24
 		lda [_guiKernalNmiNext]:24
@@ -204,6 +217,9 @@ KernalNmiTick:
 		sta [D + NMI_SLOT_A]
 		lda [_guiKernalNmiSaveD]:24
 		sta [D + NMI_SLOT_D]
+		sep m
+		lda [_guiKernalNmiClaim]:24
+		sta [D + NMI_SLOT_CLAIM]
 KernalNmiSources:
 		sep m
 		.width A, 8
@@ -263,7 +279,22 @@ KernalNmiClear:
 		sta [KERNAL_NMI_STATE]:24
 		jmp KernalNmiSources
 KernalNmiRestore:
+		.width A, 8
+		lda [D + NMI_SLOT_CLAIM]
 		rep m
+		.width A, 16
+		bne KernalNmiRestoreClaimed
+		lda [D + NMI_SLOT_A]
+		sta [_guiKernalNmiReleaseA]:24
+		lda [D + NMI_SLOT_D]
+		tcd
+		sep m
+		lda 0
+		sta [KERNAL_BANK_CLAIM]:24
+		rep m
+		lda [_guiKernalNmiReleaseA]:24
+		rti
+KernalNmiRestoreClaimed:
 		.width A, 16
 		tdc
 		and NMI_SLOTS_MASK
@@ -325,6 +356,8 @@ KernalNmiSwitch:
 		lda [_gsKernalCall + 12]:24
 		tcs
 		sep m
+		lda 1
+		sta [KERNAL_BANK_CLAIM]:24
 		lda KERNAL_NMI_ENABLE
 		sta [KERNAL_NMI_STATE]:24
 		rep m
@@ -360,15 +393,21 @@ KernalNmiEnded:
 		; are masked before S is the process's, and the RTI unmasks them once it has left kernel mode: an NMI between
 		; would push its frame into the kernal's bank 0 at the process's S (ThreadsPlan.txt E1a), over a kernal stack
 		; when that is a thread's.  The entries (KernalCop, KernalIrqFromUser, KernalNmiSwitch) unmask them once S is
-		; on the process's kernal stack: the vector pull masked them.
+		; on the process's kernal stack: the vector pull masked them.  And bank 0 is let go (Register 4, Kernal Mode
+		; Faults.txt 11), IRQs off first, so that a frame pushed in the hole the masks leave (an edge the processor
+		; latched in an entry's sequence, taken before the handler's first instruction) goes on the process's own stack;
+		; the entries claim it with their unmask.
 KernalReturnToUser:
 		.width (A, X), 16
 		sep m
 		lda [_gsKernalCall + 10]:24
 		pha
 		plb
+		sei
 		lda KERNAL_NMI_DISABLE
 		sta [KERNAL_NMI_STATE]:24
+		lda 0
+		sta [KERNAL_BANK_CLAIM]:24
 		rep m
 		lda [_gsKernalCall + 8]:24
 		tcd
@@ -392,11 +431,12 @@ KernalCopExit:
 		rtl
 
 
-		; A kernal call: COP n from a process.  Its frame is on the process's stack and S still points there (in MPU
-		; RAM now), so the registers are saved without the stack, then the call runs on the process's kernal stack, below
-		; where KernalEnterUser left it (KernalProcessMain's).  KernalCopCall (C++) reads the signature byte through the
-		; remap table.  A call may sleep (KernalScheduler.cpp): other processes run and come back to it.  The exit call,
-		; or a process asked to end, goes back to KernalEnterUser's caller; every other call returns to the process.
+		; A kernal call: COP n from a process.  Its frame is on the process's stack and S still points there (bank 0 stays the
+		; process's until the call claims it), so the registers are saved without the stack, then the call claims bank 0 and
+		; runs on the process's kernal stack, below where KernalEnterUser left it (KernalProcessMain's).  KernalCopCall (C++)
+		; reads the signature byte through the remap table.  A call may sleep (KernalScheduler.cpp): other processes run and
+		; come back to it.  The exit call, or a process asked to end, goes back to KernalEnterUser's caller; every other call
+		; returns to the process.
 		; A section of its own, as each routine below is, so that what the linker finds the interrupt handlers and the
 		; scheduler reach (CAsm65Linker::AddSeldomForbidden) isn't every kernal call: it shares only the exits.  Each is
 		; kept, as the text section is, so it stays early, in bank 1: KernalCop and KernalProcessEntry set the data bank
@@ -417,6 +457,8 @@ KernalCop:
 		lda [_gsKernalCall + 12]:24
 		tcs
 		sep m
+		lda 1
+		sta [KERNAL_BANK_CLAIM]:24
 		lda KERNAL_NMI_ENABLE
 		sta [KERNAL_NMI_STATE]:24
 		rep m
@@ -458,9 +500,12 @@ _KernalEnterUser:
 		phd
 		tsc
 		sta [_gsKernalCall + 12]:24
+		sei
 		sep m
 		lda KERNAL_NMI_DISABLE
 		sta [KERNAL_NMI_STATE]:24
+		lda 0
+		sta [KERNAL_BANK_CLAIM]:24
 		rep m
 		lda [_gsKernalCall + 6]:24
 		tcs

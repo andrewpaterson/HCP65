@@ -206,14 +206,20 @@ and Q12)
 
    Fix (the user's choice, Q12 (i)): a Bank 0 Claimed flag on this board,
    written and read through register 4 (D0; not connected today), claimed
-   at reset.  While it is clear, a kernel-mode access whose bank byte is 0
-   is decoded as a user-mode one: Kernal Mode for that access is the count
-   above zero and not (bank byte 0 and not claimed), so the bank byte goes
-   through the remap page and the memory boards see main memory.  The
+   at reset.  While it is clear, a kernel-mode data access whose bank byte
+   is 0 is decoded as a user-mode one: Kernal Mode for that access is the
+   count above zero and not (bank byte 0 and not claimed and VPA low), so
+   the bank byte goes through the remap page and the memory boards see main
+   memory.  Instruction fetches (VPA high) stay the kernal's: the handlers'
+   first instructions (the jml stubs at $FF00 in the kernal's bank 0) are
+   fetched while it is clear, and a program's bank 0 has only the vectors
+   ($FFE0-$FFFF), which it may overwrite: copying the stubs there too would
+   let a program run its own code in kernel mode (ThreadsPlan.txt Q14).  The
    kernal claims bank 0 after each entry has moved S and lets it go before
    each exit loads the program's S; its NMI handler claims it for itself and
    puts it back before its RTI.  Every push in a window then lands in the
    program's own bank 0 below its S, which is free.  Parts: a flip-flop and
-   its register decode, a NOR of the bank byte and a gate on the mode; check
+   its register decode, a NOR of the bank byte, VPA brought to this board,
+   and a gate on the mode; check
    the timing against the bank latch and fault 3's latched mode.  The
    emulator and the kernal follow it (ThreadsPlan.txt E1a).

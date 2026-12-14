@@ -327,6 +327,90 @@ void TestHCP65NMIMask(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Register 4's Bank 0 Claimed (Kernal Mode Faults.txt 11), claimed at
+// reset.  Let go, kernel mode's data accesses to bank 0 are the process's
+// (its remap page's bank 0), a COP's pushes, its vector and its RTI's
+// pulls too, but program fetches stay the kernel's: the code here runs
+// from MPU RAM's bank 0 throughout, and so does the COP's handler, its
+// JSR's operand (whose high byte is read as the return address is pushed)
+// as well.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65Bank0Claim(void)
+{
+	CHCP65				cHCP65;
+	CHCP65MemoryBoard	cMemory;
+	uint8*				puiRAM;
+	uint8*				puiMain;
+	bool				bFound;
+	int					i;
+
+	static const uint8 auiKernal[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0xFE,					//8002 lda #$FE
+		0x8F, 0x08, 0x00, 0x10,		//8004 sta $100008	Process ID.
+		0xA9, 0x00,					//8008 lda #$00
+		0x8F, 0x04, 0x00, 0x10,		//800A sta $100004	Bank 0 let go.
+		0xA9, 0xAB,					//800E lda #$AB
+		0x8D, 0x34, 0x12,			//8010 sta $1234	The process's bank 0.
+		0xAD, 0x34, 0x12,			//8013 lda $1234
+		0x8D, 0x35, 0x12,			//8016 sta $1235
+		0x02, 0x00,					//8019 cop #0		Pushed on the process's bank 0, its vector from there.
+		0xA9, 0x01,					//801B lda #$01
+		0x8F, 0x04, 0x00, 0x10,		//801D sta $100004	Bank 0 claimed.
+		0xA9, 0xCD,					//8021 lda #$CD
+		0x8D, 0x34, 0x12,			//8023 sta $1234	MPU RAM.
+		0xDB };						//8026 stp
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	TestHCP65AddMemory(&cHCP65, &cMemory);
+	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
+	puiRAM = cHCP65.GetMPURAM();
+	puiMain = TestHCP65Main(&cHCP65, 0x220000);
+	puiRAM[HCP65_REMAP_TABLE + 0xFE00 + 0] = 0x22;		//Process $FE's bank 0 is bank $22.
+	puiRAM[0x8100] = 0x20;								//jsr $8180: the COP's handler, fetched from MPU RAM,
+	puiRAM[0x8101] = 0x80;
+	puiRAM[0x8102] = 0x81;
+	puiRAM[0x8103] = 0x40;								//then rti;
+	puiRAM[0x8180] = 0x60;								//rts.
+	puiRAM[0x8280] = 0xDB;								//stp, were the JSR's high byte read from the process's bank 0.
+	puiRAM[0x8200] = 0xDB;								//stp, where MPU RAM's own COP vector goes.
+	puiRAM[0xFFE4] = 0x00;
+	puiRAM[0xFFE5] = 0x82;
+	puiMain[0xFFE4] = 0x00;								//The process's COP vector: $8100.
+	puiMain[0xFFE5] = 0x81;
+	puiMain[0x8100] = 0xDB;								//stp, were the handler fetched from the process's bank 0.
+	puiMain[0x8102] = 0x82;
+
+	cHCP65.Reset();
+	AssertInt(HCP65_BANK_0_CLAIMED, cHCP65.Read(0x100004));
+	cHCP65.Run(1000);
+	AssertTrue(cHCP65.IsStopped());
+	AssertInt(0x8027, cHCP65.GetMPU()->GetProgramAddress() & 0xFFFF);
+	AssertInt(HCP65_BANK_0_CLAIMED, cHCP65.Read(0x100004));
+	AssertInt(0xAB, puiMain[0x1234]);
+	AssertInt(0xAB, puiMain[0x1235]);
+	AssertInt(0xCD, puiRAM[0x1234]);
+	AssertInt(0x00, puiRAM[0x1235]);
+
+	//The COP's return address ($801B, then the program bank) is in the process's page 1, not MPU RAM's.
+	bFound = false;
+	for (i = 0x100; i < 0x1FE; i++)
+	{
+		AssertFalse((puiRAM[i] == 0x1B) && (puiRAM[i + 1] == 0x80) && (puiRAM[i + 2] == 0x00));
+		if ((puiMain[i] == 0x1B) && (puiMain[i + 1] == 0x80) && (puiMain[i + 2] == 0x00))
+		{
+			bFound = true;
+		}
+	}
+	AssertTrue(bFound);
+	cHCP65.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A processor access to main memory while a device is using it (the SD
 // Card Board's DMA) latches contention: main memory is shut off (the store
 // is lost, reads float to $FF) and NMI fires after the instruction.
@@ -1682,6 +1766,7 @@ void TestHCP65Machine(void)
 	TestHCP65DeviceTick();
 	TestHCP65Timer();
 	TestHCP65NMIMask();
+	TestHCP65Bank0Claim();
 	TestHCP65Contention();
 	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();

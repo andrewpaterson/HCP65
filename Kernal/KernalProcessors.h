@@ -66,6 +66,7 @@
 #define KERNAL_NMI_SLOT_D				2			//+2: D.
 #define KERNAL_NMI_SLOT_MASK			4			//+4: the sources it is clearing.
 #define KERNAL_NMI_SLOT_SEEN			8			//+8: &auiSeen[this processor].
+#define KERNAL_NMI_SLOT_CLAIM			12			//+12: register 4 (bank 0 claimed) as the NMI found it.
 
 //The messages the kernals send (uiType).
 #define KERNAL_MESSAGE_PING				1			//Answer with KERNAL_MESSAGE_PONG and the same tag.

@@ -342,6 +342,12 @@ call sleeps:
   stack, and `KernalReturnToUser` and [`KernalEnterUser`] mask them before S is the process's again.  Between,
   kernel mode would take an NMI's frame into the kernal's own bank 0 at the process's S: over a kernal stack when that
   is a thread's (ThreadsPlan.txt E1a).
+- The masks leave a hole: an edge in the cycles of a `COP` or IRQ sequence before its vector pull is latched by the
+  processor and taken right after it, with S still the process's.  So bank 0 stays the process's until the kernal
+  claims it ([Bank 0 Claimed](../registers.md#4-bank-0-claimed)): the entries claim it with their unmask, and the exits
+  set I, mask NMIs and let it go before S is the process's, so that frame lands on the process's own stack.  The NMI
+  handler claims it for its direct pages and puts it back as it found it before its `RTI`, its A kept in bank 4
+  meanwhile ([`guiKernalNmiReleaseA`]).
 
 Each process keeps its own call state ([`SKernalCallState`]: [`gsKernalCall`], its arguments, its canaries, the copy
 flag), saved and put back with the process ID register at each switch ([`KernalSwitchTo`]).  The copier is never

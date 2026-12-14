@@ -17,10 +17,14 @@ volatile uint32		guiKernalInterrupts;
 extern "C" uint16	gauiKernalIrqSave[5];
 extern "C" uint16	guiKernalNmiSave;
 extern "C" uint16	guiKernalNmiSaveD;
+extern "C" uint8	guiKernalNmiClaim;
+extern "C" uint16	guiKernalNmiReleaseA;
 extern "C" uint16	guiKernalNmiNext;	//The next NMI's direct page's offset from KERNAL_NMI_PAGE (Start.asm).
 uint16				gauiKernalIrqSave[5];
 uint16				guiKernalNmiSave;
 uint16				guiKernalNmiSaveD;
+uint8				guiKernalNmiClaim;		//Start.asm's NMI handler: register 4 as it found it, until its slot has it.
+uint16				guiKernalNmiReleaseA;	//Its A, while it lets bank 0 go before its RTI (KernalNmiRestore).
 uint16				guiKernalNmiNext;
 
 

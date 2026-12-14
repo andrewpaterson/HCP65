@@ -96,6 +96,12 @@ A program can overwrite its own copy of the vectors, since its bank 0 is its own
 breaks the program that does it: the next interrupt it takes goes wrong, and no other process is
 affected.
 
+Until the kernel has moved the stack pointer to a kernel stack, it still holds the process's address,
+and in kernel mode that would be the kernel's bank 0.  So the kernel leaves bank 0 the process's
+([Bank 0 Claimed](registers.md#4-bank-0-claimed), proposed) until then, and lets it go again before
+it loads the process's stack pointer to return: anything pushed in between lands on the process's
+own stack.  Instructions are still fetched from the kernel's bank 0.
+
 ### A process's bank 0
 
 | Address | What |

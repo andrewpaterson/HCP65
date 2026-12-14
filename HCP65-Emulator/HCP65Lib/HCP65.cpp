@@ -54,6 +54,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mcDebugPort.Init(this);
 
 	mbNativeLatch = false;
+	mbBank0Claimed = true;
 	mbKernel = true;
 	muiInterruptDepth = 0;
 	muiProcessID = 0;
@@ -210,6 +211,7 @@ void CHCP65::Reset(void)
 	int		i;
 
 	mbNativeLatch = false;
+	mbBank0Claimed = true;
 	muiInterruptDepth = 0;
 	muiProcessID = 0;
 	if (mpcMain == &mcOwnMain)
@@ -892,7 +894,8 @@ uint64 CHCP65::NextDeviceEvent(void)
 //
 // Kernel mode is a non-zero interrupt depth, or before the processor has
 // been native.  MPU RAM is the processor's flat block only when it is at
-// address 0: kernel mode after the swap.  The MPU looks at the mode's
+// address 0: kernel mode after the swap, but for bank 0 while the kernel
+// hasn't claimed it (IsProcessBank0).  The MPU looks at the mode's
 // breakpoints.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -902,7 +905,7 @@ void CHCP65::UpdateMode(void)
 	UseModeBreakpoints();
 	if (mbKernel && mbNativeLatch)
 	{
-		mcMPU.SetHole(0, 0);
+		mcMPU.SetHole(0, mbBank0Claimed ? 0 : 0x10000);
 	}
 	else
 	{
@@ -1130,7 +1133,7 @@ uint8 CHCP65::Read(uint32 uiAddress)
 	uint8			uiValue;
 
 	uiAddress &= 0xFFFFFF;
-	if (!mbKernel)
+	if (!mbKernel || IsProcessBank0(uiAddress, mcMPU.IsFetching()))
 	{
 		return ReadMain(UserAddress(uiAddress));
 	}
@@ -1181,7 +1184,7 @@ void CHCP65::Write(uint32 uiAddress, uint8 uiValue)
 	uint32			uiOffset;
 
 	uiAddress &= 0xFFFFFF;
-	if (!mbKernel)
+	if (!mbKernel || IsProcessBank0(uiAddress, false))
 	{
 		WriteMain(UserAddress(uiAddress), uiValue);
 		return;
@@ -1223,7 +1226,52 @@ void CHCP65::Write(uint32 uiAddress, uint8 uiValue)
 //////////////////////////////////////////////////////////////////////////
 uint8* CHCP65::MemoryAt(uint32 uiAddress)
 {
+	if (mbKernel && IsProcessBank0(uiAddress & 0xFFFFFF, false))
+	{
+		return MainMemoryAt(UserAddress(uiAddress & 0xFFFFFF));
+	}
 	return MemoryAt(uiAddress, mbKernel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a kernel mode access to uiAddress goes to the process's bank 0:
+// a data access (not a program fetch, bFetch) to bank 0 once native while
+// the kernel hasn't claimed it (register 4; Kernal Mode Faults.txt 11).
+// An interrupt's pushes and the RTI's pulls in the kernal's windows then
+// land in the process's own stack, below its S.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::IsProcessBank0(uint32 uiAddress, bool bFetch) const
+{
+	return !mbBank0Claimed && mbNativeLatch && !bFetch && (uiAddress < 0x10000);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::IsBank0Claimed(void) const
+{
+	return mbBank0Claimed;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Register 4's D0, written by the kernel: kernel mode's data accesses to
+// bank 0 are the kernel's (claimed) or the process's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetBank0Claimed(bool bClaimed)
+{
+	if (bClaimed != mbBank0Claimed)
+	{
+		mbBank0Claimed = bClaimed;
+		UpdateMode();
+	}
 }
 
 

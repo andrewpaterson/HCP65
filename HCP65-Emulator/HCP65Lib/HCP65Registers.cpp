@@ -66,6 +66,9 @@ uint8 CHCP65Registers::Read(uint32 uiOffset)
 	case HCP65_REGISTER_DEVICE_ENABLE_HIGH:
 		return (uint8)((mpcHCP65->GetDeviceEnables() >> 16) & 0x0F);
 
+	case HCP65_REGISTER_BANK_CLAIM:
+		return mpcHCP65->IsBank0Claimed() ? HCP65_BANK_0_CLAIMED : 0;
+
 	case HCP65_REGISTER_TIMER_SPEED:
 		return muiTimerSpeed;
 
@@ -154,6 +157,10 @@ void CHCP65Registers::Write(uint32 uiOffset, uint8 uiValue)
 
 	case HCP65_REGISTER_PROCESS_ID:
 		mpcHCP65->SetProcessID(uiValue);
+		break;
+
+	case HCP65_REGISTER_BANK_CLAIM:
+		mpcHCP65->SetBank0Claimed((uiValue & HCP65_BANK_0_CLAIMED) != 0);
 		break;
 
 	case HCP65_REGISTER_INTERRUPT_DEPTH:
