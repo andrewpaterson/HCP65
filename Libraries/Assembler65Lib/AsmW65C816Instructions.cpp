@@ -155,6 +155,7 @@ void CAsmW65C816Assembler::IndexMnemonics(void)
 {
 	int		i;
 	int		j;
+	size	uiFound;
 
 	if (gbAsmW65C816Indexed)
 	{
@@ -163,13 +164,8 @@ void CAsmW65C816Assembler::IndexMnemonics(void)
 	memset(gaiAsmW65C816MnemonicByKey, 0xFF, sizeof(gaiAsmW65C816MnemonicByKey));
 	for (i = 0; i < 256; i++)
 	{
-		for (j = 0; j < giAsmW65C816Mnemonics; j++)
-		{
-			if (strcmp(gaszAsmW65C816Mnemonics[j], gasAsmW65C816Opcodes[i].szMnemonic) == 0)
-			{
-				break;
-			}
-		}
+		uiFound = FindStringInList(gasAsmW65C816Opcodes[i].szMnemonic, gaszAsmW65C816Mnemonics, (size)giAsmW65C816Mnemonics);
+		j = (uiFound == ARRAY_ELEMENT_NOT_FOUND) ? giAsmW65C816Mnemonics : (int)uiFound;
 		if (j == giAsmW65C816Mnemonics)
 		{
 			gaszAsmW65C816Mnemonics[j] = gasAsmW65C816Opcodes[i].szMnemonic;
