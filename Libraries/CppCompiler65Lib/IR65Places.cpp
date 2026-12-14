@@ -945,7 +945,7 @@ void CIR65Places::AddChunk(int32 iFrom, int32 iTo, size uiStart)
 //////////////////////////////////////////////////////////////////////////
 static bool IR65NotNameCharacter(char c)
 {
-	return !(((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z')) || ((c >= '0') && (c <= '9')) || (c == '_') || (c == '.') || (c == '$') || (c == '@'));
+	return !(IsAsciiNameCharacter(c) || (c == '.') || (c == '$') || (c == '@'));
 }
 
 

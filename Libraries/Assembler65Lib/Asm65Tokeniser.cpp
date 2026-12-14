@@ -29,7 +29,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //////////////////////////////////////////////////////////////////////////
 static bool IsIdentifierStart(char c)
 {
-	return ((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) || (c == '_') || (c == '.') || ((unsigned char)c >= 0x80);
+	return IsAsciiNameStart(c) || (c == '.') || ((unsigned char)c >= 0x80);
 }
 
 
