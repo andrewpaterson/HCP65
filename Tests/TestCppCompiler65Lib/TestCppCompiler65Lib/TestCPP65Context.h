@@ -40,6 +40,7 @@ void		TestCPP65AddIncludeDirectories(CCPP65Builder* pcBuilder);
 CCPPCompileOptions*	TestCPP65Options(void);
 size		TestCPP65NumWritten(void);
 bool		TestCPP65Generate(CChars* pszAssembly, CChars* pszErrors, const char* szSource, bool bProgram = false, CArrayChars* paszExternals = NULL, bool bLineTable = false);
+void		TestCPP65CheckLabels(const char* szAssembly);
 int			TestCPP65Assemble(const char* szSource, bool bProgram = true);
 int			TestCPP65AssembleLibraryFile(const char* szFilename);
 bool		TestCPP65Begin(STestCPP65Run* psRun, const char* szSource);

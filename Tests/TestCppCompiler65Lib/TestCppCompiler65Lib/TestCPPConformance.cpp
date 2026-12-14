@@ -162,6 +162,7 @@ static bool ConformanceCompiles(const char* szSource, CCPPTarget* pcTarget, bool
 	*cBuilder.GetBuild()->GetOptions() = cOptions;
 	cBuilder.GetBuild()->SetWarnings(pszWarnings);
 	bCompiled = cBuilder.GetBuild()->Generate("Test.cpp", szSource, false, &szAssembly, pszErrors) && pszErrors->Empty();
+	TestCPP65CheckLabels(szAssembly.Text());
 	szAssembly.Kill();
 	cBuilder.Kill();
 	return bCompiled;

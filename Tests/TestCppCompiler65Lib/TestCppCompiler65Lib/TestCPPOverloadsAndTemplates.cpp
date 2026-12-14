@@ -186,6 +186,7 @@ static bool TestCPPOverloadsCompiles(const char* szSource, CCPPTarget* pcTarget,
 	cBuilder.GetBuild()->SetTarget(pcTarget);
 	*cBuilder.GetBuild()->GetOptions() = cOptions;
 	bCompiled = cBuilder.GetBuild()->Generate("Test.cpp", szSource, false, &szAssembly, pszErrors) && pszErrors->Empty();
+	TestCPP65CheckLabels(szAssembly.Text());
 	szAssembly.Kill();
 	cBuilder.Kill();
 	return bCompiled;

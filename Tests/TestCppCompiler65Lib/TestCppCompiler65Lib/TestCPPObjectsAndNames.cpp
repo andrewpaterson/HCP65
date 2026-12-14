@@ -3,6 +3,7 @@
 #include "BaseLib/Chars.h"
 #include "CppCompiler65Lib/CPP65Builder.h"
 #include "CppCompilerLib/CPPTarget.h"
+#include "CppCompilerLib/CPPMangler.h"
 #include "TestLib/Assert.h"
 #include "TestCPP65Context.h"
 #include "TestCPPW65C816.h"
@@ -29,6 +30,7 @@ static bool ObjectsAndNamesGenerate(CChars* pszAssembly, CChars* pszErrors, cons
 	cBuilder.GetBuild()->SetTarget(pcTarget);
 	cBuilder.GetBuild()->GetOptions()->mbExceptions = bExceptions;
 	bResult = cBuilder.GetBuild()->Generate("Test.cpp", szSource, false, pszAssembly, pszErrors);
+	TestCPP65CheckLabels(pszAssembly->Text());
 	cBuilder.Kill();
 	return bResult;
 }
@@ -2100,6 +2102,110 @@ void TestCPPOutputStringLiterals(void)
 }
 
 
+//A function's label and the parts CCPPMangler::ReadFunctionLabel should read it into.
+struct STestCPPLabelParts
+{
+	const char*	szLabel;
+	const char*	szScopes;
+	const char*	szName;
+	const char*	szArguments;
+	const char*	szQualifiers;	//K, V, R and O, as the label has them.
+	const char*	szParameters;	//NULL if it has no __F.
+	bool		bVariadic;
+	bool		bBaseVersion;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// szLabel's part from uiStart to uiEnd, into pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* TestCPPLabelPart(const char* szLabel, size uiStart, size uiEnd, CChars* pszDest)
+{
+	pszDest->Clear();
+	pszDest->AppendSubString(&szLabel[uiStart], uiEnd - uiStart);
+	return pszDest->Text();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A function's label read back into its parts (CCPPMangler::ReadFunctionLabel,
+// CommonLibraries ExistingFacilitiesPlan question 14): its scopes, those a class
+// template's instance's arguments with them (a class name in them may have __),
+// its name, a function template instance's arguments (a type, a value, a pack, a
+// global's address), its this qualifiers, its parameters (every type code,
+// Fv for none, z for ...), a base version.  _CFoo__Fi is read as CFoo's int
+// parameter, as a member Fi of CFoo is written the same (and _CFoo__Fill as
+// CFoo's int, long and long; _CBox__T_i__Fill as a function template's
+// CBox<int>(int, long, long), not CBox<int>'s Fill).  What doesn't start
+// "_" is no label.  Every label the suite's units define is read back too
+// (TestCPP65CheckLabels).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPNamesRead(void)
+{
+	static const STestCPPLabelParts	asLabels[] =
+	{
+		{ "_Add__T_l__Fll", "", "Add", "_l", "", "ll", false, false },
+		{ "_Over__T_i__FPi", "", "Over", "_i", "", "Pi", false, false },
+		{ "_P__V__K__V", "P", "V", "", "KV", NULL, false, false },
+		{ "_P__R__O", "P", "R", "", "O", NULL, false, false },
+		{ "_G__FiPiPFiiE", "", "G", "", "", "iPiPFiiE", false, false },
+		{ "_opNew__FjPv", "", "opNew", "", "", "jPv", false, false },
+		{ "_opLiteral_len__FPKcj", "", "opLiteral_len", "", "", "PKcj", false, false },
+		{ "_N__M__CBox__Get__V__Flz", "N__M__CBox", "Get", "", "V", "l", true, false },
+		{ "_N__M__CBox__Get__K", "N__M__CBox", "Get", "", "K", NULL, false, false },
+		{ "_CHolder__T_c_L1__Take__FcmawDsDiDnOiRKVi", "CHolder__T_c_L1", "Take", "", "", "cmawDsDiDnOiRKVi", false, false },
+		{ "_CBox__T_C12NGear__CGear__Put", "CBox__T_C12NGear__CGear", "Put", "", "", NULL, false, false },
+		{ "_Make__T_C12NGear__CGear__FC12NGear__CGearA4_iMC4CBoxi", "", "Make", "_C12NGear__CGear", "", "C12NGear__CGearA4_iMC4CBoxi", false, false },
+		{ "_Sum__T_JicE__Fic", "", "Sum", "_JicE", "", "ic", false, false },
+		{ "_Peek__T_XA_giE", "", "Peek", "_XA_giE", "", NULL, false, false },
+		{ "_Count__T_Ln3_L7", "", "Count", "_Ln3_L7", "", NULL, false, false },
+		{ "__Unnamed0__Hidden__Fc", "_Unnamed0", "Hidden", "", "", "c", false, false },
+		{ "_CD__0__B", "CD", "0", "", "", NULL, false, true },
+		{ "_CD__0__FRKC2CD__B", "CD", "0", "", "", "RKC2CD", false, true },
+		{ "_F__Fv", "", "F", "", "", "", false, false },
+		{ "_Log__FPKcz", "", "Log", "", "", "PKc", true, false },
+		{ "_main", "", "main", "", "", NULL, false, false },
+		{ "_CFoo__Fi", "", "CFoo", "", "", "i", false, false },
+		{ "_CFoo__Fill", "", "CFoo", "", "", "ill", false, false },
+		{ "_CFoo__Put", "CFoo", "Put", "", "", NULL, false, false },
+		{ "_CBox__T_i__Fill", "", "CBox", "_i", "", "ill", false, false },
+		{ NULL, NULL, NULL, NULL, NULL, NULL, false, false }
+	};
+	SCPPFunctionLabel	sLabel;
+	CChars				szPart;
+	CChars				szQualifiers;
+	size				i;
+
+	szPart.Init();
+	for (i = 0; asLabels[i].szLabel; i++)
+	{
+		AssertTrue(CCPPMangler::ReadFunctionLabel(asLabels[i].szLabel, strlen(asLabels[i].szLabel), &sLabel));
+		AssertString(asLabels[i].szScopes, TestCPPLabelPart(asLabels[i].szLabel, sLabel.uiScopes, sLabel.uiScopesEnd, &szPart));
+		AssertString(asLabels[i].szName, TestCPPLabelPart(asLabels[i].szLabel, sLabel.uiName, sLabel.uiNameEnd, &szPart));
+		AssertString(asLabels[i].szArguments, TestCPPLabelPart(asLabels[i].szLabel, sLabel.uiArguments, sLabel.uiArgumentsEnd, &szPart));
+		szQualifiers.Init(sLabel.bConst ? "K" : "");
+		szQualifiers.Append(sLabel.bVolatile ? "V" : "");
+		szQualifiers.Append((sLabel.cReference == 'R') ? "R" : ((sLabel.cReference == 'O') ? "O" : ""));
+		AssertString(asLabels[i].szQualifiers, szQualifiers.Text());
+		szQualifiers.Kill();
+		AssertBool(asLabels[i].szParameters != NULL, sLabel.bParameters);
+		if (asLabels[i].szParameters)
+		{
+			AssertString(asLabels[i].szParameters, TestCPPLabelPart(asLabels[i].szLabel, sLabel.uiParameters, sLabel.uiParametersEnd, &szPart));
+		}
+		AssertBool(asLabels[i].bVariadic, sLabel.bVariadic);
+		AssertBool(asLabels[i].bBaseVersion, sLabel.bBaseVersion);
+	}
+	szPart.Kill();
+	AssertFalse(CCPPMangler::ReadFunctionLabel("main", 4, &sLabel));
+	AssertFalse(CCPPMangler::ReadFunctionLabel("_", 1, &sLabel));
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -2133,6 +2239,7 @@ void TestCPPObjectsAndNames(void)
 	TestCPPObjectsNullMemberFunctionPointer();
 	TestCPPNamesLength();
 	TestCPPNamesTypeCodes();
+	TestCPPNamesRead();
 	TestCPPNamesMembers();
 	TestCPPNamesConversionAndLiteralOperators();
 	TestCPPNamesLocalClasses();

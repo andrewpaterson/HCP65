@@ -13,6 +13,7 @@
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "CppCompilerLib/CPPUnit.h"
+#include "CppCompilerLib/CPPMangler.h"
 #include "TestLib/Assert.h"
 
 
@@ -120,6 +121,7 @@ bool TestCPP65Generate(CChars* pszAssembly, CChars* pszErrors, const char* szSou
 	CCPP65Builder			cBuilder;
 	CCPPCompileStatistics	cStatistics;
 	bool					bResult;
+	size					uiStart;
 
 	cBuilder.Init();
 	TestCPP65AddIncludeDirectories(&cBuilder);
@@ -129,11 +131,99 @@ bool TestCPP65Generate(CChars* pszAssembly, CChars* pszErrors, const char* szSou
 	cBuilder.GetBuild()->SetExternals(paszExternals);
 	cBuilder.GetBuild()->SetLineTable(bLineTable);
 	cBuilder.GetBuild()->SetStatistics(&cStatistics);
+	uiStart = pszAssembly->Length();
 	bResult = cBuilder.GetBuild()->Generate("Generated.cpp", szSource, bProgram, pszAssembly, pszErrors);
+	TestCPP65CheckLabels(&pszAssembly->Text()[uiStart]);
 	guiTestCPP65Written += (size)cStatistics.GetCount(CPPCC_Functions);
 	cStatistics.Kill();
 	cBuilder.Kill();
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A label read back as a function's (szLabel, uiLength long, its parts
+// psLabel), written again from its parts, as AppendFunctionLabel writes
+// them, into pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65WriteLabel(const char* szLabel, SCPPFunctionLabel* psLabel, CChars* pszDest)
+{
+	pszDest->Append('_');
+	if (psLabel->uiScopesEnd > psLabel->uiScopes)
+	{
+		pszDest->AppendSubString(&szLabel[psLabel->uiScopes], psLabel->uiScopesEnd - psLabel->uiScopes);
+		pszDest->Append("__");
+	}
+	pszDest->AppendSubString(&szLabel[psLabel->uiName], psLabel->uiNameEnd - psLabel->uiName);
+	if (psLabel->uiArgumentsEnd > psLabel->uiArguments)
+	{
+		pszDest->Append("__T");
+		pszDest->AppendSubString(&szLabel[psLabel->uiArguments], psLabel->uiArgumentsEnd - psLabel->uiArguments);
+	}
+	pszDest->Append(psLabel->bConst ? "__K" : "");
+	pszDest->Append(psLabel->bVolatile ? "__V" : "");
+	pszDest->Append((psLabel->cReference == 'R') ? "__R" : ((psLabel->cReference == 'O') ? "__O" : ""));
+	if (psLabel->bParameters)
+	{
+		pszDest->Append("__F");
+		pszDest->AppendSubString(&szLabel[psLabel->uiParameters], psLabel->uiParametersEnd - psLabel->uiParameters);
+		pszDest->Append(((psLabel->uiParametersEnd == psLabel->uiParameters) && !psLabel->bVariadic) ? "v" : "");
+		pszDest->Append(psLabel->bVariadic ? "z" : "");
+	}
+	pszDest->Append(psLabel->bBaseVersion ? "__B" : "");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every label szAssembly defines (a line "_...:") read back as a
+// function's (CCPPMangler::ReadFunctionLabel) and written again from its
+// parts: what is read must be the whole label, its parts in the order the
+// writer writes them (CommonLibraries ExistingFacilitiesPlan question 14).
+// An assert fails for a label that isn't so; none is made for one that is,
+// so every test that generates code checks its labels.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65CheckLabels(const char* szAssembly)
+{
+	const char*			szLine;
+	const char*			szEnd;
+	SCPPFunctionLabel	sLabel;
+	CChars				szWritten;
+	CChars				szLabel;
+	size				uiLength;
+	bool				bRead;
+
+	for (szLine = szAssembly; *szLine != '\0'; szLine = (*szEnd != '\0') ? szEnd + 1 : szEnd)
+	{
+		szEnd = strchr(szLine, '\n');
+		if (!szEnd)
+		{
+			szEnd = szLine + strlen(szLine);
+		}
+		uiLength = (size)(szEnd - szLine);
+		if ((uiLength < 3) || (szLine[0] != '_') || (szLine[uiLength - 1] != ':') || (memchr(szLine, ' ', uiLength) != NULL) || (memchr(szLine, '\t', uiLength) != NULL))
+		{
+			continue;
+		}
+		uiLength--;
+		szWritten.Init();
+		bRead = CCPPMangler::ReadFunctionLabel(szLine, uiLength, &sLabel);
+		if (bRead)
+		{
+			TestCPP65WriteLabel(szLine, &sLabel, &szWritten);
+		}
+		if (!bRead || (szWritten.Length() != uiLength) || (memcmp(szWritten.Text(), szLine, uiLength) != 0))
+		{
+			szLabel.Init();
+			szLabel.AppendSubString(szLine, uiLength);
+			AssertString(szLabel.Text(), szWritten.Text());
+			szLabel.Kill();
+		}
+		szWritten.Kill();
+	}
 }
 
 
