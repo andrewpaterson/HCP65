@@ -23301,4 +23301,27 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 40, [over.ics.rank] 4.4, [over.best.ics] 6, [over.ics.ref] 1: an object of a derived class converted to one base by value and to another by reference, the nearer base's conversion is the better (as g++, clang++ and MSVC take it)
+	{
+		"Diff40NearerBaseByValueOrReference", 15,
+		"struct A { int a; A(int v) : a(v) { } };\n"
+		"struct B : A { B(int v) : A(v) { } };\n"
+		"struct C : B { C(int v) : B(v) { } };\n"
+		"int f(A) { return 1; }\n"
+		"int f(const B&) { return 2; }\n"
+		"int g(const A&) { return 1; }\n"
+		"int g(B) { return 2; }\n"
+		"int h(B) { return 2; }\n"
+		"int h(const A&) { return 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	C c(1);\n"
+		"	if (f(C(1)) == 2) i += 1;\n"
+		"	if (f(c) == 2) i += 2;\n"
+		"	if (g(C(1)) == 2) i += 4;\n"
+		"	if (h(c) == 2) i += 8;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };
