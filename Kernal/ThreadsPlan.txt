@@ -2,9 +2,9 @@ Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a);
 outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13; E1 committed
 2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note); its cause
 found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14;
-E1a under way at the user's word ("Build E1a, E2, F1, G1 and G2"): steps 1, 2, 3 and 6 and step 4's checks built
-2026-12-14 (steps 3, 4's check and 6 committed)
-Next: E1a step 4's staged runs and step 5's checks; then E2, F1, G1, G2
+E1a built 2026-12-14 at the user's word ("Build E1a, E2, F1, G1 and G2"), steps 1 to 6, and E1's fault gone
+(eight staged runs passed); E2 under way
+Next: E2 (TestStandardLibHCP65 on the kernal), then F1, G1, G2
 Waiting on the user: Q14 (built as the recommended (a); asked with the rest at the end)
 
 Threads on the HCP65 - plan
@@ -399,8 +399,14 @@ E1a E1's fault: interrupt frames in the kernal's bank 0 (Q11, planned 2026-12-14
     (only MPU0 with satellites reads it; moved to +12).  Step 4's kernal stack check committed (c6587b23,
     TestKernalStacksSurvived in the Threads group, 164 passed).  Step 6 committed (CommonLibraries e555aeb4a:
     CNativeThread::Start's size, TestReadTransaction's 6KB and 4KB; and ThreadsTest's ThreadsStackUses with this
-    note).  TestHCP65Lib's whole run on them: 11358 run, 0 failed (Release x64).  Step 4's eight staged runs: under
-    way (cards made through the IDE: hcp65build -card writes only the program, not the kernal or STARTUP.TXT).
+    note).  TestHCP65Lib's whole run on them: 11358 run, 0 failed (Release x64).  Step 4's eight staged runs (cards
+    made through the IDE: hcp65build -card writes only the program, not the kernal or STARTUP.TXT): with 6KB and 4KB
+    seven of eight passed (138 each) and one ended mid-test with exit 53, a stack overflow (INIT_NO_RUN + 9); with
+    8KB and 5KB (CommonLibraries ce96736bb) all eight passed, no canary broken.  Step 5: TESTBASE whole passed every
+    test to TestTransactionConcurrency, whose threads overflowed the 3KB default (exit 54, a NULL write past the
+    stack); with 8KB stacks, 7KB for the bank's six (c7d60b7ed), it passes on the kernal, 157.  TestBaseLib natively
+    passed; TestBaseLib65's and TestStandardLib65's guard checks (NO_65_THREADS) passed, 1037 and 443; CheckAlone:
+    nothing needs HCP65.  E1's fault is fixed.
     1. The emulator follows the board: a vector pull masks the NMI and an RTI unmasks it (CHCP65::Signal, the
        registers' mask).  The vector pull first brings the timer up to the pull's cycle, and a source latched before
        it gives the processor its edge (CFastW65C816::SetNMI), so the emulator has the six-cycle hole as the board
