@@ -4,10 +4,10 @@ outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D buil
 found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14;
 E1a built 2026-12-14 at the user's word ("Build E1a, E2, F1, G1 and G2"), steps 1 to 6, and E1's fault gone
 (eight staged runs passed); E2's first part committed 2026-12-14 (TestStandardLibHCP65: TestObjectsThreads passes on
-the kernal's threads, after Q15's fix of Libc65's block moves)
-Next: Q15's answer (Libc65's moves without shared code: (c1) and (c3) built and measured, the faster kept), E2's
-Level 3 part (a worker building and adopting a graph) and its follow-ups (E2's note), then F1, G1, G2
-Waiting on the user: the go to carry on (paused at the user's word, 2026-12-14); Q14 and Q15 answered
+the kernal's threads, after Q15's fix of Libc65's block moves); Q15's answer built 2026-12-14 (Libc65's moves run
+from the stack, (c1), measured against (c3)) and E2's follow-ups (TESTSTD in TestHCP65Lib, so in the sweep)
+Next: E2's Level 3 part (a worker building and adopting a graph), then F1, G1, G2
+Waiting on the user: Q16 (TESTSTD's 30 minutes in the sweep; built whole, asked with the rest at the end)
 
 Threads on the HCP65 - plan
 ===========================
@@ -457,18 +457,26 @@ E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's t
     TestStandardLibHCP65, as TestBaseLibHCP65 is: TestStandardLib65's programs run on the simulator, with no kernal
     and so no threads); a worker building and adopting a graph (Level 3).
     First part committed 2026-12-14: StandardLib's locking compiled in for a Libc65 program with __HCP65_THREADS__
-    (CommonLibraries fad3373b2: the per-thread variables thread_local, IndexTreeCopyData whole at any alignment on the
-    65s, CORRUPT_MEMORY $200 on the W65C816), TestStandardLibHCP65 (42b289b6b), and TestObjectsThreads' W65C816 sizes
+    (CommonLibraries 2ffb9aa3b: the per-thread variables thread_local, IndexTreeCopyData whole at any alignment on the
+    65s, CORRUPT_MEMORY $200 on the W65C816), TestStandardLibHCP65 (cdad354d), and TestObjectsThreads' W65C816 sizes
     (4 threads, 8KB stacks).  All 38 of TestObjectsThreads' tests pass on the kernal (124 checks, run in four slices
     side by side, twice).  Found and fixed on the way: a forwarded kernal call kept the stack's thread delta, not the
     running thread's; the emulator now sees a stack overflow as it happens (HCP65_DEBUG_STACK, kernal.md's Canaries);
     hcp65build -card makes the whole card; and E2's last fault, Libc65's block moves shared between threads (Q15),
     which threads.exe's ThreadsCopy now tests (it fails without the fix, at its short copies: the long ones alone
     passed).
-    Still to do: the Level 3 part; TestStandardLibHCP65 in Sweep.py (about 20 minutes, so maybe behind a switch); a
-    TestBaseLib check that IndexTreeCopyData copies a pointer-sized value right at odd addresses; a check that a
-    kernal test fails without the forwarded call's delta fix, and one added if none does.  (No host test forcing an
-    interleaving: the fault was Libc65's, not StandardLib's.)
+    Follow-ups built 2026-12-14: TESTSTD in TestHCP65Lib's StandardLib group (HCP65 83088532d), so in the sweep with the
+    rest of TestHCP65Lib: built from TestStandardLibHCP65's project (the test builder now reads an HCP65 program's
+    project as HCP65C816, CommonLibraries fabf723ea), run to its end, its exit code its failed checks; about 30
+    minutes, the longest group (Q16).  TestIndexTreeNodeMemory's IndexTreeCopyData case, every alignment, on the host
+    and both 65s (CommonLibraries f717471d3).  The forwarded call's delta fix (01556079) has no test that fails
+    without it, and can't have one short of an emulator watch on the word: the stale delta it wrote went to the
+    forwarding context's own $F000, which the next switch writes again before any user code reads it.  It took away
+    an uninitialised read, not a fault anything saw.  Found on the way: TestObjectFreeOrderingNestedCalculators failed
+    on the W65C816 since CommonLibraries 8778674e7 (12-13): setting the root up there runs a removal, so one calculator
+    is kept before the test starts (fixed in the test, ccaee69c3).  (No host test forcing an interleaving: the fault
+    was Libc65's, not StandardLib's.)
+    Still to do: the Level 3 part.
 
 Part F: the debugger (HCP65's emulator and HCP65-IDE)
 F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the
@@ -657,3 +665,19 @@ Q15 Libc65's block moves (E2, found 2026-12-14): memcpy, memmove and memset (str
     stopping; reentrant, no IRQs held off.
     Between (c1) and (c3) a measured A/B decides (TestStandardLib65's and TestLibc65's cycles).
     Answered 2026-12-14: build (c1) and (c3), measure them, and keep the faster.
+    Built 2026-12-14, (c1) (HCP65 faa663e80).  The Lib65 suites' W65C816 cycles against (a) (exact; each variant from
+    a private tree of the same paths' length): (c1) TestBaseLib65 +0.025%, TestStandardLib65 +0.34%, TestSupportLib65
+    +0.08%; (c3) +2.4%, +0.92%, +0.41% (its loop is 25 cycles a word with D not page aligned, not the 16 counted
+    above); (c3) under 8 bytes and (c1) above +0.014%, +0.30%, +0.054%, but the two bodies overflowed the kernal's
+    image (a segment at $40000), so (c1) alone.  TestLibc65ReentrantInterrupts now calls the moves on both processors
+    (main into a malloc'ed block, another bank than the stack): it fails with the moves that changed their code.
+Q16 TESTSTD in the sweep (E2's follow-up): TestHCP65Lib's StandardLib group runs all of TestStandardLib as one
+    program on the kernal, about 30 minutes, where TestHCP65Lib's other parts take 13 to 15; the part holding it took
+    43 minutes, so TestHCP65Lib now takes about three times as long, beside the sweep's other items.
+    (a) Split it: TestStandardLib's main runs its 77 test calls through TestLib's parts (TEST_PART, as TestHCP65Lib's
+    files do), TESTSTD takes -part p/n, and the group becomes four (StandardLib1 to 4) each running a quarter, about 8
+    minutes each side by side.  The host TestStandardLib can then run in parts too; run whole it is unchanged.
+    (b) Keep it whole, as built: TestHCP65Lib takes about 45 minutes in the sweep.
+    (c) Behind a switch (TEST_HCP65_STANDARDLIB): the sweep leaves it out unless set; run by hand after StandardLib or
+    kernal thread changes.
+    Recommended (a).  Built as (b).
