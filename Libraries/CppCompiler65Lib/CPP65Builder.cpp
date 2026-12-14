@@ -60,6 +60,7 @@ void CCPP65Builder::Init(void)
 	mbCoprocessor = false;
 	mbThreads = false;
 	mbLibraryAdded = false;
+	mszProjectPlatform = "Win32";
 	mcHeaderCache.Init();
 	mcProject.SetHeaderCache(&mcHeaderCache);
 	mcStatistics.Init();
@@ -347,7 +348,7 @@ bool CCPP65Builder::AddVisualStudioProject(const char* szLibrary, const char* sz
 	}
 
 	cProject.Init();
-	bResult = cProject.Read(szProjectFile);
+	bResult = cProject.Read(szProjectFile, mszProjectPlatform);
 	if (!bResult)
 	{
 		mszErrors.Append("Could not read ")->Append(szProjectFile)->Append(".\n");
@@ -841,6 +842,21 @@ size CCPP65Builder::NumCompiledAgain(void) const
 void CCPP65Builder::SetHeaderCache(bool bHeaderCache)
 {
 	mcProject.SetHeaderCache(bHeaderCache ? &mcHeaderCache : NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The platform whose ExcludedFromBuild items AddVisualStudioProject leaves
+// out (CVisualStudioProject::Read): Win32 by default, as a host project's
+// tests compiled for the 65s are read; "HCP65C816" for an HCP65 program's
+// own project, as hcp65build reads it.  szPlatform must outlive the
+// builder (a literal).
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetProjectPlatform(const char* szPlatform)
+{
+	mszProjectPlatform = szPlatform;
 }
 
 

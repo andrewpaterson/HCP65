@@ -80,6 +80,7 @@ protected:
 	bool							mbCoprocessor;		//A coprocessor program (SetCoprocessor).
 	bool							mbThreads;			//A program with threads (SetThreads).
 	bool							mbLibraryAdded;		//AddUnit has made a library, with its defines.
+	const char*						mszProjectPlatform;	//The platform a Visual Studio project is read for (SetProjectPlatform).
 	CPPHeaderCache					mcHeaderCache;			//Headers' preprocessed output (SetHeaderCache).
 	CCPPCompileStatistics			mcStatistics;			//The units' counts and times, and the builder's own (linking).
 
@@ -106,6 +107,7 @@ public:
 	size					NumLazyRead(void) const;
 	size					NumCompiledAgain(void) const;
 	void					SetHeaderCache(bool bHeaderCache);
+	void					SetProjectPlatform(const char* szPlatform);
 	const CPPHeaderCache*	GetHeaderCache(void) const;
 	size					NumImportsMissed(void) const;
 	size					NumImportsStale(void) const;

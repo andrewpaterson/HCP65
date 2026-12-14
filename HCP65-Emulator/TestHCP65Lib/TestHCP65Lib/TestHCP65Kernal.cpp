@@ -4043,10 +4043,11 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 // address go in *psBreak and *puiBreakAddress (DEBUG_PROCESS_ANY and 0 if
 // there was none), and a stack overflow stops there too.  The first stack
 // overflow the emulator saw goes in *psOverflow if it is given (its
-// process 0 if there was none).
+// process 0 if there was none).  It runs at most iMaxRuns of
+// TEST_UART_RUN_CYCLES.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL, int iMaxRuns = TEST_HCP65_MAX_RUNS)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -4074,7 +4075,7 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	*puiBreakAddress = 0;
 	TestKernalStart(&cHCP65, psKernal);
 	cHCP65.GetDebugPort()->Watch(bWatch);
-	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	for (i = 0; i < iMaxRuns; i++)
 	{
 		cHCP65.Run(TEST_UART_RUN_CYCLES);
 		if (cHCP65.GetDebugPort()->TakeBreak(psBreak, puiBreakAddress))
@@ -4104,7 +4105,7 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	}
 	if (getenv("TEST_HCP65_VERBOSE"))
 	{
-		printf("%d runs of %d\n", i, TEST_HCP65_MAX_RUNS);
+		printf("%d runs of %d\n", i, iMaxRuns);
 		fflush(stdout);
 	}
 	//The UART's last characters out of its FIFO and shift register.
@@ -4327,6 +4328,77 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	AssertInt(sOverflow.uiProcess, sBreak.uiProcess);
 	AssertIntHex(sOverflow.uiAddress, uiBreakAddress);
 	free(puiBank0);
+	fclose(pfFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CommonLibraries' TestStandardLib as one program on the kernal
+// (Tests/TestStandardLibHCP65's TESTSTD.EXE, Kernal/ThreadsPlan.txt E2):
+// built with __HCP65_THREADS__, so StandardLib's object system locks and
+// TestObjectsThreads runs on the kernal's threads.  Its Input folder goes
+// on the card beside it, built without exceptions, as hcp65build builds
+// it.  It exits with the number of checks that
+// failed, whose lines are printed here, and no stack overflowed.  About
+// 30 minutes.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalStandardLib(STestKernal* psKernal)
+{
+	static const char*	aszLibraries[] = { "StandardLib", "TestLib", NULL };
+	STestKernalStatus	sStatus;
+	SDebugProcess		sBreak;
+	FILE*				pfFile;
+	uint32				uiBreakAddress;
+	SHCP65StackOverflow	sOverflow;
+	CFatImage			cImage;
+	bool				bInput;
+	char				szLine[1024];
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_STANDARD_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_PATH, TEST_HCP65_STANDARD_PROGRAM, aszLibraries, HCP65_EXE_DEFAULT_HEAP, true, false) ||
+		!TestKernalPutDriver(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
+		!TestKernalPutTables(TEST_HCP65_STANDARD_CARD_IMAGE))
+	{
+		AssertTrue(false);
+		return;
+	}
+	cImage.Init();
+	bInput = cImage.Open(TEST_HCP65_STANDARD_CARD_IMAGE) && cImage.PutDiskFolder(TEST_HCP65_STANDARD_INPUT_PATH, TEST_HCP65_STANDARD_INPUT) && cImage.Save(TEST_HCP65_STANDARD_CARD_IMAGE);
+	cImage.Close();
+	cImage.Kill();
+	AssertTrue(bInput);
+	if (!bInput)
+	{
+		return;
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (!pfFile)
+	{
+		return;
+	}
+	TestKernalBootPrint(psKernal, TEST_HCP65_STANDARD_PATH "\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_MACHINE, NULL, NULL, NULL, &sOverflow, TEST_HCP65_STANDARD_MAX_RUNS);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(0, sOverflow.uiProcess);
+	if ((sStatus.uiExitCode != 0) || (sStatus.uiState != TEST_KERNAL_STATE_BOOT_EXITED))
+	{
+		//TESTSTD's own failures, as it printed them.
+		rewind(pfFile);
+		while (fgets(szLine, sizeof(szLine), pfFile))
+		{
+			if ((strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0))
+			{
+				printf("TESTSTD: %s", szLine);
+			}
+		}
+		fflush(stdout);
+	}
 	fclose(pfFile);
 }
 
@@ -5524,6 +5596,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Program", TestHCP65KernalProgramTemplate },
 	{ "Multitask", TestHCP65KernalMultitask },
 	{ "Threads", TestHCP65KernalThreads },
+	{ "StandardLib", TestHCP65KernalStandardLib },
 	{ "Full", TestHCP65KernalFull },
 	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },
