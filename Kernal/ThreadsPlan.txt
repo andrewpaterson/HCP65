@@ -5,8 +5,9 @@ found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold
 E1a built 2026-12-14 at the user's word ("Build E1a, E2, F1, G1 and G2"), steps 1 to 6, and E1's fault gone
 (eight staged runs passed); E2's first part committed 2026-12-14 (TestStandardLibHCP65: TestObjectsThreads passes on
 the kernal's threads, after Q15's fix of Libc65's block moves)
-Next: E2's Level 3 part (a worker building and adopting a graph) and its follow-ups (E2's note), then F1, G1, G2
-Waiting on the user: Q14 and Q15 (each built as its recommendation's first part; asked with the rest at the end)
+Next: Q15's answer (Libc65's moves without shared code: (c1) and (c3) built and measured, the faster kept), E2's
+Level 3 part (a worker building and adopting a graph) and its follow-ups (E2's note), then F1, G1, G2
+Waiting on the user: the go to carry on (paused at the user's word, 2026-12-14); Q14 and Q15 answered
 
 Threads on the HCP65 - plan
 ===========================
@@ -625,6 +626,7 @@ Q14 Instruction fetches while bank 0 is let go (E1a step 3): an interrupt from u
     beyond Q12's, but a program can overwrite its stubs and run its own code in kernel mode at its next interrupt.
     Recommended (a).  Built as (a) so the work could go on (the emulator's CFastW65C816::IsFetching, CHCP65's
     IsProcessBank0, Kernal Mode Faults.txt fault 11); (b) would undo that and add the copy.
+    Answered 2026-12-14: (a), the Kernal Mode board leaves instruction fetches out of the program's bank 0.
 Q15 Libc65's block moves (E2, found 2026-12-14): memcpy, memmove and memset (stringW65C816.asm and its _16) write
     their banks into their mvn or mvp, code a program's threads share, so a thread switched away between that write
     and the move's end came back to another thread's banks and copied between them.  That was E2's last fault:
@@ -638,3 +640,20 @@ Q15 Libc65's block moves (E2, found 2026-12-14): memcpy, memmove and memset (str
     and Q10.  (c) No shared code: each move puts its mvn and an rtl on its own stack and calls them there, I left
     clear; no IRQs held off, but more to set up for every move (most are short) and code run from the stack.
     Recommended (b).  Built as (a) so the work could go on; (b) adds the word and the test.
+    The user asked for (c), no shared code, to be planned further (2026-12-14):
+    (c1) Only the changed instruction on the stack: mvn and rtl are four bytes, put in the move's own locals (above S,
+    so an interrupt's frame, pushed below S, can't reach them) and called with phk, per and jml [D + n] (bank 0, the
+    thread's own stack).  The rest of the code stays where it is, shared: it doesn't change.  About 30 cycles more a
+    move than writing the banks; 7 cycles a byte as now; moves as long as a bank again; no IRQs held off; and the
+    routines become reentrant (an interrupt handler may call them).  To check: the emulator and the board run user
+    code fetched from the program's bank 0 (Q14's rule is only for an interrupt's entry, in kernel mode).
+    (c2) A copy for each thread: round robin isn't safe (two threads could be given one copy at once), so a copy for
+    each thread the program can have, picked by the running thread (through its thread delta, about 20 cycles):
+    13 a processor (the slots), more with satellites, about 1.4KB of moves each, so 18KB or more in every program,
+    made by a generator or a new linker feature (the assembler has no macros).  Only the changed instruction need
+    be copied, which is (c1) with a lookup and without reentrancy, so (c1) is better in every way.
+    (c3) No changed code at all: moves by long indirect loads and stores ([D + n] + Y, a word at a time, unrolled),
+    about 8 cycles a byte against mvn's 7, memset about 4 against 7, nothing to set up, crossing banks without
+    stopping; reentrant, no IRQs held off.
+    Between (c1) and (c3) a measured A/B decides (TestStandardLib65's and TestLibc65's cycles).
+    Answered 2026-12-14: build (c1) and (c3), measure them, and keep the faster.
