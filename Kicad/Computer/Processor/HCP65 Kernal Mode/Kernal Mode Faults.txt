@@ -176,3 +176,44 @@ all still in the schematic)
     Fix: close the remap latch earlier than the bus turnaround, for example
     with a PHI2-derived signal that leads DE, or delay the transceiver
     enable.
+
+
+Found with the kernal's threads, 2026-12-14 (Kernal/ThreadsPlan.txt E1a, Q11
+and Q12)
+-------------------------------------------------------------------------
+
+11. An NMI in kernel mode can push into the kernal's bank 0 at a program's S
+
+   Between an interrupt's vector pull from user mode and the kernal moving
+   S to a kernal stack, and between the kernal loading a program's S and
+   the RTI back to it, the board is in kernel mode while S still holds the
+   program's stack address.  An NMI then pushes its 4 bytes into the MPU
+   RAM's bank 0 at that address.  The Enter Interrupt and RTI masks (the MPU
+   NMI board's Set Disable NMI and Set Enable NMI, from this board) close
+   most of those windows once the kernal unmasks only after moving S and
+   masks before loading the program's S again.  But the W65C816 latches an
+   NMI edge itself: one that comes in the cycles of a COP, BRK or IRQ
+   sequence before its vector pull is taken straight after the sequence
+   ("an interrupt will occur if there is a negative transition while
+   servicing a previous interrupt", datasheet 2.21), before the handler's
+   first instruction, with S still the program's.
+
+   Effect: 4 bytes of whatever the kernal keeps in its bank 0 at the
+   program's stack address are overwritten.  Harmless for a program's main
+   stack, which is over the kernal's file stack, idle then; but a thread's
+   stack lies over the kernal's live stacks, and the emulator showed sleeping
+   threads' saved frames and the kernal main stack's canary broken this way.
+
+   Fix (the user's choice, Q12 (i)): a Bank 0 Claimed flag on this board,
+   written and read through register 4 (D0; not connected today), claimed
+   at reset.  While it is clear, a kernel-mode access whose bank byte is 0
+   is decoded as a user-mode one: Kernal Mode for that access is the count
+   above zero and not (bank byte 0 and not claimed), so the bank byte goes
+   through the remap page and the memory boards see main memory.  The
+   kernal claims bank 0 after each entry has moved S and lets it go before
+   each exit loads the program's S; its NMI handler claims it for itself and
+   puts it back before its RTI.  Every push in a window then lands in the
+   program's own bank 0 below its S, which is free.  Parts: a flip-flop and
+   its register decode, a NOR of the bank byte and a gate on the mode; check
+   the timing against the bank latch and fault 3's latched mode.  The
+   emulator and the kernal follow it (ThreadsPlan.txt E1a).
