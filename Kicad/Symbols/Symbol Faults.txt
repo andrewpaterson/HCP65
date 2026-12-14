@@ -110,6 +110,8 @@ Minor: names, fields and drawings (pin numbers right)
   - CTS:219-3MST carries 218-6LPST's part number and datasheet.
   - Wurth:150224YS73100A (yellow) carries the blue 150224BS73100A's footprint and datasheet.
   - Micro_Crystal:CM8V-T1A-32_768K-TA-QA (Main/Clock Device) has no footprint or datasheet.
+  - Nexperia:BZX84-C9V1,215 carried the 56V BZX84-C56,215's value, part number and silkscreen.  Fixed 2026-12-14,
+    before its first use (the 12V Supply Board's D1).
   - 74LVC257APW,118 has no datasheet URL.
   - Epson:MC-306 is described as an oscillator; it is a crystal.
 

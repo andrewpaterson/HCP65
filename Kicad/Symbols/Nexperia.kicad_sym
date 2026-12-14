@@ -58576,7 +58576,7 @@
 				)
 			)
 		)
-		(property "Value" "BZX84-C56,215"
+		(property "Value" "BZX84-C9V1,215"
 			(at 10.16 3.81 0)
 			(effects
 				(font
@@ -58634,7 +58634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "BZX84-C56,215"
+		(property "Manufacturer_Part_Number" "BZX84-C9V1,215"
 			(at 15.24 -22.86 0)
 			(effects
 				(font
@@ -58664,7 +58664,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "BZX84-C56"
+		(property "Silkscreen" "BZX84-C9V1"
 			(at 15.24 -15.24 0)
 			(effects
 				(font
