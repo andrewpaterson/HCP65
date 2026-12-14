@@ -34,6 +34,9 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	mbFinished = false;
 	miFinishedExitCode = 0;
 	muiCopierProcess = 0;
+	memset(mauiStackCanary, 0, sizeof(mauiStackCanary));
+	mbStackOverflow = false;
+	memset(&msStackOverflow, 0, sizeof(msStackOverflow));
 }
 
 
@@ -72,6 +75,7 @@ void CHCP65DebugPort::Reset(void)
 	ClearCoprocessors();
 	mbFinished = false;
 	muiCopierProcess = 0;
+	memset(mauiStackCanary, 0, sizeof(mauiStackCanary));
 }
 
 
@@ -128,6 +132,9 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 	case HCP65_DEBUG_COPIER:
 		muiCopierProcess = psMessage->uiValue;
 		break;
+	case HCP65_DEBUG_STACK:
+		mauiStackCanary[psMessage->uiValue] = (uint16)psMessage->uiAddress;
+		break;
 	case HCP65_DEBUG_BREAK:
 		if (mbWatching)
 		{
@@ -155,6 +162,7 @@ void CHCP65DebugPort::TellProcess(SHCP65DebugMessage* psMessage)
 
 	uiProcess = psMessage->uiValue;
 	bStarted = psMessage->uiCommand == HCP65_DEBUG_STARTED;
+	mauiStackCanary[uiProcess] = 0;
 	if (bStarted)
 	{
 		mabRunning[uiProcess] = true;
@@ -373,6 +381,53 @@ bool CHCP65DebugPort::TakeDriversCleared(void)
 	bCleared = mbDriversCleared;
 	mbDriversCleared = false;
 	return bCleared;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A user mode write at uiAddress (the instruction's) with S uiS below
+// uiProcess's stack canary, or into it: kept if none is waiting to be
+// taken, and while watched a stop like a failed check's.  The canary is
+// forgotten until the kernal tells it again (its next switch), so one
+// overflow is one report.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugPort::StackOverflow(uint8 uiProcess, uint32 uiAddress, uint16 uiS)
+{
+	if (!mbStackOverflow)
+	{
+		mbStackOverflow = true;
+		msStackOverflow.uiProcess = uiProcess;
+		msStackOverflow.uiAddress = uiAddress;
+		msStackOverflow.uiS = uiS;
+		msStackOverflow.uiCanary = mauiStackCanary[uiProcess];
+	}
+	mauiStackCanary[uiProcess] = 0;
+	if (mbWatching && !mbBreak)
+	{
+		mbBreak = true;
+		muiBreakProcess = uiProcess;
+		muiBreakAddress = uiAddress;
+		mpcHCP65->StopRun();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first stack overflow since the last taken, if there was one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::TakeStackOverflow(SHCP65StackOverflow* psDest)
+{
+	if (!mbStackOverflow)
+	{
+		return false;
+	}
+	*psDest = msStackOverflow;
+	mbStackOverflow = false;
+	return true;
 }
 
 

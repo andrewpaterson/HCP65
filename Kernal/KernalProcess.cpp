@@ -1657,6 +1657,7 @@ void KernalLoadCallState(const SKernalCallState* psState, uint8 uiProcess)
 	if (gpuiKernalCanaries)
 	{
 		*(int32*)((uint8*)gpuiKernalCanaries + KERNAL_THREAD_DELTA_ADDRESS) = psState->iThreadDelta;
+		KernalDebugStack(uiProcess, guiKernalStackCanary);
 	}
 }
 
@@ -1745,6 +1746,7 @@ void KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset)
 	{
 		memcpy((uint8*)gpuiKernalCanaries + uiOffset, gauiKernalCanary, KERNAL_CANARY_SIZE);
 		guiKernalStackCanary = uiOffset;
+		KernalDebugStack(guiKernalProcess, uiOffset);
 		return;
 	}
 	memcpy((uint8*)psState->puiCanaries + uiOffset, gauiKernalCanary, KERNAL_CANARY_SIZE);

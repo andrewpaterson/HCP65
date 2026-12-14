@@ -44,6 +44,11 @@ the HCP65's time, so the UART can send what the program printed, and stops; the 
 It closes too if the processor stops (the kernal stops when a start up fails), with exit code 1.  The kernal itself
 never ends: after the start up program it waits for interrupts, so the clock is no sign.
 
+Watched or not, a program whose stack goes below its canary (the kernal tells the debug port where each running stack
+ends: [Canaries](kernal.md#canaries)) is reported on the error stream as it happens, with the
+processor, the process, S, the canary and the program address ([`CHCP65EmulatorRunner::ReportStackOverflows`]); the
+kernal only finds the broken canary at the program's next call.
+
 `--keep-card` names a file the first SD Card Board's card 0 is written to as the emulator closes
 ([`CHCP65SDCard::SaveCard`]): what the HCP65 made of the card, for a test's output files.  The card's own file is
 left as it was, so the next run starts from the same card.

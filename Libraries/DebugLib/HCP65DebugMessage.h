@@ -28,6 +28,11 @@
 											//reset or closed and runs nothing.
 #define HCP65_DEBUG_SELDOM			8		//The kernal's seldom code, szName (\OS\OS3.SYS), was put at uiAddress in main
 											//memory (uiSize bytes, relocated, not run yet), shared by every processor.
+#define HCP65_DEBUG_STACK			9		//Process uiValue's running stack (its running thread's, or main's) has its
+											//canary at uiAddress in its bank 0 (the kernal's 8 bytes): the stack is
+											//above it.  Told as each is switched to and as main's moves.  The emulator
+											//stops at a user mode write below it, an overflow, as the kernal can only
+											//find one at the program's next call.
 #define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
@@ -35,7 +40,7 @@
 
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_SELDOM.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_STACK.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;

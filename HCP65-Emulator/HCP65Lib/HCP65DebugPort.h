@@ -42,6 +42,19 @@ struct SHCP65DebugCoprocessor
 typedef CArrayTemplate<SHCP65DebugCoprocessor>	CArrayHCP65DebugCoprocessors;
 
 
+#define HCP65_STACK_CANARY_SIZE		8		//The kernal's canary below each stack (Kernal/KernalProcess.h's KERNAL_CANARY_SIZE).
+
+
+//A process's stack went below its canary (HCP65_DEBUG_STACK): where the program was, S then, and the canary.
+struct SHCP65StackOverflow
+{
+	uint8	uiProcess;
+	uint32	uiAddress;		//The program address as it wrote: in or just after the writing instruction.
+	uint16	uiS;
+	uint16	uiCanary;
+};
+
+
 //What the kernal tells the emulator with WDM (DebugLib/HCP65DebugMessage.h): each process it starts and ends (its ID, its
 //program's file and its exit code) for a debugger to follow, and each main memory bank it gives a process (for the
 //emulator's fill mode, CHCP65::SetMemoryFill).  It isn't a board: the CHCP65 has one (GetDebugPort) and gives it the
@@ -59,7 +72,12 @@ typedef CArrayTemplate<SHCP65DebugCoprocessor>	CArrayHCP65DebugCoprocessors;
 //HCP65 is; while watched each is an event (TakeCoprocessorEvent), a program given stopping the Run before it runs,
 //and a reset is one for each coprocessor that had a program.  It keeps where the kernal put its seldom code
 //(HCP65_DEBUG_SELDOM, OS3.SYS) until the next reset, apart from the drivers; while watched that is an event
-//(TakeSeldomEvent) and stops the Run before the code runs, and a reset that drops it is TakeDriversCleared's.
+//(TakeSeldomEvent) and stops the Run before the code runs, and a reset that drops it is TakeDriversCleared's.  It keeps
+//where each process's running stack ends (HCP65_DEBUG_STACK: its canary, as the kernal switches to a thread or moves
+//main's), which the HCP65 checks each user mode write against (GetStackCanary): a write with S below the canary, or into
+//it, is an overflow (StackOverflow), kept for TakeStackOverflow (the first since it was last taken), and while watched
+//a stop like a failed check's, at the instruction.  The kernal itself only finds an overflow at the program's next call,
+//by when it may have written over the thread's thread_local data.
 class CHCP65DebugPort
 {
 protected:
@@ -82,6 +100,9 @@ protected:
 	bool						mbFinished;			//Every process that ran has ended, the last with miFinishedExitCode.
 	int							miFinishedExitCode;
 	uint8						muiCopierProcess;	//The copier's process ID, 0 if the kernal hasn't told of one.
+	uint16						mauiStackCanary[HCP65_NUM_PROCESSES];	//Each process's running stack's canary, 0 if not told.
+	bool						mbStackOverflow;	//msStackOverflow hasn't been taken.
+	SHCP65StackOverflow			msStackOverflow;
 
 public:
 	void				Init(CHCP65* pcHCP65);
@@ -106,6 +127,9 @@ public:
 	size				NumCoprocessors(void) const;
 	SHCP65DebugCoprocessor*	GetCoprocessor(size uiIndex);
 	bool				TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest);
+	inline uint16		GetStackCanary(uint8 uiProcess) const { return mauiStackCanary[uiProcess]; }
+	void				StackOverflow(uint8 uiProcess, uint32 uiAddress, uint16 uiS);
+	bool				TakeStackOverflow(SHCP65StackOverflow* psDest);
 
 protected:
 	void				TellProcess(SHCP65DebugMessage* psMessage);

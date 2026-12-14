@@ -4041,10 +4041,12 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 // writing to pfFile, until the start up program has exited.  The debug
 // port is watched unless bWatch is false: a failed check's process and
 // address go in *psBreak and *puiBreakAddress (DEBUG_PROCESS_ANY and 0 if
-// there was none).
+// there was none), and a stack overflow stops there too.  The first stack
+// overflow the emulator saw goes in *psOverflow if it is given (its
+// process 0 if there was none).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -4114,6 +4116,10 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	if (puiBank0)
 	{
 		memcpy(puiBank0, cHCP65.GetMPURAM(), TEST_HCP65_BANK0_SIZE);
+	}
+	if (psOverflow && !cHCP65.GetDebugPort()->TakeStackOverflow(psOverflow))
+	{
+		memset(psOverflow, 0, sizeof(SHCP65StackOverflow));
 	}
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
@@ -4285,6 +4291,7 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	FILE*				pfFile;
 	uint32				uiBreakAddress;
 	uint8*				puiBank0;
+	SHCP65StackOverflow	sOverflow;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_THREADS_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_PATH, TEST_HCP65_THREADS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false, true) ||
@@ -4304,12 +4311,21 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	}
 	puiBank0 = (uint8*)malloc(TEST_HCP65_BANK0_SIZE);
 	memset(puiBank0, 0, TEST_HCP65_BANK0_SIZE);
-	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE, puiBank0);
+	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE, puiBank0, NULL, NULL, &sOverflow);
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
-	AssertInt(DEBUG_PROCESS_ANY, sBreak.uiProcess);
 	TestKernalStacksSurvived(puiBank0);
+
+	//The overflow child's deep thread (ThreadsTest's THREADS_OVERFLOW): the emulator saw its stack go below its canary
+	//(the kernal's HCP65_DEBUG_STACK) as it happened, before the kernal found the canary broken, and the run stopped there
+	//as at a failed check, the debug port being watched.  The canary is a thread's, in the rooms above $0200.
+	AssertTrue(sOverflow.uiProcess != 0);
+	AssertTrue(sOverflow.uiCanary > 0x0200);
+	AssertTrue(sOverflow.uiCanary < 0xE000);
+	AssertTrue(sOverflow.uiS < sOverflow.uiCanary + HCP65_STACK_CANARY_SIZE);
+	AssertInt(sOverflow.uiProcess, sBreak.uiProcess);
+	AssertIntHex(sOverflow.uiAddress, uiBreakAddress);
 	free(puiBank0);
 	fclose(pfFile);
 }

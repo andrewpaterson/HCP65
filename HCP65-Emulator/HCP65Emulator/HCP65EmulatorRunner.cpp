@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "BaseLib/Timer.h"
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65DebugPort.h"
@@ -359,6 +360,32 @@ bool CHCP65EmulatorRunner::RunDue(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program's stack went below its canary (HCP65DebugPort.h, the kernal's
+// HCP65_DEBUG_STACK): the error stream says where, on each processor, as
+// it happens; the kernal only finds it at the program's next call.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorRunner::ReportStackOverflows(void)
+{
+	SHCP65StackOverflow	sOverflow;
+	CHCP65*				pcHCP65;
+	int					iProcessors;
+	int					i;
+
+	iProcessors = mpcMachine ? mpcMachine->NumProcessors() : 1;
+	for (i = 0; i < iProcessors; i++)
+	{
+		pcHCP65 = mpcMachine ? mpcMachine->GetProcessor(i) : mpcHCP65;
+		while (pcHCP65 && pcHCP65->GetDebugPort()->TakeStackOverflow(&sOverflow))
+		{
+			fprintf(stderr, "Stack overflow: MPU%d process $%02X wrote with S $%04X, below its stack's canary at $%04X, at $%06X.\n", i, (unsigned)sOverflow.uiProcess, (unsigned)sOverflow.uiS, (unsigned)sOverflow.uiCanary, (unsigned)sOverflow.uiAddress);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the emulator is to exit when done and is: the HCP65's programs
 // have all ended (the start up program's exit code is kept) and
 // HCP65_EMULATOR_DONE_MS more of its time has run, or the processor has
@@ -372,6 +399,7 @@ bool CHCP65EmulatorRunner::IsDone(void)
 	bool	bFinished;
 	bool	bDone;
 
+	ReportStackOverflows();
 	if (!mbExitWhenDone)
 	{
 		return false;

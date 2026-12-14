@@ -1182,10 +1182,18 @@ void CHCP65::Write(uint32 uiAddress, uint8 uiValue)
 {
 	CHCP65Device*	pcDevice;
 	uint32			uiOffset;
+	uint16			uiCanary;
 
 	uiAddress &= 0xFFFFFF;
 	if (!mbKernel || IsProcessBank0(uiAddress, false))
 	{
+		//The running stack's bottom, as the kernal told it (HCP65DebugPort.h): a user mode write with S below its canary,
+		//or into it, has overflowed the stack.
+		uiCanary = mcDebugPort.GetStackCanary(muiProcessID);
+		if ((uiCanary != 0) && !mbKernel && ((mcMPU.GetS() < (uint32)uiCanary + HCP65_STACK_CANARY_SIZE) || (uiAddress - uiCanary < HCP65_STACK_CANARY_SIZE)))
+		{
+			mcDebugPort.StackOverflow(muiProcessID, mcMPU.GetProgramAddress(), mcMPU.GetS());
+		}
 		WriteMain(UserAddress(uiAddress), uiValue);
 		return;
 	}

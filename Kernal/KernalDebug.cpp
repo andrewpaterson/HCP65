@@ -3,6 +3,7 @@
 
 
 SHCP65DebugMessage	gsKernalDebugMessage;	//Only read during the WDM that tells of it.
+SHCP65DebugMessage	gsKernalDebugStackMessage;	//KernalDebugStack's own: a switch may come while another is being filled.
 
 
 extern "C" void		KernalDebugTell(SHCP65DebugMessage* psMessage) noexcept;		//KernalDebug.asm: the WDM.
@@ -153,4 +154,20 @@ bool KernalDebugBreak(uint8 uiProcess, uint32 uiAddress)
 	gsKernalDebugMessage.uiAddress = uiAddress;
 	KernalDebugTell(&gsKernalDebugMessage);
 	return gsKernalDebugMessage.uiExitCode == HCP65_DEBUG_WATCHED;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiProcess's running stack (a thread's, or main's) has its canary at
+// uiCanary in its bank 0: the emulator stops where the stack goes below
+// it, as the kernal only finds that at the program's next call.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugStack(uint8 uiProcess, uint16 uiCanary)
+{
+	gsKernalDebugStackMessage.uiCommand = HCP65_DEBUG_STACK;
+	gsKernalDebugStackMessage.uiValue = uiProcess;
+	gsKernalDebugStackMessage.uiAddress = uiCanary;
+	KernalDebugTell(&gsKernalDebugStackMessage);
 }

@@ -16,6 +16,7 @@ void	KernalDebugSeldom(const char* szPath, uint32 uiAddress, uint32 uiSize);
 void	KernalDebugCopier(uint8 uiProcess);
 void	KernalDebugCoprocessor(uint16 uiSlot, uint16 uiUnit, const char* szPath);
 bool	KernalDebugBreak(uint8 uiProcess, uint32 uiAddress);
+void	KernalDebugStack(uint8 uiProcess, uint16 uiCanary);
 
 
 #endif // __KERNAL_DEBUG_H__

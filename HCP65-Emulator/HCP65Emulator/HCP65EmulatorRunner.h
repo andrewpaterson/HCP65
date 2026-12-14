@@ -87,6 +87,7 @@ protected:
 	bool		RunDue(void);
 	uint64		CyclesDue(int64 iNow);
 	bool		IsDone(void);
+	void		ReportStackOverflows(void);
 	bool		IsStopped(void);
 };
 

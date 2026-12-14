@@ -119,8 +119,9 @@ What else keeps it small:
 ### Telling the emulator
 
 [`Kernal/KernalDebug.cpp`] tells a debugger when a process starts and ends, when a main memory bank is given to a
-process, where a driver was loaded and the copier's process ID ([`KernalDebugProcessStarted`], [`KernalDebugBank`],
-[`KernalDebugCopier`], [`KernalDebugSeldom`] ...).  It fills an
+process, where a driver was loaded, the copier's process ID and where the running stack's canary is
+([`KernalDebugProcessStarted`], [`KernalDebugBank`], [`KernalDebugCopier`], [`KernalDebugSeldom`],
+[`KernalDebugStack`] ...).  It fills an
 [`SHCP65DebugMessage`] and executes `WDM` with its address in X:A.  A real W65C816 runs `WDM` as a two byte no-op,
 so the kernal tells on every machine without checking that anyone listens; the emulator's debug port hears it.
 This replaced a Debug Port board on 2026-11-08, freeing a socket.
@@ -482,7 +483,16 @@ pattern at `$0000` (where a NULL pointer's reads and writes land; the start up p
 above it) and at `$0200` (the bottom of the stack's room).  [`KernalCheckCanaries`] compares them at every kernel
 call and ends the process with [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] if one has changed.  It
 says only that it happened since the last call.  The check took the cheapest call from 2,888 to 3,086 cycles
-(2026-11-22, `TEST_HCP65_TIME_COP`).  A hardware way to catch bad accesses is sketched in the processor board's
+(2026-11-22, `TEST_HCP65_TIME_COP`).
+
+By the next call a thread's overflow may already have written over its `thread_local` data, below its canary, and
+failed somewhere else first (ThreadsPlan.txt E1a, 2026-12-14: a NULL write in a test whose stack was too small).  So
+the kernal also tells the emulator where the running stack's canary is ([`KernalDebugStack`], `HCP65_DEBUG_STACK`)
+each time it switches to a process or thread, and when main's canary moves.  A message of its own carries it, as a
+switch can come while another message is being filled.  The emulator checks every user mode write against it: S below
+the canary's top, or a write into it, is an overflow, printed with the program address and S as it happens, and a
+stop at that address while a debugger watches ([`CHCP65DebugPort::StackOverflow`]).  A real HCP65 runs the `WDM` as
+a no-op.  A hardware way to catch bad accesses is sketched in the processor board's
 `Bad Access Detection.txt`; it isn't built.
 
 ## Kernel calls
