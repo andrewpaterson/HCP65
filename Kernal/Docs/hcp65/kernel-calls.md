@@ -192,7 +192,8 @@ static local reached by a second thread while the first is making it waits until
 ([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).  A program that starts threads defines
 `__HCP65_THREADS__` ([Building Programs](../compiler/building.md#the-projects-hcp65-settings)), so Libc65's
 [`malloc`], stdio and the rest lock what the threads share ([Libc65](../compiler/libc65.md#threads)).  A stack grown past its canary ends the program, as main's
-does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.
+does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.  BaseLib's
+[`CNativeThread`] asks for 3KB (`KERNAL_THREADS_STACK_SIZE`) unless its `Start` is given a size.
 
 Returning from `main`, [`exit`] from any thread, and [`KernalEndProgram`] (the shell's `kill`) end every thread of
 the program; a thread returning from its entry ends only itself.  The program's memory, handles and files are freed

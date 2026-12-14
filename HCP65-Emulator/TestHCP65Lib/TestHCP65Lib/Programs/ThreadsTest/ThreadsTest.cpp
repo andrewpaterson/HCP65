@@ -5,7 +5,8 @@
 //a whole turn more (T5), from the first tick that finds it, though its turn ran on in a kernal call; each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
 //a static local that a second thread reaches while the first is making it, which it waits for (T7); and Libc65 in a
 //program with threads (its project defines __HCP65_THREADS__: D1), errno each thread's own, exceptions thrown and
-//caught on two threads at once, and malloc and free from four.  And it runs copies of itself, which do as their argument says.  It exits with the line of the
+//caught on two threads at once, and malloc and free from four; and how deep a thread doing ordinary Libc65 work goes
+//into its stack, within BaseLib's CNativeThread's 3KB default (ThreadsPlan.txt Q13).  And it runs copies of itself, which do as their argument says.  It exits with the line of the
 //check that failed, 0 if none did.
 //  1  A thread whose stack grows past its canary (into another's room) at its next kernal call: the program ends
 //     with KERNAL_RESULT_STACK_OVERFLOW.
@@ -14,6 +15,7 @@
 //  3  Starts threads that spin without kernal calls, and spins in main: ended by its parent (KernalEndProgram).
 //  4  A thread calls exit(THREADS_EXITED) while main waits for it: the program ends with that exit code.
 //  5  Takes heap until the kernal gives it low banks, and has eight threads count under a lock whose word is in them.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
@@ -44,6 +46,9 @@
 #define THREADS_LONG_SIZE	4096
 #define THREADS_SPIN_STEPS	1000	//A spin's steps of user code between its looks at the ticks, so the timer's NMI finds it in
 									//user mode, where it looks at I (T5), nearly every tick, not in KernalGetTicks.
+
+#define THREADS_MEASURED_STACK	0x0C00	//BaseLib's KernalThreads_W65C816.h's KERNAL_THREADS_STACK_SIZE: what a CNativeThread gets.
+#define THREADS_STACK_PAINT		0xA5
 
 #define THREADS_CHECK(bTrue)	if (!(bTrue)) { return __LINE__; }
 
@@ -1026,6 +1031,91 @@ static int ThreadsLibc65(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Ordinary Libc65 work: formats, mallocs and frees, throws and catches.
+// Not inlined, so its frames are below ThreadsStackUse's.
+//
+//////////////////////////////////////////////////////////////////////////
+static __attribute__((noinline)) uint16 ThreadsLibraryWork(uint16 uiSeed)
+{
+	char	szText[64];
+	char*	pszCopy;
+	uint16	uiResult;
+
+	snprintf(szText, sizeof(szText), "Thread %u: %ld, %s", (unsigned)uiSeed, (long)uiSeed * 1000L, "words");
+	pszCopy = (char*)malloc(strlen(szText) + 1);
+	if (pszCopy == NULL)
+	{
+		return 0;
+	}
+	strcpy(pszCopy, szText);
+	uiResult = (uint16)strlen(pszCopy);
+	free(pszCopy);
+	try
+	{
+		throw (int)uiResult;
+	}
+	catch (int iThrown)
+	{
+		uiResult = (uint16)iThrown;
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bytes of its stack a thread doing ThreadsLibraryWork used, below
+// this frame: the stack below is painted first and read back after, the
+// painting stopping 256 bytes short of THREADS_MEASURED_STACK for the
+// frames above (Q13: the stack measure E1 used, kept as a check).  The
+// painted span used to its end returns it all: too deep to measure.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* ThreadsStackUse(void* pvArgument)
+{
+	volatile uint8	auiTop[2];
+	volatile uint8*	puiBottom;
+	volatile uint8*	puiByte;
+
+	puiBottom = auiTop - (THREADS_MEASURED_STACK - 256);
+	for (puiByte = puiBottom; puiByte < auiTop - 64; puiByte++)
+	{
+		*puiByte = THREADS_STACK_PAINT;
+	}
+	if (ThreadsLibraryWork((uint16)(uint32)pvArgument) == 0)
+	{
+		return NULL;
+	}
+	for (puiByte = puiBottom; (puiByte < auiTop - 64) && (*puiByte == THREADS_STACK_PAINT); puiByte++)
+	{
+	}
+	return (void*)(uint32)(auiTop - puiByte);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thread on THREADS_MEASURED_STACK doing ordinary Libc65 work stays
+// well within it: some use, and none of the last 512 painted bytes.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ThreadsStackUses(void)
+{
+	uint16	uiThread;
+	void*	pvResult;
+	uint32	uiUsed;
+
+	THREADS_CHECK(KernalStartThread(ThreadsStackUse, (void*)12, THREADS_MEASURED_STACK, &uiThread) == KERNAL_RESULT_SUCCESS);
+	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
+	uiUsed = (uint32)pvResult;
+	THREADS_CHECK(uiUsed > 64);
+	THREADS_CHECK(uiUsed < THREADS_MEASURED_STACK - 256 - 512);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Programs with threads ending: by a thread's overflow, main's return,
 // their parent and a thread's exit.  Each leaves every slot free.
 //
@@ -1146,6 +1236,11 @@ int main(int argc, char** argv)
 		return iLine;
 	}
 	iLine = ThreadsLibc65();
+	if (iLine != 0)
+	{
+		return iLine;
+	}
+	iLine = ThreadsStackUses();
 	if (iLine != 0)
 	{
 		return iLine;

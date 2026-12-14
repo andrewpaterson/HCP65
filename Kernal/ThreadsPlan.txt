@@ -1,9 +1,11 @@
 Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
 outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13; E1 committed
 2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note); its cause
-found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14
-Next: E1a (E1's fault, Q11 (a)): planned 2026-12-14; then E2 to G
-Waiting on the user: the word to build E1a (Q11 to Q13 answered 2026-12-14)
+found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14;
+E1a under way at the user's word ("Build E1a, E2, F1, G1 and G2"): steps 1, 2, 3 and 6 and step 4's checks built
+2026-12-14 (steps 3, 4's check and 6 committed)
+Next: E1a step 4's staged runs and step 5's checks; then E2, F1, G1, G2
+Waiting on the user: Q14 (built as the recommended (a); asked with the rest at the end)
 
 Threads on the HCP65 - plan
 ===========================
@@ -391,6 +393,14 @@ E1a E1's fault: interrupt frames in the kernal's bank 0 (Q11, planned 2026-12-14
     bank 0.  That is run 4's frame, $0102E7, KernalCop's first byte.  About six cycles a kernal entry, against about
     seventy open now: ten times rarer, not gone (Q12).
     Steps:
+    Progress (2026-12-14): steps 1 and 2 committed (6bf7fc49; TestHCP65Lib 11054 run, 0 failed).  Step 3 committed
+    (3c46fa03, CommonLibraries 04633d9f0 for the processor's fetch flag) with fetches kept the kernal's (Q14), the
+    emulator's TestHCP65Bank0Claim; a first whole run found the NMI slot's claim byte over NMI_SLOT_SEEN's pointer
+    (only MPU0 with satellites reads it; moved to +12).  Step 4's kernal stack check committed (c6587b23,
+    TestKernalStacksSurvived in the Threads group, 164 passed).  Step 6 committed (CommonLibraries e555aeb4a:
+    CNativeThread::Start's size, TestReadTransaction's 6KB and 4KB; and ThreadsTest's ThreadsStackUses with this
+    note).  TestHCP65Lib's whole run on them: 11358 run, 0 failed (Release x64).  Step 4's eight staged runs: under
+    way (cards made through the IDE: hcp65build -card writes only the program, not the kernal or STARTUP.TXT).
     1. The emulator follows the board: a vector pull masks the NMI and an RTI unmasks it (CHCP65::Signal, the
        registers' mask).  The vector pull first brings the timer up to the pull's cycle, and a source latched before
        it gives the processor its edge (CFastW65C816::SetNMI), so the emulator has the six-cycle hole as the board
@@ -585,4 +595,13 @@ Q13 Thread stacks (E1): measured on the kernal, Codabase's writer needs about 6K
     what the stacks hold (CStackMemory's buffers, and the linker's padding of thread_local data) so 3KB is enough.
     Settled by Q12 (ii) if that is chosen (the room for stacks is fixed then).
     Answered 2026-12-14: (a), a size for each thread (E1a step 6).
+Q14 Instruction fetches while bank 0 is let go (E1a step 3): an interrupt from user mode fetches its handler's first
+    instruction (the jml stubs at $FF00 in the kernal's bank 0) before the kernal has claimed bank 0, and a program's
+    bank 0 holds only the vectors ($FFE0-$FFFF).  (a) The board leaves instruction fetches (VPA high) out: Kernal
+    Mode for an access is the count above zero and not (bank byte 0, not claimed and VPA low), so only data goes to
+    the program's bank 0; VPA is brought to the Kernal Mode board (one more signal and gate).  (b) The kernal copies
+    $FF00-$FFFF (the stubs and the vectors) into every program's bank 0, as it does the vectors: no board change
+    beyond Q12's, but a program can overwrite its stubs and run its own code in kernel mode at its next interrupt.
+    Recommended (a).  Built as (a) so the work could go on (the emulator's CFastW65C816::IsFetching, CHCP65's
+    IsProcessBank0, Kernal Mode Faults.txt fault 11); (b) would undo that and add the copy.
     Answered 2026-12-13: (a), only with the threads define.
