@@ -1279,6 +1279,140 @@ static void TestDebugServerStepOtherProcess(void)
 }
 
 
+//A W65C816 whose process (1) runs two threads, 1 and 2: the running one is the byte at $00F0, as a scheduler's switch
+//would leave it.  Thread 2, not running, is waiting at $3005 with its own S, $01E0.  Code from $4000 is a kernel's (no
+//process), where the switch is made, as a call from a thread may enter it.
+#define TEST_DEBUG_THREAD_BYTE		0x00F0
+
+class CTestDebugThreadTarget : public CFlatW65C816DebugTarget
+{
+public:
+	bool HasThreads(void) const override			{ return true; }
+	uint32 GetCurrentProcess(void) const override	{ return (const_cast<CTestDebugThreadTarget*>(this)->GetProgramAddress() >= 0x4000) ? DEBUG_PROCESS_ANY : 1; }
+
+	uint32 GetCurrentThread(void) const override
+	{
+		uint8	uiThread;
+
+		const_cast<CTestDebugThreadTarget*>(this)->PeekMemory(TEST_DEBUG_THREAD_BYTE, &uiThread, 1);
+		return uiThread;
+	}
+
+	size NumThreads(uint32 uiProcess) override		{ return ((uiProcess == 1) || (uiProcess == DEBUG_PROCESS_ANY)) ? 2 : 0; }
+
+	bool GetThread(uint32 uiProcess, size uiIndex, SDebugThread* psDest) override
+	{
+		size	i;
+
+		if (uiIndex >= NumThreads(uiProcess))
+		{
+			return false;
+		}
+		psDest->uiThread = (uint32)(uiIndex + 1);
+		psDest->uiProcess = 1;
+		psDest->uiState = (psDest->uiThread == GetCurrentThread()) ? DTS_Running : DTS_Waiting;
+		psDest->uiStackLowest = 0x0100 + (uint32)uiIndex * 0x100;
+		psDest->uiStackHighest = psDest->uiStackLowest + 0xFF;
+		for (i = 0; i < NumRegisters(); i++)
+		{
+			psDest->auiRegisters[i] = (psDest->uiState == DTS_Running) ? GetRegisterValue(i) : 0;
+		}
+		if (psDest->uiState != DTS_Running)
+		{
+			psDest->auiRegisters[DW65C816R_PC] = 0x3005;
+			psDest->auiRegisters[DW65C816R_S] = 0x01E0;
+		}
+		return true;
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A process's threads (DEBUG_CAN_THREADS, protocol 17) are given with
+// their registers, the running one's the processor's, and a step over ends
+// only in the thread it started in: the line calls the kernel, which
+// switches to thread 2 (its own stack, above the step's) in the same code
+// past the line; that ends no step, and thread 2 calls the kernel, which
+// switches back to thread 1 and returns to the line's end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerThreads(void)
+{
+	CTestDebugThreadTarget		cTarget;
+	CTestDebugW65C816Decoder	cDecoder;
+	STestDebugLink				sLink;
+	STestDebugLink*				psLink;
+	CDebugClient*				pcClient;
+	SDebugRange					sLine;
+	SDebugThread*				psThread;
+	uint64						uiS;
+	size						uiReplies;
+	static uint8				auiLine[] = { 0xEA, 0x20, 0x00, 0x40, 0xEA, 0x4C, 0x10, 0x40 };		//nop / jsr $4000 / nop / jmp $4010
+	static uint8				auiSwitch[] = { 0xA9, 0x02, 0x85, 0xF0, 0xA2, 0xF0, 0x9A, 0x4C, 0x05, 0x30,		//lda #2 / sta $F0 / ldx #$F0 / txs / jmp $3005
+												0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA,
+												0xA9, 0x01, 0x85, 0xF0, 0xA2, 0xBE, 0x9A, 0x60 };				//lda #1 / sta $F0 / ldx #$BE / txs / rts
+	static uint8				uiFirst = 1;
+
+	cTarget.Init(TEST_DEBUG_W65C816_MEMORY);
+	cTarget.SetDecoder(&cDecoder);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0);
+	AssertTrue(pcClient->HasThreads());
+	AssertTrue(pcClient->Load(TEST_DEBUG_THREAD_BYTE, &uiFirst, 1));
+	AssertTrue(pcClient->Load(0x3000, auiLine, sizeof(auiLine)));
+	AssertTrue(pcClient->Load(0x4000, auiSwitch, sizeof(auiSwitch)));
+	AssertTrue(pcClient->SetProgramAddress(0x3000));
+	AssertTrue(pcClient->WriteRegister(DW65C816R_S, 0x01C0));
+	TestDebugSync(psLink);
+	uiS = pcClient->GetRegisterValue(DW65C816R_S);
+	AssertLongLongIntHex(0x01C0, uiS);
+
+	//The threads: the running one's registers are the processor's, the other's its own.
+	uiReplies = pcClient->NumThreadReplies() + 1;
+	AssertTrue(pcClient->ReadThreads(1) != 0);
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumThreadReplies, uiReplies));
+	AssertSize(2, pcClient->NumThreads());
+	AssertInt(1, pcClient->GetRunningThread());
+	AssertInt(1, pcClient->GetThreadsProcess());
+	psThread = pcClient->GetThread(0);
+	AssertInt(1, psThread->uiThread);
+	AssertInt(DTS_Running, psThread->uiState);
+	AssertLongLongIntHex(0x3000, psThread->auiRegisters[DW65C816R_PC]);
+	AssertLongLongIntHex(uiS, psThread->auiRegisters[DW65C816R_S]);
+	psThread = pcClient->FindThread(2);
+	AssertTrue(psThread != NULL);
+	if (psThread)
+	{
+		AssertInt(DTS_Waiting, psThread->uiState);
+		AssertLongLongIntHex(0x3005, psThread->auiRegisters[DW65C816R_PC]);
+		AssertLongLongIntHex(0x01E0, psThread->auiRegisters[DW65C816R_S]);
+		AssertIntHex(0x0200, psThread->uiStackLowest);
+		AssertIntHex(0x02FF, psThread->uiStackHighest);
+	}
+	AssertTrue(pcClient->FindThread(3) == NULL);
+
+	//A process that isn't there has none.
+	uiReplies = pcClient->NumThreadReplies() + 1;
+	AssertTrue(pcClient->ReadThreads(5) != 0);
+	AssertTrue(TestDebugWait(psLink, &CDebugClient::NumThreadReplies, uiReplies));
+	AssertSize(0, pcClient->NumThreads());
+
+	//Thread 2 at $3005, past the line with the step's stack, doesn't end it: thread 1 back at $3004 does.  (Without the
+	//thread it would stop at $3005.)
+	sLine.uiStart = 0x3000;
+	sLine.uiEnd = 0x3004;
+	AssertTrue(pcClient->StepRange(&sLine, 1, true));
+	TestDebugWaitForStop(psLink, DS_Step, 0x3004);
+	AssertLongLongIntHex(uiS, pcClient->GetRegisterValue(DW65C816R_S));
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A computer with two flat W65C816s side by side, each with its own memory,
@@ -2277,6 +2411,7 @@ void TestDebugServer(void)
 	TestDebugServerAliasSpace();
 	TestDebugServerStepOverRecursion();
 	TestDebugServerStepOtherProcess();
+	TestDebugServerThreads();
 	TestDebugServerProfile();
 	TestDebugServerProcessors();
 	TestDebugServerProcessorWatches();
