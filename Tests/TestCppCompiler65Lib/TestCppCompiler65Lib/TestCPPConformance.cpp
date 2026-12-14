@@ -284,6 +284,11 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 		//Triage's switches (DifferentialTestingPlan.txt step 7): a pass switched off, to find which is at fault.
 		//TEST_PROJECT65_STACK_ARGUMENTS and TEST_PROJECT65_NO_TAIL_CALLS are the 65 suites' (TestProject65.cpp).
 		pcBuilder->GetOptions()->mbCConversions = gbConformanceDifferentialC;
+
+		//A global nothing uses is kept with its constructor, as C++ requires ([basic.stc.static] 2): the link
+		//dropping it (CppParserTodo.txt question 12) makes a program differ from gcc's and lets a reduction drift
+		//to one (DifferentialTestingPlan.txt question 40).
+		pcBuilder->GetOptions()->mbKeepUnusedObjects = true;
 		if (getenv("TEST_PROJECT65_STACK_ARGUMENTS"))
 		{
 			pcBuilder->GetOptions()->mbRegisterArguments = false;
