@@ -1,0 +1,37 @@
+12V Supply Board - schematic faults
+===================================
+
+Drawn 2026-12-14 (Kicad/Computer/Power/PowerPlan.txt step 1); not reviewed yet.
+
+What the board does: J1 (a 2.1mm jack) through F1 (5A slow) to the mainboard's power switch as 18V Socket; back as
+18V Switched through Q1 (a P-MOSFET that blocks a reversed supply, its gate held 9.1V below its source by D1, a
+BZX84-C9V1 zener) to 18V, clamped by D2 (SMAJ20A, 32.4V) and damped by C1 (47µF).  U1-U3 (Diodes Inc AP63300WU-7, 3A
+synchronous bucks, in place of the TSR 3-24120N modules from 2026-12-14, a third of the price) each make one of the
+mainboard's rails, 12V_{0}-12V_{2}, as the datasheet's Table 1 has it for 12V: 10µF in, 100nF from BST to SW, 10µH
+(L1-L3, Coilcraft XAL7030-103MEC), 2 x 22µF out, 422k over 30.1k (12.02V) with 12pF across the 422k, and an LED.
+J2 (2 x 9) goes to the mainboard.  Mainboard Small fits rail 0's parts alone.
+
+No faults found yet.
+
+
+Open, for routing (the PCB placed 2026-12-14, step 2)
+-----------------------------------------------------
+
+  - Heights: under the cards only parts 3.5mm tall or less.  J1 (11mm) and C1 (5.8mm) are placed between the
+    cards; keep them there.  Everything else is 3.1mm (L1-L3) or less.
+  - Layout: each regulator's input capacitor, SW node, inductor and output capacitors close together, as the
+    datasheet's Figure 39; nothing else routed under the SW node and the inductor.  U1-U3 are turned so SW faces
+    its inductor; C11-C13 (BST to SW) are beside the output capacitors, about 6mm from their regulator's BST and
+    SW pins, and could move closer.
+  - Heat: at 3A each AP63300 loses about 0.8W (0.57W in its switches, from the datasheet's 75 and 40mΩ, and
+    switching losses): on the datasheet's minimum pads (89°C/W) about 70°C above ambient.  12V_{0} (nine sockets on
+    Mainboard Full) is the one likely near 3A: pour copper on its GND and VIN pins on both sides, with vias.  Each
+    inductor loses about 0.6W at 3A (69.5mΩ): about 25°C rise.
+  - Tracks: the 12V net class (/12V*, /18V* and /SW*) is 1.0mm wide with 0.3mm clearance (0.5mm was more than the
+    AP63300's pins allow); 18V carries up to about 3A and each rail up to 3A.
+  - Underneath: J2's plastic (2.5mm) is the gap to the mainboard.  Each mainboard's IC3 (an LD1117 in SOT-223,
+    1.8mm) sits under the rails; Mainboard Full's C4 (radial) has to change in its step 3.
+  - Silkscreen: the references are where KiCad put them, over the pads; to be moved while routing.
+  - 3D models: the jack's isn't installed on this machine.
+  - Mouser numbers are only on the parts checked against a listing (J1, F1, R1-R4, U1-U3, L1-L3); the rest are left
+    blank.

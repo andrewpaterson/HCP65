@@ -1,0 +1,301 @@
+Status: in progress 2026-12-14 — part 1 (the 12V Supply Board): Q1-Q4 decided, steps 1 and 2 built (its schematic,
+        and its PCB placed, not routed); part 2 (the Power Regulator, a component board in place of each card's
+        LD1117): Q5-Q10 decided, not started
+Next: step 7, the Power Regulator's schematic (steps 3 and 4 need its footprint for the mainboards' own LD1117s)
+Waiting on the user: routing the 12V Supply Board by hand
+
+Power plan
+==========
+
+The machine's power, in two parts:
+
+- Part 1, the 12V Supply Board: the mainboards' 18V to 12V.
+- Part 2, the Power Regulator board: each card's 12V to 5V.
+
+Each is a switching regulator in place of a linear one that turns most of its power into heat.
+
+
+Part 1. The 12V Supply Board
+============================
+
+A board that takes the 18V from the power supply (a Mean Well GST60A18-P1J, 18V 3.33A) and makes the cards' 12V
+with a switching regulator, in place of the mainboards' L7812s.
+
+
+A. What the mainboards do now
+-----------------------------
+
+Read from the schematics on 2026-12-14.
+
+- Mainboard Full: J3 (RS PRO 448-376, a 2.5mm pin, rated 1A 12V) to S1 (the power switch) to D1 (1N5819, 1A) to
+  /18V, then three L7812ACD2T (D2PAK) on the board's left strip (x -30 to 0):
+  - IC1 makes /12V_{0}: MPU0 and DEV3-6 and DEV16-19, nine sockets.
+  - IC2 makes /12V_{1}: MPU1, MPU1 DEV16 and DEV17.
+  - IC5 makes /12V_{2}: MPU2, MPU2 DEV16 and DEV17.
+- Mainboard Small: the same J3, S1 and D1, and one L7812 (IC1) making /12V for its seven sockets.
+- J1 (2x3 header) takes the front panel: 18V to and from the switch (pins 1-2), the power LED and reset.
+- Each L7812 drops 6V: 6W for every amp, in a D2PAK.  Half an amp is already 3W.
+- Nothing on any board uses 12V itself.  In all 138 schematics under Kicad/Computer, 12V (card edge pin B1) goes
+  only to regulators: each card's LD1117S50 (12V to 5V), the W65C816 Power boards' LK112M50, and the 3.3V
+  regulators after them.
+- The load hasn't been measured.  The faults files estimate it, at 12V:
+
+  | Card | Amps | From |
+  |---|---|---|
+  | Processor Board | about 0.3, and the W65C816 up to 0.16 | Processor Board fault 9, W65C816 Power fault 1 |
+  | Coprocessor Board | 0.15-0.3, and each W65C816 up to 0.16 | Coprocessor Board - Main fault 11 |
+  | Video Board | 0.25 (Signals) and 0.3-0.5 (Memory) | Video Board - Signals, Video Board - Memory fault 4 |
+  | SDRAM Board | 0.4-0.6 in a copy, 0.45 more with SDRAM 64MB | SDRAM Board fault 4 |
+  | Audio, Graphics | 0.05-0.08 each, more when busy | their fault 4 and 16 |
+
+  A full machine is likely 2-4A.
+- With linear regulators the 18V current is the 12V current: the supply's 3.33A is the machine's limit, and 6V
+  times the current (up to 20W) is heat.  A switcher at about 92% draws about 0.72A from 18V for each amp of 12V,
+  so the same supply gives about 4.5A.
+- What this board doesn't fix: each card's LD1117 drops 7V.  That is a fault on most cards (SDRAM Board 4, Video
+  Board - Memory 4, Coprocessor Board - Main 11, Processor Board 9, Audio, Graphics, the W65C816 displays, W65C816
+  Power 1).  Q2 b was a way to make it smaller without changing the cards; part 2 replaces those regulators.
+- J3 and D1 on both mainboards are rated 1A, the same fault as the Power and Reset board's J1 and D1 (fixed there
+  2026-12-14; that board isn't used by the mainboards).  This board takes them over (B).
+
+
+B. The board
+------------
+
+- In: 18V on a 2.1mm jack (Same Sky PJ-102AH, 5A, as the Power and Reset board's J1), its switch and sleeve to GND.
+- A fuse (about 5A), then reverse polarity protection: a P-channel MOSFET, not a Schottky (at 3A a Schottky drops
+  about 1.5W).
+- The power switch stays on the mainboard: the jack's 18V goes to the mainboard's S1 and J1, and back as 18V
+  Switched (two pins each way, through the header).
+- One regulator for each rail (Full: 12V_{0}, 12V_{1} and 12V_{2}; Small: one), so a short on one card's rail
+  doesn't take down the others, and each regulator carries a third of the machine.  Q3 says which regulator.
+- Each output: bulk and ceramic capacitance and an LED.
+- Out to the mainboard: each rail on two pins, and GND on as many again.
+- 18V Switched out on a pin as well, for a later 5V supply (C).
+
+
+C. Not in part 1
+----------------
+
+- Making 5V centrally and giving it to the cards (the card edge has no 5V pin, so every card would change).
+- The cards' own regulators: part 2.
+
+
+D. Questions
+------------
+
+Q1. Where the board goes.  Decided 2026-12-14: a, on the left strip.
+    a. A daughter board on the mainboard's left strip, on pin headers where J3 and D1 are now (recommended):
+       no cables, and one board fits both mainboards (Small fitted with one regulator).
+       How it would fit, worked out 2026-12-14 from the PCBs and the emulator's board view:
+       - Every card's end (its LD1117, its LED and its bracket hole) stands over the strip, the card's bottom
+         edge about 8.8mm up (the emulator's socket model, not measured), and a bracket holds it to the strip's
+         hole at x -24.8.
+       - So the board lies flat on a header (2.5mm) at the old J3 (built 23 x 78.3mm, step 2): under the card that
+         crosses it only low parts (3.5mm, leaving 1.2mm), the jack and C1 in the gaps between the cards, clear
+         of the cards' LD1117s, and notched for the brackets.
+       - The first card crosses it 17.75mm in on both mainboards, so one board fits both.
+       - Mainboard Full's rails run from it along the strip to their sockets (up to 130mm: about 50mV at 1.5A).
+       - With the AP63300 (Q3 d) every part but the jack and C1 is 3.1mm tall or less (the inductors), so the
+         regulators can go under the card as well.  (The TSR 3N, 10.2mm tall, left under 1mm around it on Full.)
+       - To check: the brackets' size, and the 8.8mm on a real socket.
+    b. A board on its own, with a cable to a 12V input on the mainboard.  Easier to swap, but it has its own
+       mounting, and the cable carries all of the 12V current.
+    c. No new board: the regulators drawn onto the mainboards in place of the L7812s.
+
+Q2. The rail's voltage.  Decided 2026-12-14: a, 12V.
+    a. 12V, as now (recommended for this plan: no surprises for a later board that wants a real 12V).
+    b. About 8V.  Nothing uses 12V itself and an LD1117S50 needs about 6.5V, so every card's regulator would drop
+       3V, not 7V: less than half of each card's regulator heat, with no card changed.  The rail would still be
+       named 12V on every board, and the SDRAM Board (about 1A) would still be too hot (3W).
+
+Q3. The regulator.  Decided 2026-12-14: a, a TSR 3-24120N for each rail; changed the same day to d, an AP63300WU-7
+    for each rail, for its price.
+    a. TRACO TSR 3-24120N modules (12V 3A, 15-36V in, about 94%, SIP-3 with the 7812's pinout), one for each rail
+       (recommended): a module has no layout to get wrong.  With an 8V rail (Q2 b), check that TSR 3 comes in a
+       voltage between 6.5V and 9V.
+    b. TI LM2678S-ADJ/NOPB (5A, 8-40V in, TO-263-7), set by two resistors to any voltage: cheaper, but each needs
+       an inductor, a Schottky and a careful layout.
+    c. A newer chip (TPS54560B, LMR33640): smaller and cheaper again, but a PowerPAD under it to solder by hand.
+    d. Diodes Inc AP63300WU-7 (3A synchronous buck, 3.8-32V in, 500kHz, TSOT26 with legs, no pad under it), with a
+       10µH inductor and the datasheet's Table 1 parts for 12V: about $1.60 a chip at Mouser and roughly $2-2.50 a
+       rail with its inductor, against about $6-10 for a TSR 3-24120N.  It needs a careful layout and loses about
+       0.8W at 3A in a small package (the Faults file).
+
+Q4. The front panel: keep the power switch S1 and header J1 on the mainboard (recommended), or move them onto the
+    new board.  Decided 2026-12-14: kept on the mainboard.
+    The 18V then still runs across the mainboard to S1 and back, on 1mm tracks: about 300mm each way on Full, 350-390mm
+    on Small.  At about 3A from 18V that is about 0.9V lost (1oz copper) and a rise of about 20C: the regulators
+    still get about 17V (15V at least), but steps 3 and 4 widen both tracks to about 2.5mm.
+
+
+E. Steps
+--------
+
+1. The 12V Supply Board's schematic, in Kicad/Computer/Power/12V Supply Board: the parts from B, their symbols
+   and footprints from SamacSys, its Faults.txt begun.
+   Built 2026-12-14.  KiCad's own symbols and footprints where the libraries had none (the fuse, the MOSFET, the
+   capacitors, the inductors and the 0805 LEDs); the AP63300WU-7's symbol drawn into Kicad/Symbols/Diodes_Inc, on
+   KiCad's TSOT-23-6.  Beyond B: D2 (SMAJ20A) clamps 18V at 32.4V, under the AP63300's 35V, and C1 (47µF) damps
+   the long tracks to the switch; J2 is 2 x 9 (18V Socket and 18V Switched on two pins each, 18V on one, each rail
+   on two, GND on seven).  Redrawn the same day with the AP63300 (Q3 d) in place of the TSR 3-24120N.  The Faults
+   file lists what step 2 has to watch.
+2. Its PCB: outline, header and parts placed as Q1 a says, the fit checked (routed by hand).
+   Built 2026-12-14, placed but not routed.  The AP63300's parts didn't fit 23 x 38.5mm (their courtyards add up to
+   about 1090mm2, the outline had about 760mm2; the TSRs' didn't either), so the board runs further along the strip,
+   all on top: 23mm wide to r 35.5 and 13.6mm wide (x -20.1 to -6.5) from there to r 78.3, notched for the brackets
+   at r 12.75-22.75 and from r 35.5 on.  The jack, F1, D2, D1, R1 and Q1 come first, then C1 and J2 (underneath,
+   across the board at r 31-34), then the three rails one after another, each 13.6 x 14.2mm.  It ends 2.6mm short of
+   Mainboard Small's mounting hole H13.  The jack and C1 sit between the cards; everything else is 3.1mm tall or
+   less.  DRC with schematic parity: no courtyard, clearance or parity errors (the 12V net class's clearance is
+   0.3mm, for the AP63300's 0.95mm pins); the silkscreen and the routing are left.
+3. Mainboard Full: J3, D1, IC1, IC2, IC5 and their 18V capacitors out, the board's sockets in; 12V_{0-2} and GND
+   to its pins.  Update PCB from Schematic and placement on the left strip; /18V Socket and /18V Switched widened
+   to about 2.5mm (Q4).  The mainboard's own LD1117s become Power Regulators (Q5 b), once part 2's board is drawn
+   (step 8): IC4 (/5V: the Main Memory Select and Channel boards and the pull-ups), IC6 (/5V_{1}: the Main Memory
+   Enable and Abort boards), IC3 (/5V_{2}: the Main Clock Generator, Status and Clock Device boards) and IC10
+   (/5V_{7}: the Processor Device and Reset Device boards, IC7).  IC3 and its C4 (10µF, radial) are under the 12V
+   Supply Board (x -18.2 to -2.8, y 215-228.4), where a component board doesn't fit in the 2.5mm: IC3's Power
+   Regulator goes elsewhere on /5V_{2}, past the board.
+4. Mainboard Small: the same, with one rail, its 18V tracks widened too.  Its IC3 (/5V, all of its own component
+   boards) becomes a Power Regulator too, and is under the 12V Supply Board (x -17 to -7.3, y 81.8-90.5): it goes
+   elsewhere on /5V, past the board.
+5. Checks: ERC and DRC with schematic parity on all three boards, the netlists compared by signal (only the 18V and
+   12V nets change), Website/tools/check_files.py.
+6. The mainboards' faults files: what changed and why.
+
+
+Part 2. The Power Regulator board
+=================================
+
+A component board, soldered into each card where its LD1117S50C is now, that makes the card's 5V from 12V with a
+Diodes Inc AP6320x synchronous buck.  The same PCB, fitted with another chip of the family, makes 3.3V or any other
+voltage.
+
+
+F. What the cards do now
+------------------------
+
+Read from the netlists on 2026-12-14.
+
+- Every card does the same: an LD1117S50C (SOT-223) from the card edge's 12V (pin B1) to the card's 5V, a 10µF
+  radial capacitor (4mm) on its input, a 100µF radial (4mm) on its output, and a 5mm LED through 10k from the 5V
+  at the card's end.  The LD1117 is at the card's end too (x -17.5 to -8.9, 9-19mm up).
+- The boards with one, and the LD1117's reference on each:
+
+  | Board | LD1117 |
+  |---|---|
+  | Audio Board, Blitter Board, Graphics Board, UART Board, VIA Board, Video Board - Signals, SDRAM Board | IC1 |
+  | Default Board (Main) | IC1 |
+  | Coprocessor Board - Main, Coprocessor Board - Additional, LCD Board, Memory Board, PS2 Board, SD Card Board | IC3 |
+  | Processor Board | IC3 |
+  | Video Board - Memory | IC2 |
+  | W65C816 Debug Display, W65C816 Opcode Display (component boards on the Processor Board, each its own LD1117) | IC2 |
+
+  That is 16 cards and the two displays.  Mainboard Full has four of its own (IC3, IC4, IC6, IC10, for its 5V,
+  5V_{1}, 5V_{2} and 5V_{7}), Mainboard Small one (IC3), and the Power and Reset board one (IC2; that board isn't
+  used by the mainboards).
+- Each drops 7V: 0.7W at 100mA, 2.1W at 300mA, 7W for the SDRAM Board's 1A, all in a SOT-223.  Part 1's table has
+  the loads.
+- The W65C816 Power board (an LK112M50, 12V to the W65C816's 5.0V, enabled by the card's 5V) is the same fault in a
+  SOT23-5: up to 1.1W at the overclocked W65C816's 160mA, past both its package and its 150mA limit (its fault 1),
+  and 5.0V where the overclock wants about 5.3V (its fault 3).  There are five: the Processor Board's B21, Coprocessor
+  Board - Main's B18 and B19, and Coprocessor Board - Additional's B1 and B25.  It is a component board of 2 x 6 pads,
+  15.24mm apart (18.9 x 18mm, 0.7mm thick): pin 2 12V, pins 3 and 10 GND, pin 4 the enable (the card's 5V), pin 8
+  the output, the other seven not connected.  They stay as they are (Q6).
+
+
+G. The board
+------------
+
+From the AP63200/AP63201/AP63203/AP63205 datasheet (Diodes Inc DS41326 Rev. 2-2): 3.8-32V in, 2A, 125 and 68mΩ
+switches, a 2.5-3.1A peak current limit, TSOT26 with legs (no pad under it), 89°C/W.  The four share a pinout and
+differ in what they make:
+
+  | Chip | Output | Switching | Light load | Inductor (the datasheet's tables) |
+  |---|---|---|---|---|
+  | AP63205WU-7 | 5V, fixed | 1.1MHz | PFM | 4.7µH |
+  | AP63203WU-7 | 3.3V, fixed | 1.1MHz | PFM | 3.9µH |
+  | AP63200WU-7 | set by two resistors, 0.8V x (1 + R1 / R2) | 500kHz | PFM | 10µH at 5V |
+  | AP63201WU-7 | the same | 500kHz | PWM only | 10µH at 5V |
+
+- Each of them: 10µF in, 2 x 22µF out, 100nF from BST to SW.  The fixed chips' FB goes to the output; the
+  adjustable chips' to R1 and R2, with 100pF across R1 (Table 1).  So the board has R1 (0R for a fixed chip), R2
+  and the 100pF, fitted for the adjustable chips only, and an inductor footprint that takes all three values.
+- EN pulled up to 12V on the board, so a card can leave it open and the regulator starts with the 12V; in a
+  W65C816 Power's place the card's 5V drives it, as now.
+- The board (Q8 b): the W65C816 Power's 2 x 6 pads, 15.24mm apart, 18.9 x 18mm and 0.7mm thick, its pins kept (2
+  12V, 3 and 10 GND, 4 EN, 8 out) and its free pads used for current: 1 12V, 5 and 12 GND, 7 and 9 out; 6 and 11 not
+  connected.  So it can take a W65C816 Power's place one day, fitted with an AP63201: R2 30k (Table 1's 5V row) and
+  R1 169k make 0.8V x (1 + 169 / 30) = 5.31V for the overclocked W65C816.
+- The power LED and its resistor on the board (Q7): a Würth 150224SS73100, the red of the WL-SMTW 2214 LEDs
+  (2.0 x 1.4mm) whose green 150224VS73100A the W65C816 Debug Display and the Status Device use, already in
+  Wurth_Elektronik (Mouser 710-150224SS73100), through 10k as the cards' LEDs now.  Würth's other red,
+  150224RS73100A, isn't in the libraries.
+- Heat: at 1A out about 0.1W in the switches and a little more switching, about 0.25W (about 20°C on the
+  datasheet's minimum pads); at 300mA under 0.1W, against the LD1117's 2.1W.
+- The 12V current falls with it: a card drawing 300mA at 5V takes about 0.14A from 12V, not 0.3A, so part 1's
+  regulators carry about half what its table says.
+- Named Power Regulator here; it goes in Kicad/Computer/Component Boards, beside the other component boards.
+
+
+H. Not in part 2
+----------------
+
+- The 3.3V regulators after the 5V (the AP7365s and the like): they drop 1.7V, from a 5V that no longer wastes
+  power.
+- The W65C816 Power boards (Q6).
+
+
+I. Questions
+------------
+
+Q5. Which boards get it.  Decided 2026-12-14: b, the cards, the displays and the mainboards' own.
+    a. The 16 cards, and the two W65C816 displays with the AP63205 drawn onto them (they are component boards
+       already, so another can't go on them) (recommended).
+    b. As a, and the mainboards' own five LD1117s, in steps 3 and 4 while those boards are open anyway.
+    c. Only the cards whose faults files flag the regulator (SDRAM Board, Video Board - Memory, Coprocessor Board -
+       Main, Processor Board, Audio Board, Graphics Board).
+
+Q6. The W65C816 Power boards.  Decided 2026-12-14: c, left as LK112 parts; their faults 1 and 3 stay open there.
+    a. The Power Regulator, fitted with an AP63201 set to 5.31V, in their place (recommended): the same pads, so the
+       five cards don't change, and it fixes faults 1 and 3.  The AP63201 is PWM only, so the processor's supply has
+       no light-load bursts.
+    b. As a, with the AP63200 (PFM at light load: a little more efficient below about 100mA).
+    c. Leave them as they are.
+
+Q7. The power LED.  Decided 2026-12-14: a, on the board (a 150224SS73100, G).
+    a. On the board, an 0805 (recommended): one part less on each card.  It is where the LD1117 is now, a little
+       further from the card's end than the 5mm LED.
+    b. Stays on each card, the 5mm LED at the card's end; the board has none.
+
+Q8. The board's shape and pins.  Decided 2026-12-14: b, the W65C816 Power's 2 x 6 pads and pinout (G).
+    a. A 2 x 4 board, 15.24mm between the rows as the other component boards: 12V, 5V and GND on two pads each, EN
+       and one spare (recommended): it takes little more room at the card's end than the LD1117 and its two
+       capacitors.  The parts (the chip, a 4 x 4mm inductor, four capacitors, R1, R2, the LED and two resistors) fit
+       about 13 x 10mm between the rows.
+    b. The W65C816 Power's 2 x 6 pads (18.9 x 18mm) and its pinout, so it could still take that board's place later
+       (Q6 c leaves those as they are).
+
+Q9. The analog cards (the Audio Board's DAC, the Video Board - Signals).  Decided 2026-12-14: a, measured first.
+    a. The same board, measured once built, filtered if the noise shows (recommended).
+    b. A ferrite and capacitor on their analog 5V from the start.
+
+Q10. How it goes onto the cards.  Decided 2026-12-14: a, the Processor Board first.
+    a. One card first, the Processor Board, built and measured, then the rest (recommended).
+    b. All of them at once.
+
+
+J. Steps
+--------
+
+7. The Power Regulator's schematic, in Kicad/Computer/Component Boards/Power Regulator: the AP6320x symbols drawn
+   into Kicad/Symbols/Diodes_Inc as the AP63300's was, the parts from G, its Faults.txt begun with how to fit it for
+   each voltage; its symbol in HCP65 and its footprint in HCP65_Parts, as the other component boards'.
+8. Its PCB, 0.7mm as the other component boards: placed, the fit checked (routed by hand).
+9. The first card (Q10): its LD1117 and 10µF input capacitor out, the Power Regulator's footprint in their place,
+   its 100µF kept on the 5V as bulk, its LED and resistor out (Q7 a); Update PCB from Schematic, placed, routed by
+   hand.  Each card's end is different, so the fit is checked on each.
+10. The other cards and the displays (Q5), one at a time; the mainboards' own in steps 3 and 4.
+11. Checks and the faults files: ERC and DRC with schematic parity on each board changed, the netlists compared by
+    signal (only 12V, 5V and the LED change), Website/tools/check_files.py; each card's regulator fault closed.
