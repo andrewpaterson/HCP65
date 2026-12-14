@@ -337,6 +337,11 @@ call sleeps:
   (not, for up to a turn more, from code with I set: [Threads](#threads)).
 - An IRQ from user mode calls it too after its dispatch: if the interrupt woke the program with the console, that one
   runs next.
+- Every vector pull masks NMIs and every `RTI` unmasks them ([NMI State](../registers.md#7-nmi-state)).  An entry
+  from user mode (`KernalCop`, `KernalIrqFromUser`, `KernalNmiSwitch`) unmasks them once S is on the process's kernal
+  stack, and `KernalReturnToUser` and [`KernalEnterUser`] mask them before S is the process's again.  Between,
+  kernel mode would take an NMI's frame into the kernal's own bank 0 at the process's S: over a kernal stack when that
+  is a thread's (ThreadsPlan.txt E1a).
 
 Each process keeps its own call state ([`SKernalCallState`]: [`gsKernalCall`], its arguments, its canaries, the copy
 flag), saved and put back with the process ID register at each switch ([`KernalSwitchTo`]).  The copier is never

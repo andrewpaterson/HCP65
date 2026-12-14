@@ -36,6 +36,9 @@
 //
 //The NMI timer counts the 32.768kHz crystal once the processor has first been in native mode, and latches
 //its NMI source every 2^(21 - 2 * speed) crystal ticks.
+//
+//NMI State's mask is also set by every vector pull and cleared by every RTI (the Kernal Mode board's Enter
+//Interrupt and RTI, wired to the MPU NMI board's Set Disable NMI and Set Enable NMI): SetNMIEnabled.
 class CHCP65Registers : public CHCP65Device
 {
 protected:
@@ -62,6 +65,7 @@ public:
 	void	StartTimer(uint64 uiCycle);
 	void	SetBreak(int iBreak);
 	bool	IsNMILow(void) const;
+	void	SetNMIEnabled(bool bEnabled);
 	void	SetMPUID(uint8 uiMPUID);
 	void	SetBoardPresence(uint16 uiPresence);
 

@@ -23,6 +23,8 @@ KERNAL_NMI_STATE	= 0x100007		; D0: the timer's NMI (written 1: cleared).
 KERNAL_NMI_TIMER	= 0x01
 KERNAL_NMI_BREAK_2	= 0x04		; MPU0's NMI to a satellite (KernalProcessors.h).
 KERNAL_NMI_SOURCES	= 0x0F
+KERNAL_NMI_ENABLE	= 0x10		; Written: NMIs unmasked (a vector pull masks them, an RTI unmasks them).
+KERNAL_NMI_DISABLE	= 0x20		; Written: NMIs masked.
 KERNAL_NMI_PROCESSOR	= 0xC0		; D6 and D7: which processor this is, 0 for MPU0.
 KERNAL_PROCESSOR_DEVICE	= 0x138000	; A satellite's Processor Small Device: D0, its request to MPU0.
 KERNAL_NMI_PAGE		= 0xC100		; KernalProcessors.h's: the NMIs' direct pages.
@@ -140,6 +142,10 @@ KernalIrqFromUser:
 		sta [_gsKernalCall + 8]:24
 		lda [_gsKernalCall + 12]:24
 		tcs
+		sep m
+		lda KERNAL_NMI_ENABLE
+		sta [KERNAL_NMI_STATE]:24
+		rep m
 		lda 0
 		sep m
 		phb
@@ -169,10 +175,12 @@ KernalIrqEnded:
 
 		; An NMI (Start.asm's own; the boot loader's is StartRuntime.inc's KernalNmi).  Nothing goes on the stack but the
 		; frame (an NMI can come at any time, even while an IRQ or COP is changing stacks: from user mode nothing is), and
-		; only A and D are used.  Once a source is cleared another NMI can come, nested in this one, so each takes the
-		; next of KERNAL_NMI_SLOTS direct pages (KernalProcessors.h) for the A and D it found, saved before it clears
-		; anything; it handles every latched source and looks again until none is (a source latched while another still
-		; is makes no new edge), then gives A and D back from its own page.
+		; only A and D are used.  Its vector pull masks NMIs until its RTI unmasks them (the Kernal Mode board's Enter
+		; Interrupt and RTI), or, from user mode, until the scheduler's switch is on the process's kernal stack
+		; (KernalNmiSwitch), so another nests in it only then, or when the processor latched its edge before this one's
+		; vector pull; each takes the next of KERNAL_NMI_SLOTS direct pages (KernalProcessors.h) for the A and D it
+		; found, saved before it clears anything; it handles every latched source and looks again until none is (a
+		; source latched while another still is makes no new edge), then gives A and D back from its own page.
 		;
 		; The timer's tick is counted (guiKernalTicks).  If it came from user mode once the running process's turn is
 		; over (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves
@@ -316,6 +324,10 @@ KernalNmiSwitch:
 		.width A, 16
 		lda [_gsKernalCall + 12]:24
 		tcs
+		sep m
+		lda KERNAL_NMI_ENABLE
+		sta [KERNAL_NMI_STATE]:24
+		rep m
 		lda 0
 		sep m
 		phb
@@ -344,13 +356,19 @@ KernalNmiEnded:
 		jmp KernalCopExit
 
 
-		; Back to the process: its registers from gsKernalCall (KernalIrq, KernalNmiTick and KernalCop come here).
+		; Back to the process: its registers from gsKernalCall (KernalIrq, KernalNmiTick and KernalCop come here).  NMIs
+		; are masked before S is the process's, and the RTI unmasks them once it has left kernel mode: an NMI between
+		; would push its frame into the kernal's bank 0 at the process's S (ThreadsPlan.txt E1a), over a kernal stack
+		; when that is a thread's.  The entries (KernalCop, KernalIrqFromUser, KernalNmiSwitch) unmask them once S is
+		; on the process's kernal stack: the vector pull masked them.
 KernalReturnToUser:
 		.width (A, X), 16
 		sep m
 		lda [_gsKernalCall + 10]:24
 		pha
 		plb
+		lda KERNAL_NMI_DISABLE
+		sta [KERNAL_NMI_STATE]:24
 		rep m
 		lda [_gsKernalCall + 8]:24
 		tcd
@@ -398,6 +416,10 @@ KernalCop:
 		sta [_gsKernalCall + 8]:24
 		lda [_gsKernalCall + 12]:24
 		tcs
+		sep m
+		lda KERNAL_NMI_ENABLE
+		sta [KERNAL_NMI_STATE]:24
+		rep m
 		lda 0
 		sep m
 		phb
@@ -436,6 +458,10 @@ _KernalEnterUser:
 		phd
 		tsc
 		sta [_gsKernalCall + 12]:24
+		sep m
+		lda KERNAL_NMI_DISABLE
+		sta [KERNAL_NMI_STATE]:24
+		rep m
 		lda [_gsKernalCall + 6]:24
 		tcs
 		rti

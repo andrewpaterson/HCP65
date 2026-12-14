@@ -147,6 +147,9 @@ void CHCP65Registers::Write(uint32 uiOffset, uint8 uiValue)
 		{
 			muiNMIState |= HCP65_NMI_ENABLED;
 		}
+
+		//The line changes as the write ends, so an edge it makes is taken after the writing instruction.
+		mpcHCP65->UpdateNMI();
 		break;
 
 	case HCP65_REGISTER_PROCESS_ID:
@@ -293,6 +296,25 @@ void CHCP65Registers::SetBreak(int iBreak)
 bool CHCP65Registers::IsNMILow(void) const
 {
 	return (muiNMIState & HCP65_NMI_ENABLED) && (muiNMIState & HCP65_NMI_SOURCES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mask as a vector pull (masked) or an RTI (unmasked) leaves it; the
+// sources stay latched.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Registers::SetNMIEnabled(bool bEnabled)
+{
+	if (bEnabled)
+	{
+		muiNMIState |= HCP65_NMI_ENABLED;
+	}
+	else
+	{
+		muiNMIState &= (uint8)~HCP65_NMI_ENABLED;
+	}
 }
 
 

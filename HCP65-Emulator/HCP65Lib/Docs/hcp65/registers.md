@@ -103,7 +103,14 @@ Writing (a 0 bit does nothing):
 | D4 | Enables NMIs |
 | D5 | Disables NMIs |
 
-A source is cleared even if its input is still active.  NMIs are enabled after reset.
+A source is cleared even if its input is still active.
+
+Every interrupt's vector pull also disables NMIs and every `RTI` enables them (the *HCP65 Kernal Mode* sheet's
+Enter Interrupt and RTI, wired to this sheet's Set Disable NMI and Set Enable NMI).  A source latched while they are
+disabled stays latched, and enabling them makes a fresh falling edge for it, so its NMI comes then.  Reset enables
+them, but the reset's own vector pull disables them again, so the kernel enables them when it is ready.  The
+processor latches an edge itself: one that came during an interrupt's cycles before its vector pull is taken as soon
+as that interrupt's sequence ends, before its handler's first instruction.
 
 ## 8: Process ID
 

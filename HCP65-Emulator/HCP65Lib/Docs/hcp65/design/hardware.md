@@ -84,7 +84,7 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 
 | Board | Class | Notes |
 |---|---|---|
-| On-board registers | [`CHCP65Registers`] | The NMI timer counts the 32.768kHz crystal once the Native Latch is set. |
+| On-board registers | [`CHCP65Registers`] | The NMI timer counts the 32.768kHz crystal once the Native Latch is set.  NMI State's mask is set by every vector pull and cleared by every RTI ([`CHCP65::EnterInterrupt`], [`CHCP65::LeaveInterrupt`]); the timer is brought up to a vector pull first, so an edge in the interrupt's cycles before it is taken after it, as the processor does. |
 | Main memory channel | [`CHCP65MemoryChannel`] | Latches nothing resets; the emulator's start with every socket in window 0, the real ones with anything. |
 | Memory Board | [`CHCP65MemoryBoard`] | Two 2MB chips, kept through resets. |
 | SD Card Board | [`CHCP65SDCard`] | [Below](#the-sd-card-board). |

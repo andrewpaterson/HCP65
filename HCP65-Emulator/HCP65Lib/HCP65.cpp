@@ -670,6 +670,51 @@ void CHCP65::UpdateInterrupts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The processor's NMI line as the registers have it now (a write to NMI
+// State changes it at once).
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::UpdateNMI(void)
+{
+	mcMPU.SetNMI(mcRegisters.IsNMILow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A vector pull masks the NMI (Enter Interrupt, the MPU NMI board's Set
+// Disable NMI).  A source the timer latched in the interrupt's cycles
+// before the pull has already given the processor its edge, which it
+// takes once the interrupt's sequence ends, before the handler's first
+// instruction (the W65C816 latches the edge itself: datasheet 2.21), so
+// the timer is brought up to the pull first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::EnterInterrupt(void)
+{
+	mcRegisters.CatchUp(mcMPU.NumCycles());
+	mcMPU.SetNMI(mcRegisters.IsNMILow());
+	mcRegisters.SetNMIEnabled(false);
+	mcMPU.SetNMI(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An RTI unmasks the NMI (the MPU NMI board's Set Enable NMI): a source
+// still latched makes a fresh edge, taken after the RTI.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::LeaveInterrupt(void)
+{
+	mcRegisters.CatchUp(mcMPU.NumCycles());
+	mcRegisters.SetNMIEnabled(true);
+	mcMPU.SetNMI(mcRegisters.IsNMILow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Fill mode: memory is filled with uiFillByte at reset (and banks given to
 // processes as the kernal says, FillMainMemoryBank).
 //
@@ -886,6 +931,7 @@ void CHCP65::Signal(void* pvContext, uint8 uiSignal)
 	if (uiSignal == FAST_W65C816_SIGNAL_VECTOR_PULL)
 	{
 		pcHCP65->muiInterruptDepth = (uint8)((pcHCP65->muiInterruptDepth + 1) & 0x7F);
+		pcHCP65->EnterInterrupt();
 	}
 	else if (uiSignal == FAST_W65C816_SIGNAL_VECTOR_SECOND)
 	{
@@ -895,6 +941,7 @@ void CHCP65::Signal(void* pvContext, uint8 uiSignal)
 	{
 		pcHCP65->muiInterruptDepth = (uint8)((pcHCP65->muiInterruptDepth - 1) & 0x7F);
 		pcHCP65->UpdateMode();
+		pcHCP65->LeaveInterrupt();
 	}
 	else if (uiSignal == FAST_W65C816_SIGNAL_NATIVE)
 	{

@@ -162,8 +162,9 @@ void TestHCP65BootAndUserMode(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Native mode, interrupts on, then waits; uiIrqHandler and uiNmiHandler
-// are the native vectors.
+// Native mode, NMIs unmasked (the reset's vector pull masked them) and
+// interrupts on, then waits; uiIrqHandler and uiNmiHandler are the native
+// vectors.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8* TestHCP65WaitingKernal(CHCP65* pcHCP65, uint16 uiIrqHandler, uint16 uiNmiHandler)
@@ -172,9 +173,11 @@ uint8* TestHCP65WaitingKernal(CHCP65* pcHCP65, uint16 uiIrqHandler, uint16 uiNmi
 
 	static const uint8 auiProgram[] = {
 		0x18, 0xFB,					//8000 clc  xce
-		0x58,						//8002 cli
-		0xCB,						//8003 wai
-		0x80, 0xFD };				//8004 bra 8003
+		0xA9, 0x10,					//8002 lda #$10
+		0x8F, 0x07, 0x00, 0x10,		//8004 sta $100007	NMI State: enable.
+		0x58,						//8008 cli
+		0xCB,						//8009 wai
+		0x80, 0xFD };				//800A bra 8009
 
 	TestHCP65Program(pcHCP65, auiProgram, sizeof(auiProgram));
 	puiRAM = pcHCP65->GetMPURAM();
@@ -205,12 +208,119 @@ void TestHCP65Timer(void)
 	cHCP65.Write(0x100006, 7);
 	cHCP65.Run(2000000);
 	AssertTrue(cHCP65.IsStopped());
-	AssertInt(0x11, cHCP65.Read(0x100007) & 0x11);
+	AssertInt(0x01, cHCP65.Read(0x100007) & 0x11);		//Latched; the NMI's vector pull masked NMIs.
 	uiDue = cHCP65.CycleOfCrystalTick(128);
 	AssertTrue(cHCP65.NumCycles() >= uiDue);
 	AssertTrue(cHCP65.NumCycles() < uiDue + 60);
 	cHCP65.Write(0x100007, 0x01);
 	AssertInt(0, cHCP65.Read(0x100007) & 0x01);
+	cHCP65.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every vector pull masks the NMI and every RTI unmasks it (the Kernal
+// Mode board's Enter Interrupt and RTI on the MPU NMI board's mask), the
+// reset's too.  A COP handler spinning for several of the timer's ticks
+// sees the source latched and masked and takes no NMI; its RTI unmasks it
+// and the NMI comes straight after, at the instruction after the COP.
+// Then COPs back to back with a handler that only returns: a tick whose
+// edge came in a COP's cycles before its vector pull is taken as the COP's
+// sequence ends, before its handler's first instruction (ThreadsPlan.txt
+// E1a's hole, which the processor latching the edge itself makes).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65NMIMask(void)
+{
+	CHCP65	cHCP65;
+	uint8*	puiRAM;
+
+	static const uint8 auiOne[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x07,					//8002 lda #$07
+		0x8F, 0x06, 0x00, 0x10,		//8004 sta $100006	Timer Speed Select: fastest.
+		0xA9, 0x10,					//8008 lda #$10
+		0x8F, 0x07, 0x00, 0x10,		//800A sta $100007	NMI State: enable.
+		0x02, 0x00,					//800E cop #0
+		0xDB };						//8010 stp
+	static const uint8 auiCopSpin[] = {
+		0xAF, 0x07, 0x00, 0x10,		//8200 lda $100007
+		0x8D, 0x00, 0x03,			//8204 sta $0300	NMI State in the handler.
+		0xA2, 0x00,					//8207 ldx #0
+		0xA0, 0x00,					//8209 ldy #0		About 330,000 cycles.
+		0x88,						//820B dey
+		0xD0, 0xFD,					//820C bne $820B
+		0xCA,						//820E dex
+		0xD0, 0xF8,					//820F bne $8209
+		0xAF, 0x07, 0x00, 0x10,		//8211 lda $100007
+		0x8D, 0x01, 0x03,			//8215 sta $0301	NMI State after the spin.
+		0xAD, 0x10, 0x03,			//8218 lda $0310
+		0x8D, 0x02, 0x03,			//821B sta $0302	NMIs taken during it.
+		0x40 };						//821E rti
+	static const uint8 auiNmi[] = {
+		0xEE, 0x10, 0x03,			//8300 inc $0310	NMIs taken.
+		0xA3, 0x03,					//8303 lda 3,s		The return address's PCH.
+		0x8D, 0x05, 0x03,			//8305 sta $0305
+		0xC9, 0x82,					//8308 cmp #$82
+		0xD0, 0x0A,					//830A bne $8316
+		0xA3, 0x02,					//830C lda 2,s		PCL.
+		0x8D, 0x04, 0x03,			//830E sta $0304
+		0xD0, 0x03,					//8311 bne $8316
+		0xEE, 0x12, 0x03,			//8313 inc $0312	At the COP handler's first instruction.
+		0xA3, 0x02,					//8316 lda 2,s
+		0x8D, 0x04, 0x03,			//8318 sta $0304
+		0xA9, 0x01,					//831B lda #$01
+		0x8F, 0x07, 0x00, 0x10,		//831D sta $100007	The timer's source cleared.
+		0x40 };						//8321 rti
+	static const uint8 auiCops[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0x07,					//8002 lda #$07
+		0x8F, 0x06, 0x00, 0x10,		//8004 sta $100006
+		0xA9, 0x10,					//8008 lda #$10
+		0x8F, 0x07, 0x00, 0x10,		//800A sta $100007
+		0x02, 0x00,					//800E cop #0
+		0x02, 0x00,					//8010 cop #0
+		0x02, 0x00,					//8012 cop #0
+		0x02, 0x00,					//8014 cop #0
+		0x80, 0xF6 };				//8016 bra $800E
+
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	TestHCP65Program(&cHCP65, auiOne, sizeof(auiOne));
+	puiRAM = cHCP65.GetMPURAM();
+	TestHCP65Put(puiRAM, 0x8200, auiCopSpin, sizeof(auiCopSpin));
+	TestHCP65Put(puiRAM, 0x8300, auiNmi, sizeof(auiNmi));
+	puiRAM[0xFFE4] = 0x00;		//Native COP.
+	puiRAM[0xFFE5] = 0x82;
+	puiRAM[0xFFEA] = 0x00;		//Native NMI.
+	puiRAM[0xFFEB] = 0x83;
+
+	//Reset enables NMIs, but its own vector pull masks them.
+	cHCP65.Reset();
+	AssertInt(0, cHCP65.Read(0x100007) & HCP65_NMI_ENABLED);
+
+	cHCP65.Run(1000000);
+	AssertTrue(cHCP65.IsStopped());
+	AssertInt(0, puiRAM[0x0300] & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	AssertInt(HCP65_NMI_TIMER, puiRAM[0x0301] & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	AssertInt(0, puiRAM[0x0302]);
+	AssertInt(1, puiRAM[0x0310]);
+	AssertInt(0x80, puiRAM[0x0305]);
+	AssertInt(0x10, puiRAM[0x0304]);
+	AssertInt(0x8011, cHCP65.GetMPU()->GetProgramAddress() & 0xFFFF);
+	AssertInt(HCP65_NMI_ENABLED, cHCP65.Read(0x100007) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+
+	//COPs back to back for 100 ticks of about 39,000 cycles: some ticks come in a COP before its vector pull.
+	TestHCP65Program(&cHCP65, auiCops, sizeof(auiCops));
+	puiRAM[0x8200] = 0x40;		//rti
+	puiRAM[0x0310] = 0;
+	puiRAM[0x0312] = 0;
+	cHCP65.Reset();
+	cHCP65.Run(3900000);
+	AssertFalse(cHCP65.IsStopped());
+	AssertTrue(puiRAM[0x0310] >= 95);
+	AssertTrue(puiRAM[0x0312] > 0);
+	AssertTrue(puiRAM[0x0312] < puiRAM[0x0310]);
 	cHCP65.Kill();
 }
 
@@ -230,11 +340,13 @@ void TestHCP65Contention(void)
 
 	static const uint8 auiKernal[] = {
 		0x18, 0xFB,					//8000 clc  xce
-		0xA9, 0x55,					//8002 lda #$55
-		0x8F, 0x00, 0x00, 0x20,		//8004 sta $200000
-		0xAF, 0x00, 0x00, 0x20,		//8008 lda $200000
-		0x8D, 0x00, 0x83,			//800C sta $8300
-		0x80, 0xFE };				//800F bra $800F
+		0xA9, 0x10,					//8002 lda #$10
+		0x8F, 0x07, 0x00, 0x10,		//8004 sta $100007 (NMI State: enable; the reset's vector pull masked it)
+		0xA9, 0x55,					//8008 lda #$55
+		0x8F, 0x00, 0x00, 0x20,		//800A sta $200000
+		0xAF, 0x00, 0x00, 0x20,		//800E lda $200000
+		0x8D, 0x00, 0x83,			//8012 sta $8300
+		0x80, 0xFE };				//8015 bra $8015
 
 	static const uint8 auiMasked[] = {
 		0x18, 0xFB,					//8000 clc  xce
@@ -262,11 +374,12 @@ void TestHCP65Contention(void)
 	AssertInt(0, *TestHCP65Main(&cHCP65, 0x200000));
 	AssertInt(0xFF, cHCP65.Read(0x200000));
 
-	//It is Break 1 in NMI State, which clearing doesn't bring back: ~Contention stays low, with no new edge.
-	AssertInt(HCP65_NMI_BREAK_1 | HCP65_NMI_ENABLED, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	//It is Break 1 in NMI State, which clearing doesn't bring back: ~Contention stays low, with no new edge.  The NMI's
+	//vector pull masked NMIs.
+	AssertInt(HCP65_NMI_BREAK_1, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
 	cHCP65.GetRegisters()->Write(HCP65_REGISTER_NMI_STATE, HCP65_NMI_BREAK_1);
 	cHCP65.UpdateInterrupts();
-	AssertInt(HCP65_NMI_ENABLED, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
+	AssertInt(0, cHCP65.GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & (HCP65_NMI_SOURCES | HCP65_NMI_ENABLED));
 	AssertTrue(cHCP65.IsContention());
 
 	//Only a reset clears it.
@@ -1419,8 +1532,8 @@ void TestHCP65MachineInterleave(void)
 //
 // A Mainboard Full machine from its description, as the emulator app makes
 // it, running one program on all three (every Processor Board has the same
-// ROM).  Each enables device 7 and reads which processor it is from NMI
-// State.  MPU0 releases MPU1 and MPU2, which each write their number to
+// ROM).  Each enables NMIs and device 7 and reads which processor it is
+// from NMI State.  MPU0 releases MPU1 and MPU2, which each write their number to
 // main memory and ask MPU0 through their Processor Small Devices; once both
 // have asked MPU0 reads what they wrote, sends MPU1 an NMI and MPU2 an IRQ,
 // and stops.  MPU1 takes the NMI (its handler stops); MPU2 has IRQs off, so
@@ -1441,33 +1554,35 @@ static void TestHCP65MainboardFullRun(const char* szInterleave)
 
 	static const uint8 auiProgram[] = {
 		0x18, 0xFB,					//8000 clc  xce
-		0xA9, 0x80,					//8002 lda #$80
-		0x8F, 0x03, 0x00, 0x10,		//8004 sta $100003	Device Enable Low: device 7.
-		0xAF, 0x07, 0x00, 0x10,		//8008 lda $100007	NMI State: D6 and D7 say which processor.
-		0x29, 0xC0,					//800C and #$C0
-		0xD0, 0x2C,					//800E bne $803C
-		0xA9, 0x00,					//8010 lda #$00		MPU0: MPU1 and MPU2 released.
-		0x8F, 0x01, 0x80, 0x13,		//8012 sta $138001
-		0xAF, 0x00, 0x80, 0x13,		//8016 lda $138000	Until both have asked.
-		0xC9, 0x03,					//801A cmp #$03
-		0xD0, 0xF8,					//801C bne $8016
-		0x8D, 0x00, 0x83,			//801E sta $8300
-		0xAF, 0x01, 0x00, 0x20,		//8021 lda $200001
-		0x8D, 0x01, 0x83,			//8025 sta $8301
-		0xAF, 0x02, 0x00, 0x20,		//8028 lda $200002
-		0x8D, 0x02, 0x83,			//802C sta $8302
-		0xA9, 0x01,					//802F lda #$01
-		0x8F, 0x02, 0x80, 0x13,		//8031 sta $138002	An NMI to MPU1.
-		0xA9, 0x02,					//8035 lda #$02
-		0x8F, 0x03, 0x80, 0x13,		//8037 sta $138003	An IRQ to MPU2.
-		0xDB,						//803B stp
-		0x4A, 0x4A, 0x4A,			//803C lsr  lsr  lsr	MPU1 and MPU2: 1 or 2.
-		0x4A, 0x4A, 0x4A,			//803F lsr  lsr  lsr
-		0xAA,						//8042 tax
-		0x9F, 0x00, 0x00, 0x20,		//8043 sta $200000,x
-		0xA9, 0x01,					//8047 lda #$01
-		0x8F, 0x00, 0x80, 0x13,		//8049 sta $138000	The Small Device's request.
-		0x80, 0xFE };				//804D bra $804D
+		0xA9, 0x10,					//8002 lda #$10
+		0x8F, 0x07, 0x00, 0x10,		//8004 sta $100007	NMI State: enable (the reset's vector pull masked it).
+		0xA9, 0x80,					//8008 lda #$80
+		0x8F, 0x03, 0x00, 0x10,		//800A sta $100003	Device Enable Low: device 7.
+		0xAF, 0x07, 0x00, 0x10,		//800E lda $100007	NMI State: D6 and D7 say which processor.
+		0x29, 0xC0,					//8012 and #$C0
+		0xD0, 0x2C,					//8014 bne $8042
+		0xA9, 0x00,					//8016 lda #$00		MPU0: MPU1 and MPU2 released.
+		0x8F, 0x01, 0x80, 0x13,		//8018 sta $138001
+		0xAF, 0x00, 0x80, 0x13,		//801C lda $138000	Until both have asked.
+		0xC9, 0x03,					//8020 cmp #$03
+		0xD0, 0xF8,					//8022 bne $801C
+		0x8D, 0x00, 0x83,			//8024 sta $8300
+		0xAF, 0x01, 0x00, 0x20,		//8027 lda $200001
+		0x8D, 0x01, 0x83,			//802B sta $8301
+		0xAF, 0x02, 0x00, 0x20,		//802E lda $200002
+		0x8D, 0x02, 0x83,			//8032 sta $8302
+		0xA9, 0x01,					//8035 lda #$01
+		0x8F, 0x02, 0x80, 0x13,		//8037 sta $138002	An NMI to MPU1.
+		0xA9, 0x02,					//803B lda #$02
+		0x8F, 0x03, 0x80, 0x13,		//803D sta $138003	An IRQ to MPU2.
+		0xDB,						//8041 stp
+		0x4A, 0x4A, 0x4A,			//8042 lsr  lsr  lsr	MPU1 and MPU2: 1 or 2.
+		0x4A, 0x4A, 0x4A,			//8045 lsr  lsr  lsr
+		0xAA,						//8048 tax
+		0x9F, 0x00, 0x00, 0x20,		//8049 sta $200000,x
+		0xA9, 0x01,					//804D lda #$01
+		0x8F, 0x00, 0x80, 0x13,		//804F sta $138000	The Small Device's request.
+		0x80, 0xFE };				//8053 bra $8053
 
 	DataMemoryInit();
 	szError.Init();
@@ -1522,7 +1637,7 @@ static void TestHCP65MainboardFullRun(const char* szInterleave)
 	AssertInt(0x8101, acHCP65[1].GetMPU()->GetProgramAddress() & 0xFFFF);
 	AssertInt(HCP65_NMI_BREAK_2, acHCP65[1].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_SOURCES);
 	AssertFalse(acHCP65[2].IsStopped());
-	AssertInt(0x804D, acHCP65[2].GetMPU()->GetProgramAddress() & 0xFFFF);
+	AssertInt(0x8053, acHCP65[2].GetMPU()->GetProgramAddress() & 0xFFFF);
 	AssertInt(0, acHCP65[2].GetRegisters()->Read(HCP65_REGISTER_DEVICE_INTERRUPT_LOW) & 0x80);
 	AssertInt(0x80, acHCP65[1].GetRegisters()->Read(HCP65_REGISTER_DEVICE_INTERRUPT_LOW) & 0x80);
 	AssertInt(0, acHCP65[2].GetRegisters()->Read(HCP65_REGISTER_NMI_STATE) & HCP65_NMI_SOURCES);
@@ -1566,6 +1681,7 @@ void TestHCP65Machine(void)
 	TestHCP65BootAndUserMode();
 	TestHCP65DeviceTick();
 	TestHCP65Timer();
+	TestHCP65NMIMask();
 	TestHCP65Contention();
 	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();

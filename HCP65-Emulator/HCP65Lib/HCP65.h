@@ -169,6 +169,7 @@ public:
 	uint32				GetInstructionCount(void) const;
 	void				ClearInstructionCount(void);
 	void				UpdateInterrupts(void);
+	void				UpdateNMI(void);
 
 	void				SetMemoryFill(bool bFill, uint8 uiFillByte = HCP65_DEBUG_FILL_BYTE);
 	bool				IsMemoryFill(void) const;
@@ -186,6 +187,8 @@ public:
 protected:
 	bool				ProfiledStep(void);
 	void				UpdateMode(void);
+	void				EnterInterrupt(void);
+	void				LeaveInterrupt(void);
 	void				UseModeBreakpoints(void);
 	void				EndChunk(void);
 	bool				MainMemoryAccess(void);
