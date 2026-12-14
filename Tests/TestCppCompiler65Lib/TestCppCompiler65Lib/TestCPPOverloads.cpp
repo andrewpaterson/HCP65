@@ -70,6 +70,29 @@ void TestCPPOverloadsQualifiers(void)
 	AssertInt(21, TestCPP65Main("struct S { int i; S(int a) { i = a; } };\nint F(const S& r) { return 2; }\nint F(S& r) { return 1; }\nint main() { S s(3); return F(S(4)) * 10 + F(s); }"));
 }
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A class rvalue binds to a reference that isn't const, as MSVC lets it
+// (overloading.md's "Where the compiler differs"), only when nothing else
+// takes the argument: a candidate by value, by const reference or by a
+// user-defined conversion is chosen first, and between two that need it the
+// nearer base's.  MSVC 14.29 gives these answers
+// (DifferentialFindings.txt finding 43); g++ refuses those with only T&.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsRvalueToReference(void)
+{
+	AssertInt(2, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(B& r) { return 2; }\nint main() { return F(B(1)); }"));
+	AssertInt(2, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nB Make() { return B(1); }\nint F(B& r) { return 2; }\nint main() { B b(1); return F(Make()) + F(static_cast<B&&>(b)) - 2; }"));
+	AssertInt(1, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(A a) { return 1; }\nint F(B& r) { return 2; }\nint main() { return F(B(1)); }"));
+	AssertInt(1, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(A a) { return 1; }\nint F(B& r) { return 2; }\nint main() { B b(1); return F(static_cast<B&&>(b)); }"));
+	AssertInt(1, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(const A& a) { return 1; }\nint F(B& r) { return 2; }\nint main() { return F(B(1)); }"));
+	AssertInt(1, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nstruct W { int i; W(const B& b) { i = b.i; } };\nint F(W w) { return 1; }\nint F(B& r) { return 2; }\nint main() { return F(B(1)); }"));
+	AssertInt(2, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(A& a) { return 1; }\nint F(B& r) { return 2; }\nint main() { return F(B(1)); }"));
+	AssertInt(21, TestCPP65Main("struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(B b) { return 1; }\nint F(B& r) { return 2; }\nint main() { B b(1); return F(static_cast<B&&>(b)) * 20 + 1; }"));
+	AssertOverloadError("The call is ambiguous", "struct A { int i; A(int a) { i = a; } };\nstruct B : A { B(int a) : A(a) { } };\nint F(A& a, int b) { return 1; }\nint F(B& r, long b) { return 2; }\nint main() { return F(B(1), 1); }");
+}
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -232,6 +255,7 @@ void TestCPPOverloads(void)
 
 	TestCPPOverloadsBest();
 	TestCPPOverloadsQualifiers();
+	TestCPPOverloadsRvalueToReference();
 	TestCPPOverloadsCalledObject();
 	TestCPPOverloadsBasesAndConversions();
 	TestCPPOverloadsTemplates();

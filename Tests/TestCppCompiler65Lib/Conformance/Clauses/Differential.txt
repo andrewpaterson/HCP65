@@ -1424,3 +1424,27 @@ int main()
 	if ((u.a == 1) && (t.a == 5) && (u.b == 6)) i += 16;
 	return i;
 }
+
+### Diff43RvalueToReferenceLast | 31 | DifferentialFindings.txt 43, [over.ics.ref] 3, overloading.md "Where the compiler differs": a class rvalue (a prvalue, or an xvalue) beside an overload taking T& that isn't const, which MSVC's allowance lets it bind to, calls the one C++ takes: by value, by const reference or by a user-defined conversion (TestCPPOverloadsRvalueToReference tests the allowance itself)
+struct A { int a; A(int v) : a(v) { } };
+struct B : A { B(int v) : A(v) { } };
+struct W { W(const B&) { } };
+int f(A) { return 1; }
+int f(B&) { return 2; }
+int g(B) { return 1; }
+int g(B&) { return 2; }
+int h(const A&) { return 1; }
+int h(B&) { return 2; }
+int k(W) { return 1; }
+int k(B&) { return 2; }
+int main()
+{
+	int i = 0;
+	B b(1);
+	if ((f(static_cast<B&&>(b)) == 1) && (f(B(1)) == 1)) i += 1;
+	if (g(static_cast<B&&>(b)) == 1) i += 2;
+	if (h(B(1)) == 1) i += 4;
+	if (k(B(1)) == 1) i += 8;
+	if (f(b) == 2) i += 16;
+	return i;
+}

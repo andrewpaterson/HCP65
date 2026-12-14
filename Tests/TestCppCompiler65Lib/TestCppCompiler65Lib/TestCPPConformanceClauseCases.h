@@ -23354,4 +23354,30 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 43, [over.ics.ref] 3, overloading.md "Where the compiler differs": a class rvalue (a prvalue, or an xvalue) beside an overload taking T& that isn't const, which MSVC's allowance lets it bind to, calls the one C++ takes: by value, by const reference or by a user-defined conversion (TestCPPOverloadsRvalueToReference tests the allowance itself)
+	{
+		"Diff43RvalueToReferenceLast", 31,
+		"struct A { int a; A(int v) : a(v) { } };\n"
+		"struct B : A { B(int v) : A(v) { } };\n"
+		"struct W { W(const B&) { } };\n"
+		"int f(A) { return 1; }\n"
+		"int f(B&) { return 2; }\n"
+		"int g(B) { return 1; }\n"
+		"int g(B&) { return 2; }\n"
+		"int h(const A&) { return 1; }\n"
+		"int h(B&) { return 2; }\n"
+		"int k(W) { return 1; }\n"
+		"int k(B&) { return 2; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	B b(1);\n"
+		"	if ((f(static_cast<B&&>(b)) == 1) && (f(B(1)) == 1)) i += 1;\n"
+		"	if (g(static_cast<B&&>(b)) == 1) i += 2;\n"
+		"	if (h(B(1)) == 1) i += 4;\n"
+		"	if (k(B(1)) == 1) i += 8;\n"
+		"	if (f(b) == 2) i += 16;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };
