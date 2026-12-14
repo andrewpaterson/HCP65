@@ -2,7 +2,7 @@
 //B2 to C1).  Run as the start up program (argument 0) it starts threads and checks what the thread calls
 //(HCP65User.h's KernalStartThread and the rest) do; a lock on KernalWaitOnAddress that eight threads count under;
 //the heap and shared memory one thread maps seen by another; that code with I set isn't switched away from until
-//a whole turn more (T5); each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
+//a whole turn more (T5), from the first tick that finds it, though its turn ran on in a kernal call; each thread's own thread_local objects, made as it starts and destroyed as it ends (T6); and
 //a static local that a second thread reaches while the first is making it, which it waits for (T7); and Libc65 in a
 //program with threads (its project defines __HCP65_THREADS__: D1), errno each thread's own, exceptions thrown and
 //caught on two threads at once, and malloc and free from four.  And it runs copies of itself, which do as their argument says.  It exits with the line of the
@@ -40,6 +40,10 @@
 										//bottom and big blocks' from its top (THREADS_HEAP_SIZE's, kept as a spare).
 #define THREADS_LOW_STEP	0x8000		//What the low bank run takes at a time until the kernal gives low banks.
 #define THREADS_LOW_STEPS	1000
+#define THREADS_LONG_PATH	"\\held.tmp"	//A file written by a kernal call that runs on past two turns (T5).
+#define THREADS_LONG_SIZE	4096
+#define THREADS_SPIN_STEPS	1000	//A spin's steps of user code between its looks at the ticks, so the timer's NMI finds it in
+									//user mode, where it looks at I (T5), nearly every tick, not in KernalGetTicks.
 
 #define THREADS_CHECK(bTrue)	if (!(bTrue)) { return __LINE__; }
 
@@ -52,6 +56,7 @@ static char				gszArguments[KERNAL_NUMBER_ARGUMENTS];
 static std::atomic<uint16>* volatile	gpThreadsLock;
 static volatile uint16* volatile		gpuiThreadsCount;
 static volatile uint16					guiThreadsWaits;
+static uint8							gauiThreadsLong[THREADS_LONG_SIZE];
 
 extern "C" void	ThreadsInterruptsOff(void) noexcept;		//ThreadsTest.asm.
 extern "C" void	ThreadsInterruptsOn(void) noexcept;
@@ -349,6 +354,24 @@ static void* ThreadsSpinUntilGo(void* pvArgument)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Spins for uiTicks from uiStart, mostly in user code.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ThreadsSpinTicks(uint32 uiStart, uint32 uiTicks)
+{
+	volatile uint16	uiStep;
+
+	while (KernalGetTicks() - uiStart < uiTicks)
+	{
+		for (uiStep = 0; uiStep < THREADS_SPIN_STEPS; uiStep++)
+		{
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far another thread (ThreadsSpinUntilGo) counted while this one spun
 // for uiTicks with I set, from the start of a turn (it gives way first).
 //
@@ -362,9 +385,39 @@ static uint16 ThreadsHeld(uint32 uiTicks)
 	ThreadsInterruptsOff();
 	uiStart = KernalGetTicks();
 	uiBefore = gauiThreadsCounts[0];
-	while (KernalGetTicks() - uiStart < uiTicks)
+	ThreadsSpinTicks(uiStart, uiTicks);
+	uiBefore = (uint16)(gauiThreadsCounts[0] - uiBefore);
+	ThreadsInterruptsOn();
+	return uiBefore;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far another thread (ThreadsSpinUntilGo) counted while this one spun
+// for uiTicks with I set, straight after a kernal call (a file written)
+// that ran on past two turns: the turn is long over, but the ticks are
+// counted from the first that finds I set.  0xFFFF if the call didn't run
+// that long without giving way.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ThreadsHeldAfterCall(uint32 uiTicks)
+{
+	uint32	uiStart;
+	uint16	uiBefore;
+	uint16	uiResult;
+
+	KernalYield();
+	ThreadsInterruptsOff();
+	uiBefore = gauiThreadsCounts[0];
+	uiStart = KernalGetTicks();
+	uiResult = KernalFileWrite(THREADS_LONG_PATH, gauiThreadsLong, THREADS_LONG_SIZE);
+	if ((uiResult != KERNAL_RESULT_SUCCESS) || (KernalGetTicks() - uiStart < 2 * KERNAL_PROGRAM_TURN_TICKS) || (gauiThreadsCounts[0] != uiBefore))
 	{
+		ThreadsInterruptsOn();
+		return 0xFFFF;
 	}
+	ThreadsSpinTicks(KernalGetTicks(), uiTicks);
 	uiBefore = (uint16)(gauiThreadsCounts[0] - uiBefore);
 	ThreadsInterruptsOn();
 	return uiBefore;
@@ -613,7 +666,8 @@ static int ThreadsShared(void)
 	THREADS_CHECK(((volatile uint16*)THREADS_SHARED_BANK)[5] == 0x1234);
 	THREADS_CHECK(KernalUnmapShared((void*)THREADS_SHARED_BANK) == KERNAL_RESULT_SUCCESS);
 
-	//I set: 3 and 7 ticks from a turn's start aren't switched away from, though a turn is 5; 20 are.
+	//I set: 3 and 7 ticks from a turn's start aren't switched away from, though a turn is 5; 20 are.  3 straight after
+	//a kernal call that ran on past two turns aren't either; 20 are.
 	guiThreadsGo = 0;
 	gauiThreadsCounts[0] = 0;
 	THREADS_CHECK(KernalStartThread(ThreadsSpinUntilGo, NULL, THREADS_SMALL_STACK, &uiThread) == KERNAL_RESULT_SUCCESS);
@@ -622,6 +676,9 @@ static int ThreadsShared(void)
 	THREADS_CHECK(ThreadsHeld(3) == 0);
 	THREADS_CHECK(ThreadsHeld(2 * KERNAL_PROGRAM_TURN_TICKS - 3) == 0);
 	THREADS_CHECK(ThreadsHeld(20) != 0);
+	THREADS_CHECK(ThreadsHeldAfterCall(3) == 0);
+	THREADS_CHECK(ThreadsHeldAfterCall(20) != 0);
+	THREADS_CHECK(KernalFileDelete(THREADS_LONG_PATH) == KERNAL_RESULT_SUCCESS);
 	guiThreadsGo = 1;
 	THREADS_CHECK(KernalWaitForThread(uiThread, KERNAL_WAIT_FOREVER, &pvResult) == KERNAL_RESULT_SUCCESS);
 	return 0;

@@ -128,6 +128,7 @@ void	KernalLeaveGates(uint32 uiGates);
 void	KernalOnFileStack(void (*fJob)(void));
 
 extern "C" void	KernalPreemptCheck(void);		//Start.asm's NMI and IRQ handlers, from user mode.
+void	KernalCallSeen(bool bInterruptsOff);		//KernalCopCall: a call made with I clear ends a stretch with I set (T5).
 extern "C" void	KernalSwitch(void) noexcept;	//Start.asm: saves S (guiKernalSwitchFrom), takes guiKernalSwitchTo.
 extern "C" void	KernalProcessEntry(void) noexcept;	//Start.asm: where a new process's kernal stack starts.
 extern "C" void	KernalProcessMain(void);

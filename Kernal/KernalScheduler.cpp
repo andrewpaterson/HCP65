@@ -80,6 +80,8 @@ static uint8						guiKernalLoadProcess;
 static SKernalCallState*			gpsKernalLoadState;
 static uint16						guiKernalLoadResult;
 uint16								guiKernalSliceStart;
+static bool							gbKernalHeld;			//The running process has had I set at every look since guiKernalHeldSince (T5).
+static uint16						guiKernalHeldSince;		//The tick's low word when it was first seen with I set.
 static SKernalProcessEntry			gasKernalProcesses[KERNAL_NUM_ENTRIES];
 static SKernalProcessEntry*			gpsKernalPrevious;		//The entry KernalSwitch left, whose uiS the one it entered keeps.
 static volatile uint32				guiKernalEvents;
@@ -325,6 +327,7 @@ void KernalInitScheduler(void)
 	guiKernalRunning = KERNAL_KERNAL_CONTEXT;
 	guiKernalForeground = KERNAL_KERNAL_CONTEXT;
 	guiKernalSliceStart = (uint16)guiKernalTicks;
+	gbKernalHeld = false;
 	gbKernalSchedulerRunning = true;
 }
 
@@ -493,6 +496,7 @@ static void KernalSwitchTo(uint8 uiIndex)
 	guiKernalRunning = uiTo;
 	guiKernalSwitchTo = psTo->uiS;
 	guiKernalSliceStart = (uint16)guiKernalTicks;
+	gbKernalHeld = false;
 	KernalSwitch();
 
 	//Back in this process, switched to by another: it keeps where it left its stack.
@@ -726,13 +730,56 @@ bool KernalIsEndAsked(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the running process's code had I set (ThreadsPlan.txt T5), and
+// has at every look since it was first seen so for less than a whole turn:
+// the ticks are counted from that look, not from the turn's start, so a
+// process whose turn ran on in a kernal call is held too.  A look, or a
+// kernal call (KernalCallSeen), that finds I clear starts the count again.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalIsHeld(void)
+{
+	if (!KernalUserInterruptsOff())
+	{
+		gbKernalHeld = false;
+		return false;
+	}
+	if (!gbKernalHeld)
+	{
+		gbKernalHeld = true;
+		guiKernalHeldSince = (uint16)guiKernalTicks;
+	}
+	return (uint16)((uint16)guiKernalTicks - guiKernalHeldSince) < KERNAL_SLICE_TICKS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kernal call from the running process (KernalCopCall): one made with I
+// clear ends the stretch with I set that KernalIsHeld counts from, though
+// no tick looked while I was clear (a turn mostly spent in calls, a
+// Codabase commit's file writes, is seldom looked at in user mode).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalCallSeen(bool bInterruptsOff)
+{
+	if (!bInterruptsOff)
+	{
+		gbKernalHeld = false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From Start.asm's NMI handler (when the running process's turn is over)
 // and IRQ handler, with the processor in user mode: switches to another
 // process if the turn is over, or an interrupt has woken the foreground
-// process; but not, until a whole turn more is over, from code that had
-// I set (ThreadsPlan.txt T5: atomic against its program's other threads,
-// as Libc65's <atomic> is, yet unable to stop the machine's other
-// programs for longer).  Never while the copier runs.  First, on Mainboard Full, MPU0
+// process; but not, until a whole turn more is over from the first look
+// that found it, from code that had I set (KernalIsHeld; ThreadsPlan.txt
+// T5: atomic against its program's other threads, as Libc65's <atomic>
+// is, yet unable to stop the machine's other programs for longer).  Never
+// while the copier runs.  First, on Mainboard Full, MPU0
 // serves what the satellites sent (KernalServeMessages).  A process that has been asked
 // to end ends instead of going back to user mode (gsKernalCall.uiExit).
 //
@@ -756,7 +803,7 @@ extern "C" void KernalPreemptCheck(void)
 	}
 	psRunning = KernalEntry(guiKernalRunning);
 	uiTurn = (uint16)((uint16)guiKernalTicks - guiKernalSliceStart);
-	bHeld = (uiTurn < 2 * KERNAL_SLICE_TICKS) && KernalUserInterruptsOff();
+	bHeld = KernalIsHeld();
 	uiBoost = KERNAL_NUM_ENTRIES;
 	if (!bHeld && (guiKernalForeground != KernalRunningProgram()) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
 	{

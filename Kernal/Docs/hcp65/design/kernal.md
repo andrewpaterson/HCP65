@@ -397,9 +397,11 @@ reads the word with [`KernalCopyFromUser`], so a lock in a low bank works, and k
 clears it, and the sleeper is ready once it is clear.
 
 The timer's NMI doesn't end a turn, or boost the foreground, while the P it pushed has I set
-([`KernalUserInterruptsOff`]), until two turns from the turn's start: a few instructions with I set are atomic
-against the program's other threads, as Libc65's `<atomic>` expects, and a program spinning with I set loses only
-its own atomicity, not the machine's other programs' turns.
+([`KernalUserInterruptsOff`]), until a whole turn more from the first tick that found it so (`KernalIsHeld`; I clear
+at a look, or a kernal call made with I clear ([`KernalCallSeen`]), starts the count again), however long the turn
+has run, in a kernal call too: a few instructions with I set are atomic against the program's other threads, as
+Libc65's `<atomic>` expects, and a program spinning with I set loses only its own atomicity, not the machine's other
+programs' turns.
 
 ### Shared memory
 

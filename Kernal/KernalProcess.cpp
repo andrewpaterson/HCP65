@@ -2123,6 +2123,7 @@ extern "C" void KernalCopCall(void)
 
 	//The frame: P, PC low, PC high, then the program bank.
 	puiFrame = KernalUserAddress((uint32)gsKernalCall.uiUserS + 1);
+	KernalCallSeen((puiFrame[0] & KERNAL_STATUS_I) != 0);
 	guiKernalCallReturn = (uint32)puiFrame[1] | ((uint32)puiFrame[2] << 8) | ((uint32)puiFrame[3] << 16);
 	guiKernalCallNumber = *KernalUserAddress(guiKernalCallReturn - 1);
 	gpuiKernalArguments = KernalUserAddress(gsKernalCall.uiA);
