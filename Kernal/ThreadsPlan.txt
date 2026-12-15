@@ -1,4 +1,4 @@
-Status: in progress 2026-12-13 — planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
+Status: finished 2026-12-15 — every part built, Q1 to Q21 answered; planned and reviewed; Q1 to Q10 answered (a); the user's go given ("Build all of the
 outstanding items"); Part A done (A1 measured 2026-12-13); Parts B, C and D built 2026-12-13; E1 committed
 2026-12-13 at the user's word with TestReadTransaction's threaded test failing now and then (E1's note); its cause
 found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold fix (B4) committed 2026-12-14;
@@ -12,8 +12,8 @@ G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene agai
 2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455); Q18 built 2026-12-15 (Libc65's own
 32 bit atomic load and store: the threads build 0 to 9% over none); Q20 built 2026-12-15 (the loading tick at 1 s; its
 (a) there already)
-Next: nothing until Q21 is answered
-Waiting on the user: Q21 (the window's thread's pointer moves while a worker runs)
+Next: nothing
+Waiting on the user: nothing (Q21 answered (b))
 
 Threads on the HCP65 - plan
 ===========================
@@ -482,7 +482,7 @@ E2  T8's StandardLib: the locking on the W65C816 as Q4 says; TestStandardLib's t
     on the W65C816 since CommonLibraries 8778674e7 (12-13): setting the root up there runs a removal, so one calculator
     is kept before the test starts (fixed in the test, ccaee69c3).  (No host test forcing an interleaving: the fault
     was Libc65's, not StandardLib's.)
-    Still to do: the Level 3 part.
+    The Level 3 part is in TestObjectsThreads already, and passes in TESTSTD.
 
 Part F: the debugger (HCP65's emulator and HCP65-IDE)
 F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads window and Call Stack, all-stop; the
@@ -870,3 +870,4 @@ Q21 The window's thread's pointer moves while a worker runs (found 2026-12-15, Q
     (b) Leave it: about 4% of a worker's time, the price of a window that stays live and safe.
     Recommended (b): the gain is small and the rules are the ones E1a's fault came from; (a) only if a program shows
     the home thread's moves costing more.
+    Answered 2026-12-15: (b).  Nothing built.
