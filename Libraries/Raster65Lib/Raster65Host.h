@@ -21,17 +21,18 @@
 #define RASTER65_HOST_GEOMETRY		7
 #define RASTER65_HOST_NOT_READ		8
 #define RASTER65_HOST_BAND			9
-#define RASTER65_HOST_NO_MESH		10		//Draw before a mesh was loaded.
+#define RASTER65_HOST_NO_MESH		10		//StartGeometry before a mesh was loaded.
 
 
 //Design page: Docs/hcp65/design/raster.md
 //Raster65Lib on the HCP65: the host's side of the Coprocessor Board (UserLib's CCoprocessor over COPROC.DRV).  Open
 //loads the geometry program onto the first coprocessor and the pixel program onto the others and runs their first
-//jobs, which make their own tables; Load writes a mesh's tables into them; Draw draws a frame from a pose's bone
-//words (Raster65BoneWords): the geometry's job, its screen and bands copied to the pixel coprocessors, the bands drawn
-//(three side by side, then the fourth) and their planes read into the frame, a view's two planes (the indices, then
-//the palette numbers, RASTER65_FRAME_BYTES).  Each coprocessor is stopped between jobs, so the host reads and writes
-//its memory.
+//jobs, which make their own tables; Load writes a mesh's tables into them.  A frame is three calls, so that the host
+//has something else to do while the coprocessors work: StartGeometry writes a pose's bone words (Raster65BoneWords) and
+//starts the geometry's job; StartBands waits for it, copies its screen and bands to the pixel coprocessors and starts
+//three bands side by side; FinishBands waits for them and the fourth, and reads their planes into the frame, a view's
+//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  The next frame's StartGeometry can follow
+//straight away.  Each coprocessor is stopped between jobs, so the host reads and writes its memory.
 class CRaster65Host
 {
 protected:
@@ -53,7 +54,9 @@ public:
 
 	bool	Open(const char* szGeometry, const char* szPixels, uint16 uiFocal);
 	bool	Load(CRaster65Mesh* pcMesh);
-	bool	Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame);
+	bool	StartGeometry(uint16* puiBones, uint16* puiFlags);
+	bool	StartBands(void);
+	bool	FinishBands(uint8* puiFrame);
 	void	Close(void);
 
 	uint16	GetError(void);

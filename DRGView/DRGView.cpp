@@ -142,6 +142,12 @@ static SFileChooserType	gasDRGViewTypes[] =
 // asks for the next tick straight away, drawing as fast as the
 // coprocessors go; with none (a load that failed) it ticks on input only.
 //
+// The host works while the coprocessors do (DRGViewPlan J1): a tick starts
+// the bands of the frame whose geometry the last tick started, makes the
+// next frame's bone words while they are drawn, starts its geometry, and
+// shows the frame while that runs.  So what the keys and the mouse say is
+// seen a tick later, and a scene's first tick shows nothing.
+//
 //////////////////////////////////////////////////////////////////////////
 class CDRGViewTick : public CWindowTick, public CDialogWatcher
 {
@@ -187,6 +193,7 @@ protected:
 	bool					mbStarted;		//The first scene's load has been started.
 	bool					mbLoading;		//The loader is running.
 	bool					mbShowing;		//A scene is on the coprocessors, drawn each tick.
+	bool					mbGeometry;		//The next frame's geometry has been started.
 	bool					mbShown;		//A scene has been shown: a load failing after that doesn't end the program.
 	bool					mbAgain;		//The test's chooser has opened the scene again.
 
@@ -211,6 +218,8 @@ public:
 
 protected:
 	bool	InMiddle(SInt32Vec2* psPointer);
+	void	MakeBones(void);
+	bool	DrawFrame(void);
 	void	CountFrame(int64 iTotalTimeInMillieconds);
 	void	TickLoad(Ptr<CWindow> pWindow);
 	int		LoadCoprocessors(void);
@@ -323,6 +332,7 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	mbStarted = false;
 	mbLoading = false;
 	mbShowing = false;
+	mbGeometry = false;
 	mbShown = false;
 	mbAgain = false;
 	PostInit();
@@ -375,6 +385,7 @@ void CDRGViewTick::Class(void)
 	U_Bool(mbStarted);
 	U_Bool(mbLoading);
 	U_Bool(mbShowing);
+	U_Bool(mbGeometry);
 	U_Bool(mbShown);
 	U_Bool(mbAgain);
 }
@@ -578,6 +589,61 @@ bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The bone words of the pose now, seen from the turntable's angle.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::MakeBones(void)
+{
+	SRaster65View	sView;
+	uint16			uiPose;
+
+	if (mbTest)
+	{
+		uiPose = DRG_VIEW_TEST_POSE;
+	}
+	else
+	{
+		while (mfWalk >= mpsView->fDuration)
+		{
+			mfWalk -= mpsView->fDuration;
+		}
+		uiPose = (uint16)(mfWalk * DRG_VIEW_POSES / mpsView->fDuration);
+		if (uiPose >= DRG_VIEW_POSES)
+		{
+			uiPose = 0;
+		}
+	}
+	Raster65MakeView(&sView, &mpsView->cMesh.msTurntable, mfAngle);
+	Raster65BoneWords(&mpsView->pasPoses[uiPose * mpsView->cMesh.NumBones()], (uint16)mpsView->cMesh.NumBones(), &sView, mpsView->auiBones, mpsView->auiFlags);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The frame whose geometry was started drawn into the view's frame (if
+// one was: a scene's first tick has none), and the next one's geometry
+// started, its bone words made while the bands are drawn.  False if the
+// coprocessors failed.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDRGViewTick::DrawFrame(void)
+{
+	if (mbGeometry && !mpsView->cHost.StartBands())
+	{
+		return false;
+	}
+	MakeBones();
+	if (mbGeometry && !mpsView->cHost.FinishBands(mpsView->puiFrame))
+	{
+		return false;
+	}
+	mbGeometry = mpsView->cHost.StartGeometry(mpsView->auiBones, mpsView->auiFlags);
+	return mbGeometry;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since
 // the count began, the status line shows the rate, to a tenth.
 //
@@ -614,9 +680,8 @@ void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds)
 {
-	SRaster65View	sView;
 	SInt32Vec2		sPointer;
-	uint16			uiPose;
+	bool			bShow;
 	bool			bSpace;
 	bool			bButton;
 	bool			bMenu;
@@ -704,38 +769,27 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		return;
 	}
 
-	//The pose now, seen from the turntable's angle.  The test's third frame is drawn with the View menu open over it.
-	if (mbTest)
+	//The test's third frame is drawn with the View menu open over it.
+	if (mbTest && (muiFrames == 2) && (mpcBar != NULL) && (mpcBar->NumMenus() > 1))
 	{
-		uiPose = DRG_VIEW_TEST_POSE;
-		if ((muiFrames == 2) && (mpcBar != NULL) && (mpcBar->NumMenus() > 1))
-		{
-			mpcBar->OpenMenu(mpcBar->GetItem(1), false);
+		mpcBar->OpenMenu(mpcBar->GetItem(1), false);
 
-			//From here each partial paint is checked against drawing all of the window: the frames' cycles after
-			//the second include the checks.
-			pWindow->SetVerifyRedraw(true);
-		}
+		//From here each partial paint is checked against drawing all of the window: the frames' cycles after the
+		//second include the checks.
+		pWindow->SetVerifyRedraw(true);
 	}
-	else
-	{
-		while (mfWalk >= mpsView->fDuration)
-		{
-			mfWalk -= mpsView->fDuration;
-		}
-		uiPose = (uint16)(mfWalk * DRG_VIEW_POSES / mpsView->fDuration);
-		if (uiPose >= DRG_VIEW_POSES)
-		{
-			uiPose = 0;
-		}
-	}
-	Raster65MakeView(&sView, &mpsView->cMesh.msTurntable, mfAngle);
-	Raster65BoneWords(&mpsView->pasPoses[uiPose * mpsView->cMesh.NumBones()], (uint16)mpsView->cMesh.NumBones(), &sView, mpsView->auiBones, mpsView->auiFlags);
-	if (!mpsView->cHost.Draw(mpsView->auiBones, mpsView->auiFlags, mpsView->puiFrame))
+
+	bShow = mbGeometry;
+	if (!DrawFrame())
 	{
 		DRGViewPutHostError(&mpsView->cHost);
 		muiError = DRG_VIEW_NOT_DRAWN;
 		pWindow->Stop();
+		return;
+	}
+	if (!bShow)
+	{
+		pWindow->RequestTick(0);
 		return;
 	}
 	mpcView->ShowFrame();
@@ -1093,7 +1147,8 @@ int CDRGViewTick::LoadCoprocessors(void)
 void CDRGViewTick::FreeScene(void)
 {
 	mbShowing = false;
-	//The coprocessors' buffers too (LoadCoprocessors opens the host again, as Open would close it first): the next
+	mbGeometry = false;
+	//The coprocessors, stopped if they are drawing, and their buffers too (LoadCoprocessors opens the host again, as Open would close it first): the next
 	//scene's load has their room.
 	mpsView->cHost.Close();
 	mpsView->cMesh.Kill();

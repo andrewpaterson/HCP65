@@ -99,10 +99,14 @@ coprocessor.
 
 [`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] loads the geometry
 program onto coprocessor 0 and the pixel program onto 1 to 3 and runs their first jobs side by side;
-[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  Each frame [`CRaster65Host::Draw`] writes the
-bone words and runs the geometry, copies the screen's vertices and the bands' lists to the three pixel coprocessors,
-draws bands 0 to 2 side by side and then band 3 on band 0's coprocessor, and reads each band's two planes into the
-view's frame.  A coprocessor is stopped between jobs, so the host reads and writes its memory then.
+[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  A frame is three calls, so that the host works
+while the coprocessors do: [`CRaster65Host::StartGeometry`] writes the bone words and starts the geometry;
+[`CRaster65Host::StartBands`] waits for it, copies the screen's vertices and the bands' lists to the three pixel
+coprocessors and starts bands 0 to 2 side by side; [`CRaster65Host::FinishBands`] waits for them, draws band 3 on
+band 0's coprocessor, and reads each band's two planes into the view's frame.  A coprocessor is stopped between jobs,
+so the host reads and writes its memory then.  DRGView's tick starts the bands of the frame whose geometry the last
+tick started, makes the next frame's bone words while they are drawn, starts its geometry, and shows the frame while
+that runs; the window's pass and the input are then too.  What the keys and the mouse say is seen a tick later.
 
 DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's kernal test group DRGView runs it on an
 emulated machine with the Coprocessor Board, reading the small Goober from the card, and checks that the frame on the

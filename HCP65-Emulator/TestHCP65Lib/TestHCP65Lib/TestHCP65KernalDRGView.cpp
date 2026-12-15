@@ -78,7 +78,7 @@
 #define TEST_DRGVIEW_PROFILE_CHOOSER	"ShowChooser"	//The call tree from File > Open's chooser down is written on its own,
 #define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
 #define TEST_DRGVIEW_DRAG			50			//TestKernalDRGViewKeys's drag across, in pixels.
-#define TEST_DRGVIEW_KEYS_FRAMES	2			//The frames waited for a change to be painted (a window paints after its tick).
+#define TEST_DRGVIEW_KEYS_FRAMES	3			//The frames waited for a change to be seen (a tick makes the next frame's bone words: DRGViewPlan J1).
 #define TEST_DRGVIEW_FRAME_FUNCTION	"_CDRGViewTick__Tick"	//TestKernalDRGViewFrames: a frame is from a call of it to the next,
 #define TEST_DRGVIEW_FRAME_FIRST	4			//counted once this one is drawn,
 #define TEST_DRGVIEW_FRAME_COUNT	20			//this many (the status line's rate is drawn again every 5 s),
@@ -303,6 +303,23 @@ static void TestKernalDRGViewFails(STestKernal* psKernal, const char* szMachine,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// No coprocessor is left running: DRGView ends, as it does everything but
+// wait, with the next frame's geometry on its way (DRGViewPlan J1).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
+{
+	int	i;
+
+	for (i = 0; i < pcCoprocessors->NumFitted(); i++)
+	{
+		AssertFalse(pcCoprocessors->IsRunning(i));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView's error paths, the first scene's load failing once the window is
 // up.  With no scene on its command line (DRGViewPlan G2d) it reads
 // DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the test's Goober
@@ -341,6 +358,7 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 	CHCP65SDCard*			pcSDCard;
 	CHCP65PS2Board*			pcPS2;
 	CHCP65VideoBoard*		pcVideo;
+	CHCP65CoprocessorBoard*	pcCoprocessors;
 	CHCP65PS2Keyboard		cKeyboard;
 	CHCP65PS2Mouse			cMouse;
 	STestKernalStatus		sStatus;
@@ -369,6 +387,7 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_SD, HCP65_SD_NAME);
 	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_VIDEO, HCP65_VIDEO_BOARD_NAME);
 	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_PS2, HCP65_PS2_BOARD_NAME);
+	pcCoprocessors = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_COPROCESSORS, HCP65_COPROCESSOR_BOARD_NAME);
 	cKeyboard.Init();
 	cKeyboard.Attach(pcPS2->GetPort(0));
 	cMouse.Init();
@@ -453,6 +472,7 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertInt(10, iStep);
+	TestKernalDRGViewStopped(pcCoprocessors);
 	TestKernalDRGViewCount(apuiFrames[1], apuiFrames[0], 0, TEST_DRGVIEW_BAR_BOTTOM, RASTER65_WIDTH, TEST_DRGVIEW_STATUS_TOP, &iSame);
 	TestKernalDRGViewCount(apuiFrames[2], apuiFrames[1], 0, TEST_DRGVIEW_BAR_BOTTOM, RASTER65_WIDTH, TEST_DRGVIEW_STATUS_TOP, &iTurned);
 	TestKernalDRGViewCount(apuiFrames[3], apuiFrames[2], 0, TEST_DRGVIEW_BAR_BOTTOM, RASTER65_WIDTH, TEST_DRGVIEW_STATUS_TOP, &iDragged);
@@ -894,6 +914,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
+	TestKernalDRGViewStopped(pcCoprocessors);
 	AssertTrue(bCaptured);
 	AssertTrue(bMenuCaptured);
 	AssertTrue(bChooserCaptured);

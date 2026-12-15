@@ -314,19 +314,17 @@ bool CRaster65Host::FinishBand(uint16 uiUnit, uint16 uiBand, uint8* puiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A frame of the mesh Load wrote, posed and seen as the bone words say
-// (Raster65BoneWords, the mesh's bones of each), into puiFrame's two
-// planes.
+// A frame of the mesh Load wrote started, posed and seen as the bone
+// words say (Raster65BoneWords, the mesh's bones of each): the vertex
+// stage and the bin.  The words are copied, so they can be changed once
+// it returns.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
+bool CRaster65Host::StartGeometry(uint16* puiBones, uint16* puiFlags)
 {
 	CCoprocessor*	pcUnit;
 	uint16			uiResult;
 	uint32			uiBoneBytes;
-	uint32			uiAddress;
-	uint16			uiBand;
-	uint16			i;
 
 	muiError = 0;
 	muiResult = 0;
@@ -335,7 +333,6 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 		return Fail(RASTER65_HOST_NO_MESH, 0);
 	}
 
-	//The vertex stage and the bin.
 	pcUnit = &macUnits[0];
 	uiBoneBytes = (uint32)muiNumBones * RASTER65_BONE_WORDS * sizeof(uint16);
 	if (!Write(pcUnit, msGeometry.pBones.GetAddress(), puiBones, uiBoneBytes) ||
@@ -344,16 +341,31 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 		return false;
 	}
 	uiResult = pcUnit->Start(RASTER65_GEOMETRY_FRAME);
-	if (uiResult == KERNAL_DEVICE_SUCCESS)
-	{
-		uiResult = pcUnit->Finish(RASTER65_HOST_TICKS);
-	}
+	return (uiResult == KERNAL_DEVICE_SUCCESS) ? true : Fail(RASTER65_HOST_GEOMETRY, uiResult);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits for StartGeometry's job, gives its screen and bands to the pixel
+// coprocessors and starts bands 0 to 2, side by side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRaster65Host::StartBands(void)
+{
+	CCoprocessor*	pcUnit;
+	uint16			uiResult;
+	uint32			uiAddress;
+	uint16			uiBand;
+	uint16			i;
+
+	pcUnit = &macUnits[0];
+	uiResult = pcUnit->Finish(RASTER65_HOST_TICKS);
 	if (uiResult != KERNAL_DEVICE_SUCCESS)
 	{
 		return Fail(RASTER65_HOST_GEOMETRY, uiResult);
 	}
 
-	//Its screen and bands, read and given to the pixel coprocessors.
 	uiResult = pcUnit->Read(msGeometry.pScreen.GetAddress(), mpuiScreen, (uint32)muiNumVertices * sizeof(SRaster65Vertex));
 	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{
@@ -389,7 +401,6 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 		}
 	}
 
-	//Bands 0 to 2 side by side, then band 3 on band 0's coprocessor.
 	for (i = 0; i < RASTER65_HOST_PIXEL_UNITS; i++)
 	{
 		if (!Band(i, i))
@@ -397,6 +408,20 @@ bool CRaster65Host::Draw(uint16* puiBones, uint16* puiFlags, uint8* puiFrame)
 			return false;
 		}
 	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits for StartBands' bands, with band 3 on band 0's coprocessor after
+// it, and reads them into puiFrame's two planes.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRaster65Host::FinishBands(uint8* puiFrame)
+{
+	uint16	i;
+
 	if (!FinishBand(0, 0, puiFrame) || !Band(0, 3))
 	{
 		return false;
