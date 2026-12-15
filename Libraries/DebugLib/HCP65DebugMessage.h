@@ -33,14 +33,41 @@
 											//above it.  Told as each is switched to and as main's moves.  The emulator
 											//stops at a user mode write below it, an overflow, as the kernal can only
 											//find one at the program's next call.
+#define HCP65_DEBUG_SLOTS			10		//The kernal's slot table (its programs' threads, Kernal/ThreadsPlan.txt T2):
+											//uiValue entries of uiExitCode bytes at uiAddress, the running slot's ID a
+											//byte at uiSize (kernel mode addresses), laid out as szName's
+											//SHCP65DebugSlots says.  Told once, as the scheduler starts.
 #define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
 
 
+//HCP65_DEBUG_SLOTS' layout of a slot, in its szName.  Entry i is slot uiBaseID + i, except entry uiKernalIndex, the
+//kernal's own.  At uiCallOffset are the registers the slot's program had when it last entered the kernal (16 bits
+//each: A, X, Y, S, D and the data bank), the interrupt's frame (P, PC and the program bank) above that S in the
+//program's bank 0; at uiStateOffset its state, one of the five values given; at uiProgramOffset its program's ID (a
+//byte; its own for a program's main slot); at uiRoomBottomOffset and uiRoomSizeOffset its stack room in the program's
+//bank 0 (16 bits each, 0 and 0 for a program's main slot).
+struct SHCP65DebugSlots
+{
+	uint8	uiBaseID;
+	uint8	uiKernalIndex;
+	uint8	uiCallOffset;
+	uint8	uiStateOffset;
+	uint8	uiProgramOffset;
+	uint8	uiRoomBottomOffset;
+	uint8	uiRoomSizeOffset;
+	uint8	uiFree;				//The states.
+	uint8	uiRunnable;
+	uint8	uiSleeping;
+	uint8	uiEnded;
+	uint8	uiExiting;
+};
+
+
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_STACK.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_SLOTS.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;

@@ -848,6 +848,251 @@ uint32 CHCP65DebugTarget::GetCurrentProcess(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The kernal runs its programs' threads in slots (Kernal/ThreadsPlan.txt
+// T2), which it tells the debug port where to find (HCP65_DEBUG_SLOTS).
+// The running one is the chosen MPU's running slot (in the kernal's code
+// for it too); DEBUG_THREAD_ANY before the kernal has said, or for a
+// coprocessor.  Thread IDs are slot IDs, MPUn's with n above
+// HCP65_DEBUG_PROCESSOR_SHIFT as its process IDs are; a program's main
+// slot's is the program's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::HasThreads(void) const						{ return true; }
+
+
+uint32 CHCP65DebugTarget::GetCurrentThread(void) const
+{
+	const SHCP65DebugSlotTable*	psSlots;
+
+	if (muiChosen >= muiMPUs)
+	{
+		return DEBUG_THREAD_ANY;
+	}
+	psSlots = mapcMPUs[muiChosen]->GetDebugPort()->GetSlots();
+	if (psSlots == NULL)
+	{
+		return DEBUG_THREAD_ANY;
+	}
+	return JoinProcess(muiChosen, PeekKernalByte(mapcMPUs[muiChosen], psSlots->uiRunning));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A byte, or a word low byte first, in pcHCP65's kernel mode memory.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CHCP65DebugTarget::PeekKernalByte(CHCP65* pcHCP65, uint32 uiAddress) const
+{
+	uint8*	puiMemory;
+
+	puiMemory = pcHCP65->MemoryAt(uiAddress, true);
+	return puiMemory ? *puiMemory : 0xFF;
+}
+
+
+uint16 CHCP65DebugTarget::PeekKernalWord(CHCP65* pcHCP65, uint32 uiAddress) const
+{
+	return (uint16)(PeekKernalByte(pcHCP65, uiAddress) | (PeekKernalByte(pcHCP65, uiAddress + 1) << 8));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The uiIndex'th slot (counting from 0) that is a thread of uiProcess, or
+// of any running process for DEBUG_PROCESS_ANY: its MPU and its entry in
+// that MPU's table.  A slot is a thread while it isn't free and its program
+// is running, so the kernal's own contexts aren't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::FindThread(uint32 uiProcess, size uiIndex, size* puiMPU, uint8* puiEntry) const
+{
+	const SHCP65DebugSlotTable*	psSlots;
+	CHCP65DebugPort*			pcPort;
+	size						uiMPU;
+	uint32						uiEntry;
+	uint8						uiProgram;
+	uint8						i;
+
+	for (uiMPU = 0; uiMPU < muiMPUs; uiMPU++)
+	{
+		pcPort = mapcMPUs[uiMPU]->GetDebugPort();
+		psSlots = pcPort->GetSlots();
+		if (psSlots == NULL)
+		{
+			continue;
+		}
+		for (i = 0; i < psSlots->uiEntries; i++)
+		{
+			if (i == psSlots->sLayout.uiKernalIndex)
+			{
+				continue;
+			}
+			uiEntry = psSlots->uiTable + (uint32)i * psSlots->uiEntrySize;
+			if (PeekKernalByte(mapcMPUs[uiMPU], uiEntry + psSlots->sLayout.uiStateOffset) == psSlots->sLayout.uiFree)
+			{
+				continue;
+			}
+			uiProgram = PeekKernalByte(mapcMPUs[uiMPU], uiEntry + psSlots->sLayout.uiProgramOffset);
+			if (!pcPort->IsProcessRunning(uiProgram) || ((uiProcess != DEBUG_PROCESS_ANY) && (JoinProcess(uiMPU, uiProgram) != uiProcess)))
+			{
+				continue;
+			}
+			if (uiIndex == 0)
+			{
+				*puiMPU = uiMPU;
+				*puiEntry = i;
+				return true;
+			}
+			uiIndex--;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many threads uiProcess has (every running process's for
+// DEBUG_PROCESS_ANY).
+//
+//////////////////////////////////////////////////////////////////////////
+size CHCP65DebugTarget::NumThreads(uint32 uiProcess)
+{
+	size	uiCount;
+	size	uiMPU;
+	uint8	uiEntry;
+
+	for (uiCount = 0; FindThread(uiProcess, uiCount, &uiMPU, &uiEntry); uiCount++)
+	{
+	}
+	return uiCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The uiIndex'th thread of uiProcess.  The running one's registers are its
+// MPU's; another's are those its program had when it last entered the
+// kernal (GetSavedThreadRegisters).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugTarget::GetThread(uint32 uiProcess, size uiIndex, SDebugThread* psDest)
+{
+	const SHCP65DebugSlotTable*	psSlots;
+	const SHCP65DebugSlots*		psLayout;
+	CHCP65*						pcHCP65;
+	size						uiMPU;
+	size						uiChosen;
+	size						i;
+	uint32						uiEntry;
+	uint16						uiRoomBottom;
+	uint16						uiRoomSize;
+	uint8						uiIndexInTable;
+	uint8						uiState;
+	uint8						uiProgram;
+	uint8						uiSlot;
+
+	if (!FindThread(uiProcess, uiIndex, &uiMPU, &uiIndexInTable))
+	{
+		return false;
+	}
+	pcHCP65 = mapcMPUs[uiMPU];
+	psSlots = pcHCP65->GetDebugPort()->GetSlots();
+	psLayout = &psSlots->sLayout;
+	uiEntry = psSlots->uiTable + (uint32)uiIndexInTable * psSlots->uiEntrySize;
+	uiSlot = (uint8)(psLayout->uiBaseID + uiIndexInTable);
+	uiState = PeekKernalByte(pcHCP65, uiEntry + psLayout->uiStateOffset);
+	uiProgram = PeekKernalByte(pcHCP65, uiEntry + psLayout->uiProgramOffset);
+	uiRoomBottom = PeekKernalWord(pcHCP65, uiEntry + psLayout->uiRoomBottomOffset);
+	uiRoomSize = PeekKernalWord(pcHCP65, uiEntry + psLayout->uiRoomSizeOffset);
+
+	memset(psDest, 0, sizeof(SDebugThread));
+	psDest->uiThread = JoinProcess(uiMPU, uiSlot);
+	psDest->uiProcess = JoinProcess(uiMPU, uiProgram);
+	if (PeekKernalByte(pcHCP65, psSlots->uiRunning) == uiSlot)
+	{
+		psDest->uiState = DTS_Running;
+	}
+	else if (uiState == psLayout->uiRunnable)
+	{
+		psDest->uiState = DTS_Ready;
+	}
+	else if (uiState == psLayout->uiSleeping)
+	{
+		psDest->uiState = DTS_Waiting;
+	}
+	else
+	{
+		psDest->uiState = DTS_Ended;
+	}
+	if (uiRoomSize != 0)
+	{
+		psDest->uiStackLowest = uiRoomBottom;
+		psDest->uiStackHighest = (uint32)uiRoomBottom + uiRoomSize - 1;
+	}
+
+	if (psDest->uiState == DTS_Running)
+	{
+		uiChosen = muiChosen;
+		muiChosen = uiMPU;
+		for (i = 0; (i < NumRegisters()) && (i < DEBUG_THREAD_REGISTERS); i++)
+		{
+			psDest->auiRegisters[i] = GetRegisterValue(i);
+		}
+		psDest->uiAddress = GetProgramAddress();
+		muiChosen = uiChosen;
+	}
+	else
+	{
+		//In its program, in user mode, where the RTI back goes.
+		GetSavedThreadRegisters(pcHCP65, psSlots, uiEntry, uiProgram, psDest->auiRegisters);
+		psDest->uiAddress = (uint32)((psDest->auiRegisters[DW65C816R_PBR] << 16) | psDest->auiRegisters[DW65C816R_PC]);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The registers of a thread that isn't running, as it will have them when
+// the kernal returns to it: those its program had when it entered the
+// kernal (the slot's call state: A, X, Y, S, D and the data bank), and the
+// interrupt's frame above that S in the program's bank 0 (P, PC and the
+// program bank), which the RTI back pulls.  It is native, in its program.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65DebugTarget::GetSavedThreadRegisters(CHCP65* pcHCP65, const SHCP65DebugSlotTable* psSlots, uint32 uiEntry, uint8 uiProgram, uint64* puiDest) const
+{
+	uint32	uiCall;
+	uint16	uiS;
+	uint8	auiFrame[4];
+	uint8*	puiMemory;
+	size	i;
+
+	uiCall = uiEntry + psSlots->sLayout.uiCallOffset;
+	uiS = PeekKernalWord(pcHCP65, uiCall + 6);
+	for (i = 0; i < 4; i++)
+	{
+		puiMemory = pcHCP65->MainMemoryAt(pcHCP65->ProcessUserAddress(uiProgram, (uint16)(uiS + 1 + i)));
+		auiFrame[i] = puiMemory ? *puiMemory : 0xFF;
+	}
+	puiDest[DW65C816R_C] = PeekKernalWord(pcHCP65, uiCall + 0);
+	puiDest[DW65C816R_X] = PeekKernalWord(pcHCP65, uiCall + 2);
+	puiDest[DW65C816R_Y] = PeekKernalWord(pcHCP65, uiCall + 4);
+	puiDest[DW65C816R_S] = (uint16)(uiS + 4);
+	puiDest[DW65C816R_D] = PeekKernalWord(pcHCP65, uiCall + 8);
+	puiDest[DW65C816R_DBR] = PeekKernalWord(pcHCP65, uiCall + 10) & 0xFF;
+	puiDest[DW65C816R_P] = auiFrame[0];
+	puiDest[DW65C816R_PC] = auiFrame[1] | (auiFrame[2] << 8);
+	puiDest[DW65C816R_PBR] = auiFrame[3];
+	puiDest[DW65C816R_E] = 0;
+	puiDest[HCP65_DEBUG_REGISTER_PROCESS] = uiProgram;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The computer counts a program's instructions as it runs them, in the
 // kernal's mode or a process's (CHCP65::ProfiledStep).
 //

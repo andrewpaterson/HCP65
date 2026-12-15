@@ -144,6 +144,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_STANDARD_INPUT	TEST_HCP65_COMMON _FS_ ".." _FS_ "Tests" _FS_ "TestStandardLib" _FS_ "TestStandardLib" _FS_ "Input"
 #define TEST_HCP65_STANDARD_INPUT_PATH	"\\TESTSTD\\Input"
 #define TEST_HCP65_STANDARD_MAX_RUNS	2000000		//Of TEST_UART_RUN_CYCLES: 500 billion cycles, far more than it takes.
+#define TEST_HCP65_STANDARD_PARTS	4			//TESTSTD runs in four groups, StandardLib0 to 3 (-part p/4).
 #define TEST_HCP65_MAIN_STACK		0xA000		//KernalScheduler.h's kernal stacks: the main one,
 #define TEST_HCP65_MAIN_STACK_SIZE	0x2000
 #define TEST_HCP65_STACK_SIZE		0x0C00		//a process's, from $FF's below the main one down,

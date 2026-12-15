@@ -55,6 +55,7 @@
 
 #define TEST_KERNAL_OUTPUT_PATHS	256	//TestKernalOutput's names: a whole run has 75 cards (2026-12-13).
 #define TEST_KERNAL_CACHE_WAIT		900	//Seconds TestKernalCacheClaim waits for another process's build.
+#define TEST_KERNAL_CACHE_NAME		80	//Characters of a key in its cache file's name (TestKernalCachePath).
 #include "../../../ModPlay/ModPlaySamples.h"
 
 
@@ -185,21 +186,39 @@ static bool TestKernalCacheFolder(CChars* pszFolder)
 // than compiled.  Its files are named by the build's key (what it builds,
 // its project and its options), with szExtension after it.  The folder
 // (TestKernalCacheFolder) is emptied as a run starts: sources don't change
-// during a run, so a key needs no more than that.
+// during a run, so a key needs no more than that.  A key longer than
+// TEST_KERNAL_CACHE_NAME keeps its start and a hash of the whole: with the
+// folder and TestKernalCacheStore's temporary name after it, the path must
+// stay under Windows' 260 characters (TESTSTD's .debug and .map didn't, so
+// they were never kept, and the other StandardLib groups couldn't fetch
+// them).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalCachePath(CChars* pszPath, const char* szKey, const char* szExtension)
 {
 	size		i;
+	size		uiLength;
 	char		c;
+	uint64		uiHash;
 
 	pszPath->Init();
 	TestKernalCacheFolder(pszPath);
 	pszPath->Append(_FS_);
-	for (i = 0; szKey[i] != '\0'; i++)
+	uiLength = strlen(szKey);
+	for (i = 0; (i < uiLength) && (i < TEST_KERNAL_CACHE_NAME); i++)
 	{
 		c = szKey[i];
 		pszPath->Append((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) ? c : '_');
+	}
+	if (uiLength > TEST_KERNAL_CACHE_NAME)
+	{
+		//FNV-1a.
+		uiHash = 0xCBF29CE484222325ULL;
+		for (i = 0; i < uiLength; i++)
+		{
+			uiHash = (uiHash ^ (uint8)szKey[i]) * 0x100000001B3ULL;
+		}
+		pszPath->Append('_')->AppendHex(uiHash, 16);
 	}
 	pszPath->Append(szExtension);
 }
@@ -233,7 +252,7 @@ static void TestKernalStartCache(void)
 // szFile kept in the cache for szKey, as szExtension.  Written under a
 // name of its own first, then renamed: another process sharing the cache
 // never reads half a file, and if it kept the same build first, its copy
-// stays.
+// stays.  A copy that can't be made fails the check.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szExtension)
@@ -241,13 +260,16 @@ void TestKernalCacheStore(const char* szFile, const char* szKey, const char* szE
 	CFileUtil	cFileUtil;
 	CChars		szPath;
 	CChars		szTemporary;
+	bool		bCopied;
 
 	TestKernalCachePath(&szPath, szKey, szExtension);
 	szTemporary.Init(szPath);
 	szTemporary.Append(".");
 	szTemporary.Append(TestPartLabel());
 	szTemporary.Append((int64)GetDebugMicroseconds());
-	if (cFileUtil.Copy(szFile, szTemporary.Text()))
+	bCopied = cFileUtil.Copy(szFile, szTemporary.Text());
+	AssertTrue(bCopied);
+	if (bCopied)
 	{
 		if (rename(szTemporary.Text(), szPath.Text()) != 0)
 		{
@@ -4047,7 +4069,43 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 // TEST_UART_RUN_CYCLES.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL, int iMaxRuns = TEST_HCP65_MAX_RUNS)
+//The threads of a process that stopped at a break (TestKernalBootPrint's psThreads), as the debug target read them from
+//the kernal's slot table then (Kernal/ThreadsPlan.txt F1).
+#define TEST_KERNAL_BREAK_THREADS	16
+
+struct STestKernalBreakThreads
+{
+	uint32			uiRunning;
+	size			uiCount;
+	SDebugThread	asThreads[TEST_KERNAL_BREAK_THREADS];
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The break's process's threads, as the debug target reads them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalTakeBreakThreads(CHCP65* pcHCP65, uint32 uiProcess, STestKernalBreakThreads* psDest)
+{
+	CHCP65DebugTarget	cTarget;
+	size				i;
+
+	cTarget.Init(pcHCP65);
+	psDest->uiRunning = cTarget.GetCurrentThread();
+	psDest->uiCount = 0;
+	for (i = 0; (i < cTarget.NumThreads(uiProcess)) && (i < TEST_KERNAL_BREAK_THREADS); i++)
+	{
+		if (cTarget.GetThread(uiProcess, i, &psDest->asThreads[psDest->uiCount]))
+		{
+			psDest->uiCount++;
+		}
+	}
+	cTarget.Kill();
+}
+
+
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL, int iMaxRuns = TEST_HCP65_MAX_RUNS, STestKernalBreakThreads* psThreads = NULL)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -4082,6 +4140,10 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 		{
 			//Stopped where the kernal told of it, before the process ended: the machine goes on.
 			AssertFalse(cHCP65.IsStopped());
+			if (psThreads)
+			{
+				TestKernalTakeBreakThreads(&cHCP65, psBreak->uiProcess, psThreads);
+			}
 		}
 		if (szTypeAfter)
 		{
@@ -4293,6 +4355,10 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	uint32				uiBreakAddress;
 	uint8*				puiBank0;
 	SHCP65StackOverflow	sOverflow;
+	STestKernalBreakThreads	sThreads;
+	SDebugThread*		psThread;
+	size				uiRunning;
+	size				i;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_THREADS_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_PATH, TEST_HCP65_THREADS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false, true) ||
@@ -4312,7 +4378,8 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	}
 	puiBank0 = (uint8*)malloc(TEST_HCP65_BANK0_SIZE);
 	memset(puiBank0, 0, TEST_HCP65_BANK0_SIZE);
-	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE, puiBank0, NULL, NULL, &sOverflow);
+	memset(&sThreads, 0, sizeof(sThreads));
+	TestKernalBootPrint(psKernal, TEST_HCP65_THREADS_PATH " 0\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_THREADS_CARD_IMAGE, TEST_HCP65_THREADS_MACHINE, puiBank0, NULL, NULL, &sOverflow, TEST_HCP65_MAX_RUNS, &sThreads);
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
@@ -4327,6 +4394,38 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 	AssertTrue(sOverflow.uiS < sOverflow.uiCanary + HCP65_STACK_CANARY_SIZE);
 	AssertInt(sOverflow.uiProcess, sBreak.uiProcess);
 	AssertIntHex(sOverflow.uiAddress, uiBreakAddress);
+
+	//Its threads at the stop, read from the kernal's slot table (HCP65_DEBUG_SLOTS): main waiting for the deep thread, a
+	//thread sleeping, and the deep one running, the overflowing stack its.  The sleeping one's registers are those it
+	//entered the kernal with: native, its S in its stack room, the process its.
+	AssertSize(3, sThreads.uiCount);
+	uiRunning = 0;
+	for (i = 0; i < sThreads.uiCount; i++)
+	{
+		psThread = &sThreads.asThreads[i];
+		AssertIntHex(sBreak.uiProcess, psThread->uiProcess);
+		if (psThread->uiState == DTS_Running)
+		{
+			uiRunning++;
+			AssertIntHex(psThread->uiThread, sThreads.uiRunning);
+			AssertTrue((sOverflow.uiCanary >= psThread->uiStackLowest) && (sOverflow.uiCanary <= psThread->uiStackHighest));
+		}
+		else if (psThread->uiThread == psThread->uiProcess)
+		{
+			AssertInt(DTS_Waiting, psThread->uiState);
+			AssertIntHex(0, psThread->uiStackHighest);
+		}
+		else
+		{
+			//It sleeps a tick at a time: asleep, or woken and not yet run.
+			AssertTrue((psThread->uiState == DTS_Waiting) || (psThread->uiState == DTS_Ready));
+			AssertTrue(psThread->uiStackHighest > psThread->uiStackLowest);
+			AssertTrue((psThread->auiRegisters[DW65C816R_S] > psThread->uiStackLowest) && (psThread->auiRegisters[DW65C816R_S] <= psThread->uiStackHighest));
+			AssertLongLongIntHex(0, psThread->auiRegisters[DW65C816R_E]);
+			AssertLongLongIntHex(sBreak.uiProcess, psThread->auiRegisters[HCP65_DEBUG_REGISTER_PROCESS]);
+		}
+	}
+	AssertSize(1, uiRunning);
 	free(puiBank0);
 	fclose(pfFile);
 }
@@ -4339,12 +4438,14 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 // built with __HCP65_THREADS__, so StandardLib's object system locks and
 // TestObjectsThreads runs on the kernal's threads.  Its Input folder goes
 // on the card beside it, built without exceptions, as hcp65build builds
-// it.  It exits with the number of checks that
-// failed, whose lines are printed here, and no stack overflowed.  About
-// 30 minutes.
+// it.  It exits with the number of checks that failed, whose lines are
+// printed here, and no stack overflowed.  All of it takes about 30
+// minutes, so it runs in TEST_HCP65_STANDARD_PARTS groups, each a part of
+// its calls (TestStandardLib's -part, ThreadsPlan.txt Q16), which
+// RunParallel.py can run side by side.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestHCP65KernalStandardLib(STestKernal* psKernal)
+static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
 {
 	static const char*	aszLibraries[] = { "StandardLib", "TestLib", NULL };
 	STestKernalStatus	sStatus;
@@ -4355,6 +4456,7 @@ void TestHCP65KernalStandardLib(STestKernal* psKernal)
 	CFatImage			cImage;
 	bool				bInput;
 	char				szLine[1024];
+	char				szStartUp[128];
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_STANDARD_CARD_IMAGE) ||
 		!TestKernalPutExe(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_PATH, TEST_HCP65_STANDARD_PROGRAM, aszLibraries, HCP65_EXE_DEFAULT_HEAP, true, false) ||
@@ -4381,26 +4483,36 @@ void TestHCP65KernalStandardLib(STestKernal* psKernal)
 	{
 		return;
 	}
-	TestKernalBootPrint(psKernal, TEST_HCP65_STANDARD_PATH "\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_MACHINE, NULL, NULL, NULL, &sOverflow, TEST_HCP65_STANDARD_MAX_RUNS);
-	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
-	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
-	AssertInt(0, sStatus.uiExitCode);
-	AssertInt(0, sOverflow.uiProcess);
+	snprintf(szStartUp, sizeof(szStartUp), TEST_HCP65_STANDARD_PATH " -part %d/%d\r\nconsole uart\r\n", iPart, TEST_HCP65_STANDARD_PARTS);
+	TestKernalBootPrint(psKernal, szStartUp, pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_MACHINE, NULL, NULL, NULL, &sOverflow, TEST_HCP65_STANDARD_MAX_RUNS);
 	if ((sStatus.uiExitCode != 0) || (sStatus.uiState != TEST_KERNAL_STATE_BOOT_EXITED))
 	{
-		//TESTSTD's own failures, as it printed them.
+		//Where it broke, if the debug port was told (a break or a fault ends it before it prints), and TESTSTD's own
+		//failures, as it printed them (all it printed with TEST_HCP65_STANDARD_ALL), before the asserts: the first that
+		//fails ends the test.
+		printf("TESTSTD %d: exit %d, state %d, broke at $%06X in process $%02X\n", iPart, (int)sStatus.uiExitCode, (int)sStatus.uiState, (unsigned)uiBreakAddress, (unsigned)sBreak.uiProcess);
 		rewind(pfFile);
 		while (fgets(szLine, sizeof(szLine), pfFile))
 		{
-			if ((strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0))
+			if (getenv("TEST_HCP65_STANDARD_ALL") || (strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0))
 			{
-				printf("TESTSTD: %s", szLine);
+				printf("TESTSTD %d: %s", iPart, szLine);
 			}
 		}
 		fflush(stdout);
 	}
 	fclose(pfFile);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(0, sOverflow.uiProcess);
 }
+
+
+static void TestHCP65KernalStandardLib0(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 0); }
+static void TestHCP65KernalStandardLib1(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 1); }
+static void TestHCP65KernalStandardLib2(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 2); }
+static void TestHCP65KernalStandardLib3(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 3); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -5596,7 +5708,10 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Program", TestHCP65KernalProgramTemplate },
 	{ "Multitask", TestHCP65KernalMultitask },
 	{ "Threads", TestHCP65KernalThreads },
-	{ "StandardLib", TestHCP65KernalStandardLib },
+	{ "StandardLib0", TestHCP65KernalStandardLib0 },
+	{ "StandardLib1", TestHCP65KernalStandardLib1 },
+	{ "StandardLib2", TestHCP65KernalStandardLib2 },
+	{ "StandardLib3", TestHCP65KernalStandardLib3 },
 	{ "Full", TestHCP65KernalFull },
 	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },

@@ -24,6 +24,8 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	mbSeldom = false;
 	memset(&msSeldom, 0, sizeof(msSeldom));
 	mbSeldomEvent = false;
+	mbSlots = false;
+	memset(&msSlots, 0, sizeof(msSlots));
 	masDriverEvents.Init();
 	masCoprocessors.Init();
 	masCoprocessorEvents.Init();
@@ -70,6 +72,7 @@ void CHCP65DebugPort::Reset(void)
 	}
 	mbSeldom = false;
 	mbSeldomEvent = false;
+	mbSlots = false;
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
 	ClearCoprocessors();
@@ -134,6 +137,14 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		break;
 	case HCP65_DEBUG_STACK:
 		mauiStackCanary[psMessage->uiValue] = (uint16)psMessage->uiAddress;
+		break;
+	case HCP65_DEBUG_SLOTS:
+		mbSlots = true;
+		msSlots.uiTable = psMessage->uiAddress;
+		msSlots.uiRunning = psMessage->uiSize;
+		msSlots.uiEntrySize = psMessage->uiExitCode;
+		msSlots.uiEntries = psMessage->uiValue;
+		memcpy(&msSlots.sLayout, psMessage->szName, sizeof(SHCP65DebugSlots));
 		break;
 	case HCP65_DEBUG_BREAK:
 		if (mbWatching)
@@ -336,6 +347,29 @@ bool CHCP65DebugPort::TakeDriverEvent(SHCP65DebugDriver* psDest)
 	}
 	masDriverEvents.Pop(psDest);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the kernal said uiProcess started and hasn't said it ended.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::IsProcessRunning(uint8 uiProcess) const
+{
+	return mabRunning[uiProcess];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the kernal's slot table is since the last reset, NULL if it hasn't
+// said.
+//
+//////////////////////////////////////////////////////////////////////////
+const SHCP65DebugSlotTable* CHCP65DebugPort::GetSlots(void) const
+{
+	return mbSlots ? &msSlots : NULL;
 }
 
 

@@ -1,3 +1,4 @@
+#include <string.h>
 #include "DebugLib/HCP65DebugMessage.h"
 #include "KernalDebug.h"
 
@@ -170,4 +171,23 @@ void KernalDebugStack(uint8 uiProcess, uint16 uiCanary)
 	gsKernalDebugStackMessage.uiValue = uiProcess;
 	gsKernalDebugStackMessage.uiAddress = uiCanary;
 	KernalDebugTell(&gsKernalDebugStackMessage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The slot table is at pvTable, uiEntries of uiEntrySize bytes laid out as
+// psLayout says, and the running slot's ID at puiRunning: the emulator reads
+// the programs' threads from it for a debugger (ThreadsPlan.txt F1).
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugSlots(const void* pvTable, uint8 uiEntries, uint16 uiEntrySize, const uint8* puiRunning, const SHCP65DebugSlots* psLayout)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_SLOTS;
+	gsKernalDebugMessage.uiValue = uiEntries;
+	gsKernalDebugMessage.uiExitCode = uiEntrySize;
+	gsKernalDebugMessage.uiAddress = (uint32)pvTable;
+	gsKernalDebugMessage.uiSize = (uint32)puiRunning;
+	memcpy(gsKernalDebugMessage.szName, psLayout, sizeof(SHCP65DebugSlots));
+	KernalDebugTell(&gsKernalDebugMessage);
 }

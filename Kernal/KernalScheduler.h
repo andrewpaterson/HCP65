@@ -78,6 +78,7 @@
 
 
 void	KernalInitScheduler(void);
+extern "C" KERNAL_NO_INLINE void	KernalDebugSlotTable(void);	//A seldom entry (HCP65Kernal.vcxproj).
 extern "C" KERNAL_NO_INLINE uint16	KernalCallThread(uint32 uiAddress);	//COP KERNAL_CALL_THREAD (a seldom entry, Kernal.h): a thread
 																		//call's block (HCP65User.h's SKernalThreadCall).
 void	KernalYield(void) noexcept;				//COP KERNAL_CALL_YIELD (noexcept, as HCP65User.h declares it).

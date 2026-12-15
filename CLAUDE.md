@@ -25,7 +25,8 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   TestEmulatorDebugLib,
   TestBaseLibHCP65 (CommonLibraries' TestBaseLib as one HCP65 program, TESTBASE.EXE, from TestBaseLib's files where
   they are: a test file added to TestBaseLib is added to its project too), TestStandardLibHCP65 (TestStandardLib's
-  likewise, TESTSTD.EXE, with `__HCP65_THREADS__`: its thread tests run on the kernal's threads).
+  likewise, TESTSTD.EXE, with `__HCP65_THREADS__`: its thread tests run on the kernal's threads; TestHCP65Lib runs it
+  in four groups, StandardLib0 to 3, each `-part p/4` of its calls).
   `Sweep.py` is the whole Windows test sweep, as one: CommonLibraries' suites and HCP65's, HCP65-IDE's, LogiCim's and
   HCP65-Sculpt's solutions (CommonLibraries' `Tests/Sweep.py`, whose code it runs, sweeps only CommonLibraries', for a
   CommonLibraries checked out alone; never both at once); `CompilerProof.py` and
@@ -107,7 +108,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   can't find CommonLibraries' libraries and test projects.  TestHCP65Lib reads
   `Kicad/Computer`, the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy
   needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|CoprocDebug|PS2|Mouse|Window|DRGView|Shell|Clock|Cards|Console|Blitter|LCD|Video|NoMainMemory|
-  Exceptions|Large|Print|Program|Multitask|Threads|StandardLib|Full|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
+  Exceptions|Large|Print|Program|Multitask|Threads|StandardLib0-3|Full|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
   `TEST_HCP65_TIMES` prints each one's time and how much of it was building, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).
   The whole of it runs side by side with `python3 ../CommonLibraries/Tests/RunParallel.py HCP65-Emulator/TestHCP65Lib

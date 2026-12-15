@@ -113,6 +113,10 @@ public:
 	uint32			GetCurrentSpace(void) const override;
 	uint32			GetCurrentProcess(void) const override;
 	uint32			GetUserProcess(void) const override;
+	bool			HasThreads(void) const override;
+	uint32			GetCurrentThread(void) const override;
+	size			NumThreads(uint32 uiProcess) override;
+	bool			GetThread(uint32 uiProcess, size uiIndex, SDebugThread* psDest) override;
 	bool			CanProfile(void) const override;
 	void			SetProfilers(CDebugProfilers* pcProfilers) override;
 	bool			IsAtBreakpoint(void) const override;
@@ -147,6 +151,10 @@ protected:
 	bool			IsMPUSpace(size uiSpace, size* puiMPU, bool* pbKernel) const;
 	bool			SplitProcess(uint32 uiProcess, size* puiMPU, uint8* puiID) const;
 	uint32			JoinProcess(size uiMPU, uint32 uiID) const;
+	bool			FindThread(uint32 uiProcess, size uiIndex, size* puiMPU, uint8* puiEntry) const;
+	uint8			PeekKernalByte(CHCP65* pcHCP65, uint32 uiAddress) const;
+	uint16			PeekKernalWord(CHCP65* pcHCP65, uint32 uiAddress) const;
+	void			GetSavedThreadRegisters(CHCP65* pcHCP65, const SHCP65DebugSlotTable* psSlots, uint32 uiEntry, uint8 uiProgram, uint64* puiDest) const;
 	bool			StepMPU(size uiMPU);
 	bool			IsAnyMPUAtBreakpoint(size* puiMPU) const;
 	void			ClearHits(void);

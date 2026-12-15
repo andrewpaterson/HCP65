@@ -355,6 +355,9 @@ _UserThreadStart:
 		dec A
 		pha
 		rtl
+		.dend
+		; The entry returns here, past the records: a debugger's walk of the thread's stack ends with the entry, as
+		; main's does with UserStart's code ("[External Code]"), not in the entry and argument below it.
 UserThreadReturn:
 		.width (A, X), 16
 		ply

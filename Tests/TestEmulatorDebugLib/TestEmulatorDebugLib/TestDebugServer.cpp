@@ -1317,10 +1317,12 @@ public:
 		{
 			psDest->auiRegisters[i] = (psDest->uiState == DTS_Running) ? GetRegisterValue(i) : 0;
 		}
+		psDest->uiAddress = GetProgramAddress();
 		if (psDest->uiState != DTS_Running)
 		{
 			psDest->auiRegisters[DW65C816R_PC] = 0x3005;
 			psDest->auiRegisters[DW65C816R_S] = 0x01E0;
+			psDest->uiAddress = 0x3005;
 		}
 		return true;
 	}
@@ -1382,6 +1384,7 @@ static void TestDebugServerThreads(void)
 	AssertInt(1, psThread->uiThread);
 	AssertInt(DTS_Running, psThread->uiState);
 	AssertLongLongIntHex(0x3000, psThread->auiRegisters[DW65C816R_PC]);
+	AssertIntHex(0x3000, psThread->uiAddress);
 	AssertLongLongIntHex(uiS, psThread->auiRegisters[DW65C816R_S]);
 	psThread = pcClient->FindThread(2);
 	AssertTrue(psThread != NULL);
@@ -1389,6 +1392,7 @@ static void TestDebugServerThreads(void)
 	{
 		AssertInt(DTS_Waiting, psThread->uiState);
 		AssertLongLongIntHex(0x3005, psThread->auiRegisters[DW65C816R_PC]);
+		AssertIntHex(0x3005, psThread->uiAddress);
 		AssertLongLongIntHex(0x01E0, psThread->auiRegisters[DW65C816R_S]);
 		AssertIntHex(0x0200, psThread->uiStackLowest);
 		AssertIntHex(0x02FF, psThread->uiStackHighest);

@@ -3,6 +3,9 @@
 #include "BaseLib/PrimitiveTypes.h"
 
 
+struct SHCP65DebugSlots;
+
+
 //What the kernal tells the emulator for a debugger (DebugLib/HCP65DebugMessage.h): each process started and ended, each
 //main memory bank given to a process, each driver loaded from the SD card (where it is, before it runs), each
 //process's failed check (its break call, which asks whether a debugger watches) and each program a coprocessor is given
@@ -17,6 +20,7 @@ void	KernalDebugCopier(uint8 uiProcess);
 void	KernalDebugCoprocessor(uint16 uiSlot, uint16 uiUnit, const char* szPath);
 bool	KernalDebugBreak(uint8 uiProcess, uint32 uiAddress);
 void	KernalDebugStack(uint8 uiProcess, uint16 uiCanary);
+void	KernalDebugSlots(const void* pvTable, uint8 uiEntries, uint16 uiEntrySize, const uint8* puiRunning, const SHCP65DebugSlots* psLayout);
 
 
 #endif // __KERNAL_DEBUG_H__

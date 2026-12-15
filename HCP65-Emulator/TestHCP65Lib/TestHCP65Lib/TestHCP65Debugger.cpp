@@ -600,6 +600,151 @@ static void TestHCP65DebugMessages(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The threads, from a slot table the kernal tells of (HCP65_DEBUG_SLOTS):
+// four slots of 32 bytes at $2000 in kernal RAM, the running slot's ID at
+// $2100.  Slot $F1 is a thread of process $F2, waiting, its stack room
+// $8000 to $8FFF; $F2 is the process's main slot, running; $F0 is
+// runnable but its program isn't a process; entry 3 is the kernal's.  The
+// waiting thread's registers are its saved call's and the frame above its
+// S in its program's bank 0 (bank 1 by the remap table).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65DebugThreads(void)
+{
+	CHCP65				cHCP65;
+	CHCP65MemoryBoard	cMemory;
+	CHCP65DebugTarget	cTarget;
+	CHCP65DebugPort*	pcPort;
+	SHCP65DebugMessage	sMessage;
+	SHCP65DebugSlots	sLayout;
+	SDebugThread		sThread;
+	uint8*				puiTable;
+	uint8*				puiFrame;
+	static const uint8	auiNative[] = { 0x18, 0xFB, 0xDB };		//clc  xce  stp
+	static const uint8	auiCall[] = { 0x11, 0x11, 0x22, 0x22, 0x33, 0x33, 0x00, 0x8F, 0x00, 0x01, 0x05, 0x00 };	//A, X, Y, S $8F00, D $0100, DBR 5
+
+	cHCP65.Init(TEST_HCP65_DEBUG_CLOCK_RATE);
+	cMemory.Init();
+	AssertTrue(cHCP65.SetDevice(TEST_HCP65_DEBUG_MEMORY_SOCKET, &cMemory));
+	memcpy(&cHCP65.GetMPUROM()[0x8000], auiNative, sizeof(auiNative));
+	cHCP65.GetMPUROM()[0xFFFC] = 0x00;
+	cHCP65.GetMPUROM()[0xFFFD] = 0x80;
+	cHCP65.Reset();
+	cHCP65.Run(1000);
+	AssertTrue(cHCP65.IsNativeLatched());
+	cTarget.Init(&cHCP65);
+	pcPort = cHCP65.GetDebugPort();
+
+	//Before the kernal tells of its table there are none, and no thread runs.
+	AssertTrue(cTarget.HasThreads());
+	AssertIntHex(DEBUG_THREAD_ANY, cTarget.GetCurrentThread());
+	AssertSize(0, cTarget.NumThreads(DEBUG_PROCESS_ANY));
+
+	puiTable = &cHCP65.GetMPURAM()[0x2000];
+	memset(puiTable, 0, 4 * 32);
+	puiTable[0 * 32 + 16] = 1;			//$F0: runnable, its own program.
+	puiTable[0 * 32 + 17] = 0xF0;
+	memcpy(&puiTable[1 * 32], auiCall, sizeof(auiCall));
+	puiTable[1 * 32 + 16] = 2;			//$F1: sleeping, process $F2's, stack room $8000 and $1000 bytes.
+	puiTable[1 * 32 + 17] = 0xF2;
+	puiTable[1 * 32 + 18] = 0x00;
+	puiTable[1 * 32 + 19] = 0x80;
+	puiTable[1 * 32 + 20] = 0x00;
+	puiTable[1 * 32 + 21] = 0x10;
+	puiTable[2 * 32 + 16] = 1;			//$F2: runnable, process $F2's main slot.
+	puiTable[2 * 32 + 17] = 0xF2;
+	puiTable[3 * 32 + 16] = 1;			//The kernal's.
+	cHCP65.GetMPURAM()[0x2100] = 0xF2;
+	cHCP65.GetMPURAM()[HCP65_REMAP_TABLE + (0xF2 << 8)] = 0x01;
+	puiFrame = &cMemory.GetMemoryChip(0)[0x18F01];
+	puiFrame[0] = 0x30;					//P, then PC $1234 and the program bank, 2.
+	puiFrame[1] = 0x34;
+	puiFrame[2] = 0x12;
+	puiFrame[3] = 0x02;
+
+	memset(&sLayout, 0, sizeof(sLayout));
+	sLayout.uiBaseID = 0xF0;
+	sLayout.uiKernalIndex = 3;
+	sLayout.uiCallOffset = 0;
+	sLayout.uiStateOffset = 16;
+	sLayout.uiProgramOffset = 17;
+	sLayout.uiRoomBottomOffset = 18;
+	sLayout.uiRoomSizeOffset = 20;
+	sLayout.uiFree = 0;
+	sLayout.uiRunnable = 1;
+	sLayout.uiSleeping = 2;
+	sLayout.uiEnded = 3;
+	sLayout.uiExiting = 4;
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_SLOTS, 4, 32, 0x2000, 0x2100, "");
+	memcpy(sMessage.szName, &sLayout, sizeof(sLayout));
+	pcPort->Tell(&sMessage);
+	AssertTrue(pcPort->GetSlots() != NULL);
+	AssertIntHex(0xF2, cTarget.GetCurrentThread());
+
+	//Only a running process's slots are threads.
+	AssertSize(0, cTarget.NumThreads(DEBUG_PROCESS_ANY));
+	TestHCP65DebugTell(pcPort, HCP65_DEBUG_STARTED, 0xF2, 0, "\two.exe");
+	AssertSize(2, cTarget.NumThreads(DEBUG_PROCESS_ANY));
+	AssertSize(2, cTarget.NumThreads(0xF2));
+	AssertSize(0, cTarget.NumThreads(0xF3));
+	AssertFalse(cTarget.GetThread(0xF2, 2, &sThread));
+
+	AssertTrue(cTarget.GetThread(0xF2, 0, &sThread));
+	AssertIntHex(0xF1, sThread.uiThread);
+	AssertIntHex(0xF2, sThread.uiProcess);
+	AssertInt(DTS_Waiting, sThread.uiState);
+	AssertIntHex(0x8000, sThread.uiStackLowest);
+	AssertIntHex(0x8FFF, sThread.uiStackHighest);
+	AssertLongLongIntHex(0x1111, sThread.auiRegisters[DW65C816R_C]);
+	AssertLongLongIntHex(0x2222, sThread.auiRegisters[DW65C816R_X]);
+	AssertLongLongIntHex(0x3333, sThread.auiRegisters[DW65C816R_Y]);
+	AssertLongLongIntHex(0x8F04, sThread.auiRegisters[DW65C816R_S]);
+	AssertLongLongIntHex(0x0100, sThread.auiRegisters[DW65C816R_D]);
+	AssertLongLongIntHex(0x05, sThread.auiRegisters[DW65C816R_DBR]);
+	AssertLongLongIntHex(0x30, sThread.auiRegisters[DW65C816R_P]);
+	AssertLongLongIntHex(0x1234, sThread.auiRegisters[DW65C816R_PC]);
+	AssertLongLongIntHex(0x02, sThread.auiRegisters[DW65C816R_PBR]);
+	AssertIntHex(0x021234, sThread.uiAddress);
+	AssertLongLongIntHex(0, sThread.auiRegisters[DW65C816R_E]);
+	AssertLongLongIntHex(0xF2, sThread.auiRegisters[HCP65_DEBUG_REGISTER_PROCESS]);
+
+	//The running one's registers are the processor's; a program's main slot has no stack room of its own.
+	AssertTrue(cTarget.GetThread(0xF2, 1, &sThread));
+	AssertIntHex(0xF2, sThread.uiThread);
+	AssertInt(DTS_Running, sThread.uiState);
+	AssertIntHex(0, sThread.uiStackLowest);
+	AssertIntHex(0, sThread.uiStackHighest);
+	AssertLongLongIntHex(cTarget.GetRegisterValue(DW65C816R_PC), sThread.auiRegisters[DW65C816R_PC]);
+	AssertLongLongIntHex(cTarget.GetRegisterValue(DW65C816R_S), sThread.auiRegisters[DW65C816R_S]);
+
+	//Switched to $F1: it runs and $F2 is ready; ended, $F1 is told so.
+	cHCP65.GetMPURAM()[0x2100] = 0xF1;
+	AssertIntHex(0xF1, cTarget.GetCurrentThread());
+	AssertTrue(cTarget.GetThread(0xF2, 0, &sThread));
+	AssertInt(DTS_Running, sThread.uiState);
+	AssertTrue(cTarget.GetThread(0xF2, 1, &sThread));
+	AssertInt(DTS_Ready, sThread.uiState);
+	cHCP65.GetMPURAM()[0x2100] = 0xF2;
+	puiTable[1 * 32 + 16] = 3;
+	AssertTrue(cTarget.GetThread(0xF2, 0, &sThread));
+	AssertInt(DTS_Ended, sThread.uiState);
+
+	//Freed, it is gone; a reset forgets the table.
+	puiTable[1 * 32 + 16] = 0;
+	AssertSize(1, cTarget.NumThreads(0xF2));
+	cHCP65.Reset();
+	AssertTrue(pcPort->GetSlots() == NULL);
+	AssertIntHex(DEBUG_THREAD_ANY, cTarget.GetCurrentThread());
+
+	cTarget.Kill();
+	cHCP65.SetDevice(TEST_HCP65_DEBUG_MEMORY_SOCKET, NULL);
+	cMemory.Kill();
+	cHCP65.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The HCP65 debugged through CHCP65DebugTarget: it boots from ROM, goes
 // native (RAM at 0) and loops calling a function.
 //
@@ -648,6 +793,7 @@ void TestHCP65Debugger(void)
 	TestHCP65DebugWDMIgnored();
 	TestHCP65DebugWDMUserMode();
 	TestHCP65DebugMessages();
+	TestHCP65DebugThreads();
 
 	cHCP65.Init(TEST_HCP65_DEBUG_CLOCK_RATE);
 	pcPort = cHCP65.GetDebugPort();

@@ -1,4 +1,6 @@
 #include <string.h>
+#include <stddef.h>
+#include "DebugLib/HCP65DebugMessage.h"
 #include "Kernal.h"
 #include "KernalDevices.h"
 #include "KernalInterrupts.h"
@@ -6,6 +8,7 @@
 #include "KernalProcess.h"
 #include "KernalProcessors.h"
 #include "KernalScheduler.h"
+#include "KernalDebug.h"
 
 
 //What sleeps a process (SKernalProcessEntry's uiWake).
@@ -297,6 +300,36 @@ KERNAL_NO_INLINE static uint8* KernalStackBottom(uint8 uiIndex)
 		uiBelow--;
 	}
 	return (uint8*)(KERNAL_PROCESS_STACKS_TOP + 1 - (uint32)(uiBelow + 1) * KERNAL_PROCESS_STACK_SIZE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Tells the debug port where the slot table is and how a slot is laid out,
+// so a debugger can show the programs' threads (ThreadsPlan.txt F1).  Once,
+// as the late code starts (KernalLate).  A seldom entry: OS.SYS and the
+// late code have no room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+extern "C" KERNAL_NO_INLINE void KernalDebugSlotTable(void)
+{
+	static const SHCP65DebugSlots	sLayout =
+	{
+		KERNAL_PROCESS_BASE_ID,
+		KERNAL_KERNAL_INDEX,
+		(uint8)(offsetof(SKernalProcessEntry, sState) + offsetof(SKernalCallState, sCall)),
+		(uint8)offsetof(SKernalProcessEntry, uiState),
+		(uint8)offsetof(SKernalProcessEntry, uiProgram),
+		(uint8)offsetof(SKernalProcessEntry, uiRoomBottom),
+		(uint8)offsetof(SKernalProcessEntry, uiRoomSize),
+		KERNAL_PROCESS_STATE_FREE,
+		KERNAL_PROCESS_STATE_RUNNABLE,
+		KERNAL_PROCESS_STATE_SLEEPING,
+		KERNAL_PROCESS_STATE_ENDED,
+		KERNAL_PROCESS_STATE_EXITING
+	};
+
+	KernalDebugSlots(gasKernalProcesses, KERNAL_NUM_ENTRIES, (uint16)sizeof(SKernalProcessEntry), &guiKernalRunning, &sLayout);
 }
 
 

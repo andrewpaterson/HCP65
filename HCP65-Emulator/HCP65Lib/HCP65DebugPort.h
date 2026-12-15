@@ -55,6 +55,18 @@ struct SHCP65StackOverflow
 };
 
 
+//Where the kernal's slot table is (HCP65_DEBUG_SLOTS): kernel mode addresses of the table and of the running slot's ID,
+//its entries and their size, and how one is laid out.
+struct SHCP65DebugSlotTable
+{
+	uint32				uiTable;
+	uint32				uiRunning;
+	uint16				uiEntrySize;
+	uint8				uiEntries;
+	SHCP65DebugSlots	sLayout;
+};
+
+
 //What the kernal tells the emulator with WDM (DebugLib/HCP65DebugMessage.h): each process it starts and ends (its ID, its
 //program's file and its exit code) for a debugger to follow, and each main memory bank it gives a process (for the
 //emulator's fill mode, CHCP65::SetMemoryFill).  It isn't a board: the CHCP65 has one (GetDebugPort) and gives it the
@@ -77,7 +89,8 @@ struct SHCP65StackOverflow
 //main's), which the HCP65 checks each user mode write against (GetStackCanary): a write with S below the canary, or into
 //it, is an overflow (StackOverflow), kept for TakeStackOverflow (the first since it was last taken), and while watched
 //a stop like a failed check's, at the instruction.  The kernal itself only finds an overflow at the program's next call,
-//by when it may have written over the thread's thread_local data.
+//by when it may have written over the thread's thread_local data.  It keeps where the kernal's slot table is
+//(HCP65_DEBUG_SLOTS, GetSlots) until the next reset, from which the debug target reads the programs' threads.
 class CHCP65DebugPort
 {
 protected:
@@ -101,6 +114,8 @@ protected:
 	int							miFinishedExitCode;
 	uint8						muiCopierProcess;	//The copier's process ID, 0 if the kernal hasn't told of one.
 	uint16						mauiStackCanary[HCP65_NUM_PROCESSES];	//Each process's running stack's canary, 0 if not told.
+	bool						mbSlots;			//The kernal told where its slot table is: msSlots.
+	SHCP65DebugSlotTable		msSlots;
 	bool						mbStackOverflow;	//msStackOverflow hasn't been taken.
 	SHCP65StackOverflow			msStackOverflow;
 
@@ -124,6 +139,8 @@ public:
 	bool				TakeBreak(SDebugProcess* psProcess, uint32* puiAddress);
 	bool				HasFinished(int* piExitCode) const;
 	bool				IsCopier(uint8 uiProcess) const;
+	bool				IsProcessRunning(uint8 uiProcess) const;
+	const SHCP65DebugSlotTable*	GetSlots(void) const;
 	size				NumCoprocessors(void) const;
 	SHCP65DebugCoprocessor*	GetCoprocessor(size uiIndex);
 	bool				TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest);
