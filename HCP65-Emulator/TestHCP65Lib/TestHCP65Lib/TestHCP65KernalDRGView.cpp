@@ -13,6 +13,7 @@
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/StringHelper.h"
+#include "TestHCP65KernalFrames.h"
 #include "TestHCP65KernalProfiler.h"
 #include "Raster65Lib/Raster65Host.h"
 #include "TestLib/Assert.h"
@@ -78,6 +79,14 @@
 #define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
 #define TEST_DRGVIEW_DRAG			50			//TestKernalDRGViewKeys's drag across, in pixels.
 #define TEST_DRGVIEW_KEYS_FRAMES	2			//The frames waited for a change to be painted (a window paints after its tick).
+#define TEST_DRGVIEW_FRAME_FUNCTION	"_CDRGViewTick__Tick"	//TestKernalDRGViewFrames: a frame is from a call of it to the next,
+#define TEST_DRGVIEW_FRAME_FIRST	4			//counted once this one is drawn,
+#define TEST_DRGVIEW_FRAME_COUNT	20			//this many (the status line's rate is drawn again every 5 s),
+#define TEST_DRGVIEW_FRAME_CYCLES	600000000	//in at most these cycles,
+#define TEST_DRGVIEW_FRAME_PART		1000		//and what is this part of a frame or more is written.
+#define TEST_DRGVIEW_KERNAL_MAP		TestKernalOutput("Kernal.map")
+#define TEST_DRGVIEW_DRIVERS		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_
+#define TEST_DRGVIEW_DRIVER_OUTPUT	_FS_ "Output" _FS_ "HCP65C816" _FS_ "Release" _FS_
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -514,6 +523,99 @@ static void TestKernalDRGViewCheckGoober(uint32* puiFrame, const char* szWhich)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a frame goes, the kernal's part too: drgview.exe showing the walk
+// as a person sees it, TEST_DRGVIEW_FRAME_COUNT of its frames counted
+// (CTestKernalFrames) and written to szReport, then Esc.  The drivers'
+// maps are hcp65build's, so they must be built from the same source.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65CoprocessorBoard*	pcCoprocessors;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	CTestKernalFrames		cFrames;
+	STestKernalStatus		sStatus;
+	SDebugProcess			sProcess;
+	char					szStartUp[96];
+	bool					bCounted;
+	bool					bFound;
+	size					ui;
+	int						i;
+
+	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\"\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH);
+	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_DRGVIEW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_SD, HCP65_SD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_PS2, HCP65_PS2_BOARD_NAME);
+	pcCoprocessors = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_COPROCESSORS, HCP65_COPROCESSOR_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	bCounted = false;
+	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+		if (bCounted || ((sStatus.uiUserValue & 0xFF00) != DRG_VIEW_STAGE_FRAME) || ((sStatus.uiUserValue & 0xFF) < TEST_DRGVIEW_FRAME_FIRST))
+		{
+			continue;
+		}
+
+		bCounted = true;
+		bFound = false;
+		for (ui = 0; !bFound && (ui < cHCP65.GetDebugPort()->NumProcesses()); ui++)
+		{
+			bFound = cHCP65.GetDebugPort()->GetProcess(ui, &sProcess) && (StrIStr(sProcess.szName, "drgview") != NULL);
+		}
+		AssertTrue(bFound);
+		cFrames.Init(&cHCP65, pcCoprocessors, TEST_DRGVIEW_MAP, TEST_DRGVIEW_KERNAL_MAP);
+		cFrames.AddDriver("COPROC.DRV", TEST_DRGVIEW_DRIVERS "CoprocessorBoard" TEST_DRGVIEW_DRIVER_OUTPUT "COPROC.DRV.map");
+		cFrames.AddDriver("VIDEO.DRV", NULL);
+		cFrames.AddDriver("GRAPHICS.DRV", NULL);
+		cFrames.AddDriver("PS2.DRV", NULL);
+		AssertTrue(cFrames.Run(TEST_DRGVIEW_FRAME_FUNCTION, (uint8)sProcess.uiProcess, TEST_DRGVIEW_FRAME_COUNT, TEST_DRGVIEW_FRAME_CYCLES));
+		AssertTrue(cFrames.WriteReport(szReport, TEST_DRGVIEW_FRAME_PART));
+		cFrames.Kill();
+		cKeyboard.Key("Escape", true);
+	}
+	if (!bCounted)
+	{
+		printf("DRGView exited with %d, last putting $%04X; state %d, boot result %d\n", sStatus.uiExitCode, sStatus.uiUserValue, sStatus.uiState, sStatus.uiBootResult);
+		fflush(stdout);
+	}
+	AssertTrue(bCounted);
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView on the HCP65 (DRGViewPlan.txt G5): drgview.exe on the DRGView
 // machine makes its window, then reads the small Goober from the card
 // (from \Scenes, as its command line says), makes his tables and bakes
@@ -590,6 +692,12 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		AssertTrue(false);
 		return;
 	}
+	if (getenv("TEST_HCP65_DRGVIEW_FRAMES"))
+	{
+		TestKernalDRGViewFrames(psKernal, getenv("TEST_HCP65_DRGVIEW_FRAMES"));
+		return;
+	}
+
 	//The console is sent to the UART too ("console uart"), for its start-up lines (DRGViewPlan G4).  The scene is
 	//named on the command line, quoted (G2d).
 	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\" %s\r\nconsole uart\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH, DRG_VIEW_TEST);

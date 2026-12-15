@@ -929,6 +929,12 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         The user, 2026-12-12: the kernal passes strings (and the file chooser too).
     (e) A frame is 0.72 s on the 25MHz host, about 1.4 a second, against the coprocessors' 7.3 (D9 says no speed
         work; reported only).  About two thirds of it is the host's; where isn't measured.
+        Measured 2026-12-15 at the user's asking (TEST_HCP65_DRGVIEW_FRAMES, the table in hcp65/design/raster.md): a
+        frame is 12.87M cycles, 0.51 s: waiting for the coprocessors 5.95M, showing the frame 2.69M, copying to and
+        from the coprocessors 2.11M, the view and the bone words 1.36M, the rest 0.76M.  Nothing is changed (D9).
+        What it suggests, estimates until built: the next frame's geometry started before this one is shown (2.69M
+        in the 3.03M wait) and its bone words made while the bands are drawn (1.36M in the 2.92M wait) would leave
+        about 8.8M, 0.35 s, 2.8 a second; the frame out of the low banks would save about 0.95M of showing it.
     (f) The start-up is about 2 minutes 10 seconds, nearly half of it making the tables and baking (G4 will show
         it).  The user, 2026-12-12: profile it first.
         Profiled 2026-12-12 (TEST_HCP65_DRGVIEW_PROFILE, TestHCP65Lib Release x64; the program's own cycles, the

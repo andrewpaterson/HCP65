@@ -161,9 +161,23 @@ test checks every partial paint by drawing all of the window again, and the stat
 which the window's thread doesn't make, are about 250M of what they take more than there (552M, 372M, 384M).
 
 A frame is about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12; 1.4 before the menu bar and the status line, 0.8 with them until the window painted
-only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).  The coprocessors' part
-of it is about 0.26 s (the geometry, then the busiest band); the rest is the host's: the view and the bone words in
-soft floats, the copying, showing the frame and painting the window.  How it divides is not measured.
+only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).
+
+Where a frame goes on the host, the kernal's part too, shown as a person sees it (no partial paints checked): 20
+frames, an instruction at a time (TestHCP65Lib's `TEST_HCP65_DRGVIEW_FRAMES=<report>`, Release x64, 2026-12-15).  A
+frame is 12.87M cycles, 0.51 s, 1.9 a second:
+
+| Part | Cycles | Seconds |
+|---|---|---|
+| Waiting for the coprocessors: the geometry 3.03M, the bands 2.92M | 5.95M | 0.238 |
+| Showing the frame: its image drawn on the Video Board 2.32M, the flip 0.32M | 2.69M | 0.108 |
+| Copying to and from the coprocessors: the bands' pixels 1.18M, the rest 0.82M; their starts | 2.11M | 0.085 |
+| The view and the bone words | 1.36M | 0.054 |
+| The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.76M | 0.030 |
+
+A coprocessor runs for 6.90M of it, and the host has nothing to do for nearly all of that: it shows the frame and
+makes the bone words while none runs.  About 70KB of the frame's 150KB is in the process's low banks, which the kernal
+reaches only through its copier and bounce buffer: about 0.95M of drawing the image.
 
 ## Not done
 
