@@ -71,7 +71,7 @@
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
 #define DRG_VIEW_PATH				256			//The longest scene's path kept, with its 0.
-#define DRG_VIEW_LOADING_MILLISECONDS	500		//How often the window ticks while the loader runs, to show its stage.
+#define DRG_VIEW_LOADING_MILLISECONDS	1000	//How often the window ticks while the loader runs, to show its stage.
 #define DRG_VIEW_LOADER_STACK		KERNAL_THREAD_STACK_SIZE	//The loader's stack (Kernal/ThreadsPlan.txt A4: 16KB, the default).
 
 //The scene loads on the window's thread, in StartLoad, with DRG_VIEW_LOAD_HERE defined (above this, or in the

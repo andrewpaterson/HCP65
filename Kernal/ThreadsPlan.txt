@@ -9,9 +9,11 @@ from the stack, (c1), measured against (c3)) and E2's follow-ups (TESTSTD in Tes
 Level 3 part already in TestObjectsThreads, passing in TESTSTD; Q16 answered 2026-12-15, (a), and built (TESTSTD in
 four parts); F1 built 2026-12-15 (the debugger, the emulator, the IDE's Threads window and debug-threads); G1 and
 G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a) and built
-2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455)
-Next: Q20's answer: the locked path skipped for a worker's own pointer moves, DRGView's loading tick at 1 s, the A/B again
-Waiting on the user: nothing (Q20 answered (a), with the tick at 1 s)
+2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455); Q18 built 2026-12-15 (Libc65's own
+32 bit atomic load and store: the threads build 0 to 9% over none); Q20 built 2026-12-15 (the loading tick at 1 s; its
+(a) there already)
+Next: nothing until Q21 is answered
+Waiting on the user: Q21 (the window's thread's pointer moves while a worker runs)
 
 Threads on the HCP65 - plan
 ===========================
@@ -844,3 +846,27 @@ Q20 The loader's thread's cost (found 2026-12-15, Q18): with Q18 built, DRGView'
     Recommended (a): it is the cost every program with a worker thread making objects pays, not DRGView's alone; but
     it changes when StandardLib locks, so it is yours to say.
     Answered 2026-12-15: (a), and DRGView's tick while loading once a second (DRG_VIEW_LOADING_MILLISECONDS 1000).
+    Built 2026-12-15, and (a) found built already: the question's reading of the profile was wrong.  Profiled with
+    every line counted, PointToLocking's worker's way (IsAllThreadsOwn, then PointToInside) ran 55,558 times and
+    never failed: the loader's pointer moves among its own objects take no lock and read nothing.  All 56,149 of
+    PointToLocking's calls to PointToReading, and AssignObjectLocking's 5,162, were the window's thread's (the home's:
+    ObjectsOwn() is NULL there), moving its own pointers while it lays out and paints the stage in the status line.
+    The reader's way costs about 150M cycles over the two loads more than PointToInside would with the locking off
+    (ObjectsReadBegins and Ends, two more atomic loads, the attachment tests).  The tick at 1 s: 56 and 41 ticks
+    while the scene loaded, not 106 and 77, and 4M to 6M less a stage (reading 714M, tables 458M, baking 524M).
+    Also found: the test's partial paint check (SetVerifyRedraw, from the third frame on) is on while the scene loads
+    the second time, drawing all of the window again after each paint of the status line: about 250M of the second
+    load's stages, which the window's thread's build doesn't pay (it paints nothing while it loads).  So of A's 757M
+    more than B's: the check about 257M, the locked ways' bookkeeping about 290M (the window's reader's way and the
+    loader's own way's tests), the rest the window's real work showing the stages.  Raster.md says so.  Q21.
+Q21 The window's thread's pointer moves while a worker runs (found 2026-12-15, Q20): the home thread moves each of
+    its pointers the reader's way while any thread is registered with the locking on, about 150M cycles over
+    DRGView's two loads (some 4% of the loader's stages), though the loader never touches a main object.
+    (a) The home thread moves a pointer as with the locking off while no other thread holds a main object or can
+    take the lock to change one: a count the workers keep of their stack froms and fields across (the stack froms'
+    giObjectsThreadsKeeping is half of it) and of their time in ObjectsLock, read by the home thread at each move,
+    and a worker that would take the lock or point across waits for the home thread to leave its move.  A change to
+    StandardLib's level 2 rules (ThreadSafetyPlan.txt): TestObjectsThreads, TESTSTD and the A/B as proof.
+    (b) Leave it: about 4% of a worker's time, the price of a window that stays live and safe.
+    Recommended (b): the gain is small and the rules are the ones E1a's fault came from; (a) only if a program shows
+    the home thread's moves costing more.

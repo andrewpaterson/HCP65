@@ -113,23 +113,23 @@ is private memory in a memory socket, so it takes one of the four 4MB windows; w
 the machine has two Memory Boards, 8MB of main memory.
 
 The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1): the window is made first, and while
-the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks every half second and its
+the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks once a second and its
 status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.  The test
 opens the scene a second time from File > Open's chooser and checks the status line while it loads and the frame
 after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and
 opening the scene again about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state);
 freeing the scene shown closes the coprocessor host too (DRGView.cpp's FreeScene), or the second load ran out.
 
-Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q18; the host at 25MHz, to the nearest 2M
+Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q20; the host at 25MHz, to the nearest 2M
 cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
 | From reset to the program's start | 327M | 13.1 |
 | The window (with its menu bar and status line), before the scene | 388M | 15.5 |
-| Reading the scene (the loader's thread) | 720M | 28.8 |
-| The mesh's tables ([`CRaster65Mesh::Make`]) | 462M | 18.5 |
-| Eight poses baked | 528M | 21.1 |
+| Reading the scene (the loader's thread) | 714M | 28.6 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 458M | 18.3 |
+| Eight poses baked | 524M | 21.0 |
 | The two programs loaded and their tables made | 78M | 3.1 |
 | The mesh's tables written to the coprocessors and the first frame | 24M | 1.0 |
 | A frame | 16M | 0.64 |
@@ -150,11 +150,15 @@ where it loads on the window's thread too:
 The threads build's own cost was mostly every pointer to an object read atomically through Libc65's general routine
 (its arguments in a block, copied a byte at a time): about a tenth of the program's cycles.  With a load of its own
 (the interrupts held off between its two words, `__AtomicLoad32Word`) the threads build costs 0 to 9% over one
-without threads.  The loader's thread costs 24 to 37% more again: while it runs the object system locks, so every
-pointer the loader moves takes the locked path (about 210M cycles of it in the profile), and the window ticks (about
-100 times, every half second) to show the stage (ThreadsPlan Q20).  The loader's stages took 534M, 368M and 372M on
-2026-12-12, on the window's thread before the window was made, with no threads.  Opened a second time, the stages take
-858M, 532M and 600M, with the test checking every partial paint by then.
+without threads.  The loader's thread costs 23 to 36% more again (ThreadsPlan Q20).  The loader's own pointer moves
+are no part of it: its objects are in an object system of its own, and every one of its 55,558 locked pointer moves
+took the way for those, as with the locking off.  It is the window: while the loader runs it lays out and paints each
+stage in the status line, and its 61,000 pointer moves meanwhile take the reader's way (the locking on), about 150M
+cycles more than with the locking off.  Its ticks are little of it (56 a second apart, against 106 every half second,
+took 4M to 6M less a stage).  The loader's stages took 534M, 368M and 372M on 2026-12-12, on the window's thread
+before the window was made, with no threads.  Opened a second time, the stages take 856M, 528M and 594M: by then the
+test checks every partial paint by drawing all of the window again, and the status line's paints while it loads,
+which the window's thread doesn't make, are about 250M of what they take more than there (552M, 372M, 384M).
 
 A frame is about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12; 1.4 before the menu bar and the status line, 0.8 with them until the window painted
 only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).  The coprocessors' part
