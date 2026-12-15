@@ -773,9 +773,9 @@
 			(uuid "c9f72374-43c5-46d0-8a32-b762ab103591")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -2303,9 +2303,9 @@
 			(uuid "f5e1da8f-9105-4786-9538-a0d6306c63b3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -2491,9 +2491,9 @@
 			(uuid "4c5f9525-3a72-483c-8452-38ac75d9511e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -2679,9 +2679,9 @@
 			(uuid "4d2a4e32-1a14-46ee-bde1-f69cf0338f61")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -2867,9 +2867,9 @@
 			(uuid "95bcdc36-95e0-484e-8ae9-d4550ef83942")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -3634,9 +3634,9 @@
 			(uuid "9acb0bd0-9fe2-44c3-9040-a78046d25ede")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -4524,9 +4524,9 @@
 			(uuid "cef265c4-b2c3-4592-8d19-82cd4fae79f8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -5078,9 +5078,9 @@
 			(uuid "e824660d-74a3-4d4f-ac21-6ee52e54b907")
 		)
 		(embedded_fonts no)
-		(model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)

@@ -1191,7 +1191,7 @@
 			(uuid "bbd747c6-c4da-43f8-9766-48903d27bd2f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/CP_Radial_D4.0mm_P2.00mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CP_Radial_D4.0mm_P2.00mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1742,9 +1742,9 @@
 			(uuid "4400aff2-f62f-4749-ba52-e05ef97c8e90")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -4962,9 +4962,9 @@
 			(uuid "0e314502-3d6a-4a4a-a77f-19441d61b282")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -7278,9 +7278,9 @@
 			(uuid "af472787-908a-4105-adcd-32789fe4a1b5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CRG0805ZR.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -8919,9 +8919,9 @@
 			(uuid "d7d3ecaa-9469-45ea-9cb1-25de9d9aff44")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -9219,7 +9219,7 @@
 			(uuid "62d9e6c3-ff9d-4183-a5bf-2371830e8327")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9413,9 +9413,9 @@
 			(uuid "bb64b0be-b66d-4132-936f-6613474e2d4c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -9851,9 +9851,9 @@
 			(uuid "9c5a466f-02da-4d8c-8fd9-95e12ba3b6dc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -10199,7 +10199,7 @@
 			(uuid "1d1879d9-4140-49ae-b93d-f88d264bcdf5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11136,9 +11136,9 @@
 			(uuid "765dfb1e-6563-47ac-96e6-29c6ae3e2c29")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -12338,9 +12338,9 @@
 			(uuid "a9b26e74-bba8-4fd6-b45e-326f986f5a7a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -12638,7 +12638,7 @@
 			(uuid "66288cd5-a201-41f1-8481-10910996ff88")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -15917,7 +15917,7 @@
 			(uuid "7849634c-5db8-4dfa-9d88-b61ab2e56ef4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/LED_D5.0mm.step"
 			(offset
 				(xyz 0 0 -2.8)
 			)
@@ -16418,9 +16418,9 @@
 			(uuid "024191b4-0ee8-4922-86f2-a0d6eecdde4f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -16596,7 +16596,7 @@
 			(uuid "b65b47be-1f13-409a-a2a2-f2d268513169")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -16790,9 +16790,9 @@
 			(uuid "6577ed58-4677-4c9d-8ce4-6a612a648fb3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -29188,9 +29188,9 @@
 			(uuid "71aeabc7-2868-4dc1-9aa7-384a050c390f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/RC0805JR-071KL.stp"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.25)
 			)
 			(scale
 				(xyz 1 1 1)

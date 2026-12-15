@@ -168,7 +168,7 @@
 		(remove_unused_layers no)
 		(uuid "1df8a64e-639b-4df4-92ab-ee7c84b48931")
 	)
-	(model "${KICAD6_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm.wrl"
+	(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/LED_D5.0mm.step"
 		(offset
 			(xyz 0 0 -2.8)
 		)

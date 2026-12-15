@@ -243,7 +243,7 @@
 		(remove_unused_layers no)
 		(uuid "aa45fe3a-bc82-49e7-9bfb-50e8ec4fe832")
 	)
-	(model "${KICAD8_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.wrl"
+	(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"
 		(offset
 			(xyz 0 0 0)
 		)

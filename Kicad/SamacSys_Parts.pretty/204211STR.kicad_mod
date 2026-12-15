@@ -59,7 +59,7 @@
   (pad "C2" smd rect (at 1.27 4.3) (size 1.13 2.44) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp e5242a69-23c2-4f6d-bcd3-8942420bfac3))
   (pad "N1" smd rect (at -1.27 -4.3) (size 1.13 2.44) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp fe4a6513-8b70-4096-a7d3-e52a036faee8))
   (pad "N2" smd rect (at 1.27 -4.3) (size 1.13 2.44) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp 46968bd4-e68b-4b0f-8b21-4975cb25e7b8))
-  (model "${KICAD7_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_DIP_SPSTx01_Slide_6.7x4.1mm_W8.61mm_P2.54mm_LowProfile.wrl"
+  (model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/SW_DIP_SPSTx01_Slide_6.7x4.1mm_W8.61mm_P2.54mm_LowProfile.step"
     (offset (xyz 0 0 0))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 0))

@@ -775,7 +775,7 @@
 			(uuid "9493a244-08d4-4816-9bf9-ac3d866308bf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
+		(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/C_Radial_D6.3mm_H7.0mm_P2.50mm.step"
 			(offset
 				(xyz 0 0 0)
 			)

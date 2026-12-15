@@ -1686,7 +1686,7 @@
 		(remove_unused_layers no)
 		(uuid "da4c82a0-c904-488b-be44-b1438f808a14")
 	)
-	(model "${KICAD6_3DMODEL_DIR}/Capacitor_THT.3dshapes/CP_Radial_D8.0mm_P3.80mm.wrl"
+	(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/CP_Radial_D8.0mm_P3.80mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

@@ -289,7 +289,7 @@
 		(layers "F.Cu" "F.Paste" "F.Mask")
 		(uuid "43f4e0e3-fe1e-4626-9f55-ca3a0c4dde96")
 	)
-	(model "${KICAD7_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_DIP_SPSTx06_Slide_KingTek_DSHP06TS_W7.62mm_P1.27mm.wrl"
+	(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/SW_DIP_SPSTx06_Slide_KingTek_DSHP06TS_W7.62mm_P1.27mm.step"
 		(offset
 			(xyz 0 0 0)
 		)
