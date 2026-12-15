@@ -4,7 +4,9 @@
        Board (DRGViewPlan.txt Part G).  It is built by HCP65-IDE's W65C816 configurations (its HCP65 groups), not by
        Visual Studio: a Makefile project with no commands, so its files are only listed here.  The ClCompile items,
        .asm included, are the units in link order: RenderLib's CookedMesh.cpp alone, as the rest of RenderLib isn't
-       built for the HCP65. -->
+       built for the HCP65.  It asks for threads (Kernal/ThreadsPlan.txt G1: the scene loads on a worker thread): its
+       units and its libraries' are compiled with __HCP65_THREADS__, so StandardLib's object system and Libc65 lock.
+       Its Limit is the top of a program's memory, as TESTSTD.EXE's: the image passed 0x200000 before. -->
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -85,13 +87,17 @@
     <HCP65Link>
       <Executable>drgview.exe</Executable>
       <Entry>UserStart</Entry>
-      <Limit>0x200000</Limit>
+      <Limit>0xFB0000</Limit>
       <Symbols>UserHeapSize=0x200000</Symbols>
     </HCP65Link>
+    <ClCompile>
+      <PreprocessorDefinitions>__HCP65_THREADS__</PreprocessorDefinitions>
+    </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\Libraries\UserLib\UserStart.asm" />
     <ClCompile Include="..\Libraries\UserLib\UserCalls.asm" />
+    <ClCompile Include="..\Libraries\UserLib\UserThreads.cpp" />
     <ClCompile Include="..\Libraries\UserLib\UserMathTables.asm" />
     <ClCompile Include="..\Libraries\UserLib\UserPrograms.cpp" />
     <ClCompile Include="..\Libraries\UserLib\UserFiles.cpp" />

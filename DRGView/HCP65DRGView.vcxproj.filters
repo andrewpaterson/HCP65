@@ -12,6 +12,9 @@
     <ClCompile Include="..\Libraries\UserLib\UserCalls.asm">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="..\Libraries\UserLib\UserThreads.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\Libraries\UserLib\UserMathTables.asm">
       <Filter>Source</Filter>
     </ClCompile>

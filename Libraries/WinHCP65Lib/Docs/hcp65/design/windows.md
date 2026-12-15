@@ -202,12 +202,15 @@ show with its repaints is 158M, of which three paints are 140M and the conversio
 gone); one of the theme's images, the eye, is 351M.
 
 A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
-default).  DRGView's window, painted on every pass because it is continuous, took 32M cycles a frame with its menu bar
+default).  DRGView's window, painted on every pass when it was continuous, took 32M cycles a frame with its menu bar
 and status line painted all over again each time; painting partially, nothing of it is drawn when only the view's
 frame changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own sizes and font,
 below).  Its kernal test checks each partial
 paint, once the menu is open, against painting all of the window ([`CWindow::SetVerifyRedraw`]): none differ.  A
-window that changes only on input paints only when something changed, so it gains less.
+window that changes only on input paints only when something changed, so it gains less.  DRGView's window is no longer continuous
+(HCP65's `Kernal/ThreadsPlan.txt` G1): it asks for its next tick with [`CWindow::RequestTick`], at once after a
+frame and every half second while its loader's thread runs, so it waits for input between; continuous, its frames
+took the same and its loader longer.
 
 A second window, a dialog, is shown over the first as a window with an owner: the size it asks for, no bigger than
 the screen, in its middle ([`CWinHCP65Window`]).  DRGView's File > Open shows WindowLib's [`CFileChooser`] so (its

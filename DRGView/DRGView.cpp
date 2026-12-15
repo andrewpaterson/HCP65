@@ -5,9 +5,16 @@
 //
 //Its command line is the scene to show, DRG_VIEW_SCENE if it names none, and DRG_VIEW_TEST anywhere on it
 //(DRGViewPlan G2d: drgview.exe "\My Scenes\WALK.DRG" -test, its quotes Libc65's).  With DRG_VIEW_TEST it draws DRG_VIEW_TEST_FRAMES frames of DRG_VIEW_TEST_POSE at DRG_VIEW_TEST_ANGLE,
-//still, and exits with 0; TestHCP65KernalDRGView checks the last.  Each stage puts its DRG_VIEW_STAGE_* value
-//(KernalPutValue) as it starts, and each frame DRG_VIEW_STAGE_FRAME and its number, for the test to time them.  Another exit code is the
-//DRG_VIEW_* that went wrong.
+//still, opens the scene again from File > Open's chooser, draws DRG_VIEW_TEST_AGAIN_FRAMES of it and exits with 0;
+//TestHCP65KernalDRGView checks the frames.  Each stage puts its DRG_VIEW_STAGE_* value (KernalPutValue) as it starts,
+//and each frame DRG_VIEW_STAGE_FRAME and its number, for the test to time them.  Another exit code is the DRG_VIEW_*
+//that went wrong.
+//
+//A scene loads on a thread of its own (Kernal/ThreadsPlan.txt G1), the first once the window is up and the others
+//as File > Open chooses them: the loader reads it, makes its mesh's tables and bakes its poses, then the window's
+//thread loads the coprocessors and gives them the mesh.  Meanwhile the window draws no frames and ticks only now and
+//then, showing the loader's stage in its status line, so the loader has the processor.  The program is built with
+//the HCP65's threads define (HCP65DRGView.vcxproj), so the object system and Libc65 lock.
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -17,6 +24,8 @@
 #include "BaseLib/GlobalMemoryAllocator.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "BaseLib/Memory32.h"
+#include "BaseLib/Atomic.h"
+#include "BaseLib/ThreadRole.h"
 #include "StandardLib/Objects.h"
 #include "StandardLib/ClassDefines.h"
 #include "SupportLib/AnimationPlayer.h"
@@ -61,14 +70,24 @@
 #define DRG_VIEW_FIELD_OF_VIEW		0.9f		//Across the screen, in radians.
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
+#define DRG_VIEW_PATH				256			//The longest scene's path kept, with its 0.
+#define DRG_VIEW_LOADING_MILLISECONDS	500		//How often the window ticks while the loader runs, to show its stage.
+#define DRG_VIEW_LOADER_STACK		KERNAL_THREAD_STACK_SIZE	//The loader's stack (Kernal/ThreadsPlan.txt A4: 16KB, the default).
 
 #define DRG_VIEW_CHOOSER_SHOWN_TICK	2
 #define DRG_VIEW_CHOOSER_CLOSE_TICK	3
 
 
+THREAD_NAME(DRGViewLoader);
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// The mesh, its poses and the coprocessors drawing it.
+// The mesh, its poses and the coprocessors drawing it.  The mesh, the
+// poses and the walk's length are the loader's while it runs (the window
+// leaves them alone, drawing nothing), and the window's once it has
+// ended; the loader is handed the scene's file, and says its stage and
+// its result.
 //
 //////////////////////////////////////////////////////////////////////////
 struct SDRGView
@@ -80,7 +99,10 @@ struct SDRGView
 	uint16				auiFlags[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
 	uint8*				puiFrame;		//The view's two planes.
 	float32				fDuration;		//The walk's, in seconds.
-	const char*			szScene;		//The scene's file, as the command line named it.
+	char				szScene[DRG_VIEW_PATH];		//The scene's file, as the command line named it or the chooser chose it.
+	uint16				uiStage;		//The loader's DRG_VIEW_STAGE_* (AtomicStoreShort), 0 before its first,
+	uint16				uiStop;			//set by the window to stop it at its next stage,
+	int					iLoaded;		//and what it ended with, 0 or a DRG_VIEW_*: read once it has ended.
 };
 
 
@@ -96,12 +118,21 @@ static SFileChooserType	gasDRGViewTypes[] =
 //
 // The window's tick: a frame each, turned and walked as the keys and the
 // mouse say, and the menus' Open, Pause and Quit.  Open shows the file
-// chooser (DRGViewPlan G2d), posted to the window as a dialog must be; in
-// test mode the tick watches the chooser (the dialog look's watcher) to
-// say when it has painted and to close it.  The keys and a drag turn him
-// only while no menu is open, a drag only from the view between the menu
-// bar and the status line.  The status line's rate is the frames drawn in
-// the last DRG_VIEW_RATE_MILLISECONDS or more.
+// chooser (DRGViewPlan G2d), posted to the window as a dialog must be, and
+// loads the file chosen; in test mode the tick watches the chooser (the
+// dialog look's watcher) to say when it has painted and to choose the
+// scene again.  The keys and a drag turn him only while no menu is open, a
+// drag only from the view between the menu bar and the status line.  The
+// status line's rate is the frames drawn in the last
+// DRG_VIEW_RATE_MILLISECONDS or more.
+//
+// The tick starts the loads (Kernal/ThreadsPlan.txt G1): the first scene's
+// at the first tick, once the window is up.  While the loader runs the
+// tick asks for the next only after DRG_VIEW_LOADING_MILLISECONDS, shows
+// the loader's stage in the status line in place of the file's name, and
+// when it has ended loads the coprocessors.  While a scene is shown it
+// asks for the next tick straight away, drawing as fast as the
+// coprocessors go; with none (a load that failed) it ticks on input only.
 //
 //////////////////////////////////////////////////////////////////////////
 class CDRGViewTick : public CWindowTick, public CDialogWatcher
@@ -140,6 +171,16 @@ protected:
 	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
 	uint16					muiRateFrames;
 	Ptr<CFileChooser>		mpChooser;		//The chooser while it is shown: made held, so it is built attached and freed by letting go once.
+	CLabel*					mpcName;		//The status line's file name field, the loader's stage while it runs.
+	uint16					muiThread;		//The loader's thread while it runs.
+	uint16					muiShownStage;	//The loader's stage the status line shows.
+	uint16					muiLoadTicks;	//The ticks while the loader has run (to 255).
+	uint16					muiSceneFrames;	//The frames drawn of the scene shown.
+	bool					mbStarted;		//The first scene's load has been started.
+	bool					mbLoading;		//The loader is running.
+	bool					mbShowing;		//A scene is on the coprocessors, drawn each tick.
+	bool					mbShown;		//A scene has been shown: a load failing after that doesn't end the program.
+	bool					mbAgain;		//The test's chooser has opened the scene again.
 
 public:
 	void	Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, bool bTest);
@@ -147,7 +188,7 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 
 	void	SetView(CWinHCP65View* pcView, CComponentInput* pcInput);
-	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate);
+	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate);
 	void	SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont);
 	void	MenuItemClicked(CMenuItem* pcItem);
 	void	ShowChooser(void);
@@ -156,24 +197,61 @@ public:
 	void	DialogTick(void);
 
 	uint16	GetError(void);
+	void	StartLoad(const char* szScene);
+	THREAD_WAITS(DRGViewLoader);
+	void	StopLoad(void);
 
 protected:
 	bool	InMiddle(SInt32Vec2* psPointer);
 	void	CountFrame(int64 iTotalTimeInMillieconds);
+	void	TickLoad(Ptr<CWindow> pWindow);
+	int		LoadCoprocessors(void);
+	void	FreeScene(void);
+	void	LoadFailed(int iResult);
+	void	ShowName(void);
+	void	SetStatus(const char* szText);
 };
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A stage of the start-up begun (DRGViewPlan G4): its DRG_VIEW_STAGE_*
-// put (KernalPutValue) for the test to time, and what it is doing written
-// to the console, which shows until the window takes the screen.
+// What a DRG_VIEW_STAGE_* is doing, for the console and the status line.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DRGViewStage(uint16 uiStage, const char* szDoing)
+static const char* DRGViewDoing(uint16 uiStage)
+{
+	switch (uiStage)
+	{
+	case DRG_VIEW_STAGE_READ:
+		return "Reading the scene";
+	case DRG_VIEW_STAGE_MAKE:
+		return "Making the mesh's tables";
+	case DRG_VIEW_STAGE_BAKE:
+		return "Baking the walk's poses";
+	case DRG_VIEW_STAGE_COPROCESSORS:
+		return "Loading the coprocessors";
+	case DRG_VIEW_STAGE_LOAD:
+		return "Giving them the mesh";
+	case DRG_VIEW_STAGE_WINDOW:
+		return "Making the window";
+	default:
+		return "";
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A stage begun (DRGViewPlan G4): its DRG_VIEW_STAGE_* put (KernalPutValue)
+// for the test to time, and what it is doing written to the console, which
+// shows until the window takes the screen (and goes to the UART with
+// "console uart").
+//
+//////////////////////////////////////////////////////////////////////////
+static void DRGViewStage(uint16 uiStage)
 {
 	KernalPutValue(uiStage);
-	printf("%s\n", szDoing);
+	printf("%s\n", DRGViewDoing(uiStage));
 	fflush(stdout);
 }
 
@@ -229,6 +307,16 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	mpcRate = NULL;
 	miRateStart = -1;
 	muiRateFrames = 0;
+	mpcName = NULL;
+	muiThread = 0;
+	muiShownStage = 0;
+	muiLoadTicks = 0;
+	muiSceneFrames = 0;
+	mbStarted = false;
+	mbLoading = false;
+	mbShowing = false;
+	mbShown = false;
+	mbAgain = false;
 	PostInit();
 }
 
@@ -271,6 +359,16 @@ void CDRGViewTick::Class(void)
 	U_Int64(miRateStart);
 	U_UInt16(muiRateFrames);
 	M_Pointer(mpChooser);
+	U_Pointer(mpcName);
+	U_UInt16(muiThread);
+	U_UInt16(muiShownStage);
+	U_UInt16(muiLoadTicks);
+	U_UInt16(muiSceneFrames);
+	U_Bool(mbStarted);
+	U_Bool(mbLoading);
+	U_Bool(mbShowing);
+	U_Bool(mbShown);
+	U_Bool(mbAgain);
 }
 
 
@@ -300,16 +398,17 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 //////////////////////////////////////////////////////////////////////////
 //
 // The menu bar and its items, the view's part between the bars and the
-// status line's rate field; NULLs before they go.
+// status line's name and rate fields; NULLs before they go.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcRate)
+void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate)
 {
 	mpcBar = pcBar;
 	mpcOpen = pcOpen;
 	mpcPause = pcPause;
 	mpcQuit = pcQuit;
 	mpcMiddle = pcMiddle;
+	mpcName = pcName;
 	mpcRate = pcRate;
 }
 
@@ -354,14 +453,17 @@ void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
 //////////////////////////////////////////////////////////////////////////
 //
 // File > Open: WindowLib's file chooser over the window, from the scene's
-// folder, its DRG files listed.  What a file chosen does waits for
-// DRGViewPlan G2's question (iv): for now nothing.  In test mode the
-// tick watches it, and the window stops once it has closed.
+// folder, its DRG files listed; the file chosen loads (DRGViewPlan G2's
+// question (iv), Kernal/ThreadsPlan.txt G1), the loading one stopped
+// first.  In test mode the tick watches it and chooses the scene shown
+// again; were nothing chosen, the window would stop.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::ShowChooser(void)
 {
 	SDialogLook			sLook;
+	CChars				szChosen;
+	bool				bChosen;
 
 	if ((mpcWindow == NULL) || (mpcTheme == NULL))
 	{
@@ -374,14 +476,24 @@ void CDRGViewTick::ShowChooser(void)
 	sLook.Init(mpcTheme, mpcFont);
 	sLook.pcWatcher = mbTest ? this : NULL;
 	OMallocHeld<CFileChooser>(mpChooser, Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
-	mpChooser->Show();
+	bChosen = mpChooser->Show();
+	szChosen.Init(bChosen ? mpChooser->GetChosen() : "");
 	mpChooser = NULL;
 	sLook.Kill();
 	if (mbTest)
 	{
 		KernalPutValue(DRG_VIEW_CHOOSER_CLOSED);
+	}
+	if (bChosen)
+	{
+		mbAgain = mbTest;
+		StartLoad(szChosen.Text());
+	}
+	else if (mbTest)
+	{
 		mpcWindow->Stop();
 	}
+	szChosen.Kill();
 }
 
 
@@ -415,7 +527,8 @@ void CDRGViewTick::StopWatchingDialog(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A tick of the test's chooser: by its second it has painted, and at its
-// third it is closed as Cancel.
+// third Open is clicked, its File Name the scene shown.  Were that refused
+// it would be closed as Cancel at the next.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::DialogTick(void)
@@ -426,6 +539,10 @@ void CDRGViewTick::DialogTick(void)
 		KernalPutValue(DRG_VIEW_CHOOSER_SHOWN);
 	}
 	else if ((muiDialogTicks == DRG_VIEW_CHOOSER_CLOSE_TICK) && mpcWatched)
+	{
+		mpcWatched->OKClicked();
+	}
+	else if ((muiDialogTicks > DRG_VIEW_CHOOSER_CLOSE_TICK) && mpcWatched)
 	{
 		mpcWatched->Close("Cancel");
 	}
@@ -500,8 +617,15 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 	{
 		return;
 	}
+	if (!mbStarted)
+	{
+		//The first scene loads once the window is up: the window's first pass has painted it.
+		mbStarted = true;
+		StartLoad(NULL);
+	}
 	if (mbQuit)
 	{
+		StopLoad();
 		pWindow->Stop();
 		return;
 	}
@@ -515,6 +639,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		{
 			if (mpcInput->IsSourceDown("Escape"))
 			{
+				StopLoad();
 				pWindow->Stop();
 				return;
 			}
@@ -555,6 +680,22 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		miLast = iTotalTimeInMillieconds;
 	}
 
+	//While the loader runs, a tick now and then shows its stage; the loader has the processor between.  With no scene
+	//the window ticks on input only.
+	if (mbLoading)
+	{
+		TickLoad(pWindow);
+	}
+	if (mbLoading)
+	{
+		pWindow->RequestTick(DRG_VIEW_LOADING_MILLISECONDS);
+		return;
+	}
+	if (!mbShowing)
+	{
+		return;
+	}
+
 	//The pose now, seen from the turntable's angle.  The test's third frame is drawn with the View menu open over it.
 	if (mbTest)
 	{
@@ -593,23 +734,58 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 	CountFrame(iTotalTimeInMillieconds);
 	KernalPutValue((uint16)(DRG_VIEW_STAGE_FRAME | (muiFrames & 0xFF)));
 	muiFrames++;
+	muiSceneFrames++;
 	if (mbTest && (muiFrames >= DRG_VIEW_TEST_FRAMES) && !mbChooserPosted)
 	{
-		//Then File > Open's chooser, which stops the window as it closes.
+		//Then File > Open's chooser, which opens the scene again.
 		mbChooserPosted = true;
 		pWindow->Post(this, &CDRGViewTick::ShowChooser);
 	}
+	else if (mbAgain && (muiSceneFrames >= DRG_VIEW_TEST_AGAIN_FRAMES))
+	{
+		pWindow->Stop();
+		return;
+	}
+
+	//The next frame straight away: drawn as fast as the coprocessors go.
+	pWindow->RequestTick(0);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The scene read, its mesh's tables made at the walk's start, and its
-// poses baked: DRG_VIEW_POSES through its first animation, each at the
-// key nearest its time, so nothing is blended (Raster65NearestKeyTime).
+// A stage of the loader's begun: put and written (DRGViewStage), and said
+// to the window, for its status line.
 //
 //////////////////////////////////////////////////////////////////////////
-static int DRGViewMake(SDRGView* psView, const char* szScene)
+static void DRGViewLoaderStage(SDRGView* psView, uint16 uiStage)
+{
+	AtomicStoreShort(&psView->uiStage, uiStage);
+	DRGViewStage(uiStage);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the window has asked the loader to stop.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DRGViewStopAsked(SDRGView* psView)
+{
+	return AtomicLoadShort(&psView->uiStop) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The loader's work: the scene read, its mesh's tables made at the walk's
+// start, and its poses baked: DRG_VIEW_POSES through its first animation,
+// each at the key nearest its time, so nothing is blended
+// (Raster65NearestKeyTime).  DRG_VIEW_STOPPED if the window asked it to
+// stop, between two stages or two poses.
+//
+//////////////////////////////////////////////////////////////////////////
+static int DRGViewMake(SDRGView* psView)
 {
 	Ptr<CScene>				pScene;
 	Ptr<CInstance>			pInstance;
@@ -618,9 +794,9 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	uint16					i;
 	int						iResult;
 
-	DRGViewStage(DRG_VIEW_STAGE_READ, "Reading the scene");
+	DRGViewLoaderStage(psView, DRG_VIEW_STAGE_READ);
 	pScene = OMallocHeldByRoot<CScene>();
-	if (!pScene->ReadFile(szScene))
+	if (!pScene->ReadFile(psView->szScene))
 	{
 		ORoot()->Remove(pScene);
 		return DRG_VIEW_NOT_READ;
@@ -647,14 +823,21 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 	}
 
 	iResult = 0;
-	DRGViewStage(DRG_VIEW_STAGE_MAKE, "Making the mesh's tables");
-	if (!psView->cMesh.Make(pcInstanceMesh, DRG_VIEW_FIELD_OF_VIEW))
+	if (DRGViewStopAsked(psView))
 	{
-		iResult = DRG_VIEW_NOT_MADE;
+		iResult = DRG_VIEW_STOPPED;
 	}
 	else
 	{
-		DRGViewStage(DRG_VIEW_STAGE_BAKE, "Baking the walk's poses");
+		DRGViewLoaderStage(psView, DRG_VIEW_STAGE_MAKE);
+		if (!psView->cMesh.Make(pcInstanceMesh, DRG_VIEW_FIELD_OF_VIEW))
+		{
+			iResult = DRG_VIEW_NOT_MADE;
+		}
+	}
+	if (iResult == 0)
+	{
+		DRGViewLoaderStage(psView, DRG_VIEW_STAGE_BAKE);
 		psView->pasPoses = (SRaster65BakedBone*)malloc(sizeof(SRaster65BakedBone) * DRG_VIEW_POSES * psView->cMesh.NumBones());
 		if (psView->pasPoses == NULL)
 		{
@@ -662,6 +845,11 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 		}
 		for (i = 0; (i < DRG_VIEW_POSES) && (iResult == 0); i++)
 		{
+			if (DRGViewStopAsked(psView))
+			{
+				iResult = DRG_VIEW_STOPPED;
+				break;
+			}
 			if (pPlayer.IsNotNull())
 			{
 				pPlayer->SetTime(Raster65NearestKeyTime(&pScene->mapAnimations.Get(0), psView->fDuration * (float32)i / (float32)DRG_VIEW_POSES));
@@ -685,12 +873,280 @@ static int DRGViewMake(SDRGView* psView, const char* szScene)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The loader's thread (Kernal/ThreadsPlan.txt G1): the scene read, made
+// and baked into the view in an object system of its own
+// (ObjectsWorkerInit), which goes as the thread ends (ObjectsThreadKill).
+// What it leaves, the mesh's tables and the poses, is plain memory, so
+// nothing is adopted.  Its result is the view's iLoaded.
+//
+//////////////////////////////////////////////////////////////////////////
+static void* DRGViewLoader(void* pvView)
+{
+	SDRGView*	psView;
+
+	psView = (SDRGView*)pvView;
+	if (!ObjectsWorkerInit())
+	{
+		psView->iLoaded = DRG_VIEW_NO_THREAD;
+		return NULL;
+	}
+	psView->iLoaded = DRGViewMake(psView);
+	ObjectsThreadKill();
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The loader's thread started, fEntry(psView) on its own stack; its ID in
+// *puiThread.  KernalStartThread's result.
+//
+//////////////////////////////////////////////////////////////////////////
+THREAD_RUNS(DRGViewLoader);
+static uint16 DRGViewStartLoader(KernalThreadEntry fEntry, SDRGView* psView, uint16* puiThread)
+{
+	return KernalStartThread(fEntry, psView, DRG_VIEW_LOADER_STACK, puiThread);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A scene loading (Kernal/ThreadsPlan.txt G1): szScene, or the view's own
+// if NULL.  The scene loading is stopped and the one shown freed first, so
+// only one is ever in memory.  The status line shows the loader's stage
+// until the scene is shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::StartLoad(const char* szScene)
+{
+	uint16	uiResult;
+
+	StopLoad();
+	FreeScene();
+	if (szScene)
+	{
+		strncpy(mpsView->szScene, szScene, DRG_VIEW_PATH - 1);
+		mpsView->szScene[DRG_VIEW_PATH - 1] = '\0';
+	}
+	mpsView->uiStage = 0;
+	mpsView->uiStop = 0;
+	mpsView->iLoaded = 0;
+	muiShownStage = 0;
+	muiLoadTicks = 0;
+	miRateStart = -1;
+	if (mpcRate)
+	{
+		mpcRate->SetText("");
+	}
+	ShowName();
+
+	//The object system locks while the loader runs, as its thread uses objects too, and only then: locked, every
+	//pointer the window's tick and paint move takes the lock.
+	if (!ObjectsLocking(true))
+	{
+		LoadFailed(DRG_VIEW_NO_THREAD);
+		return;
+	}
+	uiResult = DRGViewStartLoader(DRGViewLoader, mpsView, &muiThread);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
+	{
+		ObjectsLocking(false);
+		LoadFailed(DRG_VIEW_NO_THREAD);
+		return;
+	}
+	mbLoading = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The loader asked to stop at its next stage, and waited for: the window
+// paints nothing until it has.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::StopLoad(void)
+{
+	void*	pvResult;
+
+	if (!mbLoading)
+	{
+		return;
+	}
+	AtomicStoreShort(&mpsView->uiStop, 1);
+	KernalWaitForThread(muiThread, KERNAL_WAIT_FOREVER, &pvResult);
+	mbLoading = false;
+	ObjectsLocking(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick while the loader runs: its stage shown, and once it has ended the
+// coprocessors loaded and the scene shown from the next tick.  The ticks
+// the loader ran for are put then (DRG_VIEW_LOAD_TICKS), for the test: the
+// value stays while the first frame is drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::TickLoad(Ptr<CWindow> pWindow)
+{
+	void*	pvResult;
+	uint16	uiStage;
+	uint16	uiResult;
+	int		iResult;
+
+	if (muiLoadTicks < 0xFF)
+	{
+		muiLoadTicks++;
+	}
+	uiStage = AtomicLoadShort(&mpsView->uiStage);
+	if (uiStage != muiShownStage)
+	{
+		muiShownStage = uiStage;
+		SetStatus(DRGViewDoing(uiStage));
+	}
+	uiResult = KernalWaitForThread(muiThread, 0, &pvResult);
+	if (uiResult == KERNAL_RESULT_RUNNING)
+	{
+		return;
+	}
+
+	mbLoading = false;
+	ObjectsLocking(false);
+	iResult = (uiResult == KERNAL_RESULT_SUCCESS) ? mpsView->iLoaded : DRG_VIEW_NO_THREAD;
+	if (iResult == 0)
+	{
+		iResult = LoadCoprocessors();
+	}
+	if (iResult != 0)
+	{
+		LoadFailed(iResult);
+		return;
+	}
+	KernalPutValue((uint16)(DRG_VIEW_LOAD_TICKS | muiLoadTicks));
+	mbShowing = true;
+	mbShown = true;
+	muiSceneFrames = 0;
+	mfWalk = 0.0f;
+	miLast = -1;
+	ShowName();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The loaded scene to the coprocessors, on the window's thread: their
+// programs loaded with the mesh's focal length, then the mesh.  0 or the
+// DRG_VIEW_* that went wrong, Raster65Host's error put.
+//
+//////////////////////////////////////////////////////////////////////////
+int CDRGViewTick::LoadCoprocessors(void)
+{
+	DRGViewStage(DRG_VIEW_STAGE_COPROCESSORS);
+	if (!mpsView->cHost.Open(DRG_VIEW_GEOMETRY, DRG_VIEW_PIXELS, mpsView->cMesh.msTurntable.uiFocal))
+	{
+		DRGViewPutHostError(&mpsView->cHost);
+		return DRG_VIEW_NO_COPROCESSORS;
+	}
+	DRGViewStage(DRG_VIEW_STAGE_LOAD);
+	if (!mpsView->cHost.Load(&mpsView->cMesh))
+	{
+		DRGViewPutHostError(&mpsView->cHost);
+		return DRG_VIEW_NOT_LOADED;
+	}
+	memset32(mpsView->puiFrame, 0, RASTER65_FRAME_BYTES);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The scene shown, its mesh's tables and poses, freed: none is drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::FreeScene(void)
+{
+	mbShowing = false;
+	//The coprocessors' buffers too (LoadCoprocessors opens the host again, as Open would close it first): the next
+	//scene's load has their room.
+	mpsView->cHost.Close();
+	mpsView->cMesh.Kill();
+	mpsView->cMesh.Init();
+	if (mpsView->pasPoses)
+	{
+		free(mpsView->pasPoses);
+		mpsView->pasPoses = NULL;
+	}
+	mpsView->fDuration = 1.0f;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A load that failed: the first scene's ends the program (its exit code
+// iResult), a later one's leaves the window showing none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::LoadFailed(int iResult)
+{
+	FreeScene();
+	if (!mbShown)
+	{
+		muiError = (uint16)iResult;
+		if (mpcWindow)
+		{
+			mpcWindow->Stop();
+		}
+		return;
+	}
+	SetStatus("The scene couldn't be opened");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The status line's name field: the scene's file's name, without its
+// folder.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::ShowName(void)
+{
+	const char*	szName;
+	const char*	szSlash;
+
+	//After the last folder, whichever separator it has: the command line's path has '\\', the chooser's '/'.
+	szName = strrchr(mpsView->szScene, '\\');
+	szSlash = strrchr(mpsView->szScene, '/');
+	if (szSlash && (!szName || (szSlash > szName)))
+	{
+		szName = szSlash;
+	}
+	SetStatus(szName ? &szName[1] : mpsView->szScene);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CDRGViewTick::SetStatus(const char* szText)
+{
+	if (mpcName)
+	{
+		mpcName->SetText(szText);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The window: the view the size of the screen, drawn into each tick, and
-// over its top and bottom the menu bar (File: Quit; View: Pause) and the
-// status line (the file's name, the frames a second), in the font and the
-// Jewel dark theme read from the card.  The view's part between them is
-// left clear, so the frame shows there; a menu opened is drawn over it.
+// over its top and bottom the menu bar (File: Open, Quit; View: Pause) and
+// the status line (the file's name, the frames a second), in the font and
+// the Jewel dark theme read from the card.  The view's part between them
+// is left clear, so the frame shows there; a menu opened is drawn over it.
 // The status line is on a panel of its own, as it draws no background.
+// The scenes load from its tick, the first once it is up.  0, or the
+// DRG_VIEW_* that went wrong.
 //
 //////////////////////////////////////////////////////////////////////////
 static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
@@ -715,14 +1171,13 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CStatusBar>				pStatus;
 	Ptr<CLabel>					pName;
 	Ptr<CLabel>					pRate;
-	const char*					szName;
 	Ptr<CInput>					pInput;
 	Ptr<CWindowInputSource>		pSource;
 	CComponentInput				cComponentInput;
 	int							iResult;
 	size						uiMismatches;
 
-	DRGViewStage(DRG_VIEW_STAGE_WINDOW, "Making the window");
+	DRGViewStage(DRG_VIEW_STAGE_WINDOW);
 	pFont = WinHCP65ReadFont(DRG_VIEW_FONT);
 	if (pFont.IsNull())
 	{
@@ -757,8 +1212,6 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 
 	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);
 	pName = pStatus->AddField(-1);
-	szName = strrchr(psView->szScene, '\\');
-	pName->SetText(szName ? &szName[1] : psView->szScene);
 	pStatus->AddSeparator();
 	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
 	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
@@ -796,11 +1249,13 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		cComponentInput.AddMice();
 		pWindow->SetComponentInput(&cComponentInput);
 		pTick->SetView(&pView, &cComponentInput);
-		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pRate);
+		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pName, &pRate);
 		pTick->SetLook(&pWindow, &pTheme, &pFont);
 		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
-		pWindow->SetContinuous(true);		//Drawn as fast as the coprocessors go, not only on input,
-		pWindow->SetPartialRedraw(true);	//but the bars only when they change: the view is under the window's canvas.
+		//Not continuous: the tick asks for the next, straight away while it draws frames and now and then while a scene
+		//loads (so the loader has the processor).  The bars are painted only when they change: the view is under the
+		//window's canvas.
+		pWindow->SetPartialRedraw(true);
 		if (!pWindow->Show())
 		{
 			iResult = DRG_VIEW_NOT_SHOWN;
@@ -809,7 +1264,8 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		{
 			iResult = pTick->GetError();
 		}
-		if (bTest)
+		pTick->StopLoad();
+		if (bTest && (iResult == 0))
 		{
 			uiMismatches = CWindow::GetTotalRedrawMismatches();
 			KernalPutValue((uint16)(DRG_VIEW_REDRAW_CHECKED | ((uiMismatches > 0xFF) ? 0xFF : uiMismatches)));
@@ -817,7 +1273,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		pBar->GetItemClickEvent()->Remove(&pTick);
 		pWindow->CancelPosted(&pTick);
 		pTick->SetLook(NULL, NULL, NULL);
-		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL);
+		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 		pTick->SetView(NULL, NULL);
 		pWindow->SetComponentInput(NULL);
 		cComponentInput.Kill();
@@ -912,7 +1368,12 @@ int main(int argc, char** argv)
 		psView->cMesh.Init();
 		psView->cHost.Init();
 		psView->pasPoses = NULL;
-		psView->szScene = szScene;
+		psView->fDuration = 1.0f;
+		strncpy(psView->szScene, szScene, DRG_VIEW_PATH - 1);
+		psView->szScene[DRG_VIEW_PATH - 1] = '\0';
+		psView->uiStage = 0;
+		psView->uiStop = 0;
+		psView->iLoaded = 0;
 		psView->puiFrame = (uint8*)malloc32(RASTER65_FRAME_BYTES);
 	}
 
@@ -930,30 +1391,8 @@ int main(int argc, char** argv)
 	}
 	else
 	{
-		iResult = DRGViewMake(psView, psView->szScene);
-		if (iResult == 0)
-		{
-			DRGViewStage(DRG_VIEW_STAGE_COPROCESSORS, "Loading the coprocessors");
-			if (!psView->cHost.Open(DRG_VIEW_GEOMETRY, DRG_VIEW_PIXELS, psView->cMesh.msTurntable.uiFocal))
-			{
-				DRGViewPutHostError(&psView->cHost);
-				iResult = DRG_VIEW_NO_COPROCESSORS;
-			}
-			else
-			{
-				DRGViewStage(DRG_VIEW_STAGE_LOAD, "Giving them the mesh");
-				if (!psView->cHost.Load(&psView->cMesh))
-				{
-					DRGViewPutHostError(&psView->cHost);
-					iResult = DRG_VIEW_NOT_LOADED;
-				}
-				else
-				{
-					memset32(psView->puiFrame, 0, RASTER65_FRAME_BYTES);
-					iResult = DRGViewShow(psView, &cInput, bTest);
-				}
-			}
-		}
+		memset32(psView->puiFrame, 0, RASTER65_FRAME_BYTES);
+		iResult = DRGViewShow(psView, &cInput, bTest);
 	}
 
 	if (psView)

@@ -112,21 +112,35 @@ were before the poses were baked at their keys).  The poses are baked at the key
 is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
-Measured on the emulator (Release x64, 2026-12-12, after DRGViewPlan G6; the window and frame after G2d-1; the host at 25MHz, to the nearest 2M
+The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1): the window is made first, and while
+the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks every half second and its
+status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.  The test
+opens the scene a second time from File > Open's chooser and checks the status line while it loads and the frame
+after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and
+opening the scene again about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state);
+freeing the scene shown closes the coprocessor host too (DRGView.cpp's FreeScene), or the second load ran out.
+
+Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan G2; the host at 25MHz, to the nearest 2M
 cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
-| From reset to reading the scene | 272M | 10.9 |
-| Reading the scene | 534M | 21.4 |
-| The mesh's tables ([`CRaster65Mesh::Make`]) | 368M | 14.7 |
-| Eight poses baked | 372M | 14.9 |
-| The two programs loaded and their tables made | 77M | 3.1 |
-| The mesh's tables written to the coprocessors | 10M | 0.4 |
-| The window (with its menu bar and status line) and the first frame | 346M | 13.8 |
-| A frame | 14M | 0.56 |
+| From reset to the program's start | 329M | 13.2 |
+| The window (with its menu bar and status line), before the scene | 446M | 17.8 |
+| Reading the scene (the loader's thread) | 802M | 32.1 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 486M | 19.4 |
+| Eight poses baked | 604M | 24.2 |
+| The two programs loaded and their tables made | 79M | 3.2 |
+| The mesh's tables written to the coprocessors and the first frame | 24M | 1.0 |
+| A frame | 16M | 0.64 |
 
-A frame is about 1.8 a second (1.4 before the menu bar and the status line, 0.8 with them until the window painted
+The loader's three stages took 534M, 368M and 372M on 2026-12-12, on the window's thread before the window was made.
+Some of the difference is the window ticking while it loads (ticking every 100 ms they took 7% longer than every 500
+ms); the threads build's own costs are the rest's likely part (each pointer to an object is read atomically, about a
+tenth of the program's cycles in its profile), not measured against a build without threads.  Opened a second time,
+the stages take 942M, 560M and 674M.
+
+A frame is about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12; 1.4 before the menu bar and the status line, 0.8 with them until the window painted
 only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).  The coprocessors' part
 of it is about 0.26 s (the geometry, then the busiest band); the rest is the host's: the view and the bone words in
 soft floats, the copying, showing the frame and painting the window.  How it divides is not measured.

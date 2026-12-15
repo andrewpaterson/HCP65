@@ -9,7 +9,8 @@
 #define DRG_VIEW_POSES				8			//My choice for now (DRGViewPlan Q10 (b)): the walk's poses, none blended.
 
 #define DRG_VIEW_TEST				"-test"		//The test's argument, anywhere on the command line,
-#define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third),
+#define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third), then File > Open's chooser
+#define DRG_VIEW_TEST_AGAIN_FRAMES	3			//opening the scene again, and these frames of it once it has loaded,
 #define DRG_VIEW_TEST_POSE			3			//its pose (3 of 8: 0.375 of the walk)
 #define DRG_VIEW_TEST_ANGLE			0.35f		//and its angle.
 
@@ -28,18 +29,21 @@
 #define DRG_VIEW_NO_MEMORY			15			//The view or its frame couldn't be allocated.
 #define DRG_VIEW_NO_FONT			16			//DRG_VIEW_FONT couldn't be read,
 #define DRG_VIEW_NO_THEME			17			//nor DRG_VIEW_THEME.
+#define DRG_VIEW_NO_THREAD			18			//The loader's thread couldn't be started, or the object system can't lock.
+#define DRG_VIEW_STOPPED			19			//Not an exit code: a load stopped as it was asked to (Esc, Quit, File > Open).
 
-#define DRG_VIEW_STAGE_READ			0x5101		//KernalPutValue's: reading the scene,
-#define DRG_VIEW_STAGE_MAKE			0x5102		//making the mesh's tables,
-#define DRG_VIEW_STAGE_BAKE			0x5103		//baking the poses,
-#define DRG_VIEW_STAGE_COPROCESSORS	0x5104		//loading the coprocessors,
-#define DRG_VIEW_STAGE_LOAD			0x5105		//giving them the mesh,
-#define DRG_VIEW_STAGE_WINDOW		0x5106		//making the window,
-#define DRG_VIEW_STAGE_FRAME		0x5200		//and each frame drawn, this and its number's low byte;
+#define DRG_VIEW_STAGE_READ			0x5101		//KernalPutValue's, each scene loaded: reading it (the loader's thread),
+#define DRG_VIEW_STAGE_MAKE			0x5102		//making the mesh's tables (the loader's),
+#define DRG_VIEW_STAGE_BAKE			0x5103		//baking the poses (the loader's),
+#define DRG_VIEW_STAGE_COPROCESSORS	0x5104		//loading the coprocessors (the window's thread from here),
+#define DRG_VIEW_STAGE_LOAD			0x5105		//giving them the mesh;
+#define DRG_VIEW_STAGE_WINDOW		0x5106		//making the window, once, before the first scene loads;
+#define DRG_VIEW_STAGE_FRAME		0x5200		//each frame drawn, this and its number's low byte (numbered from the first);
+#define DRG_VIEW_LOAD_TICKS			0x5500		//each scene loaded, once the coprocessors have it: this and the window's ticks while the loader ran (to 255);
 #define DRG_VIEW_REDRAW_CHECKED		0x5300		//the test's partial paints checked, this and how many differed (to 255);
 #define DRG_VIEW_CHOOSER_OPENING	0x5401		//File > Open's chooser being made (the test opens it after its frames),
 #define DRG_VIEW_CHOOSER_SHOWN		0x5402		//painted (its second tick: a window paints after its tick),
-#define DRG_VIEW_CHOOSER_CLOSED		0x5403		//and closed (the test's at its third tick, as Cancel).
+#define DRG_VIEW_CHOOSER_CLOSED		0x5403		//and closed (the test's at its third tick, as Open: the scene loads again).
 
 
 #endif // __DRG_VIEW_H__

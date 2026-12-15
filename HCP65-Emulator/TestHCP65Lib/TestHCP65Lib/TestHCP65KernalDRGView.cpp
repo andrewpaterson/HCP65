@@ -56,6 +56,10 @@
 #define TEST_DRGVIEW_SHOWN_FRAME	1			//the first after the first frame was painted (the window paints after the tick that drew it),
 #define TEST_DRGVIEW_MENU_FRAME		3			//the first drawn after the View menu was opened (before the third frame) and painted.
 #define TEST_DRGVIEW_STAGES			(DRG_VIEW_STAGE_WINDOW - DRG_VIEW_STAGE_READ + 1)
+#define TEST_DRGVIEW_LOAD_STAGES	(DRG_VIEW_STAGE_LOAD - DRG_VIEW_STAGE_READ + 1)		//A scene's load's stages, the window's not among them.
+#define TEST_DRGVIEW_FRAMES			(DRG_VIEW_TEST_FRAMES + DRG_VIEW_TEST_AGAIN_FRAMES)		//The first scene's frames and the second's.
+#define TEST_DRGVIEW_AGAIN_FRAME	(DRG_VIEW_TEST_FRAMES + TEST_DRGVIEW_SHOWN_FRAME)		//The scene opened again, on the screen.
+#define TEST_DRGVIEW_STATUS_WAIT	20000000	//The cycles into the second load's baking its stage is on the screen by (a tick each 100ms).
 #define TEST_DRGVIEW_CHOOSER_VALUES	(DRG_VIEW_CHOOSER_CLOSED - DRG_VIEW_CHOOSER_OPENING + 1)		//File > Open's chooser made, painted and closed.
 #define TEST_DRGVIEW_CHOOSER_SHOWN	(DRG_VIEW_CHOOSER_SHOWN - DRG_VIEW_CHOOSER_OPENING)			//The value the chooser is on the screen at.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
@@ -290,13 +294,14 @@ static void TestKernalDRGViewFails(STestKernal* psKernal, const char* szMachine,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// DRGView's error paths.  With no scene on its command line (DRGViewPlan
-// G2d) it reads DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the
-// test's Goober is in \Scenes), and exits with DRG_VIEW_NOT_READ.  On a
-// machine with no Coprocessor Board it reads the scene, makes its tables
-// and bakes the poses, then exits with DRG_VIEW_NO_COPROCESSORS, having
-// put Raster65Host's error: the first unit couldn't be opened, as there is
-// no such board.
+// DRGView's error paths, the first scene's load failing once the window is
+// up.  With no scene on its command line (DRGViewPlan G2d) it reads
+// DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the test's Goober
+// is in \Scenes), and exits with DRG_VIEW_NOT_READ.  On a machine with no
+// Coprocessor Board it reads the scene, makes its tables and bakes the
+// poses, then exits with DRG_VIEW_NO_COPROCESSORS, having put
+// Raster65Host's error last: the first unit couldn't be opened, as there
+// is no such board.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewErrors(STestKernal* psKernal)
@@ -460,15 +465,67 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The screen's frame against the PC's (TestRaster65DrawGoober): the
+// pixels that aren't black are the PC's, but for a few the W65C816's soft
+// floats may move.  The menu bar, the status line and where the pointer
+// is are left out.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewCheckGoober(uint32* puiFrame, const char* szWhich)
+{
+	uint16*	puiExpected;
+	int		iCovered;
+	int		iDiffering;
+	bool	bExpected;
+	bool	bShown;
+	int		x;
+	int		y;
+
+	puiExpected = (uint16*)malloc(RASTER65_WIDTH * RASTER65_HEIGHT * sizeof(uint16));
+	AssertTrue(TestRaster65DrawGoober(0.0f, TEST_DRGVIEW_POSE_WALK, DRG_VIEW_TEST_ANGLE, puiExpected));
+	iCovered = 0;
+	iDiffering = 0;
+	for (y = 0; y < RASTER65_HEIGHT; y++)
+	{
+		for (x = 0; x < RASTER65_WIDTH; x++)
+		{
+			if (((x >= TEST_DRGVIEW_POINTER_X) && (y >= TEST_DRGVIEW_POINTER_Y)) || (y < TEST_DRGVIEW_BAR_BOTTOM) || (y >= TEST_DRGVIEW_STATUS_TOP))
+			{
+				continue;
+			}
+			bExpected = !TestKernalDRGViewBlack(puiExpected[y * RASTER65_WIDTH + x]);
+			bShown = (puiFrame[(2 * y) * 640 + 2 * x] & 0xFFFFFF) != 0;
+			if (bExpected)
+			{
+				iCovered++;
+			}
+			if (bExpected != bShown)
+			{
+				iDiffering++;
+			}
+		}
+	}
+	printf("DRGView: %s, %d pixels shown on the PC, %d different on the machine\n", szWhich, iCovered, iDiffering);
+	AssertTrue(iCovered > 5000);
+	AssertTrue(iDiffering * 50 < iCovered);
+	free(puiExpected);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView on the HCP65 (DRGViewPlan.txt G5): drgview.exe on the DRGView
-// machine reads the small Goober from the card (from \Scenes, as its
-// command line says), makes his tables, bakes
-// his walk and loads the coprocessors, then draws DRG_VIEW_TEST_FRAMES
-// frames of one pose and exits.  The screen shows him where the PC draws
-// him (TestRaster65DrawGoober): the pixels that aren't black are the
-// PC's, but for a few the W65C816's soft floats may move.  Each stage's
-// cycles are printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME
-// names a file for the screen.
+// machine makes its window, then reads the small Goober from the card
+// (from \Scenes, as its command line says), makes his tables and bakes
+// his walk on its loader's thread (Kernal/ThreadsPlan.txt G1), loads the
+// coprocessors, and draws DRG_VIEW_TEST_FRAMES frames of one pose.  Then
+// File > Open's chooser opens him again: while he loads the status line
+// shows the loader's stage (G2), and once he has loaded he is drawn
+// DRG_VIEW_TEST_AGAIN_FRAMES times and it exits.  Both times the screen
+// shows him where the PC draws him (TestKernalDRGViewCheckGoober).  Each
+// stage's cycles, both loads', and the window's ticks while each loaded
+// are printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME names a
+// file for the screen.
 //
 // TEST_HCP65_DRGVIEW_PROFILE names a file: the program is profiled from
 // its start to its end, through the debugger as TestHCP65KernalWindow's
@@ -489,7 +546,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	CHCP65UARTBoard*		pcUART;
 	CHCP65UARTPrinter		cPrinter;
 	FILE*					pfConsole;
-	char					acConsole[512];
+	char					acConsole[2048];
 	size_t					uiConsole;
 	const char*				szAt;
 	char					szStartUp[96];
@@ -507,26 +564,26 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bool					bMenuCaptured;
 	uint32*					puiChooserFrame;
 	bool					bChooserCaptured;
+	uint32*					puiLoadingFrame;
+	bool					bLoadingCaptured;
+	uint32*					puiAgainFrame;
+	bool					bAgainCaptured;
+	uint64					auiAgainCycles[TEST_DRGVIEW_LOAD_STAGES];
+	int						aiLoadTicks[2];
+	int						iLoads;
 	uint64					auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES];
 	int						iBright;
 	int						iChanged;
-	uint16*					puiExpected;
 	uint32					uiStatus;
 	uint32					uiWidth;
 	uint32					uiHeight;
 	uint64					auiStageCycles[TEST_DRGVIEW_STAGES];
-	uint64					auiFrameCycles[DRG_VIEW_TEST_FRAMES];
+	uint64					auiFrameCycles[TEST_DRGVIEW_FRAMES];
 	uint16					uiValue;
 	bool					bMoved;
 	int						iMismatches;
 	bool					bCaptured;
-	bool					bShown;
-	bool					bExpected;
-	int						iCovered;
-	int						iDiffering;
 	int						i;
-	int						x;
-	int						y;
 
 	if (!TestKernalPutDRGViewFiles())
 	{
@@ -578,6 +635,14 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bMenuCaptured = false;
 	puiChooserFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	bChooserCaptured = false;
+	puiLoadingFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	bLoadingCaptured = false;
+	puiAgainFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	bAgainCaptured = false;
+	memset(auiAgainCycles, 0, sizeof(auiAgainCycles));
+	aiLoadTicks[0] = -1;
+	aiLoadTicks[1] = -1;
+	iLoads = 0;
 	memset(auiChooserCycles, 0, sizeof(auiChooserCycles));
 	memset(auiStageCycles, 0, sizeof(auiStageCycles));
 	memset(auiFrameCycles, 0, sizeof(auiFrameCycles));
@@ -608,17 +673,29 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			auiStageCycles[uiValue - DRG_VIEW_STAGE_READ] = cHCP65.NumCycles();
 		}
-		if ((uiValue >= DRG_VIEW_STAGE_FRAME) && (uiValue < DRG_VIEW_STAGE_FRAME + DRG_VIEW_TEST_FRAMES) && (auiFrameCycles[uiValue - DRG_VIEW_STAGE_FRAME] == 0))
+		if ((uiValue >= DRG_VIEW_STAGE_FRAME) && (uiValue < DRG_VIEW_STAGE_FRAME + TEST_DRGVIEW_FRAMES) && (auiFrameCycles[uiValue - DRG_VIEW_STAGE_FRAME] == 0))
 		{
 			auiFrameCycles[uiValue - DRG_VIEW_STAGE_FRAME] = cHCP65.NumCycles();
+		}
+
+		//The second load's stages, once the chooser has closed, and the window's ticks while each load ran (each put at
+		//the load's end, and gone by the next run, so maybe not read).
+		if ((auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES - 1] != 0) && (uiValue >= DRG_VIEW_STAGE_READ) && (uiValue < DRG_VIEW_STAGE_READ + TEST_DRGVIEW_LOAD_STAGES) && (auiAgainCycles[uiValue - DRG_VIEW_STAGE_READ] == 0))
+		{
+			auiAgainCycles[uiValue - DRG_VIEW_STAGE_READ] = cHCP65.NumCycles();
+		}
+		if (((uiValue & 0xFF00) == DRG_VIEW_LOAD_TICKS) && (iLoads < 2))
+		{
+			iLoads = (auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES - 1] != 0) ? 1 : 0;
+			aiLoadTicks[iLoads] = uiValue & 0xFF;
 		}
 		if ((uiValue & 0xFF00) == DRG_VIEW_REDRAW_CHECKED)
 		{
 			//Put as the window closes, so the last frame's value may have gone before it was read.
 			iMismatches = uiValue & 0xFF;
-			if (auiFrameCycles[DRG_VIEW_TEST_FRAMES - 1] == 0)
+			if (auiFrameCycles[TEST_DRGVIEW_FRAMES - 1] == 0)
 			{
-				auiFrameCycles[DRG_VIEW_TEST_FRAMES - 1] = cHCP65.NumCycles();
+				auiFrameCycles[TEST_DRGVIEW_FRAMES - 1] = cHCP65.NumCycles();
 			}
 		}
 
@@ -636,6 +713,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			auiChooserCycles[uiValue - DRG_VIEW_CHOOSER_OPENING] = cHCP65.NumCycles();
 		}
+		if ((uiValue == DRG_VIEW_CHOOSER_OPENING) && (auiFrameCycles[DRG_VIEW_TEST_FRAMES - 1] == 0))
+		{
+			//The first scene's last frame's value, put just before the chooser's, may have gone before it was read.
+			auiFrameCycles[DRG_VIEW_TEST_FRAMES - 1] = cHCP65.NumCycles();
+		}
 
 		//File > Open's chooser once it has painted (DRGViewPlan G2d-4), a second window over the first.
 		if (!bChooserCaptured && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN] != 0) && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN + 1] == 0) && pcVideo->GetFrame(puiChooserFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
@@ -648,6 +730,20 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			bMenuCaptured = true;
 			TestKernalDRGViewWriteFrame(puiMenuFrame, "TEST_HCP65_DRGVIEW_MENU_FRAME");
 		}
+
+		//The second load well into its baking: the status line shows the stage (G2).  Then the scene opened again, once
+		//its first frame has been painted.
+		if (!bLoadingCaptured && (auiAgainCycles[DRG_VIEW_STAGE_BAKE - DRG_VIEW_STAGE_READ] != 0) && (auiAgainCycles[DRG_VIEW_STAGE_COPROCESSORS - DRG_VIEW_STAGE_READ] == 0) &&
+			(cHCP65.NumCycles() - auiAgainCycles[DRG_VIEW_STAGE_BAKE - DRG_VIEW_STAGE_READ] >= TEST_DRGVIEW_STATUS_WAIT) && pcVideo->GetFrame(puiLoadingFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			bLoadingCaptured = true;
+			TestKernalDRGViewWriteFrame(puiLoadingFrame, "TEST_HCP65_DRGVIEW_LOADING_FRAME");
+		}
+		if (!bAgainCaptured && (auiFrameCycles[TEST_DRGVIEW_AGAIN_FRAME] != 0) && pcVideo->GetFrame(puiAgainFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			bAgainCaptured = true;
+			TestKernalDRGViewWriteFrame(puiAgainFrame, "TEST_HCP65_DRGVIEW_AGAIN_FRAME");
+		}
 		if (getenv("TEST_HCP65_VERBOSE"))
 		{
 			printf("drgview run %d: state %d, exit %d, value $%04X\n", i, sStatus.uiState, sStatus.uiExitCode, uiValue);
@@ -659,10 +755,12 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		}
 	}
 
-	if (sStatus.uiExitCode != 0)
+	if ((sStatus.uiExitCode != 0) || (sStatus.uiState != TEST_KERNAL_STATE_BOOT_EXITED))
 	{
-		//DRGView.cpp's DRG_VIEW_*, and what it put last: the stage it was in, or Raster65Host's error and result.
-		printf("DRGView exited with %d, last putting $%04X\n", sStatus.uiExitCode, sStatus.uiUserValue);
+		//DRGView.cpp's DRG_VIEW_*, and what it put last: the stage it was in, or Raster65Host's error and result; or
+		//the kernal's state and its boot result (a KERNAL_LOAD_* if drgview.exe couldn't be loaded).
+		printf("DRGView exited with %d, last putting $%04X; state %d, boot result %d\n", sStatus.uiExitCode, sStatus.uiUserValue, sStatus.uiState, sStatus.uiBootResult);
+		fflush(stdout);
 	}
 	AssertFalse(cHCP65.IsStopped());
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
@@ -671,9 +769,23 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertTrue(bCaptured);
 	AssertTrue(bMenuCaptured);
 	AssertTrue(bChooserCaptured);
+	AssertTrue(bLoadingCaptured);
+	AssertTrue(bAgainCaptured);
 	for (i = 0; i < TEST_DRGVIEW_CHOOSER_VALUES; i++)
 	{
 		AssertTrue(auiChooserCycles[i] != 0);
+	}
+
+	//Each stage of both loads was seen, in order: the window first, then the loader's, then the coprocessors'.
+	for (i = 0; i < TEST_DRGVIEW_LOAD_STAGES; i++)
+	{
+		AssertTrue(auiStageCycles[DRG_VIEW_STAGE_WINDOW - DRG_VIEW_STAGE_READ] < auiStageCycles[i]);
+		AssertTrue(auiAgainCycles[i] != 0);
+		if (i > 0)
+		{
+			AssertTrue(auiStageCycles[i - 1] < auiStageCycles[i]);
+			AssertTrue(auiAgainCycles[i - 1] < auiAgainCycles[i]);
+		}
 	}
 
 	//The window paints partially (DRGViewPlan D-5); from the menu opening on, the program checked each partial paint
@@ -681,13 +793,16 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertInt(0, iMismatches);
 	if (getenv("TEST_HCP65_TIMES"))
 	{
-		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.
-		printf("DRGView, cycles: the start-up (booting, loading it, and its start before main) %llu, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them %llu, the window and the first frame %llu, the second frame %llu\n",
-			(unsigned long long)auiStageCycles[0], (unsigned long long)(auiStageCycles[1] - auiStageCycles[0]), (unsigned long long)(auiStageCycles[2] - auiStageCycles[1]),
-			(unsigned long long)(auiStageCycles[3] - auiStageCycles[2]), (unsigned long long)(auiStageCycles[4] - auiStageCycles[3]),
-			(unsigned long long)(auiStageCycles[5] - auiStageCycles[4]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[5]),
+		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.  The window comes first (DRG_VIEW_STAGE_WINDOW, the stages' last).
+		printf("DRGView, cycles: the start-up (booting, loading it, and its start before main) %llu, the window %llu, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu, the second frame %llu\n",
+			(unsigned long long)auiStageCycles[5], (unsigned long long)(auiStageCycles[0] - auiStageCycles[5]), (unsigned long long)(auiStageCycles[1] - auiStageCycles[0]),
+			(unsigned long long)(auiStageCycles[2] - auiStageCycles[1]), (unsigned long long)(auiStageCycles[3] - auiStageCycles[2]),
+			(unsigned long long)(auiStageCycles[4] - auiStageCycles[3]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[4]),
 			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
 		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu (with the partial paints checked)\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
+		printf("DRGView, cycles: opened again, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu; the window's ticks while each loaded %d and %d\n",
+			(unsigned long long)(auiAgainCycles[1] - auiAgainCycles[0]), (unsigned long long)(auiAgainCycles[2] - auiAgainCycles[1]), (unsigned long long)(auiAgainCycles[3] - auiAgainCycles[2]),
+			(unsigned long long)(auiAgainCycles[4] - auiAgainCycles[3]), (unsigned long long)(auiFrameCycles[DRG_VIEW_TEST_FRAMES] - auiAgainCycles[4]), aiLoadTicks[0], aiLoadTicks[1]);
 	}
 
 	if (szProfile)
@@ -713,37 +828,15 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		cProfiler.Kill();
 	}
 
-	//The PC's frame, and which of its pixels show: the screen's are the same but for a few.
+	//The PC's frame, and which of its pixels show: the screen's are the same but for a few.  The scene opened again is
+	//drawn the same, its status line the file's name again.
+	if (bAgainCaptured)
+	{
+		TestKernalDRGViewCheckGoober(puiAgainFrame, "opened again");
+	}
 	if (bCaptured)
 	{
-		puiExpected = (uint16*)malloc(RASTER65_WIDTH * RASTER65_HEIGHT * sizeof(uint16));
-		AssertTrue(TestRaster65DrawGoober(0.0f, TEST_DRGVIEW_POSE_WALK, DRG_VIEW_TEST_ANGLE, puiExpected));
-		iCovered = 0;
-		iDiffering = 0;
-		for (y = 0; y < RASTER65_HEIGHT; y++)
-		{
-			for (x = 0; x < RASTER65_WIDTH; x++)
-			{
-				if (((x >= TEST_DRGVIEW_POINTER_X) && (y >= TEST_DRGVIEW_POINTER_Y)) || (y < TEST_DRGVIEW_BAR_BOTTOM) || (y >= TEST_DRGVIEW_STATUS_TOP))
-				{
-					continue;
-				}
-				bExpected = !TestKernalDRGViewBlack(puiExpected[y * RASTER65_WIDTH + x]);
-				bShown = (puiFrame[(2 * y) * 640 + 2 * x] & 0xFFFFFF) != 0;
-				if (bExpected)
-				{
-					iCovered++;
-				}
-				if (bExpected != bShown)
-				{
-					iDiffering++;
-				}
-			}
-		}
-		printf("DRGView: %d pixels shown on the PC, %d different on the machine\n", iCovered, iDiffering);
-		AssertTrue(iCovered > 5000);
-		AssertTrue(iDiffering * 50 < iCovered);
-		free(puiExpected);
+		TestKernalDRGViewCheckGoober(puiFrame, "first");
 
 		//The menu bar's File and View, and the status line's file name, drawn over the frame.
 		iBright = TestKernalDRGViewCount(puiFrame, NULL, 0, 0, RASTER65_WIDTH, TEST_DRGVIEW_BAR_BOTTOM, &iChanged);
@@ -764,6 +857,20 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		printf("\n");
 	}
 
+	//While the second load bakes, the status line shows the loader's stage in place of the file's name (G2).
+	if (bCaptured && bLoadingCaptured)
+	{
+		iBright = TestKernalDRGViewCount(puiLoadingFrame, puiFrame, 0, TEST_DRGVIEW_STATUS_TOP, TEST_DRGVIEW_POINTER_X, RASTER65_HEIGHT, &iChanged);
+		printf("DRGView: loading, the status line %d bright, %d changed\n", iBright, iChanged);
+		AssertTrue(iBright > 20);
+		AssertTrue(iChanged > 20);
+	}
+	if (bCaptured && bAgainCaptured)
+	{
+		TestKernalDRGViewCount(puiAgainFrame, puiFrame, 0, TEST_DRGVIEW_STATUS_TOP, TEST_DRGVIEW_POINTER_X, RASTER65_HEIGHT, &iChanged);
+		AssertInt(0, iChanged);
+	}
+
 	//The chooser, the screen's size in the HCP65's theme (question (v)), over all of the window: most of the screen
 	//changed, its text (the Goober's file, its buttons) bright on the panel.
 	if (bCaptured && bChooserCaptured)
@@ -778,7 +885,8 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		printf("DRGView, cycles: the chooser made and painted %llu, its next tick and closing %llu\n", (unsigned long long)(auiChooserCycles[1] - auiChooserCycles[0]), (unsigned long long)(auiChooserCycles[2] - auiChooserCycles[1]));
 	}
 
-	//The start-up's lines, in order, on the console (DRGViewPlan G4).
+	//The start-up's lines, in order, on the console (DRGViewPlan G4): the window, then the scene's load, then the
+	//second's.
 	cPrinter.Flush();
 	cPrinter.Detach();
 	uiConsole = 0;
@@ -789,24 +897,29 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		uiConsole = fread(acConsole, 1, sizeof(acConsole) - 1, pfConsole);
 	}
 	acConsole[uiConsole] = '\0';
-	szAt = strstr(acConsole, "Reading the scene");
+	szAt = strstr(acConsole, "Making the window");
 	AssertNotNull(szAt);
-	szAt = szAt ? strstr(szAt, "Making the mesh's tables") : NULL;
-	AssertNotNull(szAt);
-	szAt = szAt ? strstr(szAt, "Baking the walk's poses") : NULL;
-	AssertNotNull(szAt);
-	szAt = szAt ? strstr(szAt, "Loading the coprocessors") : NULL;
-	AssertNotNull(szAt);
-	szAt = szAt ? strstr(szAt, "Giving them the mesh") : NULL;
-	AssertNotNull(szAt);
-	szAt = szAt ? strstr(szAt, "Making the window") : NULL;
-	AssertNotNull(szAt);
+	for (i = 0; i < 2; i++)
+	{
+		szAt = szAt ? strstr(szAt, "Reading the scene") : NULL;
+		AssertNotNull(szAt);
+		szAt = szAt ? strstr(szAt, "Making the mesh's tables") : NULL;
+		AssertNotNull(szAt);
+		szAt = szAt ? strstr(szAt, "Baking the walk's poses") : NULL;
+		AssertNotNull(szAt);
+		szAt = szAt ? strstr(szAt, "Loading the coprocessors") : NULL;
+		AssertNotNull(szAt);
+		szAt = szAt ? strstr(szAt, "Giving them the mesh") : NULL;
+		AssertNotNull(szAt);
+	}
 	cPrinter.Kill();
 	if (pfConsole)
 	{
 		fclose(pfConsole);
 	}
 
+	free(puiAgainFrame);
+	free(puiLoadingFrame);
 	free(puiChooserFrame);
 	free(puiMenuFrame);
 	free(puiFrame);

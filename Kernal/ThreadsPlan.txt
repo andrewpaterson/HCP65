@@ -5,9 +5,12 @@ found 2026-12-14 (Q11) and its fix planned (E1a; Q11 to Q13 answered); T5's hold
 E1a built 2026-12-14 at the user's word ("Build E1a, E2, F1, G1 and G2"), steps 1 to 6, and E1's fault gone
 (eight staged runs passed); E2's first part committed 2026-12-14 (TestStandardLibHCP65: TestObjectsThreads passes on
 the kernal's threads, after Q15's fix of Libc65's block moves); Q15's answer built 2026-12-14 (Libc65's moves run
-from the stack, (c1), measured against (c3)) and E2's follow-ups (TESTSTD in TestHCP65Lib, so in the sweep)
-Next: E2's Level 3 part (a worker building and adopting a graph), then F1, G1, G2
-Waiting on the user: Q16 (TESTSTD's 30 minutes in the sweep; built whole, asked with the rest at the end)
+from the stack, (c1), measured against (c3)) and E2's follow-ups (TESTSTD in TestHCP65Lib, so in the sweep); E2's
+Level 3 part already in TestObjectsThreads, passing in TESTSTD; Q16 answered 2026-12-15, (a), and built (TESTSTD in
+four parts); F1 built 2026-12-15 (the debugger, the emulator, the IDE's Threads window and debug-threads); G1 and
+G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a), the go given
+Next: Q17's answer (a), tdata taking no bytes in an image
+Waiting on the user: Q18 (the threads build's speed; asked with the rest at the end)
 
 Threads on the HCP65 - plan
 ===========================
@@ -489,6 +492,35 @@ F1  T9: the debug port's slot, the debug server's threads, the IDE's Threads win
     breakpoint in the user's program times out (about 23, debug-call-stack among them, even run alone); their 65C64
     versions pass, and debug-break connects and breaks in.  Not the emulator (unchanged since 06:27), nor the
     compiler changes it ruled out.
+    By 2026-12-14 only debug-kernal-seldom and profile-driver still failed; the rest had come back with E1a.  The cause
+    of those two wasn't the threads: HCP65 4c855350 (12-13 20:16, saved from Board Configuration) put the LCD and SNES
+    Board in the default machine's socket 17 (Machines/SmallMainboard.xml) in place of the Sound Board, and the IDE
+    starts the emulator on the default.  With no Sound Board the kernal never loads SOUND.DRV (profile-driver), and
+    ModPlay doesn't reach the program call the seldom breakpoint is in.  Fixed: Machines/Sound.xml (the Small Mainboard
+    with its Sound Board), named by ModPlay's run configurations and the checks' DebuggingDriver's (--machine).
+    Design (2026-12-14), from T9 and Q5 (a):
+    (1) The slots: the kernal tells the debug port once, at start-up, where its slot table is and how an entry is laid
+        out (HCP65_DEBUG_SLOTS: the table's and the running slot's addresses, the entries, an entry's size, the base
+        ID and the offsets of an entry's call state, state, program and stack room).  The emulator reads the table
+        when asked, so a thread's start, end or switch costs the kernal nothing more.  Each processor's kernal tells
+        its own port (Mainboard Full).
+    (2) A thread's registers: the running slot's are the processor's (or, in kernel mode, its call's user registers,
+        gsKernalCall); another's are its saved call (sState.sCall: A, X, Y, S, D, DBR) and the interrupt's frame at
+        its S + 1 in its program's bank 0 (P, PC, PBR), as COP, the IRQ and the NMI from user mode leave it.
+    (3) The debugger: CDebugTarget gains HasThreads, GetCurrentThread and the threads of the stopped program
+        (DEBUG_CAN_THREADS, protocol version 17: DM_ReadThreads answered by DM_Threads, each thread's slot, program,
+        state, stack room and registers).  A step, step over or step out keeps to its thread (IsStepProcess compares
+        the thread too), so another thread running the same code doesn't end it.  Every thread of the program stops
+        at a break already: one processor runs them in turns (all-stop, Q5 (a)).
+    (4) The IDE: a Threads window (Debug > Windows), its rows the program's threads (ID, state, where, the stopped one
+        marked); choosing one shows its Call Stack, its Locals and its frame's source, as the Processors window does
+        for a processor; a check (debug-threads) on a program of two threads stopped at a breakpoint in one.
+    Built 2026-12-15: (3) committed first (CommonLibraries 59be06605, its test HCP65 39c45cc6b); (1) and (2) in the
+    kernal, HCP65DebugPort and HCP65DebugTarget, tested by TestHCP65Debugger (a table in RAM, its threads' states and
+    saved registers, forgotten at reset) and by the Threads group (the overflow child's three threads at its stop,
+    read from the real kernal).  The kernal's report (KernalDebugSlotTable, its layout a constant) is a seldom
+    entry: OS.SYS had 73 bytes spare and the late code 23, so it spilled out of OS.SYS's image as ordinary or late
+    code.  A thread asleep a tick at a time may be found ready, not waiting.
 
 Part G: DRGView (answers DRGViewPlan.txt G2 (iv))
 G1  The loader on a worker thread: reading, the mesh's tables and the baking (today's DRGView.cpp from
@@ -500,9 +532,43 @@ G1  The loader on a worker thread: reading, the mesh's tables and the baking (to
     fit in DRGView's heap (3.5MB for the small Goober alone today).  Raster65Lib's and RenderLib's globals the loading
     code touches are listed first (none may be shared with the window's thread unguarded).  The first scene, at
     start-up, loads the same way once the window is up.
+    Built 2026-12-15 (DRGView.cpp, HCP65DRGView.vcxproj).  DRGView asks for threads (__HCP65_THREADS__ in its
+    project; drgview.exe 2,619,695 bytes to 2,775,850, 6%, and its Limit 0xFB0000 as TESTSTD's: the image had passed
+    the old 0x200000 already, which the linker hadn't reported).  The window comes up first; its first tick starts the
+    loader (KernalStartThread, the default 16KB stack), which takes an object system of its own, reads, makes and
+    bakes into the view's mesh and poses, and ends.  Nothing is adopted: the scene's objects go with the worker's
+    object system, and what it leaves, the mesh's tables and the poses, is plain memory (malloc, which locks).  The
+    window's thread then loads the coprocessors (Open, so the new mesh's focal length) and gives them the mesh.
+    The window is no longer continuous: its tick asks for the next straight away while it draws, every 500ms while
+    the loader runs (showing the loader's stage, an atomic, in the status line's name field) and only on input with
+    no scene.  Esc, Quit and File > Open set the loader's stop word and wait for it: it stops between stages or
+    poses.  The scene shown is freed before the next loads (one in memory), the coprocessor host closed with it.  A
+    first scene that fails ends the program with its code, as before; a later one leaves the window showing none.
+    The object system locks (ObjectsLocking) only while a loader runs: on before it starts, off once it has ended
+    (locked all the time, the window's frames and its chooser took a quarter longer).
+    The globals, from drgview's map (its data, bss and tdata): the object system's are the worker's own or under
+    the main one's locks (StandardLib's ThreadSafetyPlan.txt S and 11, Level 3); Libc65's malloc, stdio and host
+    calls lock (D1); errno and LogString's scratch pads are thread_local; the type, converter and image channel
+    tables are written only before the loader starts; Raster65Lib has no globals.  SupportLib's
+    guiImageChangeStamp is written by both threads unguarded, but only Vulkan and WinRef read it (not on the
+    HCP65).
 G2  The kernal test: a scene opened from the chooser, the status line painted while it loads, the frame after it
     checked as now; G4's stages still reach the console in order.  Measured: the load's cycles against today's, and
     the window's tick while loading.
+    Built 2026-12-15 (TestHCP65KernalDRGView.cpp, 266 checks).  The test's chooser now chooses (OK at its third
+    tick) and the Goober loads again: the window's stage comes before every load stage, the console has "Making the
+    window" then the five load lines twice, the status line 20M cycles into the second bake shows the stage (more
+    than 20 bright pixels, more than 20 changed from the scene's name), and the reloaded scene's frame is checked
+    against the PC's C as the first is, its status line the same as the first's.  What it found: a scene opened
+    from the chooser showed its whole path ("/Scenes/GOOBER.DRG": ShowName looked only for '\'); and the second
+    load ran the machine out of memory (malloc NULL in CChannels, the kernal ending the program for writing through
+    it): the first load's heap peaks at 4.07MB with a bank of main memory to spare, and about 190KB more was held at
+    the second (the coprocessor host's 82KB, now closed with the scene; the chooser's and the frames' state).
+    Measured (Release x64, the host's 25MHz): reading the scene 802M cycles, the mesh's tables 486M, baking 604M
+    (534M, 368M and 372M on 2026-12-12, on the window's thread before the window); 7% of that is the window's ticks
+    at 100ms (500ms now), and the threads build's costs are the likely rest (Q18).  The window's ticks while each
+    load ran are put (DRG_VIEW_LOAD_TICKS): about 100.  Raster65Lib's raster.md and WinHCP65Lib's windows.md have
+    the numbers.
 
 
 Review, 2026-12-12
@@ -681,3 +747,34 @@ Q16 TESTSTD in the sweep (E2's follow-up): TestHCP65Lib's StandardLib group runs
     (c) Behind a switch (TEST_HCP65_STANDARDLIB): the sweep leaves it out unless set; run by hand after StandardLib or
     kernal thread changes.
     Recommended (a).  Built as (b).
+    Answered 2026-12-15: (a).  Built 2026-12-15: TestStandardLib's 73 calls (on the host; fewer on the 65s) run
+    through TEST_PART, its main taking TestFiles.h's arguments (-list, -only, -part, -calls); the bare 65s' start
+    calls main with none, so there (TestStandardLib65) a main(void) runs them all as before.  TestHCP65Lib's groups
+    StandardLib0 to 3 each run TESTSTD with -part p/4.  On the host the four parts add up to the whole (83,245
+    checks).
+Q17 OS.SYS's room (found 2026-12-15, building F1): OS.SYS had 69 bytes free and the late code 23, where A2 counted
+    about 19,000 free on 2026-12-12.  About 3KB went to the thread calls; 16KB went to BaseLib's LogString scratch pad
+    (thread_local char[8][2048]).  Since T6 a thread_local's data is tdata, all zeros, its initialisers run as code
+    (CCPPUnitData::BeginData, CCPPTarget::HasThreadBlocks), so those zeros are bytes in the image: OS.SYS's, and every
+    program's file that links LogString.  F1's report went to the seldom code for want of room.
+    (a) tdata takes no bytes in an image: the linker places it after bss, and the start-ups (UserStart.asm, the
+    kernal's Start.asm) clear it as they clear bss; a new thread's block is zeros already.  Every program's file
+    shrinks by its thread_local data, OS.SYS by 16KB.  A linker and start-up change, with TestCppCompiler65Lib's
+    thread_local cases and the kernal tests as its proof.
+    (b) The kernal only: its builds have no thread blocks (it runs one context), so its thread_local data is plain
+    bss.  OS.SYS gets its 16KB back; programs keep the zeros in their files.
+    (c) Leave it: the kernal's next code goes to the seldom or late code where it can.
+    Recommended (a).
+    Answered 2026-12-15: (a); the user's go given ("Build all of the outstanding items"): built after G2.
+Q18 The threads build's speed (found 2026-12-15, G2): DRGView's loader is about 60% slower than the same stages on
+    the window's thread before G1 (reading 534M cycles to 802M, baking 372M to 604M).  The window's ticks while it
+    loads are 7% of it; most of the rest looks like what a program built with __HCP65_THREADS__ pays everywhere:
+    every read of a pointer to an object (CPointer's atomic load) goes through Libc65's general atomic copy (its
+    arguments in a block, a byte at a time with I set), about a tenth of drgview's cycles in its profile, and the
+    locks.  Not measured against a build without threads.
+    (a) An A/B first (DRGView's stages built with and without threads, the loader on the window's thread in both),
+    then a 32 bit atomic load and store of their own in Libc65 (SEI, two 16 bit loads, the old I back: a few cycles
+    against the general copy's hundred or so), and the same for the 16 bit ones, with the A/B again.
+    (b) The fast loads and stores only, without the A/B.
+    (c) Leave it.
+    Recommended (a).
