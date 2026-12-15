@@ -1122,3 +1122,7 @@ The user, 2026-12-15: (c).
 
 J1 built 2026-12-15: a frame 8.34M cycles, 0.33 s, 3.0 a second.  The tests that quit with Esc and that open the
 scene again do it with a geometry running now, as every tick leaves one, and check that no coprocessor runs after.
+
+J2 built 2026-12-15: showing the frame 1.31M, from 2.59M.  A frame 8.13M, 0.33 s, 3.1 a second: only 0.2M less, as J1
+had already put most of the showing in the geometry's wait.  Without the frame's rows being drawn over, the host now
+waits 2.5M of a frame.

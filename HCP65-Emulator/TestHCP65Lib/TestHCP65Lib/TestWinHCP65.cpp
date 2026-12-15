@@ -19,6 +19,7 @@
 #include "WinHCP65Lib/WinHCP65View.h"
 #include "WindowLib/Focus.h"
 #include "WindowLib/ClearCanvasDraw.h"
+#include "WindowLib/DamageArea.h"
 #include "WindowLib/FlowContainer.h"
 #include "WinHCP65Lib/WinHCP65Devices.h"
 #include "WinHCP65Lib/WinHCP65Font.h"
@@ -1599,6 +1600,128 @@ void TestWinHCP65Geometry(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The rows of the window's canvas drawn over a view (DRGViewPlan J2) are
+// iTop to before iBottom from the view's top, and no others (iTop -1:
+// none).
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertWinHCP65DrawnRows(CWinHCP65View* pcView, CWinHCP65Canvas* pcCanvas, int32 iTop, int32 iBottom)
+{
+	CInt32Rect	cArea;
+	int32		iFirst;
+	int32		iLast;
+
+	AssertTrue(pcView->GetWindowArea(&cArea));
+	if (iTop < 0)
+	{
+		AssertFalse(pcView->GetDrawnRows(pcCanvas, cArea.GetTop(), cArea.GetBottom(), &iFirst, &iLast));
+		return;
+	}
+	AssertTrue(pcView->GetDrawnRows(pcCanvas, cArea.GetTop(), cArea.GetBottom(), &iFirst, &iLast));
+	AssertInt(iTop, iFirst - cArea.GetTop());
+	AssertInt(iBottom, iLast - cArea.GetTop());
+	AssertFalse(pcView->GetDrawnRows(pcCanvas, iLast, cArea.GetBottom(), &iFirst, &iLast));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a window draws over a view is found where the window says it has
+// painted, in bands of WIN_HCP65_VIEW_BAND_ROWS rows, and gone again when
+// it is cleared; what is beside the view doesn't count.  A view 24 by 18
+// has a last band of 2 rows.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65DrawnOverView(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CWindow>				pWindow;
+	Ptr<CFlowContainer>			pFlow;
+	Ptr<CWinHCP65View>			pView;
+	CWinHCP65Canvas*			pcCanvas;
+	CWinHCP65Window*			pcWindow;
+	CInt32Rect					cScreen;
+	CInt32Rect					cArea;
+	CInt32Rect					cBox;
+	CDamageArea					cDamage;
+	ARGB32						sText;
+	int32						iFirst;
+	int32						iLast;
+
+	DataIOInit();
+	ObjectsInit();
+
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	WinHCP65JewelDarkColours(pFactory->GetColours());
+	pWindow = OMallocHeldByRoot<CWindow>("Over a view", &pFactory, Ptr<CWindowTick>(), OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	cScreen.Init(40, 30, 140, 110);
+	pWindow->SetScreenRectangle(&cScreen);
+	pcWindow = (CWinHCP65Window*)pWindow->GetNativeWindow();
+	AssertTrue(pFactory->AddWindow(pcWindow));
+	pFlow = OMalloc<CFlowContainer>(pWindow);
+	pWindow->SetContainer(pFlow);
+	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 18);
+	pFlow->AddComponent(pView);
+	pWindow->Layout();
+	pWindow->Paint();
+	pcCanvas = (CWinHCP65Canvas*)pWindow->GetCanvas()->GetNativeCanvas();
+	AssertTrue(pView->GetWindowArea(&cArea));
+	sText = CJewelTheme::GetDarkColour(TC_Text);
+	cDamage.Init();
+
+	//Nothing is over it, though the panel is all around.
+	AssertWinHCP65DrawnRows(&pView, pcCanvas, -1, 0);
+
+	//A pixel in row 6 is the second band's, once the window has said so.
+	pcCanvas->DrawPixel(cArea.GetLeft() + 23, cArea.GetTop() + 6, sText);
+	AssertWinHCP65DrawnRows(&pView, pcCanvas, -1, 0);
+	cBox.Init(cArea.GetLeft() + 23, cArea.GetTop() + 6, cArea.GetLeft() + 24, cArea.GetTop() + 7);
+	cDamage.Add(&cBox);
+	pFactory->Present(pcWindow, &cDamage);
+	AssertWinHCP65DrawnRows(&pView, pcCanvas, 4, 8);
+
+	//Asked from the middle of the band, or to the middle of it, only those rows.
+	AssertTrue(pView->GetDrawnRows(pcCanvas, cArea.GetTop() + 5, cArea.GetTop() + 7, &iFirst, &iLast));
+	AssertInt(5, iFirst - cArea.GetTop());
+	AssertInt(7, iLast - cArea.GetTop());
+
+	//Rows 7 and 8, across a band's edge, make it two bands; row 17 is in the last, short one.
+	cBox.Init(cArea.GetLeft(), cArea.GetTop() + 7, cArea.GetLeft(), cArea.GetTop() + 8);
+	pcCanvas->DrawBox(&cBox, true, sText);
+	cBox.Init(cArea.GetLeft(), cArea.GetTop() + 7, cArea.GetLeft() + 1, cArea.GetTop() + 9);
+	cDamage.Clear();
+	cDamage.Add(&cBox);
+	pFactory->Present(pcWindow, &cDamage);
+	AssertWinHCP65DrawnRows(&pView, pcCanvas, 4, 12);
+	pcCanvas->DrawPixel(cArea.GetLeft() + 5, cArea.GetTop() + 17, sText);
+	cDamage.AddAll();
+	pFactory->Present(pcWindow, &cDamage);
+	AssertTrue(pView->GetDrawnRows(pcCanvas, cArea.GetTop() + 12, cArea.GetBottom(), &iFirst, &iLast));
+	AssertInt(16, iFirst - cArea.GetTop());
+	AssertInt(18, iLast - cArea.GetTop());
+
+	//Cleared, as a menu closing paints the view's hole again.
+	cBox.Init(cArea.GetLeft(), cArea.GetTop(), cArea.GetRight() - 1, cArea.GetBottom() - 1);
+	pcCanvas->DrawHole(&cBox);
+	pFactory->Present(pcWindow, &cDamage);
+	AssertWinHCP65DrawnRows(&pView, pcCanvas, -1, 0);
+
+	cDamage.Kill();
+	pFactory->RemoveWindow(pcWindow);
+	pView = NULL;
+	pFlow = NULL;
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65(void)
@@ -1622,6 +1745,7 @@ void TestWinHCP65(void)
 	TestWinHCP65ReadPixels();
 	TestWinHCP65Drawing();
 	TestWinHCP65Geometry();
+	TestWinHCP65DrawnOverView();
 
 	TestStatistics();
 }

@@ -1,4 +1,6 @@
+#include <string.h>
 #include "StandardLib/ClassDefines.h"
+#include "WindowLib/DamageArea.h"
 #include "WindowLib/Window.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65WindowFactory.h"
@@ -19,6 +21,8 @@ void CWinHCP65View::Init(Ptr<CWindow> pWindow, CWinHCP65WindowFactory* pcFactory
 	muiFrameHeight = 0;
 	muiFrameImage = 0;
 	mbFrameImage = false;
+	mcBandsArea.Init(0, 0, 0, 0);
+	memset(mauiBands, WIN_HCP65_BAND_UNKNOWN, sizeof(mauiBands));
 	CCanvas::Init(pWindow, Ptr<CCanvasDraw>());
 	SetDesiredSize(iWidth, iHeight);
 	mpcFactory->AddView(this);
@@ -39,6 +43,8 @@ void CWinHCP65View::Class(void)
 	U_UInt16(muiFrameHeight);
 	U_UInt16(muiFrameImage);
 	U_Bool(mbFrameImage);
+	U_Data(CInt32Rect, mcBandsArea);
+	U_UInt8Array(mauiBands, WIN_HCP65_VIEW_BANDS);
 }
 
 
@@ -163,4 +169,123 @@ bool CWinHCP65View::GetWindowArea(CInt32Rect* pcDest) const
 {
 	pcDest->Init(mcDrawnArea.GetLeft(), mcDrawnArea.GetTop(), mcDrawnArea.GetRight(), mcDrawnArea.GetBottom());
 	return (pcDest->GetWidth() > 0) && (pcDest->GetHeight() > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The window's canvas has been painted in pcDamage (the factory's
+// Present): what it has over the view there isn't known any more.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65View::CanvasPainted(CDamageArea* pcDamage)
+{
+	size	i;
+
+	if (pcDamage->IsAll())
+	{
+		ForgetBands(&mcBandsArea);
+		return;
+	}
+	for (i = 0; i < pcDamage->NumRectangles(); i++)
+	{
+		ForgetBands(pcDamage->GetRectangle(i));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bands with any of pcArea, of the window, in them are unknown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65View::ForgetBands(CInt32Rect* pcArea)
+{
+	CInt32Rect	cArea;
+	int32		iBand;
+	int32		iLast;
+
+	cArea = *pcArea;
+	cArea.ClipTo(&mcBandsArea);
+	if ((cArea.GetWidth() <= 0) || (cArea.GetHeight() <= 0))
+	{
+		return;
+	}
+	iLast = (cArea.GetBottom() - 1 - mcBandsArea.GetTop()) / WIN_HCP65_VIEW_BAND_ROWS;
+	for (iBand = (cArea.GetTop() - mcBandsArea.GetTop()) / WIN_HCP65_VIEW_BAND_ROWS; (iBand <= iLast) && (iBand < WIN_HCP65_VIEW_BANDS); iBand++)
+	{
+		mauiBands[iBand] = WIN_HCP65_BAND_UNKNOWN;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the window's canvas has anything over the view in the band iRow
+// of the window is in, looked for if it isn't known.  A band below those
+// kept is taken to have.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65View::IsDrawnOver(CWinHCP65Canvas* pcCanvas, int32 iRow)
+{
+	CInt32Rect	cBand;
+	int32		iBand;
+	int32		iTop;
+
+	iBand = (iRow - mcBandsArea.GetTop()) / WIN_HCP65_VIEW_BAND_ROWS;
+	if (iBand >= WIN_HCP65_VIEW_BANDS)
+	{
+		return true;
+	}
+	if (mauiBands[iBand] == WIN_HCP65_BAND_UNKNOWN)
+	{
+		iTop = mcBandsArea.GetTop() + iBand * WIN_HCP65_VIEW_BAND_ROWS;
+		cBand.Init(mcBandsArea.GetLeft(), iTop, mcBandsArea.GetRight(), iTop + WIN_HCP65_VIEW_BAND_ROWS);
+		cBand.ClipTo(&mcBandsArea);
+		mauiBands[iBand] = pcCanvas->IsEmpty(&cBand) ? WIN_HCP65_BAND_EMPTY : WIN_HCP65_BAND_DRAWN;
+	}
+	return mauiBands[iBand] == WIN_HCP65_BAND_DRAWN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first rows from iTop to before iBottom, rows of the window inside
+// the view, where the window's canvas has something over the view, whole
+// bands of them: *piTop to before *piBottom.  False if there are none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65View::GetDrawnRows(CWinHCP65Canvas* pcCanvas, int32 iTop, int32 iBottom, int32* piTop, int32* piBottom)
+{
+	CInt32Rect	cArea;
+	int32		iRow;
+	int32		iInBand;
+
+	//The bands are of where the view was; it has been laid out again somewhere else.
+	GetWindowArea(&cArea);
+	if (!cArea.Equals(&mcBandsArea))
+	{
+		mcBandsArea = cArea;
+		memset(mauiBands, WIN_HCP65_BAND_UNKNOWN, sizeof(mauiBands));
+	}
+
+	iInBand = (iTop - mcBandsArea.GetTop()) % WIN_HCP65_VIEW_BAND_ROWS;
+	iRow = iTop;
+	while ((iRow < iBottom) && !IsDrawnOver(pcCanvas, iRow))
+	{
+		iRow += WIN_HCP65_VIEW_BAND_ROWS - iInBand;
+		iInBand = 0;
+	}
+	if (iRow >= iBottom)
+	{
+		return false;
+	}
+	*piTop = iRow;
+	while ((iRow < iBottom) && IsDrawnOver(pcCanvas, iRow))
+	{
+		iRow += WIN_HCP65_VIEW_BAND_ROWS - iInBand;
+		iInBand = 0;
+	}
+	*piBottom = (iRow < iBottom) ? iRow : iBottom;
+	return true;
 }

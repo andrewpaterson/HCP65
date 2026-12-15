@@ -59,6 +59,7 @@ public:
 	bool			CreateNativeCanvas(void) override;
 	void			CopyCanvas(CNativeCanvas* pcSourceCanvas) override;
 	bool			GetScreenImage(uint16* puiImage, bool bTransparent);
+	bool			IsEmpty(CInt32Rect* pcArea);
 	Ptr<CImage>		ReadPixels(CInt32Rect* pcArea) override;
 
 	void			DrawBox(CInt32Rect* pcRectangle, bool bFilled, ARGB32 sColour) override;

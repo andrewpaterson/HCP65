@@ -107,6 +107,12 @@ with entry 0 not drawn, so the frame shows where the window has drawn nothing; t
 with every entry, as a window with no view is (the user's ruling, DRGViewPlan D-4: a transparent blit only where
 there is a view).  The canvas has a second handle for that, to the same pixels.
 
+Most of a view has nothing over it, and a row of the canvas with nothing in it costs as much to draw as any other, or
+more: a large program's window canvas can be in [low banks](../memory.md#low-banks), each row copied out by the kernal
+first.  So the view keeps, for each [`WIN_HCP65_VIEW_BAND_ROWS`] rows, whether the canvas has anything there
+([`CWinHCP65View::GetDrawnRows`]), and only those rows are drawn over the frame.  A present says where the window was
+painted ([`CWinHCP65View::CanvasPainted`]), and only there is the canvas looked at again, the next time it is drawn.
+
 [`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the
 frame, the window over it and the pointer, and nothing of the window is drawn again.  A frame is shown from the
 view's top left at its own size, over black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.

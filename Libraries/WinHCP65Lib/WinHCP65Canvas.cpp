@@ -204,6 +204,47 @@ bool CWinHCP65Canvas::GetScreenImage(uint16* puiImage, bool bTransparent)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether every pixel of pcArea, inside the canvas, is entry 0, which a
+// transparent screen image doesn't draw.  Only a canvas with no coverage,
+// a window's, is looked at: another is never said to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Canvas::IsEmpty(CInt32Rect* pcArea)
+{
+	uint16*	puiPixels;
+	size	uiWidth;
+	size	uiPairs;
+	int32	y;
+
+	if ((mpcImage == NULL) || (muiStride != 1) || (pcArea->GetLeft() < 0) || (pcArea->GetTop() < 0) ||
+		(pcArea->GetRight() > (int32)mpcImage->GetWidth()) || (pcArea->GetBottom() > (int32)mpcImage->GetHeight()))
+	{
+		return false;
+	}
+	uiWidth = (size)pcArea->GetWidth();
+	for (y = pcArea->GetTop(); y < pcArea->GetBottom(); y++)
+	{
+		//Two pixels at a time, then the odd one.
+		puiPixels = (uint16*)Pixel(pcArea->GetLeft(), y);
+		for (uiPairs = uiWidth / 2; uiPairs > 0; uiPairs--)
+		{
+			if (*puiPixels != 0)
+			{
+				return false;
+			}
+			puiPixels++;
+		}
+		if ((uiWidth & 1) && (*(uint8*)puiPixels != 0))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 uint8* CWinHCP65Canvas::Pixel(int32 x, int32 y)

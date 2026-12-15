@@ -3,7 +3,18 @@
 #include "WindowLib/Canvas.h"
 
 
+#define WIN_HCP65_VIEW_BAND_ROWS	4		//The rows of a view that are looked at, and drawn over it, together,
+#define WIN_HCP65_VIEW_BANDS		60		//and how many of those are kept: the screen's rows.
+
+//A band of the window's canvas over a view (CWinHCP65View's mauiBands).
+#define WIN_HCP65_BAND_UNKNOWN		0		//Painted since it was looked at.
+#define WIN_HCP65_BAND_EMPTY		1		//Entry 0 in every pixel: the frame is all that shows.
+#define WIN_HCP65_BAND_DRAWN		2
+
+
 class CWinHCP65WindowFactory;
+class CWinHCP65Canvas;
+class CDamageArea;
 
 
 //Design page: Docs/hcp65/design/windows.md
@@ -16,7 +27,8 @@ class CWinHCP65WindowFactory;
 //every entry.
 //
 //ShowFrame shows the frame again after the program has changed its pixels; nothing of the window is drawn again for
-//it but what the boards copy.
+//it but what the boards copy: the window's canvas only where it has something over the view (GetDrawnRows), which is
+//looked for again only where the window has been painted since (CanvasPainted).
 class CWinHCP65View : public CCanvas
 {
 CONSTRUCTABLE(CWinHCP65View);
@@ -27,6 +39,8 @@ protected:
 	uint16					muiFrameHeight;
 	uint16					muiFrameImage;	//The kernal's handle to the frame,
 	bool					mbFrameImage;	//if it has one.
+	CInt32Rect				mcBandsArea;	//The view's area in the window that mauiBands is of,
+	uint8					mauiBands[WIN_HCP65_VIEW_BANDS];	//and what the window's canvas has over it, from its top.
 
 public:
 	void	Init(Ptr<CWindow> pWindow, CWinHCP65WindowFactory* pcFactory, int32 iWidth, int32 iHeight);
@@ -41,6 +55,13 @@ public:
 
 	bool	GetFrameImage(uint16* puiImage, uint16* puiWidth, uint16* puiHeight) const;
 	bool	GetWindowArea(CInt32Rect* pcDest) const;
+
+	void	CanvasPainted(CDamageArea* pcDamage);
+	bool	GetDrawnRows(CWinHCP65Canvas* pcCanvas, int32 iTop, int32 iBottom, int32* piTop, int32* piBottom);
+
+protected:
+	void	ForgetBands(CInt32Rect* pcArea);
+	bool	IsDrawnOver(CWinHCP65Canvas* pcCanvas, int32 iRow);
 };
 
 
