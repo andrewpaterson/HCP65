@@ -21,18 +21,17 @@
 #define RASTER65_HOST_GEOMETRY		7
 #define RASTER65_HOST_NOT_READ		8
 #define RASTER65_HOST_BAND			9
-#define RASTER65_HOST_NO_MESH		10		//StartGeometry before a mesh was loaded.
+#define RASTER65_HOST_NO_MESH		10		//NextFrame before a mesh was loaded.
 
 
 //Design page: Docs/hcp65/design/raster.md
 //Raster65Lib on the HCP65: the host's side of the Coprocessor Board (UserLib's CCoprocessor over COPROC.DRV).  Open
 //loads the geometry program onto the first coprocessor and the pixel program onto the others and runs their first
-//jobs, which make their own tables; Load writes a mesh's tables into them.  A frame is three calls, so that the host
-//has something else to do while the coprocessors work: StartGeometry writes a pose's bone words (Raster65BoneWords) and
-//starts the geometry's job; StartBands waits for it, copies its screen and bands to the pixel coprocessors and starts
-//three bands side by side; FinishBands waits for them and the fourth, and reads their planes into the frame, a view's
-//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  The next frame's StartGeometry can follow
-//straight away.  Each coprocessor is stopped between jobs, so the host reads and writes its memory.
+//jobs, which make their own tables; Load writes a mesh's tables into them.  Frames are drawn in step, three under way at
+//a time: each NextFrame starts the geometry of one from its bone words (Raster65BoneWords), starts the bands of the one
+//before from the screen and the bands' lists its geometry made, and reads the one before that into the frame, a view's
+//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  The coprocessors run until the next call,
+//while the host shows the frame.  Each is stopped between jobs, so the host reads and writes its memory.
 class CRaster65Host
 {
 protected:
@@ -43,6 +42,8 @@ protected:
 	uint8*					mpuiScreen;		//The geometry's screen vertices and bands, on their way to the pixel coprocessors.
 	uint8*					mpuiBands;
 	uint16					mauiBandCounts[RASTER65_BANDS];
+	bool					mbGeometry;		//A frame's geometry has been started,
+	bool					mbBands;		//and the bands of the one before it.
 	uint16					muiNumVertices;
 	uint16					muiNumBones;
 	uint16					muiError;
@@ -54,9 +55,7 @@ public:
 
 	bool	Open(const char* szGeometry, const char* szPixels, uint16 uiFocal);
 	bool	Load(CRaster65Mesh* pcMesh);
-	bool	StartGeometry(uint16* puiBones, uint16* puiFlags);
-	bool	StartBands(void);
-	bool	FinishBands(uint8* puiFrame);
+	bool	NextFrame(uint16* puiBones, uint16* puiFlags, uint8* puiFrame, bool* pbDrawn);
 	void	Close(void);
 
 	uint16	GetError(void);
@@ -65,7 +64,11 @@ public:
 protected:
 	bool	Fail(uint16 uiError, uint16 uiResult);
 	bool	Write(CCoprocessor* pcUnit, uint32 uiAddress, const void* pvSource, uint32 uiLength);
-	bool	Band(uint16 uiUnit, uint16 uiBand);
+	bool	StartGeometry(uint16* puiBones, uint16* puiFlags);
+	bool	FinishGeometry(void);
+	bool	TurnBands(uint8* puiFrame);
+	bool	WriteBands(uint16 uiUnit);
+	bool	StartBand(uint16 uiUnit, uint16 uiBand);
 	bool	FinishBand(uint16 uiUnit, uint16 uiBand, uint8* puiFrame);
 };
 

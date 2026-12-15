@@ -159,11 +159,12 @@ static SFileChooserType	gasDRGViewTypes[] =
 // asks for the next tick straight away, drawing as fast as the
 // coprocessors go; with none (a load that failed) it ticks on input only.
 //
-// The host works while the coprocessors do (DRGViewPlan J1): a tick starts
-// the bands of the frame whose geometry the last tick started, makes the
-// next frame's bone words while they are drawn, starts its geometry, and
-// shows the frame while that runs.  So what the keys and the mouse say is
-// seen a tick later, and a scene's first tick shows nothing.
+// The host works while the coprocessors do, and they all run together
+// (DRGViewPlan J1, K1): a tick starts a frame from the keys and the mouse,
+// and shows the one started two ticks before while the coprocessors draw
+// the two after it (CRaster65Host::NextFrame).  So what the keys and the
+// mouse say is seen two ticks later, and a scene's first two ticks show
+// nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 class CDRGViewTick : public CWindowTick, public CDialogWatcher
@@ -214,7 +215,6 @@ protected:
 	bool					mbStarted;		//The first scene's load has been started.
 	bool					mbLoading;		//A scene is loading: the loader is running, or has ended and the coprocessors are loaded.
 	bool					mbShowing;		//A scene is on the coprocessors, drawn each tick.
-	bool					mbGeometry;		//The next frame's geometry has been started.
 	bool					mbShown;		//A scene has been shown: a load failing after that doesn't end the program.
 	bool					mbAgain;		//The test's chooser has opened the scene again.
 
@@ -240,7 +240,6 @@ public:
 protected:
 	bool	InMiddle(SInt32Vec2* psPointer);
 	void	MakeBones(void);
-	bool	DrawFrame(void);
 	void	CountFrame(int64 iTotalTimeInMillieconds);
 	uint32	TickLoad(int64 iTotalTimeInMillieconds);
 	bool	IsLoaderDone(int* piResult);
@@ -361,7 +360,6 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	mbStarted = false;
 	mbLoading = false;
 	mbShowing = false;
-	mbGeometry = false;
 	mbShown = false;
 	mbAgain = false;
 	PostInit();
@@ -418,7 +416,6 @@ void CDRGViewTick::Class(void)
 	U_Bool(mbStarted);
 	U_Bool(mbLoading);
 	U_Bool(mbShowing);
-	U_Bool(mbGeometry);
 	U_Bool(mbShown);
 	U_Bool(mbAgain);
 }
@@ -674,30 +671,6 @@ void CDRGViewTick::MakeBones(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame whose geometry was started drawn into the view's frame (if
-// one was: a scene's first tick has none), and the next one's geometry
-// started, its bone words made while the bands are drawn.  False if the
-// coprocessors failed.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDRGViewTick::DrawFrame(void)
-{
-	if (mbGeometry && !mpsView->cHost.StartBands())
-	{
-		return false;
-	}
-	MakeBones();
-	if (mbGeometry && !mpsView->cHost.FinishBands(mpsView->puiFrame))
-	{
-		return false;
-	}
-	mbGeometry = mpsView->cHost.StartGeometry(mpuiBones, mpuiFlags);
-	return mbGeometry;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since
 // the count began, the status line shows the rate, to a tenth.
 //
@@ -835,8 +808,8 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		pWindow->SetVerifyRedraw(true);
 	}
 
-	bShow = mbGeometry;
-	if (!DrawFrame())
+	MakeBones();
+	if (!mpsView->cHost.NextFrame(mpuiBones, mpuiFlags, mpsView->puiFrame, &bShow))
 	{
 		DRGViewPutHostError(&mpsView->cHost);
 		muiError = DRG_VIEW_NOT_DRAWN;
@@ -1335,9 +1308,8 @@ int CDRGViewTick::LoadMesh(void)
 void CDRGViewTick::FreeScene(void)
 {
 	mbShowing = false;
-	mbGeometry = false;
-	//The coprocessors, stopped if they are drawing, and their buffers too (LoadCoprocessors opens the host again, as Open would close it first): the next
-	//scene's load has their room.
+	//The coprocessors, stopped if they are drawing, and their buffers too (LoadCoprocessors opens the host again, as Open
+	//would close it first): the next scene's load has their room.
 	mpsView->cHost.Close();
 	mpsView->cMesh.Kill();
 	mpsView->cMesh.Init();

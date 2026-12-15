@@ -78,7 +78,7 @@
 #define TEST_DRGVIEW_PROFILE_CHOOSER	"ShowChooser"	//The call tree from File > Open's chooser down is written on its own,
 #define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
 #define TEST_DRGVIEW_DRAG			50			//TestKernalDRGViewKeys's drag across, in pixels.
-#define TEST_DRGVIEW_KEYS_FRAMES	3			//The frames waited for a change to be seen (a tick makes the next frame's bone words: DRGViewPlan J1).
+#define TEST_DRGVIEW_KEYS_FRAMES	4			//The frames waited for a change to be seen (a tick starts the frame two after the one it shows: DRGViewPlan K1).
 #define TEST_DRGVIEW_HELD_FRAMES	2			//The frames a key or button is held for: a tick reads what is down, so one pressed and let go between two is missed.
 #define TEST_DRGVIEW_FRAME_FUNCTION	"_CDRGViewTick__Tick"	//TestKernalDRGViewFrames: a frame is from a call of it to the next,
 #define TEST_DRGVIEW_FRAME_FIRST	4			//counted once this one is drawn,
@@ -406,8 +406,9 @@ static void TestKernalDRGViewFails(STestKernal* psKernal, const char* szMachine,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// No coprocessor is left running: DRGView ends, as it does everything but
-// wait, with the next frame's geometry on its way (DRGViewPlan J1).
+// No coprocessor is left running: DRGView ends a scene, as it does
+// everything but wait, with the next two frames on their way on all of
+// them (DRGViewPlan K1).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
@@ -797,6 +798,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bool					bLoadingCaptured;
 	uint32*					puiAgainFrame;
 	bool					bAgainCaptured;
+	bool					bAgainStopped;
 	uint64					auiAgainCycles[TEST_DRGVIEW_LOAD_STAGES];
 	int						aiLoadTicks[2];
 	int						iLoads;
@@ -878,6 +880,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bLoadingCaptured = false;
 	puiAgainFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	bAgainCaptured = false;
+	bAgainStopped = false;
 	memset(auiAgainCycles, 0, sizeof(auiAgainCycles));
 	aiLoadTicks[0] = -1;
 	aiLoadTicks[1] = -1;
@@ -922,6 +925,13 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		if ((auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES - 1] != 0) && (uiValue >= DRG_VIEW_STAGE_READ) && (uiValue < DRG_VIEW_STAGE_READ + TEST_DRGVIEW_LOAD_STAGES) && (auiAgainCycles[uiValue - DRG_VIEW_STAGE_READ] == 0))
 		{
 			auiAgainCycles[uiValue - DRG_VIEW_STAGE_READ] = cHCP65.NumCycles();
+		}
+		if (!bAgainStopped && (auiAgainCycles[0] != 0))
+		{
+			//The first scene's frames on their way were stopped before the second began to load.
+			bAgainStopped = true;
+			AssertTrue(auiAgainCycles[DRG_VIEW_STAGE_COPROCESSORS - DRG_VIEW_STAGE_READ] == 0);
+			TestKernalDRGViewStopped(pcCoprocessors);
 		}
 		if (((uiValue & 0xFF00) == DRG_VIEW_LOAD_TICKS) && (iLoads < 2))
 		{
@@ -1041,6 +1051,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	AssertTrue(bChooserCaptured);
 	AssertTrue(bLoadingCaptured);
 	AssertTrue(bAgainCaptured);
+	AssertTrue(bAgainStopped);
 	for (i = 0; i < TEST_DRGVIEW_CHOOSER_VALUES; i++)
 	{
 		AssertTrue(auiChooserCycles[i] != 0);

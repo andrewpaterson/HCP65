@@ -1,5 +1,5 @@
-Status: finished 2026-12-15 — every part, A to J, built and measured; G2's last question, (iv), answered and built (a progress bar while a scene loads).  A frame is 8.2M cycles, 3.1 a second.  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: nothing until the user says: every part planned is built (G2's question (iv) answered and built 2026-12-15: the window shows a progress bar while a scene loads)
+Status: in progress 2026-12-15 — Parts A to J finished (a frame 8.2M cycles, 3.1 a second); Part K, more frames a second by overlapping the coprocessors, being built.  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: Part K's K2, then K3 (with the Graphics Board's copies), each measured before the next
 Waiting on the user: nothing
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -1141,3 +1141,44 @@ expected, no shorter, only a longer wait.  It stays 0.33 s, 3.1 a second.
 
 What is left of a frame: a coprocessor runs for 7.0M of it and the host waits 4.0M.  Making it shorter now takes faster
 geometry or bands, or copying less (2.1M, 1.1M of it while no coprocessor runs).
+
+Part K: the coprocessors overlapped, evenly loaded, and only his part of the screen (planned 2026-12-15)
+
+The user, 2026-12-15: build these three in order, measuring after each.  The aim is still D9's ten frames a second.
+Before it a frame is 8.17M cycles of the main processor (25MHz), 0.33 s, 3.1 a second; a coprocessor runs for 7.0M
+of it, and they take turns: the geometry's coprocessor waits while the bands are drawn, and the bands' while it runs.
+From the jobs' cycles at 40MHz the geometry is about 3.0M of the main processor's cycles and the longest band 3.4M.
+The frame rates below are estimates until each is built and measured (TEST_HCP65_DRGVIEW_FRAMES, Release x64).
+
+K1  The geometry runs while the bands are drawn.  About 5.3M a frame, 4.7 a second.
+    a CRaster65Host: StartGeometry, StartBands and FinishBands become one call a tick, NextFrame(bones, flags, frame),
+      which says whether it drew a frame.  It waits for the geometry the last call started (frame N + 1) and reads it
+      into the host's memory, starts the geometry of the bones given (N + 2), then for each pixel coprocessor waits for
+      its bands (N), reads them into the frame, gives it N + 1's screen and lists and starts it.  One coprocessor's
+      pixels are read while the others still draw, so the copying is overlapped too.
+    b CDRGViewTick: the bone words are made from the keys and the mouse first, then NextFrame, then the frame is shown
+      while all four run.  The host knows what is running, so the tick's flag goes.  A scene's first two ticks show
+      nothing.
+    c What the keys and the mouse say is seen three ticks after they are read, against two: about the same time.
+    Tests: every exit and the second scene leave the geometry and the bands running, and are checked already to leave
+    no coprocessor running at the end; new: none runs while File > Open's scene loads.
+    Built 2026-12-15: a frame is 4.21M cycles, 5.9 a second, from 8.17M (TEST_HCP65_DRGVIEW_FRAMES, 20 frames, Release
+    x64).  The host waits for the coprocessors for 0.29M of it, from 3.99M, so a frame is now as long as the host's own
+    work, 3.92M: 2.10M copying to and from the coprocessors, 1.34M showing the frame and 0.48M the rest.  K2 can save
+    the wait at most until K3 makes the host's work less.
+K2  The drawing shared evenly.  About 4.1M a frame, 6 a second.
+    The four bands of fixed rows become a strip of rows for each pixel coprocessor, their edges put by the geometry's
+    program where its estimate of the drawing is a third each (my choice: this frame's triangles say it better than
+    the last frame's cycles, the PC's C puts them in the same places so every byte can still be compared, and three
+    strips cut fewer triangles than any more bands would).  What a triangle, a row and a pixel of one cost is measured.
+K3  Only the part of the screen he covers cleared, read back and shown, with what the last frame covered.  About 3.6M
+    a frame, 7 a second.
+    The user, 2026-12-15: the graphics board can do the clearing.  It can in main memory (what the last frame covered:
+    KernalScreenFillMemory, 2 cycles a byte against a block move's 7), but not a pixel coprocessor's band, whose memory
+    is its own while it runs.  Reading the bands' pixels back is 1.08M of block moves a frame: with the stopped
+    coprocessor's memory mapped into the program (CCoprocessor::Map) the board should copy them too
+    (KernalScreenCopyMemory), about 0.31M for all of them.  To be tried.
+
+After these the geometry, the drawing and the main processor each take about as long, so ten a second needs all three
+to be faster.  Not planned: half the triangles (he looks coarser: the user's call), and a second Coprocessor Board,
+which must replace a Memory Board and leaves too little memory to load him.

@@ -99,14 +99,21 @@ coprocessor.
 
 [`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] loads the geometry
 program onto coprocessor 0 and the pixel program onto 1 to 3 and runs their first jobs side by side;
-[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  A frame is three calls, so that the host works
-while the coprocessors do: [`CRaster65Host::StartGeometry`] writes the bone words and starts the geometry;
-[`CRaster65Host::StartBands`] waits for it, copies the screen's vertices and the bands' lists to the three pixel
-coprocessors and starts bands 0 to 2 side by side; [`CRaster65Host::FinishBands`] waits for them, draws band 3 on
-band 0's coprocessor, and reads each band's two planes into the view's frame.  A coprocessor is stopped between jobs,
-so the host reads and writes its memory then.  DRGView's tick starts the bands of the frame whose geometry the last
-tick started, makes the next frame's bone words while they are drawn, starts its geometry, and shows the frame while
-that runs; the window's pass and the input are then too.  What the keys and the mouse say is seen a tick later.
+[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  A frame is a call of
+[`CRaster65Host::NextFrame`], and three frames are under way at a time, so that all four coprocessors run while the
+host works.  Each call is given the bone words of frame N + 2 and gives back the pixels of frame N:
+
+1. It waits for frame N + 1's geometry, which the last call started, and reads its screen's vertices and the bands'
+   lists into the host's memory.
+2. It writes frame N + 2's bone words and starts its geometry.
+3. For each pixel coprocessor in turn it waits for its bands of frame N, reads their two planes into the view's
+   frame, writes it N + 1's screen and lists, and starts it.  The others still draw while one's pixels are read.
+   Band 3 is drawn by band 0's coprocessor after band 0.
+
+A coprocessor is stopped between jobs, so the host reads and writes its memory then.  DRGView's tick makes the bone
+words from the keys and the mouse, calls NextFrame and shows the frame it gave; a scene's first two ticks have none to
+show.  What the keys and the mouse say is seen three ticks later.  It was two when the geometry and the bands took
+turns, but a tick is half as long now, so it is seen no later.
 
 DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's kernal test group DRGView runs it on an
 emulated machine with the Coprocessor Board, reading the small Goober from the card, and checks that the frame on the
@@ -178,19 +185,18 @@ only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own:
 
 Where a frame goes on the host, the kernal's part too, shown as a person sees it (no partial paints checked): 20
 frames, an instruction at a time (TestHCP65Lib's `TEST_HCP65_DRGVIEW_FRAMES=<report>`, Release x64, 2026-12-15).  A
-frame is 8.17M cycles, 0.33 s, 3.1 a second, with him walking and not being turned:
+frame is 4.21M cycles, 0.17 s, 5.9 a second, with him walking and not being turned:
 
 | Part | Cycles | Seconds |
 |---|---|---|
-| Waiting for the coprocessors: the bands 2.80M, the geometry 1.19M | 3.99M | 0.160 |
-| Copying to and from the coprocessors, and their starts: the bands' pixels 1.18M | 2.12M | 0.085 |
-| Showing the frame: its image and the window's canvas over it drawn on the Video Board 1.10M, the flip 0.23M | 1.34M | 0.054 |
-| The view and the bone words | 0.11M | 0.005 |
-| The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.61M | 0.024 |
+| Waiting for the coprocessors: the bands 0.26M, the geometry 0.03M | 0.29M | 0.012 |
+| Copying to and from the coprocessors, and their starts: the bands' pixels 1.18M | 2.10M | 0.084 |
+| Showing the frame: its image and the window's canvas over it drawn on the Video Board 1.11M, the flip 0.23M | 1.34M | 0.053 |
+| The view and the bone words | 0.04M | 0.002 |
+| The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.44M | 0.018 |
 
-A coprocessor runs for 7.01M of it, so the frame is as long as the geometry, the bands and the copying the host does
-while none runs: less work for the host elsewhere only makes its waits longer.  What made it so (DRGViewPlan Part J),
-from 12.87M cycles, 0.51 s, 1.9 a second:
+A coprocessor runs for all of it, and the host waits for little of it, so a frame is now as long as the host's own
+work.  What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a second:
 
 | Change | A frame after it |
 |---|---|
@@ -198,8 +204,9 @@ from 12.87M cycles, 0.51 s, 1.9 a second:
 | The window's canvas is drawn over the frame only in the rows that have something | 8.13M (showing 1.31M, from 2.59M) |
 | A bone's matrix baked with its scale in, and the light turned once a frame | 8.15M (the bone words 0.65M, from 1.31M) |
 | Each pose's bone words kept until he is turned | 8.17M (0.10M) |
+| The next frame's geometry runs while the bands are drawn, and the frame before is shown | 4.21M (waiting 0.29M, from 3.99M) |
 
-The last two make no frame shorter, as the bone words were already made while the bands were drawn.  While he is turned
+The third and fourth made no frame shorter, as the bone words were already made while the bands were drawn.  While he is turned
 the words are made each frame.
 
 ## Not done
