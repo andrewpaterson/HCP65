@@ -1,8 +1,8 @@
-Status: in progress 2026-12-14 — part 1 (the 12V Supply Board): Q1-Q4 decided, steps 1 and 2 built (its schematic,
-        and its PCB placed, not routed); part 2 (the Power Regulator, a component board in place of each card's
-        LD1117): Q5-Q10 decided, not started
+Status: in progress 2026-12-15 — part 1 (the 12V Supply Board): Q1-Q4 decided, steps 1 and 2 built (its schematic,
+        and its PCB placed again for a gap between two sockets, not routed); part 2 (the Power Regulator, a
+        component board in place of each card's LD1117): Q5-Q10 decided, not started
 Next: step 7, the Power Regulator's schematic (steps 3 and 4 need its footprint for the mainboards' own LD1117s)
-Waiting on the user: placing and routing the 12V Supply Board by hand (its outline extended out the back, step 2)
+Waiting on the user: routing the 12V Supply Board by hand; a gap between two of Mainboard Full's sockets for it (step 3)
 
 Power plan
 ==========
@@ -56,23 +56,23 @@ Read from the schematics on 2026-12-14.
   Board - Memory 4, Coprocessor Board - Main 11, Processor Board 9, Audio, Graphics, the W65C816 displays, W65C816
   Power 1).  Q2 b was a way to make it smaller without changing the cards; part 2 replaces those regulators.
 - J3 and D1 on both mainboards are rated 1A, the same fault as the Power and Reset board's J1 and D1 (fixed there
-  2026-12-14; that board isn't used by the mainboards).  This board takes them over (B).
+  2026-12-14; that board isn't used by the mainboards).  Steps 3 and 4 replace J3, and this board replaces D1 (B).
 
 
 B. The board
 ------------
 
-- In: 18V on a 2.1mm jack (Same Sky PJ-102AH, 5A, as the Power and Reset board's J1), its switch and sleeve to GND.
-- A fuse (about 5A), then reverse polarity protection: a P-channel MOSFET, not a Schottky (at 3A a Schottky drops
-  about 1.5W).
-- The power switch stays on the mainboard: the jack's 18V goes to the mainboard's S1 and J1, and back as 18V
-  Switched (two pins each way, through the header).
+- On the mainboard, not this board (from 2026-12-15): the 2.1mm jack (Same Sky PJ-102AH, 5A, as the Power and Reset
+  board's J1), for strength and for the space, and a fuse (5A slow, a Littelfuse 0452005.MRL) right beside it, so the
+  18V's run across the mainboard to the switch and back is fused as well as this board.
+- The power switch stays on the mainboard too: the jack, the fuse, the mainboard's S1 and J1, then 18V Switched
+  into this board on two pins.
+- In: reverse polarity protection, a P-channel MOSFET, not a Schottky (at 3A a Schottky drops about 1.5W).
 - One regulator for each rail (Full: 12V_{0}, 12V_{1} and 12V_{2}; Small: one), so a short on one card's rail
   doesn't take down the others, and each regulator carries a third of the machine.  Q3 says which regulator.
 - Each output: bulk and ceramic capacitance and an LED.
-- Out to the mainboard: each rail on two pins, and GND on as many again.  (Step 2 spreads them over three headers:
-  J2, and rows at the board's two ends.)
-- 18V Switched out on a pin as well, for a later 5V supply (C).
+- Out to the mainboard: each rail on two pins of its own header, with a GND pin at each end.
+- 18V (after the MOSFET) out on a pin as well, for a later 5V supply (C).
 
 
 C. Not in part 1
@@ -85,7 +85,7 @@ C. Not in part 1
 D. Questions
 ------------
 
-Q1. Where the board goes.  Decided 2026-12-14: a, on the left strip.
+Q1. Where the board goes.  Decided 2026-12-14: a, on the left strip; changed 2026-12-15 to d, between two sockets.
     a. A daughter board on the mainboard's left strip, on pin headers where J3 and D1 are now (recommended):
        no cables, and one board fits both mainboards (Small fitted with one regulator).
        How it would fit, worked out 2026-12-14 from the PCBs and the emulator's board view:
@@ -103,6 +103,10 @@ Q1. Where the board goes.  Decided 2026-12-14: a, on the left strip.
     b. A board on its own, with a cable to a 12V input on the mainboard.  Easier to swap, but it has its own
        mounting, and the cable carries all of the 12V current.
     c. No new board: the regulators drawn onto the mainboards in place of the L7812s.
+    d. Flat on the mainboard between two card sockets, at the back edge.  On Mainboard Small DEV19 and DEV18 are
+       45.9mm apart, 34.8mm clear between them, and from the back edge (x -30) to the Main Memory Select board
+       (x 21.2) nothing is there: no parts, no bracket holes and no card overhead.  Mainboard Full's sockets are all
+       22.86mm apart, so it needs a gap made.  The left strip (a) had no room for the rails' tracks (step 2).
 
 Q2. The rail's voltage.  Decided 2026-12-14: a, 12V.
     a. 12V, as now (recommended for this plan: no surprises for a later board that wants a real 12V).
@@ -141,6 +145,13 @@ E. Steps
    the long tracks to the switch; J2 is 2 x 9 (18V Socket and 18V Switched on two pins each, 18V on one, each rail
    on two, GND on seven).  Redrawn the same day with the AP63300 (Q3 d) in place of the TSR 3-24120N.  The Faults
    file lists what step 2 has to watch.
+   Changed 2026-12-15 (Q1 d): the jack and the fuse off it, and four headers in place of three: J1 (1 x 6: GND, 18V
+   Switched twice, 18V, GND twice) and J2-J4 (1 x 4, one for each rail: GND, 12V twice, GND).  Its 0805 resistors
+   and capacitors are HCP65's R_0805 and C_0805, as on the other boards, to fit from the parts bin; its LEDs the
+   Würth 150224SS73100 (as Q7); its headers HCP65's Pin_01x04 and Pin_01x06, drawn for it with the component boards'
+   1.5mm pads (Pin_Header_01x06 is the plastic alone, with no pins).  Its other parts are in their makers'
+   libraries (Coilcraft and Vishay new for it), with KiCad's footprints copied into HCP65_Parts; its 1210 capacitors
+   are HCP65's C_1210, a copy of C_0805.
 2. Its PCB: outline, header and parts placed as Q1 a says, the fit checked (routed by hand).
    Built 2026-12-14, placed but not routed.  The AP63300's parts didn't fit 23 x 38.5mm (their courtyards add up to
    about 1090mm2, the outline had about 760mm2; the TSRs' didn't either), so the board runs further along the strip,
@@ -159,17 +170,25 @@ E. Steps
    switch, J4 (1 x 4, at the column's end) takes 12V_{2} down.  J2's pins 1-4 and 15-16 are GND, and pin 6 is 18V
    with pin 5: a track can only cross J2's two rows through a column of two pins on one net, and 18V has to reach
    rail 2.  DRC with schematic parity: no courtyard, clearance or parity errors; the silkscreen and the routing left.
-3. Mainboard Full: J3, D1, IC1, IC2, IC5 and their 18V capacitors out, the board's sockets in; 12V_{0-2} and GND
-   to its pins.  Update PCB from Schematic and placement on the left strip; /18V Socket and /18V Switched widened
-   to about 2.5mm (Q4).  The mainboard's own LD1117s become Power Regulators (Q5 b), once part 2's board is drawn
+   Placed again 2026-12-15 for the gap between two sockets (Q1 d): a plain 47.5 x 32mm rectangle, everything on top
+   and the four headers underneath, two rows that hold it along both long edges.  18V comes in on J1 along the top,
+   through Q1, with C1 and D2 beside it, and runs across above the three rails; each rail goes straight down through
+   its chip and inductor to its own header on the bottom edge, so no rail's track passes another's.  On Mainboard
+   Small it goes at about x -28.5 to 19, y 106 to 138, 1.4mm clear of each socket.  DRC with schematic parity: no
+   courtyard, clearance or parity errors; the silkscreen and the routing left.
+3. Mainboard Full: a gap made for the board between two sockets, 45.7mm from one to the other (twice today's spacing:
+   one socket fewer, or a board 22.86mm longer) and clear of parts from the back edge to about x 21.  Between MPU0
+   DEV6 and MPU0 DEV18 suits it: near the middle of 12V_{0}'s sockets, where J3 is now.
+   J3, D1, IC1, IC2, IC5 and their 18V capacitors out; the PJ-102AH at the back edge between two brackets, the fuse
+   beside it, and the board's headers in; 12V_{0-2} and GND to its pins.  /18V Socket and /18V Switched widened to
+   about 2.5mm (Q4).  The mainboard's own LD1117s become Power Regulators (Q5 b), once part 2's board is drawn
    (step 8): IC4 (/5V: the Main Memory Select and Channel boards and the pull-ups), IC6 (/5V_{1}: the Main Memory
    Enable and Abort boards), IC3 (/5V_{2}: the Main Clock Generator, Status and Clock Device boards) and IC10
-   (/5V_{7}: the Processor Device and Reset Device boards, IC7).  IC3 and its C4 (10µF, radial) are under the 12V
-   Supply Board (x -18.2 to -2.8, y 215-228.4), where a component board doesn't fit in the 2.5mm: IC3's Power
-   Regulator goes elsewhere on /5V_{2}, past the board.
-4. Mainboard Small: the same, with one rail, its 18V tracks widened too.  Its IC3 (/5V, all of its own component
-   boards) becomes a Power Regulator too, and is under the 12V Supply Board (x -17 to -7.3, y 81.8-90.5): it goes
-   elsewhere on /5V, past the board.
+   (/5V_{7}: the Processor Device and Reset Device boards, IC7).
+4. Mainboard Small: the same, with one rail, its 18V tracks widened too.  The gap is there already (DEV19 to DEV18);
+   the PJ-102AH goes where J3 is, with the fuse to its right at about x -14 to -7, y 16 to 20.  Some tracks under the
+   headers move: AD0-AD3, MPU CLK, ~{Reset}, /5V and /12V.  Its IC3 (/5V, all of its own component boards) becomes a
+   Power Regulator too.
 5. Checks: ERC and DRC with schematic parity on all three boards, the netlists compared by signal (only the 18V and
    12V nets change), Website/tools/check_files.py.
 6. The mainboards' faults files: what changed and why.
@@ -301,7 +320,8 @@ J. Steps
 
 7. The Power Regulator's schematic, in Kicad/Computer/Component Boards/Power Regulator: the AP6320x symbols drawn
    into Kicad/Symbols/Diodes_Inc as the AP63300's was, the parts from G, its Faults.txt begun with how to fit it for
-   each voltage; its symbol in HCP65 and its footprint in HCP65_Parts, as the other component boards'.
+   each voltage; its symbol in HCP65 and its footprint in HCP65_Parts, as the other component boards'.  Its 0805
+   resistors and capacitors are HCP65's R_0805 and C_0805.
 8. Its PCB, 0.7mm as the other component boards: placed, the fit checked (routed by hand).
 9. The first card (Q10): its LD1117 and 10µF input capacitor out, the Power Regulator's footprint in their place,
    its 100µF kept on the 5V as bulk, its LED and resistor out (Q7 a); Update PCB from Schematic, placed, routed by
