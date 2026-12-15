@@ -170,14 +170,16 @@ frame is 12.87M cycles, 0.51 s, 1.9 a second:
 | Part | Cycles | Seconds |
 |---|---|---|
 | Waiting for the coprocessors: the geometry 3.03M, the bands 2.92M | 5.95M | 0.238 |
-| Showing the frame: its image drawn on the Video Board 2.32M, the flip 0.32M | 2.69M | 0.108 |
+| Showing the frame: its image and the window's canvas over it drawn on the Video Board 2.32M, the flip 0.32M | 2.69M | 0.108 |
 | Copying to and from the coprocessors: the bands' pixels 1.18M, the rest 0.82M; their starts | 2.11M | 0.085 |
 | The view and the bone words | 1.36M | 0.054 |
 | The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.76M | 0.030 |
 
 A coprocessor runs for 6.90M of it, and the host has nothing to do for nearly all of that: it shows the frame and
-makes the bone words while none runs.  About 70KB of the frame's 150KB is in the process's low banks, which the kernal
-reaches only through its copier and bounce buffer: about 0.95M of drawing the image.
+makes the bone words while none runs.  The frame is in ordinary banks and its 480 rows (two planes) are copied where
+they are.  The window's canvas, whose 240 rows are drawn over it without their 0s, is in low banks, which the kernal
+reaches only through its copier and bounce buffer, a row at a time: about 1.0M of the showing.  Only the menu bar's
+and the status line's 44 rows have anything in them.
 
 ## Not done
 

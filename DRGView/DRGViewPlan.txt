@@ -1,6 +1,6 @@
 Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
 Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 378M cycles built attached); what Open does with the file waits for (iv)
-Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to: Kernal/ThreadsPlan.txt
+Waiting on the user: J-1, which of Part J's steps (a frame's time on the host) to build; G2's question (iv), the window while a chosen file loads, to come back to: Kernal/ThreadsPlan.txt
 (2026-12-12) plans threads for the HCP65, whose Part G would answer it with a loader thread
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -33,7 +33,8 @@ D7  Raster65Lib, WinHCP65Lib and DRGView are HCP65's; DRGShrink is CommonLibrari
     (2026-12-11).
 D8  DRGShrink reduces the mesh on the PC; the viewer draws what the file holds (2026-12-11).
 D9  The performance reached in the drafts "is good for now" (2026-12-10): no more renderer speed work is planned here
-    than bringing the drafts in.
+    than bringing the drafts in.  2026-12-15: the host's share of a frame measured and Part J planned, at the user's
+    asking.
 D10 The graphics device fills: one source pixel blitted across many destination pixels (2026-12-10).
 
 
@@ -932,9 +933,7 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         Measured 2026-12-15 at the user's asking (TEST_HCP65_DRGVIEW_FRAMES, the table in hcp65/design/raster.md): a
         frame is 12.87M cycles, 0.51 s: waiting for the coprocessors 5.95M, showing the frame 2.69M, copying to and
         from the coprocessors 2.11M, the view and the bone words 1.36M, the rest 0.76M.  Nothing is changed (D9).
-        What it suggests, estimates until built: the next frame's geometry started before this one is shown (2.69M
-        in the 3.03M wait) and its bone words made while the bands are drawn (1.36M in the 2.92M wait) would leave
-        about 8.8M, 0.35 s, 2.8 a second; the frame out of the low banks would save about 0.95M of showing it.
+        What it suggests is planned in Part J.
     (f) The start-up is about 2 minutes 10 seconds, nearly half of it making the tables and baking (G4 will show
         it).  The user, 2026-12-12: profile it first.
         Profiled 2026-12-12 (TEST_HCP65_DRGVIEW_PROFILE, TestHCP65Lib Release x64; the program's own cycles, the
@@ -1059,3 +1058,63 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         font, or a theme with smaller metrics, for the HCP65's 320 by 240 screen would leave the view more room:
         your call; they stay as they are for now.  Answered with G2's (v), 2026-12-12: both, the HCP65's own sizes and
         Inter 12 (G2d-1); the bars take 28 and 16 rows.
+
+Part J: a frame's time on the host (planned 2026-12-15, nothing built)
+
+The user asked for the host's share of a frame to be measured, then for the three things the measurement suggested to
+be planned (2026-12-15; D9 until then).  The figures are raster.md's: a frame is 12.87M cycles, 0.51 s, 1.9 a second.
+What each step saves is an estimate until it is built and measured the same way (TEST_HCP65_DRGVIEW_FRAMES).
+
+J1  The host works while the coprocessors do.  Now a tick makes the bone words, waits for the geometry, waits for the
+    bands, then shows the frame.  After it a tick is:
+        finish the geometry the last tick started; its screen and bands to the pixel coprocessors; start the bands
+        the next frame's view and bone words, made while the bands are drawn (1.36M in a 2.92M wait)
+        finish the bands into the frame
+        the next frame's bone words written and its geometry started
+        show the frame, and the window's pass and input after the tick, while the geometry runs (a 3.03M wait)
+    a CRaster65Host: Draw becomes three calls, StartGeometry(bones, flags), StartBands() and FinishBands(frame).  Draw
+      has one caller (DRGView), so it goes.  No second frame or bone buffer: the frame is written only by FinishBands,
+      after it was shown, and the bone words only while no one reads them.
+    b CDRGViewTick: a flag says a geometry is running.  The first tick of a scene starts one and shows nothing; the
+      frame's count, its KernalPutValue and the rate are for frames shown.  FreeScene clears the flag: its Close
+      already stops a running coprocessor (the driver's CloseUnit resets it), so opening another scene, quitting and
+      a failed load need nothing more.
+    c A key or a drag shows about one and a half of the shorter frames later, against one of today's: about the same
+      time (0.5 s).
+    Saves about 4.1M: a frame about 8.8M, 0.35 s, 2.8 a second.  Showing, the window's pass and the input (3.1M) only
+    just don't fit in the geometry's wait, and the rate's text (3.1M, once every 5 s) doesn't.
+    Tests: the DRGView group as it is (the frame on the screen the PC's, the menu over it, the chooser, a second
+    scene); new: Esc and File > Open while a geometry runs.
+
+J2  The window's canvas isn't drawn where it is empty.  This was "the picture out of the low banks"; looked at again,
+    the frame isn't in one (its banks, $71 to $73, are ordinary).  The window's canvas is: every frame its 240 rows go
+    through the copier one by one to be drawn over the frame without their 0s, and 196 of them are all 0s (the bars
+    are 28 and 16 rows).
+    a WinHCP65Lib: for each 4 rows of the window, whether the canvas has anything but 0 there.  Present knows what was
+      painted (its damage), so only those rows are looked at again; the program reads its own low banks directly.
+    b ShowWindow draws the canvas over a view only in the runs of rows that have something.  An open menu or a dialog
+      marks its rows and closing it clears them.  What is on the screen is the same (D-4's ruling stands).  Every
+      program with a view gains; one without is unchanged.  No kernal change.
+    Saves about 1.1M of the 2.69M showing.  Alone: a frame about 11.7M, 2.1 a second.  After J1 it makes the showing
+    fit the geometry's wait with room over: a frame about 8.3M, 0.33 s, 3.0 a second.
+    Not planned: moving the canvas out of the low bank.  Which banks it gets depends on the order everything else is
+    made in, and after b only 44 rows are left of it.
+    Tests: TestHCP65Lib's Window group: a view under a window, pixels drawn over it, cleared, and an area crossing a 4
+    row edge, each compared with every row drawn; DRGView's menu over the frame as now.
+
+J3  The bone words.  1.30M a frame: 67 bones, about 19,000 cycles each, of which the 32 bit multiplies are 5,500
+    (21 a bone) and the 16 by 16 ones 3,000 (16 a bone).
+    a Kept, not made again: the words depend only on the pose and the turntable's angle, there are eight poses, and
+      the angle changes only while the user turns him.  Each pose's words are kept once made (34KB, taken after the
+      loader has given its memory back; without the memory they are made as now), and an angle change forgets them.
+      Standing still it is then nothing after the first eight poses; while turning, as now.
+    b Made quicker while turning: a bone's matrix baked with its scale in (9 of the 32 bit multiplies go), and the
+      light turned once a frame into the pose's space instead of every bone into the light's (9 more become 16 bit).
+      Perhaps half the time; a guess, not measured.  The rounding changes, so TestRaster65's pixels are compared again.
+    After J1 neither makes a frame shorter: the bone words are already made in a wait twice their length.  Without J1, a
+    saves 1.3M (a frame 11.6M, 2.2 a second).
+
+Order: J1, measure, J2, measure.  J3 only if something then shows it is wanted: recommended parked.  After J1 and J2
+what is left is the coprocessors' 6.9M and the copying to and from them.
+
+Question J-1 (asked 2026-12-15): (a) build J1 and J2 and park J3; (b) build J1, J2 and J3's a; (c) all of it.
