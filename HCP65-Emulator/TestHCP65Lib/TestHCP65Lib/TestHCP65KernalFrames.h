@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/ArrayChars.h"
+#include "HCP65Lib/HCP65Coprocessor.h"
 
 
 #define TEST_FRAMES_MAX_CALLS		1024
@@ -57,6 +58,9 @@ protected:
 	size					muiCalls;
 	uint32					muiFrames;
 	uint64					mulliCycles;
+	bool					mabDone[HCP65_COPROCESSOR_MAX];			//A coprocessor's job is over: it only waits for another.
+	uint64					maulliWorking[HCP65_COPROCESSOR_MAX];	//The cycles each was at its job,
+	uint64					maulliDone[HCP65_COPROCESSOR_MAX];		//and those it ran after it, until it was stopped.
 
 public:
 	void		Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoprocessors, const char* szMap, const char* szKernalMap);
@@ -74,11 +78,13 @@ protected:
 	int32		Child(int32 iParent, uint32 uiKind, uint32 uiFunction);
 	int32		UserNode(uint32 uiAddress, uint16 uiS);
 	bool		IsCoprocessorRunning(void);
+	void		AddCoprocessors(uint64 uiCycles);
 	void		AddTotals(void);
 	const char*	Name(STestFramesNode* psNode);
 	int32		NextChild(int32 iNode, int32 iAfter);
 	void		WriteNode(FILE* pFile, int32 iNode, int iDepth, uint64 ulliLeast);
 	void		WriteFunctions(FILE* pFile, bool bKernal, uint64 ulliLeast);
+	void		WriteCoprocessors(FILE* pFile);
 };
 
 

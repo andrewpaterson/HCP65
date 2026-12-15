@@ -29,6 +29,9 @@ void CTestKernalFrames::Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoproces
 	muiCalls = 0;
 	muiFrames = 0;
 	mulliCycles = 0;
+	memset(mabDone, 0, sizeof(mabDone));
+	memset(maulliWorking, 0, sizeof(maulliWorking));
+	memset(maulliDone, 0, sizeof(maulliDone));
 	mpuiUser = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
 	mpuiKernal = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
 	memset(mpuiUser, 0xFF, TEST_FRAMES_ADDRESSES * sizeof(uint32));
@@ -231,6 +234,37 @@ bool CTestKernalFrames::IsCoprocessorRunning(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What each coprocessor was doing for the last uiCycles.  Its job is over
+// once it has touched the main processor, whose driver may clear that long
+// before it is stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalFrames::AddCoprocessors(uint64 uiCycles)
+{
+	int	i;
+
+	for (i = 0; mpcCoprocessors && (i < mpcCoprocessors->NumFitted()); i++)
+	{
+		if (!mpcCoprocessors->IsRunning(i))
+		{
+			mabDone[i] = false;
+			continue;
+		}
+		mabDone[i] = mabDone[i] || mpcCoprocessors->IsInterruptSet(i);
+		if (mabDone[i])
+		{
+			maulliDone[i] += uiCycles;
+		}
+		else
+		{
+			maulliWorking[i] += uiCycles;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the program's function whose name in the map is szFunction, then
 // the file, starts.  TEST_FRAMES_ADDRESSES if there is none.
 //
@@ -347,6 +381,7 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 		{
 			masNodes.Get(iNode)->ulliCoprocessors += uiCycles;
 		}
+		AddCoprocessors(uiCycles);
 
 		//A call made, unless an interrupt came in its place.
 		bCall = bCall && !mpcHCP65->IsKernelMode() && (pcMPU->GetS() < uiS) && (muiCalls < TEST_FRAMES_MAX_CALLS);
@@ -522,6 +557,30 @@ void CTestKernalFrames::WriteFunctions(FILE* pFile, bool bKernal, uint64 ulliLea
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each coprocessor's frame: at its job, waiting for the program to see it
+// is over, and stopped, as while its memory is read and written.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalFrames::WriteCoprocessors(FILE* pFile)
+{
+	float64	fFrames;
+	int		i;
+
+	if (!mpcCoprocessors)
+	{
+		return;
+	}
+	fFrames = (float64)muiFrames * 1000.0;
+	fprintf(pFile, "\nThe coprocessors, thousands of the main processor's cycles a frame: working, done, stopped\n");
+	for (i = 0; i < mpcCoprocessors->NumFitted(); i++)
+	{
+		fprintf(pFile, "%10.1f %10.1f %10.1f  coprocessor %d\n", (float64)maulliWorking[i] / fFrames, (float64)maulliDone[i] / fFrames, (float64)(mulliCycles - maulliWorking[i] - maulliDone[i]) / fFrames, i);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The frames run, averaged, to szReport: the call tree, and each
 // function's own cycles, leaving out what is less than one uiPart-th of
 // a frame.
@@ -547,6 +606,7 @@ bool CTestKernalFrames::WriteReport(const char* szReport, uint32 uiPart)
 	WriteFunctions(pFile, false, mulliCycles / uiPart);
 	fprintf(pFile, "\nThe kernal's and the drivers' functions' own\n");
 	WriteFunctions(pFile, true, mulliCycles / uiPart);
+	WriteCoprocessors(pFile);
 	fclose(pFile);
 	return true;
 }
