@@ -3,13 +3,507 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "2b794e80-d927-4b60-81fb-2c87c440ac8c")
-	(paper "A3")
+	(paper "A4")
 	(title_block
 		(title "12V Supply Board")
 		(date "2026-12-14")
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "150224SS73100_1"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "LED"
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify bottom)
+				)
+			)
+			(property "Value" "150224SS73100"
+				(at 12.065 -13.335 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify bottom)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:150224SS73100A"
+				(at 3.81 -8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Datasheet" "http://www.farnell.com/datasheets/2301711.pdf"
+				(at 3.81 -10.795 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Description" "red LED"
+				(at 0 -3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify bottom)
+				)
+			)
+			(property "Height" "1.31"
+				(at 3.81 -15.875 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Manufacturer_Name" "Wurth Elektronik"
+				(at 3.81 -18.415 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Manufacturer_Part_Number" "150224SS73100"
+				(at 3.81 -20.955 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Mouser Part Number" "710-150224SS73100"
+				(at 3.81 -23.495 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/150224SS73100?qs=5aG0NVq1C4xYrTr%2FIVl59g%3D%3D"
+				(at 3.81 -26.035 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Silkscreen" "red"
+				(at 5.715 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Garbage" "Red LED"
+				(at 7.62 -27.94 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "150224SS73100_1_0_0"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "150224SS73100_1_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.905) (xy -0.635 1.27) (xy -0.635 1.905) (xy 0 1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy -0.635 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Coilcraft:XAL7030-103MEC"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "10µH"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_L_Coilcraft_XAL7030-103"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.coilcraft.com/pdfs/xal7030.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "10µH shielded power inductor, 7.5 x 7.5 x 3.1mm, 7.7A saturation, 69.5mΩ"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "3.1"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Name" "Coilcraft"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Part_Number" "XAL7030-103MEC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Part Number" "994-XAL7030-103MEC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.com/ProductDetail/994-XAL7030-103MEC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Part Number" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Price/Stock" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "HCP65_L_Coilcraft_XAL7030-103"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "XAL7030-103MEC_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "XAL7030-103MEC_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diodes_Inc:AP63300WU-7"
 			(pin_names
 				(offset 0.762)
@@ -64,8 +558,8 @@
 					(justify left)
 				)
 			)
-			(property "Description" "3.8V to 32V input, 3A synchronous buck, 500kHz, PFM at light load, spread spectrum, TSOT26"
-				(at 12.7 -10.795 0)
+			(property "Description" "32V, 3A input buck converter"
+				(at 12.7 -8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -122,7 +616,7 @@
 					(justify left)
 				)
 			)
-			(property "Silkscreen" "T6"
+			(property "Silkscreen" "AP63300"
 				(at 21.59 -14.605 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -250,1477 +744,6 @@
 						)
 					)
 					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "HCP65:Pin_01x06"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 7.62 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Pin_01x06"
-				(at 0 -10.16 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_Pin_1x06"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "1 x 6 pin header, 2.54mm"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Pin_01x06_0_1"
-				(rectangle
-					(start -1.27 6.35)
-					(end 1.27 -8.89)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Pin_01x06_1_1"
-				(pin passive line
-					(at -5.08 5.08 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 2.54 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -5.08 0)
-					(length 3.81)
-					(name "Pin_5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -7.62 0)
-					(length 3.81)
-					(name "Pin_6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "HCP65:Pin_01x04"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Pin_01x04"
-				(at 0 -7.62 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_Pin_1x04"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "1 x 4 pin header, 2.54mm"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Pin_01x04_0_1"
-				(rectangle
-					(start -1.27 3.81)
-					(end 1.27 -6.35)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Pin_01x04_1_1"
-				(pin passive line
-					(at -5.08 2.54 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -5.08 0)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Vishay:SUD50P04-08-BE3"
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "Q"
-				(at 4.953 1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "SUD50P04-08-BE3"
-				(at 4.953 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_TO-252-2"
-				(at 4.953 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.vishay.com/docs/68903/sud50p04-08.pdf"
-				(at 5.08 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Description" "-50A Id, -40V Vds, TrenchFET P-Channel Power MOSFET, 8.1mOhm Ron, 159nC Qg, -55 to 150 °C, TO-252-2"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "HCP65_TO-252-2"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "2.38"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Name" "Vishay"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Part_Number" "SUD50P04-08-BE3"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SUD50P04-08-BE3_0_1"
-				(polyline
-					(pts
-						(xy 0.254 1.905) (xy 0.254 -1.905)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.254 0) (xy -2.54 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 2.286) (xy 0.762 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 0.508) (xy 0.762 -0.508)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 -1.27) (xy 0.762 -2.286)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 1.651 0)
-					(radius 2.794)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 2.54) (xy 2.54 1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.54 1.778)
-					(radius 0.254)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(circle
-					(center 2.54 -1.778)
-					(radius 0.254)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SUD50P04-08-BE3_1_1"
-				(pin input line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "G"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 5.08 270)
-					(length 2.54)
-					(name "D"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 -5.08 90)
-					(length 2.54)
-					(name "S"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Littlefuse:SMAJ20A"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMAJ20A"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_D_SMA"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
-				(at -1.27 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "400W unidirectional Transient Voltage Suppressor, 20.0Vr, SMA(DO-214AC)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "unidirectional diode TVS voltage suppressor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "HCP65_D_SMA"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "2.44"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Name" "Littelfuse"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Part_Number" "SMAJ20A"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SMAJ20A_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SMAJ20A_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Coilcraft:XAL7030-103MEC"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "L"
-				(at -1.27 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "10µH"
-				(at 1.905 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_L_Coilcraft_XAL7030-103"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.coilcraft.com/pdfs/xal7030.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "10µH shielded power inductor, 7.5 x 7.5 x 3.1mm, 7.7A saturation, 69.5mΩ"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "inductor choke coil reactor magnetic"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "HCP65_L_Coilcraft_XAL7030-103"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "3.1"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Name" "Coilcraft"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Part_Number" "XAL7030-103MEC"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Part Number" "994-XAL7030-103MEC"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Price/Stock" "https://www.mouser.com/ProductDetail/994-XAL7030-103MEC"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "XAL7030-103MEC_0_1"
-				(arc
-					(start 0 2.54)
-					(mid 0.6323 1.905)
-					(end 0 1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 1.27)
-					(mid 0.6323 0.635)
-					(end 0 0)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 0)
-					(mid 0.6323 -0.635)
-					(end 0 -1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 -1.27)
-					(mid 0.6323 -1.905)
-					(end 0 -2.54)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "XAL7030-103MEC_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Panasonic:EEE-FK1V470P"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 0.635 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "47µF 35V"
-				(at 0.635 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "HCP65_Parts:HCP65_CP_Elec_6.3x5.8"
-				(at 0.9652 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1209.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "47µF 35V aluminium electrolytic, SMD 6.3 x 5.8mm"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "cap capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "HCP65_CP_Elec_6.3x5.8"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "5.8"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Name" "Panasonic"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer_Part_Number" "EEE-FK1V470P"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Mouser Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Part Number" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Arrow Price/Stock" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "EEE-FK1V470P_0_1"
-				(rectangle
-					(start -2.286 0.508)
-					(end 2.286 1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.778 2.286) (xy -0.762 2.286)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 2.794) (xy -1.27 1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 2.286 -0.508)
-					(end -2.286 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-			)
-			(symbol "EEE-FK1V470P_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2039,6 +1062,346 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "HCP65:Pin_01x04"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Pin_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_Pin_1x04"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "1 x 4 pin header, 2.54mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Pin_01x04_0_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Pin_01x04_1_1"
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "HCP65:Pin_01x06"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Pin_01x06"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_Pin_1x06"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "1 x 6 pin header, 2.54mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Pin_01x06_0_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Pin_01x06_1_1"
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "HCP65:R_0805"
 			(pin_numbers
 				(hide yes)
@@ -2140,6 +1503,237 @@
 					(at 5.08 0 180)
 					(length 0.72)
 					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Littlefuse:SMAJ20A"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SMAJ20A"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_D_SMA"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
+				(at -1.27 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "400W unidirectional Transient Voltage Suppressor, 20.0Vr, SMA(DO-214AC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "2.44"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Name" "Littelfuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Part_Number" "SMAJ20A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Part Number" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Price/Stock" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Part Number" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Price/Stock" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "unidirectional diode TVS voltage suppressor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "HCP65_D_SMA"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SMAJ20A_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SMAJ20A_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2407,6 +2001,607 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Panasonic:EEE-FK1V470P"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "47µF 35V"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_CP_Elec_6.3x5.8"
+				(at 40.64 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1209.pdf"
+				(at 58.42 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "47µF 35V aluminium electrolytic, SMD 6.3 x 5.8mm"
+				(at 49.53 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "5.8"
+				(at 26.67 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Name" "Panasonic"
+				(at 29.21 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Part_Number" "EEE-FK1V470P"
+				(at 31.75 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "HCP65_CP_Elec_6.3x5.8"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "EEE-FK1V470P_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286) (xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794) (xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "EEE-FK1V470P_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Vishay:SUD50P04-08-BE3"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 4.953 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SUD50P04-08-BE3"
+				(at 4.953 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_TO-252-2"
+				(at 4.953 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.vishay.com/docs/68903/sud50p04-08.pdf"
+				(at 5.08 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "-50A Id, -40V Vds, TrenchFET P-Channel Power MOSFET, 8.1mOhm Ron, 159nC Qg, -55 to 150 °C, TO-252-2"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "2.38"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Name" "Vishay"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer_Part_Number" "SUD50P04-08-BE3"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Part Number" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Mouser Price/Stock" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Part Number" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Arrow Price/Stock" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "TrenchFET P-Channel Power MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "HCP65_TO-252-2"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SUD50P04-08-BE3_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SUD50P04-08-BE3_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Wurth_Elektronik:150224SS73100"
 			(pin_names
 				(offset 0.762)
@@ -2414,8 +2609,12 @@
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "LED"
-				(at 0 1.905 0)
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2425,36 +2624,44 @@
 			)
 			(property "Value" "150224SS73100"
 				(at 12.065 -13.335 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify bottom)
-					(hide yes)
 				)
 			)
 			(property "Footprint" "SamacSys_Parts:150224SS73100A"
 				(at 3.81 -8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Datasheet" "http://www.farnell.com/datasheets/2301711.pdf"
 				(at 3.81 -10.795 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Description" "red LED"
 				(at 0 -3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2464,77 +2671,91 @@
 			)
 			(property "Height" "1.31"
 				(at 3.81 -15.875 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Manufacturer_Name" "Wurth Elektronik"
 				(at 3.81 -18.415 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Manufacturer_Part_Number" "150224SS73100"
 				(at 3.81 -20.955 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Mouser Part Number" "710-150224SS73100"
 				(at 3.81 -23.495 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/150224SS73100?qs=5aG0NVq1C4xYrTr%2FIVl59g%3D%3D"
 				(at 3.81 -26.035 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 					(justify left bottom)
-					(hide yes)
 				)
 			)
 			(property "Silkscreen" "red"
 				(at 5.715 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(hide yes)
 				)
 			)
 			(property "Garbage" "Red LED"
-				(at 0 0 0)
+				(at 7.62 -27.94 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(hide yes)
 				)
 			)
 			(symbol "150224SS73100_0_0"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
-					(name "~"
+					(name ""
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2552,7 +2773,7 @@
 				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
-					(name "~"
+					(name ""
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2572,18 +2793,6 @@
 				(polyline
 					(pts
 						(xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.27) (xy -0.635 1.905)
 					)
 					(stroke
 						(width 0.1524)
@@ -2617,7 +2826,20 @@
 						(type outline)
 					)
 				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy -0.635 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 			)
+			(embedded_fonts no)
 		)
 		(symbol "power:PWR_FLAG"
 			(power global)
@@ -2737,7 +2959,7 @@
 	)
 	(text "Makes the cards' 12V from the 18V supply, in place of the mainboards' L7812s: one Diodes Inc AP63300WU-7 (3A synchronous buck, 500kHz) for each rail.\nMainboard Full fits all three (12V_{0}, 12V_{1}, 12V_{2}); Mainboard Small fits rail 0 alone, leaving out U2, U3, L2, L3, C3, C4,\nC7-C10, C12, C13, C15, C16, R3, R4, R6, R7, R9, R10, LED2 and LED3 (Kicad/Computer/Power/PowerPlan.txt).  Both fit J1-J4, which hold the board.\n\nThe jack, its fuse and the power switch are on the mainboard.  18V Switched comes in on J1 and goes through Q1, which blocks a reversed\nsupply (D1, a 9.1V zener, holds its gate 9.1V below its source).  D2 clamps 18V at 32.4V, under the AP63300's 35V, and C1 damps the long\ntracks to the switch.  18V goes back out on J1 pin 4, for a later supply.\n\nEach regulator is its datasheet's Table 1 for 12V, but for commoner feedback resistors: 10µF in, 0.1μF from BST to SW, 10µH, 2 x 22µF out, 470K over 33K (both 1%)\n(0.8V x (1 + 470 / 33) = 12.19V) with 12pF across the 470K.  EN is tied to VIN: the regulator starts by itself (3.7V at most).\nKeep each SW node, its inductor and its capacitors close (the datasheet's Figure 39).  The LEDs show each rail."
 		(exclude_from_sim no)
-		(at 25.4 182.88 0)
+		(at 65.024 233.426 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2746,18 +2968,1214 @@
 		)
 		(uuid "16d7c7af-9490-47d0-842d-8bff96faad46")
 	)
-	(label "12V_{1}"
-		(at 142.24 144.78 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(junction
+		(at 120.65 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "06bb35e5-201d-4116-89a1-5d540055268b")
+	)
+	(junction
+		(at 110.49 45.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "11d7b55c-5350-48e9-adcc-61b3e4a1e3b3")
+	)
+	(junction
+		(at 110.49 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "14fc61d7-8f00-4e4b-bd9f-bbfb4c0ff591")
+	)
+	(junction
+		(at 120.65 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1a8f61f8-bc70-4a0e-a870-7a950cb85a2d")
+	)
+	(junction
+		(at 110.49 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1b8789d4-e121-4b5a-950f-c0cf5ece9cb4")
+	)
+	(junction
+		(at 100.33 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2c476cea-4d09-4382-a561-c5441cbad8f2")
+	)
+	(junction
+		(at 132.08 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "552c2afb-d9ea-41ad-b49d-4ab3b122748c")
+	)
+	(junction
+		(at 110.49 123.19)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5c6c344d-3878-4710-95a5-ca4a3ffe0f5e")
+	)
+	(junction
+		(at 132.08 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7f20c75b-2f8d-4d5f-bee9-7a2e8e8e53e7")
+	)
+	(junction
+		(at 120.65 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "814d8a26-ae54-4258-ac72-90280e3d104b")
+	)
+	(junction
+		(at 52.07 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "83f95655-2866-4920-902f-ac4ef3235792")
+	)
+	(junction
+		(at 132.08 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "865fa642-acd7-4843-91f4-c7abc23562c2")
+	)
+	(junction
+		(at 110.49 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "880ba2f9-8fce-49cc-9e49-03b41ead2c3e")
+	)
+	(junction
+		(at 100.33 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8fc84388-9e93-4801-9d07-2c4407712a87")
+	)
+	(junction
+		(at 52.07 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "951c2a13-c1b9-4c28-a6a0-acbe93a26f57")
+	)
+	(junction
+		(at 100.33 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a8d12e8c-300f-438b-a0fa-218de70cb25d")
+	)
+	(junction
+		(at 227.33 62.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bf6bcf9c-a7fd-4d86-9e4d-5396b9425cb7")
+	)
+	(junction
+		(at 193.04 78.74)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d6473537-b88a-4297-bb2f-507ab219576e")
+	)
+	(junction
+		(at 110.49 85.09)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "db8b9945-5b16-4ab8-9296-00124b360184")
+	)
+	(junction
+		(at 52.07 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f2d713ae-1a74-4487-aa89-dddef3114cd6")
+	)
+	(junction
+		(at 203.2 78.74)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fcadea46-1761-496b-804d-12f74f391220")
+	)
+	(wire
+		(pts
+			(xy 100.33 69.85) (xy 99.06 69.85)
 		)
-		(uuid "01f9d6bc-2d53-4dab-90fc-9473a2d1d87e")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03bdedc9-c510-4ae2-9394-348fe8b36ec0")
+	)
+	(wire
+		(pts
+			(xy 101.6 113.03) (xy 100.33 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0abc63f9-3b33-45c0-8237-e3061b312726")
+	)
+	(wire
+		(pts
+			(xy 58.42 110.49) (xy 52.07 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b2dde40-3f65-4bf9-a4a1-53dc9c1ab629")
+	)
+	(wire
+		(pts
+			(xy 83.82 38.1) (xy 100.33 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c7b1c16-7750-45aa-b3d1-bc8cc93371b4")
+	)
+	(wire
+		(pts
+			(xy 120.65 113.03) (xy 132.08 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0d985a5c-af4c-4e8f-b15e-83bc47263b8a")
+	)
+	(wire
+		(pts
+			(xy 227.33 62.23) (xy 233.68 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e4fcee1-45d9-4184-8be2-b98d86abf88e")
+	)
+	(wire
+		(pts
+			(xy 83.82 72.39) (xy 91.44 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "106fa7f5-7fa1-4515-9878-c96f04f9108d")
+	)
+	(wire
+		(pts
+			(xy 203.2 53.34) (xy 227.33 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "114f871e-35bf-4da3-91f7-1b1ddb49ff29")
+	)
+	(wire
+		(pts
+			(xy 100.33 69.85) (xy 100.33 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1175f528-52b3-42d9-b1ae-415e0f1559be")
+	)
+	(wire
+		(pts
+			(xy 120.65 113.03) (xy 120.65 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1274c099-a6d1-48c8-b107-0115dc820d75")
+	)
+	(wire
+		(pts
+			(xy 52.07 74.93) (xy 58.42 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13ea55f2-82c1-4838-bc90-c3651b414de7")
+	)
+	(wire
+		(pts
+			(xy 83.82 110.49) (xy 91.44 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "144d7abf-c259-4e38-9b6a-38f513a3abbe")
+	)
+	(wire
+		(pts
+			(xy 120.65 107.95) (xy 124.46 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "17363d47-a49a-4606-938a-e82ddfc5e333")
+	)
+	(wire
+		(pts
+			(xy 120.65 82.55) (xy 120.65 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "197ca6f8-c1b1-4363-9e45-850cba886f54")
+	)
+	(wire
+		(pts
+			(xy 110.49 113.03) (xy 120.65 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b74b1e8-ccbc-43b4-9447-fc3481378d99")
+	)
+	(wire
+		(pts
+			(xy 52.07 35.56) (xy 58.42 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1cfc4ce0-da84-4e4d-a915-22a1feab6b47")
+	)
+	(wire
+		(pts
+			(xy 110.49 45.72) (xy 110.49 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e8c1631-a432-4563-bf44-fc61e5c16add")
+	)
+	(wire
+		(pts
+			(xy 147.32 74.93) (xy 147.32 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2054d5f4-fe7d-4449-a0df-42766cb69445")
+	)
+	(wire
+		(pts
+			(xy 52.07 97.79) (xy 52.07 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20869118-b8c6-4adb-952c-41292f86ec60")
+	)
+	(wire
+		(pts
+			(xy 100.33 115.57) (xy 100.33 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "22ccc257-d31d-40ed-854c-26f88cb0f5f0")
+	)
+	(wire
+		(pts
+			(xy 110.49 85.09) (xy 110.49 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "24d7b94b-ae50-4315-9a57-e1bbfc80e181")
+	)
+	(wire
+		(pts
+			(xy 147.32 92.71) (xy 147.32 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25be6680-4189-4ef3-badb-29740abdf311")
+	)
+	(wire
+		(pts
+			(xy 83.82 113.03) (xy 100.33 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29457aed-899e-4ea5-88ef-fc9a0468eff1")
+	)
+	(wire
+		(pts
+			(xy 101.6 35.56) (xy 100.33 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2b648f67-42e5-468b-9fb1-715cfe0d049b")
+	)
+	(wire
+		(pts
+			(xy 203.2 53.34) (xy 203.2 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d7e6213-fef5-4698-b5b4-6a68c5e29f2a")
+	)
+	(wire
+		(pts
+			(xy 120.65 120.65) (xy 120.65 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3452461e-5b91-4ed5-8fee-8b6215dc5883")
+	)
+	(wire
+		(pts
+			(xy 91.44 107.95) (xy 93.98 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "353028e0-b649-4c11-aa03-70befe45df88")
+	)
+	(wire
+		(pts
+			(xy 100.33 85.09) (xy 110.49 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "368c34e9-a5c2-4714-8f45-5c4f5b0fb29a")
+	)
+	(wire
+		(pts
+			(xy 193.04 88.9) (xy 193.04 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "377b90ee-2485-4654-b1d6-2165fa099a4a")
+	)
+	(wire
+		(pts
+			(xy 203.2 78.74) (xy 222.25 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38590a6a-cf75-4099-bebe-1b018a2ab0f8")
+	)
+	(wire
+		(pts
+			(xy 120.65 113.03) (xy 120.65 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ad62d17-90f9-490c-b2f3-34e9f530ef78")
+	)
+	(wire
+		(pts
+			(xy 175.26 78.74) (xy 193.04 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c43f055-6624-4b26-93ea-ff43b149359f")
+	)
+	(wire
+		(pts
+			(xy 100.33 107.95) (xy 99.06 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e45d121-3f4b-43e9-882e-85ecd50ade98")
+	)
+	(wire
+		(pts
+			(xy 100.33 123.19) (xy 110.49 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "40c13cdb-79f1-4571-a6bd-6393d8004eb1")
+	)
+	(wire
+		(pts
+			(xy 52.07 33.02) (xy 52.07 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "432eff22-50cd-49e5-8b1a-3abd3b126554")
+	)
+	(wire
+		(pts
+			(xy 101.6 74.93) (xy 100.33 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a641e64-b3b7-420e-8e9c-e70d5a876b11")
+	)
+	(wire
+		(pts
+			(xy 132.08 35.56) (xy 147.32 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b7e3423-9dc8-4f8f-9a4d-d104bd7ac47b")
+	)
+	(wire
+		(pts
+			(xy 110.49 74.93) (xy 120.65 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4dd87e60-3e7e-4ecc-a1fa-be0f2eb44549")
+	)
+	(wire
+		(pts
+			(xy 110.49 85.09) (xy 110.49 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e9e796d-f373-44d4-bc82-2bcefb0fb4ab")
+	)
+	(wire
+		(pts
+			(xy 52.07 110.49) (xy 52.07 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56e1fb08-4af3-4ec7-b73d-d6fdabe0576f")
+	)
+	(wire
+		(pts
+			(xy 58.42 33.02) (xy 52.07 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "57e469d5-b1ba-4081-bbbc-797fdcfc78a7")
+	)
+	(wire
+		(pts
+			(xy 120.65 74.93) (xy 132.08 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d5a0f3b-8ad1-4f75-ad8d-c492011dda40")
+	)
+	(wire
+		(pts
+			(xy 110.49 45.72) (xy 110.49 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f66e492-d190-4e76-a7f5-21cafed9ca9f")
+	)
+	(wire
+		(pts
+			(xy 109.22 74.93) (xy 110.49 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f862d15-2a99-4d1e-b4b6-1dda349381c4")
+	)
+	(wire
+		(pts
+			(xy 147.32 35.56) (xy 147.32 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "625d43f7-cad0-4b26-9d8e-65d1b2a0866b")
+	)
+	(wire
+		(pts
+			(xy 91.44 33.02) (xy 91.44 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6443d236-caf9-4212-b4e4-a59e394c70df")
+	)
+	(wire
+		(pts
+			(xy 52.07 58.42) (xy 52.07 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "651d09e2-fd24-45f6-8220-c9c1048e272c")
+	)
+	(wire
+		(pts
+			(xy 120.65 123.19) (xy 110.49 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b04c8f6-234d-418d-b1ea-7d058605a001")
+	)
+	(wire
+		(pts
+			(xy 227.33 62.23) (xy 227.33 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c193c3e-b7b1-42ed-a10f-674612e2ca3e")
+	)
+	(wire
+		(pts
+			(xy 120.65 74.93) (xy 120.65 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71c55052-fb8d-4b05-a7fc-f9a37f22e5c8")
+	)
+	(wire
+		(pts
+			(xy 83.82 115.57) (xy 100.33 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "72a8607a-3c6b-489f-8758-a790a2b04954")
+	)
+	(wire
+		(pts
+			(xy 132.08 92.71) (xy 132.08 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "742e89b4-e43b-4bdd-afee-1d44fc88799b")
+	)
+	(wire
+		(pts
+			(xy 147.32 130.81) (xy 147.32 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7643896f-1a6d-4b14-ad00-1dca4280b294")
+	)
+	(wire
+		(pts
+			(xy 91.44 72.39) (xy 91.44 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79bf2b66-b0c2-4f47-82d6-29cb8848fa41")
+	)
+	(wire
+		(pts
+			(xy 132.08 74.93) (xy 132.08 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ad8b25e-4385-440a-a03a-1fece5d4df1f")
+	)
+	(wire
+		(pts
+			(xy 203.2 78.74) (xy 203.2 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f397ced-ecfe-49af-8669-df58364a41be")
+	)
+	(wire
+		(pts
+			(xy 100.33 30.48) (xy 99.06 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80ab594e-a3d5-46f9-a012-9312d677b9ec")
+	)
+	(wire
+		(pts
+			(xy 132.08 74.93) (xy 147.32 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8107be0d-d9fe-4023-8974-227f024b4ee2")
+	)
+	(wire
+		(pts
+			(xy 120.65 45.72) (xy 110.49 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "817b12c9-3d27-491d-876f-cdb6de537a0a")
+	)
+	(wire
+		(pts
+			(xy 120.65 69.85) (xy 124.46 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d36caeb-15be-4909-bbd5-c63dd554a464")
+	)
+	(wire
+		(pts
+			(xy 132.08 113.03) (xy 132.08 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ea06770-e884-48d3-9811-a3b20f56bd78")
+	)
+	(wire
+		(pts
+			(xy 147.32 53.34) (xy 147.32 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fc94d11-4bed-4824-9ccf-a1b4077046a5")
+	)
+	(wire
+		(pts
+			(xy 110.49 52.07) (xy 110.49 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94f03e23-8126-47ba-a2c3-b78844fbc11b")
+	)
+	(wire
+		(pts
+			(xy 129.54 30.48) (xy 142.24 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "985ce393-2721-47e0-9d07-f7113b4a215b")
+	)
+	(wire
+		(pts
+			(xy 132.08 113.03) (xy 147.32 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "988753d2-c95c-4dda-8341-4a590434d54b")
+	)
+	(wire
+		(pts
+			(xy 120.65 43.18) (xy 120.65 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9943fe9b-6810-4ef7-a0bf-4ceac730b41e")
+	)
+	(wire
+		(pts
+			(xy 129.54 107.95) (xy 142.24 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99552e81-2ad3-497b-8146-be667f273cb3")
+	)
+	(wire
+		(pts
+			(xy 83.82 74.93) (xy 100.33 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9b24725d-25a7-417a-bc6c-48b16d988ee3")
+	)
+	(wire
+		(pts
+			(xy 120.65 85.09) (xy 110.49 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ebd576b-8a5b-400e-8633-1e10c3ff98a0")
+	)
+	(wire
+		(pts
+			(xy 110.49 123.19) (xy 110.49 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ec6fd96-84be-4f41-b141-165c7ce90194")
+	)
+	(wire
+		(pts
+			(xy 100.33 38.1) (xy 100.33 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a25ddc30-e5f7-4b5e-8e34-22c00db02997")
+	)
+	(wire
+		(pts
+			(xy 83.82 35.56) (xy 100.33 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a587e573-140d-4cc5-9d69-552c49968841")
+	)
+	(wire
+		(pts
+			(xy 120.65 30.48) (xy 124.46 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "abf1e7d6-9d42-42f4-a356-5842dba923a9")
+	)
+	(wire
+		(pts
+			(xy 83.82 33.02) (xy 91.44 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "afd39a42-7677-4af9-a73b-42711cfc7c8a")
+	)
+	(wire
+		(pts
+			(xy 120.65 35.56) (xy 120.65 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2d42496-1be0-43cb-9b86-76e7f9ae70a8")
+	)
+	(wire
+		(pts
+			(xy 110.49 35.56) (xy 110.49 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b81d112b-b1d0-42b6-8393-88210230591a")
+	)
+	(wire
+		(pts
+			(xy 129.54 69.85) (xy 142.24 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ba831455-4b58-4054-b62f-9eb34fd71187")
+	)
+	(wire
+		(pts
+			(xy 100.33 30.48) (xy 100.33 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bba50452-cc84-498e-89af-bbf1b69975b7")
+	)
+	(wire
+		(pts
+			(xy 110.49 113.03) (xy 110.49 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bccae259-9a9e-455a-b92f-f4ed26db8902")
+	)
+	(wire
+		(pts
+			(xy 175.26 78.74) (xy 175.26 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdd4ce23-9c9f-4599-89a5-aca44fc042de")
+	)
+	(wire
+		(pts
+			(xy 109.22 113.03) (xy 110.49 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bde7aa0b-f5c8-4b12-a8a9-ab4581ff1a4f")
+	)
+	(wire
+		(pts
+			(xy 91.44 69.85) (xy 93.98 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c07f48d8-8976-4972-a130-247ae03c1482")
+	)
+	(wire
+		(pts
+			(xy 227.33 53.34) (xy 227.33 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3027703-cf12-40e6-a077-e1068cd2bdf1")
+	)
+	(wire
+		(pts
+			(xy 110.49 129.54) (xy 110.49 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3773c80-90a0-4d7d-9d3f-b052b47a946d")
+	)
+	(wire
+		(pts
+			(xy 120.65 35.56) (xy 132.08 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c430d825-50f8-4408-852e-800655e51be6")
+	)
+	(wire
+		(pts
+			(xy 91.44 30.48) (xy 93.98 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4f255ff-de7d-4785-bab2-9aa84f0b19ef")
+	)
+	(wire
+		(pts
+			(xy 91.44 110.49) (xy 91.44 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5d5503d-92c1-40bd-ab56-7cf62fa7cf6a")
+	)
+	(wire
+		(pts
+			(xy 110.49 91.44) (xy 110.49 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c882852c-5db1-4866-be76-ae8359261c45")
+	)
+	(wire
+		(pts
+			(xy 83.82 77.47) (xy 100.33 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cf344a89-4468-4a05-a7ab-13b9e7c0346d")
+	)
+	(wire
+		(pts
+			(xy 109.22 35.56) (xy 110.49 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cfa528be-f70e-4042-b822-f131c407f399")
+	)
+	(wire
+		(pts
+			(xy 52.07 72.39) (xy 52.07 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d286b487-8f2b-4b22-9578-ff03dc951ed9")
+	)
+	(wire
+		(pts
+			(xy 58.42 72.39) (xy 52.07 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d5a62319-b69d-48c2-98c8-038a0e6767b8")
+	)
+	(wire
+		(pts
+			(xy 110.49 35.56) (xy 120.65 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d8ed2337-2d00-497f-8e7e-b750cc27b25e")
+	)
+	(wire
+		(pts
+			(xy 110.49 74.93) (xy 110.49 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da8e4b83-c048-4053-8163-0b72cd9e570f")
+	)
+	(wire
+		(pts
+			(xy 193.04 78.74) (xy 203.2 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1d3a581-c0c7-4daa-beaa-f275a9277c1f")
+	)
+	(wire
+		(pts
+			(xy 110.49 123.19) (xy 110.49 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e372605e-276b-4dfd-bc37-4964be8eb2b8")
+	)
+	(wire
+		(pts
+			(xy 132.08 130.81) (xy 132.08 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e5e00f62-c9ac-4949-b7e7-94e19a9fa743")
+	)
+	(wire
+		(pts
+			(xy 132.08 35.56) (xy 132.08 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea23c4e6-70a4-4db3-b709-9e5e5a1be295")
+	)
+	(wire
+		(pts
+			(xy 120.65 35.56) (xy 120.65 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea92960f-f256-41c1-8e5d-4f4be87d88f5")
+	)
+	(wire
+		(pts
+			(xy 100.33 107.95) (xy 100.33 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eaf9fb0e-9aaf-466e-88ca-eea08e84e93b")
+	)
+	(wire
+		(pts
+			(xy 132.08 53.34) (xy 132.08 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "edc9c379-cd95-4c01-b9d5-cb68db31f320")
+	)
+	(wire
+		(pts
+			(xy 120.65 74.93) (xy 120.65 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eecc3365-58ad-46da-a40f-9c1d9e2efef4")
+	)
+	(wire
+		(pts
+			(xy 100.33 77.47) (xy 100.33 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efb008e3-da4f-4445-8828-b23935afe5ad")
+	)
+	(wire
+		(pts
+			(xy 52.07 113.03) (xy 58.42 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efe71b7a-3e32-4720-8a3d-3e28d4d8f1f5")
+	)
+	(wire
+		(pts
+			(xy 147.32 113.03) (xy 147.32 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f505c3f0-2974-4445-abf9-afb054daef9d")
+	)
+	(wire
+		(pts
+			(xy 218.44 115.57) (xy 212.09 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f933cf22-0ecc-4217-8a09-4ffb0c6cd55a")
+	)
+	(wire
+		(pts
+			(xy 52.07 135.89) (xy 52.07 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd35ab5d-9d0a-4357-ac92-15b839823a8a")
+	)
+	(wire
+		(pts
+			(xy 100.33 45.72) (xy 110.49 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ffe81f75-7601-44f9-ab3f-cc1d5fb30db3")
 	)
 	(label "GND"
-		(at 40.64 55.88 180)
+		(at 27.94 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2767,7 +4185,7 @@
 		(uuid "027a83e3-db46-41dc-af3b-3a7e54fed2e2")
 	)
 	(label "18V Switched"
-		(at 40.64 48.26 180)
+		(at 27.94 76.2 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2776,108 +4194,68 @@
 		)
 		(uuid "04f61b0c-c507-4b91-b6d9-60de44b2311b")
 	)
+	(label "BST 2"
+		(at 83.82 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "05c840ad-2831-491f-ad6f-5be77f1a69cd")
+	)
 	(label "GND"
-		(at 187.96 91.44 270)
+		(at 58.42 77.47 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
+		)
+		(uuid "076956f2-26c1-4935-800b-0931343a0c06")
+	)
+	(label "SW 2"
+		(at 99.06 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0a5338d7-e8b8-42eb-a063-0906b1b04360")
+	)
+	(label "GND"
+		(at 218.44 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
 		)
 		(uuid "0b388a9a-d70d-428d-afe8-7e4156c60f54")
 	)
-	(label "SW 2"
-		(at 259.08 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0c4054b9-ebf2-42d1-949a-a3c8562390da")
-	)
-	(label "FB 2"
-		(at 236.22 160.02 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0f57f52f-8a29-4664-bc32-2c1b327a7136")
-	)
-	(label "GND"
-		(at 193.04 140.97 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "0fcb0c4b-65f1-4f4a-9674-d9646c450778")
-	)
-	(label "18V"
-		(at 226.06 129.54 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "116c436c-58a2-4188-9568-bf164e594218")
-	)
-	(label "GND"
-		(at 279.4 157.48 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "12fdf5e3-aaec-4094-a6b1-f835360c158a")
-	)
-	(label "FB 2"
-		(at 236.22 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "14cfc461-2d68-4a79-8ab4-fb45b03c0beb")
-	)
-	(label "FB 0"
-		(at 48.26 160.02 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "155f1518-dd71-431f-9568-6d44e83460f1")
-	)
 	(label "FB 1"
-		(at 142.24 160.02 90)
+		(at 83.82 77.47 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "16388de6-c135-472f-8719-4814c2453d64")
+		(uuid "115916fb-6d43-4c29-8df5-abd7e98d632a")
 	)
 	(label "12V_{1}"
-		(at 193.04 135.89 90)
+		(at 110.49 74.93 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "1ab4ef48-c71e-4ca0-9de8-8b0bc8aecd18")
+		(uuid "13e71113-300c-4ce7-aff4-6e8439f22dac")
 	)
 	(label "18V"
-		(at 114.3 55.88 270)
+		(at 222.25 78.74 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2887,7 +4265,7 @@
 		(uuid "1b507c29-e608-446b-86e6-89be5b9288c7")
 	)
 	(label "18V Switched"
-		(at 40.64 50.8 180)
+		(at 27.94 78.74 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2896,48 +4274,18 @@
 		)
 		(uuid "1cec9c80-cbf1-4bd0-9398-094dce98be0c")
 	)
-	(label "18V"
-		(at 187.96 63.5 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "204b9ad5-6a72-4659-a95d-f0d43b1ff0f4")
-	)
-	(label "SW 1"
-		(at 157.48 129.54 0)
+	(label "GND"
+		(at 149.86 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "21b18388-86dc-4f73-97ef-f6018db5ee04")
-	)
-	(label "SW 0"
-		(at 71.12 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "22b1ac34-79a7-4446-bec1-d4a6f42132aa")
-	)
-	(label "12V_{0}"
-		(at 99.06 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "249e4091-180a-42bb-bac4-e46e74ccb45f")
+		(uuid "23f4a527-8563-42a8-b30d-4a87912be138")
 	)
 	(label "GND"
-		(at 40.64 58.42 180)
+		(at 27.94 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2946,48 +4294,8 @@
 		)
 		(uuid "24b4ef60-7ad5-45f4-a163-ed58815492ef")
 	)
-	(label "GND"
-		(at 177.8 140.97 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "268a49f5-bda5-4b33-a255-c2354db29058")
-	)
-	(label "GND"
-		(at 215.9 143.51 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "27c67344-82aa-411a-b710-e36056d676e0")
-	)
-	(label "GND"
-		(at 142.24 165.1 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "28c26565-7b82-4aaa-b430-dac064fb7e6c")
-	)
-	(label "18V"
-		(at 132.08 127 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2a2f79d0-f966-42dc-8c6d-e198931bf64f")
-	)
 	(label "12V_{2}"
-		(at 266.7 86.36 180)
+		(at 266.7 102.87 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2997,17 +4305,7 @@
 		(uuid "2a854883-f7d6-4ae6-9377-9d2a933b558d")
 	)
 	(label "GND"
-		(at 226.06 132.08 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2ac8ab45-4ecf-4fd3-87e3-f91c8dde92db")
-	)
-	(label "GND"
-		(at 83.82 140.97 270)
+		(at 132.08 53.34 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3017,7 +4315,7 @@
 		(uuid "2da86f13-c543-4101-b908-dd7d843e410c")
 	)
 	(label "12V_{2}"
-		(at 266.7 83.82 180)
+		(at 266.7 100.33 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3027,7 +4325,7 @@
 		(uuid "2f0132bc-6d72-4ae3-8ad0-435e297414e1")
 	)
 	(label "18V Switched"
-		(at 114.3 45.72 90)
+		(at 232.41 78.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3036,28 +4334,8 @@
 		)
 		(uuid "30f56060-a275-4760-897a-f6baa333d929")
 	)
-	(label "12V_{2}"
-		(at 259.08 143.51 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "360733df-8d3e-4759-9ff8-e3c7945d703a")
-	)
-	(label "18V"
-		(at 200.66 46.99 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "360ad019-d8d2-4251-8967-d10d3e143ab7")
-	)
 	(label "GND"
-		(at 266.7 81.28 180)
+		(at 266.7 97.79 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3066,48 +4344,38 @@
 		)
 		(uuid "3844b00e-0534-4b8d-acda-7f49bb9fede8")
 	)
-	(label "12V_{0}"
-		(at 83.82 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3b8e1a17-f377-43c7-8d02-ad5c381ff240")
-	)
 	(label "18V"
-		(at 168.91 50.8 180)
+		(at 58.42 113.03 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
+		(uuid "3b859477-f150-43cc-9822-b72d1cb242cf")
+	)
+	(label "18V"
+		(at 175.26 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
 		(uuid "3e2213e4-9d0e-47ac-9857-ffac45fa6495")
 	)
-	(label "LED 0"
-		(at 104.14 114.3 0)
+	(label "LED 1"
+		(at 142.24 69.85 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "403b5a3c-3b82-4cc3-af72-d77339a4fb81")
-	)
-	(label "12V_{1}"
-		(at 177.8 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4128463f-6b57-4aec-b0d2-2bc18118cbf7")
+		(uuid "3ec6e806-b089-490a-9629-a96c5fa32c84")
 	)
 	(label "GND"
-		(at 99.06 140.97 270)
+		(at 147.32 53.34 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3117,7 +4385,7 @@
 		(uuid "433b4cca-09d9-4b4b-9fd1-26fe41862ef1")
 	)
 	(label "12V_{0}"
-		(at 266.7 45.72 180)
+		(at 266.7 62.23 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3126,28 +4394,8 @@
 		)
 		(uuid "43541f92-0a65-43b3-81b0-1b28195ce707")
 	)
-	(label "18V"
-		(at 121.92 138.43 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "45a6029c-56cd-4fae-a7a7-1b2b62a945a9")
-	)
-	(label "FB 1"
-		(at 142.24 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "464b2b1e-be0b-476e-af2f-c5f6e63901d9")
-	)
 	(label "SW 0"
-		(at 63.5 129.54 0)
+		(at 83.82 35.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3157,7 +4405,7 @@
 		(uuid "486876d6-c9ed-4010-85ae-bfa3cfeb3a8f")
 	)
 	(label "GND"
-		(at 266.7 88.9 180)
+		(at 266.7 105.41 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3167,7 +4415,7 @@
 		(uuid "48f07432-2985-4a76-807a-d2e32efffeaf")
 	)
 	(label "FB 0"
-		(at 63.5 132.08 0)
+		(at 83.82 38.1 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3176,18 +4424,8 @@
 		)
 		(uuid "4ad08a6c-27af-4fca-9854-1a105be9c643")
 	)
-	(label "18V"
-		(at 132.08 129.54 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4d48520d-0fab-4be6-be40-a1ec42129424")
-	)
 	(label "12V_{0}"
-		(at 48.26 144.78 90)
+		(at 110.49 35.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3196,28 +4434,18 @@
 		)
 		(uuid "511a8825-b70c-41fd-a567-f945bf14e5e4")
 	)
-	(label "FB 1"
-		(at 157.48 132.08 0)
+	(label "GND"
+		(at 132.08 92.71 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "51a9a430-19c8-46a7-9838-102ebbae7282")
-	)
-	(label "12V_{2}"
-		(at 246.38 144.78 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "51c72212-bffb-428f-b295-6664042d869f")
+		(uuid "5587ffc1-0255-4087-b024-9d2c6dd629d4")
 	)
 	(label "GND"
-		(at 266.7 68.58 180)
+		(at 266.7 85.09 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3226,48 +4454,38 @@
 		)
 		(uuid "55f1b590-ca78-475f-8dd9-a5443950e2e7")
 	)
-	(label "BST 2"
-		(at 259.08 111.76 90)
+	(label "18V"
+		(at 58.42 74.93 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "561485eb-e1d5-447b-9920-be29a4dadcab")
-	)
-	(label "LED 2"
-		(at 292.1 114.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5ae5e3b4-f4fa-4643-8a1e-3f1829d5ea7b")
-	)
-	(label "12V_{2}"
-		(at 287.02 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5c975d51-8452-4150-b69d-0d8f0326a553")
-	)
-	(label "12V_{0}"
-		(at 58.42 144.78 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5ea43bc2-6d01-405d-8ac9-7fe810b7711f")
+		(uuid "58e578c8-e802-4d8d-a390-ddb16698db8c")
 	)
 	(label "GND"
-		(at 200.66 54.61 270)
+		(at 110.49 130.81 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5c5cc52d-ebe7-49c2-8e94-3791d760d1ff")
+	)
+	(label "GND"
+		(at 149.86 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5fb829f6-2c21-4127-86eb-394c2bca4fa0")
+	)
+	(label "GND"
+		(at 193.04 88.9 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3276,28 +4494,8 @@
 		)
 		(uuid "60d1420d-3996-4269-b738-c47afbf7ed58")
 	)
-	(label "BST 0"
-		(at 71.12 111.76 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "62d766e3-65e1-4a34-9ea9-e5b7bb60b689")
-	)
-	(label "FB 1"
-		(at 152.4 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6689067c-f438-44a5-9a28-8847039e408b")
-	)
 	(label "GND"
-		(at 134.62 93.98 0)
+		(at 238.76 62.23 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3307,67 +4505,27 @@
 		(uuid "67a9b4d3-ecc7-48e4-9cb8-30b322b6b0b8")
 	)
 	(label "LED 0"
-		(at 99.06 157.48 0)
+		(at 142.24 30.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "6a836c3d-d159-47e8-ba00-71e4bdf20174")
 	)
-	(label "FB 2"
-		(at 251.46 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6eb6b386-69e7-4d67-8989-a5f61e4f1293")
-	)
-	(label "FB 0"
-		(at 48.26 149.86 270)
+	(label "GND"
+		(at 52.07 135.89 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "6f410372-0c57-4289-9553-21e225a12cb0")
-	)
-	(label "12V_{1}"
-		(at 193.04 114.3 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "70601077-52ef-4b52-b75a-b215d8573f5c")
+		(uuid "6d4a7a8b-f2d4-4e55-a962-0909d726d676")
 	)
 	(label "18V"
-		(at 226.06 127 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "71060968-35a4-4b35-b09d-ea81fa382fab")
-	)
-	(label "BST 1"
-		(at 157.48 127 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "7a3cfb22-e07c-4ce2-847e-05c23eceddd4")
-	)
-	(label "18V"
-		(at 40.64 53.34 180)
+		(at 27.94 81.28 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3377,7 +4535,7 @@
 		(uuid "80d15db1-8a01-41fb-a2a3-f164e13b2a6d")
 	)
 	(label "18V"
-		(at 38.1 129.54 180)
+		(at 58.42 35.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3387,7 +4545,7 @@
 		(uuid "82b18949-655a-4dca-9102-c5b3d3e5a361")
 	)
 	(label "GND"
-		(at 266.7 40.64 180)
+		(at 266.7 57.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3396,28 +4554,18 @@
 		)
 		(uuid "832051d9-f70c-4839-8d39-8cb9f7bc6fd3")
 	)
-	(label "12V_{0}"
-		(at 71.12 143.51 270)
+	(label "18V"
+		(at 58.42 72.39 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "84db6b13-5766-4b4d-b1c8-befd793b55e7")
-	)
-	(label "18V"
-		(at 27.94 138.43 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "86c0ccc9-6d9f-4790-9e08-9e842c0088b9")
+		(uuid "886333da-ab7e-49d4-83e5-9c1465e4059a")
 	)
 	(label "12V_{1}"
-		(at 266.7 63.5 180)
+		(at 266.7 80.01 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3427,7 +4575,7 @@
 		(uuid "89e509d2-eeb2-43dd-8c04-14574ef2cbec")
 	)
 	(label "18V"
-		(at 38.1 127 180)
+		(at 58.42 33.02 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3436,38 +4584,18 @@
 		)
 		(uuid "8ac04208-c574-4dcf-ae80-7bef7d31aab6")
 	)
-	(label "SW 1"
-		(at 165.1 116.84 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8c58b3d8-9814-48ca-90e2-0f94273fb3e6")
-	)
 	(label "GND"
-		(at 185.42 157.48 180)
+		(at 149.86 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
-		)
-		(uuid "91b1565e-aaa6-427d-9593-5060216acdeb")
-	)
-	(label "GND"
-		(at 91.44 157.48 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "930f4071-3e61-4108-963b-f9bc0dcf6fb0")
 	)
 	(label "12V_{1}"
-		(at 266.7 66.04 180)
+		(at 266.7 82.55 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3476,28 +4604,18 @@
 		)
 		(uuid "9501f3f3-3a78-48d7-b0de-f33f3bc3a218")
 	)
-	(label "12V_{0}"
-		(at 99.06 114.3 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9673f754-c83b-4e1e-aadc-71f9cd81e988")
-	)
-	(label "SW 2"
-		(at 251.46 129.54 0)
+	(label "12V_{2}"
+		(at 110.49 113.03 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "967b859a-0630-43d7-b607-bb534a66f19c")
+		(uuid "95287ea7-383c-43e7-88f8-3d24b3ca8d09")
 	)
 	(label "GND"
-		(at 48.26 165.1 270)
+		(at 110.49 53.34 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3507,27 +4625,7 @@
 		(uuid "9732dff9-9459-4d20-8304-24f49eb1871e")
 	)
 	(label "GND"
-		(at 271.78 140.97 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9c86a0c0-48dc-48e7-878b-3fb6a408026b")
-	)
-	(label "12V_{1}"
-		(at 165.1 143.51 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9c91fc45-92a6-43f2-a48e-71307881174d")
-	)
-	(label "GND"
-		(at 38.1 132.08 180)
+		(at 58.42 38.1 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3536,58 +4634,48 @@
 		)
 		(uuid "a1c995a2-7835-4299-bd16-617ffce7cd2d")
 	)
-	(label "12V_{2}"
-		(at 271.78 135.89 90)
+	(label "GND"
+		(at 58.42 115.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a52e4f75-92b5-4964-9423-c496ba8304c8")
+	)
+	(label "LED 2"
+		(at 142.24 107.95 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a544a067-ff9c-4749-86a1-aedfc33fe96d")
+	)
+	(label "GND"
+		(at 132.08 130.81 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "aa27ac6a-cda1-44a4-ac90-78c517c5ae00")
+	)
+	(label "SW 2"
+		(at 83.82 113.03 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "abeb3602-4cbc-4db9-a19f-4d4a254ad0a6")
-	)
-	(label "FB 0"
-		(at 58.42 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "afab7784-0611-4319-9936-96be7ada89e1")
-	)
-	(label "FB 2"
-		(at 246.38 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b01f17d0-0aad-4776-9ad7-6539c5def2d5")
-	)
-	(label "12V_{1}"
-		(at 152.4 144.78 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b17454f6-b313-4dc9-bba6-3d8caa170b96")
+		(uuid "b1ea8113-ccac-4461-8383-5178b881b52e")
 	)
 	(label "GND"
-		(at 121.92 143.51 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b4c5a290-f053-42db-a4e6-4d6155471e99")
-	)
-	(label "GND"
-		(at 40.64 45.72 180)
+		(at 27.94 73.66 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3596,38 +4684,58 @@
 		)
 		(uuid "b5fa928d-01d5-4cf8-985d-8b1b4d6f7851")
 	)
-	(label "GND"
-		(at 132.08 132.08 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b8bed8fd-3a20-4714-9f91-f78a5d8f7cc0")
-	)
-	(label "18V"
-		(at 144.78 76.2 0)
+	(label "BST 1"
+		(at 83.82 72.39 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "c1ec7d82-2438-4825-b706-d7d5ebcbe61e")
+		(uuid "b62c6b70-6590-4e37-8c48-e534497f81ae")
 	)
-	(label "FET Gate"
-		(at 124.46 76.2 180)
+	(label "SW 1"
+		(at 83.82 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9e1d3f6-a65b-4cf2-bfaf-e6dd1bb8b832")
+	)
+	(label "GND"
+		(at 147.32 92.71 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
+		(uuid "bcb3347a-567c-4a25-b383-84fd00d60304")
+	)
+	(label "FET Gate"
+		(at 203.2 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
 		(uuid "c30cf505-f04a-4788-8ea4-8172c27af3b3")
 	)
+	(label "FB 2"
+		(at 83.82 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c43dd36b-3796-4c67-afb2-6e4512fc418b")
+	)
 	(label "12V_{0}"
-		(at 266.7 43.18 180)
+		(at 266.7 59.69 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3636,68 +4744,38 @@
 		)
 		(uuid "c4422bd6-d3c3-4f0a-825b-e880b8a149e9")
 	)
-	(label "BST 2"
-		(at 251.46 127 0)
+	(label "SW 1"
+		(at 99.06 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "c6b9ebba-d27d-46bb-a44c-8a21c90f941f")
-	)
-	(label "18V"
-		(at 215.9 138.43 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cc88ed49-b8a4-4e7e-bc2a-2861d815ea8d")
+		(uuid "c4b0895f-26fc-4848-8fb7-87066a63ff7a")
 	)
 	(label "GND"
-		(at 287.02 140.97 270)
+		(at 52.07 97.79 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "ce8a1334-f2c0-4a49-8305-ac2be58f2863")
-	)
-	(label "SW 2"
-		(at 259.08 116.84 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d0281243-57ff-4bd4-8167-47d345c443d3")
-	)
-	(label "FET Gate"
-		(at 129.54 93.98 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "da26229a-9b8b-4f56-8ce7-0216bcbd48f1")
-	)
-	(label "LED 1"
-		(at 198.12 114.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "da8580b3-7969-40ed-b11e-73bb13b7f63e")
+		(uuid "d0e6c278-3644-43e5-ae2c-85f0ea3cb9af")
 	)
 	(label "GND"
-		(at 27.94 143.51 270)
+		(at 110.49 92.71 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d2a8d13a-9543-4e27-aded-d3bf81ca86fb")
+	)
+	(label "GND"
+		(at 52.07 58.42 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3706,48 +4784,28 @@
 		)
 		(uuid "e1cc8828-c62f-44ca-b42d-568d6daf014a")
 	)
-	(label "LED 1"
-		(at 193.04 157.48 0)
+	(label "GND"
+		(at 147.32 130.81 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "e406f12c-df23-478f-8c24-d6896c30ce6e")
+		(uuid "e32ff1d0-fab4-4b61-91be-65f0149f74b1")
 	)
 	(label "GND"
-		(at 176.53 50.8 0)
+		(at 175.26 88.9 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "e730e863-8605-44af-9e57-78bf3bf0a77c")
 	)
-	(label "12V_{2}"
-		(at 236.22 144.78 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ea12cc5f-051c-4bed-b018-a81e3114d48c")
-	)
-	(label "SW 1"
-		(at 165.1 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eea5251f-28d8-4ea4-a250-4f6dba415488")
-	)
 	(label "GND"
-		(at 266.7 48.26 180)
+		(at 266.7 64.77 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3756,58 +4814,18 @@
 		)
 		(uuid "f1dfaa70-8268-4d64-ac9e-1c659ee1a6c5")
 	)
-	(label "GND"
-		(at 236.22 165.1 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f257b8c7-9bbd-44ef-ba62-4822b1b347bb")
-	)
-	(label "BST 1"
-		(at 165.1 111.76 90)
+	(label "FET Gate"
+		(at 227.33 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
-		)
-		(uuid "f3488dc4-d830-4150-81ca-9abab9e817af")
-	)
-	(label "FET Gate"
-		(at 106.68 50.8 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
 		)
 		(uuid "f4e36356-92c6-4834-94b5-dad940c4e85b")
 	)
-	(label "LED 2"
-		(at 287.02 157.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f6cf5bc6-b501-43a1-a291-d632ce5f05af")
-	)
-	(label "12V_{2}"
-		(at 287.02 114.3 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f6f04403-ccc6-4584-ad45-71d567a9f18a")
-	)
 	(label "GND"
-		(at 266.7 60.96 180)
+		(at 266.7 77.47 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3817,17 +4835,17 @@
 		(uuid "f7c05032-9e99-4444-ada1-2fb7adda9875")
 	)
 	(label "SW 0"
-		(at 71.12 116.84 270)
+		(at 99.06 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "f7e8523b-a988-4074-8f96-ddce080ce0a8")
 	)
 	(label "BST 0"
-		(at 63.5 127 0)
+		(at 83.82 33.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3836,9 +4854,19 @@
 		)
 		(uuid "f91399a0-d087-4872-8742-a52b07feadd4")
 	)
+	(label "18V"
+		(at 58.42 110.49 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fc619643-8d5e-4a9f-888b-618cf80c4275")
+	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 48.26 160.02 270)
+		(at 110.49 46.99 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3848,7 +4876,7 @@
 		(dnp no)
 		(uuid "040d5bac-0c5b-41b3-adb2-7e480ad3218b")
 		(property "Reference" "R8"
-			(at 50.546 161.544 90)
+			(at 112.776 48.514 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3859,7 +4887,7 @@
 			)
 		)
 		(property "Value" "33KΩ"
-			(at 50.546 163.83 90)
+			(at 112.776 50.8 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3870,7 +4898,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 48.26 160.02 0)
+			(at 110.49 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3881,7 +4909,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 160.02 0)
+			(at 110.49 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3892,7 +4920,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 48.26 160.02 0)
+			(at 110.49 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3919,7 +4947,8 @@
 	)
 	(symbol
 		(lib_id "Panasonic:EEE-FK1V470P")
-		(at 200.66 50.8 0)
+		(at 193.04 82.55 0)
+		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3929,28 +4958,29 @@
 		(dnp no)
 		(uuid "042e9cf5-74c1-466b-b752-b2960a94c260")
 		(property "Reference" "C1"
-			(at 201.295 48.26 0)
+			(at 192.405 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "47µF 35V"
-			(at 206.756 54.356 0)
+			(at 192.405 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
-					(bold yes)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_CP_Elec_6.3x5.8"
-			(at 200.66 50.8 0)
+			(at 152.4 88.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3961,7 +4991,7 @@
 			)
 		)
 		(property "Datasheet" "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1209.pdf"
-			(at 200.66 50.8 0)
+			(at 134.62 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3972,7 +5002,7 @@
 			)
 		)
 		(property "Description" "47µF 35V aluminium electrolytic, SMD 6.3 x 5.8mm"
-			(at 200.66 50.8 0)
+			(at 143.51 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3983,7 +5013,7 @@
 			)
 		)
 		(property "Height" "5.8"
-			(at 200.66 50.8 0)
+			(at 166.37 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3994,7 +5024,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Panasonic"
-			(at 200.66 50.8 0)
+			(at 163.83 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4005,51 +5035,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "EEE-FK1V470P"
-			(at 200.66 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Mouser Part Number" ""
-			(at 200.66 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Mouser Price/Stock" ""
-			(at 200.66 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Arrow Part Number" ""
-			(at 200.66 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Arrow Price/Stock" ""
-			(at 200.66 50.8 0)
+			(at 161.29 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4076,7 +5062,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 236.22 144.78 270)
+		(at 110.49 115.57 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4086,7 +5072,7 @@
 		(dnp no)
 		(uuid "0f6a1a41-92c6-4b19-8368-d1c0cf4997c5")
 		(property "Reference" "R7"
-			(at 238.506 146.304 90)
+			(at 111.76 117.094 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4097,7 +5083,7 @@
 			)
 		)
 		(property "Value" "470KΩ"
-			(at 238.506 148.59 90)
+			(at 111.76 119.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4108,7 +5094,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 236.22 144.78 0)
+			(at 110.49 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4119,7 +5105,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 236.22 144.78 0)
+			(at 110.49 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4130,7 +5116,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 236.22 144.78 0)
+			(at 110.49 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4157,7 +5143,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 177.8 135.89 270)
+		(at 132.08 77.47 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4167,7 +5153,7 @@
 		(dnp no)
 		(uuid "16f1f16c-d9ef-4020-8fa1-4d1fc417342f")
 		(property "Reference" "C7"
-			(at 180.086 137.414 90)
+			(at 134.366 78.994 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4178,7 +5164,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 180.086 139.7 90)
+			(at 134.366 81.28 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4189,7 +5175,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4200,7 +5186,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4211,7 +5197,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4222,7 +5208,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4233,7 +5219,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4244,7 +5230,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4255,7 +5241,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4266,7 +5252,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4277,7 +5263,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4288,7 +5274,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 177.8 135.89 0)
+			(at 132.08 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4315,7 +5301,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 48.26 144.78 270)
+		(at 110.49 38.1 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4325,7 +5311,7 @@
 		(dnp no)
 		(uuid "20b2cb58-44aa-47c8-916f-50f4cd9526eb")
 		(property "Reference" "R5"
-			(at 50.546 146.304 90)
+			(at 111.76 39.624 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4336,7 +5322,7 @@
 			)
 		)
 		(property "Value" "470KΩ"
-			(at 50.546 148.59 90)
+			(at 111.76 41.91 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4347,7 +5333,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 48.26 144.78 0)
+			(at 110.49 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4358,7 +5344,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 144.78 0)
+			(at 110.49 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4369,7 +5355,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 48.26 144.78 0)
+			(at 110.49 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4396,7 +5382,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 27.94 138.43 270)
+		(at 52.07 40.64 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4406,7 +5392,7 @@
 		(dnp no)
 		(uuid "337d2ae6-28ff-4c74-bfd3-00fdb2ef5f5a")
 		(property "Reference" "C2"
-			(at 30.226 139.954 90)
+			(at 52.832 40.894 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4417,7 +5403,7 @@
 			)
 		)
 		(property "Value" "10µF 50V"
-			(at 30.226 142.24 90)
+			(at 53.086 45.212 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4428,7 +5414,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4439,7 +5425,7 @@
 			)
 		)
 		(property "Datasheet" "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R1H106K250AC"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4450,7 +5436,7 @@
 			)
 		)
 		(property "Description" "10µF 50V X7R ceramic capacitor, 1210"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4461,7 +5447,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4472,7 +5458,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "TDK"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4483,7 +5469,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "C3225X7R1H106K250AC"
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4494,7 +5480,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4505,7 +5491,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4516,7 +5502,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4527,7 +5513,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 27.94 138.43 0)
+			(at 52.07 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4554,7 +5540,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 121.92 138.43 270)
+		(at 52.07 80.01 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4564,7 +5550,7 @@
 		(dnp no)
 		(uuid "367b8b6b-cfbe-460c-b6a7-5ba4dc27230d")
 		(property "Reference" "C3"
-			(at 124.206 139.954 90)
+			(at 52.832 80.264 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4575,7 +5561,7 @@
 			)
 		)
 		(property "Value" "10µF 50V"
-			(at 124.206 142.24 90)
+			(at 53.086 84.582 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4586,7 +5572,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4597,7 +5583,7 @@
 			)
 		)
 		(property "Datasheet" "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R1H106K250AC"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4608,7 +5594,7 @@
 			)
 		)
 		(property "Description" "10µF 50V X7R ceramic capacitor, 1210"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4619,7 +5605,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4630,7 +5616,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "TDK"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4641,7 +5627,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "C3225X7R1H106K250AC"
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4652,7 +5638,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4663,7 +5649,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4674,7 +5660,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4685,7 +5671,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 121.92 138.43 0)
+			(at 52.07 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4712,7 +5698,7 @@
 	)
 	(symbol
 		(lib_id "Coilcraft:XAL7030-103MEC")
-		(at 259.08 139.7 0)
+		(at 105.41 113.03 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4722,7 +5708,7 @@
 		(dnp no)
 		(uuid "45732085-fda2-4e3b-b707-a109beac24de")
 		(property "Reference" "L3"
-			(at 260.858 138.684 0)
+			(at 106.68 111.252 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4733,7 +5719,7 @@
 			)
 		)
 		(property "Value" "10µH"
-			(at 260.858 140.97 0)
+			(at 107.95 114.554 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4744,7 +5730,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_L_Coilcraft_XAL7030-103"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4755,7 +5741,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.coilcraft.com/pdfs/xal7030.pdf"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4766,7 +5752,7 @@
 			)
 		)
 		(property "Description" "10µH shielded power inductor, 7.5 x 7.5 x 3.1mm, 7.7A saturation, 69.5mΩ"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4777,7 +5763,7 @@
 			)
 		)
 		(property "Height" "3.1"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4788,7 +5774,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Coilcraft"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4799,7 +5785,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "XAL7030-103MEC"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4810,7 +5796,7 @@
 			)
 		)
 		(property "Mouser Part Number" "994-XAL7030-103MEC"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4821,7 +5807,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.com/ProductDetail/994-XAL7030-103MEC"
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4832,7 +5818,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4843,7 +5829,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 259.08 139.7 0)
+			(at 105.41 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4870,7 +5856,7 @@
 	)
 	(symbol
 		(lib_id "Diodes_Inc:AP63300WU-7")
-		(at 38.1 127 0)
+		(at 58.42 33.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4880,7 +5866,7 @@
 		(dnp no)
 		(uuid "4717bd80-aada-4350-a81b-049dcc405c13")
 		(property "Reference" "U1"
-			(at 50.8 121.92 0)
+			(at 71.12 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4890,7 +5876,7 @@
 			)
 		)
 		(property "Value" "AP63300WU-7"
-			(at 50.8 123.825 0)
+			(at 71.12 29.845 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4901,7 +5887,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_TSOT-23-6"
-			(at 38.1 127 0)
+			(at 80.01 50.165 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4909,10 +5895,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63300-AP63301.pdf"
-			(at 38.1 127 0)
+			(at 80.01 50.165 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4920,11 +5907,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Description" "3.8V to 32V input, 3A synchronous buck, 500kHz, PFM at light load, spread spectrum, TSOT26"
-			(at 38.1 127 0)
-			(hide yes)
+		(property "Description" "32V, 3A input buck converter"
+			(at 71.12 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4934,7 +5921,7 @@
 			)
 		)
 		(property "Height" "1"
-			(at 38.1 127 0)
+			(at 80.01 52.705 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4942,10 +5929,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Name" "Diodes Inc."
-			(at 38.1 127 0)
+			(at 80.01 55.245 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4953,10 +5941,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Part_Number" "AP63300WU-7"
-			(at 38.1 127 0)
+			(at 80.01 57.785 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4964,10 +5953,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Mouser Part Number" "621-AP63300WU-7"
-			(at 38.1 127 0)
+			(at 80.01 60.325 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4975,10 +5965,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Silkscreen" "T6"
-			(at 38.1 127 0)
+		(property "Silkscreen" "AP63300"
+			(at 80.01 47.625 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4986,6 +5977,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(pin "3"
@@ -5017,7 +6009,7 @@
 	)
 	(symbol
 		(lib_id "Diodes_Inc:AP63300WU-7")
-		(at 132.08 127 0)
+		(at 58.42 72.39 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5027,7 +6019,7 @@
 		(dnp no)
 		(uuid "4729257c-4d28-490c-8012-c1440f57f075")
 		(property "Reference" "U2"
-			(at 144.78 121.92 0)
+			(at 71.12 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5037,7 +6029,7 @@
 			)
 		)
 		(property "Value" "AP63300WU-7"
-			(at 144.78 123.825 0)
+			(at 71.12 69.215 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5048,7 +6040,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_TSOT-23-6"
-			(at 132.08 127 0)
+			(at 80.01 89.535 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5056,10 +6048,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63300-AP63301.pdf"
-			(at 132.08 127 0)
+			(at 80.01 89.535 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5067,11 +6060,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Description" "3.8V to 32V input, 3A synchronous buck, 500kHz, PFM at light load, spread spectrum, TSOT26"
-			(at 132.08 127 0)
-			(hide yes)
+		(property "Description" "32V, 3A input buck converter"
+			(at 71.12 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5081,7 +6074,7 @@
 			)
 		)
 		(property "Height" "1"
-			(at 132.08 127 0)
+			(at 80.01 92.075 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5089,10 +6082,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Name" "Diodes Inc."
-			(at 132.08 127 0)
+			(at 80.01 94.615 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5100,10 +6094,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Part_Number" "AP63300WU-7"
-			(at 132.08 127 0)
+			(at 80.01 97.155 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5111,10 +6106,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Mouser Part Number" "621-AP63300WU-7"
-			(at 132.08 127 0)
+			(at 80.01 99.695 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5122,10 +6118,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Silkscreen" "T6"
-			(at 132.08 127 0)
+		(property "Silkscreen" "AP63300"
+			(at 80.01 86.995 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5133,6 +6130,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(pin "3"
@@ -5164,7 +6162,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 287.02 135.89 270)
+		(at 147.32 115.57 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5174,7 +6172,7 @@
 		(dnp no)
 		(uuid "4f8fd58a-993b-4730-b0fe-8b7b8e42785c")
 		(property "Reference" "C10"
-			(at 289.306 137.414 90)
+			(at 149.606 117.094 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5185,7 +6183,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 289.306 139.7 90)
+			(at 149.606 119.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5196,7 +6194,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5207,7 +6205,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5218,7 +6216,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5229,7 +6227,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5240,7 +6238,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5251,7 +6249,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5262,7 +6260,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5273,7 +6271,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5284,7 +6282,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5295,7 +6293,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 287.02 135.89 0)
+			(at 147.32 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5322,7 +6320,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:Pin_01x06")
-		(at 45.72 50.8 0)
+		(at 33.02 78.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5332,7 +6330,7 @@
 		(dnp no)
 		(uuid "53c0b0c3-dc7f-401c-9f5c-21b5825ede53")
 		(property "Reference" "J1"
-			(at 45.72 43.18 0)
+			(at 33.02 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5342,7 +6340,7 @@
 			)
 		)
 		(property "Value" "Mainboard 18V"
-			(at 45.72 60.96 0)
+			(at 33.02 88.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5353,7 +6351,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_Pin_1x06"
-			(at 45.72 50.8 0)
+			(at 33.02 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5364,7 +6362,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 50.8 0)
+			(at 33.02 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5375,7 +6373,7 @@
 			)
 		)
 		(property "Description" "1 x 6 pin header, soldered through this board and the mainboard"
-			(at 45.72 50.8 0)
+			(at 33.02 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5414,7 +6412,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 58.42 144.78 270)
+		(at 120.65 38.1 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5424,7 +6422,7 @@
 		(dnp no)
 		(uuid "543e2590-8173-46a0-bd95-b3c585f0cdff")
 		(property "Reference" "C14"
-			(at 60.706 146.304 90)
+			(at 122.936 39.624 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5435,7 +6433,7 @@
 			)
 		)
 		(property "Value" "12pF"
-			(at 60.706 148.59 90)
+			(at 122.936 41.91 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5446,7 +6444,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 58.42 144.78 0)
+			(at 120.65 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5457,7 +6455,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 144.78 0)
+			(at 120.65 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5468,7 +6466,7 @@
 			)
 		)
 		(property "Description" "50V C0G"
-			(at 58.42 144.78 0)
+			(at 120.65 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5495,7 +6493,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:Pin_01x04")
-		(at 271.78 83.82 0)
+		(at 271.78 100.33 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5505,7 +6503,7 @@
 		(dnp no)
 		(uuid "560f524a-78c3-4054-846a-99609990df5f")
 		(property "Reference" "J4"
-			(at 271.78 78.74 0)
+			(at 271.78 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5515,7 +6513,7 @@
 			)
 		)
 		(property "Value" "Mainboard 12V_{2}"
-			(at 271.78 91.44 0)
+			(at 271.78 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5526,7 +6524,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_Pin_1x04"
-			(at 271.78 83.82 0)
+			(at 271.78 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5537,7 +6535,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 83.82 0)
+			(at 271.78 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5548,7 +6546,7 @@
 			)
 		)
 		(property "Description" "1 x 4 pin header, soldered through this board and the mainboard"
-			(at 271.78 83.82 0)
+			(at 271.78 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5581,7 +6579,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 142.24 160.02 270)
+		(at 110.49 86.36 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5591,7 +6589,7 @@
 		(dnp no)
 		(uuid "59f8c350-950d-44ca-a2d7-b5b71e3a7d86")
 		(property "Reference" "R9"
-			(at 144.526 161.544 90)
+			(at 112.776 87.884 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5602,7 +6600,7 @@
 			)
 		)
 		(property "Value" "33KΩ"
-			(at 144.526 163.83 90)
+			(at 112.776 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5613,7 +6611,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 142.24 160.02 0)
+			(at 110.49 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5624,7 +6622,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 160.02 0)
+			(at 110.49 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5635,7 +6633,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 142.24 160.02 0)
+			(at 110.49 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5662,7 +6660,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:Pin_01x04")
-		(at 271.78 63.5 0)
+		(at 271.78 80.01 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5672,7 +6670,7 @@
 		(dnp no)
 		(uuid "5ae4e174-eede-4656-ba5a-17de74955053")
 		(property "Reference" "J3"
-			(at 271.78 58.42 0)
+			(at 271.78 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5682,7 +6680,7 @@
 			)
 		)
 		(property "Value" "Mainboard 12V_{1}"
-			(at 271.78 71.12 0)
+			(at 271.78 87.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5693,7 +6691,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_Pin_1x04"
-			(at 271.78 63.5 0)
+			(at 271.78 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5704,7 +6702,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 63.5 0)
+			(at 271.78 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5715,7 +6713,7 @@
 			)
 		)
 		(property "Description" "1 x 4 pin header, soldered through this board and the mainboard"
-			(at 271.78 63.5 0)
+			(at 271.78 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5748,7 +6746,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 152.4 144.78 270)
+		(at 120.65 77.47 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5758,7 +6756,7 @@
 		(dnp no)
 		(uuid "643e1152-94ae-402e-b7a7-210a185db7af")
 		(property "Reference" "C15"
-			(at 154.686 146.304 90)
+			(at 122.936 78.994 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5769,7 +6767,7 @@
 			)
 		)
 		(property "Value" "12pF"
-			(at 154.686 148.59 90)
+			(at 122.936 81.28 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5780,7 +6778,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 152.4 144.78 0)
+			(at 120.65 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5791,7 +6789,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 144.78 0)
+			(at 120.65 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5802,7 +6800,7 @@
 			)
 		)
 		(property "Description" "50V C0G"
-			(at 152.4 144.78 0)
+			(at 120.65 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5828,8 +6826,10 @@
 		)
 	)
 	(symbol
+		(lib_name "150224SS73100_1")
 		(lib_id "Wurth_Elektronik:150224SS73100")
-		(at 189.23 157.48 0)
+		(at 146.05 69.85 0)
+		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5839,7 +6839,7 @@
 		(dnp no)
 		(uuid "715a93a7-44d4-456d-8272-b806bd82111b")
 		(property "Reference" "LED2"
-			(at 189.23 155.575 0)
+			(at 146.05 67.818 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5850,7 +6850,7 @@
 			)
 		)
 		(property "Value" "150224SS73100"
-			(at 201.295 170.815 0)
+			(at 133.985 83.185 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5858,11 +6858,11 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify bottom)
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:150224SS73100A"
-			(at 193.04 165.735 0)
+			(at 142.24 78.105 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5874,7 +6874,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.farnell.com/datasheets/2301711.pdf"
-			(at 193.04 168.275 0)
+			(at 142.24 80.645 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5886,7 +6886,7 @@
 			)
 		)
 		(property "Description" "red LED"
-			(at 189.23 160.655 0)
+			(at 146.05 73.025 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5897,7 +6897,7 @@
 			)
 		)
 		(property "Height" "1.31"
-			(at 193.04 173.355 0)
+			(at 142.24 85.725 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5909,7 +6909,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Wurth Elektronik"
-			(at 193.04 175.895 0)
+			(at 142.24 88.265 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5921,7 +6921,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "150224SS73100"
-			(at 193.04 178.435 0)
+			(at 142.24 90.805 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5933,7 +6933,7 @@
 			)
 		)
 		(property "Mouser Part Number" "710-150224SS73100"
-			(at 193.04 180.975 0)
+			(at 142.24 93.345 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5945,7 +6945,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/150224SS73100?qs=5aG0NVq1C4xYrTr%2FIVl59g%3D%3D"
-			(at 193.04 183.515 0)
+			(at 142.24 95.885 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5957,7 +6957,7 @@
 			)
 		)
 		(property "Silkscreen" "red"
-			(at 194.945 162.56 0)
+			(at 140.335 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5965,11 +6965,10 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(property "Garbage" "Red LED"
-			(at 189.23 157.48 0)
+			(at 138.43 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5977,7 +6976,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(pin "1"
@@ -5997,7 +6995,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 287.02 114.3 0)
+		(at 124.46 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6007,7 +7005,7 @@
 		(dnp no)
 		(uuid "72333b8c-90b5-4e58-9b8e-ecc7eb517ed7")
 		(property "Reference" "R4"
-			(at 289.56 112.522 0)
+			(at 127 106.172 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6017,7 +7015,7 @@
 			)
 		)
 		(property "Value" "4.7KΩ"
-			(at 289.56 116.205 0)
+			(at 127 109.855 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6027,7 +7025,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 287.02 114.3 0)
+			(at 124.46 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6038,7 +7036,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 287.02 114.3 0)
+			(at 124.46 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6049,7 +7047,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 287.02 114.3 0)
+			(at 124.46 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6076,7 +7074,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 142.24 144.78 270)
+		(at 110.49 77.47 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6086,7 +7084,7 @@
 		(dnp no)
 		(uuid "77830743-8268-45a1-947f-4b895ae1fdc3")
 		(property "Reference" "R6"
-			(at 144.526 146.304 90)
+			(at 111.76 78.994 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6097,7 +7095,7 @@
 			)
 		)
 		(property "Value" "470KΩ"
-			(at 144.526 148.59 90)
+			(at 111.76 81.28 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6108,7 +7106,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 142.24 144.78 0)
+			(at 110.49 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6119,7 +7117,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 144.78 0)
+			(at 110.49 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6130,7 +7128,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 142.24 144.78 0)
+			(at 110.49 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6157,7 +7155,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 99.06 114.3 0)
+		(at 124.46 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6167,7 +7165,7 @@
 		(dnp no)
 		(uuid "7eea29b2-a3fa-498f-9786-751bcd4c4d8b")
 		(property "Reference" "R2"
-			(at 101.6 112.522 0)
+			(at 127 28.702 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6177,7 +7175,7 @@
 			)
 		)
 		(property "Value" "4.7KΩ"
-			(at 101.6 116.205 0)
+			(at 127 32.385 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6187,7 +7185,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 99.06 114.3 0)
+			(at 124.46 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6198,7 +7196,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 99.06 114.3 0)
+			(at 124.46 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6209,7 +7207,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 99.06 114.3 0)
+			(at 124.46 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6236,7 +7234,7 @@
 	)
 	(symbol
 		(lib_id "Coilcraft:XAL7030-103MEC")
-		(at 165.1 139.7 0)
+		(at 105.41 74.93 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6246,7 +7244,7 @@
 		(dnp no)
 		(uuid "7f146d9e-cbe5-4c69-9722-57eaed5982d2")
 		(property "Reference" "L2"
-			(at 166.878 138.684 0)
+			(at 106.68 73.152 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6257,7 +7255,7 @@
 			)
 		)
 		(property "Value" "10µH"
-			(at 166.878 140.97 0)
+			(at 107.95 76.454 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6268,7 +7266,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_L_Coilcraft_XAL7030-103"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6279,7 +7277,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.coilcraft.com/pdfs/xal7030.pdf"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6290,7 +7288,7 @@
 			)
 		)
 		(property "Description" "10µH shielded power inductor, 7.5 x 7.5 x 3.1mm, 7.7A saturation, 69.5mΩ"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6301,7 +7299,7 @@
 			)
 		)
 		(property "Height" "3.1"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6312,7 +7310,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Coilcraft"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6323,7 +7321,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "XAL7030-103MEC"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6334,7 +7332,7 @@
 			)
 		)
 		(property "Mouser Part Number" "994-XAL7030-103MEC"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6345,7 +7343,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.com/ProductDetail/994-XAL7030-103MEC"
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6356,7 +7354,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6367,7 +7365,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 165.1 139.7 0)
+			(at 105.41 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6394,7 +7392,7 @@
 	)
 	(symbol
 		(lib_id "Vishay:SUD50P04-08-BE3")
-		(at 111.76 50.8 0)
+		(at 227.33 76.2 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6404,7 +7402,7 @@
 		(dnp no)
 		(uuid "808819c5-950a-437a-a6ae-ca04bd989d27")
 		(property "Reference" "Q1"
-			(at 116.713 48.895 0)
+			(at 232.537 74.549 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6414,7 +7412,7 @@
 			)
 		)
 		(property "Value" "SUD50P04-08-BE3"
-			(at 113.03 61.214 0)
+			(at 227.457 83.185 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6425,7 +7423,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_TO-252-2"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6436,7 +7434,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.vishay.com/docs/68903/sud50p04-08.pdf"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6447,7 +7445,7 @@
 			)
 		)
 		(property "Description" "-50A Id, -40V Vds, TrenchFET P-Channel Power MOSFET, 8.1mOhm Ron, 159nC Qg, -55 to 150 °C, TO-252-2"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6458,7 +7456,7 @@
 			)
 		)
 		(property "Height" "2.38"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6469,7 +7467,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Vishay"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6480,7 +7478,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "SUD50P04-08-BE3"
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6491,7 +7489,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6502,7 +7500,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6513,7 +7511,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6524,7 +7522,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 111.76 50.8 0)
+			(at 227.33 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6554,7 +7552,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 246.38 144.78 270)
+		(at 120.65 115.57 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6564,7 +7562,7 @@
 		(dnp no)
 		(uuid "8186d2ae-b687-4aac-a318-649bdbdd5afb")
 		(property "Reference" "C16"
-			(at 248.666 146.304 90)
+			(at 122.936 117.094 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6575,7 +7573,7 @@
 			)
 		)
 		(property "Value" "12pF"
-			(at 248.666 148.59 90)
+			(at 122.936 119.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6586,7 +7584,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 246.38 144.78 0)
+			(at 120.65 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6597,7 +7595,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 246.38 144.78 0)
+			(at 120.65 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6608,7 +7606,7 @@
 			)
 		)
 		(property "Description" "50V C0G"
-			(at 246.38 144.78 0)
+			(at 120.65 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6635,7 +7633,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 71.12 111.76 270)
+		(at 93.98 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6645,7 +7643,7 @@
 		(dnp no)
 		(uuid "8586ffe4-e68d-4e43-95c4-44685d7e492a")
 		(property "Reference" "C11"
-			(at 73.406 113.284 90)
+			(at 94.488 27.432 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6656,7 +7654,7 @@
 			)
 		)
 		(property "Value" "0.1μF"
-			(at 73.406 115.57 90)
+			(at 93.472 33.528 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6667,7 +7665,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 71.12 111.76 0)
+			(at 93.98 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6678,7 +7676,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 71.12 111.76 0)
+			(at 93.98 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6689,7 +7687,7 @@
 			)
 		)
 		(property "Description" "50V X7R"
-			(at 71.12 111.76 0)
+			(at 93.98 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6716,7 +7714,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 165.1 111.76 270)
+		(at 93.98 69.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6726,7 +7724,7 @@
 		(dnp no)
 		(uuid "86fe18ee-68dc-4066-8c19-b38fbdc18425")
 		(property "Reference" "C12"
-			(at 167.386 113.284 90)
+			(at 94.488 66.802 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6737,7 +7735,7 @@
 			)
 		)
 		(property "Value" "0.1μF"
-			(at 167.386 115.57 90)
+			(at 93.472 72.898 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6748,7 +7746,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 165.1 111.76 0)
+			(at 93.98 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6759,7 +7757,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 165.1 111.76 0)
+			(at 93.98 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6770,7 +7768,7 @@
 			)
 		)
 		(property "Description" "50V X7R"
-			(at 165.1 111.76 0)
+			(at 93.98 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6797,7 +7795,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:Pin_01x04")
-		(at 271.78 43.18 0)
+		(at 271.78 59.69 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6807,7 +7805,7 @@
 		(dnp no)
 		(uuid "8a601bf1-672b-4896-980f-2e90207c5885")
 		(property "Reference" "J2"
-			(at 271.78 38.1 0)
+			(at 271.78 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6817,7 +7815,7 @@
 			)
 		)
 		(property "Value" "Mainboard 12V_{0}"
-			(at 271.78 50.8 0)
+			(at 271.78 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6828,7 +7826,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_Pin_1x04"
-			(at 271.78 43.18 0)
+			(at 271.78 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6839,7 +7837,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 43.18 0)
+			(at 271.78 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6850,7 +7848,7 @@
 			)
 		)
 		(property "Description" "1 x 4 pin header, soldered through this board and the mainboard"
-			(at 271.78 43.18 0)
+			(at 271.78 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6883,7 +7881,8 @@
 	)
 	(symbol
 		(lib_id "Littlefuse:SMAJ20A")
-		(at 172.72 50.8 0)
+		(at 175.26 85.09 90)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6893,7 +7892,7 @@
 		(dnp no)
 		(uuid "8ff33276-525c-4ddd-b875-f7e9fa397571")
 		(property "Reference" "D2"
-			(at 172.72 48.26 0)
+			(at 172.72 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6903,7 +7902,7 @@
 			)
 		)
 		(property "Value" "SMAJ20A"
-			(at 172.72 53.34 0)
+			(at 177.8 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6914,7 +7913,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_D_SMA"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6925,7 +7924,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6936,7 +7935,7 @@
 			)
 		)
 		(property "Description" "400W unidirectional Transient Voltage Suppressor, 20.0Vr, SMA(DO-214AC)"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6947,7 +7946,7 @@
 			)
 		)
 		(property "Height" "2.44"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6958,7 +7957,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Littelfuse"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6969,7 +7968,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "SMAJ20A"
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6980,7 +7979,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6991,7 +7990,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7002,7 +8001,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7013,7 +8012,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 172.72 50.8 0)
+			(at 175.26 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7040,7 +8039,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 193.04 135.89 270)
+		(at 147.32 77.47 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7050,7 +8049,7 @@
 		(dnp no)
 		(uuid "955833ac-d967-49f0-9f39-22da797a1d52")
 		(property "Reference" "C8"
-			(at 195.326 137.414 90)
+			(at 149.606 78.994 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7061,7 +8060,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 195.326 139.7 90)
+			(at 149.606 81.28 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7072,7 +8071,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7083,7 +8082,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7094,7 +8093,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7105,7 +8104,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7116,7 +8115,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7127,7 +8126,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7138,7 +8137,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7149,7 +8148,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7160,7 +8159,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7171,7 +8170,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 193.04 135.89 0)
+			(at 147.32 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7198,7 +8197,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_0805")
-		(at 259.08 111.76 270)
+		(at 93.98 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7208,7 +8207,7 @@
 		(dnp no)
 		(uuid "9752f74f-8b74-4f7c-ab85-dcc567bc09a6")
 		(property "Reference" "C13"
-			(at 261.366 113.284 90)
+			(at 94.488 104.902 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7219,7 +8218,7 @@
 			)
 		)
 		(property "Value" "0.1μF"
-			(at 261.366 115.57 90)
+			(at 93.472 110.998 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7230,7 +8229,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 259.08 111.76 0)
+			(at 93.98 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7241,7 +8240,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 259.08 111.76 0)
+			(at 93.98 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7252,7 +8251,7 @@
 			)
 		)
 		(property "Description" "50V X7R"
-			(at 259.08 111.76 0)
+			(at 93.98 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7279,7 +8278,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 236.22 160.02 270)
+		(at 110.49 124.46 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7289,7 +8288,7 @@
 		(dnp no)
 		(uuid "a4f99cae-b853-4ad5-81c2-beabae2a5e39")
 		(property "Reference" "R10"
-			(at 238.506 161.544 90)
+			(at 112.776 125.984 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7300,7 +8299,7 @@
 			)
 		)
 		(property "Value" "33KΩ"
-			(at 238.506 163.83 90)
+			(at 112.776 128.27 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7311,7 +8310,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 236.22 160.02 0)
+			(at 110.49 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7322,7 +8321,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 236.22 160.02 0)
+			(at 110.49 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7333,7 +8332,7 @@
 			)
 		)
 		(property "Description" "1%"
-			(at 236.22 160.02 0)
+			(at 110.49 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7360,7 +8359,8 @@
 	)
 	(symbol
 		(lib_id "Nexperia:BZX84-C9V1,215")
-		(at 124.46 76.2 0)
+		(at 203.2 54.61 90)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7370,7 +8370,7 @@
 		(dnp no)
 		(uuid "a69fb65e-0edf-484b-9406-6ef77b723520")
 		(property "Reference" "D1"
-			(at 134.62 69.85 0)
+			(at 196.85 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7380,7 +8380,7 @@
 			)
 		)
 		(property "Value" "BZX84-C9V1,215"
-			(at 134.62 72.39 0)
+			(at 199.39 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7391,7 +8391,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOT95P230X110-3N"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7402,7 +8402,7 @@
 			)
 		)
 		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BZX84_SER.pdf"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7413,7 +8413,7 @@
 			)
 		)
 		(property "Description" "9.1V Zener diode"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7424,7 +8424,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7435,7 +8435,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7446,7 +8446,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "BZX84-C9V1,215"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7457,7 +8457,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7468,7 +8468,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7479,7 +8479,7 @@
 			)
 		)
 		(property "Silkscreen" "BZX84-C9V1"
-			(at 124.46 76.2 0)
+			(at 203.2 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7509,7 +8509,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 215.9 138.43 270)
+		(at 52.07 118.11 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7519,7 +8519,7 @@
 		(dnp no)
 		(uuid "b5a19874-d75d-4073-9d88-9e97fd53c637")
 		(property "Reference" "C4"
-			(at 218.186 139.954 90)
+			(at 52.832 118.364 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7530,7 +8530,7 @@
 			)
 		)
 		(property "Value" "10µF 50V"
-			(at 218.186 142.24 90)
+			(at 53.086 122.682 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7541,7 +8541,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7552,7 +8552,7 @@
 			)
 		)
 		(property "Datasheet" "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R1H106K250AC"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7563,7 +8563,7 @@
 			)
 		)
 		(property "Description" "10µF 50V X7R ceramic capacitor, 1210"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7574,7 +8574,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7585,7 +8585,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "TDK"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7596,7 +8596,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "C3225X7R1H106K250AC"
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7607,7 +8607,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7618,7 +8618,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7629,7 +8629,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7640,7 +8640,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 215.9 138.43 0)
+			(at 52.07 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7667,7 +8667,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 193.04 114.3 0)
+		(at 124.46 69.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7677,7 +8677,7 @@
 		(dnp no)
 		(uuid "b9ad8b53-740b-474b-a8ba-2a462a95ca72")
 		(property "Reference" "R3"
-			(at 195.58 112.522 0)
+			(at 127 68.072 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7687,7 +8687,7 @@
 			)
 		)
 		(property "Value" "4.7KΩ"
-			(at 195.58 116.205 0)
+			(at 127 71.755 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7697,7 +8697,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 193.04 114.3 0)
+			(at 124.46 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7708,7 +8708,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 193.04 114.3 0)
+			(at 124.46 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7719,7 +8719,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 193.04 114.3 0)
+			(at 124.46 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7745,8 +8745,10 @@
 		)
 	)
 	(symbol
+		(lib_name "150224SS73100_1")
 		(lib_id "Wurth_Elektronik:150224SS73100")
-		(at 95.25 157.48 0)
+		(at 146.05 30.48 0)
+		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7756,7 +8758,7 @@
 		(dnp no)
 		(uuid "c5a9f178-94a7-4b4f-8077-c4cce29651fe")
 		(property "Reference" "LED1"
-			(at 95.25 155.575 0)
+			(at 146.05 28.448 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7767,7 +8769,7 @@
 			)
 		)
 		(property "Value" "150224SS73100"
-			(at 107.315 170.815 0)
+			(at 133.985 43.815 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7775,11 +8777,11 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify bottom)
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:150224SS73100A"
-			(at 99.06 165.735 0)
+			(at 142.24 38.735 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7791,7 +8793,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.farnell.com/datasheets/2301711.pdf"
-			(at 99.06 168.275 0)
+			(at 142.24 41.275 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7803,7 +8805,7 @@
 			)
 		)
 		(property "Description" "red LED"
-			(at 95.25 160.655 0)
+			(at 146.05 33.655 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7814,7 +8816,7 @@
 			)
 		)
 		(property "Height" "1.31"
-			(at 99.06 173.355 0)
+			(at 142.24 46.355 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7826,7 +8828,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Wurth Elektronik"
-			(at 99.06 175.895 0)
+			(at 142.24 48.895 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7838,7 +8840,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "150224SS73100"
-			(at 99.06 178.435 0)
+			(at 142.24 51.435 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7850,7 +8852,7 @@
 			)
 		)
 		(property "Mouser Part Number" "710-150224SS73100"
-			(at 99.06 180.975 0)
+			(at 142.24 53.975 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7862,7 +8864,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/150224SS73100?qs=5aG0NVq1C4xYrTr%2FIVl59g%3D%3D"
-			(at 99.06 183.515 0)
+			(at 142.24 56.515 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7874,7 +8876,7 @@
 			)
 		)
 		(property "Silkscreen" "red"
-			(at 100.965 162.56 0)
+			(at 140.335 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7882,11 +8884,10 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(property "Garbage" "Red LED"
-			(at 95.25 157.48 0)
+			(at 138.43 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7894,7 +8895,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(pin "1"
@@ -7913,8 +8913,10 @@
 		)
 	)
 	(symbol
+		(lib_name "150224SS73100_1")
 		(lib_id "Wurth_Elektronik:150224SS73100")
-		(at 283.21 157.48 0)
+		(at 146.05 107.95 0)
+		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7924,7 +8926,7 @@
 		(dnp no)
 		(uuid "c9e517d0-9724-401c-bb6c-22f0a6737d2e")
 		(property "Reference" "LED3"
-			(at 283.21 155.575 0)
+			(at 146.05 105.918 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7935,7 +8937,7 @@
 			)
 		)
 		(property "Value" "150224SS73100"
-			(at 295.275 170.815 0)
+			(at 133.985 121.285 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7943,11 +8945,11 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
+				(justify bottom)
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:150224SS73100A"
-			(at 287.02 165.735 0)
+			(at 142.24 116.205 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7959,7 +8961,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.farnell.com/datasheets/2301711.pdf"
-			(at 287.02 168.275 0)
+			(at 142.24 118.745 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7971,7 +8973,7 @@
 			)
 		)
 		(property "Description" "red LED"
-			(at 283.21 160.655 0)
+			(at 146.05 111.125 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7982,7 +8984,7 @@
 			)
 		)
 		(property "Height" "1.31"
-			(at 287.02 173.355 0)
+			(at 142.24 123.825 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7994,7 +8996,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Wurth Elektronik"
-			(at 287.02 175.895 0)
+			(at 142.24 126.365 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8006,7 +9008,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "150224SS73100"
-			(at 287.02 178.435 0)
+			(at 142.24 128.905 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8018,7 +9020,7 @@
 			)
 		)
 		(property "Mouser Part Number" "710-150224SS73100"
-			(at 287.02 180.975 0)
+			(at 142.24 131.445 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8030,7 +9032,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/150224SS73100?qs=5aG0NVq1C4xYrTr%2FIVl59g%3D%3D"
-			(at 287.02 183.515 0)
+			(at 142.24 133.985 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8042,7 +9044,7 @@
 			)
 		)
 		(property "Silkscreen" "red"
-			(at 288.925 162.56 0)
+			(at 140.335 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8050,11 +9052,10 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(property "Garbage" "Red LED"
-			(at 283.21 157.48 0)
+			(at 138.43 135.89 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8062,7 +9063,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left bottom)
 			)
 		)
 		(pin "1"
@@ -8082,7 +9082,8 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 187.96 63.5 0)
+		(at 203.2 78.74 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8092,7 +9093,7 @@
 		(dnp no)
 		(uuid "d60d2935-431d-430f-be5a-d801f9d54d83")
 		(property "Reference" "#FLG01"
-			(at 187.96 61.595 0)
+			(at 207.772 76.708 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8102,7 +9103,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 187.96 59.69 0)
+			(at 203.2 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8113,7 +9114,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 187.96 63.5 0)
+			(at 203.2 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8124,7 +9125,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 63.5 0)
+			(at 203.2 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8135,7 +9136,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 187.96 63.5 0)
+			(at 203.2 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8159,7 +9160,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 187.96 91.44 0)
+		(at 212.09 115.57 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8169,7 +9170,7 @@
 		(dnp no)
 		(uuid "dbc7147a-a2ed-4d0c-a5f2-b617570754ac")
 		(property "Reference" "#FLG02"
-			(at 187.96 89.535 0)
+			(at 211.963 116.967 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8179,7 +9180,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 187.96 87.63 0)
+			(at 212.09 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8190,7 +9191,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 187.96 91.44 0)
+			(at 212.09 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8201,7 +9202,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 91.44 0)
+			(at 212.09 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8212,7 +9213,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 187.96 91.44 0)
+			(at 212.09 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8236,7 +9237,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 129.54 93.98 0)
+		(at 233.68 62.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8246,7 +9247,7 @@
 		(dnp no)
 		(uuid "dfce14a7-6f55-46d6-9b15-f9910a8f49b3")
 		(property "Reference" "R1"
-			(at 132.08 92.202 0)
+			(at 236.22 60.452 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8256,7 +9257,7 @@
 			)
 		)
 		(property "Value" "10KΩ"
-			(at 132.08 95.885 0)
+			(at 236.22 64.135 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8266,7 +9267,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 129.54 93.98 0)
+			(at 233.68 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8277,7 +9278,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 93.98 0)
+			(at 233.68 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8288,7 +9289,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 129.54 93.98 0)
+			(at 233.68 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8315,7 +9316,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 99.06 135.89 270)
+		(at 147.32 38.1 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8325,7 +9326,7 @@
 		(dnp no)
 		(uuid "ed457867-d762-45f1-81f5-763b7dbc663a")
 		(property "Reference" "C6"
-			(at 101.346 137.414 90)
+			(at 149.606 39.624 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8336,7 +9337,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 101.346 139.7 90)
+			(at 149.606 41.91 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8347,7 +9348,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8358,7 +9359,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8369,7 +9370,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8380,7 +9381,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8391,7 +9392,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8402,7 +9403,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8413,7 +9414,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8424,7 +9425,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8435,7 +9436,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8446,7 +9447,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 99.06 135.89 0)
+			(at 147.32 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8473,7 +9474,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 83.82 135.89 270)
+		(at 132.08 38.1 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8483,7 +9484,7 @@
 		(dnp no)
 		(uuid "f3802605-0df0-4d6a-a485-4f09e9820e64")
 		(property "Reference" "C5"
-			(at 86.106 137.414 90)
+			(at 134.366 39.624 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8494,7 +9495,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 86.106 139.7 90)
+			(at 134.366 41.91 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8505,7 +9506,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8516,7 +9517,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8527,7 +9528,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8538,7 +9539,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8549,7 +9550,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8560,7 +9561,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8571,7 +9572,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8582,7 +9583,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8593,7 +9594,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8604,7 +9605,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 83.82 135.89 0)
+			(at 132.08 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8631,7 +9632,7 @@
 	)
 	(symbol
 		(lib_id "Coilcraft:XAL7030-103MEC")
-		(at 71.12 139.7 0)
+		(at 105.41 35.56 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8641,7 +9642,7 @@
 		(dnp no)
 		(uuid "f514ee2a-e500-40d4-87bd-282969df9439")
 		(property "Reference" "L1"
-			(at 72.898 138.684 0)
+			(at 106.68 33.782 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8652,7 +9653,7 @@
 			)
 		)
 		(property "Value" "10µH"
-			(at 72.898 140.97 0)
+			(at 107.95 37.084 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8663,7 +9664,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_L_Coilcraft_XAL7030-103"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8674,7 +9675,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.coilcraft.com/pdfs/xal7030.pdf"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8685,7 +9686,7 @@
 			)
 		)
 		(property "Description" "10µH shielded power inductor, 7.5 x 7.5 x 3.1mm, 7.7A saturation, 69.5mΩ"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8696,7 +9697,7 @@
 			)
 		)
 		(property "Height" "3.1"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8707,7 +9708,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Coilcraft"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8718,7 +9719,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "XAL7030-103MEC"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8729,7 +9730,7 @@
 			)
 		)
 		(property "Mouser Part Number" "994-XAL7030-103MEC"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8740,7 +9741,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.com/ProductDetail/994-XAL7030-103MEC"
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8751,7 +9752,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8762,7 +9763,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 71.12 139.7 0)
+			(at 105.41 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8789,7 +9790,7 @@
 	)
 	(symbol
 		(lib_id "Diodes_Inc:AP63300WU-7")
-		(at 226.06 127 0)
+		(at 58.42 110.49 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8799,7 +9800,7 @@
 		(dnp no)
 		(uuid "f64ad814-29cd-4e1b-848e-ac489189c0c4")
 		(property "Reference" "U3"
-			(at 238.76 121.92 0)
+			(at 71.12 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8809,7 +9810,7 @@
 			)
 		)
 		(property "Value" "AP63300WU-7"
-			(at 238.76 123.825 0)
+			(at 71.12 107.315 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8820,7 +9821,7 @@
 			)
 		)
 		(property "Footprint" "HCP65_Parts:HCP65_TSOT-23-6"
-			(at 226.06 127 0)
+			(at 80.01 127.635 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8828,10 +9829,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63300-AP63301.pdf"
-			(at 226.06 127 0)
+			(at 80.01 127.635 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8839,11 +9841,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Description" "3.8V to 32V input, 3A synchronous buck, 500kHz, PFM at light load, spread spectrum, TSOT26"
-			(at 226.06 127 0)
-			(hide yes)
+		(property "Description" "32V, 3A input buck converter"
+			(at 71.12 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8853,7 +9855,7 @@
 			)
 		)
 		(property "Height" "1"
-			(at 226.06 127 0)
+			(at 80.01 130.175 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8861,10 +9863,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Name" "Diodes Inc."
-			(at 226.06 127 0)
+			(at 80.01 132.715 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8872,10 +9875,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Manufacturer_Part_Number" "AP63300WU-7"
-			(at 226.06 127 0)
+			(at 80.01 135.255 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8883,10 +9887,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Mouser Part Number" "621-AP63300WU-7"
-			(at 226.06 127 0)
+			(at 80.01 137.795 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8894,10 +9899,11 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Silkscreen" "T6"
-			(at 226.06 127 0)
+		(property "Silkscreen" "AP63300"
+			(at 80.01 125.095 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8905,6 +9911,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(pin "3"
@@ -8936,7 +9943,7 @@
 	)
 	(symbol
 		(lib_id "HCP65:C_1210")
-		(at 271.78 135.89 270)
+		(at 132.08 115.57 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8946,7 +9953,7 @@
 		(dnp no)
 		(uuid "fe81efcf-f084-4cb4-b69a-5ab20cbc1daa")
 		(property "Reference" "C9"
-			(at 274.066 137.414 90)
+			(at 134.366 117.094 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8957,7 +9964,7 @@
 			)
 		)
 		(property "Value" "22µF 25V"
-			(at 274.066 139.7 90)
+			(at 134.366 119.38 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8968,7 +9975,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:C_1210"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8979,7 +9986,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.murata.com/en-global/products/productdetail?partno=GRM32ER71E226KE15%23"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8990,7 +9997,7 @@
 			)
 		)
 		(property "Description" "22µF 25V X7R ceramic capacitor, 1210"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9001,7 +10008,7 @@
 			)
 		)
 		(property "Height" "2.5"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9012,7 +10019,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Murata"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9023,7 +10030,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "GRM32ER71E226KE15L"
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9034,7 +10041,7 @@
 			)
 		)
 		(property "Mouser Part Number" ""
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9045,7 +10052,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" ""
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9056,7 +10063,7 @@
 			)
 		)
 		(property "Arrow Part Number" ""
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9067,7 +10074,7 @@
 			)
 		)
 		(property "Arrow Price/Stock" ""
-			(at 271.78 135.89 0)
+			(at 132.08 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
