@@ -114,5 +114,5 @@ writes is dropped until `fg` gives it the console.  On Mainboard Full the job ma
 its own list of the jobs it started (up to 8 at once), as each processor lists only its own programs, and `fg` gives
 the console to a job wherever it runs.  Jobs left running when the shell exits run on until they end.
 
-The emulator's default machine (`Machines/SmallMainboard.xml`) has a Video Board and a PS2 Board,
+The emulator's default machine (`Machines/Mainboard.xml`) has a Video Board and a PS2 Board,
 so it starts in the shell on its screen, with the host's keyboard.

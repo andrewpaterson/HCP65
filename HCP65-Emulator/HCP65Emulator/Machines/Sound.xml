@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Small Mainboard with the Sound Board in socket 17, for programs that play sound (HCP65/ModPlay) and for the -->
 <!-- Sound Board's driver (SOUND.DRV), which the kernal loads only when it finds the board.  The default machine -->
-<!-- (SmallMainboard.xml) has the LCD and SNES Board there.  A run configuration's card replaces this one.  Files are -->
+<!-- (Mainboard.xml) has the LCD and SNES Board there.  A run configuration's card replaces this one.  Files are -->
 <!-- relative to this one. -->
 <Mainboard Type="Small">
 	<Processor Index="0">

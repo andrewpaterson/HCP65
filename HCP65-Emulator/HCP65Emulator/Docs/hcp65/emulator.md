@@ -4,10 +4,12 @@ The HCP65 emulator.  Documentation to come.
 
 ## Mainboard Full
 
-The emulator runs the Small Mainboard by default.  `--machine Machines/FullMainboard.xml` runs Mainboard Full: MPU0,
-MPU1 and MPU2, each with its own sockets, sharing main memory.  The Board Configuration dialog chooses the mainboard,
-which Processor Boards are fitted, and each one's boards; a board that needs a memory window (the Memory, Video and
-Coprocessor Boards) goes only in MPU0's sockets.  OK resets the machine.
+The emulator runs `Machines/Mainboard.xml` by default: Mainboard Full with only MPU0's Processor Board fitted, until the
+Board Configuration dialog changes it.  `Machines/SmallMainboard.xml` is the Small Mainboard.  `--machine
+Machines/FullMainboard.xml` runs Mainboard Full with all three processors: MPU0, MPU1 and MPU2, each with its own
+sockets, sharing main memory.  The Board Configuration dialog chooses the mainboard, which Processor Boards are fitted,
+and each one's boards; a board that needs a memory window (the Memory, Video and Coprocessor Boards) goes only in MPU0's
+sockets.  OK writes them to the description the emulator was started with and resets the machine.
 
 The processors take turns, each running a short burst of cycles, so they keep one clock.  For a program whose
 processors race each other on main memory, the description's `<Mainboard Interleave="Instruction">` is the exact

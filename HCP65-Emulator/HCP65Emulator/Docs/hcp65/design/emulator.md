@@ -28,9 +28,9 @@ window.  Each platform has a small `main` that makes the native factories and ca
 [`HCP65Emulator/HCP65EmulatorRef.cpp`] (the reference screen, no sound).
 
 [`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
-description; `Machines/SmallMainboard.xml` without it; `Machines/Large.xml`, with a Video Board and three Memory
-Boards, for a program that needs the memory; `Machines/Coprocessor.xml`, with a Coprocessor Board of two
-coprocessors, for a coprocessor program and its host; and `Machines/Sound.xml`, the Small Mainboard with the Sound
+description; `Machines/Mainboard.xml` without it, which Board Configuration then writes to; `Machines/Large.xml`,
+with a Video Board and three Memory Boards, for a program that needs the memory; `Machines/Coprocessor.xml`, with a
+Coprocessor Board of two coprocessors, for a coprocessor program and its host; and `Machines/Sound.xml`, the Small Mainboard with the Sound
 Board where the default has the LCD and SNES Board, for ModPlay and the Sound Board's driver), `--card` (an image for the first SD Card Board's socket 0),
 `--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  The windows are drawn
 with Vulkan and presented through a swapchain ([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11

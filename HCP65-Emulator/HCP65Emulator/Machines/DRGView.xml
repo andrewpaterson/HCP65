@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The DRGView machine, for HCP65/DRGView (DRGViewPlan.txt): the sockets of Mainboard Full's MPU0, which the -->
-<!-- Small Mainboard's six don't give, with the SD Card Board, the UART Board, the Video Board (window 3), a -->
+<!-- The DRGView machine, for HCP65/DRGView (DRGViewPlan.txt): Mainboard Full, whose MPU0 has the eight sockets it -->
+<!-- needs (the Small Mainboard has six), with the SD Card Board, the UART Board, the Video Board (window 3), a -->
 <!-- Graphics Board, a PS2 Board, the Coprocessor Board with four coprocessors (window 2: its private memory needs -->
 <!-- a memory socket and a window) and two Memory Boards (windows 1 and 0), 8MB of main memory.  It boots DRGView's -->
-<!-- card, which its run configurations make; TestHCP65KernalDRGView runs on the same boards.  Files are relative -->
-<!-- to this one. -->
-<Mainboard Type="Any">
+<!-- card, which its run configurations make; TestHCP65KernalDRGView runs on the same boards.  MPU1's and MPU2's -->
+<!-- Processor Boards aren't fitted: DRGView doesn't use them.  Files are relative to this one. -->
+<Mainboard Type="Full">
 	<Processor Index="0">
 		<Board Socket="3" Type="Memory Board"/>
 		<Board Socket="4" Type="Coprocessor Board" Coprocessors="4"/>

@@ -6,7 +6,7 @@
 //TestHCP65Kernal builds the boot loader's ROM, and the SD card images the machine descriptions name (copies of the blank
 //Input/SDCard.img with the kernal, \OS\OS.SYS, and the programs on them), into its Output: run it first.
 #define HCP65_EMULATOR_BOOT_ROM			"../TestHCP65Lib/TestHCP65Lib/Output/Boot.rom"
-#define HCP65_EMULATOR_MACHINE			"Machines/SmallMainboard.xml"	//The boards (CHCP65Mainboard) without --machine.
+#define HCP65_EMULATOR_MACHINE			"Machines/Mainboard.xml"	//The boards (CHCP65Mainboard) without --machine.
 #define HCP65_EMULATOR_ARGUMENT_MACHINE	"--machine"		//The mainboard description: which boards are in which sockets.
 #define HCP65_EMULATOR_ARGUMENT_FILL	"--fill-memory"	//Fill mode (CHCP65::SetMemoryFill): memory nothing wrote reads $CC.
 #define HCP65_EMULATOR_ARGUMENT_EXIT	"--exit-when-done"	//Close once the start up program and all it ran have ended, with its exit code.
