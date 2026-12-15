@@ -47,6 +47,7 @@ protected:
 	void	Stop(uint16 uiUnit);
 	uint16	State(uint16 uiUnit);
 	uint8*	Memory(uint16 uiUnit, uint32 uiOffset, uint32 uiLength);
+	bool	Copy(uint8* puiMemory, uint32 uiUserAddress, uint32 uiLength, bool bToUser);
 	void	WriteRegister(uint8 uiRegister);
 	void	WriteFlags(uint8 uiFlags);
 };

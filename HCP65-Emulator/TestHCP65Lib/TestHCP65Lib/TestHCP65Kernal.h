@@ -72,6 +72,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_KERNAL_HOST_PATH	"\\coprockernal.exe"
 #define TEST_HCP65_COPROC_KERNAL_DRIVER		"Programs" _FS_ "CoprocKernal" _FS_ "CoprocKernalDriver.vcxproj"
 #define TEST_HCP65_COPROC_KERNAL_VIA_SOCKET	16
+#define TEST_HCP65_COPROC_MATRIX_BLITTER_SOCKET	17
+#define TEST_HCP65_COPROC_MATRIX_COPIED		(2 * (4 * 2 * 1024 + 1024))	//Two products: A and B, 1KB each, to four coprocessors and C back.
 #define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_HCP65_COPROC_IMAGE			TestKernalOutput("coproc.cop")			//CHCP65CoprocessorBuilder::Write's.
 #define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.cop"

@@ -288,7 +288,9 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
 
 - [`KernalDeviceWrite`] and [`KernalDeviceRead`] move bytes to and from the coprocessor's memory:
   the offset is the coprocessor's own address, `0` to `$0F:FFFF`.  They are refused
-  ([`KERNAL_DEVICE_BAD_ARGUMENT`]) while it runs, as its memory is its own then.
+  ([`KERNAL_DEVICE_BAD_ARGUMENT`]) while it runs, as its memory is its own then.  A Blitter Board or a Graphics
+  Board makes the copy if there is one, at 2 cycles a byte against the processor's 7; a call costs about 8,000 cycles
+  besides, so a few large copies are quicker than many small ones.
 - [`KernalDeviceControl`] with [`COPROCESSOR_BOARD_RESET`] stops it and holds it in reset, ready to be
   loaded; [`COPROCESSOR_BOARD_RUN`] gives it its memory back and lets it go, from its reset vector the
   first time and from where it stopped after that; [`COPROCESSOR_BOARD_STOP`] stops its clock so its

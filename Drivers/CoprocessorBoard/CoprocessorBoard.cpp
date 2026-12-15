@@ -1,4 +1,5 @@
 #include <string.h>
+#include "KernalMemory.h"
 #include "KernalProcess.h"
 #include "KernalSystemCalls.h"
 #include "KernalDebug.h"
@@ -120,7 +121,7 @@ uint16 CKernalCoprocessorBoard::Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUs
 	uint8*	puiMemory;
 
 	puiMemory = Memory(uiUnit, uiOffset, uiLength);
-	if (!puiMemory || !KernalCopyToUser(uiUserAddress, puiMemory, uiLength))
+	if (!puiMemory || !Copy(puiMemory, uiUserAddress, uiLength, true))
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
 	}
@@ -140,12 +141,53 @@ uint16 CKernalCoprocessorBoard::Write(uint16 uiUnit, uint32 uiOffset, uint32 uiU
 	uint8*	puiMemory;
 
 	puiMemory = Memory(uiUnit, uiOffset, uiLength);
-	if (!puiMemory || !KernalCopyFromUser(puiMemory, uiUserAddress, uiLength))
+	if (!puiMemory || !Copy(puiMemory, uiUserAddress, uiLength, false))
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
 	}
 	*puiDone = uiLength;
 	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiLength bytes between the stopped coprocessor's memory at puiMemory
+// (Memory's) and the running process's at uiUserAddress.  A Blitter or
+// Graphics Board makes the copy if there is one (KernalMainCopy: 2 cycles
+// a byte, the processor's 7), as the window is main memory to it too; from
+// the first of the process's memory the board can't reach (a low bank, or
+// the kernal's own in MPU RAM) the processor makes the rest.  False if the
+// process's memory ran out.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalCoprocessorBoard::Copy(uint8* puiMemory, uint32 uiUserAddress, uint32 uiLength, bool bToUser)
+{
+	uint8*	puiUser;
+	uint32	uiCount;
+
+	while ((uiLength > 0) && gpuiKernalBlitter)
+	{
+		puiUser = KernalUserPointer(uiUserAddress, &uiCount);
+		if ((uint32)puiUser < ((uint32)KERNAL_MAIN_MEMORY_BANK << 16))
+		{
+			break;
+		}
+		uiCount = (uiCount < uiLength) ? uiCount : uiLength;
+		uiCount = (uiCount < KERNAL_MAIN_COPY_MOST) ? uiCount : KERNAL_MAIN_COPY_MOST;
+		if (bToUser)
+		{
+			KernalMainCopy(puiUser, puiMemory, (uint16)uiCount, KERNAL_COPY_OPAQUE);
+		}
+		else
+		{
+			KernalMainCopy(puiMemory, puiUser, (uint16)uiCount, KERNAL_COPY_OPAQUE);
+		}
+		puiMemory += uiCount;
+		uiUserAddress += uiCount;
+		uiLength -= uiCount;
+	}
+	return bToUser ? KernalCopyToUser(uiUserAddress, puiMemory, uiLength) : KernalCopyFromUser(puiMemory, uiUserAddress, uiLength);
 }
 
 

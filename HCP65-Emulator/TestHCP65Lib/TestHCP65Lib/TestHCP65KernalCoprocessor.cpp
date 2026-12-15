@@ -5,6 +5,7 @@
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/Timer.h"
+#include "HCP65Lib/HCP65Blitter.h"
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
@@ -174,10 +175,12 @@ static bool TestKernalPlugInCard(CTestMainboard* pcMainboard, CHCP65* pcHCP65, c
 // szDriver for the board in iDriverSocket): it exits 0 if all it
 // checks was as it should be.  The driver was loaded from the card, and
 // when the host has ended every coprocessor is stopped, its memory the
-// driver's, with no interrupt.
+// driver's, with no interrupt.  With uiCopied szDriver is a Blitter
+// Board's, which has copied that many bytes or more: nothing else on these
+// machines uses it but the Coprocessor Board's driver.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCard, const char* szHostPath, const char* szHost, const char* szMachine, int iFitted, const char* szProgram = NULL, const char* szProgramImage = NULL, const char* szProgramPath = NULL, const char* szDriver = NULL, const char* szDriverPath = NULL, int iDriverSocket = -1)
+static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCard, const char* szHostPath, const char* szHost, const char* szMachine, int iFitted, const char* szProgram = NULL, const char* szProgramImage = NULL, const char* szProgramPath = NULL, const char* szDriver = NULL, const char* szDriverPath = NULL, int iDriverSocket = -1, uint64 uiCopied = 0)
 {
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
@@ -243,6 +246,12 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 	}
 	AssertTrue(i < (int)pcPort->NumDrivers());
 
+	if (uiCopied != 0)
+	{
+		AssertTrue(((CHCP65BlitterBoard*)TestKernalBoard(&cMainboard, iDriverSocket, HCP65_BLITTER_NAME))->NumBytesCopied() >= uiCopied);
+		AssertFalse(cHCP65.IsContention());
+	}
+
 	//Closed: all stopped, their memory the driver's, and no interrupt.
 	for (i = 0; i < iFitted; i++)
 	{
@@ -293,12 +302,15 @@ void TestHCP65KernalCoprocessor(STestKernal* psKernal)
 // CoprocMatrix.cpp, as \coprocmatrix.exe, loads coproc.cop on all four,
 // gives each A, B and a quarter of C's rows, runs them side by side,
 // puts C together from their bands and checks it against the product it
-// works out itself; twice, the program staying loaded.
+// works out itself; twice, the program staying loaded.  The machine has a
+// Blitter Board, which makes COPROC.DRV's copies of A, B and C (the other
+// tests' machines have none: the processor makes them).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 {
-	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_MATRIX_CARD_IMAGE, TEST_HCP65_COPROC_MATRIX_PATH, TEST_HCP65_COPROC_MATRIX, TEST_HCP65_COPROC_MATRIX_MACHINE, 4);
+	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_MATRIX_CARD_IMAGE, TEST_HCP65_COPROC_MATRIX_PATH, TEST_HCP65_COPROC_MATRIX, TEST_HCP65_COPROC_MATRIX_MACHINE, 4, NULL, NULL, NULL,
+		TEST_HCP65_BLITTER_DRIVER, TEST_HCP65_BLITTER_DRIVER_PATH, TEST_HCP65_COPROC_MATRIX_BLITTER_SOCKET, TEST_HCP65_COPROC_MATRIX_COPIED);
 }
 
 
