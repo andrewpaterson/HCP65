@@ -5,6 +5,7 @@
 #include "BaseLib/ArrayUint16.h"
 #include "BaseLib/Chars.h"
 #include "BaseLib/GeometricTypes.h"
+#include "BaseLib/WorkProgress.h"
 #include "Raster65.h"
 
 
@@ -102,7 +103,7 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	bool	Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView);
+	bool	Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CWorkProgress* pcProgress = NULL);
 	void	Load(void);		//Raster65Load.cpp.
 
 	size	NumVertices(void);

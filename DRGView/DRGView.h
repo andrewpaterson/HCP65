@@ -14,6 +14,9 @@
 #define DRG_VIEW_TEST_POSE			3			//its pose (3 of 8: 0.375 of the walk)
 #define DRG_VIEW_TEST_ANGLE			0.35f		//and its angle.
 
+#define DRG_VIEW_PROGRESS_WIDTH		200			//The bar in the middle of the view while a scene loads, how far it has got, in pixels.
+#define DRG_VIEW_PROGRESS_HEIGHT	8
+
 #define DRG_VIEW_NO_MOUSE			3
 #define DRG_VIEW_NO_KEYBOARD		4
 #define DRG_VIEW_NOT_SHOWN			5

@@ -1,7 +1,6 @@
-Status: in progress 2026-12-12 — Part C, Part H, Part I, Part A (the screen, with A10), Part B (the mouse), D-3, D-6, D-1 (WinHCP65Lib: a window on the machine, tested), D-2's canvases of palette entries, the theme and the font from the card, D-4's view, the console lending the keyboard (Q6), D-7 (text straight into the canvas), D-8 (the colour read-back), D-9 (the console's keyboard guard) and D-10 built: Part D is built (D-5's file chooser measured with G2); Part E (DRGShrink and the small Goober) built; F1 to F6 (Raster65Lib's C and assembly, on the emulated coprocessors, and its host on the HCP65) built; Part G's window, input, kernal test and card (G1, G3, G4, G5) built, G6 built, the frame the PC's; the rest planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: G2 (planned in Q10 (f2)): G2a to G2d-4 built (the chooser shown, the HCP65's own sizes and font, made in 378M cycles built attached); what Open does with the file waits for (iv)
-Waiting on the user: G2's question (iv), the window while a chosen file loads, to come back to: Kernal/ThreadsPlan.txt
-(2026-12-12) plans threads for the HCP65, whose Part G would answer it with a loader thread
+Status: finished 2026-12-15 — every part, A to J, built and measured; G2's last question, (iv), answered and built (a progress bar while a scene loads).  A frame is 8.2M cycles, 3.1 a second.  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: nothing until the user says: every part planned is built (G2's question (iv) answered and built 2026-12-15: the window shows a progress bar while a scene loads)
+Waiting on the user: nothing
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -1049,6 +1048,15 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
               back to 'The window can't run during that time'".  G2d's loading after Open waits for it; G2a to G2c
               (the command line) and the chooser itself don't depend on it.  A child process can't hand objects back (shared
               memory holds offsets); a loader thread can: Kernal/ThreadsPlan.txt (planned 2026-12-12), its Part G.
+              Built with it 2026-12-15 (the loader's thread; the window ticks once a second and says the stage), and
+              ANSWERED: the user, 2026-12-15, "The window needs to show a progress bar".  Built 2026-12-15: WindowLib's
+              CProgressBar in the middle of the view, 200 by 8 pixels, while the stage stays in the status line.
+              BaseLib's CWorkProgress carries how far it has got from the loader's thread to the window's:
+              CScene::ReadFile, CCookedMesh::Cook and CRaster65Mesh::Make take one, and each part's share is the small
+              Goober's cycles, so the bar keeps time with the load.  The coprocessors' two stages are a tick each, so
+              each is seen.  A load is about 2,076M cycles (83 s), 250M more than without the bar: a paint a second.
+              The test looks at the bar on the screen through both loads: it only grows, gets to 195 of its 200
+              pixels, moves at least every 10 s, and is gone once the scene shows.
         (v)   The chooser is a modal window of its own, 860 by 440 in the Jewel theme, and the screen is 320 by 240,
               where WinHCP65Lib has shown no second window yet: how does it fit?  Both (the user, 2026-12-12): the
               back end never makes a window bigger than the screen (centred, at most 320 by 240), and the HCP65 has

@@ -118,27 +118,36 @@ the machine has two Memory Boards, 8MB of main memory.
 
 The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1): the window is made first, and while
 the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks once a second and its
-status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.  The test
-opens the scene a second time from File > Open's chooser and checks the status line while it loads and the frame
-after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and
+status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.  A bar in the
+middle of the view shows how far it has all got.  The reader, the mesh's tables and the baking tell it through a
+[`CWorkProgress`], each stage and each part of one having the share of the whole that it took of the small Goober's
+load, so the bar keeps time with it: 36%, 61% and 89% shown at 35%, 59% and 90% of the cycles.  It stands still
+longest, 162M cycles, where the loader frees the scene and the coprocessors are loaded.  Another scene's parts take
+other shares, so its bar is less even, but it only ever grows.  The test opens the scene a second time from File >
+Open's chooser and checks the bar and the status line while it loads and the frame after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and
 opening the scene again about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state);
 freeing the scene shown closes the coprocessor host too (DRGView.cpp's FreeScene), or the second load ran out.
 
-Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q20; the host at 25MHz, to the nearest 2M
-cycles):
+Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q20 and with the bar; the host at 25MHz, to the
+nearest 2M cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
 | From reset to the program's start | 327M | 13.1 |
 | The window (with its menu bar and status line), before the scene | 388M | 15.5 |
-| Reading the scene (the loader's thread) | 714M | 28.6 |
-| The mesh's tables ([`CRaster65Mesh::Make`]) | 458M | 18.3 |
-| Eight poses baked | 524M | 21.0 |
-| The two programs loaded and their tables made | 78M | 3.1 |
-| The mesh's tables written to the coprocessors and the first frame | 24M | 1.0 |
+| Reading the scene (the loader's thread) | 788M | 31.5 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 498M | 19.9 |
+| Eight poses baked | 628M | 25.1 |
+| The two programs loaded and their tables made | 112M | 4.5 |
+| The mesh's tables written to the coprocessors and the first frame | 50M | 2.0 |
 | A frame | 16M | 0.64 |
 
-The stages measured three ways (ThreadsPlan Q18), in millions of cycles, each before and after Libc65 had a 32 bit
+The bar costs about 250M cycles of a load, 10 s: each second the window paints it, walking all its components to do
+it.  It was 730M until the loader's progress was shown only when its second had come (the window ticks after each
+paint too, where the progress had moved again), and the walk made no `Ptr` for each component (WindowLib's drawing
+page).
+
+The stages measured three ways, before the bar (ThreadsPlan Q18), in millions of cycles, each before and after Libc65 had a 32 bit
 atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
 threads define and the scene loaded on the window's thread (DRGView.cpp's `DRG_VIEW_LOAD_HERE`); and without threads,
 where it loads on the window's thread too:
@@ -160,7 +169,7 @@ took the way for those, as with the locking off.  It is the window: while the lo
 stage in the status line, and its 61,000 pointer moves meanwhile take the reader's way (the locking on), about 150M
 cycles more than with the locking off.  Its ticks are little of it (56 a second apart, against 106 every half second,
 took 4M to 6M less a stage).  The loader's stages took 534M, 368M and 372M on 2026-12-12, on the window's thread
-before the window was made, with no threads.  Opened a second time, the stages take 856M, 528M and 594M: by then the
+before the window was made, with no threads.  Opened a second time, the stages took 856M, 528M and 594M before the bar, and take 1,096M, 754M and 1,038M with it: by then the
 test checks every partial paint by drawing all of the window again, and the status line's paints while it loads,
 which the window's thread doesn't make, are about 250M of what they take more than there (552M, 372M, 384M).
 

@@ -60,7 +60,7 @@
 #define TEST_DRGVIEW_LOAD_STAGES	(DRG_VIEW_STAGE_LOAD - DRG_VIEW_STAGE_READ + 1)		//A scene's load's stages, the window's not among them.
 #define TEST_DRGVIEW_FRAMES			(DRG_VIEW_TEST_FRAMES + DRG_VIEW_TEST_AGAIN_FRAMES)		//The first scene's frames and the second's.
 #define TEST_DRGVIEW_AGAIN_FRAME	(DRG_VIEW_TEST_FRAMES + TEST_DRGVIEW_SHOWN_FRAME)		//The scene opened again, on the screen.
-#define TEST_DRGVIEW_STATUS_WAIT	20000000	//The cycles into the second load's baking its stage is on the screen by (a tick each 100ms).
+#define TEST_DRGVIEW_STATUS_WAIT	20000000	//The cycles into the second load's baking its stage is on the screen by (a tick each second).
 #define TEST_DRGVIEW_CHOOSER_VALUES	(DRG_VIEW_CHOOSER_CLOSED - DRG_VIEW_CHOOSER_OPENING + 1)		//File > Open's chooser made, painted and closed.
 #define TEST_DRGVIEW_CHOOSER_SHOWN	(DRG_VIEW_CHOOSER_SHOWN - DRG_VIEW_CHOOSER_OPENING)			//The value the chooser is on the screen at.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
@@ -79,14 +79,31 @@
 #define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
 #define TEST_DRGVIEW_DRAG			50			//TestKernalDRGViewKeys's drag across, in pixels.
 #define TEST_DRGVIEW_KEYS_FRAMES	3			//The frames waited for a change to be seen (a tick makes the next frame's bone words: DRGViewPlan J1).
+#define TEST_DRGVIEW_HELD_FRAMES	2			//The frames a key or button is held for: a tick reads what is down, so one pressed and let go between two is missed.
 #define TEST_DRGVIEW_FRAME_FUNCTION	"_CDRGViewTick__Tick"	//TestKernalDRGViewFrames: a frame is from a call of it to the next,
 #define TEST_DRGVIEW_FRAME_FIRST	4			//counted once this one is drawn,
 #define TEST_DRGVIEW_FRAME_COUNT	20			//this many (the status line's rate is drawn again every 5 s),
 #define TEST_DRGVIEW_FRAME_CYCLES	600000000	//in at most these cycles,
 #define TEST_DRGVIEW_FRAME_PART		1000		//and what is this part of a frame or more is written.
+#define TEST_DRGVIEW_PROGRESS_LEFT	((RASTER65_WIDTH - DRG_VIEW_PROGRESS_WIDTH) / 2)	//A load's bar, in the frame's pixels,
+#define TEST_DRGVIEW_PROGRESS_Y		((TEST_DRGVIEW_BAR_BOTTOM + TEST_DRGVIEW_STATUS_TOP) / 2)	//and a row through its middle.
+#define TEST_DRGVIEW_PROGRESS_STEPS	20			//The first load's bar is seen at this many widths or more,
+#define TEST_DRGVIEW_PROGRESS_STILL	250000000	//and at none of them for longer than this, in cycles (10 s).
+#define TEST_DRGVIEW_PROGRESS_FULL	(DRG_VIEW_PROGRESS_WIDTH * 9 / 10)		//The width each load's bar gets to at least.
 #define TEST_DRGVIEW_KERNAL_MAP		TestKernalOutput("Kernal.map")
 #define TEST_DRGVIEW_DRIVERS		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_
 #define TEST_DRGVIEW_DRIVER_OUTPUT	_FS_ "Output" _FS_ "HCP65C816" _FS_ "Release" _FS_
+
+
+//What was seen of the bar that shows how far a load has got.
+struct STestDRGViewBar
+{
+	int		iWidth;			//Its width when last seen, -1 before it is.
+	int		iSteps;			//The widths it has been seen at.
+	bool	bShrank;
+	uint64	uiChanged;		//The cycles when it last changed,
+	uint64	uiStill;		//and the most it has stayed the same for.
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -176,6 +193,92 @@ static int TestKernalDRGViewCount(uint32* puiScreen, uint32* puiOther, int xStar
 		}
 	}
 	return iBright;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of a load's bar are done, or -1 if it isn't on the
+// screen: across its place every pixel is the bar's blue and then the
+// track's grey.
+//
+//////////////////////////////////////////////////////////////////////////
+static int TestKernalDRGViewBarWidth(uint32* puiScreen)
+{
+	uint32	uiPixel;
+	int		iBlue;
+	int		iGreen;
+	int		iRed;
+	int		iWidth;
+	int		x;
+
+	iWidth = 0;
+	for (x = 0; x < DRG_VIEW_PROGRESS_WIDTH; x++)
+	{
+		uiPixel = TestKernalDRGViewPixel(puiScreen, TEST_DRGVIEW_PROGRESS_LEFT + x, TEST_DRGVIEW_PROGRESS_Y);
+		iBlue = uiPixel & 0xFF;
+		iGreen = (uiPixel >> 8) & 0xFF;
+		iRed = (uiPixel >> 16) & 0xFF;
+		if ((iWidth == x) && (iBlue > 0xC0) && (iRed < 0x60))
+		{
+			iWidth++;
+		}
+		else if ((iBlue < 0x30) || (iBlue > 0x70) || (iGreen < 0x30) || (iGreen > 0x60) || (iRed < 0x30) || (iRed > 0x60))
+		{
+			return -1;
+		}
+	}
+	return iWidth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A load's bar looked at.  TEST_HCP65_DRGVIEW_PROGRESS names a file each
+// width is added to, with its cycles: the shares of a load (DRGView.cpp's
+// DRG_VIEW_LOAD_READ and the rest) are checked against it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewSeeBar(STestDRGViewBar* psBar, CHCP65VideoBoard* pcVideo, uint32* puiScreen, uint64 uiCycles)
+{
+	uint32	uiWidth;
+	uint32	uiHeight;
+	FILE*	pFile;
+	int		iWidth;
+
+	if (!pcVideo->GetFrame(puiScreen, 640, 480, &uiWidth, &uiHeight) || (uiWidth != 640) || (uiHeight != 480))
+	{
+		return;
+	}
+	iWidth = TestKernalDRGViewBarWidth(puiScreen);
+	if (iWidth < 0)
+	{
+		return;
+	}
+	if ((psBar->iWidth >= 0) && (uiCycles - psBar->uiChanged > psBar->uiStill))
+	{
+		psBar->uiStill = uiCycles - psBar->uiChanged;
+	}
+	if (iWidth == psBar->iWidth)
+	{
+		return;
+	}
+	if (iWidth < psBar->iWidth)
+	{
+		psBar->bShrank = true;
+	}
+	psBar->iWidth = iWidth;
+	psBar->iSteps++;
+	psBar->uiChanged = uiCycles;
+	if (getenv("TEST_HCP65_DRGVIEW_PROGRESS"))
+	{
+		pFile = fopen(getenv("TEST_HCP65_DRGVIEW_PROGRESS"), "a");
+		if (pFile)
+		{
+			fprintf(pFile, "%llu %d\n", (unsigned long long)uiCycles, iWidth);
+			fclose(pFile);
+		}
+	}
 }
 
 
@@ -344,8 +447,8 @@ static void TestKernalDRGViewErrors(STestKernal* psKernal)
 //
 // drgview.exe without DRG_VIEW_TEST, driven by the keyboard and the mouse
 // as a person would.  Space pauses the walk: two frames apart, the view
-// is the same.  Cursor Right, held for a frame, turns him; so does a drag
-// from the middle of the view (the pointer's start), the pointer then
+// is the same.  Cursor Right, held for two frames, turns him; so does a
+// drag from the middle of the view (the pointer's start), the pointer then
 // moved back to where it was so that only he has changed.  Esc ends it,
 // with 0.  The view is the frame's rows between the menu bar and the
 // status line (whose rate changes).
@@ -463,7 +566,7 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 			cMouse.Move(-TEST_DRGVIEW_DRAG, 0);
 			break;
 		}
-		iWaitFor = iFrame + (((iStep == 2) || (iStep == 4) || (iStep == 8)) ? TEST_DRGVIEW_KEYS_FRAMES : 1);
+		iWaitFor = iFrame + (((iStep == 2) || (iStep == 4) || (iStep == 8)) ? TEST_DRGVIEW_KEYS_FRAMES : TEST_DRGVIEW_HELD_FRAMES);
 		iStep++;
 	}
 
@@ -644,7 +747,9 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 // File > Open's chooser opens him again: while he loads the status line
 // shows the loader's stage (G2), and once he has loaded he is drawn
 // DRG_VIEW_TEST_AGAIN_FRAMES times and it exits.  Both times the screen
-// shows him where the PC draws him (TestKernalDRGViewCheckGoober).  Each
+// shows him where the PC draws him (TestKernalDRGViewCheckGoober).  While
+// each loads, a bar in the middle of the view shows how far it has got: it
+// only grows, gets nearly to its end, and is gone once he is shown.  Each
 // stage's cycles, both loads', and the window's ticks while each loaded
 // are printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME names a
 // file for the screen.
@@ -686,6 +791,8 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bool					bMenuCaptured;
 	uint32*					puiChooserFrame;
 	bool					bChooserCaptured;
+	uint32*					puiBarFrame;
+	STestDRGViewBar			asBars[2];
 	uint32*					puiLoadingFrame;
 	bool					bLoadingCaptured;
 	uint32*					puiAgainFrame;
@@ -763,6 +870,10 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bMenuCaptured = false;
 	puiChooserFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	bChooserCaptured = false;
+	puiBarFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	memset(asBars, 0, sizeof(asBars));
+	asBars[0].iWidth = -1;
+	asBars[1].iWidth = -1;
 	puiLoadingFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
 	bLoadingCaptured = false;
 	puiAgainFrame = (uint32*)malloc(640 * 480 * sizeof(uint32));
@@ -857,6 +968,16 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			bMenuCaptured = true;
 			TestKernalDRGViewWriteFrame(puiMenuFrame, "TEST_HCP65_DRGVIEW_MENU_FRAME");
+		}
+
+		//Each load's bar, from its first stage to its first frame.
+		if ((auiStageCycles[0] != 0) && (auiFrameCycles[0] == 0))
+		{
+			TestKernalDRGViewSeeBar(&asBars[0], pcVideo, puiBarFrame, cHCP65.NumCycles());
+		}
+		else if ((auiAgainCycles[0] != 0) && (auiFrameCycles[DRG_VIEW_TEST_FRAMES] == 0))
+		{
+			TestKernalDRGViewSeeBar(&asBars[1], pcVideo, puiBarFrame, cHCP65.NumCycles());
 		}
 
 		//The second load well into its baking: the status line shows the stage (G2).  Then the scene opened again, once
@@ -963,6 +1084,22 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		cProfiler.Kill();
 	}
 
+	for (i = 0; i < 2; i++)
+	{
+		printf("DRGView: load %d's bar seen at %d widths, the last %d of %d, the same for at most %llu cycles\n", i + 1, asBars[i].iSteps, asBars[i].iWidth, DRG_VIEW_PROGRESS_WIDTH, (unsigned long long)asBars[i].uiStill);
+		AssertFalse(asBars[i].bShrank);
+		AssertTrue(asBars[i].iWidth >= TEST_DRGVIEW_PROGRESS_FULL);
+	}
+
+	//The second load's paints are each checked against drawing all of the window, so its bar moves less often.
+	AssertTrue(asBars[0].iSteps >= TEST_DRGVIEW_PROGRESS_STEPS);
+	AssertTrue(asBars[0].uiStill <= TEST_DRGVIEW_PROGRESS_STILL);
+	if (bCaptured && bAgainCaptured)
+	{
+		AssertInt(-1, TestKernalDRGViewBarWidth(puiFrame));
+		AssertInt(-1, TestKernalDRGViewBarWidth(puiAgainFrame));
+	}
+
 	//The PC's frame, and which of its pixels show: the screen's are the same but for a few.  The scene opened again is
 	//drawn the same, its status line the file's name again.
 	if (bAgainCaptured)
@@ -1051,6 +1188,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 
 	free(puiAgainFrame);
 	free(puiLoadingFrame);
+	free(puiBarFrame);
 	free(puiChooserFrame);
 	free(puiMenuFrame);
 	free(puiFrame);

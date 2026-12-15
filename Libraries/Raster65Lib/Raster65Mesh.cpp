@@ -16,6 +16,15 @@
 #define RASTER65_LIGHT_Y			0.55f
 #define RASTER65_LIGHT_Z			0.76f
 
+//How much of making a mesh's tables (CRaster65Mesh::Make) is done after each of its steps, of WORK_PROGRESS_WHOLE, as
+//the small Goober's go on the HCP65; the triangles and the texture are the rest.
+#define RASTER65_MAKE_TURNTABLE		2900
+#define RASTER65_MAKE_COOKED		5050
+#define RASTER65_MAKE_WEIGHTS		5400
+#define RASTER65_MAKE_BONES			5700
+#define RASTER65_MAKE_ITEMS			7350
+#define RASTER65_MAKE_VERTICES		9350
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -325,11 +334,13 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 //
 // The tables for the instance's mesh, posed by its connections now (see
 // the class).  False, with mszError, if it can't be drawn: too big, or
-// with nothing to pose it.
+// with nothing to pose it.  pcProgress, if not NULL, is told how far it has
+// got.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
+bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CWorkProgress* pcProgress)
 {
+	CWorkProgress			cPart;
 	Ptr<CMesh>				pMesh;
 	Ptr<CCookedMesh>		pCooked;
 	CCookedMesh*			pcCooked;
@@ -394,7 +405,8 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 
 	pMesh = pcInstanceMesh->mpEditor->GetOutput();
 	pCooked = OMalloc<CCookedMesh>();
-	pCooked->Cook(&pMesh, false);	//No bumps are drawn.
+	cPart.Init(pcProgress, RASTER65_MAKE_TURNTABLE, RASTER65_MAKE_COOKED);
+	pCooked->Cook(&pMesh, false, &cPart);	//No bumps are drawn.
 	pcCooked = &pCooked;
 	uiNumVertices = pcCooked->NumVertices();
 	uiNumTriangles = pcCooked->NumTriangles();
@@ -417,8 +429,13 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 	aiFirst.Init();
 	aiBone.Init();
 	aiWeight.Init();
+	cPart.Init(pcProgress, RASTER65_MAKE_COOKED, RASTER65_MAKE_WEIGHTS);
 	for (uiVertex = 0; uiVertex < uiNumVertices; uiVertex++)
 	{
+		if ((uiVertex & 0xF) == 0)
+		{
+			cPart.Step(uiVertex, uiNumVertices);
+		}
 		aiFirst.Add((int)aiBone.NumElements());
 		iTotal = 0;
 		if (bSkinned)
@@ -483,8 +500,13 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 		asMax.Get(uiBone)->Init(-1e30f, -1e30f, -1e30f);
 		aiBoneItems.SetValue(uiBone * 2 + 1, 0);
 	}
+	cPart.Init(pcProgress, RASTER65_MAKE_WEIGHTS, RASTER65_MAKE_BONES);
 	for (uiVertex = 0; uiVertex < uiNumVertices; uiVertex++)
 	{
+		if ((uiVertex & 0xF) == 0)
+		{
+			cPart.Step(uiVertex, uiNumVertices);
+		}
 		psPosition = pcCooked->masPositions.Get(uiVertex);
 		for (i = (size)aiFirst.GetValue(uiVertex); i < (size)aiFirst.GetValue(uiVertex + 1); i++)
 		{
@@ -531,8 +553,13 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 	{
 		aiBoneItems.SetValue(uiBone * 2 + 1, aiBoneItems.GetValue(uiBone * 2));
 	}
+	cPart.Init(pcProgress, RASTER65_MAKE_BONES, RASTER65_MAKE_ITEMS);
 	for (uiVertex = 0; uiVertex < uiNumVertices; uiVertex++)
 	{
+		if ((uiVertex & 0xF) == 0)
+		{
+			cPart.Step(uiVertex, uiNumVertices);
+		}
 		psPosition = pcCooked->masPositions.Get(uiVertex);
 		for (i = (size)aiFirst.GetValue(uiVertex); i < (size)aiFirst.GetValue(uiVertex + 1); i++)
 		{
@@ -558,8 +585,13 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 	}
 
 	//Each vertex: its heaviest item, its normal, its other weights and its UV.
+	cPart.Init(pcProgress, RASTER65_MAKE_ITEMS, RASTER65_MAKE_VERTICES);
 	for (uiVertex = 0; uiVertex < uiNumVertices; uiVertex++)
 	{
+		if ((uiVertex & 0xF) == 0)
+		{
+			cPart.Step(uiVertex, uiNumVertices);
+		}
 		i = (size)aiFirst.GetValue(uiVertex);
 		uiCount = (size)aiFirst.GetValue(uiVertex + 1) - i;
 		sNormal.Init(0.0f, 0.0f, 0.0f);
@@ -620,7 +652,9 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView)
 		}
 	}
 
+	cPart.Init(pcProgress, RASTER65_MAKE_VERTICES, WORK_PROGRESS_WHOLE);
 	MakeTexture(pcInstanceMesh, pcCooked);
+	cPart.Step(1, 1);
 
 	aiBoneItems.Kill();
 	aiItem.Kill();
