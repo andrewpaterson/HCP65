@@ -10,8 +10,8 @@ Level 3 part already in TestObjectsThreads, passing in TESTSTD; Q16 answered 202
 four parts); F1 built 2026-12-15 (the debugger, the emulator, the IDE's Threads window and debug-threads); G1 and
 G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a) and built
 2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455)
-Next: nothing until Q18 and Q19 are answered
-Waiting on the user: Q18 (the threads build's speed) and Q19 (a thread_local reference bound to a temporary)
+Next: Q18's answer (a): the A/B of DRGView's stages, then Libc65's fast atomic loads and stores, then the A/B again
+Waiting on the user: nothing (Q18 answered (a), Q19 (b))
 
 Threads on the HCP65 - plan
 ===========================
@@ -791,6 +791,7 @@ Q18 The threads build's speed (found 2026-12-15, G2): DRGView's loader is about 
     (b) The fast loads and stores only, without the A/B.
     (c) Leave it.
     Recommended (a).
+    Answered 2026-12-15: (a).
 Q19 A thread_local reference bound to a temporary (found 2026-12-15, Q17): thread_local const T& r = T(6); made the
     temporary a plain global and put its address in tdata as data.  Main's copy worked; every other thread's copy
     starts as zeros, so its reference was null.  With Q17 tdata takes no data, so the compiler now says "A
@@ -802,3 +803,6 @@ Q19 A thread_local reference bound to a temporary (found 2026-12-15, Q17): threa
     needs a routine whose initialiser is "the address of that label", which it hasn't now.
     (b) Keep the error until something needs it.
     Recommended (b): C++ allows it, but nothing here uses it, and (a) is a new kind of start-up routine.
+    Answered 2026-12-15: (b), with a note that it is not technically complete: thread storage on the W65C816 lacks
+    this C++ case.  Noted in CppCompilerLib's pages (Start-up and Exit's "Each thread's own", Basic Concepts' "what
+    isn't supported", the language page's table of what isn't supported) and at the error (CPPGlobals.cpp).
