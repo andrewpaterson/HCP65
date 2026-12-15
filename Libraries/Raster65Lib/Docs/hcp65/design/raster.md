@@ -10,7 +10,7 @@ vertices and sorts the triangles into bands; pixel coprocessors fill the bands.
 | Part | Does | Where it runs |
 |---|---|---|
 | [`CRaster65Mesh`] | Makes a mesh's tables from an instance's mesh: its vertices as bytes from their bones, its triangles, its texture, and the turntable that fits it on the screen. | The host, once. |
-| [`Raster65BakeBones`] | A pose's bones, baked: each bone's turn, where it puts its centre and its scale. | The host, for each pose. |
+| [`Raster65BakeBones`] | A pose's bones, baked: each bone's turn, the same as matrix bytes with its scale in, and where it puts its centre. | The host, for each pose. |
 | [`Raster65MakeView`], [`Raster65BoneWords`] | The eye and the light for the turntable's angle; a pose's bones turned for it into the vertex stage's words, in whole numbers. | The host, each frame. |
 | [`Raster65Geometry`], [`Raster65GeometryAssembly`] | The vertex stage: every vertex skinned, lit and projected into [`SRaster65Vertex`]. | The geometry coprocessor. |
 | [`Raster65Bin`] | The triangles that face the eye into the list of each band they have rows in. | The geometry coprocessor. |
@@ -169,21 +169,29 @@ only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own:
 
 Where a frame goes on the host, the kernal's part too, shown as a person sees it (no partial paints checked): 20
 frames, an instruction at a time (TestHCP65Lib's `TEST_HCP65_DRGVIEW_FRAMES=<report>`, Release x64, 2026-12-15).  A
-frame is 12.87M cycles, 0.51 s, 1.9 a second:
+frame is 8.17M cycles, 0.33 s, 3.1 a second, with him walking and not being turned:
 
 | Part | Cycles | Seconds |
 |---|---|---|
-| Waiting for the coprocessors: the geometry 3.03M, the bands 2.92M | 5.95M | 0.238 |
-| Showing the frame: its image and the window's canvas over it drawn on the Video Board 2.32M, the flip 0.32M | 2.69M | 0.108 |
-| Copying to and from the coprocessors: the bands' pixels 1.18M, the rest 0.82M; their starts | 2.11M | 0.085 |
-| The view and the bone words | 1.36M | 0.054 |
-| The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.76M | 0.030 |
+| Waiting for the coprocessors: the bands 2.80M, the geometry 1.19M | 3.99M | 0.160 |
+| Copying to and from the coprocessors, and their starts: the bands' pixels 1.18M | 2.12M | 0.085 |
+| Showing the frame: its image and the window's canvas over it drawn on the Video Board 1.10M, the flip 0.23M | 1.34M | 0.054 |
+| The view and the bone words | 0.11M | 0.005 |
+| The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.61M | 0.024 |
 
-A coprocessor runs for 6.90M of it, and the host has nothing to do for nearly all of that: it shows the frame and
-makes the bone words while none runs.  The frame is in ordinary banks and its 480 rows (two planes) are copied where
-they are.  The window's canvas, whose 240 rows are drawn over it without their 0s, is in low banks, which the kernal
-reaches only through its copier and bounce buffer, a row at a time: about 1.0M of the showing.  Only the menu bar's
-and the status line's 44 rows have anything in them.
+A coprocessor runs for 7.01M of it, so the frame is as long as the geometry, the bands and the copying the host does
+while none runs: less work for the host elsewhere only makes its waits longer.  What made it so (DRGViewPlan Part J),
+from 12.87M cycles, 0.51 s, 1.9 a second:
+
+| Change | A frame after it |
+|---|---|
+| The host works while the coprocessors do | 8.34M |
+| The window's canvas is drawn over the frame only in the rows that have something | 8.13M (showing 1.31M, from 2.59M) |
+| A bone's matrix baked with its scale in, and the light turned once a frame | 8.15M (the bone words 0.65M, from 1.31M) |
+| Each pose's bone words kept until he is turned | 8.17M (0.10M) |
+
+The last two make no frame shorter, as the bone words were already made while the bands were drawn.  While he is turned
+the words are made each frame.
 
 ## Not done
 

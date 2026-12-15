@@ -105,6 +105,9 @@ struct SDRGView
 	CRaster65Host		cHost;
 	uint16				auiBones[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
 	uint16				auiFlags[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
+	uint16*				puiWords;		//Each pose's bone words and then its flags, kept once made; NULL if there wasn't the memory.
+	uint16				uiWordsMade;	//A bit for each pose whose words are made,
+	float32				fWordsAngle;	//seen from this angle.
 	uint8*				puiFrame;		//The view's two planes.
 	float32				fDuration;		//The walk's, in seconds.
 	char				szScene[DRG_VIEW_PATH];		//The scene's file, as the command line named it or the chooser chose it.
@@ -168,6 +171,8 @@ protected:
 	bool					mbTest;
 	bool					mbButton;		//The left button was down last tick.
 	bool					mbQuit;			//Quit was clicked.
+	uint16*					mpuiBones;		//The next frame's bone words and flags (MakeBones): the view's, or its pose's.
+	uint16*					mpuiFlags;
 	uint16					muiFrames;
 	uint16					muiError;
 	CMenuBar*				mpcBar;
@@ -308,6 +313,8 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	mbTest = bTest;
 	mbButton = false;
 	mbQuit = false;
+	mpuiBones = NULL;
+	mpuiFlags = NULL;
 	muiFrames = 0;
 	muiError = 0;
 	mpcBar = NULL;
@@ -360,6 +367,8 @@ void CDRGViewTick::Class(void)
 	U_Bool(mbTest);
 	U_Bool(mbButton);
 	U_Bool(mbQuit);
+	U_Pointer(mpuiBones);
+	U_Pointer(mpuiFlags);
 	U_UInt16(muiFrames);
 	U_UInt16(muiError);
 	U_Pointer(mpcBar);
@@ -589,13 +598,16 @@ bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The bone words of the pose now, seen from the turntable's angle.
+// The bone words of the pose now, seen from the turntable's angle.  They
+// depend on nothing else, so each pose's are kept, until he is turned
+// (DRGViewPlan J3); without the memory for that they are made each time.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::MakeBones(void)
 {
 	SRaster65View	sView;
 	uint16			uiPose;
+	uint16			uiWords;
 
 	if (mbTest)
 	{
@@ -613,8 +625,26 @@ void CDRGViewTick::MakeBones(void)
 			uiPose = 0;
 		}
 	}
+	mpuiBones = mpsView->auiBones;
+	mpuiFlags = mpsView->auiFlags;
+	if (mpsView->puiWords)
+	{
+		if (mpsView->fWordsAngle != mfAngle)
+		{
+			mpsView->fWordsAngle = mfAngle;
+			mpsView->uiWordsMade = 0;
+		}
+		uiWords = (uint16)(mpsView->cMesh.NumBones() * RASTER65_BONE_WORDS);
+		mpuiBones = &mpsView->puiWords[(uint32)uiPose * 2 * uiWords];
+		mpuiFlags = &mpuiBones[uiWords];
+		if (mpsView->uiWordsMade & (1 << uiPose))
+		{
+			return;
+		}
+		mpsView->uiWordsMade |= (uint16)(1 << uiPose);
+	}
 	Raster65MakeView(&sView, &mpsView->cMesh.msTurntable, mfAngle);
-	Raster65BoneWords(&mpsView->pasPoses[uiPose * mpsView->cMesh.NumBones()], (uint16)mpsView->cMesh.NumBones(), &sView, mpsView->auiBones, mpsView->auiFlags);
+	Raster65BoneWords(&mpsView->pasPoses[uiPose * mpsView->cMesh.NumBones()], (uint16)mpsView->cMesh.NumBones(), &sView, mpuiBones, mpuiFlags);
 }
 
 
@@ -637,7 +667,7 @@ bool CDRGViewTick::DrawFrame(void)
 	{
 		return false;
 	}
-	mbGeometry = mpsView->cHost.StartGeometry(mpsView->auiBones, mpsView->auiFlags);
+	mbGeometry = mpsView->cHost.StartGeometry(mpuiBones, mpuiFlags);
 	return mbGeometry;
 }
 
@@ -1135,6 +1165,10 @@ int CDRGViewTick::LoadCoprocessors(void)
 		return DRG_VIEW_NOT_LOADED;
 	}
 	memset32(mpsView->puiFrame, 0, RASTER65_FRAME_BYTES);
+
+	//The loader has given back what it read the scene into, so now there is room for this.
+	mpsView->uiWordsMade = 0;
+	mpsView->puiWords = (uint16*)malloc32((uint32)DRG_VIEW_POSES * 2 * mpsView->cMesh.NumBones() * RASTER65_BONE_WORDS * sizeof(uint16));
 	return 0;
 }
 
@@ -1157,6 +1191,11 @@ void CDRGViewTick::FreeScene(void)
 	{
 		free(mpsView->pasPoses);
 		mpsView->pasPoses = NULL;
+	}
+	if (mpsView->puiWords)
+	{
+		free(mpsView->puiWords);
+		mpsView->puiWords = NULL;
 	}
 	mpsView->fDuration = 1.0f;
 }
@@ -1450,6 +1489,9 @@ int main(int argc, char** argv)
 		psView->cMesh.Init();
 		psView->cHost.Init();
 		psView->pasPoses = NULL;
+		psView->puiWords = NULL;
+		psView->uiWordsMade = 0;
+		psView->fWordsAngle = 0.0f;
 		psView->fDuration = 1.0f;
 		strncpy(psView->szScene, szScene, DRG_VIEW_PATH - 1);
 		psView->szScene[DRG_VIEW_PATH - 1] = '\0';
@@ -1484,6 +1526,10 @@ int main(int argc, char** argv)
 		if (psView->pasPoses)
 		{
 			free(psView->pasPoses);
+		}
+		if (psView->puiWords)
+		{
+			free(psView->puiWords);
 		}
 		if (psView->puiFrame)
 		{

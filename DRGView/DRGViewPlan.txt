@@ -1062,7 +1062,7 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
 Part J: a frame's time on the host (planned and built 2026-12-15)
 
 The user asked for the host's share of a frame to be measured, then for the three things the measurement suggested to
-be planned (2026-12-15; D9 until then).  The figures are raster.md's: a frame is 12.87M cycles, 0.51 s, 1.9 a second.
+be planned (2026-12-15; D9 until then).  Before any of it a frame was 12.87M cycles, 0.51 s, 1.9 a second.
 What each step saves is an estimate until it is built and measured the same way (TEST_HCP65_DRGVIEW_FRAMES).
 
 J1  The host works while the coprocessors do.  Now a tick makes the bone words, waits for the geometry, waits for the
@@ -1124,5 +1124,12 @@ J1 built 2026-12-15: a frame 8.34M cycles, 0.33 s, 3.0 a second.  The tests that
 scene again do it with a geometry running now, as every tick leaves one, and check that no coprocessor runs after.
 
 J2 built 2026-12-15: showing the frame 1.31M, from 2.59M.  A frame 8.13M, 0.33 s, 3.1 a second: only 0.2M less, as J1
-had already put most of the showing in the geometry's wait.  Without the frame's rows being drawn over, the host now
-waits 2.5M of a frame.
+had already put most of the showing in the geometry's wait.
+
+J3 built 2026-12-15, b before a so that each could be measured.  b: the bone words 0.65M, from 1.31M; every byte is at
+most 0.507 from the exact one (TestRaster65BoneWords), and the machine's frame is still the PC's but for the 2 pixels
+that differed before.  a: 0.10M a frame with him not being turned, for 34KB.  A frame 8.15M and then 8.17M: as
+expected, no shorter, only a longer wait.  It stays 0.33 s, 3.1 a second.
+
+What is left of a frame: a coprocessor runs for 7.0M of it and the host waits 4.0M.  Making it shorter now takes faster
+geometry or bands, or copying less (2.1M, 1.1M of it while no coprocessor runs).
