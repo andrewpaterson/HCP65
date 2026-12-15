@@ -1,0 +1,192 @@
+(footprint "C_1210"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Capacitor SMD 1210 (3225 Metric), C_0805 with the pads of KiCad's C_1210_3225Metric")
+	(tags "capacitor")
+	(property "Reference" "REF**"
+		(at 0 -2.667 180)
+		(layer "F.SilkS")
+		(uuid "aec65d30-1ff2-4d1f-a2aa-045e2743ed82")
+		(effects
+			(font
+				(size 0.635 0.635)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "C_1210"
+		(at 0 2.667 0)
+		(layer "F.SilkS")
+		(uuid "5266318e-e361-4145-a278-50ef23abd1d5")
+		(effects
+			(font
+				(size 0.635 0.635)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "43373e5d-226f-4f66-8056-5301e313fa11")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9212a2f2-0ae8-4b1a-b936-7937e17bc7f4")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Field4" "${REFERENCE}"
+		(at 0 3.683 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ba56be43-9944-4335-8d26-c3685eaec93b")
+		(effects
+			(font
+				(size 0.635 0.635)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.36 0.711252)
+		(end -1.36 -0.711252)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "2dd0f0bf-d285-435d-a6f5-a1c0f0265243")
+	)
+	(fp_line
+		(start 1.36 0.711252)
+		(end 1.36 -0.711252)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1dbf09be-9c0b-452e-88e4-830b6693ac35")
+	)
+	(fp_line
+		(start -1.6 -2.3)
+		(end 1.6 -2.3)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "c24b0d1c-a3af-434f-89f7-9cb8f9a4c17c")
+	)
+	(fp_line
+		(start -1.6 2.3)
+		(end -1.6 -2.3)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "af40114c-a87b-4c72-b1c9-fccf4007ae7e")
+	)
+	(fp_line
+		(start 1.6 -2.3)
+		(end 1.6 2.3)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "5a54116e-1d45-4385-932d-d3cd61272dcb")
+	)
+	(fp_line
+		(start 1.6 2.3)
+		(end -1.6 2.3)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7cb2f502-8537-4eeb-be95-1d9adffb3af1")
+	)
+	(fp_line
+		(start -1.25 -1.6)
+		(end 1.25 -1.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "970bdf97-995f-4272-a248-6e074a99de67")
+	)
+	(fp_line
+		(start -1.25 1.6)
+		(end -1.25 -1.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e6585f38-4433-40be-94f5-02226193cb7a")
+	)
+	(fp_line
+		(start 1.25 -1.6)
+		(end 1.25 1.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b41308ee-af05-478c-adfe-099806006ee5")
+	)
+	(fp_line
+		(start 1.25 1.6)
+		(end -1.25 1.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "af888a51-0be2-445f-aaed-e1181ca846f0")
+	)
+	(pad "1" smd roundrect
+		(at 0 1.475 90)
+		(size 1.15 2.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.217391)
+		(uuid "b3670e37-88fa-4f67-aa08-edaf910f148f")
+	)
+	(pad "2" smd roundrect
+		(at 0 -1.475 90)
+		(size 1.15 2.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.217391)
+		(uuid "fa8fba50-4f07-4041-875a-03e59fd1db6b")
+	)
+	(embedded_fonts no)
+	(model "${_658_COMPUTER_}/Kicad/SamacSys_Parts.3dshapes/LMK325ABJ107MM-P.stp"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 90)
+		)
+	)
+)

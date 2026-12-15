@@ -1989,7 +1989,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TSOT-23-6"
+		(property "Footprint" "HCP65_Parts:HCP65_TSOT-23-6"
 			(at 21.59 -17.145 0)
 			(effects
 				(font
