@@ -7,7 +7,7 @@
 //(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and divides the
 //rows the mesh covers into a band for each pixel coprocessor, as much drawing in each, and the triangles among them
 //(Raster65Bin); a pixel coprocessor sets up and fills its band's triangles (Raster65Band).  Each stage
-//is written in C, the reference, and the vertex stage and the band in W65C816 assembly too, which give the same bytes:
+//is written in C, the reference, and in W65C816 assembly too, which gives the same bytes:
 //the C runs on the PC as well, to make the frames the tests compare.
 //
 //The stages read and write the tables below, by name (the assembly reads them as globals): the program that runs a stage
@@ -142,6 +142,7 @@ extern uint16			guiRaster65BandCount;
 extern uint16			guiRaster65BandListOffset;
 
 void	Raster65GeometryAssembly(void);
+void	Raster65BinAssembly(void);
 void	Raster65BandAssembly(void);
 }
 
@@ -150,7 +151,8 @@ void	Raster65BandAssembly(void);
 void	Raster65Geometry(void);
 
 //The rows drawn in divided into bands, as much drawing in each, and the triangles that face the eye, with every corner on the
-//screen, into the list of each band they have rows in: gsRaster65Bands and gauiRaster65BandTriangles.
+//screen, into the list of each band they have rows in: gsRaster65Bands and gauiRaster65BandTriangles (Raster65BinAssembly,
+//in assembly).
 void	Raster65Bin(void);
 
 //The band cleared, then its triangles set up and filled in C (Raster65BandAssembly, in assembly).

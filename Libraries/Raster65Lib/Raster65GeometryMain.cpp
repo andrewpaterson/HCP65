@@ -50,7 +50,7 @@ int main(void)
 			Raster65GeometryPoint();
 			CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
 		}
-		else if ((uiCommand == RASTER65_GEOMETRY_FRAME) || (uiCommand == RASTER65_GEOMETRY_FRAME_C))
+		else if ((uiCommand >= RASTER65_GEOMETRY_FRAME) && (uiCommand <= RASTER65_GEOMETRY_BIN_C))
 		{
 			//The assembly needs a run and a vertex.
 			if ((CoprocJob.uiNumRuns == 0) || (CoprocJob.uiNumRuns > RASTER65_MAX_BONES) || (CoprocJob.uiNumVertices == 0) || (CoprocJob.uiNumVertices > RASTER65_MAX_VERTICES) ||
@@ -69,11 +69,18 @@ int main(void)
 			{
 				Raster65GeometryAssembly();
 			}
-			else
+			else if (uiCommand == RASTER65_GEOMETRY_FRAME_C)
 			{
 				Raster65Geometry();
 			}
-			Raster65Bin();
+			if ((uiCommand == RASTER65_GEOMETRY_FRAME) || (uiCommand == RASTER65_GEOMETRY_BIN))
+			{
+				Raster65BinAssembly();
+			}
+			else
+			{
+				Raster65Bin();
+			}
 			CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
 		}
 		else

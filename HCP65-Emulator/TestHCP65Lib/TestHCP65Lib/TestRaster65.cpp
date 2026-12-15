@@ -688,6 +688,18 @@ static void TestRaster65SetVertex(uint16 uiVertex, int16 x, int16 y, uint16 z)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The next of a sequence of numbers, the same on every machine.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestRaster65Random(uint32* puiSeed)
+{
+	*puiSeed = *puiSeed * 1664525 + 1013904223;
+	return *puiSeed >> 8;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a division of the screen must be: the bands' rows one after another,
 // all from uiTop to before uiEnd, none with more than RASTER65_BAND_ROWS.
 //
@@ -985,15 +997,155 @@ static void TestRaster65CheckFails(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The screen and the triangles in this program's tables binned by the PC,
+// and by the geometry coprocessor, by its C and by its assembly: the same
+// bands and lists.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckBin(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, uint32 uiJob, const char* szScreen)
+{
+	uint64	auiCycles[HCP65_COPROCESSOR_MAX];
+	uint64	auiBin[2];
+	uint32	uiLists;
+	uint32	uiBands;
+	size	uiListSize;
+	int		iPass;
+
+	Raster65Bin();
+	uiListSize = (size)(gsRaster65Bands.auiCounts[0] + gsRaster65Bands.auiCounts[1] + gsRaster65Bands.auiCounts[2]) * sizeof(uint16);
+	uiLists = TestRaster65Read32(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, pBandTriangles));
+	uiBands = TestRaster65Read32(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, pBands));
+	TestRaster65Write(pcBoard, 0, TestRaster65Read32(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, pScreen)), gasRaster65Screen, sizeof(gasRaster65Screen));
+	TestRaster65Write(pcBoard, 0, TestRaster65Read32(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, pTriangles)), gauiRaster65Triangles, sizeof(gauiRaster65Triangles));
+	TestRaster65Write16(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, uiNumVertices), guiRaster65NumVertices);
+	TestRaster65Write16(pcBoard, 0, uiJob + offsetof(SRaster65GeometryJob, uiNumTriangles), guiRaster65NumTriangles);
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		memset(pcBoard->GetMemory(0) + uiBands, 0xA5, sizeof(SRaster65Bands));
+		memset(pcBoard->GetMemory(0) + uiLists, 0xA5, sizeof(gauiRaster65BandTriangles));
+		TestCoprocessorStartJob(pcHCP65, 0, uiJob, (iPass == 0) ? RASTER65_GEOMETRY_BIN_C : RASTER65_GEOMETRY_BIN);
+		AssertTrue(TestRaster65Run(pcHCP65, pcBoard, 1, auiCycles));
+		TestRaster65CheckDone(pcBoard, 0, uiJob);
+		AssertMemory(&gsRaster65Bands, pcBoard->GetMemory(0) + uiBands, sizeof(SRaster65Bands));
+		AssertMemory(gauiRaster65BandTriangles, pcBoard->GetMemory(0) + uiLists, uiListSize);
+		auiBin[iPass] = auiCycles[0];
+	}
+	printf("Raster65: the bin of %s, %d triangles, %d in the bands: %llu cycles by the C, %llu by the assembly\n", szScreen, guiRaster65NumTriangles, (int)(uiListSize / sizeof(uint16)),
+		(unsigned long long)auiBin[0], (unsigned long long)auiBin[1]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Triangles made at random, corners at most iSize subpixels from a place
+// at most iOutside off the screen, some with corners in the same place,
+// row or column, and some at the nearest and the furthest a corner may
+// be.  Those that go over the edges have some just past those too.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65RandomTriangles(uint32 uiSeed, uint16 uiTriangles, int iSize, int iOutside)
+{
+	uint16	i;
+	int		j;
+	int		x;
+	int		y;
+	int		iX;
+	int		iY;
+	uint16	z;
+
+	guiRaster65NumTriangles = uiTriangles;
+	guiRaster65NumVertices = RASTER65_MAX_VERTICES;
+	x = 0;
+	y = 0;
+	for (i = 0; i < RASTER65_MAX_VERTICES; i++)
+	{
+		if (i % 3 == 0)
+		{
+			x = (int)(TestRaster65Random(&uiSeed) % (RASTER65_WIDTH * RASTER65_SUBPIXELS + 2 * iOutside)) - iOutside;
+			y = (int)(TestRaster65Random(&uiSeed) % (RASTER65_HEIGHT * RASTER65_SUBPIXELS + 2 * iOutside)) - iOutside;
+		}
+		iX = x + (int)(TestRaster65Random(&uiSeed) % (2 * iSize + 1)) - iSize;
+		iY = y + (int)(TestRaster65Random(&uiSeed) % (2 * iSize + 1)) - iSize;
+		z = (uint16)(RASTER65_NEAREST + TestRaster65Random(&uiSeed) % (RASTER65_FARTHEST - RASTER65_NEAREST + 1));
+		switch (TestRaster65Random(&uiSeed) % 64)
+		{
+			case 0: z = RASTER65_NEAREST; break;
+			case 1: z = RASTER65_FARTHEST; break;
+			case 2: z = (iOutside != 0) ? RASTER65_NEAREST - 1 : z; break;
+			case 3: z = (iOutside != 0) ? RASTER65_FARTHEST + 1 : z; break;
+			case 4: iX = x; break;
+			case 5: iY = y; break;
+			case 6: iX = x; iY = y; break;
+		}
+		if (iOutside == 0)
+		{
+			iX = (iX < 0) ? 0 : ((iX >= RASTER65_WIDTH * RASTER65_SUBPIXELS) ? RASTER65_WIDTH * RASTER65_SUBPIXELS - 1 : iX);
+			iY = (iY < 0) ? 0 : ((iY >= RASTER65_HEIGHT * RASTER65_SUBPIXELS) ? RASTER65_HEIGHT * RASTER65_SUBPIXELS - 1 : iY);
+		}
+		TestRaster65SetVertex(i, (int16)iX, (int16)iY, z);
+	}
+	for (i = 0; i < uiTriangles; i++)
+	{
+		x = (int)(TestRaster65Random(&uiSeed) % (RASTER65_MAX_VERTICES / 3)) * 3;
+		for (j = 0; j < 3; j++)
+		{
+			gauiRaster65Triangles[i * 3 + j] = (uint16)(x + ((TestRaster65Random(&uiSeed) % 16 != 0) ? j : 0));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bin on the geometry coprocessor, alone: Goober's, then triangles at
+// random of each size, on the screen and over its edges, and as many as a
+// mesh has at most; half the screen as many times, whose costs are the
+// greatest; and none.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckBins(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, uint32 uiJob)
+{
+	uint16	i;
+
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "Goober");
+
+	TestRaster65RandomTriangles(1, 1500, 60, 0);
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "small triangles");
+	TestRaster65RandomTriangles(2, 1500, 300, 400);
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "triangles over the edges");
+	TestRaster65RandomTriangles(3, RASTER65_MAX_TRIANGLES, 6000, 0);
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "large triangles");
+	TestRaster65RandomTriangles(4, 1, 6000, 0);
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "one triangle");
+
+	TestRaster65SetVertex(0, 0, 0, RASTER65_NEAREST);
+	TestRaster65SetVertex(1, 0, RASTER65_HEIGHT * RASTER65_SUBPIXELS - 1, RASTER65_NEAREST);
+	TestRaster65SetVertex(2, RASTER65_WIDTH * RASTER65_SUBPIXELS - 1, 0, RASTER65_FARTHEST);
+	for (i = 0; i < RASTER65_MAX_TRIANGLES; i++)
+	{
+		gauiRaster65Triangles[i * 3] = 0;
+		gauiRaster65Triangles[i * 3 + 1] = 1;
+		gauiRaster65Triangles[i * 3 + 2] = 2;
+	}
+	guiRaster65NumTriangles = RASTER65_MAX_TRIANGLES;
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "half the screen over and over");
+	guiRaster65NumTriangles = 0;
+	TestRaster65CheckBin(pcHCP65, pcBoard, uiJob, "nothing");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The small Goober's frame drawn on the Coprocessor Board (DRGViewPlan
 // F2): the geometry program on coprocessor 0, the pixel program on 1, 2
 // and 3, their tables made by them the same as the PC's, the mesh's
 // written by the test.  The geometry, by the assembly and by the C, gives
 // the PC's screen vertices and bands; the bands, copied to the pixel
 // coprocessors and drawn by the assembly and by the C side by side, the
-// PC's pixels in their two planes.  The cycles each takes are printed.  A
-// command neither program knows, a frame with no runs, a band with more
-// rows than it can have and one past the screen's end fail.
+// PC's pixels in their two planes.  The cycles each takes are printed.
+// The bin is then run alone (TestRaster65CheckBins).  A command neither
+// program knows, a frame with no runs, a band with more rows than it can
+// have and one past the screen's end fail.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Coprocessor(void)
@@ -1170,6 +1322,7 @@ void TestRaster65Coprocessor(void)
 				AssertMemory(auiPalettes, cBoard.GetMemory(i) + uiAddress, uiBandPixels);
 			}
 		}
+		TestRaster65CheckBins(&cHCP65, &cBoard, uiGeometryJob);
 
 		cHCP65.Kill();
 		cBoard.Kill();

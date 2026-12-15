@@ -13,15 +13,14 @@ vertices, divides the rows the mesh covers into bands and sorts the triangles am
 | [`Raster65BakeBones`] | A pose's bones, baked: each bone's turn, the same as matrix bytes with its scale in, and where it puts its centre. | The host, for each pose. |
 | [`Raster65MakeView`], [`Raster65BoneWords`] | The eye and the light for the turntable's angle; a pose's bones turned for it into the vertex stage's words, in whole numbers. | The host, each frame. |
 | [`Raster65Geometry`], [`Raster65GeometryAssembly`] | The vertex stage: every vertex skinned, lit and projected into [`SRaster65Vertex`]. | The geometry coprocessor. |
-| [`Raster65Bin`] | The rows the mesh covers divided into bands with as much drawing in each, and the triangles that face the eye into the list of each band they have rows in. | The geometry coprocessor. |
+| [`Raster65Bin`], [`Raster65BinAssembly`] | The rows the mesh covers divided into bands with as much drawing in each, and the triangles that face the eye into the list of each band they have rows in. | The geometry coprocessor. |
 | [`Raster65Band`], [`Raster65BandAssembly`] | A band's triangles set up and filled: depth, texture and light. | A pixel coprocessor. |
 | [`SRaster65GeometryJob`], [`SRaster65PixelJob`] | The two programs' job blocks, which the host and the coprocessors share. | Both. |
 | [`CRaster65Host`] | The host's side of the board: loads the two programs, writes a mesh's tables into them, and draws a frame from a pose's bone words. | The host, on the HCP65. |
 
-Each stage is written in C, the reference, and the vertex stage and the band in W65C816 assembly too: the assembly
-gives the same bytes as the C.  The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it
+Each stage is written in C, the reference, and in W65C816 assembly too: the assembly gives the same bytes as the C.  The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it
 reads them), to make the frames the tests compare.  `Raster65Band.asm` is written by `Raster65Band.py`, which unrolls
-the spans; `Raster65Geometry.asm` is by hand.
+the spans; `Raster65Geometry.asm` and `Raster65Bin.asm` are by hand.
 
 ## The split between the coprocessors
 
@@ -83,7 +82,13 @@ My choices (2026-12-15, DRGViewPlan K2):
   cross it set up once more (864 set-ups of the test's pose's triangles with three bands), and each
   band handed out is a stop, a copy and a start of the host's.
 
-The bin is C on the coprocessor, about a quarter of the geometry's time.
+The assembly (`Raster65Bin.asm`) takes 0.87M cycles where the C takes 2.45M, about a quarter of the geometry's time.
+It looks at each vertex once, not at each triangle's corners, and keeps the positions in a bank of tables of its own.
+Which way a triangle faces is the sign of the difference of two products of its edges: for about half of them the
+edges' signs alone say it, and for nearly all the rest each product is of two bytes, one word read from the maths
+tables.  One pass over the triangles drawn makes the three lists.  The geometry program has a job that runs the bin
+alone ([`RASTER65_GEOMETRY_BIN`]), which the test gives triangles made at random, small, large and over the screen's
+edges, and the most a mesh may have.
 
 ## The band
 
@@ -103,15 +108,15 @@ coprocessor 0 and the bands on 1 to 3, and compares every byte with the C on the
 
 | Job | Assembly | C |
 |---|---|---|
-| The geometry (vertex stage and bin) | 5.15M cycles | 11.21M |
+| The geometry (vertex stage and bin) | 3.57M cycles | 11.21M |
+| The bin alone | 0.87M | 2.45M |
 | Rows 47 to 91 (314 triangles) | 3.47M | 5.46M |
 | Rows 92 to 135 (275 triangles) | 3.61M | 5.84M |
 | Rows 136 to 199 (275 triangles) | 3.33M | 5.04M |
 | The depth reciprocals; the pixel tables (once) | 2.43M; 5.86M (C) | |
 
-With four bands of 60 rows the busiest was 5.45M cycles and the others 0.88M, 3.72M and 0.74M; finding the edges adds
-0.32M to the geometry.  At 40MHz the geometry is now the longest job, 128 ms: about 7.8 frames a second with the
-geometry on one coprocessor and the bands on the other three, before the host's copying.
+With four bands of 60 rows the busiest was 5.45M cycles and the others 0.88M, 3.72M and 0.74M.  At 40MHz the longest
+job is now a band, 90 ms, with the geometry 89 ms: about 11 frames a second before the host's copying.
 
 ## On the HCP65
 
@@ -204,22 +209,32 @@ test checks every partial paint by drawing all of the window again, and the stat
 which the window's thread doesn't make, are about 250M of what they take more than there (552M, 372M, 384M).
 
 Before Part K frames came at about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12;
-1.4 before the menu bar and the status line, 0.8 with them until the window painted only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).
+1.4 before the menu bar and the status line, 0.8 with them until the window painted only what changed, 1.6 in the
+Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).
 
 Where a frame goes on the host, the kernal's part too, shown as a person sees it (no partial paints checked): 20
 frames, an instruction at a time (TestHCP65Lib's `TEST_HCP65_DRGVIEW_FRAMES=<report>`, Release x64, 2026-12-15).  A
-frame is 3.36M cycles, 0.13 s, 7.4 a second, with him walking and not being turned:
+frame is 2.73M cycles, 0.11 s, 9.2 a second, with him walking and not being turned:
 
 | Part | Cycles | Seconds |
 |---|---|---|
-| Waiting for the coprocessors: the geometry 1.38M, the bands, done by then, 0.08M | 1.46M | 0.058 |
-| Copying to and from the coprocessors, and their starts | 0.70M | 0.028 |
-| Showing the part of the frame that changed: its image and the window's canvas over it drawn on the Video Board 0.44M, the flip 0.23M | 0.68M | 0.027 |
-| The view and the bone words | 0.08M | 0.003 |
+| Waiting for the coprocessors: the bands 0.70M, the geometry, done by then, 0.05M | 0.75M | 0.030 |
+| Copying to and from the coprocessors, and their starts | 0.69M | 0.028 |
+| Showing the part of the frame that changed: its image and the window's canvas over it drawn on the Video Board, and the flip | 0.74M | 0.029 |
+| The view and the bone words | 0.11M | 0.005 |
 | The rest: the window's pass, the input, and the status line's rate laid out every 5 s | 0.44M | 0.018 |
 
-The geometry's coprocessor is what a frame waits for: its job is 3.2M of the host's cycles.  The bands are about 2.3M
-and the host's own work 1.90M, so either could be longer without making a frame longer.
+The same report has what each coprocessor does in a frame, in the host's cycles:
+
+| Coprocessor | Working | Done, until the host sees it | Stopped, while its memory is read and written |
+|---|---|---|---|
+| 0, the geometry | 2.29M | 0.32M | 0.13M |
+| 1, the first band | 2.38M | 0.16M | 0.19M |
+| 2, the second | 2.54M | 0.01M | 0.18M |
+| 3, the third | 2.43M | 0.08M | 0.22M |
+
+The second band is what a frame waits for, the longest of the three over these steps of the walk.  The host's own work
+is 1.98M, so it could be longer without making a frame longer, and the geometry a little.
 
 What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a second:
 
@@ -233,9 +248,10 @@ What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a s
 | The drawing shared evenly, and only its own band's list written to each coprocessor | 3.84M (waiting 0.10M, copying 1.89M from 2.10M) |
 | The Graphics Board makes COPROC.DRV's copies, at 2 cycles a byte, not the processor, at 7 | 3.36M (copying 0.79M; waiting 0.59M) |
 | Only the rows he covers cleared and read, and only his rectangle shown | 3.36M (showing 0.68M, from 1.42M; waiting 1.46M) |
+| The bin in assembly | 2.73M (waiting 0.75M) |
 
-The last makes no frame shorter: the host waits for the geometry instead.  Nor did the third and fourth, as the bone
-words were already made while the bands were drawn.  While he is turned the words are made each frame.
+The last but one made no frame shorter: the host waited for the geometry instead.  Nor did the third and fourth, as the
+bone words were already made while the bands were drawn.  While he is turned the words are made each frame.
 
 ## Not done
 

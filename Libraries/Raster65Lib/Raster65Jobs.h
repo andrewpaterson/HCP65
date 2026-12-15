@@ -12,7 +12,8 @@
 //depth reciprocals for uiFocal and points the block at its tables, and the host then writes the mesh's tables into
 //them once and the bones' words each frame.  RASTER65_GEOMETRY_FRAME runs the vertex stage by the assembly, and
 //RASTER65_GEOMETRY_FRAME_C by the C, with the block's counts and centre, then the bin: the screen's vertices, the bands
-//(pBands) and their lists, one after another, are then for the host to give the pixel programs.
+//(pBands) and their lists, one after another, are then for the host to give the pixel programs.  RASTER65_GEOMETRY_BIN
+//and RASTER65_GEOMETRY_BIN_C run the bin alone, on the screen's vertices as they are: the tests give it their own.
 //
 //The pixel program (Raster65PixelsMain.cpp) draws a band: its first job, RASTER65_PIXELS_TABLES, makes its
 //reciprocals and light tables and points the block at its tables, and the host writes the texture and the triangles
@@ -26,6 +27,8 @@
 #define RASTER65_GEOMETRY_TABLES	1
 #define RASTER65_GEOMETRY_FRAME		2
 #define RASTER65_GEOMETRY_FRAME_C	3
+#define RASTER65_GEOMETRY_BIN		4
+#define RASTER65_GEOMETRY_BIN_C		5
 
 #define RASTER65_PIXELS_TABLES		1
 #define RASTER65_PIXELS_BAND		2
