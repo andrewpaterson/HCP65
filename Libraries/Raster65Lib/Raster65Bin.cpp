@@ -35,7 +35,10 @@ static bool Raster65Drawable(SRaster65Vertex* psVertex)
 // of its edges negative, with y down), has every corner drawable and
 // covers a row's centre.  Its set-up is charged to its middle row, and to
 // each of its rows the row and half its width of pixels: what a triangle as
-// wide has on average.  Returns how many.
+// wide has on average.  The rows and columns they cover go in
+// gsRaster65Bands: its first and last edges, and uiLeft and uiRight, a
+// column more each way, as the band's steps across a span are rounded.
+// Returns how many.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 Raster65FindDrawn(void)
@@ -52,8 +55,16 @@ static uint16 Raster65FindDrawn(void)
 	int16				iMax;
 	int16				iFirst;
 	int16				iLast;
+	int16				iTop;
+	int16				iEnd;
+	int16				iLeft;
+	int16				iRight;
 
 	uiDrawn = 0;
+	iTop = RASTER65_HEIGHT;
+	iEnd = 0;
+	iLeft = RASTER65_WIDTH * RASTER65_SUBPIXELS;
+	iRight = 0;
 	puiTriangle = gauiRaster65Triangles;
 	for (i = 0; i < guiRaster65NumTriangles; i++)
 	{
@@ -87,6 +98,8 @@ static uint16 Raster65FindDrawn(void)
 		gauiRaster65DrawnFirst[uiDrawn] = (uint8)iFirst;
 		gauiRaster65DrawnLast[uiDrawn] = (uint8)iLast;
 		uiDrawn++;
+		if (iFirst < iTop) iTop = iFirst;
+		if (iLast >= iEnd) iEnd = (int16)(iLast + 1);
 
 		iMin = psA->x;
 		iMax = psA->x;
@@ -94,18 +107,38 @@ static uint16 Raster65FindDrawn(void)
 		if (psB->x > iMax) iMax = psB->x;
 		if (psC->x < iMin) iMin = psC->x;
 		if (psC->x > iMax) iMax = psC->x;
+		if (iMin < iLeft) iLeft = iMin;
+		if (iMax > iRight) iRight = iMax;
 		uiCost = (uint16)(RASTER65_COST_ROW + (((uint16)(iMax - iMin) * RASTER65_COST_PIXEL) >> 5));
 		gauiRaster65RowTriangles[(uint16)(iFirst + iLast) >> 1]++;
 		gauiRaster65RowSteps[iFirst] += uiCost;
 		gauiRaster65RowSteps[iLast + 1] -= uiCost;
 	}
+
+	if (uiDrawn == 0)
+	{
+		iTop = 0;
+		iLeft = 0;
+		iRight = 0;
+	}
+	else
+	{
+		iLeft = (int16)(Raster65FirstCentre(iLeft) - 1);
+		iLeft = (iLeft > 0) ? iLeft : 0;
+		iRight = (int16)(Raster65FirstCentre(iRight) + 1);
+		iRight = (iRight < RASTER65_WIDTH) ? iRight : RASTER65_WIDTH;
+	}
+	gsRaster65Bands.auiRows[0] = (uint16)iTop;
+	gsRaster65Bands.auiRows[RASTER65_BANDS] = (uint16)iEnd;
+	gsRaster65Bands.uiLeft = (uint16)iLeft;
+	gsRaster65Bands.uiRight = (uint16)iRight;
 	return uiDrawn;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The screen's rows divided so that each band's cost about as much: a band
+// The rows covered divided so that each band's cost about as much: a band
 // ends at the first row by which its share of the whole has been reached,
 // but none has more than RASTER65_BAND_ROWS.
 //
@@ -113,6 +146,7 @@ static uint16 Raster65FindDrawn(void)
 static void Raster65DivideRows(void)
 {
 	uint16	uiRow;
+	uint16	uiEnd;
 	uint16	uiBand;
 	uint16	uiLeast;
 	uint16	uiMost;
@@ -120,9 +154,10 @@ static void Raster65DivideRows(void)
 	uint32	uiCost;
 	uint32	uiTotal;
 
+	uiEnd = gsRaster65Bands.auiRows[RASTER65_BANDS];
 	uiTotal = 0;
 	uiRowCost = RASTER65_COST_CLEAR;
-	for (uiRow = 0; uiRow < RASTER65_HEIGHT; uiRow++)
+	for (uiRow = gsRaster65Bands.auiRows[0]; uiRow < uiEnd; uiRow++)
 	{
 		uiRowCost += gauiRaster65RowSteps[uiRow];
 		uiCost = uiRowCost;
@@ -135,20 +170,18 @@ static void Raster65DivideRows(void)
 	}
 
 	uiCost = 0;
-	uiRow = 0;
-	gsRaster65Bands.auiRows[0] = 0;
+	uiRow = gsRaster65Bands.auiRows[0];
 	for (uiBand = 1; uiBand < RASTER65_BANDS; uiBand++)
 	{
 		uiMost = (uint16)(uiRow + RASTER65_BAND_ROWS);
-		uiLeast = ((RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS < RASTER65_HEIGHT) ? (uint16)(RASTER65_HEIGHT - (RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS) : 0;
-		while ((uiRow < RASTER65_HEIGHT) && (uiRow < uiMost) && ((uiRow < uiLeast) || (uiCost * RASTER65_BANDS < uiTotal * uiBand)))
+		uiLeast = ((RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS < uiEnd) ? (uint16)(uiEnd - (RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS) : 0;
+		while ((uiRow < uiEnd) && (uiRow < uiMost) && ((uiRow < uiLeast) || (uiCost * RASTER65_BANDS < uiTotal * uiBand)))
 		{
 			uiCost += gauiRaster65RowCosts[uiRow];
 			uiRow++;
 		}
 		gsRaster65Bands.auiRows[uiBand] = uiRow;
 	}
-	gsRaster65Bands.auiRows[RASTER65_BANDS] = RASTER65_HEIGHT;
 }
 
 

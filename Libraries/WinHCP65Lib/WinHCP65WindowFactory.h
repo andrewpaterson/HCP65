@@ -84,7 +84,7 @@ public:
 	void				Present(CWinHCP65Window* pcWindow, CDamageArea* pcDamage);
 	bool				AddView(CWinHCP65View* pcView);
 	void				RemoveView(CWinHCP65View* pcView);
-	void				ShowView(CWinHCP65View* pcView);
+	void				ShowView(CWinHCP65View* pcView, CInt32Rect* pcChanged);
 	void				ReadInput(void);
 	void				WaitForInput(int64 iMilliseconds);
 

@@ -553,15 +553,16 @@ void CWinHCP65WindowFactory::RemoveView(CWinHCP65View* pcView)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A view's frame has changed: where the view is on the screen is shown
-// again.
+// A view's frame has changed, in pcChanged of it (NULL: anywhere): where
+// that is on the screen is shown again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65WindowFactory::ShowView(CWinHCP65View* pcView)
+void CWinHCP65WindowFactory::ShowView(CWinHCP65View* pcView, CInt32Rect* pcChanged)
 {
 	size		i;
 	CInt32Rect	cView;
 	CInt32Rect	cWindow;
+	CInt32Rect	cChanged;
 
 	if (!mcScreen.IsStarted() || !pcView->GetWindowArea(&cView))
 	{
@@ -573,7 +574,12 @@ void CWinHCP65WindowFactory::ShowView(CWinHCP65View* pcView)
 		{
 			mapcWindows[i]->GetScreenBounds(&cWindow);
 			cView.Init(cView.GetLeft() + cWindow.GetLeft(), cView.GetTop() + cWindow.GetTop(), cView.GetRight() + cWindow.GetLeft(), cView.GetBottom() + cWindow.GetTop());
-			Show(&cView);
+			if (pcChanged)
+			{
+				cChanged.Init(cView.GetLeft() + pcChanged->GetLeft(), cView.GetTop() + pcChanged->GetTop(), cView.GetLeft() + pcChanged->GetRight(), cView.GetTop() + pcChanged->GetBottom());
+				cView.ClipTo(&cChanged);
+			}
+			Show(((cView.GetWidth() > 0) && (cView.GetHeight() > 0)) ? &cView : NULL);
 			return;
 		}
 	}

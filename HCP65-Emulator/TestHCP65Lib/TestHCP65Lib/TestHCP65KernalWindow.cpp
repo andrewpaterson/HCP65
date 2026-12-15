@@ -332,7 +332,7 @@ static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
 //
 // wintest.exe with a view (WinHCP65View.h): the view shows the program's
 // frame, the pointer is drawn over it, and the frame is shown again when
-// the program changes it.
+// the program changes it: all of it, then only the part it says.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalWindowView(STestKernal* psKernal)
@@ -407,7 +407,7 @@ static void TestKernalWindowView(STestKernal* psKernal)
 		cHCP65.Run(TEST_WINDOW_RUN_CYCLES);
 		uiWidth = 0;
 		uiHeight = 0;
-		if ((iStep < 3) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		if ((iStep < 4) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
 			uiPanel = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Panel));
 			uiAccent = TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Accent));
@@ -478,9 +478,27 @@ static void TestKernalWindowView(STestKernal* psKernal)
 				AssertInt(WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT, (int)uiInside);
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iRight + 1, iTop));
 				AssertInt((int)uiPanel, (int)TestKernalWindowPixel(puiFrame, iLeft, iBottom + 1));
+				//Past the line at which the program changes the frame again, but shows a part of it.
+				cMouse.Move(20, 0);
+				iStep = 3;
+			}
+			else if ((iStep == 3) && (TestKernalWindowPixel(puiFrame, iLeft + WINDOW_TEST_PART_LEFT, iTop + WINDOW_TEST_PART_TOP) == uiAccent))
+			{
+				//What is drawn is the rectangle round the part and the pointer, to its right: above and left of it, and
+				//below, the view is as it was.
+				AssertInt((int)uiAccent, (int)TestKernalWindowPixel(puiFrame, iLeft + WINDOW_TEST_PART_RIGHT - 1, iTop + WINDOW_TEST_PART_BOTTOM - 1));
+				for (x = iLeft; x <= iRight; x++)
+				{
+					AssertInt((int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)), (int)TestKernalWindowPixel(puiFrame, x, iTop + WINDOW_TEST_PART_TOP - 1));
+					AssertInt((int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)), (int)TestKernalWindowPixel(puiFrame, x, iBottom));
+				}
+				for (y = iTop; y <= iBottom; y++)
+				{
+					AssertInt((int)TestKernalWindowEntry(pcVideo, VIDEO_WINDOW_COLOUR(TC_Warning)), (int)TestKernalWindowPixel(puiFrame, iLeft + WINDOW_TEST_PART_LEFT - 1, y));
+				}
 				//Past the program's line: it ends.
 				cMouse.Move(50, 0);
-				iStep = 3;
+				iStep = 4;
 			}
 		}
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
@@ -500,7 +518,7 @@ static void TestKernalWindowView(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
-	AssertInt(3, iStep);
+	AssertInt(4, iStep);
 	free(puiFrame);
 	cMouse.Kill();
 	cKeyboard.Kill();

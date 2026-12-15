@@ -138,12 +138,13 @@ void CWinHCP65View::ClearFrame(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame's pixels have changed: the view is shown again.
+// The frame's pixels have changed, those in pcChanged of it (NULL: any):
+// the view is shown again, there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65View::ShowFrame(void)
+void CWinHCP65View::ShowFrame(CInt32Rect* pcChanged)
 {
-	mpcFactory->ShowView(this);
+	mpcFactory->ShowView(this, pcChanged);
 }
 
 

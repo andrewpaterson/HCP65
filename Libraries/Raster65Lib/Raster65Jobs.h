@@ -21,7 +21,7 @@
 //of a view's frame, in pBandIndices and pBandPalettes.
 #define RASTER65_GEOMETRY_ID		0x4F454752	//"RGEO".
 #define RASTER65_PIXELS_ID			0x58495052	//"RPIX".
-#define RASTER65_JOB_VERSION		2
+#define RASTER65_JOB_VERSION		3
 
 #define RASTER65_GEOMETRY_TABLES	1
 #define RASTER65_GEOMETRY_FRAME		2

@@ -5,7 +5,7 @@
 
 //Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's W65C816s
 //(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and divides the
-//screen into a band of rows for each pixel coprocessor, as much drawing in each, and the triangles among them
+//rows the mesh covers into a band for each pixel coprocessor, as much drawing in each, and the triangles among them
 //(Raster65Bin); a pixel coprocessor sets up and fills its band's triangles (Raster65Band).  Each stage
 //is written in C, the reference, and the vertex stage and the band in W65C816 assembly too, which give the same bytes:
 //the C runs on the PC as well, to make the frames the tests compare.
@@ -67,11 +67,15 @@ struct SRaster65Vertex
 
 
 //How the bin divided the screen: band b is the rows from auiRows[b] to before auiRows[b + 1], and its auiCounts[b]
-//triangles follow those of the bands before it in gauiRaster65BandTriangles.
+//triangles follow those of the bands before it in gauiRaster65BandTriangles.  Nothing is drawn outside the bands, from
+//the first row with a triangle to the last, nor outside the columns from uiLeft to before uiRight.  With no triangles
+//they are all 0.
 struct SRaster65Bands
 {
 	uint16	auiRows[RASTER65_BANDS + 1];
 	uint16	auiCounts[RASTER65_BANDS];
+	uint16	uiLeft;
+	uint16	uiRight;
 };
 
 
@@ -145,7 +149,7 @@ void	Raster65BandAssembly(void);
 //The vertex stage: every item by its bone, then every vertex from its items, lit and projected, into gasRaster65Screen.
 void	Raster65Geometry(void);
 
-//The screen divided into bands, as much drawing in each, and the triangles that face the eye, with every corner on the
+//The rows drawn in divided into bands, as much drawing in each, and the triangles that face the eye, with every corner on the
 //screen, into the list of each band they have rows in: gsRaster65Bands and gauiRaster65BandTriangles.
 void	Raster65Bin(void);
 

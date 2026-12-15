@@ -33,6 +33,11 @@
 #define WINDOW_TEST_FRAME_FIRST		VIDEO_WINDOW_COLOUR(TC_Accent)		//The window palette's entries for the theme's accent
 #define WINDOW_TEST_FRAME_SECOND	VIDEO_WINDOW_COLOUR(TC_Warning)	//and its warning colour.
 #define WINDOW_TEST_CHANGE_X		200
+#define WINDOW_TEST_PART_X			225			//The frame is all the first colour again, but only this part of it is shown.
+#define WINDOW_TEST_PART_LEFT		16
+#define WINDOW_TEST_PART_TOP		32
+#define WINDOW_TEST_PART_RIGHT		80
+#define WINDOW_TEST_PART_BOTTOM		64
 #define WINDOW_TEST_TEXT			0x5458		//TestHCP65KernalWindow's argument for the label and the text field.
 #define WINDOW_TEST_FILES			0x4649		//TestHCP65KernalWindow's argument for the files hard to read.
 #define WINDOW_TEST_MANY_FONT		"\\Input\\Many.font65"		//TestWinHCP65WriteManyGlyphsFont's,

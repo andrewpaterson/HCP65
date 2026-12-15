@@ -114,7 +114,10 @@ first.  So the view keeps, for each [`WIN_HCP65_VIEW_BAND_ROWS`] rows, whether t
 painted ([`CWinHCP65View::CanvasPainted`]), and only there is the canvas looked at again, the next time it is drawn.
 
 [`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the
-frame, the window over it and the pointer, and nothing of the window is drawn again.  A frame is shown from the
+frame, the window over it and the pointer, and nothing of the window is drawn again.  A program that says which part
+of the frame it changed has only that drawn (DRGViewPlan K3), with what the last show drew, as the frame drawn in is
+the one before the one shown ([`CWinHCP65Screen::Begin`]).  It is one rectangle, with the pointer in it too, so a
+pointer left far from the part makes it larger.  A frame is shown from the
 view's top left at its own size, over black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
 
 ### The font

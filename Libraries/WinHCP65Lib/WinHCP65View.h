@@ -26,7 +26,7 @@ class CDamageArea;
 //view afterwards (the view's children, a menu) is over the frame.  Outside views the window's canvas is drawn with
 //every entry.
 //
-//ShowFrame shows the frame again after the program has changed its pixels; nothing of the window is drawn again for
+//ShowFrame shows the frame again after the program has changed its pixels (a part of them, if it says which); nothing of the window is drawn again for
 //it but what the boards copy: the window's canvas only where it has something over the view (GetDrawnRows), which is
 //looked for again only where the window has been painted since (CanvasPainted).
 class CWinHCP65View : public CCanvas
@@ -51,7 +51,7 @@ public:
 
 	bool	SetFrame(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, bool bDirect, uint16 uiPalette);
 	void	ClearFrame(void);
-	void	ShowFrame(void);
+	void	ShowFrame(CInt32Rect* pcChanged = NULL);
 
 	bool	GetFrameImage(uint16* puiImage, uint16* puiWidth, uint16* puiHeight) const;
 	bool	GetWindowArea(CInt32Rect* pcDest) const;

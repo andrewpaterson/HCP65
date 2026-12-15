@@ -81,6 +81,7 @@ protected:
 	CWinHCP65View*			mpcView;	//The view whose frame is changed when the pointer passes WINDOW_TEST_CHANGE_X,
 	uint8*					mpuiFrame;	//and the frame.  NULL if there is none.
 	bool					mbChanged;
+	bool					mbPart;
 
 public:
 	void	Init(CWinHCP65WindowFactory* pcFactory);
@@ -150,6 +151,7 @@ void CWindowTestTick::Init(CWinHCP65WindowFactory* pcFactory)
 	mpcView = NULL;
 	mpuiFrame = NULL;
 	mbChanged = false;
+	mbPart = false;
 	PostInit();
 }
 
@@ -166,6 +168,7 @@ void CWindowTestTick::Class(void)
 	U_Pointer(mpcView);
 	U_Pointer(mpuiFrame);
 	U_Bool(mbChanged);
+	U_Bool(mbPart);
 }
 
 
@@ -176,6 +179,7 @@ void CWindowTestTick::Class(void)
 void CWindowTestTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds)
 {
 	SInt32Vec2	sPointer;
+	CInt32Rect	cPart;
 
 	miTotal = iTotalTimeInMillieconds;
 	mpcFactory->GetPointer(&sPointer);
@@ -184,6 +188,16 @@ void CWindowTestTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds,
 		memset(mpuiFrame, WINDOW_TEST_FRAME_SECOND, WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT);
 		mpcView->ShowFrame();
 		mbChanged = true;
+	}
+	if ((mpcView != NULL) && mbChanged && !mbPart && (sPointer.x >= WINDOW_TEST_PART_X))
+	{
+		//Shown first as it is: what the last show drew is drawn again with the next, and the pointer had the whole window
+		//painted.
+		cPart.Init(WINDOW_TEST_PART_LEFT, WINDOW_TEST_PART_TOP, WINDOW_TEST_PART_RIGHT, WINDOW_TEST_PART_BOTTOM);
+		mpcView->ShowFrame(&cPart);
+		memset(mpuiFrame, WINDOW_TEST_FRAME_FIRST, WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT);
+		mpcView->ShowFrame(&cPart);
+		mbPart = true;
 	}
 	if (sPointer.x >= WINDOW_TEST_STOP_X)
 	{

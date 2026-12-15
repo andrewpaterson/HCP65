@@ -1,5 +1,6 @@
 #ifndef __RASTER_65_HOST_H__
 #define __RASTER_65_HOST_H__
+#include "SupportLib/Int32Rect.h"
 #include "UserLib/HCP65User.h"
 #include "UserLib/HCP65CoprocessorBoard.h"
 #include "Raster65Jobs.h"
@@ -30,8 +31,9 @@
 //jobs, which make their own tables; Load writes a mesh's tables into them.  Frames are drawn in step, three under way at
 //a time: each NextFrame starts the geometry of one from its bone words (Raster65BoneWords), starts the bands of the one
 //before from the screen and the bands' lists its geometry made, and reads the one before that into the frame, a view's
-//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  The coprocessors run until the next call,
-//while the host shows the frame.  Each is stopped between jobs, so the host reads and writes its memory.
+//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  Only the rows the mesh covers are read, and
+//the frame is cleared where the last one covered more, so the caller gives every call the same frame and leaves it be,
+//and shows only the part that has changed.  The coprocessors run until the next call, while the host shows the frame.  Each is stopped between jobs, so the host reads and writes its memory.
 class CRaster65Host
 {
 protected:
@@ -41,9 +43,9 @@ protected:
 	SRaster65PixelJob		masPixels[RASTER65_BANDS];
 	uint8*					mpuiScreen;		//The geometry's screen vertices and bands, on their way to the pixel coprocessors.
 	uint8*					mpuiBands;
-	SRaster65Bands			msBands;
-	uint16					mauiDrawnTop[RASTER65_BANDS];	//The first row and the rows of the bands being drawn.
-	uint16					mauiDrawnRows[RASTER65_BANDS];
+	SRaster65Bands			msBands;		//The last geometry's read,
+	SRaster65Bands			msDrawing;		//and those the pixel coprocessors draw.
+	CInt32Rect				mcCovered;		//What the caller's frame has something in.
 	bool					mbGeometry;		//A frame's geometry has been started,
 	bool					mbBands;		//and the bands of the one before it.
 	uint16					muiNumVertices;
@@ -57,7 +59,7 @@ public:
 
 	bool	Open(const char* szGeometry, const char* szPixels, uint16 uiFocal);
 	bool	Load(CRaster65Mesh* pcMesh);
-	bool	NextFrame(uint16* puiBones, uint16* puiFlags, uint8* puiFrame, bool* pbDrawn);
+	bool	NextFrame(uint16* puiBones, uint16* puiFlags, uint8* puiFrame, bool* pbDrawn, CInt32Rect* pcChanged);
 	void	Close(void);
 
 	uint16	GetError(void);
@@ -69,6 +71,8 @@ protected:
 	bool	StartGeometry(uint16* puiBones, uint16* puiFlags);
 	bool	FinishGeometry(void);
 	bool	TurnBands(uint8* puiFrame);
+	void	ClearLast(uint8* puiFrame, CInt32Rect* pcChanged);
+	void	ClearRows(uint8* puiFrame, int32 iTop, int32 iBottom);
 	bool	StartBand(uint16 uiBand, uint8* puiList);
 	bool	FinishBand(uint16 uiBand, uint8* puiFrame);
 };

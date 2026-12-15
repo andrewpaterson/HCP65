@@ -709,6 +709,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 {
 	SInt32Vec2		sPointer;
 	bool			bShow;
+	CInt32Rect		cChanged;
 	bool			bSpace;
 	bool			bButton;
 	bool			bMenu;
@@ -809,7 +810,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 	}
 
 	MakeBones();
-	if (!mpsView->cHost.NextFrame(mpuiBones, mpuiFlags, mpsView->puiFrame, &bShow))
+	if (!mpsView->cHost.NextFrame(mpuiBones, mpuiFlags, mpsView->puiFrame, &bShow, &cChanged))
 	{
 		DRGViewPutHostError(&mpsView->cHost);
 		muiError = DRG_VIEW_NOT_DRAWN;
@@ -821,7 +822,7 @@ void CDRGViewTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, in
 		pWindow->RequestTick(0);
 		return;
 	}
-	mpcView->ShowFrame();
+	mpcView->ShowFrame(&cChanged);
 	CountFrame(iTotalTimeInMillieconds);
 	KernalPutValue((uint16)(DRG_VIEW_STAGE_FRAME | (muiFrames & 0xFF)));
 	muiFrames++;

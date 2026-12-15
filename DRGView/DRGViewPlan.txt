@@ -1,6 +1,6 @@
-Status: in progress 2026-12-15 — Parts A to J finished (a frame 8.2M cycles, 3.1 a second); Part K, more frames a second by overlapping the coprocessors, being built.  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part K's K3, with the Graphics Board's copies
-Waiting on the user: nothing
+Status: finished 2026-12-15 — Parts A to K (a frame 3.36M cycles, 7.4 a second; D9's aim is ten).  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: nothing planned; ten frames a second needs the geometry shorter (Part K's end)
+Waiting on the user: whether to go on to ten a second, and how (Part K's end)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -1182,7 +1182,21 @@ K3  Only the part of the screen he covers cleared, read back and shown, with wha
     is its own while it runs.  Reading the bands' pixels back is 1.08M of block moves a frame: with the stopped
     coprocessor's memory mapped into the program (CCoprocessor::Map) the board should copy them too
     (KernalScreenCopyMemory), about 0.31M for all of them.  To be tried.
+    Built 2026-12-15, in two parts (TEST_HCP65_DRGVIEW_FRAMES, 20 frames, Release x64):
+    a COPROC.DRV's reads and writes are the board's copies (KernalMainCopy: a Blitter Board's, or the Graphics Board's
+      in its place), not a block move, so every copy to and from a coprocessor is quicker and nothing is mapped.  A
+      frame is 3.36M cycles, 7.4 a second.  The four coprocessors' matrix test has a Blitter Board for it.
+    b The bands cover only the rows he does, and only those are cleared and read (whole: a board copies a row about as
+      quickly as his part of it could be found); the frame is cleared where the last one covered more, a row or two;
+      and CWinHCP65View::ShowFrame shows only the rectangle the two cover.  The host's own work is 1.90M cycles, from
+      2.77M, but a frame is 3.36M still, as the host now waits 1.38M of it for the geometry.
+    The user, 2026-12-15: the machine has three memory channels, so two Blitter Boards and a Graphics Board can copy at
+    once.  They can, with one in a socket of each of MPU1 and MPU2 (a board has the slot of its socket's processor), and
+    MPU0 would work on while they do.  It needs those processors in the machine and a message to each for a copy, and
+    saves nothing while the geometry is what a frame waits for: 0.59M of a frame is the board's copying now.  Not built.
 
-After these the geometry, the drawing and the main processor each take about as long, so ten a second needs all three
-to be faster.  Not planned: half the triangles (he looks coarser: the user's call), and a second Coprocessor Board,
+After these a frame is as long as the geometry: 5.15M cycles at 40MHz, 3.2M of the main processor's, and about 0.15M
+between one's end and the next's start.  The bands are about 2.3M and the host's own work 1.90M.  Ten a second is 2.5M,
+so it needs the geometry under about 3.7M of its own cycles, from 5.15M; the bin, in C, is about 1.3M of it (an
+estimate).  Not planned: half the triangles (he looks coarser: the user's call), and a second Coprocessor Board,
 which must replace a Memory Board and leaves too little memory to load him.

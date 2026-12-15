@@ -112,7 +112,7 @@ static void TestRaster65SetBand(uint16 uiBand)
 //
 // The frame drawn by the C stages: the vertex stage, the bin, and each
 // band in turn, its two planes put together again as direct colour
-// pixels.
+// pixels.  Outside the bands it is black.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRaster65DrawFrame(void)
@@ -123,6 +123,7 @@ static void TestRaster65DrawFrame(void)
 
 	Raster65Geometry();
 	Raster65Bin();
+	memset(gauiTestRaster65Frame, 0, sizeof(gauiTestRaster65Frame));
 	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 	{
 		TestRaster65SetBand(uiBand);
@@ -688,15 +689,15 @@ static void TestRaster65SetVertex(uint16 uiVertex, int16 x, int16 y, uint16 z)
 //////////////////////////////////////////////////////////////////////////
 //
 // What a division of the screen must be: the bands' rows one after another,
-// all of the screen's, none with more than RASTER65_BAND_ROWS.
+// all from uiTop to before uiEnd, none with more than RASTER65_BAND_ROWS.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestRaster65CheckDivision(void)
+static void TestRaster65CheckDivision(uint16 uiTop, uint16 uiEnd)
 {
 	uint16	i;
 
-	AssertInt(0, gsRaster65Bands.auiRows[0]);
-	AssertInt(RASTER65_HEIGHT, gsRaster65Bands.auiRows[RASTER65_BANDS]);
+	AssertInt(uiTop, gsRaster65Bands.auiRows[0]);
+	AssertInt(uiEnd, gsRaster65Bands.auiRows[RASTER65_BANDS]);
 	for (i = 0; i < RASTER65_BANDS; i++)
 	{
 		AssertTrue(gsRaster65Bands.auiRows[i] <= gsRaster65Bands.auiRows[i + 1]);
@@ -709,9 +710,10 @@ static void TestRaster65CheckDivision(void)
 //
 // The bin keeps a triangle that faces the eye with every corner drawable,
 // in the list of each band it has rows in: not one facing away, one with
-// a corner off the screen or one too near.  The bands divide the screen,
-// with the rows where more is drawn in smaller bands.  With nothing drawn
-// they are as even as clearing them.
+// a corner off the screen or one too near.  The bands divide the rows
+// drawn in, with those where more is drawn in smaller bands, and the
+// columns drawn in have one more each side.  With nothing drawn there are
+// none.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Bin(void)
@@ -730,9 +732,9 @@ void TestRaster65Bin(void)
 
 	guiRaster65NumTriangles = 0;
 	Raster65Bin();
-	TestRaster65CheckDivision();
-	AssertInt(RASTER65_HEIGHT / 3, gsRaster65Bands.auiRows[1]);
-	AssertInt(2 * RASTER65_HEIGHT / 3, gsRaster65Bands.auiRows[2]);
+	TestRaster65CheckDivision(0, 0);
+	AssertInt(0, gsRaster65Bands.uiLeft);
+	AssertInt(0, gsRaster65Bands.uiRight);
 
 	TestRaster65SetVertex(0, 100 * RASTER65_SUBPIXELS, 100 * RASTER65_SUBPIXELS, 1000);
 	TestRaster65SetVertex(1, 100 * RASTER65_SUBPIXELS, 200 * RASTER65_SUBPIXELS, 1000);
@@ -746,7 +748,9 @@ void TestRaster65Bin(void)
 	guiRaster65NumTriangles = (uint16)(sizeof(auiTriangles) / (3 * sizeof(uint16)));
 
 	Raster65Bin();
-	TestRaster65CheckDivision();
+	TestRaster65CheckDivision(10, 200);
+	AssertInt(9, gsRaster65Bands.uiLeft);
+	AssertInt(201, gsRaster65Bands.uiRight);
 	puiList = gauiRaster65BandTriangles;
 	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 	{
@@ -765,8 +769,7 @@ void TestRaster65Bin(void)
 		puiList += i;
 	}
 
-	//All of the drawing in rows 100 to 119 (each triangle drawn many times): the bands' edges are in them, as near as the
-	//most rows a band may have lets them.
+	//All of the drawing in rows 100 to 119 (each triangle drawn many times): so are the bands, a third of it in each.
 	for (i = 0; i < RASTER65_MAX_TRIANGLES; i++)
 	{
 		gauiRaster65Triangles[i * 3] = 0;
@@ -776,12 +779,26 @@ void TestRaster65Bin(void)
 	TestRaster65SetVertex(1, 100 * RASTER65_SUBPIXELS, 120 * RASTER65_SUBPIXELS, 1000);
 	guiRaster65NumTriangles = RASTER65_MAX_TRIANGLES;
 	Raster65Bin();
-	TestRaster65CheckDivision();
-	AssertInt(RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[1]);
-	AssertInt(RASTER65_HEIGHT - RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[2]);
+	TestRaster65CheckDivision(100, 120);
+	AssertInt(107, gsRaster65Bands.auiRows[1]);
+	AssertInt(114, gsRaster65Bands.auiRows[2]);
+	for (i = 0; i < RASTER65_BANDS; i++)
+	{
+		AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[i]);
+	}
+
+	//And one triangle in rows 1 to 238: the edges are as near to those as the most rows a band may have lets them.
+	gauiRaster65Triangles[0] = 4;
+	gauiRaster65Triangles[1] = 5;
+	TestRaster65SetVertex(4, 100 * RASTER65_SUBPIXELS, RASTER65_SUBPIXELS, 1000);
+	TestRaster65SetVertex(5, 100 * RASTER65_SUBPIXELS, (RASTER65_HEIGHT - 1) * RASTER65_SUBPIXELS, 1000);
+	Raster65Bin();
+	TestRaster65CheckDivision(1, RASTER65_HEIGHT - 1);
+	AssertInt(1 + RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[1]);
+	AssertInt(RASTER65_HEIGHT - 1 - RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[2]);
 	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[0]);
 	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[1]);
-	AssertInt(0, gsRaster65Bands.auiCounts[2]);
+	AssertInt(1, gsRaster65Bands.auiCounts[2]);
 }
 
 
@@ -798,6 +815,7 @@ void TestRaster65Frame(void)
 	CRaster65Mesh	cMesh;
 	size			i;
 	size			uiCovered;
+	size			uiOutside;		//Pixels drawn outside the bin's columns.
 	CFileUtil		cFileUtil;
 
 	TestRaster65Begin();
@@ -807,16 +825,19 @@ void TestRaster65Frame(void)
 		cMesh.Init();
 		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertTrue(TestRaster65MakeFrame(pcInstanceMesh, &cMesh, TEST_RASTER65_ANGLE));
-		printf("Raster65: bands of rows 0 to %d, to %d and to %d, of %d, %d and %d triangles\n", gsRaster65Bands.auiRows[1], gsRaster65Bands.auiRows[2], gsRaster65Bands.auiRows[3],
+		printf("Raster65: columns %d to %d, bands of rows %d to %d, to %d and to %d, of %d, %d and %d triangles\n", gsRaster65Bands.uiLeft, gsRaster65Bands.uiRight, gsRaster65Bands.auiRows[0], gsRaster65Bands.auiRows[1], gsRaster65Bands.auiRows[2], gsRaster65Bands.auiRows[3],
 			gsRaster65Bands.auiCounts[0], gsRaster65Bands.auiCounts[1], gsRaster65Bands.auiCounts[2]);
 		uiCovered = 0;
+		uiOutside = 0;
 		for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
 		{
 			if (gauiTestRaster65Frame[i] != 0)
 			{
 				uiCovered++;
+				uiOutside += ((i % RASTER65_WIDTH < gsRaster65Bands.uiLeft) || (i % RASTER65_WIDTH >= gsRaster65Bands.uiRight)) ? 1 : 0;
 			}
 		}
+		AssertSize(0, uiOutside);
 		printf("Raster65: %d pixels covered\n", (int)uiCovered);
 		AssertTrue(uiCovered > 5000);
 		cFileUtil.TouchDir("Output");
