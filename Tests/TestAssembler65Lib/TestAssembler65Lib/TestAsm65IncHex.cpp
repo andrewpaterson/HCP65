@@ -100,7 +100,7 @@ void TestAsm65IncHexErrors(void)
 	AssertIncHexError("2:9: Included bytes must be 0 to 16MB '\"IncHex.hex\"'\n", ".org $1000\n.inchex \"IncHex.hex\", $10, -1\n", false);
 	AssertIncHexError("2:9: Could not read Input" _FS_ "Missing.hex '\"Missing.hex\"'\n", ".org $1000\n.inchex \"Missing.hex\"\n", false);
 	AssertIncHexError("2:9: Expected a file name '5'\n", ".org $1000\n.inchex 5\n", false);
-	AssertIncHexError("2:9: A bss section only has labels, .space and .align '\"IncHex.hex\"'\n", ".section bss.Table\n.inchex \"IncHex.hex\"\n", true);
+	AssertIncHexError("2:9: A bss or tdata section only has labels, .space and .align '\"IncHex.hex\"'\n", ".section bss.Table\n.inchex \"IncHex.hex\"\n", true);
 }
 
 

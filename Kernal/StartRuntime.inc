@@ -15,13 +15,14 @@ StartInRAM:
 		phk
 		plb
 
-		; bss (globals with no initialiser) isn't in the image.  Up to 64KB is cleared a word at a time (a long address
-		; plus X crosses banks; an odd size clears the byte after it too, where nothing is yet), more a byte at a time.
-		lda __bss_end & 0xFFFF
+		; bss (globals with no initialiser) isn't in the image, nor is tdata (thread_local data, all zeros), which follows
+		; it: __bss_start to __tdata_end.  Up to 64KB is cleared a word at a time (a long address plus X crosses banks; an
+		; odd size clears the byte after it too, where nothing is yet), more a byte at a time.
+		lda __tdata_end & 0xFFFF
 		sec
 		sbc __bss_start & 0xFFFF
 		tay
-		lda __bss_end >> 16
+		lda __tdata_end >> 16
 		sbc __bss_start >> 16
 		bne StartClearLarge
 		tya
@@ -45,10 +46,10 @@ StartClearLarge:
 		sta [D + 2]
 StartClear:
 		lda [D + 0]
-		cmp __bss_end & 0xFFFF
+		cmp __tdata_end & 0xFFFF
 		bne StartClearByte
 		lda [D + 2]
-		cmp __bss_end >> 16
+		cmp __tdata_end >> 16
 		beq StartCleared
 StartClearByte:
 		sep m

@@ -6559,7 +6559,10 @@ void TestCPP816ExitOrder(void)
 // goes there: an object, an array, a block-scope one's guard and the
 // thread's exit list.  The copy is cleared and made from the tinit table,
 // as the kernal and UserLib make a new thread's; main's copy is untouched.
-// Each check is a bit of the result.
+// Each check is a bit of the result.  The block has no bytes in the image
+// (the start-up clears it with bss, ThreadsPlan Q17); a thread_local
+// reference bound to a temporary would be null in every thread's copy but
+// main's, so it is an error (Q19), and one bound to a global is made.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP816ThreadBlocks(void)
@@ -6608,6 +6611,9 @@ void TestCPP816ThreadBlocks(void)
 		"}\n";
 
 	AssertInt(2047, TestCPP816RunProject(NULL, "", szSource));
+	AssertInt(1, TestCPP816CountErrors("struct T { int v; T(int x) : v(x) {} };\nthread_local const T& gr = T(6);\n", "A thread_local reference bound to a temporary is not supported"));
+	AssertInt(1, TestCPP816CountErrors("thread_local const long& gr = 7;\n", "A thread_local reference bound to a temporary is not supported"));
+	AssertInt(0, TestCPP816CountErrors("int gi;\nthread_local int& gr = gi;\nint main(void) { return gr; }\n", ""));
 }
 
 

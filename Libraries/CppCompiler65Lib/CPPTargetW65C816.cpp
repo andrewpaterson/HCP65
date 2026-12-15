@@ -409,13 +409,14 @@ void CCPPTargetW65C816::AppendStartUp(CChars* pszDest, bool bExceptions)
 	pszDest->Append("\t\tlda 0\n");
 	pszDest->Append("\t\ttcd\n");
 
-	//bss (globals with no initialiser) isn't in the program's image.  Up to 64KB is cleared a word at a time (a long
-	//address plus X crosses banks; an odd size clears the byte after it too, where nothing is yet), more a byte at a time.
-	pszDest->Append("\t\tlda __bss_end & 0xFFFF\n");
+	//bss (globals with no initialiser) isn't in the program's image, nor is tdata (thread_local data, all zeros), which
+	//follows it: __bss_start to __tdata_end.  Up to 64KB is cleared a word at a time (a long address plus X crosses banks;
+	//an odd size clears the byte after it too, where nothing is yet), more a byte at a time.
+	pszDest->Append("\t\tlda __tdata_end & 0xFFFF\n");
 	pszDest->Append("\t\tsec\n");
 	pszDest->Append("\t\tsbc __bss_start & 0xFFFF\n");
 	pszDest->Append("\t\ttay\n");
-	pszDest->Append("\t\tlda __bss_end >> 16\n");
+	pszDest->Append("\t\tlda __tdata_end >> 16\n");
 	pszDest->Append("\t\tsbc __bss_start >> 16\n");
 	pszDest->Append("\t\tbne StartClearLarge\n");
 	pszDest->Append("\t\ttya\n");
@@ -439,10 +440,10 @@ void CCPPTargetW65C816::AppendStartUp(CChars* pszDest, bool bExceptions)
 	pszDest->Append("\t\tsta [D + 2]\n");
 	pszDest->Append("StartClear:\n");
 	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tcmp __bss_end & 0xFFFF\n");
+	pszDest->Append("\t\tcmp __tdata_end & 0xFFFF\n");
 	pszDest->Append("\t\tbne StartClearByte\n");
 	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tcmp __bss_end >> 16\n");
+	pszDest->Append("\t\tcmp __tdata_end >> 16\n");
 	pszDest->Append("\t\tbeq StartCleared\n");
 	pszDest->Append("StartClearByte:\n");
 	pszDest->Append("\t\tsep m\n");

@@ -216,10 +216,11 @@ asks for an address (the W65C816's vectors and their stubs).  I ruled both on 20
 
 ### Placing sections
 
-The kinds go text, rodata, init, fini, data then bss, text at `$10000` ([`CAsm65Linker::SetAddress`] moves any
-kind), each kind starting where its first section goes, so an init or fini table starts on its first entry.  A
-section's alignment is the largest `.align` in it, and 2 once it holds a 65C64 instruction.  bss has no bytes in
-the output: a start up or a loader clears it from `__bss_start` to `__bss_end`.
+The kinds go text, rodata, init, fini, tinit, data, bss then tdata, text at `$10000`
+([`CAsm65Linker::SetAddress`] moves any kind), each kind starting where its first section goes, so an init or fini
+table starts on its first entry.  A section's alignment is the largest `.align` in it, and 2 once it holds a 65C64
+instruction.  bss and tdata (each thread's `thread_local` data, zeros as bss is) have no bytes in the output: a
+start up or a loader clears them from `__bss_start` to `__tdata_end`.
 
 With a bank size ([`CAsm65Linker::SetBankSize`], the W65C816's `$10000`) a section no bigger than a bank is moved
 to the next bank rather than cross the end of one, code bigger than a bank is an error (the program counter wraps

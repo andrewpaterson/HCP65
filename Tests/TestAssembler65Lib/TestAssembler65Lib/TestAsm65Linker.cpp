@@ -186,14 +186,19 @@ void TestAsm65LinkerCall(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A thread's sections (Kernal/ThreadsPlan.txt T6): tinit is placed after
-// fini, before data, and kept as init is; tdata after data, before bss, so
-// a thread's block (__tdata_start to __tdata_end) is one run of bytes.
+// fini, before data, and kept as init is; tdata after bss (Q17), zeros as
+// bss is, so a thread's block (__tdata_start to __tdata_end) has no bytes
+// in the image and what clears bss clears it, to __tdata_end (__end).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65LinkerThreadSections(void)
 {
 	SLinkTest		sTest;
 	STestAsm65Run	sRun;
+	CAsm65Output*	pcOutput;
+	SAsm65Segment*	psSegment;
+	size			i;
+	int64			iBytesEnd;
 
 	LinkTestInit(&sTest);
 	LinkTestObject(&sTest,
@@ -207,7 +212,7 @@ void TestAsm65LinkerThreadSections(void)
 		"	.space 4\n"
 		"	.section tdata.Local\n"
 		"Local:\n"
-		"	.long 5\n"
+		"	.space 4\n"
 		"	.section data\n"
 		"Other:\n"
 		"	.long 7\n"
@@ -219,19 +224,34 @@ void TestAsm65LinkerThreadSections(void)
 		"Count:\n"
 		"	.space 2\n");
 
-	AssertLong(12, LinkAndRun(&sTest, &sRun));
+	AssertLong(7, LinkAndRun(&sTest, &sRun));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__init_end"), LinkedSymbol(&sTest, "__fini_start"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__fini_end"), LinkedSymbol(&sTest, "__tinit_start"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tinit_start") + 4, LinkedSymbol(&sTest, "__tinit_end"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tinit_end"), LinkedSymbol(&sTest, "__data_start"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_start"), LinkedSymbol(&sTest, "Other"));
-	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_end"), LinkedSymbol(&sTest, "__tdata_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_end"), LinkedSymbol(&sTest, "__bss_start"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__bss_start"), LinkedSymbol(&sTest, "Zero"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "Zero") + 4, LinkedSymbol(&sTest, "__bss_end"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__bss_end"), LinkedSymbol(&sTest, "__tdata_start"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tdata_start"), LinkedSymbol(&sTest, "Local"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "Local") + 4, LinkedSymbol(&sTest, "Count"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "Count") + 2, LinkedSymbol(&sTest, "__tdata_end"));
-	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tdata_end"), LinkedSymbol(&sTest, "__bss_start"));
-	AssertLongLongIntHex(LinkedSymbol(&sTest, "__bss_start"), LinkedSymbol(&sTest, "Zero"));
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__tdata_end"), LinkedSymbol(&sTest, "__end"));
 	AssertLongLongIntHex(LinkedSymbol(&sTest, "__init_start") + 4, LinkedSymbol(&sTest, "__init_end"));
+
+	//The image's bytes end with the data: neither bss nor tdata has any.
+	pcOutput = sTest.cLinker.GetOutput();
+	iBytesEnd = 0;
+	for (i = 0; i < pcOutput->NumSegments(); i++)
+	{
+		psSegment = pcOutput->GetSegment(i);
+		if ((int64)psSegment->uiAddress + (int64)psSegment->cBytes.NumElements() > iBytesEnd)
+		{
+			iBytesEnd = (int64)psSegment->uiAddress + (int64)psSegment->cBytes.NumElements();
+		}
+	}
+	AssertLongLongIntHex(LinkedSymbol(&sTest, "__data_end"), iBytesEnd);
 	TestAsm65End(&sRun);
 	LinkTestKill(&sTest);
 }

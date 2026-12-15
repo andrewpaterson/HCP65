@@ -50,7 +50,7 @@ A build writes one of four kinds of file, or only compiles.
 
 A program a loader places: the HCP65 kernal loads its start up program and the programs it runs.  It is an
 object file holding one section for each linked segment at its address, nothing relocated, an
-empty bss section (`__bss_start` to `__bss_end`) for the loader to clear, and absolute symbols:
+empty bss section (`__bss_start` to `__tdata_end`: the tdata after bss is zeros too) for the loader to clear, and absolute symbols:
 the entry point, and the symbols the configuration gives, which the loader or the program reads.
 
 ```xml

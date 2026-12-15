@@ -28,11 +28,11 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 //A linked program for a processor of its own with a fixed address space (an HCP65 Coprocessor Board's W65C816, whose
 //1MB is all it sees): an absolute link written as a CAsm65Executable is (CAsm65Executable::MakeAbsolute), one section
-//at each linked segment's address, none relocated, a bss section of no bytes (__bss_start to __bss_end) that the loader
-//clears, and the entry (the linked address of the Entry symbol) as an absolute global.  The addresses are the
-//processor's own, so whatever loads it writes each section where it says.  The limit is the size of the address space:
-//the linker places nothing at or above it (CCPP65Builder::SetLimit) and Make refuses a segment or bss that goes past it
-//(a section placed with at).  A build configuration describes one as
+//at each linked segment's address, none relocated, a bss section of no bytes (__bss_start to __tdata_end: tdata
+//follows bss) that the loader clears, and the entry (the linked address of the Entry symbol) as an absolute global.
+//The addresses are the processor's own, so whatever loads it writes each section where it says.  The limit is the
+//size of the address space: the linker places nothing at or above it (CCPP65Builder::SetLimit) and Make refuses a
+//segment or bss that goes past it (a section placed with at).  A build configuration describes one as
 //
 //	<Coprocessor File="matrix.cop" Entry="CoprocStart" Limit="0x100000"/>
 //

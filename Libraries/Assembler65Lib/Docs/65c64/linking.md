@@ -58,8 +58,10 @@ after a dot makes it a section of its own: `text.Helper` is a text section apart
 | `rodata` | Constant data |
 | `init` | Addresses of functions to call before the program starts |
 | `fini` | Addresses of functions to call after it ends |
+| `tinit` | Addresses of functions each new thread calls before its entry, to make its `thread_local` objects |
 | `data` | Data |
 | `bss` | Data that starts as zeros.  It has a size but no bytes, so it takes only labels, `.space` and `.align`. |
+| `tdata` | `thread_local` data, each thread's own copy: zeros, as `bss` is, with no bytes, after it |
 
 The linker places the kinds in that order, each after the one before, starting with `text` at
 `$10000`.  A section is aligned to the largest `.align` in it, and to 2 bytes once it holds an
@@ -133,8 +135,10 @@ The linker defines these names itself, unless an object defines them:
 | `__rodata_start`, `__rodata_end` | The start and end of the rodata sections |
 | `__init_start`, `__init_end` | The start and end of the init table |
 | `__fini_start`, `__fini_end` | The start and end of the fini table |
+| `__tinit_start`, `__tinit_end` | The start and end of the tinit table |
 | `__data_start`, `__data_end` | The start and end of the data sections |
 | `__bss_start`, `__bss_end` | The start and end of the bss sections |
+| `__tdata_start`, `__tdata_end` | The start and end of the tdata sections: a start-up clears from `__bss_start` to here |
 | `__end` | The end of the program |
 
 ## Start up

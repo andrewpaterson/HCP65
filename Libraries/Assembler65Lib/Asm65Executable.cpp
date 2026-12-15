@@ -109,6 +109,7 @@ bool CAsm65Executable::MakeAbsolute(CAsm65Output* pcOutput, CAsm65Linker* pcLink
 	int64				lliEntry;
 	int64				lliBssStart;
 	int64				lliBssEnd;
+	int64				lliThreadEnd;
 	uint32				uiSection;
 	uint32				uiSymbol;
 	size				i;
@@ -138,8 +139,17 @@ bool CAsm65Executable::MakeAbsolute(CAsm65Output* pcOutput, CAsm65Linker* pcLink
 		psSection->cBytes.Resize(psSegment->cBytes.NumElements());
 		memcpy(psSection->cBytes.GetData(), psSegment->cBytes.GetData(), psSegment->cBytes.NumElements());
 	}
-	//bss has no bytes: a section of its size and no bytes, which the loader clears.
-	if (pcLinker->GetSymbol("__bss_start", &lliBssStart) && pcLinker->GetSymbol("__bss_end", &lliBssEnd) && (lliBssEnd > lliBssStart))
+	//bss and tdata, which follows it, have no bytes: a section of their size and no bytes, which the loader clears.
+	if (!pcLinker->GetSymbol("__bss_start", &lliBssStart) || !pcLinker->GetSymbol("__bss_end", &lliBssEnd))
+	{
+		lliBssStart = 0;
+		lliBssEnd = 0;
+	}
+	if (pcLinker->GetSymbol("__tdata_end", &lliThreadEnd) && (lliThreadEnd > lliBssEnd))
+	{
+		lliBssEnd = lliThreadEnd;
+	}
+	if (lliBssEnd > lliBssStart)
 	{
 		uiSection = cObject.AddSection("bss", "", ASK65_Bss);
 		psSection = cObject.GetSection(uiSection);

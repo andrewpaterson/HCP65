@@ -50,12 +50,13 @@ CoprocStart:
 		tcd
 		phk
 		plb
-		; bss isn't in the program.  Up to 64KB is cleared a word at a time, more a byte at a time (UserStart.asm's).
-		lda __bss_end & 0xFFFF
+		; bss isn't in the program, nor tdata, which follows it: __bss_start to __tdata_end.  Up to 64KB is cleared a word at
+		; a time, more a byte at a time (UserStart.asm's).
+		lda __tdata_end & 0xFFFF
 		sec
 		sbc __bss_start & 0xFFFF
 		tay
-		lda __bss_end >> 16
+		lda __tdata_end >> 16
 		sbc __bss_start >> 16
 		bne CoprocClearLarge
 		tya
@@ -79,10 +80,10 @@ CoprocClearLarge:
 		sta [D + 2]
 CoprocClear:
 		lda [D + 0]
-		cmp __bss_end & 0xFFFF
+		cmp __tdata_end & 0xFFFF
 		bne CoprocClearByte
 		lda [D + 2]
-		cmp __bss_end >> 16
+		cmp __tdata_end >> 16
 		beq CoprocCleared
 CoprocClearByte:
 		sep m
@@ -322,7 +323,7 @@ __ExitList:
 		.align 4
 		.global __ThreadExitList
 __ThreadExitList:
-		.long 0
+		.space 4
 		.section data.ThreadDelta, keep
 		.align 4
 		.global __ThreadDelta

@@ -846,7 +846,7 @@ void CAsm65BaseAssembler::WriteByte(uint8 uiByte)
 		else
 		{
 			psSection = mpcObject->GetSection(muiSection);
-			if (psSection->eKind != ASK65_Bss)
+			if ((psSection->eKind != ASK65_Bss) && (psSection->eKind != ASK65_ThreadData))
 			{
 				while (psSection->cBytes.NumElements() < muiAddress)
 				{
@@ -1265,14 +1265,18 @@ void CAsm65BaseAssembler::SwitchSection(uint32 uiSection)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A bss section only has labels, .space and .align.
+// A bss or tdata section only has labels, .space and .align: they are
+// zeros, with no bytes in the object.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::InBss(SAsm65Token* psToken)
 {
-	if (mbObject && (mpcObject->GetSection(muiSection)->eKind == ASK65_Bss))
+	EAsm65SectionKind	eKind;
+
+	eKind = mbObject ? mpcObject->GetSection(muiSection)->eKind : ASK65_Text;
+	if ((eKind == ASK65_Bss) || (eKind == ASK65_ThreadData))
 	{
-		Error(psToken, "A bss section only has labels, .space and .align");
+		Error(psToken, "A bss or tdata section only has labels, .space and .align");
 		return true;
 	}
 	return false;

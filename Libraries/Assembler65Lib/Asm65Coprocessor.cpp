@@ -120,7 +120,8 @@ bool CAsm65Coprocessor::Make(CAsm65Output* pcOutput, CAsm65Linker* pcLinker, CCh
 				bResult = false;
 			}
 		}
-		if (pcLinker->GetSymbol("__bss_start", &lliBssStart) && pcLinker->GetSymbol("__bss_end", &lliBssEnd) && (lliBssEnd > (int64)muiLimit))
+		//tdata follows bss (Asm65Object.h), so the end is __end.
+		if (pcLinker->GetSymbol("__bss_start", &lliBssStart) && pcLinker->GetSymbol("__end", &lliBssEnd) && (lliBssEnd > (int64)muiLimit))
 		{
 			snprintf(szLine, sizeof(szLine), "bss goes past the coprocessor's $%06X bytes.\n", (unsigned int)muiLimit);
 			pszErrors->Append(szLine);

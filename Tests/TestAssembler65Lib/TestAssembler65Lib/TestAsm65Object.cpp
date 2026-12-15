@@ -242,8 +242,9 @@ void TestAsm65ObjectErrors(void)
 	AssertObjectError("4:14: Addresses in different sections cannot be combined '-'\n", "Start:\n	stp\n	.section data\n	.long Start - Data\nData:\n");
 	AssertObjectError("2:9: An address must be one label plus or minus a constant 'Start'\n", "Start:\n	cpy A, Start + Start\n");
 	AssertObjectError("2:9: A section address cannot be used here 'Start'\n", "Start:\n	shl A, Start\n");
-	AssertObjectError("2:8: A bss section only has labels, .space and .align '0'\n", "	.section bss\n	.long 0\n");
-	AssertObjectError("2:2: A bss section only has labels, .space and .align 'nop'\n", "	.section bss\n	nop\n");
+	AssertObjectError("2:8: A bss or tdata section only has labels, .space and .align '0'\n", "	.section bss\n	.long 0\n");
+	AssertObjectError("2:2: A bss or tdata section only has labels, .space and .align 'nop'\n", "	.section bss\n	nop\n");
+	AssertObjectError("2:8: A bss or tdata section only has labels, .space and .align '0'\n", "	.section tdata.Count\n	.long 0\n");
 	AssertObjectError("1:11: A section name starts with text, rodata, init, fini, data or bss 'code'\n", "	.section code\n");
 	AssertObjectError("2:1: Symbol is declared external 'Twice'\n", "	.extern Twice\nTwice:\n");
 	AssertObjectError("1:8: A global symbol cannot be an external plus a value 'Other'\n", "Near = Other + 2\n	.global Near\n	jmp Other\n");

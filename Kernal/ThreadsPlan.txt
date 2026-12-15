@@ -8,9 +8,10 @@ the kernal's threads, after Q15's fix of Libc65's block moves); Q15's answer bui
 from the stack, (c1), measured against (c3)) and E2's follow-ups (TESTSTD in TestHCP65Lib, so in the sweep); E2's
 Level 3 part already in TestObjectsThreads, passing in TESTSTD; Q16 answered 2026-12-15, (a), and built (TESTSTD in
 four parts); F1 built 2026-12-15 (the debugger, the emulator, the IDE's Threads window and debug-threads); G1 and
-G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a), the go given
-Next: Q17's answer (a), tdata taking no bytes in an image
-Waiting on the user: Q18 (the threads build's speed; asked with the rest at the end)
+G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a) and built
+2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455)
+Next: nothing until Q18 and Q19 are answered
+Waiting on the user: Q18 (the threads build's speed) and Q19 (a thread_local reference bound to a temporary)
 
 Threads on the HCP65 - plan
 ===========================
@@ -766,6 +767,18 @@ Q17 OS.SYS's room (found 2026-12-15, building F1): OS.SYS had 69 bytes free and 
     (c) Leave it: the kernal's next code goes to the seldom or late code where it can.
     Recommended (a).
     Answered 2026-12-15: (a); the user's go given ("Build all of the outstanding items"): built after G2.
+    Built 2026-12-15: the linker places tdata last, after bss (Asm65Object.cpp's order), and the assembler takes only
+    labels, .space and .align in it, as in bss; the compiler writes a thread_local's data, and the thread exit list,
+    as .space (UserStart.asm's and CoprocStart.asm's too); an executable's and a coprocessor program's empty bss
+    section runs to __tdata_end; and the four start-ups that clear bss (UserStart.asm, the kernal's StartRuntime.inc,
+    CoprocStart.asm, the compiler's own, CCPPTargetW65C816::AppendStartUp) clear to __tdata_end.  A module (a
+    driver) already took everything to __end.  OS.SYS's free room went from 69 bytes to 16,455; the image is the
+    same size, its 16,386 zeros now the free room's filler.  Checks: TestAssembler65Lib (2,630; the linker's thread
+    sections test checks the order and that the image's bytes end with the data), TestCppCompiler65Lib (273,085),
+    TestHCP65Lib (11,705, 0 failed: two fewer than before, from the kernal's stack walk test, which asserts once a
+    frame), the IDE checks (842, with HCP65IDERef and HCP65EmulatorRef rebuilt: an old IDE's linker with the new
+    start-ups clears from __bss_start to a __tdata_end below it, so the kernal's clear runs on through memory) and
+    TestBuildLib (1,723).  It found Q19.
 Q18 The threads build's speed (found 2026-12-15, G2): DRGView's loader is about 60% slower than the same stages on
     the window's thread before G1 (reading 534M cycles to 802M, baking 372M to 604M).  The window's ticks while it
     loads are 7% of it; most of the rest looks like what a program built with __HCP65_THREADS__ pays everywhere:
@@ -778,3 +791,14 @@ Q18 The threads build's speed (found 2026-12-15, G2): DRGView's loader is about 
     (b) The fast loads and stores only, without the A/B.
     (c) Leave it.
     Recommended (a).
+Q19 A thread_local reference bound to a temporary (found 2026-12-15, Q17): thread_local const T& r = T(6); made the
+    temporary a plain global and put its address in tdata as data.  Main's copy worked; every other thread's copy
+    starts as zeros, so its reference was null.  With Q17 tdata takes no data, so the compiler now says "A
+    thread_local reference bound to a temporary is not supported by the compiler yet" (CCPPGlobals::BoundTemporary;
+    TestCPP816ThreadBlocks).  Nothing in the libraries or tests does it; one bound to a global (thread_local int& r =
+    gi) is made as before.
+    (a) Build it: the temporary in tdata too, made by its own tinit routine, and the reference set by a routine that
+    stores the temporary's address in the running thread's copy (its label plus __ThreadDelta).  The IR front end
+    needs a routine whose initialiser is "the address of that label", which it hasn't now.
+    (b) Keep the error until something needs it.
+    Recommended (b): C++ allows it, but nothing here uses it, and (a) is a new kind of start-up routine.
