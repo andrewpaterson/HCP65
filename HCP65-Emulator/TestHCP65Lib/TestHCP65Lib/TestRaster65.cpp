@@ -1,3 +1,4 @@
+#include <math.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalDataTypesIO.h"
@@ -334,6 +335,150 @@ void TestRaster65Mesh(void)
 		AssertFalse(cMesh.Make(&pEmpty, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertString("The instance has no mesh.", cMesh.mszError.Text());
 		pEmpty = NULL;
+		cMesh.Kill();
+	}
+	TestRaster65End(pScene);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pose's bone words, seen from fAngle, against the same sums in
+// floating point from the bones' turns: each matrix byte, light and centre
+// is within one (the furthest off in *pfFurthest), and the offset words
+// are the bytes' sums.  A bone's size isn't kept, so it is found from its
+// scaled rows, which must then all be its turn's times it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckBoneWords(CRaster65Mesh* pcMesh, SRaster65BakedBone* pasBones, float32 fAngle, float64* pfFurthest)
+{
+	uint16				auiBones[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
+	uint16				auiFlags[RASTER65_MAX_BONES * RASTER65_BONE_WORDS];
+	SRaster65BakedBone*	psBone;
+	SRaster65View		sView;
+	SRaster65View		sUnturned;
+	uint16*				puiBones;
+	uint16*				puiFlags;
+	float64				afRows[3][3];
+	float64				afTurned[3][3];
+	float64				afExpected[4];
+	float64				fCos;
+	float64				fSin;
+	float64				fSize;
+	float64				fSquares;
+	float64				fDifference;
+	int					iByte;
+	int					iSum;
+	int					iLightSum;
+	size				uiBone;
+	int					r;
+	int					c;
+
+	fCos = cos((float64)fAngle);
+	fSin = sin((float64)fAngle);
+	Raster65MakeView(&sView, &pcMesh->msTurntable, fAngle);
+	Raster65MakeView(&sUnturned, &pcMesh->msTurntable, 0.0f);
+	Raster65BoneWords(pasBones, (uint16)pcMesh->NumBones(), &sView, auiBones, auiFlags);
+	for (uiBone = 0; uiBone < pcMesh->NumBones(); uiBone++)
+	{
+		psBone = &pasBones[uiBone];
+		puiBones = &auiBones[uiBone * RASTER65_BONE_WORDS];
+		puiFlags = &auiFlags[uiBone * RASTER65_BONE_WORDS];
+
+		fSize = 0.0;
+		fSquares = 0.0;
+		for (c = 0; c < 3; c++)
+		{
+			for (r = 0; r < 3; r++)
+			{
+				afRows[r][c] = psBone->aiTurn[r * 3 + c] / 16384.0;
+			}
+			fSize += (psBone->aiAcross[c] * afRows[0][c] + psBone->aiTowards[c] * afRows[2][c]) / 128.0;
+			fSquares += afRows[0][c] * afRows[0][c] + afRows[2][c] * afRows[2][c];
+		}
+		fSize /= fSquares;
+		for (c = 0; c < 3; c++)
+		{
+			AssertTrue(fabs(psBone->aiAcross[c] / 128.0 - afRows[0][c] * fSize) < 0.02);
+			AssertTrue(fabs(psBone->aiTowards[c] / 128.0 - afRows[2][c] * fSize) < 0.02);
+
+			//Turned about the vertical; the matrix's rows are then right, up and away from the eye.
+			afTurned[0][c] = fCos * afRows[0][c] + fSin * afRows[2][c];
+			afTurned[1][c] = afRows[1][c];
+			afTurned[2][c] = fCos * afRows[2][c] - fSin * afRows[0][c];
+		}
+
+		iLightSum = 0;
+		for (r = 0; r < 3; r++)
+		{
+			iSum = 0;
+			for (c = 0; c < 3; c++)
+			{
+				//The byte's top bit is its flag.
+				AssertInt(0, puiFlags[r * 3 + c] & 0x7FFF);
+				iByte = (puiBones[r * 3 + c] >> 9) | (puiFlags[r * 3 + c] >> 8);
+				iSum += iByte;
+				fDifference = fabs(iByte - 128 - ((r == 2) ? -1.0 : 1.0) * afTurned[r][c] * fSize);
+				*pfFurthest = (fDifference > *pfFurthest) ? fDifference : *pfFurthest;
+			}
+			AssertInt((uint16)(49152 - 128 * iSum), puiFlags[9 + r]);
+
+			//The light, for the bone's space's axis r: how much of the turned axis is along it.
+			iByte = puiBones[12 + r] >> 1;
+			iLightSum += iByte;
+			afExpected[3] = (afTurned[0][r] * sUnturned.aiLight[0] + afTurned[1][r] * sUnturned.aiLight[1] + afTurned[2][r] * sUnturned.aiLight[2]) / 128.0;
+			fDifference = fabs(iByte - 128 - afExpected[3]);
+			*pfFurthest = (fDifference > *pfFurthest) ? fDifference : *pfFurthest;
+		}
+		AssertInt((uint16)(24576 - 64 * iLightSum), puiBones[15]);
+
+		afExpected[0] = fCos * psBone->aiCentre[0] + fSin * psBone->aiCentre[2];
+		afExpected[1] = psBone->aiCentre[1];
+		afExpected[2] = sView.iDistance - (fCos * psBone->aiCentre[2] - fSin * psBone->aiCentre[0]);
+		for (r = 0; r < 3; r++)
+		{
+			AssertTrue(fabs((int16)puiBones[9 + r] - afExpected[r]) < 2.0);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The small Goober's bones in two poses, from all the way round: a byte is
+// the nearest whole number, or the next where the exact one is nearly
+// between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRaster65BoneWords(void)
+{
+	Ptr<CScene>			pScene;
+	CInstanceMesh*		pcInstanceMesh;
+	CRaster65Mesh		cMesh;
+	SRaster65BakedBone	asBones[RASTER65_MAX_BONES];
+	float64				fFurthest;
+	int					iPose;
+	int					i;
+
+	TestRaster65Begin();
+	pScene = TestRaster65ReadGoober(0.0f, &pcInstanceMesh);
+	AssertNotNull(pcInstanceMesh);
+	if (pcInstanceMesh)
+	{
+		cMesh.Init();
+		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+		fFurthest = 0.0;
+		for (iPose = 0; iPose < 2; iPose++)
+		{
+			TestRaster65PoseGoober(pScene, iPose ? TEST_RASTER65_WALK : 0.0f);
+			AssertTrue(Raster65BakeBones(pcInstanceMesh, &cMesh, asBones));
+			for (i = -8; i <= 8; i++)
+			{
+				TestRaster65CheckBoneWords(&cMesh, asBones, (float32)i * 0.4f, &fFurthest);
+			}
+		}
+		printf("Raster65: a bone's bytes at most %f from the exact ones\n", fFurthest);
+		AssertTrue(fFurthest < 0.55);
 		cMesh.Kill();
 	}
 	TestRaster65End(pScene);
@@ -960,6 +1105,7 @@ void TestRaster65(void)
 	BeginTests();
 
 	TestRaster65Mesh();
+	TestRaster65BoneWords();
 	TestRaster65Rigid();
 	TestRaster65Unweighted();
 	TestRaster65Bin();

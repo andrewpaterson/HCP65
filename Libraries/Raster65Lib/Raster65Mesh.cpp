@@ -731,6 +731,7 @@ bool Raster65BakeBones(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, SRa
 	SFloat32Vec3		sCentre;
 	float32				fScale;
 	float32				fViewScale;
+	float32				fByteScale;
 	size				uiBone;
 	int					r;
 	int					c;
@@ -764,11 +765,17 @@ bool Raster65BakeBones(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, SRa
 				psBaked->aiTurn[r * 3 + c] = (int16)Raster65Round(((r == 0) ? asAxes[c].x : ((r == 1) ? asAxes[c].y : asAxes[c].z)) / fScale * 16384.0f, -16384, 16384);
 			}
 		}
+		fByteScale = 4.0f * fViewScale * psShape->fStep;
+		for (c = 0; c < 3; c++)
+		{
+			psBaked->aiAcross[c] = (int16)Raster65Round(asAxes[c].x * fByteScale * 128.0f, -32767, 32767);
+			psBaked->aiTowards[c] = (int16)Raster65Round(asAxes[c].z * fByteScale * 128.0f, -32767, 32767);
+			psBaked->aiUp[c] = (int16)Raster65Round(asAxes[c].y * fByteScale, -127, 127);
+		}
 		Float32Vec3TransformCoord(&sCentre, &psShape->sCentre, psMatrix);
 		psBaked->aiCentre[0] = (int16)Raster65Round((sCentre.x - pcMesh->msTurntable.sCentre.x) * fViewScale, -32767, 32767);
 		psBaked->aiCentre[1] = (int16)Raster65Round((sCentre.y - pcMesh->msTurntable.sCentre.y) * fViewScale, -32767, 32767);
 		psBaked->aiCentre[2] = (int16)Raster65Round((sCentre.z - pcMesh->msTurntable.sCentre.z) * fViewScale, -32767, 32767);
-		psBaked->iScale = (int16)Raster65Round(4.0f * fViewScale * fScale * psShape->fStep * 256.0f, 0, 32767);
 	}
 	asPalette.Kill();
 	return true;
@@ -784,13 +791,17 @@ bool Raster65BakeBones(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, SRa
 void Raster65MakeView(SRaster65View* psView, SRaster65Turntable* psTurntable, float32 fAngle)
 {
 	SFloat32Vec3	sLight;
+	float32			fCos;
+	float32			fSin;
 
-	psView->iCos = (int16)Raster65Round(cosf(fAngle) * 16384.0f, -16384, 16384);
-	psView->iSin = (int16)Raster65Round(sinf(fAngle) * 16384.0f, -16384, 16384);
+	fCos = cosf(fAngle);
+	fSin = sinf(fAngle);
+	psView->iCos = (int16)Raster65Round(fCos * 16384.0f, -16384, 16384);
+	psView->iSin = (int16)Raster65Round(fSin * 16384.0f, -16384, 16384);
 	sLight.Init(RASTER65_LIGHT_X, RASTER65_LIGHT_Y, RASTER65_LIGHT_Z);
 	Float32Vec3Normalise(&sLight, &sLight);
-	psView->aiLight[0] = (int16)Raster65Round(sLight.x * 16384.0f, -16384, 16384);
-	psView->aiLight[1] = (int16)Raster65Round(sLight.y * 16384.0f, -16384, 16384);
-	psView->aiLight[2] = (int16)Raster65Round(sLight.z * 16384.0f, -16384, 16384);
+	psView->aiLight[0] = (int16)Raster65Round((fCos * sLight.x - fSin * sLight.z) * RASTER65_LIGHT_SCALE * 128.0f, -16384, 16384);
+	psView->aiLight[1] = (int16)Raster65Round(sLight.y * RASTER65_LIGHT_SCALE * 128.0f, -16384, 16384);
+	psView->aiLight[2] = (int16)Raster65Round((fSin * sLight.x + fCos * sLight.z) * RASTER65_LIGHT_SCALE * 128.0f, -16384, 16384);
 	psView->iDistance = psTurntable->iDistance;
 }

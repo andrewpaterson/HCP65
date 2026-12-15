@@ -8,6 +8,9 @@
 #include "Raster65.h"
 
 
+#define RASTER65_LIGHT_SCALE	97.0f	//A normal facing the light is this many of the vertex stage's light.
+
+
 class CInstanceMesh;
 class CCookedMesh;
 class CSceneAnimation;
@@ -35,20 +38,24 @@ struct SRaster65BoneShape
 };
 
 
-//A bone of a pose, baked: the bone's turn (its scale taken out) as a matrix, by rows, with 14 bits of fraction; where
-//it puts its centre, in view units from the turntable's centre; and a matrix byte for a whole turn, four times the
-//view's scale, the bone's and its step's, with 8 bits of fraction.  A pose's bones are turned for the view each frame
-//(Raster65BoneWords).
+//A bone of a pose, baked: the bone's turn (its scale taken out) as a matrix, by rows, with 14 bits of fraction, for the
+//light; the same as matrix bytes (times four times the view's scale, the bone's and its step's), the rows across and
+//towards the eye, which the turntable turns, with 7 bits of fraction, and the row up, which it doesn't, whole; and
+//where it puts its centre, in view units from the turntable's centre.  A pose's bones are turned for the view each
+//frame (Raster65BoneWords), so what can be worked out here is.
 struct SRaster65BakedBone
 {
 	int16	aiTurn[9];
+	int16	aiAcross[3];
+	int16	aiTowards[3];
+	int16	aiUp[3];
 	int16	aiCentre[3];
-	int16	iScale;
 };
 
 
-//The eye each frame, with 14 bits of fraction: the turntable's angle as its cosine and sine, and the light's direction
-//(towards it, x right, y up, z towards the eye); and how far the eye is, in view units.
+//The eye each frame: the turntable's angle as its cosine and sine, with 14 bits of fraction; the light's direction
+//(towards it, x right, y up, z towards the eye) turned back by that angle, so that a bone is lit without being turned,
+//times RASTER65_LIGHT_SCALE with 7 bits of fraction; and how far the eye is, in view units.
 struct SRaster65View
 {
 	int16	iCos;
