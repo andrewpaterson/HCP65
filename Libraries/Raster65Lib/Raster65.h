@@ -4,8 +4,9 @@
 
 
 //Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's W65C816s
-//(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and sorts the
-//triangles into bands (Raster65Bin); a pixel coprocessor sets up and fills a band's triangles (Raster65Band).  Each stage
+//(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and divides the
+//screen into a band of rows for each pixel coprocessor, as much drawing in each, and the triangles among them
+//(Raster65Bin); a pixel coprocessor sets up and fills its band's triangles (Raster65Band).  Each stage
 //is written in C, the reference, and the vertex stage and the band in W65C816 assembly too, which give the same bytes:
 //the C runs on the PC as well, to make the frames the tests compare.
 //
@@ -22,10 +23,10 @@
 #define RASTER65_SUBPIXELS			16		//A screen position's x and y have 4 bits of fraction.
 #define RASTER65_CENTRE_X			(RASTER65_WIDTH * RASTER65_SUBPIXELS / 2)	//The screen's centre in subpixels.
 #define RASTER65_CENTRE_Y			(RASTER65_HEIGHT * RASTER65_SUBPIXELS / 2)
-#define RASTER65_BAND_ROWS			60
-#define RASTER65_BANDS				4
+#define RASTER65_BANDS				3		//One for each pixel coprocessor.
+#define RASTER65_BAND_ROWS			102		//The most a band has: its depths' bytes fit a 16 bit size.
 #define RASTER65_BAND_PIXELS		(RASTER65_BAND_ROWS * RASTER65_WIDTH)
-#define RASTER65_FRAME_PIXELS		((lsize)RASTER65_BAND_PIXELS * RASTER65_BANDS)	//More than a 16 bit size holds.
+#define RASTER65_FRAME_PIXELS		((lsize)RASTER65_WIDTH * RASTER65_HEIGHT)	//More than a 16 bit size holds.
 #define RASTER65_FRAME_BYTES		(RASTER65_FRAME_PIXELS * 2)	//A view's two planes: the indices, then the palette numbers.
 #define RASTER65_MAX_VERTICES		4096
 #define RASTER65_MAX_TRIANGLES		4096
@@ -43,6 +44,13 @@
 #define RASTER65_NEAREST			256		//A triangle with a corner nearer than this, or 32768 and more away, isn't drawn.
 #define RASTER65_FARTHEST			32767
 
+//What drawing costs by Raster65Band.asm, for Raster65Bin to share it out: about 64 cycles each (TestRaster65 prints the
+//bands' cycles).
+#define RASTER65_COST_TRIANGLE		80		//A triangle's set-up,
+#define RASTER65_COST_ROW			5		//a row of it,
+#define RASTER65_COST_PIXEL			3		//a pixel of a row,
+#define RASTER65_COST_CLEAR			140		//and a row of the band cleared.
+
 
 //A vertex on the screen, as the vertex stage writes it and the band reads it (Raster65Band.asm reads it by these
 //offsets).  x and y are subpixels; z is the depth, nearer smaller; u and v are texels with 8 bits of fraction; s is the
@@ -55,6 +63,15 @@ struct SRaster65Vertex
 	uint16	u;	//6
 	uint16	v;	//8
 	uint16	s;	//10
+};
+
+
+//How the bin divided the screen: band b is the rows from auiRows[b] to before auiRows[b + 1], and its auiCounts[b]
+//triangles follow those of the bands before it in gauiRaster65BandTriangles.
+struct SRaster65Bands
+{
+	uint16	auiRows[RASTER65_BANDS + 1];
+	uint16	auiCounts[RASTER65_BANDS];
 };
 
 
@@ -89,17 +106,21 @@ extern int16			giRaster65CentreX;
 extern int16			giRaster65CentreY;
 extern int16			gaiRaster65Out[RASTER65_MAX_ITEMS * 3];	//Each item where its bone puts it.
 
-//Both coprocessors': the vertex stage writes the screen's vertices and the bin the bands' triangles; a band reads them.
+//The bin's division of the screen.
+extern SRaster65Bands	gsRaster65Bands;
+
+//Both coprocessors': the vertex stage writes the screen's vertices, and the bin the bands' triangles, one band's after
+//another's; a band reads the screen's and its own.
 extern SRaster65Vertex	gasRaster65Screen[RASTER65_MAX_VERTICES];
 extern uint16			gauiRaster65Triangles[RASTER65_MAX_TRIANGLES * 3];
 extern uint16			guiRaster65NumTriangles;
 extern uint16			gauiRaster65BandTriangles[RASTER65_BANDS * RASTER65_MAX_TRIANGLES];
-extern uint16			gauiRaster65BandCounts[RASTER65_BANDS];
 
 //The band's: a band of colours (direct colour pixels, DRGView A1) as the two planes of a view's frame (their low bytes,
 //the indices, and their high bytes, the palette numbers) and depths, the texture, the reciprocals and the light
-//tables, which give a channel at a level already in its place in the pixel.  giRaster65BandRowTop,
-//guiRaster65BandCount and guiRaster65BandListOffset are the band Raster65Band.asm draws.
+//tables, which give a channel at a level already in its place in the pixel.  The band drawn is guiRaster65BandRows rows
+//from giRaster65BandRowTop, and its triangles guiRaster65BandCount from the byte guiRaster65BandListOffset of
+//gauiRaster65BandTriangles.
 extern uint16			gauiRaster65Depth[RASTER65_BAND_PIXELS];
 extern uint8			gauiRaster65BandIndices[RASTER65_BAND_PIXELS];
 extern uint8			gauiRaster65BandPalettes[RASTER65_BAND_PIXELS];
@@ -112,6 +133,7 @@ extern uint16			gauiRaster65LightRed[RASTER65_LIGHT_ENTRIES];
 extern uint16			gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
 extern uint16			gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
 extern int16			giRaster65BandRowTop;
+extern uint16			guiRaster65BandRows;
 extern uint16			guiRaster65BandCount;
 extern uint16			guiRaster65BandListOffset;
 
@@ -123,13 +145,13 @@ void	Raster65BandAssembly(void);
 //The vertex stage: every item by its bone, then every vertex from its items, lit and projected, into gasRaster65Screen.
 void	Raster65Geometry(void);
 
-//The triangles that face the eye, with every corner on the screen, into the list of each band they have rows in.
+//The screen divided into bands, as much drawing in each, and the triangles that face the eye, with every corner on the
+//screen, into the list of each band they have rows in: gsRaster65Bands and gauiRaster65BandTriangles.
 void	Raster65Bin(void);
 
-//A band cleared, then its triangles set up and filled in C (Raster65PixelsMain.cpp's Raster65BandByAssembly fills
-//them by Raster65Band.asm).
+//The band cleared, then its triangles set up and filled in C (Raster65BandAssembly, in assembly).
 void	Raster65ClearBand(void);
-void	Raster65Band(uint16 uiBand);
+void	Raster65Band(void);
 
 //The vertex stage's depth reciprocals for a focal length of uiFocal subpixels, and the band's reciprocals and light
 //tables.

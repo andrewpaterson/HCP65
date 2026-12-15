@@ -30,7 +30,7 @@
 #define TEST_RASTER65_PIXELS		".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Raster65Lib" _FS_ "Programs" _FS_ "Raster65Pixels" _FS_ "Raster65Pixels.vcxproj"
 #define TEST_RASTER65_STEP			1000		//Main processor cycles between looks at the coprocessors.
 #define TEST_RASTER65_STEPS			40000
-#define TEST_RASTER65_UNITS			4			//The coprocessors: the geometry on the first, the bands on the others,
+#define TEST_RASTER65_UNITS			(1 + RASTER65_BANDS)	//The coprocessors: the geometry on the first, the bands on the others,
 #define TEST_RASTER65_ALL			((1 << TEST_RASTER65_UNITS) - 1)
 #define TEST_RASTER65_PIXEL_UNITS	(TEST_RASTER65_ALL & ~1)
 #define TEST_RASTER65_FAILED_COMMAND	99		//A command neither program has.
@@ -89,6 +89,27 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The band uiBand of the bin's (gsRaster65Bands) made the one the band
+// stages draw, where the bin left its list.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65SetBand(uint16 uiBand)
+{
+	uint16	i;
+
+	giRaster65BandRowTop = (int16)gsRaster65Bands.auiRows[uiBand];
+	guiRaster65BandRows = (uint16)(gsRaster65Bands.auiRows[uiBand + 1] - gsRaster65Bands.auiRows[uiBand]);
+	guiRaster65BandCount = gsRaster65Bands.auiCounts[uiBand];
+	guiRaster65BandListOffset = 0;
+	for (i = 0; i < uiBand; i++)
+	{
+		guiRaster65BandListOffset += (uint16)(gsRaster65Bands.auiCounts[i] * sizeof(uint16));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The frame drawn by the C stages: the vertex stage, the bin, and each
 // band in turn, its two planes put together again as direct colour
 // pixels.
@@ -97,17 +118,20 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 static void TestRaster65DrawFrame(void)
 {
 	uint16	uiBand;
+	uint16*	puiFrame;
 	size	i;
 
 	Raster65Geometry();
 	Raster65Bin();
 	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 	{
+		TestRaster65SetBand(uiBand);
 		Raster65ClearBand();
-		Raster65Band(uiBand);
-		for (i = 0; i < RASTER65_BAND_PIXELS; i++)
+		Raster65Band();
+		puiFrame = &gauiTestRaster65Frame[giRaster65BandRowTop * RASTER65_WIDTH];
+		for (i = 0; i < (size)guiRaster65BandRows * RASTER65_WIDTH; i++)
 		{
-			gauiTestRaster65Frame[uiBand * RASTER65_BAND_PIXELS + i] = (uint16)(gauiRaster65BandIndices[i] | (gauiRaster65BandPalettes[i] << 8));
+			puiFrame[i] = (uint16)(gauiRaster65BandIndices[i] | (gauiRaster65BandPalettes[i] << 8));
 		}
 	}
 }
@@ -663,18 +687,52 @@ static void TestRaster65SetVertex(uint16 uiVertex, int16 x, int16 y, uint16 z)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a division of the screen must be: the bands' rows one after another,
+// all of the screen's, none with more than RASTER65_BAND_ROWS.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckDivision(void)
+{
+	uint16	i;
+
+	AssertInt(0, gsRaster65Bands.auiRows[0]);
+	AssertInt(RASTER65_HEIGHT, gsRaster65Bands.auiRows[RASTER65_BANDS]);
+	for (i = 0; i < RASTER65_BANDS; i++)
+	{
+		AssertTrue(gsRaster65Bands.auiRows[i] <= gsRaster65Bands.auiRows[i + 1]);
+		AssertTrue(gsRaster65Bands.auiRows[i + 1] - gsRaster65Bands.auiRows[i] <= RASTER65_BAND_ROWS);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The bin keeps a triangle that faces the eye with every corner drawable,
 // in the list of each band it has rows in: not one facing away, one with
-// a corner off the screen or one too near.
+// a corner off the screen or one too near.  The bands divide the screen,
+// with the rows where more is drawn in smaller bands.  With nothing drawn
+// they are as even as clearing them.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Bin(void)
 {
-	static const uint16	auiTriangles[] = { 0, 1, 2,		//Rows 100 to 199: bands 1 to 3.
+	static const uint16	auiTriangles[] = { 0, 1, 2,		//Rows 100 to 199.
 										   0, 2, 1,		//Facing away.
 										   3, 1, 2,		//A corner left of the screen.
 										   7, 1, 2,		//A corner too near.
-										   4, 5, 6 };	//Rows 10 to 19: band 0.
+										   4, 5, 6 };	//Rows 10 to 19.
+	uint16*				puiList;
+	uint16				uiBand;
+	uint16				uiTriangle;
+	uint16				uiTop;
+	uint16				uiEnd;
+	uint16				i;
+
+	guiRaster65NumTriangles = 0;
+	Raster65Bin();
+	TestRaster65CheckDivision();
+	AssertInt(RASTER65_HEIGHT / 3, gsRaster65Bands.auiRows[1]);
+	AssertInt(2 * RASTER65_HEIGHT / 3, gsRaster65Bands.auiRows[2]);
 
 	TestRaster65SetVertex(0, 100 * RASTER65_SUBPIXELS, 100 * RASTER65_SUBPIXELS, 1000);
 	TestRaster65SetVertex(1, 100 * RASTER65_SUBPIXELS, 200 * RASTER65_SUBPIXELS, 1000);
@@ -688,14 +746,42 @@ void TestRaster65Bin(void)
 	guiRaster65NumTriangles = (uint16)(sizeof(auiTriangles) / (3 * sizeof(uint16)));
 
 	Raster65Bin();
-	AssertInt(1, gauiRaster65BandCounts[0]);
-	AssertInt(4, gauiRaster65BandTriangles[0]);
-	AssertInt(1, gauiRaster65BandCounts[1]);
-	AssertInt(0, gauiRaster65BandTriangles[RASTER65_MAX_TRIANGLES]);
-	AssertInt(1, gauiRaster65BandCounts[2]);
-	AssertInt(0, gauiRaster65BandTriangles[2 * RASTER65_MAX_TRIANGLES]);
-	AssertInt(1, gauiRaster65BandCounts[3]);
-	AssertInt(0, gauiRaster65BandTriangles[3 * RASTER65_MAX_TRIANGLES]);
+	TestRaster65CheckDivision();
+	puiList = gauiRaster65BandTriangles;
+	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
+	{
+		uiTop = gsRaster65Bands.auiRows[uiBand];
+		uiEnd = gsRaster65Bands.auiRows[uiBand + 1];
+		i = 0;
+		for (uiTriangle = 0; uiTriangle < guiRaster65NumTriangles; uiTriangle++)
+		{
+			if (((uiTriangle == 0) && (uiTop < 200) && (uiEnd > 100)) || ((uiTriangle == 4) && (uiTop < 20) && (uiEnd > 10)))
+			{
+				AssertInt(uiTriangle, puiList[i]);
+				i++;
+			}
+		}
+		AssertInt(i, gsRaster65Bands.auiCounts[uiBand]);
+		puiList += i;
+	}
+
+	//All of the drawing in rows 100 to 119 (each triangle drawn many times): the bands' edges are in them, as near as the
+	//most rows a band may have lets them.
+	for (i = 0; i < RASTER65_MAX_TRIANGLES; i++)
+	{
+		gauiRaster65Triangles[i * 3] = 0;
+		gauiRaster65Triangles[i * 3 + 1] = 1;
+		gauiRaster65Triangles[i * 3 + 2] = 2;
+	}
+	TestRaster65SetVertex(1, 100 * RASTER65_SUBPIXELS, 120 * RASTER65_SUBPIXELS, 1000);
+	guiRaster65NumTriangles = RASTER65_MAX_TRIANGLES;
+	Raster65Bin();
+	TestRaster65CheckDivision();
+	AssertInt(RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[1]);
+	AssertInt(RASTER65_HEIGHT - RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[2]);
+	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[0]);
+	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[1]);
+	AssertInt(0, gsRaster65Bands.auiCounts[2]);
 }
 
 
@@ -721,7 +807,8 @@ void TestRaster65Frame(void)
 		cMesh.Init();
 		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertTrue(TestRaster65MakeFrame(pcInstanceMesh, &cMesh, TEST_RASTER65_ANGLE));
-		printf("Raster65: bands of %d, %d, %d and %d triangles\n", gauiRaster65BandCounts[0], gauiRaster65BandCounts[1], gauiRaster65BandCounts[2], gauiRaster65BandCounts[3]);
+		printf("Raster65: bands of rows 0 to %d, to %d and to %d, of %d, %d and %d triangles\n", gsRaster65Bands.auiRows[1], gsRaster65Bands.auiRows[2], gsRaster65Bands.auiRows[3],
+			gsRaster65Bands.auiCounts[0], gsRaster65Bands.auiCounts[1], gsRaster65Bands.auiCounts[2]);
 		uiCovered = 0;
 		for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
 		{
@@ -877,27 +964,15 @@ static void TestRaster65CheckFails(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pixel coprocessor that draws uiBand: the first three side by side,
-// the fourth on the first's after it.
-//
-//////////////////////////////////////////////////////////////////////////
-static int TestRaster65BandUnit(uint16 uiBand)
-{
-	return (uiBand < TEST_RASTER65_UNITS - 1) ? uiBand + 1 : 1;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The small Goober's frame drawn on the Coprocessor Board (DRGViewPlan
 // F2): the geometry program on coprocessor 0, the pixel program on 1, 2
 // and 3, their tables made by them the same as the PC's, the mesh's
 // written by the test.  The geometry, by the assembly and by the C, gives
 // the PC's screen vertices and bands; the bands, copied to the pixel
-// coprocessors and drawn by the assembly and by the C, the PC's pixels
-// in their two planes, band 3 a second job for coprocessor 1.  The cycles
-// each takes are printed.  A command neither program knows, a frame with
-// no runs and a band past the last fail.
+// coprocessors and drawn by the assembly and by the C side by side, the
+// PC's pixels in their two planes.  The cycles each takes are printed.  A
+// command neither program knows, a frame with no runs, a band with more
+// rows than it can have and one past the screen's end fail.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Coprocessor(void)
@@ -918,16 +993,18 @@ void TestRaster65Coprocessor(void)
 	int							i;
 	int							iPass;
 	uint16						uiBand;
-	int							iCoprocessor;
 	uint32						uiAddress;
 	uint32						uiScreen;
 	uint32						uiBandTriangles;
-	uint32						uiBandCounts;
 	SRaster65Vertex*			psScreen;
 	uint16*						puiBandTriangles;
-	uint16						auiBandCounts[RASTER65_BANDS];
+	uint16						uiNumBandTriangles;
+	SRaster65Bands				sBands;
+	uint16*						puiExpected;
+	uint16						auiBand[3];
 	static uint8				auiIndices[RASTER65_BAND_PIXELS];
 	static uint8				auiPalettes[RASTER65_BAND_PIXELS];
+	size						uiBandPixels;
 	size						j;
 
 	TestRaster65Begin();
@@ -946,7 +1023,8 @@ void TestRaster65Coprocessor(void)
 	memcpy(psScreen, gasRaster65Screen, sizeof(gasRaster65Screen));
 	puiBandTriangles = (uint16*)malloc(sizeof(gauiRaster65BandTriangles));
 	memcpy(puiBandTriangles, gauiRaster65BandTriangles, sizeof(gauiRaster65BandTriangles));
-	memcpy(auiBandCounts, gauiRaster65BandCounts, sizeof(auiBandCounts));
+	sBands = gsRaster65Bands;
+	uiNumBandTriangles = (uint16)(sBands.auiCounts[0] + sBands.auiCounts[1] + sBands.auiCounts[2]);
 
 	//The programs, each coprocessor's with the maths tables where the driver copies them.
 	if (TestRaster65Build(&cGeometry, TEST_RASTER65_GEOMETRY, &uiGeometryJob) && TestRaster65Build(&cPixels, TEST_RASTER65_PIXELS, &uiPixelJob))
@@ -988,11 +1066,14 @@ void TestRaster65Coprocessor(void)
 			TestRaster65CheckTable(&cPixels, &cBoard, i, "_gauiRaster65LightBlue", gauiRaster65LightBlue, sizeof(gauiRaster65LightBlue));
 		}
 
-		//Jobs they can't do: a command they don't know, a frame before any runs, a band past the last.
+		//Jobs they can't do: a command they don't know, a frame before any runs, a band with too many rows, one past the end of the screen.
 		TestRaster65CheckFails(&cHCP65, &cBoard, 0, uiGeometryJob, TEST_RASTER65_FAILED_COMMAND, RASTER65_JOB_UNKNOWN);
 		TestRaster65CheckFails(&cHCP65, &cBoard, 0, uiGeometryJob, RASTER65_GEOMETRY_FRAME, RASTER65_JOB_BAD_ARGUMENT);
 		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, TEST_RASTER65_FAILED_COMMAND, RASTER65_JOB_UNKNOWN);
-		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiBand), RASTER65_BANDS);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRows), RASTER65_BAND_ROWS + 1);
+		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, RASTER65_PIXELS_BAND, RASTER65_JOB_BAD_ARGUMENT);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRows), 2);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRowTop), RASTER65_HEIGHT - 1);
 		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, RASTER65_PIXELS_BAND, RASTER65_JOB_BAD_ARGUMENT);
 
 		//The mesh: the geometry's tables, the counts and the frame's bones; the pixels' texture and triangles.
@@ -1030,55 +1111,42 @@ void TestRaster65Coprocessor(void)
 			printf("Raster65: the geometry by the %s in %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[0]);
 			uiScreen = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pScreen));
 			uiBandTriangles = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBandTriangles));
-			uiBandCounts = TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBandCounts));
 			AssertMemory(psScreen, cBoard.GetMemory(0) + uiScreen, guiRaster65NumVertices * sizeof(SRaster65Vertex));
-			AssertMemory(auiBandCounts, cBoard.GetMemory(0) + uiBandCounts, sizeof(auiBandCounts));
+			AssertMemory(&sBands, cBoard.GetMemory(0) + TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBands)), sizeof(SRaster65Bands));
+			AssertMemory(puiBandTriangles, cBoard.GetMemory(0) + uiBandTriangles, uiNumBandTriangles * sizeof(uint16));
+
+			//The screen and each band's list, the geometry's, given to the pixel coprocessors, and the bands drawn side
+			//by side.
+			uiAddress = uiBandTriangles;
 			for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 			{
-				uiAddress = uiBandTriangles + uiBand * RASTER65_MAX_TRIANGLES * sizeof(uint16);
-				AssertMemory(&puiBandTriangles[uiBand * RASTER65_MAX_TRIANGLES], cBoard.GetMemory(0) + uiAddress, auiBandCounts[uiBand] * sizeof(uint16));
-			}
-
-			//The screen and the bands, the geometry's, given to the pixel coprocessors.
-			for (i = 1; i < TEST_RASTER65_UNITS; i++)
-			{
+				i = uiBand + 1;
 				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pScreen)), cBoard.GetMemory(0) + uiScreen, sizeof(gasRaster65Screen));
-				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandTriangles)), cBoard.GetMemory(0) + uiBandTriangles, sizeof(gauiRaster65BandTriangles));
-				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandCounts)), cBoard.GetMemory(0) + uiBandCounts, sizeof(gauiRaster65BandCounts));
+				TestRaster65Write(&cBoard, i, TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandTriangles)), cBoard.GetMemory(0) + uiAddress, sBands.auiCounts[uiBand] * sizeof(uint16));
+				uiAddress += sBands.auiCounts[uiBand] * sizeof(uint16);
+				auiBand[0] = sBands.auiRows[uiBand];
+				auiBand[1] = (uint16)(sBands.auiRows[uiBand + 1] - sBands.auiRows[uiBand]);
+				auiBand[2] = sBands.auiCounts[uiBand];
+				TestRaster65Write(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, uiRowTop), auiBand, sizeof(auiBand));
+				TestCoprocessorStartJob(&cHCP65, i, uiPixelJob, (iPass == 0) ? RASTER65_PIXELS_BAND_C : RASTER65_PIXELS_BAND);
 			}
-
-			//Bands 0 to 2 on coprocessors 1 to 3 side by side, then band 3 on 1.
+			AssertTrue(TestRaster65Run(&cHCP65, &cBoard, TEST_RASTER65_PIXEL_UNITS, auiCycles));
+			printf("Raster65: the bands by the %s in %llu, %llu and %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[1], (unsigned long long)auiCycles[2], (unsigned long long)auiCycles[3]);
 			for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 			{
-				iCoprocessor = TestRaster65BandUnit(uiBand);
-				TestRaster65Write16(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, uiBand), uiBand);
-				TestCoprocessorStartJob(&cHCP65, iCoprocessor, uiPixelJob, (iPass == 0) ? RASTER65_PIXELS_BAND_C : RASTER65_PIXELS_BAND);
-				if ((uiBand == 2) || (uiBand == 3))
+				i = uiBand + 1;
+				TestRaster65CheckDone(&cBoard, i, uiPixelJob);
+				puiExpected = &gauiTestRaster65Frame[sBands.auiRows[uiBand] * RASTER65_WIDTH];
+				uiBandPixels = (size)(sBands.auiRows[uiBand + 1] - sBands.auiRows[uiBand]) * RASTER65_WIDTH;
+				for (j = 0; j < uiBandPixels; j++)
 				{
-					AssertTrue(TestRaster65Run(&cHCP65, &cBoard, (uiBand == 2) ? TEST_RASTER65_PIXEL_UNITS : (1 << TestRaster65BandUnit(uiBand)), auiCycles));
-					if (uiBand == 2)
-					{
-						printf("Raster65: bands 0 to 2 by the %s in %llu, %llu and %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[1], (unsigned long long)auiCycles[2], (unsigned long long)auiCycles[3]);
-					}
-					else
-					{
-						printf("Raster65: band 3 by the %s in %llu cycles\n", (iPass == 0) ? "C" : "assembly", (unsigned long long)auiCycles[1]);
-					}
-					for (i = (uiBand == 2) ? 0 : 3; i <= (int)uiBand; i++)
-					{
-						iCoprocessor = TestRaster65BandUnit((uint16)i);
-						TestRaster65CheckDone(&cBoard, iCoprocessor, uiPixelJob);
-						for (j = 0; j < RASTER65_BAND_PIXELS; j++)
-						{
-							auiIndices[j] = (uint8)gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS + j];
-							auiPalettes[j] = (uint8)(gauiTestRaster65Frame[i * RASTER65_BAND_PIXELS + j] >> 8);
-						}
-						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandIndices));
-						AssertMemory(auiIndices, cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS);
-						uiAddress = TestRaster65Read32(&cBoard, iCoprocessor, uiPixelJob + offsetof(SRaster65PixelJob, pBandPalettes));
-						AssertMemory(auiPalettes, cBoard.GetMemory(iCoprocessor) + uiAddress, RASTER65_BAND_PIXELS);
-					}
+					auiIndices[j] = (uint8)puiExpected[j];
+					auiPalettes[j] = (uint8)(puiExpected[j] >> 8);
 				}
+				uiAddress = TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandIndices));
+				AssertMemory(auiIndices, cBoard.GetMemory(i) + uiAddress, uiBandPixels);
+				uiAddress = TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandPalettes));
+				AssertMemory(auiPalettes, cBoard.GetMemory(i) + uiAddress, uiBandPixels);
 			}
 		}
 

@@ -1,8 +1,6 @@
 # Writes Raster65Band.asm, beside this file: Raster65Band (Raster65Band.cpp) by hand, with the spans in it.  Run it
-# after changing either: python3 Raster65Band.py.  The band's sizes are Raster65.h's RASTER65_BAND_ROWS and
-# RASTER65_WIDTH.
+# after changing either: python3 Raster65Band.py.  WIDTH is Raster65.h's RASTER65_WIDTH.
 import os
-BAND_ROWS=60
 WIDTH=320
 V={};nxt=[32]
 def var(n,size=2):
@@ -37,14 +35,15 @@ def p32(dest): E("lda "+d("P"),"sta "+d(dest),"lda "+d("P",2),"sta "+d(dest,2))
 
 e("; Raster65BandAssembly: Raster65Band (Raster65Band.cpp) by hand, with the spans in it, giving the same bytes.  Written by")
 e("; Raster65Band.py: change that, not this.  The triangles of a band, guiRaster65BandCount of them from")
-e("; guiRaster65BandListOffset in gauiRaster65BandTriangles, whose first row is giRaster65BandRowTop, set up and filled into")
+e("; guiRaster65BandListOffset in gauiRaster65BandTriangles, whose rows are guiRaster65BandRows from giRaster65BandRowTop, set")
+e("; up and filled into")
 e("; gauiRaster65Depth and the colours' two planes, gauiRaster65BandIndices and gauiRaster65BandPalettes, which are cleared")
 e("; already.  Every corner is on the screen (Raster65Bin).  A multiply is Raster65BandMultiply: a signed 16 bit value by an")
 e("; unsigned one Raster65BandPrepare was given, four words read from MathMult, the product at P.  D is pointed at a page of")
 e("; the stack, on a page boundary.")
 E(".section text.Raster65BandAssembly",".global _Raster65BandAssembly"); e("_Raster65BandAssembly:"); E(".width (A, X), 16",".relax")
 E("phd","tsc","tax","sec","sbc 256","and 0xFF00","tcd","dec A","tcs","stx "+d("OLDS"))
-E("lda [_guiRaster65BandListOffset]:24","sta "+d("LISTO"),"lda [_guiRaster65BandCount]:24","sta "+d("TLEFT"),"lda [_giRaster65BandRowTop]:24","sta "+d("ROWTOP"),"clc","adc %d"%(BAND_ROWS-1),"sta "+d("ROWEND"))
+E("lda [_guiRaster65BandListOffset]:24","sta "+d("LISTO"),"lda [_guiRaster65BandCount]:24","sta "+d("TLEFT"),"lda [_giRaster65BandRowTop]:24","sta "+d("ROWTOP"),"clc","adc [_guiRaster65BandRows]:24","dec A","sta "+d("ROWEND"))
 e("Raster65BandTriangle:")
 E("ldx "+d("LISTO"),"lda "+lx("gauiRaster65BandTriangles"),"asl A","sta "+d("TMP"),"asl A","clc","adc "+d("TMP"),"tax")
 for i,k in enumerate("TMB"):

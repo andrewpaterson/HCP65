@@ -27,7 +27,7 @@ static void Raster65GeometryPoint(void)
 	CoprocJob.pTriangles.Set(gauiRaster65Triangles);
 	CoprocJob.pScreen.Set(gasRaster65Screen);
 	CoprocJob.pBandTriangles.Set(gauiRaster65BandTriangles);
-	CoprocJob.pBandCounts.Set(gauiRaster65BandCounts);
+	CoprocJob.pBands.Set(&gsRaster65Bands);
 }
 
 

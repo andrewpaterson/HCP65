@@ -19,7 +19,9 @@ void CRaster65Host::Init(void)
 	}
 	memset(&msGeometry, 0, sizeof(msGeometry));
 	memset(masPixels, 0, sizeof(masPixels));
-	memset(mauiBandCounts, 0, sizeof(mauiBandCounts));
+	memset(&msBands, 0, sizeof(msBands));
+	memset(mauiDrawnTop, 0, sizeof(mauiDrawnTop));
+	memset(mauiDrawnRows, 0, sizeof(mauiDrawnRows));
 	mpuiScreen = NULL;
 	mpuiBands = NULL;
 	mbGeometry = false;
@@ -243,7 +245,7 @@ bool CRaster65Host::Load(CRaster65Mesh* pcMesh)
 		return Fail(RASTER65_HOST_NOT_WRITTEN, uiResult);
 	}
 
-	for (i = 0; i < RASTER65_HOST_PIXEL_UNITS; i++)
+	for (i = 0; i < RASTER65_BANDS; i++)
 	{
 		pcUnit = &macUnits[i + 1];
 		if (!Write(pcUnit, masPixels[i].pTextureRed.GetAddress(), pcMesh->mauiTextureRed.GetData(), (uint32)pcMesh->mauiTextureRed.ByteSize()) ||
@@ -331,15 +333,16 @@ bool CRaster65Host::StartGeometry(uint16* puiBones, uint16* puiFlags)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Waits for StartGeometry's job and reads its screen and bands.
+// Waits for StartGeometry's job and reads its screen, and how it divided it
+// into bands and their lists.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::FinishGeometry(void)
 {
 	CCoprocessor*	pcUnit;
 	uint16			uiResult;
-	uint32			uiAddress;
-	uint16			uiBand;
+	uint16			uiTriangles;
+	uint16			i;
 
 	pcUnit = &macUnits[0];
 	uiResult = pcUnit->Finish(RASTER65_HOST_TICKS);
@@ -352,15 +355,16 @@ bool CRaster65Host::FinishGeometry(void)
 	uiResult = pcUnit->Read(msGeometry.pScreen.GetAddress(), mpuiScreen, (uint32)muiNumVertices * sizeof(SRaster65Vertex));
 	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{
-		uiResult = pcUnit->Read(msGeometry.pBandCounts.GetAddress(), mauiBandCounts, sizeof(mauiBandCounts));
+		uiResult = pcUnit->Read(msGeometry.pBands.GetAddress(), &msBands, sizeof(SRaster65Bands));
 	}
-	for (uiBand = 0; (uiBand < RASTER65_BANDS) && (uiResult == KERNAL_DEVICE_SUCCESS); uiBand++)
+	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{
-		uiAddress = (uint32)uiBand * RASTER65_MAX_TRIANGLES * sizeof(uint16);
-		if (mauiBandCounts[uiBand] > 0)
+		uiTriangles = 0;
+		for (i = 0; i < RASTER65_BANDS; i++)
 		{
-			uiResult = pcUnit->Read(msGeometry.pBandTriangles.GetAddress() + uiAddress, &mpuiBands[uiAddress], (uint32)mauiBandCounts[uiBand] * sizeof(uint16));
+			uiTriangles += msBands.auiCounts[i];
 		}
+		uiResult = pcUnit->Read(msGeometry.pBandTriangles.GetAddress(), mpuiBands, (uint32)uiTriangles * sizeof(uint16));
 	}
 	return (uiResult == KERNAL_DEVICE_SUCCESS) ? true : Fail(RASTER65_HOST_NOT_READ, uiResult);
 }
@@ -368,30 +372,24 @@ bool CRaster65Host::FinishGeometry(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each pixel coprocessor's bands of one frame waited for and read into
-// puiFrame (if there is one: mbBands), and the next frame's, which
-// FinishGeometry read, started on it straight after.  Band 3 is drawn on
-// band 0's coprocessor after it, and band 1's, the longest, is waited for
-// last.
+// Each pixel coprocessor's band of one frame waited for and read into
+// puiFrame (if there is one: mbBands), and its band of the next, which
+// FinishGeometry read, started on it straight after.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::TurnBands(uint8* puiFrame)
 {
-	static const uint16	auiUnits[RASTER65_HOST_PIXEL_UNITS] = { 2, 0, 1 };
-	uint16				uiUnit;
-	uint16				i;
+	uint8*	puiList;
+	uint16	i;
 
-	if (mbBands && (!FinishBand(0, 0, puiFrame) || !StartBand(0, RASTER65_HOST_PIXEL_UNITS)))
+	puiList = mpuiBands;
+	for (i = 0; i < RASTER65_BANDS; i++)
 	{
-		return false;
-	}
-	for (i = 0; i < RASTER65_HOST_PIXEL_UNITS; i++)
-	{
-		uiUnit = auiUnits[i];
-		if ((mbBands && !FinishBand(uiUnit, (uiUnit == 0) ? RASTER65_HOST_PIXEL_UNITS : uiUnit, puiFrame)) || !WriteBands(uiUnit) || !StartBand(uiUnit, uiUnit))
+		if ((mbBands && !FinishBand(i, puiFrame)) || !StartBand(i, puiList))
 		{
 			return false;
 		}
+		puiList += msBands.auiCounts[i] * sizeof(uint16);
 	}
 	mbBands = true;
 	return true;
@@ -400,87 +398,66 @@ bool CRaster65Host::TurnBands(uint8* puiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The screen and the bands FinishGeometry read, given to pixel coprocessor
-// uiUnit.
+// Band uiBand, its triangles' list at puiList, started on its coprocessor
+// with the screen FinishGeometry read.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRaster65Host::WriteBands(uint16 uiUnit)
+bool CRaster65Host::StartBand(uint16 uiBand, uint8* puiList)
 {
 	CCoprocessor*		pcUnit;
 	SRaster65PixelJob*	psJob;
-	uint32				uiAddress;
-	uint16				uiBand;
+	uint16				auiBand[RASTER65_HOST_BAND_WORDS];
+	uint16				uiResult;
 
-	pcUnit = &macUnits[uiUnit + 1];
-	psJob = &masPixels[uiUnit];
+	pcUnit = &macUnits[uiBand + 1];
+	psJob = &masPixels[uiBand];
 	if (!Write(pcUnit, psJob->pScreen.GetAddress(), mpuiScreen, (uint32)muiNumVertices * sizeof(SRaster65Vertex)) ||
-		!Write(pcUnit, psJob->pBandCounts.GetAddress(), mauiBandCounts, sizeof(mauiBandCounts)))
+		!Write(pcUnit, psJob->pBandTriangles.GetAddress(), puiList, (uint32)msBands.auiCounts[uiBand] * sizeof(uint16)))
 	{
 		return false;
 	}
-	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
-	{
-		uiAddress = (uint32)uiBand * RASTER65_MAX_TRIANGLES * sizeof(uint16);
-		if (!Write(pcUnit, psJob->pBandTriangles.GetAddress() + uiAddress, &mpuiBands[uiAddress], (uint32)mauiBandCounts[uiBand] * sizeof(uint16)))
-		{
-			return false;
-		}
-	}
-	return true;
-}
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Band uiBand started on pixel coprocessor uiUnit.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CRaster65Host::StartBand(uint16 uiUnit, uint16 uiBand)
-{
-	uint16	uiResult;
-
-	uiResult = macUnits[uiUnit + 1].WriteJob(offsetof(SRaster65PixelJob, uiBand), &uiBand, sizeof(uint16));
+	//uiRowTop to uiNumTriangles, in the block's order.
+	mauiDrawnTop[uiBand] = msBands.auiRows[uiBand];
+	mauiDrawnRows[uiBand] = (uint16)(msBands.auiRows[uiBand + 1] - msBands.auiRows[uiBand]);
+	auiBand[0] = mauiDrawnTop[uiBand];
+	auiBand[1] = mauiDrawnRows[uiBand];
+	auiBand[2] = msBands.auiCounts[uiBand];
+	uiResult = pcUnit->WriteJob(offsetof(SRaster65PixelJob, uiRowTop), auiBand, sizeof(auiBand));
 	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{
-		uiResult = macUnits[uiUnit + 1].Start(RASTER65_PIXELS_BAND);
+		uiResult = pcUnit->Start(RASTER65_PIXELS_BAND);
 	}
-	if (uiResult != KERNAL_DEVICE_SUCCESS)
-	{
-		return Fail(RASTER65_HOST_BAND, uiResult);
-	}
-	return true;
+	return (uiResult == KERNAL_DEVICE_SUCCESS) ? true : Fail(RASTER65_HOST_BAND, uiResult);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Band uiBand finished on pixel coprocessor uiUnit, and its two planes
-// read into the frame's.
+// Band uiBand waited for, and its two planes read into the frame's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRaster65Host::FinishBand(uint16 uiUnit, uint16 uiBand, uint8* puiFrame)
+bool CRaster65Host::FinishBand(uint16 uiBand, uint8* puiFrame)
 {
 	CCoprocessor*	pcUnit;
 	uint16			uiResult;
 	uint32			uiOffset;
+	uint32			uiPixels;
 
-	pcUnit = &macUnits[uiUnit + 1];
+	pcUnit = &macUnits[uiBand + 1];
 	uiResult = pcUnit->Finish(RASTER65_HOST_TICKS);
 	if (uiResult != KERNAL_DEVICE_SUCCESS)
 	{
 		return Fail(RASTER65_HOST_BAND, uiResult);
 	}
-	uiOffset = (uint32)uiBand * RASTER65_BAND_PIXELS;
-	uiResult = pcUnit->Read(masPixels[uiUnit].pBandIndices.GetAddress(), &puiFrame[uiOffset], RASTER65_BAND_PIXELS);
+	uiOffset = (uint32)mauiDrawnTop[uiBand] * RASTER65_WIDTH;
+	uiPixels = (uint32)mauiDrawnRows[uiBand] * RASTER65_WIDTH;
+	uiResult = pcUnit->Read(masPixels[uiBand].pBandIndices.GetAddress(), &puiFrame[uiOffset], uiPixels);
 	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{
-		uiResult = pcUnit->Read(masPixels[uiUnit].pBandPalettes.GetAddress(), &puiFrame[RASTER65_FRAME_PIXELS + uiOffset], RASTER65_BAND_PIXELS);
+		uiResult = pcUnit->Read(masPixels[uiBand].pBandPalettes.GetAddress(), &puiFrame[RASTER65_FRAME_PIXELS + uiOffset], uiPixels);
 	}
-	if (uiResult != KERNAL_DEVICE_SUCCESS)
-	{
-		return Fail(RASTER65_HOST_NOT_READ, uiResult);
-	}
-	return true;
+	return (uiResult == KERNAL_DEVICE_SUCCESS) ? true : Fail(RASTER65_HOST_NOT_READ, uiResult);
 }
 
 

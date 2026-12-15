@@ -6,9 +6,9 @@
 #include "Raster65Mesh.h"
 
 
-#define RASTER65_HOST_UNITS			4		//The Coprocessor Board's: the geometry on the first, the bands on the others.
-#define RASTER65_HOST_PIXEL_UNITS	(RASTER65_HOST_UNITS - 1)
-#define RASTER65_HOST_COUNTS		6		//SRaster65GeometryJob's words from uiNumRuns to iCentreY.
+#define RASTER65_HOST_UNITS			(1 + RASTER65_BANDS)	//The Coprocessor Board's: the geometry on the first, a band on each of the others.
+#define RASTER65_HOST_COUNTS		6		//SRaster65GeometryJob's words from uiNumRuns to iCentreY,
+#define RASTER65_HOST_BAND_WORDS	3		//and SRaster65PixelJob's from uiRowTop to uiNumTriangles.
 #define RASTER65_HOST_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND * 8)	//The longest a load or a job may take.
 
 //CRaster65Host's errors (GetError): the step that failed.
@@ -38,10 +38,12 @@ protected:
 	CCoprocessor			macUnits[RASTER65_HOST_UNITS];
 	bool					mabOpen[RASTER65_HOST_UNITS];
 	SRaster65GeometryJob	msGeometry;
-	SRaster65PixelJob		masPixels[RASTER65_HOST_PIXEL_UNITS];
+	SRaster65PixelJob		masPixels[RASTER65_BANDS];
 	uint8*					mpuiScreen;		//The geometry's screen vertices and bands, on their way to the pixel coprocessors.
 	uint8*					mpuiBands;
-	uint16					mauiBandCounts[RASTER65_BANDS];
+	SRaster65Bands			msBands;
+	uint16					mauiDrawnTop[RASTER65_BANDS];	//The first row and the rows of the bands being drawn.
+	uint16					mauiDrawnRows[RASTER65_BANDS];
 	bool					mbGeometry;		//A frame's geometry has been started,
 	bool					mbBands;		//and the bands of the one before it.
 	uint16					muiNumVertices;
@@ -67,9 +69,8 @@ protected:
 	bool	StartGeometry(uint16* puiBones, uint16* puiFlags);
 	bool	FinishGeometry(void);
 	bool	TurnBands(uint8* puiFrame);
-	bool	WriteBands(uint16 uiUnit);
-	bool	StartBand(uint16 uiUnit, uint16 uiBand);
-	bool	FinishBand(uint16 uiUnit, uint16 uiBand, uint8* puiFrame);
+	bool	StartBand(uint16 uiBand, uint8* puiList);
+	bool	FinishBand(uint16 uiBand, uint8* puiFrame);
 };
 
 

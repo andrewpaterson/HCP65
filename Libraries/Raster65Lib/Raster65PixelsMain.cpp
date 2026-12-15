@@ -21,7 +21,6 @@ static void Raster65PixelsPoint(void)
 	CoprocJob.pTriangles.Set(gauiRaster65Triangles);
 	CoprocJob.pScreen.Set(gasRaster65Screen);
 	CoprocJob.pBandTriangles.Set(gauiRaster65BandTriangles);
-	CoprocJob.pBandCounts.Set(gauiRaster65BandCounts);
 	CoprocJob.pBandIndices.Set(gauiRaster65BandIndices);
 	CoprocJob.pBandPalettes.Set(gauiRaster65BandPalettes);
 }
@@ -29,19 +28,25 @@ static void Raster65PixelsPoint(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The band by Raster65Band.asm: what it draws given where its triangles'
-// list is, how many there are and its first row.  The band is cleared
-// already.  Here, not in Raster65Band.cpp, as only the pixel program
-// links the assembly (the PC's tests compile Raster65Band.cpp).
+// The job's band cleared, then its triangles, whose list the host wrote at
+// the start of gauiRaster65BandTriangles, drawn by Raster65Band.asm or by
+// the C.
 //
 //////////////////////////////////////////////////////////////////////////
-static void Raster65BandByAssembly(uint16 uiBand)
+static void Raster65PixelsBand(bool bAssembly)
 {
-	giRaster65BandRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
-	guiRaster65BandCount = gauiRaster65BandCounts[uiBand];
-	guiRaster65BandListOffset = (uint16)(uiBand * RASTER65_MAX_TRIANGLES * 2);
-	if (guiRaster65BandCount != 0)
+	giRaster65BandRowTop = (int16)CoprocJob.uiRowTop;
+	guiRaster65BandRows = CoprocJob.uiRows;
+	guiRaster65BandCount = CoprocJob.uiNumTriangles;
+	guiRaster65BandListOffset = 0;
+	Raster65ClearBand();
+	if (!bAssembly)
 	{
+		Raster65Band();
+	}
+	else if (guiRaster65BandCount != 0)
+	{
+		//It needs a triangle.
 		Raster65BandAssembly();
 	}
 }
@@ -68,20 +73,12 @@ int main(void)
 		}
 		else if ((uiCommand == RASTER65_PIXELS_BAND) || (uiCommand == RASTER65_PIXELS_BAND_C))
 		{
-			if (CoprocJob.uiBand >= RASTER65_BANDS)
+			if ((CoprocJob.uiRows > RASTER65_BAND_ROWS) || (CoprocJob.uiRowTop > RASTER65_HEIGHT - CoprocJob.uiRows) || (CoprocJob.uiNumTriangles > RASTER65_MAX_TRIANGLES))
 			{
 				CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_FAILED, RASTER65_JOB_BAD_ARGUMENT);
 				continue;
 			}
-			Raster65ClearBand();
-			if (uiCommand == RASTER65_PIXELS_BAND)
-			{
-				Raster65BandByAssembly(CoprocJob.uiBand);
-			}
-			else
-			{
-				Raster65Band(CoprocJob.uiBand);
-			}
+			Raster65PixelsBand(uiCommand == RASTER65_PIXELS_BAND);
 			CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
 		}
 		else

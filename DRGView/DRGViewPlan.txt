@@ -1,5 +1,5 @@
 Status: in progress 2026-12-15 — Parts A to J finished (a frame 8.2M cycles, 3.1 a second); Part K, more frames a second by overlapping the coprocessors, being built.  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: Part K's K2, then K3 (with the Graphics Board's copies), each measured before the next
+Next: Part K's K3, with the Graphics Board's copies
 Waiting on the user: nothing
 
 DRGView: a DRG viewer for the HCP65 - plan
@@ -1171,6 +1171,10 @@ K2  The drawing shared evenly.  About 4.1M a frame, 6 a second.
     program where its estimate of the drawing is a third each (my choice: this frame's triangles say it better than
     the last frame's cycles, the PC's C puts them in the same places so every byte can still be compared, and three
     strips cut fewer triangles than any more bands would).  What a triangle, a row and a pixel of one cost is measured.
+    Built 2026-12-15: a frame is 3.84M cycles, 6.5 a second (TEST_HCP65_DRGVIEW_FRAMES, 20 frames, Release x64).  The
+    bands of the test's pose take 3.58M, 3.80M and 3.44M of the coprocessors' cycles, where the busiest was 5.45M, and
+    the bin 0.28M more.  The host no longer waits for any of them: the frame is its own work, 1.89M of it copying to and
+    from the coprocessors (2.10M before, as each is now written only its own band's list) and 1.32M showing the frame.
 K3  Only the part of the screen he covers cleared, read back and shown, with what the last frame covered.  About 3.6M
     a frame, 7 a second.
     The user, 2026-12-15: the graphics board can do the clearing.  It can in main memory (what the last frame covered:

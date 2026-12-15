@@ -15,6 +15,7 @@ uint16	gauiRaster65LightRed[RASTER65_LIGHT_ENTRIES];
 uint16	gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
 uint16	gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
 int16	giRaster65BandRowTop;
+uint16	guiRaster65BandRows;
 uint16	guiRaster65BandCount;
 uint16	guiRaster65BandListOffset;
 
@@ -103,9 +104,12 @@ static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 i
 //////////////////////////////////////////////////////////////////////////
 void Raster65ClearBand(void)
 {
-	memset(gauiRaster65Depth, 0xFF, sizeof(gauiRaster65Depth));
-	memset(gauiRaster65BandIndices, 0, sizeof(gauiRaster65BandIndices));
-	memset(gauiRaster65BandPalettes, 0, sizeof(gauiRaster65BandPalettes));
+	size	uiPixels;
+
+	uiPixels = (size)guiRaster65BandRows * RASTER65_WIDTH;
+	memset(gauiRaster65Depth, 0xFF, uiPixels * sizeof(uint16));
+	memset(gauiRaster65BandIndices, 0, uiPixels);
+	memset(gauiRaster65BandPalettes, 0, uiPixels);
 }
 
 
@@ -121,7 +125,7 @@ void Raster65ClearBand(void)
 // depth, UV and light.  The band is cleared already.
 //
 //////////////////////////////////////////////////////////////////////////
-void Raster65Band(uint16 uiBand)
+void Raster65Band(void)
 {
 	uint16*				puiList;
 	uint16*				puiTriangle;
@@ -132,7 +136,6 @@ void Raster65Band(uint16 uiBand)
 	SRaster65Vertex*	psFrom;
 	SRaster65Vertex*	psTo;
 	uint16				uiTriangle;
-	uint16				uiNumTriangles;
 	int16				iRowTop;
 	int16				iRowEnd;
 	int16				iFirst;
@@ -169,11 +172,10 @@ void Raster65Band(uint16 uiBand)
 	uint16				uiRowPixel;
 	uint16				uiHalf;
 
-	iRowTop = (int16)(uiBand * RASTER65_BAND_ROWS);
-	iRowEnd = (int16)(iRowTop + RASTER65_BAND_ROWS - 1);
-	puiList = &gauiRaster65BandTriangles[uiBand * RASTER65_MAX_TRIANGLES];
-	uiNumTriangles = gauiRaster65BandCounts[uiBand];
-	for (uiTriangle = 0; uiTriangle < uiNumTriangles; uiTriangle++)
+	iRowTop = giRaster65BandRowTop;
+	iRowEnd = (int16)(iRowTop + guiRaster65BandRows - 1);
+	puiList = &gauiRaster65BandTriangles[guiRaster65BandListOffset / sizeof(uint16)];
+	for (uiTriangle = 0; uiTriangle < guiRaster65BandCount; uiTriangle++)
 	{
 		puiTriangle = &gauiRaster65Triangles[puiList[uiTriangle] * 3];
 		psTop = &gasRaster65Screen[puiTriangle[0]];
