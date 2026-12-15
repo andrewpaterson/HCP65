@@ -27,6 +27,30 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The map's line at szLine copied into szDest (at most uiSize - 1 of its
+// characters) and ended there: sscanf finds the length of all it is given,
+// and given the rest of the map for each line, reading a map was quadratic.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* CopyAsm65MapLine(const char* szLine, char* szDest, size uiSize)
+{
+	const char*	szEnd;
+	size		uiLength;
+
+	szEnd = strchr(szLine, '\n');
+	uiLength = szEnd ? (size)(szEnd - szLine) : strlen(szLine);
+	if (uiLength >= uiSize)
+	{
+		uiLength = uiSize - 1;
+	}
+	memcpy(szDest, szLine, uiLength);
+	szDest[uiLength] = '\0';
+	return szDest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Ready to record a run of the program whose linker's map is szMap (with
 // its line table, pcLines, NULL for none) into pcProfile.  The functions
 // are the text sections in the map: "  $00012345 $0000021C text._Label".
@@ -44,6 +68,7 @@ void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsm
 	SAsmProfileLineStart*	psStart;
 	SAsmLineEntry*			psLine;
 	const char*				szLine;
+	char					szText[1024];
 	char					szLabel[512];
 	uint32					uiStart;
 	uint32					uiSize;
@@ -59,7 +84,7 @@ void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsm
 	//The functions' profiles are put first, then the fingerprints given.
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
+		if ((sscanf(CopyAsm65MapLine(szLine + 1, szText, sizeof(szText)), " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
 		{
 			mpcProfile->PutFunction(szLabel);
 		}
@@ -74,7 +99,7 @@ void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsm
 	memset(auiStarts, 0, ASM_PROFILE_ADDRESSES);
 	for (szLine = strstr(szMap, "Sections\n"); szLine && (strncmp(szLine, "\nDropped", 8) != 0) && (strncmp(szLine, "\nSymbols", 8) != 0); szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
+		if ((sscanf(CopyAsm65MapLine(szLine + 1, szText, sizeof(szText)), " 0x%x 0x%x text.%511s", &uiStart, &uiSize, szLabel) == 3) && (uiSize > 0) && (uiStart < ASM_PROFILE_ADDRESSES))
 		{
 			psFunction = mcProgram.masFunctions.Add();
 			psFunction->uiStart = uiStart;
@@ -89,7 +114,7 @@ void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsm
 	szLine = strstr(szMap, "\nSymbols\n");
 	for (szLine = szLine ? strchr(szLine + 1, '\n') : NULL; szLine; szLine = strchr(szLine + 1, '\n'))
 	{
-		if ((sscanf(szLine + 1, " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM_PROFILE_ADDRESSES) || auiStarts[uiStart])
+		if ((sscanf(CopyAsm65MapLine(szLine + 1, szText, sizeof(szText)), " 0x%x %c %511s", &uiStart, &cKind, szLabel) != 3) || (uiStart >= ASM_PROFILE_ADDRESSES) || auiStarts[uiStart])
 		{
 			continue;
 		}
