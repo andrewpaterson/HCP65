@@ -10,8 +10,8 @@ Level 3 part already in TestObjectsThreads, passing in TESTSTD; Q16 answered 202
 four parts); F1 built 2026-12-15 (the debugger, the emulator, the IDE's Threads window and debug-threads); G1 and
 G2 built 2026-12-15 (DRGView's loader on a thread; its test opens the scene again); Q17 answered (a) and built
 2026-12-15 (tdata after bss, with no bytes: OS.SYS's free room 69 bytes to 16,455)
-Next: Q18's answer (a): the A/B of DRGView's stages, then Libc65's fast atomic loads and stores, then the A/B again
-Waiting on the user: nothing (Q18 answered (a), Q19 (b))
+Next: Q20's answer: the locked path skipped for a worker's own pointer moves, DRGView's loading tick at 1 s, the A/B again
+Waiting on the user: nothing (Q20 answered (a), with the tick at 1 s)
 
 Threads on the HCP65 - plan
 ===========================
@@ -791,7 +791,29 @@ Q18 The threads build's speed (found 2026-12-15, G2): DRGView's loader is about 
     (b) The fast loads and stores only, without the A/B.
     (c) Leave it.
     Recommended (a).
-    Answered 2026-12-15: (a).
+    Answered 2026-12-15: (a); the user's go given ("Build everything remaining").
+    Built 2026-12-15.  The A/B: DRGView loads on the window's thread with DRG_VIEW_LOAD_HERE defined, and in a build
+    without threads, where it couldn't load at all before (the object system can't lock); the test prints its
+    timings and writes its profile before its asserts.  Three runs, each profiled: threads and the loader's thread
+    (A), threads and the window's thread (B), no threads (C).  B against C was the threads build's cost: 2 to 11% in
+    the loader's stages, 22% in the window and 30% in the chooser, 241M of B's 400M more cycles in Libc65's general
+    atomic routine (658,000 calls, nearly all 32 bit loads).  A against B was the loader's thread: 29 to 45% more,
+    from the object system's locked pointer moves (about 300M), more atomic calls and the window's ticks.
+    Then Libc65's __AtomicLoad32Word and __AtomicStore32Word (atomicW65C816.asm): the object in A and X, the
+    interrupts held off between its two words, the value back in A and X; <atomic>'s 4 byte Load and Store on the
+    W65C816 (16 bit ones were plain loads and stores already; the 65C64's 32 bit ones are one instruction).  The
+    A/B again (M cycles, before and after; C unchanged):
+        Stage           A          B          C
+        The window      448, 388   438, 380   358
+        Reading         806, 720   580, 558   542
+        Tables          488, 462   378, 372   372
+        Baking          600, 528   414, 384   374
+        The chooser     462, 386   462, 388   356
+    The threads build now costs 0 to 9% over no threads; the atomic routine went from 460M to 112M of A's cycles.
+    What is left of A against B (24 to 37%) is the locked pointer moves while the loader runs (about 210M) and the
+    window's ticks: Q20.  Tests: TestLibc65FreestandingAtomicWords (the W65C816: main stores and loads 32 bit atomics
+    while an interrupt handler changes and reads them; a plain volatile long is seen half done, the atomic ones never;
+    without the sei the test fails, 28 not 31), TestLibc65 on both targets, TestHCP65Lib.  Raster.md has the table.
 Q19 A thread_local reference bound to a temporary (found 2026-12-15, Q17): thread_local const T& r = T(6); made the
     temporary a plain global and put its address in tdata as data.  Main's copy worked; every other thread's copy
     starts as zeros, so its reference was null.  With Q17 tdata takes no data, so the compiler now says "A
@@ -806,3 +828,19 @@ Q19 A thread_local reference bound to a temporary (found 2026-12-15, Q17): threa
     Answered 2026-12-15: (b), with a note that it is not technically complete: thread storage on the W65C816 lacks
     this C++ case.  Noted in CppCompilerLib's pages (Start-up and Exit's "Each thread's own", Basic Concepts' "what
     isn't supported", the language page's table of what isn't supported) and at the error (CPPGlobals.cpp).
+Q20 The loader's thread's cost (found 2026-12-15, Q18): with Q18 built, DRGView's loader stages take 24 to 37% longer
+    on the loader's thread than on the window's thread in the same build (reading 720M against 558M, baking 528M
+    against 384M).  About 210M cycles of it are the object system's locked pointer moves: while the loader runs the
+    object system locks (G1), so every pointer the loader moves among its own objects takes the locked path
+    (CPointer::PointToReading and PointToLocking, the stack-from bookkeeping, ObjectsEnterFor), though its objects
+    are in an object system of its own (ObjectsWorkerInit) that no other thread sees.  Most of the rest is the
+    window's ticks while it loads (about 100, every half second, each showing the stage).
+    (a) The locked path skipped for a pointer moved among a thread's own objects (an object system of its own,
+    nothing in it attached to the home's root): StandardLib's PointTo paths ask that first and move it as when not
+    locked.  TestObjectsThreads and a test of a worker's pointers as proof, and the A/B again.  Perhaps a tenth off
+    the loader's stages.
+    (b) DRGView ticks less often while loading (every 2 s): fewer ticks, the stage shown less promptly.
+    (c) Leave it: the loader's thread costs about a quarter more, and the window stays live while it loads.
+    Recommended (a): it is the cost every program with a worker thread making objects pays, not DRGView's alone; but
+    it changes when StandardLib locks, so it is yours to say.
+    Answered 2026-12-15: (a), and DRGView's tick while loading once a second (DRG_VIEW_LOADING_MILLISECONDS 1000).

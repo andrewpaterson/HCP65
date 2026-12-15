@@ -74,6 +74,14 @@
 #define DRG_VIEW_LOADING_MILLISECONDS	500		//How often the window ticks while the loader runs, to show its stage.
 #define DRG_VIEW_LOADER_STACK		KERNAL_THREAD_STACK_SIZE	//The loader's stack (Kernal/ThreadsPlan.txt A4: 16KB, the default).
 
+//The scene loads on the window's thread, in StartLoad, with DRG_VIEW_LOAD_HERE defined (above this, or in the
+//project's definitions) and in a build without threads, where the object system can't lock: the window neither ticks
+//nor paints until it has loaded.  ThreadsPlan Q18 measured the loader's stages so in both builds, to tell the threads
+//build's own cost from the loader's thread's.
+#if !defined(__HCP65_THREADS__) && !defined(DRG_VIEW_LOAD_HERE)
+#define DRG_VIEW_LOAD_HERE
+#endif
+
 #define DRG_VIEW_CHOOSER_SHOWN_TICK	2
 #define DRG_VIEW_CHOOSER_CLOSE_TICK	3
 
@@ -871,6 +879,7 @@ static int DRGViewMake(SDRGView* psView)
 }
 
 
+#if !defined(DRG_VIEW_LOAD_HERE)
 //////////////////////////////////////////////////////////////////////////
 //
 // The loader's thread (Kernal/ThreadsPlan.txt G1): the scene read, made
@@ -907,6 +916,7 @@ static uint16 DRGViewStartLoader(KernalThreadEntry fEntry, SDRGView* psView, uin
 {
 	return KernalStartThread(fEntry, psView, DRG_VIEW_LOADER_STACK, puiThread);
 }
+#endif // !DRG_VIEW_LOAD_HERE
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -919,7 +929,9 @@ static uint16 DRGViewStartLoader(KernalThreadEntry fEntry, SDRGView* psView, uin
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::StartLoad(const char* szScene)
 {
+#if !defined(DRG_VIEW_LOAD_HERE)
 	uint16	uiResult;
+#endif
 
 	StopLoad();
 	FreeScene();
@@ -940,6 +952,10 @@ void CDRGViewTick::StartLoad(const char* szScene)
 	}
 	ShowName();
 
+#if defined(DRG_VIEW_LOAD_HERE)
+	mpsView->iLoaded = DRGViewMake(mpsView);
+	mbLoading = true;
+#else
 	//The object system locks while the loader runs, as its thread uses objects too, and only then: locked, every
 	//pointer the window's tick and paint move takes the lock.
 	if (!ObjectsLocking(true))
@@ -955,6 +971,7 @@ void CDRGViewTick::StartLoad(const char* szScene)
 		return;
 	}
 	mbLoading = true;
+#endif
 }
 
 
@@ -966,16 +983,20 @@ void CDRGViewTick::StartLoad(const char* szScene)
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::StopLoad(void)
 {
+#if !defined(DRG_VIEW_LOAD_HERE)
 	void*	pvResult;
+#endif
 
 	if (!mbLoading)
 	{
 		return;
 	}
+#if !defined(DRG_VIEW_LOAD_HERE)
 	AtomicStoreShort(&mpsView->uiStop, 1);
 	KernalWaitForThread(muiThread, KERNAL_WAIT_FOREVER, &pvResult);
-	mbLoading = false;
 	ObjectsLocking(false);
+#endif
+	mbLoading = false;
 }
 
 
@@ -989,7 +1010,9 @@ void CDRGViewTick::StopLoad(void)
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::TickLoad(Ptr<CWindow> pWindow)
 {
+#if !defined(DRG_VIEW_LOAD_HERE)
 	void*	pvResult;
+#endif
 	uint16	uiStage;
 	uint16	uiResult;
 	int		iResult;
@@ -1004,14 +1027,18 @@ void CDRGViewTick::TickLoad(Ptr<CWindow> pWindow)
 		muiShownStage = uiStage;
 		SetStatus(DRGViewDoing(uiStage));
 	}
+#if defined(DRG_VIEW_LOAD_HERE)
+	uiResult = KERNAL_RESULT_SUCCESS;
+#else
 	uiResult = KernalWaitForThread(muiThread, 0, &pvResult);
 	if (uiResult == KERNAL_RESULT_RUNNING)
 	{
 		return;
 	}
+	ObjectsLocking(false);
+#endif
 
 	mbLoading = false;
-	ObjectsLocking(false);
 	iResult = (uiResult == KERNAL_RESULT_SUCCESS) ? mpsView->iLoaded : DRG_VIEW_NO_THREAD;
 	if (iResult == 0)
 	{

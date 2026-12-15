@@ -762,6 +762,26 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		printf("DRGView exited with %d, last putting $%04X; state %d, boot result %d\n", sStatus.uiExitCode, sStatus.uiUserValue, sStatus.uiState, sStatus.uiBootResult);
 		fflush(stdout);
 	}
+	//The timings and the profile before the asserts, so that a run failing one still gives them: a build that loads on
+	//the window's thread (DRGView.cpp's DRG_VIEW_LOAD_HERE, ThreadsPlan Q18's measure) can't show the loading status line.
+	if (getenv("TEST_HCP65_TIMES"))
+	{
+		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.  The window comes first (DRG_VIEW_STAGE_WINDOW, the stages' last).
+		printf("DRGView, cycles: the start-up (booting, loading it, and its start before main) %llu, the window %llu, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu, the second frame %llu\n",
+			(unsigned long long)auiStageCycles[5], (unsigned long long)(auiStageCycles[0] - auiStageCycles[5]), (unsigned long long)(auiStageCycles[1] - auiStageCycles[0]),
+			(unsigned long long)(auiStageCycles[2] - auiStageCycles[1]), (unsigned long long)(auiStageCycles[3] - auiStageCycles[2]),
+			(unsigned long long)(auiStageCycles[4] - auiStageCycles[3]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[4]),
+			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
+		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu (with the partial paints checked)\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
+		printf("DRGView, cycles: opened again, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu; the window's ticks while each loaded %d and %d\n",
+			(unsigned long long)(auiAgainCycles[1] - auiAgainCycles[0]), (unsigned long long)(auiAgainCycles[2] - auiAgainCycles[1]), (unsigned long long)(auiAgainCycles[3] - auiAgainCycles[2]),
+			(unsigned long long)(auiAgainCycles[4] - auiAgainCycles[3]), (unsigned long long)(auiFrameCycles[DRG_VIEW_TEST_FRAMES] - auiAgainCycles[4]), aiLoadTicks[0], aiLoadTicks[1]);
+		printf("DRGView, cycles: the chooser made and painted %llu, its next tick and closing %llu\n", (unsigned long long)(auiChooserCycles[1] - auiChooserCycles[0]), (unsigned long long)(auiChooserCycles[2] - auiChooserCycles[1]));
+	}
+	if (szProfile && cProfiler.Counts())
+	{
+		cProfiler.WriteReport(szProfile, TEST_DRGVIEW_PROFILE_MOST, TEST_DRGVIEW_PROFILE_PART);
+	}
 	AssertFalse(cHCP65.IsStopped());
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
@@ -791,25 +811,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	//The window paints partially (DRGViewPlan D-5); from the menu opening on, the program checked each partial paint
 	//against drawing all of it, and none differed.
 	AssertInt(0, iMismatches);
-	if (getenv("TEST_HCP65_TIMES"))
-	{
-		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.  The window comes first (DRG_VIEW_STAGE_WINDOW, the stages' last).
-		printf("DRGView, cycles: the start-up (booting, loading it, and its start before main) %llu, the window %llu, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu, the second frame %llu\n",
-			(unsigned long long)auiStageCycles[5], (unsigned long long)(auiStageCycles[0] - auiStageCycles[5]), (unsigned long long)(auiStageCycles[1] - auiStageCycles[0]),
-			(unsigned long long)(auiStageCycles[2] - auiStageCycles[1]), (unsigned long long)(auiStageCycles[3] - auiStageCycles[2]),
-			(unsigned long long)(auiStageCycles[4] - auiStageCycles[3]), (unsigned long long)(auiFrameCycles[0] - auiStageCycles[4]),
-			(unsigned long long)(auiFrameCycles[1] - auiFrameCycles[0]));
-		printf("DRGView, cycles: the third frame %llu (the View menu opened before it), the fourth %llu, the fifth %llu (with the partial paints checked)\n", (unsigned long long)(auiFrameCycles[2] - auiFrameCycles[1]), (unsigned long long)(auiFrameCycles[3] - auiFrameCycles[2]), (unsigned long long)(auiFrameCycles[4] - auiFrameCycles[3]));
-		printf("DRGView, cycles: opened again, reading the scene %llu, the mesh's tables %llu, baking %llu, the coprocessors %llu, the mesh to them and the first frame %llu; the window's ticks while each loaded %d and %d\n",
-			(unsigned long long)(auiAgainCycles[1] - auiAgainCycles[0]), (unsigned long long)(auiAgainCycles[2] - auiAgainCycles[1]), (unsigned long long)(auiAgainCycles[3] - auiAgainCycles[2]),
-			(unsigned long long)(auiAgainCycles[4] - auiAgainCycles[3]), (unsigned long long)(auiFrameCycles[DRG_VIEW_TEST_FRAMES] - auiAgainCycles[4]), aiLoadTicks[0], aiLoadTicks[1]);
-	}
 
 	if (szProfile)
 	{
 		if (cProfiler.Counts())
 		{
-			cProfiler.WriteReport(szProfile, TEST_DRGVIEW_PROFILE_MOST, TEST_DRGVIEW_PROFILE_PART);
 			iNode = TestKernalDRGViewFindNode(cProfiler.GetProfile(), ASM_TREE_ROOT, TEST_DRGVIEW_PROFILE_CHOOSER);
 			AssertTrue(iNode >= 0);
 			if (iNode >= 0)
@@ -879,10 +885,6 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		printf("DRGView: the chooser %d bright, %d of the screen's %d pixels changed\n", iBright, iChanged, RASTER65_WIDTH * RASTER65_HEIGHT);
 		AssertTrue(iBright > 200);
 		AssertTrue(iChanged > RASTER65_WIDTH * RASTER65_HEIGHT / 2);
-	}
-	if (getenv("TEST_HCP65_TIMES"))
-	{
-		printf("DRGView, cycles: the chooser made and painted %llu, its next tick and closing %llu\n", (unsigned long long)(auiChooserCycles[1] - auiChooserCycles[0]), (unsigned long long)(auiChooserCycles[2] - auiChooserCycles[1]));
 	}
 
 	//The start-up's lines, in order, on the console (DRGViewPlan G4): the window, then the scene's load, then the

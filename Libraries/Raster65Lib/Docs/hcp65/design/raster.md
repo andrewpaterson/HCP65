@@ -120,25 +120,41 @@ after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank
 opening the scene again about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state);
 freeing the scene shown closes the coprocessor host too (DRGView.cpp's FreeScene), or the second load ran out.
 
-Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan G2; the host at 25MHz, to the nearest 2M
+Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q18; the host at 25MHz, to the nearest 2M
 cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
-| From reset to the program's start | 329M | 13.2 |
-| The window (with its menu bar and status line), before the scene | 446M | 17.8 |
-| Reading the scene (the loader's thread) | 802M | 32.1 |
-| The mesh's tables ([`CRaster65Mesh::Make`]) | 486M | 19.4 |
-| Eight poses baked | 604M | 24.2 |
-| The two programs loaded and their tables made | 79M | 3.2 |
+| From reset to the program's start | 327M | 13.1 |
+| The window (with its menu bar and status line), before the scene | 388M | 15.5 |
+| Reading the scene (the loader's thread) | 720M | 28.8 |
+| The mesh's tables ([`CRaster65Mesh::Make`]) | 462M | 18.5 |
+| Eight poses baked | 528M | 21.1 |
+| The two programs loaded and their tables made | 78M | 3.1 |
 | The mesh's tables written to the coprocessors and the first frame | 24M | 1.0 |
 | A frame | 16M | 0.64 |
 
-The loader's three stages took 534M, 368M and 372M on 2026-12-12, on the window's thread before the window was made.
-Some of the difference is the window ticking while it loads (ticking every 100 ms they took 7% longer than every 500
-ms); the threads build's own costs are the rest's likely part (each pointer to an object is read atomically, about a
-tenth of the program's cycles in its profile), not measured against a build without threads.  Opened a second time,
-the stages take 942M, 560M and 674M.
+The stages measured three ways (ThreadsPlan Q18), in millions of cycles, each before and after Libc65 had a 32 bit
+atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
+threads define and the scene loaded on the window's thread (DRGView.cpp's `DRG_VIEW_LOAD_HERE`); and without threads,
+where it loads on the window's thread too:
+
+| Stage | The loader's thread | The window's thread | No threads |
+|---|---|---|---|
+| The window | 448, 388 | 438, 380 | 358 |
+| Reading the scene | 806, 720 | 580, 558 | 542 |
+| The mesh's tables | 488, 462 | 378, 372 | 372 |
+| Eight poses baked | 600, 528 | 414, 384 | 374 |
+| File > Open's chooser made and painted | 462, 386 | 462, 388 | 356 |
+
+The threads build's own cost was mostly every pointer to an object read atomically through Libc65's general routine
+(its arguments in a block, copied a byte at a time): about a tenth of the program's cycles.  With a load of its own
+(the interrupts held off between its two words, `__AtomicLoad32Word`) the threads build costs 0 to 9% over one
+without threads.  The loader's thread costs 24 to 37% more again: while it runs the object system locks, so every
+pointer the loader moves takes the locked path (about 210M cycles of it in the profile), and the window ticks (about
+100 times, every half second) to show the stage (ThreadsPlan Q20).  The loader's stages took 534M, 368M and 372M on
+2026-12-12, on the window's thread before the window was made, with no threads.  Opened a second time, the stages take
+858M, 532M and 600M, with the test checking every partial paint by then.
 
 A frame is about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12; 1.4 before the menu bar and the status line, 0.8 with them until the window painted
 only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).  The coprocessors' part

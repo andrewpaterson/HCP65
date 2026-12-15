@@ -1,6 +1,7 @@
 ; Libc65's atomic operations for the W65C816, which <atomic> calls (CommonLibraries Cpp14CompliancePlan.txt D1 n): load,
 ; store, exchange, compare and exchange, and fetch and add, subtract, and, or and xor of 32 and 64 bit objects, and
-; all but load and store of 8 and 16 bit ones (<atomic> loads and stores those as they are).  An interrupt handler sees each done or not started: each holds the interrupts off (php, sei) only while
+; all but load and store of 8 and 16 bit ones (<atomic> loads and stores those as they are); and a 32 bit load and store of
+; their own, __AtomicLoad32Word and __AtomicStore32Word, which <atomic> uses for a 32 bit object (below).  An interrupt handler sees each done or not started: each holds the interrupts off (php, sei) only while
 ; it reads and writes the object, and plp puts I back as it was.  They are reentrant: a handler may call them.
 ;
 ; Each takes a pointer to its arguments (<atomic>'s __SAtomicArguments), in A (low) and X (high) at its register
@@ -47,6 +48,7 @@ KindXor				= 8
 		.global ___AtomicCompareExchange64, ___AtomicCompareExchange64.ax, ___AtomicFetchAdd64, ___AtomicFetchAdd64.ax, ___AtomicFetchSub64, ___AtomicFetchSub64.ax, ___AtomicFetchAnd64, ___AtomicFetchAnd64.ax
 		.global ___AtomicFetchOr64, ___AtomicFetchOr64.ax, ___AtomicFetchXor64, ___AtomicFetchXor64.ax, ___AtomicCompareExchange8, ___AtomicCompareExchange8.ax, ___AtomicCompareExchange16, ___AtomicCompareExchange16.ax
 		.global ___AtomicExchange8, ___AtomicExchange8.ax, ___AtomicFetchAdd8, ___AtomicFetchAdd8.ax, ___AtomicFetchSub8, ___AtomicFetchSub8.ax, ___AtomicFetchAnd8, ___AtomicFetchAnd8.ax, ___AtomicFetchOr8, ___AtomicFetchOr8.ax, ___AtomicFetchXor8, ___AtomicFetchXor8.ax
+		.global ___AtomicLoad32Word, ___AtomicLoad32Word.ax, ___AtomicStore32Word, ___AtomicStore32Word.ax
 		.global ___AtomicExchange16, ___AtomicExchange16.ax, ___AtomicFetchAdd16, ___AtomicFetchAdd16.ax, ___AtomicFetchSub16, ___AtomicFetchSub16.ax, ___AtomicFetchAnd16, ___AtomicFetchAnd16.ax, ___AtomicFetchOr16, ___AtomicFetchOr16.ax, ___AtomicFetchXor16, ___AtomicFetchXor16.ax
 
 ___AtomicLoad32:
@@ -432,6 +434,78 @@ ___AtomicFetchXor16.ax:
 		.width (A, X), 16
 		ldy (KindXor << 8) | 2
 		brl AtomicOperation
+
+; uint32_t __AtomicLoad32Word(const volatile void* pv) and void __AtomicStore32Word(volatile void* pv, uint32_t ui):
+; a 32 bit object read or written whole, its two words with the interrupts held off between them (php, sei) and put
+; back as they were (plp) (Kernal/ThreadsPlan.txt Q18).  A pointer's and an int32's load and store, which a program
+; with threads does at every Ptr it follows: without the arguments' block and its copy, a few tens of cycles, not
+; hundreds.  The object is in A (low) and X (high) at the register entries, the value stored on the stack, and the
+; value loaded comes back in A and X; the plain entries take them all on the stack.  Y and the flags change; D, the data
+; bank and S are kept.  With D at the stack:
+;	D + 1		the caller's D
+;	D + 3		the object
+;	D + 7		the return address
+;	D + 10		the value stored (D + 14 at the plain entry)
+___AtomicLoad32Word:
+		.dfunction "__AtomicLoad32Word"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+___AtomicLoad32Word.ax:
+		.dfunction "__AtomicLoad32Word"
+		.width (A, X), 16
+		phx
+		pha
+		phd
+		tsc
+		tcd
+		ldy 2
+		php
+		sei
+		lda [[D + 3]:24 + Y]
+		tax
+		lda [[D + 3]:24]
+		plp
+		.width (A, X), 16
+		pld
+		ply
+		ply
+		rtl
+
+___AtomicStore32Word:
+		.dfunction "__AtomicStore32Word"
+		.width (A, X), 16
+		lda [S + 6]
+		tax
+		lda [S + 4]
+		phx
+		pha
+		ldx 4
+		bra AtomicStoreWord
+___AtomicStore32Word.ax:
+		.dfunction "__AtomicStore32Word"
+		.width (A, X), 16
+		phx
+		pha
+		ldx 0
+AtomicStoreWord:
+		phd
+		tsc
+		tcd
+		ldy 2
+		php
+		sei
+		lda [D + 12 + X]
+		sta [[D + 3]:24 + Y]
+		lda [D + 10 + X]
+		sta [[D + 3]:24]
+		plp
+		.width (A, X), 16
+		pld
+		ply
+		ply
+		rtl
 
 ; The operation Y names, on the arguments A and X point to.  The arguments' pointers are copied to the frame, then
 ; X counts the object's words.

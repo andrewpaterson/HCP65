@@ -151,6 +151,84 @@ static const char gszFreestandingAtomicInterruptsW65C816[] =
 	"		rtl\n";
 
 
+//The W65C816's own 32 bit load and store (Libc65's __AtomicLoad32Word and __AtomicStore32Word, Kernal/ThreadsPlan.txt
+//Q18) against an interrupt handler: main stores a long with its two halves the same again and again, which the handler
+//adds to a sum each (so the sums are the same if no store was seen half done), and loads a long whose halves the
+//handler adds 1 to (so its halves are the same if no load was half done).  A plain volatile long the handler changes
+//the same way shows the interrupts come between a load's two words.  31 if none was half done, the plain one was, and
+//the handler ran often.
+static const char gszFreestandingAtomicWords[] =
+	"#include <atomic>\n"
+	"extern \"C\" { volatile unsigned short guiInterrupts; volatile unsigned short guiHighSum; volatile unsigned short guiLowSum; volatile long glPlain; std::atomic<long> glCounted; std::atomic<long> glStored; void TestInterruptsOn(); void TestInterruptsOff(); }\n"
+	"int main()\n"
+	"{\n"
+	"	long	l;\n"
+	"	int		iTorn;\n"
+	"	int		iPlainTorn;\n"
+	"	int		i;\n"
+	"	iTorn = 0;\n"
+	"	iPlainTorn = 0;\n"
+	"	TestInterruptsOn();\n"
+	"	for (i = 0; i < 400; i++)\n"
+	"	{\n"
+	"		glStored.store(i * 0x10001L);\n"
+	"		l = glCounted.load();\n"
+	"		iTorn += (unsigned short)(l >> 16) != (unsigned short)l;\n"
+	"		l = glPlain;\n"
+	"		iPlainTorn += (unsigned short)(l >> 16) != (unsigned short)l;\n"
+	"	}\n"
+	"	TestInterruptsOff();\n"
+	"	return (iTorn == 0) + (guiHighSum == guiLowSum) * 2 + (iPlainTorn > 0) * 4 + (glCounted.load() == (long)((unsigned long)guiInterrupts * 0x10001UL)) * 8 + (guiInterrupts > 400) * 16;\n"
+	"}\n";
+
+
+//gszFreestandingAtomicWords's handler, as gszFreestandingAtomicInterruptsW65C816's.
+static const char gszFreestandingAtomicWordsW65C816[] =
+	"		.section rodata.TestInterruptVector, at 0xFFEE, keep\n"
+	"		.word TestInterruptStub\n"
+	"		.section text.TestInterruptStub, at 0xFF10, keep\n"
+	"TestInterruptStub:\n"
+	"		jml TestInterrupt\n"
+	"		.section text.TestInterrupt\n"
+	"		.global TestInterrupt, _TestInterruptsOn, _TestInterruptsOn.ax, _TestInterruptsOff, _TestInterruptsOff.ax\n"
+	"TestInterrupt:\n"
+	"		rep (m, x)\n"
+	"		.width (A, X), 16\n"
+	"		pha\n"
+	"		lda [_glCounted]:24\n"
+	"		inc A\n"
+	"		sta [_glCounted]:24\n"
+	"		lda [_glCounted + 2]:24\n"
+	"		inc A\n"
+	"		sta [_glCounted + 2]:24\n"
+	"		lda [_glPlain]:24\n"
+	"		inc A\n"
+	"		sta [_glPlain]:24\n"
+	"		lda [_glPlain + 2]:24\n"
+	"		inc A\n"
+	"		sta [_glPlain + 2]:24\n"
+	"		lda [_glStored + 2]:24\n"
+	"		clc\n"
+	"		adc [_guiHighSum]:24\n"
+	"		sta [_guiHighSum]:24\n"
+	"		lda [_glStored]:24\n"
+	"		clc\n"
+	"		adc [_guiLowSum]:24\n"
+	"		sta [_guiLowSum]:24\n"
+	"		lda [_guiInterrupts]:24\n"
+	"		inc A\n"
+	"		sta [_guiInterrupts]:24\n"
+	"		pla\n"
+	"		rti\n"
+	"_TestInterruptsOn:\n"
+	"_TestInterruptsOn.ax:\n"
+	"		cli\n"
+	"		rtl\n"
+	"_TestInterruptsOff:\n"
+	"_TestInterruptsOff.ax:\n"
+	"		sei\n"
+	"		rtl\n";
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The text of a file of Input/Freestanding into pszSource.  False if it
@@ -258,6 +336,34 @@ void TestLibc65FreestandingAtomicInterrupts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The W65C816's 32 bit atomic load and store against an interrupt handler
+// (gszFreestandingAtomicWords).  The 65C64 loads and stores 32 bits in one
+// instruction, so it has no such routines.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65FreestandingAtomicWords(void)
+{
+	STestLibc65Run	sRun;
+	size			uiRaised;
+	bool			bResult;
+
+	if (gpcTestLibc65Target != TestTargetW65C816())
+	{
+		return;
+	}
+	bResult = TestLibc65Begin(&sRun, gaszFreestandingAtomic, "", gszFreestandingAtomicWords, gszFreestandingAtomicWordsW65C816);
+	AssertTrue(bResult);
+	if (bResult)
+	{
+		AssertTrue(TestLibc65RunInterrupted(&sRun, 2000000, &uiRaised));
+		AssertInt(31, TestLibc65Return(&sRun));
+		AssertTrue(uiRaised > 400);
+	}
+	TestLibc65End(&sRun);
+}
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Freestanding(void)
@@ -266,6 +372,7 @@ void TestLibc65Freestanding(void)
 
 	TestLibc65FreestandingHeaders();
 	TestLibc65FreestandingAtomicInterrupts();
+	TestLibc65FreestandingAtomicWords();
 
 	TestStatistics();
 }
