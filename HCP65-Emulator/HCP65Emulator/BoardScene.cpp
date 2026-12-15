@@ -116,7 +116,8 @@ static const SBoardSceneSocket gasBoardSceneFullSockets[BOARD_SCENE_NUM_SOCKETS]
 
 
 //A board's model.  KiCad's exports are in the PCB's coordinates with y negated, but in what units depends on how they were
-//exported.  fEdgeY is the y in the PCB of the board's edge connector's footprint, which is the bottom of the board.
+//exported, and kicad-cli puts the middle of the board at the origin unless it's told --user-origin 0x0mm.  fEdgeY is the y
+//in the PCB of the board's edge connector's footprint, which is the bottom of the board.
 //
 //A board can have another stacked on it (iStacked, 0 for none): the Video Board's Memory board on its Signals board, the
 //Coprocessor Board's Additional board on its Main board (only while more than two coprocessors are fitted).
