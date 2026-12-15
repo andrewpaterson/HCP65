@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalDRGView's machine (DRGView.xml) without its Coprocessor Board: drgview.exe reads the scene, makes -->
 <!-- its tables and bakes the poses, then can't open the coprocessors. -->
-<Mainboard Type="Any">
+<Mainboard Type="Full">
 	<Processor Index="0">
 		<Board Socket="3" Type="Memory Board"/>
 		<Board Socket="5" Type="SD Card Board">
