@@ -14,6 +14,10 @@
 //used.  Every member has one writer: the processor that asks writes uiWrite and uiTaken, the one that copies uiBegun and
 //uiDone.  uiWrite and uiDone count every job.
 //
+//A satellite whose ring hasn't moved for KERNAL_COPY_TICKS has stopped, or its board has.  MPU0 takes its jobs back,
+//makes them itself and gives it no more.  One it had begun can't be taken back, so the satellite is held in reset first,
+//and its programs end (KernalLoseSatellites).
+//
 //The rule this rests on: only that handler ever starts a satellite's board.  Nothing can be half way through the board's
 //registers when a job comes, and the handler's own reads of main memory never meet a copy.  A copy started anywhere
 //else on a satellite must have NMIs masked round it.
@@ -22,11 +26,14 @@
 #define KERNAL_COPY_JOBS_GIVEN			2			//As many as a satellite is given at a time: one to make and the next.
 #define KERNAL_COPY_JOB_SIZE			32
 #define KERNAL_COPY_ROW_BYTES			80			//A row's own cost, as the bytes a board copies in the time.
-#define KERNAL_COPY_JOB_BYTES			(KERNAL_MAIN_COPY_MOST + KERNAL_COPY_ROW_BYTES)		//One row of the most there is.
+#define KERNAL_COPY_JOB_COUNT			2048		//The most bytes in a job: as long as its processor's boards can wait.
+#define KERNAL_COPY_JOB_BYTES			(KERNAL_COPY_JOB_COUNT + KERNAL_COPY_ROW_BYTES)		//One row of them.
 #define KERNAL_COPY_JOB_MOST_ROWS		(KERNAL_COPY_JOB_BYTES / (KERNAL_COPY_ROW_BYTES + 1))	//Of one byte.
 #define KERNAL_COPY_JOB_MOST_COUNT		(65535 / KERNAL_COPY_JOB_MOST_ROWS - KERNAL_COPY_ROW_BYTES)	//So many rows of it are 16 bits.
 #define KERNAL_COPY_SHARE_LEAST			512			//A shorter copy is made by MPU0: giving it away takes as long.
 #define KERNAL_COPY_LOOKS				256			//A ring looked at this often and not moved: the satellite is signalled again.
+#define KERNAL_COPY_TICKS				26			//A tenth of a second: many times what its jobs take.
+#define KERNAL_COPY_BEGUN_TICKS			2			//At least one whole tick, in which a job that was begun is done.
 
 //The NMI handler's direct page for its copies, after the NMIs' own (KernalProcessors.h's KERNAL_NMI_PAGE): one is enough,
 //as NMIs are masked while it makes a job.
@@ -38,8 +45,10 @@
 #define KERNAL_COPIES_PLAIN				0x01
 
 
-//At most KERNAL_MAIN_COPY_MOST bytes, the rows' own cost counted as bytes (KERNAL_COPY_ROW_BYTES), as a satellite takes no
-//interrupt while it makes it: 0.33ms, about half of the 0.69ms its UART Board can wait.  The rows are all in the source's bank.
+//At most KERNAL_COPY_JOB_COUNT bytes, the rows' own cost counted as bytes (KERNAL_COPY_ROW_BYTES), as a satellite takes no
+//interrupt while it makes it: 0.17ms of the 0.69ms its UART Board can wait at 115,200 baud.  The rest is for the kernal's
+//own calls, with interrupts off for up to 0.44ms: a job twice as long lost bytes.  A longer row is a job by itself (the
+//drivers have none).  The rows are all in the source's bank.
 struct SKernalCopyJob
 {
 	SKernalCopyRows		sRows;

@@ -87,8 +87,11 @@ ring of copies if it has a board that makes them.  The handler makes the copies 
 - It works from a direct page of its own, at `$C140`, and puts nothing on the stack.  A tick or a signal while its
   board copies nests as any NMI does, and a nested one makes no jobs: one is being made.
 - Before each job it looks at its own devices' interrupts.  With one waiting it leaves the rest of its jobs, for
-  MPU0's next signal, and returns, so a board's interrupt waits for one job at the most, about 0.35 ms.  A UART
-  receiving at 115,200 baud fills its 16 bytes in 1.4 ms.
+  MPU0's next signal, and returns, so a board's interrupt waits for one job at the most, 0.17 ms.  The tightest is the
+  UART Board's: at 115,200 baud its FIFO, interrupting at 8 bytes of 16, can wait 0.69 ms.  The kernal's own calls
+  keep interrupts off for up to 0.44 ms while a program only receives, so a job can't be much longer: at twice this it
+  lost bytes (2026-12-17).  A program ending keeps them off for about 1 ms on any processor, so a UART that must lose
+  nothing then needs RTS/CTS.  SharedCopies' receiving run on MPU1, 4,096 bytes while its board copies, holds it.
 - The NMI that takes a process's turn away from user mode makes none, as it has changed the registers' places
   already: MPU0 signals again.
 

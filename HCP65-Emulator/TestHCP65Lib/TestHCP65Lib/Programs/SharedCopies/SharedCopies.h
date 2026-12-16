@@ -18,6 +18,15 @@
 #define SHARED_COPROCESSOR			8		//To a coprocessor's memory and back: the same.
 #define SHARED_NUM_STAGES			9
 
+//Argument SHARED_LOSE: a program on MPU1 takes three of the four coprocessors and receives SHARED_RECEIVED bytes at its
+//UART Board's TTL port, which the test sends on seeing SHARED_SEND, while MPU0 copies without stopping.  On seeing
+//SHARED_STOP the test stops MPU1 in the middle of its next copy.
+#define SHARED_LOSE					3
+#define SHARED_SEND					0x6380
+#define SHARED_STOP					0x6381
+#define SHARED_RECEIVED				4096
+#define SHARED_BYTE(i)				((uint8)((i) * 7 + ((i) >> 8)))
+
 #define SHARED_WIDTH				320		//The picture's (KERNAL_SCREEN_320_240).
 #define SHARED_HEIGHT				240
 

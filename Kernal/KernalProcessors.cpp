@@ -303,14 +303,59 @@ KERNAL_NO_INLINE bool KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU0: the satellites in uiBits stopped answering, so they are held in
-// reset and left out (C8).
+// MPU0: the satellites in uiBits (the Full Device's) stopped answering, so
+// they are held in reset and left out (C8).  Their programs are over: what
+// waits for one is told it has no processor, and the forwarding context
+// closes what they had here (KernalForwardMain), as the caller may have a
+// board's gate.  The main memory they had isn't got back.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalLoseSatellites(uint8 uiBits)
+void KernalLoseSatellites(uint8 uiBits)
 {
-	gsKernalStatus.uiProcessors &= (uint16)~((uint16)uiBits << 1);
+	SKernalRemoteProgram*	psRemote;
+	uint16					uiEnds;
+	uint8					uiLost;
+	uint8					i;
+
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_RESETS] = (uint8)(KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_RESETS] | uiBits);
+	uiLost = (uint8)(uiBits << 1);
+	gsKernalStatus.uiProcessors &= (uint16)~(uint16)uiLost;
+	for (i = 0; i < KERNAL_MAX_REMOTE_PROGRAMS; i++)
+	{
+		psRemote = &gasKernalRemotes[i];
+		if (!(uiLost & (1 << psRemote->uiProcessor)))
+		{
+			continue;
+		}
+		if (psRemote->uiState == KERNAL_REMOTE_STARTING)
+		{
+			psRemote->uiStarted = KERNAL_PROCESS_NO_PROCESSOR;
+			psRemote->uiState = KERNAL_REMOTE_RUNNING;
+		}
+		else if (psRemote->uiState == KERNAL_REMOTE_RUNNING)
+		{
+			psRemote->uiResult = KERNAL_PROCESS_NO_PROCESSOR;
+			psRemote->uiExitCode = 0;
+			psRemote->uiState = KERNAL_REMOTE_ENDED;
+		}
+	}
+	guiKernalCallsPending = (uint8)(guiKernalCallsPending & ~uiLost);
+	uiEnds = 0;
+	for (i = 0; i < KERNAL_NUM_PROCESS_PAGES; i++)
+	{
+		if (KernalIsProcessID((uint8)(KERNAL_PROCESS_BASE_ID + i)))
+		{
+			uiEnds |= (uint16)(1 << i);
+		}
+	}
+	for (i = 1; i < KERNAL_MAX_PROCESSORS; i++)
+	{
+		if (uiLost & (1 << i))
+		{
+			gauiKernalEndsPending[i] = uiEnds;
+		}
+	}
+	KernalEvent();
 }
 
 

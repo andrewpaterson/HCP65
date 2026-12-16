@@ -268,6 +268,7 @@ void				KernalStartSatellites(void);
 extern "C" void		KernalRequestInterrupt(void* pvContext);	//MPU0's device 7 handler.
 void				KernalSatellite(void);
 void				KernalPulse(uint8 uiBits);
+void				KernalLoseSatellites(uint8 uiBits);
 bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
 void				KernalServeMessages(void);

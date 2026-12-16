@@ -1,5 +1,5 @@
-Status: in progress 2026-12-16 — Part B, W15, Q4, Q5 and A1 to A5 built with their tests (A8 has the times)
-Next: A7, A9 and A6, with the corrections under Checked before building
+Status: in progress 2026-12-17 — Part B, W15, Q4, Q5, A1 to A5 and A7 built with their tests (A8 has the times)
+Next: A9 and A6, with the corrections under Checked before building
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -223,7 +223,7 @@ A5  MPU0's side, two functions drivers can call (KernalExports.asm):
 
     A2 to A5 built 2026-12-16 (KernalCopyShare.cpp, KernalNmiCopies.asm).  What differs from the text above:
     - A job is SKernalCopyRows, the block Q5's routine takes, so it costs no translation.  The sizes are P3's: rows that
-      take as long as one copy of 4,096 bytes, each row counted as 80 bytes more than it has.
+      take as long as one copy of 4,096 bytes, each row counted as 80 bytes more than it has.  (2,048 since A7: see A8's UART.)
     - The driver's two calls are KernalShareRows (a plain blit's rows, KernalMainCopyRows' contract) and KernalShareCopy
       (one copy, with whether there is more after it).  The last job is MPU0's own: nothing is left for it to do beside
       it.  So a copy that is one job isn't shared, and costs what it did.
@@ -253,6 +253,11 @@ A7  A satellite that doesn't finish.  Its handler is all that is needed, so one 
       files closed and their windows gone (KernalRemoteProcessEnded), the foreground given back, and a parent's
       KernalWaitForProgram answered, which would otherwise wait for ever (KernalWaitForRemote).  A call it had forwarded
       is let finish with no answer.
+    Built 2026-12-17: KernalTakeCopies and KernalLoseSatellites, which now ends the satellite's programs with
+    KERNAL_PROCESS_NO_PROCESSOR; the forwarding context closes what they had, as the caller may have a board's gate.  The
+    13 ends a processor can have at once fit in the other satellite's queue of 16.  SharedCopies has a run where MPU1's
+    handler ignores its ring (its jobs are taken back, its programs go on) and one where it stops half way through a
+    copy (it is lost: the parent's wait answers, its coprocessors can be allocated again, and MPU2 goes on drawing).
 
 A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
     - Machines with a Blitter Board on each processor, with one on MPU1 alone, and with a Graphics Board on MPU2.
@@ -283,6 +288,25 @@ A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
         window, 160 by 100              76    122       52     98
         sprite, 32 by 32                31     80       32     80
         coprocessor, 25,600 out         75    124       44     93
+
+    The UART (2026-12-17) lost bytes at first, for two reasons, neither of them the copies alone:
+    - The kernal's own: KernalSchedule went from switch to switch, and a satellite's loop from message to message, with
+      interrupts off, up to 1.15ms with no copy at all.  Both now let a pending one in (KernalTakeInterrupts): 0.44ms.
+    - A job of 4,096 bytes, 0.33ms, on top of that is more than the 0.69ms there is.  A job is now 2,048
+      (KERNAL_COPY_JOB_COUNT), and the longest wait 0.56ms.
+    Not mended: a program ending keeps interrupts off for about a millisecond on any processor, with or without copies
+    (closing its files, handles and picture), so a UART at 115,200 baud without RTS/CTS can lose bytes then.
+    And the gates (KernalTakeGates, KernalLeaveGates) looked at all 25 bits one at a time on every device call, 3,000
+    cycles of it: they go straight to the ones asked for.  So the times above became, with three boards:
+
+                                      MPU0   MPU1
+        a call that copies nothing      15     60      (18 and 68)
+        memory, 61,440                  97    137
+        picture, 320 by 240            109    147
+        picture, direct                200    240
+        window, 160 by 100              55     94
+        sprite, 32 by 32                27     69
+        coprocessor, 25,600 out         44     89
 
     So a picture takes half the time and the least it could be (A1) was 92.  A satellite's call still costs its 50
     thousand cycles more, whatever the size, so WIN_HCP65_COPY_LEAST is left as it is: that is the call, not the copy.

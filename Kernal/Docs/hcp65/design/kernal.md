@@ -333,8 +333,10 @@ shares the copies out, since a satellite's screen calls and its calls for a copr
 Board's driver and the Coprocessor Board's give it rows ([`KernalShareRows`]) or a copy ([`KernalShareCopy`]), and
 wait for all of them ([`KernalFinishCopies`]) before they answer.  Decisions:
 
-- A job is as many rows as take the time of one copy of [`KERNAL_MAIN_COPY_MOST`] bytes, 4,096, counting
-  [`KERNAL_COPY_ROW_BYTES`] for each row's own cost.  A satellite has one to make and the next waiting
+- A job is as many rows as take the time of one copy of [`KERNAL_COPY_JOB_COUNT`] bytes, 2,048, counting
+  [`KERNAL_COPY_ROW_BYTES`] for each row's own cost: as long as a satellite's other boards can wait for their
+  interrupts ([Interrupts](interrupts.md)).  Twice that made the largest copies a tenth quicker, and lost a UART's
+  bytes.  A satellite has one to make and the next waiting
   ([`KERNAL_COPY_JOBS_GIVEN`]), and MPU0 makes one itself when neither has room, so the quickest does the most and
   MPU0 is never idle.  It makes the last one, so a copy that is one job isn't shared: a satellite would only make it
   later.
@@ -344,6 +346,13 @@ wait for all of them ([`KernalFinishCopies`]) before they answer.  Decisions:
   doesn't wait for its turn to end (Q1).  It is the only code that starts a satellite's board, so a job can't come
   while the board's registers are half written.  The handler is in
   [Interrupts](interrupts.md).
+- A satellite whose ring hasn't moved for a tenth of a second ([`KERNAL_COPY_TICKS`]) has stopped, or its board has.
+  MPU0 takes its jobs back, makes them itself and gives it no more.  The satellite says it has begun a job before it
+  looks whether they were taken back, and MPU0 takes them back before it looks whether one was begun; main memory is in
+  strict turn, so one of them always sees the other and no job is made twice.  One begun and never done may have its
+  board still writing, so that satellite is held in reset first ([`KernalLoseSatellites`]).  Its programs end there as
+  if each had exited, but for their result, `KERNAL_PROCESS_NO_PROCESSOR`: a parent's wait answers, and the files,
+  coprocessors and windows they had through MPU0 are closed.  The main memory it was using isn't got back.
 - Who shares a copy out could be the processor the program is on, which would save a satellite's call to MPU0.  It
   stays MPU0 (Q2): nearly every copy a satellite's program asks for is in a call that is forwarded for the Video
   Board's sake.

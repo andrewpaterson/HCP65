@@ -7,6 +7,7 @@
 #include "HCP65Lib/HCP65Blitter.h"
 #include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65Video.h"
+#include "HCP65Lib/HCP65UART.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
@@ -18,8 +19,10 @@
 #define TEST_SHARED_PROGRAM			"Programs" _FS_ "SharedCopies" _FS_ "SharedCopies.vcxproj"
 #define TEST_SHARED_PATH			"\\shared.exe"
 #define TEST_SHARED_STARTUP			TEST_SHARED_PATH "\r\nconsole uart\r\n"
+#define TEST_SHARED_LOSE_STARTUP	TEST_SHARED_PATH " 3\r\nconsole uart\r\n"	//SHARED_LOSE.
 #define TEST_SHARED_NONE_MACHINE	TEST_HCP65_MACHINES _FS_ "SharedCopiesNone.xml"
 #define TEST_SHARED_MACHINE			TEST_HCP65_MACHINES _FS_ "SharedCopies.xml"
+#define TEST_SHARED_BURST_MACHINE	TEST_HCP65_MACHINES _FS_ "SharedCopiesBurst.xml"
 #define TEST_SHARED_ONE_MACHINE		TEST_HCP65_MACHINES _FS_ "SharedCopiesOne.xml"
 #define TEST_SHARED_RUNS			12000		//Of TEST_UART_RUN_CYCLES: two minutes.
 #define TEST_SHARED_LOOK_CYCLES		25000		//Between two looks: a millisecond, and the program gives the test SHARED_LOOK_TICKS.
@@ -30,6 +33,11 @@
 #define TEST_SHARED_CHIPS			4
 #define TEST_SHARED_CHIP_SIZE		(SHARED_WIDTH * SHARED_HEIGHT)
 #define TEST_SHARED_STAGE_SIZE		(TEST_SHARED_CHIPS * TEST_SHARED_CHIP_SIZE)
+
+//What happens to MPU1.
+#define TEST_SHARED_RUNS_ON			0
+#define TEST_SHARED_DEAF			1			//Its NMI handler looks for no more jobs once the first picture is drawn.
+#define TEST_SHARED_LOST			2			//It is sent bytes, then stops in the middle of a copy (SHARED_LOSE).
 
 
 //shared.exe's pictures, for TestKernalRunFull: what it draws with MPU0's program on the first machine is kept, and every
@@ -52,9 +60,15 @@ protected:
 	uint64				muiCycles;
 	bool				mbKeep;
 	bool				mbKept;
+	int					miLoss;					//TEST_SHARED_*.
+	bool				mbStop;					//MPU1 is to stop when its board is next in a copy,
+	bool				mbStopped;				//and has.
+	uint32				muiNmiCopies;
 
 public:
 	void	Init(STestKernal* psKernal);
+	void	SetLoss(int iLoss);
+	bool	IsLost(void);
 	void	Kill(void);
 
 	void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) override;
@@ -66,6 +80,8 @@ public:
 
 protected:
 	uint32	Ticks(int iProcessor);
+	void	Tell(uint16 uiValue);
+	void	Stop(CHCP65Machine* pcMachine);
 	void	Look(int iProcessor, uint16 uiStage);
 };
 
@@ -78,7 +94,9 @@ void CTestKernalSharedCopies::Init(STestKernal* psKernal)
 {
 	mpuiPictures = (uint8*)malloc((size_t)SHARED_NUM_STAGES * TEST_SHARED_STAGE_SIZE);
 	mbKept = false;
+	miLoss = TEST_SHARED_RUNS_ON;
 	muiTicksAddress = psKernal->uiTicks;
+	muiNmiCopies = psKernal->uiNmiCopies;
 }
 
 
@@ -106,6 +124,8 @@ void CTestKernalSharedCopies::Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHC
 
 	mbKeep = !mbKept;
 	mbKept = true;
+	mbStop = false;
+	mbStopped = false;
 	muiStartCycles = 0;
 	muiCycles = 0;
 	mpcVideo = (CHCP65VideoBoard*)pcMainboard->GetBoard(TEST_SHARED_VIDEO_SOCKET, 0);
@@ -140,6 +160,10 @@ void CTestKernalSharedCopies::Run(CHCP65Machine* pcMachine, uint64 uiCycles)
 	uiEnd = pcMachine->NumCycles() + uiCycles;
 	while ((pcMachine->NumCycles() < uiEnd) && !mapcHCP65[0]->IsStopped())
 	{
+		if (mbStop)
+		{
+			Stop(pcMachine);
+		}
 		pcMachine->Run(TEST_SHARED_LOOK_CYCLES);
 		for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 		{
@@ -153,6 +177,10 @@ void CTestKernalSharedCopies::Run(CHCP65Machine* pcMachine, uint64 uiCycles)
 			{
 				Look(i, (uint16)(uiValue - SHARED_DRAWN));
 			}
+			else if (i == 0)
+			{
+				Tell(uiValue);
+			}
 		}
 		if (muiStartCycles != 0)
 		{
@@ -163,6 +191,59 @@ void CTestKernalSharedCopies::Run(CHCP65Machine* pcMachine, uint64 uiCycles)
 			mauiTicks[i] = Ticks(i) - mauiStartTicks[i];
 			mauiCopied[i] = mapcBoards[i] ? mapcBoards[i]->NumBytesCopied() : 0;
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SHARED_LOSE's program says it is ready: for MPU1's port to be sent its
+// bytes, or for MPU1 to be stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalSharedCopies::Tell(uint16 uiValue)
+{
+	uint8*				puiBytes;
+	CHCP65UARTBoard*	pcUART;
+	int					i;
+
+	if (uiValue == SHARED_SEND)
+	{
+		pcUART = (CHCP65UARTBoard*)mapcHCP65[1]->GetDevice(TEST_HCP65_FULL_UART_SOCKET);
+		puiBytes = (uint8*)malloc(SHARED_RECEIVED);
+		for (i = 0; i < SHARED_RECEIVED; i++)
+		{
+			puiBytes[i] = SHARED_BYTE((uint16)i);
+		}
+		pcUART->GetTTL()->HostSend(puiBytes, SHARED_RECEIVED);
+		free(puiBytes);
+	}
+	else if (uiValue == SHARED_STOP)
+	{
+		mbStop = true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs until MPU1's board is in a copy, for up to a tenth of a second,
+// and holds MPU1 in reset there, which stops the board.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalSharedCopies::Stop(CHCP65Machine* pcMachine)
+{
+	int	i;
+
+	for (i = 0; (i < TEST_UART_CLOCK_RATE / 10 / HCP65_MACHINE_BURST) && !mapcBoards[1]->IsCopying(); i++)
+	{
+		pcMachine->Run(HCP65_MACHINE_BURST);
+	}
+	if (mapcBoards[1]->IsCopying())
+	{
+		mapcHCP65[1]->SetHeldInReset(true);
+		mbStop = false;
+		mbStopped = true;
 	}
 }
 
@@ -185,6 +266,10 @@ void CTestKernalSharedCopies::Look(int iProcessor, uint16 uiStage)
 		for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 		{
 			mauiStartTicks[i] = Ticks(i);
+		}
+		if (miLoss == TEST_SHARED_DEAF)
+		{
+			mapcHCP65[1]->GetMPURAM()[muiNmiCopies] = 0;
 		}
 	}
 	mauiStages[iProcessor]++;
@@ -238,6 +323,10 @@ void CTestKernalSharedCopies::CheckTicks(void)
 	AssertTrue(iTicks > 256);
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
+		if ((i == 1) && mbStopped)
+		{
+			continue;
+		}
 		if (((int64)mauiTicks[i] < iTicks - 2) || ((int64)mauiTicks[i] > iTicks + 2))
 		{
 			printf("MPU%d: %u ticks of %d\n", i, mauiTicks[i], (int)iTicks);
@@ -254,16 +343,18 @@ void CTestKernalSharedCopies::CheckTicks(void)
 //////////////////////////////////////////////////////////////////////////
 uint64 CTestKernalSharedCopies::NumCopied(int iProcessor) { return mauiCopied[iProcessor]; }
 uint16 CTestKernalSharedCopies::NumStages(int iProcessor) { return mauiStages[iProcessor]; }
+void CTestKernalSharedCopies::SetLoss(int iLoss) { miLoss = iLoss; }
+bool CTestKernalSharedCopies::IsLost(void) { return mbStopped; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // shared.exe on szMachine: its exit code is 0, every stage was the same
-// on each processor, the boards in uiBoards (bit n for MPUn's) copied
-// and no ticks were lost.
+// on each processor that isn't lost, the boards in uiBoards (bit n for
+// MPUn's) copied and no ticks were lost.  iLoss is TEST_SHARED_*.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalSharedRun(STestKernal* psKernal, CTestKernalSharedCopies* pcCopies, const char* szMachine, uint8 uiBoards)
+static void TestKernalSharedRun(STestKernal* psKernal, CTestKernalSharedCopies* pcCopies, const char* szMachine, uint8 uiBoards, int iLoss)
 {
 	FILE*	pfConsole;
 	int		i;
@@ -274,10 +365,12 @@ static void TestKernalSharedRun(STestKernal* psKernal, CTestKernalSharedCopies* 
 	{
 		return;
 	}
+	pcCopies->SetLoss(iLoss);
 	AssertInt(0, TestKernalRunFull(psKernal, szMachine, pfConsole, TEST_SHARED_RUNS, pcCopies));
+	AssertBool(iLoss == TEST_SHARED_LOST, pcCopies->IsLost());
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		AssertInt(SHARED_NUM_STAGES, pcCopies->NumStages(i));
+		AssertInt(((iLoss == TEST_SHARED_LOST) && (i == 1)) ? 0 : SHARED_NUM_STAGES, pcCopies->NumStages(i));
 		if (getenv("TEST_HCP65_VERBOSE"))
 		{
 			printf("%s MPU%d copied %llu\n", szMachine, i, (unsigned long long)pcCopies->NumCopied(i));
@@ -299,6 +392,12 @@ static void TestKernalSharedRun(STestKernal* psKernal, CTestKernalSharedCopies* 
 // and with MPU0's alone, and every board there is takes part.  A program
 // on each satellite works all the while, and its answers are right.
 //
+// Then MPU1 stops copying (A7).  With its handler looking for no jobs the
+// ones it has are taken back, the pictures are still right and its
+// programs go on.  And with MPU1 stopped in the middle of a copy
+// (SHARED_LOSE, which first has its UART Board receive at 115,200 baud
+// through the copies) it is left out and its programs are over.
+//
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalSharedCopies(STestKernal* psKernal)
 {
@@ -314,8 +413,11 @@ void TestHCP65KernalSharedCopies(STestKernal* psKernal)
 		return;
 	}
 	cCopies.Init(psKernal);
-	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_NONE_MACHINE, 0x01);
-	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_MACHINE, 0x07);
-	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_ONE_MACHINE, 0x02);
+	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_NONE_MACHINE, 0x01, TEST_SHARED_RUNS_ON);
+	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_MACHINE, 0x07, TEST_SHARED_RUNS_ON);
+	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_ONE_MACHINE, 0x02, TEST_SHARED_RUNS_ON);
+	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_BURST_MACHINE, 0x05, TEST_SHARED_DEAF);
+	AssertTrue(FatPutFileOnImage(TEST_SHARED_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)TEST_SHARED_LOSE_STARTUP, strlen(TEST_SHARED_LOSE_STARTUP)));
+	TestKernalSharedRun(psKernal, &cCopies, TEST_SHARED_BURST_MACHINE, 0x07, TEST_SHARED_LOST);
 	cCopies.Kill();
 }

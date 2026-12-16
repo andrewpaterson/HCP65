@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include "KernalDevices.h"
 #include "KernalDriver.h"
+#include "KernalInterrupts.h"
 #include "KernalProcessors.h"
 #include "KernalScheduler.h"
 #include "KernalCopyShare.h"
@@ -9,6 +10,8 @@
 
 uint8			gbKernalCopies;
 uint8			guiKernalCopiers;
+
+KERNAL_NO_INLINE static void	KernalMakeCopy(SKernalCopyRows* psRows, bool bShare);
 static uint8	guiKernalGiven;		//MPU0: bit n is set if MPUn has been given a job that KernalFinishCopies hasn't waited for.
 
 
@@ -81,16 +84,56 @@ bool KernalHasCopyBoard(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Satellite uiProcessor's jobs taken back and made by others, and no more
+// given to it.  It says it has begun a job before it looks whether they
+// are taken, and they are taken here before looking whether it has begun:
+// main memory is in strict turn, so one of the two sees the other.  If
+// both do it says it has left the job.  One that stays begun may have its
+// board still writing, so the satellite is held in reset, which stops the
+// board, before the job is made again.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static void KernalTakeCopies(uint8 uiProcessor)
+{
+	SKernalCopyQueue*	psQueue;
+	SKernalCopyRows		sRows;
+	uint16				uiStart;
+	uint8				uiJob;
+
+	psQueue = &gpsKernalShared->aasCopies[0][uiProcessor];
+	psQueue->uiTaken = 1;
+	guiKernalCopiers = (uint8)(guiKernalCopiers & ~(1 << uiProcessor));
+	uiStart = (uint16)guiKernalTicks;
+	while (psQueue->uiBegun != psQueue->uiDone)
+	{
+		if ((uint16)((uint16)guiKernalTicks - uiStart) >= KERNAL_COPY_BEGUN_TICKS)
+		{
+			KernalLoseSatellites((uint8)(1 << (uiProcessor - 1)));
+			break;
+		}
+	}
+	for (uiJob = psQueue->uiDone; uiJob != psQueue->uiWrite; uiJob++)
+	{
+		sRows = psQueue->asJobs[uiJob & (KERNAL_COPY_JOBS - 1)].sRows;
+		KernalMakeCopy(&sRows, false);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Waits until satellite uiProcessor has uiMost jobs or fewer left.  It is
 // signalled again when its ring hasn't moved for a while: it leaves its
 // jobs for the next signal when a device of its own is interrupting, or
-// when the signal came as its program's turn ended.
+// when the signal came as its program's turn ended.  After
+// KERNAL_COPY_TICKS it is given up (KernalTakeCopies), and has none.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalAwaitCopies(uint8 uiProcessor, uint8 uiMost)
 {
 	SKernalCopyQueue*	psQueue;
 	uint16				uiLooks;
+	uint16				uiStart;
 	uint8				uiWrite;
 	uint8				uiDone;
 	uint8				uiLast;
@@ -99,6 +142,7 @@ KERNAL_NO_INLINE static void KernalAwaitCopies(uint8 uiProcessor, uint8 uiMost)
 	uiWrite = psQueue->uiWrite;
 	uiLast = psQueue->uiDone;
 	uiLooks = 0;
+	uiStart = (uint16)guiKernalTicks;
 	for (;;)
 	{
 		uiDone = psQueue->uiDone;
@@ -110,11 +154,17 @@ KERNAL_NO_INLINE static void KernalAwaitCopies(uint8 uiProcessor, uint8 uiMost)
 		{
 			uiLast = uiDone;
 			uiLooks = 0;
+			uiStart = (uint16)guiKernalTicks;
 		}
 		uiLooks++;
 		if (uiLooks == KERNAL_COPY_LOOKS)
 		{
 			uiLooks = 0;
+			if ((uint16)((uint16)guiKernalTicks - uiStart) >= KERNAL_COPY_TICKS)
+			{
+				KernalTakeCopies(uiProcessor);
+				return;
+			}
 			KernalPulse((uint8)(1 << (uiProcessor - 1)));
 		}
 	}
@@ -236,6 +286,7 @@ void KernalShareRows(SKernalCopyRows* psRows)
 
 	sJob = *psRows;
 	uiMost = (uint16)(KERNAL_COPY_JOB_BYTES / (uint16)(psRows->uiCount + KERNAL_COPY_ROW_BYTES));
+	uiMost = (uiMost > 0) ? uiMost : 1;
 	while (uiRows > 0)
 	{
 		sJob.puiDest = psRows->puiDest;
@@ -264,14 +315,21 @@ void KernalShareCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uin
 		KernalMainCopy(puiDest, puiSource, uiCount, uiTransparent);
 		return;
 	}
-	sRows.puiDest = puiDest;
-	sRows.puiSource = puiSource;
 	sRows.uiDestStride = 0;
 	sRows.uiSourceStride = 0;
-	sRows.uiRows = 1;
-	sRows.uiCount = uiCount;
 	sRows.uiTransparent = uiTransparent;
-	KernalMakeCopy(&sRows, uiMore != 0);
+	do
+	{
+		sRows.puiDest = puiDest;
+		sRows.puiSource = puiSource;
+		sRows.uiRows = 1;
+		sRows.uiCount = (uiCount < KERNAL_COPY_JOB_COUNT) ? uiCount : KERNAL_COPY_JOB_COUNT;
+		puiDest += sRows.uiCount;
+		puiSource += sRows.uiCount;
+		uiCount = (uint16)(uiCount - sRows.uiCount);
+		KernalMakeCopy(&sRows, (uiCount != 0) || (uiMore != 0));
+	}
+	while (uiCount > 0);
 }
 
 
