@@ -23380,4 +23380,21 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 44: constexpr calls nested 14 deep, each on a comparison with a variable, and 14 deep on constants, compiled in a moment: a warning's check of each operand works its value out once while the outermost check lasts
+	{
+		"Diff44NestedConstantChecks", 3,
+		"static constexpr unsigned long C(unsigned long x) { return x * 0xB0E9EAEBUL + 1UL; }\n"
+		"static unsigned long Use(unsigned long x) { return x + 1UL; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	volatile unsigned long v = 5UL;\n"
+		"	unsigned long p = v;\n"
+		"	unsigned long r = Use(C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < 0UL)))))))))))))))))))))))))))));\n"
+		"	constexpr unsigned long k = C(C(C(C(C(C(C(C(C(C(C(C(C(C(1UL))))))))))))));\n"
+		"	if (r == 2UL) i += 1;\n"
+		"	if ((k & 0xFFFFFFFFUL) == 651026653UL) i += 2;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

@@ -5861,6 +5861,101 @@ void TestCPP816RangeWarnings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Compiles constexpr calls nested iDepth deep, each on a comparison with a
+// local variable, for the W65C816, and gives how many constants the folder was
+// asked for (CPPCC_Constants); the warnings are put in pszWarnings.
+//
+//////////////////////////////////////////////////////////////////////////
+static int TestCPP816NestedChecks(int iDepth, CChars* pszWarnings)
+{
+	CCPP65Builder			cBuilder;
+	CCPPCompileStatistics	cStatistics;
+	CChars					szSource;
+	CChars					szAssembly;
+	CChars					szErrors;
+	int						i;
+	int						iRun;
+	bool					bBuilt;
+
+	szSource.Init("typedef unsigned long u32;\n"
+				  "static constexpr u32 C(u32 x) { return x * 0xB0E9EAEBUL + 1UL; }\n"
+				  "static constexpr u32 W(int i) { return (u32)i; }\n"
+				  "static u32 Use(u32 x) { return x + 1UL; }\n"
+				  "u32 F(u32 a, unsigned s) { u32 p = a; return Use(");
+	for (i = 0; i < iDepth; i++)
+	{
+		szSource.Append("C((u32)(p < ");
+	}
+	szSource.Append("(C((u32)(s == 0xFFFFFFFFUL)) + W(70000L))");
+	for (i = 0; i < iDepth; i++)
+	{
+		szSource.Append("))");
+	}
+	szSource.Append("); }\n");
+
+	cBuilder.Init();
+	cStatistics.Init();
+	szAssembly.Init();
+	szErrors.Init();
+	cBuilder.GetBuild()->SetTarget(TestCPPTargetW65C816());
+	*cBuilder.GetBuild()->GetOptions() = gcTestCPP816Options;
+	cBuilder.GetBuild()->SetWarnings(pszWarnings);
+	cBuilder.GetBuild()->SetStatistics(&cStatistics);
+	bBuilt = cBuilder.GetBuild()->Generate("Test.cpp", szSource.Text(), false, &szAssembly, &szErrors);
+	AssertString("", szErrors.Text());
+	AssertTrue(bBuilt);
+	iRun = (int)cStatistics.GetCount(CPPCC_Constants);
+	if (getenv("TEST_CPP816_NESTED_CHECKS"))
+	{
+		//The counts as they are, to put here when a change has moved them.
+		fprintf(stderr, "NESTED CHECKS %d deep: %d constants asked for\n", iDepth, iRun);
+	}
+	szErrors.Kill();
+	szAssembly.Kill();
+	szSource.Kill();
+	cBuilder.Kill();
+	return iRun;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A warning's check works out its operand's value by writing it as code,
+// which checks what the operand holds again: each check is made once while
+// the outermost lasts (CCPPWarnings::BeginCheck).  Before it was, calls
+// nested 14 deep took two minutes to compile, three times as long for each
+// more, and this test didn't end in 15 (DifferentialFindings.txt finding
+// 44).  The counts are exact: 16 deep asks the folder 5.4 times what 8 deep
+// does.  One that rises a lot says checks are made again; look at why
+// before the number here is raised.  The warnings deepest in are still
+// given, once each.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816NestedConstantChecks(void)
+{
+	CChars	szWarnings;
+	int		iRun8;
+	int		iRun16;
+
+	szWarnings.Init();
+	iRun8 = TestCPP816NestedChecks(8, &szWarnings);
+	AssertInt(1, (int)szWarnings.Occurrences("Comparison is always false"));
+	AssertInt(1, (int)szWarnings.Occurrences("Integer conversion overflow"));
+	szWarnings.Kill();
+
+	szWarnings.Init();
+	iRun16 = TestCPP816NestedChecks(16, &szWarnings);
+	AssertInt(1, (int)szWarnings.Occurrences("Comparison is always false"));
+	AssertInt(1, (int)szWarnings.Occurrences("Integer conversion overflow"));
+	szWarnings.Kill();
+
+	AssertInt(2971, iRun8);
+	AssertInt(16059, iRun16);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What making BaseLib's size 16 bits on the W65C816 (with a 32 bit lsize)
 // turned up.  Libc65's printf read %ld as a 16 bit int.  MemSwp is stringW65C816.asm's (lsize length): when BaseLib
 // declared it with a size length the call named a label nothing defined, and
@@ -7444,6 +7539,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816VariableShifts());
 	TEST_PART(TestCPP816Warnings());
 	TEST_PART(TestCPP816RangeWarnings());
+	TEST_PART(TestCPP816NestedConstantChecks());
 	TEST_PART(TestCPP816LoopCounterWarnings());
 	TEST_PART(TestCPP816OverrideWarnings());
 	TEST_PART(TestCPP816DeprecatedWarnings());

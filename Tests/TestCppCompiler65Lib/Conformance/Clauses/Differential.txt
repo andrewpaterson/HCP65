@@ -1448,3 +1448,18 @@ int main()
 	if (f(b) == 2) i += 16;
 	return i;
 }
+
+### Diff44NestedConstantChecks | 3 | DifferentialFindings.txt 44: constexpr calls nested 14 deep, each on a comparison with a variable, and 14 deep on constants, compiled in a moment: a warning's check of each operand works its value out once while the outermost check lasts
+static constexpr unsigned long C(unsigned long x) { return x * 0xB0E9EAEBUL + 1UL; }
+static unsigned long Use(unsigned long x) { return x + 1UL; }
+int main()
+{
+	int i = 0;
+	volatile unsigned long v = 5UL;
+	unsigned long p = v;
+	unsigned long r = Use(C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < C((unsigned long)(p < 0UL)))))))))))))))))))))))))))));
+	constexpr unsigned long k = C(C(C(C(C(C(C(C(C(C(C(C(C(C(1UL))))))))))))));
+	if (r == 2UL) i += 1;
+	if ((k & 0xFFFFFFFFUL) == 651026653UL) i += 2;
+	return i;
+}
