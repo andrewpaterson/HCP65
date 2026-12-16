@@ -1215,6 +1215,15 @@ After these all four coprocessors are at work nearly all of a frame.  In the mai
 2.38M and is stopped 0.13M; the bands work 2.35M, 2.34M and 2.35M, and are stopped about 0.20M each while the host
 reads and writes them; the host's own work is 1.97M.  Ten a second is 2.5M, 4% less, so it needs the geometry and the
 bands both shorter: the bin's and the vertex stage's loops written out, and the band's set-up, about 40% of its time
-(5,100 cycles a triangle), made quicker.  The user stopped here, at 9.6 (2026-12-16).  Not planned either: halving the triangles (he looks coarser: the user's call).
+(5,100 cycles a triangle), made quicker.  The user stopped here, at 9.6 (2026-12-16).  Not planned either: halving the
+triangles (he looks coarser: the user's call).
 Not the bin moved to the pixel coprocessors (against F6): each would then run it, and they have no time to spare.
 Nor a second Coprocessor Board, which must replace a Memory Board and leaves too little memory to load him.
+
+A key's pause (the user, 2026-12-16: "why does the key press and key release cause the emulator to lock up for so
+long").  The frame a key was pressed in took 23.4M cycles, 0.93 s: WindowLib laid the whole window out again (18M) after
+any key that wasn't a character's, used or not, and DRGView reads its keys itself, so the window saw them unused.  Now
+a key nothing takes doesn't (CFocus::Input): that frame is 5.4M, 0.22 s, and its release's 5.0M, 0.20 s, the key's
+events and a paint that finds nothing changed.  Seen with it: the rate was never shown until something else painted the
+window, a key let go mostly, which then took up to 12.1M.  CLabel::SetText now asks for the paint, and the rate is a
+field of its own after "Frames a second": a new rate is about 6M over two frames, every 5 s, if it has changed.

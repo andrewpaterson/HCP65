@@ -68,8 +68,10 @@
 #define DRG_VIEW_PIXELS				"\\R65PIX.COP"
 #define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter12.font65"		//The menus', the status line's and the chooser's font, the HCP65's own (WinHCP65Font.h)
 #define DRG_VIEW_THEME				"\\OS\\Themes\\JewelDark.theme"		//and the Jewel dark theme's images (WinHCP65Theme.h).
-#define DRG_VIEW_RATE_WIDTH			128			//The status line's frames a second field, in pixels,
-#define DRG_VIEW_RATE_MILLISECONDS	5000		//and how long it counts frames for: showing a new rate costs about a quarter of a frame.
+#define DRG_VIEW_RATE_NAME			"Frames a second"
+#define DRG_VIEW_RATE_NAME_WIDTH	96			//The status line's fields for that and for the rate, in pixels: two, so that a new
+#define DRG_VIEW_RATE_WIDTH			26			//rate lays out and draws its few characters only,
+#define DRG_VIEW_RATE_MILLISECONDS	5000		//and how long it counts frames for.
 #define DRG_VIEW_FIELD_OF_VIEW		0.9f		//Across the screen, in radians.
 #define DRG_VIEW_TURN_KEY			0.1f		//Radians a frame a cursor key turns,
 #define DRG_VIEW_TURN_MOUSE			0.02f		//and a pixel the mouse is dragged.
@@ -201,6 +203,7 @@ protected:
 	uint16					muiDialogTicks;
 	bool					mbChooserPosted;
 	CComponent*				mpcMiddle;		//The view's part between the bars, where a drag turns him.
+	CLabel*					mpcRateName;
 	CLabel*					mpcRate;
 	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
 	uint16					muiRateFrames;
@@ -224,7 +227,7 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 
 	void	SetView(CWinHCP65View* pcView, CComponentInput* pcInput);
-	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate);
+	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRateName, CLabel* pcRate);
 	void	SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont);
 	void	MenuItemClicked(CMenuItem* pcItem);
 	void	ShowChooser(void);
@@ -348,6 +351,7 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	muiDialogTicks = 0;
 	mbChooserPosted = false;
 	mpcMiddle = NULL;
+	mpcRateName = NULL;
 	mpcRate = NULL;
 	miRateStart = -1;
 	muiRateFrames = 0;
@@ -402,6 +406,7 @@ void CDRGViewTick::Class(void)
 	U_UInt16(muiDialogTicks);
 	U_Bool(mbChooserPosted);
 	U_Pointer(mpcMiddle);
+	U_Pointer(mpcRateName);
 	U_Pointer(mpcRate);
 	U_Int64(miRateStart);
 	U_UInt16(muiRateFrames);
@@ -450,7 +455,7 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 // status line's name and rate fields; NULLs before they go.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate)
+void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRateName, CLabel* pcRate)
 {
 	mpcBar = pcBar;
 	mpcOpen = pcOpen;
@@ -458,6 +463,7 @@ void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPaus
 	mpcQuit = pcQuit;
 	mpcMiddle = pcMiddle;
 	mpcName = pcName;
+	mpcRateName = pcRateName;
 	mpcRate = pcRate;
 }
 
@@ -694,7 +700,8 @@ void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
 		return;
 	}
 	uiTenths = ((uint32)muiRateFrames * 10000 + uiMilliseconds / 2) / uiMilliseconds;
-	snprintf(szRate, sizeof(szRate), "%lu.%lu frames a second", (unsigned long)(uiTenths / 10), (unsigned long)(uiTenths % 10));
+	snprintf(szRate, sizeof(szRate), "%lu.%lu", (unsigned long)(uiTenths / 10), (unsigned long)(uiTenths % 10));
+	mpcRateName->SetText(DRG_VIEW_RATE_NAME);
 	mpcRate->SetText(szRate);
 	miRateStart = iTotalTimeInMillieconds;
 	muiRateFrames = 0;
@@ -1045,6 +1052,7 @@ void CDRGViewTick::StartLoad(const char* szScene)
 	miRateStart = -1;
 	if (mpcRate)
 	{
+		mpcRateName->SetText("");
 		mpcRate->SetText("");
 	}
 	ShowName();
@@ -1419,6 +1427,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	Ptr<CCanvas>				pStatusBack;
 	Ptr<CStatusBar>				pStatus;
 	Ptr<CLabel>					pName;
+	Ptr<CLabel>					pRateName;
 	Ptr<CLabel>					pRate;
 	Ptr<CInput>					pInput;
 	Ptr<CWindowInputSource>		pSource;
@@ -1462,6 +1471,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);
 	pName = pStatus->AddField(-1);
 	pStatus->AddSeparator();
+	pRateName = pStatus->AddField(DRG_VIEW_RATE_NAME_WIDTH);
 	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
 	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
 	pStatusBack = OMalloc<CCanvas>(pWindow, OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_Panel)));
@@ -1498,7 +1508,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		cComponentInput.AddMice();
 		pWindow->SetComponentInput(&cComponentInput);
 		pTick->SetView(&pView, &cComponentInput);
-		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pName, &pRate);
+		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pName, &pRateName, &pRate);
 		pTick->SetLook(&pWindow, &pTheme, &pFont);
 		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
 		//Not continuous: the tick asks for the next, straight away while it draws frames and now and then while a scene
@@ -1522,7 +1532,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		pBar->GetItemClickEvent()->Remove(&pTick);
 		pWindow->CancelPosted(&pTick);
 		pTick->SetLook(NULL, NULL, NULL);
-		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 		pTick->SetView(NULL, NULL);
 		pWindow->SetComponentInput(NULL);
 		cComponentInput.Kill();
@@ -1532,6 +1542,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pSource = NULL;
 	pInput = NULL;
 	pRate = NULL;
+	pRateName = NULL;
 	pName = NULL;
 	pStatus = NULL;
 	pStatusBack = NULL;
