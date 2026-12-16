@@ -151,6 +151,9 @@
     <None Include="Machines\SmallMainboard.xml">
       <Filter>Machines</Filter>
     </None>
+    <None Include="Machines\Sound.xml">
+      <Filter>Machines</Filter>
+    </None>
     <None Include="Machines\Video.xml">
       <Filter>Machines</Filter>
     </None>

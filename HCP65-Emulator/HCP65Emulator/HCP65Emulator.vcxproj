@@ -279,6 +279,7 @@
     <None Include="Machines\LCD.xml" />
     <None Include="Machines\Mainboard.xml" />
     <None Include="Machines\SmallMainboard.xml" />
+    <None Include="Machines\Sound.xml" />
     <None Include="Machines\Video.xml" />
     <None Include="SNESMappings.xml" />
   </ItemGroup>
