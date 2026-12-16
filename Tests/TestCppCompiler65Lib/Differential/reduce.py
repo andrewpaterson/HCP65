@@ -11,6 +11,9 @@
 # agree (or -target's), and a smaller program is kept only if, on that target:
 #   refused: gcc or g++ -pedantic-errors accepts it, clang finds nothing of the kinds below in it, and this
 #     compiler refuses it with the same first error (difftest.Message's form);
+#   slow or timeout compiling (a slow compile, step 13): valid as a refusal's, and this compiler's compile still takes
+#     over difftest.SLOW_COMPILE s, whatever the program then does (it needn't run, nor have main): the runner is
+#     stopped after SLOW_TIMEOUT s and runs a program a million steps at most, so a try takes 90 s, not 600;
 #   anything else (differs, unfinished, stopped, bad stores, no checksum, crashed, timeout): it is valid as above;
 #     gcc or g++ -m32 at -O0 and -O2, and clang -m32, build it with no warning of the kinds that hide undefined
 #     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
@@ -92,12 +95,18 @@ def Test(szConfig, szFile):
 		return 'not valid (-pedantic-errors): ' + (err.splitlines() or [''])[0]
 	aszClang = ['clang-18', '-std=c99'] if szLang == 'c' else ['clang++-18', '-std=c++14']		#clang++ links C++'s runtime.
 	bSafeMath = d.get('set') != difftest.GENERATED		#Csmith's: safe_math.h picks its branches by INT_MAX.
-	if d['kind'] == 'refused':
+	bSlow = d['kind'] in difftest.SLOW_KINDS
+	if d['kind'] == 'refused' or bSlow:
 		#clang's warnings that hide undefined behaviour, without building: an index past an array a reduced
 		#program's initialiser makes, which -pedantic-errors doesn't see.
 		rc, out, err, t = difftest.Run(aszClang + ['-m32', '-fsyntax-only'] + CLANG_WARNINGS + [szFile], 300)
 		if rc != 0:
 			return 'clang with warnings: ' + (err.splitlines() or [''])[0]
+	if bSlow:
+		dOurs = difftest.Ours(d['exe'], d['test_dir'], szFile, d['include'], 1, d['target'], (), difftest.SLOW_TIMEOUT)
+		if difftest.SlowKind(dOurs, d['target']):
+			return ''
+		return 'compiled in %s s' % dOurs['targets'].get(d['target'], {}).get('compile_s')
 	szReference = None
 	if d['kind'] != 'refused':
 		with open(szFile, encoding='latin-1') as f:
@@ -158,7 +167,7 @@ def Reduce(a):
 	if len(aszPrograms) != 1:
 		print('%s: no program p<seed>.%s' % (szFailure, szLang))
 		return 2
-	szTarget = a.target or next(t for t in difftest.TARGETS if dOutcome['targets'][t] != 'agrees')
+	szTarget = a.target or next(t for t in difftest.TARGETS if dOutcome['targets'][t] not in ('agrees', 'not run'))
 	szKind = dOutcome['targets'][szTarget]
 	if szKind == 'agrees':
 		print('%s agrees on %s: nothing to reduce' % (szFailure, szTarget))
@@ -196,7 +205,9 @@ def Reduce(a):
 		print('Reducing %s (%s on %s), %d lines; at most %g hours' % (szFailure, szKind, szTarget, dResult['lines_before'], a.hours), flush=True)
 		with open(os.path.join(szWork, 'cvise.log'), 'w') as fLog:
 			#cvise reads a key from stdin as it goes, which nohup leaves unreadable (EBADF): give it an empty one.
-			cProcess = subprocess.Popen(['cvise', '--n', str(a.jobs), '--timeout', '600', '--tidy', szScript, os.path.basename(szFile)], cwd=szWork, stdin=subprocess.DEVNULL, stdout=fLog, stderr=subprocess.STDOUT, start_new_session=True)
+			#cvise's own limit on a try: a slow compile's test stops the runner sooner (difftest.SLOW_TIMEOUT).
+			szTimeout = str(difftest.SLOW_TIMEOUT + 30 if szKind in difftest.SLOW_KINDS else 600)
+			cProcess = subprocess.Popen(['cvise', '--n', str(a.jobs), '--timeout', szTimeout, '--tidy', szScript, os.path.basename(szFile)], cwd=szWork, stdin=subprocess.DEVNULL, stdout=fLog, stderr=subprocess.STDOUT, start_new_session=True)
 			try:
 				cProcess.wait(a.hours * 3600)
 				dResult['result'] = 'reduced' if cProcess.returncode == 0 else 'cvise failed (%d): see the log' % cProcess.returncode

@@ -22,7 +22,8 @@
 #   c. doesn't fit: refused as too big for the target (a bank, the memory map, the W65C816's stack; asked before a,
 #      as avr-gcc's own size limits would otherwise make it a), or unfinished but ending as g++ does given ten times
 #      the steps.
-#   d. the compiler's: everything else.  The program is run again with each of triage's switches alone (README.md's
+#   d. the compiler's: everything else, and a slow compile (step 13: slow or timeout compiling) that is still slow
+#      with this build, run with difftest.SLOW_TIMEOUT s and a million steps a try.  The program is run again with each of triage's switches alone (README.md's
 #      "The runner") and those that cure it are named, to point at the pass at fault.  A refusal whose first error
 #      known.txt lists is "known": counted against the item it names, not new.
 # Leaves triage.json in the failure's folder and prints a line per target.
@@ -120,8 +121,13 @@ class CTriage:
 		self.aszClang = ['clang-18', '-std=c99'] if self.szLang == 'c' else ['clang++-18', '-std=c++14']	#clang++ links C++'s runtime.
 		self.bWidth = self.dOutcome.get('set') != difftest.GENERATED		#Whether the width of int can explain a W65C816 difference.
 
-	def Ours(self, szTarget, aszSwitches=(), iSteps=None):
-		return difftest.Ours(os.path.abspath(self.a.exe), self.szTestDir, self.szProgram, self.szRuntime, iSteps or self.a.steps, szTarget, aszSwitches)
+	def Ours(self, szTarget, aszSwitches=(), iSteps=None, fTimeout=difftest.RUNNER_TIMEOUT):
+		return difftest.Ours(os.path.abspath(self.a.exe), self.szTestDir, self.szProgram, self.szRuntime, iSteps or self.a.steps, szTarget, aszSwitches, fTimeout)
+
+	def OursSlow(self, szTarget, aszSwitches=()):
+		#A slow compile's run: its compile is what is asked about, so the program runs a million steps at most.
+		dOurs = self.Ours(szTarget, aszSwitches, 1, difftest.SLOW_TIMEOUT)
+		return difftest.SlowKind(dOurs, szTarget) or 'not slow', dOurs
 
 	def References(self):
 		#gcc and clang at -O0 and -O2, and gcc with UBSan and ASan: their checksums, or why there is none.
@@ -143,6 +149,13 @@ class CTriage:
 
 	def OneTarget(self, szTarget):
 		dOld = self.dOutcome['targets'][szTarget]
+		if dOld in difftest.SLOW_KINDS:
+			#A slow compile: the compiler's if it is still slow (no generator's fault makes a compile slow).
+			szNow, dOurs = self.OursSlow(szTarget)
+			d = {'kind': dOld, 'now': szNow, 'compile_s': dOurs['targets'].get(szTarget, {}).get('compile_s')}
+			if szNow == 'not slow':
+				return self.Pile(d, None, 'no longer fails with this build (compiled in %s s)' % d['compile_s'])
+			return self.Bisect(d, szTarget, None)
 		dOurs = self.Ours(szTarget)
 		dT = dOurs['targets'].get(szTarget)
 		aszErrors = [l for l in (dT['errors'].splitlines() if dT else []) if difftest.Message(l) != '_main']
@@ -232,17 +245,20 @@ class CTriage:
 		#builds it).
 		dSwitches = {}
 		for aszSwitches in [(s,) for s in SWITCHES] + [SWITCHES]:
-			dOurs = self.Ours(szTarget, aszSwitches)
-			szOutcome = difftest.Outcome(dOurs, szTarget, szReference)
+			if d['kind'] in difftest.SLOW_KINDS:
+				szOutcome, dOurs = self.OursSlow(szTarget, aszSwitches)
+			else:
+				dOurs = self.Ours(szTarget, aszSwitches)
+				szOutcome = difftest.Outcome(dOurs, szTarget, szReference)
 			if d['now'] == 'refused' and szOutcome != 'refused':
 				szOutcome = 'built'
 			dSwitches['all' if len(aszSwitches) > 1 else aszSwitches[0]] = szOutcome
 		d['switches'] = dSwitches
-		d['cured_by'] = [k for k, v in dSwitches.items() if v in ('agrees', 'built') and k != 'all']
+		d['cured_by'] = [k for k, v in dSwitches.items() if v in ('agrees', 'built', 'not slow') and k != 'all']
 		szWhy = 'the compiler\'s' + (' (known: %s)' % d['known'] if d.get('known') else '')
 		if d['cured_by']:
 			szWhy += '; cured by ' + ', '.join(d['cured_by'])
-		elif dSwitches['all'] in ('agrees', 'built'):
+		elif dSwitches['all'] in ('agrees', 'built', 'not slow'):
 			szWhy += '; cured only by all four switches together'
 		else:
 			szWhy += '; no switch cures it'
