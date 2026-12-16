@@ -342,6 +342,17 @@ _KernalWaitForInterrupt:
 		rtl
 
 
+; extern "C" void KernalTakeInterrupts(void): KernalWaitForInterrupt without the wait.
+		.global _KernalTakeInterrupts
+_KernalTakeInterrupts:
+		.dfunction "KernalTakeInterrupts"
+		.width (A, X), 16
+		cli
+		nop
+		sei
+		rtl
+
+
 		.global _KernalInterruptsOn
 _KernalInterruptsOn:
 		.dfunction "KernalInterruptsOn"

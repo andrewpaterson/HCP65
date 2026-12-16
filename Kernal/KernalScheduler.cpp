@@ -592,7 +592,9 @@ static void KernalSwitchTo(uint8 uiIndex)
 // Runs whatever can run, the running process included once it can: waits
 // for an interrupt while nothing can, serving the satellites' messages on
 // Mainboard Full, and looks again at once if one of those was an event.
-// The running process's state says what it waits for.
+// The running process's state says what it waits for.  A pending IRQ is
+// taken before each look, as it would be in the wait: switch after switch
+// with none taken kept a UART's for over a millisecond.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalSchedule(void)
@@ -604,6 +606,7 @@ KERNAL_NO_INLINE static void KernalSchedule(void)
 	psRunning = KernalEntry(guiKernalRunning);
 	for (;;)
 	{
+		KernalTakeInterrupts();
 		uiEvents = guiKernalEvents;
 		uiIndex = KernalPickNext();
 		if (uiIndex < KERNAL_NUM_ENTRIES)

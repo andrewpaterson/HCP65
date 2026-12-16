@@ -378,7 +378,8 @@ call sleeps:
 
 - A call that waits sleeps ([`KernalSleepForInterrupt`] in [`CKernalDriver::WaitFor`], [`KernalSleepForEvent`],
   [`KernalSleepTicks`]) and [`KernalSchedule`] runs another; with none to run it `WAI`s on the sleeper's stack.
-  Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
+  It lets a pending IRQ in before each look ([`KernalTakeInterrupts`]): switch after switch that found something ready
+  kept a UART's for over a millisecond.  Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
   sleeps, and is ready once what it waits for has changed.
 - The timer's NMI (`KernalNmiTick` in [`Kernal/Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
   is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin

@@ -1350,6 +1350,7 @@ static void KernalSatelliteRun(void)
 			while (KernalReceiveMessage(uiFrom, &sMessage))
 			{
 				KernalSatelliteMessage(&sMessage);
+				KernalTakeInterrupts();
 			}
 		}
 		if (gbKernalRunPending && gpsKernalShared->uiLateReady)

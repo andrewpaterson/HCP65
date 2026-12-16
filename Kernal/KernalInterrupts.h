@@ -55,6 +55,7 @@ uint32				KernalTicks(void);
 
 extern "C" void		KernalWaitForInterrupt(void) noexcept;		//With I set: waits for an IRQ or NMI, then lets a pending IRQ be dispatched.
 extern "C" void		KernalRunPendingInterrupts(void) noexcept;	//Runs the handlers deferred while the main memory bus was busy.
+extern "C" void		KernalTakeInterrupts(void) noexcept;		//With I set: lets a pending IRQ be dispatched, without waiting for one.
 extern "C" void		KernalInterruptsOn(void);			//cli
 extern "C" void		KernalInterruptsOff(void) noexcept;			//sei
 
