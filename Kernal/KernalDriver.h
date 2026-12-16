@@ -120,6 +120,24 @@ protected:
 
 void			KernalMainCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent);
 
+//Rows of a plain blit, each a KernalMainCopy of uiCount bytes (1 to KERNAL_MAIN_COPY_MOST) by the Blitter Board, which
+//there must be (gpuiKernalBlitter): puiDest moves on uiDestStride and puiSource uiSourceStride after each, while there
+//are uiRows and the row is all in puiSource's bank.  KernalMainCopyRows leaves the block where it stopped: uiRows is 0,
+//or the row at puiSource isn't all in its bank (puiSource has counted on into the next, for the caller to find).  Every
+//member is a whole number of words, so the assembly's offsets are the compiler's (KernalCopy.asm).
+struct SKernalCopyRows
+{
+	uint8*			puiDest;		//+0
+	const uint8*	puiSource;		//+4
+	uint16			uiDestStride;	//+8
+	uint16			uiSourceStride;	//+10
+	uint16			uiRows;			//+12
+	uint16			uiCount;		//+14
+	uint16			uiTransparent;	//+16
+};
+
+void			KernalMainCopyRows(SKernalCopyRows* psRows);
+
 //The Blitter Board's registers while its driver is loaded, NULL when it isn't: its driver sets it.  The kernal's copies
 //and a driver that gives the board copies itself (the Video Board's text) write them; each sets all that its copy needs
 //but the count's start, which stays 0.  With a Graphics Board and no Blitter Board it is the Graphics Board's (its

@@ -559,3 +559,168 @@ RowsDone:
 		tcs
 		pld
 		rtl
+
+; void KernalMainCopyRows(SKernalCopyRows* psRows): Blitter Board copies of psRows' rows (KernalDriver.h) while each is
+; all in its source's bank: the board's Flags, transparent colour and count's stop once (the count's start stays 0), then
+; for each row its source and destination, Start and the wait.  The addresses are written and the count read a word at a
+; time, which is two writes or reads of the board: the middle byte of an address is written twice, and the count's high
+; byte is the one there was as its low byte was read.  The block is copied into the direct page frame, worked on there,
+; and what changes (the destination, the source and the rows) copied back where it stopped.  The pointer is in A and X.
+PR_DEST			= 0			; SKernalCopyRows.
+PR_SOURCE		= 4
+PR_DEST_STRIDE	= 8
+PR_SOURCE_STRIDE	= 10
+PR_ROWS			= 12
+PR_COUNT		= 14
+PR_TRANSPARENT	= 16
+PR_SIZE			= 18
+
+P_BOARD			= 1			; The frame: gpuiKernalBlitter,
+P_BLOCK			= 5			; the block's copy,
+P_LAST			= P_BLOCK + PR_SIZE			; the last source in a bank with a whole row from it,
+P_ROWS			= P_LAST + 2				; the block.
+P_RESERVED		= PR_SIZE + 2
+P_PUSHED		= 4 + P_RESERVED + 4
+
+Q_DEST			= P_BLOCK + PR_DEST
+Q_SOURCE		= P_BLOCK + PR_SOURCE
+Q_DEST_STRIDE	= P_BLOCK + PR_DEST_STRIDE
+Q_SOURCE_STRIDE	= P_BLOCK + PR_SOURCE_STRIDE
+Q_ROWS			= P_BLOCK + PR_ROWS
+Q_COUNT			= P_BLOCK + PR_COUNT
+Q_TRANSPARENT	= P_BLOCK + PR_TRANSPARENT
+
+		.global _KernalMainCopyRows__FPC15SKernalCopyRows.ax
+_KernalMainCopyRows__FPC15SKernalCopyRows.ax:
+		.width (A, X), 16
+		phd
+		phx
+		pha
+		tsc
+		sec
+		sbc P_RESERVED
+		tcs
+		lda [_gpuiKernalBlitter + 2]:24
+		pha
+		lda [_gpuiKernalBlitter]:24
+		pha
+		tsc
+		tcd
+
+		; The block into the frame, a word at a time.
+		ldy PR_SIZE - 2
+PlainCopyIn:
+		.width (A, X), 16
+		lda [[D + P_ROWS]:24 + Y]
+		tyx
+		sta [D + P_BLOCK + X]
+		dey
+		dey
+		bpl PlainCopyIn
+		lda [D + Q_ROWS]
+		beq PlainDone
+
+		; Once: the last source there is room for a row after, the count's stop, the transparent colour and the Flags.
+		lda 0
+		sec
+		sbc [D + Q_COUNT]
+		sta [D + P_LAST]
+		ldy BLITTER_COUNT_STOP
+		lda [D + Q_COUNT]
+		sta [[D + P_BOARD]:24 + Y]
+		sep m
+		lda [D + Q_TRANSPARENT + 1]
+		bne PlainOpaque
+		ldy BLITTER_TRANSPARENT_COLOUR
+		lda [D + Q_TRANSPARENT]
+		sta [[D + P_BOARD]:24 + Y]
+		lda BLITTER_TRANSPARENT
+		bra PlainFlags
+PlainOpaque:
+		.width A, 8
+		lda BLITTER_OPAQUE
+PlainFlags:
+		.width A, 8
+		ldy BLITTER_FLAGS
+		sta [[D + P_BOARD]:24 + Y]
+		rep m
+
+		; Each row that is all in the bank: its source and destination, Start, and the wait for the count to reach the
+		; stop.  The board has main memory meanwhile.
+PlainNext:
+		.width (A, X), 16
+		lda [D + P_LAST]
+		cmp [D + Q_SOURCE]
+		bcc PlainDone
+		ldy BLITTER_SOURCE
+		lda [D + Q_SOURCE]
+		sta [[D + P_BOARD]:24 + Y]
+		iny
+		lda [D + Q_SOURCE + 1]
+		sta [[D + P_BOARD]:24 + Y]
+		ldy BLITTER_DEST
+		lda [D + Q_DEST]
+		sta [[D + P_BOARD]:24 + Y]
+		iny
+		lda [D + Q_DEST + 1]
+		sta [[D + P_BOARD]:24 + Y]
+		sep m
+		lda 1
+		sta [_gbKernalMainBusBusy]:24
+		ldy BLITTER_START
+		sta [[D + P_BOARD]:24 + Y]
+		rep m
+		ldy BLITTER_COUNT
+PlainWait:
+		.width (A, X), 16
+		lda [[D + P_BOARD]:24 + Y]
+		cmp [D + Q_COUNT]
+		bne PlainWait
+		sep m
+		lda 0
+		sta [_gbKernalMainBusBusy]:24
+		rep m
+
+		; The next row: one fewer, and down the picture and the image.
+		dec [D + Q_ROWS]
+		lda [D + Q_DEST]
+		clc
+		adc [D + Q_DEST_STRIDE]
+		sta [D + Q_DEST]
+		bcc PlainDestBank
+		inc [D + Q_DEST + 2]
+PlainDestBank:
+		.width (A, X), 16
+		lda [D + Q_SOURCE]
+		clc
+		adc [D + Q_SOURCE_STRIDE]
+		sta [D + Q_SOURCE]
+		bcs PlainSourceBank
+		lda [D + Q_ROWS]
+		bne PlainNext
+		bra PlainDone
+PlainSourceBank:
+		.width (A, X), 16
+		inc [D + Q_SOURCE + 2]
+
+		; What changed back into the block: the destination, the source (they are next to each other) and the rows.
+PlainDone:
+		.width (A, X), 16
+		ldy PR_SOURCE + 2
+PlainCopyOut:
+		.width (A, X), 16
+		tyx
+		lda [D + P_BLOCK + X]
+		sta [[D + P_ROWS]:24 + Y]
+		dey
+		dey
+		bpl PlainCopyOut
+		ldy PR_ROWS
+		lda [D + Q_ROWS]
+		sta [[D + P_ROWS]:24 + Y]
+		tdc
+		clc
+		adc P_PUSHED
+		tcs
+		pld
+		rtl

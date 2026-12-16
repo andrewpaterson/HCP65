@@ -670,7 +670,10 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
 The screen is the kernal's ([`CKernalScreen`]), not a board a program opens: the kernal holds the Video Board as
 the console does, and a program that sets a mode has the picture until it sets text again or ends.  Draws are the
 Video Board driver's; a blit's runs are copies in main memory ([`KernalMainCopy`]), which a Blitter Board makes
-when the copy is long enough to be worth writing its registers and the processor makes otherwise.
+when the copy is long enough to be worth writing its registers and the processor makes otherwise.  With a board an
+image's rows are drawn together ([`KernalMainCopyRows`], [`SKernalCopyRows`]): its flags and count are written once and
+then only each row's addresses, about 510 cycles a row of 160 pixels where a copy a row was 1,030 (2026-12-16).  Rows of
+an image as wide as the picture follow one another in both, so they are copies of 4,096 pixels and not of a row.
 
 **Images.**  The Graphics Board stretches a sprite by indexing a row with its offsets, which SFT's runs can't be, so
 a program unpacks an SFT once into a flat image in its own heap ([`SFTImageMake`]) and gives the kernal a handle to

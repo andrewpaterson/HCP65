@@ -44,6 +44,7 @@ protected:
 	uint32				muiCopy;			//Where the functions are.
 	uint32				muiScaledCopy;
 	uint32				muiScaledRows;
+	uint32				muiCopyRows;
 	bool				mbInCopy;
 	uint16				muiCopyS;
 	uint64				muiCopyStart;

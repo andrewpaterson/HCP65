@@ -1358,6 +1358,7 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopy__FPhPKhjj.axssy", &psKernal->uiMainCopy));
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledCopy__FPhPKhjjj.axssy", &psKernal->uiMainScaledCopy));
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledRows__FPC17SKernalScaledRows.ax", &psKernal->uiMainScaledRows));
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopyRows__FPC15SKernalCopyRows.ax", &psKernal->uiMainCopyRows));
 	AssertTrue(psKernal->cOS.GetSymbol("_CFatFile__Read", &uiAddress));
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatFile__Read"));

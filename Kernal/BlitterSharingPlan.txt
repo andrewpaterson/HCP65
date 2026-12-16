@@ -1,6 +1,6 @@
-Status: in progress 2026-12-16 — B1, B2, W15, B4 and Q4 built with their tests ("Part 1"), A1 measured
+Status: in progress 2026-12-16 — B1, B2, W15, B4, Q4 and Q5 built with their tests, A1 measured
 Next: A2 to A9 and B3 wait for the user's go
-Waiting on the user: Q5 (rows drawn by one routine first), the go for A2 to A9 and for B3
+Waiting on the user: the go for A2 to A9 and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -144,7 +144,9 @@ A1  Measure first.  On a Mainboard Full machine with Interleave="Instruction" (b
       and A6's fills of the whole picture.  Not: sprites, text, or anything of one short copy, where the
       call is most of it.
     - DRGView's frame could be at most 15% shorter, and will be less: it already waits 445 thousand cycles of it for its
-      coprocessors, and a copy made sooner while they run only makes that wait longer.
+      coprocessors, and a copy made sooner while they run only makes that wait longer (Q5 showed it: nothing gained).
+    - Since Q5 (below) the plain blits are quicker with one board, so three have less to save: at most 198 to 92 and 378
+      to 166 for the pictures, 75 to 41 for the window and 30 to 24 for the sprite.  The rest are as they were.
     - A row costs more than its bytes.  A picture's row is 1,397 cycles, 640 of them the board's; the rest is
       KernalMainCopy's setting up and BlitFlat's loop, a row at a time.  The scaled blit of the same size, whose rows are
       all KernalMainScaledRows', takes 1,080 a row though it works out each row's source.  So a plain blit is slower than
@@ -404,7 +406,7 @@ B1, B2 and B4 first, with their tests from B5: W10, W11 and W15 are faults today
 program (B1).  Then A1 to A5 and A7 with A8's tests, A9, and A6 if it is worth it.  Then B3.  The two parts don't need
 each other, so this can change.
 
-Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17) and has 14,827 with B1, B2, B4 and Q4 (2026-12-16,
+Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17) and has 14,567 with B1, B2, B4, Q4 and Q5 (2026-12-16,
 Release, hcp65build); measured again before A2.  The NMI handler and
 A4's code must stay in MPU RAM, out of the seldom code, and A5's too if a driver calls it from its blits.
 
@@ -464,3 +466,18 @@ Q5  A step before A2, from A1: a routine that draws a plain blit's rows, as Kern
         neither the NMI handler nor the satellites, and A4's job is the same loop, so MPU0 needs it for its own jobs.
     (b) Go straight to A2, and change BlitFlat once, in A5.
     Recommended (a): it is the smallest step, its gain is sure, and A8 then compares three boards with one at its best.
+    Answered 2026-12-16: (a).  Built the same day: KernalMainCopyRows (KernalCopy.asm), which BlitBoardRows gives a blit's
+    rows; and whole rows of an image as wide as the picture, which have nothing between them, are copies of 4,096 bytes
+    with no routine for rows at all, with or without a board.  Thousands of cycles, as A1's:
+
+                                      before (MPU0, MPU1)   after (MPU0, MPU1)
+        picture, 320 by 240              353    392            198    242
+        picture, direct                  689    718            378    418
+        window, 160 by 100               127    172             75    122
+        sprite, 32 by 32                  47     96             30     79
+
+    A window's row is 508 cycles, 320 of them the board's, where it was 1,026.  DRGView's frame is as long as it was,
+    2,606: MPU0 does about 180 thousand cycles less of work in it (the view's rows: VIDEO.DRV 157 to 14, KernalCopy.asm
+    594 to 558) and waits that much longer for the coprocessors, which work for 2,350 of it.  So sharing the boards will
+    hardly shorten it either.
+    The fills and the scaled blits are as they were: a fill's rows (A6) could go through the same routine.

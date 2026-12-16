@@ -393,7 +393,8 @@ struct STestKernal
 	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
 	uint32				uiMainCopy;			//KernalMainCopy,
 	uint32				uiMainScaledCopy;	//KernalMainScaledCopy
-	uint32				uiMainScaledRows;	//and KernalMainScaledRows (KernalCopy.asm), for TestHCP65KernalCopies.
+	uint32				uiMainScaledRows;	//KernalMainScaledRows
+	uint32				uiMainCopyRows;		//and KernalMainCopyRows (KernalCopy.asm), for TestHCP65KernalCopies.
 };
 
 

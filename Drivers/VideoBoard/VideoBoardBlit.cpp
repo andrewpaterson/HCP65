@@ -183,7 +183,9 @@ uint16 CKernalVideoBoard::BlitStart(uint16 uiUnit, const SKernalBlit* psBlit, in
 // rectangle, without those that are uiTransparent unless it is
 // KERNAL_COPY_OPAQUE.  Spans are only for an opaque one.  A row that
 // crosses from one of the process's banks to the next (which needn't be
-// next to it in main memory) is a copy from each.
+// next to it in main memory) is a copy from each.  Whole rows of an image
+// as wide as the picture follow one another in both, so they are one run
+// of pixels, not a copy a row.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, uint16 uiWidth, uint16 uiHeight, const int32* paiClip, uint16 uiTransparent)
@@ -204,6 +206,7 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 	uint8*	puiSource;
 	uint8*	puiDest;
 	uint32	uiInBank;
+	int32	iRows;
 
 	iLeft = (psBlit->iX > paiClip[VIDEO_CLIP_LEFT]) ? psBlit->iX : paiClip[VIDEO_CLIP_LEFT];
 	iRight = ((int32)psBlit->iX + uiWidth < paiClip[VIDEO_CLIP_RIGHT]) ? (int32)psBlit->iX + uiWidth : paiClip[VIDEO_CLIP_RIGHT];
@@ -249,9 +252,30 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 		}
 	}
 
+	uiCount = (uint16)(iRight - iLeft);
+	if (uiSpanRows == 0)
+	{
+		iRows = (int32)uiHeight - uiRow;
+		if (iRows > paiClip[VIDEO_CLIP_BOTTOM] - iY)
+		{
+			iRows = paiClip[VIDEO_CLIP_BOTTOM] - iY;
+		}
+		if (iRows <= 0)
+		{
+			return KERNAL_DRIVER_SUCCESS;
+		}
+		if ((uiCount == uiWidth) && (uiCount == muiWidth))
+		{
+			return BlitPixels(uiPixel, uiSource, (uint32)iRows * uiCount, uiTransparent) ? KERNAL_DRIVER_SUCCESS : KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		if (gpuiKernalBlitter)
+		{
+			return BlitBoardRows(uiPixel, uiSource, uiWidth, uiCount, (uint16)iRows, uiTransparent);
+		}
+	}
+
 	//A row is copied straight from the kernal's pointer to it while it is all in the bank the pointer is in, and the
 	//pointer is found again only when a row isn't.
-	uiCount = (uint16)(iRight - iLeft);
 	puiDest = (uint8*)(muiWindow + uiPixel);
 	if (puiSpans && !gpuiKernalBlitter && (iLeft == psBlit->iClipLeft) && KernalUserPointer(uiSource, NULL))
 	{
@@ -319,6 +343,59 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 		}
 	}
 	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// BlitFlat's without spans and with a Blitter Board: uiRows rows of uiCount
+// pixels from the process's uiSource, uiWidth apart, to the frame being
+// drawn's from uiPixel.  KernalMainCopyRows draws those that are all in one
+// of the process's banks; a row that crosses into the next, or is in a low
+// bank, is drawn here.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalVideoBoard::BlitBoardRows(uint32 uiPixel, uint32 uiSource, uint16 uiWidth, uint16 uiCount, uint16 uiRows, uint16 uiTransparent)
+{
+	SKernalCopyRows	sRows;
+	uint8*			puiSource;
+
+	sRows.puiDest = (uint8*)(muiWindow + uiPixel);
+	sRows.uiDestStride = muiWidth;
+	sRows.uiSourceStride = uiWidth;
+	sRows.uiRows = uiRows;
+	sRows.uiCount = uiCount;
+	sRows.uiTransparent = uiTransparent;
+	for (;;)
+	{
+		puiSource = KernalUserPointer(uiSource, NULL);
+		if (puiSource)
+		{
+			sRows.puiSource = puiSource;
+			KernalMainCopyRows(&sRows);
+			if (sRows.uiRows == 0)
+			{
+				return KERNAL_DRIVER_SUCCESS;
+			}
+			if (sRows.puiSource != puiSource)
+			{
+				//The next row may be all in the next bank.
+				uiSource += (uint32)(sRows.puiSource - puiSource);
+				continue;
+			}
+		}
+		if (!BlitPixels((uint32)sRows.puiDest - muiWindow, uiSource, uiCount, uiTransparent))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		sRows.uiRows--;
+		if (sRows.uiRows == 0)
+		{
+			return KERNAL_DRIVER_SUCCESS;
+		}
+		sRows.puiDest += muiWidth;
+		uiSource += uiWidth;
+	}
 }
 
 

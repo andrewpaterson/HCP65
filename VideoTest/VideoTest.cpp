@@ -551,6 +551,135 @@ uint16 VideoTestImages(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An image's pixel at (x, y) for VideoTestImageRows: every fifth is 0.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 VideoTestImagePixel(uint16 x, uint16 y)
+{
+	return ((x + y) % 5 == 0) ? 0 : (uint8)(x * 3 + y * 11 + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An image of uiWidth by uiHeight made at puiPixels and drawn at (x, y),
+// with uiClip pixels clipped from each of its sides and as many rows from
+// its top and its bottom: what is drawn is right, and the ground is left
+// beside it, above it and below it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool VideoTestImageRowsAt(uint8* puiPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, uint16 x, uint16 y, uint16 uiClip)
+{
+	static uint8	auiExpected[VIDEO_TEST_WIDTH];
+	uint16			uiImage;
+	uint16			uiLeft;
+	uint16			uiRight;
+	uint16			uiX;
+	uint16			uiY;
+	uint8			uiPixel;
+	uint8*			puiPixel;
+
+	puiPixel = puiPixels;
+	for (uiY = 0; uiY < uiHeight; uiY++)
+	{
+		for (uiX = 0; uiX < uiWidth; uiX++)
+		{
+			*puiPixel++ = VideoTestImagePixel(uiX, uiY);
+		}
+	}
+
+	//A pixel each side of it, where the picture has them.
+	uiLeft = (x > 0) ? (uint16)(x - 1) : 0;
+	uiRight = (x + uiWidth < VIDEO_TEST_WIDTH) ? (uint16)(x + uiWidth + 1) : VIDEO_TEST_WIDTH;
+	for (uiY = (uint16)(y - 1); uiY <= y + uiHeight; uiY++)
+	{
+		if (!VideoTestGround(uiLeft, uiY, (uint16)(uiRight - uiLeft)))
+		{
+			return false;
+		}
+	}
+	if ((KernalScreenAddImage(puiPixels, uiWidth, uiHeight, uiFlags, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS) ||
+		(VideoTestBlitImage(uiImage, x, y, uiClip > 0, x + uiClip, y + uiClip, x + uiWidth - uiClip, y + uiHeight - uiClip) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS))
+	{
+		return false;
+	}
+	for (uiY = (uint16)(y - 1); uiY <= y + uiHeight; uiY++)
+	{
+		memset(auiExpected, VIDEO_TEST_GROUND, uiRight - uiLeft);
+		if ((uiY >= y + uiClip) && (uiY < y + uiHeight - uiClip))
+		{
+			for (uiX = uiClip; uiX < uiWidth - uiClip; uiX++)
+			{
+				uiPixel = VideoTestImagePixel(uiX, (uint16)(uiY - y));
+				if ((uiPixel != 0) || !(uiFlags & KERNAL_IMAGE_TRANSPARENT))
+				{
+					auiExpected[x + uiX - uiLeft] = uiPixel;
+				}
+			}
+		}
+		if (!VideoTestPixels(uiLeft, uiY, auiExpected, (uint16)(uiRight - uiLeft)))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Images of several rows in each of two of the program's banks that aren't
+// next to each other in main memory: the first bank ending with a row and
+// in the middle of one, opaque and transparent, whole and clipped, as wide
+// as the picture, and one of a row and of a column.  They are drawn over
+// the row of the picture that is in two of main memory's banks (102: pixel
+// 65536 is its 257th).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 VideoTestImageRows(void)
+{
+	static const uint16	auiFlags[] = { 0, KERNAL_IMAGE_TRANSPARENT };
+	uint8*				puiNext;
+	uint16				i;
+
+	if ((KernalMapBanks((void*)0xC00000, 1) != KERNAL_RESULT_SUCCESS) ||
+		(KernalMapBanks((void*)0xC20000, 1) != KERNAL_RESULT_SUCCESS) ||
+		(KernalMapBanks((void*)0xC10000, 1) != KERNAL_RESULT_SUCCESS))
+	{
+		return 1;
+	}
+	puiNext = (uint8*)0xC10000;
+	for (i = 0; i < 2; i++)
+	{
+		if (!VideoTestImageRowsAt(puiNext - 200, 100, 5, auiFlags[i], 200, 100, 0) ||
+			!VideoTestImageRowsAt(puiNext - 250, 100, 5, auiFlags[i], 200, 100, 0))
+		{
+			return 2;
+		}
+		if (!VideoTestImageRowsAt(puiNext - 300, 100, 7, auiFlags[i], 200, 99, 1) ||
+			!VideoTestImageRowsAt(puiNext - 350, 100, 7, auiFlags[i], 200, 99, 2))
+		{
+			return 3;
+		}
+		if (!VideoTestImageRowsAt(puiNext - 2 * VIDEO_TEST_WIDTH, VIDEO_TEST_WIDTH, 4, auiFlags[i], 0, 100, 0) ||
+			!VideoTestImageRowsAt(puiNext - 1000, VIDEO_TEST_WIDTH, 8, auiFlags[i], 0, 100, 0) ||
+			!VideoTestImageRowsAt(puiNext - 1000, VIDEO_TEST_WIDTH, 5, auiFlags[i], 0, 100, 1))
+		{
+			return 4;
+		}
+		if (!VideoTestImageRowsAt(puiNext - 50, 100, 1, auiFlags[i], 200, 102, 0) ||
+			!VideoTestImageRowsAt(puiNext - 3, 1, 6, auiFlags[i], 256, 100, 0))
+		{
+			return 5;
+		}
+	}
+	return (KernalUnmapBanks((void*)0xC00000, 3) == KERNAL_RESULT_SUCCESS) ? 0 : 6;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The image pixel drawn at uiDrawn of uiDrawnSize from uiSize: the nearest,
 // ((2d + 1) x s) / 2n, counted from the end if bMirror.
 //
@@ -1226,6 +1355,11 @@ uint16 VideoTestScreen(bool bGraphics)
 	if (uiResult != 0)
 	{
 		return 20 + uiResult;
+	}
+	uiResult = VideoTestImageRows();
+	if (uiResult != 0)
+	{
+		return 90 + uiResult;
 	}
 	uiResult = VideoTestScaled(puiOpaque, uiOpaqueSize, puiTransparent, uiTransparentSize, bGraphics);
 	if (uiResult != 0)
