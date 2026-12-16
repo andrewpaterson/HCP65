@@ -159,6 +159,7 @@
     <None Include="MathTbls\LOG2.HEX" />
     <None Include="MathTbls\MULT.HEX" />
     <None Include="MathTbls\MathTables.txt" />
+    <None Include="MathTbls\MathTablesLoaded.asm" />
     <None Include="MathTbls\SIN.HEX" />
     <None Include="MathTbls\SQRT1.HEX" />
     <None Include="MathTbls\SQRT2.HEX" />

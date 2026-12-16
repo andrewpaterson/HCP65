@@ -285,8 +285,9 @@ run alone, from a copy of `Tests/TestCppCompiler65Lib/TestCppCompiler65Lib`:
 As each target's compile and run begins it writes `differential: <target> compiling` or `running` on stderr,
 flushed, so a process stopped for its time says where it was (`difftest.Outcome`).  It prints a line of JSON per
 target: `how` (`refused`, `ended`, `stopped` or `unfinished`), `compile_s`, `bytes` (the
-output's segments; the W65C816's include about 300 KB of Garth Wilson's maths tables, `MathMult.asm` and
-`MathInvert.asm`, when linked), `steps`, `status` (what main returned), `bad_accesses`, `frame_writes` (the W65C816's
+output's segments; the W65C816's leave out Garth Wilson's maths tables, which the runner loads above the heap at the
+addresses `Libc65/MathTbls/MathTablesLoaded.asm` gives, as the HCP65's kernal maps them outside a program: so the
+program has the 448 KB below the heap, 256 KB more; DifferentialTestingPlan.txt step 14), `steps`, `status` (what main returned), `bad_accesses`, `frame_writes` (the W65C816's
 stores into a caller's frame), `console` and `errors`.  Libc65's `stdio.cpp`, `host.cpp` and `math.cpp` and its library
 units are linked only if the program uses them.  A global the program never uses is kept, with its constructor
 (`CCPPCompileOptions::mbKeepUnusedObjects`, which the HCP65's builds leave off: CppParserTodo.txt question 12), as C++

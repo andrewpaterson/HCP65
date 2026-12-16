@@ -250,6 +250,9 @@
     <None Include="MathTbls\MathTables.txt">
       <Filter>MathTbls</Filter>
     </None>
+    <None Include="MathTbls\MathTablesLoaded.asm">
+      <Filter>MathTbls</Filter>
+    </None>
     <None Include="MathTbls\SIN.HEX">
       <Filter>MathTbls</Filter>
     </None>

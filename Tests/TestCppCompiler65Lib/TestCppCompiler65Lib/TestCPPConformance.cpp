@@ -9,6 +9,7 @@
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/NumberControl.h"
+#include "BaseLib/IntelHex.h"
 #include "Assembler65Lib/Asm65Memory.h"
 #include "CppCompiler65Lib/CPP65Builder.h"
 #include "CppCompilerLib/CPPTarget.h"
@@ -274,6 +275,7 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 	static const char*	aszExceptionsW65C816[] = { "BaseLib", "BankMallocator.cpp", "Libc65", "stdlibW65C816.asm", NULL };	//malloc's heap by banks.
 	CFileUtil			cFileUtil;
 	CChars				szLibc65;
+	CChars				szTables;
 	bool				bBuilt;
 	size				i;
 
@@ -322,7 +324,20 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 		TestCPP65LibrariesDirectory(&szLibc65, "Libc65");
 		szLibc65.Append("Libc65");
 		cFileUtil.FullPath(&szLibc65);
-		pcBuilder->AddMathTables(szLibc65.Text());
+		if (gbConformanceDifferential)
+		{
+			//The maths tables outside the program, where DifferentialTarget loads them, as the HCP65's kernal has them
+			//outside a program (DifferentialTestingPlan.txt step 14): MathTablesLoaded.asm gives their addresses.
+			pcBuilder->AddRuntime(szLibc65.Text());
+			szTables.Init(szLibc65);
+			cFileUtil.AppendToPath(&szTables, "MathTbls");
+			pcBuilder->AddUnit("MathTables", szTables.Text(), "MathTablesLoaded.asm");
+			szTables.Kill();
+		}
+		else
+		{
+			pcBuilder->AddMathTables(szLibc65.Text());
+		}
 		szLibc65.Kill();
 	}
 	bBuilt &= pcBuilder->AddSource("Test.cpp", szSource);
@@ -870,6 +885,59 @@ static void DifferentialAppendJSON(CChars* pszDest, const char* szText)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of Garth Wilson's maths tables, uiLength bytes from uiStart in the
+// Intel HEX file szHex of Libc65/MathTbls (the whole file if uiLength is
+// 0), put into memory at the program's symbol szSymbol, which
+// MathTablesLoaded.asm gives (DifferentialTestingPlan.txt step 14).  False,
+// with the error appended, if the file can't be read; a program that
+// doesn't name the symbol needs nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DifferentialLoadTable(CAsm65Memory* pcMemory, CCPP65Builder* pcBuilder, const char* szSymbol, const char* szHex, uint32 uiStart, uint32 uiLength, CChars* pszErrors)
+{
+	CIntelHex	cHex;
+	CChars		szPath;
+	uint8*		puiBytes;
+	int64		lliAddress;
+	uint32		i;
+	bool		bRead;
+
+	if (!pcBuilder->GetSymbol(szSymbol, &lliAddress))
+	{
+		return true;
+	}
+	TestCPP65LibrariesDirectory(&szPath, "Libc65");
+	szPath.Append("Libc65" _FS_ "MathTbls" _FS_);
+	szPath.Append(szHex);
+	cHex.Init();
+	bRead = cHex.Read(szPath.Text());
+	if (bRead)
+	{
+		if (uiLength == 0)
+		{
+			uiStart = cHex.GetLowAddress();
+			uiLength = (uint32)(cHex.GetEndAddress() - uiStart);
+		}
+		puiBytes = (uint8*)malloc(uiLength);
+		cHex.Fill(uiStart, uiLength, 0xFF, puiBytes);
+		for (i = 0; i < uiLength; i++)
+		{
+			pcMemory->SetByte((uint32)lliAddress + i, puiBytes[i]);
+		}
+		free(puiBytes);
+	}
+	else
+	{
+		pszErrors->Append("Can't read ")->Append(szPath.Text())->Append(": ")->Append(cHex.GetError())->AppendNewLine();
+	}
+	cHex.Kill();
+	szPath.Kill();
+	return bRead;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // TEST_CPP_DIFFERENTIAL's program built and run on one target: a line of
 // JSON on stdout saying whether it built (and the errors if not), how it
 // ended, the steps it ran and what it printed.  "how" is "refused" (not
@@ -877,7 +945,9 @@ static void DifferentialAppendJSON(CChars* pszDest, const char* szText)
 // started), "stopped" (stopped anywhere else) or "unfinished" (still running
 // after TEST_CPP_DIFFERENTIAL_STEPS million steps, 20 if not given).  On
 // the W65C816 a function's stores into its caller's frame are kept too
-// (CAsmW65C816FrameCheck), as the 65 suites keep them.  A line on stderr,
+// (CAsmW65C816FrameCheck), as the 65 suites keep them.  The W65C816's
+// maths tables are loaded outside the program (DifferentialLoadTable).
+// A line on stderr,
 // flushed, says when its compile and its run begin, so a process stopped
 // for taking too long says which it was in (DifferentialTestingPlan.txt
 // step 13).
@@ -926,6 +996,21 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 	uiBad = 0;
 	iStatus = 0;
 	szHow = "refused";
+	if (bBuilt && (pcTarget == TestCPPTargetW65C816()))
+	{
+		cMemory.Init(ASM65_MEMORY_LOW_SIZE);
+		cMemory.SetConsole(&szConsole);
+		cMemory.Load(cBuilder.GetOutput());
+
+		//MathMult.asm's MULT.HEX, all of it, and MathInvert.asm's upper half of INVERT.HEX: a program refused if either
+		//can't be read.
+		bBuilt = DifferentialLoadTable(&cMemory, &cBuilder, "MathMult", "MULT.HEX", 0, 0, &szErrors);
+		bBuilt &= DifferentialLoadTable(&cMemory, &cBuilder, "MathInvertHigh", "INVERT.HEX", 0x60000, 0x20000, &szErrors);
+		if (!bBuilt)
+		{
+			cMemory.Kill();
+		}
+	}
 	if (bBuilt)
 	{
 		fprintf(stderr, "differential: %s running\n", szTarget);
@@ -933,9 +1018,6 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 		uiBytes = cBuilder.GetOutput()->NumBytes();
 		if (pcTarget == TestCPPTargetW65C816())
 		{
-			cMemory.Init(ASM65_MEMORY_LOW_SIZE);
-			cMemory.SetConsole(&szConsole);
-			cMemory.Load(cBuilder.GetOutput());
 			cMemory.InitFast65816(&cFast);
 			cFast.Reset();
 			cCheck.Init(&cMemory, &cFast);
