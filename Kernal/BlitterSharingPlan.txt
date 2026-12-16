@@ -1,6 +1,5 @@
 Status: in progress 2026-12-16 — B1, B2, W15, B4, Q4 and Q5 built with their tests, A1 measured
-Next: A2 to A9 and B3 wait for the user's go
-Waiting on the user: the go for A2 to A9 and for B3
+Next: B3, then A2 to A9, with the corrections under Checked before building
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -398,6 +397,41 @@ What it can gain
   a frame.  A1 measures how much.  Its machine has MPU0 alone and would need the other two with a board each.
 - It costs the satellites.  A copy stops whatever the satellite was running, for as long as the board works.  The machine
   as a whole has no more processor time than before: the copy finishes sooner (Q1).
+
+
+Checked before building
+-----------------------
+
+The user asked for B3 and A2 to A9 on 2026-12-16, and for the plan to be checked first.  Read against the code, and each
+of these is how its step is built, whatever the step's own text says:
+
+P1  B3's room was to be found by MPU0 in the page it was sent.  That page is a copy from when the call was made: another
+    thread of the program can grow its heap into the same banks before the answer comes.  So MPU0 answers with the board's
+    banks, and the satellite finds the room in the program's own page, where nothing can come between.  MPU0 then needn't
+    know where the heap ends.  If there is no room the satellite gives the mapping back.
+P2  B3's Close: the banks must be out of the program's page before MPU0 lets the coprocessor go, not after the answer, or
+    another thread of it could write over the next program's memory.  So the satellite keeps which handle maps what.
+P3  A2 bounds a job's bytes, not its time.  4,096 rows of one byte are a job by its rule, and at about 170 cycles a row
+    would keep a satellite's interrupts off for about 28ms where the UART Board allows 0.69.  So a job's cost is bounded:
+    its bytes' time and its rows' together are no more than 4,096 bytes' take.
+P4  A5 signals again when a ring has stood still for longer than a job takes, which is 0.33ms, but the kernal's clock is a
+    tick, 3.9ms.  It counts its looks at the ring instead.  A signal too many does no harm.
+P5  A7's handshake: "one of them always sees the other" is true, but both can.  The satellite then leaves the job, as it
+    was taken back, while MPU0 sees it begun and holds a working satellite in reset.  So the satellite that sees a job
+    taken back says so, and MPU0, seeing one begun, waits a job's time for it to be done or left before it does anything.
+P6  A7's end of the lost satellite's programs can't be done where the loss is found: MPU0 is inside a driver with its
+    board's gate held, and closing their handles takes the gates.  It is left for the forwarding context, as the ends of
+    other processors' programs are now (gauiKernalEndsPending).  The loss may be found while that context is serving a
+    call from the satellite that was lost.
+P7  A9 with MPU0 having no Graphics Board: a row in a low bank goes through the bounce buffer, which A5 leaves to MPU0, and
+    MPU0 can't draw it.  So such a row is a satellite's job, finished before the buffer is used again.
+P8  Written before Q5: A2's job is SKernalCopyRows' fields, and A4's loop KernalMainCopyRows' without a stack.  A6's one
+    line of the colour is what FillRows makes already, so a narrow fill is shared with no more than its blit.
+
+Checked and right: W6 (an NMI latched before the first one's vector pull does nest, but before the handler's first
+instruction, so never in a job), the NMI pages' free bytes, that no board's driver starts a copy of its own as it loads
+(Only that handler ever starts a satellite's board), that every address a job names is main memory to all three, and that
+the calls forbid overlapping copies.
 
 
 Order
