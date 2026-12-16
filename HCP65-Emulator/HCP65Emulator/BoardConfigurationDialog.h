@@ -9,11 +9,12 @@
 #include "HCP65Lib/HCP65Mainboard.h"
 #include "HCP65Lib/HCP65VIA.h"
 #include "BoardScene.h"
+#include "BoardSpin.h"
 
 
 #define BOARD_CONFIGURATION_EMPTY		"Empty"		//A socket with no board, in its combo box.
-#define BOARD_CONFIGURATION_FRAME_MS	50			//Between one picture and the next.
-#define BOARD_CONFIGURATION_TURN_MS		30000		//How long the mainboard takes to go right round.
+#define BOARD_CONFIGURATION_FRAME_MS	50			//Between one picture and the next,
+#define BOARD_CONFIGURATION_FAST_FRAME_MS	16		//and while it's held or turning fast.
 #define BOARD_CONFIGURATION_SIDE_SPACE	160			//Each side of the picture and the rows when the dialog opens.
 #define BOARD_CONFIGURATION_ALL_BREAKOUTS	0x0F	//GetBreakouts: every VIA Breakout fitted.
 
@@ -35,6 +36,9 @@
 //
 //The picture's models are read while the dialog is up, on threads of the scene's (CBoardSceneDraw), as each can take
 //seconds the first time: a board appears in its socket when its model has been read, and the dialog answers meanwhile.
+//
+//The left button holds the picture: it stops turning, and turns with the pointer until it's let go, from when it slows (or
+//gets going again) to its own slow turn (CBoardSpin).
 //
 //The picture and the rows are in a column of BOARD_SCENE_WIDTH in the middle of the dialog, with what's left over shared out
 //either side, so they keep their size however wide the dialog is.  Mainboard Full's sockets are in two such columns under
@@ -73,7 +77,7 @@ protected:
 	CHCP65Mainboard*		mpcMainboard;
 	Ptr<CCanvas>			mpSceneCanvas;
 	Ptr<CBoardSceneDraw>	mpScene;		//NULL for no picture.
-	int64					miStartTime;	//When the mainboard started turning, -1 before it has.
+	CBoardSpin				mcSpin;			//How the mainboard turns.
 
 public:
 	void		Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene);
@@ -92,6 +96,10 @@ public:
 	void		TickScene(void);
 
 protected:
+	void		ScenePressed(int x, int y);
+	void		SceneLetGo(int x, int y);
+	void		SceneDragged(int x, int y);
+	void		SceneReleased(int x, int y);
 	void		AddMainboard(void);
 	void		AddProcessor(int iProcessor);
 	void		AddSocket(int iProcessor, int iSocket);

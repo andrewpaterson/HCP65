@@ -90,11 +90,13 @@ What the window shows comes from the boards across that thread boundary, under e
   ([`CBoardSceneDraw`]): the Small Mainboard, or Mainboard Full with a Processor Board in each processor socket
   fitted, its sockets placed from its PCB.  The models are KiCad's VRML exports, which take seconds to read, so each
   is read on one of four loader threads when first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as
-  every mesh is); the dialog answers meanwhile.  On Mainboard Full MPU0's sockets are one column and MPU1's and
-  MPU2's another, each with a check box for whether its Processor Board is fitted; a board needing a memory window
-  isn't offered to them ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes beside its combo box, or
-  on Mainboard Full, whose columns are too narrow, in a row under it.  Choosing another mainboard lays the dialog out
-  again where it is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket
+  every mesh is); the dialog answers meanwhile.  The left button holds the picture still and turns it with the
+  pointer; let go, it keeps the speed it was dragged at, which falls back to its slow turn ([`CBoardSpin`]).  It is lit
+  by the rasteriser's own light and one half as bright from the other side.  On Mainboard Full MPU0's sockets are one
+  column and MPU1's and MPU2's another, each with a check box for whether its Processor Board is fitted; a board
+  needing a memory window isn't offered to them ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes
+  beside its combo box, or on Mainboard Full, whose columns are too narrow, in a row under it.  Choosing another
+  mainboard lays the dialog out again where it is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket
   the other mainboard hasn't got has its board back when it's chosen again; the picture switches mainboards
   ([`CBoardSceneDraw::SetMainboard`]) and keeps the boards' models (`MultiprocessingPlan.txt` Q21).  OK writes
   the description and resets the HCP65; when the mainboard or the processors fitted changed, the app first takes

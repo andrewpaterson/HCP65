@@ -56,7 +56,7 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	maBreakoutBoxes.Init();
 	mpcMainboard = pcMainboard;
 	mpScene = pScene;
-	miStartTime = -1;
+	mcSpin.Init();
 	miWidth = 0;
 	mbSceneShown = false;
 	InitChoices();
@@ -100,6 +100,12 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	{
 		OMallocHeld<CCanvas>(mpSceneCanvas, mpDialog->GetWindow(), pScene);
 		mpSceneCanvas->SetAlignment(CSH_Center, CSV_Center);
+		mpSceneCanvas->SetCursor(NC_Hand);
+		mpSceneCanvas->SetCanGetFocus(true);  //Only what has the focus can be dragged (CFocus::StartDrag).
+		mpSceneCanvas->AddInputAction(CIC_ActivateComponent, this, &CBoardConfigurationDialog::ScenePressed)->SetKeepsLayout(true);
+		mpSceneCanvas->AddInputAction(CIC_ExecuteComponent, this, &CBoardConfigurationDialog::SceneLetGo)->SetKeepsLayout(true);
+		mpSceneCanvas->AddInputAction(CIC_ContDragSelect, this, &CBoardConfigurationDialog::SceneDragged)->SetKeepsLayout(true);
+		mpSceneCanvas->AddInputAction(CIC_StopDragSelect, this, &CBoardConfigurationDialog::SceneReleased)->SetKeepsLayout(true);
 		mpDialog->SetTicker(this, &CBoardConfigurationDialog::TickScene);
 	}
 	LayOut();
@@ -341,7 +347,7 @@ void CBoardConfigurationDialog::Class(void)
 	U_Pointer(mpcMainboard);
 	M_Pointer(mpSceneCanvas);
 	M_Pointer(mpScene);
-	U_Int64(miStartTime);
+	U_Unknown(CBoardSpin, mcSpin);
 }
 
 
@@ -397,7 +403,6 @@ void CBoardConfigurationDialog::TickScene(void)
 	const char*	aszTypes[BOARD_SCENE_NUM_TYPES];
 	bool		abStacks[BOARD_SCENE_NUM_TYPES];
 	bool		abFitted[HCP65_MAINBOARD_MAX_PROCESSORS];
-	int64		iNow;
 
 	if (!mbSceneShown)
 	{
@@ -408,15 +413,60 @@ void CBoardConfigurationDialog::TickScene(void)
 	GetStacks(aszTypes, abStacks);
 	mpScene->Load(aszTypes, abFitted, abStacks);
 
-	iNow = GetDebugTickCount();
-	if (miStartTime < 0)
-	{
-		miStartTime = iNow;
-	}
 	mpScene->SetBoards(aszTypes, abFitted, abStacks);
-	mpScene->SetYaw((float32)((iNow - miStartTime) % BOARD_CONFIGURATION_TURN_MS) * 6.28318530718f / BOARD_CONFIGURATION_TURN_MS);
+	mpScene->SetYaw(mcSpin.Advance(GetDebugTickCount()));
 	mpSceneCanvas->Invalidate();
-	mpDialog->GetWindow()->RequestTick(BOARD_CONFIGURATION_FRAME_MS);
+	mpDialog->GetWindow()->RequestTick((mcSpin.IsHeld() || mcSpin.IsFast()) ? BOARD_CONFIGURATION_FAST_FRAME_MS : BOARD_CONFIGURATION_FRAME_MS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The left button is down on the picture, which stops and is the
+// pointer's to turn until the drag ends (SceneReleased).
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::ScenePressed(int x, int y)
+{
+	mpDialog->GetWindow()->GetFocus()->StartDrag(FD_Select, x, y);  //Which stops any drag there was, so only then is it held.
+	mcSpin.Hold(x, mpSceneCanvas->GetInputTime());
+	mpDialog->GetWindow()->RequestTick(0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The button's come up.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::SceneLetGo(int x, int y)
+{
+	if (mcSpin.IsHeld())
+	{
+		mpDialog->GetWindow()->GetFocus()->StopDrag(FD_Select);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next tick, which is soon while it's held, draws it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::SceneDragged(int x, int y)
+{
+	mcSpin.Drag(x, mpSceneCanvas->GetInputTime());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The drag has ended.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::SceneReleased(int x, int y)
+{
+	mcSpin.Release(mpSceneCanvas->GetInputTime());
 }
 
 
