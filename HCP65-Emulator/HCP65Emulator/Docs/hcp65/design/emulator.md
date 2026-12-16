@@ -92,9 +92,10 @@ What the window shows comes from the boards across that thread boundary, under e
   is read on one of four loader threads when first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as
   every mesh is); the dialog answers meanwhile.  On Mainboard Full MPU0's sockets are one column and MPU1's and
   MPU2's another, each with a check box for whether its Processor Board is fitted; a board needing a memory window
-  isn't offered to them ([`CHCP65Mainboard::Fits`]).  Choosing another mainboard lays the dialog out again where it
-  is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket the other
-  mainboard hasn't got has its board back when it's chosen again; the picture switches mainboards
+  isn't offered to them ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes beside its combo box, or
+  on Mainboard Full, whose columns are too narrow, in a row under it.  Choosing another mainboard lays the dialog out
+  again where it is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket
+  the other mainboard hasn't got has its board back when it's chosen again; the picture switches mainboards
   ([`CBoardSceneDraw::SetMainboard`]) and keeps the boards' models (`MultiprocessingPlan.txt` Q21).  OK writes
   the description and resets the HCP65; when the mainboard or the processors fitted changed, the app first takes
   every board out and the machine down ([`CHCP65EmulatorApp::TakeDownMachine`]), changes the mainboard

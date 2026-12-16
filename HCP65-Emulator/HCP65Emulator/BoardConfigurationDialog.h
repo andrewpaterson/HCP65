@@ -30,8 +30,8 @@
 //
 //While a socket's combo box has the VIA Board, a check box for each of its VIA Breakouts is beside it (AB/CD is breakout
 //0), starting at the breakouts of the VIA Board in the socket now, or all four.  At least one stays ticked: unticking
-//the last ticks it again.  GetBreakouts is what was ticked.  They go beside the combo box, not under it, as the dialog's
-//height is set when it is shown.
+//the last ticks it again.  GetBreakouts is what was ticked.  On Mainboard Full, whose columns are too narrow for them
+//beside it, they are in a row of their own under it, and the dialog grows if its column has no room left for that.
 //
 //The picture's models are read while the dialog is up, on threads of the scene's (CBoardSceneDraw), as each can take
 //seconds the first time: a board appears in its socket when its model has been read, and the dialog answers meanwhile.
@@ -47,7 +47,7 @@ CONSTRUCTABLE(CBoardConfigurationDialog);
 DESTRUCTABLE(CBoardConfigurationDialog);
 protected:
 	Ptr<CDialog>			mpDialog;
-	Ptr<CForm>				mpRows;			//The middle column: the picture, the mainboard, then (but on Mainboard Full) a socket's label and combo box a row, its VIA Breakouts the row's right part.
+	Ptr<CForm>				mpRows;			//The middle column: the picture, the mainboard, then (but on Mainboard Full) a socket's label and combo box a row, its VIA Breakouts the row's right part (Mainboard Full's the row under).
 	Ptr<CForm>				mapProcessorRows[2];	//Mainboard Full's two columns of sockets under mpRows: MPU0's, then MPU1's and MPU2's.
 	Ptr<CGridContainer>		mpColumns;		//The side spaces, mpRows, and mpProcessors under it while Mainboard Full is chosen.
 	Ptr<CGridContainer>		mpProcessors;	//mapProcessorRows side by side.
@@ -66,8 +66,9 @@ protected:
 	int32					miWidth;		//What the dialog was shown at, kept when it is laid out again.
 	bool					mbSceneShown;	//The chosen mainboard has a model, and mpScene shows it.
 	CArrayInt				maiComboRows;		//Each combo box's row of mpRows (CForm::AddRow's).
-	CArray<CGridContainer>	maBreakouts;		//Each combo box's breakouts' check boxes, in column 2 of its row while it has the VIA Board.
-	CArrayInt				maiBreakoutsShown;	//Each combo box's breakouts are in mpRows.
+	CArray<CGridContainer>	maBreakouts;		//Each combo box's breakouts' check boxes, shown while it has the VIA Board.
+	CArrayInt				maiBreakoutRows;	//The row of its form they have to themselves on Mainboard Full, -1 for the right part of the combo box's.
+	CArrayInt				maiBreakoutsShown;	//Each combo box's breakouts are shown.
 	CArray<CCheckBox>		maBreakoutBoxes;	//HCP65_VIA_NUM_BREAKOUTS for each combo box.
 	CHCP65Mainboard*		mpcMainboard;
 	Ptr<CCanvas>			mpSceneCanvas;
@@ -105,7 +106,9 @@ protected:
 	static const char*	KnownType(const char* szType);
 	void		AddSideSpace(Ptr<CGridContainer> pGrid, int iColumn);
 	void		AddBreakouts(int iProcessor, int iSocket);
-	void		ShowBreakouts(void);
+	void		BoardChosen(void);
+	void		FitRows(void);
+	bool		ShowBreakouts(void);
 	void		GetStacks(const char** aszTypes, bool* abStacks);
 	void		BreakoutChanged(CCheckBox* pcBox);
 };

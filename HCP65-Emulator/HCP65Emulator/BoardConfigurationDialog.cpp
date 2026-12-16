@@ -4,6 +4,7 @@
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/ClearCanvasDraw.h"
+#include "WindowLib/FillContainer.h"
 #include "WindowLib/Label.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
 #include "BoardConfigurationDialog.h"
@@ -33,6 +34,8 @@ static const EHCP65Mainboard	gaeBoardConfigurationMainboards[] = { HMB_Small, HM
 void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, CHCP65Mainboard* pcMainboard, Ptr<CBoardSceneDraw> pScene)
 {
 	Ptr<CCanvas>		pGap;
+	Ptr<CGridContainer>	pColumn;
+	Ptr<CFillContainer>	pUnder;
 	size				i;
 	int					iProcessor;
 
@@ -48,6 +51,7 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	maiComboProcessors.Init();
 	maiComboRows.Init();
 	maBreakouts.Init();
+	maiBreakoutRows.Init();
 	maiBreakoutsShown.Init();
 	maBreakoutBoxes.Init();
 	mpcMainboard = pcMainboard;
@@ -71,7 +75,8 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	mpSocketRows = mpRows;
 	maComboForms.Init();
 
-	//Mainboard Full's two columns of sockets, under mpRows while it's chosen.
+	//Mainboard Full's two columns of sockets, under mpRows while it's chosen.  What the taller needs over the other is
+	//under the other's rows, so both start at the top.
 	OMallocHeld<CGridContainer>(mpProcessors, mpDialog->GetWindow());
 	mpProcessors->SetAlignment(CSH_Center, CSV_Top);
 	for (i = 0; i < 2; i++)
@@ -79,7 +84,12 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 		mapProcessorRows[i] = OMalloc<CForm>(mpDialog->GetWindow(), psLook);
 		mapProcessorRows[i]->SetDesiredSize((BOARD_SCENE_WIDTH - psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2) / 2, -1);
 		mapProcessorRows[i]->SetAlignment(CSH_Left, CSV_Top);
-		mpProcessors->AddComponent(mapProcessorRows[i], (int)i * 2, 0);
+		pColumn = OMalloc<CGridContainer>(mpDialog->GetWindow());
+		pColumn->AddComponent(mapProcessorRows[i], 0, 0);
+		pUnder = OMalloc<CFillContainer>(mpDialog->GetWindow());
+		pUnder->SetDesiredSize(1, 0);
+		pColumn->AddComponent(pUnder, 0, 1, 1, 1, 0, 1);
+		mpProcessors->AddComponent(pColumn, (int)i * 2, 0);
 	}
 	pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(psLook->pcTheme->GetColour(TC_DialogBackground)));
 	pGap->SetDesiredSize(psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2, 1);
@@ -220,6 +230,8 @@ void CBoardConfigurationDialog::RemoveRows(void)
 	maiComboRows.Kill();
 	maiComboRows.Init();
 	maBreakouts.RemoveAll();
+	maiBreakoutRows.Kill();
+	maiBreakoutRows.Init();
 	maiBreakoutsShown.Kill();
 	maiBreakoutsShown.Init();
 	maBreakoutBoxes.RemoveAll();
@@ -323,6 +335,7 @@ void CBoardConfigurationDialog::Class(void)
 	U_Data(bool[HCP65_MAINBOARD_MAX_PROCESSORS], mabFitted);
 	U_Unknown(CArrayInt, maiComboRows);
 	M_Embedded(maBreakouts);
+	U_Unknown(CArrayInt, maiBreakoutRows);
 	U_Unknown(CArrayInt, maiBreakoutsShown);
 	M_Embedded(maBreakoutBoxes);
 	U_Pointer(mpcMainboard);
@@ -344,6 +357,7 @@ void CBoardConfigurationDialog::Free(void)
 	}
 	RemoveEvents();
 	maiBreakoutsShown.Kill();
+	maiBreakoutRows.Kill();
 	maiComboRows.Kill();
 	maiComboProcessors.Kill();
 	maiComboSockets.Kill();
@@ -565,10 +579,7 @@ void CBoardConfigurationDialog::MainboardChanged(void)
 	KeepChoices();
 	meMainboard = eChosen;
 	LayOut();
-	if (miWidth > 0)
-	{
-		mpDialog->Fit(miWidth);
-	}
+	FitRows();
 	mpDialog->GetWindow()->GetFocus()->SetFocus(mpMainboardCombo);
 	if (mbSceneShown)
 	{
@@ -676,7 +687,7 @@ void CBoardConfigurationDialog::AddSocket(int iProcessor, int iSocket)
 	}
 	pCombo->Select(iSelected);
 	pCombo->SetAlignment(CSH_Stretch, CSV_Center);
-	pCombo->GetSelectionEvent()->Add(this, &CBoardConfigurationDialog::ShowBreakouts);
+	pCombo->GetSelectionEvent()->Add(this, &CBoardConfigurationDialog::BoardChosen);
 	iRow = mpSocketRows->AddRow(szLabel, pCombo);
 
 	maCombos.Add(pCombo);
@@ -691,8 +702,9 @@ void CBoardConfigurationDialog::AddSocket(int iProcessor, int iSocket)
 //////////////////////////////////////////////////////////////////////////
 //
 // The check boxes of iSocket's VIA Breakouts, ticked as the choices have
-// them (the VIA Board in it now's, or all four).  They aren't in the rows
-// until ShowBreakouts puts them there.
+// them (the VIA Board in it now's, or all four).  ShowBreakouts puts them
+// in the socket's row; Mainboard Full's columns are too narrow for that,
+// so there they're a row of their own under it, hidden until wanted.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
@@ -704,7 +716,10 @@ void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
 	char				szCaption[8];
 	uint8				uiFitted;
 	int					i;
+	int32				iRow;
+	bool				bOwnRow;
 
+	bOwnRow = meMainboard == HMB_Full;
 	uiFitted = mauiBreakouts[iProcessor * HCP65_NUM_DEVICE_SLOTS + iSocket];
 
 	pcTheme = mpDialog->GetLook()->pcTheme;
@@ -712,9 +727,12 @@ void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
 	pGrid->SetAlignment(CSH_Left, CSV_Center);
 	for (i = 0; i < HCP65_VIA_NUM_BREAKOUTS; i++)
 	{
-		pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pcTheme->GetColour(TC_DialogBackground)));
-		pGap->SetDesiredSize(pcTheme->GetMetric(TM_DialogLabelGap), 1);
-		pGrid->AddComponent(pGap, i * 2, 0);
+		if (!bOwnRow || (i > 0))
+		{
+			pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pcTheme->GetColour(TC_DialogBackground)));
+			pGap->SetDesiredSize(pcTheme->GetMetric(TM_DialogLabelGap), 1);
+			pGrid->AddComponent(pGap, i * 2, 0);
+		}
 
 		snprintf(szCaption, sizeof(szCaption), "%s/%s", CHCP65VIABoard::GetVIAName(i * 2), CHCP65VIABoard::GetVIAName(i * 2 + 1));
 		pBox = OMalloc<CCheckBox>(mpDialog->GetWindow(), pcTheme, szCaption, (uiFitted & (1 << i)) != 0);
@@ -723,19 +741,58 @@ void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
 		pGrid->AddComponent(pBox, i * 2 + 1, 0);
 		maBreakoutBoxes.Add(pBox);
 	}
+	iRow = -1;
+	if (bOwnRow)
+	{
+		iRow = mpSocketRows->AddRow(NULL, pGrid);
+		mpSocketRows->HideRow(iRow);
+	}
 	maBreakouts.Add(pGrid);
+	maiBreakoutRows.Add(iRow);
 	maiBreakoutsShown.Add(0);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each combo box's breakouts are beside it while it has the VIA Board.
+// A socket's board was chosen.  Mainboard Full's breakouts take a row when
+// shown, so its dialog is sized to its rows once the combo box's event is
+// over.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardConfigurationDialog::ShowBreakouts(void)
+void CBoardConfigurationDialog::BoardChosen(void)
+{
+	if (ShowBreakouts() && (meMainboard == HMB_Full))
+	{
+		mpDialog->GetWindow()->Post(this, &CBoardConfigurationDialog::FitRows);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The dialog as tall as its rows need now, where it is (CDialog::Fit).
+//
+//////////////////////////////////////////////////////////////////////////
+void CBoardConfigurationDialog::FitRows(void)
+{
+	if (miWidth > 0)
+	{
+		mpDialog->Fit(miWidth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each combo box's breakouts are beside it, or in their own row under it,
+// while it has the VIA Board.  True if any came or went.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBoardConfigurationDialog::ShowBreakouts(void)
 {
 	size	i;
+	int32	iOwnRow;
 	bool	bWanted;
 	bool	bShown;
 	bool	bChanged;
@@ -745,14 +802,29 @@ void CBoardConfigurationDialog::ShowBreakouts(void)
 	{
 		bWanted = strcmp(maCombos.Get(i)->GetSelectedText(), HCP65_VIA_BOARD_NAME) == 0;
 		bShown = maiBreakoutsShown.GetValue(i) != 0;
+		iOwnRow = maiBreakoutRows.GetValue(i);
 		if (bWanted && !bShown)
 		{
-			maComboForms.Get(i)->AddPair(maiComboRows.GetValue(i), NULL, maBreakouts.Get(i));
+			if (iOwnRow >= 0)
+			{
+				maComboForms.Get(i)->ShowRow(iOwnRow);
+			}
+			else
+			{
+				maComboForms.Get(i)->AddPair(maiComboRows.GetValue(i), NULL, maBreakouts.Get(i));
+			}
 			bChanged = true;
 		}
 		else if (!bWanted && bShown)
 		{
-			maComboForms.Get(i)->RemovePair(maiComboRows.GetValue(i), maBreakouts.Get(i));
+			if (iOwnRow >= 0)
+			{
+				maComboForms.Get(i)->HideRow(iOwnRow);
+			}
+			else
+			{
+				maComboForms.Get(i)->RemovePair(maiComboRows.GetValue(i), maBreakouts.Get(i));
+			}
 			bChanged = true;
 		}
 		maiBreakoutsShown.SetValue(i, bWanted ? 1 : 0);
@@ -761,6 +833,7 @@ void CBoardConfigurationDialog::ShowBreakouts(void)
 	{
 		mpDialog->GetWindow()->InvalidateLayout();
 	}
+	return bChanged;
 }
 
 
