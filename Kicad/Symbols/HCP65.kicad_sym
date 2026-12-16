@@ -96082,7 +96082,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "Microcode_Memory_4K_x_24"
+	(symbol "Microcode_Memory"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -96098,7 +96098,7 @@
 				)
 			)
 		)
-		(property "Value" "Microcode Memory 4K x 24"
+		(property "Value" "Microcode Memory"
 			(at 13.97 3.175 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96109,7 +96109,7 @@
 				)
 			)
 		)
-		(property "Footprint" "HCP65_Parts:HCP65_Microcode_Memory_4K_x_24"
+		(property "Footprint" "HCP65_Parts:HCP65_Microcode_Memory"
 			(at 7.62 -76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96131,7 +96131,7 @@
 				)
 			)
 		)
-		(property "Description" "Microcode Memory 4K x 24"
+		(property "Description" "Microcode Memory"
 			(at 7.62 -73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96142,7 +96142,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "Microcode Memory 4K x 24"
+		(property "Silkscreen" "Microcode Memory"
 			(at 7.62 -78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96153,7 +96153,7 @@
 				)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory/Microcode Memory.kicad_sch"
 			(at 7.62 -84.455 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96164,7 +96164,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCP65 Microcode Memory 4K x 24"
+		(property "ki_keywords" "HCP65 Microcode Memory"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -96175,7 +96175,7 @@
 				)
 			)
 		)
-		(symbol "Microcode_Memory_4K_x_24_0_1"
+		(symbol "Microcode_Memory_0_1"
 			(polyline
 				(pts
 					(xy 0 1.905) (xy 27.94 1.905) (xy 27.94 -70.485) (xy 0 -70.485) (xy 0 1.905)
@@ -96189,7 +96189,7 @@
 				)
 			)
 		)
-		(symbol "Microcode_Memory_4K_x_24_1_1"
+		(symbol "Microcode_Memory_1_1"
 			(pin output line
 				(at -5.08 0 0)
 				(length 5.08)

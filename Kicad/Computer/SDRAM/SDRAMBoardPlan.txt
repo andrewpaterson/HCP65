@@ -1,7 +1,7 @@
 Status: in progress 2026-12-12 — steps 1 and 2 drawn, reviewed and redrawn for a byte every two Main CLKs, the
         review's faults fixed but 4 (the 12V to 5V regulator) and 5 (the main memory slot); H1-H5 built and
         reviewed: two sockets of the 56 pin SDRAM 64MB, every chip but the regulators and the Device ROM on
-        daughter boards (four new: Microcode Memory 4K x 24, SDRAM Clock, SDRAM Data Path, SDRAM Conditions)
+        daughter boards (four new: Microcode Memory, SDRAM Clock, SDRAM Data Path, SDRAM Conditions)
 Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description; H6, the new
       boards' tester descriptions
 Waiting on the user: Update PCB from Schematic on the SDRAM, Counter 16bit and State Reader 8bit Boards, and
@@ -423,7 +423,7 @@ Parts, beyond step 1, since H5: 12 daughter boards and R5 (10K, CKE low until th
 section names the chips by their numbers as they were loose; they went (H2-H5):
   - Clocks, B30 (SDRAM Clock): IC9 (74LVC74, Half CLK and Main Window), IC7 (74LVC2G74, Run), IC6 (74LVC1G34, SDRAM
     CLK), IC8's clock inverters, R2-R4 (33 ohms in series with Sequencer CLK, Counter CLK and SDRAM CLK).
-  - Microcode, B29 (Microcode Memory 4K x 24): IC12-IC14 (the SRAMs, now three 5V IS61C256AL-12TLIs, HQ1, so IC48,
+  - Microcode, B29 (Microcode Memory): IC12-IC14 (the SRAMs, now three 5V IS61C256AL-12TLIs, HQ1, so IC48,
     their 3.3V, went), IC10 (74LVC139, a lane's write strobe, now enabled by a NAND of Write Microcode and ~Run),
     IC15-IC17 (74LVC541, the device bus to the lanes), IC18-IC20 (74LVC273, the microword).  B20 (Selector 12bit,
     the run or load address) and B19 (Counter 16bit, the load counter) stay.
@@ -483,7 +483,7 @@ The boards, with the signals each needs (counted from the netlist; power pins on
                               and C4).  IC38's four strobe inverters go: the board
                               inverts its own Latch strobes
   New:
-  Microcode Memory 4K x 24    IC10, IC12-IC20 and IC11's Microcode Write gate        50   56 pins,
+  Microcode Memory            IC10, IC12-IC20 and IC11's Microcode Write gate        50   56 pins,
                               (a 74LVC1G00 there: ~Write = NAND(Write Microcode,              W22.86mm
                               ~Run)), IC48 gone: the SRAMs, the load buffers and
                               lanes, and the microword register (address A0-A11,
@@ -564,7 +564,7 @@ against what is inside the pin rows (W15.24mm boards are about 12.5mm wide insid
   Decoder 3-to-8: was IC40 alone on a 24 pin board, every pin out; a board for one chip was pointless, so IC40 went
   onto the SDRAM Conditions board (2026-12-12).
 
-  Microcode Memory 4K x 24 (56 pins, W22.86mm, 26.7 x 80.0mm; HQ1): IC10 (74LVC139), IC12-IC14 (IS61C256AL-12TLI),
+  Microcode Memory (56 pins, W22.86mm, 26.7 x 80.0mm; HQ1): IC10 (74LVC139), IC12-IC14 (IS61C256AL-12TLI),
   IC15-IC17 (74LVC541), IC18-IC20 (74LVC273), a 74LVC1G00 (~Write).  About 875mm² of 1,560, 56%.  It went to 64 pins for
   routing room (2026-12-13), and came back to 56 the same day once I'd placed the parts by hand in the 56 pin length:
   three lanes of SRAM, '541 and '273, the '139 and the 1G00 between them.  The header was then re-pinned from that
@@ -684,8 +684,8 @@ Steps (each needs the word to build):
       (Presence), B25 (Status), B26 (byte count), B27 (column) and B28 (refresh) in place of IC4, IC5, IC27-IC33,
       IC35, IC36 and IC47, and IC38's and IC8's strobe inverters; Column Ones is IC34, IC49 and IC50 (three 1G11s,
       HQ2) and the refresh tick IC37, loose until H5 puts them on the Conditions board.)
-  H3. Microcode Memory 4K x 24 (HQ1, HQ4); the SDRAM Board's IC12-IC14 change with it, and IC48 goes.  (Built
-      2026-12-12: Kicad/Computer/SDRAM/Microcode Memory 4K x 24, its symbol and footprint; ~Microcode Write
+  H3. Microcode Memory (HQ1, HQ4); the SDRAM Board's IC12-IC14 change with it, and IC48 goes.  (Built
+      2026-12-12: Kicad/Computer/SDRAM/Microcode Memory, its symbol and footprint; ~Microcode Write
       one 74LVC1G00, as above.)
   H4. SDRAM Clock, SDRAM Data Path and Decoder 3-to-8.  (Built 2026-12-12: SDRAM Clock and SDRAM Data Path, each in
       its folder in Kicad/Computer/SDRAM with its symbol and footprint; the Decoder 3-to-8 was drawn too, then its one

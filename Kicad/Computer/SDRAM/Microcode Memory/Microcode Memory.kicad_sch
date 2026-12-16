@@ -5,7 +5,7 @@
 	(uuid "c951154c-cb96-59f8-b21d-00556eab6b29")
 	(paper "A3")
 	(title_block
-		(title "Microcode Memory 4K x 24")
+		(title "Microcode Memory")
 		(date "2026-12-12")
 		(rev "V0")
 	)
@@ -8664,7 +8664,7 @@
 			(uuid "058fa883-8661-46c2-b2c1-6978b6e028b2")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C5")
 					(unit 1)
@@ -8743,7 +8743,7 @@
 			(uuid "87a36f31-1d6d-4f36-93c6-814791cb5824")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C7")
 					(unit 1)
@@ -8822,7 +8822,7 @@
 			(uuid "fac46d3e-7403-4843-9ef9-52325ca1ee32")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C12")
 					(unit 1)
@@ -8901,7 +8901,7 @@
 			(uuid "a6c5be78-f6d0-4f2d-aea7-cd6ce6a5ba51")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C11")
 					(unit 1)
@@ -9111,7 +9111,7 @@
 			(uuid "59ed7eb3-09cc-4d7a-a04b-581b90acec73")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC5")
 					(unit 1)
@@ -9287,7 +9287,7 @@
 			(uuid "9edf7708-61c1-4252-b4ed-7f445660f168")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC12")
 					(unit 1)
@@ -9366,7 +9366,7 @@
 			(uuid "3d7b444c-4a56-4213-be7c-4046ae9be7c1")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C9")
 					(unit 1)
@@ -9445,7 +9445,7 @@
 			(uuid "4602fd38-5621-406d-9e54-8cab5456c5dc")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C3")
 					(unit 1)
@@ -9524,7 +9524,7 @@
 			(uuid "031f6bd5-8129-45f3-b091-738e1969fc0c")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C13")
 					(unit 1)
@@ -9747,7 +9747,7 @@
 			(uuid "6faefd53-382d-452d-8b0f-5a83dc541a7e")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC4")
 					(unit 1)
@@ -9947,7 +9947,7 @@
 			(uuid "d77ff861-79bb-4e87-aa5f-2187b44b7946")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC8")
 					(unit 1)
@@ -10157,7 +10157,7 @@
 			(uuid "edac1d72-ba25-4009-b34d-40d5d0be1a91")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC7")
 					(unit 1)
@@ -10380,7 +10380,7 @@
 			(uuid "3f06813c-caa5-44a8-89ca-833ad9cf34a1")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC3")
 					(unit 1)
@@ -10459,7 +10459,7 @@
 			(uuid "31cc1c08-7ebc-4adf-ad8c-3d71177705db")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C1")
 					(unit 1)
@@ -10538,7 +10538,7 @@
 			(uuid "c58b8b65-9640-400c-9cbc-ddeb0ff3dc17")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C10")
 					(unit 1)
@@ -10779,7 +10779,7 @@
 			(uuid "376bbdfb-2180-4a8c-b7a7-7df5fd3a3b68")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "J1")
 					(unit 1)
@@ -10966,7 +10966,7 @@
 			(uuid "febd1a2a-e039-439e-9e9b-98e7f58c043e")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC1")
 					(unit 1)
@@ -11045,7 +11045,7 @@
 			(uuid "96f9eac7-c2c3-4bb9-b32f-de9a7838bbc6")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C2")
 					(unit 1)
@@ -11199,7 +11199,7 @@
 			(uuid "88b22d7b-8820-41aa-8886-5fb2426c59cd")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC11")
 					(unit 1)
@@ -11278,7 +11278,7 @@
 			(uuid "9809804c-5fc0-4fcc-a2ae-e5d31494e478")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C8")
 					(unit 1)
@@ -11357,7 +11357,7 @@
 			(uuid "f7658211-f553-4faa-b911-5415a3b33ad8")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C4")
 					(unit 1)
@@ -11580,7 +11580,7 @@
 			(uuid "6ae5d860-7213-4cec-8ad6-b026a7de5046")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC2")
 					(unit 1)
@@ -11780,7 +11780,7 @@
 			(uuid "4d11b307-8f6e-4c2e-a2a9-65d0e1da0be1")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC9")
 					(unit 1)
@@ -11859,7 +11859,7 @@
 			(uuid "64a2b47e-b83b-44de-8a67-d2c7eac077fd")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "C6")
 					(unit 1)
@@ -12069,7 +12069,7 @@
 			(uuid "36ac4480-67d0-4520-9826-9040b8303fbf")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC6")
 					(unit 1)
@@ -12269,7 +12269,7 @@
 			(uuid "a3807bd2-88f9-4817-8251-db97b33e8e4e")
 		)
 		(instances
-			(project "Microcode Memory 4K x 24"
+			(project "Microcode Memory"
 				(path "/c951154c-cb96-59f8-b21d-00556eab6b29"
 					(reference "IC10")
 					(unit 1)

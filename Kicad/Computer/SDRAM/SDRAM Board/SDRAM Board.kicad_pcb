@@ -13618,12 +13618,12 @@
 			)
 		)
 	)
-	(footprint "HCP65_Parts:HCP65_Microcode_Memory_4K_x_24"
+	(footprint "HCP65_Parts:HCP65_Microcode_Memory"
 		(layer "F.Cu")
 		(uuid "9cc6d95c-1b24-4d3b-a6fb-ef6699213814")
 		(at 212.09 -149.86 -90)
-		(descr "HCP65 Microcode Memory 4K x 24")
-		(tags "HCP65 Microcode Memory 4K x 24")
+		(descr "HCP65 Microcode Memory")
+		(tags "HCP65 Microcode Memory")
 		(property "Reference" "B29"
 			(at 11.43 -3.81 270)
 			(layer "F.SilkS")
@@ -13635,7 +13635,7 @@
 				)
 			)
 		)
-		(property "Value" "Microcode Memory 4K x 24"
+		(property "Value" "Microcode Memory"
 			(at 11.43 77.47 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -13660,7 +13660,7 @@
 				)
 			)
 		)
-		(property "Description" "Microcode Memory 4K x 24"
+		(property "Description" "Microcode Memory"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -13673,7 +13673,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "Microcode Memory 4K x 24"
+		(property "Silkscreen" "Microcode Memory"
 			(at 11.557 75.311 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -13686,7 +13686,7 @@
 				)
 			)
 		)
-		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.kicad_sch"
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory/Microcode Memory.kicad_sch"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -14384,7 +14384,7 @@
 			(uuid "92765f75-ea73-4a90-b6eb-deb997e8e1ad")
 		)
 		(embedded_fonts no)
-		(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory 4K x 24/Microcode Memory 4K x 24.wrl"
+		(model "${_658_COMPUTER_}/Kicad/Computer/SDRAM/Microcode Memory/Microcode Memory.wrl"
 			(offset
 				(xyz 0 0 3)
 			)

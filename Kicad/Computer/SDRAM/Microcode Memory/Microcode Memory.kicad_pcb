@@ -8,7 +8,7 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "Microcode Memory 4K x 24")
+		(title "Microcode Memory")
 		(date "2026-12-12")
 		(rev "V0")
 	)
@@ -169,7 +169,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/ef5adbd0-cf4b-51e0-b94b-1e89f7e07691")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -364,7 +364,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/1947b9a3-f4ed-57f5-a718-b77103a59948")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -657,7 +657,7 @@
 		)
 		(path "/40ea6cd7-8032-5cf7-8d24-3a5fc1e4b63d")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -917,7 +917,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/4c4399f9-320f-5a6e-9f06-dcf4bc5d5c41")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1112,7 +1112,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/02059e46-88a3-5c9c-a3af-11e7c95ef3ab")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1379,7 +1379,7 @@
 		)
 		(path "/faf6c38c-de29-58e0-a3da-7c8919ee5f32")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1787,7 +1787,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/198456ba-58ce-580b-9d88-aa5ea45e9573")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1982,7 +1982,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/d694e1f8-cea5-5bfe-83a4-f7096f28b2f4")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -2177,7 +2177,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/db52169c-69e9-5832-81a2-771e0540a9c0")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -2378,7 +2378,7 @@
 		(property ki_fp_filters "Connector*:*_2x??_*")
 		(path "/af4643da-bf23-56ea-904a-cc64a16d6d37")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -3288,7 +3288,7 @@
 		)
 		(path "/f0de28fc-be7c-5c6e-9316-54b0d006130a")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -3780,7 +3780,7 @@
 		)
 		(path "/80883a7e-d167-5e03-8dba-e1e2598768c2")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -4260,7 +4260,7 @@
 		)
 		(path "/50eeb950-e801-54db-baaa-7dcbdd92272b")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -4740,7 +4740,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/4db5d23e-a8cd-5c24-b908-ee8f4d96fa72")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -5019,7 +5019,7 @@
 		)
 		(path "/34414730-f1b7-5948-94a5-c50f591041cf")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -5499,7 +5499,7 @@
 		)
 		(path "/90f25c69-3fdb-510e-86a1-88e58c98f4db")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -6059,7 +6059,7 @@
 		)
 		(path "/b9e7bcf0-baab-5f4d-bcb2-95f9cd211ac5")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -6420,7 +6420,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/4d38c814-92f1-5f4f-8e3e-4071a7b1f80a")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -6615,7 +6615,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/c7ffa95a-63cf-5b96-86fc-3e972b3fb897")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -6811,7 +6811,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/a90972c2-a1ef-546e-a94e-6cb747d0e596")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -7078,7 +7078,7 @@
 		)
 		(path "/e6123c70-eb21-5457-bb4a-2017a8422fe1")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -7635,7 +7635,7 @@
 		)
 		(path "/d6527ab3-75f9-5f93-86cf-589fe715796c")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -7978,7 +7978,7 @@
 		)
 		(path "/eb9f308f-c683-5b0f-bfbc-28c16ee93b57")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -8458,7 +8458,7 @@
 		)
 		(path "/7b8b0d4d-d773-5456-8bc3-4cc46bdde4e2")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -8866,7 +8866,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/34223ea5-ee23-5c3d-9e5b-619d0ea848eb")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -9061,7 +9061,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/ac1de1bf-cfa1-58ff-a146-ec2b4322c326")
 		(sheetname "/")
-		(sheetfile "Microcode Memory 4K x 24.kicad_sch")
+		(sheetfile "Microcode Memory.kicad_sch")
 		(units
 			(unit
 				(name "A")

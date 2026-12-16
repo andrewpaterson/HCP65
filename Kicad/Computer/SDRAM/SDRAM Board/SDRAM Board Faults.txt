@@ -302,7 +302,7 @@ Every chip onto a daughter board (2026-12-12, SDRAMBoardPlan.txt H1-H5)
 The board was redrawn with two sockets of the 56 pin SDRAM 64MB (B11, B12; H1) and every chip but the regulators and the
 Device ROM on daughter boards, so each can be tested alone.  The faults above name the parts as they were; they went:
 IC4-IC5 to B24 (State Reader 8bit, Presence) and IC47 to B25 (Status); IC27-IC30 to B26, IC31-IC33 to B27, IC35-IC36 to
-B28 (Counter 16bits); IC10 and IC12-IC20 to B29 (Microcode Memory 4K x 24, the SRAMs now the 5V IS61C256AL, and IC48
+B28 (Counter 16bits); IC10 and IC12-IC20 to B29 (Microcode Memory, the SRAMs now the 5V IS61C256AL, and IC48
 gone); IC6, IC7, IC9 and R2-R4 to B30 (SDRAM Clock); IC43-IC46 to B31 (SDRAM Data Path); IC21-IC25, IC34, IC37, IC40 and
 the gates of IC8, IC11, IC26, IC38 and IC39 to B33 (SDRAM Conditions).  Their numbers are left unused.
 

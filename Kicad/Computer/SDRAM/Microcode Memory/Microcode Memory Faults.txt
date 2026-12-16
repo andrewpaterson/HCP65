@@ -1,5 +1,5 @@
-Microcode Memory 4K x 24 - schematic faults
-===========================================
+Microcode Memory - schematic faults
+===================================
 
 From the review of 2026-12-12, as drawn (SDRAMBoardPlan.txt, H3-H5): the board's chips were moved from the SDRAM
 Board, where they were loose, and only its header, regulator and capacitors are new.
