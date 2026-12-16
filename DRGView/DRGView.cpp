@@ -1317,9 +1317,9 @@ int CDRGViewTick::LoadMesh(void)
 void CDRGViewTick::FreeScene(void)
 {
 	mbShowing = false;
-	//The coprocessors, stopped if they are drawing, and their buffers too (LoadCoprocessors opens the host again, as Open
-	//would close it first): the next scene's load has their room.
-	mpsView->cHost.Close();
+	//The coprocessors are stopped if they are drawing, and kept for the next scene (LoadCoprocessors opens the host again);
+	//their buffers are freed, so its load has their room.
+	mpsView->cHost.Unload();
 	mpsView->cMesh.Kill();
 	mpsView->cMesh.Init();
 	if (mpsView->pasPoses)

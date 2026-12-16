@@ -26,19 +26,21 @@
 
 
 //Design page: Docs/hcp65/design/raster.md
-//Raster65Lib on the HCP65: the host's side of the Coprocessor Board (UserLib's CCoprocessor over COPROC.DRV).  Open
-//loads the geometry program onto the first coprocessor and the pixel program onto the others and runs their first
-//jobs, which make their own tables; Load writes a mesh's tables into them.  Frames are drawn in step, three under way at
-//a time: each NextFrame starts the geometry of one from its bone words (Raster65BoneWords), starts the bands of the one
-//before from the screen and the bands' lists its geometry made, and reads the one before that into the frame, a view's
-//two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  Only the rows the mesh covers are read, and
-//the frame is cleared where the last one covered more, so the caller gives every call the same frame and leaves it be,
-//and shows only the part that has changed.  The coprocessors run until the next call, while the host shows the frame.  Each is stopped between jobs, so the host reads and writes its memory.
+//Raster65Lib on the HCP65: the host's side of the Coprocessor Board (UserLib's CCoprocessor over COPROC.DRV).  Open has
+//its coprocessors allocated, loads the geometry program onto the first and the pixel program onto the others and runs
+//their first jobs, which make their own tables; Load writes a mesh's tables into them.  Unload gives up the mesh and
+//keeps the coprocessors, for Open to be called again with the next one; Close gives them back.  Frames are drawn in
+//step, three under way at a time: each NextFrame starts the geometry of one from its bone words (Raster65BoneWords),
+//starts the bands of the one before from the screen and the bands' lists its geometry made, and reads the one before
+//that into the frame, a view's two planes (the indices, then the palette numbers, RASTER65_FRAME_BYTES).  Only the rows
+//the mesh covers are read, and the frame is cleared where the last one covered more, so the caller gives every call the
+//same frame and leaves it be, and shows only the part that has changed.  The coprocessors run until the next call,
+//while the host shows the frame.  Each is stopped between jobs, so the host reads and writes its memory.
 class CRaster65Host
 {
 protected:
 	CCoprocessor			macUnits[RASTER65_HOST_UNITS];
-	bool					mabOpen[RASTER65_HOST_UNITS];
+	bool					mbAllocated;	//It has all of them, from the first Open to Close.
 	SRaster65GeometryJob	msGeometry;
 	SRaster65PixelJob		masPixels[RASTER65_BANDS];
 	uint8*					mpuiScreen;		//The geometry's screen vertices and bands, on their way to the pixel coprocessors.
@@ -60,6 +62,7 @@ public:
 	bool	Open(const char* szGeometry, const char* szPixels, uint16 uiFocal);
 	bool	Load(CRaster65Mesh* pcMesh);
 	bool	NextFrame(uint16* puiBones, uint16* puiFlags, uint8* puiFrame, bool* pbDrawn, CInt32Rect* pcChanged);
+	void	Unload(void);
 	void	Close(void);
 
 	uint16	GetError(void);

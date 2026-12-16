@@ -1,5 +1,5 @@
-Status: in progress 2026-12-16 — B1, B2, W15 and B4's allocating built with their tests; the user said to build B1, B2 and B4 ("Part 1")
-Next: B4's last bullet but one, Raster65Host and DRGView on allocated coprocessors; A1 to A9 and B3 wait for the user's go
+Status: in progress 2026-12-16 — B1, B2, W15 and B4 built with their tests ("Part 1", as the user said to)
+Next: DRGView's frame from a satellite timed (B5); A1 to A9 and B3 wait for the user's go
 Waiting on the user: the go for Part A and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
@@ -286,7 +286,9 @@ B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not UserLib: a
     over KernalAllocateHandles (KernalDeviceCalls.cpp), and CCoprocessor::Allocate, which CoprocMatrix uses.  It opens
     what is free and closes it again if that isn't enough, rather than counting the units and the handles first: the
     boards' gates are held throughout, so nobody sees it.  share.exe's Ask, Allocate and Two boards checks.  The
-    coprocessor template's host has its coprocessor allocated too.
+    coprocessor template's host has its coprocessor allocated too.  Raster65Host has its four allocated at its first
+    Open; its new Unload, which DRGView calls between two scenes in Close's place, frees the buffers and stops the
+    coprocessors but keeps them.  DRGView's frame is 2,606.7K cycles still.
 B5  Tests, TestHCP65KernalFull's unless it says.  Those for W10, W11, W12 and W15 are written first and seen to fail, as
     the faults were found by reading:
     - Two programs on MPU1 wanting one coprocessor: the second gets KERNAL_DEVICE_IN_USE, and the first's still runs.

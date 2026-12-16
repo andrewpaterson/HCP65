@@ -15,8 +15,8 @@ void CRaster65Host::Init(void)
 	for (i = 0; i < RASTER65_HOST_UNITS; i++)
 	{
 		macUnits[i].Init();
-		mabOpen[i] = false;
 	}
+	mbAllocated = false;
 	memset(&msGeometry, 0, sizeof(msGeometry));
 	memset(masPixels, 0, sizeof(masPixels));
 	memset(&msBands, 0, sizeof(msBands));
@@ -91,7 +91,8 @@ bool CRaster65Host::Fail(uint16 uiError, uint16 uiResult)
 // and szPixels (r65pix.cop) on the others, and their tables made: the
 // depth reciprocals for a focal length of uiFocal subpixels, and the
 // band's.  Their job blocks are read back, for where their tables are.
-// Anything open before is closed first.
+// The coprocessors are allocated, unless it has them from before: opened
+// again for another mesh they are the same ones, reset as they are loaded.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRaster65Host::Open(const char* szGeometry, const char* szPixels, uint16 uiFocal)
@@ -99,9 +100,18 @@ bool CRaster65Host::Open(const char* szGeometry, const char* szPixels, uint16 ui
 	uint16	uiResult;
 	uint16	i;
 
-	Close();
+	Unload();
 	muiError = 0;
 	muiResult = 0;
+	if (!mbAllocated)
+	{
+		uiResult = CCoprocessor::Allocate(macUnits, RASTER65_HOST_UNITS);
+		if (uiResult != KERNAL_DEVICE_SUCCESS)
+		{
+			return Fail(RASTER65_HOST_NOT_OPENED, uiResult);
+		}
+		mbAllocated = true;
+	}
 	mpuiScreen = (uint8*)malloc(sizeof(SRaster65Vertex) * RASTER65_MAX_VERTICES);
 	mpuiBands = (uint8*)malloc(sizeof(uint16) * RASTER65_BANDS * RASTER65_MAX_TRIANGLES);
 	if ((mpuiScreen == NULL) || (mpuiBands == NULL))
@@ -111,12 +121,6 @@ bool CRaster65Host::Open(const char* szGeometry, const char* szPixels, uint16 ui
 
 	for (i = 0; i < RASTER65_HOST_UNITS; i++)
 	{
-		uiResult = macUnits[i].Open(0, i);
-		if (uiResult != KERNAL_DEVICE_SUCCESS)
-		{
-			return Fail(RASTER65_HOST_NOT_OPENED, uiResult);
-		}
-		mabOpen[i] = true;
 		if (i == 0)
 		{
 			uiResult = macUnits[i].Load(szGeometry, RASTER65_GEOMETRY_ID, RASTER65_JOB_VERSION, sizeof(SRaster65GeometryJob), RASTER65_HOST_TICKS);
@@ -527,21 +531,18 @@ bool CRaster65Host::FinishBand(uint16 uiBand, uint8* puiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The coprocessors closed, running or not (the driver resets them), and
-// the buffers freed: a mesh must be loaded again.
+// The mesh given up and the buffers freed, whose room the next mesh's
+// loading may want, and the coprocessors stopped but kept, so that no
+// other program has them when Open is called again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRaster65Host::Close(void)
+void CRaster65Host::Unload(void)
 {
 	uint16	i;
 
-	for (i = 0; i < RASTER65_HOST_UNITS; i++)
+	for (i = 0; (i < RASTER65_HOST_UNITS) && mbAllocated; i++)
 	{
-		if (mabOpen[i])
-		{
-			macUnits[i].Close();
-			mabOpen[i] = false;
-		}
+		macUnits[i].Stop();
 	}
 	if (mpuiScreen)
 	{
@@ -557,4 +558,22 @@ void CRaster65Host::Close(void)
 	mbBands = false;
 	muiNumVertices = 0;
 	muiNumBones = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Unload, and the coprocessors given back: the driver resets them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRaster65Host::Close(void)
+{
+	uint16	i;
+
+	Unload();
+	for (i = 0; i < RASTER65_HOST_UNITS; i++)
+	{
+		macUnits[i].Close();
+	}
+	mbAllocated = false;
 }

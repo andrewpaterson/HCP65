@@ -135,9 +135,12 @@ job is the geometry, 93 ms, and the longest band 84 ms: about 11 frames a second
 
 ## On the HCP65
 
-[`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] loads the geometry
-program onto coprocessor 0 and the pixel program onto 1 to 3 and runs their first jobs side by side;
-[`CRaster65Host::Load`] writes a mesh's tables where those jobs said.  A frame is a call of
+[`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] has four
+coprocessors allocated ([`CCoprocessor::Allocate`]: whichever are free, or none), loads the geometry program onto the
+first and the pixel program onto the other three and runs their first jobs side by side; [`CRaster65Host::Load`]
+writes a mesh's tables where those jobs said.  [`CRaster65Host::Unload`] gives up a mesh and frees its buffers but
+keeps the coprocessors, so no other program can take them between two meshes; [`CRaster65Host::Close`] gives them
+back.  A frame is a call of
 [`CRaster65Host::NextFrame`], and three frames are under way at a time, so that all four coprocessors run while the
 host works.  Each call is given the bone words of frame N + 2 and gives back the pixels of frame N:
 
