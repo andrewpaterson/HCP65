@@ -94,7 +94,8 @@ What the window shows comes from the boards across that thread boundary, under e
   pointer; let go, it keeps the speed it was dragged at, which falls back to its slow turn ([`CBoardSpin`]).  It is lit
   by the rasteriser's own light and one half as bright from the other side.  On Mainboard Full MPU0's sockets are one
   column and MPU1's and MPU2's another, each with a check box for whether its Processor Board is fitted; a board
-  needing a memory window isn't offered to them ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes
+  needing a memory window isn't offered to them, nor one that drives main memory to MPU0's socket 6
+  ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes
   beside its combo box, or on Mainboard Full, whose columns are too narrow, in a row under it.  Choosing another
   mainboard lays the dialog out again where it is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket
   the other mainboard hasn't got has its board back when it's chosen again; the picture switches mainboards

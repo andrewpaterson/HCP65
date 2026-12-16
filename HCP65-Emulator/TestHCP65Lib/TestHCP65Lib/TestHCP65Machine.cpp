@@ -1191,8 +1191,9 @@ void TestHCP65MainboardChangeBoards(void)
 //
 // The Full Mainboard (MultiprocessingPlan.txt B2): MPU0 always fitted, MPU1
 // and MPU2 only when described, MPU1's and MPU2's sockets 16 and 17 only
-// and no board with a memory window there; each processor's boards are its
-// own, and the description is written back as read.
+// and no board with a memory window there, and no board that drives main
+// memory in MPU0's socket 6; each processor's boards are its own, and the
+// description is written back as read.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65MainboardFull(void)
@@ -1204,6 +1205,8 @@ void TestHCP65MainboardFull(void)
 	CChars				szError;
 	CFileUtil			cFileUtil;
 	const char*			aszTypes[HCP65_NUM_DEVICE_SLOTS];
+	const char*			szType;
+	bool				bDrives;
 	int					i;
 
 	DataMemoryInit();
@@ -1224,6 +1227,14 @@ void TestHCP65MainboardFull(void)
 	cMainboard.Init();
 	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
 	AssertTrue(szError.Contains("no such device socket"));
+	cMainboard.Kill();
+
+	TestHCP65WriteFile("Output" _FS_ "MainboardFullBad.xml",
+		"<Mainboard Type=\"Full\"><Processor Index=\"0\"><Board Socket=\"6\" Type=\"SD Card Board\"/></Processor></Mainboard>", 0);
+	szError.Set("");
+	cMainboard.Init();
+	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardFullBad.xml", &szError));
+	AssertTrue(szError.Contains("can't drive main memory"));
 	cMainboard.Kill();
 
 	TestHCP65WriteFile("Output" _FS_ "MainboardFull.xml",
@@ -1247,7 +1258,8 @@ void TestHCP65MainboardFull(void)
 	AssertString(HCP65_UART_NAME, cMainboard.GetBoardType(16, 2));
 	AssertTrue(cMainboard.FindBoard(HCP65_UART_NAME) == cMainboard.GetBoard(5));
 
-	AssertTrue(cMainboard.CanHold(6, HCP65_SD_NAME));
+	AssertTrue(cMainboard.CanHold(5, HCP65_SD_NAME));
+	AssertFalse(cMainboard.CanHold(6, HCP65_SD_NAME));
 	AssertTrue(cMainboard.CanHold(17, HCP65_AUDIO_NAME, 2));
 	AssertFalse(cMainboard.CanHold(17, HCP65_AUDIO_NAME, 1));
 	AssertFalse(cMainboard.CanHold(18, HCP65_AUDIO_NAME, 2));
@@ -1333,6 +1345,17 @@ void TestHCP65MainboardFull(void)
 	AssertFalse(CHCP65Mainboard::Fits(HMB_Small, 0, 5, HCP65_UART_NAME));
 	AssertFalse(CHCP65Mainboard::Fits(HMB_Small, 1, 16, HCP65_UART_NAME));
 	AssertFalse(CHCP65Mainboard::Fits(HMB_Full, 0, 16, "Nonsense Board"));
+
+	//Mainboard Full's socket 6 takes what socket 5 does but the boards that drive main memory; the Any Mainboard's takes all.
+	for (i = 0; i < (int)CHCP65Mainboard::NumBoardTypes(); i++)
+	{
+		szType = CHCP65Mainboard::GetBoardTypeName(i);
+		bDrives = (strcmp(szType, HCP65_SD_NAME) == 0) || (strcmp(szType, HCP65_GRAPHICS_NAME) == 0) || (strcmp(szType, HCP65_BLITTER_NAME) == 0);
+		AssertBool(CHCP65Mainboard::Fits(HMB_Full, 0, 5, szType) && !bDrives, CHCP65Mainboard::Fits(HMB_Full, 0, 6, szType));
+		AssertBool(CHCP65Mainboard::Fits(HMB_Any, 0, 5, szType), CHCP65Mainboard::Fits(HMB_Any, 0, 6, szType));
+	}
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 0, 6, HCP65_MEMORY_BOARD_NAME));
+	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 0, 6, HCP65_UART_NAME));
 
 	//SetType: not while a board is in a socket; then the processor devices come and go with Mainboard Full.
 	AssertFalse(cMainboard.SetType(HMB_Small));

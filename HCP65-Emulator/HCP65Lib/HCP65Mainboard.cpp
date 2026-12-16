@@ -560,6 +560,10 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	{
 		return HCP65XMLError(pszError, pcTag, "The board needs a 128KB socket (16 to 19): ", szType);
 	}
+	if (DrivesMainMemory(pcBoard) && !CanDriveMainMemory(meType, iProcessor, (int)uiSocket))
+	{
+		return HCP65XMLError(pszError, pcTag, "This socket can't drive main memory, which this board does: ", szType);
+	}
 
 	//--card's image goes in the first SD Card Board, in place of its Card.
 	if (!mszCard.Empty() && (strcmp(szKnownType, HCP65_SD_NAME) == 0) && (FindBoard(HCP65_SD_NAME) == pcBoard))
@@ -926,9 +930,11 @@ bool CHCP65Mainboard::PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, 
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether processor iProcessor's iSocket can hold a board of szType: the
-// processor is fitted, the socket is one the mainboard has, and big enough,
-// and only MPU0's has the memory windows a board may need.  The board's
-// size is its own (CHCP65Device::Init), so one is made to ask it.
+// processor is fitted, the socket is one the mainboard has, big enough and
+// able to drive main memory if the board does, and only MPU0's has the
+// memory windows a board may need.  The board's size is its own
+// (CHCP65Device::Init) and its ROM says whether it drives main memory, so
+// one is made to ask it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65Mainboard::CanHold(int iSocket, const char* szType, int iProcessor)
@@ -965,7 +971,7 @@ bool CHCP65Mainboard::Fits(EHCP65Mainboard eType, int iProcessor, int iSocket, c
 	{
 		return false;
 	}
-	bResult = pcBoard->GetMinimumSlotSize() <= GetSocketSize(iSocket);
+	bResult = (pcBoard->GetMinimumSlotSize() <= GetSocketSize(iSocket)) && (!DrivesMainMemory(pcBoard) || CanDriveMainMemory(eType, iProcessor, iSocket));
 	SafeKill(pcBoard);
 	return bResult;
 }
@@ -1185,6 +1191,32 @@ bool CHCP65Mainboard::IsProcessor(int iProcessor) const
 bool CHCP65Mainboard::NeedsWindow(const char* szType)
 {
 	return (strcmp(szType, HCP65_MEMORY_BOARD_NAME) == 0) || (strcmp(szType, HCP65_VIDEO_BOARD_NAME) == 0) || (strcmp(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a board in processor iProcessor's iSocket can drive main memory.
+// The Full Mainboard's contention check (Main Memory Full Abort) has eight
+// inputs, for MPU0 and seven of its sockets, so socket 6 has no ~Main, no
+// ~Main Slot and no AM21 to AM23: it is for a memory board, and any other
+// board that only answers works there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::CanDriveMainMemory(EHCP65Mainboard eType, int iProcessor, int iSocket)
+{
+	return !((eType == HMB_Full) && (iProcessor == 0) && (iSocket == 6));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether pcBoard reads and writes main memory itself, as its ROM says.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::DrivesMainMemory(CHCP65Device* pcBoard)
+{
+	return (pcBoard->Read(DEVICE_ROM_MAIN_BUS_OFFSET) & DEVICE_MAIN_BUS_MASTER) != 0;
 }
 
 

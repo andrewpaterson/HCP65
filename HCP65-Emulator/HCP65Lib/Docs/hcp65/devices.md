@@ -37,7 +37,7 @@ sound, video, graphics, blitter, coprocessor) can go in any socket with a slot a
 On Mainboard Full, socket 6 is best for a memory board: it has main memory's address, data and two chip selects.  Any
 other board that only answers works there too, but a board that reads and writes main memory itself (SD card, graphics,
 blitter) can't: `~Main`, `~Main Slot` and AM21 to AM23 aren't connected, as the contention check has inputs for MPU0 and
-seven sockets only.  Socket 3 is the farthest from MPU0, about 215mm along the
+seven sockets only.  The emulator refuses those boards there.  Socket 3 is the farthest from MPU0, about 215mm along the
 main memory bus where 17 and 19 are 25mm: it suits a board that doesn't use main memory (a UART or PS/2 board), and the
 boards with memory (memory, video, coprocessor) are best close to their processor.
 
