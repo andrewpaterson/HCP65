@@ -54,6 +54,13 @@
 //Looking down on the board from 30 degrees up from its plane, its back edge away from the eye.  The pitch is from looking
 //along the board's plane (the camera's start, as a mesh is y up), so a quarter turn would look straight down.
 #define BOARD_SCENE_PITCH			0.52359878f
+
+//The second light, dimmer than the rasteriser's own (CRasterLights::Default: from over the viewer's right shoulder) and on
+//the other side: towards it on the screen, x right, y up and z out of it, and how bright of RASTER_MAX_SHADE (half the first).
+#define BOARD_SCENE_FILL_X			-0.85f
+#define BOARD_SCENE_FILL_Y			0.30f
+#define BOARD_SCENE_FILL_Z			0.43f
+#define BOARD_SCENE_FILL_AMOUNT		96
 #define BOARD_SCENE_MARGIN			8
 
 //Where each model's mesh is saved, as a scene file of one mesh with the model's name, in millimetres.  It's used for as long
@@ -507,11 +514,14 @@ bool CBoardSceneDraw::Draw(Ptr<CCanvas> pCanvas)
 // is extracted first, which builds the raster mesh of a model that's new
 // to it, so the camera can be fitted once the mainboard's is there.  The
 // next extract writes where the camera turned to back to the scene camera.
+// The scene has no lights of its own, so each extract gives the rasteriser
+// its usual one, and the second is added to it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBoardSceneDraw::Render(void)
 {
 	CRasterCamera*	pcCamera;
+	SRasterUnitVec3	sFill;
 
 	if (mpImage.IsNull())
 	{
@@ -528,6 +538,8 @@ bool CBoardSceneDraw::Render(void)
 	{
 		mcTarget.Clear(muiBackground);
 		mpFrame->Extract(&mcRasteriser, BOARD_SCENE_WIDTH);
+		sFill.Init(SRasterUnit::FromFloat(BOARD_SCENE_FILL_X), SRasterUnit::FromFloat(BOARD_SCENE_FILL_Y), SRasterUnit::FromFloat(BOARD_SCENE_FILL_Z));
+		mcRasteriser.GetLights()->AddDirectional(&sFill, BOARD_SCENE_FILL_AMOUNT, true);
 		if (!mbFitted)
 		{
 			FitCamera();
