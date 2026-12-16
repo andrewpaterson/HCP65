@@ -73,7 +73,7 @@ bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, b
 // the driver szDriver as szDriverPath, if there is one.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost, const char* szProgram, const char* szProgramImage, const char* szProgramPath, const char* szDriver, const char* szDriverPath)
+bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost, const char* szProgram, const char* szProgramImage, const char* szProgramPath, const char* szDriver, const char* szDriverPath)
 {
 	if (!TestKernalCopyBlankCard(szCard))
 	{
@@ -353,7 +353,7 @@ static void TestKernalCoprocessorShareFull(STestKernal* psKernal, const char* sz
 	{
 		return;
 	}
-	uiFailed = TestKernalRunFull(psKernal, szMachine, pfFile, TEST_HCP65_COPROC_SHARE_RUNS);
+	uiFailed = TestKernalRunFull(psKernal, szMachine, pfFile, TEST_HCP65_COPROC_SHARE_RUNS, NULL);
 	if ((uiFailed != 0) || getenv("TEST_HCP65_VERBOSE"))
 	{
 		rewind(pfFile);

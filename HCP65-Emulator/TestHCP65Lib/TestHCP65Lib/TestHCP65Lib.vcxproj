@@ -110,6 +110,7 @@
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65WindowFactory.cpp" />
     <ClCompile Include="TestRaster65.cpp" />
     <ClCompile Include="TestHCP65KernalDRGView.cpp" />
+    <ClCompile Include="TestHCP65KernalCopies.cpp" />
     <ClCompile Include="TestHCP65KernalFrames.cpp" />
     <ClCompile Include="TestHCP65KernalProfiler.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
@@ -130,6 +131,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HCP65KernalBuilder.h" />
+    <ClInclude Include="TestHCP65KernalCopies.h" />
     <ClInclude Include="TestHCP65KernalFrames.h" />
     <ClInclude Include="TestHCP65KernalProfiler.h" />
     <ClInclude Include="HCP65ExeBuilder.h" />

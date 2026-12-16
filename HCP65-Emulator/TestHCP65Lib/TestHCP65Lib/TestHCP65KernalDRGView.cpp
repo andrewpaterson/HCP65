@@ -14,6 +14,7 @@
 #include "BaseLib/TextFile.h"
 #include "BaseLib/StringHelper.h"
 #include "TestHCP65KernalFrames.h"
+#include "TestHCP65KernalCopies.h"
 #include "TestHCP65KernalProfiler.h"
 #include "Raster65Lib/Raster65Host.h"
 #include "TestLib/Assert.h"
@@ -647,10 +648,59 @@ static void TestKernalDRGViewCheckGoober(uint32* puiFrame, const char* szWhich)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The kernal's copies in TEST_DRGVIEW_FRAME_COUNT frames of the running
+// program (CTestKernalCopies, Kernal/BlitterSharingPlan.txt A1), a frame's
+// share added to the end of szReport.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewCopies(STestKernal* psKernal, CHCP65* pcHCP65, CHCP65GraphicsBoard* pcGraphics, const char* szReport)
+{
+	CTestKernalCopies	cCopies;
+	STestCopies			sCopies;
+	FILE*				pFile;
+	uint64				uiStart;
+	uint32				uiFrames;
+	uint16				uiValue;
+
+	cCopies.Init(pcHCP65, pcGraphics, psKernal);
+	uiValue = TestKernalCopiesUserValue(pcHCP65);
+	uiFrames = 0;
+	uiStart = pcHCP65->NumCycles();
+	while ((uiFrames <= TEST_DRGVIEW_FRAME_COUNT) && (pcHCP65->NumCycles() - uiStart < TEST_DRGVIEW_FRAME_CYCLES) && !pcHCP65->IsStopped())
+	{
+		cCopies.Look();
+		pcHCP65->Run(1);
+		if (TestKernalCopiesUserValue(pcHCP65) != uiValue)
+		{
+			uiValue = TestKernalCopiesUserValue(pcHCP65);
+			if (uiFrames == 0)
+			{
+				cCopies.Start();
+			}
+			uiFrames++;
+		}
+	}
+	cCopies.Stop(&sCopies);
+	AssertInt(TEST_DRGVIEW_FRAME_COUNT + 1, uiFrames);
+	pFile = fopen(szReport, "a");
+	AssertNotNull(pFile);
+	if (pFile)
+	{
+		fprintf(pFile, "\nThe kernal's copies in main memory, a frame's:\n");
+		CTestKernalCopies::WriteHeadings(pFile);
+		CTestKernalCopies::Write(pFile, "DRGView's frame", &sCopies, TEST_DRGVIEW_FRAME_COUNT);
+		fclose(pFile);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where a frame goes, the kernal's part too: drgview.exe showing the walk
 // as a person sees it, TEST_DRGVIEW_FRAME_COUNT of its frames counted
-// (CTestKernalFrames) and written to szReport, then Esc.  The drivers'
-// maps are hcp65build's, so they must be built from the same source.
+// (CTestKernalFrames) and written to szReport, with the copies in as many
+// more (TestKernalDRGViewCopies), then Esc.  The drivers' maps are
+// hcp65build's, so they must be built from the same source.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
@@ -718,6 +768,7 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 		AssertTrue(cFrames.Run(TEST_DRGVIEW_FRAME_FUNCTION, (uint8)sProcess.uiProcess, TEST_DRGVIEW_FRAME_COUNT, TEST_DRGVIEW_FRAME_CYCLES));
 		AssertTrue(cFrames.WriteReport(szReport, TEST_DRGVIEW_FRAME_PART));
 		cFrames.Kill();
+		TestKernalDRGViewCopies(psKernal, &cHCP65, (CHCP65GraphicsBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_GRAPHICS, HCP65_GRAPHICS_NAME), szReport);
 		cKeyboard.Key("Escape", true);
 	}
 	if (!bCounted)

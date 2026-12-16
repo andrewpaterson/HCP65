@@ -1,6 +1,6 @@
-Status: in progress 2026-12-16 — B1, B2, W15, B4 and Q4 built with their tests ("Part 1", as the user said to)
-Next: A1 to A9 and B3 wait for the user's go
-Waiting on the user: the go for Part A and for B3
+Status: in progress 2026-12-16 — B1, B2, W15, B4 and Q4 built with their tests ("Part 1"), A1 measured
+Next: A2 to A9 and B3 wait for the user's go
+Waiting on the user: Q5 (rows drawn by one routine first), the go for A2 to A9 and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -117,6 +117,39 @@ The design:
 A1  Measure first.  On a Mainboard Full machine with Interleave="Instruction" (bursts would hide the hand-over's cost):
     what the Video and Coprocessor Boards' drivers copy now, by size, for a full picture, a window's blit and DRGView's
     frames, with the program on MPU0 and on a satellite.  It says which callers are worth changing in A5.
+    Measured 2026-12-16, Release x64, one Graphics Board, MPU0's: the test group Copies (copies.exe, Programs/CopyTimes;
+    TEST_HCP65_COPIES names its report), and DRGView's by TEST_HCP65_DRGVIEW_FRAMES's report, on MPU0 only (B5).  An
+    operation's thousands of cycles in all from MPU0 and from MPU1, those in the kernal's copies, and the least it could
+    be from MPU0 with three boards: the copies a third as long (one copy is one job, so no shorter), and nothing for
+    handing them over.
+
+                                      MPU0   MPU1  copies  three   copies' sizes
+        a screen call, no copy          18     67       0     18
+        memory, 512 bytes               22     71       1     22   1 of 512
+        memory, 4,096                   30     78       8     30   1 of 4,096
+        memory, 61,440                 167    217     127     82   15 of 4,096
+        picture, 320 by 240            353    392     225    203   240 rows of 320
+        picture, direct                689    718     450    389   480 rows of 320
+        window, 160 by 100             127    172      61     86   100 rows of 160
+        sprite, 32 by 32                47     96      12     39   32 rows of 32
+        fill, 320 by 240               223    265     176    105   75 of 1,024
+        fill, 160 by 100               131    176      63     89   100 rows of 160
+        scaled to 320 by 240           277    319     248    112   240 rows of 320
+        mirrored, 160 by 100           103    148      76     52   100 rows of 160
+        coprocessor, 4,096 in           22     73       8     22   1 of 4,096
+        coprocessor, 25,600 out         73    122      53     38   6 of 4,096 and one of 1,024
+        DRGView's frame              2,565      -     596  2,168   45 of 4,096 (the coprocessors'), 350 rows (the view's)
+
+    - Worth sharing: BlitMemory's and the coprocessor's copies of more than 4,096 bytes, BlitFlat's rows as jobs of many,
+      and A6's fills of the whole picture.  Not: sprites, text, or anything of one short copy, where the
+      call is most of it.
+    - DRGView's frame could be at most 15% shorter, and will be less: it already waits 445 thousand cycles of it for its
+      coprocessors, and a copy made sooner while they run only makes that wait longer.
+    - A row costs more than its bytes.  A picture's row is 1,397 cycles, 640 of them the board's; the rest is
+      KernalMainCopy's setting up and BlitFlat's loop, a row at a time.  The scaled blit of the same size, whose rows are
+      all KernalMainScaledRows', takes 1,080 a row though it works out each row's source.  So a plain blit is slower than
+      a scaled one, on every machine, and a routine for plain rows would mend that with no satellite (Q5).
+    - A screen call costs 18 thousand cycles before it does anything, and 67 from MPU1.  Not looked into.
 
 A2  The jobs, in the shared area (SKernalShared), a ring for each direction between each pair of processors ([From][To]):
     the one that asks writes uiWrite, the one that copies uiDone, each a byte with one writer, as the message queues are.
@@ -424,3 +457,10 @@ Q4  A forwarded call takes a whole tick (3.9ms) though both processors are idle.
     failed first.  The 256 calls take 166 ticks from MPU1 in place of 256, and the 64 jobs 1,344 in place of 1,642.  What
     is left is work, not waiting: with the idle loop spinning in place of WAI the calls take 158.  So a forwarded call is
     still about 2.5ms where MPU0's own is 0.5ms: the messages, the page copied and the switches between contexts.
+Q5  A step before A2, from A1: a routine that draws a plain blit's rows, as KernalMainScaledRows does a scaled one's.
+    (a) Build it first.  BlitFlat gives it all the rows that are whole in one bank, and it sets the board's flags and
+        count once, then each row's addresses.  At the scaled blit's cost for a row a picture takes 277 thousand cycles in
+        place of 353 and a window's 103 in place of 127, about a fifth less, on the Small Mainboard too.  It touches
+        neither the NMI handler nor the satellites, and A4's job is the same loop, so MPU0 needs it for its own jobs.
+    (b) Go straight to A2, and change BlitFlat once, in A5.
+    Recommended (a): it is the smallest step, its gain is sure, and A8 then compares three boards with one at its best.

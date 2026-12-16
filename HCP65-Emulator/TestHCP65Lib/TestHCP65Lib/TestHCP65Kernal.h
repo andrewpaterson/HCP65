@@ -391,6 +391,9 @@ struct STestKernal
 	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
 											//the process's registers.
 	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
+	uint32				uiMainCopy;			//KernalMainCopy,
+	uint32				uiMainScaledCopy;	//KernalMainScaledCopy
+	uint32				uiMainScaledRows;	//and KernalMainScaledRows (KernalCopy.asm), for TestHCP65KernalCopies.
 };
 
 
@@ -637,6 +640,7 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 void TestHCP65KernalUART(STestKernal* psKernal);
 void TestHCP65KernalVIA(STestKernal* psKernal);
 void TestHCP65KernalCoprocessor(STestKernal* psKernal);
+bool TestKernalPutCoprocessorFiles(const char* szCard, const char* szHostPath, const char* szHost, const char* szProgram, const char* szProgramImage, const char* szProgramPath, const char* szDriver, const char* szDriverPath);
 bool TestKernalPutTables(const char* szImage);
 bool TestKernalReadTables(uint8* puiDest);
 bool TestKernalMakeCoprocessorImage(const char* szProject, const char* szFile, bool bMathTables);
@@ -658,7 +662,9 @@ void TestHCP65KernalFull(STestKernal* psKernal);
 //if it is fitted, has a UART Board in 16, until MPU0's start up program has exited, what it wrote to the console ("console
 //uart") going to pfFile: its exit code, every processor asserted to have run without contention.  iMaxRuns is the most it
 //takes, of TEST_UART_RUN_CYCLES.
-uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns);
+//pcCopies, if it isn't NULL, counts its copies (TestHCP65KernalCopies.h): its Graphics Board is in socket 19.
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, class CTestKernalCopyTimes* pcCopies);
+void TestHCP65KernalCopies(STestKernal* psKernal);
 void TestHCP65KernalFullDebug(STestKernal* psKernal);
 
 

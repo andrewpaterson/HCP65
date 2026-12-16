@@ -9,10 +9,13 @@
 #include "TestLib/Assert.h"
 #include "HCP65Lib/HCP65Machine.h"
 #include "HCP65Lib/HCP65SDCard.h"
+#include "HCP65Lib/HCP65Blitter.h"
+#include "HCP65Lib/HCP65Graphics.h"
 #include "HCP65Lib/HCP65UART.h"
 #include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65KernalCopies.h"
 
 
 #define TEST_HCP65_FULL_CARD_IMAGE	TestKernalOutput("FullCard.img")
@@ -116,9 +119,10 @@ struct STestFull
 // processor not fitted is left out of the machine, and so is one held
 // (bit n of uiHeld for MPUn): fitted, but never run.  It is given
 // iMaxRuns of TEST_UART_RUN_CYCLES, a hundredth of a second each.
+// pcCopies runs the machine if it isn't NULL (CTestKernalCopyTimes).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld, int iMaxRuns)
+static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld, int iMaxRuns, CTestKernalCopyTimes* pcCopies)
 {
 	CHCP65SDCard*		pcSDCard;
 	CHCP65UARTBoard*	pcUART;
@@ -188,10 +192,21 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		}
 	}
 	psFull->cMachine.Reset();
+	if (pcCopies)
+	{
+		pcCopies->Attach(&psFull->acHCP65[0], &psFull->acHCP65[1], (CHCP65BlitterBoard*)TestKernalBoard(&psFull->cMainboard, TEST_HCP65_GRAPHICS_SOCKET, HCP65_GRAPHICS_NAME));
+	}
 
 	for (i = 0; i < iMaxRuns; i++)
 	{
-		psFull->cMachine.Run(TEST_UART_RUN_CYCLES);
+		if (pcCopies)
+		{
+			pcCopies->Run(&psFull->cMachine, TEST_UART_RUN_CYCLES);
+		}
+		else
+		{
+			psFull->cMachine.Run(TEST_UART_RUN_CYCLES);
+		}
 		TestKernalReadStatus(psFull->acHCP65[0].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &psFull->asStatus[0]);
 		if (TestKernalIsDone(&psFull->asStatus[0]) || psFull->acHCP65[0].IsStopped())
 		{
@@ -237,12 +252,12 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 // See the header.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns)
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, CTestKernalCopyTimes* pcCopies)
 {
 	STestFull	sFull;
 	int			i;
 
-	TestKernalBootFull(psKernal, &sFull, szMachine, pfFile, 0, iMaxRuns);
+	TestKernalBootFull(psKernal, &sFull, szMachine, pfFile, 0, iMaxRuns, pcCopies);
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sFull.asStatus[0].uiBootResult);
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
@@ -378,7 +393,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS, NULL);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0, sFull.asStatus[0].uiExitCode);
 		AssertInt(0x07, sFull.asStatus[0].uiProcessors);
@@ -433,7 +448,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS, NULL);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
@@ -458,7 +473,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 1 << 1, TEST_HCP65_MAX_RUNS);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 1 << 1, TEST_HCP65_MAX_RUNS, NULL);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x05, sFull.asStatus[0].uiProcessors);
 		AssertInt(0, sFull.asStatus[0].uiSatelliteDrivers);

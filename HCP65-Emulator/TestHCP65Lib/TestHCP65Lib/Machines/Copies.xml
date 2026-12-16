@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalCopies' Mainboard Full, an instruction of each processor at a time: MPU0 has the SD Card Board, the UART -->
+<!-- Board, a Coprocessor Board, a Video Board, a Memory Board and the machine's one Graphics Board; MPU1 has a UART Board. -->
+<!-- Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full" Interleave="Instruction">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/CopiesCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Coprocessor Board" Coprocessors="4"/>
+		<Board Socket="17" Type="Video Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Graphics Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+	</Processor>
+</Mainboard>

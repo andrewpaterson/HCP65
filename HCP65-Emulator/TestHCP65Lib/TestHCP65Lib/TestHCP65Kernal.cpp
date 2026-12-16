@@ -1355,6 +1355,9 @@ static bool TestKernalBuild(STestKernal* psKernal)
 		TestKernalSeldomTrampoline(psKernal, pcLayout->GetSeldomEntry(k));
 	}
 	psKernal->uiSeldomJump = TestKernalSeldomTrampoline(psKernal, "_KernalCallProgram");
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopy__FPhPKhjj.axssy", &psKernal->uiMainCopy));
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledCopy__FPhPKhjjj.axssy", &psKernal->uiMainScaledCopy));
+	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledRows__FPC17SKernalScaledRows.ax", &psKernal->uiMainScaledRows));
 	AssertTrue(psKernal->cOS.GetSymbol("_CFatFile__Read", &uiAddress));
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatFile__Read"));
@@ -5699,6 +5702,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Cards", TestHCP65KernalCards },
 	{ "Console", TestHCP65KernalConsole },
 	{ "Blitter", TestHCP65KernalBlitter },
+	{ "Copies", TestHCP65KernalCopies },
 	{ "LCD", TestHCP65KernalLCD },
 	{ "Video", TestHCP65KernalVideo },
 	{ "NoMainMemory", TestHCP65KernalNoMainMemory },
