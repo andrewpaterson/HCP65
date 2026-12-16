@@ -1,5 +1,5 @@
-Status: in progress 2026-12-16 — B1, B2, W15, B4, Q4 and Q5 built with their tests, A1 measured
-Next: B3, then A2 to A9, with the corrections under Checked before building
+Status: in progress 2026-12-16 — Part B, W15, Q4 and Q5 built with their tests, A1 measured
+Next: A2 to A9, with the corrections under Checked before building
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -299,6 +299,12 @@ B3  A coprocessor's memory mapped into a satellite's program (W13).  The window'
     processor, so only the page is in the way: MPU0 finds the room in the caller's page it was sent and answers with it,
     and the satellite takes the new banks into the program's own page.  MPU0 must be told where the program's heap ends,
     which it looks up by its own process IDs now.  Unmap, Close and the program's end take them out on the satellite.
+    Built 2026-12-16, by a simpler way than this or P1 and P2: KernalMapDeviceBanks and KernalUnmapDeviceBanks, for another
+    processor's program, ask its kernal by message and sleep for the answer (KernalAskDeviceBanks).  It finds the room
+    itself, so MPU0 needn't know where the heap ends, and the banks are out before the driver's Close goes on.  The driver
+    is unchanged, and keeps the address the program has, so mapping again gives the same one.  share.exe's Map checks, on
+    MPU0 and MPU1: mapped, written both ways, refused while it runs, the heap kept out of the banks, one of two handles
+    closed, and the program ended with it mapped.  MPU1's failed at the first mapping before.
 B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not UserLib: a library could only take them one at a
     time, so two programs that each need four could take some each and both fail with enough there for one.
     - A device call, KERNAL_DEVICE_CALL_ALLOCATE: so many units of any boards of a name, all or none.  It takes the gates

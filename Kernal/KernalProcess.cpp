@@ -982,7 +982,9 @@ uint16 KernalUnmapShared(uint32 uiAddress)
 // Coprocessor Board's driver's).  The process address in *puiAddress;
 // KERNAL_PROCESS_NO_MEMORY if there is no such room.  Its heap can't
 // grow into them (KernalMapHeapBanks), and KernalUnmapDeviceBanks or
-// the process's end takes them out.
+// the process's end takes them out.  uiProcess is a unit's owner
+// (KernalCallerOwner): for another processor's process that processor
+// does it (KernalAskDeviceBanks).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress)
@@ -993,6 +995,11 @@ uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, u
 	uint16	uiFree;
 	uint16	i;
 
+	if (KernalIsRemoteOwner(uiProcess))
+	{
+		*puiAddress = 0;
+		return KernalAskDeviceBanks(KERNAL_MESSAGE_MAP_BANKS, uiProcess, uiPhysical, uiBanks, puiAddress);
+	}
 	if (!KernalIsProcessID(uiProcess) || (uiPhysical == 0) || (uiBanks == 0) || ((uint16)uiPhysical + uiBanks > KERNAL_NUM_BANKS))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
@@ -1027,8 +1034,8 @@ uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, u
 //////////////////////////////////////////////////////////////////////////
 //
 // The board's banks KernalMapDeviceBanks mapped at uiAddress taken out
-// of process uiProcess's page: only those still mapped to them, so it
-// does nothing once the process has ended.
+// of process uiProcess's page (KernalMapDeviceBanks'): only those still
+// mapped to them, so it does nothing once the process has ended.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical, uint16 uiBanks)
@@ -1037,6 +1044,11 @@ void KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical,
 	uint16	uiBank;
 	uint16	i;
 
+	if (KernalIsRemoteOwner(uiProcess))
+	{
+		KernalAskDeviceBanks(KERNAL_MESSAGE_UNMAP_BANKS, uiProcess, uiPhysical, uiBanks, &uiAddress);
+		return;
+	}
 	if (!KernalIsProcessID(uiProcess))
 	{
 		return;

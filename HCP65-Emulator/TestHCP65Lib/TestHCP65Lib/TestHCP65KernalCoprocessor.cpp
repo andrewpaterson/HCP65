@@ -329,6 +329,8 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 //  - Two that allocate three at once: one has them and the other none.
 //    With two boards, two have four each.
 //  - Programs opening boards at once are given different handles.
+//  - A coprocessor's memory is mapped into a program on each processor
+//    and goes with its last handle or its program.
 // Each check's line is printed if one failed, or with
 // TEST_HCP65_VERBOSE.
 //

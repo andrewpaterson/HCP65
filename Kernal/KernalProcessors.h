@@ -98,6 +98,10 @@
 #define KERNAL_MESSAGE_SHARED			26			//The answer to either: auiData[0-3] the KERNAL_PROCESS_* result, [4] the block.
 #define KERNAL_MESSAGE_UNMAP_SHARED		27			//To MPU0: the sender maps shared block auiData[0] no more.
 #define KERNAL_MESSAGE_FOREGROUND		28			//To MPU0: the sender's process auiData[0] gives the foreground to its child [1] (C12).
+#define KERNAL_MESSAGE_MAP_BANKS		29			//To a satellite: map a board's auiData[2] banks from physical bank [1] in its
+													//process [0] (KernalMapDeviceBanks).
+#define KERNAL_MESSAGE_UNMAP_BANKS		30			//To a satellite: take them out again, from address [4-7].
+#define KERNAL_MESSAGE_BANKS_DONE		31			//The answer to either: auiData[0-3] the KERNAL_PROCESS_* result, [4-7] the address.
 
 //Boards (C5, C8).  A satellite starts its boards' built in drivers itself and describes each of its sockets in the
 //shared area (SKernalSharedBoard); MPU0 reads each driver file the others name from the card into main memory and
@@ -268,6 +272,7 @@ bool				KernalForwardCall(uint8 uiTo, uint8 uiCall, const uint8* puiPage, uint16
 void				KernalTellProcessEnded(uint8 uiProcess);
 uint8				KernalPlaceProgram(void);
 void				KernalPublishShared(uint8 uiShared, uint8 uiBanks);
+uint16				KernalAskDeviceBanks(uint8 uiType, uint8 uiOwner, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress);
 uint16				KernalAskShared(uint8 uiType, uint8 uiData, uint8* puiShared);
 void				KernalLeaveShared(uint8 uiShared);
 bool				KernalForwardKernalCall(uint8 uiCall, uint8* puiArguments, uint16* puiA, uint16* puiX);

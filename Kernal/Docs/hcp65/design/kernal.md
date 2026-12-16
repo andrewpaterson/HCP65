@@ -241,8 +241,12 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
   processor above the shift and the process), not to the page another processor's calls run as.  So does a driver's
   unit: two programs on MPU1 can't both have one coprocessor.  Its owner is a byte ([`KernalCallerOwner`]), this
   processor's process's ID or another's processor and the ID's low four bits, which the handles, the picture and its
-  images keep too.  Only the first kind has a page here, so a driver that maps memory into its unit's owner
-  ([`KernalMapDeviceBanks`]) is refused for the second.
+  images keep too.  Only the first kind has a page here.
+- A driver maps a board's memory into its unit's owner with [`KernalMapDeviceBanks`], the Coprocessor Board's a
+  coprocessor's.  For another processor's program it asks that processor's kernal by message and sleeps for the answer
+  ([`KernalAskDeviceBanks`]).  MPU0 has the program's page, sent with its call, but only as it was then: another of the
+  program's threads can have grown its heap since.  Taken out the same way ([`KernalUnmapDeviceBanks`]), the banks are
+  gone from the program before its coprocessor is anyone else's.  The driver is the same for either.
 - A handle's entry is taken before the driver opens the unit ([`KernalDeviceOpen`]), with the board's gate held: the
   open can sleep, and the entry chosen before it was given to another program meanwhile.
 - The coprocessors are allocated ([`KernalDeviceAllocate`]): a program asks for so many and gets all or none.  The

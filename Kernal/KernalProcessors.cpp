@@ -42,6 +42,10 @@ static volatile uint16	gauiKernalEndsPending[KERNAL_MAX_PROCESSORS];	//Bit n: MP
 static uint16			guiKernalAwaitedTag;	//The running process's forwarded call's (KernalForwardCall),
 static volatile bool	gbKernalCallAnswered;	//answered,
 static uint8			guiKernalCallRan;		//and whether it ran.
+static uint16			guiKernalBanksTag;		//The forwarding context's KernalAskDeviceBanks': its tag,
+static volatile bool	gbKernalBanksAnswered;	//answered,
+static uint16			guiKernalBanksResult;	//and the answer.
+static uint32			guiKernalBanksAddress;
 static SKernalMessage	gsKernalPendingRun;		//A satellite: the KERNAL_MESSAGE_RUN_PROGRAM its kernal context hasn't
 static volatile bool	gbKernalRunPending;		//started yet.
 static uint16			gauiKernalRunTags[KERNAL_NUM_PROCESS_PAGES];	//A satellite: MPU0's tag for each of its kernal's processes.
@@ -65,6 +69,7 @@ static void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 static void	KernalSatelliteCheckTables(SKernalMessage* psMessage);
 static void	KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage);
+static uint32	KernalGetLong(const uint8* puiSource);
 static void	KernalServeCall(uint8 uiFrom, uint16 uiTag);
 static void	KernalRemoteProcessEnded(uint8 uiProcessor, uint8 uiProcess);
 static void	KernalPassEnd(uint8 uiProcessor, uint8 uiProcess);
@@ -349,8 +354,8 @@ static uint8 KernalForwardPage(uint8 uiFrom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A call forwarded from another processor, or its answer, or a process's
-// end, from a message: the call and the end wait for the forwarding
+// A call forwarded from another processor, or its answer, a process's end
+// or the answer to KernalAskDeviceBanks, from a message: the call and the end wait for the forwarding
 // context (KernalForwardMain), the answer wakes the process that
 // forwarded it (KernalForwardCall).
 //
@@ -376,6 +381,15 @@ static void KernalCallMessage(uint8 uiFrom, SKernalMessage* psMessage)
 		if ((psMessage->auiData[0] < KERNAL_MAX_PROCESSORS) && (psMessage->auiData[1] >= KERNAL_PROCESS_BASE_ID))
 		{
 			gauiKernalEndsPending[psMessage->auiData[0]] |= (uint16)(1 << (psMessage->auiData[1] - KERNAL_PROCESS_BASE_ID));
+		}
+	}
+	else if (psMessage->uiType == KERNAL_MESSAGE_BANKS_DONE)
+	{
+		if (psMessage->uiTag == guiKernalBanksTag)
+		{
+			guiKernalBanksResult = (uint16)KernalGetLong(psMessage->auiData);
+			guiKernalBanksAddress = KernalGetLong(&psMessage->auiData[4]);
+			gbKernalBanksAnswered = true;
 		}
 	}
 	else if (psMessage->uiTag == guiKernalAwaitedTag)
@@ -731,6 +745,49 @@ KERNAL_NO_INLINE static void KernalServeCall(uint8 uiFrom, uint16 uiTag)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The forwarding context: a board's uiBanks banks from uiPhysical mapped
+// into uiOwner's memory (KernalCallerOwner's byte for another processor's
+// process), or taken out of it at *puiAddress (uiType,
+// KERNAL_MESSAGE_MAP_BANKS or _UNMAP_BANKS).  Its processor does it, as
+// its threads can change its page while its call waits here, and this
+// sleeps for the answer: when it returns the banks are in or out.  A
+// KERNAL_PROCESS_* result.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE uint16 KernalAskDeviceBanks(uint8 uiType, uint8 uiOwner, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress)
+{
+	SKernalMessage	sMessage;
+	uint32			uiStart;
+
+	guiKernalBanksTag++;
+	gbKernalBanksAnswered = false;
+	memset(&sMessage, 0, sizeof(SKernalMessage));
+	sMessage.uiType = uiType;
+	sMessage.uiTag = guiKernalBanksTag;
+	sMessage.auiData[0] = (uint8)(uiOwner | 0xF0);
+	sMessage.auiData[1] = uiPhysical;
+	sMessage.auiData[2] = (uint8)uiBanks;
+	KernalPutLong(&sMessage.auiData[4], *puiAddress);
+	if (!KernalSendMessage((uint8)((uiOwner >> 4) - 1), &sMessage))
+	{
+		return KERNAL_PROCESS_NO_PROCESSOR;
+	}
+	uiStart = guiKernalTicks;
+	while (!gbKernalBanksAnswered)
+	{
+		if (guiKernalTicks - uiStart >= KERNAL_FORWARD_TICKS)
+		{
+			return KERNAL_PROCESS_NO_PROCESSOR;
+		}
+		KernalSleepForEventOrTicks(KERNAL_FORWARD_TICKS);
+	}
+	*puiAddress = guiKernalBanksAddress;
+	return guiKernalBanksResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // MPU0: a message a satellite sent it outside a check: a call (C4), a
 // request for banks for its pool (C9), or for the maths tables (C13).
 //
@@ -740,7 +797,7 @@ KERNAL_NO_INLINE static void KernalServeMessage(uint8 uiFrom, SKernalMessage* ps
 	SKernalMessage	sAnswer;
 
 	if ((psMessage->uiType == KERNAL_MESSAGE_CALL) || (psMessage->uiType == KERNAL_MESSAGE_CALL_DONE) || (psMessage->uiType == KERNAL_MESSAGE_PROCESS_ENDED) ||
-		(psMessage->uiType == KERNAL_MESSAGE_LOAD))
+		(psMessage->uiType == KERNAL_MESSAGE_LOAD) || (psMessage->uiType == KERNAL_MESSAGE_BANKS_DONE))
 	{
 		KernalCallMessage(uiFrom, psMessage);
 	}
@@ -1187,6 +1244,7 @@ static void KernalSatelliteLoadDriver(SKernalMessage* psMessage)
 KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 {
 	SKernalMessage	sAnswer;
+	uint32			uiAddress;
 	uint8			uiFrom;
 
 	uiFrom = psMessage->uiFrom;
@@ -1222,6 +1280,18 @@ KERNAL_NO_INLINE static void KernalSatelliteMessage(SKernalMessage* psMessage)
 	case KERNAL_MESSAGE_CALL_DONE:
 	case KERNAL_MESSAGE_PROCESS_ENDED:
 		KernalCallMessage(uiFrom, psMessage);
+		break;
+	case KERNAL_MESSAGE_MAP_BANKS:
+		sAnswer.uiType = KERNAL_MESSAGE_BANKS_DONE;
+		uiAddress = 0;
+		KernalPutLong(sAnswer.auiData, KernalMapDeviceBanks(psMessage->auiData[0], psMessage->auiData[1], psMessage->auiData[2], &uiAddress));
+		KernalPutLong(&sAnswer.auiData[4], uiAddress);
+		KernalSendMessage(uiFrom, &sAnswer);
+		break;
+	case KERNAL_MESSAGE_UNMAP_BANKS:
+		sAnswer.uiType = KERNAL_MESSAGE_BANKS_DONE;
+		KernalUnmapDeviceBanks(psMessage->auiData[0], KernalGetLong(&psMessage->auiData[4]), psMessage->auiData[1], psMessage->auiData[2]);
+		KernalSendMessage(uiFrom, &sAnswer);
 		break;
 	case KERNAL_MESSAGE_CHECK_CALL:
 		KernalCheckCall((uint8*)KernalGetLong(psMessage->auiData), psMessage->uiTag);

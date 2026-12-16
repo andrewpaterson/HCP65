@@ -88,6 +88,7 @@ void	KernalStartForwarding(void);
 KERNAL_NO_INLINE uint16	KernalCallerID(void);
 KERNAL_NO_INLINE bool	KernalIsCallerRemote(void);
 KERNAL_NO_INLINE uint8	KernalCallerOwner(uint16 uiCaller);
+bool	KernalIsRemoteOwner(uint8 uiOwner);
 uint8	KernalLoad(void);
 bool	KernalCanSleepForCall(void);
 

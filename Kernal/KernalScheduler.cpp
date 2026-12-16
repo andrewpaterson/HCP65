@@ -207,6 +207,17 @@ KERNAL_NO_INLINE uint8 KernalCallerOwner(uint16 uiCaller)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiOwner is another processor's process (KernalCallerOwner).
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalIsRemoteOwner(uint8 uiOwner)
+{
+	return (uiOwner >= 0x10) && (uiOwner < (uint8)((KERNAL_MAX_PROCESSORS + 1) << 4));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The KERNAL_PROCESS_* flags of the process the running call is for
 // (KernalCallerID): the forwarded caller's in the forwarding context
 // (C12: whether it shares the console).

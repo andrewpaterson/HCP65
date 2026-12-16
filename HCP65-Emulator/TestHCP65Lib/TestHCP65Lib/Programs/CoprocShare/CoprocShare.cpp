@@ -39,6 +39,7 @@
 #define SHARE_FOUR				14		//Four.
 #define SHARE_TIME				15		//Times SHARE_TIME_JOBS jobs, its exit code their ticks (KERNAL_TICKS_PER_SECOND).
 #define SHARE_CALLS				16		//Many short calls to MPU0, which mustn't wait for ticks (ShareCalls).
+#define SHARE_MAP				17		//Maps coprocessors' memory in every way (ShareMap), and keeps 0's mapped until ended.
 #define SHARE_SECOND			0x80	//With SHARE_THREE or SHARE_FOUR: the second copy.
 
 #define SHARE_FAILED_OWNER		0x01	//Two programs had one coprocessor.
@@ -50,12 +51,14 @@
 #define SHARE_FAILED_ASK		0x40	//Allocating gave the wrong coprocessors, or the wrong answer.
 #define SHARE_FAILED_ALLOCATE	0x80	//Two programs allocating at once weren't given what each should have.
 #define SHARE_FAILED_CALLS		0x100	//A forwarded call waited for a tick.
+#define SHARE_FAILED_MAP		0x200	//A coprocessor's memory mapped into a program wasn't as it should be.
 #define SHARE_FAILED_SET_UP		0x8000	//The checks couldn't be run.
 
 #define SHARE_WAIT_TICKS		1024	//Four seconds: far longer than what the other does meanwhile.
 #define SHARE_UART_TICKS		256
 #define SHARE_JOB_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND * 4)
 #define SHARE_CHILD_TICKS		(KERNAL_DEVICE_TICKS_PER_SECOND * 12)	//The most a child takes.
+#define SHARE_HEAP_BANKS		8		//Of a mapping's 16, asked of the heap.
 #define SHARE_SETTLE_TICKS		16		//For a child that said it is about to sleep to be asleep.
 
 #define SHARE_TIME_JOBS			64
@@ -199,6 +202,86 @@ static int ShareFile(void)
 	SHARE_CHECK(KernalFileSize(SHARE_PROGRAM) != 0xFFFFFFFF);
 	SHARE_CHECK(gpsShare->uiWaiting == 1);
 	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// pcUnit's memory, mapped at uiAddress, holds its job block: written
+// there and read by the driver, then the other way.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareMapped(CCoprocessor* pcUnit, uint32 uiAddress, uint16 uiRows)
+{
+	SCoprocTestJob*	psJob;
+	uint16			uiRead;
+
+	psJob = (SCoprocTestJob*)(uiAddress + pcUnit->GetJob());
+	SHARE_CHECK(psJob->sHeader.uiID == COPROC_TEST_ID);
+	psJob->uiRows = uiRows;
+	SHARE_CHECK(pcUnit->ReadJob(offsetof(SCoprocTestJob, uiRows), &uiRead, sizeof(uint16)) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(uiRead == uiRows);
+	uiRows++;
+	SHARE_CHECK(pcUnit->WriteJob(offsetof(SCoprocTestJob, uiRows), &uiRows, sizeof(uint16)) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(psJob->uiRows == uiRows);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SHARE_MAP (B3): coprocessors' memory mapped into the program, the same
+// on every processor.  It is refused while the coprocessor runs, and Run
+// while it is mapped; mapped again it is where it was, the other goes
+// elsewhere, and the heap can't have its banks.  Unmapped, it runs.  One
+// handle of two closed leaves it mapped and the last takes it out, so the
+// heap can have the banks.  The program is then ended by the parent with
+// coprocessor 0 mapped.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareMap(void)
+{
+	uint32	uiAddress;
+	uint32	uiAgain;
+	uint32	uiOther;
+	int		iResult;
+
+	SHARE_CHECK((gacShare[0].Open(0, 0) == KERNAL_DEVICE_SUCCESS) && (gacShare[1].Open(0, 1) == KERNAL_DEVICE_SUCCESS));
+	SHARE_CHECK((ShareLoad(&gacShare[0]) == KERNAL_DEVICE_SUCCESS) && (ShareLoad(&gacShare[1]) == KERNAL_DEVICE_SUCCESS));
+	SHARE_CHECK(gacShare[0].Map(&uiAddress) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK((uiAddress != 0) && ((uiAddress & 0xFFFF) == 0));
+	SHARE_CHECK((gacShare[0].Map(&uiAgain) == KERNAL_DEVICE_SUCCESS) && (uiAgain == uiAddress));
+	SHARE_CHECK((gacShare[1].Map(&uiOther) == KERNAL_DEVICE_SUCCESS) && (uiOther != uiAddress));
+	iResult = ShareMapped(&gacShare[0], uiAddress, 5);
+	SHARE_CHECK(iResult == 0);
+	iResult = ShareMapped(&gacShare[1], uiOther, 9);
+	SHARE_CHECK(iResult == 0);
+	SHARE_CHECK(KernalMapBanks((void*)uiAddress, SHARE_HEAP_BANKS) != KERNAL_RESULT_SUCCESS);
+	SHARE_CHECK(gacShare[0].Run() == KERNAL_DEVICE_IN_USE);
+	SHARE_CHECK((gacShare[0].Unmap() == KERNAL_DEVICE_SUCCESS) && (gacShare[1].Unmap() == KERNAL_DEVICE_SUCCESS));
+	iResult = ShareJob(&gacShare[0], 3);
+	if (iResult != 0)
+	{
+		return iResult;
+	}
+
+	SHARE_CHECK(gacShare[2].Open(0, 0) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Run() == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Map(&uiAgain) == KERNAL_DEVICE_IN_USE);
+	SHARE_CHECK(gacShare[0].Stop() == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Map(&uiAddress) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[2].Close() == KERNAL_DEVICE_SUCCESS);
+	iResult = ShareMapped(&gacShare[0], uiAddress, 6);
+	SHARE_CHECK(iResult == 0);
+	SHARE_CHECK(gacShare[0].Close() == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(KernalMapBanks((void*)uiAddress, SHARE_HEAP_BANKS) == KERNAL_RESULT_SUCCESS);
+	SHARE_CHECK(KernalUnmapBanks((void*)uiAddress, SHARE_HEAP_BANKS) == KERNAL_RESULT_SUCCESS);
+
+	SHARE_CHECK(gacShare[0].Open(0, 0) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Map(&uiAddress) == KERNAL_DEVICE_SUCCESS);
+	gpsShare->uiReady = 1;
+	ShareWaitFor(&gpsShare->uiGo, 1, SHARE_CHILD_TICKS);
+	return __LINE__;
 }
 
 
@@ -675,6 +758,34 @@ static int ShareCheckAllocate(uint16 uiMode, uint16 uiUnits, uint16 uiFirst, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// SHARE_MAP on uiProcessor, ended with coprocessor 0 mapped: it is free
+// again soon, loads and runs.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareCheckMap(uint16 uiProcessor)
+{
+	uint16	uiProgram;
+	int		iResult;
+
+	memset(gpsShare, 0, sizeof(SShareBlock));
+	uiProgram = ShareStart(SHARE_MAP, uiProcessor);
+	SHARE_CHECK(uiProgram != 0);
+	if (!ShareWaitFor(&gpsShare->uiReady, 1, SHARE_CHILD_TICKS))
+	{
+		return ShareExit(uiProgram);
+	}
+	KernalEndProgram(uiProgram);
+	ShareExit(uiProgram);
+	SHARE_CHECK(ShareAllocateSoon(SHARE_BOARD_UNITS) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Open(0, 0) == KERNAL_DEVICE_SUCCESS);
+	iResult = (ShareLoad(&gacShare[0]) == KERNAL_DEVICE_SUCCESS) ? ShareJob(&gacShare[0], 4) : __LINE__;
+	gacShare[0].Close();
+	return iResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A check's line: 0, or the line of what failed (a child's or this
 // program's).  uiFailed if it did.
 //
@@ -743,6 +854,7 @@ static int ShareChecks(uint16 uiMode)
 		iTicks = ShareRun(SHARE_TIME, uiProcessor);
 		uiFailed |= ShareSay("Time", uiProcessor, uiProcessor, iTicks & SHARE_TIME_FAILED, SHARE_FAILED_USE);
 		printf("%d jobs from MPU%u: %d ticks\n", SHARE_TIME_JOBS, (unsigned int)uiProcessor, iTicks);
+		uiFailed |= ShareSay("Map", uiProcessor, uiProcessor, ShareCheckMap(uiProcessor), SHARE_FAILED_MAP);
 	}
 	uiFailed |= ShareSay("Calls", 1, 1, ShareRun(SHARE_CALLS, 1), SHARE_FAILED_CALLS);
 	uiFailed |= ShareSay("VBlank", 1, 1, ShareRun(SHARE_VBLANK, 1), SHARE_FAILED_VBLANK);
@@ -804,6 +916,8 @@ int main(int argc, char** argv)
 		return ShareTime();
 	case SHARE_CALLS:
 		return ShareCalls();
+	case SHARE_MAP:
+		return ShareMap();
 	case SHARE_THREE:
 		return ShareAllocate(3, uiSecond);
 	case SHARE_FOUR:
