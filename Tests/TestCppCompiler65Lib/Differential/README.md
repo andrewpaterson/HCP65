@@ -190,9 +190,11 @@ only if it fails the same way on that target:
 - refused: `-pedantic-errors` accepts it, clang's warnings below find nothing, and this compiler's first error is the
   same (in `difftest.py`'s `Message` form);
 - `slow` or `timeout compiling` (a slow compile, DifferentialTestingPlan.txt step 13): valid as a refusal's, and the
-  target's compile still takes over 60 s, whatever the program then does (it needn't run, nor keep its `main`).  The
-  runner is stopped after 90 s (`SLOW_TIMEOUT`) and runs the program a million steps at most, and cvise's `--timeout`
-  is 120 s, so a try takes at most about 90 s, not the 600 s of a run's process;
+  target's compile still going after 20 s (`REDUCE_SLOW`, question 43), whatever the program then does (it needn't
+  run, nor keep its `main`).  The runner is stopped then and runs the program a million steps at most, and cvise's
+  `--timeout` is 50 s, so a try takes at most about 20 s, not the 600 s of a run's process: as each step kept waits
+  the whole limit, 90 s a try took g-cpp-98328 only from 732 lines to 303 in an hour.  A night still reports a
+  compile only over 60 s, and triage tries a slow compile 90 s (`SLOW_TIMEOUT`);
 - any other failure: it is valid as above; gcc at `-O0` and `-O2` and clang build it without the warnings that hide
   undefined behaviour (uninitialised, unsequenced, bounds, shifts, division by zero, falling off a function, printf's
   arguments) and run it to the same checksum; this compiler does the same as it did (for `differs`, prints another

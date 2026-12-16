@@ -25,7 +25,11 @@ RUNNER_TIMEOUT = 600								#Seconds for one TestCppCompiler65Lib process, both 
 #A target whose compile takes longer is a failure, "slow", even when the program agrees (DifferentialTestingPlan.txt
 #step 13, question 41): two nights' 117,706 programs compiled in 3.9 s or less but for finding 44's three, 106 to 367 s.
 SLOW_COMPILE = 60
-SLOW_TIMEOUT = 90									#A slow compile's process, when reduced or triaged, is stopped after this.
+SLOW_TIMEOUT = 90									#A slow compile's process, when triaged, is stopped after this.
+#A slow compile's reduction keeps a program whose compile is still going after this many seconds, the runner stopped
+#then: a try kept takes 20 s, not 90, so an hour's reduction gets about four times as far (question 43).  Five times
+#the slowest 0.1% of two nights' compiles; the program reduced compiled in over SLOW_COMPILE s.
+REDUCE_SLOW = 20
 SLOW_KINDS = ('slow', 'timeout compiling')			#A target's outcomes that are a slow compile.
 STAGE = re.compile(r'^differential: (\S+) (compiling|running)$', re.M)	#The runner's line on stderr as each part begins.
 
@@ -160,12 +164,12 @@ def Outcome(dOurs, szTarget, szReference):
 	return szOutcome
 
 
-def SlowKind(dOurs, szTarget):
-	#'slow' or 'timeout compiling' if szTarget's compile took over SLOW_COMPILE s, whatever the program then did, else
-	#None: reduce.py's and triage.py's test of a slow compile, which run the program for a million steps at most.
+def SlowKind(dOurs, szTarget, fSlow=SLOW_COMPILE):
+	#'slow' or 'timeout compiling' if szTarget's compile took over fSlow s, whatever the program then did, else None:
+	#triage.py's test of a slow compile, and reduce.py's with REDUCE_SLOW, which run the program a million steps at most.
 	d = dOurs['targets'].get(szTarget)
 	if d is not None:
-		return 'slow' if d['compile_s'] > SLOW_COMPILE else None
+		return 'slow' if d['compile_s'] > fSlow else None
 	return 'timeout compiling' if dOurs['rc'] == 'timeout' and dOurs.get('stage') == [szTarget, 'compiling'] else None
 
 

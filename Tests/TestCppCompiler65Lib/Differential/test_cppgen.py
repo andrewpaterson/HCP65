@@ -192,6 +192,12 @@ class TestOutcome(unittest.TestCase):
 		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'agrees')
 		self.assertIsNone(difftest.SlowKind(d, 'W65C816'))
 
+	def test_reduce_limit(self):
+		#reduce.py's test of a slow compile asks whether it is still going after REDUCE_SLOW s (question 43).
+		d = {'rc': 0, 'stage': None, 'targets': {'W65C816': self.Target('refused', difftest.REDUCE_SLOW + 1, None)}}
+		self.assertEqual(difftest.SlowKind(d, 'W65C816', difftest.REDUCE_SLOW), 'slow')
+		self.assertIsNone(difftest.SlowKind(d, 'W65C816'))
+
 	def test_timeout_parts(self):
 		d = {'rc': 'timeout', 'stage': ['W65C816', 'compiling'], 'targets': {}}
 		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'timeout compiling')

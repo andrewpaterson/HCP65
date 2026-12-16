@@ -11,9 +11,9 @@
 # agree (or -target's), and a smaller program is kept only if, on that target:
 #   refused: gcc or g++ -pedantic-errors accepts it, clang finds nothing of the kinds below in it, and this
 #     compiler refuses it with the same first error (difftest.Message's form);
-#   slow or timeout compiling (a slow compile, step 13): valid as a refusal's, and this compiler's compile still takes
-#     over difftest.SLOW_COMPILE s, whatever the program then does (it needn't run, nor have main): the runner is
-#     stopped after SLOW_TIMEOUT s and runs a program a million steps at most, so a try takes 90 s, not 600;
+#   slow or timeout compiling (a slow compile, step 13): valid as a refusal's, and this compiler's compile is still
+#     going after difftest.REDUCE_SLOW s (20; question 43), whatever the program then does (it needn't run, nor have
+#     main): the runner is stopped then and runs a program a million steps at most, so a try takes 20 s, not 600;
 #   anything else (differs, unfinished, stopped, bad stores, no checksum, crashed, timeout): it is valid as above;
 #     gcc or g++ -m32 at -O0 and -O2, and clang -m32, build it with no warning of the kinds that hide undefined
 #     behaviour, and run it to the same checksum within 5 s; avr-gcc -Werror=format takes it (a 16 bit int: no
@@ -103,8 +103,8 @@ def Test(szConfig, szFile):
 		if rc != 0:
 			return 'clang with warnings: ' + (err.splitlines() or [''])[0]
 	if bSlow:
-		dOurs = difftest.Ours(d['exe'], d['test_dir'], szFile, d['include'], 1, d['target'], (), difftest.SLOW_TIMEOUT)
-		if difftest.SlowKind(dOurs, d['target']):
+		dOurs = difftest.Ours(d['exe'], d['test_dir'], szFile, d['include'], 1, d['target'], (), difftest.REDUCE_SLOW)
+		if difftest.SlowKind(dOurs, d['target'], difftest.REDUCE_SLOW):
 			return ''
 		return 'compiled in %s s' % dOurs['targets'].get(d['target'], {}).get('compile_s')
 	szReference = None
@@ -205,8 +205,8 @@ def Reduce(a):
 		print('Reducing %s (%s on %s), %d lines; at most %g hours' % (szFailure, szKind, szTarget, dResult['lines_before'], a.hours), flush=True)
 		with open(os.path.join(szWork, 'cvise.log'), 'w') as fLog:
 			#cvise reads a key from stdin as it goes, which nohup leaves unreadable (EBADF): give it an empty one.
-			#cvise's own limit on a try: a slow compile's test stops the runner sooner (difftest.SLOW_TIMEOUT).
-			szTimeout = str(difftest.SLOW_TIMEOUT + 30 if szKind in difftest.SLOW_KINDS else 600)
+			#cvise's own limit on a try: a slow compile's test stops the runner sooner (difftest.REDUCE_SLOW).
+			szTimeout = str(difftest.REDUCE_SLOW + 30 if szKind in difftest.SLOW_KINDS else 600)
 			cProcess = subprocess.Popen(['cvise', '--n', str(a.jobs), '--timeout', szTimeout, '--tidy', szScript, os.path.basename(szFile)], cwd=szWork, stdin=subprocess.DEVNULL, stdout=fLog, stderr=subprocess.STDOUT, start_new_session=True)
 			try:
 				cProcess.wait(a.hours * 3600)
