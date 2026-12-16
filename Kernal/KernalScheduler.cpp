@@ -620,7 +620,8 @@ KERNAL_NO_INLINE static void KernalSchedule(void)
 		{
 			gfKernalServeMessages();
 		}
-		if (uiEvents == guiKernalEvents)
+		//A satellite's signal is an NMI, so it may have come since KernalPickNext passed its main context over.
+		if ((uiEvents == guiKernalEvents) && !KernalIsReady(&gasKernalProcesses[KERNAL_KERNAL_INDEX]))
 		{
 			KernalWaitForInterrupt();
 		}
