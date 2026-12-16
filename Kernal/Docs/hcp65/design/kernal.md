@@ -177,6 +177,10 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   memory and MPU0 notes the count it has seen before it answers with an NMI; the satellite's NMI handler lowers the
   request only if MPU0 has seen every raise.  An NMI that merges with another is lost, so every processor looks at
   its queues whenever it wakes: a lost signal costs at most a tick (3.9 ms).
+- A signal isn't left for the tick: MPU0's scheduler looks for what can run again once it has served a message
+  ([`KernalSchedule`]), and a satellite's main context, which reads its answers, can run as soon as one is signalled
+  ([`KernalIsReady`]).  Until that was so every forwarded call took a whole tick; now it is the work, 2.5 ms for the
+  shortest (share.exe's Calls check, Release, 2026-12-16), if MPU0 has nothing else to run.
 - MPU0 to a satellite is an NMI, not the plan's IRQ: the Full Device's IRQ line is a level the satellite can't
   lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
 - The satellites don't stop for MPU0's DMA (Q23): each processor reaches main memory only in its own slot of the

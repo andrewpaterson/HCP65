@@ -489,6 +489,12 @@ static bool KernalIsReady(SKernalProcessEntry* psEntry)
 	{
 		return true;
 	}
+	//MPU0's signal is an NMI, not counted: a satellite's main reads its messages as soon as one comes.  (MPU0 serves
+	//its own in KernalSchedule, where a sleeper that only looked again would keep it from them.)
+	if (gbKernalSignalled && (psEntry->uiWake & KERNAL_WAKE_INTERRUPT) && (psEntry == &gasKernalProcesses[KERNAL_KERNAL_INDEX]) && (KernalProcessorNumber() != 0))
+	{
+		return true;
+	}
 	if ((psEntry->uiWake & KERNAL_WAKE_EVENT) && (psEntry->uiWakeEvents != guiKernalEvents))
 	{
 		return true;
@@ -574,18 +580,20 @@ static void KernalSwitchTo(uint8 uiIndex)
 //
 // Runs whatever can run, the running process included once it can: waits
 // for an interrupt while nothing can, serving the satellites' messages on
-// Mainboard Full.  The running process's state says
-// what it waits for.
+// Mainboard Full, and looks again at once if one of those was an event.
+// The running process's state says what it waits for.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static void KernalSchedule(void)
 {
 	SKernalProcessEntry*	psRunning;
+	uint32					uiEvents;
 	uint8					uiIndex;
 
 	psRunning = KernalEntry(guiKernalRunning);
 	for (;;)
 	{
+		uiEvents = guiKernalEvents;
 		uiIndex = KernalPickNext();
 		if (uiIndex < KERNAL_NUM_ENTRIES)
 		{
@@ -601,7 +609,10 @@ KERNAL_NO_INLINE static void KernalSchedule(void)
 		{
 			gfKernalServeMessages();
 		}
-		KernalWaitForInterrupt();
+		if (uiEvents == guiKernalEvents)
+		{
+			KernalWaitForInterrupt();
+		}
 	}
 }
 

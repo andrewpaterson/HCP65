@@ -1,6 +1,6 @@
-Status: in progress 2026-12-16 — B1, B2, W15 and B4 built with their tests ("Part 1", as the user said to)
+Status: in progress 2026-12-16 — B1, B2, W15, B4 and Q4 built with their tests ("Part 1", as the user said to)
 Next: A1 to A9 and B3 wait for the user's go
-Waiting on the user: Q4 (a forwarded call answered at once), and the go for Part A and for B3
+Waiting on the user: the go for Part A and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -311,7 +311,7 @@ B5  Tests, TestHCP65KernalFull's unless it says.  Those for W10, W11, W12 and W1
     starts it in them as well.  So the picture and its time from a satellite aren't known.
     share.exe times 64 small jobs (two writes, a run, a wait, a stop and a read) instead, Release x64: 1,073 ticks from
     MPU0 and 1,642 from MPU1, 9 ticks (35ms) more for each.  It is the calls: 256 calls that only ask a coprocessor's
-    state take 32 ticks from MPU0 and 256 from MPU1, a tick each.  Q4 has why, and what could be done.
+    state take 32 ticks from MPU0 and 256 from MPU1, a tick each.  Q4 has why, and what was done.
 
 
 Left for later
@@ -371,7 +371,7 @@ B1, B2 and B4 first, with their tests from B5: W10, W11 and W15 are faults today
 program (B1).  Then A1 to A5 and A7 with A8's tests, A9, and A6 if it is worth it.  Then B3.  The two parts don't need
 each other, so this can change.
 
-Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17) and has 14,939 with B1, B2 and B4 (2026-12-16,
+Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17) and has 14,827 with B1, B2, B4 and Q4 (2026-12-16,
 Release, hcp65build); measured again before A2.  The NMI handler and
 A4's code must stay in MPU RAM, out of the seldom code, and A5's too if a driver calls it from its blits.
 
@@ -420,3 +420,7 @@ Q4  A forwarded call takes a whole tick (3.9ms) though both processors are idle.
         It is the scheduler's, so the kernal's other groups must be run with it.
     (b) Leave it: a satellite's program makes at most 256 calls a second to MPU0.
     Recommended (a).  B2's message when a coprocessor touches could follow; it would save only the wait's last tick.
+    Answered 2026-12-16: (a).  Built the same day, in KernalSchedule and KernalIsReady, with share.exe's Calls check, which
+    failed first.  The 256 calls take 166 ticks from MPU1 in place of 256, and the 64 jobs 1,344 in place of 1,642.  What
+    is left is work, not waiting: with the idle loop spinning in place of WAI the calls take 158.  So a forwarded call is
+    still about 2.5ms where MPU0's own is 0.5ms: the messages, the page copied and the switches between contexts.
