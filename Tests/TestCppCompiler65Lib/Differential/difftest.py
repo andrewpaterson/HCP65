@@ -22,6 +22,12 @@ CSMITH_HEADERS = ('csmith.h', 'random_inc.h', 'safe_math.h')
 TARGETS = ('W65C816', '65C64')
 NATIVE_TIMEOUT = 5									#Seconds a native program may run before it is dropped.
 RUNNER_TIMEOUT = 600								#Seconds for one TestCppCompiler65Lib process, both targets.
+#A target whose compile takes longer is a failure, "slow", even when the program agrees (DifferentialTestingPlan.txt
+#step 13, question 41): two nights' 117,706 programs compiled in 3.9 s or less but for finding 44's three, 106 to 367 s.
+SLOW_COMPILE = 60
+SLOW_TIMEOUT = 90									#A slow compile's process, when reduced or triaged, is stopped after this.
+SLOW_KINDS = ('slow', 'timeout compiling')			#A target's outcomes that are a slow compile.
+STAGE = re.compile(r'^differential: (\S+) (compiling|running)$', re.M)	#The runner's line on stderr as each part begins.
 
 #The option sets (DifferentialTestingPlan.txt question 10): a keeps everything Csmith writes, made for a 16 bit int
 #so its bit-fields fit the W65C816's; b leaves out bit-fields, unions, volatiles and packed structs.  Floats are off
@@ -105,9 +111,10 @@ def Compiler(szLang):
 	return ['gcc', '-std=c99'] if szLang == 'c' else ['g++', '-std=c++14']
 
 
-def Ours(szExe, szTestDir, szFile, szInclude, iSteps, szTargets=None, aszSwitches=()):
-	#TestCppCompiler65Lib's TEST_CPP_DIFFERENTIAL on szFile, run in szTestDir: each target's JSON line, with its checksum.
-	#aszSwitches: triage's environment variables (README.md's "The runner"), each set to 1.
+def Ours(szExe, szTestDir, szFile, szInclude, iSteps, szTargets=None, aszSwitches=(), fTimeout=RUNNER_TIMEOUT):
+	#TestCppCompiler65Lib's TEST_CPP_DIFFERENTIAL on szFile, run in szTestDir: each target's JSON line, with its checksum,
+	#and the part it was in last ([target, 'compiling' or 'running'], None if it said none), which says where a process
+	#stopped after fTimeout s was.  aszSwitches: triage's environment variables (README.md's "The runner"), each set to 1.
 	dEnv = dict(os.environ, TEST_CPP_DIFFERENTIAL=szFile, TEST_CPP_DIFFERENTIAL_INCLUDE=szInclude, TEST_CPP_DIFFERENTIAL_STEPS=str(iSteps), BASELIB_BREAK='0')
 	with open(szFile, encoding='latin-1') as f:
 		if EXCEPTIONS.search(f.read()):
@@ -116,28 +123,50 @@ def Ours(szExe, szTestDir, szFile, szInclude, iSteps, szTargets=None, aszSwitche
 		dEnv['TEST_CPP_DIFFERENTIAL_TARGETS'] = szTargets
 	for szSwitch in aszSwitches:
 		dEnv[szSwitch] = '1'
-	rc, out, err, t = Run([szExe], RUNNER_TIMEOUT, szTestDir, dEnv)
+	rc, out, err, t = Run([szExe], fTimeout, szTestDir, dEnv)
 	dTargets = {}
 	for szLine in out.splitlines():
 		if szLine.startswith('{"target"'):
 			d = json.loads(szLine)
 			d['checksum'] = Checksum(d['console'])
 			dTargets[d['target']] = d
-	return {'rc': rc, 'wall_s': round(t, 2), 'stderr': err[-2000:], 'targets': dTargets}
+	aStages = STAGE.findall(err)
+	return {'rc': rc, 'wall_s': round(t, 2), 'stderr': err[-2000:], 'targets': dTargets, 'stage': list(aStages[-1]) if aStages else None}
 
 
 def Outcome(dOurs, szTarget, szReference):
-	#What a target did with a program whose native checksum is szReference.
+	#What a target did with a program whose native checksum is szReference.  A process stopped after its time says
+	#which part the target was in, 'timeout compiling' or 'timeout running', and 'not run' for a target it hadn't begun
+	#('timeout' from a runner that says neither).  A compile over SLOW_COMPILE s is 'slow' where the target would have
+	#agreed or refused; a failure of its own is kept as it is.
 	d = dOurs['targets'].get(szTarget)
 	if d is None:
-		return 'timeout' if dOurs['rc'] == 'timeout' else 'crashed'
+		if dOurs['rc'] != 'timeout':
+			return 'crashed'
+		aStage = dOurs.get('stage')
+		if not aStage:
+			return 'timeout'
+		return 'timeout ' + aStage[1] if aStage[0] == szTarget else 'not run'
 	if d['how'] != 'ended':
-		return d['how']
-	if d['bad_accesses'] or d['frame_writes']:
-		return 'bad stores'
-	if d['checksum'] is None:
-		return 'no checksum'
-	return 'agrees' if d['checksum'] == szReference else 'differs'
+		szOutcome = d['how']
+	elif d['bad_accesses'] or d['frame_writes']:
+		szOutcome = 'bad stores'
+	elif d['checksum'] is None:
+		szOutcome = 'no checksum'
+	else:
+		szOutcome = 'agrees' if d['checksum'] == szReference else 'differs'
+	if szOutcome in ('agrees', 'refused') and d['compile_s'] > SLOW_COMPILE:
+		return 'slow'
+	return szOutcome
+
+
+def SlowKind(dOurs, szTarget):
+	#'slow' or 'timeout compiling' if szTarget's compile took over SLOW_COMPILE s, whatever the program then did, else
+	#None: reduce.py's and triage.py's test of a slow compile, which run the program for a million steps at most.
+	d = dOurs['targets'].get(szTarget)
+	if d is not None:
+		return 'slow' if d['compile_s'] > SLOW_COMPILE else None
+	return 'timeout compiling' if dOurs['rc'] == 'timeout' and dOurs.get('stage') == [szTarget, 'compiling'] else None
 
 
 def FirstError(dOurs, szTarget):

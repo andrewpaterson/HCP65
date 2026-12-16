@@ -877,7 +877,10 @@ static void DifferentialAppendJSON(CChars* pszDest, const char* szText)
 // started), "stopped" (stopped anywhere else) or "unfinished" (still running
 // after TEST_CPP_DIFFERENTIAL_STEPS million steps, 20 if not given).  On
 // the W65C816 a function's stores into its caller's frame are kept too
-// (CAsmW65C816FrameCheck), as the 65 suites keep them.
+// (CAsmW65C816FrameCheck), as the 65 suites keep them.  A line on stderr,
+// flushed, says when its compile and its run begin, so a process stopped
+// for taking too long says which it was in (DifferentialTestingPlan.txt
+// step 13).
 // DifferentialTestingPlan.txt step 4; Differential/README.md drives it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -903,14 +906,18 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 	bool					bStopped;
 	bool					bEnded;
 	const char*				szHow;
+	const char*				szTarget;
 	uint32					uiPC;
 
+	szTarget = (pcTarget == TestCPPTargetW65C816()) ? "W65C816" : "65C64";
 	uiMax = (size)(getenv("TEST_CPP_DIFFERENTIAL_STEPS") ? atoll(getenv("TEST_CPP_DIFFERENTIAL_STEPS")) : 20) * 1000000;
 	szErrors.Init();
 	szConsole.Init();
 	szWrites.Init();
 	szLine.Init();
 	cBuilder.Init();
+	fprintf(stderr, "differential: %s compiling\n", szTarget);
+	fflush(stderr);
 	tStart = clock();
 	bBuilt = ConformanceBuild(&cBuilder, szSource, pcTarget, gbConformanceDifferentialExceptions, &szErrors);
 	fCompile = (double)(clock() - tStart) / CLOCKS_PER_SEC;
@@ -921,6 +928,8 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 	szHow = "refused";
 	if (bBuilt)
 	{
+		fprintf(stderr, "differential: %s running\n", szTarget);
+		fflush(stderr);
 		uiBytes = cBuilder.GetOutput()->NumBytes();
 		if (pcTarget == TestCPPTargetW65C816())
 		{
@@ -956,7 +965,7 @@ static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)
 	}
 
 	szLine.Append("{\"target\": ");
-	DifferentialAppendJSON(&szLine, (pcTarget == TestCPPTargetW65C816()) ? "W65C816" : "65C64");
+	DifferentialAppendJSON(&szLine, szTarget);
 	szLine.Append(", \"how\": ");
 	DifferentialAppendJSON(&szLine, szHow);
 	szLine.Append(", \"compile_s\": ");

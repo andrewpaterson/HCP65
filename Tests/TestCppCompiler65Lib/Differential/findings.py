@@ -23,8 +23,9 @@ PATTERNS = os.path.join(HERE, 'patterns.txt')
 REPOSITORY = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..', 'CommonLibraries'))
 REPOSITORIES = {'CommonLibraries': REPOSITORY, 'HCP65': os.path.normpath(os.path.join(HERE, '..', '..', '..'))}
 FINDINGS = os.path.join(REPOSITORY, 'Libraries', 'CppCompilerLib', 'DifferentialFindings.txt')
-WORST = {'crashed': 0, 'differs': 1, 'bad stores': 1, 'no checksum': 1, 'stopped': 1, 'refused': 2, 'unfinished': 3, 'timeout': 3}
-WHAT = ('crashes', 'wrong code', 'valid code refused', 'hangs')
+WORST = {'crashed': 0, 'differs': 1, 'bad stores': 1, 'no checksum': 1, 'stopped': 1, 'refused': 2, 'unfinished': 3, 'timeout': 3,
+		 'timeout running': 3, 'timeout compiling': 3, 'slow': 3, 'not run': 3}
+WHAT = ('crashes', 'wrong code', 'valid code refused', 'hangs or slow')
 PILES = {'a': 'undefined or implementation-defined behaviour', 'b': 'g++\'s or clang\'s', 'c': 'doesn\'t fit'}
 
 
@@ -327,7 +328,9 @@ def Draft(a):
 			aszOut.append('   The %s agrees.' % szTarget)
 			continue
 		szDoes = {'refused': 'refuses it: "%s"' % d.get('first_error', dOutcome.get('first_errors', {}).get(szTarget)),
-				  'differs': 'prints checksum %s' % d.get('checksum')}.get(szKind, szKind)
+				  'differs': 'prints checksum %s' % d.get('checksum'),
+				  'slow': 'takes %s s to compile it' % dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('compile_s'),
+				  'timeout compiling': 'doesn\'t finish compiling it in %d s' % difftest.RUNNER_TIMEOUT}.get(szKind, szKind)
 		aszOut.append('   The %s %s.  Pile %s: %s.' % (szTarget, szDoes, d.get('pile', '?'), d.get('why', 'not triaged')))
 	szRun = Name(szFailure)
 	aszOut.append('   From: %s (commit %s): option set %s, %s, seed %s.' % (szRun, dOutcome.get('commit', '?'), dOutcome.get('set', '?'), dOutcome['lang'], dOutcome.get('seed', '?')))

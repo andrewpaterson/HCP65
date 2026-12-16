@@ -76,8 +76,12 @@ of the test's folder, never in the shared one.
 
 - `summary.csv`: a row per program: its seed, set and language, its outcome (`agrees`, `failed`, `not valid`,
   `native failed`, `native slow`, `native O0 != O2`, `not generated`), whether it was kept, and per target the
-  outcome (`agrees`, `differs`, `refused`, `unfinished`, `stopped`, `bad stores`, `no checksum`, `crashed`, `timeout`),
-  checksum, steps, compile time and first error.
+  outcome (`agrees`, `differs`, `refused`, `unfinished`, `stopped`, `bad stores`, `no checksum`, `crashed`,
+  `timeout compiling`, `timeout running`, `not run`, `slow`), checksum, steps, compile time and first error.  `slow` is
+  a compile of over 60 s (`difftest.py`'s `SLOW_COMPILE`) where the target would have agreed or refused: a failure, as
+  two nights' 117,706 programs compiled in 3.9 s or less but for finding 44's (DifferentialTestingPlan.txt step 13).  A
+  process stopped after 600 s (`RUNNER_TIMEOUT`, both targets) is a timeout for the target it was in, compiling or
+  running, and `not run` for one it hadn't begun (`timeout` from a runner that doesn't say).
 - `report.txt`: the programs by outcome, the failures, the refusals counted by first error, where the time went and
   the disk used.  `run.json`: the options, the commit and Csmith's version.
 - `failures/<set>-<lang>-<seed>/`: the program and `outcome.json` (both targets' consoles, errors and counts, and the
@@ -236,7 +240,7 @@ python3 Tests/TestCppCompiler65Lib/Differential/findings.py case <failure> -name
 
 - `list`: every kept failure (in the folders named, or that hold them; `~/CodaphelaDiff/runs/*/failures` if none),
   the compiler's (pile d) and those not yet triaged first, grouped by target, outcome, pile and first error (or the
-  switches that cure it), worst first: crashes, wrong code, valid code refused, hangs.  A group is "finding N" if a
+  switches that cure it), worst first: crashes, wrong code, valid code refused, hangs or slow compiles.  A group is "finding N" if a
   failure of any run with its signature is marked so (or matches N's pattern), "new, or finding N failing again" if N
   is fixed and the group's build has the fix, else "new".  Then piles a to c, and the failures that have gone.
 - A fixed finding is one whose entry in `DifferentialFindings.txt` has a "Since:" line (the last, unless a "Still
@@ -278,7 +282,9 @@ run alone, from a copy of `Tests/TestCppCompiler65Lib/TestCppCompiler65Lib`:
 | `TEST_CPP_DIFFERENTIAL_NO_OPTIMISE`, `_NO_INLINE` | Triage: the optimiser's passes, or inlining, off. |
 | `TEST_PROJECT65_STACK_ARGUMENTS`, `TEST_PROJECT65_NO_TAIL_CALLS` | Triage: as the 65 suites' switches. |
 
-It prints a line of JSON per target: `how` (`refused`, `ended`, `stopped` or `unfinished`), `compile_s`, `bytes` (the
+As each target's compile and run begins it writes `differential: <target> compiling` or `running` on stderr,
+flushed, so a process stopped for its time says where it was (`difftest.Outcome`).  It prints a line of JSON per
+target: `how` (`refused`, `ended`, `stopped` or `unfinished`), `compile_s`, `bytes` (the
 output's segments; the W65C816's include about 300 KB of Garth Wilson's maths tables, `MathMult.asm` and
 `MathInvert.asm`, when linked), `steps`, `status` (what main returned), `bad_accesses`, `frame_writes` (the W65C816's
 stores into a caller's frame), `console` and `errors`.  Libc65's `stdio.cpp`, `host.cpp` and `math.cpp` and its library

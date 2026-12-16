@@ -12,7 +12,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import cppgen, findings, reduce, trace, triage
+import cppgen, difftest, findings, reduce, trace, triage
 from cppgen import CArg, CClass, CEnum, CParam, Resolve
 
 
@@ -170,6 +170,46 @@ class TestFindings(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which('g++') and shutil.which('clang++-18'), 'needs g++ and clang++-18')
+class TestOutcome(unittest.TestCase):
+	#difftest.Outcome and SlowKind on the runner's output (DifferentialTestingPlan.txt step 13): a slow compile, and
+	#which part a process stopped after its time was in.
+	def Target(self, szHow='ended', fCompile=1.0, szChecksum='0000002A'):
+		return {'how': szHow, 'compile_s': fCompile, 'bad_accesses': 0, 'frame_writes': '', 'checksum': szChecksum}
+
+	def test_slow_agrees_or_refused(self):
+		for szHow, szChecksum in (('ended', '0000002A'), ('refused', None)):
+			d = {'rc': 0, 'stage': ['65C64', 'running'], 'targets': {'W65C816': self.Target(szHow, 61.0, szChecksum)}}
+			self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'slow')
+			self.assertEqual(difftest.SlowKind(d, 'W65C816'), 'slow')
+
+	def test_slow_keeps_its_own_failure(self):
+		d = {'rc': 0, 'stage': None, 'targets': {'W65C816': self.Target('ended', 61.0, '00000001')}}
+		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'differs')
+		self.assertEqual(difftest.SlowKind(d, 'W65C816'), 'slow')
+
+	def test_not_slow(self):
+		d = {'rc': 0, 'stage': None, 'targets': {'W65C816': self.Target('ended', difftest.SLOW_COMPILE)}}
+		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'agrees')
+		self.assertIsNone(difftest.SlowKind(d, 'W65C816'))
+
+	def test_timeout_parts(self):
+		d = {'rc': 'timeout', 'stage': ['W65C816', 'compiling'], 'targets': {}}
+		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'timeout compiling')
+		self.assertEqual(difftest.Outcome(d, '65C64', '0000002A'), 'not run')
+		self.assertEqual(difftest.SlowKind(d, 'W65C816'), 'timeout compiling')
+		self.assertIsNone(difftest.SlowKind(d, '65C64'))
+		d = {'rc': 'timeout', 'stage': ['65C64', 'running'], 'targets': {'W65C816': self.Target()}}
+		self.assertEqual(difftest.Outcome(d, 'W65C816', '0000002A'), 'agrees')
+		self.assertEqual(difftest.Outcome(d, '65C64', '0000002A'), 'timeout running')
+		self.assertIsNone(difftest.SlowKind(d, '65C64'))
+		self.assertEqual(difftest.Outcome({'rc': 'timeout', 'stage': None, 'targets': {}}, '65C64', None), 'timeout')
+		self.assertEqual(difftest.Outcome({'rc': -11, 'stage': ['65C64', 'running'], 'targets': {}}, '65C64', None), 'crashed')
+
+	def test_stages_read(self):
+		self.assertEqual(difftest.STAGE.findall('x\ndifferential: W65C816 compiling\ndifferential: W65C816 running\n'),
+						 [('W65C816', 'compiling'), ('W65C816', 'running')])
+
+
 class TestTrace(unittest.TestCase):
 	#trace.py's comparison and shapes (question 29: night.py groups set g's failures by them).
 	LINES = ['int main()', '{', '\tMix(ov3(K12(5u)));', '\tMix(0x101u ^ v);', '}']
