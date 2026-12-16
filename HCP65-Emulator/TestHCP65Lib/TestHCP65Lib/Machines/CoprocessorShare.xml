@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalCoprocessorShare's Mainboard Full: MPU0 has the SD Card Board, the UART Board, a Coprocessor Board with -->
+<!-- four coprocessors (window 3) and a Memory Board (window 1); MPU1 a UART Board and a VIA Board of its own.  Files are -->
+<!-- relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/CoprocShareCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Coprocessor Board" Coprocessors="4"/>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+		<Board Socket="17" Type="VIA Board">
+			<Breakout Socket="0"/>
+		</Board>
+	</Processor>
+</Mainboard>

@@ -34,7 +34,7 @@ struct SKernalImage
 };
 
 
-#define KERNAL_DRIVER_NO_OWNER			0		//Process IDs are $FC to $FF.
+#define KERNAL_DRIVER_NO_OWNER			0		//Processes' are $12 and up (KernalScheduler.h's KernalCallerOwner).
 #define KERNAL_DRIVER_KERNAL_OWNER		1		//The kernal or a driver, through the kernal's coprocessor functions (KernalDeviceCalls.h).
 #define KERNAL_DRIVER_ALL_UNITS			0xFFFF	//Close's unit when the process has ended.
 #define KERNAL_DRIVER_MAX_UNITS			8		//NumUnits is at most this: the VIA Board's eight VIAs.
@@ -68,7 +68,7 @@ protected:
 	uint16			muiSlot;
 	volatile uint8*	mpuiRegisters;							//The slot's device registers ($400 in the slot).
 	bool			mbSeparateUnits;						//Each unit can be open by a different process.
-	uint8			mauiOwners[KERNAL_DRIVER_MAX_UNITS];	//The process that has each unit open, KERNAL_DRIVER_NO_OWNER if none.
+	uint8			mauiOwners[KERNAL_DRIVER_MAX_UNITS];	//Who has each unit open (KernalCallerOwner), KERNAL_DRIVER_NO_OWNER if nobody.
 
 public:
 	virtual uint16	Init(SKernalDevice* psDevice, uint16 uiSlot);

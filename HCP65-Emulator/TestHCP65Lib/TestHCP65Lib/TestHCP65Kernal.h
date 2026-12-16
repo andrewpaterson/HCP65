@@ -74,6 +74,11 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_KERNAL_VIA_SOCKET	16
 #define TEST_HCP65_COPROC_MATRIX_BLITTER_SOCKET	17
 #define TEST_HCP65_COPROC_MATRIX_COPIED		(2 * (4 * 2 * 1024 + 1024))	//Two products: A and B, 1KB each, to four coprocessors and C back.
+#define TEST_HCP65_COPROC_SHARE_CARD_IMAGE	TestKernalOutput("CoprocShareCard.img")	//TestHCP65KernalCoprocessorShare's.
+#define TEST_HCP65_COPROC_SHARE_SMALL_IMAGE	TestKernalOutput("CoprocShareSmallCard.img")	//And its Small Mainboard's.
+#define TEST_HCP65_COPROC_SHARE			"Programs" _FS_ "CoprocShare" _FS_ "CoprocShare.vcxproj"
+#define TEST_HCP65_COPROC_SHARE_PATH	"\\share.exe"
+#define TEST_HCP65_COPROC_SHARE_RUNS	12000		//Of TEST_UART_RUN_CYCLES: two minutes.
 #define TEST_HCP65_COPROC_PROGRAM		"Programs" _FS_ "CoprocTest" _FS_ "CoprocTest.vcxproj"
 #define TEST_HCP65_COPROC_IMAGE			TestKernalOutput("coproc.cop")			//CHCP65CoprocessorBuilder::Write's.
 #define TEST_HCP65_COPROC_IMAGE_PATH	"\\coproc.cop"
@@ -248,6 +253,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_MACHINE	TEST_HCP65_MACHINES _FS_ "Coprocessor.xml"
 #define TEST_HCP65_COPROC_MATRIX_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorMatrix.xml"
 #define TEST_HCP65_COPROC_KERNAL_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorKernal.xml"
+#define TEST_HCP65_COPROC_SHARE_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorShare.xml"	//Mainboard Full.
 #define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
 #define TEST_HCP65_CLOCK_MACHINE	TEST_HCP65_MACHINES _FS_ "Clock.xml"
@@ -637,6 +643,7 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal);
 void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal);
+void TestHCP65KernalCoprocessorShare(STestKernal* psKernal);
 void TestHCP65KernalDRGView(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalMouse(STestKernal* psKernal);
@@ -645,6 +652,12 @@ void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);
 void TestHCP65KernalFull(STestKernal* psKernal);
+
+//Boots szMachine, a Mainboard Full whose MPU0 has the SD Card Board in socket 3 and the UART Board in 4 and whose MPU1,
+//if it is fitted, has a UART Board in 16, until MPU0's start up program has exited, what it wrote to the console ("console
+//uart") going to pfFile: its exit code, every processor asserted to have run without contention.  iMaxRuns is the most it
+//takes, of TEST_UART_RUN_CYCLES.
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns);
 void TestHCP65KernalFullDebug(STestKernal* psKernal);
 
 

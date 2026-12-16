@@ -86,6 +86,8 @@ uint16	KernalWaitOnAddress(uint32 uiAddress, uint16 uiValue, uint32 uiTicks);	//
 uint16	KernalWakeAddress(uint32 uiAddress, uint16 uiCount);					//COP KERNAL_CALL_WAKE_ADDRESS.
 void	KernalStartForwarding(void);
 KERNAL_NO_INLINE uint16	KernalCallerID(void);
+KERNAL_NO_INLINE bool	KernalIsCallerRemote(void);
+KERNAL_NO_INLINE uint8	KernalCallerOwner(uint16 uiCaller);
 uint8	KernalLoad(void);
 bool	KernalCanSleepForCall(void);
 

@@ -114,10 +114,11 @@ struct STestFull
 // Board's TTL port) going to pfFile.  Each processor's status is read
 // into psFull->asStatus at the end, and whether it saw Contention; a
 // processor not fitted is left out of the machine, and so is one held
-// (bit n of uiHeld for MPUn): fitted, but never run.
+// (bit n of uiHeld for MPUn): fitted, but never run.  It is given
+// iMaxRuns of TEST_UART_RUN_CYCLES, a hundredth of a second each.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld)
+static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld, int iMaxRuns)
 {
 	CHCP65SDCard*		pcSDCard;
 	CHCP65UARTBoard*	pcUART;
@@ -188,7 +189,7 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 	}
 	psFull->cMachine.Reset();
 
-	for (i = 0; i < TEST_HCP65_MAX_RUNS; i++)
+	for (i = 0; i < iMaxRuns; i++)
 	{
 		psFull->cMachine.Run(TEST_UART_RUN_CYCLES);
 		TestKernalReadStatus(psFull->acHCP65[0].GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &psFull->asStatus[0]);
@@ -228,6 +229,34 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		}
 	}
 	psFull->cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// See the header.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns)
+{
+	STestFull	sFull;
+	int			i;
+
+	TestKernalBootFull(psKernal, &sFull, szMachine, pfFile, 0, iMaxRuns);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sFull.asStatus[0].uiBootResult);
+	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
+	{
+		AssertFalse(sFull.abContention[i]);
+	}
+	for (i = 0; i < TEST_HCP65_FULL_PORTS; i++)
+	{
+		if (sFull.apfPorts[i])
+		{
+			fclose(sFull.apfPorts[i]);
+		}
+	}
+	return sFull.asStatus[0].uiExitCode;
 }
 
 
@@ -349,7 +378,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 0);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0, sFull.asStatus[0].uiExitCode);
 		AssertInt(0x07, sFull.asStatus[0].uiProcessors);
@@ -404,7 +433,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile, 0);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_TWO_MACHINE, pfFile, 0, TEST_HCP65_MAX_RUNS);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x03, sFull.asStatus[0].uiProcessors);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
@@ -429,7 +458,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 	AssertNotNull(pfFile);
 	if (pfFile)
 	{
-		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 1 << 1);
+		TestKernalBootFull(psKernal, &sFull, TEST_HCP65_FULL_MACHINE, pfFile, 1 << 1, TEST_HCP65_MAX_RUNS);
 		AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 		AssertInt(0x05, sFull.asStatus[0].uiProcessors);
 		AssertInt(0, sFull.asStatus[0].uiSatelliteDrivers);

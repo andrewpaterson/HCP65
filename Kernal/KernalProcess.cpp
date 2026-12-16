@@ -1878,7 +1878,7 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 			return gsKernalCall.uiA;
 		}
 	}
-	else if (((KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber()) && !KernalCallForAnyProcessor(sCall.uiCall))
+	else if (KernalIsCallerRemote() && !KernalCallForAnyProcessor(sCall.uiCall))
 	{
 		return KERNAL_PROCESS_BAD_ADDRESS;
 	}

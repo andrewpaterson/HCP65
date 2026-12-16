@@ -454,7 +454,7 @@ KERNAL_NO_INLINE static void KernalRemoteProcessEnded(uint8 uiProcessor, uint8 u
 	//had given the ID to a new process, closing its files and handles (C12).
 	if (KernalProcessorNumber() == 0)
 	{
-		gcKernalScreen.ProcessEnded(KernalScreenOwner(uiCaller));
+		gcKernalScreen.ProcessEnded(KernalCallerOwner(uiCaller));
 		KernalForegroundEnded(uiCaller);
 		KernalPassEnd(uiProcessor, uiProcess);
 	}

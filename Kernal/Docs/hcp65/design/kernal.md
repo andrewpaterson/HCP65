@@ -234,8 +234,13 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
 - A satellite can't signal the other satellite, so a call from one to the other's board goes to MPU0, whose
   forwarding context passes it on (its handle says where), holding up the calls to MPU0 while it waits.
 - Handles and files belong to the process they are for, on whichever processor it runs ([`KernalCallerID`]: the
-  processor above the shift and the process), not to the page another processor's calls run as.  A driver's unit
-  is owned by that page, so it stays open while any process of that processor has a handle on it.
+  processor above the shift and the process), not to the page another processor's calls run as.  So does a driver's
+  unit: two programs on MPU1 can't both have one coprocessor.  Its owner is a byte ([`KernalCallerOwner`]), this
+  processor's process's ID or another's processor and the ID's low four bits, which the handles, the picture and its
+  images keep too.  Only the first kind has a page here, so a driver that maps memory into its unit's owner
+  ([`KernalMapDeviceBanks`]) is refused for the second.
+- A handle's entry is taken before the driver opens the unit ([`KernalDeviceOpen`]), with the board's gate held: the
+  open can sleep, and the entry chosen before it was given to another program meanwhile.
 - When a process ends, its processor tells the others ([`KernalTellProcessEnded`], [`KERNAL_MESSAGE_PROCESS_ENDED`];
   a satellite tells MPU0, which passes it on), and their forwarding contexts close the files and handles it had
   there ([`KernalFreeCallerResources`]) (C6).

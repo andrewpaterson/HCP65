@@ -316,6 +316,61 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The Coprocessor Board shared by several programs (Kernal/
+// BlitterSharingPlan.txt part B): CoprocShare.cpp, as \share.exe, starts
+// copies of itself and exits with the checks that failed
+// (SHARE_FAILED_*).  On the Small Mainboard (argument 0) and on Mainboard
+// Full (argument 1) with both programs on MPU1, or one there and one on
+// MPU0:
+//  - A coprocessor one program has open is refused to another.
+//  - Programs opening boards at once are given different handles.
+// Each check's line is printed if one failed, or with
+// TEST_HCP65_VERBOSE.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalCoprocessorShareFull(STestKernal* psKernal, const char* szMachine, const char* szStartUp)
+{
+	FILE*	pfFile;
+	char	szLine[256];
+	uint16	uiFailed;
+
+	if (!TestKernalPutCoprocessorFiles(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_COPROC_SHARE_PATH, TEST_HCP65_COPROC_SHARE, NULL, NULL, NULL, TEST_HCP65_UART_DRIVER, TEST_HCP65_UART_DRIVER_PATH) ||
+		!TestKernalPutDriver(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_VIA_DRIVER_PATH, TEST_HCP65_VIA_DRIVER) ||
+		!FatPutFileOnImage(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)))
+	{
+		AssertTrue(false);
+		return;
+	}
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (!pfFile)
+	{
+		return;
+	}
+	uiFailed = TestKernalRunFull(psKernal, szMachine, pfFile, TEST_HCP65_COPROC_SHARE_RUNS);
+	if ((uiFailed != 0) || getenv("TEST_HCP65_VERBOSE"))
+	{
+		rewind(pfFile);
+		while (fgets(szLine, sizeof(szLine), pfFile))
+		{
+			printf("%s", szLine);
+		}
+		fflush(stdout);
+	}
+	fclose(pfFile);
+	AssertIntHex(0, uiFailed);
+}
+
+
+void TestHCP65KernalCoprocessorShare(STestKernal* psKernal)
+{
+	TestKernalCoprocessorShareFull(psKernal, TEST_HCP65_COPROC_SHARE_MACHINE, TEST_HCP65_COPROC_SHARE_PATH " 1\r\nconsole uart\r\n");
+	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_SHARE_SMALL_IMAGE, TEST_HCP65_COPROC_SHARE_PATH, TEST_HCP65_COPROC_SHARE, TEST_HCP65_COPROC_MACHINE, 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // HCP65/Templates/Coprocessor, the coprocessor program template: its
 // host, Host.cpp as \host.exe, loads squares.cop (Squares.cpp) into
 // coprocessor 0, gives it a job and checks its squares.

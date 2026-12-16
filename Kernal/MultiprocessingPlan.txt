@@ -561,7 +561,7 @@ C12 The console (who is in the foreground, the text, the screen) lives in MPU0's
     rather than sleeping in MPU0's forwarding context, which serves one call at a time; it names its call again
     (KernalForwardCallAgain), as guiKernalCallNumber is another call's once it has slept.  A satellite's program starts
     with the console when its parent had it (KERNAL_MESSAGE_FOREGROUND), and KernalGiveConsole takes any processor's
-    program.  MPU0's screen images are owned by a byte that names a satellite's program too (KernalScreenOwner:
+    program.  MPU0's screen images are owned by a byte that names a satellite's program too (KernalCallerOwner:
     processor above, ID's low nibble below), freed when it ends, when the console comes back as well.  Three bugs found
     on the way: a satellite read a program into one bank (print.exe is 68KB now: it reads in pieces, into any banks,
     KernalReadRemoteJob); a satellite passed a process's end on to MPU0 again, which handled it once more after the ID

@@ -32,25 +32,6 @@ SKernalImage	gasKernalScreenImages[KERNAL_SCREEN_MAX_IMAGES];
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The byte the screen keeps for program uiProgram (by processor and ID,
-// KernalCallerID) as its picture's and its images' owner: MPU0's
-// programs' IDs ($F2 to $FF), a satellite's processor above its ID's low
-// four bits ($12 to $2F), as SKernalImage, which the driver reads, has
-// a byte for it (C12).
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 KernalScreenOwner(uint16 uiProgram)
-{
-	if (uiProgram >> KERNAL_DEVICE_PROCESSOR_SHIFT)
-	{
-		return (uint8)(((uiProgram >> KERNAL_DEVICE_PROCESSOR_SHIFT) << 4) | (uiProgram & 0x0F));
-	}
-	return (uint8)uiProgram;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalScreen::Init(void)
@@ -74,7 +55,7 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 	CKernalDriver*	pcVideo;
 	uint16			uiResult;
 
-	if (muiProcess && (muiProcess != KernalScreenOwner(KernalCallerID())))
+	if (muiProcess && (muiProcess != KernalCallerOwner(KernalCallerID())))
 	{
 		return KERNAL_DEVICE_IN_USE;
 	}
@@ -106,7 +87,7 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 	}
 	muiPalette = 0;
 	mpcVideo = pcVideo;
-	muiProcess = KernalScreenOwner(KernalCallerID());
+	muiProcess = KernalCallerOwner(KernalCallerID());
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
 		EndGraphics();
@@ -223,7 +204,7 @@ uint16 CKernalScreen::AddImage(uint32 uiPixels, uint32 uiSize, uint16 uiFlags, u
 		if (psImage->uiProcess == KERNAL_DRIVER_NO_OWNER)
 		{
 			psImage->uiGeneration = (uint16)((psImage->uiGeneration % KERNAL_SCREEN_MAX_GENERATION) + 1);
-			psImage->uiProcess = KernalScreenOwner(KernalCallerID());
+			psImage->uiProcess = KernalCallerOwner(KernalCallerID());
 			psImage->uiPalette = (uint8)uiPalette;
 			psImage->uiPixels = uiPixels;
 			psImage->uiWidth = uiWidth;
@@ -253,7 +234,7 @@ SKernalImage* CKernalScreen::FindImage(uint32 uiImage)
 		return NULL;
 	}
 	psImage = &gasKernalScreenImages[uiImage & KERNAL_SCREEN_IMAGE_INDEX];
-	if ((psImage->uiProcess == KERNAL_DRIVER_NO_OWNER) || (psImage->uiProcess != KernalScreenOwner(KernalCallerID())) ||
+	if ((psImage->uiProcess == KERNAL_DRIVER_NO_OWNER) || (psImage->uiProcess != KernalCallerOwner(KernalCallerID())) ||
 		(psImage->uiGeneration != (uint16)(uiImage >> KERNAL_SCREEN_IMAGE_BITS)))
 	{
 		return NULL;
@@ -349,7 +330,7 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 	}
 
 	//The rest are the picture's, for the process that has it.
-	if (!muiProcess || (muiProcess != KernalScreenOwner(KernalCallerID())))
+	if (!muiProcess || (muiProcess != KernalCallerOwner(KernalCallerID())))
 	{
 		return KERNAL_DEVICE_NOT_OPEN;
 	}

@@ -174,6 +174,39 @@ KERNAL_NO_INLINE uint16 KernalCallerID(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The running call is for another processor's process (KernalCallerID).
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE bool KernalIsCallerRemote(void)
+{
+	return (KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT) != KernalProcessorNumber();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The byte a board's unit, its handles, the picture and its images keep
+// for uiCaller (KernalCallerID) as their owner: this processor's
+// process's ID ($F2 to $FF), or for another's the processor's number + 1
+// above its ID's low four bits ($12 to $3F).  Only the first is a
+// process here, with a page (KernalIsProcessID).
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE uint8 KernalCallerOwner(uint16 uiCaller)
+{
+	uint8	uiProcessor;
+
+	uiProcessor = (uint8)(uiCaller >> KERNAL_DEVICE_PROCESSOR_SHIFT);
+	if (uiProcessor == KernalProcessorNumber())
+	{
+		return (uint8)uiCaller;
+	}
+	return (uint8)(((uiProcessor + 1) << 4) | (uiCaller & 0x0F));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The KERNAL_PROCESS_* flags of the process the running call is for
 // (KernalCallerID): the forwarded caller's in the forwarding context
 // (C12: whether it shares the console).

@@ -1,6 +1,6 @@
-Status: not started 2026-12-16 — planned only; nothing built; revised the same day for the user's rulings (R1 to R3) and checked against the code
-Next: B1, B2 and B4, then A1, once the user says to build
-Waiting on the user: the go to build (Q1 to Q3 answered (a))
+Status: in progress 2026-12-16 — B1 and W15 built with their tests; the user said to build B1, B2 and B4 ("Part 1")
+Next: B2 (with its tests from B5), then B4; A1 to A9 and B3 wait for the user's go
+Waiting on the user: the go for Part A and for B3, once B4 is built
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -239,6 +239,10 @@ B1  A coprocessor is one program's, not one processor's (W10).  A driver's owner
     this processor's own IDs, KERNAL_DRIVER_NO_OWNER and KERNAL_DRIVER_KERNAL_OWNER.  (KernalScreenOwner's form gives
     MPU0's programs their plain IDs, which on a satellite are its own programs'.)  Anything that uses an owner as a page
     must be found first: the Coprocessor Board's Map and Unmap do.  It is CKernalDriver's, so every board gets it.
+    Built 2026-12-16: KernalCallerOwner (KernalScheduler.cpp), which the handles, the picture and its images use too, in
+    KernalScreenOwner's place.  A handle keeps that byte alone.  W15 with it: KernalOpenUnit takes the handle's entry
+    before the driver's Open.  share.exe (TestHCP65KernalCoprocessorShare, Programs/CoprocShare) saw both faults first:
+    two programs on MPU1 had one coprocessor, and two programs opening boards on MPU1 were given one handle.
 B2  A wait holds nobody up.
     - The Coprocessor Board's Wait runs without the board's gate (W11): it only looks at mauiTouched, which the interrupt
       sets, and touches no register.  A driver says whether its Wait may; the others keep the gate.  KernalCoprocessorWait,
@@ -308,7 +312,10 @@ call MPU0 could hand out the jobs and return, and the program would ask later wh
 Only for KernalScreenCopyMemory and a coprocessor's reads and writes, where the program owns both ends.  These would have
 to wait for it: the process's end, its banks being freed or mapped elsewhere, a coprocessor being run or unmapped, and
 the next call that shares.
-My choice: not planned further until Part A is measured.
+The user, 2026-12-16: it would be nice, but a program typically needs its copy made before it can continue.  So it isn't
+a step of this plan.  What it would suit is a program with other work ready: a finished frame shown while the next is
+worked out (in another buffer), or one coprocessor loaded while the program prepares the next one's job.  Looked at again
+only if A8's times show a program waiting on its copies with such work to do.
 
 
 Considered and dropped
