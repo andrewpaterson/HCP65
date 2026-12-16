@@ -1,6 +1,4 @@
 Status: finished 2026-12-16 — Parts A to K (a frame 2.61M cycles, 9.6 a second; D9's aim is ten).  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: nothing planned; ten frames a second needs the geometry and the bands both about 4% shorter (Part K's end)
-Waiting on the user: whether to go on from 9.6 to ten a second (Part K's end)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -1217,6 +1215,6 @@ After these all four coprocessors are at work nearly all of a frame.  In the mai
 2.38M and is stopped 0.13M; the bands work 2.35M, 2.34M and 2.35M, and are stopped about 0.20M each while the host
 reads and writes them; the host's own work is 1.97M.  Ten a second is 2.5M, 4% less, so it needs the geometry and the
 bands both shorter: the bin's and the vertex stage's loops written out, and the band's set-up, about 40% of its time
-(5,100 cycles a triangle), made quicker.  Not planned.  Nor is halving the triangles (he looks coarser: the user's call).
+(5,100 cycles a triangle), made quicker.  The user stopped here, at 9.6 (2026-12-16).  Not planned either: halving the triangles (he looks coarser: the user's call).
 Not the bin moved to the pixel coprocessors (against F6): each would then run it, and they have no time to spare.
 Nor a second Coprocessor Board, which must replace a Memory Board and leaves too little memory to load him.
