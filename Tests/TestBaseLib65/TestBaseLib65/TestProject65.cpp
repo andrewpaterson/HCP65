@@ -153,13 +153,21 @@ static bool TestProject65IsOnly(const char* szTest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether szLine (in main) is a call to a test, Test...();.  pszName gets the test's name.
+// Whether szLine (in the tests' lines, TestProject65TestLines) is a call
+// to a test, Test...(); or TEST_PART(Test...());.  pszName gets the test's
+// name.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestProject65TestCall(const char* szLine, CChars* pszName)
 {
 	pszName->Init(szLine);
 	pszName->StripWhitespace();
+	if (pszName->StartsWith("TEST_PART(Test") && pszName->EndsWith("());"))
+	{
+		pszName->RemoveFromStart(10);
+		pszName->RemoveFromEnd(4);
+		return true;
+	}
 	if (pszName->StartsWith("Test") && pszName->EndsWith("();"))
 	{
 		pszName->RemoveFromEnd(3);
@@ -172,7 +180,9 @@ static bool TestProject65TestCall(const char* szLine, CChars* pszName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether szLine starts main.
+// Whether szLine starts a function that calls the tests: main, or a
+// suite's Test...Calls(void) whose calls are TEST_PART's
+// (TestStandardLib's TestStandardLibCalls, run by its main).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestProject65MainStart(const char* szLine)
@@ -182,9 +192,35 @@ static bool TestProject65MainStart(const char* szLine)
 
 	szStripped.Init(szLine);
 	szStripped.StripWhitespace();
-	bMain = szStripped.StartsWith("int __cdecl main");
+	bMain = szStripped.StartsWith("int __cdecl main") || (szStripped.StartsWith("void Test") && szStripped.EndsWith("Calls(void)"));
 	szStripped.Kill();
 	return bMain;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether szLine is one of the lines of a function that calls the tests
+// (TestProject65MainStart), from the line that starts it to its closing
+// brace; *pbIn says whether the line before was, and is updated.  What is
+// around them (main written twice, in #if and #else) isn't looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestProject65TestLines(const char* szLine, bool* pbIn)
+{
+	bool	bIn;
+
+	if (!*pbIn)
+	{
+		*pbIn = TestProject65MainStart(szLine);
+		return *pbIn;
+	}
+	bIn = *pbIn;
+	if (strcmp(szLine, "}") == 0)
+	{
+		*pbIn = false;
+	}
+	return bIn;
 }
 
 
@@ -234,10 +270,10 @@ static bool TestProject65Directive(const char* szLine, CChars* pszGuard, bool* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each test the main calls, in order (once each), and the guard its first
-// call is inside ("" for none) in paszGuards.  False, with the line
-// printed, if main has a directive that isn't a guard's #ifndef or
-// #endif, or a guard inside another.
+// Each test the main (or a Test...Calls function) calls, in order (once
+// each), and the guard its first call is inside ("" for none) in
+// paszGuards.  False, with the line printed, if it has a directive that
+// isn't a guard's #ifndef or #endif, or a guard inside another.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestProject65ListTests(CArrayChars* paszLines, CArrayChars* paszTests, CArrayChars* paszGuards)
@@ -246,17 +282,16 @@ static bool TestProject65ListTests(CArrayChars* paszLines, CArrayChars* paszTest
 	CChars	szGuard;
 	CChars	szDirective;
 	size	i;
-	bool	bMain;
+	bool	bIn;
 	bool	bGuard;
 	bool	bResult;
 
-	bMain = false;
+	bIn = false;
 	bResult = true;
 	szGuard.Init();
 	for (i = 0; i < paszLines->NumElements(); i++)
 	{
-		bMain |= TestProject65MainStart(paszLines->GetText(i));
-		if (!bMain)
+		if (!TestProject65TestLines(paszLines->GetText(i), &bIn))
 		{
 			continue;
 		}
@@ -288,7 +323,8 @@ static bool TestProject65ListTests(CArrayChars* paszLines, CArrayChars* paszTest
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The main's file with only szTest's (first) call left in main.
+// The main's file with only szTest's (first) call left in main (or in
+// the Test...Calls function).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestProject65SingleTestMain(CArrayChars* paszLines, const char* szTest, CChars* pszDest)
@@ -297,18 +333,19 @@ static void TestProject65SingleTestMain(CArrayChars* paszLines, const char* szTe
 	CChars	szGuard;
 	char*	szLine;
 	size	i;
-	bool	bMain;
+	bool	bIn;
+	bool	bTests;
 	bool	bDone;
 	bool	bGuard;
 
-	bMain = false;
+	bIn = false;
 	bDone = false;
 	for (i = 0; i < paszLines->NumElements(); i++)
 	{
 		szLine = paszLines->GetText(i);
-		bMain |= TestProject65MainStart(szLine);
+		bTests = TestProject65TestLines(szLine, &bIn);
 
-		if (bMain && TestProject65TestCall(szLine, &szName))
+		if (bTests && TestProject65TestCall(szLine, &szName))
 		{
 			if (!bDone && szName.Equals(szTest))
 			{
@@ -317,7 +354,7 @@ static void TestProject65SingleTestMain(CArrayChars* paszLines, const char* szTe
 			}
 			szName.Kill();
 		}
-		else if (bMain && TestProject65Directive(szLine, &szGuard, &bGuard))
+		else if (bTests && TestProject65Directive(szLine, &szGuard, &bGuard))
 		{
 			//A guard's line goes, so the test left in runs even where its guard would leave it out
 			//(TEST_PROJECT65_ONLY); an empty line keeps the lines' numbers.
