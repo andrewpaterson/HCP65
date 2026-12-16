@@ -1,6 +1,6 @@
 Status: in progress 2026-12-16 — B1, B2, W15 and B4 built with their tests ("Part 1", as the user said to)
-Next: DRGView's frame from a satellite timed (B5); A1 to A9 and B3 wait for the user's go
-Waiting on the user: the go for Part A and for B3
+Next: A1 to A9 and B3 wait for the user's go
+Waiting on the user: Q4 (a forwarded call answered at once), and the go for Part A and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -303,6 +303,15 @@ B5  Tests, TestHCP65KernalFull's unless it says.  Those for W10, W11, W12 and W1
     - DRGView's frame from MPU0 and from a satellite, the same picture, with both times put in this file; and
       TEST_HCP65_DRGVIEW_FRAMES's report on MPU0 alone before and after B2 and Part A, no slower (CTestKernalFrames is
       given one Coprocessor Board, so its machine keeps one).
+    Built 2026-12-16 as share.exe's checks (CoprocShare), all but the mapping, which is B3's, and DRGView's frame from a
+    satellite.  That was tried (drgview.exe started on MPU1, its boards MPU0's) and doesn't start:
+    KERNAL_RESULT_NO_MEMORY, with a 256KB heap too.  By the sizes: MPU0 reads the whole file into main memory (42 banks)
+    before the satellite maps the program (43 banks and its heap), and with the Video and Coprocessor Boards fitted there
+    are windows for two Memory Boards, 96 banks that the kernal reaches, the tables, MPU0's heap and the program that
+    starts it in them as well.  So the picture and its time from a satellite aren't known.
+    share.exe times 64 small jobs (two writes, a run, a wait, a stop and a read) instead, Release x64: 1,073 ticks from
+    MPU0 and 1,642 from MPU1, 9 ticks (35ms) more for each.  It is the calls: 256 calls that only ask a coprocessor's
+    state take 32 ticks from MPU0 and 256 from MPU1, a tick each.  Q4 has why, and what could be done.
 
 
 Left for later
@@ -401,3 +410,13 @@ Q3  A program that needs a coprocessor, and doesn't mind which.
     Recommended (a): two programs that each need one coprocessor can then run together without knowing of each other, for
     a small function in UserLib and no kernal change.
     Answered 2026-12-16: (a), as R3, which goes further: B4 is the kernal's allocation, not a function that looks for one.
+Q4  A forwarded call takes a whole tick (3.9ms) though both processors are idle.  Found by B5's times.  MPU0's scheduler
+    (KernalSchedule) serves the message, which makes the forwarding context ready, then waits for an interrupt without
+    looking for what can run again; and the satellite's main context, which reads the answer, is woken by an IRQ or a
+    tick, but not by MPU0's signal.  Each then runs at the next tick.  It is so for every forwarded call: files, the
+    console and the screen too.
+    (a) Both look again at once: about ten lines in KernalScheduler.cpp.  Tried 2026-12-16 and taken out again: the 64
+        jobs take 1,343 ticks from MPU1, so 4.2 ticks more for each than from MPU0 in place of 9, and CoprocShare passes.
+        It is the scheduler's, so the kernal's other groups must be run with it.
+    (b) Leave it: a satellite's program makes at most 256 calls a second to MPU0.
+    Recommended (a).  B2's message when a coprocessor touches could follow; it would save only the wait's last tick.

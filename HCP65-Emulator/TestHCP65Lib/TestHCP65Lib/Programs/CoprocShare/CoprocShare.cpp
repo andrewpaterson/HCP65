@@ -37,6 +37,7 @@
 #define SHARE_ASK				12		//Allocates what one board has, and more (ShareAsk).
 #define SHARE_THREE				13		//Allocates three as the other copy does, and keeps them until told to go on.
 #define SHARE_FOUR				14		//Four.
+#define SHARE_TIME				15		//Times SHARE_TIME_JOBS jobs, its exit code their ticks (KERNAL_TICKS_PER_SECOND).
 #define SHARE_SECOND			0x80	//With SHARE_THREE or SHARE_FOUR: the second copy.
 
 #define SHARE_FAILED_OWNER		0x01	//Two programs had one coprocessor.
@@ -55,6 +56,8 @@
 #define SHARE_CHILD_TICKS		(KERNAL_DEVICE_TICKS_PER_SECOND * 12)	//The most a child takes.
 #define SHARE_SETTLE_TICKS		16		//For a child that said it is about to sleep to be asleep.
 
+#define SHARE_TIME_JOBS			64
+#define SHARE_TIME_FAILED		0x8000
 #define SHARE_MAX_UNITS			8		//Two boards' coprocessors.
 #define SHARE_BOARD_UNITS		4
 #define SHARE_MAX_OPENS			40		//More than the handles MPU0 has.
@@ -255,6 +258,34 @@ static int ShareVBlank(void)
 	SHARE_CHECK(KernalDeviceControl(uiHandle, VIDEO_BOARD_SET_MODE, VIDEO_MODE_320_240, NULL) == KERNAL_DEVICE_SUCCESS);
 	SHARE_CHECK(KernalDeviceWait(uiHandle, VIDEO_WAIT_VBLANK, SHARE_UART_TICKS) == KERNAL_DEVICE_SUCCESS);
 	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SHARE_TIME: a job is two writes of the coprocessor's memory, its run,
+// wait and stop, and a read, each a call that a program on MPU1 has MPU0
+// make, and the wait asked again each tick.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareTime(void)
+{
+	uint32	uiStart;
+	uint16	i;
+
+	if ((CCoprocessor::Allocate(gacShare, 1) != KERNAL_DEVICE_SUCCESS) || (ShareLoad(&gacShare[0]) != KERNAL_DEVICE_SUCCESS))
+	{
+		return SHARE_TIME_FAILED;
+	}
+	uiStart = KernalGetTicks();
+	for (i = 0; i < SHARE_TIME_JOBS; i++)
+	{
+		if (ShareJob(&gacShare[0], i) != 0)
+		{
+			return SHARE_TIME_FAILED;
+		}
+	}
+	return (int)(KernalGetTicks() - uiStart);
 }
 
 
@@ -649,6 +680,8 @@ static uint16 ShareCheckPair(uint16 uiFirst, uint16 uiSecond)
 static int ShareChecks(uint16 uiMode)
 {
 	uint16	uiFailed;
+	uint16	uiProcessor;
+	int		iTicks;
 
 	gpsShare = (SShareBlock*)SHARE_PARENT_BANK;
 	if (KernalShareBanks(gpsShare, 1, &guiShareBlock) != KERNAL_RESULT_SUCCESS)
@@ -674,6 +707,12 @@ static int ShareChecks(uint16 uiMode)
 	uiFailed |= ShareSay("Allocate", 0, 0, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 0, 0), SHARE_FAILED_ALLOCATE);
 	uiFailed |= ShareSay("Allocate", 1, 1, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 1, 1), SHARE_FAILED_ALLOCATE);
 	uiFailed |= ShareSay("Allocate", 0, 1, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 0, 1), SHARE_FAILED_ALLOCATE);
+	for (uiProcessor = 0; uiProcessor < 2; uiProcessor++)
+	{
+		iTicks = ShareRun(SHARE_TIME, uiProcessor);
+		uiFailed |= ShareSay("Time", uiProcessor, uiProcessor, iTicks & SHARE_TIME_FAILED, SHARE_FAILED_USE);
+		printf("%d jobs from MPU%u: %d ticks\n", SHARE_TIME_JOBS, (unsigned int)uiProcessor, iTicks);
+	}
 	uiFailed |= ShareSay("VBlank", 1, 1, ShareRun(SHARE_VBLANK, 1), SHARE_FAILED_VBLANK);
 	return uiFailed;
 }
@@ -729,6 +768,8 @@ int main(int argc, char** argv)
 		return ShareVIAOpen();
 	case SHARE_VBLANK:
 		return ShareVBlank();
+	case SHARE_TIME:
+		return ShareTime();
 	case SHARE_THREE:
 		return ShareAllocate(3, uiSecond);
 	case SHARE_FOUR:
