@@ -149,13 +149,15 @@ class CTriage:
 
 	def OneTarget(self, szTarget):
 		dOld = self.dOutcome['targets'][szTarget]
-		if dOld in difftest.SLOW_KINDS:
-			#A slow compile: the compiler's if it is still slow (no generator's fault makes a compile slow).
+		if dOld in difftest.SLOW_KINDS or dOld == 'not run':
+			#A slow compile: the compiler's if it is still slow (no generator's fault makes a compile slow).  A target the
+			#process didn't reach, as another's compile took its time, is asked this first: it is often slow too.
 			szNow, dOurs = self.OursSlow(szTarget)
 			d = {'kind': dOld, 'now': szNow, 'compile_s': dOurs['targets'].get(szTarget, {}).get('compile_s')}
-			if szNow == 'not slow':
+			if szNow != 'not slow':
+				return self.Bisect(d, szTarget, None)
+			if dOld != 'not run':
 				return self.Pile(d, None, 'no longer fails with this build (compiled in %s s)' % d['compile_s'])
-			return self.Bisect(d, szTarget, None)
 		dOurs = self.Ours(szTarget)
 		dT = dOurs['targets'].get(szTarget)
 		aszErrors = [l for l in (dT['errors'].splitlines() if dT else []) if difftest.Message(l) != '_main']
@@ -175,6 +177,8 @@ class CTriage:
 			d['checksum'] = dT['checksum']
 		if szNow == 'agrees':
 			return self.Pile(d, None, 'no longer fails with this build')
+		if szNow in difftest.SLOW_KINDS:
+			return self.Bisect(d, szTarget, None)
 
 		if szNow == 'refused':
 			#Too big first: the AVR's own limits (an object over 32 KB) would put it in pile a, wrongly.
@@ -245,7 +249,7 @@ class CTriage:
 		#builds it).
 		dSwitches = {}
 		for aszSwitches in [(s,) for s in SWITCHES] + [SWITCHES]:
-			if d['kind'] in difftest.SLOW_KINDS:
+			if d['now'] in difftest.SLOW_KINDS:
 				szOutcome, dOurs = self.OursSlow(szTarget, aszSwitches)
 			else:
 				dOurs = self.Ours(szTarget, aszSwitches)
