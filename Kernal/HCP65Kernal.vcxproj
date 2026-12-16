@@ -172,6 +172,7 @@
     <None Include="Docs\hcp65\design\interrupts.md" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="BlitterSharingPlan.txt" />
     <None Include="ClockPlan.txt" />
     <None Include="CoprocessorDebugPlan.txt" />
     <None Include="CoprocessorPlan.txt" />

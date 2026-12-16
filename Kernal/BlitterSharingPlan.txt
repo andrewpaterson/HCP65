@@ -1,0 +1,379 @@
+Status: not started 2026-12-16 — planned only; nothing built; revised the same day for the user's rulings (R1 to R3) and checked against the code
+Next: B1, B2 and B4, then A1, once the user says to build
+Waiting on the user: the go to build (Q1 to Q3 answered (a))
+
+Sharing the Blitter, Graphics and Coprocessor Boards - plan
+===========================================================
+
+Written 2026-12-16.  The user's point: Mainboard Full has three processors, each with its own slot of the main memory
+clock, so three Blitter Boards could copy at once, but a process on MPU0 has no way to drive the boards attached to the
+other two.
+
+R1  The user's ruling, 2026-12-16: "The boards need to be seen as a shared resource regardless of which MPU the process is
+    actually running on.  They're currently coordinated by MPU0 which is fine."  So:
+    - what a program can do with a board, and what it must write to do it, is the same wherever the program runs and
+      whichever processor's socket the board is in;
+    - MPU0 coordinating is allowed, not required.  The user then asked whether it needs to: it doesn't (Coordination, Q2).
+
+R2  The user, 2026-12-16: "For now just focus on the graphics board, blitter boards *and* the coprocessor boards."  What
+    was found about the others is kept under Left for later.
+
+R3  The user, 2026-12-16: "co-processors should be treated as an allocatable resource."  So a program asks for how many it
+    needs and is given them; which ones, and on which board, is the kernal's business (B4).
+
+Part A makes the three processors' Blitter and Graphics Boards one pool.  Part B makes a coprocessor the same to use from
+any processor, and one board's coprocessors usable by several programs at once.  MPU1 and MPU2 are the satellites.  A
+"copying board" is a Blitter Board or a Graphics Board; a processor's two sockets share its one slot, so each processor
+can have one at work at a time.
+
+
+What there is
+-------------
+
+The copying boards:
+
+W1  They are the kernal's: they have no unit a program can open (BlitterBoard.cpp's OpenUnit).
+W2  A satellite loads BLITTER.DRV or GRAPHICS.DRV and has gpuiKernalBlitter set, but nothing there uses it.  The only
+    callers of the kernal's copies are the Video Board's and the Coprocessor Board's drivers, whose boards need a memory
+    window and so are MPU0's.  A satellite's screen calls all go to MPU0 (KernalCopCall), its KernalScreenCopyMemory
+    among them, so MPU0 already sees every copy any program asks for.
+W3  A board in a satellite's socket takes turns as the processors do.  Read from the netlists, 2026-12-16: the socket's
+    B11 is that processor's ~Main Slot, which is the Blitter Board's ~Main Access, and the Graphics Signals board ORs it
+    into ~Main Read, ~Main Write and the strobes' enables, which are what drive AM.  (Mainboard Full Faults.txt has this
+    as not checked.)  The main bus's address lines and window selects are one set for all three, so an address is the
+    same memory to every board, the Video Board's window included.  The boards' own faults still stand: the slot's
+    timing (Triple MPU Clock Generator Faults 1), and the Blitter Board's.
+W4  A copy is 2 cycles a byte.  KernalMainCopy starts the board and polls the board's count until it is done.  Its
+    processor must keep off main memory meanwhile (gbKernalMainBusBusy): touching it latches Contention, which shuts
+    main memory off for the whole machine until a reset.
+W5  MPU0 signals a satellite with an NMI, its Break 2.  The handler (Start.asm, KernalNmiTick) only notes it: a satellite
+    running a program looks at its messages when the turn ends, up to 19.5ms.  A 320 by 240 picture takes one board
+    about 6ms, so a copy can't wait for that: the handler itself must make it.
+W6  NMIs are masked from an interrupt's vector pull to its RTI, so nothing interrupts the NMI handler once it has begun.
+W7  On a signal the handler reads auiSeen, in main memory, to know whether to lower the satellite's request.
+W8  The handler clears Break 2 after it has acted on it.  A signal that comes between is lost until the next tick
+    (3.9ms).  Messages were designed to bear that; a copy that MPU0 waits for can't.
+
+W9  Scaled and mirrored blits need a Graphics Board in MPU0's own sockets: BlitScaled gives KERNAL_DRIVER_NOT_FOUND when
+    gpuiKernalGraphics is NULL, though a satellite may have one.
+
+The coprocessors.  Their boards need a memory window, so they are only ever in MPU0's sockets.  A program on any
+processor can open one, and its calls go to MPU0 (MultiprocessingPlan.txt C5 to C7).  Read from the code, not yet run:
+
+W10 MPU0's driver knows a program on a satellite only as that satellite (the page its calls run as, C6).  So two programs
+    on MPU1 can both open the same coprocessor, each loading its program over the other's; on MPU0 the second is given
+    KERNAL_DEVICE_IN_USE.
+W11 A wait holds the whole board, on every machine.  KernalCallDevice takes the board's gate round the driver's Wait, so
+    while one program waits for its coprocessor, up to its ticks (Raster65Lib's are 8 seconds), another program's calls
+    to the board's other coprocessors sleep too.
+W12 A satellite's wait holds more.  Each processor has one forwarded call at a time (KERNAL_GATE_FORWARD), and MPU0 runs
+    one at a time from each, so no other program on that satellite can reach MPU0 meanwhile, its file calls included.
+    The console's wait alone doesn't hold them (KernalForwardConsoleWait asks again every 4 ticks).
+W13 COPROCESSOR_BOARD_MAP fails for a satellite's program (KernalMapDeviceBanks refuses the forwarded calls' pages), so
+    CCoprocessor::Map works only on MPU0.
+W14 A program names its coprocessor by number.  CCoprocessor::Open(0, 0) is refused if another program has that one, with
+    the other three free, unless the program tries them itself.  Raster65Lib takes board 0's four by number.  (A second
+    board wouldn't give a second DRGView in practice: it replaces a Memory Board, and that leaves too little memory to
+    load him, DRGViewPlan.txt after K5.)
+W15 A handle can be given out twice.  KernalOpenHandle finds a free entry and then takes the board's gate, which can
+    sleep (W11 makes it likely); a process that opens something meanwhile finds the same entry free, and the first
+    then writes over it.
+
+
+Coordination
+------------
+
+Today each processor coordinates its own boards: their drivers, units and handles are in its kernal, as only it can reach
+their registers.  MPU0 has the list of boards, the files, the screen, main memory's banks, and passes on what MPU1 and
+MPU2 send each other.  What the hardware makes MPU0's:
+- The Video, Coprocessor and Memory Boards' work: they need a memory window, which only its sockets have.
+- Signals.  It can NMI a satellite, and a satellite can interrupt it, but MPU1 and MPU2 have no line to each other.
+Nothing else about these boards is.
+
+No instruction is atomic between processors (MultiprocessingPlan.txt H7), so what they share needs one writer, but that
+is one writer for each queue, not one processor for everything.
+
+So the copying boards could be shared out by whichever processor has the copy to make.  Part A has MPU0 do it because
+nearly every copy is to or from its Video or Coprocessor Board.  Its rings are for each pair of processors, as the
+messages' are, so the other way (Q2's (b)) can be added without changing them.
+
+
+Part A: the copying boards as one pool
+--------------------------------------
+
+The design:
+- A program asks as it does now, on any processor, and the call comes to MPU0 as it does now (W2).
+- MPU0 splits a large copy into jobs.  It gives each satellite that has a board up to two jobs at a time, makes jobs
+  with its own board meanwhile, and returns to its caller only when all are done.
+- A satellite makes its jobs in its NMI handler, whatever it was running, and with NMIs masked by W6.  A satellite asking
+  for a copy may be given part of it: its program sleeps for the answer, and the handler needs nothing of the program.
+- Only that handler ever starts a satellite's board.  So W7's read can't meet a copy, and no other code can be halfway
+  through the board's registers.  It is a rule to keep: a copy started anywhere else on a satellite must mask NMIs round
+  it.
+- Addresses in a job are where memory really is (KernalUserPointer's, from the caller's page).
+- The order of a call's jobs doesn't matter: each writes its own bytes, and the calls already say source and destination
+  mustn't overlap.  Two calls' jobs never meet, as MPU0 doesn't sleep between sharing a call's jobs and their end.
+
+A1  Measure first.  On a Mainboard Full machine with Interleave="Instruction" (bursts would hide the hand-over's cost):
+    what the Video and Coprocessor Boards' drivers copy now, by size, for a full picture, a window's blit and DRGView's
+    frames, with the program on MPU0 and on a satellite.  It says which callers are worth changing in A5.
+
+A2  The jobs, in the shared area (SKernalShared), a ring for each direction between each pair of processors ([From][To]):
+    the one that asks writes uiWrite, the one that copies uiDone, each a byte with one writer, as the message queues are.
+    Only MPU0's to each satellite are used.
+
+        struct SKernalCopyJob
+        {
+            uint32  uiDest;
+            uint32  uiSource;
+            uint16  uiCount;            //A row's bytes.
+            uint16  uiRows;
+            uint16  uiDestStride;
+            uint16  uiSourceStride;     //0: every row from the same bytes (a fill, A6).
+            uint16  uiTransparent;      //Or KERNAL_COPY_OPAQUE.
+        };
+
+    Rows, because a window's blit is many short ones, and a job a row would cost MPU0 about as much to write as the
+    board's registers do.  A job is KERNAL_MAIN_COPY_MOST bytes (4,096) at most: 8,192 cycles of board time, 0.33ms.
+    No IRQ is taken while the handler runs, so a job's length is how long a satellite's boards wait.  The tightest is the
+    UART Board: 115,200 baud, its FIFO interrupting at 8 of 16 bytes, so 8 bytes' time, 0.69ms.  One job fits in that and
+    two don't (A3's rule about IRQs).  Many short rows add their own cost, so A4's measurements may set a most for rows.
+    A byte a satellite, uiCopies, says what it has: a copying board, and whether that is a Graphics Board (A9).  Set once
+    the driver has loaded, cleared when it goes.
+
+A3  The signal, in KernalNmiTick, satellites only.
+    - Break 2 is cleared before it is acted on, and taken out of the handler's own mask (NMI_SLOT_MASK) so that
+      KernalNmiClear doesn't clear a newer one.  That closes W8, for messages too.
+    - When no source is left the handler looks at its ring.  With a job there it makes one and goes back to
+      KernalNmiSources, so a tick that came meanwhile is counted between jobs.  With none it returns.
+    - Before every job it looks whether a device is interrupting (registers $100000 and $100002, as KernalIrqDispatch
+      reads them) and if so returns, leaving the jobs: otherwise the IRQ would wait for the whole copy, as a signal
+      latched meanwhile is taken before it.  Every job, as a signal's first could follow another signal's last.  The
+      jobs left wait for the next signal, so MPU0 signals again while a ring isn't emptying (A5).
+    - KernalNmiFromUser doesn't look: the turn's end comes first, and the jobs are made at the next signal.  (If they
+      came first, a satellite that is given copies steadily might never switch.)
+    - A satellite's request to MPU0 is lowered by this handler, so it can stay up for a job's length, and MPU0's
+      KernalRequestInterrupt comes again and again meanwhile.  Harmless, but it takes MPU0's time: A1 and A8 count it.
+    - MPU0 doesn't look: the handler goes by the processor's number, NMI State's D6 and D7.
+
+A4  Making a job.  Assembly in MPU RAM, with nothing on the stack (S can be the process's, in main memory):
+    - X and Y are needed for the board's registers, so they are kept in the NMI's page, whose +6 and +14 are free.
+    - X's width is the interrupted code's, so it is made 16 bits; the RTI gives it back.
+    - The job is copied from the ring into bank 0 first, as main memory can't be read once the board has started.  It and
+      the board's registers' address have a direct page of their own after the NMIs' four ($C140, in the page kept for
+      them, KERNAL_NMI_PAGE): one is enough, as NMIs are masked and no job nests in another.
+    - The flags, transparent colour and stop are written once; then for each row the source, the destination and Start,
+      and the wait for the count.  The addresses are stepped in bank 0.
+    - uiDone is written after the last row.
+
+A5  MPU0's side, two functions drivers can call (KernalExports.asm):
+
+        void KernalShareCopy(const SKernalCopyJob* psJob);
+        void KernalFinishCopies(void);
+
+    KernalShareCopy puts the job in a satellite's ring if one has room and signals it; if none has, MPU0 makes it
+    itself.  So the work goes to whoever is free, and no split has to be worked out beforehand.  With no board of its
+    own, MPU0 waits for a satellite's rather than copy with the processor, if A1 shows that is quicker.  A job too small
+    to be worth handing over (KERNAL_COPY_SHARE_LEAST, measured here) is MPU0's.  With no satellite's board, as on the
+    Small Mainboard, every job is.
+    KernalFinishCopies waits for the rings to empty, signalling a satellite again each time its uiDone has stood still
+    for longer than a job takes (A3's IRQ rule leaves jobs waiting, and it makes up for any signal lost).
+    Callers, each finishing before it returns, on its errors too:
+    - BlitMemory (KernalScreenCopyMemory), and the Coprocessor Board's Copy: pieces of up to 4,096 bytes in one row.
+    - BlitFlat, for rows that are whole in one of the process's banks: a job of as many rows as fit.  Its finish comes
+      before BlitImage writes the Video Board's Flags back, as they change where a write in the window goes.
+    Each looks at gpuiKernalBlitter today to choose between a board and the processor, which is MPU0's own board: Copy's
+    loop, BlitFlat's spans and BlitTransparent's whole images must ask for any processor's.
+    Not shared: rows through the bounce buffer (it is used again at once), SFT runs and text (too short).  Scaled and
+    mirrored blits are A9's.
+
+A6  Fills, if A1 finds them worth it: gpuiVideoFill with a source stride of 0, rows of up to VIDEO_FIXED_COUNT.  With a
+    Graphics Board StartFill needn't set the whole buffer, so a shared fill must set all that a row reads.
+
+A7  A satellite that doesn't finish.  Its handler is all that is needed, so one that takes more than KERNAL_COPY_TICKS
+    (26, a tenth of a second) has stopped, or its board has.
+    - A job it hasn't begun is taken back.  The satellite marks a job begun before it reads whether it was taken back,
+      and MPU0 marks it taken back before it reads whether it was begun.  Main memory is in strict turn (H4), so one of
+      them always sees the other: no job is made twice, and none lands late on newer pixels.  MPU0 makes the job, and
+      shares no more with that satellite.  Its programs go on if they can.
+    - A job begun and not done can't be taken back, so the satellite is held in reset first, and then MPU0 makes it.
+    - Holding one in reset at run time is new: nothing calls KernalLoseSatellites today, and start up only leaves out a
+      satellite that never came up.  Its programs must end on MPU0 as if each had exited: their handles, coprocessors and
+      files closed and their windows gone (KernalRemoteProcessEnded), the foreground given back, and a parent's
+      KernalWaitForProgram answered, which would otherwise wait for ever (KernalWaitForRemote).  A call it had forwarded
+      is let finish with no answer.
+
+A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
+    - Machines with a Blitter Board on each processor, with one on MPU1 alone, and with a Graphics Board on MPU2.
+    - The same program on each processor in turn: blits, memory copies and a coprocessor's reads.  Every byte is the same
+      wherever it ran and whichever boards there are, no processor has Contention, and each board's NumBytesCopied is
+      above 0.
+    - A program on each satellite through it all, with its ticks counted and its own answers right.
+    - MPU1 stopped with a job not begun, and with one begun: the picture is still right and MPU0 goes on; in the second
+      case the programs it had end, a parent's wait for one answers, and their coprocessors can be allocated again (A7).
+    - A UART Board on MPU1 receiving at 115,200 baud through a long run of large copies: no byte is lost (A3).
+    - The tests must bite: with A3's early clear taken out, the time for many small copies shows the lost signals.
+    - Times on one, two and three boards, from MPU0 and from a satellite, put in this file.  WIN_HCP65_COPY_LEAST (512)
+      was chosen for a call on MPU0; a satellite's call costs more, so it may need its own.
+
+A9  Scaled and mirrored blits (W9), on whichever processors have a Graphics Board.
+    - A second kind of job: KernalMainScaledRows' block (SKernalScaledRows), which already draws many rows.  MPU0 steps
+      the row and its remainder past one job's rows to start the next.  A row that crosses two banks is two jobs of one
+      row.  The handler's code is new, as KernalMainScaledRows has a stack frame and the handler can't (A4).
+    - The offsets are RAM on each board that only its own processor can write.  MPU0 works them out once, into the shared
+      area, and a third kind of job copies them to a satellite's board, in pieces no longer than a copy job.  Only those
+      of the columns drawn, at most the screen's width: a blit may be up to 27,648 wide (KERNAL_GRAPHICS_FREE_COUNTS),
+      and a table for that would be 55KB.  MPU0 remembers what each board has, the columns with the sizes, so drawing at
+      the same size and place again sends none.
+    - BlitScaled gives KERNAL_DRIVER_NOT_FOUND only if no processor has a Graphics Board.
+    Tested as A8 is: scaled, mirrored and clipped, with the one Graphics Board on each processor in turn and with three.
+
+
+Part B: a coprocessor the same from anywhere
+--------------------------------------------
+
+Loading a coprocessor, and reading and writing its memory, are copies in the board's window, so A5 shares them out too.
+
+B1  A coprocessor is one program's, not one processor's (W10).  A driver's owner byte for another processor's program
+    names both: the processor's number plus 1 in the high nibble, the ID's low nibble in the low, so $10 to $3F, clear of
+    this processor's own IDs, KERNAL_DRIVER_NO_OWNER and KERNAL_DRIVER_KERNAL_OWNER.  (KernalScreenOwner's form gives
+    MPU0's programs their plain IDs, which on a satellite are its own programs'.)  Anything that uses an owner as a page
+    must be found first: the Coprocessor Board's Map and Unmap do.  It is CKernalDriver's, so every board gets it.
+B2  A wait holds nobody up.
+    - The Coprocessor Board's Wait runs without the board's gate (W11): it only looks at mauiTouched, which the interrupt
+      sets, and touches no register.  A driver says whether its Wait may; the others keep the gate.  KernalCoprocessorWait,
+      the kernal's own, the same.
+    - A satellite's wait is asked again rather than held at MPU0 (W12), as the console's is: MPU0 answers at once, and the
+      program sleeps a tick (3.9ms) between.  A wait of 0 ticks must then return at once, where CKernalDriver::WaitFor can
+      sleep to the next tick.  The console's 4 ticks would be too many: a DRGView frame is about 34.
+    It costs a satellite's wait up to a tick more than it needed, and a forwarded call a tick.  DRGView waits for each of
+    four coprocessors every frame and they are busy nearly all of it, so there it may well matter: if B5's times say so,
+    MPU0 sends the satellite a message when the coprocessor touches.
+B3  A coprocessor's memory mapped into a satellite's program (W13).  The window's addresses are the same on every
+    processor, so only the page is in the way: MPU0 finds the room in the caller's page it was sent and answers with it,
+    and the satellite takes the new banks into the program's own page.  MPU0 must be told where the program's heap ends,
+    which it looks up by its own process IDs now.  Unmap, Close and the program's end take them out on the satellite.
+B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not UserLib: a library could only take them one at a
+    time, so two programs that each need four could take some each and both fail with enough there for one.
+    - A device call, KERNAL_DEVICE_CALL_ALLOCATE: so many units of any boards of a name, all or none.  It takes the gates
+      of all those boards at once (KernalTakeGates does), counts the units no one has, and opens them, first board first,
+      or opens none.  It gives a handle for each, which is used as any other.
+    - A unit the program already has isn't free: Open gives a program its own unit again, which allocating mustn't.
+    - Not enough free: KERNAL_DEVICE_IN_USE at once.  More than the machine has: KERNAL_DEVICE_NOT_FOUND, so a program
+      knows that waiting won't help.  My choice: no waiting in line for them, as no other open waits.
+    - They go back as now, at Close or the program's end, and are held in reset.
+    - CCoprocessor gets Allocate(CCoprocessor* pacCoprocessors, uint16 uiCount).  Raster65Lib, which reaches each only
+      through its own handle, and the test programs use it.  The kernal's own (KernalCoprocessorOpen) gets the same.
+      Open by number stays, for a test or a debugger that wants one in particular.
+    - Raster65Host::Open takes them one at a time today and gives them up before each new scene.  It allocates the four
+      once, keeps their order (the first is the geometry's, the rest the bands'), and keeps them from scene to scene, so
+      no other program can take them in between.  Close still gives them all back on every way out.
+    - The handles are counted first too: KERNAL_DEVICE_NO_HANDLES, and nothing opened, if there aren't enough.
+    - W15: the handle's entry is found after the gates are taken.
+    The call is KernalCallDevice's, so it works for any board's units; only the coprocessors use it for now (R2).
+B5  Tests, TestHCP65KernalFull's unless it says.  Those for W10, W11, W12 and W15 are written first and seen to fail, as
+    the faults were found by reading:
+    - Two programs on MPU1 wanting one coprocessor: the second gets KERNAL_DEVICE_IN_USE, and the first's still runs.
+    - Two programs with a coprocessor each, one in a long wait while the other loads, writes and runs its own: both on
+      MPU0 (on the Small Mainboard too), both on MPU1, and one on each.
+    - A program on MPU1 reading a file while another there waits for a coprocessor.
+    - Allocating: with two boards fitted, two programs wanting four each get a board's worth each, and a third is refused;
+      one board and two programs wanting three each, at the same time, gives one its three and the other none; a program
+      that has two and asks for two more gets others; one killed gives its back; from MPU0 and from a satellite.
+    - W15: a program opening a board whose gate is held while another opens a different board; both handles work.
+    - A coprocessor mapped, written, unmapped and run from a satellite, and the program killed while it is mapped.
+    - DRGView's frame from MPU0 and from a satellite, the same picture, with both times put in this file; and
+      TEST_HCP65_DRGVIEW_FRAMES's report on MPU0 alone before and after B2 and Part A, no slower (CTestKernalFrames is
+      given one Coprocessor Board, so its machine keeps one).
+
+
+Left for later
+--------------
+
+Found while planning, outside R2:
+- KernalDeviceOpen's index counts one processor's boards, MPU0's unless the program writes KERNAL_DEVICE_ON(n), so modplay
+  doesn't find a Sound Board in MPU1's sockets.  KernalDeviceIsOpen's index counts the whole machine's.
+- KernalDeviceInfo's uiOpen is never set for a satellite's board, so KernalDeviceIsOpen says no while one is open.
+- Waits on the other boards hold the board's gate and the forwarded call as a coprocessor's do (W11, W12).
+- The SD Card Board drives the main bus and can go in any socket (MultiprocessingPlan.txt H3), so its sectors could move
+  in a satellite's slot.  The SDRAM Board will too, once it is built.  Each one's data is on that board alone, so they can
+  be reached from anywhere but not pooled.
+
+
+Part C: the caller carries on while its copy is made
+----------------------------------------------------
+
+In Part A a call returns when its copies are done, so a program gains the boards but not the time.  With a flag on the
+call MPU0 could hand out the jobs and return, and the program would ask later whether they are done.
+Only for KernalScreenCopyMemory and a coprocessor's reads and writes, where the program owns both ends.  These would have
+to wait for it: the process's end, its banks being freed or mapped elsewhere, a coprocessor being run or unmapped, and
+the next call that shares.
+My choice: not planned further until Part A is measured.
+
+
+Considered and dropped
+----------------------
+
+A satellite using its own board for its own programs' copies and no other (this plan's first Part B).  R1 rules it out: a
+program's copies would then be quick or slow by which processor it was on.  It also needs NMIs masked round each copy, as
+W7's read would meet it, and a job from another processor could begin between two of its register writes.
+
+
+What it can gain
+----------------
+
+- At best a third of the time: a 320 by 240 picture is 76,800 bytes, 153,600 cycles on one board and 51,200 on three,
+  before the hand-over's cost, which A8 measures.
+- DRGView perhaps more than was thought.  A frame is 2.61M cycles since K5 (DRGViewPlan.txt), and its copies were 0.59M
+  when last measured (K3, not since).  A coprocessor is stopped while it is read and written, about 0.2M a frame for
+  each band's and 0.13M for the geometry's, and all four are at work nearly all the rest, so quicker copies now shorten
+  a frame.  A1 measures how much.  Its machine has MPU0 alone and would need the other two with a board each.
+- It costs the satellites.  A copy stops whatever the satellite was running, for as long as the board works.  The machine
+  as a whole has no more processor time than before: the copy finishes sooner (Q1).
+
+
+Order
+-----
+
+B1, B2 and B4 first, with their tests from B5: W10, W11 and W15 are faults today, and allocating needs an owner to be a
+program (B1).  Then A1 to A5 and A7 with A8's tests, A9, and A6 if it is worth it.  Then B3.  The two parts don't need
+each other, so this can change.
+
+Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17); measured again before A2.  The NMI handler and
+A4's code must stay in MPU RAM, out of the seldom code, and A5's too if a driver calls it from its blits.
+
+Shared with the other sessions: Raster65Host.cpp, COPROC.DRV and VIDEO.DRV are DRGView's as well.  The session that works
+on it was told of this plan on 2026-12-16 and is told again before any of them is edited.
+
+Documents, with the part that changes them: design/interrupts.md (what the NMI handler does, and A's rule),
+design/kernal.md (On Mainboard Full), devices.md (a copying board in a satellite's socket, who has a coprocessor),
+screen.md (the boards' times, scaled blits), kernel-calls.md and HCP65User.h (allocating), HCP65BlitterBoard.h,
+HCP65GraphicsBoard.h, HCP65CoprocessorBoard.h, KernalProcessors.h's account of the signals and the NMI pages,
+Raster65Lib's raster.md (its coprocessors allocated, its times), Mainboard Full Faults.txt (W3's check).
+
+
+Questions
+---------
+
+Q1  Satellites that are running programs, when there is a copy to share.
+    (a) Share with them always: the copy finishes soonest, and a program on MPU1 loses its part of the time.
+    (b) Share only with a satellite that has nothing to run, so programs there are never slowed, but the gain goes
+        when the machine is busy.  It needs a byte each satellite keeps up to date as it switches.
+    Recommended (a): a board is then the machine's whatever its processor is doing, as R1 says, and the time is the same
+    the machine would have spent on MPU0.
+    Answered 2026-12-16: (a).
+Q2  Who shares a copy out (asked by the user, 2026-12-16: does it need to be MPU0?  It doesn't).
+    (a) MPU0, for every copy, with the rings made for any pair so that (b) can follow.
+    (b) Whichever processor the program is on.  A satellite's copy in its own memory then costs no forwarded call and
+        none of MPU0's time, and goes on while MPU0 is busy.  It needs the sharing code and NMIs masked round a
+        satellite's own copies (the reasons are under Considered and dropped); MPU1's signal to MPU2 passed on by MPU0's
+        interrupt handler; and MPU0 making jobs in that handler, which can't run while MPU0 is in a kernal call.
+    Recommended (a): a satellite's program gains only for copies in its own memory, as its drawing is MPU0's work either
+    way.  A8's times from a satellite say whether (b) is worth adding.
+    Answered 2026-12-16: (a).
+Q3  A program that needs a coprocessor, and doesn't mind which.
+    (a) CCoprocessor gets OpenAny, which finds a free one on any board.  Open with numbers stays.
+    (b) Programs go on naming one by number, and try the next themselves if it is in use.
+    Recommended (a): two programs that each need one coprocessor can then run together without knowing of each other, for
+    a small function in UserLib and no kernal change.
+    Answered 2026-12-16: (a), as R3, which goes further: B4 is the kernal's allocation, not a function that looks for one.
