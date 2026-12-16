@@ -1659,6 +1659,39 @@ uint16 KernalGiveForeground(uint16 uiProgram)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The next gate of those in *puiGates, psGate being its first bit's: that
+// gate, with *puiGates its and the rest's bits, NULL if there are none.
+// Every device call comes here three times with interrupts off, so it
+// passes a byte of none at once.
+//
+//////////////////////////////////////////////////////////////////////////
+static SKernalGate* KernalNextGate(SKernalGate* psGate, uint32* puiGates)
+{
+	uint32	uiGates;
+	uint8	uiBits;
+
+	uiGates = *puiGates;
+	if (uiGates == 0)
+	{
+		return NULL;
+	}
+	while ((uint8)uiGates == 0)
+	{
+		uiGates >>= 8;
+		psGate += 8;
+	}
+	for (uiBits = (uint8)uiGates; !(uiBits & 1); uiBits >>= 1)
+	{
+		uiGates >>= 1;
+		psGate++;
+	}
+	*puiGates = uiGates;
+	return psGate;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Takes the gates uiGates (KERNAL_GATE bits), all at once: sleeps while
 // another process has any of them.  The running process may take a gate
 // it has again; each take is let go by a KernalLeaveGates.  A process
@@ -1682,12 +1715,9 @@ void KernalTakeGates(uint32 uiGates)
 	for (;;)
 	{
 		bFree = true;
-		for (psGate = gasKernalGates, uiRest = uiGates; uiRest != 0; psGate++, uiRest >>= 1)
+		uiRest = uiGates;
+		for (psGate = KernalNextGate(gasKernalGates, &uiRest); psGate; uiRest >>= 1, psGate = KernalNextGate(psGate + 1, &uiRest))
 		{
-			if (!(uiRest & 1))
-			{
-				continue;
-			}
 			if ((psGate->uiDepth > 0) && (psGate->uiHolder != uiRunning))
 			{
 				bFree = false;
@@ -1715,16 +1745,14 @@ void KernalTakeGates(uint32 uiGates)
 			KernalSleepForEvent();
 		}
 	}
-	for (psGate = gasKernalGates, uiRest = uiGates; uiRest != 0; psGate++, uiRest >>= 1)
+	uiRest = uiGates;
+	for (psGate = KernalNextGate(gasKernalGates, &uiRest); psGate; uiRest >>= 1, psGate = KernalNextGate(psGate + 1, &uiRest))
 	{
-		if (uiRest & 1)
+		psGate->uiHolder = uiRunning;
+		psGate->uiDepth++;
+		if (psGate->uiWaiter == uiRunning)
 		{
-			psGate->uiHolder = uiRunning;
-			psGate->uiDepth++;
-			if (psGate->uiWaiter == uiRunning)
-			{
-				psGate->uiWaiter = KERNAL_GATE_NO_WAITER;
-			}
+			psGate->uiWaiter = KERNAL_GATE_NO_WAITER;
 		}
 	}
 }
@@ -1743,9 +1771,10 @@ void KernalLeaveGates(uint32 uiGates)
 	bool			bFreed;
 
 	bFreed = false;
-	for (psGate = gasKernalGates, uiRest = uiGates; uiRest != 0; psGate++, uiRest >>= 1)
+	uiRest = uiGates;
+	for (psGate = KernalNextGate(gasKernalGates, &uiRest); psGate; uiRest >>= 1, psGate = KernalNextGate(psGate + 1, &uiRest))
 	{
-		if ((uiRest & 1) && (psGate->uiDepth > 0))
+		if (psGate->uiDepth > 0)
 		{
 			psGate->uiDepth--;
 			bFreed |= psGate->uiDepth == 0;
