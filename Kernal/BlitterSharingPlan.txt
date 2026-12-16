@@ -1,5 +1,5 @@
-Status: in progress 2026-12-16 — B1 and W15 built with their tests; the user said to build B1, B2 and B4 ("Part 1")
-Next: B2 (with its tests from B5), then B4; A1 to A9 and B3 wait for the user's go
+Status: in progress 2026-12-16 — B1, W15 and B2 built with their tests; the user said to build B1, B2 and B4 ("Part 1")
+Next: B4 (with its tests from B5); A1 to A9 and B3 wait for the user's go
 Waiting on the user: the go for Part A and for B3, once B4 is built
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
@@ -253,6 +253,13 @@ B2  A wait holds nobody up.
     It costs a satellite's wait up to a tick more than it needed, and a forwarded call a tick.  DRGView waits for each of
     four coprocessors every frame and they are busy nearly all of it, so there it may well matter: if B5's times say so,
     MPU0 sends the satellite a message when the coprocessor touches.
+    Built 2026-12-16: CKernalDriver's mbUngatedWait, which only the Coprocessor Board sets, and KernalForwardWait, the
+    console's polling made every forwarded wait's.  The board's processor decides: an ungated wait is answered at once
+    and asked again, any other is waited through there as before.  (Asking every board again was tried first and is wrong:
+    the Sound Board's wait arms its interrupt and the Video Board's takes the count of blanks as it begins, so asked
+    again they were never over; share.exe's VBlank check holds that.)  A wait whose unit is closed by another thread and
+    opened by another program gives KERNAL_DRIVER_NOT_OPEN rather than take that program's touch.  share.exe saw W11 and
+    W12 first.  DRGView's frame on MPU0 (TEST_HCP65_DRGVIEW_FRAMES, Release x64) is 2,606.7K cycles before and after.
 B3  A coprocessor's memory mapped into a satellite's program (W13).  The window's addresses are the same on every
     processor, so only the page is in the way: MPU0 finds the room in the caller's page it was sent and answers with it,
     and the satellite takes the new banks into the program's own page.  MPU0 must be told where the program's heap ends,
@@ -298,7 +305,9 @@ Found while planning, outside R2:
 - KernalDeviceOpen's index counts one processor's boards, MPU0's unless the program writes KERNAL_DEVICE_ON(n), so modplay
   doesn't find a Sound Board in MPU1's sockets.  KernalDeviceIsOpen's index counts the whole machine's.
 - KernalDeviceInfo's uiOpen is never set for a satellite's board, so KernalDeviceIsOpen says no while one is open.
-- Waits on the other boards hold the board's gate and the forwarded call as a coprocessor's do (W11, W12).
+- Waits on the other boards hold the board's gate and the forwarded call as a coprocessor's did (W11, W12).  So a
+  program's wait for a UART on MPU0 still holds up the MPU0 calls of the others on its satellite, a coprocessor's among
+  them.
 - The SD Card Board drives the main bus and can go in any socket (MultiprocessingPlan.txt H3), so its sectors could move
   in a satellite's slot.  The SDRAM Board will too, once it is built.  Each one's data is on that board alone, so they can
   be reached from anywhere but not pooled.

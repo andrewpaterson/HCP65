@@ -284,7 +284,7 @@ the console's input as well.
 The board has up to four W65C816s at 40MHz, each with 1MB of memory of its own, for work that takes
 a lot of processing (matrices, say).  Its driver, `COPROC.DRV`, stops every coprocessor and holds it
 in reset as it loads.  Each coprocessor fitted is a unit, and each can be opened by a different
-program.  Opening a unit, or closing it (or the program exiting), resets the coprocessor.
+program, on any processor.  Opening a unit, or closing it (or the program exiting), resets the coprocessor.
 
 - [`KernalDeviceWrite`] and [`KernalDeviceRead`] move bytes to and from the coprocessor's memory:
   the offset is the coprocessor's own address, `0` to `$0F:FFFF`.  They are refused
@@ -312,7 +312,9 @@ program.  Opening a unit, or closing it (or the program exiting), resets the cop
 - A coprocessor tells the main processor it has finished by reading or writing `$0F:FFFF`
   ([`COPROCESSOR_TOUCH_ADDRESS`]): the board interrupts, and [`KernalDeviceWait`] wakes, or returns at
   once if the touch came first.  A wait uses the touch up; one that doesn't come in the ticks given
-  returns [`KERNAL_DEVICE_TIMEOUT`].
+  returns [`KERNAL_DEVICE_TIMEOUT`].  Programs waiting for their coprocessors keep nobody from using the
+  board's others, whichever processor they run on; a program on MPU1 or MPU2 hears of the touch up to a tick
+  (3.9ms) late.
 
 A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coprocessor` link output:
 [Building](../compiler/building.md)) with CoprocLib's units (`HCP65/Libraries/CoprocLib`) first:

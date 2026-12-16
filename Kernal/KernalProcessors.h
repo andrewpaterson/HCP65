@@ -129,6 +129,7 @@
 //(KernalForwardKernalCall).  One call at a time from each satellite.
 #define KERNAL_FORWARD_PROCESS_ID		0xEF		//+ n: MPUn's calls run as process $F0 or $F1 on MPU0.
 #define KERNAL_FORWARD_TICKS			2560		//A forwarded call that isn't answered in 10 seconds fails.
+#define KERNAL_FORWARD_WAIT_TICKS		1			//A wait on another processor's board asks again this often.
 
 //What MPU0's check of the messages found (SKernalStatus' uiMessages).
 #define KERNAL_MESSAGES_PONG			0x0001		//<< n: MPUn answered a ping.

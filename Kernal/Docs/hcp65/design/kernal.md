@@ -244,7 +244,12 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
 - When a process ends, its processor tells the others ([`KernalTellProcessEnded`], [`KERNAL_MESSAGE_PROCESS_ENDED`];
   a satellite tells MPU0, which passes it on), and their forwarding contexts close the files and handles it had
   there ([`KernalFreeCallerResources`]) (C6).
-- A wait on another processor's board waits on that processor; the caller gives up after the wait's ticks and
+- A wait on another processor's board waits on that processor, holding its forwarding context and the caller's
+  processor's one forwarded call until it is over.  A coprocessor's wait can be seconds, so it is answered at once
+  instead (the driver says its wait needs no gate, [`CKernalDriver::IsWaitUngated`]), and the caller asks again
+  every [`KERNAL_FORWARD_WAIT_TICKS`] ([`KernalForwardWait`]).  The other boards' can't all be asked again: what the
+  Sound Board's and the Video Board's wait for begins with the call.
+- A processor that has stopped answering: the caller gives up after the wait's ticks and
   [`KERNAL_FORWARD_TICKS`] more, so a processor that stops answering gives [`KERNAL_DEVICE_NOT_FOUND`] rather than a
   hang (C7).  A processor that answers after the caller gave up still writes the call's registers in the shared
   area, and could spoil the caller's next forwarded call if that has started: only one more than ten seconds late.
@@ -360,7 +365,9 @@ flag), saved and put back with the process ID register at each switch ([`KernalS
 preempted.
 
 A board's driver is entered by one process at a time: device calls take its gate ([`KernalTakeGates`]), and a
-second caller sleeps until the first leaves, so a call that sleeps part way through a driver is safe.  The console
+second caller sleeps until the first leaves, so a call that sleeps part way through a driver is safe.  The
+Coprocessor Board's wait is the one that takes no gate: it looks only at what the board's interrupt leaves, so other
+programs use the other coprocessors while one is waited for.  The console
 and the screen have gates of their own; a console wait for a key holds only the input board's.  A gate let go goes
 to the first process that slept for it: one that finds it free with another waiting steps aside for a tick, once.
 Without that a wait for a key, which lets the input board's gate go and takes it again at once, kept it from an

@@ -23,6 +23,7 @@ uint16 CKernalCoprocessorBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 
 	uiResult = CKernalDriver::Init(psDevice, uiSlot);
 	mbSeparateUnits = true;
+	mbUngatedWait = true;
 	muiMemory = ((psDevice->uiWindow != KERNAL_NO_WINDOW) && (psDevice->uiWindow != 0)) ? (uint32)psDevice->uiWindow * COPROCESSOR_BOARD_WINDOW_SIZE : 0;
 	muiFitted = (uint8)(mpuiRegisters[COPROCESSOR_BOARD_STATE_HIGH] & 0x0F);
 	for (i = 0; i < COPROCESSOR_BOARD_UNITS; i++)
@@ -227,14 +228,23 @@ uint16 CKernalCoprocessorBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiV
 //
 // Waits until the coprocessor touches COPROCESSOR_TOUCH_ADDRESS, or has
 // since it was run or last waited for, for up to uiTicks:
-// KERNAL_DRIVER_TIMEOUT if it didn't.  The touch is used up.
+// KERNAL_DRIVER_TIMEOUT if it didn't.  The touch is used up.  Others use
+// the board meanwhile (mbUngatedWait): if the unit was closed, by another
+// of its process's threads, and is nobody's or another's now, the touch
+// isn't this wait's and it gives KERNAL_DRIVER_NOT_OPEN.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocessorBoard::Wait(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
 {
 	uint16	uiResult;
+	uint8	uiOwner;
 
-	uiResult = WaitFor(uiUnit, uiValue, uiTicks);
+	uiOwner = mauiOwners[uiUnit];
+	uiResult = WaitFor(uiUnit, uiOwner, uiTicks);
+	if (mauiOwners[uiUnit] != uiOwner)
+	{
+		return KERNAL_DRIVER_NOT_OPEN;
+	}
 	if (uiResult == KERNAL_DRIVER_SUCCESS)
 	{
 		mauiTouched[uiUnit] = 0;
@@ -274,12 +284,13 @@ void CKernalCoprocessorBoard::CloseUnit(uint16 uiUnit)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The coprocessor has touched COPROCESSOR_TOUCH_ADDRESS (Interrupt).
+// The coprocessor has touched COPROCESSOR_TOUCH_ADDRESS (Interrupt), or
+// isn't uiValue's any more (Wait).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalCoprocessorBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 {
-	return mauiTouched[uiUnit] != 0;
+	return (mauiTouched[uiUnit] != 0) || (mauiOwners[uiUnit] != (uint8)uiValue);
 }
 
 

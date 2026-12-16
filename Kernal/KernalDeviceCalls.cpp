@@ -96,14 +96,14 @@ static CKernalDriver* KernalHandleDriver(uint16 uiHandle, uint16* puiUnit)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The running device call, run by processor uiTo (C5), up to uiTicks: its
-// result, KERNAL_DEVICE_NOT_FOUND if it wasn't run (no such processor, or
-// it didn't answer).
+// The running device call, run by processor uiTo (C5): its result,
+// KERNAL_DEVICE_NOT_FOUND if it wasn't run (no such processor, or it
+// didn't answer).
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalForwardDevice(uint16 uiTo, uint32 uiTicks)
+KERNAL_NO_INLINE static uint16 KernalForwardDevice(uint16 uiTo)
 {
-	if ((uiTo >= KERNAL_MAX_PROCESSORS) || !KernalForwardRunningCall((uint8)uiTo, uiTicks))
+	if ((uiTo >= KERNAL_MAX_PROCESSORS) || !KernalForwardRunningCall((uint8)uiTo, KERNAL_FORWARD_TICKS))
 	{
 		return KERNAL_DEVICE_NOT_FOUND;
 	}
@@ -326,7 +326,7 @@ static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 // input board's gate is held while it sleeps for what is typed, so the
 // console's output goes on meanwhile.  Another processor's caller's wait
 // doesn't sleep, as the forwarding context would keep every other
-// processor's calls waiting: it asks again (KernalForwardConsoleWait).
+// processor's calls waiting: it asks again (KernalForwardWait).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalConsoleWait(uint32 uiValue, uint16 uiTicks)
@@ -338,7 +338,7 @@ static uint16 KernalConsoleWait(uint32 uiValue, uint16 uiTicks)
 	uint16	uiResult;
 	bool	bSleep;
 
-	if (KernalCallerID() >> KERNAL_DEVICE_PROCESSOR_SHIFT)
+	if (KernalIsCallerRemote())
 	{
 		uiTicks = 0;
 	}
@@ -456,33 +456,44 @@ static uint16 KernalConsoleCall(SKernalDeviceCall* psCall, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A satellite (C12): a wait on the console's input, up to uiTicks: MPU0
-// answers at once (KernalConsoleWait), so the process asks again every
-// KERNAL_CONSOLE_POLL_TICKS until it has the input or the time is up.
-// The call's registers are kept here, as once the process has slept
-// the running call's may be another's.
+// The running device call, a wait of up to uiTicks on processor uiTo's
+// board or MPU0's console (C12).  A wait that sleeps there holds its
+// forwarding context and this processor's one forwarded call, so nothing
+// else here could call it.  The console's and an ungated one
+// (CKernalDriver::IsWaitUngated) are answered at once instead, so the
+// process asks again every uiPollTicks until what it waits for has
+// happened or the time is up.  The other boards' do sleep there: what
+// they wait for can begin with the call (the Sound Board's, the Video
+// Board's), and their time is up by the answer.  The forwarding context
+// (MPU2's wait on MPU1's board, through MPU0) asks once, as the process
+// asks again.  The call's registers are kept here, as once the process
+// has slept the running call's may be another's.
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalForwardConsoleWait(uint16 uiTicks)
+KERNAL_NO_INLINE static uint16 KernalForwardWait(uint16 uiTo, uint16 uiTicks, uint16 uiPollTicks)
 {
 	SKernalCall	sRegisters;
 	uint32		uiStart;
 	uint32		uiWaited;
 	uint16		uiResult;
 
+	if (uiTo >= KERNAL_MAX_PROCESSORS)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
 	uiStart = KernalTicks();
 	for (;;)
 	{
 		sRegisters.uiA = gsKernalCall.uiA;
 		sRegisters.uiX = gsKernalCall.uiX;
 		sRegisters.uiY = gsKernalCall.uiY;
-		uiResult = KernalForwardCallAgain(0, KERNAL_CALL_DEVICE, &sRegisters, KERNAL_FORWARD_TICKS) ? sRegisters.uiA : KERNAL_DEVICE_NOT_FOUND;
+		uiResult = KernalForwardCallAgain((uint8)uiTo, KERNAL_CALL_DEVICE, &sRegisters, (uint32)uiTicks + KERNAL_FORWARD_TICKS) ? sRegisters.uiA : KERNAL_DEVICE_NOT_FOUND;
 		uiWaited = KernalTicks() - uiStart;
-		if ((uiResult != KERNAL_DEVICE_TIMEOUT) || (uiWaited >= uiTicks))
+		if ((uiResult != KERNAL_DEVICE_TIMEOUT) || (uiWaited >= uiTicks) || KernalIsCallerRemote())
 		{
 			return uiResult;
 		}
-		if (!KernalSleepTicks(((uiTicks - uiWaited) < KERNAL_CONSOLE_POLL_TICKS) ? (uiTicks - uiWaited) : KERNAL_CONSOLE_POLL_TICKS))
+		if (!KernalSleepTicks(((uiTicks - uiWaited) < uiPollTicks) ? (uiTicks - uiWaited) : uiPollTicks))
 		{
 			return KERNAL_DEVICE_TIMEOUT;
 		}
@@ -492,12 +503,36 @@ KERNAL_NO_INLINE static uint16 KernalForwardConsoleWait(uint16 uiTicks)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A wait on pcDriver's uiUnit, up to uiTicks: in the board's gate, unless
+// the driver's doesn't need it.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalWaitForUnit(CKernalDriver* pcDriver, uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
+{
+	uint32	uiGate;
+	uint16	uiResult;
+
+	if (pcDriver->IsWaitUngated())
+	{
+		return pcDriver->Wait(uiUnit, uiValue, uiTicks);
+	}
+	uiGate = KERNAL_GATE(pcDriver->GetSlot());
+	KernalTakeGates(uiGate);
+	uiResult = pcDriver->Wait(uiUnit, uiValue, uiTicks);
+	KernalLeaveGates(uiGate);
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The device call whose block is at uiAddress in the running process's
 // memory.  On Mainboard Full (C5) a board on another processor is opened
 // with its number above KERNAL_DEVICE_PROCESSOR_SHIFT in the index, and
-// its handle has it too: that processor runs the call, a wait up to its
-// ticks and KERNAL_FORWARD_TICKS more, so a processor that has stopped
-// answering gives an error (C7).  MPU0 has the one list of the boards.
+// its handle has it too: that processor runs the call, and one that has
+// stopped answering gives an error (C7).  A wait that is answered at once
+// is asked again until it is over (KernalForwardWait).
+// MPU0 has the one list of the boards.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
@@ -523,14 +558,14 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 	{
 		//The standard handles are the console's, which is MPU0's (C12).
 		uiProcessor = 0;
-		if ((sCall.uiCall == KERNAL_DEVICE_CALL_WAIT) && (sCall.uiHandle == KERNAL_STANDARD_INPUT) && (KernalProcessorNumber() != 0))
-		{
-			return KernalForwardConsoleWait(sCall.uiCode);
-		}
 	}
 	if (uiProcessor != KernalProcessorNumber())
 	{
-		return KernalForwardDevice(uiProcessor, (sCall.uiCall == KERNAL_DEVICE_CALL_WAIT) ? (uint32)sCall.uiCode + KERNAL_FORWARD_TICKS : KERNAL_FORWARD_TICKS);
+		if (sCall.uiCall == KERNAL_DEVICE_CALL_WAIT)
+		{
+			return KernalForwardWait(uiProcessor, sCall.uiCode, (sCall.uiHandle == KERNAL_STANDARD_INPUT) ? KERNAL_CONSOLE_POLL_TICKS : KERNAL_FORWARD_WAIT_TICKS);
+		}
+		return KernalForwardDevice(uiProcessor);
 	}
 
 	switch (sCall.uiCall)
@@ -558,6 +593,12 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 		return KERNAL_DEVICE_BAD_HANDLE;
 	}
 
+	if (sCall.uiCall == KERNAL_DEVICE_CALL_WAIT)
+	{
+		//Another processor's process asks again (KernalForwardWait).
+		return KernalWaitForUnit(pcDriver, uiUnit, sCall.uiValue, (pcDriver->IsWaitUngated() && KernalIsCallerRemote()) ? 0 : sCall.uiCode);
+	}
+
 	//One process at a time in a board's driver (KernalScheduler.h): a call that sleeps in it keeps the others out.
 	uiGate = KERNAL_GATE(pcDriver->GetSlot());
 	sCall.uiResult = 0;
@@ -575,11 +616,6 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 	case KERNAL_DEVICE_CALL_CONTROL:
 		uiResult = pcDriver->Control(uiUnit, sCall.uiCode, sCall.uiValue, &sCall.uiResult);
 		break;
-
-	case KERNAL_DEVICE_CALL_WAIT:
-		uiResult = pcDriver->Wait(uiUnit, sCall.uiValue, sCall.uiCode);
-		KernalLeaveGates(uiGate);
-		return uiResult;
 
 	default:
 		KernalLeaveGates(uiGate);
@@ -675,17 +711,13 @@ uint16 KernalCoprocessorWait(uint16 uiHandle, uint16 uiTicks)
 {
 	CKernalDriver*	pcDriver;
 	uint16			uiUnit;
-	uint16			uiResult;
 
 	pcDriver = KernalOwnedDriver(uiHandle, KERNAL_DRIVER_KERNAL_OWNER, &uiUnit);
 	if (!pcDriver)
 	{
 		return KERNAL_DEVICE_BAD_HANDLE;
 	}
-	KernalTakeGates(KERNAL_GATE(pcDriver->GetSlot()));
-	uiResult = pcDriver->Wait(uiUnit, 0, uiTicks);
-	KernalLeaveGates(KERNAL_GATE(pcDriver->GetSlot()));
-	return uiResult;
+	return KernalWaitForUnit(pcDriver, uiUnit, 0, uiTicks);
 }
 
 

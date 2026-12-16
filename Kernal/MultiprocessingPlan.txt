@@ -557,7 +557,7 @@ C12 The console (who is in the foreground, the text, the screen) lives in MPU0's
     program ID with its processor, MPU0's (KernalForegroundID; mirrored in the shared area's uiForeground for the
     satellites), and the table of who gave it to whom is MPU0's too.  A satellite's console and screen calls are
     forwarded to MPU0 with its process's flags (SKernalForwardedCall.uiFlags, KernalCallerFlags, so KERNAL_START_SHARE
-    works there), and a satellite's wait for a key polls MPU0 every KERNAL_CONSOLE_POLL_TICKS (KernalForwardConsoleWait)
+    works there), and a satellite's wait for a key polls MPU0 every KERNAL_CONSOLE_POLL_TICKS (KernalForwardWait)
     rather than sleeping in MPU0's forwarding context, which serves one call at a time; it names its call again
     (KernalForwardCallAgain), as guiKernalCallNumber is another call's once it has slept.  A satellite's program starts
     with the console when its parent had it (KERNAL_MESSAGE_FOREGROUND), and KernalGiveConsole takes any processor's

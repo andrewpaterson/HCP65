@@ -57,8 +57,11 @@ struct SKernalImage
 //(KERNAL_DRIVER_NOT_SUPPORTED) unless the driver does them.  Read and Write move up to uiLength bytes between the
 //running process's memory at uiUserAddress and the unit at uiOffset, and set *puiDone to how many they moved;
 //Control's codes are the driver's own; Wait waits up to uiTicks (KERNAL_TICKS_PER_SECOND) for what uiValue says,
-//which a driver can do with WaitFor and IsWaitOver.  Blit draws an image, which is in the running process's memory
-//(UserLib/HCP65User.h's SKernalBlit), on a unit that is a picture: the screen's calls ask it (KernalScreen.h).
+//which a driver can do with WaitFor and IsWaitOver.  One process at a time is in a driver, and one that sleeps there
+//keeps the others out, unless the driver's Init sets mbUngatedWait (the Coprocessor Board): its Wait is called while
+//others are in it, so it looks only at what Interrupt leaves, and at whose the unit still is.  Blit draws an image,
+//which is in the running process's memory (UserLib/HCP65User.h's SKernalBlit), on a unit that is a picture: the
+//screen's calls ask it (KernalScreen.h).
 //BlitImage draws an image the kernal has a handle to (KERNAL_BLIT_IMAGE) as Blit draws an SFT: psBlit's position,
 //clip and spans, psImage's pixels.
 class CKernalDriver
@@ -68,6 +71,7 @@ protected:
 	uint16			muiSlot;
 	volatile uint8*	mpuiRegisters;							//The slot's device registers ($400 in the slot).
 	bool			mbSeparateUnits;						//Each unit can be open by a different process.
+	bool			mbUngatedWait;							//Wait needs no gate: it looks only at what Interrupt leaves.
 	uint8			mauiOwners[KERNAL_DRIVER_MAX_UNITS];	//Who has each unit open (KernalCallerOwner), KERNAL_DRIVER_NO_OWNER if nobody.
 
 public:
@@ -89,6 +93,7 @@ public:
 
 	SKernalDevice*		GetDevice(void) const;
 	uint16				GetSlot(void) const;
+	bool				IsWaitUngated(void) const;
 	volatile uint8*		GetRegisters(void) const;
 
 protected:

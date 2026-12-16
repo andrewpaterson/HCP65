@@ -36,6 +36,7 @@ uint16 CKernalDriver::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	muiSlot = uiSlot;
 	mpuiRegisters = (volatile uint8*)(psDevice->uiAddress + DEVICE_ROM_SIZE);
 	mbSeparateUnits = false;
+	mbUngatedWait = false;
 	memset(mauiOwners, KERNAL_DRIVER_NO_OWNER, sizeof(mauiOwners));
 	KernalEnableDevice(uiSlot);
 	return KERNAL_DRIVER_SUCCESS;
@@ -274,9 +275,9 @@ bool CKernalDriver::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Sleeps until IsWaitOver(uiUnit, uiValue), for up to uiTicks:
-// KERNAL_DRIVER_TIMEOUT if it didn't happen, or the process was asked to
-// end.  The board's interrupts come in while it sleeps, and other
+// Sleeps until IsWaitOver(uiUnit, uiValue), for up to uiTicks, 0 not
+// sleeping: KERNAL_DRIVER_TIMEOUT if it didn't happen, or the process was
+// asked to end.  The board's interrupts come in while it sleeps, and other
 // processes run (KernalScheduler.h); it looks again after each interrupt
 // and tick.
 //
@@ -288,7 +289,7 @@ uint16 CKernalDriver::WaitFor(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
 	uiStart = KernalTicks();
 	while (!IsWaitOver(uiUnit, uiValue))
 	{
-		if (((KernalTicks() - uiStart) > uiTicks) || KernalIsEndAsked())
+		if ((uiTicks == 0) || ((KernalTicks() - uiStart) > uiTicks) || KernalIsEndAsked())
 		{
 			return KERNAL_DRIVER_TIMEOUT;
 		}
@@ -313,6 +314,7 @@ void CKernalDriver::SetInterrupt(volatile uint8* puiFlags, bool bTrusted)
 
 SKernalDevice* CKernalDriver::GetDevice(void) const { return mpsDevice; }
 uint16 CKernalDriver::GetSlot(void) const { return muiSlot; }
+bool CKernalDriver::IsWaitUngated(void) const { return mbUngatedWait; }
 volatile uint8* CKernalDriver::GetRegisters(void) const { return mpuiRegisters; }
 
 

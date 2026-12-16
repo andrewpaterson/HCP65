@@ -323,6 +323,9 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 // Full (argument 1) with both programs on MPU1, or one there and one on
 // MPU0:
 //  - A coprocessor one program has open is refused to another.
+//  - While one waits for a coprocessor another loads the board's next
+//    one and runs a job on it, and another asks MPU0 for a file's size.
+//  - A program ended in its wait gives its coprocessor back.
 //  - Programs opening boards at once are given different handles.
 // Each check's line is printed if one failed, or with
 // TEST_HCP65_VERBOSE.
@@ -336,6 +339,7 @@ static void TestKernalCoprocessorShareFull(STestKernal* psKernal, const char* sz
 
 	if (!TestKernalPutCoprocessorFiles(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_COPROC_SHARE_PATH, TEST_HCP65_COPROC_SHARE, NULL, NULL, NULL, TEST_HCP65_UART_DRIVER, TEST_HCP65_UART_DRIVER_PATH) ||
 		!TestKernalPutDriver(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_VIA_DRIVER_PATH, TEST_HCP65_VIA_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
 		!FatPutFileOnImage(TEST_HCP65_COPROC_SHARE_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)))
 	{
 		AssertTrue(false);
