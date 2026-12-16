@@ -1,6 +1,6 @@
-Status: finished 2026-12-15 — Parts A to K (a frame 2.73M cycles, 9.2 a second; D9's aim is ten).  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
-Next: nothing planned; ten frames a second needs the bands about a tenth shorter (Part K's end)
-Waiting on the user: whether to go on to ten a second, by sharing the bands better and clearing less of them (Part K's end)
+Status: finished 2026-12-16 — Parts A to K (a frame 2.61M cycles, 9.6 a second; D9's aim is ten).  Planned with the user 2026-12-10 and 11, its measurements from drafts outside the repositories
+Next: nothing planned; ten frames a second needs the geometry and the bands both about 4% shorter (Part K's end)
+Waiting on the user: whether to go on from 9.6 to ten a second (Part K's end)
 
 DRGView: a DRG viewer for the HCP65 - plan
 ==========================================
@@ -1200,17 +1200,23 @@ K4  The bin in assembly (the user, 2026-12-15, of the ways on to ten a second: t
     Built 2026-12-15: a frame is 2.73M cycles, 9.2 a second, from 3.36M (TEST_HCP65_DRGVIEW_FRAMES, 20 frames, Release
     x64).  The bin is 0.87M of its coprocessor's cycles, from 2.45M, and the geometry 3.57M, from 5.15M.
 
-After these a frame is as long as the second band.  The report now has each coprocessor's frame, in the main
-processor's cycles: the geometry works 2.29M and then waits 0.32M; the bands work 2.38M, 2.54M and 2.43M, and are
-stopped about 0.19M each while the host reads and writes them; the host's own work is 1.98M.  Ten a second is 2.5M, so
-the bands must be about a tenth shorter, and as long as each other.
+K5  The bands shared better, and less of them cleared (the user, 2026-12-16).  The user asked whether this is for
+    Goober's mesh alone: the code never was, but the costs of K2 were measured on him alone.
+    a A pixel program clears its band's depths in the columns he covers, and its colours there and where its last band
+      was, in assembly (Raster65Clear.asm): the job has the columns.  The bands of the test's pose are 3.35M, 3.46M
+      and 3.11M cycles, from 3.47M, 3.61M and 3.33M.
+    b A triangle's pixels are its area, not half its width on each row, and its set-up is charged in each band it is
+      in.  The middle band has two edges that triangles cross, so it was always the longest.  The costs are from 64
+      of his poses and 32 screens of random triangles of many sizes: fitted to him alone they were 17% out for those.
+      When the last band has all the rows it can, the first two now share the rest: a mesh that fills the screen's
+      height, with more of it at the top, had one up to a fifth longer than it need be.
+    Built 2026-12-16: a frame is 2.61M cycles, 9.6 a second, from 2.73M (TEST_HCP65_DRGVIEW_FRAMES, 20 frames, Release
+    x64).  The bin is 1.02M of its coprocessor's cycles, from 0.87M, and the geometry 3.72M, from 3.57M.
 
-What could do it, not planned (the savings are estimates, in the main processor's cycles a frame):
-  - The bands shared more evenly: the second is 0.09M over the three's mean.  A row's clear is charged 140
-    (RASTER65_COST_CLEAR) and measured as 84, which is some of it.
-  - Only his columns of a band cleared, with those it last drew in: a clear is 5,400 cycles a row (44 rows with no
-    triangles, 237K), about 0.15M a band, and he is 122 of the 320 columns wide, so about 0.09M less.
-    The two together are about 9.8 a second, and with the clear's stores written out, 3 cycles a byte from 4.2, 9.9.
-  - Half the triangles (he looks coarser: the user's call).
-Not the bin moved to the pixel coprocessors (against F6): each would then run it, and they are what a frame waits for.
+After these all four coprocessors are at work nearly all of a frame.  In the main processor's cycles the geometry works
+2.38M and is stopped 0.13M; the bands work 2.35M, 2.34M and 2.35M, and are stopped about 0.20M each while the host
+reads and writes them; the host's own work is 1.97M.  Ten a second is 2.5M, 4% less, so it needs the geometry and the
+bands both shorter: the bin's and the vertex stage's loops written out, and the band's set-up, about 40% of its time
+(5,100 cycles a triangle), made quicker.  Not planned.  Nor is halving the triangles (he looks coarser: the user's call).
+Not the bin moved to the pixel coprocessors (against F6): each would then run it, and they have no time to spare.
 Nor a second Coprocessor Board, which must replace a Memory Board and leaves too little memory to load him.

@@ -1,14 +1,14 @@
 		; Raster65BinAssembly: Raster65Bin (Raster65Bin.cpp) by hand, giving the same gsRaster65Bands and
 		; gauiRaster65BandTriangles.  Each vertex is looked at once, its x and y copied to BIN_X and BIN_Y, or a y of 0xFFFF
 		; for one no band can draw.  Then each triangle: the sign of the cross product of its edges says whether it faces the
-		; eye, and the signs of the edges alone say which that is for about half of them.  For the rest the two products are
-		; compared, each one word read from MathMult (the maths tables: a coprocessor program links CoprocMathTables.asm) when
+		; eye, and for half of those that don't the signs of the edges alone say it.  For the rest it is worked out from its two
+		; products, each one word read from MathMult (the maths tables: a coprocessor program links CoprocMathTables.asm) when
 		; the edges' lengths are bytes, as nearly all are, and R816_SMulWide16's when one isn't.  One that is drawn is kept, and
 		; its costs go to its rows.  The rows are then divided, and one pass over the triangles kept makes the three lists: the
 		; first where it goes, the others in this code's own tables, copied after it once their places are known.
 		;
 		; A row is kept as twice its number, which is its offset in a table of words; a last row is kept as the row after it.  D
-		; is pointed at a page of the stack, on a page boundary; D + 5 to D + 22 are R816_SMulWide16's.  The data bank is
+		; is pointed at a page of the stack, on a page boundary; D + 5 to D + 22 are the multiplies'.  The data bank is
 		; Raster65BinTables', whose tables are at the offsets below.
 
 BIN_X			= 0x0000		; A vertex's x and y.
@@ -18,22 +18,25 @@ BIN_FIRST		= 0x6000
 BIN_AFTER		= 0x8000
 BIN_LIST1		= 0xA000		; The second and third bands' lists, before they are copied.
 BIN_LIST2		= 0xC000
-BIN_MIDDLES		= 0xE000		; A row's: the triangles whose middle it is,
-BIN_STARTS		= 0xE200		; the costs of those that start in it, the low words then the high,
+BIN_STARTED		= 0xE000		; A row's: the triangles that start in it,
+BIN_STARTS		= 0xE200		; what each row of them costs, the low words then the high,
 BIN_STARTS_HIGH	= 0xE400
-BIN_ENDS		= 0xE600		; of those that ended before it,
-BIN_ENDS_HIGH	= 0xE800
-BIN_COSTS		= 0xEA00		; and three times what the row costs.
-BIN_COSTS_HIGH	= 0xEC00
-BIN_SIZE		= 0xEE00
+BIN_ENDED		= 0xE600		; the same of those that ended before it,
+BIN_ENDS		= 0xE800
+BIN_ENDS_HIGH	= 0xEA00
+BIN_SUMS		= 0xEC00		; what the rows before it cost,
+BIN_SUMS_HIGH	= 0xEE00
+BIN_CROSSINGS	= 0xF000		; and the set-ups of the triangles that cross into it.
+BIN_CROSSINGS_HIGH = 0xF200
+BIN_SIZE		= 0xF400
 
 BIN_WIDTH		= 320 * 16		; RASTER65_WIDTH, RASTER65_HEIGHT and RASTER65_NEAREST (Raster65.h), the first two in subpixels.
 BIN_HEIGHT		= 240 * 16
 BIN_NEAREST		= 256
 BIN_COLUMNS		= 320
 BIN_BAND_ROWS	= 2 * 102		; RASTER65_BAND_ROWS, as rows are kept here.
-BIN_COST_ROW	= 5				; RASTER65_COST_ROW and RASTER65_COST_CLEAR.  RASTER65_COST_PIXEL, 3, and
-BIN_COST_CLEAR	= 140			; RASTER65_COST_TRIANGLE, 80, are shifts and adds.
+BIN_COST_ROW	= 5				; RASTER65_COST_ROW.  RASTER65_COST_PIXEL and RASTER65_COST_CLEAR, 4, and RASTER65_COST_TRIANGLE,
+								; 80, are shifts and adds.
 
 		; On the direct page.
 BIN_STACK		= 32			; The stack pointer to go back to.
@@ -61,21 +64,23 @@ BIN_TOP			= 74			; The rows covered, and the row after them.
 BIN_END			= 76
 BIN_LEFT		= 78			; The columns, in subpixels.
 BIN_RIGHT		= 80
-BIN_RUN			= 82			; The cost of a row, all but its triangles' set-up.
+BIN_RUN			= 82			; The cost of a row, all but its triangles' set-ups.
 BIN_RUN_HIGH	= 84
-BIN_TOTAL		= 86			; All the rows' costs.
-BIN_TOTAL_HIGH	= 88
-BIN_SHORT		= 90			; Three times what the bands so far are short of their shares.
-BIN_SHORT_HIGH	= 92
-BIN_LIMIT		= 94			; The last row a band may end before, and the first.
-BIN_SOONEST		= 96
+BIN_SUM			= 86			; The rows' costs so far.
+BIN_SUM_HIGH	= 88
+BIN_SHARE		= 90			; What Raster65BinEdge1 and Raster65BinEdge2 compare a row's to.
+BIN_SHARE_HIGH	= 92
+BIN_LIMIT		= 94			; The last row a band may end before,
+BIN_FROM		= 96			; its first row, and the row after the last that is shared out.
 BIN_EDGE1		= 98			; The second and third bands' first rows.
 BIN_EDGE2		= 100
 BIN_COUNT0		= 102			; The bands' counts, times 2.
 BIN_COUNT1		= 104
 BIN_COUNT2		= 106
 BIN_THIS		= 108			; The number of the triangle being put in the lists.
-BIN_COST_HIGH	= 110			; With BIN_COST, a row's.
+BIN_TO			= 110
+BIN_PIXELS		= 112			; A triangle's pixels.
+BIN_CROSSING	= 114			; The triangles that cross into a row.
 
 
 		.section bss.Raster65BinTables
@@ -108,9 +113,10 @@ _Raster65BinAssembly:
 
 		ldx 480
 Raster65BinClear:
-		stz [BIN_MIDDLES + X]
+		stz [BIN_STARTED + X]
 		stz [BIN_STARTS + X]
 		stz [BIN_STARTS_HIGH + X]
+		stz [BIN_ENDED + X]
 		stz [BIN_ENDS + X]
 		stz [BIN_ENDS_HIGH + X]
 		dex
@@ -205,33 +211,27 @@ Raster65BinTriangle:
 		sbc [D + BIN_AX]
 		sta [D + BIN_CX]
 
-		; It is drawn if BX * CY < CX * BY.  Where two edges' signs differ their product is negative or 0.
+		; It is drawn if BX * CY < CX * BY.  Where two edges' signs differ their product is negative or 0.  Y is 0 when
+		; neither product is negative, 1 when neither is positive, and 2 when only the left may be negative.
+		ldy 0
 		eor [D + BIN_BY]
-		bmi Raster65BinRightNegative
+		bpl Raster65BinRightPositive
+		iny
+Raster65BinRightPositive:
 		lda [D + BIN_BX]
 		eor [D + BIN_CY]
-		bpl Raster65BinBothPositive
-		lda [D + BIN_BX]
-		beq Raster65BinLeftZero
-		lda [D + BIN_CY]
-		beq Raster65BinLeftZero
-		brl Raster65BinDrawn
-Raster65BinLeftZero:
-		lda [D + BIN_CX]
-		beq Raster65BinNext1
-		lda [D + BIN_BY]
-		beq Raster65BinNext1
-		brl Raster65BinDrawn
+		bmi Raster65BinLeftNegative
+		cpy 0
+		beq Raster65BinProducts
 Raster65BinNext1:
 		brl Raster65BinNext
-Raster65BinRightNegative:
-		lda [D + BIN_BX]
-		eor [D + BIN_CY]
-		bpl Raster65BinNext1
-		brl Raster65BinBothNegative
+Raster65BinLeftNegative:
+		cpy 0
+		bne Raster65BinProducts
+		ldy 2
 
-		; Neither is negative: drawn if the left is the smaller.
-Raster65BinBothPositive:
+		; The products without their signs, and the difference that is twice its area.
+Raster65BinProducts:
 		lda [D + BIN_BX]
 		bpl Raster65BinPositive1
 		eor 0xFFFF
@@ -283,69 +283,37 @@ Raster65BinPositive4:
 Raster65BinHigh2:
 		lda [MathMult + 0x10000 + X]:24
 Raster65BinGot2:
-		cmp [D + BIN_PRODUCT]
+		cpy 1
+		beq Raster65BinBothNegative
+		bcs Raster65BinOpposite
+		sbc [D + BIN_PRODUCT]
+		bcc Raster65BinNext1
+		inc A
+		lsr A
+		bra Raster65BinPixels
+Raster65BinBothNegative:
+		sta [D + BIN_TEMP]
+		lda [D + BIN_PRODUCT]
+		sec
+		sbc [D + BIN_TEMP]
 		beq Raster65BinNext1
 		bcc Raster65BinNext1
-		brl Raster65BinDrawn
+		lsr A
+		bra Raster65BinPixels
 Raster65BinWide1:
 		brl Raster65BinWide
-
-		; Neither is positive: drawn if the left is the larger without its sign.
-Raster65BinBothNegative:
-		lda [D + BIN_BX]
-		bpl Raster65BinPositive5
-		eor 0xFFFF
-		inc A
-Raster65BinPositive5:
-		cmp 256
-		bcs Raster65BinWide
+Raster65BinOpposite:
+		clc
+		adc [D + BIN_PRODUCT]
+		bcs Raster65BinSummed
+		beq Raster65BinNext1
+Raster65BinSummed:
+		ror A
+Raster65BinPixels:
 		xba
-		sta [D + BIN_TEMP]
-		lda [D + BIN_CY]
-		bpl Raster65BinPositive6
-		eor 0xFFFF
-		inc A
-Raster65BinPositive6:
-		cmp 256
-		bcs Raster65BinWide
-		ora [D + BIN_TEMP]
-		asl A
-		tax
-		bcs Raster65BinHigh3
-		lda [MathMult + X]:24
-		bra Raster65BinGot3
-Raster65BinHigh3:
-		lda [MathMult + 0x10000 + X]:24
-Raster65BinGot3:
-		sta [D + BIN_PRODUCT]
-		lda [D + BIN_CX]
-		bpl Raster65BinPositive7
-		eor 0xFFFF
-		inc A
-Raster65BinPositive7:
-		cmp 256
-		bcs Raster65BinWide
-		xba
-		sta [D + BIN_TEMP]
-		lda [D + BIN_BY]
-		bpl Raster65BinPositive8
-		eor 0xFFFF
-		inc A
-Raster65BinPositive8:
-		cmp 256
-		bcs Raster65BinWide
-		ora [D + BIN_TEMP]
-		asl A
-		tax
-		bcs Raster65BinHigh4
-		lda [MathMult + X]:24
-		bra Raster65BinGot4
-Raster65BinHigh4:
-		lda [MathMult + 0x10000 + X]:24
-Raster65BinGot4:
-		cmp [D + BIN_PRODUCT]
-		bcc Raster65BinDrawn
-		brl Raster65BinNext
+		and 0x00FF
+		sta [D + BIN_PIXELS]
+		bra Raster65BinDrawn
 
 		; An edge too long for a byte: the two 32 bit products, whose difference fits 32 bits.
 Raster65BinWide:
@@ -361,14 +329,33 @@ Raster65BinWide:
 		lda [D + BIN_BY]
 		sta [D + 19]
 		jsl R816_SMulWide16
-		sta [D + BIN_TEMP]
 		stx [D + BIN_TEMP_HIGH]
-		lda [D + BIN_PRODUCT]
-		cmp [D + BIN_TEMP]
-		lda [D + BIN_PRODUCT_HIGH]
-		sbc [D + BIN_TEMP_HIGH]
-		bmi Raster65BinDrawn
+		sec
+		sbc [D + BIN_PRODUCT]
+		sta [D + BIN_TEMP]
+		lda [D + BIN_TEMP_HIGH]
+		sbc [D + BIN_PRODUCT_HIGH]
+		bmi Raster65BinNotDrawn
+		sta [D + BIN_TEMP_HIGH]
+		ora [D + BIN_TEMP]
+		bne Raster65BinWidePixels
+Raster65BinNotDrawn:
 		brl Raster65BinNext
+Raster65BinWidePixels:
+		lda [D + BIN_TEMP_HIGH]		; Shifted right 9: the high word's 9 bits above the low's 7.
+		xba
+		lsr A
+		and 0x7F80
+		bcc Raster65BinWideLow
+		ora 0x8000
+Raster65BinWideLow:
+		sta [D + BIN_PIXELS]
+		lda [D + BIN_TEMP]
+		xba
+		and 0x00FF
+		lsr A
+		ora [D + BIN_PIXELS]
+		sta [D + BIN_PIXELS]
 
 		; It faces the eye.  Its rows: the least and the most of 0, BY and CY, from AY.
 Raster65BinDrawn:
@@ -492,44 +479,84 @@ Raster65BinNotLeft:
 		sta [D + BIN_RIGHT]
 Raster65BinNotRight:
 
-		; Its costs: a row and half its width of pixels to each of its rows, its set-up to its middle one.
-		lda [D + BIN_MOST]
+		; Its costs: its set-up to its first row, and to each of its rows the row and its share of the pixels, which are
+		; multiplied by its rows' reciprocal and shifted right 12.  With fewer than 256 pixels that is a byte by each of the
+		; reciprocal's, the upper one at most 64.
+		lda [D + BIN_ROW_AFTER]
 		sec
-		sbc [D + BIN_LEAST]
+		sbc [D + BIN_ROW]
+		tax
+		lda [D + BIN_PIXELS]
+		cmp 256
+		bcs Raster65BinWideCost
+		lda [_gauiRaster65RowReciprocals + X]:24
 		sta [D + BIN_TEMP]
+		and 0x00FF
+		xba
+		ora [D + BIN_PIXELS]
 		asl A
-		adc [D + BIN_TEMP]
+		tax
+		bcs Raster65BinHigh3
+		lda [MathMult + X]:24
+		bra Raster65BinGot3
+Raster65BinHigh3:
+		lda [MathMult + 0x10000 + X]:24
+Raster65BinGot3:
+		xba
+		and 0x00FF
+		sta [D + BIN_COST]
+		lda [D + BIN_TEMP]
+		and 0xFF00
+		ora [D + BIN_PIXELS]
+		asl A
+		tax
+		lda [MathMult + X]:24
+		clc
+		adc [D + BIN_COST]
 		lsr A
 		lsr A
 		lsr A
 		lsr A
-		lsr A
+Raster65BinCost:
 		clc
 		adc BIN_COST_ROW
 		sta [D + BIN_COST]
-		lda [D + BIN_ROW]
-		clc
-		adc [D + BIN_ROW_AFTER]
-		lsr A
-		dec A
-		and 0xFFFE
-		tax
-		inc [BIN_MIDDLES + X]
 		ldx [D + BIN_ROW]
-		lda [BIN_STARTS + X]
+		inc [BIN_STARTED + X]
 		clc
-		adc [D + BIN_COST]
+		adc [BIN_STARTS + X]
 		sta [BIN_STARTS + X]
 		bcc Raster65BinStarted
 		inc [BIN_STARTS_HIGH + X]
 Raster65BinStarted:
 		ldx [D + BIN_ROW_AFTER]
+		inc [BIN_ENDED + X]
 		lda [BIN_ENDS + X]
 		clc
 		adc [D + BIN_COST]
 		sta [BIN_ENDS + X]
 		bcc Raster65BinNext
 		inc [BIN_ENDS_HIGH + X]
+		bra Raster65BinNext
+Raster65BinWideCost:
+		sta [D + 15]
+		lda [_gauiRaster65RowReciprocals + X]:24
+		sta [D + 19]
+		jsl R816_UMulWide16
+		xba
+		lsr A
+		lsr A
+		lsr A
+		lsr A
+		and 0x000F
+		sta [D + BIN_COST]
+		txa
+		asl A
+		asl A
+		asl A
+		asl A
+		ora [D + BIN_COST]
+		bra Raster65BinCost
 Raster65BinNext:
 		lda [D + BIN_TRIANGLE]
 		clc
@@ -539,14 +566,16 @@ Raster65BinNext:
 		beq Raster65BinCovered
 		brl Raster65BinTriangle
 
-		; What is covered, a column more each way; with no triangles kept nothing is.
+		; What is covered, a column more each way; with no triangles kept nothing is.  A row's clear is
+		; RASTER65_COST_CLEAR for each strip of 16 columns.
 Raster65BinCovered:
 		lda [D + BIN_KEPT]
 		bne Raster65BinAny
 		stz [D + BIN_TOP]
 		sta [_gsRaster65Bands + 14]:24
 		sta [_gsRaster65Bands + 16]:24
-		bra Raster65BinDivide
+		stz [D + BIN_RUN]
+		bra Raster65BinCostRows
 Raster65BinAny:
 		lda [D + BIN_LEFT]
 		clc
@@ -559,6 +588,10 @@ Raster65BinAny:
 		dec A
 Raster65BinAtLeft:
 		sta [_gsRaster65Bands + 14]:24
+		lsr A
+		lsr A
+		and 0xFFFC
+		sta [D + BIN_TEMP]
 		lda [D + BIN_RIGHT]
 		clc
 		adc 7
@@ -572,18 +605,54 @@ Raster65BinAtLeft:
 		lda BIN_COLUMNS
 Raster65BinInRight:
 		sta [_gsRaster65Bands + 16]:24
-
-		; Raster65DivideRows: first each row's cost.
-Raster65BinDivide:
-		lda BIN_COST_CLEAR
+		clc
+		adc 15
+		lsr A
+		lsr A
+		and 0xFFFC
+		sec
+		sbc [D + BIN_TEMP]
 		sta [D + BIN_RUN]
+
+		; Raster65CostRows.  80 for a triangle set up is 5 shifted left 4, 20 bits.
+Raster65BinCostRows:
 		stz [D + BIN_RUN_HIGH]
-		stz [D + BIN_TOTAL]
-		stz [D + BIN_TOTAL_HIGH]
+		stz [D + BIN_SUM]
+		stz [D + BIN_SUM_HIGH]
+		stz [D + BIN_CROSSING]
 		ldx [D + BIN_TOP]
 Raster65BinCostRow:
+		lda [D + BIN_CROSSING]
+		sec
+		sbc [BIN_ENDED + X]
+		sta [D + BIN_CROSSING]
+		asl A
+		asl A
+		adc [D + BIN_CROSSING]
+		sta [D + BIN_TEMP]
+		asl A
+		asl A
+		asl A
+		asl A
+		sta [BIN_CROSSINGS + X]
+		lda [D + BIN_TEMP]
+		xba
+		lsr A
+		lsr A
+		lsr A
+		lsr A
+		and 0x000F
+		sta [BIN_CROSSINGS_HIGH + X]
+		lda [D + BIN_SUM]
+		sta [BIN_SUMS + X]
+		lda [D + BIN_SUM_HIGH]
+		sta [BIN_SUMS_HIGH + X]
 		cpx [D + BIN_END]
-		bcs Raster65BinCosted
+		bcs Raster65BinDivide
+		lda [D + BIN_CROSSING]
+		adc [BIN_STARTED + X]
+		sta [D + BIN_CROSSING]
+
 		lda [D + BIN_RUN]
 		clc
 		adc [BIN_STARTS + X]
@@ -599,11 +668,10 @@ Raster65BinCostRow:
 		sbc [BIN_ENDS_HIGH + X]
 		sta [D + BIN_RUN_HIGH]
 
-		; 80 for each triangle set up: 5 shifted left 4, 20 bits.
-		lda [BIN_MIDDLES + X]
+		lda [BIN_STARTED + X]
 		asl A
 		asl A
-		adc [BIN_MIDDLES + X]
+		adc [BIN_STARTED + X]
 		sta [D + BIN_TEMP]
 		xba
 		lsr A
@@ -618,48 +686,44 @@ Raster65BinCostRow:
 		asl A
 		asl A
 		clc
-		adc [D + BIN_RUN]
-		sta [D + BIN_COST]
+		adc [D + BIN_SUM]
+		sta [D + BIN_SUM]
 		lda [D + BIN_TEMP_HIGH]
+		adc [D + BIN_SUM_HIGH]
+		sta [D + BIN_SUM_HIGH]
+		lda [D + BIN_SUM]
+		clc
+		adc [D + BIN_RUN]
+		sta [D + BIN_SUM]
+		lda [D + BIN_SUM_HIGH]
 		adc [D + BIN_RUN_HIGH]
-		sta [D + BIN_COST_HIGH]
-		lda [D + BIN_TOTAL]
-		clc
-		adc [D + BIN_COST]
-		sta [D + BIN_TOTAL]
-		lda [D + BIN_TOTAL_HIGH]
-		adc [D + BIN_COST_HIGH]
-		sta [D + BIN_TOTAL_HIGH]
-
-		; Three times it.
-		lda [D + BIN_COST]
-		asl A
-		sta [D + BIN_PRODUCT]
-		lda [D + BIN_COST_HIGH]
-		rol A
-		sta [D + BIN_PRODUCT_HIGH]
-		lda [D + BIN_PRODUCT]
-		clc
-		adc [D + BIN_COST]
-		sta [BIN_COSTS + X]
-		lda [D + BIN_PRODUCT_HIGH]
-		adc [D + BIN_COST_HIGH]
-		sta [BIN_COSTS_HIGH + X]
+		sta [D + BIN_SUM_HIGH]
 		inx
 		inx
-		bra Raster65BinCostRow
+		brl Raster65BinCostRow
 
-		; Then the bands' edges, with room left for the bands after each.
-Raster65BinCosted:
-		stz [D + BIN_SHORT]
-		stz [D + BIN_SHORT_HIGH]
-		ldx [D + BIN_TOP]
-		lda 2 * BIN_BAND_ROWS
-		jsr Raster65BinEdge
+		; Raster65DivideRows: the first band's end, then the second's; and the first's again if the last is full.
+Raster65BinDivide:
+		lda [D + BIN_END]
+		sta [D + BIN_TO]
+		lda [D + BIN_TOP]
+		sta [D + BIN_FROM]
+		jsr Raster65BinEdge2
 		stx [D + BIN_EDGE1]
-		lda BIN_BAND_ROWS
-		jsr Raster65BinEdge
+		stx [D + BIN_FROM]
+		jsr Raster65BinEdge1
 		stx [D + BIN_EDGE2]
+		txa
+		clc
+		adc BIN_BAND_ROWS
+		cmp [D + BIN_END]
+		bne Raster65BinDivided
+		stx [D + BIN_TO]
+		lda [D + BIN_TOP]
+		sta [D + BIN_FROM]
+		jsr Raster65BinEdge1
+		stx [D + BIN_EDGE1]
+Raster65BinDivided:
 
 		; The lists.
 		stz [D + BIN_COUNT0]
@@ -755,51 +819,162 @@ Raster65BinCopied2:
 		pld
 		rtl
 
-		; The row after a band's last, in X, from the band's first there.  A is the rows the bands after it can have at
-		; most.  It ends at the first row by which the bands so far have their shares of the whole, if it can.
-Raster65BinEdge:
-		sta [D + BIN_TEMP]
-		lda [D + BIN_SHORT]
+		; Raster65FindEdge: in X, the row to end a band at that starts at BIN_FROM, with the rows to BIN_TO for it and one
+		; band after it, or two (Raster65BinEdge2).  For one, its inequality, halved:
+		;   row's sum + next's + BIN_FROM's crossing >= BIN_TO's sum + BIN_FROM's + row's crossing.
+Raster65BinEdge1:
+		lda BIN_BAND_ROWS
+		jsr Raster65BinRange
+		ldy [D + BIN_FROM]
+		lda [BIN_SUMS + X]
 		clc
-		adc [D + BIN_TOTAL]
-		sta [D + BIN_SHORT]
-		lda [D + BIN_SHORT_HIGH]
-		adc [D + BIN_TOTAL_HIGH]
-		sta [D + BIN_SHORT_HIGH]
-		lda [D + BIN_END]
+		adc [BIN_SUMS + Y]
+		sta [D + BIN_SHARE]
+		lda [BIN_SUMS_HIGH + X]
+		adc [BIN_SUMS_HIGH + Y]
+		sta [D + BIN_SHARE_HIGH]
+		lda [D + BIN_SHARE]
+		sec
+		sbc [BIN_CROSSINGS + Y]
+		sta [D + BIN_SHARE]
+		lda [D + BIN_SHARE_HIGH]
+		sbc [BIN_CROSSINGS_HIGH + Y]
+		sta [D + BIN_SHARE_HIGH]
+		ldx [D + BIN_PRODUCT]
+Raster65BinEdge1Row:
+		cpx [D + BIN_LIMIT]
+		bcs Raster65BinEdge1Found
+		jsr Raster65BinMiddle
+		lda [D + BIN_SHARE]
+		clc
+		adc [BIN_CROSSINGS + X]
+		sta [D + BIN_PRODUCT]
+		lda [D + BIN_SHARE_HIGH]
+		adc [BIN_CROSSINGS_HIGH + X]
+		sta [D + BIN_PRODUCT_HIGH]
+		bmi Raster65BinEdge1Found
+		lda [D + BIN_TEMP]
+		cmp [D + BIN_PRODUCT]
+		lda [D + BIN_TEMP_HIGH]
+		sbc [D + BIN_PRODUCT_HIGH]
+		bcs Raster65BinEdge1Found
+		inx
+		inx
+		bra Raster65BinEdge1Row
+Raster65BinEdge1Found:
+		rts
+
+		; For two:
+		;   3 * (row's sum + next's) + 4 * BIN_FROM's crossing >= 2 * BIN_TO's sum + 4 * BIN_FROM's + 4 * row's crossing.
+Raster65BinEdge2:
+		lda 2 * BIN_BAND_ROWS
+		jsr Raster65BinRange
+		ldy [D + BIN_FROM]
+		lda [BIN_SUMS + Y]
+		asl A
+		sta [D + BIN_SHARE]
+		lda [BIN_SUMS_HIGH + Y]
+		rol A
+		sta [D + BIN_SHARE_HIGH]
+		lda [D + BIN_SHARE]
+		clc
+		adc [BIN_SUMS + X]
+		sta [D + BIN_SHARE]
+		lda [D + BIN_SHARE_HIGH]
+		adc [BIN_SUMS_HIGH + X]
+		sta [D + BIN_SHARE_HIGH]
+		lda [BIN_CROSSINGS + Y]
+		asl A
+		sta [D + BIN_TEMP]
+		lda [BIN_CROSSINGS_HIGH + Y]
+		rol A
+		sta [D + BIN_TEMP_HIGH]
+		lda [D + BIN_SHARE]
 		sec
 		sbc [D + BIN_TEMP]
-		bcs Raster65BinSoonest
-		lda 0
+		sta [D + BIN_SHARE]
+		lda [D + BIN_SHARE_HIGH]
+		sbc [D + BIN_TEMP_HIGH]
+		sta [D + BIN_SHARE_HIGH]
+		ldx [D + BIN_PRODUCT]
+Raster65BinEdge2Row:
+		cpx [D + BIN_LIMIT]
+		bcs Raster65BinEdge2Found
+		jsr Raster65BinMiddle
+		lda [BIN_CROSSINGS + X]
+		asl A
+		sta [D + BIN_PRODUCT]
+		lda [BIN_CROSSINGS_HIGH + X]
+		rol A
+		sta [D + BIN_PRODUCT_HIGH]
+		lda [D + BIN_PRODUCT]
+		clc
+		adc [D + BIN_SHARE]
+		sta [D + BIN_PRODUCT]
+		lda [D + BIN_PRODUCT_HIGH]
+		adc [D + BIN_SHARE_HIGH]
+		bmi Raster65BinEdge2Found
+		asl [D + BIN_PRODUCT]
+		rol A
+		sta [D + BIN_PRODUCT_HIGH]
+		lda [D + BIN_TEMP]
+		asl A
+		sta [D + BIN_COST]
+		lda [D + BIN_TEMP_HIGH]
+		rol A
+		tay
+		lda [D + BIN_COST]
+		clc
+		adc [D + BIN_TEMP]
+		sta [D + BIN_TEMP]
+		tya
+		adc [D + BIN_TEMP_HIGH]
+		sta [D + BIN_TEMP_HIGH]
+		lda [D + BIN_TEMP]
+		cmp [D + BIN_PRODUCT]
+		lda [D + BIN_TEMP_HIGH]
+		sbc [D + BIN_PRODUCT_HIGH]
+		bcs Raster65BinEdge2Found
+		inx
+		inx
+		bra Raster65BinEdge2Row
+Raster65BinEdge2Found:
+		rts
+
+		; The rows a band from BIN_FROM may end at, when those after it can have A rows: from BIN_PRODUCT to BIN_LIMIT.  X is
+		; BIN_TO.
+Raster65BinRange:
+		sta [D + BIN_TEMP]
+		ldx [D + BIN_TO]
+		clc
+		adc [D + BIN_FROM]
+		cmp [D + BIN_TO]
+		bcs Raster65BinFromTop
+		lda [D + BIN_TO]
+		sec
+		sbc [D + BIN_TEMP]
+		bra Raster65BinSoonest
+Raster65BinFromTop:
+		lda [D + BIN_FROM]
 Raster65BinSoonest:
-		sta [D + BIN_SOONEST]
-		txa
+		sta [D + BIN_PRODUCT]
+		lda [D + BIN_FROM]
 		clc
 		adc BIN_BAND_ROWS
-		cmp [D + BIN_END]
+		cmp [D + BIN_TO]
 		bcc Raster65BinLimit
-		lda [D + BIN_END]
+		lda [D + BIN_TO]
 Raster65BinLimit:
 		sta [D + BIN_LIMIT]
-Raster65BinEdgeRow:
-		cpx [D + BIN_LIMIT]
-		bcs Raster65BinEdgeFound
-		cpx [D + BIN_SOONEST]
-		bcc Raster65BinEdgeTake
-		lda [D + BIN_SHORT_HIGH]
-		bmi Raster65BinEdgeFound
-		ora [D + BIN_SHORT]
-		beq Raster65BinEdgeFound
-Raster65BinEdgeTake:
-		lda [D + BIN_SHORT]
-		sec
-		sbc [BIN_COSTS + X]
-		sta [D + BIN_SHORT]
-		lda [D + BIN_SHORT_HIGH]
-		sbc [BIN_COSTS_HIGH + X]
-		sta [D + BIN_SHORT_HIGH]
-		inx
-		inx
-		bra Raster65BinEdgeRow
-Raster65BinEdgeFound:
+		rts
+
+		; Twice the sum at the middle of X's row, in BIN_TEMP.
+Raster65BinMiddle:
+		lda [BIN_SUMS + X]
+		clc
+		adc [BIN_SUMS + 2 + X]
+		sta [D + BIN_TEMP]
+		lda [BIN_SUMS_HIGH + X]
+		adc [BIN_SUMS_HIGH + 2 + X]
+		sta [D + BIN_TEMP_HIGH]
 		rts

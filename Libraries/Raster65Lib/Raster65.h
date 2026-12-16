@@ -26,6 +26,7 @@
 #define RASTER65_BANDS				3		//One for each pixel coprocessor.
 #define RASTER65_BAND_ROWS			102		//The most a band has: its depths' bytes fit a 16 bit size.
 #define RASTER65_BAND_PIXELS		(RASTER65_BAND_ROWS * RASTER65_WIDTH)
+#define RASTER65_CLEAR_COLUMNS		16		//A band is cleared in strips this wide.
 #define RASTER65_FRAME_PIXELS		((lsize)RASTER65_WIDTH * RASTER65_HEIGHT)	//More than a 16 bit size holds.
 #define RASTER65_FRAME_BYTES		(RASTER65_FRAME_PIXELS * 2)	//A view's two planes: the indices, then the palette numbers.
 #define RASTER65_MAX_VERTICES		4096
@@ -44,12 +45,13 @@
 #define RASTER65_NEAREST			256		//A triangle with a corner nearer than this, or 32768 and more away, isn't drawn.
 #define RASTER65_FARTHEST			32767
 
-//What drawing costs by Raster65Band.asm, for Raster65Bin to share it out: about 64 cycles each (TestRaster65 prints the
-//bands' cycles).
-#define RASTER65_COST_TRIANGLE		80		//A triangle's set-up,
+//What drawing costs by Raster65Band.asm and Raster65Clear.asm, for Raster65Bin to share it out: about 64 cycles each.
+//They are measured, over poses of a mesh and screens of triangles of many sizes (raster.md, the bin).  Raster65Bin.asm
+//multiplies by them with shifts.
+#define RASTER65_COST_TRIANGLE		80		//A triangle's set-up, in each band it is in,
 #define RASTER65_COST_ROW			5		//a row of it,
-#define RASTER65_COST_PIXEL			3		//a pixel of a row,
-#define RASTER65_COST_CLEAR			140		//and a row of the band cleared.
+#define RASTER65_COST_PIXEL			4		//a pixel of it,
+#define RASTER65_COST_CLEAR			4		//and a row of the band cleared, for each strip of RASTER65_CLEAR_COLUMNS.
 
 
 //A vertex on the screen, as the vertex stage writes it and the band reads it (Raster65Band.asm reads it by these
@@ -76,6 +78,20 @@ struct SRaster65Bands
 	uint16	auiCounts[RASTER65_BANDS];
 	uint16	uiLeft;
 	uint16	uiRight;
+};
+
+
+//What of a band's tables is cleared before it is drawn (Raster65Clear.asm reads it by these offsets): from a column, some
+//strips of RASTER65_CLEAR_COLUMNS, and some of the tables' first rows.  The depths are cleared where the band is to be
+//drawn, and the colours there and where the last band was, so that they are black everywhere else.
+struct SRaster65Clear
+{
+	uint16	uiDepthLeft;	//0
+	uint16	uiDepthStrips;	//2
+	uint16	uiDepthRows;	//4
+	uint16	uiColourLeft;	//6
+	uint16	uiColourStrips;	//8
+	uint16	uiColourRows;	//10
 };
 
 
@@ -110,7 +126,8 @@ extern int16			giRaster65CentreX;
 extern int16			giRaster65CentreY;
 extern int16			gaiRaster65Out[RASTER65_MAX_ITEMS * 3];	//Each item where its bone puts it.
 
-//The bin's division of the screen.
+//The bin's: what its costs are shared between a triangle's rows with, and its division of the screen.
+extern uint16			gauiRaster65RowReciprocals[RASTER65_HEIGHT + 1];
 extern SRaster65Bands	gsRaster65Bands;
 
 //Both coprocessors': the vertex stage writes the screen's vertices, and the bin the bands' triangles, one band's after
@@ -123,7 +140,8 @@ extern uint16			gauiRaster65BandTriangles[RASTER65_BANDS * RASTER65_MAX_TRIANGLE
 //The band's: a band of colours (direct colour pixels, DRGView A1) as the two planes of a view's frame (their low bytes,
 //the indices, and their high bytes, the palette numbers) and depths, the texture, the reciprocals and the light
 //tables, which give a channel at a level already in its place in the pixel.  The band drawn is guiRaster65BandRows rows
-//from giRaster65BandRowTop, and its triangles guiRaster65BandCount from the byte guiRaster65BandListOffset of
+//from giRaster65BandRowTop, nothing of it outside the columns from guiRaster65BandLeft to before guiRaster65BandRight,
+//and its triangles guiRaster65BandCount from the byte guiRaster65BandListOffset of
 //gauiRaster65BandTriangles.
 extern uint16			gauiRaster65Depth[RASTER65_BAND_PIXELS];
 extern uint8			gauiRaster65BandIndices[RASTER65_BAND_PIXELS];
@@ -138,12 +156,16 @@ extern uint16			gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
 extern uint16			gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
 extern int16			giRaster65BandRowTop;
 extern uint16			guiRaster65BandRows;
+extern uint16			guiRaster65BandLeft;
+extern uint16			guiRaster65BandRight;
 extern uint16			guiRaster65BandCount;
 extern uint16			guiRaster65BandListOffset;
+extern SRaster65Clear	gsRaster65Clear;
 
 void	Raster65GeometryAssembly(void);
 void	Raster65BinAssembly(void);
 void	Raster65BandAssembly(void);
+void	Raster65ClearBandAssembly(void);
 }
 
 
@@ -155,13 +177,16 @@ void	Raster65Geometry(void);
 //in assembly).
 void	Raster65Bin(void);
 
-//The band cleared, then its triangles set up and filled in C (Raster65BandAssembly, in assembly).
+//What of the band's tables to clear for the band to be drawn, put in gsRaster65Clear; that cleared; then the band's
+//triangles set up and filled, in C (Raster65ClearBandAssembly and Raster65BandAssembly, in assembly).
+void	Raster65FindClear(void);
 void	Raster65ClearBand(void);
 void	Raster65Band(void);
 
-//The vertex stage's depth reciprocals for a focal length of uiFocal subpixels, and the band's reciprocals and light
-//tables.
+//The vertex stage's depth reciprocals for a focal length of uiFocal subpixels, the bin's, and the band's reciprocals and
+//light tables.
 void	Raster65MakeDepthReciprocals(uint16 uiFocal);
+void	Raster65MakeRowReciprocals(void);
 void	Raster65MakePixelTables(void);
 
 //The first row (or column) whose centre a position in subpixels reaches.

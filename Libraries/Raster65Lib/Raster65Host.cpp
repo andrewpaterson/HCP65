@@ -477,10 +477,12 @@ bool CRaster65Host::StartBand(uint16 uiBand, uint8* puiList)
 		return false;
 	}
 
-	//uiRowTop to uiNumTriangles, in the block's order.
+	//uiRowTop to uiRight, in the block's order.
 	auiBand[0] = msBands.auiRows[uiBand];
 	auiBand[1] = (uint16)(msBands.auiRows[uiBand + 1] - msBands.auiRows[uiBand]);
 	auiBand[2] = msBands.auiCounts[uiBand];
+	auiBand[3] = msBands.uiLeft;
+	auiBand[4] = msBands.uiRight;
 	uiResult = pcUnit->WriteJob(offsetof(SRaster65PixelJob, uiRowTop), auiBand, sizeof(auiBand));
 	if (uiResult == KERNAL_DEVICE_SUCCESS)
 	{

@@ -100,6 +100,8 @@ static void TestRaster65SetBand(uint16 uiBand)
 	giRaster65BandRowTop = (int16)gsRaster65Bands.auiRows[uiBand];
 	guiRaster65BandRows = (uint16)(gsRaster65Bands.auiRows[uiBand + 1] - gsRaster65Bands.auiRows[uiBand]);
 	guiRaster65BandCount = gsRaster65Bands.auiCounts[uiBand];
+	guiRaster65BandLeft = gsRaster65Bands.uiLeft;
+	guiRaster65BandRight = gsRaster65Bands.uiRight;
 	guiRaster65BandListOffset = 0;
 	for (i = 0; i < uiBand; i++)
 	{
@@ -127,6 +129,7 @@ static void TestRaster65DrawFrame(void)
 	for (uiBand = 0; uiBand < RASTER65_BANDS; uiBand++)
 	{
 		TestRaster65SetBand(uiBand);
+		Raster65FindClear();
 		Raster65ClearBand();
 		Raster65Band();
 		puiFrame = &gauiTestRaster65Frame[giRaster65BandRowTop * RASTER65_WIDTH];
@@ -215,6 +218,7 @@ static bool TestRaster65MakeFrame(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* 
 	Raster65MakeView(&sView, &pcMesh->msTurntable, fAngle);
 	Raster65BoneWords(asBones, (uint16)pcMesh->NumBones(), &sView, gauiRaster65Bones, gauiRaster65BoneFlags);
 	Raster65MakeDepthReciprocals(pcMesh->msTurntable.uiFocal);
+	Raster65MakeRowReciprocals();
 	Raster65MakePixelTables();
 	TestRaster65DrawFrame();
 	return true;
@@ -723,8 +727,8 @@ static void TestRaster65CheckDivision(uint16 uiTop, uint16 uiEnd)
 // The bin keeps a triangle that faces the eye with every corner drawable,
 // in the list of each band it has rows in: not one facing away, one with
 // a corner off the screen or one too near.  The bands divide the rows
-// drawn in, with those where more is drawn in smaller bands, and the
-// columns drawn in have one more each side.  With nothing drawn there are
+// drawn in, with those where more is drawn in smaller bands, also when the
+// last can't have all the rows it would, and the columns drawn in have one more each side.  With nothing drawn there are
 // none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -742,6 +746,7 @@ void TestRaster65Bin(void)
 	uint16				uiEnd;
 	uint16				i;
 
+	Raster65MakeRowReciprocals();
 	guiRaster65NumTriangles = 0;
 	Raster65Bin();
 	TestRaster65CheckDivision(0, 0);
@@ -793,7 +798,7 @@ void TestRaster65Bin(void)
 	Raster65Bin();
 	TestRaster65CheckDivision(100, 120);
 	AssertInt(107, gsRaster65Bands.auiRows[1]);
-	AssertInt(114, gsRaster65Bands.auiRows[2]);
+	AssertInt(113, gsRaster65Bands.auiRows[2]);
 	for (i = 0; i < RASTER65_BANDS; i++)
 	{
 		AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[i]);
@@ -811,6 +816,25 @@ void TestRaster65Bin(void)
 	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[0]);
 	AssertInt(RASTER65_MAX_TRIANGLES, gsRaster65Bands.auiCounts[1]);
 	AssertInt(1, gsRaster65Bands.auiCounts[2]);
+
+	//With nearly all of it in rows 1 to 40 of 200, the last band has as many rows as it can, and the first two share those.
+	TestRaster65SetVertex(5, 100 * RASTER65_SUBPIXELS, 201 * RASTER65_SUBPIXELS, 1000);
+	for (i = 1; i < RASTER65_MAX_TRIANGLES; i++)
+	{
+		gauiRaster65Triangles[i * 3] = (uint16)(10 + (i % 4) * 3);
+		gauiRaster65Triangles[i * 3 + 1] = (uint16)(11 + (i % 4) * 3);
+		gauiRaster65Triangles[i * 3 + 2] = (uint16)(12 + (i % 4) * 3);
+	}
+	for (i = 0; i < 4; i++)
+	{
+		TestRaster65SetVertex((uint16)(10 + i * 3), 100 * RASTER65_SUBPIXELS, (int16)((1 + i * 10) * RASTER65_SUBPIXELS), 1000);
+		TestRaster65SetVertex((uint16)(11 + i * 3), 100 * RASTER65_SUBPIXELS, (int16)((11 + i * 10) * RASTER65_SUBPIXELS), 1000);
+		TestRaster65SetVertex((uint16)(12 + i * 3), 110 * RASTER65_SUBPIXELS, (int16)((1 + i * 10) * RASTER65_SUBPIXELS), 1000);
+	}
+	Raster65Bin();
+	TestRaster65CheckDivision(1, 201);
+	AssertInt(21, gsRaster65Bands.auiRows[1]);
+	AssertInt(201 - RASTER65_BAND_ROWS, gsRaster65Bands.auiRows[2]);
 }
 
 
@@ -997,6 +1021,59 @@ static void TestRaster65CheckFails(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The pixel coprocessors, each with a band of sBands drawn, given bands
+// with no triangles: smaller than those and in another place, or none at
+// all.  All of their colours are black after it, the last band's too.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRaster65CheckClear(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoard, uint32 uiJob, uint16 uiCommand, SRaster65Bands* psBands)
+{
+	uint64	auiCycles[HCP65_COPROCESSOR_MAX];
+	uint16	auiBand[5];
+	uint8*	puiIndices;
+	uint8*	puiPalettes;
+	size	uiColoured;
+	size	uiBefore;
+	size	j;
+	int		i;
+
+	uiBefore = 0;
+	for (i = 1; i < TEST_RASTER65_UNITS; i++)
+	{
+		puiIndices = pcBoard->GetMemory(i) + TestRaster65Read32(pcBoard, i, uiJob + offsetof(SRaster65PixelJob, pBandIndices));
+		for (j = 0; j < RASTER65_BAND_PIXELS; j++)
+		{
+			uiBefore += (puiIndices[j] != 0) ? 1 : 0;
+		}
+
+		//The first's is below him and to his right, the second's a strip of his, the third's empty.
+		auiBand[0] = 100;
+		auiBand[1] = (i == 1) ? 7 : ((i == 2) ? 1 : 0);
+		auiBand[2] = 0;
+		auiBand[3] = (i == 1) ? (uint16)(psBands->uiRight + RASTER65_CLEAR_COLUMNS) : ((i == 2) ? (uint16)(psBands->uiLeft + 20) : 0);
+		auiBand[4] = (i == 1) ? RASTER65_WIDTH : ((i == 2) ? (uint16)(psBands->uiLeft + 21) : 0);
+		TestRaster65Write(pcBoard, i, uiJob + offsetof(SRaster65PixelJob, uiRowTop), auiBand, sizeof(auiBand));
+		TestCoprocessorStartJob(pcHCP65, i, uiJob, uiCommand);
+	}
+	AssertTrue(uiBefore > 1000);
+	AssertTrue(TestRaster65Run(pcHCP65, pcBoard, TEST_RASTER65_PIXEL_UNITS, auiCycles));
+	for (i = 1; i < TEST_RASTER65_UNITS; i++)
+	{
+		TestRaster65CheckDone(pcBoard, i, uiJob);
+		puiIndices = pcBoard->GetMemory(i) + TestRaster65Read32(pcBoard, i, uiJob + offsetof(SRaster65PixelJob, pBandIndices));
+		puiPalettes = pcBoard->GetMemory(i) + TestRaster65Read32(pcBoard, i, uiJob + offsetof(SRaster65PixelJob, pBandPalettes));
+		uiColoured = 0;
+		for (j = 0; j < RASTER65_BAND_PIXELS; j++)
+		{
+			uiColoured += ((puiIndices[j] != 0) || (puiPalettes[j] != 0)) ? 1 : 0;
+		}
+		AssertSize(0, uiColoured);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The screen and the triangles in this program's tables binned by the PC,
 // and by the geometry coprocessor, by its C and by its assembly: the same
 // bands and lists.
@@ -1145,7 +1222,8 @@ static void TestRaster65CheckBins(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoa
 // PC's pixels in their two planes.  The cycles each takes are printed.
 // The bin is then run alone (TestRaster65CheckBins).  A command neither
 // program knows, a frame with no runs, a band with more rows than it can
-// have and one past the screen's end fail.
+// have, one past the screen's end and one with columns that aren't on it
+// fail.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Coprocessor(void)
@@ -1174,7 +1252,7 @@ void TestRaster65Coprocessor(void)
 	uint16						uiNumBandTriangles;
 	SRaster65Bands				sBands;
 	uint16*						puiExpected;
-	uint16						auiBand[3];
+	uint16						auiBand[5];
 	static uint8				auiIndices[RASTER65_BAND_PIXELS];
 	static uint8				auiPalettes[RASTER65_BAND_PIXELS];
 	size						uiBandPixels;
@@ -1248,6 +1326,12 @@ void TestRaster65Coprocessor(void)
 		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRows), 2);
 		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRowTop), RASTER65_HEIGHT - 1);
 		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, RASTER65_PIXELS_BAND, RASTER65_JOB_BAD_ARGUMENT);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRowTop), 0);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRight), RASTER65_WIDTH + 1);
+		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, RASTER65_PIXELS_BAND, RASTER65_JOB_BAD_ARGUMENT);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiRight), 8);
+		TestRaster65Write16(&cBoard, 1, uiPixelJob + offsetof(SRaster65PixelJob, uiLeft), 9);
+		TestRaster65CheckFails(&cHCP65, &cBoard, 1, uiPixelJob, RASTER65_PIXELS_BAND, RASTER65_JOB_BAD_ARGUMENT);
 
 		//The mesh: the geometry's tables, the counts and the frame's bones; the pixels' texture and triangles.
 		TestRaster65Write(&cBoard, 0, TestRaster65Read32(&cBoard, 0, uiGeometryJob + offsetof(SRaster65GeometryJob, pBones)), gauiRaster65Bones, sizeof(gauiRaster65Bones));
@@ -1300,6 +1384,8 @@ void TestRaster65Coprocessor(void)
 				auiBand[0] = sBands.auiRows[uiBand];
 				auiBand[1] = (uint16)(sBands.auiRows[uiBand + 1] - sBands.auiRows[uiBand]);
 				auiBand[2] = sBands.auiCounts[uiBand];
+				auiBand[3] = sBands.uiLeft;
+				auiBand[4] = sBands.uiRight;
 				TestRaster65Write(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, uiRowTop), auiBand, sizeof(auiBand));
 				TestCoprocessorStartJob(&cHCP65, i, uiPixelJob, (iPass == 0) ? RASTER65_PIXELS_BAND_C : RASTER65_PIXELS_BAND);
 			}
@@ -1321,6 +1407,7 @@ void TestRaster65Coprocessor(void)
 				uiAddress = TestRaster65Read32(&cBoard, i, uiPixelJob + offsetof(SRaster65PixelJob, pBandPalettes));
 				AssertMemory(auiPalettes, cBoard.GetMemory(i) + uiAddress, uiBandPixels);
 			}
+			TestRaster65CheckClear(&cHCP65, &cBoard, uiPixelJob, (iPass == 0) ? RASTER65_PIXELS_BAND_C : RASTER65_PIXELS_BAND, &sBands);
 		}
 		TestRaster65CheckBins(&cHCP65, &cBoard, uiGeometryJob);
 

@@ -9,7 +9,7 @@
 
 #define RASTER65_HOST_UNITS			(1 + RASTER65_BANDS)	//The Coprocessor Board's: the geometry on the first, a band on each of the others.
 #define RASTER65_HOST_COUNTS		6		//SRaster65GeometryJob's words from uiNumRuns to iCentreY,
-#define RASTER65_HOST_BAND_WORDS	3		//and SRaster65PixelJob's from uiRowTop to uiNumTriangles.
+#define RASTER65_HOST_BAND_WORDS	5		//and SRaster65PixelJob's from uiRowTop to uiRight.
 #define RASTER65_HOST_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND * 8)	//The longest a load or a job may take.
 
 //CRaster65Host's errors (GetError): the step that failed.

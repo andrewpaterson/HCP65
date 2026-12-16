@@ -17,12 +17,12 @@
 //
 //The pixel program (Raster65PixelsMain.cpp) draws a band: its first job, RASTER65_PIXELS_TABLES, makes its
 //reciprocals and light tables and points the block at its tables, and the host writes the texture and the triangles
-//once and, each frame, the screen's vertices, the band's list and its rows and count.  RASTER65_PIXELS_BAND clears the
-//band and draws it by the assembly, and RASTER65_PIXELS_BAND_C by the C.  The band's colours are left as the two planes
-//of a view's frame, in pBandIndices and pBandPalettes.
+//once and, each frame, the screen's vertices, the band's list and its rows, count and columns.  RASTER65_PIXELS_BAND
+//clears the band and draws it by the assembly, and RASTER65_PIXELS_BAND_C by the C.  The band's colours are left as the
+//two planes of a view's frame, in pBandIndices and pBandPalettes, black outside its columns.
 #define RASTER65_GEOMETRY_ID		0x4F454752	//"RGEO".
 #define RASTER65_PIXELS_ID			0x58495052	//"RPIX".
-#define RASTER65_JOB_VERSION		3
+#define RASTER65_JOB_VERSION		4
 
 #define RASTER65_GEOMETRY_TABLES	1
 #define RASTER65_GEOMETRY_FRAME		2
@@ -70,7 +70,9 @@ struct SRaster65PixelJob
 	SCoprocJobHeader					sHeader;
 	uint16								uiRowTop;		//The band's first row on the screen,
 	uint16								uiRows;			//its rows,
-	uint16								uiNumTriangles;	//and its triangles, in pBandTriangles.
+	uint16								uiNumTriangles;	//its triangles, in pBandTriangles,
+	uint16								uiLeft;			//and the columns they are in, from this one
+	uint16								uiRight;		//to before this one.
 	uint16								uiReserved;
 	TCoprocPointer<uint8>				pTextureRed;
 	TCoprocPointer<uint8>				pTextureGreen;

@@ -16,8 +16,11 @@ uint16	gauiRaster65LightGreen[RASTER65_LIGHT_ENTRIES];
 uint16	gauiRaster65LightBlue[RASTER65_LIGHT_ENTRIES];
 int16	giRaster65BandRowTop;
 uint16	guiRaster65BandRows;
+uint16	guiRaster65BandLeft;
+uint16	guiRaster65BandRight;
 uint16	guiRaster65BandCount;
 uint16	guiRaster65BandListOffset;
+SRaster65Clear	gsRaster65Clear;
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -99,17 +102,66 @@ static void Raster65Span(uint16 uiPixel, int16 iCount, int16 iDirection, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The band's depths as far as can be, and its colours black.
+// Where the depths were last cleared is where the last band was drawn:
+// the only colours that aren't black, as they all were to start with.
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65FindClear(void)
+{
+	uint16	uiLeft;
+	uint16	uiStrips;
+	uint16	uiLast;
+	uint16	uiLastEnd;
+	uint16	uiEnd;
+
+	uiLeft = (uint16)(guiRaster65BandLeft / RASTER65_CLEAR_COLUMNS);
+	uiEnd = (uint16)((guiRaster65BandRight + RASTER65_CLEAR_COLUMNS - 1) / RASTER65_CLEAR_COLUMNS);
+	uiStrips = (uint16)(uiEnd - uiLeft);
+	uiLast = (uint16)(gsRaster65Clear.uiDepthLeft / RASTER65_CLEAR_COLUMNS);
+	uiLastEnd = (uint16)(uiLast + gsRaster65Clear.uiDepthStrips);
+
+	gsRaster65Clear.uiColourRows = (guiRaster65BandRows > gsRaster65Clear.uiDepthRows) ? guiRaster65BandRows : gsRaster65Clear.uiDepthRows;
+	gsRaster65Clear.uiDepthLeft = (uint16)(uiLeft * RASTER65_CLEAR_COLUMNS);
+	gsRaster65Clear.uiDepthStrips = uiStrips;
+	gsRaster65Clear.uiDepthRows = guiRaster65BandRows;
+	if (uiLastEnd != uiLast)
+	{
+		uiEnd = ((uiStrips == 0) || (uiLastEnd > uiEnd)) ? uiLastEnd : uiEnd;
+		uiLeft = ((uiStrips == 0) || (uiLast < uiLeft)) ? uiLast : uiLeft;
+	}
+	gsRaster65Clear.uiColourLeft = (uint16)(uiLeft * RASTER65_CLEAR_COLUMNS);
+	gsRaster65Clear.uiColourStrips = (uint16)(uiEnd - uiLeft);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What Raster65FindClear found: the depths as far as can be, and the
+// colours black.
 //
 //////////////////////////////////////////////////////////////////////////
 void Raster65ClearBand(void)
 {
+	uint16	uiRow;
+	uint16	uiPixel;
 	size	uiPixels;
 
-	uiPixels = (size)guiRaster65BandRows * RASTER65_WIDTH;
-	memset(gauiRaster65Depth, 0xFF, uiPixels * sizeof(uint16));
-	memset(gauiRaster65BandIndices, 0, uiPixels);
-	memset(gauiRaster65BandPalettes, 0, uiPixels);
+	uiPixel = gsRaster65Clear.uiDepthLeft;
+	uiPixels = (size)gsRaster65Clear.uiDepthStrips * RASTER65_CLEAR_COLUMNS;
+	for (uiRow = 0; uiRow < gsRaster65Clear.uiDepthRows; uiRow++)
+	{
+		memset(&gauiRaster65Depth[uiPixel], 0xFF, uiPixels * sizeof(uint16));
+		uiPixel = (uint16)(uiPixel + RASTER65_WIDTH);
+	}
+
+	uiPixel = gsRaster65Clear.uiColourLeft;
+	uiPixels = (size)gsRaster65Clear.uiColourStrips * RASTER65_CLEAR_COLUMNS;
+	for (uiRow = 0; uiRow < gsRaster65Clear.uiColourRows; uiRow++)
+	{
+		memset(&gauiRaster65BandIndices[uiPixel], 0, uiPixels);
+		memset(&gauiRaster65BandPalettes[uiPixel], 0, uiPixels);
+		uiPixel = (uint16)(uiPixel + RASTER65_WIDTH);
+	}
 }
 
 

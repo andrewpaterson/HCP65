@@ -47,6 +47,7 @@ int main(void)
 		if (uiCommand == RASTER65_GEOMETRY_TABLES)
 		{
 			Raster65MakeDepthReciprocals(CoprocJob.uiFocal);
+			Raster65MakeRowReciprocals();
 			Raster65GeometryPoint();
 			CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_DONE, 0);
 		}

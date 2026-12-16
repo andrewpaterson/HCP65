@@ -3,15 +3,38 @@
 
 
 //The bin's: the division of the screen it makes (Raster65.h), and what it makes it from.  A triangle drawn is its number
-//and its first and last rows; a row's costs are RASTER65_COST_*'s, those of the triangles' rows kept as how much more a
-//row's are than the row before's, so that a triangle changes two of them however many rows it has.
+//and its first and last rows.  What a triangle's rows cost is kept as how much more a row's are than the row before's, so
+//that a triangle changes two of them however many rows it has.  A row's sum is what all the rows before it cost, and its
+//crossing is the set-ups, again, of the triangles that a band starting there would share with the one before.  Costs are
+//RASTER65_COST_*'s.
 SRaster65Bands	gsRaster65Bands;
+uint16			gauiRaster65RowReciprocals[RASTER65_HEIGHT + 1];
 static uint16	gauiRaster65Drawn[RASTER65_MAX_TRIANGLES];
 static uint8	gauiRaster65DrawnFirst[RASTER65_MAX_TRIANGLES];
 static uint8	gauiRaster65DrawnLast[RASTER65_MAX_TRIANGLES];
-static uint16	gauiRaster65RowTriangles[RASTER65_HEIGHT];		//The triangles whose set-up the row is charged.
+static uint16	gauiRaster65RowStarted[RASTER65_HEIGHT + 1];	//The triangles whose first row it is,
+static uint16	gauiRaster65RowEnded[RASTER65_HEIGHT + 1];		//and whose last was the row before.
 static uint32	gauiRaster65RowSteps[RASTER65_HEIGHT + 1];
-static uint32	gauiRaster65RowCosts[RASTER65_HEIGHT];
+static uint32	gauiRaster65RowSums[RASTER65_HEIGHT + 1];
+static uint32	gauiRaster65RowCrossings[RASTER65_HEIGHT + 1];
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a triangle's pixels are multiplied by for what each of its rows has
+// of their cost, for how many rows it has: with 12 bits of fraction.
+//
+//////////////////////////////////////////////////////////////////////////
+void Raster65MakeRowReciprocals(void)
+{
+	uint16	i;
+
+	gauiRaster65RowReciprocals[0] = 0;
+	for (i = 1; i <= RASTER65_HEIGHT; i++)
+	{
+		gauiRaster65RowReciprocals[i] = (uint16)((4096 * RASTER65_COST_PIXEL) / i);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -33,12 +56,12 @@ static bool Raster65Drawable(SRaster65Vertex* psVertex)
 //
 // The triangles drawn, in order: each that faces the eye (the cross product
 // of its edges negative, with y down), has every corner drawable and
-// covers a row's centre.  Its set-up is charged to its middle row, and to
-// each of its rows the row and half its width of pixels: what a triangle as
-// wide has on average.  The rows and columns they cover go in
-// gsRaster65Bands: its first and last edges, and uiLeft and uiRight, a
-// column more each way, as the band's steps across a span are rounded.
-// Returns how many.
+// covers a row's centre.  Its set-up is charged to its first row, and to
+// each of its rows the row and an even share of its pixels, which are its
+// area (the cross product is twice that, in subpixels).  The rows and
+// columns they cover go in gsRaster65Bands: its first and last edges, and
+// uiLeft and uiRight, a column more each way, as the band's steps across a
+// span are rounded.  Returns how many.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 Raster65FindDrawn(void)
@@ -50,6 +73,7 @@ static uint16 Raster65FindDrawn(void)
 	uint16				i;
 	uint16				uiDrawn;
 	uint16				uiCost;
+	uint16				uiPixels;
 	int32				iArea;
 	int16				iMin;
 	int16				iMax;
@@ -109,8 +133,10 @@ static uint16 Raster65FindDrawn(void)
 		if (psC->x > iMax) iMax = psC->x;
 		if (iMin < iLeft) iLeft = iMin;
 		if (iMax > iRight) iRight = iMax;
-		uiCost = (uint16)(RASTER65_COST_ROW + (((uint16)(iMax - iMin) * RASTER65_COST_PIXEL) >> 5));
-		gauiRaster65RowTriangles[(uint16)(iFirst + iLast) >> 1]++;
+		uiPixels = (uint16)((uint32)(-iArea) >> 9);
+		uiCost = (uint16)(RASTER65_COST_ROW + (((uint32)uiPixels * gauiRaster65RowReciprocals[iLast + 1 - iFirst]) >> 12));
+		gauiRaster65RowStarted[iFirst]++;
+		gauiRaster65RowEnded[iLast + 1]++;
 		gauiRaster65RowSteps[iFirst] += uiCost;
 		gauiRaster65RowSteps[iLast + 1] -= uiCost;
 	}
@@ -138,49 +164,94 @@ static uint16 Raster65FindDrawn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rows covered divided so that each band's cost about as much: a band
-// ends at the first row by which its share of the whole has been reached,
-// but none has more than RASTER65_BAND_ROWS.
+// The sum and the crossing of each row covered, and of the row after the
+// last.
+//
+//////////////////////////////////////////////////////////////////////////
+static void Raster65CostRows(void)
+{
+	uint16	uiRow;
+	uint16	uiEnd;
+	uint16	uiStrips;
+	uint16	uiCrossing;
+	uint32	uiRowCost;
+	uint32	uiSum;
+
+	uiStrips = (uint16)((gsRaster65Bands.uiRight + RASTER65_CLEAR_COLUMNS - 1) / RASTER65_CLEAR_COLUMNS - gsRaster65Bands.uiLeft / RASTER65_CLEAR_COLUMNS);
+	uiRowCost = (uint32)uiStrips * RASTER65_COST_CLEAR;
+	uiEnd = gsRaster65Bands.auiRows[RASTER65_BANDS];
+	uiSum = 0;
+	uiCrossing = 0;
+	for (uiRow = gsRaster65Bands.auiRows[0]; uiRow <= uiEnd; uiRow++)
+	{
+		uiCrossing -= gauiRaster65RowEnded[uiRow];
+		gauiRaster65RowCrossings[uiRow] = (uint32)uiCrossing * RASTER65_COST_TRIANGLE;
+		gauiRaster65RowSums[uiRow] = uiSum;
+		uiCrossing += gauiRaster65RowStarted[uiRow];
+		uiRowCost += gauiRaster65RowSteps[uiRow];
+		uiSum += uiRowCost + (uint32)gauiRaster65RowStarted[uiRow] * RASTER65_COST_TRIANGLE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The row to end a band at that starts at uiTop, so that it costs as much
+// as each of the uiAfter bands after it, which end at uiEnd: the bands
+// after it are taken to be shared evenly, each with as many triangles
+// crossing its start as cross this one's end.  It is the edge of a row
+// nearest to that, that leaves none with more than RASTER65_BAND_ROWS.
+//
+// In sums, with the middle of the row that might be the next band's first
+// (twice it is the row's sum and the next's):
+//   uiAfter * (middle - top + top's crossing) >= end - middle + uiAfter * row's crossing.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 Raster65FindEdge(uint16 uiTop, uint16 uiEnd, uint16 uiAfter)
+{
+	uint16	uiRow;
+	uint16	uiMost;
+	uint16	uiTwice;
+	uint32	uiMiddle;
+	uint32	uiShare;
+
+	uiMost = (uint16)(uiTop + RASTER65_BAND_ROWS);
+	uiMost = (uiMost < uiEnd) ? uiMost : uiEnd;
+	uiRow = (uint16)(uiAfter * RASTER65_BAND_ROWS);
+	uiRow = (uiRow + uiTop < uiEnd) ? (uint16)(uiEnd - uiRow) : uiTop;
+
+	uiTwice = (uint16)(uiAfter * 2);
+	uiShare = gauiRaster65RowSums[uiEnd] * 2 + gauiRaster65RowSums[uiTop] * uiTwice;
+	for (; uiRow < uiMost; uiRow++)
+	{
+		uiMiddle = gauiRaster65RowSums[uiRow] + gauiRaster65RowSums[uiRow + 1];
+		if (uiMiddle * (uiAfter + 1) + gauiRaster65RowCrossings[uiTop] * uiTwice >= uiShare + gauiRaster65RowCrossings[uiRow] * uiTwice)
+		{
+			break;
+		}
+	}
+	return uiRow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rows covered divided so that each band costs about as much.  When
+// the last has as many rows as it can, what is left isn't shared as the
+// first's end took it to be: the first two share it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void Raster65DivideRows(void)
 {
-	uint16	uiRow;
-	uint16	uiEnd;
-	uint16	uiBand;
-	uint16	uiLeast;
-	uint16	uiMost;
-	uint32	uiRowCost;
-	uint32	uiCost;
-	uint32	uiTotal;
+	uint16*	puiRows;
 
-	uiEnd = gsRaster65Bands.auiRows[RASTER65_BANDS];
-	uiTotal = 0;
-	uiRowCost = RASTER65_COST_CLEAR;
-	for (uiRow = gsRaster65Bands.auiRows[0]; uiRow < uiEnd; uiRow++)
+	Raster65CostRows();
+	puiRows = gsRaster65Bands.auiRows;
+	puiRows[1] = Raster65FindEdge(puiRows[0], puiRows[3], 2);
+	puiRows[2] = Raster65FindEdge(puiRows[1], puiRows[3], 1);
+	if (puiRows[3] - puiRows[2] == RASTER65_BAND_ROWS)
 	{
-		uiRowCost += gauiRaster65RowSteps[uiRow];
-		uiCost = uiRowCost;
-		if (gauiRaster65RowTriangles[uiRow] != 0)
-		{
-			uiCost += (uint32)gauiRaster65RowTriangles[uiRow] * RASTER65_COST_TRIANGLE;
-		}
-		gauiRaster65RowCosts[uiRow] = uiCost;
-		uiTotal += uiCost;
-	}
-
-	uiCost = 0;
-	uiRow = gsRaster65Bands.auiRows[0];
-	for (uiBand = 1; uiBand < RASTER65_BANDS; uiBand++)
-	{
-		uiMost = (uint16)(uiRow + RASTER65_BAND_ROWS);
-		uiLeast = ((RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS < uiEnd) ? (uint16)(uiEnd - (RASTER65_BANDS - uiBand) * RASTER65_BAND_ROWS) : 0;
-		while ((uiRow < uiEnd) && (uiRow < uiMost) && ((uiRow < uiLeast) || (uiCost * RASTER65_BANDS < uiTotal * uiBand)))
-		{
-			uiCost += gauiRaster65RowCosts[uiRow];
-			uiRow++;
-		}
-		gsRaster65Bands.auiRows[uiBand] = uiRow;
+		puiRows[1] = Raster65FindEdge(puiRows[0], puiRows[2], 1);
 	}
 }
 
@@ -201,7 +272,8 @@ void Raster65Bin(void)
 	uint16	uiCount;
 	uint16	i;
 
-	memset(gauiRaster65RowTriangles, 0, sizeof(gauiRaster65RowTriangles));
+	memset(gauiRaster65RowStarted, 0, sizeof(gauiRaster65RowStarted));
+	memset(gauiRaster65RowEnded, 0, sizeof(gauiRaster65RowEnded));
 	memset(gauiRaster65RowSteps, 0, sizeof(gauiRaster65RowSteps));
 	uiDrawn = Raster65FindDrawn();
 	Raster65DivideRows();

@@ -29,8 +29,8 @@ static void Raster65PixelsPoint(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The job's band cleared, then its triangles, whose list the host wrote at
-// the start of gauiRaster65BandTriangles, drawn by Raster65Band.asm or by
-// the C.
+// the start of gauiRaster65BandTriangles, drawn, by the assembly or by the
+// C.
 //
 //////////////////////////////////////////////////////////////////////////
 static void Raster65PixelsBand(bool bAssembly)
@@ -38,13 +38,18 @@ static void Raster65PixelsBand(bool bAssembly)
 	giRaster65BandRowTop = (int16)CoprocJob.uiRowTop;
 	guiRaster65BandRows = CoprocJob.uiRows;
 	guiRaster65BandCount = CoprocJob.uiNumTriangles;
+	guiRaster65BandLeft = CoprocJob.uiLeft;
+	guiRaster65BandRight = CoprocJob.uiRight;
 	guiRaster65BandListOffset = 0;
-	Raster65ClearBand();
+	Raster65FindClear();
 	if (!bAssembly)
 	{
+		Raster65ClearBand();
 		Raster65Band();
+		return;
 	}
-	else if (guiRaster65BandCount != 0)
+	Raster65ClearBandAssembly();
+	if (guiRaster65BandCount != 0)
 	{
 		//It needs a triangle.
 		Raster65BandAssembly();
@@ -73,7 +78,8 @@ int main(void)
 		}
 		else if ((uiCommand == RASTER65_PIXELS_BAND) || (uiCommand == RASTER65_PIXELS_BAND_C))
 		{
-			if ((CoprocJob.uiRows > RASTER65_BAND_ROWS) || (CoprocJob.uiRowTop > RASTER65_HEIGHT - CoprocJob.uiRows) || (CoprocJob.uiNumTriangles > RASTER65_MAX_TRIANGLES))
+			if ((CoprocJob.uiRows > RASTER65_BAND_ROWS) || (CoprocJob.uiRowTop > RASTER65_HEIGHT - CoprocJob.uiRows) || (CoprocJob.uiNumTriangles > RASTER65_MAX_TRIANGLES) ||
+				(CoprocJob.uiRight > RASTER65_WIDTH) || (CoprocJob.uiLeft > CoprocJob.uiRight))
 			{
 				CoprocFinishJob(&CoprocJob.sHeader, COPROCESSOR_JOB_FAILED, RASTER65_JOB_BAD_ARGUMENT);
 				continue;

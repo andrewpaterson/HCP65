@@ -58,6 +58,9 @@
     <None Include="Raster65Band.asm">
       <Filter>Source</Filter>
     </None>
+    <None Include="Raster65Clear.asm">
+      <Filter>Source</Filter>
+    </None>
     <None Include="Raster65Band.py">
       <Filter>Source</Filter>
     </None>
