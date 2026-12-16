@@ -46,11 +46,11 @@
 #define TEST_DRGVIEW_PIXELS_IMAGE	TestKernalOutput("r65pix.cop")
 #define TEST_DRGVIEW_PIXELS_PATH	"\\R65PIX.COP"
 #define TEST_DRGVIEW_SD				5			//The machine's sockets.
-#define TEST_DRGVIEW_UART			6
-#define TEST_DRGVIEW_COPROCESSORS	4
-#define TEST_DRGVIEW_VIDEO			16
-#define TEST_DRGVIEW_GRAPHICS		17
-#define TEST_DRGVIEW_PS2			18
+#define TEST_DRGVIEW_UART			3
+#define TEST_DRGVIEW_COPROCESSORS	17
+#define TEST_DRGVIEW_VIDEO			19
+#define TEST_DRGVIEW_GRAPHICS		18
+#define TEST_DRGVIEW_PS2			4
 #define TEST_DRGVIEW_FITTED			4			//Coprocessors fitted on the machine's Coprocessor Board.
 #define TEST_DRGVIEW_RUN_CYCLES		2000000
 #define TEST_DRGVIEW_MAX_RUNS		20000

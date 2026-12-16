@@ -6,12 +6,12 @@
 
 
 //The memory sockets, in the order they are given windows, and each one's place in the main memory channel's
-//registers: register 1's D3-D2 is socket X (device 3), and so on.
-#define KERNAL_NUM_MEMORY_SOCKETS	6
+//registers: register 1's D3-D2 is socket X (device 3), and so on.  The Small Mainboard has no sockets 5 and 6.
+#define KERNAL_NUM_MEMORY_SOCKETS	8
 
-static const uint8	gauiKernalMemorySlots[KERNAL_NUM_MEMORY_SOCKETS] = { 3, 4, 16, 17, 18, 19 };
-static const uint8	gauiKernalMemoryRegisters[KERNAL_NUM_MEMORY_SOCKETS] = { 1, 1, 1, 1, 0, 0 };
-static const uint8	gauiKernalMemoryShifts[KERNAL_NUM_MEMORY_SOCKETS] = { 2, 0, 6, 4, 6, 4 };
+static const uint8	gauiKernalMemorySlots[KERNAL_NUM_MEMORY_SOCKETS] = { 3, 4, 5, 6, 16, 17, 18, 19 };
+static const uint8	gauiKernalMemoryRegisters[KERNAL_NUM_MEMORY_SOCKETS] = { 1, 1, 0, 0, 1, 1, 0, 0 };
+static const uint8	gauiKernalMemoryShifts[KERNAL_NUM_MEMORY_SOCKETS] = { 2, 0, 2, 0, 6, 4, 6, 4 };
 static const uint8	gauiKernalWindows[] = { 1, 2, 3, 0 };			//The memory boards', in the order given.
 static const uint8	gauiKernalPrivateWindows[] = { 3, 2, 1 };		//The private boards', given first: never 0.
 

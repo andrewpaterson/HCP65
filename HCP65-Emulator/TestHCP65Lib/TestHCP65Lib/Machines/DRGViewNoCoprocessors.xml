@@ -3,14 +3,14 @@
 <!-- its tables and bakes the poses, then can't open the coprocessors. -->
 <Mainboard Type="Full">
 	<Processor Index="0">
-		<Board Socket="3" Type="Memory Board"/>
+		<Board Socket="3" Type="UART Board"/>
+		<Board Socket="4" Type="PS2 Board"/>
 		<Board Socket="5" Type="SD Card Board">
 			<Card Socket="2" File="../Output/DRGViewCard.img"/>
 		</Board>
-		<Board Socket="6" Type="UART Board"/>
-		<Board Socket="16" Type="Video Board"/>
-		<Board Socket="17" Type="Graphics Board"/>
-		<Board Socket="18" Type="PS2 Board"/>
-		<Board Socket="19" Type="Memory Board"/>
+		<Board Socket="6" Type="Memory Board"/>
+		<Board Socket="16" Type="Memory Board"/>
+		<Board Socket="18" Type="Graphics Board"/>
+		<Board Socket="19" Type="Video Board"/>
 	</Processor>
 </Mainboard>

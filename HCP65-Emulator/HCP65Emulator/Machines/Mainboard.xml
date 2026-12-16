@@ -2,18 +2,20 @@
 <!-- The emulator's default machine, which it runs when it's given no other.  Board Configuration writes the mainboard -->
 <!-- and boards chosen to this file, so it can be of any mainboard.  It boots the system card into the shell, on the -->
 <!-- Video Board's screen with the PS2 Board's keyboard.  The LCD and SNES Board is in socket 17: the display under the -->
-<!-- screen, and the first SNES controller on the W, A, S and D keys.  Files are relative to this one. -->
+<!-- screen, and the first SNES controller on the W, A, S and D keys.  The Video Board is in the 128KB socket nearest -->
+<!-- MPU0, 19, and the Memory Board in socket 6, which is wired for one; socket 3, the farthest, has the UART Board, -->
+<!-- which doesn't use main memory.  Files are relative to this one. -->
 <Mainboard Type="Full">
 	<Processor Index="0">
-		<Board Socket="3" Type="SD Card Board">
+		<Board Socket="3" Type="UART Board"/>
+		<Board Socket="4" Type="SD Card Board">
 			<Card Socket="0" File="../../TestHCP65Lib/TestHCP65Lib/Output/SDCard.img"/>
 		</Board>
-		<Board Socket="4" Type="UART Board"/>
-		<Board Socket="16" Type="Video Board"/>
+		<Board Socket="6" Type="Memory Board"/>
+		<Board Socket="16" Type="PS2 Board"/>
 		<Board Socket="17" Type="LCD and SNES Board">
 			<Controller Port="1" Keys="WASD"/>
 		</Board>
-		<Board Socket="18" Type="Memory Board"/>
-		<Board Socket="19" Type="PS2 Board"/>
+		<Board Socket="19" Type="Video Board"/>
 	</Processor>
 </Mainboard>

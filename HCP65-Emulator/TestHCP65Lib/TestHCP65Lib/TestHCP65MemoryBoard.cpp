@@ -105,6 +105,16 @@ void TestHCP65MemoryBoardChannel(void)
 	//Taken out, its memory is gone.
 	AssertTrue(cHCP65.SetDevice(18, NULL));
 	AssertTrue(cHCP65.MainMemoryAt(0x000000) == cX.GetMemoryChip(0));
+
+	//Mainboard Full's sockets 6 (S: register 0, D1-D0) and 5 (T: D3-D2).
+	AssertTrue(cHCP65.SetDevice(3, NULL));
+	AssertTrue(cHCP65.SetDevice(6, &cV));
+	AssertTrue(cHCP65.SetDevice(5, &cX));
+	cHCP65.Write(0x108000, (2 << 2) | 1);
+	AssertTrue(cHCP65.MainMemoryAt(0x000000) == NULL);
+	AssertTrue(cHCP65.MainMemoryAt(0x400000) == cV.GetMemoryChip(0));
+	AssertTrue(cHCP65.MainMemoryAt(0x600000) == cV.GetMemoryChip(1));
+	AssertTrue(cHCP65.MainMemoryAt(0x800000) == cX.GetMemoryChip(0));
 	cHCP65.Kill();
 	cX.Kill();
 	cV.Kill();

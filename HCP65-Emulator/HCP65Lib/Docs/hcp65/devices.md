@@ -33,7 +33,13 @@ processor reset device.  Device 2, on both mainboards, is the Clock Device: a BQ
 its 16 registers (BCD) at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes), beside the Status
 Device's display, which is only written, at the offsets with A4 clear.  It has no device ROM: the kernel finds it by
 its registers' unused bits ([The Kernal](design/kernal.md#the-real-time-clock)).  The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD,
-sound, video, graphics, blitter, coprocessor) can go in any socket.
+sound, video, graphics, blitter, coprocessor) can go in any socket with a slot as big as they need.
+On Mainboard Full, socket 6 is best for a memory board: it has main memory's address, data and two chip selects.  Any
+other board that only answers works there too, but a board that reads and writes main memory itself (SD card, graphics,
+blitter) can't: `~Main`, `~Main Slot` and AM21 to AM23 aren't connected, as the contention check has inputs for MPU0 and
+seven sockets only.  Socket 3 is the farthest from MPU0, about 215mm along the
+main memory bus where 17 and 19 are 25mm: it suits a board that doesn't use main memory (a UART or PS/2 board), and the
+boards with memory (memory, video, coprocessor) are best close to their processor.
 
 ## Inside a device's slot
 
@@ -407,7 +413,7 @@ the slot.
 
 | Register | Address | D1–D0 | D3–D2 | D5–D4 | D7–D6 |
 |---|---|---|---|---|---|
-| 0 | `$108000` | Socket S | Socket T | Socket U (device 19) | Socket V (device 18) |
+| 0 | `$108000` | Socket S (device 6) | Socket T (device 5) | Socket U (device 19) | Socket V (device 18) |
 | 1 | `$108001` | Socket W (device 4) | Socket X (device 3) | Socket Y (device 17) | Socket Z (device 16) |
 
 Sockets S and T are not wired on the small mainboard.  In each pair the lower data bit is the low
@@ -419,7 +425,7 @@ written both registers.
 ### How the kernel uses it
 
 The kernel finds the boards with windows by their device ROMs (`MainBus` `WindowA` and `WindowB`),
-in socket order (devices 3, 4, 16, 17, 18 then 19).  Private boards (the Video Board and the
+in socket order (devices 3 to 6, then 16 to 19).  Private boards (the Video Board and the
 Coprocessor Board) get theirs first, from the top: the first window 3, the next 2, then 1, never 0.
 Their memory isn't main memory, and their drivers find their window in their device's `uiWindow`;
 kernel mode must reach both of a private board's chips (the Video Board's pixels and their palette

@@ -5,8 +5,9 @@
 #include "HCP65MemoryBoard.h"
 
 
-//The channel's sockets in register order, S to Z, as device slots: -1 where the small mainboard has none.
-static const int	gaiHCP65MemorySocketSlots[HCP65_MEMORY_NUM_SOCKETS] = { -1, -1, 19, 18, 4, 3, 17, 16 };
+//The channel's sockets in register order, S to Z, as device slots.  The Small Mainboard wires neither S nor T, and
+//has no sockets 5 and 6.
+static const int	gaiHCP65MemorySocketSlots[HCP65_MEMORY_NUM_SOCKETS] = { 6, 5, 19, 18, 4, 3, 17, 16 };
 
 
 //////////////////////////////////////////////////////////////////////////
