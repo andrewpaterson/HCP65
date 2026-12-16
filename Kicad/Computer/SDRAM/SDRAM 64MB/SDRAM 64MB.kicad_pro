@@ -265,7 +265,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "V0"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -738,7 +738,7 @@
       {
         "filename": "SDRAM 64MB.kicad_sch",
         "name": "SDRAM 64MB",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "b0012310-550f-4ceb-8922-cad4f21019cd"
       }
     ],
     "used_designators": "",
@@ -747,7 +747,7 @@
   "sheets": [
     [
       "b0012310-550f-4ceb-8922-cad4f21019cd",
-      "Root"
+      "SDRAM 64MB"
     ]
   ],
   "text_variables": {},

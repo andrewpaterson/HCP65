@@ -56,7 +56,7 @@ Kicad/Computer/SDRAM/SDRAM 64MB: the daughter board (SDRAM 32MB with one chip un
 Two AS4C32M8SA-6TIN (IC1, IC2), always both fitted, its own AP7365 (5V to 3.3V, as the Memory 4MB has), a 1µF beside
 each VDD and VDDQ pin, and a 2x28 W22.86mm footprint (HCP65_SDRAM_64MB, symbol HCP65:SDRAM_64MB), the standard 56 pin
 layout (HQ5): 5V on 3 and 31, GND on 9, 20, 37 and 48, each side taking the chips' pin row beside it.  The chips share
-every line but ~CS: IC3 (half a 74LVC139) decodes the socket's ~CS with Chip into ~Chip 0 and ~Chip 1, and IC4
+every line but ~CS: IC3 (a 74LVC138) decodes the socket's ~CS with Chip into ~Chip 0 and ~Chip 1, and IC4
 (74LVC2G08) ANDs each with ~All, so ~All low selects both chips, for the commands every chip takes.
 
    1 D0       56 D7
