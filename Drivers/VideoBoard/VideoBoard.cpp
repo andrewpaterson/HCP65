@@ -33,6 +33,8 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	mpuiOffsetsBoard = NULL;
 	muiOffsetsSource = 0;
 	muiOffsetsDrawn = 0;
+	muiOffsetsFirst = 0;
+	muiOffsetsCount = 0;
 	mbOffsetsMirror = false;
 	gpuiVideoFont = (uint8*)KernalMainMalloc(VIDEO_FONT_SIZE, KERNAL_MAIN_ONE_BANK);
 	gpuiVideoClear = (uint8*)KernalMainMalloc(VIDEO_CLEAR_SIZE, KERNAL_MAIN_ONE_BANK);
@@ -41,6 +43,7 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 		memset(gpuiVideoClear, 0, VIDEO_CLEAR_SIZE);
 	}
 	gpuiVideoFill = (uint8*)KernalMainMalloc(VIDEO_FIXED_COUNT, KERNAL_MAIN_ONE_BANK);
+	gpuiVideoOffsets = (uint8*)KernalMainMalloc(KERNAL_SHARE_OFFSETS_MOST * 2, KERNAL_MAIN_ONE_BANK);
 	muiWidth = 0;
 	muiHeight = 0;
 	mbFlip = false;
@@ -74,6 +77,8 @@ void CKernalVideoBoard::Kill(void)
 	gpuiVideoClear = NULL;
 	KernalMainFree(gpuiVideoFill);
 	gpuiVideoFill = NULL;
+	KernalMainFree(gpuiVideoOffsets);
+	gpuiVideoOffsets = NULL;
 	CKernalDriver::Kill();
 }
 

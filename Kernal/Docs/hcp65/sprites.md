@@ -187,7 +187,7 @@ one; there is no smoothing.  A character facing the other way needs no frames of
 They are the Graphics Board's: it reads each row of the image through a table of offsets, one for
 each pixel drawn, which the Video Board's driver writes only when the image's width, the width it
 is drawn at or the mirroring changes.  So a sprite drawn many times at one size costs the table once.
-A scaled blit costs about 10,000 processor cycles and about 550 more a row, plus the board's two
+A scaled blit costs about 15,000 processor cycles and about 300 more a row, plus the board's two
 cycles a pixel.  Without a Graphics Board a scaled or mirrored blit is [`KERNAL_DEVICE_NOT_FOUND`]: a
 program that may run without one draws something else when it gets that.
 

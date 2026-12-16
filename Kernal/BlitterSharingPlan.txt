@@ -1,5 +1,4 @@
-Status: in progress 2026-12-17 — Part B, W15, Q4, Q5, A1 to A5 and A7 built with their tests (A8 has the times)
-Next: A9 and A6, with the corrections under Checked before building
+Status: finished 2026-12-17 — Parts A and B, W15, Q4 and Q5 built with their tests (A8 has the times)
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -240,6 +239,9 @@ A5  MPU0's side, two functions drivers can call (KernalExports.asm):
 A6  Fills, if A1 finds them worth it: gpuiVideoFill with a source stride of 0, rows of up to VIDEO_FIXED_COUNT.  With a
     Graphics Board StartFill needn't set the whole buffer, so a shared fill must set all that a row reads, as FillRows
     does for a fill narrower than the picture.
+    Built 2026-12-17: every fill is rows of gpuiVideoFill (FillLines), 1,024 bytes the longest.  Rather than a board
+    reading one byte through offsets of 0, the line is made that way once and then copied: a whole picture's fill is a
+    tenth quicker than before on one board too.  Fills of direct pixels and of a program's memory are shared as well.
 
 A7  A satellite that doesn't finish.  Its handler is all that is needed, so one that takes more than KERNAL_COPY_TICKS
     (26, a tenth of a second) has stopped, or its board has.
@@ -308,7 +310,29 @@ A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
         sprite, 32 by 32                27     69
         coprocessor, 25,600 out         44     89
 
-    So a picture takes half the time and the least it could be (A1) was 92.  A satellite's call still costs its 50
+    With A9 and A6, thousands of cycles:
+
+                                      one board       three boards
+                                      MPU0   MPU1     MPU0   MPU1
+        memory, 61,440                 169    208      100    141
+        picture, 320 by 240            202    240      119    170
+        picture, direct                388    421      219    255
+        window, 160 by 100              74    116       53     95
+        sprite, 32 by 32                28     73       27     69
+        fill, 320 by 240               195    234      143    182       (220 and 257 before)
+        fill, 160 by 100                74    116       53     95
+        scaled to 320 by 240           239    276      187    226       (275 and 312 before)
+        mirrored, 160 by 100            80    121       66    109       (99 and 140 before)
+        coprocessor, 25,600 out         72    117       45     90
+
+    A plain picture with three boards is a tenth slower than before them (119 for 109): a job's block is longer and there
+    are more kinds to tell apart.  Giving a job away costs MPU0 about 900 cycles, which is what is left to win.
+    Taking A3's early clear out again changes none of the times: MPU0's second signal (P4) makes up for one lost, so no
+    test can show it, and it is kept for being right.
+
+    OS.SYS has 7,709 bytes of room left in Release and 3,905 in Debug (11,025 in Release after A5).
+
+    Before A7 a picture took half the time and the least it could be (A1) was 92.  A satellite's call still costs its 50
     thousand cycles more, whatever the size, so WIN_HCP65_COPY_LEAST is left as it is: that is the call, not the copy.
 
 A9  Scaled and mirrored blits (W9), on whichever processors have a Graphics Board.
@@ -322,6 +346,16 @@ A9  Scaled and mirrored blits (W9), on whichever processors have a Graphics Boar
       the same size and place again sends none.
     - BlitScaled gives KERNAL_DRIVER_NOT_FOUND only if no processor has a Graphics Board.
     Tested as A8 is: scaled, mirrored and clipped, with the one Graphics Board on each processor in turn and with three.
+    Built 2026-12-17, more simply:
+    - Not a second kind of job but more of the same: SKernalCopyRows says where the count starts (0 for plain rows) and
+      how a scaled row's source steps, so KernalMainCopyRows and the handler's loop draw both.  KernalMainScaledCopy,
+      KernalMainScaledRows and SKernalScaledRows are gone, and a scaled row costs 300 cycles in place of 550.
+    - KernalShareOffsets says what the offsets are; a satellite's board is given them as jobs of at most 240 when it is
+      first given rows that need them, so one that is never asked costs nothing.  1,024 fit, the widest picture's: all of
+      a row that isn't drawn wider, so that a sprite that moves needs no more; else the columns drawn.
+    - SharedCopies draws an image larger, one smaller and mirrored both ways with its 0s left out and clipped, one 2,917
+      wide, and fills of direct pixels, on every machine; the one with a single satellite's board has a Graphics Board
+      there now (W9).  The one Graphics Board is tried on MPU0 and on MPU1, not on MPU2 alone.
 
 
 Part B: a coprocessor the same from anywhere

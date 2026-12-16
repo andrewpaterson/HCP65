@@ -61,7 +61,9 @@ uint16 CKernalVideoBoard::Blit(uint16 uiUnit, const SKernalBlit* psBlit)
 	}
 	if (psBlit->uiFlags & KERNAL_BLIT_FILL)
 	{
-		return BlitFill(psBlit, aiClip);
+		uiResult = BlitFill(psBlit, aiClip);
+		KernalFinishCopies();
+		return uiResult;
 	}
 	if ((psBlit->uiSize < sizeof(SSFTImage)) || !KernalCopyFromUser((uint8*)&sImage, psBlit->uiImage, sizeof(SSFTImage)) ||
 		(sImage.uiMagic != SFT_MAGIC) || (sImage.uiVersion != SFT_VERSION))
@@ -131,7 +133,9 @@ uint16 CKernalVideoBoard::BlitImage(uint16 uiUnit, const SKernalBlit* psBlit, co
 	}
 	if (psBlit->uiFlags & (KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X | KERNAL_BLIT_MIRROR_Y))
 	{
-		return BlitScaled(psBlit, psImage, aiClip);
+		uiResult = BlitScaled(psBlit, psImage, aiClip);
+		KernalFinishCopies();
+		return uiResult;
 	}
 	uiResult = BlitFlat(psBlit, psImage->uiPixels, psImage->uiWidth, psImage->uiHeight, aiClip,
 						(psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) ? SFT_PIXEL_TRANSPARENT : KERNAL_COPY_OPAQUE);
@@ -375,6 +379,7 @@ uint16 CKernalVideoBoard::BlitBoardRows(uint32 uiPixel, uint32 uiSource, uint16 
 	sRows.uiRows = uiRows;
 	sRows.uiCount = uiCount;
 	sRows.uiTransparent = uiTransparent;
+	sRows.uiStart = 0;
 	for (;;)
 	{
 		puiSource = KernalUserPointer(uiSource, NULL);
@@ -744,7 +749,7 @@ bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 
 //////////////////////////////////////////////////////////////////////////
 //
 // An image drawn at the blit's size (KERNAL_BLIT_SCALED, else its own)
-// and mirrored as its flags say, by the Graphics Board: each drawn row
+// and mirrored as its flags say, by the Graphics Boards: each drawn row
 // that is inside the clip rectangle is one copy (two where its image row
 // crosses from one of the process's banks to the next), its pixels read
 // through the board's offsets from the image row nearest it.  Each drawn
@@ -754,11 +759,15 @@ bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalImage* psImage, const int32* paiClip)
 {
-	SKernalScaledRows	sRows;
+	SKernalCopyRows	sRows;
 	uint8*	puiBank;
-	uint32	uiBankBytes;
 	uint32	uiInBank;
-	uint32	uiRowOffset;
+	uint32	uiOffset;
+	uint32	uiRemainder;
+	uint32	uiStep;
+	uint32	uiDenominator;
+	uint32	uiPassed;
+	int32	iRowStep;
 	int32	iLeft;
 	int32	iRight;
 	int32	iTop;
@@ -766,13 +775,18 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 	uint16	uiWidth;
 	uint16	uiHeight;
 	uint16	uiRow;
+	uint16	uiRows;
+	uint16	uiNow;
 	uint16	uiFirst;
-	uint16	uiCount;
-	uint16	uiTransparent;
+	bool	bMirror;
 
-	if (!gpuiKernalGraphics)
+	if (!KernalHasScaledBoard())
 	{
 		return KERNAL_DRIVER_NOT_FOUND;
+	}
+	if (!gpuiVideoOffsets)
+	{
+		return KERNAL_DRIVER_FAILED;
 	}
 	uiWidth = (psBlit->uiFlags & KERNAL_BLIT_SCALED) ? psBlit->uiWidth : psImage->uiWidth;
 	uiHeight = (psBlit->uiFlags & KERNAL_BLIT_SCALED) ? psBlit->uiHeight : psImage->uiHeight;
@@ -788,82 +802,71 @@ uint16 CKernalVideoBoard::BlitScaled(const SKernalBlit* psBlit, const SKernalIma
 	{
 		return KERNAL_DRIVER_SUCCESS;
 	}
-
-	WriteOffsets(psImage->uiWidth, uiWidth, (psBlit->uiFlags & KERNAL_BLIT_MIRROR_X) != 0);
-	uiTransparent = (psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) ? SFT_PIXEL_TRANSPARENT : KERNAL_COPY_OPAQUE;
 	uiFirst = (uint16)(iLeft - psBlit->iX);
-	uiCount = (uint16)(iRight - iLeft);
+	bMirror = (psBlit->uiFlags & KERNAL_BLIT_MIRROR_X) != 0;
 
-	//The first drawn row's image row (its offset in the image, from the bottom if mirrored), then each next one's by
-	//adding 2 x the image's height to the numerator, the offset stepping a row each time it passes the denominator.
-	sRows.uiDenominator = 2 * (uint32)uiHeight;
-	sRows.uiStep = 2 * (uint32)psImage->uiHeight;
-	sRows.uiRemainder = (2 * (uint32)(iTop - psBlit->iY) + 1) * psImage->uiHeight;
-	uiRow = (uint16)(sRows.uiRemainder / sRows.uiDenominator);
-	sRows.uiRemainder -= (uint32)uiRow * sRows.uiDenominator;
+	//The first drawn row's image row (its offset in the image, from the bottom if mirrored).  Each next one adds 2 x the
+	//image's height to the numerator, the offset moving a row each time it passes the denominator: so many rows every
+	//time (uiSourceStride), and one more when what is left of them passes it (uiSourceStep).
+	uiDenominator = 2 * (uint32)uiHeight;
+	uiStep = 2 * (uint32)psImage->uiHeight;
+	uiRemainder = (2 * (uint32)(iTop - psBlit->iY) + 1) * psImage->uiHeight;
+	uiRow = (uint16)(uiRemainder / uiDenominator);
+	uiRemainder -= (uint32)uiRow * uiDenominator;
 	if (psBlit->uiFlags & KERNAL_BLIT_MIRROR_Y)
 	{
-		sRows.uiOffset = (uint32)(psImage->uiHeight - 1 - uiRow) * psImage->uiWidth;
-		sRows.iRowStep = -(int32)psImage->uiWidth;
+		uiOffset = (uint32)(psImage->uiHeight - 1 - uiRow) * psImage->uiWidth;
+		iRowStep = -(int32)psImage->uiWidth;
 	}
 	else
 	{
-		sRows.uiOffset = (uint32)uiRow * psImage->uiWidth;
-		sRows.iRowStep = psImage->uiWidth;
+		uiOffset = (uint32)uiRow * psImage->uiWidth;
+		iRowStep = psImage->uiWidth;
 	}
+	uiRow = (uint16)(uiStep / uiDenominator);
+	sRows.uiSourceStride = (uint16)(uiRow * (uint16)iRowStep);
+	sRows.uiSourceStep = (uint16)iRowStep;
+	sRows.uiStep = (uint16)(uiStep - (uint32)uiRow * uiDenominator);
+	sRows.uiDenominator = (uint16)uiDenominator;
 	sRows.puiDest = (uint8*)(muiWindow + (uint32)iTop * muiWidth + (uint32)iLeft);
 	sRows.uiDestStride = muiWidth;
-	sRows.uiRows = (uint16)(iBottom - iTop);
-	sRows.uiStart = (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst);
-	sRows.uiCount = uiCount;
-	sRows.uiTransparent = uiTransparent;
+	sRows.uiCount = (uint16)(iRight - iLeft);
+	sRows.uiTransparent = (psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) ? SFT_PIXEL_TRANSPARENT : KERNAL_COPY_OPAQUE;
+	sRows.uiStart = WriteOffsets(psImage->uiWidth, uiWidth, bMirror, uiFirst, sRows.uiCount);
 
-	//The next row's bank is found, and KernalMainScaledRows draws the rows while they are in it; a row that crosses
-	//into the next bank is drawn here, two copies.
-	while (sRows.uiRows > 0)
+	//The rows whose image rows are all in the next one's bank are drawn together; a row that crosses into the next bank
+	//is drawn by itself.
+	for (uiRows = (uint16)(iBottom - iTop); uiRows > 0; uiRows = (uint16)(uiRows - uiNow))
 	{
-		uiRowOffset = sRows.uiOffset;
-		puiBank = KernalUserPointer(psImage->uiPixels + uiRowOffset, &uiInBank);
+		puiBank = KernalUserPointer(psImage->uiPixels + uiOffset, &uiInBank);
 		if (puiBank && (uiInBank >= psImage->uiWidth))
 		{
-			//The rows of the image that are all in this bank.
-			uiBankBytes = (psImage->uiPixels + uiRowOffset) & 0xFFFF;
-			sRows.puiBase = puiBank - uiRowOffset;
-			sRows.uiLow = (uiBankBytes > uiRowOffset) ? 0 : uiRowOffset - uiBankBytes;
-			sRows.uiHigh = uiRowOffset + uiInBank - psImage->uiWidth;
-			KernalMainScaledRows(&sRows);
-			continue;
+			//The image's rows from this one on (back, if it is upside down) that are in the bank, then the drawn rows
+			//that aren't past them.
+			uiPassed = (iRowStep < 0) ? (uint16)(psImage->uiPixels + uiOffset) : (uint16)(uiInBank - psImage->uiWidth);
+			uiPassed = (uint16)uiPassed / psImage->uiWidth + (uint32)1;
+			uiPassed = (uiPassed * uiDenominator - uiRemainder - 1) / uiStep + 1;
+			uiNow = (uiPassed < uiRows) ? (uint16)uiPassed : uiRows;
+			sRows.puiSource = puiBank;
+			sRows.uiRows = uiNow;
+			sRows.uiRemainder = (uint16)uiRemainder;
+			KernalShareRows(&sRows);
 		}
-		if (!BlitScaledRow(psImage, uiRowOffset, sRows.puiDest, uiFirst, uiCount, uiWidth, (psBlit->uiFlags & KERNAL_BLIT_MIRROR_X) != 0, uiTransparent))
+		else
 		{
-			PlainCount();
-			return KERNAL_DRIVER_BAD_ARGUMENT;
+			uiNow = 1;
+			if (!BlitScaledRow(psImage, uiOffset, &sRows, uiFirst, uiWidth, bMirror))
+			{
+				return KERNAL_DRIVER_BAD_ARGUMENT;
+			}
+			sRows.puiDest += muiWidth;
 		}
-		sRows.puiDest += muiWidth;
-		sRows.uiRows--;
-		sRows.uiRemainder += sRows.uiStep;
-		while (sRows.uiRemainder >= sRows.uiDenominator)
-		{
-			sRows.uiRemainder -= sRows.uiDenominator;
-			sRows.uiOffset += (uint32)sRows.iRowStep;
-		}
+		uiRemainder += (uint32)uiNow * uiStep;
+		uiPassed = uiRemainder / uiDenominator;
+		uiRemainder -= uiPassed * uiDenominator;
+		uiOffset += uiPassed * (uint32)iRowStep;
 	}
-	PlainCount();
 	return KERNAL_DRIVER_SUCCESS;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The Graphics Board's count starts at 0 again, after copies through the
-// scaled blits' offsets or the fill's: the plain copies that may be its
-// next (KernalDriver.h's gpuiKernalBlitter) leave the start as it is.
-//
-//////////////////////////////////////////////////////////////////////////
-void CKernalVideoBoard::PlainCount(void)
-{
-	gpuiKernalGraphics[KERNAL_GRAPHICS_COUNT_START] = 0;
-	gpuiKernalGraphics[KERNAL_GRAPHICS_COUNT_START + 1] = 0;
 }
 
 
@@ -885,18 +888,44 @@ static uint16 VideoScaledOffset(uint16 uiDrawnX, uint16 uiSource, uint16 uiDrawn
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Drawn pixels uiFirst to uiFirst + uiCount - 1 of a row of uiDrawn, at
-// puiDest, from the image's row at uiRowOffset through the offsets (the
-// rows that are all in one bank are KernalMainScaledRows').  A row that
+// uiCount bytes to puiDest by a Graphics Board, through the offsets from
+// count uiStart.
+//
+//////////////////////////////////////////////////////////////////////////
+static void VideoScaledCopy(uint8* puiDest, const uint8* puiSource, uint16 uiStart, uint16 uiCount, uint16 uiTransparent)
+{
+	SKernalCopyRows	sRow;
+
+	if (uiCount == 0)
+	{
+		return;
+	}
+	memset(&sRow, 0, sizeof(SKernalCopyRows));
+	sRow.puiDest = puiDest;
+	sRow.puiSource = puiSource;
+	sRow.uiRows = 1;
+	sRow.uiCount = uiCount;
+	sRow.uiTransparent = uiTransparent;
+	sRow.uiStart = uiStart;
+	KernalShareRows(&sRow);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of BlitScaled's rows (psRows', to its destination), whose first
+// pixel is the drawn row's uiFirst, of uiDrawn, from the image's row at
+// uiRowOffset: one that isn't all in one bank.  A row that
 // crosses into the process's next bank (which needn't be next to it in
 // main memory) is two copies: the pixels whose offsets are in the first
 // bank, and those in the next, whose source is put so that it plus their
 // offsets is there.  A row with any of it in a low bank is copied whole
-// into the bounce buffer first (if it fits: KERNAL_USER_BOUNCE_SIZE).
-// False if the process hasn't the row's memory.
+// into the bounce buffer first (if it fits: KERNAL_USER_BOUNCE_SIZE), once
+// the row before has been copied from it.  False if the process hasn't the
+// row's memory.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, uint8* puiDest, uint16 uiFirst, uint16 uiCount, uint16 uiDrawn, bool bMirror, uint16 uiTransparent)
+bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, const SKernalCopyRows* psRows, uint16 uiFirst, uint16 uiDrawn, bool bMirror)
 {
 	uint8*	puiSource;
 	uint8*	puiNext;
@@ -905,7 +934,6 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 	uint16	uiLow;
 	uint16	uiHigh;
 	uint16	uiMiddle;
-	uint16	uiSplit;
 	bool	bFirstNext;
 
 	uiAddress = psImage->uiPixels + uiRowOffset;
@@ -913,6 +941,10 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 	puiNext = (puiSource && (uiInBank < psImage->uiWidth)) ? KernalUserPointer(uiAddress + uiInBank, NULL) : NULL;
 	if (!puiSource || ((uiInBank < psImage->uiWidth) && !puiNext))
 	{
+		if (!gpuiKernalGraphics)
+		{
+			KernalFinishCopies();
+		}
 		puiSource = (psImage->uiWidth <= KERNAL_USER_BOUNCE_SIZE) ? KernalUserToBounce(uiAddress, psImage->uiWidth) : NULL;
 		if (!puiSource)
 		{
@@ -922,21 +954,21 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 	}
 	if (uiInBank >= psImage->uiWidth)
 	{
-		KernalMainScaledCopy(puiDest, puiSource, (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst), uiCount, uiTransparent);
+		VideoScaledCopy(psRows->puiDest, puiSource, psRows->uiStart, psRows->uiCount, psRows->uiTransparent);
 		return true;
 	}
 
 	puiNext -= uiInBank;
 
 	//The offsets go one way across the row, so the pixels whose offsets are in the next bank are all at one end: the
-	//first pixel that isn't in the same bank as uiFirst's.
+	//first pixel that isn't in the same bank as uiFirst's, counted from it.
 	bFirstNext = VideoScaledOffset(uiFirst, psImage->uiWidth, uiDrawn, bMirror) >= uiInBank;
-	uiLow = uiFirst;
-	uiHigh = (uint16)(uiFirst + uiCount);
+	uiLow = 0;
+	uiHigh = psRows->uiCount;
 	while (uiLow < uiHigh)
 	{
 		uiMiddle = (uint16)(uiLow + (uiHigh - uiLow) / 2);
-		if ((VideoScaledOffset(uiMiddle, psImage->uiWidth, uiDrawn, bMirror) >= uiInBank) == bFirstNext)
+		if ((VideoScaledOffset((uint16)(uiFirst + uiMiddle), psImage->uiWidth, uiDrawn, bMirror) >= uiInBank) == bFirstNext)
 		{
 			uiLow = (uint16)(uiMiddle + 1);
 		}
@@ -945,92 +977,123 @@ bool CKernalVideoBoard::BlitScaledRow(const SKernalImage* psImage, uint32 uiRowO
 			uiHigh = uiMiddle;
 		}
 	}
-	uiSplit = uiLow;
-	KernalMainScaledCopy(puiDest, bFirstNext ? puiNext : puiSource, (uint16)(KERNAL_GRAPHICS_FREE_START + uiFirst), (uint16)(uiSplit - uiFirst), uiTransparent);
-	KernalMainScaledCopy(puiDest + (uiSplit - uiFirst), bFirstNext ? puiSource : puiNext, (uint16)(KERNAL_GRAPHICS_FREE_START + uiSplit), (uint16)(uiFirst + uiCount - uiSplit),
-			uiTransparent);
+	VideoScaledCopy(psRows->puiDest, bFirstNext ? puiNext : puiSource, psRows->uiStart, uiLow, psRows->uiTransparent);
+	VideoScaledCopy(psRows->puiDest + uiLow, bFirstNext ? puiSource : puiNext, (uint16)(psRows->uiStart + uiLow), (uint16)(psRows->uiCount - uiLow), psRows->uiTransparent);
 	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The Graphics Board's offsets for a row of uiDrawn drawn from one of
-// uiSource (VideoScaledOffset's, stepped without dividing), from count
-// KERNAL_GRAPHICS_FREE_START, unless they are already in it.
+// The Graphics Boards' offsets for uiCount pixels from uiFirst of a row
+// of uiDrawn drawn from one of uiSource (VideoScaledOffset's, stepped
+// without dividing), unless they are those there already; and the first
+// one's count.  A row that isn't too wide has all its offsets there, so
+// that drawing another part of it needs no more.
 //
 //////////////////////////////////////////////////////////////////////////
-void CKernalVideoBoard::WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror)
+uint16 CKernalVideoBoard::WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror, uint16 uiFirst, uint16 uiCount)
 {
-	volatile uint8*	puiLow;
-	volatile uint8*	puiHigh;
-	uint32			uiDenominator;
-	uint32			uiStep;
-	uint32			uiRemainder;
-	uint16			uiX;
-	uint16			uiOffset;
-	uint16			i;
+	uint8*	puiLow;
+	uint8*	puiHigh;
+	uint32	uiNumerator;
+	uint32	uiDenominator;
+	uint16	uiStart;
+	uint16	uiWhole;
+	uint16	uiStep;
+	uint16	uiLeft;
+	uint16	uiX;
+	uint16	i;
 
-	if ((mpuiOffsetsBoard == gpuiKernalGraphics) && (muiOffsetsSource == uiSource) && (muiOffsetsDrawn == uiDrawn) && (mbOffsetsMirror == bMirror))
+	uiStart = KERNAL_GRAPHICS_FREE_START;
+	if (uiDrawn <= KERNAL_SHARE_OFFSETS_MOST)
 	{
-		return;
+		uiStart = (uint16)(uiStart + uiFirst);
+		uiFirst = 0;
+		uiCount = uiDrawn;
 	}
-	puiLow = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_LOW + KERNAL_GRAPHICS_FREE_START;
-	puiHigh = gpuiKernalGraphics + KERNAL_GRAPHICS_OFFSETS_HIGH + KERNAL_GRAPHICS_FREE_START;
+	if ((mpuiOffsetsBoard == gpuiKernalGraphics) && (muiOffsetsSource == uiSource) && (muiOffsetsDrawn == uiDrawn) && (mbOffsetsMirror == bMirror) &&
+		(muiOffsetsFirst == uiFirst) && (muiOffsetsCount == uiCount))
+	{
+		return uiStart;
+	}
+
+	//uiLeft is what is still to be added for the next image pixel: each drawn pixel takes uiStep from it and passes
+	//uiWhole of them.
 	uiDenominator = 2 * (uint32)uiDrawn;
-	uiStep = 2 * (uint32)uiSource;
-	uiRemainder = uiSource;
-	uiX = 0;
-	while (uiRemainder >= uiDenominator)
+	uiNumerator = (2 * (uint32)uiFirst + 1) * uiSource;
+	uiX = (uint16)(uiNumerator / uiDenominator);
+	uiLeft = (uint16)(uiDenominator - (uiNumerator - (uint32)uiX * uiDenominator));
+	uiWhole = (uint16)(2 * (uint32)uiSource / uiDenominator);
+	uiStep = (uint16)(2 * (uint32)uiSource - (uint32)uiWhole * uiDenominator);
+	if (bMirror)
 	{
-		uiRemainder -= uiDenominator;
-		uiX++;
+		uiX = (uint16)(uiSource - 1 - uiX);
 	}
-	for (i = 0; i < uiDrawn; i++)
+	puiLow = gpuiVideoOffsets;
+	puiHigh = gpuiVideoOffsets + KERNAL_SHARE_OFFSETS_MOST;
+	for (i = uiCount; i > 0; i--)
 	{
-		uiOffset = bMirror ? (uint16)(uiSource - 1 - uiX) : uiX;
-		puiLow[i] = (uint8)uiOffset;
-		puiHigh[i] = (uint8)(uiOffset >> 8);
-		uiRemainder += uiStep;
-		while (uiRemainder >= uiDenominator)
+		*puiLow++ = (uint8)uiX;
+		*puiHigh++ = (uint8)(uiX >> 8);
+		uiX = bMirror ? (uint16)(uiX - uiWhole) : (uint16)(uiX + uiWhole);
+		if (uiStep >= uiLeft)
 		{
-			uiRemainder -= uiDenominator;
-			uiX++;
+			uiLeft = (uint16)(uiLeft + (uint16)uiDenominator);
+			uiX = bMirror ? (uint16)(uiX - 1) : (uint16)(uiX + 1);
 		}
+		uiLeft = (uint16)(uiLeft - uiStep);
 	}
+	KernalShareOffsets(gpuiVideoOffsets, uiCount);
 	mpuiOffsetsBoard = gpuiKernalGraphics;
 	muiOffsetsSource = uiSource;
 	muiOffsetsDrawn = uiDrawn;
+	muiOffsetsFirst = uiFirst;
+	muiOffsetsCount = uiCount;
 	mbOffsetsMirror = bMirror;
+	return uiStart;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Fills of uiValue, uiLength bytes at most in one, are to come (Fill).
-// The Graphics Board reads gpuiVideoFill's first byte for every byte it
-// writes (the offsets its driver made all 0); without it gpuiVideoFill is a line of the value to copy from.
+// Fills of uiValue, uiLength bytes at most in one, are to come (Fill,
+// FillRows): gpuiVideoFill is a line of the value, once the copies of the
+// last value are done.  A Graphics Board of MPU0's makes it from its first
+// byte, through the offsets its driver made all 0.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::StartFill(uint8 uiValue, uint32 uiLength)
 {
-	if (gpuiKernalGraphics)
+	SKernalCopyRows	sRow;
+	uint16			uiCount;
+
+	KernalFinishCopies();
+	uiCount = (uiLength < VIDEO_FIXED_COUNT) ? (uint16)uiLength : VIDEO_FIXED_COUNT;
+	if (gpuiKernalGraphics && (uiCount > 0))
 	{
 		gpuiVideoFill[0] = uiValue;
+		memset(&sRow, 0, sizeof(SKernalCopyRows));
+		sRow.puiDest = gpuiVideoFill;
+		sRow.puiSource = gpuiVideoFill;
+		sRow.uiRows = 1;
+		sRow.uiCount = uiCount;
+		sRow.uiTransparent = KERNAL_COPY_OPAQUE;
+		sRow.uiStart = KERNAL_GRAPHICS_ZERO_START;
+		KernalMainCopyRows(&sRow);
 	}
 	else
 	{
-		memset(gpuiVideoFill, uiValue, (uiLength < VIDEO_FIXED_COUNT) ? (uint16)uiLength : VIDEO_FIXED_COUNT);
+		memset(gpuiVideoFill, uiValue, uiCount);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiLength bytes of main memory from puiDest are StartFill's value: copies
-// of up to VIDEO_FIXED_COUNT, none across a bank's end, the Graphics
-// Board's if there is one, else KernalMainCopy's (a Blitter Board's, or the
-// processor's).
+// uiLength bytes of main memory from puiDest are StartFill's value: rows
+// of its line and what is left over, the boards' if there are any.  The
+// processor's copies don't cross a bank's end.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
@@ -1038,6 +1101,12 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 	uint32	uiInBank;
 	uint16	uiCount;
 
+	if (KernalHasCopyBoard())
+	{
+		puiDest = FillLines(puiDest, VIDEO_FIXED_COUNT, VIDEO_FIXED_COUNT, (uint16)(uiLength / VIDEO_FIXED_COUNT));
+		FillLines(puiDest, VIDEO_FIXED_COUNT, (uint16)(uiLength % VIDEO_FIXED_COUNT), 1);
+		return;
+	}
 	while (uiLength > 0)
 	{
 		uiCount = (uiLength < VIDEO_FIXED_COUNT) ? (uint16)uiLength : VIDEO_FIXED_COUNT;
@@ -1046,21 +1115,37 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 		{
 			uiCount = (uint16)uiInBank;
 		}
-		if (gpuiKernalGraphics)
-		{
-			KernalMainScaledCopy(puiDest, gpuiVideoFill, KERNAL_GRAPHICS_ZERO_START, uiCount, KERNAL_COPY_OPAQUE);
-		}
-		else
-		{
-			KernalMainCopy(puiDest, gpuiVideoFill, uiCount, KERNAL_COPY_OPAQUE);
-		}
+		KernalMainCopy(puiDest, gpuiVideoFill, uiCount, KERNAL_COPY_OPAQUE);
 		puiDest += uiCount;
 		uiLength -= uiCount;
 	}
-	if (gpuiKernalGraphics)
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiRows rows of uiCount bytes of StartFill's line from puiDest, uiStride
+// apart, shared between the boards; and where the next would be.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* CKernalVideoBoard::FillLines(uint8* puiDest, uint16 uiStride, uint16 uiCount, uint16 uiRows)
+{
+	SKernalCopyRows	sRows;
+
+	if ((uiCount == 0) || (uiRows == 0))
 	{
-		PlainCount();
+		return puiDest;
 	}
+	sRows.puiDest = puiDest;
+	sRows.puiSource = gpuiVideoFill;
+	sRows.uiDestStride = uiStride;
+	sRows.uiSourceStride = 0;
+	sRows.uiRows = uiRows;
+	sRows.uiCount = uiCount;
+	sRows.uiTransparent = KERNAL_COPY_OPAQUE;
+	sRows.uiStart = 0;
+	KernalShareRows(&sRows);
+	return sRows.puiDest;
 }
 
 
@@ -1068,14 +1153,11 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 //
 // uiRows rows of uiCount bytes from puiDest, a row the mode's width after
 // the last, are uiValue: one run when the rows are the picture's whole
-// width.  With a Blitter Board they are copies of one line of it, all
-// KernalMainCopyRows'; a Graphics Board makes the line as well.
+// width.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::FillRows(uint8* puiDest, uint8 uiValue, uint16 uiCount, uint16 uiRows)
 {
-	SKernalCopyRows	sRows;
-
 	if (uiCount == muiWidth)
 	{
 		StartFill(uiValue, (uint32)uiCount * uiRows);
@@ -1083,20 +1165,9 @@ void CKernalVideoBoard::FillRows(uint8* puiDest, uint8 uiValue, uint16 uiCount, 
 		return;
 	}
 	StartFill(uiValue, uiCount);
-	if (gpuiKernalBlitter && (uiRows > 1))
+	if (KernalHasCopyBoard() && (uiCount <= VIDEO_FIXED_COUNT))
 	{
-		if (gpuiKernalGraphics)
-		{
-			Fill(gpuiVideoFill, uiCount);
-		}
-		sRows.puiDest = puiDest;
-		sRows.puiSource = gpuiVideoFill;
-		sRows.uiDestStride = muiWidth;
-		sRows.uiSourceStride = 0;
-		sRows.uiRows = uiRows;
-		sRows.uiCount = uiCount;
-		sRows.uiTransparent = KERNAL_COPY_OPAQUE;
-		KernalMainCopyRows(&sRows);
+		FillLines(puiDest, muiWidth, uiCount, uiRows);
 		return;
 	}
 	for (; uiRows > 0; uiRows--)
@@ -1147,6 +1218,7 @@ uint16 CKernalVideoBoard::BlitFill(const SKernalBlit* psBlit, const int32* paiCl
 	WriteFlags((uint8)(uiFlags & ~VIDEO_FLAG_PALETTE_WRITE));
 	FillRows(puiDest, (uint8)psBlit->uiImage, (uint16)(iRight - iLeft), (uint16)(iBottom - iTop));
 	FillRows(puiDest + VIDEO_BOARD_FRAME_SIZE, (uint8)(psBlit->uiImage >> 8), (uint16)(iRight - iLeft), (uint16)(iBottom - iTop));
+	KernalFinishCopies();
 	WriteFlags(uiFlags);
 	return KERNAL_DRIVER_SUCCESS;
 }
@@ -1157,8 +1229,8 @@ uint16 CKernalVideoBoard::BlitFill(const SKernalBlit* psBlit, const int32* paiCl
 // KERNAL_BLIT_MEMORY: nothing drawn, but the blit's uiSize bytes of the
 // running process's memory at uiSpans copied from its memory at uiImage,
 // or with KERNAL_BLIT_FILL made uiImage's low byte.  A bank of the
-// process's at a time: a copy is KernalMainCopy's, so a board's if
-// there is one.  The boards can't reach a low bank.
+// process's at a time: the boards' if there are any.  They can't reach a
+// low bank.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)

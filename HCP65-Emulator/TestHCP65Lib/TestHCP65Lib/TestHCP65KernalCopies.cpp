@@ -19,8 +19,7 @@
 #define TEST_COPIES_THREE_MACHINE	TEST_HCP65_MACHINES _FS_ "CopiesThree.xml"
 #define TEST_COPIES_RUNS			12000			//Of TEST_UART_RUN_CYCLES: two minutes.
 
-#define TEST_COPIES_SCALED_COUNT	42				//SKernalScaledRows's uiCount,
-#define TEST_COPIES_ROWS_COUNT		14				//and SKernalCopyRows's.
+#define TEST_COPIES_ROWS_COUNT		14				//SKernalCopyRows's uiCount.
 
 
 static const uint16	gauiTestCopiesSizes[TEST_COPIES_SIZES] = { 64, 256, 512, 1024, 2048, 4096 };
@@ -68,8 +67,6 @@ void CTestKernalCopies::Init(CHCP65* pcHCP65, CHCP65BlitterBoard* pcBoard, STest
 	mpcHCP65 = pcHCP65;
 	mpcBoard = pcBoard;
 	muiCopy = psKernal->uiMainCopy;
-	muiScaledCopy = psKernal->uiMainScaledCopy;
-	muiScaledRows = psKernal->uiMainScaledRows;
 	muiCopyRows = psKernal->uiMainCopyRows;
 	Start();
 }
@@ -129,8 +126,7 @@ int CTestKernalCopies::Caller(uint32 uiAddress)
 //////////////////////////////////////////////////////////////////////////
 //
 // Before an instruction of MPU0's: whether it is a copy's first, or the
-// one after its last.  A copy's count is in Y, a scaled copy's above its
-// return address and source, and rows' in their block.
+// one after its last.  A copy's count is in Y, and rows' in their block.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTestKernalCopies::Look(void)
@@ -150,13 +146,13 @@ void CTestKernalCopies::Look(void)
 		return;
 	}
 	uiAddress = pcMPU->GetProgramAddress();
-	if (((uiAddress != muiCopy) && (uiAddress != muiScaledCopy) && (uiAddress != muiScaledRows) && (uiAddress != muiCopyRows)) || !mpcHCP65->IsKernelMode() || !pcMPU->IsInstructionNext())
+	if (((uiAddress != muiCopy) && (uiAddress != muiCopyRows)) || !mpcHCP65->IsKernelMode() || !pcMPU->IsInstructionNext())
 	{
 		return;
 	}
 
 	mbInCopy = true;
-	mbCopyRows = (uiAddress == muiScaledRows) || (uiAddress == muiCopyRows);
+	mbCopyRows = uiAddress == muiCopyRows;
 	muiCopyS = pcMPU->GetS();
 	muiCopyStart = mpcHCP65->NumCycles();
 	muiCopyBoardBytes = mpcBoard ? mpcBoard->NumBytesCopied() : 0;
@@ -166,13 +162,9 @@ void CTestKernalCopies::Look(void)
 	{
 		muiCopyCount = pcMPU->GetY();
 	}
-	else if (uiAddress == muiScaledCopy)
-	{
-		muiCopyCount = (uint16)(puiStack[7] | (puiStack[8] << 8));
-	}
 	else
 	{
-		puiBlock = mpcHCP65->MemoryAt((((uint32)pcMPU->GetX() << 16) | pcMPU->GetC()) + ((uiAddress == muiScaledRows) ? TEST_COPIES_SCALED_COUNT : TEST_COPIES_ROWS_COUNT), true);
+		puiBlock = mpcHCP65->MemoryAt((((uint32)pcMPU->GetX() << 16) | pcMPU->GetC()) + TEST_COPIES_ROWS_COUNT, true);
 		muiCopyCount = puiBlock ? (uint16)(puiBlock[0] | (puiBlock[1] << 8)) : 0;
 	}
 }

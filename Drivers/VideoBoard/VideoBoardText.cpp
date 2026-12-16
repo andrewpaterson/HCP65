@@ -13,6 +13,7 @@ extern "C"
 	uint8*	gpuiVideoFont;
 	uint8*	gpuiVideoClear;
 	uint8*	gpuiVideoFill;
+	uint8*	gpuiVideoOffsets;
 	uint16	guiVideoColumns;
 	uint16	guiVideoRows;
 	uint8	guiVideoTextColour;

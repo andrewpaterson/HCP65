@@ -346,6 +346,13 @@ wait for all of them ([`KernalFinishCopies`]) before they answer.  Decisions:
   doesn't wait for its turn to end (Q1).  It is the only code that starts a satellite's board, so a job can't come
   while the board's registers are half written.  The handler is in
   [Interrupts](interrupts.md).
+- Scaled rows are jobs too, for the processors with a Graphics Board: MPU0 steps the source and its remainder past
+  one job's rows to start the next, with one division for the whole blit.  The offsets are RAM on each board that only
+  its own processor can write, so MPU0 works them out once in main memory ([`KernalShareOffsets`]) and a satellite's
+  board is given them, as jobs of their own ([`KERNAL_COPY_OFFSETS`]), the first time it is given rows that need them.
+  There is room for 1,024, the widest picture's; a blit drawn wider has only those of the pixels inside its clip
+  rectangle.  A scaled blit works with a Graphics Board on any processor.
+- A fill is rows copied from one line of the value, whose stride is 0, so it is shared as an image is.
 - A satellite whose ring hasn't moved for a tenth of a second ([`KERNAL_COPY_TICKS`]) has stopped, or its board has.
   MPU0 takes its jobs back, makes them itself and gives it no more.  The satellite says it has begun a job before it
   looks whether they were taken back, and MPU0 takes them back before it looks whether one was begun; main memory is in
@@ -722,10 +729,10 @@ used again, so a handle that has gone, or another process's, is refused.  A prog
 other in main memory, so the image's address is looked up again at each blit ([`KernalUserPointer`]) and a row that
 crosses into the next bank is two copies.  SFT blits stay for the console's font and pictures drawn once.
 
-**Scaled blits** ([`KernalMainScaledCopy`]) are a Graphics Board copy a row, its offsets mapping each pixel drawn
-to the nearest image pixel; the offsets are written only when the drawn width or the clip changes.  The row loop is
-assembly ([`KernalMainScaledRows`], [`SKernalScaledRows`]): about 9,000 cycles a blit and 1,000 a row in C++, about
-10,000 and 550 in assembly (2026-11-22).
+**Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
+offsets are worked out only when the drawn width or the mirroring changes.  The rows are the same routine's as a plain
+image's ([`KernalMainCopyRows`]), given a count that doesn't start at 0 and how a row's source steps: about 300 cycles a
+row beside the board's, where a routine of their own took 550 (2026-12-17).
 
 In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles
 as an image and 144,000 as an SFT (2026-11-22), and I chose to keep the SFT.  With a Graphics Board she is drawn scaled

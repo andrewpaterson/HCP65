@@ -72,10 +72,11 @@ static void SharedDrawn(uint16 uiStage)
 //////////////////////////////////////////////////////////////////////////
 //
 // puiPixels, uiWidth by uiHeight, drawn at (iX, iY) as an image with
-// uiFlags (KERNAL_IMAGE_*), inside the stages' clip rectangle if bClip.
+// uiFlags (KERNAL_IMAGE_*), inside the stages' clip rectangle if bClip;
+// and uiDrawnWidth by uiDrawnHeight with uiBlitFlags (KERNAL_BLIT_*).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 SharedBlit(const uint8* puiPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, int16 iX, int16 iY, bool bClip)
+static uint16 SharedScaled(const uint8* puiPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, int16 iX, int16 iY, bool bClip, uint16 uiDrawnWidth, uint16 uiDrawnHeight, uint16 uiBlitFlags)
 {
 	SKernalBlit	sBlit;
 	uint16		uiImage;
@@ -90,7 +91,9 @@ static uint16 SharedBlit(const uint8* puiPixels, uint16 uiWidth, uint16 uiHeight
 	sBlit.uiImage = uiImage;
 	sBlit.iX = iX;
 	sBlit.iY = iY;
-	sBlit.uiFlags = (uint16)(KERNAL_BLIT_IMAGE | (bClip ? KERNAL_BLIT_CLIP : 0));
+	sBlit.uiWidth = uiDrawnWidth;
+	sBlit.uiHeight = uiDrawnHeight;
+	sBlit.uiFlags = (uint16)(KERNAL_BLIT_IMAGE | uiBlitFlags | (bClip ? KERNAL_BLIT_CLIP : 0));
 	sBlit.iClipLeft = 33;
 	sBlit.iClipTop = 21;
 	sBlit.iClipRight = 286;
@@ -98,6 +101,12 @@ static uint16 SharedBlit(const uint8* puiPixels, uint16 uiWidth, uint16 uiHeight
 	uiResult = KernalScreenBlit(&sBlit);
 	KernalScreenRemoveImage(uiImage, NULL);
 	return uiResult;
+}
+
+
+static uint16 SharedBlit(const uint8* puiPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, int16 iX, int16 iY, bool bClip)
+{
+	return SharedScaled(puiPixels, uiWidth, uiHeight, uiFlags, iX, iY, bClip, 0, 0, 0);
 }
 
 
@@ -193,6 +202,16 @@ static int SharedDraw(void)
 		return iResult;
 	}
 	SharedDrawn(SHARED_COPROCESSOR);
+	SHARED_CHECK(SharedScaled(gpuiSharedSource + 99, 301, 227, 0, 0, 0, false, SHARED_WIDTH, SHARED_HEIGHT, KERNAL_BLIT_SCALED) == KERNAL_DEVICE_SUCCESS);
+	SharedDrawn(SHARED_SCALED);
+	SHARED_CHECK(SharedScaled(gpuiSharedSource + 777, 411, 331, KERNAL_IMAGE_TRANSPARENT, 11, -7, true, 290, 239, KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X | KERNAL_BLIT_MIRROR_Y) == KERNAL_DEVICE_SUCCESS);
+	SharedDrawn(SHARED_MIRRORED);
+	SHARED_CHECK(SharedScaled(gpuiSharedSource + 31, 401, 163, 0, -1203, 3, true, 2917, 201, KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X) == KERNAL_DEVICE_SUCCESS);
+	SHARED_CHECK(SharedScaled(gpuiSharedSource + 31, 401, 163, 0, -703, 93, true, 2917, 101, KERNAL_BLIT_SCALED | KERNAL_BLIT_MIRROR_X) == KERNAL_DEVICE_SUCCESS);
+	SharedDrawn(SHARED_WIDE);
+	SHARED_CHECK(KernalScreenFill(0, 0, SHARED_WIDTH, SHARED_HEIGHT, 0x5AC3, true) == KERNAL_DEVICE_SUCCESS);
+	SHARED_CHECK(KernalScreenFill(37, 19, 203, 151, 0x1E77, true) == KERNAL_DEVICE_SUCCESS);
+	SharedDrawn(SHARED_DIRECT_FILLS);
 	SHARED_CHECK(KernalScreenSetText() == KERNAL_DEVICE_SUCCESS);
 	return 0;
 }

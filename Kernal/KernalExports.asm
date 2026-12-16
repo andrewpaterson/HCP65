@@ -218,10 +218,6 @@ _gauiKernalCallExports:
 		.long _gpuiKernalGraphics
 		.long Export_KernalMainCopy__FPhPKhjj_axssy
 		.long _KernalMainCopy__FPhPKhjj.axssy
-		.long Export_KernalMainScaledCopy__FPhPKhjjj_axssy
-		.long _KernalMainScaledCopy__FPhPKhjjj.axssy
-		.long Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax
-		.long _KernalMainScaledRows__FPC17SKernalScaledRows.ax
 		.long Export_KernalMainCopyRows__FPC15SKernalCopyRows_ax
 		.long _KernalMainCopyRows__FPC15SKernalCopyRows.ax
 		.long Export_KernalShareRows__FPC15SKernalCopyRows_ax
@@ -232,6 +228,10 @@ _gauiKernalCallExports:
 		.long _KernalFinishCopies__Fv
 		.long Export_KernalHasCopyBoard__Fv
 		.long _KernalHasCopyBoard__Fv
+		.long Export_KernalShareOffsets__FPKhj_axy
+		.long _KernalShareOffsets__FPKhj.axy
+		.long Export_KernalHasScaledBoard__Fv
+		.long _KernalHasScaledBoard__Fv
 		; The Coprocessor Board's driver: a path from the process, and a coprocessor program loaded (KernalProcess.h).
 		.long Export_KernalUserString__FmPcj
 		.long _KernalUserString__FmPcj
@@ -399,10 +399,6 @@ Export_gpuiKernalGraphics:
 		.byte "_gpuiKernalGraphics", 0
 Export_KernalMainCopy__FPhPKhjj_axssy:
 		.byte "_KernalMainCopy__FPhPKhjj.axssy", 0
-Export_KernalMainScaledCopy__FPhPKhjjj_axssy:
-		.byte "_KernalMainScaledCopy__FPhPKhjjj.axssy", 0
-Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax:
-		.byte "_KernalMainScaledRows__FPC17SKernalScaledRows.ax", 0
 Export_KernalMainCopyRows__FPC15SKernalCopyRows_ax:
 		.byte "_KernalMainCopyRows__FPC15SKernalCopyRows.ax", 0
 Export_KernalShareRows__FPC15SKernalCopyRows_ax:
@@ -413,6 +409,10 @@ Export_KernalFinishCopies__Fv:
 		.byte "_KernalFinishCopies__Fv", 0
 Export_KernalHasCopyBoard__Fv:
 		.byte "_KernalHasCopyBoard__Fv", 0
+Export_KernalShareOffsets__FPKhj_axy:
+		.byte "_KernalShareOffsets__FPKhj.axy", 0
+Export_KernalHasScaledBoard__Fv:
+		.byte "_KernalHasScaledBoard__Fv", 0
 Export_KernalUserString__FmPcj:
 		.byte "_KernalUserString__FmPcj", 0
 Export_KernalUserString__FmPcj_axssy:

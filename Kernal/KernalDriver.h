@@ -120,11 +120,20 @@ protected:
 
 void			KernalMainCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent);
 
-//Rows of a plain blit, each a KernalMainCopy of uiCount bytes (1 to KERNAL_MAIN_COPY_MOST) by the Blitter Board, which
-//there must be (gpuiKernalBlitter): puiDest moves on uiDestStride and puiSource uiSourceStride after each, while there
-//are uiRows and the row is all in puiSource's bank.  KernalMainCopyRows leaves the block where it stopped: uiRows is 0,
-//or the row at puiSource isn't all in its bank (puiSource has counted on into the next, for the caller to find).  Every
-//member is a whole number of words, so the assembly's offsets are the compiler's (KernalCopy.asm).
+//Rows of a blit, each a copy of uiCount bytes (1 to KERNAL_MAIN_COPY_MOST) in main memory by a board: puiDest moves on
+//uiDestStride and puiSource uiSourceStride after each.  The bytes that are uiTransparent aren't copied, unless it is
+//KERNAL_COPY_OPAQUE.
+//
+//With uiStart 0 the rows are plain ones, a Blitter Board's (gpuiKernalBlitter).  If uiStart isn't 0 they are a Graphics
+//Board's (gpuiKernalGraphics): each byte is read from puiSource plus the offset of its count, the counts from uiStart.
+//With a uiDenominator (more than uiStep) the rows are scaled: each adds uiStep to uiRemainder (less than uiDenominator),
+//and once that is uiDenominator or more it loses uiDenominator and puiSource moves uiSourceStep too.  The sources of these
+//stay in their bank, their strides 16 bits that wrap (a picture drawn upside down goes back).
+//
+//KernalMainCopyRows copies them with this processor's board, which there must be.  Plain rows are copied while the row is
+//all in puiSource's bank, and the block left where it stopped: uiRows is 0, or the row at puiSource isn't all in its bank
+//(puiSource has counted on into the next, for the caller to find).  The others must all be.  Every member is a whole
+//number of words, so the assembly's offsets are the compiler's (KernalCopy.asm, KernalNmiCopies.asm).
 struct SKernalCopyRows
 {
 	uint8*			puiDest;		//+0
@@ -134,23 +143,37 @@ struct SKernalCopyRows
 	uint16			uiRows;			//+12
 	uint16			uiCount;		//+14
 	uint16			uiTransparent;	//+16
+	uint16			uiStart;		//+18: 0: nothing after it is used.
+	uint16			uiSourceStep;	//+20
+	uint16			uiRemainder;	//+22
+	uint16			uiStep;			//+24
+	uint16			uiDenominator;	//+26: 0: every row is uiSourceStride after the last.
 };
 
 void			KernalMainCopyRows(SKernalCopyRows* psRows);
 
-//The same copies shared among every processor's Blitter and Graphics Boards (KernalCopyShare.h), for a driver's large
-//ones.  What they are asked for may still be under way when they return: KernalFinishCopies waits for all of it, and must
-//be called before the driver returns, sleeps, or changes what the copies read or where they go.  The order they are
-//made in isn't kept, so none may write what another reads or writes.  With no other processor's board they are
+//Copies shared out between the Blitter and Graphics Boards of every processor on Mainboard Full, MPU0's own among them
+//(KernalCopyShare.h).  A driver calls them as a program's call, with its board's gate; what they were given isn't done
+//until KernalFinishCopies, so a driver calls that before it returns or touches either end.  With one board they are
 //KernalMainCopyRows and KernalMainCopy.
 //
-//KernalShareRows' rows are KernalMainCopyRows', and it leaves the block as that does.  Some processor must have a board
-//(KernalHasCopyBoard).  KernalShareCopy is KernalMainCopy's one copy; uiMore is not 0 if the driver has more to copy
-//after it, as the last is best made here.
+//KernalShareRows' rows are KernalMainCopyRows', and it leaves the block of plain rows as that does; of the others only
+//uiRows (0) and puiDest are.  Some processor must have a board for them (KernalHasCopyBoard, KernalHasScaledBoard).
+//KernalShareCopy is KernalMainCopy's one copy; uiMore is not 0 if the driver has more to copy after it, as the last is
+//best made here.
+//
+//KernalShareOffsets says what the Graphics Boards' offsets from count KERNAL_GRAPHICS_FREE_START are for the rows that
+//follow: the uiCount (KERNAL_SHARE_OFFSETS_MOST at most) low bytes at puiOffsets in main memory, and the high bytes
+//KERNAL_SHARE_OFFSETS_MOST after them.  A satellite's board is given them when it is first given rows, so they stay as
+//they are until the next call.
+#define KERNAL_SHARE_OFFSETS_MOST		1024		//The widest picture's.
+
 void			KernalShareRows(SKernalCopyRows* psRows);
 void			KernalShareCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent, uint16 uiMore);
+void			KernalShareOffsets(const uint8* puiOffsets, uint16 uiCount);
 void			KernalFinishCopies(void);
 bool			KernalHasCopyBoard(void);
+bool			KernalHasScaledBoard(void);
 
 //The Blitter Board's registers while its driver is loaded, NULL when it isn't: its driver sets it.  The kernal's copies
 //and a driver that gives the board copies itself (the Video Board's text) write them; each sets all that its copy needs
@@ -165,9 +188,9 @@ extern "C" volatile uint8*	gpuiKernalBlitter;
 //
 //Its driver writes the first offsets once and nothing writes them again: KERNAL_MAIN_COPY_MOST from count 0 that are 0,
 //1, 2... (a plain copy), then KERNAL_GRAPHICS_ZEROS from KERNAL_GRAPHICS_ZERO_START that are all 0 (every byte read from
-//the source's first: a fill).  The rest, from KERNAL_GRAPHICS_FREE_START, are the Video Board's driver's for its scaled
-//blits.  Who gives the board a copy whose count doesn't start at 0 puts the start (KERNAL_GRAPHICS_COUNT_START, from
-//the registers) back to 0 before a plain copy can follow.
+//the source's first: a fill).  The rest, from KERNAL_GRAPHICS_FREE_START, are KernalShareOffsets'.  Who gives the board a
+//copy whose count doesn't start at 0 puts the start (KERNAL_GRAPHICS_COUNT_START, from the registers) back to 0 before a
+//plain copy can follow, as KernalMainCopyRows does.
 extern "C" volatile uint8*	gpuiKernalGraphics;
 #define KERNAL_GRAPHICS_OFFSETS_LOW		0x07C00		//$08000 in the slot.
 #define KERNAL_GRAPHICS_OFFSETS_HIGH	0x0FC00		//$10000 in the slot.
@@ -177,39 +200,6 @@ extern "C" volatile uint8*	gpuiKernalGraphics;
 #define KERNAL_GRAPHICS_FREE_START		(KERNAL_GRAPHICS_ZERO_START + KERNAL_GRAPHICS_ZEROS)
 #define KERNAL_GRAPHICS_FREE_COUNTS		(KERNAL_GRAPHICS_COUNTS - KERNAL_GRAPHICS_FREE_START)
 #define KERNAL_GRAPHICS_COUNT_START		0x0C		//The count's start's register, low then high.
-
-//A Graphics Board copy in main memory (kernel mode's addresses): uiCount bytes to puiDest, each from puiSource plus the
-//offset of its count, the counts from uiStart (wrapping at KERNAL_GRAPHICS_COUNTS), without those that are
-//uiTransparent unless it is KERNAL_COPY_OPAQUE.  gpuiKernalGraphics mustn't be NULL; the offsets are the caller's to
-//write.  It can't be called through a pointer (KernalCopy.asm).
-void			KernalMainScaledCopy(uint8* puiDest, const uint8* puiSource, uint16 uiStart, uint16 uiCount, uint16 uiTransparent);
-
-//Rows of a scaled blit, each a KernalMainScaledCopy of uiCount bytes from count uiStart to puiDest, which then moves on
-//uiDestStride, while there are uiRows and the row's uiOffset is from uiLow to uiHigh: its source is puiBase plus
-//uiOffset.  Each row adds uiStep to uiRemainder, and while that is uiDenominator or more it loses uiDenominator and
-//uiOffset gains iRowStep.  KernalMainScaledRows leaves the block where it stopped: uiRows is 0, or the row at uiOffset
-//isn't in the range (another bank's, for the caller to find).  uiStop is its own.  Every member is a whole number of
-//words, so the assembly's offsets are the compiler's (KernalCopy.asm).
-struct SKernalScaledRows
-{
-	uint8*	puiDest;		//+0
-	uint8*	puiBase;		//+4
-	uint32	uiOffset;		//+8
-	uint32	uiLow;			//+12
-	uint32	uiHigh;			//+16
-	int32	iRowStep;		//+20
-	uint32	uiRemainder;	//+24
-	uint32	uiStep;			//+28
-	uint32	uiDenominator;	//+32
-	uint16	uiDestStride;	//+36
-	uint16	uiRows;			//+38
-	uint16	uiStart;		//+40
-	uint16	uiCount;		//+42
-	uint16	uiTransparent;	//+44
-	uint16	uiStop;			//+46
-};
-
-void			KernalMainScaledRows(SKernalScaledRows* psRows);
 
 uint16			KernalStartDriver(CKernalDriver* pcDriver, uint16 uiSlot);
 extern "C" void	KernalDriverInterrupt(void* pvContext);	//The dispatch's handler for a driver's board.

@@ -147,7 +147,9 @@ The HCP65's own boards have the manufacturer `HCP65`:
 What each does with the main bus:
 
 - The SD Card Board drives it to copy sectors to and from main memory (DMA).
-- The Blitter Board and the Graphics Board drive it to copy in main memory.
+- The Blitter Board and the Graphics Board drive it to copy in main memory.  On Mainboard Full each processor's copy in
+  its own slot of the bus's clock, so one for each processor can copy at once, and the kernel shares large copies between
+  them ([The Kernal](design/kernal.md#the-boards-that-copy)).
 - The Memory Board is 4MB of main memory, through windows A and B.  It has no driver: the kernel sets its window.
 - The Coprocessor Board's windows are private: the coprocessors' own 4MB.
 - The Video Board's windows are private: its video memory.

@@ -16,7 +16,11 @@
 #define SHARED_FILLS				6		//The whole picture, then a part of it.
 #define SHARED_MEMORY				7		//Copies in the program's memory, which it checks itself, then shows.
 #define SHARED_COPROCESSOR			8		//To a coprocessor's memory and back: the same.
-#define SHARED_NUM_STAGES			9
+#define SHARED_SCALED				9		//An image of two banks drawn larger, through a Graphics Board's offsets,
+#define SHARED_MIRRORED				10		//one drawn smaller, its 0s left out, upside down, right to left and clipped,
+#define SHARED_WIDE					11		//and one drawn so wide that only the offsets of what is seen are made.
+#define SHARED_DIRECT_FILLS			12		//Fills of direct pixels: the Flags change round them.
+#define SHARED_NUM_STAGES			13
 
 //Argument SHARED_LOSE: a program on MPU1 takes three of the four coprocessors and receives SHARED_RECEIVED bytes at its
 //UART Board's TTL port, which the test sends on seeing SHARED_SEND, while MPU0 copies without stopping.  On seeing

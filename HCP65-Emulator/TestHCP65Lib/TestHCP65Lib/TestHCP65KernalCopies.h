@@ -40,8 +40,6 @@ protected:
 	CHCP65*				mpcHCP65;
 	CHCP65BlitterBoard*	mpcBoard;			//MPU0's Blitter or Graphics Board.
 	uint32				muiCopy;			//Where the functions are.
-	uint32				muiScaledCopy;
-	uint32				muiScaledRows;
 	uint32				muiCopyRows;
 	bool				mbInCopy;
 	uint16				muiCopyS;

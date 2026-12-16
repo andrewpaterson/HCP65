@@ -253,15 +253,17 @@ to left and [`KERNAL_BLIT_MIRROR_Y`] bottom to top, scaled or not.  Clipping is 
 spans aren't used.  A transparent image's 0s aren't drawn.
 
 They are the [Graphics Board](#the-graphics-board)'s: without one (or its driver) the blit is
-[`KERNAL_DEVICE_NOT_FOUND`].  Each drawn row inside the clip rectangle is one copy, from the image row
+[`KERNAL_DEVICE_NOT_FOUND`].  On Mainboard Full it may be any processor's, and with more than one they
+share the rows.  Each drawn row inside the clip rectangle is one copy, from the image row
 nearest it, through the board's offsets for the drawn width.  The driver writes the offsets only
 when the image's width, the drawn width or the mirroring changes, so a sprite drawn many times at
-one size costs the table once.  A row of the image that crosses from one of the program's banks to
+one size costs the table once.  (Drawn wider than 1,024 it has offsets only for the pixels inside the
+clip rectangle, and they change as it moves.)  A row of the image that crosses from one of the program's banks to
 the next is two copies.  An SFT can't be scaled ([`KERNAL_DEVICE_BAD_ARGUMENT`]): make it an
 [image](#images) first.
 
-On the emulator a scaled blit costs about 10,000 processor cycles, the kernel call itself
-included, and about 550 more for each row drawn, plus the board's two cycles for each pixel (the
+On the emulator a scaled blit costs about 15,000 processor cycles, the kernel call itself
+included, and about 300 more for each row drawn, plus the board's two cycles for each pixel (the
 processor waits for it): the rows in each bank of the image are drawn by one assembly loop, which
 sets only each row's source and destination.  A row that crosses a bank costs about 3,000.
 
@@ -291,10 +293,10 @@ work when there is one:
 One of a fill's copies is at most 1,024 bytes; rows of the picture's whole width are filled as one
 run.
 
-On Mainboard Full each processor can have one of these boards, and they are the whole computer's: a copy or
-an image that takes more than one board copy of 4,096 bytes is shared between all of them, whichever
-processor the program runs on.  With three a whole picture is drawn in about half the time.  There is
-nothing for a program to do.
+On Mainboard Full each processor can have one of these boards, and they are the whole computer's: a copy, a
+fill or an image of more than about 2,048 bytes is shared between all of them, whichever processor the
+program runs on.  With three a whole picture is drawn in about three fifths of the time.  There is nothing for
+a program to do.
 
 ## The Video Board's driver
 
@@ -369,7 +371,8 @@ writes them again:
 |---|---|---|
 | 0 to 4095 | 0, 1, 2... | A plain copy: with these the board is a Blitter Board. |
 | 4096 to 5119 | All 0 | A [fill](#fills-and-copies): every byte read is the source's first. |
-| 5120 to 32767 | The Video Board's driver's | Scaled and mirrored blits. |
+| 5120 to 6143 | The kernel's, as the Video Board's driver asks | Scaled and mirrored blits. |
+| 6144 to 32767 | Not used | |
 
 The driver gives the kernel the board as its blitter as well, so the kernel's copy, which writes a
 Blitter Board's registers and leaves the count's start at 0, needs to know nothing of it.  A copy

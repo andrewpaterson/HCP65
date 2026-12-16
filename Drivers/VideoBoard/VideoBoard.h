@@ -84,6 +84,7 @@ extern "C"
 	extern uint8*	gpuiVideoFont;			//VIDEO_FONT_SIZE bytes of the kernal's main memory heap in one bank, NULL if there were none.
 	extern uint8*	gpuiVideoClear;			//VIDEO_CLEAR_SIZE zeros there too: the line a Blitter Board clears a row with.  NULL if there were none.
 	extern uint8*	gpuiVideoFill;			//VIDEO_FIXED_COUNT bytes there: what a fill is copied from.  NULL if there were none.
+	extern uint8*	gpuiVideoOffsets;		//The scaled blits' offsets there (KernalShareOffsets').  NULL if there were none.
 	extern uint16	guiVideoColumns;
 	extern uint16	guiVideoRows;
 	extern uint8	guiVideoTextColour;
@@ -159,10 +160,13 @@ protected:
 	uint8			mauiRowClears[VIDEO_TEXT_MAX_ROWS];
 	uint16			muiFontSize;	//The bytes of the font written.
 
-	//The offsets in the Graphics Board (WriteOffsets): a row of muiOffsetsDrawn from one of muiOffsetsSource.
-	volatile uint8*	mpuiOffsetsBoard;	//The board's registers they were written to, NULL if none.
+	//The offsets in gpuiVideoOffsets (WriteOffsets): a row of muiOffsetsDrawn from one of muiOffsetsSource, its
+	//muiOffsetsCount pixels from muiOffsetsFirst.
+	volatile uint8*	mpuiOffsetsBoard;	//MPU0's Graphics Board's registers when they were worked out, NULL if none.
 	uint16			muiOffsetsSource;
 	uint16			muiOffsetsDrawn;
+	uint16			muiOffsetsFirst;
+	uint16			muiOffsetsCount;
 	bool			mbOffsetsMirror;
 
 public:
@@ -211,13 +215,13 @@ protected:
 	uint16	BlitBoardRows(uint32 uiPixel, uint32 uiSource, uint16 uiWidth, uint16 uiCount, uint16 uiRows, uint16 uiTransparent);
 	bool	BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 uiLength, uint16 uiTransparent);
 	uint16	BlitScaled(const SKernalBlit* psBlit, const SKernalImage* psImage, const int32* paiClip);
-	bool	BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, uint8* puiDest, uint16 uiFirst, uint16 uiCount, uint16 uiDrawn, bool bMirror, uint16 uiTransparent);
-	void	WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror);
-	void	PlainCount(void);
+	bool	BlitScaledRow(const SKernalImage* psImage, uint32 uiRowOffset, const SKernalCopyRows* psRows, uint16 uiFirst, uint16 uiDrawn, bool bMirror);
+	uint16	WriteOffsets(uint16 uiSource, uint16 uiDrawn, bool bMirror, uint16 uiFirst, uint16 uiCount);
 	uint16	BlitFill(const SKernalBlit* psBlit, const int32* paiClip);
 	uint16	BlitMemory(const SKernalBlit* psBlit);
 	void	StartFill(uint8 uiValue, uint32 uiLength);
 	void	Fill(uint8* puiDest, uint32 uiLength);
+	uint8*	FillLines(uint8* puiDest, uint16 uiStride, uint16 uiCount, uint16 uiRows);
 	void	FillRows(uint8* puiDest, uint8 uiValue, uint16 uiCount, uint16 uiRows);
 
 	uint16	WriteText(uint32 uiCell, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone);

@@ -1356,8 +1356,6 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	}
 	psKernal->uiSeldomJump = TestKernalSeldomTrampoline(psKernal, "_KernalCallProgram");
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopy__FPhPKhjj.axssy", &psKernal->uiMainCopy));
-	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledCopy__FPhPKhjjj.axssy", &psKernal->uiMainScaledCopy));
-	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledRows__FPC17SKernalScaledRows.ax", &psKernal->uiMainScaledRows));
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopyRows__FPC15SKernalCopyRows.ax", &psKernal->uiMainCopyRows));
 	AssertTrue(psKernal->cOS.GetSymbol("_guiKernalTicks", &psKernal->uiTicks));
 	AssertTrue(psKernal->cOS.GetSymbol("_gbKernalCopies", &psKernal->uiNmiCopies));

@@ -391,9 +391,7 @@ struct STestKernal
 	uint32				uiCopCall;			//KernalCopCall, where each kernal call goes once Start.asm's KernalCop has saved
 											//the process's registers.
 	uint32				uiEnterUser;		//KernalEnterUser (Start.asm), which enters a process, or the copier.
-	uint32				uiMainCopy;			//KernalMainCopy,
-	uint32				uiMainScaledCopy;	//KernalMainScaledCopy
-	uint32				uiMainScaledRows;	//KernalMainScaledRows
+	uint32				uiMainCopy;			//KernalMainCopy
 	uint32				uiMainCopyRows;		//and KernalMainCopyRows (KernalCopy.asm), for TestHCP65KernalCopies.
 	uint32				uiTicks;			//guiKernalTicks,
 	uint32				uiNmiCopies;		//and a satellite's gbKernalCopies (KernalCopyShare.h), for TestHCP65KernalSharedCopies.

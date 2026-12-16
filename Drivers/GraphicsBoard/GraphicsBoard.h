@@ -20,7 +20,7 @@ static_assert(GRAPHICS_COUNT_START == KERNAL_GRAPHICS_COUNT_START, "The kernal's
 #define GRAPHICS_FLAG_INTERRUPT		0x80
 
 //The offsets, from the registers: KernalDriver.h's KERNAL_GRAPHICS_OFFSETS_LOW and _HIGH.  The driver writes the first
-//of them, a plain copy's and a fill's; the Video Board's driver writes the rest for its scaled blits.
+//of them, a plain copy's and a fill's; the kernal writes the rest for the scaled blits (KernalShareOffsets).
 
 #define GRAPHICS_BOARD_MAX_BOARDS	1		//Graphics boards it drives: the first is the kernal's.
 

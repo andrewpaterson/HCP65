@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TestHCP65KernalSharedCopies' Mainboard Full with MPU1's Blitter Board alone.  Files are relative to this one; the test writes the card into Output. -->
+<!-- TestHCP65KernalSharedCopies' Mainboard Full with MPU1's Graphics Board alone.  Files are relative to this one; the test writes the card into Output. -->
 <Mainboard Type="Full">
 	<Processor Index="0">
 		<Board Socket="3" Type="SD Card Board">
@@ -12,7 +12,7 @@
 	</Processor>
 	<Processor Index="1">
 		<Board Socket="16" Type="UART Board"/>
-		<Board Socket="17" Type="Blitter Board"/>
+		<Board Socket="17" Type="Graphics Board"/>
 	</Processor>
 	<Processor Index="2"/>
 </Mainboard>
