@@ -291,6 +291,11 @@ work when there is one:
 One of a fill's copies is at most 1,024 bytes; rows of the picture's whole width are filled as one
 run.
 
+On Mainboard Full each processor can have one of these boards, and they are the whole computer's: a copy or
+an image that takes more than one board copy of 4,096 bytes is shared between all of them, whichever
+processor the program runs on.  With three a whole picture is drawn in about half the time.  There is
+nothing for a program to do.
+
 ## The Video Board's driver
 
 The kernel draws through the Video Board's driver (`\OS\Drivers\VIDEO.DRV`, `HCP65/Drivers/VideoBoard`),

@@ -2,6 +2,7 @@
 #define __TEST_HCP65_KERNAL_COPIES_H__
 #include <stdio.h>
 #include "BaseLib/PrimitiveTypes.h"
+#include "TestHCP65Kernal.h"
 
 
 //A copy's bytes: up to 64, 256, 512, 1024, 2048 and 4096 (the kernal's most).
@@ -12,13 +13,10 @@
 //Who asked for it.
 #define TEST_COPIES_VIDEO			0
 #define TEST_COPIES_COPROCESSOR		1
-#define TEST_COPIES_OTHER			2
+#define TEST_COPIES_OTHER			2		//The kernal: what a driver asked it to share (KernalCopyShare.cpp).
 #define TEST_COPIES_CALLERS			3
 
 
-class CHCP65;
-struct STestKernal;
-class CHCP65Machine;
 class CHCP65BlitterBoard;
 
 
@@ -75,9 +73,8 @@ protected:
 uint16	TestKernalCopiesUserValue(CHCP65* pcHCP65);
 
 
-//copies.exe's stages counted as it runs on each processor (Programs/CopyTimes/CopyTimes.h), for TestKernalRunFull: Attach
-//is given the machine as it starts, and Run takes the place of CHCP65Machine::Run.
-class CTestKernalCopyTimes
+//copies.exe's stages counted as it runs on each processor (Programs/CopyTimes/CopyTimes.h), for TestKernalRunFull.
+class CTestKernalCopyTimes : public CTestKernalFullWatch
 {
 protected:
 	STestKernal*		mpsKernal;
@@ -90,8 +87,8 @@ protected:
 public:
 	void	Init(STestKernal* psKernal, FILE* pFile);
 
-	void	Attach(CHCP65* pcMPU0, CHCP65* pcMPU1, CHCP65BlitterBoard* pcBoard);
-	void	Run(CHCP65Machine* pcMachine, uint64 uiCycles);
+	void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) override;
+	void	Run(CHCP65Machine* pcMachine, uint64 uiCycles) override;
 
 	uint16	NumStages(void);
 };

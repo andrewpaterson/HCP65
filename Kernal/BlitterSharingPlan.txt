@@ -1,5 +1,5 @@
-Status: in progress 2026-12-16 — Part B, W15, Q4 and Q5 built with their tests, A1 measured
-Next: A2 to A9, with the corrections under Checked before building
+Status: in progress 2026-12-16 — Part B, W15, Q4, Q5 and A1 to A5 built with their tests (A8 has the times)
+Next: A7, A9 and A6, with the corrections under Checked before building
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -221,6 +221,22 @@ A5  MPU0's side, two functions drivers can call (KernalExports.asm):
     Not shared: rows through the bounce buffer (it is used again at once), SFT runs and text (too short).  Scaled and
     mirrored blits are A9's.
 
+    A2 to A5 built 2026-12-16 (KernalCopyShare.cpp, KernalNmiCopies.asm).  What differs from the text above:
+    - A job is SKernalCopyRows, the block Q5's routine takes, so it costs no translation.  The sizes are P3's: rows that
+      take as long as one copy of 4,096 bytes, each row counted as 80 bytes more than it has.
+    - The driver's two calls are KernalShareRows (a plain blit's rows, KernalMainCopyRows' contract) and KernalShareCopy
+      (one copy, with whether there is more after it).  The last job is MPU0's own: nothing is left for it to do beside
+      it.  So a copy that is one job isn't shared, and costs what it did.
+    - A satellite has two jobs at most, one being made and the next (KERNAL_COPY_JOBS_GIVEN), in a ring of four.
+    - The second signal comes after 256 looks at a ring that hasn't moved (P4).
+    - The handler reads the board's count a word at a time and needs no flag: it is the only one that starts the board.
+    - KERNAL_COPY_SHARE_LEAST, 512, is for the odd pieces at a bank's end of a copy that has more to come: giving a job
+      away costs MPU0 about as long as copying that many.
+    A fault in the scheduler found on the way: KernalSchedule waited for an interrupt without looking again whether a
+    signal had come since it chose, and an NMI isn't an interrupt it waits for, so a satellite's answer was sometimes left
+    for the next tick (3.9ms).  Nothing showed it until the copies were quick: MPU1's 61,440-byte copy took 183 thousand
+    cycles in place of 133.
+
 A6  Fills, if A1 finds them worth it: gpuiVideoFill with a source stride of 0, rows of up to VIDEO_FIXED_COUNT.  With a
     Graphics Board StartFill needn't set the whole buffer, so a shared fill must set all that a row reads, as FillRows
     does for a fill narrower than the picture.
@@ -250,6 +266,26 @@ A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
     - The tests must bite: with A3's early clear taken out, the time for many small copies shows the lost signals.
     - Times on one, two and three boards, from MPU0 and from a satellite, put in this file.  WIN_HCP65_COPY_LEAST (512)
       was chosen for a call on MPU0; a satellite's call costs more, so it may need its own.
+
+    Built 2026-12-16 as the group SharedCopies (shared.exe): the pictures from each processor on three machines (MPU0's
+    Graphics Board alone; that, a Blitter Board on MPU1 and a Graphics Board on MPU2; MPU1's Blitter Board alone), every
+    picture the same, with no Contention and no tick lost, while a program on each satellite adds up sums of its own.
+    The bytes each board copied with three: 752,830, 865,186 and 755,440.
+    Times, Release x64, the group Copies (TEST_HCP65_COPIES, and TEST_HCP65_COPIES_THREE for three boards), thousands of
+    cycles from MPU0 and from MPU1:
+
+                                      one board       three boards
+                                      MPU0   MPU1     MPU0   MPU1
+        memory, 4,096                   29     84       30     79
+        memory, 61,440                 170    214       87    133
+        picture, 320 by 240            202    244       99    145
+        picture, direct                386    426      177    219
+        window, 160 by 100              76    122       52     98
+        sprite, 32 by 32                31     80       32     80
+        coprocessor, 25,600 out         75    124       44     93
+
+    So a picture takes half the time and the least it could be (A1) was 92.  A satellite's call still costs its 50
+    thousand cycles more, whatever the size, so WIN_HCP65_COPY_LEAST is left as it is: that is the call, not the copy.
 
 A9  Scaled and mirrored blits (W9), on whichever processors have a Graphics Board.
     - A second kind of job: KernalMainScaledRows' block (SKernalScaledRows), which already draws many rows.  MPU0 steps

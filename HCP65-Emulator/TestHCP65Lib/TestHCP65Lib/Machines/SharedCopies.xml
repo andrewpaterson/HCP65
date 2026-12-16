@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalSharedCopies' Mainboard Full, an instruction of each processor at a time, with a Graphics
+     Board on MPU0 and on MPU2 and a Blitter Board on MPU1.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full" Interleave="Instruction">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/SharedCopiesCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Coprocessor Board" Coprocessors="4"/>
+		<Board Socket="17" Type="Video Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+		<Board Socket="19" Type="Graphics Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+		<Board Socket="17" Type="Blitter Board"/>
+	</Processor>
+	<Processor Index="2">
+		<Board Socket="17" Type="Graphics Board"/>
+	</Processor>
+</Mainboard>

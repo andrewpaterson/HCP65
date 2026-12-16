@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalSharedCopies' Mainboard Full with MPU1's Blitter Board alone.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/SharedCopiesCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="16" Type="Coprocessor Board" Coprocessors="4"/>
+		<Board Socket="17" Type="Video Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+		<Board Socket="17" Type="Blitter Board"/>
+	</Processor>
+	<Processor Index="2"/>
+</Mainboard>

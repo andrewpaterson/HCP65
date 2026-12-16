@@ -148,7 +148,7 @@ KERNAL_NO_INLINE static uint32 KernalReadBootPart(SKernalBootBlock* psBlock, uin
 // MPUn's), their Break 2, latched on the falling edge.
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalPulse(uint8 uiBits)
+void KernalPulse(uint8 uiBits)
 {
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_NMIS] = uiBits;
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_NMIS] = 0;
@@ -1226,6 +1226,7 @@ static void KernalSatelliteLoadDriver(SKernalMessage* psMessage)
 		gsKernalStatus.uiLoadedDrivers |= (uint32)1 << uiSlot;
 		psBoard->uiLoaded = 1;
 		psBoard->uiNumUnits = (uint8)pcDriver->NumUnits();
+		KernalSetCopies();
 	}
 	memset(&sAnswer, 0, sizeof(SKernalMessage));
 	sAnswer.uiType = KERNAL_MESSAGE_DRIVER_LOADED;
@@ -1616,6 +1617,7 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 			if (KernalAskLong(uiProcessor, KERNAL_MESSAGE_LOAD_DRIVER, uiIndex, KERNAL_MESSAGE_DRIVER_LOADED, &sMessage))
 			{
 				uiResult = (uint16)(sMessage.auiData[0] | (sMessage.auiData[1] << 8));
+				KernalFindCopiers();
 			}
 			else
 			{

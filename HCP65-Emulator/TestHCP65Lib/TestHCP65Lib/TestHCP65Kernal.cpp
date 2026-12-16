@@ -1359,6 +1359,8 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledCopy__FPhPKhjjj.axssy", &psKernal->uiMainScaledCopy));
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainScaledRows__FPC17SKernalScaledRows.ax", &psKernal->uiMainScaledRows));
 	AssertTrue(psKernal->cOS.GetSymbol("_KernalMainCopyRows__FPC15SKernalCopyRows.ax", &psKernal->uiMainCopyRows));
+	AssertTrue(psKernal->cOS.GetSymbol("_guiKernalTicks", &psKernal->uiTicks));
+	AssertTrue(psKernal->cOS.GetSymbol("_gbKernalCopies", &psKernal->uiNmiCopies));
 	AssertTrue(psKernal->cOS.GetSymbol("_CFatFile__Read", &uiAddress));
 	AssertTrue((uiAddress > 0x10000) && (uiAddress < HCP65_OS_CODE_END));
 	AssertFalse(TestKernalIsSeldom(psKernal, "_CFatFile__Read"));
@@ -5704,6 +5706,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Console", TestHCP65KernalConsole },
 	{ "Blitter", TestHCP65KernalBlitter },
 	{ "Copies", TestHCP65KernalCopies },
+	{ "SharedCopies", TestHCP65KernalSharedCopies },
 	{ "LCD", TestHCP65KernalLCD },
 	{ "Video", TestHCP65KernalVideo },
 	{ "NoMainMemory", TestHCP65KernalNoMainMemory },

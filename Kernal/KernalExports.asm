@@ -224,6 +224,14 @@ _gauiKernalCallExports:
 		.long _KernalMainScaledRows__FPC17SKernalScaledRows.ax
 		.long Export_KernalMainCopyRows__FPC15SKernalCopyRows_ax
 		.long _KernalMainCopyRows__FPC15SKernalCopyRows.ax
+		.long Export_KernalShareRows__FPC15SKernalCopyRows_ax
+		.long _KernalShareRows__FPC15SKernalCopyRows.ax
+		.long Export_KernalShareCopy__FPhPKhjjj_axssy
+		.long _KernalShareCopy__FPhPKhjjj.axssy
+		.long Export_KernalFinishCopies__Fv
+		.long _KernalFinishCopies__Fv
+		.long Export_KernalHasCopyBoard__Fv
+		.long _KernalHasCopyBoard__Fv
 		; The Coprocessor Board's driver: a path from the process, and a coprocessor program loaded (KernalProcess.h).
 		.long Export_KernalUserString__FmPcj
 		.long _KernalUserString__FmPcj
@@ -397,6 +405,14 @@ Export_KernalMainScaledRows__FPC17SKernalScaledRows_ax:
 		.byte "_KernalMainScaledRows__FPC17SKernalScaledRows.ax", 0
 Export_KernalMainCopyRows__FPC15SKernalCopyRows_ax:
 		.byte "_KernalMainCopyRows__FPC15SKernalCopyRows.ax", 0
+Export_KernalShareRows__FPC15SKernalCopyRows_ax:
+		.byte "_KernalShareRows__FPC15SKernalCopyRows.ax", 0
+Export_KernalShareCopy__FPhPKhjjj_axssy:
+		.byte "_KernalShareCopy__FPhPKhjjj.axssy", 0
+Export_KernalFinishCopies__Fv:
+		.byte "_KernalFinishCopies__Fv", 0
+Export_KernalHasCopyBoard__Fv:
+		.byte "_KernalHasCopyBoard__Fv", 0
 Export_KernalUserString__FmPcj:
 		.byte "_KernalUserString__FmPcj", 0
 Export_KernalUserString__FmPcj_axssy:

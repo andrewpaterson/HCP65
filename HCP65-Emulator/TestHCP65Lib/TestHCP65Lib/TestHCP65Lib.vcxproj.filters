@@ -109,6 +109,9 @@
     <ClCompile Include="TestHCP65KernalCopies.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65KernalSharedCopies.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestHCP65KernalFrames.cpp">
       <Filter>Source</Filter>
     </ClCompile>

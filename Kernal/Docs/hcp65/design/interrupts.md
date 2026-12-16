@@ -79,7 +79,18 @@ it.  So the handler, still with A and D only and nothing on the stack:
 - from user mode with the process's turn over, copies the registers to where the process's own go before clearing
   the tick, as before.
 
-On a satellite Break 2 is MPU0's signal to look at its message queues ([`Kernal/KernalProcessors.h`]).
+On a satellite Break 2 is MPU0's signal to look at its message queues ([`Kernal/KernalProcessors.h`]), and at its
+ring of copies if it has a board that makes them.  The handler makes the copies itself
+([`Kernal/KernalNmiCopies.asm`], [The boards that copy](kernal.md#the-boards-that-copy)), once no source is latched:
+
+- Break 2 is cleared before anything is looked at, so a signal that comes while the handler looks isn't lost.
+- It works from a direct page of its own, at `$C140`, and puts nothing on the stack.  A tick or a signal while its
+  board copies nests as any NMI does, and a nested one makes no jobs: one is being made.
+- Before each job it looks at its own devices' interrupts.  With one waiting it leaves the rest of its jobs, for
+  MPU0's next signal, and returns, so a board's interrupt waits for one job at the most, about 0.35 ms.  A UART
+  receiving at 115,200 baud fills its 16 bytes in 1.4 ms.
+- The NMI that takes a process's turn away from user mode makes none, as it has changed the registers' places
+  already: MPU0 signals again.
 
 The boot loader has its own entry, `BootIrq` in [`Boot/BootStart.asm`], and the same dispatch: it only runs in
 kernel mode.  Before it jumps to OS.SYS it puts every board back in reset, which clears their handlers

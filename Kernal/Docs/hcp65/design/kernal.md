@@ -185,8 +185,8 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
 - The satellites don't stop for MPU0's DMA (Q23): each processor reaches main memory only in its own slot of the
   clock, and a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's
-  blocks and the Blitter and Graphics Boards' copies meet only MPU0, which keeps off main memory meanwhile as on the
-  Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
+  blocks and a Blitter or Graphics Board's copies meet only their own processor, which keeps off main memory
+  meanwhile as on the Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
   every processor; I corrected it, and the emulator's model with it.)
 - MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
   satellites write main memory without stopping, which would latch Contention if a DMA met them.
@@ -323,6 +323,30 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
   switch.  A satellite's programs start on the satellite (a start from it on another processor isn't built).
 - It cost 3.4KB of the kernal's room (2026-12-10), 12.4KB left: MPU0's start and wait, the satellite's start and
   reaping, and the file job that reads the program.
+
+### The boards that copy
+
+The Blitter and Graphics Boards are one pool on Mainboard Full, whichever processor's sockets they are in and
+whichever processor the program is on ([`Kernal/KernalCopyShare.h`], `Kernal/BlitterSharingPlan.txt` part A).  Each
+board copies in its own processor's slot of main memory's clock, so three can copy at once without meeting.  MPU0
+shares the copies out, since a satellite's screen calls and its calls for a coprocessor come to it anyway: the Video
+Board's driver and the Coprocessor Board's give it rows ([`KernalShareRows`]) or a copy ([`KernalShareCopy`]), and
+wait for all of them ([`KernalFinishCopies`]) before they answer.  Decisions:
+
+- A job is as many rows as take the time of one copy of [`KERNAL_MAIN_COPY_MOST`] bytes, 4,096, counting
+  [`KERNAL_COPY_ROW_BYTES`] for each row's own cost.  A satellite has one to make and the next waiting
+  ([`KERNAL_COPY_JOBS_GIVEN`]), and MPU0 makes one itself when neither has room, so the quickest does the most and
+  MPU0 is never idle.  It makes the last one, so a copy that is one job isn't shared: a satellite would only make it
+  later.
+- The jobs go through a ring in main memory ([`SKernalCopyQueue`]) whose bytes each have one writer, as the messages'
+  queues do.
+- A satellite makes them in its NMI handler, whatever it was running: a program there loses that time, and the copy
+  doesn't wait for its turn to end (Q1).  It is the only code that starts a satellite's board, so a job can't come
+  while the board's registers are half written.  The handler is in
+  [Interrupts](interrupts.md).
+- Who shares a copy out could be the processor the program is on, which would save a satellite's call to MPU0.  It
+  stays MPU0 (Q2): nearly every copy a satellite's program asks for is in a call that is forwarded for the Video
+  Board's sake.
 
 ## Processes
 

@@ -395,6 +395,8 @@ struct STestKernal
 	uint32				uiMainScaledCopy;	//KernalMainScaledCopy
 	uint32				uiMainScaledRows;	//KernalMainScaledRows
 	uint32				uiMainCopyRows;		//and KernalMainCopyRows (KernalCopy.asm), for TestHCP65KernalCopies.
+	uint32				uiTicks;			//guiKernalTicks,
+	uint32				uiNmiCopies;		//and a satellite's gbKernalCopies (KernalCopyShare.h), for TestHCP65KernalSharedCopies.
 };
 
 
@@ -659,13 +661,27 @@ void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);
 void TestHCP65KernalFull(STestKernal* psKernal);
 
+class CHCP65Machine;
+
+//What watches a Mainboard Full machine that TestKernalRunFull runs: Attach is given it as it starts (pacHCP65 its
+//HCP65_MAINBOARD_MAX_PROCESSORS processors, those that aren't fitted not made), and Run takes the place of
+//CHCP65Machine::Run.
+class CTestKernalFullWatch
+{
+public:
+	virtual void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) =0;
+	virtual void	Run(CHCP65Machine* pcMachine, uint64 uiCycles) =0;
+};
+
+
 //Boots szMachine, a Mainboard Full whose MPU0 has the SD Card Board in socket 3 and the UART Board in 4 and whose MPU1,
 //if it is fitted, has a UART Board in 16, until MPU0's start up program has exited, what it wrote to the console ("console
 //uart") going to pfFile: its exit code, every processor asserted to have run without contention.  iMaxRuns is the most it
 //takes, of TEST_UART_RUN_CYCLES.
-//pcCopies, if it isn't NULL, counts its copies (TestHCP65KernalCopies.h): its Graphics Board is in socket 19.
-uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, class CTestKernalCopyTimes* pcCopies);
+//pcWatch runs the machine, if it isn't NULL.
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, CTestKernalFullWatch* pcWatch);
 void TestHCP65KernalCopies(STestKernal* psKernal);
+void TestHCP65KernalSharedCopies(STestKernal* psKernal);
 void TestHCP65KernalFullDebug(STestKernal* psKernal);
 
 

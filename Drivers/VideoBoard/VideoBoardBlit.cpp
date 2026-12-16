@@ -55,7 +55,9 @@ uint16 CKernalVideoBoard::Blit(uint16 uiUnit, const SKernalBlit* psBlit)
 	}
 	if (psBlit->uiFlags & KERNAL_BLIT_MEMORY)
 	{
-		return BlitMemory(psBlit);
+		uiResult = BlitMemory(psBlit);
+		KernalFinishCopies();
+		return uiResult;
 	}
 	if (psBlit->uiFlags & KERNAL_BLIT_FILL)
 	{
@@ -73,11 +75,15 @@ uint16 CKernalVideoBoard::Blit(uint16 uiUnit, const SKernalBlit* psBlit)
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		return BlitFlat(psBlit, psBlit->uiImage + sizeof(SSFTImage), sImage.uiWidth, sImage.uiHeight, aiClip, KERNAL_COPY_OPAQUE);
+		uiResult = BlitFlat(psBlit, psBlit->uiImage + sizeof(SSFTImage), sImage.uiWidth, sImage.uiHeight, aiClip, KERNAL_COPY_OPAQUE);
+		KernalFinishCopies();
+		return uiResult;
 	}
 	if (sImage.uiType == SFT_TYPE_TRANSPARENT)
 	{
-		return BlitTransparent(psBlit, sImage.uiWidth, sImage.uiHeight, aiClip);
+		uiResult = BlitTransparent(psBlit, sImage.uiWidth, sImage.uiHeight, aiClip);
+		KernalFinishCopies();
+		return uiResult;
 	}
 	return KERNAL_DRIVER_BAD_ARGUMENT;
 }
@@ -119,6 +125,7 @@ uint16 CKernalVideoBoard::BlitImage(uint16 uiUnit, const SKernalBlit* psBlit, co
 			uiResult = BlitFlat(psBlit, psImage->uiPixels + (uint32)psImage->uiWidth * psImage->uiHeight, psImage->uiWidth, psImage->uiHeight, aiClip, KERNAL_COPY_OPAQUE);
 			muiWindow -= VIDEO_BOARD_FRAME_SIZE;
 		}
+		KernalFinishCopies();		//The Flags say where what they write goes.
 		WriteFlags(uiFlags);
 		return uiResult;
 	}
@@ -126,8 +133,10 @@ uint16 CKernalVideoBoard::BlitImage(uint16 uiUnit, const SKernalBlit* psBlit, co
 	{
 		return BlitScaled(psBlit, psImage, aiClip);
 	}
-	return BlitFlat(psBlit, psImage->uiPixels, psImage->uiWidth, psImage->uiHeight, aiClip,
-					(psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) ? SFT_PIXEL_TRANSPARENT : KERNAL_COPY_OPAQUE);
+	uiResult = BlitFlat(psBlit, psImage->uiPixels, psImage->uiWidth, psImage->uiHeight, aiClip,
+						(psImage->uiFlags & KERNAL_IMAGE_TRANSPARENT) ? SFT_PIXEL_TRANSPARENT : KERNAL_COPY_OPAQUE);
+	KernalFinishCopies();
+	return uiResult;
 }
 
 
@@ -268,7 +277,7 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 		{
 			return BlitPixels(uiPixel, uiSource, (uint32)iRows * uiCount, uiTransparent) ? KERNAL_DRIVER_SUCCESS : KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		if (gpuiKernalBlitter)
+		if (KernalHasCopyBoard())
 		{
 			return BlitBoardRows(uiPixel, uiSource, uiWidth, uiCount, (uint16)iRows, uiTransparent);
 		}
@@ -348,10 +357,10 @@ uint16 CKernalVideoBoard::BlitFlat(const SKernalBlit* psBlit, uint32 uiPixels, u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// BlitFlat's without spans and with a Blitter Board: uiRows rows of uiCount
-// pixels from the process's uiSource, uiWidth apart, to the frame being
-// drawn's from uiPixel.  KernalMainCopyRows draws those that are all in one
-// of the process's banks; a row that crosses into the next, or is in a low
+// BlitFlat's without spans and with a Blitter Board, whichever processor's:
+// uiRows rows of uiCount pixels from the process's uiSource, uiWidth apart,
+// to the frame being drawn's from uiPixel.  KernalShareRows draws those that
+// are all in one of the process's banks; a row that crosses into the next, or is in a low
 // bank, is drawn here.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -372,7 +381,7 @@ uint16 CKernalVideoBoard::BlitBoardRows(uint32 uiPixel, uint32 uiSource, uint16 
 		if (puiSource)
 		{
 			sRows.puiSource = puiSource;
-			KernalMainCopyRows(&sRows);
+			KernalShareRows(&sRows);
 			if (sRows.uiRows == 0)
 			{
 				return KERNAL_DRIVER_SUCCESS;
@@ -682,21 +691,24 @@ uint16 CKernalVideoBoard::BlitTransparentWhole(const SKernalBlit* psBlit, const 
 // uiLength of the running process's bytes at uiUserAddress to the frame
 // being drawn's pixels from uiPixel (which the caller has inside the
 // picture), without those that are uiTransparent unless it is
-// KERNAL_COPY_OPAQUE.  They are copies in main memory (KernalMainCopy: the
-// Blitter Board's if there is one), one for each bank of the process's
-// that the bytes are in (a low bank's through the bounce buffer).  False
-// if the process hasn't that memory.
+// KERNAL_COPY_OPAQUE.  They are copies in main memory (KernalShareCopy:
+// the Blitter Boards' if there are any, so the caller's caller finishes
+// them), one for each bank of the process's that the bytes are in (a low
+// bank's through the bounce buffer).  False if the process hasn't that
+// memory.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 uiLength, uint16 uiTransparent)
 {
 	uint8*	puiSource;
 	uint32	uiInBank;
+	bool	bBounce;
 
 	while (uiLength > 0)
 	{
 		puiSource = KernalUserPointer(uiUserAddress, &uiInBank);
-		if (!puiSource)
+		bBounce = !puiSource;
+		if (bBounce)
 		{
 			uiInBank = 0x10000 - (uiUserAddress & 0xFFFF);
 			uiInBank = (uiInBank < KERNAL_USER_BOUNCE_SIZE) ? uiInBank : KERNAL_USER_BOUNCE_SIZE;
@@ -712,7 +724,15 @@ bool CKernalVideoBoard::BlitPixels(uint32 uiPixel, uint32 uiUserAddress, uint32 
 		{
 			uiInBank = VIDEO_BLIT_MOST;
 		}
-		KernalMainCopy((uint8*)(muiWindow + uiPixel), puiSource, (uint16)uiInBank, uiTransparent);
+		if (bBounce)
+		{
+			//Made here: the buffer is filled again for the next.
+			KernalMainCopy((uint8*)(muiWindow + uiPixel), puiSource, (uint16)uiInBank, uiTransparent);
+		}
+		else
+		{
+			KernalShareCopy((uint8*)(muiWindow + uiPixel), puiSource, (uint16)uiInBank, uiTransparent, uiLength > uiInBank);
+		}
 		uiUserAddress += uiInBank;
 		uiPixel += uiInBank;
 		uiLength -= uiInBank;
@@ -1185,7 +1205,7 @@ uint16 CKernalVideoBoard::BlitMemory(const SKernalBlit* psBlit)
 			}
 			uiCount = (uiCount < uiInBank) ? uiCount : uiInBank;
 			uiCount = (uiCount < VIDEO_BLIT_MOST) ? uiCount : VIDEO_BLIT_MOST;
-			KernalMainCopy(puiDest, puiSource, (uint16)uiCount, KERNAL_COPY_OPAQUE);
+			KernalShareCopy(puiDest, puiSource, (uint16)uiCount, KERNAL_COPY_OPAQUE, uiLength > uiCount);
 			uiSource += uiCount;
 		}
 		uiDest += uiCount;

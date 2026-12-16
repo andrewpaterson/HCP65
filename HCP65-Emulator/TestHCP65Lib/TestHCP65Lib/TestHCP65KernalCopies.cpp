@@ -16,6 +16,7 @@
 #define TEST_COPIES_PATH			"\\copies.exe"
 #define TEST_COPIES_STARTUP			TEST_COPIES_PATH "\r\nconsole uart\r\n"
 #define TEST_COPIES_MACHINE			TEST_HCP65_MACHINES _FS_ "Copies.xml"
+#define TEST_COPIES_THREE_MACHINE	TEST_HCP65_MACHINES _FS_ "CopiesThree.xml"
 #define TEST_COPIES_RUNS			12000			//Of TEST_UART_RUN_CYCLES: two minutes.
 
 #define TEST_COPIES_SCALED_COUNT	42				//SKernalScaledRows's uiCount,
@@ -231,7 +232,7 @@ void CTestKernalCopies::WriteHeadings(FILE* pFile)
 //////////////////////////////////////////////////////////////////////////
 void CTestKernalCopies::Write(FILE* pFile, const char* szName, const STestCopies* psCopies, uint32 uiOperations)
 {
-	static const char*	aszCallers[TEST_COPIES_CALLERS] = { "", " (coprocessor)", " (other)" };
+	static const char*	aszCallers[TEST_COPIES_CALLERS] = { "", " (coprocessor)", " (shared)" };
 	char				szLine[64];
 	double				dOperations;
 	int					iCaller;
@@ -277,11 +278,11 @@ void CTestKernalCopyTimes::Init(STestKernal* psKernal, FILE* pFile)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTestKernalCopyTimes::Attach(CHCP65* pcMPU0, CHCP65* pcMPU1, CHCP65BlitterBoard* pcBoard)
+void CTestKernalCopyTimes::Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65)
 {
-	mapcHCP65[0] = pcMPU0;
-	mapcHCP65[1] = pcMPU1;
-	mcCopies.Init(pcMPU0, pcBoard, mpsKernal);
+	mapcHCP65[0] = &pacHCP65[0];
+	mapcHCP65[1] = &pacHCP65[1];
+	mcCopies.Init(&pacHCP65[0], (CHCP65BlitterBoard*)pcMainboard->GetBoard(TEST_HCP65_GRAPHICS_SOCKET, 0), mpsKernal);
 	CTestKernalCopies::WriteHeadings(mpFile);
 }
 
@@ -294,7 +295,7 @@ void CTestKernalCopyTimes::Run(CHCP65Machine* pcMachine, uint64 uiCycles)
 {
 	STestCopies	sCopies;
 	char		szName[64];
-		uint64		uiEnd;
+	uint64		uiEnd;
 	uint16		uiValue;
 	int			i;
 
@@ -345,7 +346,8 @@ uint16 CTestKernalCopyTimes::NumStages(void)
 // (Kernal/BlitterSharingPlan.txt A1), with the program that asks on MPU0
 // and on MPU1: copies.exe's stages, a line each (CTestKernalCopies::Write)
 // to the file TEST_HCP65_COPIES names.  It is a measurement, so without
-// that it isn't run.
+// that it isn't run.  With TEST_HCP65_COPIES_THREE every processor has a
+// board, and the copies counted are MPU0's own.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalCopies(STestKernal* psKernal)
@@ -361,6 +363,7 @@ void TestHCP65KernalCopies(STestKernal* psKernal)
 	if (!TestKernalPutCoprocessorFiles(TEST_COPIES_CARD_IMAGE, TEST_COPIES_PATH, TEST_COPIES_PROGRAM, NULL, NULL, NULL, TEST_HCP65_UART_DRIVER, TEST_HCP65_UART_DRIVER_PATH) ||
 		!TestKernalPutDriver(TEST_COPIES_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
 		!TestKernalPutDriver(TEST_COPIES_CARD_IMAGE, TEST_HCP65_GRAPHICS_DRIVER_PATH, TEST_HCP65_GRAPHICS_DRIVER) ||
+		!TestKernalPutDriver(TEST_COPIES_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, TEST_HCP65_BLITTER_DRIVER) ||
 		!FatPutFileOnImage(TEST_COPIES_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)TEST_COPIES_STARTUP, strlen(TEST_COPIES_STARTUP)))
 	{
 		AssertTrue(false);
@@ -373,7 +376,7 @@ void TestHCP65KernalCopies(STestKernal* psKernal)
 	if (pFile && pfConsole)
 	{
 		cTimes.Init(psKernal, pFile);
-		AssertInt(0, TestKernalRunFull(psKernal, TEST_COPIES_MACHINE, pfConsole, TEST_COPIES_RUNS, &cTimes));
+		AssertInt(0, TestKernalRunFull(psKernal, getenv("TEST_HCP65_COPIES_THREE") ? TEST_COPIES_THREE_MACHINE : TEST_COPIES_MACHINE, pfConsole, TEST_COPIES_RUNS, &cTimes));
 		AssertInt(2 * COPY_TIMES_NUM_STAGES, cTimes.NumStages());
 	}
 	if (pfConsole)

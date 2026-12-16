@@ -193,7 +193,7 @@ KernalIrqEnded:
 		; over (KERNAL_SLICE_TICKS since guiKernalSliceStart), the registers are saved as an IRQ from user mode saves
 		; them and the scheduler may switch to another process (KernalPreemptCheck).  On a satellite (MPU1 or MPU2) Break
 		; 2 is MPU0's NMI, a signal to look at the queues (C3): the request is lowered if MPU0 has seen every raise of
-		; it.  Other sources (Break 1, Contention, is never cleared by anyone else) are cleared.
+		; it.  With no source left, a satellite with a board makes the copies MPU0 has for it.  Other sources (Break 1, Contention, is never cleared by anyone else) are cleared.
 KernalNmiTick:
 		rep m
 		sta [_guiKernalNmiSave]:24
@@ -220,13 +220,18 @@ KernalNmiTick:
 		sep m
 		lda [_guiKernalNmiClaim]:24
 		sta [D + NMI_SLOT_CLAIM]
+		.global KernalNmiSources
 KernalNmiSources:
 		sep m
 		.width A, 8
 		lda [KERNAL_NMI_STATE]:24
 		and KERNAL_NMI_SOURCES
 		bne KernalNmiLatched
+		lda [_gbKernalCopies]:24
+		bne KernalNmiToCopies
 		jmp KernalNmiRestore
+KernalNmiToCopies:
+		jml _KernalNmiCopies		; A satellite with a board: the copies MPU0 has for it (KernalNmiCopies.asm).
 KernalNmiLatched:
 		.width A, 8
 		sta [D + NMI_SLOT_MASK]
@@ -237,6 +242,11 @@ KernalNmiLatched:
 		beq KernalNmiTimer
 KernalNmiSignal:
 		.width A, 8
+		; Cleared before it is acted on, and not again after: a signal that comes meanwhile is seen next time round.
+		lda KERNAL_NMI_BREAK_2
+		sta [KERNAL_NMI_STATE]:24
+		eor [D + NMI_SLOT_MASK]
+		sta [D + NMI_SLOT_MASK]
 		lda 1
 		sta [_gbKernalSignalled]:24
 		lda [[D + NMI_SLOT_SEEN]:24]
@@ -278,6 +288,7 @@ KernalNmiClear:
 		lda [D + NMI_SLOT_MASK]
 		sta [KERNAL_NMI_STATE]:24
 		jmp KernalNmiSources
+		.global KernalNmiRestore
 KernalNmiRestore:
 		.width A, 8
 		lda [D + NMI_SLOT_CLAIM]

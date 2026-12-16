@@ -138,6 +138,20 @@ struct SKernalCopyRows
 
 void			KernalMainCopyRows(SKernalCopyRows* psRows);
 
+//The same copies shared among every processor's Blitter and Graphics Boards (KernalCopyShare.h), for a driver's large
+//ones.  What they are asked for may still be under way when they return: KernalFinishCopies waits for all of it, and must
+//be called before the driver returns, sleeps, or changes what the copies read or where they go.  The order they are
+//made in isn't kept, so none may write what another reads or writes.  With no other processor's board they are
+//KernalMainCopyRows and KernalMainCopy.
+//
+//KernalShareRows' rows are KernalMainCopyRows', and it leaves the block as that does.  Some processor must have a board
+//(KernalHasCopyBoard).  KernalShareCopy is KernalMainCopy's one copy; uiMore is not 0 if the driver has more to copy
+//after it, as the last is best made here.
+void			KernalShareRows(SKernalCopyRows* psRows);
+void			KernalShareCopy(uint8* puiDest, const uint8* puiSource, uint16 uiCount, uint16 uiTransparent, uint16 uiMore);
+void			KernalFinishCopies(void);
+bool			KernalHasCopyBoard(void);
+
 //The Blitter Board's registers while its driver is loaded, NULL when it isn't: its driver sets it.  The kernal's copies
 //and a driver that gives the board copies itself (the Video Board's text) write them; each sets all that its copy needs
 //but the count's start, which stays 0.  With a Graphics Board and no Blitter Board it is the Graphics Board's (its

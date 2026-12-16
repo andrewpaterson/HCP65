@@ -119,10 +119,10 @@ struct STestFull
 // processor not fitted is left out of the machine, and so is one held
 // (bit n of uiHeld for MPUn): fitted, but never run.  It is given
 // iMaxRuns of TEST_UART_RUN_CYCLES, a hundredth of a second each.
-// pcCopies runs the machine if it isn't NULL (CTestKernalCopyTimes).
+// pcWatch runs the machine if it isn't NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld, int iMaxRuns, CTestKernalCopyTimes* pcCopies)
+static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const char* szMachine, FILE* pfFile, uint8 uiHeld, int iMaxRuns, CTestKernalFullWatch* pcWatch)
 {
 	CHCP65SDCard*		pcSDCard;
 	CHCP65UARTBoard*	pcUART;
@@ -192,16 +192,16 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		}
 	}
 	psFull->cMachine.Reset();
-	if (pcCopies)
+	if (pcWatch)
 	{
-		pcCopies->Attach(&psFull->acHCP65[0], &psFull->acHCP65[1], (CHCP65BlitterBoard*)TestKernalBoard(&psFull->cMainboard, TEST_HCP65_GRAPHICS_SOCKET, HCP65_GRAPHICS_NAME));
+		pcWatch->Attach(&psFull->cMainboard, psFull->acHCP65);
 	}
 
 	for (i = 0; i < iMaxRuns; i++)
 	{
-		if (pcCopies)
+		if (pcWatch)
 		{
-			pcCopies->Run(&psFull->cMachine, TEST_UART_RUN_CYCLES);
+			pcWatch->Run(&psFull->cMachine, TEST_UART_RUN_CYCLES);
 		}
 		else
 		{
@@ -252,12 +252,12 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 // See the header.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, CTestKernalCopyTimes* pcCopies)
+uint16 TestKernalRunFull(STestKernal* psKernal, const char* szMachine, FILE* pfFile, int iMaxRuns, CTestKernalFullWatch* pcWatch)
 {
 	STestFull	sFull;
 	int			i;
 
-	TestKernalBootFull(psKernal, &sFull, szMachine, pfFile, 0, iMaxRuns, pcCopies);
+	TestKernalBootFull(psKernal, &sFull, szMachine, pfFile, 0, iMaxRuns, pcWatch);
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sFull.asStatus[0].uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sFull.asStatus[0].uiBootResult);
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)

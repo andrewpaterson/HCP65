@@ -3,6 +3,7 @@
 #include "BaseLib/PrimitiveTypes.h"
 #include "KernalDevices.h"
 #include "KernalMemory.h"
+#include "KernalCopyShare.h"
 #include "Kernal.h"
 
 
@@ -58,7 +59,8 @@
 //
 //The NMI handler (Start.asm's KernalNmiTick) may come at any time, nested in itself too once it has cleared a source,
 //so it uses only A, D and the frame: each NMI takes the next of KERNAL_NMI_SLOTS direct pages at KERNAL_NMI_PAGE (bank
-//0's $C100-$C1FF) for its saved A and D, and a satellite's pages hold the pointer to its own auiSeen.
+//0's $C100-$C1FF) for its saved A and D, and a satellite's pages hold the pointer to its own auiSeen.  A satellite with a
+//Blitter or Graphics Board then makes the copies MPU0 has for it there (KernalCopyShare.h), with X and Y too.
 #define KERNAL_NMI_PAGE					0xC100
 #define KERNAL_NMI_SLOTS				4
 #define KERNAL_NMI_SLOT_SIZE			0x10
@@ -248,6 +250,8 @@ struct SKernalShared
 	uint8				auiSharedOwners[KERNAL_NUM_BANKS];			//MPU0's: the shared block each physical bank is, 0 if none (C11),
 	uint8				auiSharedSizes[KERNAL_MAX_SHARED_BLOCKS];	//and each block's banks.
 	volatile uint16		uiForeground;		//MPU0's: the program with the console's foreground (KernalForegroundID, C12).
+	volatile uint8		auiCopies[KERNAL_MAX_PROCESSORS];	//Each satellite's: what its boards can copy (KERNAL_COPIES_PLAIN).
+	SKernalCopyQueue	aasCopies[KERNAL_MAX_PROCESSORS][KERNAL_MAX_PROCESSORS];	//[From][To] (KernalCopyShare.h).
 };
 
 extern SKernalShared*	gpsKernalShared;		//NULL until MPU0 makes it; a satellite reads it from the boot block.
@@ -263,6 +267,7 @@ uint16				KernalBootBlockSum(SKernalBootBlock* psBlock);
 void				KernalStartSatellites(void);
 extern "C" void		KernalRequestInterrupt(void* pvContext);	//MPU0's device 7 handler.
 void				KernalSatellite(void);
+void				KernalPulse(uint8 uiBits);
 bool				KernalSendMessage(uint8 uiTo, SKernalMessage* psMessage);
 bool				KernalReceiveMessage(uint8 uiFrom, SKernalMessage* psMessage);
 void				KernalServeMessages(void);

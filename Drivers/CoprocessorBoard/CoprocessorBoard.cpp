@@ -155,8 +155,9 @@ uint16 CKernalCoprocessorBoard::Write(uint16 uiUnit, uint32 uiOffset, uint32 uiU
 //
 // uiLength bytes between the stopped coprocessor's memory at puiMemory
 // (Memory's) and the running process's at uiUserAddress.  A Blitter or
-// Graphics Board makes the copy if there is one (KernalMainCopy: 2 cycles
-// a byte, the processor's 7), as the window is main memory to it too; from
+// Graphics Board makes the copy if there is one (2 cycles a byte, the
+// processor's 7), as the window is main memory to it too, and every
+// processor's share a long one (KernalShareCopy); from
 // the first of the process's memory the board can't reach (a low bank, or
 // the kernal's own in MPU RAM) the processor makes the rest.  False if the
 // process's memory ran out.
@@ -167,7 +168,7 @@ bool CKernalCoprocessorBoard::Copy(uint8* puiMemory, uint32 uiUserAddress, uint3
 	uint8*	puiUser;
 	uint32	uiCount;
 
-	while ((uiLength > 0) && gpuiKernalBlitter)
+	while ((uiLength > 0) && KernalHasCopyBoard())
 	{
 		puiUser = KernalUserPointer(uiUserAddress, &uiCount);
 		if ((uint32)puiUser < ((uint32)KERNAL_MAIN_MEMORY_BANK << 16))
@@ -178,16 +179,17 @@ bool CKernalCoprocessorBoard::Copy(uint8* puiMemory, uint32 uiUserAddress, uint3
 		uiCount = (uiCount < KERNAL_MAIN_COPY_MOST) ? uiCount : KERNAL_MAIN_COPY_MOST;
 		if (bToUser)
 		{
-			KernalMainCopy(puiUser, puiMemory, (uint16)uiCount, KERNAL_COPY_OPAQUE);
+			KernalShareCopy(puiUser, puiMemory, (uint16)uiCount, KERNAL_COPY_OPAQUE, uiLength > uiCount);
 		}
 		else
 		{
-			KernalMainCopy(puiMemory, puiUser, (uint16)uiCount, KERNAL_COPY_OPAQUE);
+			KernalShareCopy(puiMemory, puiUser, (uint16)uiCount, KERNAL_COPY_OPAQUE, uiLength > uiCount);
 		}
 		puiMemory += uiCount;
 		uiUserAddress += uiCount;
 		uiLength -= uiCount;
 	}
+	KernalFinishCopies();
 	return bToUser ? KernalCopyToUser(uiUserAddress, puiMemory, uiLength) : KernalCopyFromUser(puiMemory, uiUserAddress, uiLength);
 }
 

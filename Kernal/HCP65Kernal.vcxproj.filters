@@ -42,6 +42,12 @@
     <ClCompile Include="KernalCopy.asm">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="KernalCopyShare.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="KernalNmiCopies.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="KernalProcess.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -126,6 +132,9 @@
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalCopier.h">
+      <Filter>Header</Filter>
+    </ClInclude>
+    <ClInclude Include="KernalCopyShare.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="KernalFiles.h">
