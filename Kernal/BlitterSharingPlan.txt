@@ -146,7 +146,7 @@ A1  Measure first.  On a Mainboard Full machine with Interleave="Instruction" (b
     - DRGView's frame could be at most 15% shorter, and will be less: it already waits 445 thousand cycles of it for its
       coprocessors, and a copy made sooner while they run only makes that wait longer (Q5 showed it: nothing gained).
     - Since Q5 (below) the plain blits are quicker with one board, so three have less to save: at most 198 to 92 and 378
-      to 166 for the pictures, 75 to 41 for the window and 30 to 24 for the sprite.  The rest are as they were.
+      to 166 for the pictures, 75 to 41 for the window and its fill and 30 to 24 for the sprite.  The rest are as they were.
     - A row costs more than its bytes.  A picture's row is 1,397 cycles, 640 of them the board's; the rest is
       KernalMainCopy's setting up and BlitFlat's loop, a row at a time.  The scaled blit of the same size, whose rows are
       all KernalMainScaledRows', takes 1,080 a row though it works out each row's source.  So a plain blit is slower than
@@ -223,7 +223,8 @@ A5  MPU0's side, two functions drivers can call (KernalExports.asm):
     mirrored blits are A9's.
 
 A6  Fills, if A1 finds them worth it: gpuiVideoFill with a source stride of 0, rows of up to VIDEO_FIXED_COUNT.  With a
-    Graphics Board StartFill needn't set the whole buffer, so a shared fill must set all that a row reads.
+    Graphics Board StartFill needn't set the whole buffer, so a shared fill must set all that a row reads, as FillRows
+    does for a fill narrower than the picture.
 
 A7  A satellite that doesn't finish.  Its handler is all that is needed, so one that takes more than KERNAL_COPY_TICKS
     (26, a tenth of a second) has stopped, or its board has.
@@ -480,4 +481,6 @@ Q5  A step before A2, from A1: a routine that draws a plain blit's rows, as Kern
     2,606: MPU0 does about 180 thousand cycles less of work in it (the view's rows: VIDEO.DRV 157 to 14, KernalCopy.asm
     594 to 558) and waits that much longer for the coprocessors, which work for 2,350 of it.  So sharing the boards will
     hardly shorten it either.
-    The fills and the scaled blits are as they were: a fill's rows (A6) could go through the same routine.
+    Then, at the user's word the same day, a fill's rows through the same routine (FillRows): each a copy of one line of
+    the colour, which a Graphics Board makes.  A 160 by 100 fill takes 75 thousand cycles in place of 131 from MPU0 and
+    121 in place of 176 from MPU1.  The fill of the whole picture (223), one run, and the scaled blits are as they were.

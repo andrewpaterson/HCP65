@@ -1048,11 +1048,14 @@ void CKernalVideoBoard::Fill(uint8* puiDest, uint32 uiLength)
 //
 // uiRows rows of uiCount bytes from puiDest, a row the mode's width after
 // the last, are uiValue: one run when the rows are the picture's whole
-// width.
+// width.  With a Blitter Board they are copies of one line of it, all
+// KernalMainCopyRows'; a Graphics Board makes the line as well.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::FillRows(uint8* puiDest, uint8 uiValue, uint16 uiCount, uint16 uiRows)
 {
+	SKernalCopyRows	sRows;
+
 	if (uiCount == muiWidth)
 	{
 		StartFill(uiValue, (uint32)uiCount * uiRows);
@@ -1060,6 +1063,22 @@ void CKernalVideoBoard::FillRows(uint8* puiDest, uint8 uiValue, uint16 uiCount, 
 		return;
 	}
 	StartFill(uiValue, uiCount);
+	if (gpuiKernalBlitter && (uiRows > 1))
+	{
+		if (gpuiKernalGraphics)
+		{
+			Fill(gpuiVideoFill, uiCount);
+		}
+		sRows.puiDest = puiDest;
+		sRows.puiSource = gpuiVideoFill;
+		sRows.uiDestStride = muiWidth;
+		sRows.uiSourceStride = 0;
+		sRows.uiRows = uiRows;
+		sRows.uiCount = uiCount;
+		sRows.uiTransparent = KERNAL_COPY_OPAQUE;
+		KernalMainCopyRows(&sRows);
+		return;
+	}
 	for (; uiRows > 0; uiRows--)
 	{
 		Fill(puiDest, uiCount);

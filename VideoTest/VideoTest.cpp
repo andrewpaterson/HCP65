@@ -1044,6 +1044,45 @@ uint16 VideoTestPalettes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiWidth by uiHeight pixels filled from (x, y), which is 1 or more from
+// the picture's edges: all of them are, and the ground is left a pixel
+// each side of them, above them and below them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool VideoTestFillAt(uint16 x, uint16 y, uint16 uiWidth, uint16 uiHeight, uint8 uiValue)
+{
+	static uint8	auiExpected[VIDEO_TEST_WIDTH];
+	uint16			uiY;
+	bool			bFilled;
+
+	for (uiY = (uint16)(y - 1); uiY <= y + uiHeight; uiY++)
+	{
+		if (!VideoTestGround((uint16)(x - 1), uiY, (uint16)(uiWidth + 2)))
+		{
+			return false;
+		}
+	}
+	if (KernalScreenFill(x, y, uiWidth, uiHeight, uiValue, false) != KERNAL_DEVICE_SUCCESS)
+	{
+		return false;
+	}
+	for (uiY = (uint16)(y - 1); uiY <= y + uiHeight; uiY++)
+	{
+		bFilled = (uiY >= y) && (uiY < y + uiHeight);
+		memset(auiExpected, bFilled ? uiValue : VIDEO_TEST_GROUND, uiWidth + 2);
+		auiExpected[0] = VIDEO_TEST_GROUND;
+		auiExpected[uiWidth + 1] = VIDEO_TEST_GROUND;
+		if (!VideoTestPixels((uint16)(x - 1), uiY, auiExpected, (uint16)(uiWidth + 2)))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Fills, with the picture and palette 2 held: a rectangle's pixels are
 // the pixel's low byte with the palette set, or with a direct fill both
 // its bytes; what is outside the picture isn't drawn; rows of the
@@ -1113,6 +1152,14 @@ uint16 VideoTestFills(void)
 		(KernalScreenSetPalette(KERNAL_SCREEN_NO_PALETTE) != KERNAL_DEVICE_SUCCESS))
 	{
 		return 5;
+	}
+
+	//Many rows, one row and one column, over the row that is in two of main memory's banks (102), each of another colour
+	//than the last.
+	if (!VideoTestFillAt(200, 99, 300, 8, 0x5B) || !VideoTestFillAt(1, 100, VIDEO_TEST_WIDTH - 2, 5, 0x31) ||
+		!VideoTestFillAt(200, 102, 300, 1, 0x62) || !VideoTestFillAt(256, 98, 1, 9, 0x13) || !VideoTestFillAt(230, 101, 40, 2, 0))
+	{
+		return 10;
 	}
 
 	//The program's own memory: a copy, then a fill inside it, with what is each side of them left.
