@@ -602,12 +602,12 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "State Reader 8bit",
+      "plot": "Microcode Memory",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "State Reader 8bit.step",
       "svg": "",
-      "vrml": "State Reader 8bit.wrl"
+      "vrml": "Microcode Memory.wrl"
     },
     "page_layout_descr_file": "kicad-embed://SchematicTemplateEmpty.kicad_wks"
   },
