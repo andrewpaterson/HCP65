@@ -4,6 +4,7 @@
 //byte), and prints a line for each check.  It exits with the checks that failed, SHARE_FAILED_*, 0 if none did.
 //Argument 0: the Small Mainboard's checks, both programs on MPU0.
 //Argument 1: Mainboard Full's, the programs on MPU1, or one there and one on MPU0.
+//Argument 2: Mainboard Full's with two Coprocessor Boards.
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -23,15 +24,20 @@
 //What a copy does.
 #define SHARE_SMALL				0
 #define SHARE_FULL				1
-#define SHARE_HOLD				2		//Opens coprocessor 0, loads it, waits to be told to go on and runs a job.
-#define SHARE_TRY				3		//Exits with what opening coprocessor 0 gives.
-#define SHARE_WAIT				4		//Opens coprocessor 0 and waits SHARE_WAIT_TICKS for a touch that doesn't come.
-#define SHARE_USE				5		//Opens coprocessor 1, loads it and runs a job, all while the other still waits.
-#define SHARE_FILE				6		//Asks a file's size while the other still waits.
-#define SHARE_UART_WAIT			7		//Opens MPU1's TTL port and waits SHARE_UART_TICKS for what doesn't come.
-#define SHARE_UART_OPEN			8		//Opens MPU1's RS232 port, sleeping while the other waits, and uses its handle.
-#define SHARE_VIA_OPEN			9		//Opens MPU1's VIA Board meanwhile, and uses its handle once the RS232 port is open.
-#define SHARE_VBLANK			10		//Waits on MPU0's Video Board, whose wait is for what comes after it begins.
+#define SHARE_TWO_BOARDS		2
+#define SHARE_HOLD				3		//Opens coprocessor 0, loads it, waits to be told to go on and runs a job.
+#define SHARE_TRY				4		//Exits with what opening coprocessor 0 gives.
+#define SHARE_WAIT				5		//Opens coprocessor 0 and waits SHARE_WAIT_TICKS for a touch that doesn't come.
+#define SHARE_USE				6		//Opens coprocessor 1, loads it and runs a job, all while the other still waits.
+#define SHARE_FILE				7		//Asks a file's size while the other still waits.
+#define SHARE_UART_WAIT			8		//Opens MPU1's TTL port and waits SHARE_UART_TICKS for what doesn't come.
+#define SHARE_UART_OPEN			9		//Opens MPU1's RS232 port, sleeping while the other waits, and uses its handle.
+#define SHARE_VIA_OPEN			10		//Opens MPU1's VIA Board meanwhile, and uses its handle once the RS232 port is open.
+#define SHARE_VBLANK			11		//Waits on MPU0's Video Board, whose wait is for what comes after it begins.
+#define SHARE_ASK				12		//Allocates what one board has, and more (ShareAsk).
+#define SHARE_THREE				13		//Allocates three as the other copy does, and keeps them until told to go on.
+#define SHARE_FOUR				14		//Four.
+#define SHARE_SECOND			0x80	//With SHARE_THREE or SHARE_FOUR: the second copy.
 
 #define SHARE_FAILED_OWNER		0x01	//Two programs had one coprocessor.
 #define SHARE_FAILED_USE		0x02	//A wait held up another program's use of the board's other coprocessors.
@@ -39,6 +45,8 @@
 #define SHARE_FAILED_ENDED		0x08	//A program ended in a wait kept its coprocessor.
 #define SHARE_FAILED_HANDLE		0x10	//One handle was given to two programs.
 #define SHARE_FAILED_VBLANK		0x20	//A wait on MPU0's Video Board for its next vertical blank wasn't over.
+#define SHARE_FAILED_ASK		0x40	//Allocating gave the wrong coprocessors, or the wrong answer.
+#define SHARE_FAILED_ALLOCATE	0x80	//Two programs allocating at once weren't given what each should have.
 #define SHARE_FAILED_SET_UP		0x8000	//The checks couldn't be run.
 
 #define SHARE_WAIT_TICKS		1024	//Four seconds: far longer than what the other does meanwhile.
@@ -46,6 +54,11 @@
 #define SHARE_JOB_TICKS			(KERNAL_DEVICE_TICKS_PER_SECOND * 4)
 #define SHARE_CHILD_TICKS		(KERNAL_DEVICE_TICKS_PER_SECOND * 12)	//The most a child takes.
 #define SHARE_SETTLE_TICKS		16		//For a child that said it is about to sleep to be asleep.
+
+#define SHARE_MAX_UNITS			8		//Two boards' coprocessors.
+#define SHARE_BOARD_UNITS		4
+#define SHARE_MAX_OPENS			40		//More than the handles MPU0 has.
+#define SHARE_NOWHERE			((uint16*)0xE00000)	//Where the parent, and SHARE_ASK's copy, have no memory.
 
 #define SHARE_CHECK(bTrue)		if (!(bTrue)) { return __LINE__; }
 
@@ -58,10 +71,12 @@ struct SShareBlock
 	volatile uint16	uiWaiting;		//SHARE_WAIT and SHARE_UART_WAIT: 1 as the wait starts, 2 when it is over.
 	volatile uint16	uiOpened;		//SHARE_UART_OPEN: its handle.
 	volatile uint16	uiOther;		//SHARE_VIA_OPEN: its handle.
+	volatile uint16	auiHere[2];		//SHARE_THREE and SHARE_FOUR, each copy's: 1 when it is ready to allocate,
+	volatile uint16	auiGot[2];		//and 1 more than what allocating gave.
 };
 
 
-static CCoprocessor		gcShare;
+static CCoprocessor		gacShare[SHARE_MAX_UNITS];
 static SCoprocTestJob	gsShareJob;
 static SShareBlock*		gpsShare;
 static uint8			guiShareBlock;
@@ -87,12 +102,12 @@ static bool ShareWaitFor(volatile uint16* puiWord, uint16 uiValue, uint16 uiTick
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The coprocessor the program has open (stopped, coproc.cop loaded) given
+// pcUnit, the program's (stopped, coproc.cop loaded), given
 // A and the identity to multiply, and what comes back checked: A.
 // 0 or the line of the check that failed.
 //
 //////////////////////////////////////////////////////////////////////////
-static int ShareJob(int32 iSeed)
+static int ShareJob(CCoprocessor* pcUnit, int32 iSeed)
 {
 	int		i;
 
@@ -106,11 +121,11 @@ static int ShareJob(int32 iSeed)
 		gsShareJob.aiB[i * COPROC_TEST_SIZE + i] = 1;
 	}
 	gsShareJob.uiRows = COPROC_TEST_SIZE;
-	SHARE_CHECK(gcShare.WriteJob(offsetof(SCoprocTestJob, aiA), gsShareJob.aiA, sizeof(gsShareJob.aiA) * 2) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(gcShare.WriteJob(offsetof(SCoprocTestJob, uiFirstRow), &gsShareJob.uiFirstRow, sizeof(uint16) * 2) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(gcShare.Start(COPROC_TEST_MULTIPLY) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(gcShare.Finish(SHARE_JOB_TICKS) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(gcShare.ReadJob(0, &gsShareJob, sizeof(gsShareJob)) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(pcUnit->WriteJob(offsetof(SCoprocTestJob, aiA), gsShareJob.aiA, sizeof(gsShareJob.aiA) * 2) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(pcUnit->WriteJob(offsetof(SCoprocTestJob, uiFirstRow), &gsShareJob.uiFirstRow, sizeof(uint16) * 2) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(pcUnit->Start(COPROC_TEST_MULTIPLY) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(pcUnit->Finish(SHARE_JOB_TICKS) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(pcUnit->ReadJob(0, &gsShareJob, sizeof(gsShareJob)) == KERNAL_DEVICE_SUCCESS);
 	for (i = 0; i < COPROC_TEST_SIZE * COPROC_TEST_SIZE; i++)
 	{
 		SHARE_CHECK(gsShareJob.aiC[i] == iSeed * (i + 1) - 7);
@@ -119,9 +134,9 @@ static int ShareJob(int32 iSeed)
 }
 
 
-static uint16 ShareLoad(void)
+static uint16 ShareLoad(CCoprocessor* pcUnit)
 {
-	return gcShare.Load(SHARE_PROGRAM, COPROC_TEST_ID, COPROC_TEST_VERSION, sizeof(SCoprocTestJob), SHARE_JOB_TICKS);
+	return pcUnit->Load(SHARE_PROGRAM, COPROC_TEST_ID, COPROC_TEST_VERSION, sizeof(SCoprocTestJob), SHARE_JOB_TICKS);
 }
 
 
@@ -132,11 +147,11 @@ static uint16 ShareLoad(void)
 //////////////////////////////////////////////////////////////////////////
 static int ShareHold(void)
 {
-	SHARE_CHECK(gcShare.Open(0, 0) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(ShareLoad() == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Open(0, 0) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(ShareLoad(&gacShare[0]) == KERNAL_DEVICE_SUCCESS);
 	gpsShare->uiReady = 1;
 	SHARE_CHECK(ShareWaitFor(&gpsShare->uiGo, 1, SHARE_CHILD_TICKS));
-	return ShareJob(5);
+	return ShareJob(&gacShare[0], 5);
 }
 
 
@@ -148,9 +163,9 @@ static int ShareHold(void)
 //////////////////////////////////////////////////////////////////////////
 static int ShareWait(void)
 {
-	SHARE_CHECK(gcShare.Open(0, 0) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(gacShare[0].Open(0, 0) == KERNAL_DEVICE_SUCCESS);
 	gpsShare->uiWaiting = 1;
-	SHARE_CHECK(gcShare.Wait(SHARE_WAIT_TICKS) == KERNAL_DEVICE_TIMEOUT);
+	SHARE_CHECK(gacShare[0].Wait(SHARE_WAIT_TICKS) == KERNAL_DEVICE_TIMEOUT);
 	gpsShare->uiWaiting = 2;
 	return 0;
 }
@@ -160,9 +175,9 @@ static int ShareUse(void)
 {
 	int		iResult;
 
-	SHARE_CHECK(gcShare.Open(0, 1) == KERNAL_DEVICE_SUCCESS);
-	SHARE_CHECK(ShareLoad() == KERNAL_DEVICE_SUCCESS);
-	iResult = ShareJob(9);
+	SHARE_CHECK(gacShare[0].Open(0, 1) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(ShareLoad(&gacShare[0]) == KERNAL_DEVICE_SUCCESS);
+	iResult = ShareJob(&gacShare[0], 9);
 	if (iResult != 0)
 	{
 		return iResult;
@@ -239,6 +254,137 @@ static int ShareVBlank(void)
 	SHARE_CHECK(KernalDeviceOpen(VIDEO_BOARD_MANUFACTURER, VIDEO_BOARD_NAME, 0, VIDEO_BOARD_PIXELS, &uiHandle) == KERNAL_DEVICE_SUCCESS);
 	SHARE_CHECK(KernalDeviceControl(uiHandle, VIDEO_BOARD_SET_MODE, VIDEO_MODE_320_240, NULL) == KERNAL_DEVICE_SUCCESS);
 	SHARE_CHECK(KernalDeviceWait(uiHandle, VIDEO_WAIT_VBLANK, SHARE_UART_TICKS) == KERNAL_DEVICE_SUCCESS);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the first uiCount of gacShare have a handle of their own.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ShareDistinct(uint16 uiCount)
+{
+	uint16	uiDistinct;
+	uint16	i;
+	uint16	j;
+
+	uiDistinct = 0;
+	for (i = 0; i < uiCount; i++)
+	{
+		for (j = 0; (j < i) && (gacShare[i].GetHandle() != gacShare[j].GetHandle()); j++)
+		{
+		}
+		uiDistinct += (j == i) ? 1 : 0;
+	}
+	return uiDistinct;
+}
+
+
+static void ShareCloseAll(void)
+{
+	uint16	i;
+
+	for (i = 0; i < SHARE_MAX_UNITS; i++)
+	{
+		gacShare[i].Close();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SHARE_THREE and SHARE_FOUR: uiCount coprocessors or none, the last of
+// them run, and kept until the parent says to go on or ends the program.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareAllocate(uint16 uiCount, uint16 uiSecond)
+{
+	uint16	uiResult;
+	int		iJob;
+
+	gpsShare->auiHere[uiSecond] = 1;
+	SHARE_CHECK(ShareWaitFor(&gpsShare->uiGo, 1, SHARE_CHILD_TICKS));
+	uiResult = CCoprocessor::Allocate(gacShare, uiCount);
+	iJob = 0;
+	if (uiResult == KERNAL_DEVICE_SUCCESS)
+	{
+		iJob = (ShareDistinct(uiCount) != uiCount) ? __LINE__ : 0;
+		if ((iJob == 0) && (ShareLoad(&gacShare[uiCount - 1]) != KERNAL_DEVICE_SUCCESS))
+		{
+			iJob = __LINE__;
+		}
+		if (iJob == 0)
+		{
+			iJob = ShareJob(&gacShare[uiCount - 1], uiSecond + 2);
+		}
+	}
+	gpsShare->auiGot[uiSecond] = uiResult + 1;
+	SHARE_CHECK(ShareWaitFor(&gpsShare->uiGo, 2, SHARE_CHILD_TICKS));
+	return iJob;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SHARE_ASK, and the parent's own: one board's four asked for in every
+// way.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareAsk(void)
+{
+	uint16	auiHandles[SHARE_BOARD_UNITS];
+	uint16	auiOpens[SHARE_MAX_OPENS];
+	uint16	uiOpens;
+	uint16	uiResult;
+	uint16	i;
+
+	//More than there are, which waiting won't help.
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, SHARE_BOARD_UNITS + 1) == KERNAL_DEVICE_NOT_FOUND);
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, SHARE_MAX_UNITS + 1) == KERNAL_DEVICE_NOT_FOUND);
+	SHARE_CHECK(KernalDeviceAllocate(COPROCESSOR_BOARD_MANUFACTURER, "No Board", 0, 1, auiHandles) == KERNAL_DEVICE_NOT_FOUND);
+
+	//Nobody's after a call that failed: all four can be had.
+	SHARE_CHECK(KernalDeviceAllocate(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, 0, 0, auiHandles) == KERNAL_DEVICE_BAD_ARGUMENT);
+	SHARE_CHECK(KernalDeviceAllocate(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, 0, SHARE_BOARD_UNITS, SHARE_NOWHERE) == KERNAL_DEVICE_BAD_ARGUMENT);
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, SHARE_BOARD_UNITS) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(ShareDistinct(SHARE_BOARD_UNITS) == SHARE_BOARD_UNITS);
+	SHARE_CHECK(CCoprocessor::Allocate(&gacShare[SHARE_BOARD_UNITS], 1) == KERNAL_DEVICE_IN_USE);
+	ShareCloseAll();
+
+	//The program's own aren't given to it again, though opening one by its number gives it that one again.
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, 2) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, 2) == KERNAL_DEVICE_IN_USE);
+	SHARE_CHECK(CCoprocessor::Allocate(&gacShare[2], 3) == KERNAL_DEVICE_IN_USE);
+	SHARE_CHECK(CCoprocessor::Allocate(&gacShare[2], 2) == KERNAL_DEVICE_SUCCESS);
+	SHARE_CHECK(ShareDistinct(SHARE_BOARD_UNITS) == SHARE_BOARD_UNITS);
+	SHARE_CHECK(gacShare[SHARE_BOARD_UNITS].Open(0, 3) == KERNAL_DEVICE_SUCCESS);
+	ShareCloseAll();
+
+	//Too few handles left for three, and the two that were taken are given back.
+	uiResult = KERNAL_DEVICE_SUCCESS;
+	for (uiOpens = 0; uiOpens < SHARE_MAX_OPENS; uiOpens++)
+	{
+		uiResult = KernalDeviceOpen(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, 0, 0, &auiOpens[uiOpens]);
+		if (uiResult != KERNAL_DEVICE_SUCCESS)
+		{
+			break;
+		}
+	}
+	SHARE_CHECK((uiResult == KERNAL_DEVICE_NO_HANDLES) && (uiOpens > 2));
+	for (i = 0; i < 2; i++)
+	{
+		uiOpens--;
+		SHARE_CHECK(KernalDeviceClose(auiOpens[uiOpens]) == KERNAL_DEVICE_SUCCESS);
+	}
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, 3) == KERNAL_DEVICE_NO_HANDLES);
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, 2) == KERNAL_DEVICE_SUCCESS);
+	ShareCloseAll();
+	while (uiOpens > 0)
+	{
+		uiOpens--;
+		SHARE_CHECK(KernalDeviceClose(auiOpens[uiOpens]) == KERNAL_DEVICE_SUCCESS);
+	}
 	return 0;
 }
 
@@ -340,10 +486,10 @@ static int ShareCheckWait(uint16 uiMode, uint16 uiFirst, uint16 uiSecond, int* p
 	iTried = KERNAL_DEVICE_IN_USE;
 	for (i = 0; (i < KERNAL_DEVICE_TICKS_PER_SECOND) && (iTried == KERNAL_DEVICE_IN_USE); i++)
 	{
-		iTried = gcShare.Open(0, 0);
+		iTried = gacShare[0].Open(0, 0);
 		KernalSleep(1);
 	}
-	gcShare.Close();
+	gacShare[0].Close();
 	if (iTried != KERNAL_DEVICE_SUCCESS)
 	{
 		*piEnded = __LINE__;
@@ -383,6 +529,85 @@ static int ShareCheckHandles(void)
 	SHARE_CHECK(ShareExit(uiWaits) == 0);
 	SHARE_CHECK(gpsShare->uiOpened != gpsShare->uiOther);
 	return (iOthers != 0) ? iOthers : iOpens;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiCount coprocessors soon: a program that had some has just ended.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 ShareAllocateSoon(uint16 uiCount)
+{
+	uint16	uiResult;
+	uint16	i;
+
+	uiResult = KERNAL_DEVICE_IN_USE;
+	for (i = 0; (i < KERNAL_DEVICE_TICKS_PER_SECOND) && (uiResult == KERNAL_DEVICE_IN_USE); i++)
+	{
+		uiResult = CCoprocessor::Allocate(gacShare, uiCount);
+		KernalSleep(1);
+	}
+	ShareCloseAll();
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two programs allocate at once, uiMode (SHARE_THREE or SHARE_FOUR) of a
+// machine's uiUnits: both are given theirs, or one is and the other has
+// none, so that what is left can still be had.  One that has some is
+// ended, and gives them back.
+//
+//////////////////////////////////////////////////////////////////////////
+static int ShareCheckAllocate(uint16 uiMode, uint16 uiUnits, uint16 uiFirst, uint16 uiSecond)
+{
+	uint16	auiPrograms[2];
+	uint16	uiCount;
+	uint16	uiGiven;
+	uint16	uiEnded;
+	uint16	uiLeft;
+	uint16	i;
+
+	uiCount = (uiMode == SHARE_THREE) ? 3 : SHARE_BOARD_UNITS;
+	memset(gpsShare, 0, sizeof(SShareBlock));
+	auiPrograms[0] = ShareStart(uiMode, uiFirst);
+	auiPrograms[1] = ShareStart(uiMode | SHARE_SECOND, uiSecond);
+	for (i = 0; i < 2; i++)
+	{
+		SHARE_CHECK(ShareWaitFor(&gpsShare->auiHere[i], 1, SHARE_CHILD_TICKS));
+	}
+	gpsShare->uiGo = 1;
+	uiGiven = 0;
+	uiEnded = 0;
+	for (i = 0; i < 2; i++)
+	{
+		SHARE_CHECK(ShareWaitFor(&gpsShare->auiGot[i], 1, SHARE_CHILD_TICKS));
+		if (gpsShare->auiGot[i] == KERNAL_DEVICE_SUCCESS + 1)
+		{
+			uiGiven++;
+			uiEnded = i;
+		}
+		else
+		{
+			SHARE_CHECK(gpsShare->auiGot[i] == KERNAL_DEVICE_IN_USE + 1);
+		}
+	}
+	SHARE_CHECK(uiGiven == ((uiUnits >= 2 * uiCount) ? 2 : 1));
+	uiLeft = uiUnits - uiGiven * uiCount;
+	SHARE_CHECK(CCoprocessor::Allocate(gacShare, uiLeft + 1) == KERNAL_DEVICE_IN_USE);
+	if (uiLeft > 0)
+	{
+		SHARE_CHECK(CCoprocessor::Allocate(gacShare, uiLeft) == KERNAL_DEVICE_SUCCESS);
+		ShareCloseAll();
+	}
+
+	KernalEndProgram(auiPrograms[uiEnded]);
+	ShareExit(auiPrograms[uiEnded]);
+	SHARE_CHECK(ShareAllocateSoon(uiLeft + uiCount) == KERNAL_DEVICE_SUCCESS);
+	gpsShare->uiGo = 2;
+	return ShareExit(auiPrograms[1 - uiEnded]);
 }
 
 
@@ -434,10 +659,21 @@ static int ShareChecks(uint16 uiMode)
 	{
 		return ShareCheckPair(0, 0);
 	}
+	if (uiMode == SHARE_TWO_BOARDS)
+	{
+		uiFailed = ShareSay("Two boards", 1, 1, ShareCheckAllocate(SHARE_FOUR, SHARE_MAX_UNITS, 1, 1), SHARE_FAILED_ALLOCATE);
+		uiFailed |= ShareSay("Two boards", 0, 1, ShareCheckAllocate(SHARE_FOUR, SHARE_MAX_UNITS, 0, 1), SHARE_FAILED_ALLOCATE);
+		return uiFailed;
+	}
 	uiFailed = ShareCheckPair(1, 1);
 	uiFailed |= ShareCheckPair(0, 1);
 	uiFailed |= ShareCheckPair(1, 0);
 	uiFailed |= ShareSay("Handles", 1, 1, ShareCheckHandles(), SHARE_FAILED_HANDLE);
+	uiFailed |= ShareSay("Ask", 0, 0, ShareAsk(), SHARE_FAILED_ASK);
+	uiFailed |= ShareSay("Ask", 1, 1, ShareRun(SHARE_ASK, 1), SHARE_FAILED_ASK);
+	uiFailed |= ShareSay("Allocate", 0, 0, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 0, 0), SHARE_FAILED_ALLOCATE);
+	uiFailed |= ShareSay("Allocate", 1, 1, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 1, 1), SHARE_FAILED_ALLOCATE);
+	uiFailed |= ShareSay("Allocate", 0, 1, ShareCheckAllocate(SHARE_THREE, SHARE_BOARD_UNITS, 0, 1), SHARE_FAILED_ALLOCATE);
 	uiFailed |= ShareSay("VBlank", 1, 1, ShareRun(SHARE_VBLANK, 1), SHARE_FAILED_VBLANK);
 	return uiFailed;
 }
@@ -450,14 +686,25 @@ static int ShareChecks(uint16 uiMode)
 int main(int argc, char** argv)
 {
 	uint16	uiArgument;
+	uint16	uiSecond;
+	uint16	i;
 
-	gcShare.Init();
+	for (i = 0; i < SHARE_MAX_UNITS; i++)
+	{
+		gacShare[i].Init();
+	}
 	uiArgument = KernalArgumentNumber(argc, argv);
 	guiShareBlock = (uint8)(uiArgument >> 8);
-	uiArgument &= 0xFF;
-	if (uiArgument <= SHARE_FULL)
+	uiSecond = (uiArgument & SHARE_SECOND) ? 1 : 0;
+	uiArgument &= SHARE_SECOND - 1;
+	if (uiArgument <= SHARE_TWO_BOARDS)
 	{
 		return ShareChecks(uiArgument);
+	}
+
+	if (uiArgument == SHARE_ASK)
+	{
+		return ShareAsk();
 	}
 
 	gpsShare = (SShareBlock*)SHARE_CHILD_BANK;
@@ -467,7 +714,7 @@ int main(int argc, char** argv)
 	case SHARE_HOLD:
 		return ShareHold();
 	case SHARE_TRY:
-		return gcShare.Open(0, 0);
+		return gacShare[0].Open(0, 0);
 	case SHARE_WAIT:
 		return ShareWait();
 	case SHARE_USE:
@@ -482,6 +729,10 @@ int main(int argc, char** argv)
 		return ShareVIAOpen();
 	case SHARE_VBLANK:
 		return ShareVBlank();
+	case SHARE_THREE:
+		return ShareAllocate(3, uiSecond);
+	case SHARE_FOUR:
+		return ShareAllocate(SHARE_BOARD_UNITS, uiSecond);
 	}
 	return __LINE__;
 }

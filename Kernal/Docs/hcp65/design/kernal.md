@@ -241,6 +241,11 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
   ([`KernalMapDeviceBanks`]) is refused for the second.
 - A handle's entry is taken before the driver opens the unit ([`KernalDeviceOpen`]), with the board's gate held: the
   open can sleep, and the entry chosen before it was given to another program meanwhile.
+- The coprocessors are allocated ([`KernalDeviceAllocate`]): a program asks for so many and gets all or none.  The
+  kernal does it because a library could only open them one at a time, and two programs that each need three of a
+  board's four would each hold some and both fail.  It takes the gates of all the boards of that name at once, opens
+  the free units in order, and closes what it opened if there are too few, or too few handles, or the program's
+  memory won't take them.  It doesn't queue: no other open waits either.
 - When a process ends, its processor tells the others ([`KernalTellProcessEnded`], [`KERNAL_MESSAGE_PROCESS_ENDED`];
   a satellite tells MPU0, which passes it on), and their forwarding contexts close the files and handles it had
   there ([`KernalFreeCallerResources`]) (C6).

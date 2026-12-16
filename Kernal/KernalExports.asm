@@ -150,6 +150,10 @@ _gauiKernalExports:
 		.long Export_KernalUnmapDeviceBanks__Fhmhj_axy
 		.long _KernalUnmapDeviceBanks__Fhmhj.axy
 		; A coprocessor used by the kernal or a driver (KernalDeviceCalls.h, CoprocessorPlan.txt B9).
+		.long Export_KernalCoprocessorAllocate__FjPj
+		.long _KernalCoprocessorAllocate__FjPj
+		.long Export_KernalCoprocessorAllocate__FjPj_axy
+		.long _KernalCoprocessorAllocate__FjPj.axy
 		.long Export_KernalCoprocessorOpen__FjjPj
 		.long _KernalCoprocessorOpen__FjjPj
 		.long Export_KernalCoprocessorOpen__FjjPj_ax
@@ -413,6 +417,10 @@ Export_KernalUnmapDeviceBanks__Fhmhj:
 		.byte "_KernalUnmapDeviceBanks__Fhmhj", 0
 Export_KernalUnmapDeviceBanks__Fhmhj_axy:
 		.byte "_KernalUnmapDeviceBanks__Fhmhj.axy", 0
+Export_KernalCoprocessorAllocate__FjPj:
+		.byte "_KernalCoprocessorAllocate__FjPj", 0
+Export_KernalCoprocessorAllocate__FjPj_axy:
+		.byte "_KernalCoprocessorAllocate__FjPj.axy", 0
 Export_KernalCoprocessorOpen__FjjPj:
 		.byte "_KernalCoprocessorOpen__FjjPj", 0
 Export_KernalCoprocessorOpen__FjjPj_ax:

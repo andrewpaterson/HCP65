@@ -94,7 +94,7 @@ uint16 CKernalDriver::Open(uint16 uiUnit, uint8 uiProcess)
 	{
 		return KERNAL_DRIVER_SUCCESS;
 	}
-	if ((mauiOwners[uiUnit] != KERNAL_DRIVER_NO_OWNER) || (!mbSeparateUnits && IsOpenByOther(uiProcess)))
+	if (!IsFree(uiUnit, uiProcess))
 	{
 		return KERNAL_DRIVER_IN_USE;
 	}
@@ -104,6 +104,17 @@ uint16 CKernalDriver::Open(uint16 uiUnit, uint8 uiProcess)
 		mauiOwners[uiUnit] = uiProcess;
 	}
 	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody has uiUnit, uiProcess included, and it can be opened for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalDriver::IsFree(uint16 uiUnit, uint8 uiProcess)
+{
+	return (mauiOwners[uiUnit] == KERNAL_DRIVER_NO_OWNER) && (mbSeparateUnits || !IsOpenByOther(uiProcess));
 }
 
 

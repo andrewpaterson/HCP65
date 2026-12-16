@@ -125,14 +125,15 @@ with [`COPROCESSOR_JOB_TRAPPED`].
 
 ## The host
 
-The host opens a coprocessor with UserLib's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
-loads the program.  [`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready
+The host has a coprocessor allocated with UserLib's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
+loads the program.  [`CCoprocessor::Allocate`] gives it one nobody is using, or as many as it has an array for, or
+none: [`KERNAL_DEVICE_IN_USE`] if too few are free, [`KERNAL_DEVICE_NOT_FOUND`] if the machine hasn't so many.  [`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready
 and checks its job block's ID, version and size against the host's own copy of the header, so a host
 never gives jobs to a program built against another layout.  Then, for each job, the host writes the inputs
 into the job block, starts it, waits for it to finish and reads the results:
 
 ```cpp
-if ((cCoprocessor.Open(0, 0) != KERNAL_DEVICE_SUCCESS) ||
+if ((CCoprocessor::Allocate(&cCoprocessor, 1) != KERNAL_DEVICE_SUCCESS) ||
 	(cCoprocessor.Load("\\squares.cop", SQUARES_ID, SQUARES_VERSION, sizeof(SSquaresJob), SQUARES_TICKS) != KERNAL_DEVICE_SUCCESS))
 {
 	return;

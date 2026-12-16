@@ -132,10 +132,13 @@ int main(void)
 	for (i = 0; i < COPROC_MATRIX_UNITS; i++)
 	{
 		gacCoprocMatrix[i].Init();
-		if (gacCoprocMatrix[i].Open(0, i) != KERNAL_DEVICE_SUCCESS)
-		{
-			return 10;
-		}
+	}
+	if (CCoprocessor::Allocate(gacCoprocMatrix, COPROC_MATRIX_UNITS) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 10;
+	}
+	for (i = 0; i < COPROC_MATRIX_UNITS; i++)
+	{
 		if (gacCoprocMatrix[i].Load(COPROC_MATRIX_PROGRAM, COPROC_TEST_ID, COPROC_TEST_VERSION, sizeof(SCoprocTestJob), COPROC_MATRIX_TICKS) != KERNAL_DEVICE_SUCCESS)
 		{
 			return 11;

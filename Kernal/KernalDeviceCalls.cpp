@@ -313,6 +313,115 @@ KERNAL_NO_INLINE static uint16 KernalCloseHandle(uint16 uiHandle, uint8 uiOwner)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// uiCount units nobody has, uiOwner included, of this processor's boards
+// made by szManufacturer called szName, the first board's first, opened
+// for uiOwner with a handle for each in puiHandles: all of them, or none.
+// Every such board's gate is held throughout, so two programs that each
+// want more than half can't take some each.  KERNAL_DEVICE_IN_USE if too
+// few are free, KERNAL_DEVICE_NOT_FOUND if there are too few at all.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalAllocateHandles(const char* szManufacturer, const char* szName, uint16 uiCount, uint8 uiOwner, uint16* puiHandles)
+{
+	CKernalDriver*	pcDriver;
+	uint32			uiGates;
+	uint32			uiHandle;
+	uint16			uiBoard;
+	uint16			uiUnit;
+	uint16			uiUnits;
+	uint16			uiOpened;
+	uint16			uiResult;
+
+	uiGates = 0;
+	for (uiBoard = 0; (pcDriver = KernalFindDriver(szManufacturer, szName, uiBoard)) != NULL; uiBoard++)
+	{
+		uiGates |= KERNAL_GATE(pcDriver->GetSlot());
+	}
+	if (uiGates == 0)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+
+	KernalTakeGates(uiGates);
+	uiUnits = 0;
+	uiOpened = 0;
+	uiResult = KERNAL_DEVICE_SUCCESS;
+	for (uiBoard = 0; (uiResult == KERNAL_DEVICE_SUCCESS) && ((pcDriver = KernalFindDriver(szManufacturer, szName, uiBoard)) != NULL); uiBoard++)
+	{
+		for (uiUnit = 0; (uiResult == KERNAL_DEVICE_SUCCESS) && (uiOpened < uiCount) && (uiUnit < pcDriver->NumUnits()); uiUnit++)
+		{
+			if (pcDriver->IsFree(uiUnit, uiOwner))
+			{
+				uiResult = KernalOpenUnit(pcDriver, uiUnit, uiOwner, &uiHandle);
+				if (uiResult == KERNAL_DEVICE_BAD_UNIT)
+				{
+					//Not fitted, between others that are.
+					uiResult = KERNAL_DEVICE_SUCCESS;
+					continue;
+				}
+				if (uiResult == KERNAL_DEVICE_SUCCESS)
+				{
+					puiHandles[uiOpened] = (uint16)uiHandle;
+					uiOpened++;
+				}
+			}
+			uiUnits++;
+		}
+	}
+	if ((uiResult == KERNAL_DEVICE_SUCCESS) && (uiOpened < uiCount))
+	{
+		uiResult = (uiUnits < uiCount) ? KERNAL_DEVICE_NOT_FOUND : KERNAL_DEVICE_IN_USE;
+	}
+	while ((uiResult != KERNAL_DEVICE_SUCCESS) && (uiOpened > 0))
+	{
+		uiOpened--;
+		pcDriver = KernalOwnedDriver(puiHandles[uiOpened], uiOwner, &uiUnit);
+		KernalCloseUnit(pcDriver, uiUnit, uiOwner, puiHandles[uiOpened]);
+	}
+	KernalLeaveGates(uiGates);
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Allocates psCall's uiUnit units for the running call's process, the
+// handles written to its memory at uiValue.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE static uint16 KernalDeviceAllocateCall(const SKernalDeviceCall* psCall)
+{
+	char	szManufacturer[KERNAL_DEVICE_NAME_LENGTH];
+	char	szName[KERNAL_DEVICE_NAME_LENGTH];
+	uint16	auiHandles[KERNAL_MAX_HANDLES];
+	uint16	uiResult;
+	uint16	i;
+	uint8	uiOwner;
+
+	if ((psCall->uiUnit == 0) || !KernalUserString(psCall->uiAddress, szManufacturer, KERNAL_DEVICE_NAME_LENGTH) || !KernalUserString(psCall->uiLength, szName, KERNAL_DEVICE_NAME_LENGTH))
+	{
+		return KERNAL_DEVICE_BAD_ARGUMENT;
+	}
+	if (psCall->uiUnit > KERNAL_MAX_HANDLES)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+	uiOwner = KernalCallerOwner(KernalCallerID());
+	uiResult = KernalAllocateHandles(szManufacturer, szName, psCall->uiUnit, uiOwner, auiHandles);
+	if ((uiResult != KERNAL_DEVICE_SUCCESS) || KernalCopyToUser(psCall->uiValue, (uint8*)auiHandles, (uint32)psCall->uiUnit * sizeof(uint16)))
+	{
+		return uiResult;
+	}
+	for (i = 0; i < psCall->uiUnit; i++)
+	{
+		KernalCloseHandle(auiHandles[i], uiOwner);
+	}
+	return KERNAL_DEVICE_BAD_ARGUMENT;
+}
+
+
 static uint16 KernalDeviceCloseCall(uint16 uiHandle)
 {
 	return KernalCloseHandle(uiHandle, KernalCallerOwner(KernalCallerID()));
@@ -554,7 +663,7 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 	{
 		uiProcessor = 0;
 	}
-	else if ((sCall.uiCall != KERNAL_DEVICE_CALL_OPEN) && (sCall.uiHandle < KERNAL_FIRST_DEVICE_HANDLE))
+	else if ((sCall.uiCall != KERNAL_DEVICE_CALL_OPEN) && (sCall.uiCall != KERNAL_DEVICE_CALL_ALLOCATE) && (sCall.uiHandle < KERNAL_FIRST_DEVICE_HANDLE))
 	{
 		//The standard handles are the console's, which is MPU0's (C12).
 		uiProcessor = 0;
@@ -577,6 +686,9 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 		uiResult = KernalDeviceOpenCall(sCall.uiAddress, sCall.uiLength, sCall.uiHandle & KERNAL_DEVICE_SOCKET_MASK, sCall.uiUnit, &sCall.uiResult);
 		KernalCopyToUser(uiAddress + KERNAL_DEVICE_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
 		return uiResult;
+
+	case KERNAL_DEVICE_CALL_ALLOCATE:
+		return KernalDeviceAllocateCall(&sCall);
 
 	case KERNAL_DEVICE_CALL_CLOSE:
 		return KernalDeviceCloseCall(sCall.uiHandle);
@@ -666,6 +778,18 @@ void KernalCloseCallerHandles(uint16 uiCaller)
 			KernalCloseHandle((uint16)(((uint16)KernalProcessorNumber() << KERNAL_DEVICE_PROCESSOR_SHIFT) | (i + KERNAL_FIRST_DEVICE_HANDLE)), uiOwner);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiCount coprocessors nobody has allocated for the kernal or a driver,
+// all or none (KernalAllocateHandles).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalCoprocessorAllocate(uint16 uiCount, uint16* puiHandles)
+{
+	return KernalAllocateHandles(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, uiCount, KERNAL_DRIVER_KERNAL_OWNER, puiHandles);
 }
 
 

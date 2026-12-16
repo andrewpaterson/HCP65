@@ -693,6 +693,13 @@ extern "C" bool		KernalDeviceIsOpen(const char* szManufacturer, const char* szNa
 //*puiHandle is the handle.
 extern "C" uint16	KernalDeviceOpen(const char* szManufacturer, const char* szName, uint16 uiIndex, uint16 uiUnit, uint16* puiHandle);
 
+//Opens uiCount units of any of the boards made by szManufacturer called szName, whichever nobody has (the program
+//itself included: its own aren't given again), the first board's first: all of them, with a handle for each in
+//puiHandles, or none.  uiProcessor is KERNAL_DEVICE_ON's: whose boards, MPU0's if 0.  Each handle is then as
+//KernalDeviceOpen's.  It doesn't wait for units: KERNAL_DEVICE_IN_USE if there are too few free now,
+//KERNAL_DEVICE_NOT_FOUND if the boards haven't that many, free or not.
+extern "C" uint16	KernalDeviceAllocate(const char* szManufacturer, const char* szName, uint16 uiProcessor, uint16 uiCount, uint16* puiHandles);
+
 //Closes the handle.  The unit is let go when the program's last handle on it is closed.
 extern "C" uint16	KernalDeviceClose(uint16 uiHandle);
 
@@ -718,16 +725,18 @@ extern "C" uint16	KernalDeviceWait(uint16 uiHandle, uint32 uiValue, uint16 uiTic
 #define KERNAL_DEVICE_CALL_WRITE		4
 #define KERNAL_DEVICE_CALL_CONTROL		5
 #define KERNAL_DEVICE_CALL_WAIT			6
+#define KERNAL_DEVICE_CALL_ALLOCATE		7
 
 struct SKernalDeviceCall
 {
 	uint16	uiCall;			//+0   KERNAL_DEVICE_CALL_*.
-	uint16	uiHandle;		//+2   Open: the board's index.  Info: the index.
-	uint16	uiUnit;			//+4
+	uint16	uiHandle;		//+2   Open: the board's index.  Allocate: the processor's (KERNAL_DEVICE_ON).  Info: the index.
+	uint16	uiUnit;			//+4   Allocate: how many.
 	uint16	uiCode;			//+6   Control: the code.  Wait: the ticks.
-	uint32	uiValue;		//+8   Read and Write: the offset.  Control and Wait: the value.
-	uint32	uiAddress;		//+12  Read, Write and Info: the program's memory.  Open: the manufacturer.
-	uint32	uiLength;		//+16  Read and Write: the length.  Open: the name.
+	uint32	uiValue;		//+8   Read and Write: the offset.  Control and Wait: the value.  Allocate: the handles, in
+							//     the program's memory.
+	uint32	uiAddress;		//+12  Read, Write and Info: the program's memory.  Open and Allocate: the manufacturer.
+	uint32	uiLength;		//+16  Read and Write: the length.  Open and Allocate: the name.
 	uint32	uiResult;		//+20  Control: what it gives back.  Open: the handle.  Read and Write: the bytes moved.
 };
 

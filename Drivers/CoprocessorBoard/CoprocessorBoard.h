@@ -53,7 +53,6 @@ protected:
 };
 
 
-#define COPROCESSOR_BOARD_MAX_BOARDS		2		//Coprocessor Boards it drives (CoprocessorPlan.txt Q13).
 #define COPROCESSOR_BOARD_WINDOW_SIZE		0x400000	//A main memory window.
 
 

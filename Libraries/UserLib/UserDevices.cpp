@@ -76,6 +76,23 @@ extern "C" uint16 KernalDeviceOpen(const char* szManufacturer, const char* szNam
 //
 //
 //////////////////////////////////////////////////////////////////////////
+extern "C" uint16 KernalDeviceAllocate(const char* szManufacturer, const char* szName, uint16 uiProcessor, uint16 uiCount, uint16* puiHandles)
+{
+	SKernalDeviceCall	sCall;
+
+	UserDeviceCall(&sCall, KERNAL_DEVICE_CALL_ALLOCATE, uiProcessor);
+	sCall.uiUnit = uiCount;
+	sCall.uiValue = (uint32)puiHandles;
+	sCall.uiAddress = (uint32)szManufacturer;
+	sCall.uiLength = (uint32)szName;
+	return KernalDeviceCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalDeviceClose(uint16 uiHandle)
 {
 	SKernalDeviceCall	sCall;

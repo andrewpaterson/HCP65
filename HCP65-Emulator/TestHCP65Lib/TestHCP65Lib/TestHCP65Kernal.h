@@ -254,6 +254,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_MATRIX_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorMatrix.xml"
 #define TEST_HCP65_COPROC_KERNAL_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorKernal.xml"
 #define TEST_HCP65_COPROC_SHARE_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorShare.xml"	//Mainboard Full.
+#define TEST_HCP65_COPROC_SHARE_TWO_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorShareTwo.xml"	//With two Coprocessor Boards.
 #define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
 #define TEST_HCP65_CLOCK_MACHINE	TEST_HCP65_MACHINES _FS_ "Clock.xml"

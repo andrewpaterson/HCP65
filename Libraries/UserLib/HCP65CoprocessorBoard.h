@@ -6,11 +6,14 @@
 //The HCP65 Coprocessor Board (HCP65Lib/HCP65Coprocessor.h has the board) through its driver, \OS\Drivers\COPROC.DRV:
 //open a coprocessor with KernalDeviceOpen(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, board, coprocessor,
 //&handle) (HCP65User.h).  Up to four W65C816s at 40MHz, each with 1MB of its own that only it sees while it runs.
-//Each is a unit: the process that opens it owns it until it closes it or ends, when the driver holds it in reset.
+//Each is a unit: the program that opens it, on whichever processor it runs, has it until it closes it or ends, when the
+//driver holds it in reset.  A program that needs some, whichever they are, has them allocated (KernalDeviceAllocate):
+//as many as it asks for, on any of the boards, or none.
 #define COPROCESSOR_BOARD_MANUFACTURER	"HCP65"
 #define COPROCESSOR_BOARD_NAME			"Coprocessor Board"
 
 #define COPROCESSOR_BOARD_UNITS			4			//The units are the coprocessors fitted: 0 and 1 on Main, 2 and 3 on Additional.
+#define COPROCESSOR_BOARD_MAX_BOARDS	2			//Coprocessor Boards the driver drives (CoprocessorPlan.txt Q13).
 #define COPROCESSOR_MEMORY_SIZE			0x100000	//A coprocessor's memory; it sees it again every 16 banks.
 #define COPROCESSOR_TOUCH_ADDRESS		0x0FFFFF	//Reading or writing it tells the main processor (INT n).
 
@@ -163,8 +166,9 @@ public:
 #define COPROCESSOR_JOB_FAILED_RESULT	0x82	//Finish: the job failed; GetError says why.
 
 
-//A coprocessor program run from a host program (UserLib/UserCoprocessor.cpp, over COPROC.DRV's device calls): Open a
-//coprocessor, Load a .cop onto it (it is started and runs to its job loop, and its job block is checked against the
+//A coprocessor program run from a host program (UserLib/UserCoprocessor.cpp, over COPROC.DRV's device calls): Allocate
+//as many coprocessors as it needs (KERNAL_DEVICE_IN_USE if that many aren't free, and it has none), or Open one in
+//particular, Load a .cop onto it (it is started and runs to its job loop, and its job block is checked against the
 //shared header's ID, version and size), then for each job Write its inputs into the job block (GetJob is its address
 //in the coprocessor's memory), Start(command), Finish(ticks) and Read the results.  The coprocessor is stopped between
 //jobs, so its memory is the host's to read and write: through Read and Write, or in place once Map has mapped it into
@@ -181,6 +185,7 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
+	static uint16	Allocate(CCoprocessor* pacCoprocessors, uint16 uiCount);
 	uint16	Open(uint16 uiBoard, uint16 uiCoprocessor);
 	uint16	Close(void);
 	uint16	Load(const char* szPath, uint32 uiID, uint16 uiVersion, uint32 uiSize, uint16 uiTicks);

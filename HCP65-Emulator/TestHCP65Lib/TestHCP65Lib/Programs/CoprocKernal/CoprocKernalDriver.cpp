@@ -11,7 +11,7 @@
 #define COPROC_KERNAL_TICKS		(KERNAL_TICKS_PER_SECOND * 4)
 
 
-//A driver that uses a coprocessor as the kernal or any driver would: COPROC_KERNAL_RUN (CoprocKernal.h).
+//A driver that uses coprocessors as the kernal or any driver would: COPROC_KERNAL_* (CoprocKernal.h).
 class CKernalCoprocKernal : public CKernalDriver
 {
 public:
@@ -144,8 +144,32 @@ static uint32 CoprocKernalRun(uint16 uiHandle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiCount allocated for the kernal and closed: what allocating gave.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 CoprocKernalAllocate(uint16 uiCount)
+{
+	uint16	auiHandles[COPROC_KERNAL_UNITS + 1];
+	uint16	uiResult;
+	uint16	i;
+
+	uiResult = KernalCoprocessorAllocate(uiCount, auiHandles);
+	for (i = 0; (i < uiCount) && (uiResult == KERNAL_DEVICE_SUCCESS); i++)
+	{
+		if (KernalCoprocessorClose(auiHandles[i]) != KERNAL_DEVICE_SUCCESS)
+		{
+			return COPROC_KERNAL_OPEN_FAILED;
+		}
+	}
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // COPROC_KERNAL_RUN on coprocessor uiValue: opened for the kernal, run
-// and closed.
+// and closed.  COPROC_KERNAL_ALLOCATE: uiValue of them (no more than the
+// machine's and one).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocKernal::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, uint32* puiResult)
@@ -153,6 +177,11 @@ uint16 CKernalCoprocKernal::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue
 	uint16	uiHandle;
 	uint16	uiResult;
 
+	if ((uiCode == COPROC_KERNAL_ALLOCATE) && (uiValue <= COPROC_KERNAL_UNITS + 1))
+	{
+		*puiResult = CoprocKernalAllocate((uint16)uiValue);
+		return KERNAL_DRIVER_SUCCESS;
+	}
 	if (uiCode != COPROC_KERNAL_RUN)
 	{
 		return KERNAL_DRIVER_NOT_SUPPORTED;

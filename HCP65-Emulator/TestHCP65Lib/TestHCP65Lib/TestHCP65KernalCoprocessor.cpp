@@ -326,6 +326,8 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 //  - While one waits for a coprocessor another loads the board's next
 //    one and runs a job on it, and another asks MPU0 for a file's size.
 //  - A program ended in its wait gives its coprocessor back.
+//  - Two that allocate three at once: one has them and the other none.
+//    With two boards, two have four each.
 //  - Programs opening boards at once are given different handles.
 // Each check's line is printed if one failed, or with
 // TEST_HCP65_VERBOSE.
@@ -369,6 +371,7 @@ static void TestKernalCoprocessorShareFull(STestKernal* psKernal, const char* sz
 void TestHCP65KernalCoprocessorShare(STestKernal* psKernal)
 {
 	TestKernalCoprocessorShareFull(psKernal, TEST_HCP65_COPROC_SHARE_MACHINE, TEST_HCP65_COPROC_SHARE_PATH " 1\r\nconsole uart\r\n");
+	TestKernalCoprocessorShareFull(psKernal, TEST_HCP65_COPROC_SHARE_TWO_MACHINE, TEST_HCP65_COPROC_SHARE_PATH " 2\r\nconsole uart\r\n");
 	TestKernalRunCoprocessorHost(psKernal, TEST_HCP65_COPROC_SHARE_SMALL_IMAGE, TEST_HCP65_COPROC_SHARE_PATH, TEST_HCP65_COPROC_SHARE, TEST_HCP65_COPROC_MACHINE, 2);
 }
 
@@ -376,8 +379,8 @@ void TestHCP65KernalCoprocessorShare(STestKernal* psKernal)
 //////////////////////////////////////////////////////////////////////////
 //
 // HCP65/Templates/Coprocessor, the coprocessor program template: its
-// host, Host.cpp as \host.exe, loads squares.cop (Squares.cpp) into
-// coprocessor 0, gives it a job and checks its squares.
+// host, Host.cpp as \host.exe, loads squares.cop (Squares.cpp) into a
+// coprocessor, gives it a job and checks its squares.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal)

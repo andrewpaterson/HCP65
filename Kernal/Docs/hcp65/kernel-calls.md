@@ -309,9 +309,10 @@ do.  They are system calls too.
 ## Devices
 
 The boards in the device sockets, through their drivers: [`KernalDeviceInfo`], [`KernalDeviceIsOpen`],
-[`KernalDeviceOpen`], [`KernalDeviceClose`], [`KernalDeviceRead`], [`KernalDeviceWrite`],
+[`KernalDeviceOpen`], [`KernalDeviceAllocate`], [`KernalDeviceClose`], [`KernalDeviceRead`], [`KernalDeviceWrite`],
 [`KernalDeviceControl`] and [`KernalDeviceWait`] ([Devices and Main Memory](devices.md#using-a-board-from-a-program)).
-A program opens a unit of a board and gets a handle, which the other calls take; the kernel has 32
+A program opens a unit of a board, or has so many allocated (any that nobody has, all or none), and
+gets a handle for each, which the other calls take; the kernel has 32
 handles for all the programs together, on each processor.  Waits are in ticks, 256 to a second.  On
 Mainboard Full a board on another processor is opened with that processor's number in the index's
 high byte ([`KERNAL_DEVICE_ON`]), and the handle has it too.

@@ -84,6 +84,7 @@ public:
 	uint16			Open(uint16 uiUnit, uint8 uiProcess);
 	void			Close(uint16 uiUnit, uint8 uiProcess);
 	bool			IsOpen(void);
+	bool			IsFree(uint16 uiUnit, uint8 uiProcess);
 	virtual uint16	Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone);
 	virtual uint16	Write(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone);
 	virtual uint16	Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, uint32* puiResult);

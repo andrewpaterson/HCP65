@@ -10,6 +10,19 @@
 #define COPROC_KERNAL_UNIT		1
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The driver's allocating of uiCount gives uiExpected (KERNAL_DEVICE_*).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool CoprocKernalAllocates(uint16 uiHandle, uint16 uiCount, uint16 uiExpected)
+{
+	uint32	uiResult;
+
+	return (KernalDeviceControl(uiHandle, COPROC_KERNAL_ALLOCATE, uiCount, &uiResult) == KERNAL_DEVICE_SUCCESS) && (uiResult == uiExpected);
+}
+
+
 int main(void)
 {
 	CCoprocessor	cCoprocessor;
@@ -31,7 +44,16 @@ int main(void)
 	{
 		return 3;
 	}
+	//Nor can it be allocated it: the other one only.
+	if (!CoprocKernalAllocates(uiHandle, COPROC_KERNAL_UNITS, KERNAL_DEVICE_IN_USE) || !CoprocKernalAllocates(uiHandle, COPROC_KERNAL_UNITS - 1, KERNAL_DEVICE_SUCCESS))
+	{
+		return 5;
+	}
 	cCoprocessor.Close();
+	if (!CoprocKernalAllocates(uiHandle, COPROC_KERNAL_UNITS, KERNAL_DEVICE_SUCCESS) || !CoprocKernalAllocates(uiHandle, COPROC_KERNAL_UNITS + 1, KERNAL_DEVICE_NOT_FOUND))
+	{
+		return 6;
+	}
 
 	//Free, the driver opens it, runs a job through the kernal and closes it.
 	if ((KernalDeviceControl(uiHandle, COPROC_KERNAL_RUN, COPROC_KERNAL_UNIT, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 0))

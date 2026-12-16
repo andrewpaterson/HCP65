@@ -8,8 +8,8 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Loads squares.cop into the first Coprocessor Board's first
-// coprocessor, gives it one job and checks what it did.  Returns 0 if
+// Loads squares.cop into a coprocessor nobody is using, gives it one job
+// and checks what it did.  Returns 0 if
 // every value was squared, otherwise the step that went wrong.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -29,7 +29,7 @@ int main(void)
 
 	cCoprocessor.Init();
 	iResult = 0;
-	if (cCoprocessor.Open(0, 0) != KERNAL_DEVICE_SUCCESS)
+	if (CCoprocessor::Allocate(&cCoprocessor, 1) != KERNAL_DEVICE_SUCCESS)
 	{
 		iResult = 1;
 	}

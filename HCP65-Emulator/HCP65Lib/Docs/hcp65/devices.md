@@ -226,6 +226,10 @@ A program uses a board through its driver with the device calls (`HCP65User.h`):
   drivers give the program the whole board while it has any unit open, so no other program can
   open one; a driver whose units are separate gives each unit its own program (the UART Board's two
   ports, the VIA Board's eight VIAs, the PS2 Board's two ports).
+- `KernalDeviceAllocate(manufacturer, name, processor, count, handles)` opens `count` units that nobody has, the
+  program itself included, of any of that processor's boards of that kind ([`KERNAL_DEVICE_ON`]'s, MPU0's if 0), the
+  first board's first.  It opens all of them, with a handle for each, or none.  It doesn't wait:
+  [`KERNAL_DEVICE_IN_USE`] says too few are free now, [`KERNAL_DEVICE_NOT_FOUND`] that the boards haven't so many.
 - [`KernalDeviceRead`], [`KernalDeviceWrite`], [`KernalDeviceControl`] and [`KernalDeviceWait`] take the
   handle.  Read and write say how many bytes they moved: a unit that is a stream (a UART port) reads
   what has arrived, which may be nothing.  What a unit, an offset, a control code or a wait value
@@ -285,6 +289,8 @@ The board has up to four W65C816s at 40MHz, each with 1MB of memory of its own, 
 a lot of processing (matrices, say).  Its driver, `COPROC.DRV`, stops every coprocessor and holds it
 in reset as it loads.  Each coprocessor fitted is a unit, and each can be opened by a different
 program, on any processor.  Opening a unit, or closing it (or the program exiting), resets the coprocessor.
+A program seldom minds which coprocessors it has, so it has them allocated ([`CCoprocessor::Allocate`], over
+[`KernalDeviceAllocate`]): as many as it asks for, on any of the boards, or none.
 
 - [`KernalDeviceWrite`] and [`KernalDeviceRead`] move bytes to and from the coprocessor's memory:
   the offset is the coprocessor's own address, `0` to `$0F:FFFF`.  They are refused
@@ -303,7 +309,8 @@ program, on any processor.  Opening a unit, or closing it (or the program exitin
   them.  While it is mapped [`COPROCESSOR_BOARD_RUN`] is refused with [`KERNAL_DEVICE_IN_USE`];
   [`COPROCESSOR_BOARD_UNMAP`], closing the unit or the program ending takes the map out.
 - The kernal and drivers use the coprocessors the same way, with the same ownership: the first to open
-  a coprocessor has it until it closes it.  [`KernalCoprocessorOpen`] opens one of a board's
+  a coprocessor has it until it closes it.  [`KernalCoprocessorAllocate`] opens as many as it is asked for, or
+  none; [`KernalCoprocessorOpen`] opens one of a board's
   coprocessors for the kernal (a program's open is then [`KERNAL_DEVICE_IN_USE`], and the kernal's is
   while a program has it), [`KernalCoprocessorControl`] takes the codes above,
   [`KernalCoprocessorWait`] waits for its touch, and [`KernalCoprocessorClose`] lets it go.  For the
@@ -353,7 +360,8 @@ If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fa
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
 
-[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Open`] opens a unit,
+[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Allocate`] has units
+allocated for an array of them ([`CCoprocessor::Open`] opens one in particular),
 [`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
 says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
 struct's [`offsetof`]); calls [`CCoprocessor::Start`] with the command, then [`CCoprocessor::Finish`] (which

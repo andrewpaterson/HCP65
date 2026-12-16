@@ -1,6 +1,6 @@
-Status: in progress 2026-12-16 — B1, W15 and B2 built with their tests; the user said to build B1, B2 and B4 ("Part 1")
-Next: B4 (with its tests from B5); A1 to A9 and B3 wait for the user's go
-Waiting on the user: the go for Part A and for B3, once B4 is built
+Status: in progress 2026-12-16 — B1, B2, W15 and B4's allocating built with their tests; the user said to build B1, B2 and B4 ("Part 1")
+Next: B4's last bullet but one, Raster65Host and DRGView on allocated coprocessors; A1 to A9 and B3 wait for the user's go
+Waiting on the user: the go for Part A and for B3
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -280,8 +280,13 @@ B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not UserLib: a
       once, keeps their order (the first is the geometry's, the rest the bands'), and keeps them from scene to scene, so
       no other program can take them in between.  Close still gives them all back on every way out.
     - The handles are counted first too: KERNAL_DEVICE_NO_HANDLES, and nothing opened, if there aren't enough.
-    - W15: the handle's entry is found after the gates are taken.
+    - W15: the handle's entry is found after the gates are taken (built with B1).
     The call is KernalCallDevice's, so it works for any board's units; only the coprocessors use it for now (R2).
+    Built 2026-12-16: KernalDeviceAllocate (KERNAL_DEVICE_CALL_ALLOCATE) and the kernal's KernalCoprocessorAllocate, both
+    over KernalAllocateHandles (KernalDeviceCalls.cpp), and CCoprocessor::Allocate, which CoprocMatrix uses.  It opens
+    what is free and closes it again if that isn't enough, rather than counting the units and the handles first: the
+    boards' gates are held throughout, so nobody sees it.  share.exe's Ask, Allocate and Two boards checks.  The
+    coprocessor template's host has its coprocessor allocated too.
 B5  Tests, TestHCP65KernalFull's unless it says.  Those for W10, W11, W12 and W15 are written first and seen to fail, as
     the faults were found by reading:
     - Two programs on MPU1 wanting one coprocessor: the second gets KERNAL_DEVICE_IN_USE, and the first's still runs.
@@ -355,7 +360,8 @@ B1, B2 and B4 first, with their tests from B5: W10, W11 and W15 are faults today
 program (B1).  Then A1 to A5 and A7 with A8's tests, A9, and A6 if it is worth it.  Then B3.  The two parts don't need
 each other, so this can change.
 
-Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17); measured again before A2.  The NMI handler and
+Room: OS.SYS had 16,455 bytes free on 2026-12-15 (ThreadsPlan.txt Q17) and has 14,939 with B1, B2 and B4 (2026-12-16,
+Release, hcp65build); measured again before A2.  The NMI handler and
 A4's code must stay in MPU RAM, out of the seldom code, and A5's too if a driver calls it from its blits.
 
 Shared with the other sessions: Raster65Host.cpp, COPROC.DRV and VIDEO.DRV are DRGView's as well.  The session that works

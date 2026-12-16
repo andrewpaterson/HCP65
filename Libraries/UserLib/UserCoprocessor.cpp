@@ -28,6 +28,44 @@ void CCoprocessor::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiCount coprocessors nobody has, on any of the Coprocessor Boards, each
+// held in reset, for the uiCount at pacCoprocessors, none of which may
+// have one: all of them or none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCoprocessor::Allocate(CCoprocessor* pacCoprocessors, uint16 uiCount)
+{
+	uint16	auiHandles[COPROCESSOR_BOARD_MAX_BOARDS * COPROCESSOR_BOARD_UNITS];
+	uint16	uiResult;
+	uint16	i;
+
+	if (uiCount > COPROCESSOR_BOARD_MAX_BOARDS * COPROCESSOR_BOARD_UNITS)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+	for (i = 0; i < uiCount; i++)
+	{
+		if (pacCoprocessors[i].mbOpen)
+		{
+			return KERNAL_DEVICE_IN_USE;
+		}
+	}
+	uiResult = KernalDeviceAllocate(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, 0, uiCount, auiHandles);
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return uiResult;
+	}
+	for (i = 0; i < uiCount; i++)
+	{
+		pacCoprocessors[i].muiHandle = auiHandles[i];
+		pacCoprocessors[i].mbOpen = true;
+	}
+	return KERNAL_DEVICE_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Coprocessor uiCoprocessor of the uiBoard'th Coprocessor Board, held in
 // reset.
 //
