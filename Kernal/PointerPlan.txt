@@ -1,6 +1,5 @@
 Status: in progress 2026-12-17 — steps 0, 1 and 2 built: the kernal keeps the mouse and draws the pointer in the blank
 Next: step 3, when the user says
-Waiting on the user: Q8 (the largest pointer image), built as its recommendation meanwhile
 
 The kernal's pointer - plan
 ===========================
@@ -286,6 +285,7 @@ Q8  The largest pointer image.  A move takes about 77 cycles a pixel (step 2's c
     A.  Up to 16 by 16, refused in a mode whose blank can't move it, the arrow again in such a mode (recommended,
         built): a program's own pointer works in 640 by 480 and 320 by 240 up to 16 by 16, and about 12 by 12 in the
         larger modes.
+    The user chose 2026-12-17: A, as built.
     B.  12 by 12 everywhere: the same in every mode, but no larger pointer in 640 by 480.
     C.  Larger, drawn over several blanks a part at a time: a large pointer tears as it moves, and the code is more.
 
