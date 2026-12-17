@@ -1,6 +1,6 @@
 Status: not started 2026-12-17 — planned with the user and checked against the code; nothing built or measured
 Next: step 0, the Video Board's schematic first (0c), then the measurements
-Waiting on the user: how the window's passes are freed from the scene's frames (Left for another plan, L1)
+Waiting on the user: nothing (Q2 and L1 answered 2026-12-17; Q3 is asked after step 0c)
 
 The kernal's pointer - plan
 ===========================
@@ -174,8 +174,9 @@ Q1  How the kernal reports its pointer's position to the emulator.  Answered 202
         boot, nothing a move.
     B.  A message on the debug port each time the pointer moves: cycles in the handler on every move.
 
-Q2  Whether a correction (step 5b) is made while a button is down.  Not asked yet: after the first correction they
-    should be a pixel or two, which DRGView's drag wouldn't show.  Step 0b's log says whether that is so.
+Q2  Whether a correction (step 5b) is made while a button is down.  Answered 2026-12-17: always.  After the first
+    correction they should be a pixel or two, which DRGView's drag wouldn't show, and the pointers never part in a long
+    drag.  Step 0b's log still says how large they are.
 
 Q3  Step 2's way.  Not asked yet: step 0c first.  If the Video Board needs a change to show a pointer, the change and
     what it costs are put to the user before either way is built.
@@ -187,11 +188,13 @@ Left for another plan
 L1  The window still reacts once a tick.  The kernal's pointer moves at every blank, but a hover, a menu or a click
     is handled when the window next passes, and DRGView's tick is a scene's frame, waiting inside NextFrame.  The
     user, 2026-12-17: "the UI will still render / react slowly so it's frame rate needs to be decouple from the DRG
-    scene drawing *somehow*."  Put to the user and not yet chosen:
+    scene drawing *somehow*."  Put to the user, who chose 2026-12-17: B now, D later.  B is a plan of its own, not
+    written yet; D is planned once B shows what the window costs alone.
     B.  NextFrame as a step that never waits (it does what is ready and returns), the window passing between steps on
-        its own thread: no locking; a pass with nothing to do must be cheap.  My recommendation.
+        its own thread: no locking; a pass with nothing to do must be cheap.  Chosen, first.
     C.  The scene on a thread of its own: locking around the shows and the frame, and one processor between the two.
     D.  The scene's driver on MPU1, the frame in a shared bank, MPU0 with the window and the shows: the largest.
+        Chosen, after B.
     Whichever it is, a window's show and a scene's that fall in the same blank are one show.
 
 L2  Capturing the host's mouse (click to capture, a key to let go) for a program that needs movement without end:
