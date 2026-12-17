@@ -185,12 +185,13 @@ struct SKernalProgramInfo
 //Starts the executable szPath as a new program, the caller's child, in the background with szArguments
 //(SKernalCommandLine) and uiFlags (KERNAL_START_*); its ID goes in *puiProgram.  KERNAL_RESULT_SUCCESS or why it
 //couldn't start (KERNAL_RESULT_NO_PROCESS: 13 are running).  On Mainboard Full a program on MPU0 starts one on the
-//least busy processor (Kernal/MultiprocessingPlan.txt C10: 2 for each program that runs, 1 for each that sleeps;
-//MPU0 if they are as busy), or on the one KERNAL_START_ON names, and it stays there; a program on MPU1 or MPU2 starts
-//one on its own processor.  One on MPU1 or MPU2 reads files through MPU0 (C1); KERNAL_RESULT_NO_PROCESSOR if that
-//processor isn't up.  Every program's ID has its processor's number above KERNAL_PROGRAM_PROCESSOR_SHIFT (C15):
-//KernalWaitForProgram, KernalEndProgram, KernalNextProgram and KernalGiveConsole take any.  The console and the screen
-//are MPU0's: a program on MPU1 or MPU2 uses them as one on MPU0 does, its calls carried there (C12).
+//least busy processor (2 for each program that runs, 1 for each that sleeps; MPU0 if they are as busy: the kernal's
+//design page, Kernal/Docs/hcp65/design/kernal.md, On Mainboard Full), or on the one KERNAL_START_ON names, and it
+//stays there; a program on MPU1 or MPU2 starts one on its own processor.  One on MPU1 or MPU2 reads files through
+//MPU0; KERNAL_RESULT_NO_PROCESSOR if that processor isn't up.  Every program's ID has its processor's number above
+//KERNAL_PROGRAM_PROCESSOR_SHIFT: KernalWaitForProgram, KernalEndProgram, KernalNextProgram and KernalGiveConsole take
+//any.  The console and the screen are MPU0's: a program on MPU1 or MPU2 uses them as one on MPU0 does, its calls
+//carried there.
 extern "C" uint16	KernalStartProgram(const char* szPath, const char* szArguments, uint16 uiFlags, uint16* puiProgram);
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
@@ -270,7 +271,7 @@ struct SKernalProgramCall
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall) noexcept;
 
 
-//Threads (UserThreads.cpp, COP 19; Kernal/ThreadsPlan.txt).  A program's threads share all of its memory, bank 0 too,
+//Threads (UserThreads.cpp, COP 19; Kernal/Docs/hcp65/design/kernal.md, Threads).  A program's threads share all of its memory, bank 0 too,
 //so a pointer to one's local works in another.  Each thread's stack is a part of the program's bank 0: main's from
 //$EFFF down, the threads' from $0200 up, each with a canary at its bottom that the kernal checks at the thread's kernal
 //calls (a stack grown past it ends the program, KERNAL_RESULT_STACK_OVERFLOW).  A thread takes one of the 13 places
@@ -310,7 +311,7 @@ extern "C" void		KernalYield(void) noexcept;
 //The calling thread's ID (main's is the program's own ID).
 extern "C" uint16	KernalThreadID(void);
 
-//Waiting on a word (Kernal/ThreadsPlan.txt T4: a futex), for locks between a program's threads: a lock is a word taken
+//Waiting on a word (a futex), for locks between a program's threads: a lock is a word taken
 //with an atomic exchange (Libc65's <atomic>), and only a thread that finds it taken calls the kernal (about 3,100
 //cycles).  KernalWaitOnAddress sleeps until another of the program's threads calls KernalWakeAddress on puiWord, for
 //up to uiTicks (or KERNAL_WAIT_FOREVER), but only if *puiWord holds uiValue: the kernal reads it, and nothing runs
@@ -534,8 +535,8 @@ extern "C" uint16	KernalLoadMathTables(void);
 //kernal closes the program's files when it ends.  Paths are full FAT paths ("\\TESTBASE\\Output\\A.txt"); Libc65's
 //host.h joins relative ones to the program's folder.  Files are at most 4GB (FAT's), and offsets 32 bit.  At most
 //KERNAL_MAX_OPEN_FILES are open at once among all the programs: each is a CFatFile and its cluster's buffer in the
-//kernal's main memory heap (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).  TestBaseLib has up to 48 open at once
-//(T8).
+//kernal's main memory heap (Kernal/Docs/hcp65/design/kernal.md, Open files).  TestBaseLib has up to 48 open at
+//once.
 #define KERNAL_MAX_OPEN_FILES		64
 
 #define KERNAL_FILE_READ			0x01		//KernalFileOpen's modes (Libc65's host.h's HOST_*).
