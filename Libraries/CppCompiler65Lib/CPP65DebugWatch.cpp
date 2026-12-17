@@ -1100,7 +1100,7 @@ bool CCPP65DebugWatch::Decay(SCPP65DebugValue* psValue)
 // a float's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCPP65DebugWatch::Number(SCPP65DebugValue* psValue, int64* piValue, double* pdValue, bool* pbFloat)
+bool CCPP65DebugWatch::Number(SCPP65DebugValue* psValue, int64* piValue, double* pfValue, bool* pbFloat)
 {
 	SAsmDebugType*		psType;
 	uint64				uiValue;
@@ -1124,11 +1124,11 @@ bool CCPP65DebugWatch::Number(SCPP65DebugValue* psValue, int64* piValue, double*
 	else if (*pbFloat && (psType->uiBytes == sizeof(float)))
 	{
 		memcpy(&f, &uiValue, sizeof(f));
-		*pdValue = f;
+		*pfValue = f;
 	}
 	else if (*pbFloat)
 	{
-		memcpy(pdValue, &uiValue, sizeof(*pdValue));
+		memcpy(pfValue, &uiValue, sizeof(*pfValue));
 	}
 	return true;
 }

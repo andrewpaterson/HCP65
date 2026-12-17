@@ -183,7 +183,7 @@ bool IR816MovesS(CIRW65C816Code* pcCode, size uiLine)
 // address may be passed on), unless only to move S (IR816MovesS).
 //
 //////////////////////////////////////////////////////////////////////////
-bool IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* abRead)
+bool IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* puiRead)
 {
 	SIRW65C816Line	sLine;
 	const char*	szOperand;
@@ -192,7 +192,7 @@ bool IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* abRead)
 	int			i;
 	size		ui;
 
-	memset(abRead, 0, IR816_DIRECT_PAGE);
+	memset(puiRead, 0, IR816_DIRECT_PAGE);
 	for (ui = uiFrom; ui < pcCode->NumLines(); ui++)
 	{
 		if (!pcCode->Instruction(ui, &sLine) || pcCode->IsComment(ui))
@@ -217,7 +217,7 @@ bool IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* abRead)
 			{
 				return true;
 			}
-			memset(&abRead[IR816_SCRATCH_FIRST], 1, IR816_SCRATCH_END - IR816_SCRATCH_FIRST);
+			memset(&puiRead[IR816_SCRATCH_FIRST], 1, IR816_SCRATCH_END - IR816_SCRATCH_FIRST);
 			continue;
 		}
 		szOperand = sLine.szOperand;
@@ -249,10 +249,10 @@ bool IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* abRead)
 			{
 				return true;
 			}
-			abRead[iOffset + i] = 1;
+			puiRead[iOffset + i] = 1;
 		}
 	}
-	pcCode->MarkKept(abRead);
+	pcCode->MarkKept(puiRead);
 	return false;
 }
 

@@ -279,7 +279,7 @@ void		IR816UpdateHeld(SIRHeld* psHeld, SIRW65C816Line* psLine, CIR816HeldValues*
 bool		IR816MentionsNear(const char* szOperand, size uiOperand, int32 iOffset);
 bool		IR816DeadStore(CIRW65C816Code* pcCode, size uiFrom, const char* szWord, size uiWord);
 bool		IR816MovesS(CIRW65C816Code* pcCode, size uiLine);
-bool		IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* abRead);
+bool		IR816FindReads(CIRW65C816Code* pcCode, size uiFrom, uint8* puiRead);
 
 //IRW65C816Runtime.cpp: how a runtime routine (in Libc65's IRW65C816Runtime-*.asm) takes its operands.
 bool		IR816IndexedRoutine(const char* szOperand, size uiOperand);

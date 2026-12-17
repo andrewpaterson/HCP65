@@ -93,7 +93,7 @@ protected:
 	bool		AddressOf(SCPP65DebugValue* psValue);
 	bool		Decay(SCPP65DebugValue* psValue);
 
-	bool		Number(SCPP65DebugValue* psValue, int64* piValue, double* pdValue, bool* pbFloat);
+	bool		Number(SCPP65DebugValue* psValue, int64* piValue, double* pfValue, bool* pbFloat);
 	uint32		IntegerType(size uiBytes, bool bSigned);
 	uint32		BuiltIn(const char* szName, EAsmDebugType eKind, uint8 uiFlags, uint32 uiBytes);
 	uint32		BuiltInBytes(const struct SCPP65WatchBuiltIn* psBuiltIn);

@@ -1072,11 +1072,11 @@ bool CIRW65C816Backend::DebugPlace(SIRReference sValue, CChars* pszPlace)
 // The text passes take out stores to direct page words nothing reads
 // (RemoveUnreadStores: neither byte; AlignFrame's argument copies), so a
 // value with a word of its place (pcWritten's mauiPlaceBytes) not read
-// (abRead) in the finished code may never be there: its place markers say
+// (puiRead) in the finished code may never be there: its place markers say
 // none.
 //
 //////////////////////////////////////////////////////////////////////////
-void CIRW65C816Backend::UnreadPlaces(CChars* pszCode, CIRW65C816Written* pcWritten, uint8* abRead)
+void CIRW65C816Backend::UnreadPlaces(CChars* pszCode, CIRW65C816Written* pcWritten, uint8* puiRead)
 {
 	CChars		szOut;
 	const char*	szText;
@@ -1105,7 +1105,7 @@ void CIRW65C816Backend::UnreadPlaces(CChars* pszCode, CIRW65C816Written* pcWritt
 			bRead = true;
 			for (iByte = iOffset; (iByte < iOffset + iBytes) && (iByte + 1 < IR816_DIRECT_PAGE); iByte += 2)
 			{
-				bRead &= (abRead[iByte] != 0) || (abRead[iByte + 1] != 0);
+				bRead &= (puiRead[iByte] != 0) || (puiRead[iByte + 1] != 0);
 			}
 			if (!bRead)
 			{

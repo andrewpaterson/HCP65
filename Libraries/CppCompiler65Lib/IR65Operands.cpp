@@ -778,7 +778,7 @@ void CIR65Selector::Push(SIRReference sValue, SIRType sType)
 // A or B; cRegister is set to X or Y if it uses one.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIR65Selector::PureMemoryOperand(SIRReference sAddress, CChars* pszOperand, char* pcRegister)
+bool CIR65Selector::PureMemoryOperand(SIRReference sAddress, CChars* pszOperand, char* szRegister)
 {
 	SIR65Place*		psPlace;
 	SIR65Place*		psBase;
@@ -807,7 +807,7 @@ bool CIR65Selector::PureMemoryOperand(SIRReference sAddress, CChars* pszOperand,
 			psBase = mpcBackend->mcPlaces.PlaceOf(sBase);
 			if (mpcBackend->mcPlaces.IsAddressRegister(psBase))
 			{
-				*pcRegister = mpcBackend->mcPlaces.RegisterName(psBase)[0];
+				*szRegister = mpcBackend->mcPlaces.RegisterName(psBase)[0];
 			}
 			else if ((psBase->uiKind != IR65P_FrameAddress) && (psBase->uiKind != IR65P_ArgumentAddress))
 			{
@@ -821,7 +821,7 @@ bool CIR65Selector::PureMemoryOperand(SIRReference sAddress, CChars* pszOperand,
 		{
 			return false;
 		}
-		*pcRegister = mpcBackend->mcPlaces.RegisterName(psPlace)[0];
+		*szRegister = mpcBackend->mcPlaces.RegisterName(psPlace)[0];
 		MemoryOperand(sAddress, pszOperand, NULL);
 		return true;
 	case IR65P_FrameAddress:

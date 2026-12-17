@@ -272,7 +272,7 @@ public:
 	CIRWrittenFunction*	TakeWritten(void) override;
 	int32			VariableSlotPlace(SIRInstruction* psSlot) override;
 	bool			DebugPlace(SIRReference sValue, CChars* pszPlace) override;
-	void			UnreadPlaces(CChars* pszCode, CIRW65C816Written* pcWritten, uint8* abRead);
+	void			UnreadPlaces(CChars* pszCode, CIRW65C816Written* pcWritten, uint8* puiRead);
 	int32			VariableSlotBytes(SIRInstruction* psSlot);
 	void			FinishFunction(CChars* pszCode, const char* szLabel, CIRWrittenFunction* pcWritten, bool bRecursive, CAsmProfile* pcProfile) override;
 	void			MarkExits(void);

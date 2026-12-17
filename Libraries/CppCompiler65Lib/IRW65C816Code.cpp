@@ -1176,16 +1176,16 @@ bool CIRW65C816Code::IsKept(int32 iOffset, int32 iBytes)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kept bytes marked read in abRead (a byte for each of the direct
+// The kept bytes marked read in puiRead (a byte for each of the direct
 // page's, IR816FindReads).
 //
 //////////////////////////////////////////////////////////////////////////
-void CIRW65C816Code::MarkKept(uint8* abRead)
+void CIRW65C816Code::MarkKept(uint8* puiRead)
 {
 	int32	i;
 
 	for (i = 0; i < IR816_DIRECT_PAGE; i++)
 	{
-		abRead[i] |= mabKept[i];
+		puiRead[i] |= mabKept[i];
 	}
 }

@@ -119,7 +119,7 @@ public:
 
 	void		SetKept(int32 iOffset, int32 iBytes);
 	bool		IsKept(int32 iOffset, int32 iBytes);
-	void		MarkKept(uint8* abRead);
+	void		MarkKept(uint8* puiRead);
 
 protected:
 	void			Clear(void);
