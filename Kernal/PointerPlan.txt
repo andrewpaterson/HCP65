@@ -1,5 +1,5 @@
-Status: not started 2026-12-17 — planned with the user; nothing built or measured
-Next: step 0, the measurements and the three checks
+Status: not started 2026-12-17 — planned with the user and checked against the code; nothing built or measured
+Next: step 0, the Video Board's schematic first (0c), then the measurements
 Waiting on the user: how the window's passes are freed from the scene's frames (Left for another plan, L1)
 
 The kernal's pointer - plan
@@ -21,7 +21,9 @@ R2  The user's ruling, 2026-12-17, on keeping the emulator's pointer under the h
 R3  The user's ruling, 2026-12-17: the kernal tells the emulator once where it keeps the position, and the emulator
     reads it there (Q1's A), rather than a message each time the pointer moves.
 
-Everything under What there is was read from the code on 2026-12-17 and none of it measured: step 0 measures.
+Everything under What there is was read from the code on 2026-12-17 and none of it measured: step 0 measures.  The
+plan was checked against the code the same day: the first writing had the blank handler draw the pointer, which a
+trusted handler may not (W5a), said the mouse's bytes might be lost (W4) and left out direct colour (W5b).
 
 
 What there is
@@ -42,11 +44,24 @@ W3  A show is one rectangle with the pointer in it (CWinHCP65Screen::Begin), whe
 
 W4  The mouse is the program's too: CWinHCP65Input opens the PS2 Board's port 2 (PS2MouseStart) and reads it without
     waiting when it is polled, and the factory adds what it moved to the pointer and keeps the pointer on the screen
-    (SetPointer).  A program polled once a slow tick may lose packets in the port's buffer; not confirmed.
+    (SetPointer).  The bytes are not the program's to lose: the PS2 driver's interrupt puts each port's in a ring of 255
+    in MPU RAM as they arrive (SKernalPS2Port, PS2Board.h) and counts what doesn't fit (uiOverruns), and 255 bytes are
+    63 packets, more than a slow tick's.  What is the program's is making packets of them (UserLib's UserMouse.cpp) and
+    the position.
 
-W5  The Video Board's driver has a vertical blank handler already (CKernalVideoBoard's TextBlank is its part in text,
-    and it counts the blanks a flip waits for).  A flip is asked for and made at the next blank
-    (KERNAL_SCREEN_CALL_FLIP, VIDEO_BOARD_FLIP).
+W5  The Video Board's driver has a vertical blank handler already (CKernalVideoBoard::Interrupt: it counts the blanks,
+    makes a flip that was asked for, and TextBlank is its part in text).  A flip is asked for and made at the next
+    blank (KERNAL_SCREEN_CALL_FLIP, VIDEO_BOARD_FLIP).
+
+W5a The handler is trusted, as the PS2 Board's is (interrupts.md's table): a trusted handler never touches main memory
+    (no process memory, no heap, no multiply or divide), because it may run while a Blitter or Graphics Board has the
+    bus (gbKernalMainBusBusy).  The frames' pixels are the Video Board's main memory window, so the blank handler may
+    not write them.  An untrusted handler is put off while the bus is busy and called when it is free.
+
+W5b In direct colour a pixel is two bytes in two planes, its index and its palette number (VideoBoard.h).  DRGView's
+    pointer is over the scene's frame, which is direct colour, so that is the usual case and not an edge.
+
+W5c The kernal's own room is short (VideoBoard.h's note; kernal.md): what step 1 and step 2 keep needs a place.
 
 W6  The emulator's mouse (CHCP65PS2Mouse, in port 2 of the first PS2 Board) is given the host's pointer as a pixel of
     the HCP65's picture (CHCP65EmulatorApp::MovementAction, CHCP65ScreenDraw::PicturePoint, which keeps a point
@@ -69,31 +84,46 @@ Step 0  Measure, and check, before anything is built.
     a.  The time from the emulated mouse's movement to the pointer's pixels changing on the Video Board, DRGView
         showing the small Goober: the baseline, in the host's cycles, from TestHCP65Lib.
     b.  Both pointers' positions logged in the emulator while the mouse is used, to see which of W6's errors happen and
-        whether W4's packets are lost.
-    c.  Whether the blank handler can write the frame being shown while a Blitter or Graphics Board has main memory
-        for a program's copy, and while a satellite's call is being served.  It decides how step 2 draws.
-    d.  The Video Board's schematic: whether it can show a small image at a place two registers give, or could cheaply.
-        If it can, step 2 is writing the registers.  (An electronics question: mine to settle and record here.)
+        whether the mouse's ring ever overruns (W4's uiOverruns).
+    c.  First, as it decides step 2: the Video Board's schematic, whether it can show a small image at a place two
+        registers give, or could cheaply.  Device registers are a trusted handler's to write (W5a), so with it step 2
+        is writing them at the blank.  (An electronics question: mine to settle and record here.)
+    d.  If it can't: how long a board's copy keeps the bus at most while DRGView shows a frame, which is how late an
+        untrusted handler's pointer would be (step 2's second way), and what a satellite's call being served adds.
+    e.  Whether the kernal needs the PS2 Board in one of MPU0's sockets (the DRGView machine has it there).
 
 Step 1  The kernal keeps the mouse.
-    a.  The kernal's PS2 driver reads the mouse's packets as they arrive, not when a program polls.
+    a.  The mouse's bytes are made into packets in the kernal, as they arrive, where UserLib makes them now when a
+        program polls (W4).  Where is settled in the building: the PS2 driver's handler is trusted, so it may add to a
+        position in its own memory but not multiply, and has no heap.
     b.  The kernal keeps the pointer's position, on the screen of the mode there is, and keeps it when the mode changes
         or a program starts the screen again (the same place if it is still on the screen, the nearest if not).
     c.  Kernel calls: show and hide the pointer; its image and hot spot (a handle to an image of the program's, as the
         screen's images are); where it is; and its events, queued, each with the movement, the buttons that went down
         and up and the wheel, so nothing is lost between a program's polls.  The pointer is hidden until a program
-        shows it, and when the program that showed it ends or sets text.
+        shows it, and when the program that showed it ends or sets text.  The queue is short and in MPU RAM (W5c):
+        when it is full the movement of its last event grows, and no button's change is dropped.
     d.  The movement a program is given stays the mouse's counts: DRGView's drag and any program that wants movement
         and not a place read them as they do now.
 
-Step 2  The kernal draws the pointer at the vertical blank.
-    a.  The pointer is only ever in the frame being shown.  At a blank, if it moved, the handler puts back the pixels
-        it kept from under the pointer, keeps those under the new place and draws the image there.
-    b.  At a flip the handler takes it out of the frame that is about to be drawn in and draws it in the one now shown:
-        a program never finds the pointer's pixels in its frame, and never draws it.
+Step 2  The kernal shows the pointer at every vertical blank.  The trusted blank handler can't draw in the frame
+        (W5a), so it is one of two ways, which step 0c chooses between:
+    The first way, if the Video Board can show a small image over the picture: the blank handler writes its place's
+        registers, and that is all.  Nothing is kept from under it, a flip changes nothing, and it is never late.
+    The second way, if it can't: the pointer is drawn in the frame by a handler that isn't trusted, put off while a
+        board has the bus.
+    a.  The pointer is only ever in the frame being shown.  When it has moved, the handler puts back what it kept from
+        under the pointer, keeps what is under the new place and draws the image there: both planes in direct colour
+        (W5b), the pixels and their palette numbers.
+    b.  At a flip it is taken out of the frame that is about to be drawn in and drawn in the one now shown, so a
+        program never finds the pointer's pixels in its frame and never draws it.  The flip is made by the trusted
+        handler and the pointer moved by the one put off, so a program's first draw after a flip must not come
+        between them: the kernal's screen calls that draw take the pointer out first if it is still there.
     c.  The processor draws it, not a board: the image is small.  Its cycles a blank are measured against step 0a's
         frame; the aim is under one part in a hundred of a frame at 60 a second.
-    d.  If step 0d finds the board can show it, a and b are the two registers written at the blank.
+    d.  What is kept from under it is in MPU RAM (W5c): the image's size, twice in direct colour.
+    e.  It is as late as the longest copy (step 0d).  If that can be seen, the copies are made shorter or the first
+        way is built after all.
 
 Step 3  WinHCP65Lib uses the kernal's pointer.
     a.  CWinHCP65Screen loses the pointer's image and its blit; Begin's rectangle is what changed, with no pointer in
@@ -105,12 +135,12 @@ Step 3  WinHCP65Lib uses the kernal's pointer.
 Step 4  The edges.
     a.  Text and the console: no pointer.
     b.  Mainboard Full: the pointer is MPU0's, with the Video Board; a satellite's programs' calls are carried to MPU0
-        as the screen's are.
+        as the screen's are.  Where the PS2 Board may be is step 0e's.
     c.  Two programs: the pointer is the program's that has the picture.
 
 Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
-    a.  At start up the kernal sends the debug port one message: where it keeps the pointer's x and y, and whether a
-        pointer is shown.  The emulator reads them there.  How the two are read together while the handler changes
+    a.  When what keeps the pointer starts (a driver, loaded after the kernal: step 1a) the kernal sends the debug port
+        one message: where the pointer's x and y are kept, and whether a pointer is shown.  The emulator reads them there.  How the two are read together while the handler changes
         them is settled in the building (a count the kernal changes around the pair, or the handler's own order).
     b.  When the emulated mouse is due a packet it reports the host's place in the picture, less the kernal's
         pointer's, less the movement it has sent that the kernal hasn't yet added: ordinary movement packets.  The
@@ -131,8 +161,8 @@ Step 6  Tests and pages.
     d.  The emulator's synchronising: a host's pointer moved in steps, the kernal's following it; from a pointer left
         at the middle, at an edge, and after the screen is started again.
     e.  Step 0a measured again.
-    f.  The pages: kernal.md (the screen and sprites), windows.md (Drawing, Input), emulator.md (the mouse),
-        kernel-calls.md (the new calls).
+    f.  The pages: kernal.md (the screen and sprites), interrupts.md (the handlers' table, if one changes), screen.md
+        and kernel-calls.md (the new calls), windows.md (Drawing, Input), emulator.md (the mouse).
 
 
 Questions
@@ -145,6 +175,9 @@ Q1  How the kernal reports its pointer's position to the emulator.  Answered 202
 
 Q2  Whether a correction (step 5b) is made while a button is down.  Not asked yet: after the first correction they
     should be a pixel or two, which DRGView's drag wouldn't show.  Step 0b's log says whether that is so.
+
+Q3  Step 2's way.  Not asked yet: step 0c first.  If the Video Board needs a change to show a pointer, the change and
+    what it costs are put to the user before either way is built.
 
 
 Left for another plan
