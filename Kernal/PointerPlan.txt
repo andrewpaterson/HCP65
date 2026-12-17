@@ -1,6 +1,5 @@
 Status: in progress 2026-12-17 — steps 0 to 3 built: the kernal keeps the mouse and draws the pointer in the blank, and WinHCP65Lib's windows use it
-Next: step 4, when the user says
-Waiting on the user: Q9 (where a click is taken): A is built, B recommended
+Next: Q9's B (a click taken where it was made), then step 4, when the user says
 
 The kernal's pointer - plan
 ===========================
@@ -320,6 +319,7 @@ Q9  Where a click is taken.  The kernal moves the pointer at every frame, but a 
         CWinHCP65Input tells the factory each button's place before InputLib takes it, so a click is where it was
         made (recommended): a change to the kernal's call and to WinHCP65Lib's Update, and a test.
     C.  Leave it to L1's B: a window that reacts more often makes the gap smaller, but not nothing.
+    The user chose 2026-12-17: B.  Not built yet.
 
 
 Left for another plan
