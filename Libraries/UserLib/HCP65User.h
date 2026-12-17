@@ -916,11 +916,24 @@ struct SKernalPointerEvent
 //the movement between them is added up; while 32 wait, what comes is added to the last.  The events wait while no
 //program has the picture, and those that wait when another program sets a mode, or when text is set, go.
 //
-//These are the picture's: KERNAL_DEVICE_NOT_OPEN for a program without it, or before the pointer is started.
-//Nothing draws it yet (Kernal/PointerPlan.txt step 2).
+//The kernal draws the pointer, in the frame shown, as it moves: a program doesn't draw it, and never finds it in its
+//frame (KernalScreenRead or a blit there; it is put in the frame a flip shows, and taken out again after).  It is
+//hidden until KernalScreenShowPointer(true), and hidden again when the picture changes hands or goes back to text.
+//KernalScreenSetPointerImage makes it a transparent image of the program's (KernalScreenAddImage: not direct colour,
+//drawn with its palette, or palette 0 if it has none), copied, its hot spot (the pixel at the place) at (uiSpotX,
+//uiSpotY).  The kernal moves it in the vertical blank, so the image must be one it can move in a blank of the mode: up
+//to 16 by 16 in 640 by 480 and 320 by 240, about 12 by 12 in 800 by 600 and 1024 by 768 (HCP65VideoBoard.h's
+//VIDEO_POINTER_MOST).  KERNAL_DEVICE_BAD_ARGUMENT for an image it can't be, or a hot spot outside it; a mode that can't
+//move the image has the arrow again.  Image 0 is the kernal's arrow, its hot spot its tip, which it is until set and
+//again when the picture changes hands.
+//
+//These are the picture's: KERNAL_DEVICE_NOT_OPEN for a program without it, or before the pointer is started (but for
+//KernalScreenSetPointerImage).
 extern "C" uint16	KernalScreenStartPointer(void);
 extern "C" uint16	KernalScreenGetPointer(int16* piX, int16* piY);
 extern "C" uint16	KernalScreenReadPointer(SKernalPointerEvent* psEvents, uint16 uiMax, uint16* puiRead);
+extern "C" uint16	KernalScreenShowPointer(bool bShow);
+extern "C" uint16	KernalScreenSetPointerImage(uint16 uiImage, uint8 uiSpotX, uint8 uiSpotY);
 
 
 //How the screen calls reach the kernal (UserScreen.cpp, COP 14 in UserCalls.asm): one block in the program's memory.
@@ -944,13 +957,16 @@ extern "C" uint16	KernalScreenReadPointer(SKernalPointerEvent* psEvents, uint16 
 #define KERNAL_SCREEN_CALL_START_POINTER	17
 #define KERNAL_SCREEN_CALL_GET_POINTER	18
 #define KERNAL_SCREEN_CALL_READ_POINTER	19
+#define KERNAL_SCREEN_CALL_SHOW_POINTER	20
+#define KERNAL_SCREEN_CALL_SET_POINTER_IMAGE	21
 
 struct SKernalScreenCall
 {
 	uint16	uiCall;			//+0   KERNAL_SCREEN_CALL_*.
-	uint16	uiValue;		//+2   The mode, the palette or the ticks.  Add Image: the palette; Remove Image: the handle.  Set
-							//     Direct: 1 to start it, 0 to stop.
-	uint32	uiOffset;		//+4   Write and Read (and the Numbers'): the first pixel.  Add Image: the width, and the height in its high word.
+	uint16	uiValue;		//+2   The mode, the palette or the ticks.  Add Image: the palette; Remove Image and Set Pointer
+							//     Image: the handle.  Set Direct and Show Pointer: 1 to start it, 0 to stop.
+	uint32	uiOffset;		//+4   Write and Read (and the Numbers'): the first pixel.  Add Image: the width, and the height in its
+							//     high word.  Set Pointer Image: the hot spot's x, and y in the next byte.
 	uint32	uiAddress;		//+8   The program's memory: the blit, the colours, the pixels or the pointer's events.
 	uint32	uiLength;		//+12  Write and Read: the pixels.  Add Image: the flags.  Read Pointer: the most events.
 	uint32	uiResult;		//+16  Get Size: the width, and the height in its high word.  Add Image: the handle; Remove

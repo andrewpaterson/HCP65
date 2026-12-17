@@ -82,6 +82,13 @@
 #define VIDEO_BOARD_RELEASE_PALETTE		18		//The palette in the value's low byte, held for who is in its second byte, is free.
 #define VIDEO_BOARD_SET_DIRECT			19		//The value's low byte 1: direct colour, its ramp loaded into palettes 16 to 127;
 												//KERNAL_DEVICE_IN_USE while one of them is held.  0: no longer.
+#define VIDEO_BOARD_SET_POINTER_PLACE	20		//The pointer (below): the address in MPU RAM of its place, x then y (int16 each), 0 for none.
+#define VIDEO_BOARD_SET_POINTER_IMAGE	21		//The address of the kernal's SKernalImage of the running process (transparent, not direct, at
+												//most VIDEO_POINTER_MOST by VIDEO_POINTER_MOST, and a blank of the mode holds its move), copied;
+												//0 for the arrow.
+#define VIDEO_BOARD_SET_POINTER_SPOT	22		//The pointer image's hot spot, the pixel at its place: x, and y in the second byte.
+#define VIDEO_BOARD_SHOW_POINTER		23		//1 shows the pointer, 0 hides it.
+#define VIDEO_BOARD_GET_POINTER_LINES	24		//The lines the last move of the pointer in the shown frame took, and in the high word the most.
 
 #define VIDEO_PALETTE_NONE				0xFF
 #define VIDEO_PALETTE_FREE				0			//VIDEO_BOARD_GET_PALETTE_HOLDER.
@@ -92,6 +99,22 @@
 
 //KernalDeviceWait's value.
 #define VIDEO_WAIT_VBLANK				0
+
+//The pointer.  The driver draws it in the frame shown, so a program never draws it: at a vertical blank, when no board
+//has the main memory bus and the line the board is at leaves the blank room for it, it takes the frame shown for a
+//moment (Memory Frame, which says which frame the processor has and so which is shown) and puts back what it kept from
+//under the pointer, keeps what is under its new place and draws it there, then gives the frame back before the first
+//line is shown.  A blank without the room is passed over, and the pointer moves at a later one.  A flip asked for
+//draws it in the frame about to be shown, so it is in the picture after every flip, and a blank after the flip takes
+//it out of the frame the processor has again (or the next read, write or blit there, if the blank couldn't).  Its
+//image is the arrow, or a program's transparent image drawn with the image's palette (0 for KERNAL_SCREEN_NO_PALETTE):
+//both planes, so it is drawn the same over direct colour.  Text has none.
+//
+//A move takes about 2,500 cycles, 77 a pixel of the image and 200 a row (the arrow's 11,800, measured on the
+//emulator).  An image whose move the mode's blank can't hold isn't taken, and a mode whose blank
+//can't hold the image's move has the arrow again: in 640 by 480 and 320 by 240 (45 lines) up to 16 by 16, in 800 by 600
+//(28) and 1024 by 768 (38) about 12 by 12.  A blank whose interrupt comes too late for the move is passed over.
+#define VIDEO_POINTER_MOST				16		//The widest and tallest pointer image.
 
 
 //Direct colour.  The board has no mode for it: palettes VIDEO_DIRECT_FIRST_PALETTE to 127 are loaded with a ramp, 32

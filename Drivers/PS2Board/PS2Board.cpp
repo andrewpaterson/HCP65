@@ -214,6 +214,10 @@ uint16 CKernalPS2Board::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, ui
 		SetMousePlace(&masPorts[uiUnit], uiValue);
 		return KERNAL_DRIVER_SUCCESS;
 
+	case PS2_BOARD_GET_MOUSE_PLACE_ADDRESS:
+		*puiResult = (uint32)&masPorts[uiUnit].iX;
+		return KERNAL_DRIVER_SUCCESS;
+
 	default:
 		return KERNAL_DRIVER_NOT_SUPPORTED;
 	}
@@ -322,7 +326,8 @@ void CKernalPS2Board::Flush(uint16 uiPort)
 // uiByte to the device: start (the request to send), eight data bits from
 // D0, odd parity and stop.  Afterwards the packet the clocks made is
 // thrown away.  Not inlined: Write and MouseCommand would each have a
-// copy, and drivers' MPU RAM is short (Kernal/PointerPlan.txt W5c).
+// copy, and the drivers only just fit the MPU RAM below the kernal's heap
+// (kernal.md's driver loading).
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE bool CKernalPS2Board::Send(uint16 uiPort, uint8 uiByte)

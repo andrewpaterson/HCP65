@@ -120,7 +120,9 @@ A driver registers through [`CKernalDriver::SetInterrupt`] and overrides [`CKern
 | Has no handler | Resets the device (its enable bit written 0 then 1) and sets its bit in the status's `uiStrayInterrupts` |
 
 **Trusted handlers.**  A trusted handler never touches main memory: no process memory, no heap, no multiply or
-divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  An untrusted one is put off: its board
+divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  The Video Board's is the one exception: it
+moves the pointer in the frames, and the kernal's memory it keeps the image in, but only when [`gbKernalMainBusBusy`]
+says the bus is free, and passes the blank over otherwise (kernal.md's pointer).  An untrusted one is put off: its board
 is quietened through its Flags register, and [`KernalRunPendingInterrupts`] calls it once the read is over; the
 handler turns its board's interrupt back on.  Nothing spins in the dispatch while the bus is busy.
 

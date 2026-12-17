@@ -74,6 +74,11 @@ void CHCP65VideoBoard::Init(void)
 	muiShownWidth = 0;
 	muiShownHeight = 0;
 	muiFrames = 0;
+	muiShownFrameChanges = 0;
+	muiAwayCycle = HCP65_VIDEO_NOT_AWAY;
+	muiAwayFrame = 0;
+	muiAwayFrom = 0;
+	muiMostAway = 0;
 	mcFrameMutex.Init();
 }
 
@@ -308,6 +313,10 @@ void CHCP65VideoBoard::WriteFlags(uint8 uiValue)
 {
 	uint8	uiOld;
 
+	if ((muiFlags ^ uiValue) & HCP65_VIDEO_FLAG_MEMORY_FRAME)
+	{
+		FrameChanging(uiValue);
+	}
 	uiOld = muiFlags;
 	muiFlags = (uint8)(uiValue & ~HCP65_VIDEO_FLAG_ENABLE);
 	mbEnable = ((uiValue & HCP65_VIDEO_FLAG_ENABLE) != 0) && !mbHeldInReset;
@@ -319,6 +328,49 @@ void CHCP65VideoBoard::WriteFlags(uint8 uiValue)
 	{
 		mpcHCP65->MapMainMemory();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Memory Frame is changing to uiValue's, for the tests: a change while a
+// line is shown is counted (GetShownFrameChanges), and the processor's
+// cycles from a change in the blank to the change back, before the next
+// blank, are (GetMostCyclesAway): the time it had the frame about to be
+// shown, past the blank's end if it held it so long.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65VideoBoard::FrameChanging(uint8 uiValue)
+{
+	uint8	uiFrom;
+
+	if (!IsClockRunning() || !IsTiming() || !mbEnable)
+	{
+		return;
+	}
+	if (muiLine < mauiVertical[0])
+	{
+		muiShownFrameChanges++;
+	}
+	uiFrom = (uint8)(muiFlags & HCP65_VIDEO_FLAG_MEMORY_FRAME);
+	if ((muiAwayCycle != HCP65_VIDEO_NOT_AWAY) && ((uiValue & HCP65_VIDEO_FLAG_MEMORY_FRAME) == muiAwayFrom) &&
+		((muiAwayFrame == muiFrames) || ((muiAwayFrame + 1 == muiFrames) && (muiLine < mauiVertical[0]))))
+	{
+		if (muiCycle - muiAwayCycle > muiMostAway)
+		{
+			muiMostAway = muiCycle - muiAwayCycle;
+		}
+		muiAwayCycle = HCP65_VIDEO_NOT_AWAY;
+		return;
+	}
+	if (muiLine < mauiVertical[0])
+	{
+		muiAwayCycle = HCP65_VIDEO_NOT_AWAY;
+		return;
+	}
+	muiAwayCycle = muiCycle;
+	muiAwayFrame = muiFrames;
+	muiAwayFrom = uiFrom;
 }
 
 
@@ -757,6 +809,8 @@ uint64 CHCP65VideoBoard::GetPixelClockRate(void) const { return gauiHCP65VideoCl
 uint32 CHCP65VideoBoard::GetLineLength(void) const { return 8 * (uint32)mauiHorizontal[3]; }
 uint32 CHCP65VideoBoard::GetFrameLines(void) const { return mauiVertical[3]; }
 uint16 CHCP65VideoBoard::GetLine(void) const { return muiLine; }
+uint32 CHCP65VideoBoard::GetShownFrameChanges(void) const { return muiShownFrameChanges; }
+uint64 CHCP65VideoBoard::GetMostCyclesAway(void) const { return muiMostAway; }
 int CHCP65VideoBoard::ProcessorFrame(void) { return (muiFlags & HCP65_VIDEO_FLAG_MEMORY_FRAME) ? 1 : 0; }
 int CHCP65VideoBoard::ShownFrame(void) { return 1 - ProcessorFrame(); }
 uint64 CHCP65VideoBoard::GetClockRate(int iSelect) { return gauiHCP65VideoClocks[iSelect & HCP65_VIDEO_CLOCK_RATE]; }

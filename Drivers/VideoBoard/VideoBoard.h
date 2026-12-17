@@ -51,6 +51,15 @@
 #define VIDEO_TEXT_BLINK_FRAMES			16			//The cursor's blink: about a quarter of a second on, then off.
 #define VIDEO_TEXT_FLIP_TICKS			16			//The longest a mode change waits for a vertical blank (KERNAL_TICKS_PER_SECOND).
 #define VIDEO_TEXT_CHUNK				64			//Characters WriteText takes from the process at a time.
+#define VIDEO_POINTER_ARROW_WIDTH		8			//The pointer drawn when a program has given no image.
+#define VIDEO_POINTER_ARROW_HEIGHT		12
+#define VIDEO_POINTER_STRIDE_SHIFT		4			//mpuiPointerImage's rows are VIDEO_POINTER_MOST apart.
+#define VIDEO_POINTER_MOVE_CYCLES		2500		//A move's cycles, about (PointerFits),
+#define VIDEO_POINTER_PIXEL_CYCLES		77			//and its cycles for each pixel of the image
+#define VIDEO_POINTER_ROW_CYCLES		200			//and each row.
+#define VIDEO_POINTER_SPARE_LINES		2			//Lines of the blank kept back over the move's.
+#define VIDEO_POINTER_IMAGE_SIZE		(VIDEO_POINTER_MOST * VIDEO_POINTER_MOST)
+#define VIDEO_POINTER_UNDER_SIZE		(2 * VIDEO_POINTER_MOST * VIDEO_POINTER_MOST)
 
 
 //A mode's timing: in 8 pixels across and lines down, each Front Porch Start (the signal's width or height), Sync Start,
@@ -62,6 +71,24 @@ struct SVideoMode
 	uint8	uiRepeat;			//How many times each pixel is shown across, and each row down: 1 or 2.
 	uint8	auiHorizontal[4];
 	uint16	auiVertical[4];
+};
+
+
+extern const uint16	gauiVideoLineCycles[VIDEO_NUM_MODES];	//VideoBoard.cpp's: the MPU's cycles in a line of each mode.
+
+
+//Where the pointer is drawn in a frame (VideoBoardPointer.cpp): what of it is in the picture, and which of the driver's
+//two buffers holds what was under it.
+struct SVideoPointerDrawn
+{
+	uint32	uiFirst;		//The window's offset of its first pixel in the picture.
+	uint16	uiStride;		//The mode's width when it was drawn.
+	uint8	uiWidth;		//How much of it is in the picture, across (0 for none)
+	uint8	uiHeight;		//and down.
+	int16	iLeft;			//The image's top left, to see whether it has moved.
+	int16	iTop;
+	uint8	uiUnder;		//Its buffer in mapuiPointerUnder.
+	bool	bIn;			//It is in the frame.
 };
 
 
@@ -118,6 +145,13 @@ extern "C"
 	extern uint16	guiVideoSpanRows;		//how many rows,
 	extern uint16	guiVideoSpanLeast;		//and what the spans are cut to.
 	extern uint16	guiVideoSpanMost;
+	extern uint8*	gpuiVideoPointerFrame;	//VideoPointerPut and VideoPointerRestore (VideoBoardPointer.asm): the pointer's first pixel in the frame,
+	extern uint8*	gpuiVideoPointerUnder;	//where what is under it is kept,
+	extern uint8*	gpuiVideoPointerImage;	//its image's first pixel (rows VIDEO_POINTER_MOST apart),
+	extern uint16	guiVideoPointerRows;	//its rows,
+	extern uint16	guiVideoPointerAcross;	//their pixels,
+	extern uint16	guiVideoPointerStride;	//a line of the mode's,
+	extern uint16	guiVideoPointerPalette;	//and the palette number it is drawn with.
 
 	void	VideoRenderCell(void);
 	void	VideoRenderPending(void);
@@ -127,6 +161,8 @@ extern "C"
 	void	VideoBlitSpans(void);
 	void	VideoFillZero(void);
 	void	VideoClearLines(void);
+	void	VideoPointerPut(void);
+	void	VideoPointerRestore(void);
 }
 
 
@@ -169,6 +205,26 @@ protected:
 	uint16			muiOffsetsCount;
 	bool			mbOffsetsMirror;
 
+	//The pointer (HCP65VideoBoard.h; VideoBoardPointer.cpp).  msPointerShown is it in the frame shown and
+	//msPointerDrawn in the frame the processor has; a flip swaps them, and their buffers.
+	SVideoPointerDrawn	msPointerShown;
+	SVideoPointerDrawn	msPointerDrawn;
+	volatile int16*		mpiPointerPlace;	//The place, x then y, NULL for none (VIDEO_BOARD_SET_POINTER_PLACE).
+	bool				mbPointerOn;
+	bool				mbPointerRedraw;	//The image or its hot spot changed: drawn again at the next blank.
+	uint8				muiPointerWidth;
+	uint8				muiPointerHeight;
+	uint8				muiPointerSpotX;
+	uint8				muiPointerSpotY;
+	uint8				muiPointerPalette;
+	uint16				muiBlankFirst;		//The mode's first line of the blank, and its lines in all (a line counter's).
+	uint16				muiLines;
+	uint16				muiPointerLines;	//The blank's lines a move needs (PointerFits).
+	uint16				muiPointerTook;		//The lines the last move took, and the most (VIDEO_BOARD_GET_POINTER_LINES).
+	uint16				muiPointerMost;
+	uint8*				mpuiPointerImage;	//In the kernal's main memory (read only while the bus is free), NULL if there was none: a row
+	uint8*				mapuiPointerUnder[2];	//each VIDEO_POINTER_MOST, 0 not drawn; and two of what was under it, a row's indices then its palette numbers.
+
 public:
 	uint16	Init(SKernalDevice* psDevice, uint16 uiSlot) override;
 	void	Kill(void) override;
@@ -195,6 +251,20 @@ protected:
 	uint16	SetDirect(uint8 uiValue);
 	void	Off(void);
 	void	WriteFlags(uint8 uiFlags);
+
+	void	InitPointer(void);
+	bool	PointerFits(uint16 uiWidth, uint16 uiHeight, uint16* puiLines);
+	uint16	SetPointerImage(const SKernalImage* psImage);
+	void	SetPointerArrow(void);
+	void	PointerBlank(bool bFlipped);
+	void	PointerFlip(void);
+	void	PointerTakeOut(void);
+	void	PointerForget(void);
+	bool	PointerPlace(int16* piLeft, int16* piTop);
+	bool	PointerHasBlank(uint16* puiLine);
+	uint16	PointerLine(void);
+	void	PointerPut(SVideoPointerDrawn* psDrawn, int16 iLeft, int16 iTop);
+	void	PointerRestore(SVideoPointerDrawn* psDrawn);
 
 	bool	SetTextMode(uint8 uiMode);
 	void	SetTextPalette(uint8 uiPalette, uint8 uiBackground, uint8 uiForeground);

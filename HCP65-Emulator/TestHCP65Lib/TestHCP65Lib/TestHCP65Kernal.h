@@ -97,6 +97,15 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_POINTER_ARGUMENT	0x5054		//PS2Test.cpp's PS2_TEST_POINTER,
 #define TEST_HCP65_POINTER_MOVE		0x5001		//PS2_TEST_POINTER_MOVE
 #define TEST_HCP65_POINTER_AGAIN	0x5002		//and PS2_TEST_POINTER_AGAIN.
+#define TEST_HCP65_DRAWN_ARGUMENT	0x4450		//PS2Test.cpp's PS2_TEST_DRAWN,
+#define TEST_HCP65_DRAWN_SHOWN		0x4401		//PS2_TEST_DRAWN_SHOWN,
+#define TEST_HCP65_DRAWN_IMAGE		0x4402		//PS2_TEST_DRAWN_IMAGE,
+#define TEST_HCP65_DRAWN_FLIPPED	0x4403		//PS2_TEST_DRAWN_FLIPPED,
+#define TEST_HCP65_DRAWN_HIDDEN		0x4404		//PS2_TEST_DRAWN_HIDDEN,
+#define TEST_HCP65_DRAWN_AGAIN		0x4405		//PS2_TEST_DRAWN_AGAIN,
+#define TEST_HCP65_DRAWN_ARROW		0x4406		//PS2_TEST_DRAWN_ARROW
+#define TEST_HCP65_DRAWN_BACKGROUND	5			//and PS2_TEST_BACKGROUND, in the first palette a program is given.
+#define TEST_HCP65_DRAWN_PALETTE	1
 #define TEST_HCP65_WINDOW_CARD_IMAGE	TestKernalOutput("WindowCard.img")
 #define TEST_HCP65_WINDOW_PROGRAM	"Programs" _FS_ "WindowTest" _FS_ "WindowTest.vcxproj"
 #define TEST_HCP65_WINDOW_PATH		"\\wintest.exe"
@@ -662,6 +671,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalMouse(STestKernal* psKernal);
 void TestHCP65KernalPointer(STestKernal* psKernal);
+void TestHCP65KernalPointerDrawn(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

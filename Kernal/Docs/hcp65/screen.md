@@ -34,6 +34,8 @@ picture.  The kernal reads it as it moves, so nothing is lost while the program 
 | [`KernalScreenStartPointer()`] | Starts it, once: the kernal resets the mouse, asks for its wheel and keeps port 2 from then on. |
 | `KernalScreenGetPointer(&x, &y)` | Where it is in the picture. |
 | `KernalScreenReadPointer(events, max, &read)` | Up to `max` of what the mouse did since the last read, oldest first, without waiting. |
+| `KernalScreenShowPointer(show)` | Shows it, or hides it. |
+| `KernalScreenSetPointerImage(image, x, y)` | Its image: one of the program's ([`KernalScreenAddImage`]), the pixel at (`x`, `y`) at the pointer's place; image 0 is the kernal's arrow. |
 
 - Starting takes up to two seconds when nothing is plugged in: [`KERNAL_DEVICE_FAILED`] then, or for
   something that isn't a mouse.  [`KERNAL_DEVICE_IN_USE`] while a program has port 2 open, and
@@ -50,9 +52,22 @@ picture.  The kernal reads it as it moves, so nothing is lost while the program 
 - Events wait while no program has the picture.  Those waiting when the picture goes back to the text,
   or when another program sets a mode, are dropped.
 - The calls are the picture's: [`KERNAL_DEVICE_NOT_OPEN`] for a program without it, or before the
-  pointer is started.
+  pointer is started (but for [`KernalScreenSetPointerImage`]).
 
-Nothing draws the pointer yet: `Kernal/PointerPlan.txt` is the plan for the kernal drawing it.
+The kernal draws the pointer in the frame shown, at the vertical blanks, as it moves: a program
+doesn't draw it, and never finds it in the frame it draws (it is put in the frame a flip shows, and
+taken out again after).
+
+- It is hidden until the program shows it, and hidden again, with the arrow its image, when the picture
+  changes hands or goes back to text.
+- An image is transparent and not direct colour, at most 16 by 16 ([`VIDEO_POINTER_MOST`]), and
+  drawn with its palette, or palette 0 if it has none.  The kernal copies it.
+- The kernal moves it in the blank, so its image must be one it can move in a blank of the mode: up
+  to 16 by 16 in 640 by 480 and 320 by 240, about 12 by 12 in 800 by 600 and 1024 by 768.
+  [`KERNAL_DEVICE_BAD_ARGUMENT`] for one it can't (or a hot spot outside it), and a mode that can't
+  move the image the program gave has the arrow again.
+- A blank whose interrupt comes too late for a move is passed over, and the pointer moves at the
+  next.  In 800 by 600 and 1024 by 768, whose blanks are short, that is more often.
 
 ## Drawing
 

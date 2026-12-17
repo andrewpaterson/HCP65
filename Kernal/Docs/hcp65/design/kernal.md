@@ -739,8 +739,24 @@ compares only, the events in the port's ring, 32 of them, and the place kept in 
 mode.  So the pointer moves however long the program takes to draw a frame.  Reading it takes no gate: kernel mode
 isn't preempted and the driver's reads don't sleep (a copy to a low bank does, so each event is taken off before it
 is copied); starting it sleeps for the mouse's answers, behind the PS2 Board's gate.  It is MPU0's board because
-[`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.  `Kernal/PointerPlan.txt`
-is the plan: the kernal drawing it is its next step.
+[`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.
+
+**The pointer is drawn** by the Video driver in the frame shown (`Drivers/VideoBoard/VideoBoardPointer.cpp`; the
+board has no sprite of its own, and the processor can reach only the frame not shown).  At a vertical blank, if no
+board has the main memory bus and the line counter says enough of the blank is left, the blank's handler flips Memory
+Frame for a moment, puts back what it kept from under the pointer, keeps what is under the new place, draws the image
+there (both planes, so direct colour is the same), and flips it back before the first line is shown.  The screen gives
+the driver the PS2 driver's place ([`PS2_BOARD_GET_MOUSE_PLACE_ADDRESS`]), which the handler reads as it is.  A flip
+asked for draws the pointer in the frame it will show, so it is in every picture, and the next blank (or the next
+read, write or blit of the frame, if the blank couldn't) takes it out of the frame the program has, so a program never
+finds it there.  The rows are copied and drawn by assembly (`VideoBoardPointer.asm`): the C++ took 37 lines of 640 by
+480's 45-line blank to move the arrow, the assembly 11,800 cycles, 15 lines.  A move costs about 2,500 cycles, 77 a
+pixel and 200 a row, so an image is at most 16 by 16 and one a mode's blank can't move isn't taken: 800 by 600's blank
+is 28 lines, 18,500 cycles.  The image and what is kept are in one bank of the kernal's main memory, which the handler
+reaches only while the bus is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn't touch
+main memory while a board has the bus, and it can't be put off, as a move after the blank would be seen.  It relies on
+the board taking a change of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
+`Kernal/PointerPlan.txt` is the plan: WinHCP65Lib using the kernal's pointer is its next step.
 
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
 offsets are worked out only when the drawn width or the mirroring changes.  The rows are the same routine's as a plain

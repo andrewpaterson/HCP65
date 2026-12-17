@@ -35,6 +35,8 @@
 #define PS2_BOARD_SET_MOUSE_BOUNDS		4		//Value: the width, and the height in its high word.
 #define PS2_BOARD_GET_MOUSE_PLACE		5		//Result: x, and y in its high word.
 #define PS2_BOARD_SET_MOUSE_PLACE		6		//Value: x, and y in its high word.
+#define PS2_BOARD_GET_MOUSE_PLACE_ADDRESS	7	//Result: where in MPU RAM the place is kept, x then y (int16 each), changed in the
+												//board's interrupt: for the kernal's Video driver, which draws the pointer there.
 
 //PS2_BOARD_START_MOUSE's value.
 #define PS2_BOARD_MOUSE_EVENTS			1

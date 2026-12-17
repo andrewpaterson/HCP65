@@ -278,6 +278,8 @@ and those that went down and up.  Read gives whole events, and the port's count 
   between them added up.
 - The driver also keeps the mouse's place, moved as far as each packet says and kept in bounds
   the program sets ([`PS2_BOARD_SET_MOUSE_BOUNDS`]), and moved with [`PS2_BOARD_SET_MOUSE_PLACE`].
+  [`PS2_BOARD_GET_MOUSE_PLACE_ADDRESS`] says where it keeps it, for the kernal's Video driver, which
+  draws the pointer there.
 - Opening the port again makes it a port of bytes.
 
 A mouse says how far it moved, not where the pointer is: the program, or the driver for its

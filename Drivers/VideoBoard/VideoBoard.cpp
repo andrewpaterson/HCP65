@@ -15,6 +15,10 @@ static const SVideoMode	gasVideoModes[VIDEO_NUM_MODES] =
 	{ VIDEO_CLOCK_ENABLE | 2, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, 2, { 80, 82, 94, 100 }, { 480, 490, 492, 525 } },
 };
 
+//The MPU's cycles in a line of each mode, at its 25MHz: a line's pixel clocks (the last horizontal count, by 8) at the
+//mode's clock.  For the pointer's moves in the blank (VideoBoardPointer.cpp's PointerFits).
+const uint16	gauiVideoLineCycles[VIDEO_NUM_MODES] = { 795, 660, 517, 795 };
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -54,6 +58,7 @@ uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	guiVideoColumns = 0;
 	guiVideoRows = 0;
 	muiWindow = ((psDevice->uiWindow != KERNAL_NO_WINDOW) && (psDevice->uiWindow != 0)) ? (uint32)psDevice->uiWindow * VIDEO_WINDOW_SIZE : 0;
+	InitPointer();
 
 	Off();
 	mpuiRegisters[VIDEO_PALETTE_BYTE] = 0;
@@ -79,6 +84,8 @@ void CKernalVideoBoard::Kill(void)
 	gpuiVideoFill = NULL;
 	KernalMainFree(gpuiVideoOffsets);
 	gpuiVideoOffsets = NULL;
+	KernalMainFree(mpuiPointerImage);
+	mpuiPointerImage = NULL;
 	CKernalDriver::Kill();
 }
 
@@ -95,8 +102,9 @@ uint16 CKernalVideoBoard::NumUnits(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Vertical blank: cleared, counted, and a flip made.  Trusted: only the
-// board and the driver's own memory.
+// Vertical blank: cleared, counted, a flip made and the pointer moved.
+// Trusted: only the board and the driver's own memory, but for the
+// pointer's frames while the bus is free (PointerBlank).
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::Interrupt(void)
@@ -112,6 +120,7 @@ void CKernalVideoBoard::Interrupt(void)
 		WriteFlags((uint8)(guiVideoFlags ^ VIDEO_FLAG_MEMORY_FRAME));
 	}
 	TextBlank(bFlipped);
+	PointerBlank(bFlipped);
 }
 
 
@@ -125,6 +134,7 @@ uint16 CKernalVideoBoard::Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddr
 {
 	uint8*	puiMemory;
 
+	PointerTakeOut();
 	puiMemory = UnitMemory(uiUnit, uiOffset, uiLength);
 	if (!puiMemory || !KernalCopyToUser(uiUserAddress, puiMemory, uiLength))
 	{
@@ -164,6 +174,7 @@ uint16 CKernalVideoBoard::Write(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAdd
 		return KERNAL_DRIVER_SUCCESS;
 	}
 
+	PointerTakeOut();
 	puiMemory = UnitMemory(uiUnit, uiOffset, uiLength);
 	if (!puiMemory || !KernalCopyFromUser(puiMemory, uiUserAddress, uiLength))
 	{
@@ -261,6 +272,7 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_FLIP:
+		PointerFlip();
 		mbFlip = true;
 		return KERNAL_DRIVER_SUCCESS;
 
@@ -339,6 +351,40 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 
 	case VIDEO_BOARD_GET_DIRECT:
 		*puiResult = mbDirect ? 1 : 0;
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_SET_POINTER_PLACE:
+		mpiPointerPlace = (volatile int16*)uiValue;
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_SET_POINTER_IMAGE:
+		return SetPointerImage((const SKernalImage*)uiValue);
+
+	case VIDEO_BOARD_SET_POINTER_SPOT:
+		if (((uint8)uiValue >= muiPointerWidth) || ((uint8)(uiValue >> 8) >= muiPointerHeight) || (uiValue > 0xFFFF))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		PointerTakeOut();
+		muiPointerSpotX = (uint8)uiValue;
+		muiPointerSpotY = (uint8)(uiValue >> 8);
+		mbPointerRedraw = true;
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_SHOW_POINTER:
+		if (uiValue > 1)
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		mbPointerOn = uiValue == 1;
+		if (!mbPointerOn)
+		{
+			PointerTakeOut();
+		}
+		return KERNAL_DRIVER_SUCCESS;
+
+	case VIDEO_BOARD_GET_POINTER_LINES:
+		*puiResult = muiPointerTook | ((uint32)muiPointerMost << 16);
 		return KERNAL_DRIVER_SUCCESS;
 
 	default:
@@ -430,9 +476,15 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 	}
 
 	WriteFlags((uint8)((guiVideoFlags & ~(VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE)) | psMode->uiSyncFlags));
+	muiBlankFirst = psMode->auiVertical[0];
+	muiLines = psMode->auiVertical[3];
 	mpuiRegisters[VIDEO_CLOCK_SELECT] = psMode->uiClockSelect;
 	mpuiRegisters[VIDEO_SIGNAL_DELAY] = 0;
 	muiMode = uiMode;
+	if (!PointerFits(muiPointerWidth, muiPointerHeight, &muiPointerLines))
+	{
+		SetPointerArrow();
+	}
 }
 
 
@@ -677,6 +729,7 @@ void CKernalVideoBoard::Off(void)
 	mbText = false;
 	mpuiRegisters[VIDEO_SIGNAL_DELAY] = VIDEO_DELAY_OFF;
 	mpuiRegisters[VIDEO_CLOCK_SELECT] = 0;
+	PointerForget();
 	muiMode = 0xFF;
 	muiWidth = 0;
 	muiHeight = 0;

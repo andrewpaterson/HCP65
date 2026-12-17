@@ -94,8 +94,10 @@
     <ClCompile Include="VideoBoard.cpp" />
     <ClCompile Include="VideoBoardBlit.cpp" />
     <ClCompile Include="VideoBoardText.cpp" />
+    <ClCompile Include="VideoBoardPointer.cpp" />
     <ClCompile Include="VideoBoardRender.asm" />
     <ClCompile Include="VideoBoardBlit.asm" />
+    <ClCompile Include="VideoBoardPointer.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="VideoBoard.h" />

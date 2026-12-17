@@ -440,3 +440,207 @@ void TestHCP65KernalPointer(STestKernal* psKernal)
 	cHCP65.Kill();
 	cMainboard.Kill();
 }
+
+
+
+//The kernal's arrow (VideoBoardPointer.cpp's) and PS2Test's pointer image (its gauiPS2TestImage): what isn't a space
+//is drawn, a 9 as index 9.
+static const char*	gaszTestPointerArrow[] = { "#       ", "##      ", "#o#     ", "#oo#    ", "#ooo#   ", "#oooo#  ", "#ooooo# ", "#oooooo#", "#ooo####", "#o#oo#  ", "## #oo# ", "    ##  " };
+static const char*	gaszTestPointerImage[] = { "99  ", "9999", " 99 " };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the frame shown is PS2Test's background but for the pointer,
+// drawn from aszRows (iWidth by iHeight) with its top left at (iLeft,
+// iTop) and cut at the picture's edges, in palette 0; NULL for none.
+// False while the board is in the blank, when the kernal may have the
+// frame shown.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalPointerDrawnIs(CHCP65VideoBoard* pcVideo, const char** aszRows, int iWidth, int iHeight, int iLeft, int iTop)
+{
+	uint8*	puiIndices;
+	uint8*	puiNumbers;
+	char	c;
+	int		iFrame;
+	int		x;
+	int		y;
+	int		i;
+
+	if (pcVideo->GetLine() >= 480)
+	{
+		return false;
+	}
+	iFrame = pcVideo->ShownFrame();
+	puiIndices = pcVideo->GetChip(iFrame, 0);
+	puiNumbers = pcVideo->GetChip(iFrame, 1);
+	for (y = 0; y < 480; y++)
+	{
+		for (x = 0; x < 640; x++)
+		{
+			c = ' ';
+			if (aszRows && (x >= iLeft) && (x < iLeft + iWidth) && (y >= iTop) && (y < iTop + iHeight))
+			{
+				c = aszRows[y - iTop][x - iLeft];
+			}
+			i = y * 640 + x;
+			if (c == ' ')
+			{
+				if ((puiIndices[i] != TEST_HCP65_DRAWN_BACKGROUND) || (puiNumbers[i] != TEST_HCP65_DRAWN_PALETTE))
+				{
+					return false;
+				}
+			}
+			else if ((puiNumbers[i] != 0) || (puiIndices[i] == TEST_HCP65_DRAWN_BACKGROUND) || ((c == '9') && (puiIndices[i] != 9)))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal drawing its pointer: PS2Test's PS2TestDrawn on the Pointer
+// machine.  At each value it puts, the frame shown must come to have the
+// pointer where it should be and nothing else (it is drawn in it at the
+// vertical blanks, without the program flipping), and then the mouse is
+// moved, which the program waits for.  Memory Frame never changes while
+// a line is shown in the steps the program doesn't flip, so the kernal
+// gave the frame back before the blank ended; and the most lines it held
+// it in a blank, in cycles, is printed with TEST_HCP65_TIMES.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalPointerDrawn(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65VideoBoard*	pcVideo;
+	CHCP65PS2Mouse		cMouse;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	uint32				uiChanges;
+	uint32				uiChangesAfter;
+	uint64				uiFrames;
+	int					iStep;
+	int					i;
+	bool				bLook;
+
+	if (!TestKernalPutPS2Files())
+	{
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_DRAWN_ARGUMENT, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_POINTER_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	iStep = 0;
+	uiFrames = 0;
+	uiChanges = 0;
+	uiChangesAfter = 1;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		bLook = pcVideo->NumFrames() != uiFrames;
+		if (bLook)
+		{
+			uiFrames = pcVideo->NumFrames();
+		}
+		if (bLook && (iStep == 0) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_SHOWN) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 320, 240))
+		{
+			uiChanges = pcVideo->GetShownFrameChanges();
+			cMouse.Move(40, 30);
+			iStep = 1;
+		}
+		else if (bLook && (iStep == 1) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 360, 270))
+		{
+			cMouse.Move(1, 0);
+			iStep = 2;
+		}
+		else if (bLook && (iStep == 2) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_IMAGE) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, 360, 269))
+		{
+			uiChangesAfter = pcVideo->GetShownFrameChanges();
+			cMouse.Move(0, 1);
+			iStep = 3;
+		}
+		else if (bLook && (iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_FLIPPED) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, 360, 270))
+		{
+			cMouse.Move(-1000, -1000);
+			iStep = 4;
+		}
+		else if (bLook && (iStep == 4) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, -1, -1))
+		{
+			cMouse.Move(1000, 1000);
+			iStep = 5;
+		}
+		else if (bLook && (iStep == 5) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, 638, 478))
+		{
+			cMouse.Move(-339, -229);
+			iStep = 6;
+		}
+		else if (bLook && (iStep == 6) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_HIDDEN) && TestKernalPointerDrawnIs(pcVideo, NULL, 0, 0, 0, 0))
+		{
+			cMouse.Move(0, 1);
+			iStep = 7;
+		}
+		else if (bLook && (iStep == 7) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_AGAIN) && TestKernalPointerDrawnIs(pcVideo, NULL, 0, 0, 0, 0))
+		{
+			cMouse.Move(0, 1);
+			iStep = 8;
+		}
+		else if (bLook && (iStep == 8) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_ARROW) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 300, 252))
+		{
+			cMouse.Move(0, 1);
+			iStep = 9;
+		}
+
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("pointer drawn run %d: state %d, exit %d, step %d, value 0x%X, line %d\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, sStatus.uiUserValue, pcVideo->GetLine());
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(9, iStep);
+	AssertInt(uiChanges, uiChangesAfter);
+	AssertTrue(pcVideo->GetMostCyclesAway() > 0);
+	if (getenv("TEST_HCP65_TIMES"))
+	{
+		printf("PointerDrawn: the kernal held the frame shown for at most %d cycles of a blank.\n", (int)pcVideo->GetMostCyclesAway());
+	}
+
+	cMouse.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}

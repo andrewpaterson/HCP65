@@ -148,6 +148,7 @@ uint16 CKernalVideoBoard::BlitImage(uint16 uiUnit, const SKernalBlit* psBlit, co
 //
 // Whether a blit can be drawn on uiUnit, and its clip rectangle in
 // paiClip: the picture's, and with KERNAL_BLIT_CLIP the blit's inside it.
+// The pointer is taken out of the frame first.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalVideoBoard::BlitStart(uint16 uiUnit, const SKernalBlit* psBlit, int32* paiClip)
@@ -160,6 +161,7 @@ uint16 CKernalVideoBoard::BlitStart(uint16 uiUnit, const SKernalBlit* psBlit, in
 	{
 		return KERNAL_DRIVER_FAILED;
 	}
+	PointerTakeOut();
 
 	paiClip[VIDEO_CLIP_LEFT] = 0;
 	paiClip[VIDEO_CLIP_TOP] = 0;

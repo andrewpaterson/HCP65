@@ -1,6 +1,6 @@
-Status: in progress 2026-12-17 — steps 0 and 1 built: the kernal keeps the mouse (its place, its events); nothing draws it
-Next: step 2 (the user said to build it, 2026-12-17)
-Waiting on the user: nothing (Q5 and Q6 answered 2026-12-17)
+Status: in progress 2026-12-17 — steps 0, 1 and 2 built: the kernal keeps the mouse and draws the pointer in the blank
+Next: step 3, when the user says
+Waiting on the user: Q8 (the largest pointer image), built as its recommendation meanwhile
 
 The kernal's pointer - plan
 ===========================
@@ -149,6 +149,34 @@ Step 2  The kernal draws the pointer in the frame, as soon after each vertical b
         frame; the aim is under one part in a hundred of a frame at 60 a second.
     d.  What is kept from under it is in MPU RAM (W5c): the image's size, twice in direct colour.
     e.  It is as late as the longest copy (step 0d).  If that can be seen, the copies are made shorter.
+    Q7 (2026-12-17) changed a and b: the processor reaches only the frame not shown (Memory Frame), so nothing put
+    off can draw in the shown one.  Built 2026-12-17, as follows:
+    -   The Video driver draws it (VideoBoardPointer.cpp), in its blank handler, which stays trusted: only while
+        gbKernalMainBusBusy says the bus is free, and only when the board's line counter (Vertical Low and High) says
+        the blank has the lines the move needs left.  It flips Memory Frame (Palette Write off), puts back what was
+        under the pointer, keeps what is under the new place, draws the image, and flips back.  A blank without the
+        bus or the lines is passed over.
+    -   The place is the PS2 driver's, read as it is (PS2_BOARD_GET_MOUSE_PLACE_ADDRESS), which the screen gives the
+        Video driver at each mode once the pointer is started.
+    -   A flip asked for draws it in the frame the flip will show; the next blank takes it out of the frame the
+        processor then has, or the next read, write or blit of that frame does (PointerTakeOut).
+    -   The calls: KernalScreenShowPointer and KernalScreenSetPointerImage (COP 14's 20 and 21).  Hidden until shown,
+        and hidden with the arrow again when the picture changes hands or goes back to text.  The image is a program's
+        transparent image, copied, drawn with its palette (or 0), its hot spot given; the arrow is WinHCP65Lib's.
+    -   c measured: the C++ took 37 lines of 640 by 480's 45 for the arrow (the move ran past the blank).  The rows
+        are assembly (VideoBoardPointer.asm): the arrow's move 11,800 cycles (15 lines, 3% of a frame, against c's aim
+        of 1%); a move is about 2,500 cycles, 77 a pixel and 200 a row (12 by 12 opaque 15,000, 16 by 16 21,700, 32 by
+        32 66,400, each with the arrow taken out).  So an image is at most 16 by 16 and must fit the mode's blank
+        (PointerFits, with 2 lines spare): 800 by 600's blank is 28 lines, 18,500 cycles, 1024 by 768's 38, 19,600,
+        so about 12 by 12 there (Q8).
+    -   d: the image and what is kept are in one bank of the kernal's main memory (1,280 bytes), not MPU RAM.  The
+        driver is 57,772 bytes, 7.7 KB under its bank.
+    -   Tests: the PointerDrawn group reads the frame shown straight from the emulated board: the arrow where the
+        place is, moved without the program flipping, an image, a flip, the edges cut, hidden, and the arrow again
+        after text; the program's frame never has it; and Memory Frame never changes while a line is shown (the
+        board counts that, and the cycles it was away in a blank).
+    -   Not yet: the real board taking a change of Memory Frame in the blank (Q7's risk); step 0d's late interrupts in
+        800 by 600 and 1024 by 768 will pass more blanks over, which a run on DRGView would show (step 6).
 
 Step 3  WinHCP65Lib uses the kernal's pointer.
     a.  CWinHCP65Screen loses the pointer's image and its blit; Begin's rectangle is what changed, with no pointer in
@@ -246,6 +274,20 @@ Q6  When the pointer starts.  Answered 2026-12-17: A.
     B.  At the first mode set: every program that sets a mode gets the pointer without asking, but one that sets a
         mode without a mouse plugged in waits up to two seconds.
     C.  When the kernal starts: boots with no mouse take up to two seconds longer.
+
+Q7  How step 2 draws, since the processor can't reach the frame shown.  Answered 2026-12-17: swap in the blank.  At a
+    vertical blank, if no board has the bus and the line counter shows enough blank left, the kernal flips Memory Frame
+    for a moment to reach the shown frame, moves the pointer there, and flips it back before the first shown line; it
+    also draws it in the program's frame when it asks for a flip.  Blanks too late or busy are passed over.  Risk: it
+    assumes the real board takes Memory Frame changing in the blank.
+
+Q8  The largest pointer image.  A move takes about 77 cycles a pixel (step 2's c), and a blank holds 35,800 cycles in
+    640 by 480 but 18,500 in 800 by 600 and 19,600 in 1024 by 768, less however late the interrupt is.
+    A.  Up to 16 by 16, refused in a mode whose blank can't move it, the arrow again in such a mode (recommended,
+        built): a program's own pointer works in 640 by 480 and 320 by 240 up to 16 by 16, and about 12 by 12 in the
+        larger modes.
+    B.  12 by 12 everywhere: the same in every mode, but no larger pointer in 640 by 480.
+    C.  Larger, drawn over several blanks a part at a time: a large pointer tears as it moves, and the code is more.
 
 
 Left for another plan

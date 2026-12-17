@@ -29,6 +29,11 @@
 //the screen sets at each mode.  Reading it takes no gate: kernel mode isn't preempted and the driver's calls that read
 //it don't sleep (the copy to the process takes each event off first).  Starting it does sleep, for the mouse's answers,
 //behind the PS2 Board's gate as well as the screen's.
+//
+//The Video driver draws the pointer (HCP65VideoBoard.h), where the PS2 driver keeps its place, which the screen gives
+//it (PS2_BOARD_GET_MOUSE_PLACE_ADDRESS) at each mode once the pointer is started.  The process with the picture shows
+//it (KernalScreenShowPointer) and gives it an image of its own; it is hidden, and the arrow again, when the picture
+//changes hands or goes back to text.
 #define KERNAL_SCREEN_IMAGE_BITS		6
 #define KERNAL_SCREEN_IMAGE_INDEX		0x003F
 #define KERNAL_SCREEN_MAX_GENERATION	0x03FF
@@ -66,6 +71,8 @@ protected:
 	uint16	StartPointer(void);
 	uint32	SetPointerBounds(void);
 	uint16	ReadPointer(uint32 uiUserEvents, uint32 uiMax, uint32 uiUserResult);
+	uint16	SetPointerImage(uint16 uiImage, uint32 uiSpot);
+	void	HidePointer(CKernalDriver* pcVideo);
 };
 
 

@@ -18,13 +18,28 @@
 #define PS2_TEST_POINTER_MOVE	0x5001		//What PS2TestPointer puts for the test to move the mouse,
 #define PS2_TEST_POINTER_AGAIN	0x5002		//and to move it again.
 #define PS2_TEST_POINTER_FRAMES	240			//Four seconds.
+#define PS2_TEST_DRAWN			0x4450		//TestHCP65KernalPointerDrawn's argument: PS2TestDrawn.
+#define PS2_TEST_DRAWN_SHOWN	0x4401		//What PS2TestDrawn puts for the test to look at the frame shown: the arrow,
+#define PS2_TEST_DRAWN_IMAGE	0x4402		//the program's image,
+#define PS2_TEST_DRAWN_FLIPPED	0x4403		//the image after a flip, and at the edges,
+#define PS2_TEST_DRAWN_HIDDEN	0x4404		//none,
+#define PS2_TEST_DRAWN_AGAIN	0x4405		//none after text and a mode again,
+#define PS2_TEST_DRAWN_ARROW	0x4406		//and the arrow again.
+#define PS2_TEST_BACKGROUND		5			//The index PS2TestDrawn fills the frames with.
+#define PS2_TEST_IMAGE_WIDTH	4
+#define PS2_TEST_IMAGE_HEIGHT	3
 #define PS2_TEST_MAX_BOARDS		20
 #define PS2_TEST_WAIT_TICKS		KERNAL_DEVICE_TICKS_PER_SECOND
 #define PS2_TEST_KEYS			8			//A down and up, Cursor Up down and up.
 
 
 uint8				gauiPS2TestBuffer[16];
+uint8				gauiPS2TestRow[40];
+uint8				gauiPS2TestWide[16 * 16];	//Transparent, nothing drawn: 16 by 16, 12 by 12 and 17 by 1.
 SKernalPointerEvent	gasPS2TestEvents[PS2_TEST_MAX_EVENTS];
+
+//PS2TestDrawn's pointer image, 9 where it is drawn: TestHCP65KernalPS2.cpp has it too.
+static const uint8	gauiPS2TestImage[PS2_TEST_IMAGE_WIDTH * PS2_TEST_IMAGE_HEIGHT] = { 9, 9, 0, 0, 9, 9, 9, 9, 0, 9, 9, 0 };
 
 static const uint8	gauiPS2TestKeys[PS2_TEST_KEYS] = { 0x1C, PS2_KEYBOARD_BREAK, 0x1C, PS2_KEYBOARD_EXTENDED, 0x75, PS2_KEYBOARD_EXTENDED, PS2_KEYBOARD_BREAK, 0x75 };
 
@@ -612,13 +627,207 @@ static uint16 PS2TestPointer(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Both frames filled with PS2_TEST_BACKGROUND in palette uiPalette.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PS2TestFillFrames(uint16 uiPalette)
+{
+	return (KernalScreenSetPalette(uiPalette) == KERNAL_DEVICE_SUCCESS) &&
+		(KernalScreenFill(0, 0, 640, 480, PS2_TEST_BACKGROUND, false) == KERNAL_DEVICE_SUCCESS) &&
+		(KernalScreenFlip() == KERNAL_DEVICE_SUCCESS) && (KernalScreenWaitBlank(KERNAL_DEVICE_TICKS_PER_SECOND) == KERNAL_DEVICE_SUCCESS) &&
+		(KernalScreenFill(0, 0, 640, 480, PS2_TEST_BACKGROUND, false) == KERNAL_DEVICE_SUCCESS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the frame being drawn is PS2_TEST_BACKGROUND in palette
+// uiPalette in the uiWidth by uiHeight pixels from (iX, iY): the pointer
+// is never found there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PS2TestIsBackground(int16 iX, int16 iY, uint16 uiWidth, uint16 uiHeight, uint16 uiPalette)
+{
+	uint32	uiOffset;
+	uint16	x;
+	uint16	y;
+
+	for (y = 0; y < uiHeight; y++)
+	{
+		uiOffset = (uint32)(iY + y) * 640 + iX;
+		if ((KernalScreenRead(uiOffset, gauiPS2TestRow, uiWidth) != KERNAL_DEVICE_SUCCESS) ||
+			(KernalScreenReadNumbers(uiOffset, &gauiPS2TestRow[20], uiWidth) != KERNAL_DEVICE_SUCCESS))
+		{
+			return false;
+		}
+		for (x = 0; x < uiWidth; x++)
+		{
+			if ((gauiPS2TestRow[x] != PS2_TEST_BACKGROUND) || (gauiPS2TestRow[20 + x] != uiPalette))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal drawing its pointer (TestHCP65KernalPointerDrawn), which
+// looks at the frame shown each time the program puts a value, and moves
+// the mouse when it has seen what it should:
+//  - Showing it is the picture's, once it is started.  The frames are
+//    filled with a palette of the program's, the pointer's arrow drawn
+//    with palette 0.
+//  - Shown, the arrow is in the middle; the test moves it 40 and 30, and
+//    sees it there, without the program flipping; then 1 across.  The
+//    program's frame never has it.
+//  - The images a mode's blank can move: 16 by 16 in 640 by 480, not in
+//    800 by 600, which takes 12 by 12.
+//  - An image of the program's, transparent, its hot spot at (1, 1).  The
+//    images and hot spots it can't be.
+//  - A flip: the image is in the frame shown, and taken out of the one the
+//    program has after.  The test sees it at the edges, cut.
+//  - Hidden: no pointer.  Text, then a mode: none until it is shown, and
+//    then the arrow again.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestDrawn(void)
+{
+	uint16	uiPalette;
+	uint16	uiImage;
+	uint16	uiOther;
+
+	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_NOT_OPEN)
+	{
+		return 1;
+	}
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenShowPointer(true) != KERNAL_DEVICE_NOT_OPEN) ||
+		(KernalScreenSetPointerImage(0, 0, 0) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 2;
+	}
+	//The images a mode's blank can move: 16 by 16 in 640 by 480 but not in 800 by 600, which takes 12 by 12.
+	if ((KernalScreenAddImage(gauiPS2TestWide, 16, 16, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenAddImage(gauiPS2TestWide, 12, 12, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiOther) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPointerImage(uiImage, 15, 15) != KERNAL_DEVICE_SUCCESS) || (KernalScreenSetMode(KERNAL_SCREEN_800_600) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPointerImage(uiImage, 0, 0) != KERNAL_DEVICE_BAD_ARGUMENT) || (KernalScreenSetPointerImage(uiOther, 11, 11) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenSetPointerImage(0, 0, 0) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRemoveImage(uiOther, NULL) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 21;
+	}
+	if ((KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) || !PS2TestFillFrames(uiPalette))
+	{
+		return 3;
+	}
+	if ((KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) || (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 4;
+	}
+
+	//The arrow, moved without a flip.
+	KernalPutValue(PS2_TEST_DRAWN_SHOWN);
+	if (!PS2TestWaitForPointer(361, 270))
+	{
+		return 5;
+	}
+	if (!PS2TestIsBackground(361, 270, 8, 12, uiPalette) || !PS2TestIsBackground(320, 240, 8, 12, uiPalette))
+	{
+		return 6;
+	}
+
+	//An image of the program's.
+	if ((KernalScreenAddImage(gauiPS2TestImage, PS2_TEST_IMAGE_WIDTH, PS2_TEST_IMAGE_HEIGHT, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 7;
+	}
+	if ((KernalScreenSetPointerImage(uiImage, PS2_TEST_IMAGE_WIDTH, 0) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenSetPointerImage(uiImage, 0, PS2_TEST_IMAGE_HEIGHT) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalScreenSetPointerImage((uint16)(uiImage + 1), 0, 0) != KERNAL_DEVICE_BAD_HANDLE))
+	{
+		return 8;
+	}
+	if ((KernalScreenAddImage(gauiPS2TestImage, PS2_TEST_IMAGE_WIDTH, PS2_TEST_IMAGE_HEIGHT, 0, KERNAL_SCREEN_NO_PALETTE, &uiOther) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPointerImage(uiOther, 0, 0) != KERNAL_DEVICE_BAD_ARGUMENT) || (KernalScreenRemoveImage(uiOther, NULL) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenAddImage(gauiPS2TestWide, 17, 1, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiOther) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPointerImage(uiOther, 0, 0) != KERNAL_DEVICE_BAD_ARGUMENT) || (KernalScreenRemoveImage(uiOther, NULL) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 9;
+	}
+	if (KernalScreenSetPointerImage(uiImage, 1, 1) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 10;
+	}
+	KernalPutValue(PS2_TEST_DRAWN_IMAGE);
+	if (!PS2TestWaitForPointer(361, 271))
+	{
+		return 11;
+	}
+
+	//A flip shows it, and the program's frame hasn't it after.
+	if ((KernalScreenFlip() != KERNAL_DEVICE_SUCCESS) || (KernalScreenWaitBlank(KERNAL_DEVICE_TICKS_PER_SECOND) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 12;
+	}
+	if (!PS2TestIsBackground(360, 270, PS2_TEST_IMAGE_WIDTH, PS2_TEST_IMAGE_HEIGHT, uiPalette))
+	{
+		return 13;
+	}
+	KernalPutValue(PS2_TEST_DRAWN_FLIPPED);
+	if (!PS2TestWaitForPointer(300, 250))
+	{
+		return 14;
+	}
+
+	//Hidden.
+	if (KernalScreenShowPointer(false) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 15;
+	}
+	KernalPutValue(PS2_TEST_DRAWN_HIDDEN);
+	if (!PS2TestWaitForPointer(300, 251))
+	{
+		return 16;
+	}
+
+	//Text and a mode again: hidden, and the arrow once shown.
+	if ((KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS) || (KernalScreenSetText() != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) || !PS2TestFillFrames(uiPalette))
+	{
+		return 17;
+	}
+	KernalPutValue(PS2_TEST_DRAWN_AGAIN);
+	if (!PS2TestWaitForPointer(300, 252))
+	{
+		return 18;
+	}
+	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 19;
+	}
+	KernalPutValue(PS2_TEST_DRAWN_ARROW);
+	if (!PS2TestWaitForPointer(300, 253))
+	{
+		return 20;
+	}
+	KernalScreenSetText();
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board driver's test (TestHCP65KernalPS2 runs it).
 // Exits 0 if everything did what it should, otherwise 100 times the step
 // that failed plus which check in it.  Run with PS2_TEST_CHILD it is the
 // child (PS2TestChild), and with PS2_TEST_MOUSE the mouse's tests
 // (PS2TestMouse, then PS2TestMouseEvents), which exit 700 and 800 and the
 // check; with PS2_TEST_POINTER the kernal's pointer's (PS2TestPointer),
-// which exits 900 and the check.
+// which exits 900 and the check, and with PS2_TEST_DRAWN its drawing
+// (PS2TestDrawn), 1000 and the check.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char** argv)
@@ -646,6 +855,11 @@ int main(int argc, char** argv)
 	{
 		uiResult = PS2TestPointer();
 		return (uiResult != 0) ? 900 + uiResult : 0;
+	}
+	if (guiArgument == PS2_TEST_DRAWN)
+	{
+		uiResult = PS2TestDrawn();
+		return (uiResult != 0) ? 1000 + uiResult : 0;
 	}
 
 	uiResult = PS2TestOpen(&uiPort1, &uiPort2);

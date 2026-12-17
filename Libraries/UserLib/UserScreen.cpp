@@ -233,3 +233,15 @@ extern "C" uint16 KernalScreenReadPointer(SKernalPointerEvent* psEvents, uint16 
 	*puiRead = (uint16)uiRead;
 	return uiResult;
 }
+
+
+extern "C" uint16 KernalScreenShowPointer(bool bShow)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_SHOW_POINTER, bShow ? 1 : 0, NULL, 0, 0, NULL);
+}
+
+
+extern "C" uint16 KernalScreenSetPointerImage(uint16 uiImage, uint8 uiSpotX, uint8 uiSpotY)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_SET_POINTER_IMAGE, uiImage, NULL, (uint32)uiSpotX | ((uint32)uiSpotY << 8), 0, NULL);
+}

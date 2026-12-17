@@ -18,10 +18,16 @@
     <ClCompile Include="VideoBoardText.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="VideoBoardPointer.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="VideoBoardRender.asm">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardBlit.asm">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="VideoBoardPointer.asm">
       <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>

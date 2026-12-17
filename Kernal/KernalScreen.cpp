@@ -85,9 +85,13 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 		}
 	}
 
-	if (mpcPointer && !muiProcess)
+	if (!muiProcess)
 	{
-		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_FLUSH, 0, &uiCount);
+		HidePointer(pcVideo);
+		if (mpcPointer)
+		{
+			mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_FLUSH, 0, &uiCount);
+		}
 	}
 	gcKernalConsole.SetGraphics(true);
 	uiResult = pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_MODE, uiMode, NULL);
@@ -113,13 +117,14 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 // No process has the picture: the console's text is back on it, or the
 // board is off if the console isn't on it (either way the driver frees
 // the process's palettes and ends direct colour); and the screen lets it
-// go.  The pointer's events go.
+// go.  The pointer is hidden and its events go.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalScreen::EndGraphics(void)
 {
 	uint32	uiCount;
 
+	HidePointer(mpcVideo);
 	if (mpcPointer)
 	{
 		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_FLUSH, 0, &uiCount);
@@ -356,14 +361,16 @@ uint16 CKernalScreen::StartPointer(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pointer kept in the picture, if it is started.  Returns the
-// picture's width, and its height in the high word.
+// The pointer kept in the picture, if it is started, and drawn by the
+// Video driver where the PS2 driver keeps it.  Returns the picture's
+// width, and its height in the high word.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CKernalScreen::SetPointerBounds(void)
 {
 	uint32	uiWidth;
 	uint32	uiHeight;
+	uint32	uiPlace;
 
 	uiWidth = 0;
 	uiHeight = 0;
@@ -372,8 +379,57 @@ uint32 CKernalScreen::SetPointerBounds(void)
 	if (mpcPointer)
 	{
 		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_BOUNDS, uiWidth | (uiHeight << 16), NULL);
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_GET_MOUSE_PLACE_ADDRESS, 0, &uiPlace);
+		mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_PLACE, uiPlace, NULL);
 	}
 	return uiWidth | (uiHeight << 16);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pointer hidden, and the arrow again, as the picture changes hands
+// or goes back to text.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalScreen::HidePointer(CKernalDriver* pcVideo)
+{
+	pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SHOW_POINTER, 0, NULL);
+	pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_IMAGE, 0, NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pointer's image is the process's uiImage, its hot spot at x the
+// low byte of uiSpot and y the next, or the arrow for 0 (uiSpot
+// ignored).
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalScreen::SetPointerImage(uint16 uiImage, uint32 uiSpot)
+{
+	SKernalImage*	psImage;
+	uint16			uiResult;
+
+	if (uiImage == 0)
+	{
+		return mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_IMAGE, 0, NULL);
+	}
+	psImage = FindImage(uiImage);
+	if (!psImage)
+	{
+		return KERNAL_DEVICE_BAD_HANDLE;
+	}
+	if ((uiSpot > 0xFFFF) || ((uint8)uiSpot >= psImage->uiWidth) || ((uint8)(uiSpot >> 8) >= psImage->uiHeight))
+	{
+		return KERNAL_DEVICE_BAD_ARGUMENT;
+	}
+	uiResult = mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_IMAGE, (uint32)psImage, NULL);
+	if (uiResult != KERNAL_DRIVER_SUCCESS)
+	{
+		return uiResult;
+	}
+	return mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_SPOT, uiSpot, NULL);
 }
 
 
@@ -448,6 +504,16 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 
 	case KERNAL_SCREEN_CALL_START_POINTER:
 		return StartPointer();
+
+	case KERNAL_SCREEN_CALL_SHOW_POINTER:
+		if (!mpcPointer)
+		{
+			return KERNAL_DEVICE_NOT_OPEN;
+		}
+		return mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SHOW_POINTER, sCall.uiValue, NULL);
+
+	case KERNAL_SCREEN_CALL_SET_POINTER_IMAGE:
+		return SetPointerImage(sCall.uiValue, sCall.uiOffset);
 
 	case KERNAL_SCREEN_CALL_GET_POINTER:
 	case KERNAL_SCREEN_CALL_READ_POINTER:

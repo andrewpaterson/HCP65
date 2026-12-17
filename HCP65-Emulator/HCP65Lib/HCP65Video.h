@@ -33,6 +33,7 @@
 #define HCP65_VIDEO_FLAG_VSYNC_NEGATIVE	0x01
 #define HCP65_VIDEO_FLAG_HSYNC_NEGATIVE	0x02
 #define HCP65_VIDEO_FLAG_MEMORY_FRAME	0x04	//0: the processor has frame 0 and frame 1 is shown; 1 the other way round.
+#define HCP65_VIDEO_NOT_AWAY			0xFFFFFFFFFFFFFFFFULL
 #define HCP65_VIDEO_FLAG_PALETTE_WRITE	0x08	//A write to window A also writes the Palette Byte into window B.
 #define HCP65_VIDEO_FLAG_ENABLE			0x40
 #define HCP65_VIDEO_FLAG_INTERRUPT		0x80	//W: interrupt enable.  R: interrupting.
@@ -124,6 +125,11 @@ protected:
 	uint32		muiShownHeight;
 	uint64		muiFrames;
 	CMutex		mcFrameMutex;
+	uint32		muiShownFrameChanges;	//Memory Frame changed while a line was shown (GetShownFrameChanges).
+	uint64		muiAwayCycle;			//The processor's cycle Memory Frame last changed at in a blank, HCP65_VIDEO_NOT_AWAY if not
+	uint64		muiAwayFrame;			//in this blank, in the frame
+	uint8		muiAwayFrom;			//from this Memory Frame.
+	uint64		muiMostAway;			//The most cycles it was changed and changed back in one blank (GetMostCyclesAway).
 
 public:
 	void		Init(void);
@@ -150,9 +156,12 @@ public:
 	uint32		GetActiveLines(void) const;
 	uint32		GetPixelRepeat(void) const;
 	uint16		GetLine(void) const;
+	uint32		GetShownFrameChanges(void) const;
+	uint64		GetMostCyclesAway(void) const;
 	uint32		GetHorizontal(void) const;
 	uint32		GetPixelAddress(void);
 	uint8*		GetChip(int iFrame, int iKind);
+	int			ShownFrame(void);
 	uint8*		GetDeviceRAM(uint32 uiOffset);
 
 	static uint64	GetClockRate(int iSelect);
@@ -161,6 +170,7 @@ protected:
 	uint8		ReadRegister(uint32 uiRegister);
 	void		WriteRegister(uint32 uiRegister, uint8 uiValue);
 	void		WriteFlags(uint8 uiValue);
+	void		FrameChanging(uint8 uiValue);
 	void		SetClock(uint8 uiClockSelect);
 	bool		IsClockRunning(void) const;
 	uint64		TickAt(uint64 uiCycle);
@@ -172,7 +182,6 @@ protected:
 	void		DrawRow(uint16 uiRow, uint32 uiWidth);
 	uint32		RowStart(uint16 uiRow);
 	uint32		Advances(uint32 uiTicks);
-	int			ShownFrame(void);
 	int			ProcessorFrame(void);
 };
 
