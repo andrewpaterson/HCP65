@@ -87,6 +87,19 @@
 #define TEST_DRGVIEW_FRAME_CYCLES	600000000	//in at most these cycles,
 #define TEST_DRGVIEW_FRAME_PART		1000		//and what is this part of a frame or more is written.
 #define TEST_DRGVIEW_PROGRESS_LEFT	((RASTER65_WIDTH - DRG_VIEW_PROGRESS_WIDTH) / 2)	//A load's bar, in the frame's pixels,
+#define TEST_DRGVIEW_POINTER_X		30			//TestKernalDRGViewPointer: where the pointer is taken, the view's bottom left,
+#define TEST_DRGVIEW_POINTER_Y		190
+#define TEST_DRGVIEW_POINTER_LEFT	120			//and found, and the pointers counted: left of here,
+#define TEST_DRGVIEW_POINTER_TOP	150			//found from this row to the status line.
+#define TEST_DRGVIEW_POINTER_ACROSS	9			//A move: across for half of them, then back and
+#define TEST_DRGVIEW_POINTER_UP		13			//up, each to a place no pointer has been,
+#define TEST_DRGVIEW_POINTER_MOVES	18			//this many,
+#define TEST_DRGVIEW_POINTER_SETTLE	12000000	//each after this long and so many more of
+#define TEST_DRGVIEW_POINTER_PHASE	330000		//these (another part of a frame each time),
+#define TEST_DRGVIEW_POINTER_LOOK	5000		//the screen looked at this often,
+#define TEST_DRGVIEW_POINTER_MOST	50000000	//for this long at most.
+#define TEST_DRGVIEW_POINTER_BLANKS	120			//The vertical blanks whose interrupts are timed,
+#define TEST_DRGVIEW_POINTER_LATE	25000		//and one taken later than this counted (1 ms).
 #define TEST_DRGVIEW_PROGRESS_Y		((TEST_DRGVIEW_BAR_BOTTOM + TEST_DRGVIEW_STATUS_TOP) / 2)	//and a row through its middle.
 #define TEST_DRGVIEW_PROGRESS_STEPS	20			//The first load's bar is seen at this many widths or more,
 #define TEST_DRGVIEW_PROGRESS_STILL	250000000	//and at none of them for longer than this, in cycles (10 s).
@@ -791,6 +804,286 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The pointer's top left on the screen, from the first bright pixel in
+// the frame's rows yStart to yEnd left of xEnd (its inside's first pixel
+// is one across and two down: WinHCP65Screen.cpp's arrow).  False if
+// there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalDRGViewFindPointer(uint32* puiScreen, int xEnd, int yStart, int yEnd, int* piX, int* piY)
+{
+	int	x;
+	int	y;
+
+	for (y = yStart; y < yEnd; y++)
+	{
+		for (x = 0; x < xEnd; x++)
+		{
+			if (TestKernalDRGViewBright(TestKernalDRGViewPixel(puiScreen, x, y)))
+			{
+				*piX = x - 1;
+				*piY = y - 2;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How late the pointer is (Kernal/PointerPlan.txt step 0): drgview.exe
+// showing the walk as a person sees it, the pointer taken to the view's
+// bottom left, where he isn't, and moved TEST_DRGVIEW_POINTER_MOVES times,
+// each to a place no pointer has been and at another part of a frame: the
+// cycles from the mouse's movement to the pointer's pixels being shown
+// where it went (a, and that it went as far as the mouse did, b), and how
+// many pointers are on the screen afterwards (one left behind in the other
+// frame is a second).  Then, an instruction at a time, how long the Video
+// Board's interrupt waits to be taken in TEST_DRGVIEW_POINTER_BLANKS
+// vertical blanks (d: the kernal has I set in its calls, so that is how
+// late anything done at a blank is).  Written to szReport
+// (TEST_HCP65_DRGVIEW_POINTER), then Esc.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewPointer(STestKernal* psKernal, const char* szReport)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65VideoBoard*		pcVideo;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	char					szStartUp[96];
+	uint32*					puiScreen;
+	uint32					uiWidth;
+	uint32					uiHeight;
+	FILE*					pFile;
+	bool					bMeasured;
+	bool					bFound;
+	bool					bPending;
+	uint64					uiStart;
+	uint64					uiCycles;
+	uint64					uiTotal;
+	uint64					uiLeast;
+	uint64					uiMost;
+	uint64					uiPendingStart;
+	uint64					uiPendingTotal;
+	uint64					uiPendingMost;
+	uint64					uiFramesStart;
+	uint32					uiBlanks;
+	uint32					uiLate;
+	uint16					uiValue;
+	uint16					uiFrames;
+	int						iMoves;
+	int						iWrong;
+	int						iExpected;
+	int						iAcross;
+	int						iDown;
+	int						iExpectedY;
+	int						iBright;
+	int						iOnePointer;
+	int						iMostPointers;
+	int						iDiffering;
+	int						iCount;
+	uint64					uiSeen;
+	bool					bShown;
+	int						x;
+	int						y;
+	int						i;
+	int						j;
+
+	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\"\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH);
+	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_DRGVIEW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_SD, HCP65_SD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_VIDEO, HCP65_VIDEO_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_PS2, HCP65_PS2_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	puiScreen = (uint32*)malloc(640 * 480 * sizeof(uint32));
+	pFile = fopen(szReport, "w");
+	AssertNotNull(pFile);
+	TestKernalStart(&cHCP65, psKernal);
+
+	bMeasured = false;
+	for (i = 0; (i < TEST_DRGVIEW_MAX_RUNS) && pFile; i++)
+	{
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+		if (bMeasured || ((sStatus.uiUserValue & 0xFF00) != DRG_VIEW_STAGE_FRAME) || ((sStatus.uiUserValue & 0xFF) < TEST_DRGVIEW_FRAME_FIRST))
+		{
+			continue;
+		}
+		bMeasured = true;
+
+		//The pointer from the middle of the screen to the view's bottom left.
+		cMouse.Move(TEST_DRGVIEW_POINTER_X - RASTER65_WIDTH / 2, TEST_DRGVIEW_POINTER_Y - RASTER65_HEIGHT / 2);
+		cHCP65.Run(TEST_DRGVIEW_POINTER_SETTLE);
+		AssertTrue(pcVideo->GetFrame(puiScreen, 640, 480, &uiWidth, &uiHeight));
+		bFound = TestKernalDRGViewFindPointer(puiScreen, TEST_DRGVIEW_POINTER_LEFT, TEST_DRGVIEW_POINTER_TOP, TEST_DRGVIEW_STATUS_TOP, &x, &y);
+		AssertTrue(bFound);
+		fprintf(pFile, "The pointer, sent to %d, %d: at %d, %d\n\n", TEST_DRGVIEW_POINTER_X, TEST_DRGVIEW_POINTER_Y, bFound ? x : -1, bFound ? y : -1);
+		fprintf(pFile, "From the mouse's movement to the pointer shown there (the host's cycles, 25MHz):\n");
+		fprintf(pFile, "| Move | Cycles | Milliseconds | Where | Pointers on the screen after |\n|---|---|---|---|---|\n");
+
+		//a and b: each move at another part of a frame.
+		uiTotal = 0;
+		uiLeast = ~(uint64)0;
+		uiMost = 0;
+		iMoves = 0;
+		iWrong = 0;
+		iExpected = x;
+		iExpectedY = y;
+		iMostPointers = 0;
+		iOnePointer = TestKernalDRGViewCount(puiScreen, NULL, 0, TEST_DRGVIEW_BAR_BOTTOM, TEST_DRGVIEW_POINTER_LEFT, TEST_DRGVIEW_STATUS_TOP, &iDiffering);
+		iOnePointer = (iOnePointer > 0) ? iOnePointer : 1;
+		uiFrames = 0;
+		uiValue = TestKernalCopiesUserValue(&cHCP65);
+		uiFramesStart = cHCP65.NumCycles();
+		for (j = 0; bFound && (j < TEST_DRGVIEW_POINTER_MOVES) && !cHCP65.IsStopped(); j++)
+		{
+			for (uiCycles = 0; uiCycles < TEST_DRGVIEW_POINTER_SETTLE + (uint64)j * TEST_DRGVIEW_POINTER_PHASE; uiCycles += TEST_DRGVIEW_POINTER_LOOK)
+			{
+				cHCP65.Run(TEST_DRGVIEW_POINTER_LOOK);
+				if (TestKernalCopiesUserValue(&cHCP65) != uiValue)
+				{
+					uiValue = TestKernalCopiesUserValue(&cHCP65);
+					uiFrames++;
+				}
+			}
+			//Each move is to a place no pointer has been: one left behind in the other frame isn't taken for it.
+			iAcross = (j < TEST_DRGVIEW_POINTER_MOVES / 2) ? TEST_DRGVIEW_POINTER_ACROSS : -TEST_DRGVIEW_POINTER_ACROSS;
+			iDown = (j < TEST_DRGVIEW_POINTER_MOVES / 2) ? 0 : -TEST_DRGVIEW_POINTER_UP;
+			iExpected += iAcross;
+			iExpectedY += iDown;
+			uiStart = cHCP65.NumCycles();
+			cMouse.Move(iAcross, iDown);
+			bShown = false;
+			while (!bShown && (cHCP65.NumCycles() - uiStart < TEST_DRGVIEW_POINTER_MOST) && !cHCP65.IsStopped())
+			{
+				cHCP65.Run(TEST_DRGVIEW_POINTER_LOOK);
+				if (TestKernalCopiesUserValue(&cHCP65) != uiValue)
+				{
+					uiValue = TestKernalCopiesUserValue(&cHCP65);
+					uiFrames++;
+				}
+				bShown = pcVideo->GetFrame(puiScreen, 640, 480, &uiWidth, &uiHeight) &&
+						TestKernalDRGViewBright(TestKernalDRGViewPixel(puiScreen, iExpected + 1, iExpectedY + 2));
+			}
+			uiCycles = cHCP65.NumCycles() - uiStart;
+
+			//The pointers on the screen from then on: more than one is one left behind in a frame.
+			iBright = 0;
+			for (uiSeen = 0; uiSeen < TEST_DRGVIEW_POINTER_SETTLE; uiSeen += TEST_DRGVIEW_POINTER_LOOK * 20)
+			{
+				cHCP65.Run(TEST_DRGVIEW_POINTER_LOOK * 20);
+				if (pcVideo->GetFrame(puiScreen, 640, 480, &uiWidth, &uiHeight))
+				{
+					iCount = TestKernalDRGViewCount(puiScreen, NULL, 0, TEST_DRGVIEW_BAR_BOTTOM, TEST_DRGVIEW_POINTER_LEFT, TEST_DRGVIEW_STATUS_TOP, &iDiffering);
+					iBright = (iCount > iBright) ? iCount : iBright;
+				}
+			}
+			iMostPointers = (iBright / iOnePointer > iMostPointers) ? iBright / iOnePointer : iMostPointers;
+			if (bShown)
+			{
+				iMoves++;
+				uiTotal += uiCycles;
+				uiLeast = (uiCycles < uiLeast) ? uiCycles : uiLeast;
+				uiMost = (uiCycles > uiMost) ? uiCycles : uiMost;
+			}
+			else
+			{
+				iWrong++;
+			}
+			fprintf(pFile, "| %d | %llu | %.1f | %d, %d%s | %d |\n", j, (unsigned long long)uiCycles, (double)uiCycles / 25000.0, iExpected, iExpectedY, bShown ? "" : " (not shown there)", iBright / iOnePointer);
+		}
+		uiCycles = cHCP65.NumCycles() - uiFramesStart;
+		AssertInt(TEST_DRGVIEW_POINTER_MOVES, iMoves);
+		if (iMoves > 0)
+		{
+			fprintf(pFile, "\n%d moves shown where the mouse went, %d not: least %.1f ms, mean %.1f ms, most %.1f ms\n", iMoves, iWrong,
+					(double)uiLeast / 25000.0, (double)uiTotal / (double)iMoves / 25000.0, (double)uiMost / 25000.0);
+			fprintf(pFile, "At most %d pointers on the screen at once (a pointer is %d bright pixels)\n", iMostPointers, iOnePointer);
+		}
+		if (uiFrames > 0)
+		{
+			fprintf(pFile, "%u frames meanwhile, %.1f ms each, %.1f a second\n", (unsigned)uiFrames, (double)uiCycles / (double)uiFrames / 25000.0,
+					25000000.0 * (double)uiFrames / (double)uiCycles);
+		}
+
+		//d: how long the Video Board's interrupt waits to be taken, an instruction at a time.
+		uiBlanks = 0;
+		uiLate = 0;
+		uiPendingTotal = 0;
+		uiPendingMost = 0;
+		uiPendingStart = 0;
+		bPending = false;
+		uiStart = cHCP65.NumCycles();
+		while ((uiBlanks < TEST_DRGVIEW_POINTER_BLANKS) && (cHCP65.NumCycles() - uiStart < TEST_DRGVIEW_FRAME_CYCLES) && !cHCP65.IsStopped())
+		{
+			cHCP65.Run(1);
+			if (pcVideo->IsInterrupting() && !bPending)
+			{
+				bPending = true;
+				uiPendingStart = cHCP65.NumCycles();
+			}
+			else if (!pcVideo->IsInterrupting() && bPending)
+			{
+				bPending = false;
+				uiCycles = cHCP65.NumCycles() - uiPendingStart;
+				uiBlanks++;
+				uiPendingTotal += uiCycles;
+				uiPendingMost = (uiCycles > uiPendingMost) ? uiCycles : uiPendingMost;
+				uiLate += (uiCycles > TEST_DRGVIEW_POINTER_LATE) ? 1 : 0;
+			}
+		}
+		uiCycles = cHCP65.NumCycles() - uiStart;
+		AssertInt(TEST_DRGVIEW_POINTER_BLANKS, (int)uiBlanks);
+		if (uiBlanks > 0)
+		{
+			fprintf(pFile, "\nThe Video Board's interrupt, from asked to taken, in %u vertical blanks (%.1f ms apart):\n", (unsigned)uiBlanks, (double)uiCycles / (double)uiBlanks / 25000.0);
+			fprintf(pFile, "mean %.0f cycles (%.3f ms), most %llu cycles (%.2f ms), %u over %d cycles (%.1f ms)\n", (double)uiPendingTotal / (double)uiBlanks,
+					(double)uiPendingTotal / (double)uiBlanks / 25000.0, (unsigned long long)uiPendingMost, (double)uiPendingMost / 25000.0, (unsigned)uiLate,
+					TEST_DRGVIEW_POINTER_LATE, (double)TEST_DRGVIEW_POINTER_LATE / 25000.0);
+		}
+		cKeyboard.Key("Escape", true);
+	}
+	AssertTrue(bMeasured);
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+
+	if (pFile)
+	{
+		fclose(pFile);
+	}
+	free(puiScreen);
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView on the HCP65 (DRGViewPlan.txt G5): drgview.exe on the DRGView
 // machine makes its window, then reads the small Goober from the card
 // (from \Scenes, as its command line says), makes his tables and bakes
@@ -870,6 +1163,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	if (!TestKernalPutDRGViewFiles())
 	{
 		AssertTrue(false);
+		return;
+	}
+	if (getenv("TEST_HCP65_DRGVIEW_POINTER"))
+	{
+		TestKernalDRGViewPointer(psKernal, getenv("TEST_HCP65_DRGVIEW_POINTER"));
 		return;
 	}
 	if (getenv("TEST_HCP65_DRGVIEW_FRAMES"))
