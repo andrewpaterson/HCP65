@@ -1,5 +1,5 @@
 # Sweep.py: the whole test sweep, as one: CommonLibraries' suites and HCP65's, HCP65-IDE's, LogiCim's,
-# HCP65-Sculpt's and SFT's solutions and suites, in the same configurations as CommonLibraries' Tests/Sweep.py, whose code it
+# HCP65-Sculpt's and SFT65's solutions and suites, in the same configurations as CommonLibraries' Tests/Sweep.py, whose code it
 # runs; that one sweeps only CommonLibraries' suites, for a CommonLibraries checked out alone (CommonLibraries'
 # AssemblerLibPlan.txt Q21).  The same arguments:
 #
@@ -49,8 +49,8 @@ def Items():
 	#TestHCP65Lib runs in Release|x64 only (2026-11-19); the other configurations only build the emulator.
 	aItems.append((os.path.join(ROOT, "HCP65", "HCP65-Emulator", "HCP65Emulator.sln"),
 				   [("TestHCP65Lib", os.path.join(ROOT, "HCP65", "HCP65-Emulator", "TestHCP65Lib", "TestHCP65Lib"), "TestHCP65Lib", [], ["Release|x64"])], None))
-	aItems.append((os.path.join(ROOT, "SFT", "SFT-Emulator", "SFTEmulator.sln"),
-				   [("TestSFTLib", os.path.join(ROOT, "SFT", "SFT-Emulator", "TestSFTLib", "TestSFTLib"), "TestSFTLib", [])], None))
+	aItems.append((os.path.join(ROOT, "SFT65", "SFT-Emulator", "SFTEmulator.sln"),
+				   [("TestSFTLib", os.path.join(ROOT, "SFT65", "SFT-Emulator", "TestSFTLib", "TestSFTLib"), "TestSFTLib", [])], None))
 	for szSolution in [r"LogiCim\LogiCim\LogiCim.sln", r"HCP65\HCP65-Tester\HCP65Tester.sln", r"WindowInputTester\WindowInputTester.sln",
 					   r"HCP65-Sculpt\HCP65Sculpt\HCP65Sculpt.sln"]:
 		aItems.append((os.path.join(ROOT, szSolution), [], None))
