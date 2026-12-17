@@ -1,6 +1,5 @@
 Status: in progress 2026-12-17 — steps 0 to 6 built: the kernal keeps the mouse and draws the pointer in the blank, WinHCP65Lib's windows use it, it works from Mainboard Full's satellites, and the emulator keeps it under the host's
 Next: Q11's B (the pointer started at boot), when the user says
-Waiting on the user: Q13
 
 The kernal's pointer - plan
 ===========================
@@ -417,6 +416,7 @@ Q13 What the emulator's mouse does while the host's pointer is outside the pictu
         and comes back with it; along the edge it slides with the host's.  A drag stops at the edge either way (L2).
     B.  Nothing outside (step 5c's words): the kernal's pointer stops where it was when the host's left, perhaps short
         of the edge, and jumps to the host's when it comes back in.
+    The user chose 2026-12-17: A, as built.
 
 
 Left for another plan
