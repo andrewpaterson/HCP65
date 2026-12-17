@@ -20,6 +20,13 @@ uint16 CKernalPS2Board::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	mpuiRegisters[PS2_DIRECT] = 0;
 	for (i = 0; i < PS2_NUM_PORTS; i++)
 	{
+		masPorts[i].uiPacketSize = 0;
+		masPorts[i].uiCount = 0;
+		masPorts[i].uiButtons = 0;
+		masPorts[i].iX = 0;
+		masPorts[i].iY = 0;
+		SetMouseBounds(&masPorts[i], PS2_MOUSE_WIDTH | ((uint32)PS2_MOUSE_HEIGHT << 16));
+		SetMousePlace(&masPorts[i], (PS2_MOUSE_WIDTH / 2) | ((uint32)(PS2_MOUSE_HEIGHT / 2) << 16));
 		Flush(i);
 		mpuiRegisters[PS2_FIFO + i] = 0;
 		Take(i, false);
@@ -80,11 +87,14 @@ void CKernalPS2Board::Interrupt(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A process has opened the port: what was buffered is dropped.
+// A process has opened the port: what was buffered is dropped, and it is
+// a port of bytes again.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalPS2Board::OpenUnit(uint16 uiUnit)
 {
+	masPorts[uiUnit].uiPacketSize = 0;
+	masPorts[uiUnit].uiCount = 0;
 	Flush(uiUnit);
 	masPorts[uiUnit].uiOverruns = 0;
 	return KERNAL_DRIVER_SUCCESS;
@@ -94,7 +104,8 @@ uint16 CKernalPS2Board::OpenUnit(uint16 uiUnit)
 //////////////////////////////////////////////////////////////////////////
 //
 // What has arrived, up to uiLength bytes, to the running process's memory
-// at uiUserAddress, without waiting.  The offset is ignored.
+// at uiUserAddress, without waiting: a mouse's events (ReadEvents).  The
+// offset is ignored.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalPS2Board::Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
@@ -104,6 +115,10 @@ uint16 CKernalPS2Board::Read(uint16 uiUnit, uint32 uiOffset, uint32 uiUserAddres
 	uint16			uiToEnd;
 
 	psPort = &masPorts[uiUnit];
+	if (psPort->uiPacketSize != 0)
+	{
+		return ReadEvents(psPort, uiUserAddress, uiLength, puiDone);
+	}
 	while (uiLength > 0)
 	{
 		uiPart = NumReceived(uiUnit);
@@ -176,6 +191,29 @@ uint16 CKernalPS2Board::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, ui
 		masPorts[uiUnit].uiOverruns = 0;
 		return KERNAL_DRIVER_SUCCESS;
 
+	case PS2_BOARD_START_MOUSE:
+		if (uiValue > PS2_BOARD_MOUSE_EVENTS)
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		return StartMouse(uiUnit, uiValue == PS2_BOARD_MOUSE_EVENTS, puiResult);
+
+	case PS2_BOARD_SET_MOUSE_BOUNDS:
+		if (((uint16)uiValue == 0) || ((uint16)(uiValue >> 16) == 0) || ((uint16)uiValue > 0x7FFF) || ((uint16)(uiValue >> 16) > 0x7FFF))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		SetMouseBounds(&masPorts[uiUnit], uiValue);
+		return KERNAL_DRIVER_SUCCESS;
+
+	case PS2_BOARD_GET_MOUSE_PLACE:
+		*puiResult = (uint32)(uint16)masPorts[uiUnit].iX | ((uint32)(uint16)masPorts[uiUnit].iY << 16);
+		return KERNAL_DRIVER_SUCCESS;
+
+	case PS2_BOARD_SET_MOUSE_PLACE:
+		SetMousePlace(&masPorts[uiUnit], uiValue);
+		return KERNAL_DRIVER_SUCCESS;
+
 	default:
 		return KERNAL_DRIVER_NOT_SUPPORTED;
 	}
@@ -236,7 +274,7 @@ void CKernalPS2Board::Take(uint16 uiPort, bool bDropFirst)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A full ring loses the byte.
+// A full ring loses the byte.  A mouse's is a packet's (MouseByte).
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalPS2Board::Add(uint16 uiPort, uint8 uiByte)
@@ -244,6 +282,11 @@ void CKernalPS2Board::Add(uint16 uiPort, uint8 uiByte)
 	SKernalPS2Port*	psPort;
 
 	psPort = &masPorts[uiPort];
+	if (psPort->uiPacketSize != 0)
+	{
+		MouseByte(psPort, uiByte);
+		return;
+	}
 	if (NumReceived(uiPort) >= PS2_BOARD_BUFFER_SIZE)
 	{
 		psPort->uiOverruns++;
@@ -460,6 +503,277 @@ void CKernalPS2Board::SetLow(uint16 uiPort, uint8 uiLine, bool bLow)
 		muiDirect = (uint8)(muiDirect & ~(uiBit << PS2_DIRECT_DRIVE));
 	}
 	mpuiRegisters[PS2_DIRECT] = muiDirect;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse on the port reset, asked for its wheel (the sample rates 200,
+// 100 and 80, then its ID) and enabled at 100 packets a second, as
+// HCP65PS2Board.h says; *puiResult its packet's size.  With bEvents its
+// packets are events from now on, what arrived after the enable's answer
+// the first of them.  KERNAL_DRIVER_FAILED if what is plugged in doesn't
+// answer as a mouse: the port is left a port of bytes.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalPS2Board::StartMouse(uint16 uiPort, bool bEvents, uint32* puiResult)
+{
+	static const uint8	auiRates[4] = { 200, 100, 80, 100 };
+	SKernalPS2Port*	psPort;
+	uint8			auiAnswer[3];
+	uint8			auiLeft[PS2_MOUSE_START_LEFT];
+	uint8			uiLeft;
+	uint8			uiID;
+	uint8			i;
+
+	psPort = &masPorts[uiPort];
+	psPort->uiPacketSize = 0;
+	psPort->uiCount = 0;
+	Flush(uiPort);
+	if (!MouseCommand(uiPort, PS2_MOUSE_RESET, auiAnswer, 3, PS2_MOUSE_START_TICKS) || (auiAnswer[1] != PS2_MOUSE_BAT_OK) || (auiAnswer[2] != PS2_MOUSE_ID))
+	{
+		return KERNAL_DRIVER_FAILED;
+	}
+	uiID = PS2_MOUSE_ID;
+	for (i = 0; i < 4; i++)
+	{
+		if (i == 3)
+		{
+			if (!MouseCommand(uiPort, PS2_MOUSE_IDENTIFY, auiAnswer, 2, PS2_MOUSE_ANSWER_TICKS))
+			{
+				return KERNAL_DRIVER_FAILED;
+			}
+			uiID = auiAnswer[1];
+		}
+		if (!MouseCommand(uiPort, PS2_MOUSE_SET_SAMPLE_RATE, auiAnswer, 1, PS2_MOUSE_ANSWER_TICKS) ||
+			!MouseCommand(uiPort, auiRates[i], auiAnswer, 1, PS2_MOUSE_ANSWER_TICKS))
+		{
+			return KERNAL_DRIVER_FAILED;
+		}
+	}
+	if (!MouseCommand(uiPort, PS2_MOUSE_ENABLE, auiAnswer, 1, PS2_MOUSE_ANSWER_TICKS))
+	{
+		return KERNAL_DRIVER_FAILED;
+	}
+	*puiResult = (uiID == PS2_MOUSE_ID_WHEEL) ? 4 : 3;
+	if (!bEvents)
+	{
+		return KERNAL_DRIVER_SUCCESS;
+	}
+
+	//The events take the ring's place, so what is in it is taken out first: a packet at most, this soon.
+	uiLeft = 0;
+	while ((NumReceived(uiPort) > 0) && (uiLeft < PS2_MOUSE_START_LEFT))
+	{
+		auiLeft[uiLeft] = psPort->auiRing[psPort->uiTail];
+		psPort->uiTail = (uint8)(psPort->uiTail + 1);
+		uiLeft++;
+	}
+	psPort->uiHead = 0;
+	psPort->uiTail = 0;
+	psPort->uiButtons = 0;
+	psPort->uiPacketSize = (uint8)*puiResult;
+	for (i = 0; i < uiLeft; i++)
+	{
+		MouseByte(psPort, auiLeft[i]);
+	}
+	return KERNAL_DRIVER_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiCommand sent to the mouse, then its uiLength bytes of answer, waited
+// for up to uiTicks, into puiAnswer.  False if they aren't all there in
+// time, or the first isn't its acknowledge.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalPS2Board::MouseCommand(uint16 uiPort, uint8 uiCommand, uint8* puiAnswer, uint8 uiLength, uint16 uiTicks)
+{
+	SKernalPS2Port*	psPort;
+	uint8			i;
+
+	if (!Send(uiPort, uiCommand) || (WaitFor(uiPort, uiLength, uiTicks) != KERNAL_DRIVER_SUCCESS))
+	{
+		return false;
+	}
+	psPort = &masPorts[uiPort];
+	for (i = 0; i < uiLength; i++)
+	{
+		puiAnswer[i] = psPort->auiRing[psPort->uiTail];
+		psPort->uiTail = (uint8)(psPort->uiTail + 1);
+	}
+	return puiAnswer[0] == PS2_MOUSE_ACK;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A byte of a mouse's packet: a packet once it has them all.  One that
+// can't start a packet is skipped, which finds the packets again after
+// bytes are lost.  Trusted (the interrupt's).
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalPS2Board::MouseByte(SKernalPS2Port* psPort, uint8 uiByte)
+{
+	if ((psPort->uiCount == 0) && !(uiByte & PS2_MOUSE_PACKET_ALWAYS))
+	{
+		return;
+	}
+	psPort->auiPacket[psPort->uiCount] = uiByte;
+	psPort->uiCount++;
+	if (psPort->uiCount < psPort->uiPacketSize)
+	{
+		return;
+	}
+	psPort->uiCount = 0;
+	MousePacket(psPort);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iValue moved by iBy, kept from -iMost - 1 to iMost: an event added to
+// again and again while no one reads it never wraps.
+//
+//////////////////////////////////////////////////////////////////////////
+static int16 PS2AddCounts(int16 iValue, int16 iBy, int16 iMost)
+{
+	if ((iBy > 0) && (iValue > iMost - iBy))
+	{
+		return iMost;
+	}
+	if ((iBy < 0) && (iValue < -iMost - 1 - iBy))
+	{
+		return (int16)(-iMost - 1);
+	}
+	return (int16)(iValue + iBy);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iValue kept from 0 to iSize - 1.
+//
+//////////////////////////////////////////////////////////////////////////
+static int16 PS2Clamp(int16 iValue, int16 iSize)
+{
+	if (iValue < 0)
+	{
+		return 0;
+	}
+	return (iValue >= iSize) ? (int16)(iSize - 1) : iValue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mouse's packet: its place moved, and an event (HCP65PS2Board.h says
+// when it is added to the last instead).  One that overflowed is dropped.
+// Trusted: adds and compares only.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalPS2Board::MousePacket(SKernalPS2Port* psPort)
+{
+	SKernalPointerEvent*	psEvent;
+	uint8					uiFirst;
+	uint8					uiButtons;
+	uint8					uiPressed;
+	uint8					uiReleased;
+	uint8					uiWaiting;
+	int16					iX;
+	int16					iY;
+	int16					iWheel;
+
+	uiFirst = psPort->auiPacket[0];
+	if (uiFirst & PS2_MOUSE_PACKET_OVERFLOW)
+	{
+		return;
+	}
+	iX = (int16)((int16)psPort->auiPacket[1] - ((uiFirst & PS2_MOUSE_PACKET_X_SIGN) ? 256 : 0));
+	iY = (int16)(((uiFirst & PS2_MOUSE_PACKET_Y_SIGN) ? 256 : 0) - (int16)psPort->auiPacket[2]);
+	iWheel = (psPort->uiPacketSize == 4) ? (int16)(int8)psPort->auiPacket[3] : 0;
+	uiButtons = (uint8)(uiFirst & PS2_MOUSE_BUTTONS);
+	uiPressed = (uint8)(uiButtons & ~psPort->uiButtons);
+	uiReleased = (uint8)(psPort->uiButtons & ~uiButtons);
+	psPort->uiButtons = uiButtons;
+	psPort->iX = PS2Clamp((int16)(psPort->iX + iX), psPort->iWidth);
+	psPort->iY = PS2Clamp((int16)(psPort->iY + iY), psPort->iHeight);
+
+	uiWaiting = (uint8)(psPort->uiHead - psPort->uiTail);
+	if (uiWaiting > 0)
+	{
+		psEvent = &psPort->asEvents[(uint8)(psPort->uiHead - 1) & PS2_MOUSE_EVENT_MASK];
+		if ((uiWaiting >= PS2_MOUSE_EVENTS) || ((uiPressed == 0) && (uiReleased == 0) && (psEvent->uiPressed == 0) && (psEvent->uiReleased == 0)))
+		{
+			psEvent->iX = PS2AddCounts(psEvent->iX, iX, 0x7FFF);
+			psEvent->iY = PS2AddCounts(psEvent->iY, iY, 0x7FFF);
+			psEvent->iWheel = (int8)PS2AddCounts(psEvent->iWheel, iWheel, 0x7F);
+			psEvent->uiButtons = uiButtons;
+			psEvent->uiPressed = (uint8)(psEvent->uiPressed | uiPressed);
+			psEvent->uiReleased = (uint8)(psEvent->uiReleased | uiReleased);
+			return;
+		}
+	}
+	psEvent = &psPort->asEvents[psPort->uiHead & PS2_MOUSE_EVENT_MASK];
+	psEvent->iX = iX;
+	psEvent->iY = iY;
+	psEvent->iWheel = (int8)iWheel;
+	psEvent->uiButtons = uiButtons;
+	psEvent->uiPressed = uiPressed;
+	psEvent->uiReleased = uiReleased;
+	psPort->uiHead = (uint8)(psPort->uiHead + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse's bounds, the width in uiValue's low word and the height in
+// its high, its place moved into them if it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalPS2Board::SetMouseBounds(SKernalPS2Port* psPort, uint32 uiValue)
+{
+	psPort->iWidth = (int16)(uint16)uiValue;
+	psPort->iHeight = (int16)(uint16)(uiValue >> 16);
+	psPort->iX = PS2Clamp(psPort->iX, psPort->iWidth);
+	psPort->iY = PS2Clamp(psPort->iY, psPort->iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse's place, x in uiValue's low word and y in its high, kept in
+// its bounds.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalPS2Board::SetMousePlace(SKernalPS2Port* psPort, uint32 uiValue)
+{
+	psPort->iX = PS2Clamp((int16)(uint16)uiValue, psPort->iWidth);
+	psPort->iY = PS2Clamp((int16)(uint16)(uiValue >> 16), psPort->iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mouse's waiting events, as many whole ones as fit in uiLength bytes,
+// to the running process's memory at uiUserAddress.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalPS2Board::ReadEvents(SKernalPS2Port* psPort, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
+{
+	while ((uiLength >= sizeof(SKernalPointerEvent)) && (psPort->uiHead != psPort->uiTail))
+	{
+		if (!KernalCopyToUser(uiUserAddress, (uint8*)&psPort->asEvents[psPort->uiTail & PS2_MOUSE_EVENT_MASK], sizeof(SKernalPointerEvent)))
+		{
+			return KERNAL_DRIVER_BAD_ARGUMENT;
+		}
+		psPort->uiTail = (uint8)(psPort->uiTail + 1);
+		uiUserAddress += sizeof(SKernalPointerEvent);
+		uiLength -= sizeof(SKernalPointerEvent);
+		*puiDone += sizeof(SKernalPointerEvent);
+	}
+	return KERNAL_DRIVER_SUCCESS;
 }
 
 

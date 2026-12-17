@@ -158,6 +158,12 @@ void TestHCP65KernalPS2(STestKernal* psKernal)
 //    which PS2MouseRead drops; then it changes the buttons and moves it
 //    back a little.  The sums and the buttons arrive, without the dropped
 //    packet's.
+//  - Then the program starts it again for the driver's events
+//    (PS2TestMouseEvents): once it says so the test presses the left
+//    button moving it, moves it twice, lets the button go moving it and
+//    turns the wheel, a packet each; once it says so again it sends
+//    TEST_HCP65_FULL_PACKETS packets, each a step down with the right
+//    button pressed or let go.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalMouse(STestKernal* psKernal)
@@ -173,6 +179,7 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 	uint32				uiStatus;
 	uint64				uiPackets;
 	int					iStep;
+	int					iFull;
 	int					i;
 
 	if (!TestKernalPutPS2Files())
@@ -180,6 +187,7 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 		return;
 	}
 	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_PS2_MOUSE_ARGUMENT, &uiStatus);
+	iFull = 0;
 
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
 	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_PS2_MACHINE))
@@ -229,7 +237,60 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 			iStep = 3;
 		}
 
+		//The driver's events: a packet at a time, each once the last has gone.
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if ((iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_PS2_EVENTS_READY) && cMouse.IsEnabled())
+		{
+			//The right button, held since the first part, is let go: the driver starts with none down.
+			cMouse.Button(HCP65_PS2_MOUSE_RIGHT, false);
+			cMouse.Button(HCP65_PS2_MOUSE_LEFT, true);
+			cMouse.Move(30, 0);
+			uiPackets = cMouse.NumPackets();
+			iStep = 4;
+		}
+		else if ((iStep >= 4) && (iStep <= 7) && (cMouse.NumPackets() > uiPackets))
+		{
+			if (iStep == 4)
+			{
+				cMouse.Move(4, 4);
+			}
+			else if (iStep == 5)
+			{
+				cMouse.Move(2, 2);
+			}
+			else if (iStep == 6)
+			{
+				cMouse.Button(HCP65_PS2_MOUSE_LEFT, false);
+				cMouse.Move(0, -100);
+			}
+			else
+			{
+				cMouse.Wheel(2);
+			}
+			uiPackets = cMouse.NumPackets();
+			iStep++;
+		}
+		else if ((iStep == 8) && (sStatus.uiUserValue == TEST_HCP65_PS2_FULL_READY))
+		{
+			iFull = 0;
+			uiPackets = cMouse.NumPackets() - 1;
+			iStep = 9;
+		}
+		if ((iStep == 9) && (cMouse.NumPackets() > uiPackets))
+		{
+			if (iFull == TEST_HCP65_FULL_PACKETS)
+			{
+				iStep = 10;
+			}
+			else
+			{
+				cMouse.Button(HCP65_PS2_MOUSE_RIGHT, (iFull & 1) == 0);
+				cMouse.Move(0, 1);
+				uiPackets = cMouse.NumPackets();
+				iFull++;
+			}
+		}
+
 		if (getenv("TEST_HCP65_VERBOSE"))
 		{
 			printf("mouse run %d: state %d, exit %d, step %d, packets %d\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, (int)cMouse.NumPackets());
@@ -245,14 +306,15 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
-	AssertInt(3, iStep);
+	AssertInt(10, iStep);
 
-	//The mouse was left enabled with its wheel, at the 100 packets a second PS2MouseStart ends on, and sent five
-	//packets: three for the first move, the overflowed one and one for the second.
+	//The mouse was left enabled with its wheel, at the 100 packets a second the driver's start ends on, and sent five
+	//packets the first time (three for the first move, the overflowed one and one for the second), five the second
+	//and then the packets that filled the events.
 	AssertTrue(cMouse.IsEnabled());
 	AssertTrue(cMouse.HasWheel());
 	AssertInt(100, cMouse.GetSampleRate());
-	AssertLong(5, (int64)cMouse.NumPackets());
+	AssertLong(5 + 5 + TEST_HCP65_FULL_PACKETS, (int64)cMouse.NumPackets());
 	AssertLong(0, (int64)pcPS2->GetPort(1)->NumErrors());
 	AssertTrue(pcPS2->GetPort(1)->IsClockHigh());
 	AssertTrue(pcPS2->GetPort(1)->IsDataHigh());

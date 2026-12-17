@@ -10,12 +10,17 @@
 #define PS2_TEST_CHILD			0xC41D		//The argument it runs itself with as the child.
 #define PS2_TEST_MOUSE			0x4D05		//TestHCP65KernalMouse's argument: PS2TestMouse.
 #define PS2_TEST_MOUSE_WAITS		40			//Of a tenth of a second each.
+#define PS2_TEST_EVENTS_READY	0x4D01		//What PS2TestMouseEvents puts (KernalPutValue) for the test to move the mouse,
+#define PS2_TEST_FULL_READY		0x4D02		//and to fill its events.
+#define PS2_TEST_FULL_PACKETS	36			//The packets that fill them, each a button's change.
+#define PS2_TEST_MAX_EVENTS		40
 #define PS2_TEST_MAX_BOARDS		20
 #define PS2_TEST_WAIT_TICKS		KERNAL_DEVICE_TICKS_PER_SECOND
 #define PS2_TEST_KEYS			8			//A down and up, Cursor Up down and up.
 
 
-uint8	gauiPS2TestBuffer[16];
+uint8				gauiPS2TestBuffer[16];
+SKernalPointerEvent	gasPS2TestEvents[PS2_TEST_MAX_EVENTS];
 
 static const uint8	gauiPS2TestKeys[PS2_TEST_KEYS] = { 0x1C, PS2_KEYBOARD_BREAK, 0x1C, PS2_KEYBOARD_EXTENDED, 0x75, PS2_KEYBOARD_EXTENDED, PS2_KEYBOARD_BREAK, 0x75 };
 
@@ -339,11 +344,157 @@ uint16 PS2TestMouse(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether psEvent is what it should be.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PS2TestIsEvent(const SKernalPointerEvent* psEvent, int16 iX, int16 iY, int8 iWheel, uint8 uiButtons, uint8 uiPressed, uint8 uiReleased)
+{
+	return (psEvent->iX == iX) && (psEvent->iY == iY) && (psEvent->iWheel == iWheel) && (psEvent->uiButtons == uiButtons) &&
+		(psEvent->uiPressed == uiPressed) && (psEvent->uiReleased == uiReleased);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Waits, a tenth of a second at a time, until the mouse's place's y is iY.
+// False if it never is.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PS2TestWaitForY(uint16 uiPort, int16 iY)
+{
+	uint32	uiPlace;
+	uint16	i;
+
+	for (i = 0; i < PS2_TEST_MOUSE_WAITS; i++)
+	{
+		KernalDeviceWait(uiPort, PS2_BOARD_BUFFER_SIZE, KERNAL_DEVICE_TICKS_PER_SECOND / 10);
+		if ((KernalDeviceControl(uiPort, PS2_BOARD_GET_MOUSE_PLACE, 0, &uiPlace) == KERNAL_DEVICE_SUCCESS) && ((int16)(uiPlace >> 16) == iY))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// TestHCP65KernalMouse's second part: the mouse started again by the
+// driver for its events (PS2_BOARD_MOUSE_EVENTS), in bounds of 100 by 50
+// and at 90, 10.  The test presses the left button moving it 30 across,
+// moves it 4 and 4, then 2 and 2, lets the button go moving it 100 up,
+// and turns the wheel 2 towards the hand, each a packet: four events, as
+// the second move is added to the first, and the place kept in the
+// bounds.  Then it sends PS2_TEST_FULL_PACKETS packets, each a step down
+// and the right button pressed or let go, while none is read: 32 events,
+// the last of the packets that came when they were all waiting, which
+// has both its changes.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestMouseEvents(void)
+{
+	uint16	uiPort;
+	uint32	uiResult;
+	uint32	uiDone;
+	int16	iY;
+	uint16	i;
+
+	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 1;
+	}
+	uiResult = 0;
+	if ((KernalDeviceControl(uiPort, PS2_BOARD_START_MOUSE, PS2_BOARD_MOUSE_EVENTS, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 4))
+	{
+		return 2;
+	}
+	if ((KernalDeviceControl(uiPort, PS2_BOARD_SET_MOUSE_BOUNDS, 0, &uiResult) != KERNAL_DEVICE_BAD_ARGUMENT) ||
+		(KernalDeviceControl(uiPort, PS2_BOARD_SET_MOUSE_BOUNDS, 100 | ((uint32)50 << 16), &uiResult) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceControl(uiPort, PS2_BOARD_SET_MOUSE_PLACE, 90 | ((uint32)10 << 16), &uiResult) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceControl(uiPort, PS2_BOARD_GET_MOUSE_PLACE, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != (90 | ((uint32)10 << 16))))
+	{
+		return 3;
+	}
+	KernalPutValue(PS2_TEST_EVENTS_READY);
+
+	//The four events, the second move added to the first.
+	for (i = 0; i < PS2_TEST_MOUSE_WAITS; i++)
+	{
+		KernalDeviceWait(uiPort, 4, KERNAL_DEVICE_TICKS_PER_SECOND / 10);
+		if ((KernalDeviceControl(uiPort, PS2_BOARD_GET_RX_COUNT, 0, &uiResult) == KERNAL_DEVICE_SUCCESS) && (uiResult >= 4))
+		{
+			break;
+		}
+	}
+	if (i == PS2_TEST_MOUSE_WAITS)
+	{
+		return 4;
+	}
+	uiDone = 0;
+	if ((KernalDeviceRead(uiPort, 0, gasPS2TestEvents, sizeof(gasPS2TestEvents), &uiDone) != KERNAL_DEVICE_SUCCESS) || (uiDone != 4 * sizeof(SKernalPointerEvent)))
+	{
+		return 5;
+	}
+	if (!PS2TestIsEvent(&gasPS2TestEvents[0], 30, 0, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0))
+	{
+		return 60;
+	}
+	if (!PS2TestIsEvent(&gasPS2TestEvents[1], 6, 6, 0, PS2_MOUSE_PACKET_LEFT, 0, 0))
+	{
+		return 61;
+	}
+	if (!PS2TestIsEvent(&gasPS2TestEvents[2], 0, -100, 0, 0, 0, PS2_MOUSE_PACKET_LEFT))
+	{
+		return 62;
+	}
+	if (!PS2TestIsEvent(&gasPS2TestEvents[3], 0, 0, 2, 0, 0, 0))
+	{
+		return 63;
+	}
+	if ((KernalDeviceControl(uiPort, PS2_BOARD_GET_MOUSE_PLACE, 0, &uiResult) != KERNAL_DEVICE_SUCCESS) || (uiResult != 99))
+	{
+		return 7;
+	}
+
+	//Filled: the packets after the 31st are the last event.
+	KernalPutValue(PS2_TEST_FULL_READY);
+	if (!PS2TestWaitForY(uiPort, PS2_TEST_FULL_PACKETS))
+	{
+		return 8;
+	}
+	uiDone = 0;
+	if ((KernalDeviceRead(uiPort, 0, gasPS2TestEvents, sizeof(gasPS2TestEvents), &uiDone) != KERNAL_DEVICE_SUCCESS) || (uiDone != 32 * sizeof(SKernalPointerEvent)))
+	{
+		return 9;
+	}
+	for (i = 0; i < 31; i++)
+	{
+		if (!PS2TestIsEvent(&gasPS2TestEvents[i], 0, 1, 0, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? PS2_MOUSE_PACKET_RIGHT : 0))
+		{
+			return 10;
+		}
+	}
+	iY = PS2_TEST_FULL_PACKETS - 31;
+	if (!PS2TestIsEvent(&gasPS2TestEvents[31], 0, iY, 0, 0, PS2_MOUSE_PACKET_RIGHT, PS2_MOUSE_PACKET_RIGHT))
+	{
+		return 11;
+	}
+	if (KernalDeviceClose(uiPort) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 12;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board driver's test (TestHCP65KernalPS2 runs it).
 // Exits 0 if everything did what it should, otherwise 100 times the step
 // that failed plus which check in it.  Run with PS2_TEST_CHILD it is the
-// child (PS2TestChild), and with PS2_TEST_MOUSE the mouse's test
-// (PS2TestMouse), which exits 700 and the check.
+// child (PS2TestChild), and with PS2_TEST_MOUSE the mouse's tests
+// (PS2TestMouse, then PS2TestMouseEvents), which exit 700 and 800 and the
+// check.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char** argv)
@@ -360,7 +511,12 @@ int main(int argc, char** argv)
 	if (guiArgument == PS2_TEST_MOUSE)
 	{
 		uiResult = PS2TestMouse();
-		return (uiResult != 0) ? 700 + uiResult : 0;
+		if (uiResult != 0)
+		{
+			return 700 + uiResult;
+		}
+		uiResult = PS2TestMouseEvents();
+		return (uiResult != 0) ? 800 + uiResult : 0;
 	}
 
 	uiResult = PS2TestOpen(&uiPort1, &uiPort2);

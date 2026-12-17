@@ -28,9 +28,16 @@
 #define PS2_BOARD_SEND_TICKS			8		//About 30ms (KERNAL_DEVICE_TICKS_PER_SECOND): a device clocks within 15ms.
 
 //KernalDeviceControl codes.
-#define PS2_BOARD_GET_RX_COUNT			0		//Bytes waiting to be read.
-#define PS2_BOARD_FLUSH					1		//Drops the bytes waiting to be read.
+#define PS2_BOARD_GET_RX_COUNT			0		//Bytes waiting to be read (a mouse's: events).
+#define PS2_BOARD_FLUSH					1		//Drops the bytes waiting to be read (a mouse's: events).
 #define PS2_BOARD_GET_OVERRUNS			2		//Bytes lost since the last GET_OVERRUNS (or the open) because the buffer was full, then cleared.
+#define PS2_BOARD_START_MOUSE			3		//Starts a mouse (below).  Value: PS2_BOARD_MOUSE_EVENTS for its events, 0 for its bytes.  Result: its packet's size.
+#define PS2_BOARD_SET_MOUSE_BOUNDS		4		//Value: the width, and the height in its high word.
+#define PS2_BOARD_GET_MOUSE_PLACE		5		//Result: x, and y in its high word.
+#define PS2_BOARD_SET_MOUSE_PLACE		6		//Value: x, and y in its high word.
+
+//PS2_BOARD_START_MOUSE's value.
+#define PS2_BOARD_MOUSE_EVENTS			1
 
 //KernalDeviceWait's value: how many bytes, 1 to PS2_BOARD_BUFFER_SIZE, to wait for.
 
@@ -58,8 +65,20 @@
 //a wheel answers ID 03 once its sample rate has been set to 200, 100 and 80, and its packets then have a fourth byte,
 //the wheel's turns.
 //
-//PS2MouseStart does that on an open port (UserMouse.cpp): resets what is plugged in, asks for the wheel and enables
-//it.  KERNAL_DEVICE_FAILED if it isn't a mouse (a keyboard, or nothing).  PS2MouseRead takes the packets that have
+//The driver does that (KernalDeviceControl's PS2_BOARD_START_MOUSE): it resets what is plugged in, asks for the wheel
+//(the sample rates 200, 100 and 80, then its ID), and enables it at 100 packets a second; the result is the packet's
+//size, 3 or 4.  KERNAL_DEVICE_FAILED if it doesn't answer as a mouse (a keyboard, or nothing).  The port then gives the
+//mouse's bytes as any port does, or with PS2_BOARD_MOUSE_EVENTS its packets as events, which the driver makes as the
+//packets arrive: Read gives whole SKernalPointerEvent records (HCP65User.h), as many as fit in its length, and
+//PS2_BOARD_GET_RX_COUNT and KernalDeviceWait count events.  It keeps 32: a packet when they are all waiting is added to
+//the last, which loses no button's change but only the order of the last's.  A packet whose buttons didn't change is
+//added to the last waiting event too, if that one's didn't.  It also keeps the mouse's place, moved as far as each
+//packet says and kept in its bounds, from 0 to one less than the width and the height (PS2_BOARD_SET_MOUSE_BOUNDS;
+//640 by 480 until set), and put anywhere in them with PS2_BOARD_SET_MOUSE_PLACE.  A packet that says it overflowed is
+//dropped, and a byte that can't start a packet skipped.  Opening the port again ends it all: it is a port of bytes.
+//The kernal's pointer is a mouse the kernal starts so (HCP65User.h's KernalScreenStartPointer).
+//
+//PS2MouseStart starts the mouse on an open port, for its bytes (UserMouse.cpp).  PS2MouseRead takes the packets that have
 //arrived, without waiting, and adds them up: how far it moved (iY down the screen), the wheel's turns (towards the hand
 //positive), the buttons as they are now (PS2_MOUSE_PACKET_LEFT, _RIGHT, _MIDDLE), and those that went down or up since
 //the last read.  A byte that can't start a packet is skipped, so it finds the packets again after bytes are lost.

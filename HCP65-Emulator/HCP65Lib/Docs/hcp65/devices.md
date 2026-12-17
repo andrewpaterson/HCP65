@@ -252,19 +252,38 @@ They are one kernel call (COP 12) with a block of arguments.
 ### A mouse
 
 A PS/2 mouse goes in either port of the PS2 Board; the console's keyboard is in port 1, so a mouse
-is usually in port 2.  A port is the bytes its device sends, so the driver needs nothing for a
-mouse.  UserLib reads one (`HCP65PS2Board.h`, `UserMouse.cpp`):
+is usually in port 2.  The driver starts one ([`KernalDeviceControl`]'s [`PS2_BOARD_START_MOUSE`],
+[`CKernalPS2Board::StartMouse`]): it resets what is plugged in, asks for the wheel and enables it, and
+says how long its packets are, 3 bytes or 4 with a wheel.  It is [`KERNAL_DEVICE_FAILED`] if what
+answers isn't a mouse.  Then the port gives one of two things.
 
-- [`PS2MouseStart`] takes an open port.  It resets what is plugged in, asks for the wheel and
-  enables it.  It is [`KERNAL_DEVICE_FAILED`] if what answers isn't a mouse.
+**Its bytes**, as any port does.  UserLib reads them (`HCP65PS2Board.h`, `UserMouse.cpp`):
+
+- [`PS2MouseStart`] takes an open port and has the driver start the mouse for its bytes.
 - [`PS2MouseRead`] takes the packets that have arrived, without waiting, and adds them up
   ([`SPS2MouseMove`]): how far the mouse moved, across and down the screen; the wheel's turns; the
   buttons as they are; and the buttons that went down or up since the last read.
 - [`KernalDeviceWait`] on the port waits for a packet's bytes.
 
-A mouse says how far it moved, not where the pointer is: the program keeps the pointer.  A packet
-says up to 255 each way, and a mouse sends up to 100 a second.  A byte that can't start a packet is
-skipped, so the packets are found again after bytes are lost.
+**Its events** ([`PS2_BOARD_MOUSE_EVENTS`]): the driver makes each packet an event as it arrives, in
+the board's interrupt ([`CKernalPS2Board::MousePacket`]), so nothing waits for the program to read.
+An event ([`SKernalPointerEvent`]) is how far the mouse moved, the wheel's turns, the buttons after it
+and those that went down and up.  Read gives whole events, and the port's count and
+[`KernalDeviceWait`] count events.
+
+- The driver keeps 32, in the bytes' ring.  A packet that comes while they are all waiting is added to
+  the last: no button's change is lost, only the order of the last's.
+- A packet whose buttons didn't change is added to the last waiting event too, if that one's
+  didn't change either.  So a program that reads seldom gets the clicks in order and the movement
+  between them added up.
+- The driver also keeps the mouse's place, moved as far as each packet says and kept in bounds
+  the program sets ([`PS2_BOARD_SET_MOUSE_BOUNDS`]), and moved with [`PS2_BOARD_SET_MOUSE_PLACE`].
+- Opening the port again makes it a port of bytes.
+
+A mouse says how far it moved, not where the pointer is: the program, or the driver for its
+events, keeps the place.  A packet says up to 255 each way, and a mouse sends up to 100 a second.
+A packet that says it overflowed is dropped, and a byte that can't start a packet is skipped, so
+the packets are found again after bytes are lost.
 
 ### The LCD and SNES Board
 

@@ -888,6 +888,19 @@ extern "C" uint16	KernalScreenReadNumbers(uint32 uiOffset, void* pvDest, uint32 
 extern "C" uint16	KernalScreenAddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiFlags, uint16 uiPalette, uint16* puiImage);
 extern "C" uint16	KernalScreenRemoveImage(uint16 uiImage, void** ppvPixels);
 
+//What a mouse did (HCP65PS2Board.h's mouse events): how far it moved, in its counts (iY down the screen), its wheel's
+//turns (towards the hand positive), its buttons as they were after it (PS2_MOUSE_PACKET_LEFT, _RIGHT and _MIDDLE's
+//bits) and those that went down and up.
+struct SKernalPointerEvent
+{
+	int16	iX;				//+0
+	int16	iY;				//+2
+	int8	iWheel;			//+4
+	uint8	uiButtons;		//+5
+	uint8	uiPressed;		//+6
+	uint8	uiReleased;		//+7
+};
+
 
 //How the screen calls reach the kernal (UserScreen.cpp, COP 14 in UserCalls.asm): one block in the program's memory.
 #define KERNAL_SCREEN_CALL_SET_MODE		0
