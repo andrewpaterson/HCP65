@@ -68,6 +68,8 @@ typedef CArrayTemplate<SAsm65ImageRegion>	CArrayAsm65ImageRegions;
 //		<Entry Name="_KernalCallProgram"/>
 //		<Forbidden Name="_KernalIrq"/>
 //	</Seldom>
+//
+//and a hex file (SetHex): the image again as Intel hex, at its load address, for a ROM programmer.
 class CAsm65Image
 {
 protected:
@@ -90,6 +92,7 @@ protected:
 	CArrayChars					maszSeldomForbidden;
 	CAsm65Module				mcSeldom;
 	bool						mbSeldomMade;
+	CChars						mszHexFile;			//Empty: no hex file.
 
 public:
 	void				Init(void);
@@ -103,12 +106,14 @@ public:
 	void				SetSeldom(const char* szFile);
 	void				AddSeldomEntry(const char* szName);
 	void				AddSeldomForbidden(const char* szName);
+	void				SetHex(const char* szFile);
 
 	bool				Make(CAsm65Output* pcOutput, CChars* pszErrors);
 	bool				MakeSeldom(CAsm65Linker* pcLinker, CChars* pszErrors);
 	bool				Write(const char* szFilename);
 	void				LatePath(const char* szFilename, CChars* pszDest);
 	void				SeldomPath(const char* szFilename, CChars* pszDest);
+	void				HexPath(const char* szFilename, CChars* pszDest);
 
 	const char*			GetFile(void) const;
 	uint32				GetSize(void) const;
@@ -134,6 +139,8 @@ public:
 	size				NumSeldomForbidden(void) const;
 	const char*			GetSeldomForbidden(size uiIndex);
 	CAsm65Module*		GetSeldom(void);
+	bool				HasHex(void) const;
+	const char*			GetHexFile(void) const;
 
 protected:
 	SAsm65ImageRegion*	FindRegion(uint32 uiStart, uint32 uiEnd);

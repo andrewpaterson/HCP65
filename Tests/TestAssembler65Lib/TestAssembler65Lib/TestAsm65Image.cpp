@@ -1,6 +1,7 @@
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/DiskFile.h"
+#include "BaseLib/IntelHex.h"
 #include "Assembler65Lib/Asm65Image.h"
 #include "Assembler65Lib/AsmW65C816Assembler.h"
 #include "TestLib/Assert.h"
@@ -19,6 +20,7 @@ void TestAsm65ImageMake(void)
 	CChars			szErrors;
 	CFileUtil		cFileUtil;
 	CDiskFile		cFile;
+	CIntelHex		cHex;
 	uint8*			puiImage;
 	uint8			auiRead[0x40];
 
@@ -61,6 +63,20 @@ void TestAsm65ImageMake(void)
 	cFile.Close();
 	cFile.Kill();
 	AssertTrue(memcmp(auiRead, puiImage, 0x40) == 0);
+
+	//As Intel hex beside it, from the load address, without what is only fill.
+	AssertFalse(cImage.HasHex());
+	cImage.SetHex("Image.hex");
+	AssertTrue(cImage.HasHex());
+	AssertString("Image.hex", cImage.GetHexFile());
+	AssertTrue(cImage.Write("Output" _FS_ "Image.rom"));
+	cHex.Init();
+	AssertTrue(cHex.Read("Output" _FS_ "Image.hex"));
+	AssertIntHex(0x100, cHex.GetLowAddress());
+	AssertLongLongIntHex(0x140LL, cHex.GetEndAddress());
+	cHex.Fill(0x100, 0x40, 0, auiRead);
+	AssertTrue(memcmp(auiRead, puiImage, 0x40) == 0);
+	cHex.Kill();
 
 	//A segment just past a region's end is in none.
 	cOutput.Write(0x0020, 0x55);

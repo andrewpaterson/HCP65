@@ -21,6 +21,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/IntelHex.h"
 #include "BaseLib/PointerFunctions.h"
 #include "Asm65Image.h"
 
@@ -60,6 +61,7 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 	maszSeldomForbidden.Init();
 	mcSeldom.Init();
 	mbSeldomMade = false;
+	mszHexFile.Init();
 }
 
 
@@ -69,6 +71,7 @@ void CAsm65Image::Init(const char* szFile, uint32 uiSize, uint8 uiFill, uint32 u
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Image::Kill(void)
 {
+	mszHexFile.Kill();
 	mcSeldom.Kill();
 	maszSeldomForbidden.Kill();
 	maszSeldomEntries.Kill();
@@ -167,6 +170,17 @@ void CAsm65Image::AddSeldomEntry(const char* szName)
 void CAsm65Image::AddSeldomForbidden(const char* szName)
 {
 	maszSeldomForbidden.Add(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The image is written to szFile beside it too, as Intel hex.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::SetHex(const char* szFile)
+{
+	mszHexFile.Set(szFile);
 }
 
 
@@ -292,8 +306,9 @@ static bool WriteImageFile(const char* szFilename, uint8* puiBytes, uint32 uiSiz
 //////////////////////////////////////////////////////////////////////////
 //
 // The image Made, to szFilename, its late code to the late file beside
-// it (LatePath) and its seldom code to the seldom file (SeldomPath).  An
-// image with seldom code that wasn't made (MakeSeldom) isn't written.
+// it (LatePath), its seldom code to the seldom file (SeldomPath) and the
+// image again to the hex file (HexPath).  An image with seldom code that
+// wasn't made (MakeSeldom) isn't written.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::Write(const char* szFilename)
@@ -301,6 +316,7 @@ bool CAsm65Image::Write(const char* szFilename)
 	bool	bResult;
 	CChars	szLate;
 	CChars	szSeldom;
+	CChars	szHex;
 
 	if (!mpuiImage || (HasSeldom() && !mbSeldomMade))
 	{
@@ -318,6 +334,12 @@ bool CAsm65Image::Write(const char* szFilename)
 		SeldomPath(szFilename, &szSeldom);
 		bResult = mcSeldom.Write(szSeldom.Text());
 		szSeldom.Kill();
+	}
+	if (bResult && HasHex())
+	{
+		HexPath(szFilename, &szHex);
+		bResult = CIntelHex::WriteFile(szHex.Text(), muiLoad, mpuiImage, muiSize, muiFill);
+		szHex.Kill();
 	}
 	return bResult;
 }
@@ -344,6 +366,18 @@ void CAsm65Image::LatePath(const char* szFilename, CChars* pszDest)
 void CAsm65Image::SeldomPath(const char* szFilename, CChars* pszDest)
 {
 	BesidePath(szFilename, mszSeldomFile.Text(), pszDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The hex file's path, in the folder of the image's szFilename.  It Inits
+// pszDest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Image::HexPath(const char* szFilename, CChars* pszDest)
+{
+	BesidePath(szFilename, mszHexFile.Text(), pszDest);
 }
 
 
@@ -405,4 +439,5 @@ const char* CAsm65Image::GetSeldomEntry(size uiIndex)				{ return maszSeldomEntr
 size CAsm65Image::NumSeldomForbidden(void) const					{ return maszSeldomForbidden.NumElements(); }
 const char* CAsm65Image::GetSeldomForbidden(size uiIndex)			{ return maszSeldomForbidden.GetText(uiIndex); }
 CAsm65Module* CAsm65Image::GetSeldom(void)							{ return &mcSeldom; }
-
+bool CAsm65Image::HasHex(void) const								{ return !mszHexFile.Empty(); }
+const char* CAsm65Image::GetHexFile(void) const						{ return mszHexFile.Text(); }
