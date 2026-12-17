@@ -1,6 +1,6 @@
 Status: not started 2026-12-17 — planned with the user and checked against the code; nothing built or measured
-Next: step 0, the Video Board's schematic first (0c), then the measurements
-Waiting on the user: nothing (Q2 and L1 answered 2026-12-17; Q3 is asked after step 0c)
+Next: step 0, the measurements and the longest copy (0d)
+Waiting on the user: nothing (Q2, Q3 and L1 answered 2026-12-17)
 
 The kernal's pointer - plan
 ===========================
@@ -20,6 +20,9 @@ R2  The user's ruling, 2026-12-17, on keeping the emulator's pointer under the h
 
 R3  The user's ruling, 2026-12-17: the kernal tells the emulator once where it keeps the position, and the emulator
     reads it there (Q1's A), rather than a message each time the pointer moves.
+
+R4  The user, 2026-12-17: "There are no sprite capabilities on the video board (and no physical space to implement
+    one)."  So the pointer is drawn in the frame, by a handler that isn't trusted (step 2, Q3).
 
 Everything under What there is was read from the code on 2026-12-17 and none of it measured: step 0 measures.  The
 plan was checked against the code the same day: the first writing had the blank handler draw the pointer, which a
@@ -85,10 +88,9 @@ Step 0  Measure, and check, before anything is built.
         showing the small Goober: the baseline, in the host's cycles, from TestHCP65Lib.
     b.  Both pointers' positions logged in the emulator while the mouse is used, to see which of W6's errors happen and
         whether the mouse's ring ever overruns (W4's uiOverruns).
-    c.  First, as it decides step 2: the Video Board's schematic, whether it can show a small image at a place two
-        registers give, or could cheaply.  Device registers are a trusted handler's to write (W5a), so with it step 2
-        is writing them at the blank.  (An electronics question: mine to settle and record here.)
-    d.  If it can't: how long a board's copy keeps the bus at most while DRGView shows a frame, which is how late an
+    c.  Whether the Video Board can show a small image at a place two registers give.  Answered by the user (R4): it
+        can't, and has no room to.
+    d.  How long a board's copy keeps the bus at most while DRGView shows a frame, which is how late an
         untrusted handler's pointer would be (step 2's second way), and what a satellite's call being served adds.
     e.  Whether the kernal needs the PS2 Board in one of MPU0's sockets (the DRGView machine has it there).
 
@@ -106,12 +108,9 @@ Step 1  The kernal keeps the mouse.
     d.  The movement a program is given stays the mouse's counts: DRGView's drag and any program that wants movement
         and not a place read them as they do now.
 
-Step 2  The kernal shows the pointer at every vertical blank.  The trusted blank handler can't draw in the frame
-        (W5a), so it is one of two ways, which step 0c chooses between:
-    The first way, if the Video Board can show a small image over the picture: the blank handler writes its place's
-        registers, and that is all.  Nothing is kept from under it, a flip changes nothing, and it is never late.
-    The second way, if it can't: the pointer is drawn in the frame by a handler that isn't trusted, put off while a
-        board has the bus.
+Step 2  The kernal draws the pointer in the frame, as soon after each vertical blank as the bus is free.  The trusted
+        blank handler can't draw in the frame (W5a) and the board can't show a pointer of its own (R4), so it is drawn
+        by a handler that isn't trusted, put off while a board has the bus.
     a.  The pointer is only ever in the frame being shown.  When it has moved, the handler puts back what it kept from
         under the pointer, keeps what is under the new place and draws the image there: both planes in direct colour
         (W5b), the pixels and their palette numbers.
@@ -122,8 +121,7 @@ Step 2  The kernal shows the pointer at every vertical blank.  The trusted blank
     c.  The processor draws it, not a board: the image is small.  Its cycles a blank are measured against step 0a's
         frame; the aim is under one part in a hundred of a frame at 60 a second.
     d.  What is kept from under it is in MPU RAM (W5c): the image's size, twice in direct colour.
-    e.  It is as late as the longest copy (step 0d).  If that can be seen, the copies are made shorter or the first
-        way is built after all.
+    e.  It is as late as the longest copy (step 0d).  If that can be seen, the copies are made shorter.
 
 Step 3  WinHCP65Lib uses the kernal's pointer.
     a.  CWinHCP65Screen loses the pointer's image and its blit; Begin's rectangle is what changed, with no pointer in
@@ -178,8 +176,7 @@ Q2  Whether a correction (step 5b) is made while a button is down.  Answered 202
     correction they should be a pixel or two, which DRGView's drag wouldn't show, and the pointers never part in a long
     drag.  Step 0b's log still says how large they are.
 
-Q3  Step 2's way.  Not asked yet: step 0c first.  If the Video Board needs a change to show a pointer, the change and
-    what it costs are put to the user before either way is built.
+Q3  Step 2's way: the board's own pointer, or one drawn in the frame.  Answered 2026-12-17 by R4: drawn in the frame.
 
 
 Left for another plan
