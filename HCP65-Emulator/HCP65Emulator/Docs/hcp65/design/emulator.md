@@ -188,7 +188,7 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Audio | The sound board, on its own and played by a program. |
 | TestHCP65UART | The TL16C550D on its own, the UART Board, and the terminal and printer at a UART's far end. |
 | TestHCP65VIA | The W65C22S on its own, the VIA Board, its interrupt and its breakouts. |
-| TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, a mouse in one, the PS2 Board and its interrupt. |
+| TestHCP65PS2 | A PS/2 port on its own, a keyboard in one, a mouse in one (and following a computer's pointer), the PS2 Board and its interrupt. |
 | TestHCP65Video | The Video Board. |
 | TestWinHCP65 | WinHCP65Lib on the PC: its colours and the theme's palette, the keys and input devices, the theme's and fonts' files (a small font, a large one, one past 2,114 glyphs), many windows, and reading a canvas's pixels back. |
 | TestRaster65 | Raster65Lib: the small Goober's tables, the bins' triangles, a frame drawn by the C stages on the PC (`Output/Raster65Goober.png`), and the coprocessor programs, assembly and C, on the emulated Coprocessor Board against the PC's vertices, bands and pixels, with their cycles and their errors. |
@@ -198,7 +198,7 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Pointer (the kernal's pointer), PointerDrawn (the kernal drawing it), PointerFull (the pointer from Mainboard Full's MPU1, passed between programs), Window,
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Pointer (the kernal's pointer), PointerDrawn (the kernal drawing it), PointerFull (the pointer from Mainboard Full's MPU1, passed between programs), PointerFollow (the emulator's mouse keeping the kernal's pointer under the host's), Window,
 DRGView (drgview.exe drawing a scene through the coprocessors in a window, its menus and chooser, timed by stage),
 Shell, Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
 Walk, Large, Print, Program, Multitask, Full, FullDebug, Files, LowBanks, LowBoards, LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
@@ -248,10 +248,30 @@ calls.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
-  display and controllers are wired to the window.  A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while the
-  host's pointer is over the screen the mouse moves as far as the pointer does in the HCP65's picture
-  ([`CHCP65PS2Mouse::Point`], [`CEmulatorScreenDraw::PicturePoint`]), so a pointer the HCP65 moves a pixel a count stays
-  under the host's; one it moves faster or slower drifts.  The host's buttons and wheel are the mouse's.
+  display and controllers are wired to the window.  A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while
+  there is a picture the mouse moves as far as the host's pointer does in it ([`CHCP65PS2Mouse::Point`],
+  [`CEmulatorScreenDraw::PicturePoint`]; outside the picture the point is its nearest pixel).  The host's buttons and wheel
+  are the mouse's.
+
+**The kernal's pointer is kept under the host's** ([`CHCP65PS2Mouse::Follow`], `Kernal/PointerPlan.txt` step 5).  The
+kernal tells MPU0's debug port where it keeps its pointer's place, and whether it shows it, as it starts, shows and
+hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
+([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
+kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
+even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while hidden,
+or kept across a mode, comes to the host's.  Decisions:
+
+- The kernal is told the place once, not each move (R3): the PS2 driver keeps it in its port record, and a byte after
+  it counts the packets it has taken, changed after the place ([`SKernalPS2Port`]'s `uiTaken`).  The mouse counts
+  what it sends; a packet due while the counts differ has only the host's own movement, so a correction is never added
+  to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between instructions, and
+  a count that has moved means the place has too.
+- A count that stays short of what was sent for a tenth of a second ([`HCP65_PS2_MOUSE_FOLLOW_LOST`], after the last
+  packet and its last change) is a packet the driver dropped, and the counts are put level.
+- Corrections are made while a button is down too (Q2): after the first they are a pixel or two.
+- It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
+  kernal, another system), and while there is no picture.
+- Nothing of this is on a real board.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL
   port, so what the kernal's console sends there (`console uart` in `STARTUP.TXT`, or a machine with no Video Board)

@@ -111,6 +111,12 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_POINTER_FULL_LEAVE	0x4602
 #define TEST_HCP65_POINTER_FULL_HIDDEN	0x4603		//PS2_TEST_FULL_HIDDEN
 #define TEST_HCP65_POINTER_FULL_AGAIN	0x4604		//and PS2_TEST_FULL_AGAIN, which MPU0's puts.
+#define TEST_HCP65_FOLLOW_ARGUMENT	0x464C		//PS2Test.cpp's PS2_TEST_FOLLOW,
+#define TEST_HCP65_FOLLOW_SHOWN		0x4C01		//PS2_TEST_FOLLOW_SHOWN,
+#define TEST_HCP65_FOLLOW_HIDDEN	0x4C02		//PS2_TEST_FOLLOW_HIDDEN,
+#define TEST_HCP65_FOLLOW_EDGE		0x4C03		//PS2_TEST_FOLLOW_EDGE,
+#define TEST_HCP65_FOLLOW_AGAIN		0x4C04		//PS2_TEST_FOLLOW_AGAIN
+#define TEST_HCP65_FOLLOW_SHOWN_AGAIN	0x4C05	//and PS2_TEST_FOLLOW_SHOWN_AGAIN.
 #define TEST_HCP65_POINTER_FULL_CARD_IMAGE	TestKernalOutput("PointerFullCard.img")
 #define TEST_HCP65_POINTER_FULL_MACHINE	TEST_HCP65_MACHINES _FS_ "PointerFull.xml"	//A Mainboard Full: these are MPU0's sockets.
 #define TEST_HCP65_POINTER_FULL_PS2		5
@@ -683,6 +689,7 @@ void TestHCP65KernalMouse(STestKernal* psKernal);
 void TestHCP65KernalPointer(STestKernal* psKernal);
 void TestHCP65KernalPointerDrawn(STestKernal* psKernal);
 void TestHCP65KernalPointerFull(STestKernal* psKernal);
+void TestHCP65KernalPointerFollow(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

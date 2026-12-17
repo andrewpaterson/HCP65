@@ -46,7 +46,8 @@ protected:
 	CKernalDriver*	mpcVideo;		//The Video Board's driver while a process has the picture.
 	uint8			muiProcess;		//That process (KernalCallerOwner), 0 if none.
 	uint8			muiPalette;		//The palette set (KERNAL_SCREEN_CALL_SET_PALETTE), which an image's blit puts back.
-	CKernalDriver*	mpcPointer;		//The PS2 Board's driver once the pointer is started, NULL before.
+	CKernalDriver*	mpcPointer;		//The PS2 Board's driver once the pointer is started, NULL before,
+	uint32			muiPointerPlace;	//and where it keeps the place (PS2_BOARD_GET_MOUSE_PLACE_ADDRESS).
 
 public:
 	void	Init(void);
@@ -73,6 +74,7 @@ protected:
 	uint16	ReadPointer(uint32 uiUserEvents, uint32 uiMax, uint32 uiUserResult);
 	uint16	SetPointerImage(uint16 uiImage, uint32 uiSpot);
 	void	HidePointer(CKernalDriver* pcVideo);
+	void	TellPointer(bool bShown);
 };
 
 

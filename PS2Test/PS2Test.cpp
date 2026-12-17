@@ -31,7 +31,13 @@
 #define PS2_TEST_FULL_LEAVE		0x4602		//and to move it once more, an event it leaves unread;
 #define PS2_TEST_FULL_HIDDEN	0x4603		//what MPU0's puts once it has the picture again: none, and the button let go,
 #define PS2_TEST_FULL_AGAIN		0x4604		//and the arrow shown again.
-#define PS2_TEST_BACKGROUND		5			//The index PS2TestDrawn and PS2TestFull fill the frames with.
+#define PS2_TEST_FOLLOW			0x464C		//TestHCP65KernalPointerFollow's argument: PS2TestFollow.
+#define PS2_TEST_FOLLOW_SHOWN	0x4C01		//What PS2TestFollow puts for the test to point, its pointer shown,
+#define PS2_TEST_FOLLOW_HIDDEN	0x4C02		//to move the mouse to the top left, its pointer hidden,
+#define PS2_TEST_FOLLOW_EDGE	0x4C03		//to look at it shown again and point a pixel on,
+#define PS2_TEST_FOLLOW_AGAIN	0x4C04		//to move the mouse and point, a mode set again and its pointer hidden,
+#define PS2_TEST_FOLLOW_SHOWN_AGAIN	0x4C05	//and to look at it shown and point a pixel on.
+#define PS2_TEST_BACKGROUND		5			//The index PS2TestDrawn, PS2TestFull and PS2TestFollow fill the frames with.
 #define PS2_TEST_IMAGE_WIDTH	4
 #define PS2_TEST_IMAGE_HEIGHT	3
 #define PS2_TEST_MAX_BOARDS		20
@@ -954,6 +960,83 @@ static uint16 PS2TestFull(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The emulator keeping the kernal's pointer under the host's
+// (TestHCP65KernalPointerFollow): the test only points, at (100, 80),
+// (110, 85) and (130, 90), and the pointer goes there from the middle.
+// Hidden, the mouse moves it to the top left; shown, it comes back to the
+// point, and once the test has seen it drawn there it points a pixel on.
+// After text and a mode, hidden, the mouse moves 50 across and the point
+// 70 and 60 (251, 150); shown, it comes to the point (201, 150), and a
+// pixel on again.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestFollow(void)
+{
+	uint16	uiPalette;
+
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) ||
+		!PS2TestFillFrames(uiPalette))
+	{
+		return 1;
+	}
+	if ((KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) || (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 2;
+	}
+	KernalPutValue(PS2_TEST_FOLLOW_SHOWN);
+	if (!PS2TestWaitForPointer(130, 90))
+	{
+		return 3;
+	}
+
+	//From an edge.
+	if (KernalScreenShowPointer(false) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 4;
+	}
+	KernalPutValue(PS2_TEST_FOLLOW_HIDDEN);
+	if (!PS2TestWaitForPointer(0, 0))
+	{
+		return 5;
+	}
+	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 6;
+	}
+	KernalPutValue(PS2_TEST_FOLLOW_EDGE);
+	if (!PS2TestWaitForPointer(131, 90))
+	{
+		return 7;
+	}
+
+	//After the screen is started again.
+	KernalScreenSetText();
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) ||
+		!PS2TestFillFrames(uiPalette))
+	{
+		return 8;
+	}
+	KernalPutValue(PS2_TEST_FOLLOW_AGAIN);
+	if (!PS2TestWaitForPointer(251, 150))
+	{
+		return 9;
+	}
+	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 10;
+	}
+	KernalPutValue(PS2_TEST_FOLLOW_SHOWN_AGAIN);
+	if (!PS2TestWaitForPointer(202, 150))
+	{
+		return 11;
+	}
+	KernalScreenSetText();
+	return 0;
+}
+
+
 int main(int argc, char** argv)
 {
 	uint16	uiPort1;
@@ -988,6 +1071,11 @@ int main(int argc, char** argv)
 	{
 		uiResult = PS2TestFull();
 		return (uiResult != 0) ? 1100 + uiResult : 0;
+	}
+	if (guiArgument == PS2_TEST_FOLLOW)
+	{
+		uiResult = PS2TestFollow();
+		return (uiResult != 0) ? 1200 + uiResult : 0;
 	}
 	if (guiArgument == PS2_TEST_DRAWN)
 	{

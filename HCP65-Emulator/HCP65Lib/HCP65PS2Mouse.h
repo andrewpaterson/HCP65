@@ -42,6 +42,18 @@
 #define HCP65_PS2_MOUSE_MOST			255		//The furthest a packet says it moved, each way: the rest is in the next.
 #define HCP65_PS2_MOUSE_MOST_WHEEL		7
 #define HCP65_PS2_MOUSE_MAX_PACKET		4
+#define HCP65_PS2_MOUSE_FOLLOW_LOST		(HCP65_PS2_TICK_RATE / 10)	//Following, the computer's count of packets taken
+																	//hasn't moved for this long: it dropped one.
+
+
+//Where a computer keeps its own pointer, for a mouse that keeps it under the host's (CHCP65PS2Mouse::Follow): false
+//while it shows none; else its place, and a count the computer changes after each of the mouse's packets it has taken
+//(after it has moved the place).  Called as the mouse's port is caught up, on the computer's thread.
+class CHCP65PS2PointerPlace
+{
+public:
+	virtual bool	GetPointerPlace(int* piX, int* piY, uint8* puiTaken) = 0;
+};
 
 
 //A PS/2 mouse plugged into a port (Attach): two axes, three buttons and a wheel.  It sends AA 00 when it is plugged in,
@@ -56,7 +68,13 @@
 //
 //Point is for a host whose own pointer is over a picture of the computer's screen: the mouse moves as far as the
 //point did since the last one (the first, or the first after Unpoint, only says where the point is), so a pointer
-//the computer moves a pixel for each count stays under the host's.
+//the computer moves a pixel for each count stays under the host's.  Given where the computer keeps its pointer
+//(Follow), it also mends any difference: while the computer shows its pointer and there is a point, each packet due
+//once the computer has taken all the packets sent (its count says) moves it from where it is to the point, even if
+//the host's pointer hasn't moved.  A packet sent before then has only the point's movement, so a correction never
+//adds to movement the computer hasn't taken yet.  A count that stops short of what was sent for
+//HCP65_PS2_MOUSE_FOLLOW_LOST after the last packet, and since it last changed, is taken as a packet the computer
+//dropped.
 //
 //The wheel is the IntelliMouse's: once the computer has set the sample rate to 200, 100 and 80 its ID is 03 and its
 //packets have a fourth byte, the wheel's turns (-7 to 7 a packet, towards the hand positive).
@@ -93,6 +111,12 @@ protected:
 	bool			mbWrap;
 	bool			mbScaling2;
 	bool			mbWheel;
+	CHCP65PS2PointerPlace*	mpcFollow;	//Where the computer keeps its pointer (Follow), NULL if it isn't followed.
+	bool			mbFollowing;		//It has shown it since Follow: muiExpected is its count once it has taken all
+														//that was sent (counted while it is hidden too, as it takes them then),
+	uint8			muiExpected;
+	uint8			muiLastTaken;		//the count last seen,
+	uint64			muiTakenTick;		//since this tick of the port's, or the last packet's if later.
 
 public:
 	void	Init(void);
@@ -108,6 +132,7 @@ public:
 	void	Point(int iX, int iY);
 	void	Unpoint(void);
 	void	Overflow(void);
+	void	Follow(CHCP65PS2PointerPlace* pcPlace);
 
 	bool	IsEnabled(void) const;
 	bool	HasWheel(void) const;
@@ -123,6 +148,7 @@ protected:
 	void	SendByte(uint8 uiByte);
 	void	SendPacket(bool bAcknowledge);
 	void	Argument(uint8 uiByte);
+	void	Correct(CHCP65PS2Port* pcPort);
 };
 
 

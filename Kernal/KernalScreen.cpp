@@ -6,6 +6,7 @@
 #include "KernalProcess.h"
 #include "KernalConsole.h"
 #include "KernalScheduler.h"
+#include "KernalDebug.h"
 #include "KernalScreen.h"
 
 
@@ -42,6 +43,7 @@ void CKernalScreen::Init(void)
 	muiProcess = 0;
 	muiPalette = 0;
 	mpcPointer = NULL;
+	muiPointerPlace = 0;
 	memset(gasKernalScreenImages, 0, sizeof(gasKernalScreenImages));
 }
 
@@ -355,6 +357,7 @@ uint16 CKernalScreen::StartPointer(void)
 	mpcPointer = pcPS2;
 	uiSize = SetPointerBounds();
 	mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_PLACE, (uiSize >> 1) & 0x7FFF7FFF, NULL);
+	TellPointer(false);
 	return KERNAL_DEVICE_SUCCESS;
 }
 
@@ -381,6 +384,7 @@ uint32 CKernalScreen::SetPointerBounds(void)
 		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_BOUNDS, uiWidth | (uiHeight << 16), NULL);
 		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_GET_MOUSE_PLACE_ADDRESS, 0, &uiPlace);
 		mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_PLACE, uiPlace, NULL);
+		muiPointerPlace = uiPlace;
 	}
 	return uiWidth | (uiHeight << 16);
 }
@@ -396,6 +400,23 @@ void CKernalScreen::HidePointer(CKernalDriver* pcVideo)
 {
 	pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SHOW_POINTER, 0, NULL);
 	pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_POINTER_IMAGE, 0, NULL);
+	TellPointer(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The debug port told where the started pointer's place is kept and
+// whether it is shown (an emulator keeps a shown one under the host's
+// pointer).  A real HCP65 hears nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalScreen::TellPointer(bool bShown)
+{
+	if (mpcPointer)
+	{
+		KernalDebugPointer(muiPointerPlace, bShown);
+	}
 }
 
 
@@ -510,7 +531,12 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 		{
 			return KERNAL_DEVICE_NOT_OPEN;
 		}
-		return mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SHOW_POINTER, sCall.uiValue, NULL);
+		uiResult = mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SHOW_POINTER, sCall.uiValue, NULL);
+		if (uiResult == KERNAL_DRIVER_SUCCESS)
+		{
+			TellPointer(sCall.uiValue != 0);
+		}
+		return uiResult;
 
 	case KERNAL_SCREEN_CALL_SET_POINTER_IMAGE:
 		return SetPointerImage(sCall.uiValue, sCall.uiOffset);

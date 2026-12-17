@@ -37,6 +37,11 @@
 											//uiValue entries of uiExitCode bytes at uiAddress, the running slot's ID a
 											//byte at uiSize (kernel mode addresses), laid out as szName's
 											//SHCP65DebugSlots says.  Told once, as the scheduler starts.
+#define HCP65_DEBUG_POINTER			11		//The kernal's pointer (Kernal/KernalScreen.cpp) is kept at uiAddress (a kernel
+											//mode address in MPU RAM): x and y (int16 each), then a count (a byte) of the
+											//mouse's packets taken, changed after each has changed them.  It is shown if
+											//uiValue isn't 0.  Told as it is started, shown and hidden: an emulator keeps
+											//it under the host's pointer while it is shown (CHCP65PS2Mouse::Follow).
 #define HCP65_DEBUG_WATCHED			1		//HCP65_DEBUG_BREAK's answer: a debugger watches.
 
 #define HCP65_DEBUG_NAME_SIZE		64		//szName's bytes with its zero.
@@ -67,7 +72,7 @@ struct SHCP65DebugSlots
 
 struct SHCP65DebugMessage
 {
-	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_SLOTS.
+	uint8	uiCommand;					//HCP65_DEBUG_STARTED ... HCP65_DEBUG_POINTER.
 	uint8	uiValue;					//The process, the bank or the board's slot.
 	uint16	uiExitCode;
 	uint32	uiAddress;

@@ -191,3 +191,19 @@ void KernalDebugSlots(const void* pvTable, uint8 uiEntries, uint16 uiEntrySize, 
 	memcpy(gsKernalDebugMessage.szName, psLayout, sizeof(SHCP65DebugSlots));
 	KernalDebugTell(&gsKernalDebugMessage);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pointer's place is kept at uiPlace (the PS2 driver's, with its count
+// of packets taken after it), and it is shown or hidden (bShown): the
+// emulator keeps a shown one under the host's pointer.
+//
+//////////////////////////////////////////////////////////////////////////
+void KernalDebugPointer(uint32 uiPlace, bool bShown)
+{
+	gsKernalDebugMessage.uiCommand = HCP65_DEBUG_POINTER;
+	gsKernalDebugMessage.uiValue = bShown ? 1 : 0;
+	gsKernalDebugMessage.uiAddress = uiPlace;
+	KernalDebugTell(&gsKernalDebugMessage);
+}

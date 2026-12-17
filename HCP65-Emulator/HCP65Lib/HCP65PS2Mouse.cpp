@@ -23,6 +23,11 @@ void CHCP65PS2Mouse::Init(void)
 	muiNextPacket = 0;
 	muiPackets = 0;
 	mbOverflow = false;
+	mpcFollow = NULL;
+	mbFollowing = false;
+	muiExpected = 0;
+	muiLastTaken = 0;
+	muiTakenTick = 0;
 	Defaults();
 }
 
@@ -199,8 +204,23 @@ void CHCP65PS2Mouse::Unpoint(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A packet, while it is enabled in stream mode, if anything has changed,
-// the port has sent all it was given and the sample rate's time is up.
+// The computer keeps its pointer where pcPlace says: the mouse keeps it
+// under the host's point while it is shown (NULL: it doesn't).  Before the
+// computer runs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65PS2Mouse::Follow(CHCP65PS2PointerPlace* pcPlace)
+{
+	mpcFollow = pcPlace;
+	mbFollowing = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A packet, while it is enabled in stream mode, if anything has changed
+// (or the computer's pointer isn't at the point: Correct), the port has
+// sent all it was given and the sample rate's time is up.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65PS2Mouse::CatchUp(CHCP65PS2Port* pcPort)
@@ -211,6 +231,7 @@ void CHCP65PS2Mouse::CatchUp(CHCP65PS2Port* pcPort)
 	{
 		return;
 	}
+	Correct(pcPort);
 	mcMutex.Lock();
 	if (!mbWheel)
 	{
@@ -267,6 +288,59 @@ void CHCP65PS2Mouse::SendPacket(bool bAcknowledge)
 	}
 	Send(auiPacket, uiLength);
 	muiPackets++;
+	muiExpected++;
+	muiTakenTick = mpcPort ? mpcPort->GetTick() : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Followed, a packet is due: if the computer shows its pointer and has
+// taken all the packets sent, what is still to move is from its pointer
+// to the point, if there is one.  Otherwise it is what the point moved,
+// as without Follow.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65PS2Mouse::Correct(CHCP65PS2Port* pcPort)
+{
+	int		iX;
+	int		iY;
+	uint8	uiTaken;
+	uint64	uiTick;
+
+	if (!mpcFollow || !mpcFollow->GetPointerPlace(&iX, &iY, &uiTaken))
+	{
+		return;
+	}
+	uiTick = pcPort->GetTick();
+	if (!mbFollowing)
+	{
+		mbFollowing = true;
+		muiExpected = uiTaken;
+		muiLastTaken = uiTaken;
+		muiTakenTick = uiTick;
+	}
+	if (uiTaken != muiLastTaken)
+	{
+		muiLastTaken = uiTaken;
+		muiTakenTick = uiTick;
+	}
+	else if ((uiTaken != muiExpected) && (uiTick - muiTakenTick >= HCP65_PS2_MOUSE_FOLLOW_LOST))
+	{
+		muiExpected = uiTaken;
+	}
+	if (uiTaken != muiExpected)
+	{
+		return;
+	}
+
+	mcMutex.Lock();
+	if (mbPoint)
+	{
+		miX = miPointX - iX;
+		miY = miPointY - iY;
+	}
+	mcMutex.Unlock();
 }
 
 

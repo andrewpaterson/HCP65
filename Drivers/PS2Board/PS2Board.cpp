@@ -694,6 +694,7 @@ void CKernalPS2Board::MousePacket(SKernalPS2Port* psPort)
 	uiFirst = psPort->auiPacket[0];
 	if (uiFirst & PS2_MOUSE_PACKET_OVERFLOW)
 	{
+		psPort->uiTaken++;
 		return;
 	}
 	iX = (int16)((int16)psPort->auiPacket[1] - ((uiFirst & PS2_MOUSE_PACKET_X_SIGN) ? 256 : 0));
@@ -705,6 +706,7 @@ void CKernalPS2Board::MousePacket(SKernalPS2Port* psPort)
 	psPort->uiButtons = uiButtons;
 	psPort->iX = PS2Clamp((int16)(psPort->iX + iX), psPort->iWidth);
 	psPort->iY = PS2Clamp((int16)(psPort->iY + iY), psPort->iHeight);
+	psPort->uiTaken++;
 
 	uiWaiting = (uint8)(psPort->uiHead - psPort->uiTail);
 	if (uiWaiting > 0)

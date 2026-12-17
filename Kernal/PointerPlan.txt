@@ -1,5 +1,6 @@
-Status: in progress 2026-12-17 — steps 0 to 4 built: the kernal keeps the mouse and draws the pointer in the blank, WinHCP65Lib's windows use it, and it works from Mainboard Full's satellites
-Next: Q11's B (the pointer started at boot) and step 5, when the user says
+Status: in progress 2026-12-17 — steps 0 to 6 built: the kernal keeps the mouse and draws the pointer in the blank, WinHCP65Lib's windows use it, it works from Mainboard Full's satellites, and the emulator keeps it under the host's
+Next: Q11's B (the pointer started at boot), when the user says
+Waiting on the user: Q13
 
 The kernal's pointer - plan
 ===========================
@@ -239,6 +240,29 @@ Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
         kernal); and for a program that asks for movement alone, when there is such a call.
     d.  The comment above MovementAction and the code agree (W7).
     e.  Nothing of this is on a real board: it has no emulator.
+    Built 2026-12-17, as follows:
+    -   a: HCP65_DEBUG_POINTER (DebugLib's HCP65DebugMessage.h), told by KernalDebugPointer as the screen starts,
+        shows and hides the pointer (CKernalScreen::TellPointer): the address of the PS2 driver's place.  How the
+        pair is read is the count: SKernalPS2Port's uiTaken, a byte after x and y that the interrupt changes after the
+        place, once for each packet taken (an overflow's too).  The emulator reads them between instructions, so a
+        count that has moved means the place has.  CHCP65DebugPort keeps the address and shown, and reads them
+        (GetPointerPlace).
+    -   b: CHCP65PS2Mouse::Follow, which the emulator gives MPU0's debug port.  The mouse counts the packets it sends;
+        when a packet is due and the kernal's count has reached it, what is left to move is the point less the
+        kernal's place, so a packet is sent even with the host's pointer still; otherwise only the point's own
+        movement.  The rule can't overshoot: a correction is never added to movement not yet taken.  A count stuck
+        short for HCP65_PS2_MOUSE_FOLLOW_LOST (0.1 s after the last packet) is a dropped packet, and the counts are put
+        level.  The count is kept while the pointer is hidden (the kernal takes the packets then too): a packet under
+        way as it was shown again made the first build overshoot, which the PointerFollow group caught once.
+    -   c: no correction while the pointer is hidden or the kernal hasn't told of one, or while there is no point.
+        Outside the picture the point is still the picture's nearest pixel, as before: the kernal's pointer follows
+        to the edge and waits there (Q13).  No call asks for movement alone, so that case has nothing to do.
+    -   d: the comment says what the code does: the nearest pixel outside the picture, no point without a picture.
+    -   Tests: TestHCP65PS2MouseFollow (a stand-in for the kernal taking the packets: the first still point, a
+        pointer put elsewhere and further than a packet, a packet not taken yet, one sent while hidden, a dropped one,
+        hidden and no point); the PointerFollow kernal group (TestHCP65KernalPointerFollow, PS2Test's PS2TestFollow:
+        the test only points, and the frame shown comes to have the arrow there from the middle, from the top left
+        where the mouse took it while hidden, and after text and a mode).
 
 Step 6  Tests and pages.
     a.  TestHCP65PS2 and the Mouse kernal group: the kernal's position, its events and none lost.
@@ -251,6 +275,10 @@ Step 6  Tests and pages.
     e.  Step 0a measured again.
     f.  The pages: kernal.md (the screen and sprites), interrupts.md (the handlers' table, if one changes), screen.md
         and kernel-calls.md (the new calls), windows.md (Drawing, Input), emulator.md (the mouse).
+    Built 2026-12-17: a with step 1 (TestHCP65PS2, the Mouse group, and the events' places with Q9); b with step 2
+    (PointerDrawn); c with step 3 (Window and DRGView, the pointer found as the kernal draws it); d with step 5
+    (TestHCP65PS2MouseFollow, PointerFollow); e with step 3 (step 0a's numbers there); f with each step, emulator.md's
+    mouse with step 5.
 
 
 Step 0's results
@@ -379,6 +407,13 @@ Q12 Whether the pointer's PS2 Board may be a satellite's (asked with Q11).  It n
         the events is a message to the satellite and back; boot looks for the board on every processor.  A change
         to the PS2 driver, the screen and the tests; the keyboard stays MPU0's unless it is changed too.
     The user chose 2026-12-17: A, as built.
+
+Q13 What the emulator's mouse does while the host's pointer is outside the picture.  Step 5c says nothing is sent; the
+    emulator gave the picture's nearest pixel before this plan, and step 5 kept that.
+    A.  The nearest pixel (as built, recommended): the kernal's pointer follows the host's to the edge and waits there,
+        and comes back with it; along the edge it slides with the host's.  A drag stops at the edge either way (L2).
+    B.  Nothing outside (step 5c's words): the kernal's pointer stops where it was when the host's left, perhaps short
+        of the edge, and jumps to the host's when it comes back in.
 
 
 Left for another plan

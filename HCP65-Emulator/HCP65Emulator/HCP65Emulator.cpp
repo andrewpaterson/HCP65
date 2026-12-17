@@ -96,6 +96,7 @@ void CHCP65EmulatorApp::Init(void)
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
 	mcMouse.Init();
+	mcMouse.Follow(mcHCP65.GetDebugPort());
 	mcSNESKeys.Init();
 	mcUARTPrinter.Init(stdout);
 	mbLCDRowShown = false;
@@ -1033,9 +1034,10 @@ bool CHCP65EmulatorApp::MouseButton(const char* szName, bool bDown)
 //////////////////////////////////////////////////////////////////////////
 //
 // The host's pointer moved over the screen: the mouse moves as far as the
-// pointer did in the HCP65's picture (CHCP65PS2Mouse::Point), so a pointer
-// the HCP65 moves a pixel a count stays under the host's.  Outside the
-// picture it is at the picture's nearest edge.
+// pointer did in the HCP65's picture (CHCP65PS2Mouse::Point), and keeps
+// the kernal's pointer under it while it is shown (Follow).  Outside the
+// picture the point is the picture's nearest pixel, so the kernal's
+// pointer waits at the edge; with no picture there is no point.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::MovementAction(SComponentInputEvent* psEvent)

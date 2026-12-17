@@ -52,8 +52,9 @@ struct SKernalPS2Port
 	uint8			uiCount;		//Bytes of the next packet that have arrived,
 	uint8			auiPacket[4];	//and those bytes.
 	uint8			uiButtons;		//As the last packet left them.
-	int16			iX;				//The mouse's place (y follows x: PS2_BOARD_GET_MOUSE_PLACE_ADDRESS),
+	int16			iX;				//The mouse's place (y follows x, and uiTaken y: PS2_BOARD_GET_MOUSE_PLACE_ADDRESS),
 	int16			iY;
+	volatile uint8	uiTaken;		//Counts the packets taken, changed after the place (an emulator's, HCP65_DEBUG_POINTER),
 	int16			iWidth;			//in its bounds.
 	int16			iHeight;
 };

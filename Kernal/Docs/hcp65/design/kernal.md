@@ -743,7 +743,9 @@ is copied); starting it sleeps for the mouse's answers, behind the PS2 Board's g
 pointer calls are screen calls, carried to MPU0 with the rest, so the start sleeps in MPU0's forwarding context and
 the other satellite's calls wait behind it (once with a mouse, up to two seconds at each try without one; they wait up to ten).
 The pointer is the picture's holder's: the picture going back to text, or another program taking it, hides it,
-gives it the arrow again and drops the events waiting, and it stays where it was.
+gives it the arrow again and drops the events waiting, and it stays where it was.  As it is started, shown and hidden
+the kernal tells the debug port where the driver keeps its place ([`KernalDebugPointer`]), with a count of the packets
+taken after it, so the emulator keeps it under the host's pointer ([Emulator](emulator.md)).
 
 **The pointer is drawn** by the Video driver in the frame shown (`Drivers/VideoBoard/VideoBoardPointer.cpp`; the
 board has no sprite of its own, and the processor can reach only the frame not shown).  At a vertical blank, if no

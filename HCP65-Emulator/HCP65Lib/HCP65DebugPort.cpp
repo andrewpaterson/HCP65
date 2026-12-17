@@ -25,6 +25,8 @@ void CHCP65DebugPort::Init(CHCP65* pcHCP65)
 	memset(&msSeldom, 0, sizeof(msSeldom));
 	mbSeldomEvent = false;
 	mbSlots = false;
+	muiPointerPlace = 0;
+	mbPointerShown = false;
 	memset(&msSlots, 0, sizeof(msSlots));
 	masDriverEvents.Init();
 	masCoprocessors.Init();
@@ -73,6 +75,8 @@ void CHCP65DebugPort::Reset(void)
 	mbSeldom = false;
 	mbSeldomEvent = false;
 	mbSlots = false;
+	muiPointerPlace = 0;
+	mbPointerShown = false;
 	masDrivers.ReInit();
 	masDriverEvents.ReInit();
 	ClearCoprocessors();
@@ -145,6 +149,10 @@ void CHCP65DebugPort::Tell(SHCP65DebugMessage* psMessage)
 		msSlots.uiEntrySize = psMessage->uiExitCode;
 		msSlots.uiEntries = psMessage->uiValue;
 		memcpy(&msSlots.sLayout, psMessage->szName, sizeof(SHCP65DebugSlots));
+		break;
+	case HCP65_DEBUG_POINTER:
+		muiPointerPlace = psMessage->uiAddress;
+		mbPointerShown = psMessage->uiValue != 0;
 		break;
 	case HCP65_DEBUG_BREAK:
 		if (mbWatching)
@@ -594,5 +602,32 @@ bool CHCP65DebugPort::TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest)
 		return false;
 	}
 	masCoprocessorEvents.Pop(psDest);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the kernal's pointer is (x and y) and its count of the mouse's
+// packets taken, read from the HCP65's MPU RAM where the kernal said it
+// keeps them; false while it isn't shown, or it hasn't said.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::GetPointerPlace(int* piX, int* piY, uint8* puiTaken)
+{
+	uint8*	puiPlace;
+
+	if (!mbPointerShown || (muiPointerPlace == 0))
+	{
+		return false;
+	}
+	puiPlace = mpcHCP65->MemoryAt(muiPointerPlace, true);
+	if (!puiPlace || ((muiPointerPlace & 0xFFFF) > 0xFFFB))
+	{
+		return false;
+	}
+	*piX = (int16)(puiPlace[0] | (puiPlace[1] << 8));
+	*piY = (int16)(puiPlace[2] | (puiPlace[3] << 8));
+	*puiTaken = puiPlace[4];
 	return true;
 }

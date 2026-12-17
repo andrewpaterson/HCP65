@@ -5,6 +5,7 @@
 #include "EmulatorDebugLib/DebugTarget.h"
 #include "DebugLib/HCP65DebugMessage.h"
 #include "HCP65Registers.h"
+#include "HCP65PS2Mouse.h"
 
 
 class CHCP65;
@@ -90,8 +91,10 @@ struct SHCP65DebugSlotTable
 //it, is an overflow (StackOverflow), kept for TakeStackOverflow (the first since it was last taken), and while watched
 //a stop like a failed check's, at the instruction.  The kernal itself only finds an overflow at the program's next call,
 //by when it may have written over the thread's thread_local data.  It keeps where the kernal's slot table is
-//(HCP65_DEBUG_SLOTS, GetSlots) until the next reset, from which the debug target reads the programs' threads.
-class CHCP65DebugPort
+//(HCP65_DEBUG_SLOTS, GetSlots) until the next reset, from which the debug target reads the programs' threads.  It
+//keeps where the kernal's pointer is and whether it is shown (HCP65_DEBUG_POINTER) until the next reset, and is where
+//the emulator's mouse finds it (GetPointerPlace, for CHCP65PS2Mouse::Follow).
+class CHCP65DebugPort : public CHCP65PS2PointerPlace
 {
 protected:
 	CHCP65*						mpcHCP65;
@@ -116,6 +119,8 @@ protected:
 	uint16						mauiStackCanary[HCP65_NUM_PROCESSES];	//Each process's running stack's canary, 0 if not told.
 	bool						mbSlots;			//The kernal told where its slot table is: msSlots.
 	SHCP65DebugSlotTable		msSlots;
+	uint32						muiPointerPlace;	//Where the kernal keeps its pointer, 0 if it hasn't told,
+	bool						mbPointerShown;		//and whether it shows it.
 	bool						mbStackOverflow;	//msStackOverflow hasn't been taken.
 	SHCP65StackOverflow			msStackOverflow;
 
@@ -141,6 +146,7 @@ public:
 	bool				IsCopier(uint8 uiProcess) const;
 	bool				IsProcessRunning(uint8 uiProcess) const;
 	const SHCP65DebugSlotTable*	GetSlots(void) const;
+	bool				GetPointerPlace(int* piX, int* piY, uint8* puiTaken) override;
 	size				NumCoprocessors(void) const;
 	SHCP65DebugCoprocessor*	GetCoprocessor(size uiIndex);
 	bool				TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest);

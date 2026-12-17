@@ -650,6 +650,136 @@ void TestHCP65KernalPointerDrawn(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The emulator keeping the kernal's pointer under the host's: PS2Test's
+// PS2TestFollow on the Pointer machine, the mouse following the kernal's
+// pointer as the emulator's does (CHCP65PS2Mouse::Follow, the HCP65's
+// debug port).  The test only points (CHCP65PS2Mouse::Point, as the host's
+// pointer moves), and the frame shown must come to have the pointer there:
+// from the middle; from the top left, where the mouse moved it while it
+// was hidden; and after text and a mode, the mouse having moved it 50 past
+// the point while it was hidden.  Seen there, the test points a pixel on,
+// which the program waits for.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalPointerFollow(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65VideoBoard*	pcVideo;
+	CHCP65PS2Mouse		cMouse;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	uint64				uiFrames;
+	int					iStep;
+	int					iPlaceX;
+	int					iPlaceY;
+	int					i;
+	uint8				uiTaken;
+	bool				bLook;
+	bool				bPlace;
+
+	if (!TestKernalPutPS2Files())
+	{
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_FOLLOW_ARGUMENT, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_POINTER_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
+	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
+	cMouse.Init();
+	cMouse.Follow(cHCP65.GetDebugPort());
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	iStep = 0;
+	uiFrames = 0;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		bLook = pcVideo->NumFrames() != uiFrames;
+		if (bLook)
+		{
+			uiFrames = pcVideo->NumFrames();
+		}
+		if (bLook && (iStep == 0) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_SHOWN) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 320, 240))
+		{
+			cMouse.Point(100, 80);
+			iStep = 1;
+		}
+		else if (bLook && (iStep == 1) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 100, 80))
+		{
+			cMouse.Point(110, 85);
+			cMouse.Point(130, 90);
+			iStep = 2;
+		}
+		else if (bLook && (iStep == 2) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_HIDDEN) && TestKernalPointerDrawnIs(pcVideo, NULL, 0, 0, 0, 0))
+		{
+			cMouse.Move(-1000, -1000);
+			iStep = 3;
+		}
+		else if (bLook && (iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_EDGE) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 130, 90))
+		{
+			cMouse.Point(131, 90);
+			iStep = 4;
+		}
+		else if (bLook && (iStep == 4) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_AGAIN) && TestKernalPointerDrawnIs(pcVideo, NULL, 0, 0, 0, 0))
+		{
+			cMouse.Move(50, 0);
+			cMouse.Point(201, 150);
+			iStep = 5;
+		}
+		else if (bLook && (iStep == 5) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_SHOWN_AGAIN) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 201, 150))
+		{
+			cMouse.Point(202, 150);
+			iStep = 6;
+		}
+
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			iPlaceX = -1;
+			iPlaceY = -1;
+			uiTaken = 0;
+			bPlace = cHCP65.GetDebugPort()->GetPointerPlace(&iPlaceX, &iPlaceY, &uiTaken);
+			printf("pointer follow run %d: state %d, exit %d, step %d, value 0x%X, pointer %s at %d, %d, %d taken, %d sent\n", i, sStatus.uiState, sStatus.uiExitCode, iStep,
+				   sStatus.uiUserValue, bPlace ? "shown" : "hidden", iPlaceX, iPlaceY, uiTaken, (int)cMouse.NumPackets());
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(6, iStep);
+
+	cMouse.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // TestHCP65KernalPointerFull's watch: at each value a program puts (MPU1's
 // or MPU0's), the frame shown must come to have the pointer where it
 // should be, or none, and then the mouse is moved, which the program

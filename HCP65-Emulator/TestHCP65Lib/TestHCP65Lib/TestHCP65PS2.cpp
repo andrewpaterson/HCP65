@@ -467,6 +467,154 @@ void TestHCP65PS2Mouse(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A computer's pointer for TestHCP65PS2MouseFollow, as the kernal keeps
+// it: each packet taken moves it (kept in 640 by 480) and counts.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestHCP65PS2Place : public CHCP65PS2PointerPlace
+{
+public:
+	int		miX;
+	int		miY;
+	uint8	muiTaken;
+	bool	mbShown;
+
+	bool GetPointerPlace(int* piX, int* piY, uint8* puiTaken) override
+	{
+		*piX = miX;
+		*piY = miY;
+		*puiTaken = muiTaken;
+		return mbShown;
+	}
+
+	void Take(const uint8* puiBytes, size uiCount)
+	{
+		size	i;
+
+		for (i = 0; i + 3 <= uiCount; i += 3)
+		{
+			miX += (int)puiBytes[i + 1] - ((puiBytes[i] & HCP65_PS2_MOUSE_X_SIGN) ? 256 : 0);
+			miY -= (int)puiBytes[i + 2] - ((puiBytes[i] & HCP65_PS2_MOUSE_Y_SIGN) ? 256 : 0);
+			miX = (miX < 0) ? 0 : ((miX > 639) ? 639 : miX);
+			miY = (miY < 0) ? 0 : ((miY > 479) ? 479 : miY);
+			muiTaken++;
+		}
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mouse following a computer's pointer (Follow): it brings the pointer
+// to the host's point with ordinary packets, even with the point still;
+// never while a packet the computer hasn't taken is under way (then only
+// the point's own movement), one sent while it was hidden too; again after
+// a packet the computer dropped; and not while the pointer is hidden or
+// there is no point.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65PS2MouseFollow(void)
+{
+	CHCP65PS2Port		cPort;
+	CHCP65PS2Mouse		cMouse;
+	CTestHCP65PS2Place	cPlace;
+	uint8				auiBytes[16];
+	size				uiCount;
+
+	cPort.Init();
+	cPort.SetHeld(false);
+	cMouse.Init();
+	cMouse.Attach(&cPort);
+	TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	AssertTrue(TestHCP65PS2Send(&cPort, HCP65_PS2_MOUSE_ENABLE));
+	TestHCP65PS2Drain(&cPort, auiBytes, 16);
+	cPlace.miX = 320;
+	cPlace.miY = 240;
+	cPlace.muiTaken = 7;
+	cPlace.mbShown = true;
+	cMouse.Follow(&cPlace);
+
+	//No point: nothing.  The first point, still, brings the pointer to it.
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	cMouse.Point(100, 50);
+	uiCount = TestHCP65PS2After(&cPort, 5000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(100, cPlace.miX);
+	AssertInt(50, cPlace.miY);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+
+	//The pointer put elsewhere (a mode, an edge), and further than a packet: brought back in two.
+	cPlace.miX = 600;
+	cPlace.miY = 0;
+	uiCount = TestHCP65PS2After(&cPort, 5000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(345, cPlace.miX);
+	AssertInt(50, cPlace.miY);
+	uiCount = TestHCP65PS2After(&cPort, 15000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(100, cPlace.miX);
+
+	//A packet not taken yet: the next has the point's movement only, and both taken leave it at the point.
+	cMouse.Point(110, 50);
+	uiCount = TestHCP65PS2After(&cPort, 15000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	AssertInt(10, auiBytes[1]);
+	cMouse.Point(113, 52);
+	uiCount += TestHCP65PS2After(&cPort, 15000, auiBytes + uiCount, 16 - uiCount);
+	AssertInt(6, (int)uiCount);
+	AssertInt(3, auiBytes[4]);
+	AssertInt(0xFE, auiBytes[5]);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(113, cPlace.miX);
+	AssertInt(52, cPlace.miY);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+
+	//A packet the computer drops, its count still: after HCP65_PS2_MOUSE_FOLLOW_LOST it is mended.
+	cMouse.Point(120, 52);
+	uiCount = TestHCP65PS2After(&cPort, 15000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 50000, auiBytes, 16));
+	uiCount = TestHCP65PS2After(&cPort, 100000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(120, cPlace.miX);
+	AssertInt(52, cPlace.miY);
+
+	//Hidden: the point's movement only.  Shown again with that packet not taken: the point's movement only, then
+	//once both are taken the pointer brought to the point.  No point: nothing.
+	cPlace.mbShown = false;
+	cPlace.miX = 0;
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	cMouse.Point(121, 52);
+	uiCount = TestHCP65PS2After(&cPort, 15000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	AssertInt(1, auiBytes[1]);
+	cPlace.mbShown = true;
+	cMouse.Point(122, 52);
+	uiCount += TestHCP65PS2After(&cPort, 15000, auiBytes + uiCount, 16 - uiCount);
+	AssertInt(6, (int)uiCount);
+	AssertInt(1, auiBytes[4]);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(2, cPlace.miX);
+	uiCount = TestHCP65PS2After(&cPort, 15000, auiBytes, 16);
+	AssertInt(3, (int)uiCount);
+	cPlace.Take(auiBytes, uiCount);
+	AssertInt(122, cPlace.miX);
+	AssertInt(52, cPlace.miY);
+	cMouse.Unpoint();
+	AssertInt(0, (int)TestHCP65PS2After(&cPort, 30000, auiBytes, 16));
+	AssertLong(0, (int64)cPort.NumErrors());
+
+	cMouse.Kill();
+	cPort.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board decodes A0-A4 (A3 and A4 low), repeating every 32 bytes.
 // Flags, State and Direct, its interrupt from a port's packet, and its
 // GPIO pulling a line low while the board is enabled.
@@ -599,6 +747,7 @@ void TestHCP65PS2(void)
 	TestHCP65PS2Port();
 	TestHCP65PS2Keyboard();
 	TestHCP65PS2Mouse();
+	TestHCP65PS2MouseFollow();
 	TestHCP65PS2Board();
 	TestHCP65PS2Interrupt();
 
