@@ -253,7 +253,7 @@ They are one kernel call (COP 12) with a block of arguments.
 
 A PS/2 mouse goes in either port of the PS2 Board; the console's keyboard is in port 1, so a mouse
 is usually in port 2.  The driver starts one ([`KernalDeviceControl`]'s [`PS2_BOARD_START_MOUSE`],
-[`CKernalPS2Board::StartMouse`]): it resets what is plugged in, asks for the wheel and enables it, and
+`Drivers/PS2Board/PS2Board.cpp`): it resets what is plugged in, asks for the wheel and enables it, and
 says how long its packets are, 3 bytes or 4 with a wheel.  It is [`KERNAL_DEVICE_FAILED`] if what
 answers isn't a mouse.  Then the port gives one of two things.
 
@@ -266,7 +266,7 @@ answers isn't a mouse.  Then the port gives one of two things.
 - [`KernalDeviceWait`] on the port waits for a packet's bytes.
 
 **Its events** ([`PS2_BOARD_MOUSE_EVENTS`]): the driver makes each packet an event as it arrives, in
-the board's interrupt ([`CKernalPS2Board::MousePacket`]), so nothing waits for the program to read.
+the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`), so nothing waits for the program to read.
 An event ([`SKernalPointerEvent`]) is how far the mouse moved, the wheel's turns, the buttons after it
 and those that went down and up.  Read gives whole events, and the port's count and
 [`KernalDeviceWait`] count events.

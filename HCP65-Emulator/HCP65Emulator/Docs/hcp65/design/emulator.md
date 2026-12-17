@@ -197,7 +197,7 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Window,
+The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Pointer (the kernal's pointer), Window,
 DRGView (drgview.exe drawing a scene through the coprocessors in a window, its menus and chooser, timed by stage),
 Shell, Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
 Walk, Large, Print, Program, Multitask, Full, FullDebug, Files, LowBanks, LowBoards, LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked

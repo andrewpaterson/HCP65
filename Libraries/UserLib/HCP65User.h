@@ -901,6 +901,27 @@ struct SKernalPointerEvent
 	uint8	uiReleased;		//+7
 };
 
+//The pointer: the mouse in the PS2 Board's port 2, which the kernal reads for the program with the picture.
+//KernalScreenStartPointer starts it, once (later calls do nothing): the kernal takes the port for good (no program can
+//open it after) and has the mouse send what it does as events (HCP65PS2Board.h), which come in its interrupt, so none is
+//lost while the program is busy.  It takes up to two seconds with nothing in the port: KERNAL_DEVICE_FAILED then, or for
+//something that isn't a mouse, and the port is left as it was.  KERNAL_DEVICE_NOT_FOUND without a PS2 Board on MPU0;
+//KERNAL_DEVICE_IN_USE while a program has port 2 open.
+//
+//The pointer's place is in the picture: it starts in the middle, moves as far as the mouse does, a count a pixel, and
+//stays in the picture, kept when the mode changes (or moved to the nearest place in the new picture).
+//KernalScreenGetPointer says where it is.  KernalScreenReadPointer takes up to uiMax of the events that have come since
+//the last read, oldest first, without waiting, and says how many it took (*puiRead): the kernal keeps 32, and a
+//movement with no change of the buttons is added to the last if that had none either, so the clicks are in order and
+//the movement between them is added up; while 32 wait, what comes is added to the last.  The events wait while no
+//program has the picture, and those that wait when another program sets a mode, or when text is set, go.
+//
+//These are the picture's: KERNAL_DEVICE_NOT_OPEN for a program without it, or before the pointer is started.
+//Nothing draws it yet (Kernal/PointerPlan.txt step 2).
+extern "C" uint16	KernalScreenStartPointer(void);
+extern "C" uint16	KernalScreenGetPointer(int16* piX, int16* piY);
+extern "C" uint16	KernalScreenReadPointer(SKernalPointerEvent* psEvents, uint16 uiMax, uint16* puiRead);
+
 
 //How the screen calls reach the kernal (UserScreen.cpp, COP 14 in UserCalls.asm): one block in the program's memory.
 #define KERNAL_SCREEN_CALL_SET_MODE		0
@@ -920,6 +941,9 @@ struct SKernalPointerEvent
 #define KERNAL_SCREEN_CALL_SET_DIRECT	14
 #define KERNAL_SCREEN_CALL_WRITE_NUMBERS	15
 #define KERNAL_SCREEN_CALL_READ_NUMBERS	16
+#define KERNAL_SCREEN_CALL_START_POINTER	17
+#define KERNAL_SCREEN_CALL_GET_POINTER	18
+#define KERNAL_SCREEN_CALL_READ_POINTER	19
 
 struct SKernalScreenCall
 {
@@ -927,10 +951,11 @@ struct SKernalScreenCall
 	uint16	uiValue;		//+2   The mode, the palette or the ticks.  Add Image: the palette; Remove Image: the handle.  Set
 							//     Direct: 1 to start it, 0 to stop.
 	uint32	uiOffset;		//+4   Write and Read (and the Numbers'): the first pixel.  Add Image: the width, and the height in its high word.
-	uint32	uiAddress;		//+8   The program's memory: the blit, the colours or the pixels.
-	uint32	uiLength;		//+12  Write and Read: the pixels.  Add Image: the flags.
+	uint32	uiAddress;		//+8   The program's memory: the blit, the colours, the pixels or the pointer's events.
+	uint32	uiLength;		//+12  Write and Read: the pixels.  Add Image: the flags.  Read Pointer: the most events.
 	uint32	uiResult;		//+16  Get Size: the width, and the height in its high word.  Add Image: the handle; Remove
-							//     Image: where the image is.  Request Palette: the palette.
+							//     Image: where the image is.  Request Palette: the palette.  Get Pointer: x, and y in
+							//     its high word.  Read Pointer: the events read.
 };
 
 extern "C" uint16	KernalScreenCall(SKernalScreenCall* psCall) noexcept;

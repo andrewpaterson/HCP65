@@ -202,3 +202,34 @@ extern "C" uint16 KernalScreenFillMemory(void* pvDest, uint8 uiValue, uint32 uiL
 	sBlit.uiFlags = KERNAL_BLIT_MEMORY | KERNAL_BLIT_FILL;
 	return KernalScreenBlit(&sBlit);
 }
+
+
+extern "C" uint16 KernalScreenStartPointer(void)
+{
+	return UserScreenCall(KERNAL_SCREEN_CALL_START_POINTER, 0, NULL, 0, 0, NULL);
+}
+
+
+extern "C" uint16 KernalScreenGetPointer(int16* piX, int16* piY)
+{
+	uint32	uiPlace;
+	uint16	uiResult;
+
+	uiPlace = 0;
+	uiResult = UserScreenCall(KERNAL_SCREEN_CALL_GET_POINTER, 0, NULL, 0, 0, &uiPlace);
+	*piX = (int16)uiPlace;
+	*piY = (int16)(uiPlace >> 16);
+	return uiResult;
+}
+
+
+extern "C" uint16 KernalScreenReadPointer(SKernalPointerEvent* psEvents, uint16 uiMax, uint16* puiRead)
+{
+	uint32	uiRead;
+	uint16	uiResult;
+
+	uiRead = 0;
+	uiResult = UserScreenCall(KERNAL_SCREEN_CALL_READ_POINTER, 0, psEvents, 0, uiMax, &uiRead);
+	*puiRead = (uint16)uiRead;
+	return uiResult;
+}

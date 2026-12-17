@@ -1,6 +1,6 @@
-Status: in progress 2026-12-17 — step 0 measured (its results below the steps); nothing of the pointer built
-Next: step 1, when the user says
-Waiting on the user: nothing (Q4 answered 2026-12-17)
+Status: in progress 2026-12-17 — steps 0 and 1 built: the kernal keeps the mouse (its place, its events); nothing draws it
+Next: step 2 (the user said to build it, 2026-12-17)
+Waiting on the user: nothing (Q5 and Q6 answered 2026-12-17)
 
 The kernal's pointer - plan
 ===========================
@@ -65,6 +65,11 @@ W5b In direct colour a pixel is two bytes in two planes, its index and its palet
     pointer is over the scene's frame, which is direct colour, so that is the usual case and not an edge.
 
 W5c The kernal's own room is short (VideoBoard.h's note; kernal.md): what step 1 and step 2 keep needs a place.
+    Found building step 1, 2026-12-17: the drivers go in MPU RAM from the kernal's end up to KERNAL_MPU_HEAP_START,
+    each in one bank, and with the PS2 driver's events they no longer fitted on the Window group's machine (196 bytes
+    over).  The Video driver, 51 KB, skips to bank 5 and left about 27 KB of bank 4 unused.  The loader now fills such
+    gaps (KERNAL_DRIVER_GAPS), and the PS2 driver's Send isn't inlined (13,288 bytes to 10,820), so the small drivers
+    loaded after Video go in bank 4.  The Video driver itself is left about 14 KB below its 64 KB bank.
 
 W6  The emulator's mouse (CHCP65PS2Mouse, in port 2 of the first PS2 Board) is given the host's pointer as a pixel of
     the HCP65's picture (CHCP65EmulatorApp::MovementAction, CHCP65ScreenDraw::PicturePoint, which keeps a point
@@ -114,6 +119,21 @@ Step 1  The kernal keeps the mouse.
         when it is full the movement of its last event grows, and no button's change is dropped.
     d.  The movement a program is given stays the mouse's counts: DRGView's drag and any program that wants movement
         and not a place read them as they do now.
+    Built 2026-12-17, as follows (Q5 and Q6 answered as it was built):
+    -   The PS2 driver starts a mouse itself (PS2_BOARD_START_MOUSE: reset, the wheel's knock, enable), which
+        UserLib's PS2MouseStart now asks it for, and with PS2_BOARD_MOUSE_EVENTS makes its packets events in its
+        interrupt (CKernalPS2Board::MousePacket): adds and compares only, checked in the listing.  The events
+        (SKernalPointerEvent, 8 bytes) take the port's ring, 32 of them; the place is kept there too, in the bounds the
+        screen sets at each mode.  Step 5a's position is the driver's port record.
+    -   The kernal's calls are screen calls, the picture's: KernalScreenStartPointer, KernalScreenGetPointer and
+        KernalScreenReadPointer (COP 14's calls 17 to 19).  The pointer is MPU0's PS2 Board's port 2, as the console's
+        keyboard is port 1 (step 0e).  Reading takes no gate (kernel mode isn't preempted, and the driver's reads
+        don't sleep); starting takes the PS2 Board's gate as well as the screen's.
+    -   Show and hide, and the image and hot spot, go to step 2: with nothing drawn they would do nothing.
+    -   Events wait while no program has the picture; those waiting when it goes back to the text, or another program
+        sets a mode, go.  The place is kept across both.
+    -   Tests: the Mouse group (the driver's events, merging, a full queue) and a Pointer group (the calls, the place
+        kept in the picture across modes, the events dropped with the picture).
 
 Step 2  The kernal draws the pointer in the frame, as soon after each vertical blank as the bus is free.  The trusted
         blank handler can't draw in the frame (W5a) and the board can't show a pointer of its own (R4), so it is drawn
@@ -213,6 +233,19 @@ Q3  Step 2's way: the board's own pointer, or one drawn in the frame.  Answered 
 Q4  Whether W9's pointers left behind are mended now, in WinHCP65Lib (Begin also draws again where the pointer was two
     shows ago), or left for step 3, which takes the pointer out of the frames altogether.  Answered 2026-12-17: "leave
     them for step 3".  Step 6b's test counts the pointers on the screen, as step 0's report does.
+
+Q5  Whether the kernal keeps port 2 once the pointer is started.  Answered 2026-12-17: A.
+    A.  For good (recommended): no program can open port 2 after; one that wants the mouse's movement reads the
+        kernal's events, which are its counts (step 1d).  The mouse is set up once, and the place is never lost.
+    B.  Only while a program has the picture: port 2 is given back with the text, and the next start resets the mouse
+        again (up to two seconds with nothing plugged in) and starts it in the middle.
+
+Q6  When the pointer starts.  Answered 2026-12-17: A.
+    A.  When a program asks (KernalScreenStartPointer) (recommended): only a program that wants a pointer waits for
+        the mouse's answers, and a machine without a mouse loses nothing.
+    B.  At the first mode set: every program that sets a mode gets the pointer without asking, but one that sets a
+        mode without a mouse plugged in waits up to two seconds.
+    C.  When the kernal starts: boots with no mouse take up to two seconds longer.
 
 
 Left for another plan

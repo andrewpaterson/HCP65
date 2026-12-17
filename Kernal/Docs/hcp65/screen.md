@@ -24,6 +24,36 @@ again each time it is read or written, and once it has it lets the UART's port g
 ([`CKernalConsole::RetakeKeyboard`]).  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
 that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
+## The pointer
+
+The pointer is the mouse in the PS2 Board's port 2, read by the kernal for the program with the
+picture.  The kernal reads it as it moves, so nothing is lost while the program is busy drawing.
+
+| Call | What |
+|---|---|
+| [`KernalScreenStartPointer()`] | Starts it, once: the kernal resets the mouse, asks for its wheel and keeps port 2 from then on. |
+| `KernalScreenGetPointer(&x, &y)` | Where it is in the picture. |
+| `KernalScreenReadPointer(events, max, &read)` | Up to `max` of what the mouse did since the last read, oldest first, without waiting. |
+
+- Starting takes up to two seconds when nothing is plugged in: [`KERNAL_DEVICE_FAILED`] then, or for
+  something that isn't a mouse.  [`KERNAL_DEVICE_IN_USE`] while a program has port 2 open, and
+  [`KERNAL_DEVICE_NOT_FOUND`] without a PS2 Board on MPU0.  Once started, no program can open port 2.
+- The pointer starts in the middle of the picture and moves a pixel for each of the mouse's counts.
+  It stays in the picture, and stays where it is when the mode changes (or the nearest place, in a
+  smaller one).
+- An event ([`SKernalPointerEvent`]) is how far the mouse moved, in its counts, down the screen for
+  `iY`; the wheel's turns, towards the hand for more; the buttons after it; and the buttons that went
+  down and up ([`PS2_MOUSE_PACKET_LEFT`], `_RIGHT` and `_MIDDLE`).
+- The kernal keeps 32.  A movement with no change of the buttons is added to the last event if that
+  had none either, so the clicks come in order and the movement between them is added up.  When 32
+  are waiting, what comes is added to the last.
+- Events wait while no program has the picture.  Those waiting when the picture goes back to the text,
+  or when another program sets a mode, are dropped.
+- The calls are the picture's: [`KERNAL_DEVICE_NOT_OPEN`] for a program without it, or before the
+  pointer is started.
+
+Nothing draws the pointer yet: `Kernal/PointerPlan.txt` is the plan for the kernal drawing it.
+
 ## Drawing
 
 The picture is two frames: one is shown while the other is drawn.

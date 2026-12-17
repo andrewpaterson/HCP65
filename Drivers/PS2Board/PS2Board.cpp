@@ -758,18 +758,23 @@ void CKernalPS2Board::SetMousePlace(SKernalPS2Port* psPort, uint32 uiValue)
 //////////////////////////////////////////////////////////////////////////
 //
 // A mouse's waiting events, as many whole ones as fit in uiLength bytes,
-// to the running process's memory at uiUserAddress.
+// to the running process's memory at uiUserAddress.  Each is taken off
+// before it is copied: a copy to a low bank waits for the copier, and the
+// interrupt would add to an event still waiting.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalPS2Board::ReadEvents(SKernalPS2Port* psPort, uint32 uiUserAddress, uint32 uiLength, uint32* puiDone)
 {
+	SKernalPointerEvent	sEvent;
+
 	while ((uiLength >= sizeof(SKernalPointerEvent)) && (psPort->uiHead != psPort->uiTail))
 	{
-		if (!KernalCopyToUser(uiUserAddress, (uint8*)&psPort->asEvents[psPort->uiTail & PS2_MOUSE_EVENT_MASK], sizeof(SKernalPointerEvent)))
+		sEvent = psPort->asEvents[psPort->uiTail & PS2_MOUSE_EVENT_MASK];
+		psPort->uiTail = (uint8)(psPort->uiTail + 1);
+		if (!KernalCopyToUser(uiUserAddress, (uint8*)&sEvent, sizeof(SKernalPointerEvent)))
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		psPort->uiTail = (uint8)(psPort->uiTail + 1);
 		uiUserAddress += sizeof(SKernalPointerEvent);
 		uiLength -= sizeof(SKernalPointerEvent);
 		*puiDone += sizeof(SKernalPointerEvent);

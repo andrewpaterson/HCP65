@@ -6,6 +6,7 @@
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
 #include "HCP65Lib/HCP65PS2Mouse.h"
+#include "HCP65Lib/HCP65Video.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
@@ -28,7 +29,11 @@ static bool TestKernalPutPS2Files(void)
 	{
 		return false;
 	}
-	return TestKernalPutDriver(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER);
+	if (!TestKernalPutDriver(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER))
+	{
+		return false;
+	}
+	return TestKernalPutDriver(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER);
 }
 
 
@@ -321,6 +326,116 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 
 	cMouse.Kill();
 	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer: the PS2 Board with a mouse in port 2, and the
+// Video Board.  PS2Test.cpp, as \ps2test.exe with PS2_TEST_POINTER,
+// checks the pointer's calls (PS2TestPointer) and exits 0 if they did
+// what they should.  Once it says so (KernalPutValue) the test presses
+// the left button moving the mouse 30 across and 20 up, then moves it
+// 1000 across, which is four packets, then 1 down, which the program
+// waits for; once it says so again it lets the button go moving it 5 and
+// 5.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalPointer(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	CHCP65SDCard*		pcSDCard;
+	CHCP65PS2Board*		pcPS2;
+	CHCP65PS2Mouse		cMouse;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint32				uiStatus;
+	uint64				uiPackets;
+	int					iStep;
+	int					i;
+
+	if (!TestKernalPutPS2Files())
+	{
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_PS2_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_POINTER_ARGUMENT, &uiStatus);
+
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_POINTER_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_SD_SOCKET, HCP65_SD_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_MEMORY_SOCKET, HCP65_MEMORY_BOARD_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_VIDEO_SOCKET, HCP65_VIDEO_BOARD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	iStep = 0;
+	uiPackets = 0;
+	puiRAM = cHCP65.GetMPURAM();
+	for (i = 0; i < TEST_UART_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_UART_RUN_CYCLES);
+
+		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if ((iStep == 0) && (sStatus.uiUserValue == TEST_HCP65_POINTER_MOVE) && cMouse.IsEnabled())
+		{
+			cMouse.Button(HCP65_PS2_MOUSE_LEFT, true);
+			cMouse.Move(30, -20);
+			uiPackets = cMouse.NumPackets();
+			iStep = 1;
+		}
+		else if ((iStep == 1) && (cMouse.NumPackets() > uiPackets))
+		{
+			cMouse.Move(1000, 0);
+			uiPackets = cMouse.NumPackets();
+			iStep = 2;
+		}
+		else if ((iStep == 2) && (cMouse.NumPackets() >= uiPackets + 4))
+		{
+			cMouse.Move(0, 1);
+			iStep = 3;
+		}
+		else if ((iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_POINTER_AGAIN))
+		{
+			cMouse.Button(HCP65_PS2_MOUSE_LEFT, false);
+			cMouse.Move(5, 5);
+			iStep = 4;
+		}
+
+		if (getenv("TEST_HCP65_VERBOSE"))
+		{
+			printf("pointer run %d: state %d, exit %d, step %d, packets %d\n", i, sStatus.uiState, sStatus.uiExitCode, iStep, (int)cMouse.NumPackets());
+			fflush(stdout);
+		}
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	AssertInt(4, iStep);
+
+	//A packet for the first move, four for the second's 1000 across, one for the step down and one for the last.
+	AssertTrue(cMouse.IsEnabled());
+	AssertTrue(cMouse.HasWheel());
+	AssertLong(1 + 4 + 1 + 1, (int64)cMouse.NumPackets());
+	AssertLong(0, (int64)pcPS2->GetPort(1)->NumErrors());
+
+	cMouse.Kill();
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();

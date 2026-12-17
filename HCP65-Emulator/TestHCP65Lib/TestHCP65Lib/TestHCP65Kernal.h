@@ -94,6 +94,9 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_PS2_EVENTS_READY	0x4D01		//PS2Test.cpp's PS2_TEST_EVENTS_READY,
 #define TEST_HCP65_PS2_FULL_READY	0x4D02		//PS2_TEST_FULL_READY
 #define TEST_HCP65_FULL_PACKETS		36			//and PS2_TEST_FULL_PACKETS.
+#define TEST_HCP65_POINTER_ARGUMENT	0x5054		//PS2Test.cpp's PS2_TEST_POINTER,
+#define TEST_HCP65_POINTER_MOVE		0x5001		//PS2_TEST_POINTER_MOVE
+#define TEST_HCP65_POINTER_AGAIN	0x5002		//and PS2_TEST_POINTER_AGAIN.
 #define TEST_HCP65_WINDOW_CARD_IMAGE	TestKernalOutput("WindowCard.img")
 #define TEST_HCP65_WINDOW_PROGRAM	"Programs" _FS_ "WindowTest" _FS_ "WindowTest.vcxproj"
 #define TEST_HCP65_WINDOW_PATH		"\\wintest.exe"
@@ -259,6 +262,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_COPROC_SHARE_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorShare.xml"	//Mainboard Full.
 #define TEST_HCP65_COPROC_SHARE_TWO_MACHINE	TEST_HCP65_MACHINES _FS_ "CoprocessorShareTwo.xml"	//With two Coprocessor Boards.
 #define TEST_HCP65_PS2_MACHINE		TEST_HCP65_MACHINES _FS_ "PS2.xml"
+#define TEST_HCP65_POINTER_MACHINE	TEST_HCP65_MACHINES _FS_ "Pointer.xml"
 #define TEST_HCP65_SHELL_MACHINE	TEST_HCP65_MACHINES _FS_ "Shell.xml"
 #define TEST_HCP65_CLOCK_MACHINE	TEST_HCP65_MACHINES _FS_ "Clock.xml"
 #define TEST_HCP65_CLOCK_FLAT_MACHINE	TEST_HCP65_MACHINES _FS_ "ClockFlat.xml"
@@ -657,6 +661,7 @@ void TestHCP65KernalCoprocessorShare(STestKernal* psKernal);
 void TestHCP65KernalDRGView(STestKernal* psKernal);
 void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalMouse(STestKernal* psKernal);
+void TestHCP65KernalPointer(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

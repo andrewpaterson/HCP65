@@ -1,6 +1,7 @@
 #include <string.h>
 #include "UserLib/HCP65User.h"
 #include "UserLib/HCP65VideoBoard.h"
+#include "UserLib/HCP65PS2Board.h"
 #include "UserLib/HCP65SFT.h"
 #include "KernalProcess.h"
 #include "KernalConsole.h"
@@ -9,6 +10,7 @@
 
 
 #define KERNAL_SCREEN_CALL_RESULT	16		//SKernalScreenCall's uiResult.
+#define KERNAL_SCREEN_MOST_EVENTS	32		//A pointer read's, as many as the driver keeps.
 
 
 //The screen's values (HCP65User.h's, for programs) are the Video Board's (HCP65VideoBoard.h's), passed to it unchanged.
@@ -39,6 +41,7 @@ void CKernalScreen::Init(void)
 	mpcVideo = NULL;
 	muiProcess = 0;
 	muiPalette = 0;
+	mpcPointer = NULL;
 	memset(gasKernalScreenImages, 0, sizeof(gasKernalScreenImages));
 }
 
@@ -48,12 +51,15 @@ void CKernalScreen::Init(void)
 // The running process has the picture, in uiMode: the Video Board is
 // taken if it isn't already, and the console stops drawing.  Palette 0,
 // which the driver has made the window palette again, is the one set.
+// The pointer stays in the picture; its events go if the picture was
+// another's, or the text's.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalScreen::SetMode(uint16 uiMode)
 {
 	CKernalDriver*	pcVideo;
 	uint16			uiResult;
+	uint32			uiCount;
 
 	if (muiProcess && (muiProcess != KernalCallerOwner(KernalCallerID())))
 	{
@@ -79,6 +85,10 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 		}
 	}
 
+	if (mpcPointer && !muiProcess)
+	{
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_FLUSH, 0, &uiCount);
+	}
 	gcKernalConsole.SetGraphics(true);
 	uiResult = pcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_SET_MODE, uiMode, NULL);
 	if (uiResult == KERNAL_DRIVER_SUCCESS)
@@ -91,7 +101,9 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
 		EndGraphics();
+		return uiResult;
 	}
+	SetPointerBounds();
 	return uiResult;
 }
 
@@ -101,11 +113,17 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 // No process has the picture: the console's text is back on it, or the
 // board is off if the console isn't on it (either way the driver frees
 // the process's palettes and ends direct colour); and the screen lets it
-// go.
+// go.  The pointer's events go.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalScreen::EndGraphics(void)
 {
+	uint32	uiCount;
+
+	if (mpcPointer)
+	{
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_FLUSH, 0, &uiCount);
+	}
 	if (!gcKernalConsole.IsVideo())
 	{
 		mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_OFF, 0, NULL);
@@ -297,6 +315,93 @@ uint16 CKernalScreen::BlitImage(const SKernalBlit* psBlit)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The pointer started, if it isn't: MPU0's PS2 Board's port 2 taken for
+// good and its mouse started for its events, in the picture's bounds and
+// in its middle.  The port is let go if the mouse doesn't start.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalScreen::StartPointer(void)
+{
+	CKernalDriver*	pcPS2;
+	uint32			uiPacketSize;
+	uint32			uiSize;
+	uint16			uiResult;
+
+	if (mpcPointer)
+	{
+		return KERNAL_DEVICE_SUCCESS;
+	}
+	pcPS2 = KernalFindDriver(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0);
+	if (!pcPS2)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+	uiResult = pcPS2->Open(PS2_BOARD_PORT_2, KERNAL_CONSOLE_OWNER);
+	if (uiResult != KERNAL_DRIVER_SUCCESS)
+	{
+		return uiResult;
+	}
+	uiResult = pcPS2->Control(PS2_BOARD_PORT_2, PS2_BOARD_START_MOUSE, PS2_BOARD_MOUSE_EVENTS, &uiPacketSize);
+	if (uiResult != KERNAL_DRIVER_SUCCESS)
+	{
+		pcPS2->Close(PS2_BOARD_PORT_2, KERNAL_CONSOLE_OWNER);
+		return uiResult;
+	}
+	mpcPointer = pcPS2;
+	uiSize = SetPointerBounds();
+	mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_PLACE, (uiSize >> 1) & 0x7FFF7FFF, NULL);
+	return KERNAL_DEVICE_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pointer kept in the picture, if it is started.  Returns the
+// picture's width, and its height in the high word.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CKernalScreen::SetPointerBounds(void)
+{
+	uint32	uiWidth;
+	uint32	uiHeight;
+
+	uiWidth = 0;
+	uiHeight = 0;
+	mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_GET_WIDTH, 0, &uiWidth);
+	mpcVideo->Control(VIDEO_BOARD_PIXELS, VIDEO_BOARD_GET_HEIGHT, 0, &uiHeight);
+	if (mpcPointer)
+	{
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_BOUNDS, uiWidth | (uiHeight << 16), NULL);
+	}
+	return uiWidth | (uiHeight << 16);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to uiMax of the pointer's events to the running process's memory at
+// uiUserEvents, and how many to its uiUserResult.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalScreen::ReadPointer(uint32 uiUserEvents, uint32 uiMax, uint32 uiUserResult)
+{
+	uint32	uiDone;
+	uint16	uiResult;
+
+	if (uiMax > KERNAL_SCREEN_MOST_EVENTS)
+	{
+		uiMax = KERNAL_SCREEN_MOST_EVENTS;
+	}
+	uiDone = 0;
+	uiResult = mpcPointer->Read(PS2_BOARD_PORT_2, 0, uiUserEvents, uiMax * sizeof(SKernalPointerEvent), &uiDone);
+	uiDone /= sizeof(SKernalPointerEvent);
+	KernalCopyToUser(uiUserResult, (uint8*)&uiDone, sizeof(uint32));
+	return uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The screen call whose block is at uiAddress in the running process's
 // memory.  Returns a KERNAL_DEVICE_* result (a driver's are the same).
 //
@@ -339,6 +444,23 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 	{
 	case KERNAL_SCREEN_CALL_SET_TEXT:
 		EndGraphics();
+		return KERNAL_DEVICE_SUCCESS;
+
+	case KERNAL_SCREEN_CALL_START_POINTER:
+		return StartPointer();
+
+	case KERNAL_SCREEN_CALL_GET_POINTER:
+	case KERNAL_SCREEN_CALL_READ_POINTER:
+		if (!mpcPointer)
+		{
+			return KERNAL_DEVICE_NOT_OPEN;
+		}
+		if (sCall.uiCall == KERNAL_SCREEN_CALL_READ_POINTER)
+		{
+			return ReadPointer(sCall.uiAddress, sCall.uiLength, uiAddress + KERNAL_SCREEN_CALL_RESULT);
+		}
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_GET_MOUSE_PLACE, 0, &sCall.uiResult);
+		KernalCopyToUser(uiAddress + KERNAL_SCREEN_CALL_RESULT, (uint8*)&sCall.uiResult, sizeof(uint32));
 		return KERNAL_DEVICE_SUCCESS;
 
 	case KERNAL_SCREEN_CALL_GET_SIZE:
@@ -448,16 +570,49 @@ uint32 CKernalScreen::Gates(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The gates the screen call uiCall takes: the screen's, but none to read
+// the pointer, and the PS2 Board's too to start it (KernalScreen.h).
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CKernalScreen::CallGates(uint16 uiCall)
+{
+	CKernalDriver*	pcPS2;
+	uint32			uiGates;
+
+	if ((uiCall == KERNAL_SCREEN_CALL_GET_POINTER) || (uiCall == KERNAL_SCREEN_CALL_READ_POINTER))
+	{
+		return 0;
+	}
+	uiGates = Gates();
+	if (uiCall == KERNAL_SCREEN_CALL_START_POINTER)
+	{
+		pcPS2 = KernalFindDriver(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0);
+		if (pcPS2)
+		{
+			uiGates |= KERNAL_GATE(pcPS2->GetSlot());
+		}
+	}
+	return uiGates;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The screen call whose block is at uiAddress in the running process's
-// memory (GatedCall), behind the screen's gates.
+// memory (GatedCall), behind its gates (CallGates).
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE uint16 CKernalScreen::Call(uint32 uiAddress)
 {
 	uint32	uiGates;
+	uint16	uiCall;
 	uint16	uiResult;
 
-	uiGates = Gates();
+	if (!KernalCopyFromUser((uint8*)&uiCall, uiAddress, sizeof(uint16)))
+	{
+		return KERNAL_DEVICE_BAD_ARGUMENT;
+	}
+	uiGates = CallGates(uiCall);
 	KernalTakeGates(uiGates);
 	uiResult = GatedCall(uiAddress);
 	KernalLeaveGates(uiGates);

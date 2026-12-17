@@ -22,6 +22,13 @@
 //main memory.  A handle is an entry's index (its low six bits) and the entry's generation (the rest), which counts
 //each time the entry is used again, from 1, so that a handle that has gone doesn't find the image after it.  A process
 //can have images without the picture, and its handles go when it ends.
+//
+//The pointer (KernalScreenStartPointer) is the mouse in MPU0's PS2 Board's port 2, which the screen has for good once
+//started (KERNAL_CONSOLE_OWNER, as the console has the keyboard), its packets made events by the board's driver in its
+//interrupt (HCP65PS2Board.h's PS2_BOARD_MOUSE_EVENTS).  The driver keeps its place too, in the picture's bounds, which
+//the screen sets at each mode.  Reading it takes no gate: kernel mode isn't preempted and the driver's calls that read
+//it don't sleep (the copy to the process takes each event off first).  Starting it does sleep, for the mouse's answers,
+//behind the PS2 Board's gate as well as the screen's.
 #define KERNAL_SCREEN_IMAGE_BITS		6
 #define KERNAL_SCREEN_IMAGE_INDEX		0x003F
 #define KERNAL_SCREEN_MAX_GENERATION	0x03FF
@@ -34,6 +41,7 @@ protected:
 	CKernalDriver*	mpcVideo;		//The Video Board's driver while a process has the picture.
 	uint8			muiProcess;		//That process (KernalCallerOwner), 0 if none.
 	uint8			muiPalette;		//The palette set (KERNAL_SCREEN_CALL_SET_PALETTE), which an image's blit puts back.
+	CKernalDriver*	mpcPointer;		//The PS2 Board's driver once the pointer is started, NULL before.
 
 public:
 	void	Init(void);
@@ -41,6 +49,7 @@ public:
 	uint16	Call(uint32 uiAddress);
 	void	ProcessEnded(uint8 uiProcess);
 	uint32	Gates(void);
+	uint32	CallGates(uint16 uiCall);
 protected:
 	uint16	GatedCall(uint32 uiAddress);
 	void	GatedProcessEnded(uint8 uiProcess);
@@ -54,6 +63,9 @@ protected:
 	uint16	RemoveImage(uint16 uiImage, uint32 uiUserResult);
 	SKernalImage*	FindImage(uint32 uiImage);
 	uint16	BlitImage(const SKernalBlit* psBlit);
+	uint16	StartPointer(void);
+	uint32	SetPointerBounds(void);
+	uint16	ReadPointer(uint32 uiUserEvents, uint32 uiMax, uint32 uiUserResult);
 };
 
 

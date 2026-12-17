@@ -14,6 +14,10 @@
 #define PS2_TEST_FULL_READY		0x4D02		//and to fill its events.
 #define PS2_TEST_FULL_PACKETS	36			//The packets that fill them, each a button's change.
 #define PS2_TEST_MAX_EVENTS		40
+#define PS2_TEST_POINTER		0x5054		//TestHCP65KernalPointer's argument: PS2TestPointer.
+#define PS2_TEST_POINTER_MOVE	0x5001		//What PS2TestPointer puts for the test to move the mouse,
+#define PS2_TEST_POINTER_AGAIN	0x5002		//and to move it again.
+#define PS2_TEST_POINTER_FRAMES	240			//Four seconds.
 #define PS2_TEST_MAX_BOARDS		20
 #define PS2_TEST_WAIT_TICKS		KERNAL_DEVICE_TICKS_PER_SECOND
 #define PS2_TEST_KEYS			8			//A down and up, Cursor Up down and up.
@@ -489,12 +493,132 @@ static uint16 PS2TestMouseEvents(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Waits, a frame at a time, until the pointer is at iX, iY.  False if it
+// never is.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PS2TestWaitForPointer(int16 iX, int16 iY)
+{
+	int16	iAtX;
+	int16	iAtY;
+	uint16	i;
+
+	for (i = 0; i < PS2_TEST_POINTER_FRAMES; i++)
+	{
+		if ((KernalScreenGetPointer(&iAtX, &iAtY) == KERNAL_DEVICE_SUCCESS) && (iAtX == iX) && (iAtY == iY))
+		{
+			return true;
+		}
+		KernalScreenWaitBlank(KERNAL_DEVICE_TICKS_PER_SECOND / 10);
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer (TestHCP65KernalPointer), with the Video Board and
+// a mouse in port 2:
+//  - Its calls are the picture's, and it can't start while the program
+//    has port 2; once started the port is the kernal's.
+//  - It starts in the middle of 640 by 480.  The test presses the left
+//    button moving it 30 across and 20 up, then moves it 1000 across, a
+//    packet of 255 at most, then 1 down: two events, read one at a time,
+//    the second the moves added up; and the pointer at the right edge.
+//  - A smaller mode keeps it in the picture, a larger one where it is.
+//  - The test lets the button go moving it 5 and 5.  Text set, then a
+//    mode again: the event went, and the pointer is where it was.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestPointer(void)
+{
+	SKernalPointerEvent	sEvent;
+	uint16				uiPort;
+	uint16				uiRead;
+	int16				iX;
+	int16				iY;
+
+	if ((KernalScreenStartPointer() != KERNAL_DEVICE_NOT_OPEN) || (KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_NOT_OPEN))
+	{
+		return 1;
+	}
+	if ((KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenStartPointer() != KERNAL_DEVICE_IN_USE) || (KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_NOT_OPEN) ||
+		(KernalScreenReadPointer(&sEvent, 1, &uiRead) != KERNAL_DEVICE_NOT_OPEN) || (KernalDeviceClose(uiPort) != KERNAL_DEVICE_SUCCESS))
+	{
+		return 2;
+	}
+	if ((KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) || (KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) ||
+		(KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort) != KERNAL_DEVICE_IN_USE))
+	{
+		return 3;
+	}
+	if ((KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) || (iX != 320) || (iY != 240) ||
+		(KernalScreenReadPointer(&sEvent, 1, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 0))
+	{
+		return 4;
+	}
+
+	//Two events, the second's packets added up.
+	KernalPutValue(PS2_TEST_POINTER_MOVE);
+	if (!PS2TestWaitForPointer(639, 221))
+	{
+		return 5;
+	}
+	if ((KernalScreenReadPointer(&sEvent, 1, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
+		!PS2TestIsEvent(&sEvent, 30, -20, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0))
+	{
+		return 6;
+	}
+	if ((KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
+		!PS2TestIsEvent(&gasPS2TestEvents[0], 1000, 1, 0, PS2_MOUSE_PACKET_LEFT, 0, 0))
+	{
+		return 7;
+	}
+
+	//Kept in the picture.
+	if ((KernalScreenSetMode(KERNAL_SCREEN_320_240) != KERNAL_DEVICE_SUCCESS) || (KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) ||
+		(iX != 319) || (iY != 221))
+	{
+		return 8;
+	}
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) ||
+		(iX != 319) || (iY != 221))
+	{
+		return 9;
+	}
+
+	//The events go with the picture; the place stays.
+	KernalPutValue(PS2_TEST_POINTER_AGAIN);
+	if (!PS2TestWaitForPointer(324, 226))
+	{
+		return 10;
+	}
+	if ((KernalScreenSetText() != KERNAL_DEVICE_SUCCESS) || (KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_NOT_OPEN))
+	{
+		return 11;
+	}
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 0) ||
+		(KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) || (iX != 324) || (iY != 226))
+	{
+		return 12;
+	}
+	KernalScreenSetText();
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The PS2 Board driver's test (TestHCP65KernalPS2 runs it).
 // Exits 0 if everything did what it should, otherwise 100 times the step
 // that failed plus which check in it.  Run with PS2_TEST_CHILD it is the
 // child (PS2TestChild), and with PS2_TEST_MOUSE the mouse's tests
 // (PS2TestMouse, then PS2TestMouseEvents), which exit 700 and 800 and the
-// check.
+// check; with PS2_TEST_POINTER the kernal's pointer's (PS2TestPointer),
+// which exits 900 and the check.
 //
 //////////////////////////////////////////////////////////////////////////
 int main(int argc, char** argv)
@@ -517,6 +641,11 @@ int main(int argc, char** argv)
 		}
 		uiResult = PS2TestMouseEvents();
 		return (uiResult != 0) ? 800 + uiResult : 0;
+	}
+	if (guiArgument == PS2_TEST_POINTER)
+	{
+		uiResult = PS2TestPointer();
+		return (uiResult != 0) ? 900 + uiResult : 0;
 	}
 
 	uiResult = PS2TestOpen(&uiPort1, &uiPort2);
