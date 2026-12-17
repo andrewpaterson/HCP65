@@ -5698,6 +5698,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Mouse", TestHCP65KernalMouse },
 	{ "Pointer", TestHCP65KernalPointer },
 	{ "PointerDrawn", TestHCP65KernalPointerDrawn },
+	{ "PointerFull", TestHCP65KernalPointerFull },
 	{ "Window", TestHCP65KernalWindow },
 	{ "DRGView", TestHCP65KernalDRGView },
 	{ "Shell", TestHCP65KernalShell },

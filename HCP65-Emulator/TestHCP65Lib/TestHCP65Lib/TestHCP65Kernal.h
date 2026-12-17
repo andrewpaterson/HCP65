@@ -106,6 +106,16 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_DRAWN_ARROW		0x4406		//PS2_TEST_DRAWN_ARROW
 #define TEST_HCP65_DRAWN_BACKGROUND	5			//and PS2_TEST_BACKGROUND, in the first palette a program is given.
 #define TEST_HCP65_DRAWN_PALETTE	1
+#define TEST_HCP65_POINTER_FULL_ARGUMENT	0x4655	//PS2Test.cpp's PS2_TEST_FULL,
+#define TEST_HCP65_POINTER_FULL_SHOWN	0x4601		//PS2_TEST_FULL_SHOWN and PS2_TEST_FULL_LEAVE, which MPU1's program puts,
+#define TEST_HCP65_POINTER_FULL_LEAVE	0x4602
+#define TEST_HCP65_POINTER_FULL_HIDDEN	0x4603		//PS2_TEST_FULL_HIDDEN
+#define TEST_HCP65_POINTER_FULL_AGAIN	0x4604		//and PS2_TEST_FULL_AGAIN, which MPU0's puts.
+#define TEST_HCP65_POINTER_FULL_CARD_IMAGE	TestKernalOutput("PointerFullCard.img")
+#define TEST_HCP65_POINTER_FULL_MACHINE	TEST_HCP65_MACHINES _FS_ "PointerFull.xml"	//A Mainboard Full: these are MPU0's sockets.
+#define TEST_HCP65_POINTER_FULL_PS2		5
+#define TEST_HCP65_POINTER_FULL_VIDEO	17
+#define TEST_HCP65_POINTER_FULL_RUNS	3000		//Of TEST_UART_RUN_CYCLES: 30 seconds at most.
 #define TEST_HCP65_WINDOW_CARD_IMAGE	TestKernalOutput("WindowCard.img")
 #define TEST_HCP65_WINDOW_PROGRAM	"Programs" _FS_ "WindowTest" _FS_ "WindowTest.vcxproj"
 #define TEST_HCP65_WINDOW_PATH		"\\wintest.exe"
@@ -672,6 +682,7 @@ void TestHCP65KernalPS2(STestKernal* psKernal);
 void TestHCP65KernalMouse(STestKernal* psKernal);
 void TestHCP65KernalPointer(STestKernal* psKernal);
 void TestHCP65KernalPointerDrawn(STestKernal* psKernal);
+void TestHCP65KernalPointerFull(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);

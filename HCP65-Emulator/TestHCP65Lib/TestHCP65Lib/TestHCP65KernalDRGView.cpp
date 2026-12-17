@@ -87,8 +87,8 @@
 #define TEST_DRGVIEW_FRAME_CYCLES	600000000	//in at most these cycles,
 #define TEST_DRGVIEW_FRAME_PART		1000		//and what is this part of a frame or more is written.
 #define TEST_DRGVIEW_PROGRESS_LEFT	((RASTER65_WIDTH - DRG_VIEW_PROGRESS_WIDTH) / 2)	//A load's bar, in the frame's pixels,
-#define TEST_DRGVIEW_POINTER_X		30			//TestKernalDRGViewPointer: where the pointer is taken, the view's bottom left,
-#define TEST_DRGVIEW_POINTER_Y		190
+#define TEST_DRGVIEW_POINTER_TO_X	30			//TestKernalDRGViewPointer: where the pointer is taken, the view's bottom left,
+#define TEST_DRGVIEW_POINTER_TO_Y	190
 #define TEST_DRGVIEW_POINTER_LEFT	120			//and found, and the pointers counted: left of here,
 #define TEST_DRGVIEW_POINTER_TOP	150			//found from this row to the status line.
 #define TEST_DRGVIEW_POINTER_ACROSS	9			//A move: across for half of them, then back and
@@ -933,12 +933,12 @@ static void TestKernalDRGViewPointer(STestKernal* psKernal, const char* szReport
 		bMeasured = true;
 
 		//The pointer from the middle of the screen to the view's bottom left.
-		cMouse.Move(TEST_DRGVIEW_POINTER_X - RASTER65_WIDTH / 2, TEST_DRGVIEW_POINTER_Y - RASTER65_HEIGHT / 2);
+		cMouse.Move(TEST_DRGVIEW_POINTER_TO_X - RASTER65_WIDTH / 2, TEST_DRGVIEW_POINTER_TO_Y - RASTER65_HEIGHT / 2);
 		cHCP65.Run(TEST_DRGVIEW_POINTER_SETTLE);
 		AssertTrue(pcVideo->GetFrame(puiScreen, 640, 480, &uiWidth, &uiHeight));
 		bFound = TestKernalDRGViewFindPointer(puiScreen, TEST_DRGVIEW_POINTER_LEFT, TEST_DRGVIEW_POINTER_TOP, TEST_DRGVIEW_STATUS_TOP, &x, &y);
 		AssertTrue(bFound);
-		fprintf(pFile, "The pointer, sent to %d, %d: at %d, %d\n\n", TEST_DRGVIEW_POINTER_X, TEST_DRGVIEW_POINTER_Y, bFound ? x : -1, bFound ? y : -1);
+		fprintf(pFile, "The pointer, sent to %d, %d: at %d, %d\n\n", TEST_DRGVIEW_POINTER_TO_X, TEST_DRGVIEW_POINTER_TO_Y, bFound ? x : -1, bFound ? y : -1);
 		fprintf(pFile, "From the mouse's movement to the pointer shown there (the host's cycles, 25MHz):\n");
 		fprintf(pFile, "| Move | Cycles | Milliseconds | Where | Pointers on the screen after |\n|---|---|---|---|---|\n");
 

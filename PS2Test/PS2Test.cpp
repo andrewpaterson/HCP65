@@ -25,7 +25,13 @@
 #define PS2_TEST_DRAWN_HIDDEN	0x4404		//none,
 #define PS2_TEST_DRAWN_AGAIN	0x4405		//none after text and a mode again,
 #define PS2_TEST_DRAWN_ARROW	0x4406		//and the arrow again.
-#define PS2_TEST_BACKGROUND		5			//The index PS2TestDrawn fills the frames with.
+#define PS2_TEST_FULL			0x4655		//TestHCP65KernalPointerFull's argument: PS2TestFull, on MPU0, which runs
+#define PS2_TEST_FULL_SATELLITE	0x4653		//itself with this on MPU1: PS2TestFullSatellite.
+#define PS2_TEST_FULL_SHOWN		0x4601		//What MPU1's puts for the test to look at the arrow and click,
+#define PS2_TEST_FULL_LEAVE		0x4602		//and to move it once more, an event it leaves unread;
+#define PS2_TEST_FULL_HIDDEN	0x4603		//what MPU0's puts once it has the picture again: none, and the button let go,
+#define PS2_TEST_FULL_AGAIN		0x4604		//and the arrow shown again.
+#define PS2_TEST_BACKGROUND		5			//The index PS2TestDrawn and PS2TestFull fill the frames with.
 #define PS2_TEST_IMAGE_WIDTH	4
 #define PS2_TEST_IMAGE_HEIGHT	3
 #define PS2_TEST_MAX_BOARDS		20
@@ -832,6 +838,122 @@ static uint16 PS2TestDrawn(void)
 // (PS2TestDrawn), 1000 and the check.
 //
 //////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+//
+// TestHCP65KernalPointerFull's program on MPU1, whose screen calls run on
+// MPU0, which has the Video Board and the PS2 Board: the picture, the
+// pointer started and shown, in the middle; then the test presses the
+// left button moving it 10 across and 5 down, an event where it went;
+// and moves it 2 across, which it doesn't read.  It ends with the button
+// down and an event waiting, and its picture goes back to the text.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestFullSatellite(void)
+{
+	uint16	uiPalette;
+	uint16	uiRead;
+	int16	iX;
+	int16	iY;
+
+	if ((KernalProgramID() >> KERNAL_PROGRAM_PROCESSOR_SHIFT) != 1)
+	{
+		return 1;
+	}
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) ||
+		!PS2TestFillFrames(uiPalette))
+	{
+		return 2;
+	}
+	if ((KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) || (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) || (iX != 320) || (iY != 240))
+	{
+		return 3;
+	}
+	KernalPutValue(PS2_TEST_FULL_SHOWN);
+	if (!PS2TestWaitForPointer(330, 245))
+	{
+		return 4;
+	}
+	if ((KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
+		!PS2TestIsEvent(&gasPS2TestEvents[0], 10, 5, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0, 330, 245))
+	{
+		return 5;
+	}
+	KernalPutValue(PS2_TEST_FULL_LEAVE);
+	if (!PS2TestWaitForPointer(332, 245))
+	{
+		return 6;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer on Mainboard Full and passed between programs
+// (TestHCP65KernalPointerFull): this, on MPU0, runs PS2TestFullSatellite
+// on MPU1 and waits for it.  Then it has the picture: the pointer is
+// where MPU1's program left it, hidden, and its event left unread is gone;
+// the test lets the button go moving it 5 and 5, an event where it went;
+// shown again, the arrow is there, and the test moves it once more.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PS2TestFull(void)
+{
+	uint16	uiProgram;
+	uint16	uiExitCode;
+	uint16	uiPalette;
+	uint16	uiRead;
+	int16	iX;
+	int16	iY;
+
+	if (KernalStartProgram(PS2_TEST_PATH, KernalNumberArguments(PS2_TEST_FULL_SATELLITE, gszArguments), KERNAL_START_ON(1), &uiProgram) != KERNAL_RESULT_SUCCESS)
+	{
+		return 1;
+	}
+	if (KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) != KERNAL_RESULT_EXITED)
+	{
+		return 2;
+	}
+	if (uiExitCode != 0)
+	{
+		return 100 + uiExitCode;
+	}
+
+	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) ||
+		!PS2TestFillFrames(uiPalette))
+	{
+		return 3;
+	}
+	if ((KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) || (iX != 332) || (iY != 245) ||
+		(KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 0))
+	{
+		return 4;
+	}
+	KernalPutValue(PS2_TEST_FULL_HIDDEN);
+	if (!PS2TestWaitForPointer(337, 250))
+	{
+		return 5;
+	}
+	if ((KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
+		!PS2TestIsEvent(&gasPS2TestEvents[0], 5, 5, 0, 0, 0, PS2_MOUSE_PACKET_LEFT, 337, 250))
+	{
+		return 6;
+	}
+	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS)
+	{
+		return 7;
+	}
+	KernalPutValue(PS2_TEST_FULL_AGAIN);
+	if (!PS2TestWaitForPointer(338, 250))
+	{
+		return 8;
+	}
+	KernalScreenSetText();
+	return 0;
+}
+
+
 int main(int argc, char** argv)
 {
 	uint16	uiPort1;
@@ -857,6 +979,15 @@ int main(int argc, char** argv)
 	{
 		uiResult = PS2TestPointer();
 		return (uiResult != 0) ? 900 + uiResult : 0;
+	}
+	if (guiArgument == PS2_TEST_FULL_SATELLITE)
+	{
+		return PS2TestFullSatellite();
+	}
+	if (guiArgument == PS2_TEST_FULL)
+	{
+		uiResult = PS2TestFull();
+		return (uiResult != 0) ? 1100 + uiResult : 0;
 	}
 	if (guiArgument == PS2_TEST_DRAWN)
 	{

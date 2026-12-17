@@ -7,9 +7,11 @@
 #include "HCP65Lib/HCP65PS2Keyboard.h"
 #include "HCP65Lib/HCP65PS2Mouse.h"
 #include "HCP65Lib/HCP65Video.h"
+#include "HCP65Lib/HCP65Machine.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65KernalCopies.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -643,4 +645,171 @@ void TestHCP65KernalPointerDrawn(STestKernal* psKernal)
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	cHCP65.Kill();
 	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// TestHCP65KernalPointerFull's watch: at each value a program puts (MPU1's
+// or MPU0's), the frame shown must come to have the pointer where it
+// should be, or none, and then the mouse is moved, which the program
+// waits for.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestKernalPointerFull : public CTestKernalFullWatch
+{
+public:
+	CHCP65*				mpacHCP65;
+	CHCP65VideoBoard*	mpcVideo;
+	CHCP65PS2Mouse		mcMouse;
+	uint64				muiFrames;
+	int					miStep;
+
+	void	Init(void);
+	void	Kill(void);
+	void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) override;
+	void	Run(CHCP65Machine* pcMachine, uint64 uiCycles) override;
+	void	Look(void);
+};
+
+
+void CTestKernalPointerFull::Init(void)
+{
+	mpacHCP65 = NULL;
+	mpcVideo = NULL;
+	mcMouse.Init();
+	muiFrames = 0;
+	miStep = 0;
+}
+
+
+void CTestKernalPointerFull::Kill(void)
+{
+	mcMouse.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse in MPU0's PS2 Board's port 2.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalPointerFull::Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65)
+{
+	CHCP65PS2Board*	pcPS2;
+
+	mpacHCP65 = pacHCP65;
+	AssertString(HCP65_VIDEO_BOARD_NAME, pcMainboard->GetBoardType(TEST_HCP65_POINTER_FULL_VIDEO, 0));
+	AssertString(HCP65_PS2_BOARD_NAME, pcMainboard->GetBoardType(TEST_HCP65_POINTER_FULL_PS2, 0));
+	mpcVideo = (CHCP65VideoBoard*)pcMainboard->GetBoard(TEST_HCP65_POINTER_FULL_VIDEO, 0);
+	pcPS2 = (CHCP65PS2Board*)pcMainboard->GetBoard(TEST_HCP65_POINTER_FULL_PS2, 0);
+	mcMouse.Attach(pcPS2->GetPort(1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalPointerFull::Run(CHCP65Machine* pcMachine, uint64 uiCycles)
+{
+	uint64	uiEnd;
+
+	uiEnd = pcMachine->NumCycles() + uiCycles;
+	while ((pcMachine->NumCycles() < uiEnd) && !mpacHCP65[0].IsStopped())
+	{
+		pcMachine->Run(TEST_UART_RUN_CYCLES / 10);
+		if (mpcVideo->NumFrames() != muiFrames)
+		{
+			muiFrames = mpcVideo->NumFrames();
+			Look();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// MPU1's program shows the arrow in the middle: the test clicks moving it
+// 10 and 5; it follows, and the test moves it 2 more; MPU0's has the
+// picture once MPU1's has ended, with no pointer: the test lets go moving
+// it 5 and 5; and MPU0's shows the arrow there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalPointerFull::Look(void)
+{
+	uint16	uiMPU0;
+	uint16	uiMPU1;
+
+	uiMPU0 = TestKernalCopiesUserValue(&mpacHCP65[0]);
+	uiMPU1 = TestKernalCopiesUserValue(&mpacHCP65[1]);
+	if ((miStep == 0) && (uiMPU1 == TEST_HCP65_POINTER_FULL_SHOWN) && TestKernalPointerDrawnIs(mpcVideo, gaszTestPointerArrow, 8, 12, 320, 240))
+	{
+		mcMouse.Button(HCP65_PS2_MOUSE_LEFT, true);
+		mcMouse.Move(10, 5);
+		miStep = 1;
+	}
+	else if ((miStep == 1) && (uiMPU1 == TEST_HCP65_POINTER_FULL_LEAVE) && TestKernalPointerDrawnIs(mpcVideo, gaszTestPointerArrow, 8, 12, 330, 245))
+	{
+		mcMouse.Move(2, 0);
+		miStep = 2;
+	}
+	else if ((miStep == 2) && (uiMPU0 == TEST_HCP65_POINTER_FULL_HIDDEN) && TestKernalPointerDrawnIs(mpcVideo, NULL, 0, 0, 0, 0))
+	{
+		mcMouse.Button(HCP65_PS2_MOUSE_LEFT, false);
+		mcMouse.Move(5, 5);
+		miStep = 3;
+	}
+	else if ((miStep == 3) && (uiMPU0 == TEST_HCP65_POINTER_FULL_AGAIN) && TestKernalPointerDrawnIs(mpcVideo, gaszTestPointerArrow, 8, 12, 337, 250))
+	{
+		mcMouse.Move(1, 0);
+		miStep = 4;
+	}
+	if (getenv("TEST_HCP65_VERBOSE"))
+	{
+		printf("pointer full: step %d, MPU0 0x%X, MPU1 0x%X, line %d\n", miStep, uiMPU0, uiMPU1, mpcVideo->GetLine());
+		fflush(stdout);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer on Mainboard Full, and passed from one program to
+// another: PS2Test's PS2TestFull on the PointerFull machine, MPU0 with
+// the PS2 Board and the Video Board.  A program on MPU1, whose screen
+// calls run on MPU0, starts the pointer, shows it and has a click where
+// it was made; it ends with a move unread, and MPU0's program has the
+// picture: the pointer where it was, hidden, and none of MPU1's program's
+// events; the button let go, an event where it went; shown again
+// (CTestKernalPointerFull's Look).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalPointerFull(STestKernal* psKernal)
+{
+	CTestKernalPointerFull	cWatch;
+	FILE*					pfConsole;
+	uint32					uiStatus;
+
+	if (!TestKernalCopyBlankCard(TEST_HCP65_POINTER_FULL_CARD_IMAGE) ||
+		!TestKernalPutExe(TEST_HCP65_POINTER_FULL_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_PS2_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!TestKernalPutDriver(TEST_HCP65_POINTER_FULL_CARD_IMAGE, TEST_HCP65_PS2_DRIVER_PATH, TEST_HCP65_PS2_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_POINTER_FULL_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!TestKernalPutDriver(TEST_HCP65_POINTER_FULL_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER))
+	{
+		AssertTrue(false);
+		return;
+	}
+	TestKernalSetStartUp(TEST_HCP65_POINTER_FULL_CARD_IMAGE, TEST_HCP65_PS2_PROGRAM_PATH, TEST_HCP65_POINTER_FULL_ARGUMENT, &uiStatus);
+	pfConsole = tmpfile();
+	AssertNotNull(pfConsole);
+	if (!pfConsole)
+	{
+		return;
+	}
+	cWatch.Init();
+	AssertInt(0, TestKernalRunFull(psKernal, TEST_HCP65_POINTER_FULL_MACHINE, pfConsole, TEST_HCP65_POINTER_FULL_RUNS, &cWatch));
+	AssertInt(4, cWatch.miStep);
+	cWatch.Kill();
+	fclose(pfConsole);
 }

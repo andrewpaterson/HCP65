@@ -739,7 +739,11 @@ compares only, the events in the port's ring, 16 of them (12 bytes each, the pla
 mode.  So the pointer moves however long the program takes to draw a frame.  Reading it takes no gate: kernel mode
 isn't preempted and the driver's reads don't sleep (a copy to a low bank does, so each event is taken off before it
 is copied); starting it sleeps for the mouse's answers, behind the PS2 Board's gate.  It is MPU0's board because
-[`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.
+[`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.  A satellite's program's
+pointer calls are screen calls, carried to MPU0 with the rest, so the start sleeps in MPU0's forwarding context and
+the other satellite's calls wait behind it (once with a mouse, up to two seconds at each try without one; they wait up to ten).
+The pointer is the picture's holder's: the picture going back to text, or another program taking it, hides it,
+gives it the arrow again and drops the events waiting, and it stays where it was.
 
 **The pointer is drawn** by the Video driver in the frame shown (`Drivers/VideoBoard/VideoBoardPointer.cpp`; the
 board has no sprite of its own, and the processor can reach only the frame not shown).  At a vertical blank, if no

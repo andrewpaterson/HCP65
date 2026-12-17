@@ -1,5 +1,6 @@
-Status: in progress 2026-12-17 — steps 0 to 3 built: the kernal keeps the mouse and draws the pointer in the blank, and WinHCP65Lib's windows use it
-Next: step 4, when the user says
+Status: in progress 2026-12-17 — steps 0 to 4 built: the kernal keeps the mouse and draws the pointer in the blank, WinHCP65Lib's windows use it, and it works from Mainboard Full's satellites
+Next: step 5, when the user says
+Waiting on the user: Q12
 
 The kernal's pointer - plan
 ===========================
@@ -209,6 +210,21 @@ Step 4  The edges.
     b.  Mainboard Full: the pointer is MPU0's, with the Video Board; a satellite's programs' calls are carried to MPU0
         as the screen's are.  Where the PS2 Board may be is step 0e's.
     c.  Two programs: the pointer is the program's that has the picture.
+    Built 2026-12-17, as follows:
+    -   a and c were built with steps 1 and 2: the picture going back to text (KernalScreenSetText, or its program
+        ending) and a mode set when no program has it hide the pointer, give it the arrow again and drop the events
+        waiting; the pointer calls are the picture's holder's (KERNAL_DEVICE_NOT_OPEN for another).  The
+        PointerDrawn group checks it hidden after text and shown again; the Pointer group the events dropped.
+    -   b needed no kernal change: a satellite's screen calls were already carried to MPU0, the pointer's with them.
+        The pointer needs the PS2 Board on MPU0 (step 1, step 0e).  The first start from a satellite sleeps in MPU0's
+        forwarding context for the mouse's answers, holding up the other satellite's calls to MPU0 (Q11).
+    -   Test: the PointerFull group (TestHCP65KernalPointerFull), a Mainboard Full machine with the PS2 Board and the
+        Video Board on MPU0.  PS2Test on MPU0 runs itself on MPU1, which sets a mode, starts and shows the pointer,
+        has a click with its place, and ends leaving a movement unread; then MPU0's program sets a mode: the
+        pointer where MPU1's left it, hidden, no events; a release with its place; shown again.  The frame shown is
+        checked at each step.
+    -   Cleaned up on the way: TestHCP65KernalDRGView.cpp defined TEST_DRGVIEW_POINTER_X and _Y twice since step 0,
+        so the frame and status line checks used step 0's place (30, 190) for the pointer's corner (300, 220).
 
 Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
     a.  When what keeps the pointer starts (a driver, loaded after the kernal: step 1a) the kernal sends the debug port
@@ -342,6 +358,27 @@ Q10 How many mouse events the kernal keeps, now an event is 12 bytes (Q9's B).  
     B.  32, the ring made 384 bytes for both ports: 256 bytes more of the PS2 driver's MPU RAM, which is short (the
         driver's growth broke the Window group once, step 1).
     The user chose 2026-12-17: A, as built.
+
+Q11 The first KernalScreenStartPointer from a program on MPU1 or MPU2 sleeps in MPU0's forwarding context while the
+    mouse answers its reset (a fraction of a second for a mouse's self-test, which the emulator doesn't time; two
+    seconds, at each try, with nothing plugged in).  That context runs one call at a time, so the other satellite's
+    calls to MPU0 (its files, its screen) wait meanwhile.  With a mouse it happens once: after it the pointer is
+    started.
+    A.  Leave it (recommended): once, at a program's start, and the calls waiting wait up to ten seconds.
+    B.  The kernal starts the pointer at boot when MPU0 has a PS2 Board: no wait for any program, but port 2 is the
+        pointer's from boot, and a program can never open it for something else.
+    The user chose 2026-12-17: B, not built yet; and asked whether the PS2 Board must be on MPU0 (Q12).
+
+Q12 Whether the pointer's PS2 Board may be a satellite's (asked with Q11).  It need not be MPU0's in principle: the
+    boards are one list, and a call to a satellite's board is carried there (step 0e).  It is MPU0's because the
+    Video driver's blank handler, on MPU0, reads the place where the PS2 driver keeps it, in the driver's MPU RAM,
+    which no other processor can reach; and the screen finds the PS2 driver with KernalFindDriver, MPU0's own only.
+    The console's keyboard is MPU0's port 1 by the same rule.
+    A.  MPU0's (recommended, as built): a Mainboard Full machine plugs its PS2 Board into one of MPU0's sockets.
+    B.  Any processor's: the satellite's PS2 interrupt keeps the place in main memory for MPU0's blank handler, so it
+        writes main memory, which the boards' copies and the other processors share, in its handler; each read of
+        the events is a message to the satellite and back; boot looks for the board on every processor.  A change
+        to the PS2 driver, the screen and the tests; the keyboard stays MPU0's unless it is changed too.
 
 
 Left for another plan

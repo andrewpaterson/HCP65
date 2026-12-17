@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TestHCP65KernalPointerFull's Mainboard Full: MPU0 has the SD Card Board, the UART Board, the PS2 Board with the -->
+<!-- test's mouse in port 2, the Video Board and a Memory Board (window 1); MPU1 a UART Board of its own, whose program's -->
+<!-- screen calls run on MPU0.  Files are relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Full">
+	<Processor Index="0">
+		<Board Socket="3" Type="SD Card Board">
+			<Card Socket="2" File="../Output/PointerFullCard.img"/>
+		</Board>
+		<Board Socket="4" Type="UART Board"/>
+		<Board Socket="5" Type="PS2 Board"/>
+		<Board Socket="17" Type="Video Board"/>
+		<Board Socket="18" Type="Memory Board"/>
+	</Processor>
+	<Processor Index="1">
+		<Board Socket="16" Type="UART Board"/>
+	</Processor>
+</Mainboard>
