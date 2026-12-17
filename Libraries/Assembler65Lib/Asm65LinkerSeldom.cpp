@@ -285,12 +285,12 @@ EAsm65SectionKind CAsm65Linker::SectionKind(size uiSection)
 // iValue in the seldom section uiTarget, takes a function's address inside
 // the module: then it is the function's trampoline, as outside, so a
 // function's address is the same wherever it is taken (the user,
-// 2026-12-11, SeldomCodePlan.txt QA1 (b)).  A function is a place in text
-// reached through a global name, or the start of a text section (the
-// compiler gives each function its own); a local label inside a function
-// (a switch's jump table) isn't.  Calls and jumps aren't taking an
-// address: a 3 byte plain field in code (jsl, jml), a field in the bank
-// of the instruction (jsr, jmp) and a relative one (a branch).
+// 2026-12-11).  A function is a place in text reached through a global
+// name, or the start of a text section (the compiler gives each function
+// its own); a local label inside a function (a switch's jump table) isn't.
+// Calls and jumps aren't taking an address: a 3 byte plain field in code
+// (jsl, jml), a field in the bank of the instruction (jsr, jmp) and a
+// relative one (a branch).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::SeldomAddressTaken(size uiObject, SAsm65Relocation* psRelocation, size uiTarget, int64 iValue)

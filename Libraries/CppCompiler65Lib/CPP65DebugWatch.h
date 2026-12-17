@@ -46,7 +46,7 @@ struct SCPP65WatchPosition
 };
 
 
-//Evaluates a watch expression (DebuggerPlan.txt C3) in a stopped program's frame, as Visual Studio's Watch window
+//Evaluates a watch expression in a stopped program's frame, as Visual Studio's Watch window
 //does, with the program's types as its debug records describe them (an int is 16 bits on the W65C816, 32 on the
 //65C64), not the host's.  Names are the frame's locals in scope at its line, then this's members, then the program's statics and
 //globals; then . -> [] unary * & - + ! ~, casts to a type the records have ((CSquare*)pcShape, its pointers added),

@@ -214,7 +214,7 @@ bool CAsm65StackWalker::Locate(SAsmStackFrame* psFrame, SAsmDebugVariable* psVar
 // (ASM_DEBUG_FRAME).  The register its frame rule is from (.dframe R,
 // k: frame address R + k) is taken from the frame address, which the walk
 // finds in its prologue and epilogue too, where R is still or again its
-// caller's (DebuggerFixesPlan.txt G3).  False if it isn't known.
+// caller's.  False if it isn't known.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65StackWalker::Base(SAsmStackFrame* psFrame, uint8 uiBase, uint64* puiValue)

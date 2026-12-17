@@ -328,7 +328,7 @@ static bool IR816ExitKeepsCarry(CIRW65C816Code* pcCode, size uiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Exceptions (ExceptionsPlan.txt): a function returns with the carry
+// Exceptions: a function returns with the carry
 // clear unless it threw, whether or not it can throw (it may be called
 // through a pointer, and that call is tested).  The usual exit's move of S
 // back up (clc / adc n / tcs, then only loads, transfers and pld) leaves it
@@ -656,7 +656,7 @@ static size IR816TailNextLine(CIRW65C816Code* pcCode, size uiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The calls in tail position (TailCallPlan.txt step 4): a jsl of a callee
+// The calls in tail position: a jsl of a callee
 // noted in tail position (CIRBackend::NoteTailCall: the IR's
 // CIRTailCalls::IsTailCall, nothing pushed for it) that goes on to the
 // function's exit, doing nothing on the way but keep its result for the

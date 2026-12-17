@@ -401,7 +401,7 @@ bool CCPPTarget65C64::InlinesAcrossUnits(void)
 // addresses, so divisions by constants aren't kept as counters, and
 // counters and indices aren't narrowed or biased.  Preferring speed,
 // divisions by constants are made multiplies and multiplies are narrowed:
-// measured quicker, but bigger (ConsolidationPlan.txt step 11a); preferring
+// measured quicker, but bigger; preferring
 // size they aren't.
 //
 //////////////////////////////////////////////////////////////////////////

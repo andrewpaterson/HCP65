@@ -210,7 +210,7 @@ bool CAsmW65C816StackWalker::Returning(SAsmStackFrame* psFrame, uint32* puiEntry
 			*puiEntryS = uiS;
 			return true;
 		case OP_JML:
-			//A tail call (CppCompilerLib's TailCallPlan.txt): the exit before it took the frame apart as an rtl's would,
+			//A tail call: the exit before it took the frame apart as an rtl's would,
 			//and the function it goes to returns to this one's caller.  A jml within the function is no exit.
 			uiTarget = (uint32)auiBytes[1] | ((uint32)auiBytes[2] << 8) | ((uint32)auiBytes[3] << 16);
 			if ((eEntry != ADE_Long) || ((uiTarget >= psFrame->psFunction->sStart.uiOffset) && (uiTarget < psFrame->psFunction->uiEnd)))

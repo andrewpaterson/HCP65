@@ -59,7 +59,7 @@ typedef CArrayTemplate<SAsm65StackRecords>	CArrayAsm65StackRecords;
 
 
 //Finds the calls a stopped processor is in from its registers, its memory and the debug records of the programs
-//loaded (a program's, the kernal's), by the frame model (DebuggerPlan.txt, Debugger65C64Plan.txt): each function's
+//loaded (a program's, the kernal's), by the frame model: each function's
 //frame address (S before its call) found as its records say once its body runs (a register plus an offset, or the
 //address kept there), or while it makes or takes apart its frame by following its instructions; the registers it
 //saved read back from their places; the return address below the frame address.

@@ -40,7 +40,7 @@ enum ECPP65DebugFormat
 #define CPP65_DEBUG_NO_REGISTER	ASM65_STACK_NO_REGISTER	//A value not read from a register (SCPP65DebugValue::uiRegister).
 
 
-//A value a debugger shows (DebuggerPlan.txt C1): of a type in a program's debug records, in memory (an address in a
+//A value a debugger shows: of a type in a program's debug records, in memory (an address in a
 //space; a bit field's bits in the bytes there) or worked out (a watch expression's, its bytes held).  uiArrayCount
 //shows that many of the type from the address, as an array (a watch's p,10).  Its children are shown as it is.
 struct SCPP65DebugValue

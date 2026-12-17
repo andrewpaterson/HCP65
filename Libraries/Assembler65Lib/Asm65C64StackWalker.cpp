@@ -168,7 +168,7 @@ static bool IsExit(S65C64Decoded* psDecoded)
 //////////////////////////////////////////////////////////////////////////
 //
 // A jmp to an address outside the function (psFunction) is a tail call
-// (the compiler's, CppCompilerLib's TailCallPlan.txt): the function's
+// (the compiler's): the function's
 // exit, before it, has taken its frame apart as a ret's would, and the
 // function the jmp goes to returns to its caller.
 //

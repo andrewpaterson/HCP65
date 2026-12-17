@@ -421,7 +421,7 @@ struct SIR65TailCall
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The calls in tail position (TailCallPlan.txt step 3): a jsr of a callee
+// The calls in tail position: a jsr of a callee
 // noted in tail position (CIRBackend::NoteTailCall: the IR's
 // CIRTailCalls::IsTailCall, with nothing pushed for it), followed by nothing but the function's
 // epilogue (TailEpilogue) and ret, is the epilogue and a jmp to the
@@ -798,7 +798,7 @@ SIR65Temporary* CIR65Backend::GetTemporary(size uiTemporary)
 // What the epilogue does after its label: the kept pseudo registers
 // pulled, the frame removed and V pulled, then ret.
 //
-// With exceptions (ExceptionsPlan.txt) a function returns with the carry
+// With exceptions a function returns with the carry
 // clear unless it threw, whether or not it can throw (it may be called
 // through a pointer, and that call is tested).  Removing the frame (add S,
 // n) leaves it clear; with no frame to remove, add S, 0 does.  bThrow: the
@@ -1289,7 +1289,7 @@ bool CIR65Backend::DebugPlace(SIRReference sValue, CChars* pszPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// For a debugger (the frame model, Debugger65C64Plan.txt), after the
+// For a debugger (the frame model), after the
 // prologue (AppendFramePrologue, at its body's label): the frame address
 // (S before the jsr pushed its 4 byte return address) is V plus what is
 // below it (a frame of its own: .dframe V, its variables from V too), or

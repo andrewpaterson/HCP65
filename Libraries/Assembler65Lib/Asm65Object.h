@@ -56,7 +56,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //The kind of a section comes from its name: "text", "text.anything", "rodata.x" ...  The linker places the kinds in
 //Asm65PlacedKind's order: text, rodata, init, fini, tinit, data, bss, tdata.  tinit is the table of the routines that
 //make a thread's thread_local objects, which a new thread runs (an init table's main runs too); tdata is the
-//thread_local data, all of it a thread's block, which a new thread has a copy of (Kernal/ThreadsPlan.txt T6).  tdata
+//thread_local data, all of it a thread's block, which a new thread has a copy of.  tdata
 //is zeros, as bss is (a thread_local's initialiser runs as code), so it has no bytes in an object or an image: it
 //follows bss, and what clears bss clears it too, to __tdata_end (ThreadsPlan Q17).  They are last in the enum so that
 //an object's kinds keep their numbers.

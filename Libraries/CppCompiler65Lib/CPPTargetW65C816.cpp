@@ -139,7 +139,7 @@ int CCPPTargetW65C816::GetObjectAlignmentLimit(void)
 // would put it: a char before it is followed by a byte of padding (the
 // pair could be written as 16 bits, without leaving 16 bit memory mode),
 // and a class that holds one is a whole number of words.  The user's
-// ruling, as the limit above is: W65C816AlignmentPlan.txt.
+// ruling, as the limit above is.
 //
 //////////////////////////////////////////////////////////////////////////
 int CCPPTargetW65C816::GetMemberAlignmentLimit(void)
@@ -186,7 +186,7 @@ bool CCPPTargetW65C816::HasZeroedBss(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The HCP65 kernal runs a program's threads (Kernal/ThreadsPlan.txt), each
+// The HCP65 kernal runs a program's threads, each
 // with its own thread_local data: the word __ThreadDelta is the running
 // thread's distance from the linked copy.  A program with one thread (the
 // simulator's, a coprocessor's) keeps it 0, in its start up's data.

@@ -1024,14 +1024,13 @@ void CCPP65Builder::SetCoprocessor(bool bCoprocessor)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A program with threads (false unless set; Kernal/ThreadsPlan.txt Q9 and
-// Q10): every unit is compiled with CPP65_THREADS_DEFINE, the libraries'
-// as well as the program's, so Libc65 (and StandardLib) build their locks
-// and their state per thread in, which programs without threads, the
-// kernal and Boot leave out.  The build cache keys on the defines, so a
-// library is compiled once each way.  hcp65build sets it for a program
-// whose own project defines CPP65_THREADS_NAME.  Call before anything is
-// added.
+// A program with threads (false unless set): every unit is compiled with
+// CPP65_THREADS_DEFINE, the libraries' as well as the program's, so
+// Libc65 (and StandardLib) build their locks and their state per thread
+// in, which programs without threads, the kernal and Boot leave out.  The
+// build cache keys on the defines, so a library is compiled once each
+// way.  hcp65build sets it for a program whose own project defines
+// CPP65_THREADS_NAME.  Call before anything is added.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCPP65Builder::SetThreads(bool bThreads)
