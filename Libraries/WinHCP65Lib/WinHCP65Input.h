@@ -1,6 +1,7 @@
 #ifndef __WIN_HCP65_INPUT_H__
 #define __WIN_HCP65_INPUT_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/Int32Vec2.h"
 #include "InputLib/NativeInput.h"
 #include "WinHCP65Keys.h"
 #if defined(__W65C816__)
@@ -39,6 +40,8 @@ struct SWinHCP65InputEvent
 {
 	bool	bKeyboard;
 	int64	iTick;  //When it was read, GetDebugTickCount's milliseconds.
+	int16	iPlaceX;  //The mouse's: the pointer's place on the screen when it happened.
+	int16	iPlaceY;
 	union
 	{
 		SWinHCP65RawMouse	sMouse;
@@ -59,8 +62,15 @@ typedef CArrayTemplate<SWinHCP65InputEvent> CArrayWinHCP65InputEvent;
 //
 //The mouse is the kernal's, which keeps the pointer's place and draws it, and is started by the factory when it has
 //the screen (StartMouse): the kernal starts it only for the program with the picture, so HasMouse is false until then
-//(CWinHCP65WindowFactory::StartScreen, which a window's Show does).  Its events say how far it
-//moved and what its buttons did; the factory asks the kernal where the pointer is.
+//(CWinHCP65WindowFactory::StartScreen, which a window's Show does).  Its events say how far it moved, what its buttons
+//did and where the pointer was when it happened.
+//
+//WindowLib takes a button where its window's pointer is when it dispatches it, after InputLib's update, so an update
+//is given the events up to the first button that changed (or wheel turn) and those after it where the pointer stayed
+//(NextUpdate), and
+//the factory puts the window's pointer where the last of them was (GetUpdatePlace) before the update.  The rest wait
+//for the next pass, which comes straight away (HasEvents): every click is taken where it was made, however late the
+//program reads them.
 class CWinHCP65Input : public CNativeInput
 {
 protected:
@@ -84,9 +94,14 @@ public:
 	void	CloseKeyboard(void);
 	bool	StartMouse(void);
 	bool	HasMouse(void) const;
+	bool	HasEvents(void) const;
+	bool	GetUpdatePlace(SInt32Vec2* psDest);
 
 	void	KeyboardByte(uint8 uiByte);
-	void	MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPressed, uint8 uiReleased);
+	void	MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPressed, uint8 uiReleased, int32 iPlaceX, int32 iPlaceY);
+
+protected:
+	size	NextUpdate(SInt32Vec2* psPlace, bool* pbPlace);
 };
 
 

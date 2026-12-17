@@ -735,7 +735,7 @@ crosses into the next bank is two copies.  SFT blits stay for the console's font
 **The pointer** is the mouse in MPU0's PS2 Board's port 2, which the screen opens as the console opens the
 keyboard ([`KERNAL_CONSOLE_OWNER`]) and keeps once started ([`CKernalScreen::StartPointer`]).  The driver starts the mouse
 and makes its packets events in the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`), which is trusted: adds and
-compares only, the events in the port's ring, 32 of them, and the place kept in the bounds the screen sets at each
+compares only, the events in the port's ring, 16 of them (12 bytes each, the place in each), and the place kept in the bounds the screen sets at each
 mode.  So the pointer moves however long the program takes to draw a frame.  Reading it takes no gate: kernel mode
 isn't preempted and the driver's reads don't sleep (a copy to a low bank does, so each event is taken off before it
 is copied); starting it sleeps for the mouse's answers, behind the PS2 Board's gate.  It is MPU0's board because

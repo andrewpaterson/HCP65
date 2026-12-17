@@ -718,6 +718,8 @@ void CKernalPS2Board::MousePacket(SKernalPS2Port* psPort)
 			psEvent->uiButtons = uiButtons;
 			psEvent->uiPressed = (uint8)(psEvent->uiPressed | uiPressed);
 			psEvent->uiReleased = (uint8)(psEvent->uiReleased | uiReleased);
+			psEvent->iPlaceX = psPort->iX;
+			psEvent->iPlaceY = psPort->iY;
 			return;
 		}
 	}
@@ -728,6 +730,8 @@ void CKernalPS2Board::MousePacket(SKernalPS2Port* psPort)
 	psEvent->uiButtons = uiButtons;
 	psEvent->uiPressed = uiPressed;
 	psEvent->uiReleased = uiReleased;
+	psEvent->iPlaceX = psPort->iX;
+	psEvent->iPlaceY = psPort->iY;
 	psPort->uiHead = (uint8)(psPort->uiHead + 1);
 }
 

@@ -766,9 +766,11 @@ void CWinHCP65WindowFactory::SetPointer(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 //
 // The keyboard's port and the kernal's pointer events are read (the keys
-// and buttons go to InputLib when it updates), and the pointer is where
-// the kernal has it now: a button is taken where the pointer is when it
-// is read, not where it was when it was pressed.
+// and buttons go to InputLib when it updates), and the pointer is put
+// where the last mouse event InputLib's next update takes left it, so its
+// buttons are taken where they went down or up (CWinHCP65Input's
+// NextUpdate).  Without mouse events, where the kernal has it now (a mode
+// may have moved it).
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::ReadInput(void)
@@ -780,7 +782,7 @@ void CWinHCP65WindowFactory::ReadInput(void)
 		return;
 	}
 	mpcInput->Poll();
-	if (mcScreen.GetPointer(&sPointer))
+	if (mpcInput->GetUpdatePlace(&sPointer) || mcScreen.GetPointer(&sPointer))
 	{
 		SetPointer(sPointer.x, sPointer.y);
 	}
@@ -799,8 +801,9 @@ void CWinHCP65WindowFactory::WaitForInput(int64 iMilliseconds)
 	uint32	uiStart;
 	uint32	uiTicks;
 
-	if (iMilliseconds == 0)
+	if ((iMilliseconds == 0) || (mpcInput && mpcInput->HasEvents()))
 	{
+		//Events an update left wait for the next.
 		return;
 	}
 	uiTicks = (iMilliseconds < 0) ? 0xFFFFFFFF : (uint32)((iMilliseconds * 256 + 999) / 1000);

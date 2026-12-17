@@ -267,15 +267,15 @@ answers isn't a mouse.  Then the port gives one of two things.
 
 **Its events** ([`PS2_BOARD_MOUSE_EVENTS`]): the driver makes each packet an event as it arrives, in
 the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`), so nothing waits for the program to read.
-An event ([`SKernalPointerEvent`]) is how far the mouse moved, the wheel's turns, the buttons after it
-and those that went down and up.  Read gives whole events, and the port's count and
+An event ([`SKernalPointerEvent`]) is how far the mouse moved, the wheel's turns, the buttons after it,
+those that went down and up, and the mouse's place as it left it.  Read gives whole events, and the port's count and
 [`KernalDeviceWait`] count events.
 
-- The driver keeps 32, in the bytes' ring.  A packet that comes while they are all waiting is added to
+- The driver keeps 16, in the bytes' ring (12 bytes each).  A packet that comes while they are all waiting is added to
   the last: no button's change is lost, only the order of the last's.
 - A packet whose buttons didn't change is added to the last waiting event too, if that one's
-  didn't change either.  So a program that reads seldom gets the clicks in order and the movement
-  between them added up.
+  didn't change either, and its place is the event's.  So a program that reads seldom gets the
+  clicks in order, each where it was made, and the movement between them added up.
 - The driver also keeps the mouse's place, moved as far as each packet says and kept in bounds
   the program sets ([`PS2_BOARD_SET_MOUSE_BOUNDS`]), and moved with [`PS2_BOARD_SET_MOUSE_PLACE`].
   [`PS2_BOARD_GET_MOUSE_PLACE_ADDRESS`] says where it keeps it, for the kernal's Video driver, which

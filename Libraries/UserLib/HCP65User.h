@@ -890,7 +890,7 @@ extern "C" uint16	KernalScreenRemoveImage(uint16 uiImage, void** ppvPixels);
 
 //What a mouse did (HCP65PS2Board.h's mouse events): how far it moved, in its counts (iY down the screen), its wheel's
 //turns (towards the hand positive), its buttons as they were after it (PS2_MOUSE_PACKET_LEFT, _RIGHT and _MIDDLE's
-//bits) and those that went down and up.
+//bits), those that went down and up, and where the mouse's place was when it happened (after its movement).
 struct SKernalPointerEvent
 {
 	int16	iX;				//+0
@@ -899,6 +899,8 @@ struct SKernalPointerEvent
 	uint8	uiButtons;		//+5
 	uint8	uiPressed;		//+6
 	uint8	uiReleased;		//+7
+	int16	iPlaceX;		//+8
+	int16	iPlaceY;		//+10
 };
 
 //The pointer: the mouse in the PS2 Board's port 2, which the kernal reads for the program with the picture.
@@ -911,9 +913,9 @@ struct SKernalPointerEvent
 //The pointer's place is in the picture: it starts in the middle, moves as far as the mouse does, a count a pixel, and
 //stays in the picture, kept when the mode changes (or moved to the nearest place in the new picture).
 //KernalScreenGetPointer says where it is.  KernalScreenReadPointer takes up to uiMax of the events that have come since
-//the last read, oldest first, without waiting, and says how many it took (*puiRead): the kernal keeps 32, and a
+//the last read, oldest first, without waiting, and says how many it took (*puiRead): the kernal keeps 16, and a
 //movement with no change of the buttons is added to the last if that had none either, so the clicks are in order and
-//the movement between them is added up; while 32 wait, what comes is added to the last.  The events wait while no
+//the movement between them is added up (its place the last's); while 16 wait, what comes is added to the last.  The events wait while no
 //program has the picture, and those that wait when another program sets a mode, or when text is set, go.
 //
 //The kernal draws the pointer, in the frame shown, as it moves: a program doesn't draw it, and never finds it in its

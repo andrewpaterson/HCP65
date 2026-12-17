@@ -149,15 +149,25 @@ take 30M.
 The mouse is the kernal's ([`KernalScreenStartPointer`]): it keeps the pointer's place, on the screen, and draws it
 at every frame, however long the windows take.  The kernal starts it only for the program with the picture, so the
 factory starts it ([`CWinHCP65Input::StartMouse`]) and shows it when it takes the screen, which a window does when it
-is shown: [`CWinHCP65Input::HasMouse`] is false until then.  As it reads the input
-([`CWinHCP65WindowFactory::ReadInput`]) the factory asks the kernal where the pointer is ([`KernalScreenGetPointer`])
-and tells the window on top.  A button is taken where the pointer is when the events are read, not where it was when
-the button went down.  A window waiting for events polls the keyboard and the kernal every timer tick.
+is shown: [`CWinHCP65Input::HasMouse`] is false until then.
+
+Each of the kernal's events has the pointer's place when it happened, and a click is taken there however late the
+window reads it (the user, 2026-12-17, `Kernal/PointerPlan.txt` Q9).  WindowLib takes a button where its window's
+pointer is when it dispatches it, after InputLib's update, so an update is given the events up to the first that
+changed a button or turned the wheel, and those after it while the pointer stayed there
+([`CWinHCP65Input::NextUpdate`]); as it reads the input ([`CWinHCP65WindowFactory::ReadInput`]) the factory puts the
+window on top's pointer where the last of them was ([`CWinHCP65Input::GetUpdatePlace`]), or, with no mouse events,
+where the kernal has it ([`KernalScreenGetPointer`]).  The rest wait for the next pass, which doesn't wait
+([`CWinHCP65Input::HasEvents`]).  Movement alone isn't split: only where it ended matters to a window.  A click and a
+move away before the window reads them is two passes, so in DRGView, whose tick draws a scene's frame, the move is
+taken a frame later.  A window waiting for events polls the keyboard and the kernal every timer tick.
 
 ## Tested
 
 - TestHCP65Lib's `TestWinHCP65`: the colours (a theme's entry, the nearest direct colour, the nearest entry, a pair's
-  edges and a hard edge, the palette full, each entry's colour) and the keys (pressed and let go, extended, faked shifts, Pause, what is no key's).
+  edges and a hard edge, the palette full, each entry's colour), the keys (pressed and let go, extended, faked shifts,
+  Pause, what is no key's), and where clicks are taken (`TestWinHCP65ClickPlaces`: each update's events and the
+  pointer's place for them, for clicks, moves away and a wheel turn that came before the window read them).
 - Its kernal test `Window` (`TEST_HCP65_KERNAL_ONLY=Window`): `wintest.exe` shows a WindowLib window on the Window
   machine; the test reads the Video Board's frame (the panel and a box as the window palette's entries, a box of
   another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again

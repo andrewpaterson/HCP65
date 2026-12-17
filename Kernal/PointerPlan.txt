@@ -1,5 +1,6 @@
 Status: in progress 2026-12-17 — steps 0 to 3 built: the kernal keeps the mouse and draws the pointer in the blank, and WinHCP65Lib's windows use it
-Next: Q9's B (a click taken where it was made), then step 4, when the user says
+Next: step 4, when the user says
+Waiting on the user: Q10 (how many mouse events the kernal keeps): 16 built, recommended
 
 The kernal's pointer - plan
 ===========================
@@ -319,7 +320,28 @@ Q9  Where a click is taken.  The kernal moves the pointer at every frame, but a 
         CWinHCP65Input tells the factory each button's place before InputLib takes it, so a click is where it was
         made (recommended): a change to the kernal's call and to WinHCP65Lib's Update, and a test.
     C.  Leave it to L1's B: a window that reacts more often makes the gap smaller, but not nothing.
-    The user chose 2026-12-17: B.  Not built yet.
+    The user chose 2026-12-17: B, and "all mouse events should keep the mouse position when the event happened".
+    Built 2026-12-17 (the user said to build it that day):
+    -   SKernalPointerEvent has iPlaceX and iPlaceY, +8 and +10: the place as the event's packet left it, every event's
+        (an event movement is added to has the last packet's).  12 bytes, so the PS2 driver's ring, the port's 256
+        bytes, keeps 16 events, not 32 (Q10).
+    -   WindowLib takes a button where its window's pointer is when it dispatches it, after InputLib's update, which
+        CWinHCP65Input::Update feeds.  So an update is given the events up to the first that changed a button or
+        turned the wheel and those after it while the place stays (NextUpdate), and the factory's ReadInput puts the
+        pointer at the last one's place (GetUpdatePlace) first; with no mouse events, the kernal's place now.  The
+        rest wait for the next pass, which doesn't wait (HasEvents).  Movement alone isn't split.  No WindowLib
+        change.  A click and a move away in one read is two passes: in DRGView the move is taken a scene's frame
+        later.
+    -   Tests: TestWinHCP65ClickPlaces (the updates and their places for clicks, a release elsewhere, a wheel turn
+        and moves); PS2Test's Mouse and Pointer parts check each event's place, and the full ring at 16.
+
+Q10 How many mouse events the kernal keeps, now an event is 12 bytes (Q9's B).  It kept 32 of 8 bytes in the port's
+    256-byte ring.
+    A.  16, in the ring as it is (built, recommended): a movement is added to the last event unless a button changed,
+        so 16 is 8 clicks, or 16 presses and releases, between two reads, more than a person makes in a scene's frame.
+        When 16 wait, what comes is added to the last, losing only the order of its buttons.
+    B.  32, the ring made 384 bytes for both ports: 256 bytes more of the PS2 driver's MPU RAM, which is short (the
+        driver's growth broke the Window group once, step 1).
 
 
 Left for another plan

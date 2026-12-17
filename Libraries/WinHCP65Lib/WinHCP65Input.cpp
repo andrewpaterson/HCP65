@@ -148,7 +148,8 @@ void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What Poll read goes to InputLib's devices.  The events are taken first,
+// What Poll read goes to InputLib's devices, up to the update's end
+// (NextUpdate): the rest wait for the next.  The events are taken first,
 // so one read while they are processed (a modal dialog's loop runs inside
 // a listener) is seen once.
 //
@@ -156,13 +157,20 @@ void CWinHCP65Input::AddDevicesTo(CInputDevices* pcDevices)
 void CWinHCP65Input::Update(CInputDevices* pcDevices, uint32 uiSequence)
 {
 	size						i;
+	size						uiGiven;
 	SWinHCP65InputEvent*		psEvent;
 	CArrayWinHCP65InputEvent	asEvents;
 	int							iDevice;
+	SInt32Vec2					sPlace;
+	bool						bPlace;
 
+	uiGiven = NextUpdate(&sPlace, &bPlace);
 	asEvents.Init();
-	asEvents.Copy(&masEvents);
-	masEvents.ReInit();
+	for (i = 0; i < uiGiven; i++)
+	{
+		*asEvents.Add() = *masEvents.Get(i);
+	}
+	masEvents.RemoveRange(0, uiGiven);
 
 	for (i = 0; i < asEvents.NumElements(); i++)
 	{
@@ -189,7 +197,7 @@ void CWinHCP65Input::Update(CInputDevices* pcDevices, uint32 uiSequence)
 //////////////////////////////////////////////////////////////////////////
 //
 // Reads what the keyboard and the mouse have sent, without waiting.  True
-// if there was anything.
+// if there was anything new.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65Input::Poll(void)
@@ -233,7 +241,7 @@ bool CWinHCP65Input::Poll(void)
 			}
 			for (i = 0; i < uiRead; i++)
 			{
-				MouseMoved(asMouse[i].iX, asMouse[i].iY, asMouse[i].iWheel, asMouse[i].uiPressed, asMouse[i].uiReleased);
+				MouseMoved(asMouse[i].iX, asMouse[i].iY, asMouse[i].iWheel, asMouse[i].uiPressed, asMouse[i].uiReleased, asMouse[i].iPlaceX, asMouse[i].iPlaceY);
 				bAny = true;
 			}
 		}
@@ -268,11 +276,12 @@ void CWinHCP65Input::KeyboardByte(uint8 uiByte)
 //////////////////////////////////////////////////////////////////////////
 //
 // What the mouse did: how far it moved (iY down the screen), its wheel's
-// turns (towards the hand positive) and the buttons that went down and
-// up (PS/2's bits).  One event, as raw input makes of one report.
+// turns (towards the hand positive), the buttons that went down and up
+// (PS/2's bits) and where the pointer was on the screen when it did.  One
+// event, as raw input makes of one report.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65Input::MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPressed, uint8 uiReleased)
+void CWinHCP65Input::MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPressed, uint8 uiReleased, int32 iPlaceX, int32 iPlaceY)
 {
 	SWinHCP65InputEvent*	psEvent;
 	uint16					usFlags;
@@ -294,6 +303,70 @@ void CWinHCP65Input::MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPresse
 	psEvent->uEvent.sMouse.sButtonData = (int16)(-iWheel * WIN_HCP65_WHEEL_DELTA);  //Raw input's wheel is positive away from the hand.
 	psEvent->uEvent.sMouse.lLastX = iX;
 	psEvent->uEvent.sMouse.lLastY = iY;
+	psEvent->iPlaceX = (int16)iPlaceX;
+	psEvent->iPlaceY = (int16)iPlaceY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the events the next update gives: up to the first mouse
+// event that changed a button or turned the wheel, and those after it
+// until the pointer is somewhere else, so the update's buttons and turns
+// all happened where its last mouse event left the pointer (*psPlace;
+// *pbPlace false if it has none).  All of them if none did.  Movement
+// alone is given with the rest: only where it ended matters to a window.
+//
+//////////////////////////////////////////////////////////////////////////
+size CWinHCP65Input::NextUpdate(SInt32Vec2* psPlace, bool* pbPlace)
+{
+	size					i;
+	SWinHCP65InputEvent*	psEvent;
+	bool					bButton;
+
+	*pbPlace = false;
+	bButton = false;
+	for (i = 0; i < masEvents.NumElements(); i++)
+	{
+		psEvent = masEvents.Get(i);
+		if (!psEvent->bKeyboard)
+		{
+			if (bButton && ((psEvent->iPlaceX != psPlace->x) || (psEvent->iPlaceY != psPlace->y)))
+			{
+				return i;
+			}
+			psPlace->Init(psEvent->iPlaceX, psEvent->iPlaceY);
+			*pbPlace = true;
+			bButton |= psEvent->uEvent.sMouse.usButtonFlags != 0;
+		}
+	}
+	return i;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the pointer was when the last mouse event the next update gives
+// happened.  False if it gives none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Input::GetUpdatePlace(SInt32Vec2* psDest)
+{
+	bool	bPlace;
+
+	NextUpdate(psDest, &bPlace);
+	return bPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether events wait for an update: the window mustn't wait for more.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Input::HasEvents(void) const
+{
+	return masEvents.NumElements() > 0;
 }
 
 

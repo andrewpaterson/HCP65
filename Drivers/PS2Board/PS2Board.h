@@ -26,7 +26,7 @@
 #define PS2_INHIBIT_READS			500		//Reads of Direct while Clock is held low before a request to send: over 100us.
 #define PS2_QUIET_TICKS				2		//Clock high this long (3.9ms or more) and any packet has ended.
 #define PS2_PACKET_TICKS			2		//The packet a send makes ends within this.
-#define PS2_MOUSE_EVENTS			32		//A mouse's events kept, in the ring's bytes (8 each).
+#define PS2_MOUSE_EVENTS			16		//A mouse's events kept, in the ring's bytes (12 each, a power of 2 of them that fits).
 #define PS2_MOUSE_EVENT_MASK		(PS2_MOUSE_EVENTS - 1)
 #define PS2_MOUSE_BUTTONS			(PS2_MOUSE_PACKET_LEFT | PS2_MOUSE_PACKET_RIGHT | PS2_MOUSE_PACKET_MIDDLE)
 #define PS2_MOUSE_WIDTH				640		//Its bounds until they are set.

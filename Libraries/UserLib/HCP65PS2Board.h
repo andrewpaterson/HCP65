@@ -72,10 +72,10 @@
 //size, 3 or 4.  KERNAL_DEVICE_FAILED if it doesn't answer as a mouse (a keyboard, or nothing).  The port then gives the
 //mouse's bytes as any port does, or with PS2_BOARD_MOUSE_EVENTS its packets as events, which the driver makes as the
 //packets arrive: Read gives whole SKernalPointerEvent records (HCP65User.h), as many as fit in its length, and
-//PS2_BOARD_GET_RX_COUNT and KernalDeviceWait count events.  It keeps 32: a packet when they are all waiting is added to
+//PS2_BOARD_GET_RX_COUNT and KernalDeviceWait count events.  It keeps 16: a packet when they are all waiting is added to
 //the last, which loses no button's change but only the order of the last's.  A packet whose buttons didn't change is
 //added to the last waiting event too, if that one's didn't.  It also keeps the mouse's place, moved as far as each
-//packet says and kept in its bounds, from 0 to one less than the width and the height (PS2_BOARD_SET_MOUSE_BOUNDS;
+//packet says and kept in its bounds, and each event has the place as its packet left it (the last added's), from 0 to one less than the width and the height (PS2_BOARD_SET_MOUSE_BOUNDS;
 //640 by 480 until set), and put anywhere in them with PS2_BOARD_SET_MOUSE_PLACE.  A packet that says it overflowed is
 //dropped, and a byte that can't start a packet skipped.  Opening the port again ends it all: it is a port of bytes.
 //The kernal's pointer is a mouse the kernal starts so (HCP65User.h's KernalScreenStartPointer).

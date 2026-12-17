@@ -366,10 +366,10 @@ uint16 PS2TestMouse(void)
 // Whether psEvent is what it should be.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool PS2TestIsEvent(const SKernalPointerEvent* psEvent, int16 iX, int16 iY, int8 iWheel, uint8 uiButtons, uint8 uiPressed, uint8 uiReleased)
+static bool PS2TestIsEvent(const SKernalPointerEvent* psEvent, int16 iX, int16 iY, int8 iWheel, uint8 uiButtons, uint8 uiPressed, uint8 uiReleased, int16 iPlaceX, int16 iPlaceY)
 {
 	return (psEvent->iX == iX) && (psEvent->iY == iY) && (psEvent->iWheel == iWheel) && (psEvent->uiButtons == uiButtons) &&
-		(psEvent->uiPressed == uiPressed) && (psEvent->uiReleased == uiReleased);
+		(psEvent->uiPressed == uiPressed) && (psEvent->uiReleased == uiReleased) && (psEvent->iPlaceX == iPlaceX) && (psEvent->iPlaceY == iPlaceY);
 }
 
 
@@ -404,10 +404,11 @@ static bool PS2TestWaitForY(uint16 uiPort, int16 iY)
 // moves it 4 and 4, then 2 and 2, lets the button go moving it 100 up,
 // and turns the wheel 2 towards the hand, each a packet: four events, as
 // the second move is added to the first, and the place kept in the
-// bounds.  Then it sends PS2_TEST_FULL_PACKETS packets, each a step down
-// and the right button pressed or let go, while none is read: 32 events,
-// the last of the packets that came when they were all waiting, which
-// has both its changes.
+// bounds, each event's place where its packet left it.  Then it sends
+// PS2_TEST_FULL_PACKETS packets, each a step down and the right button
+// pressed or let go, while none is read: 16 events, the last of the
+// packets that came when they were all waiting, which has both its
+// changes and the last's place.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 PS2TestMouseEvents(void)
@@ -454,19 +455,19 @@ static uint16 PS2TestMouseEvents(void)
 	{
 		return 5;
 	}
-	if (!PS2TestIsEvent(&gasPS2TestEvents[0], 30, 0, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0))
+	if (!PS2TestIsEvent(&gasPS2TestEvents[0], 30, 0, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0, 99, 10))
 	{
 		return 60;
 	}
-	if (!PS2TestIsEvent(&gasPS2TestEvents[1], 6, 6, 0, PS2_MOUSE_PACKET_LEFT, 0, 0))
+	if (!PS2TestIsEvent(&gasPS2TestEvents[1], 6, 6, 0, PS2_MOUSE_PACKET_LEFT, 0, 0, 99, 16))
 	{
 		return 61;
 	}
-	if (!PS2TestIsEvent(&gasPS2TestEvents[2], 0, -100, 0, 0, 0, PS2_MOUSE_PACKET_LEFT))
+	if (!PS2TestIsEvent(&gasPS2TestEvents[2], 0, -100, 0, 0, 0, PS2_MOUSE_PACKET_LEFT, 99, 0))
 	{
 		return 62;
 	}
-	if (!PS2TestIsEvent(&gasPS2TestEvents[3], 0, 0, 2, 0, 0, 0))
+	if (!PS2TestIsEvent(&gasPS2TestEvents[3], 0, 0, 2, 0, 0, 0, 99, 0))
 	{
 		return 63;
 	}
@@ -475,26 +476,26 @@ static uint16 PS2TestMouseEvents(void)
 		return 7;
 	}
 
-	//Filled: the packets after the 31st are the last event.
+	//Filled: the packets after the 15th are the last event.
 	KernalPutValue(PS2_TEST_FULL_READY);
 	if (!PS2TestWaitForY(uiPort, PS2_TEST_FULL_PACKETS))
 	{
 		return 8;
 	}
 	uiDone = 0;
-	if ((KernalDeviceRead(uiPort, 0, gasPS2TestEvents, sizeof(gasPS2TestEvents), &uiDone) != KERNAL_DEVICE_SUCCESS) || (uiDone != 32 * sizeof(SKernalPointerEvent)))
+	if ((KernalDeviceRead(uiPort, 0, gasPS2TestEvents, sizeof(gasPS2TestEvents), &uiDone) != KERNAL_DEVICE_SUCCESS) || (uiDone != 16 * sizeof(SKernalPointerEvent)))
 	{
 		return 9;
 	}
-	for (i = 0; i < 31; i++)
+	for (i = 0; i < 15; i++)
 	{
-		if (!PS2TestIsEvent(&gasPS2TestEvents[i], 0, 1, 0, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? PS2_MOUSE_PACKET_RIGHT : 0))
+		if (!PS2TestIsEvent(&gasPS2TestEvents[i], 0, 1, 0, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? 0 : PS2_MOUSE_PACKET_RIGHT, (i & 1) ? PS2_MOUSE_PACKET_RIGHT : 0, 99, (int16)(i + 1)))
 		{
 			return 10;
 		}
 	}
-	iY = PS2_TEST_FULL_PACKETS - 31;
-	if (!PS2TestIsEvent(&gasPS2TestEvents[31], 0, iY, 0, 0, PS2_MOUSE_PACKET_RIGHT, PS2_MOUSE_PACKET_RIGHT))
+	iY = PS2_TEST_FULL_PACKETS - 15;
+	if (!PS2TestIsEvent(&gasPS2TestEvents[15], 0, iY, 0, 0, PS2_MOUSE_PACKET_RIGHT, PS2_MOUSE_PACKET_RIGHT, 99, PS2_TEST_FULL_PACKETS))
 	{
 		return 11;
 	}
@@ -539,7 +540,8 @@ static bool PS2TestWaitForPointer(int16 iX, int16 iY)
 //  - It starts in the middle of 640 by 480.  The test presses the left
 //    button moving it 30 across and 20 up, then moves it 1000 across, a
 //    packet of 255 at most, then 1 down: two events, read one at a time,
-//    the second the moves added up; and the pointer at the right edge.
+//    the second the moves added up, each with the place its packet left;
+//    and the pointer at the right edge.
 //  - A smaller mode keeps it in the picture, a larger one where it is.
 //  - The test lets the button go moving it 5 and 5.  Text set, then a
 //    mode again: the event went, and the pointer is where it was.
@@ -582,12 +584,12 @@ static uint16 PS2TestPointer(void)
 		return 5;
 	}
 	if ((KernalScreenReadPointer(&sEvent, 1, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
-		!PS2TestIsEvent(&sEvent, 30, -20, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0))
+		!PS2TestIsEvent(&sEvent, 30, -20, 0, PS2_MOUSE_PACKET_LEFT, PS2_MOUSE_PACKET_LEFT, 0, 350, 220))
 	{
 		return 6;
 	}
 	if ((KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
-		!PS2TestIsEvent(&gasPS2TestEvents[0], 1000, 1, 0, PS2_MOUSE_PACKET_LEFT, 0, 0))
+		!PS2TestIsEvent(&gasPS2TestEvents[0], 1000, 1, 0, PS2_MOUSE_PACKET_LEFT, 0, 0, 639, 221))
 	{
 		return 7;
 	}

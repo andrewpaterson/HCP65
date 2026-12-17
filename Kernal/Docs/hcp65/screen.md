@@ -44,11 +44,13 @@ picture.  The kernal reads it as it moves, so nothing is lost while the program 
   It stays in the picture, and stays where it is when the mode changes (or the nearest place, in a
   smaller one).
 - An event ([`SKernalPointerEvent`]) is how far the mouse moved, in its counts, down the screen for
-  `iY`; the wheel's turns, towards the hand for more; the buttons after it; and the buttons that went
-  down and up ([`PS2_MOUSE_PACKET_LEFT`], `_RIGHT` and `_MIDDLE`).
-- The kernal keeps 32.  A movement with no change of the buttons is added to the last event if that
-  had none either, so the clicks come in order and the movement between them is added up.  When 32
-  are waiting, what comes is added to the last.
+  `iY`; the wheel's turns, towards the hand for more; the buttons after it; the buttons that went
+  down and up ([`PS2_MOUSE_PACKET_LEFT`], `_RIGHT` and `_MIDDLE`); and the pointer's place when it
+  happened, after its movement (`iPlaceX` and `iPlaceY`), so a click is taken where it was made
+  however late it is read.
+- The kernal keeps 16.  A movement with no change of the buttons is added to the last event if that
+  had none either (its place then the last movement's), so the clicks come in order and the movement
+  between them is added up.  When 16 are waiting, what comes is added to the last.
 - Events wait while no program has the picture.  Those waiting when the picture goes back to the text,
   or when another program sets a mode, are dropped.
 - The calls are the picture's: [`KERNAL_DEVICE_NOT_OPEN`] for a program without it, or before the

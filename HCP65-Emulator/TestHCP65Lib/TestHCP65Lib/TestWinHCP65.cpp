@@ -23,6 +23,7 @@
 #include "WindowLib/FlowContainer.h"
 #include "WinHCP65Lib/WinHCP65Devices.h"
 #include "WinHCP65Lib/WinHCP65Font.h"
+#include "WinHCP65Lib/WinHCP65Input.h"
 #include "WinHCP65Lib/WinHCP65Keys.h"
 #include "WinHCP65Lib/WinHCP65Theme.h"
 #include "WinHCP65Lib/WinHCP65WindowFactory.h"
@@ -402,6 +403,92 @@ void TestWinHCP65Devices(void)
 	ORoot()->Remove(pMade);
 	pRead = NULL;
 	pMade = NULL;
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next update's place is (x, y), and the factory puts the pointer
+// there as it reads the input.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertWinHCP65UpdatePlace(Ptr<CWinHCP65WindowFactory> pFactory, CWinHCP65Input* pcInput, int32 x, int32 y)
+{
+	SInt32Vec2	sPlace;
+
+	AssertTrue(pcInput->HasEvents());
+	AssertTrue(pcInput->GetUpdatePlace(&sPlace));
+	AssertInt(x, sPlace.x);
+	AssertInt(y, sPlace.y);
+	pFactory->ReadInput();
+	pFactory->GetPointer(&sPlace);
+	AssertInt(x, sPlace.x);
+	AssertInt(y, sPlace.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each update's events and where the factory puts the pointer for them,
+// for mouse events that come before the window reads them, each with the
+// place the kernal gives it: a move, a click there, a move away; a press
+// there and a release elsewhere, and the wheel turned where it was let
+// go; a move.  An update ends where the pointer leaves the place of a
+// button or a turn, so each is taken where it happened.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65ClickPlaces(void)
+{
+	Ptr<CWinHCP65WindowFactory>	pFactory;
+	Ptr<CInput>					pInput;
+	CWinHCP65Input				cInput;
+	SInt32Vec2					sPlace;
+	uint8						uiLeft;
+
+	DataIOInit();
+	ObjectsInit();
+
+	uiLeft = 0x01;  //HCP65PS2Board.h's PS2_MOUSE_PACKET_LEFT.
+	cInput.Init();
+	pInput = OMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	AssertTrue(pInput->AddNativeInput(&cInput));
+	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory->SetInput(&cInput);
+	AssertFalse(cInput.HasEvents());
+	AssertFalse(cInput.GetUpdatePlace(&sPlace));
+
+	cInput.MouseMoved(5, 5, 0, 0, 0, 15, 15);
+	cInput.MouseMoved(5, 5, 0, uiLeft, 0, 20, 20);
+	cInput.MouseMoved(0, 0, 0, 0, uiLeft, 20, 20);
+	cInput.MouseMoved(30, 30, 0, 0, 0, 50, 50);
+	cInput.MouseMoved(0, 0, 0, uiLeft, 0, 50, 50);
+	cInput.MouseMoved(20, 10, 0, 0, uiLeft, 70, 60);
+	cInput.MouseMoved(0, 0, 1, 0, 0, 70, 60);
+	cInput.MouseMoved(20, 30, 0, 0, 0, 90, 90);
+
+	//The move and the click.
+	AssertWinHCP65UpdatePlace(pFactory, &cInput, 20, 20);
+	pInput->Update();
+	//The move away and the press.
+	AssertWinHCP65UpdatePlace(pFactory, &cInput, 50, 50);
+	pInput->Update();
+	//The release and the turn.
+	AssertWinHCP65UpdatePlace(pFactory, &cInput, 70, 60);
+	pInput->Update();
+	//The last move.
+	AssertWinHCP65UpdatePlace(pFactory, &cInput, 90, 90);
+	pInput->Update();
+	AssertFalse(cInput.HasEvents());
+	AssertFalse(cInput.GetUpdatePlace(&sPlace));
+
+	ORoot()->Remove(pFactory);
+	pFactory = NULL;
+	ORoot()->Remove(pInput);
+	pInput = NULL;
+	cInput.Kill();
 	ObjectsFlush();
 	ObjectsKill();
 	DataIOKill();
@@ -1737,6 +1824,7 @@ void TestWinHCP65(void)
 	TestWinHCP65Colours();
 	TestWinHCP65Keys();
 	TestWinHCP65Devices();
+	TestWinHCP65ClickPlaces();
 	TestWinHCP65Theme();
 	TestWinHCP65SmallFont();
 	TestWinHCP65Font();
