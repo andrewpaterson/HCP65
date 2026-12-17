@@ -91,7 +91,7 @@ Step 0  Measure, and check, before anything is built.
     c.  Whether the Video Board can show a small image at a place two registers give.  Answered by the user (R4): it
         can't, and has no room to.
     d.  How long a board's copy keeps the bus at most while DRGView shows a frame, which is how late an
-        untrusted handler's pointer would be (step 2's second way), and what a satellite's call being served adds.
+        untrusted handler's pointer would be, and what a satellite's call being served adds.
     e.  Whether the kernal needs the PS2 Board in one of MPU0's sockets (the DRGView machine has it there).
 
 Step 1  The kernal keeps the mouse.
