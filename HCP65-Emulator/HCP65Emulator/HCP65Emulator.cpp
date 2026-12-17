@@ -5,11 +5,8 @@
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "StandardLib/Objects.h"
-#include "SupportLib/ImageColour.h"
-#include "SupportLib/ImageColourConverter.h"
-#include "SupportLib/TrueTypeFont.h"
-#include "SupportLib/TrueTypeFontFactory.h"
 #include "SupportLib/FontColours.h"
+#include "EmulatorLib/EmulatorFont.h"
 #include "InputLib/Input.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/ClearCanvasDraw.h"
@@ -32,58 +29,6 @@
 #include "HCP65Emulator.h"
 #include "HCP65EmulatorTick.h"
 #include "FileMenuListener.h"
-
-
-#define HCP65_EMULATOR_FONT_CHARACTERS	" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Rasterises the glyphs from the TrueType font in white into an image in
-// the window's colour order and makes a font from them.
-//
-//////////////////////////////////////////////////////////////////////////
-Ptr<CFont> GenerateFont(const char* szFontFilename, const char* szName, float32 fPixelSize, EColourOrder eOrder)
-{
-	CTrueTypeFont			cTrueTypeFont;
-	CTrueTypeFontFactory	cFactory;
-	CImageColourRGB			cColour;
-	CChars					szCharacters;
-	Ptr<CFontDescription>	pDescription;
-	Ptr<CImage>				pImage;
-	Ptr<CFont>				pFont;
-
-	cTrueTypeFont.Init();
-	if (!cTrueTypeFont.Load((char*)szFontFilename))
-	{
-		cTrueTypeFont.Kill();
-		gcLogger.Error2(__METHOD__, " Could not load font [", szFontFilename, "].", NULL);
-		return NULL;
-	}
-
-	cColour.Init(1.0f, 1.0f, 1.0f);
-	szCharacters.Init(HCP65_EMULATOR_FONT_CHARACTERS);
-	cFactory.Init(&cTrueTypeFont, fPixelSize);
-	pDescription = cFactory.Describe((char*)szName, szCharacters.Text());
-	pImage = cFactory.Rasterise(pDescription, &cColour);
-	if (pImage.IsNotNull())
-	{
-		if (pImage->GetColourOrder() != eOrder)
-		{
-			pImage = CImageColourConverter::ConvertColour(pImage, eOrder);
-		}
-		pFont = OMalloc<CFont>(pDescription, pImage);
-	}
-	cFactory.Kill();
-	szCharacters.Kill();
-	cTrueTypeFont.Kill();
-
-	if (pFont.IsNull())
-	{
-		gcLogger.Error2(__METHOD__, " Could not make a font from [", szFontFilename, "].", NULL);
-	}
-	return pFont;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -305,7 +250,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		}
 
 		//The font is white and coloured as it is drawn.
-		pWhite = GenerateFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
+		pWhite = GenerateEmulatorFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
 		mbValid = pWhite.IsNotNull();
 	}
 
@@ -321,9 +266,9 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		mpMenuBar->SetAlignment(CSH_Stretch, CSV_Stretch);
 		pFileMenu = mpMenuBar->CreateMenu("File");
 		pHCP65Menu = mpMenuBar->CreateMenu("HCP65");
-		OMallocHeld<CHCP65ScreenDraw>(mpScreenDraw, mpTheme->GetColour(TC_Editor));
+		OMallocHeld<CEmulatorScreenDraw>(mpScreenDraw, mpTheme->GetColour(TC_Editor));
 		mpTick->SetScreen(mpScreenDraw);
-		mpScreenDraw->SetVideo((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));
+		mpScreenDraw->SetScreen((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));
 		pScreen = OMalloc<CCanvas>(mpWindow, mpScreenDraw);
 		pScreen->SetDrawnEveryPaint(true);  //The emulated screen changes every tick without telling the canvas.
 		pScreen->SetAlignment(CSH_Stretch, CSV_Stretch);
@@ -394,7 +339,7 @@ void CHCP65EmulatorApp::Class(void)
 	U_Unknown(CComponentInput, mcComponentInput);
 	U_Unknown(CHCP65PS2Keyboard, mcKeyboard);
 	U_Unknown(CHCP65PS2Mouse, mcMouse);
-	U_Unknown(CHCP65SNESKeys, mcSNESKeys);
+	U_Unknown(CSNESKeys, mcSNESKeys);
 	M_Pointer(mpMappingDialog);
 	M_Pointer(mpScreenDraw);
 	M_Pointer(mpLCDDraw);
@@ -634,19 +579,19 @@ void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::ShowSNESMappings(void)
 {
-	const char*	aszKeys[HCP65_SNES_KEYS_BUTTONS];
+	const char*	aszKeys[SNES_KEYS_BUTTONS];
 	size		uiMapping;
 	int			i;
 
 	OMallocHeld<CSNESMappingDialog>(mpMappingDialog, mpWindow, &msDialogLook, mpTheme, &mcSNESKeys, mcSNESKeys.GetController(0));
 	if (mpMappingDialog->Show())
 	{
-		for (i = 0; i < HCP65_SNES_KEYS_BUTTONS; i++)
+		for (i = 0; i < SNES_KEYS_BUTTONS; i++)
 		{
 			aszKeys[i] = mpMappingDialog->GetKey(i);
 		}
 		uiMapping = mcSNESKeys.SetMapping(mpMappingDialog->GetMappingName(), aszKeys);
-		if (uiMapping == HCP65_SNES_KEYS_NONE)
+		if (uiMapping == SNES_KEYS_NONE)
 		{
 			gcLogger.Error2(__METHOD__, " A mapping needs a name, not [", mpMappingDialog->GetMappingName(), "], and there can be only so many.", NULL);
 		}
@@ -688,7 +633,7 @@ void CHCP65EmulatorApp::MakeLCDRow(void)
 
 	pControllers = OMalloc<CForm>(mpWindow, &msDialogLook);
 	pControllers->SetAlignment(CSH_Left, CSV_Center);
-	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
+	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		snprintf(szLabel, sizeof(szLabel), "Controller %d", i + 1);
 		mapControllers[i] = OMalloc<CComboBox>(mpWindow, mpTheme);
@@ -730,7 +675,7 @@ void CHCP65EmulatorApp::ShowLCDRow(void)
 	{
 		return;
 	}
-	bWanted = mcSNESKeys.HasBoard();
+	bWanted = mcSNESKeys.HasControllers();
 	if (bWanted && !mbLCDRowShown)
 	{
 		mpMain->AddComponent(mpLCDRow, 0, 2, 1, 1, 1, 0);
@@ -758,7 +703,7 @@ void CHCP65EmulatorApp::FillControllers(void)
 	int		iController;
 
 	mbFillingControllers = true;
-	for (iController = 0; iController < HCP65_SNES_CONTROLLERS; iController++)
+	for (iController = 0; iController < SNES_CONTROLLERS; iController++)
 	{
 		if (mapControllers[iController].IsNotNull())
 		{
@@ -790,12 +735,12 @@ void CHCP65EmulatorApp::ControllerChosen(CComboBox* pcCombo)
 	{
 		return;
 	}
-	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
+	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		if (&mapControllers[i] == pcCombo)
 		{
 			iSelected = pcCombo->GetSelected();
-			mcSNESKeys.SetController(i, (iSelected < 0) ? HCP65_SNES_KEYS_NONE : (size)iSelected);
+			mcSNESKeys.SetController(i, (iSelected < 0) ? SNES_KEYS_NONE : (size)iSelected);
 		}
 	}
 	WriteMachine();
@@ -991,7 +936,7 @@ void CHCP65EmulatorApp::PlugInDevices(void)
 
 	if (mpScreenDraw.IsNotNull())
 	{
-		mpScreenDraw->SetVideo((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));
+		mpScreenDraw->SetScreen((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));
 	}
 	mcSNESKeys.Attach((CHCP65LCDBoard*)mcMainboard.FindBoard(HCP65_LCD_BOARD_NAME));
 	if (mpLCDDraw.IsNotNull())

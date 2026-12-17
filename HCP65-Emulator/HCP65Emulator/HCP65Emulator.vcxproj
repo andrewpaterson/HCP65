@@ -173,11 +173,6 @@
     <ClCompile Include="BoardScene.cpp" />
     <ClCompile Include="BoardSpin.cpp" />
     <ClCompile Include="HCP65LCDDraw.cpp" />
-    <ClCompile Include="HCP65ScreenDraw.cpp" />
-    <ClCompile Include="HCP65SNESKeys.cpp" />
-    <ClCompile Include="SNESControllerDraw.cpp" />
-    <ClCompile Include="SNESKeyField.cpp" />
-    <ClCompile Include="SNESMappingDialog.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HCP65Emulator.h" />
@@ -190,11 +185,6 @@
     <ClInclude Include="BoardScene.h" />
     <ClInclude Include="BoardSpin.h" />
     <ClInclude Include="HCP65LCDDraw.h" />
-    <ClInclude Include="HCP65ScreenDraw.h" />
-    <ClInclude Include="HCP65SNESKeys.h" />
-    <ClInclude Include="SNESControllerDraw.h" />
-    <ClInclude Include="SNESKeyField.h" />
-    <ClInclude Include="SNESMappingDialog.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">
@@ -241,6 +231,9 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\EmulatorDebugLib\EmulatorDebugLib.vcxproj">
       <Project>{f13e4923-1574-4f23-984b-ae4b0b4e7d24}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\EmulatorLib\EmulatorLib.vcxproj">
+      <Project>{4b0c6a1e-7d35-4e82-9f14-a2c85d3e6b71}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\KicadLib\KicadLib.vcxproj">
       <Project>{65d94101-60ae-4078-ab08-6678078e07d3}</Project>

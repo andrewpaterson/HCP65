@@ -54,11 +54,12 @@ kernal only finds the broken canary at the program's next call.
 ([`CHCP65SDCard::SaveCard`]): what the HCP65 made of the card, for a test's output files.  The card's own file is
 left as it was, so the next run starts from the same card.
 
-The HCP65 runs on a thread of its own, [`CHCP65EmulatorRunner`], not in the window's ticks: a modal dialog stops
+The HCP65 runs on a thread of its own, [`CHCP65EmulatorRunner`] (EmulatorLib's [`CEmulatorRunner`], which the SFT's
+emulator runs on too, with what the HCP65 adds), not in the window's ticks: a modal dialog stops
 the ticks, and the machine must keep running under it.  The runner runs the HCP65 to where its clock should be by
 now, at most 100 ms of its time at once, and sleeps when it is there; when the host falls behind, the HCP65 slows
 down rather than catching up in a burst.  Anything else that changes the HCP65 (a reset, a board change, a debugger
-request) pauses the runner first ([`CHCP65EmulatorRunner::Pause`]), and its clock starts again from where it
+request) pauses the runner first ([`CEmulatorRunner::Pause`]), and its clock starts again from where it
 stopped.  With a debugger attached the debugger runs it, and the HCP65's time stands still while it is stopped.
 
 On Mainboard Full the app makes MPU1 and MPU2 where the description fits them, each with the boot ROM MPU0 has and
@@ -69,7 +70,7 @@ processors after MPU0 ([`CHCP65DebugTarget::SetMachine`], `MultiprocessingPlan.t
 bursts, or an instruction each in turn in the exact mode (the description's `<Mainboard Interleave="Instruction">`,
 [Running the processors together](hardware.md#running-the-processors-together)).
 
-`--fast` ([`CHCP65EmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
+`--fast` ([`CEmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
 and again at once, never sleeping, so the HCP65 runs as fast as the host can, about 290M cycles a second on a fast
 host (Release x64, `large.exe`: 2.3 s for what takes 19.5 s at 25MHz).  The HCP65's time then has nothing to do with
 the host's, so sound and anything timed by the host's clock are wrong; the program's own timers count the HCP65's
@@ -77,9 +78,9 @@ cycles, as ever.
 
 What the window shows comes from the boards across that thread boundary, under each board's lock:
 
-- The screen ([`CHCP65ScreenDraw`]) is the first Video Board's last whole frame, scaled by a whole number so its
+- The screen ([`CEmulatorScreenDraw`]) is the first Video Board's last whole frame, scaled by a whole number so its
   pixels stay square.  It has the focus, and gives each host key going down and up to the [`CHCP65PS2Keyboard`] on
-  port 1 of the first PS2 Board, and to the SNES controller whose mapping has the key ([`CHCP65SNESKeys`]).
+  port 1 of the first PS2 Board, and to the SNES controller whose mapping has the key ([`CSNESKeys`]).
 - Under it, while there is an LCD and SNES Board, its display ([`CHCP65LCDDraw`]) and a combo box per controller
   choosing its key mapping.  The mappings are the emulator's, in `SNESMappings.xml` beside it, edited in the SNES
   Key Mappings dialog ([`CSNESMappingDialog`]), whose OK also gives the first controller the mapping it shows.  A
@@ -249,7 +250,7 @@ calls.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
   display and controllers are wired to the window.  A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while the
   host's pointer is over the screen the mouse moves as far as the pointer does in the HCP65's picture
-  ([`CHCP65PS2Mouse::Point`], [`CHCP65ScreenDraw::PicturePoint`]), so a pointer the HCP65 moves a pixel a count stays
+  ([`CHCP65PS2Mouse::Point`], [`CEmulatorScreenDraw::PicturePoint`]), so a pointer the HCP65 moves a pixel a count stays
   under the host's; one it moves faster or slower drifts.  The host's buttons and wheel are the mouse's.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL

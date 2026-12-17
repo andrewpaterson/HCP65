@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The HCP65 emulator's SNES controller key mappings (HCP65 menu, SNES Key Mappings). -->
+<!-- The emulator's SNES controller key mappings (its SNES Key Mappings dialog). -->
 <SNESMappings>
 	<Mapping Name="Arrows">
 		<Button Name="B" Key="Z"/>

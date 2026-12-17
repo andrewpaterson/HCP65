@@ -275,8 +275,8 @@ void TestHCP65LCDBoard(void)
 	//The SNES controllers: 0 is pressed, the high register the first eight buttons, nothing plugged in reads $FF.
 	AssertInt(0xFF, cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_SNES_1_LOW));
 	AssertInt(0xFF, cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_SNES_1_HIGH));
-	cLCD.SetButtons(0, HCP65_SNES_B | HCP65_SNES_START | HCP65_SNES_A | HCP65_SNES_R);
-	cLCD.SetButtons(1, HCP65_SNES_RIGHT | HCP65_SNES_L);
+	cLCD.SetButtons(0, SNES_B | SNES_START | SNES_A | SNES_R);
+	cLCD.SetButtons(1, SNES_RIGHT | SNES_L);
 	AssertInt(0xF6, cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_SNES_1_HIGH));
 	AssertInt(0xF6, cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_SNES_1_LOW));
 	AssertInt(0x7F, cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_SNES_2_HIGH));

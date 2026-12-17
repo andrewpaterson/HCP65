@@ -86,7 +86,7 @@ void CHCP65EmulatorTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliecon
 // The screen whose frames the ticks take.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHCP65EmulatorTick::SetScreen(Ptr<CHCP65ScreenDraw> pScreen)
+void CHCP65EmulatorTick::SetScreen(Ptr<CEmulatorScreenDraw> pScreen)
 {
 	mpScreen = pScreen;
 }

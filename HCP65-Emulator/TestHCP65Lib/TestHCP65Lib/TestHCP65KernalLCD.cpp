@@ -169,7 +169,7 @@ void TestHCP65KernalLCD(STestKernal* psKernal)
 	AssertTrue(puiStage != NULL);
 	TestConsoleSprites(&sConsole, puiStage, false);
 	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iStart, &iRight));
-	pcLCD->SetButtons(0, HCP65_SNES_RIGHT);
+	pcLCD->SetButtons(0, SNES_RIGHT);
 	for (i = 0; i < 60; i++)
 	{
 		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
@@ -188,7 +188,7 @@ void TestHCP65KernalLCD(STestKernal* psKernal)
 	}
 	AssertTrue(TestSpritesFrame(&sConsole, puiStage, &iMoved, &iRight));
 	AssertInt(iStart, iMoved);
-	pcLCD->SetButtons(0, HCP65_SNES_LEFT);
+	pcLCD->SetButtons(0, SNES_LEFT);
 	for (i = 0; i < 20; i++)
 	{
 		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
@@ -202,7 +202,7 @@ void TestHCP65KernalLCD(STestKernal* psKernal)
 	AssertTrue(iMoved < iStart - 20);
 
 	//At the right of the stage she is across the flower, which is in front of her: all of its pixels are the stage's.
-	pcLCD->SetButtons(0, HCP65_SNES_RIGHT);
+	pcLCD->SetButtons(0, SNES_RIGHT);
 	for (i = 0; i < 400; i++)
 	{
 		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);

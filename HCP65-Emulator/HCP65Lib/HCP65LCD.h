@@ -2,6 +2,7 @@
 #define __HCP65_LCD_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/Mutex.h"
+#include "EmulatorLib/SNESControllers.h"
 #include "HCP65Device.h"
 
 
@@ -30,21 +31,6 @@
 #define HCP65_LCD_SNES_2_LOW			0x0A	//R: controller 2's, the same.
 #define HCP65_LCD_SNES_2_HIGH			0x0B
 
-//A controller's buttons, set when pressed, in the order it sends them.
-#define HCP65_SNES_B					0x0001
-#define HCP65_SNES_Y					0x0002
-#define HCP65_SNES_SELECT				0x0004
-#define HCP65_SNES_START				0x0008
-#define HCP65_SNES_UP					0x0010
-#define HCP65_SNES_DOWN					0x0020
-#define HCP65_SNES_LEFT					0x0040
-#define HCP65_SNES_RIGHT				0x0080
-#define HCP65_SNES_A					0x0100
-#define HCP65_SNES_X					0x0200
-#define HCP65_SNES_L					0x0400
-#define HCP65_SNES_R					0x0800
-#define HCP65_SNES_BUTTONS				0x0FFF
-#define HCP65_SNES_CONTROLLERS			2
 #define HCP65_SNES_XML_TAG				"Controller"	//A controller's keys in the board's <Board> tag (LoadXML).
 
 #define HCP65_LCD_COLUMNS				16
@@ -144,7 +130,7 @@ protected:
 //Which of the host's keys drive each controller is the emulator's (HCP65Emulator's key mappings), kept with the board
 //by name: LoadXML reads <Controller Port="n" Keys="name"/> (n 1 or 2) and SaveXML writes one for each controller that
 //has a name.  No name is a controller that isn't plugged in.
-class CHCP65LCDBoard : public CHCP65Device
+class CHCP65LCDBoard : public CHCP65Device, public CSNESControllers
 {
 protected:
 	CDeviceROM			mcROM;
@@ -154,9 +140,9 @@ protected:
 	uint8				muiData;			//The byte latched for DB.
 	uint64				muiCycle;			//The cycle being accessed (CatchUp).
 	bool				mbPoweredOn;
-	uint16				mauiButtons[HCP65_SNES_CONTROLLERS];	//Pressed, as HCP65_SNES_*.
-	uint16				mauiLatched[HCP65_SNES_CONTROLLERS];	//What the latches hold, as the buttons.
-	CChars				maszKeys[HCP65_SNES_CONTROLLERS];		//Each controller's key mapping's name, empty for none.
+	uint16				mauiButtons[SNES_CONTROLLERS];	//Pressed, as SNES_*.
+	uint16				mauiLatched[SNES_CONTROLLERS];	//What the latches hold, as the buttons.
+	CChars				maszKeys[SNES_CONTROLLERS];		//Each controller's key mapping's name, empty for none.
 
 public:
 	void	Init(void);
@@ -169,9 +155,9 @@ public:
 	void	Reset(void) override;
 	void	CatchUp(uint64 uiCycle) override;
 
-	void	SetButtons(int iController, uint16 uiButtons);
-	void		SetKeys(int iController, const char* szKeys);
-	const char*	GetKeys(int iController);
+	void	SetButtons(int iController, uint16 uiButtons) override;
+	void		SetKeys(int iController, const char* szKeys) override;
+	const char*	GetKeys(int iController) override;
 	void	GetPicture(SHCP65LCDPicture* psPicture, uint64 uiCycle);
 	bool	IsBusy(void);
 	uint8	GetDDRAM(uint8 uiAddress);

@@ -1,7 +1,7 @@
 #ifndef __HCP65_EMULATOR_TICK_H__
 #define __HCP65_EMULATOR_TICK_H__
 #include "WindowLib/WindowTick.h"
-#include "HCP65ScreenDraw.h"
+#include "EmulatorLib/EmulatorScreenDraw.h"
 
 
 class CHCP65;
@@ -24,7 +24,7 @@ protected:
 	CHCP65Audio*			mpcAudio;
 	Ptr<CHCP65SoundVoice>	mpSoundVoice;
 	CHCP65EmulatorRunner*	mpcRunner;
-	Ptr<CHCP65ScreenDraw>	mpScreen;
+	Ptr<CEmulatorScreenDraw>	mpScreen;
 	int64					miStopTime;				//HCP65_EMULATOR_SECONDS (environment): the window stops after it, or -1.
 	int64					miReportTime;			//HCP65_EMULATOR_TRACE (environment): when the next report is printed, or -1.
 
@@ -34,7 +34,7 @@ public:
 	void	Free(void) override;
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 	void	SetAudio(CHCP65Audio* pcAudio);
-	void	SetScreen(Ptr<CHCP65ScreenDraw> pScreen);
+	void	SetScreen(Ptr<CEmulatorScreenDraw> pScreen);
 
 protected:
 	void	Report(Ptr<CWindow> pWindow, int64 iTotalTimeInMillieconds);

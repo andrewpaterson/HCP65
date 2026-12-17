@@ -732,7 +732,7 @@ void CHCP65LCDBoard::Init(void)
 	muiData = 0;
 	muiCycle = 0;
 	mbPoweredOn = false;
-	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
+	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		mauiButtons[i] = 0;
 		mauiLatched[i] = 0;
@@ -749,7 +749,7 @@ void CHCP65LCDBoard::Kill(void)
 {
 	int		i;
 
-	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
+	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		maszKeys[i].Kill();
 	}
@@ -903,15 +903,15 @@ uint8 CHCP65LCDBoard::ReadController(int iController, bool bHigh)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// iController's buttons now, as HCP65_SNES_*: 0 for none pressed or for
+// iController's buttons now, as SNES_*: 0 for none pressed or for
 // no controller plugged in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65LCDBoard::SetButtons(int iController, uint16 uiButtons)
 {
-	if ((iController >= 0) && (iController < HCP65_SNES_CONTROLLERS))
+	if ((iController >= 0) && (iController < SNES_CONTROLLERS))
 	{
-		mauiButtons[iController] = (uint16)(uiButtons & HCP65_SNES_BUTTONS);
+		mauiButtons[iController] = (uint16)(uiButtons & SNES_BUTTONS);
 	}
 }
 
@@ -934,7 +934,7 @@ bool CHCP65LCDBoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 		{
 			return HCP65XMLError(pszError, pcController, "Expected <" HCP65_SNES_XML_TAG ">", NULL);
 		}
-		if (!HCP65XMLNumber(pcController, "Port", true, HCP65_SNES_CONTROLLERS, 0, &uiPort, pszError))
+		if (!HCP65XMLNumber(pcController, "Port", true, SNES_CONTROLLERS, 0, &uiPort, pszError))
 		{
 			return false;
 		}
@@ -958,7 +958,7 @@ void CHCP65LCDBoard::SaveXML(CXMLWriter* pcWriter)
 {
 	int		i;
 
-	for (i = 0; i < HCP65_SNES_CONTROLLERS; i++)
+	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		if (!maszKeys[i].Empty())
 		{
@@ -978,7 +978,7 @@ void CHCP65LCDBoard::SaveXML(CXMLWriter* pcWriter)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65LCDBoard::SetKeys(int iController, const char* szKeys)
 {
-	if ((iController >= 0) && (iController < HCP65_SNES_CONTROLLERS))
+	if ((iController >= 0) && (iController < SNES_CONTROLLERS))
 	{
 		maszKeys[iController].Set(szKeys ? szKeys : "");
 	}
@@ -987,7 +987,7 @@ void CHCP65LCDBoard::SetKeys(int iController, const char* szKeys)
 
 const char* CHCP65LCDBoard::GetKeys(int iController)
 {
-	if ((iController >= 0) && (iController < HCP65_SNES_CONTROLLERS))
+	if ((iController >= 0) && (iController < SNES_CONTROLLERS))
 	{
 		return maszKeys[iController].Text();
 	}

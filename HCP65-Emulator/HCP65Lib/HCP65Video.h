@@ -1,6 +1,7 @@
 #ifndef __HCP65_VIDEO_H__
 #define __HCP65_VIDEO_H__
 #include "BaseLib/Mutex.h"
+#include "EmulatorLib/EmulatorScreen.h"
 #include "HCP65Device.h"
 
 
@@ -82,7 +83,7 @@
 //The frames drawn are for the host: GetFrame copies the last whole one, under a lock, as the host may take them on
 //another thread; IsSignal and NumFrames take the lock too.  There is no picture while the clock is stopped, the output is off, the timing can't make a frame or
 //the board is held in reset.  The signal delay and the sync polarities change nothing in the picture.
-class CHCP65VideoBoard : public CHCP65Device
+class CHCP65VideoBoard : public CHCP65Device, public CEmulatorScreen
 {
 protected:
 	CDeviceROM	mcROM;
@@ -146,15 +147,15 @@ public:
 	bool		IsMemoryChipWatched(int iChip) override;
 	void		WriteMemoryChip(int iChip, uint32 uiOffset, uint8 uiValue) override;
 
-	bool		GetFrame(uint32* puiDest, uint32 uiMaxWidth, uint32 uiMaxHeight, uint32* puiWidth, uint32* puiHeight);
-	uint64		NumFrames(void);
-	bool		IsSignal(void);
+	bool		GetFrame(uint32* puiDest, uint32 uiMaxWidth, uint32 uiMaxHeight, uint32* puiWidth, uint32* puiHeight) override;
+	uint64		NumFrames(void) override;
+	bool		IsSignal(void) override;
 	uint64		GetPixelClockRate(void) const;
 	uint32		GetLineLength(void) const;
 	uint32		GetActiveWidth(void) const;
 	uint32		GetFrameLines(void) const;
 	uint32		GetActiveLines(void) const;
-	uint32		GetPixelRepeat(void) const;
+	uint32		GetPixelRepeat(void) const override;
 	uint16		GetLine(void) const;
 	uint32		GetShownFrameChanges(void) const;
 	uint64		GetMostCyclesAway(void) const;

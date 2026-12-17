@@ -13,7 +13,7 @@
 #define HCP65_EMULATOR_ARGUMENT_KEEP	"--keep-card"	//A file the first SD Card Board's card 0 is written to as the emulator closes.
 #define HCP65_EMULATOR_ARGUMENT_FAST	"--fast"		//The HCP65 runs as fast as the host can, not at its clock rate.
 #define HCP65_EMULATOR_ARGUMENT_GDI		"--gdi"			//The window drawn and presented through GDI (X11Lib on Linux), not Vulkan.
-#define HCP65_EMULATOR_SNES_MAPPINGS	"SNESMappings.xml"	//The SNES controllers' key mappings (CHCP65SNESKeys).
+#define HCP65_EMULATOR_SNES_MAPPINGS	"SNESMappings.xml"	//The SNES controllers' key mappings (CSNESKeys).
 #define HCP65_EMULATOR_CONTROLLER_WIDTH	180		//Pixels, a controller's combo box,
 #define HCP65_EMULATOR_CONTROLLER_GAP	24		//and between the LCD and them.
 
@@ -32,7 +32,7 @@
 #include "HCP65Lib/HCP65PS2Keyboard.h"
 #include "HCP65Lib/HCP65PS2Mouse.h"
 #include "HCP65Lib/HCP65UARTPrinter.h"
-#include "HCP65ScreenDraw.h"
+#include "EmulatorLib/EmulatorScreenDraw.h"
 #include "HCP65LCDDraw.h"
 #include "WindowLib/ComboBox.h"
 #include "WindowLib/GridContainer.h"
@@ -41,8 +41,8 @@
 #include "FileMenuListener.h"
 #include "HCP65MenuListener.h"
 #include "BoardConfigurationDialog.h"
-#include "SNESMappingDialog.h"
-#include "HCP65SNESKeys.h"
+#include "EmulatorLib/SNESMappingDialog.h"
+#include "EmulatorLib/SNESKeys.h"
 #include "HCP65SoundVoice.h"
 #include "HCP65EmulatorTick.h"
 #include "EmulatorDebugLib/EmulatorDebugger.h"
@@ -60,9 +60,9 @@
 //
 //A keyboard (CHCP65PS2Keyboard) is plugged into port 1 of the first PS2 Board, if there is one, and a mouse
 //(CHCP65PS2Mouse) into port 2: while the host's pointer is over the screen the mouse moves as far as the pointer
-//does in the HCP65's picture, and the host's buttons and wheel are its.  The HCP65's screen shows the first Video Board's picture (CHCP65ScreenDraw); it takes the host's keys while it has
+//does in the HCP65's picture, and the host's buttons and wheel are its.  The HCP65's screen shows the first Video Board's picture (CEmulatorScreenDraw); it takes the host's keys while it has
 //the focus, which it has from the start, and gives each going down and up to the keyboard, and to a SNES controller
-//whose keys have it (CHCP65SNESKeys) as well: a program reading a controller sees its keys typed too.  Under it, while
+//whose keys have it (CSNESKeys) as well: a program reading a controller sees its keys typed too.  Under it, while
 //there is an LCD and SNES Board, is the first one's display (CHCP65LCDDraw) with a combo box for each of its
 //controllers to its right: the controller's key mapping, or that it isn't plugged in.  Choosing one writes the
 //description, with the board, and gives the screen the focus back; the HCP65 isn't reset.  The key mappings are read
@@ -102,13 +102,13 @@ protected:
 	CComponentInput			mcComponentInput;
 	CHCP65PS2Keyboard		mcKeyboard;
 	CHCP65PS2Mouse			mcMouse;
-	CHCP65SNESKeys			mcSNESKeys;		//The host's keys on the first LCD and SNES Board's controllers.
+	CSNESKeys				mcSNESKeys;		//The host's keys on the first LCD and SNES Board's controllers.
 	CHCP65UARTPrinter		mcUARTPrinter;	//What the first UART Board's TTL port sends, to standard output.
 	Ptr<CSNESMappingDialog>		mpMappingDialog;	//While it's shown.
-	Ptr<CHCP65ScreenDraw>	mpScreenDraw;
+	Ptr<CEmulatorScreenDraw>	mpScreenDraw;
 	Ptr<CHCP65LCDDraw>		mpLCDDraw;		//The first LCD and SNES Board's display, under the screen,
 	Ptr<CGridContainer>		mpLCDRow;		//in this row with the controllers' combo boxes to its right.
-	Ptr<CComboBox>			mapControllers[HCP65_SNES_CONTROLLERS];
+	Ptr<CComboBox>			mapControllers[SNES_CONTROLLERS];
 	Ptr<CGridContainer>		mpMain;
 	Ptr<CCanvas>			mpScreen;
 	bool					mbLCDRowShown;
