@@ -754,12 +754,14 @@ void TestHCP65KernalPointerFollow(STestKernal* psKernal)
 		}
 		else if (bLook && (iStep == 4) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_AGAIN) && TestKernalPointerDrawnIs(pcVideo, NULL, 0, 0, 0, 0))
 		{
+			AssertFalse(cHCP65.GetDebugPort()->IsPointerShown());
 			cMouse.Move(50, 0);
 			cMouse.Point(201, 150);
 			iStep = 5;
 		}
 		else if (bLook && (iStep == 5) && (sStatus.uiUserValue == TEST_HCP65_FOLLOW_SHOWN_AGAIN) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerArrow, 8, 12, 201, 150))
 		{
+			AssertTrue(cHCP65.GetDebugPort()->IsPointerShown());
 			cMouse.Point(202, 150);
 			iStep = 6;
 		}

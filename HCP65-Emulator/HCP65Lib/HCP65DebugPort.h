@@ -147,6 +147,7 @@ public:
 	bool				IsProcessRunning(uint8 uiProcess) const;
 	const SHCP65DebugSlotTable*	GetSlots(void) const;
 	bool				GetPointerPlace(int* piX, int* piY, uint8* puiTaken) override;
+	bool				IsPointerShown(void) const;
 	size				NumCoprocessors(void) const;
 	SHCP65DebugCoprocessor*	GetCoprocessor(size uiIndex);
 	bool				TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest);

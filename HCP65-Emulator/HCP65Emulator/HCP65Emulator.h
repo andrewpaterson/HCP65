@@ -61,7 +61,8 @@
 //A keyboard (CHCP65PS2Keyboard) is plugged into port 1 of the first PS2 Board, if there is one, and a mouse
 //(CHCP65PS2Mouse) into port 2: while there is a picture the mouse moves as far as the host's pointer does in it (the
 //picture's nearest pixel while the pointer is outside it), and while the kernal shows its pointer the mouse keeps it
-//under the host's (CHCP65PS2Mouse::Follow, from MPU0's debug port); the host's buttons and wheel are its.  The HCP65's screen shows the first Video Board's picture (CEmulatorScreenDraw); it takes the host's keys while it has
+//under the host's (CHCP65PS2Mouse::Follow, from MPU0's debug port), which isn't shown over the picture then
+//(UpdatePointer); the host's buttons and wheel are its.  The HCP65's screen shows the first Video Board's picture (CEmulatorScreenDraw); it takes the host's keys while it has
 //the focus, which it has from the start, and gives each going down and up to the keyboard, and to a SNES controller
 //whose keys have it (CSNESKeys) as well: a program reading a controller sees its keys typed too.  Under it, while
 //there is an LCD and SNES Board, is the first one's display (CHCP65LCDDraw) with a combo box for each of its
@@ -112,6 +113,8 @@ protected:
 	Ptr<CComboBox>			mapControllers[SNES_CONTROLLERS];
 	Ptr<CGridContainer>		mpMain;
 	Ptr<CCanvas>			mpScreen;
+	SInt32Vec2				msPointer;		//Where the host's pointer last was over mpScreen,
+	bool					mbPointer;		//once it has been.
 	bool					mbLCDRowShown;
 	bool					mbFillingControllers;	//The combo boxes' items are being put in, not chosen.
 	bool					mbValid;
@@ -131,6 +134,7 @@ public:
 
 	void	ShowBoardConfiguration(void);
 	void	ShowSNESMappings(void);
+	void	UpdatePointer(void);
 
 protected:
 	void	KeepCard(void);

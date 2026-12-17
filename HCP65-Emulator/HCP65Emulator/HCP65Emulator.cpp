@@ -101,6 +101,8 @@ void CHCP65EmulatorApp::Init(void)
 	mcUARTPrinter.Init(stdout);
 	mbLCDRowShown = false;
 	mbFillingControllers = false;
+	msPointer.Init(0, 0);
+	mbPointer = false;
 	memset(&msDialogLook, 0, sizeof(msDialogLook));
 	mszMachine.Init();
 	mszKeepCard.Init();
@@ -283,6 +285,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		pMain->AddComponent(pScreen, 0, 1, 1, 1, 1, 1);
 		mpMain = pMain;
 		mpScreen = pScreen;
+		mpTick->SetApp(this);
 		MakeLCDRow();
 		ShowLCDRow();
 		mpWindow->SetContainer(pMain);
@@ -349,6 +352,8 @@ void CHCP65EmulatorApp::Class(void)
 	M_Pointer(mapControllers[1]);
 	M_Pointer(mpMain);
 	M_Pointer(mpScreen);
+	U_2Int32(msPointer);
+	U_Bool(mbPointer);
 	U_Bool(mbLCDRowShown);
 	U_Bool(mbFillingControllers);
 	U_Bool(mbValid);
@@ -554,6 +559,7 @@ void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 	{
 		OMallocHeld<CBoardSceneDraw>(mpBoardScene, mpTheme, CBoardSceneDraw::HasMainboardModel(eMainboard) ? eMainboard : HMB_Small);
 	}
+	mpScreen->SetCursor(NC_Arrow);  //The window doesn't tick under a dialog, nor the mouse follow the pointer.
 	OMallocHeld<CBoardConfigurationDialog>(mpBoardDialog, mpWindow, &msDialogLook, &mcMainboard, mpBoardScene);
 	if (mpBoardDialog->Show())
 	{
@@ -584,6 +590,7 @@ void CHCP65EmulatorApp::ShowSNESMappings(void)
 	size		uiMapping;
 	int			i;
 
+	mpScreen->SetCursor(NC_Arrow);  //As for ShowBoardConfiguration's.
 	OMallocHeld<CSNESMappingDialog>(mpMappingDialog, mpWindow, &msDialogLook, mpTheme, &mcSNESKeys, mcSNESKeys.GetController(0));
 	if (mpMappingDialog->Show())
 	{
@@ -1033,25 +1040,62 @@ bool CHCP65EmulatorApp::MouseButton(const char* szName, bool bDown)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The host's pointer moved over the screen: the mouse moves as far as the
-// pointer did in the HCP65's picture (CHCP65PS2Mouse::Point), and keeps
-// the kernal's pointer under it while it is shown (Follow).  Outside the
-// picture the point is the picture's nearest pixel, so the kernal's
-// pointer waits at the edge; with no picture there is no point.
+// The host's pointer moved over the screen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::MovementAction(SComponentInputEvent* psEvent)
 {
-	int	iX;
-	int	iY;
+	msPointer.Init(psEvent->x, psEvent->y);
+	mbPointer = true;
+	UpdatePointer();
+}
 
-	if (mpScreenDraw->PicturePoint(mpScreen->GetActualSize(), psEvent->x, psEvent->y, &iX, &iY))
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse moves as far as the host's pointer did in the HCP65's picture
+// (CHCP65PS2Mouse::Point), and keeps the kernal's pointer under it while
+// it is shown (Follow).  Outside the picture the point is the picture's
+// nearest pixel, so the kernal's pointer waits at the edge; with no
+// picture there is no point.
+//
+// The host's pointer isn't shown over the picture while the kernal shows
+// its own there.  It is over the background around the picture, and while
+// the kernal's can't move: the HCP65 stopped, or no PS2 Board for the
+// mouse.
+//
+// Each tick too: with the host's pointer still, a program shows and hides
+// its pointer, and changes the mode, which puts another pixel of the
+// picture under the host's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorApp::UpdatePointer(void)
+{
+	ENativeCursor	eCursor;
+	int				iX;
+	int				iY;
+
+	if (!mbPointer)
+	{
+		return;
+	}
+	if (mpScreenDraw->PicturePoint(mpScreen->GetActualSize(), msPointer.x, msPointer.y, &iX, &iY))
 	{
 		mcMouse.Point(iX, iY);
 	}
 	else
 	{
 		mcMouse.Unpoint();
+	}
+
+	eCursor = NC_Arrow;
+	if (mcMouse.GetPort() && mcRunner.IsPointerLive() && mpScreenDraw->InPicture(mpScreen->GetActualSize(), msPointer.x, msPointer.y))
+	{
+		eCursor = NC_Hidden;
+	}
+	if (mpScreen->GetCursor() != eCursor)
+	{
+		mpScreen->SetCursor(eCursor);
 	}
 }
 

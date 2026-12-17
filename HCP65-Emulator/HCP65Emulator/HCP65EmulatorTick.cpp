@@ -6,6 +6,7 @@
 #include "HCP65Lib/HCP65Audio.h"
 #include "HCP65SoundVoice.h"
 #include "HCP65EmulatorRunner.h"
+#include "HCP65Emulator.h"
 #include "HCP65EmulatorTick.h"
 
 
@@ -22,6 +23,7 @@ void CHCP65EmulatorTick::Init(CHCP65* pcHCP65, CHCP65Audio* pcAudio, Ptr<CHCP65S
 	mpcAudio = pcAudio;
 	mpSoundVoice = pSoundVoice;
 	mpcRunner = pcRunner;
+	mpcApp = NULL;
 	miStopTime = getenv("HCP65_EMULATOR_SECONDS") ? (int64)atoi(getenv("HCP65_EMULATOR_SECONDS")) * 1000 : -1;
 	miReportTime = getenv("HCP65_EMULATOR_TRACE") ? 0 : -1;
 
@@ -41,6 +43,7 @@ void CHCP65EmulatorTick::Class(void)
 	M_Pointer(mpSoundVoice);
 	U_Pointer(mpcRunner);
 	M_Pointer(mpScreen);
+	U_Pointer(mpcApp);
 	U_Int64(miStopTime);
 	U_Int64(miReportTime);
 }
@@ -78,6 +81,10 @@ void CHCP65EmulatorTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliecon
 	{
 		mpScreen->Update();
 	}
+	if (mpcApp)
+	{
+		mpcApp->UpdatePointer();
+	}
 }
 
 
@@ -89,6 +96,17 @@ void CHCP65EmulatorTick::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliecon
 void CHCP65EmulatorTick::SetScreen(Ptr<CEmulatorScreenDraw> pScreen)
 {
 	mpScreen = pScreen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The app whose UpdatePointer the ticks call.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorTick::SetApp(CHCP65EmulatorApp* pcApp)
+{
+	mpcApp = pcApp;
 }
 
 

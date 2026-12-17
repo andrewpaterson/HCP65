@@ -271,6 +271,12 @@ or kept across a mode, comes to the host's.  Decisions:
 - Corrections are made while a button is down too (Q2): after the first they are a pixel or two.
 - It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
   kernal, another system), and while there is no picture.
+- The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts another
+  pixel of the picture under a pointer that is still.
+- The host's pointer isn't shown over the picture while the kernal's is ([`NC_Hidden`],
+  [`CHCP65EmulatorApp::UpdatePointer`]), so there is one pointer to see.  It is shown over the background around the
+  picture and the menus, and while the kernal's can't move: the HCP65 paused, stopped or stopped by a debugger
+  ([`CHCP65EmulatorRunner::IsPointerLive`]), under a dialog, and with no PS2 Board.
 - Nothing of this is on a real board.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL

@@ -2,6 +2,7 @@
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65Machine.h"
+#include "EmulatorDebugLib/EmulatorDebugger.h"
 #include "HCP65EmulatorRunner.h"
 
 
@@ -19,6 +20,7 @@ void CHCP65EmulatorRunner::Init(CHCP65* pcHCP65, CEmulatorDebugger* pcDebugger)
 	muiDoneCycles = 0;
 	mbDone = false;
 	miExitCode = 0;
+	mbPointerLive = false;
 }
 
 
@@ -136,6 +138,45 @@ bool CHCP65EmulatorRunner::GetExitCode(int* piExitCode)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Not while the thread is paused or has finished: the kernal's pointer
+// stands still then.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65EmulatorRunner::IsPointerLive(void)
+{
+	bool	bLive;
+
+	mcMutex.Lock();
+	bLive = mbPointerLive && !mbIdle;
+	mcMutex.Unlock();
+	return bLive;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the thread, after each run: IsPointerLive's, from MPU0's debug port
+// (the one the mouse follows).  The processor stopped, or a debugger
+// having it stopped, stops the pointer.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65EmulatorRunner::SeePointer(void)
+{
+	bool	bLive;
+
+	bLive = mpcHCP65->GetDebugPort()->IsPointerShown() && !mpcHCP65->IsStopped();
+	if (bLive && mpcDebugger && mpcDebugger->IsEnabled())
+	{
+		bLive = mpcDebugger->IsRunning();
+	}
+	mcMutex.Lock();
+	mbPointerLive = bLive;
+	mcMutex.Unlock();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A program's stack went below its canary (HCP65DebugPort.h, the kernal's
 // HCP65_DEBUG_STACK): the error stream says where, on each processor, as
 // it happens; the kernal only finds it at the program's next call.
@@ -176,6 +217,7 @@ bool CHCP65EmulatorRunner::IsDone(void)
 	bool	bDone;
 
 	ReportStackOverflows();
+	SeePointer();
 	if (!mbExitWhenDone)
 	{
 		return false;

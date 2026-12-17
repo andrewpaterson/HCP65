@@ -608,6 +608,17 @@ bool CHCP65DebugPort::TakeCoprocessorEvent(SHCP65DebugCoprocessor* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the kernal shows its pointer, and has said where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65DebugPort::IsPointerShown(void) const
+{
+	return mbPointerShown && (muiPointerPlace != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the kernal's pointer is (x and y) and its count of the mouse's
 // packets taken, read from the HCP65's MPU RAM where the kernal said it
 // keeps them; false while it isn't shown, or it hasn't said.
@@ -617,7 +628,7 @@ bool CHCP65DebugPort::GetPointerPlace(int* piX, int* piY, uint8* puiTaken)
 {
 	uint8*	puiPlace;
 
-	if (!mbPointerShown || (muiPointerPlace == 0))
+	if (!IsPointerShown())
 	{
 		return false;
 	}
