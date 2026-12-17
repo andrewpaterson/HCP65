@@ -1,0 +1,164 @@
+Status: not started 2026-12-17 — planned with the user; nothing built or measured
+Next: step 0, the measurements and the three checks
+Waiting on the user: how the window's passes are freed from the scene's frames (Left for another plan, L1)
+
+The kernal's pointer - plan
+===========================
+
+Written 2026-12-17.  The user's point, running DRGView on the emulator's DRGView machine: "the UIs mouse cursor moves
+at ~6 FPS.  And at 6 FPS lagging by a couple of frames ... makes it impossible to control."  And: "The emulator and the
+system cursor become de-synced (i.e the two are at different positions on the screen and the emulator cursor often gets
+'stuck' on the screen edge)."
+
+R1  The user's ruling, 2026-12-17: "The kernal owns the pointer is the real solution."  Not more shows of the pointer
+    inside a program's tick, which would help only a program that made them.
+
+R2  The user's ruling, 2026-12-17, on keeping the emulator's pointer under the host's: "Once the kernal owns the mouse
+    cursor it can report that position to the emulator (the emulator also knows the host systems mouse position).  Given
+    those the PS2 'hardware' can report motion to synchronise the emulated cursor to the host's cursor."  Not an
+    absolute mouse, not pinning the pointer in a corner first, not capturing the host's mouse.
+
+R3  The user's ruling, 2026-12-17: the kernal tells the emulator once where it keeps the position, and the emulator
+    reads it there (Q1's A), rather than a message each time the pointer moves.
+
+Everything under What there is was read from the code on 2026-12-17 and none of it measured: step 0 measures.
+
+
+What there is
+-------------
+
+W1  The pointer is the program's.  WinHCP65Lib's factory keeps its position (CWinHCP65WindowFactory's msPointer), put
+    at the middle of the screen each time the screen is started (WinHCP65WindowFactory.cpp), and its image is an image
+    of the kernal's screen that CWinHCP65Screen::End blits into the frame being drawn at the end of every show, before
+    the flip.
+
+W2  So the pointer moves once a show.  While DRGView shows a scene there is one show a tick, and a tick is a scene's
+    frame: CDRGViewTick::Tick reads the mouse first, then CRaster65Host::NextFrame waits for the coprocessors and
+    copies the bands, then the show waits for the vertical blank.  The pointer is drawn where it was polled most of a
+    tick before, and movement just after a poll waits for the next: up to two ticks.
+
+W3  A show is one rectangle with the pointer in it (CWinHCP65Screen::Begin), where it was and where it is, so a pointer
+    far from the part of the frame that changed makes the show larger and the frame longer.
+
+W4  The mouse is the program's too: CWinHCP65Input opens the PS2 Board's port 2 (PS2MouseStart) and reads it without
+    waiting when it is polled, and the factory adds what it moved to the pointer and keeps the pointer on the screen
+    (SetPointer).  A program polled once a slow tick may lose packets in the port's buffer; not confirmed.
+
+W5  The Video Board's driver has a vertical blank handler already (CKernalVideoBoard's TextBlank is its part in text,
+    and it counts the blanks a flip waits for).  A flip is asked for and made at the next blank
+    (KERNAL_SCREEN_CALL_FLIP, VIDEO_BOARD_FLIP).
+
+W6  The emulator's mouse (CHCP65PS2Mouse, in port 2 of the first PS2 Board) is given the host's pointer as a pixel of
+    the HCP65's picture (CHCP65EmulatorApp::MovementAction, CHCP65ScreenDraw::PicturePoint, which keeps a point
+    outside the picture at its nearest edge) and reports how far that is from the last one (Point).  Nothing compares
+    where the two pointers are, so an error stays: the pointer starting at the middle while the host's is anywhere, a
+    screen started again, a packet lost.  With an error the HCP65's pointer reaches an edge before the host's and
+    stops there: the user's "stuck".
+
+W7  The comment above MovementAction says the mouse is un-pointed outside the picture; PicturePoint is false only
+    while there is no picture.  Step 5 makes the two agree.
+
+W8  The kernal tells the debug port where each running stack ends, and the emulator reads the canaries there
+    (kernal.md, Canaries): the pattern R3 follows.
+
+
+The plan
+--------
+
+Step 0  Measure, and check, before anything is built.
+    a.  The time from the emulated mouse's movement to the pointer's pixels changing on the Video Board, DRGView
+        showing the small Goober: the baseline, in the host's cycles, from TestHCP65Lib.
+    b.  Both pointers' positions logged in the emulator while the mouse is used, to see which of W6's errors happen and
+        whether W4's packets are lost.
+    c.  Whether the blank handler can write the frame being shown while a Blitter or Graphics Board has main memory
+        for a program's copy, and while a satellite's call is being served.  It decides how step 2 draws.
+    d.  The Video Board's schematic: whether it can show a small image at a place two registers give, or could cheaply.
+        If it can, step 2 is writing the registers.  (An electronics question: mine to settle and record here.)
+
+Step 1  The kernal keeps the mouse.
+    a.  The kernal's PS2 driver reads the mouse's packets as they arrive, not when a program polls.
+    b.  The kernal keeps the pointer's position, on the screen of the mode there is, and keeps it when the mode changes
+        or a program starts the screen again (the same place if it is still on the screen, the nearest if not).
+    c.  Kernel calls: show and hide the pointer; its image and hot spot (a handle to an image of the program's, as the
+        screen's images are); where it is; and its events, queued, each with the movement, the buttons that went down
+        and up and the wheel, so nothing is lost between a program's polls.  The pointer is hidden until a program
+        shows it, and when the program that showed it ends or sets text.
+    d.  The movement a program is given stays the mouse's counts: DRGView's drag and any program that wants movement
+        and not a place read them as they do now.
+
+Step 2  The kernal draws the pointer at the vertical blank.
+    a.  The pointer is only ever in the frame being shown.  At a blank, if it moved, the handler puts back the pixels
+        it kept from under the pointer, keeps those under the new place and draws the image there.
+    b.  At a flip the handler takes it out of the frame that is about to be drawn in and draws it in the one now shown:
+        a program never finds the pointer's pixels in its frame, and never draws it.
+    c.  The processor draws it, not a board: the image is small.  Its cycles a blank are measured against step 0a's
+        frame; the aim is under one part in a hundred of a frame at 60 a second.
+    d.  If step 0d finds the board can show it, a and b are the two registers written at the blank.
+
+Step 3  WinHCP65Lib uses the kernal's pointer.
+    a.  CWinHCP65Screen loses the pointer's image and its blit; Begin's rectangle is what changed, with no pointer in
+        it (W3).
+    b.  The factory asks the kernal where the pointer is (GetPointer) and reads the kernal's events where
+        CWinHCP65Input read the port; CWinHCP65Input's keyboard is as it was.
+    c.  ShowPointer and the show that only moves the pointer go.
+
+Step 4  The edges.
+    a.  Text and the console: no pointer.
+    b.  Mainboard Full: the pointer is MPU0's, with the Video Board; a satellite's programs' calls are carried to MPU0
+        as the screen's are.
+    c.  Two programs: the pointer is the program's that has the picture.
+
+Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
+    a.  At start up the kernal sends the debug port one message: where it keeps the pointer's x and y, and whether a
+        pointer is shown.  The emulator reads them there.  How the two are read together while the handler changes
+        them is settled in the building (a count the kernal changes around the pair, or the handler's own order).
+    b.  When the emulated mouse is due a packet it reports the host's place in the picture, less the kernal's
+        pointer's, less the movement it has sent that the kernal hasn't yet added: ordinary movement packets.  The
+        simplest rule that can't overshoot is tried first: a correction only once the port has sent all it was given
+        and the kernal's position has what was sent; between corrections the host's own movement, as now.
+    c.  It stands down, reporting the host's movement only, as now: while the host's pointer is outside the picture
+        (nothing is sent); while no pointer is shown, or the kernal has sent no message (text, another system, an older
+        kernal); and for a program that asks for movement alone, when there is such a call.
+    d.  The comment above MovementAction and the code agree (W7).
+    e.  Nothing of this is on a real board: it has no emulator.
+
+Step 6  Tests and pages.
+    a.  TestHCP65PS2 and the Mouse kernal group: the kernal's position, its events and none lost.
+    b.  A kernal test of the pointer's pixels: drawn at a blank, moved, kept out of the frame drawn in across flips,
+        hidden in text.
+    c.  The Window and DRGView groups compare the screen's pixels with the pointer where WinHCP65Lib draws it: they
+        are changed with step 3.
+    d.  The emulator's synchronising: a host's pointer moved in steps, the kernal's following it; from a pointer left
+        at the middle, at an edge, and after the screen is started again.
+    e.  Step 0a measured again.
+    f.  The pages: kernal.md (the screen and sprites), windows.md (Drawing, Input), emulator.md (the mouse),
+        kernel-calls.md (the new calls).
+
+
+Questions
+---------
+
+Q1  How the kernal reports its pointer's position to the emulator.  Answered 2026-12-17: A.
+    A.  The kernal tells the emulator once where the position is kept, and the emulator reads it there: one message a
+        boot, nothing a move.
+    B.  A message on the debug port each time the pointer moves: cycles in the handler on every move.
+
+Q2  Whether a correction (step 5b) is made while a button is down.  Not asked yet: after the first correction they
+    should be a pixel or two, which DRGView's drag wouldn't show.  Step 0b's log says whether that is so.
+
+
+Left for another plan
+---------------------
+
+L1  The window still reacts once a tick.  The kernal's pointer moves at every blank, but a hover, a menu or a click
+    is handled when the window next passes, and DRGView's tick is a scene's frame, waiting inside NextFrame.  The
+    user, 2026-12-17: "the UI will still render / react slowly so it's frame rate needs to be decouple from the DRG
+    scene drawing *somehow*."  Put to the user and not yet chosen:
+    B.  NextFrame as a step that never waits (it does what is ready and returns), the window passing between steps on
+        its own thread: no locking; a pass with nothing to do must be cheap.  My recommendation.
+    C.  The scene on a thread of its own: locking around the shows and the frame, and one processor between the two.
+    D.  The scene's driver on MPU1, the frame in a shared bank, MPU0 with the window and the shows: the largest.
+    Whichever it is, a window's show and a scene's that fall in the same blank are one show.
+
+L2  Capturing the host's mouse (click to capture, a key to let go) for a program that needs movement without end:
+    DRGView's drag stops at the picture's edge with or without this plan.

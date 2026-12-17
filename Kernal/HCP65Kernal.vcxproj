@@ -184,6 +184,7 @@
     <None Include="KernalInterrupts.txt" />
     <None Include="LowBanksPlan.txt" />
     <None Include="MultiprocessingPlan.txt" />
+    <None Include="PointerPlan.txt" />
     <None Include="SeldomCodePlan.txt" />
     <None Include="ThreadsPlan.txt" />
   </ItemGroup>
