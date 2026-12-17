@@ -9,7 +9,7 @@
 
 //At most this many threads compile units at once in a 32-bit build.  With one for each hardware thread (24) a whole
 //run's builds reached 3.0 GB of a 32-bit process's address space, so broken up that no 5 MB was left, and a compile
-//crashed for want of memory (CommonLibraries' Tests/SweepFixesPlan.txt step 6).
+//crashed for want of memory.
 #define HCP65_PROGRAM_THREADS_32	4
 
 
