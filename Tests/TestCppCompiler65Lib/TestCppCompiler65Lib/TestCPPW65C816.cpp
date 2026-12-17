@@ -5575,7 +5575,7 @@ void TestCPP816Warnings(void)
 	//An expression looked at more than once is warned about once.
 	AssertInt(1, TestCPP816CountWarnings("void G(int i);\nvoid F(void) { G(12000 * 6); }\n", "Integer overflow"));
 
-	//An enum is as big as its enumerators need ([dcl.enum]), not always an int: TRISTATE's TRIERROR = 0xffffffff.
+	//An enum is as big as its enumerators need ([dcl.enum]), not always an int: ETristate's TRIERROR = 0xffffffff.
 	AssertInt(0, TestCPP816CountWarnings("enum ETri { TRI_FALSE = 0, TRI_ERROR = 0xffffffff };\nETri F(void) { ETri e = TRI_ERROR; return e; }\n", "overflow"));
 	AssertInt(2 + 4 * 8 + 1 * 64 + 2 * 512 + 4 * 4096, TestCPP816RunProject(NULL, "",
 		"enum E1 { A1 = 1 };\n"
