@@ -1,6 +1,5 @@
 Status: in progress 2026-12-17 — steps 0 to 3 built: the kernal keeps the mouse and draws the pointer in the blank, and WinHCP65Lib's windows use it
 Next: step 4, when the user says
-Waiting on the user: Q10 (how many mouse events the kernal keeps): 16 built, recommended
 
 The kernal's pointer - plan
 ===========================
@@ -342,6 +341,7 @@ Q10 How many mouse events the kernal keeps, now an event is 12 bytes (Q9's B).  
         When 16 wait, what comes is added to the last, losing only the order of its buttons.
     B.  32, the ring made 384 bytes for both ports: 256 bytes more of the PS2 driver's MPU RAM, which is short (the
         driver's growth broke the Window group once, step 1).
+    The user chose 2026-12-17: A, as built.
 
 
 Left for another plan
