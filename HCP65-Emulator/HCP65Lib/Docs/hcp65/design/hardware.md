@@ -200,8 +200,8 @@ with argument 2 as it brings a card up) and the emulated board are both 4 bit, a
 four sockets (two full size, two micro), Flags D0 and D1 choosing which one the bus reaches.  There is no card
 detect: the driver probes each socket for a card at start up.
 
-[`CHCP65SDCard`] is the board as it is meant to work, with an SDHC card (block addressed, an image file in memory)
-in each socket:
+[`CHCP65SDCard`] is the board as it is meant to work, with an SDHC card (block addressed, an image file read and
+written a sector at a time, the sectors written kept until it is flushed or saved) in each socket:
 
 - Commands and responses are bit banged through the GPIO register: SD CLK, CMD, DAT0 and DAT3.  The card samples
   CMD on CLK's rise and changes its outputs on the fall, checks each command's CRC7 and ignores a bad one.

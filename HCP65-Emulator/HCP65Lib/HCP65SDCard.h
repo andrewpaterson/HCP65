@@ -1,6 +1,8 @@
 #ifndef __HCP65_SD_CARD_H__
 #define __HCP65_SD_CARD_H__
 #include "BaseLib/Chars.h"
+#include "BaseLib/ImageFileDrive.h"
+#include "BaseLib/MemoryDrive.h"
 #include "HCP65Device.h"
 
 
@@ -50,7 +52,8 @@ enum EHCP65SDCardState
 //A card in a socket: its image and its state.  The bus (CLK, CMD, DAT) only reaches the selected socket's card.
 struct SHCP65SDCardSocket
 {
-	uint8*				puiImage;
+	CFileDrive*			pcDrive;			//Its sectors; NULL for no card.
+	CImageFileDrive*	pcImage;			//pcDrive when it is an image file's, read and written a sector at a time.
 	uint32				uiNumSectors;
 	bool				bWriteBack;
 	CChars				szFilename;
@@ -137,7 +140,6 @@ public:
 	uint64	NextEvent(void) override;
 	bool	IsInterrupting(void) override;
 
-	uint8*	GetImage(int iSocket = 0);
 	uint32	NumSectors(int iSocket = 0);
 	uint32	NumSectorsRead(void) const;
 	uint32	GetDMAAddress(void) const;
@@ -153,7 +155,7 @@ protected:
 	void	WriteFlags(uint8 uiValue);
 	void	ResetCard(SHCP65SDCardSocket* psCard);
 	bool	FlushCard(SHCP65SDCardSocket* psCard);
-	bool	WriteImage(SHCP65SDCardSocket* psCard, const char* szImageFilename, const char* szMode);
+	bool	WriteMemoryImage(SHCP65SDCardSocket* psCard, const char* szImageFilename);
 	void	WriteGPIO(uint8 uiValue);
 	bool	HasCard(void) const;
 	uint8	CardDrivenLines(void);

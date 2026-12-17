@@ -780,6 +780,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatImageFile.cpp">
       <Filter>Source\FileSystem\Fat32</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestImageFileDrive.cpp">
+      <Filter>Source\FileSystem\Fat32</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryDrive.cpp">
       <Filter>Source\FileSystem\Underlying</Filter>
     </ClCompile>

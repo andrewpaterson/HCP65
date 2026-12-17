@@ -778,6 +778,101 @@ void TestHCP65DeviceROMFromXML(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether every byte of sector uiSector of the file szImage is uiByte.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestHCP65SDCardImageHas(const char* szImage, uint32 uiSector, uint8 uiByte)
+{
+	FILE*	pFile;
+	uint8	auiSector[512];
+	bool	bResult;
+	int		i;
+
+	pFile = fopen(szImage, "rb");
+	if (!pFile)
+	{
+		return false;
+	}
+	bResult = (fseek(pFile, (long)uiSector * 512, SEEK_SET) == 0) && (fread(auiSector, 1, 512, pFile) == 512);
+	fclose(pFile);
+	for (i = 0; bResult && (i < 512); i++)
+	{
+		bResult = auiSector[i] == uiByte;
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The SD Card Board's cards: an image file is a card only if it is whole
+// sectors, is read from its file and saved as a copy of it, the file left
+// as it was; a card put in from memory is saved from it.  The kernal tests
+// write to cards (Files, Large with write-back).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65SDCardImages(void)
+{
+	CHCP65SDCard	cSDCard;
+	CFileUtil		cFileUtil;
+	FILE*			pFile;
+	uint8			auiImage[512 * 4];
+	int				i;
+
+	DataMemoryInit();
+	cFileUtil.TouchDir("Output");
+	for (i = 0; i < 4; i++)
+	{
+		memset(&auiImage[i * 512], i + 1, 512);
+	}
+	pFile = fopen("Output" _FS_ "SDCardImage.img", "wb");
+	AssertNotNull(pFile);
+	AssertSize(sizeof(auiImage), fwrite(auiImage, 1, sizeof(auiImage), pFile));
+	fclose(pFile);
+	pFile = fopen("Output" _FS_ "SDCardImageOdd.img", "wb");
+	AssertNotNull(pFile);
+	AssertSize(700, fwrite(auiImage, 1, 700, pFile));
+	fclose(pFile);
+	cFileUtil.Delete("Output" _FS_ "SDCardImageNone.img");
+
+	cSDCard.Init();
+	AssertFalse(cSDCard.InsertCard("Output" _FS_ "SDCardImageOdd.img", false, 0));
+	AssertFalse(cSDCard.InsertCard("Output" _FS_ "SDCardImageNone.img", false, 0));
+	AssertInt(0, cSDCard.NumSectors(0));
+	AssertFalse(cSDCard.SaveCard("Output" _FS_ "SDCardImageCopy.img", 0));
+
+	//From a file: saved as a copy, the file kept.
+	AssertTrue(cSDCard.InsertCard("Output" _FS_ "SDCardImage.img", false, 1));
+	AssertInt(4, cSDCard.NumSectors(1));
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardImageCopy.img", 1));
+	AssertTrue(cFileUtil.Compare("Output" _FS_ "SDCardImage.img", "Output" _FS_ "SDCardImageCopy.img"));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardImageCopy.img", 3, 4));
+
+	//From memory: its own bytes saved.
+	memset(&auiImage[512], 0x5A, 512);
+	AssertTrue(cSDCard.InsertCard(auiImage, sizeof(auiImage), 2));
+	AssertInt(4, cSDCard.NumSectors(2));
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardImageMemory.img", 2));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardImageMemory.img", 0, 1));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardImageMemory.img", 1, 0x5A));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardImageMemory.img", 2, 3));
+	AssertLong(sizeof(auiImage), cFileUtil.Size("Output" _FS_ "SDCardImageMemory.img"));
+
+	AssertTrue(cSDCard.Flush());
+	cSDCard.RemoveCard(1);
+	AssertInt(0, cSDCard.NumSectors(1));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardImage.img", 1, 2));
+	cSDCard.Kill();
+
+	cFileUtil.Delete("Output" _FS_ "SDCardImageOdd.img");
+	cFileUtil.Delete("Output" _FS_ "SDCardImageCopy.img");
+	cFileUtil.Delete("Output" _FS_ "SDCardImageMemory.img");
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ROM made from szSchematic's description, through the XML file the
 // device ROM tool writes, is pcDevice's ROM.
 //
@@ -1785,6 +1880,7 @@ void TestHCP65Machine(void)
 	TestHCP65DeviceROM();
 	TestHCP65DeviceROMFromXML();
 	TestHCP65DeviceROMFromSchematic();
+	TestHCP65SDCardImages();
 	TestHCP65BootAndUserMode();
 	TestHCP65DeviceTick();
 	TestHCP65Timer();

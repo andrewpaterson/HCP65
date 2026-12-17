@@ -3,6 +3,7 @@
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/PointerFunctions.h"
+#include "BaseLib/ConstructorCall.h"
 #include "BaseLib/MarkupTag.h"
 #include "BaseLib/XMLWriter.h"
 #include "HCP65.h"
@@ -57,7 +58,8 @@ void CHCP65SDCard::Init(void)
 
 	for (i = 0; i < HCP65_SD_NUM_SOCKETS; i++)
 	{
-		masSockets[i].puiImage = NULL;
+		masSockets[i].pcDrive = NULL;
+		masSockets[i].pcImage = NULL;
 		masSockets[i].uiNumSectors = 0;
 		masSockets[i].bWriteBack = false;
 		masSockets[i].szFilename.Init();
@@ -128,7 +130,7 @@ bool CHCP65SDCard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars* p
 			return HCP65XMLError(pszError, pcCard, "A card is in this socket already", NULL);
 		}
 		abSeen[uiSocket] = true;
-		if ((masSockets[uiSocket].puiImage == NULL) && !LoadCardXML(pcCard, uiSocket, szDirectory, pszError))
+		if ((masSockets[uiSocket].pcDrive == NULL) && !LoadCardXML(pcCard, uiSocket, szDirectory, pszError))
 		{
 			return false;
 		}
@@ -256,14 +258,17 @@ void CHCP65SDCard::ResetCard(SHCP65SDCardSocket* psCard)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Reads a whole image file into memory as the card in iSocket (0 to 3);
-// bWriteBack writes it back on Flush.
+// The image file szImageFilename as the card in iSocket (0 to 3), its
+// sectors read from the file as the card is read, and those written kept
+// until Flush writes them into the file (bWriteBack) or the card is taken
+// out (CImageFileDrive).  Never read whole: a 512MB card needs no 512MB
+// block, which a 32-bit process often hasn't (SweepFixesPlan.txt step 6).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::InsertCard(const char* szImageFilename, bool bWriteBack, int iSocket)
 {
 	CFileUtil			cFileUtil;
-	size				uiSize;
+	filePos				iSize;
 	SHCP65SDCardSocket*	psCard;
 
 	if ((iSocket < 0) || (iSocket >= HCP65_SD_NUM_SOCKETS))
@@ -271,18 +276,20 @@ bool CHCP65SDCard::InsertCard(const char* szImageFilename, bool bWriteBack, int 
 		return false;
 	}
 	RemoveCard(iSocket);
+	iSize = cFileUtil.Size(szImageFilename);
+	if ((iSize <= 0) || (iSize % HCP65_SD_SECTOR_SIZE != 0))
+	{
+		return false;
+	}
 	psCard = &masSockets[iSocket];
-	psCard->puiImage = (uint8*)cFileUtil.ReadAll(szImageFilename, &uiSize);
-	if (!psCard->puiImage)
+	psCard->pcImage = NewMalloc<CImageFileDrive>();
+	if (!psCard->pcImage->Init(szImageFilename, HCP65_SD_SECTOR_SIZE))
 	{
+		SafeKill(psCard->pcImage);
 		return false;
 	}
-	if ((uiSize == 0) || (uiSize % HCP65_SD_SECTOR_SIZE != 0))
-	{
-		SafeFree(psCard->puiImage);
-		return false;
-	}
-	psCard->uiNumSectors = (uint32)(uiSize / HCP65_SD_SECTOR_SIZE);
+	psCard->pcDrive = psCard->pcImage;
+	psCard->uiNumSectors = (uint32)(iSize / HCP65_SD_SECTOR_SIZE);
 	psCard->bWriteBack = bWriteBack;
 	psCard->szFilename.Kill();
 	psCard->szFilename.Init(szImageFilename);
@@ -298,6 +305,7 @@ bool CHCP65SDCard::InsertCard(const char* szImageFilename, bool bWriteBack, int 
 bool CHCP65SDCard::InsertCard(uint8* puiImage, uint32 uiSize, int iSocket)
 {
 	SHCP65SDCardSocket*	psCard;
+	CMemoryDrive*		pcMemory;
 
 	if ((iSocket < 0) || (iSocket >= HCP65_SD_NUM_SOCKETS))
 	{
@@ -309,8 +317,14 @@ bool CHCP65SDCard::InsertCard(uint8* puiImage, uint32 uiSize, int iSocket)
 		return false;
 	}
 	psCard = &masSockets[iSocket];
-	psCard->puiImage = (uint8*)malloc(uiSize);
-	memcpy(psCard->puiImage, puiImage, uiSize);
+	pcMemory = NewMalloc<CMemoryDrive>();
+	if (!pcMemory->Init(uiSize, HCP65_SD_SECTOR_SIZE))
+	{
+		SafeKill(pcMemory);
+		return false;
+	}
+	memcpy(pcMemory->GetMemory(), puiImage, uiSize);
+	psCard->pcDrive = pcMemory;
 	psCard->uiNumSectors = uiSize / HCP65_SD_SECTOR_SIZE;
 	psCard->bWriteBack = false;
 	return true;
@@ -336,7 +350,8 @@ void CHCP65SDCard::RemoveCard(int iSocket)
 		mpsReading = NULL;
 	}
 	FlushCard(psCard);
-	SafeFree(psCard->puiImage);
+	SafeKill(psCard->pcDrive);
+	psCard->pcImage = NULL;
 	psCard->uiNumSectors = 0;
 	psCard->bWriteBack = false;
 	psCard->szXMLFile.Kill();
@@ -347,7 +362,8 @@ void CHCP65SDCard::RemoveCard(int iSocket)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Writes each image back to its file if it was inserted with bWriteBack.
+// Writes the sectors changed into each card's image file if it was
+// inserted with bWriteBack.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::Flush(void)
@@ -370,11 +386,11 @@ bool CHCP65SDCard::Flush(void)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::FlushCard(SHCP65SDCardSocket* psCard)
 {
-	if (!psCard->puiImage || !psCard->bWriteBack || psCard->szFilename.Empty())
+	if (!psCard->pcImage || !psCard->bWriteBack || psCard->szFilename.Empty())
 	{
 		return true;
 	}
-	return WriteImage(psCard, psCard->szFilename.Text(), "r+b");
+	return psCard->pcImage->Save(psCard->szFilename.Text());
 }
 
 
@@ -388,33 +404,41 @@ bool CHCP65SDCard::FlushCard(SHCP65SDCardSocket* psCard)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::SaveCard(const char* szImageFilename, int iSocket)
 {
-	if ((iSocket < 0) || (iSocket >= HCP65_SD_NUM_SOCKETS) || !masSockets[iSocket].puiImage)
+	SHCP65SDCardSocket*	psCard;
+
+	if ((iSocket < 0) || (iSocket >= HCP65_SD_NUM_SOCKETS) || !masSockets[iSocket].pcDrive)
 	{
 		return false;
 	}
-	return WriteImage(&masSockets[iSocket], szImageFilename, "wb");
+	psCard = &masSockets[iSocket];
+	if (psCard->pcImage)
+	{
+		//A copy of its file with the sectors written (CImageFileDrive::Save), which it keeps.
+		return psCard->pcImage->Save(szImageFilename);
+	}
+	return WriteMemoryImage(psCard, szImageFilename);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// psCard's whole image written to szImageFilename, opened with szMode
-// ("r+b" over the card's own file, "wb" for a copy).
+// The whole image of psCard, a card put in from memory, written to
+// szImageFilename, made or replaced.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CHCP65SDCard::WriteImage(SHCP65SDCardSocket* psCard, const char* szImageFilename, const char* szMode)
+bool CHCP65SDCard::WriteMemoryImage(SHCP65SDCardSocket* psCard, const char* szImageFilename)
 {
 	FILE*	pcFile;
 	size_t	uiSize;
 	bool	bResult;
 
-	pcFile = fopen(szImageFilename, szMode);
+	pcFile = fopen(szImageFilename, "wb");
 	if (!pcFile)
 	{
 		return false;
 	}
 	uiSize = (size_t)psCard->uiNumSectors * HCP65_SD_SECTOR_SIZE;
-	bResult = fwrite(psCard->puiImage, 1, uiSize, pcFile) == uiSize;
+	bResult = fwrite(((CMemoryDrive*)psCard->pcDrive)->GetMemory(), 1, uiSize, pcFile) == uiSize;
 	bResult = (fclose(pcFile) == 0) && bResult;
 	return bResult;
 }
@@ -428,7 +452,7 @@ bool CHCP65SDCard::WriteImage(SHCP65SDCardSocket* psCard, const char* szImageFil
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::HasCard(void) const
 {
-	return mbEnabled && (mpsCard->puiImage != NULL);
+	return mbEnabled && (mpsCard->pcDrive != NULL);
 }
 
 
@@ -1045,6 +1069,7 @@ void CHCP65SDCard::StartRead(void)
 void CHCP65SDCard::FinishRead(void)
 {
 	uint8*	puiSector;
+	uint8	auiSector[HCP65_SD_SECTOR_SIZE];
 	uint8	auiCRC[8];
 	uint32	i;
 	uint32	uiLine;
@@ -1056,11 +1081,12 @@ void CHCP65SDCard::FinishRead(void)
 	mbReading = false;
 	psCard = mpsReading;
 	mpsReading = NULL;
-	if (!psCard || !psCard->puiImage)
+	//A sector the image file won't give (an error reading it) is sent as none: the read times out.
+	if (!psCard || !psCard->pcDrive || !psCard->pcDrive->Read(psCard->uiReadSector, auiSector))
 	{
 		return;
 	}
-	puiSector = &psCard->puiImage[(size_t)psCard->uiReadSector * HCP65_SD_SECTOR_SIZE];
+	puiSector = auiSector;
 
 	//The CRC bytes as the card sends them: CRC16 of each DAT line, the lines' bits interleaved in nybbles.
 	memset(auiCRC, 0, sizeof(auiCRC));
@@ -1156,7 +1182,7 @@ void CHCP65SDCard::FinishWrite(void)
 	uint16	uiCRC;
 	uint16	uiSent;
 	bool	bGood;
-	uint8*	puiSector;
+	uint8	auiSector[HCP65_SD_SECTOR_SIZE];
 
 	bGood = (muiWriteNybbles[0] == 0) && (muiWriteNybbles[HCP65_SD_WRITE_NYBBLES - 1] == 0xF);
 	for (uiLine = 0; bGood && (uiLine < 4); uiLine++)
@@ -1176,12 +1202,17 @@ void CHCP65SDCard::FinishWrite(void)
 
 	if (bGood)
 	{
-		puiSector = &mpsCard->puiImage[(size_t)mpsCard->uiWriteSector * HCP65_SD_SECTOR_SIZE];
 		for (i = 0; i < HCP65_SD_SECTOR_SIZE; i++)
 		{
-			puiSector[i] = (uint8)((muiWriteNybbles[1 + i * 2] << 4) | muiWriteNybbles[2 + i * 2]);
+			auiSector[i] = (uint8)((muiWriteNybbles[1 + i * 2] << 4) | muiWriteNybbles[2 + i * 2]);
 		}
-		muiSectorsWritten++;
+
+		//A sector the drive won't take is answered as one with a CRC error: the driver sees the write fail.
+		bGood = (mpsCard->pcDrive != NULL) && mpsCard->pcDrive->Write(mpsCard->uiWriteSector, auiSector);
+		if (bGood)
+		{
+			muiSectorsWritten++;
+		}
 	}
 
 	//Two clocks high (Ncrc), then the status token.
@@ -1293,16 +1324,6 @@ uint16 CHCP65SDCard::CRC16(uint8* puiBits, uint32 uiLength)
 		}
 	}
 	return uiCRC;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-uint8* CHCP65SDCard::GetImage(int iSocket)
-{
-	return ((iSocket >= 0) && (iSocket < HCP65_SD_NUM_SOCKETS)) ? masSockets[iSocket].puiImage : NULL;
 }
 
 
