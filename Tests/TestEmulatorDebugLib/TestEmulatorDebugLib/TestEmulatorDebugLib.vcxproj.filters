@@ -15,6 +15,9 @@
     <ClCompile Include="TestDebugLaunch.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestW65C816DebugDecoder.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestMicroprocessorLib\TestMicroprocessorLib\Test65C64Context.cpp">
       <Filter>Source</Filter>
     </ClCompile>

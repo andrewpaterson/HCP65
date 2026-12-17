@@ -6,6 +6,7 @@
 
 void TestDebugServer(void);
 void TestDebugLaunch(void);
+void TestW65C816DebugDecoder(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -22,6 +23,7 @@ int __cdecl main(void)
 
 	TestDebugServer();
 	TestDebugLaunch();
+	TestW65C816DebugDecoder();
 
 	SocketsKill();
 	TypeConverterKill();

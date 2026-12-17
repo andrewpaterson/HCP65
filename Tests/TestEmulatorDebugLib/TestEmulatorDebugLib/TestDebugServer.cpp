@@ -46,8 +46,8 @@ struct STestDebugLink
 static int	giTestDebugChannels = 0;
 
 
-//The few W65C816 instructions the tests' programs use.  The real decoder is with the W65C816's assembler, in the
-//HCP65 repository; EmulatorDebugLib has none of its own.
+//The few W65C816 instructions the tests' programs use.  The real ones are tested elsewhere: CW65C816DebugDecoder in
+//TestW65C816DebugDecoder.cpp, and HCP65Lib's, which writes as the assembler does.
 class CTestDebugW65C816Decoder : public CDebugDecoder
 {
 public:

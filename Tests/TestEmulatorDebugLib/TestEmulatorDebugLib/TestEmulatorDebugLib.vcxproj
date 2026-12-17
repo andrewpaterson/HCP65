@@ -92,6 +92,7 @@
     <ClCompile Include="TestEmulatorDebugLib.cpp" />
     <ClCompile Include="TestDebugServer.cpp" />
     <ClCompile Include="TestDebugLaunch.cpp" />
+    <ClCompile Include="TestW65C816DebugDecoder.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestMicroprocessorLib\TestMicroprocessorLib\Test65C64Context.cpp" />
   </ItemGroup>
   <ItemGroup>
