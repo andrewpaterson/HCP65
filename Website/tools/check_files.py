@@ -23,7 +23,7 @@ import sys
 
 from check_project_items import ROOT, projects, project_items
 
-REPOSITORIES = ('CommonLibraries', 'HCP65', 'HCP65-IDE', 'LogiCim', 'HCP65-Sculpt')
+REPOSITORIES = ('CommonLibraries', 'HCP65', 'HCP65-IDE', 'LogiCim', 'HCP65-Sculpt', 'SFT')
 TEST_FOLDERS = ('Tests', 'Input', 'Output')
 OWN_NAMES = {'CMakeLists.txt', '.gitignore', '.gitattributes', 'README.md', 'Rakefile', 'LICENSE', 'COPYING'}
 OWN_EXTENSIONS = {'.sln', '.hcp65solution', '.vcxproj', '.filters', '.user', '.hcp65run', '.hcp65card', '.cmake', '.ruleset'}
