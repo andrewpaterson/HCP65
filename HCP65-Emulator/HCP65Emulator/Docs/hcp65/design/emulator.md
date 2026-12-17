@@ -262,7 +262,7 @@ even with the host's pointer still: a pointer started in the middle, left at an 
 or kept across a mode, comes to the host's.  Decisions:
 
 - The kernal is told the place once, not each move (R3): the PS2 driver keeps it in its port record, and a byte after
-  it counts the packets it has taken, changed after the place ([`SKernalPS2Port`]'s `uiTaken`).  The mouse counts
+  it counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse counts
   what it sends; a packet due while the counts differ has only the host's own movement, so a correction is never added
   to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between instructions, and
   a count that has moved means the place has too.
