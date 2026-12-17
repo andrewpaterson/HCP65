@@ -1,6 +1,6 @@
 Status: in progress 2026-12-17 — step 0 measured (its results below the steps); nothing of the pointer built
-Next: step 1, when the user says; W9's pointers left behind are put to the user first
-Waiting on the user: Q4, whether W9 is mended now
+Next: step 1, when the user says
+Waiting on the user: nothing (Q4 answered 2026-12-17)
 
 The kernal's pointer - plan
 ===========================
@@ -84,7 +84,7 @@ W9  Found by step 0, 2026-12-17: pointers are left behind on the screen.  CWinHC
     was last drawn two shows ago, and its pointer is where the pointer was then: once a show's rectangle is only a
     part of the screen (DRGViewPlan K3) that place can be outside both, and the old pointer stays in that frame, shown
     every other flip until something else draws over it.  Up to four were on the screen at once in step 0's moves.
-    Step 3 ends it (no pointer is drawn in a frame); until then it is WinHCP65Lib's fault to mend (Q4).
+    Step 3 ends it (no pointer is drawn in a frame), and it is left until then (Q4).
 
 
 The plan
@@ -211,7 +211,8 @@ Q2  Whether a correction (step 5b) is made while a button is down.  Answered 202
 Q3  Step 2's way: the board's own pointer, or one drawn in the frame.  Answered 2026-12-17 by R4: drawn in the frame.
 
 Q4  Whether W9's pointers left behind are mended now, in WinHCP65Lib (Begin also draws again where the pointer was two
-    shows ago), or left for step 3, which takes the pointer out of the frames altogether.  Not answered yet.
+    shows ago), or left for step 3, which takes the pointer out of the frames altogether.  Answered 2026-12-17: "leave
+    them for step 3".  Step 6b's test counts the pointers on the screen, as step 0's report does.
 
 
 Left for another plan
