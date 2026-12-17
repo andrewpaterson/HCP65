@@ -95,6 +95,7 @@ nav:
           - Drawing a Mesh: hcp65/design/raster.md
   - HCP65 C++ Compiler:
       - compiler/index.md
+      - Quick Start: compiler/quick-start.md
       - Building Programs: compiler/building.md
       - Supported C++: compiler/language.md
       - Reference:
