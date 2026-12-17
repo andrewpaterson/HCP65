@@ -58,6 +58,9 @@
     <None Include="DRGViewPlan.txt">
       <Filter>Source</Filter>
     </None>
+    <None Include="DRGViewerFixes.txt">
+      <Filter>Source</Filter>
+    </None>
     <None Include="README.md">
       <Filter>Source</Filter>
     </None>

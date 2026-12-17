@@ -115,6 +115,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="DRGViewPlan.txt" />
+    <None Include="DRGViewerFixes.txt" />
     <None Include="README.md" />
   </ItemGroup>
   <ItemGroup>

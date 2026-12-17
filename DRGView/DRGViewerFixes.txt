@@ -1,0 +1,45 @@
+Status: not started 2026-12-17 — F1 planned, the menu bar's text
+Next: F1 step 1
+Waiting on the user: the word to start; Q1, Q2
+
+DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
+=====================================================================
+
+DRGView as DRGViewPlan.txt left it.  Each fix is a part of its own, F1 on; later ones are added after it.
+
+
+F1  The menu bar's text has hard edges
+--------------------------------------
+
+Seen: "File" and "View" aren't anti-aliased; the status line's text is.
+
+Cause: DRGView gives the theme its white font.  White on the menu bar (#27282E) isn't one of the window palette's 32
+text pairs (VIDEO_WINDOW_PAIRS), so CWinHCP65Colours::Edge snaps each edge to the text or the background.
+
+Fix: give the theme a font in its own text colour, TC_Text (#DFE1E5).  That pair is in the palette for the panel, the
+menu bar, the hovered row, the selection and the editor.
+
+Not doing: changing the 32 pairs.  They are settled (DRGViewPlan Q3), and the driver stays as it is.
+
+Steps:
+
+1. Test first, in TestHCP65KernalDRGView.cpp: count the edge shades in the menu bar, as TestKernalWindowTextEdges does
+   for WindowTest.  It should fail today.
+2. DRGView.cpp, DRGViewShow: make the TC_Text font with CFontColours; use it for the theme and the status line.
+3. Keep the white font for the chooser's SDialogLook, which is given it separately from the theme.
+4. Look at the menu bar, an open menu, a hovered item, the status line and File > Open's chooser.
+5. Measure the start-up's cycles and memory before and after: recolouring copies the font's picture on the HCP65.
+6. Run the DRGView and Window test groups, then remake the card and check it in the emulator.
+
+Risks:
+
+- The chooser's default button is blue (TC_Accent), and only white has a pair there.  Its caption is smooth now and
+  would get hard edges.
+- The status line's text goes from white to light grey, as the theme intends.
+
+Questions:
+
+Q1  The default button's caption: (a) accept hard edges, or (b) keep it white with a font of its own, which probably
+    means a WindowLib change?  Recommended: (a), then judge it on screen.
+Q2  If recolouring is slow in step 5, may WinHCP65ReadFont take a colour and fill it in as it reads?  That avoids the
+    second pass over the picture.
