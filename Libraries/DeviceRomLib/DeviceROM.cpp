@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/Chars.h"
 #include "BaseLib/MarkupTag.h"
 #include "DeviceROM.h"
@@ -389,7 +390,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 	bool			bRead;
 	bool			bWrite;
 
-	if (strcmp(pcTag->GetName(), DEVICE_ROM_XML_TAG) != 0)
+	if (StringCompare(pcTag->GetName(), DEVICE_ROM_XML_TAG) != 0)
 	{
 		return DeviceROMError(pszError, pcTag, "Expected <" DEVICE_ROM_XML_TAG ">", NULL);
 	}
@@ -404,12 +405,12 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 	}
 
 	szDeviceBus = pcTag->GetStringAttribute("DeviceBus");
-	if (szDeviceBus && (strcmp(szDeviceBus, "32KB") == 0))
+	if (szDeviceBus && (StringCompare(szDeviceBus, "32KB") == 0))
 	{
 		uiDeviceBus = DEVICE_BUS_32KB;
 		uiSlotEnd = 0x8000;
 	}
-	else if (szDeviceBus && (strcmp(szDeviceBus, "128KB") == 0))
+	else if (szDeviceBus && (StringCompare(szDeviceBus, "128KB") == 0))
 	{
 		uiDeviceBus = DEVICE_BUS_128KB;
 		uiSlotEnd = 0x10000;	//A register's offset is a word.
@@ -423,7 +424,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 
 	for (pcRegister = pcTag->GetTag(&sIterator); pcRegister; pcRegister = pcTag->GetNextTag(&sIterator))
 	{
-		if (strcmp(pcRegister->GetName(), DEVICE_ROM_XML_REGISTER_TAG) != 0)
+		if (StringCompare(pcRegister->GetName(), DEVICE_ROM_XML_REGISTER_TAG) != 0)
 		{
 			return DeviceROMError(pszError, pcRegister, "Expected <" DEVICE_ROM_XML_REGISTER_TAG ">", NULL);
 		}
@@ -442,8 +443,8 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 		}
 
 		szAccess = pcRegister->GetStringAttribute("Access");
-		bRead = szAccess && ((strcmp(szAccess, "Read") == 0) || (strcmp(szAccess, "ReadWrite") == 0));
-		bWrite = szAccess && ((strcmp(szAccess, "Write") == 0) || (strcmp(szAccess, "ReadWrite") == 0));
+		bRead = szAccess && ((StringCompare(szAccess, "Read") == 0) || (StringCompare(szAccess, "ReadWrite") == 0));
+		bWrite = szAccess && ((StringCompare(szAccess, "Write") == 0) || (StringCompare(szAccess, "ReadWrite") == 0));
 		if (!bRead && !bWrite)
 		{
 			return DeviceROMError(pszError, pcRegister, "Access must be Read, Write or ReadWrite", NULL);

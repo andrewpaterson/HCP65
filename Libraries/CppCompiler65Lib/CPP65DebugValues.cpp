@@ -21,6 +21,7 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "CppCompilerLib/CPPVtable.h"
 #include "CPP65DebugValues.h"
 
@@ -674,7 +675,7 @@ bool CCPP65DebugValues::Edit(SCPP65DebugValue* psValue, const char* szText, SCPP
 	switch (psType->uiKind)
 	{
 	case ADT_Bool:
-		if ((strcmp(szText, "true") == 0) || (strcmp(szText, "false") == 0))
+		if ((StringCompare(szText, "true") == 0) || (StringCompare(szText, "false") == 0))
 		{
 			uiValue = (szText[0] == 't') ? 1 : 0;
 		}
@@ -708,7 +709,7 @@ bool CCPP65DebugValues::Edit(SCPP65DebugValue* psValue, const char* szText, SCPP
 		}
 		break;
 	case ADT_Pointer:
-		if ((strcmp(szText, "nullptr") == 0) || (strcmp(szText, "NULL") == 0))
+		if ((StringCompare(szText, "nullptr") == 0) || (StringCompare(szText, "NULL") == 0))
 		{
 			uiValue = 0;
 			break;

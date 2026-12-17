@@ -21,6 +21,7 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include "BaseLib/StringHelper.h"
 #include "CPP65DebugWatch.h"
 
 
@@ -769,7 +770,7 @@ bool CCPP65DebugWatch::Binary(const char* szOperator, SCPP65DebugValue* psLeft, 
 	c = szOperator[0];
 	uiBool = BuiltIn("bool", ADT_Bool, 0, 1);
 
-	if ((strcmp(szOperator, "&&") == 0) || (strcmp(szOperator, "||") == 0))
+	if ((StringCompare(szOperator, "&&") == 0) || (StringCompare(szOperator, "||") == 0))
 	{
 		iResult = (c == '&') ? ((bLeftFloat ? (dLeft != 0) : (iLeft != 0)) && (bRightFloat ? (dRight != 0) : (iRight != 0))) :
 							   ((bLeftFloat ? (dLeft != 0) : (iLeft != 0)) || (bRightFloat ? (dRight != 0) : (iRight != 0)));
@@ -778,19 +779,19 @@ bool CCPP65DebugWatch::Binary(const char* szOperator, SCPP65DebugValue* psLeft, 
 	}
 	if ((c == '<') || (c == '>') || (c == '=') || (c == '!'))
 	{
-		if ((strcmp(szOperator, "<<") != 0) && (strcmp(szOperator, ">>") != 0))
+		if ((StringCompare(szOperator, "<<") != 0) && (StringCompare(szOperator, ">>") != 0))
 		{
 			dLeft = bLeftFloat ? dLeft : (double)iLeft;
 			dRight = bRightFloat ? dRight : (double)iRight;
 			if (!bLeftFloat && !bRightFloat)
 			{
-				iResult = (strcmp(szOperator, "<") == 0) ? (iLeft < iRight) : (strcmp(szOperator, ">") == 0) ? (iLeft > iRight) : (strcmp(szOperator, "<=") == 0) ? (iLeft <= iRight) :
-						  (strcmp(szOperator, ">=") == 0) ? (iLeft >= iRight) : (strcmp(szOperator, "==") == 0) ? (iLeft == iRight) : (iLeft != iRight);
+				iResult = (StringCompare(szOperator, "<") == 0) ? (iLeft < iRight) : (StringCompare(szOperator, ">") == 0) ? (iLeft > iRight) : (StringCompare(szOperator, "<=") == 0) ? (iLeft <= iRight) :
+						  (StringCompare(szOperator, ">=") == 0) ? (iLeft >= iRight) : (StringCompare(szOperator, "==") == 0) ? (iLeft == iRight) : (iLeft != iRight);
 			}
 			else
 			{
-				iResult = (strcmp(szOperator, "<") == 0) ? (dLeft < dRight) : (strcmp(szOperator, ">") == 0) ? (dLeft > dRight) : (strcmp(szOperator, "<=") == 0) ? (dLeft <= dRight) :
-						  (strcmp(szOperator, ">=") == 0) ? (dLeft >= dRight) : (strcmp(szOperator, "==") == 0) ? (dLeft == dRight) : (dLeft != dRight);
+				iResult = (StringCompare(szOperator, "<") == 0) ? (dLeft < dRight) : (StringCompare(szOperator, ">") == 0) ? (dLeft > dRight) : (StringCompare(szOperator, "<=") == 0) ? (dLeft <= dRight) :
+						  (StringCompare(szOperator, ">=") == 0) ? (dLeft >= dRight) : (StringCompare(szOperator, "==") == 0) ? (dLeft == dRight) : (dLeft != dRight);
 			}
 			psLeft->Init(mpcRecords, uiBool, (uint64)iResult);
 			return true;
@@ -1235,7 +1236,7 @@ uint32 CCPP65DebugWatch::FindTypeNamed(const char* szName)
 	}
 	for (psBuiltIn = gasCPP65WatchBuiltIns; psBuiltIn->szName && (uiFound == ASM_DEBUG_NONE); psBuiltIn++)
 	{
-		if (strcmp(psBuiltIn->szName, szName) == 0)
+		if (StringCompare(psBuiltIn->szName, szName) == 0)
 		{
 			uiFound = BuiltIn(psBuiltIn->szName, (EAsmDebugType)psBuiltIn->uiKind, psBuiltIn->uiFlags, BuiltInBytes(psBuiltIn));
 		}

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65PS2Keyboard.h"
 
 
@@ -131,7 +132,7 @@ bool CHCP65PS2Keyboard::Key(const char* szName, bool bDown)
 	uiLength = MakeCode(szName, bDown, auiCode);
 	if (uiLength == 0)
 	{
-		return strcmp(szName, "Pause/Break") == 0;
+		return StringCompare(szName, "Pause/Break") == 0;
 	}
 	mcMutex.Lock();
 	macPending.Add(auiCode, uiLength);
@@ -151,7 +152,7 @@ size CHCP65PS2Keyboard::MakeCode(const char* szName, bool bDown, uint8* puiCode)
 	size	uiLength;
 	size	i;
 
-	if (strcmp(szName, "Print Screen") == 0)
+	if (StringCompare(szName, "Print Screen") == 0)
 	{
 		if (bDown)
 		{
@@ -161,7 +162,7 @@ size CHCP65PS2Keyboard::MakeCode(const char* szName, bool bDown, uint8* puiCode)
 		memcpy(puiCode, gauiHCP65PS2PrintScreenBreak, sizeof(gauiHCP65PS2PrintScreenBreak));
 		return sizeof(gauiHCP65PS2PrintScreenBreak);
 	}
-	if (strcmp(szName, "Pause/Break") == 0)
+	if (StringCompare(szName, "Pause/Break") == 0)
 	{
 		if (!bDown)
 		{
@@ -173,7 +174,7 @@ size CHCP65PS2Keyboard::MakeCode(const char* szName, bool bDown, uint8* puiCode)
 
 	for (i = 0; i < sizeof(gasHCP65PS2Keys) / sizeof(SHCP65PS2Key); i++)
 	{
-		if (strcmp(szName, gasHCP65PS2Keys[i].szName) == 0)
+		if (StringCompare(szName, gasHCP65PS2Keys[i].szName) == 0)
 		{
 			uiLength = 0;
 			if (gasHCP65PS2Keys[i].bExtended)

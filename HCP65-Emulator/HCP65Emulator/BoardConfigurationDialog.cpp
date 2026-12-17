@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/Timer.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
@@ -143,7 +144,7 @@ void CBoardConfigurationDialog::InitChoices(void)
 				continue;
 			}
 			maszChosen[iIndex] = KnownType(szType);
-			if (strcmp(szType, HCP65_VIA_BOARD_NAME) == 0)
+			if (StringCompare(szType, HCP65_VIA_BOARD_NAME) == 0)
 			{
 				pcVIA = (CHCP65VIABoard*)mpcMainboard->GetBoard(iSocket, iProcessor);
 				mauiBreakouts[iIndex] = 0;
@@ -176,7 +177,7 @@ const char* CBoardConfigurationDialog::KnownType(const char* szType)
 
 	for (i = 0; i < CHCP65Mainboard::NumBoardTypes(); i++)
 	{
-		if (strcmp(szType, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
+		if (StringCompare(szType, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
 		{
 			return CHCP65Mainboard::GetBoardTypeName(i);
 		}
@@ -487,10 +488,10 @@ void CBoardConfigurationDialog::GetStacks(const char** aszTypes, bool* abStacks)
 	for (i = 0; i < BOARD_SCENE_NUM_TYPES; i++)
 	{
 		abStacks[i] = true;
-		if (aszTypes[i] && (strcmp(aszTypes[i], HCP65_COPROCESSOR_BOARD_NAME) == 0))
+		if (aszTypes[i] && (StringCompare(aszTypes[i], HCP65_COPROCESSOR_BOARD_NAME) == 0))
 		{
 			szCurrent = mpcMainboard->GetBoardType(i % HCP65_NUM_DEVICE_SLOTS, i / HCP65_NUM_DEVICE_SLOTS);
-			if (szCurrent && (strcmp(szCurrent, HCP65_COPROCESSOR_BOARD_NAME) == 0))
+			if (szCurrent && (StringCompare(szCurrent, HCP65_COPROCESSOR_BOARD_NAME) == 0))
 			{
 				pcCoprocessor = (CHCP65CoprocessorBoard*)mpcMainboard->GetBoard(i % HCP65_NUM_DEVICE_SLOTS, i / HCP65_NUM_DEVICE_SLOTS);
 			}
@@ -601,7 +602,7 @@ EHCP65Mainboard CBoardConfigurationDialog::ChosenMainboard(void)
 	szChosen = mpMainboardCombo->GetSelectedText();
 	for (i = 0; i < sizeof(gaeBoardConfigurationMainboards) / sizeof(gaeBoardConfigurationMainboards[0]); i++)
 	{
-		if (strcmp(szChosen, gaszBoardConfigurationMainboards[i]) == 0)
+		if (StringCompare(szChosen, gaszBoardConfigurationMainboards[i]) == 0)
 		{
 			return gaeBoardConfigurationMainboards[i];
 		}
@@ -718,7 +719,7 @@ void CBoardConfigurationDialog::AddSocket(int iProcessor, int iSocket)
 		szName = CHCP65Mainboard::GetBoardTypeName(i);
 		if (CHCP65Mainboard::Fits(meMainboard, iProcessor, iSocket, szName))
 		{
-			if (szCurrent && (strcmp(szCurrent, szName) == 0))
+			if (szCurrent && (StringCompare(szCurrent, szName) == 0))
 			{
 				iSelected = (int)uiNumItems;
 			}
@@ -850,7 +851,7 @@ bool CBoardConfigurationDialog::ShowBreakouts(void)
 	bChanged = false;
 	for (i = 0; i < maCombos.NumElements(); i++)
 	{
-		bWanted = strcmp(maCombos.Get(i)->GetSelectedText(), HCP65_VIA_BOARD_NAME) == 0;
+		bWanted = StringCompare(maCombos.Get(i)->GetSelectedText(), HCP65_VIA_BOARD_NAME) == 0;
 		bShown = maiBreakoutsShown.GetValue(i) != 0;
 		iOwnRow = maiBreakoutRows.GetValue(i);
 		if (bWanted && !bShown)
@@ -1002,7 +1003,7 @@ void CBoardConfigurationDialog::GetTypes(const char** aszTypes)
 		szChosen = maCombos.Get(uiCombo)->GetSelectedText();
 		for (i = 0; i < CHCP65Mainboard::NumBoardTypes(); i++)
 		{
-			if (strcmp(szChosen, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
+			if (StringCompare(szChosen, CHCP65Mainboard::GetBoardTypeName(i)) == 0)
 			{
 				aszTypes[iIndex] = CHCP65Mainboard::GetBoardTypeName(i);
 			}

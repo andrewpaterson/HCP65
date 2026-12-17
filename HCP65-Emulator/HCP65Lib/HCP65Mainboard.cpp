@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "BaseLib/FileUtil.h"
@@ -237,7 +238,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	int				i;
 	uint32			uiBurst;
 
-	if (strcmp(pcTag->GetName(), HCP65_MAINBOARD_XML_TAG) != 0)
+	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_XML_TAG) != 0)
 	{
 		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_XML_TAG ">", NULL);
 	}
@@ -249,7 +250,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	meType = HMB_Unknown;
 	for (i = 0; i < (int)(sizeof(gaszHCP65MainboardTypes) / sizeof(gaszHCP65MainboardTypes[0])); i++)
 	{
-		if (strcmp(szType, gaszHCP65MainboardTypes[i]) == 0)
+		if (StringCompare(szType, gaszHCP65MainboardTypes[i]) == 0)
 		{
 			meType = (EHCP65Mainboard)(HMB_Any + i);
 		}
@@ -266,7 +267,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 		{
 			return HCP65XMLError(pszError, pcTag, "Only the Full Mainboard has processors to interleave", NULL);
 		}
-		if (strcmp(szType, "Instruction") == 0)
+		if (StringCompare(szType, "Instruction") == 0)
 		{
 			muiBurst = HCP65_MACHINE_INSTRUCTION;
 		}
@@ -288,7 +289,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	mbClockFlat = false;
 	for (pcProcessor = pcTag->GetTag(&sIterator); pcProcessor; pcProcessor = pcTag->GetNextTag(&sIterator))
 	{
-		if (strcmp(pcProcessor->GetName(), HCP65_MAINBOARD_CLOCK_TAG) == 0)
+		if (StringCompare(pcProcessor->GetName(), HCP65_MAINBOARD_CLOCK_TAG) == 0)
 		{
 			if (!LoadClock(pcProcessor, pszError))
 			{
@@ -398,11 +399,11 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 	szBattery = pcTag->GetStringAttribute("Battery");
 	if (szBattery)
 	{
-		if (strcmp(szBattery, "Flat") == 0)
+		if (StringCompare(szBattery, "Flat") == 0)
 		{
 			mbClockFlat = true;
 		}
-		else if (strcmp(szBattery, "Good") != 0)
+		else if (StringCompare(szBattery, "Good") != 0)
 		{
 			return HCP65XMLError(pszError, pcTag, "Battery must be Good or Flat, not ", szBattery);
 		}
@@ -480,7 +481,7 @@ bool CHCP65Mainboard::LoadProcessor(CMarkupTag* pcTag, const char* szDirectory, 
 	CMarkupTag*		pcBoard;
 	STagIterator	sIterator;
 
-	if (strcmp(pcTag->GetName(), HCP65_MAINBOARD_PROCESSOR_TAG) != 0)
+	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_PROCESSOR_TAG) != 0)
 	{
 		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_PROCESSOR_TAG ">", NULL);
 	}
@@ -523,7 +524,7 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	const char*		szKnownType;
 	CHCP65Device*	pcBoard;
 
-	if (strcmp(pcTag->GetName(), HCP65_MAINBOARD_BOARD_TAG) != 0)
+	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_BOARD_TAG) != 0)
 	{
 		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_BOARD_TAG ">", NULL);
 	}
@@ -566,7 +567,7 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	}
 
 	//--card's image goes in the first SD Card Board, in place of its Card.
-	if (!mszCard.Empty() && (strcmp(szKnownType, HCP65_SD_NAME) == 0) && (FindBoard(HCP65_SD_NAME) == pcBoard))
+	if (!mszCard.Empty() && (StringCompare(szKnownType, HCP65_SD_NAME) == 0) && (FindBoard(HCP65_SD_NAME) == pcBoard))
 	{
 		if (!((CHCP65SDCard*)pcBoard)->InsertCard(mszCard.Text(), false))
 		{
@@ -692,77 +693,77 @@ CHCP65Device* CHCP65Mainboard::CreateBoard(const char* szType, const char** pszT
 	CHCP65LCDBoard*		pcLCD;
 	CHCP65CoprocessorBoard*	pcCoprocessor;
 
-	if (strcmp(szType, HCP65_AUDIO_NAME) == 0)
+	if (StringCompare(szType, HCP65_AUDIO_NAME) == 0)
 	{
 		pcAudio = NewMalloc<CHCP65Audio>();
 		pcAudio->Init();
 		*pszType = HCP65_AUDIO_NAME;
 		return pcAudio;
 	}
-	if (strcmp(szType, HCP65_SD_NAME) == 0)
+	if (StringCompare(szType, HCP65_SD_NAME) == 0)
 	{
 		pcSDCard = NewMalloc<CHCP65SDCard>();
 		pcSDCard->Init();
 		*pszType = HCP65_SD_NAME;
 		return pcSDCard;
 	}
-	if (strcmp(szType, HCP65_UART_NAME) == 0)
+	if (StringCompare(szType, HCP65_UART_NAME) == 0)
 	{
 		pcUART = NewMalloc<CHCP65UARTBoard>();
 		pcUART->Init();
 		*pszType = HCP65_UART_NAME;
 		return pcUART;
 	}
-	if (strcmp(szType, HCP65_MEMORY_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_MEMORY_BOARD_NAME) == 0)
 	{
 		pcMemory = NewMalloc<CHCP65MemoryBoard>();
 		pcMemory->Init();
 		*pszType = HCP65_MEMORY_BOARD_NAME;
 		return pcMemory;
 	}
-	if (strcmp(szType, HCP65_VIA_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_VIA_BOARD_NAME) == 0)
 	{
 		pcVIA = NewMalloc<CHCP65VIABoard>();
 		pcVIA->Init();
 		*pszType = HCP65_VIA_BOARD_NAME;
 		return pcVIA;
 	}
-	if (strcmp(szType, HCP65_PS2_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_PS2_BOARD_NAME) == 0)
 	{
 		pcPS2 = NewMalloc<CHCP65PS2Board>();
 		pcPS2->Init();
 		*pszType = HCP65_PS2_BOARD_NAME;
 		return pcPS2;
 	}
-	if (strcmp(szType, HCP65_VIDEO_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_VIDEO_BOARD_NAME) == 0)
 	{
 		pcVideo = NewMalloc<CHCP65VideoBoard>();
 		pcVideo->Init();
 		*pszType = HCP65_VIDEO_BOARD_NAME;
 		return pcVideo;
 	}
-	if (strcmp(szType, HCP65_BLITTER_NAME) == 0)
+	if (StringCompare(szType, HCP65_BLITTER_NAME) == 0)
 	{
 		pcBlitter = NewMalloc<CHCP65BlitterBoard>();
 		pcBlitter->Init();
 		*pszType = HCP65_BLITTER_NAME;
 		return pcBlitter;
 	}
-	if (strcmp(szType, HCP65_GRAPHICS_NAME) == 0)
+	if (StringCompare(szType, HCP65_GRAPHICS_NAME) == 0)
 	{
 		pcGraphics = NewMalloc<CHCP65GraphicsBoard>();
 		pcGraphics->Init();
 		*pszType = HCP65_GRAPHICS_NAME;
 		return pcGraphics;
 	}
-	if (strcmp(szType, HCP65_LCD_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_LCD_BOARD_NAME) == 0)
 	{
 		pcLCD = NewMalloc<CHCP65LCDBoard>();
 		pcLCD->Init();
 		*pszType = HCP65_LCD_BOARD_NAME;
 		return pcLCD;
 	}
-	if (strcmp(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0)
+	if (StringCompare(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0)
 	{
 		pcCoprocessor = NewMalloc<CHCP65CoprocessorBoard>();
 		pcCoprocessor->Init();
@@ -848,7 +849,7 @@ bool CHCP65Mainboard::ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChar
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
-		if (mapcBoards[iProcessor][i] && (!aszTypes[i] || (strcmp(aszTypes[i], maszTypes[iProcessor][i]) != 0)))
+		if (mapcBoards[iProcessor][i] && (!aszTypes[i] || (StringCompare(aszTypes[i], maszTypes[iProcessor][i]) != 0)))
 		{
 			TakeOutBoard(pcHCP65, iProcessor, i);
 		}
@@ -904,7 +905,7 @@ bool CHCP65Mainboard::PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, 
 	szKnownType = NULL;
 	for (i = 0; i < masSpares.NumElements(); i++)
 	{
-		if (strcmp(masSpares.Get(i)->szType, szType) == 0)
+		if (StringCompare(masSpares.Get(i)->szType, szType) == 0)
 		{
 			pcBoard = masSpares.Get(i)->pcBoard;
 			szKnownType = masSpares.Get(i)->szType;
@@ -1123,7 +1124,7 @@ CHCP65Device* CHCP65Mainboard::FindBoard(const char* szType)
 	{
 		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 		{
-			if (maszTypes[iProcessor][i] && (strcmp(maszTypes[iProcessor][i], szType) == 0))
+			if (maszTypes[iProcessor][i] && (StringCompare(maszTypes[iProcessor][i], szType) == 0))
 			{
 				return mapcBoards[iProcessor][i];
 			}
@@ -1190,7 +1191,7 @@ bool CHCP65Mainboard::IsProcessor(int iProcessor) const
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65Mainboard::NeedsWindow(const char* szType)
 {
-	return (strcmp(szType, HCP65_MEMORY_BOARD_NAME) == 0) || (strcmp(szType, HCP65_VIDEO_BOARD_NAME) == 0) || (strcmp(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0);
+	return (StringCompare(szType, HCP65_MEMORY_BOARD_NAME) == 0) || (StringCompare(szType, HCP65_VIDEO_BOARD_NAME) == 0) || (StringCompare(szType, HCP65_COPROCESSOR_BOARD_NAME) == 0);
 }
 
 

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/MarkupTag.h"
 #include "BaseLib/XMLWriter.h"
 #include "HCP65.h"
@@ -1208,7 +1209,7 @@ bool CHCP65VIABoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 	bAny = false;
 	for (pcBreakout = pcTag->GetTag(&sIterator); pcBreakout; pcBreakout = pcTag->GetNextTag(&sIterator))
 	{
-		if (strcmp(pcBreakout->GetName(), HCP65_VIA_BREAKOUT_XML_TAG) != 0)
+		if (StringCompare(pcBreakout->GetName(), HCP65_VIA_BREAKOUT_XML_TAG) != 0)
 		{
 			return HCP65XMLError(pszError, pcBreakout, "Expected <" HCP65_VIA_BREAKOUT_XML_TAG ">", NULL);
 		}

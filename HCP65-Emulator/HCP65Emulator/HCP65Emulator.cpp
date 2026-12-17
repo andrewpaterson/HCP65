@@ -1,4 +1,5 @@
 #include <time.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
@@ -195,15 +196,15 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 	pcAudio = (CHCP65Audio*)mcMainboard.FindBoard(HCP65_AUDIO_NAME);
 	for (i = 1; i < argc; i++)
 	{
-		if (strcmp(argv[i], HCP65_EMULATOR_ARGUMENT_FILL) == 0)
+		if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_FILL) == 0)
 		{
 			mcHCP65.SetMemoryFill(true);
 		}
-		else if (strcmp(argv[i], HCP65_EMULATOR_ARGUMENT_EXIT) == 0)
+		else if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_EXIT) == 0)
 		{
 			mcRunner.SetExitWhenDone(true);
 		}
-		else if (strcmp(argv[i], HCP65_EMULATOR_ARGUMENT_FAST) == 0)
+		else if (StringCompare(argv[i], HCP65_EMULATOR_ARGUMENT_FAST) == 0)
 		{
 			mcRunner.SetFast(true);
 		}
@@ -836,7 +837,7 @@ void CHCP65EmulatorApp::ChangeBoards(EHCP65Mainboard eMainboard, const char** as
 		for (iSocket = 0; bChanged && (iSocket < HCP65_NUM_DEVICE_SLOTS); iSocket++)
 		{
 			szType = mcMainboard.GetBoardType(iSocket, iProcessor);
-			if (szType && (strcmp(szType, HCP65_VIA_BOARD_NAME) == 0))
+			if (szType && (StringCompare(szType, HCP65_VIA_BOARD_NAME) == 0))
 			{
 				pcVIA = (CHCP65VIABoard*)mcMainboard.GetBoard(iSocket, iProcessor);
 				for (i = 0; i < HCP65_VIA_NUM_BREAKOUTS; i++)
@@ -1018,15 +1019,15 @@ void CHCP65EmulatorApp::KeyUpAction(SComponentInputEvent* psEvent)
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65EmulatorApp::MouseButton(const char* szName, bool bDown)
 {
-	if (strcmp(szName, "Button 1") == 0)
+	if (StringCompare(szName, "Button 1") == 0)
 	{
 		mcMouse.Button(HCP65_PS2_MOUSE_LEFT, bDown);
 	}
-	else if (strcmp(szName, "Button 2") == 0)
+	else if (StringCompare(szName, "Button 2") == 0)
 	{
 		mcMouse.Button(HCP65_PS2_MOUSE_RIGHT, bDown);
 	}
-	else if (strcmp(szName, "Button 3") == 0)
+	else if (StringCompare(szName, "Button 3") == 0)
 	{
 		mcMouse.Button(HCP65_PS2_MOUSE_MIDDLE, bDown);
 	}

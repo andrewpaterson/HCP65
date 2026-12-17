@@ -1,6 +1,7 @@
 #include <math.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/LogString.h"
@@ -783,7 +784,7 @@ int CBoardSceneDraw::FindModel(size uiSocket, const char** aszTypes, const bool*
 	}
 	for (iModel = BOARD_SCENE_FIRST_CARD; iModel < BOARD_SCENE_NUM_MODELS; iModel++)
 	{
-		if (gasBoardSceneModels[iModel].szType && (strcmp(szType, gasBoardSceneModels[iModel].szType) == 0))
+		if (gasBoardSceneModels[iModel].szType && (StringCompare(szType, gasBoardSceneModels[iModel].szType) == 0))
 		{
 			return iModel;
 		}

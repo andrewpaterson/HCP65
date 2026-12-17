@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/PointerFunctions.h"
 #include "BaseLib/ConstructorCall.h"
@@ -117,7 +118,7 @@ bool CHCP65SDCard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars* p
 	}
 	for (pcCard = pcTag->GetTag(&sIterator); pcCard; pcCard = pcTag->GetNextTag(&sIterator))
 	{
-		if (strcmp(pcCard->GetName(), HCP65_SD_CARD_XML_TAG) != 0)
+		if (StringCompare(pcCard->GetName(), HCP65_SD_CARD_XML_TAG) != 0)
 		{
 			return HCP65XMLError(pszError, pcCard, "Expected <" HCP65_SD_CARD_XML_TAG ">", NULL);
 		}

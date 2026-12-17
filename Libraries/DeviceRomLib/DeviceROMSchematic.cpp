@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/XMLWriter.h"
 #include "KicadLib/KicadSchemFile.h"
 #include "KicadLib/KicadSchemNetlist.h"
@@ -182,7 +183,7 @@ bool CDeviceROMSchematic::IsSymbol(CKicadSchemSymbol* pcSymbol, const char* szLi
 	{
 		szName = szColon + 1;
 	}
-	return strcmp(szName, szLibSymbol) == 0;
+	return StringCompare(szName, szLibSymbol) == 0;
 }
 
 
@@ -234,7 +235,7 @@ CKicadSchemNet* CDeviceROMSchematic::GetPinNet(CKicadSchemSymbol* pcSymbol, cons
 	for (i = 0; i < pcLibSymbol->NumPins(); i++)
 	{
 		pcPin = pcLibSymbol->GetPin(i);
-		if (pcSymbol->IsUnitPin(pcPin) && (strcmp(pcPin->GetName(), szPinName) == 0))
+		if (pcSymbol->IsUnitPin(pcPin) && (StringCompare(pcPin->GetName(), szPinName) == 0))
 		{
 			return mpcNetlist->GetPinNet(pcSymbol->GetReference(), pcPin->GetNumber());
 		}
@@ -253,12 +254,12 @@ bool CDeviceROMSchematic::IsPowerNet(CKicadSchemNet* pcNet, int* piLevel)
 	const char*	szName;
 
 	szName = pcNet->GetName();
-	if ((strcmp(szName, "GND") == 0) || (strcmp(szName, "GNDD") == 0) || (strcmp(szName, "VSS") == 0))
+	if ((StringCompare(szName, "GND") == 0) || (StringCompare(szName, "GNDD") == 0) || (StringCompare(szName, "VSS") == 0))
 	{
 		*piLevel = 0;
 		return true;
 	}
-	if ((strcmp(szName, "5V") == 0) || (strcmp(szName, "+5V") == 0) || (strcmp(szName, "3.3V") == 0) || (strcmp(szName, "+3.3V") == 0) || (strcmp(szName, "+3V3") == 0) || (strcmp(szName, "VCC") == 0))
+	if ((StringCompare(szName, "5V") == 0) || (StringCompare(szName, "+5V") == 0) || (StringCompare(szName, "3.3V") == 0) || (StringCompare(szName, "+3.3V") == 0) || (StringCompare(szName, "+3V3") == 0) || (StringCompare(szName, "VCC") == 0))
 	{
 		*piLevel = 1;
 		return true;
@@ -353,7 +354,7 @@ bool CDeviceROMSchematic::AddressCondition(CKicadSchemNet* pcNet, int iActiveLev
 			if (IsSymbol(psPin->pcSymbol, DEVICE_ROM_STAGE_A_SYMBOL) || IsSymbol(psPin->pcSymbol, DEVICE_ROM_BUFFER_SYMBOL))
 			{
 				szSignal = psPin->pcPin->GetName();
-				if ((strcmp(szSignal, "A3") == 0) || (strcmp(szSignal, "A4") == 0) || (strcmp(szSignal, "~{A3}") == 0) || (strcmp(szSignal, "~{A4}") == 0))
+				if ((StringCompare(szSignal, "A3") == 0) || (StringCompare(szSignal, "A4") == 0) || (StringCompare(szSignal, "~{A3}") == 0) || (StringCompare(szSignal, "~{A4}") == 0))
 				{
 					break;
 				}
@@ -362,10 +363,10 @@ bool CDeviceROMSchematic::AddressCondition(CKicadSchemNet* pcNet, int iActiveLev
 		}
 	}
 
-	if (strcmp(szSignal, "A3") == 0)			{ iBit = 0; iValue = iActiveLevel; }
-	else if (strcmp(szSignal, "A4") == 0)		{ iBit = 1; iValue = iActiveLevel; }
-	else if (strcmp(szSignal, "~{A3}") == 0)	{ iBit = 0; iValue = 1 - iActiveLevel; }
-	else if (strcmp(szSignal, "~{A4}") == 0)	{ iBit = 1; iValue = 1 - iActiveLevel; }
+	if (StringCompare(szSignal, "A3") == 0)			{ iBit = 0; iValue = iActiveLevel; }
+	else if (StringCompare(szSignal, "A4") == 0)		{ iBit = 1; iValue = iActiveLevel; }
+	else if (StringCompare(szSignal, "~{A3}") == 0)	{ iBit = 0; iValue = 1 - iActiveLevel; }
+	else if (StringCompare(szSignal, "~{A4}") == 0)	{ iBit = 1; iValue = 1 - iActiveLevel; }
 	else
 	{
 		return false;
@@ -577,7 +578,7 @@ bool CDeviceROMSchematic::ReadDescription(CKicadSchemSymbol* pcStageA)
 		for (j = 0; j < pcSubnet->NumPins(); j++)
 		{
 			psPin = pcSubnet->GetPin(j);
-			if ((strcmp(psPin->pcPin->GetName(), "~{CE}") == 0) || (strcmp(psPin->pcPin->GetName(), "~{CS}") == 0))
+			if ((StringCompare(psPin->pcPin->GetName(), "~{CE}") == 0) || (StringCompare(psPin->pcPin->GetName(), "~{CS}") == 0))
 			{
 				pcROM = psPin->pcSymbol;
 				break;
@@ -676,7 +677,7 @@ void CDeviceROMSchematic::SaveXML(CXMLWriter* pcWriter)
 		}
 		snprintf(szOffset, sizeof(szOffset), "0x%03X", (unsigned)psRegister->uiOffset);
 		pcWriter->Attribute("Offset", szOffset);
-		if (psNext && (psNext->uiOffset == psRegister->uiOffset) && (strcmp(psNext->szName, psRegister->szName) == 0))
+		if (psNext && (psNext->uiOffset == psRegister->uiOffset) && (StringCompare(psNext->szName, psRegister->szName) == 0))
 		{
 			pcWriter->Attribute("Access", "ReadWrite");
 			i++;

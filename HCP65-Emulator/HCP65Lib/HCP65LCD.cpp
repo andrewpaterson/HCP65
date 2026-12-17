@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/MarkupTag.h"
 #include "BaseLib/XMLWriter.h"
 #include "HCP65.h"
@@ -930,7 +931,7 @@ bool CHCP65LCDBoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 
 	for (pcController = pcTag->GetTag(&sIterator); pcController; pcController = pcTag->GetNextTag(&sIterator))
 	{
-		if (strcmp(pcController->GetName(), HCP65_SNES_XML_TAG) != 0)
+		if (StringCompare(pcController->GetName(), HCP65_SNES_XML_TAG) != 0)
 		{
 			return HCP65XMLError(pszError, pcController, "Expected <" HCP65_SNES_XML_TAG ">", NULL);
 		}

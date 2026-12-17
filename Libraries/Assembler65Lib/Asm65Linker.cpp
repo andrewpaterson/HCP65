@@ -729,7 +729,7 @@ bool CAsm65Linker::IsLinkerSymbol(const char* szName)
 	if (mbSeldom && !bResult)
 	{
 		//Defined once the trampolines are planned (PlanSeldom), after the missing names are found.
-		bResult = (strcmp(szName, ASM65_SELDOM_TRAMPOLINES) == 0) || (strcmp(szName, ASM65_SELDOM_TRAMPOLINES_END) == 0);
+		bResult = (StringCompare(szName, ASM65_SELDOM_TRAMPOLINES) == 0) || (StringCompare(szName, ASM65_SELDOM_TRAMPOLINES_END) == 0);
 	}
 	return bResult;
 }
@@ -1916,7 +1916,7 @@ int32 CAsm65Linker::FindImport(const char* szName)
 
 	for (i = 0; i < maszMissing.NumElements(); i++)
 	{
-		if (strcmp(maszMissing.GetText(i), szName) == 0)
+		if (StringCompare(maszMissing.GetText(i), szName) == 0)
 		{
 			return (int32)i;
 		}
