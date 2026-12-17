@@ -74,12 +74,12 @@ bool CoprocMatrixCheck(void)
 //
 // A multiply split across the four: A, B and its band of rows written to
 // each, all started, then each finished and its band read into C
-// through the pointer the program left (pC, a TCoprocPointer).
+// through the pointer the program left (pC, a CCoprocPointer).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CoprocMatrixMultiply(void)
 {
-	TCoprocPointer<int32>	pC;
+	CCoprocPointer<int32>	pC;
 	uint16	auiRows[2];
 	uint32	uiBand;
 	uint16	i;

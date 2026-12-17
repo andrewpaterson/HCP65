@@ -28,7 +28,7 @@ struct SCoprocTestJob
 	uint16				uiReserved;
 	uint32				uiHeap;
 	int32				iInitialised;
-	TCoprocPointer<int32>	pC;			//aiC, set by every multiply: a coprocessor pointer the host reads through.
+	CCoprocPointer<int32>	pC;			//aiC, set by every multiply: a coprocessor pointer the host reads through.
 	int32				aiA[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
 	int32				aiB[COPROC_TEST_SIZE * COPROC_TEST_SIZE];
 	int32				aiC[COPROC_TEST_SIZE * COPROC_TEST_SIZE];

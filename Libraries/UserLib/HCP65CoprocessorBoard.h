@@ -132,7 +132,7 @@ struct SCoprocJobHeader
 //out the same, which only CCoprocessor's Read and Write (and so the driver) take.
 #if defined(__HCP65_COPROCESSOR__)
 template<class T>
-class TCoprocPointer
+class CCoprocPointer
 {
 protected:
 	T*		mpt;
@@ -146,7 +146,7 @@ public:
 };
 #else
 template<class T>
-class TCoprocPointer
+class CCoprocPointer
 {
 protected:
 	uint32	muiAddress;

@@ -78,7 +78,7 @@ struct SSquaresJob
 };
 ```
 
-A pointer in the job block, to memory of the coprocessor's, is a [`TCoprocPointer`]: in the program it
+A pointer in the job block, to memory of the coprocessor's, is a [`CCoprocPointer`]: in the program it
 is a `T*`, and in the host a coprocessor address the host reads through
 ([`CCoprocessor::Read`] with its `GetAddress`).  It is four bytes on both sides.
 
@@ -151,7 +151,7 @@ cCoprocessor.Close();
 gives [`COPROCESSOR_JOB_FAILED_RESULT`] for a job that failed ([`CCoprocessor::GetError`] says why)
 or [`KERNAL_DEVICE_TIMEOUT`] for one that didn't finish in time.  Instead of reading the results,
 the host can map the stopped coprocessor's memory into its own with [`CCoprocessor::Map`] and read
-them in place, at the address it gives plus [`CCoprocessor::GetJob`] (and a [`TCoprocPointer`]'s
+them in place, at the address it gives plus [`CCoprocessor::GetJob`] (and a [`CCoprocPointer`]'s
 `GetAddress`); it calls [`CCoprocessor::Unmap`] before it starts the next job.  [`CCoprocessor::Load`] gives
 [`KERNAL_DEVICE_NOT_FOUND`] for a file that isn't there, [`KERNAL_DEVICE_BAD_ARGUMENT`] for one that
 isn't a coprocessor program, and [`COPROCESSOR_WRONG_PROGRAM`] for one whose job block isn't the

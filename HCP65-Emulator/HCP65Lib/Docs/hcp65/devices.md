@@ -396,7 +396,7 @@ says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob
 struct's [`offsetof`]); calls [`CCoprocessor::Start`] with the command, then [`CCoprocessor::Finish`] (which
 waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]); and reads the
 results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  A pointer in the job block is
-declared [`TCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
+declared [`CCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
 address, four bytes on both sides, which the host reads through with
 [`CCoprocessor::Read`] (`GetAddress`).  [`CCoprocessor::Map`] maps it instead, so the job block is at
 the address it gives plus [`CCoprocessor::GetJob`], read in place; [`CCoprocessor::Unmap`] before the

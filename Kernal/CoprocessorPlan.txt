@@ -193,12 +193,12 @@ C6  How the host finds things in a coprocessor program (Q3).  The two are built 
     c. The check: after loading, the host reads the header and the job block's SCoprocJobHeader and refuses a program
        whose ID, version or size differs from its own copy of the shared header.
     d. Pointers in shared structs: coprocessor builds have __HCP65_COPROCESSOR__ defined by their configuration.
-       Shared headers declare a pointer into coprocessor memory as TCoprocPointer<T> (CoprocLib): a T* on the
+       Shared headers declare a pointer into coprocessor memory as CCoprocPointer<T> (CoprocLib): a T* on the
        coprocessor, a 4-byte coprocessor address on the host that only the driver's Read/Write take.  4 bytes on
        both sides, so the layout matches.  My choice, the user having left it to me (2026-12-09): typed, free at run
        time, and it can become a typed host pointer later (C6e) without changing a shared header.
     e. Later, if wanted: a coprocessor address space in the compiler (the IR has address spaces, IR.txt), so host
-       code dereferences a TCoprocPointer<T> through the mapped window (B6) directly.
+       code dereferences a CCoprocPointer<T> through the mapped window (B6) directly.
     f. A job: the host writes the inputs, the command and status busy, and runs the coprocessor; the program's loop
        sees the command, runs it, sets done or failed and calls CoprocDone; the host's Wait returns.  A program that
        never answers is stopped after the host's timeout and loaded again.
@@ -240,7 +240,7 @@ COPROCESSOR_FLAG_MATH_TABLES in the header (a weak CoprocMathTablesFlag); the he
 copies the kernal's tables in when the flag is set (KernalCopyMathTables, exported).  CoprocMaths checks floats, int
 multiplies and the heap on a coprocessor.
 
-Built 2026-12-09: C6d.  HCP65 9b095ec: TCoprocPointer<T> (HCP65CoprocessorBoard.h): a T* in a coprocessor build, a
+Built 2026-12-09: C6d.  HCP65 9b095ec: CCoprocPointer<T> (HCP65CoprocessorBoard.h): a T* in a coprocessor build, a
 coprocessor address (GetAddress) in the host's; four bytes on both sides.  CoprocTest's job points pC at its product.
 
 Built 2026-12-09: C7.  HCP65-IDE 149b342: a workspace builds a solution whose project another solution's project
@@ -413,7 +413,7 @@ Q2  Packaging: the coprocessor image inside the host executable, or a file of it
     Answered 2026-12-09: a file of its own on the SD card.  C5 changes to match.
 Q3  How the host finds things in a coprocessor program.
     Answered 2026-12-09: a program header at a fixed address pointing to a job block whose layout is in a shared
-    header, checked by ID, version and size; TCoprocPointer<T> for pointers (my choice, left to me).  C6.
+    header, checked by ID, version and size; CCoprocPointer<T> for pointers (my choice, left to me).  C6.
 Q4  The coprocessor's runtime.  Assumed: the compiler's runtime, soft float, string.h and math.h; malloc over the
     free part of its 1MB; no stdio.  assert and abort write a status into the mailbox and touch $0F:FFFF.
     Answered 2026-12-09: as assumed (the maths set and malloc; assert and abort set the job's status to failed).

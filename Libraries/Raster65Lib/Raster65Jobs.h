@@ -49,19 +49,19 @@ struct SRaster65GeometryJob
 	int16								iCentreX;
 	int16								iCentreY;
 	uint16								uiReserved;
-	TCoprocPointer<uint16>				pBones;
-	TCoprocPointer<uint16>				pBoneFlags;
-	TCoprocPointer<uint16>				pRuns;
-	TCoprocPointer<uint16>				pItems;
-	TCoprocPointer<uint16>				pVertexA;
-	TCoprocPointer<uint16>				pVertexB;
-	TCoprocPointer<uint16>				pExtras;
-	TCoprocPointer<uint16>				pU;
-	TCoprocPointer<uint16>				pV;
-	TCoprocPointer<uint16>				pTriangles;
-	TCoprocPointer<SRaster65Vertex>		pScreen;
-	TCoprocPointer<uint16>				pBandTriangles;
-	TCoprocPointer<SRaster65Bands>		pBands;
+	CCoprocPointer<uint16>				pBones;
+	CCoprocPointer<uint16>				pBoneFlags;
+	CCoprocPointer<uint16>				pRuns;
+	CCoprocPointer<uint16>				pItems;
+	CCoprocPointer<uint16>				pVertexA;
+	CCoprocPointer<uint16>				pVertexB;
+	CCoprocPointer<uint16>				pExtras;
+	CCoprocPointer<uint16>				pU;
+	CCoprocPointer<uint16>				pV;
+	CCoprocPointer<uint16>				pTriangles;
+	CCoprocPointer<SRaster65Vertex>		pScreen;
+	CCoprocPointer<uint16>				pBandTriangles;
+	CCoprocPointer<SRaster65Bands>		pBands;
 };
 
 
@@ -74,14 +74,14 @@ struct SRaster65PixelJob
 	uint16								uiLeft;			//and the columns they are in, from this one
 	uint16								uiRight;		//to before this one.
 	uint16								uiReserved;
-	TCoprocPointer<uint8>				pTextureRed;
-	TCoprocPointer<uint8>				pTextureGreen;
-	TCoprocPointer<uint8>				pTextureBlue;
-	TCoprocPointer<uint16>				pTriangles;
-	TCoprocPointer<SRaster65Vertex>		pScreen;
-	TCoprocPointer<uint16>				pBandTriangles;
-	TCoprocPointer<uint8>				pBandIndices;
-	TCoprocPointer<uint8>				pBandPalettes;
+	CCoprocPointer<uint8>				pTextureRed;
+	CCoprocPointer<uint8>				pTextureGreen;
+	CCoprocPointer<uint8>				pTextureBlue;
+	CCoprocPointer<uint16>				pTriangles;
+	CCoprocPointer<SRaster65Vertex>		pScreen;
+	CCoprocPointer<uint16>				pBandTriangles;
+	CCoprocPointer<uint8>				pBandIndices;
+	CCoprocPointer<uint8>				pBandPalettes;
 };
 
 

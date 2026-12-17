@@ -661,7 +661,7 @@ static void TestCoprocessorMultiply(CHCP65* pcHCP65, int iCoprocessor, uint32 ui
 //
 // A multiply's results, read through the window: done, the jobs counted,
 // its rows of C as expected, the heap block in the coprocessor's heap,
-// the program's data loaded, and pC (a TCoprocPointer, 4 bytes on both
+// the program's data loaded, and pC (a CCoprocPointer, 4 bytes on both
 // sides) the coprocessor address of aiC.
 //
 //////////////////////////////////////////////////////////////////////////
