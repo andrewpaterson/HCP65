@@ -1,9 +1,16 @@
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/ThreadRole.h"
+#include "BaseLib/NativeThread.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "CppCompiler65Lib/CPPTargetW65C816.h"
 #include "HCP65ProgramBuild.h"
+
+
+//At most this many threads compile units at once in a 32-bit build.  With one for each hardware thread (24) a whole
+//run's builds reached 3.0 GB of a 32-bit process's address space, so broken up that no 5 MB was left, and a compile
+//crashed for want of memory (CommonLibraries' Tests/SweepFixesPlan.txt step 6).
+#define HCP65_PROGRAM_THREADS_32	4
 
 
 //The HCP65's processor: a target has no state, so every program built here shares it.
@@ -120,6 +127,7 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 	CChars		szDirectory;
 	bool		bResult;
 	size		i;
+	int			iThreads;
 
 	szCommon.Init(szCommonLibraries);
 	cFileUtil.FullPath(&szCommon);
@@ -135,7 +143,12 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 
 	if (!gbHCP65ProgramJobs)
 	{
-		gcHCP65ProgramJobs.Init();
+		iThreads = NumHardwareThreads();
+		if ((sizeof(void*) < 8) && (iThreads > HCP65_PROGRAM_THREADS_32))
+		{
+			iThreads = HCP65_PROGRAM_THREADS_32;
+		}
+		gcHCP65ProgramJobs.Init(iThreads);
 		gbHCP65ProgramJobs = true;
 	}
 	pcBuilder->SetTarget(&gcHCP65ProgramTarget);
