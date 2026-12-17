@@ -12,19 +12,18 @@ class CHCP65;
 class CHCP65Device;
 
 
-//Main memory as every processor of a machine sees it (MultiprocessingPlan.txt B1): the memory boards' chips mapped
+//Main memory as every processor of a machine sees it: the memory boards' chips mapped
 //bank by bank, the boards whose chips' writes must be seen, Contention, a device's use of the bus, fill mode and the
 //physical data watches.  A processor (CHCP65) alone owns one of its own; the Full Mainboard's three share one.
 //
-//The memory boards are the first processor's: only MPU0's sockets have the window selects (MultiprocessingPlan.txt
-//H3), so MapMainMemory reads that processor's main memory channel and sockets.  Contention (the Main Memory Abort
-//boards finding two masters on main memory at once, latched by Main Memory Enable) shuts main memory off and reaches
-//every processor's NMI (Mainboard Full's ~Contention goes to all three processor sockets); it is cleared only by a
-//reset of the machine.
+//The memory boards are the first processor's: only MPU0's sockets have the window selects, so MapMainMemory reads
+//that processor's main memory channel and sockets.  Contention (the Main Memory Abort boards finding two masters on
+//main memory at once, latched by Main Memory Enable) shuts main memory off and reaches every processor's NMI
+//(Mainboard Full's ~Contention goes to all three processor sockets); it is cleared only by a reset of the machine.
 //
 //Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator), and a board
 //in a processor's socket masters the main bus in that processor's slot, so a board's DMA meets only the processor
-//whose socket it is in (MultiprocessingPlan.txt Q23): SetBusy and IsBusy are per processor.
+//whose socket it is in: SetBusy and IsBusy are per processor.
 //
 //Each processor counts its own cycles; on one machine they all run on one clock from the same reset, so a device's
 //SetBusy in its processor's cycles is compared with any processor's.

@@ -146,7 +146,7 @@ void CHCP65EmulatorApp::Init(void)
 	mcMachine.Init();
 	mbMachine = false;
 	mcMainboard.Init();
-	mcMainboard.SetClockStart((int64)time(NULL));	//The Clock Device starts at the host's time (Kernal/ClockPlan.txt Q4).
+	mcMainboard.SetClockStart((int64)time(NULL));	//The Clock Device starts at the host's time.
 	mcDebugger.Init();
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
@@ -979,10 +979,9 @@ bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory
 //
 // The screen onto the first Video Board, the LCD's display onto the first
 // LCD and SNES Board, standard output onto the first UART Board's TTL
-// port (what the kernal's console sends there is printed: HCP65-IDE's
-// TestBaseLibOnHCP65Plan.txt T3), the keyboard into port 1 of the
-// first PS2 Board (unplugged if there is none) and the mouse into its
-// port 2.  Only while the HCP65 isn't running.
+// port (what the kernal's console sends there is printed), the keyboard
+// into port 1 of the first PS2 Board (unplugged if there is none) and the
+// mouse into its port 2.  Only while the HCP65 isn't running.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::PlugInDevices(void)

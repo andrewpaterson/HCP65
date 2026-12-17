@@ -77,7 +77,7 @@ struct SHCP65DebugSlotTable
 //that drops drivers is one (TakeDriversCleared).  A process that failed a check (the kernal's break call) is kept for
 //TakeBreak while watched, and stops the Run where the kernal tells of it, before the process ends.  Once a process has
 //ended and none is left running (the start up program, and all it ran, are done) it has finished (HasFinished), until
-//one starts again; an emulator closes then if it was told to (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).  It keeps
+//one starts again; an emulator closes then if it was told to.  It keeps
 //the process ID the kernal's copier runs as (HCP65_DEBUG_COPIER, until the next reset), which isn't a process: the
 //HCP65 gives it no breakpoints or data watches, and the debug target steps through it whole (IsCopier).  It keeps the
 //program each coprocessor was given (HCP65_DEBUG_COPROCESSOR, from COPROC.DRV) until it is reset or closed, or the

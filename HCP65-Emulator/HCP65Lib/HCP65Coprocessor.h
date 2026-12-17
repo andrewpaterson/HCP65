@@ -54,7 +54,7 @@ struct SHCP65Coprocessor
 
 //The HCP65 Coprocessor Board (Coprocessor Board - Main and - Additional, Coprocessor Support, Coprocessor Clock,
 //Coprocessor Memory Select and Coprocessor Transceiver), as it is meant to work, with its faults fixed: see their Faults
-//files.  A 32KB device: the device ROM below $400 and the registers from $400 (Kernal/CoprocessorPlan.txt H5).  Up to
+//files.  A 32KB device: the device ROM below $400 and the registers from $400.  Up to
 //four W65C816s (Coprocessors="n" in the machine file fits 0 to n - 1; State High's Q0-Q3 say which), each with its own
 //1MB, which it sees again every 16 banks.  Its clock is the board's oscillator, ClockRate= (40MHz by default).
 //
@@ -80,10 +80,10 @@ struct SHCP65Coprocessor
 //addresses.  One that reaches an enabled breakpoint, or reads or writes a watched address, stops there (IsHit) and
 //stops the CPU's run after its instruction (CHCP65::StopRun), so the whole computer stops; it owes the cycles it didn't
 //run, so it stays in step when the run goes on.  While a running one has a breakpoint enabled or a watch the board
-//catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops within that many of it.  While one is stepped (SetStepping) it runs one instruction at a time, a catch up each, the
-//run stopping after each (TakeStepped); the others run as ever.  While its space's program is counted (SetProfiler,
-//Kernal/CoprocessorDebugPlan.txt P2) it runs an instruction at a time, each described to the profiler
-//(StepW65C816Profiled); one not counted runs as fast as ever.
+//catches up every HCP65_COPROCESSOR_QUANTUM CPU cycles, so the CPU stops within that many of it.  While one is stepped
+//(SetStepping) it runs one instruction at a time, a catch up each, the run stopping after each (TakeStepped); the
+//others run as ever.  While its space's program is counted (SetProfiler) it runs an instruction at a time, each
+//described to the profiler (StepW65C816Profiled); one not counted runs as fast as ever.
 //Design page: Docs/hcp65/design/hardware.md
 class CHCP65CoprocessorBoard : public CHCP65Device
 {

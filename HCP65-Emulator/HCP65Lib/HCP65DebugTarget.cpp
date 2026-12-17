@@ -848,11 +848,11 @@ uint32 CHCP65DebugTarget::GetCurrentProcess(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal runs its programs' threads in slots (Kernal/ThreadsPlan.txt
-// T2), which it tells the debug port where to find (HCP65_DEBUG_SLOTS).
-// The running one is the chosen MPU's running slot (in the kernal's code
-// for it too); DEBUG_THREAD_ANY before the kernal has said, or for a
-// coprocessor.  Thread IDs are slot IDs, MPUn's with n above
+// The kernal runs its programs' threads in slots, which it tells the
+// debug port where to find (HCP65_DEBUG_SLOTS).  The running one is the
+// chosen MPU's running slot (in the kernal's code for it too);
+// DEBUG_THREAD_ANY before the kernal has said, or for a coprocessor.
+// Thread IDs are slot IDs, MPUn's with n above
 // HCP65_DEBUG_PROCESSOR_SHIFT as its process IDs are; a program's main
 // slot's is the program's.
 //

@@ -23,7 +23,7 @@
 //The HCP65 computer's processor: a CFastW65C816, the processor board's memory and registers, and the devices in its
 //sockets.  See the HCP65 Computer pages of the documentation for the memory map.  Main memory (CHCP65MainMemory) is
 //the machine's: a processor alone (the Small Mainboard) has one of its own, and the Full Mainboard's three processors
-//share one (SetMainMemory; MultiprocessingPlan.txt B1).  Its memory boards are in the first processor's sockets.
+//share one (SetMainMemory).  Its memory boards are in the first processor's sockets.
 //
 //Kernel mode is a non-zero interrupt depth (counted up on each vector pull and down on each RTI), or the
 //processor not yet having been in native mode.  In kernel mode the bottom 2MB is MPU RAM, MPU ROM and the

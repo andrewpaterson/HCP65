@@ -262,7 +262,7 @@ void CHCP65SDCard::ResetCard(SHCP65SDCardSocket* psCard)
 // sectors read from the file as the card is read, and those written kept
 // until Flush writes them into the file (bWriteBack) or the card is taken
 // out (CImageFileDrive).  Never read whole: a 512MB card needs no 512MB
-// block, which a 32-bit process often hasn't (SweepFixesPlan.txt step 6).
+// block, which a 32-bit process often hasn't.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65SDCard::InsertCard(const char* szImageFilename, bool bWriteBack, int iSocket)

@@ -432,8 +432,8 @@ void CHCP65Mainboard::StartClock(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Where the clock starts when the description doesn't say: the emulator
-// app gives the host's time, the tests leave HCP65_CLOCK_DEFAULT_START
-// (Kernal/ClockPlan.txt Q4).  A clock already described keeps its start.
+// app gives the host's time, the tests leave HCP65_CLOCK_DEFAULT_START.
+// A clock already described keeps its start.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65Mainboard::SetClockStart(int64 iTime)
@@ -1185,7 +1185,7 @@ bool CHCP65Mainboard::IsProcessor(int iProcessor) const
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether a board of szType needs the window selects only MPU0's sockets
-// have (MultiprocessingPlan.txt H3): it gives main memory a window.
+// have: it gives main memory a window.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65Mainboard::NeedsWindow(const char* szType)

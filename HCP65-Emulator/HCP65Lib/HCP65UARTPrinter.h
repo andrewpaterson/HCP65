@@ -11,7 +11,7 @@
 
 //The far end of a UART's line as a file the host writes (Attach; the emulator's is its standard output): what the
 //HCP65 sends is printed a line at a time, with each line's CR dropped, so a program's console output reaches what
-//ran the emulator (the IDE's Run tab, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  Attached, the far end's RTS and
+//ran the emulator (the IDE's Run tab).  Attached, the far end's RTS and
 //DTR are on (the UART's CTS, DSR and DCD), so the HCP65 can send.  Received is on the HCP65's thread; each line is
 //flushed as it ends, and what is left of one when it is detached.
 class CHCP65UARTPrinter : public CHCP65UARTHost

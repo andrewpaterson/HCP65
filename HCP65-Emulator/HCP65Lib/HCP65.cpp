@@ -653,7 +653,7 @@ void CHCP65::UpdateInterrupts(void)
 
 	//~Contention is the processor's ~NMI1 (pin B4 on both mainboards): its falling edge latches Break 1, which NMI State
 	//shows and masks like any source.  It stays low until the machine's reset, so a processor's own reset or clearing
-	//the break doesn't bring it back (MultiprocessingPlan.txt B8).
+	//the break doesn't bring it back.
 	if (mpcMain->IsContention())
 	{
 		if (!mbContentionSeen)

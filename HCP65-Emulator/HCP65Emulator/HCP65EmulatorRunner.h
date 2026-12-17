@@ -35,10 +35,10 @@ class CEmulatorDebugger;
 //the thread for good, before the HCP65 goes.
 //
 //SetFast (the emulator's --fast) runs it as fast as the host can, HCP65_EMULATOR_MAX_RUN_MS of its time at once with
-//no sleep between, for a test suite: its clock then has nothing to do with the host's (TestBaseLibOnHCP65Plan.txt T7).
+//no sleep between, for a test suite: its clock then has nothing to do with the host's.
 //
 //SetMachine (Mainboard Full) runs the machine's processors together (CHCP65Machine), the HCP65 being its first, whose
-//clock is the machine's.  The debugger still runs the first alone (MultiprocessingPlan.txt D1).
+//clock is the machine's.  The debugger still runs the first alone.
 class CHCP65EmulatorRunner
 {
 protected:

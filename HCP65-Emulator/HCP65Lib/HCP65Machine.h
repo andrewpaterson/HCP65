@@ -10,7 +10,7 @@
 class CHCP65;
 
 
-//The processors of one machine run together, sharing its main memory (MultiprocessingPlan.txt B4).  They keep one
+//The processors of one machine run together, sharing its main memory.  They keep one
 //clock: Run gives each in turn a burst of cycles up to the same time, the first processor first.  A processor held in
 //reset or stopped by STP lets the time pass (CHCP65::Idle).  The bursts are HCP65_MACHINE_BURST cycles by default; in
 //the exact mode (SetBurst(HCP65_MACHINE_INSTRUCTION)) each runs one instruction and then waits until the others have

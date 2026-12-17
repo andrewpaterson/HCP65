@@ -24,7 +24,7 @@ class CHCP65ProcessorSmallDevice;
 
 
 //Mainboard Full's Processor Full Device (B13, MPU0's device 7) and its Processor Small Devices (B14 and B15, MPU1's
-//and MPU2's device 7), from their schematics as intended (their faults fixed, MultiprocessingPlan.txt Q9): bit n-1
+//and MPU2's device 7), from their schematics as intended (their faults fixed): bit n-1
 //of each register is MPUn's.  The Full Device holds the others in reset (after a reset until MPU0 releases them),
 //sends them an NMI (their Break 2) or an IRQ (their device 7 interrupt line) and reads their requests; its device
 //interrupt is any of them asking.  A Small Device's one register asks for MPU0's attention.  Neither has a device ROM:

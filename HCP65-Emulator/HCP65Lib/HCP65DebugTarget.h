@@ -20,7 +20,7 @@
 #define HCP65_DEBUG_MACHINE_STEPS		0x100000	//The most cycles a step of one of Mainboard Full's processors runs the
 														//machine waiting for it to run an instruction (one waiting for an interrupt).
 #define HCP65_DEBUG_PROCESSOR_SHIFT		8			//Mainboard Full: MPUn's process IDs have n above this, as the kernal's
-														//program IDs do (Kernal/MultiprocessingPlan.txt C15).
+														//program IDs do.
 
 
 //The HCP65 as a CDebugServer sees it: its W65C816 and the memory map it sees now.  Run's budget is CPU cycles,
@@ -31,26 +31,25 @@
 //on kernel mode's main memory, is watched in physical memory too (GetPhysicalSpace), so the kernal, its
 //copier, a device's DMA and other processes writing it stop there too.
 //
-//Each fitted coprocessor of each Coprocessor Board (in socket order) is a processor after the main one
-//(CoprocessorPlan.txt D2), "Coprocessor n" ("Coprocessor b.n" with two boards), with a breakpoint space of its own
-//after Kernel and User: its own addresses, its breakpoints its CFastW65C816's, its memory its 1MB (whoever has it), the
-//mirrors not folded.  The physical watch space comes after them.  A run stops at any coprocessor's breakpoint
-//(CHCP65CoprocessorBoard::IsHit); stepping a coprocessor runs the computer a CPU instruction at a time until it has run
-//one of its own (CHCP65CoprocessorBoard::SetStepping), or HCP65_DEBUG_COPROCESSOR_STEPS of them if it doesn't run.
-//A coprocessor's space watches with its CFastW65C816's watches, and an address there is watched in physical memory
-//too, where the board's window puts it on the main bus (GetWatchAlias), so the host writing the coprocessor's memory
-//stops there too (Kernal/CoprocessorDebugPlan.txt D1).  A run stops after a coprocessor's watched access as at its
-//breakpoint.  A coprocessor's program is counted in its space (SetProfilers, CoprocessorDebugPlan.txt P2), the main
+//Each fitted coprocessor of each Coprocessor Board (in socket order) is a processor after the main one, "Coprocessor n"
+//("Coprocessor b.n" with two boards), with a breakpoint space of its own after Kernel and User: its own addresses, its
+//breakpoints its CFastW65C816's, its memory its 1MB (whoever has it), the mirrors not folded.  The physical watch space
+//comes after them.  A run stops at any coprocessor's breakpoint (CHCP65CoprocessorBoard::IsHit); stepping a coprocessor
+//runs the computer a CPU instruction at a time until it has run one of its own (CHCP65CoprocessorBoard::SetStepping),
+//or HCP65_DEBUG_COPROCESSOR_STEPS of them if it doesn't run.  A coprocessor's space watches with its CFastW65C816's
+//watches, and an address there is watched in physical memory too, where the board's window puts it on the main bus
+//(GetWatchAlias), so the host writing the coprocessor's memory stops there too.  A run stops after a coprocessor's
+//watched access as at its breakpoint.  A coprocessor's program is counted in its space (SetProfilers), the main
 //processor's in kernel or user mode.  What each runs is what COPROC.DRV told the debug port
 //(CHCP65DebugPort::TakeCoprocessorEvent).
 //
-//On Mainboard Full (SetMachine), MPU1 and MPU2 are processors 1 and 2, before the coprocessors (Kernal/
-//MultiprocessingPlan.txt D1): "MPU0", "MPU1" and "MPU2".  Each MPU has a Kernel and a User space ("MPU1 Kernel",
-//"MPU1 User"), MPU0's first ("Kernel", "User"), so the coprocessors' and the physical one follow them.  An MPU's
-//processor space is DEBUG_SPACE_ANY, as the main processor's is: a breakpoint in every space is in each MPU's.  MPUn's processes are its kernal's (its own debug port's), their IDs
+//On Mainboard Full (SetMachine), MPU1 and MPU2 are processors 1 and 2, before the coprocessors: "MPU0", "MPU1" and
+//"MPU2".  Each MPU has a Kernel and a User space ("MPU1 Kernel", "MPU1 User"), MPU0's first ("Kernel", "User"), so the
+//coprocessors' and the physical one follow them.  An MPU's processor space is DEBUG_SPACE_ANY, as the main processor's
+//is: a breakpoint in every space is in each MPU's.  MPUn's processes are its kernal's (its own debug port's), their IDs
 //with n above HCP65_DEBUG_PROCESSOR_SHIFT, and a breakpoint of one of them is that MPU's whichever User space it is
-//given in.  A run runs the whole machine, and stops at any MPU's breakpoint; stepping one runs the machine until it
-//has run an instruction.  Physical memory's watches are MPU0's accesses' (and DMA's); the satellites' drivers are not
+//given in.  A run runs the whole machine, and stops at any MPU's breakpoint; stepping one runs the machine until it has
+//run an instruction.  Physical memory's watches are MPU0's accesses' (and DMA's); the satellites' drivers are not
 //modules.
 class CHCP65DebugTarget : public CDebugTarget
 {

@@ -54,7 +54,7 @@ enum EHCP65Mainboard
 //
 //A Board's Type is the name in its device ROM; its other attributes are its own (CHCP65Device::LoadXML), with files
 //relative to the description's directory.  A socket must be one the mainboard has, and a board needing a 128KB slot
-//one of 16 to 19.  The Full Mainboard (MultiprocessingPlan.txt B2) has processor sockets 0 to 2: processor 0 (MPU0)
+//one of 16 to 19.  The Full Mainboard has processor sockets 0 to 2: processor 0 (MPU0)
 //is always fitted, and processor 1 or 2 only if the description has its <Processor> tag (a processor board left out
 //is simply not fitted).  MPU1's and MPU2's sockets have no window selects, so they refuse a board with a memory
 //window (NeedsWindow: the Memory, Video and Coprocessor Boards).  MPU0's socket 6 on the Full Mainboard can't drive main
@@ -66,7 +66,7 @@ enum EHCP65Mainboard
 //and gives each processor its identifier (NMI State's D6 and D7, the mainboard's straps).  The Clock Device (MPU0's
 //device 2 on Mainboard Small and Full) is the same: the mainboard has it whatever its type, and plugs it in with MPU0's
 //boards.  It starts at the <Clock> tag's Start (default the program's SetClockStart, else HCP65_CLOCK_DEFAULT_START),
-//with a good battery unless Battery="Flat" (Kernal/ClockPlan.txt F2 and Q4).
+//with a good battery unless Battery="Flat".
 //
 //SetType changes the mainboard (the Board Configuration dialog's choice) once every board is out of its socket: take
 //them out with ChangeBoards, and the processor devices out of each processor's device 7 and the Clock Device out of
