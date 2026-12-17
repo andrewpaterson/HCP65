@@ -1,6 +1,6 @@
-Status: not started 2026-12-17 — planned with the user and checked against the code; nothing built or measured
-Next: step 0, the measurements and the longest copy (0d)
-Waiting on the user: nothing (Q2, Q3 and L1 answered 2026-12-17)
+Status: in progress 2026-12-17 — step 0 measured (its results below the steps); nothing of the pointer built
+Next: step 1, when the user says; W9's pointers left behind are put to the user first
+Waiting on the user: Q4, whether W9 is mended now
 
 The kernal's pointer - plan
 ===========================
@@ -78,6 +78,13 @@ W7  The comment above MovementAction says the mouse is un-pointed outside the pi
 
 W8  The kernal tells the debug port where each running stack ends, and the emulator reads the canaries there
     (kernal.md, Canaries): the pattern R3 follows.
+
+W9  Found by step 0, 2026-12-17: pointers are left behind on the screen.  CWinHCP65Screen::Begin draws again what
+    changed, with the pointer, and what the last show drew (mcPrevious), as one rectangle.  But the frame being drawn
+    was last drawn two shows ago, and its pointer is where the pointer was then: once a show's rectangle is only a
+    part of the screen (DRGViewPlan K3) that place can be outside both, and the old pointer stays in that frame, shown
+    every other flip until something else draws over it.  Up to four were on the screen at once in step 0's moves.
+    Step 3 ends it (no pointer is drawn in a frame); until then it is WinHCP65Lib's fault to mend (Q4).
 
 
 The plan
@@ -164,6 +171,31 @@ Step 6  Tests and pages.
         and kernel-calls.md (the new calls), windows.md (Drawing, Input), emulator.md (the mouse).
 
 
+Step 0's results
+----------------
+
+Measured 2026-12-17 on the emulated DRGView machine, Release x64, the host at 25MHz, DRGView showing the small Goober
+walking: TestHCP65Lib's kernal group DRGView with TEST_HCP65_DRGVIEW_POINTER=<report> (TestKernalDRGViewPointer).
+
+a.  From the mouse's movement to the pointer shown where it went, 18 moves each at another part of a frame: least
+    161 ms, mean 246 ms, most 602 ms (one, probably across the status line's rate being laid out; the next longest
+    296 ms).  The frames meanwhile were 180 ms each, 5.6 a second, where 8.1 a second were counted with the pointer
+    near the bottom of the view and 9.6 with it still under the test's own frames report: W3's larger rectangle, and
+    the user's "~6 FPS".  So a move is seen one to two frames later, as W2 said.
+b.  All 18 moves went as far as the mouse did: nothing lost while a scene is shown.  The ring's overruns weren't read
+    (the driver's count has no way out), and a scene's load, where the window ticks a second apart, wasn't tried.
+    What was found instead is W9: the pointers left behind.
+c.  The user's (R4).
+d.  The Video Board's interrupt, from asked to taken, in 120 vertical blanks an instruction at a time: mean 0.74 ms,
+    most 10.4 ms, 16 of the 120 over 1 ms.  The kernal has I set through a call, so that is how late anything done at
+    a blank is, the flip too; a board's own copy keeps the bus 4,096 bytes at most, 0.33 ms at 2 cycles a byte, which
+    is little of it.  A pointer drawn then is at most a blank late: step 2e needs nothing shortened.
+e.  No: the boards are one list for the machine (kernal.md), a satellite runs its own boards' drivers, and a call to
+    another processor's board is carried there.  So the mouse's board may be a satellite's, where its driver's memory
+    is that processor's MPU RAM.  Step 1b's position is then kept in the shared area, or the pointer needs the PS2
+    Board in one of MPU0's sockets: settled in step 1 (mine: it is how the boards are plugged in).
+
+
 Questions
 ---------
 
@@ -177,6 +209,9 @@ Q2  Whether a correction (step 5b) is made while a button is down.  Answered 202
     drag.  Step 0b's log still says how large they are.
 
 Q3  Step 2's way: the board's own pointer, or one drawn in the frame.  Answered 2026-12-17 by R4: drawn in the frame.
+
+Q4  Whether W9's pointers left behind are mended now, in WinHCP65Lib (Begin also draws again where the pointer was two
+    shows ago), or left for step 3, which takes the pointer out of the frames altogether.  Not answered yet.
 
 
 Left for another plan
