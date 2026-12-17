@@ -263,6 +263,9 @@ Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
         hidden and no point); the PointerFollow kernal group (TestHCP65KernalPointerFollow, PS2Test's PS2TestFollow:
         the test only points, and the frame shown comes to have the arrow there from the middle, from the top left
         where the mouse took it while hidden, and after text and a mode).
+    -   Checked in the emulator itself, DRGView's machine in Xephyr, the host's pointer put by XWarpPointer: the
+        arrow's tip was on the host's pointer's pixel at three places across the picture, with no movement before
+        the first, and waited at the left edge with the host's pointer outside it.
 
 Step 6  Tests and pages.
     a.  TestHCP65PS2 and the Mouse kernal group: the kernal's position, its events and none lost.
