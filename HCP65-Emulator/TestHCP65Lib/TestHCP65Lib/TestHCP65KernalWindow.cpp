@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "HCP65Lib/HCP65DebugPort.h"
 #include "HCP65Lib/HCP65SDCard.h"
 #include "HCP65Lib/HCP65PS2.h"
 #include "HCP65Lib/HCP65PS2Keyboard.h"
@@ -166,6 +167,55 @@ static bool TestKernalPutWindowFiles(bool bText)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The Window machine's drivers all loaded, where the debug port was told:
+// each in one bank of MPU RAM below the kernal's heap, none over another,
+// and the Graphics and PS2 Boards' (loaded after the Video Board's, which
+// is most of a bank) in the gap the Video Board's left at the end of the
+// kernal's bank (Kernal/KernalDriverLoader.cpp's KernalDriverMemory).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalWindowDrivers(CHCP65* pcHCP65, STestKernalStatus* psStatus)
+{
+	CHCP65DebugPort*	pcPort;
+	SHCP65DebugDriver*	psDriver;
+	SHCP65DebugDriver*	psOther;
+	SHCP65DebugDriver*	apsDrivers[TEST_HCP65_WINDOW_PS2 + 1];
+	size				ui;
+	size				uj;
+
+	AssertInt((1 << TEST_HCP65_WINDOW_UART) | (1 << TEST_HCP65_WINDOW_VIDEO) | (1 << TEST_HCP65_WINDOW_GRAPHICS) | (1 << TEST_HCP65_WINDOW_PS2), psStatus->uiLoadedDrivers);
+	pcPort = pcHCP65->GetDebugPort();
+	memset(apsDrivers, 0, sizeof(apsDrivers));
+	for (ui = 0; ui < pcPort->NumDrivers(); ui++)
+	{
+		psDriver = pcPort->GetDriver(ui);
+		AssertTrue(psDriver->uiAddress >= 0x040000);
+		AssertTrue(psDriver->uiAddress + psDriver->uiSize <= 0x060000);
+		AssertInt(psDriver->uiAddress >> 16, (psDriver->uiAddress + psDriver->uiSize - 1) >> 16);
+		for (uj = 0; uj < ui; uj++)
+		{
+			psOther = pcPort->GetDriver(uj);
+			AssertTrue((psDriver->uiAddress >= psOther->uiAddress + psOther->uiSize) || (psOther->uiAddress >= psDriver->uiAddress + psDriver->uiSize));
+		}
+		if (psDriver->uiSlot <= TEST_HCP65_WINDOW_PS2)
+		{
+			apsDrivers[psDriver->uiSlot] = psDriver;
+		}
+	}
+	AssertNotNull(apsDrivers[TEST_HCP65_WINDOW_VIDEO]);
+	AssertNotNull(apsDrivers[TEST_HCP65_WINDOW_GRAPHICS]);
+	AssertNotNull(apsDrivers[TEST_HCP65_WINDOW_PS2]);
+	if (!apsDrivers[TEST_HCP65_WINDOW_VIDEO] || !apsDrivers[TEST_HCP65_WINDOW_GRAPHICS] || !apsDrivers[TEST_HCP65_WINDOW_PS2])
+	{
+		return;
+	}
+	AssertTrue(apsDrivers[TEST_HCP65_WINDOW_GRAPHICS]->uiAddress < apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress);
+	AssertTrue(apsDrivers[TEST_HCP65_WINDOW_PS2]->uiAddress < apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // WindowLib on the HCP65 (DRGViewPlan.txt Part D): wintest.exe (Programs/
 // WindowTest) shows a WindowLib window through WinHCP65Lib on the Window
 // machine, whose PS2 Board has the test's keyboard and mouse.  The picture
@@ -310,6 +360,7 @@ static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertInt(2, iStep);
+	TestKernalWindowDrivers(&cHCP65, &sStatus);
 
 	//The boxes and the picture were the Graphics Board's work.
 	AssertTrue(pcGraphics->NumBytesCopied() > 100000);

@@ -47,6 +47,7 @@ typedef uint16	(*KernalModulePlacer)(CAsm65Object* pcObject, CAbstractFile* pcFi
 extern "C" uint8	_end;		//The linker's __end: the end of the kernal's bss.
 
 static uint32		guiKernalDriverMemory;		//The next free MPU RAM for a driver, 0 until the first.
+static uint32		gauiKernalDriverGaps[KERNAL_DRIVER_GAPS][2];	//The ends of banks a driver skipped (KernalDriverMemory): their starts and ends, a start of 0 for none.
 static SKernalModule	gasKernalModules[KERNAL_MAX_MODULES];
 static uint16		guiKernalNumModules;
 
@@ -97,12 +98,26 @@ void* KernalFindExport(const char* szName)
 //
 // uiSize bytes of MPU RAM in one bank for a driver, after the kernal and
 // the drivers loaded before it.  NULL if there's no room.  Drivers are
-// never unloaded.
+// never unloaded.  A driver that doesn't fit in the rest of a bank starts
+// the next, and the rest is a gap a later, smaller driver goes in if it
+// fits (the Video Board's driver is most of a bank, and skips the end of
+// the kernal's).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint8* KernalDriverMemory(uint32 uiSize)
 {
 	uint32	uiStart;
+	uint16	i;
+
+	for (i = 0; i < KERNAL_DRIVER_GAPS; i++)
+	{
+		uiStart = gauiKernalDriverGaps[i][0];
+		if ((uiStart != 0) && (uiStart + uiSize <= gauiKernalDriverGaps[i][1]))
+		{
+			gauiKernalDriverGaps[i][0] = (uiStart + uiSize + 3) & ~(uint32)3;
+			return (uint8*)uiStart;
+		}
+	}
 
 	if (guiKernalDriverMemory == 0)
 	{
@@ -111,6 +126,15 @@ static uint8* KernalDriverMemory(uint32 uiSize)
 	uiStart = (guiKernalDriverMemory + 3) & ~(uint32)3;
 	if (((uiStart & 0xFFFF) + uiSize) > 0x10000)
 	{
+		for (i = 0; i < KERNAL_DRIVER_GAPS; i++)
+		{
+			if (gauiKernalDriverGaps[i][0] == 0)
+			{
+				gauiKernalDriverGaps[i][0] = uiStart;
+				gauiKernalDriverGaps[i][1] = (uiStart + 0xFFFF) & ~(uint32)0xFFFF;
+				break;
+			}
+		}
 		uiStart = (uiStart + 0xFFFF) & ~(uint32)0xFFFF;
 	}
 	if ((uiSize > 0x10000) || (uiStart + uiSize > KERNAL_DRIVER_MEMORY_END))

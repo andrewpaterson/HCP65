@@ -321,10 +321,11 @@ void CKernalPS2Board::Flush(uint16 uiPort)
 //
 // uiByte to the device: start (the request to send), eight data bits from
 // D0, odd parity and stop.  Afterwards the packet the clocks made is
-// thrown away.
+// thrown away.  Not inlined: Write and MouseCommand would each have a
+// copy, and drivers' MPU RAM is short (Kernal/PointerPlan.txt W5c).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CKernalPS2Board::Send(uint16 uiPort, uint8 uiByte)
+KERNAL_NO_INLINE bool CKernalPS2Board::Send(uint16 uiPort, uint8 uiByte)
 {
 	uint16	uiFrame;
 	uint16	uiOnes;

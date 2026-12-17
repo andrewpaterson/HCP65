@@ -594,7 +594,10 @@ however many boards name it, and asks its `KernalCreateDriver(index)` for a driv
 relocatable module: an Assembler65Lib object with one section, `module`, whose imports are kernal names.
 [`KernalPlaceDriver`] puts it in MPU RAM after the kernal's bss and the drivers before it, within one bank and
 below the heap ([`KernalDriverMemory`]; drivers are never unloaded), reads its bytes straight from the card,
-relocates it and runs its globals' constructors.
+relocates it and runs its globals' constructors.  A driver that doesn't fit in the rest of a bank starts the next, and
+the rest is kept as a gap for a later driver that fits in it ([`KERNAL_DRIVER_GAPS`] of them): drivers load in slot
+order, and the Video Board's, most of a bank, skipped the end of the kernal's bank, which left the PS2 Board's after it
+no room on the Small Mainboard (2026-12-17).
 
 The names a driver may import are the two tables in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`];
 a name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  The first is what a driver may

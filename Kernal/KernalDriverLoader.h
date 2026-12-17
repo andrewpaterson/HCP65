@@ -11,6 +11,7 @@
 #define KERNAL_DRIVER_ENTRY				"_KernalCreateDriver"	//extern "C" CKernalDriver* KernalCreateDriver(uint16 uiIndex).
 #define KERNAL_MAX_MODULES				16						//Different driver files loaded.
 #define KERNAL_DRIVER_MEMORY_END		KERNAL_MPU_HEAP_START	//Drivers go in MPU RAM after the kernal, up to its heap.
+#define KERNAL_DRIVER_GAPS				4						//The ends of banks a driver skipped that are kept for smaller ones.
 
 //What loading a board's driver or the seldom code (KernalLoadSeldom) came to.
 #define KERNAL_LOAD_SUCCESS				0
