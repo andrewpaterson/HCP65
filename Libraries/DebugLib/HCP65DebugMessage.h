@@ -33,7 +33,7 @@
 											//above it.  Told as each is switched to and as main's moves.  The emulator
 											//stops at a user mode write below it, an overflow, as the kernal can only
 											//find one at the program's next call.
-#define HCP65_DEBUG_SLOTS			10		//The kernal's slot table (its programs' threads, Kernal/ThreadsPlan.txt T2):
+#define HCP65_DEBUG_SLOTS			10		//The kernal's slot table (its programs' threads):
 											//uiValue entries of uiExitCode bytes at uiAddress, the running slot's ID a
 											//byte at uiSize (kernel mode addresses), laid out as szName's
 											//SHCP65DebugSlots says.  Told once, as the scheduler starts.

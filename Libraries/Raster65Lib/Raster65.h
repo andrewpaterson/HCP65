@@ -3,12 +3,12 @@
 #include "BaseLib/PrimitiveTypes.h"
 
 
-//Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's W65C816s
-//(DRGView/DRGViewPlan.txt Part F).  A geometry coprocessor runs the vertex stage (Raster65Geometry) and divides the
-//rows the mesh covers into a band for each pixel coprocessor, as much drawing in each, and the triangles among them
-//(Raster65Bin); a pixel coprocessor sets up and fills its band's triangles (Raster65Band).  Each stage
-//is written in C, the reference, and in W65C816 assembly too, which gives the same bytes:
-//the C runs on the PC as well, to make the frames the tests compare.
+//Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's
+//W65C816s.  A geometry coprocessor runs the vertex stage (Raster65Geometry) and divides the rows the mesh covers
+//into a band for each pixel coprocessor, as much drawing in each, and the triangles among them (Raster65Bin); a
+//pixel coprocessor sets up and fills its band's triangles (Raster65Band).  Each stage is written in C, the
+//reference, and in W65C816 assembly too, which gives the same bytes: the C runs on the PC as well, to make the
+//frames the tests compare.
 //
 //The stages read and write the tables below, by name (the assembly reads them as globals): the program that runs a stage
 //has the tables it reads, and the host fills them.  The host makes the mesh's tables once (CRaster65Mesh) and the bones'

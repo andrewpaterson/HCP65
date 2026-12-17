@@ -13,7 +13,7 @@
 #define COPROCESSOR_BOARD_NAME			"Coprocessor Board"
 
 #define COPROCESSOR_BOARD_UNITS			4			//The units are the coprocessors fitted: 0 and 1 on Main, 2 and 3 on Additional.
-#define COPROCESSOR_BOARD_MAX_BOARDS	2			//Coprocessor Boards the driver drives (CoprocessorPlan.txt Q13).
+#define COPROCESSOR_BOARD_MAX_BOARDS	2			//Coprocessor Boards the driver drives.
 #define COPROCESSOR_MEMORY_SIZE			0x100000	//A coprocessor's memory; it sees it again every 16 banks.
 #define COPROCESSOR_TOUCH_ADDRESS		0x0FFFFF	//Reading or writing it tells the main processor (INT n).
 
@@ -26,13 +26,13 @@
 #define COPROCESSOR_BOARD_STOP			2	//Its clock stopped, then its memory the driver's: read and write it, then Run.
 #define COPROCESSOR_BOARD_STATE			3	//The result is COPROCESSOR_STATE_*.
 #define COPROCESSOR_BOARD_LOAD			4	//The value is a path's address: the coprocessor is reset and the coprocessor
-											//program there (a .cop, CoprocessorPlan.txt C5) is loaded into its memory,
+											//program there (a .cop) is loaded into its memory,
 											//its bss cleared.  The result is its job block's address (the header's
 											//uiJob).  KERNAL_DEVICE_NOT_FOUND if there is no such file,
 											//KERNAL_DEVICE_BAD_ARGUMENT if it isn't a coprocessor program (no header, or
 											//a section outside the coprocessor's memory), KERNAL_DEVICE_FAILED if it
 											//can't be read.  Run it next.
-#define COPROCESSOR_BOARD_MAP			5	//Its 1MB mapped into the process (CoprocessorPlan.txt B6): the result is the
+#define COPROCESSOR_BOARD_MAP			5	//Its 1MB mapped into the process: the result is the
 											//process address of its address 0, so the program reads and writes its
 											//memory in place through a pointer (address + a coprocessor address).
 											//Only while stopped (KERNAL_DEVICE_IN_USE while it runs); RUN is refused
@@ -81,8 +81,8 @@ struct SCoprocessorHeader
 #define COPROCESSOR_PROGRAM_STARTED		1	//Its start up has run and main has been called.  It touched the address
 												//once then: the host waits for that before it writes the first job.
 #define COPROCESSOR_PROGRAM_EXITED		2	//main returned, or exit or _Exit was called: uiCode is the result.
-#define COPROCESSOR_FLAG_MATH_TABLES	0x0001	//It uses the maths tables (CoprocLib's CoprocMathTables.asm, CoprocessorPlan.txt
-												//C4): loading it copies them to COPROCESSOR_TABLES_ADDRESS, where it reaches
+#define COPROCESSOR_FLAG_MATH_TABLES	0x0001	//It uses the maths tables (CoprocLib's CoprocMathTables.asm):
+												//loading it copies them to COPROCESSOR_TABLES_ADDRESS, where it reaches
 												//them at the host's addresses ($FB0000 and $FD0000, its memory mirrored), and
 												//its code, data and heap end below them.
 #define COPROCESSOR_TABLES_ADDRESS		0x0B0000	//MathMult (128KB), then MathInvertHigh (128KB) at $0D0000.
@@ -97,7 +97,7 @@ struct SCoprocessorHeader
 #define COPROCESSOR_TRAP_IRQ			5
 
 
-//The job block (CoprocessorPlan.txt C6): a global of the program's, extern "C" CoprocJob, whose address the header has.
+//The job block: a global of the program's, extern "C" CoprocJob, whose address the header has.
 //Its layout is a struct in a header the coprocessor program and its host both include (the same compiler lays it out
 //the same on both sides), which starts with SCoprocJobHeader.  The host checks the program it loaded is the one it
 //was built against: the same ID, version and size.  A job: the host, with the coprocessor stopped, writes the inputs,
@@ -127,7 +127,7 @@ struct SCoprocJobHeader
 #define COPROCESSOR_JOB_TRAPPED			0xFFFF	//uiError: it took an interrupt it has no handler for (uiCode says which).
 
 
-//A pointer into a coprocessor's memory, for a shared header's structs (CoprocessorPlan.txt C6d): on the coprocessor
+//A pointer into a coprocessor's memory, for a shared header's structs: on the coprocessor
 //(__HCP65_COPROCESSOR__) a T*, used as one; on the host a coprocessor address, 4 bytes either way so the struct is laid
 //out the same, which only CCoprocessor's Read and Write (and so the driver) take.
 #if defined(__HCP65_COPROCESSOR__)
