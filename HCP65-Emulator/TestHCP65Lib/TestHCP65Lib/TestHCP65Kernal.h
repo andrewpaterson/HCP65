@@ -91,6 +91,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_PS2_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "PS2Test" _FS_ "HCP65PS2Test.vcxproj"
 #define TEST_HCP65_PS2_PROGRAM_PATH	"\\ps2test.exe"
 #define TEST_HCP65_PS2_MOUSE_ARGUMENT	0x4D05		//PS2Test.cpp's PS2_TEST_MOUSE.
+#define TEST_HCP65_PS2_PLUG			0x5050		//PS2Test.cpp's PS2_TEST_PLUG: the mouse plugged in, not at boot.
 #define TEST_HCP65_PS2_EVENTS_READY	0x4D01		//PS2Test.cpp's PS2_TEST_EVENTS_READY,
 #define TEST_HCP65_PS2_FULL_READY	0x4D02		//PS2_TEST_FULL_READY
 #define TEST_HCP65_FULL_PACKETS		36			//and PS2_TEST_FULL_PACKETS.

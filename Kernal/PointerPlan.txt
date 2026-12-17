@@ -1,5 +1,4 @@
-Status: in progress 2026-12-17 — steps 0 to 6 built: the kernal keeps the mouse and draws the pointer in the blank, WinHCP65Lib's windows use it, it works from Mainboard Full's satellites, and the emulator keeps it under the host's
-Next: Q11's B (the pointer started at boot), when the user says
+Status: finished 2026-12-17 — steps 0 to 6 and Q11's B built: the kernal keeps the mouse, from boot, and draws the pointer in the blank, WinHCP65Lib's windows use it, it works from Mainboard Full's satellites, and the emulator keeps it under the host's
 
 The kernal's pointer - plan
 ===========================
@@ -396,7 +395,18 @@ Q11 The first KernalScreenStartPointer from a program on MPU1 or MPU2 sleeps in 
     A.  Leave it (recommended): once, at a program's start, and the calls waiting wait up to ten seconds.
     B.  The kernal starts the pointer at boot when MPU0 has a PS2 Board: no wait for any program, but port 2 is the
         pointer's from boot, and a program can never open it for something else.
-    The user chose 2026-12-17: B, not built yet; and asked whether the PS2 Board must be on MPU0 (Q12).
+    The user chose 2026-12-17: B; and asked whether the PS2 Board must be on MPU0 (Q12).
+    Built 2026-12-17: KernalLate calls CKernalScreen::TakePointer after the drivers are loaded, before the start up
+    program: port 2 taken and the mouse started if one answers, else let go.  KernalScreenStartPointer takes it then if
+    boot didn't (a mouse plugged in since), and the first one puts it in the middle of the picture, as before.
+    -   Found building it: a mouse plugged in after boot sends its self test's AA and ID unasked, and the PS2 driver
+        read them as the start of the reset's answer; each answer after was as far out of step, so it never started.
+        MouseCommand now drops what the port had before its command was sent.
+    -   Tests: the Mouse and Pointer groups plug their mouse in once the program says so (PS2_TEST_PLUG), so the port
+        is free at boot: the Mouse group's driver calls open it, and the Pointer group still checks a program holding
+        it and the kernal starting a mouse plugged in late (which needed the driver's mend).  PointerFull's MPU0
+        program finds port 2 already the kernal's before MPU1's program starts; PointerFollow, PointerDrawn, Window and
+        DRGView have their mouse from boot.
 
 Q12 Whether the pointer's PS2 Board may be a satellite's (asked with Q11).  It need not be MPU0's in principle: the
     boards are one list, and a call to a satellite's board is carried there (step 0e).  It is MPU0's because the

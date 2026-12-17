@@ -904,11 +904,13 @@ struct SKernalPointerEvent
 };
 
 //The pointer: the mouse in the PS2 Board's port 2, which the kernal reads for the program with the picture.
-//KernalScreenStartPointer starts it, once (later calls do nothing): the kernal takes the port for good (no program can
-//open it after) and has the mouse send what it does as events (HCP65PS2Board.h), which come in its interrupt, so none is
-//lost while the program is busy.  It takes up to two seconds with nothing in the port: KERNAL_DEVICE_FAILED then, or for
-//something that isn't a mouse, and the port is left as it was.  KERNAL_DEVICE_NOT_FOUND without a PS2 Board on MPU0;
-//KERNAL_DEVICE_IN_USE while a program has port 2 open.
+//The kernal starts it at boot if a mouse is in MPU0's PS2 Board's port 2: it takes the port for good (no program can open
+//it) and has the mouse send what it does as events (HCP65PS2Board.h), which come in its interrupt, so none is lost while
+//the program is busy.  KernalScreenStartPointer puts it in the middle of the picture the first time (later calls do
+//nothing), and without a mouse at boot starts one plugged in since, taking the port then.  With nothing in the port it
+//gives up at once, KERNAL_DEVICE_FAILED, as for something that isn't a mouse (which can take up to two seconds), and the
+//port is left as it was.  KERNAL_DEVICE_NOT_FOUND without a PS2 Board on MPU0; KERNAL_DEVICE_IN_USE while a program has
+//port 2 open.
 //
 //The pointer's place is in the picture: it starts in the middle, moves as far as the mouse does, a count a pixel, and
 //stays in the picture, kept when the mode changes (or moved to the nearest place in the new picture).

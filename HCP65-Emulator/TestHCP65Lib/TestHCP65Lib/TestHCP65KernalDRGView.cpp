@@ -66,7 +66,8 @@
 #define TEST_DRGVIEW_CHOOSER_SHOWN	(DRG_VIEW_CHOOSER_SHOWN - DRG_VIEW_CHOOSER_OPENING)			//The value the chooser is on the screen at.
 #define TEST_DRGVIEW_POINTER_X		300			//The pointer is moved past here, out of the way.
 #define TEST_DRGVIEW_POINTER_Y		220
-#define TEST_DRGVIEW_MOUSE_ACROSS	400			//The mouse's move that takes it there, once the program has enabled it.
+#define TEST_DRGVIEW_MOUSE_ACROSS	400			//The mouse's move that takes it there, once the program shows the pointer (the
+													//kernal enabled the mouse at boot, and the program's start puts it in the middle).
 #define TEST_DRGVIEW_MOUSE_DOWN		300
 #define TEST_DRGVIEW_BAR_BOTTOM		30			//The frame's rows from here to the status line's are only the frame:
 #define TEST_DRGVIEW_STATUS_TOP		222			//the menu bar is above, the status line from here down (the HCP65's theme, Inter 12).
@@ -1158,6 +1159,9 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	bool					bMoved;
 	int						iMismatches;
 	bool					bCaptured;
+	int						iPointerX;
+	int						iPointerY;
+	uint8					uiTaken;
 	int						i;
 
 	if (!TestKernalPutDRGViewFiles())
@@ -1252,7 +1256,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		{
 			cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
 		}
-		if (!bMoved && cMouse.IsEnabled())
+		if (!bMoved && cHCP65.GetDebugPort()->GetPointerPlace(&iPointerX, &iPointerY, &uiTaken))
 		{
 			cMouse.Move(TEST_DRGVIEW_MOUSE_ACROSS, TEST_DRGVIEW_MOUSE_DOWN);
 			bMoved = true;

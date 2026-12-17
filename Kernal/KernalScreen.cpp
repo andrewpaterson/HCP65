@@ -44,6 +44,7 @@ void CKernalScreen::Init(void)
 	muiPalette = 0;
 	mpcPointer = NULL;
 	muiPointerPlace = 0;
+	mbPointerStarted = false;
 	memset(gasKernalScreenImages, 0, sizeof(gasKernalScreenImages));
 }
 
@@ -323,15 +324,17 @@ uint16 CKernalScreen::BlitImage(const SKernalBlit* psBlit)
 //////////////////////////////////////////////////////////////////////////
 //
 // The pointer started, if it isn't: MPU0's PS2 Board's port 2 taken for
-// good and its mouse started for its events, in the picture's bounds and
-// in its middle.  The port is let go if the mouse doesn't start.
+// good and its mouse started for its events.  The port is let go if the
+// mouse doesn't start.  The kernal calls it at boot, before any program
+// runs, so that no program waits for the mouse's answers (a satellite's
+// would hold up the other's calls to MPU0); the place is the driver's
+// own, the middle of 640 by 480, until a mode sets the bounds.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CKernalScreen::StartPointer(void)
+uint16 CKernalScreen::TakePointer(void)
 {
 	CKernalDriver*	pcPS2;
 	uint32			uiPacketSize;
-	uint32			uiSize;
 	uint16			uiResult;
 
 	if (mpcPointer)
@@ -355,9 +358,35 @@ uint16 CKernalScreen::StartPointer(void)
 		return uiResult;
 	}
 	mpcPointer = pcPS2;
-	uiSize = SetPointerBounds();
-	mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_PLACE, (uiSize >> 1) & 0x7FFF7FFF, NULL);
+	mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_GET_MOUSE_PLACE_ADDRESS, 0, &muiPointerPlace);
 	TellPointer(false);
+	return KERNAL_DEVICE_SUCCESS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// KernalScreenStartPointer: the pointer started, if boot didn't find the
+// mouse, and the first time put in the picture's bounds and its middle;
+// its calls work from then on.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CKernalScreen::StartPointer(void)
+{
+	uint32	uiSize;
+	uint16	uiResult;
+
+	uiResult = TakePointer();
+	if (uiResult != KERNAL_DEVICE_SUCCESS)
+	{
+		return uiResult;
+	}
+	if (!mbPointerStarted)
+	{
+		uiSize = SetPointerBounds();
+		mpcPointer->Control(PS2_BOARD_PORT_2, PS2_BOARD_SET_MOUSE_PLACE, (uiSize >> 1) & 0x7FFF7FFF, NULL);
+		mbPointerStarted = true;
+	}
 	return KERNAL_DEVICE_SUCCESS;
 }
 
@@ -527,7 +556,7 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 		return StartPointer();
 
 	case KERNAL_SCREEN_CALL_SHOW_POINTER:
-		if (!mpcPointer)
+		if (!mbPointerStarted)
 		{
 			return KERNAL_DEVICE_NOT_OPEN;
 		}
@@ -543,7 +572,7 @@ uint16 CKernalScreen::GatedCall(uint32 uiAddress)
 
 	case KERNAL_SCREEN_CALL_GET_POINTER:
 	case KERNAL_SCREEN_CALL_READ_POINTER:
-		if (!mpcPointer)
+		if (!mbPointerStarted)
 		{
 			return KERNAL_DEVICE_NOT_OPEN;
 		}

@@ -246,7 +246,9 @@ void KernalFixSeldom(uint32 uiBase)
 // The rest of the start up, once the late code is loaded: it is late code
 // itself (a late entry: the linker places only what it, and KernalCopCall,
 // lead to in OS2.SYS).  Starts the scheduler, loads each board's driver
-// from \OS\Drivers and runs the start up program, with the console
+// from \OS\Drivers, starts the pointer if a mouse is in MPU0's PS2
+// Board's port 2 (CKernalScreen::TakePointer) and runs the start up
+// program, with the console
 // (CKernalConsole) behind its standard handles.  When the start up
 // program ends, so do the processes still running.
 //
@@ -263,6 +265,7 @@ extern "C" void KernalLate(void)
 	KernalLoadDrivers();
 	gcKernalConsole.Init();
 	gcKernalScreen.Init();
+	gcKernalScreen.TakePointer();
 
 	KernalReadStartUp(szStartUp, szArguments, &bConsoleUART);
 	gcKernalConsole.SetCopyToUART(bConsoleUART);

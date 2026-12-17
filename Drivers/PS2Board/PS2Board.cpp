@@ -591,7 +591,11 @@ uint16 CKernalPS2Board::StartMouse(uint16 uiPort, bool bEvents, uint32* puiResul
 //
 // uiCommand sent to the mouse, then its uiLength bytes of answer, waited
 // for up to uiTicks, into puiAnswer.  False if they aren't all there in
-// time, or the first isn't its acknowledge.
+// time, or the first isn't its acknowledge.  What came before the command
+// was sent is dropped: the answer comes after it.  (A mouse plugged in
+// after boot sends its self test's AA and ID unasked, which would
+// otherwise be read as the start of the reset's answer, and each answer
+// after it as much out of step.)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalPS2Board::MouseCommand(uint16 uiPort, uint8 uiCommand, uint8* puiAnswer, uint8 uiLength, uint16 uiTicks)
@@ -599,7 +603,12 @@ bool CKernalPS2Board::MouseCommand(uint16 uiPort, uint8 uiCommand, uint8* puiAns
 	SKernalPS2Port*	psPort;
 	uint8			i;
 
-	if (!Send(uiPort, uiCommand) || (WaitFor(uiPort, uiLength, uiTicks) != KERNAL_DRIVER_SUCCESS))
+	if (!Send(uiPort, uiCommand))
+	{
+		return false;
+	}
+	Flush(uiPort);
+	if (WaitFor(uiPort, uiLength, uiTicks) != KERNAL_DRIVER_SUCCESS)
 	{
 		return false;
 	}

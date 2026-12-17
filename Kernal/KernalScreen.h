@@ -24,11 +24,14 @@
 //can have images without the picture, and its handles go when it ends.
 //
 //The pointer (KernalScreenStartPointer) is the mouse in MPU0's PS2 Board's port 2, which the screen has for good once
-//started (KERNAL_CONSOLE_OWNER, as the console has the keyboard), its packets made events by the board's driver in its
+//started (KERNAL_CONSOLE_OWNER, as the console has the keyboard): at boot (TakePointer) if a mouse answers there, else at
+//the first KernalScreenStartPointer that finds one.  Its packets are made events by the board's driver in its
 //interrupt (HCP65PS2Board.h's PS2_BOARD_MOUSE_EVENTS).  The driver keeps its place too, in the picture's bounds, which
 //the screen sets at each mode.  Reading it takes no gate: kernel mode isn't preempted and the driver's calls that read
-//it don't sleep (the copy to the process takes each event off first).  Starting it does sleep, for the mouse's answers,
-//behind the PS2 Board's gate as well as the screen's.
+//it don't sleep (the copy to the process takes each event off first).  Starting it does sleep, for the mouse's answers:
+//at boot, before any program runs, else behind the PS2 Board's gate as well as the screen's.  The pointer's calls are
+//refused until a program has called KernalScreenStartPointer, as before boot started it; the first puts it in the
+//middle of the picture.
 //
 //The Video driver draws the pointer (HCP65VideoBoard.h), where the PS2 driver keeps its place, which the screen gives
 //it (PS2_BOARD_GET_MOUSE_PLACE_ADDRESS) at each mode once the pointer is started.  The process with the picture shows
@@ -46,11 +49,13 @@ protected:
 	CKernalDriver*	mpcVideo;		//The Video Board's driver while a process has the picture.
 	uint8			muiProcess;		//That process (KernalCallerOwner), 0 if none.
 	uint8			muiPalette;		//The palette set (KERNAL_SCREEN_CALL_SET_PALETTE), which an image's blit puts back.
-	CKernalDriver*	mpcPointer;		//The PS2 Board's driver once the pointer is started, NULL before,
+	CKernalDriver*	mpcPointer;		//The PS2 Board's driver once the kernal has the mouse, NULL before,
 	uint32			muiPointerPlace;	//and where it keeps the place (PS2_BOARD_GET_MOUSE_PLACE_ADDRESS).
+	bool			mbPointerStarted;	//A program has started it (KernalScreenStartPointer), so its calls work.
 
 public:
 	void	Init(void);
+	uint16	TakePointer(void);
 
 	uint16	Call(uint32 uiAddress);
 	void	ProcessEnded(uint8 uiProcess);

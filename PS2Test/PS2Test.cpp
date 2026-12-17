@@ -10,6 +10,8 @@
 #define PS2_TEST_CHILD			0xC41D		//The argument it runs itself with as the child.
 #define PS2_TEST_MOUSE			0x4D05		//TestHCP65KernalMouse's argument: PS2TestMouse.
 #define PS2_TEST_MOUSE_WAITS		40			//Of a tenth of a second each.
+#define PS2_TEST_PLUG			0x5050		//What PS2TestMouse and PS2TestPointer put for the test to plug the mouse in:
+#define PS2_TEST_PLUG_TRIES		40			//its start tried again, about 30ms each with nothing to clock (PS2_BOARD_SEND_TICKS).
 #define PS2_TEST_EVENTS_READY	0x4D01		//What PS2TestMouseEvents puts (KernalPutValue) for the test to move the mouse,
 #define PS2_TEST_FULL_READY		0x4D02		//and to fill its events.
 #define PS2_TEST_FULL_PACKETS	36			//The packets that fill them, each a button's change.
@@ -299,8 +301,9 @@ uint16 PS2TestChildOwnership(uint16 uiPort2)
 //////////////////////////////////////////////////////////////////////////
 //
 // TestHCP65KernalMouse's run: a keyboard in port 1 and a mouse (HCP65Lib's
-// CHCP65PS2Mouse) in port 2.  The keyboard isn't a mouse.  The mouse
-// starts, with its wheel.  The test then moves it 700 across and 300 up
+// CHCP65PS2Mouse) in port 2, plugged in once the program says so (the
+// kernal would have taken a mouse there at boot for its pointer).  The
+// keyboard isn't a mouse.  The mouse starts, with its wheel.  The test then moves it 700 across and 300 up
 // with the left button down and the wheel turned 3 away, then sends a
 // packet that says it overflowed (which PS2MouseRead drops, so its 100
 // each way never arrives), and after that lets the left button go,
@@ -330,7 +333,15 @@ uint16 PS2TestMouse(void)
 	{
 		return 2;
 	}
-	if ((PS2MouseStart(&sMouse, uiPort2) != KERNAL_DEVICE_SUCCESS) || (sMouse.uiPacketSize != 4) || (sMouse.uiHandle != uiPort2))
+	KernalPutValue(PS2_TEST_PLUG);
+	for (i = 0; i < PS2_TEST_PLUG_TRIES; i++)
+	{
+		if (PS2MouseStart(&sMouse, uiPort2) == KERNAL_DEVICE_SUCCESS)
+		{
+			break;
+		}
+	}
+	if ((i == PS2_TEST_PLUG_TRIES) || (sMouse.uiPacketSize != 4) || (sMouse.uiHandle != uiPort2))
 	{
 		return 3;
 	}
@@ -546,9 +557,11 @@ static bool PS2TestWaitForPointer(int16 iX, int16 iY)
 //////////////////////////////////////////////////////////////////////////
 //
 // The kernal's pointer (TestHCP65KernalPointer), with the Video Board and
-// a mouse in port 2:
-//  - Its calls are the picture's, and it can't start while the program
-//    has port 2; once started the port is the kernal's.
+// a mouse plugged into port 2 once the program says so:
+//  - Its calls are the picture's.  With nothing in port 2 at boot the
+//    kernal didn't take it: the program can open it, and the pointer
+//    can't start while it has it.  Once started, after the mouse is
+//    plugged in, the port is the kernal's.
 //  - It starts in the middle of 640 by 480.  The test presses the left
 //    button moving it 30 across and 20 up, then moves it 1000 across, a
 //    packet of 255 at most, then 1 down: two events, read one at a time,
@@ -564,6 +577,7 @@ static uint16 PS2TestPointer(void)
 	SKernalPointerEvent	sEvent;
 	uint16				uiPort;
 	uint16				uiRead;
+	uint16				i;
 	int16				iX;
 	int16				iY;
 
@@ -578,7 +592,15 @@ static uint16 PS2TestPointer(void)
 	{
 		return 2;
 	}
-	if ((KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) || (KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) ||
+	KernalPutValue(PS2_TEST_PLUG);
+	for (i = 0; i < PS2_TEST_PLUG_TRIES; i++)
+	{
+		if (KernalScreenStartPointer() == KERNAL_DEVICE_SUCCESS)
+		{
+			break;
+		}
+	}
+	if ((i == PS2_TEST_PLUG_TRIES) || (KernalScreenStartPointer() != KERNAL_DEVICE_SUCCESS) ||
 		(KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort) != KERNAL_DEVICE_IN_USE))
 	{
 		return 3;
@@ -897,7 +919,9 @@ static uint16 PS2TestFullSatellite(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The kernal's pointer on Mainboard Full and passed between programs
-// (TestHCP65KernalPointerFull): this, on MPU0, runs PS2TestFullSatellite
+// (TestHCP65KernalPointerFull): the kernal took the mouse in port 2 at
+// boot, so no program can open the port and MPU1's first pointer call
+// doesn't wait for the mouse.  This, on MPU0, runs PS2TestFullSatellite
 // on MPU1 and waits for it.  Then it has the picture: the pointer is
 // where MPU1's program left it, hidden, and its event left unread is gone;
 // the test lets the button go moving it 5 and 5, an event where it went;
@@ -906,6 +930,7 @@ static uint16 PS2TestFullSatellite(void)
 //////////////////////////////////////////////////////////////////////////
 static uint16 PS2TestFull(void)
 {
+	uint16	uiPort;
 	uint16	uiProgram;
 	uint16	uiExitCode;
 	uint16	uiPalette;
@@ -913,13 +938,17 @@ static uint16 PS2TestFull(void)
 	int16	iX;
 	int16	iY;
 
-	if (KernalStartProgram(PS2_TEST_PATH, KernalNumberArguments(PS2_TEST_FULL_SATELLITE, gszArguments), KERNAL_START_ON(1), &uiProgram) != KERNAL_RESULT_SUCCESS)
+	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiPort) != KERNAL_DEVICE_IN_USE)
 	{
 		return 1;
 	}
-	if (KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) != KERNAL_RESULT_EXITED)
+	if (KernalStartProgram(PS2_TEST_PATH, KernalNumberArguments(PS2_TEST_FULL_SATELLITE, gszArguments), KERNAL_START_ON(1), &uiProgram) != KERNAL_RESULT_SUCCESS)
 	{
 		return 2;
+	}
+	if (KernalWaitForProgram(uiProgram, KERNAL_WAIT_FOREVER, &uiExitCode) != KERNAL_RESULT_EXITED)
+	{
+		return 3;
 	}
 	if (uiExitCode != 0)
 	{
@@ -929,31 +958,31 @@ static uint16 PS2TestFull(void)
 	if ((KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRequestPalette(&uiPalette) != KERNAL_DEVICE_SUCCESS) ||
 		!PS2TestFillFrames(uiPalette))
 	{
-		return 3;
+		return 4;
 	}
 	if ((KernalScreenGetPointer(&iX, &iY) != KERNAL_DEVICE_SUCCESS) || (iX != 332) || (iY != 245) ||
 		(KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 0))
 	{
-		return 4;
+		return 5;
 	}
 	KernalPutValue(PS2_TEST_FULL_HIDDEN);
 	if (!PS2TestWaitForPointer(337, 250))
 	{
-		return 5;
+		return 6;
 	}
 	if ((KernalScreenReadPointer(gasPS2TestEvents, PS2_TEST_MAX_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS) || (uiRead != 1) ||
 		!PS2TestIsEvent(&gasPS2TestEvents[0], 5, 5, 0, 0, 0, PS2_MOUSE_PACKET_LEFT, 337, 250))
 	{
-		return 6;
+		return 7;
 	}
 	if (KernalScreenShowPointer(true) != KERNAL_DEVICE_SUCCESS)
 	{
-		return 7;
+		return 8;
 	}
 	KernalPutValue(PS2_TEST_FULL_AGAIN);
 	if (!PS2TestWaitForPointer(338, 250))
 	{
-		return 8;
+		return 9;
 	}
 	KernalScreenSetText();
 	return 0;

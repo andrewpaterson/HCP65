@@ -733,15 +733,20 @@ other in main memory, so the image's address is looked up again at each blit ([`
 crosses into the next bank is two copies.  SFT blits stay for the console's font and pictures drawn once.
 
 **The pointer** is the mouse in MPU0's PS2 Board's port 2, which the screen opens as the console opens the
-keyboard ([`KERNAL_CONSOLE_OWNER`]) and keeps once started ([`CKernalScreen::StartPointer`]).  The driver starts the mouse
+keyboard ([`KERNAL_CONSOLE_OWNER`]) and keeps once started: at boot, before the start up program, if a mouse answers there
+([`CKernalScreen::TakePointer`]), else at the first [`CKernalScreen::StartPointer`] that finds one plugged in since.  The
+first start a program asks for puts it in the middle of the picture.  The driver starts the mouse
 and makes its packets events in the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`), which is trusted: adds and
 compares only, the events in the port's ring, 16 of them (12 bytes each, the place in each), and the place kept in the bounds the screen sets at each
 mode.  So the pointer moves however long the program takes to draw a frame.  Reading it takes no gate: kernel mode
 isn't preempted and the driver's reads don't sleep (a copy to a low bank does, so each event is taken off before it
-is copied); starting it sleeps for the mouse's answers, behind the PS2 Board's gate.  It is MPU0's board because
+is copied); starting it sleeps for the mouse's answers, at boot or behind the PS2 Board's gate.  The driver drops what
+the port had before each command to the mouse, as a mouse plugged in late sends its self test's bytes unasked.  It is MPU0's board because
 [`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.  A satellite's program's
-pointer calls are screen calls, carried to MPU0 with the rest, so the start sleeps in MPU0's forwarding context and
-the other satellite's calls wait behind it (once with a mouse, up to two seconds at each try without one; they wait up to ten).
+pointer calls are screen calls, carried to MPU0 with the rest.  It is started at boot so that a satellite's program
+never sleeps in MPU0's forwarding context for the mouse's answers, holding up the other satellite's calls behind it:
+only a mouse plugged in after boot is started from there, once.  The cost is port 2, the pointer's
+from boot whenever a mouse is in it.
 The pointer is the picture's holder's: the picture going back to text, or another program taking it, hides it,
 gives it the arrow again and drops the events waiting, and it stays where it was.  As it is started, shown and hidden
 the kernal tells the debug port where the driver keeps its place ([`KernalDebugPointer`]), with a count of the packets

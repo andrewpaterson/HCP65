@@ -157,6 +157,9 @@ void TestHCP65KernalPS2(STestKernal* psKernal)
 // port 2, and ps2test.exe run with PS2_TEST_MOUSE (PS2Test.cpp's
 // PS2TestMouse), which starts the mouse with UserLib's PS2MouseStart and
 // adds up what PS2MouseRead gives it:
+//  - The mouse is plugged in once the program says so: at boot the
+//    kernal would take it for its pointer, and the program couldn't open
+//    the port.
 //  - The keyboard doesn't start as a mouse.
 //  - The mouse starts with its wheel (four byte packets).
 //  - Once it is enabled the test moves it further than a packet says,
@@ -210,6 +213,7 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 	cKeyboard.Attach(pcPS2->GetPort(0));
 	cMouse.Init();
 	cMouse.Attach(pcPS2->GetPort(1));
+	pcPS2->GetPort(1)->SetPlugged(false);
 	TestKernalStart(&cHCP65, psKernal);
 
 	iStep = 0;
@@ -246,6 +250,10 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 
 		//The driver's events: a packet at a time, each once the last has gone.
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (sStatus.uiUserValue == TEST_HCP65_PS2_PLUG)
+		{
+			pcPS2->GetPort(1)->SetPlugged(true);
+		}
 		if ((iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_PS2_EVENTS_READY) && cMouse.IsEnabled())
 		{
 			//The right button, held since the first part, is let go: the driver starts with none down.
@@ -339,7 +347,9 @@ void TestHCP65KernalMouse(STestKernal* psKernal)
 // The kernal's pointer: the PS2 Board with a mouse in port 2, and the
 // Video Board.  PS2Test.cpp, as \ps2test.exe with PS2_TEST_POINTER,
 // checks the pointer's calls (PS2TestPointer) and exits 0 if they did
-// what they should.  Once it says so (KernalPutValue) the test presses
+// what they should.  The mouse is plugged in once the program says so,
+// so the kernal doesn't take the port at boot: the program can open it,
+// and the kernal starts the pointer when the program asks.  Once it says so (KernalPutValue) the test presses
 // the left button moving the mouse 30 across and 20 up, then moves it
 // 1000 across, which is four packets, then 1 down, which the program
 // waits for; once it says so again it lets the button go moving it 5 and
@@ -379,6 +389,7 @@ void TestHCP65KernalPointer(STestKernal* psKernal)
 	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_PS2_SOCKET, HCP65_PS2_BOARD_NAME);
 	cMouse.Init();
 	cMouse.Attach(pcPS2->GetPort(1));
+	pcPS2->GetPort(1)->SetPlugged(false);
 	TestKernalStart(&cHCP65, psKernal);
 
 	iStep = 0;
@@ -389,6 +400,10 @@ void TestHCP65KernalPointer(STestKernal* psKernal)
 		cHCP65.Run(TEST_UART_RUN_CYCLES);
 
 		TestKernalReadStatus(puiRAM, uiStatus, &sStatus);
+		if (sStatus.uiUserValue == TEST_HCP65_PS2_PLUG)
+		{
+			pcPS2->GetPort(1)->SetPlugged(true);
+		}
 		if ((iStep == 0) && (sStatus.uiUserValue == TEST_HCP65_POINTER_MOVE) && cMouse.IsEnabled())
 		{
 			cMouse.Button(HCP65_PS2_MOUSE_LEFT, true);

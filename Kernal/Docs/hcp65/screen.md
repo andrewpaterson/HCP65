@@ -31,21 +31,26 @@ picture.  The kernal reads it as it moves, so nothing is lost while the program 
 
 | Call | What |
 |---|---|
-| [`KernalScreenStartPointer()`] | Starts it, once: the kernal resets the mouse, asks for its wheel and keeps port 2 from then on. |
+| [`KernalScreenStartPointer()`] | Puts it in the middle of the picture, the first time, and starts the mouse if the kernal didn't at boot. |
 | `KernalScreenGetPointer(&x, &y)` | Where it is in the picture. |
 | `KernalScreenReadPointer(events, max, &read)` | Up to `max` of what the mouse did since the last read, oldest first, without waiting. |
 | `KernalScreenShowPointer(show)` | Shows it, or hides it. |
 | `KernalScreenSetPointerImage(image, x, y)` | Its image: one of the program's ([`KernalScreenAddImage`]), the pixel at (`x`, `y`) at the pointer's place; image 0 is the kernal's arrow. |
 
-- Starting takes up to two seconds when nothing is plugged in: [`KERNAL_DEVICE_FAILED`] then, or for
-  something that isn't a mouse.  [`KERNAL_DEVICE_IN_USE`] while a program has port 2 open, and
+- The kernal starts the mouse at boot, if one is plugged into port 2 of MPU0's PS2 Board: it resets
+  it, asks for its wheel and keeps port 2 from then on, so no program can open the port.  A program's
+  start then doesn't wait for the mouse.
+- Without a mouse at boot, [`KernalScreenStartPointer`] starts one plugged in since.  With nothing
+  plugged in it gives up at once, [`KERNAL_DEVICE_FAILED`]; for something that isn't a mouse it can take
+  up to two seconds.  [`KERNAL_DEVICE_IN_USE`] while a program has port 2 open, and
   [`KERNAL_DEVICE_NOT_FOUND`] without a PS2 Board on MPU0.  Once started, no program can open port 2.
 - The pointer starts in the middle of the picture and moves a pixel for each of the mouse's counts.
   It stays in the picture, and stays where it is when the mode changes or the picture changes hands
   (or the nearest place, in a smaller mode).
 - On Mainboard Full the pointer is MPU0's, as the picture is: a program on MPU1 or MPU2 uses it as one
-  on MPU0 does, its calls carried to MPU0.  While its first start waits for the mouse, the other
-  processors' calls to MPU0 wait too.
+  on MPU0 does, its calls carried to MPU0.  The mouse was started at boot, so its first start doesn't
+  wait for it; only a mouse plugged in after boot is started then, and the other processors' calls to
+  MPU0 wait while it answers.
 - An event ([`SKernalPointerEvent`]) is how far the mouse moved, in its counts, down the screen for
   `iY`; the wheel's turns, towards the hand for more; the buttons after it; the buttons that went
   down and up ([`PS2_MOUSE_PACKET_LEFT`], `_RIGHT` and `_MIDDLE`); and the pointer's place when it
