@@ -1,5 +1,6 @@
-Status: in progress 2026-12-17 — steps 0, 1 and 2 built: the kernal keeps the mouse and draws the pointer in the blank
-Next: step 3, when the user says
+Status: in progress 2026-12-17 — steps 0 to 3 built: the kernal keeps the mouse and draws the pointer in the blank, and WinHCP65Lib's windows use it
+Next: step 4, when the user says
+Waiting on the user: Q9 (where a click is taken): A is built, B recommended
 
 The kernal's pointer - plan
 ===========================
@@ -183,6 +184,26 @@ Step 3  WinHCP65Lib uses the kernal's pointer.
     b.  The factory asks the kernal where the pointer is (GetPointer) and reads the kernal's events where
         CWinHCP65Input read the port; CWinHCP65Input's keyboard is as it was.
     c.  ShowPointer and the show that only moves the pointer go.
+    Built 2026-12-17, as follows (the user said to build it that day):
+    -   CWinHCP65Screen has no pointer: no image, no blit, no allocator; Begin's rectangle is what changed and what the
+        last show drew, and a show with nothing changed shows nothing.  W9's pointers left behind go with it.
+    -   CWinHCP65Input reads the kernal's events (KernalScreenReadPointer) instead of opening port 2; the factory
+        starts the pointer (CWinHCP65Input::StartMouse, KernalScreenStartPointer) and shows it (the kernal's arrow, in
+        the window palette's TC_Editor and TC_BrightText, the colours WinHCP65Lib's was) when it takes the screen, and
+        asks the kernal where it is as it reads the input (ReadInput).  The kernal starts it only for the program with
+        the picture, and WindowLib takes the screen only when a window is shown, so HasMouse is false until the
+        factory has the screen: DRGView and wintest.exe call StartScreen before they ask.
+    -   ShowPointer, mbPointerMoved and TakeMovement are gone; SetPointer stays (TestWinHCP65 runs without a kernal).
+    -   Tests: the Window group's pixel checks (the arrow in the middle, where it went, the panel where it was, over
+        the view) pass unchanged with the kernal's arrow, which is drawn where WinHCP65Lib's was; DRGView's group.
+    -   A button is taken where the pointer is when the window reads the events, not where it was when it went down:
+        Q9.
+    -   Step 0a measured again (6e, the same run as step 0's): from the mouse's movement to the pointer shown where it
+        went, least 25.6 ms, mean 36.1 ms, most 56.2 ms (step 0: 161, 246 and 602 ms), all 18 moves where the mouse
+        went, and one pointer on the screen at most (step 0: two, W9).  DRGView drew 6.0 frames a second (5.6).  The
+        mean is about two blanks: the mouse's packets, the blank after, and blanks passed over while a board had the
+        bus.  The Video Board's interrupt: mean 0.62 ms late, most 8.0 ms, 21 of 120 over 1 ms (step 0: 0.74, 10.4,
+        16).
 
 Step 4  The edges.
     a.  Text and the console: no pointer.
@@ -288,6 +309,17 @@ Q8  The largest pointer image.  A move takes about 77 cycles a pixel (step 2's c
     The user chose 2026-12-17: A, as built.
     B.  12 by 12 everywhere: the same in every mode, but no larger pointer in 640 by 480.
     C.  Larger, drawn over several blanks a part at a time: a large pointer tears as it moves, and the code is more.
+
+Q9  Where a click is taken.  The kernal moves the pointer at every frame, but a window reads the events once a tick (a
+    scene's frame in DRGView, L1), and the factory then asks the kernal where the pointer is: a button that went down
+    and the pointer moved on before the read is taken where the pointer is at the read, so a quick click and move in
+    DRGView can land on another item than the one the pointer was on.
+    A.  As built: the place when the events are read.  Nothing more, and the same as before step 3 (the pointer's
+        movement was added up and the clicks taken at the end), but the pointer is now seen where it was clicked.
+    B.  The kernal's events carry the place (SKernalPointerEvent 8 bytes to 12: the place after the event) and
+        CWinHCP65Input tells the factory each button's place before InputLib takes it, so a click is where it was
+        made (recommended): a change to the kernal's call and to WinHCP65Lib's Update, and a test.
+    C.  Leave it to L1's B: a window that reacts more often makes the gap smaller, but not nothing.
 
 
 Left for another plan

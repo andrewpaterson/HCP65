@@ -22,13 +22,12 @@ void CWinHCP65WindowFactory::Init(CMallocator* pcMallocator)
 {
 	PreInit();
 	CNativeWindowFactory::Init(pcMallocator);
-	mcScreen.Init(pcMallocator);
+	mcScreen.Init();
 	mcColours.Init();
 	mpcInput = NULL;
 	muiNumWindows = 0;
 	muiNumViews = 0;
 	msPointer.Init(0, 0);
-	mbPointerMoved = false;
 	mbScreenFailed = false;
 	mszClipboardText.Init();
 	mpScratch = NULL;
@@ -55,7 +54,6 @@ void CWinHCP65WindowFactory::Class(void)
 	U_Unknown(CWinHCP65View* [WIN_HCP65_MAX_VIEWS], mapcViews);
 	U_Size(muiNumViews);
 	U_2Int32(msPointer);
-	U_Bool(mbPointerMoved);
 	U_Bool(mbScreenFailed);
 	U_String(mszClipboardText);
 	M_Pointer(mpScratch);
@@ -91,11 +89,11 @@ void CWinHCP65WindowFactory::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The input the pointer's movement is taken from, and that is read as
-// the windows execute.  It must outlive the factory.  Its keyboard is
-// opened when the factory has the screen, if it couldn't be before (the
-// kernal's console lends it with the screen), and closed when the
-// factory gives the screen back.
+// The input that is read as the windows execute.  It must outlive the
+// factory.  Its keyboard is opened when the factory has the screen, if it
+// couldn't be before (the kernal's console lends it with the screen), and
+// closed when the factory gives the screen back; its mouse, the kernal's
+// pointer, is started and shown when the factory has the screen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::SetInput(CWinHCP65Input* pcInput)
@@ -104,6 +102,7 @@ void CWinHCP65WindowFactory::SetInput(CWinHCP65Input* pcInput)
 	if (mpcInput && mcScreen.IsStarted())
 	{
 		mpcInput->OpenKeyboard();
+		StartMouse();
 	}
 }
 
@@ -159,8 +158,8 @@ CNativeClipboard* CWinHCP65WindowFactory::CreateNativeClipboard(CClipboard* pcCl
 //
 // Takes the screen, if it hasn't been taken.  The window palette is the
 // Jewel dark theme's colours (the Video Board's driver loads them), so
-// those are the colours that are its entries; the pointer starts in the
-// middle.
+// those are the colours that are its entries, the kernal's arrow's too;
+// the pointer starts in the middle, or where the kernal has it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWinHCP65WindowFactory::StartScreen(void)
@@ -178,7 +177,7 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 	{
 		WinHCP65JewelDarkColours(&mcColours);
 	}
-	if (!mcScreen.Start(VIDEO_WINDOW_COLOUR(TC_BrightText), VIDEO_WINDOW_COLOUR(TC_Editor)))
+	if (!mcScreen.Start())
 	{
 		mbScreenFailed = true;
 		return gcLogger.Error2(__METHOD__, " The kernal didn't give the screen: another program has it, there is no Video Board, or there isn't the memory.", NULL);
@@ -187,8 +186,25 @@ bool CWinHCP65WindowFactory::StartScreen(void)
 	if (mpcInput)
 	{
 		mpcInput->OpenKeyboard();
+		StartMouse();
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer started, if there is a mouse, and shown; the
+// factory's place is the kernal's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65WindowFactory::StartMouse(void)
+{
+	if (mpcInput->StartMouse())
+	{
+		mcScreen.ShowPointer();
+		mcScreen.GetPointer(&msPointer);
+	}
 }
 
 
@@ -323,8 +339,8 @@ void CWinHCP65WindowFactory::Moved(CInt32Rect* pcOld)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Shows the screen again: pcArea of it has changed (NULL: only the
-// pointer may have moved).  What the screen says must be drawn is, from
+// Shows the screen again: pcArea of it has changed (NULL: nothing has,
+// and nothing is shown).  What the screen says must be drawn is, from
 // every window (ShowWindow), the lowest first, over black where the
 // bottom window doesn't cover it (a main window does).  Nothing while the
 // screen isn't started (CWinHCP65Screen::Begin).
@@ -336,7 +352,7 @@ void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 	CInt32Rect			cWindow;
 	size				i;
 
-	if (!mcScreen.Begin(pcArea, msPointer.x, msPointer.y, &cDraw))
+	if (!mcScreen.Begin(pcArea, &cDraw))
 	{
 		return;
 	}
@@ -357,8 +373,7 @@ void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 			ShowWindow(mapcWindows[i], &cDraw);
 		}
 	}
-	mcScreen.End(msPointer.x, msPointer.y);
-	mbPointerMoved = false;
+	mcScreen.End();
 }
 
 
@@ -710,9 +725,9 @@ void CWinHCP65WindowFactory::Present(CWinHCP65Window* pcWindow, CDamageArea* pcD
 			}
 		}
 	}
-	if (bShown || mbPointerMoved)
+	if (bShown)
 	{
-		Show(bShown ? &cShown : NULL);
+		Show(&cShown);
 	}
 }
 
@@ -739,7 +754,6 @@ void CWinHCP65WindowFactory::SetPointer(int32 x, int32 y)
 		return;
 	}
 	msPointer.Init(x, y);
-	mbPointerMoved = true;
 	if (muiNumWindows > 0)
 	{
 		pcTop = mapcWindows[muiNumWindows - 1];
@@ -751,39 +765,24 @@ void CWinHCP65WindowFactory::SetPointer(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The keyboard's and the mouse's ports are read (the keys and buttons go
-// to InputLib when it updates), and the pointer moves as far as the mouse
-// did.
+// The keyboard's port and the kernal's pointer events are read (the keys
+// and buttons go to InputLib when it updates), and the pointer is where
+// the kernal has it now: a button is taken where the pointer is when it
+// is read, not where it was when it was pressed.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::ReadInput(void)
 {
-	int32	iX;
-	int32	iY;
+	SInt32Vec2	sPointer;
 
 	if (mpcInput == NULL)
 	{
 		return;
 	}
 	mpcInput->Poll();
-	if (mpcInput->TakeMovement(&iX, &iY))
+	if (mcScreen.GetPointer(&sPointer))
 	{
-		SetPointer(msPointer.x + iX, msPointer.y + iY);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The pointer where it is now, if it moved and nothing has been shown
-// since.
-//
-//////////////////////////////////////////////////////////////////////////
-void CWinHCP65WindowFactory::ShowPointer(void)
-{
-	if (mbPointerMoved && mcScreen.IsStarted())
-	{
-		Show(NULL);
+		SetPointer(sPointer.x, sPointer.y);
 	}
 }
 
@@ -800,7 +799,6 @@ void CWinHCP65WindowFactory::WaitForInput(int64 iMilliseconds)
 	uint32	uiStart;
 	uint32	uiTicks;
 
-	ShowPointer();
 	if (iMilliseconds == 0)
 	{
 		return;

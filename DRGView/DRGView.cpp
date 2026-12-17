@@ -1496,6 +1496,11 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	{
 		iResult = DRG_VIEW_NO_INPUT;
 	}
+	else if (pFactory->StartScreen() && !pcInput->HasMouse())
+	{
+		//The kernal's pointer is started when the factory takes the screen (a window does when it is shown).
+		iResult = DRG_VIEW_NO_MOUSE;
+	}
 	else if (!pView->SetFrame(psView->puiFrame, RASTER65_WIDTH, RASTER65_HEIGHT, true, 0))
 	{
 		iResult = DRG_VIEW_NO_VIEW;
@@ -1610,7 +1615,7 @@ int main(int argc, char** argv)
 	bool			bTest;
 	const char*		szScene;
 
-	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
+	//The keyboard's port is opened before anything is written: the console takes it when it is first used.
 	cInput.Init();
 	DRGViewArguments(argc, argv, &szScene, &bTest);
 
@@ -1643,10 +1648,6 @@ int main(int argc, char** argv)
 	if ((psView == NULL) || (psView->puiFrame == NULL))
 	{
 		iResult = DRG_VIEW_NO_MEMORY;
-	}
-	else if (!cInput.HasMouse())
-	{
-		iResult = DRG_VIEW_NO_MOUSE;
 	}
 	else if (!cInput.HasKeyboard())
 	{

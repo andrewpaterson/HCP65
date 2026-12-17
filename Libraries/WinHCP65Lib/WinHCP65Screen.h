@@ -1,13 +1,11 @@
 #ifndef __WIN_HCP65_SCREEN_H__
 #define __WIN_HCP65_SCREEN_H__
-#include "BaseLib/Mallocator.h"
+#include "BaseLib/Int32Vec2.h"
 #include "SupportLib/Int32Rect.h"
 
 
 #define WIN_HCP65_SCREEN_WIDTH		320
 #define WIN_HCP65_SCREEN_HEIGHT		240
-#define WIN_HCP65_POINTER_WIDTH		8
-#define WIN_HCP65_POINTER_HEIGHT	12
 #define WIN_HCP65_IMAGE_OPAQUE		0		//AddImage's kinds, HCP65User.h's KERNAL_IMAGE_*: every pixel drawn,
 #define WIN_HCP65_IMAGE_TRANSPARENT	1		//0 not drawn,
 #define WIN_HCP65_IMAGE_DIRECT		2		//two planes, indices then palette numbers.
@@ -23,28 +21,28 @@
 //it is to a view's frame.  To
 //show what changed, the part of the picture that did is drawn again into the frame that isn't shown, by the boards:
 //Begin says which part (the frame before was drawn a flip ago, so what changed then is drawn again with what changed
-//now), Fill and DrawImage draw it, the lowest window first, and End draws the pointer over it and flips.  No copy of
-//the picture is kept and nothing is converted: the Video Board writes the window palette's number beside every pixel
-//drawn.
+//now), Fill and DrawImage draw it, the lowest window first, and End flips.  No copy of the picture is kept and nothing
+//is converted: the Video Board writes the window palette's number beside every pixel drawn.
+//
+//The pointer is the kernal's (HCP65User.h's KernalScreenStartPointer): it draws it in the frame shown, as the mouse
+//moves, so it is never in a frame drawn here.  ShowPointer shows the kernal's arrow, in the window palette's colours,
+//and GetPointer says where it is.
 //
 //On anything but the W65C816 there is no kernal: nothing is shown.
 class CWinHCP65Screen
 {
 protected:
-	CMallocator*	mpcMallocator;
-	uint8*			mpuiPointer;		//The pointer's picture, a transparent image in the window palette.
 	uint16			muiWidth;
 	uint16			muiHeight;
-	uint16			muiPointerImage;	//The kernal's handle.
 	bool			mbStarted;
 	bool			mbPrevious;			//mcPrevious is an area.
 	CInt32Rect		mcPrevious;			//What the last Show drew.
 
 public:
-	void	Init(CMallocator* pcMallocator);
+	void	Init(void);
 	void	Kill(void);
 
-	bool	Start(uint8 uiPointerFill, uint8 uiPointerEdge);
+	bool	Start(void);
 	void	Stop(void);
 	bool	IsStarted(void) const;
 
@@ -53,10 +51,12 @@ public:
 
 	bool	AddImage(const void* pvPixels, uint16 uiWidth, uint16 uiHeight, uint16 uiKind, uint16 uiPalette, uint16* puiImage);
 	void	RemoveImage(uint16 uiImage);
-	bool	Begin(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY, CInt32Rect* pcDraw);
+	bool	Begin(CInt32Rect* pcArea, CInt32Rect* pcDraw);
 	void	Fill(CInt32Rect* pcArea, uint8 uiIndex);
 	void	DrawImage(uint16 uiImage, int32 iX, int32 iY, CInt32Rect* pcClip);
-	void	End(int32 iPointerX, int32 iPointerY);
+	void	End(void);
+	void	ShowPointer(void);
+	bool	GetPointer(SInt32Vec2* psDest);
 
 	static void		Copy(void* pvDest, const void* pvSource, lsize uiLength);
 	static uint32	Ticks(void);

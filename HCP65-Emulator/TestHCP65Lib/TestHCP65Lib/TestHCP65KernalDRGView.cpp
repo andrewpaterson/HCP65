@@ -806,8 +806,8 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 //
 // The pointer's top left on the screen, from the first bright pixel in
 // the frame's rows yStart to yEnd left of xEnd (its inside's first pixel
-// is one across and two down: WinHCP65Screen.cpp's arrow).  False if
-// there is none.
+// is one across and two down: the kernal's arrow, VideoBoardPointer.cpp).
+// False if there is none.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalDRGViewFindPointer(uint32* puiScreen, int xEnd, int yStart, int yEnd, int* piX, int* piY)

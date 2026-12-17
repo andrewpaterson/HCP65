@@ -18,6 +18,7 @@
 #define WIN_HCP65_MOUSE_WHEEL			0x0400
 #define WIN_HCP65_WHEEL_DELTA			120
 #define WIN_HCP65_KEY_BYTES				32		//Read from the keyboard's port at a time.
+#define WIN_HCP65_MOUSE_EVENTS			8		//The kernal's pointer events read at a time.
 
 
 //Laid out as SRawMouseEvent in WinInputLib (SX11RawMouseEvent in X11Lib).
@@ -50,13 +51,16 @@ typedef CArrayTemplate<SWinHCP65InputEvent> CArrayWinHCP65InputEvent;
 
 
 //Design page: Docs/hcp65/design/windows.md
-//The HCP65's keyboard and mouse, the first PS2 Board's port 1 and port 2 (HCP65PS2Board.h), given to InputLib as
+//The HCP65's keyboard and mouse, the first PS2 Board's port 1 and the kernal's pointer (HCP65User.h), given to InputLib as
 //Windows raw input gives them, so WinInputLib's standard keyboard's and mouse's descriptions (made from WinHCP65Devices'
 //tables, unless the program has read WinInputLib's XML) and WindowLib's key map work unchanged, as X11Lib's input does.  Poll reads what the two have sent since the
 //last: the window factory calls it as its windows execute and wait.  A port that can't be opened (no board, nothing
 //plugged in, or the kernal's console has the keyboard) is a device that is never pressed.
 //
-//A PS/2 mouse says how far it moved, so the pointer is the factory's, which takes the movement (TakeMovement).
+//The mouse is the kernal's, which keeps the pointer's place and draws it, and is started by the factory when it has
+//the screen (StartMouse): the kernal starts it only for the program with the picture, so HasMouse is false until then
+//(CWinHCP65WindowFactory::StartScreen, which a window's Show does).  Its events say how far it
+//moved and what its buttons did; the factory asks the kernal where the pointer is.
 class CWinHCP65Input : public CNativeInput
 {
 protected:
@@ -66,12 +70,7 @@ protected:
 	int							miMouse;
 	bool						mbKeyboardOpen;
 	bool						mbMouseOpen;
-	uint16						muiKeyboard;	//The keyboard's port's handle; the mouse is read through msMouse (UserLib's UserMouse).
-	int32						miMoveX;		//Movement not yet taken.
-	int32						miMoveY;
-#if defined(__W65C816__)
-	SPS2Mouse					msMouse;
-#endif
+	uint16						muiKeyboard;	//The keyboard's port's handle.
 
 public:
 	void	Init(void);
@@ -80,10 +79,10 @@ public:
 	void	Update(CInputDevices* pcDevices, uint32 uiSequence) override;
 
 	bool	Poll(void);
-	bool	TakeMovement(int32* piX, int32* piY);
 	bool	HasKeyboard(void) const;
 	bool	OpenKeyboard(void);
 	void	CloseKeyboard(void);
+	bool	StartMouse(void);
 	bool	HasMouse(void) const;
 
 	void	KeyboardByte(uint8 uiByte);

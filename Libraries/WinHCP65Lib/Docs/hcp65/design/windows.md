@@ -4,23 +4,23 @@ WinHCP65Lib is WindowLib's back end for the HCP65 itself: a program built for th
 [`CWinHCP65WindowFactory`] and a [`CWinHCP65Input`] where a Windows program makes WinGdiLib's and a Linux one
 X11Lib's, and its windows, components and dialogs are WindowLib's own, unchanged
 ([Backends](../../libraries/windowlib/backends.md)).  The picture is the Video Board's, 320 by 240 with direct
-colour; the keys and the pointer are the PS2 Board's.  It was built for the DRG viewer (`DRGView/DRGViewPlan.txt`,
-Part D).
+colour; the keys are the PS2 Board's, and the pointer is the kernal's ([The pointer](../screen.md#the-pointer)).  It
+was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part D).
 
 ## What it is built from
 
 | Class | Does |
 |---|---|
-| [`CWinHCP65WindowFactory`] | Makes the windows, canvases and clipboard; keeps the windows in order, bottom first; presents them; owns the pointer. |
+| [`CWinHCP65WindowFactory`] | Makes the windows, canvases and clipboard; keeps the windows in order, bottom first; presents them; asks the kernal where the pointer is. |
 | [`CWinHCP65Window`] | A window: the first is the whole screen, one it owns (a dialog, a menu) its asked size, centred. |
 | [`CWinHCP65Canvas`] | A canvas: an image of a byte a pixel, each an entry of the window palette, and everything drawn on it. |
 | [`CWinHCP65Colours`] | A colour's entry in the window palette, and the entry of a partly covered pixel. |
-| [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images and the pointer's, the blits and the flip. |
+| [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images, the blits, the flip and the kernal's pointer. |
 | [`WinHCP65WriteTheme`], [`WinHCP65ReadJewelDarkTheme`] | A theme's images as a file made on the host and read on the machine. |
 | [`CWinHCP65TextBlitter`] | The row blitter SupportLib's cel blitters draw text into a canvas with. |
 | [`CWinHCP65View`] | A component that shows a frame something else draws: a 3D view, a picture. |
 | [`WinHCP65WriteFont`], [`WinHCP65ReadFont`] | A font as one file made on the host and read on the machine. |
-| [`CWinHCP65Input`] | The PS2 Board's two ports as InputLib's standard keyboard and mouse. |
+| [`CWinHCP65Input`] | The PS2 Board's keyboard port and the kernal's pointer as InputLib's standard keyboard and mouse. |
 | [`CWinHCP65Keys`] | The keyboard's bytes as Windows raw input's keys. |
 | [`CWinHCP65Clipboard`] | Text, kept by the factory: there is nothing outside the program to share it with. |
 
@@ -60,9 +60,10 @@ When a window presents, nothing is converted and no copy of the screen is kept. 
 the kernal has a handle to ([`CWinHCP65Canvas::GetScreenImage`]), in the window palette.
 [`CWinHCP65WindowFactory::Show`] has the boards draw the area that changed from every window's canvas, the lowest
 first, into the back buffer ([`CWinHCP65Screen::DrawImage`]), black first where the bottom window doesn't cover it,
-then the pointer's image, flips at the next vertical blank and waits for it.  The Video Board writes palette 0's
-number beside every pixel.  The area drawn is what changed, what changed last time (the back buffer is two frames
-old) and where the pointer was and is.
+then flips at the next vertical blank and waits for it.  The Video Board writes palette 0's number beside every
+pixel.  The area drawn is what changed and what changed last time (the back buffer is two frames old).  The pointer
+isn't drawn here: the kernal draws it in the frame shown, as the mouse moves, and puts it in each frame a flip shows,
+so no frame the windows are drawn into has it ([The pointer is drawn](kernal.md#the-screen-and-sprites)).
 
 ### Colours
 
@@ -114,10 +115,9 @@ first.  So the view keeps, for each [`WIN_HCP65_VIEW_BAND_ROWS`] rows, whether t
 painted ([`CWinHCP65View::CanvasPainted`]), and only there is the canvas looked at again, the next time it is drawn.
 
 [`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the
-frame, the window over it and the pointer, and nothing of the window is drawn again.  A program that says which part
+frame and the window over it, and nothing of the window is drawn again.  A program that says which part
 of the frame it changed has only that drawn (DRGViewPlan K3), with what the last show drew, as the frame drawn in is
-the one before the one shown ([`CWinHCP65Screen::Begin`]).  It is one rectangle, with the pointer in it too, so a
-pointer left far from the part makes it larger.  A frame is shown from the
+the one before the one shown ([`CWinHCP65Screen::Begin`]).  It is one rectangle.  A frame is shown from the
 view's top left at its own size, over black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
 
 ### The font
@@ -132,8 +132,8 @@ in [`WinHCP65Lib/WinHCP65Font.h`].
 
 ## Input
 
-[`CWinHCP65Input`] opens the PS2 Board's port 1 for the keyboard and port 2 for the mouse
-([`PS2MouseStart`]) and reads both without waiting.  The kernal's console has port 1 when its keyboard is the PS2
+[`CWinHCP65Input`] opens the PS2 Board's port 1 for the keyboard, reads the kernal's pointer events for the mouse
+([`KernalScreenReadPointer`]), and reads both without waiting.  The kernal's console has port 1 when its keyboard is the PS2
 Board's, and lends it with the screen: the factory opens the keyboard again when it has taken the screen
 ([`CWinHCP65Input::OpenKeyboard`]) and closes it before it gives the screen back.  [`CWinHCP65Keys::Byte`] turns the keyboard's scan code set 2
 into the make code, flags and virtual key of a Windows raw input record: E0 and F0 prefixes, the shifts a keyboard
@@ -146,8 +146,13 @@ sources and the keyboard's variables) from tables, `WinHCP65DeviceTables.h`, whi
 WinInputLib's XML; [`CWinHCP65Input::AddDevicesTo`] calls it.  Reading the XML took 1,290M cycles (52 s); the tables
 take 30M.
 
-The mouse sends movement, not a place: the factory adds it to the pointer, keeps the pointer on the screen and
-tells the window on top.  A window waiting for events polls the ports every timer tick.
+The mouse is the kernal's ([`KernalScreenStartPointer`]): it keeps the pointer's place, on the screen, and draws it
+at every frame, however long the windows take.  The kernal starts it only for the program with the picture, so the
+factory starts it ([`CWinHCP65Input::StartMouse`]) and shows it when it takes the screen, which a window does when it
+is shown: [`CWinHCP65Input::HasMouse`] is false until then.  As it reads the input
+([`CWinHCP65WindowFactory::ReadInput`]) the factory asks the kernal where the pointer is ([`KernalScreenGetPointer`])
+and tells the window on top.  A button is taken where the pointer is when the events are read, not where it was when
+the button went down.  A window waiting for events polls the keyboard and the kernal every timer tick.
 
 ## Tested
 
@@ -159,7 +164,7 @@ tells the window on top.  A window waiting for events polls the ports every time
   where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
 - The kernal test's view scene (`wintest.exe` with its view argument): the frame is on the screen where the view is,
-  every pixel of it and no more, with the window around it; the pointer is drawn over the frame; and when the
+  every pixel of it and no more, with the window around it; the kernal's pointer is over the frame; and when the
   program changes the frame and shows it, the screen has the new one, where the pointer was too.
   `TEST_HCP65_WINDOW_VIEW_FRAME` names a file for the frame.
 - The kernal test's lending scene: the program writes to the console first, so the console has the keyboard and
@@ -242,8 +247,10 @@ attached, the chooser in a field of DRGView's tick (CommonLibraries' `RootedBuil
 - **A transparent canvas keeps coverage, a second byte** (the user, 2026-12-11).  The other ways to a byte a pixel
   were hard edges on every label, each text component naming its background (a WindowLib change on every platform,
   wrong over anything else), or the parent's pixels copied into the label first (stale when the parent changes).
-- **The pointer is an image blitted over the picture, not a hardware sprite.**  The Video Board has none.  It is
-  drawn after the window's area into the back buffer, so the window's canvas never holds it.
+- **The pointer is the kernal's** (the user, 2026-12-17: "The kernal owns the pointer is the real solution";
+  `Kernal/PointerPlan.txt` step 3).  It was an image the factory blitted over the back buffer at each show, so it
+  moved only when the windows showed something, once a scene's frame in DRGView, and lagged a flip behind.  The
+  kernal draws it in the frame shown at every vertical blank instead; the Video Board has no sprites.
 - **One screen, 320 by 240.**  The first window is the screen; it can't be moved or sized.
 - **The HCP65's own sizes and font** (the user, 2026-12-12, DRGViewPlan question (v)).  The theme's sizes are
   [`WinHCP65SetMetrics`]'s, not the Jewel's for a PC: a dialog or a file chooser opens the screen's size, and the gaps

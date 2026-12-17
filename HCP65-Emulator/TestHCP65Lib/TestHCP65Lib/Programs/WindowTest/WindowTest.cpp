@@ -235,6 +235,7 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	Ptr<CWindow>				pWindow;
 	bool						bShown;
 	bool						bKeyboard;
+	bool						bMouse;
 	int64						iTotal;
 
 	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
@@ -243,7 +244,9 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	pTick = OMalloc<CWindowTestTick>(&pFactory);
 	pDraw = OMalloc<CWindowTestDraw>();
 	pWindow = OMallocHeldByRoot<CWindow>("Window Test", &pFactory, pTick, pDraw, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
-	bShown = pWindow->Show();
+	//The kernal's pointer is started when the factory takes the screen, which a window does when it is shown.
+	bMouse = pFactory->StartScreen() && pcInput->HasMouse();
+	bShown = bMouse && pWindow->Show();
 	iTotal = pTick->GetTotal();
 	bKeyboard = pcInput->HasKeyboard();
 
@@ -253,6 +256,10 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	pTick = NULL;
 	ORoot()->Remove(pFactory);
 	pFactory = NULL;
+	if (!bMouse)
+	{
+		return WINDOW_TEST_NO_MOUSE;
+	}
 	if (!bShown)
 	{
 		return WINDOW_TEST_NOT_SHOWN;
@@ -296,7 +303,11 @@ static int WindowTestView(CWinHCP65Input* pcInput)
 	pWindow->Layout();
 
 	iResult = 0;
-	if (!pView->SetFrame(puiFrame, WINDOW_TEST_VIEW_WIDTH, WINDOW_TEST_VIEW_HEIGHT, false, 0))
+	if (pFactory->StartScreen() && !pcInput->HasMouse())
+	{
+		iResult = WINDOW_TEST_NO_MOUSE;
+	}
+	else if (!pView->SetFrame(puiFrame, WINDOW_TEST_VIEW_WIDTH, WINDOW_TEST_VIEW_HEIGHT, false, 0))
 	{
 		iResult = WINDOW_TEST_NO_VIEW;
 	}
@@ -365,7 +376,11 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 		pTheme = WinHCP65ReadJewelDarkTheme(WINDOW_TEST_THEME, pFont);
 	}
 
-	if (pFont.IsNull())
+	if (pFactory->StartScreen() && !pcInput->HasMouse())
+	{
+		iResult = WINDOW_TEST_NO_MOUSE;
+	}
+	else if (pFont.IsNull())
 	{
 		iResult = WINDOW_TEST_NO_FONT;
 	}
@@ -544,7 +559,7 @@ int main(int argc, char** argv)
 		return WindowTestGuard();
 	}
 
-	//The ports are opened before anything is written: the console takes the keyboard's when it is first used.
+	//The keyboard's port is opened before anything is written: the console takes it when it is first used.
 	bLend = guiArgument == WINDOW_TEST_LEND;
 	if (bLend)
 	{
@@ -562,10 +577,6 @@ int main(int argc, char** argv)
 	if (guiArgument == WINDOW_TEST_FILES)
 	{
 		iResult = WindowTestFiles();
-	}
-	else if (!cInput.HasMouse())
-	{
-		iResult = WINDOW_TEST_NO_MOUSE;
 	}
 	else if (bLend && cInput.HasKeyboard())
 	{

@@ -6,7 +6,7 @@
 #include "WinHCP65Input.h"
 
 
-//A PS/2 mouse's buttons (HCP65PS2Board.h's PS2_MOUSE_PACKET_*).
+//A PS/2 mouse's buttons (HCP65PS2Board.h's PS2_MOUSE_PACKET_*, as the kernal's pointer events have them).
 #define WIN_HCP65_PS2_LEFT				0x01
 #define WIN_HCP65_PS2_RIGHT				0x02
 #define WIN_HCP65_PS2_MIDDLE			0x04
@@ -14,18 +14,14 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Opens the two ports and starts the mouse.  The keyboard's can't be
-// opened while the kernal's console has it: the console lends it with the
-// screen, so the factory opens it again when it has taken the screen
-// (OpenKeyboard).
+// Opens the keyboard's port.  It can't be opened while the kernal's
+// console has it: the console lends it with the screen, so the factory
+// opens it again when it has taken the screen (OpenKeyboard), and starts
+// the mouse then (StartMouse).
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65Input::Init(void)
 {
-#if defined(__W65C816__)
-	uint16	uiHandle;
-#endif
-
 	masEvents.Init();
 	mcKeys.Init();
 	miKeyboard = -1;
@@ -33,24 +29,8 @@ void CWinHCP65Input::Init(void)
 	mbKeyboardOpen = false;
 	mbMouseOpen = false;
 	muiKeyboard = 0;
-	miMoveX = 0;
-	miMoveY = 0;
 
 	OpenKeyboard();
-#if defined(__W65C816__)
-	memset(&msMouse, 0, sizeof(SPS2Mouse));
-	if (KernalDeviceOpen(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0, PS2_BOARD_PORT_2, &uiHandle) == KERNAL_DEVICE_SUCCESS)
-	{
-		if (PS2MouseStart(&msMouse, uiHandle) == KERNAL_DEVICE_SUCCESS)
-		{
-			mbMouseOpen = true;
-		}
-		else
-		{
-			KernalDeviceClose(uiHandle);
-		}
-	}
-#endif
 }
 
 
@@ -61,12 +41,6 @@ void CWinHCP65Input::Init(void)
 void CWinHCP65Input::Kill(void)
 {
 	CloseKeyboard();
-#if defined(__W65C816__)
-	if (mbMouseOpen)
-	{
-		KernalDeviceClose(msMouse.uiHandle);
-	}
-#endif
 	mbMouseOpen = false;
 	masEvents.Kill();
 }
@@ -108,6 +82,28 @@ void CWinHCP65Input::CloseKeyboard(void)
 	}
 #endif
 	mbKeyboardOpen = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Starts the kernal's pointer, if it isn't started, for the program that
+// has the picture (the factory, when it has the screen).  The kernal
+// keeps the mouse once it is started, so later programs, and later
+// screens, find it started.  False if there is no mouse (it takes the
+// kernal up to two seconds to find out), no PS2 Board, or this program
+// hasn't the picture.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Input::StartMouse(void)
+{
+#if defined(__W65C816__)
+	if (!mbMouseOpen && (KernalScreenStartPointer() == KERNAL_DEVICE_SUCCESS))
+	{
+		mbMouseOpen = true;
+	}
+#endif
+	return mbMouseOpen;
 }
 
 
@@ -202,10 +198,11 @@ bool CWinHCP65Input::Poll(void)
 
 	bAny = false;
 #if defined(__W65C816__)
-	uint8			auiBytes[WIN_HCP65_KEY_BYTES];
-	uint32			uiDone;
-	uint32			i;
-	SPS2MouseMove	sMove;
+	uint8				auiBytes[WIN_HCP65_KEY_BYTES];
+	SKernalPointerEvent	asMouse[WIN_HCP65_MOUSE_EVENTS];
+	uint32				uiDone;
+	uint32				i;
+	uint16				uiRead;
 
 	if (mbKeyboardOpen)
 	{
@@ -226,13 +223,21 @@ bool CWinHCP65Input::Poll(void)
 	}
 	if (mbMouseOpen)
 	{
-		memset(&sMove, 0, sizeof(SPS2MouseMove));
-		if ((PS2MouseRead(&msMouse, &sMove) == KERNAL_DEVICE_SUCCESS) &&
-			((sMove.iX != 0) || (sMove.iY != 0) || (sMove.iWheel != 0) || (sMove.uiPressed != 0) || (sMove.uiReleased != 0)))
+		//Nothing is read while this program hasn't the picture: the kernal keeps the events for the next that has it.
+		do
 		{
-			MouseMoved(sMove.iX, sMove.iY, sMove.iWheel, sMove.uiPressed, sMove.uiReleased);
-			bAny = true;
+			uiRead = 0;
+			if (KernalScreenReadPointer(asMouse, WIN_HCP65_MOUSE_EVENTS, &uiRead) != KERNAL_DEVICE_SUCCESS)
+			{
+				uiRead = 0;
+			}
+			for (i = 0; i < uiRead; i++)
+			{
+				MouseMoved(asMouse[i].iX, asMouse[i].iY, asMouse[i].iWheel, asMouse[i].uiPressed, asMouse[i].uiReleased);
+				bAny = true;
+			}
 		}
+		while (uiRead == WIN_HCP65_MOUSE_EVENTS);
 	}
 #endif
 	return bAny;
@@ -289,23 +294,6 @@ void CWinHCP65Input::MouseMoved(int32 iX, int32 iY, int32 iWheel, uint8 uiPresse
 	psEvent->uEvent.sMouse.sButtonData = (int16)(-iWheel * WIN_HCP65_WHEEL_DELTA);  //Raw input's wheel is positive away from the hand.
 	psEvent->uEvent.sMouse.lLastX = iX;
 	psEvent->uEvent.sMouse.lLastY = iY;
-	miMoveX += iX;
-	miMoveY += iY;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How far the mouse has moved since the last call.  False if it hasn't.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Input::TakeMovement(int32* piX, int32* piY)
-{
-	*piX = miMoveX;
-	*piY = miMoveY;
-	miMoveX = 0;
-	miMoveY = 0;
-	return (*piX != 0) || (*piY != 0);
 }
 
 

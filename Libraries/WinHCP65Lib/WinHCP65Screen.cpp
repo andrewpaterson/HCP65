@@ -8,35 +8,14 @@
 #define WIN_HCP65_COPY_MOST		0x4000		//A memcpy's most, whose length is a size.
 
 
-//The pointer: an arrow, '#' its edge and 'o' its inside.
-static const char*	gaszWinHCP65Pointer[WIN_HCP65_POINTER_HEIGHT] =
-{
-	"#       ",
-	"##      ",
-	"#o#     ",
-	"#oo#    ",
-	"#ooo#   ",
-	"#oooo#  ",
-	"#ooooo# ",
-	"#oooooo#",
-	"#ooo####",
-	"#o#oo#  ",
-	"## #oo# ",
-	"    ##  ",
-};
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65Screen::Init(CMallocator* pcMallocator)
+void CWinHCP65Screen::Init(void)
 {
-	mpcMallocator = pcMallocator;
-	mpuiPointer = NULL;
 	muiWidth = 0;
 	muiHeight = 0;
-	muiPointerImage = 0;
 	mbStarted = false;
 	mbPrevious = false;
 	mcPrevious.Init(0, 0, 0, 0);
@@ -50,23 +29,18 @@ void CWinHCP65Screen::Init(CMallocator* pcMallocator)
 void CWinHCP65Screen::Kill(void)
 {
 	Stop();
-	mpcMallocator = NULL;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Takes the picture: 320 by 240, with direct colour started.  The pointer is
-// drawn in the window palette's entries uiPointerFill and uiPointerEdge.
-// False if the kernal won't give the picture (another program has it, or
-// there is no Video Board) or there isn't the memory.
+// Takes the picture: 320 by 240, with direct colour started.  False if
+// the kernal won't give the picture (another program has it, or there is
+// no Video Board).
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
+bool CWinHCP65Screen::Start(void)
 {
-	size	x;
-	size	y;
-	char	c;
 	uint16	uiWidth;
 	uint16	uiHeight;
 
@@ -96,28 +70,6 @@ bool CWinHCP65Screen::Start(uint8 uiPointerFill, uint8 uiPointerEdge)
 	muiHeight = uiHeight;
 #endif
 
-	mpuiPointer = (uint8*)mpcMallocator->Malloc(WIN_HCP65_POINTER_WIDTH * WIN_HCP65_POINTER_HEIGHT);
-	if (mpuiPointer == NULL)
-	{
-		Stop();
-		return false;
-	}
-	for (y = 0; y < WIN_HCP65_POINTER_HEIGHT; y++)
-	{
-		for (x = 0; x < WIN_HCP65_POINTER_WIDTH; x++)
-		{
-			c = gaszWinHCP65Pointer[y][x];
-			mpuiPointer[y * WIN_HCP65_POINTER_WIDTH + x] = (c == '#') ? uiPointerEdge : ((c == 'o') ? uiPointerFill : 0);
-		}
-	}
-
-#if defined(__W65C816__)
-	if (KernalScreenAddImage(mpuiPointer, WIN_HCP65_POINTER_WIDTH, WIN_HCP65_POINTER_HEIGHT, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_WINDOW_PALETTE, &muiPointerImage) != KERNAL_DEVICE_SUCCESS)
-	{
-		Stop();
-		return false;
-	}
-#endif
 	mbStarted = true;
 	mbPrevious = false;
 	return true;
@@ -134,18 +86,12 @@ void CWinHCP65Screen::Stop(void)
 #if defined(__W65C816__)
 	if (muiWidth != 0)
 	{
-		//The picture's images, palettes and direct colour go back with it.
+		//The picture's images, palettes and direct colour go back with it, and the kernal hides its pointer.
 		KernalScreenSetText();
 	}
 #endif
-	if (mpuiPointer && mpcMallocator)
-	{
-		mpcMallocator->Free(mpuiPointer);
-	}
-	mpuiPointer = NULL;
 	muiWidth = 0;
 	muiHeight = 0;
-	muiPointerImage = 0;
 	mbStarted = false;
 	mbPrevious = false;
 }
@@ -199,28 +145,23 @@ void CWinHCP65Screen::RemoveImage(uint16 uiImage)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Starts a show with the pointer's top left at (iPointerX, iPointerY):
-// pcArea of the picture has changed since the last (NULL: nothing has,
-// only the pointer may have moved).  pcDraw is what must be drawn again
-// before End.  False if nothing can be shown.
+// Starts a show: pcArea of the picture has changed since the last.
+// pcDraw is what must be drawn again before End.  False if nothing can be
+// shown, or nothing changed (pcArea NULL): what the last show drew is
+// still to be drawn again in this frame, by the next.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWinHCP65Screen::Begin(CInt32Rect* pcArea, int32 iPointerX, int32 iPointerY, CInt32Rect* pcDraw)
+bool CWinHCP65Screen::Begin(CInt32Rect* pcArea, CInt32Rect* pcDraw)
 {
 	CInt32Rect	cNow;
 	CInt32Rect	cScreen;
 
-	if (!mbStarted)
+	if (!mbStarted || (pcArea == NULL))
 	{
 		return false;
 	}
 
-	//The pointer is drawn over the frame, so where it is drawn is drawn again from the windows next time.
-	cNow.Init(iPointerX, iPointerY, iPointerX + WIN_HCP65_POINTER_WIDTH, iPointerY + WIN_HCP65_POINTER_HEIGHT);
-	if (pcArea)
-	{
-		cNow.GrowToContain(pcArea);
-	}
+	cNow.Init(pcArea);
 	pcDraw->Init(&cNow);
 	if (mbPrevious)
 	{
@@ -280,24 +221,56 @@ void CWinHCP65Screen::DrawImage(uint16 uiImage, int32 iX, int32 iY, CInt32Rect* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Ends a show: the pointer is drawn over the frame and it is shown.
-// Waits for the flip, a frame at most.
+// Ends a show: the frame is shown (with the kernal's pointer, which it
+// puts in a frame as it is shown).  Waits for the flip, a frame at most.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWinHCP65Screen::End(int32 iPointerX, int32 iPointerY)
+void CWinHCP65Screen::End(void)
 {
 #if defined(__W65C816__)
-	SKernalBlit	sBlit;
-
-	memset(&sBlit, 0, sizeof(SKernalBlit));
-	sBlit.uiImage = muiPointerImage;
-	sBlit.iX = (int16)iPointerX;
-	sBlit.iY = (int16)iPointerY;
-	sBlit.uiFlags = KERNAL_BLIT_IMAGE;
-	KernalScreenBlit(&sBlit);
 	KernalScreenFlip();
 	KernalScreenWaitBlank(WIN_HCP65_BLANK_TICKS);
 #endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's pointer shown, once it is started (the input starts it,
+// CWinHCP65Input::StartMouse): its arrow, whose tip is the place.  The
+// kernal hides it when the picture is given back.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWinHCP65Screen::ShowPointer(void)
+{
+#if defined(__W65C816__)
+	if (mbStarted)
+	{
+		KernalScreenShowPointer(true);
+	}
+#endif
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the kernal's pointer is, in the picture.  False if the screen or
+// the pointer isn't started.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWinHCP65Screen::GetPointer(SInt32Vec2* psDest)
+{
+#if defined(__W65C816__)
+	int16	iX;
+	int16	iY;
+
+	if (mbStarted && (KernalScreenGetPointer(&iX, &iY) == KERNAL_DEVICE_SUCCESS))
+	{
+		psDest->Init(iX, iY);
+		return true;
+	}
+#endif
+	return false;
 }
 
 

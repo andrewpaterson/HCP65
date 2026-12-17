@@ -756,7 +756,7 @@ is 28 lines, 18,500 cycles.  The image and what is kept are in one bank of the k
 reaches only while the bus is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn't touch
 main memory while a board has the bus, and it can't be put off, as a move after the blank would be seen.  It relies on
 the board taking a change of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
-`Kernal/PointerPlan.txt` is the plan: WinHCP65Lib using the kernal's pointer is its next step.
+WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `Kernal/PointerPlan.txt` is the plan.
 
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
 offsets are worked out only when the drawn width or the mirroring changes.  The rows are the same routine's as a plain

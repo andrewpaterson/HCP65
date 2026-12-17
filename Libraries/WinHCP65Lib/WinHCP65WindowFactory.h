@@ -29,9 +29,10 @@ class CWinHCP65View;
 //are kept in order, the last on top.  A canvas is a byte a pixel, an entry of the window palette (CWinHCP65Canvas,
 //CWinHCP65Colours), so when a window presents, what changed of the screen is drawn again from the windows' canvases
 //as they are, lowest first, by the boards (Show); where a window has a view (CWinHCP65View) the view's frame is
-//drawn first and the canvas over it with entry 0 not drawn.  The pointer is the factory's: the mouse says how far it moved, the
-//factory keeps where it is, on the screen, draws it and tells the top window, which is the only one that isn't under
-//another or disabled by a dialog.  The clipboard is the program's own.
+//drawn first and the canvas over it with entry 0 not drawn.  The pointer is the kernal's, which draws it as the mouse
+//moves, at every frame, whatever the windows are doing: the factory starts it with the screen, asks the kernal where it
+//is as it reads the input, and tells the top window, which is the only one that isn't under another or disabled by a
+//dialog.  The clipboard is the program's own.
 class CWinHCP65WindowFactory : public CNativeWindowFactory
 {
 CONSTRUCTABLE(CWinHCP65WindowFactory);
@@ -44,8 +45,7 @@ protected:
 	size				muiNumWindows;
 	CWinHCP65View*		mapcViews[WIN_HCP65_MAX_VIEWS];			//The views (3D views, pictures) of all the windows.
 	size				muiNumViews;
-	SInt32Vec2			msPointer;			//On the screen.
-	bool				mbPointerMoved;		//Since the screen was last shown.
+	SInt32Vec2			msPointer;			//On the screen, where the kernal said it was when the input was last read.
 	bool				mbScreenFailed;		//The screen couldn't be started: it isn't tried again.
 	CChars				mszClipboardText;
 	Ptr<CImage>			mpScratch;			//Maps whose cels the text blitter can't draw are drawn in colours here, a band at a time.
@@ -92,7 +92,7 @@ protected:
 	size				FindWindow(CWinHCP65Window* pcWindow);
 	void				Show(CInt32Rect* pcArea);
 	void				ShowWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcDraw);
-	void				ShowPointer(void);
+	void				StartMouse(void);
 };
 
 
