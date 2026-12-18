@@ -725,10 +725,10 @@ static void IR816AddFlowLabels(CArrayTemplate<SIR816FlowLine>* pasLines, CArrayT
 //////////////////////////////////////////////////////////////////////////
 //
 // The blocks.  One starting at a label that isn't a local one (Ln) may also
-// be entered from outside the code.
+// be entered from outside the code.  False if one can't be added.
 //
 //////////////////////////////////////////////////////////////////////////
-static void IR816AddFlowBlocks(CArrayTemplate<SIR816FlowLine>* pasLines, CArrayTemplate<SIR816FlowBlock>* pasBlocks, CArrayTemplate<int>* paiBlockOf)
+static bool IR816AddFlowBlocks(CArrayTemplate<SIR816FlowLine>* pasLines, CArrayTemplate<SIR816FlowBlock>* pasBlocks, CArrayTemplate<int>* paiBlockOf)
 {
 	SIR816FlowLine*		psLine;
 	SIR816FlowBlock*	psBlock;
@@ -746,6 +746,10 @@ static void IR816AddFlowBlocks(CArrayTemplate<SIR816FlowLine>* pasLines, CArrayT
 				psBlock->uiEnd = ui;
 			}
 			psBlock = pasBlocks->Add();
+			if (psBlock == NULL)
+			{
+				return false;
+			}
 			memset(psBlock, 0, sizeof(SIR816FlowBlock));
 			psBlock->uiFirst = ui;
 			psBlock->aiNext[0] = -1;
@@ -764,6 +768,7 @@ static void IR816AddFlowBlocks(CArrayTemplate<SIR816FlowLine>* pasLines, CArrayT
 	{
 		psBlock->uiEnd = pasLines->NumElements();
 	}
+	return true;
 }
 
 
@@ -914,7 +919,10 @@ static bool IR816BuildFlowLabelled(CIRW65C816Code* pcCode, bool bStores, CArrayT
 		return false;
 	}
 	IR816AddFlowLabels(pasLines, pasLabels);
-	IR816AddFlowBlocks(pasLines, pasBlocks, paiBlockOf);
+	if (!IR816AddFlowBlocks(pasLines, pasBlocks, paiBlockOf))
+	{
+		return false;
+	}
 	if (!IR816MarkReturnLabels(pasLines, pasBlocks, paiBlockOf, pasLabels))
 	{
 		return false;

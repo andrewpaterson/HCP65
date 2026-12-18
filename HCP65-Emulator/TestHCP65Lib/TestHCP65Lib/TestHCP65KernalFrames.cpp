@@ -154,6 +154,10 @@ int32 CTestKernalFrames::AddNode(int32 iParent, uint32 uiKind, uint32 uiFunction
 
 	iNode = (int32)masNodes.NumElements();
 	psNode = masNodes.Add();
+	if (psNode == NULL)
+	{
+		return -1;
+	}
 	memset(psNode, 0, sizeof(STestFramesNode));
 	psNode->uiKind = uiKind;
 	psNode->uiFunction = uiFunction;
