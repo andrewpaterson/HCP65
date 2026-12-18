@@ -654,7 +654,8 @@ Order
 H1 first (cheap, independent, helps every session).  Then A, B, D in that order: B needs A's map, D needs B's final
 paths.  C can go any time after A.  E after D (it reuses D's resolver).  G (with the rest of H3) after B and D, area
 by area.  F, I and the rest of H after E, in any order.  J after DiagramPlan.txt's B, C and F and
-ClassExplorerPlan.txt's steps 0 and 2's IndexLib parts (the importance function, the rings and budgets), J7 first.
+ClassExplorerPlan.txt's steps 0 and 2's IndexLib parts (the importance function, the rings and budgets), J7 first:
+stages 9 to 11 of DiagramPlan.txt's order across the three plans.
 
 
 What is mine to decide
