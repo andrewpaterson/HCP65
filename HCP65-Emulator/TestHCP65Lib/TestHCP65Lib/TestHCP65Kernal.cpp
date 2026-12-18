@@ -993,14 +993,19 @@ static bool TestKernalWriteZerosCard(const char* szImage, size uiSize = TEST_HCP
 // modplay.exe (HCP65/ModPlay), the sound board's driver (HCP65/Drivers/
 // SoundBoard, \OS\Drivers\SOUND.DRV), the UART Board's (for the
 // emulator, which has one), the song modplay plays and the maths tables
-// (\OS\Math\MULT.BIN and INVERT.BIN, from MathTbls' HEX files) on the copy.
-// Writes Output/BlankCard.img, the boot machine's card without a volume.
+// (\OS\Math\MULT.BIN and INVERT.BIN, from MathTbls' HEX files) on the copy,
+// and boottest.exe as its start up program, its argument zero: the card
+// modplay.exe is debugged on (BootCard.hcp65card) and HCP65-IDE's debugger
+// checks copy, which every group that makes it leaves as that, whichever
+// runs last.  Writes Output/BlankCard.img, the boot machine's card without
+// a volume.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestKernalPutFiles(void)
 {
 	static const char*	aszModPlayLibraries[] = { "StandardLib", "SupportLib", NULL };
 	bool				bResult;
+	uint32				uiStatus;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_BOOT_CARD_IMAGE))
 	{
@@ -1048,6 +1053,10 @@ static bool TestKernalPutFiles(void)
 
 	bResult = FatPutDiskFileOnImage(TEST_HCP65_BOOT_CARD_IMAGE, MODPLAY_FILE, TEST_HCP65_SONG);
 	AssertTrue(bResult);
+	if (bResult)
+	{
+		TestKernalSetStartUp(TEST_HCP65_BOOT_CARD_IMAGE, TEST_HCP65_BOOT_PROGRAM_PATH, 0, &uiStatus);
+	}
 	return bResult;
 }
 
