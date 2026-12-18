@@ -591,8 +591,8 @@ J. Class and method pages
   - The description is a .md next to its header (or its unit if it has no header), one a header.
   - Which classes: every class or struct declared in a header under a Libraries folder; applications', tests' and
     .cpp-only classes are left out (their design pages describe them).
-  - A class's header comment is one line, and its .md's first sentence matches it: "A one line comment matching
-    the first of the .md seems like a reasonable compromise."
+  - A class's header comment is one line, and the first sentence of its section in the .md matches it: "A one line
+    comment matching the first of the .md seems like a reasonable compromise."
   - Coverage: "Method coverage needs to be strict on methods that the documentation already documents ... However
     there does need to be some way of warning that an 'important' new method is not documented."  The initial
     write-up is Claude's ("You are going to have the 'joy' of writing the initial documentation"), the library
@@ -602,21 +602,24 @@ J. Class and method pages
   - The pilot is SupportLib's maps (as recommended).
   J1: SpriteMap.md beside SpriteMap.h, a section a class it declares.  A class's heading is a reference,
       ## [`CSpriteMap`], a method's ### [`CSpriteMap::AddSprite`].  An item of its header's project (decision 10),
-      shown under its header in the IDE's Solution Explorer and in the .vcxproj.filters.
+      in its header's filter in the .vcxproj.filters (a filter is a folder: it can't nest one file under another);
+      the IDE's Solution Explorer shows it under its header.
   J2: The gatherer maps each library's header .md files (outside the Docs folders) to class pages at
       /libraries/<lib>/classes/<Class>/ (/libraries/supportlib/classes/CSpriteMap/), a header's .md split by its
       class sections; a small helper struct (SSprite) stays a section of its main class's page.
   J3: Generated around the description: the member list, each member linked to its line on GitHub; the diagram
       around the class, its boxes linking to their classes' pages; a link to its area's design page, from the
-      header's //Design page: line.
+      header's //Design page: line.  The diagrams are made by an hcp65index mode for the class pages: what each
+      shows is chosen by ClassExplorerPlan.txt's IndexLib code (the importance function, the rings and budgets of
+      its steps 0 and 2), drawn with DiagramPlan.txt's model and SVG writer (C, B).
   J4: Checks.  A documented method is strict: a heading naming nothing fails the build (removed, or renamed outside
       the IDE), and so does a description whose parameter list no longer matches the declaration's names and
-      order.  The .md's first sentence is the header's one-line class comment (white space aside), or the build
-      fails; a longer comment keeps its first line and the rest moves into the .md.  An important new method left
-      undocumented is a warning: a public method new since the last build, in a described class, ranked by the
-      shared importance function (for a method: its callers outside its class and library), shown by the commit's
-      analysis run and by the site build.  Everything else undocumented is only listed, as check_test_coverage.py
-      -left lists untested cases.
+      order.  Each class section's first sentence is that class's one-line header comment (white space aside), or
+      the build fails; a longer comment keeps its first line and the rest moves into the .md.  An important new
+      method left undocumented is a warning from the commit's analysis run: a public method the commit adds (its
+      -changed lines), in a described class, ranked by the shared importance function (for a method: its callers
+      outside its class and library).  The site build lists every undocumented method, the important first, as
+      check_test_coverage.py -left lists untested cases.
   J5: The IDE: Rename already updates the headings (E); RenameFile carries the .md with its header; the preview
       shows a class page as the site will.
   J6: The initial write-up, by Claude, library by library, each library reviewed by the user before it is
@@ -626,7 +629,7 @@ J. Class and method pages
   J7: The pilot, first: SupportLib's maps (CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap), trying J1 to
       J5; the same classes as DiagramPlan.txt's CSpriteMap example (F4), so the diagram, the class pages and their
       links are tried together.
-  Check: a class page's headings all resolve, its first sentence is its header's comment, and a documented
+  Check: a class page's headings all resolve, each class's first sentence is its header comment, and a documented
   method's parameters are the declaration's; an undocumented important new method is warned of.
 
 
@@ -636,7 +639,7 @@ Order
 H1 first (cheap, independent, helps every session).  Then A, B, D in that order: B needs A's map, D needs B's final
 paths.  C can go any time after A.  E after D (it reuses D's resolver).  G (with the rest of H3) after B and D, area
 by area.  F, I and the rest of H after E, in any order.  J after DiagramPlan.txt's B, C and F and
-ClassExplorerPlan.txt's step 0 (the diagrams and the importance function), J7 first.
+ClassExplorerPlan.txt's steps 0 and 2's IndexLib parts (the importance function, the rings and budgets), J7 first.
 
 
 What is mine to decide
