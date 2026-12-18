@@ -329,11 +329,11 @@ bool CAsmW65C816Assembler::BitsW65C816(uint8* puiBits, bool bAllow24)
 // + X or + Y after an address.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsmW65C816Assembler::IndexW65C816(char* szIndex, bool bAllowY)
+bool CAsmW65C816Assembler::IndexW65C816(char* pcIndex, bool bAllowY)
 {
 	SAsm65Token*	psToken;
 
-	*szIndex = 0;
+	*pcIndex = 0;
 	if (!Peek()->Is(AP65_Plus) || !IsRegisterName(Peek(1)))
 	{
 		return true;
@@ -342,7 +342,7 @@ bool CAsmW65C816Assembler::IndexW65C816(char* szIndex, bool bAllowY)
 	psToken = Next();
 	if (psToken->IsIdentifier("X") || (bAllowY && psToken->IsIdentifier("Y")))
 	{
-		*szIndex = psToken->szText[0];
+		*pcIndex = psToken->szText[0];
 		return true;
 	}
 	return ErrorExpected(psToken, bAllowY ? "X or Y" : "X");

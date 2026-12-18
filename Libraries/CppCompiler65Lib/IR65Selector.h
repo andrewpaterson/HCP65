@@ -73,7 +73,7 @@ public:
 	bool				Conversion(SIRInstruction* psInstruction);
 	bool				FloatOperation(SIRInstruction* psInstruction);
 	bool				FloatConversion(SIRInstruction* psInstruction);
-	bool				PureMemoryOperand(SIRReference sAddress, CChars* pszOperand, char* szRegister);
+	bool				PureMemoryOperand(SIRReference sAddress, CChars* pszOperand, char* pcRegister);
 	bool				Load(CIRBlock* pcBlock, size uiIndex, SIRInstruction* psExtend);
 	bool				Store(CIRBlock* pcBlock, size uiIndex);
 	bool				Compare(SIRInstruction* psInstruction, bool bJumpIf, int32 iLabel);

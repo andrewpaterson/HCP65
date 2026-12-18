@@ -137,7 +137,7 @@ protected:
 	//AsmW65C816Assembler.cpp: operands, widths and writing instructions.
 	bool			OperandW65C816(SAsmW65C816Operand* psOperand);
 	bool			InnerW65C816(SAsmW65C816Operand* psOperand);
-	bool			IndexW65C816(char* szIndex, bool bAllowY);
+	bool			IndexW65C816(char* pcIndex, bool bAllowY);
 	bool			BitsW65C816(uint8* puiBits, bool bAllow24);
 	bool			Width(void);
 	bool			StatusBits(uint8* puiBits);
