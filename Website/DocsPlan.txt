@@ -600,13 +600,19 @@ J. Class and method pages
   - A page a class at /libraries/<lib>/classes/<Class>/ (as recommended): its URL follows the class, not its
     header.
   - The pilot is SupportLib's maps (as recommended).
+  - Helpers are sections: a class or struct used only by classes in its own header (SSprite, used only by
+    CSpriteMap) is a section of its main class's page, not a page of its own; "with the tiny change that the IDE
+    refactoring tools are going to have to be documentation aware" (J5).
   J1: SpriteMap.md beside SpriteMap.h, a section a class it declares.  A class's heading is a reference,
       ## [`CSpriteMap`], a method's ### [`CSpriteMap::AddSprite`].  An item of its header's project (decision 10),
       in its header's filter in the .vcxproj.filters (a filter is a folder: it can't nest one file under another);
       the IDE's Solution Explorer shows it under its header.
   J2: The gatherer maps each library's header .md files (outside the Docs folders) to class pages at
       /libraries/<lib>/classes/<Class>/ (/libraries/supportlib/classes/CSpriteMap/), a header's .md split by its
-      class sections; a small helper struct (SSprite) stays a section of its main class's page.
+      class sections; a helper (a class or struct only its own header's classes use, as SSprite) is a section of
+      its main class's page.  Proposed, not decided: the main class's page keeps an entry at a helper's anchor
+      after code elsewhere starts using it and it gets a page of its own, linking there, so the old anchor's links
+      still land.
   J3: Generated around the description: the member list, each member linked to its line on GitHub; the diagram
       around the class, its boxes linking to their classes' pages; a link to its area's design page, from the
       header's //Design page: line.  The diagrams are made by an hcp65index mode for the class pages: what each
@@ -620,8 +626,13 @@ J. Class and method pages
       -changed lines), in a described class, ranked by the shared importance function (for a method: its callers
       outside its class and library).  The site build lists every undocumented method, the important first, as
       check_test_coverage.py -left lists untested cases.
-  J5: The IDE: Rename already updates the headings (E); RenameFile carries the .md with its header; the preview
-      shows a class page as the site will.
+  J5: The IDE's refactorings are documentation aware: what a refactoring does to a class or method, it does to its
+      description.  Rename already renames the headings (E); Rename File carries the .md with its header; Move
+      Class, Move to File, Copy Class and Extract Superclass, Interface and Class move or copy a class's section
+      into the .md beside the header they write (made as the header is, an item of the same projects); Move
+      Members, Pull Up and Push Down move a method's section; Change Signature updates a description's parameter
+      list (J4); Safe Delete and Inline take a section out, and an .md left empty is deleted with its header.  Each
+      is a step of the undo log with the code's.  The preview shows a class page as the site will.
   J6: The initial write-up, by Claude, library by library, each library reviewed by the user before it is
       committed: 4,706 classes and 35,488 methods are declared in the libraries' headers (DirectXLib and WorldLib
       left out; protected and private methods included).  What reading the code leaves uncertain is marked, not
