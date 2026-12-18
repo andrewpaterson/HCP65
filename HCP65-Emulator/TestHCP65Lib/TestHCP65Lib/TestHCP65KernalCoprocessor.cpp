@@ -298,7 +298,7 @@ void TestHCP65KernalCoprocessor(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// CoprocessorPlan.txt's first milestone: four coprocessors.
+// Four coprocessors, the coprocessors' first milestone.
 // CoprocMatrix.cpp, as \coprocmatrix.exe, loads coproc.cop on all four,
 // gives each A, B and a quarter of C's rows, runs them side by side,
 // puts C together from their bands and checks it against the product it
@@ -316,9 +316,8 @@ void TestHCP65KernalCoprocessorMatrix(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The Coprocessor Board shared by several programs (Kernal/
-// BlitterSharingPlan.txt part B): CoprocShare.cpp, as \share.exe, starts
-// copies of itself and exits with the checks that failed
+// The Coprocessor Board shared by several programs: CoprocShare.cpp, as
+// \share.exe, starts copies of itself and exits with the checks that failed
 // (SHARE_FAILED_*).  On the Small Mainboard (argument 0) and on Mainboard
 // Full (argument 1) with both programs on MPU1, or one there and one on
 // MPU0:
@@ -393,13 +392,12 @@ void TestHCP65KernalCoprocessorTemplate(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's and drivers' use (CoprocessorPlan.txt B9): the VIA
-// Board's driver is the test's (CoprocKernalDriver.cpp), and
-// CoprocKernalHost.cpp, as \coprockernal.exe, asks it to use coprocessor
-// 1.  While the program has it the kernal's open is refused; free, the
-// driver opens it, loads coproc.cop, maps it (a kernel pointer), writes
-// a multiply in place, runs it and checks the product, and closes it;
-// then the program can open it again.
+// The kernal's and drivers' use: the VIA Board's driver is the test's
+// (CoprocKernalDriver.cpp), and CoprocKernalHost.cpp, as \coprockernal.exe,
+// asks it to use coprocessor 1.  While the program has it the kernal's open
+// is refused; free, the driver opens it, loads coproc.cop, maps it (a
+// kernel pointer), writes a multiply in place, runs it and checks the
+// product, and closes it; then the program can open it again.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalCoprocessorKernal(STestKernal* psKernal)
@@ -442,14 +440,13 @@ static bool TestKernalCoprocessorDebugWait(CDebugServer* pcServer, CDebugClient*
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A coprocessor program debugged (CoprocessorPlan.txt D3 and D6): the
-// template's host, through a debug server as the IDE runs it, on the
-// two coprocessor machine.  The welcome lists the coprocessors.  When
-// COPROC.DRV loads squares.cop on coprocessor 0 the run stops
-// (DS_Program), with its file told; a breakpoint at its main, in its
-// space, stops the computer there as coprocessor 0's stop, its registers
-// its own; a step of it stops one instruction on, as its; the run goes
-// on to the host's end, its squares right, and closing the unit tells
+// A coprocessor program debugged: the template's host, through a debug
+// server as the IDE runs it, on the two coprocessor machine.  The welcome
+// lists the coprocessors.  When COPROC.DRV loads squares.cop on coprocessor
+// 0 the run stops (DS_Program), with its file told; a breakpoint at its
+// main, in its space, stops the computer there as coprocessor 0's stop, its
+// registers its own; a step of it stops one instruction on, as its; the run
+// goes on to the host's end, its squares right, and closing the unit tells
 // that it runs nothing.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -59,8 +59,8 @@
 #include "../../../ModPlay/ModPlaySamples.h"
 
 
-//What TestKernalBootLarge saw of interrupts while the kernal's copier ran (Kernal/LowBanksPlan.txt T4, C6): the UART
-//bytes it sent the program once it was ready, and the IRQs taken from user mode, and of those from the copier.
+//What TestKernalBootLarge saw of interrupts while the kernal's copier ran: the UART bytes it sent the program once it
+//was ready, and the IRQs taken from user mode, and of those from the copier.
 struct STestLowInterrupts
 {
 	uint32	uiSent;
@@ -1018,7 +1018,7 @@ static bool TestKernalPutFiles(void)
 		return false;
 	}
 
-	//boottest.exe runs the coprocessor template's squares.cop on the Coprocessor Board (CoprocessorPlan.txt B8).
+	//boottest.exe runs the coprocessor template's squares.cop on the Coprocessor Board.
 	if (!TestKernalPutDriver(TEST_HCP65_BOOT_CARD_IMAGE, TEST_HCP65_COPROC_DRIVER_PATH, TEST_HCP65_COPROC_DRIVER))
 	{
 		return false;
@@ -1343,7 +1343,7 @@ static bool TestKernalBuild(STestKernal* psKernal)
 	//The seldom entries (HCP65Kernal.vcxproj's SeldomEntries, as the builder read them): the program calls, the rare
 	//file and system calls, the card's volume, and BaseLib's FAT write path, compiled C++ reached through its ways in
 	//(FAT_WRITE_ENTRY).  The read path, the FAT assembly, stays in OS.SYS; and the clock's reading, which only the write
-	//path's dates use, is seldom too (SeldomCodePlan.txt D).
+	//path's dates use, is seldom too.
 	pcLayout = psKernal->cOS.GetLayout();
 	AssertString(HCP65_LATE_FILE, pcLayout->GetLateFile());
 	AssertInt(HCP65_LATE_START, pcLayout->GetLateStart());
@@ -2278,7 +2278,7 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	AssertTrue(TestShellCommand(&sShell, "jobs", &szOutput));
 	AssertFalse(TestShellHas(&szOutput, "shell.EXE"));
 
-	//A program's arguments are the rest of its line, as typed (DRGViewPlan G2): print.exe's argument 15 prints them.
+	//A program's arguments are the rest of its line, as typed: print.exe's argument 15 prints them.
 	AssertTrue(TestShellCommand(&sShell, "/print.exe 15 a \"b  c\"", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "4 [" TEST_HCP65_PRINT_PATH "] [15] [a] [b  c]\n"));
 
@@ -2391,19 +2391,18 @@ static void TestKernalClockDated(STestShell* psShell, const char* szName, bool b
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The real time clock (Kernal/ClockPlan.txt), through the shell's date:
-// Clock.xml's clock starts ten seconds before midnight UTC on 30 June
-// 2026, and the card keeps a zone of -300 (\OS\CLOCK.TXT), which the shell
-// gives the kernal as it starts.  date shows the local time, date -zone
-// changes the zone and keeps it, and date sets the clock, which the
-// emulated chip then holds in UTC; what the kernal writes then is dated
-// by it, in local time (Kernal/SeldomCodePlan.txt F1).  ClockFlat.xml's
-// battery is flat: the clock isn't set until date sets it, and what is
-// written before is dated 1980-01-01 00:00, FAT's first date, whatever
-// the zone (+120 there).  ClockNone.xml has no clock: date says the clock
-// isn't set and can't be, and its CLOCK.TXT isn't a number, so the zone is
-// 0.  A program's time() agrees with the shell's date (print.exe 16), and
-// the zone can be any minute from -720 to +840.
+// The real time clock, through the shell's date: Clock.xml's clock starts
+// ten seconds before midnight UTC on 30 June 2026, and the card keeps a
+// zone of -300 (\OS\CLOCK.TXT), which the shell gives the kernal as it
+// starts.  date shows the local time, date -zone changes the zone and keeps
+// it, and date sets the clock, which the emulated chip then holds in UTC;
+// what the kernal writes then is dated by it, in local time.
+// ClockFlat.xml's battery is flat: the clock isn't set until date sets it,
+// and what is written before is dated 1980-01-01 00:00, FAT's first date,
+// whatever the zone (+120 there).  ClockNone.xml has no clock: date says
+// the clock isn't set and can't be, and its CLOCK.TXT isn't a number, so
+// the zone is 0.  A program's time() agrees with the shell's date
+// (print.exe 16), and the zone can be any minute from -720 to +840.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalClock(STestKernal* psKernal)
@@ -2451,7 +2450,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue((iTime >= 1796992502LL) && (iTime < 1796992502LL + 10));
 	AssertTrue(sShell.cMainboard.GetClockDevice()->IsRunning());
 
-	//A program's own time() and localtime agree with the shell's (HCP65CleanupPlan1 T14): print.exe 16 ends with 16.
+	//A program's own time() and localtime agree with the shell's: print.exe 16 ends with 16.
 	AssertTrue(TestShellCommand(&sShell, "/print.exe 16 2026-12-11 14:35", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\n2026-12-11 14:35\n") || TestShellHas(&szOutput, "\n2026-12-11 14:36\n"));
 	AssertTrue(TestShellHas(&szOutput, "Exit code 16"));
@@ -2487,7 +2486,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nUTC+02:00\n"));
 
-	//Zones not whole hours, the limits, and what isn't a zone (HCP65CleanupPlan1 T13).
+	//Zones not whole hours, the limits, and what isn't a zone.
 	TestKernalClockZone(&sShell, "+345", true, "\nUTC+05:45\n", &szOutput);
 	TestKernalClockZone(&sShell, "-330", true, "\nUTC-05:30\n", &szOutput);
 	TestKernalClockZone(&sShell, "-720", true, "\nUTC-12:00\n", &szOutput);
@@ -2522,7 +2521,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
 	TestKernalStopShellOn(&sShell);
 
-	//No clock (HCP65CleanupPlan1 T11), and a CLOCK.TXT that isn't a number (T13): the shell's zone is 0.
+	//No clock, and a CLOCK.TXT that isn't a number: the shell's zone is 0.
 	if (!TestKernalPutSystemFiles() ||
 		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\OS\\CLOCK.TXT", (uint8*)"abc\n", 4) ||
 		!TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_CLOCK_NONE_MACHINE, &szOutput))
@@ -2615,15 +2614,14 @@ static uint32 TestKernalHeapUsed(STestShell* psShell, CChars* pszOutput)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every SD card a volume (Kernal/SeldomCodePlan.txt E), on Cards.xml's
-// machine: the system card in socket 0 of its first SD Card Board (the
-// first card with a volume, which the kernal boots from), a card with
-// \DATA.TXT in socket 1, none in socket 2, one without a volume in socket
-// 3, and an empty card in socket 1 of its second board.  The system
-// card's root has a directory SD1, which the card hides.
-// Programs/CardsTest, run from the shell, checks the calls (the root's
-// listing, reading and writing, a card that can't be unmounted while a
-// file on it is open, a rename across cards); what it wrote is read off
+// Every SD card a volume, on Cards.xml's machine: the system card in socket
+// 0 of its first SD Card Board (the first card with a volume, which the
+// kernal boots from), a card with \DATA.TXT in socket 1, none in socket 2,
+// one without a volume in socket 3, and an empty card in socket 1 of its
+// second board.  The system card's root has a directory SD1, which the card
+// hides.  Programs/CardsTest, run from the shell, checks the calls (the
+// root's listing, reading and writing, a card that can't be unmounted while
+// a file on it is open, a rename across cards); what it wrote is read off
 // the second board's card.  Then the shell lists, copies across cards and
 // unmounts one, which is changed for another and mounted again by a path.
 // A mounted card's volume and caches are on the kernal's heap, all given
@@ -3049,13 +3047,12 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 //////////////////////////////////////////////////////////////////////////
 //
 // The kernal's file calls (COP 16) over the card's FAT, with Libc65's
-// host.h on them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4):
-// Programs/FileTest, run as \FILETEST\FILETEST.EXE on the Large machine,
-// writes, reads, seeks, appends, cuts, renames, lists and removes files
-// and folders relative to its folder, opens every handle there is, runs
-// TestLibc65's large stdio read and write over them, and exits with the
-// line of the check that failed (0 if none did).  The files it leaves are
-// read off the card.
+// host.h on them: Programs/FileTest, run as \FILETEST\FILETEST.EXE on the
+// Large machine, writes, reads, seeks, appends, cuts, renames, lists and
+// removes files and folders relative to its folder, opens every handle
+// there is, runs TestLibc65's large stdio read and write over them, and
+// exits with the line of the check that failed (0 if none did).  The files
+// it leaves are read off the card.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFiles(STestKernal* psKernal)
@@ -3129,21 +3126,20 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Window 0's lower 2MB, low banks, which kernel mode can't reach
-// (Kernal/LowBanksPlan.txt T1 to T3): Programs/LowBanksTest, run as
-// \lowbanks.exe on the Large machine's boards, runs itself, which takes
-// banks until the kernal gives low ones and then moves data into and out
-// of them through the kernal's calls, through its copier, and draws
-// images from them on the Video Board.  It checks
-// itself, and that every bank is free once that has exited, and exits
-// with the line of the check that failed (0 if none did).  The file it
-// wrote with its path in low banks is read off the card.
+// Window 0's lower 2MB, low banks, which kernel mode can't reach:
+// Programs/LowBanksTest, run as \lowbanks.exe on the Large machine's
+// boards, runs itself, which takes banks until the kernal gives low ones
+// and then moves data into and out of them through the kernal's calls,
+// through its copier, and draws images from them on the Video Board.  It
+// checks itself, and that every bank is free once that has exited, and
+// exits with the line of the check that failed (0 if none did).  The file
+// it wrote with its path in low banks is read off the card.
 //
-// And T4: it runs itself again, nested, which takes low banks of its own,
-// and its own are as they were after; and the test sends it bytes on the
-// UART's RS232 port while it reads files into low banks, which it reads into
-// low banks: the IRQs that interrupt the copier (the UART's, the Video
-// Board's) are counted at the IRQ vector's stub, and some must have.
+// Then it runs itself again, nested, which takes low banks of its own, and
+// its own are as they were after; and the test sends it bytes on the UART's
+// RS232 port while it reads files into low banks, which it reads into low
+// banks: the IRQs that interrupt the copier (the UART's, the Video Board's)
+// are counted at the IRQ vector's stub, and some must have.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalLowBanks(STestKernal* psKernal)
@@ -3192,15 +3188,15 @@ void TestHCP65KernalLowBanks(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The Sound Board's and the Graphics Board's paths from low banks
-// (Kernal/LowBanksPlan.txt K3), on the Boards machine (Machines/
-// LowBoards.xml: three Memory Boards, window 0 among them, a Video Board, a
-// Graphics Board and a Sound Board).  lowbanks.exe, run as \lowbanks.exe
-// with argument 2, does all it does on the Large machine, then copies the
-// same samples to the Sound Board's RAM A from other memory and to its RAM B
-// from low banks, across a bank's end, and draws an image from each scaled
-// and mirrored, checking they are drawn the same.  The test checks the
-// samples in both RAMs, and that the Graphics Board did the drawing.
+// The Sound Board's and the Graphics Board's paths from low banks, on the
+// Boards machine (Machines/LowBoards.xml: three Memory Boards, window 0
+// among them, a Video Board, a Graphics Board and a Sound Board).
+// lowbanks.exe, run as \lowbanks.exe with argument 2, does all it does on
+// the Large machine, then copies the same samples to the Sound Board's RAM
+// A from other memory and to its RAM B from low banks, across a bank's end,
+// and draws an image from each scaled and mirrored, checking they are drawn
+// the same.  The test checks the samples in both RAMs, and that the
+// Graphics Board did the drawing.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalLowBoards(STestKernal* psKernal)
@@ -3400,14 +3396,13 @@ void TestKernalWriteProfileTree(FILE* pFile, CAsmProfile* pcProfile, uint32 uiNo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A debugger and the kernal's copier (Kernal/LowBanksPlan.txt C4 and T4's
-// last part): the kernal tells the emulator the copier's process ID
-// (HCP65_DEBUG_COPIER), which isn't a process.  lowbanks.exe, run with
-// argument 8 on the Large machine's boards through a debug server, as
-// the IDE runs a program, writes files from low banks (the copier runs)
-// with a user mode breakpoint for any process at the copier's code: it
-// doesn't stop there, but at the breakpoint on the line marked to be
-// stepped over, a call whose result is copied into low banks.  Stepping
+// A debugger and the kernal's copier: the kernal tells the emulator the
+// copier's process ID (HCP65_DEBUG_COPIER), which isn't a process.
+// lowbanks.exe, run with argument 8 on the Large machine's boards through a
+// debug server, as the IDE runs a program, writes files from low banks (the
+// copier runs) with a user mode breakpoint for any process at the copier's
+// code: it doesn't stop there, but at the breakpoint on the line marked to
+// be stepped over, a call whose result is copied into low banks.  Stepping
 // over that line (as F10 does) stops at the next line, in the program.
 // Then, stopped in KernalEnterUser for the next copy, stepping an
 // instruction at a time goes from its RTI through the whole copier to the
@@ -3747,23 +3742,23 @@ static uint32 TestKernalUserPointer(CHCP65* pcHCP65, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Data breakpoints on physical memory (Kernal/LowBanksPlan.txt, decided
-// 2026-12-04): a program's data breakpoint is watched at the physical
-// address its remap page gives, so every write there stops, whoever makes
-// it.  lowbanks.exe, run with argument 8 on the Large machine's boards
-// through a debug server, stops at the line TestHCP65KernalLowDebug steps
-// over, having said where its call's result in low banks and a buffer in
-// other memory are.  A data breakpoint for the program on the result's
-// bytes, across a low bank's end, stops when the kernal's copier writes
-// them: not in the copier, but in kernel mode once the kernal has set the
-// program's process again.  Then one on the buffer stops when the program
-// clears it (in user mode, as ever), and again when the kernal copies a
-// file read into it from the file's cluster buffer (in kernel mode: a kernel
-// mode data breakpoint on the same physical byte is the processor's own
-// watch, which it stops for first).  A kernel mode data breakpoint on the
-// SD Card Board's Read Start register stops when the kernal starts the
-// next block read; one where its DMA writes (CHCP65SDCard::GetDMAAddress)
-// stops when the DMA writes it: no instruction wrote it.
+// Data breakpoints on physical memory (decided 2026-12-04): a program's
+// data breakpoint is watched at the physical address its remap page gives,
+// so every write there stops, whoever makes it.  lowbanks.exe, run with
+// argument 8 on the Large machine's boards through a debug server, stops at
+// the line TestHCP65KernalLowDebug steps over, having said where its call's
+// result in low banks and a buffer in other memory are.  A data breakpoint
+// for the program on the result's bytes, across a low bank's end, stops
+// when the kernal's copier writes them: not in the copier, but in kernel
+// mode once the kernal has set the program's process again.  Then one on
+// the buffer stops when the program clears it (in user mode, as ever), and
+// again when the kernal copies a file read into it from the file's cluster
+// buffer (in kernel mode: a kernel mode data breakpoint on the same
+// physical byte is the processor's own watch, which it stops for first).  A
+// kernel mode data breakpoint on the SD Card Board's Read Start register
+// stops when the kernal starts the next block read; one where its DMA
+// writes (CHCP65SDCard::GetDMAAddress) stops when the DMA writes it: no
+// instruction wrote it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalLowWatch(STestKernal* psKernal)
@@ -3954,15 +3949,15 @@ void TestHCP65KernalLowWatch(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the copier costs (Kernal/LowBanksPlan.txt T6): lowbanks.exe, run
-// with argument 16 on the Large machine's boards once its heap is in low
-// banks, makes a small call whose result is written into other memory a
-// hundred times, then the same into low banks, then reads a file 32KB at
-// a time into other memory twenty times, then the same into low banks.
-// The test stops at the lines that start each phase and the one after the
-// last (a user breakpoint on each) and counts the cycles between.  It
-// prints them with TEST_HCP65_VERBOSE.  The low banks' must cost more, and
-// not a lot more for the reads, which the card's time is most of.
+// What the copier costs: lowbanks.exe, run with argument 16 on the Large
+// machine's boards once its heap is in low banks, makes a small call whose
+// result is written into other memory a hundred times, then the same into
+// low banks, then reads a file 32KB at a time into other memory twenty
+// times, then the same into low banks.  The test stops at the lines that
+// start each phase and the one after the last (a user breakpoint on each)
+// and counts the cycles between.  It prints them with TEST_HCP65_VERBOSE.
+// The low banks' must cost more, and not a lot more for the reads, which
+// the card's time is most of.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalLowCost(STestKernal* psKernal)
@@ -4074,7 +4069,7 @@ void TestHCP65KernalLowCost(STestKernal* psKernal)
 //
 //////////////////////////////////////////////////////////////////////////
 //The threads of a process that stopped at a break (TestKernalBootPrint's psThreads), as the debug target read them from
-//the kernal's slot table then (Kernal/ThreadsPlan.txt F1).
+//the kernal's slot table then.
 #define TEST_KERNAL_BREAK_THREADS	16
 
 struct STestKernalBreakThreads
@@ -4238,9 +4233,9 @@ static uint32 TestKernalStackUnused(const uint8* puiBank0, uint32 uiBottom, uint
 //
 // Every kernal stack in bank 0 as a run left it (the main one, the file
 // stack and each process's) still has its canary (KernalScheduler.cpp's
-// gauiKernalStackCanary) and bytes above it never written (Kernal/
-// ThreadsPlan.txt E1a step 4): nothing ran past a kernal stack's bottom,
-// and no interrupt's frame landed on one's canary (Q11).
+// gauiKernalStackCanary) and bytes above it never written: nothing ran past
+// a kernal stack's bottom, and no interrupt's frame landed on one's canary
+// (as a timer NMI's once did).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalStacksSurvived(uint8* puiBank0)
@@ -4268,15 +4263,14 @@ static void TestKernalStacksSurvived(uint8* puiBank0)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's scheduler (Kernal/MultiprocessingPlan.txt part A):
-// Programs/MultitaskTest, run as \multi.exe, the start up program, starts
-// copies of itself that spin, sleep, leave a child behind and write to
-// the console in the background, and checks what the program calls say
-// of them; shared memory (A8) with children; and it waits for a key while
-// a child counts, which this types once it says "Key".  It exits with
-// the line of the check that failed (0 if none did), leaving a spinner
-// running, which the kernal ends.  The console's text (the UART's TTL
-// port) has its lines and its shared child's, not the other child's.
+// The kernal's scheduler: Programs/MultitaskTest, run as \multi.exe, the
+// start up program, starts copies of itself that spin, sleep, leave a child
+// behind and write to the console in the background, and checks what the
+// program calls say of them; shared memory with children; and it waits for
+// a key while a child counts, which this types once it says "Key".  It
+// exits with the line of the check that failed (0 if none did), leaving a
+// spinner running, which the kernal ends.  The console's text (the UART's
+// TTL port) has its lines and its shared child's, not the other child's.
 // TEST_HCP65_VERBOSE: how much of each kernal stack was never used.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -4342,13 +4336,12 @@ void TestHCP65KernalMultitask(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A program's threads (Kernal/ThreadsPlan.txt B2): Programs/ThreadsTest,
-// run as \threads.exe, the start up program, starts threads, waits for
-// them, lets them go and ends them, and runs copies of itself whose
-// threads overflow their stack, run on when main returns, are ended with
-// their program, and exit.  It exits with the line of the check that
-// failed (0 if none did).  Every kernal stack survives it
-// (TestKernalStacksSurvived).
+// A program's threads: Programs/ThreadsTest, run as \threads.exe, the start
+// up program, starts threads, waits for them, lets them go and ends them,
+// and runs copies of itself whose threads overflow their stack, run on when
+// main returns, are ended with their program, and exit.  It exits with the
+// line of the check that failed (0 if none did).  Every kernal stack
+// survives it (TestKernalStacksSurvived).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalThreads(STestKernal* psKernal)
@@ -4438,15 +4431,15 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 //////////////////////////////////////////////////////////////////////////
 //
 // CommonLibraries' TestStandardLib as one program on the kernal
-// (Tests/TestStandardLibHCP65's TESTSTD.EXE, Kernal/ThreadsPlan.txt E2):
-// built with __HCP65_THREADS__, so StandardLib's object system locks and
-// TestObjectsThreads runs on the kernal's threads.  Its Input folder goes
-// on the card beside it, built without exceptions, as hcp65build builds
-// it.  It exits with the number of checks that failed, whose lines are
-// printed here, and no stack overflowed.  All of it takes about 30
-// minutes, so it runs in TEST_HCP65_STANDARD_PARTS groups, each a part of
-// its calls (TestStandardLib's -part, ThreadsPlan.txt Q16), which
-// RunParallel.py can run side by side.
+// (Tests/TestStandardLibHCP65's TESTSTD.EXE): built with __HCP65_THREADS__,
+// so StandardLib's object system locks and TestObjectsThreads runs on the
+// kernal's threads.  Its Input folder goes on the card beside it, built
+// without exceptions, as hcp65build builds it.  It exits with the number of
+// checks that failed, whose lines are printed here, and no stack
+// overflowed.  All of it takes about 30 minutes, so it runs in
+// TEST_HCP65_STANDARD_PARTS groups, each a part of its calls
+// (TestStandardLib's -part; the user's ruling), which RunParallel.py can
+// run side by side.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
@@ -4522,14 +4515,13 @@ static void TestHCP65KernalStandardLib3(STestKernal* psKernal)	{ TestKernalStand
 //////////////////////////////////////////////////////////////////////////
 //
 // Libc65's stdout and stderr under the kernal go to its console a line at
-// a time (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  On the Large
-// machine the console is the Video Board's text; STARTUP.TXT's "console
-// uart" sends it to the UART Board's TTL port as well, which the test
-// reads back (as the emulator prints it).  Without the setting nothing
-// goes to the UART.  And print.exe run by \OS\INIT.EXE, from STARTUP.TXT's
-// "run" setting, after it has loaded the maths tables (HCP65-IDE's
-// TestBaseLibOnHCP65Plan.txt T6): INIT exits with its exit code.  And
-// quick_exit's output under the kernal (argument 4).
+// a time.  On the Large machine the console is the Video Board's text;
+// STARTUP.TXT's "console uart" sends it to the UART Board's TTL port as
+// well, which the test reads back (as the emulator prints it).  Without the
+// setting nothing goes to the UART.  And print.exe run by \OS\INIT.EXE,
+// from STARTUP.TXT's "run" setting, after it has loaded the maths tables:
+// INIT exits with its exit code.  And quick_exit's output under the kernal
+// (argument 4).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalPrint(STestKernal* psKernal)
@@ -4688,7 +4680,7 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 		fclose(pfFile);
 	}
 
-	//The command line (DRGViewPlan G2): STARTUP.TXT's first line after the path, split by Libc65 into main's argv at
+	//The command line: STARTUP.TXT's first line after the path, split by Libc65 into main's argv at
 	//spaces and tabs, double quotes keeping spaces in a word; Init's run setting passes its line's rest the same way.
 	pfFile = tmpfile();
 	AssertNotNull(pfFile);
@@ -4742,11 +4734,10 @@ void TestHCP65KernalPrint(STestKernal* psKernal)
 //////////////////////////////////////////////////////////////////////////
 //
 // HCP65/Templates/Program, the program template New Project makes a
-// program of (HCP65-IDE's NewProjectPlan.txt step 3): Hello.vcxproj built
-// where it is, as \hello.exe, run as the start up program on the Print
-// test's machine (its card made again here, so the group runs alone): it
-// prints its line, which STARTUP.TXT's "console uart" sends to the UART
-// too, and ends with 0.
+// program of: Hello.vcxproj built where it is, as \hello.exe, run as the
+// start up program on the Print test's machine (its card made again here,
+// so the group runs alone): it prints its line, which STARTUP.TXT's
+// "console uart" sends to the UART too, and ends with 0.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalProgramTemplate(STestKernal* psKernal)
@@ -4823,9 +4814,8 @@ static const char* TestKernalFrameName(CArrayAsmStackFrames* pasFrames, size uiI
 // Stopped at each of excepts.exe's kernal calls (KernalCopCall), its stack
 // walked from the kernal's and the program's debug records goes through
 // Start.asm's COP stub ("[Kernal call]") to the program's cop and on up
-// the program's calls (DebuggerPlan.txt decision 6), reading the
-// program's stack in user mode's memory from kernel mode; one of the calls
-// is the heap's, from main.
+// the program's calls, reading the program's stack in user mode's memory
+// from kernel mode; one of the calls is the heap's, from main.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalWalk(STestKernal* psKernal)

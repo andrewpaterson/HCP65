@@ -385,18 +385,17 @@ static void TestKernalSharedRun(STestKernal* psKernal, CTestKernalSharedCopies* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every processor's Blitter and Graphics Boards as one pool
-// (Kernal/BlitterSharingPlan.txt part A): the same program on each
-// processor of Mainboard Full draws the same pictures, and has the same
-// bytes copied, with a board on each processor, with one on MPU1 alone
-// and with MPU0's alone, and every board there is takes part.  A program
-// on each satellite works all the while, and its answers are right.
+// Every processor's Blitter and Graphics Boards as one pool: the same
+// program on each processor of Mainboard Full draws the same pictures, and
+// has the same bytes copied, with a board on each processor, with one on
+// MPU1 alone and with MPU0's alone, and every board there is takes part.  A
+// program on each satellite works all the while, and its answers are right.
 //
-// Then MPU1 stops copying (A7).  With its handler looking for no jobs the
-// ones it has are taken back, the pictures are still right and its
-// programs go on.  And with MPU1 stopped in the middle of a copy
-// (SHARED_LOSE, which first has its UART Board receive at 115,200 baud
-// through the copies) it is left out and its programs are over.
+// Then MPU1 stops copying.  With its handler looking for no jobs the ones
+// it has are taken back, the pictures are still right and its programs go
+// on.  And with MPU1 stopped in the middle of a copy (SHARED_LOSE, which
+// first has its UART Board receive at 115,200 baud through the copies) it
+// is left out and its programs are over.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalSharedCopies(STestKernal* psKernal)

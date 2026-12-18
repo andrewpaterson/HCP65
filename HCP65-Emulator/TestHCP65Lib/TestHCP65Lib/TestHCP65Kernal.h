@@ -369,7 +369,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_SOCKET_Y			6
 #define TEST_HCP65_SOCKET_Z			7
 #define TEST_HCP65_LARGE_MAIN_BANKS	191			//Windows 1 and 2's 64 banks each, and window 0's 63 (bank 0 is never used):
-													//its lower 2MB are low banks (Kernal/LowBanksPlan.txt).
+													//its lower 2MB are low banks.
 
 //UARTTest.cpp's: what it sends and what the far end sends it.
 #define TEST_UART_SENT				1000

@@ -186,14 +186,14 @@ static uint32 DirectColour(uint32 uiRed, uint32 uiGreen, uint32 uiBlue)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Direct colour and a picture at half the signal's size (DRGViewPlan.txt
-// A1 to A3), set by hand: the same small mode, of 16 clocks by 4 lines
-// shown.  The pattern moves the address on every other clock and the row
-// table has each row twice, so the picture is 8 by 2, each pixel shown as
-// four.  Palettes 16 to 127 hold the ramp, 32 reds by 32 greens by 28
-// blues: a pixel's palette number and index are a 16 bit word, red in
-// bits 0 to 4, green in 5 to 9 and blue + 4 in 10 to 14.  Palettes 0 to
-// 15 stay palettes: a frame with both kinds of pixel.
+// Direct colour and a picture at half the signal's size, set by hand: the
+// same small mode, of 16 clocks by 4 lines shown.  The pattern moves the
+// address on every other clock and the row table has each row twice, so the
+// picture is 8 by 2, each pixel shown as four.  Palettes 16 to 127 hold the
+// ramp, 32 reds by 32 greens by 28 blues: a pixel's palette number and
+// index are a 16 bit word, red in bits 0 to 4, green in 5 to 9 and blue + 4
+// in 10 to 14.  Palettes 0 to 15 stay palettes: a frame with both kinds of
+// pixel.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65VideoDirectColour(void)

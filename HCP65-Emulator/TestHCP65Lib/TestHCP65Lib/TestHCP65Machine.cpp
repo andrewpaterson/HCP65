@@ -227,8 +227,8 @@ void TestHCP65Timer(void)
 // and the NMI comes straight after, at the instruction after the COP.
 // Then COPs back to back with a handler that only returns: a tick whose
 // edge came in a COP's cycles before its vector pull is taken as the COP's
-// sequence ends, before its handler's first instruction (ThreadsPlan.txt
-// E1a's hole, which the processor latching the edge itself makes).
+// sequence ends, before its handler's first instruction (the hole the masks
+// leave, which the processor latching the edge itself makes).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65NMIMask(void)
@@ -486,12 +486,12 @@ void TestHCP65Contention(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Two processors share one main memory (MultiprocessingPlan.txt B1): the
-// memory board is in the first's socket, and the second, without one,
-// writes and reads it.  A device's use of main memory is in its own
-// processor's slot, so only that processor's access meets it (Q23).
-// Contention one of them latches is both's, a processor's reset doesn't
-// clear it (MPU1 and MPU2 are reset alone), and the machine's does.
+// Two processors share one main memory: the memory board is in the first's
+// socket, and the second, without one, writes and reads it.  A device's use
+// of main memory is in its own processor's slot, so only that processor's
+// access meets it (as the user ruled).  Contention one of them latches is
+// both's, a processor's reset doesn't clear it (MPU1 and MPU2 are reset
+// alone), and the machine's does.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65SharedMainMemory(void)
@@ -1284,11 +1284,11 @@ void TestHCP65MainboardChangeBoards(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The Full Mainboard (MultiprocessingPlan.txt B2): MPU0 always fitted, MPU1
-// and MPU2 only when described, MPU1's and MPU2's sockets 16 and 17 only
-// and no board with a memory window there, and no board that drives main
-// memory in MPU0's socket 6; each processor's boards are its own, and the
-// description is written back as read.
+// The Full Mainboard: MPU0 always fitted, MPU1 and MPU2 only when
+// described, MPU1's and MPU2's sockets 16 and 17 only and no board with a
+// memory window there, and no board that drives main memory in MPU0's
+// socket 6; each processor's boards are its own, and the description is
+// written back as read.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65MainboardFull(void)
@@ -1482,10 +1482,10 @@ void TestHCP65MainboardFull(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Mainboard Full's Processor Full and Small Devices (MultiprocessingPlan.txt
-// B3): each processor's identifier; MPU1 and MPU2 held in reset after
-// MPU0's, until MPU0 lets them go; MPU1 asking for MPU0's attention, MPU0
-// interrupting MPU1 and sending it an NMI (its Break 2, on the edge).
+// Mainboard Full's Processor Full and Small Devices: each processor's
+// identifier; MPU1 and MPU2 held in reset after MPU0's, until MPU0 lets
+// them go; MPU1 asking for MPU0's attention, MPU0 interrupting MPU1 and
+// sending it an NMI (its Break 2, on the edge).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65ProcessorDevices(void)
@@ -1625,10 +1625,9 @@ void TestHCP65ProcessorDevices(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Three processors run together (MultiprocessingPlan.txt B4): in bursts,
-// and in the exact mode an instruction at a time, keeping one clock; one
-// held in reset or stopped lets the time pass.  A breakpoint in one ends
-// the machine's run.
+// Three processors run together: in bursts, and in the exact mode an
+// instruction at a time, keeping one clock; one held in reset or stopped
+// lets the time pass.  A breakpoint in one ends the machine's run.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestHCP65MachineClocks(CHCP65Machine* pcMachine, uint64 uiSlack)
@@ -1858,7 +1857,7 @@ static void TestHCP65MainboardFullRun(const char* szInterleave)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same in bursts and in the exact mode (MultiprocessingPlan.txt B9).
+// The same in bursts and in the exact mode.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65MainboardFullMachine(void)

@@ -157,8 +157,8 @@ void TestHCP65CoprocessorRegisters(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The hand-over as the driver does it (CoprocessorPlan H8: CRun in one
-// write, CAccess in another): load through the window, give the memory
+// The hand-over as the driver does it (CRun in one write, CAccess in
+// another): load through the window, give the memory
 // back, release reset, run.  The program writes its result, through a
 // mirror too, and touches $0F:FFFF: INT 0 is set, the board interrupts
 // while enabled, and Clear 0 clears it.  Stopped and its memory taken, the
@@ -333,8 +333,8 @@ void TestHCP65CoprocessorClock(void)
 // Four at once, each summing 1 to 1000 (16 bit) and storing it with its
 // own number, then interrupting.  The CPU's chunks are cut short while
 // they may interrupt.  Then how fast the emulator runs four spinning
-// coprocessors, for deciding whether they need threads of their own
-// (CoprocessorPlan A4): printed, not checked.
+// coprocessors, for deciding whether they need threads of their own:
+// printed, not checked.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65CoprocessorFour(void)
@@ -835,11 +835,10 @@ void TestHCP65CoprocessorProgram(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The debugger's view of two coprocessors (CoprocessorPlan.txt D2): each a
-// processor with its own breakpoint space, a breakpoint in one stopping
-// the computer as its stop, its registers and memory read and written
-// when it is chosen, a step of it running the rest alongside, and one not
-// running refusing a step.
+// The debugger's view of two coprocessors: each a processor with its own
+// breakpoint space, a breakpoint in one stopping the computer as its stop,
+// its registers and memory read and written when it is chosen, a step of it
+// running the rest alongside, and one not running refusing a step.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65CoprocessorDebug(void)
@@ -969,12 +968,12 @@ void TestHCP65CoprocessorDebug(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Data watches in a coprocessor's space (Kernal/CoprocessorDebugPlan.txt
-// D1-D2): its CFastW65C816's, a write it makes stopping the computer as
-// its stop, and stepping another processor; with none it runs without
-// being cut short.  Stepping one stops at the CPU's own watched write, as
-// the CPU's stop.  Its address is watched in physical memory too, where
-// the board's window puts it, so the CPU writing it there stops it.
+// Data watches in a coprocessor's space: its CFastW65C816's, a write it
+// makes stopping the computer as its stop, and stepping another processor;
+// with none it runs without being cut short.  Stepping one stops at the
+// CPU's own watched write, as the CPU's stop.  Its address is watched in
+// physical memory too, where the board's window puts it, so the CPU writing
+// it there stops it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65CoprocessorDataWatches(void)
@@ -1095,10 +1094,10 @@ void TestHCP65CoprocessorDataWatches(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A coprocessor's program counted in its space (Kernal/CoprocessorDebugPlan.txt
-// P2): the target gives coprocessor 0 the profiler counting in its space,
-// and not coprocessor 1, which runs the same program, nor the CPU.  Each
-// call of its leaf is counted, as its accumulator counts them.
+// A coprocessor's program counted in its space: the target gives
+// coprocessor 0 the profiler counting in its space, and not coprocessor 1,
+// which runs the same program, nor the CPU.  Each call of its leaf is
+// counted, as its accumulator counts them.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65CoprocessorProfile(void)

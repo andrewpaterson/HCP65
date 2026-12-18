@@ -84,9 +84,9 @@
 #define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
 #define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
 #define TEST_DRGVIEW_PROFILE_CHOOSER	"ShowChooser"	//The call tree from File > Open's chooser down is written on its own,
-#define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more (DRGViewPlan D-5).
+#define TEST_DRGVIEW_CHOOSER_PART	20000		//a node if it is this part of the chooser's cycles or more.
 #define TEST_DRGVIEW_DRAG			50			//TestKernalDRGViewKeys's drag across, in pixels.
-#define TEST_DRGVIEW_KEYS_FRAMES	4			//The frames waited for a change to be seen (a tick starts the frame two after the one it shows: DRGViewPlan K1).
+#define TEST_DRGVIEW_KEYS_FRAMES	4			//The frames waited for a change to be seen (a tick starts the frame two after the one it shows).
 #define TEST_DRGVIEW_HELD_FRAMES	2			//The frames a key or button is held for: a tick reads what is down, so one pressed and let go between two is missed.
 #define TEST_DRGVIEW_FRAME_FUNCTION	"_CDRGViewTick__Tick"	//TestKernalDRGViewFrames: a frame is from a call of it to the next,
 #define TEST_DRGVIEW_FRAME_FIRST	4			//counted once this one is drawn,
@@ -334,7 +334,7 @@ static int32 TestKernalDRGViewFindNode(CAsmProfile* pcProfile, uint32 uiNode, co
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a direct colour pixel (DRGViewPlan A1) shows as black: no red,
+// Whether a direct colour pixel shows as black: no red,
 // no green and blue's lowest level, or nothing drawn.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -429,7 +429,7 @@ static void TestKernalDRGViewFails(STestKernal* psKernal, const char* szMachine,
 //
 // No coprocessor is left running: DRGView ends a scene, as it does
 // everything but wait, with the next two frames on their way on all of
-// them (DRGViewPlan K1).
+// them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
@@ -446,7 +446,7 @@ static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
 //////////////////////////////////////////////////////////////////////////
 //
 // DRGView's error paths, the first scene's load failing once the window is
-// up.  With no scene on its command line (DRGViewPlan G2d) it reads
+// up.  With no scene on its command line it reads
 // DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the test's Goober
 // is in \Scenes), and exits with DRG_VIEW_NOT_READ.  On a machine with no
 // Coprocessor Board it reads the scene, makes its tables and bakes the
@@ -669,8 +669,8 @@ static void TestKernalDRGViewCheckGoober(uint32* puiFrame, const char* szWhich)
 //////////////////////////////////////////////////////////////////////////
 //
 // The kernal's copies in TEST_DRGVIEW_FRAME_COUNT frames of the running
-// program (CTestKernalCopies, Kernal/BlitterSharingPlan.txt A1), a frame's
-// share added to the end of szReport.
+// program (CTestKernalCopies), a frame's share added to the end of
+// szReport.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewCopies(STestKernal* psKernal, CHCP65* pcHCP65, CHCP65GraphicsBoard* pcGraphics, const char* szReport)
@@ -840,18 +840,17 @@ static bool TestKernalDRGViewFindPointer(uint32* puiScreen, int xEnd, int yStart
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How late the pointer is (Kernal/PointerPlan.txt step 0): drgview.exe
-// showing the walk as a person sees it, the pointer taken to the view's
-// bottom left, where he isn't, and moved TEST_DRGVIEW_POINTER_MOVES times,
-// each to a place no pointer has been and at another part of a frame: the
-// cycles from the mouse's movement to the pointer's pixels being shown
-// where it went (a, and that it went as far as the mouse did, b), and how
-// many pointers are on the screen afterwards (one left behind in the other
-// frame is a second).  Then, an instruction at a time, how long the Video
-// Board's interrupt waits to be taken in TEST_DRGVIEW_POINTER_BLANKS
-// vertical blanks (d: the kernal has I set in its calls, so that is how
-// late anything done at a blank is).  Written to szReport
-// (TEST_HCP65_DRGVIEW_POINTER), then Esc.
+// How late the pointer is: drgview.exe showing the walk as a person sees
+// it, the pointer taken to the view's bottom left, where he isn't, and
+// moved TEST_DRGVIEW_POINTER_MOVES times, each to a place no pointer has
+// been and at another part of a frame: the cycles from the mouse's movement
+// to the pointer's pixels being shown where it went (and that it went as
+// far as the mouse did), and how many pointers are on the screen afterwards
+// (one left behind in the other frame is a second).  Then, an instruction
+// at a time, how long the Video Board's interrupt waits to be taken in
+// TEST_DRGVIEW_POINTER_BLANKS vertical blanks (the kernal has I set in its
+// calls, so that is how late anything done at a blank is).  Written to
+// szReport (TEST_HCP65_DRGVIEW_POINTER), then Esc.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewPointer(STestKernal* psKernal, const char* szReport)
@@ -1091,20 +1090,19 @@ static void TestKernalDRGViewPointer(STestKernal* psKernal, const char* szReport
 
 //////////////////////////////////////////////////////////////////////////
 //
-// DRGView on the HCP65 (DRGViewPlan.txt G5): drgview.exe on the DRGView
-// machine makes its window, then reads the small Goober from the card
-// (from \Scenes, as its command line says), makes his tables and bakes
-// his walk on its loader's thread (Kernal/ThreadsPlan.txt G1), loads the
-// coprocessors, and draws DRG_VIEW_TEST_FRAMES frames of one pose.  Then
-// File > Open's chooser opens him again: while he loads the status line
-// shows the loader's stage (G2), and once he has loaded he is drawn
+// DRGView on the HCP65: drgview.exe on the DRGView machine makes its
+// window, then reads the small Goober from the card (from \Scenes, as its
+// command line says), makes his tables and bakes his walk on its loader's
+// thread, loads the coprocessors, and draws DRG_VIEW_TEST_FRAMES frames of
+// one pose.  Then File > Open's chooser opens him again: while he loads the
+// status line shows the loader's stage, and once he has loaded he is drawn
 // DRG_VIEW_TEST_AGAIN_FRAMES times and it exits.  Both times the screen
 // shows him where the PC draws him (TestKernalDRGViewCheckGoober).  While
 // each loads, a bar in the middle of the view shows how far it has got: it
 // only grows, gets nearly to its end, and is gone once he is shown.  Each
-// stage's cycles, both loads', and the window's ticks while each loaded
-// are printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME names a
-// file for the screen.
+// stage's cycles, both loads', and the window's ticks while each loaded are
+// printed with TEST_HCP65_TIMES, and TEST_HCP65_DRGVIEW_FRAME names a file
+// for the screen.
 //
 // TEST_HCP65_DRGVIEW_PROFILE names a file: the program is profiled from
 // its start to its end, through the debugger as TestHCP65KernalWindow's
@@ -1188,8 +1186,8 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		return;
 	}
 
-	//The console is sent to the UART too ("console uart"), for its start-up lines (DRGViewPlan G4).  The scene is
-	//named on the command line, quoted (G2d).
+	//The console is sent to the UART too ("console uart"), for its start-up lines.  The scene is
+	//named on the command line, quoted.
 	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\" %s\r\nconsole uart\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH, DRG_VIEW_TEST);
 	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
 	uiStatus = TEST_KERNAL_STATUS_ADDRESS;
@@ -1330,7 +1328,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 			auiFrameCycles[DRG_VIEW_TEST_FRAMES - 1] = cHCP65.NumCycles();
 		}
 
-		//File > Open's chooser once it has painted (DRGViewPlan G2d-4), a second window over the first.
+		//File > Open's chooser once it has painted, a second window over the first.
 		if (!bChooserCaptured && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN] != 0) && (auiChooserCycles[TEST_DRGVIEW_CHOOSER_SHOWN + 1] == 0) && pcVideo->GetFrame(puiChooserFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
 			bChooserCaptured = true;
@@ -1384,7 +1382,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		fflush(stdout);
 	}
 	//The timings and the profile before the asserts, so that a run failing one still gives them: a build that loads on
-	//the window's thread (DRGView.cpp's DRG_VIEW_LOAD_HERE, ThreadsPlan Q18's measure) can't show the loading status line.
+	//the window's thread (DRGView.cpp's DRG_VIEW_LOAD_HERE, a measure) can't show the loading status line.
 	if (getenv("TEST_HCP65_TIMES"))
 	{
 		//To the nearest run, TEST_DRGVIEW_RUN_CYCLES.  The window comes first (DRG_VIEW_STAGE_WINDOW, the stages' last).
@@ -1431,7 +1429,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		}
 	}
 
-	//The window paints partially (DRGViewPlan D-5); from the menu opening on, the program checked each partial paint
+	//The window paints partially; from the menu opening on, the program checked each partial paint
 	//against drawing all of it, and none differed.
 	AssertInt(0, iMismatches);
 
@@ -1533,7 +1531,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		AssertTrue(iChanged > RASTER65_WIDTH * RASTER65_HEIGHT / 2);
 	}
 
-	//The start-up's lines, in order, on the console (DRGViewPlan G4): the window, then the scene's load, then the
+	//The start-up's lines, in order, on the console: the window, then the scene's load, then the
 	//second's.
 	cPrinter.Flush();
 	cPrinter.Detach();

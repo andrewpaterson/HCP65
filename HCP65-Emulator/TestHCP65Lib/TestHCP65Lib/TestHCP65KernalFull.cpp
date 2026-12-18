@@ -22,10 +22,10 @@
 #define TEST_HCP65_FULL_STARTUP		TEST_HCP65_PRINT_PATH " 7\r\nconsole uart\r\n"
 #define TEST_HCP65_FULL_DEBUG_CARD_IMAGE	TestKernalOutput("FullDebugCard.img")
 #define TEST_HCP65_FULL_PRINTED		"Board 0:3 SD Card Board"	//print.exe 7's first line: the boards, MPU0's first.
-#define TEST_HCP65_FULL_MPU1_RAN	"MPU1 start 0 as 1:255, wait 5, exit 8\n"	//print.exe 8 on MPU1 (C1): started, its ID 1:$FF,
+#define TEST_HCP65_FULL_MPU1_RAN	"MPU1 start 0 as 1:255, wait 5, exit 8\n"	//print.exe 8 on MPU1: started, its ID 1:$FF,
 #define TEST_HCP65_FULL_MPU2_RAN	"MPU2 start 0 as 2:255, wait 5, exit 8\n"	//it exited with 8, having read its size through MPU0
-																			//and written to the boards (C5), and time() gave
-																			//MPU0's clock's time (ClockPlan.txt B6).
+																			//and written to the boards, and time() gave
+																			//MPU0's clock's time.
 #define TEST_HCP65_FULL_MPU2_NO_MPU1	"MPU2 start 0 as 2:255, wait 5, exit 48\n"	//MPU1's board gave KERNAL_DEVICE_NOT_FOUND.
 #define TEST_HCP65_FULL_MPU1_TTL	"MPU1 TTL 0, handle 258\n"		//MPU0's line to MPU1's board: MPU1's handle $0102.
 #define TEST_HCP65_FULL_NO_MPU1_TTL	"MPU1 TTL 8, handle 0\n"		//MPU1 isn't up: KERNAL_DEVICE_NOT_FOUND.
@@ -342,36 +342,34 @@ static void TestKernalFullPorts(STestFull* psFull, const char* szMPU0RS232, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal on Mainboard Full (Kernal/MultiprocessingPlan.txt C1 and
-// C2): MPU0 boots as on the Small Mainboard, puts OS.SYS and OS2.SYS in
-// main memory as the boot block and releases MPU1 and MPU2, whose boot
-// loaders copy them from there and start the kernal as satellites; each
-// says it is up, and MPU0 runs its start up program (print.exe) as
-// before.  Without MPU2's Processor Board MPU0 waits for it in vain and
-// goes on with MPU1.  C3: MPU0's check of the messages (uiMessages) finds
-// each satellite answering a ping, MPU1 and MPU2 pinging each other
-// through MPU0, and each writing main memory without stopping while
-// MPU0's card DMA runs in MPU0's own slot, and no processor sees
-// Contention (Q23).  C4:
-// each satellite reads OS.SYS's size and first bytes through calls MPU0
-// runs for it.  C5 and C8: each satellite starts its boards' built in
-// drivers and loads the others from files MPU0 reads into main memory;
-// MPU0's list of boards (print.exe 6) has MPU1's UART Board after its own,
-// and nothing of MPU2's, which has no boards, or isn't fitted, nor of
-// MPU1's when it is fitted but never runs.  C9: each satellite's check
-// uses its own main memory heap, whose banks it asks MPU0 for: once for
-// its first allocation, and again for a larger one.  C13: each satellite
-// has MPU0 load the maths tables (they are on the card), and maps them
-// from MPU0's banks.  C1: MPU0's start up program (print.exe 7) runs
-// print.exe 8 on each satellite that is up, which reads its own size
-// through MPU0, and waits for it; a start on one that isn't up fails.
-// C5: each satellite's program writes to MPU0's UART Board and MPU1's
+// The kernal on Mainboard Full: MPU0 boots as on the Small Mainboard, puts
+// OS.SYS and OS2.SYS in main memory as the boot block and releases MPU1 and
+// MPU2, whose boot loaders copy them from there and start the kernal as
+// satellites; each says it is up, and MPU0 runs its start up program
+// (print.exe) as before.  Without MPU2's Processor Board MPU0 waits for it
+// in vain and goes on with MPU1.  MPU0's check of the messages (uiMessages)
+// finds each satellite answering a ping, MPU1 and MPU2 pinging each other
+// through MPU0, and each writing main memory without stopping while MPU0's
+// card DMA runs in MPU0's own slot, and no processor sees Contention (a
+// board's DMA in MPU0's sockets meets only MPU0, as the user ruled).  Each
+// satellite reads OS.SYS's size and first bytes through calls MPU0 runs for
+// it.  Each satellite starts its boards' built in drivers and loads the
+// others from files MPU0 reads into main memory; MPU0's list of boards
+// (print.exe 6) has MPU1's UART Board after its own, and nothing of MPU2's,
+// which has no boards, or isn't fitted, nor of MPU1's when it is fitted but
+// never runs.  Each satellite's check uses its own main memory heap, whose
+// banks it asks MPU0 for: once for its first allocation, and again for a
+// larger one.  Each satellite has MPU0 load the maths tables (they are on
+// the card), and maps them from MPU0's banks.  MPU0's start up program
+// (print.exe 7) runs print.exe 8 on each satellite that is up, which reads
+// its own size through MPU0, and waits for it; a start on one that isn't up
+// fails.  Each satellite's program writes to MPU0's UART Board and MPU1's
 // (MPU2's through MPU0), and MPU0's to MPU1's; one on a processor that
-// isn't up gives KERNAL_DEVICE_NOT_FOUND.  C6: MPU1's program leaves a
-// port of MPU0's board and a file open, which MPU0 closes when it ends.
-// C10: programs started without naming a processor go to the least busy
-// one.  C15: the list of programs has every processor's, and a program on
-// another processor is ended through its ID.
+// isn't up gives KERNAL_DEVICE_NOT_FOUND.  MPU1's program leaves a port of
+// MPU0's board and a file open, which MPU0 closes when it ends.  Programs
+// started without naming a processor go to the least busy one.  The list of
+// programs has every processor's, and a program on another processor is
+// ended through its ID.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFull(STestKernal* psKernal)
@@ -408,7 +406,7 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertFalse(sFull.abContention[1]);
 		AssertFalse(sFull.abContention[2]);
 
-		//B2 (SeldomCodePlan.txt): the satellites call MPU0's seldom code, in main memory, each through its own
+		//The satellites call MPU0's seldom code, in main memory, each through its own
 		//trampolines, which it pointed there as it started.  Each ran it: PrintTest's argument 8 calls time(), a program
 		//call, which is seldom code (TEST_HCP65_FULL_MPU1_RAN and _MPU2_RAN).
 		AssertTrue(sFull.auiSeldomJump[0] >= 0x200000);
@@ -563,17 +561,17 @@ static uint32 TestKernalMapSymbol(const char* szMap, const char* szSymbol)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// MPU1 and MPU2 in the debugger (Kernal/MultiprocessingPlan.txt D1), on
-// Mainboard Full with print.exe 7, through a debug server as the IDE runs
-// it.  The welcome lists the three MPUs, MPU1's and MPU2's each with a
-// Kernel and a User space after MPU0's, each MPU in every space.  The whole machine runs: a
-// breakpoint at KernalCopCall in MPU1's Kernel space stops it there as
-// MPU1's stop, its registers its own and its process one of MPU1's, listed
-// with MPU1 above its ID; a step of MPU1 stops one of its instructions on.
-// A breakpoint at print.exe's main in MPU1's User space stops when MPU1
-// starts one; a step over the whole of main from there (D2) ends where it
-// returns to, in the same process.  The run then goes on to print.exe's
-// end, MPU1's and MPU2's programs having run.
+// MPU1 and MPU2 in the debugger, on Mainboard Full with print.exe 7,
+// through a debug server as the IDE runs it.  The welcome lists the three
+// MPUs, MPU1's and MPU2's each with a Kernel and a User space after MPU0's,
+// each MPU in every space.  The whole machine runs: a breakpoint at
+// KernalCopCall in MPU1's Kernel space stops it there as MPU1's stop, its
+// registers its own and its process one of MPU1's, listed with MPU1 above
+// its ID; a step of MPU1 stops one of its instructions on.  A breakpoint at
+// print.exe's main in MPU1's User space stops when MPU1 starts one; a step
+// over the whole of main from there ends where it returns to, in the same
+// process.  The run then goes on to print.exe's end, MPU1's and MPU2's
+// programs having run.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFullDebug(STestKernal* psKernal)

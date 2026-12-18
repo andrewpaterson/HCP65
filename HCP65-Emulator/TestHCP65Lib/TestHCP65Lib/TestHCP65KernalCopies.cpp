@@ -334,12 +334,12 @@ uint16 CTestKernalCopyTimes::NumStages(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the Video and Coprocessor Boards' drivers copy in main memory
-// (Kernal/BlitterSharingPlan.txt A1), with the program that asks on MPU0
-// and on MPU1: copies.exe's stages, a line each (CTestKernalCopies::Write)
-// to the file TEST_HCP65_COPIES names.  It is a measurement, so without
-// that it isn't run.  With TEST_HCP65_COPIES_THREE every processor has a
-// board, and the copies counted are MPU0's own.
+// What the Video and Coprocessor Boards' drivers copy in main memory, with
+// the program that asks on MPU0 and on MPU1: copies.exe's stages, a line
+// each (CTestKernalCopies::Write) to the file TEST_HCP65_COPIES names.  It
+// is a measurement, so without that it isn't run.  With
+// TEST_HCP65_COPIES_THREE every processor has a board, and the copies
+// counted are MPU0's own.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalCopies(STestKernal* psKernal)

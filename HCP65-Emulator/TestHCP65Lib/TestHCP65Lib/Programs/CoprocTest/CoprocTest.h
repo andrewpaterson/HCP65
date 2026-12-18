@@ -3,7 +3,7 @@
 #include "UserLib/HCP65CoprocessorBoard.h"
 
 
-//The job block coproc.cop (CoprocTest.cpp) and its hosts share (CoprocessorPlan.txt C6): its address is in the program's
+//The job block coproc.cop (CoprocTest.cpp) and its hosts share: its address is in the program's
 //header, and it starts with SCoprocJobHeader.  COPROC_TEST_MULTIPLY works out rows uiFirstRow to uiFirstRow + uiRows - 1
 //of C = A x B, copies them through a block it mallocs (whose address it leaves in uiHeap), counts the job in uiDone and
 //copies a global's initial value to iInitialised (the program's data was loaded) and points pC at aiC.  COPROC_TEST_ABORT aborts and

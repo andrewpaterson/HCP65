@@ -71,8 +71,8 @@ static bool HCP65AddLibrary(CCPP65Builder* pcBuilder, CChars* pszCommon, CChars*
 //////////////////////////////////////////////////////////////////////////
 //
 // The project defines CPP65_THREADS_NAME (among its PreprocessorDefinitions,
-// with or without a value): a program with threads, as hcp65build has it
-// (Kernal/ThreadsPlan.txt Q9), whose libraries get the define too.
+// with or without a value): a program with threads, as hcp65build has it,
+// whose libraries get the define too (the user's ruling).
 //
 //////////////////////////////////////////////////////////////////////////
 static bool HCP65ProjectHasThreads(const char* szProjectFile)

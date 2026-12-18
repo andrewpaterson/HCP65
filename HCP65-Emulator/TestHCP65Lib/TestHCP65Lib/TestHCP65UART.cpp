@@ -302,10 +302,10 @@ static void TestHCP65PrinterText(FILE* pfFile, CChars* pszDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The printer at the far end of a UART (the emulator's standard output,
-// HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3): what the UART sends is
-// written a line at a time, without its CRs; a line too long is written
-// in pieces, and what is left when it is detached is written then.
+// The printer at the far end of a UART (the emulator's standard output):
+// what the UART sends is written a line at a time, without its CRs; a line
+// too long is written in pieces, and what is left when it is detached is
+// written then.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65UARTPrinter(void)

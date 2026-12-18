@@ -216,15 +216,15 @@ static void TestKernalWindowDrivers(CHCP65* pcHCP65, STestKernalStatus* psStatus
 
 //////////////////////////////////////////////////////////////////////////
 //
-// WindowLib on the HCP65 (DRGViewPlan.txt Part D): wintest.exe (Programs/
-// WindowTest) shows a WindowLib window through WinHCP65Lib on the Window
-// machine, whose PS2 Board has the test's keyboard and mouse.  The picture
-// is the window's: the theme's colours as the window palette's entries,
-// another colour as the entry nearest it, the pointer in the middle.  The test
-// moves the mouse; the pointer follows, what it covered is drawn again,
-// and the program, which waits for the pointer to pass its line, exits.
-// uiArgument is the program's: WINDOW_TEST_LEND for the console lending
-// the keyboard with the screen, which the program's exit code tells.
+// WindowLib on the HCP65: wintest.exe (Programs/WindowTest) shows a
+// WindowLib window through WinHCP65Lib on the Window machine, whose PS2
+// Board has the test's keyboard and mouse.  The picture is the window's:
+// the theme's colours as the window palette's entries, another colour as
+// the entry nearest it, the pointer in the middle.  The test moves the
+// mouse; the pointer follows, what it covered is drawn again, and the
+// program, which waits for the pointer to pass its line, exits.  uiArgument
+// is the program's: WINDOW_TEST_LEND for the console lending the keyboard
+// with the screen, which the program's exit code tells.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
@@ -630,7 +630,7 @@ static void TestKernalWindowExits(STestKernal* psKernal, uint16 uiArgument, int 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The console takes the keyboard again (DRGViewPlan D-9): wintest.exe
+// The console takes the keyboard again: wintest.exe
 // gives the screen back holding the keyboard, so the console's input is
 // the UART Board's; once the program lets the keyboard go, the console's
 // next read has it, and the UART's port is free.  The program checks it.
@@ -649,7 +649,7 @@ static void TestKernalWindowGuard(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Files hard to read, on the machine (HCP65CleanupPlan1 W1 and W2):
+// Files hard to read, on the machine:
 // wintest.exe reads a font of TEST_WIN_HCP65_MANY_GLYPHS glyphs whole,
 // more than 64KB of them, and refuses the Jewel dark theme's file with
 // WINDOW_TEST_LONG_BYTES more.  Each was allocated by a 16 bit size that
