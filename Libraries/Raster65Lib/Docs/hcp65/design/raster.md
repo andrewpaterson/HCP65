@@ -117,21 +117,22 @@ its u's.
 
 ## Measured
 
-TestRaster65 (TestHCP65Lib, Release x64, 2026-12-16) draws the small Goober (1,534 triangles, 1,345 vertices, 67
+TestRaster65 (TestHCP65Lib, Release x64, 2026-12-18) draws the small Goober (1,532 triangles, 1,346 vertices, 67
 bones, cooked without tangents as no bumps are drawn) at a step of his walk on the emulated board, the geometry on
 coprocessor 0 and the bands on 1 to 3, and compares every byte with the C on the PC:
 
 | Job | Assembly | C |
 |---|---|---|
-| The geometry (vertex stage and bin) | 3.72M cycles | 11.52M |
+| The geometry (vertex stage and bin) | 3.71M cycles | 11.45M |
 | The bin alone | 1.02M | 2.77M |
-| Rows 47 to 91 (314 triangles) | 3.35M | 5.36M |
-| Rows 92 to 132 (259 triangles) | 3.27M | 5.44M |
-| Rows 133 to 199 (285 triangles) | 3.27M | 5.15M |
+| Rows 47 to 91 (328 triangles) | 3.45M | 5.50M |
+| Rows 92 to 131 (264 triangles) | 3.30M | 5.47M |
+| Rows 132 to 199 (279 triangles) | 3.24M | 5.13M |
 | The reciprocals; the pixel tables (once) | 2.51M; 5.86M (C) | |
 
-With four bands of 60 rows the busiest was 5.45M cycles and the others 0.88M, 3.72M and 0.74M.  At 40MHz the longest
-job is the geometry, 93 ms, and the longest band 84 ms: about 11 frames a second before the host's copying.
+With four bands of 60 rows (2026-12-16, the small Goober DRGShrink made before edge collapse kept a face of every
+part) the busiest was 5.45M cycles and the others 0.88M, 3.72M and 0.74M.  At 40MHz the longest job is the geometry,
+93 ms, and the longest band 86 ms: about 11 frames a second before the host's copying.
 
 ## On the HCP65
 

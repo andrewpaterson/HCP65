@@ -353,8 +353,8 @@ void TestRaster65Mesh(void)
 		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertString("", cMesh.mszError.Text());
 		printf("Raster65: %d vertices, %d triangles, %d bones, %d items, %d runs, %d clamped; scale %f, distance %d, focal %d\n", (int)cMesh.NumVertices(), (int)cMesh.NumTriangles(), (int)cMesh.NumBones(), (int)cMesh.NumItems(), (int)cMesh.mauiRuns.NumElements() / 2, (int)cMesh.muiClamped, cMesh.msTurntable.fScale, cMesh.msTurntable.iDistance, cMesh.msTurntable.uiFocal);
-		AssertSize(1345, cMesh.NumVertices());
-		AssertSize(1534, cMesh.NumTriangles());
+		AssertSize(1346, cMesh.NumVertices());
+		AssertSize(1532, cMesh.NumTriangles());
 		AssertSize(67, cMesh.NumBones());
 		AssertSize(0, cMesh.muiClamped);
 		AssertSize(RASTER65_TEXELS, cMesh.mauiTextureRed.NumElements());
