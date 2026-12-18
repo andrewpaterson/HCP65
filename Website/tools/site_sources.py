@@ -57,6 +57,24 @@ def sources(entries=None):
     return result
 
 
+def asset_files(entries=None):
+    """Site path -> real path for each of extra.assets' files: files the site serves that aren't pages (the IDE's
+    fonts), named one by one so a folder's other files stay out.  A missing file is an error."""
+    if entries is None:
+        entries = read_extra().get('assets') or []
+    files = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or not {'folder', 'site', 'files'} <= set(entry):
+            raise SourcesError('extra.assets: each entry needs folder, site and files: %r' % (entry,))
+        folder = os.path.normpath(os.path.join(ROOT, entry['folder']))
+        for name in entry['files']:
+            real = os.path.join(folder, name)
+            if not os.path.isfile(real):
+                raise SourcesError('extra.assets: %s is not a file' % real)
+            files[os.path.normpath(os.path.join((entry['site'] or '').strip('/'), name))] = real
+    return files
+
+
 def site_files(folders=None):
     """Site path -> real path for every file of every mapped folder.  Two files landing in one place is an error."""
     if folders is None:

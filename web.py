@@ -39,6 +39,7 @@ CHECKS = [
     ['tools/check_project_items.py'],
     ['tools/check_files.py'],
     ['tools/test_check_files.py', '-q'],
+    ['tools/test_site_sources.py', '-q'],
     ['../../CommonLibraries/Tests/CheckAlone.py'],
     ['tools/test_device_tables.py', '-q'],
     ['tools/test_kicad_references.py', '-q'],

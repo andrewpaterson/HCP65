@@ -77,6 +77,9 @@
     <None Include="tools\test_check_files.py">
       <Filter>tools</Filter>
     </None>
+    <None Include="tools\test_site_sources.py">
+      <Filter>tools</Filter>
+    </None>
     <None Include="tools\device_tables.py">
       <Filter>tools</Filter>
     </None>

@@ -3,7 +3,8 @@ the site, and builds the site from there (DocsPlan.txt step A, decision 13; the 
 
 Pages are copied, not linked (links don't work everywhere on Windows), and only when they changed, so a rebuild
 under `mkdocs serve` is quiet.  `serve` watches the mapped folders themselves.  Two folders putting a file in the
-same place is an error, as is a mapped folder that isn't there.  MkDocs's warnings about a page also go to stderr
+same place is an error, as is a mapped folder that isn't there.  extra.assets' files (the IDE's fonts) are
+staged with them.  MkDocs's warnings about a page also go to stderr
 as "<real path>:1:1: warning: ..." lines, which the IDE's Build pane can open.
 """
 import filecmp
@@ -65,6 +66,10 @@ def on_config(config):
     try:
         folders = site_sources.sources(config.extra.get('sources'))
         files = site_sources.site_files(folders)
+        for staged, real in site_sources.asset_files(config.extra.get('assets')).items():
+            if staged in files:
+                raise site_sources.SourcesError('extra.assets: %s and %s both land at %s' % (files[staged], real, staged))
+            files[staged] = real
     except site_sources.SourcesError as error:
         raise PluginError(str(error))
 
