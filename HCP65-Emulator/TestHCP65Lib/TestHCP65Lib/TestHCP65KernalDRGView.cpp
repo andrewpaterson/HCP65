@@ -74,6 +74,12 @@
 #define TEST_DRGVIEW_MENU_LEFT		34			//Where the View menu opens, below its button, in the frame's pixels.
 #define TEST_DRGVIEW_MENU_RIGHT		110
 #define TEST_DRGVIEW_MENU_BOTTOM	56
+#define TEST_DRGVIEW_BAR_EDGES		20			//The menu bar's text's smooth edges, at least (DRGViewerFixes F1: the theme's font is in its
+													//text colour, which the palette pairs with the menu bar; white isn't).
+#define TEST_DRGVIEW_MENU_EDGES		10			//And the open menu's,
+#define TEST_DRGVIEW_VIEW_EDGES		20			//and the open View's on the bar, which is drawn in the hovered row's colour,
+#define TEST_DRGVIEW_VIEW_LEFT		38			//from here
+#define TEST_DRGVIEW_VIEW_RIGHT		78			//to here.
 #define TEST_DRGVIEW_CONSOLE		TestKernalOutput("DRGViewConsole.txt")	//What the console wrote, through the UART.
 #define TEST_DRGVIEW_PROFILE_PART	1000		//A call tree node is written if it is this part of the run or more.
 #define TEST_DRGVIEW_PROFILE_MOST	150			//Functions in the report.
@@ -1150,6 +1156,8 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	uint64					auiChooserCycles[TEST_DRGVIEW_CHOOSER_VALUES];
 	int						iBright;
 	int						iChanged;
+	uint32					uiEdges;
+	uint32					auiEdgeColours[TEST_KERNAL_EDGE_COLOURS];
 	uint32					uiStatus;
 	uint32					uiWidth;
 	uint32					uiHeight;
@@ -1309,6 +1317,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		if (!bCaptured && (auiFrameCycles[TEST_DRGVIEW_SHOWN_FRAME] != 0) && pcVideo->GetFrame(puiFrame, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
 		{
 			bCaptured = true;
+			TestKernalWindowEdgeColours(pcVideo, auiEdgeColours);
 			TestKernalDRGViewWriteFrame(puiFrame, "TEST_HCP65_DRGVIEW_FRAME");
 		}
 		if ((uiValue >= DRG_VIEW_CHOOSER_OPENING) && (uiValue < DRG_VIEW_CHOOSER_OPENING + TEST_DRGVIEW_CHOOSER_VALUES) && (auiChooserCycles[uiValue - DRG_VIEW_CHOOSER_OPENING] == 0))
@@ -1476,8 +1485,10 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 
 		//The menu bar's File and View, and the status line's file name, drawn over the frame.
 		iBright = TestKernalDRGViewCount(puiFrame, NULL, 0, 0, RASTER65_WIDTH, TEST_DRGVIEW_BAR_BOTTOM, &iChanged);
-		printf("DRGView: %d bright pixels in the menu bar,", iBright);
+		uiEdges = TestKernalWindowEdges(auiEdgeColours, puiFrame, 0, 0, RASTER65_WIDTH, TEST_DRGVIEW_BAR_BOTTOM);
+		printf("DRGView: %d bright pixels in the menu bar and %d smooth edges,", iBright, (int)uiEdges);
 		AssertTrue(iBright > 20);
+		AssertTrue(uiEdges > TEST_DRGVIEW_BAR_EDGES);
 		iBright = TestKernalDRGViewCount(puiFrame, NULL, 0, TEST_DRGVIEW_STATUS_TOP, TEST_DRGVIEW_POINTER_X, RASTER65_HEIGHT, &iChanged);
 		printf(" %d in the status line", iBright);
 		AssertTrue(iBright > 20);
@@ -1486,9 +1497,14 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		if (bMenuCaptured)
 		{
 			iBright = TestKernalDRGViewCount(puiMenuFrame, puiFrame, TEST_DRGVIEW_MENU_LEFT, TEST_DRGVIEW_BAR_BOTTOM, TEST_DRGVIEW_MENU_RIGHT, TEST_DRGVIEW_MENU_BOTTOM, &iChanged);
-			printf(", and the menu %d bright, %d changed", iBright, iChanged);
+			uiEdges = TestKernalWindowEdges(auiEdgeColours, puiMenuFrame, TEST_DRGVIEW_MENU_LEFT, TEST_DRGVIEW_BAR_BOTTOM, TEST_DRGVIEW_MENU_RIGHT, TEST_DRGVIEW_MENU_BOTTOM);
+			printf(", and the menu %d bright, %d changed, %d smooth edges", iBright, iChanged, (int)uiEdges);
 			AssertTrue(iBright > 10);
 			AssertTrue(iChanged > 100);
+			AssertTrue(uiEdges > TEST_DRGVIEW_MENU_EDGES);
+			uiEdges = TestKernalWindowEdges(auiEdgeColours, puiMenuFrame, TEST_DRGVIEW_VIEW_LEFT, 0, TEST_DRGVIEW_VIEW_RIGHT, TEST_DRGVIEW_BAR_BOTTOM);
+			printf(", the open View %d", (int)uiEdges);
+			AssertTrue(uiEdges > TEST_DRGVIEW_VIEW_EDGES);
 		}
 		printf("\n");
 	}

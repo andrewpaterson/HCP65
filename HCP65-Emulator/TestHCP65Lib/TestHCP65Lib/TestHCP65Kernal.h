@@ -16,6 +16,7 @@
 class CDebugServer;
 class CDebugClient;
 class CAsmProfile;
+class CHCP65VideoBoard;
 
 
 //Relative to the test's directory (TestHCP65Lib/TestHCP65Lib), as Visual Studio runs it.
@@ -692,6 +693,12 @@ void TestHCP65KernalPointerDrawn(STestKernal* psKernal);
 void TestHCP65KernalPointerFull(STestKernal* psKernal);
 void TestHCP65KernalPointerFollow(STestKernal* psKernal);
 void TestHCP65KernalWindow(STestKernal* psKernal);
+//The window palette's edges of smooth text, as a frame's pixels have them, read from the Video Board while the window
+//palette is loaded (a program that ends gives the console its own); and how many pixels of a 640 by 480 frame's 320 by
+//240 picture, in the rectangle from xStart, yStart to xEnd, yEnd (not included), are one of them.
+#define TEST_KERNAL_EDGE_COLOURS	192		//256 - VIDEO_WINDOW_FIRST_EDGE.
+void TestKernalWindowEdgeColours(CHCP65VideoBoard* pcVideo, uint32* puiEdgeColours);
+uint32 TestKernalWindowEdges(const uint32* puiEdgeColours, uint32* puiFrame, int xStart, int yStart, int xEnd, int yEnd);
 void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);

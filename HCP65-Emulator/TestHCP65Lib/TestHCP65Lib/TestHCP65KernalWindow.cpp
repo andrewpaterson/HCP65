@@ -709,35 +709,47 @@ static uint32 TestKernalWindowTextDrawn(uint32* puiFrame, uint32 uiPanel)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many pixels of the picture's top TEST_WINDOW_TEXT_ROWS rows are an
-// edge of text: one of the window palette's entries between a text colour
-// and its background (VIDEO_WINDOW_FIRST_EDGE on), which only smooth text
-// is drawn in.
+// The window palette's entries between a text colour and its background
+// (VIDEO_WINDOW_FIRST_EDGE on), which only smooth text is drawn in, as the
+// Video Board shows them now: read while the window palette is loaded.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 TestKernalWindowTextEdges(CHCP65VideoBoard* pcVideo, uint32* puiFrame)
+void TestKernalWindowEdgeColours(CHCP65VideoBoard* pcVideo, uint32* puiEdgeColours)
 {
-	uint32	auiEdges[256 - VIDEO_WINDOW_FIRST_EDGE];
+	int		i;
+
+	static_assert(TEST_KERNAL_EDGE_COLOURS == 256 - VIDEO_WINDOW_FIRST_EDGE, "TEST_KERNAL_EDGE_COLOURS is the window palette's edges.");
+	for (i = VIDEO_WINDOW_FIRST_EDGE; i < 256; i++)
+	{
+		puiEdgeColours[i - VIDEO_WINDOW_FIRST_EDGE] = TestKernalWindowEntry(pcVideo, (uint32)i);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of the picture's rectangle from xStart, yStart to xEnd,
+// yEnd (not included) are an edge of text: one of puiEdgeColours
+// (TestKernalWindowEdgeColours').
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 TestKernalWindowEdges(const uint32* puiEdgeColours, uint32* puiFrame, int xStart, int yStart, int xEnd, int yEnd)
+{
 	uint32	uiEdges;
 	uint32	uiPixel;
 	int		i;
 	int		x;
 	int		y;
 
-	for (i = VIDEO_WINDOW_FIRST_EDGE; i < 256; i++)
-	{
-		auiEdges[i - VIDEO_WINDOW_FIRST_EDGE] = TestKernalWindowEntry(pcVideo, (uint32)i);
-	}
-
 	uiEdges = 0;
-	for (y = 0; y < TEST_WINDOW_TEXT_ROWS; y++)
+	for (y = yStart; y < yEnd; y++)
 	{
-		for (x = 0; x < TEST_WINDOW_WIDTH; x++)
+		for (x = xStart; x < xEnd; x++)
 		{
 			uiPixel = TestKernalWindowPixel(puiFrame, x, y);
-			for (i = 0; i < 256 - VIDEO_WINDOW_FIRST_EDGE; i++)
+			for (i = 0; i < TEST_KERNAL_EDGE_COLOURS; i++)
 			{
-				if (auiEdges[i] == uiPixel)
+				if (puiEdgeColours[i] == uiPixel)
 				{
 					uiEdges++;
 					break;
@@ -786,6 +798,7 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 	uint32					uiPanel;
 	uint32					uiBright;
 	uint32					uiDrawn;
+	uint32					auiEdgeColours[TEST_KERNAL_EDGE_COLOURS];
 	uint32					uiShownDrawn;
 	uint64					uiShownCycles;
 	uint64					uiTypedCycles;
@@ -855,7 +868,8 @@ static void TestKernalWindowText(STestKernal* psKernal, const char* szProfile)
 			{
 				//The window, with the label's and the field's pixels on the panel, the text's edges smooth: the
 				//label's canvas is transparent, so its edges took their colours when it was drawn on the panel.
-				AssertTrue(TestKernalWindowTextEdges(pcVideo, puiFrame) > TEST_WINDOW_TEXT_EDGES);
+				TestKernalWindowEdgeColours(pcVideo, auiEdgeColours);
+				AssertTrue(TestKernalWindowEdges(auiEdgeColours, puiFrame, 0, 0, TEST_WINDOW_WIDTH, TEST_WINDOW_TEXT_ROWS) > TEST_WINDOW_TEXT_EDGES);
 				uiShownCycles = cHCP65.NumCycles();
 				uiShownDrawn = uiDrawn;
 				TestKernalWindowWriteFrame(puiFrame, "TEST_HCP65_WINDOW_TEXT_FRAME");

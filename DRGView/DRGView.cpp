@@ -66,7 +66,7 @@
 #define DRG_VIEW_SCENE				"\\GOOBER.DRG"		//The scene shown when the command line names none.
 #define DRG_VIEW_GEOMETRY			"\\R65GEOM.COP"
 #define DRG_VIEW_PIXELS				"\\R65PIX.COP"
-#define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter12.font65"		//The menus', the status line's and the chooser's font, the HCP65's own (WinHCP65Font.h)
+#define DRG_VIEW_FONT				"\\OS\\Fonts\\Inter12.font65"		//The menus', the status line's and the chooser's font, the HCP65's own (WinHCP65Font.h), read in the theme's text colour
 #define DRG_VIEW_THEME				"\\OS\\Themes\\JewelDark.theme"		//and the Jewel dark theme's images (WinHCP65Theme.h).
 #define DRG_VIEW_RATE_NAME			"Frames a second"
 #define DRG_VIEW_RATE_NAME_WIDTH	96			//The status line's fields for that and for the rate, in pixels: two, so that a new
@@ -196,7 +196,7 @@ protected:
 	CMenuItem*				mpcOpen;
 	CMenuItem*				mpcPause;
 	CMenuItem*				mpcQuit;
-	CWindow*				mpcWindow;		//The window, the theme and the font the chooser is shown with.
+	CWindow*				mpcWindow;		//The window, the theme and the font the chooser is shown with (the look's dim font: its text is the theme's).
 	CWindowTheme*			mpcTheme;
 	CFont*					mpcFont;
 	CDialog*				mpcWatched;		//The test's chooser while it is shown, and its ticks.
@@ -1435,8 +1435,10 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	int							iResult;
 	size						uiMismatches;
 
+	//The HCP65 draws text in its font's colour, and its edges are smooth only on the backgrounds the window palette pairs
+	//with that colour: TC_Text's are the panel, the menu bar and a hovered row, as the Jewel theme has it on the PC.
 	DRGViewStage(DRG_VIEW_STAGE_WINDOW);
-	pFont = WinHCP65ReadFont(DRG_VIEW_FONT, FONT_COLOURS_WHITE);
+	pFont = WinHCP65ReadFont(DRG_VIEW_FONT, CJewelTheme::GetDarkColour(TC_Text));
 	if (pFont.IsNull())
 	{
 		return DRG_VIEW_NO_FONT;

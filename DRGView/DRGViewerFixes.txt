@@ -1,6 +1,6 @@
-Status: not started 2026-12-18 — F1 planned: WinHCP65ReadFont reads the font in the theme's text colour
-Next: F1 step 1
-Waiting on the user: the word to start
+Status: in progress 2026-12-18 — F1 built and its tests pass (steps 1 to 6); what is left is a person's look at it
+Next: F1's look in the HCP65 emulator with DRGView.hcp65card (step 6's last part)
+Waiting on the user: that look, and the default button's hard edges judged on screen (Q1)
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -67,6 +67,21 @@ Steps:
 6. Run TestHCP65Lib's DRGView and Window groups and its WinHCP65 tests; rebuild drgview.exe and check
    DRGView.hcp65card in the emulator: the menu bar, an open menu, a hovered item, the status line, and File > Open's
    chooser with its buttons, list, hovered row and Look In.
+
+Built 2026-12-18 (Release x64; TestHCP65Lib's DRGView group 296 tests, Window 908, its WinHCP65 tests 3,092, all
+passed):
+
+- Step 1a counts the edges in the frames as they were captured: the palette is read then (TestKernalWindowEdgeColours),
+  not after the run, when drgview.exe has ended and the console has loaded its own palette 0, some of whose entries
+  are black like the line under the bar.  Read after the run, the old count found 320 "edges" in the hard-edged bar.
+- The hovered row is checked through the open View on the bar, which is drawn in TC_MenuHover, the hovered row's
+  colour: no hovered row is on the test's screens, as the pointer is kept out of the way.  Before, white on it was
+  hard (0 edge pixels); now 113.  The menu bar went from 0 to 190, and from two colours (#27282E and white) to eight.
+- Step 5: WinHCP65ReadFont isn't in the profile of the run (TEST_HCP65_DRGVIEW_PROFILE lists what is 0.1% of it or
+  more, 5.7M cycles), so all of it is under that; the window's stage was 394,000,317 cycles before and 394,000,355
+  after, which the test sees to 2M.  The memory is the same: one font, as before.
+- The frames before and after, from the test (TEST_HCP65_DRGVIEW_FRAME, _MENU_FRAME, _CHOOSER_FRAME):
+  ~/tmp/drgview-f1.  The chooser's Open has hard edges now (Q1, as decided); its other text is smooth.
 
 Commits: step 1b with step 2 (the reader's change and its test), step 3 with them; step 1a with step 4 (DRGView's
 change and its test).  The plan's status lines are updated in the last.
