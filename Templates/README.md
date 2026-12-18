@@ -29,8 +29,10 @@ comments so the word is only ever the program's name.  `Open` is what is opened 
   `hcp65/coprocessors.md` is how to write one.
 - `Program`: a program the kernal runs.  `Hello.hcp65workspace` opens `Hello`, which builds `hello.exe`: it prints a
   line and ends with 0.  Its run configuration, `Hello`, debugs it on the emulator's default machine with F5, from a
-  card (`Hello.hcp65card`) made from the blank image with the kernal and `hello.exe` on it, which `STARTUP.TXT` runs:
-  build `Boot` and `Kernal` (Release) once first.  TestHCP65Lib's `TestHCP65KernalProgramTemplate` builds it and runs
+  card (`Hello.hcp65card`) made from the blank image with the kernal, the UART and Video Boards' drivers, the console's
+  font and `hello.exe` on it.  `STARTUP.TXT` runs `hello.exe` and sends the console to the UART too (`console uart`),
+  so its line is on the emulator's screen and in what the emulator prints: build `Boot`, `Kernal`,
+  `Drivers/UARTBoard` and `Drivers/VideoBoard` (Release) once first.  TestHCP65Lib's `TestHCP65KernalProgramTemplate` builds it and runs
   it on the emulator.
 
 | Files | Are | From |

@@ -6,4 +6,7 @@
   <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS.SYS" Path="\OS\OS.SYS"/>
   <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS2.SYS" Path="\OS\OS2.SYS"/>
   <File Source="..\..\..\Kernal\Output\HCP65C816\Release\OS3.SYS" Path="\OS\OS3.SYS"/>
+  <File Source="..\..\..\Drivers\UARTBoard\Output\HCP65C816\Release\UART.DRV" Path="\OS\Drivers\UART.DRV"/>
+  <File Source="..\..\..\Drivers\VideoBoard\Output\HCP65C816\Release\VIDEO.DRV" Path="\OS\Drivers\VIDEO.DRV"/>
+  <File Source="..\..\..\Fonts\CONSOLE.SFT" Path="\OS\Fonts\CONSOLE.SFT"/>
 </Card>

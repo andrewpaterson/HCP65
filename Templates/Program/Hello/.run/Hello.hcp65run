@@ -2,4 +2,5 @@
 <RunConfiguration Name="Hello" Configuration="Debug|HCP65C816" Card="Hello.hcp65card">
   <Load File="..\..\..\Boot\Output\HCP65C816\Release\Boot.rom" Address="0x0"/>
   <StartUp Line="\hello.exe"/>
+  <StartUp Line="console uart"/>
 </RunConfiguration>
