@@ -93,8 +93,8 @@ void CHCP65Mainboard::Init(void)
 	int		i;
 
 	meType = HMB_Unknown;
-	memset(mapcBoards, 0, sizeof(mapcBoards));
-	memset(maszTypes, 0, sizeof(maszTypes));
+	memset(maapcBoards, 0, sizeof(maapcBoards));
+	memset(maaszTypes, 0, sizeof(maaszTypes));
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
 		mabFitted[i] = false;
@@ -130,8 +130,8 @@ void CHCP65Mainboard::Kill(void)
 	{
 		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 		{
-			SafeKill(mapcBoards[iProcessor][i]);
-			maszTypes[iProcessor][i] = NULL;
+			SafeKill(maapcBoards[iProcessor][i]);
+			maaszTypes[iProcessor][i] = NULL;
 		}
 		SafeKill(mapcSmallDevices[iProcessor]);
 	}
@@ -536,9 +536,9 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	{
 		return HCP65XMLError(pszError, pcTag, "This mainboard has no such device socket", NULL);
 	}
-	if (mapcBoards[iProcessor][uiSocket])
+	if (maapcBoards[iProcessor][uiSocket])
 	{
-		return HCP65XMLError(pszError, pcTag, "A board is in this socket already: ", maszTypes[iProcessor][uiSocket]);
+		return HCP65XMLError(pszError, pcTag, "A board is in this socket already: ", maaszTypes[iProcessor][uiSocket]);
 	}
 	szType = pcTag->GetStringAttribute("Type");
 	if (szType == NULL)
@@ -554,8 +554,8 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	{
 		return HCP65XMLError(pszError, pcTag, "Unknown board Type: ", szType);
 	}
-	mapcBoards[iProcessor][uiSocket] = pcBoard;
-	maszTypes[iProcessor][uiSocket] = szKnownType;
+	maapcBoards[iProcessor][uiSocket] = pcBoard;
+	maaszTypes[iProcessor][uiSocket] = szKnownType;
 
 	if (pcBoard->GetMinimumSlotSize() > GetSocketSize(uiSocket))
 	{
@@ -645,12 +645,12 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 		pcWriter->Attribute("Index", (int32)iProcessor);
 		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 		{
-			if (mapcBoards[iProcessor][i])
+			if (maapcBoards[iProcessor][i])
 			{
 				pcWriter->Begin(HCP65_MAINBOARD_BOARD_TAG);
 				pcWriter->Attribute("Socket", (int32)i);
-				pcWriter->Attribute("Type", maszTypes[iProcessor][i]);
-				mapcBoards[iProcessor][i]->SaveXML(pcWriter);
+				pcWriter->Attribute("Type", maaszTypes[iProcessor][i]);
+				maapcBoards[iProcessor][i]->SaveXML(pcWriter);
 				pcWriter->End();
 			}
 		}
@@ -793,9 +793,9 @@ bool CHCP65Mainboard::PlugIn(CHCP65* pcHCP65, int iProcessor)
 	bResult = true;
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
-		if (mapcBoards[iProcessor][i])
+		if (maapcBoards[iProcessor][i])
 		{
-			bResult = pcHCP65->SetDevice(i, mapcBoards[iProcessor][i]) && bResult;
+			bResult = pcHCP65->SetDevice(i, maapcBoards[iProcessor][i]) && bResult;
 		}
 	}
 	if ((iProcessor == 0) && HasClockDevice())
@@ -849,7 +849,7 @@ bool CHCP65Mainboard::ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChar
 
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
-		if (mapcBoards[iProcessor][i] && (!aszTypes[i] || (StringCompare(aszTypes[i], maszTypes[iProcessor][i]) != 0)))
+		if (maapcBoards[iProcessor][i] && (!aszTypes[i] || (StringCompare(aszTypes[i], maaszTypes[iProcessor][i]) != 0)))
 		{
 			TakeOutBoard(pcHCP65, iProcessor, i);
 		}
@@ -858,7 +858,7 @@ bool CHCP65Mainboard::ChangeBoards(CHCP65* pcHCP65, const char** aszTypes, CChar
 	bResult = true;
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
-		if (aszTypes[i] && !mapcBoards[iProcessor][i] && !PlugInBoard(pcHCP65, iProcessor, i, aszTypes[i]))
+		if (aszTypes[i] && !maapcBoards[iProcessor][i] && !PlugInBoard(pcHCP65, iProcessor, i, aszTypes[i]))
 		{
 			pszError->Set("Could not plug a ");
 			pszError->Append(aszTypes[i]);
@@ -882,10 +882,10 @@ void CHCP65Mainboard::TakeOutBoard(CHCP65* pcHCP65, int iProcessor, int iSocket)
 
 	pcHCP65->SetDevice(iSocket, NULL);
 	psSpare = masSpares.Add();
-	psSpare->pcBoard = mapcBoards[iProcessor][iSocket];
-	psSpare->szType = maszTypes[iProcessor][iSocket];
-	mapcBoards[iProcessor][iSocket] = NULL;
-	maszTypes[iProcessor][iSocket] = NULL;
+	psSpare->pcBoard = maapcBoards[iProcessor][iSocket];
+	psSpare->szType = maaszTypes[iProcessor][iSocket];
+	maapcBoards[iProcessor][iSocket] = NULL;
+	maaszTypes[iProcessor][iSocket] = NULL;
 }
 
 
@@ -922,8 +922,8 @@ bool CHCP65Mainboard::PlugInBoard(CHCP65* pcHCP65, int iProcessor, int iSocket, 
 		}
 	}
 
-	mapcBoards[iProcessor][iSocket] = pcBoard;
-	maszTypes[iProcessor][iSocket] = szKnownType;
+	maapcBoards[iProcessor][iSocket] = pcBoard;
+	maaszTypes[iProcessor][iSocket] = szKnownType;
 	return pcHCP65->SetDevice(iSocket, pcBoard);
 }
 
@@ -1029,7 +1029,7 @@ bool CHCP65Mainboard::SetType(EHCP65Mainboard eType)
 	{
 		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 		{
-			if (mapcBoards[iProcessor][i])
+			if (maapcBoards[iProcessor][i])
 			{
 				return false;
 			}
@@ -1090,7 +1090,7 @@ CHCP65Device* CHCP65Mainboard::GetBoard(int iSocket, int iProcessor)
 	{
 		return NULL;
 	}
-	return mapcBoards[iProcessor][iSocket];
+	return maapcBoards[iProcessor][iSocket];
 }
 
 
@@ -1105,7 +1105,7 @@ const char* CHCP65Mainboard::GetBoardType(int iSocket, int iProcessor)
 	{
 		return NULL;
 	}
-	return maszTypes[iProcessor][iSocket];
+	return maaszTypes[iProcessor][iSocket];
 }
 
 
@@ -1124,9 +1124,9 @@ CHCP65Device* CHCP65Mainboard::FindBoard(const char* szType)
 	{
 		for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 		{
-			if (maszTypes[iProcessor][i] && (StringCompare(maszTypes[iProcessor][i], szType) == 0))
+			if (maaszTypes[iProcessor][i] && (StringCompare(maaszTypes[iProcessor][i], szType) == 0))
 			{
-				return mapcBoards[iProcessor][i];
+				return maapcBoards[iProcessor][i];
 			}
 		}
 	}
@@ -1163,7 +1163,7 @@ void CHCP65Mainboard::SetFitted(int iProcessor, bool bFitted)
 	}
 	for (i = 0; !bFitted && (i < HCP65_NUM_DEVICE_SLOTS); i++)
 	{
-		if (mapcBoards[iProcessor][i])
+		if (maapcBoards[iProcessor][i])
 		{
 			return;
 		}

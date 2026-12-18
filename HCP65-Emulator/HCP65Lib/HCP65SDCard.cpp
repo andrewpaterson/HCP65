@@ -1155,11 +1155,11 @@ void CHCP65SDCard::WriteStream(uint8 uiValue)
 	}
 	if (muiNumWriteNybbles < HCP65_SD_WRITE_NYBBLES)
 	{
-		muiWriteNybbles[muiNumWriteNybbles++] = (uint8)(uiValue >> 4);
+		mauiWriteNybbles[muiNumWriteNybbles++] = (uint8)(uiValue >> 4);
 	}
 	if (muiNumWriteNybbles < HCP65_SD_WRITE_NYBBLES)
 	{
-		muiWriteNybbles[muiNumWriteNybbles++] = (uint8)(uiValue & 0xF);
+		mauiWriteNybbles[muiNumWriteNybbles++] = (uint8)(uiValue & 0xF);
 	}
 	if (muiNumWriteNybbles == HCP65_SD_WRITE_NYBBLES)
 	{
@@ -1185,18 +1185,18 @@ void CHCP65SDCard::FinishWrite(void)
 	bool	bGood;
 	uint8	auiSector[HCP65_SD_SECTOR_SIZE];
 
-	bGood = (muiWriteNybbles[0] == 0) && (muiWriteNybbles[HCP65_SD_WRITE_NYBBLES - 1] == 0xF);
+	bGood = (mauiWriteNybbles[0] == 0) && (mauiWriteNybbles[HCP65_SD_WRITE_NYBBLES - 1] == 0xF);
 	for (uiLine = 0; bGood && (uiLine < 4); uiLine++)
 	{
 		for (i = 0; i < 1024; i++)
 		{
-			auiBits[i] = (uint8)((muiWriteNybbles[1 + i] >> uiLine) & 1);
+			auiBits[i] = (uint8)((mauiWriteNybbles[1 + i] >> uiLine) & 1);
 		}
 		uiCRC = CRC16(auiBits, 1024);
 		uiSent = 0;
 		for (i = 0; i < 16; i++)
 		{
-			uiSent = (uint16)((uiSent << 1) | ((muiWriteNybbles[1025 + i] >> uiLine) & 1));
+			uiSent = (uint16)((uiSent << 1) | ((mauiWriteNybbles[1025 + i] >> uiLine) & 1));
 		}
 		bGood = uiCRC == uiSent;
 	}
@@ -1205,7 +1205,7 @@ void CHCP65SDCard::FinishWrite(void)
 	{
 		for (i = 0; i < HCP65_SD_SECTOR_SIZE; i++)
 		{
-			auiSector[i] = (uint8)((muiWriteNybbles[1 + i * 2] << 4) | muiWriteNybbles[2 + i * 2]);
+			auiSector[i] = (uint8)((mauiWriteNybbles[1 + i * 2] << 4) | mauiWriteNybbles[2 + i * 2]);
 		}
 
 		//A sector the drive won't take is answered as one with a CRC error: the driver sees the write fail.

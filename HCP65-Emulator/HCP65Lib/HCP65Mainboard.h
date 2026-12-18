@@ -84,8 +84,8 @@ class CHCP65Mainboard
 {
 protected:
 	EHCP65Mainboard	meType;
-	CHCP65Device*	mapcBoards[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each processor's sockets, NULL where empty.
-	const char*		maszTypes[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each board's Type.
+	CHCP65Device*	maapcBoards[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each processor's sockets, NULL where empty.
+	const char*		maaszTypes[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each board's Type.
 	bool			mabFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//Which processor sockets have a processor board.
 	uint64			muiBurst;								//Interleave's: the machine's burst, 0 for its own.
 	CHCP65ProcessorFullDevice*	mpcFullDevice;					//Mainboard Full's, NULL on the others.

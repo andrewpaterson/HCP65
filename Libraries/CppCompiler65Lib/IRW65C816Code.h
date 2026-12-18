@@ -62,7 +62,7 @@ class CIRW65C816Code
 protected:
 	CArrayIR816CodeLines	masLines;
 	CArrayIR816LineOrder	maiOrder;
-	uint8					mabKept[IR816_DIRECT_PAGE];	//The direct page bytes a debugger reads (SetKept): stores to them stay.
+	uint8					mauiKept[IR816_DIRECT_PAGE];	//The direct page bytes a debugger reads (SetKept): stores to them stay.
 	CIRLineMarkers*			mpcMarkers;		//The markers the lines are given as they are written (SetMarkers), or NULL...
 	int32					miTrailing;		//...and those after the last line.
 

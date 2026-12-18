@@ -109,7 +109,7 @@ protected:
 	uint16				muiCRCCount;
 	bool				mbReading;
 	uint64				muiReadDone;		//The CPU cycle the board's read finishes.
-	uint8				muiWriteNybbles[1042];
+	uint8				mauiWriteNybbles[1042];
 	uint16				muiNumWriteNybbles;
 	bool				mbPreviousCLK;
 

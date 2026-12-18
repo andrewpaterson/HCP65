@@ -32,7 +32,7 @@ void CIRW65C816Code::Init(void)
 	miTrailing = IR_NO_MARKERS;
 	masLines.Init(CIRW65C816Backend::GetScratch());
 	maiOrder.Init(CIRW65C816Backend::GetScratch());
-	memset(mabKept, 0, sizeof(mabKept));
+	memset(mauiKept, 0, sizeof(mauiKept));
 }
 
 
@@ -1148,7 +1148,7 @@ void CIRW65C816Code::SetKept(int32 iOffset, int32 iBytes)
 	{
 		if (i >= 0)
 		{
-			mabKept[i] = 1;
+			mauiKept[i] = 1;
 		}
 	}
 }
@@ -1165,7 +1165,7 @@ bool CIRW65C816Code::IsKept(int32 iOffset, int32 iBytes)
 
 	for (i = iOffset; (i < iOffset + iBytes) && (i < IR816_DIRECT_PAGE); i++)
 	{
-		if ((i >= 0) && mabKept[i])
+		if ((i >= 0) && mauiKept[i])
 		{
 			return true;
 		}
@@ -1186,6 +1186,6 @@ void CIRW65C816Code::MarkKept(uint8* puiRead)
 
 	for (i = 0; i < IR816_DIRECT_PAGE; i++)
 	{
-		puiRead[i] |= mabKept[i];
+		puiRead[i] |= mauiKept[i];
 	}
 }
