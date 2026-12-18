@@ -50,6 +50,7 @@ public:
 	CAsmAssembler*	NewAssembler(void) override;
 	CAsmLinker*		NewLinker(void) override;
 	CAsmLibrary*	NewLibrary(void) override;
+	const char**	GetLibc65Units(void) override;
 
 protected:
 	void		AppendDivideSigned(CChars* pszCode, const char* szName, int iBytes);

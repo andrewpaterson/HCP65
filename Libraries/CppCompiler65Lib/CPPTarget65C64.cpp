@@ -474,3 +474,20 @@ CAsmLibrary* CCPPTarget65C64::NewLibrary(void)
 	return NewMalloc<CAsm65Library>();
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Libc65 for the 65C64: the W65C816's units with the 65C64's own assembly
+// for string, soft float and atomics.  The heap is BaseLib's
+// CTrueMallocator, so a program that allocates links BaseLib.  It has no
+// kernal calls, and no runtime units: the routines its code calls, the
+// signed divides, each unit writes itself (AppendRuntime).
+//
+//////////////////////////////////////////////////////////////////////////
+const char** CCPPTarget65C64::GetLibc65Units(void)
+{
+	static const char*	aszUnits[] = { "string.cpp", "stdlib.cpp", "ctype.cpp", "time.cpp", "math.cpp", "softfloat.cpp", "new.cpp", "exception.cpp", "signal.cpp", "stdio.cpp", "host.cpp", "string.asm", "softfloat.asm", "atomic.asm", NULL };
+
+	return aszUnits;
+}
+

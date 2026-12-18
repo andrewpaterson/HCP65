@@ -29,8 +29,11 @@ builds the C++ instead (`TEST_PROJECT65_CPP=1` in TestBaseLib65), so the C++ can
 too.  [`strstr`] stays C++ on both processors, written on [`memchr`] and [`memcmp`] so it runs at their speed.
 
 The W65C816's Libc65 units are listed by the target ([`CCPPTargetW65C816::GetLibc65Units`]), its runtime units by
-[`CCPPTargetW65C816::GetRuntimeUnits`] and its tables by [`CCPPTargetW65C816::GetMathTableUnits`]; the 65C64 target
-lists none, so a 65C64 build names its Libc65 units itself.  Every unit is linked as a library and every routine is
+[`CCPPTargetW65C816::GetRuntimeUnits`] and its tables by [`CCPPTargetW65C816::GetMathTableUnits`].  The 65C64's are
+listed by [`CCPPTarget65C64::GetLibc65Units`]: the same units with its own `string.asm`, `softfloat.asm` and
+`atomic.asm`, and no runtime or table units, as each unit writes the signed divides it calls.  Its heap is BaseLib's
+[`CTrueMallocator`], so a 65C64 program that allocates links BaseLib, as a W65C816 one does for [`CBankMallocator`].
+TestLibc65 still names the units each of its tests links.  Every unit is linked as a library and every routine is
 in a section of its own, so a program carries only what it calls.  On the 65C64 no routine jumps or branches into
 another section: a lazily loaded section is only ever entered by a call, with the registers 32 bits wide.
 
