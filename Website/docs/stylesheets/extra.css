@@ -130,3 +130,67 @@
 body:has(.x-sheet) .md-main .md-grid {
   max-width: none;
 }
+
+/* Diagrams: each ```mermaid flowchart is an SVG drawn by hcp65index -diagrams (tools/diagrams.py), measured with
+   Inter and JetBrains Mono NL at their default optical size, without kerning or ligatures: the pins below make the
+   browser draw the text as it was measured.  Colours are Material's, so dark mode works.  A diagram wider than the
+   column shrinks to it; a click enlarges it (GLightbox, inline). */
+.md-typeset .diagram-frame {
+  margin: 1em 0;
+  text-align: center;
+}
+.md-typeset .diagram-zoom {
+  display: inline-block;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+svg.diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: none;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
+}
+svg.diagram .diagram-code {
+  font-family: "JetBrains Mono NL", monospace;
+}
+svg.diagram .diagram-bold {
+  font-weight: 700;
+}
+svg.diagram text {
+  fill: var(--md-default-fg-color);
+}
+svg.diagram .diagram-border {
+  fill: var(--md-primary-fg-color);
+}
+svg.diagram .diagram-fill {
+  fill: var(--md-default-bg-color);
+}
+svg.diagram .diagram-box-centre .diagram-fill {
+  fill: var(--md-accent-fg-color--transparent);
+}
+svg.diagram .diagram-box-minor .diagram-border {
+  fill: var(--md-default-fg-color--lighter);
+}
+svg.diagram .diagram-box-folded .diagram-fill {
+  fill: var(--md-code-bg-color);
+}
+svg.diagram .diagram-stroke,
+svg.diagram .diagram-arrow {
+  fill: var(--md-default-fg-color--light);
+}
+svg.diagram .diagram-hollow {
+  fill: var(--md-default-bg-color);
+}
+svg.diagram .diagram-line-label {
+  fill: var(--md-default-fg-color--light);
+}
+
+/* In the lightbox the diagram fills the box GLightbox gives it. */
+.ginlined-content svg.diagram {
+  width: 100%;
+  max-height: 90vh;
+}

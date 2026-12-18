@@ -55,6 +55,7 @@ temp-freerouting.dsn
 /Website/.cache/
 /Website/.staging/
 /Website/.symbols/
+/Website/.diagrams/
 /Website/tools/__pycache__/
 
 /Tests/TestLibc65/TestLibc65/Log_65C64.txt

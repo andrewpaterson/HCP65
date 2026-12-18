@@ -68,6 +68,8 @@
   <ItemGroup>
     <None Include="tools\test_check_files.py" />
     <None Include="tools\test_site_sources.py" />
+    <None Include="tools\diagrams.py" />
+    <None Include="tools\test_diagrams.py" />
     <None Include="tools\device_tables.py" />
     <None Include="tools\test_device_tables.py" />
   </ItemGroup>

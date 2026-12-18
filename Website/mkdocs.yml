@@ -35,6 +35,7 @@ hooks:
   - tools/code_examples.py
   - tools/kicad_references.py
   - tools/case_references.py
+  - tools/diagrams.py
 plugins:
   - search
   - privacy
@@ -60,6 +61,7 @@ markdown_extensions:
       check_paths: true
       dedent_subsections: true
   - pymdownx.superfences:
+      # tools/diagrams.py formats a mermaid fence as the SVG hcp65index -diagrams drew of it, in place of this format.
       custom_fences:
         - name: mermaid
           class: mermaid
