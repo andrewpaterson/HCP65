@@ -1,4 +1,4 @@
-Status: finished 2026-12-17 — Parts A and B, W15, Q4 and Q5 built with their tests (A8 has the times)
+Status: finished 2026-12-18 — Parts A and B, W15, Q4 and Q5 built with their tests (A8 has the times, and the UART at 20MHz)
 
 Sharing the Blitter, Graphics and Coprocessor Boards - plan
 ===========================================================
@@ -298,6 +298,10 @@ A8  Tests, in TestHCP65Lib (TestHCP65KernalFull, TestHCP65KernalBlitter):
       (KERNAL_COPY_JOB_COUNT), and the longest wait 0.56ms.
     Not mended: a program ending keeps interrupts off for about a millisecond on any processor, with or without copies
     (closing its files, handles and picture), so a UART at 115,200 baud without RTS/CTS can lose bytes then.
+    At 20MHz (2026-12-18) those times are a quarter longer, and the bytes were lost again: a job on MPU1's Blitter Board,
+    4,400 cycles, then MPU1's own read of its UART (KernalDeviceRead), 11,000 with interrupts off, 15,600 cycles where
+    the FIFO's 0.69ms is 13,900.  KernalCallDevice now lets a pending IRQ in before it calls the driver, where no driver
+    is in a call: the longest wait for the UART's handler is 10,752 cycles, 0.54ms.
     And the gates (KernalTakeGates, KernalLeaveGates) looked at all 25 bits one at a time on every device call, 3,000
     cycles of it: they go straight to the ones asked for.  So the times above became, with three boards:
 

@@ -705,6 +705,10 @@ KERNAL_NO_INLINE uint16 KernalCallDevice(uint32 uiAddress)
 		return KERNAL_DEVICE_BAD_HANDLE;
 	}
 
+	//A pending IRQ is let in before the driver is: the call runs with I set, and a call and a copy job of a satellite's
+	//board together were longer than a UART's FIFO waits (BlitterSharingPlan A8).  No driver is in a call here.
+	KernalTakeInterrupts();
+
 	if (sCall.uiCall == KERNAL_DEVICE_CALL_WAIT)
 	{
 		//Another processor's process asks again (KernalForwardWait).
