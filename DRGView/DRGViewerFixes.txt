@@ -1,6 +1,6 @@
 Status: not started 2026-12-18 — F1 planned: WinHCP65ReadFont reads the font in the theme's text colour
 Next: F1 step 1
-Waiting on the user: the word to start; Q1
+Waiting on the user: the word to start
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -74,11 +74,11 @@ change and its test).  The plan's status lines are updated in the last.
 Risks:
 
 - The chooser's default button is blue (TC_Accent).  TC_Text isn't paired with it, only white is, so its caption
-  goes from smooth to hard edges.  Its other buttons are on the panel, so they stay smooth.
+  goes from smooth to hard edges (accepted, Q1).  Its other buttons are on the panel, so they stay smooth.
 - The status line's text goes from white to light grey, as the theme intends.
 
 Questions:
 
 Q1  The default button's caption: (a) accept hard edges, or (b) keep it white, which means a WindowLib change (CButton
     takes every caption from the theme's one font, so a default button would need a font of its own)?
-    Recommended: (a), then judge it on screen in step 6.
+    Decided 2026-12-18: (a).  It is judged on screen in step 6.
