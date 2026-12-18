@@ -318,6 +318,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLine.cpp">
       <Filter>Source\Data\Geometric\Vec2</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestAssert.cpp">
+      <Filter>Source\Data\String</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestStringHelper.cpp">
       <Filter>Source\Data\String</Filter>
     </ClCompile>
