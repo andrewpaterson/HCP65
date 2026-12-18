@@ -940,7 +940,6 @@ bool CAsm65BaseAssembler::IncludeHex(void)
 		iLength = (ulliEnd > (uint64)iStart) ? (int64)(ulliEnd - (uint64)iStart) : 0;
 		if (Accept(AP65_Comma))
 		{
-			psToken = Peek();
 			if (!ExpressionValue(&iLength))
 			{
 				return false;
