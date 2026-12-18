@@ -1,6 +1,4 @@
-Status: in progress 2026-12-18 — F1 built and its tests pass (steps 1 to 6); what is left is a person's look at it
-Next: F1's look in the HCP65 emulator with DRGView.hcp65card (step 6's last part)
-Waiting on the user: that look, and the default button's hard edges judged on screen (Q1)
+Status: finished 2026-12-18 — F1 built, its tests pass, and it looks fine on screen; a new fault is added as F2 and reopens it
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -96,4 +94,4 @@ Questions:
 
 Q1  The default button's caption: (a) accept hard edges, or (b) keep it white, which means a WindowLib change (CButton
     takes every caption from the theme's one font, so a default button would need a font of its own)?
-    Decided 2026-12-18: (a).  It is judged on screen in step 6.
+    Decided 2026-12-18: (a).  Judged on screen in the emulator on 2026-12-18: fine.
