@@ -21,6 +21,11 @@
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "CppCompilerLib/CPP65IRFrontEnd.h"
 #include "CppCompilerLib/CPPUnit.h"
+#include "CppCompilerLib/CPPPreprocessor.h"
+#include "CppCompilerLib/CppTokeniser.h"
+#include "CppCompilerLib/CppParser.h"
+#include "CppCompilerLib/CPPSemanticPass.h"
+#include "CppCompilerLib/CPPTargetHost.h"
 #include "TestLib/Assert.h"
 #include "TestCPP65Context.h"
 #include "TestLib/TestFiles.h"
@@ -5798,6 +5803,103 @@ void TestCPP816LoopCounterWarnings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of the warnings a check of szSource for pcTarget gives (the
+// semantic pass: the IDE's check of a file as written, and the Analyse
+// command's) contain szWarning.  Nothing is generated.
+//
+//////////////////////////////////////////////////////////////////////////
+static int TestCPP816CountCheckedWarnings(const char* szSource, const char* szWarning, CCPPTarget* pcTarget)
+{
+	CTranslationUnit	cFile;
+	CCPPPreprocessor	cPreprocessor;
+	CCPPTokeniser		cTokeniser;
+	CCPPSyntaxTree		cTree;
+	CCPPParser			cParser;
+	CCPPSemanticPass	cPass;
+	CCPPCompileOptions	cOptions;
+	int					iCount;
+	const char*			sz;
+
+	cFile.Init("Test.cpp", NULL, false);
+	cFile.SetContents((char*)szSource);
+	cPreprocessor.Init(NULL);
+	AssertTrue(cPreprocessor.PreprocessTranslationUnit(&cFile));
+	cPreprocessor.Kill();
+	cTokeniser.Init();
+	AssertTrue(cTokeniser.Tokenise(cFile.GetTokens()));
+	cTree.Init(&cTokeniser);
+	cParser.Init(&cTokeniser, &cTree);
+	cParser.Parse();
+	cParser.Kill();
+	cPass.Init();
+	cOptions.Init();
+	cPass.SetOptions(&cOptions);
+	AssertTrue(cPass.Check(&cTree, pcTarget));
+
+	iCount = 0;
+	for (sz = strstr(cPass.GetWarnings()->Text(), szWarning); sz; sz = strstr(sz + 1, szWarning))
+	{
+		iCount++;
+	}
+	cPass.Kill();
+	cTree.Kill();
+	cTokeniser.Kill();
+	cFile.Kill();
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The 16 bit warnings a build gives, a check gives too (HCP65-IDE's
+// AnalysisPlan step 11): a constant that doesn't fit what it is converted
+// to (an argument, an initialiser, an assignment, a return), a shift by the width or more, arithmetic widened after it may
+// have wrapped (implicitly and by a cast), a loop counter narrower than its
+// bound and a comparison always true or false, each once.  An overload
+// not chosen is never warned of (the 70000 that is a long passed to
+// G(long), not G(int)).  The host's check gives none of them: its int is
+// 32 bits.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816CheckedWarnings(void)
+{
+	static const char*	aszCases[][3] =
+	{
+		{"void G(int i);\nvoid F(void) { G(89037124); }\n", "Integer conversion overflow", "1"},
+		{"int F(void) { int i = 70000; return i; }\n", "Integer conversion overflow", "1"},
+		{"int F(void) { int i(70000); return i; }\n", "Integer conversion overflow", "1"},
+		{"int F(void) { int i; i = 70000; return i; }\n", "Integer conversion overflow", "1"},
+		{"int F(void) { return 70000; }\n", "Integer conversion overflow", "1"},
+		{"char F(void) { return 300; }\n", "Integer conversion overflow", "1"},
+		{"int F(int i) { return i >> 16; }\n", "Shift count 16 is not less than the 16 bit width", "1"},
+		{"long long F(unsigned u) { return u * 0x39e7; }\n", "Integer arithmetic widened", "1"},
+		{"long long F(unsigned u) { return (long long)(u * 0x39e7); }\n", "Integer arithmetic widened", "1"},
+		{"long long F(unsigned u) { return (long long)u * 0x39e7; }\n", "Integer arithmetic widened", "0"},
+		{"int F(unsigned long n) { int t = 0; for (unsigned i = 0; n > i; ++i) t++; return t; }\n", "Loop counter narrower than its bound", "1"},
+		{"int F(unsigned u) { if (u == 0xFFFFFFFFUL) return 1; return 0; }\n", "Comparison is always false", "1"},
+		{"void G(int i);\nvoid G(long l);\nvoid F(void) { G(70000); }\n", "Integer conversion overflow", "0"},
+		{"void G(char c);\nvoid G(long l);\nvoid F(void) { G(70000L); }\n", "Integer conversion overflow", "0"},
+	};
+	size	i;
+	int		iExpected;
+
+	for (i = 0; i < sizeof(aszCases) / sizeof(aszCases[0]); i++)
+	{
+		iExpected = aszCases[i][2][0] - '0';
+		AssertInt(iExpected, TestCPP816CountWarnings(aszCases[i][0], aszCases[i][1]));
+		AssertInt(iExpected, TestCPP816CountCheckedWarnings(aszCases[i][0], aszCases[i][1], TestCPPTargetW65C816()));
+	}
+
+	//The 65C64's int is 32 bits; the host's code isn't warned of.
+	AssertInt(0, TestCPP816CountCheckedWarnings(aszCases[0][0], aszCases[0][1], TestCPPTarget65C64()));
+	AssertInt(0, TestCPP816CountCheckedWarnings(aszCases[0][0], "Integer", GetCPPHostTarget()));
+	AssertInt(0, TestCPP816CountCheckedWarnings(aszCases[6][0], "Shift", GetCPPHostTarget()));
+	AssertInt(0, TestCPP816CountCheckedWarnings(aszCases[10][0], "Loop counter", GetCPPHostTarget()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A comparison with a constant outside the other side's range is always true
 // or always false (a 16 bit size compared with a 32 bit "not found").  With
 // CCPPCompileOptions::mbWarnNarrowing a non constant integer implicitly converted to a narrower
@@ -5925,8 +6027,9 @@ static int TestCPP816NestedChecks(int iDepth, CChars* pszWarnings)
 // the outermost lasts (CCPPWarnings::BeginCheck).  Before it was, calls
 // nested 14 deep took two minutes to compile, three times as long for each
 // more, and this test didn't end in 15 (DifferentialFindings.txt finding
-// 44).  The counts are exact: 16 deep asks the folder 5.4 times what 8 deep
-// does.  One that rises a lot says checks are made again; look at why
+// 44).  The counts are exact: 16 deep asks the folder 5.1 times what 8 deep
+// does (fewer since 2026-12-18, when an argument's, an assignment's, a
+// shift's and a cast's warnings moved to the type checker, given once).  One that rises a lot says checks are made again; look at why
 // before the number here is raised.  The warnings deepest in are still
 // given, once each.
 //
@@ -5949,8 +6052,8 @@ void TestCPP816NestedConstantChecks(void)
 	AssertInt(1, (int)szWarnings.Occurrences("Integer conversion overflow"));
 	szWarnings.Kill();
 
-	AssertInt(2971, iRun8);
-	AssertInt(16059, iRun16);
+	AssertInt(2894, iRun8);
+	AssertInt(14678, iRun16);
 }
 
 
@@ -7541,6 +7644,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816RangeWarnings());
 	TEST_PART(TestCPP816NestedConstantChecks());
 	TEST_PART(TestCPP816LoopCounterWarnings());
+	TEST_PART(TestCPP816CheckedWarnings());
 	TEST_PART(TestCPP816OverrideWarnings());
 	TEST_PART(TestCPP816DeprecatedWarnings());
 	TEST_PART(TestCPP816StringLiteralWarnings());

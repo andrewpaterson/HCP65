@@ -56,7 +56,10 @@ static bool TestCPP65DeclarationsBuild(CCPP65Builder* pcBuilder, CCPPTarget* pcT
 // A count that rises says a change made every unit pay for classes it
 // doesn't use; look at why before the number here is raised.  One that
 // falls is lowered here.  The instance Named.cpp writes out is warned of
-// once, though the unit is compiled twice.
+// once, though the unit is compiled twice.  The quiet trials rose from
+// 160 to 162 when the 16 bit warnings moved into the type checker
+// (HCP65-IDE's AnalysisPlan step 11): two constants ConversionOverflow
+// tries to fold where the front end had been quiet already.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DeclarationsCounts(void)
@@ -86,7 +89,7 @@ void TestCPP65DeclarationsCounts(void)
 		AssertSize(24, (size)pcStatistics->GetCount(CPPCC_ClassLayouts));
 		AssertSize(0, (size)pcStatistics->GetCount(CPPCC_ClassLayoutsWhereDefined));
 		AssertSize(283, (size)pcStatistics->GetCount(CPPCC_NamedInstanceNodes));
-		AssertSize(160, (size)pcStatistics->GetCount(CPPCC_QuietTrials));
+		AssertSize(162, (size)pcStatistics->GetCount(CPPCC_QuietTrials));
 
 		if (bBuilt && (pcTarget == TestCPPTarget65C64()))
 		{
