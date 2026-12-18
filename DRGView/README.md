@@ -11,4 +11,4 @@ in the IDE with the three solutions.
 |---|---|---|
 | `DRGViewPlan.txt` | Source | |
 | `DRGViewerFixes.txt` | Source | |
-| `Scenes/GOOBER.DRG` | Generated | The small Goober a test and the cards use: a quarter of its faces and 256 pixel images.  From this folder's parent with CommonLibraries' `Tools/DRGShrink` (Release x64): `DRGShrink --size 256 --triangles 1534 ../CommonLibraries/Tests/TestSupportLib/TestSupportLib/Input/Scene/Goober.DRG DRGView/Scenes/GOOBER.DRG` |
+| `Scenes/GOOBER.DRG` | Generated | The small Goober a test and the cards use: a quarter of its faces, 256 pixel images, and his walk 2.5 times slower.  From this folder's parent with CommonLibraries' `Tools/DRGShrink` (Release x64): `DRGShrink --size 256 --triangles 1534 --time 2.5 ../CommonLibraries/Tests/TestSupportLib/TestSupportLib/Input/Scene/Goober.DRG DRGView/Scenes/GOOBER.DRG` |
