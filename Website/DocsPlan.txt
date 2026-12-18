@@ -139,8 +139,11 @@ Proposed (recommendations, not decided)
     snippet sections.
   - Designs: a finished plan becomes a design page (how it works + the decisions and why); the class's main header
     points at it in one line.
-  - Not doing: Doxygen or generated API pages (they copy the headers and bring a second C++ parser), implicit
-    references (Rename's text search found 106 unrelated Kills), per-repository sites, a home-made source browser.
+  - Not doing: Doxygen (it copies the headers into pages and brings a second C++ parser), implicit references
+    (Rename's text search found 106 unrelated Kills), per-repository sites, a home-made source browser (source is
+    read on GitHub, where references link).  Pages made from our own index are not ruled out (the user, 2026-12-18:
+    "The no was to Doxygen"): a class's page is its written description, next to its code (decision 2), with its
+    member list and the diagram around it generated.
 
 
 What is to be built
