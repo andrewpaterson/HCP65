@@ -50,7 +50,7 @@ static void TestKernalUARTPattern(uint8* puiDest, uint32 uiLength, uint8 uiFirst
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
+// Boots the kernal ROM, at the real board's 20MHz, with the SD Card Board
 // (holding Output/UARTCard.img) and the UART Board, whose two ports'
 // far ends the test plays.  UARTTest.cpp, as \uarttest.exe, checks the driver
 // and exits 0 if it all did what it should:

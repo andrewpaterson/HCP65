@@ -112,8 +112,9 @@
 //
 //A move takes about 2,500 cycles, 77 a pixel of the image and 200 a row (the arrow's 11,800, measured on the
 //emulator).  An image whose move the mode's blank can't hold isn't taken, and a mode whose blank
-//can't hold the image's move has the arrow again: in 640 by 480 and 320 by 240 (45 lines) up to 16 by 16, in 800 by 600
-//(28) and 1024 by 768 (38) about 12 by 12.  A blank whose interrupt comes too late for the move is passed over.
+//can't hold the image's move has the arrow again: at 20MHz, in 640 by 480 and 320 by 240 (45 lines) up to 16 by 16, in
+//800 by 600 (28) 10 by 10 and in 1024 by 768 (38) 11 by 11; a line's cycles follow the processor's clock, which the
+//kernal measures (KernalGetClockRate).  A blank whose interrupt comes too late for the move is passed over.
 #define VIDEO_POINTER_MOST				16		//The widest and tallest pointer image.
 
 

@@ -108,6 +108,7 @@ void CHCP65Mainboard::Init(void)
 	mbClockDescribed = false;
 	mbClockFlat = false;
 	muiBurst = 0;
+	muiClockRate = 0;
 	masSpares.Init();
 	mszCard.Init();
 	maszComments.Init();
@@ -237,6 +238,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	bool			abSeen[HCP65_MAINBOARD_MAX_PROCESSORS];
 	int				i;
 	uint32			uiBurst;
+	uint32			uiClockRate;
 
 	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_XML_TAG) != 0)
 	{
@@ -258,6 +260,19 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	if (meType == HMB_Unknown)
 	{
 		return HCP65XMLError(pszError, pcTag, "Type must be Any, Small or Full, not ", szType);
+	}
+	muiClockRate = 0;
+	if (pcTag->GetStringAttribute("ClockRate"))
+	{
+		if (!HCP65XMLNumber(pcTag, "ClockRate", true, 0xFFFFFFFF, 0, &uiClockRate, pszError))
+		{
+			return false;
+		}
+		if (uiClockRate == 0)
+		{
+			return HCP65XMLError(pszError, pcTag, "Bad number in ", "ClockRate");
+		}
+		muiClockRate = uiClockRate;
 	}
 	muiBurst = 0;
 	szType = pcTag->GetStringAttribute("Interleave");
@@ -635,6 +650,10 @@ void CHCP65Mainboard::SaveXML(CXMLWriter* pcWriter)
 	{
 		pcWriter->Attribute("Interleave", (int32)muiBurst);
 	}
+	if (muiClockRate != 0)
+	{
+		pcWriter->Attribute("ClockRate", (int64)muiClockRate);
+	}
 	for (iProcessor = 0; iProcessor < NumProcessors(meType); iProcessor++)
 	{
 		if (!mabFitted[iProcessor])
@@ -791,6 +810,10 @@ bool CHCP65Mainboard::PlugIn(CHCP65* pcHCP65, int iProcessor)
 		return false;
 	}
 	bResult = true;
+	if (muiClockRate != 0)
+	{
+		pcHCP65->SetClockRate(muiClockRate);	//Before the boards, which may take it as they go in.
+	}
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
 		if (maapcBoards[iProcessor][i])
@@ -1076,6 +1099,28 @@ uint64 CHCP65Mainboard::GetBurst(void) const
 void CHCP65Mainboard::SetBurst(uint64 uiBurst)
 {
 	muiBurst = uiBurst;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The description's ClockRate, in Hz: PlugIn gives it to each processor.
+// 0 (no ClockRate) leaves each HCP65 its own.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65Mainboard::GetClockRate(void) const
+{
+	return muiClockRate;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Mainboard::SetClockRate(uint32 uiClockRate)
+{
+	muiClockRate = uiClockRate;
 }
 
 

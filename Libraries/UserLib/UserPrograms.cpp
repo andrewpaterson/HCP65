@@ -169,6 +169,20 @@ extern "C" uint32 KernalGetTicks(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+extern "C" uint32 KernalGetClockRate(void)
+{
+	SKernalProgramCall	sCall;
+
+	UserProgramCall(&sCall, KERNAL_PROGRAM_CALL_CLOCK_RATE, 0);
+	KernalProgramCall(&sCall);
+	return sCall.uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalGetZone(int16* piMinutes)
 {
 	SKernalProgramCall	sCall;

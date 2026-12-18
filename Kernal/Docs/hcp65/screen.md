@@ -73,7 +73,8 @@ taken out again after).
 - An image is transparent and not direct colour, at most 16 by 16 ([`VIDEO_POINTER_MOST`]), and
   drawn with its palette, or palette 0 if it has none.  The kernal copies it.
 - The kernal moves it in the blank, so its image must be one it can move in a blank of the mode: up
-  to 16 by 16 in 640 by 480 and 320 by 240, about 12 by 12 in 800 by 600 and 1024 by 768.
+  to 16 by 16 in 640 by 480 and 320 by 240, 10 by 10 in 800 by 600 and 11 by 11 in 1024 by 768 at
+  the board's 20MHz (the blank's cycles follow the processor's clock, which the kernal measures).
   [`KERNAL_DEVICE_BAD_ARGUMENT`] for one it can't (or a hot spot outside it), and a mode that can't
   move the image the program gave has the arrow again.
 - A blank whose interrupt comes too late for a move is passed over, and the pointer moves at the
@@ -117,7 +118,7 @@ image of her first frame.  The first SNES
 controller of an LCD and SNES Board walks her left and right.  Each frame it draws the stage again
 only where she was in the frame being drawn: of each of her rows, from her first pixel to her last
 (a blit with [`KERNAL_BLIT_SPANS`], below).  Then it draws her and flips the frames at the vertical
-blank.  It draws a frame in about 10ms on the emulator's 25MHz processor, so she walks a step (3
+blank.  It draws a frame in about 12.5ms on the emulator's 20MHz processor, so she walks a step (3
 pixels) every frame, 60 a second.  The flower at the stage's bottom right
 (`\SPRITES\FLOWER.SFT`, cut from the stage by `Images/MakeFlower.py`) is in front of her: it is
 drawn again over her while she is across it.  Escape ends it.

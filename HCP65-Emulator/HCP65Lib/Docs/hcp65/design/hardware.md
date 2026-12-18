@@ -116,7 +116,9 @@ keeps those taken out, with their memory and cards, for when the same kind is as
 ### Time
 
 The processor's clock is the time: every board is driven by CPU cycles.  [`HCP65_DEFAULT_CLOCK_RATE`]
-([`HCP65Lib/HCP65.h`]) is 25MHz, the board's LTC6903 oscillator as set.  A board with its own clock converts with
+([`HCP65Lib/HCP65.h`]) is 20MHz, the board's MPU clock; the description's `<Mainboard ClockRate>` gives every processor another as
+[`CHCP65Mainboard::PlugIn`] plugs its boards in ([`CHCP65::SetClockRate`]), and the kernal measures whichever it is
+as it starts.  A board with its own clock converts with
 [`CHCP65::DeviceTick`] and [`CHCP65::CycleOfDeviceTick`] (the UARTs' oscillators, the VIAs' PHI2, the PS/2 lines'
 microseconds), or [`CHCP65::CrystalTick`] for the 32.768kHz crystal (the NMI timer and the sound board).
 
@@ -247,7 +249,7 @@ Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating ev
   flat block catches it at any mirror).  The board interrupts while Enable, the interrupt enable and any INT are on:
   the Flags & Interrupt's latch is set on every Main CLK while `~INT` is low, so Clear Interrupt alone doesn't quieten
   it, and clearing INT *n* (Clear *n*) or the interrupt enable does.
-- **Time.**  The coprocessors' clock is the board's oscillator, 40MHz unless the machine file says otherwise.
+- **Time.**  The coprocessors' clock is the board's oscillator, 36MHz unless the machine file says otherwise.
   [`CHCP65CoprocessorBoard::CatchUp`] runs each running coprocessor its clock's share of the CPU's cycles, as
   [`CHCP65::DeviceTick`] converts them, before every access to the board and at the end of every run chunk.  While one
   runs and the board may interrupt, [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every
@@ -306,7 +308,8 @@ The board has none of these; they are the emulator's:
 - Contention is meant to shut main memory off rather than be arbitrated, and does (2026-11-05); the processor must stay
   off main memory during a DMA.
 - The MPU clock is 25MHz (an LTC6903), and the emulator runs at it, though the small mainboard being built runs at
-  about 12.5MHz; keep 25MHz for now (2026-10-31 and 2026-11-05).
+  about 12.5MHz; keep 25MHz for now (2026-10-31 and 2026-11-05).  Lowered to 20MHz, and the coprocessors from 40MHz to
+  36MHz (2026-12-18).
 - The timer's clock is a 32.768kHz oscillator (2026-10-31).
 - The emulator models the Coprocessor Board as intended, with its faults fixed, and starts every coprocessor stopped
   and in reset; 40MHz by default, as designed, the machine file's `ClockRate` changing it (2026-12-09,

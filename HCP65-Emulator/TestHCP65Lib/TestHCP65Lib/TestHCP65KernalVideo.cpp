@@ -31,7 +31,7 @@ static bool TestKernalPutVideoFiles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
+// Boots the kernal ROM, at the real board's 20MHz, with the SD Card Board
 // (holding Output/VideoCard.img), the Video Board and a Memory Board.
 // VideoTest.cpp, as \vidtest.exe, checks the driver and exits 0 if it all did
 // what it should, leaving 640x480 shown: the pixel at (x, y) is palette

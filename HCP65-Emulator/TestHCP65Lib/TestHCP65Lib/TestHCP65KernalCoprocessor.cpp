@@ -167,7 +167,7 @@ static bool TestKernalPlugInCard(CTestMainboard* pcMainboard, CHCP65* pcHCP65, c
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
+// Boots the kernal ROM, at the real board's 20MHz, with the SD Card Board
 // holding szCard (its files put by TestKernalPutCoprocessorFiles) and a
 // Coprocessor Board with iFitted coprocessors (szMachine), and runs the
 // host program szHostPath as the start up program (with szProgram's

@@ -1643,3 +1643,17 @@ uint64 CHCP65::GetClockRate(void) const
 {
 	return muiClockRate;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Init's clock, changed before the machine runs (the mainboard's
+// ClockRate, as it plugs the boards in): the devices turn cycles into
+// their own time with it as they go, so changing it on a running machine
+// would move their times.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetClockRate(uint64 uiClockRate)
+{
+	muiClockRate = uiClockRate;
+}

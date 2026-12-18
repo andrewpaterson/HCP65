@@ -1,3 +1,4 @@
+#include "Kernal.h"
 #include "KernalDevices.h"
 #include "KernalInterrupts.h"
 
@@ -12,6 +13,7 @@ SKernalInterrupt	gasKernalInterrupts[KERNAL_NUM_DEVICE_SLOTS];
 volatile uint8		gbKernalMainBusBusy;
 volatile uint32		guiKernalTicks;
 volatile uint32		guiKernalInterrupts;
+uint32				guiKernalClockRate;
 
 //Start.asm's KernalIrq and KernalNmi save registers here (without the stack).
 extern "C" uint16	gauiKernalIrqSave[5];
@@ -30,14 +32,40 @@ uint16				guiKernalNmiNext;
 
 //////////////////////////////////////////////////////////////////////////
 //
-// No handlers yet (the table is bss), and the NMI timer ticking every
-// 3.90625ms: KernalNmi counts the ticks, and they end a wait.
+// The processor's clock in Hz, to the nearest kHz: the cycles of
+// KernalCountClockLoops over KERNAL_CLOCK_TICKS of the timer's ticks
+// (KernalInterrupts.h), at KERNAL_TICKS_PER_SECOND.  The timer must be at
+// KERNAL_TICK_SPEED, and its NMIs are masked while it counts.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 KernalMeasureClockRate(void)
+{
+	uint32	uiLoops;
+	uint64	uiCycles;
+	uint64	uiRate;
+
+	uiLoops = KernalCountClockLoops();
+	uiCycles = KERNAL_CLOCK_START_CYCLES + (uint64)uiLoops * KERNAL_CLOCK_LOOP_CYCLES + (uint64)(uiLoops >> 16) * KERNAL_CLOCK_WRAP_CYCLES +
+			   (uint64)(KERNAL_CLOCK_TICKS - 1) * KERNAL_CLOCK_TICK_CYCLES;
+	uiRate = ((uiCycles * KERNAL_TICKS_PER_SECOND / KERNAL_CLOCK_TICKS + 500) / 1000) * 1000;
+	return (uiRate > 0xFFFFFFFFULL) ? 0xFFFFFFFF : (uint32)uiRate;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No handlers yet (the table is bss), the processor's clock measured
+// against the timer (guiKernalClockRate, and the status's), and the NMI
+// timer ticking every 3.90625ms: KernalNmi counts the ticks, and they end
+// a wait.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalInitInterrupts(void)
 {
 	gbKernalMainBusBusy = 0;
 	KernalWriteRegister(KERNAL_REGISTER_TIMER_SPEED, KERNAL_TICK_SPEED);
+	guiKernalClockRate = KernalMeasureClockRate();
+	gsKernalStatus.uiClockRate = guiKernalClockRate;
 	KernalWriteRegister(KERNAL_REGISTER_NMI_STATE, KERNAL_NMI_CLEAR_SOURCES | KERNAL_NMI_ENABLE);
 }
 

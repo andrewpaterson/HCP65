@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TestHCP65KernalClock's Any Mainboard, which has no clock: the shell's, its boards in Clock.xml's sockets (the system -->
-<!-- card and the UART Board's TTL port as the console).  Files are relative to this one; the test writes the card into Output. -->
-<Mainboard Type="Any">
+<!-- card and the UART Board's TTL port as the console), and a 12.5MHz clock, which the kernal measures.  Files are -->
+<!-- relative to this one; the test writes the card into Output. -->
+<Mainboard Type="Any" ClockRate="12500000">
 	<Processor Index="0">
 		<Board Socket="4" Type="SD Card Board">
 			<Card Socket="2" File="../Output/SDCard.img"/>

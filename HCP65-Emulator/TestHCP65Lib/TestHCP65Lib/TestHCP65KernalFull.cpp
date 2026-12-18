@@ -398,6 +398,9 @@ void TestHCP65KernalFull(STestKernal* psKernal)
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[1].uiState);
 		AssertInt(TEST_KERNAL_STATE_SATELLITE, sFull.asStatus[2].uiState);
 		AssertInt(0, sFull.asStatus[1].uiProcessors);
+		AssertLong(HCP65_DEFAULT_CLOCK_RATE, sFull.asStatus[0].uiClockRate);	//Each processor measured its own clock.
+		AssertLong(HCP65_DEFAULT_CLOCK_RATE, sFull.asStatus[1].uiClockRate);
+		AssertLong(HCP65_DEFAULT_CLOCK_RATE, sFull.asStatus[2].uiClockRate);
 		AssertInt((TEST_KERNAL_MESSAGES_PONG << 1) | (TEST_KERNAL_MESSAGES_PONG << 2) | TEST_KERNAL_MESSAGES_RELAYED |
 				  (TEST_KERNAL_MESSAGES_WROTE << 1) | (TEST_KERNAL_MESSAGES_WROTE << 2) |
 				  (TEST_KERNAL_MESSAGES_CALLED << 1) | (TEST_KERNAL_MESSAGES_CALLED << 2) |

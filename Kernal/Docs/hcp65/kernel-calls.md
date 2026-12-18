@@ -59,7 +59,7 @@ be anywhere the program has memory, across banks too.  An address in a bank the 
 refused ([`KERNAL_RESULT_BAD_ADDRESS`], or [`KERNAL_DEVICE_BAD_ARGUMENT`] for the device and screen
 calls): a call can't reach another program's memory or the kernel's.
 
-On the emulator at the board's 25MHz the shortest call takes about 3,100 processor cycles from the
+On the emulator at the board's 20MHz the shortest call takes about 3,100 processor cycles from the
 `COP` to the program running again.  Most of that is getting into the kernel and back out; a call
 that reads a file or waits for a board takes as long as that does.
 
@@ -126,6 +126,7 @@ A program is an executable on the SD card, made by the linker
 | [`KernalGiveConsole`]`(program)` | Gives the console to another program, on any processor; it comes back when that program ends. |
 | [`KernalProgramID()`] | The program's own ID. |
 | [`KernalGetTicks()`] | The timer's ticks (256 a second, [`KERNAL_TICKS_PER_SECOND`]) since the program's processor started. |
+| [`KernalGetClockRate()`] | The program's processor's clock in Hz, which the kernel measured against the timer as it started, to the nearest kHz.  A VIA's PHI2 is half of it. |
 | Exit | Returning from `main`, or [`exit`] (Libc65), with the exit code. |
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |
 

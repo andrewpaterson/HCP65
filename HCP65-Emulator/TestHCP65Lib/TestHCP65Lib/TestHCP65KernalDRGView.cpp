@@ -945,7 +945,7 @@ static void TestKernalDRGViewPointer(STestKernal* psKernal, const char* szReport
 		bFound = TestKernalDRGViewFindPointer(puiScreen, TEST_DRGVIEW_POINTER_LEFT, TEST_DRGVIEW_POINTER_TOP, TEST_DRGVIEW_STATUS_TOP, &x, &y);
 		AssertTrue(bFound);
 		fprintf(pFile, "The pointer, sent to %d, %d: at %d, %d\n\n", TEST_DRGVIEW_POINTER_TO_X, TEST_DRGVIEW_POINTER_TO_Y, bFound ? x : -1, bFound ? y : -1);
-		fprintf(pFile, "From the mouse's movement to the pointer shown there (the host's cycles, 25MHz):\n");
+		fprintf(pFile, "From the mouse's movement to the pointer shown there (the host's cycles, 20MHz):\n");
 		fprintf(pFile, "| Move | Cycles | Milliseconds | Where | Pointers on the screen after |\n|---|---|---|---|---|\n");
 
 		//a and b: each move at another part of a frame.

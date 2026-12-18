@@ -3,7 +3,7 @@
 #include "HCP65MainMemory.h"
 
 
-#define HCP65_MACHINE_BURST				256		//Cycles each processor runs in its turn, by default (about 10us at 25MHz).
+#define HCP65_MACHINE_BURST				256		//Cycles each processor runs in its turn, by default (about 13us at 20MHz).
 #define HCP65_MACHINE_INSTRUCTION		1		//The burst of the exact mode: an instruction at a time.
 
 

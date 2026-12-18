@@ -5,7 +5,7 @@
 
 //The HCP65 Coprocessor Board (HCP65Lib/HCP65Coprocessor.h has the board) through its driver, \OS\Drivers\COPROC.DRV:
 //open a coprocessor with KernalDeviceOpen(COPROCESSOR_BOARD_MANUFACTURER, COPROCESSOR_BOARD_NAME, board, coprocessor,
-//&handle) (HCP65User.h).  Up to four W65C816s at 40MHz, each with 1MB of its own that only it sees while it runs.
+//&handle) (HCP65User.h).  Up to four W65C816s at 36MHz, each with 1MB of its own that only it sees while it runs.
 //Each is a unit: the program that opens it, on whichever processor it runs, has it until it closes it or ends, when the
 //driver holds it in reset.  A program that needs some, whichever they are, has them allocated (KernalDeviceAllocate):
 //as many as it asks for, on any of the boards, or none.

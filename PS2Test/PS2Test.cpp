@@ -49,7 +49,7 @@
 
 uint8				gauiPS2TestBuffer[16];
 uint8				gauiPS2TestRow[40];
-uint8				gauiPS2TestWide[16 * 16];	//Transparent, nothing drawn: 16 by 16, 12 by 12 and 17 by 1.
+uint8				gauiPS2TestWide[16 * 16];	//Transparent, nothing drawn: 16 by 16, 10 by 10 and 17 by 1.
 SKernalPointerEvent	gasPS2TestEvents[PS2_TEST_MAX_EVENTS];
 
 //PS2TestDrawn's pointer image, 9 where it is drawn: TestHCP65KernalPS2.cpp has it too.
@@ -720,7 +720,7 @@ static bool PS2TestIsBackground(int16 iX, int16 iY, uint16 uiWidth, uint16 uiHei
 //    sees it there, without the program flipping; then 1 across.  The
 //    program's frame never has it.
 //  - The images a mode's blank can move: 16 by 16 in 640 by 480, not in
-//    800 by 600, which takes 12 by 12.
+//    800 by 600, which takes 10 by 10 at 20MHz.
 //  - An image of the program's, transparent, its hot spot at (1, 1).  The
 //    images and hot spots it can't be.
 //  - A flip: the image is in the frame shown, and taken out of the one the
@@ -744,11 +744,11 @@ static uint16 PS2TestDrawn(void)
 	{
 		return 2;
 	}
-	//The images a mode's blank can move: 16 by 16 in 640 by 480 but not in 800 by 600, which takes 12 by 12.
+	//The images a mode's blank can move: 16 by 16 in 640 by 480 but not in 800 by 600, which takes 10 by 10 at 20MHz.
 	if ((KernalScreenAddImage(gauiPS2TestWide, 16, 16, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiImage) != KERNAL_DEVICE_SUCCESS) ||
-		(KernalScreenAddImage(gauiPS2TestWide, 12, 12, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiOther) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenAddImage(gauiPS2TestWide, 10, 10, KERNAL_IMAGE_TRANSPARENT, KERNAL_SCREEN_NO_PALETTE, &uiOther) != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenSetPointerImage(uiImage, 15, 15) != KERNAL_DEVICE_SUCCESS) || (KernalScreenSetMode(KERNAL_SCREEN_800_600) != KERNAL_DEVICE_SUCCESS) ||
-		(KernalScreenSetPointerImage(uiImage, 0, 0) != KERNAL_DEVICE_BAD_ARGUMENT) || (KernalScreenSetPointerImage(uiOther, 11, 11) != KERNAL_DEVICE_SUCCESS) ||
+		(KernalScreenSetPointerImage(uiImage, 0, 0) != KERNAL_DEVICE_BAD_ARGUMENT) || (KernalScreenSetPointerImage(uiOther, 9, 9) != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenSetMode(KERNAL_SCREEN_640_480) != KERNAL_DEVICE_SUCCESS) || (KernalScreenSetPointerImage(0, 0, 0) != KERNAL_DEVICE_SUCCESS) ||
 		(KernalScreenRemoveImage(uiImage, NULL) != KERNAL_DEVICE_SUCCESS) || (KernalScreenRemoveImage(uiOther, NULL) != KERNAL_DEVICE_SUCCESS))
 	{

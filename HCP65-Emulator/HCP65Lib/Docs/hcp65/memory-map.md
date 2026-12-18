@@ -157,6 +157,6 @@ mapping that would take main memory's last free bank: the kernel keeps one for i
 takes banks from the top of main memory as processes take them from the bottom.  A bank isn't
 cleared before a program has it.  Every bank a program has goes back when it ends.
 
-On the emulator at the board's 25MHz a call to map one bank takes about 3,500 processor cycles from
+On the emulator at the board's 20MHz a call to map one bank takes about 3,500 processor cycles from
 the `COP` to the program running again, and one to unmap it about the same.  Each bank more in the
 same call adds about 800 cycles to a mapping and 150 to an unmapping.

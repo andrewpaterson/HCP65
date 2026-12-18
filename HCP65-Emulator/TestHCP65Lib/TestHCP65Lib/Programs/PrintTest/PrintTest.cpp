@@ -21,6 +21,7 @@
 //With argument 16 and a local date and time after it (YYYY-MM-DD hh:mm, as the shell's date set it), it prints its
 //own, from time() and localtime, and ends with 16 if they agree (its time in that minute or the next), else 70
 //(Kernal/HCP65CleanupPlan1.txt T14).
+//With argument 17 it prints the clock rate the kernal measured (KernalGetClockRate) and ends with 17.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -655,6 +656,11 @@ int main(int argc, char** argv)
 	if (guiArgument == 16)
 	{
 		return PrintTimeAgrees(argc, argv);
+	}
+	if (guiArgument == 17)
+	{
+		printf("Clock rate %lu\n", (unsigned long)KernalGetClockRate());
+		return 17;
 	}
 	if (guiArgument == 1)
 	{

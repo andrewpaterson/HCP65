@@ -29,7 +29,7 @@
 #define HCP65_COPROCESSOR_MEMORY_SIZE		0x100000	//Each coprocessor's: two 512KB SRAMs, CA19 choosing.
 #define HCP65_COPROCESSOR_MEMORY_BANKS		16
 #define HCP65_COPROCESSOR_INTERRUPT_ADDRESS	0xFFFFF		//$xF:FFFF: touching it sets INT n.
-#define HCP65_COPROCESSOR_CLOCK_RATE		40000000	//The board's oscillator, undivided.
+#define HCP65_COPROCESSOR_CLOCK_RATE		36000000	//The board's oscillator, undivided.
 #define HCP65_COPROCESSOR_QUANTUM			1000		//CPU cycles between catch ups while a coprocessor may interrupt.
 
 
@@ -56,7 +56,7 @@ struct SHCP65Coprocessor
 //Coprocessor Memory Select and Coprocessor Transceiver), as it is meant to work, with its faults fixed: see their Faults
 //files.  A 32KB device: the device ROM below $400 and the registers from $400.  Up to
 //four W65C816s (Coprocessors="n" in the machine file fits 0 to n - 1; State High's Q0-Q3 say which), each with its own
-//1MB, which it sees again every 16 banks.  Its clock is the board's oscillator, ClockRate= (40MHz by default).
+//1MB, which it sees again every 16 banks.  Its clock is the board's oscillator, ClockRate= (36MHz by default).
 //
 //Register's CAccess n = 1 puts coprocessor n's 1MB on the main bus, in the board's window (A then B, 4MB) at n x 1MB;
 //0 gives it back to the coprocessor, and that 1MB of the window reads as an empty bus.  CRun n = 1 stops its clock.

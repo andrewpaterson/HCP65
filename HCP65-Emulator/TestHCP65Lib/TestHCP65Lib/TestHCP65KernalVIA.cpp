@@ -31,7 +31,7 @@ static bool TestKernalPutVIAFiles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
+// Boots the kernal ROM, at the real board's 20MHz, with the SD Card Board
 // (holding Output/VIACard.img) and a VIA Board with breakouts 0 and 2,
 // whose lines the test plays.  VIATest.cpp, as \viatest.exe, checks the
 // driver and exits 0 if it all did what it should:

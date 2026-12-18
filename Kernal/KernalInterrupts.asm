@@ -329,6 +329,60 @@ SlotOffset:
 		rts
 
 
+; KernalCountClockLoops' registers: NMI State's timer latch (written 1: cleared) and NMI mask.
+CLOCK_NMI_STATE		= 0x100007
+CLOCK_TICKS			= 16			; KernalInterrupts.h's KERNAL_CLOCK_TICKS.
+
+
+; extern "C" uint32 KernalCountClockLoops(void): for KernalMeasureClockRate (KernalInterrupts.cpp), with the timer at
+; KERNAL_TICK_SPEED.  NMIs masked and the timer's latch cleared, it waits for the latch, clears it, then loops until it
+; has latched CLOCK_TICKS more times, clearing it each time.  Returns the loops (ClockLoop's INX's).  From the first
+; latch's read to the last's is KERNAL_CLOCK_START_CYCLES (16: ClockFirst's read, LSR, BCC, LDA, STA), each loop
+; KERNAL_CLOCK_LOOP_CYCLES (14: an 8 bit long LDA 5, LSR 2, BCS 2, INX 2, BNE 3), one where X wraps
+; KERNAL_CLOCK_WRAP_CYCLES more (BNE 2, INY 2, BRA 3) and each tick but the last KERNAL_CLOCK_TICK_CYCLES (30: the
+; read, LSR, BCS 3, LDA 2, STA 5, XBA 3, DEC 2, BEQ 2, XBA 3, BRA 3), which no INX counts.  B holds the ticks to go.
+		.global _KernalCountClockLoops
+_KernalCountClockLoops:
+		.dfunction "KernalCountClockLoops"
+		.width (A, X), 16
+		php
+		sei
+		lda 0x1000					; B: CLOCK_TICKS
+		ldx 0
+		ldy 0
+		sep m
+		lda 0x21					; NMIs masked, the timer's latch cleared.
+		sta [CLOCK_NMI_STATE]:24
+ClockFirst:
+		lda [CLOCK_NMI_STATE]:24
+		lsr A
+		bcc ClockFirst
+		lda 0x01
+		sta [CLOCK_NMI_STATE]:24
+ClockLoop:
+		lda [CLOCK_NMI_STATE]:24
+		lsr A
+		bcs ClockTick
+		inx
+		bne ClockLoop
+		iny
+		bra ClockLoop
+ClockTick:
+		lda 0x01
+		sta [CLOCK_NMI_STATE]:24
+		xba
+		dec A
+		beq ClockDone
+		xba
+		bra ClockLoop
+ClockDone:
+		rep m
+		txa
+		tyx
+		plp
+		rtl
+
+
 ; extern "C" void KernalWaitForInterrupt(void): with I set, waits for an IRQ (or the timer's NMI), then lets a pending
 ; IRQ be taken (and dispatched) before setting I again.
 		.global _KernalWaitForInterrupt

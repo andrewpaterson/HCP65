@@ -530,6 +530,19 @@ void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* ps
 	psStatus->uiSatelliteDrivers = TestKernalRead16(&p);
 	psStatus->uiTables = TestKernalRead16(&p);
 	psStatus->uiClock = TestKernalRead16(&p);
+	psStatus->uiClockRate = TestKernalRead32(&p);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The clock rate the kernal measures on a processor at uiClockRate: it
+// to the nearest kHz (Kernal/KernalInterrupts.h).
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 TestKernalClockRate(uint64 uiClockRate)
+{
+	return (uint32)(((uiClockRate + 500) / 1000) * 1000);
 }
 
 
@@ -1546,7 +1559,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 
 	//boottest.exe's argument is the seconds modplay.exe plays.
 	//TEST_MODPLAY_SECONDS, TEST_HCP65_RUN_CYCLES and TEST_HCP65_CLOCK (environment) override them, to time modplay.exe
-	//(at the board's 25000000 it must keep the sound board fed, or what it plays won't match).
+	//(at the board's 20000000 it must keep the sound board fed, or what it plays won't match).
 	uiSeconds = getenv("TEST_MODPLAY_SECONDS") ? (uint32)atoi(getenv("TEST_MODPLAY_SECONDS")) : TEST_MODPLAY_SECONDS;
 	uiRunCycles = getenv("TEST_HCP65_RUN_CYCLES") ? (uint64)atoll(getenv("TEST_HCP65_RUN_CYCLES")) : TEST_HCP65_RUN_CYCLES;
 	TestKernalSetStartUp(TEST_HCP65_BOOT_CARD_IMAGE, TEST_HCP65_BOOT_PROGRAM_PATH, (uint16)uiSeconds, &uiStatus);
@@ -1698,6 +1711,7 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 	AssertInt(0, sStatus.uiSatelliteDrivers);
 	AssertInt(0, sStatus.uiTables);
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
+	AssertLong(TestKernalClockRate(cHCP65.GetClockRate()), sStatus.uiClockRate);	//Measured at the boot, 4GHz unless TEST_HCP65_CLOCK.
 	if (getenv("TEST_HCP65_VERBOSE"))
 	{
 		printf("kernal heap peak %u bytes, main memory heap peak %u bytes\n", (unsigned int)sStatus.uiHeapPeak, (unsigned int)sStatus.uiMainHeapPeak);
@@ -2160,7 +2174,7 @@ static bool TestShellHas(CChars* pszText, const char* szPart)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the system card (Output/SDCard.img) at the real board's 25MHz with
+// Boots the system card (Output/SDCard.img) at the real board's 20MHz with
 // the SD Card Board, the UART Board and a Memory Board, and uses the shell
 // through the console, a terminal on the UART Board's TTL port.  The
 // kernal runs \OS\INIT.EXE (there is no STARTUP.TXT), which loads the
@@ -2426,6 +2440,7 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	}
 	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
 	AssertInt(TEST_KERNAL_CLOCK_SET, sStatus.uiClock);
+	AssertLong(HCP65_DEFAULT_CLOCK_RATE, sStatus.uiClockRate);
 
 	//The zone from the card: 18:59 or 19:00 on the 30th, local.
 	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
@@ -2531,6 +2546,13 @@ void TestHCP65KernalClock(STestKernal* psKernal)
 	}
 	TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
 	AssertInt(TEST_KERNAL_CLOCK_NONE, sStatus.uiClock);
+
+	//ClockNone.xml's ClockRate is 12.5MHz: the kernal measured it, and a program asks for it (print.exe 17).
+	AssertLong(12500000, (int64)sShell.cHCP65.GetClockRate());
+	AssertLong(12500000, sStatus.uiClockRate);
+	AssertTrue(TestShellCommand(&sShell, "/print.exe 17", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nClock rate 12500000\n"));
+	AssertTrue(TestShellHas(&szOutput, "Exit code 17"));
 	AssertTrue(TestShellCommand(&sShell, "date -zone", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nUTC+00:00\n"));
 	AssertTrue(TestShellCommand(&sShell, "date", &szOutput));
@@ -3039,7 +3061,7 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertTrue(uiStarted > uiMissing);
-	printf("large.exe loaded in about %u cycles (%.2f s at 25MHz)\n", (unsigned int)(uiStarted - uiMissing), (double)(uiStarted - uiMissing) / 25000000.0);
+	printf("large.exe loaded in about %u cycles (%.2f s at 20MHz)\n", (unsigned int)(uiStarted - uiMissing), (double)(uiStarted - uiMissing) / (double)HCP65_DEFAULT_CLOCK_RATE);
 	fflush(stdout);
 }
 
@@ -5498,7 +5520,7 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the system card (Output/SDCard.img) at the real board's 25MHz with
+// Boots the system card (Output/SDCard.img) at the real board's 20MHz with
 // the SD Card Board, the Video Board, the PS2 Board (the test's keyboard
 // in port 1) and a Memory Board: the console is the Video Board's text,
 // 640x480's 80 by 30 in CONSOLE.SFT, and the keyboard.  The shell's

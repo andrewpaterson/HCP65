@@ -314,7 +314,7 @@ the console's input as well.
 
 ### The Coprocessor Board
 
-The board has up to four W65C816s at 40MHz, each with 1MB of memory of its own, for work that takes
+The board has up to four W65C816s at 36MHz, each with 1MB of memory of its own, for work that takes
 a lot of processing (matrices, say).  Its driver, `COPROC.DRV`, stops every coprocessor and holds it
 in reset as it loads.  Each coprocessor fitted is a unit, and each can be opened by a different
 program, on any processor.  Opening a unit, or closing it (or the program exiting), resets the coprocessor.

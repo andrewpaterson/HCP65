@@ -1284,6 +1284,66 @@ void TestHCP65MainboardChangeBoards(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The mainboard's ClockRate: given to each processor as PlugIn plugs its
+// boards in (before them, so the LCD Board's controller has it), and
+// written back; without it the processors keep Init's.  0 and words
+// aren't rates.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65MainboardClockRate(void)
+{
+	CHCP65Mainboard		cMainboard;
+	CHCP65				cHCP65;
+	CChars				szError;
+	CTextFile			cText;
+
+	szError.Init();
+	TestHCP65WriteFile("Output" _FS_ "MainboardClockRate.xml", "<Mainboard Type=\"Small\" ClockRate=\"12500000\"/>", 0);
+	cMainboard.Init();
+	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
+	AssertString("", szError.Text());
+	AssertInt(12500000, (int)cMainboard.GetClockRate());
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	AssertTrue(cMainboard.PlugIn(&cHCP65));
+	AssertLong(12500000, (int64)cHCP65.GetClockRate());
+	AssertTrue(cMainboard.Write("Output" _FS_ "MainboardClockRateWritten.xml", &szError));
+	cText.Init();
+	AssertTrue(cText.Read("Output" _FS_ "MainboardClockRateWritten.xml"));
+	AssertTrue(cText.mcText.Contains("<Mainboard Type=\"Small\" ClockRate=\"12500000\""));
+	cText.Kill();
+	cHCP65.Kill();
+	cMainboard.Kill();
+
+	TestHCP65WriteFile("Output" _FS_ "MainboardClockRate.xml", "<Mainboard Type=\"Small\"/>", 0);
+	cMainboard.Init();
+	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
+	AssertInt(0, (int)cMainboard.GetClockRate());
+	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	AssertTrue(cMainboard.PlugIn(&cHCP65));
+	AssertLong(TEST_HCP65_CLOCK_RATE, (int64)cHCP65.GetClockRate());
+	AssertTrue(cMainboard.Write("Output" _FS_ "MainboardClockRateWritten.xml", &szError));
+	cText.Init();
+	AssertTrue(cText.Read("Output" _FS_ "MainboardClockRateWritten.xml"));
+	AssertFalse(cText.mcText.Contains("ClockRate"));
+	cText.Kill();
+	cHCP65.Kill();
+	cMainboard.Kill();
+
+	TestHCP65WriteFile("Output" _FS_ "MainboardClockRate.xml", "<Mainboard Type=\"Small\" ClockRate=\"0\"/>", 0);
+	cMainboard.Init();
+	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
+	AssertTrue(szError.Contains("ClockRate"));
+	cMainboard.Kill();
+	TestHCP65WriteFile("Output" _FS_ "MainboardClockRate.xml", "<Mainboard Type=\"Small\" ClockRate=\"fast\"/>", 0);
+	cMainboard.Init();
+	AssertFalse(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
+	cMainboard.Kill();
+	szError.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The Full Mainboard: MPU0 always fitted, MPU1 and MPU2 only when
 // described, MPU1's and MPU2's sockets 16 and 17 only and no board with a
 // memory window there, and no board that drives main memory in MPU0's
@@ -1428,6 +1488,9 @@ void TestHCP65MainboardFull(void)
 	AssertTrue(szError.Contains("interleave"));
 	cWritten.Kill();
 	szError.Set("");
+
+	//ClockRate: every processor's clock as the boards go in, kept when written; without it each keeps its own.
+	TestHCP65MainboardClockRate();
 
 	//What fits where, for the Board Configuration dialog, whatever the mainboard is now.
 	AssertTrue(CHCP65Mainboard::Fits(HMB_Full, 1, 16, HCP65_UART_NAME));

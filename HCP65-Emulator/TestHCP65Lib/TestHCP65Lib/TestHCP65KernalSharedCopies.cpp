@@ -25,8 +25,7 @@
 #define TEST_SHARED_BURST_MACHINE	TEST_HCP65_MACHINES _FS_ "SharedCopiesBurst.xml"
 #define TEST_SHARED_ONE_MACHINE		TEST_HCP65_MACHINES _FS_ "SharedCopiesOne.xml"
 #define TEST_SHARED_RUNS			12000		//Of TEST_UART_RUN_CYCLES: two minutes.
-#define TEST_SHARED_LOOK_CYCLES		25000		//Between two looks: a millisecond, and the program gives the test SHARED_LOOK_TICKS.
-#define TEST_SHARED_TICK_CYCLES		(TEST_UART_CLOCK_RATE / 256)
+#define TEST_SHARED_LOOK_CYCLES		25000		//Between two looks: 1.25ms at 20MHz, and the program gives the test SHARED_LOOK_TICKS.
 
 #define TEST_SHARED_VIDEO_SOCKET	17
 #define TEST_SHARED_BOARD_SOCKET	17			//A satellite's Blitter or Graphics Board.
@@ -319,7 +318,7 @@ void CTestKernalSharedCopies::CheckTicks(void)
 	int64	iTicks;
 	int		i;
 
-	iTicks = (int64)(muiCycles / TEST_SHARED_TICK_CYCLES);
+	iTicks = (int64)(muiCycles / (mapcHCP65[0]->GetClockRate() / 256));	//The kernal's 256 ticks a second of the machine's clock (its ClockRate).
 	AssertTrue(iTicks > 256);
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{

@@ -74,7 +74,7 @@ struct SVideoMode
 };
 
 
-extern const uint16	gauiVideoLineCycles[VIDEO_NUM_MODES];	//VideoBoard.cpp's: the MPU's cycles in a line of each mode.
+extern uint32	gauiVideoLineCycles[VIDEO_NUM_MODES];	//VideoBoard.cpp's: the MPU's cycles in a line of each mode.
 
 
 //Where the pointer is drawn in a frame (VideoBoardPointer.cpp): what of it is in the picture, and which of the driver's

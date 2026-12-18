@@ -135,6 +135,8 @@ _gauiKernalExports:
 		.long _gbKernalMainBusBusy
 		.long Export_guiKernalTicks
 		.long _guiKernalTicks
+		.long Export_guiKernalClockRate
+		.long _guiKernalClockRate
 		; The program a coprocessor was given, told to a debugger, for the Coprocessor Board's driver (KernalDebug.h).
 		.long Export_KernalDebugCoprocessor__FjjPKc
 		.long _KernalDebugCoprocessor__FjjPKc
@@ -369,6 +371,8 @@ Export_gbKernalMainBusBusy:
 		.byte "_gbKernalMainBusBusy", 0
 Export_guiKernalTicks:
 		.byte "_guiKernalTicks", 0
+Export_guiKernalClockRate:
+		.byte "_guiKernalClockRate", 0
 Export_KernalUserPointer__FmPm:
 		.byte "_KernalUserPointer__FmPm", 0
 Export_KernalUserPointer__FmPm_ax:

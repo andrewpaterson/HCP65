@@ -8,7 +8,7 @@
 //their ports; a VIA whose breakout isn't fitted can't be opened (KERNAL_DEVICE_BAD_UNIT), and VIA_BOARD_GET_FITTED
 //says which are.  Each VIA is opened on its own: different programs can have different VIAs.
 //
-//The VIAs' PHI2, which their timers count, is the board's clock halved: VIA_BOARD_PHI2_RATE.
+//The VIAs' PHI2, which their timers count, is the board's clock halved: KernalGetClockRate() / 2 (HCP65User.h).
 //
 //A VIA opens, and is left when it is closed, as the W65C22 is after reset: every pin an input, the timers' latches and
 //counters as they were, ACR and PCR 0, no flags set and no interrupts enabled.
@@ -34,8 +34,6 @@
 #define VIA_BOARD_MN					6		//Breakout 3.
 #define VIA_BOARD_OP					7
 #define VIA_BOARD_NUM_VIAS				8
-
-#define VIA_BOARD_PHI2_RATE				12500000	//Hz, from the board's 25MHz.
 
 //KernalDeviceControl codes.
 #define VIA_BOARD_GET_FITTED			0		//Bit n set where unit n is fitted.

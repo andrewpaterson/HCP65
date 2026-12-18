@@ -1840,13 +1840,13 @@ KERNAL_NO_INLINE static uint16 KernalCallExecute(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether another processor's caller may make program call uiCall here:
-// giving the console, the clock's and the zone's calls, and the ticks;
-// not those on processes.
+// giving the console, the clock's and the zone's calls, the ticks and the
+// clock rate; not those on processes.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalCallForAnyProcessor(uint16 uiCall)
 {
-	return (uiCall == KERNAL_PROGRAM_CALL_GIVE_CONSOLE) || ((uiCall >= KERNAL_PROGRAM_CALL_GET_TIME) && (uiCall <= KERNAL_PROGRAM_CALL_TICKS));
+	return (uiCall == KERNAL_PROGRAM_CALL_GIVE_CONSOLE) || ((uiCall >= KERNAL_PROGRAM_CALL_GET_TIME) && (uiCall <= KERNAL_PROGRAM_CALL_CLOCK_RATE));
 }
 
 
@@ -1984,6 +1984,11 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 	//The processor's own timer's ticks.
 	case KERNAL_PROGRAM_CALL_TICKS:
 		sCall.uiResult = KernalTicks();
+		break;
+
+	//The processor's own clock, measured at boot.
+	case KERNAL_PROGRAM_CALL_CLOCK_RATE:
+		sCall.uiResult = guiKernalClockRate;
 		break;
 
 	//The clock is MPU0's: a satellite's program's call is carried there.

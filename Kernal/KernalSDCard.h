@@ -34,7 +34,7 @@ protected:
 	uint8			mauiResponse[17];
 	uint16			muiError;
 	bool			mbIdentification;	//Until CMD3 the clock must stay under 400kHz: the C++ bit banging (a SetGPIO call per edge) is
-										//used, not KernalSDCard.asm's, which clocks at about a MHz at 25MHz.
+										//used, not KernalSDCard.asm's, which clocks at about 0.8MHz at 20MHz.
 
 public:
 	uint16	Init(volatile uint8* puiRegisters, uint8 uiSocket);

@@ -37,6 +37,7 @@ extern "C" SKernalInterrupt		gasKernalInterrupts[KERNAL_NUM_DEVICE_SLOTS];
 extern "C" volatile uint8		gbKernalMainBusBusy;	//Not 0 while the SD Card Board's DMA has the main memory bus.
 extern "C" volatile uint32		guiKernalTicks;			//NMI timer ticks (KERNAL_TICK_SPEED).
 extern "C" volatile uint32		guiKernalInterrupts;	//Handlers called.
+extern "C" uint32				guiKernalClockRate;		//The processor's clock in Hz, measured at boot (KernalInitInterrupts).
 
 
 //Timer Speed register value: a tick (an NMI) every 2^(21 - 2 * 7) = 128 crystal ticks, 3.90625ms: HCP65User.h's
@@ -46,6 +47,16 @@ extern "C" volatile uint32		guiKernalInterrupts;	//Handlers called.
 #error KERNAL_TICK_SPEED doesn't make HCP65User.h's KERNAL_TICKS_PER_SECOND.
 #endif
 
+//The processor's clock is measured against the timer (KernalInterrupts.asm's KernalCountClockLoops): its cycles over
+//KERNAL_CLOCK_TICKS ticks (62.5ms), rounded to the nearest kHz.  The cycles are the loops' and the rest's, from the
+//W65C816's cycle counts: a loop's, one where X wraps (more), a tick's but the last's, and the start's.  A loop's 14
+//cycles at either end make the count good to 224Hz, whatever the clock.
+#define KERNAL_CLOCK_TICKS			16		//KernalInterrupts.asm's CLOCK_TICKS.
+#define KERNAL_CLOCK_LOOP_CYCLES	14
+#define KERNAL_CLOCK_WRAP_CYCLES	4
+#define KERNAL_CLOCK_TICK_CYCLES	30
+#define KERNAL_CLOCK_START_CYCLES	16
+
 
 void				KernalInitInterrupts(void);
 void				KernalStopInterrupts(void);
@@ -53,6 +64,7 @@ void				KernalSetInterruptHandler(uint16 uiSlot, KernalInterruptHandler fHandler
 void				KernalClearInterruptHandler(uint16 uiSlot);
 uint32				KernalTicks(void);
 
+extern "C" uint32	KernalCountClockLoops(void) noexcept;		//NMIs masked: the loops between KERNAL_CLOCK_TICKS + 1 of the timer's latches.
 extern "C" void		KernalWaitForInterrupt(void) noexcept;		//With I set: waits for an IRQ or NMI, then lets a pending IRQ be dispatched.
 extern "C" void		KernalRunPendingInterrupts(void) noexcept;	//Runs the handlers deferred while the main memory bus was busy.
 extern "C" void		KernalTakeInterrupts(void) noexcept;		//With I set: lets a pending IRQ be dispatched, without waiting for one.

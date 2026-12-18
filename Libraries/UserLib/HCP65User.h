@@ -244,6 +244,10 @@ extern "C" uint16	KernalSetZone(int16 iMinutes);
 #define KERNAL_TICKS_PER_SECOND		256
 extern "C" uint32	KernalGetTicks(void);
 
+//The program's processor's clock in Hz, which the kernal measures against the timer as it starts, to the nearest kHz:
+//its cycles a second.  A VIA's PHI2 is half of it (HCP65VIABoard.h).
+extern "C" uint32	KernalGetClockRate(void);
+
 //How the program calls reach the kernal: one block, which the kernal reads and writes in the program's memory.
 #define KERNAL_PROGRAM_CALL_START		0
 #define KERNAL_PROGRAM_CALL_WAIT		1
@@ -257,6 +261,7 @@ extern "C" uint32	KernalGetTicks(void);
 #define KERNAL_PROGRAM_CALL_GET_ZONE	9
 #define KERNAL_PROGRAM_CALL_SET_ZONE	10
 #define KERNAL_PROGRAM_CALL_TICKS		11
+#define KERNAL_PROGRAM_CALL_CLOCK_RATE	12
 
 struct SKernalProgramCall
 {
@@ -265,7 +270,7 @@ struct SKernalProgramCall
 	uint32	uiPath;			//+4   Start: the path (in the program's memory).
 	uint32	uiValue;		//+8   Start: the flags (high word).  Wait and sleep: the ticks.  Set zone: the zone.
 	uint32	uiAddress;		//+12  Start: the arguments.  Next: where the SKernalProgramInfo goes.  Get and set time: the clock's registers.
-	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.  Ticks: the ticks.
+	uint32	uiResult;		//+16  Start: the ID.  Wait: the exit code.  ID: the ID.  Get zone: the zone.  Ticks: the ticks.  Clock rate: Hz.
 };
 
 extern "C" uint16	KernalProgramCall(SKernalProgramCall* psCall) noexcept;
@@ -927,7 +932,7 @@ struct SKernalPointerEvent
 //KernalScreenSetPointerImage makes it a transparent image of the program's (KernalScreenAddImage: not direct colour,
 //drawn with its palette, or palette 0 if it has none), copied, its hot spot (the pixel at the place) at (uiSpotX,
 //uiSpotY).  The kernal moves it in the vertical blank, so the image must be one it can move in a blank of the mode: up
-//to 16 by 16 in 640 by 480 and 320 by 240, about 12 by 12 in 800 by 600 and 1024 by 768 (HCP65VideoBoard.h's
+//to 16 by 16 in 640 by 480 and 320 by 240, 10 by 10 in 800 by 600 and 11 by 11 in 1024 by 768 at 20MHz (HCP65VideoBoard.h's
 //VIDEO_POINTER_MOST).  KERNAL_DEVICE_BAD_ARGUMENT for an image it can't be, or a hot spot outside it; a mode that can't
 //move the image has the arrow again.  Image 0 is the kernal's arrow, its hot spot its tip, which it is until set and
 //again when the picture changes hands.

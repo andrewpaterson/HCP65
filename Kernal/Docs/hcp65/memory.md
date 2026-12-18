@@ -136,7 +136,7 @@ of the first one's first byte:
 
 `KernalUnmapBanks(bank, count)` takes back those of the banks the program has and leaves the rest.
 
-On the emulator at 25MHz mapping one bank takes about 3,500 processor cycles from the `COP` to the
+On the emulator at 20MHz mapping one bank takes about 3,500 processor cycles from the `COP` to the
 program running again, and unmapping one about the same; each bank more in the same call adds about
 800 cycles to a mapping and 150 to an unmapping.
 

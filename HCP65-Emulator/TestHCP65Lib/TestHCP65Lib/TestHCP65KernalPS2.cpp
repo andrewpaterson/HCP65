@@ -41,7 +41,7 @@ static bool TestKernalPutPS2Files(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Boots the kernal ROM, at the real board's 25MHz, with the SD Card Board
+// Boots the kernal ROM, at the real board's 20MHz, with the SD Card Board
 // (holding Output/PS2Card.img) and the PS2 Board with a keyboard in port
 // 1 and nothing in port 2.  PS2Test.cpp, as \ps2test.exe, checks the driver
 // and exits 0 if it all did what it should:

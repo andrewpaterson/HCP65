@@ -16,7 +16,7 @@
 #define HCP65_REMAP_TABLE			0x70000		//In MPU RAM: a 256 byte page of physical banks per process.
 #define HCP65_NUM_DEVICE_SLOTS		20			//0 to 19; 8 to 15 do not exist.
 #define HCP65_CRYSTAL_RATE			32768		//The timer and sound crystal, in Hz.
-#define HCP65_DEFAULT_CLOCK_RATE	25000000	//CPU cycles per second: the board's MPU clock (an LTC6903 set to 25MHz).
+#define HCP65_DEFAULT_CLOCK_RATE	20000000	//CPU cycles per second: the board's MPU clock (20MHz).
 #define HCP65_DEBUG_FILL_BYTE		0xCC		//What memory nothing has written holds in fill mode.
 
 
@@ -153,6 +153,7 @@ public:
 	void				MapMainMemory(void);
 	uint64				NumCycles(void) const;
 	uint64				GetClockRate(void) const;
+	void				SetClockRate(uint64 uiClockRate);
 	uint64				DeviceTick(uint64 uiCycle, uint64 uiRate);
 	uint64				CycleOfDeviceTick(uint64 uiTick, uint64 uiRate);
 	uint64				CrystalTick(uint64 uiCycle);

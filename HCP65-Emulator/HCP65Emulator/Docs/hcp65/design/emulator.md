@@ -122,7 +122,7 @@ PulseAudio's simple API, which PulseAudioLib loads at run time (`dlopen` of `lib
 emulator builds and runs without PulseAudio's development files (my choices, 2026-10-31).  The reference build has no
 sound factory, and so no mixer.
 
-The emulator runs at the board's 25MHz ([`CHCP65::GetClockRate`]) in real time.  On 2026-10-31 it played Space
+The emulator runs at the board's 20MHz ([`CHCP65::GetClockRate`]) in real time (25MHz until 2026-12-18).  On 2026-10-31 it played Space
 Debris through modplay at that clock on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at
 `TEST_HCP65_CLOCK=25000000` is meant to check ([below](#testhcp65lib)).
 
@@ -223,7 +223,7 @@ calls.
   WindowInputTester is and the machine a library, HCP65Lib (2026-10-31).  The memory and device map are the KiCad
   schematics' (2026-10-31).
 - The emulator runs at the real clock, 25MHz, and stays there although the small mainboard being built runs at
-  about 12.5MHz (2026-10-31 and 2026-11-05).
+  about 12.5MHz (2026-10-31 and 2026-11-05).  Lowered to 20MHz, and the coprocessors to 36MHz (2026-12-18).
 - A Linux build beside the Windows one, with X11, and host sound by waveOut on Windows and PulseAudio's simple API
   loaded at run time on Linux (my choices, 2026-10-31).
 - The HCP65 runs on a thread of its own, so it keeps running under modal dialogs; the mixer plays on its own thread

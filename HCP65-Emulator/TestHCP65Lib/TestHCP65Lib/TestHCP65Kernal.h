@@ -434,7 +434,7 @@ struct STestKernal
 
 
 //The kernal's SKernalStatus (Kernal/Kernal.h), read from MPU RAM by TestKernalReadStatus: the same members in the same
-//order.  uiClock, the last, is checked after a boot, so a member added to one and not the other is noticed.
+//order.  uiClockRate, the last, is checked after a boot, so a member added to one and not the other is noticed.
 struct STestKernalStatus
 {
 	uint16	uiState;
@@ -463,6 +463,7 @@ struct STestKernalStatus
 	uint16	uiSatelliteDrivers;
 	uint16	uiTables;
 	uint16	uiClock;
+	uint32	uiClockRate;
 };
 
 //Its uiClock: the kernal's KERNAL_CLOCK_* (Kernal/KernalClock.h).
@@ -589,6 +590,7 @@ CHCP65Device* TestKernalBoard(CTestMainboard* pcMainboard, int iSocket, const ch
 
 //The kernal's status as the W65C816 compiler lays SKernalStatus out: its members one after the other, none padded (each
 //is 2 or 4 bytes, and a member is aligned to 2 bytes at most).
+uint32 TestKernalClockRate(uint64 uiClockRate);
 void TestKernalReadStatus(uint8* puiRAM, uint32 uiAddress, STestKernalStatus* psStatus);
 
 //Whether the start up has finished: the start up program ran (or couldn't), or the boot loader or the kernal stopped

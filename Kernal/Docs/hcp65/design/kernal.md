@@ -130,7 +130,8 @@ This replaced a Debug Port board on 2026-11-08, freeing a socket.
 
 [`KernalStartUp`] is the part both images run: it clears the status, sets up the system allocator, scans the
 sockets' device ROMs ([`KernalScanDevices`], [`SKernalDeviceROM`]), gives the memory boards their main memory
-windows ([`KernalInitMainMemory`]), starts the NMI timer ([`KernalInitInterrupts`]), starts the built in drivers
+windows ([`KernalInitMainMemory`]), measures the processor's clock and starts the NMI timer
+([`KernalInitInterrupts`], [below](#the-processors-clock)), starts the built in drivers
 and mounts the first SD card with a FAT volume.  Each step that works says so in the status, so a start up that
 stops says where ([The status](../boot.md#the-status)).  The only built in driver is the SD Card Board's,
 [`CKernalSDCardBoard`], for up to two boards: the boot loader needs it before any file can be read.
@@ -139,6 +140,19 @@ The kernal's `main` then loads the other boards' drivers from the card, starts t
 `\OS\STARTUP.TXT` and runs the program it names as process `$FF`.  When that program exits it records its heaps'
 peaks in the status for the tests.  The boot loader instead puts every board back in reset and stops the interrupts
 ([`KernalStopDrivers`], [`KernalStopInterrupts`]) before it copies OS.SYS's vectors over its own and jumps.
+
+### The processor's clock
+
+The kernal doesn't assume the processor's clock: it measures it against the 32.768kHz timer each time it starts,
+on every processor, so the same OS.SYS runs at whatever the board's oscillator is set to (20MHz, or the emulator's
+`<Mainboard ClockRate>`).  [`KernalInitInterrupts`] sets the timer to its fastest tick (3.90625ms) and, with NMIs
+masked, [`KernalCountClockLoops`] (`KernalInterrupts.asm`) waits for the timer's latch in NMI State and counts a
+loop of known cycles until it has latched 16 more times, 62.5ms.  The loop's cycles, the start's, each tick's and
+each time X wraps are the W65C816's cycle counts ([`KERNAL_CLOCK_LOOP_CYCLES`] and the rest, `KernalInterrupts.h`);
+the count is good to a loop's 14 cycles at either end, 224Hz, and the rate is rounded to the nearest kHz.  It is
+[`guiKernalClockRate`], exported to drivers, the status's `uiClockRate`, and a program's [`KernalGetClockRate()`].
+The Video Board's driver works out its modes' cycles a line from it (`gauiVideoLineCycles`, for the pointer's moves
+in the blank).  It adds up to 66ms to a start; at the tests' 4GHz that is 266M cycles of the emulator's time.
 
 ### On Mainboard Full
 
@@ -763,7 +777,7 @@ read, write or blit of the frame, if the blank couldn't) takes it out of the fra
 finds it there.  The rows are copied and drawn by assembly (`VideoBoardPointer.asm`): the C++ took 37 lines of 640 by
 480's 45-line blank to move the arrow, the assembly 11,800 cycles, 15 lines.  A move costs about 2,500 cycles, 77 a
 pixel and 200 a row, so an image is at most 16 by 16 and one a mode's blank can't move isn't taken: 800 by 600's blank
-is 28 lines, 18,500 cycles.  The image and what is kept are in one bank of the kernal's main memory, which the handler
+is 28 lines, 14,800 cycles at 20MHz (18,500 at 25MHz), which takes 10 by 10 (12 by 12 at 25MHz).  The image and what is kept are in one bank of the kernal's main memory, which the handler
 reaches only while the bus is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn't touch
 main memory while a board has the bus, and it can't be put off, as a move after the blank would be seen.  It relies on
 the board taking a change of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
@@ -825,6 +839,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 ## Decisions
 
 - The start up in W65C816 assembly, the rest C++ through the project's compiler (2026-10-31).
+- The processor's clock is measured at boot against the timer, rounded to the nearest kHz, and programs ask for it
+  with a kernel call, [`KernalGetClockRate()`]; the emulator's is the description's `<Mainboard ClockRate>`, 20MHz
+  without it (2026-12-18).
 - Kernel calls are `COP n` with the call in the signature byte; `BRK` is kept for breakpoints (2026-10-31).
 - Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31); since
   2026-12-09 up to 13 with a scheduler (`MultiprocessingPlan.txt` Q2 to Q8: round robin with the foreground woken

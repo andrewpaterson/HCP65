@@ -15,9 +15,13 @@ static const SVideoMode	gasVideoModes[VIDEO_NUM_MODES] =
 	{ VIDEO_CLOCK_ENABLE | 2, VIDEO_FLAG_VSYNC_NEGATIVE | VIDEO_FLAG_HSYNC_NEGATIVE, 2, { 80, 82, 94, 100 }, { 480, 490, 492, 525 } },
 };
 
-//The MPU's cycles in a line of each mode, at its 25MHz: a line's pixel clocks (the last horizontal count, by 8) at the
-//mode's clock.  For the pointer's moves in the blank (VideoBoardPointer.cpp's PointerFits).
-const uint16	gauiVideoLineCycles[VIDEO_NUM_MODES] = { 795, 660, 517, 795 };
+//Clock Select's pixel clocks (its low three bits), in Hz: the board's four oscillators and each halved.
+static const uint32		gauiVideoPixelClocks[8] = { 12587500, 20000000, 25175000, 32500000, 37125000, 40000000, 65000000, 74250000 };
+
+//The MPU's cycles in a line of each mode, from the clock the kernal measured (Init): a line's pixel clocks (the last
+//horizontal count, by 8) at the mode's clock, rounded up.  For the pointer's moves in the blank (VideoBoardPointer.cpp's
+//PointerFits).
+uint32	gauiVideoLineCycles[VIDEO_NUM_MODES];
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -29,8 +33,17 @@ const uint16	gauiVideoLineCycles[VIDEO_NUM_MODES] = { 795, 660, 517, 795 };
 uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 {
 	uint16	uiResult;
+	uint64	uiPixels;
+	uint32	uiPixelClock;
+	int		i;
 
 	uiResult = CKernalDriver::Init(psDevice, uiSlot);
+	for (i = 0; i < VIDEO_NUM_MODES; i++)
+	{
+		uiPixelClock = gauiVideoPixelClocks[gasVideoModes[i].uiClockSelect & 0x07];
+		uiPixels = 8 * (uint64)gasVideoModes[i].auiHorizontal[3];
+		gauiVideoLineCycles[i] = (uint32)((uiPixels * guiKernalClockRate + uiPixelClock - 1) / uiPixelClock);
+	}
 	mbSeparateUnits = false;
 	muiMode = 0xFF;
 	muiFontSize = 0;

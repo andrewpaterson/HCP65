@@ -15,5 +15,9 @@ The processors take turns, each running a short burst of cycles, so they keep on
 processors race each other on main memory, the description's `<Mainboard Interleave="Instruction">` is the exact
 mode: each processor runs one instruction in turn.
 
+The processors' clock is 20MHz, the board's; `<Mainboard ClockRate="12500000">` (in Hz) runs every processor at
+another.  The kernal measures the clock as it starts, so programs see the rate the description gives
+([`KernalGetClockRate()`]).  A Coprocessor Board's clock is its own `ClockRate`, 36MHz without it.
+
 In the debugger the Processors window lists MPU0, MPU1 and MPU2 (see
 [Debugging on Mainboard Full](../ide/debugging.md#debugging-on-mainboard-full)).

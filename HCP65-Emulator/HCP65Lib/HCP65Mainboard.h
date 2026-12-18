@@ -43,6 +43,8 @@ enum EHCP65Mainboard
 //The boards plugged into an HCP65's device sockets, from an XML description:
 //
 //  <Mainboard Type="Small">				Small, Any or Full; Full may have Interleave="Instruction" or a burst in cycles.
+//											ClockRate="Hz", optional: every processor's clock (else the HCP65's own,
+//											HCP65_DEFAULT_CLOCK_RATE unless its Init was given another).
 //    <Processor Index="0">					One per processor socket; Index defaults to 0.
 //      <Board Socket="3" Type="SD Card Board">
 //        <Card Socket="0" File="SDCard.img"/>		Up to four, sockets 0 to 3.
@@ -88,6 +90,7 @@ protected:
 	const char*		maaszTypes[HCP65_MAINBOARD_MAX_PROCESSORS][HCP65_NUM_DEVICE_SLOTS];	//Each board's Type.
 	bool			mabFitted[HCP65_MAINBOARD_MAX_PROCESSORS];	//Which processor sockets have a processor board.
 	uint64			muiBurst;								//Interleave's: the machine's burst, 0 for its own.
+	uint32			muiClockRate;							//ClockRate's: the processors' clock in Hz, 0 for the HCP65's own.
 	CHCP65ProcessorFullDevice*	mpcFullDevice;					//Mainboard Full's, NULL on the others.
 	CHCP65ProcessorSmallDevice*	mapcSmallDevices[HCP65_MAINBOARD_MAX_PROCESSORS];	//MPU1's and MPU2's.
 	CHCP65ClockDevice*	mpcClockDevice;							//Plugged in on Small and Full only.
@@ -115,6 +118,8 @@ public:
 	bool			SetType(EHCP65Mainboard eType);
 	uint64			GetBurst(void) const;
 	void			SetBurst(uint64 uiBurst);
+	uint32			GetClockRate(void) const;
+	void			SetClockRate(uint32 uiClockRate);
 	bool			IsFitted(int iProcessor) const;
 	void			SetFitted(int iProcessor, bool bFitted);
 	CHCP65Device*	GetBoard(int iSocket, int iProcessor = 0);
