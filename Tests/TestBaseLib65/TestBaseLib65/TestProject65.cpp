@@ -56,7 +56,10 @@
 //The W65C816's code is bigger: its program may go to 0080:0000, and Libc65's heap starts after it.
 #define TEST_PROJECT_W65C816_PROGRAM_LIMIT	0x800000
 
-#define TEST_PROJECT65_MAX_STEPS		4000000000ULL
+//The instructions a program may run before it is taken to be stuck (TEST_PROJECT65_STEPS=millions overrides it): a hang
+//costs a few minutes at most.  TestSupportLib's TestMeshEdgeCollapseSphereAttributes runs 4,000 to 4,050 million on the
+//W65C816.
+#define TEST_PROJECT65_MAX_STEPS		6000000000ULL
 
 //How many programs run side by side, each on its own thread with its own emulator and copy of the test project's
 //directory (TEST_PROJECT65_RUNS=n, 1 for one after another).  The profile, TEST_PROJECT65_CYCLES and
