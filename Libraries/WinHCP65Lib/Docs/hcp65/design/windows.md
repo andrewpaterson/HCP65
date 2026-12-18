@@ -126,9 +126,16 @@ SupportLib's font is three files, two of them text and one a PNG, and took 26 se
 inflated and unfiltered, the glyphs and their cels parsed.  The host reads those and writes one file
 ([`WinHCP65WriteFont`]): the font's name and sizes, each glyph's key, step and place in the picture in binary, and
 the picture's coverage, a byte a pixel.  [`WinHCP65ReadFont`] makes the same font from it through SupportLib's own
-[`CFontDescription::PutGlyph`] and [`CFont`], white, its picture four bytes a pixel as SupportLib's reader makes it,
+[`CFontDescription::PutGlyph`] and [`CFont`], its picture four bytes a pixel as SupportLib's reader makes it,
 because SupportLib's blitters draw it.  The file is for the HCP65 only (the user's ruling, 2026-12-11); its layout is
 in [`WinHCP65Lib/WinHCP65Font.h`].
+
+The font is made in the colour it is given, which is the colour its text is drawn in: [`CWinHCP65TextBlitter`] takes
+each pixel of the picture to the palette's nearest colour and its opacity as coverage, and the edge is smooth only if
+that colour on the background is one of the palette's pairs ([`VIDEO_WINDOW_PAIRS`]).  A program gives its theme the
+font in the theme's text colour, [`TC_Text`], as the Jewel theme has it on the PC, so the text is smooth on the panel,
+the menu bar and a hovered row.  White is for a font SupportLib's [`CFontColours`] recolours.  The reader writes every
+pixel's colour as it reads the coverage, so a colour costs nothing more.
 
 ## Input
 

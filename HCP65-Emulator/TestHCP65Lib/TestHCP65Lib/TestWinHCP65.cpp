@@ -30,6 +30,7 @@
 #include "BaseLib/GlobalMemoryAllocator.h"
 #include "SupportLib/ColourARGB32.h"
 #include "SupportLib/FontReader.h"
+#include "SupportLib/FontColours.h"
 #include "SupportLib/TrueTypeFontFactory.h"
 #include "SupportLib/FontDescription.h"
 #include "WindowLib/Window.h"
@@ -646,7 +647,7 @@ void TestWinHCP65FontManyGlyphs(void)
 
 	szFile.Init(TestKernalOutput("Many.font65"));
 	AssertTrue(TestWinHCP65WriteManyGlyphsFont(szFile.Text(), TEST_WIN_HCP65_MANY_GLYPHS));
-	pRead = WinHCP65ReadFont(szFile.Text());
+	pRead = WinHCP65ReadFont(szFile.Text(), FONT_COLOURS_WHITE);
 	AssertTrue(pRead.IsNotNull());
 	if (pRead.IsNotNull())
 	{
@@ -1097,8 +1098,8 @@ void TestWinHCP65SmallFont(void)
 
 	DataIOInit();
 	ObjectsInit();
-	pSmall = WinHCP65ReadFont(szSmall.Text());
-	pLarge = WinHCP65ReadFont(szLarge.Text());
+	pSmall = WinHCP65ReadFont(szSmall.Text(), FONT_COLOURS_WHITE);
+	pLarge = WinHCP65ReadFont(szLarge.Text(), FONT_COLOURS_WHITE);
 	AssertTrue(pSmall.IsNotNull());
 	AssertTrue(pLarge.IsNotNull());
 	if (pSmall.IsNotNull() && pLarge.IsNotNull())
@@ -1165,7 +1166,7 @@ void TestWinHCP65Font(void)
 	pMade = TestWinHCP65ReadFont(TEST_WIN_HCP65_FONT_ROOT, TEST_WIN_HCP65_FONT);
 	AssertTrue(pMade.IsNotNull());
 	AssertTrue(WinHCP65WriteFont(pMade, szFile.Text()));
-	pRead = WinHCP65ReadFont(szFile.Text());
+	pRead = WinHCP65ReadFont(szFile.Text(), FONT_COLOURS_WHITE);
 	AssertTrue(pRead.IsNotNull());
 	if (pMade.IsNotNull() && pRead.IsNotNull())
 	{
@@ -1262,7 +1263,7 @@ void TestWinHCP65Font(void)
 	AssertTrue(cFile.WriteData(pvFile, uiSize - 100));
 	cFile.Close();
 	cFile.Kill();
-	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+	AssertTrue(WinHCP65ReadFont(szShort.Text(), FONT_COLOURS_WHITE).IsNull());
 
 	//The first glyph's right past the picture's (the glyph after the header, its rectangle after its key's length,
 	//its key and its step), then put back.
@@ -1271,15 +1272,15 @@ void TestWinHCP65Font(void)
 	uiRight = TestWinHCP65Uint16(pvFile, uiGlyph + 4);
 	TestWinHCP65SetUint16(pvFile, uiGlyph + 4, (uint16)(TestWinHCP65Uint16(pvFile, uiHeader - 6) + 1));
 	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
-	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
+	AssertTrue(WinHCP65ReadFont(szShort.Text(), FONT_COLOURS_WHITE).IsNull());
 	TestWinHCP65SetUint16(pvFile, uiGlyph + 4, uiRight);
 	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
-	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNotNull());
+	AssertTrue(WinHCP65ReadFont(szShort.Text(), FONT_COLOURS_WHITE).IsNotNull());
 
 	((char*)pvFile)[0] = 'X';
 	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
-	AssertTrue(WinHCP65ReadFont(szShort.Text()).IsNull());
-	AssertTrue(WinHCP65ReadFont(TestKernalOutput("NoSuch.font65")).IsNull());
+	AssertTrue(WinHCP65ReadFont(szShort.Text(), FONT_COLOURS_WHITE).IsNull());
+	AssertTrue(WinHCP65ReadFont(TestKernalOutput("NoSuch.font65"), FONT_COLOURS_WHITE).IsNull());
 	free(pvFile);
 
 	szShort.Kill();
@@ -1290,6 +1291,110 @@ void TestWinHCP65Font(void)
 	ObjectsFlush();
 	ObjectsKill();
 	DataIOKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65's own font read in the theme's text colour (DRGViewerFixes
+// F1): every pixel of its picture is that colour, its opacity the white
+// font's, and its glyphs and sizes are the white font's.  The colour isn't
+// in the file: written again, the file is the same.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWinHCP65FontColour(void)
+{
+	Ptr<CFont>			pWhite;
+	Ptr<CFont>			pText;
+	CChars				szFile;
+	CChars				szAgain;
+	CFileBasic			cFile;
+	ARGB32				sText;
+	uint8				uiRed;
+	uint8				uiGreen;
+	uint8				uiBlue;
+	uint8*				puiWhite;
+	uint8*				puiText;
+	void*				pvFile;
+	void*				pvAgain;
+	size				uiSize;
+	size				uiPixels;
+	size				uiWrong;
+	size				i;
+
+	szFile.Init(TestKernalOutput("Inter12Colour.font65"));
+	szAgain.Init(TestKernalOutput("Inter12ColourAgain.font65"));
+	AssertTrue(TestWinHCP65WriteSmallFontFile(szFile.Text()));
+
+	DataIOInit();
+	ObjectsInit();
+
+	sText = CJewelTheme::GetDarkColour(TC_Text);
+	uiRed = Get8BitRedColour(sText);
+	uiGreen = Get8BitGreenColour(sText);
+	uiBlue = Get8BitBlueColour(sText);
+	AssertFalse((uiRed == 0xFF) && (uiGreen == 0xFF) && (uiBlue == 0xFF));
+
+	pWhite = WinHCP65ReadFont(szFile.Text(), FONT_COLOURS_WHITE);
+	pText = WinHCP65ReadFont(szFile.Text(), sText);
+	AssertTrue(pWhite.IsNotNull());
+	AssertTrue(pText.IsNotNull());
+	if (pWhite.IsNotNull() && pText.IsNotNull())
+	{
+		AssertString(pWhite->GetFontName(), pText->GetFontName());
+		AssertInt(pWhite->GetSpaceWidth(), pText->GetSpaceWidth());
+		AssertInt(pWhite->GetAscent(), pText->GetAscent());
+		AssertInt(pWhite->GetDescent(), pText->GetDescent());
+		AssertSize(pWhite->NumGlyphs(), pText->NumGlyphs());
+		AssertSize(pWhite->CalculateWidth("File View"), pText->CalculateWidth("File View"));
+		AssertInt((int)pWhite->GetImage()->GetWidth(), (int)pText->GetImage()->GetWidth());
+		AssertInt((int)pWhite->GetImage()->GetHeight(), (int)pText->GetImage()->GetHeight());
+		AssertSize(4, pText->GetImage()->GetPixelByteStride());
+
+		//Opacity, red, green and blue.
+		uiPixels = (size)pWhite->GetImage()->GetWidth() * pWhite->GetImage()->GetHeight();
+		puiWhite = (uint8*)pWhite->GetImage()->GetData();
+		puiText = (uint8*)pText->GetImage()->GetData();
+		uiWrong = 0;
+		for (i = 0; i < uiPixels; i++)
+		{
+			if ((puiText[i * 4] != puiWhite[i * 4]) || (puiText[i * 4 + 1] != uiRed) || (puiText[i * 4 + 2] != uiGreen) || (puiText[i * 4 + 3] != uiBlue))
+			{
+				uiWrong++;
+			}
+		}
+		AssertSize(0, uiWrong);
+		AssertTrue(pText->GetGlyph((uint16)'F', 1).IsNotNull());
+
+		AssertTrue(WinHCP65WriteFont(pText, szAgain.Text()));
+	}
+	pWhite = NULL;
+	pText = NULL;
+
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+
+	cFile.Init(DiskFile(szFile.Text()));
+	AssertTrue(cFile.Open(EFM_Read));
+	uiSize = (size)cFile.Size();
+	pvFile = malloc(uiSize);
+	AssertTrue(cFile.ReadData(pvFile, uiSize));
+	cFile.Close();
+	cFile.Kill();
+	cFile.Init(DiskFile(szAgain.Text()));
+	AssertTrue(cFile.Open(EFM_Read));
+	AssertSize(uiSize, (size)cFile.Size());
+	pvAgain = malloc(uiSize);
+	AssertTrue(cFile.ReadData(pvAgain, uiSize));
+	AssertInt(0, memcmp(pvFile, pvAgain, uiSize));
+	free(pvAgain);
+	free(pvFile);
+	cFile.Close();
+	cFile.Kill();
+
+	szAgain.Kill();
+	szFile.Kill();
 }
 
 
@@ -1828,6 +1933,7 @@ void TestWinHCP65(void)
 	TestWinHCP65Theme();
 	TestWinHCP65SmallFont();
 	TestWinHCP65Font();
+	TestWinHCP65FontColour();
 	TestWinHCP65FontManyGlyphs();
 	TestWinHCP65ManyWindows();
 	TestWinHCP65ReadPixels();

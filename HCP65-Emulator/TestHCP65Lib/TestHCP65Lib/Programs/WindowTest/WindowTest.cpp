@@ -34,6 +34,7 @@
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "StandardLib/Objects.h"
 #include "StandardLib/ClassDefines.h"
+#include "SupportLib/FontColours.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowTick.h"
 #include "WindowLib/Canvas.h"
@@ -369,7 +370,7 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 
 	iResult = 0;
 	KernalPutValue(WINDOW_TEST_STAGE_FONT);
-	pFont = WinHCP65ReadFont(WINDOW_TEST_FONT);
+	pFont = WinHCP65ReadFont(WINDOW_TEST_FONT, FONT_COLOURS_WHITE);
 	if (pFont.IsNotNull())
 	{
 		KernalPutValue(WINDOW_TEST_STAGE_THEME);
@@ -512,7 +513,7 @@ static int WindowTestFiles(void)
 	int					iResult;
 
 	iResult = 0;
-	pFont = WinHCP65ReadFont(WINDOW_TEST_MANY_FONT);
+	pFont = WinHCP65ReadFont(WINDOW_TEST_MANY_FONT, FONT_COLOURS_WHITE);
 	if (pFont.IsNull() || (pFont->NumGlyphs() != WINDOW_TEST_MANY_GLYPHS))
 	{
 		iResult = WINDOW_TEST_MANY_WRONG;

@@ -140,11 +140,12 @@ static bool WinHCP65FontRectangleInside(int16* ai, uint16 uiWidth, uint16 uiHeig
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The font WinHCP65WriteFont wrote, white.  NULL if the file can't be
-// read or isn't one.
+// The font WinHCP65WriteFont wrote, in sColour's red, green and blue (its
+// alpha is ignored: the coverage is the opacity).  NULL if the file can't
+// be read or isn't one.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
+Ptr<CFont> WinHCP65ReadFont(const char* szFileName, ARGB32 sColour)
 {
 	CFileBasic				cDisk;
 	CFileBasic				cFile;
@@ -163,6 +164,9 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	uint8*					puiGlyphs;
 	uint8*					puiCoverage;
 	uint8*					puiPixel;
+	uint8					uiRed;
+	uint8					uiGreen;
+	uint8					uiBlue;
 	uint8					uiKeyLength;
 	uint8					auiKey[WIN_HCP65_FONT_KEY_MOST];
 	int16					iStep;
@@ -193,7 +197,7 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	bResult = bResult && cDisk.ReadInt16(&uiWidth) && cDisk.ReadInt16(&uiHeight) && cDisk.ReadInt16(&uiGlyphs) && (uiWidth != 0) && (uiHeight != 0);
 
 	//The glyphs all at once, then the coverage a part at a time, each byte a pixel of the font's picture: its
-	//opacity, then white, as SupportLib's FontReader makes one.  The glyphs' bytes can pass 64KB (past 2,114 glyphs),
+	//opacity, then the colour (white as SupportLib's FontReader makes one).  The glyphs' bytes can pass 64KB (past 2,114 glyphs),
 	//so they are an lsize, which malloc takes as malloc32's on the W65C816.
 	puiGlyphs = NULL;
 	puiCoverage = NULL;
@@ -212,6 +216,9 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 	if (bResult)
 	{
 		puiPixel = (uint8*)pImage->GetData();
+		uiRed = Get8BitRedColour(sColour);
+		uiGreen = Get8BitGreenColour(sColour);
+		uiBlue = Get8BitBlueColour(sColour);
 		uiPixels = (lsize)uiWidth * uiHeight;
 		for (uiDone = 0; bResult && (uiDone < uiPixels); uiDone += uiPart)
 		{
@@ -220,9 +227,9 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName)
 			for (i = 0; i < uiPart; i++)
 			{
 				puiPixel[0] = puiCoverage[i];
-				puiPixel[1] = 0xFF;
-				puiPixel[2] = 0xFF;
-				puiPixel[3] = 0xFF;
+				puiPixel[1] = uiRed;
+				puiPixel[2] = uiGreen;
+				puiPixel[3] = uiBlue;
 				puiPixel += 4;
 			}
 		}

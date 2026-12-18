@@ -1436,7 +1436,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	size						uiMismatches;
 
 	DRGViewStage(DRG_VIEW_STAGE_WINDOW);
-	pFont = WinHCP65ReadFont(DRG_VIEW_FONT);
+	pFont = WinHCP65ReadFont(DRG_VIEW_FONT, FONT_COLOURS_WHITE);
 	if (pFont.IsNull())
 	{
 		return DRG_VIEW_NO_FONT;
