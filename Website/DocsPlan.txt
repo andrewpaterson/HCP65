@@ -1,5 +1,5 @@
-Status: in progress 2026-12-07 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand
-Next: H4, the running IDE serving its index over MCP ("Later")
+Status: in progress 2026-12-18 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J (class and method pages) planned 2026-12-18, not built
+Next: H4, the running IDE serving its index over MCP ("Later"); J7, the maps pilot, once DiagramPlan.txt's C and F are built
 Waiting on the user: H5: llms.txt only if the site is published
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
@@ -581,12 +581,62 @@ I. Files that aren't source
   nets (CKicadSchemLogicimConverter::IsSupplyNet, with CommonLibraries' PowerPlan.txt).  --decode is Linux only.
 
 
+J. Class and method pages
+-------------------------
+  Every class in a library header gets a page: its written description, next to its code (decision 2), with its
+  member list and the diagram around it generated from our own index (line 142: the no was to Doxygen).  Planned
+  2026-12-18, nothing built.  The diagrams are CommonLibraries' Libraries/SupportLib/DiagramPlan.txt; which classes
+  a diagram shows, and how important a method is, is HCP65-IDE's ClassExplorerPlan.txt's shared importance function.
+  Decided 2026-12-18:
+  - The description is a .md next to its header (or its unit if it has no header), one a header.
+  - Which classes: every class or struct declared in a header under a Libraries folder; applications', tests' and
+    .cpp-only classes are left out (their design pages describe them).
+  - A class's header comment is one line, and its .md's first sentence matches it: "A one line comment matching
+    the first of the .md seems like a reasonable compromise."
+  - Coverage: "Method coverage needs to be strict on methods that the documentation already documents ... However
+    there does need to be some way of warning that an 'important' new method is not documented."  The initial
+    write-up is Claude's ("You are going to have the 'joy' of writing the initial documentation"), the library
+    methods being mostly stable.
+  - A page a class at /libraries/<lib>/classes/<Class>/ (as recommended): its URL follows the class, not its
+    header.
+  - The pilot is SupportLib's maps (as recommended).
+  J1: SpriteMap.md beside SpriteMap.h, a section a class it declares.  A class's heading is a reference,
+      ## [`CSpriteMap`], a method's ### [`CSpriteMap::AddSprite`].  An item of its header's project (decision 10),
+      shown under its header in the IDE's Solution Explorer and in the .vcxproj.filters.
+  J2: The gatherer maps each library's header .md files (outside the Docs folders) to class pages at
+      /libraries/<lib>/classes/<Class>/ (/libraries/supportlib/classes/CSpriteMap/), a header's .md split by its
+      class sections; a small helper struct (SSprite) stays a section of its main class's page.
+  J3: Generated around the description: the member list, each member linked to its line on GitHub; the diagram
+      around the class, its boxes linking to their classes' pages; a link to its area's design page, from the
+      header's //Design page: line.
+  J4: Checks.  A documented method is strict: a heading naming nothing fails the build (removed, or renamed outside
+      the IDE), and so does a description whose parameter list no longer matches the declaration's names and
+      order.  The .md's first sentence is the header's one-line class comment (white space aside), or the build
+      fails; a longer comment keeps its first line and the rest moves into the .md.  An important new method left
+      undocumented is a warning: a public method new since the last build, in a described class, ranked by the
+      shared importance function (for a method: its callers outside its class and library), shown by the commit's
+      analysis run and by the site build.  Everything else undocumented is only listed, as check_test_coverage.py
+      -left lists untested cases.
+  J5: The IDE: Rename already updates the headings (E); RenameFile carries the .md with its header; the preview
+      shows a class page as the site will.
+  J6: The initial write-up, by Claude, library by library, each library reviewed by the user before it is
+      committed: 4,706 classes and 35,488 methods are declared in the libraries' headers (DirectXLib and WorldLib
+      left out; protected and private methods included).  What reading the code leaves uncertain is marked, not
+      guessed.
+  J7: The pilot, first: SupportLib's maps (CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap), trying J1 to
+      J5; the same classes as DiagramPlan.txt's CSpriteMap example (F4), so the diagram, the class pages and their
+      links are tried together.
+  Check: a class page's headings all resolve, its first sentence is its header's comment, and a documented
+  method's parameters are the declaration's; an undocumented important new method is warned of.
+
+
 Order
 -----
 
 H1 first (cheap, independent, helps every session).  Then A, B, D in that order: B needs A's map, D needs B's final
 paths.  C can go any time after A.  E after D (it reuses D's resolver).  G (with the rest of H3) after B and D, area
-by area.  F, I and the rest of H after E, in any order.
+by area.  F, I and the rest of H after E, in any order.  J after DiagramPlan.txt's B, C and F and
+ClassExplorerPlan.txt's step 0 (the diagrams and the importance function), J7 first.
 
 
 What is mine to decide
