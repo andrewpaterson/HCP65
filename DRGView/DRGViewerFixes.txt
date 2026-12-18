@@ -1,6 +1,6 @@
-Status: not started 2026-12-17 — F1 planned, the menu bar's text
+Status: not started 2026-12-18 — F1 planned: WinHCP65ReadFont reads the font in the theme's text colour
 Next: F1 step 1
-Waiting on the user: the word to start; Q1, Q2
+Waiting on the user: the word to start; Q1
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -13,33 +13,72 @@ F1  The menu bar's text has hard edges
 
 Seen: "File" and "View" aren't anti-aliased; the status line's text is.
 
-Cause: DRGView gives the theme its white font.  White on the menu bar (#27282E) isn't one of the window palette's 32
-text pairs (VIDEO_WINDOW_PAIRS), so CWinHCP65Colours::Edge snaps each edge to the text or the background.
+Cause: the HCP65 draws text in the colour of the font's picture.  CWinHCP65TextBlitter takes each pixel's red, green
+and blue to the window palette's nearest entry and its opacity as coverage, and CWinHCP65Colours::Edge shades the
+edge only when that text colour on the background is one of the 32 pairs (VIDEO_WINDOW_PAIRS).  WinHCP65ReadFont
+always makes its font white (TC_BrightText), and DRGView gives that one font to the theme, the status bar and the
+chooser's look.  White is paired with the panel, the editor, the accent, the accent's hover and the selection, but
+not the menu bar (#27282E) or the hovered row, so there its edges snap to the text or the background.  The status
+line is on the panel, so it is smooth.
 
-Fix: give the theme a font in its own text colour, TC_Text (#DFE1E5).  That pair is in the palette for the panel, the
-menu bar, the hovered row, the selection and the editor.
+Fix: WinHCP65ReadFont takes the colour to fill the picture with, and DRGView reads its font in the theme's text
+colour, TC_Text (#DFE1E5), as the Jewel theme has it on the PC (CJewelTheme::CreateDarkTheme with CFontColours'
+TC_Text font).  TC_Text is paired with the panel, the editor, the menu bar, the hovered row, the selection, the caret
+line and the search match.  The reader already writes every pixel's red, green and blue, so the colour costs it
+nothing more.
 
-Not doing: changing the 32 pairs.  They are settled (DRGViewPlan Q3), and the driver stays as it is.
+DRGView keeps only the TC_Text font.  The chooser takes its labels', buttons', fields' and list's text from the
+theme's font (CFileChooser, CButton), not from the look: SDialogLook's font is the dim font, for ChooserPopup's,
+PromptPopup's, KeymapPage's and PasteHistoryDialog's labels, and CFileChooser and CDialog draw none of those.  So
+the white font has no use left, and no second picture is made: the memory and the start-up stay as they are.
+
+Not doing:
+
+- CFontColours on the HCP65: a second 58KB picture (Inter 12's is 512 by 29, four bytes a pixel) and a pass over its
+  14,848 pixels through SupportLib's image accessors, a call a pixel.
+- Pairing white with the menu bar and the hovered row: the palette is full (64 colours and 32 pairs of six shades,
+  256 entries), so two pairs would go from palette 0, which every window program shares; the pairs are settled
+  (DRGViewPlan Q3), and the Jewel theme's menu text is TC_Text, not white.
+- A file format change: the file keeps only coverage, as it does now, and WIN_HCP65_FONT_MAGIC stays WHF2.  The card's
+  Inter12.font65 is unchanged.
 
 Steps:
 
-1. Test first, in TestHCP65KernalDRGView.cpp: count the edge shades in the menu bar, as TestKernalWindowTextEdges does
-   for WindowTest.  It should fail today.
-2. DRGView.cpp, DRGViewShow: make the TC_Text font with CFontColours; use it for the theme and the status line.
-3. Keep the white font for the chooser's SDialogLook, which is given it separately from the theme.
-4. Look at the menu bar, an open menu, a hovered item, the status line and File > Open's chooser.
-5. Measure the start-up's cycles and memory before and after: recolouring copies the font's picture on the HCP65.
-6. Run the DRGView and Window test groups, then remake the card and check it in the emulator.
+1. Tests first.
+   a. TestHCP65KernalDRGView.cpp: count the edge shades in the menu bar's rows of a frame, as
+      TestKernalWindowTextEdges does for WindowTest's text, and assert there are some.  TestKernalWindowEntry and
+      TestKernalWindowPixel are static in TestHCP65KernalWindow.cpp: share them through TestHCP65KernalFrames.h or a
+      header of their own.  Do the same for the View menu's hovered item in TEST_DRGVIEW_MENU_FRAME.  Both fail today.
+   b. TestWinHCP65.cpp, TestWinHCP65Font: read Inter14.font65 white and in TC_Text.  Each of the coloured font's
+      pixels has TC_Text's red, green and blue and the white font's opacity, and its glyphs and metrics are the
+      white font's.  This one fails to compile until step 2.
+2. WinHCP65Lib, WinHCP65Font: WinHCP65ReadFont(const char* szFileName, ARGB32 sColour).  The colour's red, green and
+   blue are taken out once, before the loop over the coverage, and written in place of 0xFF; its alpha is ignored
+   (the coverage is the opacity).  Every caller passes the colour, no default argument (my choice: a reader of the
+   call sees the colour): TestWinHCP65.cpp's and WindowTest.cpp's pass FONT_COLOURS_WHITE, so their fonts and
+   frames are as before.
+3. The font's documentation: WinHCP65Font.h's comment and windows.md's "The font" say the font is made in the colour
+   it is given, white for SupportLib's CFontColours.
+4. DRGView.cpp, DRGViewShow: read DRG_VIEW_FONT in CJewelTheme::GetDarkColour(TC_Text) and give it to the theme, the
+   status bar and the chooser's look, as now.  DRG_VIEW_FONT's comment says it is read in the theme's text colour.
+5. Measure WinHCP65ReadFont's cycles in DRGView's start-up before and after (Release x64, the DRGView group, the run
+   folders' paths the same length): the loop writes three bytes it holds in place of a constant, so any change
+   should be small.  Say so in step 6's commit if it isn't.
+6. Run TestHCP65Lib's DRGView and Window groups and its WinHCP65 tests; rebuild drgview.exe and check
+   DRGView.hcp65card in the emulator: the menu bar, an open menu, a hovered item, the status line, and File > Open's
+   chooser with its buttons, list, hovered row and Look In.
+
+Commits: step 1b with step 2 (the reader's change and its test), step 3 with them; step 1a with step 4 (DRGView's
+change and its test).  The plan's status lines are updated in the last.
 
 Risks:
 
-- The chooser's default button is blue (TC_Accent), and only white has a pair there.  Its caption is smooth now and
-  would get hard edges.
+- The chooser's default button is blue (TC_Accent).  TC_Text isn't paired with it, only white is, so its caption
+  goes from smooth to hard edges.  Its other buttons are on the panel, so they stay smooth.
 - The status line's text goes from white to light grey, as the theme intends.
 
 Questions:
 
-Q1  The default button's caption: (a) accept hard edges, or (b) keep it white with a font of its own, which probably
-    means a WindowLib change?  Recommended: (a), then judge it on screen.
-Q2  If recolouring is slow in step 5, may WinHCP65ReadFont take a colour and fill it in as it reads?  That avoids the
-    second pass over the picture.
+Q1  The default button's caption: (a) accept hard edges, or (b) keep it white, which means a WindowLib change (CButton
+    takes every caption from the theme's one font, so a default button would need a font of its own)?
+    Recommended: (a), then judge it on screen in step 6.
