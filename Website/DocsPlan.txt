@@ -602,7 +602,9 @@ J. Class and method pages
   - The pilot is SupportLib's maps (as recommended).
   - Helpers are sections: a class or struct used only by classes in its own header (SSprite, used only by
     CSpriteMap) is a section of its main class's page, not a page of its own; "with the tiny change that the IDE
-    refactoring tools are going to have to be documentation aware" (J5).
+    refactoring tools are going to have to be documentation aware" (J5).  Old links to a page or anchor that has
+    moved aren't kept working: "they should only be referenced from the website itself (which can check / update
+    old links)."
   J1: SpriteMap.md beside SpriteMap.h, a section a class it declares.  A class's heading is a reference,
       ## [`CSpriteMap`], a method's ### [`CSpriteMap::AddSprite`].  An item of its header's project (decision 10),
       in its header's filter in the .vcxproj.filters (a filter is a folder: it can't nest one file under another);
@@ -610,9 +612,11 @@ J. Class and method pages
   J2: The gatherer maps each library's header .md files (outside the Docs folders) to class pages at
       /libraries/<lib>/classes/<Class>/ (/libraries/supportlib/classes/CSpriteMap/), a header's .md split by its
       class sections; a helper (a class or struct only its own header's classes use, as SSprite) is a section of
-      its main class's page.  Proposed, not decided: the main class's page keeps an entry at a helper's anchor
-      after code elsewhere starts using it and it gets a page of its own, linking there, so the old anchor's links
-      still land.
+      its main class's page.  Old links aren't kept working: class pages are linked only from the site itself,
+      whose build checks its links.  A diagram's and a member list's links are made from the index at each build,
+      so they follow a helper that gets a page of its own; a page's written link to a moved one fails the strict
+      build, to be updated.  mkdocs.yml gets validation: anchors: warn, so a link to a missing anchor fails too
+      (MkDocs 1.6 only reports those by default).
   J3: Generated around the description: the member list, each member linked to its line on GitHub; the diagram
       around the class, its boxes linking to their classes' pages; a link to its area's design page, from the
       header's //Design page: line.  The diagrams are made by an hcp65index mode for the class pages: what each
