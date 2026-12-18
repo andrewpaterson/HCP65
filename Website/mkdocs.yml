@@ -270,6 +270,7 @@ nav:
           - Scenes: libraries/supportlib/scenes.md
           - Unwrapping and Virtual Textures: libraries/supportlib/unwrapping.md
           - Graph Layout: libraries/supportlib/graph-layout.md
+          - Diagrams: libraries/supportlib/diagrams.md
       - ProceduralLib:
           - libraries/procedurallib/index.md
           - Isosurfaces: libraries/procedurallib/isosurface.md
