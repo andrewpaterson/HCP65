@@ -5,6 +5,10 @@ index (HCP65-IDE's CClassPages).  The symbol table's hcp65index run prints those
 (symbol_table.py: one index for the table, the class links and the class pages), kept in Website/.classes until a
 repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
+Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: its described classes in
+alphabetical order with their header comments, put last in the library's nav section (DocsPlan.txt J, question 13).
+The class pages themselves are not in the nav.
+
 gather_sources.py stages the pages (make), code_references.py resolves their references to code and reports an
 error at the description's line (source_place); this hook's on_page_markdown puts the members and the diagrams in.
 
@@ -12,7 +16,8 @@ The checks (J4): a description is its classes' sections, each headed ## [`Class`
 its members' sections ### [`Class::Member`] naming one of the class's members; a section's first sentence is its
 class's header comment, one line, white space and reference marks aside.  An error fails the build.
 
-Run alone it lists what the descriptions leave out: python3 tools/class_pages.py -left
+Run alone it lists what the descriptions leave out, class by class, the methods most other classes call first:
+python3 tools/class_pages.py -left
 """
 import html
 import logging
@@ -56,6 +61,8 @@ class Class:
         self.comment = []
         self.design = None
         self.members = []               # (access, kind, header, line, declaration)
+        self.callers = []               # each member's: how many other classes call it, None for a field or a
+                                        # house method (Init, Kill, Free, Class, Save, Load, its constructors)
 
     def member_name(self, declaration, kind):
         """A member's name: a function's is the name before its (, a field's its last name."""
@@ -101,8 +108,10 @@ def parse(text):
             facts.classes[fields[1]].comment.append(fields[2])
         elif kind == 'design' and len(fields) == 3 and fields[1] in facts.classes:
             facts.classes[fields[1]].design = fields[2]
-        elif kind == 'member' and len(fields) == 7 and fields[1] in facts.classes:
+        elif kind == 'member' and len(fields) in (7, 8) and fields[1] in facts.classes:
             facts.classes[fields[1]].members.append((fields[2], fields[3], fields[4], int(fields[5]), fields[6]))
+            callers = fields[7] if len(fields) == 8 else '0'
+            facts.classes[fields[1]].callers.append(int(callers) if callers.isdigit() else None)
         elif kind == 'diagram' and len(fields) == 2:
             facts.diagrams.add(fields[1])
         else:
@@ -207,19 +216,32 @@ def described(facts, texts):
 
 
 def left(facts, texts):
-    """What the descriptions leave out: (class, member or None) for each class without a section and each member
-    without one, public members first."""
+    """What the descriptions leave out, class by class: (class, None) if it has no section, then (class, member) for
+    each member without one, the methods other classes call first, most called first, then the rest in access and
+    declaration order (DocsPlan.txt J, question 12).  The house's methods are left out."""
     documented = described(facts, texts)
     missing = []
-    for rank in ACCESS:
-        for key in facts.order:
-            found = facts.classes[key]
-            if rank == ACCESS[0] and key not in documented:
-                missing.append((found, None))
-            for member in found.members:
-                if member[0] == rank and found.member_name(member[4], member[1]) not in documented.get(key, set()):
-                    missing.append((found, member))
+    for key in facts.order:
+        found = facts.classes[key]
+        if key not in documented:
+            missing.append((found, None))
+        rows = []
+        for index, member in enumerate(found.members):
+            callers = found.callers[index] if index < len(found.callers) else 0
+            if member[1] == 'function' and callers is None:
+                continue
+            if found.member_name(member[4], member[1]) in documented.get(key, set()):
+                continue
+            callers = callers or 0
+            rows.append(((0 if callers > 0 else 1, -callers, ACCESS.index(member[0]) if member[0] in ACCESS else 3, index), member))
+        missing.extend((found, member) for order, member in sorted(rows, key=lambda row: row[0]))
     return missing
+
+
+def callers_of(found, member):
+    """How many other classes call a member, 0 for a field."""
+    index = found.members.index(member)
+    return (found.callers[index] if index < len(found.callers) else 0) or 0
 
 
 def slug(text):
@@ -281,6 +303,36 @@ def page_text(found, facts, texts, ranges):
     return '\n'.join(lines) + '\n'
 
 
+def index_text(library, facts):
+    """A library's Classes page (libraries/<library>/classes/index.md): its described classes in alphabetical order,
+    each linking to its page (a helper to its section of its main class's page) with its header comment."""
+    lines = ['---', 'title: Classes', '---', '', '# Classes', '',
+             'The classes this library\'s pages describe, each with its header\'s comment.', '']
+    found = [part for key, part in facts.classes.items() if part.library == library]
+    for part in sorted(found, key=lambda part: part.key.lower()):
+        target = '%s.md' % part.key if part.main is None else '%s.md#%s' % (part.main, slug(part.key))
+        comment = ' '.join(line.strip() for line in part.comment if line.strip())
+        lines.append('- [%s](%s)%s' % (part.key, target, ': ' + comment if comment else ''))
+    return '\n'.join(lines) + '\n'
+
+
+def add_to_nav(nav, library):
+    """The library's Classes page put last in the nav's section that starts with libraries/<library>/index.md;
+    False if there is no such section."""
+    entry = 'libraries/%s/classes/index.md' % library
+    for item in nav or []:
+        children = list(item.values())[0] if isinstance(item, dict) and len(item) == 1 else None
+        if not isinstance(children, list):
+            continue
+        if 'libraries/%s/index.md' % library in children:
+            if not any(isinstance(child, dict) and entry in child.values() for child in children):
+                children.append({'Classes': entry})
+            return True
+        if add_to_nav(children, library):
+            return True
+    return False
+
+
 class State:
     facts = Facts()
     texts = {}          # description (relative to site_sources.ROOT) -> its text
@@ -330,6 +382,13 @@ def make(config):
         write_if_changed(real, page_text(found, State.facts, State.texts, ranges))
         State.generated[site] = real
         State.ranges[real] = [(first, found.description, start, count) for first, start, count in ranges]
+    for library in sorted(set(found.library for found in State.facts.pages())):
+        site = os.path.join('libraries', library, 'classes', 'index.md')
+        real = os.path.join(PAGES, site)
+        write_if_changed(real, index_text(library, State.facts))
+        State.generated[site] = real
+        if not add_to_nav(config.get('nav'), library):
+            raise PluginError('the nav has no section starting libraries/%s/index.md for its Classes page' % library)
     return dict(State.generated)
 
 
@@ -442,7 +501,9 @@ def main(arguments):
         if member is None:
             print('%s:%d: %s has no section in %s' % (found.header, found.line, found.key, found.description))
         else:
-            print('%s:%d: %s %s %s' % (member[2], member[3], found.key, member[0], member[4]))
+            callers = callers_of(found, member)
+            print('%s:%d: %s %s %s%s' % (member[2], member[3], found.key, member[0], member[4],
+                                         '' if callers == 0 else ' (%d other class%s call%s it)' % (callers, '' if callers == 1 else 'es', 's' if callers == 1 else '')))
     return 0
 
 
