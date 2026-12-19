@@ -188,6 +188,25 @@ svg.diagram .diagram-hollow {
 svg.diagram .diagram-line-label {
   fill: var(--md-default-fg-color--light);
 }
+/* The class diagrams' parts (SupportLib's diagrams.md, Rings): the small fonts are the sizes their text was measured
+   at (48 and 52 of the 64 units to an em), a placed label's halo is the page behind it, and the lines one step further
+   out are fainter. */
+svg.diagram .diagram-small {
+  font-size: 0.75em;
+}
+svg.diagram .diagram-code-small {
+  font-size: 0.8125em;
+}
+svg.diagram .diagram-halo {
+  fill: var(--md-default-bg-color);
+}
+svg.diagram .diagram-note {
+  fill: var(--md-default-fg-color--light);
+}
+svg.diagram .diagram-outer .diagram-stroke,
+svg.diagram .diagram-outer .diagram-arrow {
+  fill: var(--md-default-fg-color--lightest);
+}
 
 /* In the lightbox the diagram fills the box GLightbox gives it. */
 .ginlined-content svg.diagram {
