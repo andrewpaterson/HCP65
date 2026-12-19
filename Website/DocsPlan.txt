@@ -1,6 +1,6 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided 2026-12-19 from the pilot's review (questions 11 to 16 built)
-Next: J8a to J8c (the class pages as the pilot's review has them), then J6 in J8's order; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: whether the maps' saving and CBaseMap's unread mbActive are fixed or taken out (J8)
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built)
+Next: the user reviews the pilot again (J8c), then J6 in J8's order, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
+Waiting on the user: the pilot's pages reviewed again (J8c); whether the maps' saving, CBaseMap's unread mbActive, TileMapAbstract and the empty BeginChange and EndChange are fixed or taken out (J8, images.md's Not done)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -770,6 +770,17 @@ J. Class and method pages
   J8c: The pilot again: CBaseMap's description above, then CBlockMap's, CSpriteMap's, CTileMap's and
        CGeometryMap's, every member and field, to this standard; images.md's Not done gains the maps' saving.  The
        user reviews it before J6 goes on.
+  Built 2026-12-19: J8a, hcp65index's class facts gain each override's base members (PrintOverridden, GatherOverridden
+       finding implicitly virtual overrides), the ancestors and their members (PrintAncestors, PrintBases);
+       class_pages.py lays a page out as above (Field, Constructor and Method summary tables, the inherited lines,
+       the details with their declarations, Parameters, Returns and Overrides or Specified by, a description copied
+       along the override and marked).  J8b, its checks, mkdocs.yml's classes_finished (empty) and -left's share by
+       library.  J8c, every member and field of the five maps and their helpers, checked against the code
+       (CommonLibraries 417b412f9); only the inherited house methods, Free, Class, Save and Load, are undescribed
+       (20 of 139) until StandardLib's CBaseObject is.  Found writing them, in images.md's Not done: the maps'
+       saving, mbActive unread, TileMapAbstract doing nothing, BeginChange and EndChange empty, and a tile map's
+       layer added after its viewport and cache were given having neither.  Each page's line of the members
+       inherited from CObject and CBaseObject is about 200 names.
 
 
 Order
