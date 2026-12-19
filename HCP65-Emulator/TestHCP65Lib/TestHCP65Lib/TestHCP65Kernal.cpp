@@ -4516,13 +4516,15 @@ static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
 	if ((sStatus.uiExitCode != 0) || (sStatus.uiState != TEST_KERNAL_STATE_BOOT_EXITED))
 	{
 		//Where it broke, if the debug port was told (a break or a fault ends it before it prints), and TESTSTD's own
-		//failures, as it printed them (all it printed with TEST_HCP65_STANDARD_ALL), before the asserts: the first that
+		//failures and the errors and warnings it logged (a logged error or a library's check breaks with no failure
+		//printed), as it printed them (all it printed with TEST_HCP65_STANDARD_ALL), before the asserts: the first that
 		//fails ends the test.
 		printf("TESTSTD %d: exit %d, state %d, broke at $%06X in process $%02X\n", iPart, (int)sStatus.uiExitCode, (int)sStatus.uiState, (unsigned)uiBreakAddress, (unsigned)sBreak.uiProcess);
 		rewind(pfFile);
 		while (fgets(szLine, sizeof(szLine), pfFile))
 		{
-			if (getenv("TEST_HCP65_STANDARD_ALL") || (strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0))
+			if (getenv("TEST_HCP65_STANDARD_ALL") || (strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0) ||
+				(strncmp(szLine, "ERROR", 5) == 0) || (strncmp(szLine, "WARNING", 7) == 0))
 			{
 				printf("TESTSTD %d: %s", iPart, szLine);
 			}
