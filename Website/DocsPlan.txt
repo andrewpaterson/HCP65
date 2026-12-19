@@ -779,8 +779,13 @@ J. Class and method pages
        (CommonLibraries 417b412f9); only the inherited house methods, Free, Class, Save and Load, are undescribed
        (20 of 139) until StandardLib's CBaseObject is.  Found writing them, in images.md's Not done: the maps'
        saving, mbActive unread, TileMapAbstract doing nothing, BeginChange and EndChange empty, and a tile map's
-       layer added after its viewport and cache were given having neither.  Each page's line of the members
-       inherited from CObject and CBaseObject is about 200 names.
+       layer added after its viewport and cache were given having neither.
+  Decided and built 2026-12-19, the user reviewing it: "Fold the everyday classes in the inherited lines and move the
+       inherited lines below the field and method detail.  We're interested in what *this* class does, not what
+       the classes it inherits from can do."  hcp65index names each everyday ancestor with its group (the class
+       diagrams' rule, CClassRings::FindGroup); a page lists what it inherits last, under "Inherited members", the
+       everyday classes' folded into one line, each linked with how many methods and fields it gives (CTileMap's
+       five, CObject to CConstructable, were about 260 names).
   J8d: The map gaps J8c found, decided 2026-12-19 (asked one by one), each with its test, the descriptions and
        images.md's Not done updated as each goes in:
        - Saving: "Save their contents" (asked against saving them empty for their holders to fill again, and leaving

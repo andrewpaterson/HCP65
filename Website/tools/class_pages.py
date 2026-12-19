@@ -2,9 +2,9 @@
 describes, at libraries/<library>/classes/<Class>/.  A page is laid out as Javadoc's (J8): the class's section of the
 description (its text before its members' ### sections), its two ring diagrams under it and the link to its design
 page, then its members: summary tables of its fields, constructors and methods (each one's modifiers and type, its name
-linking to its detail, and its description's first sentence), the members it inherits, by the class it inherits them
-from, then a detail for each member: its declaration, its description (its ### section), its Parameters and Returns
-and the function it overrides.  A member with no section of its own that overrides one shows that one's description,
+linking to its detail, and its description's first sentence), a detail for each member: its declaration, its
+description (its ### section), its Parameters and Returns and the function it overrides, then the members it
+inherits, by the class it inherits them from, the everyday classes' folded into a line.  A member with no section of its own that overrides one shows that one's description,
 marked as copied, so the house's methods are described once, on CObject and CBaseObject.  Each helper's section
 follows, laid out the same.  All of it is made from what hcp65index -classpages finds in the index (HCP65-IDE's
 CClassPages).  The symbol table's hcp65index run prints those facts and draws the diagrams too
@@ -240,6 +240,7 @@ class Facts:
         self.classes = {}
         self.order = []
         self.diagrams = set()
+        self.everyday = {}              # each everyday class a class derives from, to its group (CClassRings)
 
     def pages(self):
         return [self.classes[key] for key in self.order if self.classes[key].main is None]
@@ -275,6 +276,8 @@ def parse(text):
             facts.classes[fields[1]].ancestors = fields[2:]
         elif kind == 'base' and len(fields) == 4:
             facts.classes[fields[1]] = Class(fields[1], fields[2], int(fields[3]), base=True)
+        elif kind == 'everyday' and len(fields) == 3:
+            facts.everyday[fields[1]] = fields[2]
         elif kind == 'diagram' and len(fields) == 2:
             facts.diagrams.add(fields[1])
         else:
@@ -805,10 +808,12 @@ def page_text(found, facts, texts, ranges, links=None):
                 page.add('## %s%s summary' % (label, word if not label else word.lower()))
                 page.add('')
                 page.add(TABLE % (part.key, kind))
+        add_details(page, part, model, facts, texts, cache, links, label)
         if part.ancestors:
             page.blank()
+            page.add('## %s%s' % (label, 'Inherited members' if not label else 'inherited members'))
+            page.add('')
             page.add(INHERITED % part.key)
-        add_details(page, part, model, facts, texts, cache, links, label)
     ranges.extend(page.ranges())
     return '\n'.join(page.lines) + '\n'
 
@@ -941,10 +946,17 @@ def table_markdown(found, kind, facts, texts, cache):
     return lines
 
 
+def counted(number, word):
+    return '%d %s%s' % (number, word, '' if number == 1 else 's')
+
+
 def inherited_markdown(found, facts, texts, cache, links):
     """What the class inherits, by the class it inherits it from, nearest first: the public and protected fields and
-    methods no nearer class declares a member of the same name of, each linking to its detail or its line."""
+    methods no nearer class declares a member of the same name of, each linking to its detail or its line.  The
+    everyday classes' (CObject's and CBaseObject's, collections, geometric types) are folded into one line, each class
+    with how many it gives, as a page is about what its own class does (DocsPlan.txt J8)."""
     lines = []
+    folded = []
     hidden = set(found.member_names())
     for key in found.ancestors:
         above = facts.classes.get(key)
@@ -958,10 +970,17 @@ def inherited_markdown(found, facts, texts, cache, links):
                 names[kind].append((name, member_link(found, above, member, facts, texts, cache, links)))
         hidden.update(above.member_names())
         target = (links.url(above.header, above.line) if links else '') if above.base else page_link(found, above, facts)
+        if key in facts.everyday:
+            counts = [counted(len(names[kind]), kind) for kind in ('method', 'field') if names[kind]]
+            if counts:
+                folded.append('[%s](%s) (%s)' % (above.key, target, ' and '.join(counts)))
+            continue
         for kind, word in (('field', 'Fields'), ('method', 'Methods')):
             if names[kind]:
                 lines += ['**%s inherited from [%s](%s):** %s' % (word, above.key, target, ', '.join(
                     '[`%s`](%s)' % (name, link) for name, link in names[kind])), '']
+    if folded:
+        lines += ['**Inherited from everyday classes:** %s' % ', '.join(folded), '']
     return lines
 
 

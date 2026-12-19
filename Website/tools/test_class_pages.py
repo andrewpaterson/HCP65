@@ -200,6 +200,8 @@ INHERITED_FACTS = '\n'.join([
     'member\tCBaseObject\tprotected\tfield\tStd/BaseObject.h\t22\tint miFlags\t-',
     'member\tCBaseObject\tprivate\tfield\tStd/BaseObject.h\t23\tint miSecret\t-',
     'member\tCBaseObject\tpublic\tfunction\tStd/BaseObject.h\t24\tvoid Kill(void)\t-',
+    'everyday\tCObject\tobjects',
+    'everyday\tCBaseObject\tobjects',
 ]) + '\n'
 
 SHAPES = '## [`CShape`]\n\nA shape.\n\n### [`CShape::Area`]\n\nIts area in square pixels.  Never negative.\n\n- Returns: the area.\n'
@@ -244,11 +246,18 @@ class TestInherited(unittest.TestCase):
                           'void Free(void) override;', '```', '', 'Not described yet.', '', '_Overrides:_ [CObject::Free]()'],
                          lines[at:at + 23])
         self.assertIn((at + 9, 'Lib/Shapes.md', 7, 3), ranges)
-        self.assertIn('<!-- class-page-inherited CSquare -->', lines)
+        #What it inherits comes last, after the details.
+        self.assertEqual(['## Inherited members', '', '<!-- class-page-inherited CSquare -->', ''], lines[-4:])
 
     def test_inherited(self):
         #Nearest first; a name a nearer class declares is hidden (Area, Free, and CBaseObject's Kill); private isn't
-        #inherited; the bases link to their lines (none in the test).
+        #inherited; the bases link to their lines (none in the test); the everyday classes are folded, with counts.
+        self.assertEqual(['**Methods inherited from [CShape](CShape.md):** [`Init`](CShape.md#cshapeinit)', '',
+                          '**Inherited from everyday classes:** [CObject]() (1 method), [CBaseObject]() (1 field)', ''],
+                         class_pages.inherited_markdown(self.square, self.facts, TEXTS, {}, None))
+        self.assertEqual({'CObject': 'objects', 'CBaseObject': 'objects'}, self.facts.everyday)
+        #Not folded, their members are listed.
+        self.facts.everyday.clear()
         self.assertEqual(['**Methods inherited from [CShape](CShape.md):** [`Init`](CShape.md#cshapeinit)', '',
                           '**Methods inherited from [CObject]():** [`Kill`]()', '',
                           '**Fields inherited from [CBaseObject]():** [`miFlags`]()', ''],
