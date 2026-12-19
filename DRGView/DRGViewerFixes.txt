@@ -1,4 +1,5 @@
-Status: reopened 2026-12-19 for F2 (F1 finished 2026-12-18); F2 profiled (step 1), its fix not yet planned
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2 profiled (step 1) and its fix planned (steps 2 to 7), not started; F3 not planned
+Next: F2 step 2, the moving-mouse test
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -130,7 +131,7 @@ Steps:
    while it counts, and TestKernalDRGViewFrames takes TEST_HCP65_DRGVIEW_FRAMES_MOUSE: "scene" moves the pointer
    about the middle of the view, "bar" between File and View; unset, it is still, as before.  The three reports are
    compared: the frames' cycles, and the functions and kernal calls that grew.
-2. The fix and its test, planned from what step 1 finds.
+2. to 7. The fix and its test, planned below from what step 1 found.
 
 Step 1 built and run 2026-12-19 (TestHCP65Lib Release x64, its DRGView group with TEST_HCP65_DRGVIEW_FRAMES and
 TEST_HCP65_MAP, the drivers built by hcp65build from the same source).  The mouse moved 15 across and 15 down and back
@@ -181,8 +182,58 @@ Across the Bar run the object system's own functions (CFreeList, CEmbeddedObject
 GetObjectsThisIn and GetDistToRoot, CObjects::FromRemoved, Atomic) are about 2,500,000 of a frame's 9,100,000
 cycles; still, they are almost none.
 
-Seen on the way, not F2's: still, DRGView's tick asks for its keys by name (CComponentInput::IsSourceDown, 169,000
+Seen on the way, not F2's (now F3): still, DRGView's tick asks for its keys by name (CComponentInput::IsSourceDown, 169,000
 cycles a frame) and CWindowInputSource::Update takes 176,000, together 14% of a still frame.
 
 The reports: ~/tmp/drgview-f2/frames-still.txt, frames-scene.txt and frames-bar.txt.
+
+The fix, planned 2026-12-19.  The goal: moving the pointer costs DRGView little, and hovering across File and View
+costs no more than the buttons' redraw.  Each step is measured with step 1's three profiles again and its numbers
+written here.  After each step that changes WindowLib, InputLib or StandardLib: TestWindowLib, TestInputLib,
+TestStandardLib and their 65 suites, the IDE checks, and TestHCP65Lib's DRGView and Window groups.
+
+2. Tests first: TestHCP65Lib's DRGView group times frames with the mouse moved to and fro over the scene, as step 1's
+   "scene" moves it, at full speed (not an instruction at a time), from the values drgview.exe puts each frame, and
+   then as many with the pointer still.  A moving frame is to be at most 1.2 times a still one (Q2).  It fails
+   today (1.48).
+3. The hovered component as a weak pointer.  CFocus's mpMouseOverComponent becomes a CWeakPointer (StandardLib's;
+   no distance walk sees it), so the window, near the root, stops being the hovered button's nearest way to it and
+   its distances aren't worked out again at each change of hover (164,000 cycles each; 1.2M a frame in the Bar run).
+   First, CFocus must be a CObject with a Class() for W_Pointer.  TestWindowLib: the hovered component changing makes
+   no distance calculation.
+4. No paint for a movement that changed nothing.  CWindow::PointerMoved, and Input's delta, ask for a paint only when
+   the hovered component changed or a drag goes on; a component that changes as the pointer moves invalidates itself
+   already (their comment).  Tool tips, the cursor and a drag's repeats keep asking for theirs.  TestWindowLib: a move
+   with the same component under it asks for no paint; a change of hover, or a drag, does.  About 355,000 cycles off
+   each paint a movement over the scene made.
+5. Mouse movements past the chords.  CInputChords::IsChordSource evaluates every chord's evaluator for each delta
+   event: it keeps instead, for each source, whether any evaluator uses it, worked out again only when the chords
+   change.  TestInputLib: a delta from a source no chord uses runs no evaluator; a chord on a delta still matches.
+   80,000 to 140,000 cycles off each move.
+6. Cheaper Ptr bookkeeping (Q1).  WindowLib keeps Ptr; the stack bookkeeping each Ptr assignment and destructor
+   does in the object system (CFreeList's Remove and Add, CEmbeddedObject's AddStackFrom and UnlinkStackFrom) is made
+   cheaper.  It is most of what is left in a paint that happens (PrepareDraw, DrawChildren, FindComponentAt,
+   CFocus::Dispatch), and it helps everything with a Ptr.  Its design is planned as this step starts, from a
+   measure of what a Ptr assignment and destructor cost now, with its own questions.  If it brings a moving frame
+   under 1.1 times a still one, step 2's test is tightened to 1.1 (Q2).
+7. The buttons' hover redraw (CButton::UpdateState, UpdateBorder, and the composite of the bar, about 360,000 cycles
+   a change), only measured again; fixed only if steps 3 to 6 leave it the biggest cost, as a step added here.
+
+Questions:
+
+Q1  The Ptr bookkeeping in WindowLib's hot walks: raw pointers there, Ptr everywhere as now, or Ptr made cheaper?
+    Decided 2026-12-19: Ptr made cheaper (step 6).
+Q2  The moving-mouse test's limit?  Decided 2026-12-19: 1.2 times a still frame, aiming at 1.1 if the Ptr work
+    shows it.
+Q3  DRGView's keys asked for by name each tick?  Decided 2026-12-19: a fault of its own, F3, planned after F2.
+
+
+F3  DRGView's tick asks for its keys by name
+--------------------------------------------
+
+Seen 2026-12-19 in F2's profile (step 1), with the pointer still: CDRGViewTick::Tick asks for each key by its name
+each frame (CComponentInput::IsSourceDown("Cursor Left") and the rest), 169,000 cycles, and
+CWindowInputSource::Update takes 176,000 more, together 14% of a still frame's 2,385,900.
+
+Cause and fix: not planned yet; planned once F2 is finished.
 
