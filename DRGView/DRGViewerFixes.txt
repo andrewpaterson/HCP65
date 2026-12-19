@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1 and 3 built, step 2's test built but failing until the steps make it pass; F3 not planned
-Next: F2 step 4, no paint for a movement that changed nothing
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1 and 3 to 5 built, step 2's test built (1.48 times, not yet within 1.2); F3 not planned
+Next: F2 step 6, cheaper Ptr bookkeeping
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -235,6 +235,37 @@ more (Weak::Get isn't).  TestButtonInput: hovering OK, then Cancel, leaves each 
 (5; it was 3 while hovered before).  The focussed component's pointer stays strong: it changes only on a press.
 TestWindowLib passed (Release x64).  The Bar profile, tick for tick: 5,808,800 cycles, from 9,132,800 (119 moves);
 CWindow::PointerMoved 476,400 a tick, from 2,271,200, the distance walk gone from it.
+
+Step 4 built 2026-12-19 (CommonLibraries 562ab46a1, LogiCim b6d4689): CWindow::PointerMoved paints only when CFocus::PointerMoved
+says the component under the pointer changed or a drag went on, and CWindow::Input paints for a movement (WIET_Delta)
+only when CFocus::Input says an event was taken.  CListContainer::SetHover and LogiCim's CCircuitCanvas::MovedOver
+ask for their own paint, being the two components that change as the pointer moves within them without
+invalidating; the others (buttons, tabs, scroll bars, text areas' links) already invalidate or only set the cursor.
+TestButtonInput: a move within OK asks for no paint, onto Cancel does; TestListInput: moving within
+a row asks for none, off the rows does; TestWindowRedrawInput: movement nothing took paints nothing.  TestWindowLib
+passed (Release x64), LogiCim's checks passed.
+
+Step 5 built 2026-12-19 (CommonLibraries 25645de45): CInputChords keeps whether each source is a chord's
+(masChordSources, searched: a mouse has four direction sources), emptied by AddEvaluator and Copy.
+TestInputChordsChordSource.  TestInputLib passed (Release x86), TestWindowLib passed.  On the host it misses only
+the first time each source moves; the profile below starts the mouse when it starts, so its four first walks
+(about 400,000 cycles each) are in its 20 ticks.
+
+After steps 3 to 5, tick for tick (both profiles built with steps 4 and 5):
+  Scene: 2,819,900 cycles, from 3,531,200 (48 moves): CWindow::Paint 74,400 from 370,100, the chords 97,600 from
+         412,900, CWindow::PointerMoved 83,200 from 151,300.
+  Bar:   7,089,800 (137 moves; 5,808,800 after step 3, 119 moves).  Every move crosses a button, so every one
+         paints, and the run fits more moves in its ticks: CButton::FocusOrMouseOverChanged 613,000 a tick (348,300
+         after step 3) and CCanvas::Draw 2,118,100.  That is step 7's.
+The moving test: still 2,385,069 cycles a frame, moving 3,520,118 (61 moves), 1.48 times (1.93 before step 3).  The
+whole DRGView group passed but that check, 475 s, 1.9 GB.
+
+What is left of a moving frame over the scene, beyond a still one, tick for tick: the Ptr bookkeeping (CFreeList
+Remove 53k and Add 24k, AddStackFrom 23k, GetObjectsThisIn 22k, PointToInside 22k, UnlinkStackFrom 18k,
+FromRemoved 16k, CStackPointer::Remove 16k, RemoveExisiting 15k, RemoveStackFromTryFree 11k, Atomic 30k: about
+250k), the input devices' own (CArrayCommonUnknown::Iterate 124k, GetNative 34k, UpdateEvents 21k), and step 5's
+first walks.  In the bar run the Ptr bookkeeping is 1.5M of the 5.8M tick, and CFreeList::Remove 355k of it: a
+stack pointer's node is freed by finding its chunk (CFreeList::FindNode walks the chunks).
 
 Questions:
 
