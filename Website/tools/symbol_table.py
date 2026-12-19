@@ -9,7 +9,9 @@ mkdocs.yml lists the solutions to index and the repositories to link to:
         - HCP65/Kernal/HCP65Kernal.sln
 
 hcp65index (HCP65-IDE/HCP65Index) indexes the solutions as the IDE does and writes one line a symbol: its key
-("CShape::Init(int)"), kind, file (relative to the folder holding the repositories) and line.  The table, and the
+("CShape::Init(int)"), kind, file (relative to the folder holding the repositories) and line.  The same run writes
+every link between the classes (-relations: class lines, then link lines with their kinds and counts) to
+relations.txt beside it, which ranks the boxes of a page's class diagram (DiagramPlan.txt F5).  The table, and the
 list of the repositories' tracked files a reference can name, are kept in Website/.symbols and made again only when
 one of the repositories' HEAD, the solution list or the program changes.  The program is $HCP65INDEX, or
 build/HCP65IDERelease/hcp65index beside the repositories.
@@ -28,6 +30,7 @@ import site_sources
 TABLE_FOLDER = os.path.join(site_sources.WEBSITE, '.symbols')
 TABLE = os.path.join(TABLE_FOLDER, 'symbols.txt')
 TABLE_FILES = os.path.join(TABLE_FOLDER, 'files.txt')
+TABLE_RELATIONS = os.path.join(TABLE_FOLDER, 'relations.txt')
 TABLE_STATE = os.path.join(TABLE_FOLDER, 'symbols.state')
 PROGRESS_EVERY = 25     # of hcp65index -progress' lines, one is logged
 
@@ -142,13 +145,16 @@ def make(solution_paths, repository_folders, executable, log):
     check_program(executable)
     os.makedirs(TABLE_FOLDER, exist_ok=True)
     log('Indexing %d solutions for the references to code (hcp65index, about two minutes)...' % len(solution_paths))
-    returncode, stdout, stderr = run_with_progress([executable, '-root', site_sources.ROOT, '-out', TABLE, '-progress'] +
-                                                   solution_paths, log)
-    summary = [line for line in stdout.splitlines() if line.startswith('hcp65index')]
+    returncode, stdout, stderr = run_with_progress([executable, '-root', site_sources.ROOT, '-out', TABLE, '-relations',
+                                                    '-progress'] + solution_paths, log)
+    lines = stdout.splitlines()
+    summary = [line for line in lines if line.startswith('hcp65index')]
     if returncode != 0:
         raise SymbolTableError('hcp65index failed (%d):\n%s%s' % (returncode, '\n'.join(summary), stderr))
     for line in summary:
         log(line)
+    with open(TABLE_RELATIONS, 'w', encoding='utf-8') as file:
+        file.write(''.join(line + '\n' for line in lines if line.startswith(('class\t', 'link\t'))))
     with open(TABLE_FILES, 'w', encoding='utf-8') as file:
         file.write(''.join(name + '\n' for name in tracked_files(repository_folders)))
 
@@ -159,7 +165,8 @@ def load(config_extra, log=print, remake=False):
     solution_paths = solutions(config_extra)
     executable = program()
     now = state(repository_folders, solution_paths, executable)
-    if remake or read_text(TABLE_STATE) != now or read_text(TABLE) is None or read_text(TABLE_FILES) is None:
+    if (remake or read_text(TABLE_STATE) != now or read_text(TABLE) is None or read_text(TABLE_FILES) is None or
+            not os.path.isfile(TABLE_RELATIONS)):
         if os.path.exists(TABLE_STATE):
             os.remove(TABLE_STATE)
         make(solution_paths, repository_folders, executable, log)
