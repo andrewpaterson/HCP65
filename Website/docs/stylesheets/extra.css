@@ -234,8 +234,9 @@ svg.diagram .diagram-outer .diagram-arrow {
 /* In the lightbox the diagram is at its own size: the slide is as wide as its width attribute (tools/diagrams.py's
    data-width), in the page's ems, so the slide's text is the page's size; GLightbox shrinks a slide wider than the
    screen, and the diagram fills the slide.  The slide is the page's colour (GLightbox's is white), so a diagram in
-   dark mode isn't dark boxes on white. */
-.gslide-inline {
+   dark mode isn't dark boxes on white: the container's class outranks glightbox.min.css's rule, which loads after this
+   sheet. */
+.glightbox-container .gslide-inline {
   font-size: .8rem;
   background: var(--md-default-bg-color);
 }

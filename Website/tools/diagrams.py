@@ -97,13 +97,13 @@ def svg_of(source, folder=FOLDER):
 def wrap(svg, number):
     """The SVG as it goes into a page: given an id, inside the link GLightbox enlarges it from.  The lightbox shows it
     at its own size (its width attribute, in the page's ems, and the slide's padding), shrunk only to fit the
-    screen."""
+    screen.  The link has no title, which GLightbox would show as a caption under it."""
     identifier = 'diagram-%d' % number
     svg = svg.replace('<svg ', '<svg id="%s" ' % identifier, 1)
     match = SVG_WIDTH.search(svg)
     width = 'calc(%s + %dpx)' % (match.group(1), LIGHTBOX_PADDING) if match else '95vw'
     return ('<div class="diagram-frame"><a class="glightbox diagram-zoom" data-type="inline" data-width="%s" '
-            'data-height="auto" href="#%s" title="Click to enlarge">%s</a></div>' % (width, identifier, svg))
+            'data-height="auto" href="#%s" aria-label="Click to enlarge">%s</a></div>' % (width, identifier, svg))
 
 
 class State:

@@ -44,6 +44,7 @@ class TestFences(unittest.TestCase):
         page = diagrams.wrap(diagrams.svg_of(self.source, self.folder), 3)
         self.assertIn('<a class="glightbox diagram-zoom" data-type="inline"', page)
         self.assertIn('href="#diagram-3"', page)
+        self.assertNotIn(' title=', page)
         self.assertIn('<svg id="diagram-3" xmlns=', page)
         #The lightbox shows it at its own width and the slide's padding; without a width, nearly the screen's.
         self.assertIn('data-width="calc(10em + 40px)"', page)
