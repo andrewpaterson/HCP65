@@ -1,6 +1,6 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part (questions 11 to 16 built)
-Next: J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: H5: llms.txt only if the site is published
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided 2026-12-19 from the pilot's review (questions 11 to 16 built)
+Next: J8a to J8c (the class pages as the pilot's review has them), then J6 in J8's order; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
+Waiting on the user: H5: llms.txt only if the site is published; whether the maps' saving and CBaseMap's unread mbActive are fixed or taken out (J8)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -640,10 +640,13 @@ J. Class and method pages
   J6: The initial write-up, by Claude, library by library, each library reviewed by the user before it is
       committed: 4,706 classes and 35,488 methods are declared in the libraries' headers (DirectXLib and WorldLib
       left out; protected and private methods included).  What reading the code leaves uncertain is marked, not
-      guessed.
+      guessed.  Since the pilot's review (J8, 2026-12-19) every member is described, fields too, to J8's standard,
+      in J8's order.
   J7: The pilot, first: SupportLib's maps (CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap), trying J1 to
       J5; the same classes as DiagramPlan.txt's CSpriteMap example (F4), so the diagram, the class pages and their
       links are tried together.
+  J8: The class pages as the user's review of the pilot has them (decided below, 2026-12-19): a deeper class
+      description, the diagrams under it, the members in Javadoc-like tables, every member described.  Not built.
   Check: a class page's headings all resolve, each class's first sentence is its header comment, and a documented
   method's parameters are the declaration's; an undocumented important new method is warned of.
 
@@ -695,6 +698,76 @@ J. Class and method pages
   - 14, one index run: the symbol table, the class links and the class pages from one hcp65index run.
   - 16, Rename of a class rewrites links to its page (a path ending classes/<Old>.md that the site map finds).
   - 17, Solution Explorer: a description stays beside its header, not nested under it.
+
+  Decided 2026-12-19, the user reviewing the pilot's pages (CBaseMap's first), J8:
+  - The class description: "not more verbose - but more in depth"; "It should focus more on what the specific class
+    does and how it does it."  It says how the class is driven (who calls it, when, in what order), its units and
+    coordinates, why its unusual members exist, and what isn't done; claims are checked against the code as they
+    are written, and what can't be settled is marked (J6).  "CObject methods like Save, Load and Free don't need to
+    be described in every class description."  A gap several classes share is written once, in their design
+    page's Not done section, not in each description.
+  - The layout: "Diagrams should go under the description.  But you don't need to label them as diagrams, that's
+    pretty obvious"; "The captions go over each diagram as they do currently."  A page is the description (with its
+    helpers' sections), the two diagrams under their captions ("What it derives from, holds and uses", "What
+    derives from, holds and uses it") with no Diagrams heading, the link to its design page, then the members.
+  - The members: "A bulleted list is not right.  Each member needs to be described in a Javadoc like table, note
+    that quietly adds the need to describe *every* member of every class."  As Javadoc: summary tables of the
+    fields, the constructors and the methods (its type and modifiers; its name, linking to its detail, and its
+    description's first sentence), a line of the members inherited, by base class; then a detail a member, its
+    declaration, its whole description, its Parameters and Returns, and Overrides or Specified by.
+  - Where a member's text is written: a ### section in Name.md, as now (asked against comments in the header, and
+    both).
+  - Which fields: all of them, private ones too (asked against public and protected, and none).
+  - Inheriting: a member with no section of its own that overrides one shows its base's description, marked as
+    copied from it, and counts as described; a section of its own replaces it.  So the house methods (Init, Kill,
+    Free, Class, Save, Load) are described once, on CObject and CBaseObject, and stay in every class's tables.
+  - Parameters and the return: optional bullets under the text, question 11's "- `name`: ..." and a new
+    "- Returns: ...", shown as Javadoc's Parameters and Returns blocks; prose that says it needs neither (asked
+    against every parameter required, and prose only).
+  - Enforcing: a library is marked finished in mkdocs.yml once every member it declares is described; from then on
+    an undescribed member in it fails the build, and in other libraries it is a warning, listed by
+    class_pages.py -left (asked against warnings only, and an error for every new member).  Question 12's
+    importance stays as -left's order and the analysis run's UndescribedMethod warning, which matter in the
+    libraries not yet finished.
+  - The order: the pilot's five classes first, to the new standard, for the user's review; then bottom up,
+    StandardLib (CObject's and CBaseObject's house methods, which every class inherits), BaseLib, the rest of
+    SupportLib, WindowLib, then the others (asked against SupportLib whole next, and the most used classes first).
+  - The size, measured from the symbol table 2026-12-19 (the site's solutions' headers, tests left out): 5,150
+    classes, 39,721 member functions (overloads each; 5,466 house methods, constructors and destructors, 12,135
+    Get, Set, Is, Has and Num accessors) and 25,394 fields; SupportLib 3,275 and 1,732.  Many sessions of writing,
+    each section checked against the code: the work is there, not in the generator.
+  - Found writing CBaseMap's: a map can't be saved: CBaseMap's, CBlockMap's, CTileMap's, CSpriteMap's,
+    CGeometryMap's, CMaps' and CMapViewport's Save and Load return false, and CBaseObject::SaveManaged fails on
+    that (no test saves one: the map tests take theirs off the root before ObjectsFlush).  It goes in images.md's
+    Not done, and "a map can be saved with what holds it" comes out of BaseMap.md.  And Activate and Deactivate
+    set mbActive, which nothing reads: an inactive map is still drawn; said in CBaseMap's description.  Whether
+    each is to be fixed or taken out is the user's.
+  - CBaseMap's description as drafted and agreed ("That sounds better"), the pattern for the rest:
+      One layer of what a canvas shows.  A canvas's CMaps lists its maps, and at each blit it hands every map the
+      same rectangle of map pixels: from its viewport position, as wide and high as the viewport image.  It calls
+      the maps in the order they were added, so later maps paint over earlier ones, and it stops at the first one
+      that fails.  CMaps turns a clip it is given in viewport pixels into map pixels.
+      A map does two things.  SetViewport tells it which image to draw on, and CMaps calls it when the map is
+      added or the viewport changes.  BlitClipped draws: the rectangle's top-left corner lands on the image's
+      top-left corner, its right and bottom edges excluded, and nothing is drawn outside the clip.  Blit is
+      BlitClipped with no clip.
+      Maps of cels (CTileMap and CSpriteMap, through CBlockMap) draw with blitters made for the viewport's pixel
+      format and kept in a shared cache.  CMaps reaches them through GetBlockMap, which returns NULL for other
+      maps.  Through it, CMaps gives block maps the cache, clears their blitters when the cache or viewport
+      changes, and makes them before drawing when asked to (bEnsureBlitters).  CGeometryMap draws shapes and needs
+      no blitters.
+      Activate and Deactivate set a flag that nothing reads, so an inactive map is still drawn.
+  J8's steps:
+  J8a: class_pages.py and hcp65index -classpages: the layout above; the members' tables and details, from the
+       class facts (each member's declaration, access, kind, the base member it overrides); a description inherited
+       along the override, marked.  hcp65index's facts gain the fields' declarations and each override's base if
+       they don't have them.
+  J8b: The checks: a ### section names a field as it does a method; a "- Returns:" bullet only under a non-void
+       member; the libraries marked finished in mkdocs.yml, an undescribed member of one an error; -left by library
+       with its share described.
+  J8c: The pilot again: CBaseMap's description above, then CBlockMap's, CSpriteMap's, CTileMap's and
+       CGeometryMap's, every member and field, to this standard; images.md's Not done gains the maps' saving.  The
+       user reviews it before J6 goes on.
 
 
 Order
