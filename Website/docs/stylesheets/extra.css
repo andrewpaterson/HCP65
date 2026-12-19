@@ -189,7 +189,8 @@ svg.diagram .diagram-fill {
   fill: var(--md-default-bg-color);
 }
 svg.diagram .diagram-box-centre .diagram-fill {
-  fill: var(--md-accent-fg-color--transparent);
+  /* Solid: the fill is drawn over the border's filled shape, which a transparent tint would show through. */
+  fill: color-mix(in srgb, var(--md-accent-fg-color) 12%, var(--md-default-bg-color));
 }
 svg.diagram .diagram-box-minor .diagram-border {
   fill: var(--md-default-fg-color--lighter);

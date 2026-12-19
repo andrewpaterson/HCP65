@@ -24,6 +24,7 @@ from mkdocs.exceptions import PluginError
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_sources  # noqa: E402
 import symbol_table  # noqa: E402
+import class_pages  # noqa: E402
 
 log = logging.getLogger('mkdocs.hooks.code_references')
 
@@ -88,6 +89,7 @@ def on_config(config):
         State.links = Links(repositories, branches_of(repositories, folders))
         symbol_table.load(config.extra, log=log.info)
         State.real_of = site_sources.site_files(folders)
+        State.real_of.update(class_pages.State.generated)
         State.results = symbol_table.resolve(sorted(real for real in State.real_of.values() if real.endswith('.md')))
     except (site_sources.SourcesError, symbol_table.SymbolTableError) as error:
         raise PluginError(str(error))
@@ -103,7 +105,8 @@ def on_page_markdown(markdown, page, config, files):
     offset = text.count('\n', 0, start) if start > 0 else 0       # the front matter MkDocs took off
     for result in results:
         if result.kind != 'link':
-            sys.stderr.write('%s:%d:%d: %s: %s\n' % (real, result.line, result.column, result.kind, result.message))
+            path, line = class_pages.source_place(real, result.line)
+            sys.stderr.write('%s:%d:%d: %s: %s\n' % (path, line, result.column, result.kind, result.message))
             if result.kind == 'error':
                 State.errors += 1
     return put_links(markdown, results, offset, links=State.links)

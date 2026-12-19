@@ -18,6 +18,7 @@ from mkdocs.exceptions import PluginError
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_sources  # noqa: E402
+import class_pages  # noqa: E402
 
 STAGING = '.staging'
 
@@ -69,6 +70,10 @@ def on_config(config):
         for staged, real in site_sources.asset_files(config.extra.get('assets')).items():
             if staged in files:
                 raise site_sources.SourcesError('extra.assets: %s and %s both land at %s' % (files[staged], real, staged))
+            files[staged] = real
+        for staged, real in class_pages.make(config).items():
+            if staged in files:
+                raise site_sources.SourcesError('%s is a class page (DocsPlan.txt J2), and %s lands there too' % (staged, files[staged]))
             files[staged] = real
     except site_sources.SourcesError as error:
         raise PluginError(str(error))

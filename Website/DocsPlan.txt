@@ -1,5 +1,5 @@
-Status: in progress 2026-12-18 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J (class and method pages) planned 2026-12-18, not built
-Next: H4, the running IDE serving its index over MCP ("Later"); J7, the maps pilot, once DiagramPlan.txt's C and F are built
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 in part
+Next: J5 (Rename File carries a header's description); J4's parameter lists and the analysis run's warning; H4, the running IDE serving its index over MCP ("Later")
 Waiting on the user: H5: llms.txt only if the site is published
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
@@ -646,6 +646,28 @@ J. Class and method pages
       links are tried together.
   Check: a class page's headings all resolve, each class's first sentence is its header comment, and a documented
   method's parameters are the declaration's; an undocumented important new method is warned of.
+
+  Built 2026-12-19 (J1-J3, J7; J4 in part):
+  - J1: BaseMap.md, BlockMap.md, SpriteMap.md, TileMap.md and GeometryMap.md beside their headers, items of
+    SupportLib.vcxproj in their headers' filters.  Their header comments were cut to one sentence, the rest moved into
+    the descriptions, and each main class got its //Design page: line (images.md).  The Solution Explorer nesting a
+    description under its header isn't built: a filter is a folder, so it sits beside it.
+  - J2: tools/class_pages.py finds the descriptions (Name.md beside Name.h in a library folder whose Docs folder
+    extra.sources lists), gather_sources.py stages a page for each class at libraries/<lib>/classes/<Class>.md
+    (written to Website/.classes/pages), code_references.py resolves its references and reports an error at the
+    description's own line.  mkdocs.yml has validation: anchors: warn; the site had no broken anchor.
+  - J3: hcp65index -classpages (HCP65-IDE's CClassPages) indexes the solutions and prints the classes, pages and
+    helpers, comments, design lines and members, and draws each page's two ring diagrams with their boxes linking to
+    their pages; kept in Website/.classes until a HEAD, the solutions, hcp65index or the list of descriptions changes
+    (about two minutes to make again, like the symbol table).  A page: the class's section, its helpers' sections,
+    a link to its design page, its members by access (a documented one linking to its section, the rest to their
+    lines), then the two diagrams, framed without the lightbox (a box's own link would sit inside the lightbox's).
+    SSprite is CSpriteMap's helper and SGeometryPixels CGeometryMap's, as decided.
+  - J4 built: a description is its classes' sections, each naming a class its header declares; a member's heading
+    names one of its class's members; a section starts with its class's one-line header comment (references and
+    code marks aside).  An error fails the build.  class_pages.py -left lists the classes and members without a
+    section, public first.  Not built: a description's parameter list checked against the declaration (no form for
+    one is settled), and the commit analysis run's warning of an important new method left undocumented.
 
 
 Order

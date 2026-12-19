@@ -1,0 +1,469 @@
+"""The class pages (DocsPlan.txt J): a page for each class a library header's description (Header.md beside Header.h)
+describes, at libraries/<library>/classes/<Class>/.  A page is the class's section of the description, its helpers'
+sections after it, then its members and its two ring diagrams, made from what hcp65index -classpages finds in the
+index (HCP65-IDE's CClassPages), kept in Website/.classes until a repository's HEAD changes.
+
+gather_sources.py stages the pages (make), code_references.py resolves their references to code and reports an
+error at the description's line (source_place); this hook's on_page_markdown puts the members and the diagrams in.
+
+The checks (J4): a description is its classes' sections, each headed ## [`Class`] naming a class its header declares,
+its members' sections ### [`Class::Member`] naming one of the class's members; a section's first sentence is its
+class's header comment, one line, white space and reference marks aside.  An error fails the build.
+
+Run alone it lists what the descriptions leave out: python3 tools/class_pages.py -left
+"""
+import html
+import logging
+import os
+import re
+import sys
+
+from mkdocs.exceptions import PluginError
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_sources  # noqa: E402
+import symbol_table  # noqa: E402
+
+log = logging.getLogger('mkdocs.hooks.class_pages')
+
+FOLDER = os.path.join(site_sources.WEBSITE, '.classes')
+DIAGRAMS = os.path.join(FOLDER, 'diagrams')
+PAGES = os.path.join(FOLDER, 'pages')
+FACTS = os.path.join(FOLDER, 'facts.txt')
+STATE = os.path.join(FOLDER, 'state.txt')
+FONT = 'InterVariable.ttf'
+HEADING = re.compile(r'^(#{2,3}) \[`([^`]+)`\][ \t]*$')
+PLACEHOLDER = '<!-- class-page %s -->'
+PLACEHOLDER_LINE = re.compile(r'^<!-- class-page (\S+) -->$', re.MULTILINE)
+REFERENCE = re.compile(r'\[`([^`]*)`\](\([^)]*\))?')
+CODE = re.compile(r'`([^`]*)`')
+NAME = re.compile(r'[A-Za-z_]\w*')
+ACCESS = ('public', 'protected', 'private')
+SIDES = (('out', 'What it derives from, holds and uses'), ('in', 'What derives from, holds and uses it'))
+
+
+class Class:
+    """A class a description describes, as hcp65index -classpages printed it."""
+
+    def __init__(self, key, header, line, description=None, library=None, main=None):
+        self.key = key
+        self.header = header            # relative to site_sources.ROOT
+        self.line = line                # its declaration's, from 1
+        self.description = description  # a page's: the .md, relative to site_sources.ROOT
+        self.library = library
+        self.main = main                # a helper's main class
+        self.comment = []
+        self.design = None
+        self.members = []               # (access, kind, header, line, declaration)
+
+    def member_name(self, declaration, kind):
+        """A member's name: a function's is the name before its (, a field's its last name."""
+        if kind == 'function':
+            names = NAME.findall(declaration.split('(', 1)[0])
+        else:
+            names = NAME.findall(declaration.split('[', 1)[0].split('=', 1)[0].split(':', 1)[0])
+        return names[-1] if names else ''
+
+    def member_names(self):
+        return [self.member_name(declaration, kind) for access, kind, header, line, declaration in self.members]
+
+
+class Facts:
+    """What hcp65index -classpages printed: the classes in order, and the diagrams drawn."""
+
+    def __init__(self):
+        self.classes = {}
+        self.order = []
+        self.diagrams = set()
+
+    def pages(self):
+        return [self.classes[key] for key in self.order if self.classes[key].main is None]
+
+    def helpers_of(self, key):
+        return [self.classes[other] for other in self.order if self.classes[other].main == key]
+
+
+def parse(text):
+    """hcp65index -classpages' output as Facts; its error lines as (file, line, message)."""
+    facts = Facts()
+    errors = []
+    for line in text.splitlines():
+        fields = line.split('\t')
+        kind = fields[0]
+        if kind == 'page' and len(fields) == 6:
+            facts.classes[fields[3]] = Class(fields[3], fields[4], int(fields[5]), description=fields[1], library=fields[2])
+            facts.order.append(fields[3])
+        elif kind == 'helper' and len(fields) == 5:
+            facts.classes[fields[1]] = Class(fields[1], fields[3], int(fields[4]), main=fields[2])
+            facts.order.append(fields[1])
+        elif kind == 'comment' and len(fields) == 3 and fields[1] in facts.classes:
+            facts.classes[fields[1]].comment.append(fields[2])
+        elif kind == 'design' and len(fields) == 3 and fields[1] in facts.classes:
+            facts.classes[fields[1]].design = fields[2]
+        elif kind == 'member' and len(fields) == 7 and fields[1] in facts.classes:
+            facts.classes[fields[1]].members.append((fields[2], fields[3], fields[4], int(fields[5]), fields[6]))
+        elif kind == 'diagram' and len(fields) == 2:
+            facts.diagrams.add(fields[1])
+        else:
+            match = re.match(r'^(.*):(\d+):\d+: error: (.*)$', line)
+            if match:
+                errors.append((match.group(1), int(match.group(2)), match.group(3)))
+    for key in facts.order:
+        found = facts.classes[key]
+        if found.main is not None and found.main in facts.classes:
+            found.description = facts.classes[found.main].description
+            found.library = facts.classes[found.main].library
+    return facts, errors
+
+
+def sections(text):
+    """A description's sections: (class, the line its heading is on, from 1, its lines), and the lines before the
+    first heading as (None, 1, lines)."""
+    found = [[None, 1, []]]
+    for number, line in enumerate(text.split('\n'), 1):
+        match = HEADING.match(line)
+        if match and match.group(1) == '##':
+            found.append([match.group(2), number, []])
+        found[-1][2].append(line)
+    return [tuple(section) for section in found]
+
+
+def plain(text):
+    """Text as its sentence reads: references and code spans as their text, each run of blanks one space."""
+    text = REFERENCE.sub(lambda match: match.group(1), text)
+    text = CODE.sub(lambda match: match.group(1), text)
+    return ' '.join(text.split())
+
+
+def first_paragraph(lines):
+    """A section's first paragraph after its heading (line, text), or (None, '')."""
+    start = None
+    paragraph = []
+    for number, line in enumerate(lines[1:], 1):
+        if line.strip():
+            if start is None:
+                start = number
+            if line.lstrip().startswith('#'):
+                break
+            paragraph.append(line)
+        elif start is not None:
+            break
+    return start, ' '.join(paragraph)
+
+
+def check(facts, description, text):
+    """The description's errors as (file, line, message), its file relative to site_sources.ROOT."""
+    errors = []
+    declared = {key: found for key, found in facts.classes.items() if found.description == description}
+    for key, start, lines in sections(text):
+        if key is None:
+            for number, line in enumerate(lines, start):
+                if line.strip():
+                    errors.append((description, number, 'a description is its classes\' sections: this comes before its '
+                                   'first ## [`Class`] heading'))
+                    break
+            continue
+        found = declared.get(key)
+        if found is None:
+            errors.append((description, start, '## [`%s`] names no class %s declares' % (key, header_of(description))))
+            continue
+        names = found.member_names()
+        for number, line in enumerate(lines[1:], start + 1):
+            match = HEADING.match(line)
+            if match and match.group(1) == '###':
+                scope, _, member = match.group(2).rpartition('::')
+                if scope != key or member.split('(', 1)[0] not in names:
+                    errors.append((description, number, '### [`%s`] names no member of %s' % (match.group(2), key)))
+        if not found.comment:
+            errors.append((found.header, found.line, '%s has no header comment: its section\'s first sentence, on one line' % key))
+        elif len(found.comment) > 1:
+            errors.append((found.header, found.line - len(found.comment),
+                           '%s\'s header comment is more than one line: keep its first sentence there and move the rest into %s' % (key, description)))
+        else:
+            line, paragraph = first_paragraph(lines)
+            comment = plain(found.comment[0])
+            sentence = plain(paragraph)
+            if not (sentence == comment or sentence.startswith(comment + ' ')):
+                errors.append((description, start + (line or 0), '%s\'s section doesn\'t start with its header comment, "%s"' % (key, comment)))
+    return errors
+
+
+def header_of(description):
+    return os.path.splitext(description)[0] + '.h'
+
+
+def described(facts, texts):
+    """Each class's documented members' names, from the descriptions' ### headings."""
+    found = {}
+    for description, text in texts.items():
+        for key, start, lines in sections(text):
+            names = found.setdefault(key, set())
+            for line in lines[1:]:
+                match = HEADING.match(line)
+                if match and match.group(1) == '###':
+                    names.add(match.group(2).rpartition('::')[2].split('(', 1)[0])
+    return found
+
+
+def left(facts, texts):
+    """What the descriptions leave out: (class, member or None) for each class without a section and each member
+    without one, public members first."""
+    documented = described(facts, texts)
+    missing = []
+    for rank in ACCESS:
+        for key in facts.order:
+            found = facts.classes[key]
+            if rank == ACCESS[0] and key not in documented:
+                missing.append((found, None))
+            for member in found.members:
+                if member[0] == rank and found.member_name(member[4], member[1]) not in documented.get(key, set()):
+                    missing.append((found, member))
+    return missing
+
+
+def slug(text):
+    """MkDocs's anchor for a heading's text (the toc extension's slugify)."""
+    text = re.sub(r'[^\w\s-]', '', text).strip().lower()
+    return re.sub(r'[-\s]+', '-', text)
+
+
+def descriptions(folders):
+    """Each library's header descriptions, Name.md beside Name.h in the folder of a library whose Docs folder
+    extra.sources lists (one inside a Libraries folder), outside its Docs folder."""
+    found = []
+    for folder, site, branch in folders:
+        library = os.path.dirname(folder)
+        if os.path.basename(folder) != 'Docs' or os.path.basename(os.path.dirname(library)) != 'Libraries':
+            continue
+        for directory, directories, names in os.walk(library):
+            directories[:] = sorted(name for name in directories if os.path.join(directory, name) != folder)
+            for name in sorted(names):
+                stem, extension = os.path.splitext(name)
+                if extension == '.md' and stem + '.h' in names:
+                    found.append(os.path.join(directory, name))
+    return found
+
+
+def fonts_folder(assets):
+    for real in assets.values():
+        if os.path.basename(real) == FONT:
+            return os.path.dirname(real)
+    raise site_sources.SourcesError('extra.assets serves no %s: the class pages\' diagrams are measured with it' % FONT)
+
+
+def load(config_extra, pages, log_info=print):
+    """The facts for the descriptions, made again when a repository's HEAD, the solutions, hcp65index or the
+    descriptions listed changed; hcp65index's errors."""
+    repository_folders = symbol_table.repositories(config_extra)
+    solution_paths = symbol_table.solutions(config_extra)
+    executable = symbol_table.program()
+    now = symbol_table.state(repository_folders, solution_paths, executable) + ''.join(
+        'description %s\n' % os.path.relpath(page, site_sources.ROOT) for page in pages)
+    text = symbol_table.read_text(FACTS)
+    if symbol_table.read_text(STATE) != now or text is None:
+        symbol_table.check_program(executable)
+        os.makedirs(DIAGRAMS, exist_ok=True)
+        if os.path.exists(STATE):
+            os.remove(STATE)
+        log_info('Indexing %d solutions for the class pages (hcp65index -classpages, about two minutes)...' % len(solution_paths))
+        fonts = fonts_folder(site_sources.asset_files(config_extra.get('assets')))
+        returncode, text, stderr = symbol_table.run_with_progress(
+            [executable, '-classpages', DIAGRAMS, '-fonts', fonts, '-root', site_sources.ROOT, '-progress'] + solution_paths +
+            ['-pages'] + list(pages), log_info)
+        facts, errors = parse(text)
+        if returncode != 0 and not errors:
+            raise symbol_table.SymbolTableError('hcp65index -classpages failed (%d):\n%s%s' % (returncode, text[-2000:], stderr))
+        with open(FACTS, 'w', encoding='utf-8') as file:
+            file.write(text)
+        if returncode == 0:
+            with open(STATE, 'w', encoding='utf-8') as file:
+                file.write(now)
+        for name in os.listdir(DIAGRAMS):
+            if name not in facts.diagrams:
+                os.remove(os.path.join(DIAGRAMS, name))
+    return parse(text)
+
+
+def page_text(found, facts, texts, ranges):
+    """A page's Markdown: its class's section, its helpers', then the placeholder its members and diagrams replace.
+    ranges gets (first line of the page, first line of the description, count) for each section copied."""
+    lines = ['---', 'title: %s' % found.key, '---']
+    for part in [found] + facts.helpers_of(found.key):
+        for key, start, section in sections(texts.get(part.description, '')):
+            if key == part.key:
+                while section and not section[-1].strip():
+                    section = section[:-1]
+                ranges.append((len(lines) + 1, start, len(section)))
+                lines.extend(section)
+                lines.append('')
+    lines.append(PLACEHOLDER % found.key)
+    return '\n'.join(lines) + '\n'
+
+
+class State:
+    facts = Facts()
+    texts = {}          # description (relative to site_sources.ROOT) -> its text
+    folders = []        # extra.sources' (real folder, site folder, branch)
+    generated = {}      # site path -> the generated page's real path
+    ranges = {}         # the generated page's real path -> [(page line, description, description line, count)]
+    links = None
+    errors = 0
+
+
+def write_if_changed(path, text):
+    if symbol_table.read_text(path) != text:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as file:
+            file.write(text)
+
+
+def make(config):
+    """The class pages, written to Website/.classes/pages as they change: site path -> real path, for
+    gather_sources.py to stage.  Reports the descriptions' errors."""
+    import code_references
+    folders = site_sources.sources(config.extra.get('sources'))
+    State.folders = folders
+    repositories = symbol_table.repositories(config.extra)
+    State.links = code_references.Links(repositories, code_references.branches_of(repositories, folders))
+    pages = descriptions(folders)
+    State.generated = {}
+    State.ranges = {}
+    State.errors = 0
+    if not pages:
+        State.facts, State.texts = Facts(), {}
+        return {}
+    try:
+        State.facts, errors = load(config.extra, pages, log_info=log.info)
+    except symbol_table.SymbolTableError as error:
+        raise PluginError(str(error))
+    State.texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
+    for description, text in State.texts.items():
+        errors.extend(check(State.facts, description, text))
+    for path, line, message in errors:
+        sys.stderr.write('%s:%d:1: error: %s\n' % (os.path.join(site_sources.ROOT, path), line, message))
+        State.errors += 1
+    for found in State.facts.pages():
+        site = os.path.join('libraries', found.library, 'classes', found.key + '.md')
+        real = os.path.join(PAGES, site)
+        ranges = []
+        write_if_changed(real, page_text(found, State.facts, State.texts, ranges))
+        State.generated[site] = real
+        State.ranges[real] = [(first, found.description, start, count) for first, start, count in ranges]
+    return dict(State.generated)
+
+
+def source_place(real, line):
+    """Where a generated page's line came from: (the description's real path, its line), else (real, line)."""
+    for first, description, start, count in State.ranges.get(real, []):
+        if first <= line < first + count:
+            return os.path.join(site_sources.ROOT, description), start + line - first
+    return real, line
+
+
+def members_markdown(found, documented, links):
+    """The class's members, public first, each linked to its section if it has one, else to its line."""
+    lines = []
+    for rank in ACCESS:
+        members = [member for member in found.members if member[0] == rank]
+        if not members:
+            continue
+        lines.append('**%s %s**' % (found.key, rank))
+        lines.append('')
+        for access, kind, header, line, declaration in members:
+            name = found.member_name(declaration, kind)
+            if name in documented:
+                target = '#' + slug('%s::%s' % (found.key, name))
+            else:
+                target = links.url(header, line) if links else ''
+            lines.append('- [`%s`](%s)' % (declaration.replace('`', ''), target))
+        lines.append('')
+    return lines
+
+
+def design_link(found, site):
+    """The class's design page, as its //Design page: line names it from its header's folder, linked from the page at
+    site; None if no extra.sources folder has it."""
+    real = os.path.normpath(os.path.join(site_sources.ROOT, os.path.dirname(found.header), found.design))
+    for folder, prefix, branch in State.folders:
+        if real.startswith(folder + os.sep):
+            target = os.path.join(prefix, os.path.relpath(real, folder))
+            return os.path.relpath(target, os.path.dirname(site)).replace(os.sep, '/')
+    return None
+
+
+def diagram_html(name):
+    svg = symbol_table.read_text(os.path.join(DIAGRAMS, name))
+    if svg is None:
+        return None
+    return '<div class="diagram-frame">%s</div>' % svg
+
+
+def shared():
+    """This module as gather_sources.py and code_references.py import it, whose State make filled: MkDocs loads a
+    hook as a module of its own."""
+    import class_pages
+    return class_pages
+
+
+def on_page_markdown(markdown, page, config, files):
+    return shared().put_generated(markdown, page)
+
+
+def on_post_build(config):
+    return shared().report(config)
+
+
+def put_generated(markdown, page):
+    """The page with its members and diagrams where its placeholder is."""
+    match = PLACEHOLDER_LINE.search(markdown)
+    if not match or match.group(1) not in State.facts.classes:
+        return markdown
+    found = State.facts.classes[match.group(1)]
+    links = State.links
+    documented = described(State.facts, State.texts)
+    lines = []
+    if not any(key == found.key for text in [State.texts.get(found.description, '')] for key, start, section in sections(text)):
+        url = links.url(found.header, found.line) if links else ''
+        lines += ['## [`%s`](%s)' % (found.key, url), '']
+        lines += [html.escape(' '.join(found.comment)) or 'Not described yet.', '']
+    link = design_link(found, page.file.src_uri) if found.design else None
+    if link:
+        lines += ['Its design is on [%s](%s).' % (os.path.basename(found.design), link), '']
+    for part in [found] + State.facts.helpers_of(found.key):
+        lines += ['## Members of %s' % part.key, '']
+        lines += members_markdown(part, documented.get(part.key, set()), links)
+    shown = [(name, title) for name, title in ((found.key + '-' + side + '.svg', title) for side, title in SIDES)
+             if name in State.facts.diagrams]
+    if shown:
+        lines += ['## Diagrams', '']
+        for name, title in shown:
+            svg = diagram_html(name)
+            if svg:
+                lines += ['### %s' % title, '', svg, '']
+    return markdown[:match.start()] + '\n'.join(lines) + markdown[match.end():]
+
+
+def report(config):
+    if State.errors:
+        log.error('%d error%s in the class pages\' descriptions: see the errors above' % (State.errors, '' if State.errors == 1 else 's'))
+    return config
+
+
+def main(arguments):
+    if arguments != ['-left']:
+        sys.stderr.write('usage: class_pages.py -left\n')
+        return 2
+    extra = site_sources.read_extra()
+    pages = descriptions(site_sources.sources(extra.get('sources')))
+    facts, errors = load(extra, pages)
+    texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
+    for found, member in left(facts, texts):
+        if member is None:
+            print('%s:%d: %s has no section in %s' % (found.header, found.line, found.key, found.description))
+        else:
+            print('%s:%d: %s %s %s' % (member[2], member[3], found.key, member[0], member[4]))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
