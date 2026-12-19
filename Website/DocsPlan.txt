@@ -674,6 +674,22 @@ J. Class and method pages
     (classes/CSpriteMap.md) resolves and opens it.  Not built: a Rename of a class changing links to its page
     (classes/COld.md: the site's strict build fails on them), the other refactorings carrying sections, and the
     preview showing a class page as the site will (it shows the description).
+  Answered 2026-12-19 (questions from building J; the numbers are the list's, DiagramPlan.txt has the rest):
+  - 11, parameters: an optional bullet list under a method's text, "- `pCel`: ...", for the parameters worth
+    explaining; each must be a parameter, in the declaration's order (the check); Change Signature renames,
+    reorders and removes entries and adds none.  Prose stays free.
+  - 12, an important method: one called by another class (an override counts its topmost base's callers).
+    Measured over the site's solutions: the pages name 1,890 of the 10,611 public methods of the classes they
+    write about, 98% of them called by another class and 57% by a class outside their library; a method no other
+    class calls is almost never written about (1.4% of those named, 29% of all).  The analysis run warns on the
+    commit that gives an undocumented public method of a described class its first caller from another class;
+    -left is grouped by class, ordered by how many other classes call each, those none calls last; the house
+    style's methods (Init, Kill, Free, Class, Save, Load, constructors) are left out.
+  - 13, the nav: a generated Classes page in each library's section, its described classes alphabetically with
+    their one-line comments; the class pages stay out of the nav.
+  - 14, one index run: the symbol table, the class links and the class pages from one hcp65index run.
+  - 16, Rename of a class rewrites links to its page (a path ending classes/<Old>.md that the site map finds).
+  - 17, Solution Explorer: a description stays beside its header, not nested under it.
 
 
 Order
