@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2 finished 2026-12-19 (the pointer moving costs a frame next to nothing, its test committed at 1.2, measuring 1.14; step 11 not built); F4, the status line's rate update, finished 2026-12-19; F5, the status line's separator, built; F3 not planned; the hover redraw to measure again (Q4); the 65 suites, IDE checks, site build and analysis runs owed (Q7)
-Next: Q4's measurement, the bar profile (a hover change) after F4; then whether it is planned as a fault of its own
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2 finished 2026-12-19 (the pointer moving costs a frame next to nothing, its test committed at 1.2, measuring 1.14; step 11 not built); F4, the status line's rate update, finished 2026-12-19; F5, the status line's separator, built; the hover redraw measured and left (Q4); F3 not planned; the 65 suites, IDE checks, site build and analysis runs owed (Q7)
+Next: the checks owed (Q7) on the 128 GB machine; F3 when it is asked for
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -361,6 +361,10 @@ Q3  DRGView's keys asked for by name each tick?  Decided 2026-12-19: a fault of 
 Q4  The buttons' hover redraw (step 7, about 620,000 cycles a change of hover): fixed as a step of F2, or left?
     Decided 2026-12-19: measured again after F4 (whose step 3 takes some of it); planned as a fault of its own then if
     it is still large.
+    Measured 2026-12-19 after F4 (the Bar profile, frames-bar-f4): 3,153,000 cycles a tick, 59 moves, 2.95 a tick,
+    from 7,106,000 and 5.8; a change of hover about 200k: CButton::FocusOrMouseOverChanged 47k, the damage drawn
+    119k, CWindow::Paint 36k (from 96k, 361k and 159k), F4's plain pointers most of it.  A frame with one change of
+    hover is about 1.1 times a still one.  Decided 2026-12-19: left as it is, not planned.
 Q5  The moving test committed when: now at its measured ratio, or once it is within 1.2?  Decided by Q8: with F4's
     step 4, once it passes.
 Q6  CFocus::GetMouseOverComponent isn't const any more (Weak::Get isn't): kept so, or Weak given a const Get?
