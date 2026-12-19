@@ -127,6 +127,8 @@ def run_with_progress(arguments, log):
                 counts = line[len('hcp65index: indexed '):].split(':', 1)[0].split(' of ')
                 if len(counts) == 2 and (int(counts[0]) % PROGRESS_EVERY == 0 or counts[0] == counts[1]):
                     log(line)
+            elif line.startswith('hcp65index: ') and ' thread' in line:
+                log(line)  # how many threads the memory available holds
             else:
                 others.append(line + '\n')
         returncode = process.wait()
