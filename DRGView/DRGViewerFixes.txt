@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1, 3 to 10 and 12 built (the pointer moving costs a frame nothing), step 2's test built and failing at 1.26 on the status line's rate update; F4, that update, steps 1 and 2 built; F5, the status line's separator, built; F3 not planned; the 65 suites, IDE checks, site build and analysis runs owed (Q7)
-Next: F4 step 3; then step 4 and F2's test committed (with the octagon walk, TestKernalMouseAround)
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1, 3 to 10 and 12 built (the pointer moving costs a frame nothing), step 2's test built and failing at 1.26 on the status line's rate update; F4, that update, steps 1 to 3 built; F5, the status line's separator, built; F3 not planned; the 65 suites, IDE checks, site build and analysis runs owed (Q7)
+Next: F4 step 4 (the glyph path), step 5 (DRGView's rate name), then step 6 and F2's test committed (with the octagon walk, TestKernalMouseAround)
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -426,10 +426,24 @@ step that changes WindowLib or SupportLib: TestWindowLib, TestSupportLib, and Te
    has changed since the last paint (a layout, a scroll, a component shown or hidden), which needs a flag those
    set.  Whether that flag can be complete is for the step to find; the window's VerifyRedraw (a partial paint
    checked against a whole one) is run over TestWindowLib with it.  It helps every partial paint (F2's Q4 too).
-4. Measure again: the moving test (and its per-frame cycles), then the whole DRGView group.  F2's test is committed
-   with it, at 1.2, or 1.1 if it measures under that (Q2).
+4. The glyph path with plain pointers (Q11): CFont::GetPlainGlyph, CTextLayout::Glyph and PlaceGlyph and
+   CBaseFontDraw::Place taking a CGlyph*, CSpriteMap::AddSprite of a CImageCel*, and CSpriteMap::CreateCelBlitter
+   finding the cache's blitter by plain pointer (CImageCelBlitterCache::FindImageBlitter); a Ptr made only where a
+   holder keeps the object.  The layout already kept plain glyph pointers in its words and lines.
+5. DRGView shows "Frames a second" from the start and keeps it through a load (Q11), so an update lays out only the
+   rate's few digits.
+6. Measure again: the moving test (and its per-frame cycles), then the whole DRGView group.  F2's test is committed
+   with it, at 1.2, or 1.1 if it measures under that (Q2).  (Step 4 until Q11 added steps 4 and 5.)
 
 Questions:
+
+Q10 Step 3's skip-by-damage and PrepareDraw flag, after its plain-pointer fix left DrawChildren and PrepareDraw at
+    about 0.3M of the first update's 8.3M.  Decided 2026-12-19: dropped, not built: little to gain, and the flag's
+    completeness a risk to every window's redraw.
+Q11 What next for the first update's 8.3M (to pass 1.2, under about 6.2M): about 19 glyphs laid out ("Frames a
+    second" blank until the first count) at about 240k cycles each, nearly all Ptr temporaries on glyphs the font and
+    the text cache already had.  Decided 2026-12-19: both, the glyph path first (step 4), then DRGView showing the
+    rate's name from the start (step 5).  Not chosen: either alone, or measuring first.
 
 Q9  Step 2: how long a sprite map keeps a glyph's cel once its text is laid out again (kept, they keep their font
     alive).  Decided 2026-12-19: until its font changes: CMapFontDraw::Begin keeps the cels, a label clears its map in
@@ -468,6 +482,16 @@ measured frames rather than the two let go by: 1.27, from 1.22.  It moves the po
 the first moves fall in frames 22 and 24, and every other moving frame costs what a still one does (2.30M to 2.70M),
 as F2's step 12 found.  It fails at 1.25 on the first update alone (frames 32 and 33, 5.65M and 11.0M).
 CTestKernalFrames::MoveMouse still moves to and fro, for TestKernalDRGViewFrames's "bar" moves between two buttons.
+
+Step 3 built 2026-12-19 (CommonLibraries 2b100a4f7), but for its skips (Q10): reading the walks found f8df2d9c4's
+plain pointers undone by &maChildren.Get(i), which makes a Ptr and frees it, for every component twice a paint; and
+CTreeRow::IsChildDrawn likewise.  CArray::GetPlain in their place.  The first update cost 8.3M more than two other
+frames, from about 12M (5.40M and 7.60M, from 5.65M and 11.0M), a later one 3.3M, from 4.7M to 5.0M; a still frame
+2.385M, from 2.40M.  An update whose rate is the text it had costs nothing (CLabel::SetText returns), so with the walk
+paused some go unseen.  Moving frames but the update are at 1.07 of the still ones; with it the test fails at 1.24.
+What the first update's six ticks still cost: CLabel::LayoutText 2.7M, CSpriteMap::CreateCelBlitters 1.9M, the
+glyphs blitted 0.9M, the canvases copied 0.6M, CWindow::Paint 0.76M; DrawChildren 0.1M and PrepareDraw 0.2M.
+TestWindowLib, TestHCP65Lib's Window group, and its DRGView group but the moving test, passed.
 
 
 F5  The status line's separator touches the file name
