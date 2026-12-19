@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include "BaseLib/ListenSocket.h"
 #include "BaseLib/Chars.h"
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
 #include "ThreadLib/NetworkConnection.h"
 #include "ThreadLib/SharedMemoryChannel.h"
 #include "EmulatorDebugLib/DebugServer.h"
@@ -1011,6 +1013,67 @@ static void TestDebugServerDataBreakpoints(void)
 
 	TestDebugLinkKill(psLink, TDT_SharedMemory);
 	cTarget.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The watch log (DEBUG_ARGUMENT_WATCH_LOG) of TestDebugServerDataBreakpoints'
+// loop: the data breakpoints as they are filled, the continue, the STX's
+// write and the stop it makes, then a write watched only for another
+// process, which the target runs on from.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugServerWatchLog(void)
+{
+	CFlatW65C816DebugTarget	cTarget;
+	STestDebugLink			sLink;
+	STestDebugLink*			psLink;
+	CDebugClient*			pcClient;
+	SDebugBreakpoint		sWrite;
+	SDebugBreakpoint		sOther;
+	CFileUtil				cFileUtil;
+	CTextFile				cLog;
+	const char*				szLog;
+	static uint8			auiLoop[] = { 0xE8, 0x8E, 0x00, 0x30, 0xAD, 0x01, 0x30, 0x80, 0xF7 };
+
+	cFileUtil.TouchDir("Output");
+	cFileUtil.Delete("Output" _FS_ "WatchLog.txt");
+	cTarget.Init(TEST_DEBUG_W65C816_MEMORY);
+	psLink = &sLink;
+	AssertTrue(TestDebugLinkInit(psLink, TDT_SharedMemory, &cTarget));
+	AssertTrue(psLink->cServer.LogWatches("Output" _FS_ "WatchLog.txt"));
+	pcClient = &psLink->cClient;
+	AssertTrue(pcClient->Hello());
+	TestDebugWaitForStop(psLink, DS_Start, 0);
+	AssertTrue(pcClient->Load(0x1000, auiLoop, sizeof(auiLoop)));
+	AssertTrue(pcClient->SetProgramAddress(0x1000));
+
+	sWrite.Init(0x3000, true, DEBUG_SPACE_ANY, DEBUG_PROCESS_ANY, DBK_Write, 1);
+	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sWrite));
+	AssertTrue(pcClient->Continue());
+	TestDebugWaitForStop(psLink, DS_DataBreakpoint, 0x1004);
+
+	AssertTrue(pcClient->ChangeBreakpoint(DM_RemoveBreakpoint, &sWrite));
+	sOther.Init(0x3000, true, DEBUG_SPACE_ANY, 5, DBK_Write, 1);
+	AssertTrue(pcClient->ChangeBreakpoint(DM_AddBreakpoint, &sOther));
+	AssertTrue(pcClient->Continue());
+	TestDebugRunThenPause(psLink);
+	TestDebugLinkKill(psLink, TDT_SharedMemory);
+	cTarget.Kill();
+
+	cLog.Init();
+	AssertTrue(cLog.Read("Output" _FS_ "WatchLog.txt"));
+	szLog = cLog.Text();
+	AssertTrue(strncmp(szLog, "watch log: ", 11) == 0);
+	AssertTrue(strstr(szLog, "\nwatches filled: 1 data breakpoints\n  $003000, 1 bytes, space 0, process FFFFFFFF, writes, enabled\n") != NULL);
+	AssertTrue(strstr(szLog, "\ncontinue at $001000\n") != NULL);
+	AssertTrue(strstr(szLog, "\nrun: write of $003000 by processor 0 at $001004") != NULL);
+	AssertTrue(strstr(szLog, ": data breakpoint $003000\nstop: data breakpoint at $001004 by processor 0, data breakpoint $003000 written at $003000\n") != NULL);
+	AssertTrue(strstr(szLog, "\n  $003000, 1 bytes, space 0, process 5, writes, enabled\n") != NULL);
+	AssertTrue(strstr(szLog, ": no data breakpoint's\n") != NULL);
+	AssertTrue(strstr(szLog, "\nstop: pause at $") != NULL);
+	cLog.Kill();
 }
 
 
@@ -2412,6 +2475,7 @@ void TestDebugServer(void)
 	TestDebugServerAttach();
 	TestDebugServerResetTarget();
 	TestDebugServerDataBreakpoints();
+	TestDebugServerWatchLog();
 	TestDebugServerAliasSpace();
 	TestDebugServerStepOverRecursion();
 	TestDebugServerStepOtherProcess();

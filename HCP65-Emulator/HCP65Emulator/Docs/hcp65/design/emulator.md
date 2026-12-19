@@ -140,6 +140,10 @@ emulator's sources are a library that both mains link.
 
 - [`CEmulatorDebugger`], shared with the X65C64 Emulator: the channel from the command line (`--debug-shm`,
   `--debug-tcp`, `--debug-wait`, `--exit-on-detach`, [`EmulatorDebugLib/DebugLaunch.h`]) and the server.
+  `--debug-watch-log <file>` has the server write a line to the file for each change to the data breakpoints, each
+  watched access that ends a run or a step (a data breakpoint's or not) and each stop and continue, as they happen
+  ([`CDebugServer::LogWatches`]): where a data breakpoint's stop went missing, it says whether the emulator saw the
+  access and told the IDE.
 - [`CHCP65DebugTarget`], the HCP65 as a [`CDebugTarget`]: the W65C816's registers and the process the remap is for;
   two breakpoint spaces, "Kernel" and "User", and user mode's breakpoints for one process; data watches per space,
   and a third watch space, physical main memory, where a process's user address (by its remap page) and kernel
