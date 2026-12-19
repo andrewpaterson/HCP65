@@ -1,6 +1,6 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided 2026-12-19 from the pilot's review (questions 11 to 16 built)
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided 2026-12-19 from the pilot's review (questions 11 to 16 built)
 Next: J8a to J8c (the class pages as the pilot's review has them), then J6 in J8's order; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: H5: llms.txt only if the site is published; whether the maps' saving and CBaseMap's unread mbActive are fixed or taken out (J8)
+Waiting on the user: whether the maps' saving and CBaseMap's unread mbActive are fixed or taken out (J8)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -494,6 +494,8 @@ H. Claude
   4. Later: the IDE serves its live index over MCP (find definition, find usages including Documentation, the pages
      that cover a symbol), so Claude asks the index instead of grepping (decision 18: the running IDE only).
   5. Only if the site is published: llms.txt (mkdocs-llmstxt) at the site root.
+     Parked 2026-12-19 until the site is published (the user, asked against building it now and dropping it): the
+     site is only served locally, and Claude here reads the repositories' pages and CLAUDE.md files directly.
   Check: a fresh `claude -p` in each repository answers "where is X documented and how is it built" from CLAUDE.md
   alone (the claude-request IDE check's stand-in for the tab).
 
