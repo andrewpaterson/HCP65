@@ -167,6 +167,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsSimple.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestLayeredObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStoredObjects.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTransientObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStack.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStackPointers.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectWriterChunked.cpp" />
