@@ -393,7 +393,6 @@ static void TestKernalWindowView(STestKernal* psKernal)
 	CHCP65SDCard*			pcSDCard;
 	CHCP65PS2Board*			pcPS2;
 	CHCP65VideoBoard*		pcVideo;
-	CHCP65GraphicsBoard*	pcGraphics;
 	CHCP65PS2Keyboard		cKeyboard;
 	CHCP65PS2Mouse			cMouse;
 	STestKernalStatus		sStatus;
@@ -434,7 +433,7 @@ static void TestKernalWindowView(STestKernal* psKernal)
 	}
 	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_SD, HCP65_SD_NAME);
 	pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_VIDEO, HCP65_VIDEO_BOARD_NAME);
-	pcGraphics = (CHCP65GraphicsBoard*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_GRAPHICS, HCP65_GRAPHICS_NAME);
+	TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_GRAPHICS, HCP65_GRAPHICS_NAME);	//Checked, though this test doesn't use it.
 	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_HCP65_WINDOW_PS2, HCP65_PS2_BOARD_NAME);
 	cKeyboard.Init();
 	cKeyboard.Attach(pcPS2->GetPort(0));
