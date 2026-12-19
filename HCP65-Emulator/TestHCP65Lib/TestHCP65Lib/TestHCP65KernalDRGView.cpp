@@ -99,6 +99,11 @@
 #define TEST_DRGVIEW_FRAMES_BAR		"bar"		//or from File, the pointer taken here first, to View and back.
 #define TEST_DRGVIEW_FRAMES_FILE_X	25
 #define TEST_DRGVIEW_FRAMES_FILE_Y	7
+#define TEST_DRGVIEW_MOVING_FRAMES	20			//TestKernalDRGViewMoving: this many frames still, then as many with the mouse moved,
+#define TEST_DRGVIEW_MOVING_SKIP	2			//these first let go by after it starts moving (a tick shows the frame two before),
+#define TEST_DRGVIEW_MOVING_LOOK	50000		//the frame's value looked at this often,
+#define TEST_DRGVIEW_MOVING_PROFILED	6			//With TEST_HCP65_DRGVIEW_MOVING_PROFILE, this many frames from TEST_HCP65_DRGVIEW_MOVING_FROM profiled,
+#define TEST_DRGVIEW_MOVING_TENTHS	12			//and a moving frame at most these tenths of a still one (DRGViewerFixes F2, Q2).
 #define TEST_DRGVIEW_PROGRESS_LEFT	((RASTER65_WIDTH - DRG_VIEW_PROGRESS_WIDTH) / 2)	//A load's bar, in the frame's pixels,
 #define TEST_DRGVIEW_POINTER_TO_X	30			//TestKernalDRGViewPointer: where the pointer is taken, the view's bottom left,
 #define TEST_DRGVIEW_POINTER_TO_Y	190
@@ -615,6 +620,294 @@ static void TestKernalDRGViewKeys(STestKernal* psKernal)
 	{
 		free(apuiFrames[i]);
 	}
+	cMouse.Kill();
+	cKeyboard.Kill();
+	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// TestKernalDRGViewMoving's TEST_HCP65_DRGVIEW_MOVING_PROFILE: every cycle
+// of TEST_DRGVIEW_MOVING_PROFILED frames from here, the kernal's too, as
+// TestKernalDRGViewFrames counts them, the mouse going on moving if it is
+// given.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewMovingProfile(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoprocessors, CHCP65PS2Mouse* pcMouse, uint32 uiMoves, const char* szProfile)
+{
+	CTestKernalFrames	cFrames;
+	SDebugProcess		sProcess;
+	bool				bFound;
+	uint32				ui;
+
+	bFound = false;
+	for (ui = 0; !bFound && (ui < pcHCP65->GetDebugPort()->NumProcesses()); ui++)
+	{
+		bFound = pcHCP65->GetDebugPort()->GetProcess(ui, &sProcess) && (StrIStr(sProcess.szName, "drgview") != NULL);
+	}
+	AssertTrue(bFound);
+	cFrames.Init(pcHCP65, pcCoprocessors, TEST_DRGVIEW_MAP, TEST_DRGVIEW_KERNAL_MAP);
+	cFrames.AddDriver("COPROC.DRV", TEST_DRGVIEW_DRIVERS "CoprocessorBoard" TEST_DRGVIEW_DRIVER_OUTPUT "COPROC.DRV.map");
+	cFrames.AddDriver("VIDEO.DRV", NULL);
+	cFrames.AddDriver("GRAPHICS.DRV", NULL);
+	cFrames.AddDriver("PS2.DRV", NULL);
+	if (pcMouse)
+	{
+		cFrames.MoveMouseAround(pcMouse, TEST_DRGVIEW_FRAMES_EVERY, TEST_DRGVIEW_FRAMES_MOVE, uiMoves);
+	}
+	AssertTrue(cFrames.Run(TEST_DRGVIEW_FRAME_FUNCTION, (uint8)sProcess.uiProcess, TEST_DRGVIEW_MOVING_PROFILED, TEST_DRGVIEW_FRAME_CYCLES));
+	AssertTrue(cFrames.WriteReport(szProfile, TEST_DRGVIEW_FRAME_PART));
+	cFrames.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pointer moving costs a frame little (DRGViewerFixes F2): drgview.exe
+// showing the walk as a person sees it, TEST_DRGVIEW_MOVING_FRAMES frames
+// with the pointer still, then as many with the mouse moved round an
+// octagon about the middle of the view (TestKernalMouseAround: a step of
+// TEST_DRGVIEW_FRAMES_MOVE every TEST_DRGVIEW_FRAMES_EVERY cycles, about
+// two a frame, which moved to and fro could cancel between two reads of
+// the mouse, DRGViewerFixes F4), at full speed, then as many still again.
+// A moving frame is at most TEST_DRGVIEW_MOVING_TENTHS tenths of the
+// still ones' mean; the status line's rate is laid out again every 5 s,
+// so the moving frames have one update in them (F4).  The cycles are
+// printed with TEST_HCP65_TIMES, and when it fails.  Then Esc.
+//
+// Its switches, for measuring what a frame costs:
+// TEST_HCP65_DRGVIEW_MOVING runs it alone, "paused" stops the walk first
+// (every frame of one pose); _EACH prints each frame's cycles; _MORE=n
+// prints n more still frames after; _PROFILE=<report> profiles
+// TEST_DRGVIEW_MOVING_PROFILED ticks from frame _FROM=n (CTestKernalFrames,
+// which wants TEST_HCP65_MAP); _SHOT=<file> writes the screen at the end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewMoving(STestKernal* psKernal)
+{
+	CHCP65					cHCP65;
+	CTestMainboard			cMainboard;
+	CHCP65SDCard*			pcSDCard;
+	CHCP65PS2Board*			pcPS2;
+	CHCP65CoprocessorBoard*	pcCoprocessors;
+	CHCP65PS2Keyboard		cKeyboard;
+	CHCP65PS2Mouse			cMouse;
+	STestKernalStatus		sStatus;
+	char					szStartUp[96];
+	uint16					uiValue;
+	uint16					uiLast;
+	uint64					uiStillStart;
+	uint64					uiStill;
+	uint64					uiStillAfter;
+	uint64					uiStillMean;
+	uint64					uiFrameStart;
+	bool					bEach;
+	const char*				szProfile;
+	int						iProfileFrame;
+	int						iMore;
+	uint32*					puiShot;
+	CHCP65VideoBoard*		pcVideo;
+	uint32					uiWidth;
+	uint32					uiHeight;
+	uint64					uiMovingStart;
+	uint64					uiMoving;
+	uint64					uiNextMove;
+	uint64					uiCountStart;
+	uint32					uiMoves;
+	int						iAcross;
+	int						iDown;
+	int						iFrames;
+	bool					bStarted;
+	bool					bMoving;
+	bool					bWithin;
+	int						i;
+
+	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\"\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH);
+	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
+	cHCP65.Init(TEST_UART_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_DRGVIEW_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	pcSDCard = (CHCP65SDCard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_SD, HCP65_SD_NAME);
+	pcPS2 = (CHCP65PS2Board*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_PS2, HCP65_PS2_BOARD_NAME);
+	pcCoprocessors = (CHCP65CoprocessorBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_COPROCESSORS, HCP65_COPROCESSOR_BOARD_NAME);
+	cKeyboard.Init();
+	cKeyboard.Attach(pcPS2->GetPort(0));
+	cMouse.Init();
+	cMouse.Attach(pcPS2->GetPort(1));
+	TestKernalStart(&cHCP65, psKernal);
+
+	//Until the frame TEST_DRGVIEW_FRAME_FIRST is drawn, as TestKernalDRGViewFrames counts from.
+	bStarted = false;
+	for (i = 0; (i < TEST_DRGVIEW_MAX_RUNS) && !bStarted; i++)
+	{
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+		bStarted = ((sStatus.uiUserValue & 0xFF00) == DRG_VIEW_STAGE_FRAME) && ((sStatus.uiUserValue & 0xFF) >= TEST_DRGVIEW_FRAME_FIRST);
+	}
+	AssertTrue(bStarted);
+
+	//The walk stopped (Space) with TEST_HCP65_DRGVIEW_MOVING=paused, so every frame is of the same pose.
+	if (getenv("TEST_HCP65_DRGVIEW_MOVING") && (strcmp(getenv("TEST_HCP65_DRGVIEW_MOVING"), "paused") == 0))
+	{
+		cKeyboard.Key("Space", true);
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		cKeyboard.Key("Space", false);
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+	}
+
+	//Each frame is from one change of the frame's value to the next: still ones, then, once the mouse is moving and
+	//TEST_DRGVIEW_MOVING_SKIP have gone by, moving ones, then once it has stopped and as many have gone by, still ones
+	//again.  The walk's pose changes what a frame costs, so the moving ones are compared with the two still runs'
+	//mean, either side of them.
+	uiStill = 0;
+	uiStillAfter = 0;
+	uiMoving = 0;
+	uiStillStart = 0;
+	uiMovingStart = 0;
+	uiNextMove = 0;
+	uiMoves = 0;
+	bMoving = false;
+	iFrames = -1;
+	uiLast = TestKernalCopiesUserValue(&cHCP65);
+	uiCountStart = cHCP65.NumCycles();
+	uiFrameStart = uiCountStart;
+	bEach = getenv("TEST_HCP65_DRGVIEW_MOVING_EACH") != NULL;
+	szProfile = getenv("TEST_HCP65_DRGVIEW_MOVING_PROFILE");
+	iProfileFrame = getenv("TEST_HCP65_DRGVIEW_MOVING_FROM") ? atoi(getenv("TEST_HCP65_DRGVIEW_MOVING_FROM")) : 0;
+	while (bStarted && (uiStillAfter == 0) && !cHCP65.IsStopped() && (cHCP65.NumCycles() - uiCountStart < 2 * TEST_DRGVIEW_FRAME_CYCLES))
+	{
+		cHCP65.Run(TEST_DRGVIEW_MOVING_LOOK);
+		if (bMoving && (cHCP65.NumCycles() >= uiNextMove))
+		{
+			TestKernalMouseAround(uiMoves, TEST_DRGVIEW_FRAMES_MOVE, &iAcross, &iDown);
+			cMouse.Move(iAcross, iDown);
+			uiMoves++;
+			uiNextMove += TEST_DRGVIEW_FRAMES_EVERY;
+		}
+		uiValue = TestKernalCopiesUserValue(&cHCP65);
+		if ((uiValue == uiLast) || ((uiValue & 0xFF00) != DRG_VIEW_STAGE_FRAME))
+		{
+			continue;
+		}
+		uiLast = uiValue;
+		iFrames++;
+		if (bEach)
+		{
+			printf("DRGView's frame %d: %llu cycles, %u moves\n", iFrames, (unsigned long long)(cHCP65.NumCycles() - uiFrameStart), (unsigned)uiMoves);
+			uiFrameStart = cHCP65.NumCycles();
+		}
+		if (szProfile && (iFrames == iProfileFrame))
+		{
+			TestKernalDRGViewMovingProfile(&cHCP65, pcCoprocessors, bMoving ? &cMouse : NULL, uiMoves, szProfile);
+			break;
+		}
+		if (iFrames == 0)
+		{
+			uiStillStart = cHCP65.NumCycles();
+		}
+		else if (iFrames == TEST_DRGVIEW_MOVING_FRAMES)
+		{
+			uiStill = cHCP65.NumCycles() - uiStillStart;
+			bMoving = true;
+			uiNextMove = cHCP65.NumCycles();
+		}
+		else if (iFrames == TEST_DRGVIEW_MOVING_FRAMES + TEST_DRGVIEW_MOVING_SKIP)
+		{
+			uiMovingStart = cHCP65.NumCycles();
+		}
+		else if (iFrames == 2 * TEST_DRGVIEW_MOVING_FRAMES + TEST_DRGVIEW_MOVING_SKIP)
+		{
+			uiMoving = cHCP65.NumCycles() - uiMovingStart;
+			bMoving = false;
+		}
+		else if (iFrames == 2 * TEST_DRGVIEW_MOVING_FRAMES + 2 * TEST_DRGVIEW_MOVING_SKIP)
+		{
+			uiStillStart = cHCP65.NumCycles();
+		}
+		else if (iFrames == 3 * TEST_DRGVIEW_MOVING_FRAMES + 2 * TEST_DRGVIEW_MOVING_SKIP)
+		{
+			uiStillAfter = cHCP65.NumCycles() - uiStillStart;
+		}
+	}
+	if (szProfile && (iProfileFrame <= iFrames))
+	{
+		return;
+	}
+	AssertTrue(uiStill > 0);
+	AssertTrue(uiMoving > 0);
+	AssertTrue(uiStillAfter > 0);
+	uiStillMean = (uiStill + uiStillAfter) / 2;
+	bWithin = (uiMoving * 10) <= (uiStillMean * TEST_DRGVIEW_MOVING_TENTHS);
+	if (!bWithin || getenv("TEST_HCP65_TIMES"))
+	{
+		printf("DRGView's frames: still %llu cycles before and %llu after, moving %llu (%u moves), %.2f times\n", (unsigned long long)(uiStill / TEST_DRGVIEW_MOVING_FRAMES),
+			   (unsigned long long)(uiStillAfter / TEST_DRGVIEW_MOVING_FRAMES), (unsigned long long)(uiMoving / TEST_DRGVIEW_MOVING_FRAMES), (unsigned)uiMoves,
+			   (uiStillMean > 0) ? (double)uiMoving / (double)uiStillMean : 0.0);
+		fflush(stdout);
+	}
+	AssertTrue(bWithin);
+
+	//With TEST_HCP65_DRGVIEW_MOVING_MORE, that many more frames' cycles are printed, still.
+	iMore = getenv("TEST_HCP65_DRGVIEW_MOVING_MORE") ? atoi(getenv("TEST_HCP65_DRGVIEW_MOVING_MORE")) : 0;
+	uiCountStart = cHCP65.NumCycles();
+	while ((iMore > 0) && !cHCP65.IsStopped() && (cHCP65.NumCycles() - uiCountStart < 2 * TEST_DRGVIEW_FRAME_CYCLES))
+	{
+		cHCP65.Run(TEST_DRGVIEW_MOVING_LOOK);
+		uiValue = TestKernalCopiesUserValue(&cHCP65);
+		if ((uiValue == uiLast) || ((uiValue & 0xFF00) != DRG_VIEW_STAGE_FRAME))
+		{
+			continue;
+		}
+		uiLast = uiValue;
+		iFrames++;
+		iMore--;
+		if (szProfile && (iFrames == iProfileFrame))
+		{
+			TestKernalDRGViewMovingProfile(&cHCP65, pcCoprocessors, NULL, uiMoves, szProfile);
+			break;
+		}
+		printf("DRGView's frame %d: %llu cycles, %u moves\n", iFrames, (unsigned long long)(cHCP65.NumCycles() - uiFrameStart), (unsigned)uiMoves);
+		uiFrameStart = cHCP65.NumCycles();
+	}
+	fflush(stdout);
+	if (getenv("TEST_HCP65_DRGVIEW_MOVING_SHOT"))
+	{
+		//The screen then, its status line showing the rate, to look at.
+		puiShot = (uint32*)malloc(640 * 480 * sizeof(uint32));
+		pcVideo = (CHCP65VideoBoard*)TestKernalBoard(&cMainboard, TEST_DRGVIEW_VIDEO, HCP65_VIDEO_BOARD_NAME);
+		if (pcVideo->GetFrame(puiShot, 640, 480, &uiWidth, &uiHeight) && (uiWidth == 640) && (uiHeight == 480))
+		{
+			TestKernalDRGViewWriteFrame(puiShot, "TEST_HCP65_DRGVIEW_MOVING_SHOT");
+		}
+		free(puiShot);
+	}
+
+	cKeyboard.Key("Escape", true);
+	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
+	{
+		cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+		TestKernalReadStatus(cHCP65.GetMPURAM(), TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		if (TestKernalIsDone(&sStatus) || cHCP65.IsStopped())
+		{
+			break;
+		}
+	}
+	AssertFalse(cHCP65.IsStopped());
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(0, sStatus.uiExitCode);
+	TestKernalDRGViewStopped(pcCoprocessors);
+
 	cMouse.Kill();
 	cKeyboard.Kill();
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
@@ -1212,6 +1505,11 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 		TestKernalDRGViewFrames(psKernal, getenv("TEST_HCP65_DRGVIEW_FRAMES"));
 		return;
 	}
+	if (getenv("TEST_HCP65_DRGVIEW_MOVING"))
+	{
+		TestKernalDRGViewMoving(psKernal);
+		return;
+	}
 
 	//The console is sent to the UART too ("console uart"), for its start-up lines.  The scene is
 	//named on the command line, quoted.
@@ -1605,4 +1903,5 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 
 	TestKernalDRGViewErrors(psKernal);
 	TestKernalDRGViewKeys(psKernal);
+	TestKernalDRGViewMoving(psKernal);
 }

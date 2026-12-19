@@ -37,6 +37,7 @@ void CTestKernalFrames::Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoproces
 	mulliMouseEvery = 0;
 	miMouseAcross = 0;
 	miMouseDown = 0;
+	mbMouseAround = false;
 	muiMouseMoves = 0;
 	mpuiUser = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
 	mpuiKernal = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
@@ -63,7 +64,44 @@ void CTestKernalFrames::MoveMouse(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int
 	mulliMouseEvery = ulliEvery;
 	miMouseAcross = iAcross;
 	miMouseDown = iDown;
+	mbMouseAround = false;
 	muiMouseMoves = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// While Run counts, pcMouse is moved a step round an octagon every
+// ulliEvery cycles (TestKernalMouseAround), from its uiFirstMove'th step.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalFrames::MoveMouseAround(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int iStep, uint32 uiFirstMove)
+{
+	mpcMouse = pcMouse;
+	mulliMouseEvery = ulliEvery;
+	miMouseAcross = iStep;
+	miMouseDown = iStep;
+	mbMouseAround = true;
+	muiMouseMoves = uiFirstMove;
+}
+
+
+static int	gaiMouseAroundAcross[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+static int	gaiMouseAroundDown[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The uiMove'th step of a mouse moved round an octagon, iStep across,
+// down or both: only all eight steps bring it back, so a program reading
+// the mouse after any fewer sees it moved.  Moved to and fro, two moves
+// between reads cancel and the program sees nothing (DRGViewerFixes F4).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestKernalMouseAround(uint32 uiMove, int iStep, int* piAcross, int* piDown)
+{
+	*piAcross = gaiMouseAroundAcross[uiMove % 8] * iStep;
+	*piDown = gaiMouseAroundDown[uiMove % 8] * iStep;
 }
 
 
@@ -335,6 +373,8 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 	uint64			uiBefore;
 	uint64			uiCycles;
 	uint64			uiNextMove;
+	int				iAcross;
+	int				iDown;
 	uint32			uiFrameStart;
 	uint32			uiAddress;
 	uint32			uiKernalKind;
@@ -413,7 +453,12 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 		AddCoprocessors(uiCycles);
 		if (mpcMouse && (mpcHCP65->NumCycles() >= uiNextMove))
 		{
-			if ((muiMouseMoves & 1) == 0)
+			if (mbMouseAround)
+			{
+				TestKernalMouseAround(muiMouseMoves, miMouseAcross, &iAcross, &iDown);
+				mpcMouse->Move(iAcross, iDown);
+			}
+			else if ((muiMouseMoves & 1) == 0)
 			{
 				mpcMouse->Move(miMouseAcross, miMouseDown);
 			}

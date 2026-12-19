@@ -64,8 +64,9 @@ protected:
 	uint64					maulliDone[HCP65_COPROCESSOR_MAX];		//and those it ran after it, until it was stopped.
 	CHCP65PS2Mouse*			mpcMouse;		//Moved while the frames run (MoveMouse), or NULL:
 	uint64					mulliMouseEvery;	//every these cycles,
-	int						miMouseAcross;		//this far, and back the next time.
+	int						miMouseAcross;		//this far, and back the next time,
 	int						miMouseDown;
+	bool					mbMouseAround;		//or round an octagon, miMouseAcross a step (MoveMouseAround).
 	uint32					muiMouseMoves;
 
 public:
@@ -74,6 +75,7 @@ public:
 
 	void		AddDriver(const char* szName, const char* szMap);
 	void		MoveMouse(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int iAcross, int iDown);
+	void		MoveMouseAround(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int iStep, uint32 uiFirstMove);
 	bool		Run(const char* szFunction, uint8 uiProcess, uint32 uiFrames, uint64 uiMaxCycles);
 	bool		WriteReport(const char* szReport, uint32 uiPart);
 
@@ -93,6 +95,9 @@ protected:
 	void		WriteFunctions(FILE* pFile, bool bKernal, uint64 ulliLeast);
 	void		WriteCoprocessors(FILE* pFile);
 };
+
+
+void TestKernalMouseAround(uint32 uiMove, int iStep, int* piAcross, int* piDown);
 
 
 #endif // __TEST_HCP65_KERNAL_FRAMES_H__
