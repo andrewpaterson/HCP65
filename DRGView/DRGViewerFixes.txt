@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1, 3 to 10 and 12 built (the pointer moving costs a frame nothing), step 2's test built and failing at 1.26 on the status line's rate update; F4, that update, steps 1 to 3 built; F5, the status line's separator, built; F3 not planned; the 65 suites, IDE checks, site build and analysis runs owed (Q7)
-Next: F4 step 4 (the glyph path), step 5 (DRGView's rate name), then step 6 and F2's test committed (with the octagon walk, TestKernalMouseAround)
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2 finished 2026-12-19 (the pointer moving costs a frame next to nothing, its test committed at 1.2, measuring 1.14; step 11 not built); F4, the status line's rate update, finished 2026-12-19; F5, the status line's separator, built; F3 not planned; the hover redraw to measure again (Q4); the 65 suites, IDE checks, site build and analysis runs owed (Q7)
+Next: Q4's measurement, the bar profile (a hover change) after F4; then whether it is planned as a fault of its own
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -492,6 +492,26 @@ paused some go unseen.  Moving frames but the update are at 1.07 of the still on
 What the first update's six ticks still cost: CLabel::LayoutText 2.7M, CSpriteMap::CreateCelBlitters 1.9M, the
 glyphs blitted 0.9M, the canvases copied 0.6M, CWindow::Paint 0.76M; DrawChildren 0.1M and PrepareDraw 0.2M.
 TestWindowLib, TestHCP65Lib's Window group, and its DRGView group but the moving test, passed.
+
+Step 4 built 2026-12-19 (CommonLibraries 4ebf02e22).  Measured first with CreateCelBlitter's plain look-up taken only
+for a blitter that sizes, which on the HCP65 none does (the text cache's blitters draw to a destination, and
+EnableSizing leaves those as they are): the layout's half alone, the first update 7.6M.  FindImageBlitter sizes one
+that can be, as CreateImageBlitter does, and the sprite map takes whatever it finds: the first update 6.0M more than
+two other frames (3.90M and 6.80M), from 8.3M; the later ones 1.75M and 2.5M; 1.21 paused.  TestSupportLib 103,000
+and TestWindowLib 26,727 passed (Release x64).
+
+Step 5 built 2026-12-19 (HCP65 40e8fafb): the rate's name set as the status line is made, a load clearing only the
+rate, CDRGViewTick's mpcRateName gone.  The first update 3.3M more than two other frames (3.30M and 4.70M); paused
+1.09, and in the DRGView group (walking) 1.14.  The whole DRGView group passed, 57,796 of 57,796.
+
+Step 6, 2026-12-19: F2's moving test committed at 1.2 (HCP65 d242ac68), measuring 1.14 walking, not under 1.1 (Q2), with its
+diagnostic switches kept (Q12) and the octagon walk.  What the update costs now, from about 12M and 5M at the start
+of F4: the first 3.3M, which is still its two labels' first glyphs drawn and their blitters made; the later ones
+about 1.75M to 3.6M, with the digits the rate shows for the first time.  F4 finished.
+
+Q12 The moving test's diagnostic switches (run alone or paused, each frame, more frames, a profile from a frame, the
+    screen written), about half its lines: kept, trimmed, or all but the screen?  Decided 2026-12-19: kept, each
+    written up in its comment.
 
 
 F5  The status line's separator touches the file name
