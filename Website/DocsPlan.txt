@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 in part
-Next: J5 (Rename File carries a header's description); J4's parameter lists and the analysis run's warning; H4, the running IDE serving its index over MCP ("Later")
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 and J5 in part
+Next: J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); J4's parameter lists and the analysis run's warning; H4, the running IDE serving its index over MCP ("Later")
 Waiting on the user: H5: llms.txt only if the site is published
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
@@ -668,6 +668,12 @@ J. Class and method pages
     code marks aside).  An error fails the build.  class_pages.py -left lists the classes and members without a
     section, public first.  Not built: a description's parameter list checked against the declaration (no form for
     one is settled), and the commit analysis run's warning of an important new method left undocumented.
+  - J5 built: Rename File takes a header's description with it (a related file of the header's, so a class's
+    rename that renames its files does too; the IDE check docs-rename-file-description), and Rename already renames
+    its headings (E).  The IDE's map of the site finds a class page's description, so a link to one
+    (classes/CSpriteMap.md) resolves and opens it.  Not built: a Rename of a class changing links to its page
+    (classes/COld.md: the site's strict build fails on them), the other refactorings carrying sections, and the
+    preview showing a class page as the site will (it shows the description).
 
 
 Order
