@@ -11,7 +11,8 @@ mkdocs.yml lists the solutions to index and the repositories to link to:
 hcp65index (HCP65-IDE/HCP65Index) indexes the solutions as the IDE does and writes one line a symbol: its key
 ("CShape::Init(int)"), kind, file (relative to the folder holding the repositories) and line.  The same run writes
 every link between the classes (-relations: class lines, then link lines with their kinds and counts) to
-relations.txt beside it, which ranks the boxes of a page's class diagram (DiagramPlan.txt F5).  The table, and the
+relations.txt beside it, which ranks the boxes of a page's class diagram (DiagramPlan.txt F5), and the class pages'
+facts and diagrams (class_pages.py), so the solutions are indexed once.  The table, and the
 list of the repositories' tracked files a reference can name, are kept in Website/.symbols and made again only when
 one of the repositories' HEAD, the solution list or the program changes.  The program is $HCP65INDEX, or
 build/HCP65IDERelease/hcp65index beside the repositories.
@@ -140,38 +141,78 @@ def run_with_progress(arguments, log):
     return returncode, stdout, ''.join(others)
 
 
-def make(solution_paths, repository_folders, executable, log):
-    """Runs hcp65index into the table folder, and lists the files a reference can name beside it."""
+def class_pages_of(config_extra):
+    """The descriptions the class pages are made from and the fonts their diagrams are measured with."""
+    import class_pages
+    pages = class_pages.descriptions(site_sources.sources(config_extra.get('sources')))
+    fonts = class_pages.fonts_folder(site_sources.asset_files(config_extra.get('assets'))) if pages else None
+    return pages, fonts
+
+
+def split_output(stdout):
+    """hcp65index -out -relations -classpages' stdout split: its summary lines, the class links (class and link
+    lines) and the rest, the class pages' facts and their descriptions' errors."""
+    summary, relations, facts = [], [], []
+    for line in stdout.splitlines():
+        if line.startswith('hcp65index'):
+            summary.append(line)
+        elif line.startswith(('class\t', 'link\t')):
+            relations.append(line)
+        else:
+            facts.append(line)
+    return summary, relations, facts
+
+
+def make(solution_paths, repository_folders, executable, log, pages=(), fonts=None):
+    """Runs hcp65index into the table folder, and lists the files a reference can name beside it.  The same run
+    writes the class links (relations.txt) and, for the descriptions pages, the class pages' facts and diagrams
+    (class_pages.FACTS, DIAGRAMS).  False if a description is wrong (its errors are in the facts)."""
+    import class_pages
     check_program(executable)
     os.makedirs(TABLE_FOLDER, exist_ok=True)
-    log('Indexing %d solutions for the references to code (hcp65index, about two minutes)...' % len(solution_paths))
-    returncode, stdout, stderr = run_with_progress([executable, '-root', site_sources.ROOT, '-out', TABLE, '-relations',
-                                                    '-progress'] + solution_paths, log)
-    lines = stdout.splitlines()
-    summary = [line for line in lines if line.startswith('hcp65index')]
-    if returncode != 0:
+    arguments = [executable, '-root', site_sources.ROOT, '-out', TABLE, '-relations', '-progress']
+    if pages:
+        os.makedirs(class_pages.DIAGRAMS, exist_ok=True)
+        arguments += ['-classpages', class_pages.DIAGRAMS, '-fonts', fonts]
+    arguments += solution_paths
+    if pages:
+        arguments += ['-pages'] + list(pages)
+    log('Indexing %d solutions for the references to code%s (hcp65index, about two minutes)...' %
+        (len(solution_paths), ' and %d class page descriptions' % len(pages) if pages else ''))
+    returncode, stdout, stderr = run_with_progress(arguments, log)
+    summary, relations, facts = split_output(stdout)
+    described = pages and any(': error: ' in line for line in facts)
+    if returncode != 0 and not described:
         raise SymbolTableError('hcp65index failed (%d):\n%s%s' % (returncode, '\n'.join(summary), stderr))
     for line in summary:
         log(line)
     with open(TABLE_RELATIONS, 'w', encoding='utf-8') as file:
-        file.write(''.join(line + '\n' for line in lines if line.startswith(('class\t', 'link\t'))))
+        file.write(''.join(line + '\n' for line in relations))
     with open(TABLE_FILES, 'w', encoding='utf-8') as file:
         file.write(''.join(name + '\n' for name in tracked_files(repository_folders)))
+    os.makedirs(class_pages.FOLDER, exist_ok=True)
+    with open(class_pages.FACTS, 'w', encoding='utf-8') as file:
+        file.write(''.join(line + '\n' for line in facts))
+    return returncode == 0
 
 
 def load(config_extra, log=print, remake=False):
-    """Makes the table for mkdocs.yml's extra if what it is made from changed (or remake)."""
+    """Makes the table, the class links and the class pages' facts for mkdocs.yml's extra if what they are made
+    from changed (or remake): a repository's HEAD, the solutions, hcp65index or the descriptions listed."""
+    import class_pages
     repository_folders = repositories(config_extra)
     solution_paths = solutions(config_extra)
     executable = program()
-    now = state(repository_folders, solution_paths, executable)
+    pages, fonts = class_pages_of(config_extra)
+    now = state(repository_folders, solution_paths, executable) + ''.join(
+        'description %s\n' % os.path.relpath(page, site_sources.ROOT) for page in pages)
     if (remake or read_text(TABLE_STATE) != now or read_text(TABLE) is None or read_text(TABLE_FILES) is None or
-            not os.path.isfile(TABLE_RELATIONS)):
+            not os.path.isfile(TABLE_RELATIONS) or read_text(class_pages.FACTS) is None):
         if os.path.exists(TABLE_STATE):
             os.remove(TABLE_STATE)
-        make(solution_paths, repository_folders, executable, log)
-        with open(TABLE_STATE, 'w', encoding='utf-8') as file:
-            file.write(now)
+        if make(solution_paths, repository_folders, executable, log, pages, fonts):
+            with open(TABLE_STATE, 'w', encoding='utf-8') as file:
+                file.write(now)
 
 
 def resolve(pages):

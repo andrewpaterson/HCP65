@@ -1,7 +1,9 @@
 """The class pages (DocsPlan.txt J): a page for each class a library header's description (Header.md beside Header.h)
 describes, at libraries/<library>/classes/<Class>/.  A page is the class's section of the description, its helpers'
 sections after it, then its members and its two ring diagrams, made from what hcp65index -classpages finds in the
-index (HCP65-IDE's CClassPages), kept in Website/.classes until a repository's HEAD changes.
+index (HCP65-IDE's CClassPages).  The symbol table's hcp65index run prints those facts and draws the diagrams too
+(symbol_table.py: one index for the table, the class links and the class pages), kept in Website/.classes until a
+repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
 gather_sources.py stages the pages (make), code_references.py resolves their references to code and reports an
 error at the description's line (source_place); this hook's on_page_markdown puts the members and the diagrams in.
@@ -30,7 +32,6 @@ FOLDER = os.path.join(site_sources.WEBSITE, '.classes')
 DIAGRAMS = os.path.join(FOLDER, 'diagrams')
 PAGES = os.path.join(FOLDER, 'pages')
 FACTS = os.path.join(FOLDER, 'facts.txt')
-STATE = os.path.join(FOLDER, 'state.txt')
 FONT = 'InterVariable.ttf'
 HEADING = re.compile(r'^(#{2,3}) \[`([^`]+)`\][ \t]*$')
 PLACEHOLDER = '<!-- class-page %s -->'
@@ -251,37 +252,17 @@ def fonts_folder(assets):
     raise site_sources.SourcesError('extra.assets serves no %s: the class pages\' diagrams are measured with it' % FONT)
 
 
-def load(config_extra, pages, log_info=print):
-    """The facts for the descriptions, made again when a repository's HEAD, the solutions, hcp65index or the
-    descriptions listed changed; hcp65index's errors."""
-    repository_folders = symbol_table.repositories(config_extra)
-    solution_paths = symbol_table.solutions(config_extra)
-    executable = symbol_table.program()
-    now = symbol_table.state(repository_folders, solution_paths, executable) + ''.join(
-        'description %s\n' % os.path.relpath(page, site_sources.ROOT) for page in pages)
-    text = symbol_table.read_text(FACTS)
-    if symbol_table.read_text(STATE) != now or text is None:
-        symbol_table.check_program(executable)
-        os.makedirs(DIAGRAMS, exist_ok=True)
-        if os.path.exists(STATE):
-            os.remove(STATE)
-        log_info('Indexing %d solutions for the class pages (hcp65index -classpages, about two minutes)...' % len(solution_paths))
-        fonts = fonts_folder(site_sources.asset_files(config_extra.get('assets')))
-        returncode, text, stderr = symbol_table.run_with_progress(
-            [executable, '-classpages', DIAGRAMS, '-fonts', fonts, '-root', site_sources.ROOT, '-progress'] + solution_paths +
-            ['-pages'] + list(pages), log_info)
-        facts, errors = parse(text)
-        if returncode != 0 and not errors:
-            raise symbol_table.SymbolTableError('hcp65index -classpages failed (%d):\n%s%s' % (returncode, text[-2000:], stderr))
-        with open(FACTS, 'w', encoding='utf-8') as file:
-            file.write(text)
-        if returncode == 0:
-            with open(STATE, 'w', encoding='utf-8') as file:
-                file.write(now)
+def load(config_extra, log_info=print):
+    """The facts for the descriptions, made by the symbol table's hcp65index run (symbol_table.load), and its
+    errors; the diagrams no page has any more are deleted."""
+    symbol_table.load(config_extra, log=log_info)
+    text = symbol_table.read_text(FACTS) or ''
+    facts, errors = parse(text)
+    if os.path.isdir(DIAGRAMS):
         for name in os.listdir(DIAGRAMS):
             if name not in facts.diagrams:
                 os.remove(os.path.join(DIAGRAMS, name))
-    return parse(text)
+    return facts, errors
 
 
 def page_text(found, facts, texts, ranges):
@@ -333,7 +314,7 @@ def make(config):
         State.facts, State.texts = Facts(), {}
         return {}
     try:
-        State.facts, errors = load(config.extra, pages, log_info=log.info)
+        State.facts, errors = load(config.extra, log_info=log.info)
     except symbol_table.SymbolTableError as error:
         raise PluginError(str(error))
     State.texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
@@ -455,7 +436,7 @@ def main(arguments):
         return 2
     extra = site_sources.read_extra()
     pages = descriptions(site_sources.sources(extra.get('sources')))
-    facts, errors = load(extra, pages)
+    facts, errors = load(extra)
     texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
     for found, member in left(facts, texts):
         if member is None:

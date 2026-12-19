@@ -1,4 +1,4 @@
-"""How class_pages.py reads hcp65index -classpages' facts, splits a description into its classes' sections and checks
+"""How class_pages.py reads hcp65index -classpages' facts (printed by the symbol table's run, symbol_table.py), splits a description into its classes' sections and checks
 it (DocsPlan.txt J2, J4).
 
 Run by web.py's checks: .venv/bin/python tools/test_class_pages.py
@@ -129,6 +129,24 @@ class TestPage(unittest.TestCase):
         self.assertEqual((os.path.join(class_pages.site_sources.ROOT, 'Lib/Maps.md'), 11), class_pages.source_place('page.md', 14))
         self.assertEqual(('page.md', 11), class_pages.source_place('page.md', 11))    # the blank line between
         class_pages.State.ranges = {}
+
+
+class TestOneRun(unittest.TestCase):
+    def test_split(self):
+        #The symbol table's run prints its summary, the class links and the class pages' facts together.
+        import symbol_table
+        stdout = ('hcp65index: 8 classes, 12 diagrams, 0 written.\nclass\tCTileGrid\tLib/Maps.h\t18\t0\n'
+                  'page\tLib/Maps.md\tlib\tCTileGrid\tLib/Maps.h\t18\nlink\tCTileGrid\tSTile\tpointer\t1\n'
+                  '/root/Lib/Gone.md:1:1: error: its header declares no class the solutions index.\n'
+                  'hcp65index: 119747 symbols from 2601 units in 171319 ms.\n')
+        summary, relations, facts = symbol_table.split_output(stdout)
+        self.assertEqual(['hcp65index: 8 classes, 12 diagrams, 0 written.', 'hcp65index: 119747 symbols from 2601 units in 171319 ms.'], summary)
+        self.assertEqual(['class\tCTileGrid\tLib/Maps.h\t18\t0', 'link\tCTileGrid\tSTile\tpointer\t1'], relations)
+        self.assertEqual(['page\tLib/Maps.md\tlib\tCTileGrid\tLib/Maps.h\t18',
+                          '/root/Lib/Gone.md:1:1: error: its header declares no class the solutions index.'], facts)
+        found, errors = class_pages.parse('\n'.join(facts))
+        self.assertEqual(['CTileGrid'], found.order)
+        self.assertEqual(1, len(errors))
 
 
 if __name__ == '__main__':

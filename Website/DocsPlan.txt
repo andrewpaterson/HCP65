@@ -658,8 +658,9 @@ J. Class and method pages
     description's own line.  mkdocs.yml has validation: anchors: warn; the site had no broken anchor.
   - J3: hcp65index -classpages (HCP65-IDE's CClassPages) indexes the solutions and prints the classes, pages and
     helpers, comments, design lines and members, and draws each page's two ring diagrams with their boxes linking to
-    their pages; kept in Website/.classes until a HEAD, the solutions, hcp65index or the list of descriptions changes
-    (about two minutes to make again, like the symbol table).  A page: the class's section, its helpers' sections,
+    their pages; kept in Website/.classes until a HEAD, the solutions, hcp65index or the list of descriptions changes.
+    Since 2026-12-19 (question 14) the symbol table's run does it from the same index (-out ... -relations
+    -classpages): one index run, about two minutes, where there were two.  A page: the class's section, its helpers' sections,
     a link to its design page, its members by access (a documented one linking to its section, the rest to their
     lines), then the two diagrams, framed without the lightbox (a box's own link would sit inside the lightbox's).
     SSprite is CSpriteMap's helper and SGeometryPixels CGeometryMap's, as decided.
