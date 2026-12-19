@@ -1,5 +1,6 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1 and 3 to 5 built, step 2's test built (1.48 times, not yet within 1.2); F3 not planned
-Next: F2 step 6, cheaper Ptr bookkeeping
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1 and 3 to 7 built, step 2's test built (1.31 times, not yet within 1.2), steps 8 to 12 planned; F3 not planned
+Next: F2 step 8, a raw event's channels read once
+Waiting on the user: Q4 to Q7, asked one at a time
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -267,6 +268,56 @@ FromRemoved 16k, CStackPointer::Remove 16k, RemoveExisiting 15k, RemoveStackFrom
 first walks.  In the bar run the Ptr bookkeeping is 1.5M of the 5.8M tick, and CFreeList::Remove 355k of it: a
 stack pointer's node is freed by finding its chunk (CFreeList::FindNode walks the chunks).
 
+
+Step 6 built 2026-12-19 (CommonLibraries f4219cf92, 728ab4990).  The Ptr assignment and destructor were measured
+first: in the bar run CFreeList::FindNode, walking the chunks to find the one a freed stack pointer is in, was 355k
+of the tick.  So a CStackPointer keeps the free list node it was allocated in (mpsNode, set by CStackPointers::Add)
+and is freed by it (CFreeList::Remove(SFNode*, void*), no walk); and CEmbeddedObject::RemoveStackFromTryFree doesn't
+call CObjects::FromRemoved for an object still attached to the root, which would only find it isn't freed.
+TestStackPointersFreedByChunk (forty pointers over four chunks, freed out of order).  TestStandardLib passed
+(Release x86), TestWindowLib and TestInputLib passed.  Tick for tick:
+  Scene: 2,747,100 cycles (47 moves), from 2,819,900 after step 5.
+  Bar:   6,275,500 (111 moves) with the first change, from 7,089,800 (137 moves); the Ptr work per PointToInside
+         10.3 thousand cycles from 12.4.
+The moving test: still 2,402,568 cycles a frame, moving 3,137,601 (54 moves), 1.31 times (1.48 before).  The whole
+DRGView group passed but that check, 470 s, 2.0 GB.
+
+Step 7 measured 2026-12-19 (the Bar profile after steps 3 to 6): 7,106,000 cycles a tick, 116 moves, 5.8 a tick,
+each one changing the hovered button.  A change of hover costs about 620,000 cycles:
+  CButton::FocusOrMouseOverChanged  96k: UpdateState 57k (ImageBorderContainer::UpdateBorder 54k, of it a heap Ptr
+                                    to the border's image that still works out distances, 10k), Invalidate 38k.
+  CCanvas::Draw of the damage      361k: DrawChildren 83k (most of it Ptr), the bar's text 78k, DrawCanvas 70k,
+                                    the image cels 61k, Clear 21k.
+  CWindow::Paint                   159k: PrepareDraw over every component 90k, presenting it 65k.
+So it is the bar run's biggest cost by far, but it isn't in the moving test (the pointer over the scene changes no
+hover), and a person sees it only while hovering across buttons.  It is left as it is for now (Q4).
+
+What a moving tick over the scene costs more than a still one after step 6 (2.75M, 2.39M: 361k), tick for tick:
+decoding the mouse's events 152k, the virtual devices' filter 82k, CFocus::Input 89k, hit testing 53k, paint 61k,
+step 5's first walks 93k, about 530k, and the scene's pose 195k less in those ticks.  To be within 1.2 a shown frame
+must lose about 260k of its 735k.  Steps 8 to 12, the plan widened to InputLib's event decoding, aim at about 250k:
+
+8. Read each channel of a raw event once.  CInputDevice::Process runs every source of the mouse (four directions,
+   the wheel, five buttons), each source every value, each value its channel compares: about 25 compares a packet,
+   each reading its channel through CChannels::GetAsNative and comparing in a switch on the type
+   (CInputSouceChannel::Compare), 152k a tick.  They read the same six channels (Flags, Buttons, RawButtons, LastX,
+   LastY, ButtonData) over and over: each is read once a packet and the compares use what was read.  The buttons are
+   still checked, as a packet can carry a press as well as a movement.  TestInputLib: the same events come out, in
+   the same order with the same values, for movements, presses and the wheel.
+9. The virtual device's history sources found by lookup.  CInputVirtualDevice::ContainsHistorySource walks every
+   history source for each event (82k a tick moving, and every key press).  Its answer is kept per source, as step 5
+   does, forgotten where mlcHistorySources is added to or made again (AddSource, and the reset that kills and inits
+   it).  TestInputLib: an event of a source added later is let through; one not in the device isn't.
+10. A movement doesn't look for the key component.  CFocus::Input's 89k a tick isn't translation (6k): it is
+   FindKeyComponent (31k) and the dispatch's Ptr temporaries (45k).  The key component and its context matter only to
+   chords, keys and repeats, never to WIET_Delta, so a movement skips FindKeyComponent, once it is checked that
+   Deliver doesn't route a movement by mpKeyComponent.  The dispatch stays (Q1); step 6 already cut it.
+   TestWindowLib: a component that takes movement still gets it; hover-typing is unchanged.
+11. (Optional, not built unless asked.)  Step 5's first walks: a source's first movement walks about 1,200
+   evaluators (about 470k cycles; four on the first movement).  A one-off, mostly in the test's two skipped frames.
+12. Measure again: the profiles (scene, bar, still) and the whole DRGView group.  Within 1.2 the moving test is
+   committed at 1.2; under 1.1 at 1.1; otherwise its limit and what is left (hit testing, paint) are asked (Q5).
+
 Questions:
 
 Q1  The Ptr bookkeeping in WindowLib's hot walks: raw pointers there, Ptr everywhere as now, or Ptr made cheaper?
@@ -274,6 +325,11 @@ Q1  The Ptr bookkeeping in WindowLib's hot walks: raw pointers there, Ptr everyw
 Q2  The moving-mouse test's limit?  Decided 2026-12-19: 1.2 times a still frame, aiming at 1.1 if the Ptr work
     shows it.
 Q3  DRGView's keys asked for by name each tick?  Decided 2026-12-19: a fault of its own, F3, planned after F2.
+Q4  The buttons' hover redraw (step 7, about 620,000 cycles a change of hover): fixed as a step of F2, or left?
+    Open; asked after step 12.
+Q5  The moving test committed when: now at its measured ratio, or once it is within 1.2?  Open; asked at step 12.
+Q6  CFocus::GetMouseOverComponent isn't const any more (Weak::Get isn't): kept so, or Weak given a const Get?  Open.
+Q7  The 65 suites, the IDE checks, the site build and the analysis runs for F2: here, or on the 128 GB machine?  Open.
 
 
 F3  DRGView's tick asks for its keys by name
