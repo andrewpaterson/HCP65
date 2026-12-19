@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 and J5 in part (questions 12 to 16 built)
-Next: J4's parameter lists (question 11's bullet list) and Change Signature updating them; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
+Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part (questions 11 to 16 built)
+Next: J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
 Waiting on the user: H5: llms.txt only if the site is published
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
@@ -669,14 +669,14 @@ J. Class and method pages
     code marks aside).  An error fails the build.  class_pages.py -left lists the classes and members without a
     section, by class, the methods most other classes call first (question 12; hcp65index's class facts end each
     member's line with the count, IndexLib's MethodCallers).  The commit analysis run's warning is the Analyse
-    command's UndescribedMethod check (review; the IDE's analysis.md).  Not built: a description's parameter list
-    checked against the declaration (question 11's bullet list).
+    command's UndescribedMethod check (review; the IDE's analysis.md).  A method's list of its parameters (question
+    11, "- `pCel`: ..." under its text) is checked: each a parameter of one of its declarations, in order.
   - J5 built: Rename File takes a header's description with it (a related file of the header's, so a class's
     rename that renames its files does too; the IDE check docs-rename-file-description), and Rename already renames
     its headings (E).  The IDE's map of the site finds a class page's description, so a link to one
     (classes/CSpriteMap.md) resolves and opens it, and a Rename of a class changes links to its page (question 16;
-    the IDE check docs-rename-class-page).  Not built: the other refactorings carrying sections, Change Signature
-    updating a parameter list, and the preview showing a class page as the site will (it shows the description).
+    the IDE check docs-rename-class-page), and Change Signature renames, moves and takes out a parameter list's
+    entries (question 11; docs-change-signature-list).  Not built: the other refactorings carrying sections, and the preview showing a class page as the site will (it shows the description).
   - The nav (question 13): class_pages.py writes libraries/<lib>/classes/index.md, the library's described classes
     alphabetically with their one-line comments, and adds it to the library's nav section as "Classes".
   Answered 2026-12-19 (questions from building J; the numbers are the list's, DiagramPlan.txt has the rest):

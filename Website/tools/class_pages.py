@@ -14,7 +14,9 @@ error at the description's line (source_place); this hook's on_page_markdown put
 
 The checks (J4): a description is its classes' sections, each headed ## [`Class`] naming a class its header declares,
 its members' sections ### [`Class::Member`] naming one of the class's members; a section's first sentence is its
-class's header comment, one line, white space and reference marks aside.  An error fails the build.
+class's header comment, one line, white space and reference marks aside.  A member function's section may list the
+parameters worth explaining under its text, a bullet each, "- `pCel`: ..."; each must be one of its declaration's
+parameters (of one of its overloads), in the declaration's order.  An error fails the build.
 
 Run alone it lists what the descriptions leave out, class by class, the methods most other classes call first:
 python3 tools/class_pages.py -left
@@ -44,6 +46,7 @@ PLACEHOLDER_LINE = re.compile(r'^<!-- class-page (\S+) -->$', re.MULTILINE)
 REFERENCE = re.compile(r'\[`([^`]*)`\](\([^)]*\))?')
 CODE = re.compile(r'`([^`]*)`')
 NAME = re.compile(r'[A-Za-z_]\w*')
+PARAMETER = re.compile(r'^[-*] `([A-Za-z_]\w*)`:')
 ACCESS = ('public', 'protected', 'private')
 SIDES = (('out', 'What it derives from, holds and uses'), ('in', 'What derives from, holds and uses it'))
 
@@ -74,6 +77,66 @@ class Class:
 
     def member_names(self):
         return [self.member_name(declaration, kind) for access, kind, header, line, declaration in self.members]
+
+    def parameter_lists(self, name):
+        """Each declaration's parameter names of the member function name (its overloads), None for one unnamed."""
+        return [parameter_names(declaration) for access, kind, header, line, declaration in self.members
+                if kind == 'function' and self.member_name(declaration, kind) == name]
+
+
+def parameter_names(declaration):
+    """A function's declaration's parameters' names, in order, None for one without a name: [] for (void)."""
+    inside = declaration.split('(', 1)[1] if '(' in declaration else ''
+    depth = 0
+    parts = ['']
+    for char in inside:
+        if char in '(<[':
+            depth += 1
+        elif char in ')>]':
+            if depth == 0 and char == ')':
+                break
+            depth -= 1
+        elif char == ',' and depth == 0:
+            parts.append('')
+            continue
+        parts[-1] += char
+    names = []
+    for part in parts:
+        words = NAME.findall(part.split('=', 1)[0].split('[', 1)[0])
+        if not words or words == ['void']:
+            continue
+        names.append(words[-1] if len(words) > 1 and words[-1] not in TYPE_WORDS else None)
+    return names
+
+
+#The words a parameter's type can end with, so an unnamed parameter's last word isn't taken for its name.
+TYPE_WORDS = {'const', 'volatile', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'float', 'double', 'bool'}
+
+
+def parameter_errors(found, member, description, lines, start):
+    """A member's section's parameter list (bullets "- `pCel`: ..." under its text) checked against its declaration:
+    each a parameter, in the declaration's order.  Its errors as (file, line, message)."""
+    listed = []
+    for number, line in enumerate(lines, start):
+        match = PARAMETER.match(line)
+        if match:
+            listed.append((number, match.group(1)))
+    if not listed:
+        return []
+    lists = found.parameter_lists(member)
+    for names in lists:
+        if all(name in names for number, name in listed):
+            places = [names.index(name) for number, name in listed]
+            for (number, name), place, before in zip(listed[1:], places[1:], places):
+                if place <= before:
+                    return [(description, number, '`%s` comes before `%s` in %s::%s\'s parameters: list them in the '
+                             'declaration\'s order' % (name, names[before], found.key, member))]
+            return []
+    for number, name in listed:
+        if not any(name in names for names in lists):
+            return [(description, number, '`%s` is no parameter of %s::%s' % (name, found.key, member))]
+    return [(description, listed[0][0], 'no declaration of %s::%s has all of %s' % (found.key, member, ', '.join(
+        '`%s`' % name for number, name in listed)))]
 
 
 class Facts:
@@ -182,8 +245,14 @@ def check(facts, description, text):
             match = HEADING.match(line)
             if match and match.group(1) == '###':
                 scope, _, member = match.group(2).rpartition('::')
-                if scope != key or member.split('(', 1)[0] not in names:
+                member = member.split('(', 1)[0]
+                if scope != key or member not in names:
                     errors.append((description, number, '### [`%s`] names no member of %s' % (match.group(2), key)))
+                    continue
+                end = number - start + 1
+                while end < len(lines) and not lines[end].lstrip().startswith('#'):
+                    end += 1
+                errors.extend(parameter_errors(found, member, description, lines[number - start + 1:end], number + 1))
         if not found.comment:
             errors.append((found.header, found.line, '%s has no header comment: its section\'s first sentence, on one line' % key))
         elif len(found.comment) > 1:

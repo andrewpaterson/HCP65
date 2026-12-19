@@ -20,6 +20,8 @@ FACTS = '\n'.join([
     'member\tCTileGrid\tprotected\tfield\tLib/Maps.h\t21\tSTile* mpsTiles\t-',
     'member\tCTileGrid\tpublic\tfunction\tLib/Maps.h\t25\tvoid Init(int iCount)\t-',
     'member\tCTileGrid\tpublic\tfunction\tLib/Maps.h\t26\tint Count(void) const\t2',
+    'member\tCTileGrid\tpublic\tfunction\tLib/Maps.h\t27\tvoid Place(STile* psTile, int x, int y = 0)\t1',
+    'member\tCTileGrid\tpublic\tfunction\tLib/Maps.h\t28\tvoid Place(STile* psTile, const char* szName, bool)\t1',
     'page\tLib/Maps.md\tlib\tCLong\tLib/Maps.h\t40',
     'comment\tCLong\tA comment',
     'comment\tCLong\tover two lines.',
@@ -55,8 +57,8 @@ class TestParse(unittest.TestCase):
         tiles = facts.classes['CTileGrid']
         self.assertEqual(('lib', 'Lib/Maps.md', 'Lib/Maps.h', 18, 'Docs/maps.md'),
                          (tiles.library, tiles.description, tiles.header, tiles.line, tiles.design))
-        self.assertEqual(['mpsTiles', 'Init', 'Count'], tiles.member_names())
-        self.assertEqual([None, None, 2], tiles.callers)
+        self.assertEqual(['mpsTiles', 'Init', 'Count', 'Place', 'Place'], tiles.member_names())
+        self.assertEqual([None, None, 2, 1, 1], tiles.callers)
         self.assertEqual('Lib/Maps.md', facts.classes['STile'].description)    # a helper is in its main class's
         self.assertEqual({'CTileGrid-out.svg'}, facts.diagrams)
         self.assertEqual([('/root/Lib/Gone.md', 1, 'its header declares no class the solutions index.')], errors)
@@ -106,6 +108,25 @@ class TestCheck(unittest.TestCase):
             ('Lib/Maps.md', 11, '### [`STile::y`] names no member of STile'),
             ('Lib/Maps.md', 13, '### [`CTileGrid::Init`] names no member of STile')], class_pages.check(self.facts, 'Lib/Maps.md', text))
 
+    def test_parameters(self):
+        #Place's list: psTile and y in order is one overload's; y before x is out of order; pcName is no parameter.
+        section = '## [`CTileGrid`]\n\nA grid of tiles.\n\n### [`CTileGrid::Place`]\n\nPuts a tile.\n\n%s\n\n## [`STile`]\n\nA tile\'s place in a grid.\n'
+        self.assertEqual([], class_pages.check(self.facts, 'Lib/Maps.md', section % '- `psTile`: the tile.\n- `y`: its row.'))
+        self.assertEqual([('Lib/Maps.md', 10, '`x` comes before `y` in CTileGrid::Place\'s parameters: list them in the '
+                           'declaration\'s order')],
+                         class_pages.check(self.facts, 'Lib/Maps.md', section % '- `y`: its row.\n- `x`: its column.'))
+        self.assertEqual([('Lib/Maps.md', 9, '`pcName` is no parameter of CTileGrid::Place')],
+                         class_pages.check(self.facts, 'Lib/Maps.md', section % '- `pcName`: a name.'))
+        self.assertEqual([('Lib/Maps.md', 9, 'no declaration of CTileGrid::Place has all of `x`, `szName`')],
+                         class_pages.check(self.facts, 'Lib/Maps.md', section % '- `x`: its column.\n- `szName`: its name.'))
+
+    def test_parameter_names(self):
+        self.assertEqual(['psTile', 'x', 'y'], class_pages.parameter_names('void Place(STile* psTile, int x, int y = 0)'))
+        self.assertEqual(['psTile', 'szName', None], class_pages.parameter_names('void Place(STile* psTile, const char* szName, bool)'))
+        self.assertEqual([None], class_pages.parameter_names('void Draw(const char*)'))
+        self.assertEqual([], class_pages.parameter_names('int Count(void) const'))
+        self.assertEqual(['pmMap', 'ai'], class_pages.parameter_names('void Fill(CMap<int, Ptr<CImage>>* pmMap, int ai[4]) override'))
+
     def test_long_comment(self):
         errors = class_pages.check(self.facts, 'Lib/Maps.md', '## [`CLong`]\n\nA comment over two lines.\n')
         self.assertEqual([('Lib/Maps.h', 38, 'CLong\'s header comment is more than one line: keep its first sentence there and '
@@ -115,7 +136,7 @@ class TestCheck(unittest.TestCase):
         missing = class_pages.left(self.facts, {'Lib/Maps.md': DESCRIPTION})
         #Class by class: a class without a section first, then its methods other classes call, most called first, then
         #the rest by access; Init, a house method, is left out.
-        self.assertEqual([('STile', 'x'), ('CTileGrid', 'Count'), ('CTileGrid', 'mpsTiles'), ('CLong', None), ('CLong', 'Grow'),
+        self.assertEqual([('STile', 'x'), ('CTileGrid', 'Count'), ('CTileGrid', 'Place'), ('CTileGrid', 'Place'), ('CTileGrid', 'mpsTiles'), ('CLong', None), ('CLong', 'Grow'),
                           ('CLong', 'Size')],
                          [(found.key, member and found.member_name(member[4], member[1])) for found, member in missing])
 
