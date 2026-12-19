@@ -93,6 +93,12 @@
 #define TEST_DRGVIEW_FRAME_COUNT	20			//this many (the status line's rate is drawn again every 5 s),
 #define TEST_DRGVIEW_FRAME_CYCLES	600000000	//in at most these cycles,
 #define TEST_DRGVIEW_FRAME_PART		1000		//and what is this part of a frame or more is written.
+#define TEST_DRGVIEW_FRAMES_EVERY	1250000		//With TEST_HCP65_DRGVIEW_FRAMES_MOUSE the mouse is moved every these cycles (20 a second),
+#define TEST_DRGVIEW_FRAMES_MOVE	15			//this far across and down, and back the next time (DRGViewerFixes F2):
+#define TEST_DRGVIEW_FRAMES_SCENE	"scene"		//from the middle of the view, where the pointer starts,
+#define TEST_DRGVIEW_FRAMES_BAR		"bar"		//or from File, the pointer taken here first, to View and back.
+#define TEST_DRGVIEW_FRAMES_FILE_X	25
+#define TEST_DRGVIEW_FRAMES_FILE_Y	7
 #define TEST_DRGVIEW_PROGRESS_LEFT	((RASTER65_WIDTH - DRG_VIEW_PROGRESS_WIDTH) / 2)	//A load's bar, in the frame's pixels,
 #define TEST_DRGVIEW_POINTER_TO_X	30			//TestKernalDRGViewPointer: where the pointer is taken, the view's bottom left,
 #define TEST_DRGVIEW_POINTER_TO_Y	190
@@ -721,10 +727,14 @@ static void TestKernalDRGViewCopies(STestKernal* psKernal, CHCP65* pcHCP65, CHCP
 // (CTestKernalFrames) and written to szReport, with the copies in as many
 // more (TestKernalDRGViewCopies), then Esc.  The drivers' maps are
 // hcp65build's, so they must be built from the same source.
+// TEST_HCP65_DRGVIEW_FRAMES_MOUSE moves the mouse to and fro while they are
+// counted: TEST_DRGVIEW_FRAMES_SCENE about the middle of the view,
+// TEST_DRGVIEW_FRAMES_BAR between File and View (DRGViewerFixes F2).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 {
+	const char*				szMouse;
 	CHCP65					cHCP65;
 	CTestMainboard			cMainboard;
 	CHCP65SDCard*			pcSDCard;
@@ -741,6 +751,14 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 	size					ui;
 	int						i;
 
+	szMouse = getenv("TEST_HCP65_DRGVIEW_FRAMES_MOUSE");
+	if (szMouse && (strcmp(szMouse, TEST_DRGVIEW_FRAMES_SCENE) != 0) && (strcmp(szMouse, TEST_DRGVIEW_FRAMES_BAR) != 0))
+	{
+		printf("TEST_HCP65_DRGVIEW_FRAMES_MOUSE is %s or %s, not %s\n", TEST_DRGVIEW_FRAMES_SCENE, TEST_DRGVIEW_FRAMES_BAR, szMouse);
+		fflush(stdout);
+		AssertTrue(false);
+		return;
+	}
 	snprintf(szStartUp, sizeof(szStartUp), "%s \"%s\"\r\n", TEST_DRGVIEW_PATH, TEST_DRGVIEW_SCENE_PATH);
 	AssertTrue(FatPutFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_HCP65_STARTUP_PATH, (uint8*)szStartUp, strlen(szStartUp)));
 	cHCP65.Init(TEST_UART_CLOCK_RATE);
@@ -785,6 +803,15 @@ static void TestKernalDRGViewFrames(STestKernal* psKernal, const char* szReport)
 		cFrames.AddDriver("VIDEO.DRV", NULL);
 		cFrames.AddDriver("GRAPHICS.DRV", NULL);
 		cFrames.AddDriver("PS2.DRV", NULL);
+		if (szMouse && (strcmp(szMouse, TEST_DRGVIEW_FRAMES_BAR) == 0))
+		{
+			cMouse.Move(TEST_DRGVIEW_FRAMES_FILE_X - RASTER65_WIDTH / 2, TEST_DRGVIEW_FRAMES_FILE_Y - RASTER65_HEIGHT / 2);
+			cHCP65.Run(TEST_DRGVIEW_POINTER_SETTLE);
+		}
+		if (szMouse)
+		{
+			cFrames.MoveMouse(&cMouse, TEST_DRGVIEW_FRAMES_EVERY, TEST_DRGVIEW_FRAMES_MOVE, TEST_DRGVIEW_FRAMES_MOVE);
+		}
 		AssertTrue(cFrames.Run(TEST_DRGVIEW_FRAME_FUNCTION, (uint8)sProcess.uiProcess, TEST_DRGVIEW_FRAME_COUNT, TEST_DRGVIEW_FRAME_CYCLES));
 		AssertTrue(cFrames.WriteReport(szReport, TEST_DRGVIEW_FRAME_PART));
 		cFrames.Kill();

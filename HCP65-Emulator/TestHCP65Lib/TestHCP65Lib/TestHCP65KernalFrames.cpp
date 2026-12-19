@@ -2,6 +2,7 @@
 #include <string.h>
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65Coprocessor.h"
+#include "HCP65Lib/HCP65PS2Mouse.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65KernalFrames.h"
 
@@ -32,6 +33,11 @@ void CTestKernalFrames::Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoproces
 	memset(mabDone, 0, sizeof(mabDone));
 	memset(maulliWorking, 0, sizeof(maulliWorking));
 	memset(maulliDone, 0, sizeof(maulliDone));
+	mpcMouse = NULL;
+	mulliMouseEvery = 0;
+	miMouseAcross = 0;
+	miMouseDown = 0;
+	muiMouseMoves = 0;
 	mpuiUser = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
 	mpuiKernal = (uint32*)malloc(TEST_FRAMES_ADDRESSES * sizeof(uint32));
 	memset(mpuiUser, 0xFF, TEST_FRAMES_ADDRESSES * sizeof(uint32));
@@ -41,6 +47,23 @@ void CTestKernalFrames::Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoproces
 	AddFunction(mpuiKernal, TEST_FRAMES_BLOCK_MOVE, 0, 0x10000);
 	AssertTrue(ReadMap(mpuiUser, szMap, 0));
 	AssertTrue(ReadMap(mpuiKernal, szKernalMap, 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// While Run counts, pcMouse is moved iAcross and iDown every ulliEvery
+// cycles, then back the next time, as a hand moving the mouse to and fro
+// does (DRGViewerFixes F2).
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalFrames::MoveMouse(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int iAcross, int iDown)
+{
+	mpcMouse = pcMouse;
+	mulliMouseEvery = ulliEvery;
+	miMouseAcross = iAcross;
+	miMouseDown = iDown;
+	muiMouseMoves = 0;
 }
 
 
@@ -311,6 +334,7 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 	uint64			uiStart;
 	uint64			uiBefore;
 	uint64			uiCycles;
+	uint64			uiNextMove;
 	uint32			uiFrameStart;
 	uint32			uiAddress;
 	uint32			uiKernalKind;
@@ -336,6 +360,7 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 	uiOpcode = 0;
 	bWasUser = false;
 	uiStart = mpcHCP65->NumCycles();
+	uiNextMove = uiStart + mulliMouseEvery;
 	while ((mpcHCP65->NumCycles() - uiStart < uiMaxCycles) && !mpcHCP65->IsStopped())
 	{
 		bUser = !mpcHCP65->IsKernelMode() && (mpcHCP65->GetProcessID() == uiProcess);
@@ -386,6 +411,19 @@ bool CTestKernalFrames::Run(const char* szFunction, uint8 uiProcess, uint32 uiFr
 			masNodes.Get(iNode)->ulliCoprocessors += uiCycles;
 		}
 		AddCoprocessors(uiCycles);
+		if (mpcMouse && (mpcHCP65->NumCycles() >= uiNextMove))
+		{
+			if ((muiMouseMoves & 1) == 0)
+			{
+				mpcMouse->Move(miMouseAcross, miMouseDown);
+			}
+			else
+			{
+				mpcMouse->Move(-miMouseAcross, -miMouseDown);
+			}
+			muiMouseMoves++;
+			uiNextMove += mulliMouseEvery;
+		}
 
 		//A call made, unless an interrupt came in its place.
 		bCall = bCall && !mpcHCP65->IsKernelMode() && (pcMPU->GetS() < uiS) && (muiCalls < TEST_FRAMES_MAX_CALLS);
@@ -604,7 +642,12 @@ bool CTestKernalFrames::WriteReport(const char* szReport, uint32 uiPart)
 		return false;
 	}
 	AddTotals();
-	fprintf(pFile, "%u frames, %llu cycles\n\nThousands of cycles a frame: in all, while a coprocessor ran, the function's own\n", (unsigned int)muiFrames, (unsigned long long)mulliCycles);
+	fprintf(pFile, "%u frames, %llu cycles\n", (unsigned int)muiFrames, (unsigned long long)mulliCycles);
+	if (mpcMouse)
+	{
+		fprintf(pFile, "The mouse moved %d across and %d down, and back, every %llu cycles: %u moves\n", miMouseAcross, miMouseDown, (unsigned long long)mulliMouseEvery, (unsigned int)muiMouseMoves);
+	}
+	fprintf(pFile, "\nThousands of cycles a frame: in all, while a coprocessor ran, the function's own\n");
 	WriteNode(pFile, 0, 0, mulliCycles / uiPart);
 	fprintf(pFile, "\nThe program's functions' own\n");
 	WriteFunctions(pFile, false, mulliCycles / uiPart);

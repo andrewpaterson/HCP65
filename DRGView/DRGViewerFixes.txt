@@ -1,4 +1,4 @@
-Status: finished 2026-12-18 — F1 built, its tests pass, and it looks fine on screen; a new fault is added as F2 and reopens it
+Status: reopened 2026-12-19 for F2 (F1 finished 2026-12-18); F2 profiled (step 1), its fix not yet planned
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -95,3 +95,94 @@ Questions:
 Q1  The default button's caption: (a) accept hard edges, or (b) keep it white, which means a WindowLib change (CButton
     takes every caption from the theme's one font, so a default button would need a font of its own)?
     Decided 2026-12-18: (a).  Judged on screen in the emulator on 2026-12-18: fine.
+
+
+F2  The frame rate drops while the pointer moves
+------------------------------------------------
+
+Seen 2026-12-19 in the emulator (Release x64, --fast, the DRGView machine, the small Goober walking), real mouse
+input on an X server of its own, the pointer moved 20 times a second to and fro, the status line's rate after about 7
+seconds of each:
+
+| The pointer | Frames a second |
+|---|---|
+| Still, anywhere, or still on File | 8.1 |
+| Moving over the scene | 3.8 |
+| Moving inside File, so what it is over doesn't change | 3.5 |
+| Moving over the menu bar right of View | 4.0 |
+| Moving over the status line | 3.4 |
+| Moving over the screen outside DRGView's window | 4.8 |
+| Moving between File and View, so the hovered button changes at each move | 1.1 |
+
+The rate is counted in the kernal's ticks, the machine's cycles, not the PC's time, so all of it is drgview.exe's
+and the kernal's work on the MPU.  Any movement halves it, even off the window, and the hovered button changing at
+each move takes it to an eighth.  At 1.1 the bar's hover is seen to lag: View still lit with the pointer on File.
+
+Cause: not known yet.  What the code shows: each movement is CWindow::PointerMoved, which finds the component under
+the pointer (CFocus::Refresh, FindComponentAt) and asks for a paint (RequestPaint), so the next pass paints
+(LayoutIfChanged, PrepareDraw over every component, Composite of what was damaged) though nothing may have changed;
+and a button the pointer goes into or out of draws itself again.  Which of those, or the kernal's own work for the
+mouse and the pointer, costs the time is for the profile to say.
+
+Steps:
+
+1. Profile it.  CTestKernalFrames (TestHCP65KernalFrames) moves a mouse it is given to and fro at a set interval
+   while it counts, and TestKernalDRGViewFrames takes TEST_HCP65_DRGVIEW_FRAMES_MOUSE: "scene" moves the pointer
+   about the middle of the view, "bar" between File and View; unset, it is still, as before.  The three reports are
+   compared: the frames' cycles, and the functions and kernal calls that grew.
+2. The fix and its test, planned from what step 1 finds.
+
+Step 1 built and run 2026-12-19 (TestHCP65Lib Release x64, its DRGView group with TEST_HCP65_DRGVIEW_FRAMES and
+TEST_HCP65_MAP, the drivers built by hcp65build from the same source).  The mouse moved 15 across and 15 down and back
+every 1,250,000 cycles (20 a second at 25MHz).  Twenty frames each, a frame from one CDRGViewTick::Tick to the next:
+
+| The pointer | Cycles a frame | Frames a second | Moves | Cycles a move more than still |
+|---|---|---|---|---|
+| Still | 2,385,900 | 10.5 | 0 | |
+| About the middle of the view | 3,531,200 | 7.1 | 59 | 388,000 |
+| Between File and View | 9,132,800 | 2.7 | 149 | 906,000 |
+
+The test's machine is faster than the emulator's run (10.5 rather than 8.1 still) and its moves fewer and smaller
+than the X server's, so it drops less (0.68 and 0.26 of still, rather than 0.47 and 0.14), but the same way.
+
+The kernal's part hardly changes: the Video Board's driver, which moves the pointer, goes from 28,000 cycles a frame
+to 61,000, and the kernal's waiting in its interrupts (KernalInterrupts) falls from 522,000 to 334,000 as the MPU has
+less time to wait.  All the rest is drgview.exe's, in WindowLib, InputLib and the object system, in thousands of
+cycles a frame:
+
+| Where | Still | Middle | Bar | Bar, a move |
+|---|---|---|---|---|
+| CWindow::PointerMoved: CFocus::Refresh, the mouse-over pointer changed | 0 | 92 | 1,516 | 203 |
+| (of it, CObjects::FromRemoved, CDistCalculator::Calculate) | 0 | 0 | 1,223 | 164 |
+| CWindow::PointerMoved: CComponent::FindComponentAt | 0 | 56 | 56 | |
+| CButton::FocusOrMouseOverChanged (UpdateState, UpdateBorder, Invalidate) | 0 | 0 | 618 | 83 |
+| The composite: CCanvas::Draw of what was damaged (the bar's buttons) | 0 | 0 | 2,076 | 279 |
+| CWindow::Paint: CComponent::PrepareDraw over every component | 0 | 355 | 497 | |
+| CWindow::Paint: presenting it (CWinHCP65WindowFactory::Present) | 0 | 0 | 370 | |
+| CWindowInputSource::Update: CInput::UpdateChords (CInputChords::InputEvent) | 13 | 426 | 608 | 80 |
+| CWindowInputSource::Update: the rest | 163 | 412 | 457 | |
+| CWindow::Input (CFocus::Input, Dispatch, FindKeyComponent) | 0 | 134 | 563 | 76 |
+
+So, from the biggest:
+
+- The hovered component changing (Bar only) costs most: CFocus's mouse-over Ptr moving from one button to another
+  makes the object system work out again the distances to the root (CEmbeddedObject::RemoveHeapFromTryFree,
+  CObjects::FromRemoved, CDistCalculator::Calculate), 164,000 cycles each time; then the two buttons change state and
+  borders, and the composite draws them and what is under them, about 360,000 more.
+- Any movement makes a paint (CWindow::PointerMoved's RequestPaint), though nothing may have changed: PrepareDraw
+  walks every component, 355,000 cycles a paint, most of it Ptr's stack bookkeeping (CPointer's destructor and
+  PointToInside, CFreeList::Remove and Add, CEmbeddedObject::AddStackFrom and UnlinkStackFrom).
+- Every mouse event is matched against every chord (CInputChords::InputEvent iterating them, CInputSourceEvaluator),
+  80,000 to 140,000 cycles a move.
+- CWindow::Input's dispatch, and FindComponentAt in CFocus::Refresh, 50,000 to 75,000 cycles a move each, again
+  mostly Ptr's bookkeeping.
+
+Across the Bar run the object system's own functions (CFreeList, CEmbeddedObject, CPointer, CBaseObject's
+GetObjectsThisIn and GetDistToRoot, CObjects::FromRemoved, Atomic) are about 2,500,000 of a frame's 9,100,000
+cycles; still, they are almost none.
+
+Seen on the way, not F2's: still, DRGView's tick asks for its keys by name (CComponentInput::IsSourceDown, 169,000
+cycles a frame) and CWindowInputSource::Update takes 176,000, together 14% of a still frame.
+
+The reports: ~/tmp/drgview-f2/frames-still.txt, frames-scene.txt and frames-bar.txt.
+

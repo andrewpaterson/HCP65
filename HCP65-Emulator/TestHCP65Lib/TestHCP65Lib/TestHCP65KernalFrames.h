@@ -21,6 +21,7 @@
 
 class CHCP65;
 class CHCP65CoprocessorBoard;
+class CHCP65PS2Mouse;
 
 
 //A function called as the path to the node says: its name is uiFunction in the profiler's names.  ulliCycles are its
@@ -61,12 +62,18 @@ protected:
 	bool					mabDone[HCP65_COPROCESSOR_MAX];			//A coprocessor's job is over: it only waits for another.
 	uint64					maulliWorking[HCP65_COPROCESSOR_MAX];	//The cycles each was at its job,
 	uint64					maulliDone[HCP65_COPROCESSOR_MAX];		//and those it ran after it, until it was stopped.
+	CHCP65PS2Mouse*			mpcMouse;		//Moved while the frames run (MoveMouse), or NULL:
+	uint64					mulliMouseEvery;	//every these cycles,
+	int						miMouseAcross;		//this far, and back the next time.
+	int						miMouseDown;
+	uint32					muiMouseMoves;
 
 public:
 	void		Init(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcCoprocessors, const char* szMap, const char* szKernalMap);
 	void		Kill(void);
 
 	void		AddDriver(const char* szName, const char* szMap);
+	void		MoveMouse(CHCP65PS2Mouse* pcMouse, uint64 ulliEvery, int iAcross, int iDown);
 	bool		Run(const char* szFunction, uint8 uiProcess, uint32 uiFrames, uint64 uiMaxCycles);
 	bool		WriteReport(const char* szReport, uint32 uiPart);
 
