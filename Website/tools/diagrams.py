@@ -5,7 +5,10 @@ flowchart with SupportLib's diagrams, laid out to the site's column and measured
 Website/.diagrams as diagram-<hash>.svg: the FNV-1a 64 hash of the block's text with every run of blanks made one
 space.  The hook then formats each mermaid fence (pymdownx.superfences' custom fence, whose format it replaces) as that
 SVG, found by the same hash of the fence's text: Markdown never sees the SVG.  A block hcp65index can't draw, or a
-fence with no SVG, is an error that fails the strict build.
+fence with no SVG, is an error that fails the strict build.  A class diagram is checked against the symbol table
+(-table Website/.symbols, made by code_references.py's hook before this one): a box naming no class, or a member line
+naming no member of its class, is an error; a box the class explorer wouldn't draw around the diagram's subject is
+drawn lighter (DiagramPlan.txt F5, F6).
 
 Each SVG goes into the page inline, its colours from the stylesheet (extra.css, .diagram), inside a link GLightbox
 opens: data-type="inline" copies the SVG into the lightbox by its id, so a click enlarges a diagram the column
@@ -67,10 +70,12 @@ def messages_of(output):
 
 
 def draw(pages, fonts, folder=FOLDER):
-    """Runs hcp65index -diagrams over the pages; its errors and warnings."""
+    """Runs hcp65index -diagrams over the pages, with the symbol table code_references.py made (its folder, once it has
+    the class links): a class diagram's names are checked and its boxes ranked.  Its errors and warnings."""
     executable = symbol_table.program()
     symbol_table.check_program(executable)
-    result = subprocess.run([executable, '-diagrams', folder, '-fonts', fonts, '-pages'] + list(pages),
+    table = ['-table', symbol_table.TABLE_FOLDER] if os.path.exists(symbol_table.TABLE_RELATIONS) else []
+    result = subprocess.run([executable, '-diagrams', folder, '-fonts', fonts] + table + ['-pages'] + list(pages),
                             capture_output=True, text=True, encoding='utf-8')
     messages = messages_of(result.stdout)
     if result.returncode != 0 and not any(kind == 'error' for _, _, kind, _ in messages):
