@@ -80,6 +80,7 @@ class State:
     results = {}        # real path -> hcp65index's results
     real_of = {}        # site path -> real path
     errors = 0
+    reported = set()    # (path, line, column, message) printed: a description a class page copies is checked once
 
 
 def on_config(config):
@@ -94,6 +95,7 @@ def on_config(config):
     except (site_sources.SourcesError, symbol_table.SymbolTableError) as error:
         raise PluginError(str(error))
     State.errors = 0
+    State.reported = set()
     return config
 
 
@@ -106,6 +108,9 @@ def on_page_markdown(markdown, page, config, files):
     for result in results:
         if result.kind != 'link':
             path, line = class_pages.source_place(real, result.line)
+            if (path, line, result.column, result.message) in State.reported:
+                continue
+            State.reported.add((path, line, result.column, result.message))
             sys.stderr.write('%s:%d:%d: %s: %s\n' % (path, line, result.column, result.kind, result.message))
             if result.kind == 'error':
                 State.errors += 1

@@ -1,7 +1,13 @@
 """The class pages (DocsPlan.txt J): a page for each class a library header's description (Header.md beside Header.h)
-describes, at libraries/<library>/classes/<Class>/.  A page is the class's section of the description, its helpers'
-sections after it, then its members and its two ring diagrams, made from what hcp65index -classpages finds in the
-index (HCP65-IDE's CClassPages).  The symbol table's hcp65index run prints those facts and draws the diagrams too
+describes, at libraries/<library>/classes/<Class>/.  A page is laid out as Javadoc's (J8): the class's section of the
+description (its text before its members' ### sections), its two ring diagrams under it and the link to its design
+page, then its members: summary tables of its fields, constructors and methods (each one's modifiers and type, its name
+linking to its detail, and its description's first sentence), the members it inherits, by the class it inherits them
+from, then a detail for each member: its declaration, its description (its ### section), its Parameters and Returns
+and the function it overrides.  A member with no section of its own that overrides one shows that one's description,
+marked as copied, so the house's methods are described once, on CObject and CBaseObject.  Each helper's section
+follows, laid out the same.  All of it is made from what hcp65index -classpages finds in the index (HCP65-IDE's
+CClassPages).  The symbol table's hcp65index run prints those facts and draws the diagrams too
 (symbol_table.py: one index for the table, the class links and the class pages), kept in Website/.classes until a
 repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
@@ -16,9 +22,13 @@ The checks (J4): a description is its classes' sections, each headed ## [`Class`
 its members' sections ### [`Class::Member`] naming one of the class's members; a section's first sentence is its
 class's header comment, one line, white space and reference marks aside.  A member function's section may list the
 parameters worth explaining under its text, a bullet each, "- `pCel`: ..."; each must be one of its declaration's
-parameters (of one of its overloads), in the declaration's order.  An error fails the build.
+parameters (of one of its overloads), in the declaration's order, and its return as "- Returns: ...", only under a
+function that returns something.  A heading may name one overload, ### [`CShape::Init(int)`].  A library mkdocs.yml's
+extra.classes_finished names has every class its headers declare described, and every member of each (its own section
+or one it inherits): one that isn't fails the build.  An error fails the build.
 
-Run alone it lists what the descriptions leave out, class by class, the methods most other classes call first:
+Run alone it lists what the descriptions leave out, library by library with how much of each is described, then class
+by class, the methods most other classes call first:
 python3 tools/class_pages.py -left
 """
 import html
@@ -42,11 +52,17 @@ FACTS = os.path.join(FOLDER, 'facts.txt')
 FONT = 'InterVariable.ttf'
 HEADING = re.compile(r'^(#{2,3}) \[`([^`]+)`\][ \t]*$')
 PLACEHOLDER = '<!-- class-page %s -->'
-PLACEHOLDER_LINE = re.compile(r'^<!-- class-page (\S+) -->$', re.MULTILINE)
 REFERENCE = re.compile(r'\[`([^`]*)`\](\([^)]*\))?')
 CODE = re.compile(r'`([^`]*)`')
 NAME = re.compile(r'[A-Za-z_]\w*')
 PARAMETER = re.compile(r'^[-*] `([A-Za-z_]\w*)`:')
+RETURNS = re.compile(r'^[-*] Returns:\s')
+PURE = re.compile(r'=\s*0\s*$')
+TABLE = '<!-- class-page-table %s %s -->'
+INHERITED = '<!-- class-page-inherited %s -->'
+GENERATED_LINE = re.compile(r'^<!-- class-page(-table|-inherited)? (\S+)(?: (\S+))? -->$', re.MULTILINE)
+KINDS = (('field', 'Field'), ('constructor', 'Constructor'), ('method', 'Method'))
+SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z`\[(])')
 ACCESS = ('public', 'protected', 'private')
 SIDES = (('out', 'What it derives from, holds and uses'), ('in', 'What derives from, holds and uses it'))
 
@@ -54,7 +70,7 @@ SIDES = (('out', 'What it derives from, holds and uses'), ('in', 'What derives f
 class Class:
     """A class a description describes, as hcp65index -classpages printed it."""
 
-    def __init__(self, key, header, line, description=None, library=None, main=None):
+    def __init__(self, key, header, line, description=None, library=None, main=None, base=False):
         self.key = key
         self.header = header            # relative to site_sources.ROOT
         self.line = line                # its declaration's, from 1
@@ -66,6 +82,9 @@ class Class:
         self.members = []               # (access, kind, header, line, declaration)
         self.callers = []               # each member's: how many other classes call it, None for a field or a
                                         # house method (Init, Kill, Free, Class, Save, Load, its constructors)
+        self.base = base                # a class described classes derive from that isn't described itself
+        self.ancestors = []             # the classes it derives from, nearest first
+        self.overrides = {}             # a function's line -> [(a class above, the line of the function it overrides)]
 
     def member_name(self, declaration, kind):
         """A member's name: a function's is the name before its (, a field's its last name."""
@@ -78,14 +97,32 @@ class Class:
     def member_names(self):
         return [self.member_name(declaration, kind) for access, kind, header, line, declaration in self.members]
 
+    def short_name(self):
+        return self.key.rpartition('::')[2]
+
+    def member_kind(self, member):
+        """field, constructor (its class's name, not its destructor) or method."""
+        access, kind, header, line, declaration = member
+        if kind == 'field':
+            return 'field'
+        if '~' not in declaration.split('(', 1)[0] and self.member_name(declaration, kind) == self.short_name():
+            return 'constructor'
+        return 'method'
+
+    def find_member(self, line):
+        for member in self.members:
+            if member[3] == line:
+                return member
+        return None
+
     def parameter_lists(self, name):
         """Each declaration's parameter names of the member function name (its overloads), None for one unnamed."""
         return [parameter_names(declaration) for access, kind, header, line, declaration in self.members
                 if kind == 'function' and self.member_name(declaration, kind) == name]
 
 
-def parameter_names(declaration):
-    """A function's declaration's parameters' names, in order, None for one without a name: [] for (void)."""
+def split_parameters(declaration):
+    """A function's declaration's parameters' texts, as written between its ( and )."""
     inside = declaration.split('(', 1)[1] if '(' in declaration else ''
     depth = 0
     parts = ['']
@@ -100,8 +137,13 @@ def parameter_names(declaration):
             parts.append('')
             continue
         parts[-1] += char
+    return parts
+
+
+def parameter_names(declaration):
+    """A function's declaration's parameters' names, in order, None for one without a name: [] for (void)."""
     names = []
-    for part in parts:
+    for part in split_parameters(declaration):
         words = NAME.findall(part.split('=', 1)[0].split('[', 1)[0])
         if not words or words == ['void']:
             continue
@@ -111,6 +153,43 @@ def parameter_names(declaration):
 
 #The words a parameter's type can end with, so an unnamed parameter's last word isn't taken for its name.
 TYPE_WORDS = {'const', 'volatile', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'float', 'double', 'bool'}
+#The words before a function's return type that aren't part of it.
+SPECIFIERS = {'virtual', 'static', 'inline', 'explicit', 'constexpr', 'friend', 'extern'}
+
+
+def parameter_types(declaration):
+    """A function's declaration's parameters' types, each without its name, default or blanks: as a heading naming an
+    overload writes them, ### [`CShape::Init(int)`]."""
+    types = []
+    for part, name in zip(split_parameters(declaration), parameter_names(declaration) + [None] * 64):
+        text = part.split('=', 1)[0]
+        if not NAME.findall(text) or NAME.findall(text) == ['void']:
+            continue
+        if name:
+            at = text.rfind(name)
+            text = text[:at] + text[at + len(name):]
+        types.append(re.sub(r'\s+', '', text))
+    return types
+
+
+def split_declaration(declaration, name, kind):
+    """A member's declaration split before its name: (its modifiers and type, its name and what follows)."""
+    head = declaration.split('(', 1)[0] if kind == 'function' else declaration
+    found = None
+    for match in re.finditer(r'\b%s\b' % re.escape(name), head):
+        found = match.start()
+    if found is None:
+        return '', declaration
+    if found > 0 and declaration[found - 1] == '~':
+        found -= 1
+    return declaration[:found].strip(), declaration[found:]
+
+
+def returns_something(declaration, name):
+    """Whether a function's declaration returns a value: its type, without its specifiers, isn't void."""
+    before, rest = split_declaration(declaration, name, 'function')
+    words = [word for word in before.split() if word not in SPECIFIERS]
+    return bool(words) and ' '.join(words) != 'void'
 
 
 def parameter_errors(found, member, description, lines, start):
@@ -137,6 +216,21 @@ def parameter_errors(found, member, description, lines, start):
             return [(description, number, '`%s` is no parameter of %s::%s' % (name, found.key, member))]
     return [(description, listed[0][0], 'no declaration of %s::%s has all of %s' % (found.key, member, ', '.join(
         '`%s`' % name for number, name in listed)))]
+
+
+def returns_errors(found, heading, member, description, lines, start):
+    """A member's section's "- Returns: ..." checked: only under a function that returns something."""
+    errors = []
+    declarations = [declaration for access, kind, header, line, declaration in found.members
+                    if found.member_name(declaration, kind) == member and kind == 'function'
+                    and found.member_kind((access, kind, header, line, declaration)) == 'method']
+    if '(' in heading:
+        types = [re.sub(r'\s+', '', part) for part in heading.split('(', 1)[1].rsplit(')', 1)[0].split(',') if part.strip()]
+        declarations = [declaration for declaration in declarations if parameter_types(declaration) == types] or declarations
+    for number, line in enumerate(lines, start):
+        if RETURNS.match(line) and not any(returns_something(declaration, member) for declaration in declarations):
+            errors.append((description, number, '- Returns: under %s::%s, which returns nothing' % (found.key, member)))
+    return errors
 
 
 class Facts:
@@ -175,6 +269,12 @@ def parse(text):
             facts.classes[fields[1]].members.append((fields[2], fields[3], fields[4], int(fields[5]), fields[6]))
             callers = fields[7] if len(fields) == 8 else '0'
             facts.classes[fields[1]].callers.append(int(callers) if callers.isdigit() else None)
+        elif kind == 'override' and len(fields) == 5 and fields[1] in facts.classes:
+            facts.classes[fields[1]].overrides.setdefault(int(fields[2]), []).append((fields[3], int(fields[4])))
+        elif kind == 'ancestors' and len(fields) >= 3 and fields[1] in facts.classes:
+            facts.classes[fields[1]].ancestors = fields[2:]
+        elif kind == 'base' and len(fields) == 4:
+            facts.classes[fields[1]] = Class(fields[1], fields[2], int(fields[3]), base=True)
         elif kind == 'diagram' and len(fields) == 2:
             facts.diagrams.add(fields[1])
         else:
@@ -252,7 +352,9 @@ def check(facts, description, text):
                 end = number - start + 1
                 while end < len(lines) and not lines[end].lstrip().startswith('#'):
                     end += 1
-                errors.extend(parameter_errors(found, member, description, lines[number - start + 1:end], number + 1))
+                body = lines[number - start + 1:end]
+                errors.extend(parameter_errors(found, member, description, body, number + 1))
+                errors.extend(returns_errors(found, match.group(2), member, description, body, number + 1))
         if not found.comment:
             errors.append((found.header, found.line, '%s has no header comment: its section\'s first sentence, on one line' % key))
         elif len(found.comment) > 1:
@@ -267,44 +369,224 @@ def check(facts, description, text):
     return errors
 
 
+def library_of(path):
+    """The library a file is in, as a class page names it (its Libraries folder's child, in lower case), or None."""
+    parts = path.replace(os.sep, '/').split('/')
+    for index, part in enumerate(parts[:-2]):
+        if part == 'Libraries':
+            return parts[index + 1].lower()
+    return None
+
+
+def finished_errors(facts, texts, finished, table):
+    """A finished library's (mkdocs.yml's extra.classes_finished) classes without a description, from the symbol
+    table's classes its headers declare, and its described classes' members that have no section and inherit none,
+    as (file, line, message)."""
+    errors = []
+    if not finished:
+        return errors
+    for row in table.splitlines():
+        fields = row.split('\t')
+        if len(fields) < 4 or fields[1] != 'class' or not fields[2].endswith('.h') or '/Tests/' in fields[2]:
+            continue
+        if ':' in fields[0] or '<' in fields[0] or '/Docs/' in fields[2] or library_of(fields[2]) not in finished:
+            continue
+        if fields[0] not in facts.classes or facts.classes[fields[0]].base:
+            errors.append((fields[2], int(fields[3]), '%s has no description, and %s is finished (mkdocs.yml\'s '
+                           'extra.classes_finished): describe it in %s.md' % (fields[0], library_of(fields[2]),
+                                                                            os.path.splitext(fields[2])[0])))
+    missing = [(found, member) for found, member in left(facts, texts) if member is not None and found.library in finished]
+    for found, member in missing:
+        errors.append((member[2], member[3], '%s::%s isn\'t described, and %s is finished (mkdocs.yml\'s '
+                       'extra.classes_finished): give it a ### section in %s' % (
+                           found.key, found.member_name(member[4], member[1]), found.library, found.description)))
+    return errors
+
+
 def header_of(description):
     return os.path.splitext(description)[0] + '.h'
 
 
-def described(facts, texts):
-    """Each class's documented members' names, from the descriptions' ### headings."""
-    found = {}
-    for description, text in texts.items():
-        for key, start, lines in sections(text):
-            names = found.setdefault(key, set())
-            for line in lines[1:]:
-                match = HEADING.match(line)
-                if match and match.group(1) == '###':
-                    names.add(match.group(2).rpartition('::')[2].split('(', 1)[0])
-    return found
+def member_sections(lines, start):
+    """A class's section split: its own lines (its heading and text before its members' sections), and each member's
+    section as (what its heading names, the heading's line, its lines from the heading), blank lines at their ends
+    left out."""
+    own = []
+    found = []
+    for number, line in enumerate(lines, start):
+        match = HEADING.match(line)
+        if match and match.group(1) == '###':
+            found.append((match.group(2), number, []))
+        (found[-1][2] if found else own).append(line)
+    for part in [own] + [lines for heading, number, lines in found]:
+        while part and not part[-1].strip():
+            part.pop()
+    return own, found
+
+
+def heading_member(heading):
+    """What a ### heading names: (its scope, its member's name, its parameters' types or None)."""
+    head, bracket, rest = heading.partition('(')
+    scope, _, name = head.rpartition('::')
+    types = None
+    if bracket:
+        types = [re.sub(r'\s+', '', part) for part in rest.rsplit(')', 1)[0].split(',') if part.strip()]
+    return scope, name, types
+
+
+class Unit:
+    """A member's detail: the members it is about (overloads with no section of their own share one), its section
+    (heading, line, lines, description) if it has one, else the section it inherits (class, section)."""
+
+    def __init__(self, kind, name, section):
+        self.kind = kind
+        self.name = name
+        self.members = []
+        self.section = section
+        self.inherited = None
+
+    def anchor(self, found):
+        return slug(self.section[0] if self.section else '%s::%s' % (found.key, self.name))
+
+
+class Model:
+    """A described class's page parts: its own lines (description, start, lines) and its members' details."""
+
+    def __init__(self, own, units):
+        self.own = own
+        self.units = units
+
+    def unit_of(self, member):
+        for unit in self.units:
+            if member in unit.members:
+                return unit
+        return None
+
+
+def class_section(found, texts):
+    """The class's section in its description: (start, lines), or (None, [])."""
+    for key, start, lines in sections(texts.get(found.description, '') if found.description else ''):
+        if key == found.key:
+            return start, lines
+    return None, []
+
+
+def model_of(found, facts, texts, cache=None):
+    """The class's Model, its units in the order their first members are declared; each without a section of its own
+    inheriting the nearest overridden function's (DocsPlan.txt J8)."""
+    if cache is not None and found.key in cache:
+        return cache[found.key]
+    start, lines = class_section(found, texts)
+    own, found_sections = member_sections(lines, start) if start else ([], [])
+    units = []
+    by_key = {}
+    for member in found.members:
+        kind = found.member_kind(member)
+        name = found.member_name(member[4], member[1])
+        section = None
+        for heading, number, section_lines in found_sections:
+            scope, member_name, types = heading_member(heading)
+            if scope != found.key or member_name != name:
+                continue
+            if types is not None and member[1] == 'function' and types == parameter_types(member[4]):
+                section = (heading, number, section_lines, found.description)
+                break
+            if types is None and section is None:
+                section = (heading, number, section_lines, found.description)
+        key = ('section', section[1]) if section else ('name', kind, name)
+        if key not in by_key:
+            by_key[key] = Unit(kind, name, section)
+            units.append(by_key[key])
+        by_key[key].members.append(member)
+    model = Model((found.description, start, own), units)
+    if cache is not None:
+        cache[found.key] = model
+    for unit in units:
+        if unit.section is None:
+            unit.inherited = inherited_section(found, unit, facts, texts, cache)
+    return model
+
+
+def inherited_section(found, unit, facts, texts, cache):
+    """The section of the nearest function a unit's members override that has one: (class, unit there), or None."""
+    for member in unit.members:
+        for key, line in found.overrides.get(member[3], []):
+            above = facts.classes.get(key)
+            if above is None or above.base:
+                continue
+            overridden = above.find_member(line)
+            if overridden is None:
+                continue
+            there = model_of(above, facts, texts, cache).unit_of(overridden)
+            if there is not None and there.section is not None:
+                return above, there
+    return None
+
+
+def text_of(unit):
+    """A unit's description's lines after its heading, its own or the one it inherits, [] for none."""
+    if unit.section:
+        return unit.section[2][1:]
+    if unit.inherited:
+        return unit.inherited[1].section[2][1:]
+    return []
+
+
+def first_sentence(lines):
+    """The first sentence of a section's text, as it reads (plain), '' if it has none."""
+    paragraph = []
+    for line in lines:
+        if not line.strip():
+            if paragraph:
+                break
+            continue
+        if PARAMETER.match(line) or RETURNS.match(line) or line.lstrip().startswith('#'):
+            break
+        paragraph.append(line)
+    text = plain(' '.join(paragraph))
+    return SENTENCE_END.split(text, 1)[0] if text else ''
+
+
+def is_described(unit):
+    return unit.section is not None or unit.inherited is not None
 
 
 def left(facts, texts):
     """What the descriptions leave out, class by class: (class, None) if it has no section, then (class, member) for
-    each member without one, the methods other classes call first, most called first, then the rest in access and
-    declaration order (DocsPlan.txt J, question 12).  The house's methods are left out."""
-    documented = described(facts, texts)
+    each member that has no section and inherits none, the methods other classes call first, most called first, then
+    the rest in access and declaration order (DocsPlan.txt J, question 12; J8: every member)."""
     missing = []
+    cache = {}
     for key in facts.order:
         found = facts.classes[key]
-        if key not in documented:
+        if class_section(found, texts)[0] is None:
             missing.append((found, None))
         rows = []
+        model = model_of(found, facts, texts, cache)
         for index, member in enumerate(found.members):
-            callers = found.callers[index] if index < len(found.callers) else 0
-            if member[1] == 'function' and callers is None:
+            unit = model.unit_of(member)
+            if unit is not None and is_described(unit):
                 continue
-            if found.member_name(member[4], member[1]) in documented.get(key, set()):
-                continue
-            callers = callers or 0
+            callers = (found.callers[index] if index < len(found.callers) else 0) or 0
             rows.append(((0 if callers > 0 else 1, -callers, ACCESS.index(member[0]) if member[0] in ACCESS else 3, index), member))
         missing.extend((found, member) for order, member in sorted(rows, key=lambda row: row[0]))
     return missing
+
+
+def coverage(facts, texts):
+    """Each library's (members described, members), its classes' own and their helpers'."""
+    counts = {}
+    cache = {}
+    for key in facts.order:
+        found = facts.classes[key]
+        model = model_of(found, facts, texts, cache)
+        described_count, total = counts.get(found.library, (0, 0))
+        for member in found.members:
+            unit = model.unit_of(member)
+            described_count += 1 if unit is not None and is_described(unit) else 0
+            total += 1
+        counts[found.library] = (described_count, total)
+    return counts
 
 
 def callers_of(found, member):
@@ -356,20 +638,179 @@ def load(config_extra, log_info=print):
     return facts, errors
 
 
-def page_text(found, facts, texts, ranges):
-    """A page's Markdown: its class's section, its helpers', then the placeholder its members and diagrams replace.
-    ranges gets (first line of the page, first line of the description, count) for each section copied."""
-    lines = ['---', 'title: %s' % found.key, '---']
+class PageLines:
+    """A generated page's lines, each with where it came from: (description, its line) or None for a made one."""
+
+    def __init__(self):
+        self.lines = []
+        self.places = []
+
+    def add(self, text, place=None):
+        self.lines.append(text)
+        self.places.append(place)
+
+    def blank(self):
+        if self.lines and self.lines[-1].strip():
+            self.add('')
+
+    def ranges(self):
+        """The copied lines as runs: (first line of the page, description, first line of the description, count)."""
+        found = []
+        for number, place in enumerate(self.places, 1):
+            if place is None:
+                continue
+            if found and found[-1][1] == place[0] and found[-1][0] + found[-1][3] == number and found[-1][2] + found[-1][3] == place[1]:
+                found[-1][3] += 1
+            else:
+                found.append([number, place[0], place[1], 1])
+        return [tuple(run) for run in found]
+
+
+def add_text(page, lines, description, start):
+    """A section's text (its lines after its heading, the first on the description's line start) added to the page,
+    its parameters' bullets under Parameters: and its "- Returns: ..." as Returns: (in the same columns, so a reference's
+    column stays right)."""
+    in_parameters = False
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+        start += 1
+    for offset, line in enumerate(lines):
+        place = (description, start + offset)
+        match = RETURNS.match(line)
+        if PARAMETER.match(line):
+            if not in_parameters:
+                page.blank()
+                page.add('_Parameters:_')
+                page.add('')
+                in_parameters = True
+            page.add(line, place)
+        elif match:
+            page.blank()
+            page.add('_Returns:_' + line[len('- Returns:'):], place)
+            in_parameters = False
+        else:
+            if in_parameters and line.strip() and not line[0].isspace():
+                in_parameters = False
+            page.add(line, place)
+
+
+def page_of(found, facts):
+    """(library, the key of the page) a class is on: a helper's is its main class's."""
+    return found.library, found.main or found.key
+
+
+def page_link(here, found, facts, anchor=None):
+    """A link from the page of the class here to the class found's page (its section, for a helper), or to the anchor
+    on it."""
+    library, key = page_of(found, facts)
+    path = '%s.md' % key if library == here.library else '../../%s/classes/%s.md' % (library, key)
+    if anchor is None and found.main is not None:
+        anchor = slug(found.key)
+    return path + ('#' + anchor if anchor else '')
+
+
+def member_link(here, found, member, facts, texts, cache, links):
+    """A link to a member's detail on its class's page, or for a base no description describes to its line."""
+    if found.base:
+        return links.url(member[2], member[3]) if links else ''
+    unit = model_of(found, facts, texts, cache).unit_of(member)
+    return page_link(here, found, facts, unit.anchor(found) if unit else None)
+
+
+def overridden_line(here, unit, facts, texts, cache, links):
+    """A unit's "Overrides:" or "Specified by:" line, naming the nearest function its members override, or None."""
+    for member in unit.members:
+        for key, line in here.overrides.get(member[3], []):
+            above = facts.classes.get(key)
+            overridden = above.find_member(line) if above else None
+            if overridden is None:
+                continue
+            label = 'Specified by' if PURE.search(overridden[4]) else 'Overrides'
+            name = above.member_name(overridden[4], overridden[1])
+            return '_%s:_ [%s::%s](%s)' % (label, above.key, name, member_link(here, above, overridden, facts, texts, cache, links))
+    return None
+
+
+def add_details(page, found, model, facts, texts, cache, links, part_label):
+    """Each kind's details, a unit each: its heading, its declarations, its text (its own, or the one it inherits,
+    marked), its overridden function."""
+    for kind, word in KINDS:
+        units = [unit for unit in model.units if unit.kind == kind]
+        if not units:
+            continue
+        page.blank()
+        page.add('## %s%s detail' % (part_label, word if not part_label else word.lower()))
+        for unit in units:
+            page.add('')
+            if unit.section:
+                heading, number, lines, description = unit.section
+                page.add(lines[0], (description, number))
+            elif NAME.fullmatch(unit.name) and unit.name != 'operator':
+                page.add('### [`%s::%s`]' % (found.key, unit.name))     # a reference, as a section's heading is
+            else:
+                page.add('### %s::%s' % (found.key, unit.name))
+            page.add('')
+            page.add('```cpp')
+            for access, member_kind, header, line, declaration in unit.members:
+                if access != 'public':
+                    page.add('%s:' % access)
+                page.add(declaration + ';')
+            page.add('```')
+            page.add('')
+            if unit.section:
+                heading, number, lines, description = unit.section
+                add_text(page, lines[1:], description, number + 1)
+            elif unit.inherited:
+                above, there = unit.inherited
+                heading, number, lines, description = there.section
+                page.add('_Description copied from [%s::%s](%s):_' % (above.key, there.name, page_link(found, above, facts, there.anchor(above))))
+                page.add('')
+                add_text(page, lines[1:], description, number + 1)
+            else:
+                page.add('Not described yet.')
+            line = overridden_line(found, unit, facts, texts, cache, links) if kind == 'method' else None
+            if line:
+                page.blank()
+                page.add(line)
+
+
+def page_text(found, facts, texts, ranges, links=None):
+    """A page's Markdown, laid out as Javadoc's (DocsPlan.txt J8): for its class and then each helper, its own text,
+    under the class's its diagrams and design page (the placeholder put_generated replaces), its members' summary
+    tables and what it inherits (placeholders too), then its members' details.  ranges gets (first line of the page,
+    description, first line of the description, count) for each run of lines copied."""
+    page = PageLines()
+    for line in ['---', 'title: %s' % found.key, '---']:
+        page.add(line)
+    cache = {}
     for part in [found] + facts.helpers_of(found.key):
-        for key, start, section in sections(texts.get(part.description, '')):
-            if key == part.key:
-                while section and not section[-1].strip():
-                    section = section[:-1]
-                ranges.append((len(lines) + 1, start, len(section)))
-                lines.extend(section)
-                lines.append('')
-    lines.append(PLACEHOLDER % found.key)
-    return '\n'.join(lines) + '\n'
+        model = model_of(part, facts, texts, cache)
+        description, start, own = model.own
+        if part is not found:
+            page.blank()
+        if own:
+            for offset, line in enumerate(own):
+                page.add(line, (description, start + offset))
+        else:
+            page.add('## `%s`' % part.key)
+            page.add('')
+            page.add(' '.join(part.comment) or 'Not described yet.')
+        page.add('')
+        if part is found:
+            page.add(PLACEHOLDER % found.key)
+        label = '' if part is found else '%s ' % part.key
+        for kind, word in KINDS:
+            if any(unit.kind == kind for unit in model.units):
+                page.blank()
+                page.add('## %s%s summary' % (label, word if not label else word.lower()))
+                page.add('')
+                page.add(TABLE % (part.key, kind))
+        if part.ancestors:
+            page.blank()
+            page.add(INHERITED % part.key)
+        add_details(page, part, model, facts, texts, cache, links, label)
+    ranges.extend(page.ranges())
+    return '\n'.join(page.lines) + '\n'
 
 
 def index_text(library, facts):
@@ -441,6 +882,8 @@ def make(config):
     State.texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
     for description, text in State.texts.items():
         errors.extend(check(State.facts, description, text))
+    errors.extend(finished_errors(State.facts, State.texts, config.extra.get('classes_finished') or [],
+                                  symbol_table.read_text(symbol_table.TABLE) or ''))
     for path, line, message in errors:
         sys.stderr.write('%s:%d:1: error: %s\n' % (os.path.join(site_sources.ROOT, path), line, message))
         State.errors += 1
@@ -448,9 +891,9 @@ def make(config):
         site = os.path.join('libraries', found.library, 'classes', found.key + '.md')
         real = os.path.join(PAGES, site)
         ranges = []
-        write_if_changed(real, page_text(found, State.facts, State.texts, ranges))
+        write_if_changed(real, page_text(found, State.facts, State.texts, ranges, State.links))
         State.generated[site] = real
-        State.ranges[real] = [(first, found.description, start, count) for first, start, count in ranges]
+        State.ranges[real] = ranges
     for library in sorted(set(found.library for found in State.facts.pages())):
         site = os.path.join('libraries', library, 'classes', 'index.md')
         real = os.path.join(PAGES, site)
@@ -469,23 +912,56 @@ def source_place(real, line):
     return real, line
 
 
-def members_markdown(found, documented, links):
-    """The class's members, public first, each linked to its section if it has one, else to its line."""
-    lines = []
-    for rank in ACCESS:
-        members = [member for member in found.members if member[0] == rank]
-        if not members:
+def cell(text):
+    return text.replace('|', '\\|')
+
+
+def table_markdown(found, kind, facts, texts, cache):
+    """A kind's summary table, Javadoc's: each member's modifiers and type, its name linking to its detail with what
+    follows its name, and its description's first sentence."""
+    model = model_of(found, facts, texts, cache)
+    word = dict(KINDS)[kind]
+    lines = ['| Modifier and type | %s and description |' % word, '| --- | --- |']
+    for unit in model.units:
+        if unit.kind != kind:
             continue
-        lines.append('**%s %s**' % (found.key, rank))
-        lines.append('')
-        for access, kind, header, line, declaration in members:
-            name = found.member_name(declaration, kind)
-            if name in documented:
-                target = '#' + slug('%s::%s' % (found.key, name))
-            else:
-                target = links.url(header, line) if links else ''
-            lines.append('- [`%s`](%s)' % (declaration.replace('`', ''), target))
-        lines.append('')
+        sentence = first_sentence(text_of(unit))
+        for member in unit.members:
+            access, member_kind, header, line, declaration = member
+            before, rest = split_declaration(declaration, unit.name, member_kind)
+            modifiers = ' '.join(word for word in [access if access != 'public' else '', before] if word)
+            after = rest[len(unit.name) + (1 if rest.startswith('~') else 0):]
+            name = rest[:len(rest) - len(after)]
+            text = '[`%s`](#%s)' % (cell(name), unit.anchor(found))
+            if after.strip():
+                text += '`%s`' % cell(after)
+            if sentence:
+                text += '<br>' + cell(sentence)
+            lines.append('| %s | %s |' % ('`%s`' % cell(modifiers) if modifiers else '', text))
+    return lines
+
+
+def inherited_markdown(found, facts, texts, cache, links):
+    """What the class inherits, by the class it inherits it from, nearest first: the public and protected fields and
+    methods no nearer class declares a member of the same name of, each linking to its detail or its line."""
+    lines = []
+    hidden = set(found.member_names())
+    for key in found.ancestors:
+        above = facts.classes.get(key)
+        if above is None:
+            continue
+        names = {'field': [], 'method': []}
+        for member in above.members:
+            kind = above.member_kind(member)
+            name = above.member_name(member[4], member[1])
+            if member[0] in ('public', 'protected') and kind in names and name not in hidden and name not in [found_name for found_name, link in names[kind]]:
+                names[kind].append((name, member_link(found, above, member, facts, texts, cache, links)))
+        hidden.update(above.member_names())
+        target = (links.url(above.header, above.line) if links else '') if above.base else page_link(found, above, facts)
+        for kind, word in (('field', 'Fields'), ('method', 'Methods')):
+            if names[kind]:
+                lines += ['**%s inherited from [%s](%s):** %s' % (word, above.key, target, ', '.join(
+                    '[`%s`](%s)' % (name, link) for name, link in names[kind])), '']
     return lines
 
 
@@ -523,33 +999,28 @@ def on_post_build(config):
 
 
 def put_generated(markdown, page):
-    """The page with its members and diagrams where its placeholder is."""
-    match = PLACEHOLDER_LINE.search(markdown)
-    if not match or match.group(1) not in State.facts.classes:
-        return markdown
-    found = State.facts.classes[match.group(1)]
-    links = State.links
-    documented = described(State.facts, State.texts)
-    lines = []
-    if not any(key == found.key for text in [State.texts.get(found.description, '')] for key, start, section in sections(text)):
-        url = links.url(found.header, found.line) if links else ''
-        lines += ['## [`%s`](%s)' % (found.key, url), '']
-        lines += [html.escape(' '.join(found.comment)) or 'Not described yet.', '']
-    link = design_link(found, page.file.src_uri) if found.design else None
-    if link:
-        lines += ['Its design is on [%s](%s).' % (os.path.basename(found.design), link), '']
-    for part in [found] + State.facts.helpers_of(found.key):
-        lines += ['## Members of %s' % part.key, '']
-        lines += members_markdown(part, documented.get(part.key, set()), links)
-    shown = [(name, title) for name, title in ((found.key + '-' + side + '.svg', title) for side, title in SIDES)
-             if name in State.facts.diagrams]
-    if shown:
-        lines += ['## Diagrams', '']
-        for name, title in shown:
-            svg = diagram_html(name)
+    """The page with what its placeholders stand for: under the class's text its diagrams and design page, its summary
+    tables and what it inherits."""
+    cache = {}
+    def replace(match):
+        kind, key, which = match.group(1), match.group(2), match.group(3)
+        found = State.facts.classes.get(key)
+        if found is None:
+            return match.group(0)
+        if kind == '-table':
+            return '\n'.join(table_markdown(found, which, State.facts, State.texts, cache))
+        if kind == '-inherited':
+            return '\n'.join(inherited_markdown(found, State.facts, State.texts, cache, State.links))
+        lines = []
+        for name, title in ((found.key + '-' + side + '.svg', title) for side, title in SIDES):
+            svg = diagram_html(name) if name in State.facts.diagrams else None
             if svg:
                 lines += ['### %s' % title, '', svg, '']
-    return markdown[:match.start()] + '\n'.join(lines) + markdown[match.end():]
+        link = design_link(found, page.file.src_uri) if found.design else None
+        if link:
+            lines += ['Its design is on [%s](%s).' % (os.path.basename(found.design), link), '']
+        return '\n'.join(lines)
+    return GENERATED_LINE.sub(replace, markdown)
 
 
 def report(config):
@@ -566,6 +1037,8 @@ def main(arguments):
     pages = descriptions(site_sources.sources(extra.get('sources')))
     facts, errors = load(extra)
     texts = {os.path.relpath(page, site_sources.ROOT): symbol_table.read_text(page) or '' for page in pages}
+    for library, (count, total) in sorted(coverage(facts, texts).items()):
+        print('%s: %d of %d members described (%d%%)' % (library, count, total, 100 * count // total if total else 100))
     for found, member in left(facts, texts):
         if member is None:
             print('%s:%d: %s has no section in %s' % (found.header, found.line, found.key, found.description))

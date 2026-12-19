@@ -1,5 +1,6 @@
 """How class_pages.py reads hcp65index -classpages' facts (printed by the symbol table's run, symbol_table.py), splits a description into its classes' sections and checks
-it (DocsPlan.txt J2, J4).
+it (DocsPlan.txt J2, J4), and lays a page out as Javadoc's, a member without a section inheriting the description of
+the one it overrides (J8).
 
 Run by web.py's checks: .venv/bin/python tools/test_class_pages.py
 """
@@ -143,18 +144,146 @@ class TestCheck(unittest.TestCase):
 
 class TestPage(unittest.TestCase):
     def test_text_and_places(self):
+        #The class's own text, its diagrams' placeholder, its summaries' placeholders, then its details: a field's
+        #and a method's with no section say so, Init's has its section's text under its declaration; then STile's.
         facts, errors = class_pages.parse(FACTS)
         ranges = []
         text = class_pages.page_text(facts.classes['CTileGrid'], facts, {'Lib/Maps.md': DESCRIPTION}, ranges)
         lines = text.split('\n')
-        self.assertEqual(['---', 'title: CTileGrid', '---', '## [`CTileGrid`]'], lines[:4])
-        self.assertEqual('## [`STile`]', lines[11])
-        self.assertEqual('<!-- class-page CTileGrid -->', lines[-2])
-        self.assertEqual([(4, 1, 7), (12, 9, 3)], ranges)
-        class_pages.State.ranges = {'page.md': [(first, 'Lib/Maps.md', start, count) for first, start, count in ranges]}
-        self.assertEqual((os.path.join(class_pages.site_sources.ROOT, 'Lib/Maps.md'), 11), class_pages.source_place('page.md', 14))
-        self.assertEqual(('page.md', 11), class_pages.source_place('page.md', 11))    # the blank line between
+        self.assertEqual(['---', 'title: CTileGrid', '---', '## [`CTileGrid`]', '', 'A grid of [`STile`]s?  No: a grid of tiles.', '',
+                          '<!-- class-page CTileGrid -->', '', '## Field summary', '', '<!-- class-page-table CTileGrid field -->',
+                          '', '## Method summary', '', '<!-- class-page-table CTileGrid method -->', '', '## Field detail', '',
+                          '### [`CTileGrid::mpsTiles`]', '', '```cpp', 'protected:', 'STile* mpsTiles;', '```', '',
+                          'Not described yet.', '', '## Method detail', '', '### [`CTileGrid::Init`]', '', '```cpp',
+                          'void Init(int iCount);', '```', '', 'Makes room.'], lines[:37])
+        self.assertIn('## [`STile`]', lines)
+        self.assertIn('## STile field summary', lines)
+        self.assertEqual([(4, 'Lib/Maps.md', 1, 3), (31, 'Lib/Maps.md', 5, 1), (37, 'Lib/Maps.md', 7, 1), (56, 'Lib/Maps.md', 9, 3)], ranges)
+        class_pages.State.ranges = {'page.md': ranges}
+        self.assertEqual((os.path.join(class_pages.site_sources.ROOT, 'Lib/Maps.md'), 7), class_pages.source_place('page.md', 37))
+        self.assertEqual(('page.md', 36), class_pages.source_place('page.md', 36))    # a made line
         class_pages.State.ranges = {}
+
+    def test_table(self):
+        facts, errors = class_pages.parse(FACTS)
+        table = class_pages.table_markdown(facts.classes['CTileGrid'], 'method', facts, {'Lib/Maps.md': DESCRIPTION}, {})
+        self.assertEqual(['| Modifier and type | Method and description |', '| --- | --- |',
+                          '| `void` | [`Init`](#ctilegridinit)`(int iCount)`<br>Makes room. |',
+                          '| `int` | [`Count`](#ctilegridcount)`(void) const` |',
+                          '| `void` | [`Place`](#ctilegridplace)`(STile* psTile, int x, int y = 0)` |',
+                          '| `void` | [`Place`](#ctilegridplace)`(STile* psTile, const char* szName, bool)` |'], table)
+        fields = class_pages.table_markdown(facts.classes['CTileGrid'], 'field', facts, {'Lib/Maps.md': DESCRIPTION}, {})
+        self.assertEqual('| `protected STile*` | [`mpsTiles`](#ctilegridmpstiles) |', fields[2])
+
+
+#CSquare derives from CShape, which derives from StandardLib's CObject and CBaseObject, which no description describes.
+INHERITED_FACTS = '\n'.join([
+    'page\tLib/Shapes.md\tlib\tCShape\tLib/Shapes.h\t5',
+    'comment\tCShape\tA shape.',
+    'member\tCShape\tpublic\tfunction\tLib/Shapes.h\t8\tvirtual int Area(void) =0\t1',
+    'member\tCShape\tpublic\tfunction\tLib/Shapes.h\t9\tvoid Init(void)\t-',
+    'ancestors\tCShape\tCObject\tCBaseObject',
+    'page\tLib/Square.md\tlib\tCSquare\tLib/Square.h\t5',
+    'comment\tCSquare\tA square.',
+    'member\tCSquare\tpublic\tfunction\tLib/Square.h\t8\tint Area(void) override\t1',
+    'override\tCSquare\t8\tCShape\t8',
+    'member\tCSquare\tpublic\tfunction\tLib/Square.h\t9\tvoid Free(void) override\t-',
+    'override\tCSquare\t9\tCObject\t13',
+    'override\tCSquare\t9\tCBaseObject\t20',
+    'member\tCSquare\tprotected\tfield\tLib/Square.h\t11\tint miSide\t-',
+    'ancestors\tCSquare\tCShape\tCObject\tCBaseObject',
+    'base\tCObject\tStd/Object.h\t10',
+    'member\tCObject\tpublic\tfunction\tStd/Object.h\t12\tvoid Kill(void)\t-',
+    'member\tCObject\tpublic\tfunction\tStd/Object.h\t13\tvoid Free(void) override\t-',
+    'base\tCBaseObject\tStd/BaseObject.h\t15',
+    'member\tCBaseObject\tpublic\tfunction\tStd/BaseObject.h\t20\tvirtual void Free(void)\t-',
+    'member\tCBaseObject\tprotected\tfield\tStd/BaseObject.h\t22\tint miFlags\t-',
+    'member\tCBaseObject\tprivate\tfield\tStd/BaseObject.h\t23\tint miSecret\t-',
+    'member\tCBaseObject\tpublic\tfunction\tStd/BaseObject.h\t24\tvoid Kill(void)\t-',
+]) + '\n'
+
+SHAPES = '## [`CShape`]\n\nA shape.\n\n### [`CShape::Area`]\n\nIts area in square pixels.  Never negative.\n\n- Returns: the area.\n'
+SQUARE = '## [`CSquare`]\n\nA square.\n\n### [`CSquare::miSide`]\n\nIts side\'s length.\n'
+TEXTS = {'Lib/Shapes.md': SHAPES, 'Lib/Square.md': SQUARE}
+
+
+class TestInherited(unittest.TestCase):
+    def setUp(self):
+        self.facts, errors = class_pages.parse(INHERITED_FACTS)
+        self.square = self.facts.classes['CSquare']
+
+    def test_facts(self):
+        #The bases are classes the pages link to, not pages.
+        self.assertEqual(['CShape', 'CSquare'], [found.key for found in self.facts.pages()])
+        self.assertTrue(self.facts.classes['CObject'].base)
+        self.assertEqual(['CShape', 'CObject', 'CBaseObject'], self.square.ancestors)
+        self.assertEqual({8: [('CShape', 8)], 9: [('CObject', 13), ('CBaseObject', 20)]}, self.square.overrides)
+        self.assertEqual(['Kill', 'Free'], self.facts.classes['CObject'].member_names())
+
+    def test_model(self):
+        #Area has no section and inherits CShape's; Free overrides only functions no description describes.
+        model = class_pages.model_of(self.square, self.facts, TEXTS, {})
+        self.assertEqual([('method', 'Area'), ('method', 'Free'), ('field', 'miSide')], [(unit.kind, unit.name) for unit in model.units])
+        area, free, side = model.units
+        self.assertEqual('CShape', area.inherited[0].key)
+        self.assertIsNone(free.inherited)
+        self.assertEqual('miSide', side.name)
+        self.assertEqual('Its area in square pixels.', class_pages.first_sentence(class_pages.text_of(area)))
+        self.assertEqual('csquarearea', area.anchor(self.square))
+
+    def test_page(self):
+        #The copied text is marked and its lines come from Shapes.md; Area's says what it specifies, Free's what it
+        #overrides, the nearest (no links in the test).
+        ranges = []
+        lines = class_pages.page_text(self.square, self.facts, TEXTS, ranges).split('\n')
+        at = lines.index('### [`CSquare::Area`]')
+        self.assertEqual(['### [`CSquare::Area`]', '', '```cpp', 'int Area(void) override;', '```', '',
+                          '_Description copied from [CShape::Area](CShape.md#cshapearea):_', '',
+                          'Its area in square pixels.  Never negative.', '', '_Returns:_ the area.', '',
+                          '_Specified by:_ [CShape::Area](CShape.md#cshapearea)', '', '### [`CSquare::Free`]', '', '```cpp',
+                          'void Free(void) override;', '```', '', 'Not described yet.', '', '_Overrides:_ [CObject::Free]()'],
+                         lines[at:at + 23])
+        self.assertIn((at + 9, 'Lib/Shapes.md', 7, 3), ranges)
+        self.assertIn('<!-- class-page-inherited CSquare -->', lines)
+
+    def test_inherited(self):
+        #Nearest first; a name a nearer class declares is hidden (Area, Free, and CBaseObject's Kill); private isn't
+        #inherited; the bases link to their lines (none in the test).
+        self.assertEqual(['**Methods inherited from [CShape](CShape.md):** [`Init`](CShape.md#cshapeinit)', '',
+                          '**Methods inherited from [CObject]():** [`Kill`]()', '',
+                          '**Fields inherited from [CBaseObject]():** [`miFlags`]()', ''],
+                         class_pages.inherited_markdown(self.square, self.facts, TEXTS, {}, None))
+
+    def test_returns(self):
+        self.assertEqual([], class_pages.check(self.facts, 'Lib/Shapes.md', SHAPES))
+        text = SQUARE + '\n### [`CSquare::Free`]\n\nLets go.\n\n- Returns: nothing.\n'
+        self.assertEqual([('Lib/Square.md', 13, '- Returns: under CSquare::Free, which returns nothing')],
+                         class_pages.check(self.facts, 'Lib/Square.md', text))
+        self.assertTrue(class_pages.returns_something('virtual int Area(void) =0', 'Area'))
+        self.assertFalse(class_pages.returns_something('static void Free(void)', 'Free'))
+        self.assertEqual(['int', 'constchar*', 'bool'], class_pages.parameter_types('void Place(int x, const char* sz = "a", bool)'))
+
+    def test_labels(self):
+        page = class_pages.PageLines()
+        class_pages.add_text(page, ['', 'Puts it.', '- `x`: its column.', '  Or row.', '- Returns: true.', 'More.'], 'D.md', 10)
+        self.assertEqual(['Puts it.', '', '_Parameters:_', '', '- `x`: its column.', '  Or row.', '', '_Returns:_ true.', 'More.'], page.lines)
+        self.assertEqual([('D.md', 11), None, None, None, ('D.md', 12), ('D.md', 13), None, ('D.md', 14), ('D.md', 15)], page.places)
+
+    def test_left_and_coverage(self):
+        #Every member now, Init and Free too; Area is described by what it inherits.
+        missing = class_pages.left(self.facts, TEXTS)
+        self.assertEqual([('CShape', 'Init'), ('CSquare', 'Free')],
+                         [(found.key, found.member_name(member[4], member[1])) for found, member in missing])
+        self.assertEqual({'lib': (3, 5)}, class_pages.coverage(self.facts, TEXTS))
+
+    def test_finished(self):
+        #A finished library's undescribed class (from the symbol table) and members are errors; another library's aren't.
+        table = 'CCircle\tclass\tR/Libraries/Lib/Circle.h\t4\nCOther\tclass\tR/Libraries/Other/Other.h\t4\nCShape\tclass\tR/Libraries/Lib/Shapes.h\t5\n'
+        errors = class_pages.finished_errors(self.facts, TEXTS, ['lib'], table)
+        self.assertEqual([('R/Libraries/Lib/Circle.h', 4), ('Lib/Shapes.h', 9), ('Lib/Square.h', 9)], [(path, line) for path, line, message in errors])
+        self.assertIn('CCircle has no description, and lib is finished', errors[0][2])
+        self.assertIn('CSquare::Free isn\'t described, and lib is finished', errors[2][2])
+        self.assertEqual([], class_pages.finished_errors(self.facts, TEXTS, [], table))
 
 
 class TestClassesPage(unittest.TestCase):
