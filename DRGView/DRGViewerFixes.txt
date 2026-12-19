@@ -1,5 +1,5 @@
-Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2 profiled (step 1) and its fix planned (steps 2 to 7), not started; F3 not planned
-Next: F2 step 2, the moving-mouse test
+Status: in progress 2026-12-19 — F1 finished 2026-12-18; F2's steps 1 and 3 built, step 2's test built but failing until the steps make it pass; F3 not planned
+Next: F2 step 4, no paint for a movement that changed nothing
 
 DRGViewerFixes: what is wrong in DRGView, and how each is to be fixed
 =====================================================================
@@ -195,7 +195,7 @@ TestStandardLib and their 65 suites, the IDE checks, and TestHCP65Lib's DRGView 
 2. Tests first: TestHCP65Lib's DRGView group times frames with the mouse moved to and fro over the scene, as step 1's
    "scene" moves it, at full speed (not an instruction at a time), from the values drgview.exe puts each frame, and
    then as many with the pointer still.  A moving frame is to be at most 1.2 times a still one (Q2).  It fails
-   today (1.48).
+   today (1.93, below).
 3. The hovered component as a weak pointer.  CFocus's mpMouseOverComponent becomes a CWeakPointer (StandardLib's;
    no distance walk sees it), so the window, near the root, stops being the hovered button's nearest way to it and
    its distances aren't worked out again at each change of hover (164,000 cycles each; 1.2M a frame in the Bar run).
@@ -218,6 +218,23 @@ TestStandardLib and their 65 suites, the IDE checks, and TestHCP65Lib's DRGView 
    under 1.1 times a still one, step 2's test is tightened to 1.1 (Q2).
 7. The buttons' hover redraw (CButton::UpdateState, UpdateBorder, and the composite of the bar, about 360,000 cycles
    a change), only measured again; fixed only if steps 3 to 6 leave it the biggest cost, as a step added here.
+
+Step 2 built 2026-12-19 (TestKernalDRGViewMoving, TestHCP65Lib Release x64, the DRGView group): the rest of the group
+passes and it fails as it should, a still frame 2,385,068 cycles, a moving one 4,605,157 (78 moves in its 20 frames
+and the 2 let go by), 1.93 times.  It is committed with the step that makes it pass.  It is more than step 1's 1.48
+because step 1's "frame" is from one CDRGViewTick::Tick to the next (CTestKernalFrames), and while the mouse moves not
+every tick shows a frame; this test counts the frames shown (DRG_VIEW_STAGE_FRAME), as the status line does, and
+1.93 is near the emulator's 8.1 to 3.8 (2.1).  So step 1's tables say where a tick's time goes, but its cycles a frame
+and frames a second while moving are a tick's, not a shown frame's.  The steps' profiles are compared tick for tick,
+and this test says what a person sees.  The whole group peaked at 4.9 GB (the builders' 2.2 GB, then the run), so on
+the 7.4 GB machine it runs in a 5000M scope with two compiler threads, 331 s.
+
+Step 3 built 2026-12-19 (CommonLibraries 94f16a88c): CFocus's mwMouseOverComponent is a Weak<CComponent>, and
+CComponent::IsMouseOver asks CFocus::IsMouseOver, which makes no Ptr.  CFocus::GetMouseOverComponent isn't const any
+more (Weak::Get isn't).  TestButtonInput: hovering OK, then Cancel, leaves each one's distance to the root as it was
+(5; it was 3 while hovered before).  The focussed component's pointer stays strong: it changes only on a press.
+TestWindowLib passed (Release x64).  The Bar profile, tick for tick: 5,808,800 cycles, from 9,132,800 (119 moves);
+CWindow::PointerMoved 476,400 a tick, from 2,271,200, the distance walk gone from it.
 
 Questions:
 
