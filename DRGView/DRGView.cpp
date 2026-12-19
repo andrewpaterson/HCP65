@@ -203,7 +203,6 @@ protected:
 	uint16					muiDialogTicks;
 	bool					mbChooserPosted;
 	CComponent*				mpcMiddle;		//The view's part between the bars, where a drag turns him.
-	CLabel*					mpcRateName;
 	CLabel*					mpcRate;
 	int64					miRateStart;	//When the frames in muiRateFrames began, -1 before the first.
 	uint16					muiRateFrames;
@@ -227,7 +226,7 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillieconds, int64 iTotalTimeInMillieconds) override;
 
 	void	SetView(CWinHCP65View* pcView, CComponentInput* pcInput);
-	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRateName, CLabel* pcRate);
+	void	SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate);
 	void	SetLook(CWindow* pcWindow, CWindowTheme* pcTheme, CFont* pcFont);
 	void	MenuItemClicked(CMenuItem* pcItem);
 	void	ShowChooser(void);
@@ -351,7 +350,6 @@ void CDRGViewTick::Init(CWinHCP65WindowFactory* pcFactory, SDRGView* psView, boo
 	muiDialogTicks = 0;
 	mbChooserPosted = false;
 	mpcMiddle = NULL;
-	mpcRateName = NULL;
 	mpcRate = NULL;
 	miRateStart = -1;
 	muiRateFrames = 0;
@@ -406,7 +404,6 @@ void CDRGViewTick::Class(void)
 	U_UInt16(muiDialogTicks);
 	U_Bool(mbChooserPosted);
 	U_Pointer(mpcMiddle);
-	U_Pointer(mpcRateName);
 	U_Pointer(mpcRate);
 	U_Int64(miRateStart);
 	U_UInt16(muiRateFrames);
@@ -455,7 +452,7 @@ void CDRGViewTick::SetView(CWinHCP65View* pcView, CComponentInput* pcInput)
 // status line's name and rate fields; NULLs before they go.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRateName, CLabel* pcRate)
+void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPause, CMenuItem* pcQuit, CComponent* pcMiddle, CLabel* pcName, CLabel* pcRate)
 {
 	mpcBar = pcBar;
 	mpcOpen = pcOpen;
@@ -463,7 +460,6 @@ void CDRGViewTick::SetBars(CMenuBar* pcBar, CMenuItem* pcOpen, CMenuItem* pcPaus
 	mpcQuit = pcQuit;
 	mpcMiddle = pcMiddle;
 	mpcName = pcName;
-	mpcRateName = pcRateName;
 	mpcRate = pcRate;
 }
 
@@ -678,7 +674,8 @@ void CDRGViewTick::MakeBones(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A frame drawn: once DRG_VIEW_RATE_MILLISECONDS or more have gone since
-// the count began, the status line shows the rate, to a tenth.
+// the count began, the status line shows the rate, to a tenth, after its
+// name, which is there from the start.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
@@ -701,7 +698,6 @@ void CDRGViewTick::CountFrame(int64 iTotalTimeInMillieconds)
 	}
 	uiTenths = ((uint32)muiRateFrames * 10000 + uiMilliseconds / 2) / uiMilliseconds;
 	snprintf(szRate, sizeof(szRate), "%lu.%lu", (unsigned long)(uiTenths / 10), (unsigned long)(uiTenths % 10));
-	mpcRateName->SetText(DRG_VIEW_RATE_NAME);
 	mpcRate->SetText(szRate);
 	miRateStart = iTotalTimeInMillieconds;
 	muiRateFrames = 0;
@@ -1052,7 +1048,6 @@ void CDRGViewTick::StartLoad(const char* szScene)
 	miRateStart = -1;
 	if (mpcRate)
 	{
-		mpcRateName->SetText("");
 		mpcRate->SetText("");
 	}
 	ShowName();
@@ -1474,6 +1469,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pName = pStatus->AddField(-1);
 	pStatus->AddSeparator();
 	pRateName = pStatus->AddField(DRG_VIEW_RATE_NAME_WIDTH);
+	pRateName->SetText(DRG_VIEW_RATE_NAME);  //Shown from the start, so a rate's update lays out its few digits only (DRGViewerFixes F4).
 	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
 	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
 	pStatusBack = OMalloc<CCanvas>(pWindow, OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_Panel)));
@@ -1515,7 +1511,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		cComponentInput.AddMice();
 		pWindow->SetComponentInput(&cComponentInput);
 		pTick->SetView(&pView, &cComponentInput);
-		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pName, &pRateName, &pRate);
+		pTick->SetBars(&pBar, &pOpen, &pPause, &pQuit, &pMiddle, &pName, &pRate);
 		pTick->SetLook(&pWindow, &pTheme, &pFont);
 		pBar->GetItemClickEvent()->Add(&pTick, &CDRGViewTick::MenuItemClicked);
 		//Not continuous: the tick asks for the next, straight away while it draws frames and now and then while a scene
@@ -1539,7 +1535,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		pBar->GetItemClickEvent()->Remove(&pTick);
 		pWindow->CancelPosted(&pTick);
 		pTick->SetLook(NULL, NULL, NULL);
-		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+		pTick->SetBars(NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 		pTick->SetView(NULL, NULL);
 		pWindow->SetComponentInput(NULL);
 		cComponentInput.Kill();
