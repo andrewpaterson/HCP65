@@ -255,10 +255,13 @@ The same report has what each coprocessor does in a frame, in the host's cycles:
 All four are at work nearly all the time, so a shorter frame needs both the geometry and the bands shorter, or less
 time stopped.  The host's own work is 1.97M, so it could be longer without making a frame longer.
 
-Not while the pointer moves, though: each movement costs the window a pass of its own work.  With
-`TEST_HCP65_DRGVIEW_FRAMES_MOUSE=scene` the mouse is moved 15 pixels to and fro about the middle of the view 20 times a
-second while the frames are counted, and a frame is 3.53M cycles; with `bar` it is moved between File and View, so
-the hovered button changes at each move, and a frame is 9.13M (2026-12-19).
+The pointer moving costs a frame next to nothing.  With the mouse moved round an octagon about the middle of the view,
+two moves a frame, a frame shown takes 2.72M cycles, 1.14 times a still one, and that is the status line's rate, laid
+out again every 5 s, falling in those frames; between its updates a moving frame costs what a still one does (the
+DRGView group's moving-mouse test, 2026-12-19).  It was 1.93 times before the window's input, hover and paints were
+made cheap.  `TEST_HCP65_DRGVIEW_FRAMES_MOUSE=scene` profiles moves like these, and `bar` moves between File and View,
+so the hovered button changes at each move; those reports count from one of the window's ticks to the next, so their
+cycles are a tick's.
 
 What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a second:
 
