@@ -182,6 +182,9 @@ svg.diagram .diagram-italic {
 svg.diagram text {
   fill: var(--md-default-fg-color);
 }
+svg.diagram .diagram-underline {
+  fill: var(--md-default-fg-color);
+}
 svg.diagram .diagram-border {
   fill: var(--md-primary-fg-color);
 }
