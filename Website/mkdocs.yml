@@ -201,6 +201,7 @@ nav:
           - Editing: ide/design/editing.md
           - The Debugger: ide/design/debugger.md
           - Git: ide/design/git.md
+          - Files Changed Outside the IDE: ide/design/external-changes.md
           - Analysis: ide/design/analysis.md
           - The IDE Checks: ide/design/checks.md
   - 65C64 Microprocessor Proposal:
