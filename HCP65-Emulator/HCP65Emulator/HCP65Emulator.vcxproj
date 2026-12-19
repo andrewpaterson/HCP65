@@ -278,6 +278,9 @@
     <None Include="Machines\Video.xml" />
     <None Include="SNESMappings.xml" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="EnvironmentSwitchesPlan.txt" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

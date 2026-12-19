@@ -74,6 +74,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="Plans">
+      <UniqueIdentifier>{3e7b1c52-9d4a-4f86-b2e1-6a0c8d5f7e94}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Machines">
       <UniqueIdentifier>{083c466b-6e6f-4638-a951-8027017dc53e}</UniqueIdentifier>
     </Filter>
@@ -135,6 +138,9 @@
     </None>
     <None Include="SNESMappings.xml">
       <Filter>Machines</Filter>
+    </None>
+    <None Include="EnvironmentSwitchesPlan.txt">
+      <Filter>Plans</Filter>
     </None>
   </ItemGroup>
 </Project>

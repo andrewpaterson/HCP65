@@ -1,0 +1,37 @@
+Status: not started 2026-12-19 — recorded as outstanding; the user: "we're not going to fix it now but add cleaning up those environment variables as an outstanding item"
+Waiting on the user: what to do with each switch below (keep and list it, make it a command-line argument, or remove it), and whether the other programs' switches are part of this
+
+Cleaning up the environment variables the emulator reads
+=========================================================
+
+The emulator takes its options as command-line arguments (HCP65Emulator.h's HCP65_EMULATOR_ARGUMENT_*, EmulatorDebugLib's
+DebugLaunch.h DEBUG_ARGUMENT_*).  Five switches came in as environment variables instead, without the user deciding
+any of them, and nothing lists them (the user, 2026-12-19: "I'm annoyed those all snuck in without me noticing").  New
+ones are put to the user first.
+
+The emulator's own:
+
+  HCP65_EMULATOR_SECONDS        HCP65EmulatorTick.cpp: closes after that many seconds.  There before HCP65 45deb1b2
+                                (2026-11-01, the move into this repository).
+  HCP65_EMULATOR_TRACE          HCP65EmulatorTick.cpp: reports as it runs.  The same.
+  HCP65_EMULATOR_VERIFY_REDRAW  HCP65Emulator.cpp: checks each redraw against a full one.  HCP65 0f677735
+                                (2026-11-07, drawing only what changed).
+
+From the libraries it links (CommonLibraries):
+
+  WINDOWLIB_INPUT_TIMES=<file>  WindowLib's InputTimes.cpp: how long each input took, to the file.  CommonLibraries
+                                b4cb77a86 (2026-12-08, WindowThreads.txt step 0's probe).
+  BASELIB_BREAK                 BaseLib's Validation.cpp: whether a failed check stops the program.  CommonLibraries
+                                514fadadc (2026-11-27); the test recipes in CommonLibraries' CLAUDE.md use it.
+
+The other programs read many more, nearly all hooks the IDE checks' scripts drive (found 2026-12-19, not yet looked
+at one by one): the HCP65 IDE about 70 HCP65_IDE_*, LogiCim 8 LOGICIM_*, HCP65-Sculpt 4 SCULPT_*, the Board Tester
+HCP65_TESTER_VERIFY_REDRAW.  The test suites' own switches (TEST_PROJECT65_*, TEST_HCP65_*) are written up on the
+site's compiler/testing.md.
+
+Steps
+-----
+
+1. The user rules on each of the five, and on whether the other programs' switches come into this.
+2. Each kept switch is listed where its program's options are written up (the emulator's on its pages, Docs/hcp65);
+   a switch made an argument, or removed, has its callers changed (the IDE checks, the CLAUDE.md recipes).
