@@ -51,6 +51,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "JetBrains Mono NL";
+  src: url("../fonts/JetBrainsMonoNL-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono NL";
+  src: url("../fonts/JetBrainsMonoNL-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --md-text-font: "Inter";
   --md-code-font: "JetBrains Mono NL";
@@ -159,6 +175,9 @@ svg.diagram .diagram-code {
 }
 svg.diagram .diagram-bold {
   font-weight: 700;
+}
+svg.diagram .diagram-italic {
+  font-style: italic;
 }
 svg.diagram text {
   fill: var(--md-default-fg-color);
