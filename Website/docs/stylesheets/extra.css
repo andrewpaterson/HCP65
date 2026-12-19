@@ -231,8 +231,16 @@ svg.diagram .diagram-outer .diagram-arrow {
   fill: var(--md-default-fg-color--lightest);
 }
 
-/* In the lightbox the diagram fills the box GLightbox gives it. */
+/* In the lightbox the diagram is at its own size: the slide is as wide as its width attribute (tools/diagrams.py's
+   data-width), in the page's ems, so the slide's text is the page's size; GLightbox shrinks a slide wider than the
+   screen, and the diagram fills the slide.  The slide is the page's colour (GLightbox's is white), so a diagram in
+   dark mode isn't dark boxes on white. */
+.gslide-inline {
+  font-size: .8rem;
+  background: var(--md-default-bg-color);
+}
 .ginlined-content svg.diagram {
   width: 100%;
+  height: auto;
   max-height: 90vh;
 }

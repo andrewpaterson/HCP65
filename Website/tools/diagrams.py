@@ -30,6 +30,8 @@ import symbol_table  # noqa: E402
 log = logging.getLogger('mkdocs.hooks.diagrams')
 
 FOLDER = os.path.join(site_sources.WEBSITE, '.diagrams')
+SVG_WIDTH = re.compile(r'<svg [^>]*?\bwidth="([0-9.]+em)"')
+LIGHTBOX_PADDING = 40       # GLightbox's inline slide's padding, 20px a side (.ginlined-content)
 MERMAID_FENCE = re.compile(r'^[ \t]*(```+|~~~+)[ \t]*mermaid\b', re.MULTILINE)
 ERROR = re.compile(r'^(.*):(\d+):(\d+): (error|warning): (.*)$')
 BLANKS = re.compile(r'[ \t\r\n\f\v]+')
@@ -93,11 +95,15 @@ def svg_of(source, folder=FOLDER):
 
 
 def wrap(svg, number):
-    """The SVG as it goes into a page: given an id, inside the link GLightbox enlarges it from."""
+    """The SVG as it goes into a page: given an id, inside the link GLightbox enlarges it from.  The lightbox shows it
+    at its own size (its width attribute, in the page's ems, and the slide's padding), shrunk only to fit the
+    screen."""
     identifier = 'diagram-%d' % number
     svg = svg.replace('<svg ', '<svg id="%s" ' % identifier, 1)
-    return ('<div class="diagram-frame"><a class="glightbox diagram-zoom" data-type="inline" data-width="95vw" '
-            'data-height="auto" href="#%s" title="Click to enlarge">%s</a></div>' % (identifier, svg))
+    match = SVG_WIDTH.search(svg)
+    width = 'calc(%s + %dpx)' % (match.group(1), LIGHTBOX_PADDING) if match else '95vw'
+    return ('<div class="diagram-frame"><a class="glightbox diagram-zoom" data-type="inline" data-width="%s" '
+            'data-height="auto" href="#%s" title="Click to enlarge">%s</a></div>' % (width, identifier, svg))
 
 
 class State:

@@ -33,7 +33,8 @@ class TestFences(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.folder)
         self.source = 'flowchart LR\n    a --> b'
         with open(os.path.join(self.folder, diagrams.name_of(self.source) + '.svg'), 'w', encoding='utf-8') as file:
-            file.write('<svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img">\n  <title>T</title>\n</svg>\n')
+            file.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="10em" height="5em" class="diagram" '
+                       'role="img">\n  <title>T</title>\n</svg>\n')
 
     def test_found(self):
         self.assertIn('<title>T</title>', diagrams.svg_of(self.source, self.folder))
@@ -44,6 +45,9 @@ class TestFences(unittest.TestCase):
         self.assertIn('<a class="glightbox diagram-zoom" data-type="inline"', page)
         self.assertIn('href="#diagram-3"', page)
         self.assertIn('<svg id="diagram-3" xmlns=', page)
+        #The lightbox shows it at its own width and the slide's padding; without a width, nearly the screen's.
+        self.assertIn('data-width="calc(10em + 40px)"', page)
+        self.assertIn('data-width="95vw"', diagrams.wrap('<svg class="diagram"></svg>', 4))
         self.assertEqual(1, page.count(' id="diagram-3"'))
 
     def test_formatted(self):
