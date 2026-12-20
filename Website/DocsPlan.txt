@@ -1,6 +1,6 @@
-Status: in progress 2026-12-19 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it) and EndChange (left out, keeping F4)
-Next: the user reviews the pilot again (J8c); J8d's saving, as the user decides; then J6 in J8's order, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: the pilot's pages reviewed again (J8c); what saving a map still needs (J8d): its viewport pointer, saveable cels and glyphs
+Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S5) and EndChange (left out, keeping F4)
+Next: J8d's saving maps, S1 to S3 and S5; the user reviews the pilot again (J8c); then J6 in J8's order, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
+Waiting on the user: the pilot's pages reviewed again (J8c); the viewport pointer of a saved map (J8d S4)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -798,7 +798,43 @@ J. Class and method pages
          planned again and transient objects built first, 2026-12-19 (CommonLibraries d8516bbcb, da19b202a,
          37dfb7d29): a class marked Transient() is never saved and a pointer to one is written as NULL; the
          blitter cache and blitters are.  What saving a map still needs (its viewport pointer; saveable cels and
-         glyphs; the geometry map's borrowed cels as Ptr) waits on the user.
+         glyphs; the geometry map's borrowed cels as Ptr) was planned 2026-12-20, below (the user: "Plan it first").
+       Saving maps, the plan (2026-12-20):
+         What a saved map reaches: CMapViewport, CMaps, the maps, a tile map's layers, the cels the sprite and tile
+         maps (and, after S2, the geometry map) hold, and their source and mask images.  Caches and blitters are
+         transient.  Nothing else is reached: a map doesn't point back at its generator, font or owner, so no other
+         class needs marking for maps (the survey of other transient candidates is separate, for the user).
+         StandardLib already saves every field a class declares in Class() but U_Unknown ones (left to the class's
+         Save and Load) and raw pointers (U_Pointer, loaded as NULL).  So:
+         S1. Cels and glyphs: CImageCel's, CImageCelMask's and CGlyph's Save and Load return true (every field they
+             hold is declared); CImageCelTransparent gains a Class() declaring msTransparentColour.  Test: each saved
+             and loaded through a Codabase and a named object file, two cels of one image sharing it.
+         S2. The geometry map holds its sprite and tile cels: SGeometryCommand's CImageCel* becomes an index into a
+             CArray<CImageCel> the map declares (a cel once however many commands draw it), so a cel lives as long
+             as a map that draws it.  Its commands and points are then plain data.
+         S3. Contents: Save and Load for CBaseMap and CBlockMap (Save true: their fields are declared), CSpriteMap
+             (its sprites), CTileLayer, CTileLayerCel (its rows and tiles), CTileLayerBoolean (its bits), CTileMap,
+             CGeometryMap (its commands and points), CMaps and CMapViewport.  Sizes are written with WriteSize, not as
+             the bytes of a struct with size in it, so a 64-bit file reads on the 65.  The sprite map's and tile
+             layer's lookups from a cel to its index are keyed by the cel's OIndex, not its address: a loaded cel can
+             be a hollow until it is used, and a hollow and the cel it becomes have one OIndex.  They are made again
+             in Load from the cels.  The blitter arrays load as NULLs, which already mean "not made yet".
+         S4. The viewport pointer: asked (question below).  Until then a map saved with a viewport saves that image.
+         S5. Tests: each map saved and loaded through a Codabase and a named object file, given its viewport (and
+             cache) again, and drawn: the same pixels as before it was saved.  images.md's Not done and the map pages
+             say what is saved.
+         Question, the viewport (each map, tile layer and CMaps holds Ptr<CImage> mpViewport, the image it draws
+         onto, which its owner gives it; saved, it saves that image's pixels with the map, and a loaded map draws
+         onto the old copy until it is given the window's again):
+           a. Drawn through the cache (recommended): a map keeps only its blitter cache, which already holds the
+              image it draws onto (CImageCelBlitterCache::GetDestImage) and is transient, so the viewport isn't
+              saved and a loaded map has none until its owner gives one, as today.  SetViewport stays, making the
+              map a cache for the image when it has none for it; the geometry map holds one too, unused for
+              blitters.  No StandardLib change; the maps' outside interface is unchanged.
+           b. A small transient view object (the image and the cache) the maps point to instead of the two.  The
+              same effect, and a new class.
+           c. Save the viewport image with the map.  No code, but every saved map carries a copy of the window's
+              pixels.
        - Activate and Deactivate: "Make them work" (asked against removing them, and leaving them).  CMaps::Blit and
          CMaps' blitter calls skip an inactive map, so a map can be hidden without being taken out.
          Built 2026-12-19 (CommonLibraries 35ae499c4); a map now starts active.
