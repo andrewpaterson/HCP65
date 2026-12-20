@@ -920,6 +920,12 @@ J. Class and method pages
        section leaves its reader to work out what a word stands for from another section."  The pilot's five Init
        sections were rewritten by it (CommonLibraries), then, at the user's word, its seventeen other actions written as
        nouns (the setters, the Add and Create functions, BlitClipped, UsesCelBlitters).
+       Extended to design pages 2026-12-20, after the user found a 28-line paragraph in scenes.md ("far too long"):
+       "A design page is written as a class's description is (J9): plain sentences a reader new to its subject can
+       follow, each verb saying what the code it names does, and a claim the code doesn't settle marked as
+       unsettled.  Its paragraphs are short, one idea each and at most about eight lines; things alike (modifiers,
+       checks, cases) go in a list, and a subject with several ideas gets a heading of its own."  The pages then had
+       688 paragraphs of eight lines or more (288 of ten, 10 of twenty, on 72 pages; analysis.md 50 of ten or more).
   J9c: The pilot read again under the rule, before the user's J8c review goes on ("re-read the pilot first",
        2026-12-20): CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap and SGeometryCommand, every section,
        with -usages; what changes is committed with its reason, then the user reviews the corrected pages.
