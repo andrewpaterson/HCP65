@@ -65,16 +65,27 @@ kernel was linked with.  If it is missing, the wrong size or can't be read, the 
 ## OS3.SYS
 
 Code the kernel seldom runs is in `\OS\OS3.SYS`, in main memory, which runs as fast as MPU RAM.
-It is chosen by hand, as the functions that lead to it (`HCP65Kernal.vcxproj`'s `SeldomEntries`;
-first the program calls, [`KernalCallProgram`]), and the linker takes what only they lead to
-([Seldom code](../65c64/linking.md#seldom-code)).  It is a module, as a driver is: once OS2.SYS is
-loaded, [`KernalLoadSeldom`] puts it at the start of the highest free main memory banks that hold
-it ([`KERNAL_BANK_SELDOM`]), relocates it and gives its trampolines in OS.SYS its place.  It must be
-there: if it is missing, isn't the kernel's module, has no room, imports a name the kernel doesn't
-export or has a field it can't write, the kernel stops with [`KERNAL_STATE_NO_SELDOM`] and the
-reason in `uiBootResult` (1 not found, 2 not a module, 3 no room, 4 a missing export, 5 a bad
-relocation).  Nothing an interrupt handler runs is in it, as main memory may be busy with a board's DMA
-(`SeldomForbidden`, which the linker checks).
+
+The code is chosen by hand.  `HCP65Kernal.vcxproj`'s `SeldomEntries` names the functions that lead
+to it, the program calls ([`KernalCallProgram`]) first, and the linker puts in OS3.SYS what only
+they lead to ([Seldom code](../65c64/linking.md#seldom-code)).
+
+OS3.SYS is a module, as a driver is.  Once OS2.SYS is loaded, [`KernalLoadSeldom`] puts it at the
+start of the highest free main memory banks that hold it ([`KERNAL_BANK_SELDOM`]).  It relocates
+the module there and gives its trampolines in OS.SYS its place.
+
+The module must be there.  If it can't be loaded, the kernel stops with [`KERNAL_STATE_NO_SELDOM`],
+and `uiBootResult` says why:
+
+- 1, [`KERNAL_LOAD_NOT_FOUND`]: the file is missing.
+- 2, [`KERNAL_LOAD_BAD_FILE`]: it isn't the kernel's module.
+- 3, [`KERNAL_LOAD_NO_MEMORY`]: main memory has no room for it.
+- 4, [`KERNAL_LOAD_MISSING_EXPORT`]: it imports a name the kernel doesn't export.
+- 5, [`KERNAL_LOAD_BAD_RELOCATION`]: it has a field the kernel can't write.
+
+Nothing an interrupt handler runs is in OS3.SYS, as main memory may be busy with a board's DMA.
+The project's `SeldomForbidden` names the code an interrupt starts in, and the exports table drivers
+call through; the linker checks that nothing they lead to is seldom code.
 
 ## STARTUP.TXT
 

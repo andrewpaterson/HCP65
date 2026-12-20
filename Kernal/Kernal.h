@@ -6,9 +6,9 @@
 //The HCP65 starts in two stages (Boot/Docs/hcp65/boot.md).  The boot loader in the ROM (HCP65/Boot) brings up the
 //devices and the SD card, loads \OS\OS.SYS into MPU RAM and jumps to it.  OS.SYS (this kernal) starts the devices again,
 //loads its late code, \OS\OS2.SYS, loads each board's driver and runs the program \OS\STARTUP.TXT names.  The late
-//code is what only KernalLate and KernalCopCall lead to (HCP65Kernal.vcxproj's LateEntries, CAsm65Linker::SetLate),
-//linked to run in MPU RAM's bank 7 below the remap table's pages: OS.SYS can't be bigger, as the ROM's boot loader runs
-//from banks 4 and 5.  Then it loads its seldom code, \OS\OS3.SYS, into main memory (KernalLoadSeldom): what only the
+//code is what only KernalLate, KernalCopCall and KernalLoadSeldom lead to (HCP65Kernal.vcxproj's LateEntries,
+//CAsm65Linker::SetLate), linked to run in MPU RAM's bank 7 below the remap table's pages: OS.SYS can't be bigger, as
+//the ROM's boot loader runs from banks 4 and 5.  Then it loads its seldom code, \OS\OS3.SYS, into main memory (KernalLoadSeldom): what only the
 //seldom entries lead to (HCP65Kernal.vcxproj's SeldomEntries, CAsm65Linker::SetSeldom, Kernal/SeldomCodePlan.txt),
 //a module the rest calls through trampolines the loader fills (KernalFixSeldom).
 //Design page: Docs/hcp65/design/kernal.md

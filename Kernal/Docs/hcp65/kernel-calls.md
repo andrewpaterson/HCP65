@@ -131,12 +131,17 @@ A program is an executable on the SD card, made by the linker
 | `KernalPutValue(value)` | Gives the kernel a word it keeps in its status, for tests to read. |
 
 A program's command line is its path and the arguments its parent gave ([`KernalExecute`],
-[`KernalStartProgram`]): the start up program's are what follows its path on `\OS\STARTUP.TXT`'s first line,
-`INIT.EXE`'s run setting passes what follows the path on its line, and the shell what follows the program's name, as
-typed.  The kernel writes them at [`KERNAL_COMMAND_LINE_ADDRESS`] (`$FF0400`, [`SKernalCommandLine`]) as it loads
-the program, and `UserStart` has Libc65 split them before calling `main(int argc, char** argv)`: `argv[0]` is the
-path, and the words follow, split at spaces and tabs, double quotes keeping spaces in a word and taken off
+[`KernalStartProgram`]):
+
+- the start up program's are what follows its path on `\OS\STARTUP.TXT`'s first line;
+- `INIT.EXE`'s run setting passes what follows the path on its line;
+- the shell passes what follows the program's name, as typed.
+
+The kernel writes them at [`KERNAL_COMMAND_LINE_ADDRESS`] (`$FF0400`, [`SKernalCommandLine`]) as it loads the
+program.  `UserStart` has Libc65 split them before calling `main(int argc, char** argv)`: `argv[0]` is the path, and
+the words follow, split at spaces and tabs, double quotes keeping spaces in a word and taken off
 (`"\OS\My File.DRG"` is one).  A `main` declared with no parameters is called the same way and ignores them.
+
 Arguments are shorter than [`KERNAL_COMMAND_LINE_SIZE`] (128 bytes, with their end); longer ones are refused, never
 cut.  A program that took a number before the command line reads it with [`KernalArgumentNumber`], and gives one
 with [`KernalNumberArguments`].
@@ -184,17 +189,21 @@ thread's local works in another, and its handles, files and boards.
 | [`KernalWaitOnAddress`]`(&word, value, ticks)` | Sleeps until another of the program's threads wakes `word`, for up to `ticks`, but only if `word` still holds `value`. |
 | [`KernalWakeAddress`]`(&word, count)` | Wakes up to `count` of the program's threads waiting on `word`, and says how many it woke. |
 
-A thread takes one of the 13 places programs have, and its stack is a part of the program's bank 0: main's stack
-from `$EFFF` down, the threads' from `$0200` up, each with a canary at its bottom
-([A process's bank 0](memory-map.md#a-processs-bank-0)).  Each thread has its own copy of the program's
-`thread_local` variables, at the bottom of its room below the canary: cleared, then made as main's were, before its
-entry runs, and destroyed as it ends ([Start-up and Exit](../compiler/reference/startup.md#each-threads-own)).  A
-static local reached by a second thread while the first is making it waits until it is made
-([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).  A program that starts threads defines
-`__HCP65_THREADS__` ([Building Programs](../compiler/building.md#the-projects-hcp65-settings)), so Libc65's
-[`malloc`], stdio and the rest lock what the threads share ([Libc65](../compiler/libc65.md#threads)).  A stack grown past its canary ends the program, as main's
-does.  The kernel keeps 1KB below main's stack pointer free when it places a thread's stack.  BaseLib's
-[`CNativeThread`] asks for 3KB (`KERNAL_THREADS_STACK_SIZE`) unless its `Start` is given a size.
+A thread takes one of the 13 places programs have.  Its stack is a part of the program's bank 0: main's stack from
+`$EFFF` down, the threads' from `$0200` up, each with a canary at its bottom
+([A process's bank 0](memory-map.md#a-processs-bank-0)).  The kernel keeps 1KB below main's stack pointer free when
+it places a thread's stack.  A stack grown past its canary ends the program, as main's does.
+
+Each thread has its own copy of the program's `thread_local` variables, at the bottom of its room below the canary.
+They are cleared, then made as main's were, before its entry runs, and destroyed as it ends
+([Start-up and Exit](../compiler/reference/startup.md#each-threads-own)).  A static local reached by a second thread
+while the first is making it waits until it is made
+([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).
+
+A program that starts threads defines `__HCP65_THREADS__`
+([Building Programs](../compiler/building.md#the-projects-hcp65-settings)), so Libc65's [`malloc`], stdio and the
+rest lock what the threads share ([Libc65](../compiler/libc65.md#threads)).  BaseLib's [`CNativeThread`] asks for
+3KB (`KERNAL_THREADS_STACK_SIZE`) unless its `Start` is given a size.
 
 Returning from `main`, [`exit`] from any thread, and [`KernalEndProgram`] (the shell's `kill`) end every thread of
 the program; a thread returning from its entry ends only itself.  The program's memory, handles and files are freed

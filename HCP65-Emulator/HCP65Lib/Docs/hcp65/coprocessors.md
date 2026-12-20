@@ -147,16 +147,25 @@ if ((cCoprocessor.Start(SQUARES_RUN) == KERNAL_DEVICE_SUCCESS) && (cCoprocessor.
 cCoprocessor.Close();
 ```
 
-[`CCoprocessor::Finish`] waits, then stops the coprocessor so its memory is the host's to read, and
-gives [`COPROCESSOR_JOB_FAILED_RESULT`] for a job that failed ([`CCoprocessor::GetError`] says why)
-or [`KERNAL_DEVICE_TIMEOUT`] for one that didn't finish in time.  Instead of reading the results,
-the host can map the stopped coprocessor's memory into its own with [`CCoprocessor::Map`] and read
-them in place, at the address it gives plus [`CCoprocessor::GetJob`] (and a [`CCoprocPointer`]'s
-`GetAddress`); it calls [`CCoprocessor::Unmap`] before it starts the next job.  [`CCoprocessor::Load`] gives
-[`KERNAL_DEVICE_NOT_FOUND`] for a file that isn't there, [`KERNAL_DEVICE_BAD_ARGUMENT`] for one that
-isn't a coprocessor program, and [`COPROCESSOR_WRONG_PROGRAM`] for one whose job block isn't the
-one asked for.  Each coprocessor has its own [`CCoprocessor`]; several run side by side when each is
-started before any is finished.  Closing it, or the host ending, resets the coprocessor.
+[`CCoprocessor::Finish`] waits, then stops the coprocessor so its memory is the host's to read.  It
+gives [`COPROCESSOR_JOB_FAILED_RESULT`] for a job that failed ([`CCoprocessor::GetError`] says why),
+or [`KERNAL_DEVICE_TIMEOUT`] for one that didn't finish in time.
+
+Instead of reading the results, the host can map the stopped coprocessor's memory into its own with
+[`CCoprocessor::Map`] and read them in place.  They are at the address it gives plus
+[`CCoprocessor::GetJob`] (and a [`CCoprocPointer`]'s `GetAddress`).  The host calls
+[`CCoprocessor::Unmap`] before it starts the next job.
+
+[`CCoprocessor::Load`] gives:
+
+- [`KERNAL_DEVICE_NOT_FOUND`] for a file that isn't there;
+- [`KERNAL_DEVICE_BAD_ARGUMENT`] for one that isn't a coprocessor program;
+- [`COPROCESSOR_NOT_STARTED`] for a program that didn't say it was ready (it exited or trapped
+  starting);
+- [`COPROCESSOR_WRONG_PROGRAM`] for one whose job block isn't the one asked for.
+
+Each coprocessor has its own [`CCoprocessor`]; several run side by side when each is started before
+any is finished.  Closing it, or the host ending, resets the coprocessor.
 
 ## The maths tables
 
@@ -187,16 +196,20 @@ image with the kernal, `COPROC.DRV` and both programs on it; build `Boot`, `Kern
 ## Debugging
 
 Open the host's and the program's solutions in one workspace and debug the host on a machine with a
-Coprocessor Board (the emulator's `Machines/Coprocessor.xml`, with two coprocessors).  A breakpoint
-in the program's source stops the whole machine when a coprocessor running the program reaches it,
-and the IDE's Processors window chooses which processor its windows show
+Coprocessor Board (the emulator's `Machines/Coprocessor.xml`, with two coprocessors).
+
+A breakpoint in the program's source stops the whole machine when a coprocessor running the program
+reaches it.  The IDE's Processors window chooses which processor its windows show
 ([Debugging a coprocessor program](../ide/debugging.md#debugging-a-coprocessor-program)).
-A data breakpoint made while a coprocessor is chosen watches its memory: it stops when that
-coprocessor writes it, or when the host writes it through the board's window.  Profile counts the
-program on each coprocessor running it beside the host, into its own project's profile
-([Profiling](../ide/profiling.md)).
-The driver tells the emulator each program it loads and each unit it resets
-([`KernalDebugCoprocessor`]); with no debugger connected that costs a `WDM`.
+
+A data breakpoint made while a coprocessor is chosen watches that coprocessor's memory.  It stops when
+the coprocessor writes it, or when the host writes it through the board's window.
+
+Profile counts the program on each coprocessor running it, beside the host, into the program's own
+project's profile ([Profiling](../ide/profiling.md)).
+
+The driver tells the emulator each program it loads, and each unit that had a program when it resets
+it ([`KernalDebugCoprocessor`]).  With no debugger connected, each costs a `WDM`.
 
 ## Examples
 

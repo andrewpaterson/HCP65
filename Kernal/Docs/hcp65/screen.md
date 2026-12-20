@@ -109,19 +109,24 @@ palette, and there are 128 palettes.
 The screen calls are one kernel call (COP 14) with a block of arguments ([Kernel Calls](kernel-calls.md)).
 [Sprites](sprites.md) is how to draw a moving picture with them.
 
-`sprites` in the shell (`HCP65/Sprites`) draws with them: a stage (`\SPRITES\STAGE.SFT`, an opaque
-640 by 400, made an [image](#images)) and Maki standing on it (`\SPRITES\MAKI.SFT`, a container of
-her palette, which goes in a palette it asks for, and her transparent frames: standing and six walking, each
-way), with letters blitted from the console's font.  With a Graphics Board it draws her small
-above the stage too, facing each way: [scaled and mirrored blits](#scaled-and-mirrored-blits) of an
-image of her first frame.  The first SNES
-controller of an LCD and SNES Board walks her left and right.  Each frame it draws the stage again
-only where she was in the frame being drawn: of each of her rows, from her first pixel to her last
-(a blit with [`KERNAL_BLIT_SPANS`], below).  Then it draws her and flips the frames at the vertical
-blank.  It draws a frame in about 12.5ms on the emulator's 20MHz processor, so she walks a step (3
-pixels) every frame, 60 a second.  The flower at the stage's bottom right
-(`\SPRITES\FLOWER.SFT`, cut from the stage by `Images/MakeFlower.py`) is in front of her: it is
-drawn again over her while she is across it.  Escape ends it.
+`sprites` in the shell (`HCP65/Sprites`) draws with them:
+
+- a stage (`\SPRITES\STAGE.SFT`, an opaque 640 by 400, made an [image](#images));
+- Maki standing on it (`\SPRITES\MAKI.SFT`, a container of her palette, which goes in a palette it
+  asks for, and her transparent frames: standing and six walking, each way);
+- letters blitted from the console's font;
+- with a Graphics Board, Maki small above the stage too, facing each way:
+  [scaled and mirrored blits](#scaled-and-mirrored-blits) of an image of her first frame;
+- the flower at the stage's bottom right (`\SPRITES\FLOWER.SFT`, cut from the stage by
+  `Images/MakeFlower.py`), in front of her: it is drawn again over her while she is across it.
+
+The first SNES controller of an LCD and SNES Board walks her left and right.  Each frame it draws the
+stage again only where she was in the frame being drawn: of each of her rows, from her first pixel to
+her last (a blit with [`KERNAL_BLIT_SPANS`], below).  Then it draws her and flips the frames at the
+vertical blank.
+
+It draws a frame in about 12.5ms on the emulator's 20MHz processor, so she walks a step (3 pixels)
+every frame, 60 a second.  Escape ends it.
 
 ## Palettes
 

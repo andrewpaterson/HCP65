@@ -27,16 +27,29 @@ window.  Each platform has a small `main` that makes the native factories and ca
 (X11, PulseAudio, X11's key and mouse events given to the input as Windows raw input events) and
 [`HCP65Emulator/HCP65EmulatorRef.cpp`] (the reference screen, no sound).
 
-[`CHCP65EmulatorApp::Setup`] reads the command line: the debugger's arguments, `--machine` (a mainboard
-description; `Machines/Mainboard.xml` without it, which Board Configuration then writes to; `Machines/Large.xml`,
-with a Video Board and three Memory Boards, for a program that needs the memory; `Machines/Coprocessor.xml`, with a
-Coprocessor Board of two coprocessors, for a coprocessor program and its host; and `Machines/Sound.xml`, the Small Mainboard with the Sound
-Board where the default has the LCD and SNES Board, for ModPlay and the Sound Board's driver), `--card` (an image for the first SD Card Board's socket 0),
-`--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.  The windows are drawn
-with Vulkan and presented through a swapchain ([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11
-on Linux) if there's no device that can; `--gdi`, read before the app is made, chooses GDI.  It loads the boot
-loader's ROM from TestHCP65Lib's `Output/Boot.rom`, which, with the card images the descriptions name, the test suite builds: the emulator has no
-copy of its own.  A debugger that will load the ROM itself (`--debug-wait`) lets it start without one.
+[`CHCP65EmulatorApp::Setup`] reads the command line:
+
+- the debugger's arguments;
+- `--machine`, a mainboard description (below);
+- `--card`, an image for the first SD Card Board's socket 0;
+- `--fill-memory` ([`CHCP65::SetMemoryFill`]), `--exit-when-done`, `--keep-card` and `--fast`.
+
+The mainboard descriptions are in `Machines`.  Among them:
+
+- `Mainboard.xml` is the one used without `--machine`.  Board Configuration writes the boards chosen to the
+  description the emulator was started with, so to this one without `--machine`.
+- `Large.xml`, with a Video Board and three Memory Boards, is for a program that needs the memory.
+- `Coprocessor.xml`, with a Coprocessor Board of two coprocessors, is for a coprocessor program and its host.
+- `Sound.xml` is the Small Mainboard with the Sound Board where the default has the LCD and SNES Board.  It is for
+  ModPlay and the Sound Board's driver.
+
+The windows are drawn with Vulkan and presented through a swapchain
+([Backends](../../libraries/windowlib/backends.md)), or with GDI (X11 on Linux) if there's no device that can.
+`--gdi` chooses GDI; each platform's `main` reads it before the app is made.
+
+`Setup` loads the boot loader's ROM from TestHCP65Lib's `Output/Boot.rom`.  The test suite builds it, and the card
+images the descriptions name: the emulator has no copy of its own.  A debugger that will load the ROM itself
+(`--debug-wait`) lets the emulator start without one.
 
 `--exit-when-done` is for a run nobody watches, the IDE's Start Without Debugging and a test suite run from a run
 configuration.  The debug port knows when the last process has ended ([`CHCP65DebugPort::HasFinished`]: one ran,
@@ -202,17 +215,35 @@ TestHCP65Lib tests HCP65Lib and builds everything the emulator boots.  It runs a
 | TestHCP65Debugger | The debug port and target: the kernal's `WDM` messages in either mode, the stops they make, process breakpoints, data watches, and the protocol over them. |
 | TestHCP65Kernal | Builds the boot loader's ROM, the kernal (`OS.SYS`), the drivers and the programs with the compiler in the test ([`CHCP65KernalBuilder`], [`CHCP65DriverBuilder`], [`CHCP65ExeBuilder`]), puts them on copies of the blank card, and boots machines described in its `Machines` folder. |
 
-The kernal tests are in groups, run in this order: Boot, UART, VIA, Coprocessor, CoprocDebug, PS2, Mouse, Pointer (the kernal's pointer), PointerDrawn (the kernal drawing it), PointerFull (the pointer from Mainboard Full's MPU1, passed between programs), PointerFollow (the emulator's mouse keeping the kernal's pointer under the host's), Window,
-DRGView (drgview.exe drawing a scene through the coprocessors in a window, its menus and chooser, timed by stage),
-Shell, Clock, Cards (every SD card a volume, on two SD Card Boards), Console, Blitter, LCD, Video, NoMainMemory, Exceptions,
-Walk, Large, Print, Program, Multitask, Full, FullDebug, Files, LowBanks, LowBoards, LowDebug, LowWatch, LowCost and Profile (print.exe profiled in its process over the debug protocol, its calls checked
-against the ones the program makes); `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.  What they write to `Output` is
-what the emulator boots (`Boot.rom`, `SDCard.img`) and what the IDE's debugger checks run on (`BootCard.img`), so the
-suite is run before either.  The machine tests read the boards' schematics from `Kicad/Computer`, so a private copy of
-the test folder needs that folder linked at the same place relative to it, as it needs the program folders, `Libraries`
-and CommonLibraries.  The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their own,
-`TestHCP65KernalUART.cpp` and the others, which TestHCP65Kernal runs once it has built the kernal and the boot loader
-they boot.
+The kernal tests are in groups, run in the order below; `TEST_HCP65_KERNAL_ONLY=<name>` runs one group.
+
+- Boot, UART and VIA.
+- Coprocessor, CoprocDebug and CoprocShare (the Coprocessor Board shared by several programs).
+- PS2, Mouse, Pointer (the kernal's pointer), PointerDrawn (the kernal drawing it), PointerFull (the pointer from
+  Mainboard Full's MPU1, passed between programs) and PointerFollow (the emulator's mouse keeping the kernal's pointer
+  under the host's).
+- Window, and DRGView (drgview.exe drawing a scene through the coprocessors in a window, its menus and chooser, timed
+  by stage).
+- Shell, Clock, Cards (every SD card a volume, on two SD Card Boards) and Console.
+- Blitter, Copies (what the Video and Coprocessor Boards' drivers copy in main memory, run only when
+  `TEST_HCP65_COPIES` names a file for its counts), SharedCopies (the copies shared by the processors of Mainboard
+  Full), LCD and Video.
+- NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask and Threads (a program's threads).
+- StandardLib0 to StandardLib3: CommonLibraries' TestStandardLib as one program on the kernal, a quarter of its calls
+  each.
+- Full, FullDebug and Files.
+- LowBanks, LowBoards, LowDebug, LowWatch and LowCost.
+- Profile (print.exe profiled in its process over the debug protocol, its calls checked against the ones the program
+  makes).
+
+What the tests write to `Output` is what the emulator boots (`Boot.rom`, `SDCard.img`) and what the IDE's debugger
+checks run on (`BootCard.img`).  So the suite is run before either.
+
+The machine tests read the boards' schematics from `Kicad/Computer`.  A private copy of the test folder needs that
+folder linked at the same place relative to it, as it needs the program folders, `Libraries` and CommonLibraries.
+
+The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their own, `TestHCP65KernalUART.cpp`
+and the others.  TestHCP65Kernal runs them once it has built the kernal and the boot loader they boot.
 
 The kernal tests run the HCP65 at 4GHz ([`TEST_HCP65_CLOCK_RATE`] in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the
@@ -262,21 +293,21 @@ kernal tells MPU0's debug port where it keeps its pointer's place, and whether i
 hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
 ([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
 kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
-even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while hidden,
-or kept across a mode, comes to the host's.  Decisions:
+even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
+hidden, or kept across a mode, comes to the host's.  Decisions:
 
 - The kernal is told the place once, not each move (R3): the PS2 driver keeps it in its port record, and a byte after
-  it counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse counts
-  what it sends; a packet due while the counts differ has only the host's own movement, so a correction is never added
-  to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between instructions, and
-  a count that has moved means the place has too.
+  it counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse
+  counts what it sends; a packet due while the counts differ has only the host's own movement, so a correction is
+  never added to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between
+  instructions, and a count that has moved means the place has too.
 - A count that stays short of what was sent for a tenth of a second ([`HCP65_PS2_MOUSE_FOLLOW_LOST`], after the last
   packet and its last change) is a packet the driver dropped, and the counts are put level.
 - Corrections are made while a button is down too (Q2): after the first they are a pixel or two.
 - It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
   kernal, another system), and while there is no picture.
-- The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts another
-  pixel of the picture under a pointer that is still.
+- The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts
+  another pixel of the picture under a pointer that is still.
 - The host's pointer isn't shown over the picture while the kernal's is ([`NC_Hidden`],
   [`CHCP65EmulatorApp::UpdatePointer`]), so there is one pointer to see.  It is shown over the background around the
   picture and the menus, and while the kernal's can't move: the HCP65 paused, stopped or stopped by a debugger

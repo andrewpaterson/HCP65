@@ -114,15 +114,20 @@ own stack.  Instructions are still fetched from the kernel's bank 0.
 | `$FFE0`–`$FFFF` | The copy of the kernel's vectors |
 
 The kernel writes the two canaries, eight bytes of a pattern, when it loads the program, and looks
-at them at each kernel call the program makes.  A NULL pointer's reads and writes land at the bottom
-of the bank, so a write through one changes the first; a stack that grows past its room writes over
-the second before anything else.  Either way the kernel ends the program at its next call, and
-[`KernalExecute`] returns [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] (with an exit
-code of 0) instead of [`KERNAL_RESULT_EXITED`].  It doesn't say which instruction did it, only that it
-happened since the program's last call; and a write past a canary that misses its eight bytes, or a
-NULL pointer's read, isn't noticed.  The direct page starts above the NULL canary so that nothing a
-program does on purpose touches it.  The check costs about 200 cycles of each call, which takes
-about 2,900 without it.
+at them at each kernel call the program makes:
+
+- A NULL pointer's reads and writes land at the bottom of the bank, so a write through one changes
+  the first canary.  The direct page starts above the NULL canary so that nothing a program does on
+  purpose touches it.
+- A stack that grows past its room writes over the second canary before anything else.
+
+Either way the kernel ends the program at its next call.  [`KernalExecute`] returns
+[`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] (with an exit code of 0) instead of
+[`KERNAL_RESULT_EXITED`]; the NULL canary is looked at first, so with both changed it is a NULL write.
+
+It doesn't say which instruction did it, only that it happened since the program's last call.  A
+write past a canary that misses its eight bytes, or a NULL pointer's read, isn't noticed.  The check
+costs about 200 cycles of each call, which takes about 2,900 without it.
 
 A program with [threads](kernel-calls.md#threads) has their stacks in the same bank 0, each of the size it was
 started with, placed from `$0200` up in the first room free, never within 1KB of main's stack pointer.  Each has a

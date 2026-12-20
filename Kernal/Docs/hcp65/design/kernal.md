@@ -26,29 +26,49 @@ assembly, and [`Kernal/StartRuntime.inc`], the start up they share.  The kernal 
 again, so it never depends on what the boot loader left; each clears the status block ([`SKernalStatus`] at
 `$00C000`) as it starts, so a test or debugger reads one place whichever is running.
 
-Both images are built by `hcp65build` from their solutions, as their projects' `HCP65Link` groups say, and by
-TestHCP65Lib's [`CHCP65KernalBuilder`] for the tests, which give each test card its own OS.SYS and `STARTUP.TXT`.  OS.SYS is the bytes from `$00FF00` to
-the end of bank 3, 196,864 bytes at most; the kernal's code and data have banks 1 to 3, 192KB.  Its bss follows, then
-the drivers it loads, then its heap in bank 6.  By 2026-12-03 the Release kernal was 193,712 bytes and the Debug one no
-longer fitted (197,458), so code that runs only once the SD card is mounted is late code, `\OS\OS2.SYS`, which `main`
-loads into MPU RAM's bank 7 at `$070000`, below the remap table's pages, then calls [`KernalLate`]
-([boot.md](../boot.md#os2sys), LowBanksPlan.txt's L stage).  The linker places there what only the late entries,
-[`KernalLate`] and [`KernalCopCall`], lead to, as much as its 60KB holds ([Late code](../../65c64/linking.md#late-code)):
-with it a Release OS.SYS has 132,598 bytes of code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.
-`KernalLate` is `noinline`: inlined into `main`, everything would be early.
+Both images are built by `hcp65build` from their solutions, as their projects' `HCP65Link` groups say.  TestHCP65Lib's
+[`CHCP65KernalBuilder`] builds them for the tests, which give each test card its own OS.SYS and `STARTUP.TXT`.
+
+OS.SYS is the bytes from `$00FF00` to the end of bank 3, 196,864 bytes at most; the kernal's code and data have banks
+1 to 3, 192KB.  Its bss follows, then the drivers it loads, then its heap in bank 6.
+
+### The late code, OS2.SYS
+
+By 2026-12-03 the Release kernal was 193,712 bytes and the Debug one no longer fitted (197,458).  So code that runs
+only once the SD card is mounted is late code, `\OS\OS2.SYS`.  `main` loads it into MPU RAM's bank 7 at `$070000`,
+below the remap table's pages, and later calls [`KernalLate`] ([boot.md](../boot.md#os2sys), LowBanksPlan.txt's L
+stage).
+
+The linker places there what only the late entries lead to, as much as its 60KB holds ([Late
+code](../../65c64/linking.md#late-code)).  The late entries (`HCP65Kernal.vcxproj`'s `LateEntries`) are
+[`KernalLate`], [`KernalCopCall`] and [`KernalLoadSeldom`].  With the late code a Release OS.SYS has 132,598 bytes of
+code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.  `KernalLate` is `noinline`: inlined into
+`main`, everything would be early.
+
+### The seldom code, OS3.SYS
+
 Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`, in main memory
-([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`): what only the seldom entries lead to
-([Seldom code](../../65c64/linking.md#seldom-code)).  The seldom entries are [`KernalCallProgram`] (the program
-calls), first, as OS.SYS had no room left for the loader and the trampolines without it, then
-[`KernalSeldomFileCall`] (rename, removing a directory, touch and find) and [`KernalSeldomSystemCall`] (listing a
-directory, deleting a file, making a directory and the memory listing), then BaseLib's FAT write path, compiled C++
-again, through its ways in ([`FAT_WRITE_ENTRY`]: [`CFatFile::Write`], [`CFatFile::Truncate`], [`CFatFile::Flush`],
-[`CFatVolume::CreateFATEntry`] and [`CFatVolume::FreeDirectoryEntry`]), and [`KernalCardVolume`] (a card's volume,
-mounted the first time a path reaches it), while the FAT assembly keeps the reading
-(`SeldomCodePlan.txt` D, [Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
-With it go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path uses.  [`KernalLoadSeldom`] puts it at the start of
-the highest free main memory banks once OS2.SYS is loaded, and [`KernalFixSeldom`] points the trampolines in OS.SYS
-at it.  Built by hcp65build (2026-12-11), below `$40000`:
+([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`).  It is what only the seldom entries lead to
+([Seldom code](../../65c64/linking.md#seldom-code)).  The seldom entries (`HCP65Kernal.vcxproj`'s `SeldomEntries`)
+are:
+
+- [`KernalCallProgram`] (the program calls), first, as OS.SYS had no room left for the loader and the trampolines
+  without it, and [`KernalCallThread`] (the thread calls).
+- [`KernalSeldomFileCall`] (rename, removing a directory, touch and find).
+- [`KernalSeldomSystemCall`] (listing a directory, deleting a file, making a directory, the memory listing,
+  unmounting a card, a volume's details and formatting a card).
+- BaseLib's FAT write path, compiled C++ again, through its ways in ([`FAT_WRITE_ENTRY`]: [`CFatFile::Write`],
+  [`CFatFile::Truncate`], [`CFatFile::Flush`], [`CFatVolume::CreateFATEntry`] and
+  [`CFatVolume::FreeDirectoryEntry`]).  The FAT assembly keeps the reading (`SeldomCodePlan.txt` D,
+  [Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
+- [`KernalCardVolume`] (a card's volume, mounted the first time a path reaches it).
+- [`KernalDebugSlotTable`] (telling the debug port where the slot table is).
+
+With the write path go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path
+uses.
+
+[`KernalLoadSeldom`] puts OS3.SYS at the start of the highest free main memory banks once OS2.SYS is loaded, and
+[`KernalFixSeldom`] points the trampolines in OS.SYS at it.  Built by hcp65build (2026-12-11), below `$40000`:
 
 | Build | OS.SYS free | OS2.SYS | OS3.SYS |
 |---|---|---|---|
@@ -70,22 +90,31 @@ at it.  Built by hcp65build (2026-12-11), below `$40000`:
 | Debug, and formatting a card (F4) | 18,987 | 61,439 | 74,305 |
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code, so any change to the
-late code moves sections between it and OS.SYS.  The rows before E were built by an hcp65build from before the
-compiler took `noinline` from every declaration (`SeldomCodePlan.txt` C3); built by one after it, the same kernal
-without E has 25,439 bytes free in Release and 19,807 in Debug, so E costs 1,224 and 736 bytes of OS.SYS and 4,413
-and 5,016 of OS3.SYS.  F3 is all seldom code (the FAT's count 736 bytes, the call 959 in Release): against the kernal
-just before it, OS.SYS has 8 bytes less free (its count's bit of bss, and strings moved).  F4 is seldom code too
-([`FatFormat`] 4,977 bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data`
-though they are `static const`.  OS3.SYS is more than a bank since F4: the linker keeps each section within one, and
-the loader puts the module at a bank's start.
-The linker checks the bus rule:
-nothing the interrupt handlers' entries and the exports a driver may call from its interrupt handler reach
-(`SeldomForbidden`) may be seldom.  The exports that use main memory or the SD card, which a driver may call only from
-its calls (copying to and from a process, the main memory heap and copies, loading a coprocessor's program, the maths
-tables), are a second table that isn't a root, so they may reach seldom code ([Drivers](#drivers)).  Its walk
-follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a section of its own,
-kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take the data bank from.
-When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18): above all, a
+late code moves sections between it and OS.SYS.
+
+The rows before E were built by an hcp65build from before the compiler took `noinline` from every declaration
+(`SeldomCodePlan.txt` C3).  Built by one after it, the same kernal without E has 25,439 bytes free in Release and
+19,807 in Debug, so E costs 1,224 and 736 bytes of OS.SYS and 4,413 and 5,016 of OS3.SYS.
+
+F3 is all seldom code (the FAT's count 736 bytes, the call 959 in Release): against the kernal just before it, OS.SYS
+has 8 bytes less free (its count's bit of bss, and strings moved).  F4 is seldom code too ([`FatFormat`] 4,977
+bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data` though they are
+`static const`.  OS3.SYS is more than a bank since F4: the linker keeps each section within one, and the loader puts
+the module at a bank's start.
+
+The linker checks the bus rule: nothing the roots in `SeldomForbidden` reach may be seldom.  The roots are the
+interrupt handlers' entries and the exports a driver may call from its interrupt handler.  The exports that use main
+memory or the SD card are a second table that isn't a root, so they may reach seldom code; a driver may call them
+only from its calls ([Drivers](#drivers)).  They copy to and from a process, use the main memory heap and copies, load
+a coprocessor's program and copy the maths tables.
+
+The linker's walk follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a
+section of its own.  Each is kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take
+the data bank from.
+
+### Making room
+
+When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18).  Above all, a
 static helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it
 inlines, into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
 
@@ -144,15 +173,20 @@ peaks in the status for the tests.  The boot loader instead puts every board bac
 ### The processor's clock
 
 The kernal doesn't assume the processor's clock: it measures it against the 32.768kHz timer each time it starts,
-on every processor, so the same OS.SYS runs at whatever the board's oscillator is set to (20MHz, or the emulator's
-`<Mainboard ClockRate>`).  [`KernalInitInterrupts`] sets the timer to its fastest tick (3.90625ms) and, with NMIs
-masked, [`KernalCountClockLoops`] (`KernalInterrupts.asm`) waits for the timer's latch in NMI State and counts a
-loop of known cycles until it has latched 16 more times, 62.5ms.  The loop's cycles, the start's, each tick's and
-each time X wraps are the W65C816's cycle counts ([`KERNAL_CLOCK_LOOP_CYCLES`] and the rest, `KernalInterrupts.h`);
-the count is good to a loop's 14 cycles at either end, 224Hz, and the rate is rounded to the nearest kHz.  It is
-[`guiKernalClockRate`], exported to drivers, the status's `uiClockRate`, and a program's [`KernalGetClockRate()`].
-The Video Board's driver works out its modes' cycles a line from it (`gauiVideoLineCycles`, for the pointer's moves
-in the blank).  It adds up to 66ms to a start; at the tests' 4GHz that is 266M cycles of the emulator's time.
+on every processor.  So the same OS.SYS runs at whatever the board's oscillator is set to (20MHz, or the emulator's
+`<Mainboard ClockRate>`).
+
+[`KernalInitInterrupts`] sets the timer to its fastest tick (3.90625ms).  Then, with NMIs masked,
+[`KernalCountClockLoops`] (`KernalInterrupts.asm`) waits for the timer's latch in NMI State and counts a loop of
+known cycles until it has latched 16 more times, 62.5ms.  The loop's cycles, the start's, each tick's and each time X
+wraps are the W65C816's cycle counts ([`KERNAL_CLOCK_LOOP_CYCLES`] and the rest, `KernalInterrupts.h`).  The count
+is good to a loop's 14 cycles at either end, 224Hz, and the rate is rounded to the nearest kHz.
+
+The rate is [`guiKernalClockRate`], exported to drivers, the status's `uiClockRate`, and a program's
+[`KernalGetClockRate()`].  The Video Board's driver works out its modes' cycles a line from it
+(`gauiVideoLineCycles`, for the pointer's moves in the blank).
+
+Measuring adds up to 66ms to a start; at the tests' 4GHz that is 266M cycles of the emulator's time.
 
 ### On Mainboard Full
 
@@ -386,20 +420,29 @@ program is `$FF`, and a new process takes the highest ID free from `$FE` down to
 `$F0` and `$F1` are kept for the Full Mainboard's forwarded calls, and `$F0`'s entry is the forwarding context.
 
 Each process has a kernal stack of its own, 3KB in bank 0 from `$0400` up ([`KernalStackBottom`]), below the
-kernal's main stack (`$A000`–`$BFFF`), with an 8 byte canary at its bottom checked as the scheduler leaves it
-([`KernalStackOverflowed`]).  The work that never sleeps and goes deepest, the file system's and the loader's, runs on
-one file stack they all share, `$D000`–`$FEFF` ([`KernalOnFileStack`]); a call that slept there would halt the kernal.
-In the Boot test a process's stack goes 1,122 bytes deep, the file stack 4,624 and main's 4,880 (2026-12-09).  The
-calls' handlers are never inlined ([`KERNAL_NO_INLINE`]): inlined into the dispatch, their locals made one 2.4KB frame
-on every process's stack.  [`KernalCreateProcess`] loads the executable ([`KernalLoadProcess`]) and puts a frame
-on the new stack that [`KernalSwitch`] pulls as if the process had switched away, "returning" into
-[`KernalProcessEntry`] and [`KernalProcessMain`], which calls [`KernalEnterUser`]: that saves the stack pointer in
-[`gsKernalCall`] and `RTI`s into the process.  The exit call, a changed canary or an end asked for makes a `COP`
-return from [`KernalEnterUser`] instead of to the process; [`KernalProcessEnded`] then gives back what it had
-([`KernalFreeProcessResources`]: the screen, handles, files, boards and banks), its gates and the console; leaves
-its result for its parent's [`KernalWaitForProcess`]; and switches away for good.  [`KernalRunExecutable`] (the
-execute call, and the start up program) is a create and a wait.  A process starts with `P = $30`: 8 bit registers
-and interrupts on.
+kernal's main stack (`$A000`–`$BFFF`).  An 8 byte canary at its bottom is checked as the scheduler leaves it, and a
+changed one stops the kernal ([`KernalStackOverflowed`]).
+
+The work that never sleeps and goes deepest, the file system's and the loader's, runs on one file stack they all
+share, `$D000`–`$FEFF` ([`KernalOnFileStack`]); a call that slept there would halt the kernal.  In the Boot test a
+process's stack goes 1,122 bytes deep, the file stack 4,624 and main's 4,880 (2026-12-09).  The calls' handlers are
+never inlined ([`KERNAL_NO_INLINE`]): inlined into the dispatch, their locals made one 2.4KB frame on every process's
+stack.
+
+A process's life:
+
+1. [`KernalCreateProcess`] loads the executable ([`KernalLoadProcess`]) and puts a frame on the new stack that
+   [`KernalSwitch`] pulls as if the process had switched away.
+2. The switch "returns" into [`KernalProcessEntry`] and [`KernalProcessMain`], which calls [`KernalEnterUser`].  That
+   saves the stack pointer in [`gsKernalCall`] and `RTI`s into the process.  A process starts with `P = $30`: 8 bit
+   registers and interrupts on.
+3. The exit call, a changed canary or an end asked for makes a `COP` return from [`KernalEnterUser`] instead of to
+   the process.
+4. [`KernalProcessEnded`] then gives back what the process had ([`KernalFreeProcessResources`]: the screen, handles,
+   files, boards and banks), its gates and the console.  It leaves the result for the parent's
+   [`KernalWaitForProcess`], and switches away for good.
+
+[`KernalRunExecutable`] (the execute call, and the start up program) is a create and a wait.
 
 ### The scheduler
 
@@ -445,16 +488,23 @@ ending process's [`KernalCloseDrivers`] for ever, and a killed program never end
 never sleeps (the SD Card Board's DMA wait doesn't switch), so it needs no gate.
 
 The console's foreground ([`KernalForegroundID`]) is the start up program's, passed to a program it executes and back
-when that ends, or given with [`KernalGiveForeground`].  It is a program ID with its processor (MPU0 keeps it, and
-mirrors it in the shared area for the satellites): on Mainboard Full a program on MPU1 or MPU2 can have it (C12).
-A satellite's console and screen calls are forwarded to MPU0 with the caller's flags ([`KernalCallerFlags`]), and
-its wait for a key polls MPU0 every [`KERNAL_CONSOLE_POLL_TICKS`] (MPU0's forwarding context serves one call at a
-time, so it must not sleep there).  When a satellite's program ends MPU0 takes back its screen images and gives the
-console back; MPU0 handles the ends that came before a forwarded call first, as the call's program may have a new
-process's ID that an end still to be handled would take from it.  A background process's console reads return nothing, its
-writes are dropped unless it was started with [`KERNAL_PROCESS_SHARE`], and its input wait sleeps until it has the
-foreground.  A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the
-start up program ends, [`KernalEndAllProcesses`] ends the rest.
+when that ends, or given with [`KernalGiveForeground`].  It is a program ID with its processor: MPU0 keeps it, and
+mirrors it in the shared area for the satellites.  So on Mainboard Full a program on MPU1 or MPU2 can have it (C12).
+
+A satellite's console and screen calls are forwarded to MPU0 with the caller's flags ([`KernalCallerFlags`]).  Its
+wait for a key polls MPU0 every [`KERNAL_CONSOLE_POLL_TICKS`]: MPU0's forwarding context serves one call at a time,
+so it must not sleep there.  When a satellite's program ends, MPU0 takes back its screen images and gives the console
+back.  MPU0 handles the ends that came before a forwarded call first, as the call's program may have a new process's
+ID that an end still to be handled would take from it.
+
+A process in the background:
+
+- reads nothing from the console;
+- has its writes, and its changes to the console, dropped unless it was started with [`KERNAL_PROCESS_SHARE`];
+- sleeps in its input wait until it has the foreground.
+
+A process whose parent ends is an orphan: it runs on, the kernal's, and is freed as it ends.  When the start up
+program ends, [`KernalEndAllProcesses`] ends the rest.
 
 ### Threads
 
@@ -469,14 +519,19 @@ its canary is at the room's bottom, and main's moves to just above the highest r
 [`UserThreadStart`], which calls the entry and ends the thread with what it returns.
 
 A thread's `thread_local` data is the bottom of its room, its canary just above it, so a stack grown too far writes
-over the canary first.  The thread call that starts it carries the program's block (`__tdata_start` and its size);
-the kernal clears the room's copy ([`KernalClearUser`]) and keeps the copy's distance from the linked block in the
-slot's call state ([`SKernalCallState`]'s `iThreadDelta`, 0 for main), and [`KernalLoadCallState`] writes it to
-`$F000` in the program's bank 0 as it switches to the slot.  The compiler adds that word to every `thread_local`'s
-address ([Start-up and Exit](../../compiler/reference/startup.md#each-threads-own)).  UserLib makes the thread's
-objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from the thread's own exit list
-in [`KernalEndThread`].  A static local the threads share has a guard recording which thread makes it: another
-thread reaching it sleeps on the guard with the same wait on an address a lock uses, until the maker wakes it
+over the canary first.
+
+The thread call that starts it carries the program's block (`__tdata_start` and its size).  The kernal clears the
+room's copy ([`KernalClearUser`]) and keeps the copy's distance from the linked block in the slot's call state
+([`SKernalCallState`]'s `iThreadDelta`, 0 for main).  [`KernalLoadCallState`] writes that distance to `$F000` in the
+program's bank 0 as it switches to the slot, and the compiler adds that word to every `thread_local`'s address
+([Start-up and Exit](../../compiler/reference/startup.md#each-threads-own)).
+
+UserLib makes the thread's objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from
+the thread's own exit list in [`KernalEndThread`].
+
+A static local the threads share has a guard recording which thread makes it.  Another thread reaching it sleeps on
+the guard with the same wait on an address a lock uses, until the maker wakes it
 ([Objects at Run Time](../../compiler/reference/objects.md#static-local-guards)).
 
 A program ends when its main returns, a thread calls exit, or it is ended: [`KernalProcessEnded`] records the
@@ -499,16 +554,18 @@ programs' turns.
 
 ### Shared memory
 
-Processes share memory in whole banks ([Memory Management](../memory.md#shared-memory)): the remap table's unit, so a
-block is only entries in each process's page, at banks each process chooses.  A shared bank's owner in
-[`gauiKernalBankOwners`] is the block's ID, 1 to 8, not a process ID (those are `$F2` up), so every check that a bank
-is the caller's (the heap calls, a process's end) passes it by without knowing of blocks.  A block's banks are the
-physical banks with its ID as their owner, lowest first, so the kernal keeps no list of them: only how many
-processes map each block and its size, [`gauiKernalSharedMaps`] and [`gauiKernalSharedBanks`].
-[`KernalShareBanks`] takes the lowest free banks (kernel mode reaches them, so a copy into a block needs no copier)
-and clears them; [`KernalFreeProcess`] unmaps the blocks a process still maps before it gives back its own banks, and
-the last unmap frees a block.  The calls are system calls ([`KernalCallSystem`]); a new block's ID goes back in the
-call block's result.
+Processes share memory in whole banks ([Memory Management](../memory.md#shared-memory)), the remap table's unit.  So
+a block is only entries in each process's page, at banks each process chooses.
+
+A shared bank's owner in [`gauiKernalBankOwners`] is the block's ID, 1 to 8, not a process ID (those are `$F2` up).
+So every check that a bank is the caller's (the heap calls, a process's end) passes it by without knowing of blocks.
+A block's banks are the physical banks with its ID as their owner, lowest first, so the kernal keeps no list of them:
+only how many processes map each block and its size, [`gauiKernalSharedMaps`] and [`gauiKernalSharedBanks`].
+
+[`KernalShareBanks`] makes a block: on MPU0, [`KernalMakeShared`] takes the lowest free banks (kernel mode reaches
+them, so a copy into a block needs no copier) and clears them.  [`KernalFreeProcess`] unmaps the blocks a process
+still maps before it gives back its own banks, and the last unmap frees a block.  The calls are system calls
+([`KernalCallSystem`]); a new block's ID goes back in the call block's result.
 
 On the Full Mainboard (MultiprocessingPlan C11) the blocks are MPU0's, since main memory's banks are given out by
 MPU0.  It puts each block's banks and size in the shared area ([`SKernalShared`]'s `auiSharedOwners` and
@@ -606,14 +663,17 @@ keeps them across programs.
 
 Every driver but the SD Card Board's is a file on the card, `\OS\Drivers\` plus the name its device ROM gives
 ([Drivers](../devices.md#drivers)), so a new board needs no new kernal.  [`KernalLoadDriver`] loads a file once,
-however many boards name it, and asks its `KernalCreateDriver(index)` for a driver for each.  A driver file is a
-relocatable module: an Assembler65Lib object with one section, `module`, whose imports are kernal names.
-[`KernalPlaceDriver`] puts it in MPU RAM after the kernal's bss and the drivers before it, within one bank and
-below the heap ([`KernalDriverMemory`]; drivers are never unloaded), reads its bytes straight from the card,
-relocates it and runs its globals' constructors.  A driver that doesn't fit in the rest of a bank starts the next, and
-the rest is kept as a gap for a later driver that fits in it ([`KERNAL_DRIVER_GAPS`] of them): drivers load in slot
-order, and the Video Board's, most of a bank, skipped the end of the kernal's bank, which left the PS2 Board's after it
-no room on the Small Mainboard (2026-12-17).
+however many boards name it, and asks its `KernalCreateDriver(index)` for a driver for each.
+
+A driver file is a relocatable module: an Assembler65Lib object with one section, `module`, whose imports are kernal
+names.  [`KernalPlaceDriver`] puts it in MPU RAM, reads its bytes straight from the card, relocates it and runs its
+globals' constructors.  Its place is after the kernal's bss and the drivers before it, within one bank and below the
+heap ([`KernalDriverMemory`]); drivers are never unloaded.
+
+A driver that doesn't fit in the rest of a bank starts the next, and the rest is kept as a gap for a later driver that
+fits in it ([`KERNAL_DRIVER_GAPS`] of them).  Drivers load in slot order, and the Video Board's, most of a bank,
+skipped the end of the kernal's bank, which left the PS2 Board's after it no room on the Small Mainboard
+(2026-12-17).
 
 The names a driver may import are the two tables in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`];
 a name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  The first is what a driver may
@@ -687,15 +747,19 @@ Claude's choice on 2026-10-31; I haven't ruled on it.
 ### Open files
 
 The file calls (`COP 16`, [`KernalCallFile`] in [`Kernal/KernalFiles.cpp`]) let a program open files by handle,
-as Libc65's `host.h` and so BaseLib's files need them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).  The kernal
-has 64 slots for all processes (BaseLib's tests have up to 48 files open at once; 32 were too few, T8); a handle is
-a slot plus one and names the process that opened it, and [`KernalCloseFiles`] closes a process's when it ends.
-Each open file is a [`CFatFile`] with its cluster's buffer straight after it in one block from the main memory heap
-([`KernalMainMalloc`]), given to the file with
-[`CFatFile::SetCache`] so the FAT code doesn't allocate it: a 32GB card's clusters are 16KB, a quarter of the
-kernal's 64KB heap (2026-12-03).  Reads go straight into the process's memory ([`KernalReadToUser`]); writes come from
-it a bank at a time.  [`CFatVolume::RemoveDirectory`] is new for the
-calls, in C++ beside the volume's assembly.
+as Libc65's `host.h` and so BaseLib's files need them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+
+The kernal has 64 slots for all processes (BaseLib's tests have up to 48 files open at once; 32 were too few, T8).
+A handle is a slot plus one and names the process that opened it, and [`KernalCloseFiles`] closes a process's when
+it ends.
+
+Each open file is a [`CFatFile`] with its cluster's buffer straight after it, in one block from the main memory heap
+([`KernalMainMalloc`]).  The buffer is given to the file with [`CFatFile::SetCache`] so the FAT code doesn't allocate
+it: a 32GB card's clusters are 16KB, a quarter of the kernal's 64KB heap (2026-12-03).
+
+Reads go straight into the process's memory ([`KernalReadToUser`]); writes come from it a bank at a time (a low
+bank's through the copier's bounce buffer).  [`CFatVolume::RemoveDirectory`] is new for the calls, in C++ beside the
+volume's assembly.
 
 [`CFatFile::Seek`] can't go past a file's end, and C's files can (BaseLib's tests do).  A seek past the end keeps
 the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
@@ -748,41 +812,57 @@ used again, so a handle that has gone, or another process's, is refused.  A prog
 other in main memory, so the image's address is looked up again at each blit ([`KernalUserPointer`]) and a row that
 crosses into the next bank is two copies.  SFT blits stay for the console's font and pictures drawn once.
 
-**The pointer** is the mouse in MPU0's PS2 Board's port 2, which the screen opens as the console opens the
-keyboard ([`KERNAL_CONSOLE_OWNER`]) and keeps once started: at boot, before the start up program, if a mouse answers there
-([`CKernalScreen::TakePointer`]), else at the first [`CKernalScreen::StartPointer`] that finds one plugged in since.  The
-first start a program asks for puts it in the middle of the picture.  The driver starts the mouse
-and makes its packets events in the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`), which is trusted: adds and
-compares only, the events in the port's ring, 16 of them (12 bytes each, the place in each), and the place kept in the bounds the screen sets at each
-mode.  So the pointer moves however long the program takes to draw a frame.  Reading it takes no gate: kernel mode
-isn't preempted and the driver's reads don't sleep (a copy to a low bank does, so each event is taken off before it
-is copied); starting it sleeps for the mouse's answers, at boot or behind the PS2 Board's gate.  The driver drops what
-the port had before each command to the mouse, as a mouse plugged in late sends its self test's bytes unasked.  It is MPU0's board because
-[`KernalFindDriver`] finds only the processor's own drivers, as for the console's keyboard.  A satellite's program's
-pointer calls are screen calls, carried to MPU0 with the rest.  It is started at boot so that a satellite's program
-never sleeps in MPU0's forwarding context for the mouse's answers, holding up the other satellite's calls behind it:
-only a mouse plugged in after boot is started from there, once.  The cost is port 2, the pointer's
-from boot whenever a mouse is in it.
-The pointer is the picture's holder's: the picture going back to text, or another program taking it, hides it,
-gives it the arrow again and drops the events waiting, and it stays where it was.  As it is started, shown and hidden
-the kernal tells the debug port where the driver keeps its place ([`KernalDebugPointer`]), with a count of the packets
-taken after it, so the emulator keeps it under the host's pointer ([Emulator](emulator.md)).
+**The pointer** is the mouse in MPU0's PS2 Board's port 2.  The screen opens the port as the console opens the
+keyboard ([`KERNAL_CONSOLE_OWNER`]), and keeps it once started.  It starts it at boot, before the start up program,
+if a mouse answers there ([`CKernalScreen::TakePointer`]); otherwise at the first [`CKernalScreen::StartPointer`]
+that finds one plugged in since.  The first start a program asks for puts it in the middle of the picture.
 
-**The pointer is drawn** by the Video driver in the frame shown (`Drivers/VideoBoard/VideoBoardPointer.cpp`; the
-board has no sprite of its own, and the processor can reach only the frame not shown).  At a vertical blank, if no
-board has the main memory bus and the line counter says enough of the blank is left, the blank's handler flips Memory
-Frame for a moment, puts back what it kept from under the pointer, keeps what is under the new place, draws the image
-there (both planes, so direct colour is the same), and flips it back before the first line is shown.  The screen gives
-the driver the PS2 driver's place ([`PS2_BOARD_GET_MOUSE_PLACE_ADDRESS`]), which the handler reads as it is.  A flip
-asked for draws the pointer in the frame it will show, so it is in every picture, and the next blank (or the next
-read, write or blit of the frame, if the blank couldn't) takes it out of the frame the program has, so a program never
-finds it there.  The rows are copied and drawn by assembly (`VideoBoardPointer.asm`): the C++ took 37 lines of 640 by
-480's 45-line blank to move the arrow, the assembly 11,800 cycles, 15 lines.  A move costs about 2,500 cycles, 77 a
-pixel and 200 a row, so an image is at most 16 by 16 and one a mode's blank can't move isn't taken: 800 by 600's blank
-is 28 lines, 14,800 cycles at 20MHz (18,500 at 25MHz), which takes 10 by 10 (12 by 12 at 25MHz).  The image and what is kept are in one bank of the kernal's main memory, which the handler
-reaches only while the bus is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn't touch
-main memory while a board has the bus, and it can't be put off, as a move after the blank would be seen.  It relies on
-the board taking a change of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
+The driver starts the mouse and makes its packets events in the board's interrupt (`Drivers/PS2Board/PS2Board.cpp`),
+which is trusted.  The interrupt only adds and compares: the events go in the port's ring, 16 of them (12 bytes
+each, the place in each), and the place is kept in the bounds the screen sets at each mode.  So the pointer moves
+however long the program takes to draw a frame.
+
+Reading the pointer takes no gate: kernel mode isn't preempted and the driver's reads don't sleep (a copy to a low
+bank does, so each event is taken off before it is copied).  Starting it sleeps for the mouse's answers, at boot or
+behind the PS2 Board's gate.  The driver drops what the port had before each command to the mouse, as a mouse
+plugged in late sends its self test's bytes unasked.
+
+It is MPU0's board because [`KernalFindDriver`] finds only the processor's own drivers, as for the console's
+keyboard.  A satellite's program's pointer calls are screen calls, carried to MPU0 with the rest.  The pointer is
+started at boot so that a satellite's program never sleeps in MPU0's forwarding context for the mouse's answers,
+holding up the other satellite's calls behind it: only a mouse plugged in after boot is started from there, once.
+The cost is port 2, the pointer's from boot whenever a mouse is in it.
+
+The pointer is the picture's holder's.  The picture going back to text, or another program taking it, hides the
+pointer, gives it the arrow again and drops the events waiting; the pointer stays where it was.  As it is started,
+shown and hidden, the kernal tells the debug port where the driver keeps its place, with a count of the packets taken
+after it ([`KernalDebugPointer`]).  So the emulator keeps it under the host's pointer ([Emulator](emulator.md)).
+
+**The pointer is drawn** by the Video driver in the frame shown (`Drivers/VideoBoard/VideoBoardPointer.cpp`).  The
+board has no sprite of its own, and the processor can reach only the frame not shown.  At a vertical blank, if no
+board has the main memory bus and the line counter says enough of the blank is left, the blank's handler:
+
+1. flips Memory Frame for a moment;
+2. puts back what it kept from under the pointer;
+3. keeps what is under the new place;
+4. draws the image there (both planes, so direct colour is the same);
+5. flips Memory Frame back before the first line is shown.
+
+The screen gives the driver the PS2 driver's place ([`PS2_BOARD_GET_MOUSE_PLACE_ADDRESS`]), which the handler reads as
+it is.  A flip asked for draws the pointer in the frame it will show, so it is in every picture.  The next blank (or
+the next read, write or blit of the frame, if the blank couldn't) takes it out of the frame the program has, so a
+program never finds it there.
+
+The rows are copied and drawn by assembly (`VideoBoardPointer.asm`): the C++ took 37 lines of 640 by 480's 45-line
+blank to move the arrow, the assembly 11,800 cycles, 15 lines.  A move costs about 2,500 cycles, 77 a pixel and 200 a
+row.  So an image is at most 16 by 16, and one a mode's blank can't move isn't taken: 800 by 600's blank is 28 lines,
+14,800 cycles at 20MHz (18,500 at 25MHz), which takes 10 by 10 (12 by 12 at 25MHz).
+
+The image and what is kept are in one bank of the kernal's main memory, which the handler reaches only while the bus
+is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn't touch main memory while a board has
+the bus, and it can't be put off, as a move after the blank would be seen.  It relies on the board taking a change
+of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
+
 WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `Kernal/PointerPlan.txt` is the plan.
 
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
@@ -805,20 +885,25 @@ and its control, flags and enables registers' unused top bits read 0 where an em
 (`uiClock`) whether it is there and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls
 are carried to MPU0 as [`KernalGiveConsole`]'s are.
 
-[`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)), and only
+[`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)).  It only
 moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
 counts on from what was written as UTI clears.  Whether they are a date, and the sums between them and a [`time_t`],
-are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.  The kernel's own [`time`] reads the
-registers itself and does the same sums with Libc65's [`__TimeFromRegisters`] ([`KernalClockNow`]), and its
-[`localtime`] adds the zone, so the files the kernel writes are dated in local time; with no clock set they are dated
-1980-01-01 00:00, FAT's first date (`SeldomCodePlan.txt` F1, 2026-12-11).  [`KernalClockInit`]'s file has its own
-[`time`] and [`localtime`], which Libc65's weak ones give way to, so the kernel doesn't link a program's way to the
-clock.  Only the FAT write path's dates read it, so [`KernalClockNow`] is seldom code with the write path
+are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.
+
+The kernel's own [`time`] reads the registers itself and does the same sums with Libc65's [`__TimeFromRegisters`]
+([`KernalClockNow`]).  Its [`localtime`] adds the zone, so the files the kernel writes are dated in local time; with
+no clock set they are dated 1980-01-01 00:00, FAT's first date (`SeldomCodePlan.txt` F1, 2026-12-11).
+[`KernalClockInit`]'s file has its own [`time`] and [`localtime`], which Libc65's weak ones give way to, so the kernel
+doesn't link a program's way to the clock.
+
+Only the FAT write path's dates read it, so [`KernalClockNow`] is seldom code with the write path
 (`SeldomCodePlan.txt` D5).  While it was early (F1, until Part D) it cost 2,300 bytes of OS.SYS in Release,
 [`__TimeFromRegisters`] most of it (1,779 bytes, its calendar sums inlined; a loop over the registers made it 772
-bytes smaller).  The zone,
-the minutes local time is ahead of UTC, is a kernel word, 0 at start up, kept until a reset; the shell keeps it in
-`\OS\CLOCK.TXT` and gives it to the kernel as it starts (`date -zone`), so the kernel has no file of its own.
+bytes smaller).
+
+The zone, the minutes local time is ahead of UTC, is a kernel word, 0 at start up, kept until a reset.  The shell
+keeps it in `\OS\CLOCK.TXT`, which `date -zone` writes, and gives it to the kernel as it starts, so the kernel has no
+file of its own.
 
 ## Start-up time
 
@@ -869,10 +954,11 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   the seldom code.
 - The real time clock holds UTC and the kernel keeps a zone (`ClockPlan.txt` Q1); [`time_t`] is 64 bits (Q2); only the
   shell's `date` sets it (Q3) (2026-12-11).  The kernel only moves its registers and Libc65 does the sums, and the
-  shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled on).
+  shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled
+  on).
 - Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
-- Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles without
-  hashes").
+- Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles
+  without hashes").
 - The kernal links only the system allocator, not BaseLib's global memory: about 24KB (2026-10-31).
 - No floats in the kernal: a build error since 2026-11-06.  The kernal and the boot loader are built without the
   maths tables, which the start up program loaded (2026-11-06).  Since 2026-12-03 the kernal loads them when a program

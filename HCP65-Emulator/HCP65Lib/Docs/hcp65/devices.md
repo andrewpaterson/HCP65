@@ -29,17 +29,26 @@ Each device also has a reset line and an interrupt line, controlled and read thr
 until the kernel enables it.
 
 On the small mainboard, device 1 is the [main memory channel](#main-memory) and device 7 is the
-processor reset device.  Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery,
-its 16 registers (BCD) at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes), beside the Status
-Device's display, which is only written, at the offsets with A4 clear.  It has no device ROM: the kernel finds it by
-its registers' unused bits ([The Kernal](design/kernal.md#the-real-time-clock)).  The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD,
-sound, video, graphics, blitter, coprocessor) can go in any socket with a slot as big as they need.
-On Mainboard Full, socket 6 is best for a memory board: it has main memory's address, data and two chip selects.  Any
-other board that only answers works there too, but a board that reads and writes main memory itself (SD card, graphics,
-blitter) can't: `~Main`, `~Main Slot` and AM21 to AM23 aren't connected, as the contention check has inputs for MPU0 and
-seven sockets only.  The emulator refuses those boards there.  Socket 3 is the farthest from MPU0, about 215mm along the
-main memory bus where 17 and 19 are 25mm: it suits a board that doesn't use main memory (a UART or PS/2 board), and the
-boards with memory (memory, video, coprocessor) are best close to their processor.
+processor reset device.
+
+Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery.  Its 16 registers (BCD)
+are at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes).  Beside it, at the offsets with A4 clear,
+is the Status Device's display, which is only written.  It has no device ROM: the kernel finds it by its registers'
+unused bits ([The Kernal](design/kernal.md#the-real-time-clock)).
+
+The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD, sound, video, graphics, blitter,
+coprocessor) can go in any socket with a slot as big as they need.  On Mainboard Full, MPU1's and MPU2's sockets have
+no window selects, so the emulator refuses a board there that gives main memory a window (memory, video,
+coprocessor).
+
+On Mainboard Full, socket 6 is best for a memory board: it has main memory's address, data and two chip selects.
+Any other board that only answers works there too.  A board that reads and writes main memory itself (SD card,
+graphics, blitter) can't: `~Main`, `~Main Slot` and AM21 to AM23 aren't connected, as the contention check has inputs
+for MPU0 and seven sockets only.  The emulator refuses those boards there.
+
+Socket 3 is the farthest from MPU0, about 215mm along the main memory bus where 17 and 19 are 25mm.  It suits a
+board that doesn't use main memory (a UART or PS/2 board).  The boards with memory (memory, video, coprocessor) are
+best close to their processor.
 
 ## Inside a device's slot
 
@@ -302,15 +311,18 @@ controllers:
   all the time; one that isn't plugged in has nothing pressed.
 
 `lcdtest` in the shell (`HCP65/LCDTest`) bounces HCP65 along the first line until a key is pressed,
-and `sprites` (`HCP65/Sprites`) walks Maki across its stage with the first controller.  The emulator
-shows the display under its screen, and drives the controllers from the host's keys: the
-combo boxes to the right of the display pick each controller's key mapping, or that it isn't
-plugged in.  The HCP65 menu's SNES Key Mappings makes or changes a mapping: its name, and a key field
-for each button over a picture of the controller, which lights up each button while its key is held.
-The mappings are kept in `SNESMappings.xml` beside the emulator (Arrows, WASD and Numpad without it).
+and `sprites` (`HCP65/Sprites`) walks Maki across its stage with the first controller.
+
+The emulator shows the display under its screen, and drives the controllers from the host's keys.
+The combo boxes to the right of the display pick each controller's key mapping, or that it isn't
+plugged in.  `Machines/LCD.xml` has the board, with the arrow keys on the first controller.
+
+The HCP65 menu's SNES Key Mappings makes or changes a mapping: its name, and a key field for each
+button over a picture of the controller, which lights up each button while its key is held.  The
+mappings are kept in `SNESMappings.xml` beside the emulator (Arrows, WASD and Numpad without it).
+
 A controller's keys are typed on the keyboard too, so a program reading the controller sees them on
 the console's input as well.
-`Machines/LCD.xml` has the board, with the arrow keys on the first controller.
 
 ### The Coprocessor Board
 
@@ -389,21 +401,29 @@ If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fa
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
 
-[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`] does the host's side: [`CCoprocessor::Allocate`] has units
-allocated for an array of them ([`CCoprocessor::Open`] opens one in particular),
-[`CCoprocessor::Load`] does steps 1 to 3 (it is given the ID, version and size the shared header
-says), and for each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared
-struct's [`offsetof`]); calls [`CCoprocessor::Start`] with the command, then [`CCoprocessor::Finish`] (which
-waits, stops it and reads the status: a failed job's error is [`CCoprocessor::GetError`]); and reads the
-results with [`CCoprocessor::ReadJob`].  [`CCoprocessor::Close`] resets it.  A pointer in the job block is
-declared [`CCoprocPointer`]: a `T*` in the coprocessor program, and in the host a coprocessor
-address, four bytes on both sides, which the host reads through with
-[`CCoprocessor::Read`] (`GetAddress`).  [`CCoprocessor::Map`] maps it instead, so the job block is at
-the address it gives plus [`CCoprocessor::GetJob`], read in place; [`CCoprocessor::Unmap`] before the
-next [`CCoprocessor::Start`].  [`TestHCP65KernalCoprocessorMatrix`]'s host
-program (`Programs/CoprocMatrix`) splits a 16 by 16 matrix multiply across four coprocessors this way:
-each gets both matrices and a quarter of the result's rows, the four run side by side, and their
-quarters make the product.
+[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`]
+does the host's side:
+
+- [`CCoprocessor::Allocate`] has units allocated for an array of them; [`CCoprocessor::Open`] opens
+  one in particular.
+- [`CCoprocessor::Load`] does steps 1 to 3.  It is given the ID, version and size the shared header
+  says.
+- For each job the host writes its inputs with [`CCoprocessor::WriteJob`] (at the shared struct's
+  [`offsetof`]) and calls [`CCoprocessor::Start`] with the command.  Then it calls
+  [`CCoprocessor::Finish`], which waits, stops the coprocessor and reads the status (a failed job's
+  error is [`CCoprocessor::GetError`]), and reads the results with [`CCoprocessor::ReadJob`].
+- [`CCoprocessor::Close`] closes the unit, and the driver resets the coprocessor.
+
+A pointer in the job block is declared [`CCoprocPointer`]: a `T*` in the coprocessor program, and in
+the host a coprocessor address, four bytes on both sides.  The host reads through it with
+[`CCoprocessor::Read`] (`GetAddress`).  [`TestHCP65KernalCoprocessorMatrix`]'s host program
+(`Programs/CoprocMatrix`) splits a 16 by 16 matrix multiply across four coprocessors: each gets both
+matrices and a quarter of the result's rows, the four run side by side, and the host reads each
+quarter through the job block's pointer to make the product.
+
+Instead of reading, the host can map the stopped coprocessor's memory with [`CCoprocessor::Map`]: the
+job block is then at the address Map gives plus [`CCoprocessor::GetJob`], read in place.  The host
+calls [`CCoprocessor::Unmap`] before the next [`CCoprocessor::Start`].
 
 ## Main memory
 
@@ -448,23 +468,34 @@ written both registers.
 ### How the kernel uses it
 
 The kernel finds the boards with windows by their device ROMs (`MainBus` `WindowA` and `WindowB`),
-in socket order (devices 3 to 6, then 16 to 19).  Private boards (the Video Board and the
-Coprocessor Board) get theirs first, from the top: the first window 3, the next 2, then 1, never 0.
-Their memory isn't main memory, and their drivers find their window in their device's `uiWindow`;
-kernel mode must reach both of a private board's chips (the Video Board's pixels and their palette
-numbers), and the top window's addresses decode fastest on the Video Board.  Then the memory boards
-(the *Memory Board*, `DeviceROM/Boards/MemoryBoard.xml`) get the windows left, window 1 first, then
-2, 3 and 0 last: window 0's lower 2MB is only reachable from user mode, so the kernel gives it only
-as programs' heaps, once the rest is used up, and reaches it through a copier that runs in user mode
-([Low banks](memory.md#low-banks)).  So a Video Board and three memory boards make 10MB of main
-memory the kernel reaches, and 2MB more for programs' heaps.  No more than four boards
-with windows are expected.  Of the banks they make, from `$200000` up, the kernel keeps four for the
-[maths tables](runtime/w65c816.md#the-maths-tables), and its main memory heap (what the SD Card
-Board's DMA must reach, and where a driver keeps what is too big for MPU RAM: the Video Board's
-driver's font) takes banks from the top of main memory down as it needs them, while processes are
-given theirs from the bottom up; one bank is always kept free for the heap.  With one board the
-tables are banks `$40`–`$43` (each process sees them at `$FB0000`), the heap starts at `$7F` and processes
-have `$44` up.
+in socket order (devices 3 to 6, then 16 to 19).
+
+Private boards (the Video Board and the Coprocessor Board) get theirs first, from the top: the first
+window 3, the next 2, then 1, never 0.  Their memory isn't main memory, and their drivers find their
+window in their device's `uiWindow`.  Kernel mode must reach both of a private board's chips (the
+Video Board's pixels and their palette numbers), and the top window's addresses decode fastest on the
+Video Board.
+
+Then the memory boards (the *Memory Board*, `DeviceROM/Boards/MemoryBoard.xml`) get the windows left:
+window 1 first, then 2, 3 and 0 last.  Window 0's lower 2MB is only reachable from user mode, so the
+kernel gives it only as programs' heaps, once the rest is used up.  The kernel reaches it through a
+copier that runs in user mode ([Low banks](memory.md#low-banks)).
+
+So a Video Board and three memory boards make 10MB of main memory the kernel reaches, and 2MB more
+for programs' heaps.  No more than four boards with windows are expected.
+
+Of the banks they make, from `$200000` up:
+
+- The kernel keeps four for the [maths tables](runtime/w65c816.md#the-maths-tables).
+- The kernel's main memory heap takes banks from the top of main memory down as it needs them.  The
+  heap is what the SD Card Board's DMA must reach, and where a driver keeps what is too big for MPU
+  RAM (the Video Board's driver's font).
+- Processes are given theirs from the bottom up.
+- One bank is always kept free for the heap.
+
+With one board the tables are banks `$40`–`$43` (each process sees them at `$FB0000`), the heap
+starts at `$7F` and processes have `$44` up.
+
 [Memory Management](memory.md) has the rest.  Without a memory board the kernel stops once it has
 scanned the devices: the SD Card Board has nothing to read into.
 

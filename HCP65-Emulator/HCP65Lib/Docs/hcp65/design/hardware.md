@@ -130,54 +130,84 @@ the chunk after the instruction.  Nothing is stepped a cycle at a time.
 
 ### Main memory contention
 
-There is no arbiter on the main memory bus.  My design (2026-11-05) is that contention shuts main memory off: Mainboard
-Small's Main Memory Full Abort compares the `~Main` lines; Main Memory Small Enable latches
-Contention until reset, forces main memory off and raises an NMI.  So a board that masters the bus (the SD Card
-Board's DMA, the Blitter and Graphics Boards' copies) owns it until its transfer ends, and the kernal must keep the
-processor off main memory meanwhile.  The emulator models this: the board says until when
-([`CHCP65::SetMainMemoryBusy`]), and a processor access to main memory before then latches
-[`CHCP65::IsContention`], after which main memory reads `$FF` and writes are lost until reset.  `~Contention` is
-each processor socket's `~NMI1`, so its falling edge latches Break 1 in [NMI State](../registers.md), which shows it
-and masks it like any source ([`CHCP65::UpdateInterrupts`]); it stays low until the machine's reset, so clearing the
-break or a processor's own reset doesn't bring it back.  Contention is main memory's
-([`CHCP65MainMemory::SetContention`]): on Mainboard Full, Main Memory Full Enable's `~Contention` goes to all three
-processor sockets, so every processor latches Break 1, and only the machine's reset clears it
-([`CHCP65MainMemory::Reset`]).  Neither mainboard drives a processor's `~ABORT`
-(each is only pulled up): the abort boards find two masters on main memory at once, nothing more (read 2026-12-10,
-`MultiprocessingPlan.txt` B6).  Each processor reaches main memory only in its own slot of the clock (the Triple MPU
-Clock Generator), and a board masters the bus in the slot of the processor whose socket it is in, so a DMA meets only
-that processor: [`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor (Q23).
+There is no arbiter on the main memory bus.  My design (2026-11-05) is that contention shuts main memory off:
+
+- Mainboard Small's Main Memory Full Abort compares the `~Main` lines.
+- Main Memory Small Enable latches Contention until reset, forces main memory off and raises an NMI.
+
+So a board that masters the bus (the SD Card Board's DMA, the Blitter and Graphics Boards' copies) owns it until its
+transfer ends, and the kernal must keep the processor off main memory meanwhile.
+
+The emulator models this.  The board says until when it has the bus ([`CHCP65::SetMainMemoryBusy`]).  A processor
+access to main memory before then latches Contention ([`CHCP65::MainMemoryAccess`], which
+[`CHCP65::IsContention`] then answers).  After that, main memory reads `$FF` and writes are lost until reset.
+
+`~Contention` is each processor socket's `~NMI1`.  Its falling edge latches Break 1 in [NMI State](../registers.md),
+which shows it and masks it like any source ([`CHCP65::UpdateInterrupts`]).  It stays low until the machine's
+reset, so clearing the break or a processor's own reset doesn't bring it back.
+
+Contention is main memory's ([`CHCP65MainMemory::SetContention`]).  On Mainboard Full, Main Memory Full Enable's
+`~Contention` goes to all three processor sockets, so every processor latches Break 1.  Only the machine's reset
+clears it ([`CHCP65MainMemory::Reset`]).
+
+Neither mainboard drives a processor's `~ABORT`; each is only pulled up.  The abort boards find two masters on main
+memory at once, nothing more (read 2026-12-10, `MultiprocessingPlan.txt` B6).
+
+Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator).  A board
+masters the bus in the slot of the processor whose socket it is in, so a DMA meets only that processor:
+[`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor (Q23).
+
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its
 tests assert contention never happens.  The boards' own bus drivers aren't stopped on the real board; nothing in
 the emulator stands for them.
 
 ### Mainboard Full's processor devices
 
-Each processor's device 7 is on Mainboard Full itself: MPU0's is the Processor Full Device, MPU1's and MPU2's a
-Processor Small Device ([`CHCP65ProcessorFullDevice`], [`CHCP65ProcessorSmallDevice`]), modelled from their schematics
-as intended (`MultiprocessingPlan.txt` H5, B3).  [`CHCP65Mainboard`] makes them, as they aren't in the description,
-and links them when it plugs in each processor ([`CHCP65Mainboard::PlugIn`]), giving each its identifier, NMI State's
-D6 and D7, from the mainboard's straps.  The Full Device's registers are offsets 0 to 3, bit n-1 for MPUn: the others'
-requests (read), the resets, the NMIs and the IRQs.  A reset clears them, so MPU1 and MPU2 are held in reset
-([`CHCP65::SetHeldInReset`]) until MPU0 lets them go, which starts them from their reset vectors.  An NMI goes to the
-processor's `~NMI2`, its Break 2 input, latched on the edge; an IRQ is the processor's device 7 interrupt line.  A
-Small Device's register 0, D0, asks for MPU0's attention, which is MPU0's device 7 interrupt.  Neither board has a
-device ROM: they decode A0-A4 alone, so the registers repeat every 32 bytes.  The Processor Reset Device beside the
-Full Device (its offset 8 resets the machine) isn't emulated, on either mainboard.
+Each processor's device 7 is on Mainboard Full itself: MPU0's is the Processor Full Device, and MPU1's and MPU2's a
+Processor Small Device ([`CHCP65ProcessorFullDevice`], [`CHCP65ProcessorSmallDevice`]).  They are modelled from
+their schematics as intended (`MultiprocessingPlan.txt` H5, B3).
+
+[`CHCP65Mainboard`] makes them, as they aren't in the description.  It links them when it plugs in each processor
+([`CHCP65Mainboard::PlugIn`]), and gives each processor its identifier, NMI State's D6 and D7, from the mainboard's
+straps.
+
+The Full Device's registers are offsets 0 to 3, bit n-1 of each for MPUn:
+
+- 0, read: the others' requests for MPU0's attention.
+- 1: the resets.
+- 2: the NMIs.  An NMI goes to the processor's `~NMI2`, its Break 2 input, latched on the edge.
+- 3: the IRQs.  An IRQ is the processor's device 7 interrupt line.
+
+A reset clears the board's latches, which holds MPU1 and MPU2 in reset ([`CHCP65::SetHeldInReset`]; the resets
+register reads their bits set) and takes away any NMI or IRQ to them.  They stay held until MPU0 lets them go, which
+starts them from their reset vectors.
+
+A Small Device's register 0, D0, asks for MPU0's attention, which is MPU0's device 7 interrupt.
+
+Neither board has a device ROM: they decode A0-A4 alone, so the registers repeat every 32 bytes.  The Processor Reset
+Device beside the Full Device (its offset 8 resets the machine) isn't emulated, on either mainboard.
 
 ### The Clock Device
 
-The Clock Device board is MPU0's device 2 on both mainboards: a BQ4802LY real time clock with a battery, at the
-offsets with A4 set (its 16 registers repeat every 32 bytes), beside the Status Device, a display that is only written,
-at A4 clear, which reads as the bus's pull-ups (`Kernal/ClockPlan.txt` has the schematics' reading).  It has no device
-ROM.  [`CHCP65ClockDevice`] is it: [`CHCP65Mainboard`] has one whatever the mainboard, and plugs it in with MPU0's
-boards on Small and Full ([`CHCP65Mainboard::HasClockDevice`]), as it does the processor devices.  It counts a second
-each 32,768 ticks of [`CHCP65::CrystalTick`], as the chip counts its own crystal, from the first tick it sees, so a run
-gives the same times every time.  The registers are BCD.  As the datasheet says, they are a copy of the counters made
-each second: UTI set freezes it, time registers written while UTI is set go to the copy, and clearing UTI starts the
-counters from it; one written while UTI is clear is lost.  A copy that isn't a date stops the clock until one is
-written.  12 hour mode, the day of week (which the chip only counts), the alarm, rate and enable registers and the
-century are kept as the chip keeps them.  Reset does nothing.
+The Clock Device board is MPU0's device 2 on both mainboards.  It is a BQ4802LY real time clock with a battery, at
+the offsets with A4 set (its 16 registers repeat every 32 bytes).  Beside it, at A4 clear, is the Status Device, a
+display that is only written, which reads as the bus's pull-ups (`Kernal/ClockPlan.txt` has the schematics'
+reading).  It has no device ROM.
+
+[`CHCP65ClockDevice`] is it.  [`CHCP65Mainboard`] has one whatever the mainboard, and plugs it in with MPU0's boards
+on Small and Full ([`CHCP65Mainboard::HasClockDevice`]), as it does the processor devices.  It counts a second each
+32,768 ticks of [`CHCP65::CrystalTick`], as the chip counts its own crystal.  It counts from the first tick it sees,
+so a run gives the same times every time.
+
+The registers are BCD.  As the datasheet says, they are a copy of the counters made each second:
+
+- UTI set freezes the copy.
+- A time register written while UTI is set goes to the copy; one written while UTI is clear is lost.
+- Clearing UTI starts the counters from the copy, if the copy was written.
+- A copy that isn't a date stops the clock until one is written.
+
+12 hour mode, the day of week (which the chip only counts), the alarm, rate and enable registers and the century are
+kept as the chip keeps them.  Reset does nothing.
 
 Where it starts: a description's `<Clock Start="2026-12-11T14:35:02" Battery="Flat"/>` (UTC; a flat battery clears
 BVF and leaves registers of 0, not a date), else the program's [`CHCP65Mainboard::SetClockStart`]: the emulator gives
