@@ -97,10 +97,12 @@ The rows before E were built by an hcp65build from before the compiler took `noi
 19,807 in Debug, so E costs 1,224 and 736 bytes of OS.SYS and 4,413 and 5,016 of OS3.SYS.
 
 F3 is all seldom code (the FAT's count 736 bytes, the call 959 in Release): against the kernal just before it, OS.SYS
-has 8 bytes less free (its count's bit of bss, and strings moved).  F4 is seldom code too ([`FatFormat`] 4,977
-bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data` though they are
-`static const`.  OS3.SYS is more than a bank since F4: the linker keeps each section within one, and the loader puts
-the module at a bank's start.
+has 8 bytes less free (its count's bit of bss, and strings moved), as `SeldomCodePlan.txt` F3 measured.  The table
+gives E and F3 the same 24,215, and F4's 24,131 is that less FatFormat's 84 bytes of tables: which is out of date
+isn't settled (F3 and F4 were built in one commit, so F3 alone can't be built again to see).  F4 is seldom code too
+([`FatFormat`] 4,977 bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data`
+though they are `static const`.  OS3.SYS is more than a bank since F4: the linker keeps each section within one, and
+the loader puts the module at a bank's start.
 
 The linker checks the bus rule: nothing the roots in `SeldomForbidden` reach may be seldom.  The roots are the
 interrupt handlers' entries and the exports a driver may call from its interrupt handler.  The exports that use main

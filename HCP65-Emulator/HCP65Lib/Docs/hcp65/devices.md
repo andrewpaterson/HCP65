@@ -28,8 +28,8 @@ Each device also has a reset line and an interrupt line, controlled and read thr
 [Device Interrupt](registers.md#0-and-2-device-interrupt) registers.  Every device is held in reset
 until the kernel enables it.
 
-On the small mainboard, device 1 is the [main memory channel](#main-memory) and device 7 is the
-processor reset device.
+On both mainboards, MPU0's device 1 is the [main memory channel](#main-memory), on Mainboard Full
+`#!kicad Mainboard Full:B4`.  On the small mainboard, device 7 is the processor reset device.
 
 Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery.  Its 16 registers (BCD)
 are at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes).  Beside it, at the offsets with A4 clear,
