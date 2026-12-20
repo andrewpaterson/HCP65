@@ -1,6 +1,6 @@
-Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S3 and S5 built 2026-12-20, S4 decided 2026-12-20 and left to CommonLibraries' StandardLib/TransientObjectsPlan.txt) and EndChange (left out, keeping F4)
-Next: the user reviews the pilot again (J8c); then J6 in J8's order, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: the pilot's pages reviewed again (J8c; the design line, member headings and access groups changed 2026-12-20)
+Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S3 and S5 built 2026-12-20, S4 decided 2026-12-20 and left to CommonLibraries' StandardLib/TransientObjectsPlan.txt) and EndChange (left out, keeping F4); J9 planned 2026-12-20 (the index read before a description is written), not built
+Next: J9 (hcp65index -usages, the rule, the pilot re-read under it), then the user reviews the pilot again (J8c); then J6 in J8's order, the stable classes only, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
+Waiting on the user: the go to build J9; the pilot's pages reviewed again (J8c) once J9c has re-read them; which classes are stable (J6)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -640,7 +640,7 @@ J. Class and method pages
       list (J4); Safe Delete and Inline take a section out, and an .md left empty is deleted with its header.  Each
       is a step of the undo log with the code's.  The preview shows a class page as the site will.
   J6: The initial write-up, by Claude, library by library, each library reviewed by the user before it is
-      committed: 4,706 classes and 35,488 methods are declared in the libraries' headers (DirectXLib and WorldLib
+      committed (the stable classes only, decided 2026-12-20: J9's last note; written under J9b's rule): 4,706 classes and 35,488 methods are declared in the libraries' headers (DirectXLib and WorldLib
       left out; protected and private methods included).  What reading the code leaves uncertain is marked, not
       guessed.  Since the pilot's review (J8, 2026-12-19) every member is described, fields too, to J8's standard,
       in J8's order.
@@ -870,6 +870,37 @@ J. Class and method pages
        - A geometry map's sprite or tile whose image's colours (or a sprite's opacity) aren't bytes: BlitSprite and
          BlitTile log an error and BlitClipped returns false, as for a shape that can't be rasterised; the cel
          still isn't drawn.  Built 2026-12-19 (1470a5771).
+  J9: Read the code the index points to before describing a member.  Planned 2026-12-20 with the user, not built;
+      before J6, and J9c before J8c's review goes on.
+      Why: J8c's "Activate: Shows the map again" was written from the name (the user's review, 2026-12-20, fixed in
+      CommonLibraries 4fb51e804).  Activate's body is `mbActive = true;`; what "active" means is in CMaps::Blit,
+      HasCelBlitters and CreateCelBlitters, which read it through IsActive.  The index finds that chain; a writer
+      choosing what to read by name doesn't.  The descriptions stay prose: "None of those really fit as the
+      description should be human readable prose" (generated Written by / Called by lines, a stamp of the code
+      each section was checked against, and a model checking every section were each put to the user and not taken).
+  J9a: hcp65index -usages <Class::member>,... <solution.sln>...: indexes the solutions as the other commands do
+       (about two minutes), then prints each named member's uses, a line each, <file>:<line>: <function it is in>
+       <read|write|call> <member>, the file relative to -root.  From the IDE's Find Usages (IDEUsages.h,
+       CIDEUsages): its usages and its read and write split (mbShowRead, mbShowWrite); new, the function each use
+       is in (SIDEUsage has only the class), so each line names the next body to read.  Overrides' uses with the
+       member's own, as Find Usages has them; declarations left out.  Many members in one run: a class's members
+       in one ask.  Tested in HCP65-IDE's tests on a small solution (a field written and read, a method called, an
+       override); its usage text in hcp65index's help, its page the IDE's analysis.md, beside -classes.
+  J9b: The rule, in each repository's CLAUDE.md (Documentation) and in J8's standard:
+       "Before writing or changing a member's description (its ### section in the class's Name.md), read its body,
+       then ask the index (hcp65index -usages) for the uses of what it touches, the fields it writes and the
+       members it calls or is called by, and read those bodies too, as far as the effect the text will describe.
+       Each verb says what the member's own body does (sets, adds, returns, frees); an effect elsewhere is named as
+       the code that has it ("CMaps::Blit draws it").  A claim the code doesn't settle is marked as unsettled, not
+       written as fact."  It narrows the reading to the right code; it doesn't guarantee a session reads it right.
+  J9c: The pilot read again under the rule, before the user's J8c review goes on ("re-read the pilot first",
+       2026-12-20): CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap and SGeometryCommand, every section,
+       with -usages; what changes is committed with its reason, then the user reviews the corrected pages.
+  Code changed after its description, decided 2026-12-20: not solved and not tried, no rule re-reads descriptions
+       when code changes.  "It's problem we're not going to cheaply solved; I only intend to document stable
+       classes for now, not the entire project and if one of those stable classes changes then I need to ask for
+       the documentation to be updated."  J6 is the stable classes only; which classes count as stable, and who
+       lists them, is asked when J6 starts.
 
 
 Order
