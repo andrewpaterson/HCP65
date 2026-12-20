@@ -64,10 +64,6 @@ void CHCP65LCDDraw::Free(void)
 }
 
 
-bool CHCP65LCDDraw::Save(CObjectWriter* pcFile) { return false; }
-bool CHCP65LCDDraw::Load(CObjectReader* pcFile) { return false; }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // As big as the module and its margins; nothing without a board.

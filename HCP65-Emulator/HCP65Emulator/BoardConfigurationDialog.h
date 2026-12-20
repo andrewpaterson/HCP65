@@ -84,9 +84,6 @@ public:
 	void		Class(void) override;
 	void		Free(void) override;
 
-	bool		Save(CObjectWriter* pcFile) override;
-	bool		Load(CObjectReader* pcFile) override;
-
 	bool		Show(void);
 	void		GetTypes(const char** aszTypes);
 	void		GetFitted(bool* abFitted);
