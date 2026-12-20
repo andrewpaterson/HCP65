@@ -858,19 +858,21 @@ def index_text(library, facts):
     return '\n'.join(lines) + '\n'
 
 
-def add_to_nav(nav, library):
-    """The library's Classes page put last in the nav's section that starts with libraries/<library>/index.md;
+def add_to_nav(nav, library, keys=()):
+    """The library's Classes section put last in the nav's section that starts with libraries/<library>/index.md:
+    its index page, then each class page in keys, so a class page has its place in the sidebar and the breadcrumbs;
     False if there is no such section."""
-    entry = 'libraries/%s/classes/index.md' % library
+    index = 'libraries/%s/classes/index.md' % library
+    entry = {'Classes': [index] + [{key: 'libraries/%s/classes/%s.md' % (library, key)} for key in sorted(keys)]}
     for item in nav or []:
         children = list(item.values())[0] if isinstance(item, dict) and len(item) == 1 else None
         if not isinstance(children, list):
             continue
         if 'libraries/%s/index.md' % library in children:
-            if not any(isinstance(child, dict) and entry in child.values() for child in children):
-                children.append({'Classes': entry})
+            children[:] = [child for child in children if not (isinstance(child, dict) and 'Classes' in child)]
+            children.append(entry)
             return True
-        if add_to_nav(children, library):
+        if add_to_nav(children, library, keys):
             return True
     return False
 
@@ -931,7 +933,7 @@ def make(config):
         real = os.path.join(PAGES, site)
         write_if_changed(real, index_text(library, State.facts))
         State.generated[site] = real
-        if not add_to_nav(config.get('nav'), library):
+        if not add_to_nav(config.get('nav'), library, [found.key for found in State.facts.pages() if found.library == library]):
             raise PluginError('the nav has no section starting libraries/%s/index.md for its Classes page' % library)
     return dict(State.generated)
 

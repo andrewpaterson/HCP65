@@ -358,11 +358,14 @@ class TestClassesPage(unittest.TestCase):
                          class_pages.index_text('lib', facts))
 
     def test_nav(self):
-        #The Classes page goes last in the library's own section, once, however deep the section is.
+        #The Classes section goes last in the library's own section, once, however deep the section is: its index
+        #page, then each class page by name, so a class page has a place in the sidebar and the breadcrumbs.
         nav = [{'Home': 'index.md'}, {'Libraries': [{'Lib': ['libraries/lib/index.md', {'Maps': 'libraries/lib/maps.md'}]}]}]
-        self.assertTrue(class_pages.add_to_nav(nav, 'lib'))
-        self.assertTrue(class_pages.add_to_nav(nav, 'lib'))
-        self.assertEqual(['libraries/lib/index.md', {'Maps': 'libraries/lib/maps.md'}, {'Classes': 'libraries/lib/classes/index.md'}],
+        self.assertTrue(class_pages.add_to_nav(nav, 'lib', ['CTileGrid', 'CGrid']))
+        self.assertTrue(class_pages.add_to_nav(nav, 'lib', ['CTileGrid', 'CGrid']))
+        self.assertEqual(['libraries/lib/index.md', {'Maps': 'libraries/lib/maps.md'},
+                          {'Classes': ['libraries/lib/classes/index.md', {'CGrid': 'libraries/lib/classes/CGrid.md'},
+                                       {'CTileGrid': 'libraries/lib/classes/CTileGrid.md'}]}],
                          nav[1]['Libraries'][0]['Lib'])
         self.assertFalse(class_pages.add_to_nav(nav, 'other'))
 
