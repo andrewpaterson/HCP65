@@ -201,6 +201,17 @@ class TestPage(unittest.TestCase):
                           '#### operator == { #ctilegridoperator }', '#### [`Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
                           '#### Not a member'], [line for line in lines if line.startswith('###')])
 
+    def test_short_own_members(self):
+        #A class page shows its own class's linked members by their bare names; another class's (its base's too), a
+        #struct's, a reference that didn't resolve and one in code keep their full names.
+        markdown = '\n'.join(['[`CTileGrid::Init`](u1) then [`CTileGrid::Place(STile*,int)`](u2), [`CTileGrid`](u3),',
+                              '[`CGrid::Init`](u4), [`CTileGrid::STile::x`](u5), [`STile::x`](u6), [`CTileGrid::Count`].',
+                              '`CTileGrid::Init`'])
+        self.assertEqual(['[`Init`](u1) then [`Place(STile*,int)`](u2), [`CTileGrid`](u3),',
+                          '[`CGrid::Init`](u4), [`CTileGrid::STile::x`](u5), [`STile::x`](u6), [`CTileGrid::Count`].',
+                          '`CTileGrid::Init`'], class_pages.short_own_members(markdown, 'CTileGrid').split('\n'))
+        self.assertEqual('[`CTileGridX::Init`](u)', class_pages.short_own_members('[`CTileGridX::Init`](u)', 'CTileGrid'))
+
     def test_accesses(self):
         #A name with overloads in two accesses has a heading in each, the later's anchor naming its access; the
         #summary table links each overload to its own.

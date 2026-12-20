@@ -795,6 +795,10 @@ J. Class and method pages
        "Rather than adding protected: into the declaration box, group all publics first under a public heading, then
        all protected, then private": each detail has Public, Protected and Private headings, its members under them;
        a name with overloads in two accesses has a heading in each, the later's anchor naming its access.
+       Asked whether every CBaseMap member needs writing as CBaseMap::SetViewport (a. of two, against the resolver
+       trying the section's class for a bare name): a class page shows its own class's members by their bare names
+       (class_pages.short_own_members), the description keeping the full name, which the references resolve and a
+       rename finds; another class's members, its bases' included, keep theirs, saying where they are.
   J8d: The map gaps J8c found, decided 2026-12-19 (asked one by one), each with its test, the descriptions and
        images.md's Not done updated as each goes in:
        - Saving: "Save their contents" (asked against saving them empty for their holders to fill again, and leaving

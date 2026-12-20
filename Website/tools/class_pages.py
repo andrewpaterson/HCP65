@@ -61,6 +61,7 @@ PURE = re.compile(r'=\s*0\s*$')
 TABLE = '<!-- class-page-table %s %s -->'
 INHERITED = '<!-- class-page-inherited %s -->'
 MEMBER_HEADING = re.compile(r'^#### (\[`)?([^`\s]+::[^`]+?)(`\](\([^)]*\))?)?(?:[ \t]*\{ #([\w-]+) \})?[ \t]*$', re.MULTILINE)
+PAGE_CLASS = re.compile(r'^<!-- class-page (\S+) -->$', re.MULTILINE)
 GENERATED_LINE = re.compile(r'^<!-- class-page(-table|-inherited)? (\S+)(?: (\S+))? -->$', re.MULTILINE)
 ACCESSES = ('public', 'protected', 'private')
 KINDS = (('field', 'Field'), ('constructor', 'Constructor'), ('method', 'Method'))
@@ -1080,7 +1081,17 @@ def put_generated(markdown, page):
         return '\n'.join(lines)
     if GENERATED_LINE.search(markdown):
         markdown = MEMBER_HEADING.sub(short_heading, markdown)
-    return GENERATED_LINE.sub(replace, markdown)
+    found = PAGE_CLASS.search(markdown)
+    markdown = GENERATED_LINE.sub(replace, markdown)
+    return short_own_members(markdown, found.group(1)) if found else markdown
+
+
+def short_own_members(markdown, key):
+    """A class page's links to its own class's members shown by their bare names ([`CBaseMap::SetViewport`](url) shows
+    SetViewport, as Javadoc's do); the description keeps the full name, which the references resolve and a rename
+    finds.  Another class's members, its bases' included, keep theirs: it says where they are."""
+    own = re.compile(r'\[`' + re.escape(key) + r'::([^`(:\s]+(?:\([^`]*\))?)`\]\(')
+    return own.sub(lambda match: '[`%s`](' % match.group(1), markdown)
 
 
 def short_heading(match):
