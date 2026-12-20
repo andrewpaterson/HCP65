@@ -1017,7 +1017,7 @@ static Ptr<CFont> TestWinHCP65ReadFont(const char* szRoot, const char* szFontFil
 	cFileUtil.CurrentDirectory(&szBack);
 	if (TestWinHCP65ChangeFolder(szRoot) == 0)
 	{
-		pFont = FontReader((char*)szFontFile);
+		pFont = FontReader(LT_Persistent, (char*)szFontFile);
 		TestWinHCP65ChangeFolder(szBack.Text());
 	}
 	szBack.Kill();
@@ -1067,7 +1067,7 @@ bool TestWinHCP65WriteSmallFontFile(const char* szFileName)
 	DataIOInit();
 	ObjectsInit();
 
-	pFont = ReadTrueTypeFont(TEST_WIN_HCP65_SMALL_TTF, "Inter 12", TEST_WIN_HCP65_SMALL_SIZE, CCO_RGB);
+	pFont = ReadTrueTypeFont(LT_Persistent, TEST_WIN_HCP65_SMALL_TTF, "Inter 12", TEST_WIN_HCP65_SMALL_SIZE, CCO_RGB);
 	bResult = pFont.IsNotNull() && WinHCP65WriteFont(pFont, szFileName);
 	pFont = NULL;
 

@@ -76,7 +76,7 @@ void TestHCP65FontSFT(void)
 	{
 		uiPosition = cFile.Tell();
 		AssertTrue(sContained.Read(&cFile));
-		pImage = LoadSFTTransparent(&cFile);
+		pImage = LoadSFTTransparent(LT_Persistent, &cFile);
 		if (pImage.IsNull() || (pImage->GetWidth() != TEST_FONT_WIDTH) || (pImage->GetHeight() != TEST_FONT_HEIGHT))
 		{
 			uiWrong++;

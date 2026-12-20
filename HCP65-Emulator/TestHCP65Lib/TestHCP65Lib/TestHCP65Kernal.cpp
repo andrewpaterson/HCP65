@@ -1092,7 +1092,7 @@ static void TestKernalRenderSong(lsize uiFrames, CArrayUint8* pacFrames)
 
 	DataIOInit();
 	ObjectsInit();
-	Ptr<CModSong> pcSong = LoadMOD((char*)TEST_HCP65_SONG);
+	Ptr<CModSong> pcSong = LoadMOD(LT_Persistent, (char*)TEST_HCP65_SONG);
 	AssertTrue(pcSong.IsNotNull());
 	if (pcSong.IsNotNull())
 	{
@@ -1986,10 +1986,10 @@ static bool TestKernalMakeSprites(void)
 
 	DataIOInit();
 	ObjectsInit();
-	pStage = ReadImage((char*)TEST_HCP65_STAGE_IMAGE);
-	pStand = ReadImage((char*)TEST_HCP65_MAKI_STAND_IMAGE);
-	pWalk = ReadImage((char*)TEST_HCP65_MAKI_WALK_IMAGE);
-	pFlower = ReadImage((char*)TEST_HCP65_FLOWER_IMAGE);
+	pStage = ReadImage(LT_Persistent, (char*)TEST_HCP65_STAGE_IMAGE);
+	pStand = ReadImage(LT_Persistent, (char*)TEST_HCP65_MAKI_STAND_IMAGE);
+	pWalk = ReadImage(LT_Persistent, (char*)TEST_HCP65_MAKI_WALK_IMAGE);
+	pFlower = ReadImage(LT_Persistent, (char*)TEST_HCP65_FLOWER_IMAGE);
 	bResult = pStage.IsNotNull() && pStand.IsNotNull() && pWalk.IsNotNull() && pFlower.IsNotNull();
 	if (bResult)
 	{

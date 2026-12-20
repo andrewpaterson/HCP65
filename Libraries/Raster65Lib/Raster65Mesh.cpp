@@ -254,8 +254,8 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 	{
 		if ((pImage->GetWidth() != RASTER65_TEXTURE_SIZE) || (pImage->GetHeight() != RASTER65_TEXTURE_SIZE))
 		{
-			pResampler = OMalloc<CImageResampler>(((pImage->GetWidth() > RASTER65_TEXTURE_SIZE) || (pImage->GetHeight() > RASTER65_TEXTURE_SIZE)) ? IR_Box : IR_Bilinear, RASTER65_TEXTURE_SIZE, RASTER65_TEXTURE_SIZE);
-			pImage = pResampler->Modify(pImage);
+			pResampler = OTMalloc<CImageResampler>(((pImage->GetWidth() > RASTER65_TEXTURE_SIZE) || (pImage->GetHeight() > RASTER65_TEXTURE_SIZE)) ? IR_Box : IR_Bilinear, RASTER65_TEXTURE_SIZE, RASTER65_TEXTURE_SIZE);
+			pImage = pResampler->Modify(LT_Transient, pImage);  //Only copied into the texture.
 		}
 	}
 

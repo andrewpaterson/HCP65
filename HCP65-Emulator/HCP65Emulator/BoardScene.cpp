@@ -378,7 +378,7 @@ void CBoardSceneDraw::InitScene(void)
 	mpScene->UpdateConnections();
 
 	mcFactory.Init(BOARD_SCENE_UNITS_PER_MM);
-	OMallocHeld<CRenderScene>(mpRenderScene, mpScene, &mcFactory, mcFactory.CreateRenderer());
+	OMallocHeld<CRenderScene>(mpRenderScene, mpScene, &mcFactory, mcFactory.CreateRenderer(Lifetime()));
 	OMallocHeld<CRasterFrame>(mpFrame, mpRenderScene, pCamera);
 }
 
@@ -1012,7 +1012,7 @@ void CBoardSceneLoad::Load(void)
 	{
 		pCooked = OMalloc<CCookedMesh>();
 		pCooked->Cook(&pEditor->GetOutput());
-		pRenderMesh = mpcFactory->CreateMesh(mpRenderer, &pCooked);
+		pRenderMesh = mpcFactory->CreateMesh(Lifetime(), mpRenderer, &pCooked);
 		pCooked = NULL;
 	}
 	if (pEditor.IsNotNull() && (ObjectsOwn() != NULL) && (!ObjectsAdopt(pEditor) || (pRenderMesh.IsNotNull() && !ObjectsAdopt(pRenderMesh))))
