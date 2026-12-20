@@ -16,6 +16,7 @@ entries'.
 """
 import logging
 import os
+import posixpath
 import sys
 import urllib.parse
 
@@ -55,9 +56,11 @@ def branches_of(repositories, folders):
     return branches
 
 
-def put_links(markdown, results, offset, links):
+def put_links(markdown, results, offset, links, page=None, places=None, class_page=False):
     """The page with a link after each resolved reference.  results are hcp65index's for the page's file, whose
-    lines are offset more than markdown's (the front matter MkDocs took off); their columns are bytes."""
+    lines are offset more than markdown's (the front matter MkDocs took off); their columns are bytes.  A reference
+    to a class or member with a class page links there (places, class_pages.place_links; page is this page's site
+    path), any other to its line on GitHub; so does one in a class page's heading, its own code's place."""
     lines = markdown.split('\n')
     by_line = {}
     for result in results:
@@ -70,9 +73,21 @@ def put_links(markdown, results, offset, links):
         encoded = line.encode('utf-8')
         for result in sorted(found, key=lambda result: result.end, reverse=True):
             end = len(encoded[:result.end].decode('utf-8', errors='ignore'))
-            line = line[:end] + '(' + links.url(result.file, result.target) + ')' + line[end:]
+            line = line[:end] + '(' + target_url(result, links, page, places, class_page and line.startswith('#')) + ')' + line[end:]
         lines[index] = line
     return '\n'.join(lines)
+
+
+def target_url(result, links, page, places, heading):
+    """Where a resolved reference links: its class page, else GitHub."""
+    place = (places or {}).get((result.file, result.target)) if page and not heading else None
+    if place is None:
+        return links.url(result.file, result.target)
+    site, anchor = place
+    path = '' if site == page else posixpath.relpath(site, posixpath.dirname(page))
+    if not path and not anchor:
+        anchor = class_pages.slug(site.rsplit('/', 1)[1][:-3])
+    return path + ('#' + anchor if anchor else '')
 
 
 class State:
@@ -114,7 +129,9 @@ def on_page_markdown(markdown, page, config, files):
             sys.stderr.write('%s:%d:%d: %s: %s\n' % (path, line, result.column, result.kind, result.message))
             if result.kind == 'error':
                 State.errors += 1
-    return put_links(markdown, results, offset, links=State.links)
+    page_path = page.file.src_uri.replace(os.sep, '/')
+    return put_links(markdown, results, offset, links=State.links, page=page_path, places=class_pages.State.places,
+                     class_page=page_path in class_pages.State.generated)
 
 
 def on_post_build(config):

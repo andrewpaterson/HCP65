@@ -725,6 +725,26 @@ def page_link(here, found, facts, anchor=None):
     return path + ('#' + anchor if anchor else '')
 
 
+def place_links(facts, texts):
+    """Where each described class and member is on the site, by its declaration: (header, line) -> (the class page's
+    site path, its anchor there or None for the page's own class), so a reference to it links there, not to GitHub."""
+    places = {}
+    cache = {}
+    for key in facts.order:
+        found = facts.classes[key]
+        if found.base or not (found.description or found.main):
+            continue
+        library, page = page_of(found, facts)
+        site = 'libraries/%s/classes/%s.md' % (library, page)
+        places[(found.header, found.line)] = (site, slug(found.key) if found.main else None)
+        model = model_of(found, facts, texts, cache)
+        for member in found.members:
+            unit = model.unit_of(member)
+            if unit:
+                places[(member[2], member[3])] = (site, unit.anchor(found))
+    return places
+
+
 def member_link(here, found, member, facts, texts, cache, links):
     """A link to a member's detail on its class's page, or for a base no description describes to its line."""
     if found.base:
@@ -882,6 +902,7 @@ class State:
     texts = {}          # description (relative to site_sources.ROOT) -> its text
     folders = []        # extra.sources' (real folder, site folder, branch)
     generated = {}      # site path -> the generated page's real path
+    places = {}         # a described class's or member's (header, line) -> (its class page, anchor): place_links
     ranges = {}         # the generated page's real path -> [(page line, description, description line, count)]
     links = None
     errors = 0
@@ -908,6 +929,7 @@ def make(config):
     State.errors = 0
     if not pages:
         State.facts, State.texts = Facts(), {}
+        State.places = {}
         return {}
     try:
         State.facts, errors = load(config.extra, log_info=log.info)
@@ -921,6 +943,7 @@ def make(config):
     for path, line, message in errors:
         sys.stderr.write('%s:%d:1: error: %s\n' % (os.path.join(site_sources.ROOT, path), line, message))
         State.errors += 1
+    State.places = place_links(State.facts, State.texts)
     for found in State.facts.pages():
         site = os.path.join('libraries', found.library, 'classes', found.key + '.md')
         real = os.path.join(PAGES, site)

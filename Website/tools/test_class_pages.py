@@ -201,6 +201,17 @@ class TestPage(unittest.TestCase):
                           '#### operator == { #ctilegridoperator }', '#### [`Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
                           '#### Not a member'], [line for line in lines if line.startswith('###')])
 
+    def test_place_links(self):
+        #Each described class and member is found by its declaration: a page's class at its page's top, a helper at
+        #its section on its main class's page, a member at its detail's anchor.
+        facts, errors = class_pages.parse(FACTS)
+        places = class_pages.place_links(facts, {'Lib/Maps.md': DESCRIPTION})
+        self.assertEqual(('libraries/lib/classes/CTileGrid.md', None), places[('Lib/Maps.h', 18)])
+        self.assertEqual(('libraries/lib/classes/CTileGrid.md', 'stile'), places[('Lib/Maps.h', 9)])
+        self.assertEqual(('libraries/lib/classes/CTileGrid.md', 'stilex'), places[('Lib/Maps.h', 11)])
+        self.assertEqual(('libraries/lib/classes/CTileGrid.md', 'ctilegridcount'), places[('Lib/Maps.h', 26)])
+        self.assertEqual(places[('Lib/Maps.h', 27)], places[('Lib/Maps.h', 28)])
+
     def test_short_own_members(self):
         #A class page shows its own class's linked members by their bare names; another class's (its base's too), a
         #struct's, a reference that didn't resolve and one in code keep their full names.
