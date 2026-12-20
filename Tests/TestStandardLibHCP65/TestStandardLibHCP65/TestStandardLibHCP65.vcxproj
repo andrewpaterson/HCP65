@@ -121,6 +121,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayObject.cpp" />
@@ -152,6 +153,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexedObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestKill.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestNamedObject.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDescribedObject.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectAllocator.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectConverter.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectDirty.cpp" />
@@ -207,6 +209,7 @@
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.h" />
