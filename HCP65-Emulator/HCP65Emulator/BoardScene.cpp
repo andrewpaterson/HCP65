@@ -899,6 +899,7 @@ void CBoardSceneLoad::SetRenderer(CRenderFactory* pcFactory, Ptr<CRenderer> pRen
 //////////////////////////////////////////////////////////////////////////
 void CBoardSceneLoad::Class(void)
 {
+	Transient();  //Made again each run, as a model is shown: never saved.
 	M_Pointer(mpEditor);
 	M_Pointer(mpRenderMesh);
 	U_Int32(miModel);

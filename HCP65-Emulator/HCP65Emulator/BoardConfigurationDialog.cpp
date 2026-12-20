@@ -318,6 +318,7 @@ void CBoardConfigurationDialog::LayOut(void)
 //////////////////////////////////////////////////////////////////////////
 void CBoardConfigurationDialog::Class(void)
 {
+	Transient();  //The UI is built by code: never saved.
 	M_Pointer(mpDialog);
 	M_Pointer(mpRows);
 	M_Pointer(mapProcessorRows[0]);

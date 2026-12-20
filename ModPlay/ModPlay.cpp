@@ -202,7 +202,7 @@ int main(int argc, char** argv)
 	DataIOInit();
 	ObjectsInit();
 
-	pcSong = LoadMOD(pvFile, uiSize);
+	pcSong = LoadMOD(LT_Persistent, pvFile, uiSize);
 	if (pcSong.IsNull())
 	{
 		iResult = (memcmp((char*)pvFile + 1080, "M.K.", 4) == 0) ? MODPLAY_EXIT_NOT_A_MODULE : MODPLAY_EXIT_BAD_LOAD;

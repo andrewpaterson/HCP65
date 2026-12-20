@@ -321,6 +321,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 //////////////////////////////////////////////////////////////////////////
 void CHCP65EmulatorApp::Class(void)
 {
+	Transient();  //The UI is built by code: never saved.
 	U_Unknown(CHCP65, mcHCP65);
 	U_Unknown(CHCP65Mainboard, mcMainboard);
 	U_Unknown(CHCP65DebugTarget, mcDebugTarget);
