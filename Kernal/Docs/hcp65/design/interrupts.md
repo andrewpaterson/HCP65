@@ -5,9 +5,9 @@ board's driver, so no driver polls a board to learn that a block has arrived or 
 is in [On-board Registers](../registers.md) and [Interrupts from user
 mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [The Kernal](kernal.md).
 
-The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, when I asked that the SD Card Board's end of
-a block signal by IRQ rather than be polled, and every step of it was built on 2026-11-06.  The plan is folded into
-this page.
+The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, so that the SD Card Board's end of a block
+signals by IRQ rather than being polled, and every step of it was built on 2026-11-06.  The plan is folded into this
+page.
 
 ## What the hardware gives
 
@@ -38,10 +38,10 @@ heap (the SD bounce buffer) and the maths tables that the compiler's multiply an
 
 The Blitter Board's copies have the bus the same way ([`KernalMainCopy`]), and set the same flag while they run.
 
-On Mainboard Full each processor reaches main memory only in its own slot of the clock, and a board masters the bus
-in the slot of the processor whose socket it is in.  So a DMA meets only that processor, which keeps off main memory
-meanwhile as above, and the others carry on (Q23; [On Mainboard Full](kernal.md#on-mainboard-full)).  A satellite's
-own boards' DMA comes with its drivers (C5).
+On Mainboard Full each processor reaches main memory only in its own slot of the clock, and a board masters the bus in
+the slot of the processor whose socket it is in.  So a DMA meets only that processor, which keeps off main memory
+meanwhile as above, and the others carry on ([On Mainboard Full](kernal.md#on-mainboard-full)).  A satellite's own
+boards' DMA comes with its drivers (C5).
 
 The emulator models it ([`CHCP65::SetMainMemoryBusy`], [`CHCP65::IsContention`]): main memory reads `$FF`, writes
 are lost and NMI fires, so a kernal that breaks the rule is caught.  TestHCP65Contention checks the model with a

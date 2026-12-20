@@ -271,9 +271,9 @@ kernel.  BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made f
 
 [`gmtime`], [`localtime`] and [`mktime`] work in integers only:
 
-- A [`time_t`] is a `long long`, 64 bits, so dates go on past 2038 (`Kernal/ClockPlan.txt` Q2).  [`gmtime`] and
-  [`localtime`] give the same fields for every time from year 1 to 9999, 2100 not a leap year, and [`mktime`] gives
-  the time back (`#!case TestLibc65TimeGmtime`).
+- A [`time_t`] is a `long long`, 64 bits, so dates go on past 2038.  [`gmtime`] and [`localtime`] give the same fields
+  for every time from year 1 to 9999, 2100 not a leap year, and [`mktime`] gives the time back
+  (`#!case TestLibc65TimeGmtime`).
 - [`gmtime`] makes one 64 bit divide, by the seconds in a day, and works in 32 bits from there.
 - [`gmtime`] gives NULL for a time more than 11,000,000 days (about 30,000 years) either side of 1970, whose year
   wouldn't fit the W65C816's 16 bit `int`, and [`mktime`] gives -1 for one (`#!case TestLibc65TimeOutOfRange`).

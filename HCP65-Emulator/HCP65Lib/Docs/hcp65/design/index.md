@@ -1,8 +1,7 @@
 # HCP65 Design
 
-How the HCP65's hardware, kernal, emulator and board tester are built and why, for whoever changes them: the
-decisions behind each part, with their reasons and dates, and what isn't done.  The [user pages](../index.md) say
-what the HCP65 does; these pages link to them rather than repeat them.
+How the HCP65's hardware, kernal, emulator and board tester are built and why, for whoever changes them, and what
+isn't done.  The [user pages](../index.md) say what the HCP65 does; these pages link to them rather than repeat them.
 
 | Page | Covers |
 |---|---|

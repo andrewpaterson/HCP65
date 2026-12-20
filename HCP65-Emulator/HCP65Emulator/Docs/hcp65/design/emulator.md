@@ -102,25 +102,24 @@ What the window shows comes from the boards across that thread boundary, under e
   Key Mappings dialog ([`CSNESMappingDialog`]), whose OK also gives the first controller the mapping it shows.  A
   controller's mapping is the board's, kept in the machine description (`<Controller Port="1" Keys="WASD"/>`),
   which a choice in either writes.
-- The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) chooses the mainboard and changes the boards
-  in the sockets, over a turning 3D picture of the mainboard with the chosen boards standing in it
-  ([`CBoardSceneDraw`]): the Small Mainboard, or Mainboard Full with a Processor Board in each processor socket
-  fitted, its sockets placed from its PCB.  The models are KiCad's VRML exports, which take seconds to read, so each
-  is read on one of four loader threads when first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as
-  every mesh is); the dialog answers meanwhile.  The left button holds the picture still and turns it with the
-  pointer; let go, it keeps the speed it was dragged at, which falls back to its slow turn ([`CBoardSpin`]).  It is lit
-  by the rasteriser's own light and one half as bright from the other side.  On Mainboard Full MPU0's sockets are one
-  column and MPU1's and MPU2's another, each with a check box for whether its Processor Board is fitted; a board
-  needing a memory window isn't offered to them, nor one that drives main memory to MPU0's socket 6
-  ([`CHCP65Mainboard::Fits`]).  A VIA Board's breakouts are check boxes
-  beside its combo box, or on Mainboard Full, whose columns are too narrow, in a row under it.  Choosing another
-  mainboard lays the dialog out again where it is ([`CDialog::Fit(int32)`], [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket
-  the other mainboard hasn't got has its board back when it's chosen again; the picture switches mainboards
-  ([`CBoardSceneDraw::SetMainboard`]) and keeps the boards' models (`MultiprocessingPlan.txt` Q21).  OK writes
-  the description and resets the HCP65; when the mainboard or the processors fitted changed, the app first takes
-  every board out and the machine down ([`CHCP65EmulatorApp::TakeDownMachine`]), changes the mainboard
-  ([`CHCP65Mainboard::SetType`]) and makes the machine again (`Machines/FullMainboard.xml` is Mainboard Full's
-  example).
+- The HCP65 menu's Board Configuration ([`CBoardConfigurationDialog`]) chooses the mainboard and changes the boards in
+  the sockets, over a turning 3D picture of the mainboard with the chosen boards standing in it ([`CBoardSceneDraw`]):
+  the Small Mainboard, or Mainboard Full with a Processor Board in each processor socket fitted, its sockets placed
+  from its PCB.  The models are KiCad's VRML exports, which take seconds to read, so each is read on one of four
+  loader threads when first wanted and cached as a scene file in `Output/ModelsYUp` (y up, as every mesh is); the
+  dialog answers meanwhile.  The left button holds the picture still and turns it with the pointer; let go, it keeps
+  the speed it was dragged at, which falls back to its slow turn ([`CBoardSpin`]).  It is lit by the rasteriser's own
+  light and one half as bright from the other side.  On Mainboard Full MPU0's sockets are one column and MPU1's and
+  MPU2's another, each with a check box for whether its Processor Board is fitted; a board needing a memory window
+  isn't offered to them, nor one that drives main memory to MPU0's socket 6 ([`CHCP65Mainboard::Fits`]).  A VIA
+  Board's breakouts are check boxes beside its combo box, or on Mainboard Full, whose columns are too narrow, in a row
+  under it.  Choosing another mainboard lays the dialog out again where it is ([`CDialog::Fit(int32)`],
+  [`CForm::RemoveAllRows`]), keeping each processor's choices, so a socket the other mainboard hasn't got has its
+  board back when it's chosen again; the picture switches mainboards ([`CBoardSceneDraw::SetMainboard`]) and keeps the
+  boards' models (`MultiprocessingPlan.txt`).  OK writes the description and resets the HCP65; when the mainboard or
+  the processors fitted changed, the app first takes every board out and the machine down
+  ([`CHCP65EmulatorApp::TakeDownMachine`]), changes the mainboard ([`CHCP65Mainboard::SetType`]) and makes the machine
+  again (`Machines/FullMainboard.xml` is Mainboard Full's example).
 
 The window redraws only what changed; `HCP65_EMULATOR_VERIFY_REDRAW` checks each partial paint against a whole one.
 `HCP65_EMULATOR_TRACE` prints how far the HCP65 has got each second, and `HCP65_EMULATOR_SECONDS` closes the window
@@ -162,20 +161,20 @@ emulator's sources are a library that both mains link.
   ([`CDebugServer::LogWatches`]): where a data breakpoint's stop went missing, it says whether the emulator saw the
   access and told the IDE.
 - [`CHCP65DebugTarget`], the HCP65 as a [`CDebugTarget`]: the W65C816's registers and the process the remap is for;
-  two breakpoint spaces, "Kernel" and "User", and user mode's breakpoints for one process; data watches per space,
-  and a third watch space, physical main memory, where a process's user address (by its remap page) and kernel
-  mode's main memory are aliased ([`CHCP65DebugTarget::GetWatchAlias`]), so the kernal, its copier, a device's DMA
-  or another process writing a program's memory stops too (`LowBanksPlan.txt`, decided 2026-12-04; the server fills
-  the aliases again when the kernal gives a bank or starts or ends a process).  Each coprocessor is a processor with a
-  space of its own after them, its watches its [`CFastW65C816`]'s, and its addresses aliased in physical memory where
-  its board's window puts its 1MB, so the host writing a coprocessor's memory stops there too (the server fills the
-  aliases again when a board's window moves; `Kernal/CoprocessorDebugPlan.txt` D1).  On Mainboard Full
-  (`Kernal/MultiprocessingPlan.txt` D1) the processors are "MPU0", "MPU1" and "MPU2", then the coprocessors: each
-  MPU has its own Kernel and User spaces ("MPU1 Kernel", "MPU1 User") after MPU0's "Kernel" and "User", and a
-  breakpoint in every space is in each MPU's, as the kernal is the same on each.  A process is named with its MPU
-  above its ID (MPU1's process 5 is `$105`), so a process's breakpoints go to its MPU's User space whichever MPU's
-  User space they are given in.  The whole machine ([`CHCP65Machine`]) runs; a step of an MPU runs the machine a cycle
-  at a time until that MPU has finished an instruction, another MPU stopping at a breakpoint ending it.  Instructions are decoded by what the assembler knows
+  two breakpoint spaces, "Kernel" and "User", and user mode's breakpoints for one process; data watches per space, and
+  a third watch space, physical main memory, where a process's user address (by its remap page) and kernel mode's main
+  memory are aliased ([`CHCP65DebugTarget::GetWatchAlias`]), so the kernal, its copier, a device's DMA or another
+  process writing a program's memory stops too (`LowBanksPlan.txt`; the server fills the aliases again when the kernal
+  gives a bank or starts or ends a process).  Each coprocessor is a processor with a space of its own after them, its
+  watches its [`CFastW65C816`]'s, and its addresses aliased in physical memory where its board's window puts its 1MB,
+  so the host writing a coprocessor's memory stops there too (the server fills the aliases again when a board's window
+  moves; `Kernal/CoprocessorDebugPlan.txt` D1).  On Mainboard Full (`Kernal/MultiprocessingPlan.txt` D1) the
+  processors are "MPU0", "MPU1" and "MPU2", then the coprocessors: each MPU has its own Kernel and User spaces ("MPU1
+  Kernel", "MPU1 User") after MPU0's "Kernel" and "User", and a breakpoint in every space is in each MPU's, as the
+  kernal is the same on each.  A process is named with its MPU above its ID (MPU1's process 5 is `$105`), so a
+  process's breakpoints go to its MPU's User space whichever MPU's User space they are given in.  The whole machine
+  ([`CHCP65Machine`]) runs; a step of an MPU runs the machine a cycle at a time until that MPU has finished an
+  instruction, another MPU stopping at a breakpoint ending it.  Instructions are decoded by what the assembler knows
   ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a device address reads `$FF`
   and a write stops at it.  User mode's memory is read through the remap table of the process the processor board
   names, so a stop in a kernal call can read its caller's stack.
@@ -267,8 +266,8 @@ calls.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
 - The Board Configuration dialog doesn't offer the Any mainboard unless the machine has it (it has no model).
-- The Windows build is built by me in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef`
-  has no Visual Studio project, which the IDE's debugger checks on Windows would need.
+- The Windows build is built in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef` has no
+  Visual Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
@@ -285,14 +284,14 @@ kernal has taken every packet sent moves the pointer from where it is to the poi
 even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
 hidden, or kept across a mode, comes to the host's.  How it keeps it there:
 
-- The kernal is told the place once, not each move (R3): the PS2 driver keeps it in its port record, and a byte after
-  it counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse
+- The kernal is told the place once, not each move: the PS2 driver keeps it in its port record, and a byte after it
+  counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse
   counts what it sends; a packet due while the counts differ has only the host's own movement, so a correction is
   never added to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between
   instructions, and a count that has moved means the place has too.
 - A count that stays short of what was sent for a tenth of a second ([`HCP65_PS2_MOUSE_FOLLOW_LOST`], after the last
   packet and its last change) is a packet the driver dropped, and the counts are put level.
-- Corrections are made while a button is down too (Q2): after the first they are a pixel or two.
+- Corrections are made while a button is down too: after the first they are a pixel or two.
 - It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
   kernal, another system), and while there is no picture.
 - The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts

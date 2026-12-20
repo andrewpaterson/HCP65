@@ -118,9 +118,9 @@ the data bank from.
 
 ### Making room
 
-When a build overflows, room is made by shrinking and moving code, never by changing the layout (Q18).  Above all, a
-static helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it
-inlines, into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
+When a build overflows, room is made by shrinking and moving code, never by changing the layout.  Above all, a static
+helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it inlines,
+into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
 
 ### Assembly start up, then C++
 
@@ -202,17 +202,17 @@ SD card and the file system, and MPU1 and MPU2 are satellites.  `main` asks NMI 
 ([`KernalStartSatellites`]): it can't simply let them boot, as their boot loaders can't reach the card, so it
 puts OS.SYS and OS2.SYS in main memory as a boot block for them to copy ([Starting Up](../boot.md#on-mainboard-full)).
 
-- The boot block is where the tables go later, the first memory board's first banks, at a place a satellite's
-  boot loader can find without being told (Q14, Q22).  Its four banks hold the largest OS.SYS and OS2.SYS
-  (258,560 bytes with its header).
+- The boot block is where the tables go later, the first memory board's first banks, at a place a satellite's boot
+  loader can find without being told.  Its four banks hold the largest OS.SYS and OS2.SYS (258,560 bytes with its
+  header).
 - MPU0 reads both files from the card again rather than copying its own MPU RAM: its data has changed since it
   started.
 - A satellite says it is up by setting a byte in the boot block: nothing else is set up between the processors
   yet.  MPU0 waits for both with a timeout, as the Processor Full Device can't say whether a Processor Board is
   fitted (C8), and holds one that didn't answer in reset again, so a late one can't start from a block the tables
   have since overwritten.
-- MPU0 finds the Processor Full Device by writing and reading back its register 1 (Q20): it has no device ROM.
-  Device 7 stays enabled on Mainboard Full, since putting it in reset would hold MPU1 and MPU2 again.
+- MPU0 finds the Processor Full Device by writing and reading back its register 1: it has no device ROM.  Device 7
+  stays enabled on Mainboard Full, since putting it in reset would hold MPU1 and MPU2 again.
 
 Once they are up the processors talk through messages (C3, [`KernalSendMessage`], [`KernalReceiveMessage`]): a
 queue in main memory for each direction between each pair ([`SKernalShared`], which MPU0 makes and names in the boot
@@ -235,11 +235,11 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   shortest (share.exe's Calls check, Release, 2026-12-16), if MPU0 has nothing else to run.
 - MPU0 to a satellite is an NMI, not the plan's IRQ: the Full Device's IRQ line is a level the satellite can't
   lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
-- The satellites don't stop for MPU0's DMA (Q23): each processor reaches main memory only in its own slot of the
-  clock, and a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's
-  blocks and a Blitter or Graphics Board's copies meet only their own processor, which keeps off main memory
-  meanwhile as on the Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
-  every processor; I corrected it, and the emulator's model with it.)
+- The satellites don't stop for MPU0's DMA: each processor reaches main memory only in its own slot of the clock, and
+  a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's blocks and a
+  Blitter or Graphics Board's copies meet only their own processor, which keeps off main memory meanwhile as on the
+  Small Mainboard.  (C3 first paused the satellites around each, from a reading of the hardware that had a DMA meet
+  every processor; the reading was corrected, and the emulator's model with it.)
 - MPU0's check: a ping to each satellite, MPU1 pinging MPU2 through MPU0, and a block read from the card while the
   satellites write main memory without stopping, which would latch Contention if a DMA met them.
 
@@ -249,7 +249,7 @@ page and registers go in its processor's [`SKernalForwardedCall`], and MPU0 runs
 $F1 for MPU2), with the caller's page copied in.  So the copies to and from the caller's memory, the low bank copier
 and the drivers work unchanged.
 
-- Each processor runs the calls forwarded to it in its forwarding context (Q25, [`KernalStartForwarding`],
+- Each processor runs the calls forwarded to it in its forwarding context ([`KernalStartForwarding`],
   [`KernalForwardMain`]): a scheduler entry that isn't a process, `$F0`, with a kernal stack of its own
   (`$C200`–`$CFFF`, [`KERNAL_FORWARD_STACK_BOTTOM`]), so a forwarded call may sleep.  Serving the messages only marks
   a call waiting; the context runs them one at a time, so a call that sleeps holds up the others to that processor
@@ -367,12 +367,12 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
   whose forwarding context runs them (C15, [`KernalCallProgram`]); UserLib's [`KernalNextProgram`] goes on to the
   next processor when one's list ends.  A parent is a program on its child's processor, so a program MPU0 starts
   on a satellite has the kernal as its parent there.
-- A program on MPU0 started without a processor named goes to the least busy one (C10, Q27,
-  [`KernalPlaceProgram`]): each counts 2 for a process that can run and 1 for one that sleeps ([`KernalLoad`]), and
-  MPU0 wins a tie, then MPU1.  MPU0 asks the satellites ([`KERNAL_MESSAGE_ASK_LOAD`]) when it places one and
-  sleeps for their answers, which its message service keeps ([`KERNAL_MESSAGE_LOAD`]), up to a second; asking at
-  each start costs nothing between starts, where a count each processor kept up to date would be written at every
-  switch.  A satellite's programs start on the satellite (a start from it on another processor isn't built).
+- A program on MPU0 started without a processor named goes to the least busy one (C10, [`KernalPlaceProgram`]): each
+  counts 2 for a process that can run and 1 for one that sleeps ([`KernalLoad`]), and MPU0 wins a tie, then MPU1.
+  MPU0 asks the satellites ([`KERNAL_MESSAGE_ASK_LOAD`]) when it places one and sleeps for their answers, which its
+  message service keeps ([`KERNAL_MESSAGE_LOAD`]), up to a second; asking at each start costs nothing between starts,
+  where a count each processor kept up to date would be written at every switch.  A satellite's programs start on the
+  satellite (a start from it on another processor isn't built).
 - It cost 3.4KB of the kernal's room (2026-12-10), 12.4KB left: MPU0's start and wait, the satellite's start and
   reaping, and the file job that reads the program.
 
@@ -395,9 +395,8 @@ wait for all of them ([`KernalFinishCopies`]) before they answer.
 - The jobs go through a ring in main memory ([`SKernalCopyQueue`]) whose bytes each have one writer, as the messages'
   queues do.
 - A satellite makes them in its NMI handler, whatever it was running: a program there loses that time, and the copy
-  doesn't wait for its turn to end (Q1).  It is the only code that starts a satellite's board, so a job can't come
-  while the board's registers are half written.  The handler is in
-  [Interrupts](interrupts.md).
+  doesn't wait for its turn to end.  It is the only code that starts a satellite's board, so a job can't come while
+  the board's registers are half written.  The handler is in [Interrupts](interrupts.md).
 - Scaled rows are jobs too, for the processors with a Graphics Board: MPU0 steps the source and its remainder past
   one job's rows to start the next, with one division for the whole blit.  The offsets are RAM on each board that only
   its own processor can write, so MPU0 works them out once in main memory ([`KernalShareOffsets`]) and a satellite's
@@ -413,8 +412,8 @@ wait for all of them ([`KernalFinishCopies`]) before they answer.
   if each had exited, but for their result, `KERNAL_PROCESS_NO_PROCESSOR`: a parent's wait answers, and the files,
   coprocessors and windows they had through MPU0 are closed.  The main memory it was using isn't got back.
 - Who shares a copy out could be the processor the program is on, which would save a satellite's call to MPU0.  It
-  stays MPU0 (Q2): nearly every copy a satellite's program asks for is in a call that is forwarded for the Video
-  Board's sake.
+  stays MPU0: nearly every copy a satellite's program asks for is in a call that is forwarded for the Video Board's
+  sake.
 
 ## Processes
 
@@ -587,14 +586,13 @@ counts its own processes mapping it.  MPU0 counts a satellite as one more proces
 
 ### Loading an executable
 
-An executable is an Assembler65Lib object ([`CAsm65Object`]) whose sections are all placed, with a `UserStart`
-symbol and, optionally, `UserHeapSize` (what to map at the heap's start before it starts).  I chose this on 2026-10-31:
-the linker's output needed no new format.  [`KernalLoadExecutable`] reads it as a stream: the chunk
-file reads through a [`CFatAbstractFile`] over the open file, and [`CAsm65Object::SetSkipSectionBytes`] leaves the
-sections' bytes in the file.  Once the banks are mapped, [`KernalReadToUser`] reads each section straight from the
-card into the process's banks, a bank's worth at a time.  An executable can be much bigger than the kernal's 64KB
-heap (modplay.exe was 756,363 bytes on 2026-11-22); the first loader read the whole file into the heap, and a 726KB
-modplay.exe ran the kernal out of it (2026-10-31).
+An executable is an Assembler65Lib object ([`CAsm65Object`]) whose sections are all placed, with a `UserStart` symbol
+and, optionally, `UserHeapSize` (what to map at the heap's start before it starts), so the linker's output needs no
+new format.  [`KernalLoadExecutable`] reads it as a stream: the chunk file reads through a [`CFatAbstractFile`] over
+the open file, and [`CAsm65Object::SetSkipSectionBytes`] leaves the sections' bytes in the file.  Once the banks are
+mapped, [`KernalReadToUser`] reads each section straight from the card into the process's banks, a bank's worth at a
+time.  An executable can be much bigger than the kernal's 64KB heap (modplay.exe was 756,363 bytes on 2026-11-22); the
+first loader read the whole file into the heap, and a 726KB modplay.exe ran the kernal out of it (2026-10-31).
 
 Every section is checked before anything is mapped ([`KernalIsProcessSection`]): code and data go anywhere from
 bank 1 up to the maths tables at `$FB0000`, so a program linked without `-limit` can't be loaded over its stack,
@@ -750,8 +748,7 @@ has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [
   ([`CKernalSDCard::WriteSector`]).  One sector at a time.
 
 The emulated board ([`HCP65Lib/HCP65SDCard.h`]) works as the schematics are meant to; the faults found in them are
-listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.  Emulating the intended board was
-Claude's choice on 2026-10-31; I haven't ruled on it.
+listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.
 
 ### Open files
 
@@ -796,11 +793,11 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
   runtime reads them at a fixed address ([`UserLib/UserMathTables.asm`]).
 - Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
   used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
-  [`Kernal/KernalCopier.h`]).  My rulings (2026-12-03, `LowBanksPlan.txt`): the heap only, and only once the rest of
-  main memory is used up; through a kernal user program, not the Blitter Board.  So a machine whose programs
-  fit pays nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs
-  inside the call, as a process run during another's call does: the call's registers are kept, and an interrupt
-  while it runs is dispatched below the call on the kernal's stack.
+  [`Kernal/KernalCopier.h`]).  Low banks hold the heap only, and only once the rest of main memory is used up, reached
+  through a kernal user program, not the Blitter Board (`LowBanksPlan.txt`).  So a machine whose programs fit pays
+  nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs inside the
+  call, as a process run during another's call does: the call's registers are kept, and an interrupt while it runs is
+  dispatched below the call on the kernal's stack.
 
 ## The screen and sprites
 
@@ -879,20 +876,19 @@ offsets are worked out only when the drawn width or the mirroring changes.  The 
 image's ([`KernalMainCopyRows`]), given a count that doesn't start at 0 and how a row's source steps: about 300 cycles a
 row beside the board's, where a routine of their own took 550 (2026-12-17).
 
-In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles
-as an image and 144,000 as an SFT (2026-11-22), and I chose to keep the SFT.  With a Graphics Board she is drawn scaled
-and mirrored from an image.
+In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles as
+an image and 144,000 as an SFT (2026-11-22).  With a Graphics Board she is drawn scaled and mirrored from an image.
 
 ## The real time clock
 
 The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with A4
-set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It holds UTC (`ClockPlan.txt`
-Q1), which only the shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the
-start up has scanned the devices, finds it by what device 2 reads when the scan found nothing there: it has no device
-ROM, and its control, flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it
-in 24 hour mode with no daylight saving and no interrupts, never writes the time, and records in the status
-(`uiClock`) whether it is there and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls are
-carried to MPU0 as [`KernalGiveConsole`]'s are.
+set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It holds UTC, which only the
+shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up has scanned
+the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM, and its control,
+flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in 24 hour mode with
+no daylight saving and no interrupts, never writes the time, and records in the status (`uiClock`) whether it is there
+and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls are carried to MPU0 as
+[`KernalGiveConsole`]'s are.
 
 [`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)).  It only
 moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
@@ -948,6 +944,7 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
+- The emulator models the SD Card Board as its schematics are meant to work, not as drawn: not confirmed yet.
 - Formatting writes no partition table, and the shell's `mkfs` doesn't ask first; both are wanted but not built.
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.  About 32ms a
   sector (2026-12-12, measured formatting): 16KB a second, and a minute to format a 512MB card.
@@ -958,4 +955,4 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   much of the picture (2026-12-03); the loader doesn't do it.
 - On Mainboard Full the console's keyboard is one of MPU0's boards.  A keyboard in MPU1's or MPU2's socket is a board
   its programs open, not the console's: the console's wait for a key holds its board's gate while it sleeps, which a
-  forwarded board's wait can't do (`MultiprocessingPlan.txt` Q28: left so, the user's ruling, 2026-12-10).
+  forwarded board's wait can't do; it is left so (`MultiprocessingPlan.txt`).

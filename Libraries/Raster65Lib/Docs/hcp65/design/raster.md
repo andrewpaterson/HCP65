@@ -25,14 +25,14 @@ the spans; `Raster65Geometry.asm`, `Raster65Bin.asm` and `Raster65Clear.asm` are
 
 ## The split between the coprocessors
 
-The user's decision (DRGViewPlan F6): geometry coprocessors hold the meshes and write the screen's triangles by band;
-pixel coprocessors hold the textures and fill.  Each coprocessor has its own 1MB, so a table is where the stage that
-reads it runs: the geometry program has the mesh's items, vertices and bones; the pixel program has the texture and
-the light tables; both have the screen's vertices, the triangles and the bands' lists, which the host copies from one
-to the other.  The programs are resident (CoprocLib's job loop): `Raster65GeometryMain.cpp` and
-`Raster65PixelsMain.cpp`, built as `r65geom.cop` and `r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the depth reciprocals; the
-reciprocals and the light tables) and points the job block at the tables the host writes, so the host finds them
-without the programs' symbols.
+Geometry coprocessors hold the meshes and write the screen's triangles by band; pixel coprocessors hold the textures
+and fill.  Each coprocessor has its own 1MB, so a table is where the stage that reads it runs: the geometry program
+has the mesh's items, vertices and bones; the pixel program has the texture and the light tables; both have the
+screen's vertices, the triangles and the bands' lists, which the host copies from one to the other.  The programs are
+resident (CoprocLib's job loop): `Raster65GeometryMain.cpp` and `Raster65PixelsMain.cpp`, built as `r65geom.cop` and
+`r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the
+depth reciprocals; the reciprocals and the light tables) and points the job block at the tables the host writes, so
+the host finds them without the programs' symbols.
 
 The rows the mesh covers are a band for each pixel coprocessor ([The bin](#the-bin)).  A pixel program draws its band into a band of colours
 and depths, cleared first, and leaves the colours for the host as the two planes of a WinHCP65Lib view's frame
@@ -49,7 +49,7 @@ vertex from its heaviest bone's item and the others' weighted towards theirs.  A
 table's unsigned operand), and each sum is corrected for it; a matrix byte of 128 or more is a flag that chooses the
 signed half of the table.
 
-My choices (2026-12-12):
+The stage's rules:
 
 - **Weights** are bytes adding up to 256, the remainder going to the heaviest; another bone's weight is at most 127.
   A vertex with no weights gets a bone of its own that leaves it where it was bound.
@@ -82,7 +82,7 @@ triangles made at random, 5 to 225 pixels across, half of them crowded to the to
 for the others'.  Fitted to Goober's alone a cleared strip came out at nearly twice what it costs, and the others' were
 17% out.
 
-My choices (2026-12-15 and 16, DRGViewPlan K2 and K5):
+The bands' rules:
 
 - **This frame's triangles say where the edges go**, not the last frame's cycles, so the PC's C puts them in the same
   places and every byte can still be compared.  A triangle's values at a band's first row are worked out there and not

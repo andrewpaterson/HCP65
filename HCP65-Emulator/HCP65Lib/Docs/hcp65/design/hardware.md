@@ -6,13 +6,13 @@ boards, and what it leaves out.  The program that runs the model is on [The Emul
 
 ## Where the description comes from
 
-There is no specification of the HCP65 other than its boards: the KiCad projects in `Kicad/Computer`, one folder
-per board family (Processor, Main, Memory, SD Card, Audio, Video and the rest; `Component Boards` holds the
-standard daughter boards they share).  The memory map, the on-board registers, the kernel mode logic, the device
-decode and the main memory channel were read from the schematics' netlists (`kicad-cli sch export netlist`) on
-2026-10-31, at my request, and each section of the user pages names the sheet it comes from.  The device boards were
-read the same way as each was emulated (the SD Card Board's on 2026-11-05).  `kicad-cli` rewrites the
-project it exports from, so it is run on a copy (the recipe is in `CLAUDE.md`).
+There is no specification of the HCP65 other than its boards: the KiCad projects in `Kicad/Computer`, one folder per
+board family (Processor, Main, Memory, SD Card, Audio, Video and the rest; `Component Boards` holds the standard
+daughter boards they share).  The memory map, the on-board registers, the kernel mode logic, the device decode and the
+main memory channel were read from the schematics' netlists (`kicad-cli sch export netlist`) on 2026-10-31, and each
+section of the user pages names the sheet it comes from.  The device boards were read the same way as each was
+emulated (the SD Card Board's on 2026-11-05).  `kicad-cli` rewrites the project it exports from, so it is run on a
+copy (the recipe is in `CLAUDE.md`).
 
 Nothing older describes it: `TestHCP650.asm` was obsolete, and the `startup.asm` once quoted beside the compiler
 was another W65C816 machine (Andre's SFT816), not the HCP65.  Neither is in the repositories now.
@@ -21,31 +21,31 @@ The site's build checks the memory map's kernel mode tables and the registers' a
 Address Decode board itself: LogiCim simulates its schematic through every address and mode and prints each chip
 select's ranges (`#!text LogiCim --decode`, `Website/tools/check_decode.py`), and a row that differs fails the build.
 
-Reading the netlists found mistakes in the schematics, which I corrected there on 2026-10-31:
+Reading the netlists found mistakes in the schematics, which were corrected there on 2026-10-31:
 
 | Where | Wrong | Corrected |
 |---|---|---|
 | Processor Board, Address Decode V2 to V3 | The `~Main` labels were the wrong way round | Kernel mode has main memory from `$200000`, user mode all 16MB |
-| HCP65 Kernal Mode | The interrupt depth counter's outputs were labelled in reverse order | I ruled the counter isn't reversed: `#!kicad HCP65 Kernal Mode:IC9`'s Q labels were fixed |
+| HCP65 Kernal Mode | The interrupt depth counter's outputs were labelled in reverse order | The counter isn't reversed: `#!kicad HCP65 Kernal Mode:IC9`'s Q labels were fixed |
 | Main Memory Channel | Each socket's two window bits were swapped | The lower data bit is the low bit of the window |
 | Audio Clock | The DAC's `#!kicad Audio Clock:~WR_B` came from the '138's Y3 | Y5, with A0 kept on Q2: Q1 would change A0 on the same edge that ends each write |
 
 No board had been made then, and these boards' PCBs haven't changed in git since.
 
 Later readings put each board's faults in a file beside its schematic, `<board> Faults.txt` (for example
-`Kicad/Computer/SD Card/SD Card Board/SD Card Board Faults.txt`, first written on 2026-11-05): what is wrong, what
-it does, and the fix.  The emulator follows the boards **as they are meant to work**, not as they are drawn, and a
-header comment says so where the two differ ([`HCP65Lib/HCP65SDCard.h`], [`HCP65Lib/HCP65LCD.h`],
-[`HCP65Lib/HCP65Blitter.h`], [`HCP65Lib/HCP65Graphics.h`], [`HCP65Lib/HCP65Video.h`], [`HCP65Lib/HCP65PS2.h`]).
-When what is meant isn't clear from the schematic, I say, and the ruling goes in the faults file: kernel mode is the
-clearest case (`Kicad/Computer/Processor/HCP65 Kernal Mode/Kernal Mode Faults.txt`).
+`Kicad/Computer/SD Card/SD Card Board/SD Card Board Faults.txt`, first written on 2026-11-05): what is wrong, what it
+does, and the fix.  The emulator follows the boards **as they are meant to work**, not as they are drawn, and a header
+comment says so where the two differ ([`HCP65Lib/HCP65SDCard.h`], [`HCP65Lib/HCP65LCD.h`],
+[`HCP65Lib/HCP65Blitter.h`], [`HCP65Lib/HCP65Graphics.h`], [`HCP65Lib/HCP65Video.h`], [`HCP65Lib/HCP65PS2.h`]).  When
+what is meant isn't clear from the schematic, the faults file says what is meant: kernel mode is the clearest case
+(`Kicad/Computer/Processor/HCP65 Kernal Mode/Kernal Mode Faults.txt`).
 
 ## Kernel mode
 
-The [kernel mode](../memory-map.md#kernel-mode-and-user-mode) rule is mine (2026-10-31, and in full on 2026-11-20): the
-interrupt depth count is zero in user mode and above zero in kernel mode, and kernel mode is
-forced until the Native Latch is set.  The Kernal Mode sheet's gates as drawn do something else (they AND the
-count's bits, and hold kernel mode off once the latch is set); the faults file gives the fixes.
+In the [kernel mode](../memory-map.md#kernel-mode-and-user-mode) rule, the interrupt depth count is zero in user mode
+and above zero in kernel mode, and kernel mode is forced until the Native Latch is set.  The Kernal Mode sheet's gates
+as drawn do something else (they AND the count's bits, and hold kernel mode off once the latch is set); the faults
+file gives the fixes.
 
 [`CHCP65`] decides the mode in one place, [`CHCP65::UpdateMode`]: kernel mode is a non-zero depth or a processor
 that hasn't yet been native.  [`CFastW65C816`] tells it of the bus events that change the count or the latch
@@ -134,7 +134,7 @@ the chunk after the instruction.  Nothing is stepped a cycle at a time.
 
 ### Main memory contention
 
-There is no arbiter on the main memory bus.  My design (2026-11-05) is that contention shuts main memory off:
+There is no arbiter on the main memory bus.  By design, contention shuts main memory off:
 
 - Mainboard Small's Main Memory Full Abort compares the `~Main` lines.
 - Main Memory Small Enable latches Contention until reset, forces main memory off and raises an NMI.
@@ -159,7 +159,7 @@ memory at once, nothing more (read 2026-12-10, `MultiprocessingPlan.txt` B6).
 
 Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator).  A board
 masters the bus in the slot of the processor whose socket it is in, so a DMA meets only that processor:
-[`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor (Q23).
+[`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor.
 
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its
 tests assert contention never happens.  The boards' own bus drivers aren't stopped on the real board; nothing in
@@ -213,10 +213,10 @@ The registers are BCD.  As the datasheet says, they are a copy of the counters m
 12 hour mode, the day of week (which the chip only counts), the alarm, rate and enable registers and the century are
 kept as the chip keeps them.  Reset does nothing.
 
-Where it starts: a description's `<Clock Start="2026-12-11T14:35:02" Battery="Flat"/>` (UTC; a flat battery clears
-BVF and leaves registers of 0, not a date), else the program's [`CHCP65Mainboard::SetClockStart`]: the emulator gives
-the host's time, and the tests leave [`HCP65_CLOCK_DEFAULT_START`], 2026-01-01 00:00:00 (`ClockPlan.txt` Q4).  A
-description written back keeps its `<Clock>` tag as read.
+Where it starts: a description's `<Clock Start="2026-12-11T14:35:02" Battery="Flat"/>` (UTC; a flat battery clears BVF
+and leaves registers of 0, not a date), else the program's [`CHCP65Mainboard::SetClockStart`]: the emulator gives the
+host's time, and the tests leave [`HCP65_CLOCK_DEFAULT_START`], 2026-01-01 00:00:00 (`ClockPlan.txt`).  A description
+written back keeps its `<Clock>` tag as read.
 
 ### Running the processors together
 
@@ -249,28 +249,29 @@ written a sector at a time, the sectors written kept until it is flushed or save
   nybbles, each line's CRC16, end nybble.  The card checks the CRC16s and gives its CRC status and busy on DAT0.
 - ACMD6's bus width is recorded but a read always moves nybbles on four lines, as the board does.
 
-My intent for the board, assuming its faults fixed (2026-11-05): at start up the driver finds the cards in the four
-sockets, switches each to high speed 4 bit mode (up to about 50MHz), and a block read uses all four lanes
-with Counter 24bit as the DMA address, storing a byte every two SD clocks.  The small mainboard runs the MPU, and
-so SD CLK, at about 12.5MHz for testing, and the large mainboard at 25MHz: both within default speed (25MHz at
-most), so high speed is only needed above that.  High speed would also need a faster clock and the read latch moved
-off the rising edge (item 10 of the faults file).
+Once its faults are fixed, the board is meant to work so: at start up the driver finds the cards in the four sockets,
+switches each to high speed 4 bit mode (up to about 50MHz), and a block read uses all four lanes with Counter 24bit as
+the DMA address, storing a byte every two SD clocks.  The small mainboard runs the MPU, and so SD CLK, at about
+12.5MHz for testing, and the large mainboard at 25MHz: both within default speed (25MHz at most), so high speed is
+only needed above that.  High speed would also need a faster clock and the read latch moved off the rising edge (item
+10 of the faults file).
 
 ### The Sound Board
 
-[`CHCP65Audio`] is the board as I was correcting it on 2026-10-31: RAM A plays on the left and RAM B on the right
-through the 8 bit stereo DAC, the interrupt is latched until cleared, and enabling the board loads the
-counter from Start.  Each tick of the sample clock (the crystal divided by 1, 2, 4 or 8) writes a frame to the DAC.
-The frames are kept, unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped
-when it is full) for the host to play on its own thread; [The Emulator](emulator.md#sound) plays them.
+[`CHCP65Audio`] is the board as corrected on 2026-10-31: RAM A plays on the left and RAM B on the right through the 8
+bit stereo DAC, the interrupt is latched until cleared, and enabling the board loads the counter from Start.  Each
+tick of the sample clock (the crystal divided by 1, 2, 4 or 8) writes a frame to the DAC.  The frames are kept,
+unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped when it is full) for the
+host to play on its own thread; [The Emulator](emulator.md#sound) plays them.
 
 ### The Coprocessor Board
 
-[`CHCP65CoprocessorBoard`] is the Coprocessor Board as it is meant to work, with its faults fixed (`Kernal/CoprocessorPlan.txt`
-Q7): up to four W65C816s, each a [`CFastW65C816`] in its own 1MB.  Its registers are `DeviceROM`'s description of
-`#!kicad Coprocessor Board - Main:B12`'s decode: Clear Interrupt `$400`, Flags `$402` (F0 to F3 are each coprocessor's
-`~Reset`), Register `$403` (CAccess0-3 in D0-D3, CRun0-3 in D4-D7), State Low and High `$404` and `$405` (INT0-3, and
-Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating every 32 bytes.
+[`CHCP65CoprocessorBoard`] is the Coprocessor Board as it is meant to work, with its faults fixed
+(`Kernal/CoprocessorPlan.txt`): up to four W65C816s, each a [`CFastW65C816`] in its own 1MB.  Its registers are
+`DeviceROM`'s description of `#!kicad Coprocessor Board - Main:B12`'s decode: Clear Interrupt `$400`, Flags `$402` (F0
+to F3 are each coprocessor's `~Reset`), Register `$403` (CAccess0-3 in D0-D3, CRun0-3 in D4-D7), State Low and High
+`$404` and `$405` (INT0-3, and Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating every 32
+bytes.
 
 - **Memory.**  A coprocessor sees its 1MB again every 16 banks ([`CFastW65C816::SetMirror`]), so its memory is the
   processor's flat block at every bank.  While CAccess *n* is 1 its 1MB is in the board's window (A, then B) at *n* x 1MB
@@ -336,7 +337,7 @@ The board has none of these; they are the emulator's:
   [`CHCP65Mainboard::NeedsWindow`]), its processor devices link its processors and [`CHCP65Machine`] runs them
   together, but the emulator app runs only processor 0 until `MultiprocessingPlan.txt` B5.
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
-  on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after my reroute (DRC shorts), reported on 2026-10-31.
+  on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after a reroute (DRC shorts), reported on 2026-10-31.
 - The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card
   Board, as listed on 2026-11-05 (the file has their state): Fast CLK undriven; the Read Function counters held in
   reset; the DAT-zero inverter's polarity; `~Main RD` and `~Main WD` crossed; 5V into the cards; and likely timing

@@ -26,11 +26,11 @@ was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part D).
 
 ## Drawing
 
-A canvas is an image of a byte a pixel, each an entry of the window palette (the user's ruling, 2026-12-11).  It
-isn't the image WindowLib's other software back ends use, so nothing of SupportLib's draws on it directly:
-[`CWinHCP65Canvas`] overrides every drawing call of [`CNativeCanvas`] and draws in entries.  SupportLib and WindowLib
-could have done it instead (a palette format, index row blitters, fonts coloured for a pair, each text component
-naming its background); done in the back end, behind [`CNativeCanvas`]'s calls, it changes no other platform's code.
+A canvas is an image of a byte a pixel, each an entry of the window palette.  It isn't the image WindowLib's other
+software back ends use, so nothing of SupportLib's draws on it directly: [`CWinHCP65Canvas`] overrides every drawing
+call of [`CNativeCanvas`] and draws in entries.  SupportLib and WindowLib could have done it instead (a palette
+format, index row blitters, fonts coloured for a pair, each text component naming its background); done in the back
+end, behind [`CNativeCanvas`]'s calls, it changes no other platform's code.
 
 - **A box or a pixel** is its colour's entry ([`CWinHCP65Colours::Index`]), written once and copied across its first
   row and down its rows by [`CWinHCP65Screen::Copy`], which hands a copy of 512 bytes or more to the Graphics Board
@@ -57,10 +57,10 @@ The other ways to a byte a pixel were worse: hard edges on every label, each tex
 WindowLib change on every platform, and wrong over anything else), or the parent's pixels copied into the label first
 (stale when the parent changes).
 
-A canvas's pixels read back ([`CWinHCP65Canvas::ReadPixels`], for the redraw check and tests) are colours, as on
-every other platform: a byte each of red, green and blue, each pixel's entry's colour in the window palette
+A canvas's pixels read back ([`CWinHCP65Canvas::ReadPixels`], for the redraw check and tests) are colours, as on every
+other platform: a byte each of red, green and blue, each pixel's entry's colour in the window palette
 ([`CWinHCP65Colours::Colour`], an edge's worked out as the Video Board's driver loads it), and on a transparent canvas
-a byte of opacity, its coverage (the user, 2026-12-12).
+a byte of opacity, its coverage.
 
 When a window presents, nothing is converted and no copy of the screen is kept.  The window's canvas is an image
 the kernal has a handle to ([`CWinHCP65Canvas::GetScreenImage`]), in the window palette.
@@ -77,45 +77,43 @@ draws it in the frame shown at every vertical blank instead.
 ### Colours
 
 The Video Board's palette 0 is the window palette: entry 0 black, entries 1 to 63 the Jewel dark theme's colours in
-[`EThemeColour`]'s order, entries 64 to 255 the edges of text.  [`CWinHCP65Colours`] is given the same colours in
-the same order ([`CJewelTheme::GetDarkColour`]) and a colour that is exactly one of them is that entry, so a panel, a
+[`EThemeColour`]'s order, entries 64 to 255 the edges of text.  [`CWinHCP65Colours`] is given the same colours in the
+same order ([`CJewelTheme::GetDarkColour`]) and a colour that is exactly one of them is that entry, so a panel, a
 border or a selection is the theme's colour to the bit.  Any other colour is the entry of the theme's colour nearest
-it (the user's ruling): 63 comparisons, remembered for the last 64 such colours.  Two theme colours that are the
-same are the first one's entry.  Entry 0 is never a colour's.  [`CWinHCP65Colours::Index`] keeps the last colour it
-was asked for and its entry, the only such cache: a canvas's runs and a font's cels ask for the same colour again and
-again.
+it: 63 comparisons, remembered for the last 64 such colours.  Two theme colours that are the same are the first one's
+entry.  Entry 0 is never a colour's.  [`CWinHCP65Colours::Index`] keeps the last colour it was asked for and its
+entry, the only such cache: a canvas's runs and a font's cels ask for the same colour again and again.
 
-An edge of text is a pair, a text colour on a background, and the palette has 32 of them
-([`VIDEO_WINDOW_PAIRS`]), each with six entries between the background and the text.
-[`CWinHCP65Colours::Edge`] gives the entry for a pixel so much covered by the one over the other; for a pair the
-palette hasn't it is the text or the background, whichever is more of the pixel: hard edges (the user's ruling).
+An edge of text is a pair, a text colour on a background, and the palette has 32 of them ([`VIDEO_WINDOW_PAIRS`]),
+each with six entries between the background and the text.  [`CWinHCP65Colours::Edge`] gives the entry for a pixel so
+much covered by the one over the other; for a pair the palette hasn't it is the text or the background, whichever is
+more of the pixel: hard edges.
 
 ### The theme's images
 
 Drawing the Jewel dark theme's images on the machine took 56 seconds, so they are made on the host and read from the
-card (the user's ruling, 2026-12-11).  [`WinHCP65WriteTheme`] takes a theme made as WindowLib makes it everywhere and
-writes every cel of its button sets, check boxes, scroll bars and images: their pixels packed into one picture of two
-bytes a pixel, the window palette's entry of the pixel's colour and its coverage, then each cel's place in the
-picture, its offsets and its alignment.  [`WinHCP65ReadJewelDarkTheme`] reads the picture into one image and makes
-the cels over it, in a theme whose colours, sizes and menu styles WindowLib makes as always
-([`CJewelTheme::SetColours`], [`CJewelTheme::SetMetrics`]); a canvas draws such a cel's entries as they are.  The
-sets are given their cels through small subclasses here, so WindowLib isn't changed.  The file's layout is in
-[`WinHCP65Lib/WinHCP65Theme.h`].
+card.  [`WinHCP65WriteTheme`] takes a theme made as WindowLib makes it everywhere and writes every cel of its button
+sets, check boxes, scroll bars and images: their pixels packed into one picture of two bytes a pixel, the window
+palette's entry of the pixel's colour and its coverage, then each cel's place in the picture, its offsets and its
+alignment.  [`WinHCP65ReadJewelDarkTheme`] reads the picture into one image and makes the cels over it, in a theme
+whose colours, sizes and menu styles WindowLib makes as always ([`CJewelTheme::SetColours`],
+[`CJewelTheme::SetMetrics`]); a canvas draws such a cel's entries as they are.  The sets are given their cels through
+small subclasses here, so WindowLib isn't changed.  The file's layout is in [`WinHCP65Lib/WinHCP65Theme.h`].
 
-The ruling was a byte a pixel, each image against its own background.  The images keep coverage instead, as
-transparent canvases do, so one image is right on any background.
+The images keep coverage, as transparent canvases do, not a byte a pixel against each image's own background, so
+one image is right on any background.
 
 ### A view
 
 A [`CWinHCP65View`] shows a frame the program draws itself (a 3D view's renderer): its pixels are the program's, in a
-palette of its own or in direct colour (two planes, the indices then the palette numbers), and the kernal is given
-a handle to them ([`CWinHCP65View::SetFrame`]).  The view has no pixels of its own.  When it is drawn it makes its
-part of the window's canvas entry 0, which no colour is ([`CWinHCP65Canvas::DrawHole`]); what the window draws over
-the view afterwards (the view's children, a menu) is entries again.  When the screen is drawn
+palette of its own or in direct colour (two planes, the indices then the palette numbers), and the kernal is given a
+handle to them ([`CWinHCP65View::SetFrame`]).  The view has no pixels of its own.  When it is drawn it makes its part
+of the window's canvas entry 0, which no colour is ([`CWinHCP65Canvas::DrawHole`]); what the window draws over the
+view afterwards (the view's children, a menu) is entries again.  When the screen is drawn
 ([`CWinHCP65WindowFactory::ShowWindow`]) the frame is drawn first and the window's canvas over the view's rectangle
 with entry 0 not drawn, so the frame shows where the window has drawn nothing; the rest of the window's part is drawn
-with every entry, as a window with no view is (the user's ruling, DRGViewPlan D-4: a transparent blit only where
-there is a view).  The canvas has a second handle for that, to the same pixels.
+with every entry, as a window with no view is (a transparent blit only where there is a view).  The canvas has a
+second handle for that, to the same pixels.
 
 Most of a view has nothing over it, and a row of the canvas with nothing in it costs as much to draw as any other, or
 more: a large program's window canvas can be in [low banks](../memory.md#low-banks), each row copied out by the kernal
@@ -133,11 +131,10 @@ view's top left at its own size, over black if it is smaller.  There are [`WIN_H
 
 SupportLib's font is three files, two of them text and one a PNG, and took 26 seconds to read on the machine: the PNG
 inflated and unfiltered, the glyphs and their cels parsed.  The host reads those and writes one file
-([`WinHCP65WriteFont`]): the font's name and sizes, each glyph's key, step and place in the picture in binary, and
-the picture's coverage, a byte a pixel.  [`WinHCP65ReadFont`] makes the same font from it through SupportLib's own
-[`CFontDescription::PutGlyph`] and [`CFont`], its picture four bytes a pixel as SupportLib's reader makes it,
-because SupportLib's blitters draw it.  The file is for the HCP65 only (the user's ruling, 2026-12-11); its layout is
-in [`WinHCP65Lib/WinHCP65Font.h`].
+([`WinHCP65WriteFont`]): the font's name and sizes, each glyph's key, step and place in the picture in binary, and the
+picture's coverage, a byte a pixel.  [`WinHCP65ReadFont`] makes the same font from it through SupportLib's own
+[`CFontDescription::PutGlyph`] and [`CFont`], its picture four bytes a pixel as SupportLib's reader makes it, because
+SupportLib's blitters draw it.  The file is for the HCP65 only; its layout is in [`WinHCP65Lib/WinHCP65Font.h`].
 
 The font is made in the colour it is given, which is the colour its text is drawn in: [`CWinHCP65TextBlitter`] takes
 each pixel of the picture to the palette's nearest colour and its opacity as coverage, and the edge is smooth only if
@@ -176,8 +173,8 @@ factory starts it ([`CWinHCP65Input::StartMouse`]) and shows it when it takes th
 is shown: [`CWinHCP65Input::HasMouse`] is false until then.
 
 Each of the kernal's events has the pointer's place when it happened, and a click is taken there however late the
-window reads it (the user, 2026-12-17, `Kernal/PointerPlan.txt` Q9).  WindowLib takes a button where its window's
-pointer is when it dispatches it, after InputLib's update.  So the input is given out a piece at a time:
+window reads it (`Kernal/PointerPlan.txt`).  WindowLib takes a button where its window's pointer is when it dispatches
+it, after InputLib's update.  So the input is given out a piece at a time:
 
 - An update is given the events up to the first that changed a button or turned the wheel, and those after it while
   the pointer stayed there ([`CWinHCP65Input::NextUpdate`]).
