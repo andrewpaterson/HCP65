@@ -813,6 +813,10 @@ J. Class and method pages
        whose rows wrap to at most two lines, with a Classes row last where the library has class pages (BaseLib and
        SupportLib so far).  A home page without that row fails the build (class_pages.home_page_error), so a
        library gains its row as J6 describes its first class.  GerberLib has no other pages and no class pages yet.
+       "Move the Pages sections to straight after the introduction": done on every home page.  "BaseLib has a
+       Decisions section.  Remove it and don't add it to other Libraries home pages, it reads really strangely":
+       removed, its one fact found nowhere else (C4267) moved into "Sizes on every target"; CommonLibraries'
+       CLAUDE.md says so.
        Images and Drawing's references went to GitHub, not the website's documentation; asked where a reference to
        a class with no class page goes (a. its design page, b. no link, c. GitHub as now), the user chose c: a
        reference to a class or member with a class page links to it, any other to GitHub.  Where a class page's
