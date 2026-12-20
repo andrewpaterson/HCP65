@@ -61,6 +61,7 @@ PURE = re.compile(r'=\s*0\s*$')
 TABLE = '<!-- class-page-table %s %s -->'
 INHERITED = '<!-- class-page-inherited %s -->'
 MEMBER_HEADING = re.compile(r'^#### (\[`)?([^`\s]+::[^`]+?)(`\](\([^)]*\))?)?(?:[ \t]*\{ #([\w-]+) \})?[ \t]*$', re.MULTILINE)
+CLASS_HEADING = re.compile(r'^## \[`([^`\s]+)`\](?:\([^)]*\))?[ \t]*$', re.MULTILINE)
 PAGE_CLASS = re.compile(r'^<!-- class-page (\S+) -->$', re.MULTILINE)
 GENERATED_LINE = re.compile(r'^<!-- class-page(-table|-inherited)? (\S+)(?: (\S+))? -->$', re.MULTILINE)
 ACCESSES = ('public', 'protected', 'private')
@@ -1106,6 +1107,7 @@ def put_generated(markdown, page):
         return '\n'.join(lines)
     if GENERATED_LINE.search(markdown):
         markdown = MEMBER_HEADING.sub(short_heading, markdown)
+        markdown = CLASS_HEADING.sub(lambda match: github_heading(match, State.facts, State.links), markdown)
     found = PAGE_CLASS.search(markdown)
     markdown = GENERATED_LINE.sub(replace, markdown)
     return short_own_members(markdown, found.group(1)) if found else markdown
@@ -1119,9 +1121,22 @@ def short_own_members(markdown, key):
     return own.sub(lambda match: '[`%s`](' % match.group(1), markdown)
 
 
+def github_heading(match, facts, links):
+    """A class page's heading of a class it describes (its own, a helper's) unlinked, with the page's explicit link
+    to its code under it, "GitHub: <file>", the only one to GitHub on the page (DocsPlan.txt J8)."""
+    found = facts.classes.get(match.group(1))
+    if found is None:
+        return match.group(0)
+    heading = '## `%s` { #%s }' % (found.key, slug(found.key))
+    if not links:
+        return heading
+    return '%s\n\nGitHub: [`%s`](%s)' % (heading, found.header.split('/', 1)[1], links.url(found.header, found.line))
+
+
 def short_heading(match):
     """A class page's member heading as its bare name (CBaseMap::Init(int) shows Init, as Javadoc's do), keeping
-    the anchor the full name gives (the summary tables' and other pages' links) and the link to its code."""
+    the anchor the full name gives (the summary tables' and other pages' links); it doesn't link to the code, the
+    class's "GitHub:" line does (github_heading)."""
     opened, full, closed, link, anchor = match.group(1), match.group(2), match.group(3), match.group(4), match.group(5)
     if bool(opened) != bool(closed):
         return match.group(0)
@@ -1129,7 +1144,7 @@ def short_heading(match):
     name = head.rpartition('::')[2]
     anchor = anchor or slug(head)
     if opened:
-        return '#### [`%s`]%s { #%s }' % (name, link or '', anchor)
+        return '#### `%s` { #%s }' % (name, anchor)
     return '#### %s { #%s }' % (name, anchor)
 
 

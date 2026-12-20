@@ -60,7 +60,8 @@ def put_links(markdown, results, offset, links, page=None, places=None, class_pa
     """The page with a link after each resolved reference.  results are hcp65index's for the page's file, whose
     lines are offset more than markdown's (the front matter MkDocs took off); their columns are bytes.  A reference
     to a class or member with a class page links there (places, class_pages.place_links; page is this page's site
-    path), any other to its line on GitHub; so does one in a class page's heading, its own code's place."""
+    path), any other to its line on GitHub; so does one in a class page's heading, which class_pages turns into the page's
+    "GitHub:" line (a class's heading) or leaves unlinked (a member's)."""
     lines = markdown.split('\n')
     by_line = {}
     for result in results:
@@ -73,7 +74,8 @@ def put_links(markdown, results, offset, links, page=None, places=None, class_pa
         encoded = line.encode('utf-8')
         for result in sorted(found, key=lambda result: result.end, reverse=True):
             end = len(encoded[:result.end].decode('utf-8', errors='ignore'))
-            line = line[:end] + '(' + target_url(result, links, page, places, class_page and line.startswith('#')) + ')' + line[end:]
+            url = target_url(result, links, page, places, class_page and line.startswith('#'))
+            line = line[:end] + '(' + url + ')' + line[end:]
         lines[index] = line
     return '\n'.join(lines)
 

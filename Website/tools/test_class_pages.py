@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import class_pages  # noqa: E402
+import code_references  # noqa: E402
 
 FACTS = '\n'.join([
     'helper\tSTile\tCTileGrid\tLib/Maps.h\t9',
@@ -197,9 +198,20 @@ class TestPage(unittest.TestCase):
                               '', '#### CTileGrid::operator ==', '', '#### [`CTileGrid::Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
                               '', '#### Not a member'])
         lines = class_pages.MEMBER_HEADING.sub(class_pages.short_heading, markdown).split('\n')
-        self.assertEqual(['### Public', '#### [`Init`](https://x/Maps.h#L25) { #ctilegridinit }', '#### [`Place`] { #ctilegridplace }',
-                          '#### operator == { #ctilegridoperator }', '#### [`Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
+        self.assertEqual(['### Public', '#### `Init` { #ctilegridinit }', '#### `Place` { #ctilegridplace }',
+                          '#### operator == { #ctilegridoperator }', '#### `Init` { #ctilegridinit-protected }',
                           '#### Not a member'], [line for line in lines if line.startswith('###')])
+
+    def test_github_heading(self):
+        #A described class's heading loses its link, and the class's one link to its code goes under it; a heading
+        #naming no described class is left alone.
+        facts, errors = class_pages.parse(FACTS)
+        links = code_references.Links({'Lib': 'https://github.com/someone/Lib'}, {'Lib': 'main'})
+        markdown = '## [`CTileGrid`](https://x/Maps.h#L18)\n\n## [`STile`]\n\n## [`CGone`](u)\n## Method summary'
+        self.assertEqual('## `CTileGrid` { #ctilegrid }\n\nGitHub: [`Maps.h`](https://github.com/someone/Lib/blob/main/Maps.h#L18)\n\n'
+                         '## `STile` { #stile }\n\nGitHub: [`Maps.h`](https://github.com/someone/Lib/blob/main/Maps.h#L9)\n\n'
+                         '## [`CGone`](u)\n## Method summary',
+                         class_pages.CLASS_HEADING.sub(lambda match: class_pages.github_heading(match, facts, links), markdown))
 
     def test_place_links(self):
         #Each described class and member is found by its declaration: a page's class at its page's top, a helper at

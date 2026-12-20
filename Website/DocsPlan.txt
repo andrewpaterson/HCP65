@@ -1,6 +1,6 @@
 Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S3 and S5 built 2026-12-20, S4 decided 2026-12-20 and left to CommonLibraries' StandardLib/TransientObjectsPlan.txt) and EndChange (left out, keeping F4); J9 planned 2026-12-20 (the index read before a description is written), J9 built 2026-12-20
 Next: the user reviews the pilot again (J8c); then J6 in J8's order, the stable classes only, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: the pilot's pages reviewed again (J8c), re-read under J9b's rule 2026-12-20; where a class page's GitHub link goes (J8); which classes are stable (J6)
+Waiting on the user: the pilot's pages reviewed again (J8c), re-read under J9b's rule 2026-12-20; which classes are stable (J6)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -804,7 +804,9 @@ J. Class and method pages
        Images and Drawing's references went to GitHub, not the website's documentation; asked where a reference to
        a class with no class page goes (a. its design page, b. no link, c. GitHub as now), the user chose c: a
        reference to a class or member with a class page links to it, any other to GitHub.  Where a class page's
-       own GitHub link goes ("probably the only GitHub link should be an explicit GitHub: link") waits on the user.
+       own GitHub link goes ("probably the only GitHub link should be an explicit GitHub: link"): a., one "GitHub:"
+       line under each class's heading (a helper's too), linking to its line; the class and member headings are
+       plain, against a GitHub line under every member's declaration or keeping the linked headings.
   J8d: The map gaps J8c found, decided 2026-12-19 (asked one by one), each with its test, the descriptions and
        images.md's Not done updated as each goes in:
        - Saving: "Save their contents" (asked against saving them empty for their holders to fill again, and leaving
