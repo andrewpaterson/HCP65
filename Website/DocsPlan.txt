@@ -1,6 +1,6 @@
 Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S3 and S5 built 2026-12-20, S4 decided 2026-12-20 and left to CommonLibraries' StandardLib/TransientObjectsPlan.txt) and EndChange (left out, keeping F4); J9 planned 2026-12-20 (the index read before a description is written), J9 built 2026-12-20
 Next: the user reviews the pilot again (J8c); then J6 in J8's order, the stable classes only, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: the pilot's pages reviewed again (J8c), re-read under J9b's rule 2026-12-20; which classes are stable (J6)
+Waiting on the user: the pilot's pages reviewed again (J8c), re-read under J9b's rule 2026-12-20; whether the pilot's other actions described as nouns are rewritten (J9b); which classes are stable (J6)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -900,6 +900,14 @@ J. Class and method pages
        written as fact."  It narrows the reading to the right code; it doesn't guarantee a session reads it right.
        Built 2026-12-20: the five repositories' CLAUDE.md, under their design page line, with what a description is
        and that only the classes the user names as stable are described; J8's description ruling points here.
+       Added 2026-12-20 after the user asked of CBlockMap::Init's "The map, active, as CBaseMap::Init makes it: a
+       block map keeps nothing of its own" whether it meant anything ("add another rule saying descriptions can't be
+       that terse"): "Write each section as sentences a reader new to the class can follow: a function's starts with
+       a verb saying what its body does ("Initialises the map and marks it active", never "The map, active"), though
+       one that only answers a question may start with what it returns ("Whether ...", "How many ..."), and no
+       section leaves its reader to work out what a word stands for from another section."  The pilot's five Init
+       sections were rewritten by it (CommonLibraries); its other noun-phrase sections for actions (the setters, the
+       Add and Create functions, BlitClipped, UsesCelBlitters) wait on the user.
   J9c: The pilot read again under the rule, before the user's J8c review goes on ("re-read the pilot first",
        2026-12-20): CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap and SGeometryCommand, every section,
        with -usages; what changes is committed with its reason, then the user reviews the corrected pages.
