@@ -122,9 +122,10 @@ A driver registers through [`CKernalDriver::SetInterrupt`] and overrides [`CKern
 **Trusted handlers.**  A trusted handler never touches main memory: no process memory, no heap, no multiply or
 divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  The Video Board's is the one exception: it
 moves the pointer in the frames, and the kernal's memory it keeps the image in, but only when [`gbKernalMainBusBusy`]
-says the bus is free, and passes the blank over otherwise (kernal.md's pointer).  An untrusted one is put off: its board
-is quietened through its Flags register, and [`KernalRunPendingInterrupts`] calls it once the read is over; the
-handler turns its board's interrupt back on.  Nothing spins in the dispatch while the bus is busy.
+says the bus is free, and passes the blank over otherwise (kernal.md's pointer).  An untrusted one is put off: the
+dispatch quietens its board itself, through the Flags register in its slot, so deferring needs no driver code, and
+[`KernalRunPendingInterrupts`] calls it once the read is over; the handler turns its board's interrupt back on.
+Nothing spins in the dispatch while the bus is busy.
 
 **Stray devices.**  A device that interrupts with no handler would hold IRQ low for ever.  A board built on the
 Flags & Interrupt board comes out of reset with Enable clear, so a reset pulse silences it until a driver enables
@@ -166,32 +167,11 @@ copies out of the bounce buffer only after its DMA is over.
 
 The sound board's interrupt first went to a kernel call of its own, `KernalAudioWait` (`COP 10`, 2026-11-06); since
 the board has a driver, modplay sleeps in [`KernalDeviceWait`] on the board's counter instead, and calls 6 to 10
-are gone.
+are gone.  The board's handler only signals, and modplay sleeps until it does; the kernal doesn't refill the board
+from the process's buffer.
 
 TestHCP65KernalBoot runs modplay with interrupts on, puts a stray device in socket 3 that starts interrupting once
 modplay plays, and checks it was reset and that main memory never saw contention.
-
-## Decisions
-
-The plan's five questions, all settled:
-
-1. Other interrupts during an SD DMA are dispatched if their handlers are trusted and deferred if not, with a
-   main-bus-busy flag the SD driver sets (2026-11-05).  The recommendation had been to keep them all masked during the
-   DMA; I chose this.
-2. Processes run with interrupts enabled (2026-11-05).
-3. A device that interrupts with no handler is reset, a pulse, not held in reset (2026-11-05).
-4. The dispatch is assembly, the handlers C++ (2026-11-05).
-5. The sound board's handler only signals, and the process sleeps until it does, rather than the kernal refilling
-   the board from the process's buffer.  It was still open when I asked for the dispatch to be built
-   (2026-11-06: "do 1, 2, 3 and 5"), and was built as recommended.
-
-And:
-
-- Every driver quietens its board first, the SD Card Board's handler included (2026-11-05).
-- A board with the Flags & Interrupt board is quietened by the dispatch itself from its Flags address, so deferring
-  needs no driver code (2026-11-05).
-- A deferred board is quietened and marked pending, not left interrupting (2026-11-05).
-- One pass over the devices an IRQ; nothing spins in the dispatch (2026-11-05).
 
 ## Not done
 

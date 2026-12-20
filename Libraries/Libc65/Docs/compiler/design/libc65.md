@@ -177,6 +177,10 @@ cycles against the loop's 1000 to 1170.  Then the loops were unrolled, with the 
 rotated in, and steps chosen by the divisor's size, and the unrolled loop beat the reciprocal everywhere (16 / 16
 bits 177 to 110 cycles, 16 / 8 358 to 274).  The integer divides read no table; INVERT is the soft float's alone.
 
+Reciprocal tables were measured again for 32 / 16 bit divides and for byte divisors (2026-11-06), and the unrolled
+loops were as fast or faster.  A 32 bit divide by an unbounded constant as a multiply (`R816_UMulWide32`) took 566 or
+1210 cycles against the divide's 450 to 480, so it isn't one.
+
 **Tables out of ROM: the split (2026-11-06).**  I ruled that the HCP65's tables don't go in ROM: the start up program
 loads them from the SD card (`\OS\Math\MULT.BIN` and `INVERT.BIN`) into main memory, and the kernal maps them
 into every process at the same address ([`UserLib/UserMathTables.asm`]).  The kernal, its drivers and the start up
@@ -214,8 +218,10 @@ TestStandardLib65.
 
 A coprocessor program ([`CCPP65Builder::SetCoprocessor`]) is compiled with `__HCP65_COPROCESSOR__`, which leaves
 [`Libc65/stdlib.cpp`]'s kernal calls out (the heap's banks, [`__Break`]'s), and [`Libc65/stdlibW65C816.asm`]
-isn't linked.  What else calls the kernal (stdio's device calls, the host file calls) is then a name nothing
-defines, which the link reports with the unit that wants it.  Its heap is given all its memory at once by
+isn't linked.  So a coprocessor program has the freestanding part of Libc65 (the runtime, strings, maths and the
+heap) and no stdio.  What else calls the kernal (stdio's device calls, the host file calls) is then a name nothing
+defines, which the link reports with the unit that wants it: a program that prints fails to link rather than trapping
+at run time.  Its heap is given all its memory at once by
 CoprocLib's start up through `__HeapInit`, as the emulators' is.
 
 ## FAT16 and FAT32 in W65C816 assembly
@@ -237,6 +243,9 @@ Sixteen were found and fixed, each with a test in TestFat32Bugs that fails on th
   written.
 - Queries kept every sector locked (more than 32 sectors gave [`FAT_NO_CACHE_LOCK`]);
   [`CFatVolume::SetTotalFreeClusters`] assigned to itself.
+
+BaseLib's FAT names refuse `+ , ; = [ ]` ([`ILLEGAL_CHARS`]).  That is a policy, not one of the bugs, and was left as
+it is.
 
 TestFatStress checks random operations against a model on a sparse 65600 cluster drive (`CFatTestDrive`).  The C++ was
 then made faster for the code generator (2026-10-30): directory entry times decoded lazily; sector and cluster
@@ -321,35 +330,6 @@ three itself, refusing, so BaseLib's write path isn't linked into it.
 The compiled write path is 31,952 bytes from `FatVolume.cpp` and 2,964 from `FatFile.cpp` (Release).  TestBaseLib65's
 FAT tests on the W65C816 run the two halves together.
 
-## Decisions
-
-- [`Libc65/softfloat.cpp`] stays as the reference; the 65C64's IEEE 754 floats are assembly written for speed
-  (2026-10-23), then the doubles (2026-10-23).  The assembly stays bit exact with the C++.
-- A B that isn't 0 when `#!text div` starts is the dividend's top half, defined behaviour (2026-10-24).
-- The string functions in assembly, and a small constant [`memcpy`] copied in place (2026-10-24).
-- [`CTrueMallocator`] is standalone so Libc65 links it without the rest of BaseLib (Claude's choice, 2026-10-24,
-  not ruled on: [Memory](../../libraries/baselib/memory.md#decisions)).
-- Garth Wilson's tables (2026-10-29): multiply first; divide by a 128KB slice of INVERT if it measured faster; no lazy
-  loading of tables; a table linked only if used; [`CIntelHex`] in BaseLib; ATAN's and LOG2's shared
-  word kept ("trust garth"); 512KB of ROM, so the trig and log tables stay in the file system.
-- The W65C816's string routines may change their own code: it runs in RAM (2026-10-29).
-- The W65C816's soft float in assembly (2026-10-30), then tuned with MULT and INVERT (2026-10-30).
-- FAT32 as the code generators' real-world benchmark, kept apart from TestFat32, and its bugs fixed (2026-10-30).
-- BaseLib's FAT code in W65C816 assembly with the C++'s linker interface (2026-10-31); FAT12 dropped from both
-  (2026-10-31); a switch between the assembly and the C++, now [`CCPPCompileOptions::SetAssemblyUnits`] (I asked,
-  2026-10-31).
-- BaseLib's FAT names refuse `+ , ; = [ ]` ([`ILLEGAL_CHARS`]): a policy, left as it is (2026-10-30).
-- The HCP65's tables are loaded from the SD card, not in ROM; the kernal and the start up program link the runtime
-  without them; only INVERT's upper half is loaded (2026-11-06).
-- Measured and dropped: integer divides by reciprocal tables (16 bit, 32 / 16 bit, and for byte divisors, 2026-10-29
-  and 2026-11-06: the unrolled loops are as fast or faster); a 32 bit divide by an unbounded constant as a multiply
-  (`R816_UMulWide32` 566 or 1210 cycles against the divide's 450 to 480); choosing a multiply routine from compile
-  time bounds (-0.19%, not worth a second bounds analysis).
-
-- A coprocessor program has the freestanding part of Libc65 (runtime, strings, maths, heap) and no stdio: Libc65's
-  kernal calls are left out of its link, so one that prints fails to link rather than trapping at run time (Claude's
-  choice, 2026-12-09, CoprocessorPlan.txt C3).
-
 ## Not done
 
 - Why the FAT assembly is slower than the compiled C++ (above): profiles were taken (`TEST_PROJECT65_PROFILE`) but
@@ -367,3 +347,5 @@ FAT tests on the W65C816 run the two halves together.
   assembly).
 - TestFat32, TestFatBench, TestFatStress and TestFat32Bugs are left out of the default TestBaseLib65 runs for their
   time; `TEST_PROJECT65_ONLY` runs them.
+- [`CTrueMallocator`] standing alone, so that Libc65 links it without the rest of BaseLib, is still to be confirmed
+  ([Memory](../../libraries/baselib/memory.md#ctruemallocator)).

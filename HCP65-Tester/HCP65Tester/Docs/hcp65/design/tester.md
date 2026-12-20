@@ -33,22 +33,13 @@ reads them back twice.
 
 ## The window
 
-`CTesterApp` ([`HCP65Tester/TesterApp.h`]) is a rooted application object that owns the window, "HCP65 Board
-Tester", 1280 by 800, in the dark Jewel theme's panel colour.  It has no components: its tick
+`CTesterApp` ([`HCP65Tester/TesterApp.h`]) is a rooted application object that owns the window, as the emulator's is:
+"HCP65 Board Tester", 1280 by 800, in the dark Jewel theme's panel colour.  It has no components: its tick
 ([`HCP65Tester/TesterWindowTick.h`]) does nothing.  It redraws only what changed, and `HCP65_TESTER_VERIFY_REDRAW`
 checks each partial paint against a whole one.  Each platform's `main` makes the native window factory and runs the
 app: [`HCP65Tester/HCP65Tester_Windows.cpp`] on Windows (WinGDI) and [`HCP65Tester/HCP65Tester_Linux.cpp`] on Linux (X11).
 The Linux build (CMake, or `rake build` and `rake run`) is the window alone: the board descriptions and the serial
 port are Windows only.
-
-## Decisions
-
-- The tester should look like Logicim, in IntelliJ IDEA's style, with Logicim's components (2026-10-23).
-  A window of that kind (menus, a toolbar, Subcircuits and Simulations tool windows, a circuit canvas, a status bar
-  and Logicim's dialogs) was built for it in October 2026 but isn't in this repository: the tester's window has
-  been empty since the tester came into it (2026-11-01).  That user interface is now the LogiCim program's, in the
-  LogiCim repository (`LogicimWindowContent`).
-- The tester is a rooted application object that owns its window (2026-11-03), as the emulator is.
 
 ## Not done
 
@@ -56,6 +47,11 @@ port are Windows only.
   `WinMain`; the test board's loop reads the pins back but doesn't compare them with what it wrote; the Address
   Decode board's test (`TestAddressDecode`) isn't called.
 - The board under test, the port and the test are chosen in the code: nothing in the window shows or chooses them.
+- The window is meant to look like Logicim's, in IntelliJ IDEA's style, with Logicim's components.  A window of that
+  kind (menus, a toolbar, Subcircuits and Simulations tool windows, a circuit canvas, a status bar and Logicim's
+  dialogs) was built for the tester in October 2026 but isn't in this repository: the tester's window has been empty
+  since the tester came into it.  That user interface is now the LogiCim program's, in the LogiCim repository
+  (`LogicimWindowContent`).
 - Boards are described in C++; the KiCad schematics, which already say what is on each connector, aren't read.
 - The serial port is Windows only, so the Linux build can't drive a tester.
 - `Resources` still holds a font and `PrideAndPrejudice.txt` from the October window, which nothing reads.

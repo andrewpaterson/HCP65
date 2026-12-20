@@ -63,7 +63,8 @@ unit; the W65C816's assemblers wrote the same objects from 2026-10-25.
 ### One base, two processors
 
 I asked for the assembler on 2026-10-23, with CppParserLib's structure (now CppCompilerLib) as the model:
-a tokeniser, then a parser that writes as it goes.  It was the 65C64's only.  When the W65C816 back end needed one,
+a tokeniser, then a parser that writes as it goes.  It was the 65C64's only, and a working assembler from the start,
+not a skeleton.  When the W65C816 back end needed one,
 I chose the same style for it (2026-10-25), so what isn't an instruction moved into a base class both extend:
 
 | Class | Does |
@@ -357,39 +358,6 @@ others, described in [Worked Examples](../../65c64/examples.md)) run on the emul
 calculation in C++.  The expected encodings were worked out by hand from the instruction sheet.  It also assembles
 every `asm` block on the site's 65C64 pages.
 
-## Decisions
-
-- The assembler: CppParserLib's structure, the 65C64 only at first, a working assembler not a skeleton (2026-10-23).
-  Its syntax was approved by me the same day, ruling by ruling; they are in [`Assembler65Lib/Assembler65C64Syntax.txt`]
-  and not repeated here.
-- The W65C816 assembler in the 65C64 assembler's style, writing the same objects for the same linker (2026-10-25,
-  `W65C816.txt` question 4); its rulings in [`Assembler65Lib/AssemblerW65C816Syntax.txt`].  So one base
-  class has everything but the instructions.
-- A processor's name in everything that is only that processor's; plain `Asm65` for what both share (2026-10-31; the
-  W65C816 spelling from 2026-11-13).
-- C is the real program counter and never a value (2026-10-23), so nothing relocatable is fixed at assembly time.
-- The linker in Assembler65Lib; addresses it places assembled at 32 bits with `:16` the opt-in, range checked by
-  the linker; `.org` for absolute mode only; an object a chunk file of sections, symbols and relocations, a library
-  a pack file of objects (2026-10-23).
-- Unused sections removed, with the caution that much global data will look used (2026-10-23); libraries pulled only for
-  used sections.
-- Lazy units are never dropped once loaded (2026-10-23), tested on a simulated drive first.
-- Seldom code chosen by hand, by its entries (2026-12-11, `Kernal/SeldomCodePlan.txt` Q1); Claude's choices, not ruled
-  on: rodata moving with it, the trampolines, the forbidden roots.
-- Bank 0 holds only the stack, the direct page, the vectors and their stubs (2026-10-25): only sections with an address
-  go there.
-- The source read a line at a time, so an assembly is never all in memory (2026-10-31).
-- No debug records in an object compiled for the HCP65: 14.7 KB of kernal (2026-11-23).
-- What a toolchain's parts share and the interfaces they implement are CommonLibraries' AssemblerLib, this library
-  the 65's implementation, so CommonLibraries needs nothing of HCP65's (2026-12-07 to 09,
-  [AssemblerLib](assemblerlib.md)): the profile, the line table, the debug records and info and a stack walk's frames
-  moved there, renamed without the 65; the processors, registers and kinds of entry the records number stayed here
-  ([`CAsm65DebugProcessor`]).
-- Claude's choices of 2026-10-23, never ratified by me and kept since: implicit externals; a section's kind from its
-  name; the `comdat` syntax; bss writes no bytes, so a start up clears it; one shared stub for every missing name.
-  A label before `.section` was first bound in the new section, as with `.org`; since 2026-11-16 it binds in the
-  one it was written in (the vtable bug above).
-
 ## Not done
 
 - The 65C64 assembler's mnemonic table is its own, not shared with MicroprocessorLib's [`C65C64InstructionFactory`]
@@ -400,3 +368,7 @@ every `asm` block on the site's 65C64 pages.
 - Not ruled by me: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket group of
   one operand being an error (Claude's reading).
 - [`Assembler65Lib/W65C816Names.txt`]'s two open items.
+- Not confirmed yet, though kept since 2026-10-23: implicit externals, a section's kind from its name, the `comdat`
+  syntax, bss writing no bytes (so a start up clears it), and one shared stub for every missing name.
+- Not confirmed yet for seldom code (chosen by hand, by its entries): its rodata moving with it, its trampolines and
+  the forbidden roots.

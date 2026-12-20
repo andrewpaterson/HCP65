@@ -48,7 +48,8 @@ code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.  `KernalLa
 ### The seldom code, OS3.SYS
 
 Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`, in main memory
-([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`).  It is what only the seldom entries lead to
+([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`), which runs as fast as MPU RAM and so must be fitted.  The
+satellites call MPU0's one copy rather than load copies of their own.  It is what only the seldom entries lead to
 ([Seldom code](../../65c64/linking.md#seldom-code)).  The seldom entries (`HCP65Kernal.vcxproj`'s `SeldomEntries`)
 are:
 
@@ -108,7 +109,8 @@ The linker checks the bus rule: nothing the roots in `SeldomForbidden` reach may
 interrupt handlers' entries and the exports a driver may call from its interrupt handler.  The exports that use main
 memory or the SD card are a second table that isn't a root, so they may reach seldom code; a driver may call them
 only from its calls ([Drivers](#drivers)).  They copy to and from a process, use the main memory heap and copies, load
-a coprocessor's program and copy the maths tables.
+a coprocessor's program and copy the maths tables.  As one root, the exports table kept the FAT write path, which
+loading a coprocessor's program reaches, out of the seldom code.
 
 The linker's walk follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a
 section of its own.  Each is kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take
@@ -135,6 +137,7 @@ error.  It is also built without the maths tables (`MathTables="false"`), so its
 main memory, which matters while the SD Card Board's DMA has it
 ([Interrupts](interrupts.md#main-memory-contention)).  The kernal loads the tables into main memory the first time a
 program linked with them starts (its `UserStart` asks, [`KernalLoadMathTables`]), and INIT asks too ([Libc65 Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).
+A program that can't have them goes on: it has whatever memory holds there.
 
 What else keeps it small:
 
@@ -198,7 +201,6 @@ SD card and the file system, and MPU1 and MPU2 are satellites.  `main` asks NMI 
 ([`KernalProcessorNumber`]).  MPU0 starts the satellites once its card is mounted and its late code loaded
 ([`KernalStartSatellites`]): it can't simply let them boot, as their boot loaders can't reach the card, so it
 puts OS.SYS and OS2.SYS in main memory as a boot block for them to copy ([Starting Up](../boot.md#on-mainboard-full)).
-Decisions:
 
 - The boot block is where the tables go later, the first memory board's first banks, at a place a satellite's
   boot loader can find without being told (Q14, Q22).  Its four banks hold the largest OS.SYS and OS2.SYS
@@ -219,7 +221,7 @@ a satellite with an NMI, its Break 2, through the Processor Full Device; a satel
 Small Device's request, MPU0's device 7 interrupt, whose handler signals every satellite in turn, so MPU1 and MPU2
 reach each other through MPU0.  A satellite's kernal answers its messages and otherwise waits
 ([`KernalSatellite`]); after the satellites are up MPU0 checks it all and says what it found in the status's
-`uiMessages` ([`KERNAL_MESSAGES_PONG`]).  Decisions:
+`uiMessages` ([`KERNAL_MESSAGES_PONG`]).
 
 - A message is 16 bytes: a type, the sender, a tag and 12 bytes of data; a queue holds 16.  A full queue is the
   sender's to deal with ([`KernalSendMessage`] returns false).
@@ -245,7 +247,7 @@ A call for something MPU0 owns, the files, goes to it as a message (C4, [`Kernal
 page and registers go in its processor's [`SKernalForwardedCall`], and MPU0 runs the ordinary call
 ([`KernalRunForwardedCall`]) as the process whose page it is, one of the two kept for the satellites ($F0 for MPU1,
 $F1 for MPU2), with the caller's page copied in.  So the copies to and from the caller's memory, the low bank copier
-and the drivers work unchanged.  Decisions:
+and the drivers work unchanged.
 
 - Each processor runs the calls forwarded to it in its forwarding context (Q25, [`KernalStartForwarding`],
   [`KernalForwardMain`]): a scheduler entry that isn't a process, `$F0`, with a kernal stack of its own
@@ -272,7 +274,7 @@ its sockets, 16 and 17, in the shared area ([`SKernalSharedBoard`]).  MPU0 reads
 from the card into its main memory heap and has the satellite load it ([`KernalSendDriver`]); the satellite loads it
 with the same loader as MPU0's, reading the module from memory instead of the card ([`KernalLoadDriverFrom`]).
 [`KernalDeviceInfo`] lists MPU0's boards, then the satellites' ([`KernalSatelliteBoard`]), with the processor's number
-above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
+above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.
 
 - A satellite that isn't up when MPU0 checks them (not fitted, or not answering) is left out, and so are its boards.
 - The loader is late code, as on MPU0, and a satellite runs no late code of its own to reach it: MPU0 puts the
@@ -322,7 +324,7 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.  Decisions:
 Main memory's banks are MPU0's to give (C9, [`Kernal/KernalMemory.h`]): it keeps the tables, and gives a satellite a
 pool of banks when the satellite asks ([`KernalGiveSatelliteBanks`]).  A satellite's tables have only its pool's banks,
 and its main memory heap is its own, from them: when the heap has no room, [`KernalMainMalloc`] asks MPU0 for at least
-[`KERNAL_POOL_BANKS`] more ([`KernalAskForBanks`]) and tries again.  Decisions:
+[`KERNAL_POOL_BANKS`] more ([`KernalAskForBanks`]) and tries again.
 
 - A bank in a satellite's pool is a use of its own in MPU0's tables ([`KERNAL_BANK_SATELLITE`]), not an owner: an
   owner is a process's ID or a shared block's, and a shared block's 1 and 2 would read as MPU1 and MPU2.
@@ -381,7 +383,7 @@ whichever processor the program is on ([`Kernal/KernalCopyShare.h`], `Kernal/Bli
 board copies in its own processor's slot of main memory's clock, so three can copy at once without meeting.  MPU0
 shares the copies out, since a satellite's screen calls and its calls for a coprocessor come to it anyway: the Video
 Board's driver and the Coprocessor Board's give it rows ([`KernalShareRows`]) or a copy ([`KernalShareCopy`]), and
-wait for all of them ([`KernalFinishCopies`]) before they answer.  Decisions:
+wait for all of them ([`KernalFinishCopies`]) before they answer.
 
 - A job is as many rows as take the time of one copy of [`KERNAL_COPY_JOB_COUNT`] bytes, 2,048, counting
   [`KERNAL_COPY_ROW_BYTES`] for each row's own cost: as long as a satellite's other boards can wait for their
@@ -531,6 +533,10 @@ program's bank 0 as it switches to the slot, and the compiler adds that word to 
 
 UserLib makes the thread's objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from
 the thread's own exit list in [`KernalEndThread`].
+
+A program's threads run on its own processor, which may be any processor of the Full Mainboard.  StandardLib's locks
+are only in programs that ask for threads, by a define hcp65build passes to the libraries a program links
+([Kernel Calls](../kernel-calls.md#threads)).  A break stops every thread (all-stop).
 
 A static local the threads share has a guard recording which thread makes it.  Another thread reaching it sleeps on
 the guard with the same wait on an address a lock uses, until the maker wakes it
@@ -711,9 +717,10 @@ has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [
   mounts none, so it takes none of the kernal's heap.  A card without a volume is listed until a path into it finds
   none, and isn't after; an empty socket isn't brought up.  `df` without a path mounts the cards it reports
   ([`KernalMountReadyCards`]).
-- [`KernalUnmount`] ([`KernalUnmountCall`]) refuses while a file on the card is open, else unmounts it (FAT32's
-  free count and every cached sector written) and lets the card go ([`CKernalSDCardBoard::TakeDownCard`]), so it can
-  be taken out; the next path that reaches it brings it up and mounts it again.
+- [`KernalUnmount`] ([`KernalUnmountCall`], the shell's `umount`) refuses while a file on the card is open, else
+  unmounts it (FAT32's free count and every cached sector written) and lets the card go
+  ([`CKernalSDCardBoard::TakeDownCard`]), so it can be taken out; the next path that reaches it brings it up and
+  mounts it again, as a different card may have been put in.  Unmounting a card that isn't mounted succeeds.
 - A rename from one card to another fails, as FAT moves an entry only within its volume; the shell's `cp` copies.
   The kernel flushes every mounted volume after a call that changes one ([`KernalFlushVolumes`]).
 - [`KernalVolumeInfo`] ([`KernalVolumeCall`], the shell's `df`) gives a volume's size and free space.  The free
@@ -878,14 +885,14 @@ and mirrored from an image.
 
 ## The real time clock
 
-The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with
-A4 set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It
-holds UTC (`ClockPlan.txt` Q1); the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up
-has scanned the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM,
-and its control, flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in
-24 hour mode with no daylight saving and no interrupts, never writes the time, and records in the status
-(`uiClock`) whether it is there and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls
-are carried to MPU0 as [`KernalGiveConsole`]'s are.
+The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with A4
+set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It holds UTC (`ClockPlan.txt`
+Q1), which only the shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the
+start up has scanned the devices, finds it by what device 2 reads when the scan found nothing there: it has no device
+ROM, and its control, flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it
+in 24 hour mode with no daylight saving and no interrupts, never writes the time, and records in the status
+(`uiClock`) whether it is there and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls are
+carried to MPU0 as [`KernalGiveConsole`]'s are.
 
 [`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)).  It only
 moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
@@ -925,87 +932,6 @@ table, the bit banging in assembly, the forward seek, 4KB clusters, CMD18, DMA s
 staging buffer, the song's patterns are read a pattern at a time ([`MODReadPatterns`]), and the banks a process is
 given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
-## Decisions
-
-- The start up in W65C816 assembly, the rest C++ through the project's compiler (2026-10-31).
-- The processor's clock is measured at boot against the timer, rounded to the nearest kHz, and programs ask for it
-  with a kernel call, [`KernalGetClockRate()`]; the emulator's is the description's `<Mainboard ClockRate>`, 20MHz
-  without it (2026-12-18).
-- Kernel calls are `COP n` with the call in the signature byte; `BRK` is kept for breakpoints (2026-10-31).
-- Four processes, IDs `$FC` to `$FF`, with the remap table at the top of MPU RAM bank 7 (2026-10-31); since
-  2026-12-09 up to 13 with a scheduler (`MultiprocessingPlan.txt` Q2 to Q8: round robin with the foreground woken
-  first, short turns, a background console that drops writes, started programs that outlive their parent).
-- Processes share memory in whole banks at a bank each chooses, holding offsets rather than pointers, freed by the
-  last unmap; no threads then (`MultiprocessingPlan.txt` Q7, 2026-12-09; built 2026-12-10).  Any process given a block's
-  ID may map it, up to 8 blocks, cleared when made (Claude's choices, `MultiprocessingPlan.txt` Q19; not ruled on).
-- Threads (`ThreadsPlan.txt` Q1 to Q9, 2026-12-12 and 2026-12-13; built from 2026-12-13): one address space, bank 0
-  too, the stacks rooms in it; thread_local in the compiler; the timer doesn't switch from code with I set, for up
-  to a turn more; StandardLib's locks only in programs that ask for threads, by a define hcp65build passes to the
-  libraries a program links; a break stops every thread (all-stop); `<thread>`, `<mutex>` and
-  `<condition_variable>` later, with the rest of the library; threads on their program's processor, any processor of
-  the Full Mainboard; the thread calls seldom or resident by how often they run.
-- Bank 0 holds the stacks, the direct page and the vectors and stubs, no code (2026-10-31).
-- Seldom code in main memory, chosen by hand, with every FAT feature the kernel leaves out; main memory runs as fast
-  as MPU RAM and must be fitted; late code stays in bank 7 (`SeldomCodePlan.txt` Q1, Q2, 2026-12-11).  The
-  satellites call MPU0's one copy instead of copies of their own (Claude's choice, QB1; not ruled on).  BaseLib's FAT
-  assembly is pared down to the reading, and the write path is the compiled C++ in the seldom code (2026-12-11:
-  the assembly "exists only because the compiled code didn't fit").
-- The exports a driver may call only outside its interrupt handler, those using main memory or the SD card, are a
-  table of their own, so they may reach seldom code (Claude's choice, `SeldomCodePlan.txt` D, 2026-12-11; not ruled
-  on): the exports table as one root kept the FAT write path, which loading a coprocessor's program reaches, out of
-  the seldom code.
-- The real time clock holds UTC and the kernel keeps a zone (`ClockPlan.txt` Q1); [`time_t`] is 64 bits (Q2); only the
-  shell's `date` sets it (Q3) (2026-12-11).  The kernel only moves its registers and Libc65 does the sums, and the
-  shell, not the kernel, keeps the zone on the card (Claude's choices for the kernel's room, 2026-12-11; not ruled
-  on).
-- Executables are Assembler65Lib objects with placed sections and an absolute `UserStart` (2026-10-31).
-- Chunk files may be read and written without hashes, so the kernal needs no MD5 (2026-10-31: "Allow Chunkfiles
-  without hashes").
-- The kernal links only the system allocator, not BaseLib's global memory: about 24KB (2026-10-31).
-- No floats in the kernal: a build error since 2026-11-06.  The kernal and the boot loader are built without the
-  maths tables, which the start up program loaded (2026-11-06).  Since 2026-12-03 the kernal loads them when a program
-  linked with them first asks at its start (my answer: "UserStart asks the kernal to load them."; HCP65-IDE's
-  TestBaseLibOnHCP65Plan.txt question 10).  A program that can't have them goes on: it has whatever
-  memory holds there, as before.
-- A process sees the maths tables at `$FB`–`$FE`, its code and data go anywhere below them, and its heap starts at
-  `$20` or after the program if that is higher (2026-12-02: "user programs can map those banks to `$FB`-`$FE`";
-  HCP65-IDE's TestBaseLibOnHCP65Plan.txt questions 6 to 8).
-- The Video Board sits at the top of main memory, window 3 (`$C00000`–`$FFFFFF`): private boards get their windows
-  first, from 3 down, and memory boards the rest, window 0 last (2026-12-03: "the video board should sit at the top of
-  memory (12MB to 16MB); in part because those addresses decode faster on it").  Kernel mode must reach
-  both halves of a private board's window (the Video Board's pixels and their palette numbers), and it can't reach
-  window 0's lower 2MB.  Until then the memory boards came first, so a Video Board and three Memory Boards left the
-  Video Board window 0, where its driver couldn't draw, and a memory board in window 0 gave processes banks `$01` to
-  `$1F`, which the kernal couldn't load or write; now those banks aren't given (HCP65-IDE's
-  TestBaseLibOnHCP65Plan.txt T3).
-- Executables are read straight from the card into the process's banks, not into the kernal's heap (2026-10-31):
-  an executable can be bigger than the heap.
-- Process banks aren't cleared; the emulator's fill mode shows memory nothing wrote instead, done by the emulator
-  rather than the W65C816 (2026-11-06: "Stop zeroing memory on startup").
-- Every process's bank 0 has a copy of the kernal's vectors, because the vector pull's first byte is read in user
-  mode (2026-11-20).
-- The ROM is a boot loader and the kernal is OS.SYS on the card, so the kernal changes without reprogramming the
-  flash; the boot loader shares the kernal's start up units (2026-11-16).
-- Drivers other than the SD Card Board's are relocatable modules on the card, named by the board's device ROM, and
-  link against an export table (2026-11-06).
-- The kernal tells the emulator by `WDM`, a no-op on a real W65C816, not through a debug board (2026-11-08).
-- Images are flat, in the program's own heap, with kernal handles; SFT blits stay for the console and one-off
-  pictures (planned 2026-11-21, built 2026-11-22).  Maki stays an SFT blit in the Sprites demo (2026-11-22).
-- Stack and NULL canaries in the program's bank 0, checked at every call (planned 2026-11-21, built 2026-11-22).
-- The emulated SD Card Board works as intended, not as drawn (Claude's choice, 2026-10-31; not ruled on).
-- Open files' cluster buffers are in main memory, not the kernal's heap, and a program starts in its executable's
-  folder (2026-12-03, HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
-- Every SD card a volume, a directory of the system card's root named by its socket, mounted when a path first
-  reaches it and unmounted by a call (`SeldomCodePlan.txt` E, 2026-12-11).  A listing of the root lists the cards that
-  came up without mounting them (the user, 2026-12-12, QE1: mounting there was an unexpected side effect).  Claude's
-  choices, not ruled on: a listing doesn't bring up an empty socket's card, nor list one that had no volume (a path
-  tries it again); unmounting lets the card go, so the next path brings it up again, as a different card
-  may have been put in; unmounting a card that isn't mounted succeeds.
-- A card's free space is counted from its FAT once after it is mounted, not taken from FAT32's info sector, and the
-  shell's commands are Linux's `umount`, `mkfs` and `df` (the user, 2026-12-12, `SeldomCodePlan.txt` QE3 and QF6).
-  Formatting is FAT32 unless the card is too small (Claude's choice, F4); a partition table and mkfs asking first are
-  ruled for but not built (QF4, QF5).
-
 ## Not done
 
 - The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
@@ -1018,9 +944,11 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
 - The clock's alarm and periodic interrupts aren't used.
+- `<thread>`, `<mutex>` and `<condition_variable>` aren't built; they are to come with the rest of the library.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
+- Formatting writes no partition table, and the shell's `mkfs` doesn't ask first; both are wanted but not built.
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.  About 32ms a
   sector (2026-12-12, measured formatting): 16KB a second, and a minute to format a 512MB card.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.

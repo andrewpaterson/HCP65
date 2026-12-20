@@ -14,6 +14,9 @@ decode and the main memory channel were read from the schematics' netlists (`kic
 read the same way as each was emulated (the SD Card Board's on 2026-11-05).  `kicad-cli` rewrites the
 project it exports from, so it is run on a copy (the recipe is in `CLAUDE.md`).
 
+Nothing older describes it: `TestHCP650.asm` was obsolete, and the `startup.asm` once quoted beside the compiler
+was another W65C816 machine (Andre's SFT816), not the HCP65.  Neither is in the repositories now.
+
 The site's build checks the memory map's kernel mode tables and the registers' addresses against the HCP65 MPU
 Address Decode board itself: LogiCim simulates its schematic through every address and mode and prints each chip
 select's ranges (`#!text LogiCim --decode`, `Website/tools/check_decode.py`), and a row that differs fails the build.
@@ -116,9 +119,10 @@ keeps those taken out, with their memory and cards, for when the same kind is as
 ### Time
 
 The processor's clock is the time: every board is driven by CPU cycles.  [`HCP65_DEFAULT_CLOCK_RATE`]
-([`HCP65Lib/HCP65.h`]) is 20MHz, the board's MPU clock; the description's `<Mainboard ClockRate>` gives every processor another as
-[`CHCP65Mainboard::PlugIn`] plugs its boards in ([`CHCP65::SetClockRate`]), and the kernal measures whichever it is
-as it starts.  A board with its own clock converts with
+([`HCP65Lib/HCP65.h`]) is 20MHz, the board's MPU clock, an LTC6903 (25MHz until 2026-12-18).  The emulator keeps it
+although the small mainboard being built runs at about 12.5MHz.  The description's `<Mainboard ClockRate>` gives
+every processor another as [`CHCP65Mainboard::PlugIn`] plugs its boards in ([`CHCP65::SetClockRate`]), and the
+kernal measures whichever it is as it starts.  A board with its own clock converts with
 [`CHCP65::DeviceTick`] and [`CHCP65::CycleOfDeviceTick`] (the UARTs' oscillators, the VIAs' PHI2, the PS/2 lines'
 microseconds), or [`CHCP65::CrystalTick`] for the 32.768kHz crystal (the NMI timer and the sound board).
 
@@ -279,7 +283,8 @@ Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating ev
   flat block catches it at any mirror).  The board interrupts while Enable, the interrupt enable and any INT are on:
   the Flags & Interrupt's latch is set on every Main CLK while `~INT` is low, so Clear Interrupt alone doesn't quieten
   it, and clearing INT *n* (Clear *n*) or the interrupt enable does.
-- **Time.**  The coprocessors' clock is the board's oscillator, 36MHz unless the machine file says otherwise.
+- **Time.**  The coprocessors' clock is the board's oscillator, 36MHz unless the machine file says otherwise
+  (40MHz until 2026-12-18).
   [`CHCP65CoprocessorBoard::CatchUp`] runs each running coprocessor its clock's share of the CPU's cycles, as
   [`CHCP65::DeviceTick`] converts them, before every access to the board and at the end of every run chunk.  While one
   runs and the board may interrupt, [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every
@@ -295,10 +300,10 @@ Q0-Q3, the coprocessors fitted), and Clear 0 to 3 `$404` to `$407`, repeating ev
   ([`CHCP65CoprocessorBoard::SetProfiler`], P2) runs an instruction at a time, each described to the profiler.
 
 In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
-`ClockRate` (in Hz, default 40000000):
+`ClockRate` (in Hz, default 36000000):
 
 ```xml
-<Board Socket="3" Type="Coprocessor Board" Coprocessors="4" ClockRate="40000000"/>
+<Board Socket="3" Type="Coprocessor Board" Coprocessors="4" ClockRate="36000000"/>
 ```
 
 The coprocessors run on the runner's thread with the CPU.  Measured on 2026-12-09 (TestHCP65Lib's
@@ -324,29 +329,6 @@ The board has none of these; they are the emulator's:
   copier no user mode breakpoints or data watches).  A real W65C816 runs `WDM` as a two byte no-op, so the kernal runs the same on the board.
 - Fill mode ([`CHCP65::SetMemoryFill`]): MPU RAM and main memory read `$CC` until written, and each bank the kernal
   gives a process is filled again, so a program that reads memory it never wrote doesn't see a lucky zero.
-
-## Decisions
-
-- The memory map, registers and decode are what the KiCad netlists say (2026-10-31); where a sheet and my intent differ,
-  my ruling, recorded in the board's faults file.
-- Kernel mode is a non-zero interrupt depth, forced until the Native Latch (2026-10-31; the Kernal Mode sheet's gates
-  are wrong).  The vector's first byte is read in the interrupted mode and every process's bank 0 has
-  the kernal's vectors (2026-11-20).
-- The schematic corrections of 2026-10-31 above (mine): the `~Main` labels, the depth counter's labels (not reversed),
-  the channel's bit pairs, the Sound Board's DAC write moved to Y5 with A0 kept on Q2.
-- The SD cards run in 4 bit mode, in four sockets; never "simplified" to SPI or 1 bit (2026-11-05).
-- Contention is meant to shut main memory off rather than be arbitrated, and does (2026-11-05); the processor must stay
-  off main memory during a DMA.
-- The MPU clock is 25MHz (an LTC6903), and the emulator runs at it, though the small mainboard being built runs at
-  about 12.5MHz; keep 25MHz for now (2026-10-31 and 2026-11-05).  Lowered to 20MHz, and the coprocessors from 40MHz to
-  36MHz (2026-12-18).
-- The timer's clock is a 32.768kHz oscillator (2026-10-31).
-- The emulator models the Coprocessor Board as intended, with its faults fixed, and starts every coprocessor stopped
-  and in reset; 40MHz by default, as designed, the machine file's `ClockRate` changing it (2026-12-09,
-  `Kernal/CoprocessorPlan.txt` Q6 and Q7).  The coprocessors share the runner's thread, as measured
-  [above](#the-coprocessor-board).
-- `TestHCP650.asm` was obsolete, and the `startup.asm` once quoted beside the compiler was another W65C816 machine
-  (Andre's SFT816), not the HCP65 (2026-10-31); neither is in the repositories now.
 
 ## Not done
 

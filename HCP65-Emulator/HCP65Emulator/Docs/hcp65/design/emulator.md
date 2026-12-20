@@ -6,6 +6,9 @@ builds what it boots.  How the boards themselves are modelled is on [The Hardwar
 
 ## What it is built from
 
+The emulator is two Visual Studio projects in a solution of their own (`HCP65Emulator.sln`): the app, HCP65Emulator,
+built as WindowInputTester is, and the machine, the library HCP65Lib.
+
 | Part | Where | Gives the emulator |
 |---|---|---|
 | HCP65Lib | `HCP65-Emulator/HCP65Lib` | The machine: [`CHCP65`], its boards, [`CHCP65Mainboard`], [`CHCP65DebugTarget`] ([The Hardware](hardware.md)). |
@@ -132,12 +135,13 @@ the board is disabled it makes no frames and the voice is silent.
 
 The host's sound is a native sound factory: waveOut on Windows ([`CWinWaveoutSoundFactory`]), and on Linux
 PulseAudio's simple API, which PulseAudioLib loads at run time (`dlopen` of `libpulse-simple.so.0`), so the
-emulator builds and runs without PulseAudio's development files (my choices, 2026-10-31).  The reference build has no
-sound factory, and so no mixer.
+emulator builds and runs without PulseAudio's development files.  The reference build has no sound factory, and so
+no mixer.
 
-The emulator runs at the board's 20MHz ([`CHCP65::GetClockRate`]) in real time (25MHz until 2026-12-18).  On 2026-10-31 it played Space
-Debris through modplay at that clock on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at
-`TEST_HCP65_CLOCK=25000000` is meant to check ([below](#testhcp65lib)).
+The emulator runs at the board's 20MHz ([`CHCP65::GetClockRate`]) in real time (25MHz until 2026-12-18), although
+the small mainboard being built runs at about 12.5MHz.  On 2026-10-31 it played Space Debris through modplay at that
+clock on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at `TEST_HCP65_CLOCK=25000000` is
+meant to check ([below](#testhcp65lib)).
 
 ## The reference build
 
@@ -252,21 +256,6 @@ modplay plays and the cycles of each run, to time modplay at the board's clock. 
 run's state, `TEST_HCP65_MAP` writes the link maps to files, and `TEST_HCP65_TIME_COP` times the bank mapping
 calls.
 
-## Decisions
-
-- Two Visual Studio projects in a solution of their own (`HCP65Emulator.sln`), the app HCP65Emulator built as
-  WindowInputTester is and the machine a library, HCP65Lib (2026-10-31).  The memory and device map are the KiCad
-  schematics' (2026-10-31).
-- The emulator runs at the real clock, 25MHz, and stays there although the small mainboard being built runs at
-  about 12.5MHz (2026-10-31 and 2026-11-05).  Lowered to 20MHz, and the coprocessors to 36MHz (2026-12-18).
-- A Linux build beside the Windows one, with X11, and host sound by waveOut on Windows and PulseAudio's simple API
-  loaded at run time on Linux (my choices, 2026-10-31).
-- The HCP65 runs on a thread of its own, so it keeps running under modal dialogs; the mixer plays on its own thread
-  for the same reason.
-- `HCP65EmulatorRef` for the IDE's checks, as `HCP65IDERef` is for the IDE.
-- TestHCP65Lib builds the ROM and the cards the emulator boots; the emulator keeps no copy of them (a stale kernal
-  ROM in `HCP65Emulator/Input` was deleted on 2026-11-22).
-
 ## Not done
 
 - TestHCP65Lib's Boot test doesn't finish its boot at `TEST_HCP65_CLOCK=25000000`.  Checked on 2026-11-26 (HCP65
@@ -294,7 +283,7 @@ hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM t
 ([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
 kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
 even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
-hidden, or kept across a mode, comes to the host's.  Decisions:
+hidden, or kept across a mode, comes to the host's.  How it keeps it there:
 
 - The kernal is told the place once, not each move (R3): the PS2 driver keeps it in its port record, and a byte after
   it counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse

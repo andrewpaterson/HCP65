@@ -817,7 +817,10 @@ J. Class and method pages
        Decisions section.  Remove it and don't add it to other Libraries home pages, it reads really strangely":
        removed, its one fact found nowhere else (C4267) moved into "Sizes on every target"; CommonLibraries'
        CLAUDE.md says so.  "Yes, remove them from those three too": WindowLib's, ProceduralLib's and GerberLib's went
-       the same way, what only they said moved into the text (WindowLib's Themes, ProceduralLib's parts).
+       the same way, what only they said moved into the text (WindowLib's Themes, ProceduralLib's parts).  Then "all
+       56 pages": every design page's Decisions section went, each item dropped where the page already said it,
+       folded into the section about its subject as what the code does and why, or put in Not done; the five
+       repositories' CLAUDE.md say a design page has none.
        Images and Drawing's references went to GitHub, not the website's documentation; asked where a reference to
        a class with no class page goes (a. its design page, b. no link, c. GitHub as now), the user chose c: a
        reference to a class or member with a class page links to it, any other to GitHub.  Where a class page's

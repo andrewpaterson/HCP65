@@ -12,7 +12,7 @@ was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part D).
 | Class | Does |
 |---|---|
 | [`CWinHCP65WindowFactory`] | Makes the windows, canvases and clipboard; keeps the windows in order, bottom first; presents them; asks the kernal where the pointer is. |
-| [`CWinHCP65Window`] | A window: the first is the whole screen, one it owns (a dialog, a menu) its asked size, centred. |
+| [`CWinHCP65Window`] | A window: the first is the whole screen and can't be moved or sized, one it owns (a dialog, a menu) its asked size, centred. |
 | [`CWinHCP65Canvas`] | A canvas: an image of a byte a pixel, each an entry of the window palette, and everything drawn on it. |
 | [`CWinHCP65Colours`] | A colour's entry in the window palette, and the entry of a partly covered pixel. |
 | [`CWinHCP65Screen`] | The kernal's screen calls: the mode, the canvases' images, the blits, the flip and the kernal's pointer. |
@@ -28,7 +28,9 @@ was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part D).
 
 A canvas is an image of a byte a pixel, each an entry of the window palette (the user's ruling, 2026-12-11).  It
 isn't the image WindowLib's other software back ends use, so nothing of SupportLib's draws on it directly:
-[`CWinHCP65Canvas`] overrides every drawing call of [`CNativeCanvas`] and draws in entries.
+[`CWinHCP65Canvas`] overrides every drawing call of [`CNativeCanvas`] and draws in entries.  SupportLib and WindowLib
+could have done it instead (a palette format, index row blitters, fonts coloured for a pair, each text component
+naming its background); done in the back end, behind [`CNativeCanvas`]'s calls, it changes no other platform's code.
 
 - **A box or a pixel** is its colour's entry ([`CWinHCP65Colours::Index`]), written once and copied across its first
   row and down its rows by [`CWinHCP65Screen::Copy`], which hands a copy of 512 bytes or more to the Graphics Board
@@ -51,6 +53,10 @@ where the entry is the whole pixel, between at a smooth edge.  An edge's colour 
 isn't known until the canvas is drawn on its parent, so the canvas keeps how much instead of which colour, and
 [`CWinHCP65Canvas::Put`] chooses the entry then.  The coverage never reaches a window's canvas or the screen.
 
+The other ways to a byte a pixel were worse: hard edges on every label, each text component naming its background (a
+WindowLib change on every platform, and wrong over anything else), or the parent's pixels copied into the label first
+(stale when the parent changes).
+
 A canvas's pixels read back ([`CWinHCP65Canvas::ReadPixels`], for the redraw check and tests) are colours, as on
 every other platform: a byte each of red, green and blue, each pixel's entry's colour in the window palette
 ([`CWinHCP65Colours::Colour`], an edge's worked out as the Video Board's driver loads it), and on a transparent canvas
@@ -63,7 +69,10 @@ first, into the back buffer ([`CWinHCP65Screen::DrawImage`]), black first where 
 then flips at the next vertical blank and waits for it.  The Video Board writes palette 0's number beside every
 pixel.  The area drawn is what changed and what changed last time (the back buffer is two frames old).  The pointer
 isn't drawn here: the kernal draws it in the frame shown, as the mouse moves, and puts it in each frame a flip shows,
-so no frame the windows are drawn into has it ([The pointer is drawn](kernal.md#the-screen-and-sprites)).
+so no frame the windows are drawn into has it ([The pointer is drawn](kernal.md#the-screen-and-sprites)).  The Video
+Board has no sprites.  The pointer was once an image the factory blitted over the back buffer at each show, so it
+moved only when the windows showed something, once a scene's frame in DRGView, and lagged a flip behind; the kernal
+draws it in the frame shown at every vertical blank instead.
 
 ### Colours
 
@@ -136,6 +145,14 @@ that colour on the background is one of the palette's pairs ([`VIDEO_WINDOW_PAIR
 font in the theme's text colour, [`TC_Text`], as the Jewel theme has it on the PC, so the text is smooth on the panel,
 the menu bar and a hovered row.  White is for a font SupportLib's [`CFontColours`] recolours.  The reader writes every
 pixel's colour as it reads the coverage, so a colour costs nothing more.
+
+### Sizes
+
+The theme's sizes are [`WinHCP65SetMetrics`]'s, not the Jewel's for a PC: a dialog or a file chooser opens the
+screen's size, and the gaps and insets are about half the Jewel's, for a font of about 15 pixels a line, Inter at 12
+pixels (made from InterVariable.ttf by SupportLib's [`ReadTrueTypeFont`]).  The theme's images stay the Jewel's, its
+icons 16 pixels.  DRGView's menu bar and status line went from 40 and 24 of the screen's rows to 28 and 16.  A
+window is also never bigger than the screen, so a dialog sized for a PC still shows.
 
 ## Input
 
@@ -243,8 +260,8 @@ paints on every pass.
 
 DRGView's window, painted on every pass when it was continuous, took 32M cycles a frame with its menu bar and status
 line painted all over again each time.  Painting partially, nothing of the window is drawn when only the view's frame
-changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own sizes and font,
-below).  Its kernal test checks each partial paint, once the menu is open, against painting all of the window
+changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own [sizes](#sizes) and
+font).  Its kernal test checks each partial paint, once the menu is open, against painting all of the window
 ([`CWindow::SetVerifyRedraw`]): none differ.
 
 DRGView's window is no longer continuous (HCP65's `Kernal/ThreadsPlan.txt` G1).  It asks for its next tick with
@@ -259,30 +276,6 @@ before it is rooted, each time a pointer inside it was let go; with that walk sk
 ([`CDistCalculator::IsStillHeld`], 2026-12-12) it was 400M (16 seconds), its next tick and closing 132M.  Built
 attached, the chooser in a field of DRGView's tick (CommonLibraries' `RootedBuildPlan.txt`, WindowLib's
 "What holds a component"), it is 378M and closing 78M; the window with its first frame went from 346M to 386M.
-
-## Decisions
-
-- **Canvases of palette entries, drawn by the back end** (the user's rulings, 2026-12-11; built the same day).
-  D-1 was built over WindowLib's own canvases, colours converted to the screen's pixels at each present.  The
-  canvases are now a byte a pixel and the boards draw them as they are.  It could have been done in SupportLib and
-  WindowLib (a palette format, index row blitters, fonts coloured for a pair, each text component naming its
-  background); it is done in the back end instead, behind [`CNativeCanvas`]'s calls, so no other platform's code
-  changed.  Text was drawn twice at first, into a scratch image and then onto the canvas; since D-7 (the user,
-  2026-12-12) SupportLib's blitters draw it straight in, through a destination SupportLib now has for this.
-- **A transparent canvas keeps coverage, a second byte** (the user, 2026-12-11).  The other ways to a byte a pixel
-  were hard edges on every label, each text component naming its background (a WindowLib change on every platform,
-  wrong over anything else), or the parent's pixels copied into the label first (stale when the parent changes).
-- **The pointer is the kernal's** (the user, 2026-12-17: "The kernal owns the pointer is the real solution";
-  `Kernal/PointerPlan.txt` step 3).  It was an image the factory blitted over the back buffer at each show, so it
-  moved only when the windows showed something, once a scene's frame in DRGView, and lagged a flip behind.  The
-  kernal draws it in the frame shown at every vertical blank instead; the Video Board has no sprites.
-- **One screen, 320 by 240.**  The first window is the screen; it can't be moved or sized.
-- **The HCP65's own sizes and font** (the user, 2026-12-12, DRGViewPlan question (v)).  The theme's sizes are
-  [`WinHCP65SetMetrics`]'s, not the Jewel's for a PC: a dialog or a file chooser opens the screen's size, and the gaps
-  and insets are about half the Jewel's, for a font of about 15 pixels a line, Inter at 12 pixels (made from
-  InterVariable.ttf by SupportLib's [`ReadTrueTypeFont`]).  The theme's images stay the Jewel's, its icons 16 pixels.
-  DRGView's menu bar and status line went from 40 and 24 of the screen's rows to 28 and 16.  Both: a window is also
-  never bigger than the screen, so a dialog sized for a PC still shows.
 
 ## Not done
 
