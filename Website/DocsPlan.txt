@@ -926,6 +926,16 @@ J. Class and method pages
        unsettled.  Its paragraphs are short, one idea each and at most about eight lines; things alike (modifiers,
        checks, cases) go in a list, and a subject with several ideas gets a heading of its own."  The pages then had
        688 paragraphs of eight lines or more (288 of ten, 10 of twenty, on 72 pages; analysis.md 50 of ten or more).
+       The 288 were checked for accuracy at the user's word ("check what they say for accuracy", 2026-12-20): nine
+       readers, each given a group of pages, read every one against the code (the kernal's hardware against the
+       KiCad netlists too), corrected what the code contradicts and split it; each correction was checked again in
+       the code before it was kept.  More than 100 corrections, among them claims of a check that checks less, lists
+       missing members (nine kernal test groups, a late entry, two debugger requests) and a few stale since the code
+       moved on; eight code comments that said a wrong thing were fixed with them.  Committed 2026-12-20 page group by
+       page group, the corrections in each message (CommonLibraries c6559a271, 15f5f02c2, 3d2a1a8d2; HCP65 7561b1478,
+       b5321e764; HCP65-IDE be1f0b22b, efc3196b7; LogiCim 963090a0d; HCP65-Sculpt 75f795c).  None is left of ten lines
+       or more (sprites.md's one is its hidden cpp block); 408 of eight or nine remain, by the rule's "about".
+       Seventeen questions the code doesn't settle went to the user.
   J9c: The pilot read again under the rule, before the user's J8c review goes on ("re-read the pilot first",
        2026-12-20): CBaseMap, CBlockMap, CSpriteMap, CTileMap, CGeometryMap and SGeometryCommand, every section,
        with -usages; what changes is committed with its reason, then the user reviews the corrected pages.
