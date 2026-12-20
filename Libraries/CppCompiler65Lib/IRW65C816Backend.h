@@ -209,11 +209,12 @@ typedef CArrayTemplate<SIRW65C816Temporary>	CArrayIRW65C816Temporaries;
 //Libc65's soft float functions (_SoftFloatAdd ..., softfloat.cpp compiled for the W65C816).  A, X and Y may change
 //in a call; D and the widths are kept.
 //
-//Register arguments (W65C816.txt): a function whose symbol is marked (CIRModule::SetRegisterCall: C++ linkage, not
-//variadic) takes its arguments, the hidden result pointer first, in A, X and Y by a fixed rule from their sizes
-//alone: each takes the next registers when all its words fit, else it is pushed as before.  Its code is at its label
-//and a suffix naming each argument word's place (_Add__Fii.ax; AppendRegisterSuffix), so a caller and a
-//definition that don't agree don't link.  The prologue pushes the registers into the top of the frame.  The plain
+//Register arguments (W65C816.txt): a function whose symbol is marked (CIRModule::SetRegisterCall: not variadic, C
+//linkage too, and no object parameter) takes its arguments, the hidden result pointer first, in A, X and Y by a
+//fixed rule from their sizes alone: each takes the next registers when all its words fit, else it is pushed as
+//before.  Its code is at its label and a suffix naming each argument word's place (_Add__Fii.ax;
+//AppendRegisterSuffix), so a caller and a definition that don't agree don't link.  The prologue pushes the
+//registers into the top of the frame.  The plain
 //label is a stub for callers that push everything (function pointers, vtables, thunks, assembly): it loads the
 //registers from the stack and goes on to the body.
 //Design page: Docs/compiler/design/w65c816.md

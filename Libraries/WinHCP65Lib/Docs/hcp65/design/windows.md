@@ -160,14 +160,19 @@ is shown: [`CWinHCP65Input::HasMouse`] is false until then.
 
 Each of the kernal's events has the pointer's place when it happened, and a click is taken there however late the
 window reads it (the user, 2026-12-17, `Kernal/PointerPlan.txt` Q9).  WindowLib takes a button where its window's
-pointer is when it dispatches it, after InputLib's update, so an update is given the events up to the first that
-changed a button or turned the wheel, and those after it while the pointer stayed there
-([`CWinHCP65Input::NextUpdate`]); as it reads the input ([`CWinHCP65WindowFactory::ReadInput`]) the factory puts the
-window on top's pointer where the last of them was ([`CWinHCP65Input::GetUpdatePlace`]), or, with no mouse events,
-where the kernal has it ([`KernalScreenGetPointer`]).  The rest wait for the next pass, which doesn't wait
-([`CWinHCP65Input::HasEvents`]).  Movement alone isn't split: only where it ended matters to a window.  A click and a
-move away before the window reads them is two passes, so in DRGView, whose tick draws a scene's frame, the move is
-taken a frame later.  A window waiting for events polls the keyboard and the kernal every timer tick.
+pointer is when it dispatches it, after InputLib's update.  So the input is given out a piece at a time:
+
+- An update is given the events up to the first that changed a button or turned the wheel, and those after it while
+  the pointer stayed there ([`CWinHCP65Input::NextUpdate`]).
+- As the factory reads the input ([`CWinHCP65WindowFactory::ReadInput`]), it puts the window on top's pointer where
+  the last of those events was ([`CWinHCP65Input::GetUpdatePlace`]), or, with no mouse events, where the kernal has
+  it ([`KernalScreenGetPointer`]).
+- The rest of the events wait for the next pass, which doesn't wait ([`CWinHCP65Input::HasEvents`]).
+- Movement alone isn't split: only where it ended matters to a window.
+
+A click and a move away before the window reads them is two passes, so in DRGView, whose tick draws a scene's
+frame, the move is taken a frame later.  A window waiting for events polls the keyboard and the kernal every timer
+tick.
 
 ## Tested
 
@@ -233,15 +238,18 @@ show with its repaints is 158M, of which three paints are 140M and the conversio
 gone); one of the theme's images, the eye, is 351M.
 
 A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
-default).  DRGView's window, painted on every pass when it was continuous, took 32M cycles a frame with its menu bar
-and status line painted all over again each time; painting partially, nothing of it is drawn when only the view's
-frame changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own sizes and font,
-below).  Its kernal test checks each partial
-paint, once the menu is open, against painting all of the window ([`CWindow::SetVerifyRedraw`]): none differ.  A
-window that changes only on input paints only when something changed, so it gains less.  DRGView's window is no longer continuous
-(HCP65's `Kernal/ThreadsPlan.txt` G1): it asks for its next tick with [`CWindow::RequestTick`], at once after a
-frame and every half second while its loader's thread runs, so it waits for input between; continuous, its frames
-took the same and its loader longer.
+default).  A window that changes only on input paints only when something changed, so it gains less than one that
+paints on every pass.
+
+DRGView's window, painted on every pass when it was continuous, took 32M cycles a frame with its menu bar and status
+line painted all over again each time.  Painting partially, nothing of the window is drawn when only the view's frame
+changed (the view is under the window's canvas), and a frame is 16M (14M since the HCP65's own sizes and font,
+below).  Its kernal test checks each partial paint, once the menu is open, against painting all of the window
+([`CWindow::SetVerifyRedraw`]): none differ.
+
+DRGView's window is no longer continuous (HCP65's `Kernal/ThreadsPlan.txt` G1).  It asks for its next tick with
+[`CWindow::RequestTick`], at once after a frame and every second while its loader's thread runs, so it waits for
+input between.  Continuous, its frames took the same and its loader longer.
 
 A second window, a dialog, is shown over the first as a window with an owner: the size it asks for, no bigger than
 the screen, in its middle ([`CWinHCP65Window`]).  DRGView's File > Open shows WindowLib's [`CFileChooser`] so (its

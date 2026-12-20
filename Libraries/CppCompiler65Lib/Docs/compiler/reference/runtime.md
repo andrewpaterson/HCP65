@@ -247,17 +247,22 @@ the W65C816's only; the 65C64 refuses them ([Extensions](extensions.md#packed-bc
 | `R816_CopyBytes` | pushed: `d`, `s`, `n` | none | an object's copy of over 64 bytes (8 preferring size) |
 
 An object's bytes are copied (an assignment, a trivial copy constructor, an object passed or
-returned by value) as a constant [`memcpy`]'s are: up to 64 bytes, 8 where the build prefers size,
-by loads and stores in place (a 2 byte load and store at a time on the W65C816), and past that by
-a call ([Extensions](extensions.md#__builtin_memcpy-and-memcpy-copied-in-place)).  The W65C816
-calls `R816_CopyBytes`, not [`memcpy`], which changes its own code: an interrupt handler may copy
-an object while the code it interrupted is copying one.  It is called as a C function: the 32 bit
-count `n` pushed first, then the pointers `s` and `d` as 4 bytes each, and the caller removes the
-12 bytes.  It copies 2 bytes a turn, about 12 cycles a byte, across banks and past 64 KB
-(`#!case TestCPP816ObjectCopies`).  The 65C64 calls Libc65's
-[`memcpy`], reentrant there (`#!case TestCPP65IRObjectCopies`).  Written out a piece at a time
-whatever its size, a copy was about 6 bytes of code a byte on the W65C816, and one of over about
-10 KB was more than a bank holds.
+returned by value) as a constant [`memcpy`]'s are
+([Extensions](extensions.md#__builtin_memcpy-and-memcpy-copied-in-place)):
+
+- Up to 64 bytes, 8 where the build prefers size, are copied by loads and stores in place, 2 bytes
+  at a time on the W65C816.
+- A longer copy is a call.  Written out a piece at a time whatever its size, a copy was about 6
+  bytes of code a byte on the W65C816, and one of over about 10 KB was more than a bank holds.
+
+The W65C816 calls `R816_CopyBytes`, not [`memcpy`].  Its [`memcpy`] changes its own code, and an
+interrupt handler may copy an object while the code it interrupted is copying one.
+
+`R816_CopyBytes` is called as a C function: the 32 bit count `n` is pushed first, then the
+pointers `s` and `d` as 4 bytes each, and the caller removes the 12 bytes.  It copies 2 bytes a
+turn, about 12 cycles a byte, across banks and past 64 KB (`#!case TestCPP816ObjectCopies`).
+
+The 65C64 calls Libc65's [`memcpy`], which is reentrant there (`#!case TestCPP65IRObjectCopies`).
 
 ### Tables the code reads
 
@@ -418,15 +423,20 @@ the name with `.dp` after it (`_SoftFloatAdd.dp`).  The operands stay in the cal
 | A | The offset from D where a 64 bit result is written, which may be an operand's own |
 
 A result of 32 bits comes back in A (the low word) and X (the high word); the compare's `int` in
-A.  Nothing is pushed or removed.  An operand that isn't in the frame (a constant, a global) is
-copied there first, the first to D + 5 and the second to D + 15, and an integer narrower than 32
-bits is extended to 32 at D + 5 before a conversion from it.  The routine keeps D, the data bank
-and the 16 bit widths, may change A, X, Y and the flags, and changes nothing of the caller's
-frame but a 64 bit result's place, its scratch bytes and operands included.  It makes a frame of
-its own of 186 bytes or more, rounded down to a page boundary, so a call takes up to about 450
-bytes of stack (`#!case TestCPPCallsSoftFloatFrame`, a `double` divide from assembly with a
-direct page of its own).  The multiply and divide read
-MathMult, and the divide MathInvertHigh, whichever math file the program has.
+A.  Nothing is pushed or removed.
+
+An operand that isn't in the frame (a constant, a global) is copied there first, the first to
+D + 5 and the second to D + 15.  An integer narrower than 32 bits is extended to 32 at D + 5
+before a conversion from it.
+
+The routine keeps D, the data bank and the 16 bit widths, and may change A, X, Y and the flags.
+It changes nothing of the caller's frame but a 64 bit result's place, its scratch bytes and
+operands included.
+
+The routine makes a frame of its own of 186 bytes or more, rounded down to a page boundary, so a
+call takes up to about 450 bytes of stack (`#!case TestCPPCallsSoftFloatFrame`, a `double` divide
+from assembly with a direct page of its own).  The multiply and divide read MathMult, and the
+divide MathInvertHigh, whichever math file the program has.
 
 ```text
 		ldx 23					; f * f: both operands at D + 23
@@ -450,14 +460,21 @@ through a pointer pushed after them.
 <!-- tests TestCPP816RegisterFloats TestCPPCallsSoftFloatWithoutAssembly -->
 
 Without the assembly units `softfloat.cpp` is compiled, and each routine is called as the C
-function it is ([Calling Conventions](calling.md)): at its register entry when an argument goes in
-a register, the rest pushed, a 64 bit result through a hidden pointer that comes first.  So
-`_SoftFloatAdd.ax` takes a in A and X and b pushed, `_SoftDoubleAdd.ax` the result's pointer in A
-and X and both operands pushed, and `_SoftDoubleCompare`, whose operands are each too wide for the
-registers, is called at its plain label with both pushed (`#!case TestCPP816RegisterFloats`).  A
-conversion from an integer of 32 bits or fewer pushes it extended to 32 bits, sign or zero: to a
-`float` at the plain label (`_SoftFloatFromInt`), to a `double` at `_SoftDoubleFromInt.ax`, whose
-result pointer is in A and X (`#!case TestCPPCallsSoftFloatWithoutAssembly`).
+function it is ([Calling Conventions](calling.md)).  It is called at its register entry when an
+argument goes in a register, the rest are pushed, and a 64 bit result is written through a hidden
+pointer that comes first (`#!case TestCPP816RegisterFloats`):
+
+- `_SoftFloatAdd.ax` takes a in A and X, and b pushed.
+- `_SoftDoubleAdd.ax` takes the result's pointer in A and X, and both operands pushed.
+- `_SoftDoubleCompare`, whose operands are each too wide for the registers, is called at its plain
+  label with both pushed.
+
+A conversion from an integer of 32 bits or fewer pushes it extended to 32 bits, sign or zero
+(`#!case TestCPPCallsSoftFloatWithoutAssembly`):
+
+- to a `float`, at the plain label (`_SoftFloatFromInt`);
+- to a `double`, at `_SoftDoubleFromInt.ax`, whose result pointer is in A and X.
+
 Without register arguments ([`CCPPCompileOptions::mbRegisterArguments`] off) every routine is
 called at its plain label with everything pushed.  The caller removes what it pushed, and a call
 may change what any call may.

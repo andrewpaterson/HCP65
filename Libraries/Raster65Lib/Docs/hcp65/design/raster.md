@@ -170,17 +170,21 @@ were before the poses were baked at their keys).  The poses are baked at the key
 is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
-The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1): the window is made first, and while
+The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1).  The window is made first.  While
 the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks once a second and its
-status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.  A bar in the
-middle of the view shows how far it has all got.  The reader, the mesh's tables and the baking tell it through a
-[`CWorkProgress`], each stage and each part of one having the share of the whole that it took of the small Goober's
-load, so the bar keeps time with it: 36%, 61% and 89% shown at 35%, 59% and 90% of the cycles.  It stands still
-longest, 162M cycles, where the loader frees the scene and the coprocessors are loaded.  Another scene's parts take
-other shares, so its bar is less even, but it only ever grows.  The test opens the scene a second time from File >
-Open's chooser and checks the bar and the status line while it loads and the frame after.  Memory is tight: the first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and
-opening the scene again about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state);
-freeing the scene shown closes the coprocessor host too (DRGView.cpp's FreeScene), or the second load ran out.
+status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.
+
+A bar in the middle of the view shows how far it has all got.  The reader, the mesh's tables and the baking tell it
+through a [`CWorkProgress`].  Each stage, and each part of one, has the share of the whole that it took of the small
+Goober's load, so the bar keeps time with it: 36%, 61% and 89% are shown at 35%, 59% and 90% of the cycles.  It
+stands still longest, 162M cycles, where the loader frees the scene and the coprocessors are loaded.  Another
+scene's parts take other shares, so its bar is less even, but it only ever grows.  The test opens the scene a second
+time from File > Open's chooser, and checks the bar and the status line while it loads and the frame after.
+
+Memory is tight.  The first load's heap peaks at about 4.1MB, with a bank or so of main memory to spare, and opening
+the scene again at about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state).
+Freeing the scene shown (DRGView.cpp's FreeScene) unloads the coprocessor host too ([`CRaster65Host::Unload`]: the
+mesh is given up and the buffers freed, the coprocessors stopped but kept), or the second load ran out.
 
 Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q20 and with the bar; the host at 25MHz, to the
 nearest 2M cycles):
@@ -217,15 +221,23 @@ where it loads on the window's thread too:
 The threads build's own cost was mostly every pointer to an object read atomically through Libc65's general routine
 (its arguments in a block, copied a byte at a time): about a tenth of the program's cycles.  With a load of its own
 (the interrupts held off between its two words, `__AtomicLoad32Word`) the threads build costs 0 to 9% over one
-without threads.  The loader's thread costs 23 to 36% more again (ThreadsPlan Q20).  The loader's own pointer moves
-are no part of it: its objects are in an object system of its own, and every one of its 55,558 locked pointer moves
-took the way for those, as with the locking off.  It is the window: while the loader runs it lays out and paints each
-stage in the status line, and its 61,000 pointer moves meanwhile take the reader's way (the locking on), about 150M
-cycles more than with the locking off.  Its ticks are little of it (56 a second apart, against 106 every half second,
-took 4M to 6M less a stage).  The loader's stages took 534M, 368M and 372M on 2026-12-12, on the window's thread
-before the window was made, with no threads.  Opened a second time, the stages took 856M, 528M and 594M before the bar, and take 1,096M, 754M and 1,038M with it: by then the
-test checks every partial paint by drawing all of the window again, and the status line's paints while it loads,
-which the window's thread doesn't make, are about 250M of what they take more than there (552M, 372M, 384M).
+without threads.
+
+The loader's thread costs 23 to 36% more again (ThreadsPlan Q20):
+
+- The loader's own pointer moves are no part of it: its objects are in an object system of its own, and every one
+  of its 55,558 locked pointer moves took the way for those, as with the locking off.
+- It is the window.  While the loader runs, the window lays out and paints each stage in the status line, and its
+  61,000 pointer moves meanwhile take the reader's way (the locking on), about 150M cycles more than with the
+  locking off.
+- The window's ticks are little of it (56 a second apart, against 106 every half second, took 4M to 6M less a
+  stage).
+
+The loader's stages took 534M, 368M and 372M on 2026-12-12, on the window's thread before the window was made, with
+no threads.  Opened a second time, the stages took 856M, 528M and 594M before the bar, and take 1,096M, 754M and
+1,038M with it.  By then the test checks every partial paint by drawing all of the window again.  The status line's
+paints while it loads, which the window's thread doesn't make, are about 250M of what the stages take more than
+there (552M, 372M, 384M).
 
 Before Part K frames came at about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12;
 1.4 before the menu bar and the status line, 0.8 with them until the window painted only what changed, 1.6 in the
@@ -278,8 +290,8 @@ What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a s
 | The bin in assembly | 2.73M (waiting 0.75M) |
 | Only his columns of a band cleared, and the bands shared by the triangles' areas and crossings | 2.61M (waiting 0.63M) |
 
-The last but two made no frame shorter: the host waited for the geometry instead.  Nor did the third and fourth, as the
-bone words were already made while the bands were drawn.  While he is turned the words are made each frame.
+The last but two made no frame shorter: the host waited for the geometry instead.  Nor did the third and fourth, as
+the bone words were already made while the bands were drawn.  While he is turned the words are made each frame.
 
 ## Not done
 

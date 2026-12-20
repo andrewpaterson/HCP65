@@ -114,17 +114,25 @@ compiled C++'s 15093, [`strcmp`] 3212 against 60081; TestStandardLib65 went from
 copies a constant [`memcpy`] of up to 64 bytes in place ([`CPP65_INLINE_MEMCPY`], [`CCPPBuiltins::IsInlineMemcpy`]).
 
 **W65C816.**  The moves use `mvn` and `mvp`, 7 cycles a byte.  Their source and destination banks are operand bytes
-of the instruction.  The moves first wrote them into the routines' own code, which ran in RAM, but a program's
-threads share that code: a thread switched away between the write and the move's end came back to another thread's
-banks (HCP65's `Kernal/ThreadsPlan.txt` E2; threads.exe's ThreadsCopy tests it).  So each move puts its `mvn` or
-`mvp` and an `rtl` on the stack and runs them there (Q15 (c1), about 80 cycles a move more than writing the code).
-Nothing changes the code, so the routines are reentrant and hold no interrupts off.  Measured against holding I set
-round a move written into the code, 256 bytes at a time: 0.03% to 0.3% more cycles in the Lib65 suites on the
-W65C816.  Copying a word at a time through the long pointers (Q15 (c3)) measured slower, 0.4% to 2.4% more.  Using
-it for moves under 8 bytes and the stack's move for the rest was 0.01% to 0.03% faster than the stack's move alone,
-but made the kernal's image too big.  A move stops at the
-end of the source's or the destination's bank, since X and Y wrap there, and the next goes on from there.  Two files,
-because [`size_t`] is 16 bits ([W65C816 Back End Design](w65c816.md#widths-int-size-and-lsize)):
+of the instruction.
+
+The moves first wrote the banks into the routines' own code, which ran in RAM.  But a program's threads share that
+code: a thread switched away between the write and the move's end came back to another thread's banks (HCP65's
+`Kernal/ThreadsPlan.txt` E2; threads.exe's ThreadsCopy tests it).  So each move now puts its `mvn` or `mvp` and an
+`rtl` on the stack and runs them there (Q15 (c1), about 80 cycles a move more than writing the code).  Nothing
+changes the code, so the routines are reentrant and hold no interrupts off.
+
+The moves were measured in the Lib65 suites on the W65C816:
+
+- The stack's move: 0.03% to 0.3% more cycles than holding I set round a move written into the code, 256 bytes at a
+  time.
+- Copying a word at a time through the long pointers (Q15 (c3)): slower, 0.4% to 2.4% more.
+- Copying a word at a time for moves under 8 bytes and the stack's move for the rest: 0.01% to 0.03% faster than the
+  stack's move alone, but it made the kernal's image too big.
+
+A move stops at the end of the source's or the destination's bank, since X and Y wrap there, and the next goes on
+from there.  There are two files, because [`size_t`] is 16 bits ([W65C816 Back End
+Design](w65c816.md#widths-int-size-and-lsize)):
 
 - [`Libc65/stringW65C816_16.asm`] has [`memcpy`], [`memmove`], [`memset`], [`memcmp`] and [`strlen`] with 16 bit
   counts: what C and BaseLib's natural arrays call.
@@ -286,17 +294,23 @@ ambiguous only at the end of a file that fills its last cluster; then the walk s
 
 **Only the reading in assembly (2026-12-11).**  The kernal now keeps code it seldom runs in main memory (`OS3.SYS`,
 HCP65's `Kernal/SeldomCodePlan.txt` D), so the assembly was pared down to what booting and reading need: mounting
-and unmounting, finding entries and querying directories, opening, seeking, reading and closing, and the caches.  The
-write path (allocating and freeing clusters, creating, updating and freeing entries, writing, flushing and truncating
-a file, mkdir, delete, rename) is the compiled C++ again: `FatVolume.cpp` and `FatFile.cpp` leave out, each in its
-own `#ifndef __W65C816_ASSEMBLY__`, only the functions the assembly has, and the protected C++ functions the write
-path calls are compiled with it (the assembly's are local labels, so nothing clashes).  The assembly calls the write
-path by name where reading meets it: [`CFatVolume::CreateFATEntry`] as [`CFatFile::Open`] creates a file,
-[`CFatVolume::FreeDirectoryEntry`] as it overwrites one, and [`CFatFile::Flush`] as [`CFatFile::Close`] closes one
-opened for writing (a file opened only to read never reaches it).  Those and [`CFatFile::Write`] and
-[`CFatFile::Truncate`] are [`FAT_WRITE_ENTRY`], never inlined, so a program can keep the write path apart: the kernal
-makes them its seldom entries.  The boot loader, which only reads, defines those three itself, refusing, so BaseLib's
-write path isn't linked into it.
+and unmounting, finding entries and querying directories, opening, seeking, reading and closing, and the caches.
+
+The write path is the compiled C++ again: allocating and freeing clusters, creating, updating and freeing entries,
+writing, flushing and truncating a file, mkdir, delete and rename.  `FatVolume.cpp` and `FatFile.cpp` leave out, each
+in its own `#ifndef __W65C816_ASSEMBLY__`, only the functions the assembly has.  The protected C++ functions the
+write path calls are compiled with it; the assembly's are local labels, so nothing clashes.
+
+The assembly calls the write path by name where reading meets it:
+
+- [`CFatVolume::CreateFATEntry`] as [`CFatFile::Open`] creates a file;
+- [`CFatVolume::FreeDirectoryEntry`] as [`CFatFile::Open`] overwrites one;
+- [`CFatFile::Flush`] as [`CFatFile::Close`] closes a file opened for writing (a file opened only to read never
+  reaches it).
+
+Those three, [`CFatFile::Write`] and [`CFatFile::Truncate`] are [`FAT_WRITE_ENTRY`], never inlined, so a program can
+keep the write path apart: the kernal makes them its seldom entries.  The boot loader, which only reads, defines the
+three itself, refusing, so BaseLib's write path isn't linked into it.
 
 | Assembly | Before (2026-10-31) | Now |
 |---|---|---|
