@@ -938,6 +938,7 @@ class State:
     places = {}         # a described class's or member's (header, line) -> (its class page, anchor): place_links
     ranges = {}         # the generated page's real path -> [(page line, description, description line, count)]
     links = None
+    libraries = set()   # the libraries with class pages, so with a Classes page
     errors = 0
 
 
@@ -960,6 +961,7 @@ def make(config):
     State.generated = {}
     State.ranges = {}
     State.errors = 0
+    State.libraries = set()
     if not pages:
         State.facts, State.texts = Facts(), {}
         State.places = {}
@@ -984,7 +986,8 @@ def make(config):
         write_if_changed(real, page_text(found, State.facts, State.texts, ranges, State.links))
         State.generated[site] = real
         State.ranges[real] = ranges
-    for library in sorted(set(found.library for found in State.facts.pages())):
+    State.libraries = set(found.library for found in State.facts.pages())
+    for library in sorted(State.libraries):
         site = os.path.join('libraries', library, 'classes', 'index.md')
         real = os.path.join(PAGES, site)
         write_if_changed(real, index_text(library, State.facts))
@@ -1113,7 +1116,22 @@ def on_nav(nav, config, files):
 
 
 def on_page_markdown(markdown, page, config, files):
+    error = home_page_error(markdown, page.file.src_uri, shared().State.libraries)
+    if error:
+        log.error(error)
+        shared().State.errors += 1
     return shared().put_generated(markdown, page)
+
+
+HOME_PAGE = re.compile(r'libraries/([^/]+)/index\.md$')
+
+
+def home_page_error(markdown, site, libraries):
+    """A library's home page that doesn't link to its Classes page, which its Pages table lists last."""
+    match = HOME_PAGE.match(site)
+    if not match or match.group(1) not in libraries or '](classes/index.md)' in markdown:
+        return None
+    return '%s doesn\'t link to its Classes page: add a row for it to the page\'s Pages table' % site
 
 
 def on_post_build(config):

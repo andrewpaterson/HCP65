@@ -144,6 +144,16 @@ class TestCheck(unittest.TestCase):
             facts.classes['CTileGrid'].comment = [comment]
             self.assertEqual(expected, class_pages.check(facts, 'Lib/Maps.md', '## [`CTileGrid`]\n\n%s\n' % comment))
 
+    def test_home_page_error(self):
+        #Only the home page of a library with class pages must link to its Classes page.
+        linked = '| [Classes](classes/index.md) | the described classes |\n'
+        error = ('libraries/baselib/index.md doesn\'t link to its Classes page: add a row for it to the page\'s Pages '
+                 'table')
+        self.assertEqual(error, class_pages.home_page_error('# BaseLib\n', 'libraries/baselib/index.md', {'baselib'}))
+        self.assertIsNone(class_pages.home_page_error(linked, 'libraries/baselib/index.md', {'baselib'}))
+        self.assertIsNone(class_pages.home_page_error('# GerberLib\n', 'libraries/gerberlib/index.md', {'baselib'}))
+        self.assertIsNone(class_pages.home_page_error('# Memory\n', 'libraries/baselib/memory.md', {'baselib'}))
+
     def test_left(self):
         missing = class_pages.left(self.facts, {'Lib/Maps.md': DESCRIPTION})
         #Class by class: a class without a section first, then its methods other classes call, most called first, then

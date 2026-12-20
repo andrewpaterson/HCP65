@@ -808,6 +808,11 @@ J. Class and method pages
        so its breadcrumbs still lead back through it.  The Classes page is a table (Class, Description), and a
        description doesn't wrap there: a header comment over 80 characters fails the build (COMMENT_LIMIT; CBlockMap's
        and CGeometryMap's were shortened).
+       2026-12-20, "All other libs should have a similar Pages summary on their home pages ... put them in a table.
+       Also include a link to the Classes page": each library's home page has a Pages section, a table (Page, Covers)
+       whose rows wrap to at most two lines, with a Classes row last where the library has class pages (BaseLib and
+       SupportLib so far).  A home page without that row fails the build (class_pages.home_page_error), so a
+       library gains its row as J6 describes its first class.  GerberLib has no other pages and no class pages yet.
        Images and Drawing's references went to GitHub, not the website's documentation; asked where a reference to
        a class with no class page goes (a. its design page, b. no link, c. GitHub as now), the user chose c: a
        reference to a class or member with a class page links to it, any other to GitHub.  Where a class page's
