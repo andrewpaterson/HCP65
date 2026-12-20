@@ -709,13 +709,14 @@ void TestHCP65KernalFull(STestKernal* psKernal);
 class CHCP65Machine;
 
 //What watches a Mainboard Full machine that TestKernalRunFull runs: Attach is given it as it starts (pacHCP65 its
-//HCP65_MAINBOARD_MAX_PROCESSORS processors, those that aren't fitted not made), and Run takes the place of
-//CHCP65Machine::Run.
+//HCP65_MAINBOARD_MAX_PROCESSORS processors, those that aren't fitted not made), Run takes the place of
+//CHCP65Machine::Run, and Detach is told before the machine is killed, to take out what it plugged into it.
 class CTestKernalFullWatch
 {
 public:
 	virtual void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) =0;
 	virtual void	Run(CHCP65Machine* pcMachine, uint64 uiCycles) =0;
+	virtual void	Detach(void) {}
 };
 
 

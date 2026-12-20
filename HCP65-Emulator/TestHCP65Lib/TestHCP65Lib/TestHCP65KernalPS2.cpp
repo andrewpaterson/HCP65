@@ -816,6 +816,7 @@ public:
 	void	Kill(void);
 	void	Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP65) override;
 	void	Run(CHCP65Machine* pcMachine, uint64 uiCycles) override;
+	void	Detach(void) override;
 	void	Look(void);
 };
 
@@ -851,6 +852,18 @@ void CTestKernalPointerFull::Attach(CHCP65Mainboard* pcMainboard, CHCP65* pacHCP
 	mpcVideo = (CHCP65VideoBoard*)pcMainboard->GetBoard(TEST_HCP65_POINTER_FULL_VIDEO, 0);
 	pcPS2 = (CHCP65PS2Board*)pcMainboard->GetBoard(TEST_HCP65_POINTER_FULL_PS2, 0);
 	mcMouse.Attach(pcPS2->GetPort(1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The mouse is taken out of its port before the mainboard, which holds
+// the port, is killed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestKernalPointerFull::Detach(void)
+{
+	mcMouse.Detach();
 }
 
 

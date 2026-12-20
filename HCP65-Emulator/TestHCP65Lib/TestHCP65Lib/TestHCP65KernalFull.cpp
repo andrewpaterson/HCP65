@@ -234,6 +234,10 @@ static void TestKernalBootFull(STestKernal* psKernal, STestFull* psFull, const c
 		psFull->abContention[i] = psFull->abMade[i] && psFull->acHCP65[i].IsContention();
 	}
 
+	if (pcWatch)
+	{
+		pcWatch->Detach();
+	}
 	pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
 	psFull->cMachine.Kill();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
