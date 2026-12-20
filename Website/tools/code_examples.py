@@ -13,6 +13,9 @@ A block of statements is compiled as the body of a function; one that declares (
 an #include) at file scope.  A ```{.cpp .no-check} block isn't compiled.  Each error is printed as
 "<real path>:<line>:<column>: error: ...", which the IDE's Build pane opens, and fails the strict build.  It takes
 about a second and a half for every page, so it isn't cached.
+
+A pure specifier, `=0` after a function's `)` (or its `const`, `override` or `final`), is coloured as the keyword
+`virtual` is: Pygments gives its `=` an operator's colour and its `0` a number's.
 """
 import logging
 import os
@@ -31,6 +34,12 @@ log = logging.getLogger('mkdocs.hooks.code_examples')
 # A fence that may open a checked block: hcp65index decides which are (cpp, or {.cpp} without .no-check).
 CPP_FENCE = re.compile(r'^[ \t]*(```+|~~~+)[ \t]*(cpp\b|\{[^}\n]*\.cpp\b)', re.MULTILINE)
 ERROR = re.compile(r'^(.*):(\d+):(\d+): error: (.*)$')
+# Pygments' "= 0;" after a function's ")" or a qualifier after it: a pure specifier, never an assignment, which
+# follows a name.
+WHITE = r'(?:<span class="w">[^<]*</span>)?'
+PURE_SPECIFIER = re.compile(r'(<span class="p">\)</span>|<span class="k">(?:const|override|final)</span>)(' + WHITE +
+                            r')<span class="o">=</span>(' + WHITE + r')<span class="mi">0</span>(?=' + WHITE +
+                            r'<span class="p">;</span>)')
 
 
 def has_examples(text):
@@ -77,6 +86,14 @@ def on_config(config):
     State.errors = len(errors)
     log.info('Compiled the ```cpp blocks of %d pages' % len(pages))
     return config
+
+
+def colour_pure_specifiers(html):
+    return PURE_SPECIFIER.sub(r'\1\2<span class="k">=</span>\3<span class="k">0</span>', html)
+
+
+def on_page_content(html, page, config, files):
+    return colour_pure_specifiers(html)
 
 
 def on_post_build(config):

@@ -20,6 +20,22 @@ class TestCodeExamples(unittest.TestCase):
         self.assertFalse(code_examples.has_examples('```cppx\n```\n'))
         self.assertFalse(code_examples.has_examples('A `cpp` span and ```` ```cpp ```` written out.\n'))
 
+    def test_colour_pure_specifiers(self):
+        def code(*spans):
+            return ''.join('<span class="%s">%s</span>' % span for span in spans)
+        pure = code(('k', 'virtual'), ('w', ' '), ('kt', 'void'), ('w', ' '), ('nf', 'F'), ('p', '('), ('p', ')'),
+                    ('w', ' '), ('o', '='), ('mi', '0'), ('p', ';'))
+        self.assertEqual(pure.replace('<span class="o">=</span><span class="mi">0</span>',
+                                      '<span class="k">=</span><span class="k">0</span>'),
+                         code_examples.colour_pure_specifiers(pure))
+        spaced = code(('p', ')'), ('w', ' '), ('k', 'const'), ('w', ' '), ('o', '='), ('w', ' '), ('mi', '0'),
+                      ('w', ' '), ('p', ';'))
+        self.assertIn('<span class="k">=</span><span class="w"> </span><span class="k">0</span>',
+                      code_examples.colour_pure_specifiers(spaced))
+        for kept in [code(('n', 'iSum'), ('w', ' '), ('o', '='), ('w', ' '), ('mi', '0'), ('p', ';')),
+                     code(('p', ')'), ('w', ' '), ('o', '='), ('mi', '0'), ('p', ','))]:
+            self.assertEqual(kept, code_examples.colour_pure_specifiers(kept))
+
     def test_errors_of(self):
         output = ('Process (assembler.md.1.cpp)\n'
                   '/r/HCP65/Docs/a.md:12:3: error: The class has no member function of that name [cAssembler]\n'
