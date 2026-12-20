@@ -153,15 +153,15 @@ class TestPage(unittest.TestCase):
         self.assertEqual(['---', 'title: CTileGrid', '---', '## [`CTileGrid`]', '', 'A grid of [`STile`]s?  No: a grid of tiles.', '',
                           '<!-- class-page CTileGrid -->', '', '## Field summary', '', '<!-- class-page-table CTileGrid field -->',
                           '', '## Method summary', '', '<!-- class-page-table CTileGrid method -->', '', '## Field detail', '',
-                          '### [`CTileGrid::mpsTiles`]', '', '```cpp', 'protected:', 'STile* mpsTiles;', '```', '',
-                          'Not described yet.', '', '## Method detail', '', '### [`CTileGrid::Init`]', '', '```cpp',
-                          'void Init(int iCount);', '```', '', 'Makes room.'], lines[:37])
+                          '### Protected', '', '#### [`CTileGrid::mpsTiles`]', '', '```cpp', 'STile* mpsTiles;', '```', '',
+                          'Not described yet.', '', '## Method detail', '', '### Public', '', '#### [`CTileGrid::Init`]', '',
+                          '```cpp', 'void Init(int iCount);', '```', '', 'Makes room.'], lines[:40])
         self.assertIn('## [`STile`]', lines)
         self.assertIn('## STile field summary', lines)
-        self.assertEqual([(4, 'Lib/Maps.md', 1, 3), (31, 'Lib/Maps.md', 5, 1), (37, 'Lib/Maps.md', 7, 1), (56, 'Lib/Maps.md', 9, 3)], ranges)
+        self.assertEqual([(4, 'Lib/Maps.md', 1, 3), (34, 'Lib/Maps.md', 5, 1), (40, 'Lib/Maps.md', 7, 1), (59, 'Lib/Maps.md', 9, 3)], ranges)
         class_pages.State.ranges = {'page.md': ranges}
-        self.assertEqual((os.path.join(class_pages.site_sources.ROOT, 'Lib/Maps.md'), 7), class_pages.source_place('page.md', 37))
-        self.assertEqual(('page.md', 36), class_pages.source_place('page.md', 36))    # a made line
+        self.assertEqual((os.path.join(class_pages.site_sources.ROOT, 'Lib/Maps.md'), 7), class_pages.source_place('page.md', 40))
+        self.assertEqual(('page.md', 39), class_pages.source_place('page.md', 39))    # a made line
         class_pages.State.ranges = {}
 
     def test_table(self):
@@ -182,22 +182,38 @@ class TestPage(unittest.TestCase):
         text = DESCRIPTION.replace('## [`STile`]', '### [`CTileGrid::Place(STile*,int,int)`]\n\nAt a place.\n\n'
                                    '### [`CTileGrid::Place(STile*,const char*,bool)`]\n\nBy name.\n\n## [`STile`]')
         lines = class_pages.page_text(facts.classes['CTileGrid'], facts, {'Lib/Maps.md': text}, []).split('\n')
-        at = lines.index('### [`CTileGrid::Place`]')
-        self.assertEqual(['### [`CTileGrid::Place`]', '', '```cpp', 'void Place(STile* psTile, int x, int y = 0);', '```', '',
+        at = lines.index('#### [`CTileGrid::Place`]')
+        self.assertEqual(['#### [`CTileGrid::Place`]', '', '```cpp', 'void Place(STile* psTile, int x, int y = 0);', '```', '',
                           'At a place.', '', '```cpp', 'void Place(STile* psTile, const char* szName, bool);', '```', '',
                           'By name.'], lines[at:at + 13])
-        self.assertEqual(1, sum(1 for line in lines if line.startswith('### [`CTileGrid::Place')))
+        self.assertEqual(1, sum(1 for line in lines if line.startswith('#### [`CTileGrid::Place')))
         table = class_pages.table_markdown(facts.classes['CTileGrid'], 'method', facts, {'Lib/Maps.md': text}, {})
         self.assertEqual('| `void` | [`Place`](#ctilegridplace)`(STile* psTile, const char* szName, bool)`<br>By name. |', table[5])
 
     def test_short_heading(self):
         #A class page's member headings show the bare name, keeping the full name's anchor and the code link.
-        markdown = '\n'.join(['## [`CTileGrid`](u)', '', '<!-- class-page-table CTileGrid method -->', '',
-                              '### [`CTileGrid::Init`](https://x/Maps.h#L25)', '', '### [`CTileGrid::Place(STile*,int,int)`]',
-                              '', '### CTileGrid::operator ==', '', '### Not a member'])
+        markdown = '\n'.join(['## [`CTileGrid`](u)', '', '<!-- class-page-table CTileGrid method -->', '', '### Public', '',
+                              '#### [`CTileGrid::Init`](https://x/Maps.h#L25)', '', '#### [`CTileGrid::Place(STile*,int,int)`]',
+                              '', '#### CTileGrid::operator ==', '', '#### [`CTileGrid::Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
+                              '', '#### Not a member'])
         lines = class_pages.MEMBER_HEADING.sub(class_pages.short_heading, markdown).split('\n')
-        self.assertEqual(['### [`Init`](https://x/Maps.h#L25) { #ctilegridinit }', '### [`Place`] { #ctilegridplace }',
-                          '### operator == { #ctilegridoperator }', '### Not a member'], [line for line in lines if line.startswith('###')])
+        self.assertEqual(['### Public', '#### [`Init`](https://x/Maps.h#L25) { #ctilegridinit }', '#### [`Place`] { #ctilegridplace }',
+                          '#### operator == { #ctilegridoperator }', '#### [`Init`](https://x/Maps.h#L30) { #ctilegridinit-protected }',
+                          '#### Not a member'], [line for line in lines if line.startswith('###')])
+
+    def test_accesses(self):
+        #A name with overloads in two accesses has a heading in each, the later's anchor naming its access; the
+        #summary table links each overload to its own.
+        facts, errors = class_pages.parse(FACTS.replace('public\tfunction\tLib/Maps.h\t28', 'protected\tfunction\tLib/Maps.h\t28'))
+        lines = class_pages.page_text(facts.classes['CTileGrid'], facts, {'Lib/Maps.md': DESCRIPTION}, []).split('\n')
+        details = lines[lines.index('## Method detail'):]
+        self.assertEqual(['### Public', '#### [`CTileGrid::Init`]', '#### [`CTileGrid::Count`]', '#### [`CTileGrid::Place`]',
+                          '### Protected', '#### [`CTileGrid::Place`] { #ctilegridplace-protected }'],
+                         [line for line in details[:details.index('## [`STile`]')] if line.startswith('###')])
+        self.assertNotIn('protected:', lines)
+        table = class_pages.table_markdown(facts.classes['CTileGrid'], 'method', facts, {'Lib/Maps.md': DESCRIPTION}, {})
+        self.assertIn('[`Place`](#ctilegridplace)`(STile* psTile, int x, int y = 0)`', table[4])
+        self.assertIn('[`Place`](#ctilegridplace-protected)`(STile* psTile, const char* szName, bool)`', table[5])
 
 #CSquare derives from CShape, which derives from StandardLib's CObject and CBaseObject, which no description describes.
 INHERITED_FACTS = '\n'.join([
@@ -261,11 +277,11 @@ class TestInherited(unittest.TestCase):
         #overrides, the nearest (no links in the test).
         ranges = []
         lines = class_pages.page_text(self.square, self.facts, TEXTS, ranges).split('\n')
-        at = lines.index('### [`CSquare::Area`]')
-        self.assertEqual(['### [`CSquare::Area`]', '', '```cpp', 'int Area(void) override;', '```', '',
+        at = lines.index('#### [`CSquare::Area`]')
+        self.assertEqual(['#### [`CSquare::Area`]', '', '```cpp', 'int Area(void) override;', '```', '',
                           '_Description copied from [CShape::Area](CShape.md#cshapearea):_', '',
                           'Its area in square pixels.  Never negative.', '', '_Returns:_ the area.', '',
-                          '_Specified by:_ [CShape::Area](CShape.md#cshapearea)', '', '### [`CSquare::Free`]', '', '```cpp',
+                          '_Specified by:_ [CShape::Area](CShape.md#cshapearea)', '', '#### [`CSquare::Free`]', '', '```cpp',
                           'void Free(void) override;', '```', '', 'Not described yet.', '', '_Overrides:_ [CObject::Free]()'],
                          lines[at:at + 23])
         self.assertIn((at + 9, 'Lib/Shapes.md', 7, 3), ranges)

@@ -60,8 +60,9 @@ RETURNS = re.compile(r'^[-*] Returns:\s')
 PURE = re.compile(r'=\s*0\s*$')
 TABLE = '<!-- class-page-table %s %s -->'
 INHERITED = '<!-- class-page-inherited %s -->'
-MEMBER_HEADING = re.compile(r'^### (\[`)?([^`\s]+::[^`]+?)(`\](\([^)]*\))?)?[ \t]*$', re.MULTILINE)
+MEMBER_HEADING = re.compile(r'^#### (\[`)?([^`\s]+::[^`]+?)(`\](\([^)]*\))?)?(?:[ \t]*\{ #([\w-]+) \})?[ \t]*$', re.MULTILINE)
 GENERATED_LINE = re.compile(r'^<!-- class-page(-table|-inherited)? (\S+)(?: (\S+))? -->$', re.MULTILINE)
+ACCESSES = ('public', 'protected', 'private')
 KINDS = (('field', 'Field'), ('constructor', 'Constructor'), ('method', 'Method'))
 SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z`\[(])')
 ACCESS = ('public', 'protected', 'private')
@@ -448,10 +449,14 @@ class Unit:
         self.members = []
         self.section = section
         self.inherited = None
+        self.access = None
+        self.suffix = None
 
     def anchor(self, found):
-        #Every overload of a name is under the one heading, so its anchor is the name's.
-        return slug('%s::%s' % (found.key, self.name))
+        #A name's overloads are under one heading in each access, the first's anchor the name's, a later one's
+        #the name's and its access's.
+        base = slug('%s::%s' % (found.key, self.name))
+        return '%s-%s' % (base, self.suffix) if self.suffix else base
 
 
 class Model:
@@ -498,11 +503,16 @@ def model_of(found, facts, texts, cache=None):
                 break
             if types is None and section is None:
                 section = (heading, number, section_lines, found.description)
-        key = ('section', section[1]) if section else ('name', kind, name)
+        key = ('section', section[1], member[0]) if section else ('name', kind, name, member[0])
         if key not in by_key:
             by_key[key] = Unit(kind, name, section)
+            by_key[key].access = member[0]
             units.append(by_key[key])
         by_key[key].members.append(member)
+    for unit in units:
+        first = min((ACCESSES.index(other.access) for other in units if other.kind == unit.kind and other.name == unit.name))
+        if ACCESSES.index(unit.access) != first:
+            unit.suffix = unit.access
     model = Model((found.description, start, own), units)
     if cache is not None:
         cache[found.key] = model
@@ -745,20 +755,27 @@ def add_details(page, found, model, facts, texts, cache, links, part_label):
             continue
         page.blank()
         page.add('## %s%s detail' % (part_label, word if not part_label else word.lower()))
-        groups = {}
-        for unit in units:
-            groups.setdefault(unit.name, []).append(unit)
-        for name, group in groups.items():
+        for access in ACCESSES:
+            groups = {}
+            for unit in units:
+                if unit.access == access:
+                    groups.setdefault(unit.name, []).append(unit)
+            if not groups:
+                continue
             page.add('')
-            if len(group) == 1 and group[0].section:
-                heading, number, lines, description = group[0].section
-                page.add(lines[0], (description, number))
-            elif NAME.fullmatch(name) and name != 'operator':
-                page.add('### [`%s::%s`]' % (found.key, name))     # a reference, as a section's heading is
-            else:
-                page.add('### %s::%s' % (found.key, name))
-            for unit in group:
-                add_unit(page, found, unit, kind, facts, texts, cache, links)
+            page.add('### %s' % access.capitalize())
+            for name, group in groups.items():
+                page.add('')
+                anchor = ' { #%s }' % group[0].anchor(found) if group[0].suffix else ''
+                if len(group) == 1 and group[0].section:
+                    heading, number, lines, description = group[0].section
+                    page.add('#' + lines[0].rstrip() + anchor, (description, number))
+                elif NAME.fullmatch(name) and name != 'operator':
+                    page.add('#### [`%s::%s`]%s' % (found.key, name, anchor))     # a reference, as a section's heading is
+                else:
+                    page.add('#### %s::%s%s' % (found.key, name, anchor))
+                for unit in group:
+                    add_unit(page, found, unit, kind, facts, texts, cache, links)
 
 
 def add_unit(page, found, unit, kind, facts, texts, cache, links):
@@ -766,8 +783,6 @@ def add_unit(page, found, unit, kind, facts, texts, cache, links):
     page.add('')
     page.add('```cpp')
     for access, member_kind, header, line, declaration in unit.members:
-        if access != 'public':
-            page.add('%s:' % access)
         page.add(declaration + ';')
     page.add('```')
     page.add('')
@@ -1071,14 +1086,15 @@ def put_generated(markdown, page):
 def short_heading(match):
     """A class page's member heading as its bare name (CBaseMap::Init(int) shows Init, as Javadoc's do), keeping
     the anchor the full name gives (the summary tables' and other pages' links) and the link to its code."""
-    opened, full, closed, link = match.group(1), match.group(2), match.group(3), match.group(4)
+    opened, full, closed, link, anchor = match.group(1), match.group(2), match.group(3), match.group(4), match.group(5)
     if bool(opened) != bool(closed):
         return match.group(0)
     head = full.partition('(')[0]
     name = head.rpartition('::')[2]
+    anchor = anchor or slug(head)
     if opened:
-        return '### [`%s`]%s { #%s }' % (name, link or '', slug(head))
-    return '### %s { #%s }' % (name, slug(head))
+        return '#### [`%s`]%s { #%s }' % (name, link or '', anchor)
+    return '#### %s { #%s }' % (name, anchor)
 
 
 def report(config):
