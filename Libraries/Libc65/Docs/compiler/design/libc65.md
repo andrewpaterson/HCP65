@@ -126,7 +126,8 @@ The moves were measured in the Lib65 suites on the W65C816:
 
 - The stack's move: 0.03% to 0.3% more cycles than holding I set round a move written into the code, 256 bytes at a
   time.
-- Copying a word at a time through the long pointers (Q15 (c3)): slower, 0.4% to 2.4% more.
+- Copying a word at a time through the long pointers (Q15 (c3)): 0.4% to 2.4% more cycles than holding I set, so
+  slower than the stack's move.
 - Copying a word at a time for moves under 8 bytes and the stack's move for the rest: 0.01% to 0.03% faster than the
   stack's move alone, but it made the kernal's image too big.
 
