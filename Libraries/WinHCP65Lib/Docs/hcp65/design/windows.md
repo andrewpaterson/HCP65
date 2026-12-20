@@ -229,13 +229,13 @@ nearest two million, seconds at the board's 25 MHz):
 | The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented; 52M while text went through a scratch image) | 46M | 1.8 |
 | A typed character drawn (60M, 2.4 s; 36M through the scratch image) | 32M | 1.3 |
 
-The start is 22 seconds, 9 of them the kernal's boot and the program's load, and a key takes over a second to show: neither is usable yet.  Each new
-chord is compared with every chord made before it (16,110 comparisons for 180 chords:
-[`CInputChords::FindMatchingChord`]); a comparison no longer allocates.  Where the
-cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles in all): the window's
-show with its repaints is 158M, of which three paints are 140M and the conversion to the screen's pixels 40M for
-230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries, and the conversion is
-gone); one of the theme's images, the eye, is 351M.
+The start is 23 seconds (576M cycles, the rows above the typed character), 10 of them the kernal's boot and the
+program's load, and a key takes over a second to show: neither is usable yet.  Each new chord is compared with every
+chord made before it (16,110 comparisons for 180 chords: [`CInputChords::FindMatchingChord`]); a comparison no longer
+allocates.  Where the cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles
+in all): the window's show with its repaints is 158M, of which three paints are 140M and the conversion to the
+screen's pixels 40M for 230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries,
+and the conversion is gone); one of the theme's images, the eye, is 351M.
 
 A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
 default).  A window that changes only on input paints only when something changed, so it gains less than one that
