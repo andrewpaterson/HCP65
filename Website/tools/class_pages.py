@@ -60,6 +60,7 @@ RETURNS = re.compile(r'^[-*] Returns:\s')
 PURE = re.compile(r'=\s*0\s*$')
 TABLE = '<!-- class-page-table %s %s -->'
 INHERITED = '<!-- class-page-inherited %s -->'
+MEMBER_HEADING = re.compile(r'^### (\[`)?([^`\s]+::[^`]+?)(`\](\([^)]*\))?)?[ \t]*$', re.MULTILINE)
 GENERATED_LINE = re.compile(r'^<!-- class-page(-table|-inherited)? (\S+)(?: (\S+))? -->$', re.MULTILINE)
 KINDS = (('field', 'Field'), ('constructor', 'Constructor'), ('method', 'Method'))
 SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z`\[(])')
@@ -449,7 +450,8 @@ class Unit:
         self.inherited = None
 
     def anchor(self, found):
-        return slug(self.section[0] if self.section else '%s::%s' % (found.key, self.name))
+        #Every overload of a name is under the one heading, so its anchor is the name's.
+        return slug('%s::%s' % (found.key, self.name))
 
 
 class Model:
@@ -735,46 +737,55 @@ def overridden_line(here, unit, facts, texts, cache, links):
 
 
 def add_details(page, found, model, facts, texts, cache, links, part_label):
-    """Each kind's details, a unit each: its heading, its declarations, its text (its own, or the one it inherits,
-    marked), its overridden function."""
+    """Each kind's details: a heading for each name, all its overloads under it (the user, 2026-12-20), then each of
+    its units: its declarations, its text (its own, or the one it inherits, marked), its overridden function."""
     for kind, word in KINDS:
         units = [unit for unit in model.units if unit.kind == kind]
         if not units:
             continue
         page.blank()
         page.add('## %s%s detail' % (part_label, word if not part_label else word.lower()))
+        groups = {}
         for unit in units:
+            groups.setdefault(unit.name, []).append(unit)
+        for name, group in groups.items():
             page.add('')
-            if unit.section:
-                heading, number, lines, description = unit.section
+            if len(group) == 1 and group[0].section:
+                heading, number, lines, description = group[0].section
                 page.add(lines[0], (description, number))
-            elif NAME.fullmatch(unit.name) and unit.name != 'operator':
-                page.add('### [`%s::%s`]' % (found.key, unit.name))     # a reference, as a section's heading is
+            elif NAME.fullmatch(name) and name != 'operator':
+                page.add('### [`%s::%s`]' % (found.key, name))     # a reference, as a section's heading is
             else:
-                page.add('### %s::%s' % (found.key, unit.name))
-            page.add('')
-            page.add('```cpp')
-            for access, member_kind, header, line, declaration in unit.members:
-                if access != 'public':
-                    page.add('%s:' % access)
-                page.add(declaration + ';')
-            page.add('```')
-            page.add('')
-            if unit.section:
-                heading, number, lines, description = unit.section
-                add_text(page, lines[1:], description, number + 1)
-            elif unit.inherited:
-                above, there = unit.inherited
-                heading, number, lines, description = there.section
-                page.add('_Description copied from [%s::%s](%s):_' % (above.key, there.name, page_link(found, above, facts, there.anchor(above))))
-                page.add('')
-                add_text(page, lines[1:], description, number + 1)
-            else:
-                page.add('Not described yet.')
-            line = overridden_line(found, unit, facts, texts, cache, links) if kind == 'method' else None
-            if line:
-                page.blank()
-                page.add(line)
+                page.add('### %s::%s' % (found.key, name))
+            for unit in group:
+                add_unit(page, found, unit, kind, facts, texts, cache, links)
+
+
+def add_unit(page, found, unit, kind, facts, texts, cache, links):
+    """A unit under its name's heading: its declarations, its text, its overridden function."""
+    page.add('')
+    page.add('```cpp')
+    for access, member_kind, header, line, declaration in unit.members:
+        if access != 'public':
+            page.add('%s:' % access)
+        page.add(declaration + ';')
+    page.add('```')
+    page.add('')
+    if unit.section:
+        heading, number, lines, description = unit.section
+        add_text(page, lines[1:], description, number + 1)
+    elif unit.inherited:
+        above, there = unit.inherited
+        heading, number, lines, description = there.section
+        page.add('_Description copied from [%s::%s](%s):_' % (above.key, there.name, page_link(found, above, facts, there.anchor(above))))
+        page.add('')
+        add_text(page, lines[1:], description, number + 1)
+    else:
+        page.add('Not described yet.')
+    line = overridden_line(found, unit, facts, texts, cache, links) if kind == 'method' else None
+    if line:
+        page.blank()
+        page.add(line)
 
 
 def page_text(found, facts, texts, ranges, links=None):
@@ -1052,7 +1063,22 @@ def put_generated(markdown, page):
         if link:
             lines += ['The design for %s can be found in the [%s](%s) documentation.' % (found.short_name(), design_title(found), link), '']
         return '\n'.join(lines)
+    if GENERATED_LINE.search(markdown):
+        markdown = MEMBER_HEADING.sub(short_heading, markdown)
     return GENERATED_LINE.sub(replace, markdown)
+
+
+def short_heading(match):
+    """A class page's member heading as its bare name (CBaseMap::Init(int) shows Init, as Javadoc's do), keeping
+    the anchor the full name gives (the summary tables' and other pages' links) and the link to its code."""
+    opened, full, closed, link = match.group(1), match.group(2), match.group(3), match.group(4)
+    if bool(opened) != bool(closed):
+        return match.group(0)
+    head = full.partition('(')[0]
+    name = head.rpartition('::')[2]
+    if opened:
+        return '### [`%s`]%s { #%s }' % (name, link or '', slug(head))
+    return '### %s { #%s }' % (name, slug(head))
 
 
 def report(config):

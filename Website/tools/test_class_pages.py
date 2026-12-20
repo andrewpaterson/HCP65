@@ -176,6 +176,29 @@ class TestPage(unittest.TestCase):
         self.assertEqual('| `protected STile*` | [`mpsTiles`](#ctilegridmpstiles) |', fields[2])
 
 
+    def test_overloads_grouped(self):
+        #Overloads described one by one are under one heading, their name's, each with its declaration and text.
+        facts, errors = class_pages.parse(FACTS)
+        text = DESCRIPTION.replace('## [`STile`]', '### [`CTileGrid::Place(STile*,int,int)`]\n\nAt a place.\n\n'
+                                   '### [`CTileGrid::Place(STile*,const char*,bool)`]\n\nBy name.\n\n## [`STile`]')
+        lines = class_pages.page_text(facts.classes['CTileGrid'], facts, {'Lib/Maps.md': text}, []).split('\n')
+        at = lines.index('### [`CTileGrid::Place`]')
+        self.assertEqual(['### [`CTileGrid::Place`]', '', '```cpp', 'void Place(STile* psTile, int x, int y = 0);', '```', '',
+                          'At a place.', '', '```cpp', 'void Place(STile* psTile, const char* szName, bool);', '```', '',
+                          'By name.'], lines[at:at + 13])
+        self.assertEqual(1, sum(1 for line in lines if line.startswith('### [`CTileGrid::Place')))
+        table = class_pages.table_markdown(facts.classes['CTileGrid'], 'method', facts, {'Lib/Maps.md': text}, {})
+        self.assertEqual('| `void` | [`Place`](#ctilegridplace)`(STile* psTile, const char* szName, bool)`<br>By name. |', table[5])
+
+    def test_short_heading(self):
+        #A class page's member headings show the bare name, keeping the full name's anchor and the code link.
+        markdown = '\n'.join(['## [`CTileGrid`](u)', '', '<!-- class-page-table CTileGrid method -->', '',
+                              '### [`CTileGrid::Init`](https://x/Maps.h#L25)', '', '### [`CTileGrid::Place(STile*,int,int)`]',
+                              '', '### CTileGrid::operator ==', '', '### Not a member'])
+        lines = class_pages.MEMBER_HEADING.sub(class_pages.short_heading, markdown).split('\n')
+        self.assertEqual(['### [`Init`](https://x/Maps.h#L25) { #ctilegridinit }', '### [`Place`] { #ctilegridplace }',
+                          '### operator == { #ctilegridoperator }', '### Not a member'], [line for line in lines if line.startswith('###')])
+
 #CSquare derives from CShape, which derives from StandardLib's CObject and CBaseObject, which no description describes.
 INHERITED_FACTS = '\n'.join([
     'page\tLib/Shapes.md\tlib\tCShape\tLib/Shapes.h\t5',

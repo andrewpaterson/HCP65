@@ -1,6 +1,6 @@
 Status: in progress 2026-12-20 — A-G, H1-H3 and I built 2026-11-24 to 27 (E2, E6 tried on Windows 2026-12-07); H4 not built, H5 parked until the site is published; the stages' "Not done" notes stand; J1 to J3 and the J7 pilot built 2026-12-19, J4 built, J5 in part, J8 decided and J8a to J8c built 2026-12-19 from the pilot's review (questions 11 to 16 built); J8d built 2026-12-19 but for saving maps (transient objects built for it; planned 2026-12-20, S1 to S3 and S5 built 2026-12-20, S4 decided 2026-12-20 and left to CommonLibraries' StandardLib/TransientObjectsPlan.txt) and EndChange (left out, keeping F4)
 Next: the user reviews the pilot again (J8c); then J6 in J8's order, StandardLib first; J5's other refactorings (Move Class, Extract, Move Members, Safe Delete carrying their sections); H4, the running IDE serving its index over MCP ("Later")
-Waiting on the user: the pilot's pages reviewed again (J8c)
+Waiting on the user: the pilot's pages reviewed again (J8c; the design line and member headings changed 2026-12-20)
 
 Documentation, website and Claude (DocsPlan.txt, plan, 2026-11-24)
 ==================================================================
@@ -786,6 +786,11 @@ J. Class and method pages
        diagrams' rule, CClassRings::FindGroup); a page lists what it inherits last, under "Inherited members", the
        everyday classes' folded into one line, each linked with how many methods and fields it gives (CTileMap's
        five, CObject to CConstructable, were about 260 names).
+  Decided and built 2026-12-20, the user reviewing it again: the design page's line, "Its design is on images.md.",
+       read as stray: it is "The design for CBaseMap can be found in the Images and Drawing documentation.", the
+       link's text the design page's title.  A member's heading shows its bare name, as Javadoc's do (CBaseMap::Init
+       above its declaration repeated it): Init, keeping the full name's anchor and the link to its line; "group all
+       overloads of - say - Init under the single heading", each overload's declaration and text under it in turn.
   J8d: The map gaps J8c found, decided 2026-12-19 (asked one by one), each with its test, the descriptions and
        images.md's Not done updated as each goes in:
        - Saving: "Save their contents" (asked against saving them empty for their holders to fill again, and leaving
