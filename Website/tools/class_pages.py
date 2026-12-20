@@ -995,6 +995,19 @@ def design_link(found, site):
     return None
 
 
+def design_title(found):
+    """The title of the class's design page, its first heading; the file's name if it has none."""
+    real = os.path.normpath(os.path.join(site_sources.ROOT, os.path.dirname(found.header), found.design))
+    try:
+        with open(real, encoding='utf-8') as file:
+            for line in file:
+                if line.startswith('# '):
+                    return line[2:].strip()
+    except OSError:
+        pass
+    return os.path.basename(found.design)
+
+
 def diagram_html(name):
     svg = symbol_table.read_text(os.path.join(DIAGRAMS, name))
     if svg is None:
@@ -1037,7 +1050,7 @@ def put_generated(markdown, page):
                 lines += ['### %s' % title, '', svg, '']
         link = design_link(found, page.file.src_uri) if found.design else None
         if link:
-            lines += ['Its design is on [%s](%s).' % (os.path.basename(found.design), link), '']
+            lines += ['The design for %s can be found in the [%s](%s) documentation.' % (found.short_name(), design_title(found), link), '']
         return '\n'.join(lines)
     return GENERATED_LINE.sub(replace, markdown)
 
