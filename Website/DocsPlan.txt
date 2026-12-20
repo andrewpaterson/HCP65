@@ -801,6 +801,11 @@ J. Class and method pages
        rename finds; another class's members, its bases' included, keep theirs, saying where they are.
        "Once I've navigated into a class's documentation it is then hard to navigate back to SupportLib -> Classes":
        the class pages are in the nav, under their library's Classes, with the theme's breadcrumbs (navigation.path).
+       2026-12-20, "the list of classes under SupportLib is going to become ridiculously long.  Just have Classes":
+       the nav has the Classes page only, and class_pages.on_nav makes the Classes section each class page's parent,
+       so its breadcrumbs still lead back through it.  The Classes page is a table (Class, Description), and a
+       description doesn't wrap there: a header comment over 80 characters fails the build (COMMENT_LIMIT; CBlockMap's
+       and CGeometryMap's were shortened).
        Images and Drawing's references went to GitHub, not the website's documentation; asked where a reference to
        a class with no class page goes (a. its design page, b. no link, c. GitHub as now), the user chose c: a
        reference to a class or member with a class page links to it, any other to GitHub.  Where a class page's

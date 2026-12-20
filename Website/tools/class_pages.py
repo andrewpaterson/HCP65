@@ -11,9 +11,10 @@ CClassPages).  The symbol table's hcp65index run prints those facts and draws th
 (symbol_table.py: one index for the table, the class links and the class pages), kept in Website/.classes until a
 repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
-Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: its described classes in
-alphabetical order with their header comments, put last in the library's nav section (DocsPlan.txt J, question 13).
-The class pages themselves are not in the nav.
+Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: a table of its described
+classes in alphabetical order with their header comments, put last in the library's nav section (DocsPlan.txt J,
+question 13).  The class pages themselves are not in the nav, which would grow with every class described; on_nav
+makes the Classes section each one's parent, so its breadcrumbs lead back through it.
 
 gather_sources.py stages the pages (make), code_references.py resolves their references to code and reports an
 error at the description's line (source_place); this hook's on_page_markdown puts the members and the diagrams in.
@@ -331,6 +332,11 @@ def first_paragraph(lines):
     return start, ' '.join(paragraph)
 
 
+# The longest header comment a described class may have: the Classes page's table shows it on one line, at the site's
+# desktop width, beside a class name up to about 30 characters long.
+COMMENT_LIMIT = 80
+
+
 def check(facts, description, text):
     """The description's errors as (file, line, message), its file relative to site_sources.ROOT."""
     errors = []
@@ -367,6 +373,10 @@ def check(facts, description, text):
         elif len(found.comment) > 1:
             errors.append((found.header, found.line - len(found.comment),
                            '%s\'s header comment is more than one line: keep its first sentence there and move the rest into %s' % (key, description)))
+        elif len(plain(found.comment[0])) > COMMENT_LIMIT:
+            errors.append((found.header, found.line - 1,
+                           '%s\'s header comment is longer than %d characters, so it wraps on the Classes page: '
+                           'shorten it, and the section\'s first sentence with it' % (key, COMMENT_LIMIT)))
         else:
             line, paragraph = first_paragraph(lines)
             comment = plain(found.comment[0])
@@ -867,24 +877,29 @@ def page_text(found, facts, texts, ranges, links=None):
 
 
 def index_text(library, facts):
-    """A library's Classes page (libraries/<library>/classes/index.md): its described classes in alphabetical order,
-    each linking to its page (a helper to its section of its main class's page) with its header comment."""
+    """A library's Classes page (libraries/<library>/classes/index.md): a table of its described classes in
+    alphabetical order, each linking to its page (a helper to its section of its main class's page), with its header
+    comment."""
     lines = ['---', 'title: Classes', '---', '', '# Classes', '',
-             'The classes this library\'s pages describe, each with its header\'s comment.', '']
+             'The classes this library\'s pages describe, each with its header\'s comment.', '',
+             '| Class | Description |', '|---|---|']
     found = [part for key, part in facts.classes.items() if part.library == library]
     for part in sorted(found, key=lambda part: part.key.lower()):
         target = '%s.md' % part.key if part.main is None else '%s.md#%s' % (part.main, slug(part.key))
-        comment = ' '.join(line.strip() for line in part.comment if line.strip())
-        lines.append('- [%s](%s)%s' % (part.key, target, ': ' + comment if comment else ''))
+        lines.append('| [%s](%s) | %s |' % (part.key, target, cell(comment_of(part))))
     return '\n'.join(lines) + '\n'
 
 
-def add_to_nav(nav, library, keys=()):
+def comment_of(part):
+    return ' '.join(line.strip() for line in part.comment if line.strip())
+
+
+def add_to_nav(nav, library):
     """The library's Classes section put last in the nav's section that starts with libraries/<library>/index.md:
-    its index page, then each class page in keys, so a class page has its place in the sidebar and the breadcrumbs;
+    its index page only, the class pages left out (adopt_class_pages gives them their place in the breadcrumbs);
     False if there is no such section."""
     index = 'libraries/%s/classes/index.md' % library
-    entry = {'Classes': [index] + [{key: 'libraries/%s/classes/%s.md' % (library, key)} for key in sorted(keys)]}
+    entry = {'Classes': [index]}
     for item in nav or []:
         children = list(item.values())[0] if isinstance(item, dict) and len(item) == 1 else None
         if not isinstance(children, list):
@@ -893,9 +908,26 @@ def add_to_nav(nav, library, keys=()):
             children[:] = [child for child in children if not (isinstance(child, dict) and 'Classes' in child)]
             children.append(entry)
             return True
-        if add_to_nav(children, library, keys):
+        if add_to_nav(children, library):
             return True
     return False
+
+
+def adopt_class_pages(items, files):
+    """Each class page's parent made the Classes section whose index page is in its folder, so the page's breadcrumbs
+    and the sidebar's open section lead back through it though it isn't in the nav."""
+    for item in items:
+        if not item.is_section:
+            continue
+        index = [child for child in item.children
+                 if child.is_page and child.file.src_uri.endswith('/classes/index.md')]
+        if item.title == 'Classes' and index:
+            folder = index[0].file.src_uri[:-len('index.md')]
+            for file in files.documentation_pages():
+                if file.src_uri.startswith(folder) and file.page is not None and file.page.parent is None and \
+                   file.page is not index[0]:
+                    file.page.parent = item
+        adopt_class_pages(item.children, files)
 
 
 class State:
@@ -957,7 +989,7 @@ def make(config):
         real = os.path.join(PAGES, site)
         write_if_changed(real, index_text(library, State.facts))
         State.generated[site] = real
-        if not add_to_nav(config.get('nav'), library, [found.key for found in State.facts.pages() if found.library == library]):
+        if not add_to_nav(config.get('nav'), library):
             raise PluginError('the nav has no section starting libraries/%s/index.md for its Classes page' % library)
     return dict(State.generated)
 
@@ -1073,6 +1105,11 @@ def shared():
     hook as a module of its own."""
     import class_pages
     return class_pages
+
+
+def on_nav(nav, config, files):
+    adopt_class_pages(nav.items, files)
+    return nav
 
 
 def on_page_markdown(markdown, page, config, files):

@@ -134,6 +134,16 @@ class TestCheck(unittest.TestCase):
         self.assertEqual([('Lib/Maps.h', 38, 'CLong\'s header comment is more than one line: keep its first sentence there and '
                            'move the rest into Lib/Maps.md')], errors)
 
+    def test_comment_too_wide(self):
+        #A header comment longer than COMMENT_LIMIT would wrap on the Classes page; one as long as it doesn't.
+        facts, errors = class_pages.parse(FACTS)
+        wraps = ('CTileGrid\'s header comment is longer than 80 characters, so it wraps on the Classes page: '
+                 'shorten it, and the section\'s first sentence with it')
+        for comment, expected in [('A grid of tiles, ' + 'x' * 62 + '.', []),
+                                  ('A grid of tiles, ' + 'x' * 63 + '.', [('Lib/Maps.h', 17, wraps)])]:
+            facts.classes['CTileGrid'].comment = [comment]
+            self.assertEqual(expected, class_pages.check(facts, 'Lib/Maps.md', '## [`CTileGrid`]\n\n%s\n' % comment))
+
     def test_left(self):
         missing = class_pages.left(self.facts, {'Lib/Maps.md': DESCRIPTION})
         #Class by class: a class without a section first, then its methods other classes call, most called first, then
@@ -375,22 +385,44 @@ class TestClassesPage(unittest.TestCase):
         facts, errors = class_pages.parse(FACTS)
         self.assertEqual('\n'.join(['---', 'title: Classes', '---', '', '# Classes', '',
                                     'The classes this library\'s pages describe, each with its header\'s comment.', '',
-                                    '- [CLong](CLong.md): A comment over two lines.',
-                                    '- [CTileGrid](CTileGrid.md): A grid of tiles.',
-                                    '- [STile](CTileGrid.md#stile): A tile\'s place in a grid.']) + '\n',
+                                    '| Class | Description |', '|---|---|',
+                                    '| [CLong](CLong.md) | A comment over two lines. |',
+                                    '| [CTileGrid](CTileGrid.md) | A grid of tiles. |',
+                                    '| [STile](CTileGrid.md#stile) | A tile\'s place in a grid. |']) + '\n',
                          class_pages.index_text('lib', facts))
 
     def test_nav(self):
         #The Classes section goes last in the library's own section, once, however deep the section is: its index
-        #page, then each class page by name, so a class page has a place in the sidebar and the breadcrumbs.
+        #page only, as the class pages would make the sidebar ever longer.
         nav = [{'Home': 'index.md'}, {'Libraries': [{'Lib': ['libraries/lib/index.md', {'Maps': 'libraries/lib/maps.md'}]}]}]
-        self.assertTrue(class_pages.add_to_nav(nav, 'lib', ['CTileGrid', 'CGrid']))
-        self.assertTrue(class_pages.add_to_nav(nav, 'lib', ['CTileGrid', 'CGrid']))
+        self.assertTrue(class_pages.add_to_nav(nav, 'lib'))
+        self.assertTrue(class_pages.add_to_nav(nav, 'lib'))
         self.assertEqual(['libraries/lib/index.md', {'Maps': 'libraries/lib/maps.md'},
-                          {'Classes': ['libraries/lib/classes/index.md', {'CGrid': 'libraries/lib/classes/CGrid.md'},
-                                       {'CTileGrid': 'libraries/lib/classes/CTileGrid.md'}]}],
+                          {'Classes': ['libraries/lib/classes/index.md']}],
                          nav[1]['Libraries'][0]['Lib'])
         self.assertFalse(class_pages.add_to_nav(nav, 'other'))
+
+    def test_adopt_class_pages(self):
+        #A class page, not in the nav, gets the Classes section as its parent, so its breadcrumbs lead back through
+        #it; a page elsewhere keeps none.
+        from mkdocs.config.defaults import MkDocsConfig
+        from mkdocs.structure.files import File, Files
+        from mkdocs.structure.nav import get_navigation
+        config = MkDocsConfig()
+        config.load_dict({'site_name': 'Site', 'docs_dir': os.path.dirname(os.path.abspath(__file__)),
+                          'nav': [{'Lib': ['libraries/lib/index.md',
+                                           {'Classes': ['libraries/lib/classes/index.md']}]}]})
+        config.validate()
+        files = Files([File(path, config.docs_dir, '/site', False) for path in
+                       ['libraries/lib/index.md', 'libraries/lib/classes/index.md', 'libraries/lib/classes/CGrid.md',
+                        'other.md']])
+        nav = get_navigation(files, config)
+        class_pages.adopt_class_pages(nav.items, files)
+        classes = nav.items[0].children[1]
+        grid = files.get_file_from_path('libraries/lib/classes/CGrid.md').page
+        self.assertIs(classes, grid.parent)
+        self.assertEqual(['Lib', 'Classes'], [section.title for section in reversed(grid.ancestors)])
+        self.assertIsNone(files.get_file_from_path('other.md').page.parent)
 
 
 class TestOneRun(unittest.TestCase):
