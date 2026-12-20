@@ -61,7 +61,8 @@ enum EHCP65Mainboard
 //is simply not fitted).  MPU1's and MPU2's sockets have no window selects, so they refuse a board with a memory
 //window (NeedsWindow: the Memory, Video and Coprocessor Boards).  MPU0's socket 6 on the Full Mainboard can't drive main
 //memory, so it refuses a board that does (DrivesMainMemory: the SD Card, Graphics and Blitter Boards).  Socket 1 is the
-//main memory channel each processor always has (CHCP65MemoryChannel).  The calls taking iProcessor default to processor 0.
+//main memory channel (CHCP65MemoryChannel), but on the Full Mainboard only MPU0 has one (HasMemoryChannel): MPU1's
+//and MPU2's socket 1 is empty.  The calls taking iProcessor default to processor 0.
 //
 //Mainboard Full's own boards, its Processor Full Device and Processor Small Devices (each processor's device 7), aren't
 //in the description: the mainboard makes them, plugs them in with each processor's boards and links them (PlugIn),
@@ -133,6 +134,7 @@ public:
 
 	static int		NumProcessors(EHCP65Mainboard eType);
 	static bool		HasSocket(EHCP65Mainboard eType, int iProcessor, int iSocket);
+	static bool		HasMemoryChannel(EHCP65Mainboard eType, int iProcessor);
 	static bool		NeedsWindow(const char* szType);
 	static bool		CanDriveMainMemory(EHCP65Mainboard eType, int iProcessor, int iSocket);
 	static bool		DrivesMainMemory(CHCP65Device* pcBoard);

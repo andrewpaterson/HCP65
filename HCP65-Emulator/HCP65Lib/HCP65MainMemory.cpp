@@ -125,11 +125,11 @@ void CHCP65MainMemory::Map(void)
 
 	memset(mapuiBanks, 0, sizeof(mapuiBanks));
 	memset(mapcWatchedBanks, 0, sizeof(mapcWatchedBanks));
-	if (miProcessors == 0)
+	pcChannel = (miProcessors > 0) ? mapcProcessors[0]->GetMemoryChannel() : NULL;
+	if (!pcChannel)
 	{
 		return;
 	}
-	pcChannel = mapcProcessors[0]->GetMemoryChannel();
 	for (iSocket = 0; iSocket < HCP65_MEMORY_NUM_SOCKETS; iSocket++)
 	{
 		iSlot = pcChannel->GetSocketSlot(iSocket);

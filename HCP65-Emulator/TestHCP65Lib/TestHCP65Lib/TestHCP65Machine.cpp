@@ -1436,6 +1436,21 @@ void TestHCP65MainboardFull(void)
 	AssertNull(acHCP65[0].GetDevice(16));
 	AssertNotNull(acHCP65[2].MainMemoryAt(0x200000));
 
+	//Only MPU0 has the main memory channel (Mainboard Full's B4, "(MPU0 Device 1)"): MPU2's device 1 is an empty slot,
+	//reading $FF, and a write to it maps nothing, where MPU0's moves the Memory Board's window.
+	AssertNotNull(acHCP65[0].GetMemoryChannel());
+	AssertNull(acHCP65[2].GetMemoryChannel());
+	AssertNull(acHCP65[2].GetDevice(HCP65_MEMORY_CHANNEL_SLOT));
+	AssertInt(0xFF, acHCP65[2].Read(0x108000));
+	acHCP65[0].Write(0x108000, 0x40);
+	AssertNull(acHCP65[2].MainMemoryAt(0x200000));
+	AssertNotNull(acHCP65[2].MainMemoryAt(0x600000));
+	acHCP65[2].Write(0x108000, 0x00);
+	AssertNull(acHCP65[2].MainMemoryAt(0x200000));
+	AssertNotNull(acHCP65[2].MainMemoryAt(0x600000));
+	acHCP65[0].Write(0x108000, 0x00);
+	AssertNotNull(acHCP65[2].MainMemoryAt(0x200000));
+
 	//MPU1 gets a board once fitted, and MPU2's moves to socket 17.
 	memset(aszTypes, 0, sizeof(aszTypes));
 	aszTypes[17] = HCP65_AUDIO_NAME;

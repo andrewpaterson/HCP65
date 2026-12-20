@@ -148,6 +148,7 @@ public:
 	CHCP65DebugPort*	GetDebugPort(void);
 	uint8*				GetMPURAM(void) const;
 	CHCP65MemoryChannel*	GetMemoryChannel(void);
+	void				SetMemoryChannel(bool bHas);
 	uint8*				GetMPUROM(void) const;
 	uint8*				MainMemoryAt(uint32 uiPhysical);
 	void				MapMainMemory(void);

@@ -1584,12 +1584,28 @@ uint8* CHCP65::GetMPURAM(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Device 1: which window each memory socket's chips answer.
+// Device 1: which window each memory socket's chips answer.  NULL for a
+// processor without one (SetMemoryChannel).
 //
 //////////////////////////////////////////////////////////////////////////
 CHCP65MemoryChannel* CHCP65::GetMemoryChannel(void)
 {
-	return &mcChannel;
+	return (mapcDevices[HCP65_MEMORY_CHANNEL_SLOT] == &mcChannel) ? &mcChannel : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether device 1 is the main memory channel (the default) or an empty
+// slot, as on Mainboard Full's MPU1 and MPU2 (CHCP65Mainboard::
+// HasMemoryChannel): there a read gives $FF and a write is lost, as at any
+// empty socket.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65::SetMemoryChannel(bool bHas)
+{
+	mapcDevices[HCP65_MEMORY_CHANNEL_SLOT] = bHas ? &mcChannel : NULL;
+	MapMainMemory();
 }
 
 

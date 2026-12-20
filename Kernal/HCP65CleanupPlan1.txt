@@ -1,6 +1,5 @@
 Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
-Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered; K16 added 2026-12-20,
-not built
+Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered; K16 built 2026-12-20
 Next: ThreadsPlan.txt's E1's open fault, E2 to G (B to D and E1 built 2026-12-13), SeldomCodePlan.txt's QD2, QF5 and QF4,
 FastSDWritesPlan.txt and QF2 (the second order below)
 
@@ -287,6 +286,15 @@ K16 (added 2026-12-20; the user: "Your recommended", found checking devices.md's
     - A test: on Mainboard Full, MPU1's device 1 reads as an empty slot and a write to it maps nothing; MPU0's still
       maps the windows.  Then TestHCP65Lib's Full, FullDebug and Multitask groups, and the IDE's checks of the
       debugger on Mainboard Full.
+    Built 2026-12-20 (the user: "Build it and commit"): CHCP65::SetMemoryChannel makes device 1 the channel or an
+    empty slot, CHCP65Mainboard::PlugIn calls it with HasMemoryChannel (false for Mainboard Full's MPU1 and MPU2), and
+    GetMemoryChannel returns NULL without one; CHCP65MainMemory::Map takes a NULL channel; the two comments say so.
+    TestHCP65Machine checks MPU2's channel is gone, its device 1 reads $FF and a write to it maps nothing, while
+    MPU0's moves the Memory Board's window (2 of its checks fail without the change).  TestHCP65Machine,
+    TestHCP65MemoryBoard and TestHCP65Debugger 1,649 passed; the Full (268), FullDebug (201) and Multitask (147)
+    groups 0 failed; the IDE's checks 864 passed, the debugger's 75 among them, on the emulator rebuilt (11 had failed
+    on an HCP65IDERef from 2026-12-18, older than the checks' script steps, and passed on one built now).  All
+    Release x64.
 
 Handed on
 K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined five times (KernalInterrupts.h,

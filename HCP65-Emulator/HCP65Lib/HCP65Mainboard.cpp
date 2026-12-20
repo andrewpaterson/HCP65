@@ -814,6 +814,7 @@ bool CHCP65Mainboard::PlugIn(CHCP65* pcHCP65, int iProcessor)
 	{
 		pcHCP65->SetClockRate(muiClockRate);	//Before the boards, which may take it as they go in.
 	}
+	pcHCP65->SetMemoryChannel(HasMemoryChannel(meType, iProcessor));
 	for (i = 0; i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
 		if (maapcBoards[iProcessor][i])
@@ -1268,11 +1269,24 @@ bool CHCP65Mainboard::DrivesMainMemory(CHCP65Device* pcBoard)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether processor iProcessor of an eType mainboard has the main memory
+// channel as its device 1.  Mainboard Full has one, B4 "(MPU0 Device 1)":
+// MPU1 and MPU2 reach main memory through MPU0's sockets as it maps them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Mainboard::HasMemoryChannel(EHCP65Mainboard eType, int iProcessor)
+{
+	return (eType != HMB_Full) || (iProcessor == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether processor iProcessor of an eType mainboard has device socket
 // iSocket for a board.  0 is the processor board's registers and 1 the
-// main memory channel on every mainboard; the Small Mainboard has its
-// status and clock devices in 2 and its processor reset device in 7, and
-// nothing connects 5 and 6.
+// main memory channel (HasMemoryChannel), never a board's; the Small
+// Mainboard has its status and clock devices in 2 and its processor reset
+// device in 7, and nothing connects 5 and 6.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65Mainboard::HasSocket(EHCP65Mainboard eType, int iProcessor, int iSocket)
