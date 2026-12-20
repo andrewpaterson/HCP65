@@ -1,5 +1,6 @@
 Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
-Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered
+Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered; K16 added 2026-12-20,
+not built
 Next: ThreadsPlan.txt's E1's open fault, E2 to G (B to D and E1 built 2026-12-13), SeldomCodePlan.txt's QD2, QF5 and QF4,
 FastSDWritesPlan.txt and QF2 (the second order below)
 
@@ -268,6 +269,24 @@ K7  sscanf's %a (commit 3f219ee): whose it is, before anything changes; then inf
     reads inf, -Infinity, nan, %Lf and %a on a decimal, and inf cut by a width ("%3f" of "infinity"); TestLibc65 on
     the 65C64 (155,337 run) and the W65C816 (156,884), 0 failed.  Hex floats only if something needs them (strtod
     doesn't read them either).
+
+The emulator against the boards
+K16 (added 2026-12-20; the user: "Your recommended", found checking devices.md's long paragraphs, DocsPlan J9b.
+    Not built.)  On Mainboard Full only MPU0 has a main memory channel, B4, "(MPU0 Device 1)" on the schematic: MPU1
+    and MPU2 have no device 1, and reach main memory through MPU0's sockets as MPU0's channel maps them.  The emulator
+    gives every processor one: each CHCP65 makes its own CHCP65MemoryChannel and plugs it in as device 1 (HCP65.cpp
+    51-53).  The shared main memory is mapped from MPU0's alone (CHCP65MainMemory::Map), so nothing goes wrong today
+    (only MPU0's kernal writes KERNAL_MEMORY_CHANNEL; KernalInitSatelliteMemory never touches device 1), but a write
+    to a satellite's $108000 is latched and ignored where the board has an empty slot, so the emulator would hide a
+    satellite kernal trying to set the windows.
+    - CHCP65 told whether it has the channel (Mainboard Full's MPU1 and MPU2 don't): without it, device 1 is an empty
+      slot as the other empty sockets are, and GetMemoryChannel returns NULL (CHCP65DebugTarget::FindBoardWindow
+      already takes NULL).
+    - The two comments that say every processor has it: CHCP65Mainboard::HasSocket's ("1 the main memory channel on
+      every mainboard") and HCP65Mainboard.h's ("Socket 1 is the main memory channel each processor always has").
+    - A test: on Mainboard Full, MPU1's device 1 reads as an empty slot and a write to it maps nothing; MPU0's still
+      maps the windows.  Then TestHCP65Lib's Full, FullDebug and Multitask groups, and the IDE's checks of the
+      debugger on Mainboard Full.
 
 Handed on
 K8  clock() repeats __TimeKernalTicks's body, and 256 ticks a second is defined five times (KernalInterrupts.h,
