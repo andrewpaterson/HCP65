@@ -7121,7 +7121,15 @@ namespace TestCPP816StringNative
 	void PutI(long l) { gauiResults[giResults++] = (uint32)l; }
 	void PutS(const char* sz) { uint32 h = 0; while (*sz) { h = h * 31 + (uint8)*sz++; } gauiResults[giResults++] = h; }
 	TEST_CPP816_STRING_GLOBALS
+#ifdef __GNUC__
+	//The body's memset(a, 'q', 0) is a zero length on purpose: the W65C816 compiles the same text, a constant 0 and all.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmemset-transposed-args"
+#endif // __GNUC__
 	void Run(void) { TEST_CPP816_STRING_BODY }
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif // __GNUC__
 }
 
 
