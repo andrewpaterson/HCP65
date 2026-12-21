@@ -197,7 +197,7 @@ E. Steps
    TestHCP65SDRAMBoard and the schematic-against-ROM check in TestHCP65Machine.
 4. The kernal driver, Drivers/SDRAMBoard, SDRAM.DRV: Init (presence, size, the power up wait, Initialise, Self
    Refresh); page allocation; read and write of a byte range of a process's pages into main memory, split into 4KB
-   commands, under the same DMA rules as KernalMainCopy.  Kernal calls for user mode, and UserLib/Libc65 wrappers
+   commands, under the same DMA rules as KernalMainCopy.  Kernal calls for user mode, and User/Libc65 wrappers
    that turn a program's addresses into physical ones.  A kernal test group, "SDRAM".
 5. BaseLib: an expanded memory interface (allocate, free, read, write a byte range), a host implementation in plain
    memory for the PC and the 65 test machine, and an HCP65 one over the kernal calls.

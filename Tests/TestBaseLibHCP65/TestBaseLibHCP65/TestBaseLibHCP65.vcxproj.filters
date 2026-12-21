@@ -240,19 +240,19 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
+    <ClCompile Include="..\..\..\User\UserStart.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+    <ClCompile Include="..\..\..\User\UserCalls.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+    <ClCompile Include="..\..\..\User\UserThreads.cpp">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
+    <ClCompile Include="..\..\..\User\UserPrograms.cpp">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
+    <ClCompile Include="..\..\..\User\UserMathTables.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBankMallocator.cpp">
@@ -570,6 +570,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUnionFind.cpp">
       <Filter>Source\Data\Map\Map</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestWorkProgress.cpp">
+      <Filter>Source\Data\Map\Map</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBinaryHeap.cpp">
       <Filter>Source\Data\Map\Map</Filter>
     </ClCompile>
@@ -853,6 +856,9 @@
       <Filter>Source\Data\Geometric</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Triangle.cpp">
+      <Filter>Source\Data\Geometric</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Ray.cpp">
       <Filter>Source\Data\Geometric</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec3.cpp">

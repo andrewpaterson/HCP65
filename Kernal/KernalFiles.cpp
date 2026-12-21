@@ -1,6 +1,6 @@
 #include <string.h>
 #include "BaseLib/FatFile.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"
 #include "KernalScheduler.h"

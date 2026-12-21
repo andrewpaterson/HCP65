@@ -364,7 +364,7 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
   ([`KernalMapHeapBanks`]).
 - A program's ID is its processor's number and its ID there ([`KERNAL_PROGRAM_PROCESSOR_SHIFT`]), so the program
   calls take 16 bit IDs.  MPU0's own programs keep their IDs.  The list and the end go to the program's processor,
-  whose forwarding context runs them (C15, [`KernalCallProgram`]); UserLib's [`KernalNextProgram`] goes on to the
+  whose forwarding context runs them (C15, [`KernalCallProgram`]); HCP65/User's [`KernalNextProgram`] goes on to the
   next processor when one's list ends.  A parent is a program on its child's processor, so a program MPU0 starts
   on a satellite has the kernal as its parent there.
 - A program on MPU0 started without a processor named goes to the least busy one (C10, [`KernalPlaceProgram`]): each
@@ -518,7 +518,7 @@ scheduler, as its main is: each slot has a kernal stack and a scheduler entry, a
 page to the process ID register ([`KernalSwitchTo`]) and a thread's own page goes unused.  A thread's stack is a room
 in the program's bank 0, first fit from `$0200` up ([`KernalFindRoom`]), never within 1KB of main's stack pointer;
 its canary is at the room's bottom, and main's moves to just above the highest room while threads run
-([`KernalMoveStackCanary`]).  A new thread's kernal stack is given a frame that `RTI`s into UserLib's
+([`KernalMoveStackCanary`]).  A new thread's kernal stack is given a frame that `RTI`s into HCP65/User's
 [`UserThreadStart`], which calls the entry and ends the thread with what it returns.
 
 A thread's `thread_local` data is the bottom of its room, its canary just above it, so a stack grown too far writes
@@ -530,7 +530,7 @@ room's copy ([`KernalClearUser`]) and keeps the copy's distance from the linked 
 program's bank 0 as it switches to the slot, and the compiler adds that word to every `thread_local`'s address
 ([Start-up and Exit](../../compiler/reference/startup.md#each-threads-own)).
 
-UserLib makes the thread's objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from
+HCP65/User makes the thread's objects before its entry ([`UserThreadBegin`], the `tinit` table) and destroys them from
 the thread's own exit list in [`KernalEndThread`].
 
 A program's threads run on its own processor, which may be any processor of the Full Mainboard.  StandardLib's locks
@@ -790,7 +790,7 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
   banks from the top of main memory down while processes take theirs from the bottom up.  One free bank is never
   given to a process, so the heap can always grow by one.
 - The maths tables are four banks mapped at `$FB0000` in every process wherever they physically are, so a program's
-  runtime reads them at a fixed address ([`UserLib/UserMathTables.asm`]).
+  runtime reads them at a fixed address ([`User/UserMathTables.asm`]).
 - Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
   used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
   [`Kernal/KernalCopier.h`]).  Low banks hold the heap only, and only once the rest of main memory is used up, reached

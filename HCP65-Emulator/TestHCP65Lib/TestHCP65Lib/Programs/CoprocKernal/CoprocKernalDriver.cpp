@@ -2,8 +2,8 @@
 #include "KernalDriver.h"
 #include "KernalInterrupts.h"
 #include "KernalDeviceCalls.h"
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65User.h"
+#include "User/HCP65CoprocessorBoard.h"
 #include "../CoprocTest/CoprocTest.h"
 #include "CoprocKernal.h"
 

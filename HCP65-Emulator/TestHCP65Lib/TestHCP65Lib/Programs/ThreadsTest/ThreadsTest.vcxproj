@@ -9,12 +9,12 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserStart.asm" />
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserCalls.asm" />
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserMathTables.asm" />
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserPrograms.cpp" />
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserFiles.cpp" />
-    <ClCompile Include="..\..\..\..\..\Libraries\UserLib\UserThreads.cpp" />
+    <ClCompile Include="..\..\..\..\..\User\UserStart.asm" />
+    <ClCompile Include="..\..\..\..\..\User\UserCalls.asm" />
+    <ClCompile Include="..\..\..\..\..\User\UserMathTables.asm" />
+    <ClCompile Include="..\..\..\..\..\User\UserPrograms.cpp" />
+    <ClCompile Include="..\..\..\..\..\User\UserFiles.cpp" />
+    <ClCompile Include="..\..\..\..\..\User\UserThreads.cpp" />
     <ClCompile Include="ThreadsTest.asm" />
     <ClCompile Include="ThreadsTest.cpp" />
   </ItemGroup>

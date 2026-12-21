@@ -6,7 +6,7 @@
 struct SHCP65DebugSlots;
 
 
-//What the kernal tells the emulator for a debugger (DebugLib/HCP65DebugMessage.h): each process started and ended, each
+//What the kernal tells the emulator for a debugger (Kernal/HCP65DebugMessage.h): each process started and ended, each
 //main memory bank given to a process, each driver loaded from the SD card (where it is, before it runs), each
 //process's failed check (its break call, which asks whether a debugger watches) and each program a coprocessor is given
 //(COPROC.DRV tells it, and when it is reset).  They cost little, and on a real

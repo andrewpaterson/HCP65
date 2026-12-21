@@ -95,7 +95,7 @@ B5  Wait: KernalDeviceWait until coprocessor n touches $xF:FFFF, with a timeout.
 B6  Map (zero copy; in the first version, Q9): put coprocessor n's 16 banks into the process's remap page while the
     main processor has its memory, so a program reads the results in place with far pointers.  Unmapped before the
     coprocessor runs again: Run refuses a mapped coprocessor.
-B7  UserLib/HCP65CoprocessorBoard.h: the program side's constants and a small class (CCoprocessor: Open, Load,
+B7  User/HCP65CoprocessorBoard.h: the program side's constants and a small class (CCoprocessor: Open, Load,
     Write, Read, Run, Wait, Stop, Close).
 B8  Tests: TestHCP65Kernal builds COPROC.DRV onto the card; boot.exe's checks run a coprocessor program.
 B9  Kernal-side use (Q8, Q8a): exported kernal functions (KernalExports.asm) let the kernal and drivers open, load,
@@ -113,7 +113,7 @@ the driver keeps shadows of Flags and Register, and STATE reads them.  Tested by
 (TEST_HCP65_KERNAL_ONLY=Coprocessor): Programs/CoprocHost runs coproc.cop on two coprocessors through the driver.
 TestHCP65Lib 3733/3733 (Release x64).  Not yet: B6 (map), B7 (CCoprocessor), B8 (the card and boot.exe), B9.
 
-Built 2026-12-09: B7 (with C5).  HCP65 6ada36a: UserLib's CCoprocessor (UserCoprocessor.cpp, declared in
+Built 2026-12-09: B7 (with C5).  HCP65 6ada36a: HCP65/User's CCoprocessor (UserCoprocessor.cpp, declared in
 HCP65CoprocessorBoard.h): Open, Load, Write/Read, WriteJob/ReadJob (offsets in the job block), Start(command),
 Finish(ticks), Run, Stop, Wait, State, Header, GetJob, GetError, Close.  As built: the loading itself is the driver's,
 not shared code: COPROCESSOR_BOARD_LOAD (the value is the path's address) resets the coprocessor and the kernal reads
@@ -165,7 +165,7 @@ C1  A new kind of link output, <Coprocessor> beside <Executable>, <Module> and <
     Entry CoprocStart.  BuildLib's HCP65Link settings carry it (<Coprocessor>matrix.cop</Coprocessor>), the IDE's
     Link options page shows it, and hcp65build gets -coprocessor as it has -module.  The output is the sections
     with their addresses (no relocation is needed: the addresses are the coprocessor's own), plus its .lines.
-C2  CoprocLib (HCP65/Libraries/CoprocLib, as UserLib is for programs): CoprocStart.asm (from reset: native mode, 16
+C2  HCP65/Coprocessor (HCP65/Coprocessor, as HCP65/User is for programs): CoprocStart.asm (from reset: native mode, 16
     bit, stack and direct page in bank 0, DBR, clear bss, the init table, then main, which runs the job loop: Q1),
     CoprocVectors.asm (the vector table in a section of its own at $00:FFE0), the program header (C6), CoprocDone
     (touches $0F:FFFF), and the job loop's helpers.
@@ -177,13 +177,13 @@ C4  The maths tables (Q5): CCoprocessor::Load copies them to $0B:0000 and $0D:00
     program uses them (the addresses the host's code reaches them at, mirrored), so the linker places nothing of
     the program in banks $0B-$0E then.
 C5  Packaging (Q2): a coprocessor program is a file of its own on the SD card (matrix.cop).  The host program loads
-    it: UserLib's CCoprocessor::Load(path) reads the file with the ordinary file calls, has the driver reset the
+    it: HCP65/User's CCoprocessor::Load(path) reads the file with the ordinary file calls, has the driver reset the
     coprocessor (B3), writes each section at its address (KernalDeviceWrite), checks the program header (C6) and
     runs it.  The host project may name the coprocessor project (a ProjectReference) so the workspace builds it
     first and the run configuration puts both on the card, but the host is never linked against it.
 C6  How the host finds things in a coprocessor program (Q3).  The two are built apart and the .cop can be rebuilt
     without the host, so the host learns nothing from the coprocessor's link:
-    a. The program header: CoprocLib's assembly puts a small header at a fixed address in bank 0 (as the vectors are
+    a. The program header: HCP65/Coprocessor's assembly puts a small header at a fixed address in bank 0 (as the vectors are
        at $00:FFE0; the compiler can't place a C++ global at an address, and doesn't need to): a magic number and
        the address of the program's job block, which the linker fills in (.long _CoprocJob).
     b. The job block: the program defines it as extern "C" CoprocJob, of a struct in a header both programs include.
@@ -193,7 +193,7 @@ C6  How the host finds things in a coprocessor program (Q3).  The two are built 
     c. The check: after loading, the host reads the header and the job block's SCoprocJobHeader and refuses a program
        whose ID, version or size differs from its own copy of the shared header.
     d. Pointers in shared structs: coprocessor builds have __HCP65_COPROCESSOR__ defined by their configuration.
-       Shared headers declare a pointer into coprocessor memory as CCoprocPointer<T> (CoprocLib): a T* on the
+       Shared headers declare a pointer into coprocessor memory as CCoprocPointer<T> (HCP65/Coprocessor): a T* on the
        coprocessor, a 4-byte coprocessor address on the host that only the driver's Read/Write take.  4 bytes on
        both sides, so the layout matches.  My choice, the user having left it to me (2026-12-09): typed, free at run
        time, and it can become a typed host pointer later (C6e) without changing a shared header.
@@ -202,16 +202,16 @@ C6  How the host finds things in a coprocessor program (Q3).  The two are built 
     f. A job: the host writes the inputs, the command and status busy, and runs the coprocessor; the program's loop
        sees the command, runs it, sets done or failed and calls CoprocDone; the host's Wait returns.  A program that
        never answers is stopped after the host's timeout and loaded again.
-C7  The IDE: a coprocessor program template (Debug/Release|W65C816, the Coprocessor output, CoprocLib's units), and
+C7  The IDE: a coprocessor program template (Debug/Release|W65C816, the Coprocessor output, HCP65/Coprocessor's units), and
     building the host builds its coprocessor projects.
 
 Built 2026-12-09: C1-C3.  HCP65 788946f: CAsm65Coprocessor, the fourth link output (<Coprocessor File= Entry= Limit=/>),
 an absolute link refused past its limit (CAsm65Executable::MakeAbsolute shared).  HCP65-IDE d87b282: BuildLib's
 Coprocessor output, the Link options row and hcp65build -coprocessor.  HCP65 9ef898e, HCP65-IDE b76217c and
 CommonLibraries 0551bf55b: the linker records which unit wants each missing name (CAsm65Linker::GetMissingUser) and
-hcp65build's error names it.  HCP65 2de8a59: CoprocLib (CoprocVectors.asm: the header at $00:FFC0 and the vectors;
+hcp65build's error names it.  HCP65 2de8a59: HCP65/Coprocessor (CoprocVectors.asm: the header at $00:FFC0 and the vectors;
 CoprocStart.asm: the start up, the ready touch (Q15), exit and traps; Coproc.h: CoprocDone),
-UserLib/HCP65CoprocessorBoard.h, and the coprocessor build (Q14: CCPP65Builder::SetCoprocessor, __HCP65_COPROCESSOR__,
+User/HCP65CoprocessorBoard.h, and the coprocessor build (Q14: CCPP65Builder::SetCoprocessor, __HCP65_COPROCESSOR__,
 no stdlibW65C816.asm); TestHCP65CoprocessorProgram builds coproc.cop (a resident matrix multiply that mallocs) and runs
 it on two emulated coprocessors by hand.  HCP65-IDE f43ad16: a Coprocessor build calls SetCoprocessor.  As built:
 code and data from $01:0000, the stack below $00:EFFF, the direct page at $00:0100, the heap from the program's end to
@@ -222,7 +222,7 @@ TestBuildLib 1504, TestLibc65 155397 on the W65C816 (Release x64).
 
 Built 2026-12-09: C6b-c,f.  HCP65 43c333b: SCoprocJobHeader (HCP65CoprocessorBoard.h: ID, version, reserved, size,
 command, status, error; 20 bytes) starts every job block, and the program's initialiser sets its ID, version and size;
-COPROCESSOR_JOB_IDLE/BUSY/DONE/FAILED.  CoprocLib's CoprocJob.cpp: CoprocWaitForJob (spins until busy, returns the
+COPROCESSOR_JOB_IDLE/BUSY/DONE/FAILED.  HCP65/Coprocessor's CoprocJob.cpp: CoprocWaitForJob (spins until busy, returns the
 command) and CoprocFinishJob (error, status, CoprocDone).  Q4 as built: CoprocStart fails a busy job when the program
 exits or traps (COPROCESSOR_JOB_EXITED, _TRAPPED as its error), and Libc65's assert aborts in a coprocessor build
 unless NDEBUG.  CoprocTest multiplies a band of rows (uiFirstRow, uiRows) and fails an unknown command.
@@ -233,7 +233,7 @@ program's header counts.  The tests put coproc.cop on the card (CHCP65Coprocesso
 KERNAL_DEVICE_NOT_FOUND, an .exe (no header) KERNAL_DEVICE_BAD_ARGUMENT.  The host project naming the coprocessor
 project is C7's.  HCP65 19064a5: KernalLoadPlacedObject clears bss in 32KB pieces (size_t is 16 bits).
 
-Built 2026-12-09: C4.  HCP65 5aa73a8: CoprocLib's CoprocMathTables.asm gives MathMult and MathInvertHigh the host's
+Built 2026-12-09: C4.  HCP65 5aa73a8: HCP65/Coprocessor's CoprocMathTables.asm gives MathMult and MathInvertHigh the host's
 addresses ($FB0000, $FD0000: the coprocessor's banks $0B to $0E, as its 1MB repeats) and sets
 COPROCESSOR_FLAG_MATH_TABLES in the header (a weak CoprocMathTablesFlag); the heap then ends at $0A:FFFF
 (CoprocTablesStart) and the link refuses a program reaching the tables (CAsm65Coprocessor::CheckTables).  The driver
@@ -290,7 +290,7 @@ D2  The emulator (CHCP65DebugTarget, CHCP65CoprocessorBoard):
     - Pause and continue are the machine's: all stop, all go.
 D3  The kernal and driver: COPROC.DRV tells the debug port after a LOAD (KernalDebugCoprocessor: board slot, unit,
     the file's path) and when a unit is reset or closed; the debug port queues it as it does a driver, and stops the
-    run while a debugger watches.  Two WDM messages more (DebugLib/HCP65DebugMessage.h).  It costs the kernal a few
+    run while a debugger watches.  Two WDM messages more (Kernal/HCP65DebugMessage.h).  It costs the kernal a few
     bytes and the driver a call; nothing while no debugger is connected but the WDM.  (Q20.)
 D4  Stopping (Q10a, answered): any stop stops the whole machine.  It already does by construction (D2): there is one
     run loop.  The stop names the processor that stopped, and the IDE shows that one (D5).
@@ -380,7 +380,7 @@ coprocessor program), coprocessors.md (Debugging) and emulator.md (the Coprocess
 Part E: documents
 -----------------
 
-E1  devices.md's Coprocessor Board section: how it is used, not only its registers.  A CoprocLib page: writing a
+E1  devices.md's Coprocessor Board section: how it is used, not only its registers.  A HCP65/Coprocessor page: writing a
     coprocessor program.  The IDE's docs: the Coprocessor output and the template.
 
 Built 2026-12-09: E1.  HCP65 fc145c5: the Coprocessor Programs page (hcp65/coprocessors.md, HCP65Lib's Docs), with

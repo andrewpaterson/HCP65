@@ -4,7 +4,7 @@
 #include "KernalDriver.h"
 
 
-//The screen (COP 14, UserLib/HCP65User.h's KernalScreen*): the picture, which is the kernal's.  It is the Video
+//The screen (COP 14, User/HCP65User.h's KernalScreen*): the picture, which is the kernal's.  It is the Video
 //Board's, which the kernal has as the console does (KERNAL_CONSOLE_OWNER), so no program can open the board while the
 //screen or the console's text is on it.  It shows the console's text until a process sets a mode: then the picture is
 //that process's (the console draws nothing) until it sets text again or ends, when the console has its text back, or

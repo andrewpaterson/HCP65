@@ -3,7 +3,7 @@
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/QueueTemplate.h"
 #include "EmulatorDebugLib/DebugTarget.h"
-#include "DebugLib/HCP65DebugMessage.h"
+#include "Kernal/HCP65DebugMessage.h"
 #include "HCP65Registers.h"
 #include "HCP65PS2Mouse.h"
 
@@ -68,7 +68,7 @@ struct SHCP65DebugSlotTable
 };
 
 
-//What the kernal tells the emulator with WDM (DebugLib/HCP65DebugMessage.h): each process it starts and ends (its ID, its
+//What the kernal tells the emulator with WDM (Kernal/HCP65DebugMessage.h): each process it starts and ends (its ID, its
 //program's file and its exit code) for a debugger to follow, and each main memory bank it gives a process (for the
 //emulator's fill mode, CHCP65::SetMemoryFill).  It isn't a board: the CHCP65 has one (GetDebugPort) and gives it the
 //messages and its resets.  It keeps the processes running, and while they are watched (a debugger is connected) each

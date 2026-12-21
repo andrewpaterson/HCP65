@@ -1,8 +1,8 @@
 #include <string.h>
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65VideoBoard.h"
-#include "UserLib/HCP65PS2Board.h"
-#include "UserLib/HCP65SFT.h"
+#include "User/HCP65User.h"
+#include "User/HCP65VideoBoard.h"
+#include "User/HCP65PS2Board.h"
+#include "User/HCP65SFT.h"
 #include "KernalProcess.h"
 #include "KernalConsole.h"
 #include "KernalScheduler.h"

@@ -35,7 +35,7 @@
     <ClInclude Include="VideoBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65VideoBoard.h">
+    <ClInclude Include="..\..\User\HCP65VideoBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

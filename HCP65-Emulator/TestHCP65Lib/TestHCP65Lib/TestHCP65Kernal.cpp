@@ -626,7 +626,7 @@ bool TestKernalPutExe(const char* szImage, const char* szName, const char* szPro
 	if (bBuilt)
 	{
 		//Nothing it calls is missing: the linker would stub it with stp, and the program would stop where it calls it
-		//(BootTest's KernalProgramID, from a UserLib unit its project didn't list, and Libc65's __MainArgv, declared
+		//(BootTest's KernalProgramID, from a HCP65/User unit its project didn't list, and Libc65's __MainArgv, declared
 		//but not defined, were so).  Without the maths tables their routines may be: nothing it runs calls them.
 		szMissing.Init();
 		for (i = 0; i < cExe.NumMissing(); i++)

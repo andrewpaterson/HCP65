@@ -6756,7 +6756,7 @@ void TestCPP816ExitOrder(void)
 // with the word moved to a second copy of the block (tdata) every access
 // goes there: an object, an array, a block-scope one's guard and the
 // thread's exit list.  The copy is cleared and made from the tinit table,
-// as the kernal and UserLib make a new thread's; main's copy is untouched.
+// as the kernal and HCP65/User make a new thread's; main's copy is untouched.
 // Each check is a bit of the result.  The block has no bytes in the image
 // (the start-up clears it with bss, ThreadsPlan Q17); a thread_local
 // reference bound to a temporary would be null in every thread's copy but

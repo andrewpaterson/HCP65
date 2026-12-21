@@ -1,8 +1,8 @@
 #ifndef __RASTER_65_HOST_H__
 #define __RASTER_65_HOST_H__
 #include "SupportLib/Int32Rect.h"
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65User.h"
+#include "User/HCP65CoprocessorBoard.h"
 #include "Raster65Jobs.h"
 #include "Raster65Mesh.h"
 
@@ -26,7 +26,7 @@
 
 
 //Design page: Docs/hcp65/design/raster.md
-//Raster65Lib on the HCP65: the host's side of the Coprocessor Board (UserLib's CCoprocessor over COPROC.DRV).  Open has
+//Raster65Lib on the HCP65: the host's side of the Coprocessor Board (HCP65/User's CCoprocessor over COPROC.DRV).  Open has
 //its coprocessors allocated, loads the geometry program onto the first and the pixel program onto the others and runs
 //their first jobs, which make their own tables; Load writes a mesh's tables into them.  Unload gives up the mesh and
 //keeps the coprocessors, for Open to be called again with the next one; Close gives them back.  Frames are drawn in

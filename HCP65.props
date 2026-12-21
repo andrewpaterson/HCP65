@@ -6,6 +6,6 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildThisFileDirectory)..\CommonLibraries\Common.props" />
   <PropertyGroup>
-    <IncludePath>$(MSBuildThisFileDirectory)Libraries\;$(IncludePath)</IncludePath>
+    <IncludePath>$(MSBuildThisFileDirectory);$(MSBuildThisFileDirectory)Libraries\;$(IncludePath)</IncludePath>
   </PropertyGroup>
 </Project>

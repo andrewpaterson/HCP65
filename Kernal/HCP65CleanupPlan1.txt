@@ -366,7 +366,7 @@ Dead code and smells
   T7  CHCP65ClockDevice::Thaw's result was never read: void.  Built.
   T8  HCP65User.h's KERNAL_CLOCK_REGISTER_* are named only in comments (KernalClock.cpp's gauiKernalClockRegisters,
       Libc65's TIME_REGISTER_*): deleted, the comments naming "HCP65User.h's KernalGetTime order" instead, or the
-      kernal's table indexed by them.  Libc65 can't include UserLib, so time.cpp keeps its copy.
+      kernal's table indexed by them.  Libc65 can't include HCP65/User, so time.cpp keeps its copy.
       Built 2026-12-13: deleted; HCP65User.h says the order once, in words, and the comments name it.
   T9  Libc65's time.cpp named the clock's registers by number (TIME_REGISTER_*) and the seconds in a day
       (TIME_SECONDS_PER_DAY).  Built.
@@ -374,7 +374,7 @@ Dead code and smells
       Built.
   K8  (from Part K) clock() calls __TimeKernalTicks; 256 ticks a second is HCP65User.h's KERNAL_TICKS_PER_SECOND
       (KERNAL_DEVICE_TICKS_PER_SECOND is it) and Libc65 time.h's __TIME_KERNAL_TICKS_PER_SECOND, which BaseLib's
-      Timer_65C64.cpp and UserLib use with time.h's __TimeKernalTicks; the kernal checks KERNAL_TICK_SPEED makes it
+      Timer_65C64.cpp and HCP65/User use with time.h's __TimeKernalTicks; the kernal checks KERNAL_TICK_SPEED makes it
       (an #error).  Built.
 Tests
   T11 A machine with no clock (Mainboard Any): KERNAL_CLOCK_NONE, and the shell's date messages ("The clock is not

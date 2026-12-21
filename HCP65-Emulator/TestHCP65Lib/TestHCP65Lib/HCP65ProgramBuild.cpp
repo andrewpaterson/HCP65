@@ -153,7 +153,8 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 	}
 	pcBuilder->SetTarget(&gcHCP65ProgramTarget);
 	pcBuilder->SetThreads(HCP65ProjectHasThreads(szProject.Text()));
-	pcBuilder->SetProjectPlatform("HCP65C816");		//Its items left out of the host builds (TestStandardLibHCP65's UserLib units) stay in.
+	pcBuilder->SetProjectPlatform("HCP65C816");		//Its items left out of the host builds (TestStandardLibHCP65's User
+													//units) stay in.
 	pcBuilder->SetJobs(&gcHCP65ProgramJobs);
 	pcBuilder->SetHeaderCache(true);
 	pcBuilder->SetRemoveUnused(true);
@@ -167,6 +168,10 @@ bool HCP65AddProgram(CCPP65Builder* pcBuilder, const char* szCommonLibraries, co
 		pcBuilder->AddIncludeDirectory(szDirectory.Text(), false, false);
 	}
 	pcBuilder->AddIncludeDirectory(szCommon.Text(), true, false);
+	szDirectory.Set(szHCP65Libraries);
+	cFileUtil.FullPath(&szDirectory);
+	cFileUtil.RemoveLastFromPath(&szDirectory);
+	pcBuilder->AddIncludeDirectory(szDirectory.Text(), true, false);		//HCP65's: "User/...", "Coprocessor/...".
 	szDirectory.Set(szHCP65Libraries);
 	cFileUtil.FullPath(&szDirectory);
 	pcBuilder->AddIncludeDirectory(szDirectory.Text(), true, false);

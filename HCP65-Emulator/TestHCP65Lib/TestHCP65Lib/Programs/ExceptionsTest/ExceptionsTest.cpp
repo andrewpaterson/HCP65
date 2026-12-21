@@ -1,6 +1,6 @@
 //TestHCP65KernalExceptions' program, built with exceptions (CommonLibraries CppCompilerLib/ExceptionsPlan.txt), run
 //by the kernal as a user process.  An exception thrown two calls down is caught by main, with an object of the
-//caller's destroyed on the way.  A second one nobody catches leaves main: the start up (UserLib/UserStart.asm) sees it
+//caller's destroyed on the way.  A second one nobody catches leaves main: the start up (User/UserStart.asm) sees it
 //and calls std::terminate, whose handler ends the process with 77.  Any other exit says what went wrong.
 #include <exception>
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-#include "CoprocLib/Coproc.h"
+#include "Coprocessor/Coproc.h"
 #include "../SquaresJob.h"
 
 

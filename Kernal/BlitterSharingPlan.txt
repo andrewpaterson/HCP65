@@ -403,7 +403,7 @@ B3  A coprocessor's memory mapped into a satellite's program (W13).  The window'
     is unchanged, and keeps the address the program has, so mapping again gives the same one.  share.exe's Map checks, on
     MPU0 and MPU1: mapped, written both ways, refused while it runs, the heap kept out of the banks, one of two handles
     closed, and the program ended with it mapped.  MPU1's failed at the first mapping before.
-B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not UserLib: a library could only take them one at a
+B4  Coprocessors are allocated (R3, W14).  MPU0's kernal does it, not HCP65/User: a library could only take them one at a
     time, so two programs that each need four could take some each and both fail with enough there for one.
     - A device call, KERNAL_DEVICE_CALL_ALLOCATE: so many units of any boards of a name, all or none.  It takes the gates
       of all those boards at once (KernalTakeGates does), counts the units no one has, and opens them, first board first,
@@ -582,7 +582,7 @@ Q3  A program that needs a coprocessor, and doesn't mind which.
     (a) CCoprocessor gets OpenAny, which finds a free one on any board.  Open with numbers stays.
     (b) Programs go on naming one by number, and try the next themselves if it is in use.
     Recommended (a): two programs that each need one coprocessor can then run together without knowing of each other, for
-    a small function in UserLib and no kernal change.
+    a small function in HCP65/User and no kernal change.
     Answered 2026-12-16: (a), as R3, which goes further: B4 is the kernal's allocation, not a function that looks for one.
 Q4  A forwarded call takes a whole tick (3.9ms) though both processors are idle.  Found by B5's times.  MPU0's scheduler
     (KernalSchedule) serves the message, which makes the forwarding context ready, then waits for an interrupt without

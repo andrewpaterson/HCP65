@@ -1,4 +1,4 @@
-; How the kernal tells the emulator something (DebugLib/HCP65DebugMessage.h, KernalDebug.cpp).  m and x are 16 bit on entry
+; How the kernal tells the emulator something (Kernal/HCP65DebugMessage.h, KernalDebug.cpp).  m and x are 16 bit on entry
 ; and on return.  WDM is a two byte no-op on a real W65C816.
 
 DEBUG_WDM_SIGNATURE	= 0xD6		; HCP65_DEBUG_WDM_SIGNATURE

@@ -9,28 +9,28 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Libraries\UserLib\UserStart.asm">
+    <ClCompile Include="..\User\UserStart.asm">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserCalls.asm">
+    <ClCompile Include="..\User\UserCalls.asm">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserDevices.cpp">
+    <ClCompile Include="..\User\UserDevices.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserFiles.cpp">
+    <ClCompile Include="..\User\UserFiles.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserScreen.cpp">
+    <ClCompile Include="..\User\UserScreen.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserSFT.cpp">
+    <ClCompile Include="..\User\UserSFT.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserSFTImage.cpp">
+    <ClCompile Include="..\User\UserSFTImage.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserMathTables.asm">
+    <ClCompile Include="..\User\UserMathTables.asm">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="VideoTest.cpp">
@@ -38,13 +38,13 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Libraries\UserLib\HCP65User.h">
+    <ClInclude Include="..\User\HCP65User.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\Libraries\UserLib\HCP65SFT.h">
+    <ClInclude Include="..\User\HCP65SFT.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\Libraries\UserLib\HCP65VideoBoard.h">
+    <ClInclude Include="..\User\HCP65VideoBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
   </ItemGroup>

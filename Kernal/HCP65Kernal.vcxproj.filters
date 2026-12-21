@@ -155,6 +155,9 @@
     <ClInclude Include="KernalDebug.h">
       <Filter>Header</Filter>
     </ClInclude>
+    <ClInclude Include="HCP65DebugMessage.h">
+      <Filter>Header</Filter>
+    </ClInclude>
     <ClInclude Include="KernalInterrupts.h">
       <Filter>Header</Filter>
     </ClInclude>

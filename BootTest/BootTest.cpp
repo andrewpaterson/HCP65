@@ -371,7 +371,7 @@ uint16 BootCheckCanaries(void)
 //
 // Runs squares.cop (the coprocessor template's program) on the first
 // Coprocessor Board's first coprocessor, if there is one, through
-// UserLib's CCoprocessor and COPROC.DRV: one job of SQUARES_COUNT values,
+// HCP65/User's CCoprocessor and COPROC.DRV: one job of SQUARES_COUNT values,
 // each squared in place.  0 if it did, or there is no Coprocessor Board
 // (the boot card is run on machines without one), otherwise the step
 // that went wrong (CoprocessorPlan.txt B8).

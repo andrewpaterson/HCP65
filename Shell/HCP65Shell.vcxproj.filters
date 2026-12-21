@@ -9,22 +9,22 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Libraries\UserLib\UserStart.asm">
+    <ClCompile Include="..\User\UserStart.asm">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserCalls.asm">
+    <ClCompile Include="..\User\UserCalls.asm">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserDevices.cpp">
+    <ClCompile Include="..\User\UserDevices.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserFiles.cpp">
+    <ClCompile Include="..\User\UserFiles.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserPrograms.cpp">
+    <ClCompile Include="..\User\UserPrograms.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="..\Libraries\UserLib\UserMathTables.asm">
+    <ClCompile Include="..\User\UserMathTables.asm">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Shell.cpp">
@@ -32,7 +32,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Libraries\UserLib\HCP65User.h">
+    <ClInclude Include="..\User\HCP65User.h">
       <Filter>Header</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,7 +1,7 @@
 #ifndef __BLITTER_BOARD_H__
 #define __BLITTER_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65BlitterBoard.h"
+#include "User/HCP65BlitterBoard.h"
 
 
 //The board's registers, from its first ($400 in the slot).

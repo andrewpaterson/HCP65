@@ -1,6 +1,6 @@
 #include <string.h>
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65User.h"
+#include "User/HCP65CoprocessorBoard.h"
 #include "KernalDriver.h"
 #include "KernalProcessors.h"
 #include "Kernal.h"

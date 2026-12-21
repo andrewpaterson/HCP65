@@ -1,5 +1,5 @@
 #include <stddef.h>
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "../SquaresJob.h"
 
 

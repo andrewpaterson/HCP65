@@ -1,7 +1,7 @@
 #ifndef __KERNAL_PROCESS_H__
 #define __KERNAL_PROCESS_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "Kernal.h"
 
 
@@ -16,7 +16,7 @@
 //the bottom of the bank, where a NULL pointer's reads and writes land (UserStart puts the direct page above it), and one
 //at the bottom of the stack's room, which a stack that grows too far writes over first.
 #define KERNAL_USER_NULL_CANARY		0x000000
-#define KERNAL_USER_DIRECT_PAGE		0x000100	//UserLib/UserStart.asm's USER_DIRECT_PAGE.
+#define KERNAL_USER_DIRECT_PAGE		0x000100	//HCP65/User/UserStart.asm's USER_DIRECT_PAGE.
 #define KERNAL_USER_STACK_CANARY	0x000200
 #define KERNAL_CANARY_SIZE			8
 

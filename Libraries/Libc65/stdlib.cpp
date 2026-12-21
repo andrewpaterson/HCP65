@@ -78,12 +78,12 @@ static void HeapRange(uint32_t* puiStart, uint32_t* puiEnd)
 //HEAP_MARKER) the heap's banks are mapped into the program as it needs them and unmapped as they empty, with the
 //kernal's system calls; elsewhere all of the heap's memory is there from the start.  A coprocessor program
 //(__HCP65_COPROCESSOR__, which CCPP65Builder::SetCoprocessor defines) has no kernal: its start up gives the heap its
-//memory (CoprocLib's CoprocStart.asm, with __HeapInit), and stdlibW65C816.asm, the kernal calls, isn't linked.
+//memory (HCP65/Coprocessor's CoprocStart.asm, with __HeapInit), and stdlibW65C816.asm, the kernal calls, isn't linked.
 #define HEAP_BANK_SIZE			0x10000
 #define HEAP_SPARE_BANKS		1
 
 //HCP65User.h's SKernalHeapInfo after the memory size, and the system calls that map and unmap the heap's banks (Libc65
-//doesn't use UserLib).  The maths tables' banks are never the heap's.
+//doesn't use HCP65/User).  The maths tables' banks are never the heap's.
 #define HEAP_INFO_MARKER		(*(volatile uint32_t*)0x00FF0304)
 #define HEAP_INFO_START			(*(volatile uint32_t*)0x00FF0308)
 #define HEAP_INFO_END			(*(volatile uint32_t*)0x00FF030C)

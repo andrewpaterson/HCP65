@@ -76,7 +76,7 @@
   <!-- TESTBASE.EXE, CommonLibraries' TestBaseLib as one program the HCP65 kernal runs (HCP65-IDE's
        TestBaseLibOnHCP65Plan.txt T1; HCP65's since CommonLibraries' AssemblerLibPlan.txt Q20): TestBaseLib's files
        where they are, built by the HCP65 IDE and hcp65build, not by Visual Studio, which has no HCP65C816 platform
-       (the solution builds nothing in the others).  A file added to TestBaseLib is added here too.  UserLib's units
+       (the solution builds nothing in the others).  A file added to TestBaseLib is added here too.  HCP65/User's units
        are its start up, its kernal calls (its threads' too) and the maths tables' addresses (the libraries are built
        with the tables).  It asks for threads (Kernal/ThreadsPlan.txt E1): its units and its libraries' are compiled
        with __HCP65_THREADS__, so BaseLib's thread classes are the kernal's and TestBaseLib's thread tests run. -->
@@ -91,27 +91,27 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
+    <ClCompile Include="..\..\..\User\UserStart.asm">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+    <ClCompile Include="..\..\..\User\UserCalls.asm">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+    <ClCompile Include="..\..\..\User\UserThreads.cpp">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
+    <ClCompile Include="..\..\..\User\UserPrograms.cpp">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
+    <ClCompile Include="..\..\..\User\UserMathTables.asm">
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Platform)'=='GCC-x64'">true</ExcludedFromBuild>
@@ -155,6 +155,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Plane.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Sphere.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Triangle.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Ray.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec3.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec4.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64Vec4.cpp" />
@@ -210,6 +211,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestHashMap.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestQueue.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUnionFind.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestWorkProgress.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBinaryHeap.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestArrayGrowFails.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapAccess.cpp" />

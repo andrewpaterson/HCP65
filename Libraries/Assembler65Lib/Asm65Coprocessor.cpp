@@ -62,7 +62,7 @@ void CAsm65Coprocessor::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A program that uses the maths tables (CoprocLib's CoprocMathTables.asm
+// A program that uses the maths tables (HCP65/Coprocessor's CoprocMathTables.asm
 // defines ASM65_COPROCESSOR_TABLES_SYMBOL, where they are copied to when
 // it is loaded) must end below them: false, with why appended to
 // pszErrors, if its code, data or bss reach them (its end, __end).

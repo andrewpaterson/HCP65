@@ -3,8 +3,8 @@
 <!-- cpp
 #include <stdlib.h>
 #include <string.h>
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65SFT.h"
+#include "User/HCP65User.h"
+#include "User/HCP65SFT.h"
 const void*			frame;
 uint32				frameSize;
 const SSFTPalette*	palette;

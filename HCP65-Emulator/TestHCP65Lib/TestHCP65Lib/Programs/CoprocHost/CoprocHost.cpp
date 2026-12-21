@@ -8,7 +8,8 @@
 
 //TestHCP65KernalCoprocessor runs this (\coprochost.exe) as its start up program with a Coprocessor Board that has two
 //coprocessors fitted and \coproc.cop (CoprocTest) and \coprocmaths.cop (CoprocMaths) on the card.  It runs them through
-//UserLib's CCoprocessor over COPROC.DRV and exits 0 if all was as it should be, else the number of the check that failed.
+//HCP65/User's CCoprocessor over COPROC.DRV and exits 0 if all was as it should be, else the number of the check that
+//failed.
 #define COPROC_HOST_PROGRAM		"\\coproc.cop"
 #define COPROC_HOST_MATHS		"\\coprocmaths.cop"
 #define COPROC_HOST_UNITS		2

@@ -37,7 +37,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_LATE_FILE		TestKernalOutput(HCP65_LATE_FILE)	//and as \OS\OS2.SYS and \OS\OS3.SYS (written beside it).
 #define TEST_HCP65_SELDOM_FILE		TestKernalOutput(HCP65_SELDOM_FILE)
 #define TEST_HCP65_STARTUP_PATH		"\\OS\\STARTUP.TXT"
-#define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "UserLib"
+#define TEST_HCP65_USER				".." _FS_ ".." _FS_ ".." _FS_ "User"
 #define TEST_HCP65_BOOT_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "BootTest" _FS_ "HCP65BootTest.vcxproj"
 #define TEST_HCP65_BOOT_PROGRAM_PATH	"\\boottest.exe"
 #define TEST_HCP65_SOUND_DRIVER		".." _FS_ ".." _FS_ ".." _FS_ "Drivers" _FS_ "SoundBoard" _FS_ "HCP65SoundBoard.vcxproj"
@@ -255,7 +255,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_VIDEO_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "VideoTest" _FS_ "HCP65VideoTest.vcxproj"
 #define TEST_HCP65_VIDEO_IMAGES_X	300			//VideoTest.cpp's VIDEO_TEST_IMAGES_X and _Y.
 #define TEST_HCP65_VIDEO_IMAGES_Y	150
-#define TEST_KERNAL_SCREEN_MAX_IMAGES	64		//UserLib/HCP65User.h's KERNAL_SCREEN_MAX_IMAGES.
+#define TEST_KERNAL_SCREEN_MAX_IMAGES	64		//HCP65/User/HCP65User.h's KERNAL_SCREEN_MAX_IMAGES.
 #define TEST_KERNAL_SCREEN_IMAGE_SIZE	14		//Kernal/KernalDriver.h's SKernalImage on the W65C816 (no padding: it pads to 2 at most).
 #define TEST_HCP65_VIDEO_RED		0x08000		//The Video Board's palettes in its slot (HCP65Video.h).
 #define TEST_HCP65_VIDEO_GREEN		0x10000

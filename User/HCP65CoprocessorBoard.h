@@ -62,8 +62,8 @@
 #define COPROCESSOR_BOARD_ACCESS			0x01	//Register bit n: CAccess n, its memory on the main bus.
 #define COPROCESSOR_BOARD_RUN_STOPPED		0x10	//Register bit 4 + n: CRun n, its clock stopped.
 
-//A coprocessor program's header (CoprocLib's CoprocVectors.asm), at COPROCESSOR_HEADER_ADDRESS in its memory: what the
-//host reads of a program it has loaded or stopped.
+//A coprocessor program's header (HCP65/Coprocessor's CoprocVectors.asm), at COPROCESSOR_HEADER_ADDRESS in its memory:
+//what the host reads of a program it has loaded or stopped.
 #define COPROCESSOR_HEADER_ADDRESS		0x00FFC0
 #define COPROCESSOR_HEADER_MAGIC		0x31506F43	//"CoP1".
 
@@ -81,7 +81,7 @@ struct SCoprocessorHeader
 #define COPROCESSOR_PROGRAM_STARTED		1	//Its start up has run and main has been called.  It touched the address
 												//once then: the host waits for that before it writes the first job.
 #define COPROCESSOR_PROGRAM_EXITED		2	//main returned, or exit or _Exit was called: uiCode is the result.
-#define COPROCESSOR_FLAG_MATH_TABLES	0x0001	//It uses the maths tables (CoprocLib's CoprocMathTables.asm):
+#define COPROCESSOR_FLAG_MATH_TABLES	0x0001	//It uses the maths tables (HCP65/Coprocessor's CoprocMathTables.asm):
 												//loading it copies them to COPROCESSOR_TABLES_ADDRESS, where it reaches
 												//them at the host's addresses ($FB0000 and $FD0000, its memory mirrored), and
 												//its code, data and heap end below them.
@@ -101,8 +101,8 @@ struct SCoprocessorHeader
 //Its layout is a struct in a header the coprocessor program and its host both include (the same compiler lays it out
 //the same on both sides), which starts with SCoprocJobHeader.  The host checks the program it loaded is the one it
 //was built against: the same ID, version and size.  A job: the host, with the coprocessor stopped, writes the inputs,
-//the command and status COPROCESSOR_JOB_BUSY and runs it; the program's loop (CoprocLib's CoprocWaitForJob) sees the
-//status, does the command, sets DONE or FAILED with an error (CoprocFinishJob) and touches; the host waits, stops it
+//the command and status COPROCESSOR_JOB_BUSY and runs it; the program's loop (HCP65/Coprocessor's CoprocWaitForJob) sees
+//the status, does the command, sets DONE or FAILED with an error (CoprocFinishJob) and touches; the host waits, stops it
 //and reads the results.  A program that exits or traps while a job is busy fails it with COPROCESSOR_JOB_EXITED or
 //COPROCESSOR_JOB_TRAPPED, which is what abort and a failed assert do (Q4).
 struct SCoprocJobHeader
@@ -166,7 +166,7 @@ public:
 #define COPROCESSOR_JOB_FAILED_RESULT	0x82	//Finish: the job failed; GetError says why.
 
 
-//A coprocessor program run from a host program (UserLib/UserCoprocessor.cpp, over COPROC.DRV's device calls): Allocate
+//A coprocessor program run from a host program (User/UserCoprocessor.cpp, over COPROC.DRV's device calls): Allocate
 //as many coprocessors as it needs (KERNAL_DEVICE_IN_USE if that many aren't free, and it has none), or Open one in
 //particular, Load a .cop onto it (it is started and runs to its job loop, and its job block is checked against the
 //shared header's ID, version and size), then for each job Write its inputs into the job block (GetJob is its address

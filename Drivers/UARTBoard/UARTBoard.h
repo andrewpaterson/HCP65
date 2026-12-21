@@ -1,7 +1,7 @@
 #ifndef __UART_BOARD_H__
 #define __UART_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65UARTBoard.h"
+#include "User/HCP65UARTBoard.h"
 
 
 //A TL16C550D's registers (A0-A2), from its first.  UART2 (the RS232 module) is at $400 in the slot, UART1 (the TTL

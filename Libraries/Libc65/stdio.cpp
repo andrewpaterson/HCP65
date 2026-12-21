@@ -84,7 +84,7 @@ struct SFormatOutput
 #define STDIO_KERNAL_LINE_SIZE		128
 
 //HCP65User.h's SKernalDeviceCall, KERNAL_DEVICE_CALL_*, KERNAL_STANDARD_* and KERNAL_CONSOLE_WAIT_INPUT (Libc65
-//doesn't use UserLib).
+//doesn't use HCP65/User).
 #define STDIO_DEVICE_CALL_READ		3
 #define STDIO_DEVICE_CALL_WRITE		4
 #define STDIO_DEVICE_CALL_WAIT		6

@@ -1,7 +1,7 @@
 #ifndef __PS2_BOARD_H__
 #define __PS2_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65PS2Board.h"
+#include "User/HCP65PS2Board.h"
 
 
 //The board's registers, from its first ($400 in the slot).

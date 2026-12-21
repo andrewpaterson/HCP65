@@ -17,7 +17,7 @@
     <ClInclude Include="UARTBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65UARTBoard.h">
+    <ClInclude Include="..\..\User\HCP65UARTBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

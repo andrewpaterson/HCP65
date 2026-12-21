@@ -1,4 +1,4 @@
-//cards.exe, TestHCP65KernalCards's program: every SD card a volume (Kernal/SeldomCodePlan.txt E), through UserLib's
+//cards.exe, TestHCP65KernalCards's program: every SD card a volume (Kernal/SeldomCodePlan.txt E), through HCP65/User's
 //calls.  Cards.xml's machine boots from the card in socket 0 of its first SD Card Board; socket 1 has a card with
 //\DATA.TXT, socket 2 none, socket 3 a card without a volume, and socket 1 of its second board an empty card.  The
 //system card's root has a directory SD1 too, which the card hides.  It checks itself, says so on the console, and

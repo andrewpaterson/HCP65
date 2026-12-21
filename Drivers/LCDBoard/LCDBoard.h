@@ -1,7 +1,7 @@
 #ifndef __LCD_BOARD_H__
 #define __LCD_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65LCDBoard.h"
+#include "User/HCP65LCDBoard.h"
 
 
 //The board's registers, from its first ($400 in the slot).  An access to $00-$07, read or write, sets the display's

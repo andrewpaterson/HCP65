@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stddef.h>
-#include "DebugLib/HCP65DebugMessage.h"
+#include "HCP65DebugMessage.h"
 #include "Kernal.h"
 #include "KernalDevices.h"
 #include "KernalInterrupts.h"
@@ -1836,7 +1836,7 @@ static uint16 KernalFindRoom(uint8 uiProgram, uint16 uiSize)
 //////////////////////////////////////////////////////////////////////////
 //
 // Starts a thread of the running program (T3): it runs uiEntry with
-// uiArgument, through uiStart (UserLib's thread start), on a stack of
+// uiArgument, through uiStart (HCP65/User's thread start), on a stack of
 // uiStackSize bytes (KERNAL_THREAD_STACK_SIZE if 0, else rounded up to a
 // multiple of 256) in the program's bank 0, sharing all the rest; its ID
 // in *puiThread.  KERNAL_PROCESS_NO_PROCESS if every slot is taken,

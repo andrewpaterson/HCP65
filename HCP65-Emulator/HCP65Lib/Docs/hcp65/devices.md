@@ -266,7 +266,7 @@ is usually in port 2.  The driver starts one ([`KernalDeviceControl`]'s [`PS2_BO
 says how long its packets are, 3 bytes or 4 with a wheel.  It is [`KERNAL_DEVICE_FAILED`] if what
 answers isn't a mouse.  Then the port gives one of two things.
 
-**Its bytes**, as any port does.  UserLib reads them (`HCP65PS2Board.h`, `UserMouse.cpp`):
+**Its bytes**, as any port does.  HCP65/User reads them (`HCP65PS2Board.h`, `UserMouse.cpp`):
 
 - [`PS2MouseStart`] takes an open port and has the driver start the mouse for its bytes.
 - [`PS2MouseRead`] takes the packets that have arrived, without waiting, and adds them up
@@ -365,7 +365,7 @@ A program seldom minds which coprocessors it has, so it has them allocated ([`CC
   (3.9ms) late.
 
 A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coprocessor` link output:
-[Building](../compiler/building.md)) with CoprocLib's units (`HCP65/Libraries/CoprocLib`) first:
+[Building](../compiler/building.md)) with HCP65/Coprocessor's units (`HCP65/Coprocessor`) first:
 `CoprocStart.asm`, its start up, and `CoprocVectors.asm`, its vectors and a header at `$00:FFC0`
 ([`SCoprocessorHeader`]).  It may use the compiler's runtime, `string.h`, `math.h` and [`malloc`],
 but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocessor)).  Its code and
@@ -401,7 +401,7 @@ If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fa
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
 does all of this with two coprocessors and a resident matrix multiply.
 
-[Coprocessor Programs](coprocessors.md) is how to write one and its host.  UserLib's [`CCoprocessor`]
+[Coprocessor Programs](coprocessors.md) is how to write one and its host.  HCP65/User's [`CCoprocessor`]
 does the host's side:
 
 - [`CCoprocessor::Allocate`] has units allocated for an array of them; [`CCoprocessor::Open`] opens

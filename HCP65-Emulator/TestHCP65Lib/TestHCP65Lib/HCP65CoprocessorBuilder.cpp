@@ -31,9 +31,9 @@ void CHCP65CoprocessorBuilder::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// szProjectFile is the program's Visual Studio project (CoprocLib's units
+// szProjectFile is the program's Visual Studio project (HCP65/Coprocessor's units
 // and its own, in link order).  bMathTables as its MathTables: a program
-// built with them lists CoprocLib's CoprocMathTables.asm.
+// built with them lists HCP65/Coprocessor's CoprocMathTables.asm.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHCP65CoprocessorBuilder::Build(const char* szCommonLibraries, const char* szHCP65Libraries, const char* szProjectFile, bool bMathTables)

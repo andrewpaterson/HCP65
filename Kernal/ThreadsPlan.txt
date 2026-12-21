@@ -88,13 +88,13 @@ T2  The slot, the page and the program.  The slot (the scheduler's entry and its
     the same $F2 to $FF as now, but the switch writes its program's page to the process ID register; the thread's own
     page goes unused.  An audit of the kernal's uses of the running slot (KernalCurrentProcess, guiKernalRunning, about
     256 lines naming uiProcess in nine files) sorts each into "the context" (the slot) or "the owner" (the program).
-T3  The calls (UserLib's HCP65User.h, KERNAL_SYSTEM_CALL_*): start a thread (an entry, an argument, its stack's
+T3  The calls (HCP65/User's HCP65User.h, KERNAL_SYSTEM_CALL_*): start a thread (an entry, an argument, its stack's
     size; returns its ID); end the running thread (a result); wait for a thread (its result; its slot and stack freed
     then, or at its end if it was let go); let a thread go; yield.  Returning from main or exit() ends every thread of
     the program (C++ [basic.start.term]); a thread returning from its entry ends only itself; ending a program
     (KernalEndProcess, the shell's kill) ends all its threads.  The program's resources are freed when its last
     thread has gone.  A thread's stack room comes from the bank 0 bytes below the lowest stack in use (first fit
-    among freed ones).  UserLib's thread start (D at the stack's top, the entry called, the thread's exit list run,
+    among freed ones).  HCP65/User's thread start (D at the stack's top, the entry called, the thread's exit list run,
     the end call) comes with the calls.
 T4  Waiting on an address (futex-like): wait (an address in the program's memory, the 16 bit value it is expected
     to hold, a timeout in ticks) sleeps only if the address still holds the value, read under I in the kernal, so no
@@ -228,7 +228,7 @@ A4  How deep programs' stacks go (a pattern written below the stack at the start
     three 16KB threads leaving it about 12KB of the 60KB.  B2 checks a worker thread's depth when DRGView's loader
     runs on one (Part G).
 
-Part B: the kernal and UserLib
+Part B: the kernal and HCP65/User
 B1  T2: the slot, the page and the program, with no threads yet (every program has one): the whole of
     TestHCP65Lib passes unchanged.
     Done 2026-12-13 (KernalScheduler.cpp): every slot has uiProgram, its main slot's ID (its own while no program has
@@ -238,9 +238,9 @@ B1  T2: the slot, the page and the program, with no threads yet (every program h
     program (6); the parent, the wait's "my child" and the foreground passed to a child are the running program's
     (7); KernalNextProcess lists programs (10); a program's remote handles and files go at its end only (12).  Items
     4, 8 and 9 matter only once a program has a second slot: B2.  TestHCP65Lib 10,972 checks, none failed.
-B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the stacks and their canaries, UserLib's
+B2  T1 and T3: starting, ending, waiting for and letting go of a thread, the stacks and their canaries, HCP65/User's
     thread start; a program ending with threads running.
-    Done 2026-12-13 (KernalScheduler.cpp, KernalProcess.cpp, UserLib's HCP65User.h, UserCalls.asm and UserThreads.cpp):
+    Done 2026-12-13 (KernalScheduler.cpp, KernalProcess.cpp, HCP65/User's HCP65User.h, UserCalls.asm and UserThreads.cpp):
     KernalStartThread, KernalEndThread, KernalWaitForThread (a timeout; KERNAL_RESULT_RUNNING when it runs out),
     KernalLetGoThread, KernalYield and KernalThreadID.  Not system calls, as T3 said: a system call runs on the file
     system's stack, where a wait can't sleep.  The five rare ones are one COP of their own (KERNAL_CALL_THREAD, a
@@ -300,7 +300,7 @@ B6  The pages: kernal.md (a Threads section; the slots, pages and programs; its 
     stacks.  The thread block's word goes in with C1, which makes it.
 
 Part C: the toolchain (CommonLibraries' CppCompilerLib and HCP65's CppCompiler65Lib and Assembler65Lib)
-C1  T6: thread_local's sections, the image's record of them for UserLib, the back end's access through the word,
+C1  T6: thread_local's sections, the image's record of them for HCP65/User, the back end's access through the word,
     __ThreadExitList thread_local; TestCppCompiler65Lib cases (a thread_local int, an array, a constructed object, its
     destructor at the thread's end) that run in the Threads group too, with two threads.
     Done 2026-12-13, differing from T6 in four ways, each simpler with nothing lost:
@@ -312,11 +312,11 @@ C1  T6: thread_local's sections, the image's record of them for UserLib, the bac
     - so namespace-scope thread_locals are made as a thread starts (UserThreadBegin runs tinit), not on first use;
       [basic.start.init] p4 allows either.  Block-scope ones stay lazy, each thread's guard in its block;
     - the block is at the room's bottom with the canary above it, so an overflowing stack hits the canary before the
-      data; and UserLib passes __tdata_start and the size in the start call (SKernalThreadCall's uiBlockStart and
+      data; and HCP65/User passes __tdata_start and the size in the start call (SKernalThreadCall's uiBlockStart and
       uiBlockSize) rather than the image recording them.
     The linker places tinit after fini and tdata after data (Asm65PlacedKind), with __tinit_* and __tdata_*; the
     W65C816 target says HasThreadBlocks; KernalStartThread clears the block, and KernalLoadCallState writes the slot's
-    iThreadDelta at $F000.  UserLib's KernalEndThread runs the thread's exit list (exit() from a thread runs that
+    iThreadDelta at $F000.  HCP65/User's KernalEndThread runs the thread's exit list (exit() from a thread runs that
     thread's list, then the program's).  Tests: TestAsm65LinkerThreadSections; TestCPP816ThreadBlocks (a second
     block made by hand: an int, an array, an object and its destructor, a block-scope counter); threads.exe's
     ThreadsThreadLocals (two threads yielding to each other twenty times find their own, made and destroyed by
@@ -597,7 +597,7 @@ R6  T5 as first written let a program spinning with I set stop every program on 
     walks) must be T4 mutexes, not I set.
 R7  T4's wait reads the user's word, which may be in a low bank that kernel mode can't reach: through the copier.
 R8  B5's "twelve threads and main" ignored the other programs' slots (the shell's at least): as many as are free.
-R9  B5's threads.exe needs UserLib's thread start, which was in Part D: it moves to B2.
+R9  B5's threads.exe needs HCP65/User's thread start, which was in Part D: it moves to B2.
 R10 DRGView's loader builds into the one view the window draws from, and only the reading and baking stages can
     move to a thread (the coprocessors' stages stay); two scenes may not fit the heap; the window drawing frames
     while it loads would take the processor from the load (G1).

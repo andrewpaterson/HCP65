@@ -3,7 +3,7 @@
 #include "KernalProcess.h"
 #include "KernalSystemCalls.h"
 #include "KernalDebug.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "CoprocessorBoard.h"
 
 

@@ -29,7 +29,7 @@ Geometry coprocessors hold the meshes and write the screen's triangles by band; 
 and fill.  Each coprocessor has its own 1MB, so a table is where the stage that reads it runs: the geometry program
 has the mesh's items, vertices and bones; the pixel program has the texture and the light tables; both have the
 screen's vertices, the triangles and the bands' lists, which the host copies from one to the other.  The programs are
-resident (CoprocLib's job loop): `Raster65GeometryMain.cpp` and `Raster65PixelsMain.cpp`, built as `r65geom.cop` and
+resident (HCP65/Coprocessor's job loop): `Raster65GeometryMain.cpp` and `Raster65PixelsMain.cpp`, built as `r65geom.cop` and
 `r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the
 depth reciprocals; the reciprocals and the light tables) and points the job block at the tables the host writes, so
 the host finds them without the programs' symbols.
@@ -136,7 +136,7 @@ part) the busiest was 5.45M cycles and the others 0.88M, 3.72M and 0.74M.  At 40
 
 ## On the HCP65
 
-[`CRaster65Host`] drives the board through UserLib's [`CCoprocessor`].  [`CRaster65Host::Open`] has four
+[`CRaster65Host`] drives the board through HCP65/User's [`CCoprocessor`].  [`CRaster65Host::Open`] has four
 coprocessors allocated ([`CCoprocessor::Allocate`]: whichever are free, or none), loads the geometry program onto the
 first and the pixel program onto the other three and runs their first jobs side by side; [`CRaster65Host::Load`]
 writes a mesh's tables where those jobs said.  [`CRaster65Host::Unload`] gives up a mesh and frees its buffers but

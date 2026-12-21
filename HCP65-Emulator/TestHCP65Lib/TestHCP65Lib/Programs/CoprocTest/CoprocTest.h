@@ -1,6 +1,6 @@
 #ifndef __COPROC_TEST_H__
 #define __COPROC_TEST_H__
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 
 
 //The job block coproc.cop (CoprocTest.cpp) and its hosts share: its address is in the program's

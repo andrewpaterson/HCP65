@@ -58,7 +58,7 @@
 //runs nothing, so that a machine's processors keep one clock (CHCP65Machine).
 //
 //In kernel mode, WDM #HCP65_DEBUG_WDM_SIGNATURE gives the debug port (GetDebugPort) the message at the address in X:A
-//(DebugLib/HCP65DebugMessage.h).  It costs what any WDM costs and makes no bus cycles of its own.  In user mode, or with
+//(Kernal/HCP65DebugMessage.h).  It costs what any WDM costs and makes no bus cycles of its own.  In user mode, or with
 //another signature, WDM is the no-op it is on a real W65C816.
 //
 //Main memory contention: there is no arbiter on the main memory bus.  A device using it (the SD Card Board's DMA)

@@ -108,19 +108,19 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm">
+    <ClCompile Include="..\..\..\User\UserStart.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm">
+    <ClCompile Include="..\..\..\User\UserCalls.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserThreads.cpp">
+    <ClCompile Include="..\..\..\User\UserThreads.cpp">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserPrograms.cpp">
+    <ClCompile Include="..\..\..\User\UserPrograms.cpp">
       <Filter>HCP65</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserMathTables.asm">
+    <ClCompile Include="..\..\..\User\UserMathTables.asm">
       <Filter>HCP65</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.cpp">
@@ -229,6 +229,9 @@
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDescribedObject.cpp">
+      <Filter>Source\Object\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectSchema.cpp">
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectAllocator.cpp">

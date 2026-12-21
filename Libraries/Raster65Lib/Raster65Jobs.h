@@ -1,10 +1,10 @@
 #ifndef __RASTER_65_JOBS_H__
 #define __RASTER_65_JOBS_H__
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 #include "Raster65.h"
 
 
-//The job blocks of Raster65Lib's two coprocessor programs and their hosts (CoprocLib's: their addresses are in the
+//The job blocks of Raster65Lib's two coprocessor programs and their hosts (HCP65/Coprocessor's: their addresses are in the
 //programs' headers, and each starts with SCoprocJobHeader).  Every member is a whole number of words, so the 65 compiler
 //and a host lay them out the same.
 //

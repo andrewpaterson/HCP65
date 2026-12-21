@@ -17,7 +17,7 @@
     <ClInclude Include="BlitterBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65BlitterBoard.h">
+    <ClInclude Include="..\..\User\HCP65BlitterBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

@@ -17,7 +17,7 @@
     <ClInclude Include="VIABoard.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65VIABoard.h">
+    <ClInclude Include="..\..\User\HCP65VIABoard.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

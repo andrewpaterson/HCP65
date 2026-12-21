@@ -2,9 +2,9 @@
 
 <!-- cpp
 #include <stddef.h>
-#include "CoprocLib/Coproc.h"
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "Coprocessor/Coproc.h"
+#include "User/HCP65User.h"
+#include "User/HCP65CoprocessorBoard.h"
 #define SQUARES_ID			0x51535153
 #define SQUARES_VERSION		1
 #define SQUARES_COUNT		64
@@ -26,8 +26,8 @@ uint16					uiCount;
 A [Coprocessor Board](devices.md#the-coprocessor-board) has up to four W65C816s, each with 1MB of
 its own.  A coprocessor runs a **coprocessor program**: a program built for it alone, which a program
 on the main processor (its **host**) loads from the SD card, gives jobs and collects the results of.
-CoprocLib, in `HCP65/Libraries/CoprocLib`, is what a coprocessor program is built on, as a program on
-the main processor is built on UserLib.
+HCP65/Coprocessor, in `HCP65/Coprocessor`, is what a coprocessor program is built on, as a program on
+the main processor is built on HCP65/User.
 
 ## The program
 
@@ -125,7 +125,7 @@ with [`COPROCESSOR_JOB_TRAPPED`].
 
 ## The host
 
-The host has a coprocessor allocated with UserLib's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
+The host has a coprocessor allocated with HCP65/User's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
 loads the program.  [`CCoprocessor::Allocate`] gives it one nobody is using, or as many as it has an array for, or
 none: [`KERNAL_DEVICE_IN_USE`] if too few are free, [`KERNAL_DEVICE_NOT_FOUND`] if the machine hasn't so many.  [`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready
 and checks its job block's ID, version and size against the host's own copy of the header, so a host

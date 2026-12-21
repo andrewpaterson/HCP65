@@ -208,7 +208,7 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 // for the runtime's multiply (SetMathTables) and the soft float's, and
 // MathInvert for the soft float's divide).  Each is linked only when it is
 // used.  A target with none needs none.  A program whose tables are in
-// memory already (an HCP65 program: UserLib's UserMathTables.asm gives
+// memory already (an HCP65 program: HCP65/User's UserMathTables.asm gives
 // their addresses) adds Libc65 alone.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -6,13 +6,14 @@
 #include "Assembler65Lib/Asm65Coprocessor.h"
 
 
-#define HCP65_COPROCESSOR_ENTRY_SYMBOL	"CoprocStart"	//CoprocLib's CoprocStart.asm.
+#define HCP65_COPROCESSOR_ENTRY_SYMBOL	"CoprocStart"	//HCP65/Coprocessor's CoprocStart.asm.
 #define HCP65_COPROCESSOR_LIMIT			0x100000		//A coprocessor's memory.
 
 
 //Builds a program for a Coprocessor Board's W65C816 from its Visual Studio project (as HCP65-IDE builds a solution whose
-//HCP65Link is a Coprocessor): CoprocLib's start up and vectors (its units), the program's units, BaseLib and Libc65,
-//compiled as a coprocessor program (CCPP65Builder::SetCoprocessor), with the maths tables or not, into a CAsm65Coprocessor.
+//HCP65Link is a Coprocessor): HCP65/Coprocessor's start up and vectors (its units), the program's units, BaseLib and
+//Libc65, compiled as a coprocessor program (CCPP65Builder::SetCoprocessor), with the maths tables or not, into a
+//CAsm65Coprocessor.
 //A name nothing defines is an error naming the unit that wants it (no stubs), as a coprocessor has no kernal to call.
 //GetFlat is the program as its coprocessor's memory holds it before it starts, from address 0 to the end of its data.
 class CHCP65CoprocessorBuilder

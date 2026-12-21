@@ -155,7 +155,7 @@ void TestHCP65KernalPS2(STestKernal* psKernal)
 //
 // The PS2 test's machine again, with a keyboard in port 1 and a mouse in
 // port 2, and ps2test.exe run with PS2_TEST_MOUSE (PS2Test.cpp's
-// PS2TestMouse), which starts the mouse with UserLib's PS2MouseStart and
+// PS2TestMouse), which starts the mouse with HCP65/User's PS2MouseStart and
 // adds up what PS2MouseRead gives it:
 //  - The mouse is plugged in once the program says so: at boot the
 //    kernal would take it for its pointer, and the program couldn't open

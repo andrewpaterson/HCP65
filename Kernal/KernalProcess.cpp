@@ -23,7 +23,7 @@
 #include "KernalFiles.h"
 #include "KernalVolumes.h"
 #include "KernalScheduler.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 
 
 #define KERNAL_PROCESS_ENTRY_SYMBOL		"UserStart"
@@ -174,7 +174,7 @@ static uint16		guiKernalStackCanary = KERNAL_USER_STACK_CANARY;
 #define KERNAL_THREAD_DELTA_ADDRESS		0xF000
 
 //A new thread's frame at the top of its stack (KernalThreadState): what RTI pulls (P, the PC and its bank), then the
-//thread's entry and its argument, for UserLib's thread start.
+//thread's entry and its argument, for HCP65/User's thread start.
 #define KERNAL_THREAD_FRAME_SIZE	12
 
 
@@ -1693,7 +1693,7 @@ static void KernalPutLong(uint8* puiDest, uint32 uiValue)
 // A new thread's first state (ThreadsPlan.txt T1 and T3), its stack in
 // the running program's bank 0 from uiTop down to uiBottom: the canary at
 // uiBottom, and at uiTop KERNAL_THREAD_FRAME_SIZE bytes, the frame
-// KernalEnterUser's RTI pulls (P, then uiStart, UserLib's thread start,
+// KernalEnterUser's RTI pulls (P, then uiStart, HCP65/User's thread start,
 // which pulls uiEntry and uiArgument from above it).
 //
 //////////////////////////////////////////////////////////////////////////

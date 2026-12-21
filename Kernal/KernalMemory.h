@@ -1,7 +1,7 @@
 #ifndef __KERNAL_MEMORY_H__
 #define __KERNAL_MEMORY_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 
 
 //The kernal's memory.  Its heap (malloc) is MPU RAM's bank 6, below the remap table: it is always there.  Drivers go in

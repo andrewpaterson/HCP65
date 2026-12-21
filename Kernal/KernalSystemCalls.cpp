@@ -1,7 +1,7 @@
 #include <string.h>
 #include "BaseLib/FatFile.h"
 #include "BaseLib/BankMallocator.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "KernalProcessors.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"

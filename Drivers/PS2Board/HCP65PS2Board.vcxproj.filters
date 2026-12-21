@@ -17,7 +17,7 @@
     <ClInclude Include="PS2Board.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65PS2Board.h">
+    <ClInclude Include="..\..\User\HCP65PS2Board.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

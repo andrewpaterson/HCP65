@@ -1,4 +1,4 @@
-#include "CoprocLib/Coproc.h"
+#include "Coprocessor/Coproc.h"
 #include "Raster65.h"
 #include "Raster65Jobs.h"
 

@@ -114,7 +114,7 @@ A6  Screen calls: the mode; request and release a palette; start and stop direct
     and reads; a direct colour image for blits (two planes); a fill (D10) and a copy between two of a program's
     buffers, the Graphics Board's and the Blitter Board's with software when there is none.  KernalScreenSetColours
     changes only a palette the program holds: Sprites and VideoTest ask for theirs.
-A7  UserLib: the calls, the pixel's layout, a macro making a pixel from red, green and blue.
+A7  HCP65/User: the calls, the pixel's layout, a macro making a pixel from red, green and blue.
 A8  The window palette's 256 colours: the Jewel dark theme's 63, and ramps of 8 levels between text and background
     colours for smooth edges of text, 32 pairs (Q1, answered).  The pairs drawn are counted first.
 A9  The screen page and the driver's, and a kernal video test of each call: lowest-first, the refusal, the 15 while
@@ -132,7 +132,7 @@ A10 The kernal's plain copy by the Graphics Board (Q4).  Built 2026-12-11 with n
 
 Built 2026-12-11 (A1 to A5, A7, and A6's palettes, direct colour and palette numbers):
 
-  A1 to A3  UserLib/HCP65VideoBoard.h's VIDEO_DIRECT_* is the pixel; TestHCP65VideoDirectColour sets the pattern, the
+  A1 to A3  User/HCP65VideoBoard.h's VIDEO_DIRECT_* is the pixel; TestHCP65VideoDirectColour sets the pattern, the
       row table and the ramp by hand and checks a frame of both kinds of pixel, each shown as four.
   A4  VIDEO_MODE_320_240 and VIDEO_BOARD_SET_DIRECT in the driver.  Text keeps the first three modes.
   A5  Who holds each palette is kept by the Video Board's driver, not the kernal (Q2): the kernal's image had 2,083
@@ -194,7 +194,7 @@ Built 2026-12-11 (B1):
   - HCP65Lib's CHCP65PS2Mouse, a mouse for a port as CHCP65PS2Keyboard is a keyboard: three buttons and a wheel
     (the IntelliMouse's, asked for with the sample rates 200, 100 and 80), packets of up to 255 each way no more
     often than its sample rate, and a mouse's commands.  TestHCP65PS2Mouse checks it in a port.
-  - UserLib's PS2MouseStart and PS2MouseRead (HCP65PS2Board.h, UserMouse.cpp): reset, wheel and enable; then the
+  - HCP65/User's PS2MouseStart and PS2MouseRead (HCP65PS2Board.h, UserMouse.cpp): reset, wheel and enable; then the
     packets that have arrived added up, down the screen positive, with the buttons that went down and up.
   - TestHCP65Lib's Mouse group: ps2test.exe with a mouse in port 2 (72 asserts; PS2 80).
   The pointer itself (where it is, its picture, its speed) is WindowLib's on the machine, Part D.
@@ -378,7 +378,7 @@ D-6 A clock for WindowLib (the user, 2026-12-11).  BaseLib's GetDebugTickCount a
     that I found, and Libc65's time() is 0; a date and time of day is not needed by the viewer.  The instruction
     counter (registers 12 to 15) counts work, not time.
     Built 2026-12-11: the program call KERNAL_PROGRAM_CALL_TICKS (11) gives the processor's timer's ticks
-    (UserLib's KernalGetTicks); Libc65's __TimeKernalTicks asks it, its clock() is them in milliseconds (was -1), and
+    (HCP65/User's KernalGetTicks); Libc65's __TimeKernalTicks asks it, its clock() is them in milliseconds (was -1), and
     BaseLib's Timer_65C64.cpp makes milliseconds and microseconds of them.  Each read is a kernal call.  Tested by
     multi.exe (the ticks pass a sleep, clock agrees); BaseLib's two lines are compiled by modplay.exe's build but
     nothing on the machine reads them until D-1.
@@ -503,7 +503,7 @@ F4  The walk baked at start-up (D1): poses sampled with the scene's own player a
     would be about 50 s; how many, and whether in between is blended, isn't decided.
 F5  Each frame, on the host: the pose's 67 bones by the turntable's view, into the 8 bit form.  Not measured.
 F6  The coprocessors: the program each runs, what the host gives each (tables once, bones a frame) and takes back
-    (a band's pixels), through CoprocLib.  The split between geometry and pixel coprocessors was the user's earlier
+    (a band's pixels), through HCP65/Coprocessor.  The split between geometry and pixel coprocessors was the user's earlier
     decision; the host's copying is not measured.
 F7  The 16 bit depth buffer stays.  Not drawn: the stars (1,105 particles), bumps, transparency, near plane clipping.
 
@@ -958,7 +958,7 @@ Q10 Questions kept while building the rest of Part D and Parts E to G (2026-12-1
         (UserStart.asm's jsl _main).  The steps:
         G2a The kernal keeps each process's command line, a string the parent gives at KernalExecute or
             KernalStartProgram, copied into the child's memory as it is loaded; a program call hands it back.
-        G2b UserLib's start splits it into words and calls main(int argc, char** argv), as C does; Libc65 keeps
+        G2b HCP65/User's start splits it into words and calls main(int argc, char** argv), as C does; Libc65 keeps
             the strings.
         G2c Init passes STARTUP.TXT's line after the path, the shell its words after the program's, as they are.
         G2d DRGView opens argv[1] if it is given, else GOOBER.DRG; File > Open shows WindowLib's CFileChooser on

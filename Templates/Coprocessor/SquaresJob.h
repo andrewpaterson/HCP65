@@ -1,6 +1,6 @@
 #ifndef __SQUARES_JOB_H__
 #define __SQUARES_JOB_H__
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 
 
 //The job block squares.cop (Squares.cpp) and its host (Host.cpp) share: it starts with SCoprocJobHeader, then the

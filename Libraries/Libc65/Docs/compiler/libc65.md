@@ -169,7 +169,7 @@ starts, if it wants it there from the start.
 
 A program for an HCP65 Coprocessor Board's W65C816 (a [coprocessor program](linker.md#coprocessor))
 has no kernal: its heap is all of its memory from the end of the program to `000E:FFFF`, there from the
-start (CoprocLib's start up gives it to [`malloc`]), and `000F:0000` up is left out of it.
+start (HCP65/Coprocessor's start up gives it to [`malloc`]), and `000F:0000` up is left out of it.
 
 ### On a coprocessor
 
@@ -177,7 +177,7 @@ A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`
 [`malloc`], [`free`] and the rest of the heap.
 
 Its multiplies and its `float` and `double` read the maths tables as a program's do.  A program that uses them is
-built with them and lists CoprocLib's `CoprocMathTables.asm`, which gives them the same addresses.  The Coprocessor
+built with them and lists HCP65/Coprocessor's `CoprocMathTables.asm`, which gives them the same addresses.  The Coprocessor
 Board's driver copies the tables into the coprocessor's memory when it loads the program (a coprocessor's 1MB
 repeats, so `$FB0000` is its `$0B:0000`).  Its code, data and heap then end below them.
 
@@ -260,7 +260,7 @@ machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.
 
 The kernel moves only the clock's BCD registers.  The sums, and whether the registers are a date (1980-01-01 if they
 aren't, or there is no clock), are here, in the program, where there is room (`time.cpp`'s [`__TimeKernalGet`] and
-[`__TimeKernalSet`], which UserLib's [`KernalGetTime`] and [`KernalSetTime`] are).  The registers are a date from
+[`__TimeKernalSet`], which HCP65/User's [`KernalGetTime`] and [`KernalSetTime`] are).  The registers are a date from
 2000-01-01 to 2199-12-31 23:59:59 in BCD, the day one the month has (the 29th of February 2100 isn't), and setting
 the clock outside those is refused before the kernel is asked (`#!case TestLibc65TimeClockRegisters`).  [`time`] and
 [`localtime`] are weak: the kernel has its own, which don't ask it.

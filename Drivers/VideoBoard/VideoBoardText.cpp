@@ -1,6 +1,6 @@
 #include <string.h>
 #include "KernalProcess.h"
-#include "UserLib/HCP65SFT.h"
+#include "User/HCP65SFT.h"
 #include "VideoBoard.h"
 
 

@@ -1,6 +1,6 @@
 #ifndef __WINDOW_TEST_H__
 #define __WINDOW_TEST_H__
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65VideoBoard.h"
 #include "WindowLib/ThemeColour.h"
 
 

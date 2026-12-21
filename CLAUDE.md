@@ -11,12 +11,16 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   65C64 pages are derived from it.  Edit it with LibreOffice (headless UNO for scripted edits), changes in red.
 - `Kernal/`, `Boot/`, `Shell/`, `ModPlay/` and the other top-level program folders: HCP65 programs, each a
   Visual Studio solution whose project says how it is compiled and linked for the HCP65 (its `HCP65Compile` and
-  `HCP65Link` groups), with its shared run configurations in a `.run` folder beside it.
+  `HCP65Link` groups), with its shared run configurations in a `.run` folder beside it.  `Kernal/` also has
+  `HCP65DebugMessage.h`, how the kernal tells the emulator something.
+- `User/`: what a program on the main processor is built on (its start-up and kernal calls, the boards'
+  registers); `Coprocessor/`: what a coprocessor program is built on.  Neither is a project: a program's project
+  lists the files it uses, and includes them as `User/HCP65User.h`.
 - `Cards/`: the card files, one for each SD card image the programs are debugged on, listing what is on it.
 - `Libraries/`: Assembler65Lib (assembler and linker for the 65C64 and W65C816, implementing CommonLibraries'
   AssemblerLib's interfaces, and the processors' descriptions for the debug records), CppCompiler65Lib (the C++
   compiler's 65C64 and W65C816 back ends, targets and program builder; CommonLibraries' CppCompilerLib is the rest),
-  Libc65 (the C library and runtime), UserLib (program start-up and kernal calls), DebugLib, DeviceRomLib,
+  Libc65 (the C library and runtime), DeviceRomLib,
   WinHCP65Lib (WindowLib's back end for the HCP65: windows on the Video Board, input from the PS2 Board), Raster65Lib
   (a skinned, textured mesh drawn by the Coprocessor Board).
 - `Tests/`: TestAssembler65Lib, TestLibc65, TestCppCompiler65Lib (the compiler's tests that compile and run 65 code),

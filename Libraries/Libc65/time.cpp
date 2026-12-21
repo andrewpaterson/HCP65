@@ -14,8 +14,8 @@ struct tm	gsTime;
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 //A program under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdlib.cpp reads it) asks it
 //with a program call (COP 18), HCP65User.h's SKernalProgramCall, KERNAL_PROGRAM_CALL_* and KERNAL_RESULT_* (Libc65
-//doesn't use UserLib).  The kernal moves the clock's registers, KERNAL_CLOCK_NUM_REGISTERS bytes of BCD; the sums
-//are here (__TimeKernalGet and __TimeKernalSet, which UserLib's KernalGetTime and KernalSetTime are).
+//doesn't use HCP65/User).  The kernal moves the clock's registers, KERNAL_CLOCK_NUM_REGISTERS bytes of BCD; the sums
+//are here (__TimeKernalGet and __TimeKernalSet, which HCP65/User's KernalGetTime and KernalSetTime are).
 #define TIME_KERNAL_MARKER			(*(volatile unsigned long*)0x00FF0304)
 #define TIME_KERNAL_HEAP_MARKER		0x50414548
 #define TIME_CALL_GET_TIME			7
@@ -104,7 +104,7 @@ __attribute__((weak)) time_t time(time_t* ptTime) noexcept
 }
 
 
-//The kernal's timer's ticks (time.h; BaseLib's Timer_65C64.cpp and UserLib's KernalGetTicks are this).
+//The kernal's timer's ticks (time.h; BaseLib's Timer_65C64.cpp and HCP65/User's KernalGetTicks are this).
 extern "C" unsigned long __TimeKernalTicks(void) noexcept
 {
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)

@@ -5,7 +5,7 @@
 ; the reciprocals of a normalised divisor's top 16 bits) is the soft float's divides'
 ; (softfloatW65C816.asm).  The runtime's integer divides read neither (shift and subtract is faster:
 ; IRW65C816Runtime-Common.asm).  On the HCP65 only MathInvertHigh is in main memory; the lower half
-; stays in INVERT.BIN on the SD card (Libraries/UserLib/UserMathTables.asm).
+; stays in INVERT.BIN on the SD card (User/UserMathTables.asm).
 	.section rodata.MathInvert
 	.align $10000
 	.global MathInvert

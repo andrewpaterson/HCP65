@@ -1,7 +1,7 @@
 #ifndef __WIN_HCP65_COLOURS_H__
 #define __WIN_HCP65_COLOURS_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65VideoBoard.h"
 
 
 #define WIN_HCP65_BUCKETS			64

@@ -1,10 +1,10 @@
 #ifndef __COPROC_H__
 #define __COPROC_H__
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 
 
-//A coprocessor program's side of the HCP65 Coprocessor Board: CoprocLib, which a coprocessor program's project links as
-//a program's links UserLib.  CoprocStart.asm starts it (its entry) and calls main, which runs the program's job loop;
+//A coprocessor program's side of the HCP65 Coprocessor Board: HCP65/Coprocessor, which a coprocessor program's project
+//links as a program's links HCP65/User.  CoprocStart.asm starts it (its entry) and calls main, which runs the program's job loop;
 //CoprocVectors.asm has its vectors and the header the host reads (SCoprocessorHeader, at COPROCESSOR_HEADER_ADDRESS).
 //It has no kernal: what it may use of Libc65 is the compiler's runtime, string.h, math.h and malloc (over its memory
 //from the program's end to bank $0F), not stdio, files or anything else that calls the kernal.

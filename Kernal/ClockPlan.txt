@@ -78,14 +78,14 @@ Part C: kernel calls
 --------------------
 
 C1 KernalGetTime(&time) and KernalSetTime(time), program calls (KERNAL_PROGRAM_CALL_GET_TIME and _SET_TIME after
-   _ID in HCP65User.h), UserLib stubs in UserPrograms.cpp, rows in Docs/hcp65/kernel-calls.md's Programs table.
+   _ID in HCP65User.h), HCP65/User stubs in UserPrograms.cpp, rows in Docs/hcp65/kernel-calls.md's Programs table.
 C2 A result for "no clock or not set": a new KERNAL_RESULT_NO_CLOCK (19), with its row in the Results table.
    KernalGetTime still writes the floor, so a caller that ignores the result has a sane date.
 C3 KernalGetZone(&minutes) and KernalSetZone(minutes), the offset kept in \OS\CLOCK.TXT on the card.
    Built 2026-12-11: calls 7 to 10 (KERNAL_PROGRAM_CALL_GET_TIME to _SET_ZONE), results 19 (NO_CLOCK) and 20
    (BAD_TIME); in Docs/hcp65/kernel-calls.md's own "The time" section.  The kernal keeps the zone in a word, 0 at
    reset, -720 to 840; the shell, not the kernal, keeps it in \OS\CLOCK.TXT (Part E), as reading a file at the
-   kernal's start up costs room it hasn't.  KernalGetTime and KernalSetTime are UserLib's names for Libc65's
+   kernal's start up costs room it hasn't.  KernalGetTime and KernalSetTime are HCP65/User's names for Libc65's
    __TimeKernalGet and __TimeKernalSet (Part D), which make the calls.
 
 Part D: Libc65

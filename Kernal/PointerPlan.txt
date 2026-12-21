@@ -47,7 +47,7 @@ W4  The mouse is the program's too: CWinHCP65Input opens the PS2 Board's port 2 
     waiting when it is polled, and the factory adds what it moved to the pointer and keeps the pointer on the screen
     (SetPointer).  The bytes are not the program's to lose: the PS2 driver's interrupt puts each port's in a ring of 255
     in MPU RAM as they arrive (SKernalPS2Port, PS2Board.h) and counts what doesn't fit (uiOverruns), and 255 bytes are
-    63 packets, more than a slow tick's.  What is the program's is making packets of them (UserLib's UserMouse.cpp) and
+    63 packets, more than a slow tick's.  What is the program's is making packets of them (HCP65/User's UserMouse.cpp) and
     the position.
 
 W5  The Video Board's driver has a vertical blank handler already (CKernalVideoBoard::Interrupt: it counts the blanks,
@@ -105,7 +105,7 @@ Step 0  Measure, and check, before anything is built.
     e.  Whether the kernal needs the PS2 Board in one of MPU0's sockets (the DRGView machine has it there).
 
 Step 1  The kernal keeps the mouse.
-    a.  The mouse's bytes are made into packets in the kernal, as they arrive, where UserLib makes them now when a
+    a.  The mouse's bytes are made into packets in the kernal, as they arrive, where HCP65/User makes them now when a
         program polls (W4).  Where is settled in the building: the PS2 driver's handler is trusted, so it may add to a
         position in its own memory but not multiply, and has no heap.
     b.  The kernal keeps the pointer's position, on the screen of the mode there is, and keeps it when the mode changes
@@ -119,7 +119,7 @@ Step 1  The kernal keeps the mouse.
         and not a place read them as they do now.
     Built 2026-12-17, as follows (Q5 and Q6 answered as it was built):
     -   The PS2 driver starts a mouse itself (PS2_BOARD_START_MOUSE: reset, the wheel's knock, enable), which
-        UserLib's PS2MouseStart now asks it for, and with PS2_BOARD_MOUSE_EVENTS makes its packets events in its
+        HCP65/User's PS2MouseStart now asks it for, and with PS2_BOARD_MOUSE_EVENTS makes its packets events in its
         interrupt (CKernalPS2Board::MousePacket): adds and compares only, checked in the listing.  The events
         (SKernalPointerEvent, 8 bytes) take the port's ring, 32 of them; the place is kept there too, in the bounds the
         screen sets at each mode.  Step 5a's position is the driver's port record.
@@ -239,7 +239,7 @@ Step 5  The emulator keeps the HCP65's pointer under the host's (R2, R3).
     d.  The comment above MovementAction and the code agree (W7).
     e.  Nothing of this is on a real board: it has no emulator.
     Built 2026-12-17, as follows:
-    -   a: HCP65_DEBUG_POINTER (DebugLib's HCP65DebugMessage.h), told by KernalDebugPointer as the screen starts,
+    -   a: HCP65_DEBUG_POINTER (Kernal/HCP65DebugMessage.h), told by KernalDebugPointer as the screen starts,
         shows and hides the pointer (CKernalScreen::TellPointer): the address of the PS2 driver's place.  How the
         pair is read is the count: SKernalPS2Port's uiTaken, a byte after x and y that the interrupt changes after the
         place, once for each packet taken (an overflow's too).  The emulator reads them between instructions, so a

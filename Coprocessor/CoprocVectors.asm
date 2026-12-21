@@ -1,4 +1,4 @@
-; A coprocessor program's vectors, their stubs and its header (UserLib/HCP65CoprocessorBoard.h's SCoprocessorHeader), in
+; A coprocessor program's vectors, their stubs and its header (User/HCP65CoprocessorBoard.h's SCoprocessorHeader), in
 ; bank 0 of the coprocessor's own 1MB, where its W65C816 reads them.
 ;
 ; Reset starts the program at CoprocStart (CoprocStart.asm).  A coprocessor has nothing to interrupt it and no kernal,

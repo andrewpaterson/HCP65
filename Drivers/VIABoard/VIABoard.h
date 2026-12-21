@@ -1,7 +1,7 @@
 #ifndef __VIA_BOARD_H__
 #define __VIA_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65VIABoard.h"
+#include "User/HCP65VIABoard.h"
 
 
 #define VIA_BOARD_REGISTERS_SIZE	0x10	//Each VIA's, from the slot's device registers ($400): A6-A4 pick the VIA.

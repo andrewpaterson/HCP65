@@ -136,10 +136,10 @@ A5  Round robin, with the foreground program woken first when its input arrives 
     Built: an IRQ that arrives in user mode puts the foreground program next.  Sleepers are woken lazily, from
     counters the interrupts bump, as the scheduler next looks.
 A6  KernalExecute keeps its meaning: run a program and wait for it.  New: start a program without waiting (a handle to
-    wait on, get the exit code from, or end it), list processes, end one.  UserLib and Libc65 get the calls.
+    wait on, get the exit code from, or end it), list processes, end one.  HCP65/User and Libc65 get the calls.
     A started program (Q13) is a background job of its parent's console (A7) and keeps running when its parent
     exits; its exit code is kept until something reads it, and dropped when the console's shell ends.
-    Built: COP 18 (KERNAL_CALL_PROGRAM) with start, wait, end, next (listing), sleep, give console and ID; UserLib's
+    Built: COP 18 (KERNAL_CALL_PROGRAM) with start, wait, end, next (listing), sleep, give console and ID; HCP65/User's
     UserPrograms.cpp (KernalStartProgram and the rest, HCP65User.h).  A program that is ended reads as exited with
     KERNAL_ENDED_EXIT_CODE.  Orphans: see Q15.  When the start up program ends, every process still running is ended
     (Q17).
@@ -153,7 +153,7 @@ A8  Shared memory (Q7): a call that maps the same physical banks into another pr
     started), freed when the last one unmaps it.  No threads.  Shared in whole 64KB banks (the remap table's unit),
     at a bank each process chooses for itself, so a block may be at different addresses in different processes:
     data in it holds offsets from the block's start, not pointers.
-    Built 2026-12-10: three system calls (COP 13: KERNAL_SYSTEM_CALL_SHARE, _MAP_SHARED, _UNMAP_SHARED; UserLib's
+    Built 2026-12-10: three system calls (COP 13: KERNAL_SYSTEM_CALL_SHARE, _MAP_SHARED, _UNMAP_SHARED; HCP65/User's
     KernalShareBanks, KernalMapShared, KernalUnmapShared in HCP65User.h).  Share takes main memory banks kernel mode
     reaches (never low banks, never the last free bank), clears them and maps them at the caller's chosen unmapped heap
     banks; its ID (1 to 8) goes back in the call block's uiResult.  A shared bank's owner (gauiKernalBankOwners) is the
@@ -600,7 +600,7 @@ C15 A process is named by its processor and its ID everywhere: the debug port's 
     has its processor above KERNAL_PROGRAM_PROCESSOR_SHIFT in KernalProgramID, the list (SKernalProgramInfo's
     uiProgram is 16 bits) and the end, as in the start and the wait.  The list and the end go to the program's
     processor, whose forwarding context runs them (KernalCallProgram; another processor's call may run only those);
-    UserLib's KernalNextProgram goes on to the next processor's list when one's ends.  A parent is a program on the
+    HCP65/User's KernalNextProgram goes on to the next processor's list when one's ends.  A parent is a program on the
     child's own processor (the shell's jobs list only its own processor's children).  KernalGiveConsole still takes
     only MPU0's programs (C12).  Tests: print.exe 7 lists every program on every processor while its five run, and
     ends them through their IDs (each with KERNAL_ENDED_EXIT_CODE).

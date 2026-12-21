@@ -11,7 +11,7 @@
 #include "BaseLib/FatImageFile.h"
 #include "SupportLib/ColourARGB32.h"
 #include "WindowLib/JewelTheme.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65VideoBoard.h"
 #include "TestHCP65KernalProfiler.h"
 #include "TestLib/Assert.h"
 #include "HCP65ExeBuilder.h"

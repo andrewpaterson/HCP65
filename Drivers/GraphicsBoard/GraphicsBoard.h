@@ -1,7 +1,7 @@
 #ifndef __GRAPHICS_BOARD_H__
 #define __GRAPHICS_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65GraphicsBoard.h"
+#include "User/HCP65GraphicsBoard.h"
 
 
 //The board's registers, from its first ($400 in the slot): the Blitter Board's, with a source address that can be read.

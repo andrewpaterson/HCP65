@@ -49,35 +49,35 @@
     <Import Project="..\..\CommonLibraries\HCP65Compile.props" />
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..;..\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..;..\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..;..\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\CommonLibraries\Libraries;..;..\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\CommonLibraries\Libraries;..;..\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
@@ -150,6 +150,7 @@
     <ClInclude Include="KernalClock.h" />
     <ClInclude Include="KernalVolumes.h" />
     <ClInclude Include="KernalDebug.h" />
+    <ClInclude Include="HCP65DebugMessage.h" />
     <ClInclude Include="KernalInterrupts.h" />
     <ClInclude Include="KernalProcessors.h" />
     <ClInclude Include="KernalMemory.h" />

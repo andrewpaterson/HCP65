@@ -10,7 +10,7 @@
 #include "HCP65Lib/HCP65Mainboard.h"
 #include "HCP65Lib/HCP65DebugTarget.h"
 #include "EmulatorDebugLib/DebugProfiler.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 #include "Programs/CoprocTest/CoprocTest.h"
 #include "HCP65CoprocessorBuilder.h"
 #include "TestHCP65Coprocessor.h"
@@ -704,7 +704,7 @@ static void TestCoprocessorCheckFailed(CHCP65* pcHCP65, int iCoprocessor, uint32
 
 //////////////////////////////////////////////////////////////////////////
 //
-// coproc.cop, a coprocessor program (CoprocLib's start up, vectors,
+// coproc.cop, a coprocessor program (HCP65/Coprocessor's start up, vectors,
 // header and job loop, Libc65's malloc), built as a coprocessor program
 // and run on two coprocessors as a host does it by hand: loaded through
 // the window while each is held in reset, its header read, the memory

@@ -2,7 +2,7 @@
 #define __KERNAL_CLOCK_H__
 #include <time.h>
 #include "BaseLib/PrimitiveTypes.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "KernalProcess.h"
 
 

@@ -13,7 +13,7 @@
 #include "WindowLib/CheckBoxImages.h"
 #include "WindowLib/ScrollBarImages.h"
 #include "WindowLib/ThemeImage.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65VideoBoard.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65Theme.h"
 

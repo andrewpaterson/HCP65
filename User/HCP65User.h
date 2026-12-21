@@ -240,7 +240,7 @@ extern "C" uint16	KernalSetZone(int16 iMinutes);
 //The timer's ticks since the program's processor started, KERNAL_TICKS_PER_SECOND a second (they wrap after 194
 //days): what KernalSleep and the waits count.  Libc65's clock() is these in milliseconds, and BaseLib's
 //GetDebugTickCount and GetDebugMicroseconds are made from them (Libc65's time.h has them as __TimeKernalTicks and
-//__TIME_KERNAL_TICKS_PER_SECOND, as it doesn't include UserLib).
+//__TIME_KERNAL_TICKS_PER_SECOND, as it doesn't include HCP65/User).
 #define KERNAL_TICKS_PER_SECOND		256
 extern "C" uint32	KernalGetTicks(void);
 

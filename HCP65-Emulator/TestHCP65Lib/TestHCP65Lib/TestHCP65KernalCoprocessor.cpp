@@ -270,7 +270,7 @@ static void TestKernalRunCoprocessorHost(STestKernal* psKernal, const char* szCa
 //////////////////////////////////////////////////////////////////////////
 //
 // Two coprocessors.  CoprocHost.cpp, as \coprochost.exe, runs coproc.cop
-// on both through UserLib's CCoprocessor and COPROC.DRV:
+// on both through HCP65/User's CCoprocessor and COPROC.DRV:
 //  - Two units open, each reset; a third isn't fitted.
 //  - Loads that fail: no such file, an executable (no header) and the
 //    wrong job block version.

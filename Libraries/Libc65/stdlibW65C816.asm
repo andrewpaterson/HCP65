@@ -1,5 +1,5 @@
 ; The HCP65 kernal's system call for stdlib.cpp's heap (W65C816 only): COP 13 with A the address of the call's block
-; pointer on the stack, as UserLib's UserCalls.asm has it (Libc65 doesn't use UserLib).  The heap calls it only when
+; pointer on the stack, as HCP65/User's UserCalls.asm has it (Libc65 doesn't use HCP65/User).  The heap calls it only when
 ; the kernal's heap block says it is there, to map and unmap the heap's banks.  The kernal's device call, COP 12, is
 ; stdio.cpp's, for the kernal's console, the same way.
 ;
@@ -53,8 +53,8 @@ ___StdioDeviceCall:
 		rtl
 
 
-; host.cpp's files under the kernal: COP 16, the kernal's file call (UserLib's KernalFileCall).  Its system calls (delete,
-; make and list a directory) go through __HeapSystemCall.
+; host.cpp's files under the kernal: COP 16, the kernal's file call (HCP65/User's KernalFileCall).  Its system calls
+; (delete, make and list a directory) go through __HeapSystemCall.
 		.section text.__HostFileCall
 		.global ___HostFileCall.ax
 ___HostFileCall.ax:
@@ -101,7 +101,7 @@ ___KernalBreak:
 		rtl
 
 
-; time.cpp's time and zone under the kernal: COP 18, the kernal's program call (UserLib's KernalProgramCall).
+; time.cpp's time and zone under the kernal: COP 18, the kernal's program call (HCP65/User's KernalProgramCall).
 		.section text.__TimeProgramCall
 		.global ___TimeProgramCall.ax
 ___TimeProgramCall.ax:

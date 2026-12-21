@@ -29,11 +29,11 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <NMakeIncludeSearchPath>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\..;..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..;..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
@@ -53,15 +53,15 @@
     </HCP65Compile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserStart.asm" />
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserCalls.asm" />
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserDevices.cpp" />
-    <ClCompile Include="..\..\..\Libraries\UserLib\UserCoprocessor.cpp" />
+    <ClCompile Include="..\..\..\User\UserStart.asm" />
+    <ClCompile Include="..\..\..\User\UserCalls.asm" />
+    <ClCompile Include="..\..\..\User\UserDevices.cpp" />
+    <ClCompile Include="..\..\..\User\UserCoprocessor.cpp" />
     <ClCompile Include="Host.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\Libraries\UserLib\HCP65User.h" />
-    <ClInclude Include="..\..\..\Libraries\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\..\..\User\HCP65User.h" />
+    <ClInclude Include="..\..\..\User\HCP65CoprocessorBoard.h" />
     <ClInclude Include="..\SquaresJob.h" />
   </ItemGroup>
   <ItemGroup>

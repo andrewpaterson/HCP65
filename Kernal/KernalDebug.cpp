@@ -1,5 +1,5 @@
 #include <string.h>
-#include "DebugLib/HCP65DebugMessage.h"
+#include "HCP65DebugMessage.h"
 #include "KernalDebug.h"
 
 

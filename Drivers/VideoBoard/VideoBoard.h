@@ -2,8 +2,8 @@
 #define __VIDEO_BOARD_H__
 #include "KernalDriver.h"
 #include "KernalMemory.h"
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65User.h"
+#include "User/HCP65VideoBoard.h"
 
 
 //The board's registers, from its first ($400 in the slot).
@@ -100,7 +100,7 @@ struct SVideoPointerDrawn
 //draw in it once the frames have flipped (mbFlipped): rows to clear (mauiRowClears, the colour), then cells
 //(gauiVideoPending, or all of them).
 //
-//The font is an SFT container of 256 transparent images of 8 by 16 (UserLib/HCP65SFT.h), which SetTextMode checks:
+//The font is an SFT container of 256 transparent images of 8 by 16 (User/HCP65SFT.h), which SetTextMode checks:
 //gauiVideoGlyphs is where each one's runs start in it, 0 for one without a pixel.  A glyph's runs draw only its pixels,
 //so a cell is cleared before its glyph is drawn.
 extern "C"

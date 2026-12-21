@@ -1,9 +1,9 @@
 #include <string.h>
 #include "BaseLib/FatFile.h"
-#include "UserLib/HCP65User.h"
-#include "UserLib/HCP65UARTBoard.h"
-#include "UserLib/HCP65PS2Board.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65User.h"
+#include "User/HCP65UARTBoard.h"
+#include "User/HCP65PS2Board.h"
+#include "User/HCP65VideoBoard.h"
 #include "KernalProcess.h"
 #include "KernalStartUp.h"
 #include "KernalScheduler.h"

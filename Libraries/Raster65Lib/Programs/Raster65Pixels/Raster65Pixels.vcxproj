@@ -29,11 +29,11 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <NMakeIncludeSearchPath>..\..\..;..\..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\..\..;..\..\..;..\..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\..;..\..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..;..\..\..;..\..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
@@ -52,10 +52,10 @@
     </HCP65Compile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\CoprocLib\CoprocVectors.asm" />
-    <ClCompile Include="..\..\..\CoprocLib\CoprocStart.asm" />
-    <ClCompile Include="..\..\..\CoprocLib\CoprocJob.cpp" />
-    <ClCompile Include="..\..\..\CoprocLib\CoprocMathTables.asm" />
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocVectors.asm" />
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocStart.asm" />
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocJob.cpp" />
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocMathTables.asm" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.cpp" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.asm" />
     <ClCompile Include="..\..\..\Raster65Lib\Raster65Clear.asm" />
@@ -63,8 +63,8 @@
     <ClCompile Include="..\..\..\Raster65Lib\Raster65PixelsMain.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\CoprocLib\Coproc.h" />
-    <ClInclude Include="..\..\..\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\..\..\..\Coprocessor\Coproc.h" />
+    <ClInclude Include="..\..\..\..\User\HCP65CoprocessorBoard.h" />
     <ClInclude Include="..\..\..\Raster65Lib\Raster65.h" />
     <ClInclude Include="..\..\..\Raster65Lib\Raster65Jobs.h" />
   </ItemGroup>

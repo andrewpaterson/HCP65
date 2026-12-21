@@ -28,11 +28,11 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <NMakeIncludeSearchPath>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>..\..\..;..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..;..\..\..\Libraries;..\..\..\..\CommonLibraries\Libraries;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='HCP65C816'">
@@ -51,14 +51,14 @@
     </HCP65Compile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Libraries\CoprocLib\CoprocVectors.asm" />
-    <ClCompile Include="..\..\..\Libraries\CoprocLib\CoprocStart.asm" />
-    <ClCompile Include="..\..\..\Libraries\CoprocLib\CoprocJob.cpp" />
+    <ClCompile Include="..\..\..\Coprocessor\CoprocVectors.asm" />
+    <ClCompile Include="..\..\..\Coprocessor\CoprocStart.asm" />
+    <ClCompile Include="..\..\..\Coprocessor\CoprocJob.cpp" />
     <ClCompile Include="Squares.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\Libraries\CoprocLib\Coproc.h" />
-    <ClInclude Include="..\..\..\Libraries\UserLib\HCP65CoprocessorBoard.h" />
+    <ClInclude Include="..\..\..\Coprocessor\Coproc.h" />
+    <ClInclude Include="..\..\..\User\HCP65CoprocessorBoard.h" />
     <ClInclude Include="..\SquaresJob.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

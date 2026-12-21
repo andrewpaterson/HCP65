@@ -1,5 +1,5 @@
 ; A coprocessor program that uses Garth Wilson's maths tables (its multiplies and soft float read them,
-; Libc65/MathTables) links this unit, as a program on the main processor links UserLib's UserMathTables.asm
+; Libc65/MathTables) links this unit, as a program on the main processor links HCP65/User's UserMathTables.asm
 ; (CoprocessorPlan.txt C4).
 ; MathMult and MathInvertHigh have the addresses a program's code reaches them at on the main processor; a
 ; coprocessor's 1MB repeats every 16 banks, so $FB0000 and $FD0000 are its $0B:0000 and $0D:0000, where COPROC.DRV

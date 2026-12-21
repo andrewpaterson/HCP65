@@ -1,5 +1,5 @@
 //filetest.exe, TestHCP65KernalFiles's program: the kernal's file calls (COP 16) over the SD card's FAT, through
-//Libc65's host.h as BaseLib uses them and through UserLib's KernalFile* (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+//Libc65's host.h as BaseLib uses them and through HCP65/User's KernalFile* (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 //It is run as \FILETEST\FILETEST.EXE, so its current directory is /FILETEST.  It checks itself and exits with the
 //line of the first check that failed, 0 if none did; it leaves Output/Kept.txt and Output/Count.bin for the test to
 //read off the card.  TestStdio is TestLibc65's TestLibc65StdioLargeReadWrite (TestLibc65Stdio.cpp), which runs on the
@@ -392,7 +392,7 @@ static int TestBuffers(void)
 }
 
 
-//UserLib's calls, as the kernal has them: "\" paths from the card's root.
+//HCP65/User's calls, as the kernal has them: "\" paths from the card's root.
 static int TestUser(void)
 {
 	char		szPath[64];

@@ -3,7 +3,7 @@
 A program asks the kernel for everything it can't do itself: running another program or a thread, reading and
 writing files, more memory, the boards in the device sockets and the screen.  Each of these is a
 kernel call, made with the W65C816's `COP` instruction.  The calls are declared in
-`HCP65/Libraries/UserLib/HCP65User.h`, and a program links UserLib's files for the ones it uses.
+`HCP65/User/HCP65User.h`, and a program links HCP65/User's files for the ones it uses.
 
 ## How a call is made
 
@@ -33,7 +33,7 @@ instruction's signature byte, says which call it is.
 
 Calls 6 to 10 were the sound board's, before it had a driver; they are no longer used.
 
-UserLib does this for a program: each call is a C function (`UserCalls.asm` for the simple ones,
+HCP65/User does this for a program: each call is a C function (`UserCalls.asm` for the simple ones,
 `UserFiles.cpp`, `UserDevices.cpp`, `UserScreen.cpp`, `UserPrograms.cpp` and `UserThreads.cpp` for the ones made of
 a block).  The function's arguments are pushed in order on the program's stack, A is set to where the first of them
 is, and the `COP` is made; the result comes back in A, or A (low word) and X (high word) for a long.
@@ -336,6 +336,6 @@ The picture the computer shows, which the kernel draws on the Video Board: setti
 frames; palettes; writing and reading pixels; blits of SFTs and images; and images' handles
 ([The Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
 
-UserLib's `HCP65SFT.h` has what isn't a call but works with them: finding an image or a palette in
+HCP65/User's `HCP65SFT.h` has what isn't a call but works with them: finding an image or a palette in
 an SFT container, the palette of the colours an SFT pixel is, a palette's hash, and making an image
 from an SFT ([`SFTImageMake`], which allocates and unpacks it, then gives the kernel a handle to it).

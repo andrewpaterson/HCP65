@@ -1,6 +1,6 @@
 #ifndef __COPROC_MATHS_H__
 #define __COPROC_MATHS_H__
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 
 
 //The job block coprocmaths.cop (CoprocMaths.cpp) and its host share.  The program uses the maths tables

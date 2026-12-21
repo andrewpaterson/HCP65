@@ -21,7 +21,7 @@ struct SKernalBlit;
 
 
 //An image the kernal has a handle to (KernalScreen.h): uiWidth by uiHeight pixels in the running process's memory at
-//uiPixels, a row after another, drawn without its 0s if uiFlags has KERNAL_IMAGE_TRANSPARENT (UserLib/HCP65User.h).
+//uiPixels, a row after another, drawn without its 0s if uiFlags has KERNAL_IMAGE_TRANSPARENT (User/HCP65User.h).
 struct SKernalImage
 {
 	uint8	uiProcess;		//The process whose it is, KERNAL_DRIVER_NO_OWNER if the entry is free.
@@ -60,7 +60,7 @@ struct SKernalImage
 //which a driver can do with WaitFor and IsWaitOver.  One process at a time is in a driver, and one that sleeps there
 //keeps the others out, unless the driver's Init sets mbUngatedWait (the Coprocessor Board): its Wait is called while
 //others are in it, so it looks only at what Interrupt leaves, and at whose the unit still is.  Blit draws an image,
-//which is in the running process's memory (UserLib/HCP65User.h's SKernalBlit), on a unit that is a picture: the
+//which is in the running process's memory (User/HCP65User.h's SKernalBlit), on a unit that is a picture: the
 //screen's calls ask it (KernalScreen.h).
 //BlitImage draws an image the kernal has a handle to (KERNAL_BLIT_IMAGE) as Blit draws an SFT: psBlit's position,
 //clip and spans, psImage's pixels.

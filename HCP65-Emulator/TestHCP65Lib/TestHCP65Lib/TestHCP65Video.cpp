@@ -1,5 +1,5 @@
 #include "HCP65Lib/HCP65Video.h"
-#include "UserLib/HCP65VideoBoard.h"
+#include "User/HCP65VideoBoard.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Machine.h"
 

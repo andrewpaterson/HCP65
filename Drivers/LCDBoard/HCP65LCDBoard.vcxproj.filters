@@ -17,7 +17,7 @@
     <ClInclude Include="LCDBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Libraries\UserLib\HCP65LCDBoard.h">
+    <ClInclude Include="..\..\User\HCP65LCDBoard.h">
       <Filter>Header</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">

@@ -1,7 +1,7 @@
 #ifndef __KERNAL_INTERRUPTS_H__
 #define __KERNAL_INTERRUPTS_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "UserLib/HCP65User.h"
+#include "User/HCP65User.h"
 #include "KernalDevices.h"
 
 

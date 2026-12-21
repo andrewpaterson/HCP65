@@ -1,10 +1,10 @@
 #ifndef __COPROCESSOR_BOARD_H__
 #define __COPROCESSOR_BOARD_H__
 #include "KernalDriver.h"
-#include "UserLib/HCP65CoprocessorBoard.h"
+#include "User/HCP65CoprocessorBoard.h"
 
 
-//The HCP65 Coprocessor Board's driver: what a program asks of the board's coprocessors (UserLib/HCP65CoprocessorBoard.h).
+//The HCP65 Coprocessor Board's driver: what a program asks of the board's coprocessors (User/HCP65CoprocessorBoard.h).
 //Each coprocessor fitted is a unit, opened by one process at a time.  Control resets, runs and stops it; Read and Write
 //reach its memory through the board's main memory window while it is stopped; Wait waits for it to touch
 //COPROCESSOR_TOUCH_ADDRESS (its INT, the board's interrupt).  Map puts a stopped coprocessor's memory into its process

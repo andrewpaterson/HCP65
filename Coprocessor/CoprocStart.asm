@@ -1,5 +1,5 @@
 ; The start up of a coprocessor program (an HCP65 Coprocessor Board W65C816's: CAsm65Coprocessor), and what it calls
-; when it has something for the main processor.  Modelled on UserLib's UserStart.asm, with no kernal under it.  Reset
+; when it has something for the main processor.  Modelled on HCP65/User's UserStart.asm, with no kernal under it.  Reset
 ; comes here from CoprocResetStub (CoprocVectors.asm) in emulation mode.  CoprocStart goes native and 16 bit, sets the
 ; stack below COPROC_STACK_TOP and the direct page at COPROC_DIRECT_PAGE in bank 0, clears bss, gives Libc65's heap (if
 ; malloc is linked) the memory from the program's end to COPROC_HEAP_END (or the maths tables, CoprocMathTables.asm),

@@ -378,7 +378,7 @@ TextRenderClear:
 		lda [D + T_GLYPH]
 		beq TextRenderDone
 
-; The glyph's runs (a transparent SFT image's: UserLib/HCP65SFT.h), drawn with the image's top left at T_DEST.  The
+; The glyph's runs (a transparent SFT image's: User/HCP65SFT.h), drawn with the image's top left at T_DEST.  The
 ; driver has checked the font: every run is inside a cell.  The codes and pixels are read through the data bank and X; a
 ; row's pixels are written through its pointer and Y, the pixel across.  A is 8 bit throughout, with its high byte 0 so
 ; that Y can be made from it.

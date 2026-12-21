@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <math.h>
-#include "CoprocLib/Coproc.h"
+#include "Coprocessor/Coproc.h"
 #include "CoprocMaths.h"
 
 

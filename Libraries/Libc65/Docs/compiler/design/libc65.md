@@ -182,7 +182,7 @@ loops were as fast or faster.  A 32 bit divide by an unbounded constant as a mul
 
 **Tables out of ROM: the split (2026-11-06).**  The HCP65's tables don't go in ROM: the start up program loads them
 from the SD card (`\OS\Math\MULT.BIN` and `INVERT.BIN`) into main memory, and the kernal maps them into every process
-at the same address ([`UserLib/UserMathTables.asm`]).  The kernal, its drivers and the start up program run before the
+at the same address ([`User/UserMathTables.asm`]).  The kernal, its drivers and the start up program run before the
 tables are there, so the runtime became Libc65's assembly in three files (`Common`, `MathTables`, `MathSafe`), chosen
 by [`CCPP65Builder::SetMathTables`] (`MathTables` `false` in a project's `HCP65Compile` group).  Only INVERT's upper
 half is loaded: nothing reads the lower half (the boot test passes with it all `$CC`), so the tables are four banks
@@ -207,7 +207,7 @@ W65C816 `BaseLib/BankMallocator.cpp` and [`Libc65/stdlibW65C816.asm`] (the kerna
 - `__HeapInit` and the allocation calls are `noinline`, one copy each: the kernal, which is in ROM, shares them
   with Libc65's start up.
 - On the W65C816 a heap under the HCP65 kernal (its heap block at `00FF:0300` has the marker) asks for banks as it
-  needs them and gives them back as they empty, by COP 13 (`__HeapSystemCall`, so Libc65 doesn't need UserLib), and
+  needs them and gives them back as they empty, by COP 13 (`__HeapSystemCall`, so Libc65 doesn't need HCP65/User), and
   reserves the maths tables' banks.  Elsewhere all of the heap is there from the start, capped at
   [`BANK_MALLOCATOR_MAX_BANKS`] banks.
 
@@ -220,7 +220,7 @@ isn't linked.  So a coprocessor program has the freestanding part of Libc65 (the
 heap) and no stdio.  What else calls the kernal (stdio's device calls, the host file calls) is then a name nothing
 defines, which the link reports with the unit that wants it: a program that prints fails to link rather than trapping
 at run time.  Its heap is given all its memory at once by
-CoprocLib's start up through `__HeapInit`, as the emulators' is.
+HCP65/Coprocessor's start up through `__HeapInit`, as the emulators' is.
 
 ## FAT16 and FAT32 in W65C816 assembly
 
