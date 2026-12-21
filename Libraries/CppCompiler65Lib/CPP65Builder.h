@@ -79,6 +79,7 @@ protected:
 	bool							mbRuntime;			//The target's runtime units have been added (AddRuntime).
 	bool							mbCoprocessor;		//A coprocessor program (SetCoprocessor).
 	bool							mbThreads;			//A program with threads (SetThreads).
+	CChars							mszMachineDefine;	//What every unit is compiled with for the machine the program runs on (SetMachineDefine).
 	bool							mbLibraryAdded;		//AddUnit has made a library, with its defines.
 	const char*						mszProjectPlatform;	//The platform a Visual Studio project is read for (SetProjectPlatform).
 	CPPHeaderCache					mcHeaderCache;			//Headers' preprocessed output (SetHeaderCache).
@@ -119,6 +120,7 @@ public:
 	void					SetMathTables(bool bMathTables);
 	void					SetCoprocessor(bool bCoprocessor);
 	void					SetThreads(bool bThreads);
+	void					SetMachineDefine(const char* szDefine);
 	bool					IsThreads(void);
 	CAsmLineTable*			GetLineTable(void);
 	CAsmDebugInfo*			GetDebugInfo(void);

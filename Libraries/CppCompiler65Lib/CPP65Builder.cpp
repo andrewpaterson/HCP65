@@ -59,6 +59,7 @@ void CCPP65Builder::Init(void)
 	mbRuntime = false;
 	mbCoprocessor = false;
 	mbThreads = false;
+	mszMachineDefine.Init();
 	mbLibraryAdded = false;
 	mszProjectPlatform = "Win32";
 	mcHeaderCache.Init();
@@ -76,6 +77,7 @@ void CCPP65Builder::Kill(void)
 	mcSchedule.Kill();
 	mcStatistics.Kill();
 	mcHeaderCache.Kill();
+	mszMachineDefine.Kill();
 	maszOutsideLibraries.Kill();
 	maszOutsideProjects.Kill();
 	mszWarnings.Kill();
@@ -137,6 +139,10 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 		if (mbThreads)
 		{
 			pcConfig->AddDefine(CPP65_THREADS_DEFINE);
+		}
+		if (!mszMachineDefine.Empty())
+		{
+			pcConfig->AddDefine(mszMachineDefine.Text());
 		}
 		if (bLinkAsLibrary)
 		{
@@ -1040,6 +1046,25 @@ void CCPP65Builder::SetThreads(bool bThreads)
 		mszErrors.Append("CCPP65Builder::SetThreads must be called before anything is added.\n");
 	}
 	mbThreads = bThreads;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The define every unit is compiled with for the machine the program runs
+// on ("__SFT65__=1"), the libraries' as well as the program's, so code
+// shared by two machines can tell them apart; NULL or "" for none (the
+// default).  hcp65build gives the configuration's platform's
+// (CBuildConfiguration::GetMachineDefine).  Call before anything is added.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetMachineDefine(const char* szDefine)
+{
+	if (mbLibraryAdded && !mszMachineDefine.Equals(szDefine ? szDefine : ""))
+	{
+		mszErrors.Append("CCPP65Builder::SetMachineDefine must be called before anything is added.\n");
+	}
+	mszMachineDefine.Set(szDefine ? szDefine : "");
 }
 
 
