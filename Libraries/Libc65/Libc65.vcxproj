@@ -101,8 +101,8 @@
     <ClCompile Include="stdlibW65C816.asm" />
     <ClCompile Include="atomic65C64.asm" />
     <ClCompile Include="atomicW65C816.asm" />
-    <ClCompile Include="MathTbls\MathInvert.asm" />
-    <ClCompile Include="MathTbls\MathMult.asm" />
+    <ClCompile Include="MathTables\MathInvert.asm" />
+    <ClCompile Include="MathTables\MathMult.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="assert.h" />
@@ -146,25 +146,25 @@
     <ClInclude Include="atomic" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="MathTbls\ALOG2-A.HEX" />
-    <None Include="MathTbls\ALOG2-B.HEX" />
-    <None Include="MathTbls\ALOG2.HEX" />
-    <None Include="MathTbls\ASIN.HEX" />
-    <None Include="MathTbls\ATAN.HEX" />
-    <None Include="MathTbls\BITREV.HEX" />
-    <None Include="MathTbls\BITREV15.HEX" />
-    <None Include="MathTbls\INVERT.HEX" />
-    <None Include="MathTbls\LOG2-A.HEX" />
-    <None Include="MathTbls\LOG2-B.HEX" />
-    <None Include="MathTbls\LOG2.HEX" />
-    <None Include="MathTbls\MULT.HEX" />
-    <None Include="MathTbls\MathTables.txt" />
-    <None Include="MathTbls\MathTablesLoaded.asm" />
-    <None Include="MathTbls\SIN.HEX" />
-    <None Include="MathTbls\SQRT1.HEX" />
-    <None Include="MathTbls\SQRT2.HEX" />
-    <None Include="MathTbls\SQRT3.HEX" />
-    <None Include="MathTbls\SQUARE.HEX" />
+    <None Include="MathTables\ALOG2-A.HEX" />
+    <None Include="MathTables\ALOG2-B.HEX" />
+    <None Include="MathTables\ALOG2.HEX" />
+    <None Include="MathTables\ASIN.HEX" />
+    <None Include="MathTables\ATAN.HEX" />
+    <None Include="MathTables\BITREV.HEX" />
+    <None Include="MathTables\BITREV15.HEX" />
+    <None Include="MathTables\INVERT.HEX" />
+    <None Include="MathTables\LOG2-A.HEX" />
+    <None Include="MathTables\LOG2-B.HEX" />
+    <None Include="MathTables\LOG2.HEX" />
+    <None Include="MathTables\MULT.HEX" />
+    <None Include="MathTables\MathTables.txt" />
+    <None Include="MathTables\MathTablesLoaded.asm" />
+    <None Include="MathTables\SIN.HEX" />
+    <None Include="MathTables\SQRT1.HEX" />
+    <None Include="MathTables\SQRT2.HEX" />
+    <None Include="MathTables\SQRT3.HEX" />
+    <None Include="MathTables\SQUARE.HEX" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Docs\compiler\libc65.md" />

@@ -7,7 +7,7 @@
 #include "TestAsm65C64Context.h"
 
 
-#define TEST_ASM65_MATH_TABLES	".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Libc65" _FS_ "MathTbls"
+#define TEST_ASM65_MATH_TABLES	".." _FS_ ".." _FS_ ".." _FS_ "Libraries" _FS_ "Libc65" _FS_ "MathTables"
 
 
 //////////////////////////////////////////////////////////////////////////

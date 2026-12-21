@@ -30,7 +30,7 @@
 ; is at D + 15 and b at D + 19 (the scratch arguments), and they may use the caller's D + 5 to D + 22.  A 16 bit result
 ; is left in A, a 32 bit one in A (low) and X (high).
 ;
-; Multiply looks bytes up in Garth Wilson's table (MathMult, Libc65/MathTbls/MathMult.asm, or a kernal's copy in main
+; Multiply looks bytes up in Garth Wilson's table (MathMult, Libc65/MathTables/MathMult.asm, or a kernal's copy in main
 ; memory): the word at MathMult + ((x << 8) | y) * 2 is x * y.  The table is two banks from a bank's start, so the index
 ; doubled is X and its top bit (bit 7 of x) picks the bank.
 ;

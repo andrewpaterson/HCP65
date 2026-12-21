@@ -203,7 +203,7 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The target's runtime (AddRuntime) and its maths tables, in Libc65/MathTbls
+// The target's runtime (AddRuntime) and its maths tables, in Libc65/MathTables
 // (CCPPTarget::GetMathTableUnits: the W65C816's, Garth Wilson's MathMult
 // for the runtime's multiply (SetMathTables) and the soft float's, and
 // MathInvert for the soft float's divide).  Each is linked only when it is
@@ -231,7 +231,7 @@ void CCPP65Builder::AddMathTables(const char* szLibc65Directory)
 	}
 	AddRuntime(szLibc65Directory);
 	szDirectory.Init(szLibc65Directory);
-	cFileUtil.AppendToPath(&szDirectory, "MathTbls");
+	cFileUtil.AppendToPath(&szDirectory, "MathTables");
 	for (i = 0; paszUnits[i]; i++)
 	{
 		AddUnit("MathTables", szDirectory.Text(), paszUnits[i], i == 0);

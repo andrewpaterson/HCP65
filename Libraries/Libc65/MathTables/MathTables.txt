@@ -72,7 +72,7 @@ Work
 1. CIntelHex (BaseLib): reads record types 00, 01, 02 and 04, fills holes with $FF,
    and reports errors.  A writer comes later, for ROM images.
 2. .inchex "file"{, base} in the 65C64 and 816 assemblers.
-3. MathTbls sources: MathMult.asm, and MathInvert.asm (or a slice of it).  Each starts
+3. MathTables sources: MathMult.asm, and MathInvert.asm (or a slice of it).  Each starts
    with .section rodata.math.<name> and .align $10000, followed by a global label and
    .inchex.  They go in one library, and a table is linked only if it is used.
 4. Linker: a table either stays in ROM (read in place), or is linked at a RAM address,

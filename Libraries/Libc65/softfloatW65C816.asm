@@ -8,7 +8,7 @@
 ; its 64 bit integers as four words in the direct page: a value is unpacked to a sign, a class,
 ; the exponent of its significand's lowest bit and the significand.  Results are rounded by
 ; RoundPack, or by RoundDoubleAt and RoundFloat31 when the top bit's place is known.  Multiply and
-; divide use Garth Wilson's tables (MathTbls): byte products from MathMult and the reciprocals of
+; divide use Garth Wilson's tables (MathTables): byte products from MathMult and the reciprocals of
 ; 16 bit numbers from MathInvertHigh, read through 24 bit pointers to a byte's row of products.
 ;
 ; The calling convention is the compiler's (IR816Backend.h): arguments are pushed last first (32

@@ -99,7 +99,7 @@ TestLibc65StringRandomCases -->
 | `softfloat.cpp` | C++, the bit exact reference.  `softfloatW65C816.asm` and `softfloat65C64.asm` replace it on each processor, so the C++ compiles to nothing there. |
 | `stdlib.cpp`, `stdio.cpp`, `math.cpp`, `ctype.cpp`, `time.cpp`, `new.cpp`, `signal.cpp`, `host.cpp` | C++. |
 | `IRW65C816Runtime-*.asm` | The W65C816's multiply, divide, shift and BCD routines (see [W65C816 Runtime](../hcp65/runtime/w65c816.md)). |
-| `MathTbls/` | Garth Wilson's maths tables; the W65C816's multiplies use `MULT`. |
+| `MathTables/` | Garth Wilson's maths tables; the W65C816's multiplies use `MULT`. |
 
 The W65C816's string assembly has a register entry for each function, named by the compiler's rule
 for its declaration (see [Runtime Routines](reference/runtime.md#memory-and-string-functions)), and

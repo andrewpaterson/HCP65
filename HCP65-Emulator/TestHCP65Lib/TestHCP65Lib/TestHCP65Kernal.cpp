@@ -841,7 +841,7 @@ static void TestKernalExports(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiLength bytes of the Intel HEX file szHexFile (in MathTbls) from its
+// uiLength bytes of the Intel HEX file szHexFile (in MathTables) from its
 // lowest address, in puiDest.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -946,7 +946,7 @@ void TestKernalStart(CHCP65* pcHCP65, STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The maths tables (\OS\Math\MULT.BIN and INVERT.BIN, from MathTbls' HEX
+// The maths tables (\OS\Math\MULT.BIN and INVERT.BIN, from MathTables' HEX
 // files) on the SD card image szImage.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -993,7 +993,7 @@ static bool TestKernalWriteZerosCard(const char* szImage, size uiSize = TEST_HCP
 // modplay.exe (HCP65/ModPlay), the sound board's driver (HCP65/Drivers/
 // SoundBoard, \OS\Drivers\SOUND.DRV), the UART Board's (for the
 // emulator, which has one), the song modplay plays and the maths tables
-// (\OS\Math\MULT.BIN and INVERT.BIN, from MathTbls' HEX files) on the copy,
+// (\OS\Math\MULT.BIN and INVERT.BIN, from MathTables' HEX files) on the copy,
 // and boottest.exe as its start up program, its argument zero: the card
 // modplay.exe is debugged on (BootCard.hcp65card) and HCP65-IDE's debugger
 // checks copy, which every group that makes it leaves as that, whichever

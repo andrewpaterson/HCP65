@@ -7,7 +7,7 @@ and BaseLib's FAT code in W65C816 assembly.  The compiler's side is in the sibli
 Design](w65c816.md) (the runtime's calling conventions, `int` and [`size_t`] widths), [65C64 Back End Design](65c64.md)
 and [IR Design](ir.md).  The allocators themselves are BaseLib's ([Memory](../../libraries/baselib/memory.md)).
 
-The maths tables were planned in [`Libc65/MathTbls/MathTables.txt`].  It is finished and folded into this page; it
+The maths tables were planned in [`Libc65/MathTables/MathTables.txt`].  It is finished and folded into this page; it
 is kept as the record [`CppCompilerLib/W65C816.txt`] cites.
 
 ## C++ for reference, assembly for speed
@@ -147,7 +147,7 @@ tables and code.
 
 ## The maths tables and the runtime
 
-On 2026-10-29 17 of Garth Wilson's 16 bit maths tables (Intel HEX, 2112KB in all) were added to `Libc65/MathTbls`,
+On 2026-10-29 17 of Garth Wilson's 16 bit maths tables (Intel HEX, 2112KB in all) were added to `Libc65/MathTables`,
 to speed up the W65C816's multiplies and divides.  Their formats, checked against every entry:
 
 | Table | Size | Entry |
@@ -162,7 +162,7 @@ Multiply came first, then divide; a table is linked only if it is used, and lazy
 [`CIntelHex`] goes in BaseLib (the assembler's `.inchex` reads the files with it); there is only 512KB of ROM for
 everything, so the trig and log tables stay in the file system and are not linked.
 
-**Multiply.**  [`Libc65/MathTbls/MathMult.asm`] starts MULT on a bank, so bit 7 of a picks the bank and
+**Multiply.**  [`Libc65/MathTables/MathMult.asm`] starts MULT on a bank, so bit 7 of a picks the bank and
 `(a & $7F) << 9 | b << 1` is a 16 bit index.  A 16 bit product is three lookups (only the low bytes of the cross
 products count), a 32 bit one up to ten, skipping zero bytes.  The 6502.org thread on fast multiplication was read:
 its fastest method is the same 128KB product table.  The table multiply, the faster divide loops (below) and the
@@ -186,7 +186,7 @@ at the same address ([`UserLib/UserMathTables.asm`]).  The kernal, its drivers a
 tables are there, so the runtime became Libc65's assembly in three files (`Common`, `MathTables`, `MathSafe`), chosen
 by [`CCPP65Builder::SetMathTables`] (`MathTables` `false` in a project's `HCP65Compile` group).  Only INVERT's upper
 half is loaded: nothing reads the lower half (the boot test passes with it all `$CC`), so the tables are four banks
-and [`Libc65/MathTbls/MathInvert.asm`] makes the halves two sections, `MathInvert` and `MathInvertHigh`, so a test
+and [`Libc65/MathTables/MathInvert.asm`] makes the halves two sections, `MathInvert` and `MathInvertHigh`, so a test
 program that links the tables links only the half it uses.
 
 Later rounds on the runtime (2026-11-06): every divide leaves its remainder at D + 5, so `x / d` and `x % d` are one

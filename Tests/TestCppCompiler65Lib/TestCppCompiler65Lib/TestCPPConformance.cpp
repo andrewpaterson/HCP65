@@ -330,7 +330,7 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 			//outside a program (DifferentialTestingPlan.txt step 14): MathTablesLoaded.asm gives their addresses.
 			pcBuilder->AddRuntime(szLibc65.Text());
 			szTables.Init(szLibc65);
-			cFileUtil.AppendToPath(&szTables, "MathTbls");
+			cFileUtil.AppendToPath(&szTables, "MathTables");
 			pcBuilder->AddUnit("MathTables", szTables.Text(), "MathTablesLoaded.asm");
 			szTables.Kill();
 		}
@@ -886,7 +886,7 @@ static void DifferentialAppendJSON(CChars* pszDest, const char* szText)
 //////////////////////////////////////////////////////////////////////////
 //
 // One of Garth Wilson's maths tables, uiLength bytes from uiStart in the
-// Intel HEX file szHex of Libc65/MathTbls (the whole file if uiLength is
+// Intel HEX file szHex of Libc65/MathTables (the whole file if uiLength is
 // 0), put into memory at the program's symbol szSymbol, which
 // MathTablesLoaded.asm gives (DifferentialTestingPlan.txt step 14).  False,
 // with the error appended, if the file can't be read; a program that
@@ -907,7 +907,7 @@ static bool DifferentialLoadTable(CAsm65Memory* pcMemory, CCPP65Builder* pcBuild
 		return true;
 	}
 	TestCPP65LibrariesDirectory(&szPath, "Libc65");
-	szPath.Append("Libc65" _FS_ "MathTbls" _FS_);
+	szPath.Append("Libc65" _FS_ "MathTables" _FS_);
 	szPath.Append(szHex);
 	cHex.Init();
 	bRead = cHex.Read(szPath.Text());

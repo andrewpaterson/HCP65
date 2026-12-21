@@ -36,7 +36,7 @@
 #define TEST_IR816_MEMORY		0x100000
 #define TEST_IR816_STACK_TOP	0xEFFF
 #define TEST_IR816_LIBC65		".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "HCP65" _FS_ "Libraries" _FS_ "Libc65"
-#define TEST_IR816_MATH_TABLES	TEST_IR816_LIBC65 _FS_ "MathTbls"
+#define TEST_IR816_MATH_TABLES	TEST_IR816_LIBC65 _FS_ "MathTables"
 
 
 int64 TestIR65Run65C64(const char* szIR, bool bFloat, CChars* pszAssembly);
