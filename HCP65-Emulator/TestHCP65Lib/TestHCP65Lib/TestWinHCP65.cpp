@@ -364,9 +364,9 @@ void TestWinHCP65Devices(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pRead = OMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pRead = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(pRead->Read(TEST_WIN_HCP65_XML));
-	pMade = OMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pMade = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));
 	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));  //Described already: nothing is made twice.
 
@@ -454,9 +454,9 @@ void TestWinHCP65ClickPlaces(void)
 
 	uiLeft = 0x01;  //HCP65PS2Board.h's PS2_MOUSE_PACKET_LEFT.
 	cInput.Init();
-	pInput = OMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pInput = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(pInput->AddNativeInput(&cInput));
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(&cInput);
 	AssertFalse(cInput.HasEvents());
 	AssertFalse(cInput.GetUpdatePlace(&sPlace));
@@ -686,10 +686,10 @@ void TestWinHCP65ManyWindows(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	for (i = 0; i <= WIN_HCP65_MAX_WINDOWS; i++)
 	{
-		apWindows[i] = OMalloc<CWindow>("Many", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+		apWindows[i] = OTMalloc<CWindow>("Many", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 		ORoot()->Add(apWindows[i]);
 	}
 	for (i = 0; i < WIN_HCP65_MAX_WINDOWS; i++)
@@ -724,8 +724,8 @@ void TestWinHCP65ManyWindows(void)
 //////////////////////////////////////////////////////////////////////////
 static Ptr<CWindowTheme> TestWinHCP65MakeTheme(Ptr<CWinHCP65WindowFactory>& pFactory, Ptr<CWindow>& pWindow)
 {
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
-	pWindow = OMallocHeldByRoot<CWindow>("Theme", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pWindow = OTMallocHeldByRoot<CWindow>("Theme", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	return CJewelTheme::CreateDarkTheme(pWindow, Ptr<CFont>());
 }
 
@@ -1431,16 +1431,16 @@ void TestWinHCP65ReadPixels(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pcColours = pFactory->GetColours();
 	WinHCP65JewelDarkColours(pcColours);
 	AssertTrue(pcColours->Colour((uint8)(1 + TC_Panel), &r, &g, &b));
 	AssertTrue(pcColours->Colour((uint8)(1 + TC_Text), &ur, &ug, &ub));
-	pWindow = OMallocHeldByRoot<CWindow>("Pixels", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pWindow = OTMallocHeldByRoot<CWindow>("Pixels", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 
 	//An opaque canvas: the panel's colour, and one off the text's, which is drawn as the text's.
 	sSize.Init(8, 3);
-	pOpaque = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	pOpaque = OTMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
 	AssertTrue(pOpaque->PrepareNativeCanvas(sSize));
 	cBox.Init(0, 0, 7, 2);
 	pOpaque->DrawBox(&cBox, true, Set32BitColour(r, g, b, (uint8)255));
@@ -1476,7 +1476,7 @@ void TestWinHCP65ReadPixels(void)
 
 	//A transparent canvas: what isn't drawn is black with no opacity.
 	sSize.Init(4, 2);
-	pTransparent = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	pTransparent = OTMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
 	AssertTrue(pTransparent->SetTransparent(true));
 	AssertTrue(pTransparent->PrepareNativeCanvas(sSize));
 	pTransparent->DrawPixel(2, 1, Set32BitColour(ur, ug, ub, (uint8)255));
@@ -1495,7 +1495,7 @@ void TestWinHCP65ReadPixels(void)
 
 	//The opaque canvas copied onto another opaque one, smaller: the text's pixel is in it.
 	sSize.Init(6, 2);
-	pCopy = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	pCopy = OTMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
 	AssertTrue(pCopy->PrepareNativeCanvas(sSize));
 	pCopy->CopyCanvas(pOpaque);
 	pImage = pCopy->ReadPixels();
@@ -1598,17 +1598,17 @@ void TestWinHCP65Drawing(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pcColours = pFactory->GetColours();
 	WinHCP65JewelDarkColours(pcColours);
 	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Panel), &r, &g, &b));
 	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Text), &ur, &ug, &ub));
 	AssertTrue(pcColours->Colour(VIDEO_WINDOW_COLOUR(TC_Accent), &ar, &ag, &ab));
-	pWindow = OMallocHeldByRoot<CWindow>("Drawing", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pWindow = OTMallocHeldByRoot<CWindow>("Drawing", &pFactory, Ptr<CWindowTick>(), Ptr<CCanvasDraw>(), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 
 	//The panel, and the accent's outline from (1, 1) to (5, 3).
 	sSize.Init(8, 6);
-	pOpaque = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	pOpaque = OTMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
 	AssertTrue(pOpaque->PrepareNativeCanvas(sSize));
 	cBox.Init(0, 0, 7, 5);
 	pOpaque->DrawBox(&cBox, true, Set32BitColour(r, g, b, (uint8)255));
@@ -1625,7 +1625,7 @@ void TestWinHCP65Drawing(void)
 
 	//A transparent canvas: the text's colour over all of it, then a hole of two pixels.
 	sSize.Init(3, 3);
-	pTransparent = OMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
+	pTransparent = OTMalloc<CCanvas>(pWindow, Ptr<CCanvasDraw>());
 	AssertTrue(pTransparent->SetTransparent(true));
 	AssertTrue(pTransparent->PrepareNativeCanvas(sSize));
 	cBox.Init(0, 0, 2, 2);
@@ -1659,7 +1659,7 @@ void TestWinHCP65Drawing(void)
 	AssertWinHCP65Read(pImage, 1, 4, r, g, b, -1);
 
 	//An image of two pixels, the accent's colour and one off the panel's, at (2, 4).
-	pImage = OMalloc<CImage>(2, 1, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pImage = OPMalloc<CImage>(2, 1, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	puiPixel = (uint8*)pImage->GetData();
 	puiPixel[0] = ar;
 	puiPixel[1] = ag;
@@ -1712,7 +1712,7 @@ void TestWinHCP65Geometry(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	WinHCP65JewelDarkColours(pFactory->GetColours());
 
 	//No screen started: the pointer is kept on one WIN_HCP65_SCREEN_WIDTH by WIN_HCP65_SCREEN_HEIGHT.
@@ -1725,7 +1725,7 @@ void TestWinHCP65Geometry(void)
 	AssertInt(WIN_HCP65_SCREEN_WIDTH - 1, sPointer.x);
 	AssertInt(0, sPointer.y);
 
-	pWindow = OMallocHeldByRoot<CWindow>("Geometry", &pFactory, Ptr<CWindowTick>(), OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pWindow = OTMallocHeldByRoot<CWindow>("Geometry", &pFactory, Ptr<CWindowTick>(), OTMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	cScreen.Init(40, 30, 140, 110);
 	pWindow->SetScreenRectangle(&cScreen);
 	AssertTrue(pFactory->AddWindow((CWinHCP65Window*)pWindow->GetNativeWindow()));
@@ -1736,9 +1736,9 @@ void TestWinHCP65Geometry(void)
 	AssertInt(10, sPointer.x);
 	AssertInt(15, sPointer.y);
 
-	pFlow = OMalloc<CFlowContainer>(pWindow);
+	pFlow = OTMalloc<CFlowContainer>(pWindow);
 	pWindow->SetContainer(pFlow);
-	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 16);
+	pView = OTMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 16);
 	pFlow->AddComponent(pView);
 	pWindow->Layout();
 	pWindow->Paint();
@@ -1843,16 +1843,16 @@ void TestWinHCP65DrawnOverView(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	WinHCP65JewelDarkColours(pFactory->GetColours());
-	pWindow = OMallocHeldByRoot<CWindow>("Over a view", &pFactory, Ptr<CWindowTick>(), OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pWindow = OTMallocHeldByRoot<CWindow>("Over a view", &pFactory, Ptr<CWindowTick>(), OTMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	cScreen.Init(40, 30, 140, 110);
 	pWindow->SetScreenRectangle(&cScreen);
 	pcWindow = (CWinHCP65Window*)pWindow->GetNativeWindow();
 	AssertTrue(pFactory->AddWindow(pcWindow));
-	pFlow = OMalloc<CFlowContainer>(pWindow);
+	pFlow = OTMalloc<CFlowContainer>(pWindow);
 	pWindow->SetContainer(pFlow);
-	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 18);
+	pView = OTMalloc<CWinHCP65View>(pWindow, &pFactory, 24, 18);
 	pFlow->AddComponent(pView);
 	pWindow->Layout();
 	pWindow->Paint();

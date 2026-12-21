@@ -526,7 +526,7 @@ void CDRGViewTick::ShowChooser(void)
 	}
 	sLook.Init(mpcTheme, mpcFont);
 	sLook.pcWatcher = mbTest ? this : NULL;
-	OMallocHeld<CFileChooser>(mpChooser, Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
+	OTMallocHeld<CFileChooser>(mpChooser, Ptr<CWindow>(mpcWindow), &sLook, "Open", false, mpsView->szScene, gasDRGViewTypes, sizeof(gasDRGViewTypes) / sizeof(SFileChooserType), mpcTheme->GetImage(TI_Folder), mpcTheme->GetImage(TI_File));
 	bChosen = mpChooser->Show();
 	szChosen.Init(bChosen ? mpChooser->GetChosen() : "");
 	mpChooser = NULL;
@@ -894,7 +894,7 @@ static int DRGViewMake(SDRGView* psView)
 
 	cLoad.Init(&psView->uiProgress);
 	DRGViewLoaderStage(psView, DRG_VIEW_STAGE_READ);
-	pScene = OMallocHeldByRoot<CScene>();
+	pScene = OTMallocHeldByRoot<CScene>();
 	cPart.Init(&cLoad, 0, DRG_VIEW_LOAD_READ);
 	if (!pScene->ReadFile(psView->szScene, &cPart))
 	{
@@ -911,7 +911,7 @@ static int DRGViewMake(SDRGView* psView)
 	psView->fDuration = 1.0f;
 	if (pScene->mapAnimations.NumElements() > 0)
 	{
-		pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pInstance, true);
+		pPlayer = OTMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pInstance, true);
 		psView->fDuration = (float32)pScene->mapAnimations.Get(0)->GetDuration();
 		if (psView->fDuration <= 0.0f)
 		{
@@ -1241,7 +1241,7 @@ void CDRGViewTick::ShowProgress(void)
 	{
 		return;
 	}
-	OMallocHeld<CProgressBar>(mpProgress, Ptr<CWindow>(mpcWindow), mpcTheme->GetColour(TC_Separator), mpcTheme->GetColour(TC_Accent), DRG_VIEW_PROGRESS_HEIGHT);
+	OTMallocHeld<CProgressBar>(mpProgress, Ptr<CWindow>(mpcWindow), mpcTheme->GetColour(TC_Separator), mpcTheme->GetColour(TC_Accent), DRG_VIEW_PROGRESS_HEIGHT);
 	mpProgress->SetDesiredSize(DRG_VIEW_PROGRESS_WIDTH, DRG_VIEW_PROGRESS_HEIGHT);
 	mpProgress->SetAlignment(CSH_Center, CSV_Center);
 	mpcMiddle->AddComponent(mpProgress);
@@ -1445,18 +1445,18 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		return DRG_VIEW_NO_THEME;
 	}
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
-	pTick = OMalloc<CDRGViewTick>(&pFactory, psView, bTest);
-	pWindow = OMallocHeldByRoot<CWindow>("DRGView", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pTick = OTMalloc<CDRGViewTick>(&pFactory, psView, bTest);
+	pWindow = OTMallocHeldByRoot<CWindow>("DRGView", &pFactory, pTick, OTMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	//The window keeps the theme, so it stays near the root while the components that use it are placed.
 	pWindow->HoldTheme(pTheme);
-	pFill = OMalloc<CFillContainer>(pWindow);
+	pFill = OTMalloc<CFillContainer>(pWindow);
 	pWindow->SetContainer(pFill);
-	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, RASTER65_WIDTH, RASTER65_HEIGHT);
+	pView = OTMalloc<CWinHCP65View>(pWindow, &pFactory, RASTER65_WIDTH, RASTER65_HEIGHT);
 	pFill->AddComponent(pView);
 
-	pBar = OMalloc<CMenuBar>(pWindow, pTheme);
+	pBar = OTMalloc<CMenuBar>(pWindow, pTheme);
 	pFileMenu = pBar->CreateMenu("File");
 	pOpen = pFileMenu->AddItem("Open...");
 	pFileMenu->AddSeparator();
@@ -1465,22 +1465,22 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pPause = pViewMenu->AddItem("Pause");
 	pBar->SetAlignment(CSH_Stretch, CSV_Stretch);
 
-	pStatus = OMalloc<CStatusBar>(pWindow, pTheme, pFont);
+	pStatus = OTMalloc<CStatusBar>(pWindow, pTheme, pFont);
 	pName = pStatus->AddField(-1);
 	pStatus->AddSeparator();
 	pRateName = pStatus->AddField(DRG_VIEW_RATE_NAME_WIDTH);
 	pRateName->SetText(DRG_VIEW_RATE_NAME);  //Shown from the start, so a rate's update lays out its few digits only (DRGViewerFixes F4).
 	pRate = pStatus->AddField(DRG_VIEW_RATE_WIDTH);
 	pStatus->SetAlignment(CSH_Stretch, CSV_Stretch);
-	pStatusBack = OMalloc<CCanvas>(pWindow, OMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_Panel)));
+	pStatusBack = OTMalloc<CCanvas>(pWindow, OTMalloc<CClearCanvasDraw>(pTheme->GetColour(TC_Panel)));
 	pStatusBack->SetAlignment(CSH_Stretch, CSV_Stretch);
-	pStatusPanel = OMalloc<CFillContainer>(pWindow);
+	pStatusPanel = OTMalloc<CFillContainer>(pWindow);
 	pStatusPanel->AddComponent(pStatusBack);
 	pStatusPanel->AddComponent(pStatus);
 	pStatusPanel->SetAlignment(CSH_Stretch, CSV_Stretch);
 
-	pMiddle = OMalloc<CFillContainer>(pWindow);
-	pGrid = OMalloc<CGridContainer>(pWindow);
+	pMiddle = OTMalloc<CFillContainer>(pWindow);
+	pGrid = OTMalloc<CGridContainer>(pWindow);
 	pGrid->SetAlignment(CSH_Stretch, CSV_Stretch);
 	pGrid->AddComponent(pBar, 0, 0, 1, 1, 1, 0);
 	pGrid->AddComponent(pMiddle, 0, 1, 1, 1, 1, 1);
@@ -1489,7 +1489,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pWindow->Layout();
 
 	iResult = 0;
-	pInput = OMalloc<CInput>((CNativeInput*)NULL);
+	pInput = OTMalloc<CInput>((CNativeInput*)NULL);
 	if (!pInput->AddNativeInput(pcInput))
 	{
 		iResult = DRG_VIEW_NO_INPUT;
@@ -1505,7 +1505,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	}
 	else
 	{
-		pSource = OMalloc<CWindowInputSource>(pInput);
+		pSource = OTMalloc<CWindowInputSource>(pInput);
 		cComponentInput.Init(&pSource, &pWindow);
 		cComponentInput.AddKeyboards();
 		cComponentInput.AddMice();

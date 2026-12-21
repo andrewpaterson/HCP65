@@ -57,7 +57,7 @@ int main(int argc, char* argv[])
 		pNativeFactory = CreateVulkanOrX11WindowFactory(bVulkan, &gcMemoryAllocator, (const char*)NULL);
 		ORoot()->Add(pNativeFactory);
 		bResult = pNativeFactory->IsOpen();
-		pSoundFactory = OMallocHeldByRoot<CPulseAudioSoundFactory>(&gcMemoryAllocator);
+		pSoundFactory = OTMallocHeldByRoot<CPulseAudioSoundFactory>(&gcMemoryAllocator);
 		if (bResult)
 		{
 			//The emulator's input reads the devices from the XML, then adds these.

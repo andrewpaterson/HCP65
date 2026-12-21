@@ -28,8 +28,8 @@ bool CTesterApp::Setup(CNativeWindowFactory* pcNativeFactory)
 	Ptr<CClearCanvasDraw>	pBackground;
 
 	//The window is in the theme's panel colour; it has no widgets yet.
-	pBackground = OMalloc<CClearCanvasDraw>(0);
-	OMallocHeld<CWindow>(mpWindow, "HCP65 Board Tester", pcNativeFactory, OMalloc<CTesterWindowTick>(), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
+	pBackground = OTMalloc<CClearCanvasDraw>(0);
+	OTMallocHeld<CWindow>(mpWindow, "HCP65 Board Tester", pcNativeFactory, OTMalloc<CTesterWindowTick>(), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 
 	//Only what changed is drawn.  HCP65_TESTER_VERIFY_REDRAW checks every partial paint against drawing all of the
 	//window and logs where they differ.

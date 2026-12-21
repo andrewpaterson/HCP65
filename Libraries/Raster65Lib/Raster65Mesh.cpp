@@ -404,7 +404,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CW
 	}
 
 	pMesh = pcInstanceMesh->mpEditor->GetOutput();
-	pCooked = OMalloc<CCookedMesh>();
+	pCooked = OPMalloc<CCookedMesh>();
 	cPart.Init(pcProgress, RASTER65_MAKE_TURNTABLE, RASTER65_MAKE_COOKED);
 	pCooked->Cook(&pMesh, false, &cPart);	//No bumps are drawn.
 	pcCooked = &pCooked;

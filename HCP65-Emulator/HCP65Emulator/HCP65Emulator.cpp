@@ -237,10 +237,10 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 
 	if (mbValid)
 	{
-		mpSoundVoice = OMalloc<CHCP65SoundVoice>(pcAudio);  //Even with no Sound Board: one may be plugged in.
-		OMallocHeld<CHCP65EmulatorTick>(mpTick, &mcHCP65, pcAudio, mpSoundVoice, &mcRunner);
-		pBackground = OMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
-		OMallocHeld<CWindow>(mpWindow, "HCP65 Emulator", pcNativeFactory, pcSoundFactory, mpTick, pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
+		mpSoundVoice = OTMalloc<CHCP65SoundVoice>(pcAudio);  //Even with no Sound Board: one may be plugged in.
+		OTMallocHeld<CHCP65EmulatorTick>(mpTick, &mcHCP65, pcAudio, mpSoundVoice, &mcRunner);
+		pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
+		OTMallocHeld<CWindow>(mpWindow, "HCP65 Emulator", pcNativeFactory, pcSoundFactory, mpTick, pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 		mpWindow->SetContinuous(true);  //The emulator runs and its screen changes every tick.
 
 		//Only what changed is drawn.  HCP65_EMULATOR_VERIFY_REDRAW checks every partial paint against drawing all of
@@ -260,20 +260,20 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 
 	if (mbValid)
 	{
-		pFontColours = OMalloc<CFontColours>(pWhite);
+		pFontColours = OTMalloc<CFontColours>(pWhite);
 		mpTheme = CJewelTheme::CreateDarkTheme(mpWindow, pFontColours);
 		pBackground->SetColour(mpTheme->GetColour(TC_Panel));
 		msDialogLook.Init(&mpTheme, &mpTheme->GetFont());
 
 		//The menu bar along the top over the HCP65's screen, which is only a blank canvas so far.
-		OMallocHeld<CMenuBar>(mpMenuBar, mpWindow, mpTheme);
+		OTMallocHeld<CMenuBar>(mpMenuBar, mpWindow, mpTheme);
 		mpMenuBar->SetAlignment(CSH_Stretch, CSV_Stretch);
 		pFileMenu = mpMenuBar->CreateMenu("File");
 		pHCP65Menu = mpMenuBar->CreateMenu("HCP65");
-		OMallocHeld<CEmulatorScreenDraw>(mpScreenDraw, mpTheme->GetColour(TC_Editor));
+		OTMallocHeld<CEmulatorScreenDraw>(mpScreenDraw, mpTheme->GetColour(TC_Editor));
 		mpTick->SetScreen(mpScreenDraw);
 		mpScreenDraw->SetScreen((CHCP65VideoBoard*)mcMainboard.FindBoard(HCP65_VIDEO_BOARD_NAME));
-		pScreen = OMalloc<CCanvas>(mpWindow, mpScreenDraw);
+		pScreen = OTMalloc<CCanvas>(mpWindow, mpScreenDraw);
 		pScreen->SetDrawnEveryPaint(true);  //The emulated screen changes every tick without telling the canvas.
 		pScreen->SetAlignment(CSH_Stretch, CSV_Stretch);
 		pScreen->SetCanGetFocus(true);
@@ -281,7 +281,7 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		pScreen->AddInputAction(IAF_AnyKeyUp, NULL, this, &CHCP65EmulatorApp::KeyUpAction);
 		pScreen->AddInputAction(IAF_Movement, NULL, this, &CHCP65EmulatorApp::MovementAction);
 		pScreen->AddInputAction(IAF_Wheel, NULL, this, &CHCP65EmulatorApp::WheelAction);
-		pMain = OMalloc<CGridContainer>(mpWindow);
+		pMain = OTMalloc<CGridContainer>(mpWindow);
 		pMain->AddComponent(mpMenuBar, 0, 0, 1, 1, 1, 0);
 		pMain->AddComponent(pScreen, 0, 1, 1, 1, 1, 1);
 		mpMain = pMain;
@@ -297,10 +297,10 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		mcHCP65MenuListener.Init(mpWindow, pHCP65Menu, this);
 		mpMenuBar->GetItemClickEvent()->Add(&mcHCP65MenuListener, &CHCP65MenuListener::MenuItemClicked);
 
-		OMallocHeld<CInput>(mpInput, (CNativeInput*)NULL);
+		OTMallocHeld<CInput>(mpInput, (CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)szInputDirectory);
 		mpInput->AddNativeInput(pcNativeInput);
-		OMallocHeld<CWindowInputSource>(mpInputSource, mpInput);
+		OTMallocHeld<CWindowInputSource>(mpInputSource, mpInput);
 		mcComponentInput.Init(&mpInputSource, &mpWindow);
 		mbInputs = true;
 		mcComponentInput.AddKeyboards();
@@ -539,10 +539,10 @@ void CHCP65EmulatorApp::ShowBoardConfiguration(void)
 	eMainboard = mcMainboard.GetType();
 	if (mpBoardScene.IsNull() && (CBoardSceneDraw::HasMainboardModel(HMB_Small) || CBoardSceneDraw::HasMainboardModel(HMB_Full)))
 	{
-		OMallocHeld<CBoardSceneDraw>(mpBoardScene, mpTheme, CBoardSceneDraw::HasMainboardModel(eMainboard) ? eMainboard : HMB_Small);
+		OTMallocHeld<CBoardSceneDraw>(mpBoardScene, mpTheme, CBoardSceneDraw::HasMainboardModel(eMainboard) ? eMainboard : HMB_Small);
 	}
 	mpScreen->SetCursor(NC_Arrow);  //The window doesn't tick under a dialog, nor the mouse follow the pointer.
-	OMallocHeld<CBoardConfigurationDialog>(mpBoardDialog, mpWindow, &msDialogLook, &mcMainboard, mpBoardScene);
+	OTMallocHeld<CBoardConfigurationDialog>(mpBoardDialog, mpWindow, &msDialogLook, &mcMainboard, mpBoardScene);
 	if (mpBoardDialog->Show())
 	{
 		eMainboard = mpBoardDialog->GetMainboard();
@@ -573,7 +573,7 @@ void CHCP65EmulatorApp::ShowSNESMappings(void)
 	int			i;
 
 	mpScreen->SetCursor(NC_Arrow);  //As for ShowBoardConfiguration's.
-	OMallocHeld<CSNESMappingDialog>(mpMappingDialog, mpWindow, &msDialogLook, mpTheme, &mcSNESKeys, mcSNESKeys.GetController(0));
+	OTMallocHeld<CSNESMappingDialog>(mpMappingDialog, mpWindow, &msDialogLook, mpTheme, &mcSNESKeys, mcSNESKeys.GetController(0));
 	if (mpMappingDialog->Show())
 	{
 		for (i = 0; i < SNES_KEYS_BUTTONS; i++)
@@ -615,18 +615,18 @@ void CHCP65EmulatorApp::MakeLCDRow(void)
 	char				szLabel[32];
 	int					i;
 
-	OMallocHeld<CHCP65LCDDraw>(mpLCDDraw, mpTheme->GetColour(TC_Panel), &mcHCP65);
+	OTMallocHeld<CHCP65LCDDraw>(mpLCDDraw, mpTheme->GetColour(TC_Panel), &mcHCP65);
 	mpLCDDraw->SetLCD((CHCP65LCDBoard*)mcMainboard.FindBoard(HCP65_LCD_BOARD_NAME));
-	pLCD = OMalloc<CCanvas>(mpWindow, mpLCDDraw);
+	pLCD = OTMalloc<CCanvas>(mpWindow, mpLCDDraw);
 	pLCD->SetDrawnEveryPaint(true);  //The display changes, and its cursor blinks, without telling the canvas.
 	pLCD->SetAlignment(CSH_Center, CSV_Center);
 
-	pControllers = OMalloc<CForm>(mpWindow, &msDialogLook);
+	pControllers = OTMalloc<CForm>(mpWindow, &msDialogLook);
 	pControllers->SetAlignment(CSH_Left, CSV_Center);
 	for (i = 0; i < SNES_CONTROLLERS; i++)
 	{
 		snprintf(szLabel, sizeof(szLabel), "Controller %d", i + 1);
-		mapControllers[i] = OMalloc<CComboBox>(mpWindow, mpTheme);
+		mapControllers[i] = OTMalloc<CComboBox>(mpWindow, mpTheme);
 		mapControllers[i]->SetDesiredSize(HCP65_EMULATOR_CONTROLLER_WIDTH, -1);
 		mapControllers[i]->SetAlignment(CSH_Left, CSV_Center);
 		mapControllers[i]->GetSelectionEvent()->Add(this, &CHCP65EmulatorApp::ControllerChosen);
@@ -635,17 +635,17 @@ void CHCP65EmulatorApp::MakeLCDRow(void)
 	FillControllers();
 
 	//The display and the combo boxes in the middle: as much room either side, and a gap between them.
-	OMallocHeld<CGridContainer>(mpLCDRow, mpWindow);
+	OTMallocHeld<CGridContainer>(mpLCDRow, mpWindow);
 	mpLCDRow->SetAlignment(CSH_Stretch, CSV_Center);
-	pSpace = OMalloc<CCanvas>(mpWindow, OMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
+	pSpace = OTMalloc<CCanvas>(mpWindow, OTMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
 	pSpace->SetDesiredSize(1, 1);
 	mpLCDRow->AddComponent(pSpace, 0, 0, 1, 1, 1, 0);
 	mpLCDRow->AddComponent(pLCD, 1, 0);
-	pSpace = OMalloc<CCanvas>(mpWindow, OMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
+	pSpace = OTMalloc<CCanvas>(mpWindow, OTMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
 	pSpace->SetDesiredSize(HCP65_EMULATOR_CONTROLLER_GAP, 1);
 	mpLCDRow->AddComponent(pSpace, 2, 0);
 	mpLCDRow->AddComponent(pControllers, 3, 0);
-	pSpace = OMalloc<CCanvas>(mpWindow, OMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
+	pSpace = OTMalloc<CCanvas>(mpWindow, OTMalloc<CClearCanvasDraw>(mpTheme->GetColour(TC_Panel)));
 	pSpace->SetDesiredSize(1, 1);
 	mpLCDRow->AddComponent(pSpace, 4, 0, 1, 1, 1, 0);
 }
@@ -898,7 +898,7 @@ bool HCP65EmulatorRun(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory
 	//Validating every object each time one changes is too slow for the text's glyphs.  They are validated once at the end.
 	gcObjects.DisableValidation();
 
-	pApp = OMallocHeldByRoot<CHCP65EmulatorApp>();
+	pApp = OTMallocHeldByRoot<CHCP65EmulatorApp>();
 	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory, argc, argv) && pApp->Run();
 	*piExitCode = bResult ? pApp->GetExitCode() : 1;
 	ORoot()->Remove(pApp);

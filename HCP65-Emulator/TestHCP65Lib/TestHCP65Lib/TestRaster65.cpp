@@ -50,7 +50,7 @@ static void TestRaster65PoseGoober(Ptr<CScene> pScene, float32 fWalk)
 {
 	Ptr<CAnimationPlayer>	pPlayer;
 
-	pPlayer = OMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pScene->mapInstances.Get(0), true);
+	pPlayer = OPMalloc<CAnimationPlayer>(pScene->mapAnimations.Get(0), pScene->mapInstances.Get(0), true);
 	pPlayer->SetTime(Raster65NearestKeyTime(&pScene->mapAnimations.Get(0), (float32)(pScene->mapAnimations.Get(0)->GetDuration() * fWalk)));
 	pPlayer->Apply();
 	pScene->UpdateConnections();
@@ -70,7 +70,7 @@ static Ptr<CScene> TestRaster65ReadGoober(float32 fWalk, CInstanceMesh** ppcInst
 	bool					bRead;
 
 	*ppcInstanceMesh = NULL;
-	pScene = OMallocHeldByRoot<CScene>();
+	pScene = OPMallocHeldByRoot<CScene>();
 	bRead = pScene->ReadFile(TEST_RASTER65_GOOBER);
 	AssertTrue(bRead);
 	if (!bRead)
@@ -157,7 +157,7 @@ static bool TestRaster65WriteFrame(const char* szFile)
 	CChars		szName;
 	bool		bWritten;
 
-	pImage = OMalloc<CImage>((uint32)RASTER65_WIDTH, (uint32)RASTER65_HEIGHT, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pImage = OPMalloc<CImage>((uint32)RASTER65_WIDTH, (uint32)RASTER65_HEIGHT, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	puiPixel = (uint8*)pImage->GetData();
 	for (i = 0; i < RASTER65_WIDTH * RASTER65_HEIGHT; i++)
 	{
@@ -360,7 +360,7 @@ void TestRaster65Mesh(void)
 		AssertSize(RASTER65_TEXELS, cMesh.mauiTextureRed.NumElements());
 		TestRaster65CheckTexture(pcInstanceMesh, &cMesh);
 
-		pEmpty = OMalloc<CInstanceMesh>(Ptr<CMeshEditor>());
+		pEmpty = OPMalloc<CInstanceMesh>(Ptr<CMeshEditor>());
 		AssertFalse(cMesh.Make(&pEmpty, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertString("The instance has no mesh.", cMesh.mszError.Text());
 		pEmpty = NULL;
@@ -535,7 +535,7 @@ static Ptr<CInstanceMesh> TestRaster65Box(bool bSkinned)
 	SSkinWeight*		psWeight;
 	int					i;
 
-	pMesh = OMalloc<CMesh>();
+	pMesh = OPMalloc<CMesh>();
 	pMesh->mcSkin.mbInUse = bSkinned;
 	for (i = 0; i < 8; i++)
 	{
@@ -555,13 +555,13 @@ static Ptr<CInstanceMesh> TestRaster65Box(bool bSkinned)
 	if (bSkinned)
 	{
 		sIdentity.Identity();
-		pBone = OMalloc<CBone>("Bone", Ptr<CBone>(), &sIdentity, 0);
+		pBone = OPMalloc<CBone>("Bone", Ptr<CBone>(), &sIdentity, 0);
 		pMesh->mcSkin.mapBones.Add(pBone);
 		pMesh->mcSkin.mcInverseSkinMatricies.Add(&sIdentity);
 	}
-	pEditor = OMalloc<CMeshEditor>(pMesh);
-	pInstanceMesh = OMallocHeldByRoot<CInstanceMesh>(pEditor);
-	pInstanceMesh->mapConnections.Add(OMalloc<CConnection>());
+	pEditor = OPMalloc<CMeshEditor>(pMesh);
+	pInstanceMesh = OPMallocHeldByRoot<CInstanceMesh>(pEditor);
+	pInstanceMesh->mapConnections.Add(OPMalloc<CConnection>());
 	return pInstanceMesh;
 }
 

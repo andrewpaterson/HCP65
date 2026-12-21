@@ -542,7 +542,7 @@ static Ptr<CImageCel> WinHCP65ThemeReadCel(CFileBasic* pcFile, Ptr<CImage> pPict
 		*pbResult = false;
 		return NULL;
 	}
-	pCel = OMalloc<CImageCel>(pPicture, (int32)pi[0], (int32)pi[1], (int32)(pi[0] + pi[2]), (int32)(pi[1] + pi[3]), (int32)pi[4], (int32)pi[5], (int32)pi[6], (int32)pi[7]);
+	pCel = OTMalloc<CImageCel>(pPicture, (int32)pi[0], (int32)pi[1], (int32)(pi[0] + pi[2]), (int32)(pi[1] + pi[3]), (int32)pi[4], (int32)pi[5], (int32)pi[6], (int32)pi[7]);
 	pCel->GetSubImage()->msAlignment.Init(pi[8], pi[9]);
 	return pCel;
 }
@@ -597,7 +597,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	pvRest = NULL;
 	if (bResult)
 	{
-		pPicture = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
+		pPicture = OTMalloc<CImage>(uiWidth, uiHeight, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
 		bResult = pPicture.IsNotNull() && (pPicture->GetData() != NULL) && cDisk.ReadData(pPicture->GetData(), uiPicture);
 	}
 	if (bResult)
@@ -619,7 +619,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 
 	cFile.Init(MemoryFile(pvRest, WIN_HCP65_THEME_REST_BYTES));
 	cFile.Open(EFM_Read);
-	pTheme = OMalloc<CWindowTheme>(pFont);
+	pTheme = OTMalloc<CWindowTheme>(pFont);
 	for (i = 0; i < WIN_HCP65_THEME_BUTTON_SETS; i++)
 	{
 		bResult &= cFile.ReadInt8(&uiThere);
@@ -630,7 +630,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 		}
 		if (bResult && uiThere)
 		{
-			apButtons[i] = OMalloc<CWinHCP65ButtonImages>(iSize, (ARGB32*)auiColours);
+			apButtons[i] = OTMalloc<CWinHCP65ButtonImages>(iSize, (ARGB32*)auiColours);
 		}
 		for (j = 0; j < WIN_HCP65_THEME_BUTTON_CELS; j++)
 		{
@@ -645,7 +645,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	bResult &= cFile.ReadInt8(&uiThere);
 	if (bResult && uiThere)
 	{
-		pChecks = OMalloc<CCheckBoxImages>();
+		pChecks = OTMalloc<CCheckBoxImages>();
 	}
 	for (j = 0; j < WIN_HCP65_THEME_CHECK_CELS; j++)
 	{
@@ -662,7 +662,7 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	bResult &= cFile.ReadInt32(&auiColours[1]);
 	if (bResult && uiThere)
 	{
-		pScroll = OMalloc<CWinHCP65ScrollBarImages>(iSize, (ARGB32)auiColours[0], (ARGB32)auiColours[1]);
+		pScroll = OTMalloc<CWinHCP65ScrollBarImages>(iSize, (ARGB32)auiColours[0], (ARGB32)auiColours[1]);
 	}
 	for (j = 0; j < 2 * WIN_HCP65_THEME_SCROLL_CELS; j++)
 	{
@@ -699,8 +699,8 @@ Ptr<CWindowTheme> WinHCP65ReadJewelDarkTheme(const char* szFileName, Ptr<CFont> 
 	pTheme->SetScrollBarImages(pScroll);
 	CJewelTheme::SetColours(pTheme);
 	WinHCP65SetMetrics(pTheme);
-	pTheme->SetMenuStyle(OMalloc<CMenuStyle>(pTheme));
-	pComboStyle = OMalloc<CMenuStyle>(pTheme);
+	pTheme->SetMenuStyle(OTMalloc<CMenuStyle>(pTheme));
+	pComboStyle = OTMalloc<CMenuStyle>(pTheme);
 	pComboStyle->SetIconWidth(pTheme->GetMetric(TM_ComboMenuIconWidth));
 	pTheme->SetComboMenuStyle(pComboStyle);
 	return pTheme;

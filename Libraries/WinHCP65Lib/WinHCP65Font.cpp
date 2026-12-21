@@ -210,7 +210,7 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName, ARGB32 sColour)
 	}
 	if (bResult)
 	{
-		pImage = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, IMAGE_OPACITY, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		pImage = OTMalloc<CImage>(uiWidth, uiHeight, PT_uint8, IMAGE_OPACITY, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 		bResult = pImage.IsNotNull() && (pImage->GetData() != NULL);
 	}
 	if (bResult)
@@ -250,7 +250,7 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName, ARGB32 sColour)
 		return NULL;
 	}
 
-	pDescription = OMalloc<CFontDescription>(szName, iSpaceWidth, iAscent, iDescent, (int32)uiWidth, (int32)uiHeight);
+	pDescription = OTMalloc<CFontDescription>(szName, iSpaceWidth, iAscent, iDescent, (int32)uiWidth, (int32)uiHeight);
 	cFile.Init(MemoryFile(puiGlyphs, uiGlyphBytes));
 	cFile.Open(EFM_Read);
 	for (i = 0; bResult && (i < uiGlyphs); i++)
@@ -272,5 +272,5 @@ Ptr<CFont> WinHCP65ReadFont(const char* szFileName, ARGB32 sColour)
 		gcLogger.Error2(__METHOD__, " The font's file [", szFileName, "] has a glyph that isn't one.", NULL);
 		return NULL;
 	}
-	return OMalloc<CFont>(pDescription, pImage);
+	return OTMalloc<CFont>(pDescription, pImage);
 }

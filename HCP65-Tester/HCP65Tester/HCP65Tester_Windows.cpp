@@ -144,7 +144,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		Ptr<CTesterApp>				pApp;
 
 		//Rooted while the tester runs.  Its windows hold it too, so it's freed after the last of them.
-		pNativeFactory = OMalloc<CWinGDIWindowFactory>(&gcMemoryAllocator,
+		pNativeFactory = OTMalloc<CWinGDIWindowFactory>(&gcMemoryAllocator,
 			hInstance,
 			hPrevInstance,
 			nCmdShow,
@@ -152,7 +152,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		ORoot()->Add(pNativeFactory);
 
 		//The app (and its window) is held by the root while it runs.
-		pApp = OMallocHeldByRoot<CTesterApp>();
+		pApp = OTMallocHeldByRoot<CTesterApp>();
 		if (pApp->Setup(&pNativeFactory))
 		{
 			pApp->Run();

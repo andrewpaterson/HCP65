@@ -22,7 +22,7 @@ class CWinHCP65Input;
 class CWinHCP65View;
 //Design page: Docs/hcp65/design/windows.md
 //WindowLib's windows on the HCP65: the native back end over the kernal's screen and the PS/2 keyboard and mouse, as
-//WinRefLib, WinGdiLib and X11Lib are on theirs.  A program makes one (OMalloc, rooted), gives it its input (SetInput,
+//WinRefLib, WinGdiLib and X11Lib are on theirs.  A program makes one (OTMalloc, rooted), gives it its input (SetInput,
 //the CWinHCP65Input it gave InputLib) and makes its windows with it.
 //
 //The first window made takes the screen (CWinHCP65Screen); it is given back when the factory is freed.  The windows

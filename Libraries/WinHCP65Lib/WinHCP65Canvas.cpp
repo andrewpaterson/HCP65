@@ -96,11 +96,11 @@ bool CWinHCP65Canvas::CreateNativeCanvas(void)
 	sSize = mpcCanvas->GetNativeSize();
 	if (mpcCanvas->IsTransparent())
 	{
-		pImage = OMalloc<CImage>(sSize.x, sSize.y, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
+		pImage = OTMalloc<CImage>(sSize.x, sSize.y, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
 	}
 	else
 	{
-		pImage = OMalloc<CImage>(sSize.x, sSize.y, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
+		pImage = OTMalloc<CImage>(sSize.x, sSize.y, PT_uint8, (EChannel)WIN_HCP65_INDEX_CHANNEL, CHANNEL_STOP);
 	}
 	if (pImage.IsNull() || (pImage->GetData() == NULL))
 	{
@@ -811,12 +811,12 @@ Ptr<CImage> CWinHCP65Canvas::ReadPixels(CInt32Rect* pcArea)
 
 	if (muiStride == 1)
 	{
-		pDest = OMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		pDest = OTMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 		uiDestStride = 3;
 	}
 	else
 	{
-		pDest = OMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
+		pDest = OTMalloc<CImage>(cRead.GetWidth(), cRead.GetHeight(), PT_uint8, (EChannel)IMAGE_DIFFUSE_RED, (EChannel)IMAGE_DIFFUSE_GREEN, (EChannel)IMAGE_DIFFUSE_BLUE, (EChannel)IMAGE_OPACITY, CHANNEL_STOP);
 		uiDestStride = 4;
 	}
 	if (pDest.IsNull() || (pDest->GetData() == NULL))

@@ -44,7 +44,7 @@ int __cdecl main(int argc, char* argv[])
 		CWinRefInput				cRefInput;
 
 		//Rooted while the emulator runs.  Its windows hold it too, so it's freed after the last of them.
-		pNativeFactory = OMallocHeldByRoot<CWinRefWindowFactory>(&gcMemoryAllocator, HCP65_REF_WINDOW_WIDTH, HCP65_REF_WINDOW_HEIGHT, (char*)NULL);
+		pNativeFactory = OTMallocHeldByRoot<CWinRefWindowFactory>(&gcMemoryAllocator, HCP65_REF_WINDOW_WIDTH, HCP65_REF_WINDOW_HEIGHT, (char*)NULL);
 		cRefInput.Init();
 		bResult = HCP65EmulatorRun(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv, &iExitCode);
 		cRefInput.Kill();

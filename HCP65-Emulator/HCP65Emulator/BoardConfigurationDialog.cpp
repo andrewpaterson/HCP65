@@ -61,13 +61,13 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 	miWidth = 0;
 	mbSceneShown = false;
 	InitChoices();
-	OMallocHeld<CDialog>(mpDialog, pOwner, psLook, "Board Configuration");
+	OTMallocHeld<CDialog>(mpDialog, pOwner, psLook, "Board Configuration");
 
-	OMallocHeld<CForm>(mpRows, mpDialog->GetWindow(), psLook);
+	OTMallocHeld<CForm>(mpRows, mpDialog->GetWindow(), psLook);
 	mpRows->SetDesiredSize(BOARD_SCENE_WIDTH, -1);
 	mpRows->SetAlignment(CSH_Center, CSV_Top);
 
-	OMallocHeld<CGridContainer>(mpColumns, mpDialog->GetWindow());
+	OTMallocHeld<CGridContainer>(mpColumns, mpDialog->GetWindow());
 	mpColumns->SetAlignment(CSH_Stretch, CSV_Top);
 	AddSideSpace(mpColumns, 0);
 	mpColumns->AddComponent(mpRows, 1, 0);
@@ -78,28 +78,28 @@ void CBoardConfigurationDialog::Init(Ptr<CWindow> pOwner, SDialogLook* psLook, C
 
 	//Mainboard Full's two columns of sockets, under mpRows while it's chosen.  What the taller needs over the other is
 	//under the other's rows, so both start at the top.
-	OMallocHeld<CGridContainer>(mpProcessors, mpDialog->GetWindow());
+	OTMallocHeld<CGridContainer>(mpProcessors, mpDialog->GetWindow());
 	mpProcessors->SetAlignment(CSH_Center, CSV_Top);
 	for (i = 0; i < 2; i++)
 	{
-		mapProcessorRows[i] = OMalloc<CForm>(mpDialog->GetWindow(), psLook);
+		mapProcessorRows[i] = OTMalloc<CForm>(mpDialog->GetWindow(), psLook);
 		mapProcessorRows[i]->SetDesiredSize((BOARD_SCENE_WIDTH - psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2) / 2, -1);
 		mapProcessorRows[i]->SetAlignment(CSH_Left, CSV_Top);
-		pColumn = OMalloc<CGridContainer>(mpDialog->GetWindow());
+		pColumn = OTMalloc<CGridContainer>(mpDialog->GetWindow());
 		pColumn->AddComponent(mapProcessorRows[i], 0, 0);
-		pUnder = OMalloc<CFillContainer>(mpDialog->GetWindow());
+		pUnder = OTMalloc<CFillContainer>(mpDialog->GetWindow());
 		pUnder->SetDesiredSize(1, 0);
 		pColumn->AddComponent(pUnder, 0, 1, 1, 1, 0, 1);
 		mpProcessors->AddComponent(pColumn, (int)i * 2, 0);
 	}
-	pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(psLook->pcTheme->GetColour(TC_DialogBackground)));
+	pGap = OTMalloc<CCanvas>(mpDialog->GetWindow(), OTMalloc<CClearCanvasDraw>(psLook->pcTheme->GetColour(TC_DialogBackground)));
 	pGap->SetDesiredSize(psLook->pcTheme->GetMetric(TM_DialogLabelGap) * 2, 1);
 	mpProcessors->AddComponent(pGap, 1, 0);
 	mbProcessorsShown = false;
 
 	if (pScene.IsNotNull())
 	{
-		OMallocHeld<CCanvas>(mpSceneCanvas, mpDialog->GetWindow(), pScene);
+		OTMallocHeld<CCanvas>(mpSceneCanvas, mpDialog->GetWindow(), pScene);
 		mpSceneCanvas->SetAlignment(CSH_Center, CSV_Center);
 		mpSceneCanvas->SetCursor(NC_Hand);
 		mpSceneCanvas->SetCanGetFocus(true);  //Only what has the focus can be dragged (CFocus::StartDrag).
@@ -712,7 +712,7 @@ void CBoardConfigurationDialog::AddSocket(int iProcessor, int iSocket)
 	snprintf(szLabel, sizeof(szLabel), "Socket %d (%dKB)", iSocket, (int)(CHCP65Mainboard::GetSocketSize(iSocket) / 1024));
 	pcTheme = mpDialog->GetLook()->pcTheme;
 
-	pCombo = OMalloc<CComboBox>(mpDialog->GetWindow(), pcTheme);
+	pCombo = OTMalloc<CComboBox>(mpDialog->GetWindow(), pcTheme);
 	for (i = 0; i < uiNumItems; i++)
 	{
 		pCombo->AddItem(aszItems[i]);
@@ -755,19 +755,19 @@ void CBoardConfigurationDialog::AddBreakouts(int iProcessor, int iSocket)
 	uiFitted = mauiBreakouts[iProcessor * HCP65_NUM_DEVICE_SLOTS + iSocket];
 
 	pcTheme = mpDialog->GetLook()->pcTheme;
-	pGrid = OMalloc<CGridContainer>(mpDialog->GetWindow());
+	pGrid = OTMalloc<CGridContainer>(mpDialog->GetWindow());
 	pGrid->SetAlignment(CSH_Left, CSV_Center);
 	for (i = 0; i < HCP65_VIA_NUM_BREAKOUTS; i++)
 	{
 		if (!bOwnRow || (i > 0))
 		{
-			pGap = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(pcTheme->GetColour(TC_DialogBackground)));
+			pGap = OTMalloc<CCanvas>(mpDialog->GetWindow(), OTMalloc<CClearCanvasDraw>(pcTheme->GetColour(TC_DialogBackground)));
 			pGap->SetDesiredSize(pcTheme->GetMetric(TM_DialogLabelGap), 1);
 			pGrid->AddComponent(pGap, i * 2, 0);
 		}
 
 		snprintf(szCaption, sizeof(szCaption), "%s/%s", CHCP65VIABoard::GetVIAName(i * 2), CHCP65VIABoard::GetVIAName(i * 2 + 1));
-		pBox = OMalloc<CCheckBox>(mpDialog->GetWindow(), pcTheme, szCaption, (uiFitted & (1 << i)) != 0);
+		pBox = OTMalloc<CCheckBox>(mpDialog->GetWindow(), pcTheme, szCaption, (uiFitted & (1 << i)) != 0);
 		pBox->SetAlignment(CSH_Left, CSV_Center);
 		pBox->GetChangeEvent()->Add(this, &CBoardConfigurationDialog::BreakoutChanged);
 		pGrid->AddComponent(pBox, i * 2 + 1, 0);
@@ -936,7 +936,7 @@ void CBoardConfigurationDialog::AddSideSpace(Ptr<CGridContainer> pGrid, int iCol
 {
 	Ptr<CCanvas>	pSpace;
 
-	pSpace = OMalloc<CCanvas>(mpDialog->GetWindow(), OMalloc<CClearCanvasDraw>(mpDialog->GetLook()->pcTheme->GetColour(TC_DialogBackground)));
+	pSpace = OTMalloc<CCanvas>(mpDialog->GetWindow(), OTMalloc<CClearCanvasDraw>(mpDialog->GetLook()->pcTheme->GetColour(TC_DialogBackground)));
 	pSpace->SetDesiredSize(1, 1);
 	pGrid->AddComponent(pSpace, iColumn, 0, 1, 1, 1, 0);
 }

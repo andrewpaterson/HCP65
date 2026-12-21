@@ -22,7 +22,7 @@ struct STestForwardingReference
 //////////////////////////////////////////////////////////////////////////
 //
 // Passing arguments through a function template with T&& and Args&&, as
-// OMalloc would: each program returns what real C++ makes it return (they
+// OPMalloc would: each program returns what real C++ makes it return (they
 // were all checked with MSVC).
 //
 //////////////////////////////////////////////////////////////////////////

@@ -241,13 +241,13 @@ void CBoardSceneDraw::Init(Ptr<CWindowTheme> pTheme, EHCP65Mainboard eMainboard)
 	SetMainboardType(eMainboard);
 
 	CCanvasDraw::Init();
-	OMallocHeld<CImageCanvasDraw>(mpCelDraw, Ptr<CImageCel>(), false);
+	OTMallocHeld<CImageCanvasDraw>(mpCelDraw, Ptr<CImageCel>(), false);
 	mapModels.Init();
 	mapLoads.Init();
 	for (i = 0; i < BOARD_SCENE_NUM_MODELS; i++)
 	{
-		mapModels.Add(OMalloc<CMeshEditor>(OMalloc<CMesh>()));
-		mapLoads.Add(OMalloc<CBoardSceneLoad>(i));
+		mapModels.Add(OTMalloc<CMeshEditor>(OTMalloc<CMesh>()));
+		mapLoads.Add(OTMalloc<CBoardSceneLoad>(i));
 	}
 	mbLoaders = false;
 	mbLockedObjects = false;
@@ -336,9 +336,9 @@ void CBoardSceneDraw::MakeMainboard(void)
 	Ptr<CConnection>	pSocket;
 	size				uiSocket;
 
-	OMallocHeld<CInstance>(mpMainboard);
+	OTMallocHeld<CInstance>(mpMainboard);
 	mpMainboard->mszName.Set(gasBoardSceneModels[miMainboardModel].szSaved);
-	pBoard = OMalloc<CConnection>();
+	pBoard = OTMalloc<CConnection>();
 	mpMainboard->mapConnections.Add(pBoard);
 	for (uiSocket = 0; uiSocket < BOARD_SCENE_NUM_SOCKETS; uiSocket++)
 	{
@@ -347,7 +347,7 @@ void CBoardSceneDraw::MakeMainboard(void)
 	}
 	for (uiSocket = 0; uiSocket < (size)miSockets; uiSocket++)
 	{
-		pSocket = OMalloc<CConnection>();
+		pSocket = OTMalloc<CConnection>();
 		pSocket->mpParent = pBoard;
 		pSocket->msLocalMatrix.pos.Init(0.0f, (float32)(BOARD_SCENE_SLOT_MIDDLE - mpsSockets[uiSocket].fFootprintY), (float32)BOARD_SCENE_SEAT, 1.0f);
 		BoardSceneToMeshAxes(&pSocket->msLocalMatrix);
@@ -368,18 +368,18 @@ void CBoardSceneDraw::InitScene(void)
 {
 	Ptr<CCamera>		pCamera;
 
-	OMallocHeld<CScene>(mpScene);
+	OTMallocHeld<CScene>(mpScene);
 	MakeMainboard();
 
-	pCamera = OMalloc<CCamera>();
+	pCamera = OTMalloc<CCamera>();
 	pCamera->meCameraType = CAT_Perspective;
-	pCamera->mpConnection = OMalloc<CConnection>();
+	pCamera->mpConnection = OTMalloc<CConnection>();
 	mpScene->mapCameras.Add(pCamera);
 	mpScene->UpdateConnections();
 
 	mcFactory.Init(BOARD_SCENE_UNITS_PER_MM);
-	OMallocHeld<CRenderScene>(mpRenderScene, mpScene, &mcFactory, mcFactory.CreateRenderer(Lifetime()));
-	OMallocHeld<CRasterFrame>(mpFrame, mpRenderScene, pCamera);
+	OTMallocHeld<CRenderScene>(mpRenderScene, mpScene, &mcFactory, mcFactory.CreateRenderer(Lifetime()));
+	OTMallocHeld<CRasterFrame>(mpFrame, mpRenderScene, pCamera);
 }
 
 
@@ -505,8 +505,8 @@ bool CBoardSceneDraw::Render(void)
 
 	if (mpImage.IsNull())
 	{
-		OMallocHeld<CImage>(mpImage, BOARD_SCENE_WIDTH, miHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
-		mpCelDraw->SetCel(OMalloc<CImageCel>(mpImage));
+		OTMallocHeld<CImage>(mpImage, BOARD_SCENE_WIDTH, miHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_IGNORED, CHANNEL_STOP);
+		mpCelDraw->SetCel(OTMalloc<CImageCel>(mpImage));
 		if (!mcTarget.Init((uint32*)mpImage->GetData(), BOARD_SCENE_WIDTH, miHeight, BOARD_SCENE_WIDTH))
 		{
 			return false;
@@ -990,7 +990,7 @@ void CBoardSceneLoad::Load(void)
 	}
 	if (pEditor.IsNotNull() && (mpcFactory != NULL))
 	{
-		pCooked = OMalloc<CCookedMesh>();
+		pCooked = OTMalloc<CCookedMesh>();
 		pCooked->Cook(&pEditor->GetOutput());
 		pRenderMesh = mpcFactory->CreateMesh(Lifetime(), mpRenderer, &pCooked);
 		pCooked = NULL;
@@ -1035,7 +1035,7 @@ Ptr<CMeshEditor> CBoardSceneLoad::LoadSaved(const char* szSaved)
 	bool					bResult;
 
 	psModel = &gasBoardSceneModels[miModel];
-	pEditor = OMalloc<CMeshEditor>(OMalloc<CMesh>());
+	pEditor = OTMalloc<CMeshEditor>(OTMalloc<CMesh>());
 	apMaterials.Init();
 	cReader.Init(szSaved);
 	bResult = cReader.Open();
@@ -1077,13 +1077,13 @@ Ptr<CMeshEditor> CBoardSceneLoad::LoadSource(const char* szSaved)
 	Ptr<CMeshEditor>		pEditor;
 
 	psModel = &gasBoardSceneModels[miModel];
-	pMesh = OMalloc<CMesh>();
+	pMesh = OTMalloc<CMesh>();
 	if (!ReadMesh(pMesh, psModel->szFile, MT_VRML))
 	{
 		return NULL;
 	}
 
-	pSource = OMalloc<CMeshEditor>(pMesh);
+	pSource = OTMalloc<CMeshEditor>(pMesh);
 	pSource->Scale((float32)psModel->fMillimetresPerUnit);
 	pSource->AddModifier<CMeshFixReversed>();
 	pSource->AddModifier<CMeshWeldCorners>();
@@ -1092,7 +1092,7 @@ Ptr<CMeshEditor> CBoardSceneLoad::LoadSource(const char* szSaved)
 	pSource->AddModifier<CMeshRemoveDegenerate>();
 	pSource->AddModifier<CMeshMergeNormals>(BOARD_SCENE_MAX_NORMAL_ANGLE);
 
-	pEditor = OMalloc<CMeshEditor>(pSource->GetOutput());
+	pEditor = OTMalloc<CMeshEditor>(pSource->GetOutput());
 	pEditor->mszName.Set(psModel->szSaved);
 	pSource = NULL;
 	pMesh = NULL;
@@ -1159,7 +1159,7 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 	SFloat4x4*			psLocal;
 	int					iStacked;
 
-	pConnection = OMalloc<CConnection>();
+	pConnection = OTMalloc<CConnection>();
 	pConnection->mpParent = mpMainboard->mapConnections.Get(BOARD_SCENE_FIRST_SOCKET_CONNECTION + uiSocket);
 	psLocal = &pConnection->msLocalMatrix;
 	psLocal->y.Init(0.0f, 0.0f, 1.0f, 0.0f);
@@ -1167,10 +1167,10 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 	psLocal->pos.Init((float32)BOARD_SCENE_CARD_X, 0.0f, (float32)gasBoardSceneModels[iModel].fEdgeY, 1.0f);
 	BoardSceneToMeshAxes(psLocal);
 
-	pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(iModel));
+	pInstanceMesh = OTMalloc<CInstanceMesh>(mapModels.Get(iModel));
 	GiveRenderMesh(iModel);
 	pInstanceMesh->mapConnections.Add(pConnection);
-	pInstance = OMalloc<CInstance>();
+	pInstance = OTMalloc<CInstance>();
 	pInstance->mszName.Set(gasBoardSceneModels[iModel].szSaved);
 	pInstance->mapConnections.Add(pConnection);
 	pInstance->mapMeshes.Add(pInstanceMesh);
@@ -1179,12 +1179,12 @@ void CBoardSceneDraw::AddStandingBoard(int iModel, size uiSocket, bool bStack)
 	if (bStack)
 	{
 		iStacked = gasBoardSceneModels[iModel].iStacked;
-		pStacked = OMalloc<CConnection>();
+		pStacked = OTMalloc<CConnection>();
 		pStacked->mpParent = pConnection;
 		pStacked->msLocalMatrix.pos.Init(0.0f, 0.0f, (float32)gasBoardSceneModels[iModel].fStackHeight, 1.0f);
 		BoardSceneToMeshAxes(&pStacked->msLocalMatrix);
 
-		pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(iStacked));
+		pInstanceMesh = OTMalloc<CInstanceMesh>(mapModels.Get(iStacked));
 		GiveRenderMesh(iStacked);
 		pInstanceMesh->mapConnections.Add(pStacked);
 		pInstance->mapConnections.Add(pStacked);
@@ -1231,7 +1231,7 @@ void CBoardSceneDraw::SetBoards(const char** aszTypes, const bool* abFitted, con
 	mpMainboard->mapMeshes.RemoveAll();
 	if (bMainboard)
 	{
-		pInstanceMesh = OMalloc<CInstanceMesh>(mapModels.Get(miMainboardModel));
+		pInstanceMesh = OTMalloc<CInstanceMesh>(mapModels.Get(miMainboardModel));
 		GiveRenderMesh(miMainboardModel);
 		pInstanceMesh->mapConnections.Add(mpMainboard->mapConnections.Get(0));
 		mpMainboard->mapMeshes.Add(pInstanceMesh);

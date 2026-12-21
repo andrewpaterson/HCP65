@@ -239,12 +239,12 @@ static int WindowTestRun(CWinHCP65Input* pcInput)
 	bool						bMouse;
 	int64						iTotal;
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 
-	pTick = OMalloc<CWindowTestTick>(&pFactory);
-	pDraw = OMalloc<CWindowTestDraw>();
-	pWindow = OMallocHeldByRoot<CWindow>("Window Test", &pFactory, pTick, pDraw, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+	pTick = OTMalloc<CWindowTestTick>(&pFactory);
+	pDraw = OTMalloc<CWindowTestDraw>();
+	pWindow = OTMallocHeldByRoot<CWindow>("Window Test", &pFactory, pTick, pDraw, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 	//The kernal's pointer is started when the factory takes the screen, which a window does when it is shown.
 	bMouse = pFactory->StartScreen() && pcInput->HasMouse();
 	bShown = bMouse && pWindow->Show();
@@ -288,18 +288,18 @@ static int WindowTestView(CWinHCP65Input* pcInput)
 	uint8*						puiFrame;
 	int							iResult;
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
-	pTick = OMalloc<CWindowTestTick>(&pFactory);
-	pWindow = OMalloc<CWindow>("Window Test", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
+	pTick = OTMalloc<CWindowTestTick>(&pFactory);
+	pWindow = OTMalloc<CWindow>("Window Test", &pFactory, pTick, OTMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
 		ARGB_None);
 	ORoot()->Add(pWindow);
 
 	puiFrame = (uint8*)malloc(WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT);
 	memset(puiFrame, WINDOW_TEST_FRAME_FIRST, WINDOW_TEST_VIEW_WIDTH * WINDOW_TEST_VIEW_HEIGHT);
-	pFlow = OMalloc<CFlowContainer>(pWindow);
+	pFlow = OTMalloc<CFlowContainer>(pWindow);
 	pWindow->SetContainer(pFlow);
-	pView = OMalloc<CWinHCP65View>(pWindow, &pFactory, WINDOW_TEST_VIEW_WIDTH, WINDOW_TEST_VIEW_HEIGHT);
+	pView = OTMalloc<CWinHCP65View>(pWindow, &pFactory, WINDOW_TEST_VIEW_WIDTH, WINDOW_TEST_VIEW_HEIGHT);
 	pFlow->AddComponent(pView);
 	pWindow->Layout();
 
@@ -360,11 +360,11 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 	CComponentInput				cComponentInput;
 	int							iResult;
 
-	pFactory = OMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
+	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(pcInput);
 
-	pTick = OMalloc<CWindowTestTick>(&pFactory);
-	pWindow = OMalloc<CWindow>("Window Test", &pFactory, pTick, OMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
+	pTick = OTMalloc<CWindowTestTick>(&pFactory);
+	pWindow = OTMalloc<CWindow>("Window Test", &pFactory, pTick, OTMalloc<CClearCanvasDraw>(CJewelTheme::GetDarkColour(TC_Panel)), CFT_RGB, CCO_RGB, CRGB_24bit,
 		ARGB_None);
 	ORoot()->Add(pWindow);
 
@@ -393,17 +393,17 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 	{
 		KernalPutValue(WINDOW_TEST_STAGE_COMPONENTS);
 		pWindow->HoldTheme(pTheme);
-		pFlow = OMalloc<CFlowContainer>(pWindow);
+		pFlow = OTMalloc<CFlowContainer>(pWindow);
 		pWindow->SetContainer(pFlow);
-		pLabel = OMalloc<CLabel>(pWindow, pFont, "Hello HCP65");
+		pLabel = OTMalloc<CLabel>(pWindow, pFont, "Hello HCP65");
 		pFlow->AddComponent(pLabel);
-		pField = OMalloc<CTextField>(pWindow, pTheme, WINDOW_TEST_FIELD);
+		pField = OTMalloc<CTextField>(pWindow, pTheme, WINDOW_TEST_FIELD);
 		pFlow->AddComponent(pField);
 		pWindow->Layout();
 		pWindow->GetFocus()->SetFocus(pField);
 
 		KernalPutValue(WINDOW_TEST_STAGE_INPUT);
-		pInput = OMalloc<CInput>((CNativeInput*)NULL);
+		pInput = OPMalloc<CInput>((CNativeInput*)NULL);
 		if (!pInput->AddNativeInput(pcInput))  //Which describes the keyboard and the mouse: no XML is read.
 		{
 			iResult = WINDOW_TEST_NO_INPUT;
@@ -411,7 +411,7 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 		else
 		{
 			KernalPutValue(WINDOW_TEST_STAGE_DEVICES);
-			pSource = OMalloc<CWindowInputSource>(pInput);
+			pSource = OTMalloc<CWindowInputSource>(pInput);
 			cComponentInput.Init(&pSource, &pWindow);
 			cComponentInput.AddKeyboards();
 			cComponentInput.AddMice();

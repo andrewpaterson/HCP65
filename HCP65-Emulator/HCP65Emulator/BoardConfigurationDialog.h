@@ -44,7 +44,7 @@
 //either side, so they keep their size however wide the dialog is.  Mainboard Full's sockets are in two such columns under
 //it, MPU0's and then MPU1's and MPU2's, side by side in the same width, so the dialog fits a screen 1000 pixels high.
 //
-//A dialog is an object: make it with OMalloc and keep it in the root, or an object that is, while it's shown.
+//A dialog is an object: make it with OTMalloc and keep it in the root, or an object that is, while it's shown.
 class CBoardConfigurationDialog : public CObject
 {
 CONSTRUCTABLE(CBoardConfigurationDialog);

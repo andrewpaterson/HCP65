@@ -1936,7 +1936,7 @@ static Ptr<CImage> TestSpritesScale(Ptr<CImage> pSource, uint32 uiLeft, uint32 u
 	uiSourceWidth = pSource->GetWidth();
 	uiHeight = pSource->GetHeight();
 	uiDestWidth = uiWidth * TEST_HCP65_SPRITES_SCALE;
-	pDest = OMalloc<CImage>(uiDestWidth, uiHeight * TEST_HCP65_SPRITES_SCALE, pSource);
+	pDest = OPMalloc<CImage>(uiDestWidth, uiHeight * TEST_HCP65_SPRITES_SCALE, pSource);
 	uiPixel = pSource->GetByteSize() / ((lsize)uiSourceWidth * uiHeight);
 	if (pDest->GetByteSize() != uiPixel * uiDestWidth * uiHeight * TEST_HCP65_SPRITES_SCALE)
 	{
