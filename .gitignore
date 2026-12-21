@@ -57,7 +57,8 @@ temp-freerouting.dsn
 /Website/.symbols/
 /Website/.diagrams/
 /Website/.classes/
-/Website/tools/__pycache__/
+# Python's compiled modules, wherever a script is imported from (web.py's beside it, the website's tools).
+__pycache__/
 
 /Tests/TestLibc65/TestLibc65/Log_65C64.txt
 /Tests/TestLibc65/TestLibc65/Log_816.txt
