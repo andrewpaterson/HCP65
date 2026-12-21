@@ -403,7 +403,7 @@ static int WindowTestText(CWinHCP65Input* pcInput)
 		pWindow->GetFocus()->SetFocus(pField);
 
 		KernalPutValue(WINDOW_TEST_STAGE_INPUT);
-		pInput = OPMalloc<CInput>((CNativeInput*)NULL);
+		pInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		if (!pInput->AddNativeInput(pcInput))  //Which describes the keyboard and the mouse: no XML is read.
 		{
 			iResult = WINDOW_TEST_NO_INPUT;

@@ -364,9 +364,9 @@ void TestWinHCP65Devices(void)
 	DataIOInit();
 	ObjectsInit();
 
-	pRead = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pRead = OTMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(pRead->Read(TEST_WIN_HCP65_XML));
-	pMade = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pMade = OTMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));
 	AssertTrue(WinHCP65DescribeDevices(pMade->GetDevices()));  //Described already: nothing is made twice.
 
@@ -454,7 +454,7 @@ void TestWinHCP65ClickPlaces(void)
 
 	uiLeft = 0x01;  //HCP65PS2Board.h's PS2_MOUSE_PACKET_LEFT.
 	cInput.Init();
-	pInput = OPMallocHeldByRoot<CInput>((CNativeInput*)NULL);
+	pInput = OTMallocHeldByRoot<CInput>((CNativeInput*)NULL);
 	AssertTrue(pInput->AddNativeInput(&cInput));
 	pFactory = OTMallocHeldByRoot<CWinHCP65WindowFactory>(&gcMemoryAllocator);
 	pFactory->SetInput(&cInput);
