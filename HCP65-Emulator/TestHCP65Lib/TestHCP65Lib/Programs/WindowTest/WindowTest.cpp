@@ -116,6 +116,7 @@ void CWindowTestDraw::Init(void)
 void CWindowTestDraw::Class(void)
 {
 	CCanvasDraw::Class();
+	M_Class();
 }
 
 
