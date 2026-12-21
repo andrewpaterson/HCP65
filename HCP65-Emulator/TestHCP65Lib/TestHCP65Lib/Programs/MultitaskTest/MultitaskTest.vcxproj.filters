@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{64ddd182-37be-4820-8e0d-30d906d7e814}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{847a4e84-9c20-4417-9508-6598038d3f88}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\User\UserStart.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserCalls.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserMathTables.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserPrograms.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserFiles.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserDevices.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="MultitaskTest.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

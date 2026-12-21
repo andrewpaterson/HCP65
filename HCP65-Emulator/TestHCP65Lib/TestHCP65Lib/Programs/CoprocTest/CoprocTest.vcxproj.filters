@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{2b03e768-6562-45e2-8fb9-60e303b6ea59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Coprocessor">
+      <UniqueIdentifier>{cd5a3ca6-8050-418b-9e08-cfe59f66a3f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Program">
+      <UniqueIdentifier>{1b65caa9-56d5-4f03-8840-308dfbb2ea67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{8bdd6e9a-5d84-458a-940f-e6ec63ef643d}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocVectors.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocStart.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocJob.cpp">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="CoprocTest.cpp">
+      <Filter>Source\Program</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\Coprocessor\Coproc.h">
+      <Filter>Source\Coprocessor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\User\HCP65CoprocessorBoard.h">
+      <Filter>Source\User</Filter>
+    </ClInclude>
+    <ClInclude Include="CoprocTest.h">
+      <Filter>Source\Program</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

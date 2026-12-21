@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{f754c500-bac2-47a7-a12c-0f8a1d9d8dfb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Coprocessor">
+      <UniqueIdentifier>{42b188c7-bf31-486e-956d-e76a529eb854}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Program">
+      <UniqueIdentifier>{583336e0-7a3b-43ac-ba6c-f484a9e91cf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{2d9fd121-8565-44cf-b1de-c64852e13bfe}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocVectors.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocStart.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocJob.cpp">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocMathTables.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="CoprocMaths.cpp">
+      <Filter>Source\Program</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\Coprocessor\Coproc.h">
+      <Filter>Source\Coprocessor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\User\HCP65CoprocessorBoard.h">
+      <Filter>Source\User</Filter>
+    </ClInclude>
+    <ClInclude Include="CoprocMaths.h">
+      <Filter>Source\Program</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

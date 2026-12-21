@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{6befec0e-e4a6-4991-9e62-3ad762ce9af3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{50ffa560-b4d4-43d8-a6ef-194fbb4588be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Job">
+      <UniqueIdentifier>{8cf96a0b-227a-4e79-824e-3dcca221fa14}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\User\UserStart.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\User\UserCalls.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\User\UserDevices.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\User\UserCoprocessor.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="Host.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\User\HCP65User.h">
+      <Filter>Source\User</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\User\HCP65CoprocessorBoard.h">
+      <Filter>Source\User</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SquaresJob.h">
+      <Filter>Source\Job</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

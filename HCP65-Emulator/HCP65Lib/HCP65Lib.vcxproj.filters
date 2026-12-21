@@ -2,165 +2,165 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="HCP65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Device.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Registers.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Audio.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65UART.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65PS2.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65PS2Keyboard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClCompile>
     <ClCompile Include="HCP65PS2Mouse.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Terminal.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClCompile>
     <ClCompile Include="HCP65UARTPrinter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Video.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Blitter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Graphics.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65LCD.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65ClockDevice.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Coprocessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65VIA.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65MemoryBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65MainMemory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Mainboard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Machine.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65ProcessorDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="HCP65SDCard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65DebugTarget.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="HCP65DebugPort.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816DebugDecoder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HCP65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\HCP65DebugMessage.h">
       <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Device.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Registers.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Audio.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65UART.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65PS2.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65PS2Keyboard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClInclude>
     <ClInclude Include="HCP65PS2Mouse.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Terminal.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClInclude>
     <ClInclude Include="HCP65UARTPrinter.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Peripherals</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Video.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Blitter.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Graphics.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65LCD.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65ClockDevice.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Coprocessor.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65VIA.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65MemoryBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65MainMemory.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Mainboard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Machine.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65ProcessorDevices.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="HCP65SDCard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="HCP65DebugTarget.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="HCP65DebugPort.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816DebugDecoder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -180,6 +180,18 @@
     </Filter>
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{f9bcfff7-1c61-48c9-b71a-fe9ca11eb0ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Machine">
+      <UniqueIdentifier>{6bb332ce-8009-43d2-b7f2-b25f3201f4a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Boards">
+      <UniqueIdentifier>{362d18a5-f109-46f8-894b-1a7964535d44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Peripherals">
+      <UniqueIdentifier>{39c06be9-be1c-4833-b242-559c798e50f1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{1a2aad20-3eb8-4e0b-80a2-118f82c3f53c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

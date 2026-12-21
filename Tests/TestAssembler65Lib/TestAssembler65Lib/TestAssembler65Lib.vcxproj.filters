@@ -7,105 +7,135 @@
     <Filter Include="Assembly">
       <UniqueIdentifier>{59ec23b7-a95e-4406-9286-2895dd536d2e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Harness">
+      <UniqueIdentifier>{5d6589d8-0553-4c5d-8554-e0ee7612e43f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler">
+      <UniqueIdentifier>{bb1d935d-b230-4582-a386-f9a153c02625}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler\65C64">
+      <UniqueIdentifier>{1ccfb99b-8298-4862-892f-4a5b43da2cb4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler\W65C816">
+      <UniqueIdentifier>{f37ff468-2eb4-4acb-8f01-579f7cc798c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Linker">
+      <UniqueIdentifier>{b69d1a6c-bb8b-43ea-832b-9e949067d525}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Images">
+      <UniqueIdentifier>{cf9a442e-05be-41d6-bc38-55800d8d7c6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{307aa14b-2a55-4c27-9981-30866328ac4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Verification">
+      <UniqueIdentifier>{5211d267-227f-4d29-9b77-de867497b3df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Machine">
+      <UniqueIdentifier>{1a65a504-a4cc-41b3-a39f-eed0a442e29d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Programs">
+      <UniqueIdentifier>{4624913b-00c7-466f-8b44-0888c1a04518}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestAssembler65Lib.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Context.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Harness</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Tokeniser.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Encoding.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Fast.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Website.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Spreadsheet.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65IncHex.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Image.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="TestAsmW65C816.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="TestAsmW65C816Disassembler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Labels.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Errors.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Programs.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Mandelbrot.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Sieve.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Relocate.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65StackWalker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Brainfuck.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Queens.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Base64.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Bignum.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Strings.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Sha256.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Life.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Quicksort.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Object.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Linker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Console.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65C64Drive.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Lazy.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestAsm65C64Context.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Harness</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -16,37 +16,37 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ctype.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Strings</Filter>
     </ClCompile>
     <ClCompile Include="host.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\IO</Filter>
     </ClCompile>
     <ClCompile Include="math.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Maths</Filter>
     </ClCompile>
     <ClCompile Include="exception.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClCompile>
     <ClCompile Include="new.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClCompile>
     <ClCompile Include="signal.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClCompile>
     <ClCompile Include="softfloat.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Maths</Filter>
     </ClCompile>
     <ClCompile Include="stdio.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\IO</Filter>
     </ClCompile>
     <ClCompile Include="stdlib.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClCompile>
     <ClCompile Include="string.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Strings</Filter>
     </ClCompile>
     <ClCompile Include="time.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Time</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Runtime-Common.asm">
       <Filter>Assembly</Filter>
@@ -90,121 +90,121 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="assert.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClInclude>
     <ClInclude Include="ctype.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Strings</Filter>
     </ClInclude>
     <ClInclude Include="errno.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClInclude>
     <ClInclude Include="host.h">
-      <Filter>Source</Filter>
+      <Filter>Source\IO</Filter>
     </ClInclude>
     <ClInclude Include="libc65lock.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Threads</Filter>
     </ClInclude>
     <ClInclude Include="float.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="inttypes.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="iso646.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="limits.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="malloc.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClInclude>
     <ClInclude Include="math.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Maths</Filter>
     </ClInclude>
     <ClInclude Include="memory.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClInclude>
     <ClInclude Include="signal.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClInclude>
     <ClInclude Include="stdarg.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Arguments</Filter>
     </ClInclude>
     <ClInclude Include="stdalign.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="stdbool.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="stddef.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="stdint.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="stdio.h">
-      <Filter>Source</Filter>
+      <Filter>Source\IO</Filter>
     </ClInclude>
     <ClInclude Include="stdlib.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClInclude>
     <ClInclude Include="string.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Strings</Filter>
     </ClInclude>
     <ClInclude Include="time.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Time</Filter>
     </ClInclude>
     <ClInclude Include="exception">
-      <Filter>Source</Filter>
+      <Filter>Source\Errors</Filter>
     </ClInclude>
     <ClInclude Include="new">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClInclude>
     <ClInclude Include="typeinfo">
-      <Filter>Source</Filter>
+      <Filter>Source\Language</Filter>
     </ClInclude>
     <ClInclude Include="cstddef">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="climits">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="cstdint">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="cstdarg">
-      <Filter>Source</Filter>
+      <Filter>Source\Arguments</Filter>
     </ClInclude>
     <ClInclude Include="cstdbool">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="ciso646">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="cstdalign">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="cfloat">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="limits">
-      <Filter>Source</Filter>
+      <Filter>Source\Types</Filter>
     </ClInclude>
     <ClInclude Include="cstdlib">
-      <Filter>Source</Filter>
+      <Filter>Source\Allocation</Filter>
     </ClInclude>
     <ClInclude Include="initializer_list">
-      <Filter>Source</Filter>
+      <Filter>Source\Language</Filter>
     </ClInclude>
     <ClInclude Include="type_traits">
-      <Filter>Source</Filter>
+      <Filter>Source\Language</Filter>
     </ClInclude>
     <ClInclude Include="utility">
-      <Filter>Source</Filter>
+      <Filter>Source\Language</Filter>
     </ClInclude>
     <ClInclude Include="atomic">
-      <Filter>Source</Filter>
+      <Filter>Source\Threads</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -281,6 +281,36 @@
     </Filter>
     <Filter Include="Docs\hcp65\runtime">
       <UniqueIdentifier>{044625cd-ad75-4183-9487-0d5d681fdd06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Types">
+      <UniqueIdentifier>{2b0e4991-8a5f-4756-9427-e96dc4ccf79c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Allocation">
+      <UniqueIdentifier>{e56bc8fc-f49f-4a11-bbf5-56dc5a9860fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Strings">
+      <UniqueIdentifier>{dc1f12e2-6d6b-405e-971f-d9e8cd1d013d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\IO">
+      <UniqueIdentifier>{fecdc936-37be-4a3d-b2cb-1a01e1f9e769}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Maths">
+      <UniqueIdentifier>{1664804e-f6d3-4079-a592-ea86f868bb71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Errors">
+      <UniqueIdentifier>{78ff4c45-5956-43c4-88a6-96c53845dbbe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Arguments">
+      <UniqueIdentifier>{15d5121b-53dd-4974-9f54-becbd3cf4bdf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Time">
+      <UniqueIdentifier>{52bc8ada-8769-4d58-9168-90e042d9f92b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Threads">
+      <UniqueIdentifier>{c0563477-8a86-49e6-ad48-2668e9b5cc1b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Language">
+      <UniqueIdentifier>{1eee9e7f-3688-4ca0-9f11-281b23678bdf}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

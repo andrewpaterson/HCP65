@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{1266a06f-0bbe-44ce-93d6-2413cc514ec1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{1a0c47f5-1798-414e-bf14-9b0a402e7296}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\User\UserStart.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserCalls.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserFiles.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserDevices.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserCoprocessor.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="CoprocHost.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

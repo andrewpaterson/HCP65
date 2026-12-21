@@ -4,21 +4,27 @@
     <Filter Include="Source">
       <UniqueIdentifier>{d24d2cb1-22d9-44de-b910-b780952b693d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\ROM">
+      <UniqueIdentifier>{bdb65875-bda3-474e-8254-02d5a5eb65b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Schematic">
+      <UniqueIdentifier>{1a572092-c239-40cd-bc07-262d7b953551}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DeviceROM.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\ROM</Filter>
     </ClCompile>
     <ClCompile Include="DeviceROMSchematic.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Schematic</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DeviceROM.h">
-      <Filter>Source</Filter>
+      <Filter>Source\ROM</Filter>
     </ClInclude>
     <ClInclude Include="DeviceROMSchematic.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Schematic</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{54570326-a02b-44c3-bfdf-3c663bc4eaf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{44a0e8e1-fc5e-4a6d-8fda-c7612b3ff79a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\User\UserStart.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserCalls.asm">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\User\UserFiles.cpp">
+      <Filter>Source\User</Filter>
+    </ClCompile>
+    <ClCompile Include="LargeTest.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

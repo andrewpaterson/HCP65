@@ -2,75 +2,75 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="HCP65Emulator.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="HCP65EmulatorTick.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Runner</Filter>
     </ClCompile>
     <ClCompile Include="HCP65EmulatorRunner.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Runner</Filter>
     </ClCompile>
     <ClCompile Include="FileMenuListener.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Menus</Filter>
     </ClCompile>
     <ClCompile Include="HCP65MenuListener.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Menus</Filter>
     </ClCompile>
     <ClCompile Include="BoardConfigurationDialog.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="BoardScene.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\BoardView</Filter>
     </ClCompile>
     <ClCompile Include="BoardSpin.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\BoardView</Filter>
     </ClCompile>
     <ClCompile Include="HCP65LCDDraw.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Display</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Emulator_Windows.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Emulator_Linux.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="HCP65EmulatorRef.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="HCP65SoundVoice.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HCP65EmulatorTick.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Runner</Filter>
     </ClInclude>
     <ClInclude Include="HCP65EmulatorRunner.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Runner</Filter>
     </ClInclude>
     <ClInclude Include="FileMenuListener.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Menus</Filter>
     </ClInclude>
     <ClInclude Include="HCP65MenuListener.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Menus</Filter>
     </ClInclude>
     <ClInclude Include="BoardConfigurationDialog.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="BoardScene.h">
-      <Filter>Source</Filter>
+      <Filter>Source\BoardView</Filter>
     </ClInclude>
     <ClInclude Include="BoardSpin.h">
-      <Filter>Source</Filter>
+      <Filter>Source\BoardView</Filter>
     </ClInclude>
     <ClInclude Include="HCP65LCDDraw.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Display</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Emulator.h">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClInclude>
     <ClInclude Include="HCP65SoundVoice.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -93,6 +93,27 @@
     </Filter>
     <Filter Include="Docs\hcp65">
       <UniqueIdentifier>{d38941df-d0a9-41df-b3c7-0640422c2b1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\App">
+      <UniqueIdentifier>{33a5b5ba-895b-43fa-8de6-f7218134f0f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Runner">
+      <UniqueIdentifier>{e12610bb-3861-489d-8601-8034cf7b3e75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Menus">
+      <UniqueIdentifier>{52c2709d-8524-45f3-8e59-f2613e4d78e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Dialogs">
+      <UniqueIdentifier>{87f4fef3-39c9-4292-a21a-d0c85b730cc5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\BoardView">
+      <UniqueIdentifier>{7e70e12f-a1d2-4823-b3f8-9178e59b8f3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Display">
+      <UniqueIdentifier>{3749185d-938d-4b1c-8a46-15bc7b84810b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Sound">
+      <UniqueIdentifier>{ae45a7a1-3ddc-45aa-b327-3d4725a8073b}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

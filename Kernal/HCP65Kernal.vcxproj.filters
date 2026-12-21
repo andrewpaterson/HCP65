@@ -13,97 +13,97 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Start.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClCompile>
     <ClCompile Include="Kernal.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClCompile>
     <ClCompile Include="KernalStartUp.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClCompile>
     <ClCompile Include="KernalMemory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalDriver.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalSDCard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Storage</Filter>
     </ClCompile>
     <ClCompile Include="KernalSDCard.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Storage</Filter>
     </ClCompile>
     <ClCompile Include="KernalCopy.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalCopyShare.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalNmiCopies.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalProcess.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClCompile>
     <ClCompile Include="KernalScheduler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClCompile>
     <ClCompile Include="KernalCopier.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalCopier.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClCompile>
     <ClCompile Include="KernalDebug.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="KernalDebug.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="KernalDriverLoader.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalDeviceCalls.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClCompile>
     <ClCompile Include="KernalSystemCalls.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClCompile>
     <ClCompile Include="KernalFiles.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClCompile>
     <ClCompile Include="KernalConsole.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClCompile>
     <ClCompile Include="KernalScreen.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClCompile>
     <ClCompile Include="KernalKeyboard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClCompile>
     <ClCompile Include="KernalClock.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalVolumes.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Storage</Filter>
     </ClCompile>
     <ClCompile Include="KernalExports.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClCompile>
     <ClCompile Include="KernalInterrupts.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalInterrupts.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalProcessors.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClCompile>
     <ClCompile Include="KernalBootBlock.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClCompile>
     <ClCompile Include="..\Libraries\Assembler65Lib\Asm65Object.cpp">
       <Filter>Source\Assembler65Lib</Filter>
@@ -111,76 +111,76 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Kernal.h">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClInclude>
     <ClInclude Include="KernalDevices.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClInclude>
     <ClInclude Include="KernalDriver.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClInclude>
     <ClInclude Include="KernalDriverLoader.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClInclude>
     <ClInclude Include="KernalDeviceCalls.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClInclude>
     <ClInclude Include="KernalSystemCalls.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClInclude>
     <ClInclude Include="KernalCopier.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClInclude>
     <ClInclude Include="KernalCopyShare.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClInclude>
     <ClInclude Include="KernalFiles.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Calls</Filter>
     </ClInclude>
     <ClInclude Include="KernalConsole.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClInclude>
     <ClInclude Include="KernalKeyboard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClInclude>
     <ClInclude Include="KernalClock.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClInclude>
     <ClInclude Include="KernalVolumes.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Storage</Filter>
     </ClInclude>
     <ClInclude Include="KernalDebug.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="HCP65DebugMessage.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="KernalInterrupts.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Devices</Filter>
     </ClInclude>
     <ClInclude Include="KernalProcessors.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClInclude>
     <ClInclude Include="KernalMemory.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Memory</Filter>
     </ClInclude>
     <ClInclude Include="KernalProcess.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClInclude>
     <ClInclude Include="KernalScheduler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Processes</Filter>
     </ClInclude>
     <ClInclude Include="KernalSDCard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Storage</Filter>
     </ClInclude>
     <ClInclude Include="KernalStartUp.h">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClInclude>
     <ClInclude Include="KernalScreen.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Console</Filter>
     </ClInclude>
     <None Include="StartRuntime.inc">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -192,6 +192,30 @@
     </Filter>
     <Filter Include="Source\Assembler65Lib">
       <UniqueIdentifier>{fdee4acf-1965-4640-86ff-014d03d92409}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\StartUp">
+      <UniqueIdentifier>{8fa04568-776c-45da-8a9d-a7c6820757e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Processes">
+      <UniqueIdentifier>{08f70318-34a8-496a-95b1-ade7a62435cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Calls">
+      <UniqueIdentifier>{5a2a8e78-fa04-4db7-b42b-258dfea508d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Memory">
+      <UniqueIdentifier>{b0996180-bae8-45f5-bbd3-52248e3068e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Devices">
+      <UniqueIdentifier>{80c2d379-fa85-4ed2-856f-e6e873d245e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Console">
+      <UniqueIdentifier>{a8bdddb9-4736-403f-831f-1d01eb982fc6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Storage">
+      <UniqueIdentifier>{4d659dd1-eea9-4a30-8c39-3b58fe9c1a45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{e85325f1-10d9-4748-9e2f-6521c49060d5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{4e83fe8d-caa3-4765-8819-aedc1925a12f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Coprocessor">
+      <UniqueIdentifier>{31ae9264-d6bf-43e4-900a-481b97787af2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Raster65Lib">
+      <UniqueIdentifier>{5b9bd0a2-b227-4414-9fc8-f2880acbb5a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{ecfeba91-870b-4a7f-9eb3-f50de3d17b13}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocVectors.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocStart.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocJob.cpp">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\Coprocessor\CoprocMathTables.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.cpp">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Band.asm">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Clear.asm">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65Shared.cpp">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Raster65Lib\Raster65PixelsMain.cpp">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\Coprocessor\Coproc.h">
+      <Filter>Source\Coprocessor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\User\HCP65CoprocessorBoard.h">
+      <Filter>Source\User</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\Raster65Lib\Raster65.h">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\Raster65Lib\Raster65Jobs.h">
+      <Filter>Source\Raster65Lib</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

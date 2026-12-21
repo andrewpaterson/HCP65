@@ -13,71 +13,86 @@
     <Filter Include="Docs\hcp65\design">
       <UniqueIdentifier>{ed836b7a-559e-4502-bb3f-bb1de7fe7389}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Tables">
+      <UniqueIdentifier>{eacd921b-697a-4573-85f5-439dbc86bdb9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Geometry">
+      <UniqueIdentifier>{b4201627-1cdd-406a-9a31-9f6ff819e114}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Pixels">
+      <UniqueIdentifier>{beaefde6-6744-475e-b8ba-d1354a7b796f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Host">
+      <UniqueIdentifier>{3f95b569-baae-4ba4-8eb7-3d1252db698b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tools">
+      <UniqueIdentifier>{c131bb8c-3006-4fd0-9264-8477cf4f67a3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Raster65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Tables</Filter>
     </ClInclude>
     <ClInclude Include="Raster65Jobs.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </ClInclude>
     <ClInclude Include="Raster65Mesh.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </ClInclude>
     <ClInclude Include="Raster65Host.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Raster65Mesh.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </ClCompile>
     <ClCompile Include="Raster65Bones.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </ClCompile>
     <ClCompile Include="Raster65Host.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Raster65Geometry.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </None>
     <None Include="Raster65Geometry.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </None>
     <None Include="Raster65GeometryMain.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </None>
     <None Include="Raster65Bin.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </None>
     <None Include="Raster65Bin.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Geometry</Filter>
     </None>
     <None Include="Raster65Shared.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Tables</Filter>
     </None>
     <None Include="Raster65Band.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Pixels</Filter>
     </None>
     <None Include="Raster65Band.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Pixels</Filter>
     </None>
     <None Include="Raster65Clear.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Pixels</Filter>
     </None>
     <None Include="Raster65Band.py">
-      <Filter>Source</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="Raster65PixelsMain.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Pixels</Filter>
     </None>
     <None Include="Raster65Load.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Host</Filter>
     </None>
     <None Include="README.md">
-      <Filter>Source</Filter>
+      <Filter>Docs</Filter>
     </None>
     <None Include="Docs\hcp65\design\raster.md">
       <Filter>Docs\hcp65\design</Filter>

@@ -10,225 +10,231 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Asm65C64Assembler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="Asm65BaseAssembler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65BaseDebug.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65DebugProcessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Asm65BaseExpressions.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65C64Operands.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816Assembler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816Instructions.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816FrameCheck.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816Lockstep.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816Opcodes.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816Disassembler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="Asm65ProfiledCore.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Profile</Filter>
     </ClCompile>
     <ClCompile Include="Asm65ProfileRecorder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Profile</Filter>
     </ClCompile>
     <ClCompile Include="Asm65HostFiles.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="Asm65KeptTokens.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65C64Lockstep.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="Asm65C64Instructions.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Library.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Linker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Image.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Executable.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Module.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Coprocessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Attributes.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClCompile>
     <ClCompile Include="Asm65LinkerLazy.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65LinkerSeldom.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Memory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Object.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Output.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClCompile>
     <ClCompile Include="Asm65IncludeSource.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65StackWalker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Asm65FrameCheck.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="Asm65C64FrameCheck.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClCompile>
     <ClCompile Include="Asm65C64StackWalker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="AsmW65C816StackWalker.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Symbols.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Token.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
     <ClCompile Include="Asm65Tokeniser.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Asm65C64Assembler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\65C64</Filter>
     </ClInclude>
     <ClInclude Include="Asm65BaseAssembler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816Assembler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816FrameCheck.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816Lockstep.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816Opcodes.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816Disassembler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="Asm65ProfiledCore.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Profile</Filter>
     </ClInclude>
     <ClInclude Include="Asm65ProfileRecorder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Profile</Filter>
     </ClInclude>
     <ClInclude Include="Asm65HostFiles.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="Asm65KeptTokens.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
     <ClInclude Include="Asm65C64Lockstep.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Library.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Linker.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Image.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Executable.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Module.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Coprocessor.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Attributes.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Images</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Memory.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Object.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Output.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Linker</Filter>
     </ClInclude>
     <ClInclude Include="Asm65IncludeSource.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
     <ClInclude Include="Asm65StackWalker.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Asm65FrameCheck.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClInclude>
     <ClInclude Include="Asm65C64FrameCheck.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Verification</Filter>
     </ClInclude>
     <ClInclude Include="Asm65DebugProcessor.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Asm65C64StackWalker.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="AsmW65C816StackWalker.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Symbols.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Token.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
     <ClInclude Include="Asm65Tokeniser.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Assembler</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assembler65C64Syntax.txt" />
-    <Text Include="AssemblerW65C816Syntax.txt" />
-    <Text Include="W65C816Names.txt" />
+    <Text Include="Assembler65C64Syntax.txt">
+      <Filter>Reference</Filter>
+    </Text>
+    <Text Include="AssemblerW65C816Syntax.txt">
+      <Filter>Reference</Filter>
+    </Text>
+    <Text Include="W65C816Names.txt">
+      <Filter>Reference</Filter>
+    </Text>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Docs">
@@ -239,6 +245,36 @@
     </Filter>
     <Filter Include="Docs\compiler">
       <UniqueIdentifier>{b21d8328-bb2b-4909-b414-9c1b692cc8f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler">
+      <UniqueIdentifier>{5cb0e331-127f-464a-800e-cc3809ae5730}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler\65C64">
+      <UniqueIdentifier>{c13a8ee1-b421-489a-aabb-87569574fb9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Assembler\W65C816">
+      <UniqueIdentifier>{55d71f78-a063-44bb-aaa8-0857501967e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Linker">
+      <UniqueIdentifier>{9a2446f3-a804-4d49-b436-fa2963005b63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Images">
+      <UniqueIdentifier>{659bee21-afef-4d95-9061-1e278df4f8f1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{1bb836a5-e064-4d98-84f0-220c832b5ca3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Verification">
+      <UniqueIdentifier>{62807399-ec3e-4da1-92c1-4ef14c23d1e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Machine">
+      <UniqueIdentifier>{ad3135c0-88e1-4b7d-a34a-047fb658b8c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Profile">
+      <UniqueIdentifier>{7ff21917-9e61-4f4a-b9ab-4d5e3aa32e38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Reference">
+      <UniqueIdentifier>{db1aa5a1-e1d7-4d0e-a4d2-8c0baee5a93f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

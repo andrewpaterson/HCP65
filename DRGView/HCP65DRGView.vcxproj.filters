@@ -13,6 +13,12 @@
     <Filter Include="Source\RenderLib">
       <UniqueIdentifier>{1b127412-460b-4f13-b8a0-9d120f10387f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Viewer">
+      <UniqueIdentifier>{c1cf09cc-e858-41e3-ad1d-554ee3aa4295}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{83f94bcb-545f-4942-a067-d3ebbc22bb1a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
@@ -49,7 +55,7 @@
       <Filter>Source\RenderLib</Filter>
     </ClCompile>
     <ClCompile Include="DRGView.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Viewer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -60,7 +66,7 @@
       <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="DRGView.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Viewer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -68,10 +74,10 @@
       <Filter>Plans</Filter>
     </None>
     <None Include="DRGViewerFixes.txt">
-      <Filter>Source</Filter>
+      <Filter>Plans</Filter>
     </None>
     <None Include="README.md">
-      <Filter>Source</Filter>
+      <Filter>Docs</Filter>
     </None>
   </ItemGroup>
 </Project>

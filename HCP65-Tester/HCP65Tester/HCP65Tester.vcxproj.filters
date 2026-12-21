@@ -2,16 +2,16 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="HCP65Tester_Windows.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="HCP65Tester_Linux.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="TesterApp.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="TesterWindowTick.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="WindowsCOM.cpp">
       <Filter>Source\UART</Filter>
@@ -23,13 +23,13 @@
       <Filter>Source\UART</Filter>
     </ClCompile>
     <ClCompile Include="AddressDecodeBoard.cpp">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClCompile>
     <ClCompile Include="TestBoard.cpp">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClCompile>
     <ClCompile Include="CommonBoard.cpp">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -54,16 +54,16 @@
     <Filter Include="Source\Board">
       <UniqueIdentifier>{b17936bc-4e81-476e-8286-42922834f0dc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Specific">
-      <UniqueIdentifier>{c04d4f2e-98b3-4b8b-9a59-258c040b8d88}</UniqueIdentifier>
+    <Filter Include="Source\App">
+      <UniqueIdentifier>{d6adbb9f-6981-41e8-83bb-e8d178dd19d7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TesterApp.h">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClInclude>
     <ClInclude Include="TesterWindowTick.h">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClInclude>
     <ClInclude Include="WindowsCOM.h">
       <Filter>Source\UART</Filter>
@@ -75,13 +75,13 @@
       <Filter>Source\UART</Filter>
     </ClInclude>
     <ClInclude Include="AddressDecodeBoard.h">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClInclude>
     <ClInclude Include="TestBoard.h">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClInclude>
     <ClInclude Include="CommonBoard.h">
-      <Filter>Source\Specific</Filter>
+      <Filter>Source\Board</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

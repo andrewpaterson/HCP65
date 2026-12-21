@@ -5,70 +5,70 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Debugger.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Font.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Windows</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Machine.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Audio.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65UART.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65VIA.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65PS2.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Video.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Blitter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Graphics.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65LCD.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Coprocessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Clock.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65MemoryBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Kernal.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalUART.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalVIA.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalFull.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalCoprocessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalPS2.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalWindow.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestWinHCP65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Windows</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Colours.cpp">
       <Filter>Source\WinHCP65Lib</Filter>
@@ -101,22 +101,22 @@
       <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="TestRaster65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Rendering</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalDRGView.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalCopies.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Copies</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalSharedCopies.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Copies</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalFrames.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalProfiler.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp">
       <Filter>Source\Raster65Lib</Filter>
@@ -149,72 +149,72 @@
       <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalVideo.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalBlitter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalLCD.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
     <ClCompile Include="HCP65KernalBuilder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClCompile>
     <ClCompile Include="HCP65ExeBuilder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClCompile>
     <ClCompile Include="HCP65DriverBuilder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClCompile>
     <ClCompile Include="HCP65CoprocessorBuilder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClCompile>
     <ClCompile Include="HCP65ProgramBuild.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HCP65KernalBuilder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClInclude>
     <ClInclude Include="HCP65ExeBuilder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClInclude>
     <ClInclude Include="HCP65DriverBuilder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClInclude>
     <ClInclude Include="HCP65CoprocessorBuilder.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClInclude>
     <ClInclude Include="HCP65ProgramBuild.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Builders</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Machine.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Machine</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Coprocessor.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="TestRaster65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Rendering</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Blitter.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Kernal.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalCopies.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Copies</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalFrames.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalProfiler.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal\Programs</Filter>
     </ClInclude>
     <ClInclude Include="TestWinHCP65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Windows</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -226,6 +226,36 @@
     </Filter>
     <Filter Include="Source\Raster65Lib">
       <UniqueIdentifier>{0C5C7DE7-0B84-4124-B41D-1DB06A75314B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Builders">
+      <UniqueIdentifier>{1412BC71-D073-4B54-874D-728A7B743A3F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Machine">
+      <UniqueIdentifier>{B213F6CA-BFF2-4106-97B4-290B7CF833C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Boards">
+      <UniqueIdentifier>{BD306E86-96DF-4296-AB50-EAF8F71263CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{CCC73ED8-2619-49C8-9632-2CC04E3F7174}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{DFDF81F0-6EFC-4CBE-A814-23CE015DB6A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal\Boards">
+      <UniqueIdentifier>{62AF3BAD-8BAD-4C22-8E21-DFCA9042B4CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal\Copies">
+      <UniqueIdentifier>{DB72F03C-D11D-448C-A005-3040F648A543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal\Programs">
+      <UniqueIdentifier>{13FD77E0-30EA-4D68-8D96-1997153A076D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Rendering">
+      <UniqueIdentifier>{B01ADF32-9458-4874-AF46-33FB106EFBA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Windows">
+      <UniqueIdentifier>{56614AEF-56D9-4DA4-8C43-AC693E014335}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

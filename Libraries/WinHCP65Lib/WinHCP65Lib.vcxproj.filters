@@ -13,95 +13,116 @@
     <Filter Include="Docs\hcp65\design">
       <UniqueIdentifier>{ac067f7a-b9e3-4431-9255-e6df9618583c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Canvas">
+      <UniqueIdentifier>{bec43c8e-e649-47bc-bd63-c22ab1d9e8b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Clipboard">
+      <UniqueIdentifier>{89cec32d-78d4-4bc6-ac1e-a3f9b8a4b2af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Input">
+      <UniqueIdentifier>{1ad50752-7268-46e2-94d1-f5d55d0e428e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Screen">
+      <UniqueIdentifier>{33e5c167-4c72-44a3-a2dc-eda4b2541741}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Window">
+      <UniqueIdentifier>{8c323488-0562-4c2e-8073-ac9aba712091}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Theme">
+      <UniqueIdentifier>{1e894ce6-3bff-4c1d-886b-2b645aea5663}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tools">
+      <UniqueIdentifier>{a20973e1-1bb8-4b32-a549-5a9f3e2e8c87}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WinHCP65Canvas.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Clipboard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Clipboard</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Colours.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Devices.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Font.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Theme</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65DeviceTables.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Input.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Keys.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Screen.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Screen</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Theme.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Theme</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65TextBlitter.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65View.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Window.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65WindowFactory.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Window</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="WinHCP65Canvas.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Clipboard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Clipboard</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Colours.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Devices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Font.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Theme</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Input.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Keys.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Screen.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Screen</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Theme.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Theme</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65TextBlitter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65View.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Canvas</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Window.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Window</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65WindowFactory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Window</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="DeviceTables.py">
-      <Filter>Source</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="Docs\hcp65\design\windows.md">
       <Filter>Docs\hcp65\design</Filter>

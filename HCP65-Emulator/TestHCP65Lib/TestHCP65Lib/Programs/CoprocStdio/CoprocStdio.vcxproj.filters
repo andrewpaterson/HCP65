@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{40293870-7172-4574-99ed-bed07fb93dac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Coprocessor">
+      <UniqueIdentifier>{92237fdd-6fa2-4459-baca-54699f62767b}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocVectors.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Coprocessor\CoprocStart.asm">
+      <Filter>Source\Coprocessor</Filter>
+    </ClCompile>
+    <ClCompile Include="CoprocStdio.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

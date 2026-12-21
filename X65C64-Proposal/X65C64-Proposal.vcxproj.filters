@@ -1,23 +1,57 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <None Include="65C64 Instruction Architecture.xlsx" />
-    <None Include="InstructionTables.yml" />
-    <None Include="65C64 Proposal.odt" />
-    <Image Include="Address Absolute Mode - heading.png" />
-    <Image Include="Addressing Modes.png" />
-    <Image Include="Immediate Mode - heading.png" />
-    <Image Include="Instruction Set - sample.png" />
-    <Image Include="Instruction Set.png" />
-    <Image Include="Opcode Encoding.png" />
-    <Image Include="Operand Mode Encoding.png" />
-    <Image Include="Partial Multiplication.png" />
-    <Image Include="Pin Functions.png" />
-    <Image Include="Register and Constant modes - heading.png" />
-    <Image Include="Registers.png" />
-    <Image Include="Schematic Symbol.png" />
-    <None Include="System Block Diagram.odg" />
-    <Image Include="System Block Diagram.png" />
+    <None Include="65C64 Instruction Architecture.xlsx">
+      <Filter>Proposal</Filter>
+    </None>
+    <None Include="InstructionTables.yml">
+      <Filter>Proposal</Filter>
+    </None>
+    <None Include="65C64 Proposal.odt">
+      <Filter>Proposal</Filter>
+    </None>
+    <Image Include="Address Absolute Mode - heading.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Addressing Modes.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Immediate Mode - heading.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Instruction Set - sample.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Instruction Set.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Opcode Encoding.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Operand Mode Encoding.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Partial Multiplication.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Pin Functions.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Register and Constant modes - heading.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Registers.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <Image Include="Schematic Symbol.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
+    <None Include="System Block Diagram.odg">
+      <Filter>Proposal</Filter>
+    </None>
+    <Image Include="System Block Diagram.png">
+      <Filter>Proposal\Images</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Generated">
@@ -34,6 +68,12 @@
     </Filter>
     <Filter Include="Docs\65c64\instructions">
       <UniqueIdentifier>{9db697ad-db9c-4a73-81a5-6480b98c9cce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Proposal">
+      <UniqueIdentifier>{db4d2cd5-f58e-4381-a97e-5c02b6e3721d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Proposal\Images">
+      <UniqueIdentifier>{1e57a7e2-5707-4e5f-8396-5d0308d83b2c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

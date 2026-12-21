@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{bdec6dd4-9014-4c56-a425-4fbe7f46c9e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Program">
+      <UniqueIdentifier>{571075d8-3ec7-4d4a-8679-c1cc4bf39b39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{af3eb0d7-b08a-456e-8186-e3e4e172d80a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CoprocKernalDriver.cpp">
+      <Filter>Source\Program</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CoprocKernal.h">
+      <Filter>Source\Program</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Kernal\KernalDeviceCalls.h">
+      <Filter>Source\Kernal</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
