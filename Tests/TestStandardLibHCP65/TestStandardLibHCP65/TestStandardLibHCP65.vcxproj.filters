@@ -4,9 +4,6 @@
     <Filter Include="HCP65">
       <UniqueIdentifier>{11d7ade2-2601-4da0-bd40-36546f454a77}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Plans">
-      <UniqueIdentifier>{f94c4f6e-d52a-486e-8c86-7c5cf46fc8c0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source">
       <UniqueIdentifier>{76003f76-e2ce-4113-aec7-4d04752f37e7}</UniqueIdentifier>
     </Filter>

@@ -16,13 +16,18 @@
     <Filter Include="tools">
       <UniqueIdentifier>{15c32494-5a13-4421-93d1-2abf713eebee}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Plans">
+      <UniqueIdentifier>{cb072bb9-603f-4d70-98cb-b62e069c7b6a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="mkdocs.yml" />
     <None Include="..\web.py" />
     <None Include="..\upload.py" />
     <None Include="README.md" />
-    <None Include="DocsPlan.txt" />
+    <None Include="DocsPlan.txt">
+      <Filter>Plans</Filter>
+    </None>
     <None Include="tools\check_project_items.py">
       <Filter>tools</Filter>
     </None>

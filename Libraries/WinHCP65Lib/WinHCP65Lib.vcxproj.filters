@@ -7,6 +7,12 @@
     <Filter Include="Docs">
       <UniqueIdentifier>{c0c9f100-6f4b-427f-983d-1e4dbf09221c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Docs\hcp65">
+      <UniqueIdentifier>{3a1a8ba3-31ab-490d-b14e-bb9e8dc3f509}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\hcp65\design">
+      <UniqueIdentifier>{ac067f7a-b9e3-4431-9255-e6df9618583c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WinHCP65Canvas.h">
@@ -98,7 +104,7 @@
       <Filter>Source</Filter>
     </None>
     <None Include="Docs\hcp65\design\windows.md">
-      <Filter>Docs</Filter>
+      <Filter>Docs\hcp65\design</Filter>
     </None>
   </ItemGroup>
 </Project>

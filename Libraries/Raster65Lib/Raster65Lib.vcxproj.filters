@@ -7,6 +7,12 @@
     <Filter Include="Docs">
       <UniqueIdentifier>{44537929-989d-4c7a-96fa-98255ed52f21}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Docs\hcp65">
+      <UniqueIdentifier>{71b928d0-e014-43c1-894f-e3a47373e862}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs\hcp65\design">
+      <UniqueIdentifier>{ed836b7a-559e-4502-bb3f-bb1de7fe7389}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Raster65.h">
@@ -74,7 +80,7 @@
       <Filter>Source</Filter>
     </None>
     <None Include="Docs\hcp65\design\raster.md">
-      <Filter>Docs</Filter>
+      <Filter>Docs\hcp65\design</Filter>
     </None>
   </ItemGroup>
 </Project>

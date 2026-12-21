@@ -176,6 +176,9 @@
     <ClInclude Include="KernalStartUp.h">
       <Filter>Header</Filter>
     </ClInclude>
+    <ClInclude Include="KernalScreen.h">
+      <Filter>Source</Filter>
+    </ClInclude>
     <None Include="StartRuntime.inc">
       <Filter>Source</Filter>
     </None>

@@ -4,6 +4,9 @@
     <Filter Include="Source">
       <UniqueIdentifier>{1846f3e8-85ab-4bff-b611-1bbf8df8bf75}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Plans">
+      <UniqueIdentifier>{715eba84-1d53-4a63-9512-cb0ea783febe}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Libraries\UserLib\UserStart.asm">
@@ -56,7 +59,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="DRGViewPlan.txt">
-      <Filter>Source</Filter>
+      <Filter>Plans</Filter>
     </None>
     <None Include="DRGViewerFixes.txt">
       <Filter>Source</Filter>
