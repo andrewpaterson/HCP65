@@ -63,6 +63,10 @@ static void TestLibc65Unit816(const char* szDirectory, const char* szUnit, const
 
 	pszUnit->Init();
 	pszUnit->Append(szUnit, (size)(strrchr(szUnit, '.') - szUnit));
+	if (pszUnit->EndsWith("65C64"))
+	{
+		pszUnit->RemoveFromEnd(5);  //stringW65C816.asm for string65C64.asm.
+	}
 	pszUnit->Append(szSuffix);
 	szPath.Init(szDirectory);
 	szPath.Append(_FS_);

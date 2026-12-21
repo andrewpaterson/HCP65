@@ -580,7 +580,7 @@ static void TestProject65AddProjects(STestProject65* psProject, CCPP65Builder* p
 		}
 		else
 		{
-			//The W65C816's own assembly for a 65C64 assembly unit (XW65C816.asm for X.asm, and XW65C816_16.asm with 16 bit
+			//The W65C816's own assembly for a 65C64 assembly unit (XW65C816.asm for X65C64.asm, and XW65C816_16.asm with 16 bit
 			//counts), if it has some.  softfloat.cpp and math.cpp compile softfloatW65C816.asm's functions themselves
 			//when the C++ is used instead of the assembly (TEST_PROJECT65_CPP).
 			if (!pcBuilder->GetOptions()->mbAssemblyUnits && (strcmp(gaszTestProject65Libc65[i], "softfloat65C64.asm") == 0))
@@ -591,6 +591,10 @@ static void TestProject65AddProjects(STestProject65* psProject, CCPP65Builder* p
 			{
 				szUnit.Init();
 				szUnit.Append(gaszTestProject65Libc65[i], (size)(strrchr(gaszTestProject65Libc65[i], '.') - gaszTestProject65Libc65[i]));
+				if (szUnit.EndsWith("65C64"))
+				{
+					szUnit.RemoveFromEnd(5);  //stringW65C816.asm for string65C64.asm.
+				}
 				szUnit.Append(gaszTestProjectW65C816Suffixes[j]);
 				szUnitPath.Init(szPath);
 				szUnitPath.Append(_FS_);
