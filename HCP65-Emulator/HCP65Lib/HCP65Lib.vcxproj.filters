@@ -85,7 +85,7 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\HCP65DebugMessage.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="HCP65Device.h">
       <Filter>Source</Filter>
@@ -177,6 +177,9 @@
     </Filter>
     <Filter Include="Docs\hcp65">
       <UniqueIdentifier>{76898fad-0a67-43bd-9d59-463ba295f867}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{f9bcfff7-1c61-48c9-b71a-fe9ca11eb0ed}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

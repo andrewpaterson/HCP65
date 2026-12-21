@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="HCP65">
-      <UniqueIdentifier>{038b5872-73e4-452c-b8bc-659f27794000}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source">
       <UniqueIdentifier>{42d3eae2-e70f-4e9f-81b7-a434cecb85bd}</UniqueIdentifier>
     </Filter>
@@ -79,7 +76,7 @@
     <Filter Include="Source\Data\Array\Sorted">
       <UniqueIdentifier>{2f227715-abeb-4689-9d45-8fa38a6d84d7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Construtor">
+    <Filter Include="Source\Constructor">
       <UniqueIdentifier>{546164f4-50b2-4d8b-a1d6-6219fb5039e9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Data\Geometric">
@@ -238,22 +235,25 @@
     <Filter Include="Source\Data\Common">
       <UniqueIdentifier>{b7cac390-cea3-439d-a3c4-b86c776e2e9e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{b834b748-9fa2-4dda-98b9-54afc0b0dfe0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserCalls.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserThreads.cpp">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserPrograms.cpp">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserMathTables.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestBankMallocator.cpp">
       <Filter>Source\Memory\FreeList</Filter>
@@ -391,7 +391,7 @@
       <Filter>Source\Data\Array\Sorted</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestConstructors.cpp">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryAllocator.cpp">
       <Filter>Source\Memory\Manager</Filter>
@@ -460,13 +460,13 @@
       <Filter>Source\Memory\Manager</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestConstructorCall.cpp">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorsTestClasses.cpp">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.cpp">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ArrayTemplateTestClasses.cpp">
       <Filter>Source\Data\Array</Filter>
@@ -945,13 +945,13 @@
       <Filter>Source\File\Pack</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorsTestClasses.h">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionHelper.h">
       <Filter>Source\Database</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.h">
-      <Filter>Source\Construtor</Filter>
+      <Filter>Source\Constructor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ArrayTemplateTestClasses.h">
       <Filter>Source\Data\Array</Filter>

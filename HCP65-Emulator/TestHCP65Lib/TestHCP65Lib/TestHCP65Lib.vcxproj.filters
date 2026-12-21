@@ -71,34 +71,34 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Colours.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Devices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Font.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Keys.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Canvas.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Clipboard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Input.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Screen.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Theme.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65TextBlitter.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="TestRaster65.cpp">
       <Filter>Source</Filter>
@@ -119,34 +119,34 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Shared.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Band.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Mesh.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bones.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Load.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65View.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65Window.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\WinHCP65Lib\WinHCP65WindowFactory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\WinHCP65Lib</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalVideo.cpp">
       <Filter>Source</Filter>
@@ -220,6 +220,12 @@
   <ItemGroup>
     <Filter Include="Source">
       <UniqueIdentifier>{4E2B9C71-8D3A-4F56-A1B0-6C9D2E7F8A41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\WinHCP65Lib">
+      <UniqueIdentifier>{D5A8B8B1-D2C5-44FB-A6B2-1D6B1CDB3A3C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Raster65Lib">
+      <UniqueIdentifier>{0C5C7DE7-0B84-4124-B41D-1DB06A75314B}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

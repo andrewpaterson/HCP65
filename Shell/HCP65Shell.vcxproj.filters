@@ -4,28 +4,25 @@
     <Filter Include="Source">
       <UniqueIdentifier>{C3D4E5F6-0718-4293-A4B5-C6D7E8F90A1B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{D4E5F607-1829-43A4-B5C6-D7E8F90A1B2C}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCalls.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserFiles.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserPrograms.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMathTables.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="Shell.cpp">
       <Filter>Source</Filter>
@@ -33,7 +30,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\User\HCP65User.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -42,6 +39,9 @@
     </Filter>
     <Filter Include="Docs\hcp65">
       <UniqueIdentifier>{7f5bf555-422c-49ee-8f2f-ac86ecc88e46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{ad497fac-7c80-417e-bd9f-670e2dbb7c98}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

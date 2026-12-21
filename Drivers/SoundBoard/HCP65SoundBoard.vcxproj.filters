@@ -4,8 +4,11 @@
     <Filter Include="Source">
       <UniqueIdentifier>{760dfb89-f92d-4c39-a206-ec86391b0c24}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{93e16df2-9199-4237-8eb3-481c90541036}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{4297bd16-ad13-4a9e-9d18-83f1e90dc3d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{de1f77ef-91f2-4a3d-aaf1-0453c132343d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -18,13 +21,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SoundBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65SoundBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

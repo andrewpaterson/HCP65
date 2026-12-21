@@ -4,6 +4,9 @@
     <Filter Include="Source">
       <UniqueIdentifier>{146cc6de-76fa-40bb-b132-d9074f494eb1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\TestMicroprocessorLib">
+      <UniqueIdentifier>{3cec4562-64eb-4891-bcce-47abbf971cc0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestEmulatorDebugLib.cpp">
@@ -19,7 +22,7 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestMicroprocessorLib\TestMicroprocessorLib\Test65C64Context.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\TestMicroprocessorLib</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

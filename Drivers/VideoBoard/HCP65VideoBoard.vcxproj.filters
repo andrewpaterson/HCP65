@@ -4,8 +4,11 @@
     <Filter Include="Source">
       <UniqueIdentifier>{760dfb89-f92d-4c39-a206-ec86391b0c24}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{93e16df2-9199-4237-8eb3-481c90541036}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{4e8c3721-12d8-4d6f-a5d4-1687d4a11972}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{34370fa3-f5f4-4d0d-8add-aacaae901f17}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -33,13 +36,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="VideoBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65VideoBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

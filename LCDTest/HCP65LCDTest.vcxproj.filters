@@ -4,22 +4,22 @@
     <Filter Include="Source">
       <UniqueIdentifier>{F7A04CCF-9CF7-4048-8FF2-B42AB3FFA4CB}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{573D4443-BF5B-4859-94AD-7943FD8D0D97}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{A9D4D7E8-AC06-4E66-8D3D-82CCB5FC539D}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCalls.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMathTables.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="LCDTest.cpp">
       <Filter>Source</Filter>
@@ -27,10 +27,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\User\HCP65User.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\User\HCP65LCDBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

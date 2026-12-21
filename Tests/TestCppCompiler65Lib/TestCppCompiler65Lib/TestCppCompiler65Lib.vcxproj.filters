@@ -11,6 +11,9 @@
     <Filter Include="Source\Generator65">
       <UniqueIdentifier>{afe39279-3487-443b-ad0d-c2f366ab3b9e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{3be95712-796a-4728-8336-481d40820839}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestCppCompiler65Lib.cpp">
@@ -116,6 +119,8 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Log.txt" />
+    <None Include="Log.txt">
+      <Filter>Output</Filter>
+    </None>
   </ItemGroup>
 </Project>

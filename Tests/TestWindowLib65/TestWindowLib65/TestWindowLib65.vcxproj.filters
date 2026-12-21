@@ -5,6 +5,12 @@
       <UniqueIdentifier>{5578799a-9b1e-4e45-bfd9-51388fa60a8b}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="Source\TestBaseLib65">
+      <UniqueIdentifier>{ac0ed4a0-f582-4250-baf8-55058bee24aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{262840ad-5ba4-48d0-b2f9-c16d1df90c3c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestWindowLib65.cpp">
@@ -14,21 +20,23 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\..\TestBaseLib65\TestBaseLib65\TestProject65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\TestBaseLib65</Filter>
     </ClCompile>
     <ClCompile Include="..\..\TestBaseLib65\TestBaseLib65\TestTarget65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\TestBaseLib65</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\TestBaseLib65\TestBaseLib65\TestProject65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\TestBaseLib65</Filter>
     </ClInclude>
     <ClInclude Include="..\..\TestBaseLib65\TestBaseLib65\TestTarget65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\TestBaseLib65</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Log.txt" />
+    <None Include="Log.txt">
+      <Filter>Output</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="HCP65">
-      <UniqueIdentifier>{11d7ade2-2601-4da0-bd40-36546f454a77}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source">
       <UniqueIdentifier>{76003f76-e2ce-4113-aec7-4d04752f37e7}</UniqueIdentifier>
     </Filter>
@@ -106,22 +103,25 @@
     <Filter Include="Source\Object\Object\Free">
       <UniqueIdentifier>{31c9f2c8-fb73-4e0c-b9ec-a97da3c13943}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{0a6d2edc-62a5-4984-864a-7ff45c7935e4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserCalls.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserThreads.cpp">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserPrograms.cpp">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\User\UserMathTables.asm">
-      <Filter>HCP65</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.cpp">
       <Filter>Source\Object\Object</Filter>

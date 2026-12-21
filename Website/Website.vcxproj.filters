@@ -1,19 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="docs">
+    <Filter Include="Docs">
       <UniqueIdentifier>{0b1ea2a2-e090-4dd2-92d8-ddc57cbd1f42}</UniqueIdentifier>
     </Filter>
-    <Filter Include="docs\hcp65">
+    <Filter Include="Docs\hcp65">
       <UniqueIdentifier>{db156417-8170-420a-820c-78bb6a44ff8c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="docs\libraries">
+    <Filter Include="Docs\libraries">
       <UniqueIdentifier>{4f354b51-d507-442a-9d11-6c3f502da45e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="docs\stylesheets">
+    <Filter Include="Docs\stylesheets">
       <UniqueIdentifier>{21ad4b44-b891-4cab-8393-7a17ea23976a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="tools">
+    <Filter Include="Tools">
       <UniqueIdentifier>{15c32494-5a13-4421-93d1-2abf713eebee}</UniqueIdentifier>
     </Filter>
     <Filter Include="Plans">
@@ -29,127 +29,127 @@
       <Filter>Plans</Filter>
     </None>
     <None Include="tools\check_project_items.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\code_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\gather_sources.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\sheet_to_html.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\site_sources.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\symbol_table.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_code_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="docs\index.md">
-      <Filter>docs</Filter>
+      <Filter>Docs</Filter>
     </None>
     <None Include="docs\hcp65\index.md">
-      <Filter>docs\hcp65</Filter>
+      <Filter>Docs\hcp65</Filter>
     </None>
     <None Include="docs\libraries\index.md">
-      <Filter>docs\libraries</Filter>
+      <Filter>Docs\libraries</Filter>
     </None>
     <None Include="docs\stylesheets\extra.css">
-      <Filter>docs\stylesheets</Filter>
+      <Filter>Docs\stylesheets</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\check_files.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\code_examples.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\instruction_tables.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_code_examples.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_instruction_tables.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\test_check_files.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_site_sources.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\diagrams.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_diagrams.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\class_pages.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_class_pages.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\device_tables.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_device_tables.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\kicad_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_kicad_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\check_decode.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_check_decode.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\compiler_tests.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\check_test_coverage.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_check_test_coverage.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\check_containers.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_check_containers.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\check_facilities.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_check_facilities.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\case_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_case_references.py">
-      <Filter>tools</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
 </Project>

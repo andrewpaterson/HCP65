@@ -4,22 +4,22 @@
     <Filter Include="Source">
       <UniqueIdentifier>{C3D4E5F6-0718-4293-A4B5-C6D7E8F90A1B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{D4E5F607-1829-43A4-B5C6-D7E8F90A1B2C}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{52009021-E541-499F-8140-B757FBF05335}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCalls.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMathTables.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="VIATest.cpp">
       <Filter>Source</Filter>
@@ -27,10 +27,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\User\HCP65User.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\User\HCP65VIABoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

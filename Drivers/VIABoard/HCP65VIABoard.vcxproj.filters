@@ -4,8 +4,11 @@
     <Filter Include="Source">
       <UniqueIdentifier>{760dfb89-f92d-4c39-a206-ec86391b0c24}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{93e16df2-9199-4237-8eb3-481c90541036}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{0c0535cd-3011-4d29-b797-139de7115adf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{16077510-1658-4050-ad7d-c5db8f353974}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -15,13 +18,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="VIABoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65VIABoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

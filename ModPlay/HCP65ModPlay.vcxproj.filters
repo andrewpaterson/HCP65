@@ -4,22 +4,22 @@
     <Filter Include="Source">
       <UniqueIdentifier>{E5F60718-293A-44B5-C6D7-E8F90A1B2C3D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{F607182A-3A4B-45C6-D7E8-F90A1B2C3D4E}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{8A4C0F0C-898B-4D66-AC41-345D52D3100C}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCalls.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMathTables.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="ModPlay.cpp">
       <Filter>Source</Filter>
@@ -27,13 +27,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\User\HCP65User.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\User\HCP65SoundBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="ModPlaySamples.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

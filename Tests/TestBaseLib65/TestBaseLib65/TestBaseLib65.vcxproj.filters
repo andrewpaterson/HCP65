@@ -5,6 +5,9 @@
       <UniqueIdentifier>{5578799a-9b1e-4e45-bfd9-51388fa60a8b}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{897ce0f3-8ec8-4133-83c1-9ece816216cc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBaseLib65.cpp">
@@ -32,6 +35,8 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Log.txt" />
+    <None Include="Log.txt">
+      <Filter>Output</Filter>
+    </None>
   </ItemGroup>
 </Project>

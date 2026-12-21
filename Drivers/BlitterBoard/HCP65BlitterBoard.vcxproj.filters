@@ -4,8 +4,11 @@
     <Filter Include="Source">
       <UniqueIdentifier>{f9d86a61-0927-4f3e-829b-f5ee6bd047d0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{bbce07da-10b2-4d52-99a5-e1a134277220}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{10f69632-10d6-4758-a717-c229852ea762}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{cea2e727-691c-4896-b1aa-4ac844a7b27e}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -15,13 +18,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BlitterBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65BlitterBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

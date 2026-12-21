@@ -4,8 +4,11 @@
     <Filter Include="Source">
       <UniqueIdentifier>{760dfb89-f92d-4c39-a206-ec86391b0c24}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{93e16df2-9199-4237-8eb3-481c90541036}</UniqueIdentifier>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{a7703373-7fda-4c8b-9186-f3c48efb878a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{cae1ae15-a27b-4929-a5f9-740db3a5c9b9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -15,13 +18,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="UARTBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65UARTBoard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

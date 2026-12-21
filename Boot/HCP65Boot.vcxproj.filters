@@ -4,9 +4,6 @@
     <Filter Include="Source">
       <UniqueIdentifier>{A1F2C3D4-5B6E-4F70-8192-A3B4C5D6E7F8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header">
-      <UniqueIdentifier>{B2E3D4C5-6A7F-4081-92A3-B4C5D6E7F809}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BootStart.asm">
@@ -16,60 +13,60 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalStartUp.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalMemory.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalDriver.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalSDCard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalSDCard.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalInterrupts.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalInterrupts.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="..\Kernal\KernalBootBlock.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kernal\Kernal.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalDevices.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalDriver.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalInterrupts.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalProcessors.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalMemory.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalSDCard.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="..\Kernal\KernalStartUp.h">
-      <Filter>Header</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClInclude>
     <None Include="..\Kernal\StartRuntime.inc">
-      <Filter>Source</Filter>
+      <Filter>Source\Kernal</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -78,6 +75,9 @@
     </Filter>
     <Filter Include="Docs\hcp65">
       <UniqueIdentifier>{1c060521-1e57-444a-a055-300c4c3712cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal">
+      <UniqueIdentifier>{cffa2d31-e154-4238-8a74-852696daa3c1}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

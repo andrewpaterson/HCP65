@@ -146,6 +146,7 @@
     <ClInclude Include="atomic" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Start65C64.asm" />
     <None Include="MathTables\ALOG2-A.HEX" />
     <None Include="MathTables\ALOG2-B.HEX" />
     <None Include="MathTables\ALOG2.HEX" />

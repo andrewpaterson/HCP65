@@ -7,40 +7,46 @@
     <Filter Include="Plans">
       <UniqueIdentifier>{715eba84-1d53-4a63-9512-cb0ea783febe}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\User">
+      <UniqueIdentifier>{3a0e4e7f-ca8b-4aba-a15f-821ff2cdc40a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\RenderLib">
+      <UniqueIdentifier>{1b127412-460b-4f13-b8a0-9d120f10387f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCalls.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserThreads.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMathTables.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserPrograms.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserFiles.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserDevices.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserScreen.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserMouse.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\User\UserCoprocessor.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\CommonLibraries\Libraries\RenderLib\CookedMesh.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\RenderLib</Filter>
     </ClCompile>
     <ClCompile Include="DRGView.cpp">
       <Filter>Source</Filter>
@@ -48,10 +54,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\User\HCP65User.h">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="..\User\HCP65CoprocessorBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="DRGView.h">
       <Filter>Source</Filter>
