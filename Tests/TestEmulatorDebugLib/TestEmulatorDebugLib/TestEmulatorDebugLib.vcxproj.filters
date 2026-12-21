@@ -7,19 +7,25 @@
     <Filter Include="Source\TestMicroprocessorLib">
       <UniqueIdentifier>{3cec4562-64eb-4891-bcce-47abbf971cc0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Server">
+      <UniqueIdentifier>{5c1df531-42ee-4468-ae12-622c6c2280ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Decoder">
+      <UniqueIdentifier>{08b26a38-ed1b-4db8-ac1b-d8eee8d380e7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestEmulatorDebugLib.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestDebugServer.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Server</Filter>
     </ClCompile>
     <ClCompile Include="TestDebugLaunch.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Server</Filter>
     </ClCompile>
     <ClCompile Include="TestW65C816DebugDecoder.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Decoder</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestMicroprocessorLib\TestMicroprocessorLib\Test65C64Context.cpp">
       <Filter>Source\TestMicroprocessorLib</Filter>

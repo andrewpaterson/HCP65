@@ -10,15 +10,18 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{3947d86c-1ec9-4c6d-b222-12a6dd20a1c4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{6565e3a5-988f-41d6-a0b6-83a8fe26cec8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="PS2Board.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="PS2Board.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65PS2Board.h">
       <Filter>Source\User</Filter>

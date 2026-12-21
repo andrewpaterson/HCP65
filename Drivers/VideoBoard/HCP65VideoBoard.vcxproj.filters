@@ -10,33 +10,45 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{34370fa3-f5f4-4d0d-8add-aacaae901f17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{0fbdd16a-1e83-4ba6-b4e1-1c1ad4809598}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Driver\Blit">
+      <UniqueIdentifier>{813c1b6c-e7e8-4f40-92a2-bfad8bdb283a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Driver\Pointer">
+      <UniqueIdentifier>{a00dcad3-f509-4afa-843e-44ba3633edc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Driver\Text">
+      <UniqueIdentifier>{d1ebeb3a-ff72-45c6-b6d0-70db868e19b7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="VideoBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardBlit.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Blit</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardText.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Text</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardPointer.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Pointer</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardRender.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Text</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardBlit.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Blit</Filter>
     </ClCompile>
     <ClCompile Include="VideoBoardPointer.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver\Pointer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="VideoBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65VideoBoard.h">
       <Filter>Source\User</Filter>

@@ -10,18 +10,21 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{de1f77ef-91f2-4a3d-aaf1-0453c132343d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{43bd9d6b-9a69-42a6-b49b-7c1b148d0b26}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="SoundBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
     <ClCompile Include="SoundBoardAudio.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SoundBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65SoundBoard.h">
       <Filter>Source\User</Filter>

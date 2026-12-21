@@ -10,15 +10,18 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{16077510-1658-4050-ad7d-c5db8f353974}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{815780f3-a749-441a-bd77-1e5f325d44d2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="VIABoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="VIABoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65VIABoard.h">
       <Filter>Source\User</Filter>

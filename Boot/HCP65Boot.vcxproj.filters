@@ -7,7 +7,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BootStart.asm">
-      <Filter>Source</Filter>
+      <Filter>Source\StartUp</Filter>
     </ClCompile>
     <ClCompile Include="Boot.cpp">
       <Filter>Source</Filter>
@@ -78,6 +78,9 @@
     </Filter>
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{cffa2d31-e154-4238-8a74-852696daa3c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\StartUp">
+      <UniqueIdentifier>{5e13a471-92d4-4f80-a9e0-105527b7214a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

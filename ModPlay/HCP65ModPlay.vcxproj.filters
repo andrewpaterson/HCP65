@@ -7,6 +7,9 @@
     <Filter Include="Source\User">
       <UniqueIdentifier>{8A4C0F0C-898B-4D66-AC41-345D52D3100C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Settings">
+      <UniqueIdentifier>{47B6C4B5-DB5A-49B4-B0E4-451412F1EEC6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
@@ -33,7 +36,7 @@
       <Filter>Source\User</Filter>
     </ClInclude>
     <ClInclude Include="ModPlaySamples.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Settings</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

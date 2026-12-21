@@ -10,15 +10,18 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{26a2a15f-e6cd-471b-9f28-092541de6986}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{0a2bab4a-afb6-472b-94e2-31fd404425d0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GraphicsBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GraphicsBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65GraphicsBoard.h">
       <Filter>Source\User</Filter>

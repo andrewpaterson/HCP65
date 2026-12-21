@@ -8,30 +8,39 @@
     <Filter Include="Output">
       <UniqueIdentifier>{897ce0f3-8ec8-4133-83c1-9ece816216cc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Suite">
+      <UniqueIdentifier>{4621b7ee-8ebf-4af9-bccd-dd3f447bd9d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Project">
+      <UniqueIdentifier>{509ef4ed-a0b1-404d-b074-3430a5e894df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Fat">
+      <UniqueIdentifier>{800fd9ca-9ec2-462c-ad71-ddbca2632f5e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBaseLib65.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestBaseLib65Tests.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Suite</Filter>
     </ClCompile>
     <ClCompile Include="TestFatW65C816Layout.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Fat</Filter>
     </ClCompile>
     <ClCompile Include="TestProject65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Project</Filter>
     </ClCompile>
     <ClCompile Include="TestTarget65.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Project</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestProject65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Project</Filter>
     </ClInclude>
     <ClInclude Include="TestTarget65.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Project</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

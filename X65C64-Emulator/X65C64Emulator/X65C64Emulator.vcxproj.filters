@@ -4,10 +4,13 @@
     <Filter Include="Source">
       <UniqueIdentifier>{686916a4-e02f-40d8-86ef-337ecf1d170b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Emulator">
+      <UniqueIdentifier>{45d9e93a-364f-461a-92b1-e20e967a0be4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="X65C64Emulator.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Emulator</Filter>
     </ClCompile>
     <ClCompile Include="X65C64EmulatorMain.cpp">
       <Filter>Source</Filter>
@@ -15,7 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="X65C64Emulator.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Emulator</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

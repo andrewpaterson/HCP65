@@ -10,15 +10,18 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{a1c63f0e-12ae-4be1-8ccc-7722672d5d22}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{5f22c90b-24a7-466c-a58a-f41b5ac75ede}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="LCDBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LCDBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65LCDBoard.h">
       <Filter>Source\User</Filter>

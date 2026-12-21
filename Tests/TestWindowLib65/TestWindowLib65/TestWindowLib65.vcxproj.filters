@@ -11,13 +11,16 @@
     <Filter Include="Output">
       <UniqueIdentifier>{262840ad-5ba4-48d0-b2f9-c16d1df90c3c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Suite">
+      <UniqueIdentifier>{3b31e1a3-a7d7-4337-a714-77b34db38596}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestWindowLib65.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestWindowLib65Tests.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Suite</Filter>
     </ClCompile>
     <ClCompile Include="..\..\TestBaseLib65\TestBaseLib65\TestProject65.cpp">
       <Filter>Source\TestBaseLib65</Filter>

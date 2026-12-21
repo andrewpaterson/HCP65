@@ -10,15 +10,18 @@
     <Filter Include="Source\Kernal">
       <UniqueIdentifier>{cae1ae15-a27b-4929-a5f9-740db3a5c9b9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Driver">
+      <UniqueIdentifier>{400884c5-af90-4ff2-8984-1ec2f4430886}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="UARTBoard.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="UARTBoard.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Driver</Filter>
     </ClInclude>
     <ClInclude Include="..\..\User\HCP65UARTBoard.h">
       <Filter>Source\User</Filter>
