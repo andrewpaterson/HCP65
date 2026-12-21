@@ -889,6 +889,8 @@ J. Class and method pages
          its owner gives it back (CMaps::SetCacheAndViewport); an ordinary image as the viewport is still saved.  Built
          by CommonLibraries' StandardLib/TransientObjectsPlan.txt (steps 3 and 7), which another session has; then
          TestMaps' saved-map test stops taking the viewport away before saving and checks it loads as NULL.
+         Built 2026-12-20 and 21 (that plan's steps 3 and 7, finished and deleted 2026-12-21; StandardLib's
+         objects.md, Transient objects); TestMapsSavedDatabase checks the viewports load as NULL.
        - Activate and Deactivate: "Make them work" (asked against removing them, and leaving them).  CMaps::Blit and
          CMaps' blitter calls skip an inactive map, so a map can be hidden without being taken out.
          Built 2026-12-19 (CommonLibraries 35ae499c4); a map now starts active.
