@@ -8,6 +8,7 @@ MkDocs (Material theme) site source.  The plan for it is DocsPlan.txt.
     ../web.py rebuild   # clean, then build
     ../web.py clean     # remove site/ and .staging/
     ../web.py index     # make the symbol table for the references to code again now
+    ../upload.py        # upload site/ to the web host with lftp (--dry-run lists what it would do)
 
 --port 8080 (or PORT=8080) uses another port.  --ide-images draws every picture of the IDE again; without it only the
 missing ones are drawn.  ../web.py creates the venv if it is missing; to do it by hand:
