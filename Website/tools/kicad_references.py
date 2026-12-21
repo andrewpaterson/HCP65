@@ -2,9 +2,9 @@
 
 A page names a part or a net as `#!kicad IC9` or `#!kicad ~Main Access`, on the board it names once in a hidden
 comment (<!-- kicad Main Memory Channel -->), or on another board as `#!kicad Audio Clock:~WR_B`.  A board is a
-schematic under HCP65/Kicad (not Old) named by its file name (Audio Clock.kicad_sch), or by more of its folder's path
-where two have that name (W65C816 Debug Display/LED Display).  A name is compared without KiCad's markup braces:
-~{WR}_{B} is ~WR_B.
+schematic under HCP65/Kicad (not Old, nor a hidden folder such as KiCad's .history copies) named by its file name
+(Audio Clock.kicad_sch), or by more of its folder's path where two have that name (W65C816 Debug Display/LED Display).
+A name is compared without KiCad's markup braces: ~{WR}_{B} is ~WR_B.
 
 The DeviceROM program (device_tables.program()) lists a board's parts and named nets (DeviceROM --names).  A reference
 the board hasn't is printed as "<real path>:<line>:<column>: error: ..." and fails the strict build; the page shows
@@ -37,10 +37,11 @@ def plain(name):
 
 
 def schematics():
-    """Every schematic under Kicad but Old, by path relative to Kicad without its extension."""
+    """Every schematic under Kicad but Old and hidden folders (KiCad's .history copies), by path relative to Kicad
+    without its extension."""
     found = []
     for directory, directories, names in os.walk(KICAD):
-        directories[:] = sorted(name for name in directories if name != 'Old')
+        directories[:] = sorted(name for name in directories if name != 'Old' and not name.startswith('.'))
         for name in sorted(names):
             if name.endswith('.kicad_sch'):
                 found.append(os.path.relpath(os.path.join(directory, name), KICAD)[:-len('.kicad_sch')])
