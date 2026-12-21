@@ -17,7 +17,8 @@ A build runs the generators, then the checks, then a strict MkDocs build of the 
 mkdocs.yml's extra.sources maps (tools/gather_sources.py).  The checks print problems as "<file>:<line>:1: error:"
 lines, which the IDE's Build pane opens.  References to code ([`CTextArea`]) need hcp65index (HCP65-IDE's
 HCP65Index, built in ../../build/HCP65IDERelease, or $HCP65INDEX) and are checked by the build itself
-(tools/code_references.py).  The memory map and registers are checked against the address decode board, simulated
+(tools/code_references.py); every command but clean builds hcp65index there first, so the site never runs one older
+than its source (skipped with $HCP65INDEX, or before that build folder is configured).  The memory map and registers are checked against the address decode board, simulated
 by LogiCim (built in ../../build/LogiCimRelease, or $LOGICIM; tools/check_decode.py).  The pictures of the IDE are
 drawn by HCP65IDERef (built in ../../build/HCP65IDERelease, or $HCP65_IDE_REF).  CommonLibraries' Tests/CheckAlone.py
 checks that nothing CommonLibraries builds natively needs HCP65.
@@ -31,6 +32,7 @@ import sys
 WEBSITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Website')
 ROOT = os.path.abspath(os.path.join(WEBSITE, '..', '..'))
 IDE_IMAGES = os.path.join(ROOT, 'HCP65-IDE', 'HCP65IDE', 'Checks', 'IDEImages.py')
+IDE_BUILD = os.path.join(ROOT, 'build', 'HCP65IDERelease')
 PACKAGES = ['mkdocs-material', 'mkdocs-glightbox', 'mkdocs-table-reader-plugin', 'openpyxl']
 
 # The checks, in the order they run; the first that fails stops the build.
@@ -93,6 +95,19 @@ def make_venv():
         run([venv('pip'), 'install'] + PACKAGES)
 
 
+def build_index_program():
+    """Builds hcp65index from its current source, unless $HCP65INDEX names another or its build folder isn't
+    configured (then tools/symbol_table.py says how to configure it).  The site build fails on an hcp65index older
+    than the options its tools pass."""
+    if os.environ.get('HCP65INDEX'):
+        return
+    if not os.path.isfile(os.path.join(IDE_BUILD, 'CMakeCache.txt')):
+        print('%s is not configured: hcp65index not built' % IDE_BUILD, flush=True)
+        return
+    print('Building hcp65index...', flush=True)
+    run(['cmake', '--build', IDE_BUILD, '--target', 'hcp65index', '--config', 'Release'], quiet=True)
+
+
 def generate(all_ide_images):
     """Pages made from other files: the 65C64's Opcode Encoding page and its instruction tables (and the tables'
     checks) from its spreadsheet, the HCP65's device tables from the boards' descriptions, and the pictures of the
@@ -147,6 +162,8 @@ def main():
     if arguments.command != 'clean':
         make_venv()
     try:
+        if arguments.command != 'clean':
+            build_index_program()
         if arguments.command == 'live':
             generate(arguments.ide_images)
             run([venv('mkdocs'), 'serve', '--dev-addr', '127.0.0.1:%d' % arguments.port])
