@@ -80,7 +80,7 @@ static bool TestCPPOutputGenerate(CCPPTarget* pcTarget, CCPPCompileOptions* pcOp
 //////////////////////////////////////////////////////////////////////////
 static bool TestCPPOutputLink(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, CCPPCompileOptions* pcOptions, const char* szSource, const char* szSecond = NULL, const char* szInclude = NULL, bool bLineTable = false, const char* szListings = NULL)
 {
-	static const char*	aszString65C64[] = { "Libc65/string.asm", NULL };
+	static const char*	aszString65C64[] = { "Libc65/string65C64.asm", NULL };
 	static const char*	aszStringW65C816[] = { "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", NULL };
 	static const char*	aszLibrary[] = { "Libc65", "exception.cpp", "Libc65", "stdlib.cpp", "Libc65", "string.cpp", "Libc65", "ctype.cpp", "Libc65", "new.cpp", "BaseLib", "TrueMallocator.cpp", NULL };
 	static const char*	aszLibraryW65C816[] = { "BaseLib", "BankMallocator.cpp", "Libc65", "stdlibW65C816.asm", NULL };	//malloc's heap by banks.

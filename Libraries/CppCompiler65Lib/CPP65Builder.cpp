@@ -106,7 +106,7 @@ bool CCPP65Builder::AddIncludeDirectory(const char* szDirectory, bool bIncludeSu
 // A translation unit of the project, szFile in szDirectory.  The units in a directory share the library szLibrary
 // (their include settings).  They are compiled by Link.  bLinkAsLibrary, given with the library's first unit,
 // links its units as a library rather than as objects.  A unit whose name ends in .asm is 65C64 assembly (such as
-// Libc65/softfloat.asm), assembled now.
+// Libc65/softfloat65C64.asm), assembled now.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, const char* szFile, bool bLinkAsLibrary)

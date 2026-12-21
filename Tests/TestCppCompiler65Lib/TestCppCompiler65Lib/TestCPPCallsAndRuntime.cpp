@@ -39,9 +39,9 @@
 //////////////////////////////////////////////////////////////////////////
 static void TestCPPCallsAddUnits(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, int iFlags)
 {
-	static const char*	aszString65C64[] = { "Libc65/string.asm", NULL };
+	static const char*	aszString65C64[] = { "Libc65/string65C64.asm", NULL };
 	static const char*	aszStringW65C816[] = { "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", NULL };
-	static const char*	aszSoftFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/softfloatW65C816.asm", NULL };
+	static const char*	aszSoftFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/softfloatW65C816.asm", NULL };
 	static const char*	aszLibrary[] = { "Libc65", "exception.cpp", "Libc65", "stdlib.cpp", "Libc65", "string.cpp", "Libc65", "ctype.cpp", "Libc65", "new.cpp", "BaseLib", "TrueMallocator.cpp", NULL };
 	static const char*	aszLibraryW65C816[] = { "BaseLib", "BankMallocator.cpp", "Libc65", "stdlibW65C816.asm", NULL };
 	CFileUtil			cFileUtil;

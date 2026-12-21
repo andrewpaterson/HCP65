@@ -14,7 +14,7 @@
 #define TEST_LIBC65_LIBRARIES		".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Libraries"
 
 
-//The W65C816 runs more instructions for the same C++ (a 16 bit int, soft float in C++ rather than softfloat.asm):
+//The W65C816 runs more instructions for the same C++ (a 16 bit int, soft float in C++ rather than softfloat65C64.asm):
 //its runs may take this many times the 65C64's instructions.
 #define TEST_LIBC65_816_INSTRUCTIONS	400
 

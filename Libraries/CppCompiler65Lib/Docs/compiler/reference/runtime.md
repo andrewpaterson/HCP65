@@ -25,8 +25,8 @@ routines, how fast they are and where the maths tables are loaded is Libc65's:
 | Shifts by a count not constant | instructions, in line | in line to 16 bits; `R816_` routines for 32 and 64 |
 | Counting zeros | a loop in line | Libc65's `R816_` routines and byte tables |
 | Tables the code reads | none | `R816_Bits<n>` and `R816_UTable<c>`, written by the unit; MathMult |
-| `float` and `double` | Libc65's `softfloat.asm` | Libc65's `softfloatW65C816.asm`, or `softfloat.cpp` compiled |
-| Memory and strings | Libc65's `string.asm` | Libc65's `stringW65C816.asm` and `stringW65C816_16.asm` |
+| `float` and `double` | Libc65's `softfloat65C64.asm` | Libc65's `softfloatW65C816.asm`, or `softfloat.cpp` compiled |
+| Memory and strings | Libc65's `string65C64.asm` | Libc65's `stringW65C816.asm` and `stringW65C816_16.asm` |
 
 A routine or table the unit writes is in a COMDAT section of its own name, written by each unit
 that calls it, and the linker keeps one.  Libc65's are linked as libraries, each in a section of
@@ -405,7 +405,7 @@ pseudo registers, so a value kept in one lives across the call.
 		cpy [0], A				; the sum, all of A
 ```
 
-`softfloat.asm` also has register entries (`_SoftFloatAdd.ab`, `_SoftFloatToInt.a` ...) for C++
+`softfloat65C64.asm` also has register entries (`_SoftFloatAdd.ab`, `_SoftFloatToInt.a` ...) for C++
 that calls these functions by name; the compiler's float operations call the plain labels.
 
 ### On the W65C816

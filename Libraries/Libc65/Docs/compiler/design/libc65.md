@@ -18,8 +18,8 @@ for bit.  The C++ compiles to nothing where the assembly replaces it:
 
 | C++ | Left out when | Replaced by |
 |---|---|---|
-| [`Libc65/softfloat.cpp`] | `__65C64__`, or `__W65C816_ASSEMBLY__` | [`Libc65/softfloat.asm`], [`Libc65/softfloatW65C816.asm`] |
-| [`Libc65/string.cpp`] (all but [`strstr`]) | `__65C64__` or `__W65C816__` | [`Libc65/string.asm`], [`Libc65/stringW65C816.asm`] and [`Libc65/stringW65C816_16.asm`] |
+| [`Libc65/softfloat.cpp`] | `__65C64__`, or `__W65C816_ASSEMBLY__` | [`Libc65/softfloat65C64.asm`], [`Libc65/softfloatW65C816.asm`] |
+| [`Libc65/string.cpp`] (all but [`strstr`]) | `__65C64__` or `__W65C816__` | [`Libc65/string65C64.asm`], [`Libc65/stringW65C816.asm`] and [`Libc65/stringW65C816_16.asm`] |
 | [`Libc65/math.cpp`]'s bit functions ([`floor`], [`fmod`] ...) | `__W65C816_ASSEMBLY__` | [`Libc65/softfloatW65C816.asm`] |
 | BaseLib's FAT units' reading (`FatVolume.cpp` and `FatFile.cpp` function by function) | `__W65C816_ASSEMBLY__` | [`BaseLib/FatVolumeW65C816.asm`] and its neighbours ([below](#fat16-and-fat32-in-w65c816-assembly)); the write path stays C++ |
 
@@ -30,8 +30,8 @@ too.  [`strstr`] stays C++ on both processors, written on [`memchr`] and [`memcm
 
 The W65C816's Libc65 units are listed by the target ([`CCPPTargetW65C816::GetLibc65Units`]), its runtime units by
 [`CCPPTargetW65C816::GetRuntimeUnits`] and its tables by [`CCPPTargetW65C816::GetMathTableUnits`].  The 65C64's are
-listed by [`CCPPTarget65C64::GetLibc65Units`]: the same units with its own `string.asm`, `softfloat.asm` and
-`atomic.asm`, and no runtime or table units, as each unit writes the signed divides it calls.  Its heap is BaseLib's
+listed by [`CCPPTarget65C64::GetLibc65Units`]: the same units with its own `string65C64.asm`, `softfloat65C64.asm` and
+`atomic65C64.asm`, and no runtime or table units, as each unit writes the signed divides it calls.  Its heap is BaseLib's
 [`CTrueMallocator`], so a 65C64 program that allocates links BaseLib, as a W65C816 one does for [`CBankMallocator`].
 TestLibc65 still names the units each of its tests links.  Every unit is linked as a library and every routine is
 in a section of its own, so a program carries only what it calls.  On the 65C64 no routine jumps or branches into
@@ -40,7 +40,7 @@ another section: a lazily loaded section is only ever entered by a call, with th
 ## Soft float on the 65C64
 
 The soft float is IEEE 754 singles and doubles in 65C64 assembly, written for speed, with the C++ kept as the
-reference.  [`Libc65/softfloat.asm`] has every `SoftFloat` and `SoftDouble` function, bit exact with
+reference.  [`Libc65/softfloat65C64.asm`] has every `SoftFloat` and `SoftDouble` function, bit exact with
 [`Libc65/softfloat.cpp`], and works with whole significands in the 64 bit registers:
 
 - A float product is one `mul` (24 bit significands make 48 bits) and a quotient one `#!text div`.  A sum is exact: the
@@ -56,7 +56,7 @@ reference.  [`Libc65/softfloat.asm`] has every `SoftFloat` and `SoftDouble` func
   `bra` to them.
 
 The result, for normal operands on the simulator, is 25 to 220 cycles a call, 20 to 96 times the compiled C++'s
-speed (the table is at the top of [`Libc65/softfloat.asm`]).
+speed (the table is at the top of [`Libc65/softfloat65C64.asm`]).
 
 ## Soft float on the W65C816
 
@@ -106,7 +106,7 @@ Newton steps (no better than the bit loop), and [`fmod`] a byte at a time.
 
 The string functions are optimised assembly, as the soft float is.
 
-**65C64.**  [`Libc65/string.asm`] has all of `string.h` but [`strstr`], each one or two of the processor's repeating
+**65C64.**  [`Libc65/string65C64.asm`] has all of `string.h` but [`strstr`], each one or two of the processor's repeating
 block and vector instructions: `vcpy` copies 8 bytes a step, `vcmp` compares 8 bytes a step until two differ,
 `btst` finds a string's zero and `bcmp` a byte, `bcpy` fills.  For 1000 bytes [`memcpy`] is 1184 cycles against the
 compiled C++'s 15093, [`strcmp`] 3212 against 60081; TestStandardLib65 went from 294 s to 205 s.  The compiler also

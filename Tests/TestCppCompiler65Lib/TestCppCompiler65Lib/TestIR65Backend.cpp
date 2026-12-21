@@ -153,7 +153,7 @@ int64 TestIR65Run65C64(const char* szIR, bool bFloat, CChars* pszAssembly)
 		szDirectory.Init(".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "HCP65" _FS_ "Libraries" _FS_ "Libc65");
 		cFileUtil.FullPath(&szDirectory);
 		cBuilder.AddUnit("Libc65", szDirectory.Text(), "softfloat.cpp");
-		cBuilder.AddUnit("Libc65", szDirectory.Text(), "softfloat.asm");
+		cBuilder.AddUnit("Libc65", szDirectory.Text(), "softfloat65C64.asm");
 		szDirectory.Kill();
 	}
 	bResult &= cBuilder.Link();

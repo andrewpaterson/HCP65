@@ -300,12 +300,12 @@ bool TestCPP65BeginBuilt(STestCPP65Run* psRun, CCPP65Builder* pcBuilder)
 
 
 //Libc65's string routines, which programs call (the optimiser makes loops calls of them).
-static const char*	gaszTestCPP65String[] = { "Libc65/string.asm", NULL };
+static const char*	gaszTestCPP65String[] = { "Libc65/string65C64.asm", NULL };
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Assembles a program (one object with its start up), with Libc65's string.asm if it calls a string routine it
+// Assembles a program (one object with its start up), with Libc65's string65C64.asm if it calls a string routine it
 // doesn't define, links it, loads it and runs reset.  Another label it uses but doesn't define is a link error.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -656,7 +656,7 @@ bool TestCPP65BeginProject(STestCPP65Run* psRun, const char** aszUnits, const ch
 	TestCPP65AddUnits(&cBuilder, aszUnits, true);
 
 	//Libc65's string routines (the optimiser makes loops calls of them).
-	for (i = 0; aszUnits && aszUnits[i] && !strstr(aszUnits[i], "string.asm"); i++)
+	for (i = 0; aszUnits && aszUnits[i] && !strstr(aszUnits[i], "string65C64.asm"); i++)
 	{
 	}
 	if (!aszUnits || !aszUnits[i])
@@ -775,7 +775,7 @@ int32 TestCPP65RunProjectLazy(const char** aszUnits, const char* szStubs, size* 
 //////////////////////////////////////////////////////////////////////////
 int32 TestCPP65MainFloat(const char* szSource)
 {
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", NULL };
 
 	return TestCPP65RunProject(aszUnits, "", 20000000, szSource);
 }

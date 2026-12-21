@@ -87,7 +87,7 @@ static const char* TestProject65ProfileFile(void)
 }
 
 
-static const char* gaszTestProject65Libc65[] = { "string.cpp", "string.asm", "stdlib.cpp", "ctype.cpp", "time.cpp", "math.cpp", "softfloat.cpp", "softfloat.asm", "new.cpp", "exception.cpp", "signal.cpp", "stdio.cpp", "host.cpp", NULL };
+static const char* gaszTestProject65Libc65[] = { "string.cpp", "string65C64.asm", "stdlib.cpp", "ctype.cpp", "time.cpp", "math.cpp", "softfloat.cpp", "softfloat65C64.asm", "new.cpp", "exception.cpp", "signal.cpp", "stdio.cpp", "host.cpp", NULL };
 static const char* gaszTestProjectW65C816Suffixes[] = { "W65C816.asm", "W65C816_16.asm", NULL };
 static const char* gaszTestProjectW65C816Libc65[] = { "stdlibW65C816.asm", NULL };		//W65C816 assembly no 65C64 unit has: the heap's kernal call.
 static const char* gaszTestProject65NotCopied[] = { "Output", "Debug", "Release", "x64", "Win32", "Log.txt", NULL };	//What the test project's own runs and builds write, while a program here may be copying it.
@@ -583,7 +583,7 @@ static void TestProject65AddProjects(STestProject65* psProject, CCPP65Builder* p
 			//The W65C816's own assembly for a 65C64 assembly unit (XW65C816.asm for X.asm, and XW65C816_16.asm with 16 bit
 			//counts), if it has some.  softfloat.cpp and math.cpp compile softfloatW65C816.asm's functions themselves
 			//when the C++ is used instead of the assembly (TEST_PROJECT65_CPP).
-			if (!pcBuilder->GetOptions()->mbAssemblyUnits && (strcmp(gaszTestProject65Libc65[i], "softfloat.asm") == 0))
+			if (!pcBuilder->GetOptions()->mbAssemblyUnits && (strcmp(gaszTestProject65Libc65[i], "softfloat65C64.asm") == 0))
 			{
 				continue;
 			}

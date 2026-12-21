@@ -1935,7 +1935,7 @@ static void AssertCPP65FloatOperator(const char* szOperator, bool bDouble)
 	szSource.Append("\t\t\t*p++ = Branch(a, b);\n");
 	szSource.Append("\t\t}\n\t}\n\treturn 0;\n}\n");
 
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", NULL };
 	AssertTrue(TestCPP65BeginProject(&sRun, aszUnits, "", szSource.Text()));
 	AssertTrue(TestCPP65Run(&sRun, 60000000) < 60000000);
 	AssertIntHex(CPP65_STACK_TOP, TestCPP65MPU(&sRun)->GetS());
@@ -2026,7 +2026,7 @@ static void AssertCPP65FloatConversions(void)
 		"\treturn 0;\n"
 		"}\n");
 
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", NULL };
 	AssertTrue(TestCPP65BeginProject(&sRun, aszUnits, "", szSource.Text()));
 	AssertTrue(TestCPP65Run(&sRun, 20000000) < 20000000);
 	AssertIntHex(CPP65_STACK_TOP, TestCPP65MPU(&sRun)->GetS());
@@ -2136,7 +2136,7 @@ static void AssertCPP65MathExtras(void)
 		"\treturn r;\n"
 		"}\n");
 
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/math.cpp", "Libc65/stdlib.cpp", "Libc65/ctype.cpp", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/math.cpp", "Libc65/stdlib.cpp", "Libc65/ctype.cpp", NULL };
 	AssertTrue(TestCPP65BeginProject(&sRun, aszUnits, "", szSource.Text()));
 	AssertTrue(TestCPP65Run(&sRun, 20000000) < 20000000);
 	AssertIntHex(4095, (int)TestCPP65MPU(&sRun)->GetA());
@@ -2190,7 +2190,7 @@ static void AssertCPP65Math(void)
 		"\treturn 0;\n"
 		"}\n");
 
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/math.cpp", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/math.cpp", NULL };
 	AssertTrue(TestCPP65BeginProject(&sRun, aszUnits, "", szSource.Text()));
 	AssertTrue(TestCPP65Run(&sRun, 60000000) < 60000000);
 	AssertIntHex(CPP65_STACK_TOP, TestCPP65MPU(&sRun)->GetS());
@@ -2336,7 +2336,7 @@ static void AssertCPP65Transcendentals(void)
 		"\treturn 0;\n"
 		"}\n");
 
-	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/math.cpp", NULL };
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/math.cpp", NULL };
 	AssertTrue(TestCPP65BeginProject(&sRun, aszUnits, "", szSource.Text()));
 	AssertTrue(TestCPP65Run(&sRun, 200000000) < 200000000);
 	AssertIntHex(CPP65_STACK_TOP, TestCPP65MPU(&sRun)->GetS());
@@ -2608,7 +2608,7 @@ static void AssertCPP65Quaternion(void)
 	uint32			uiExpected;
 	uint32			uiActual;
 
-	static const char*	aszUnits[] = { "BaseLib/Quaternion.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Input/CPP65/QuaternionProject/Main.cpp", NULL };
+	static const char*	aszUnits[] = { "BaseLib/Quaternion.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Input/CPP65/QuaternionProject/Main.cpp", NULL };
 
 	gaiQuaternionResults.Init();
 	gaiQuaternionIsFloat.Init();
@@ -2647,7 +2647,7 @@ static void AssertCPP65FloatHelper(void)
 	STestCPP65Run	sRun;
 	size			i;
 
-	static const char*	aszUnits[] = { "BaseLib/FloatHelper.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/math.cpp", "Input/CPP65/FloatHelperProject/Main.cpp", NULL };
+	static const char*	aszUnits[] = { "BaseLib/FloatHelper.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/math.cpp", "Input/CPP65/FloatHelperProject/Main.cpp", NULL };
 
 	gaiFloatHelperResults.Init();
 	FloatHelperExpected();
@@ -2674,7 +2674,7 @@ static void AssertCPP65FloatHelper(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65GeneratorNewDelete(void)
 {
-	static const char*	aszUnits[] = { "Libc65/new.cpp", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Libc65/ctype.cpp", NULL };
+	static const char*	aszUnits[] = { "Libc65/new.cpp", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Libc65/ctype.cpp", NULL };
 
 	AssertInt(7, TestCPP65RunProject(aszUnits, "", 20000000, "int main() { int* p = new int(7); int r = *p; delete p; return r; }\n"));
 
@@ -3659,10 +3659,10 @@ void TestCPP65GeneratorAllStandardLib(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65GeneratorLazy(void)
 {
-	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
-	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
+	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
+	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
 	static const char*	aszSort[] = { "BaseLib/QuickSort.cpp", "BaseLib/BubbleSort.cpp", "BaseLib/BinarySearch.cpp", "Input/CPP65/SortProject/MemSwpStub.cpp", "Input/CPP65/SortProject/Main.cpp", NULL };
-	static const char*	aszFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", NULL };
+	static const char*	aszFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", NULL };
 	static const char*	aszNone[] = { NULL };
 	size				uiUnits;
 	size				uiLoads;
@@ -3699,10 +3699,10 @@ void TestCPP65GeneratorLazy(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65GeneratorBaseLib(void)
 {
-	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
+	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
 	static const char*	aszMersenneTwister[] = { "BaseLib/MersenneTwister.cpp", "Libc65/time.cpp", "Input/CPP65/MersenneTwisterProject/Main.cpp", NULL };
 	static const char*	aszSort[] = { "BaseLib/QuickSort.cpp", "BaseLib/BubbleSort.cpp", "BaseLib/BinarySearch.cpp", "Input/CPP65/SortProject/MemSwpStub.cpp", "Input/CPP65/SortProject/Main.cpp", NULL };
-	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
+	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
 
 	//MD5Dump makes a CChars, which is not compiled here, but nothing calls MD5Dump so it is left out.
 	AssertInt(0x3F, TestCPP65RunProject(aszMD5, ""));
@@ -4096,10 +4096,10 @@ void TestCPP65GeneratorGlobals(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65GeneratorLockstep(void)
 {
-	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
+	static const char*	aszMD5[] = { "BaseLib/MD5.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Input/CPP65/MD5Project/Main.cpp", NULL };
 	static const char*	aszSort[] = { "BaseLib/QuickSort.cpp", "BaseLib/BubbleSort.cpp", "BaseLib/BinarySearch.cpp", "Input/CPP65/SortProject/MemSwpStub.cpp", "Input/CPP65/SortProject/Main.cpp", NULL };
-	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
-	static const char*	aszQuaternion[] = { "BaseLib/Quaternion.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Input/CPP65/QuaternionProject/Main.cpp", NULL };
+	static const char*	aszRedBlackTree[] = { "BaseLib/RedBlackTree.cpp", "Libc65/string.cpp", "Libc65/string65C64.asm", "Libc65/stdlib.cpp", "BaseLib/TrueMallocator.cpp", "Libc65/ctype.cpp", "Input/CPP65/RedBlackTreeProject/FreeListStub.cpp", "Input/CPP65/RedBlackTreeProject/Main.cpp", NULL };
+	static const char*	aszQuaternion[] = { "BaseLib/Quaternion.cpp", "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Input/CPP65/QuaternionProject/Main.cpp", NULL };
 	size				uiInstructions;
 
 	AssertInt(0x3F, TestCPP65RunProjectLockstep(aszMD5, "", 20000000, &uiInstructions));

@@ -95,8 +95,8 @@ TestLibc65StringRandomCases -->
 
 | Unit | Written in |
 |---|---|
-| `string.cpp` | C++.  On the W65C816, `stringW65C816_16.asm` ([`memcpy`], [`memmove`], [`memset`], [`memcmp`], [`strlen`], with 16 bit counts) and `stringW65C816.asm` (the 32 suffixed ones and the other string functions; [`memchr`], [`strncpy`], [`strncat`] and [`strncmp`] are 16 bit entries into their 32 bit bodies) replace the block and vector functions, using `mvn` and `mvp`.  On the 65C64, `string.asm`. |
-| `softfloat.cpp` | C++, the bit exact reference.  `softfloatW65C816.asm` and `softfloat.asm` replace it on each processor, so the C++ compiles to nothing there. |
+| `string.cpp` | C++.  On the W65C816, `stringW65C816_16.asm` ([`memcpy`], [`memmove`], [`memset`], [`memcmp`], [`strlen`], with 16 bit counts) and `stringW65C816.asm` (the 32 suffixed ones and the other string functions; [`memchr`], [`strncpy`], [`strncat`] and [`strncmp`] are 16 bit entries into their 32 bit bodies) replace the block and vector functions, using `mvn` and `mvp`.  On the 65C64, `string65C64.asm`. |
+| `softfloat.cpp` | C++, the bit exact reference.  `softfloatW65C816.asm` and `softfloat65C64.asm` replace it on each processor, so the C++ compiles to nothing there. |
 | `stdlib.cpp`, `stdio.cpp`, `math.cpp`, `ctype.cpp`, `time.cpp`, `new.cpp`, `signal.cpp`, `host.cpp` | C++. |
 | `IRW65C816Runtime-*.asm` | The W65C816's multiply, divide, shift and BCD routines (see [W65C816 Runtime](../hcp65/runtime/w65c816.md)). |
 | `MathTbls/` | Garth Wilson's maths tables; the W65C816's multiplies use `MULT`. |

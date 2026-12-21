@@ -486,7 +486,7 @@ CAsmLibrary* CCPPTarget65C64::NewLibrary(void)
 //////////////////////////////////////////////////////////////////////////
 const char** CCPPTarget65C64::GetLibc65Units(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "stdlib.cpp", "ctype.cpp", "time.cpp", "math.cpp", "softfloat.cpp", "new.cpp", "exception.cpp", "signal.cpp", "stdio.cpp", "host.cpp", "string.asm", "softfloat.asm", "atomic.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "stdlib.cpp", "ctype.cpp", "time.cpp", "math.cpp", "softfloat.cpp", "new.cpp", "exception.cpp", "signal.cpp", "stdio.cpp", "host.cpp", "string65C64.asm", "softfloat65C64.asm", "atomic65C64.asm", NULL };
 
 	return aszUnits;
 }

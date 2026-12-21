@@ -60,13 +60,13 @@
     <ClCompile Include="IRW65C816Runtime-MathTables.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
-    <ClCompile Include="softfloat.asm">
+    <ClCompile Include="softfloat65C64.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
     <ClCompile Include="softfloatW65C816.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
-    <ClCompile Include="string.asm">
+    <ClCompile Include="string65C64.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
     <ClCompile Include="stringW65C816.asm">
@@ -78,7 +78,7 @@
     <ClCompile Include="stdlibW65C816.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
-    <ClCompile Include="atomic.asm">
+    <ClCompile Include="atomic65C64.asm">
       <Filter>Assembly</Filter>
     </ClCompile>
     <ClCompile Include="atomicW65C816.asm">

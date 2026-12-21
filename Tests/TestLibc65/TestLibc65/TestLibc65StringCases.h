@@ -1,4 +1,4 @@
-//Random cases for the memory and string functions, run the same way on the 65C64 (with Libc65's string.asm and
+//Random cases for the memory and string functions, run the same way on the 65C64 (with Libc65's string65C64.asm and
 //string.cpp) or the W65C816 (string.cpp) and natively (with the host's C library, the reference).  Each case writes
 //int32_ts to piResults: pointers returned as offsets from their buffer (-1 for NULL), lengths, the signs of
 //comparisons and a hash of the memory written.  The two runs must give the same values.  pucA and pucB are buffers

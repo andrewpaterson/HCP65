@@ -43,7 +43,7 @@
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65ExceptionMatch(void)
 {
-	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "new.cpp", NULL };
+	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "new.cpp", NULL };
 	static const int32	aiExpected[] =
 	{
 		1, 0, 0, 0, 0,						//an int: int; not long, unsigned, short or const int*
@@ -144,7 +144,7 @@ void TestLibc65ExceptionMatch(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65ExceptionStacks(void)
 {
-	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "new.cpp", NULL };
+	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "new.cpp", NULL };
 	static const int32	aiExpected[] =
 	{
 		1, 0,								//thrown: in flight; in its handler: not
@@ -223,7 +223,7 @@ void TestLibc65ExceptionStacks(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65ExceptionTerminate(void)
 {
-	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "new.cpp", NULL };
+	static const char*	aszUnits[] = { "exception.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "new.cpp", NULL };
 	STestLibc65Run		sRun;
 
 	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",

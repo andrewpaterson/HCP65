@@ -70,7 +70,7 @@ static void AssertOperatorsAndClassesRefused(const char* szReason, const char* s
 //////////////////////////////////////////////////////////////////////////
 static void OperatorsAndClassesLink(const char* szSource, CCPPTarget* pcTarget, CChars* pszErrors, CChars* pszMissing)
 {
-	static const char*	aszString65C64[] = { "Libc65/string.asm", NULL };
+	static const char*	aszString65C64[] = { "Libc65/string65C64.asm", NULL };
 	static const char*	aszStringW65C816[] = { "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", NULL };
 	CCPP65Builder		cBuilder;
 	CFileUtil			cFileUtil;

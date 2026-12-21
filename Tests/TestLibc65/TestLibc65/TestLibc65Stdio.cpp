@@ -17,7 +17,7 @@
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdioLargeReadWrite(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	static const int32	aiExpected[] = { 1, 200, 100000, 200, 0, 1, 1, 100000, 1, 170000, 100000, 1, 1, 1, 0 };
 	STestLibc65Run		sRun;
 	FILE*				pFile;
@@ -110,7 +110,7 @@ void TestLibc65StdioLargeReadWrite(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdioConsoleInput(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	static const int32	aiExpected[] = { 0, 'a', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1 };
 	static const char*	szSource =
 		"#include <stdio.h>\n"
@@ -175,7 +175,7 @@ void TestLibc65StdioConsoleInput(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdioSetvbuf(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	static const int32	aiExpected[] = { 1, 1, 1, 1, 1, 1, 1, 100, 1 };
 	STestLibc65Run		sRun;
 	size				i;
@@ -230,7 +230,7 @@ void TestLibc65StdioSetvbuf(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdioFormatMacros(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	static const int32	aiExpected[] = { 1, 1, 1, 1, 1, 1, 1, 1 };
 	STestLibc65Run		sRun;
 	size				i;
@@ -302,7 +302,7 @@ void TestLibc65StdioFormatMacros(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdioSscanf(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	STestLibc65Run		sRun;
 
 	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",

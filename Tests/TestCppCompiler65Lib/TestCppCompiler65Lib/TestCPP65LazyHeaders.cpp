@@ -12,7 +12,7 @@
 //////////////////////////////////////////////////////////////////////////
 static bool TestCPP65LazyHeadersBuild(CCPP65Builder* pcBuilder, bool bLazy)
 {
-	static const char*	aszUnits[] = { "Input/CPP65/LazyHeadersProject/First.cpp", "Input/CPP65/LazyHeadersProject/Thing.cpp", "Input/CPP65/LazyHeadersProject/Main.cpp", "Libc65/string.asm", NULL };
+	static const char*	aszUnits[] = { "Input/CPP65/LazyHeadersProject/First.cpp", "Input/CPP65/LazyHeadersProject/Thing.cpp", "Input/CPP65/LazyHeadersProject/Main.cpp", "Libc65/string65C64.asm", NULL };
 	bool				bResult;
 
 	pcBuilder->Init();
@@ -132,7 +132,7 @@ void TestCPP65LazyHeadersFriends(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65LazyHeadersMembers(void)
 {
-	static const char*	aszUnits[] = { "Input/CPP65/LazyMembersProject/First.cpp", "Input/CPP65/LazyMembersProject/Other.cpp", "Input/CPP65/LazyMembersProject/Main.cpp", "Libc65/string.asm", NULL };
+	static const char*	aszUnits[] = { "Input/CPP65/LazyMembersProject/First.cpp", "Input/CPP65/LazyMembersProject/Other.cpp", "Input/CPP65/LazyMembersProject/Main.cpp", "Libc65/string65C64.asm", NULL };
 	CCPP65Builder		cEager;
 	CCPP65Builder		cLazy;
 	CCPP65Builder*		pcBuilder;

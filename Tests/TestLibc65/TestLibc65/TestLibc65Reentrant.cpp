@@ -248,7 +248,7 @@ static const char gszReentrantInterruptsW65C816[] =
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65ReentrantInterrupts(void)
 {
-	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", "softfloat.cpp", "softfloat.asm", NULL };
+	static const char*	aszUnits[] = { "stdio.cpp", "host.cpp", "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", "softfloat.cpp", "softfloat65C64.asm", NULL };
 	STestLibc65Run		sRun;
 	size				uiRaised;
 	bool				bResult;

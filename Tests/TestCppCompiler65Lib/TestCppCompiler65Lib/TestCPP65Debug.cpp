@@ -67,7 +67,7 @@ struct STestCPP65Debug
 static bool TestCPP65DebugBuild(STestCPP65Debug* psDebug, const char* szSource, ETestCPP65Build eBuild = TCB_Release, CCPPTarget* pcTarget = TestCPPTargetW65C816())
 {
 	static const char*	aszW65C816Units[] = { "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", "Libc65/softfloat.cpp", "Libc65/softfloatW65C816.asm", NULL };
-	static const char*	asz65C64Units[] = { "Libc65/string.asm", "Libc65/softfloat.cpp", "Libc65/softfloat.asm", NULL };
+	static const char*	asz65C64Units[] = { "Libc65/string65C64.asm", "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", NULL };
 	CChars				szProject;
 	CFileUtil			cFileUtil;
 	bool				bResult;

@@ -113,9 +113,9 @@ static void TestBasicDeviceAccess(STestBasicDevice* psDevice, const SDataWatchHi
 //////////////////////////////////////////////////////////////////////////
 static bool TestBasicBuild(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, const char* szFirst, const char* szSecond, bool bSoftFloat, CChars* pszErrors)
 {
-	static const char*	aszString65C64[] = { "Libc65/string.asm", NULL };
+	static const char*	aszString65C64[] = { "Libc65/string65C64.asm", NULL };
 	static const char*	aszStringW65C816[] = { "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", NULL };
-	static const char*	aszSoftFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat.asm", "Libc65/softfloatW65C816.asm", NULL };
+	static const char*	aszSoftFloat[] = { "Libc65/softfloat.cpp", "Libc65/softfloat65C64.asm", "Libc65/softfloatW65C816.asm", NULL };
 	CFileUtil			cFileUtil;
 	CChars				szLibc65;
 	bool				bBuilt;

@@ -16,9 +16,9 @@ struct STestLibc65Freestanding
 
 
 static const char*	gaszFreestandingNone[] = { NULL };
-static const char*	gaszFreestandingStdlib[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
-static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat.asm", "string.asm", NULL };
-static const char*	gaszFreestandingAtomic[] = { "atomic.asm", NULL };
+static const char*	gaszFreestandingStdlib[] = { "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", NULL };
+static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat65C64.asm", "string65C64.asm", NULL };
+static const char*	gaszFreestandingAtomic[] = { "atomic65C64.asm", NULL };
 
 
 //The headers of a freestanding C++14 implementation ([compliance] Table 16; CppCompilerLib's Cpp14CompliancePlan.txt

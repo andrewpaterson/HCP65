@@ -785,14 +785,14 @@ static bool TestSoftFloatWideResult(ETestSoftFloatKind eKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Runs szName from Libc65/softfloat.asm on the 65C64 (softfloat.cpp on the W65C816) for the special cases and uiRandom random ones and checks
+// Runs szName from Libc65/softfloat65C64.asm on the 65C64 (softfloat.cpp on the W65C816) for the special cases and uiRandom random ones and checks
 // every result is the same, bit for bit, as softfloat.cpp's natively.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestSoftFloatFunction(const char* szName, ETestSoftFloatKind eKind, size uiRandom)
 {
-	static const char*		aszUnits[] = { "softfloat.asm", "softfloat.cpp", NULL };
-	static const char*		aszMathUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const char*		aszUnits[] = { "softfloat65C64.asm", "softfloat.cpp", NULL };
+	static const char*		aszMathUnits[] = { "softfloat65C64.asm", "softfloat.cpp", "math.cpp", NULL };
 	STestSoftFloatCases*	psCases;
 	STestLibc65Run			sRun;
 	CChars					szSource;
@@ -898,7 +898,7 @@ void TestLibc65SoftFloatConversions(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The float operators in C++, which the generator calls softfloat.asm for.
+// The float operators in C++, which the generator calls softfloat65C64.asm for.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatDouble(void)
@@ -926,7 +926,7 @@ void TestLibc65SoftFloatDouble(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatOperators(void)
 {
-	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", NULL };
+	static const char*	aszUnits[] = { "softfloat65C64.asm", "softfloat.cpp", NULL };
 	STestLibc65Run		sRun;
 
 	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
@@ -1025,7 +1025,7 @@ void TestLibc65SoftFloatMath(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatMathFloatForms(void)
 {
-	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const char*	aszUnits[] = { "softfloat65C64.asm", "softfloat.cpp", "math.cpp", NULL };
 	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x807FFFFF, 0x00800000, 0x3F800000, 0xBFC00000, 0x40490FDB, 0xC2F6E979, 0x4B000001, 0x7F7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000 };
 	static const int	aiExponents[] = { 0, 1, -1, 23, 127, 128, 254, -126, -127, -149, -150, -151, -160, -277, 300, -300, 32767, -32768 };
 	STestLibc65Run		sRun;
@@ -1118,7 +1118,7 @@ void TestLibc65SoftFloatMathFloatForms(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatMathMinMax(void)
 {
-	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const char*	aszUnits[] = { "softfloat65C64.asm", "softfloat.cpp", "math.cpp", NULL };
 	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x80000001, 0x3F800000, 0xBF800000, 0x40490FDB, 0xC2F6E979, 0x7F7FFFFF, 0xFF7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000 };
 	STestLibc65Run		sRun;
 	CChars				szSource;
@@ -1241,7 +1241,7 @@ void TestLibc65SoftFloatMathMinMax(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65SoftFloatMathClassify(void)
 {
-	static const char*	aszUnits[] = { "softfloat.asm", "softfloat.cpp", "math.cpp", NULL };
+	static const char*	aszUnits[] = { "softfloat65C64.asm", "softfloat.cpp", "math.cpp", NULL };
 	static const uint32	auiFloats[] = { 0x00000000, 0x80000000, 0x00000001, 0x80000001, 0x3F800000, 0xC2F6E979, 0x7F7FFFFF, 0xFF7FFFFF, 0x7F800000, 0xFF800000, 0x7FC00000, 0xFFC00001, 0x7F800001 };
 	STestLibc65Run		sRun;
 	CChars				szSource;

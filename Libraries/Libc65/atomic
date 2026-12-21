@@ -1,7 +1,7 @@
 //<atomic>: objects an interrupt handler and the code it interrupts can share, each operation on one done whole or
 //not started as the handler sees it.  [atomics]
 //
-//The work is Libc65's assembly routines' (atomic.asm, atomicW65C816.asm): each holds the interrupts off only while it
+//The work is Libc65's assembly routines' (atomic65C64.asm, atomicW65C816.asm): each holds the interrupts off only while it
 //reads and writes the object (CommonLibraries Cpp14CompliancePlan.txt D1 n).  An object is 1, 2, 4 or 8 bytes, and
 //every operation on one is a routine, but for loads and stores of 1 and 2 bytes, which are one instruction; a 4 byte
 //object's load and store on the W65C816 are routines of their own, given the object and the value in registers

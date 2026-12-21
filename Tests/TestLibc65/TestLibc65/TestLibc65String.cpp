@@ -12,7 +12,7 @@
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StringFunctions(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "string.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "string65C64.asm", NULL };
 	static const int32	aiExpected[] =
 	{
 		0, 1, 11,								//strlen
@@ -129,12 +129,12 @@ void TestLibc65StringFunctions(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // TestLibc65StringCases.h's random cases (any length, alignment and overlap, empty strings, bytes above $7F,
-// searches for the zero) give the same results with Libc65's string.asm on the 65C64 as with the host's C library.
+// searches for the zero) give the same results with Libc65's string65C64.asm on the 65C64 as with the host's C library.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StringRandomCases(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "string.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "string65C64.asm", NULL };
 	STestLibc65Run		sRun;
 	CTextFile			cFile;
 	CChars				szSource;
@@ -181,7 +181,7 @@ void TestLibc65StringRandomCases(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StringBanks(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "string.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "string65C64.asm", NULL };
 	STestLibc65Run		sRun;
 	unsigned char		aucSource[512];
 	unsigned char		aucMoved[512];
@@ -236,7 +236,7 @@ void TestLibc65StringBanks(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StringFills(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "string.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "string65C64.asm", NULL };
 	STestLibc65Run		sRun;
 
 	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
@@ -289,7 +289,7 @@ void TestLibc65StringFills(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65String16(void)
 {
-	static const char*	aszUnits[] = { "string.cpp", "string.asm", NULL };
+	static const char*	aszUnits[] = { "string.cpp", "string65C64.asm", NULL };
 	STestLibc65Run		sRun;
 	unsigned char		aucSource[512];
 	unsigned char		aucDown[512];
@@ -394,7 +394,7 @@ void TestLibc65String16(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StringStrstrLong(void)
 {
-	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", NULL };
 	STestLibc65Run		sRun;
 	size				i;
 
@@ -449,7 +449,7 @@ void TestLibc65StringStrstrLong(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65String32(void)
 {
-	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string.asm", "ctype.cpp", NULL };
+	static const char*	aszUnits[] = { "stdlib.cpp", "string.cpp", "string65C64.asm", "ctype.cpp", NULL };
 	STestLibc65Run		sRun;
 	size				i;
 

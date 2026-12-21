@@ -390,7 +390,7 @@ defined, so the C++ it replaces is left out by `#if`.  BaseLib's FAT units and L
 Libc65's `string.cpp` has no C++ on the W65C816 except [`strstr`]: its functions are
 `stringW65C816.asm`'s (the 32 bit count ones, [`memcpy32`], and the bit array finders) and
 `stringW65C816_16.asm`'s ([`memcpy`] and the others with [`size_t`] counts), always.  On the
-65C64 `string.cpp` and `softfloat.cpp` are empty too, and `string.asm` and `softfloat.asm` are units
+65C64 `string.cpp` and `softfloat.cpp` are empty too, and `string65C64.asm` and `softfloat65C64.asm` are units
 a project lists.  BaseLib's [`MemSwp`] is left out for the W65C816 as well: `stringW65C816.asm`
 has [`MemSwp32`], run for every length from 0 to 40 and 255 to 257, both buffers swapped and the
 bytes after them unchanged (`#!case TestCPP816MemSwp`).

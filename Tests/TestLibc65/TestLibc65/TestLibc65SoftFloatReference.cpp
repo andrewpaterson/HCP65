@@ -1,4 +1,4 @@
-//Libc65/softfloat.cpp compiled natively: the reference that Libc65/softfloat.asm is checked against.
+//Libc65/softfloat.cpp compiled natively: the reference that Libc65/softfloat65C64.asm is checked against.
 #ifdef _MSC_VER
 static int __builtin_clzll(unsigned long long ulli)
 {
