@@ -128,6 +128,13 @@ itself, through the Flags register in its slot, so deferring needs no driver cod
 [`KernalRunPendingInterrupts`] calls it once the read is over; the handler turns its board's interrupt back on.
 Nothing spins in the dispatch while the bus is busy.
 
+**No seldom code.**  An interrupt handler, trusted or not, never calls [seldom code](kernal.md#the-seldom-code-os3sys).
+That code runs from main memory, which the processor can't reach while a DMA has the bus, and an interrupt may come
+in the middle of one.  The linker checks it: the dispatch, the kernal's handlers and the exports a driver may call
+from its handler are named in `HCP65Kernal.vcxproj`'s `SeldomForbidden`, and the link fails if anything they reach is
+seldom, naming the way there ([Seldom code](../../65c64/linking.md#seldom-code)).  A driver is linked apart from the
+kernal, so nothing checks that its handler calls only those exports ([Drivers](kernal.md#drivers)).
+
 **Stray devices.**  A device that interrupts with no handler would hold IRQ low for ever.  A board built on the
 Flags & Interrupt board comes out of reset with Enable clear, so a reset pulse silences it until a driver enables
 it again.  Resetting loses the board's state, which is why it is used only for strays, never to defer a board.
