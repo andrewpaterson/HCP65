@@ -6,5 +6,7 @@
 
 int UseOuter(int x)
 {
-	return Outer(x) * 3;
+	CScale	cScale;
+
+	return cScale.Scale(Outer(x));
 }

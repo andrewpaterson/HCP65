@@ -80,7 +80,10 @@ static void TestCPP65JobsAssertSame(CCPP65Builder* pcSerial, CCPP65Builder* pcPa
 // same program.  First.cpp is compiled again (Twice, in
 // Last.cpp, was exported after it), and so is Middle.cpp: the Outer it
 // inlines (exported in First.cpp's first turn) calls Twice too.  Main.cpp,
-// after Last.cpp, finds all of them.
+// after Last.cpp, finds all of them.  Middle.cpp calls a member template
+// defined outside its class with its declaration's default argument, which
+// its second compile finds on the definition
+// (CCPPInstantiator::DeclaredDefaultArguments).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65JobsProject(void)
