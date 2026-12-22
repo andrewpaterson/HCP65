@@ -117,10 +117,10 @@ copies a constant [`memcpy`] of up to 64 bytes in place ([`CPP65_INLINE_MEMCPY`]
 of the instruction.
 
 The moves first wrote the banks into the routines' own code, which ran in RAM.  But a program's threads share that
-code: a thread switched away between the write and the move's end came back to another thread's banks (HCP65's
-`Kernal/ThreadsPlan.txt` E2; threads.exe's ThreadsCopy tests it).  So each move now puts its `mvn` or `mvp` and an
-`rtl` on the stack and runs them there (about 80 cycles a move more than writing the code).  Nothing
-changes the code, so the routines are reentrant and hold no interrupts off.
+code: a thread switched away between the write and the move's end came back to another thread's banks
+(threads.exe's ThreadsCopy tests it).  So each move now puts its `mvn` or `mvp` and an `rtl` on the stack and runs
+them there (about 80 cycles a move more than writing the code).  Nothing changes the code, so the routines are
+reentrant and hold no interrupts off.
 
 The moves were measured in the Lib65 suites on the W65C816:
 
@@ -302,9 +302,9 @@ done, in cycles to sound on:
 The forward seek is in both the C++ and [`BaseLib/FatFileW65C816.asm`] (`SeekTo`).  The position's cluster is
 ambiguous only at the end of a file that fills its last cluster; then the walk starts from the first.
 
-**Only the reading in assembly (2026-12-11).**  The kernal now keeps code it seldom runs in main memory (`OS3.SYS`,
-HCP65's `Kernal/SeldomCodePlan.txt` D), so the assembly was pared down to what booting and reading need: mounting
-and unmounting, finding entries and querying directories, opening, seeking, reading and closing, and the caches.
+**Only the reading in assembly (2026-12-11).**  The kernal now keeps code it seldom runs in main memory
+(`OS3.SYS`), so the assembly was pared down to what booting and reading need: mounting and unmounting, finding
+entries and querying directories, opening, seeking, reading and closing, and the caches.
 
 The write path is the compiled C++ again: allocating and freeing clusters, creating, updating and freeing entries,
 writing, flushing and truncating a file, mkdir, delete and rename.  `FatVolume.cpp` and `FatFile.cpp` leave out, each

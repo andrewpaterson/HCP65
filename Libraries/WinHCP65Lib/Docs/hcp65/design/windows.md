@@ -5,7 +5,7 @@ WinHCP65Lib is WindowLib's back end for the HCP65 itself: a program built for th
 X11Lib's, and its windows, components and dialogs are WindowLib's own, unchanged
 ([Backends](../../libraries/windowlib/backends.md)).  The picture is the Video Board's, 320 by 240 with direct
 colour; the keys are the PS2 Board's, and the pointer is the kernal's ([The pointer](../screen.md#the-pointer)).  It
-was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part D).
+was built for the DRG viewer.
 
 ## What it is built from
 
@@ -121,11 +121,11 @@ first.  So the view keeps, for each [`WIN_HCP65_VIEW_BAND_ROWS`] rows, whether t
 ([`CWinHCP65View::GetDrawnRows`]), and only those rows are drawn over the frame.  A present says where the window was
 painted ([`CWinHCP65View::CanvasPainted`]), and only there is the canvas looked at again, the next time it is drawn.
 
-[`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the
-frame and the window over it, and nothing of the window is drawn again.  A program that says which part
-of the frame it changed has only that drawn (DRGViewPlan K3), with what the last show drew, as the frame drawn in is
-the one before the one shown ([`CWinHCP65Screen::Begin`]).  It is one rectangle.  A frame is shown from the
-view's top left at its own size, over black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
+[`CWinHCP65View::ShowFrame`] shows the view again after the program has changed its frame: the boards copy the frame
+and the window over it, and nothing of the window is drawn again.  A program that says which part of the frame it
+changed has only that drawn, with what the last show drew, as the frame drawn in is the one before the one shown
+([`CWinHCP65Screen::Begin`]).  It is one rectangle.  A frame is shown from the view's top left at its own size, over
+black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
 
 ### The font
 
@@ -262,9 +262,9 @@ changed (the view is under the window's canvas), and a frame is 16M (14M since t
 font).  Its kernal test checks each partial paint, once the menu is open, against painting all of the window
 ([`CWindow::SetVerifyRedraw`]): none differ.
 
-DRGView's window is no longer continuous (HCP65's `Kernal/ThreadsPlan.txt` G1).  It asks for its next tick with
-[`CWindow::RequestTick`], at once after a frame and every second while its loader's thread runs, so it waits for
-input between.  Continuous, its frames took the same and its loader longer.
+DRGView's window is no longer continuous.  It asks for its next tick with [`CWindow::RequestTick`], at once after a
+frame and every second while its loader's thread runs, so it waits for input between.  Continuous, its frames took the
+same and its loader longer.
 
 A second window, a dialog, is shown over the first as a window with an owner: the size it asks for, no bigger than
 the screen, in its middle ([`CWinHCP65Window`]).  DRGView's File > Open shows WindowLib's [`CFileChooser`] so (its

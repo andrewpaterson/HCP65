@@ -1,10 +1,9 @@
 # Drawing a Mesh on the Coprocessors
 
 Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's four
-W65C816s.  It was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part F), to show the small Goober walking,
-and is the start of a general renderer.  The host makes the tables from a scene; a geometry coprocessor turns the
-vertices, divides the rows the mesh covers into bands and sorts the triangles among them; pixel coprocessors fill
-the bands.
+W65C816s.  It was built for the DRG viewer, to show the small Goober walking, and is the start of a general renderer.
+The host makes the tables from a scene; a geometry coprocessor turns the vertices, divides the rows the mesh covers
+into bands and sorts the triangles among them; pixel coprocessors fill the bands.
 
 ## What it is built from
 
@@ -113,9 +112,8 @@ The long edge (top to bottom) carries x, depth, UV and light down the rows, and 
 other edge, so the steps across are the same whichever side it is.  A step is one multiply by a reciprocal; the long
 edge's values level with the middle corner are found with an 8 bit fraction.  A pixel nearer than the band's depth
 there takes the texel at its UV, lit by the light tables: a level (0 to 31) by a texel's 5 bit channel gives the
-channel lit, already in its place in a direct colour pixel (DRGViewPlan A1: red in bits 0 to 4, green 5 to 9, blue in
-28 levels plus 4 in 10 to 14).  The texture is three 64KB planes, so a texel's address is its v's whole part then
-its u's.
+channel lit, already in its place in a direct colour pixel (red in bits 0 to 4, green 5 to 9, blue in 28 levels plus 4
+in 10 to 14).  The texture is three 64KB planes, so a texel's address is its v's whole part then its u's.
 
 ## Measured
 
@@ -173,9 +171,9 @@ were before the poses were baked at their keys).  The poses are baked at the key
 Coprocessor Board is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
-The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1).  The window is made first.  While
-the loader reads the scene, makes the mesh's tables and bakes the poses, the window ticks once a second and its
-status line shows the stage (DRGView.cpp's TickLoad); the window's thread then loads the coprocessors.
+The scene is loaded on a thread of its own.  The window is made first.  While the loader reads the scene, makes the
+mesh's tables and bakes the poses, the window ticks once a second and its status line shows the stage (DRGView.cpp's
+TickLoad); the window's thread then loads the coprocessors.
 
 A bar in the middle of the view shows how far it has all got.  The reader, the mesh's tables and the baking tell it
 through a [`CWorkProgress`].  Each stage, and each part of one, has the share of the whole that it took of the small
@@ -189,8 +187,7 @@ the scene again at about 4.6MB, as the window keeps about 100KB more by then (it
 Freeing the scene shown (DRGView.cpp's FreeScene) unloads the coprocessor host too ([`CRaster65Host::Unload`]: the
 mesh is given up and the buffers freed, the coprocessors stopped but kept), or the second load ran out.
 
-Measured on the emulator (Release x64, 2026-12-15, after ThreadsPlan Q20 and with the bar; the host at 25MHz, to the
-nearest 2M cycles):
+Measured on the emulator (Release x64, 2026-12-15, with the bar; the host at 25MHz, to the nearest 2M cycles):
 
 | Stage | Cycles | Seconds |
 |---|---|---|
@@ -208,8 +205,8 @@ it.  It was 730M until the loader's progress was shown only when its second had 
 paint too, where the progress had moved again), and the walk made no `Ptr` for each component (WindowLib's drawing
 page).
 
-The stages measured three ways, before the bar (ThreadsPlan Q18), in millions of cycles, each before and after
-Libc65 had a 32 bit atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
+The stages measured three ways, before the bar, in millions of cycles, each before and after Libc65 had a 32 bit
+atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
 threads define and the scene loaded on the window's thread (DRGView.cpp's `DRG_VIEW_LOAD_HERE`); and without threads,
 where it loads on the window's thread too:
 
@@ -226,7 +223,7 @@ The threads build's own cost was mostly every pointer to an object read atomical
 (the interrupts held off between its two words, `__AtomicLoad32Word`) the threads build costs 0 to 9% over one
 without threads.
 
-The loader's thread costs 23 to 36% more again (ThreadsPlan Q20):
+The loader's thread costs 23 to 36% more again:
 
 - The loader's own pointer moves are no part of it: its objects are in an object system of its own, and every one
   of its 55,558 locked pointer moves took the way for those, as with the locking off.
@@ -242,9 +239,9 @@ no threads.  Opened a second time, the stages took 856M, 528M and 594M before th
 paints while it loads, which the window's thread doesn't make, are about 250M of what the stages take more than
 there (552M, 372M, 384M).
 
-Before Part K frames came at about 1.6 a second, measured with the test's partial paints checked (1.8 on 2026-12-12;
-1.4 before the menu bar and the status line, 0.8 with them until the window painted only what changed, 1.6 in the
-Jewel's sizes and Inter 14 before the HCP65's own: DRGViewPlan G1, D-5 and G2d-1).
+Before the coprocessors were overlapped and evenly loaded, frames came at about 1.6 a second, measured with the test's
+partial paints checked (1.8 on 2026-12-12; 1.4 before the menu bar and the status line, 0.8 with them until the window
+painted only what changed, 1.6 in the Jewel's sizes and Inter 14 before the HCP65's own).
 
 Where a frame goes on the host, the kernal's part too, shown as a person sees it (no partial paints checked): 20
 frames, an instruction at a time (TestHCP65Lib's `TEST_HCP65_DRGVIEW_FRAMES=<report>`, Release x64, 2026-12-16).  A
@@ -278,7 +275,7 @@ made cheap.  `TEST_HCP65_DRGVIEW_FRAMES_MOUSE=scene` profiles moves like these, 
 so the hovered button changes at each move; those reports count from one of the window's ticks to the next, so their
 cycles are a tick's.
 
-What made it so (DRGViewPlan Parts J and K), from 12.87M cycles, 0.51 s, 1.9 a second:
+What made it so, from 12.87M cycles, 0.51 s, 1.9 a second:
 
 | Change | A frame after it |
 |---|---|
@@ -298,5 +295,4 @@ the bone words were already made while the bands were drawn.  While he is turned
 
 ## Not done
 
-- The stars (particles), bumps, transparency and clipping at the near plane are not drawn (`DRGView/DRGViewPlan.txt`
-  F7).
+- The stars (particles), bumps, transparency and clipping at the near plane are not drawn.

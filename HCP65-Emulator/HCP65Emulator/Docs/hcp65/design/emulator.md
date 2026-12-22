@@ -82,8 +82,8 @@ On Mainboard Full the app makes MPU1 and MPU2 where the description fits them, e
 its own boards ([`CHCP65EmulatorApp::SetUpMachine`]), and the runner runs the three together
 ([`CHCP65EmulatorRunner::SetMachine`], [`CHCP65Machine`]); a reset is the machine's, after which MPU0's Processor Full
 Device holds the others until its kernal lets them go.  The debugger runs the whole machine, MPU1 and MPU2 its
-processors after MPU0 ([`CHCP65DebugTarget::SetMachine`], `MultiprocessingPlan.txt` D1).  The processors run in
-bursts, or an instruction each in turn in the exact mode (the description's `<Mainboard Interleave="Instruction">`,
+processors after MPU0 ([`CHCP65DebugTarget::SetMachine`]).  The processors run in bursts, or an instruction each in
+turn in the exact mode (the description's `<Mainboard Interleave="Instruction">`,
 [Running the processors together](hardware.md#running-the-processors-together)).
 
 `--fast` ([`CEmulatorRunner::SetFast`]) is for a test suite: the runner runs 100 ms of the HCP65's time at once
@@ -131,9 +131,9 @@ A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while there is
 the host's pointer does in it ([`CHCP65PS2Mouse::Point`], [`CEmulatorScreenDraw::PicturePoint`]; outside the picture
 the point is its nearest pixel).  The host's buttons and wheel are the mouse's.
 
-**The kernal's pointer is kept under the host's** ([`CHCP65PS2Mouse::Follow`], `Kernal/PointerPlan.txt` step 5).  The
-kernal tells MPU0's debug port where it keeps its pointer's place, and whether it shows it, as it starts, shows and
-hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
+**The kernal's pointer is kept under the host's** ([`CHCP65PS2Mouse::Follow`]).  The kernal tells MPU0's debug port
+where it keeps its pointer's place, and whether it shows it, as it starts, shows and hides it
+([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
 ([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
 kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
 even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
@@ -200,16 +200,15 @@ emulator's sources are a library that both mains link.
   gives a bank or starts or ends a process).  Each coprocessor is a processor with a space of its own after them, its
   watches its [`CFastW65C816`]'s, and its addresses aliased in physical memory where its board's window puts its 1MB,
   so the host writing a coprocessor's memory stops there too (the server fills the aliases again when a board's window
-  moves; `Kernal/CoprocessorDebugPlan.txt` D1).  On Mainboard Full (`Kernal/MultiprocessingPlan.txt` D1) the
-  processors are "MPU0", "MPU1" and "MPU2", then the coprocessors: each MPU has its own Kernel and User spaces ("MPU1
-  Kernel", "MPU1 User") after MPU0's "Kernel" and "User", and a breakpoint in every space is in each MPU's, as the
-  kernal is the same on each.  A process is named with its MPU above its ID (MPU1's process 5 is `$105`), so a
-  process's breakpoints go to its MPU's User space whichever MPU's User space they are given in.  The whole machine
-  ([`CHCP65Machine`]) runs; a step of an MPU runs the machine a cycle at a time until that MPU has finished an
-  instruction, another MPU stopping at a breakpoint ending it.  Instructions are decoded by what the assembler knows
-  ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a device address reads `$FF`
-  and a write stops at it.  User mode's memory is read through the remap table of the process the processor board
-  names, so a stop in a kernal call can read its caller's stack.
+  moves).  On Mainboard Full the processors are "MPU0", "MPU1" and "MPU2", then the coprocessors: each MPU has its
+  own Kernel and User spaces ("MPU1 Kernel", "MPU1 User") after MPU0's "Kernel" and "User", and a breakpoint in every
+  space is in each MPU's, as the kernal is the same on each.  A process is named with its MPU above its ID (MPU1's
+  process 5 is `$105`), so a process's breakpoints go to its MPU's User space whichever MPU's User space they are
+  given in.  The whole machine ([`CHCP65Machine`]) runs; a step of an MPU runs the machine a cycle at a time until
+  that MPU has finished an instruction, another MPU stopping at a breakpoint ending it.  Instructions are decoded by
+  what the assembler knows ([`CAsmW65C816DebugDecoder`]).  Memory is read and written without touching devices: a
+  device address reads `$FF` and a write stops at it.  User mode's memory is read through the remap table of the
+  process the processor board names, so a stop in a kernal call can read its caller's stack.
 - The processes and modules come from the kernal itself: it tells [`CHCP65DebugPort`] of each process it starts and
   ends and each driver it loads, with `WDM` ([The Hardware](hardware.md#debugging-aids)).  While a debugger
   watches, a process started stops the run before its first instruction, and a driver loaded before any of its code
@@ -218,8 +217,8 @@ emulator's sources are a library that both mains link.
   user mode as a process ID of its own, which the kernal tells the debug port of, but it isn't a process: no user
   mode breakpoint or data watch stops in it, and a step that enters it runs the whole of it to the kernel mode
   instruction after ([`CHCP65DebugTarget::Step`]), so stepping over or out of a kernal call that copies never stops
-  there (`LowBanksPlan.txt` C4).  A physical watch the copier writes is held until the kernal sets the program's
-  process again, and stops there, in the kernal ([`CHCP65::SetProcessID`]).
+  there.  A physical watch the copier writes is held until the kernal sets the program's process again, and stops
+  there, in the kernal ([`CHCP65::SetProcessID`]).
 - Reset from the File menu goes through the debugger when there is one, so the debugger can tell its client.
 - A profiled session ([Profiling](../../ide/design/debugger.md#profiling)) gives the HCP65 the debugger's profilers
   ([`CHCP65::SetProfilers`]) while one counts in kernel or user mode, and its run loop then takes each step through

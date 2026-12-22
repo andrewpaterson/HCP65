@@ -66,15 +66,14 @@ before the Native Latch, the device slots, and in user mode the bank remap throu
 exception is the common case: in kernel mode after the swap, MPU RAM is the processor's own flat block (its "hole"
 is closed), so the kernal's accesses to MPU RAM cost no callback.
 
-Main memory is the machine's, not the processor's ([`CHCP65MainMemory`], `MultiprocessingPlan.txt` B1): a processor
-alone (the Small Mainboard) has one of its own, and the Full Mainboard's three processors share one
-([`CHCP65::SetMainMemory`]).  The memory boards are in the first processor's sockets, as only MPU0's have the window
-selects.  Main memory is a table of 256 bank pointers ([`CHCP65MainMemory::Map`]), filled from each memory board's chips
-([`CHCP65Device::GetMemoryChip`]) at the window the main memory channel gives its socket.  It is mapped again when
-a board is plugged in or the channel is written.  A bank no chip answers reads `$FF` and drops writes; two sockets
-in one window answer in the channel's socket order.  A chip whose writes its board must see (the Video Board's,
-while a pixel write also writes its palette byte) is marked watched and its writes go to
-[`CHCP65Device::WriteMemoryChip`].
+Main memory is the machine's, not the processor's ([`CHCP65MainMemory`]): a processor alone (the Small Mainboard) has
+one of its own, and the Full Mainboard's three processors share one ([`CHCP65::SetMainMemory`]).  The memory boards
+are in the first processor's sockets, as only MPU0's have the window selects.  Main memory is a table of 256 bank
+pointers ([`CHCP65MainMemory::Map`]), filled from each memory board's chips ([`CHCP65Device::GetMemoryChip`]) at the
+window the main memory channel gives its socket.  It is mapped again when a board is plugged in or the channel is
+written.  A bank no chip answers reads `$FF` and drops writes; two sockets in one window answer in the channel's
+socket order.  A chip whose writes its board must see (the Video Board's, while a pixel write also writes its palette
+byte) is marked watched and its writes go to [`CHCP65Device::WriteMemoryChip`].
 
 The MPU ROM is the boot loader's image ([`CHCP65::LoadROM`]); writes to it are ignored.
 
@@ -155,7 +154,7 @@ Contention is main memory's ([`CHCP65MainMemory::SetContention`]).  On Mainboard
 clears it ([`CHCP65MainMemory::Reset`]).
 
 Neither mainboard drives a processor's `~ABORT`; each is only pulled up.  The abort boards find two masters on main
-memory at once, nothing more (read 2026-12-10, `MultiprocessingPlan.txt` B6).
+memory at once, nothing more (their schematics, read 2026-12-10).
 
 Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator).  A board
 masters the bus in the slot of the processor whose socket it is in, so a DMA meets only that processor:
@@ -169,7 +168,7 @@ the emulator stands for them.
 
 Each processor's device 7 is on Mainboard Full itself: MPU0's is the Processor Full Device, and MPU1's and MPU2's a
 Processor Small Device ([`CHCP65ProcessorFullDevice`], [`CHCP65ProcessorSmallDevice`]).  They are modelled from
-their schematics as intended (`MultiprocessingPlan.txt` H5, B3).
+their schematics as intended.
 
 [`CHCP65Mainboard`] makes them, as they aren't in the description.  It links them when it plugs in each processor
 ([`CHCP65Mainboard::PlugIn`]), and gives each processor its identifier, NMI State's D6 and D7, from the mainboard's
@@ -220,13 +219,13 @@ written back keeps its `<Clock>` tag as read.
 
 ### Running the processors together
 
-[`CHCP65Machine`] runs a machine's processors with their shared main memory (`MultiprocessingPlan.txt` B4).  They
-keep one clock: [`CHCP65Machine::Run`] gives each in turn a burst of cycles up to the same time, 256 by default, or
-one in the exact mode (the description's `Interleave="Instruction"`), in which each runs an instruction and waits for
-the others, so the one furthest behind goes next.  The W65C816 model runs whole instructions, so that is exact to an
-instruction: enough to show races between processors on main memory, not the order of cycles inside two
-instructions.  A processor held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a
-physical watch or a stop in one processor ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]).
+[`CHCP65Machine`] runs a machine's processors with their shared main memory.  They keep one clock:
+[`CHCP65Machine::Run`] gives each in turn a burst of cycles up to the same time, 256 by default, or one in the exact
+mode (the description's `Interleave="Instruction"`), in which each runs an instruction and waits for the others, so
+the one furthest behind goes next.  The W65C816 model runs whole instructions, so that is exact to an instruction:
+enough to show races between processors on main memory, not the order of cycles inside two instructions.  A processor
+held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a physical watch or a stop in
+one processor ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]).
 
 ### The SD Card Board
 
@@ -279,8 +278,8 @@ bytes.
   kept through resets and isn't filled in fill mode.
 - **Running.**  A coprocessor runs while it is fitted, CRun *n* is 0, its `~Reset` is high and CAccess *n* is 0.
   Released from reset, it reads its reset vector when it next runs.  On the board a coprocessor clocked without its
-  memory would read an empty bus; software never lets that happen (`CoprocessorPlan.txt` H8), so the emulator holds
-  it still.
+  memory would read an empty bus; software never lets that happen (it sets CRun in one write and changes CAccess in a
+  later one), so the emulator holds it still.
 - **INT.**  Touching `$xF:FFFF`, a read or a write, sets INT *n* (the Coprocessor Support's decode; the hole in its
   flat block catches it at any mirror).  The board interrupts while Enable, the interrupt enable and any INT are on:
   the Flags & Interrupt's latch is set on every Main CLK while `~INT` is low, so Clear Interrupt alone doesn't quieten
@@ -298,8 +297,8 @@ bytes.
   enabled breakpoint, or reads or writes a watched address, is hit ([`CHCP65CoprocessorBoard::IsHit`]) and ends the
   CPU's run after its instruction, so the whole machine stops; while a running one has either,
   [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every [`HCP65_COPROCESSOR_QUANTUM`] cycles too, and with neither
-  the board runs at full speed (`Kernal/CoprocessorDebugPlan.txt` D1-D2).  One whose program is counted
-  ([`CHCP65CoprocessorBoard::SetProfiler`], P2) runs an instruction at a time, each described to the profiler.
+  the board runs at full speed.  One whose program is counted ([`CHCP65CoprocessorBoard::SetProfiler`]) runs an
+  instruction at a time, each described to the profiler.
 
 In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
 `ClockRate` (in Hz, default 36000000):

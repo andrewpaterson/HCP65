@@ -274,9 +274,8 @@ simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, to start wit
 
 ### Seldom code
 
-[`CAsm65Linker::SetSeldom`] (2026-12-11, `Kernal/SeldomCodePlan.txt` Part A) is for the W65C816 kernal's seldom used
-code, kept in a bank of main memory and chosen by hand as seldom entries.  It is built on the lazy and relocatable
-links ([`Asm65LinkerSeldom.cpp`]):
+[`CAsm65Linker::SetSeldom`] is for the W65C816 kernal's seldom used code, kept in a bank of main memory and chosen by
+hand as seldom entries.  It is built on the lazy and relocatable links ([`Asm65LinkerSeldom.cpp`]):
 
 - The sections are marked by a third walk ([`EAsm65Walk`]): the used one, the early one (not through a late or seldom
   entry) and the reached one (not through a seldom entry).  Used text and rodata not reached are seldom.  Rodata goes
