@@ -11,8 +11,9 @@ CClassPages).  The symbol table's hcp65index run prints those facts and draws th
 (symbol_table.py: one index for the table, the class links and the class pages), kept in Website/.classes until a
 repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
-Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: a table of its described
-classes in alphabetical order with their header comments, put last in the library's nav section (DocsPlan.txt J,
+Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: its described classes
+with their header comments, under headings for their headers' filters in the project as Solution Explorer shows them
+(Source or Assembly at the top left out), put last in the library's nav section (DocsPlan.txt J,
 question 13).  The class pages themselves are not in the nav, which would grow with every class described; on_nav
 makes the Classes section each one's parent, so its breadcrumbs lead back through it.
 
@@ -876,17 +877,94 @@ def page_text(found, facts, texts, ranges, links=None):
     return '\n'.join(page.lines) + '\n'
 
 
-def index_text(library, facts):
-    """A library's Classes page (libraries/<library>/classes/index.md): a table of its described classes in
-    alphabetical order, each linking to its page (a helper to its section of its main class's page), with its header
-    comment."""
+# The filters that hold a project's sources as a whole, left out of a Classes page's headings.
+TOP_FILTERS = ('source', 'assembly')
+
+
+class HeaderFilters:
+    """Each header's filter in the project that lists it, from that project's .vcxproj.filters: the project is the
+    nearest one at or above the header's folder that has it.  A header's filter is its levels, Source or Assembly at
+    the top left out; [] for none."""
+    def __init__(self, root=None):
+        self.root = root or site_sources.ROOT
+        self.projects = {}              # a .vcxproj.filters -> {the header's real path: its filter}
+
+    def read(self, path):
+        import xml.etree.ElementTree as ElementTree
+        found = {}
+        try:
+            tree = ElementTree.parse(path)
+        except (OSError, ElementTree.ParseError):
+            return found
+        folder = os.path.dirname(path)
+        for element in tree.getroot().iter():
+            if not element.tag.endswith('}ClInclude') and element.tag != 'ClInclude':
+                continue
+            include = element.get('Include')
+            if not include:
+                continue
+            levels = []
+            for child in element:
+                if child.tag.endswith('Filter') and child.text:
+                    levels = [level for level in child.text.strip().split('\\') if level]
+            real = os.path.normcase(os.path.normpath(os.path.join(folder, include.replace('\\', '/'))))
+            found[real] = levels
+        return found
+
+    def __call__(self, header):
+        real = os.path.normcase(os.path.normpath(os.path.join(self.root, header)))
+        folder = os.path.dirname(real)
+        top = os.path.normcase(os.path.normpath(self.root))
+        while True:
+            try:
+                names = sorted(name for name in os.listdir(folder) if name.endswith('.vcxproj.filters'))
+            except OSError:
+                names = []
+            for name in names:
+                path = os.path.join(folder, name)
+                if path not in self.projects:
+                    self.projects[path] = self.read(path)
+                levels = self.projects[path].get(real)
+                if levels is not None:
+                    if levels and levels[0].lower() in TOP_FILTERS:
+                        levels = levels[1:]
+                    return levels
+            above = os.path.dirname(folder)
+            if folder == top or above == folder:
+                return []
+            folder = above
+
+
+def index_text(library, facts, filters=None):
+    """A library's Classes page (libraries/<library>/classes/index.md): its described classes by their headers'
+    filters in the project, as Solution Explorer shows them (DocsPlan.txt J).  A heading for each filter level, the
+    top Source or Assembly left out, each with a table of the classes whose headers are directly in it, then the
+    filters in it; a filter that holds no described class, itself or below, is left out.  Filters are in alphabetical
+    order whatever the case, and classes by their headers' names, then as their header declares them.  Each class
+    links to its page (a helper to its section of its main class's page), with its header comment."""
+    filters = filters or HeaderFilters()
     lines = ['---', 'title: Classes', '---', '', '# Classes', '',
-             'The classes this library\'s pages describe, each with its header\'s comment.', '',
-             '| Class | Description |', '|---|---|']
-    found = [part for key, part in facts.classes.items() if part.library == library]
-    for part in sorted(found, key=lambda part: part.key.lower()):
-        target = '%s.md' % part.key if part.main is None else '%s.md#%s' % (part.main, slug(part.key))
-        lines.append('| [%s](%s) | %s |' % (part.key, target, cell(comment_of(part))))
+             'The classes this library\'s pages describe, under their headers\' filters in the library\'s project as '
+             'Solution Explorer shows them, each with its header\'s comment.']
+    tree = {'classes': [], 'filters': {}}
+    for part in (part for key, part in facts.classes.items() if part.library == library):
+        node = tree
+        for level in filters(part.header):
+            node = node['filters'].setdefault(level, {'classes': [], 'filters': {}})
+        node['classes'].append(part)
+
+    def add(node, depth):
+        if node['classes']:
+            lines.extend(['', '| Class | Description |', '|---|---|'])
+            for part in sorted(node['classes'], key=lambda part: (os.path.basename(part.header).lower(), part.line,
+                                                                  part.key.lower())):
+                target = '%s.md' % part.key if part.main is None else '%s.md#%s' % (part.main, slug(part.key))
+                lines.append('| [%s](%s) | %s |' % (part.key, target, cell(comment_of(part))))
+        for name in sorted(node['filters'], key=lambda name: name.lower()):
+            lines.extend(['', '%s %s' % ('#' * min(6, depth + 2), name)])
+            add(node['filters'][name], depth + 1)
+
+    add(tree, 0)
     return '\n'.join(lines) + '\n'
 
 

@@ -390,16 +390,52 @@ class TestInherited(unittest.TestCase):
 
 class TestClassesPage(unittest.TestCase):
     def test_index(self):
-        #A library's Classes page lists its described classes alphabetically, a helper linking to its section of its
-        #main class's page, each with its header comment on one line.
+        #A library's Classes page lists its described classes in their header's order, a helper linking to its section
+        #of its main class's page, each with its header comment on one line.  A header in no filter is in the table
+        #under the page's title.
         facts, errors = class_pages.parse(FACTS)
         self.assertEqual('\n'.join(['---', 'title: Classes', '---', '', '# Classes', '',
-                                    'The classes this library\'s pages describe, each with its header\'s comment.', '',
+                                    'The classes this library\'s pages describe, under their headers\' filters in the '
+                                    'library\'s project as Solution Explorer shows them, each with its header\'s comment.', '',
                                     '| Class | Description |', '|---|---|',
-                                    '| [CLong](CLong.md) | A comment over two lines. |',
+                                    '| [STile](CTileGrid.md#stile) | A tile\'s place in a grid. |',
                                     '| [CTileGrid](CTileGrid.md) | A grid of tiles. |',
-                                    '| [STile](CTileGrid.md#stile) | A tile\'s place in a grid. |']) + '\n',
-                         class_pages.index_text('lib', facts))
+                                    '| [CLong](CLong.md) | A comment over two lines. |']) + '\n',
+                         class_pages.index_text('lib', facts, lambda header: []))
+
+    def test_index_filters(self):
+        #A heading for each filter level, deeper ones deeper headings, a filter's own table before the filters in it,
+        #and filters alphabetical whatever the case.
+        facts, errors = class_pages.parse(FACTS)
+        facts.classes['CLong'].header = 'Lib/Long.h'
+        filters = {'Lib/Maps.h': ['Data', 'maps'], 'Lib/Long.h': ['Data']}
+        text = class_pages.index_text('lib', facts, lambda header: filters[header])
+        self.assertEqual(['## Data', '| [CLong](CLong.md) | A comment over two lines. |', '### maps',
+                          '| [STile](CTileGrid.md#stile) | A tile\'s place in a grid. |',
+                          '| [CTileGrid](CTileGrid.md) | A grid of tiles. |'],
+                         [line for line in text.split('\n') if line.startswith('#') and not line.startswith('# ') or line.startswith('| [')])
+
+    def test_header_filters(self):
+        #A header's filter is the nearest project's at or above it that lists it, Source or Assembly at the top left
+        #out; a header no project lists has none.
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, 'Lib', 'Maps'))
+            with open(os.path.join(root, 'Lib', 'Lib.vcxproj.filters'), 'w') as file:
+                file.write('<?xml version="1.0" encoding="utf-8"?>\n'
+                           '<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">\n'
+                           '  <ItemGroup>\n'
+                           '    <ClInclude Include="Maps\\Maps.h">\n      <Filter>Source\\Data\\Maps</Filter>\n    </ClInclude>\n'
+                           '    <ClInclude Include="Long.h">\n      <Filter>Assembly\\Long</Filter>\n    </ClInclude>\n'
+                           '    <ClInclude Include="Plain.h">\n      <Filter>Other</Filter>\n    </ClInclude>\n'
+                           '    <ClInclude Include="Bare.h" />\n'
+                           '  </ItemGroup>\n</Project>\n')
+            filters = class_pages.HeaderFilters(root)
+            self.assertEqual(['Data', 'Maps'], filters('Lib/Maps/Maps.h'))
+            self.assertEqual(['Long'], filters('Lib/Long.h'))
+            self.assertEqual(['Other'], filters('Lib/Plain.h'))
+            self.assertEqual([], filters('Lib/Bare.h'))
+            self.assertEqual([], filters('Lib/Unlisted.h'))
 
     def test_nav(self):
         #The Classes section goes last in the library's own section, once, however deep the section is: its index
