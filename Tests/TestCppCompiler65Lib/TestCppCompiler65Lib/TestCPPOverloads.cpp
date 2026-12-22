@@ -243,6 +243,19 @@ void TestCPPOverloadsUsingTemplates(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An array passed to a function whose parameter is a reference to an array
+// binds the array itself, not a pointer to its first element ([dcl.init.ref]
+// 5).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsArrayReference(void)
+{
+	AssertInt(7, TestCPP65Main("int G(int (&r)[3]) { return r[1]; }\nint main() { int a[3]; a[0] = 1; a[1] = 7; a[2] = 9; return G(a); }"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPOverloads(void)
@@ -260,6 +273,7 @@ void TestCPPOverloads(void)
 	TestCPPOverloadsBasesAndConversions();
 	TestCPPOverloadsTemplates();
 	TestCPPOverloadsUsingTemplates();
+	TestCPPOverloadsArrayReference();
 	TestCPPDeduction();
 	TestCPPSpecialisationMatch();
 
