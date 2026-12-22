@@ -167,7 +167,7 @@ KernalScreenBlit(&sBlit);
 ```
 
 The stage's rows inside her rectangle take about 99,000 cycles that way, and her frame 144,000: a
-frame in about 10ms, so she walks 60 steps a second.
+frame in about 12ms on the emulator's 20MHz processor, so she walks 60 steps a second.
 
 ### Clipping
 
