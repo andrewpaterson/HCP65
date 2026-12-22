@@ -269,7 +269,9 @@ def parse(text):
             facts.classes[fields[1]] = Class(fields[1], fields[3], int(fields[4]), main=fields[2])
             facts.order.append(fields[1])
         elif kind == 'comment' and len(fields) == 3 and fields[1] in facts.classes:
-            facts.classes[fields[1]].comment.append(fields[2])
+            #A //Facility: line (check_facilities.py's mark) is in the comment block and isn't the header comment.
+            if not fields[2].startswith('Facility:'):
+                facts.classes[fields[1]].comment.append(fields[2])
         elif kind == 'design' and len(fields) == 3 and fields[1] in facts.classes:
             facts.classes[fields[1]].design = fields[2]
         elif kind == 'member' and len(fields) in (7, 8) and fields[1] in facts.classes:

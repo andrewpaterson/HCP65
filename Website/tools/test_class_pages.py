@@ -134,6 +134,13 @@ class TestCheck(unittest.TestCase):
         self.assertEqual([('Lib/Maps.h', 38, 'CLong\'s header comment is more than one line: keep its first sentence there and '
                            'move the rest into Lib/Maps.md')], errors)
 
+    def test_facility_mark(self):
+        #A class marked as a facility has two comment lines above it: the mark isn't its header comment.
+        facts, errors = class_pages.parse(FACTS.replace('comment\tCTileGrid\tA grid of tiles.',
+                                                        'comment\tCTileGrid\tA grid of tiles.\n'
+                                                        'comment\tCTileGrid\tFacility: Grids kept from use to use'))
+        self.assertEqual(['A grid of tiles.'], facts.classes['CTileGrid'].comment)
+
     def test_comment_too_wide(self):
         #A header comment longer than COMMENT_LIMIT would wrap on the Classes page; one as long as it doesn't.
         facts, errors = class_pages.parse(FACTS)
