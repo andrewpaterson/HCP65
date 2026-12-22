@@ -428,7 +428,7 @@ QF7 (found building QF4, 2026-12-22) A partition that ends on a card's last sect
     SdFat's formatter fills a card to its last whole cluster, so a card it formatted can end there.  mkfs's
     partitions stop a sector short and mount.  Recommended: (a) mount it, in the C++ and the assembly, with a test.
     (b) Leave it.
-    Answered (a), 2026-12-22: not built yet.
+    Answered (a), 2026-12-22.  Built 2026-12-22 (TestFatFormat's TestFatFormatPartitionToLastSector).
 QF5 (Part F4, 2026-12-12) mkfs formats a mounted card without asking, unless a file on it is open.  Recommended: (a)
     the shell asks to confirm, showing the label and used space, unless given -y; the kernal call as built.  (b) Keep
     it.  (c) The kernal refuses a mounted card.
