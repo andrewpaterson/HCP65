@@ -61,6 +61,15 @@
 //W65C816.
 #define TEST_PROJECT65_MAX_STEPS		6000000000ULL
 
+//The tests kept in though they run past TEST_PROJECT65_MAX_STEPS, each with the instructions it may run instead (on
+//either processor).  TestRichView runs 6,500 to 7,000 million on the W65C816 (2026-12-22; 27.6G cycles).
+struct STestProject65Steps
+{
+	const char*	szTest;
+	uint64		uiMaxSteps;
+};
+static STestProject65Steps gasTestProject65LongTests[] = { { "TestRichView", 9000000000ULL }, { NULL, 0 } };
+
 //How many programs run side by side, each on its own thread with its own emulator and copy of the test project's
 //directory (TEST_PROJECT65_RUNS=n, 1 for one after another).  The profile, TEST_PROJECT65_CYCLES and
 //TEST_PROJECT65_TRACE run them one after another.
@@ -780,12 +789,13 @@ static CAsm65Memory* TestProject65Load(CCPP65Builder* pcBuilder)
 // in szDirectory, and kills the memory.  pszConsole gets what it printed,
 // and pszFaults a W65C816 program's stores to a caller's stack
 // (TestProject65RunW65C816; not when it is timed, TEST_PROJECT65_RUN_TIME).
+// szTest is the test it runs, for its instructions' limit.
 // szMap is its link's map, to name where it stopped; pcBuilder its builder,
 // for the profile (whose programs run one at a time).  Returns true if main
 // returned.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestProject65Run(CCPP65Builder* pcBuilder, CAsm65Memory* pcMemory, const char* szMap, const char* szDirectory, CChars* pszConsole, CChars* pszFaults)
+static bool TestProject65Run(CCPP65Builder* pcBuilder, CAsm65Memory* pcMemory, const char* szTest, const char* szMap, const char* szDirectory, CChars* pszConsole, CChars* pszFaults)
 {
 	CAsm65HostFiles		cHostFiles;
 	CFast65C64			cMPU;
@@ -797,9 +807,21 @@ static bool TestProject65Run(CCPP65Builder* pcBuilder, CAsm65Memory* pcMemory, c
 	bool				bReturned;
 	bool				bW65C816;
 	clock_t				iStart;
+	size				i;
 
 	//TEST_PROJECT65_STEPS (millions of instructions) gives a slow test longer, for timing it.
-	uiMaxSteps = getenv("TEST_PROJECT65_STEPS") ? (uint64)strtoul(getenv("TEST_PROJECT65_STEPS"), NULL, 10) * 1000000 : TEST_PROJECT65_MAX_STEPS;
+	uiMaxSteps = TEST_PROJECT65_MAX_STEPS;
+	for (i = 0; gasTestProject65LongTests[i].szTest; i++)
+	{
+		if (StringCompare(gasTestProject65LongTests[i].szTest, szTest) == 0)
+		{
+			uiMaxSteps = gasTestProject65LongTests[i].uiMaxSteps;
+		}
+	}
+	if (getenv("TEST_PROJECT65_STEPS"))
+	{
+		uiMaxSteps = (uint64)strtoul(getenv("TEST_PROJECT65_STEPS"), NULL, 10) * 1000000;
+	}
 	bW65C816 = gpcTestProject65Target == TestTargetW65C816();
 	pcMemory->SetConsole(pszConsole);
 	cHostFiles.Init();
@@ -973,7 +995,7 @@ static void TestProject65RunProgram(void* pvData)
 
 	psProgram = (STestProject65Program*)pvData;
 	psWorkers = psProgram->psWorkers;
-	psProgram->bReturned = TestProject65Run(NULL, psProgram->pcMemory, psProgram->szMap.Text(), psWorkers->aszDirectories[psProgram->uiWorker].Text(), &psProgram->szConsole, &psProgram->szFaults);
+	psProgram->bReturned = TestProject65Run(NULL, psProgram->pcMemory, psProgram->szExpected.Text(), psProgram->szMap.Text(), psWorkers->aszDirectories[psProgram->uiWorker].Text(), &psProgram->szConsole, &psProgram->szFaults);
 	psProgram->pcMemory = NULL;
 	psWorkers->cMutex.Lock();
 	psWorkers->abBusy[psProgram->uiWorker] = false;
@@ -1258,7 +1280,7 @@ void TestProject65RunTests(STestProject65* psProject)
 					//With each program's cycles (TestProject65Run), its size: the bytes of its linked image.
 					printf("SIZE %llu %s\n", (unsigned long long)cBuilder.GetOutput()->NumBytes(), aszTests.GetText(i));
 				}
-				psProgram->bReturned = TestProject65Run(&cBuilder, psProgram->pcMemory, psProgram->szMap.Text(), sWorkers.aszDirectories[0].Text(), &psProgram->szConsole, &psProgram->szFaults);
+				psProgram->bReturned = TestProject65Run(&cBuilder, psProgram->pcMemory, psProgram->szExpected.Text(), psProgram->szMap.Text(), sWorkers.aszDirectories[0].Text(), &psProgram->szConsole, &psProgram->szFaults);
 				psProgram->pcMemory = NULL;
 			}
 			else
