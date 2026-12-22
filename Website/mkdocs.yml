@@ -251,6 +251,7 @@ nav:
           - Memory: libraries/baselib/memory.md
           - Numbers and Lines: libraries/baselib/numbers-and-lines.md
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md
+          - Types and Objects: libraries/baselib/types.md
           - Errors and Logging: libraries/baselib/errors.md
           - Files: libraries/baselib/files.md
           - Chunk and Pack Files: libraries/baselib/pack-files.md
