@@ -110,6 +110,59 @@ int main()
 	return r;
 }
 
+### TempLocalParameterHidesNamespaceName | 7 | 14.6.1 [temp.local] p8: in a member defined outside its class template's namespace, a template parameter's name hides that namespace's member of the name, and a global of the name
+namespace N { struct C { char c[4]; }; template<class T> struct B { int f(T); int g(); }; }
+struct G { char c[8]; };
+template<class U> struct S { int F(); };
+template<class C> int N::B<C>::f(C) { C b; return sizeof(b); }
+template<class G> int N::B<G>::g() { return sizeof(G); }
+template<class G> int S<G>::F() { G x; return sizeof(x); }
+int main()
+{
+	int r = 0;
+	N::B<char> b;
+	if (b.f('a') == 1) r += 1;
+	if (b.g() == 1) r += 2;
+	S<short> s;
+	if (s.F() == sizeof(short)) r += 4;
+	return r;
+}
+
+### TempLocalOutsideMemberOwnParameters | 15 | 3.3.9 [basic.scope.temp] p1, 14.5.5.3 [temp.class.spec.mfunc] p1: a member of a partial specialisation defined outside it has the definition's template parameters, whatever the primary template names its own: T<A...> and T<A> are instances of a template template parameter T, in an expression and in a type, where the primary's T is a type
+template<class T> struct S { static int F(); };
+template<template<class...> class T, class... A> struct S<T<A...>>
+{
+	static int F();
+	static int H();
+	static int I() { return T<A...>::G(); }
+};
+template<template<class...> class T, class... A> int S<T<A...>>::F() { return T<A...>::G(); }
+template<template<class...> class T, class... A> int S<T<A...>>::H() { T<A...>* p = 0; return (p == 0) + sizeof...(A); }
+template<class... A> struct W { static int G() { return 2; } };
+template<class T> struct R { static int F(); };
+template<template<class> class T, class A> struct R<T<A>> { static int F(); };
+template<template<class> class T, class A> int R<T<A>>::F() { return T<A>::G(); }
+template<class A> struct V { static int G() { return 4; } };
+int main()
+{
+	int r = 0;
+	if (S<W<int>>::F() == 2) r += 1;
+	if (S<W<int, char>>::H() == 3) r += 2;
+	if (S<W<int>>::I() == 2) r += 4;
+	if (R<V<int>>::F() == 4) r += 8;
+	return r;
+}
+
+### TempLocalClassParameterNameOutsideRefused | REFUSED | 3.3.9 [basic.scope.temp] p1: a class template's name for its parameter isn't declared in a member defined outside it, which names its own
+template<class X> struct S { int F(); };
+template<class T> int S<T>::F() { X x = 3; return x; }
+int main() { S<int> s; return s.F(); }
+
+### TempLocalEnclosingParameterNameOutsideRefused | REFUSED | 3.3.9 [basic.scope.temp] p1: nor is the name an enclosing class template gives its parameter, in a member of its member class defined outside it
+template<class T> struct Outer { struct In { int G(); }; };
+template<class U> int Outer<U>::In::G() { T t = 3; return t; }
+int main() { Outer<int>::In i; return i.G(); }
+
 ### TempInstMembersOnDemand | 15 | 14.7.1 [temp.inst] p1-p3, p11: a class template specialisation's member functions, static members' initialisers and default arguments are instantiated only when used; the class only when it must be complete
 template<class T> struct A
 {
