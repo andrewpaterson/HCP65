@@ -230,26 +230,27 @@ tick.
 
 ## Measured
 
-`wintest.exe`'s label and text field on the emulated machine (TestHCP65Lib Release x64, 2026-12-11; cycles to the
-nearest two million, seconds at the board's 25 MHz):
+`wintest.exe`'s label and text field on the emulated machine (TestHCP65Lib Release x64, 2026-12-22; where a part
+moved, its 2026-12-11 figure is the last in its brackets; cycles to the nearest two million, seconds at the board's
+25 MHz):
 
 | Part | Cycles | Seconds |
 |---|---|---|
-| The kernal's boot and the program's load (1.2 MB; 241M before the Window machine had a UART Board, whose driver is loaded at boot) | 252M | 10.1 |
-| The font read (648M, 25.9 s, as SupportLib's three files with a colour PNG; now one file) | 44M | 1.8 |
-| The Jewel dark theme made (1,404M, 56.2 s, when its images were drawn; now read from the card) | 32M | 1.3 |
+| The kernal's boot and the program's load (1.2 MB; 241M before the Window machine had a UART Board, whose driver is loaded at boot; 252M) | 288M | 11.5 |
+| The font read (648M, 25.9 s, as SupportLib's three files with a colour PNG; now one file; 44M) | 46M | 1.8 |
+| The Jewel dark theme made (1,404M, 56.2 s, when its images were drawn; now read from the card; 32M) | 40M | 1.6 |
 | The label and the text field made and laid out | 36M | 1.4 |
-| The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read) | 30M | 1.2 |
-| WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated) | 136M | 5.4 |
-| The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented; 52M while text went through a scratch image) | 46M | 1.8 |
-| A typed character drawn (60M, 2.4 s; 36M through the scratch image) | 32M | 1.3 |
+| The keyboard and mouse described and made (from the tables; 1,290M, 51.6 s, when the XML was read; 30M) | 26M | 1.0 |
+| WindowLib's standard chords made for them (636M, 25.4 s, while each comparison of two chords allocated; 136M) | 134M | 5.4 |
+| The window first shown (76M, 3.0 s, when its canvas was colours converted as it was presented; 52M while text went through a scratch image; 46M) | 26M | 1.0 |
+| A typed character drawn (60M, 2.4 s; 36M through the scratch image; 32M) | 26M | 1.0 |
 
-The start is 23 seconds (576M cycles, the rows above the typed character), 10 of them the kernal's boot and the
-program's load, and a key takes over a second to show: neither is usable yet.  Each new chord is compared with every
-chord made before it (16,110 comparisons for 180 chords: [`CInputChords::FindMatchingChord`]); a comparison no longer
-allocates.  Where the cycles go inside each part is only partly measured.  The profile of the same run (4,259M cycles
-in all): the window's show with its repaints is 158M, of which three paints are 140M and the conversion to the
-screen's pixels 40M for 230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries,
+The start is 24 seconds (596M cycles, the rows above the typed character), 11.5 of them the kernal's boot and the
+program's load, and a key takes about a second to show: both are too slow to use the window.  Each new chord is
+compared with every chord made before it (16,110 comparisons for 180 chords: [`CInputChords::FindMatchingChord`]); a
+comparison no longer allocates.  Where the cycles go inside each part is only partly measured.  The profile of the
+2026-12-11 run (4,259M cycles in all): the window's show with its repaints is 158M, of which three paints are 140M
+and the conversion to the screen's pixels 40M for 230,496 pixels, about 173 cycles each (that profile is from before the canvases were entries,
 and the conversion is gone); one of the theme's images, the eye, is 351M.
 
 A window paints all of itself each time unless it is told to paint partially ([`CWindow::SetPartialRedraw`]; off by
