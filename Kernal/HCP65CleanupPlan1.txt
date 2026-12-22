@@ -1,8 +1,8 @@
 Status: in progress 2026-12-22 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
 Part T built; Parts L and O built; ThreadsPlan.txt finished 2026-12-15 (E1's fault
-fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order's steps 1 to 3
-(G1's interrupts.md, QD2, QF5) done 2026-12-22
-Next: SeldomCodePlan.txt's QF4, FastSDWritesPlan.txt and QF2 (the second order below)
+fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order's steps 1 to 4
+(G1's interrupts.md, QD2, QF5, QF4) done 2026-12-22
+Next: SeldomCodePlan.txt's QF7, FastSDWritesPlan.txt and SeldomCodePlan.txt's QF2 (the second order below)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -71,7 +71,7 @@ status first.  The plans' own steps are each built on the user's go.
      code, so its tests pass whole first, and a failure after is new.  Done 2026-12-22.
   3  SeldomCodePlan.txt's QF5: mkfs asks before formatting, unless -y.  The shell only; it keeps a card's contents
      from being lost by accident, and the Cards tests' mkfs calls take -y before step 5 times them.  Done 2026-12-22.
-  4  SeldomCodePlan.txt's QF4: an MBR with one FAT partition.  It changes FatFormat's layout.
+  4  SeldomCodePlan.txt's QF4: an MBR with one FAT partition.  It changes FatFormat's layout.  Done 2026-12-22.
   5  FastSDWritesPlan.txt (its Q1 to Q3 answered (a), 2026-12-12): its C3 changes how FatFormat writes runs, so it
      builds on step 4's FatFormat, and its Part A measures the final layout.  Its Q1 (the sector writes into OS3.SYS)
      leans on the loader step 1's Part O tidies.

@@ -1002,6 +1002,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Bugs.cpp">
       <Filter>Source\FileSystem\Fat32</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatFormat.cpp">
+      <Filter>Source\FileSystem\Fat32</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatBench.cpp">
       <Filter>Source\FileSystem\Fat32</Filter>
     </ClCompile>

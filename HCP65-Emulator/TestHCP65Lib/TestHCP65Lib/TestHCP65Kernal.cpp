@@ -2604,6 +2604,38 @@ static unsigned int TestKernalKB(uint32 uiClusters, uint32 uiClusterSize)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the card image szImage has a partition table with one partition,
+// of uiType, and the volume's boot sector is where it says.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalHasPartition(const char* szImage, uint8 uiType)
+{
+	CDiskFile				cImage;
+	uint8					auiSector[512];
+	SFatPartitionEntry		asEntries[4];
+	SFatPartitionEntry		sNone;
+	SFatBIOSParameterBlock	sBPB;
+	bool					bResult;
+
+	cImage.Init(szImage);
+	bResult = cImage.Open(EFM_Read) && (cImage.Read(auiSector, 512, 1) == 1);
+	if (bResult)
+	{
+		memcpy(asEntries, &auiSector[FAT_PARTITION_TABLE_OFFSET], sizeof(asEntries));
+		memset(&sNone, 0, sizeof(sNone));
+		bResult = (auiSector[510] == 0x55) && (auiSector[511] == 0xAA) && (asEntries[0].uiPartitionType == uiType) &&
+			(asEntries[0].uiLBAFirstSector != 0) && (memcmp(&asEntries[1], &sNone, sizeof(sNone)) == 0) &&
+			cImage.Seek((filePos)asEntries[0].uiLBAFirstSector * 512, EFSO_SET) && (cImage.Read(&sBPB, sizeof(sBPB), 1) == 1) &&
+			(sBPB.uiNumHiddenSectors == asEntries[0].uiLBAFirstSector) && (sBPB.uiBytsPerSector == 512);
+	}
+	cImage.Close();
+	cImage.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the shell's df wrote the line of the card in iSocket of pcBoard,
 // named szName ("" the system card): its size, used and free space in KB
 // as the host counts them from the card's FAT, and its label szLabel.
@@ -2813,6 +2845,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(pcFirst->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
 	AssertTrue(uiClusters <= FAT16_MAX_CLUSTERS);
+	AssertTrue(TestKernalHasPartition(TEST_HCP65_CARDS_SAVED_IMAGE, FAT_PARTITION_TYPE_FAT16_LBA));
 	pcFirst->RemoveCard(3);
 	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT32_IMAGE, false, 3));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 fresh", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
@@ -2845,6 +2878,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	}
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
 	AssertTrue(uiClusters > FAT16_MAX_CLUSTERS);
+	AssertTrue(TestKernalHasPartition(TEST_HCP65_CARDS_SAVED_IMAGE, FAT_PARTITION_TYPE_FAT32_LBA));
 
 	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
 	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));

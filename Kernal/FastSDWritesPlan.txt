@@ -1,6 +1,6 @@
 Status: not started 2026-12-12 — planned, from SeldomCodePlan.txt's QF1 (answered (a): faster SD writes, a plan of
 its own); Q1 to Q3 answered (a) 2026-12-12 and the go given ("Build everything"); nothing built
-Next: after SeldomCodePlan.txt's QF4 (HCP65CleanupPlan1.txt's second order, step 5), Part A (the measurements)
+Next: Part A (the measurements; HCP65CleanupPlan1.txt's second order, step 5)
 
 Faster SD card writes - plan
 ============================

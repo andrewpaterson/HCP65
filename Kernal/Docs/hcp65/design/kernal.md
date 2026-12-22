@@ -732,15 +732,19 @@ socket `n` of board `b` (up to [`KERNAL_SD_MAX_BOARDS`]), and the system card's 
   it is mounted, and the volume keeps the count from then on as clusters are taken and given back: FAT32's file
   system info sector holds a count, but another computer may have left it stale, and FAT16 has none.  Counting
   reads the whole first FAT, 1,024 sectors on the 512MB test card.
-- [`KernalFormat`] ([`KernalFormatCall`], the shell's `mkfs`) formats a card with BaseLib's [`FatFormat`]: FAT32,
-  sized by its table (4KB clusters up to 8GB), or FAT16 on a card under 32.5MB, which FAT32 can't take.  The whole
-  card is the volume, with no partition table, as BaseLib formats; it writes both FATs a sector at a time, 2,048
-  sectors on the 512MB card.  It is refused for the system card, which has no `\SDn` name, and while a file on the
-  card is open; a mounted card is unmounted first, and the card brought up again (it may have been changed since it
-  came up), and the new volume is mounted.  It is slow, as every sector is written one at a time in C++ (see Not
-  done): about 32ms a sector, so a 16MB card took 3.2 seconds and a 40MB one 40.5 in the emulator, and a 512MB card
-  would take about a minute, with the kernel doing nothing else (the file stack doesn't sleep).  The call doesn't
-  ask: `mkfs` does, if [`KernalVolumeInfo`] finds a volume on the card.
+- [`KernalFormat`] ([`KernalFormatCall`], the shell's `mkfs`) formats a card with BaseLib's
+  [`FatFormatPartitioned`]: FAT32, sized by its table (4KB clusters up to 8GB), or FAT16 on a card too small for
+  FAT32 (about 33MB).  It writes both FATs a sector at a time, 2,048 sectors on the 512MB card.  It is refused for
+  the system card, which has no `\SDn` name, and while a file on the card is open; a mounted card is unmounted
+  first, and the card brought up again (it may have been changed since it came up), and the new volume is mounted.
+  It is slow, as every sector is written one at a time in C++ (see Not done): about 32ms a sector, so a 16MB card
+  took 3.2 seconds and a 40MB one 40.5 in the emulator, and a 512MB card would take about a minute, with the kernel
+  doing nothing else (the file stack doesn't sleep).  The call doesn't ask: `mkfs` does, if [`KernalVolumeInfo`]
+  finds a volume on the card.
+- A formatted card has a partition table in sector 0 with one partition, of type `$0C` (FAT32) or `$0E` (FAT16).
+  The volume's clusters start on a multiple of 64KB on a card smaller than 2GB, or of 4MB on a bigger one, so a
+  cluster isn't split between two of the card's erase blocks.  The kernal and the boot loader mount a card with a
+  partition table or without one ([`CFatVolume::FindBiosParameterBlock`]).
 
 - **Commands** are bit banged through the board's GPIO register.  Until the card has its address (CMD3) the clock
   must stay under 400kHz, so the C++ path (one register write per edge) is used; after it, the assembly in
@@ -952,7 +956,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
 - The emulator models the SD Card Board as its schematics are meant to work, not as drawn: not confirmed yet.
-- Formatting writes no partition table; one is wanted but not built.
 - SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.  About 32ms a
   sector (2026-12-12, measured formatting): 16KB a second, and a minute to format a 512MB card.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.

@@ -574,7 +574,8 @@ uint16 KernalVolumeCall(const char* szPath, uint16 uiIndex, uint32 uiAddress)
 //
 // KernalFormat: formats the card szPath names (\SDn or \SDb.n), labelled
 // with the string at uiLabel in the running process's memory (0: none),
-// and mounts it.  FAT32, or FAT16 on a card too small for FAT32.  Never
+// and mounts it.  A partition table with one volume in it: FAT32, or
+// FAT16 on a card too small for FAT32.  Never
 // the system card, which has no such name; a mounted card is unmounted
 // first, unless a file on it is open.  Seldom code.
 //
@@ -610,10 +611,10 @@ uint16 KernalFormatCall(const char* szPath, uint32 uiLabel)
 		return KERNAL_RESULT_NOT_FOUND;		//No card in the socket.
 	}
 	pcCard = pcBoard->GetCard(uiSocket);
-	eResult = FatFormat(FAT_FS_TYPE_FAT32, szLabel, 0, pcCard);
+	eResult = FatFormatPartitioned(FAT_FS_TYPE_FAT32, szLabel, 0, pcCard);
 	if (eResult == FAT_INVALID_FORMAT_PARAMETERS)
 	{
-		eResult = FatFormat(FAT_FS_TYPE_FAT16, szLabel, 0, pcCard);		//Under 32.5MB.
+		eResult = FatFormatPartitioned(FAT_FS_TYPE_FAT16, szLabel, 0, pcCard);		//Under 32.5MB.
 	}
 	if (eResult != FAT_SUCCESS)
 	{
