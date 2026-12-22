@@ -2919,6 +2919,15 @@ static const SConformanceCase gasConformanceStage10[] =
 		"int main() { const int* p = &ic<int, 5>::value; const int* q = &N::k; int* c = &S<char>::count; int* n = &N::n; *c += 1; *n += 1;\n"
 		" return *p + ref(ic<int, 7>::value) * 10 + ref(S<char>::size) * 100 + ref(S<char>::twice) * 200 + *q * 1000 + S<char>::count * 2000 + N::n * 400 + (p == &ic<int, 5>::value) * 16000; }\n"
 	},
+	{
+		//12.8/23: a const member that is an object is assigned by its class's const operator=, so the copy assignment
+		//the compiler writes isn't deleted.  clang 18 gives 6; g++ 13 refuses it ("non-static const member, cannot use
+		//default assignment operator"), so the case isn't in the clause files, which g++ checks.
+		"SpecialAssignConstMemberWithConstAssign", 6,
+		"struct M { M() {} const M& operator=(const M&) const { return *this; } };\n"
+		"struct C { const M m; int v; };\n"
+		"int main() { C a; C b; a.v = 1; b.v = 6; a = b; return a.v; }\n"
+	},
 };
 
 

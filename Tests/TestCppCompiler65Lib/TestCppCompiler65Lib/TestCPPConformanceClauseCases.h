@@ -17484,6 +17484,360 @@ static const SConformanceCase gasConformanceClause12[] =
 		"void Gone(SGone* p) { p->~SGone(); }\n"
 		"int main() { return 0; }\n"
 	},
+	//12.8 [class.copy] p11: the implicit copy constructor is deleted where a member's copy constructor can't be reached from the class
+	{
+		"SpecialCopyDeletedByPrivateCopyRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M(const M&); };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: or a base's, the idiom of a class that isn't copied
+	{
+		"SpecialCopyDeletedByPrivateBaseCopyRefused", CONFORMANCE_REFUSED,
+		"struct NoCopy { NoCopy() {} private: NoCopy(const NoCopy&); NoCopy& operator=(const NoCopy&); };\n"
+		"struct C : NoCopy { int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: or the elements' of a member that is an array
+	{
+		"SpecialCopyDeletedByMemberArrayRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M(const M&); };\n"
+		"struct C { M m[2]; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: or where two of a member's constructors take the object as well as each other
+	{
+		"SpecialCopyDeletedByAmbiguousCopyRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M(const M&, int = 0) {} M(const M&, long = 0) {} };\n"
+		"struct C { M m; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: or a member's destructor is deleted
+	{
+		"SpecialCopyDeletedByDeletedDestructorRefused", CONFORMANCE_REFUSED,
+		"struct M { ~M() = delete; };\n"
+		"struct C { M m; };\n"
+		"void F(C& a)\n"
+		"{\n"
+		"	C* b = new C(a);\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: or can't be reached from the class
+	{
+		"SpecialCopyDeletedByPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: ~M() {} friend struct K; };\n"
+		"struct C { M m; };\n"
+		"void F(C& a)\n"
+		"{\n"
+		"	C* b = new C(a);\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, 11.4 [class.protected] p1: a base's protected copy constructor copies the base part of a derived object, and not a member that is an object of the base
+	{
+		"SpecialCopyDeletedByProtectedMemberCopyRefused", CONFORMANCE_REFUSED,
+		"struct B { B() : v(2) {} int v; protected: B(const B& o) : v(o.v + 1) {} };\n"
+		"struct D : B { B b; };\n"
+		"int main()\n"
+		"{\n"
+		"	D a;\n"
+		"	D c(a);\n"
+		"	return c.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: a class whose own implicit copy constructor is deleted deletes that of a class it is a base of
+	{
+		"SpecialCopyDeletedInnerPartRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M(const M&) = delete; };\n"
+		"struct C { M m; int v; };\n"
+		"struct D : C { };\n"
+		"int main()\n"
+		"{\n"
+		"	D a;\n"
+		"	D b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, 8.5 [dcl.init] p15: an argument passed by value is a copy
+	{
+		"SpecialCopyDeletedPassedByValueRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M(const M&); };\n"
+		"struct C { M m; int v; };\n"
+		"int H(C c) { return 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	return H(a);\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, 6.6.3 [stmt.return] p2: and so is what a function returns
+	{
+		"SpecialCopyDeletedReturnedRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M(const M&); };\n"
+		"struct C { M m; int v; };\n"
+		"C G(C& a) { return a; }\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	G(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, 14.7.1 [temp.inst] p1: a class template's instance whose member can't be copied
+	{
+		"SpecialCopyDeletedInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct Box { T t; int v; };\n"
+		"struct M { M() {} private: M(const M&); };\n"
+		"int main()\n"
+		"{\n"
+		"	Box<M> a;\n"
+		"	Box<M> b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: a deleted copy constructor or copy assignment is no error in a class whose objects aren't copied or assigned
+	{
+		"SpecialCopyDeletedNotCopied", 30,
+		"struct M { M() {} private: M(const M&); M& operator=(const M&); };\n"
+		"struct C { M m; int v; };\n"
+		"struct N { N() {} N(const N&) = delete; N& operator=(const N&) = delete; };\n"
+		"struct D : N { int v; };\n"
+		"template<class T> struct Box { T t; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	D d;\n"
+		"	Box<M> x;\n"
+		"	Box<int> y;\n"
+		"	a.v = 4;\n"
+		"	d.v = 9;\n"
+		"	x.v = 8;\n"
+		"	y.v = 9;\n"
+		"	C& r = a;\n"
+		"	D& s = d;\n"
+		"	Box<int> z(y);\n"
+		"	return r.v + s.v + x.v + z.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, 11.3 [class.friend] p2, 11.4 [class.protected] p1, 11.7 [class.access.nest] p1: a member's private copy constructor, copy assignment and destructor are reached by a class that is its friend or that it is nested in, and a base's protected ones by the class derived from it
+	{
+		"SpecialCopyByFriendProtectedBaseAndEnclosing", 17,
+		"class M { M(const M&) {} M& operator=(const M&) { return *this; } ~M() {} friend struct C; public: M() {} };\n"
+		"struct C { M m; int v; };\n"
+		"struct B { B() : v(2) {} int v; protected: B(const B& o) : v(o.v + 1) {} B& operator=(const B& o) { v = o.v + 5; return *this; } ~B() {} };\n"
+		"struct D : B { };\n"
+		"struct Outer { struct In { In() {} private: In(const In&) {} friend struct Outer; }; In i; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	a.v = 3;\n"
+		"	C b(a);\n"
+		"	C c;\n"
+		"	c = b;\n"
+		"	D d;\n"
+		"	D e(d);\n"
+		"	D f;\n"
+		"	f = e;\n"
+		"	Outer o;\n"
+		"	o.v = 6;\n"
+		"	Outer p(o);\n"
+		"	return c.v + f.v + p.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23: the implicit copy assignment is deleted where a member's copy assignment can't be reached from the class
+	{
+		"SpecialAssignDeletedByPrivateAssignRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M& operator=(const M&); };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23: or a base's
+	{
+		"SpecialAssignDeletedByPrivateBaseAssignRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} private: M& operator=(const M&); };\n"
+		"struct C : M { int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23, p17: or where a member has a copy assignment taking the object by value beside one taking a reference
+	{
+		"SpecialAssignDeletedByAmbiguousAssignRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M& operator=(const M&) { return *this; } M& operator=(M) { return *this; } };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23: or a member's copy assignment is deleted
+	{
+		"SpecialAssignDeletedByDeletedAssignRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M& operator=(const M&) = delete; };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23, 11.4 [class.protected] p1: a base's protected copy assignment assigns the base part of a derived object, and not a member that is an object of the base
+	{
+		"SpecialAssignDeletedByProtectedMemberAssignRefused", CONFORMANCE_REFUSED,
+		"struct B { B() {} protected: B& operator=(const B& o) { return *this; } };\n"
+		"struct D : B { B b; };\n"
+		"int main()\n"
+		"{\n"
+		"	D a;\n"
+		"	D c;\n"
+		"	c = a;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23: a const member that is an object is assigned by a const operator= of its class, and one whose operator= isn't const deletes the implicit copy assignment
+	{
+		"SpecialAssignDeletedByConstObjectMemberRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M& operator=(const M&) { return *this; } };\n"
+		"struct C { const M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11, p23, p9, p20: a move the compiler writes that can't move a member is deleted, and a deleted move is passed over: the rvalue is copied, as it is for a class that has no move because it declares a destructor
+	{
+		"SpecialDeletedMovePassedOver", 18,
+		"struct M { M() : v(1) {} M(const M& o) : v(o.v + 1) {} M& operator=(const M& o) { v = o.v + 4; return *this; } int v; private: M(M&&); M& operator=(M&&); };\n"
+		"struct C { M m; };\n"
+		"struct N { N() : n(1) {} N(const N& o) : n(o.n + 10) {} N(N&& o) : n(o.n + 100) {} int n; };\n"
+		"struct D { N m; ~D() {} };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b(static_cast<C&&>(a));\n"
+		"	C c;\n"
+		"	c = static_cast<C&&>(b);\n"
+		"	D d;\n"
+		"	D e(static_cast<D&&>(d));\n"
+		"	return b.m.v + c.m.v + e.m.n - 1;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p9, p20, p23: a class whose member can only be moved is moved and move assigned by what the compiler writes, though its copy assignment is deleted
+	{
+		"SpecialMoveOnlyMemberMoved", 22,
+		"struct U { U() : n(1) {} U(U&& o) : n(o.n + 1) {} U& operator=(U&& o) { n = o.n + 10; return *this; } int n; };\n"
+		"struct C { U u; };\n"
+		"struct D { C c; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	D a;\n"
+		"	D b;\n"
+		"	a.c = C();\n"
+		"	b = static_cast<D&&>(a);\n"
+		"	D e(static_cast<D&&>(b));\n"
+		"	return e.c.u.n;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p18, p23: and an lvalue of it isn't assigned
+	{
+		"SpecialMoveOnlyMemberCopyAssignRefused", CONFORMANCE_REFUSED,
+		"struct U { U() {} U(U&&) {} U& operator=(U&&) { return *this; } };\n"
+		"struct C { U u; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	C b;\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p8, p18: the copy constructor the compiler writes is C(C&), and its copy assignment operator=(C&), where a member's takes an object that isn't const: an object that isn't const is copied and assigned
+	{
+		"SpecialCopyFromNonConstMember", 11,
+		"struct M { M() {} M(M&) {} M& operator=(M&) { return *this; } };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	a.v = 7;\n"
+		"	C b(a);\n"
+		"	C c;\n"
+		"	c.v = 0;\n"
+		"	b.v = 4;\n"
+		"	c = b;\n"
+		"	return a.v + c.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p8: and a const one isn't copied
+	{
+		"SpecialCopyConstFromNonConstMemberRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M(M&) {} };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	const C a = C();\n"
+		"	C b(a);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p18: nor assigned
+	{
+		"SpecialAssignConstFromNonConstMemberRefused", CONFORMANCE_REFUSED,
+		"struct M { M() {} M& operator=(M&) { return *this; } };\n"
+		"struct C { M m; int v; };\n"
+		"int main()\n"
+		"{\n"
+		"	C a;\n"
+		"	const C b = C();\n"
+		"	a = b;\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
