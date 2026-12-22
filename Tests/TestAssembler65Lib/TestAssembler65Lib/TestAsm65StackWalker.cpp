@@ -233,6 +233,98 @@ static const char* gszTestAsm65StackWalker65C64 =
 	"BrkEnd:\n";
 
 
+//Tail calls as the compiler makes them, on the W65C816: a function with a frame whose exit ends in a jml to Leaf (a jml
+//within its body is no exit), and one with no frame.  Start has no records.
+static const char* gszTestAsm65StackWalkerTailCalls =
+	".org $8000\n"
+	"Start:\n"
+	"\tclc\n"
+	"\txce\n"
+	"\trep (m, x)\n"
+	"\tjsl Outer\n"
+	"\tstp\n"
+	"Outer:\n"
+	"\tjsl Framed\n"
+	"\tjsl Thin\n"
+	"\trtl\n"
+	"OuterEnd:\n"
+	"Framed:\n"
+	"\tphd\n"
+	"\ttsc\n"
+	"\tsec\n"
+	"\tsbc 4\n"
+	"\ttcs\n"
+	"\ttcd\n"
+	"FramedBody:\n"
+	"\tjml FramedOn\n"
+	"FramedOn:\n"
+	"\ttsc\n"
+	"\tclc\n"
+	"\tadc 4\n"
+	"\ttcs\n"
+	"\tpld\n"
+	"\tjml Leaf\n"
+	"FramedEnd:\n"
+	"Thin:\n"
+	"\tldx 3\n"
+	"\tjml Leaf\n"
+	"ThinEnd:\n"
+	"Leaf:\n"
+	"\tphx\n"
+	"\tldx 3\n"
+	"\tplx\n"
+	"\trtl\n"
+	"LeafEnd:\n"
+	".org $FFFC\n"
+	"\t.word Start\n";
+
+
+//The same on the 65C64: a function with a frame whose exit ends in a jmp to Leaf (a jmp within its body is no exit), and
+//one whose V is a home with a tail call before its last.  V is a copy of S in Start, so that a walk that takes a
+//function's V for its caller's is wrong.
+static const char* gszTestAsm65StackWalkerTailCalls65C64 =
+	".org $1000\n"
+	"Start:\n"
+	"\twth A, 32\n"
+	"\twth B, 32\n"
+	"\tcpy V, S\n"
+	"\tjsr Outer\n"
+	"\tstp\n"
+	"Outer:\n"
+	"\tjsr Framed\n"
+	"\tjsr Early\n"
+	"\tret\n"
+	"OuterEnd:\n"
+	"Framed:\n"
+	"\tpsh V\n"
+	"\tsub S, 8\n"
+	"\tcpy V, S\n"
+	"FramedBody:\n"
+	"\tjmp FramedOn\n"
+	"FramedOn:\n"
+	"\tadd S, 8\n"
+	"\tpul V\n"
+	"\tjmp Leaf\n"
+	"FramedEnd:\n"
+	"Early:\n"
+	"\tpsh V\n"
+	"\tcpy V, 0\n"
+	"\tbras z, EarlyOther\n"
+	"\tpul V\n"
+	"\tjmp Leaf\n"
+	"EarlyOther:\n"
+	"\tpsh A\n"
+	"\tpul A\n"
+	"\tpul V\n"
+	"\tjmp Leaf\n"
+	"EarlyEnd:\n"
+	"Leaf:\n"
+	"\tpsh (A, B)\n"
+	"\tpul (A, B)\n"
+	"\tret\n"
+	"LeafEnd:\n";
+
+
 //A program run a step at a time on either processor, its stack walked before each step and checked against the calls
 //being run.
 struct STestAsm65StackWalker
@@ -550,6 +642,60 @@ void TestAsm65StackWalker65C64(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Tail calls on the W65C816: at every step of an exit that ends in a jml
+// out of the function, the jml too, its caller is found, and the function
+// jumped to goes back to that caller.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65StackWalkerTailCalls(void)
+{
+	STestAsm65StackWalker	sTest;
+	CAsmW65C816Assembler	cAssembler;
+
+	cAssembler.Init();
+	TestAsm65StackWalkerInit(&sTest, &cAssembler, ADP_W65C816, gszTestAsm65StackWalkerTailCalls, NULL);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Outer", NULL, ADE_Long);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Framed", "FramedBody", ADE_Long, ADF_Register, AW65DR_D, 9)->AddSaved(AW65DR_D, false, 0, -4);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Thin", NULL, ADE_Long);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Leaf", NULL, ADE_Long);
+	TestAsm65StackWalkerLoad(&sTest, &cAssembler);
+	cAssembler.Kill();
+
+	//Leaf in Outer, called from Start: the function that jumped to Leaf is gone.
+	AssertInt(3, (int)TestAsm65StackWalkerRun(&sTest, 0, 0));
+	TestAsm65StackWalkerKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same on the 65C64, its exits ending in a jmp; and code after a tail
+// call that isn't its function's last exit is followed with the stack as
+// it was before that exit.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65StackWalkerTailCalls65C64(void)
+{
+	STestAsm65StackWalker	sTest;
+	CAsm65C64Assembler		cAssembler;
+
+	cAssembler.Init();
+	TestAsm65StackWalkerInit(&sTest, &cAssembler, ADP_65C64, gszTestAsm65StackWalkerTailCalls65C64, NULL);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Outer", NULL, ADE_Long);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Framed", "FramedBody", ADE_Long, ADF_Register, A65DR_V, 16)->AddSaved(A65DR_V, false, 0, -7);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Early", NULL, ADE_Long);
+	TestAsm65StackWalkerFunction(&sTest, &cAssembler, "Leaf", NULL, ADE_Long);
+	TestAsm65StackWalkerLoad(&sTest, &cAssembler, 0x1000);
+	cAssembler.Kill();
+
+	//Leaf in Outer, called from Start: the function that jumped to Leaf is gone.
+	AssertInt(3, (int)TestAsm65StackWalkerRun(&sTest, 0, 0));
+	TestAsm65StackWalkerKill(&sTest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where a variable whose place moves is, by the range the frame's line
 // address is in: at the base (V) + offset, a register's value, at a
 // register + offset, at an address, a value, the address base + offset;
@@ -718,6 +864,8 @@ void TestAsm65StackWalker(void)
 	TestAsm65StackWalkerSteps();
 	TestAsm65StackWalkerInterrupts();
 	TestAsm65StackWalker65C64();
+	TestAsm65StackWalkerTailCalls();
+	TestAsm65StackWalkerTailCalls65C64();
 	TestAsm65StackWalkerLocate();
 	TestAsm65StackWalkerInlines();
 
