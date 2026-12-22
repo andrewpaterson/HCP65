@@ -12,8 +12,8 @@ CClassPages).  The symbol table's hcp65index run prints those facts and draws th
 repository's HEAD, the solutions, hcp65index or the list of descriptions changes.
 
 Each library with class pages has a Classes page too, libraries/<library>/classes/index.md: its described classes
-with their header comments, under headings for their headers' filters in the project as Solution Explorer shows them
-(Source or Assembly at the top left out), put last in the library's nav section (DocsPlan.txt J,
+with their header comments, under a heading for each of their headers' filters in the project, its whole path on one
+line, in Solution Explorer's order (Source or Assembly at the top left out), put last in the library's nav section (DocsPlan.txt J,
 question 13).  The class pages themselves are not in the nav, which would grow with every class described; on_nav
 makes the Classes section each one's parent, so its breadcrumbs lead back through it.
 
@@ -937,9 +937,9 @@ class HeaderFilters:
 
 def index_text(library, facts, filters=None):
     """A library's Classes page (libraries/<library>/classes/index.md): its described classes by their headers'
-    filters in the project, as Solution Explorer shows them (DocsPlan.txt J).  A heading for each filter level, the
-    top Source or Assembly left out, each with a table of the classes whose headers are directly in it, then the
-    filters in it; a filter that holds no described class, itself or below, is left out.  Filters are in alphabetical
+    filters in the project, as Solution Explorer shows them (DocsPlan.txt J).  A heading for each filter that holds a
+    described class's header, its whole path on one line (Text \u2192 Parser), the top Source or Assembly left out,
+    with a table of the classes whose headers are directly in it; the filters in it follow.  Filters are in alphabetical
     order whatever the case, and classes by their headers' names, then as their header declares them.  Each class
     links to its page (a helper to its section of its main class's page), with its header comment."""
     filters = filters or HeaderFilters()
@@ -953,18 +953,19 @@ def index_text(library, facts, filters=None):
             node = node['filters'].setdefault(level, {'classes': [], 'filters': {}})
         node['classes'].append(part)
 
-    def add(node, depth):
+    def add(node, path):
         if node['classes']:
+            if path:
+                lines.extend(['', '## %s' % ' \u2192 '.join(path)])
             lines.extend(['', '| Class | Description |', '|---|---|'])
             for part in sorted(node['classes'], key=lambda part: (os.path.basename(part.header).lower(), part.line,
                                                                   part.key.lower())):
                 target = '%s.md' % part.key if part.main is None else '%s.md#%s' % (part.main, slug(part.key))
                 lines.append('| [%s](%s) | %s |' % (part.key, target, cell(comment_of(part))))
         for name in sorted(node['filters'], key=lambda name: name.lower()):
-            lines.extend(['', '%s %s' % ('#' * min(6, depth + 2), name)])
-            add(node['filters'][name], depth + 1)
+            add(node['filters'][name], path + [name])
 
-    add(tree, 0)
+    add(tree, [])
     return '\n'.join(lines) + '\n'
 
 

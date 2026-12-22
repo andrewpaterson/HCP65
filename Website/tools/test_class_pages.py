@@ -404,13 +404,13 @@ class TestClassesPage(unittest.TestCase):
                          class_pages.index_text('lib', facts, lambda header: []))
 
     def test_index_filters(self):
-        #A heading for each filter level, deeper ones deeper headings, a filter's own table before the filters in it,
-        #and filters alphabetical whatever the case.
+        #A heading for each filter that holds a class, its whole path on one line, a filter's own table before the
+        #filters in it, and filters alphabetical whatever the case.
         facts, errors = class_pages.parse(FACTS)
         facts.classes['CLong'].header = 'Lib/Long.h'
         filters = {'Lib/Maps.h': ['Data', 'maps'], 'Lib/Long.h': ['Data']}
         text = class_pages.index_text('lib', facts, lambda header: filters[header])
-        self.assertEqual(['## Data', '| [CLong](CLong.md) | A comment over two lines. |', '### maps',
+        self.assertEqual(['## Data', '| [CLong](CLong.md) | A comment over two lines. |', '## Data \u2192 maps',
                           '| [STile](CTileGrid.md#stile) | A tile\'s place in a grid. |',
                           '| [CTileGrid](CTileGrid.md) | A grid of tiles. |'],
                          [line for line in text.split('\n') if line.startswith('#') and not line.startswith('# ') or line.startswith('| [')])
