@@ -432,6 +432,7 @@ class TestClassesPage(unittest.TestCase):
                            '  </ItemGroup>\n</Project>\n')
             filters = class_pages.HeaderFilters(root)
             self.assertEqual(['Data', 'Maps'], filters('Lib/Maps/Maps.h'))
+            self.assertEqual(['Data', 'Maps'], filters('Lib/Maps/MAPS.h'))
             self.assertEqual(['Long'], filters('Lib/Long.h'))
             self.assertEqual(['Other'], filters('Lib/Plain.h'))
             self.assertEqual([], filters('Lib/Bare.h'))

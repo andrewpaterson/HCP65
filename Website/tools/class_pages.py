@@ -883,7 +883,8 @@ TOP_FILTERS = ('source', 'assembly')
 
 class HeaderFilters:
     """Each header's filter in the project that lists it, from that project's .vcxproj.filters: the project is the
-    nearest one at or above the header's folder that has it.  A header's filter is its levels, Source or Assembly at
+    nearest one at or above the header's folder that has it, its path compared whatever the case, as Visual Studio
+    and the IDE do (BaseLib lists FileNames.h as Filenames.h).  A header's filter is its levels, Source or Assembly at
     the top left out; [] for none."""
     def __init__(self, root=None):
         self.root = root or site_sources.ROOT
@@ -907,14 +908,14 @@ class HeaderFilters:
             for child in element:
                 if child.tag.endswith('Filter') and child.text:
                     levels = [level for level in child.text.strip().split('\\') if level]
-            real = os.path.normcase(os.path.normpath(os.path.join(folder, include.replace('\\', '/'))))
+            real = os.path.normpath(os.path.join(folder, include.replace('\\', '/'))).lower()
             found[real] = levels
         return found
 
     def __call__(self, header):
-        real = os.path.normcase(os.path.normpath(os.path.join(self.root, header)))
+        real = os.path.normpath(os.path.join(self.root, header))
         folder = os.path.dirname(real)
-        top = os.path.normcase(os.path.normpath(self.root))
+        top = os.path.normpath(self.root)
         while True:
             try:
                 names = sorted(name for name in os.listdir(folder) if name.endswith('.vcxproj.filters'))
@@ -924,7 +925,7 @@ class HeaderFilters:
                 path = os.path.join(folder, name)
                 if path not in self.projects:
                     self.projects[path] = self.read(path)
-                levels = self.projects[path].get(real)
+                levels = self.projects[path].get(real.lower())
                 if levels is not None:
                     if levels and levels[0].lower() in TOP_FILTERS:
                         levels = levels[1:]
