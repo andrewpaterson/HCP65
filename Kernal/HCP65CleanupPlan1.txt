@@ -1,7 +1,7 @@
-Status: in progress 2026-12-13 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
-Part T built; Parts L and O built; ThreadsPlan.txt's Part A done; questions 1 and 2 answered; K16 built 2026-12-20
-Next: ThreadsPlan.txt's E1's open fault, E2 to G (B to D and E1 built 2026-12-13), SeldomCodePlan.txt's QD2, QF5 and QF4,
-FastSDWritesPlan.txt and QF2 (the second order below)
+Status: in progress 2026-12-22 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
+Part T built; Parts L and O built; ThreadsPlan.txt finished 2026-12-15 (E1's fault
+fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order's step 2 (QD2) done 2026-12-22
+Next: SeldomCodePlan.txt's QF5 and QF4, FastSDWritesPlan.txt and QF2 (the second order below)
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -67,7 +67,7 @@ status first.  The plans' own steps are each built on the user's go.
      T14), then the rest of L, then O, with SeldomCodePlan.txt's G1 (interrupts.md's rule for seldom code) beside O.
      The user asked for the clean-up "before we begin".
   2  SeldomCodePlan.txt's QD2: TestFatImageFileRemount, failing on the W65C816.  Steps 4 and 5 change BaseLib's FAT
-     code, so its tests pass whole first, and a failure after is new.
+     code, so its tests pass whole first, and a failure after is new.  Done 2026-12-22.
   3  SeldomCodePlan.txt's QF5: mkfs asks before formatting, unless -y.  The shell only; it keeps a card's contents
      from being lost by accident, and the Cards tests' mkfs calls take -y before step 5 times them.
   4  SeldomCodePlan.txt's QF4: an MBR with one FAT partition.  It changes FatFormat's layout.
@@ -535,7 +535,7 @@ Written by the RTC session as it stopped, 2026-12-12, for whichever session goes
   Cards (309), Boot, then the whole of it with RunParallel.py -jobs 8 (10,171 tests, about 8 minutes).
 - BaseLib's FAT code on the W65C816: TestBaseLib65 (Release), from the copy's Tests/TestBaseLib65/TestBaseLib65 with
   TEST_PROJECT65_ONLY=TestFat16,TestFat32,TestFatStress,TestFatFormat,TestFatImageFile and the argument W65C816.
-  TestFatImageFileRemount fails there before any change (QD2).
+  TestFatImageFileRemount failed there until 2026-12-22 (QD2).
 - The kernal's own build: hcp65build Kernal/HCP65Kernal.sln -config "Release|HCP65C816" in the copy's HCP65; its
   OS.SYS must stay under $40000 (the map's free bytes; 22,639 at Part S's commit).  A change to what is seldom (the
   SeldomEntries in HCP65Kernal.vcxproj) needs the Boot test's list changed (O1).

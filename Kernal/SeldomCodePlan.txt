@@ -1,9 +1,10 @@
-Status: in progress 2026-12-12 — Parts A to F built (the linker's seldom code; the kernal loads OS3.SYS, the
+Status: in progress 2026-12-22 — Parts A to F built (the linker's seldom code; the kernal loads OS3.SYS, the
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
-assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a)
-Next: in HCP65CleanupPlan1.txt's second order: its Parts T, L and O (this plan's code, cleaned up) with G1's
-interrupts.md, then QD2, QF5 and QF4, FastSDWritesPlan.txt (QF1) and QF2, the go given for all, 2026-12-12
+assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a); cleaned up
+(HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed 2026-12-22
+Next: G1's interrupts.md, then in HCP65CleanupPlan1.txt's second order QF5 and QF4, FastSDWritesPlan.txt (QF1) and
+QF2, the go given for all, 2026-12-12
 ("Continuing" below says how)
 
 Seldom used kernal code in main memory - plan
@@ -338,10 +339,7 @@ ask before each.
   cards: check the SD Part 2 File System Specification before choosing), and the volume in it.  CFatVolume's mount
   already reads MBRs (FindBiosParameterBlock).  Tests: TestBaseLib's TestFatFormat (the MBR's bytes, a mount after),
   TestBaseLib65 on the W65C816, and the Cards group's formats; df's sizes lose the gap.
-- QD2: TestBaseLib65's TestFatImageFileRemount fails on the W65C816 only (CommonLibraries'
-  Tests/TestBaseLib/TestBaseLib/TestFatImageFile.cpp, the assert near line 207: FAT error 44).  Try CommonLibraries'
-  CLAUDE.md's mechanical catchers for W65C816 size bugs first (the BASELIB_SIZE16 host build, the W65C816 warnings
-  the suite prints), then bisect on the simulator.  The fix is BaseLib's or the compiler's, each its own commit.
+- QD2: fixed 2026-12-22 (its question below).
 - QF2: why CppCompilerLib puts a static const array of structs (FatFormat.cpp's two cluster size tables) in data
   and not rodata; the fix in the front end or the 65 back end, with a TestCppCompiler65Lib test and its page's
   <!-- tests --> name; then OS.SYS's free bytes (Kernal's Release map) should grow by 84.
@@ -415,7 +413,11 @@ QD1 (Part D, 2026-12-11) The exports a driver may call only outside its interrup
 QD2 (Part D, 2026-12-11) TestBaseLib65's TestFatImageFileRemount fails on the W65C816 only, as it did before D: a file
     written on a FAT16 volume isn't found after unmounting and mounting again (FAT error 44).  Recommended: (a) find
     and fix it, as its own change.  (b) Leave it, documented.
-    Answered (a), 2026-12-12: not built yet.
+    Answered (a), 2026-12-12.  Fixed 2026-12-22: the assembly's CFatVolume::Unmount flushed the sector cache on FAT32
+    only, as the C++ did until CommonLibraries 0dc6ac1af.  The tests after it in TestFatImageFile then ran on the
+    W65C816 for the first time, and their 8MB drive didn't fit: its heap is 14MB, and CBankMallocator keeps a freed
+    large block's lowest bank as a spare, so a small block there left 127 banks in a row, one too few.  The test's
+    image is 5MB now; the allocator is as it was.
 QF3 (Part F2, 2026-12-11) SKernalDirectoryEntry's dates are FAT's date and time words, local, not time_t.
     Recommended: (a) keep FAT's words.  (b) Two 64 bit time_t in UTC.
     Answered (a), 2026-12-12.
