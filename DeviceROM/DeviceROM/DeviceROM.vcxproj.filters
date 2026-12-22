@@ -10,6 +10,9 @@
     <Filter Include="Source">
       <UniqueIdentifier>{d24d2cb1-22d9-44de-b910-b780952b693d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Tools">
+      <UniqueIdentifier>{a7fd9f59-fedf-4d1c-8083-89b1a0e90384}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DeviceROM.cpp">
@@ -33,7 +36,7 @@
       <Filter>Boards</Filter>
     </None>
     <None Include="..\MakeImages.ps1">
-      <Filter>Boards</Filter>
+      <Filter>Tools</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

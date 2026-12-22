@@ -19,6 +19,12 @@
     <Filter Include="Plans">
       <UniqueIdentifier>{cb072bb9-603f-4d70-98cb-b62e069c7b6a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Tools\Tests">
+      <UniqueIdentifier>{0583358a-79cf-4522-b777-83359dcce5a9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tools\Checks">
+      <UniqueIdentifier>{cf62a433-6e5e-473b-ba74-e062307bf797}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="mkdocs.yml">
@@ -37,7 +43,7 @@
       <Filter>Plans</Filter>
     </None>
     <None Include="tools\check_project_items.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\code_references.py">
       <Filter>Tools</Filter>
@@ -55,7 +61,7 @@
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_code_references.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="docs\index.md">
       <Filter>Docs</Filter>
@@ -72,7 +78,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\check_files.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\code_examples.py">
       <Filter>Tools</Filter>
@@ -81,36 +87,36 @@
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_code_examples.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\test_instruction_tables.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\test_check_files.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\test_site_sources.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\diagrams.py">
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_diagrams.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\class_pages.py">
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_class_pages.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\device_tables.py">
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_device_tables.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -118,15 +124,15 @@
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_kicad_references.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\check_decode.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\test_check_decode.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -134,22 +140,22 @@
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\check_test_coverage.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\test_check_test_coverage.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\check_containers.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\test_check_containers.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\check_facilities.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Checks</Filter>
     </None>
     <None Include="tools\test_check_facilities.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -157,7 +163,7 @@
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_case_references.py">
-      <Filter>Tools</Filter>
+      <Filter>Tools\Tests</Filter>
     </None>
   </ItemGroup>
 </Project>

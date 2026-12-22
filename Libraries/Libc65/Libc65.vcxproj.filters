@@ -123,7 +123,7 @@
       <Filter>Source\Maths</Filter>
     </ClInclude>
     <ClInclude Include="memory.h">
-      <Filter>Source\Allocation</Filter>
+      <Filter>Source\Strings</Filter>
     </ClInclude>
     <ClInclude Include="signal.h">
       <Filter>Source\Errors</Filter>
@@ -248,7 +248,7 @@
       <Filter>MathTables</Filter>
     </None>
     <None Include="MathTables\MathTables.txt">
-      <Filter>MathTables</Filter>
+      <Filter>Plans</Filter>
     </None>
     <None Include="MathTables\MathTablesLoaded.asm">
       <Filter>MathTables</Filter>
@@ -311,6 +311,9 @@
     </Filter>
     <Filter Include="Source\Language">
       <UniqueIdentifier>{1eee9e7f-3688-4ca0-9f11-281b23678bdf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plans">
+      <UniqueIdentifier>{e3040941-1afe-4065-af9d-71b9004db602}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

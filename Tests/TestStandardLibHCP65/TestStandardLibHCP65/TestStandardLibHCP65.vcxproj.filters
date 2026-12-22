@@ -13,9 +13,6 @@
     <Filter Include="Source\Object">
       <UniqueIdentifier>{c215e9ca-f8e2-4f2d-83a8-60a44c48daa3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Object\Parameters">
-      <UniqueIdentifier>{ee55e623-239e-4f99-b0f3-521ff3584e1e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Object\Object">
       <UniqueIdentifier>{117d2ee9-f64d-47aa-9d9f-3f1a733be97b}</UniqueIdentifier>
     </Filter>
@@ -37,9 +34,6 @@
     <Filter Include="Source\Object\Object\Serialisation\Graph">
       <UniqueIdentifier>{46a81763-5ffd-4dec-9270-8f6ea7f34c37}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Object\Object\IO\Simple">
-      <UniqueIdentifier>{f553194d-9fd0-466f-a948-cf4476b96f44}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Object\Object\Collection">
       <UniqueIdentifier>{3d0ea913-1f78-4626-b4db-803d877cd650}</UniqueIdentifier>
     </Filter>
@@ -60,9 +54,6 @@
     </Filter>
     <Filter Include="Source\Object\Object\Hollow">
       <UniqueIdentifier>{ab8aac95-1268-49ee-b080-2627c850d79e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\IndexTreeMemory">
-      <UniqueIdentifier>{b7c20375-d6f0-4e1c-9c32-cbe95226899a}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Object\Object\Collection\Map">
       <UniqueIdentifier>{30ea6e21-91ac-417e-b8ce-45c15583f4ea}</UniqueIdentifier>
@@ -130,6 +121,21 @@
     <Filter Include="Source\Object\Object\TestClasses">
       <UniqueIdentifier>{f628a33c-863b-4e6f-96f1-ca6214c1396b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Data">
+      <UniqueIdentifier>{a900bbfc-1bef-4186-8ee7-d73f0f60927a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Index">
+      <UniqueIdentifier>{c0ccba96-6cd8-453a-9d28-ee84213b630e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Object\IO\File">
+      <UniqueIdentifier>{3d08ac07-10d3-4933-b9f4-7794a7530a68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Function">
+      <UniqueIdentifier>{1024cbdb-536a-4f07-a801-50868b3b6859}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Object\Unknown\Allocation">
+      <UniqueIdentifier>{0025442d-85e3-4571-9afe-cb7dd3287779}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
@@ -151,7 +157,7 @@
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.cpp">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.cpp">
       <Filter>Source\Object\Object\TestClasses</Filter>
@@ -160,10 +166,10 @@
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.cpp">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.cpp">
-      <Filter>Source\Object\Object\IO\ChunkFile</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayObject.cpp">
       <Filter>Source\Object\Object\Collection\Array</Filter>
@@ -241,13 +247,13 @@
       <Filter>Source\Object\Object\Hollow</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexTreeMemory.cpp">
-      <Filter>Source\IndexTreeMemory</Filter>
+      <Filter>Source\Data\Index</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexedObjects.cpp">
       <Filter>Source\Object\Object\Indexed</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestKill.cpp">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\Free</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestNamedObject.cpp">
       <Filter>Source\Object\Object</Filter>
@@ -286,7 +292,7 @@
       <Filter>Source\Object\Object\IO\ChunkFile</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectReaderSimple.cpp">
-      <Filter>Source\Object\Object\IO\Simple</Filter>
+      <Filter>Source\Object\Object\IO\File</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjects.cpp">
       <Filter>Source\Object\Object\System</Filter>
@@ -355,7 +361,7 @@
       <Filter>Source\Action</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestParameters.cpp">
-      <Filter>Source\Object\Parameters</Filter>
+      <Filter>Source\Function</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.cpp">
       <Filter>Source\Object\Object\TestClasses</Filter>
@@ -376,10 +382,10 @@
       <Filter>Source\Object\Object\String</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestUnknowns.cpp">
-      <Filter>Source\Object\Unknown</Filter>
+      <Filter>Source\Object\Unknown\Allocation</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestUsage.cpp">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\Pointer</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownKillList.cpp">
       <Filter>Source\Object\Unknown</Filter>
@@ -414,7 +420,7 @@
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.h">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.h">
       <Filter>Source\Object\Object\TestClasses</Filter>
@@ -426,10 +432,10 @@
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.h">
-      <Filter>Source\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ChunkFileObjectWriterTestClasses.h">
-      <Filter>Source\Object\Object\IO\ChunkFile</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestArrayObject.h">
       <Filter>Source\Object\Object\Collection\Array</Filter>

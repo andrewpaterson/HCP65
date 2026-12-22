@@ -10,6 +10,9 @@
     <Filter Include="Source\User">
       <UniqueIdentifier>{DC45E86B-C7D3-4CF1-BE24-D91DA90A247C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Tools">
+      <UniqueIdentifier>{042EA44E-AE68-4359-92A8-0A082A7161C0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\User\UserStart.asm">
@@ -56,7 +59,7 @@
       <Filter>Images</Filter>
     </None>
     <None Include="Images\MakeFlower.py">
-      <Filter>Images</Filter>
+      <Filter>Tools</Filter>
     </None>
     <None Include="Images\MakiStand.png">
       <Filter>Images</Filter>

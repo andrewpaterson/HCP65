@@ -8,7 +8,7 @@
       <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Font.cpp">
-      <Filter>Source\Windows</Filter>
+      <Filter>Source\Kernal</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65Machine.cpp">
       <Filter>Source\Machine</Filter>
@@ -113,10 +113,10 @@
       <Filter>Source\Kernal\Copies</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalFrames.cpp">
-      <Filter>Source\Kernal\Programs</Filter>
+      <Filter>Source\Kernal\Profiler</Filter>
     </ClCompile>
     <ClCompile Include="TestHCP65KernalProfiler.cpp">
-      <Filter>Source\Kernal\Programs</Filter>
+      <Filter>Source\Kernal\Profiler</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp">
       <Filter>Source\Raster65Lib</Filter>
@@ -208,10 +208,10 @@
       <Filter>Source\Kernal\Copies</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalFrames.h">
-      <Filter>Source\Kernal\Programs</Filter>
+      <Filter>Source\Kernal\Profiler</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalProfiler.h">
-      <Filter>Source\Kernal\Programs</Filter>
+      <Filter>Source\Kernal\Profiler</Filter>
     </ClInclude>
     <ClInclude Include="TestWinHCP65.h">
       <Filter>Source\Windows</Filter>
@@ -256,6 +256,9 @@
     </Filter>
     <Filter Include="Source\Windows">
       <UniqueIdentifier>{56614AEF-56D9-4DA4-8C43-AC693E014335}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Kernal\Profiler">
+      <UniqueIdentifier>{F6B8FCDA-0431-4524-8FD8-C863B3203FE5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

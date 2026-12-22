@@ -88,7 +88,7 @@
       <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65Relocate.cpp">
-      <Filter>Source\Images</Filter>
+      <Filter>Source\Programs</Filter>
     </ClCompile>
     <ClCompile Include="TestAsm65StackWalker.cpp">
       <Filter>Source\Debug</Filter>

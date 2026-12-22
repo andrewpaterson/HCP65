@@ -19,9 +19,6 @@
     <Filter Include="Source">
       <UniqueIdentifier>{ee5a6a1c-5430-5c74-91e9-bc63c956e3bb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Generator65">
-      <UniqueIdentifier>{6e64fd75-d5a7-5039-b18b-549746974b47}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\IR">
       <UniqueIdentifier>{4993315f-6022-5502-8995-b4046323afa5}</UniqueIdentifier>
     </Filter>
@@ -43,25 +40,37 @@
     <Filter Include="Source\IR\65C64\Passes">
       <UniqueIdentifier>{486e0885-df4d-42a1-b449-a3b4016d03cf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Build">
+      <UniqueIdentifier>{1d4430de-e98b-404a-9df8-388789321d1f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Build\Target">
+      <UniqueIdentifier>{0166ba38-8e8b-491a-b39e-0ef4ae3e24ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Debug">
+      <UniqueIdentifier>{f22003f6-712c-48e4-ac1f-9c25774a69aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Listing">
+      <UniqueIdentifier>{985376b7-a6fb-4df6-9b0e-5317619b384a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CPP65Builder.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build</Filter>
     </ClCompile>
     <ClCompile Include="CPP65DebugValues.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="CPP65DebugWatch.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Debug</Filter>
     </ClCompile>
     <ClCompile Include="CPP65ListingIndex.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Listing</Filter>
     </ClCompile>
     <ClCompile Include="CPPTarget65C64.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build\Target</Filter>
     </ClCompile>
     <ClCompile Include="CPPTargetW65C816.cpp">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build\Target</Filter>
     </ClCompile>
     <ClCompile Include="IR65Backend.cpp">
       <Filter>Source\IR\65C64</Filter>
@@ -171,22 +180,22 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CPP65Builder.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build</Filter>
     </ClInclude>
     <ClInclude Include="CPP65DebugValues.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="CPP65DebugWatch.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="CPP65ListingIndex.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Listing</Filter>
     </ClInclude>
     <ClInclude Include="CPPTarget65C64.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build\Target</Filter>
     </ClInclude>
     <ClInclude Include="CPPTargetW65C816.h">
-      <Filter>Source\Generator65</Filter>
+      <Filter>Source\Build\Target</Filter>
     </ClInclude>
     <ClInclude Include="IR65Backend.h">
       <Filter>Source\IR\65C64</Filter>

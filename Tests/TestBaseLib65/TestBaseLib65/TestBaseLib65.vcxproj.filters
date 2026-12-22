@@ -14,8 +14,11 @@
     <Filter Include="Source\Project">
       <UniqueIdentifier>{509ef4ed-a0b1-404d-b074-3430a5e894df}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Fat">
-      <UniqueIdentifier>{800fd9ca-9ec2-462c-ad71-ddbca2632f5e}</UniqueIdentifier>
+    <Filter Include="Source\FileSystem">
+      <UniqueIdentifier>{d7115da8-84a0-4a98-ad66-75e5833de7bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\FileSystem\Fat32">
+      <UniqueIdentifier>{dd65ca95-39b4-4293-ac41-0d85150692b6}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -26,7 +29,7 @@
       <Filter>Source\Suite</Filter>
     </ClCompile>
     <ClCompile Include="TestFatW65C816Layout.cpp">
-      <Filter>Source\Fat</Filter>
+      <Filter>Source\FileSystem\Fat32</Filter>
     </ClCompile>
     <ClCompile Include="TestProject65.cpp">
       <Filter>Source\Project</Filter>

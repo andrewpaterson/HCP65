@@ -232,9 +232,6 @@
     <Filter Include="Source\File\Text">
       <UniqueIdentifier>{b6927e53-c99b-458e-92c8-da12076d1b1e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\File\MD5">
-      <UniqueIdentifier>{2a2fe050-b28b-4e52-8a23-1b8e5d18f6fa}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Memory\Freelist">
       <UniqueIdentifier>{ddf58f71-e2cd-4537-bd93-0a7424c36333}</UniqueIdentifier>
     </Filter>
@@ -313,6 +310,21 @@
     <Filter Include="Source\Data\Geometric\Shape">
       <UniqueIdentifier>{0373c233-8a28-450e-910d-dd5d17833750}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Undo">
+      <UniqueIdentifier>{7a00cd87-10ef-48d6-a91c-7a6ddd25488e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Geometric\Rotation">
+      <UniqueIdentifier>{e60d368c-3005-4e29-b059-229ead33bf80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\File\Pack\Util">
+      <UniqueIdentifier>{1a381b3c-09fd-43e3-a622-46464b711f5a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\File\Indexed\Index\DataWriter">
+      <UniqueIdentifier>{07041b12-4401-4756-8635-603b8f1c9c86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\FileSystem\Fat32\Cache">
+      <UniqueIdentifier>{ac38f27c-f441-4267-ad7d-1869b5c6ada6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
@@ -349,7 +361,7 @@
       <Filter>Source\Data\Tree</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestUndoStack.cpp">
-      <Filter>Source\Text\Editor</Filter>
+      <Filter>Source\Undo</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextUndo.cpp">
       <Filter>Source\Text\Editor</Filter>
@@ -391,7 +403,7 @@
       <Filter>Source\File\Chains</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileFinder.cpp">
-      <Filter>Source\File</Filter>
+      <Filter>Source\File\Utils</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileUtil.cpp">
       <Filter>Source\File\Utils</Filter>
@@ -403,7 +415,7 @@
       <Filter>Source\File\Text</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMD5File.cpp">
-      <Filter>Source\File\MD5</Filter>
+      <Filter>Source\File\Chains</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryFile.cpp">
       <Filter>Source\File\Chains</Filter>
@@ -487,7 +499,7 @@
       <Filter>Source\Memory\Mallocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTrackingAllocator.cpp">
-      <Filter>Source\Memory\Manager\Allocator</Filter>
+      <Filter>Source\Memory\Allocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReuseAllocator.cpp">
       <Filter>Source\Memory\Allocator</Filter>
@@ -574,7 +586,7 @@
       <Filter>Source\Data\Array</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCountingAllocator.cpp">
-      <Filter>Source\Memory\Manager\Allocator</Filter>
+      <Filter>Source\Memory\Allocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapString.cpp">
       <Filter>Source\Data\Map\Map\String</Filter>
@@ -730,7 +742,7 @@
       <Filter>Source\File\XML</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestQuaternion.cpp">
-      <Filter>Source\Data\Geometric\Matrix</Filter>
+      <Filter>Source\Data\Geometric\Rotation</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFunctionCaller.cpp">
       <Filter>Source\Function</Filter>
@@ -748,7 +760,7 @@
       <Filter>Source\File\Log</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPackFilesPacker.cpp">
-      <Filter>Source\File\Pack</Filter>
+      <Filter>Source\File\Pack\Util</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestPropertiesFile.cpp">
       <Filter>Source\File\Properties</Filter>
@@ -781,10 +793,10 @@
       <Filter>Source\File\Indexed\Data</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeFileCallback.cpp">
-      <Filter>Source\File\Indexed\Index</Filter>
+      <Filter>Source\File\Indexed\Index\DataWriter</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeCallbackTestObject.cpp">
-      <Filter>Source\File\Indexed\Index</Filter>
+      <Filter>Source\File\Indexed\Index\DataWriter</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNamedIndexes.cpp">
       <Filter>Source\File\Indexed\Named</Filter>
@@ -802,7 +814,7 @@
       <Filter>Source\File\Indexed\Index</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeFileDataTestCallback.cpp">
-      <Filter>Source\File\Indexed\Index</Filter>
+      <Filter>Source\File\Indexed\Index\DataWriter</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeEvictingDiagnosticCallback.cpp">
       <Filter>Source\File\Indexed\Index\Diagnostic</Filter>
@@ -850,7 +862,7 @@
       <Filter>Source\FileSystem\Underlying</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFatCache.cpp">
-      <Filter>Source\FileSystem\Fat32</Filter>
+      <Filter>Source\FileSystem\Fat32\Cache</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Common.cpp">
       <Filter>Source\FileSystem\Fat32</Filter>
@@ -1038,7 +1050,7 @@
       <Filter>Source\Function</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeCallbackTestObject.h">
-      <Filter>Source\File\Indexed\Index</Filter>
+      <Filter>Source\File\Indexed\Index\DataWriter</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\NamedIndexedDataObject.h">
       <Filter>Source\File\Indexed\Named</Filter>
@@ -1050,7 +1062,7 @@
       <Filter>Source\File\Indexed\Index\Evicting</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\IndexTreeFileDataTestCallback.h">
-      <Filter>Source\File\Indexed\Index</Filter>
+      <Filter>Source\File\Indexed\Index\DataWriter</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFat32Common.h">
       <Filter>Source\FileSystem\Fat32</Filter>

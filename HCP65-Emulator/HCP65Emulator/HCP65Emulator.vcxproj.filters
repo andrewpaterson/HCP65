@@ -115,6 +115,9 @@
     <Filter Include="Source\Sound">
       <UniqueIdentifier>{ae45a7a1-3ddc-45aa-b327-3d4725a8073b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="XML">
+      <UniqueIdentifier>{bb24faab-89a8-401b-a045-2a691a739d1d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="Docs\hcp65\emulator.md">
@@ -158,7 +161,7 @@
       <Filter>Machines</Filter>
     </None>
     <None Include="SNESMappings.xml">
-      <Filter>Machines</Filter>
+      <Filter>XML</Filter>
     </None>
     <None Include="EnvironmentSwitchesPlan.txt">
       <Filter>Plans</Filter>

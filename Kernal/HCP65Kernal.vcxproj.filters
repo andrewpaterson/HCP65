@@ -91,7 +91,7 @@
       <Filter>Source\Storage</Filter>
     </ClCompile>
     <ClCompile Include="KernalExports.asm">
-      <Filter>Source\Calls</Filter>
+      <Filter>Source\Devices</Filter>
     </ClCompile>
     <ClCompile Include="KernalInterrupts.cpp">
       <Filter>Source\Devices</Filter>

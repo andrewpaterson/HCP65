@@ -48,7 +48,7 @@
       <Filter>Source\Host</Filter>
     </ClCompile>
     <ClCompile Include="Raster65Bones.cpp">
-      <Filter>Source\Geometry</Filter>
+      <Filter>Source\Host</Filter>
     </ClCompile>
     <ClCompile Include="Raster65Host.cpp">
       <Filter>Source\Host</Filter>

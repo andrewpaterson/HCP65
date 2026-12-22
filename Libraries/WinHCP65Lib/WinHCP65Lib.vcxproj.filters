@@ -34,6 +34,9 @@
     <Filter Include="Tools">
       <UniqueIdentifier>{a20973e1-1bb8-4b32-a549-5a9f3e2e8c87}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Font">
+      <UniqueIdentifier>{47462c24-668a-47da-bd01-f1920d8039f6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WinHCP65Canvas.h">
@@ -49,7 +52,7 @@
       <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65Font.h">
-      <Filter>Source\Theme</Filter>
+      <Filter>Source\Font</Filter>
     </ClInclude>
     <ClInclude Include="WinHCP65DeviceTables.h">
       <Filter>Source\Input</Filter>
@@ -93,7 +96,7 @@
       <Filter>Source\Input</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Font.cpp">
-      <Filter>Source\Theme</Filter>
+      <Filter>Source\Font</Filter>
     </ClCompile>
     <ClCompile Include="WinHCP65Input.cpp">
       <Filter>Source\Input</Filter>
