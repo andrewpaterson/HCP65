@@ -746,3 +746,21 @@ int main() { return Address() ? 1 : 2; }
 enum class C { A = 1 };
 int Value() { return C::A; }
 int main() { return Value(); }
+
+### StmtRangeForCallTemporaryDestroyed | 7 | 6.5.4 [stmt.ranged] p1, 12.2 [class.temporary] p5: the range is the initialiser of a reference, a full-expression: a temporary made for a call that gives the range is destroyed at its end, before the loop
+int gDestroyed = 0;
+struct Range { int a[3]; int* begin() { return a; } int* end() { return a + 3; } };
+Range gRange = { { 1, 2, 4 } };
+struct Maker { ~Maker() { gDestroyed++; } Range& Get() { return gRange; } };
+Maker Make() { return Maker(); }
+int main()
+{
+	int r = 0;
+	int s = 0;
+	int n = 0;
+	for (int x : Make().Get()) { s += x; n += gDestroyed; }
+	if (s == 7) r += 1;
+	if (n == 3) r += 2;
+	if (gDestroyed == 1) r += 4;
+	return r;
+}

@@ -1470,3 +1470,43 @@ struct alignas(3) S { char c; };
 int main() { return sizeof(S); }
 ### BasicAlignmentLocalNotPowerOfTwoRefused | REFUSED | 3.11 [basic.align] p4, 7.6.2 [dcl.align] p2: a local's alignment is a power of two
 int main() { alignas(3) char c = 1; return c; }
+
+### BasicParameterInLaterParameterType | 15 | 3.3.2 [basic.scope.pdecl] p1, 3.3.3 [basic.scope.block] p2, 7.1.6.2 [dcl.type.simple] p4: a parameter is declared after its declarator, so a later parameter's type and default argument name it where nothing is read; a local class names it so too
+struct P { int m; };
+struct Q { };
+template<class T> int F(T t, decltype(t.m)* = 0) { return 3; }
+int F(Q q) { return 4; }
+int G(char c, decltype(c)* p = 0, int (*q)[sizeof(c) + 2] = 0) { return (int)sizeof(*p) + (int)(sizeof(*q) / sizeof(int)) * 10; }
+int H(const int a, decltype(a)* p = 0, int b = sizeof(a)) { return b == (int)sizeof(int) ? 1 : 0; }
+int K(int n) { struct L { int S() { return sizeof(n) == sizeof(int) ? 2 : 0; } }; L l; return l.S(); }
+int main()
+{
+	P p;
+	Q q;
+	int r = 0;
+	p.m = 0;
+	if (F(p) == 3 && F(q) == 4) r += 1;
+	if (G(1) == 31) r += 2;
+	if (H(1) == 1) r += 4;
+	if (K(1) == 2) r += 8;
+	return r;
+}
+
+### BasicParameterInLaterParameterTypeRefused | REFUSED | 3.3.2 [basic.scope.pdecl] p1, 7.1.6.2 [dcl.type.simple] p4, 14.8.2 [temp.deduct] p8: decltype of a parameter that is a reference is the reference, to which there is no pointer: the template is passed over and nothing takes the call
+template<class T> int R(T& t, decltype(t)* = 0) { return 0; }
+int main()
+{
+	int i = 0;
+	return R(i);
+}
+
+### BasicParameterInLaterParameterConstRefused | REFUSED | 3.3.2 [basic.scope.pdecl] p1, 7.1.6.2 [dcl.type.simple] p4: decltype of a const parameter is const
+int H(const int a, decltype(a)* p = 0)
+{
+	*p = 3;
+	return 0;
+}
+int main()
+{
+	return H(1);
+}

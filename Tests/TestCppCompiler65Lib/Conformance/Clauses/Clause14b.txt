@@ -858,3 +858,23 @@ int main()
 	if (H(&x) == 2 && H(&p) == 1) r += 4;
 	return r;
 }
+
+### TempParameterAfterPack | 127 | 14.1 [temp.param] p11, 14.8.1 [temp.arg.explicit] p3, 14.8.2.4 [temp.deduct.partial] p8: a function template's parameter after a pack is deduced or has a default; the pack takes every explicit argument, and is empty when given none
+template<class... T, class U> int F(U u) { return (int)sizeof...(T) * 10 + (int)u; }
+template<class... T, class U, class V = char> int G(U u, V v = V(3)) { return (int)sizeof...(T) * 100 + (int)u * 10 + (int)v; }
+template<int... N, class U> int H(U u) { return (int)sizeof...(N) * 10 + (int)u; }
+template<class U> int K(U u) { return 1; }
+template<class... T, class U> int K(U* u) { return 2 + (int)sizeof...(T); }
+int main()
+{
+	int r = 0;
+	int i = 0;
+	if (F(8L) == 8) r += 1;
+	if (F<int>((char)1) == 11) r += 2;
+	if (F<int, char, long>(4) == 34) r += 4;
+	if (G<int, int>((short)2) == 223) r += 8;
+	if (G(4, 8L) == 48) r += 16;
+	if (H<1, 2, 3>(4) == 34) r += 32;
+	if (K(i) == 1 && K(&i) == 2 && K<int, int>(&i) == 4) r += 64;
+	return r;
+}

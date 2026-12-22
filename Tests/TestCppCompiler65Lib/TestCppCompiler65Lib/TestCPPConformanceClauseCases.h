@@ -2374,6 +2374,52 @@ static const SConformanceCase gasConformanceClause3[] =
 		"BasicAlignmentLocalNotPowerOfTwoRefused", CONFORMANCE_REFUSED,
 		"int main() { alignas(3) char c = 1; return c; }\n"
 	},
+	//3.3.2 [basic.scope.pdecl] p1, 3.3.3 [basic.scope.block] p2, 7.1.6.2 [dcl.type.simple] p4: a parameter is declared after its declarator, so a later parameter's type and default argument name it where nothing is read; a local class names it so too
+	{
+		"BasicParameterInLaterParameterType", 15,
+		"struct P { int m; };\n"
+		"struct Q { };\n"
+		"template<class T> int F(T t, decltype(t.m)* = 0) { return 3; }\n"
+		"int F(Q q) { return 4; }\n"
+		"int G(char c, decltype(c)* p = 0, int (*q)[sizeof(c) + 2] = 0) { return (int)sizeof(*p) + (int)(sizeof(*q) / sizeof(int)) * 10; }\n"
+		"int H(const int a, decltype(a)* p = 0, int b = sizeof(a)) { return b == (int)sizeof(int) ? 1 : 0; }\n"
+		"int K(int n) { struct L { int S() { return sizeof(n) == sizeof(int) ? 2 : 0; } }; L l; return l.S(); }\n"
+		"int main()\n"
+		"{\n"
+		"	P p;\n"
+		"	Q q;\n"
+		"	int r = 0;\n"
+		"	p.m = 0;\n"
+		"	if (F(p) == 3 && F(q) == 4) r += 1;\n"
+		"	if (G(1) == 31) r += 2;\n"
+		"	if (H(1) == 1) r += 4;\n"
+		"	if (K(1) == 2) r += 8;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//3.3.2 [basic.scope.pdecl] p1, 7.1.6.2 [dcl.type.simple] p4, 14.8.2 [temp.deduct] p8: decltype of a parameter that is a reference is the reference, to which there is no pointer: the template is passed over and nothing takes the call
+	{
+		"BasicParameterInLaterParameterTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T> int R(T& t, decltype(t)* = 0) { return 0; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	return R(i);\n"
+		"}\n"
+	},
+	//3.3.2 [basic.scope.pdecl] p1, 7.1.6.2 [dcl.type.simple] p4: decltype of a const parameter is const
+	{
+		"BasicParameterInLaterParameterConstRefused", CONFORMANCE_REFUSED,
+		"int H(const int a, decltype(a)* p = 0)\n"
+		"{\n"
+		"	*p = 3;\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return H(1);\n"
+		"}\n"
+	},
 	//3.4.2 [basic.lookup.argdep] p3: a variable found by ordinary lookup stops argument-dependent lookup, so a call of a variable that isn't callable finds no function in the argument's namespace
 	{
 		"BasicADLStoppedByVariableRefused", CONFORMANCE_REFUSED,
@@ -10468,6 +10514,26 @@ static const SConformanceCase gasConformanceClause6[] =
 		"int Value() { return C::A; }\n"
 		"int main() { return Value(); }\n"
 	},
+	//6.5.4 [stmt.ranged] p1, 12.2 [class.temporary] p5: the range is the initialiser of a reference, a full-expression: a temporary made for a call that gives the range is destroyed at its end, before the loop
+	{
+		"StmtRangeForCallTemporaryDestroyed", 7,
+		"int gDestroyed = 0;\n"
+		"struct Range { int a[3]; int* begin() { return a; } int* end() { return a + 3; } };\n"
+		"Range gRange = { { 1, 2, 4 } };\n"
+		"struct Maker { ~Maker() { gDestroyed++; } Range& Get() { return gRange; } };\n"
+		"Maker Make() { return Maker(); }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	int s = 0;\n"
+		"	int n = 0;\n"
+		"	for (int x : Make().Get()) { s += x; n += gDestroyed; }\n"
+		"	if (s == 7) r += 1;\n"
+		"	if (n == 3) r += 2;\n"
+		"	if (gDestroyed == 1) r += 4;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//6.4.2 [stmt.switch] p2: a case value is a converted constant expression of the condition's promoted type, so -1 in a switch on an unsigned int narrows
 	{
 		"StmtSwitchCaseNegativeUnsignedRefused", CONFORMANCE_REFUSED,
@@ -16819,6 +16885,29 @@ static const SConformanceCase gasConformanceClause12[] =
 		"	return (guiFreed == sizeof(S)) ? 1 : 0;\n"
 		"}\n"
 	},
+	//12.2 [class.temporary] p3, p5: a reference given what a call returns by reference is bound to no temporary of its initialiser, so each made for the call is destroyed at the initialiser's end; a temporary it is bound to lives as long as it does
+	{
+		"SpecialTemporaryOfReferenceCall", 15,
+		"int gDestroyed = 0;\n"
+		"struct R { int v; R(int i) : v(i) { } ~R() { gDestroyed++; } };\n"
+		"R gKept(9);\n"
+		"struct Maker { ~Maker() { gDestroyed += 10; } R& Get() { return gKept; } };\n"
+		"const R& Pick(const R& a, const R& b) { return b; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	{\n"
+		"		const R& a = Maker().Get();\n"
+		"		if (gDestroyed == 10 && a.v == 9) r += 1;\n"
+		"		const R& b(Pick(R(4), gKept));\n"
+		"		if (gDestroyed == 11 && b.v == 9) r += 2;\n"
+		"		const R& c = R(7);\n"
+		"		if (gDestroyed == 11 && c.v == 7) r += 4;\n"
+		"	}\n"
+		"	if (gDestroyed == 12) r += 8;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//12.6 [class.init] p3, 8.5.1 [dcl.init.aggr] p7: an array's objects made in order, by the constructors their initialisers choose and the default one for the rest
 	{
 		"SpecialArrayOfObjects", 7,
@@ -20199,6 +20288,28 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	if (F(&w) == 20 && F(&x) == 3 && F(&b) == 1 && F(&p) == 1 && F(&xx) == 3) r += 1;\n"
 		"	if (G(&s) / 10 == 2 && G(&w) == 11) r += 2;\n"
 		"	if (H(&x) == 2 && H(&p) == 1) r += 4;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//14.1 [temp.param] p11, 14.8.1 [temp.arg.explicit] p3, 14.8.2.4 [temp.deduct.partial] p8: a function template's parameter after a pack is deduced or has a default; the pack takes every explicit argument, and is empty when given none
+	{
+		"TempParameterAfterPack", 127,
+		"template<class... T, class U> int F(U u) { return (int)sizeof...(T) * 10 + (int)u; }\n"
+		"template<class... T, class U, class V = char> int G(U u, V v = V(3)) { return (int)sizeof...(T) * 100 + (int)u * 10 + (int)v; }\n"
+		"template<int... N, class U> int H(U u) { return (int)sizeof...(N) * 10 + (int)u; }\n"
+		"template<class U> int K(U u) { return 1; }\n"
+		"template<class... T, class U> int K(U* u) { return 2 + (int)sizeof...(T); }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	int i = 0;\n"
+		"	if (F(8L) == 8) r += 1;\n"
+		"	if (F<int>((char)1) == 11) r += 2;\n"
+		"	if (F<int, char, long>(4) == 34) r += 4;\n"
+		"	if (G<int, int>((short)2) == 223) r += 8;\n"
+		"	if (G(4, 8L) == 48) r += 16;\n"
+		"	if (H<1, 2, 3>(4) == 34) r += 32;\n"
+		"	if (K(i) == 1 && K(&i) == 2 && K<int, int>(&i) == 4) r += 64;\n"
 		"	return r;\n"
 		"}\n"
 	},
