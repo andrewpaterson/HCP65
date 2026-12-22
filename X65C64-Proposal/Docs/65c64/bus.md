@@ -20,8 +20,8 @@ Every bus cycle moves one aligned 16 bit word.
 - The address bus carries the address of the word, so A0 is always 0.
 - D0 to D7 are the byte at the even address, and D8 to D15 the byte at the odd address above
   it.  Memory is little endian.
-- Lower Byte and Upper Byte say which of the two bytes the cycle transfers.  Both are low for a
-  whole word, and one is low for a single byte.
+- Lower Byte and Upper Byte say which of the two bytes the cycle transfers.  Both are high for a
+  whole word, one is high for a single byte, and both are low in a cycle that doesn't use the bus.
 
 Opcodes and their operand words are always aligned.  Data can be at any address and of any
 width, and takes one cycle for each word it touches:
@@ -48,10 +48,10 @@ The signals the simulator has, with their W65C816 equivalents:
 | A0–A31 | Out | The address bus | A0–A15, BA0–BA7 |
 | D0–D15 | Both | The data bus | D0–D7 |
 | RWB | Out | High for a read, low for a write | RWB |
-| Lower Byte | Out | Low when D0–D7 are transferred | |
-| Upper Byte | Out | Low when D8–D15 are transferred | |
+| Lower Byte | Out | High when D0–D7 are transferred | |
+| Upper Byte | Out | High when D8–D15 are transferred | |
 | Opcode Valid | Out | High when an opcode is being read | VPA and VDA both high |
-| Program Address | Out | High when an instruction's operand words are being read | VPA |
+| Program Address | Out | High when an instruction's opcode or operand words are being read | VPA |
 | Data Address | Out | High when data is being read or written | VDA |
 | Interrupt Vector | Out | Low when an interrupt's vector is being read | VPB |
 | Cycle Clock | In | The processor clock | PHI2 |
@@ -59,9 +59,10 @@ The signals the simulator has, with their W65C816 equivalents:
 | E Interrupt 0–3 | In | A falling edge is an [edge interrupt](interrupts.md#the-interrupts) | NMIB (0) |
 | Level Interrupt | In | Low is a [level interrupt](interrupts.md#the-interrupts) | IRQB |
 
-A cycle starts when the clock falls.  The processor puts out the address and the control
-signals, and for a write the data.  A read's data is taken when the clock falls again at the
-end of the cycle.
+A cycle starts when the clock falls, and the processor puts out the address and the control
+signals.  For a write it drives the data only while the clock is high, the second half of the
+cycle, and lets it go when the clock falls at the end.  A read's data is taken when the clock
+falls at the end of the cycle.
 
 ## The proposal's other pins
 
