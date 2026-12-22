@@ -755,37 +755,91 @@ static bool ShellUmount(uint16 uiWords, char** aszWords)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// mkfs card [label]: formats the card (/sdn, or /sdb.n), so everything on
-// it is gone; FAT keeps the label in capitals.
+// uiClusters clusters of uiClusterSize bytes, in KB, right aligned in at
+// least uiWidth characters.  Without overflowing: a cluster is half a KB
+// or whole KBs.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool ShellMkfs(uint16 uiWords, char** aszWords)
+static void ShellWriteClustersKB(uint32 uiClusters, uint32 uiClusterSize, uint16 uiWidth)
 {
-	char	szPath[SHELL_PATH_LENGTH];
-
-	if (!ShellNeeds(uiWords, 1, "mkfs <card> [label]") || !ShellPathOf(aszWords[1], szPath))
-	{
-		return true;
-	}
-	if ((uiWords > 2) && (strlen(aszWords[2]) >= KERNAL_VOLUME_LABEL_LENGTH))
-	{
-		ShellWrite("mkfs: a label is 11 characters at most.\n");
-		return true;
-	}
-	ShellWriteCardResult("mkfs", szPath, KernalFormat(szPath, (uiWords > 2) ? aszWords[2] : NULL), " couldn't be formatted.\n", " is formatted.\n");
-	return true;
+	ShellWriteNumber((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize >> 10) : uiClusters >> 1, uiWidth);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiClusters clusters of uiClusterSize bytes, in KB, right aligned in a
-// df column.  Without overflowing: a cluster is half a KB or whole KBs.
+// Whether the card szPath may be formatted: asks, showing its label and
+// what is used, if it has a volume.  Without asking if it has none, or if
+// szPath isn't a card's name, as KernalFormat refuses it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void ShellWriteClustersKB(uint32 uiClusters, uint32 uiClusterSize)
+static bool ShellMayFormat(const char* szPath)
 {
-	ShellWriteNumber((uiClusterSize >= 1024) ? uiClusters * (uiClusterSize >> 10) : uiClusters >> 1, SHELL_SPACE_WIDTH);
+	SKernalVolumeInfo	sInfo;
+	char				szAnswer[SHELL_LINE_LENGTH];
+	uint16				uiResult;
+
+	if (strchr(&szPath[1], '\\') != NULL)
+	{
+		return true;
+	}
+	uiResult = KernalVolumeInfo(szPath, 0, &sInfo);
+	if ((uiResult == KERNAL_RESULT_NOT_FOUND) || ((uiResult == KERNAL_RESULT_SUCCESS) && (sInfo.szName[0] == '\0')))
+	{
+		return true;
+	}
+
+	ShellWritePath(szPath);
+	if (uiResult == KERNAL_RESULT_SUCCESS)
+	{
+		ShellWrite(sInfo.szLabel[0] ? " is labelled " : " has no label");
+		ShellWrite(sInfo.szLabel);
+		ShellWrite(" and has ");
+		ShellWriteClustersKB(sInfo.uiClusters - sInfo.uiFreeClusters, sInfo.uiClusterSize, 0);
+		ShellWrite(" KB used.\n");
+	}
+	else
+	{
+		ShellWrite(" has a volume, but its FAT couldn't be read.\n");
+	}
+	ShellWrite("Format it, losing what is on it? (y/n) ");
+	ShellReadLine(szAnswer);
+	return (szAnswer[0] == 'y') || (szAnswer[0] == 'Y');
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// mkfs [-y] card [label]: formats the card (/sdn, or /sdb.n), so
+// everything on it is gone; FAT keeps the label in capitals.  Asks first
+// if the card has a volume, unless given -y.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShellMkfs(uint16 uiWords, char** aszWords)
+{
+	char	szPath[SHELL_PATH_LENGTH];
+	char*	szLabel;
+	uint16	uiFirst;
+
+	uiFirst = ((uiWords > 1) && (strcmp(aszWords[1], "-y") == 0)) ? 2 : 1;
+	if (!ShellNeeds(uiWords, uiFirst, "mkfs [-y] <card> [label]") || !ShellPathOf(aszWords[uiFirst], szPath))
+	{
+		return true;
+	}
+	szLabel = (uiWords > uiFirst + 1) ? aszWords[uiFirst + 1] : NULL;
+	if (szLabel && (strlen(szLabel) >= KERNAL_VOLUME_LABEL_LENGTH))
+	{
+		ShellWrite("mkfs: a label is 11 characters at most.\n");
+		return true;
+	}
+	if ((uiFirst == 1) && !ShellMayFormat(szPath))
+	{
+		ShellWritePath(szPath);
+		ShellWrite(" is left as it was.\n");
+		return true;
+	}
+	ShellWriteCardResult("mkfs", szPath, KernalFormat(szPath, szLabel), " couldn't be formatted.\n", " is formatted.\n");
+	return true;
 }
 
 
@@ -798,9 +852,9 @@ static void ShellWriteVolume(SKernalVolumeInfo* psInfo)
 {
 	ShellWriteChar('/');
 	ShellWritePadded(psInfo->szName, SHELL_VOLUME_WIDTH - 1);
-	ShellWriteClustersKB(psInfo->uiClusters, psInfo->uiClusterSize);
-	ShellWriteClustersKB(psInfo->uiClusters - psInfo->uiFreeClusters, psInfo->uiClusterSize);
-	ShellWriteClustersKB(psInfo->uiFreeClusters, psInfo->uiClusterSize);
+	ShellWriteClustersKB(psInfo->uiClusters, psInfo->uiClusterSize, SHELL_SPACE_WIDTH);
+	ShellWriteClustersKB(psInfo->uiClusters - psInfo->uiFreeClusters, psInfo->uiClusterSize, SHELL_SPACE_WIDTH);
+	ShellWriteClustersKB(psInfo->uiFreeClusters, psInfo->uiClusterSize, SHELL_SPACE_WIDTH);
 	ShellWrite("  ");
 	ShellWrite(psInfo->szLabel);
 	ShellWriteChar('\n');
@@ -1507,7 +1561,7 @@ static const SShellCommand	gasShellCommands[] =
 	{ "rm",			ShellRm,		"rm <file>: delete a file" },
 	{ "mkdir",		ShellMkdir,		"mkdir <directory>: make a directory" },
 	{ "umount",		ShellUmount,	"umount <card>: let a card (/sdn, or /sdb.n on board b) go, to take it out" },
-	{ "mkfs",		ShellMkfs,		"mkfs <card> [label]: format a card (/sdn or /sdb.n), losing what is on it" },
+	{ "mkfs",		ShellMkfs,		"mkfs [-y] <card> [label]: format a card (/sdn or /sdb.n); -y: without asking" },
 	{ "df",			ShellDf,		"df [path]: each card's size and free space, or that of the card path is on" },
 	{ "lsdev",		ShellLsdev,		"The boards in the device sockets" },
 	{ "lsmod",		ShellLsmod,		"The drivers loaded" },

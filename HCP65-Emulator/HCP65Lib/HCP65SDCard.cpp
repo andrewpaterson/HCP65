@@ -781,7 +781,9 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 	switch (uiIndex)
 	{
 	case 0:
+		//A reset: an error from before it (a command refused) isn't in the next response.
 		mpsCard->eState = HSDCS_Idle;
+		mpsCard->uiStatus = 0;
 		mpsCard->uiRCA = 0;
 		mpsCard->bWideBus = false;
 		mpsCard->bReadPending = false;

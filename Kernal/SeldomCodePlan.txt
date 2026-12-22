@@ -2,9 +2,8 @@ Status: in progress 2026-12-22 — Parts A to F built (the linker's seldom code;
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a); cleaned up
-(HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed 2026-12-22
-Next: G1's interrupts.md, then in HCP65CleanupPlan1.txt's second order QF5 and QF4, FastSDWritesPlan.txt (QF1) and
-QF2, the go given for all, 2026-12-12
+(HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed, G1's interrupts.md written and QF5 (a) built 2026-12-22
+Next: in HCP65CleanupPlan1.txt's second order QF4, FastSDWritesPlan.txt (QF1) and QF2, the go given for all, 2026-12-12
 ("Continuing" below says how)
 
 Seldom used kernal code in main memory - plan
@@ -329,11 +328,7 @@ Written by the RTC session as it stopped, 2026-12-12, for whichever session goes
 code is HCP65CleanupPlan1.txt's Parts S (built), T, L and O; its "Continuing Parts T, L and O" has the recipes for
 building and testing from a private copy.  The user answered the questions below but hasn't said to build them:
 ask before each.
-- QF5, mkfs asks first: in Shell/Shell.cpp's ShellMkfs, before KernalFormat, KernalVolumeInfo on the card's path
-  (a card that won't mount is formatted without asking); write its label and used space and ask "Format it? (y/n)"
-  with ShellReadLine; -y (aszWords[1], the card then aszWords[2]) skips it.  The Cards kernal tests and CARDS.EXE
-  (HCP65-Emulator/TestHCP65Lib/TestHCP65Lib) call mkfs through TestShellCommand: give them -y, and test the
-  question, a "n" and -y.  console.md's mkfs row.
+- QF5, mkfs asks first: built 2026-12-22 (its question below).
 - QF4, a partition table: BaseLib's FatFormat writes an MBR in sector 0 with one partition (FAT32 LBA, type 0x0C;
   FAT16 0x0E) starting where the SD standard's formatter puts it (aligned to the card's erase size, 4MB on most
   cards: check the SD Part 2 File System Specification before choosing), and the volume in it.  CFatVolume's mount
@@ -344,8 +339,7 @@ ask before each.
   and not rodata; the fix in the front end or the 65 back end, with a TestCppCompiler65Lib test and its page's
   <!-- tests --> name; then OS.SYS's free bytes (Kernal's Release map) should grow by 84.
 - QF1: Kernal/FastSDWritesPlan.txt, planned 2026-12-12; its questions Q1 to Q3 wait for the user.
-- G1's last page: interrupts.md (Kernal/Docs/hcp65/design) has no rule for seldom code beside the trusted handlers
-  (an interrupt handler never calls seldom code: the forbidden roots, Part A5).
+- G1's last page, interrupts.md's rule: written 2026-12-22.
 
 Claude's choices, not ruled on
 ------------------------------
@@ -432,7 +426,10 @@ QF4 (Part F4, 2026-12-12) mkfs writes FAT from the card's first sector, without 
 QF5 (Part F4, 2026-12-12) mkfs formats a mounted card without asking, unless a file on it is open.  Recommended: (a)
     the shell asks to confirm, showing the label and used space, unless given -y; the kernal call as built.  (b) Keep
     it.  (c) The kernal refuses a mounted card.
-    Answered (a), 2026-12-12: not built yet.
+    Answered (a), 2026-12-12.  Built 2026-12-22: ShellMayFormat asks if KernalVolumeInfo finds a volume (or one whose
+    FAT can't be read), so a blank card isn't asked about.  The Cards tests' other formats are of blank cards, so they
+    needed no -y.  Found on the way: a card changed without umount was read before it was brought up, so its volume
+    wasn't found and it would have been formatted unasked; KernalMountCard brings it up and tries again.
 QE2 (Part E, 2026-12-12) The shared hcp65build (../build/HCP65IDERelease) predated C3.  Answered: rebuild it now;
     rebuilt 2026-12-12, and the kernal it builds matches the measured sizes.
 QE3 (Parts E and F, 2026-12-12) The shell's commands take Linux's names, umount, mkfs and df.  Answered: keep them.

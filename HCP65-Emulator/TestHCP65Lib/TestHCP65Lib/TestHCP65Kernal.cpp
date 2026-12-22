@@ -2762,12 +2762,53 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	//a socket with no card can't be (cards.exe), nor can a label of more than eleven characters.
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nmkfs: /sd3 couldn't be formatted.\n"));
+	AssertFalse(TestShellHas(&szOutput, "(y/n)"));
+
+	//Changed without umount for a card with a volume, it is brought up again to be read, so it is asked about; then
+	//changed back, and changed again for one without.
+	pcFirst->RemoveCard(3);
+	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_OTHER_IMAGE, false, 3));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3\rn", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is labelled HCP65 and has "));
+	AssertTrue(TestShellHas(&szOutput, "(y/n) n\n/sd3 is left as it was.\n"));
+	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
+	pcFirst->RemoveCard(3);
+	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_BLANK_IMAGE, false, 3));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: /sd3 couldn't be formatted.\n"));
 	pcFirst->RemoveCard(3);
 	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT16_IMAGE, false, 3));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 sixteen", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
 	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is formatted.\n"));
 	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
 	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "SIXTEEN", &szOutput));
+
+	//A card with a volume is formatted only if y is answered (what is typed after the command's Enter); n, a line dropped
+	//with Ctrl-C and an empty one leave it as it was.  With -y it isn't asked.
+	AssertTrue(TestShellCommand(&sShell, "cp /sd1/data.txt /sd3/old.txt", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 other\rn", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is labelled SIXTEEN and has "));
+	AssertFalse(TestShellHas(&szOutput, " has 0 KB used."));
+	AssertTrue(TestShellHas(&szOutput, " KB used.\nFormat it, losing what is on it? (y/n) n\n/sd3 is left as it was.\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 other\ry\x03", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is left as it was.\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 other\r", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is left as it was.\n"));
+	AssertTrue(TestShellCommand(&sShell, "cat /sd3/old.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nOn card 1\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 other\ry", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertTrue(TestShellHas(&szOutput, "(y/n) y\n/sd3 is formatted.\n"));
+	AssertTrue(TestShellCommand(&sShell, "cat /sd3/old.txt", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3/old.txt isn't there.\n"));
+	AssertTrue(TestShellCommand(&sShell, "df /sd3", &szOutput));
+	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "OTHER", &szOutput));
+	AssertTrue(TestShellCommand(&sShell, "mkfs -y /sd3", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertFalse(TestShellHas(&szOutput, "(y/n)"));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is formatted.\n"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3\rn", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is labelled NO NAME and has "));		//FAT's word for none.
+	AssertTrue(TestShellCommand(&sShell, "mkfs -y", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nUse: mkfs [-y] <card> [label]\n"));
 	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));
 	AssertTrue(pcFirst->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
@@ -2784,6 +2825,10 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(TestKernalHasDfLine(pcFirst, 3, "SD3", "FRESH", &szOutput));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nmkfs: / isn't a card.\n"));
+	AssertFalse(TestShellHas(&szOutput, "(y/n)"));
+	AssertTrue(TestShellCommand(&sShell, "mkfs /sd1/dir", &szOutput));
+	AssertTrue(TestShellHas(&szOutput, "\nmkfs: /sd1/dir isn't a card.\n"));
+	AssertFalse(TestShellHas(&szOutput, "(y/n)"));
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 twelve_chars", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "\nmkfs: a label is 11 characters at most.\n"));
 	AssertTrue(TestShellCommand(&sShell, "umount /sd3", &szOutput));

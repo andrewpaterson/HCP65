@@ -249,8 +249,10 @@ void CKernalSDCardBoard::TakeDownCard(uint16 uiSocket)
 //
 // Card uiCard's volume, mounted if it isn't.  With bBringUp (a path named
 // it) a card that didn't come up, or had no volume, is brought up again
-// first; without it (a listing of the root) only a card that came up
-// and hasn't been tried is.  NULL if it can't be mounted.
+// first, and one that came up but can't be mounted is brought up and tried
+// again, as it may have been changed since; without it (a listing of the
+// root) only a card that came up and hasn't been tried is.  NULL if it
+// can't be mounted.
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp)
@@ -259,6 +261,7 @@ KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp
 	CFatVolume*			pcVolume;
 	uint16				uiSocket;
 	uint16				uiBit;
+	bool				bMounted;
 
 	if (gapcKernalCards[uiCard])
 	{
@@ -273,6 +276,7 @@ KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp
 		{
 			return NULL;
 		}
+		bBringUp = false;		//It has been.
 	}
 
 	pcVolume = (CFatVolume*)malloc(sizeof(CFatVolume));
@@ -281,7 +285,14 @@ KERNAL_NO_INLINE static CFatVolume* KernalMountCard(uint16 uiCard, bool bBringUp
 		return NULL;
 	}
 	memset(pcVolume, 0, sizeof(CFatVolume));
-	if (pcVolume->Mount(pcBoard->GetCard(uiSocket)) != FAT_SUCCESS)
+	bMounted = pcVolume->Mount(pcBoard->GetCard(uiSocket)) == FAT_SUCCESS;
+	if (!bMounted && bBringUp && pcBoard->BringUpCard(uiSocket))
+	{
+		pcVolume->Unmount();
+		memset(pcVolume, 0, sizeof(CFatVolume));
+		bMounted = pcVolume->Mount(pcBoard->GetCard(uiSocket)) == FAT_SUCCESS;
+	}
+	if (!bMounted)
 	{
 		pcVolume->Unmount();
 		free(pcVolume);
