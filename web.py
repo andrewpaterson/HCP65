@@ -58,6 +58,8 @@ CHECKS = [
     ['tools/check_facilities.py'],
     ['tools/test_check_facilities.py', '-q'],
     ['tools/test_case_references.py', '-q'],
+    ['tools/inspection_table.py', '--check'],
+    ['tools/test_inspection_table.py', '-q'],
 ]
 
 

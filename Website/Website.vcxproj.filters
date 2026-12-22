@@ -83,10 +83,16 @@
     <None Include="tools\code_examples.py">
       <Filter>Tools</Filter>
     </None>
+    <None Include="tools\inspection_table.py">
+      <Filter>Tools</Filter>
+    </None>
     <None Include="tools\instruction_tables.py">
       <Filter>Tools</Filter>
     </None>
     <None Include="tools\test_code_examples.py">
+      <Filter>Tools\Tests</Filter>
+    </None>
+    <None Include="tools\test_inspection_table.py">
       <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\test_instruction_tables.py">

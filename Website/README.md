@@ -70,6 +70,12 @@ project, test data, one of a repository's own files, named in a CMakeLists.txt, 
 above it, whose table (| Files | Are | From |) says whether it is source, generated (from what, by what command) or
 third-party (from where, which version).
 
+    .venv/bin/python tools/inspection_table.py --check
+
+fails when the table of checks on the IDE's Analysing a Solution page differs from what the checks say of themselves
+(hcp65index -checks).  Run it without --check to write the table again; a check's words are changed in its GetFinds
+and GetDo, in HCP65-IDE's InspectionLib.
+
 TestAssembler65Lib (TestAsm65C64Website.cpp) assembles every ```asm example in the site's 65c64 pages, wherever they
 live, so fence a syntax summary that isn't real source as ```text.
 
