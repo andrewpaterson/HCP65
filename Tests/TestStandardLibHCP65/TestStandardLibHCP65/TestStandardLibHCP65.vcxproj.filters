@@ -127,6 +127,9 @@
     <Filter Include="Source\Object\Unknown\Collection\Set">
       <UniqueIdentifier>{a31c4194-b4a2-436f-b9fa-cc5937b0edb2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Object\Object\TestClasses">
+      <UniqueIdentifier>{f628a33c-863b-4e6f-96f1-ca6214c1396b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
@@ -145,16 +148,16 @@
       <Filter>Source\User</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.cpp">
       <Filter>Source\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.cpp">
       <Filter>Source\Object</Filter>
@@ -172,7 +175,7 @@
       <Filter>Source\Object\Class</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDehollowfication.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Hollow</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDistToRootCalculator.cpp">
       <Filter>Source\Object\Object\Distance\Heap</Filter>
@@ -196,7 +199,7 @@
       <Filter>Source\Object\Object\Embedded</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbeddedObjectRemapTos.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Embedded</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestFreeObjects.cpp">
       <Filter>Source\Object\Object\Free</Filter>
@@ -220,16 +223,16 @@
       <Filter>Source\Object\Unknown\Collection\Map</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFree.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Free</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Free</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStackEmbeddedReInit.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Embedded</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestEmbeddedStackPointers.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Embedded</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestFreeEmbedded.cpp">
       <Filter>Source\Object\Object\Embedded</Filter>
@@ -250,7 +253,7 @@
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDescribedObject.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\IO</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectSchema.cpp">
       <Filter>Source\Object\Object\IO</Filter>
@@ -277,7 +280,7 @@
       <Filter>Source\Object\Object\Collection\Base</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectGraphWriting.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Serialisation\Graph</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectReaderChunked.cpp">
       <Filter>Source\Object\Object\IO\ChunkFile</Filter>
@@ -295,16 +298,16 @@
       <Filter>Source\Object\Object\System</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestLayeredObjects.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\IO</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStoredObjects.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\IO</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTransientObjects.cpp">
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStack.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Pointer</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStackPointers.cpp">
       <Filter>Source\Object\Object\Pointer</Filter>
@@ -355,7 +358,7 @@
       <Filter>Source\Object\Parameters</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.cpp">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObject.cpp">
       <Filter>Source\Object\Object</Filter>
@@ -408,19 +411,19 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\CollectionObjectTestClasses.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\EmbeddedObjectTestClasses.h">
       <Filter>Source\Object</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestClasses.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\ObjectTestSetup.h">
       <Filter>Source\Object</Filter>
@@ -432,7 +435,7 @@
       <Filter>Source\Object\Object\Collection\Array</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestBaseObject.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestClass.h">
       <Filter>Source\Object\Class</Filter>
@@ -447,7 +450,7 @@
       <Filter>Source\Object\Object\Collection\Map</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.h">
-      <Filter>Source\Object\Object</Filter>
+      <Filter>Source\Object\Object\Free</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetObject.h">
       <Filter>Source\Object\Object\Collection\Set</Filter>

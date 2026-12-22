@@ -31,6 +31,18 @@
     <Filter Include="Source\IR\W65C816">
       <UniqueIdentifier>{ade13a87-4384-45ad-b8cf-35d400f889f9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\IR\W65C816\Selection">
+      <UniqueIdentifier>{3a9769a9-14dd-4534-83ad-03784521b0f2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\IR\W65C816\Passes">
+      <UniqueIdentifier>{0606f521-489f-4abc-ae06-0f2334c0c6ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\IR\65C64\Selection">
+      <UniqueIdentifier>{4ca60a2c-1d62-43f6-9500-fb57a7c9b515}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\IR\65C64\Passes">
+      <UniqueIdentifier>{486e0885-df4d-42a1-b449-a3b4016d03cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CPP65Builder.cpp">
@@ -55,106 +67,106 @@
       <Filter>Source\IR\65C64</Filter>
     </ClCompile>
     <ClCompile Include="IR65BackendPeephole.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IR65Calls.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Code.cpp">
       <Filter>Source\IR\65C64</Filter>
     </ClCompile>
     <ClCompile Include="IR65Compares.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Flags.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IR65Floats.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Folds.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Fusion.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Instructions.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Multiplies.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Operands.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IR65Passes.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IR65Peephole.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IR65Places.cpp">
       <Filter>Source\IR\65C64</Filter>
     </ClCompile>
     <ClCompile Include="IR65Widths.cpp">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Backend.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Branches.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Calls.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Code.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Compares.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Costs.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816DeadStores.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Floats.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Flow.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Folds.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Frames.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Fusion.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Instructions.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Lines.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Multiplies.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Peephole.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Passes</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Places.cpp">
       <Filter>Source\IR\W65C816</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Runtime.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
     <ClCompile Include="IRW65C816Shifts.cpp">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -183,31 +195,31 @@
       <Filter>Source\IR\65C64</Filter>
     </ClInclude>
     <ClInclude Include="IR65Calls.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IR65Code.h">
       <Filter>Source\IR\65C64</Filter>
     </ClInclude>
     <ClInclude Include="IR65Flags.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClInclude>
     <ClInclude Include="IR65Folds.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IR65Fusion.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IR65Peephole.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClInclude>
     <ClInclude Include="IR65Places.h">
       <Filter>Source\IR\65C64</Filter>
     </ClInclude>
     <ClInclude Include="IR65Selector.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IR65Widths.h">
-      <Filter>Source\IR\65C64</Filter>
+      <Filter>Source\IR\65C64\Passes</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Backend.h">
       <Filter>Source\IR\W65C816</Filter>
@@ -216,7 +228,7 @@
       <Filter>Source\IR\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Calls.h">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Code.h">
       <Filter>Source\IR\W65C816</Filter>
@@ -225,19 +237,19 @@
       <Filter>Source\IR\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Folds.h">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Fusion.h">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Places.h">
       <Filter>Source\IR\W65C816</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Runtime.h">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClInclude>
     <ClInclude Include="IRW65C816Selector.h">
-      <Filter>Source\IR\W65C816</Filter>
+      <Filter>Source\IR\W65C816\Selection</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

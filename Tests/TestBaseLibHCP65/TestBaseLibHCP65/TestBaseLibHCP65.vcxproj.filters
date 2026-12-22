@@ -298,6 +298,21 @@
     <Filter Include="Source\Data\Geometric\Vector4">
       <UniqueIdentifier>{26992511-f9c7-4c9d-a106-c1de2c34eb15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Memory\Manager\Allocator">
+      <UniqueIdentifier>{4c7b5abb-0f6c-43d4-a2ef-dfe53946b41e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Index\Node">
+      <UniqueIdentifier>{80d4e21d-1997-4556-aeb8-44c5a3f2abc5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Index\Iterator">
+      <UniqueIdentifier>{df7cdaa8-62ed-439c-a141-878d53847b36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Geometric\Matrix">
+      <UniqueIdentifier>{9b493bc3-3581-4d1a-8ebd-c75725801106}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Data\Geometric\Shape">
+      <UniqueIdentifier>{0373c233-8a28-450e-910d-dd5d17833750}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\User\UserStart.asm">
@@ -454,7 +469,7 @@
       <Filter>Source\Constructor</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMemoryAllocator.cpp">
-      <Filter>Source\Memory\Manager</Filter>
+      <Filter>Source\Memory\Manager\Allocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestScratchPadAllocator.cpp">
       <Filter>Source\Memory\ScratchPad</Filter>
@@ -472,7 +487,7 @@
       <Filter>Source\Memory\Mallocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTrackingAllocator.cpp">
-      <Filter>Source\Memory\Manager</Filter>
+      <Filter>Source\Memory\Manager\Allocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReuseAllocator.cpp">
       <Filter>Source\Memory\Allocator</Filter>
@@ -481,7 +496,7 @@
       <Filter>Source\Memory\Temporary</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeNodeMemory.cpp">
-      <Filter>Source\Data\Index</Filter>
+      <Filter>Source\Data\Index\Node</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestChars.cpp">
       <Filter>Source\Data\String</Filter>
@@ -493,7 +508,7 @@
       <Filter>Source\Data\List</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeIterator.cpp">
-      <Filter>Source\Data\Index</Filter>
+      <Filter>Source\Data\Index\Iterator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTextParser.cpp">
       <Filter>Source\Text\Parser</Filter>
@@ -559,7 +574,7 @@
       <Filter>Source\Data\Array</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCountingAllocator.cpp">
-      <Filter>Source\Memory\Manager</Filter>
+      <Filter>Source\Memory\Manager\Allocator</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestMapString.cpp">
       <Filter>Source\Data\Map\Map\String</Filter>
@@ -715,7 +730,7 @@
       <Filter>Source\File\XML</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestQuaternion.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Matrix</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFunctionCaller.cpp">
       <Filter>Source\Function</Filter>
@@ -904,22 +919,22 @@
       <Filter>Source\Data\Geometric\Vector2</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Bounds.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Box.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Plane.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Sphere.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Triangle.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Ray.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Shape</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec3.cpp">
       <Filter>Source\Data\Geometric\Vector3</Filter>
@@ -982,7 +997,7 @@
       <Filter>Source\FileSystem\Fat32</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Symmetric3x3.cpp">
-      <Filter>Source\Data\Geometric</Filter>
+      <Filter>Source\Data\Geometric\Matrix</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64SparseMatrix.cpp">
       <Filter>Source\Math</Filter>
