@@ -29,7 +29,8 @@ get_filename_component(EMULATOR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 get_filename_component(HCP65_ROOT "${EMULATOR_ROOT}/.." ABSOLUTE)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../../CommonLibraries/CMake/Codaphela.cmake")
 
-codaphela_options(ONLY_64 "${COMMON_DIR}" "${HCP65_ROOT}/Libraries" "${EMULATOR_ROOT}" "${VULKAN_INCLUDE_DIR}")
+# HCP65 itself is on the include path, as HCP65.props puts it for Windows: HCP65DebugPort.h includes "Kernal/HCP65DebugMessage.h".
+codaphela_options(ONLY_64 "${COMMON_DIR}" "${HCP65_ROOT}/Libraries" "${EMULATOR_ROOT}" "${VULKAN_INCLUDE_DIR}" "${HCP65_ROOT}")
 
 codaphela_solution("${EMULATOR_ROOT}/HCP65Emulator.sln"
 	PROGRAMS HCP65Emulator

@@ -28,6 +28,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/../../../CommonLibraries/CMake/Codaphela.cm
 
 set(HCP65_LIBRARIES_DIR "${HCP65_ROOT}/Libraries")
 
-codaphela_options("${COMMON_DIR}" "${HCP65_LIBRARIES_DIR}" "${HCP65_ROOT}/HCP65-Emulator")
+# HCP65 itself is on the include path, as HCP65.props puts it for Windows: HCP65DebugPort.h includes "Kernal/HCP65DebugMessage.h".
+codaphela_options("${COMMON_DIR}" "${HCP65_LIBRARIES_DIR}" "${HCP65_ROOT}/HCP65-Emulator" "${HCP65_ROOT}")
 
 codaphela_solution("${CMAKE_CURRENT_SOURCE_DIR}/../HCP65Emulator.sln" TESTS TestHCP65Lib REFERENCED)
