@@ -562,24 +562,14 @@ bool CKernalSDCard::ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* pui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// CMD24, then the DAT stream through Write Data, then the card's CRC
-// status on DAT0 (010 is accepted) and its busy (DAT0 low) clocked out,
-// until it isn't or it has been for longer than a card may be.
+// Clocks the card's busy (DAT0 low) out until it isn't.  False, and
+// KERNAL_SD_WRITE_TIMEOUT, if it is for longer than a card may be.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CKernalSDCard::WriteSector(uint32 uiSector, void* pvData)
+bool CKernalSDCard::WaitWritten(void)
 {
-	uint16	uiStatus;
 	uint32	uiStart;
 
-	if (!CommandR1(24, uiSector))
-	{
-		return false;
-	}
-	SetGPIO(SD_CMD | SD_DRIVE_CMD);
-	KernalSDWriteBlock((const uint8*)pvData);
-
-	uiStatus = KernalSDWriteStatus();
 	uiStart = KernalTicks();
 	while (!KernalSDWaitReady(SD_BUSY_CLOCKS))
 	{
@@ -589,12 +579,62 @@ bool CKernalSDCard::WriteSector(uint32 uiSector, void* pvData)
 			return false;
 		}
 	}
-	if ((uiStatus >> 1) != 0x2)
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CMD24 (one sector) or CMD25 (several, stopped with CMD12), then for each
+// sector the DAT stream through Write Data, the card's CRC status on DAT0
+// (010 is accepted) and its busy.  The first sector refused ends it; the
+// ones before it are written.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalSDCard::WriteSectors(uint32 uiSector, uint32 uiNumSectors, uint8* puiData)
+{
+	uint32	uiBlock;
+	uint16	uiStatus;
+	uint16	uiError;
+	bool	bResult;
+
+	if (uiNumSectors == 0)
 	{
-		muiError = KERNAL_SD_WRITE_REJECTED;
+		return true;
+	}
+	if (!CommandR1((uiNumSectors == 1) ? 24 : 25, uiSector))
+	{
 		return false;
 	}
-	return true;
+
+	bResult = true;
+	for (uiBlock = 0; bResult && (uiBlock < uiNumSectors); uiBlock++)
+	{
+		SetGPIO(SD_CMD | SD_DRIVE_CMD);
+		KernalSDWriteBlock(&puiData[uiBlock * SD_SECTOR_SIZE]);
+		uiStatus = KernalSDWriteStatus();
+		bResult = WaitWritten();
+		if (bResult && ((uiStatus >> 1) != 0x2))
+		{
+			muiError = KERNAL_SD_WRITE_REJECTED;
+			bResult = false;
+		}
+	}
+
+	if (uiNumSectors > 1)
+	{
+		//CMD12 stops the card waiting for blocks; it is busy after it too.  The first error is the one kept.
+		uiError = muiError;
+		if (!CommandR1(12, 0) || !WaitWritten())
+		{
+			if (!bResult)
+			{
+				muiError = uiError;
+			}
+			bResult = false;
+		}
+	}
+	return bResult;
 }
 
 
@@ -642,7 +682,7 @@ bool CKernalSDCard::Write(uint64 uiSector, void* pvData)
 		return false;
 	}
 	Select();
-	return WriteSector((uint32)uiSector, pvData);
+	return WriteSectors((uint32)uiSector, 1, (uint8*)pvData);
 }
 
 
@@ -652,16 +692,13 @@ bool CKernalSDCard::Write(uint64 uiSector, void* pvData)
 //////////////////////////////////////////////////////////////////////////
 bool CKernalSDCard::Write(uint64 uiSector, uint32 uiNumSectors, void* pvData)
 {
-	uint32	i;
-
-	for (i = 0; i < uiNumSectors; i++)
+	if ((uiSector >= muiMaxSector) || (uiNumSectors > muiMaxSector - uiSector))
 	{
-		if (!Write(uiSector + i, (uint8*)pvData + (lsize)i * SD_SECTOR_SIZE))
-		{
-			return false;
-		}
+		muiError = KERNAL_SD_OUT_OF_RANGE;
+		return false;
 	}
-	return true;
+	Select();
+	return WriteSectors((uint32)uiSector, uiNumSectors, (uint8*)pvData);
 }
 
 

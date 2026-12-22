@@ -60,7 +60,8 @@ protected:
 	bool	CommandR1(uint8 uiIndex, uint32 uiArgument);
 	uint32	ResponseContent(void);
 	bool	ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* puiData);
-	KERNAL_NO_INLINE bool	WriteSector(uint32 uiSector, void* pvData);		//The kernal's seldom code.
+	KERNAL_NO_INLINE bool	WriteSectors(uint32 uiSector, uint32 uiNumSectors, uint8* puiData);		//The kernal's seldom code.
+	bool	WaitWritten(void);
 };
 
 

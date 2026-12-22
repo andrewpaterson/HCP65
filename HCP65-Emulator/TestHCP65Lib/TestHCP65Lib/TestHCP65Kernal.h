@@ -311,9 +311,10 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_CARDS_FAT16_SIZE		0x1000000								//as 16MB is too small for FAT32.
 #define TEST_HCP65_CARDS_FAT32_IMAGE	TestKernalOutput("CardsFat32.img")		//Put in socket 3 to format: FAT32.
 #define TEST_HCP65_CARDS_FAT32_SIZE		0x2800000								//40MB.
-#define TEST_HCP65_CARDS_FORMAT_RUNS	30000		//Of TEST_UART_RUN_CYCLES (5 minutes): formatting a card is a sector write at a time.
+#define TEST_HCP65_CARDS_FORMAT_RUNS	30000		//Of TEST_UART_RUN_CYCLES (5 minutes): far more than formatting a card takes.
 #define TEST_HCP65_CARDS_BUSY_CLOCKS	5000		//SD clocks a card is busy after a sector: about 5ms.
 #define TEST_HCP65_CARDS_BUSY_FOREVER	0xFFFFFFFF
+#define TEST_HCP65_CARDS_LARGE_SIZE		30000		//A file of many sectors, as cp copies 32KB at most.
 #define TEST_HCP65_CARDS_SECOND_BOARD	17			//The second SD Card Board's device socket (after the first's, 4),
 #define TEST_HCP65_CARDS_SECOND_SOCKET	1			//and its card's socket.
 #define TEST_HCP65_CARDS_HEAP			2500		//The most of the kernal's heap a mounted card may take.

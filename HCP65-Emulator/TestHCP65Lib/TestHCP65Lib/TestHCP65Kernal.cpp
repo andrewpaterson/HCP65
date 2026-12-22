@@ -2677,6 +2677,58 @@ static uint32 TestKernalHeapUsed(STestShell* psShell, CChars* pszOutput)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The bytes of the large file copied from card to card.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalCardsLargeBytes(uint8* puiData)
+{
+	int		i;
+
+	for (i = 0; i < TEST_HCP65_CARDS_LARGE_SIZE; i++)
+	{
+		puiData[i] = (uint8)(i * 7 + i / 512);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A file of many sectors copied from socket 1's card to the second
+// board's: a cluster's sectors are written as a run, and all of it is
+// there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalCardsLargeFile(STestShell* psShell, CHCP65SDCard* pcSecond, CChars* pszOutput)
+{
+	uint8*	puiData;
+	void*	pvKept;
+	size	uiKept;
+	uint32	uiRuns;
+
+	uiRuns = pcSecond->NumWriteRuns();
+	AssertTrue(TestShellCommand(psShell, "cp /sd1/large.bin /sd1.1/large.bin", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n30000 bytes copied.\n"));
+	AssertTrue(TestShellCommand(psShell, "umount /sd1.1", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/sd1.1 can be taken out.\n"));
+	AssertTrue(pcSecond->NumWriteRuns() > uiRuns);
+	AssertTrue(pcSecond->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, TEST_HCP65_CARDS_SECOND_SOCKET));
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, "\\LARGE.BIN", &pvKept, &uiKept));
+	AssertSize(TEST_HCP65_CARDS_LARGE_SIZE, uiKept);
+	if (pvKept && (uiKept == TEST_HCP65_CARDS_LARGE_SIZE))
+	{
+		puiData = (uint8*)malloc(TEST_HCP65_CARDS_LARGE_SIZE);
+		TestKernalCardsLargeBytes(puiData);
+		AssertMemory(puiData, pvKept, TEST_HCP65_CARDS_LARGE_SIZE);
+		free(puiData);
+	}
+	free(pvKept);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A card that is busy for a while after each sector written to it (socket
 // 3's, formatted and not mounted): the kernal waits until it isn't, so
 // every sector is taken, as the card refuses a command while it is busy.
@@ -2748,14 +2800,18 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	size			uiKept;
 	uint32			uiNoCards;
 	uint32			uiTwoCards;
+	uint32			uiRuns;
+	uint8			auiLarge[TEST_HCP65_CARDS_LARGE_SIZE];
 	uint32			uiClusters;
 	uint32			uiFree;
 	uint32			uiClusterSize;
 
+	TestKernalCardsLargeBytes(auiLarge);
 	if (!TestKernalPutSystemFiles() ||
 		!TestKernalPutExe(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_CARDS_PATH, TEST_HCP65_CARDS_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
 		!FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, "\\SD1\\HIDDEN.TXT", (uint8*)"Hidden\n", 7) ||
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_DATA_IMAGE, "\\DATA.TXT", "On card 1\n") ||
+		!FatPutFileOnImage(TEST_HCP65_CARDS_DATA_IMAGE, "\\LARGE.BIN", auiLarge, TEST_HCP65_CARDS_LARGE_SIZE) ||
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_OTHER_IMAGE, "\\OTHER.TXT", "Another card\n") ||
 		!TestKernalMakeDataCard(TEST_HCP65_CARDS_SECOND_IMAGE, NULL, NULL) ||
 		!TestKernalWriteZerosCard(TEST_HCP65_CARDS_BLANK_IMAGE) ||
@@ -2895,7 +2951,9 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(TestKernalHasPartition(TEST_HCP65_CARDS_SAVED_IMAGE, FAT_PARTITION_TYPE_FAT16_LBA));
 	pcFirst->RemoveCard(3);
 	AssertTrue(pcFirst->InsertCard(TEST_HCP65_CARDS_FAT32_IMAGE, false, 3));
+	uiRuns = pcFirst->NumWriteRuns();
 	AssertTrue(TestShellCommand(&sShell, "mkfs /sd3 fresh", &szOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertTrue(pcFirst->NumWriteRuns() > uiRuns);
 	AssertTrue(TestShellHas(&szOutput, "\n/sd3 is formatted.\n"));
 	AssertTrue(TestShellCommand(&sShell, "ls /sd3", &szOutput));
 	AssertFalse(TestShellHas(&szOutput, ".TXT"));
@@ -2927,6 +2985,8 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(uiClusters > FAT16_MAX_CLUSTERS);
 	AssertTrue(TestKernalHasPartition(TEST_HCP65_CARDS_SAVED_IMAGE, FAT_PARTITION_TYPE_FAT32_LBA));
 	TestKernalCardsBusy(&sShell, pcFirst, &szOutput);
+
+	TestKernalCardsLargeFile(&sShell, pcSecond, &szOutput);
 
 	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
 	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));

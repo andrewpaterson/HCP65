@@ -1,5 +1,5 @@
-Status: in progress 2026-12-22 — Parts A and B built (a sector's write is 1.87ms, from 32.0ms; B3's busy bug fixed)
-Next: Part C (CMD25 for runs of sectors)
+Status: finished 2026-12-22 — Parts A to D built (a sector's write is 1.87ms, or 1.69ms in a run, from 32.0ms; B3's busy
+bug fixed); a real card's times not measured
 
 Faster SD card writes - plan
 ============================
@@ -143,6 +143,26 @@ C3 Its callers write runs: FatFormat's FATs and root are runs of zero sectors (a
    checked first (BaseLib's FatClusterCache and FatFile, and the kernal's CFileDrive).
 C4 Measured as A1 and B5.  In the emulator CMD25 saves only the commands; on a real card it also saves the
    programming between blocks, which Q2 is about.
+
+Part C done 2026-12-22.
+- C1: TestHCP65SDCardWriteRun.  The card ignores the blocks after one it refused, until CMD12.
+- C2: CKernalSDCard::WriteSectors, for one sector or several, in place of WriteSector.
+- C3: FatFormat writes its zeros eight sectors at a time (4KB from the heap; a sector at a time if there isn't
+  the memory).  10,441 formats write the same sectors in the same order as before.  The FAT cache already wrote a cluster's
+  changed sectors with one call, first to last, so it needed no change; a card with a sector a cluster (the
+  40MB one) has no runs there.  Clusters next to each other are still written one at a time.
+- C4, measured as B5:
+
+                                               Part B     Part C
+    A sector of mkfs, 40MB                      1.87ms     1.69ms (the command 0.06ms of it, from 0.18ms)
+    mkfs, 16MB, in runs of 10ms                 35-36      32-34
+    mkfs, 40MB                                    242        219
+    cp of a 32KB file to the 40MB card             61         61
+
+- The threads test's kernal call that lasts longer than two turns was a 4KB file's write, which is now shorter than that:
+  it writes 16KB.
+- OS3.SYS is 80,017 bytes (Release), from 79,273 after Part B.
+- D1: kernal.md, hardware.md and SeldomCodePlan.txt.  The shell's page gives no time for mkfs.
 
 
 Part D: pages and the plans

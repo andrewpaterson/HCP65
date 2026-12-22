@@ -916,6 +916,11 @@ class CTestHCP65SDCard : public CHCP65SDCard
 {
 public:
 	bool	WriteBlock(uint32 uiSector, uint8* puiStream);
+	void	SendCommand(uint8 uiIndex, uint32 uiArgument);
+	bool	SendBlock(uint8* puiStream);
+	void	Clocks(int iClocks);
+	bool	IsState(EHCP65SDCardState eState);
+	uint32	TakeErrors(void);
 };
 
 
@@ -942,6 +947,76 @@ bool CTestHCP65SDCard::WriteBlock(uint32 uiSector, uint8* puiStream)
 	AssertInt(!mpsCard->auiDAT0Bits[4], mpsCard->auiDAT0Bits[3]);
 	AssertInt(mpsCard->auiDAT0Bits[3], mpsCard->auiDAT0Bits[5]);
 	return mpsCard->auiDAT0Bits[4] == 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives socket 0's card a command, its response taken and any it was given
+// before.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestHCP65SDCard::SendCommand(uint8 uiIndex, uint32 uiArgument)
+{
+	mbEnabled = true;
+	mpsCard = &masSockets[0];
+	Command(uiIndex, uiArgument);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives the card a block's stream.  Whether it took it; false too if it
+// ignored it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTestHCP65SDCard::SendBlock(uint8* puiStream)
+{
+	bool	bPending;
+	int		i;
+
+	bPending = mpsCard->bWritePending;
+	for (i = 0; i < 521; i++)
+	{
+		WriteStream(puiStream[i]);
+	}
+	return bPending && (mpsCard->auiDAT0Bits[4] == 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestHCP65SDCard::Clocks(int iClocks)
+{
+	int		i;
+
+	for (i = 0; i < iClocks; i++)
+	{
+		FallingEdge();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTestHCP65SDCard::IsState(EHCP65SDCardState eState)
+{
+	return mpsCard->eState == eState;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The 32 bits of the last R1 response.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CTestHCP65SDCard::TakeErrors(void)
+{
+	return ((uint32)mpsCard->auiResponse[1] << 24) | ((uint32)mpsCard->auiResponse[2] << 16) | ((uint32)mpsCard->auiResponse[3] << 8) | mpsCard->auiResponse[4];
 }
 
 
@@ -1058,6 +1133,95 @@ static void TestHCP65SDCardCRC(void)
 
 	cSDCard.Kill();
 	cRandom.Kill();
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A run of blocks (CMD25) goes to one sector after another until CMD12,
+// the card busy after each and after CMD12.  A block with a wrong CRC, or
+// past the card's end, is refused, and those after it ignored; the ones
+// before it are written.  The card takes no other write until CMD12.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65SDCardWriteRun(void)
+{
+	CTestHCP65SDCard	cSDCard;
+	uint8				auiImage[512 * 4];
+	uint8				auiSector[512];
+	uint8				aauiStreams[3][521];
+	uint8				auiBad[521];
+	int					i;
+
+	DataMemoryInit();
+	memset(auiImage, 0x5A, sizeof(auiImage));
+	for (i = 0; i < 3; i++)
+	{
+		memset(auiSector, i + 1, 512);
+		TestHCP65SDCardStream(auiSector, TestHCP65SDCardLinesCRC16(auiSector), aauiStreams[i]);
+	}
+	memcpy(auiBad, aauiStreams[1], 521);
+	auiBad[100] ^= 1;
+
+	cSDCard.Init();
+	AssertTrue(cSDCard.InsertCard(auiImage, sizeof(auiImage), 0));
+	cSDCard.SendCommand(7, 0);		//Selected: its address is still 0.
+	AssertTrue(cSDCard.IsState(HSDCS_Transfer));
+
+	//Two blocks: a command to write is refused in the run, and while the card is busy.
+	cSDCard.SendCommand(25, 1);
+	AssertInt(1, cSDCard.NumWriteRuns());
+	AssertTrue(cSDCard.SendBlock(aauiStreams[0]));
+	AssertTrue(cSDCard.IsState(HSDCS_Programming));
+	AssertFalse(cSDCard.SendBlock(aauiStreams[2]));
+	cSDCard.Clocks(20);
+	AssertTrue(cSDCard.IsState(HSDCS_ReceivingData));
+	cSDCard.SendCommand(24, 3);
+	AssertTrue(cSDCard.SendBlock(aauiStreams[1]));
+	cSDCard.Clocks(20);
+	cSDCard.SendCommand(12, 0);
+	AssertTrue(cSDCard.IsState(HSDCS_Programming));
+	cSDCard.Clocks(100);
+	AssertTrue(cSDCard.IsState(HSDCS_Transfer));
+	AssertFalse(cSDCard.SendBlock(aauiStreams[2]));
+	AssertInt(2, cSDCard.NumSectorsWritten());
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardRun.img", 0));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 0, 0x5A));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 1, 1));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 2, 2));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 3, 0x5A));
+
+	//The second block's CRC is wrong.
+	cSDCard.SendCommand(25, 0);
+	AssertTrue(cSDCard.SendBlock(aauiStreams[2]));
+	cSDCard.Clocks(20);
+	AssertFalse(cSDCard.SendBlock(auiBad));
+	cSDCard.Clocks(20);
+	AssertFalse(cSDCard.SendBlock(aauiStreams[2]));
+	cSDCard.SendCommand(12, 0);
+	cSDCard.Clocks(100);
+	AssertInt(3, cSDCard.NumSectorsWritten());
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardRun.img", 0));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 0, 3));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 1, 1));
+
+	//Past the card's end: CMD12's response says so.
+	cSDCard.SendCommand(25, 3);
+	AssertTrue(cSDCard.SendBlock(aauiStreams[0]));
+	cSDCard.Clocks(20);
+	AssertFalse(cSDCard.SendBlock(aauiStreams[1]));
+	cSDCard.Clocks(20);
+	cSDCard.SendCommand(12, 0);
+	AssertTrue((cSDCard.TakeErrors() & 0x80000000) != 0);
+	cSDCard.Clocks(100);
+	cSDCard.SendCommand(13, 0);
+	AssertTrue((cSDCard.TakeErrors() & 0x80000000) == 0);
+	AssertInt(4, cSDCard.NumSectorsWritten());
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardRun.img", 0));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardRun.img", 3, 1));
+
+	cSDCard.Kill();
 	DataMemoryKill();
 }
 
@@ -2150,6 +2314,7 @@ void TestHCP65Machine(void)
 	TestHCP65DeviceROMFromSchematic();
 	TestHCP65SDCardImages();
 	TestHCP65SDCardCRC();
+	TestHCP65SDCardWriteRun();
 	TestHCP65BootAndUserMode();
 	TestHCP65DeviceTick();
 	TestHCP65Timer();

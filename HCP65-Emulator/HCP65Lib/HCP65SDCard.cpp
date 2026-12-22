@@ -77,6 +77,7 @@ void CHCP65SDCard::Init(void)
 	muiCRCCount = 0;
 	muiSectorsRead = 0;
 	muiSectorsWritten = 0;
+	muiWriteRuns = 0;
 	Reset();
 }
 
@@ -255,6 +256,8 @@ void CHCP65SDCard::ResetCard(SHCP65SDCardSocket* psCard)
 	psCard->bReadMultiple = false;
 	psCard->uiWriteSector = 0;
 	psCard->bWritePending = false;
+	psCard->bWriteMultiple = false;
+	psCard->bWriteFailed = false;
 	psCard->uiNumDAT0Bits = 0;
 	psCard->uiDAT0Sent = 0;
 	psCard->uiBusy = 0;
@@ -722,7 +725,7 @@ void CHCP65SDCard::FallingEdge(void)
 		mpsCard->uiBusy--;
 		if ((mpsCard->uiBusy == 0) && (mpsCard->eState == HSDCS_Programming))
 		{
-			mpsCard->eState = HSDCS_Transfer;
+			FinishProgramming();
 		}
 	}
 }
@@ -804,6 +807,7 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 		mpsCard->bReadPending = false;
 		mpsCard->bReadMultiple = false;
 		mpsCard->bWritePending = false;
+		mpsCard->bWriteMultiple = false;
 		mpsCard->uiNumDAT0Bits = 0;
 		mpsCard->uiBusy = 0;
 		return;
@@ -890,6 +894,14 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 		return;
 
 	case 12:
+		if (mpsCard->bWriteMultiple)
+		{
+			//The end of a run of blocks: it is busy after it.
+			RespondR1(12);
+			mpsCard->bWriteMultiple = false;
+			StartProgramming();
+			return;
+		}
 		if ((mpsCard->eState == HSDCS_SendingData) || (mpsCard->eState == HSDCS_ReceivingData))
 		{
 			mpsCard->bReadPending = false;
@@ -903,6 +915,7 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 	case 17:
 	case 18:
 	case 24:
+	case 25:
 		if (mpsCard->eState != HSDCS_Transfer)
 		{
 			mpsCard->uiStatus |= HCP65_SD_ILLEGAL_COMMAND;
@@ -926,6 +939,12 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 		{
 			mpsCard->uiWriteSector = uiArgument;
 			mpsCard->bWritePending = true;
+			mpsCard->bWriteMultiple = uiIndex == 25;
+			mpsCard->bWriteFailed = false;
+			if (mpsCard->bWriteMultiple)
+			{
+				muiWriteRuns++;
+			}
 			muiNumWriteNybbles = 0;
 			mpsCard->eState = HSDCS_ReceivingData;
 		}
@@ -1195,13 +1214,21 @@ void CHCP65SDCard::FinishWrite(void)
 
 	if (bGood)
 	{
-		//A sector the drive won't take is answered as one with a CRC error: the driver sees the write fail.
-		bGood = (mpsCard->pcDrive != NULL) && mpsCard->pcDrive->Write(mpsCard->uiWriteSector, auiSector);
+		//A sector the drive won't take is answered as one with a CRC error: the driver sees the write fail.  So is one of
+		//a run past the card's end, and CMD12's response has the error too.
+		if (mpsCard->uiWriteSector >= mpsCard->uiNumSectors)
+		{
+			mpsCard->uiStatus |= HCP65_SD_OUT_OF_RANGE;
+			bGood = false;
+		}
+		bGood = bGood && (mpsCard->pcDrive != NULL) && mpsCard->pcDrive->Write(mpsCard->uiWriteSector, auiSector);
 		if (bGood)
 		{
 			muiSectorsWritten++;
+			mpsCard->uiWriteSector++;
 		}
 	}
+	mpsCard->bWriteFailed = !bGood;
 
 	//Two clocks high (Ncrc), then the status token.
 	mpsCard->uiNumDAT0Bits = 0;
@@ -1213,10 +1240,38 @@ void CHCP65SDCard::FinishWrite(void)
 	mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = bGood ? 0 : 1;
 	mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = 1;
 	mpsCard->uiDAT0Sent = 0;
-	mpsCard->uiBusy = mpsCard->uiWriteBusy;
+	StartProgramming();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card is busy: DAT0 is low for uiWriteBusy clocks.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65SDCard::StartProgramming(void)
+{
 	muiNumWriteNybbles = 0;
 	mpsCard->bWritePending = false;
-	mpsCard->eState = (mpsCard->uiBusy != 0) ? HSDCS_Programming : HSDCS_Transfer;
+	mpsCard->uiBusy = mpsCard->uiWriteBusy;
+	mpsCard->eState = HSDCS_Programming;
+	if (mpsCard->uiBusy == 0)
+	{
+		FinishProgramming();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card isn't busy any more: it waits for a run's next block, unless it
+// refused one, or for a command.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65SDCard::FinishProgramming(void)
+{
+	mpsCard->bWritePending = mpsCard->bWriteMultiple && !mpsCard->bWriteFailed;
+	mpsCard->eState = mpsCard->bWriteMultiple ? HSDCS_ReceivingData : HSDCS_Transfer;
 }
 
 
@@ -1372,4 +1427,15 @@ uint32 CHCP65SDCard::GetDMAAddress(void) const
 uint32 CHCP65SDCard::NumSectorsWritten(void) const
 {
 	return muiSectorsWritten;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many runs of blocks (CMD25) the cards have been sent.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65SDCard::NumWriteRuns(void) const
+{
+	return muiWriteRuns;
 }

@@ -44,7 +44,7 @@
 #define THREADS_LOW_STEP	0x8000		//What the low bank run takes at a time until the kernal gives low banks.
 #define THREADS_LOW_STEPS	1000
 #define THREADS_LONG_PATH	"\\held.tmp"	//A file written by a kernal call that runs on past two turns (T5).
-#define THREADS_LONG_SIZE	4096
+#define THREADS_LONG_SIZE	16384		//32 sectors: their streams alone take 50ms, and two turns are 40ms.
 #define THREADS_SPIN_STEPS	1000	//A spin's steps of user code between its looks at the ticks, so the timer's NMI finds it in
 									//user mode, where it looks at I (T5), nearly every tick, not in KernalGetTicks.
 

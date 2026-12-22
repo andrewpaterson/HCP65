@@ -75,6 +75,8 @@ struct SHCP65SDCardSocket
 	bool				bReadMultiple;		//CMD18: blocks are sent until CMD12.
 	uint32				uiWriteSector;
 	bool				bWritePending;
+	bool				bWriteMultiple;		//CMD25: blocks are taken until CMD12.
+	bool				bWriteFailed;		//CMD25's: one was refused, so those after it are ignored.
 	uint8				auiDAT0Bits[16];	//What the card drives on DAT0 after a write, one bit per falling edge.
 	uint8				uiNumDAT0Bits;
 	uint8				uiDAT0Sent;
@@ -122,6 +124,7 @@ protected:
 	SHCP65SDCardSocket*	mpsReading;			//The card the board's read is from (while mbReading).
 	uint32				muiSectorsRead;
 	uint32				muiSectorsWritten;
+	uint32				muiWriteRuns;		//CMD25s.
 
 public:
 	void	Init(void);
@@ -148,6 +151,7 @@ public:
 	uint32	NumSectorsRead(void) const;
 	uint32	GetDMAAddress(void) const;
 	uint32	NumSectorsWritten(void) const;
+	uint32	NumWriteRuns(void) const;
 
 	static uint8	CRC7(uint8* puiData, uint32 uiLength);
 	static uint64	LinesCRC16(uint8* puiData, uint32 uiLength);
@@ -175,6 +179,8 @@ protected:
 	void	FinishRead(void);
 	void	WriteStream(uint8 uiValue);
 	void	FinishWrite(void);
+	void	StartProgramming(void);
+	void	FinishProgramming(void);
 	uint32	StateBits(void);
 };
 

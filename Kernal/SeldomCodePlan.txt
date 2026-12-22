@@ -3,7 +3,7 @@ tools write it, the debugger places it; the rare file and system calls moved, me
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a); cleaned up
 (HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed, G1's interrupts.md written, QF5 (a) and QF4 (b) built 2026-12-22
-Next: in HCP65CleanupPlan1.txt's second order FastSDWritesPlan.txt (QF1) and QF2, the go given for all, 2026-12-12
+Next: QF2, the last of HCP65CleanupPlan1.txt's second order, the go given for all, 2026-12-12
 ("Continuing" below says how)
 
 Seldom used kernal code in main memory - plan
@@ -334,7 +334,7 @@ ask before each.
 - QF2: why CppCompilerLib puts a static const array of structs (FatFormat.cpp's two cluster size tables) in data
   and not rodata; the fix in the front end or the 65 back end, with a TestCppCompiler65Lib test and its page's
   <!-- tests --> name; then OS.SYS's free bytes (Kernal's Release map) should grow by 84.
-- QF1: Kernal/FastSDWritesPlan.txt, its Parts A and B built 2026-12-22 (a sector 1.9ms, from 32ms); Part C, CMD25, next.
+- QF1: Kernal/FastSDWritesPlan.txt, built 2026-12-22 (a sector 1.9ms, or 1.7ms in a run, from 32ms).
 - G1's last page, interrupts.md's rule: written 2026-12-22.
 
 Claude's choices, not ruled on
