@@ -245,8 +245,8 @@ nav:
       - Existing Facilities: libraries/facilities.md
       - BaseLib:
           - libraries/baselib/index.md
-          - Choosing a Container: libraries/baselib/choosing.md
-          - Containers: libraries/baselib/containers.md
+          - Choosing a Collection: libraries/baselib/choosing.md
+          - Collections: libraries/baselib/collections.md
           - Memory: libraries/baselib/memory.md
           - Numbers and Lines: libraries/baselib/numbers-and-lines.md
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md

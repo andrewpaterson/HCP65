@@ -145,10 +145,10 @@
     <None Include="tools\test_check_test_coverage.py">
       <Filter>Tools\Tests</Filter>
     </None>
-    <None Include="tools\check_containers.py">
+    <None Include="tools\check_collections.py">
       <Filter>Tools\Checks</Filter>
     </None>
-    <None Include="tools\test_check_containers.py">
+    <None Include="tools\test_check_collections.py">
       <Filter>Tools\Tests</Filter>
     </None>
     <None Include="tools\check_facilities.py">

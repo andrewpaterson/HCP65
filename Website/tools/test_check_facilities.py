@@ -13,7 +13,7 @@ import check_facilities  # noqa: E402
 
 
 PAGE = ('# Existing Facilities\n'
-        'Containers are on [`CArrayTemplate`]\'s page.\n'
+        'Collections are on [`CArrayTemplate`]\'s page.\n'
         '## Memory kept from use to use\n'
         '| Need | Use |\n'
         '| Scratch | [`CScratchPad`] ([`CScratchPad::Add`]) |\n'

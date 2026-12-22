@@ -3,11 +3,11 @@
 The common libraries, in dependency order.  Each library's design pages are written next to its code.
 
 Before writing something a library might already have, read [Existing Facilities](facilities.md), an index of what
-there is by what it does, and for a container [Choosing a Container](baselib/choosing.md).
+there is by what it does, and for a container [Choosing a Collection](baselib/choosing.md).
 
 | Library | Is |
 |---|---|
-| [BaseLib](baselib/index.md) | The foundation: containers; strings; memory and its allocators; numbers; parsers and the markup tree; files; and the Codabase. |
+| [BaseLib](baselib/index.md) | The foundation: collections; strings; memory and its allocators; numbers; parsers and the markup tree; files; and the Codabase. |
 | [StandardLib](standardlib/index.md) | The object system built on it: objects and pointers, roots, freeing, weak references, threads; and the text diff, deflate and PNG. |
 | [WindowLib](windowlib/index.md) | The windowing toolkit: windows, components, layout, docking, the text area, input and its native backends. |
 | [SupportLib](supportlib/index.md) | Images, drawing and fonts; sound and the MOD player; shapes, meshes and scenes; and unwrapping and virtual textures. |
