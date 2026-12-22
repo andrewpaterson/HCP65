@@ -1203,6 +1203,51 @@ def on_page_markdown(markdown, page, config, files):
     return shared().put_generated(markdown, page)
 
 
+def on_page_context(context, page, config, nav):
+    if CLASSES_PAGE.match(page.file.src_uri) and page.toc:
+        from mkdocs.structure.toc import TableOfContents
+        page.toc = TableOfContents(filter_tree(list(page.toc)))
+    return context
+
+
+CLASSES_PAGE = re.compile(r'libraries/[^/]+/classes/index\.md$')
+FILTER_ARROW = '\u2192'
+
+
+def filter_tree(items):
+    """A Classes page's table of contents as a tree of its filters: each heading names its filter's whole path
+    (Data \u2192 List \u2192 Minimal), which becomes Data, then List under it, then Minimal under that.  A level links to
+    its own heading, or, for a filter with no classes of its own and so no heading, to the first heading under it.
+    The page's headings are left as they are."""
+    from mkdocs.structure.toc import AnchorLink
+    result = []
+    for item in items:
+        top = AnchorLink(item.title, item.id, item.level)
+        nodes = {}
+        for heading in flattened(item.children):
+            path = [name.strip() for name in heading.title.split(FILTER_ARROW)]
+            children = top.children
+            for depth in range(len(path)):
+                key = tuple(path[:depth + 1])
+                node = nodes.get(key)
+                if node is None:
+                    node = AnchorLink(path[depth], heading.id, top.level + depth + 1)
+                    nodes[key] = node
+                    children.append(node)
+                if depth == len(path) - 1:
+                    node.id = heading.id
+                children = node.children
+        result.append(top)
+    return result
+
+
+def flattened(items):
+    """The table of contents' items in the page's order, whatever their nesting."""
+    for item in items:
+        yield item
+        yield from flattened(item.children)
+
+
 HOME_PAGE = re.compile(r'libraries/([^/]+)/index\.md$')
 
 

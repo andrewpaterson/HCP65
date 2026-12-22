@@ -490,5 +490,30 @@ class TestOneRun(unittest.TestCase):
         self.assertEqual(1, len(errors))
 
 
+class TestFilterTree(unittest.TestCase):
+    def test_filter_tree(self):
+        #Each filter level nested under the one before it; a level with its own heading links to it, one without to
+        #the first heading under it; the levels keep the page's order.
+        from mkdocs.structure.toc import AnchorLink
+        top = AnchorLink('Classes', 'classes', 1)
+        for title, anchor in [('Data \u2192 Array', 'data-array'), ('Data \u2192 List', 'data-list'),
+                              ('Data \u2192 List \u2192 Minimal \u2192 Typed', 'data-list-minimal-typed'),
+                              ('Error', 'error'), ('File \u2192 Basic', 'file-basic')]:
+            top.children.append(AnchorLink(title, anchor, 3))
+        tree = class_pages.filter_tree([top])
+        self.assertEqual(1, len(tree))
+        self.assertEqual(['Data', 'Error', 'File'], [item.title for item in tree[0].children])
+        data, error, file = tree[0].children
+        self.assertEqual('data-array', data.id)
+        self.assertEqual([('Array', 'data-array'), ('List', 'data-list')],
+                         [(item.title, item.id) for item in data.children])
+        minimal = data.children[1].children[0]
+        self.assertEqual(('Minimal', 'data-list-minimal-typed'), (minimal.title, minimal.id))
+        self.assertEqual(('Typed', 'data-list-minimal-typed', 5),
+                         (minimal.children[0].title, minimal.children[0].id, minimal.children[0].level))
+        self.assertEqual(('Error', 'error', []), (error.title, error.id, error.children))
+        self.assertEqual(('file-basic', ['Basic']), (file.id, [item.title for item in file.children]))
+
+
 if __name__ == '__main__':
     unittest.main()
