@@ -821,6 +821,7 @@ static bool ShellMkfs(uint16 uiWords, char** aszWords)
 	char*	szLabel;
 	uint16	uiFirst;
 
+	//noinspection HouseCalls: the shell is a Libc65 program without BaseLib's headers, and uses strcmp throughout.
 	uiFirst = ((uiWords > 1) && (strcmp(aszWords[1], "-y") == 0)) ? 2 : 1;
 	if (!ShellNeeds(uiWords, uiFirst, "mkfs [-y] <card> [label]") || !ShellPathOf(aszWords[uiFirst], szPath))
 	{
