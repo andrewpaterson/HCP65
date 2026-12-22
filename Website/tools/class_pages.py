@@ -956,7 +956,7 @@ def index_text(library, facts, filters=None):
     def add(node, path):
         if node['classes']:
             if path:
-                lines.extend(['', '## %s' % ' \u2192 '.join(path)])
+                lines.extend(['', '### %s' % ' \u2192 '.join(path)])
             lines.extend(['', '| Class | Description |', '|---|---|'])
             for part in sorted(node['classes'], key=lambda part: (os.path.basename(part.header).lower(), part.line,
                                                                   part.key.lower())):
