@@ -20,6 +20,13 @@ folder, one of KiCad's path variables): LogiCim's import follows it to make each
 schematic.  A schematic drawn before its symbols had the field still imports, as the library is asked; KiCad's rule
 check says such a symbol doesn't match its library's until the schematic's symbols are updated from the library.
 
+The import joins a board symbol's pins to the board's connector pins.  A board with one connector of the symbol's
+pin count is joined pin for pin.  A board with a pin header down each side is joined as a DIP is numbered,
+anticlockwise from the top left of where its two headers are drawn on its own sheet, so draw them side by side, the
+left one with pin 1 at the top.  A board that is neither has a `Pinout` field on its symbol: the connector pins in
+the order of the symbol's pins, as `J4 8-1, J2 1, J3 24-1, J1 1, J5 15-1`.  `W65C816_Debug_Instruction`,
+`W65C816_Debug_Display` and `Board_Presence` have one, each worked out from the board's PCB.
+
 A board's `<board> Faults.txt` (and `Symbols/Symbol Faults.txt`) lists what a review found wrong with it.  Export
 from a copy of a project, not the project itself: `kicad-cli` rewrites the `.kicad_prl` beside every schematic it
 reads.

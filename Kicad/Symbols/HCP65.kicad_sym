@@ -47337,6 +47337,17 @@
 				)
 			)
 		)
+		(property "Pinout" "J1 1-24, J3 4-1"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Board Presence"
 			(at 0 0 0)
 			(show_name no)
@@ -139706,6 +139717,17 @@
 				)
 			)
 		)
+		(property "Pinout" "J4 8-1, J2 1, J3 24-1, J1 1, J5 15-1"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "W65C816_Debug_Display_1_1"
 			(pin tri_state line
 				(at -2.54 0 0)
@@ -140664,6 +140686,17 @@
 			)
 		)
 		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Pinout" "J2 1-9, J1 1-9, J3 1-8, J4 1-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
