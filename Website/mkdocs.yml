@@ -251,6 +251,7 @@ nav:
           - Memory: libraries/baselib/memory.md
           - Numbers and Lines: libraries/baselib/numbers-and-lines.md
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md
+          - Files: libraries/baselib/files.md
           - The Codabase: libraries/baselib/codabase.md
       - StandardLib:
           - libraries/standardlib/index.md
