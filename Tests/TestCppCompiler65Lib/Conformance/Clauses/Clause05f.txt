@@ -1240,3 +1240,16 @@ int main()
 {
 	return Nothrow<int, int>::V + !Nothrow<SThrows, int>::V * 2 + Nothrow<SQuiet, int>::V * 4 + Nothrow<SQuiet, int, char>::V * 8 + !Nothrow<SThrows, int, int>::V * 16 + (Calls<int, int>::V && !Calls<int, int>::W) * 32;
 }
+### StaticCastVoidToFunctionPointerRefused | REFUSED | 5.2.9 [expr.static.cast] p13: a pointer to void becomes a pointer to an object type, not a pointer to a function
+int main() { void* v = 0; int (*p)() = static_cast<int (*)()>(v); return p ? 1 : 2; }
+### StaticCastVoidToObjectPointer | 7 | 5.2.9 [expr.static.cast] p13: a pointer to void becomes a pointer to an object type with at least its const and volatile, and back
+int main()
+{
+	int i = 3;
+	void* v = &i;
+	const void* cv = &i;
+	int* p = static_cast<int*>(v);
+	const int* cp = static_cast<const int*>(cv);
+	const char* cc = static_cast<const char*>(v);
+	return (p == &i) + (cp == &i) * 2 + (cc == (const char*)&i) * 4;
+}

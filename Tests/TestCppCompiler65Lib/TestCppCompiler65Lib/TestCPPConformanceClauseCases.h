@@ -9285,6 +9285,25 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	return Nothrow<int, int>::V + !Nothrow<SThrows, int>::V * 2 + Nothrow<SQuiet, int>::V * 4 + Nothrow<SQuiet, int, char>::V * 8 + !Nothrow<SThrows, int, int>::V * 16 + (Calls<int, int>::V && !Calls<int, int>::W) * 32;\n"
 		"}\n"
 	},
+	//5.2.9 [expr.static.cast] p13: a pointer to void becomes a pointer to an object type, not a pointer to a function
+	{
+		"StaticCastVoidToFunctionPointerRefused", CONFORMANCE_REFUSED,
+		"int main() { void* v = 0; int (*p)() = static_cast<int (*)()>(v); return p ? 1 : 2; }\n"
+	},
+	//5.2.9 [expr.static.cast] p13: a pointer to void becomes a pointer to an object type with at least its const and volatile, and back
+	{
+		"StaticCastVoidToObjectPointer", 7,
+		"int main()\n"
+		"{\n"
+		"	int i = 3;\n"
+		"	void* v = &i;\n"
+		"	const void* cv = &i;\n"
+		"	int* p = static_cast<int*>(v);\n"
+		"	const int* cp = static_cast<const int*>(cv);\n"
+		"	const char* cc = static_cast<const char*>(v);\n"
+		"	return (p == &i) + (cp == &i) * 2 + (cc == (const char*)&i) * 4;\n"
+		"}\n"
+	},
 	//5 [expr] p10: the usual arithmetic conversions depend on the types' widths: an unsigned short and an int are unsigned int where int can't hold every unsigned short, and an unsigned int and a long are long where long holds every unsigned int
 	{
 		"ExprArithmeticConversionsByWidth", 31,
