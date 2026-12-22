@@ -354,10 +354,13 @@ work when there is one:
 One of a fill's copies is at most 1,024 bytes; rows of the picture's whole width are filled as one
 run.
 
-On Mainboard Full each processor can have one of these boards, and they are the whole computer's: a copy, a
-fill or an image of more than about 2,048 bytes is shared between all of them, whichever processor the
-program runs on.  With three a whole picture is drawn in about three fifths of the time.  There is nothing for
-a program to do.
+On Mainboard Full each processor can have one of these boards, and they are the whole computer's, whichever
+processor the program runs on.  A copy, a fill or an image is cut into jobs of at most 2,048 bytes, each row
+counted as 80 bytes more, and every job but the last is given to a processor whose board is free; MPU0's board,
+when it has one, makes the last ([`KernalShareRows`]).  So one of more than about 2,048 bytes is shared, and one
+that fits in a job is MPU0's.  A plain copy of 512 bytes or more is shared as well when the drawing has more copies after it,
+and a shorter one is always MPU0's, as giving it away takes as long ([`KERNAL_COPY_SHARE_LEAST`]).  With three
+boards a whole picture is drawn in about three fifths of the time.  There is nothing for a program to do.
 
 ## The Video Board's driver
 
@@ -374,8 +377,8 @@ and `HCP65VideoBoard.h` has its units and controls for a program that opens the 
   write off, its second to the palette numbers.
 
 `vidtest` (`HCP65/VideoTest`) checks the driver's controls and the screen's calls, and
-TestHCP65Lib's kernal tests run it with no board, with both boards, and (`LowBanksTest`) with a
-Graphics Board alone.
+TestHCP65Lib's kernal tests run it with neither copying board (`Video`) and with both (`Blitter`).
+The `LowBanks` test's program, `LowBanksTest`, draws images with a Graphics Board alone.
 
 ## The Blitter Board
 
