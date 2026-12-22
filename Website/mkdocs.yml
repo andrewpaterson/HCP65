@@ -256,6 +256,7 @@ nav:
           - Objects: libraries/standardlib/objects.md
           - Weak References: libraries/standardlib/weak-references.md
           - Objects and Threads: libraries/standardlib/threads.md
+          - The Evolver: libraries/standardlib/evolver.md
           - Text Diff: libraries/standardlib/text-diff.md
           - Deflate and PNG: libraries/standardlib/compression.md
       - WindowLib:
