@@ -146,7 +146,7 @@ public:
 	uint32	NumSectorsWritten(void) const;
 
 	static uint8	CRC7(uint8* puiData, uint32 uiLength);
-	static uint16	CRC16(uint8* puiBits, uint32 uiLength);
+	static uint64	LinesCRC16(uint8* puiData, uint32 uiLength);
 
 protected:
 	bool	LoadCardXML(CMarkupTag* pcTag, int iSocket, const char* szDirectory, CChars* pszError);

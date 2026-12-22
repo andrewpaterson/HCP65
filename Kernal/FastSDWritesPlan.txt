@@ -1,6 +1,5 @@
-Status: not started 2026-12-12 — planned, from SeldomCodePlan.txt's QF1 (answered (a): faster SD writes, a plan of
-its own); Q1 to Q3 answered (a) 2026-12-12 and the go given ("Build everything"); nothing built
-Next: Part A (the measurements; HCP65CleanupPlan1.txt's second order, step 5)
+Status: in progress 2026-12-22 — Part A built (the time measured; the emulated card's interleaved CRC and its test)
+Next: Part B (the stream and the CRCs in one assembly pass, the status and busy, B3's busy bug)
 
 Faster SD card writes - plan
 ============================
@@ -61,6 +60,30 @@ A2 The interleaved CRC above, in C++ on the host, checked against the emulated c
    (CHCP65SDCard::FinishWrite) over random sectors and the edge cases (all 0, all FF): a test in TestHCP65Lib, so
    the finding is kept as a test and not only as this note.  The bit at a time CRC16 moves into the test as its
    reference, and the emulated card then takes the interleaved CRC (Q5 (b)), so the emulator writes blocks faster.
+
+A1 done 2026-12-22 (Release x64 emulator, the kernal at 25MHz, emulated time).  The kernal's profiler counts a process
+and not the kernal's own code, so the steps were timed in the emulated board instead, by the cycle of each register
+access, in code taken out again afterwards.  A sector's write, on average over the 40MB format's 1,262 sectors:
+
+    CMD24 and its response                      0.18ms
+    The CRC16s, to the stream's first byte     29.13ms
+    The 512 data bytes                          2.28ms
+    The CRC nybbles and the end                 0.27ms
+    The CRC status and busy                     0.08ms
+    Between one sector's write and the next     0.08ms
+    In all                                     32.01ms
+
+    mkfs, 16MB (161 sectors)                   523 to 525 runs of 10ms
+    mkfs, 40MB (1,262 sectors)                 4,048 runs of 10ms
+    cp of a 32KB file, card to card            269 runs of 10ms: 65 sectors written, 131 read
+    A sector read, in that copy                0.28ms from one read's start to the next at best, 0.72ms on average
+
+The 16MB format was 316 runs on 2026-12-12; the time a sector was about 32ms then too, so it writes about 65 more
+sectors now, probably from QF4's partition table and alignment (not checked).  The copy is of 32KB and not 64KB, the most the shell's cp copies.  In it the CRCs
+take 30.5ms.  Reads aren't slow (Q6).
+A2 done 2026-12-22: CHCP65SDCard::LinesCRC16, for the blocks the card takes and the ones it sends, and TestHCP65Machine's
+TestHCP65SDCardCRC, with the bit at a time sum as its reference: all 0, all FF, each of the 4,096 single bits and 1,000
+random sectors; and the card refuses a block with any one CRC bit, a data bit, or the start or end nybble wrong.
 
 
 Part B: one sector, faster

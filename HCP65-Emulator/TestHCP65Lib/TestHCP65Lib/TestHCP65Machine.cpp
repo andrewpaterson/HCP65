@@ -3,6 +3,7 @@
 #include "BaseLib/Chars.h"
 #include "BaseLib/DataMemory.h"
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/StdRandom.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/XMLFile.h"
 #include "DeviceRomLib/DeviceROMSchematic.h"
@@ -867,6 +868,196 @@ static void TestHCP65SDCardImages(void)
 	cFileUtil.Delete("Output" _FS_ "SDCardImageOdd.img");
 	cFileUtil.Delete("Output" _FS_ "SDCardImageCopy.img");
 	cFileUtil.Delete("Output" _FS_ "SDCardImageMemory.img");
+	DataMemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The four DAT lines' CRC16s (x^16 + x^12 + x^5 + 1, starting at 0) over a
+// sector, each line's worked out by itself a bit at a time as the SD
+// standard describes it, then their bits gathered into the 16 nybbles the
+// lines send, the first at the top.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint64 TestHCP65SDCardLinesCRC16(uint8* puiSector)
+{
+	uint64	uiResult;
+	uint32	uiLine;
+	uint32	i;
+	uint32	uiBit;
+	uint16	uiCRC;
+
+	uiResult = 0;
+	for (uiLine = 0; uiLine < 4; uiLine++)
+	{
+		uiCRC = 0;
+		for (i = 0; i < 1024; i++)
+		{
+			uiBit = (puiSector[i / 2] >> (uiLine + ((i & 1) ? 0 : 4))) & 1;
+			uiBit ^= uiCRC >> 15;
+			uiCRC = (uint16)(uiCRC << 1);
+			if (uiBit)
+			{
+				uiCRC ^= 0x1021;
+			}
+		}
+		for (i = 0; i < 16; i++)
+		{
+			uiResult |= (uint64)((uiCRC >> i) & 1) << (i * 4 + uiLine);
+		}
+	}
+	return uiResult;
+}
+
+
+//An SD Card Board whose card is told a block is coming, so a test can give it the block's stream.
+class CTestHCP65SDCard : public CHCP65SDCard
+{
+public:
+	bool	WriteBlock(uint32 uiSector, uint8* puiStream);
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether socket 0's card takes the block puiStream (521 bytes) for
+// uiSector: its CRC status on DAT0 is 010, not 101.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTestHCP65SDCard::WriteBlock(uint32 uiSector, uint8* puiStream)
+{
+	int		i;
+
+	mbEnabled = true;
+	mpsCard = &masSockets[0];
+	mpsCard->uiWriteSector = uiSector;
+	mpsCard->bWritePending = true;
+	muiNumWriteNybbles = 0;
+	for (i = 0; i < 521; i++)
+	{
+		WriteStream(puiStream[i]);
+	}
+	AssertFalse(mpsCard->bWritePending);
+	AssertInt(!mpsCard->auiDAT0Bits[4], mpsCard->auiDAT0Bits[3]);
+	AssertInt(mpsCard->auiDAT0Bits[3], mpsCard->auiDAT0Bits[5]);
+	return mpsCard->auiDAT0Bits[4] == 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stream of a block write: the start nybble, puiSector's nybbles,
+// uiCRC's and the end nybble.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65SDCardStream(uint8* puiSector, uint64 uiCRC, uint8* puiStream)
+{
+	uint8	auiBytes[520];
+	int		i;
+
+	memcpy(auiBytes, puiSector, 512);
+	for (i = 0; i < 8; i++)
+	{
+		auiBytes[512 + i] = (uint8)(uiCRC >> (56 - i * 8));
+	}
+	puiStream[0] = (uint8)(auiBytes[0] >> 4);
+	for (i = 1; i < 520; i++)
+	{
+		puiStream[i] = (uint8)((auiBytes[i - 1] << 4) | (auiBytes[i] >> 4));
+	}
+	puiStream[520] = (uint8)((auiBytes[519] << 4) | 0xF);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card's CRC of the four DAT lines, kept interleaved in one, is the
+// four CRC16s worked out a bit at a time: for sectors all 0, all FF, of
+// one bit set and of random bytes.  The card takes a block with that CRC,
+// and refuses one with any bit of the CRC wrong, a data bit wrong, or a
+// wrong start or end nybble, leaving the sector as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65SDCardCRC(void)
+{
+	CTestHCP65SDCard	cSDCard;
+	CRandom				cRandom;
+	uint8				auiImage[512 * 2];
+	uint8				auiSector[512];
+	uint8				auiStream[521];
+	uint64				uiCRC;
+	int					iBad;
+	int					iRefused;
+	int					i;
+	int					j;
+
+	DataMemoryInit();
+	cRandom.Init(1612);
+
+	memset(auiSector, 0, 512);
+	AssertTrue(CHCP65SDCard::LinesCRC16(auiSector, 512) == 0);
+	AssertTrue(TestHCP65SDCardLinesCRC16(auiSector) == 0);
+	memset(auiSector, 0xFF, 512);
+	AssertTrue(CHCP65SDCard::LinesCRC16(auiSector, 512) != 0);
+	AssertTrue(CHCP65SDCard::LinesCRC16(auiSector, 512) == TestHCP65SDCardLinesCRC16(auiSector));
+	iBad = 0;
+	for (i = 0; i < 4096; i++)
+	{
+		memset(auiSector, 0, 512);
+		auiSector[i / 8] = (uint8)(1 << (i & 7));
+		iBad += CHCP65SDCard::LinesCRC16(auiSector, 512) != TestHCP65SDCardLinesCRC16(auiSector);
+	}
+	AssertInt(0, iBad);
+	for (i = 0; i < 1000; i++)
+	{
+		for (j = 0; j < 512; j++)
+		{
+			auiSector[j] = (uint8)cRandom.Next(0, 255);
+		}
+		iBad += CHCP65SDCard::LinesCRC16(auiSector, 512) != TestHCP65SDCardLinesCRC16(auiSector);
+	}
+	AssertInt(0, iBad);
+
+	//The last random sector, sent for the card's sector 1 with something wrong.
+	memset(auiImage, 0x5A, sizeof(auiImage));
+	cSDCard.Init();
+	AssertTrue(cSDCard.InsertCard(auiImage, sizeof(auiImage), 0));
+	uiCRC = TestHCP65SDCardLinesCRC16(auiSector);
+	iRefused = 0;
+	for (i = 0; i < 64; i++)
+	{
+		TestHCP65SDCardStream(auiSector, uiCRC ^ ((uint64)1 << i), auiStream);
+		iRefused += !cSDCard.WriteBlock(1, auiStream);
+	}
+	AssertInt(64, iRefused);
+	TestHCP65SDCardStream(auiSector, uiCRC, auiStream);
+	auiStream[300] ^= 0x10;
+	AssertFalse(cSDCard.WriteBlock(1, auiStream));
+	TestHCP65SDCardStream(auiSector, uiCRC, auiStream);
+	auiStream[0] |= 0x80;
+	AssertFalse(cSDCard.WriteBlock(1, auiStream));
+	TestHCP65SDCardStream(auiSector, uiCRC, auiStream);
+	auiStream[520] &= 0xFE;
+	AssertFalse(cSDCard.WriteBlock(1, auiStream));
+	AssertInt(0, cSDCard.NumSectorsWritten());
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardCRC.img", 0));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardCRC.img", 1, 0x5A));
+
+	//And with nothing wrong.
+	TestHCP65SDCardStream(auiSector, uiCRC, auiStream);
+	AssertTrue(cSDCard.WriteBlock(1, auiStream));
+	AssertInt(1, cSDCard.NumSectorsWritten());
+	memset(auiSector, 0xA5, 512);
+	TestHCP65SDCardStream(auiSector, TestHCP65SDCardLinesCRC16(auiSector), auiStream);
+	AssertTrue(cSDCard.WriteBlock(1, auiStream));
+	AssertInt(2, cSDCard.NumSectorsWritten());
+	AssertTrue(cSDCard.SaveCard("Output" _FS_ "SDCardCRC.img", 0));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardCRC.img", 0, 0x5A));
+	AssertTrue(TestHCP65SDCardImageHas("Output" _FS_ "SDCardCRC.img", 1, 0xA5));
+
+	cSDCard.Kill();
+	cRandom.Kill();
 	DataMemoryKill();
 }
 
@@ -1958,6 +2149,7 @@ void TestHCP65Machine(void)
 	TestHCP65DeviceROMFromXML();
 	TestHCP65DeviceROMFromSchematic();
 	TestHCP65SDCardImages();
+	TestHCP65SDCardCRC();
 	TestHCP65BootAndUserMode();
 	TestHCP65DeviceTick();
 	TestHCP65Timer();

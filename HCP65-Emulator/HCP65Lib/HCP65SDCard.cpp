@@ -1074,11 +1074,8 @@ void CHCP65SDCard::FinishRead(void)
 {
 	uint8*	puiSector;
 	uint8	auiSector[HCP65_SD_SECTOR_SIZE];
-	uint8	auiCRC[8];
+	uint64	uiCRC;
 	uint32	i;
-	uint32	uiLine;
-	uint8	auiBits[1024];
-	uint16	uiCRC;
 	uint8	uiByte;
 	SHCP65SDCardSocket*	psCard;
 
@@ -1092,25 +1089,7 @@ void CHCP65SDCard::FinishRead(void)
 	}
 	puiSector = auiSector;
 
-	//The CRC bytes as the card sends them: CRC16 of each DAT line, the lines' bits interleaved in nybbles.
-	memset(auiCRC, 0, sizeof(auiCRC));
-	for (uiLine = 0; uiLine < 4; uiLine++)
-	{
-		for (i = 0; i < 1024; i++)
-		{
-			uiByte = puiSector[i / 2];
-			auiBits[i] = (uint8)((((i & 1) ? uiByte : (uiByte >> 4)) >> uiLine) & 1);
-		}
-		uiCRC = CRC16(auiBits, 1024);
-		for (i = 0; i < 16; i++)
-		{
-			if (uiCRC & (0x8000 >> i))
-			{
-				auiCRC[i / 2] |= (uint8)(1 << (uiLine + ((i & 1) ? 0 : 4)));
-			}
-		}
-	}
-
+	uiCRC = LinesCRC16(puiSector, HCP65_SD_SECTOR_SIZE);
 	for (i = 0; i < muiDataCount; i++)
 	{
 		if (i < HCP65_SD_SECTOR_SIZE)
@@ -1119,7 +1098,7 @@ void CHCP65SDCard::FinishRead(void)
 		}
 		else if (i < HCP65_SD_SECTOR_SIZE + 8)
 		{
-			uiByte = auiCRC[i - HCP65_SD_SECTOR_SIZE];
+			uiByte = (uint8)(uiCRC >> (56 - (i - HCP65_SD_SECTOR_SIZE) * 8));
 		}
 		else
 		{
@@ -1180,37 +1159,24 @@ void CHCP65SDCard::WriteStream(uint8 uiValue)
 //////////////////////////////////////////////////////////////////////////
 void CHCP65SDCard::FinishWrite(void)
 {
-	uint8	auiBits[1024];
-	uint32	uiLine;
 	uint32	i;
-	uint16	uiCRC;
-	uint16	uiSent;
+	uint64	uiSent;
 	bool	bGood;
 	uint8	auiSector[HCP65_SD_SECTOR_SIZE];
 
-	bGood = (mauiWriteNybbles[0] == 0) && (mauiWriteNybbles[HCP65_SD_WRITE_NYBBLES - 1] == 0xF);
-	for (uiLine = 0; bGood && (uiLine < 4); uiLine++)
+	for (i = 0; i < HCP65_SD_SECTOR_SIZE; i++)
 	{
-		for (i = 0; i < 1024; i++)
-		{
-			auiBits[i] = (uint8)((mauiWriteNybbles[1 + i] >> uiLine) & 1);
-		}
-		uiCRC = CRC16(auiBits, 1024);
-		uiSent = 0;
-		for (i = 0; i < 16; i++)
-		{
-			uiSent = (uint16)((uiSent << 1) | ((mauiWriteNybbles[1025 + i] >> uiLine) & 1));
-		}
-		bGood = uiCRC == uiSent;
+		auiSector[i] = (uint8)((mauiWriteNybbles[1 + i * 2] << 4) | mauiWriteNybbles[2 + i * 2]);
 	}
+	uiSent = 0;
+	for (i = 0; i < 16; i++)
+	{
+		uiSent = (uiSent << 4) | mauiWriteNybbles[1 + HCP65_SD_SECTOR_SIZE * 2 + i];
+	}
+	bGood = (mauiWriteNybbles[0] == 0) && (mauiWriteNybbles[HCP65_SD_WRITE_NYBBLES - 1] == 0xF) && (LinesCRC16(auiSector, HCP65_SD_SECTOR_SIZE) == uiSent);
 
 	if (bGood)
 	{
-		for (i = 0; i < HCP65_SD_SECTOR_SIZE; i++)
-		{
-			auiSector[i] = (uint8)((mauiWriteNybbles[1 + i * 2] << 4) | mauiWriteNybbles[2 + i * 2]);
-		}
-
 		//A sector the drive won't take is answered as one with a CRC error: the driver sees the write fail.
 		bGood = (mpsCard->pcDrive != NULL) && mpsCard->pcDrive->Write(mpsCard->uiWriteSector, auiSector);
 		if (bGood)
@@ -1307,25 +1273,28 @@ uint8 CHCP65SDCard::CRC7(uint8* puiData, uint32 uiLength)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// x^16 + x^12 + x^5 + 1 (CCITT, starting at 0) over uiLength bits, one bit
-// per byte.
+// The CRC16 (x^16 + x^12 + x^5 + 1, starting at 0) of each of the four DAT
+// lines, over uiLength bytes sent as two nybbles each, high first.  The 16
+// nybbles of the result, top first, are what the lines send after the
+// data: bit 15 of the four CRCs, then bit 14, down to bit 0.
+//
+// Kept interleaved so, the four CRCs are one CRC of the bytes, with the
+// polynomial x^64 + x^48 + x^20 + 1.  Its table's entry for a byte would be
+// the byte itself at three places, so there is no table.
+// TestHCP65SDCardCRC checks it against each line's CRC16 a bit at a time.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CHCP65SDCard::CRC16(uint8* puiBits, uint32 uiLength)
+uint64 CHCP65SDCard::LinesCRC16(uint8* puiData, uint32 uiLength)
 {
-	uint16	uiCRC;
+	uint64	uiCRC;
+	uint64	uiTop;
 	uint32	i;
-	uint16	uiIn;
 
 	uiCRC = 0;
 	for (i = 0; i < uiLength; i++)
 	{
-		uiIn = (uint16)((puiBits[i] & 1) ^ (uiCRC >> 15));
-		uiCRC = (uint16)(uiCRC << 1);
-		if (uiIn)
-		{
-			uiCRC ^= 0x1021;
-		}
+		uiTop = (uiCRC >> 56) ^ puiData[i];
+		uiCRC = (uiCRC << 8) ^ uiTop ^ (uiTop << 20) ^ (uiTop << 48);
 	}
 	return uiCRC;
 }
