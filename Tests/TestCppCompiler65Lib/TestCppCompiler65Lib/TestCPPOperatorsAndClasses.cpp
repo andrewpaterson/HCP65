@@ -811,6 +811,76 @@ void TestCPPAnonymousUnionUnnamedNamespace(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// operator new's memory is aligned to 8, so new of a class aligned to more
+// is refused, for one object, an array and new (std::nothrow): C++14 has an
+// alignment the allocation can't give fail ([basic.align] p9), and g++
+// compiles it, so this isn't a clause case.  Such a class is made by a
+// placement new at an address the program aligned, and by its own operator
+// new, whose memory is the program's too.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPNewAlignment(void)
+{
+	const char*	szReason = "operator new's memory is aligned to 8: an object aligned to more is made by a placement new, or by its class's own operator new";
+	const char*	szOne =
+		"struct alignas(16) A { int x; };\n"
+		"int main() { A* p = new A; delete p; return 0; }\n";
+	const char*	szArray =
+		"struct alignas(16) A { int x; };\n"
+		"int main() { A* p = new A[2]; delete[] p; return 0; }\n";
+	const char*	szMember =
+		"struct alignas(16) A { int x; };\n"
+		"struct S { int i; A a; };\n"
+		"int main() { S* p = new S; delete p; return 0; }\n";
+	const char*	szNothrow =
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"namespace std { struct nothrow_t { }; extern const nothrow_t nothrow; }\n"
+		"void* operator new(size_t uiBytes, const std::nothrow_t& cNothrow) noexcept;\n"
+		"struct alignas(16) A { int x; };\n"
+		"int main() { A* p = new (std::nothrow) A; return p != 0; }\n";
+	const char*	szOwnMemory =
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"char gacBuffer[64];\n"
+		"alignas(16) char gacPlace[32];\n"
+		"struct alignas(16) A { int x; };\n"
+		"struct alignas(16) C\n"
+		"{\n"
+		"	int x;\n"
+		"	void* operator new(size_t n) { return (void*)(((size_t)gacBuffer + 15) & ~(size_t)15); }\n"
+		"	void operator delete(void* p) { }\n"
+		"};\n"
+		"struct Arena { };\n"
+		"void* operator new(size_t n, Arena& cArena) { return gacPlace + 16; }\n"
+		"int main()\n"
+		"{\n"
+		"	Arena cArena;\n"
+		"	int r = 0;\n"
+		"	A* a = new (gacPlace) A;\n"
+		"	if (((size_t)a & 15) == 0) r += 1;\n"
+		"	C* c = new C;\n"
+		"	if (((size_t)c & 15) == 0) r += 2;\n"
+		"	delete c;\n"
+		"	A* b = new (cArena) A;\n"
+		"	if (((size_t)b & 15) == 0) r += 4;\n"
+		"	return r;\n"
+		"}\n";
+
+	AssertOperatorsAndClassesRefused(szReason, szOne, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused(szReason, szOne, TestCPPTargetW65C816());
+	AssertOperatorsAndClassesRefused(szReason, szArray, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused(szReason, szArray, TestCPPTargetW65C816());
+	AssertOperatorsAndClassesRefused(szReason, szMember, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused(szReason, szMember, TestCPPTargetW65C816());
+	AssertOperatorsAndClassesRefused(szReason, szNothrow, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused(szReason, szNothrow, TestCPPTargetW65C816());
+
+	AssertInt(7, TestCPP65Main(szOwnMemory));
+	AssertInt(7, TestCPP816Run(szOwnMemory, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPOperatorsAndClasses(void)
@@ -833,6 +903,7 @@ void TestCPPOperatorsAndClasses(void)
 	TestCPPAnonymousStruct();
 	TestCPPAnonymousUnionUnnamedNamespace();
 	TestCPPNewNullWithoutExceptions();
+	TestCPPNewAlignment();
 	TestCPPOperatorBuiltinAmbiguity();
 
 	TestStatistics();

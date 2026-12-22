@@ -9304,6 +9304,36 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	return (p == &i) + (cp == &i) * 2 + (cc == (const char*)&i) * 4;\n"
 		"}\n"
 	},
+	//5.3.4 [expr.new] p10, p11, 3.11 [basic.align] p1: new[] of a class aligned to 8 gives elements aligned to 8 though their count is kept in front of them, and delete[] still destroys each, last first, and gives the memory back; one object of the class is aligned too
+	{
+		"NewArrayElementsAligned", 31,
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"int giOrder = 0;\n"
+		"int giWrong = 0;\n"
+		"struct alignas(8) B\n"
+		"{\n"
+		"	int x;\n"
+		"	B() : x(++giOrder) { }\n"
+		"	~B() { if (x != giOrder--) giWrong++; }\n"
+		"};\n"
+		"struct alignas(8) P { char c; };\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	B* p = new B[3];\n"
+		"	if (((size_t)p & 7) == 0) r += 1;\n"
+		"	if (p[0].x == 1 && p[1].x == 2 && p[2].x == 3) r += 2;\n"
+		"	delete[] p;\n"
+		"	if (giOrder == 0 && giWrong == 0) r += 4;\n"
+		"	B* q = new B;\n"
+		"	if (((size_t)q & 7) == 0 && q->x == 1) r += 8;\n"
+		"	delete q;\n"
+		"	P* a = new P[5];\n"
+		"	if (((size_t)a & 7) == 0 && sizeof(P) == 8) r += 16;\n"
+		"	delete[] a;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//5 [expr] p10: the usual arithmetic conversions depend on the types' widths: an unsigned short and an int are unsigned int where int can't hold every unsigned short, and an unsigned int and a long are long where long holds every unsigned int
 	{
 		"ExprArithmeticConversionsByWidth", 31,
