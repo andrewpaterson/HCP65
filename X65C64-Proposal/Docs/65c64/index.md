@@ -6,8 +6,8 @@ address bus.  It aims to be minimalist and fun to program.
 
 - **Eight registers**, counting the program counter.  A and B are the accumulators, X and Y the
   index registers, V and W are full width offset registers in place of the direct page, and S is
-  the stack pointer.  With a few restrictions, any of them can be used as an accumulator, an
-  offset, an index or a stack pointer.
+  the stack pointer.  With a few restrictions, any of them but the program counter can be used
+  as an accumulator, an offset, an index or a stack pointer.
 - **Register widths.**  A, B, X and Y can each be set to 8, 16, 32 or 64 bits, like the
   W65C816's m and x flags but per register.
 - **Two operand instructions.**  Most instructions take a destination and a source, and either

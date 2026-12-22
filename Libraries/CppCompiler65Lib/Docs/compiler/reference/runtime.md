@@ -255,7 +255,7 @@ returned by value) as a constant [`memcpy`]'s are
 - A longer copy is a call.  Written out a piece at a time whatever its size, a copy was about 6
   bytes of code a byte on the W65C816, and one of over about 10 KB was more than a bank holds.
 
-The W65C816 calls `R816_CopyBytes`, not [`memcpy`].  Its [`memcpy`] changes its own code, and an
+The W65C816 calls `R816_CopyBytes`, not [`memcpy`].  It keeps everything in its own frame, so an
 interrupt handler may copy an object while the code it interrupted is copying one.
 
 `R816_CopyBytes` is called as a C function: the 32 bit count `n` is pushed first, then the
@@ -297,7 +297,7 @@ of the other two, chosen by [`CCPP65Builder::SetMathTables`] (the `MathTables` o
 
 | File | Holds |
 |---|---|
-| `IRW65C816Runtime-Common.asm` | The divides, `R816_Mul64`, the shifts, BCD, the zero counts and their tables. |
+| `IRW65C816Runtime-Common.asm` | The divides, `R816_Mul64`, the shifts, BCD, `R816_CopyBytes`, the zero counts and their tables. |
 | `IRW65C816Runtime-MathTables.asm` | `R816_Mul16`, `R816_Mul32`, `R816_UMulWide32` and the three 16 bit wide multiplies, reading MathMult. |
 | `IRW65C816Runtime-MathSafe.asm` | The same, reading no table, and `R816_UMul16`, which they call. |
 
@@ -504,12 +504,11 @@ is known to fit: the loop's counter is 16 bits or fewer and steps a byte at a ti
 function's 32 bit form ([`memset32`] and the others, Libc65's own) is called with a 32 bit count.
 On the 65C64 [`size_t`] is 32 bits and there is one form.
 
-The W65C816's [`memcpy`], [`memmove`] and [`memset`], and their 32 bit forms, change their own
-code (a block move's banks), so they aren't reentrant: an interrupt handler mustn't call one, or
-have a loop the optimiser turns into one, while the program may be in one.  An object's copy
-doesn't call them ([Object copies](#object-copies)).  Write such a loop in
-a handler so that it isn't one of the idioms ([Optimiser](../optimiser.md#loop-idioms)), or copy
-in assembly.
+The W65C816's [`memcpy`], [`memmove`] and [`memset`], and their 32 bit forms, run each block move
+(`mvn` or `mvp`, whose banks are operand bytes) from the stack rather than writing the banks into
+their own code, so they are reentrant: an interrupt handler may call one, or have a loop the
+optimiser turns into one, while the program is in one ([Libc65](../libc65.md#reentrancy)).  An
+object's copy doesn't call them ([Object copies](#object-copies)).
 
 Libc65's functions written in assembly have both entries, as compiled functions do: the register
 entry that C++ calls by name, and the plain label that a call through a pointer reaches with every

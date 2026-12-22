@@ -24,13 +24,15 @@ Libc65 and the runtime are linked as libraries: only the units a program needs a
 
 ## The linker's symbols
 
-The linker places sections by kind (`text`, `rodata`, `init`, `fini`, `data` then `bss`) and defines
-`__<kind>_start` and `__<kind>_end` for each kind, and `__end` after the last.  The start up uses
-them to clear the bss and walk the init and fini tables.
+The linker places sections by kind (`text`, `rodata`, `init`, `fini`, `tinit`, `data`, `bss` then
+`tdata`) and defines `__<kind>_start` and `__<kind>_end` for each kind, and `__end` after the last.
+The start up uses them to clear the bss and walk the init and fini tables.  `tinit` is the table of
+routines that make a thread's `thread_local` objects, and `tdata` the `thread_local` data, which is
+zeros as bss is.
 
 ## The W65C816
 
-With a bank size (`SetBankSize`, `$10000` for the W65C816):
+With a bank size ([`CAsm65Linker::SetBankSize`], `$10000` for the W65C816):
 
 - A section no bigger than a bank never crosses the end of one.
 - Only sections placed at an address (`.section name, at address`) may be in bank 0, which is for
@@ -44,38 +46,51 @@ than the call being turned into a stop.
 
 ## Outputs
 
-A build writes one of four kinds of file, or only compiles.
+A build writes one of four kinds of file, or only compiles.  Which one, and how, is said in the
+`HCP65Link` group of the program's project, in its `.vcxproj`; the examples below are from HCP65's
+own projects.
 
 ### Executable
 
 A program a loader places: the HCP65 kernal loads its start up program and the programs it runs.  It is an
 object file holding one section for each linked segment at its address, nothing relocated, an
-empty bss section (`__bss_start` to `__tdata_end`: the tdata after bss is zeros too) for the loader to clear, and absolute symbols:
-the entry point, and the symbols the configuration gives, which the loader or the program reads.
+empty bss section (`__bss_start` to `__tdata_end`: the tdata after bss is zeros too) for the loader
+to clear, and absolute symbols: the entry point, and the symbols the configuration gives
+(`Symbols`, `Name=Value` separated by semicolons), which the loader or the program reads.  This is
+the MOD player's:
 
 ```xml
-<Executable File="boottest.exe" Entry="UserStart" Limit="0x200000">
-	<Symbol Name="UserHeapSize" Value="0x20000"/>
-</Executable>
+<HCP65Link>
+	<Executable>modplay.exe</Executable>
+	<Entry>UserStart</Entry>
+	<Limit>0x200000</Limit>
+	<Symbols>UserHeapSize=0x180000</Symbols>
+</HCP65Link>
 ```
 
 ### Image
 
-A file of a fixed size, loaded whole: a ROM, or the kernel the boot loader reads into MPU RAM.  Each
-segment goes where its region says, and bytes nothing goes in are the fill (erased flash is `$FF`).
-A segment not wholly inside one region is an error.  This is the HCP65's boot loader ROM, which
-runs from MPU RAM bank 4:
+A file of a fixed size, loaded whole: a ROM, or the kernal the boot loader reads into MPU RAM.  Each
+segment goes where its region says (`Regions`, `Start-End@Offset` separated by semicolons), and bytes
+nothing goes in are the fill (erased flash is `$FF`).  A segment not wholly inside one region is an
+error.  This is the HCP65's boot loader ROM, which runs from MPU RAM bank 4:
 
 ```xml
-<Image File="Boot.rom" Size="0x80000" Fill="0xFF" Limit="0x60000" Load="0x0" Text="0x40000">
-	<Region Start="0xFF00" End="0x10000" Offset="0xFF00"/>
-	<Region Start="0x40000" End="0x60000" Offset="0x40000"/>
-</Image>
+<HCP65Link>
+	<Image>Boot.rom</Image>
+	<Limit>0x60000</Limit>
+	<Size>0x80000</Size>
+	<Fill>0xFF</Fill>
+	<Load>0x0</Load>
+	<Text>0x40000</Text>
+	<Regions>0xFF00-0x10000@0xFF00;0x40000-0x60000@0x40000</Regions>
+</HCP65Link>
 ```
 
 `Load` is where the IDE's debugger writes the image into the emulator.  `Text`, if given, is where
 the linker starts placing code (otherwise `$10000`), for an image that runs from somewhere else.
-An image whose configuration has a `Card` goes on the card instead, as the kernel `OS.SYS` does.
+The kernal, `OS.SYS`, is an image too; it is put on an SD card's image by a card file that names it
+(`BootCard.hcp65card`, read by HCP65-IDE's [`CBuildCard`]), from which the boot loader reads it.
 
 ### Module
 
@@ -85,8 +100,14 @@ relocations are the fixups the loader applies when it moves the module: a place 
 or an *import*, a name nothing in the module defines that the loader finds among the kernal's
 exports.  Its symbols are the entry point and the bounds of its init table.
 
+This is the UART Board's driver:
+
 ```xml
-<Module File="UART.DRV" Entry="_KernalCreateDriver" Limit="0x20000"/>
+<HCP65Link>
+	<Module>UART.DRV</Module>
+	<Entry>_KernalCreateDriver</Entry>
+	<Limit>0x20000</Limit>
+</HCP65Link>
 ```
 
 ### Coprocessor
@@ -97,8 +118,14 @@ segment's address and bss as a section of no bytes, with the entry as its only s
 are the coprocessor's own, so whatever loads it writes each section where it says.  Here `Limit` is
 the size of the address space, and a section placed past it with `at` (a vector) is an error.
 
+This is Raster65Lib's pixel program:
+
 ```xml
-<Coprocessor File="matrix.cop" Entry="CoprocStart" Limit="0x100000"/>
+<HCP65Link>
+	<Coprocessor>r65pix.cop</Coprocessor>
+	<Entry>CoprocStart</Entry>
+	<Limit>0x100000</Limit>
+</HCP65Link>
 ```
 
 `Limit`, on all four, is the highest address the linker may place anything at.
@@ -116,7 +143,7 @@ the linker gathers them and the file's format are on [Debug Records](reference/d
 ## Missing names
 
 By default a name nothing defines is an error that says which object used it.  With
-`SetStubMissing(true)` it becomes the address of a stub that stops the processor (`stp` on the
+[`CAsm65Linker::SetStubMissing`] it becomes the address of a stub that stops the processor (`stp` on the
 W65C816): the compiler's tests link this way so they can run a program that uses something they
 don't provide.  When a W65C816 program stops unexpectedly, look for `(linker stubs)` in the map
 first.

@@ -144,7 +144,7 @@ A program's banks, as it sees them:
 | `$01` up | Its code and data, put there by the kernel from its executable |
 | From `$20`, or the bank after its code and data, to `$FA` | Its heap, mapped as it asks for it |
 | `$FB`–`$FE` | The maths tables, when it is built with them |
-| `$FF` | The heap block, at `$FF0300` |
+| `$FF` | The heap block, at `$FF0300`, and the program's command line, at `$FF0400` ([`SKernalCommandLine`]) |
 
 The heap block ([`SKernalHeapInfo`] in `HCP65User.h`) says where the heap is: the end of what was
 mapped before the program started (its `UserHeapSize`); the `HEAP` marker; and the heap's first

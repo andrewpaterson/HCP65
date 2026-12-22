@@ -6,7 +6,7 @@ Read and write the processor's hardware registers: the interrupt depth, the coun
 the watchdog, the programmable I/O and the user mode bank remapping.
 
 The opcode holds the hardware register index (0 to 63).  The operand is A, B, X or Y, or for
-`hws` and `hwsp`, an unsigned 8, 16, 32 or 64 bit immediate.
+`hws`, `hwsp` and `hwcp`, an unsigned 8, 16, 32 or 64 bit immediate.
 
 ## Hardware registers
 

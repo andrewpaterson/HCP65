@@ -59,7 +59,7 @@ These are the operands of [`cpy`](cpy.md#forms), with these differences:
 - Only -8 to 8 is embedded with a register (1 to 8 and -8 to -1, and 0 is the zero register).
   Other values are immediates.
 - A single register address (`[addr + RA]`, `[offs + RA]`, `[RA]`, `[[RA]]` …) takes only V, X or
-  Y as RA.  W isn't allowed: by the calling convention W is 0, so write `[n]`.
+  Y as RA, or no register (`[n]`).  W isn't allowed.
 - In the two register modes, RA1 is A, B, S or V, and RA2 is only X or Y.
 
 ```asm

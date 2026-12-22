@@ -58,8 +58,9 @@ Taking an interrupt takes the place of fetching the next opcode:
 4. The interrupt depth goes up by one.
 5. An edge interrupt sets e and l.  A level interrupt sets l.  `brk` sets neither.
 
-That is 5 cycles when S is word aligned: two to push C, one to push P and two to read the
-vector.  `brk` takes 6, with its opcode.
+That is 5 cycles when S is odd, as it is after reset, so that the values pushed are word
+aligned: two to push C, one to push P and two to read the vector.  `brk` takes 6, with its
+opcode.
 
 The handler returns with [`rti`](instructions/return.md), which pulls P and then C and takes
 the interrupt depth down by one.  Pulling P puts e and l back as they were, along with the
@@ -134,12 +135,12 @@ Without wake bits, `stp` stops the processor until reset.
 ## Kernel mode and user mode
 
 The processor counts how deeply it's nested in interrupts.  The *interrupt depth* goes up by
-one each time a vector is read (an interrupt, a `brk` or reset) and down by one at each `rti`.
+one each time an interrupt or a `brk` reads a vector, and down by one at each `rti`.
 
 - A depth above 0 is **kernel mode**.
 - A depth of 0 is **user mode**.
 
-Reset leaves the depth at 1, so the processor starts in kernel mode.  A kernel starts a user
+Reset sets the depth to 1, so the processor starts in kernel mode.  A kernel starts a user
 program by returning to it with `rti`, which takes the depth to 0, and the program gets back
 into the kernel with `brk` or when an interrupt arrives.
 

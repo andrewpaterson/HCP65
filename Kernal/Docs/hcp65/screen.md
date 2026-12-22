@@ -21,8 +21,8 @@ takes it again the next time something is read from it, if no program has it ope
 ([`CKernalConsole::SetGraphics`]).  A program that gives the picture back still holding the keyboard leaves the
 console's input on the UART Board's TTL port, if there is one, while it holds it; the console asks for the keyboard
 again each time it is read or written, and once it has it lets the UART's port go, unless its output is there too
-([`CKernalConsole::RetakeKeyboard`]).  Only one program has the picture at a time: another gets [`KERNAL_DEVICE_IN_USE`], and a call
-that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
+([`CKernalConsole::RetakeKeyboard`]).  Only one program has the picture at a time: another gets
+[`KERNAL_DEVICE_IN_USE`], and a call that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
 ## The pointer
 
@@ -162,9 +162,9 @@ Text has smooth edges: a pixel half covered by a letter is a colour half way bet
 background and the text.  A palette can't mix two colours, so the colours between are entries of
 their own.  A pair has six, evenly spaced, nearest the background first:
 [`VIDEO_WINDOW_EDGE`]`(pair, level)`, level 1 to 6.  With the background and the text themselves that
-is eight levels to an edge.  [`VIDEO_WINDOW_PAIRS`] lists the pairs: text, bright text, dim text and
-icons on the panel, the editor, the menu bar, a hovered row and a selection; the success, failure,
-warning and accent colours on the panel and the editor.  Text in a pair that isn't listed has hard
+is eight levels to an edge.  [`VIDEO_WINDOW_PAIRS`] lists the pairs, chiefly text, bright text, dim
+text and icons on the panel, the editor, the menu bar, a hovered row and a selection, and the success,
+failure, warning and accent colours on the panel and the editor.  Text in a pair that isn't listed has hard
 edges: a pixel is the text if the letter covers half of it or more, else the background
 ([`CWinHCP65Colours::Edge`]).
 

@@ -36,13 +36,13 @@ fixed address `0000:offs`, so indexing with the zero register accidentally broug
 zero page back: a fixed area at the bottom of memory that is a word shorter to reach than the
 rest, 64KB in place of 256 bytes.
 
-It turned out to be just what the C++ compiler needed.  The 65C64 has only four registers for
-values (A, B, X and Y), and a call can change all of them.  The compiler uses the first 256
-bytes as 64 extra 32 bit registers, the pseudo registers:
+It turned out to be just what the C++ compiler needed.  The 65C64 has few registers for values
+(A, B, X, Y and W), and a call can change all of them.  The compiler uses the first 256 bytes as
+64 extra 32 bit registers, the pseudo registers:
 
 - **Nothing to set up.**  They're at the same addresses in every function, so they don't need a
-  base register.  V stays the frame pointer and W stays 0, and a function that keeps all its
-  values in registers and pseudo registers doesn't set up a frame at all.
+  base register.  V stays the frame pointer, and a function that keeps all its values in
+  registers and pseudo registers doesn't set up a frame at all.
 - **One word to reach.**  An instruction on a pseudo register is as short as one on the frame,
   and only a word longer than one on a register.
 - **Usable in place.**  Most instructions take a memory operand on either side, so a value can
@@ -50,8 +50,8 @@ bytes as 64 extra 32 bit registers, the pseudo registers:
 - **Fewer restrictions.**  `add`, `sub`, `cmp`, `shl` and `shr` can't address memory with W,
   but they can all use an offset with the zero register.
 
-The compiler gives each value the cheapest home it can: X or Y, then a pseudo register, then
-the frame (see [65C64 Code](../compiler/65c64.md#register-allocation)).
+The compiler gives each value the cheapest home it can: a register, then a pseudo register,
+then the frame (see [65C64 Code](../compiler/65c64.md#register-allocation)).
 
 ## The stack
 

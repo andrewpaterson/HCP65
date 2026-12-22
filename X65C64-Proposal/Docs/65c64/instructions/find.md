@@ -75,7 +75,7 @@ Loop:
 Done:
 ```
 
-Find the zero that ends a C string held in A, eight characters at a time:
+Find the zero that ends a C string held in a 64 bit A, eight characters at a time:
 
 ```asm
 	cpy X, 0

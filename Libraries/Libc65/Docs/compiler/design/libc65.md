@@ -1,11 +1,12 @@
 # Libc65 Design
 
 [Libc65](../libc65.md) says what the C library has and [W65C816 Runtime](../../hcp65/runtime/w65c816.md) what the
-compiler's runtime routines do.  Why they are built the way they are, with what was measured on the way and what was
-tried and dropped: the soft float and string routines in assembly; the maths tables and the runtime's split; the heap;
-and BaseLib's FAT code in W65C816 assembly.  The compiler's side is in the sibling pages: [W65C816 Back End
-Design](w65c816.md) (the runtime's calling conventions, `int` and [`size_t`] widths), [65C64 Back End Design](65c64.md)
-and [IR Design](ir.md).  The allocators themselves are BaseLib's ([Memory](../../libraries/baselib/memory.md)).
+compiler's runtime routines do.  This page says why they are built the way they are, with what was measured on the
+way and what was tried and dropped: the soft float and string routines in assembly; the maths tables and the
+runtime's split; the heap; and BaseLib's FAT code in W65C816 assembly.  The compiler's side is in the sibling pages:
+[W65C816 Back End Design](w65c816.md) (the runtime's calling conventions, `int` and [`size_t`] widths), [65C64 Back
+End Design](65c64.md) and [IR Design](ir.md).  The allocators themselves are BaseLib's
+([Memory](../../libraries/baselib/memory.md)).
 
 The maths tables were planned in [`MathTables/MathTables.txt`].  It is finished and folded into this page; it
 is kept as the record [`CppCompilerLib/W65C816.txt`] cites.
@@ -70,18 +71,18 @@ Four rounds of tuning followed (2026-10-30 to 2026-10-31; the last for the faste
 
 - **The frame is on a page.**  Each function points D at locals rounded down to a page, so every direct page access
   is a cycle cheaper, for up to 255 bytes more stack.
-- **Multiply by table rows.**  For each byte b of one significand a 24 bit pointer to MathMult's row for b
+- **Multiply by table rows.**  For each byte b of one significand a 24 bit pointer is made to MathMult's row for b
   (`MathMult + b * 512`); the other significand's bytes index it, and the products are added straight into the
   128 bit product.  For two normal 7 byte double significands only the columns that can reach the kept bits are
   multiplied; the low columns are added only when bits 42 to 49 of the product are all 1s, which a carry from below
   could change (the pairs in [`TestLibc65/TestLibc65SoftFloat.cpp`] prove that fallback).
 - **Divide a byte at a time.**  Radix 256 long division: each quotient byte is estimated from the remainder's top two
   bytes and the reciprocal of the divisor's top 16 bits from INVERT's upper half (`MathInvertHigh`), as
-  `q = t2 + ((t1 + t2 * r1 + 104) >> 8)`.  Right 80% of the time and otherwise one out, corrected by adding or taking
-  the divisor back once; a fuller estimate right 99.86% of the time cost about 85 cycles a step more than the
-  corrections it saved.
+  `q = t2 + ((t1 + t2 * r1 + 104) >> 8)`.  The estimate is right 80% of the time and otherwise one out, corrected by
+  adding or taking the divisor back once; a fuller estimate right 99.86% of the time cost about 85 cycles a step more
+  than the corrections it saved.
 - **Rounding where the top bit is known.**  `RoundDoubleAt` and `RoundFloat31` (a float's top bit at 31: the kept
-  bits are the top 3 bytes, no shift) instead of the general `RoundPack`.
+  bits are the top 3 bytes, with no shift) are used instead of the general `RoundPack`.
 - **Raw fast paths**: compares from the raw bits, float to double and back for normal values, multiplies and divides
   by powers of two, and the integer conversions.
 - **The bit functions of `math.h`** ([`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`frexp`],
@@ -158,8 +159,8 @@ to speed up the W65C816's multiplies and divides.  Their formats, checked agains
 | ATAN | 64KB + 2 | word `[i] = round(atan(i / $8000) * 65536 / 2pi)` |
 | LOG2 | 128KB | word `[i] = round(log2(i) * 4096)`; `[0]` is ATAN's last word, Garth's shared word, kept |
 
-Multiply came first, then divide; a table is linked only if it is used, and lazy loading of tables was dropped;
-[`CIntelHex`] goes in BaseLib (the assembler's `.inchex` reads the files with it); there is only 512KB of ROM for
+Multiply was built first, then divide.  A table is linked only if it is used; loading tables lazily was dropped.
+[`CIntelHex`] is in BaseLib, and the assembler's `.inchex` reads the files with it.  There is only 512KB of ROM for
 everything, so the trig and log tables stay in the file system and are not linked.
 
 **Multiply.**  [`MathTables/MathMult.asm`] starts MULT on a bank, so bit 7 of a picks the bank and
@@ -180,10 +181,11 @@ Reciprocal tables were measured again for 32 / 16 bit divides and for byte divis
 loops were as fast or faster.  A 32 bit divide by an unbounded constant as a multiply (`R816_UMulWide32`) took 566 or
 1210 cycles against the divide's 450 to 480, so it isn't one.
 
-**Tables out of ROM: the split (2026-11-06).**  The HCP65's tables don't go in ROM: the start up program loads them
-from the SD card (`\OS\Math\MULT.BIN` and `INVERT.BIN`) into main memory, and the kernal maps them into every process
-at the same address ([`User/UserMathTables.asm`]).  The kernal, its drivers and the start up program run before the
-tables are there, so the runtime became Libc65's assembly in three files (`Common`, `MathTables`, `MathSafe`), chosen
+**Tables out of ROM: the split (2026-11-06).**  The HCP65's tables don't go in ROM: the kernal loads them from the
+SD card (`\OS\Math\MULT.BIN` and `INVERT.BIN`) into main memory when the first program linked with
+[`User/UserMathTables.asm`] starts and asks for them ([`KernalLoadMathTables`]), and maps them into every process at
+the same address.  The kernal, its drivers and the start up program run before the tables are there, so the runtime
+became Libc65's assembly in three files (`Common`, `MathTables`, `MathSafe`), chosen
 by [`CCPP65Builder::SetMathTables`] (`MathTables` `false` in a project's `HCP65Compile` group).  Only INVERT's upper
 half is loaded: nothing reads the lower half (the boot test passes with it all `$CC`), so the tables are four banks
 and [`MathTables/MathInvert.asm`] makes the halves two sections, `MathInvert` and `MathInvertHigh`, so a test
@@ -335,7 +337,7 @@ FAT tests on the W65C816 run the two halves together.
   the C++ to compare.
 - The trig and log tables aren't used: [`math.cpp`] computes those functions.  Reading them into RAM at run
   time by a library call was the plan if they were wanted.
-- Lazy loading of code on the W65C816 is a separate project (2026-10-29): a fetch routine for each machine, out of ROM
+- Lazy loading of code on the W65C816 is a separate project: a fetch routine for each machine, out of ROM
   on a machine without a drive, through the FAT code on one with an SD card.  The 65C64's lazy loader
   doesn't work on the W65C816.
 - Tables linked at a RAM address, stored in a ROM image and copied by the start up: superseded on the HCP65 by

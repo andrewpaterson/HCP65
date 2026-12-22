@@ -154,10 +154,11 @@ window is also never bigger than the screen, so a dialog sized for a PC still sh
 ## Input
 
 [`CWinHCP65Input`] opens the PS2 Board's port 1 for the keyboard, reads the kernal's pointer events for the mouse
-([`KernalScreenReadPointer`]), and reads both without waiting.  The kernal's console has port 1 when its keyboard is the PS2
-Board's, and lends it with the screen: the factory opens the keyboard again when it has taken the screen
-([`CWinHCP65Input::OpenKeyboard`]) and closes it before it gives the screen back.  [`CWinHCP65Keys::Byte`] turns the keyboard's scan code set 2
-into the make code, flags and virtual key of a Windows raw input record: E0 and F0 prefixes, the shifts a keyboard
+([`KernalScreenReadPointer`]), and reads both without waiting.  The kernal's console has port 1 when its keyboard is
+the PS2 Board's, and lends it with the screen: the factory opens the keyboard again when it has taken the screen
+([`CWinHCP65Input::OpenKeyboard`]) and closes it before it gives the screen back.
+
+[`CWinHCP65Keys::Byte`] turns the keyboard's scan code set 2 into the make code, flags and virtual key of a Windows raw input record: E0 and F0 prefixes, the shifts a keyboard
 fakes around some keys (dropped) and Pause's eight bytes.  The records go to InputLib's devices as WinInputLib's
 description of the standard keyboard and mouse reads them, so WindowLib's keys and chords are the ones it has on
 Windows and Linux.
@@ -196,8 +197,8 @@ tick.
   pointer's place for them, for clicks, moves away and a wheel turn that came before the window read them).
 - Its kernal test `Window` (`TEST_HCP65_KERNAL_ONLY=Window`): `wintest.exe` shows a WindowLib window on the Window
   machine; the test reads the Video Board's frame (the panel and a box as the window palette's entries, a box of
-  another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and the window again
-  where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
+  another colour as the nearest entry, an outline, the pointer), moves the mouse, sees the pointer where it went and
+  the window again where it was, and moves it past the program's line, which ends the program.  `TEST_HCP65_WINDOW_FRAME` names a
   file for the frame.
 - The kernal test's view scene (`wintest.exe` with its view argument): the frame is on the screen where the view is,
   every pixel of it and no more, with the window around it; the kernal's pointer is over the frame; and when the
@@ -219,11 +220,11 @@ tick.
 - `TestWinHCP65`'s devices test reads WinInputLib's XML and compares the two descriptions it gives with the ones
   the tables make: their sources, values, tests, generics and variables.  It fails when the XML changes and
   `DeviceTables.py` hasn't been run.
-- The Window test again with WindowLib's components: the program reads a font and the Jewel dark
-  theme's images from the card (the test makes both files for it), and shows a label and a text field with the focus.  The test types A on the
-  PS/2 keyboard and sees the character drawn, and that the label's and the field's text have smooth edges (pixels in the palette's edge
-  entries); the program's exit code says the field holds it, so the key went from
-  the scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
+- The Window test again with WindowLib's components: the program reads a font and the Jewel dark theme's images from
+  the card (the test makes both files for it), and shows a label and a text field with the focus.  The test types A
+  on the PS/2 keyboard and sees the character drawn, and that the label's and the field's text have smooth edges
+  (pixels in the palette's edge entries); the program's exit code says the field holds it, so the key went from the
+  scan code through InputLib and WindowLib's key map to the focused component.  `TEST_HCP65_TIMES` prints
   what each part of the start cost, and `TEST_HCP65_WINDOW_PROFILE` names a file for the emulator's profile of that
   scene alone (its lines and functions, and beside it `.tree`, the call tree).
 
@@ -271,8 +272,9 @@ kernal test reads the screen once the chooser has painted): 320 by 240, the whol
 Making it and its first paint took 1,016M cycles (40 seconds at 25MHz), 69% of it StandardLib walking the chooser, built
 before it is rooted, each time a pointer inside it was let go; with that walk skipped while the object is still held
 ([`CDistCalculator::IsStillHeld`], 2026-12-12) it was 400M (16 seconds), its next tick and closing 132M.  Built
-attached, the chooser in a field of DRGView's tick (CommonLibraries' `RootedBuildPlan.txt`, WindowLib's
-"What holds a component"), it is 378M and closing 78M; the window with its first frame went from 346M to 386M.
+attached, the chooser in a field of DRGView's tick ([What holds a
+component](../../libraries/windowlib/components.md#what-holds-a-component)), it is 378M and closing 78M; the window
+with its first frame went from 346M to 386M.
 
 ## Not done
 

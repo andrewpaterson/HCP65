@@ -28,7 +28,7 @@ With neither, output is dropped and nothing is ever typed.
 With `console uart` in `\OS\STARTUP.TXT` ([STARTUP.TXT](boot.md#startuptxt)), output on the Video Board
 goes to the UART Board's TTL port as well, as a terminal there would be sent it, so whatever is at the
 other end (the emulator, which prints what that port sends) reads what programs write.  It is off
-without the setting, as each line then waits for the UART to send it.
+without the setting because, while it is on, each line waits for the UART to send it.
 
 **Output** is text.  `\n` starts the next line, `\r` goes back to its start, `\b` back a
 character, `\t` on to the next multiple of 8, and `\f` clears the screen.  A terminal on the UART
@@ -107,8 +107,7 @@ on a second board), which `ls /` lists after the card's own ([Files](kernel-call
 Anything else is a program to run.  It is looked for as given and then in `\OS`, with `.EXE` added
 if it has no extension.  The rest of the line is its arguments, as typed: the program's `main` gets them split into
 words, double quotes keeping spaces in one ([Kernel Calls](kernel-calls.md#programs)).  The shell
-waits for it to exit, and
-shows its exit code if that isn't 0.  With `&` last it starts the program in the background as a job
+waits for it to exit, and shows its exit code if that isn't 0.  With `&` last it starts the program in the background as a job
 ([`KernalStartProgram`]) and shows its number (the program's ID) instead: the job reads nothing and what it
 writes is dropped until `fg` gives it the console.  On Mainboard Full the job may run on MPU1 or MPU2: the shell keeps
 its own list of the jobs it started (up to 8 at once), as each processor lists only its own programs, and `fg` gives

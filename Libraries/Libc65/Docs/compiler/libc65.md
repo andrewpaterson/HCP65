@@ -116,9 +116,10 @@ W65C816:
 - [`strlen`] counts at most 65535 characters: a longer string's length is 65535, and [`strlen32`]
   gives all of it (`#!case TestLibc65String16`).
 
-`stringW65C816.asm` also has BaseLib's [`FindFirstSetBitLarge`], [`FindFirstClearBitLarge`],
+`stringW65C816.asm` also has BaseLib's [`MemSwp32`], [`FindFirstSetBitLarge`], [`FindFirstClearBitLarge`],
 [`FindLastSetBitLarge`] and [`FindLastClearBitLarge`] (`#!case TestCPP816AssemblyLargeBitFinders`),
-and `stringW65C816_16.asm` has BaseLib's [`MemSwp`].
+and `stringW65C816_16.asm` has BaseLib's [`MemSwp`] and the bit finders with 16 bit counts ([`FindFirstSetBit`],
+[`FindFirstClearBit`], [`FindLastSetBit`] and [`FindLastClearBit`]).
 
 [`strstr`] is the C++ on both processors, built on the other functions.  On the W65C816 it uses
 [`strlen32`], [`memchr32`] and [`memcmp32`], so it searches all of a string of more than 65535
@@ -420,5 +421,6 @@ program's: they aren't locked.
 
 `HCP65/Tests/TestLibc65` compiles Libc65's tests for each processor and runs them on the emulators:
 the string, `ctype.h`, conversion, allocation, input and output, signal, time, soft float and exact
-maths functions, against the C standard's answers or the same calls natively.  TestCppCompiler65Lib
-checks the W65C816 string assembly's entries.
+maths functions, against the C standard's answers or the same calls natively, and the headers' sizes
+and limits, `stdarg.h`, the exceptions' runtime routines, the freestanding headers and reentrancy
+under interrupts.  TestCppCompiler65Lib checks the W65C816 string assembly's entries.

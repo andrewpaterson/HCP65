@@ -156,9 +156,9 @@ The HCP65's own boards have the manufacturer `HCP65`:
 What each does with the main bus:
 
 - The SD Card Board drives it to copy sectors to and from main memory (DMA).
-- The Blitter Board and the Graphics Board drive it to copy in main memory.  On Mainboard Full each processor's copy in
-  its own slot of the bus's clock, so one for each processor can copy at once, and the kernel shares large copies between
-  them ([The Kernal](design/kernal.md#the-boards-that-copy)).
+- The Blitter Board and the Graphics Board drive it to copy in main memory.  On Mainboard Full each processor's
+  boards copy in its own slot of the bus's clock, so one for each processor can copy at once, and the kernel shares
+  large copies between them ([The Kernal](design/kernal.md#the-boards-that-copy)).
 - The Memory Board is 4MB of main memory, through windows A and B.  It has no driver: the kernel sets its window.
 - The Coprocessor Board's windows are private: the coprocessors' own 4MB.
 - The Video Board's windows are private: its video memory.
@@ -207,8 +207,8 @@ as its description, written by hand, does).  The LCD and SNES Board's and the Me
 ### Drivers
 
 The kernel has the SD Card Board's driver built in, as the boot loader in the ROM does: they need the
-SD card to load anything else ([Starting Up](boot.md)).  Once it has mounted the SD card, it loads the driver of each other board from
-`\OS\Drivers\`, the file its device ROM names (the sound board's is `SOUND.DRV`).
+SD card to load anything else ([Starting Up](boot.md)).  Once it has mounted the SD card, it loads the driver
+of each other board from `\OS\Drivers\`, the file its device ROM names (the sound board's is `SOUND.DRV`).
 
 A driver is a relocatable W65C816 module, built from its project in `HCP65/Drivers`.  The kernel
 puts it in free MPU RAM after its own code and data, within one bank, and fills in the addresses
@@ -218,7 +218,9 @@ its interrupt handler), and a driver that uses any other name isn't loaded.  The
 runs the driver's constructors and calls its `KernalCreateDriver(index)`, which returns the driver
 (a [`CKernalDriver`]) the kernel starts for the board.  A driver file is loaded once however many
 boards use it: each board gets the next index (the sound board's driver drives up to four; the UART
-Board's, the VIA Board's, the PS2 Board's and the Coprocessor Board's up to two).  A driver has up to eight units.  The ROM drives up to two SD Card Boards.
+Board's, the VIA Board's, the PS2 Board's, the LCD and SNES Board's and the Coprocessor Board's up to two; the
+Video, Blitter and Graphics Boards' one).  A driver has up to eight units.  The built in SD Card Board driver
+drives up to two boards.
 
 On the emulator, the kernel tells the debugger, through a `WDM` instruction that a real W65C816 runs
 as a no-op, of each driver it loads (its file, where it is and
@@ -398,8 +400,9 @@ returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSO
 If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fails), the header says
 [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has no handler for (`BRK`, `COP`) says
 [`COPROCESSOR_PROGRAM_TRAPPED`].  Either fails a busy job ([`COPROCESSOR_JOB_EXITED`] or
-[`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.  [`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib)
-does all of this with two coprocessors and a resident matrix multiply.
+[`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.
+[`TestHCP65KernalCoprocessor`]'s host program (`Programs/CoprocHost` in TestHCP65Lib) does all of this with two
+coprocessors and a resident matrix multiply.
 
 [Coprocessor Programs](coprocessors.md) is how to write one and its host.  HCP65/User's [`CCoprocessor`]
 does the host's side:

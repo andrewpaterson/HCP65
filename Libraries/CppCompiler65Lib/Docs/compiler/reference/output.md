@@ -388,13 +388,16 @@ defined, so the C++ it replaces is left out by `#if`.  BaseLib's FAT units and L
 `softfloat.cpp` (whose assembly also has `math.cpp`'s functions) have one each
 (`#!case TestCPP816AssemblyUnitsFound`).
 
-Libc65's `string.cpp` has no C++ on the W65C816 except [`strstr`]: its functions are
-`stringW65C816.asm`'s (the 32 bit count ones, [`memcpy32`], and the bit array finders) and
-`stringW65C816_16.asm`'s ([`memcpy`] and the others with [`size_t`] counts), always.  On the
-65C64 `string.cpp` and `softfloat.cpp` are empty too, and `string65C64.asm` and `softfloat65C64.asm` are units
-a project lists.  BaseLib's [`MemSwp`] is left out for the W65C816 as well: `stringW65C816.asm`
-has [`MemSwp32`], run for every length from 0 to 40 and 255 to 257, both buffers swapped and the
-bytes after them unchanged (`#!case TestCPP816MemSwp`).
+Libc65's `string.cpp` has no C++ on the W65C816 except [`strstr`]: its functions are always
+`stringW65C816_16.asm`'s ([`memcpy`], [`memmove`], [`memset`], [`memcmp`] and [`strlen`], with
+[`size_t`] counts) and `stringW65C816.asm`'s (the 32 bit count ones, [`memcpy32`] ..., and the
+other string functions).  On the 65C64 `string.cpp` and `softfloat.cpp` are empty too, and
+`string65C64.asm` and `softfloat65C64.asm` are among the Libc65 units the target lists
+([`CCPPTarget65C64::GetLibc65Units`]).  BaseLib's [`MemSwp`] and its bit array finders are left out
+for the W65C816 as well: `stringW65C816_16.asm` has [`MemSwp`] and the finders with 16 bit counts,
+and `stringW65C816.asm` has [`MemSwp32`] and the large ones.  [`MemSwp32`] is run for every length
+from 0 to 40 and 255 to 257, both buffers swapped and the bytes after them unchanged
+(`#!case TestCPP816MemSwp`).
 
 Assembly that stands in for a C++ function defines what the compiled function would:
 

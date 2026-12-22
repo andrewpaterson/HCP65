@@ -73,10 +73,10 @@ The address is any [addressing mode](../operands.md#memory-addresses) but the tw
 	pul P
 ```
 
-P is 2 bytes and C is 4.  `psh C` pushes the address of the next instruction.  To push another
-address relative to the code, push C and then add to the value on the stack.  There's no
-`pul C`: pull C with [`ret`](return.md).  Pulling P sets every flag in it, including the
-register widths.
+P is 2 bytes and C is 4, and they go on S, V, W or Y.  `psh C` pushes the address of the next
+instruction.  To push another address relative to the code, push C and then add to the value
+on the stack.  There's no `pul C`: pull C with [`ret`](return.md).  Pulling P sets every flag
+in it, including the register widths.
 
 ```asm
 	psh P

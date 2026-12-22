@@ -1,8 +1,8 @@
 # The Emulator
 
-[HCP65 Emulator](../emulator.md) is the user page.  How the emulator program is put together: the window, the
-thread the HCP65 runs on, sound, the reference build, the debugger's end of the connection, and the test suite that
-builds what it boots.  How the boards themselves are modelled is on [The Hardware](hardware.md).
+[HCP65 Emulator](../emulator.md) is the user page.  This page says how the emulator program is put together: the
+window, the thread the HCP65 runs on, sound, the reference build, the debugger's end of the connection, and the test
+suite that builds what it boots.  How the boards themselves are modelled is on [The Hardware](hardware.md).
 
 ## What it is built from
 
@@ -125,6 +125,38 @@ The window redraws only what changed; `HCP65_EMULATOR_VERIFY_REDRAW` checks each
 `HCP65_EMULATOR_TRACE` prints how far the HCP65 has got each second, and `HCP65_EMULATOR_SECONDS` closes the window
 after that many seconds (no use when someone wants to listen).
 
+### The mouse and the pointer
+
+A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while there is a picture the mouse moves as far as
+the host's pointer does in it ([`CHCP65PS2Mouse::Point`], [`CEmulatorScreenDraw::PicturePoint`]; outside the picture
+the point is its nearest pixel).  The host's buttons and wheel are the mouse's.
+
+**The kernal's pointer is kept under the host's** ([`CHCP65PS2Mouse::Follow`], `Kernal/PointerPlan.txt` step 5).  The
+kernal tells MPU0's debug port where it keeps its pointer's place, and whether it shows it, as it starts, shows and
+hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
+([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
+kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
+even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
+hidden, or kept across a mode, comes to the host's.  How it keeps it there:
+
+- The kernal is told the place once, not each move: the PS2 driver keeps it in its port record, and a byte after it
+  counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse
+  counts what it sends; a packet due while the counts differ has only the host's own movement, so a correction is
+  never added to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between
+  instructions, and a count that has moved means the place has too.
+- A count that stays short of what was sent for a tenth of a second ([`HCP65_PS2_MOUSE_FOLLOW_LOST`], after the last
+  packet and its last change) is a packet the driver dropped, and the counts are put level.
+- Corrections are made while a button is down too: after the first they are a pixel or two.
+- It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
+  kernal, another system), and while there is no picture.
+- The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts
+  another pixel of the picture under a pointer that is still.
+- The host's pointer isn't shown over the picture while the kernal's is ([`NC_Hidden`],
+  [`CHCP65EmulatorApp::UpdatePointer`]), so there is one pointer to see.  It is shown over the background around the
+  picture and the menus, and while the kernal's can't move: the HCP65 paused, stopped or stopped by a debugger
+  ([`CHCP65EmulatorRunner::IsPointerLive`]), under a dialog, and with no PS2 Board.
+- Nothing of this is on a real board.
+
 ## Sound
 
 The first Sound Board is heard.  The board keeps the frames its DAC was given, unsigned 8 bit stereo, under a lock
@@ -138,8 +170,8 @@ emulator builds and runs without PulseAudio's development files.  The reference 
 no mixer.
 
 The emulator runs at the board's 20MHz ([`CHCP65::GetClockRate`]) in real time (25MHz until 2026-12-18), although
-the small mainboard being built runs at about 12.5MHz.  On 2026-10-31 it played Space Debris through modplay at that
-clock on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at `TEST_HCP65_CLOCK=25000000` is
+the small mainboard being built runs at about 12.5MHz.  On 2026-10-31 it played Space Debris through modplay at
+25MHz on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at `TEST_HCP65_CLOCK=25000000` is
 meant to check ([below](#testhcp65lib)).
 
 ## The reference build
@@ -245,8 +277,9 @@ checks run on (`BootCard.img`).  So the suite is run before either.
 The machine tests read the boards' schematics from `Kicad/Computer`.  A private copy of the test folder needs that
 folder linked at the same place relative to it, as it needs the program folders, `Libraries` and CommonLibraries.
 
-The boards' kernal tests (UART, VIA, PS2, Video, Blitter and LCD) are in files of their own, `TestHCP65KernalUART.cpp`
-and the others.  TestHCP65Kernal runs them once it has built the kernal and the boot loader they boot.
+The boards' kernal tests (UART, VIA, PS2, Video, Blitter, LCD and the Coprocessor Board's), and Window, DRGView,
+Copies, SharedCopies and Full, are in files of their own, `TestHCP65KernalUART.cpp` and the others.  TestHCP65Kernal
+runs them once it has built the kernal and the boot loader they boot.
 
 The kernal tests run the HCP65 at 4GHz ([`TEST_HCP65_CLOCK_RATE`] in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the
@@ -266,41 +299,12 @@ calls.
   At the default 4GHz the same run passes (all 1683 asserts).  It is the kernal's and modplay's to find; until then
   nothing checks that modplay keeps up at the board's clock.
 - The Board Configuration dialog doesn't offer the Any mainboard unless the machine has it (it has no model).
-- The Windows build is built in Visual Studio; it isn't built or run on this Linux machine.  `HCP65EmulatorRef` has no
-  Visual Studio project, which the IDE's debugger checks on Windows would need.
+- The Windows build is built in Visual Studio; it isn't built or run on Linux.  `HCP65EmulatorRef` has no Visual
+  Studio project, which the IDE's debugger checks on Windows would need.
 - The emulator has no copy of the ROM or the card: it boots TestHCP65Lib's `Output`, so a fresh checkout must run
   the suite first.
 - Only the first Sound Board is heard, only the first Video Board shown, and only the first LCD and SNES Board's
-  display and controllers are wired to the window.  A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while
-  there is a picture the mouse moves as far as the host's pointer does in it ([`CHCP65PS2Mouse::Point`],
-  [`CEmulatorScreenDraw::PicturePoint`]; outside the picture the point is its nearest pixel).  The host's buttons and wheel
-  are the mouse's.
-
-**The kernal's pointer is kept under the host's** ([`CHCP65PS2Mouse::Follow`], `Kernal/PointerPlan.txt` step 5).  The
-kernal tells MPU0's debug port where it keeps its pointer's place, and whether it shows it, as it starts, shows and
-hides it ([`KernalDebugPointer`]); the debug port reads the place from MPU RAM there for the mouse
-([`CHCP65DebugPort::GetPointerPlace`]).  While the pointer is shown and there is a point, each packet due once the
-kernal has taken every packet sent moves the pointer from where it is to the point, with ordinary movement packets,
-even with the host's pointer still: a pointer started in the middle, left at an edge the mouse took it to while
-hidden, or kept across a mode, comes to the host's.  How it keeps it there:
-
-- The kernal is told the place once, not each move: the PS2 driver keeps it in its port record, and a byte after it
-  counts the packets it has taken, changed after the place (`uiTaken` in `Drivers/PS2Board/PS2Board.h`).  The mouse
-  counts what it sends; a packet due while the counts differ has only the host's own movement, so a correction is
-  never added to movement the kernal hasn't taken, and it can't overshoot.  The emulator reads the place between
-  instructions, and a count that has moved means the place has too.
-- A count that stays short of what was sent for a tenth of a second ([`HCP65_PS2_MOUSE_FOLLOW_LOST`], after the last
-  packet and its last change) is a packet the driver dropped, and the counts are put level.
-- Corrections are made while a button is down too: after the first they are a pixel or two.
-- It stands down, the host's movement only, while the kernal shows no pointer or hasn't told of one (text, an older
-  kernal, another system), and while there is no picture.
-- The point is worked out each tick, not only as the host's pointer moves: a program that changes the mode puts
-  another pixel of the picture under a pointer that is still.
-- The host's pointer isn't shown over the picture while the kernal's is ([`NC_Hidden`],
-  [`CHCP65EmulatorApp::UpdatePointer`]), so there is one pointer to see.  It is shown over the background around the
-  picture and the menus, and while the kernal's can't move: the HCP65 paused, stopped or stopped by a debugger
-  ([`CHCP65EmulatorRunner::IsPointerLive`]), under a dialog, and with no PS2 Board.
-- Nothing of this is on a real board.
+  display and controllers are wired to the window.
 - The UART Board's far end is the host's calls, a terminal ([`CHCP65Terminal`]) or a file ([`CHCP65UARTPrinter`]);
   the window shows no terminal.  The emulator puts its standard output at the far end of the first UART Board's TTL
   port, so what the kernal's console sends there (`console uart` in `STARTUP.TXT`, or a machine with no Video Board)

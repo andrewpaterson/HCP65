@@ -15,6 +15,8 @@ registers.  Everything else (memory boards, video, sound, storage, input) plugs 
   NMI timer, device resets, the process ID and the instruction counter.
 - [Devices and Main Memory](devices.md) - the device sockets, the layout inside each device's
   space, and how main memory is assigned to the sockets.
+- [Coprocessor Programs](coprocessors.md) - programs for the Coprocessor Board's W65C816s: how one
+  is built, and how a program on the main processor loads it and gives it jobs.
 - [Starting Up](boot.md) - the boot loader in the ROM, the kernel it loads from the SD card
   (`\OS\OS.SYS`) and the start up program that `\OS\STARTUP.TXT` names.
 - [The Console and the Shell](console.md) - the standard handles, text on the Video Board, the
@@ -24,7 +26,9 @@ registers.  Everything else (memory boards, video, sound, storage, input) plugs 
 - [Sprites](sprites.md) - drawing moving pictures: from PNGs to palettised SFTs, SFT and image
   blits, drawing each frame, spans and scaling.
 
-The compiler's runtime routines are in [Drivers and Runtime](runtime/index.md).
+The compiler's runtime routines are in [Drivers and Runtime](runtime/index.md).  The [Emulator](emulator.md) runs
+an HCP65 on a PC, and [HCP65 Design](design/index.md) says how the hardware, the kernal, the emulator and the board
+tester are built and why.
 
-These pages were worked out from the KiCad schematics in `HCP65/Kicad/Computer`.  The
-schematic sheet each part comes from is named in its section.
+The hardware pages (the memory map, the registers and the devices) were worked out from the KiCad
+schematics in `HCP65/Kicad/Computer`.  The schematic sheet each part comes from is named in its section.

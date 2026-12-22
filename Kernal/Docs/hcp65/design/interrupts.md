@@ -40,8 +40,8 @@ The Blitter Board's copies have the bus the same way ([`KernalMainCopy`]), and s
 
 On Mainboard Full each processor reaches main memory only in its own slot of the clock, and a board masters the bus in
 the slot of the processor whose socket it is in.  So a DMA meets only that processor, which keeps off main memory
-meanwhile as above, and the others carry on ([On Mainboard Full](kernal.md#on-mainboard-full)).  A satellite's own
-boards' DMA comes with its drivers (C5).
+meanwhile as above, and the others carry on ([On Mainboard Full](kernal.md#on-mainboard-full)).  The same holds for
+a satellite's own boards: their DMA meets only the satellite.
 
 The emulator models it ([`CHCP65::SetMainMemoryBusy`], [`CHCP65::IsContention`]): main memory reads `$FF`, writes
 are lost and NMI fires, so a kernal that breaks the rule is caught.  TestHCP65Contention checks the model with a
@@ -77,7 +77,7 @@ it.  So the handler, still with A and D only and nothing on the stack:
 - clears Break 1 (Contention) and Break 3 too: nothing else does, and a source left latched holds NMI low, which
   stops the timer's NMIs.  Contention is caught from the emulator ([`CHCP65::IsContention`]), not by the kernal;
 - from user mode with the process's turn over, copies the registers to where the process's own go before clearing
-  the tick, as before.
+  the tick.
 
 On a satellite Break 2 is MPU0's signal to look at its message queues ([`KernalProcessors.h`]), and at its
 ring of copies if it has a board that makes them.  The handler makes the copies itself
@@ -120,10 +120,11 @@ A driver registers through [`CKernalDriver::SetInterrupt`] and overrides [`CKern
 | Has no handler | Resets the device (its enable bit written 0 then 1) and sets its bit in the status's `uiStrayInterrupts` |
 
 **Trusted handlers.**  A trusted handler never touches main memory: no process memory, no heap, no multiply or
-divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  The Video Board's is the one exception: it
-moves the pointer in the frames, and the kernal's memory it keeps the image in, but only when [`gbKernalMainBusBusy`]
-says the bus is free, and passes the blank over otherwise (kernal.md's pointer).  An untrusted one is put off: the
-dispatch quietens its board itself, through the Flags register in its slot, so deferring needs no driver code, and
+divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  The Video Board's is the one exception: to
+move the pointer it touches the frames and the kernal's main memory the pointer's image is kept in, but only when
+[`gbKernalMainBusBusy`] says the bus is free, and it passes the blank over otherwise ([The screen and
+sprites](kernal.md#the-screen-and-sprites)).  An untrusted handler is put off: the dispatch quietens its board
+itself, through the Flags register in its slot, so deferring needs no driver code, and
 [`KernalRunPendingInterrupts`] calls it once the read is over; the handler turns its board's interrupt back on.
 Nothing spins in the dispatch while the bus is busy.
 
@@ -140,10 +141,12 @@ The kernal runs with I set, and opens it only to wait.  [`KernalWaitForInterrupt
 `WAI` ends on an IRQ even with I set and goes on with the next instruction, so an interrupt that arrives between
 the caller's test of its flag and the `wai` isn't missed; the `cli` then lets it be dispatched.  The timer's NMI
 wakes it too, so a wait can time out: callers loop on their flag and [`KernalTicks`].  [`CKernalDriver::WaitFor`]
-is that loop for drivers, and a kernel call that waits for a board, a key or the vertical blank sleeps in it.
+is that loop for drivers, and a kernel call that waits for a board, a key or the vertical blank sleeps in it: it
+sleeps with [`KernalSleepForInterrupt`], so other processes run meanwhile, and the scheduler `wai`s only when none
+can ([The scheduler](kernal.md#the-scheduler)).
 
-Processes run with interrupts on (2026-11-05): they start with `P = $30`, so a board interrupts while a program runs.  A
-kernel call starts with I set, because `COP` sets it.
+Processes run with interrupts on (2026-11-05): they start with `P = $30`, so a board interrupts while a program
+runs.  A kernel call starts with I set, because `COP` sets it.
 
 ## The SD Card Board
 
@@ -162,6 +165,7 @@ copies out of the bounce buffer only after its DMA is over.
 | Sound | [`Drivers/SoundBoard/SoundBoard.cpp`] | trusted | yes |
 | Video | [`Drivers/VideoBoard/VideoBoard.cpp`] | trusted | yes |
 | PS2 | [`Drivers/PS2Board/PS2Board.cpp`] | trusted | yes |
+| Coprocessor | [`Drivers/CoprocessorBoard/CoprocessorBoard.cpp`] | trusted | yes |
 | VIA | [`Drivers/VIABoard/VIABoard.cpp`] | trusted | none |
 | UART | [`Drivers/UARTBoard/UARTBoard.cpp`] | trusted | none |
 

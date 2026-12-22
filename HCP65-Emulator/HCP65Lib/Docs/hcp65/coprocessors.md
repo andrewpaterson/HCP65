@@ -127,10 +127,11 @@ with [`COPROCESSOR_JOB_TRAPPED`].
 
 The host has a coprocessor allocated with HCP65/User's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
 loads the program.  [`CCoprocessor::Allocate`] gives it one nobody is using, or as many as it has an array for, or
-none: [`KERNAL_DEVICE_IN_USE`] if too few are free, [`KERNAL_DEVICE_NOT_FOUND`] if the machine hasn't so many.  [`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready
-and checks its job block's ID, version and size against the host's own copy of the header, so a host
-never gives jobs to a program built against another layout.  Then, for each job, the host writes the inputs
-into the job block, starts it, waits for it to finish and reads the results:
+none: [`KERNAL_DEVICE_IN_USE`] if too few are free, [`KERNAL_DEVICE_NOT_FOUND`] if the machine hasn't so many.
+[`CCoprocessor::Load`] has the driver load the `.cop`, runs it until it is ready and checks its job block's ID,
+version and size against the host's own copy of the header, so a host never gives jobs to a program built against
+another layout.  Then, for each job, the host writes the inputs into the job block, starts it, waits for it to finish
+and reads the results:
 
 ```cpp
 if ((CCoprocessor::Allocate(&cCoprocessor, 1) != KERNAL_DEVICE_SUCCESS) ||
@@ -214,5 +215,7 @@ it ([`KernalDebugCoprocessor`]).  With no debugger connected, each costs a `WDM`
 ## Examples
 
 TestHCP65Lib's `Programs` folder has the programs its tests run: `CoprocTest` (a resident matrix
-multiply over a band of rows), `CoprocMaths` (floats and the maths tables), and the hosts
-`CoprocHost` and `CoprocMatrix`, which splits a multiply across four coprocessors.
+multiply over a band of rows), `CoprocMaths` (floats and the maths tables), `CoprocStdio` (a program that
+calls [`printf`], whose link must fail), and the hosts `CoprocHost`, `CoprocMatrix`, which splits a multiply across four
+coprocessors, `CoprocShare`, several programs sharing the Coprocessor Boards, and `CoprocKernal`, whose driver uses a
+coprocessor through the kernal.

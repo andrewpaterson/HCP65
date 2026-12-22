@@ -20,13 +20,14 @@ physical banks, each one of:
 | Low | Window 0's lower 2MB, banks `$01`–`$1F`, with a memory board there: only ever a program's heap ([below](#low-banks)). |
 | The copier's | One bank, taken only when there are low banks. |
 | Seldom code | The banks [OS3.SYS](boot.md#os3sys) is in: the highest free ones when it loads, after the kernel's heap took its first ([`KERNAL_BANK_SELDOM`]). |
+| A satellite's | On the Full Mainboard, banks MPU0 has given to MPU1's or MPU2's pool, for that processor's processes and heap ([`KERNAL_BANK_SATELLITE`]). |
 
-The kernel keeps a count of the banks for processes and of those free, and the lowest free one, so
-giving a bank out doesn't search the table.  Processes are given banks from the bottom of main
-memory up, the lowest free first; the kernel's heap takes them from the top down.  With one Memory
-Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the kernel's heap starts at
-`$7F`, the seldom code is below it at `$7E`, and processes have the banks from `$44` up.  Those are physical banks: a process sees the tables
-at `$FB0000` whichever they are.
+The kernel keeps a count of the banks for processes and of those free, and the bank below which none
+is free, so giving a bank out doesn't search the whole table.  Processes are given banks from the
+bottom of main memory up, the lowest free first; the kernel's heap takes them from the top down.
+With one Memory Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the kernel's
+heap starts at `$7F`, the seldom code is below it (`$7D`–`$7E`: it is more than 64KB), and processes
+have the banks from `$44` up.  Those are physical banks: a process sees the tables at `$FB0000` whichever they are.
 
 **One bank is always kept free.**  No process is given main memory's last free bank: the kernel's
 heap may need it.  A mapping that would take it fails with [`KERNAL_RESULT_NO_MEMORY`].
@@ -76,7 +77,7 @@ remap table is bank 7.  Only the pages of process IDs `$F0` to `$FF` are kept fo
 
 **The main memory heap** is for what must be in main memory: what a board reads or writes there (the
 SD Card Board's DMA, the Blitter Board's copies), and what a driver keeps that is too big for MPU
-RAM (the Video Board's driver's font).  Drivers have it as `KernalMainMalloc(bytes, oneBank)` and
+RAM (the Video Board's driver's font).  Drivers have it as [`KernalMainMalloc`]`(bytes, oneBank)` and
 [`KernalMainFree`].  It is BaseLib's [`CBankMallocator`]: when it hasn't room it takes free banks from
 the top of main memory, and when a bank has nothing in it any more it gives it back, but for one it
 keeps as a spare.  What is asked for with [`KERNAL_MAIN_ONE_BANK`] is all in one bank, for a board or
@@ -128,7 +129,7 @@ whole heap there from the start.
 
 ### Mapping and unmapping
 
-`KernalMapBanks(bank, count)` gives the program `count` banks of its heap from `bank`, the address
+[`KernalMapBanks`]`(bank, count)` gives the program `count` banks of its heap from `bank`, the address
 of the first one's first byte:
 
 - every bank must be the heap's: from its first bank (the heap block's start) to `$FAFFFF`, or the call is
@@ -139,7 +140,7 @@ of the first one's first byte:
 - each new bank is the lowest free physical bank, so a program's banks needn't be next to each
   other in main memory.
 
-`KernalUnmapBanks(bank, count)` takes back those of the banks the program has and leaves the rest.
+[`KernalUnmapBanks`]`(bank, count)` takes back those of the banks the program has and leaves the rest.
 
 On the emulator at 20MHz mapping one bank takes about 3,500 processor cycles from the `COP` to the
 program running again, and unmapping one about the same; each bank more in the same call adds about
@@ -148,7 +149,8 @@ program running again, and unmapping one about the same; each bank more in the s
 ### Shared memory
 
 Programs running together can share memory in whole banks: a block of banks of main memory that each of them maps
-at banks of its own heap.  There are no threads; a program and the helpers it starts share a block instead.
+at banks of its own heap.  A program's [threads](design/kernal.md#threads) share all of its memory already; a
+block is for separate programs, such as a program and the helpers it starts.
 
 | Call | What it does |
 |---|---|
@@ -168,8 +170,8 @@ at banks of its own heap.  There are no threads; a program and the helpers it st
 - A block's banks are main memory the kernel reaches (never [low banks](#low-banks)), and never main memory's last
   free bank, which the kernel keeps: [`KERNAL_RESULT_NO_MEMORY`] when there isn't room, or 8 blocks are shared.
 - Nothing locks a block.  Shared data needs structures with one writer for each part (a ring buffer with one writer
-  and one reader, say), and on the Full Mainboard (`MultiprocessingPlan.txt` part C) nothing that relies on
-  a read-modify-write instruction being atomic: the processors can interleave between its read and its write.
+  and one reader, say), and on the Full Mainboard, whose processors share main memory, nothing that relies on a
+  read-modify-write instruction being atomic: another processor can write between its read and its write.
 
 ## When a process ends
 
@@ -188,7 +190,7 @@ call looks at them (about 200 cycles of the call); a changed one ends the progra
 that ran it.  They are noticed at the next call, not when they happen.
 
 What nothing catches is a pointer into a bank the program hasn't.  Its remap entry is 0, which is
-physical bank 0: no process's and not the kernel's (with fewer than four Memory Boards there is
+physical bank 0: no process's and not the kernel's (unless a Memory Board has window 0 there is
 nothing there at all), so such a write harms no one but the program that makes it, which reads back
 whatever the bus has.  The same is true of a heap block used after it was freed, which the heap may
 have given to something else.

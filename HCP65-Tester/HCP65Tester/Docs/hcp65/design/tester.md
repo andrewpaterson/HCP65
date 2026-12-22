@@ -50,8 +50,8 @@ port are Windows only.
 - The window is meant to look like Logicim's, in IntelliJ IDEA's style, with Logicim's components.  A window of that
   kind (menus, a toolbar, Subcircuits and Simulations tool windows, a circuit canvas, a status bar and Logicim's
   dialogs) was built for the tester in October 2026 but isn't in this repository: the tester's window has been empty
-  since the tester came into it.  That user interface is now the LogiCim program's, in the LogiCim repository
-  (`LogicimWindowContent`).
+  since the tester was moved into it.  That user interface is the LogiCim program's now, in the LogiCim repository
+  ([`CLogicimWindowContent`]).
 - Boards are described in C++; the KiCad schematics, which already say what is on each connector, aren't read.
 - The serial port is Windows only, so the Linux build can't drive a tester.
 - `Resources` still holds a font and `PrideAndPrejudice.txt` from the October window, which nothing reads.

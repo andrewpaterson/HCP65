@@ -6,14 +6,14 @@ users in [Assembler](../../65c64/assembler.md), [Objects and Linking](../../65c6
 [W65C816 Assembler](../assembler-w65c816.md) and [Linker and Outputs](../linker.md); this page is for a programmer
 who will change them: how they are built and why.
 
-Three files beside the code hold the rules, one line each, and are still worked from:
+Three files beside the code hold the rules:
 
 - [`Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it (memory in square
   brackets, suffixes, round brackets, the program counter C, widths in bits), and the section "Objects and linking":
   sections, relocations, COMDAT, removing unused sections, lazy loading and the files.
 - [`AssemblerW65C816Syntax.txt`]: the W65C816 assembler's.
-- [`W65C816Names.txt`]: the plan that named everything W65C816-specific W65C816, with its two open
-  items.
+- [`W65C816Names.txt`]: the finished plan that named everything W65C816-specific W65C816, with the items it left
+  open (the compiler back end's names still spelt `816`, among them).
 
 ## The toolchain
 
@@ -38,8 +38,8 @@ A build never leaves memory until its program is written:
    [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).  It holds them as
    AssemblerLib's interfaces, which the 65's implement, the target making the linker and the libraries
    ([AssemblerLib](assemblerlib.md#the-interfaces)).
-4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`], [`CAsm65Module`] or [`CAsm65Coprocessor`] from the
-   link and writes it, with the debug info beside it.
+4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`], [`CAsm65Module`] or
+   [`CAsm65Coprocessor`] from the link and writes it, with the debug info beside it.
 
 So objects and libraries are only written to files by the tests: no build keeps them between builds.  The object
 file format is used on disk as the format of an executable and a module, which the HCP65 kernal reads with the same
@@ -309,10 +309,10 @@ makes.  A build makes one of four files from it:
 | [`CAsm65Module`] (2026-11-06) | A relocatable link a loader puts anywhere in one bank: an object with one section, its fixups as relocations to that section or to imports, its entry and init table bounds as offsets. |
 | [`CAsm65Coprocessor`] (2026-12-09) | A program for a processor with an address space of its own (a Coprocessor Board's W65C816): written as an executable is ([`CAsm65Executable::MakeAbsolute`]), its entry the only symbol, and nothing past its limit, the address space's size. |
 
-An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them all, and the format, its
-validation and its writing are the linker's already.  Each is described in a project's `HCP65Link` settings, which
-the build reads (HCP65-IDE's BuildLib), with numbers written in hexadecimal and read in either
-([`Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
+An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them
+all, and the format, its validation and its writing are the linker's already.  Each is described in a project's
+`HCP65Link` settings, which the build reads (HCP65-IDE's BuildLib), with numbers written in hexadecimal and read in
+either ([`Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
 
 ## Debug info
 
@@ -364,7 +364,7 @@ every `asm` block on the site's 65C64 pages.
 - Objects and libraries aren't kept between builds: every build compiles and assembles every unit again.
 - Not confirmed yet: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket group
   of one operand being an error.
-- [`W65C816Names.txt`]'s two open items.
+- The items [`W65C816Names.txt`] left open.
 - Not confirmed yet: implicit externals, a section's kind from its name, the `comdat` syntax, bss writing no bytes
   (so a start up clears it), and one shared stub for every missing name.
 - Not confirmed yet for seldom code (chosen by hand, by its entries): its rodata moving with it, its trampolines and

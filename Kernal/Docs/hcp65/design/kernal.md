@@ -22,7 +22,8 @@ the way of OS.SYS, which it reads into `$00FF00` to `$03FFFF`.
 The boot loader brings the machine up exactly as the kernal does because it is built from the kernal's own units:
 `HCP65Boot.vcxproj` lists [`KernalStartUp.cpp`], [`KernalMemory.cpp`], [`KernalDevices.cpp`],
 [`KernalDriver.cpp`], [`KernalSDCard.cpp`] and its assembly, [`KernalInterrupts.cpp`] and its
-assembly, and [`StartRuntime.inc`], the start up they share.  The kernal then starts from the beginning
+assembly, [`KernalBootBlock.cpp`] (which processor it is, and the boot block a satellite copies), and
+[`StartRuntime.inc`], the start up they share.  The kernal then starts from the beginning
 again, so it never depends on what the boot loader left; each clears the status block ([`SKernalStatus`] at
 `$00C000`) as it starts, so a test or debugger reads one place whichever is running.
 
@@ -136,8 +137,9 @@ The kernal has no floats: `NoFloats="true"` makes a float in its code, or in a l
 error.  It is also built without the maths tables (`MathTables="false"`), so its multiplies and divides never read
 main memory, which matters while the SD Card Board's DMA has it
 ([Interrupts](interrupts.md#main-memory-contention)).  The kernal loads the tables into main memory the first time a
-program linked with them starts (its `UserStart` asks, [`KernalLoadMathTables`]), and INIT asks too ([Libc65 Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).
-A program that can't have them goes on: it has whatever memory holds there.
+program linked with them starts (its `UserStart` asks, [`KernalLoadMathTables`]), and INIT asks too ([Libc65
+Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).  A program that can't have them goes on:
+it has whatever memory holds there.
 
 What else keeps it small:
 
@@ -231,10 +233,10 @@ reach each other through MPU0.  A satellite's kernal answers its messages and ot
   its queues whenever it wakes: a lost signal costs at most a tick (3.9 ms).
 - A signal isn't left for the tick: MPU0's scheduler looks for what can run again once it has served a message
   ([`KernalSchedule`]), and a satellite's main context, which reads its answers, can run as soon as one is signalled
-  ([`KernalIsReady`]).  Until that was so every forwarded call took a whole tick; now it is the work, 2.5 ms for the
-  shortest (share.exe's Calls check, Release, 2026-12-16), if MPU0 has nothing else to run.
-- MPU0 to a satellite is an NMI, not the plan's IRQ: the Full Device's IRQ line is a level the satellite can't
-  lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
+  ([`KernalIsReady`]).  Otherwise every forwarded call would take a whole tick; as it is, a call takes the time of
+  its work, 2.5 ms for the shortest (share.exe's Calls check, Release, 2026-12-16), if MPU0 has nothing else to run.
+- MPU0 signals a satellite with an NMI rather than an IRQ: the Full Device's IRQ line is a level the satellite
+  can't lower, and a satellite in kernel mode has interrupts off.  The IRQ line isn't used.
 - The satellites don't stop for MPU0's DMA: each processor reaches main memory only in its own slot of the clock, and
   a board masters the bus in the slot of the processor whose socket it is in, so the SD Card Board's blocks and a
   Blitter or Graphics Board's copies meet only their own processor, which keeps off main memory meanwhile as on the
@@ -253,7 +255,8 @@ and the drivers work unchanged.
   [`KernalForwardMain`]): a scheduler entry that isn't a process, `$F0`, with a kernal stack of its own
   (`$C200`–`$CFFF`, [`KERNAL_FORWARD_STACK_BOTTOM`]), so a forwarded call may sleep.  Serving the messages only marks
   a call waiting; the context runs them one at a time, so a call that sleeps holds up the others to that processor
-  until it wakes.  Only the file calls are forwarded so far.
+  until it wakes.  Besides the file calls, a satellite's screen calls and clock calls, a call for another
+  processor's board and the program calls that reach another processor's programs are forwarded (below).
 - A process's forwarded call sleeps until the answer comes ([`KernalSleepForCall`]), so the caller's other processes
   run meanwhile; one process's call at a time from each processor ([`KERNAL_GATE_FORWARD`]).  The kernal's own
   forwarded calls (the satellites' check at start) wait without sleeping, as before.
@@ -328,7 +331,7 @@ and its main memory heap is its own, from them: when the heap has no room, [`Ker
 
 - A bank in a satellite's pool is a use of its own in MPU0's tables ([`KERNAL_BANK_SATELLITE`]), not an owner: an
   owner is a process's ID or a shared block's, and a shared block's 1 and 2 would read as MPU1 and MPU2.
-- A pool, not a message for each bank, so that mapping banks for a process on a satellite (step 7) is local.
+- A pool, not a message for each bank, so that mapping banks for a process on a satellite is local.
 - A satellite keeps the banks it is given, and MPU0 gives the highest free ones, not a run of neighbours, so a
   satellite's allocation of several banks may need more asks than one.
 - [`KernalMainMalloc`] reaches the asking through a pointer only a satellite sets ([`gfKernalAskForBanks`]): the boot
@@ -356,11 +359,12 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
 - A program is started only from the main loop, never from inside a wait for MPU0 (a load that asks MPU0 for banks,
   say), whose message would otherwise start a load within a load.  The message waits in the satellite until the loop
   reaches it.
-- A satellite's processes' file calls go to MPU0 (C4, [`KernalForwardCall`] with the process's remap page), and
-  their other calls run on the satellite.  The process sleeps until MPU0 answers.
+- A satellite's processes' file, screen and clock calls go to MPU0 (C4, [`KernalForwardCall`] with the process's
+  remap page), as do their calls for MPU0's boards; their other calls run on the satellite.  The process sleeps
+  until MPU0 answers.
 - A satellite with fewer than two free banks asks MPU0 for more ([`KernalFindFreeBank`] through
-  [`gfKernalAskForBanks`]), as its heap does: the last free bank is never given to a process, so asking only at none
-  left stopped a satellite's second program (step 9).  A heap growing by several banks asks for what it lacks
+  [`gfKernalAskForBanks`]), as its heap does: the last free bank is never given to a process, so asking only when
+  none was left would stop a satellite's second program.  A heap growing by several banks asks for what it lacks
   ([`KernalMapHeapBanks`]).
 - A program's ID is its processor's number and its ID there ([`KERNAL_PROGRAM_PROCESSOR_SHIFT`]), so the program
   calls take 16 bit IDs.  MPU0's own programs keep their IDs.  The list and the end go to the program's processor,
@@ -457,8 +461,9 @@ call sleeps:
   It lets a pending IRQ in before each look ([`KernalTakeInterrupts`]): switch after switch that found something ready
   kept a UART's for over a millisecond.  [`KernalCallDevice`] lets one in too, before it calls the driver, where no
   driver is in a call: at 20MHz a satellite's read of its own UART after a copy job on its board kept the UART waiting
-  for 0.78ms, where its FIFO allows 0.69 (BlitterSharingPlan A8).  Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
-  sleeps, and is ready once what it waits for has changed.
+  for 0.78ms, where its FIFO allows 0.69 (BlitterSharingPlan A8).  Sleepers are woken lazily: each records
+  [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it sleeps, and is ready once what it waits for
+  has changed.
 - The timer's NMI (`KernalNmiTick` in [`Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
   is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin
   (not, for up to a turn more, from code with I set: [Threads](#threads)).
@@ -647,10 +652,10 @@ the process's stack ([How a call is made](../kernel-calls.md#how-a-call-is-made)
 (2026-10-31); the kernal's `BRK` and `ABORT` handlers return at once.
 
 The `COP` frame is pushed on the process's stack, but by the time the handler runs the board is in kernel mode and
-bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Start.asm`]
-therefore saves the registers with long stores into [`gsKernalCall`], not on the stack, then moves S to where
-[`KernalEnterUser`] left the process's kernal stack.  [`KernalCopCall`] reads the signature byte through the remap table, checks the canaries and
-switches on the call.
+bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Start.asm`] therefore
+saves the registers with long stores into [`gsKernalCall`], not on the stack, then moves S to where
+[`KernalEnterUser`] left the process's kernal stack.  [`KernalCopCall`] reads the signature byte through the remap
+table, checks the canaries and switches on the call.
 
 Calls read and write the process's memory through its remap page, a bank at a time ([`KernalUserPointer`],
 [`KernalCopyToUser`]); an address in a bank it hasn't is refused, so a call can't reach another process's memory or
@@ -686,10 +691,11 @@ a name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]
 call from its interrupt handler too; the second, what uses main memory or the SD card, it calls only from its calls
 (Load, Read, Write, Control and the rest), as a DMA or a Blitter copy may have main memory while an interrupt handler
 runs.  Only the first is the seldom code's forbidden root ([Two images](#two-images-the-boot-loader-and-ossys)), so
-the second may reach seldom code; a driver's interrupt handler touches only its board's registers and MPU RAM.  A C++ function has two entries, one
-taking its arguments on the stack and one with a suffix for those it takes in registers, and both are exported when
-drivers call it directly.  [`CKernalDriver`]'s virtual functions are exported because a driver's vtables hold the
-ones it doesn't override.  The table's length is worked out by the assembler, so adding an entry is enough.
+the second may reach seldom code; a driver's interrupt handler touches only its board's registers and MPU RAM.  A C++
+function has two entries, one taking its arguments on the stack and one with a suffix for those it takes in
+registers, and both are exported when drivers call it directly.  [`CKernalDriver`]'s virtual functions are exported
+because a driver's vtables hold the ones it doesn't override.  The table's length is worked out by the assembler, so
+adding an entry is enough.
 
 ## The file system
 
@@ -764,8 +770,8 @@ Each open file is a [`CFatFile`] with its cluster's buffer straight after it, in
 it: a 32GB card's clusters are 16KB, a quarter of the kernal's 64KB heap (2026-12-03).
 
 Reads go straight into the process's memory ([`KernalReadToUser`]); writes come from it a bank at a time (a low
-bank's through the copier's bounce buffer).  [`CFatVolume::RemoveDirectory`] is new for the calls, in C++ beside the
-volume's assembly.
+bank's through the copier's bounce buffer).  [`CFatVolume::RemoveDirectory`] was written for the calls, in C++
+beside the volume's assembly.
 
 [`CFatFile::Seek`] can't go past a file's end, and C's files can (BaseLib's tests do).  A seek past the end keeps
 the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
@@ -776,8 +782,9 @@ A process's start directory is its executable's folder (2026-12-03); the kernal 
 
 The volume's sector cache holds directory and FAT sectors until it is flushed, and nothing flushed it: a file
 written through [`KernalFileWrite`] had its clusters on the card, but its directory entry and FAT chain only in the
-cache until it wrote those sectors back to make room (found by T4's test, which reads the card after the program).  Each file and system call that changes the card now flushes the volume after it
-([`CFatVolume::Flush`]); a write to an open file reaches the card when it is flushed or closed.
+cache until it wrote those sectors back to make room (found by T4's test, which reads the card after the program).
+So each file and system call that changes the card flushes the volume after it ([`CFatVolume::Flush`]); a write to
+an open file reaches the card when it is flushed or closed.
 
 ## Memory
 
@@ -792,9 +799,8 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
 - The maths tables are four banks mapped at `$FB0000` in every process wherever they physically are, so a program's
   runtime reads them at a fixed address ([`User/UserMathTables.asm`]).
 - Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
-  used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
-  [`KernalCopier.h`]).  Low banks hold the heap only, and only once the rest of main memory is used up, reached
-  through a kernal user program, not the Blitter Board (`LowBanksPlan.txt`).  So a machine whose programs fit pays
+  used up, and reached through a copier that runs in user mode, not through the Blitter Board ([Low
+  banks](../memory.md#low-banks), [`KernalCopier.h`], `LowBanksPlan.txt`).  So a machine whose programs fit pays
   nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs inside the
   call, as a process run during another's call does: the call's registers are kept, and an interrupt while it runs is
   dispatched below the call on the kernal's stack.
@@ -869,12 +875,13 @@ is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn'
 the bus, and it can't be put off, as a move after the blank would be seen.  It relies on the board taking a change
 of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
 
-WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `PointerPlan.txt` is the plan.
+WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `PointerPlan.txt`, finished, is the record of how it
+was built.
 
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
-offsets are worked out only when the drawn width or the mirroring changes.  The rows are the same routine's as a plain
-image's ([`KernalMainCopyRows`]), given a count that doesn't start at 0 and how a row's source steps: about 300 cycles a
-row beside the board's, where a routine of their own took 550 (2026-12-17).
+offsets are worked out only when the image's width, the drawn width or the mirroring changes.  The rows are the same
+routine's as a plain image's ([`KernalMainCopyRows`]), given a count that doesn't start at 0 and how a row's source
+steps: about 300 cycles a row beside the board's, where a routine of their own took 550 (2026-12-17).
 
 In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles as
 an image and 144,000 as an SFT (2026-11-22).  With a Graphics Board she is drawn scaled and mirrored from an image.

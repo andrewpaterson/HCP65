@@ -32,7 +32,7 @@ can be interrupted between steps.
 --8<-- "index-flow.txt"
 
 Branch offsets are in bytes, relative to the next instruction.  `jmp`, `jsr`, `bra` and `brsr`
-can push P after C on any stack.
+can also push P (after C, for `jsr` and `brsr`), on S, V, W or Y.
 
 ## Stack
 

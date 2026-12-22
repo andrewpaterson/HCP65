@@ -22,8 +22,9 @@ out of the kernel's way, and the ROM image has it at the same offsets.
    their [main memory windows](devices.md#main-memory), starts the NMI timer and the SD Card Board's
    driver, and mounts the first card with a FAT volume.
 3. It reads `\OS\OS.SYS`: the first 256 bytes into a buffer, and the rest straight to MPU RAM from
-   `$010000`.  The boot loader isn't there, so nothing needs moving.  It only reads: BaseLib's FAT write path
-   isn't linked into it, as its own ways into it refuse ([`Boot.cpp`]).
+   `$010000`.  The boot loader isn't there, so nothing needs moving.  It only reads: the boot loader
+   defines the three functions through which the FAT code reaches its write path, each refusing, so BaseLib's
+   write path isn't linked into it ([`Boot.cpp`]).
 4. It puts every board back in reset, disables interrupts and turns the NMI timer's NMI off.  Then
    it copies the first 256 bytes to `$00FF00`, the kernel's stubs and vectors, and jumps to
    `$00FF00`.
@@ -43,7 +44,7 @@ the boot loader stops and idles, and its status says why.
 A file shorter than this holds only what it has.  The kernel's bss follows its data, and may go up
 to the remap table.
 
-The kernel starts from the beginning again: it clears the remap table's pages for processes `$FC`
+The kernel starts from the beginning again: it clears the remap table's pages for process IDs `$F0`
 to `$FF`, its bss and its heap, then does what the boot loader did, so that it never depends on what
 the boot loader left.  Then it loads its late code, `\OS\OS2.SYS`, its seldom code, `\OS\OS3.SYS`, each board's
 [driver](devices.md#drivers) from `\OS\Drivers\`, and runs the start up program.
@@ -53,8 +54,8 @@ the boot loader left.  Then it loads its late code, `\OS\OS2.SYS`, its seldom co
 OS.SYS can't be any bigger, as the ROM's boot loader runs from MPU RAM banks 4 and 5 and refuses a
 bigger file.  So the kernel's code that isn't needed until the SD card is mounted is in
 `\OS\OS2.SYS`, which the kernel reads itself into MPU RAM from `$070000`: bank 7 below the remap
-table's pages (`$F0`–`$FF` are kept for process IDs; only `$FB`–`$FF` are used).  It may be up to
-60KB, `$070000`–`$07EFFF`.
+table's pages (`$F0`–`$FF`, kept for process IDs: the processes are `$F2`–`$FA` and `$FC`–`$FF`, and
+`$FB` is the kernel's copier).  It may be up to 60KB, `$070000`–`$07EFFF`.
 
 The linker decides what goes there ([Late code](../65c64/linking.md#late-code)): the code that
 only `KernalLate` (the rest of the start up) and [`KernalCopCall`] (the kernel calls, which only
@@ -141,7 +142,7 @@ NMI timer, but has no SD card or main memory of its own to set up.  It says it i
 block, and its state is 15.  MPU0 waits up to two seconds for each, then holds one that didn't
 answer (a Processor Board that isn't fitted) in reset again, clears the block's magic and goes on;
 its status's `uiProcessors` has a bit for each processor that is up (1 on the Small Mainboard).
-What the satellites then do is `Kernal/MultiprocessingPlan.txt`'s part C.
+How the three kernels then share the machine is on [The Kernal](design/kernal.md#on-mainboard-full).
 
 ## Memory while starting
 

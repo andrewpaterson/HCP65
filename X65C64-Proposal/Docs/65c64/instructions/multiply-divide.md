@@ -6,8 +6,9 @@ Unsigned multiply and divide on fixed registers.  Each does one step of the oper
 it runs and leaves C on its opcode until the last step, so one `mul` or `#!text div` repeats on its own
 until it's done.  It can be interrupted between steps.
 
-Both take no operands.  W counts the steps and must be 0 at the start.  Every step runs in full:
-nothing is cut short because a value is zero.  A step is one cycle.
+Both take no operands.  W counts their progress (B's nybbles for `mul`, the steps for
+`#!text div`) and must be 0 at the start.  Every step runs in full: nothing is cut short because
+a value is zero.  A step is one cycle.
 
 For signed operands, take the [absolute values](arithmetic.md#neg-and-abs) first and fix the
 sign of the result afterwards.

@@ -113,8 +113,8 @@ A board whose window is in parts answers a bank at a time: the HCP65 maps main m
 [`CHCP65Mainboard`] reads a mainboard description (an XML file: which board is in which socket, and each board's
 own settings such as an SD card's image) and makes and owns the boards.  [`EHCP65Mainboard`] is the mainboard: the
 Small Mainboard has sockets 3, 4 and 16 to 19 (1, 2 and 7 are on the board), "Any" has every socket, and the Full
-Mainboard (three processors) is refused.  [`CHCP65Mainboard::ChangeBoards`] swaps boards at a system reset and
-keeps those taken out, with their memory and cards, for when the same kind is asked for again.
+Mainboard has three processors, MPU0 with sockets 3 to 6 and 16 to 19 and MPU1 and MPU2 with 16 and 17 each.
+[`CHCP65Mainboard::ChangeBoards`] swaps boards at a system reset and keeps those taken out, with their memory and cards, for when the same kind is asked for again.
 
 ### Time
 
@@ -279,7 +279,8 @@ bytes.
   kept through resets and isn't filled in fill mode.
 - **Running.**  A coprocessor runs while it is fitted, CRun *n* is 0, its `~Reset` is high and CAccess *n* is 0.
   Released from reset, it reads its reset vector when it next runs.  On the board a coprocessor clocked without its
-  memory would read an empty bus; software never lets that happen (the plan's H8), so the emulator holds it still.
+  memory would read an empty bus; software never lets that happen (`CoprocessorPlan.txt` H8), so the emulator holds
+  it still.
 - **INT.**  Touching `$xF:FFFF`, a read or a write, sets INT *n* (the Coprocessor Support's decode; the hole in its
   flat block catches it at any mirror).  The board interrupts while Enable, the interrupt enable and any INT are on:
   the Flags & Interrupt's latch is set on every Main CLK while `~INT` is low, so Clear Interrupt alone doesn't quieten
@@ -297,7 +298,7 @@ bytes.
   enabled breakpoint, or reads or writes a watched address, is hit ([`CHCP65CoprocessorBoard::IsHit`]) and ends the
   CPU's run after its instruction, so the whole machine stops; while a running one has either,
   [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every [`HCP65_COPROCESSOR_QUANTUM`] cycles too, and with neither
-  the board runs as fast as before (`Kernal/CoprocessorDebugPlan.txt` D1-D2).  One whose program is counted
+  the board runs at full speed (`Kernal/CoprocessorDebugPlan.txt` D1-D2).  One whose program is counted
   ([`CHCP65CoprocessorBoard::SetProfiler`], P2) runs an instruction at a time, each described to the profiler.
 
 In a mainboard description the board takes `Coprocessors` (how many are fitted, 0 to 4, default 4; they are 0 up) and
@@ -327,15 +328,13 @@ The board has none of these; they are the emulator's:
 - A debug port ([`CHCP65DebugPort`]): in kernel mode, `WDM` with the signature [`HCP65_DEBUG_WDM_SIGNATURE`] hands it
   the message at X:A ([`Kernal/HCP65DebugMessage.h`]): a process started or ended, a driver loaded, a bank given
   to a process, the process ID the kernal's copier runs as ([`CHCP65DebugPort::IsCopier`]; the HCP65 gives the
-  copier no user mode breakpoints or data watches).  A real W65C816 runs `WDM` as a two byte no-op, so the kernal runs the same on the board.
+  copier no user mode breakpoints or data watches).  A real W65C816 runs `WDM` as a two byte no-op, so the kernal
+  runs the same on the board.
 - Fill mode ([`CHCP65::SetMemoryFill`]): MPU RAM and main memory read `$CC` until written, and each bank the kernal
   gives a process is filled again, so a program that reads memory it never wrote doesn't see a lucky zero.
 
 ## Not done
 
-- The Full Mainboard: [`CHCP65Mainboard`] reads it, with each processor's boards ([`CHCP65Mainboard::IsFitted`],
-  [`CHCP65Mainboard::NeedsWindow`]), its processor devices link its processors and [`CHCP65Machine`] runs them
-  together, but the emulator app runs only processor 0 until `MultiprocessingPlan.txt` B5.
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
   on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after a reroute (DRC shorts), reported on 2026-10-31.
 - The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card
@@ -350,6 +349,5 @@ The board has none of these; they are the emulator's:
   access takes the processor's cycles and no more.
 - The Clock Device's alarm and periodic interrupts (its interrupt line never goes low), its watchdog, power fail and
   battery backup (the emulated machine never loses power), and DSE's daylight saving.
-- A coprocessor clocked while the main bus has its memory doesn't run (it would read an empty bus).  The debugger
-  can't see the coprocessors yet (`Kernal/CoprocessorPlan.txt` part D).
+- A coprocessor clocked while the main bus has its memory doesn't run (it would read an empty bus).
 - Board State's presence bits beyond S0 (the timer) and S4 (the kernel mode board) aren't documented.

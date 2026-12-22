@@ -91,6 +91,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
 | [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
 | [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`], [`KernalFormat`]: a file on the card is open |
+| [`KERNAL_RESULT_BAD_ARGUMENTS`] | 22 | [`KernalExecute`], [`KernalStartProgram`]: the arguments are 128 bytes long or more, or aren't in the caller's memory |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 
@@ -160,10 +161,11 @@ theirs.  The console and the screen are MPU0's: a program on MPU1 or MPU2 writes
 as one on MPU0 does, its calls carried to MPU0, and has the console when it is given it.
 
 One program has the console (its keyboard and text): the start up program, and a program run with [`KernalExecute`]
-while it runs.  A started program runs in the background: it reads nothing, and a wait for input lasts until it is given
-the console ([`KernalGiveConsole`]); what it writes is dropped unless it was started with [`KERNAL_START_SHARE`].  A
-program that ends before the programs it started leaves them running, the kernel's (their parent 0 in
-[`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program ends, every program does.
+while it runs.  A started program runs in the background: it reads nothing, and a wait for input lasts until it is
+given the console ([`KernalGiveConsole`]); what it writes is dropped unless it was started with
+[`KERNAL_START_SHARE`].  A program that ends before the programs it started leaves them running, now the kernel's
+(their parent 0 in [`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program ends,
+every program does.
 The shell's `&`, `jobs`, `fg` and `kill` use these calls ([The Console and the Shell](console.md)).
 
 The kernel loads the executable into banks of the new process's own, maps its heap, writes its
@@ -231,8 +233,8 @@ The mainboard's real time clock keeps the date and time in UTC, on its battery
 | [`KernalSetZone`]`(minutes)` | Sets them, [`KERNAL_ZONE_MIN`] to [`KERNAL_ZONE_MAX`] (UTC-12:00 to UTC+14:00).  The kernel keeps them until a reset; the shell keeps them in `\OS\CLOCK.TXT` and gives them to the kernel as it starts. |
 
 Libc65's [`time`] is [`KernalGetTime`]'s time, and its [`localtime`] adds the zone and [`mktime`] takes it away
-([The C Library](../compiler/libc65.md#input-and-output)).  A program on MPU1 or MPU2 reaches MPU0's clock, its calls carried
-there.  The shell's `date` shows and sets them ([The Console and the Shell](console.md)).
+([The C Library](../compiler/libc65.md#input-and-output)).  A program on MPU1 or MPU2 reaches MPU0's clock, its calls
+carried there.  The shell's `date` shows and sets them ([The Console and the Shell](console.md)).
 
 ## Files
 
@@ -295,7 +297,7 @@ under the kernel ([C library](../compiler/libc65.md)).
 
 The kernel has 64 file handles for all the programs together, and a handle is only good in the
 program that opened it.  Each open file has its cluster's buffer (4KB on a 512MB card, 16KB on a
-32GB one) in the kernel's main memory, not its own 64KB heap.  When a program ends, the kernel
+32GB one) in the kernel's main memory heap, not its 64KB heap in MPU RAM.  When a program ends, the kernel
 closes the files it left open.
 
 The same file opened twice is two files, which may not see each other's writes until they are closed:
@@ -333,8 +335,8 @@ them ([The Console and the Shell](console.md#the-console)).
 ## The screen
 
 The picture the computer shows, which the kernel draws on the Video Board: setting a mode; the
-frames; palettes; writing and reading pixels; blits of SFTs and images; and images' handles
-([The Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
+frames; palettes; writing and reading pixels; blits of SFTs and images; images' handles; and the
+mouse pointer ([The Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
 
 HCP65/User's `HCP65SFT.h` has what isn't a call but works with them: finding an image or a palette in
 an SFT container, the palette of the colours an SFT pixel is, a palette's hash, and making an image

@@ -19,8 +19,8 @@ uint16				uiStage;
 A sprite is a picture that moves over another: a character walking across a stage, a pointer, a
 letter of text.  The HCP65 has no sprite hardware.  A program draws its sprites into the frame being
 drawn with [the screen's calls](screen.md), then shows that frame, and the kernel has the copying
-done by a Blitter Board or a Graphics Board when there is one.  How to do it: making the pictures,
-loading them, their palettes, the two ways to draw them, drawing each frame and scaling.
+done by a Blitter Board or a Graphics Board when there is one.  This page says how: making the
+pictures, loading them, their palettes, the two ways to draw them, drawing each frame and scaling.
 `HCP65/Sprites` (`sprites` in the shell) does all of it.
 
 ## Pictures
@@ -197,7 +197,7 @@ program that may run without one draws something else when it gets that.
 |---|---|
 | None | The processor copies every run or row: a byte in about 12 cycles opaque, 22 transparent. |
 | Blitter Board (`BLITTER.DRV`) | Copies of 15 bytes or more (9 transparent), two processor cycles a byte, the processor waiting. |
-| Graphics Board (`GRAPHICS.DRV`) | Scaled and mirrored image blits, a copy a row. |
+| Graphics Board (`GRAPHICS.DRV`) | Scaled and mirrored image blits, a copy a row; with no Blitter Board, the plain copies too. |
 
 A program doesn't open either board: the kernel uses them for its blits when their drivers are
 loaded ([The Blitter Board](screen.md#the-blitter-board), [The Graphics Board](screen.md#the-graphics-board)).

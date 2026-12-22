@@ -206,7 +206,7 @@ it defines a name that's needed, where objects added directly are always linked.
 
 ## Late code
 
-A program can load part of its code itself once it has started, as the HCP65 kernel loads
+A program can load part of its code itself once it has started, as the HCP65 kernal loads
 `\OS\OS2.SYS` after it has mounted the SD card.  [`CAsm65Linker::SetLate`] gives that code's
 region and [`CAsm65Linker::AddLateEntry`] the functions the program calls only once it is loaded.
 It needs unused sections removed, and a program that isn't lazy.
@@ -229,7 +229,7 @@ It needs unused sections removed, and a program that isn't lazy.
 ## Seldom code
 
 A W65C816 program can keep the code it seldom runs in a module of its own, which it loads
-anywhere once it has started, as the HCP65 kernel keeps `\OS\OS3.SYS` in main memory.
+anywhere once it has started, as the HCP65 kernal keeps `\OS\OS3.SYS` in main memory.
 [`CAsm65Linker::SetSeldom`] makes one and [`CAsm65Linker::AddSeldomEntry`] names the functions
 the rest of the program reaches it through.  It needs unused sections removed, banks
 ([`CAsm65Linker::SetBankSize`]: the 65C64 has none), and a program that isn't lazy or
@@ -265,7 +265,7 @@ relocatable.  It goes with late code or without it.
   interrupt handler that runs while the module's memory may be shut off.  The linker follows
   everything it reaches, and the link fails if that includes seldom code, naming the sections
   on the way.  It follows sections, not functions: hand-written assembly whose section holds an
-  interrupt handler and the way into other code (a kernel call's dispatch, say) reaches all of
+  interrupt handler and the way into other code (a kernal call's dispatch, say) reaches all of
   it.  Give each its own section, and keep (`keep`) a section that must stay early.
 - The map lists the seldom sections and symbols at their offsets in the module, and a seldom
   symbol with a trampoline at its trampoline.  The module's line table and debug records are

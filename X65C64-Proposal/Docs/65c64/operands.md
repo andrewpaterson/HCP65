@@ -207,11 +207,14 @@ Some instructions narrow these choices.
 
 - `add`, `sub`, `cmp`, `shl`, `shr` and `cpyx` take only V, X or Y (or no register) as the
   register in a single register address (`[addr + R]`, `[offs + R]`, `[R]` …).  W isn't
-  allowed.  A pseudo register is a fixed address, so write `[n]`, not `[n + W]`.  `cpy` and the logical instructions take any register.
+  allowed.  The frame is still reached as `[n + V]`, and the C++ compiler's pseudo registers, at
+  fixed addresses, as `[n]` (see [A zero page by accident](memory-map.md#a-zero-page-by-accident)).
+  `cpy` and the logical instructions take any register.
 - In a two register address (`[R1 + R2]`, `[[R1 + R2]]`, `[[R1] + R2]`), `add`, `sub`, `cmp`,
   `shl`, `shr`, `jmp` and `jsr` take only X or Y as R2.  `cpy` and the logical instructions
   take V, W, X or Y.
-- `shl` and `shr` with a memory operand take only A, B, S or V as the register operand.
+- `shl` and `shr` with a memory operand take only A, B, S or V as the register operand, or A, B,
+  X or Y with a two register address.
 - `cpyx` takes only the modes `[addr]`, `[addr + R]`, `[[addr]]`, `[[addr + R]]`, `[R]` and
   `[[R]]`.
 - `psh` and `pul` of a value in memory, and a small value copied or combined into memory, can't

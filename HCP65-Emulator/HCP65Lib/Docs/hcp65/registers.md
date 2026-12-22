@@ -78,8 +78,9 @@ sets 0.
 | 6 | 2<sup>9</sup> clocks | 15.625 ms |
 | 7 | 2<sup>7</sup> clocks | 3.90625 ms |
 
-The timer's clock is a 32.768kHz oscillator, so the period is 2<sup>21 − 2 × speed</sup> / 32768 seconds: 64 s at speed 0, a quarter of that for each step up.  The timer does not run until
-the processor has first switched to native mode (see
+The timer's clock is a 32.768kHz oscillator, so the period is 2<sup>21 − 2 × speed</sup> / 32768 seconds: 64 s
+at speed 0, a quarter of that for each step up.  The timer does not run until the processor has first switched to
+native mode (see
 [RAM and ROM swap at boot](memory-map.md#ram-and-rom-swap-at-boot)).
 
 ## 7: NMI State

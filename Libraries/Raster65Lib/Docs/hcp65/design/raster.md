@@ -3,7 +3,8 @@
 Raster65Lib draws a skinned, textured, lit mesh at 320 by 240 in direct colour on the Coprocessor Board's four
 W65C816s.  It was built for the DRG viewer (`DRGView/DRGViewPlan.txt`, Part F), to show the small Goober walking,
 and is the start of a general renderer.  The host makes the tables from a scene; a geometry coprocessor turns the
-vertices, divides the rows the mesh covers into bands and sorts the triangles among them; pixel coprocessors fill the bands.
+vertices, divides the rows the mesh covers into bands and sorts the triangles among them; pixel coprocessors fill
+the bands.
 
 ## What it is built from
 
@@ -19,8 +20,9 @@ vertices, divides the rows the mesh covers into bands and sorts the triangles am
 | [`SRaster65GeometryJob`], [`SRaster65PixelJob`] | The two programs' job blocks, which the host and the coprocessors share. | Both. |
 | [`CRaster65Host`] | The host's side of the board: loads the two programs, writes a mesh's tables into them, and draws a frame from a pose's bone words. | The host, on the HCP65. |
 
-Each stage is written in C, the reference, and in W65C816 assembly too: the assembly gives the same bytes as the C.  The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it
-reads them), to make the frames the tests compare.  `Raster65Band.asm` is written by `Raster65Band.py`, which unrolls
+Each stage is written in C, the reference, and in W65C816 assembly too: the assembly gives the same bytes as the C.
+The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it reads them), to make the frames the
+tests compare.  `Raster65Band.asm` is written by `Raster65Band.py`, which unrolls
 the spans; `Raster65Geometry.asm`, `Raster65Bin.asm` and `Raster65Clear.asm` are by hand.
 
 ## The split between the coprocessors
@@ -29,13 +31,13 @@ Geometry coprocessors hold the meshes and write the screen's triangles by band; 
 and fill.  Each coprocessor has its own 1MB, so a table is where the stage that reads it runs: the geometry program
 has the mesh's items, vertices and bones; the pixel program has the texture and the light tables; both have the
 screen's vertices, the triangles and the bands' lists, which the host copies from one to the other.  The programs are
-resident (HCP65/Coprocessor's job loop): `Raster65GeometryMain.cpp` and `Raster65PixelsMain.cpp`, built as `r65geom.cop` and
-`r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the
+resident (HCP65/Coprocessor's job loop): `Raster65GeometryMain.cpp` and `Raster65PixelsMain.cpp`, built as
+`r65geom.cop` and `r65pix.cop` by the projects in Raster65Lib's `Programs`.  Their first job makes the tables they make themselves (the
 depth reciprocals; the reciprocals and the light tables) and points the job block at the tables the host writes, so
 the host finds them without the programs' symbols.
 
-The rows the mesh covers are a band for each pixel coprocessor ([The bin](#the-bin)).  A pixel program draws its band into a band of colours
-and depths, cleared first, and leaves the colours for the host as the two planes of a WinHCP65Lib view's frame
+The rows the mesh covers are a band for each pixel coprocessor ([The bin](#the-bin)).  A pixel program draws its
+band into a band of colours and depths, cleared first, and leaves the colours for the host as the two planes of a WinHCP65Lib view's frame
 ([`CWinHCP65View::SetFrame`]): the pixels' low bytes, the indices, and their high bytes, the palette numbers.  The band
 writes both bytes as it draws a pixel, which costs the busiest band about 0.13M cycles; splitting a band of colour
 words afterwards, in C, cost 2.1M.
@@ -155,7 +157,8 @@ host works.  Each call is given the bone words of frame N + 2 and gives back the
 The frame is what the last call left, so only its rows that this one's bands don't cover are cleared
 ([`CRaster65Host::NextFrame`] takes the same frame each time), and the call says which rectangle has changed: what the
 two cover, which the view is shown again in ([`CWinHCP65View::ShowFrame`]).  The bands' rows are read whole: a board
-copies a row of a plane, 320 bytes, in 640 cycles, about what finding his part of each would cost.
+copies a row of a plane, 320 bytes, in 640 cycles, about what finding the part of each row the mesh covers would
+cost.
 
 A coprocessor is stopped between jobs, so the host reads and writes its memory then.  DRGView's tick makes the bone
 words from the keys and the mouse, calls NextFrame and shows the frame it gave; a scene's first two ticks have none to
@@ -166,8 +169,8 @@ DRGView (`DRGView/DRGView.cpp`) is the program that uses it.  TestHCP65Lib's ker
 emulated machine with the Coprocessor Board, reading the small Goober from the card, and checks that the frame on the
 screen shows the pixels the PC's C draws for the same pose: 10,973 of them, 2 different (the test allows 1 in 50; none
 were before the poses were baked at their keys).  The poses are baked at the key nearest each one's time
-([`Raster65NearestKeyTime`]), where a track's matrix is the key itself, so nothing is decomposed or blended.  The Coprocessor Board
-is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
+([`Raster65NearestKeyTime`]), where a track's matrix is the key itself, so nothing is decomposed or blended.  The
+Coprocessor Board is private memory in a memory socket, so it takes one of the four 4MB windows; with the Video Board taking another,
 the machine has two Memory Boards, 8MB of main memory.
 
 The scene is loaded on a thread of its own (HCP65's `Kernal/ThreadsPlan.txt` G1).  The window is made first.  While
@@ -205,8 +208,8 @@ it.  It was 730M until the loader's progress was shown only when its second had 
 paint too, where the progress had moved again), and the walk made no `Ptr` for each component (WindowLib's drawing
 page).
 
-The stages measured three ways, before the bar (ThreadsPlan Q18), in millions of cycles, each before and after Libc65 had a 32 bit
-atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
+The stages measured three ways, before the bar (ThreadsPlan Q18), in millions of cycles, each before and after
+Libc65 had a 32 bit atomic load and store of its own: as DRGView is built, with the threads define and the loader's thread; with the
 threads define and the scene loaded on the window's thread (DRGView.cpp's `DRG_VIEW_LOAD_HERE`); and without threads,
 where it loads on the window's thread too:
 
@@ -295,4 +298,5 @@ the bone words were already made while the bands were drawn.  While he is turned
 
 ## Not done
 
-- The stars (particles), bumps, transparency and clipping at the near plane are not drawn (F7).
+- The stars (particles), bumps, transparency and clipping at the near plane are not drawn (`DRGView/DRGViewPlan.txt`
+  F7).
