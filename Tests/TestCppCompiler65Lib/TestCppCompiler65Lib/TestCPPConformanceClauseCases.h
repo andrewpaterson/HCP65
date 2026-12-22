@@ -16126,6 +16126,106 @@ static const SConformanceCase gasConformanceClause11[] =
 		"class C { int F() { return 1; } public: int v = 0; };\n"
 		"int main() { int (C::*p)() = &C::F; return p ? 1 : 0; }\n"
 	},
+	//11.2 [class.access.base] p4: a protected base is reached in the members and friends of the classes derived from it, a friend of a class derived further too
+	{
+		"AccessProtectedBaseFriendOfDerived", 21,
+		"struct B { int v = 7; };\n"
+		"struct D : protected B { friend int FD(D& d); int M() { B* p = this; return p->v; } };\n"
+		"struct E : D { friend int FE(E& e); int ME() { B* p = this; return p->v; } };\n"
+		"int FD(D& d) { B* p = &d; return p->v; }\n"
+		"int FE(E& e) { B* p = &e; return p->v; }\n"
+		"int main() { D d; E e; return FD(d) + FE(e) + e.ME(); }\n"
+	},
+	//11.2 [class.access.base] p4: a friend of a class that isn't derived from the protected base doesn't reach it
+	{
+		"AccessProtectedBaseFriendOfUnrelatedRefused", CONFORMANCE_REFUSED,
+		"struct B { int v = 7; };\n"
+		"struct D : protected B { };\n"
+		"struct E : D { };\n"
+		"struct U { friend int FU(E& e); };\n"
+		"int FU(E& e) { B* p = &e; return p->v; }\n"
+		"int main() { E e; return FU(e); }\n"
+	},
+	//11.2 [class.access.base] p5: a friend function and a friend class of a class reach what the class has from a protected base two levels up, through an object of the class and by the class's name
+	{
+		"AccessProtectedThroughDerivedByFriend", 27,
+		"struct B { int v = 7; protected: int w = 2; static int s; };\n"
+		"int B::s = 1;\n"
+		"struct D : protected B { };\n"
+		"struct E : D { friend int FE(E& e); friend struct G; };\n"
+		"int FE(E& e) { B& r = e; return r.v + e.v + e.w + e.s + E::s; }\n"
+		"struct G { int H(E& e) { B* p = &e; return p->v + e.w; } };\n"
+		"int main() { E e; G g; return FE(e) + g.H(e); }\n"
+	},
+	//11.2 [class.access.base] p5: a friend of a derived class names the base's protected static member, member function, type and enumerator by the derived class's name and by the base's
+	{
+		"AccessProtectedNamedByFriendOfDerived", 31,
+		"struct B { protected: static int F() { return 3; } struct N { int n = 2; }; enum { K = 4 }; static int s; };\n"
+		"int B::s = 1;\n"
+		"struct D : protected B { };\n"
+		"struct E : D { friend int FE(); friend struct G; };\n"
+		"int FE() { E::N n; B::N m; return E::F() + n.n + E::K + E::s + (B::s == 1) + (B::K == 4) + (m.n == 2) + (B::F() == 3) * 8; }\n"
+		"struct G { int H() { E::N n; return E::F() + n.n + E::K + E::s; } };\n"
+		"int main() { G g; return FE() + g.H(); }\n"
+	},
+	//11.4 [class.protected] p1: a friend of a derived class doesn't reach a protected field through an object of the base
+	{
+		"AccessProtectedFriendThroughBaseRefused", CONFORMANCE_REFUSED,
+		"struct B { protected: int i = 1; };\n"
+		"struct D2 : B { friend int F(B* pb, D2* p2); };\n"
+		"int F(B* pb, D2* p2) { return pb->i; }\n"
+		"int main() { D2 d; return F(&d, &d); }\n"
+	},
+	//11.4 [class.protected] p1: a friend of a derived class doesn't reach a protected field through an object of a sibling class
+	{
+		"AccessProtectedFriendThroughSiblingRefused", CONFORMANCE_REFUSED,
+		"struct B { protected: int i = 1; };\n"
+		"struct D1 : B { };\n"
+		"struct D2 : B { friend int F(D1* p1); };\n"
+		"int F(D1* p1) { return p1->i; }\n"
+		"int main() { D1 e; return F(&e); }\n"
+	},
+	//11.4 [class.protected] p1: a friend of a class derived further reaches the protected field through that class, not through the class between
+	{
+		"AccessProtectedFriendOfFurtherDerivedThroughMiddleRefused", CONFORMANCE_REFUSED,
+		"struct B { protected: int w = 2; };\n"
+		"struct D : B { };\n"
+		"struct E : D { friend int FE(E& e, D& d); };\n"
+		"int FE(E& e, D& d) { return e.w + d.w; }\n"
+		"int main() { E e; D d; return FE(e, d); }\n"
+	},
+	//11.2 [class.access.base] p1: a private base's public static member, named by the derived class's name, is the derived class's private member
+	{
+		"AccessPrivateBaseStaticRefused", CONFORMANCE_REFUSED,
+		"struct B { static int s; };\n"
+		"int B::s = 1;\n"
+		"struct D : private B { };\n"
+		"int main() { return D::s; }\n"
+	},
+	//11.2 [class.access.base] p1: a private base's public type, named by the derived class's name, is the derived class's private member
+	{
+		"AccessPrivateBaseTypeRefused", CONFORMANCE_REFUSED,
+		"struct B { typedef int T; };\n"
+		"struct D : private B { };\n"
+		"int main() { D::T t = 0; return t; }\n"
+	},
+	//11.2 [class.access.base] p1: a private base's public enumerator, named by the derived class's name, is the derived class's private member
+	{
+		"AccessPrivateBaseEnumeratorRefused", CONFORMANCE_REFUSED,
+		"struct B { enum { K = 2 }; };\n"
+		"struct D : private B { };\n"
+		"int main() { return D::K; }\n"
+	},
+	//11.2 [class.access.base] p1, p5: a base's type, static member and enumerator named by the derived class's name: outside for a public base, in the class's members and friends for a private one, and the base's own name still names them
+	{
+		"AccessBaseMembersByDerivedName", 30,
+		"struct B { typedef int T; static int s; enum { K = 2 }; };\n"
+		"int B::s = 1;\n"
+		"struct P : public B { };\n"
+		"class D : private B { friend int FD(); public: int M() { D::T t = D::s + D::K; return t; } };\n"
+		"int FD() { D::T t = D::s + D::K; return t; }\n"
+		"int main() { P::T x = P::s + P::K; B::T y = B::s + B::K; D d; return x + y + d.M() + FD() + (sizeof(P::T) == sizeof(int)) * 18; }\n"
+	},
 };
 
 
