@@ -1,7 +1,6 @@
 #ifndef __HCP65_DEVICE_H__
 #define __HCP65_DEVICE_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_NEVER				0xFFFFFFFFFFFFFFFFULL	//A NextEvent that will not happen.

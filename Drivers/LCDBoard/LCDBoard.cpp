@@ -1,3 +1,4 @@
+#include "User/HCP65LCDBoard.h"
 #include "KernalProcess.h"
 #include "LCDBoard.h"
 

@@ -2,6 +2,7 @@
 #define __HCP65_UART_H__
 #include "BaseLib/ArrayUint8.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_UART_NAME				"UART Board"

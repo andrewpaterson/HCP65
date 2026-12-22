@@ -2,8 +2,8 @@
 #define __HCP65_SD_CARD_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/ImageFileDrive.h"
-#include "BaseLib/MemoryDrive.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_SD_NAME					"SD Card Board"

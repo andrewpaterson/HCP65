@@ -4,7 +4,6 @@
 #include "AssemblerLib/AsmDebugInfo.h"
 #include "AssemblerLib/AsmProfile.h"
 #include "Assembler65Lib/Asm65ProfileRecorder.h"
-#include "Assembler65Lib/Asm65ProfiledCore.h"
 #include "ThreadLib/SharedMemoryChannel.h"
 #include "EmulatorDebugLib/DebugServer.h"
 #include "EmulatorDebugLib/DebugClient.h"

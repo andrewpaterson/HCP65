@@ -1,7 +1,6 @@
 #ifndef __SOUND_BOARD_H__
 #define __SOUND_BOARD_H__
 #include "KernalDriver.h"
-#include "User/HCP65SoundBoard.h"
 
 
 //The HCP65 Sound Board's driver: what a program asks of a board it opens (User/HCP65SoundBoard.h).  Its units are

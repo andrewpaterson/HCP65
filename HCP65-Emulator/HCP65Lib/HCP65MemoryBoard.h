@@ -1,6 +1,7 @@
 #ifndef __HCP65_MEMORY_BOARD_H__
 #define __HCP65_MEMORY_BOARD_H__
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_MEMORY_BOARD_NAME		"Memory Board"

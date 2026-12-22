@@ -7,6 +7,7 @@
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/MarkupTag.h"
 #include "BaseLib/XMLWriter.h"
+#include "BaseLib/MemoryDrive.h"
 #include "HCP65.h"
 #include "HCP65Mainboard.h"
 #include "HCP65SDCard.h"

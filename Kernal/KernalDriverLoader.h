@@ -1,7 +1,6 @@
 #ifndef __KERNAL_DRIVER_LOADER_H__
 #define __KERNAL_DRIVER_LOADER_H__
 #include "BaseLib/PrimitiveTypes.h"
-#include "KernalDriver.h"
 #include "KernalMemory.h"
 #include "Kernal.h"
 #include "BaseLib/AbstractFile.h"

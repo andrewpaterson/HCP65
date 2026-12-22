@@ -7,6 +7,7 @@
 #include "SupportLib/FontDescription.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65Font.h"
+#include "StandardLib/Objects.h"
 
 
 #define WIN_HCP65_FONT_GLYPH_NUMBERS	10

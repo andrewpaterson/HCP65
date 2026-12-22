@@ -4,6 +4,7 @@
 #include "BaseLib/Mutex.h"
 #include "EmulatorLib/SNESControllers.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_LCD_BOARD_NAME			"LCD and SNES Board"

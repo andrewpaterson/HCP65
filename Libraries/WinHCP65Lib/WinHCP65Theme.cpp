@@ -16,6 +16,7 @@
 #include "User/HCP65VideoBoard.h"
 #include "WinHCP65Canvas.h"
 #include "WinHCP65Theme.h"
+#include "StandardLib/Objects.h"
 
 
 #define WIN_HCP65_THEME_BUTTON_SETS		5

@@ -1,6 +1,5 @@
 #ifndef __MOD_PLAY_SAMPLES_H__
 #define __MOD_PLAY_SAMPLES_H__
-#include "BaseLib/PrimitiveTypes.h"
 
 
 //modplay.exe's settings, shared with the test that checks what it plays against CModPlayer on the host.

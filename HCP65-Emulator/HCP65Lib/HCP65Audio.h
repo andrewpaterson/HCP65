@@ -2,6 +2,7 @@
 #define __HCP65_AUDIO_H__
 #include "BaseLib/Mutex.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_AUDIO_NAME				"Sound Board"

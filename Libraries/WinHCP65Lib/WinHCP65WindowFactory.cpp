@@ -1,5 +1,4 @@
 #include "BaseLib/Logger.h"
-#include "SupportLib/ColourARGB32.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/JewelTheme.h"

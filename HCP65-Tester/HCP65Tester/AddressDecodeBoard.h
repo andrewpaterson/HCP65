@@ -1,5 +1,7 @@
 #ifndef __ADDRESS_DECODE_BOARD_H__
 #define __ADDRESS_DECODE_BOARD_H__
+#include "BoardPins.h"
+#include "UART.h"
 #include "CommonBoard.h"
 
 

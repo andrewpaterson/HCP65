@@ -2,6 +2,7 @@
 #define __HCP65_COPROCESSOR_H__
 #include "MicroprocessorLib/FastW65C816.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_COPROCESSOR_BOARD_NAME		"Coprocessor Board"

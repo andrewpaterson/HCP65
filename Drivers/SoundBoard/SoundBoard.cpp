@@ -1,3 +1,4 @@
+#include "User/HCP65SoundBoard.h"
 #include "KernalInterrupts.h"
 #include "KernalProcess.h"
 #include "SoundBoard.h"

@@ -3,6 +3,7 @@
 #include "CppCompiler65Lib/CPP65Builder.h"
 #include "TestLib/Assert.h"
 #include "TestCPP65Context.h"
+#include "CppCompilerLib/CPPTargetHost.h"
 
 
 #define TEST_CPP65_JOBS_THREADS		4

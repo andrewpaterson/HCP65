@@ -2,9 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
-#include "BaseLib/MemoryFile.h"
-#include "BaseLib/PointerFunctions.h"
-#include "Assembler65Lib/Asm65Object.h"
 #include "HCP65ProgramBuild.h"
 #include "HCP65ExeBuilder.h"
 

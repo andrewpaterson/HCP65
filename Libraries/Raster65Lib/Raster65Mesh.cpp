@@ -9,6 +9,7 @@
 #include "SupportLib/Mesh.h"
 #include "RenderLib/CookedMesh.h"
 #include "Raster65Mesh.h"
+#include "Raster65.h"
 
 
 #define RASTER65_SMALLEST_STEP		1e-6f

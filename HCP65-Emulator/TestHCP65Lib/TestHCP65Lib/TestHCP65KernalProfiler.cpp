@@ -4,6 +4,7 @@
 #include "TestHCP65KernalProfiler.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Kernal.h"
+#include "Assembler65Lib/Asm65ProfiledCore.h"
 
 
 //////////////////////////////////////////////////////////////////////////

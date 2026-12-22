@@ -2,6 +2,7 @@
 #define __HCP65_PS2_H__
 #include "BaseLib/ArrayUint8.h"
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_PS2_BOARD_NAME			"PS2 Board"

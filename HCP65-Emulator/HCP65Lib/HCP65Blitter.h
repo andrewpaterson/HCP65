@@ -1,6 +1,7 @@
 #ifndef __HCP65_BLITTER_H__
 #define __HCP65_BLITTER_H__
 #include "HCP65Device.h"
+#include "DeviceRomLib/DeviceROM.h"
 
 
 #define HCP65_BLITTER_NAME					"Blitter Board"

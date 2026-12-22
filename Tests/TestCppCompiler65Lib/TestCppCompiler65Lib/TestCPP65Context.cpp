@@ -15,6 +15,8 @@
 #include "CppCompilerLib/CPPUnit.h"
 #include "CppCompilerLib/CPPMangler.h"
 #include "TestLib/Assert.h"
+#include "CppCompiler65Lib/CPPTarget65C64.h"
+#include "CppCompiler65Lib/CPPTargetW65C816.h"
 
 
 //The targets the tests build for: they have no state, so every test shares one of each.

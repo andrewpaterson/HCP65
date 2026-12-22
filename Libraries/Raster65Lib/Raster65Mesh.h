@@ -6,7 +6,6 @@
 #include "BaseLib/Chars.h"
 #include "BaseLib/GeometricTypes.h"
 #include "BaseLib/WorkProgress.h"
-#include "Raster65.h"
 
 
 #define RASTER65_LIGHT_SCALE	97.0f	//A normal facing the light is this many of the vertex stage's light.

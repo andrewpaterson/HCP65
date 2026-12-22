@@ -10,9 +10,6 @@
 #include "AssemblerLib/AsmDebugInfo.h"
 #include "CppCompilerLib/CPPUnit.h"
 #include "CppCompiler65Lib/CPP65Builder.h"
-#include "CppCompiler65Lib/CPPTarget65C64.h"
-#include "CppCompiler65Lib/CPPTargetW65C816.h"
-#include "CppCompilerLib/CPPTargetHost.h"
 
 
 #define TEST_CPP65_RESULTS		0x100000

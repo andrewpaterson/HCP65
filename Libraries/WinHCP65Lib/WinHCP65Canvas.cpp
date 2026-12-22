@@ -5,6 +5,7 @@
 #include "WinHCP65Screen.h"
 #include "WinHCP65WindowFactory.h"
 #include "WinHCP65Canvas.h"
+#include "StandardLib/Objects.h"
 
 
 
