@@ -14483,6 +14483,71 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//9.8 [class.local] p1, 1.4 [intro.compliance] p2: a local class's member function is checked though nothing calls it and the class is never used: one that reads its function's parameter is refused
+	{
+		"ClassLocalUncalledMemberCheckedRefused", CONFORMANCE_REFUSED,
+		"int K(int n)\n"
+		"{\n"
+		"	struct L { int V() { return n; } };\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return K(1);\n"
+		"}\n"
+	},
+	//9.8 [class.local] p1, 3.4.1 [basic.lookup.unqual] p8: and so is one that names what isn't declared, in a class nested in a local class's member function too
+	{
+		"ClassLocalUncalledMemberUndeclaredRefused", CONFORMANCE_REFUSED,
+		"int K(int n)\n"
+		"{\n"
+		"	struct L { int V() { struct M { int W() { return undeclared; } }; return 1; } };\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return K(1);\n"
+		"}\n"
+	},
+	//9.8 [class.local] p1: in a function nothing calls as well
+	{
+		"ClassLocalUncalledInUncalledFunctionRefused", CONFORMANCE_REFUSED,
+		"int Unused(int n)\n"
+		"{\n"
+		"	struct L { int V() { return n; } };\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.8 [class.local] p1: a local class nothing uses, whose member functions are right, is compiled: they name the function's static local, its enumerator, the size of its parameter and the class's own members
+	{
+		"ClassLocalUncalledMembersTaken", 7,
+		"int K(int n)\n"
+		"{\n"
+		"	static int s = 4;\n"
+		"	enum { e = 2 };\n"
+		"	struct L\n"
+		"	{\n"
+		"		int a;\n"
+		"		L() : a(1) {}\n"
+		"		~L() {}\n"
+		"		int V() { return s + e + sizeof(n) + a + W(); }\n"
+		"		int W() { return 2; }\n"
+		"		int X(int n) { return n; }\n"
+		"		static int S(int x) { return x * 2; }\n"
+		"	};\n"
+		"	struct B { virtual int F() { return 1; } virtual ~B() {} };\n"
+		"	struct D : B { int F() override { return 2; } };\n"
+		"	return n;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return K(7);\n"
+		"}\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,

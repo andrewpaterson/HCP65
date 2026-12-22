@@ -645,3 +645,60 @@ int main()
 	if (sizeof(c.a.i) == 1 && sizeof(d.a.i) == 2) r += 2;
 	return r;
 }
+
+### ClassLocalUncalledMemberCheckedRefused | REFUSED | 9.8 [class.local] p1, 1.4 [intro.compliance] p2: a local class's member function is checked though nothing calls it and the class is never used: one that reads its function's parameter is refused
+int K(int n)
+{
+	struct L { int V() { return n; } };
+	return 0;
+}
+int main()
+{
+	return K(1);
+}
+
+### ClassLocalUncalledMemberUndeclaredRefused | REFUSED | 9.8 [class.local] p1, 3.4.1 [basic.lookup.unqual] p8: and so is one that names what isn't declared, in a class nested in a local class's member function too
+int K(int n)
+{
+	struct L { int V() { struct M { int W() { return undeclared; } }; return 1; } };
+	return 0;
+}
+int main()
+{
+	return K(1);
+}
+
+### ClassLocalUncalledInUncalledFunctionRefused | REFUSED | 9.8 [class.local] p1: in a function nothing calls as well
+int Unused(int n)
+{
+	struct L { int V() { return n; } };
+	return 0;
+}
+int main()
+{
+	return 0;
+}
+
+### ClassLocalUncalledMembersTaken | 7 | 9.8 [class.local] p1: a local class nothing uses, whose member functions are right, is compiled: they name the function's static local, its enumerator, the size of its parameter and the class's own members
+int K(int n)
+{
+	static int s = 4;
+	enum { e = 2 };
+	struct L
+	{
+		int a;
+		L() : a(1) {}
+		~L() {}
+		int V() { return s + e + sizeof(n) + a + W(); }
+		int W() { return 2; }
+		int X(int n) { return n; }
+		static int S(int x) { return x * 2; }
+	};
+	struct B { virtual int F() { return 1; } virtual ~B() {} };
+	struct D : B { int F() override { return 2; } };
+	return n;
+}
+int main()
+{
+	return K(7);
+}
