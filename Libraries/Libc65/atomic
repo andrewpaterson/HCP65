@@ -6,8 +6,10 @@
 //every operation on one is a routine, but for loads and stores of 1 and 2 bytes, which are one instruction; a 4 byte
 //object's load and store on the W65C816 are routines of their own, given the object and the value in registers
 //(__AtomicLoad32Word, __AtomicStore32Word: a program with threads loads a pointer so at every Ptr it follows).  Every
-//memory order acts as memory_order_seq_cst: there is one processor, and a call is as far as the compiler moves memory
-//accesses.  Every object is lock free.  Header only, but for the routines.
+//memory order acts as memory_order_seq_cst: a program's threads all run on its own processor, and a call is as far as
+//the compiler moves memory accesses.  Atomic on one processor only: holding the interrupts off doesn't stop another
+//processor, so memory shared between processors (Mainboard Full) needs single-writer structures.  Every object is
+//lock free.  Header only, but for the routines.
 #ifndef __LIBC65_ATOMIC__
 #define __LIBC65_ATOMIC__
 #include <stddef.h>
