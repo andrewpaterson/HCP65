@@ -72,6 +72,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Adder 16bit"
 			(at 0 0 0)
 			(show_name no)
@@ -1188,6 +1199,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Added 8bit/Added 8bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Adder 8bit"
 			(at 0 0 0)
 			(show_name no)
@@ -1862,6 +1884,17 @@
 		)
 		(property "Silkscreen" "Address Buffer 16bit"
 			(at 15.875 -27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2689,6 +2722,17 @@
 		)
 		(property "Silkscreen" "Address Buffer 24bit"
 			(at 15.875 -35.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Address Buffer 24bit/Address Buffer 24bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -47282,6 +47326,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Board Presence"
 			(at 0 0 0)
 			(show_name no)
@@ -48892,6 +48947,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Clock Device/Clock Device.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Clock Device Board"
 			(at 0 0 0)
 			(show_name no)
@@ -49727,6 +49793,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Clock Doubler"
 			(at 0 0 0)
 			(show_name no)
@@ -50265,6 +50342,17 @@
 		)
 		(property "Silkscreen" "Clock Hold Select"
 			(at 15.24 -23.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Clock Hold Select/Clock Hold Select.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -51668,6 +51756,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Clock Transition/Clock Transition.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Clock Transition"
 			(at 0 0 0)
 			(show_name no)
@@ -51977,6 +52076,17 @@
 		)
 		(property "Silkscreen" "Comparator 10bit"
 			(at 15.24 -17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Comparator 10bit/Comparator 10bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -53493,6 +53603,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Coprocessor/Coprocessor Transceiver/Coprocessor Transceiver.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Coprocessor Transceiver"
 			(at 0 0 0)
 			(show_name no)
@@ -54170,6 +54291,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Coprocessor/Coprocessor Clock/Coprocessor Clock.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Coprocessor Clock"
 			(at 0 0 0)
 			(show_name no)
@@ -54704,6 +54836,17 @@
 		)
 		(property "Silkscreen" "Coprocessor Memory Select"
 			(at 15.24 -20.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Coprocessor/Coprocessor Memory Select/Coprocessor Memory Select.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -55394,6 +55537,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Coprocessor Support"
 			(at 0 0 0)
 			(show_name no)
@@ -56062,6 +56216,17 @@
 		)
 		(property "Silkscreen" "Counter 16bit"
 			(at 15.24 -27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Counter 16bit/Counter 16bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -57716,6 +57881,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Counter 24bit"
 			(at 0 0 0)
 			(show_name no)
@@ -58826,6 +59002,17 @@
 		)
 		(property "Silkscreen" "Counter 24bit with IO"
 			(at 15.24 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Counter 24bit with IO/Counter 24bit with IO.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -60102,6 +60289,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/D Flip Flop 16bit/D Flip Flop 16bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "D-type Flip Flop 16bit"
 			(at 0 0 0)
 			(show_name no)
@@ -60914,6 +61112,17 @@
 		)
 		(property "Silkscreen" "D-type Flip Flop 24bit"
 			(at 15.24 -72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/D Flip Flop 24bit/D Flip Flop 24bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -62023,6 +62232,17 @@
 		)
 		(property "Silkscreen" "8 Signal 8bit Buffer"
 			(at 15.24 -25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -65601,6 +65821,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Device Interrupts"
 			(at 0 0 0)
 			(show_name no)
@@ -66422,6 +66653,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Device RAM Select/Video Device RAM Select.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Device Memory Select"
 			(at 0 0 0)
 			(show_name no)
@@ -67098,6 +67340,17 @@
 		)
 		(property "Silkscreen" "Device Reset"
 			(at 12.7 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -67919,6 +68172,17 @@
 		)
 		(property "Silkscreen" "Dual Comparator 8bit"
 			(at 14.605 -20.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Dual Comparator 8bit/Dual Comparator 8bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -69451,6 +69715,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/GPIO 16bit/GPIO 16bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "GPIO 16bit"
 			(at 0 0 0)
 			(show_name no)
@@ -70334,6 +70609,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "GPIO 4bit"
 			(at 0 0 0)
 			(show_name no)
@@ -71010,6 +71296,17 @@
 		)
 		(property "Silkscreen" "GPIO Address Decode"
 			(at 15.875 -53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Pico/GPIO Address Decode/GPIO Address Decode.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -71834,6 +72131,17 @@
 		)
 		(property "Silkscreen" "GPIO Bus"
 			(at 14.605 -22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Pico/GPIO Bus/GPIO Bus.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -72725,6 +73033,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Pico/GPIO Power Switch/GPIO Power Switch.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 GPIO Power Switch"
 			(at 0 0 0)
 			(show_name no)
@@ -73554,6 +73873,17 @@
 		)
 		(property "Silkscreen" "Graphics Main Data"
 			(at 15.24 -33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Graphics/Graphics Main Data/Graphics Main Data.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -74419,6 +74749,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Graphics Signals"
 			(at 0 0 0)
 			(show_name no)
@@ -75093,6 +75434,17 @@
 		)
 		(property "Silkscreen" "Graphics Transparency"
 			(at 13.97 -19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Graphics/Graphics Transparency/Graphics Transparency.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -75855,6 +76207,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Hold Count"
 			(at 0 0 0)
 			(show_name no)
@@ -76382,6 +76745,17 @@
 		)
 		(property "Silkscreen" "Instruction Code"
 			(at 15.24 -35.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Instruction Code/HCP65 Instruction Code.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -77644,6 +78018,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Kernal Mode/HCP65 Kernal Mode.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Kernal Mode"
 			(at 0 0 0)
 			(show_name no)
@@ -78897,6 +79282,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/LCD/LCD Display/LCD Display.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "LCD_Display_0_1"
 			(polyline
 				(pts
@@ -79769,6 +80165,17 @@
 		)
 		(property "Silkscreen" "MPU Address Decode"
 			(at 15.24 -40.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 MPU Address Decode/HCP65 MPU Address Decode.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -81150,6 +81557,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "MPU_Memory_0_1"
 			(polyline
 				(pts
@@ -82109,6 +82527,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "MPU NMI"
 			(at 0 0 0)
 			(show_name no)
@@ -82780,6 +83209,17 @@
 		)
 		(property "Silkscreen" "MPU Timer"
 			(at 14.605 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 MPU Timer/HCP65 MPU Timer.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -83466,6 +83906,17 @@
 		)
 		(property "Silkscreen" "Main Address Buffer"
 			(at 15.875 -35.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Main Address Buffer/Main Address Buffer.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -84576,6 +85027,17 @@
 		)
 		(property "Silkscreen" "Main Clock Generator"
 			(at 16.51 -43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Triple MPU Clock Generator/Triple MPU Clock Generator.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -85735,6 +86197,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Main Data Buffer/Main Data Buffer.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Data Buffer"
 			(at 0 0 0)
 			(show_name no)
@@ -86410,6 +86883,17 @@
 		)
 		(property "Silkscreen" "Main Memory Address"
 			(at 15.24 -6.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Main Memory Address/HCP65 Main Memory Address.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -88068,6 +88552,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Channel/Main Memory Channel.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Memory Channel"
 			(at 0 0 0)
 			(show_name no)
@@ -88880,6 +89375,17 @@
 		)
 		(property "Silkscreen" "Main Memory Data"
 			(at 14.605 -17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/HCP65 Main Memory Data/HCP65 Main Memory Data.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -89776,6 +90282,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Memory Full Abort"
 			(at 0 0 0)
 			(show_name no)
@@ -90470,6 +90987,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Full Enable/Main Memory Full Enable.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Memory Full Enable"
 			(at 0 0 0)
 			(show_name no)
@@ -91143,6 +91671,17 @@
 		)
 		(property "Silkscreen" "Main Memory Select"
 			(at 14.605 -27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Select/Main Memory Select.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -92299,6 +92838,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Small Abort/Main Memory Small Abort.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Memory Small Abort"
 			(at 0 0 0)
 			(show_name no)
@@ -92993,6 +93543,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Main Memory Small Enable/Main Memory Small Enable.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Main Memory Small Enable"
 			(at 0 0 0)
 			(show_name no)
@@ -93674,6 +94235,17 @@
 		)
 		(property "Silkscreen" "Memory 1MB"
 			(at 15.24 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Memory/Memory 1MB/Memory 1MB.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -95321,6 +95893,17 @@
 		)
 		(property "Silkscreen" "Memory 4MB"
 			(at 15.24 -33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Memory/Memory 4MB/Memory 4MB.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -97833,6 +98416,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "PS2_FIFO_0_1"
 			(polyline
 				(pts
@@ -98494,6 +99088,17 @@
 		)
 		(property "Silkscreen" "Timing"
 			(at 15.24 -20.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -101035,6 +101640,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Power/Power and Reset/Power and Reset.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Power Reset"
 			(at 0 0 0)
 			(show_name no)
@@ -101883,6 +102499,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Processor Full Device"
 			(at 0 0 0)
 			(show_name no)
@@ -102708,6 +103335,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Processor Reset Device"
 			(at 0 0 0)
 			(show_name no)
@@ -103236,6 +103874,17 @@
 		)
 		(property "Silkscreen" "Processor Small Device"
 			(at 15.24 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Processor Small Device/Processor Small Device.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -104294,6 +104943,17 @@
 		)
 		(property "Silkscreen" "Register 24bit with IO"
 			(at 15.24 -34.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Register 24bit with IO/Register 24bit with IO.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -105423,6 +106083,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Register 8bit with IO/Register 8bit with IO.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Register 8bit with IO"
 			(at 0 0 0)
 			(show_name no)
@@ -106098,6 +106769,17 @@
 		)
 		(property "Silkscreen" "SDRAM 64MB"
 			(at 15.24 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SDRAM/SDRAM 64MB/SDRAM 64MB.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -109592,6 +110274,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SD Card Clock"
 			(at 0 0 0)
 			(show_name no)
@@ -110121,6 +110814,17 @@
 		)
 		(property "Silkscreen" "SD Card Full Socket"
 			(at 14.605 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Full Socket/SD Card Full Socket.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -110978,6 +111682,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Micro Socket/SD Card Micro Socket.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SD Card Micro Socket"
 			(at 0 0 0)
 			(show_name no)
@@ -111520,6 +112235,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SD Card Read Data"
 			(at 0 0 0)
 			(show_name no)
@@ -112046,6 +112772,17 @@
 		)
 		(property "Silkscreen" "SD Card Read Function"
 			(at 15.24 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Read Function/SD Card Read Function.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -112878,6 +113615,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SD Card Read Signals"
 			(at 0 0 0)
 			(show_name no)
@@ -113556,6 +114304,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Write Data/SD Card Write Data.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SD Card Write Data"
 			(at 0 0 0)
 			(show_name no)
@@ -114081,6 +114840,17 @@
 		)
 		(property "Silkscreen" "SD Card Write Signals"
 			(at 15.24 -12.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SD Card/SD Card Write Signals/SD Card Write Signals.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -114785,6 +115555,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SNES/SNES Controller Clock/SNES Controller Clock.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 SNES Controller Clock"
 			(at 0 0 0)
 			(show_name no)
@@ -115466,6 +116247,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/SNES/SNES Controller Reader/SNES Controller Reader.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "SNES_Controller_Reader_0_1"
 			(polyline
 				(pts
@@ -115980,6 +116772,17 @@
 		)
 		(property "Silkscreen" "Selector 18bit"
 			(at 14.605 -45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 18bit/Selector 18bit.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -118180,6 +118983,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 1-of-4 4bit/Selector 1-of-4 4bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Selector 1-of-4 4bit"
 			(at 0 0 0)
 			(show_name no)
@@ -118851,6 +119665,17 @@
 		)
 		(property "Silkscreen" "Selector 1-of-4 4bit"
 			(at 14.605 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Selector 1-of-4 4bit with Input/Selector 1-of-4 4bit with Input.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -119686,6 +120511,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Pico/Signal Protection/Signal Protection.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Signal Protection"
 			(at 0 0 0)
 			(show_name no)
@@ -120507,6 +121343,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "State Reader 16bit"
 			(at 0 0 0)
 			(show_name no)
@@ -121182,6 +122029,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "State Reader 8bit"
 			(at 0 0 0)
 			(show_name no)
@@ -121705,6 +122563,17 @@
 		)
 		(property "Silkscreen" "Status Device"
 			(at 14.605 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Main/Status Device/Status Device.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -122553,6 +123422,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/UART/RS232/RS232.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 UART RS232"
 			(at 0 0 0)
 			(show_name no)
@@ -123225,6 +124105,17 @@
 		)
 		(property "Silkscreen" "TTL5V UART"
 			(at 14.605 -15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/UART/TTL5V/TTL5V.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -123915,6 +124806,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 UART Signals"
 			(at 0 0 0)
 			(show_name no)
@@ -124221,6 +125123,17 @@
 		)
 		(property "Silkscreen" "VIA Breakout"
 			(at 15.24 -32.385 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/VIA/VIA Breakout/VIA Breakout.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -125481,6 +126394,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/VIA/VIA Control/VIA Control.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 VIA Control"
 			(at 0 0 0)
 			(show_name no)
@@ -126588,6 +127512,17 @@
 		)
 		(property "Silkscreen" "Video Address Reader"
 			(at 15.875 -33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Address Reader/Video Address Reader.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -128672,6 +129607,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Blank and Sync/Video Blank and Sync.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Video Blank and Sync"
 			(at 0 0 0)
 			(show_name no)
@@ -129353,6 +130299,17 @@
 		)
 		(property "Silkscreen" "Video Clock"
 			(at 15.24 -17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -130199,6 +131156,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Counter 12bit/Video Counter 12bit.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Video Counter 12bit"
 			(at 0 0 0)
 			(show_name no)
@@ -131014,6 +131982,17 @@
 		)
 		(property "Silkscreen" "Video DAC"
 			(at 15.24 -38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -131848,6 +132827,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Data Select/Video Data Select.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Video Data Select"
 			(at 0 0 0)
 			(show_name no)
@@ -132660,6 +133650,17 @@
 		)
 		(property "Silkscreen" "Video Memory 2MB"
 			(at 15.24 -71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Memory 2MB/Video Memory 2MB.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -134082,6 +135083,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Pixel Advance/Video Pixel Advance.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Video Pixel Advance"
 			(at 0 0 0)
 			(show_name no)
@@ -134769,6 +135781,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 Video Row Select"
 			(at 0 0 0)
 			(show_name no)
@@ -135300,6 +136323,17 @@
 		)
 		(property "Silkscreen" "Video Signal Dragger"
 			(at 15.24 -20.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Signal Dragger/Video Signal Dragger.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -136142,6 +137176,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "Video Signals Output"
 			(at 0 0 0)
 			(show_name no)
@@ -136824,6 +137869,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Clock Hold/W65C816 Clock Hold.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 W65C816 Clock Hold"
 			(at 0 0 0)
 			(show_name no)
@@ -137350,6 +138406,17 @@
 		)
 		(property "Silkscreen" "W65C816 Breakout"
 			(at 15.24 -55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -138628,6 +139695,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Debug Display/W65C816 Debug Display.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "W65C816_Debug_Display_1_1"
 			(pin tri_state line
 				(at -2.54 0 0)
@@ -139585,6 +140663,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 W65C816 Instruction Display"
 			(at 0 0 0)
 			(show_name no)
@@ -140284,6 +141373,17 @@
 				)
 			)
 		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Latch/W65C816 Latch.kicad_sch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "ki_keywords" "HCP65 W65C816 Latch Time"
 			(at 0 0 0)
 			(show_name no)
@@ -140597,6 +141697,17 @@
 		)
 		(property "Silkscreen" "W65C816 Minimal"
 			(at 15.24 -30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Minimal/W65C816 Minimal.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -141427,6 +142538,17 @@
 		)
 		(property "Silkscreen" "W65C816 Power"
 			(at 15.24 -10.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)

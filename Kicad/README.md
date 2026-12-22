@@ -14,6 +14,12 @@ or checked against its schematic (`Website/DocsPlan.txt` I).
 | `Symbols`, `HCP65_Parts.pretty` | The symbol libraries (one a maker, and `HCP65.kicad_sym`, a symbol a board) and the footprints of the boards and sockets. |
 | `SamacSys_Parts.pretty`, `SamacSys_Parts.3dshapes` | Footprints and 3D models of bought parts. |
 
+A board's symbol in `Symbols/HCP65.kicad_sym` names the board's own schematic in its `Schematic` field, as
+`${_658_COMPUTER_}/Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch` (`_658_COMPUTER_` is this repository's
+folder, one of KiCad's path variables): LogiCim's import follows it to make each board drawn on a board from its own
+schematic.  A schematic drawn before its symbols had the field still imports, as the library is asked; KiCad's rule
+check says such a symbol doesn't match its library's until the schematic's symbols are updated from the library.
+
 A board's `<board> Faults.txt` (and `Symbols/Symbol Faults.txt`) lists what a review found wrong with it.  Export
 from a copy of a project, not the project itself: `kicad-cli` rewrites the `.kicad_prl` beside every schematic it
 reads.
