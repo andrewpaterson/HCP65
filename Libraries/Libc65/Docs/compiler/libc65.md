@@ -23,9 +23,9 @@ TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange TestLibc65StdlibGeten
 | Header | Has |
 |---|---|
 | `stdint.h`, `inttypes.h`, `stddef.h`, `limits.h`, `stdbool.h` | The types and limits for each processor.  The fixed width types are `int` where `int` is that wide ([`int16_t`] on the W65C816, [`int32_t`] on the 65C64; [`int32_t`] is `long` on the W65C816); [`size_t`] is `unsigned int` (16 bits on the W65C816, [`SIZE_MAX`] 65535) and [`ptrdiff_t`] a pointer wide (`int` on the 65C64, `long` on the W65C816). |
-| `float.h` | The limits of `float` (IEEE single) and `double` (IEEE double); `long double` is `double`.  `FLT_ROUNDS` is 1 (to nearest) and `FLT_EVAL_METHOD` 0 (each operation in its own type). |
+| `float.h` | The limits of `float` (IEEE single) and `double` (IEEE double); `long double` is `double`.  [`FLT_ROUNDS`] is 1 (to nearest) and [`FLT_EVAL_METHOD`] 0 (each operation in its own type). |
 | `iso646.h` | Nothing: `and`, `or`, `not` and the rest are C++ keywords. |
-| `stdalign.h` | `__alignas_is_defined`; `alignas` and `alignof` are C++ keywords. |
+| `stdalign.h` | [`__alignas_is_defined`]; `alignas` and `alignof` are C++ keywords. |
 | `stdarg.h` | [`va_list`] and [`va_arg`], walking up the stack from the last named parameter. |
 | `string.h`, `memory.h` | The string and memory functions.  On the W65C816 they take 16 bit counts ([`size_t`]), and [`memcpy32`], [`memmove32`], [`memset32`], [`memcmp32`], [`memchr32`] and [`strlen32`] take 32 bit ones. |
 | `stdlib.h`, `malloc.h` | [`malloc`] and [`free`], conversions ([`strtol`], [`strtod`] ...), [`rand`], [`qsort`], [`atexit`], [`exit`].  On the W65C816 [`malloc32`], [`calloc32`] and [`realloc32`] take 32 bit sizes. |
@@ -187,8 +187,8 @@ It can't use [`stdio.h`](#input-and-output), `host.h` or anything else that call
 [`printf`] doesn't link, and the link names the unit that wanted the kernal (`stdio.cpp: Undefined symbol
 '___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).
 
-There, a failed `assert` aborts (unless `NDEBUG` is defined), which fails the job the host gave it; elsewhere
-`assert` does nothing yet.
+There, a failed [`assert`] aborts (unless `NDEBUG` is defined), which fails the job the host gave it; elsewhere
+[`assert`] does nothing yet.
 
 ## Input and output
 
@@ -398,15 +398,15 @@ define, `__HCP65_THREADS__` ([Building Programs](building.md#the-projects-hcp65-
 a program asks for it), Libc65 is safe to call from all of them at once:
 
 - [`errno`] and the exceptions' own state (what is in flight and what is being handled, so
-  `std::uncaught_exception`) are each thread's, `thread_local`.  A thread's exception is caught by
+  [`std::uncaught_exception`]) are each thread's, `thread_local`.  A thread's exception is caught by
   its own handlers while others are thrown and caught.
 - [`malloc`], [`free`], [`calloc`] and [`realloc`] (so `new` and `delete`), the exceptions'
   pool and an `exception_ptr`'s count, every function of a [`FILE`] and the console's, `host.h`'s
   paths, and [`atexit`] each hold a lock around what the threads share.  A [`printf`] or
   [`fputs`] holds its file's lock throughout, so its text isn't mixed with another thread's.
-  Reading the console (`stdin`) has a lock of its own: a thread waiting for what is typed doesn't
+  Reading the console ([`stdin`]) has a lock of its own: a thread waiting for what is typed doesn't
   stop the others writing.
-- The program's exit list is pushed with interrupts held off, by `atexit` and by the compiled code
+- The program's exit list is pushed with interrupts held off, by [`atexit`] and by the compiled code
   for a static local with a destructor ([Objects at Run Time](reference/objects.md#static-local-guards)).
 
 A lock (`libc65lock.h`) is a word taken with interrupts held off, which the kernal doesn't switch

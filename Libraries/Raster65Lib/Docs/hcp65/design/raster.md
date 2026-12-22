@@ -106,7 +106,7 @@ A band's depths and colours are cleared before it is drawn, 1,280 bytes for a wh
 its depths in the columns the mesh covers, and its colours there and where the coprocessor's last band was
 ([`SRaster65Clear`]).  Its colours were black when the program started, so they are black everywhere else, and the
 host can read whole rows.  It is done in strips of 16 columns, whose stores `Raster65Clear.asm` writes out: 3 cycles a
-byte, and a fifth more for the rows, where the C's `memset` is about 4.
+byte, and a fifth more for the rows, where the C's [`memset`] is about 4.
 
 The long edge (top to bottom) carries x, depth, UV and light down the rows, and a span is drawn from it towards the
 other edge, so the steps across are the same whichever side it is.  A step is one multiply by a reciprocal; the long
@@ -202,7 +202,7 @@ Measured on the emulator (Release x64, 2026-12-15, with the bar; the host at 25M
 
 The bar costs about 250M cycles of a load, 10 s: each second the window paints it, walking all its components to do
 it.  It was 730M until the loader's progress was shown only when its second had come (the window ticks after each
-paint too, where the progress had moved again), and the walk made no `Ptr` for each component (WindowLib's drawing
+paint too, where the progress had moved again), and the walk made no [`Ptr`] for each component (WindowLib's drawing
 page).
 
 The stages measured three ways, before the bar, in millions of cycles, each before and after Libc65 had a 32 bit

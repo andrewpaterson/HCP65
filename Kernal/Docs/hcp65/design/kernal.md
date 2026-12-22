@@ -42,7 +42,7 @@ below the remap table's pages, and later calls [`KernalLate`] ([boot.md](../boot
 The linker places there what only the late entries lead to, as much as its 60KB holds ([Late
 code](../../65c64/linking.md#late-code)).  The late entries (`HCP65Kernal.vcxproj`'s `LateEntries`) are
 [`KernalLate`], [`KernalCopCall`] and [`KernalLoadSeldom`].  With the late code a Release OS.SYS has 132,598 bytes of
-code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.  `KernalLate` is `noinline`: inlined into
+code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.  [`KernalLate`] is `noinline`: inlined into
 `main`, everything would be early.
 
 ### The seldom code, OS3.SYS
@@ -414,7 +414,7 @@ they answer.
   looks whether they were taken back, and MPU0 takes them back before it looks whether one was begun; main memory is in
   strict turn, so one of them always sees the other and no job is made twice.  One begun and never done may have its
   board still writing, so that satellite is held in reset first ([`KernalLoseSatellites`]).  Its programs end there as
-  if each had exited, but for their result, `KERNAL_PROCESS_NO_PROCESSOR`: a parent's wait answers, and the files,
+  if each had exited, but for their result, [`KERNAL_PROCESS_NO_PROCESSOR`]: a parent's wait answers, and the files,
   coprocessors and windows they had through MPU0 are closed.  The main memory it was using isn't got back.
 - Who shares a copy out could be the processor the program is on, which would save a satellite's call to MPU0.  It
   stays MPU0: nearly every copy a satellite's program asks for is in a call that is forwarded for the Video Board's
@@ -636,8 +636,8 @@ says only that it happened since the last call.  The check took the cheapest cal
 
 By the next call a thread's overflow may already have written over its `thread_local` data, below its canary, and
 failed somewhere else first (2026-12-14: a NULL write in a test whose stack was too small).  So the kernal also tells
-the emulator where the running stack's canary is ([`KernalDebugStack`], `HCP65_DEBUG_STACK`) each time it switches to
-a process or thread, and when main's canary moves.  A message of its own carries it, as a switch can come while
+the emulator where the running stack's canary is ([`KernalDebugStack`], [`HCP65_DEBUG_STACK`]) each time it switches
+to a process or thread, and when main's canary moves.  A message of its own carries it, as a switch can come while
 another message is being filled.  The emulator checks every user mode write against it: S below the canary's top, or
 a write into it, is an overflow, printed with the program address and S as it happens, and a stop at that address
 while a debugger watches ([`CHCP65DebugPort::StackOverflow`]).  A real HCP65 runs the `WDM` as a no-op.  A hardware

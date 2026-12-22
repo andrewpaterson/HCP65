@@ -399,7 +399,7 @@ returns its command; the program does it; `CoprocFinishJob` sets it [`COPROCESSO
 4. For each job: stops it, writes the inputs, then the command and status busy into the job block,
    runs it, waits for the touch, stops it and reads the status and the results.
 
-If `main` returns (or the program calls [`exit`] or [`abort`], or an `assert` fails), the header says
+If `main` returns (or the program calls [`exit`] or [`abort`], or an [`assert`] fails), the header says
 [`COPROCESSOR_PROGRAM_EXITED`] with its result; an interrupt it has no handler for (`BRK`, `COP`) says
 [`COPROCESSOR_PROGRAM_TRAPPED`].  Either fails a busy job ([`COPROCESSOR_JOB_EXITED`] or
 [`COPROCESSOR_JOB_TRAPPED`]), touches and stops the coprocessor; the host loads the program again.

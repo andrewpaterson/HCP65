@@ -119,7 +119,7 @@ int main(void)
 The program stays loaded between jobs, so its globals and its heap keep what they had.  Start up sets
 the program's globals and clears the rest before `main`, then tells the host it is ready; the host
 writes the first job after that.  If `main` returns, or the program calls [`exit`] or [`abort`], or an
-`assert` fails, the job it was doing fails with the error [`COPROCESSOR_JOB_EXITED`] and the program
+[`assert`] fails, the job it was doing fails with the error [`COPROCESSOR_JOB_EXITED`] and the program
 has ended: the host loads it again.  An interrupt it has no handler for (a `BRK`, say) fails the job
 with [`COPROCESSOR_JOB_TRAPPED`].
 

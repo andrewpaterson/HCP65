@@ -145,7 +145,7 @@ operands are under 2<sup>32</sup>: a constant that is, a 32 bit value converted,
 with one, or one shifted right by 32 or more, as in `(x & 0xFFFFFFFF) * (y >> 32)`
 (`#!case TestCPP816WideMultiplies`, which calls both 64 bit routines).  It calls one of the 16 bit
 ones when both 32 bit operands are a `sext` or `zext` of 16 bits or fewer, or a constant that
-fits (under 2<sup>16</sup>, or from -32768), as in `(int32)x * y` of two `int16`s: four byte
+fits (under 2<sup>16</sup>, or from -32768), as in `(int32)x * y` of two [`int16`]s: four byte
 products, where `R816_Mul32` of two negative values is ten
 ([W65C816](../w65c816.md#arithmetic), `#!case TestIR816BackendMultiplyWide16`).
 
