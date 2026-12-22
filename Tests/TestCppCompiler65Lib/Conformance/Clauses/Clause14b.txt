@@ -714,6 +714,83 @@ int main()
 	return r;
 }
 
+### TempSpecialisationStaticDefinedOutside | 15 | 14.5.5.3 [temp.class.spec.mfunc] p1, 14.5.1.3 [temp.static] p1: a static data member of a partial specialisation defined outside it is the specialisation's, each instance having its own, whether the primary template has a member of the name or not
+template<class T> struct A { static const int n; };
+template<class T> struct A<T*> { static const int n; static int m; };
+template<class T> const int A<T>::n = 5;
+template<class T> const int A<T*>::n = 1 + sizeof(T);
+template<class T> int A<T*>::m = 3;
+int main()
+{
+	int r = 0;
+	A<short*>::m += 1;
+	if (A<char*>::n == 2) r += 1;
+	if (A<char>::n == 5) r += 2;
+	if (A<short*>::m == 4) r += 4;
+	if (A<int*>::m == 3) r += 8;
+	return r;
+}
+
+### TempSpecialisationMemberClassFunctionDefinedOutside | 15 | 14.5.5.3 [temp.class.spec.mfunc] p1: a member function of a partial specialisation's member class, defined outside it, is that class's: where the primary template has a member class of the name too, and where it has none
+template<class T> struct A { struct In { int v; int G(); }; };
+template<class T> struct A<T*> { struct In { int w; int G(); int H(); }; };
+template<class T> int A<T>::In::G() { return v + 1; }
+template<class T> int A<T*>::In::G() { return w + sizeof(T); }
+template<class T> int A<T*>::In::H() { return w * 2; }
+template<class T> struct B { };
+template<class T> struct B<T*> { struct In { int v; int G(); }; };
+template<class T> int B<T*>::In::G() { return v + sizeof(T); }
+int main()
+{
+	int r = 0;
+	A<char*>::In i;
+	i.w = 4;
+	A<char>::In j;
+	j.v = 2;
+	typename B<char*>::In k;
+	k.v = 6;
+	if (i.G() == 5) r += 1;
+	if (j.G() == 3) r += 2;
+	if (i.H() == 8) r += 4;
+	if (k.G() == 7) r += 8;
+	return r;
+}
+
+### TempSpecialisationMembersOfPackDefinedOutside | 7 | 14.5.5.3 [temp.class.spec.mfunc] p1: the static data member and the member class's function of a partial specialisation with a pack, defined outside it
+template<class T, class... R> struct A { };
+template<class T, class... R> struct A<T*, R...> { static const int n; struct In { int G(); }; int F(); };
+template<class T, class... R> const int A<T*, R...>::n = 1 + sizeof...(R);
+template<class T, class... R> int A<T*, R...>::In::G() { return sizeof(T) + sizeof...(R); }
+template<class T, class... R> int A<T*, R...>::F() { return 5; }
+int main()
+{
+	int r = 0;
+	typename A<char*, int, int>::In i;
+	A<char*> a;
+	if (A<char*, int>::n == 2) r += 1;
+	if (i.G() == 3) r += 2;
+	if (a.F() == 5) r += 4;
+	return r;
+}
+
+### TempSpecialisationMemberOtherParameterNames | 7 | 14.5.5.3 [temp.class.spec.mfunc] p1: a member of a partial specialisation defined outside it may name the template parameters otherwise than the specialisation does: its template argument list is the specialisation's all the same
+template<class T> struct A { int F(); static int s; };
+template<class T> struct A<T*> { int F(); static int s; };
+template<class T> int A<T>::F() { return 1; }
+template<class U> int A<U*>::F() { return 2 + sizeof(U); }
+template<class V> int A<V>::s = 4;
+template<class W> int A<W*>::s = 6;
+int main()
+{
+	int r = 0;
+	A<char*> a;
+	A<char> b;
+	if (a.F() == 3) r += 1;
+	if (b.F() == 1) r += 2;
+	if (A<char*>::s == 6 && A<char>::s == 4) r += 4;
+	return r;
+}
+
 ### TempTemplateParameterStaticMember | 31 | 14.1 [temp.param] p1, 3.4.3.1 [class.qual] p1: C<A>::V, C a template template parameter, is that instance's static data member, enumerator or typedef
 template<class M> class W { public: static const int V = sizeof(M); static int n; enum { E = 7 }; typedef M Type; };
 template<class M> int W<M>::n = 3;
