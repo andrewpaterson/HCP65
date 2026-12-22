@@ -8,7 +8,7 @@
 //\SPRITES.EXE: Maki walking on a stage, drawn with the screen's calls (HCP65User.h), to show them and for
 //TestHCP65KernalConsole to look at.  On black in 640x480:
 //  "HCP65 sprites" at (8, 12), in the console's font: each letter a transparent image from its SFT container.
-//  The stage (\SPRITES\STAGE.SFT, an opaque 640 by 400, each pixel the colour its bits are: SFTColours in palette 0)
+//  The stage (\SPRITES\STAGE.SFT, an opaque 640 by 400, each pixel the colour its bits are: SFTColours in a palette asked for, guiSpritesStagePalette)
 //  at (0, SPRITES_STAGE_Y).
 //  Maki (\SPRITES\MAKI.SFT, a container of its palette, which goes in a palette asked for (guiSpritesMakiPalette), and transparent 84
 //  by 182 frames: standing then six walking, facing right, then the same facing left) standing on it, in the middle to
