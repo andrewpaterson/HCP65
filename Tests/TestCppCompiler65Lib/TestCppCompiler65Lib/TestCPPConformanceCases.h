@@ -3794,6 +3794,128 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"int main() { void (*p)() noexcept = f; void (*q)() noexcept = p; void (*r)() = q; return noexcept(q()) + !noexcept(r()) * 2 + noexcept((*p)()) * 4 + 195; }\n"
 	},
 	{
+		"PointerLocalLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"int main() { void (*p)() noexcept = f; return 1; }\n"
+	},
+	{
+		"PointerLocalBracedLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"int main() { void (*p)() noexcept{f}; return 1; }\n"
+	},
+	{
+		"PointerLocalFromPointerLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"int main() { void (*q)() = f; void (*p)() noexcept = q; return 1; }\n"
+	},
+	{
+		"ReferenceLocalLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"int main() { void (&r)() noexcept = f; return 1; }\n"
+	},
+	{
+		"MemberPointerLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"struct S { void m(); };\n"
+		"void (S::*p)() noexcept = &S::m;\n"
+		"int main() { return 1; }\n"
+	},
+	{
+		"MemberPointerLocalLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"struct S { void m(); };\n"
+		"int main() { void (S::*p)() noexcept = &S::m; return 1; }\n"
+	},
+	{
+		"MemberPointerAssignedLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"struct S { void m(); };\n"
+		"int main() { void (S::*p)() noexcept = 0; p = &S::m; return 1; }\n"
+	},
+	{
+		"PointerArgumentLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"void take(void (*p)() noexcept);\n"
+		"int main() { take(f); return 1; }\n"
+	},
+	{
+		"PointerConstructorArgumentLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"struct S { S(void (*p)() noexcept) {} };\n"
+		"int main() { S s(f); return 1; }\n"
+	},
+	{
+		"MemberPointerArgumentLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"struct S { void m(); };\n"
+		"void take(void (S::*p)() noexcept);\n"
+		"int main() { take(&S::m); return 1; }\n"
+	},
+	{
+		"PointerDefaultArgumentLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"void take(void (*p)() noexcept = f) {}\n"
+		"int main() { take(); return 1; }\n"
+	},
+	{
+		"PointerReturnedLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"void (*give())() noexcept { return f; }\n"
+		"int main() { return 1; }\n"
+	},
+	{
+		"ReferenceReturnedLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"void (&give())() noexcept { return f; }\n"
+		"int main() { return 1; }\n"
+	},
+	{
+		"PointerTrailingReturnLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"auto give() -> void (*)() noexcept { return f; }\n"
+		"int main() { return 1; }\n"
+	},
+	{
+		"PointerMemberInitialiserLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"struct S { void (*p)() noexcept; S() : p(f) {} };\n"
+		"int main() { S s; return 1; }\n"
+	},
+	{
+		"PointerDefaultMemberInitialiserLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f();\n"
+		"struct S { void (*p)() noexcept = f; };\n"
+		"int main() { S s; return 1; }\n"
+	},
+	{
+		"PointerDynamicLooserRefused", CONFORMANCE_REFUSED,	//15.4/5
+		"void f() throw(int);\n"
+		"int main() { void (*p)() throw() = f; return 1; }\n"
+	},
+	{
+		"PointerSpecificationGiven", 7,	//15.4/5
+		"void f() noexcept {}\n"
+		"void g(long) {}\n"
+		"void g(int) noexcept {}\n"
+		"struct S\n"
+		"{\n"
+		"	void (*p)() noexcept = f;\n"
+		"	void (*q)() noexcept;\n"
+		"	void (&r)() noexcept;\n"
+		"	void (S::*m)() noexcept;\n"
+		"	void M() noexcept {}\n"
+		"	S() : q(f), r(f), m(&S::M) {}\n"
+		"};\n"
+		"int take(void (*p)() noexcept = f, void (*h)(int) noexcept = g) { p(); h(1); return 4; }\n"
+		"auto give() -> void (*)() noexcept { return f; }\n"
+		"void (&giveR())() noexcept { return f; }\n"
+		"void (S::*giveM())() noexcept { return &S::M; }\n"
+		"int main() { S s; (s.*s.m)(); s.p(); s.q(); s.r(); give()(); giveR()(); (s.*giveM())(); return take() + 3; }\n"
+	},
+	{
+		"PointerDynamicSpecificationGiven", 5,	//15.4/5
+		"void f() throw(int) {}\n"
+		"void g() throw() {}\n"
+		"void take(void (*p)() throw(int, long)) { p(); }\n"
+		"int main() { void (*p)() throw(int, long) = f; take(f); take(g); p = g; return 5; }\n"
+	},
+	{
 		"CatchIncompleteRefused", CONFORMANCE_REFUSED,	//15.3/1
 		"struct I;\n"
 		"int main() { try { } catch (I) { } return 1; }\n"
