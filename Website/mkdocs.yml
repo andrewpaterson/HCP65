@@ -253,6 +253,7 @@ nav:
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md
           - Files: libraries/baselib/files.md
           - Chunk and Pack Files: libraries/baselib/pack-files.md
+          - The FAT File System: libraries/baselib/fat.md
           - The Codabase: libraries/baselib/codabase.md
       - StandardLib:
           - libraries/standardlib/index.md
