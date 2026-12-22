@@ -1281,3 +1281,61 @@ int main()
 	delete[] a;
 	return r;
 }
+
+### StaticCastValueToReference | 127 | 5.2.9 [expr.static.cast] p4, 8.5.3 [dcl.init.ref] p5: static_cast of a value of the type referred to, to a const reference or an rvalue reference, binds a temporary holding it; of an lvalue or of what a function returns by reference, it is the object itself
+int&& Pass(int& x) { return static_cast<int&&>(x); }
+int Value() { return 9; }
+enum E { A = 3 };
+int main()
+{
+	int r = 0;
+	const int& a = static_cast<const int&>(5);
+	int&& b = static_cast<int&&>(6);
+	if (a == 5 && b == 6) r += 1;
+	b = 8;
+	if (b == 8 && a == 5) r += 2;
+	int x = 1;
+	int&& c = static_cast<int&&>(x);
+	c = 2;
+	if (x == 2 && &c == &x) r += 4;
+	int&& d = static_cast<int&&>(Pass(x));
+	d = 3;
+	if (x == 3) r += 8;
+	const int& e = static_cast<const int&>(x);
+	if (&e == &x) r += 16;
+	if (static_cast<const int&>(Value()) == 9 && static_cast<int&&>(x + 4) == 7) r += 32;
+	const E& f = static_cast<const E&>(A);
+	char* p = 0;
+	char* const& g = static_cast<char* const&>(p + 0);
+	if (f == A && g == 0 && (const int&)7 == 7) r += 64;
+	return r;
+}
+
+### MemberPointerOfBaseField | 63 | 5.3.1 [expr.unary.op] p3: &D::m of a field a base B declares is a pointer to a member of B, whatever class names it: its type, its value in B and in D, through a second base, an anonymous union and a virtual base
+template<class T, class U> struct Same { enum { V = 0 }; };
+template<class T> struct Same<T, T> { enum { V = 1 }; };
+struct A { char pad[6]; int a; };
+struct B { int i; int j; union { int u; char c; }; };
+struct D : A, B { int k; };
+struct V { int v; };
+struct W : virtual V { int w; };
+int D::* gp = &D::j;
+int B::* gq = &D::j;
+template<class C, class M> int Offset(M C::* p, C& c) { return (int)((char*)&(c.*p) - (char*)&c); }
+int main()
+{
+	int r = 0;
+	D d; d.a = 1; d.i = 2; d.j = 3; d.u = 5; d.k = 4;
+	W w; w.v = 9; w.w = 8;
+	if (Same<decltype(&D::j), int B::*>::V && Same<decltype(&D::k), int D::*>::V && Same<decltype(&D::a), int A::*>::V && Same<decltype(&D::u), int B::*>::V) r += 1;
+	int D::* p = &D::j;
+	if (d.*p == 3 && d.*gp == 3 && d.*gq == 3) r += 2;
+	int D::* pa = &D::a; int D::* pk = &D::k; int D::* pu = &D::u;
+	if (d.*pa == 1 && d.*pk == 4 && d.*pu == 5) r += 4;
+	B& b = d;
+	if (b.*(&D::i) == 2 && Offset(&D::j, b) == (int)sizeof(int)) r += 8;
+	int V::* pv = &W::v;
+	if (w.*pv == 9 && Same<decltype(&W::v), int V::*>::V) r += 16;
+	if (p == gp && gq == &B::j && p != pk) r += 32;
+	return r;
+}

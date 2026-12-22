@@ -734,3 +734,32 @@ int main()
 	if ((ll < ul) == (sizeof(long long) > sizeof(long)) && ll < u) r += 16;
 	return r;
 }
+
+### ConvExplicitDirectInitialisation | 63 | 13.3.1.5 [over.match.conv] p1, 12.3.2 [class.conv.fct] p2: a direct initialisation of a number from an object takes the class's explicit conversion function: T x(e) and T x{e} of a local, a global, a static local and a const, a member's initialiser, and new T(e)
+struct E { explicit operator bool() const { return true; } explicit operator int() const { return 7; } };
+E ge;
+bool gb(ge);
+int gi{ge};
+struct M { bool b; int i; M(const E& e) : b(e), i{e} { } };
+int main()
+{
+	E e;
+	bool t(e); int i(e); int j{e}; bool u{e};
+	M m(e);
+	bool* p = new bool(e); int* q = new int{e};
+	static int s(e);
+	const int c(e);
+	int r = 0;
+	if (t && u) r += 1;
+	if (i == 7 && j == 7) r += 2;
+	if (gb && gi == 7) r += 4;
+	if (m.b && m.i == 7) r += 8;
+	if (*p && *q == 7) r += 16;
+	if (s == 7 && c == 7) r += 32;
+	delete p; delete q;
+	return r;
+}
+
+### ConvExplicitCopyListInitialisationRefused | REFUSED | 13.3.1.5 [over.match.conv] p1, 8.5.4 [dcl.init.list] p3: = {e} copy initialises, so an explicit conversion function isn't taken
+struct E { explicit operator int() const { return 7; } };
+int main() { E e; int i = {e}; return i; }

@@ -414,3 +414,12 @@ struct P : public B { };
 class D : private B { friend int FD(); public: int M() { D::T t = D::s + D::K; return t; } };
 int FD() { D::T t = D::s + D::K; return t; }
 int main() { P::T x = P::s + P::K; B::T y = B::s + B::K; D d; return x + y + d.M() + FD() + (sizeof(P::T) == sizeof(int)) * 18; }
+
+### AccessProtectedExampleMemberPointer | 27 | 11.4 [class.protected] p1, 5.3.1 [expr.unary.op] p3: N4140's example, the lines a friend and a member of D2 may write: int B::* from &D2::i, and B::j and D2::j in the friend
+struct B { protected: static int j; int i = 1; };
+int B::j = 2;
+struct D1 : B { };
+struct D2 : B { friend int F(B* pb, D1* p1, D2* p2); int M(B* pb, D1* p1); };
+int F(B* pb, D1* p1, D2* p2) { p2->i = 3; p2->B::i = 4; int B::* q = &D2::i; B::j = 5; D2::j = 6; return p2->i + B::j + D2::j + (q != 0); }
+int D2::M(B* pb, D1* p1) { i = 3; B::i = 4; j = 5; B::j = 6; return i + j; }
+int main() { D2 d; return F(0, 0, &d) + d.M(0, 0); }

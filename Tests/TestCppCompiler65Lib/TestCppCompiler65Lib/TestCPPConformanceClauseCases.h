@@ -3293,6 +3293,39 @@ static const SConformanceCase gasConformanceClause4[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//13.3.1.5 [over.match.conv] p1, 12.3.2 [class.conv.fct] p2: a direct initialisation of a number from an object takes the class's explicit conversion function: T x(e) and T x{e} of a local, a global, a static local and a const, a member's initialiser, and new T(e)
+	{
+		"ConvExplicitDirectInitialisation", 63,
+		"struct E { explicit operator bool() const { return true; } explicit operator int() const { return 7; } };\n"
+		"E ge;\n"
+		"bool gb(ge);\n"
+		"int gi{ge};\n"
+		"struct M { bool b; int i; M(const E& e) : b(e), i{e} { } };\n"
+		"int main()\n"
+		"{\n"
+		"	E e;\n"
+		"	bool t(e); int i(e); int j{e}; bool u{e};\n"
+		"	M m(e);\n"
+		"	bool* p = new bool(e); int* q = new int{e};\n"
+		"	static int s(e);\n"
+		"	const int c(e);\n"
+		"	int r = 0;\n"
+		"	if (t && u) r += 1;\n"
+		"	if (i == 7 && j == 7) r += 2;\n"
+		"	if (gb && gi == 7) r += 4;\n"
+		"	if (m.b && m.i == 7) r += 8;\n"
+		"	if (*p && *q == 7) r += 16;\n"
+		"	if (s == 7 && c == 7) r += 32;\n"
+		"	delete p; delete q;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//13.3.1.5 [over.match.conv] p1, 8.5.4 [dcl.init.list] p3: = {e} copy initialises, so an explicit conversion function isn't taken
+	{
+		"ConvExplicitCopyListInitialisationRefused", CONFORMANCE_REFUSED,
+		"struct E { explicit operator int() const { return 7; } };\n"
+		"int main() { E e; int i = {e}; return i; }\n"
+	},
 	//4.5 [conv.prom] p3, p5: an enumeration and a bit-field promote to the first of int and unsigned int that holds all their values, and a bit-field neither holds isn't promoted
 	{
 		"ConvPromotionWidths", 63,
@@ -9331,6 +9364,68 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	P* a = new P[5];\n"
 		"	if (((size_t)a & 7) == 0 && sizeof(P) == 8) r += 16;\n"
 		"	delete[] a;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//5.2.9 [expr.static.cast] p4, 8.5.3 [dcl.init.ref] p5: static_cast of a value of the type referred to, to a const reference or an rvalue reference, binds a temporary holding it; of an lvalue or of what a function returns by reference, it is the object itself
+	{
+		"StaticCastValueToReference", 127,
+		"int&& Pass(int& x) { return static_cast<int&&>(x); }\n"
+		"int Value() { return 9; }\n"
+		"enum E { A = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	const int& a = static_cast<const int&>(5);\n"
+		"	int&& b = static_cast<int&&>(6);\n"
+		"	if (a == 5 && b == 6) r += 1;\n"
+		"	b = 8;\n"
+		"	if (b == 8 && a == 5) r += 2;\n"
+		"	int x = 1;\n"
+		"	int&& c = static_cast<int&&>(x);\n"
+		"	c = 2;\n"
+		"	if (x == 2 && &c == &x) r += 4;\n"
+		"	int&& d = static_cast<int&&>(Pass(x));\n"
+		"	d = 3;\n"
+		"	if (x == 3) r += 8;\n"
+		"	const int& e = static_cast<const int&>(x);\n"
+		"	if (&e == &x) r += 16;\n"
+		"	if (static_cast<const int&>(Value()) == 9 && static_cast<int&&>(x + 4) == 7) r += 32;\n"
+		"	const E& f = static_cast<const E&>(A);\n"
+		"	char* p = 0;\n"
+		"	char* const& g = static_cast<char* const&>(p + 0);\n"
+		"	if (f == A && g == 0 && (const int&)7 == 7) r += 64;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//5.3.1 [expr.unary.op] p3: &D::m of a field a base B declares is a pointer to a member of B, whatever class names it: its type, its value in B and in D, through a second base, an anonymous union and a virtual base
+	{
+		"MemberPointerOfBaseField", 63,
+		"template<class T, class U> struct Same { enum { V = 0 }; };\n"
+		"template<class T> struct Same<T, T> { enum { V = 1 }; };\n"
+		"struct A { char pad[6]; int a; };\n"
+		"struct B { int i; int j; union { int u; char c; }; };\n"
+		"struct D : A, B { int k; };\n"
+		"struct V { int v; };\n"
+		"struct W : virtual V { int w; };\n"
+		"int D::* gp = &D::j;\n"
+		"int B::* gq = &D::j;\n"
+		"template<class C, class M> int Offset(M C::* p, C& c) { return (int)((char*)&(c.*p) - (char*)&c); }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	D d; d.a = 1; d.i = 2; d.j = 3; d.u = 5; d.k = 4;\n"
+		"	W w; w.v = 9; w.w = 8;\n"
+		"	if (Same<decltype(&D::j), int B::*>::V && Same<decltype(&D::k), int D::*>::V && Same<decltype(&D::a), int A::*>::V && Same<decltype(&D::u), int B::*>::V) r += 1;\n"
+		"	int D::* p = &D::j;\n"
+		"	if (d.*p == 3 && d.*gp == 3 && d.*gq == 3) r += 2;\n"
+		"	int D::* pa = &D::a; int D::* pk = &D::k; int D::* pu = &D::u;\n"
+		"	if (d.*pa == 1 && d.*pk == 4 && d.*pu == 5) r += 4;\n"
+		"	B& b = d;\n"
+		"	if (b.*(&D::i) == 2 && Offset(&D::j, b) == (int)sizeof(int)) r += 8;\n"
+		"	int V::* pv = &W::v;\n"
+		"	if (w.*pv == 9 && Same<decltype(&W::v), int V::*>::V) r += 16;\n"
+		"	if (p == gp && gq == &B::j && p != pk) r += 32;\n"
 		"	return r;\n"
 		"}\n"
 	},
@@ -16225,6 +16320,17 @@ static const SConformanceCase gasConformanceClause11[] =
 		"class D : private B { friend int FD(); public: int M() { D::T t = D::s + D::K; return t; } };\n"
 		"int FD() { D::T t = D::s + D::K; return t; }\n"
 		"int main() { P::T x = P::s + P::K; B::T y = B::s + B::K; D d; return x + y + d.M() + FD() + (sizeof(P::T) == sizeof(int)) * 18; }\n"
+	},
+	//11.4 [class.protected] p1, 5.3.1 [expr.unary.op] p3: N4140's example, the lines a friend and a member of D2 may write: int B::* from &D2::i, and B::j and D2::j in the friend
+	{
+		"AccessProtectedExampleMemberPointer", 27,
+		"struct B { protected: static int j; int i = 1; };\n"
+		"int B::j = 2;\n"
+		"struct D1 : B { };\n"
+		"struct D2 : B { friend int F(B* pb, D1* p1, D2* p2); int M(B* pb, D1* p1); };\n"
+		"int F(B* pb, D1* p1, D2* p2) { p2->i = 3; p2->B::i = 4; int B::* q = &D2::i; B::j = 5; D2::j = 6; return p2->i + B::j + D2::j + (q != 0); }\n"
+		"int D2::M(B* pb, D1* p1) { i = 3; B::i = 4; j = 5; B::j = 6; return i + j; }\n"
+		"int main() { D2 d; return F(0, 0, &d) + d.M(0, 0); }\n"
 	},
 };
 
