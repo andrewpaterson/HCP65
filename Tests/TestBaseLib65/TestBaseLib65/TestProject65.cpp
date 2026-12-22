@@ -62,7 +62,8 @@
 #define TEST_PROJECT65_MAX_STEPS		6000000000ULL
 
 //The tests kept in though they run past TEST_PROJECT65_MAX_STEPS, each with the instructions it may run instead (on
-//either processor).  TestRichView runs 6,500 to 7,000 million on the W65C816 (2026-12-22; 27.6G cycles).
+//either processor).  TestRichView ran 6,500 to 7,000 million on the W65C816 (2026-12-22; 27.6G cycles), and 5,000 to
+//5,500 million (20.3G cycles) once CommonLibraries 969adc642, 0cad3fd91 and c06d2279e made drawing faster there.
 struct STestProject65Steps
 {
 	const char*	szTest;
