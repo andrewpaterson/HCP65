@@ -49,8 +49,8 @@ hand assembled program, and the kernal's boot and Blitter tests assert that it w
 
 ## Entry and exit
 
-There is no compiler support for interrupt handlers (the `interrupt` attribute is step 8 of
-[`CppCompilerLib/W65C816.txt`], not built), so the entry and exit are assembly, `KernalIrq` in
+There is no compiler support for interrupt handlers (the `interrupt` attribute is planned in
+[`CppCompilerLib/W65C816.txt`] but not built), so the entry and exit are assembly, `KernalIrq` in
 [`Start.asm`]; the C++ is reached by `jsl` once the registers are saved.  Compiled code sets its own D and
 doesn't use DBR, so the entry only saves and restores them.
 
@@ -188,5 +188,5 @@ modplay plays, and checks it was reset and that main memory never saw contention
   deferred during one would wait for the next SD read.  The copy also polls the board's count rather than waiting
   for its interrupt.
 - `BRK` and `ABORT` return at once.
-- C interrupt handlers in the compiler (W65C816.txt step 8) aren't built; the entry and exit stay assembly.
+- C interrupt handlers in the compiler aren't built; the entry and exit stay assembly.
 - The LCD and SNES Board's driver doesn't use interrupts.
