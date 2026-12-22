@@ -21312,6 +21312,33 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> struct C { static constexpr float f = T::g(); };\n"
 		"int main() { float v = C<S>::f; return (int)v; }\n"
 	},
+	//14.8.2 [temp.deduct] p8: a parameter the call leaves to its default argument is part of the function's type, so one that can't be formed with the deduced arguments passes the template over
+	{
+		"TempSfinaeDefaultedParameter", 15,
+		"struct P { int m; typedef int X; };\n"
+		"template<class T> int S(T t, typename T::X* = 0) { return 2; }\n"
+		"int S(...) { return 6; }\n"
+		"template<class T> int D(T t, decltype(t.m)* = 0) { return 3; }\n"
+		"int D(...) { return 7; }\n"
+		"template<class T> int R(T& t, decltype(t)* = 0) { return 1; }\n"
+		"int R(...) { return 5; }\n"
+		"template<bool B, class T = void> struct EnableIf { };\n"
+		"template<class T> struct EnableIf<true, T> { typedef T Type; };\n"
+		"template<class T> int E(T t, typename EnableIf<sizeof(T) == 1>::Type* = 0) { return 1; }\n"
+		"template<class T> int E(T t, typename EnableIf<sizeof(T) != 1>::Type* = 0) { return 2; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	int i = 0;\n"
+		"	P p;\n"
+		"	p.m = 0;\n"
+		"	if (S(1) == 6 && S(p) == 2) r += 1;\n"
+		"	if (D(i) == 7 && D(p) == 3) r += 2;\n"
+		"	if (R(i) == 5) r += 4;\n"
+		"	if (E((char)1) == 1 && E(1L) == 2) r += 8;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

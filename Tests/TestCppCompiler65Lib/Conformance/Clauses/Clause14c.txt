@@ -784,3 +784,28 @@ int main() { return (int)C<int>::f; }
 struct S { static float g() { return 2.0f; } };
 template<class T> struct C { static constexpr float f = T::g(); };
 int main() { float v = C<S>::f; return (int)v; }
+
+### TempSfinaeDefaultedParameter | 15 | 14.8.2 [temp.deduct] p8: a parameter the call leaves to its default argument is part of the function's type, so one that can't be formed with the deduced arguments passes the template over
+struct P { int m; typedef int X; };
+template<class T> int S(T t, typename T::X* = 0) { return 2; }
+int S(...) { return 6; }
+template<class T> int D(T t, decltype(t.m)* = 0) { return 3; }
+int D(...) { return 7; }
+template<class T> int R(T& t, decltype(t)* = 0) { return 1; }
+int R(...) { return 5; }
+template<bool B, class T = void> struct EnableIf { };
+template<class T> struct EnableIf<true, T> { typedef T Type; };
+template<class T> int E(T t, typename EnableIf<sizeof(T) == 1>::Type* = 0) { return 1; }
+template<class T> int E(T t, typename EnableIf<sizeof(T) != 1>::Type* = 0) { return 2; }
+int main()
+{
+	int r = 0;
+	int i = 0;
+	P p;
+	p.m = 0;
+	if (S(1) == 6 && S(p) == 2) r += 1;
+	if (D(i) == 7 && D(p) == 3) r += 2;
+	if (R(i) == 5) r += 4;
+	if (E((char)1) == 1 && E(1L) == 2) r += 8;
+	return r;
+}
