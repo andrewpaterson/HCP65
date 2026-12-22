@@ -18020,6 +18020,25 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct S { int operator+(int a, int b) const { return a + b; } };\n"
 		"int main() { S s; return s + 1; }\n"
 	},
+	//13.5 [over.oper] p8, 13.5.2 [over.binary] p1: a member operator+ with two parameters is refused where it is declared, though nothing uses it
+	{
+		"OverOperatorArityUnusedRefused", CONFORMANCE_REFUSED,
+		"struct S { int operator+(int a, int b) const { return a + b; } };\n"
+		"int main() { return 4; }\n"
+	},
+	//13.5 [over.oper] p8, 13.5.1 [over.unary] p1: an operator! that is no member has one parameter
+	{
+		"OverOperatorArityNonMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"bool operator!(S a, S b) { return a.v == b.v; }\n"
+		"int main() { return 4; }\n"
+	},
+	//13.5 [over.oper] p6: an operator function is a non-static member function or a non-member function
+	{
+		"OverOperatorStaticMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { static int operator-(S s) { return 3; } };\n"
+		"int main() { return 4; }\n"
+	},
 	//13.5.4 [over.call] p1: operator() may have any number of parameters, and default arguments
 	{
 		"OverOperatorCallDefaultArgument", 7,

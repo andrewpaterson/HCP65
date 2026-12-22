@@ -668,6 +668,19 @@ int main() { S s; return s + 2; }
 struct S { int operator+(int a, int b) const { return a + b; } };
 int main() { S s; return s + 1; }
 
+### OverOperatorArityUnusedRefused | REFUSED | 13.5 [over.oper] p8, 13.5.2 [over.binary] p1: a member operator+ with two parameters is refused where it is declared, though nothing uses it
+struct S { int operator+(int a, int b) const { return a + b; } };
+int main() { return 4; }
+
+### OverOperatorArityNonMemberRefused | REFUSED | 13.5 [over.oper] p8, 13.5.1 [over.unary] p1: an operator! that is no member has one parameter
+struct S { int v; };
+bool operator!(S a, S b) { return a.v == b.v; }
+int main() { return 4; }
+
+### OverOperatorStaticMemberRefused | REFUSED | 13.5 [over.oper] p6: an operator function is a non-static member function or a non-member function
+struct S { static int operator-(S s) { return 3; } };
+int main() { return 4; }
+
 ### OverOperatorCallDefaultArgument | 7 | 13.5.4 [over.call] p1: operator() may have any number of parameters, and default arguments
 struct S
 {
