@@ -371,3 +371,87 @@ int main() { int x; D d; return d.f(&x); }
 struct B { int f(int) const { return 1; } };
 struct D : B { using B::f; int f(int) { return 2; } };
 int main() { const D d = D(); return d.f(0); }
+
+### DclEnumDefinedOutsideItsScope | 31 | 7.2 [dcl.enum] p2, p10, 3.3.7 [basic.scope.class] p1: an enum a class or a namespace declares and that is defined outside it is its member: an unscoped one's enumerators are the class's or the namespace's names, and their values name its members
+struct A { enum E : int; enum class F; static const int k = 5; E e; F f; int G(); };
+enum A::E : int { e1 = 3, e2 = k + 1 };
+enum class A::F { f1 = 4 };
+int A::G() { return e2; }
+namespace N { enum E : int; enum class F : char; }
+enum N::E : int { e1 = 7 };
+enum class N::F : char { f1 = 8 };
+int main()
+{
+	A a;
+	int r = 0;
+	a.e = A::e1;
+	a.f = A::F::f1;
+	if (a.e == 3 && (int)a.f == 4) r += 1;
+	if (A::e2 == 6 && A::E::e2 == 6 && a.G() == 6) r += 2;
+	if (N::e1 == 7 && N::E::e1 == 7) r += 4;
+	if ((int)N::F::f1 == 8 && sizeof(N::F) == 1) r += 8;
+	if (a.e1 == 3) r += 16;
+	return r;
+}
+
+### DclEnumDefinedOutsideNotGlobalRefused | REFUSED | 7.2 [dcl.enum] p10: the enumerators of an enum defined outside its class are the class's names, not the names of the scope the definition is written in
+struct A { enum E : int; };
+enum A::E : int { e1 = 3 };
+int main()
+{
+	return e1;
+}
+
+### DclEnumDefinedOutsideNamespaceNotGlobalRefused | REFUSED | 7.2 [dcl.enum] p10: nor those of an enum defined outside its namespace
+namespace N { enum E : int; }
+enum N::E : int { e1 = 3 };
+int main()
+{
+	return e1;
+}
+
+### DclEnumDefinedOutsideTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: an enum is defined once
+struct A { enum E : int; };
+enum A::E : int { e1 = 3 };
+enum A::E : int { e2 = 4 };
+int main()
+{
+	return 0;
+}
+
+### DclEnumDefinedTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: an enum is defined once, in its own scope too
+enum E { a };
+enum E { b };
+int main()
+{
+	return 0;
+}
+
+### DclEnumDefinedOutsideOtherTypeRefused | REFUSED | 7.2 [dcl.enum] p3: the definition has the underlying type the declaration gave
+struct A { enum E : int; };
+enum A::E : char { e1 = 3 };
+int main()
+{
+	return 0;
+}
+
+### DclEnumDefinedOutsideNotDeclaredRefused | REFUSED | 7.2 [dcl.enum] p1: a qualified name in an enum's definition names an enum its class declared
+struct A { };
+enum A::E : int { e1 = 3 };
+int main()
+{
+	return 0;
+}
+
+### DclEnumDefinedInTheirOwnScopes | 19 | 7.2 [dcl.enum] p3, 3.3.1 [basic.scope.declarative] p4: an enum declared and then defined, and enums of one name in different scopes, are each defined once
+enum E : int;
+enum E : int { a = 2 };
+enum class F;
+enum class F { b = 3 };
+struct S { enum G { c = 4 }; };
+int Fn() { enum E { z = 9 }; return z; }
+int main()
+{
+	enum E { q = 1 };
+	return a + (int)F::b + S::c + q + Fn();
+}

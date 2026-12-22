@@ -878,3 +878,39 @@ int main()
 	if (K(i) == 1 && K(&i) == 2 && K<int, int>(&i) == 4) r += 64;
 	return r;
 }
+
+### TempMemberEnumDefinedOutside | 31 | 14.5.1.4 [temp.mem.enum] p1: a class template's member enum declared in the class is defined outside it; each instance's enumerators are worked out from it with the instance's arguments, under the definition's own parameter names (g++ 13 returns 31, and its -pedantic calls it an enumeration template; clang 18 refuses the enumerator that names the class's static member, "it has not yet been instantiated")
+template<class T> struct A { enum E : int; enum class F : char; static const int k = 5; int G(); E e; };
+template<class U> enum A<U>::E : int { e1 = 3, e2 = A<U>::k + 1, e3 = sizeof(U) };
+template<class U> enum class A<U>::F : char { f1 = 4, f2 = A<U>::e2 };
+template<class T> int A<T>::G() { return A<T>::e2 + (int)A<T>::F::f2; }
+int Take(A<int>::E e) { return 1; }
+int Take(A<char>::E e) { return 2; }
+int main()
+{
+	A<int> a;
+	int r = 0;
+	if (a.G() == 12) r += 1;
+	if (A<char>::e1 == 3 && A<int>::E::e2 == 6) r += 2;
+	if (sizeof(A<int>::F) == 1 && (int)A<long>::F::f1 == 4) r += 4;
+	if (Take(A<int>::e1) == 1 && Take(A<char>::e1) == 2) r += 8;
+	a.e = A<int>::e2;
+	if (a.e == 6 && A<char>::e3 == 1 && A<char[3]>::e3 == 3) r += 16;
+	return r;
+}
+
+### TempMemberEnumNotDeclaredInClassBodyRefused | REFUSED | 14.5.1.4 [temp.mem.enum] p1, 3.3.2 [basic.scope.pdecl] p3: an enumerator of a member enum defined after the class isn't declared in the class's own body
+template<class T> struct A { enum E : int; int G() { return e1; } };
+template<class T> enum A<T>::E : int { e1 = 3 };
+int main()
+{
+	A<int> a;
+	return a.G();
+}
+
+### TempEnumTemplateRefused | REFUSED | 14 [temp] p1: a template declaration declares a class, a function, a variable or an alias, or defines a member of a class template: an enum with a name of its own is none
+template<class T> enum E { a };
+int main()
+{
+	return 0;
+}

@@ -11760,6 +11760,106 @@ static const SConformanceCase gasConformanceClause7[] =
 		"struct D : B { using B::f; int f(int) { return 2; } };\n"
 		"int main() { const D d = D(); return d.f(0); }\n"
 	},
+	//7.2 [dcl.enum] p2, p10, 3.3.7 [basic.scope.class] p1: an enum a class or a namespace declares and that is defined outside it is its member: an unscoped one's enumerators are the class's or the namespace's names, and their values name its members
+	{
+		"DclEnumDefinedOutsideItsScope", 31,
+		"struct A { enum E : int; enum class F; static const int k = 5; E e; F f; int G(); };\n"
+		"enum A::E : int { e1 = 3, e2 = k + 1 };\n"
+		"enum class A::F { f1 = 4 };\n"
+		"int A::G() { return e2; }\n"
+		"namespace N { enum E : int; enum class F : char; }\n"
+		"enum N::E : int { e1 = 7 };\n"
+		"enum class N::F : char { f1 = 8 };\n"
+		"int main()\n"
+		"{\n"
+		"	A a;\n"
+		"	int r = 0;\n"
+		"	a.e = A::e1;\n"
+		"	a.f = A::F::f1;\n"
+		"	if (a.e == 3 && (int)a.f == 4) r += 1;\n"
+		"	if (A::e2 == 6 && A::E::e2 == 6 && a.G() == 6) r += 2;\n"
+		"	if (N::e1 == 7 && N::E::e1 == 7) r += 4;\n"
+		"	if ((int)N::F::f1 == 8 && sizeof(N::F) == 1) r += 8;\n"
+		"	if (a.e1 == 3) r += 16;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p10: the enumerators of an enum defined outside its class are the class's names, not the names of the scope the definition is written in
+	{
+		"DclEnumDefinedOutsideNotGlobalRefused", CONFORMANCE_REFUSED,
+		"struct A { enum E : int; };\n"
+		"enum A::E : int { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	return e1;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p10: nor those of an enum defined outside its namespace
+	{
+		"DclEnumDefinedOutsideNamespaceNotGlobalRefused", CONFORMANCE_REFUSED,
+		"namespace N { enum E : int; }\n"
+		"enum N::E : int { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	return e1;\n"
+		"}\n"
+	},
+	//3.2 [basic.def.odr] p1: an enum is defined once
+	{
+		"DclEnumDefinedOutsideTwiceRefused", CONFORMANCE_REFUSED,
+		"struct A { enum E : int; };\n"
+		"enum A::E : int { e1 = 3 };\n"
+		"enum A::E : int { e2 = 4 };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//3.2 [basic.def.odr] p1: an enum is defined once, in its own scope too
+	{
+		"DclEnumDefinedTwiceRefused", CONFORMANCE_REFUSED,
+		"enum E { a };\n"
+		"enum E { b };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p3: the definition has the underlying type the declaration gave
+	{
+		"DclEnumDefinedOutsideOtherTypeRefused", CONFORMANCE_REFUSED,
+		"struct A { enum E : int; };\n"
+		"enum A::E : char { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p1: a qualified name in an enum's definition names an enum its class declared
+	{
+		"DclEnumDefinedOutsideNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"struct A { };\n"
+		"enum A::E : int { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p3, 3.3.1 [basic.scope.declarative] p4: an enum declared and then defined, and enums of one name in different scopes, are each defined once
+	{
+		"DclEnumDefinedInTheirOwnScopes", 19,
+		"enum E : int;\n"
+		"enum E : int { a = 2 };\n"
+		"enum class F;\n"
+		"enum class F { b = 3 };\n"
+		"struct S { enum G { c = 4 }; };\n"
+		"int Fn() { enum E { z = 9 }; return z; }\n"
+		"int main()\n"
+		"{\n"
+		"	enum E { q = 1 };\n"
+		"	return a + (int)F::b + S::c + q + Fn();\n"
+		"}\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -20311,6 +20411,48 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	if (H<1, 2, 3>(4) == 34) r += 32;\n"
 		"	if (K(i) == 1 && K(&i) == 2 && K<int, int>(&i) == 4) r += 64;\n"
 		"	return r;\n"
+		"}\n"
+	},
+	//14.5.1.4 [temp.mem.enum] p1: a class template's member enum declared in the class is defined outside it; each instance's enumerators are worked out from it with the instance's arguments, under the definition's own parameter names (g++ 13 returns 31, and its -pedantic calls it an enumeration template; clang 18 refuses the enumerator that names the class's static member, "it has not yet been instantiated")
+	{
+		"TempMemberEnumDefinedOutside", 31,
+		"template<class T> struct A { enum E : int; enum class F : char; static const int k = 5; int G(); E e; };\n"
+		"template<class U> enum A<U>::E : int { e1 = 3, e2 = A<U>::k + 1, e3 = sizeof(U) };\n"
+		"template<class U> enum class A<U>::F : char { f1 = 4, f2 = A<U>::e2 };\n"
+		"template<class T> int A<T>::G() { return A<T>::e2 + (int)A<T>::F::f2; }\n"
+		"int Take(A<int>::E e) { return 1; }\n"
+		"int Take(A<char>::E e) { return 2; }\n"
+		"int main()\n"
+		"{\n"
+		"	A<int> a;\n"
+		"	int r = 0;\n"
+		"	if (a.G() == 12) r += 1;\n"
+		"	if (A<char>::e1 == 3 && A<int>::E::e2 == 6) r += 2;\n"
+		"	if (sizeof(A<int>::F) == 1 && (int)A<long>::F::f1 == 4) r += 4;\n"
+		"	if (Take(A<int>::e1) == 1 && Take(A<char>::e1) == 2) r += 8;\n"
+		"	a.e = A<int>::e2;\n"
+		"	if (a.e == 6 && A<char>::e3 == 1 && A<char[3]>::e3 == 3) r += 16;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//14.5.1.4 [temp.mem.enum] p1, 3.3.2 [basic.scope.pdecl] p3: an enumerator of a member enum defined after the class isn't declared in the class's own body
+	{
+		"TempMemberEnumNotDeclaredInClassBodyRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; int G() { return e1; } };\n"
+		"template<class T> enum A<T>::E : int { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	A<int> a;\n"
+		"	return a.G();\n"
+		"}\n"
+	},
+	//14 [temp] p1: a template declaration declares a class, a function, a variable or an alias, or defines a member of a class template: an enum with a name of its own is none
+	{
+		"TempEnumTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> enum E { a };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
 		"}\n"
 	},
 	//14.6 [temp.res] p2, p3: a dependent qualified name is a type only when typename says so
