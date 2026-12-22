@@ -140,6 +140,54 @@ void TestCPP65JobsProject(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A unit generated again (it missed a function exported while it inlined)
+// is generated from the syntax tree the first time left, in which each
+// template's definition has been given its declaration's default arguments:
+// they aren't taken for ones the definition gives, which are refused.  A
+// member template defined outside its class, and a function template
+// declared and then defined.  [dcl.fct.default] 4 and 6
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65JobsAgainDefaultArguments(void)
+{
+	static const char*	aszUnits[] = { "Input/CPP65/AgainProject/Main.cpp", NULL };
+	CCPP65Builder		cOnce;
+	CCPP65Builder		cTwice;
+	STestCPP65Run		sRun;
+	CCPPTarget*			pcTarget;
+	int					i;
+	bool				bBuilt;
+
+	for (i = 0; i < 2; i++)
+	{
+		pcTarget = (i == 0) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
+		TestCPP65JobsBegin(&cOnce, pcTarget, NULL, aszUnits);
+		AssertTrue(cOnce.Link());
+		AssertString("", cOnce.GetErrors());
+
+		TestCPP65JobsBegin(&cTwice, pcTarget, NULL, aszUnits);
+		cTwice.SetForceImportsMissed(true);
+		bBuilt = cTwice.Link();
+		AssertString("", cTwice.GetErrors());
+		AssertTrue(bBuilt);
+		AssertSize(1, cTwice.NumImportsMissed());
+		TestCPP65JobsAssertSame(&cOnce, &cTwice);
+
+		if (bBuilt && (pcTarget == TestCPPTarget65C64()))
+		{
+			TestCPP65BeginBuilt(&sRun, &cTwice);
+			AssertTrue(TestCPP65Run(&sRun, 1000000) < 1000000);
+			AssertInt(5 + 9 + 1 + 40 + 60, (int32)TestCPP65MPU(&sRun)->GetA());
+			TestCPP65End(&sRun);
+		}
+		cTwice.Kill();
+		cOnce.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // BaseLib's index tree units (their headers' declarations shared by the
 // units through the header index) compiled a unit at a time and by four
 // threads are the same, for both targets.
@@ -347,6 +395,7 @@ void TestCPP65Jobs(void)
 	BeginTests();
 
 	TestCPP65JobsProject();
+	TestCPP65JobsAgainDefaultArguments();
 	TestCPP65JobsBaseLib();
 	TestCPP65JobsUnitReports();
 	TestCPP65JobsFullPathSources();
