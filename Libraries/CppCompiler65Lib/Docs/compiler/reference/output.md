@@ -179,7 +179,8 @@ otherwise:
 | A function with external linkage, both its labels | `.global` |
 | A function declared `__attribute__((weak))`, both its labels | `.weak` |
 | A `static` function, or one in an unnamed namespace | local |
-| A member function of a class without a name or in an unnamed namespace | local |
+| A member function or static data member of a class that is the unit's own ([which are](objects.md#labels-and-equality-across-units)), and the class's vtable and type info | local |
+| A template's instance with an argument that is the unit's own | local |
 | A lambda's function, in a function only this unit writes | local |
 | A global or static data member | `.global` |
 | A `static` global, one in an unnamed namespace, a namespace-scope anonymous union | local |
@@ -236,9 +237,9 @@ program.  These are shared:
 
 A unit writes each of them once however often it uses it, and only if it uses it: an inline
 function or a template nothing in the unit calls isn't written, and a class's vtable is written
-by a unit that makes one of its objects.  A class without a name, or one in an unnamed namespace,
-has its functions local to the unit; how its tables are labelled is on
-[Objects at Run Time](objects.md#labels-and-equality-across-units).
+by a unit that makes one of its objects.  A class that is the unit's own, one without a name or in an
+unnamed namespace say, has its functions and its tables local to the unit
+([Objects at Run Time](objects.md#labels-and-equality-across-units)).
 
 `#!case TestCPP65GeneratorProject` is a project of three units, two of which call
 `CArrayTemplateBase<CTestClass, CArrayBlock>::Get`.  Both write it, and the link map lists the

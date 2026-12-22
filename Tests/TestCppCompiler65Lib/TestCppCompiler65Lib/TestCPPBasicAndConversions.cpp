@@ -677,6 +677,158 @@ void TestCPPBasicLinkageAcrossUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two units whose unnamed namespaces have the same names are two sets of
+// types ([basic.link] p4): each unit's objects call its own functions, by
+// the vtables of a class there, one with a virtual base, one nested in a
+// class there, one local to a static function, and a template's instance
+// for a class there, a lambda or a static variable's address, specialised
+// or not.  An instance's functions and static members, a variable
+// template's instance and an inline function that takes a class there are
+// each unit's own too.  typeid and dynamic_cast tell them apart, and still
+// find a class both units share equal.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPBasicUnnamedNamespaceAcrossUnits(void)
+{
+	CCPPTarget*		apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	CChars			szFirst;
+	CChars			szSecond;
+	uint32			auiResults[35];
+	size			i;
+	size			j;
+
+	//F of each unit's object of a kind, the first's then the second's; the function template's; the static members; what
+	//dynamic_cast finds; then whether each type is equal in the two units: only Base and Base* are.
+	static const uint32	auiExpected[] =
+	{
+		10, 20, 11, 21, 12, 22, 13, 23, 14, 24, 15, 25, 16, 26, 17, 27, 18, 28, 19, 29,
+		16, 26, 15, 25, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+	};
+
+	static const char* szBoth =
+		"namespace std { class type_info { public: bool operator==(const type_info& o) const noexcept; }; }\n"
+		"struct Base { virtual int F() { return 0; } };\n"
+		"template<class T> struct Box : Base { static int gi; int F() { return T::Value(); } };\n"
+		"template<class T> int Box<T>::gi = T::Value() + 1;\n"
+		"template<class T> int Apply() { static int i = T::Value() + 2; return i; }\n"
+		"template<class G> struct Caller : Base { G g; Caller(G h) : g(h) { } int F() { return g(); } };\n"
+		"template<class G> Base* Hold(G g) { static Caller<G> c(g); return &c; }\n"
+		"template<class T> struct Special : Base { int F() { return 0; } };\n"
+		"template<int* P> struct At : Base { int F() { return *P; } };\n"
+		"template<class T> int gtValue = T::Value() + 5;\n"
+		"namespace\n"
+		"{\n"
+		"	struct Hidden : Base { int F() { return 10 * UNIT; } };\n"
+		"	struct Far : virtual Base { int i; int F() { return 0; } };\n"
+		"	struct Further : Far { int F() { return 10 * UNIT + 1; } };\n"
+		"	namespace Inner { struct Outer { struct Nested : Base { int F() { return 10 * UNIT + 2; } }; }; }\n"
+		"	struct Arg { static int Value() { return 10 * UNIT + 4; } };\n"
+		"	enum Enum { EnumValue };\n"
+		"}\n"
+		"template<> struct Special<Arg> : Base { int F() { return 10 * UNIT + 6; } };\n"
+		"static int gsi = 10 * UNIT + 7;\n"
+		"inline int Take(Arg*) { return 10 * UNIT + 8; }\n"
+		"static int (*volatile gpTake)(Arg*) = Take;\n"
+		"namespace\n"
+		"{\n"
+		"	struct Taker : Base { int F() { return gpTake(0); } };\n"
+		"	struct Valuer : Base { int F() { return gtValue<Arg>; } };\n"
+		"}\n"
+		"static Base* Local() { struct Hidden : Base { int F() { return 10 * UNIT + 3; } }; static Hidden h; return &h; }\n"
+		"static Hidden gsHidden;\n"
+		"static Further gsFurther;\n"
+		"static Inner::Outer::Nested gsNested;\n"
+		"static Box<Arg> gsBox;\n"
+		"static Special<Arg> gsSpecial;\n"
+		"static At<&gsi> gsAt;\n"
+		"static Taker gsTaker;\n"
+		"static Valuer gsValuer;\n"
+		"Base* Make(int i)\n"
+		"{\n"
+		"	switch (i)\n"
+		"	{\n"
+		"	case 0: return &gsHidden;\n"
+		"	case 1: return &gsFurther;\n"
+		"	case 2: return &gsNested;\n"
+		"	case 3: return Local();\n"
+		"	case 4: return &gsBox;\n"
+		"	case 5: return Hold([] { return 10 * UNIT + 5; });\n"
+		"	case 6: return &gsSpecial;\n"
+		"	case 7: return &gsAt;\n"
+		"	case 8: return &gsTaker;\n"
+		"	default: return &gsValuer;\n"
+		"	}\n"
+		"}\n"
+		"const std::type_info* Type(int i)\n"
+		"{\n"
+		"	switch (i)\n"
+		"	{\n"
+		"	case 0: return &typeid(Hidden);\n"
+		"	case 1: return &typeid(Hidden*);\n"
+		"	case 2: return &typeid(Enum);\n"
+		"	case 3: return &typeid(Box<Arg>);\n"
+		"	case 4: return &typeid(void(*)(Arg));\n"
+		"	case 5: return &typeid(*Local());\n"
+		"	case 6: return &typeid(int Arg::*);\n"
+		"	case 7: return &typeid(Base);\n"
+		"	default: return &typeid(Base*);\n"
+		"	}\n"
+		"}\n"
+		"int (*Function())() { return Apply<Arg>; }\n"
+		"int* Static() { return &Box<Arg>::gi; }\n"
+		"int IsHidden(Base* p) { return dynamic_cast<Hidden*>(p) != 0; }\n";
+	static const char* szMain =
+		"Base* Make2(int i);\n"
+		"const std::type_info* Type2(int i);\n"
+		"int (*Function2())();\n"
+		"int* Static2();\n"
+		"int main()\n"
+		"{\n"
+		"	volatile unsigned long* pul = (volatile unsigned long*)0x100000;\n"
+		"	for (int i = 0; i < 10; i++)\n"
+		"	{\n"
+		"		Base* volatile p = Make(i);\n"
+		"		Base* volatile q = Make2(i);\n"
+		"		*pul++ = p->F();\n"
+		"		*pul++ = q->F();\n"
+		"	}\n"
+		"	int (*volatile f)() = Function();\n"
+		"	int (*volatile g)() = Function2();\n"
+		"	*pul++ = f();\n"
+		"	*pul++ = g();\n"
+		"	*pul++ = *Static();\n"
+		"	*pul++ = *Static2();\n"
+		"	*pul++ = IsHidden(Make(0));\n"
+		"	*pul++ = IsHidden(Make2(0));\n"
+		"	for (int i = 0; i < 9; i++) *pul++ = *Type(i) == *Type2(i);\n"
+		"	return 0;\n"
+		"}\n";
+	static const char* szSecondNames =
+		"#define Make Make2\n"
+		"#define Type Type2\n"
+		"#define Function Function2\n"
+		"#define Static Static2\n"
+		"#define IsHidden IsHidden2\n";
+
+	szFirst.Init("#define UNIT 1\n");
+	szFirst.Append(szBoth)->Append(szMain);
+	szSecond.Init("#define UNIT 2\n");
+	szSecond.Append(szSecondNames)->Append(szBoth);
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(0, TestBasicRun(apcTargets[i], szFirst.Text(), szSecond.Text(), auiResults, 35));
+		for (j = 0; j < 35; j++)
+		{
+			AssertInt(auiExpected[j], auiResults[j]);
+		}
+	}
+	szSecond.Kill();
+	szFirst.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A pointer hidden in an integer (XORed and XORed back) reaches its object:
 // pointer safety is relaxed.  A pointer whose storage was deallocated keeps
 // its bits, and is copied and compared as before.
@@ -1433,6 +1585,7 @@ void TestCPPBasicAndConversions(void)
 	TestCPP65VolatileAccesses();
 	TestCPPVolatileWidths();
 	TestCPPBasicLinkageAcrossUnits();
+	TestCPPBasicUnnamedNamespaceAcrossUnits();
 	TestCPPBasicInvalidPointerValues();
 	TestCPPConvIntegralByProcessor();
 	TestCPPConvFloatRounding();
