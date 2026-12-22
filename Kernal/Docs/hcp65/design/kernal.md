@@ -64,6 +64,8 @@ are:
   seeking, reading and closing ([Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
 - [`KernalCardVolume`] (a card's volume, mounted the first time a path reaches it).
 - [`KernalDebugSlotTable`] (telling the debug port where the slot table is).
+- [`CKernalSDCard::WriteSector`] (a sector written to an SD card), which only the FAT write path and formatting use, with
+  the assembly it calls (`KernalSDCard.asm`'s section `text.KernalSDCardWrite`).
 
 With the write path go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path
 uses.
@@ -737,10 +739,9 @@ socket `n` of board `b` (up to [`KERNAL_SD_MAX_BOARDS`]), and the system card's 
   FAT32 (about 33MB).  It writes both FATs a sector at a time, 2,048 sectors on the 512MB card.  It is refused for
   the system card, which has no `\SDn` name, and while a file on the card is open; a mounted card is unmounted
   first, and the card brought up again (it may have been changed since it came up), and the new volume is mounted.
-  It is slow, as every sector is written one at a time in C++ (see Not done): about 32ms a sector, so a 16MB card
-  took 3.2 seconds and a 40MB one 40.5 in the emulator, and a 512MB card would take about a minute, with the kernel
-  doing nothing else (the file stack doesn't sleep).  The call doesn't ask: `mkfs` does, if [`KernalVolumeInfo`]
-  finds a volume on the card.
+  Every sector is written one at a time, in about 1.9ms (see Not done), so a 16MB card takes 0.4 seconds and a 40MB
+  one 2.4 in the emulator, and a 512MB card would take about 4, with the kernel doing nothing else (the file stack
+  doesn't sleep).  The call doesn't ask: `mkfs` does, if [`KernalVolumeInfo`] finds a volume on the card.
 - A formatted card has a partition table in sector 0 with one partition, of type `$0C` (FAT32) or `$0E` (FAT16).
   The volume's clusters start on a multiple of 64KB on a card smaller than 2GB, or of 4MB on a bigger one, so a
   cluster isn't split between two of the card's erase blocks.  The kernal and the boot loader mount a card with a
@@ -754,9 +755,24 @@ socket `n` of board `b` (up to [`KERNAL_SD_MAX_BOARDS`]), and the system card's 
   destination is main memory (kernel addresses from `$200000`) the sectors go straight there; only a read into MPU
   RAM, which the board can't reach, goes through a 512 byte bounce buffer from the main memory heap
   ([`KernalMainMalloc`]).  Each block's end is the board's interrupt; the wait is in [Interrupts](interrupts.md).
-- **Writes** are the CPU storing the 521 byte nybble stream to Write Data, the four lines' CRC16s worked out in
-  C++, then the card's CRC status and busy clocked out through the GPIO register in C++
-  ([`CKernalSDCard::WriteSector`]).  One sector at a time.
+- **Writes** are the CPU storing the 521 byte nybble stream to Write Data, one sector at a time (CMD24;
+  [`CKernalSDCard::WriteSector`]).  A sector takes about 1.9ms at 25MHz, 1.6ms of it the stream.
+
+A write's three steps after its command are assembly, in [`KernalSDCard.asm`]:
+
+- `KernalSDWriteBlock` stores the stream and works out its CRC16s in one pass.  The four DAT lines' CRC16s are kept
+  interleaved, as the 16 nybbles the lines send, which makes them one CRC of 64 bits over the data.  It needs no table,
+  and the emulated card checks it with the same sum ([`CHCP65SDCard::LinesCRC16`]).
+- `KernalSDWriteStatus` clocks the card's CRC status in from DAT0.
+- `KernalSDWaitReady` clocks until the card lets DAT0 go: it is busy while it writes the sector.
+
+Each byte of the stream is a store of its own.  A 16 bit store would send two, as Write Data is at two addresses, but
+the board clocks a byte's two nybbles out after its store, so a store in the next cycle would cut the second one short.
+The emulated board doesn't time the stream, so it wouldn't show the fault.
+
+`WriteSector` waits for a busy card for a little over 500ms, then fails with [`KERNAL_SD_WRITE_TIMEOUT`].  The SD
+Physical Layer Specification (4.6.2.2) lets an SDHC card be busy for 250ms and an SDXC card for 500ms, and says a host
+should wait for longer than 500ms.
 
 The emulated board ([`HCP65Lib/HCP65SDCard.h`]) works as the schematics are meant to; the faults found in them are
 listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.
@@ -956,8 +972,9 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
 - The emulator models the SD Card Board as its schematics are meant to work, not as drawn: not confirmed yet.
-- SD card writes are a sector at a time with the CRC16s and the status bits done in C++; no CMD25.  About 32ms a
-  sector (2026-12-12, measured formatting): 16KB a second, and a minute to format a 512MB card.
+- SD card writes are a sector at a time; no CMD25 for runs of sectors (`FastSDWritesPlan.txt`, Part C).  About 1.9ms a
+  sector (2026-12-22, measured formatting).  The emulated card is busy for 4 clocks after a sector; a real one takes
+  longer, by an amount that depends on the card.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
 - The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
   Detection.txt` describes a hardware way, not built.

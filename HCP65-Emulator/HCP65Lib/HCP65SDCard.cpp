@@ -18,6 +18,7 @@
 #define HCP65_SD_ACCESS_CLOCKS		8			//SD clocks from Read Start to the data's start bit (Nac).
 #define HCP65_SD_RESPONSE_DELAY		2			//SD clocks between a command's end bit and its response (Ncr).
 #define HCP65_SD_RCA				0x1234
+#define HCP65_SD_WRITE_BUSY			4			//SD clocks a card is busy after a block, unless a test sets them.
 
 //Card status bits (R1).
 #define HCP65_SD_OUT_OF_RANGE		0x80000000
@@ -66,6 +67,7 @@ void CHCP65SDCard::Init(void)
 		masSockets[i].bWriteBack = false;
 		masSockets[i].szFilename.Init();
 		masSockets[i].szXMLFile.Init();
+		masSockets[i].uiWriteBusy = HCP65_SD_WRITE_BUSY;
 	}
 	mpsCard = &masSockets[0];
 	mpsReading = NULL;
@@ -255,6 +257,7 @@ void CHCP65SDCard::ResetCard(SHCP65SDCardSocket* psCard)
 	psCard->bWritePending = false;
 	psCard->uiNumDAT0Bits = 0;
 	psCard->uiDAT0Sent = 0;
+	psCard->uiBusy = 0;
 }
 
 
@@ -522,6 +525,10 @@ uint8 CHCP65SDCard::CardDrivenLines(void)
 			uiLines &= ~HCP65_SD_GPIO_DAT0;
 		}
 	}
+	else if (mpsCard->uiBusy != 0)
+	{
+		uiLines &= ~HCP65_SD_GPIO_DAT0;
+	}
 	return uiLines;
 }
 
@@ -710,6 +717,14 @@ void CHCP65SDCard::FallingEdge(void)
 	{
 		mpsCard->uiDAT0Sent++;
 	}
+	else if (mpsCard->uiBusy != 0)
+	{
+		mpsCard->uiBusy--;
+		if ((mpsCard->uiBusy == 0) && (mpsCard->eState == HSDCS_Programming))
+		{
+			mpsCard->eState = HSDCS_Transfer;
+		}
+	}
 }
 
 
@@ -790,6 +805,7 @@ void CHCP65SDCard::Command(uint8 uiIndex, uint32 uiArgument)
 		mpsCard->bReadMultiple = false;
 		mpsCard->bWritePending = false;
 		mpsCard->uiNumDAT0Bits = 0;
+		mpsCard->uiBusy = 0;
 		return;
 
 	case 8:
@@ -972,6 +988,7 @@ uint32 CHCP65SDCard::StateBits(void)
 	case HSDCS_StandBy:			uiState = 3;	break;
 	case HSDCS_Transfer:		uiState = 4;	break;
 	case HSDCS_SendingData:		uiState = 5;	break;
+	case HSDCS_Programming:		uiState = 7;	break;
 	default:					uiState = 6;	break;
 	}
 	return (uiState << 9) | HCP65_SD_READY_FOR_DATA | (mpsCard->bApplicationCommand ? HCP65_SD_APP_CMD : 0);
@@ -1154,7 +1171,8 @@ void CHCP65SDCard::WriteStream(uint8 uiValue)
 //
 // Checks the start and end nybbles and each line's CRC16, writes the
 // sector, and gives DAT0's CRC status (0, 010 accepted or 101 CRC error,
-// 1) two clocks later, then a few clocks of busy (0).
+// 1) two clocks later, then its clocks of busy (0), in which it refuses to
+// read or write.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65SDCard::FinishWrite(void)
@@ -1194,14 +1212,11 @@ void CHCP65SDCard::FinishWrite(void)
 	mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = bGood ? 1 : 0;
 	mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = bGood ? 0 : 1;
 	mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = 1;
-	for (i = 0; i < 4; i++)
-	{
-		mpsCard->auiDAT0Bits[mpsCard->uiNumDAT0Bits++] = 0;
-	}
 	mpsCard->uiDAT0Sent = 0;
+	mpsCard->uiBusy = mpsCard->uiWriteBusy;
 	muiNumWriteNybbles = 0;
 	mpsCard->bWritePending = false;
-	mpsCard->eState = HSDCS_Transfer;
+	mpsCard->eState = (mpsCard->uiBusy != 0) ? HSDCS_Programming : HSDCS_Transfer;
 }
 
 
@@ -1297,6 +1312,22 @@ uint64 CHCP65SDCard::LinesCRC16(uint8* puiData, uint32 uiLength)
 		uiCRC = (uiCRC << 8) ^ uiTop ^ (uiTop << 20) ^ (uiTop << 48);
 	}
 	return uiCRC;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many SD clocks iSocket's card is busy for after each block written
+// to it from now on, for tests: a real card takes a time that varies, and
+// the emulated one next to none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65SDCard::SetWriteBusy(uint32 uiClocks, int iSocket)
+{
+	if ((iSocket >= 0) && (iSocket < HCP65_SD_NUM_SOCKETS))
+	{
+		masSockets[iSocket].uiWriteBusy = uiClocks;
+	}
 }
 
 

@@ -246,6 +246,8 @@ written a sector at a time, the sectors written kept until it is flushed or save
   bytes.  As drawn, SD CLK is the MPU clock (Fast CLK).
 - A block write is the DAT stream written a byte (two nybbles) at a time to Write Data: start nybble, 1024 data
   nybbles, each line's CRC16, end nybble.  The card checks the CRC16s and gives its CRC status and busy on DAT0.
+  While it is busy it refuses to read or write a block, as a real card does.  It is busy for 4 clocks, or for as many as
+  a test asks for ([`CHCP65SDCard::SetWriteBusy`]).
 - ACMD6's bus width is recorded but a read always moves nybbles on four lines, as the board does.
 
 Once its faults are fixed, the board is meant to work so: at start up the driver finds the cards in the four sockets,

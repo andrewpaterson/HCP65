@@ -1,6 +1,7 @@
 #ifndef __KERNAL_SD_CARD_H__
 #define __KERNAL_SD_CARD_H__
 #include "BaseLib/FileDrive.h"
+#include "Kernal.h"
 #include "KernalDriver.h"
 
 
@@ -16,6 +17,7 @@
 #define KERNAL_SD_READ_TIMEOUT		5
 #define KERNAL_SD_WRITE_REJECTED	6
 #define KERNAL_SD_OUT_OF_RANGE		7
+#define KERNAL_SD_WRITE_TIMEOUT		8		//Still busy with a sector written after longer than any card should be.
 
 
 //An SD card in one of the HCP65 SD Card Board's four sockets, used as a drive for a FAT volume.  Each access selects
@@ -58,7 +60,7 @@ protected:
 	bool	CommandR1(uint8 uiIndex, uint32 uiArgument);
 	uint32	ResponseContent(void);
 	bool	ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* puiData);
-	bool	WriteSector(uint32 uiSector, void* pvData);
+	KERNAL_NO_INLINE bool	WriteSector(uint32 uiSector, void* pvData);		//The kernal's seldom code.
 };
 
 

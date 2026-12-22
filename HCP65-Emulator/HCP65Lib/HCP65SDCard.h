@@ -46,6 +46,7 @@ enum EHCP65SDCardState
 	HSDCS_Transfer,
 	HSDCS_SendingData,
 	HSDCS_ReceivingData,
+	HSDCS_Programming,
 };
 
 
@@ -77,6 +78,8 @@ struct SHCP65SDCardSocket
 	uint8				auiDAT0Bits[16];	//What the card drives on DAT0 after a write, one bit per falling edge.
 	uint8				uiNumDAT0Bits;
 	uint8				uiDAT0Sent;
+	uint32				uiBusy;				//Clocks of DAT0 low still to come after them, writing the sector.
+	uint32				uiWriteBusy;		//How many a write is given (SetWriteBusy).
 };
 
 
@@ -131,6 +134,7 @@ public:
 	void	RemoveCard(int iSocket = 0);
 	bool	Flush(void);
 	bool	SaveCard(const char* szImageFilename, int iSocket = 0);
+	void	SetWriteBusy(uint32 uiClocks, int iSocket = 0);
 
 	uint8	Read(uint32 uiOffset) override;
 	void	Write(uint32 uiOffset, uint8 uiValue) override;

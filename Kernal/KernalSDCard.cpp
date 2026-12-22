@@ -34,6 +34,9 @@
 #define SD_RESPONSE_WAIT		64			//Clocks to wait for a response's start bit (Ncr).
 #define SD_READ_TICKS			3			//A block read that hasn't interrupted within 7.8ms to 11.7ms has failed.
 #define SD_ACMD41_TRIES			1000
+#define SD_BUSY_CLOCKS			1000		//Clocks between looks at the time while a card is busy.
+#define SD_WRITE_TICKS			(KERNAL_TICKS_PER_SECOND / 2 + 1)	//A card is busy for 500ms at most after a write (SDXC; 250ms, SDHC), and
+											//a host should wait for longer (SD Physical Layer Specification, 4.6.2.2).
 
 #define SD_R1_ERRORS			0xFDF90008	//Every R1 error bit.
 
@@ -46,6 +49,9 @@ extern "C" void		KernalSDSendBits(const uint8* puiBytes, uint16 uiBytes) noexcep
 extern "C" void		KernalSDReceiveBits(uint8* puiBytes, uint16 uiBits) noexcept;
 extern "C" uint16	KernalSDWaitStart(uint16 uiClocks) noexcept;
 extern "C" void		KernalSDClocks(uint16 uiClocks) noexcept;
+extern "C" void		KernalSDWriteBlock(const uint8* puiData) noexcept;
+extern "C" uint16	KernalSDWriteStatus(void) noexcept;
+extern "C" uint16	KernalSDWaitReady(uint16 uiClocks) noexcept;
 
 static volatile uint8	gbKernalSDBlockDone;
 
@@ -557,98 +563,30 @@ bool CKernalSDCard::ReadSectors(uint32 uiSector, uint32 uiNumSectors, uint8* pui
 //////////////////////////////////////////////////////////////////////////
 //
 // CMD24, then the DAT stream through Write Data, then the card's CRC
-// status on DAT0 (010 is accepted) and its busy (DAT0 low) clocked out.
+// status on DAT0 (010 is accepted) and its busy (DAT0 low) clocked out,
+// until it isn't or it has been for longer than a card may be.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CKernalSDCard::WriteSector(uint32 uiSector, void* pvData)
 {
-	uint8*	puiData;
-	uint16	auiCRC[4];
-	uint16	i;
-	uint8	uiNybble;
-	uint8	uiLine;
-	uint16	uiIn;
-	uint8	uiPrevious;
-	uint8	auiTail[18];
-	uint8	uiStatus;
-	uint8	uiBit;
-	volatile uint8*	puiWrite;
+	uint16	uiStatus;
+	uint32	uiStart;
 
 	if (!CommandR1(24, uiSector))
 	{
 		return false;
 	}
 	SetGPIO(SD_CMD | SD_DRIVE_CMD);
+	KernalSDWriteBlock((const uint8*)pvData);
 
-	//The four lines' CRC16s, over the nybbles high first.
-	puiData = (uint8*)pvData;
-	auiCRC[0] = auiCRC[1] = auiCRC[2] = auiCRC[3] = 0;
-	for (i = 0; i < SD_SECTOR_SIZE * 2; i++)
+	uiStatus = KernalSDWriteStatus();
+	uiStart = KernalTicks();
+	while (!KernalSDWaitReady(SD_BUSY_CLOCKS))
 	{
-		uiNybble = (i & 1) ? (uint8)(puiData[i >> 1] & 0xF) : (uint8)(puiData[i >> 1] >> 4);
-		for (uiLine = 0; uiLine < 4; uiLine++)
+		if ((KernalTicks() - uiStart) > SD_WRITE_TICKS)
 		{
-			uiIn = (uint16)(((uiNybble >> uiLine) ^ (auiCRC[uiLine] >> 15)) & 1);
-			auiCRC[uiLine] = (uint16)(auiCRC[uiLine] << 1);
-			if (uiIn)
-			{
-				auiCRC[uiLine] ^= 0x1021;
-			}
-		}
-	}
-
-	//The stream is one nybble behind the data: the start nybble (0) first, the end nybble (F) last.
-	puiWrite = &mpuiRegisters[SD_WRITE_DATA];
-	uiPrevious = 0;
-	for (i = 0; i < SD_SECTOR_SIZE; i++)
-	{
-		*puiWrite = (uint8)((uiPrevious << 4) | (puiData[i] >> 4));
-		uiPrevious = (uint8)(puiData[i] & 0xF);
-	}
-	//What's left: the last data nybble, the 16 CRC nybbles and the end nybble, 9 bytes.
-	auiTail[0] = uiPrevious;
-	for (i = 0; i < 16; i++)
-	{
-		uiNybble = 0;
-		for (uiLine = 0; uiLine < 4; uiLine++)
-		{
-			if (auiCRC[uiLine] & (0x8000 >> i))
-			{
-				uiNybble |= (uint8)(1 << uiLine);
-			}
-		}
-		auiTail[1 + i] = uiNybble;
-	}
-	auiTail[17] = 0xF;
-	for (i = 0; i < 18; i += 2)
-	{
-		*puiWrite = (uint8)((auiTail[i] << 4) | auiTail[i + 1]);
-	}
-
-	//CRC status: a start bit (0), three status bits and an end bit; then busy until DAT0 is high.
-	for (i = 0; i < 16; i++)
-	{
-		SetGPIO(SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		SetGPIO(SD_CLK | SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		if ((mpuiRegisters[SD_GPIO] & SD_DAT0) == 0)
-		{
-			break;
-		}
-	}
-	uiStatus = 0;
-	for (uiBit = 0; uiBit < 4; uiBit++)
-	{
-		SetGPIO(SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		SetGPIO(SD_CLK | SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		uiStatus = (uint8)((uiStatus << 1) | ((mpuiRegisters[SD_GPIO] & SD_DAT0) ? 1 : 0));
-	}
-	for (i = 0; i < 1000; i++)
-	{
-		SetGPIO(SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		SetGPIO(SD_CLK | SD_CMD | SD_DRIVE_CLK | SD_DRIVE_CMD);
-		if (mpuiRegisters[SD_GPIO] & SD_DAT0)
-		{
-			break;
+			muiError = KERNAL_SD_WRITE_TIMEOUT;
+			return false;
 		}
 	}
 	if ((uiStatus >> 1) != 0x2)

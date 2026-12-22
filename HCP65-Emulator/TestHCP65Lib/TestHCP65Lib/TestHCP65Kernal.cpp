@@ -2677,6 +2677,53 @@ static uint32 TestKernalHeapUsed(STestShell* psShell, CChars* pszOutput)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A card that is busy for a while after each sector written to it (socket
+// 3's, formatted and not mounted): the kernal waits until it isn't, so
+// every sector is taken, as the card refuses a command while it is busy.
+// One that is busy for ever fails the write, and once it isn't the card
+// is written again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalCardsBusy(STestShell* psShell, CHCP65SDCard* pcBoard, CChars* pszOutput)
+{
+	void*	pvKept;
+	size	uiKept;
+
+	pcBoard->SetWriteBusy(TEST_HCP65_CARDS_BUSY_CLOCKS, 3);
+	AssertTrue(TestShellCommand(psShell, "cp /sd1/data.txt /sd3/busy.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n10 bytes copied.\n"));
+	AssertTrue(TestShellCommand(psShell, "umount /sd3", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/sd3 can be taken out.\n"));
+	AssertTrue(pcBoard->SaveCard(TEST_HCP65_CARDS_SAVED_IMAGE, 3));
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, "\\BUSY.TXT", &pvKept, &uiKept));
+	AssertSize(10, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("On card 1\n", pvKept, 10);
+		free(pvKept);
+	}
+
+	pcBoard->SetWriteBusy(TEST_HCP65_CARDS_BUSY_FOREVER, 3);
+	AssertTrue(TestShellCommand(psShell, "cp /sd1/data.txt /sd3/never.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/sd3/never.txt couldn't be written.\n"));
+	AssertFalse(TestShellHas(pszOutput, "copied"));
+
+	//Another card in its place: the one that never finished is taken out.
+	pcBoard->SetWriteBusy(TEST_HCP65_CARDS_BUSY_CLOCKS, 3);
+	pcBoard->RemoveCard(3);
+	TestShellCommand(psShell, "umount /sd3", pszOutput);
+	AssertTrue(pcBoard->InsertCard(TEST_HCP65_CARDS_FAT16_IMAGE, false, 3));
+	AssertTrue(TestShellCommand(psShell, "mkfs -y /sd3 after", pszOutput, TEST_HCP65_CARDS_FORMAT_RUNS));
+	AssertTrue(TestShellHas(pszOutput, "\n/sd3 is formatted.\n"));
+	AssertTrue(TestShellCommand(psShell, "umount /sd3", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/sd3 can be taken out.\n"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every SD card a volume, on Cards.xml's machine: the system card in socket
 // 0 of its first SD Card Board (the first card with a volume, which the
 // kernal boots from), a card with \DATA.TXT in socket 1, none in socket 2,
@@ -2879,6 +2926,7 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 	AssertTrue(FatGetSpaceFromImage(TEST_HCP65_CARDS_SAVED_IMAGE, &uiClusters, &uiFree, &uiClusterSize));
 	AssertTrue(uiClusters > FAT16_MAX_CLUSTERS);
 	AssertTrue(TestKernalHasPartition(TEST_HCP65_CARDS_SAVED_IMAGE, FAT_PARTITION_TYPE_FAT32_LBA));
+	TestKernalCardsBusy(&sShell, pcFirst, &szOutput);
 
 	//Only a card is unmounted; then it can be changed, and a path mounts the new one.
 	AssertTrue(TestShellCommand(&sShell, "umount /os", &szOutput));

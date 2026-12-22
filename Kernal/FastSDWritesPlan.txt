@@ -1,5 +1,5 @@
-Status: in progress 2026-12-22 — Part A built (the time measured; the emulated card's interleaved CRC and its test)
-Next: Part B (the stream and the CRCs in one assembly pass, the status and busy, B3's busy bug)
+Status: in progress 2026-12-22 — Parts A and B built (a sector's write is 1.87ms, from 32.0ms; B3's busy bug fixed)
+Next: Part C (CMD25 for runs of sectors)
 
 Faster SD card writes - plan
 ============================
@@ -99,6 +99,34 @@ B3 Bug: the busy wait gives up after 1,000 clocks (about a millisecond) and Writ
    KERNAL_SD_WRITE_TIMEOUT.  A test: the emulated card held busy longer than the limit (B4).
 B4 The emulated card's busy after a block: how many clocks it is held low, settable from a test (now always 4).
 B5 Measured as A1, and compared.  The pages: kernal.md's SD writes and its Not done, hardware.md unchanged.
+
+Part B done 2026-12-22.
+- B1: in KernalSDCard.asm, a word of data at a time rather than a byte.  The stream is still a store a byte: a 16 bit
+  store would send two, but the board clocks each byte's two nybbles out after its store, and the emulator doesn't time
+  that, so it wouldn't have shown the fault.
+- B2: KernalSDWriteStatus and KernalSDWaitReady.
+- B3: the specification's 4.6.2.2 (version 3.01, simplified) gives SDHC 250ms and SDXC 500ms, and strongly recommends a
+  host waits for more than 500ms, so the limit is 129 ticks, 504ms.
+- B4: CHCP65SDCard::SetWriteBusy; a busy card refuses commands to read or write, so TestKernalCardsBusy fails with the
+  old wait.  Its card that is never ready found two older faults in BaseLib, fixed in a commit of their own: Close and
+  Flush didn't say that a file's data couldn't be written, and Unmount kept its caches when it failed.
+- Q1: WriteSector is a seldom entry (HCP65Kernal.vcxproj), so it and its assembly are in OS3.SYS.
+- B5, measured as A1:
+
+                                               Before     After
+    CMD24 and its response                      0.18ms     0.18ms
+    The CRC16s, to the stream's first byte     29.13ms     0.01ms
+    The 512 data bytes (with the CRC16s, after) 2.28ms     1.57ms
+    The CRC nybbles and the end                 0.27ms     0.02ms
+    The CRC status and busy                     0.08ms     0.02ms
+    Between one sector's write and the next     0.08ms     0.08ms
+    In all                                     32.01ms     1.87ms
+
+    mkfs, 16MB, in runs of 10ms                523-525     35-36
+    mkfs, 40MB                                  4,048        242
+    cp of a 32KB file, card to card               269         61
+
+  In that copy, writes are now 0.12s of 0.61s.
 
 
 Part C: runs of sectors, CMD25
