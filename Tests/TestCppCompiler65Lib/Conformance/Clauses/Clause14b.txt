@@ -600,3 +600,162 @@ int main() { return 0; }
 template<int N> struct Fact { enum { V = N * Fact<N - 1>::V }; };
 template<> struct Fact<0> { enum { V = 1 }; };
 int main() { return Fact<5>::V == 120 ? 1 : 0; }
+
+### TempSpecialisationOfAnyTemplatesInstance | 63 | 14.5.5.1 [temp.class.spec.match] p2, 14.8.2.5 [temp.deduct.type] p8, 14.3.3 [temp.arg.template] p3: a partial specialisation for C<A...> or C<A>, C a template template parameter, is used for an instance of a template C takes, however many parameters it has, and not for one with a value parameter or a const one
+template<class T> struct S { static const int V = 1; };
+template<template<class...> class C, class... A> struct S<C<A...>> { static const int V = 10 + sizeof...(A); };
+template<class T> struct One { static const int V = 1; };
+template<template<class> class C, class A> struct One<C<A>> { static const int V = 10 + sizeof(A); };
+template<class M> class W { };
+template<class M = char> class D { };
+template<class K, class V> class M { };
+template<class... T> class P { };
+template<class T, int N> class A { };
+int main()
+{
+	int r = 0;
+	if (S<W<int>>::V == 11 && S<D<>>::V == 11 && S<M<char, long>>::V == 12) r += 1;
+	if (S<P<>>::V == 10 && S<P<char, int, long>>::V == 13) r += 2;
+	if (S<int>::V == 1 && S<A<int, 3>>::V == 1) r += 4;
+	if (S<const W<int>>::V == 1) r += 8;
+	if (One<W<char>>::V == 11 && One<D<short>>::V == 12) r += 16;
+	if (One<M<char, char>>::V == 1 && One<W<char>*>::V == 1) r += 32;
+	return r;
+}
+
+### TempSpecialisationOfAnyTemplateDefinedOutside | 2 | 14.5.5.3 [temp.class.spec.mfunc] p1, 14.3.3 [temp.arg.template] p3: a partial specialisation for C<A...> with its member defined outside it, given a template with one parameter
+template<class T> struct S { static int F(); };
+template<template<class...> class C, class... A> struct S<C<A...>> { static int F(); };
+template<class T> int S<T>::F() { return 1; }
+template<template<class...> class C, class... A> int S<C<A...>>::F() { return C<A...>::V + (int)sizeof...(A); }
+template<class M> class W { public: static const int V = 1; };
+int main() { return S<W<int>>::F(); }
+
+### TempSpecialisationOfAnyTemplateOrder | 15 | 14.5.5.2 [temp.class.order] p1: a specialisation for W<A> is more specialised than one for C<A> or C<A...>, whichever is declared first
+template<class T> struct S { static const int V = 1; };
+template<template<class...> class C, class... A> struct S<C<A...>> { static const int V = 2; };
+template<class T> struct W { };
+template<class T> struct X { };
+template<class A> struct S<W<A>> { static const int V = 3; };
+template<> struct S<W<char>> { static const int V = 4; };
+template<class T> struct R { static const int V = 1; };
+template<class T> struct R<W<T>> { static const int V = 3; };
+template<template<class> class C, class A> struct R<C<A>> { static const int V = 2; };
+int main()
+{
+	int r = 0;
+	if (S<X<int>>::V == 2) r += 1;
+	if (S<W<int>>::V == 3) r += 2;
+	if (S<W<char>>::V == 4) r += 4;
+	if (R<W<int>>::V == 3 && R<X<int>>::V == 2) r += 8;
+	return r;
+}
+
+### TempSpecialisationForTemplateArgument | 31 | 14.5.5.1 [temp.class.spec.match] p2, 14.7.3 [temp.expl.spec]: a specialisation with a template for an argument matches that template, a class's or an alias's, and one with a parameter for it any
+template<template<class> class C, class T> struct S { static const int V = 1; };
+template<template<class> class C> struct S<C, int> { static const int V = 2; };
+template<class T> struct W { };
+template<class T> struct X { };
+template<class T> using Al = T*;
+template<class T> struct S<W, T*> { static const int V = 3; };
+template<> struct S<X, char> { static const int V = 4; };
+template<> struct S<Al, char> { static const int V = 5; };
+template<class T, class U> struct Same { static const int V = 0; };
+template<template<class> class C, class T> struct Same<S<C, T>, C<T>> { static const int V = 1; };
+int main()
+{
+	int r = 0;
+	if (S<W, char>::V == 1 && S<W, int>::V == 2 && S<X, int>::V == 2) r += 1;
+	if (S<W, char*>::V == 3 && S<X, char*>::V == 1) r += 2;
+	if (S<X, char>::V == 4) r += 4;
+	if (S<Al, char>::V == 5 && S<Al, int>::V == 2 && S<Al, long>::V == 1) r += 8;
+	if (Same<S<W, int>, W<int>>::V == 1 && Same<S<W, int>, X<int>>::V == 0) r += 16;
+	return r;
+}
+
+### TempSpecialisationOfSpecialisedInstance | 7 | 14.5.5.1 [temp.class.spec.match] p2: a specialisation for W<A> given an instance W makes from a specialisation of its own takes W's arguments, not the specialisation's
+template<class T> struct W { };
+template<class T> struct W<T*> { };
+template<> struct W<char> { };
+template<class T, class U> struct Same { static const int V = 0; };
+template<class T> struct Same<T, T> { static const int V = 1; };
+template<class T> struct S { static const int V = 0; typedef void Type; };
+template<class A> struct S<W<A>> { static const int V = 1; typedef A Type; };
+template<class T> struct R { typedef void Type; };
+template<template<class> class C, class A> struct R<C<A>> { typedef C<A*> Type; };
+int main()
+{
+	int r = 0;
+	if (S<W<int*>>::V && Same<S<W<int*>>::Type, int*>::V) r += 1;
+	if (S<W<char>>::V && Same<S<W<char>>::Type, char>::V) r += 2;
+	if (Same<R<W<int*>>::Type, W<int**>>::V) r += 4;
+	return r;
+}
+
+### TempSpecialisationOfPackMemberDefinedOutside | 7 | 14.5.5.3 [temp.class.spec.mfunc] p1: a member of a partial specialisation for F, R... of a template with only a pack, defined outside it, is the specialisation's, and one for a pack that is the primary's is the primary's
+template<class... A> struct Args;
+template<> struct Args<> { static int F() { return 0; } };
+template<class T, class... R> struct Args<T, R...> { static int F(); };
+template<class T, class... R> int Args<T, R...>::F() { return sizeof(T) + 10 * Args<R...>::F(); }
+template<class... A> struct All { static int F(); };
+template<class T> struct All<T*> { static int F(); };
+template<class... A> int All<A...>::F() { return (int)sizeof...(A); }
+template<class T> int All<T*>::F() { return 50; }
+template<class T, class U> struct Two { static int F(); };
+template<class T> struct Two<T, T> { static int F(); };
+template<class T, class U> int Two<T, U>::F() { return 1; }
+template<class T> int Two<T, T>::F() { return 2; }
+int main()
+{
+	int r = 0;
+	if (Args<char, short>::F() == 21 && Args<short>::F() == 2) r += 1;
+	if (All<char, int>::F() == 2 && All<>::F() == 0 && All<char*>::F() == 50) r += 2;
+	if (Two<char, int>::F() == 1 && Two<int, int>::F() == 2) r += 4;
+	return r;
+}
+
+### TempTemplateParameterStaticMember | 31 | 14.1 [temp.param] p1, 3.4.3.1 [class.qual] p1: C<A>::V, C a template template parameter, is that instance's static data member, enumerator or typedef
+template<class M> class W { public: static const int V = sizeof(M); static int n; enum { E = 7 }; typedef M Type; };
+template<class M> int W<M>::n = 3;
+template<template<class> class C, class A> struct S
+{
+	static int F() { return C<A>::V; }
+	static int G();
+	static int H() { return C<A>::E + (int)sizeof(typename C<A>::Type); }
+	static int* P() { return &C<A>::n; }
+	char ac[C<A>::V + 1];
+};
+template<template<class> class C, class A> int S<C, A>::G() { return ++C<A>::n; }
+template<template<class...> class C, class... A> int Sum() { return C<A...>::V + 1; }
+int main()
+{
+	int r = 0;
+	if (S<W, char>::F() == 1 && S<W, short>::F() == 2) r += 1;
+	if (S<W, char>::G() == 4 && W<char>::n == 4 && W<short>::n == 3) r += 2;
+	if (S<W, char>::H() == 8 && sizeof(S<W, short>) == 3) r += 4;
+	if (S<W, char>::P() == &W<char>::n) r += 8;
+	if (Sum<W, char>() == 2) r += 16;
+	return r;
+}
+
+### TempFunctionPartialOrderingTemplateTemplate | 7 | 14.5.6.2 [temp.func.order] p3, 14.8.2.5 [temp.deduct.type] p8, p9: a function for C<A>*, C any template of one parameter, is more specialised than one for T* and less than one for W<T>*, and one for C<A> more than one for C<A...>; C and A are deduced from an instance made from a specialisation too
+template<class T> struct W { static const int V = 1; };
+template<class T> struct W<T*> { static const int V = 2; };
+template<class T> int F(T* p) { return 1; }
+template<template<class> class C, class A> int F(C<A>* p) { return 2 + (int)sizeof(A); }
+template<class T> int F(W<T>* p) { return 20; }
+struct B { };
+template<template<class> class C, class A> int G(C<A>* p) { return C<A>::V * 10 + (int)sizeof(A); }
+template<template<class...> class C, class... A> int H(C<A...>* p) { return 1; }
+template<template<class> class C, class A> int H(C<A>* p) { return 2; }
+template<class T> struct X { };
+template<class T, class U> struct P { };
+int main()
+{
+	W<char*> s; W<char> w; X<char> x; B b; P<int, int> p; X<X<short>> xx;
+	int r = 0;
+	if (F(&w) == 20 && F(&x) == 3 && F(&b) == 1 && F(&p) == 1 && F(&xx) == 3) r += 1;
+	if (G(&s) / 10 == 2 && G(&w) == 11) r += 2;
+	if (H(&x) == 2 && H(&p) == 1) r += 4;
+	return r;
+}

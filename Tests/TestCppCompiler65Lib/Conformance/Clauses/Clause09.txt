@@ -594,3 +594,54 @@ int main() { float v = C::f; return (int)v; }
 struct S { static float g() { return 2.0f; } };
 struct C { static constexpr float f = S::g(); };
 int main() { return 0; }
+### ClassNestedInUnnamedClasses | 31 | 9.7 [class.nest] p1, 3.5 [basic.link] p8: classes and enums of one name nested in two classes without names are two types, each with its own functions, static locals and template instances
+struct { struct Inner { virtual int F() { static int i = 1; return i++; } struct Deep { int G() { return 3; } } d; } i; enum E { A = 5 } e; } a;
+struct { struct Inner { virtual int F() { static int i = 10; return i++; } struct Deep { int G() { return 4; } } d; } i; enum E { A = 6 } e; } b;
+template<class T> struct Count { static int n; };
+template<class T> int Count<T>::n = 0;
+template<class T> int Next(T) { return ++Count<T>::n; }
+int Kind(decltype(a)::Inner&) { return 1; }
+int Kind(decltype(b)::Inner&) { return 2; }
+int main()
+{
+	int r = 0;
+	if (a.i.F() == 1 && b.i.F() == 10 && a.i.F() == 2 && b.i.F() == 11) r += 1;
+	if (a.i.d.G() == 3 && b.i.d.G() == 4) r += 2;
+	if (Next(&a.i) == 1 && Next(&b.i) == 1 && Next(&a.i) == 2) r += 4;
+	if (Next(a.e) == 1 && Next(b.e) == 1 && Next(b.e) == 2) r += 8;
+	if (Kind(a.i) == 1 && Kind(b.i) == 2) r += 16;
+	return r;
+}
+### ClassNestedInLocalClasses | 15 | 9.8 [class.local] p3, 9.7 [class.nest] p1: classes and enums of one name nested in local classes of one name in two functions, or in two blocks of one, are each function's own
+template<class T> struct Count { static int n; };
+template<class T> int Count<T>::n = 0;
+template<class T> int Next(T) { return ++Count<T>::n; }
+int F() { struct L { struct In { virtual int G() { return 1; } } i; enum E { A } e; } l; return l.i.G() * 10 + Next(L::A); }
+int H() { struct L { struct In { virtual int G() { return 2; } } i; enum E { A } e; } l; return l.i.G() * 10 + Next(L::A); }
+int B(bool b)
+{
+	if (b) { struct L { struct In { int G() { return 3; } } i; } l; return l.i.G(); }
+	struct L { struct In { int G() { return 4; } } i; } l;
+	return l.i.G();
+}
+template<class T> int J() { struct L { struct In { int G() { return sizeof(T); } } i; } l; return l.i.G(); }
+int main()
+{
+	int r = 0;
+	if (F() == 11 && H() == 21) r += 1;
+	if (B(true) == 3 && B(false) == 4) r += 2;
+	if (J<char>() == 1 && J<short>() == 2) r += 4;
+	if (F() == 12 && H() == 22) r += 8;
+	return r;
+}
+### ClassNestedInUnnamedClassOfTemplate | 3 | 14.7.1 [temp.inst] p1, 9.7 [class.nest] p1: a class nested in a class without a name of a class template is each instance's own, and may use its parameters
+template<class T> struct A { struct { struct In { T t; int G() { return sizeof(T); } } i; } a; };
+int main()
+{
+	A<char> c;
+	A<short> d;
+	int r = 0;
+	if (c.a.i.G() == 1 && d.a.i.G() == 2) r += 1;
+	if (sizeof(c.a.i) == 1 && sizeof(d.a.i) == 2) r += 2;
+	return r;
+}

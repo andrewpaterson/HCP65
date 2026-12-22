@@ -829,6 +829,57 @@ void TestCPPBasicUnnamedNamespaceAcrossUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A class without a name that a typedef names is that name's in every unit
+// ([dcl.typedef] 9), in a namespace or a class: a function that takes one is
+// joined to its definition in another unit, and an inline one's static local
+// is one for both.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPBasicTypedefNameAcrossUnits(void)
+{
+	CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	size		i;
+
+	static const char* szFirst =
+		"typedef struct { int a; int b; } Pair, *PairPointer;\n"
+		"struct Outer { typedef struct { int v; int Get() { return v; } } In; int Take(In*); };\n"
+		"int Sum(Pair*);\n"
+		"int Both(PairPointer, const Pair&);\n"
+		"inline int Next(Pair*) { static int i = 0; return ++i; }\n"
+		"int NextThere();\n"
+		"int main()\n"
+		"{\n"
+		"	Pair p = { 3, 4 };\n"
+		"	Outer o;\n"
+		"	Outer::In i = { 5 };\n"
+		"	int r = 0;\n"
+		"	if (Sum(&p) == 7) r += 1;\n"
+		"	if (Both(&p, p) == 14) r += 2;\n"
+		"	if (o.Take(&i) == 5) r += 4;\n"
+		"	if (Next(&p) == 1 && NextThere() == 2 && Next(&p) == 3) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+	static const char* szSecond =
+		"typedef struct { int a; int b; } Pair, *PairPointer;\n"
+		"struct Outer { typedef struct { int v; int Get() { return v; } } In; int Take(In*); };\n"
+		"int Sum(Pair*);\n"
+		"int Both(PairPointer, const Pair&);\n"
+		"inline int Next(Pair*) { static int i = 0; return ++i; }\n"
+		"int NextThere();\n"
+		"int Sum(Pair* p) { return p->a + p->b; }\n"
+		"int Both(PairPointer p, const Pair& q) { return Sum(p) + q.a + q.b; }\n"
+		"int Outer::Take(In* p) { return p->Get(); }\n"
+		"int NextThere() { return Next(0); }\n";
+
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(15, TestBasicRun(apcTargets[i], szFirst, szSecond));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A pointer hidden in an integer (XORed and XORed back) reaches its object:
 // pointer safety is relaxed.  A pointer whose storage was deallocated keeps
 // its bits, and is copied and compared as before.
@@ -1586,6 +1637,7 @@ void TestCPPBasicAndConversions(void)
 	TestCPPVolatileWidths();
 	TestCPPBasicLinkageAcrossUnits();
 	TestCPPBasicUnnamedNamespaceAcrossUnits();
+	TestCPPBasicTypedefNameAcrossUnits();
 	TestCPPBasicInvalidPointerValues();
 	TestCPPConvIntegralByProcessor();
 	TestCPPConvFloatRounding();
