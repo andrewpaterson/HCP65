@@ -84,24 +84,26 @@ _gTotal:
 
 ## Sections
 
-<!-- tests TestCPP65GeneratorLazy TestCPPOutputSectionKinds TestCPPOutputStartUpSections -->
+<!-- tests TestCPP65GeneratorLazy TestCPPOutputSectionKinds TestCPPOutputReadOnlyData TestCPPOutputStartUpSections -->
 
 A section's name is its kind, a dot and the label of what it holds.  The kinds the compiler uses:
 
 | Kind | Holds |
 |---|---|
 | `text` | Functions; thunks; the routines that make and destroy globals (`text.R_Initialise0`); runtime routines |
-| `rodata` | String literals (`rodata.Str0`); vtables and type infos; the W65C816's tables; `R_Exceptions` |
-| `data` | Globals, static data members and static locals with an initialiser; on the 65C64 also without |
+| `rodata` | `const` objects that are constants (below); string literals (`rodata.Str0`); vtables and type infos; the W65C816's tables; `R_Exceptions` |
+| `data` | Other globals, static data members and static locals with an initialiser; on the 65C64 also without |
 | `bss` | W65C816 globals with no initialiser; static locals of a class type, guards, exit nodes |
 | `init` | One entry each: the address of a routine that makes a global before `main` (`init.R_Initialise1`) |
 | `fini` | The address of a routine that destroys a global after `main` (`fini.R_Finalise0`) |
 
-Vtables here include VTTs and construction vtables, and type infos their names.  A
-`const` or `constexpr` global is in `data`, not `rodata`: only what the compiler makes for itself
-and string literals are read-only data (`#!case TestCPPOutputSectionKinds`).  This is on purpose.
-C++14 says nothing of sections, and a program that writes to a `const` object, through a cast,
-breaks [dcl.type.cv] p4 wherever the object is.
+Vtables here include VTTs and construction vtables, and type infos their names.  A `const` or
+`constexpr` global, static data member or static local goes in `rodata` when its value is a
+constant and nothing can change it (`#!case TestCPPOutputReadOnlyData`).  It isn't there when it is
+`volatile`, when it has a `mutable` or `volatile` member (or a base or a member has one), when it
+is made as the program runs, or when it has a destructor, which may write to it.  Nor is a
+reference, or a static local of a class type.  A program that writes to a `const` object, through a
+cast, breaks [dcl.type.cv] p4 wherever the object is.
 
 The options after a section's name:
 

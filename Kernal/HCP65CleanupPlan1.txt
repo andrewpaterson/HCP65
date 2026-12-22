@@ -1,8 +1,8 @@
 Status: in progress 2026-12-22 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
 Part T built; Parts L and O built; ThreadsPlan.txt finished 2026-12-15 (E1's fault
-fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order's steps 1 to 5
-(G1's interrupts.md, QD2, QF5, QF4, FastSDWritesPlan.txt) done 2026-12-22
-Next: SeldomCodePlan.txt's QF2 (the second order's step 6, below)
+fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order done
+2026-12-23 (G1's interrupts.md, QD2, QF5, QF4, FastSDWritesPlan.txt, QF2)
+Next: Part X, what was found in others' code: reported, and not given the go
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -76,7 +76,7 @@ status first.  The plans' own steps are each built on the user's go.
      builds on step 4's FatFormat, and its Part A measures the final layout.  Its Q1 (the sector writes into OS3.SYS)
      leans on the loader step 1's Part O tidies.  Done 2026-12-22.
   6  SeldomCodePlan.txt's QF2: const tables in rodata, a compiler change touching nothing above (84 bytes of
-     OS.SYS).  Last, or by another session at any time.
+     OS.SYS).  Last, or by another session at any time.  Done 2026-12-23.
 
 
 Part R: Raster65Lib

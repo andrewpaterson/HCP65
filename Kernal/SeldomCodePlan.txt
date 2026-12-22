@@ -3,7 +3,7 @@ tools write it, the debugger places it; the rare file and system calls moved, me
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a); cleaned up
 (HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed, G1's interrupts.md written, QF5 (a) and QF4 (b) built 2026-12-22
-Next: QF2, the last of HCP65CleanupPlan1.txt's second order, the go given for all, 2026-12-12
+Waiting on the user: Claude's choices, not ruled on (below); every question is answered and built
 ("Continuing" below says how)
 
 Seldom used kernal code in main memory - plan
@@ -326,14 +326,11 @@ Continuing
 
 Written by the RTC session as it stopped, 2026-12-12, for whichever session goes on.  The clean-up of this plan's
 code is HCP65CleanupPlan1.txt's Parts S (built), T, L and O; its "Continuing Parts T, L and O" has the recipes for
-building and testing from a private copy.  The user answered the questions below but hasn't said to build them:
-ask before each.
+building and testing from a private copy.  The user gave the go for all of them, 2026-12-12.
 - QF5, mkfs asks first: built 2026-12-22 (its question below).
 - QF4, a partition table: built 2026-12-22 (its question below).
 - QD2: fixed 2026-12-22 (its question below).
-- QF2: why CppCompilerLib puts a static const array of structs (FatFormat.cpp's two cluster size tables) in data
-  and not rodata; the fix in the front end or the 65 back end, with a TestCppCompiler65Lib test and its page's
-  <!-- tests --> name; then OS.SYS's free bytes (Kernal's Release map) should grow by 84.
+- QF2, const tables in rodata: built 2026-12-23 (its question below).
 - QF1: Kernal/FastSDWritesPlan.txt, built 2026-12-22 (a sector 1.9ms, or 1.7ms in a run, from 32ms).
 - G1's last page, interrupts.md's rule: written 2026-12-22.
 
@@ -390,12 +387,16 @@ QF1 (Part F4, 2026-12-12) Formatting is slow: every sector is written one at a t
     CMD25 for runs of sectors (kernal.md's Not done), as a plan of its own.  (b) Also have FatFormat skip FAT sectors
     that already read as zeros (reads are DMA, fast): formatting a card that is mostly empty becomes quick, a full one
     doesn't.  (c) Leave it, documented.
-    Answered (a), 2026-12-12: a plan of its own for faster SD writes, Kernal/FastSDWritesPlan.txt (planned, not
-    built).
+    Answered (a), 2026-12-12: a plan of its own for faster SD writes, Kernal/FastSDWritesPlan.txt.
+    Built 2026-12-22.
 QF2 (Part F4, 2026-12-12) The compiler puts FatFormat's two static const tables of cluster sizes in data, not rodata,
     so they stay in early code (84 bytes of OS.SYS).  Recommended: (a) find why in the compiler (CppCompilerLib) and
     put const aggregates in rodata, as its own change.  (b) Leave it.
-    Answered (a), 2026-12-12: not built yet.
+    Answered (a), 2026-12-12.  Built 2026-12-23: the compiler put every const global in data, not only these.  One
+    whose value is a constant and that nothing can change (no destructor, no volatile or mutable part) is now rodata,
+    static data members and static locals too (output.md, TestCPPOutputReadOnlyData).  18 of the kernal's tables
+    moved, 716 bytes; OS.SYS's free bytes went from 2,745 to 2,873, and OS3.SYS grew by 134 bytes in memory and 1,358
+    on the card (34 more relocations).
 QD1 (Part D, 2026-12-11) The exports a driver may call only outside its interrupt handler are a second table, not a
     forbidden root, so the FAT write path they reach can be seldom.  Recommended: (a) keep the two tables.  (b) One
     table, everything it reaches early.

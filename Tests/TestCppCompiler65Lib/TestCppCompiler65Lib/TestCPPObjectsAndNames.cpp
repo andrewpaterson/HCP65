@@ -1828,9 +1828,8 @@ static const char*	gszObjectsAndNamesReferences =
 //////////////////////////////////////////////////////////////////////////
 //
 // The sections a unit writes, each named for its kind and its label: text,
-// data (const and constexpr globals too), the W65C816's bss for a global
-// with no initialiser (data on the 65C64), rodata for strings and the
-// tables; init and fini entries and exit nodes associated with their
+// data, the W65C816's bss for a global with no initialiser (data on the
+// 65C64), rodata for const and constexpr globals, strings and the tables; init and fini entries and exit nodes associated with their
 // global's data; keep for a used attribute; comdat for what units share;
 // resident for the runtime routines but R_RunExitLists.  Only the W65C816's
 // start-up places a section at an address.
@@ -1844,8 +1843,8 @@ void TestCPPOutputSectionKinds(void)
 		"\t\t.section text.R_Initialise3\n",
 		"\t\t.section text._W__F, comdat\n",
 		"\t\t.section data._gi\n",
-		"\t\t.section data._gConst\n",
-		"\t\t.section data._gConstexpr\n",
+		"\t\t.section rodata._gConst\n",
+		"\t\t.section rodata._gConstexpr\n",
 		"\t\t.section rodata.Str0\n",
 		"\t\t.section rodata._W__2, comdat\n",
 		"\t\t.section rodata._W__3, comdat\n",
@@ -1871,13 +1870,96 @@ void TestCPPOutputSectionKinds(void)
 	{
 		"R_RunExitLists, comdat, resident",
 		", at ",
-		"rodata._gConst",
+		"\t\t.section data._gConst",
 		NULL
 	};
 
 	AssertInt(14, TestCPP65Main(gszObjectsAndNamesUnit));
 	AssertInt(14, TestCPP816Run(gszObjectsAndNamesUnit, false));
 	ObjectsAndNamesAssemblyHas(gszObjectsAndNamesUnit, false, aszBoth, asz65C64, aszW65C816, aszNeither);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A const global, static data member or static local whose value is a
+// constant is rodata: a table of structs, pointers, or an object made by a
+// constexpr constructor.  One that can still change is data: it isn't const,
+// or it is volatile or has a mutable member (in a base or a member too), or
+// a constructor or destructor runs for it, or a value worked out at start
+// up.  main returns 63.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOutputReadOnlyData(void)
+{
+	static const char*	szSource =
+		"struct Row { unsigned long size; unsigned char value; };\n"
+		"struct Mutable { int a; mutable int m; };\n"
+		"struct Within { int b; Mutable s[2]; };\n"
+		"struct Derived : Within { int c; };\n"
+		"struct Made { int d; constexpr Made(int x) : d(x) {} };\n"
+		"struct MadeMutable : Made { mutable int m; constexpr MadeMutable(int x) : Made(x), m(x) {} };\n"
+		"struct MadeDerived : MadeMutable { constexpr MadeDerived(int x) : MadeMutable(x) {} };\n"
+		"struct Destroyed { int e; constexpr Destroyed(int x) : e(x) {} ~Destroyed() { e = 0; } };\n"
+		"struct Member { static const int kaiTable[3]; };\n"
+		"struct VolatileMember { volatile int v; };\n"
+		"int Seven() { return 7; }\n"
+		"static const Row gasTable[] = { { 8400, 1 }, { 32680, 2 }, { 0xFFFFFFFF, 3 } };\n"
+		"static const Row gaasTables[2][2] = { { { 1, 1 }, { 2, 2 } }, { { 3, 3 }, { 4, 4 } } };\n"
+		"extern const char* const gszConst = \"b\";\n"
+		"const char* gszPointer = \"c\";\n"
+		"const int Member::kaiTable[3] = { 4, 5, 6 };\n"
+		"const Made gMade(8);\n"
+		"int giOther = 1;\n"
+		"int* const gpiConst = &giOther;\n"
+		"const Mutable gMutable = { 1, 2 };\n"
+		"const Within gWithin = { 1, { { 2, 3 }, { 4, 5 } } };\n"
+		"const MadeDerived gDerived(9);\n"
+		"const VolatileMember gVolatileMember = { 3 };\n"
+		"const volatile int gVolatile = 2;\n"
+		"const Destroyed gDestroyed(3);\n"
+		"const int gRun = Seven();\n"
+		"int Local(int i) { static const int kaiLocal[] = { 1, 2, 3 }; static int siCount = 5; siCount++; return kaiLocal[i] + siCount; }\n"
+		"int main()\n"
+		"{\n"
+		"\tgMutable.m = 6; gWithin.s[1].m = 7; gDerived.m = 1; *gpiConst = 2;\n"
+		"\tint i = gasTable[1].value + (int)gaasTables[1][0].size + (gszConst[0] - 'a') + (gszPointer[0] - 'a');\n"	//2 + 3 + 1 + 2 = 8
+		"\ti += Member::kaiTable[2] + gMade.d + giOther;\n"														//6 + 8 + 2: 24
+		"\ti += gMutable.m + gWithin.s[1].m + gDerived.m;\n"														//6 + 7 + 1: 38
+		"\ti += gVolatileMember.v + gVolatile + gDestroyed.e + gRun;\n"											//3 + 2 + 3 + 7: 53
+		"\ti += Local(1);\n"																						//2 + 6: 61
+		"\treturn i + Local(2) - 8;\n"																			//3 + 7 - 8: 63
+		"}\n";
+	static const char*	aszBoth[] =
+	{
+		"\t\t.section rodata._gasTable\n",
+		"\t\t.section rodata._gaasTables\n",
+		"\t\t.section rodata._gszConst\n",
+		"\t\t.section rodata._gpiConst\n",
+		"\t\t.section rodata._gMade\n",
+		"\t\t.section rodata._Member__kaiTable\n",
+		"\t\t.section rodata.S0_kaiLocal\n",
+		"\t\t.section data.S1_siCount\n",
+		"\t\t.section data._gszPointer\n",
+		"\t\t.section data._giOther\n",
+		"\t\t.section data._gMutable\n",
+		"\t\t.section data._gWithin\n",
+		"\t\t.section data._gDerived\n",
+		"\t\t.section data._gVolatileMember\n",
+		"\t\t.section data._gVolatile\n",
+		"\t\t.section data._gDestroyed\n",
+		"\t\t.section data._gRun\n",
+		NULL
+	};
+	static const char*	aszNeither[] =
+	{
+		"associated rodata",
+		NULL
+	};
+
+	AssertInt(63, TestCPP65Main(szSource));
+	AssertInt(63, TestCPP816Run(szSource, false));
+	ObjectsAndNamesAssemblyHas(szSource, false, aszBoth, NULL, NULL, aszNeither);
 }
 
 
@@ -2248,6 +2330,7 @@ void TestCPPObjectsAndNames(void)
 	TestCPPNamesStaticLocals();
 	TestCPPNamesTablesAndThunks();
 	TestCPPOutputSectionKinds();
+	TestCPPOutputReadOnlyData();
 	TestCPPOutputDirectives();
 	TestCPPOutputStartUpSections();
 	TestCPPOutputGlobalValues();

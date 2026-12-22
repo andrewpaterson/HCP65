@@ -105,8 +105,9 @@ the kernal just before them, OS.SYS has 8 bytes less free (the count's bit of bs
 when they were built.  The table gives every card a volume and a volume's details the same 24,215, and formatting's
 24,131 is that less FatFormat's 84 bytes of tables: which is out of date isn't settled (the volume's details and
 formatting were built in one commit, so the first alone can't be built again to see).  Formatting is seldom code too
-([`FatFormat`] 4,977 bytes), but for FatFormat's two tables of cluster sizes, 84 bytes the compiler puts in `data`
-though they are `static const`.  OS3.SYS is more than a bank since formatting came: the linker keeps each section
+([`FatFormat`] 4,977 bytes), and its two tables of cluster sizes with it: the compiler puts constant tables in
+`rodata`, which goes with the code that reads it.  The table above was measured with them in `data`, which is never
+seldom: OS.SYS has 128 bytes more free than it says.  OS3.SYS is more than a bank: the linker keeps each section
 within one, and the loader puts the module at a bank's start.
 
 The linker checks the bus rule: nothing the roots in `SeldomForbidden` reach may be seldom.  The roots are the
