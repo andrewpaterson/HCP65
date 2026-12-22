@@ -98,7 +98,7 @@ palette's entry of the pixel's colour and its coverage, then each cel's place in
 alignment.  [`WinHCP65ReadJewelDarkTheme`] reads the picture into one image and makes the cels over it, in a theme
 whose colours, sizes and menu styles WindowLib makes as always ([`CJewelTheme::SetColours`],
 [`CJewelTheme::SetMetrics`]); a canvas draws such a cel's entries as they are.  The sets are given their cels through
-small subclasses here, so WindowLib isn't changed.  The file's layout is in [`WinHCP65Lib/WinHCP65Theme.h`].
+small subclasses here, so WindowLib isn't changed.  The file's layout is in [`WinHCP65Theme.h`].
 
 The images keep coverage, as transparent canvases do, not a byte a pixel against each image's own background, so
 one image is right on any background.
@@ -134,7 +134,7 @@ inflated and unfiltered, the glyphs and their cels parsed.  The host reads those
 ([`WinHCP65WriteFont`]): the font's name and sizes, each glyph's key, step and place in the picture in binary, and the
 picture's coverage, a byte a pixel.  [`WinHCP65ReadFont`] makes the same font from it through SupportLib's own
 [`CFontDescription::PutGlyph`] and [`CFont`], its picture four bytes a pixel as SupportLib's reader makes it, because
-SupportLib's blitters draw it.  The file is for the HCP65 only; its layout is in [`WinHCP65Lib/WinHCP65Font.h`].
+SupportLib's blitters draw it.  The file is for the HCP65 only; its layout is in [`WinHCP65Font.h`].
 
 The font is made in the colour it is given, which is the colour its text is drawn in: [`CWinHCP65TextBlitter`] takes
 each pixel of the picture to the palette's nearest colour and its opacity as coverage, and the edge is smooth only if

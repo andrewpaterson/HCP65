@@ -9,15 +9,15 @@ the program has no user interface beyond an empty window.
 
 ## How a board is tested
 
-A board under test is described by its connector ([`HCP65Tester/BoardPins.h`], `CBoardPins`): each pin, numbered
+A board under test is described by its connector ([`BoardPins.h`], `CBoardPins`): each pin, numbered
 from 1 to at most 128, is a signal (a name, a direction from the board under test's side, normal or inverted), a
 power pin (ground or 5V) or not connected, and signals can be grouped into named buses, each pin at a bit offset.
 The descriptions are C++, one function per board: the standard 24, 32 and 56 pin boards' power pins
-([`HCP65Tester/CommonBoard.cpp`]); the Address Decode board's signals ([`HCP65Tester/AddressDecodeBoard.cpp`]); and
-a test board whose every pin is a bus bit ([`HCP65Tester/TestBoard.cpp`]).
+([`CommonBoard.cpp`]); the Address Decode board's signals ([`AddressDecodeBoard.cpp`]); and
+a test board whose every pin is a bus bit ([`TestBoard.cpp`]).
 
 From a description the program makes the tester's commands, each a line of text sent over the serial port
-([`HCP65Tester/UART.h`], `CUART`, on the Windows COM port calls in [`HCP65Tester/WindowsCOM.cpp`]):
+([`UART.h`], `CUART`, on the Windows COM port calls in [`WindowsCOM.cpp`]):
 
 | Command | Does |
 |---|---|
@@ -33,11 +33,11 @@ reads them back twice.
 
 ## The window
 
-`CTesterApp` ([`HCP65Tester/TesterApp.h`]) is a rooted application object that owns the window, as the emulator's is:
+`CTesterApp` ([`TesterApp.h`]) is a rooted application object that owns the window, as the emulator's is:
 "HCP65 Board Tester", 1280 by 800, in the dark Jewel theme's panel colour.  It has no components: its tick
-([`HCP65Tester/TesterWindowTick.h`]) does nothing.  It redraws only what changed, and `HCP65_TESTER_VERIFY_REDRAW`
+([`TesterWindowTick.h`]) does nothing.  It redraws only what changed, and `HCP65_TESTER_VERIFY_REDRAW`
 checks each partial paint against a whole one.  Each platform's `main` makes the native window factory and runs the
-app: [`HCP65Tester/HCP65Tester_Windows.cpp`] on Windows (WinGDI) and [`HCP65Tester/HCP65Tester_Linux.cpp`] on Linux (X11).
+app: [`HCP65Tester_Windows.cpp`] on Windows (WinGDI) and [`HCP65Tester_Linux.cpp`] on Linux (X11).
 The Linux build (CMake, or `rake build` and `rake run`) is the window alone: the board descriptions and the serial
 port are Windows only.
 

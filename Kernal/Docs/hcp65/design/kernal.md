@@ -20,9 +20,9 @@ changes without the flash being reprogrammed.  The boot loader is linked to run 
 the way of OS.SYS, which it reads into `$00FF00` to `$03FFFF`.
 
 The boot loader brings the machine up exactly as the kernal does because it is built from the kernal's own units:
-`HCP65Boot.vcxproj` lists [`Kernal/KernalStartUp.cpp`], [`Kernal/KernalMemory.cpp`], [`Kernal/KernalDevices.cpp`],
-[`Kernal/KernalDriver.cpp`], [`Kernal/KernalSDCard.cpp`] and its assembly, [`Kernal/KernalInterrupts.cpp`] and its
-assembly, and [`Kernal/StartRuntime.inc`], the start up they share.  The kernal then starts from the beginning
+`HCP65Boot.vcxproj` lists [`KernalStartUp.cpp`], [`KernalMemory.cpp`], [`KernalDevices.cpp`],
+[`KernalDriver.cpp`], [`KernalSDCard.cpp`] and its assembly, [`KernalInterrupts.cpp`] and its
+assembly, and [`StartRuntime.inc`], the start up they share.  The kernal then starts from the beginning
 again, so it never depends on what the boot loader left; each clears the status block ([`SKernalStatus`] at
 `$00C000`) as it starts, so a test or debugger reads one place whichever is running.
 
@@ -112,7 +112,7 @@ only from its calls ([Drivers](#drivers)).  They copy to and from a process, use
 a coprocessor's program and copy the maths tables.  As one root, the exports table kept the FAT write path, which
 loading a coprocessor's program reaches, out of the seldom code.
 
-The linker's walk follows sections, so [`Kernal/Start.asm`] gives each routine after the IRQ and NMI handlers a
+The linker's walk follows sections, so [`Start.asm`] gives each routine after the IRQ and NMI handlers a
 section of its own.  Each is kept (`keep`) so it stays in bank 1, where `KernalCop` and [`KernalProcessEntry`] take
 the data bank from.
 
@@ -124,9 +124,9 @@ into each (the scheduler's sleep was in seven callers at about 1KB each until 20
 
 ### Assembly start up, then C++
 
-[`Kernal/Start.asm`] clears the remap table's pages for process IDs `$F0` to `$FF` and goes on in
-[`Kernal/StartRuntime.inc`]: the stack at `$BFFF`, D at 0, bss cleared (a word at a time when it is under 64KB),
-[`KernalInitHeap`], each global's initialiser in link order, then `main` ([`Kernal/Kernal.cpp`]); when `main`
+[`Start.asm`] clears the remap table's pages for process IDs `$F0` to `$FF` and goes on in
+[`StartRuntime.inc`]: the stack at `$BFFF`, D at 0, bss cleared (a word at a time when it is under 64KB),
+[`KernalInitHeap`], each global's initialiser in link order, then `main` ([`Kernal.cpp`]); when `main`
 returns the kernal idles in `wai`.  Everything after the start up is C++ compiled by the project's W65C816
 compiler.  Bank 0 holds only the stacks (the kernal's main one and a kernal stack for each process), the direct
 page, the status and the page of `jml` stubs and vectors at `$FF00`: the code is in bank 1 onwards and runs at the
@@ -152,7 +152,7 @@ What else keeps it small:
 
 ### Telling the emulator
 
-[`Kernal/KernalDebug.cpp`] tells a debugger when a process starts and ends, when a main memory bank is given to a
+[`KernalDebug.cpp`] tells a debugger when a process starts and ends, when a main memory bank is given to a
 process, where a driver was loaded, the copier's process ID and where the running stack's canary is
 ([`KernalDebugProcessStarted`], [`KernalDebugBank`], [`KernalDebugCopier`], [`KernalDebugSeldom`],
 [`KernalDebugStack`] ...).  It fills an
@@ -196,7 +196,7 @@ Measuring adds up to 66ms to a start; at the tests' 4GHz that is 266M cycles of 
 ### On Mainboard Full
 
 Every Processor Board has the same ROM and runs the same OS.SYS, so one kernal has two roles
-([`Kernal/KernalProcessors.h`], `Kernal/MultiprocessingPlan.txt` part C): MPU0 is the master, which has the
+([`KernalProcessors.h`], `MultiprocessingPlan.txt` part C): MPU0 is the master, which has the
 SD card and the file system, and MPU1 and MPU2 are satellites.  `main` asks NMI State which processor it is on
 ([`KernalProcessorNumber`]).  MPU0 starts the satellites once its card is mounted and its late code loaded
 ([`KernalStartSatellites`]): it can't simply let them boot, as their boot loaders can't reach the card, so it
@@ -321,7 +321,7 @@ above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.
 - After a forwarded call sleeps, the scheduler puts back the page it runs as, not the context's own
   ([`guiKernalForwardPage`]): calls from the second processor run as `$F1`.
 
-Main memory's banks are MPU0's to give (C9, [`Kernal/KernalMemory.h`]): it keeps the tables, and gives a satellite a
+Main memory's banks are MPU0's to give (C9, [`KernalMemory.h`]): it keeps the tables, and gives a satellite a
 pool of banks when the satellite asks ([`KernalGiveSatelliteBanks`]).  A satellite's tables have only its pool's banks,
 and its main memory heap is its own, from them: when the heap has no room, [`KernalMainMalloc`] asks MPU0 for at least
 [`KERNAL_POOL_BANKS`] more ([`KernalAskForBanks`]) and tries again.
@@ -379,7 +379,7 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
 ### The boards that copy
 
 The Blitter and Graphics Boards are one pool on Mainboard Full, whichever processor's sockets they are in and
-whichever processor the program is on ([`Kernal/KernalCopyShare.h`], `Kernal/BlitterSharingPlan.txt` part A).  Each
+whichever processor the program is on ([`KernalCopyShare.h`], `BlitterSharingPlan.txt` part A).  Each
 board copies in its own processor's slot of main memory's clock, so three can copy at once without meeting.  MPU0
 shares the copies out, since a satellite's screen calls and its calls for a coprocessor come to it anyway: the Video
 Board's driver and the Coprocessor Board's give it rows ([`KernalShareRows`]) or a copy ([`KernalShareCopy`]), and
@@ -417,7 +417,7 @@ wait for all of them ([`KernalFinishCopies`]) before they answer.
 
 ## Processes
 
-Up to 13 processes run side by side ([`Kernal/KernalScheduler.h`], `Kernal/MultiprocessingPlan.txt` part A).  Each
+Up to 13 processes run side by side ([`KernalScheduler.h`], `MultiprocessingPlan.txt` part A).  Each
 has a 256 byte page of the remap table in MPU RAM bank 7 (`$07F000` for `$F0` to `$07FFFF` for `$FF`): the start up
 program is `$FF`, and a new process takes the highest ID free from `$FE` down to `$F2`, skipping `$FB`, the copier's.
 `$F0` and `$F1` are kept for the Full Mainboard's forwarded calls, and `$F0`'s entry is the forwarding context.
@@ -459,7 +459,7 @@ call sleeps:
   driver is in a call: at 20MHz a satellite's read of its own UART after a copy job on its board kept the UART waiting
   for 0.78ms, where its FIFO allows 0.69 (BlitterSharingPlan A8).  Sleepers are woken lazily: each records [`guiKernalInterrupts`], [`guiKernalTicks`] and the event count as it
   sleeps, and is ready once what it waits for has changed.
-- The timer's NMI (`KernalNmiTick` in [`Kernal/Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
+- The timer's NMI (`KernalNmiTick` in [`Start.asm`]) counts the tick and, from user mode once a turn of 5 ticks
   is over, saves the process's registers as a `COP` does and calls [`KernalPreemptCheck`], which switches round robin
   (not, for up to a turn more, from code with I set: [Threads](#threads)).
 - An IRQ from user mode calls it too after its dispatch: if the interrupt woke the program with the console, that one
@@ -511,7 +511,7 @@ program ends, [`KernalEndAllProcesses`] ends the rest.
 
 ### Threads
 
-A program's threads ([Kernel Calls](../kernel-calls.md#threads), `Kernal/ThreadsPlan.txt`) are slots of the
+A program's threads ([Kernel Calls](../kernel-calls.md#threads), `ThreadsPlan.txt`) are slots of the
 scheduler, as its main is: each slot has a kernal stack and a scheduler entry, and its program
 ([`SKernalProcessEntry`]'s `uiProgram`, [`KernalSlotProgram`]) is the main slot's ID.  Everything a program owns
 (its remap page, handles, files, boards, banks, the console) is keyed by that ID, so the switch writes the program's
@@ -647,7 +647,7 @@ the process's stack ([How a call is made](../kernel-calls.md#how-a-call-is-made)
 (2026-10-31); the kernal's `BRK` and `ABORT` handlers return at once.
 
 The `COP` frame is pushed on the process's stack, but by the time the handler runs the board is in kernel mode and
-bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Kernal/Start.asm`]
+bank 0 is MPU RAM, so S points at the right offset in the wrong memory.  `KernalCop` in [`Start.asm`]
 therefore saves the registers with long stores into [`gsKernalCall`], not on the stack, then moves S to where
 [`KernalEnterUser`] left the process's kernal stack.  [`KernalCopCall`] reads the signature byte through the remap table, checks the canaries and
 switches on the call.
@@ -681,7 +681,7 @@ fits in it ([`KERNAL_DRIVER_GAPS`] of them).  Drivers load in slot order, and th
 skipped the end of the kernal's bank, which left the PS2 Board's after it no room on the Small Mainboard
 (2026-12-17).
 
-The names a driver may import are the two tables in [`Kernal/KernalExports.asm`], searched by [`KernalFindExport`];
+The names a driver may import are the two tables in [`KernalExports.asm`], searched by [`KernalFindExport`];
 a name that isn't there stops the driver loading ([`KERNAL_LOAD_MISSING_EXPORT`]).  The first is what a driver may
 call from its interrupt handler too; the second, what uses main memory or the SD card, it calls only from its calls
 (Load, Read, Write, Control and the rest), as a DMA or a Blitter copy may have main memory while an interrupt handler
@@ -697,7 +697,7 @@ Every card is a volume, BaseLib's [`CFatVolume`] (`SeldomCodePlan.txt` E).  The 
 is the first card that mounts, out of the four sockets of the first SD Card Board, as the boot loader finds it; its
 root is the root of every path.  Each other card is a directory of that root, `\SDn` for socket `n` of the first
 board and `\SDb.n` for socket `n` of board `b` (up to [`KERNAL_SD_MAX_BOARDS`]), and the system card's own socket
-has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [`CFileDrive`] of 512 byte sectors.
+has no name ([`KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [`CFileDrive`] of 512 byte sectors.
 
 - Every call that takes a path asks [`KernalPathVolume`] for its volume, which moves the path on to the part on that
   volume.  It is early code and only looks: a path that starts `\SD` and a digit goes to [`KernalCardVolume`], a
@@ -737,7 +737,7 @@ has no name ([`Kernal/KernalVolumes.h`]).  Each card is a [`CKernalSDCard`], a [
 
 - **Commands** are bit banged through the board's GPIO register.  Until the card has its address (CMD3) the clock
   must stay under 400kHz, so the C++ path (one register write per edge) is used; after it, the assembly in
-  [`Kernal/KernalSDCard.asm`], which clocks at about 1MHz at 25MHz.  The CRC7 is a table lookup a byte
+  [`KernalSDCard.asm`], which clocks at about 1MHz at 25MHz.  The CRC7 is a table lookup a byte
   ([`gauiKernalCRC7`]).
 - **Reads** are the board's DMA into main memory: CMD17 for a sector, CMD18 and CMD12 for several.  When the
   destination is main memory (kernel addresses from `$200000`) the sectors go straight there; only a read into MPU
@@ -752,7 +752,7 @@ listed in the SD Card Board's `SD Card Board Faults.txt` beside its schematic.
 
 ### Open files
 
-The file calls (`COP 16`, [`KernalCallFile`] in [`Kernal/KernalFiles.cpp`]) let a program open files by handle,
+The file calls (`COP 16`, [`KernalCallFile`] in [`KernalFiles.cpp`]) let a program open files by handle,
 as Libc65's `host.h` and so BaseLib's files need them (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 
 The kernal has 64 slots for all processes (BaseLib's tests have up to 48 files open at once; 32 were too few, T8).
@@ -793,7 +793,7 @@ cache until it wrote those sectors back to make room (found by T4's test, which 
   runtime reads them at a fixed address ([`User/UserMathTables.asm`]).
 - Window 0's lower 2MB, which kernel mode can't reach, is low banks: only a program's heap, given once the others are
   used up, and reached through a copier that runs in user mode ([Low banks](../memory.md#low-banks),
-  [`Kernal/KernalCopier.h`]).  Low banks hold the heap only, and only once the rest of main memory is used up, reached
+  [`KernalCopier.h`]).  Low banks hold the heap only, and only once the rest of main memory is used up, reached
   through a kernal user program, not the Blitter Board (`LowBanksPlan.txt`).  So a machine whose programs fit pays
   nothing, and no interrupt handler needs the copier, as none touches a program's memory.  The copier runs inside the
   call, as a process run during another's call does: the call's registers are kept, and an interrupt while it runs is
@@ -869,7 +869,7 @@ is free; the driver's MPU RAM is short.  The handler is still trusted: it doesn'
 the bus, and it can't be put off, as a move after the blank would be seen.  It relies on the board taking a change
 of Memory Frame in the blank, which the emulator does; the board hasn't been tried.
 
-WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `Kernal/PointerPlan.txt` is the plan.
+WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `PointerPlan.txt` is the plan.
 
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
 offsets are worked out only when the drawn width or the mirroring changes.  The rows are the same routine's as a plain
@@ -882,7 +882,7 @@ an image and 144,000 as an SFT (2026-11-22).  With a Graphics Board she is drawn
 ## The real time clock
 
 The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with A4
-set ([The Hardware](hardware.md#the-clock-device)); `Kernal/ClockPlan.txt` is the plan.  It holds UTC, which only the
+set ([The Hardware](hardware.md#the-clock-device)); `ClockPlan.txt` is the plan.  It holds UTC, which only the
 shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up has scanned
 the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM, and its control,
 flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in 24 hour mode with

@@ -35,8 +35,8 @@ No board had been made then, and these boards' PCBs haven't changed in git since
 Later readings put each board's faults in a file beside its schematic, `<board> Faults.txt` (for example
 `Kicad/Computer/SD Card/SD Card Board/SD Card Board Faults.txt`, first written on 2026-11-05): what is wrong, what it
 does, and the fix.  The emulator follows the boards **as they are meant to work**, not as they are drawn, and a header
-comment says so where the two differ ([`HCP65Lib/HCP65SDCard.h`], [`HCP65Lib/HCP65LCD.h`],
-[`HCP65Lib/HCP65Blitter.h`], [`HCP65Lib/HCP65Graphics.h`], [`HCP65Lib/HCP65Video.h`], [`HCP65Lib/HCP65PS2.h`]).  When
+comment says so where the two differ ([`HCP65SDCard.h`], [`HCP65LCD.h`],
+[`HCP65Blitter.h`], [`HCP65Graphics.h`], [`HCP65Video.h`], [`HCP65PS2.h`]).  When
 what is meant isn't clear from the schematic, the faults file says what is meant: kernel mode is the clearest case
 (`Kicad/Computer/Processor/HCP65 Kernal Mode/Kernal Mode Faults.txt`).
 
@@ -119,7 +119,7 @@ keeps those taken out, with their memory and cards, for when the same kind is as
 ### Time
 
 The processor's clock is the time: every board is driven by CPU cycles.  [`HCP65_DEFAULT_CLOCK_RATE`]
-([`HCP65Lib/HCP65.h`]) is 20MHz, the board's MPU clock, an LTC6903 (25MHz until 2026-12-18).  The emulator keeps it
+([`HCP65.h`]) is 20MHz, the board's MPU clock, an LTC6903 (25MHz until 2026-12-18).  The emulator keeps it
 although the small mainboard being built runs at about 12.5MHz.  The description's `<Mainboard ClockRate>` gives
 every processor another as [`CHCP65Mainboard::PlugIn`] plugs its boards in ([`CHCP65::SetClockRate`]), and the
 kernal measures whichever it is as it starts.  A board with its own clock converts with

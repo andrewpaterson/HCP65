@@ -8,11 +8,11 @@ who will change them: how they are built and why.
 
 Three files beside the code hold the rules, one line each, and are still worked from:
 
-- [`Assembler65Lib/Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it (memory in square
+- [`Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it (memory in square
   brackets, suffixes, round brackets, the program counter C, widths in bits), and the section "Objects and linking":
   sections, relocations, COMDAT, removing unused sections, lazy loading and the files.
-- [`Assembler65Lib/AssemblerW65C816Syntax.txt`]: the W65C816 assembler's.
-- [`Assembler65Lib/W65C816Names.txt`]: the plan that named everything W65C816-specific W65C816, with its two open
+- [`AssemblerW65C816Syntax.txt`]: the W65C816 assembler's.
+- [`W65C816Names.txt`]: the plan that named everything W65C816-specific W65C816, with its two open
   items.
 
 ## The toolchain
@@ -85,13 +85,13 @@ W65C816) and [`CAsm65BaseAssembler::DebugProcessor`], and may add [`CAsm65BaseAs
 
 Names follow a rule: what is one processor's has its name in it ([`CAsm65C64Assembler`], `Asm65C64Operands.cpp`,
 [`CAsmW65C816Assembler`], `AsmW65C816Instructions.cpp`) and what the family shares is plain `Asm65`.  The `65C64` and
-`W65C816` spellings followed on 2026-11-13; [`Assembler65Lib/W65C816Names.txt`] is that rename.  The `CAsm65` prefix
+`W65C816` spellings followed on 2026-11-13; [`W65C816Names.txt`] is that rename.  The `CAsm65` prefix
 itself keeps the assembler's classes apart from MicroprocessorLib's ([`C65C64`] and the classes named after it).
 
 The 65C64's encoding tables are MicroprocessorLib's, shared with its decoder and simulator
 ([`MicroprocessorLib/65C64Decoded.h`]: the register lists, immediate sizes and branch offsets of each mode,
 [`Is65C64TwoRegisterMode`], [`Get65C64RegisterIndex`]; [`BitsToWidthCode65`] for widths), so an encoding is
-written in one place.  The W65C816's opcode table ([`Assembler65Lib/AsmW65C816Opcodes.h`]) is the assembler's,
+written in one place.  The W65C816's opcode table ([`AsmW65C816Opcodes.h`]) is the assembler's,
 checked against MicroprocessorLib's simulator by `TestAsmW65C816Opcodes`; its mnemonics' index is built once,
 before units are assembled on several threads ([`CAsmW65C816Assembler::IndexMnemonics`]).
 
@@ -153,7 +153,7 @@ assembly time, which would make relocatable code confusing.
 The W65C816's own: a label not yet defined in `[Label]` is absolute, relocated *in bank* (the linker's error if the
 label is in another bank), and `:24` asks for long; after `.relax` a branch is long when it was in an earlier pass,
 is to another section, or is known to be too far ([`CAsmW65C816Assembler::IsLongBranch`]); widths are followed down
-a section, top to bottom, not along jumps.  The rules themselves are in [`Assembler65Lib/AssemblerW65C816Syntax.txt`].
+a section, top to bottom, not along jumps.  The rules themselves are in [`AssemblerW65C816Syntax.txt`].
 
 ## Objects and libraries
 
@@ -268,7 +268,7 @@ For a target with less memory than code, [`CAsm65Linker::SetLazy`] (2026-10-23) 
 *unit* on a drive, loaded the first time it is called and never unloaded: once loaded, its code stays loaded.
 Everything outside a unit refers to it through a resident trampoline, `jmp [slot]`, whose slot first points at
 `R_LazyLoad`, a loader the linker writes in 65C64 assembly and assembles itself
-([`Assembler65Lib/Asm65LinkerLazy.cpp`]).  A field loaded with a unit must be a plain 32 bit value.  The drive is the
+([`Asm65LinkerLazy.cpp`]).  A field loaded with a unit must be a plain 32 bit value.  The drive is the
 simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, to start with (the one the FAT32 tests use).
 [`CCPP65Builder::SetLazy`] builds a C++ program this way.
 
@@ -276,7 +276,7 @@ simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, to start wit
 
 [`CAsm65Linker::SetSeldom`] (2026-12-11, `Kernal/SeldomCodePlan.txt` Part A) is for the W65C816 kernal's seldom used
 code, kept in a bank of main memory and chosen by hand as seldom entries.  It is built on the lazy and relocatable
-links ([`Assembler65Lib/Asm65LinkerSeldom.cpp`]):
+links ([`Asm65LinkerSeldom.cpp`]):
 
 - The sections are marked by a third walk ([`EAsm65Walk`]): the used one, the early one (not through a late or seldom
   entry) and the reached one (not through a seldom entry).  Used text and rodata not reached are seldom.  Rodata goes
@@ -312,7 +312,7 @@ makes.  A build makes one of four files from it:
 An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them all, and the format, its
 validation and its writing are the linker's already.  Each is described in a project's `HCP65Link` settings, which
 the build reads (HCP65-IDE's BuildLib), with numbers written in hexadecimal and read in either
-([`Assembler65Lib/Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
+([`Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
 
 ## Debug info
 
@@ -364,7 +364,7 @@ every `asm` block on the site's 65C64 pages.
 - Objects and libraries aren't kept between builds: every build compiles and assembles every unit again.
 - Not confirmed yet: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket group
   of one operand being an error.
-- [`Assembler65Lib/W65C816Names.txt`]'s two open items.
+- [`W65C816Names.txt`]'s two open items.
 - Not confirmed yet: implicit externals, a section's kind from its name, the `comdat` syntax, bss writing no bytes
   (so a start up clears it), and one shared stub for every missing name.
 - Not confirmed yet for seldom code (chosen by hand, by its entries): its rodata moving with it, its trampolines and

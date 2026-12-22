@@ -168,7 +168,7 @@ at banks of its own heap.  There are no threads; a program and the helpers it st
 - A block's banks are main memory the kernel reaches (never [low banks](#low-banks)), and never main memory's last
   free bank, which the kernel keeps: [`KERNAL_RESULT_NO_MEMORY`] when there isn't room, or 8 blocks are shared.
 - Nothing locks a block.  Shared data needs structures with one writer for each part (a ring buffer with one writer
-  and one reader, say), and on the Full Mainboard (`Kernal/MultiprocessingPlan.txt` part C) nothing that relies on
+  and one reader, say), and on the Full Mainboard (`MultiprocessingPlan.txt` part C) nothing that relies on
   a read-modify-write instruction being atomic: the processors can interleave between its read and its write.
 
 ## When a process ends

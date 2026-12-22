@@ -48,8 +48,8 @@ The [assembler](assembler.md) (Assembler65Lib) and the [simulators](emulator.md)
 
 These pages are written from two files in the HCP65 repository:
 
-- `X65C64-Proposal/65C64 Instruction Architecture.xlsx` (V0.1 Prelim), the architecture spreadsheet.
-- `X65C64-Proposal/65C64 Proposal.odt`, the original proposal.
+- `65C64 Instruction Architecture.xlsx` (V0.1 Prelim), the architecture spreadsheet.
+- `65C64 Proposal.odt`, the original proposal.
 
 The draft instruction reference for `cpy` (`65C64 Instruction Architecture - Copy.pdf`) was
 replaced by the [`cpy`](instructions/cpy.md) page and deleted; commit 74337b9 is the last to have it.

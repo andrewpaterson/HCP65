@@ -5,7 +5,7 @@ board's driver, so no driver polls a board to learn that a block has arrived or 
 is in [On-board Registers](../registers.md) and [Interrupts from user
 mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [The Kernal](kernal.md).
 
-The dispatch was planned in [`Kernal/KernalInterrupts.txt`] on 2026-11-05, so that the SD Card Board's end of a block
+The dispatch was planned in [`KernalInterrupts.txt`] on 2026-11-05, so that the SD Card Board's end of a block
 signals by IRQ rather than being polled, and every step of it was built on 2026-11-06.  The plan is folded into this
 page.
 
@@ -51,7 +51,7 @@ hand assembled program, and the kernal's boot and Blitter tests assert that it w
 
 There is no compiler support for interrupt handlers (the `interrupt` attribute is step 8 of
 [`CppCompilerLib/W65C816.txt`], not built), so the entry and exit are assembly, `KernalIrq` in
-[`Kernal/Start.asm`]; the C++ is reached by `jsl` once the registers are saved.  Compiled code sets its own D and
+[`Start.asm`]; the C++ is reached by `jsl` once the registers are saved.  Compiled code sets its own D and
 doesn't use DBR, so the entry only saves and restores them.
 
 - **From user mode** (the depth is 1: this vector pull counted it up from 0) A, X, Y, S and D go to
@@ -60,12 +60,12 @@ doesn't use DBR, so the entry only saves and restores them.
   last and `RTI`s from the process's stack.
 - **From kernel mode** (a wait let the IRQ in) the registers are pushed on the kernal's stack as usual.
 
-The boot loader's `KernalNmi` ([`Kernal/StartRuntime.inc`]) pushes nothing but its frame, since an NMI can come
+The boot loader's `KernalNmi` ([`StartRuntime.inc`]) pushes nothing but its frame, since an NMI can come
 while an IRQ or a call is changing stacks; it saves A in [`guiKernalNmiSave`], counts the timer's tick in
 [`guiKernalTicks`] and clears it.  The timer runs at speed 7, a tick every 3.90625 ms, 256 a second
 ([`KernalInitInterrupts`]).
 
-The kernal's, `KernalNmiTick` in [`Kernal/Start.asm`], has more sources: on Mainboard Full MPU0's NMI to a
+The kernal's, `KernalNmiTick` in [`Start.asm`], has more sources: on Mainboard Full MPU0's NMI to a
 satellite (Break 2) comes at any time, so another NMI can come while one is being handled.  NMI is an edge: a
 source latched while another still is makes no new one, and once the handler clears a source the next one nests in
 it.  So the handler, still with A and D only and nothing on the stack:
@@ -79,9 +79,9 @@ it.  So the handler, still with A and D only and nothing on the stack:
 - from user mode with the process's turn over, copies the registers to where the process's own go before clearing
   the tick, as before.
 
-On a satellite Break 2 is MPU0's signal to look at its message queues ([`Kernal/KernalProcessors.h`]), and at its
+On a satellite Break 2 is MPU0's signal to look at its message queues ([`KernalProcessors.h`]), and at its
 ring of copies if it has a board that makes them.  The handler makes the copies itself
-([`Kernal/KernalNmiCopies.asm`], [The boards that copy](kernal.md#the-boards-that-copy)), once no source is latched:
+([`KernalNmiCopies.asm`], [The boards that copy](kernal.md#the-boards-that-copy)), once no source is latched:
 
 - Break 2 is cleared before anything is looked at, so a signal that comes while the handler looks isn't lost.
 - It works from a direct page of its own, at `$C140`, and puts nothing on the stack.  A tick or a signal while its
@@ -102,7 +102,7 @@ interrupts while the vectors are replaced.
 
 ## The dispatch
 
-The dispatch, `_KernalIrqDispatch` in [`Kernal/KernalInterrupts.asm`], is assembly (2026-11-05), so no multiply or
+The dispatch, `_KernalIrqDispatch` in [`KernalInterrupts.asm`], is assembly (2026-11-05), so no multiply or
 divide can creep in from the compiler and it stays small; the handlers it calls are C++.  It reads
 registers 0 and 2 once and calls the handler of every interrupting slot, then returns.  If a line is still low the
 processor takes the IRQ again after the `RTI`; one pass an IRQ keeps the dispatch short.
