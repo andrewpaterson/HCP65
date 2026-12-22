@@ -3,7 +3,7 @@
 The common libraries, in dependency order.  Each library's design pages are written next to its code.
 
 Before writing something a library might already have, read [Existing Facilities](facilities.md), an index of what
-there is by what it does, and for a container [Choosing a Collection](baselib/choosing.md).
+there is by what it does, and for a container [Collection Choice](baselib/choosing.md).
 
 | Library | Is |
 |---|---|
