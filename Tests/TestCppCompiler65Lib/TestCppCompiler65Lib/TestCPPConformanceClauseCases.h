@@ -25394,6 +25394,73 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct T { const S& s; int k; };\n"
 		"int main() { const S& s = { 5, 6 }; T t = { { 1, 2 }, 3 }; return F({ 2, 3 }) + s.v + t.s.v + t.k; }\n"
 	},
+	//13.3.3.1.2 [over.ics.user] p1, 4.10 [conv.ptr] p1: nullptr given to a class whose constructor takes a pointer
+	{
+		"OverRankNullptrToClass", 56,
+		"struct O { int i; };\n"
+		"struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };\n"
+		"int F(R r) { return r.p == 0 ? 5 : 6; }\n"
+		"int main() { O o; return F(nullptr) * 10 + F(&o); }\n"
+	},
+	//13.3.3.1.4 [over.ics.ref] p2: and to a reference to one, a member function's and a default argument's
+	{
+		"OverRankNullptrToClassReference", 53,
+		"struct O { int i; };\n"
+		"struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };\n"
+		"int F(const R& r) { return r.p == 0 ? 5 : 6; }\n"
+		"int G(R&& r) { return r.p == 0 ? 1 : 9; }\n"
+		"struct S { int M(R r = nullptr) { return r.p == 0; } bool operator==(const R& r) const { return r.p == 0; } };\n"
+		"int main() { S s; return F(nullptr) * 10 + G(nullptr) + s.M() * s.M(nullptr) + (s == nullptr); }\n"
+	},
+	//13.3.3.1.2 [over.ics.user] p1: and to a class template's instance with a base class
+	{
+		"OverRankNullptrToClassTemplate", 56,
+		"struct B { void* p; };\n"
+		"template<class T> struct Q : B { Q(T* q) { p = q; } Q(B& b) { p = b.p; } Q(const B& b) { p = b.p; } Q(Q& b) { p = b.p; } Q(const Q& b) { p = b.p; } };\n"
+		"int F(Q<int> a) { return a.p == 0 ? 5 : 6; }\n"
+		"int main() { int i; return F(nullptr) * 10 + F(&i); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p2: a pointer is better than a class for nullptr, and a class than bool, which it doesn't become
+	{
+		"OverRankNullptrToClassLast", 21,
+		"struct O { int i; };\n"
+		"struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };\n"
+		"int F(const R&) { return 1; }\n"
+		"int F(O*) { return 2; }\n"
+		"int G(R) { return 1; }\n"
+		"int G(bool) { return 2; }\n"
+		"int main() { return F(nullptr) * 10 + G(nullptr); }\n"
+	},
+	//13.3.1.4 [over.match.copy] p1: an explicit constructor doesn't convert nullptr
+	{
+		"OverRankNullptrExplicitRefused", CONFORMANCE_REFUSED,
+		"struct T { explicit T(int*) { } };\n"
+		"int F(T) { return 3; }\n"
+		"int main() { return F(nullptr); }\n"
+	},
+	//4.12 [conv.bool] p1: nullptr doesn't become a constructor's bool
+	{
+		"OverRankNullptrBoolConstructorRefused", CONFORMANCE_REFUSED,
+		"struct T { T(bool) { } };\n"
+		"int F(T) { return 3; }\n"
+		"int main() { return F(nullptr); }\n"
+	},
+	//13.3.3.1 [over.best.ics] p10: two constructors take nullptr as well as each other
+	{
+		"OverRankNullptrAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct T { T(int*) { } T(char*) { } };\n"
+		"int F(T) { return 3; }\n"
+		"int main() { return F(nullptr); }\n"
+	},
+	//13.3.3.1 [over.best.ics] p4: only one constructor converts an argument
+	{
+		"OverRankNullptrTwoClassesRefused", CONFORMANCE_REFUSED,
+		"struct O { int i; };\n"
+		"struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };\n"
+		"struct T { T(R) { } };\n"
+		"int F(T) { return 3; }\n"
+		"int main() { return F(nullptr); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,

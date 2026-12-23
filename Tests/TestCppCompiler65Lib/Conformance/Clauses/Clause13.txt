@@ -1783,3 +1783,54 @@ struct S { int v; S(int a, int b) : v(a * b) { } };
 int F(const S& s) { return s.v; }
 struct T { const S& s; int k; };
 int main() { const S& s = { 5, 6 }; T t = { { 1, 2 }, 3 }; return F({ 2, 3 }) + s.v + t.s.v + t.k; }
+
+### OverRankNullptrToClass | 56 | 13.3.3.1.2 [over.ics.user] p1, 4.10 [conv.ptr] p1: nullptr given to a class whose constructor takes a pointer
+struct O { int i; };
+struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };
+int F(R r) { return r.p == 0 ? 5 : 6; }
+int main() { O o; return F(nullptr) * 10 + F(&o); }
+
+### OverRankNullptrToClassReference | 53 | 13.3.3.1.4 [over.ics.ref] p2: and to a reference to one, a member function's and a default argument's
+struct O { int i; };
+struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };
+int F(const R& r) { return r.p == 0 ? 5 : 6; }
+int G(R&& r) { return r.p == 0 ? 1 : 9; }
+struct S { int M(R r = nullptr) { return r.p == 0; } bool operator==(const R& r) const { return r.p == 0; } };
+int main() { S s; return F(nullptr) * 10 + G(nullptr) + s.M() * s.M(nullptr) + (s == nullptr); }
+
+### OverRankNullptrToClassTemplate | 56 | 13.3.3.1.2 [over.ics.user] p1: and to a class template's instance with a base class
+struct B { void* p; };
+template<class T> struct Q : B { Q(T* q) { p = q; } Q(B& b) { p = b.p; } Q(const B& b) { p = b.p; } Q(Q& b) { p = b.p; } Q(const Q& b) { p = b.p; } };
+int F(Q<int> a) { return a.p == 0 ? 5 : 6; }
+int main() { int i; return F(nullptr) * 10 + F(&i); }
+
+### OverRankNullptrToClassLast | 21 | 13.3.3.2 [over.ics.rank] p2: a pointer is better than a class for nullptr, and a class than bool, which it doesn't become
+struct O { int i; };
+struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };
+int F(const R&) { return 1; }
+int F(O*) { return 2; }
+int G(R) { return 1; }
+int G(bool) { return 2; }
+int main() { return F(nullptr) * 10 + G(nullptr); }
+
+### OverRankNullptrExplicitRefused | REFUSED | 13.3.1.4 [over.match.copy] p1: an explicit constructor doesn't convert nullptr
+struct T { explicit T(int*) { } };
+int F(T) { return 3; }
+int main() { return F(nullptr); }
+
+### OverRankNullptrBoolConstructorRefused | REFUSED | 4.12 [conv.bool] p1: nullptr doesn't become a constructor's bool
+struct T { T(bool) { } };
+int F(T) { return 3; }
+int main() { return F(nullptr); }
+
+### OverRankNullptrAmbiguousRefused | REFUSED | 13.3.3.1 [over.best.ics] p10: two constructors take nullptr as well as each other
+struct T { T(int*) { } T(char*) { } };
+int F(T) { return 3; }
+int main() { return F(nullptr); }
+
+### OverRankNullptrTwoClassesRefused | REFUSED | 13.3.3.1 [over.best.ics] p4: only one constructor converts an argument
+struct O { int i; };
+struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };
+struct T { T(R) { } };
+int F(T) { return 3; }
+int main() { return F(nullptr); }
