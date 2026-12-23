@@ -11958,6 +11958,75 @@ static const SConformanceCase gasConformanceClause7[] =
 		"	return a + (int)F::b + S::c + q + Fn();\n"
 		"}\n"
 	},
+	//7.1.6.3 [dcl.type.elab] p2, 7.2 [dcl.enum] p2: enum Q in a type names an enumeration that is declared: it declares none, though the enumeration is defined after it
+	{
+		"DclElaboratedEnumNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"int H(enum Q* q);\n"
+		"enum Q { qa = 1 };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.1.6.3 [dcl.type.elab] p2: in a block
+	{
+		"DclElaboratedEnumNotDeclaredInBlockRefused", CONFORMANCE_REFUSED,
+		"int main()\n"
+		"{\n"
+		"	enum Z* p = 0;\n"
+		"	return p == 0;\n"
+		"}\n"
+	},
+	//7.1.6.3 [dcl.type.elab] p2: as a member's type
+	{
+		"DclElaboratedEnumNotDeclaredMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { enum W* p; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.1.6.3 [dcl.type.elab] p2, 14.6 [temp.res] p8: and in a function template, whatever its arguments
+	{
+		"DclElaboratedEnumNotDeclaredInTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> int G(T t)\n"
+		"{\n"
+		"	enum Nope* p = 0;\n"
+		"	return t;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return G(1);\n"
+		"}\n"
+	},
+	//7.1.6.3 [dcl.type.elab] p2, 7.2 [dcl.enum] p2: enum E names an enumeration declared before it, by its definition or by an opaque declaration, in a namespace, a class and a block
+	{
+		"DclElaboratedEnumDeclared", 17,
+		"enum Q { qa = 1 };\n"
+		"enum class C;\n"
+		"enum D : int;\n"
+		"enum class C { a, b };\n"
+		"enum D : int { d = 4 };\n"
+		"struct S\n"
+		"{\n"
+		"	enum M : char;\n"
+		"	enum class K;\n"
+		"	enum Q q;\n"
+		"};\n"
+		"enum S::M : char { m = 2 };\n"
+		"int H(enum Q* q) { return *q; }\n"
+		"int main()\n"
+		"{\n"
+		"	enum Q q = qa;\n"
+		"	enum C c = C::b;\n"
+		"	enum D e = d;\n"
+		"	S s;\n"
+		"	s.q = qa;\n"
+		"	enum L { l = 8 };\n"
+		"	enum L x = l;\n"
+		"	return H(&q) + (int)c + e + S::m + s.q + x;\n"
+		"}\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,

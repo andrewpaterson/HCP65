@@ -455,3 +455,62 @@ int main()
 	enum E { q = 1 };
 	return a + (int)F::b + S::c + q + Fn();
 }
+
+### DclElaboratedEnumNotDeclaredRefused | REFUSED | 7.1.6.3 [dcl.type.elab] p2, 7.2 [dcl.enum] p2: enum Q in a type names an enumeration that is declared: it declares none, though the enumeration is defined after it
+int H(enum Q* q);
+enum Q { qa = 1 };
+int main()
+{
+	return 0;
+}
+
+### DclElaboratedEnumNotDeclaredInBlockRefused | REFUSED | 7.1.6.3 [dcl.type.elab] p2: in a block
+int main()
+{
+	enum Z* p = 0;
+	return p == 0;
+}
+
+### DclElaboratedEnumNotDeclaredMemberRefused | REFUSED | 7.1.6.3 [dcl.type.elab] p2: as a member's type
+struct S { enum W* p; };
+int main()
+{
+	return 0;
+}
+
+### DclElaboratedEnumNotDeclaredInTemplateRefused | REFUSED | 7.1.6.3 [dcl.type.elab] p2, 14.6 [temp.res] p8: and in a function template, whatever its arguments
+template<class T> int G(T t)
+{
+	enum Nope* p = 0;
+	return t;
+}
+int main()
+{
+	return G(1);
+}
+
+### DclElaboratedEnumDeclared | 17 | 7.1.6.3 [dcl.type.elab] p2, 7.2 [dcl.enum] p2: enum E names an enumeration declared before it, by its definition or by an opaque declaration, in a namespace, a class and a block
+enum Q { qa = 1 };
+enum class C;
+enum D : int;
+enum class C { a, b };
+enum D : int { d = 4 };
+struct S
+{
+	enum M : char;
+	enum class K;
+	enum Q q;
+};
+enum S::M : char { m = 2 };
+int H(enum Q* q) { return *q; }
+int main()
+{
+	enum Q q = qa;
+	enum C c = C::b;
+	enum D e = d;
+	S s;
+	s.q = qa;
+	enum L { l = 8 };
+	enum L x = l;
+	return H(&q) + (int)c + e + S::m + s.q + x;
+}
