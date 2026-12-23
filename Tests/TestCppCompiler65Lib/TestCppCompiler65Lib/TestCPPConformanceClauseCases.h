@@ -10691,6 +10691,62 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct A { Q q; };\n"
 		"int main() { A a; return a.q(2); }\n"
 	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, an object's member
+	{
+		"ConstantStaticLocal", 4,
+		"struct P { int x, y; };\n"
+		"int main() { static constexpr P p = { 3, 4 }; static_assert(p.x == 3, \"\"); return p.y; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, an array's element
+	{
+		"ConstantStaticLocalArray", 4,
+		"struct P { int x, y; };\n"
+		"int main() { static constexpr int k[2] = { 3, 4 }; static_assert(k[0] == 3, \"\"); int a[k[1]]; return sizeof(a) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, in a local class
+	{
+		"ConstantStaticLocalArrayOfObjects", 43,
+		"struct P { int x, y; };\n"
+		"int main() { static constexpr P p[2] = { { 1, 2 }, { 3, 4 } }; enum { E = p[1].x }; struct L { int F() { static_assert(p[0].y == 2, \"\"); int a[p[1].y]; return sizeof(a) / sizeof(int); } }; L l; return l.F() * 10 + E; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, of a function template's instance
+	{
+		"ConstantStaticLocalTemplate", 11,
+		"struct P { int x, y; };\n"
+		"template<class T> int F() { static constexpr P p = { sizeof(T), 4 }; static_assert(p.x == sizeof(T), \"\"); return p.x; }\n"
+		"int main() { return F<char>() * 10 + (F<short>() == sizeof(short)); }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, each block's own
+	{
+		"ConstantStaticLocalSameName", 46,
+		"struct P { int x, y; };\n"
+		"int F() { { static constexpr P p = { 1, 2 }; static_assert(p.x == 1, \"\"); } { static constexpr P p = { 3, 4 }; static_assert(p.x == 3, \"\"); return p.y; } }\n"
+		"int main() { static constexpr P p = { 5, 6 }; static_assert(p.x == 5, \"\"); return F() * 10 + p.y; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, through a pointer, in a constexpr function
+	{
+		"ConstantStaticLocalCall", 13,
+		"constexpr int Sum(const int* p, int n) { int s = 0; for (int i = 0; i < n; i++) s += p[i]; return s; }\n"
+		"int main() { static constexpr int k[4] = { 1, 2, 3, 4 }; constexpr int s = Sum(k, 4); constexpr const int* q = &k[2]; static_assert(*q == 3, \"\"); return s + *q; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, a string, a double and an int
+	{
+		"ConstantStaticLocalKinds", 5,
+		"struct P { int x, y; };\n"
+		"int main() { static constexpr const char* s = \"abc\"; static_assert(s[1] == 98, \"\"); static constexpr double d = 2.5; static_assert(d == 2.5, \"\"); static constexpr int k = 5; int a[k]; return sizeof(a) / sizeof(int) + s[2] - 99; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, in a lambda, and a case
+	{
+		"ConstantStaticLocalLambda", 3,
+		"struct P { int x, y; };\n"
+		"int main() { static constexpr P p = { 3, 4 }; auto f = [] { static_assert(p.y == 4, \"\"); return p.x; }; switch (3) { case p.x: return f(); } return 0; }\n"
+	},
+	//5.19 [expr.const] p2: a static constexpr local is read in a constant, a const object that isn't constexpr
+	{
+		"ConstantStaticLocalNotConstexprRefused", CONFORMANCE_REFUSED,
+		"struct P { int x, y; };\n"
+		"int main() { static const P p = { 3, 4 }; static_assert(p.x == 3, \"\"); return p.y; }\n"
+	},
 };
 
 
