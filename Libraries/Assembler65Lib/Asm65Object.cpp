@@ -673,9 +673,11 @@ bool Asm65WriteText(CFileWriter* pcWriter, const char* szText)
 //////////////////////////////////////////////////////////////////////////
 //
 // Reads a string written by CChars::WriteString into an initialised CChars.
+// NO_INLINE: each of an object's readers calls it, and the HCP65's kernal
+// has them all.
 //
 //////////////////////////////////////////////////////////////////////////
-bool Asm65ReadText(CFileReader* pcReader, CChars* psz)
+NO_INLINE bool Asm65ReadText(CFileReader* pcReader, CChars* psz)
 {
 	CChars	szRead;
 

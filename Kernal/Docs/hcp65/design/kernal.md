@@ -95,6 +95,8 @@ uses.
 | Debug, and a volume's details | 19,071 | 61,439 | 65,114 |
 | Release, and formatting a card | 24,131 | 61,439 | 69,200 |
 | Debug, and formatting a card | 18,987 | 61,439 | 74,305 |
+| Release, 2026-12-23 | 10,297 | 61,439 | 81,375 |
+| Debug, 2026-12-23 | 1,711 bytes over: it doesn't build | 61,436 | 84,812 |
 
 On 2026-12-23 the code that reads a chunk file's maps and arrays had grown with its checks for a damaged file, and
 the kernal no longer fitted: Release was 975 bytes too long, and Debug had been 1,295 too long already.  That code
@@ -136,6 +138,16 @@ the data bank from.
 When a build overflows, room is made by shrinking and moving code, never by changing the layout.  Above all, a static
 helper with several callers is [`KERNAL_NO_INLINE`], because the compiler otherwise copies it, and what it inlines,
 into each (the scheduler's sleep was in seven callers at about 1KB each until 2026-12-10).
+
+The libraries' code is copied the same way, so what seldom runs there and has many callers is `noinline` too, with
+BaseLib's [`NO_INLINE`]:
+
+- [`CArrayBlockBase::SetArraySize`], which every member that grows or shrinks an array calls: 7,451 bytes of OS.SYS.
+- [`CMapBlock::Kill`] and [`CArrayBlockSorted::Kill`], which the reads call wherever they can fail: 1,828 bytes.
+- [`Asm65ReadText`], which each of an object's readers calls: 1,701 bytes.
+
+They made room in the Release kernal on 2026-12-23, when it had none.  They make none in a Debug one, which is the
+same size with them or without.
 
 ### Assembly start up, then C++
 

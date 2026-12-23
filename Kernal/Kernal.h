@@ -13,7 +13,7 @@
 //a module the rest calls through trampolines the loader fills (KernalFixSeldom).
 //Design page: Docs/hcp65/design/kernal.md
 //Never inlined: the kernal's one way of saying it, on any declaration of the function (the compiler takes it from any,
-//as GCC does).  BaseLib's NO_INLINE is nothing under the 65 compilers (Define.h's __LIBC65__); the kernal needs it
+//as GCC does).  It is the same attribute as BaseLib's NO_INLINE (Define.h), under the kernal's own name.  The kernal needs it
 //where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h), where a static
 //helper with several callers would be copied into each (the kernal is short of room), and on the late and seldom entries,
 //which the linker must find called, not inlined into what is loaded first.
