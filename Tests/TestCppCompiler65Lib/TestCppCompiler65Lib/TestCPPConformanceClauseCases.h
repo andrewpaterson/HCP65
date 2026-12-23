@@ -28085,6 +28085,63 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int f() { decltype(T::m) x = 4; return x; }\n"
 		"int main() { return f<A>(); }\n"
 	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a class template
+	{
+		"TempSpecialisedInClassClassRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> struct P { }; template<> struct P<int> { }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a function template
+	{
+		"TempSpecialisedInClassFunctionRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } template<> int f(int t) { return 2; } };\n"
+		"int main() { A a; return a.f(1); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a function template, only declared
+	{
+		"TempSpecialisedInClassDeclaredRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } template<> int f<int>(int t); };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a variable template
+	{
+		"TempSpecialisedInClassVariableRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> static const int v = 1; template<> const int v<int> = 2; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a class template's member, with no instance made
+	{
+		"TempSpecialisedInClassTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { template<class U> struct P { }; template<> struct P<int> { }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: an explicit specialisation in a class, of a friend function
+	{
+		"TempSpecialisedInClassFriendRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T) { return 1; }\n"
+		"struct A { template<> friend int f(int); };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: an explicit instantiation in a class
+	{
+		"TempInstantiatedInClassRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> struct P { }; template struct P<int>; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.5 [temp.class.spec] p5: a partial specialisation in a class is allowed
+	{
+		"TempPartialSpecialisedInClass", 101,
+		"struct A { template<class T> struct P { static const int v = 1; }; template<class T> struct P<T*> { static const int v = 2; }; template<class T, class U> struct Q { static const int v = 3; }; template<class T> struct Q<T, int> { static const int v = 4; }; };\n"
+		"int main() { return A::P<int>::v + A::P<int*>::v * 10 + A::Q<char, int>::v * 20; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: a member template's explicit specialisations after its class
+	{
+		"TempSpecialisedOutsideClass", 23,
+		"struct A { template<class T> struct P { static const int v = 1; }; template<class T> int f(T t) { return 1; } };\n"
+		"template<> struct A::P<int> { static const int v = 2; };\n"
+		"template<> int A::f(int t) { return 3; }\n"
+		"int main() { A a; return A::P<int>::v * 10 + a.f(1); }\n"
+	},
 };
 
 
