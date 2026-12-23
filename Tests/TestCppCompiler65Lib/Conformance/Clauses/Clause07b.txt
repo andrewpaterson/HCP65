@@ -690,3 +690,25 @@ int main()
 namespace N { struct S; }
 struct N::T { int v; };
 int main() { return 0; }
+
+### DclEnumOpaqueQualifiedRefused | REFUSED | 7.2 [dcl.enum] p1: an opaque declaration's name isn't qualified
+struct S { enum E : int; };
+enum S::E : int;
+int main() { return 0; }
+
+### DclEnumDefinedWithoutBaseRefused | REFUSED | 7.2 [dcl.enum] p3: an unscoped enumeration declared with an underlying type is defined with it
+enum E : int;
+enum E { a };
+int main() { return 0; }
+
+### DclEnumDeclaredAgainWithBaseRefused | REFUSED | 7.2 [dcl.enum] p3: and one defined with none isn't declared again with one
+enum E { a };
+enum E : int;
+int main() { return 0; }
+
+### DclEnumScopedBaseIsInt | 8 | 7.2 [dcl.enum] p5: a scoped one's is int where none is given, so either may give it
+enum class E;
+enum class E : int { a = 5 };
+enum class F : int;
+enum class F { a = 3 };
+int main() { return (int)E::a + (int)F::a; }

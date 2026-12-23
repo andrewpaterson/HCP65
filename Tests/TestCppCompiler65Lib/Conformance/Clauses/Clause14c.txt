@@ -1409,3 +1409,111 @@ int main()
 	B<long>::Y y;
 	return 0;
 }
+
+### TempMemberEnumSpecialised | 73 | 14.7.3 [temp.expl.spec] p1: an explicit specialisation of a class template's member enumeration is that instance's, and the class template's the others'
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : int { e1 = 7 };
+template<class T> enum A<T>::E : int { e1 = 3 };
+int main() { return A<int>::e1 * 10 + A<char>::e1; }
+
+### TempMemberEnumSpecialisedOnly | 92 | 14.7.3 [temp.expl.spec] p1: it has enumerators of its own, whether or not the class template's is defined, in a derived class and a member class too
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : int { e8 = 7, e9 };
+struct D : A<int> { int F() { return e8; } };
+template<class T> struct O { struct B { enum E : int; }; };
+template<> enum O<int>::B::E : int { b1 = 3 };
+int main() { D d; return A<int>::e8 * 10 + A<int>::e9 + d.F() + D::e8 - 7 - O<int>::B::b1 + (int)sizeof(O<char>::B::E) / (int)sizeof(int) + 9; }
+
+### TempMemberEnumSpecialisedScoped | 38 | 14.7.3 [temp.expl.spec] p1: a scoped one's, whose values name the enumerators before them, in a switch and through decltype
+template<class T> struct A { enum class E : int; };
+template<> enum class A<int>::E : int { x = 2, y = x + 3, z };
+template<class T> enum class A<T>::E : int { x = sizeof(T), y = x + 1 };
+int F(A<int>::E e)
+{
+	switch (e)
+	{
+	case A<int>::E::x: return 1;
+	case A<int>::E::z: return 3;
+	default: return 5;
+	}
+}
+int main()
+{
+	A<int>::E e = A<int>::E::z;
+	return F(e) * 10 + (int)A<char>::E::y + (int)decltype(e)::z;
+}
+
+### TempMemberEnumSpecialisedOneType | 53 | 14.7.3 [temp.expl.spec] p1: it is the type the instance's members were declared with, constant in array bounds and template arguments, and one a T gives the type of
+template<class T> struct A { enum E : T; E m; static int F(E e) { return (int)e + 1; } int G() { return v[(int)A<T>::e1]; } int v[8]; };
+const A<int>::E* p = 0;
+int H(const A<int>::E& e) { return e; }
+template<> enum A<int>::E : int { e1 = 7 };
+template<class T> enum A<T>::E : T { e1 = 3 };
+template<class T> int K() { typename A<T>::E e = A<T>::e1; return A<T>::F(e); }
+template<int N> struct I { static const int v = N; };
+int a[A<int>::e1];
+static_assert(A<int>::e1 == 7, "");
+int main()
+{
+	const A<int>::E c = A<int>::e1;
+	A<int> i;
+	A<char> j;
+	p = &c;
+	i.v[7] = 5;
+	j.v[3] = 1;
+	i.m = c;
+	return K<int>() + K<char>() + H(c) + *p + i.m + sizeof(a) / sizeof(int) + I<A<int>::e1>::v + i.G() + j.G();
+}
+
+### TempMemberEnumSpecialisedDefinedRefused | REFUSED | 14.7.1 [temp.inst] p2, 3.2 [basic.def.odr] p1: naming the instance makes its unscoped enumeration, defined where the class template's is
+template<class T> struct A { enum E : int; };
+template<class T> enum A<T>::E : int { e1 = 3 };
+template<> enum A<int>::E : int { e1 = 7 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: and one specialised twice
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : int { e1 = 7 };
+template<> enum A<int>::E : int { e1 = 8 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedOtherBaseRefused | REFUSED | 7.2 [dcl.enum] p3: one with another underlying type
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : long { e1 = 7 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedNoBaseRefused | REFUSED | 7.2 [dcl.enum] p3: and one with none given
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E { e1 = 7 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedValueRefused | REFUSED | 7.2 [dcl.enum] p5: a value that isn't one of its type
+template<class T> struct A { enum E : char; };
+template<> enum A<int>::E : char { e1 = 300 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedTemplatesEnumeratorRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: the class template's enumerators aren't the instance's
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : int { e1 = 7 };
+template<class T> enum A<T>::E : int { e1 = 3, e3 };
+int main() { return A<int>::e3; }
+
+### TempMemberEnumSpecialisedNotDeclaredRefused | REFUSED | 14.7.3 [temp.expl.spec] p2: one the class template doesn't declare
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::F : int { f1 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedNoTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: and a class's that is no template
+struct A { enum E : int; };
+template<> enum A::E : int { e1 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedNoHeaderRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: one written without template<>
+template<class T> struct A { enum E : int; };
+enum A<int>::E : int { e1 = 7 };
+int main() { return 0; }
+
+### TempMemberEnumSpecialisedDeclaratorRefused | REFUSED | 14 [temp] p3: and one that declares a variable too
+template<class T> struct A { enum E : int; };
+template<> enum A<int>::E : int { e1 = 7 } x;
+int main() { return 0; }

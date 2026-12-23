@@ -12223,6 +12223,36 @@ static const SConformanceCase gasConformanceClause7[] =
 		"struct N::T { int v; };\n"
 		"int main() { return 0; }\n"
 	},
+	//7.2 [dcl.enum] p1: an opaque declaration's name isn't qualified
+	{
+		"DclEnumOpaqueQualifiedRefused", CONFORMANCE_REFUSED,
+		"struct S { enum E : int; };\n"
+		"enum S::E : int;\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p3: an unscoped enumeration declared with an underlying type is defined with it
+	{
+		"DclEnumDefinedWithoutBaseRefused", CONFORMANCE_REFUSED,
+		"enum E : int;\n"
+		"enum E { a };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p3: and one defined with none isn't declared again with one
+	{
+		"DclEnumDeclaredAgainWithBaseRefused", CONFORMANCE_REFUSED,
+		"enum E { a };\n"
+		"enum E : int;\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p5: a scoped one's is int where none is given, so either may give it
+	{
+		"DclEnumScopedBaseIsInt", 8,
+		"enum class E;\n"
+		"enum class E : int { a = 5 };\n"
+		"enum class F : int;\n"
+		"enum class F { a = 3 };\n"
+		"int main() { return (int)E::a + (int)F::a; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -24333,6 +24363,142 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	B<long>::Y y;\n"
 		"	return 0;\n"
 		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: an explicit specialisation of a class template's member enumeration is that instance's, and the class template's the others'
+	{
+		"TempMemberEnumSpecialised", 73,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : int { e1 = 7 };\n"
+		"template<class T> enum A<T>::E : int { e1 = 3 };\n"
+		"int main() { return A<int>::e1 * 10 + A<char>::e1; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: it has enumerators of its own, whether or not the class template's is defined, in a derived class and a member class too
+	{
+		"TempMemberEnumSpecialisedOnly", 92,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : int { e8 = 7, e9 };\n"
+		"struct D : A<int> { int F() { return e8; } };\n"
+		"template<class T> struct O { struct B { enum E : int; }; };\n"
+		"template<> enum O<int>::B::E : int { b1 = 3 };\n"
+		"int main() { D d; return A<int>::e8 * 10 + A<int>::e9 + d.F() + D::e8 - 7 - O<int>::B::b1 + (int)sizeof(O<char>::B::E) / (int)sizeof(int) + 9; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: a scoped one's, whose values name the enumerators before them, in a switch and through decltype
+	{
+		"TempMemberEnumSpecialisedScoped", 38,
+		"template<class T> struct A { enum class E : int; };\n"
+		"template<> enum class A<int>::E : int { x = 2, y = x + 3, z };\n"
+		"template<class T> enum class A<T>::E : int { x = sizeof(T), y = x + 1 };\n"
+		"int F(A<int>::E e)\n"
+		"{\n"
+		"	switch (e)\n"
+		"	{\n"
+		"	case A<int>::E::x: return 1;\n"
+		"	case A<int>::E::z: return 3;\n"
+		"	default: return 5;\n"
+		"	}\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	A<int>::E e = A<int>::E::z;\n"
+		"	return F(e) * 10 + (int)A<char>::E::y + (int)decltype(e)::z;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: it is the type the instance's members were declared with, constant in array bounds and template arguments, and one a T gives the type of
+	{
+		"TempMemberEnumSpecialisedOneType", 53,
+		"template<class T> struct A { enum E : T; E m; static int F(E e) { return (int)e + 1; } int G() { return v[(int)A<T>::e1]; } int v[8]; };\n"
+		"const A<int>::E* p = 0;\n"
+		"int H(const A<int>::E& e) { return e; }\n"
+		"template<> enum A<int>::E : int { e1 = 7 };\n"
+		"template<class T> enum A<T>::E : T { e1 = 3 };\n"
+		"template<class T> int K() { typename A<T>::E e = A<T>::e1; return A<T>::F(e); }\n"
+		"template<int N> struct I { static const int v = N; };\n"
+		"int a[A<int>::e1];\n"
+		"static_assert(A<int>::e1 == 7, \"\");\n"
+		"int main()\n"
+		"{\n"
+		"	const A<int>::E c = A<int>::e1;\n"
+		"	A<int> i;\n"
+		"	A<char> j;\n"
+		"	p = &c;\n"
+		"	i.v[7] = 5;\n"
+		"	j.v[3] = 1;\n"
+		"	i.m = c;\n"
+		"	return K<int>() + K<char>() + H(c) + *p + i.m + sizeof(a) / sizeof(int) + I<A<int>::e1>::v + i.G() + j.G();\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p2, 3.2 [basic.def.odr] p1: naming the instance makes its unscoped enumeration, defined where the class template's is
+	{
+		"TempMemberEnumSpecialisedDefinedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<class T> enum A<T>::E : int { e1 = 3 };\n"
+		"template<> enum A<int>::E : int { e1 = 7 };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and one specialised twice
+	{
+		"TempMemberEnumSpecialisedTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : int { e1 = 7 };\n"
+		"template<> enum A<int>::E : int { e1 = 8 };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p3: one with another underlying type
+	{
+		"TempMemberEnumSpecialisedOtherBaseRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : long { e1 = 7 };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p3: and one with none given
+	{
+		"TempMemberEnumSpecialisedNoBaseRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E { e1 = 7 };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p5: a value that isn't one of its type
+	{
+		"TempMemberEnumSpecialisedValueRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : char; };\n"
+		"template<> enum A<int>::E : char { e1 = 300 };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: the class template's enumerators aren't the instance's
+	{
+		"TempMemberEnumSpecialisedTemplatesEnumeratorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : int { e1 = 7 };\n"
+		"template<class T> enum A<T>::E : int { e1 = 3, e3 };\n"
+		"int main() { return A<int>::e3; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2: one the class template doesn't declare
+	{
+		"TempMemberEnumSpecialisedNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::F : int { f1 };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: and a class's that is no template
+	{
+		"TempMemberEnumSpecialisedNoTemplateRefused", CONFORMANCE_REFUSED,
+		"struct A { enum E : int; };\n"
+		"template<> enum A::E : int { e1 };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: one written without template<>
+	{
+		"TempMemberEnumSpecialisedNoHeaderRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"enum A<int>::E : int { e1 = 7 };\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: and one that declares a variable too
+	{
+		"TempMemberEnumSpecialisedDeclaratorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : int; };\n"
+		"template<> enum A<int>::E : int { e1 = 7 } x;\n"
+		"int main() { return 0; }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
