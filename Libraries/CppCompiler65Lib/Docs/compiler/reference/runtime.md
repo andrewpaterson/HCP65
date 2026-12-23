@@ -481,7 +481,7 @@ may change what any call may.
 
 ## Memory and string functions
 
-<!-- tests TestCPP816StringRegisters TestCPP816MathRegisters -->
+<!-- tests TestCPP816StringRegisters TestCPP816MathRegisters TestCPP816MathLargeAngles -->
 
 The optimiser makes a loop that fills, copies, compares or searches memory a call of the C
 library function that does the same ([Optimiser](../optimiser.md#loop-idioms)), and
@@ -515,7 +515,8 @@ entry that C++ calls by name, and the plain label that a call through a pointer 
 argument pushed.  `#!case TestCPP816StringRegisters` calls the string functions both ways
 (`_strlen.ax`, `_strchr.axy`, `_memcpy32.ax`, `_memset32.axy`) and compares their results with
 the host's, and `#!case TestCPP816MathRegisters` does the same for `<math.h>`'s (`_fabs.ax`,
-`_sqrt.ax`, `_ldexp.axssssy`).
+`_sqrt.ax`, `_ldexp.axssssy`).  `#!case TestCPP816MathLargeAngles` compares `sin`, `cos` and `tan` with
+reference values for angles of more quarter turns than the W65C816's 16 bit `int` holds.
 
 ## Routines on other pages
 

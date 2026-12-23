@@ -7335,6 +7335,58 @@ void TestCPP816MathRegisters(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// sin, cos and tan of angles of more quarter turns than an int holds on
+// the W65C816 (32,767: an angle of 51,472 or more), up to where math.cpp
+// reduces them another way (524,288): what glibc gives, to within an ulp
+// or so.  The count of quarter turns was an int.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816MathLargeAngles(void)
+{
+	static const char*	aszUnits[] = { "Libc65/softfloat.cpp", "Libc65/softfloatW65C816.asm", "Libc65/math.cpp", "Libc65/stringW65C816.asm", "Libc65/stringW65C816_16.asm", NULL };
+	//sin, cos and tan of 51471, 51473, 60000, 100000, -300000 and 524287, as glibc 2.39 gives them (the host's own aren't
+	//compared with: the Microsoft library's cos is some 1e-11 out, relatively, for angles this large).
+	static const double	adExpected[6][3] =
+	{
+		{ -0.75393824372496965, 0.65694529806438851, -1.1476423470056933 },
+		{ 0.91110768417323351, 0.41216839743057371, 2.2105229072704486 },
+		{ 0.95746675010016968, -0.28854362313629339, -3.318273818333219 },
+		{ 0.035748797972016508, -0.99936080743821243, -0.035771662952898776 },
+		{ -0.10706364941313236, -0.99425216870487232, 0.10768259077834857 },
+		{ -0.73900145995233568, 0.67370382378929428, -1.0969233569074468 },
+	};
+	CChars				szSource;
+	CChars				szListing;
+	uint32				auiResults[36];
+	uint64				ulliBits;
+	double				dActual;
+	int					i;
+	int					j;
+
+	szSource.Init("#define __cdecl\n#include <string.h>\n#include <math.h>\n");
+	szSource.Append("unsigned long* gpuiResult = (unsigned long*)0x100000;\n");
+	szSource.Append("void PutD(double d) { unsigned long long u; memcpy(&u, &d, 8); *gpuiResult++ = (unsigned long)u; *gpuiResult++ = (unsigned long)(u >> 32); }\n");
+	szSource.Append("volatile double gd[6] = { 51471.0, 51473.0, 60000.0, 100000.0, -300000.0, 524287.0 };\n");
+	szSource.Append("\nint main(void)\n{\n\tfor (int i = 0; i < 6; i++)\n\t{\n\t\tdouble x = gd[i];\n\t\tPutD(sin(x)); PutD(cos(x)); PutD(tan(x));\n\t}\n");
+	szSource.Append("\treturn (int)(gpuiResult - (unsigned long*)0x100000);\n}\n");
+
+	AssertInt(36, TestCPP816RunListed(szSource.Text(), aszUnits, &szListing, auiResults, 36));
+	for (i = 0; i < 6; i++)
+	{
+		for (j = 0; j < 3; j++)
+		{
+			ulliBits = auiResults[(i * 3 + j) * 2] | ((uint64)auiResults[(i * 3 + j) * 2 + 1] << 32);
+			memcpy(&dActual, &ulliBits, 8);
+			AssertTrue(fabs(dActual - adExpected[i][j]) <= fabs(adExpected[i][j]) * 1e-15);
+		}
+	}
+	szListing.Kill();
+	szSource.Kill();
+}
+
+
 
 //A unit's functions only it calls, too big to inline, with constant arguments (TestCPP816ConstantArguments): Work
 //with two counts (a copy each), Once always with the same (its parameter the constant) and Taken, whose address is
@@ -7707,6 +7759,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816InlineCopies());
 	TEST_PART(TestCPP816StringRegisters());
 	TEST_PART(TestCPP816MathRegisters());
+	TEST_PART(TestCPP816MathLargeAngles());
 	TEST_PART(TestCPP816WideMultiplies());
 	TEST_PART(TestCPP816ConstantArguments());
 	TEST_PART(TestCPP816Namespaces());

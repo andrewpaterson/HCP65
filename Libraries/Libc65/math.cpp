@@ -889,7 +889,7 @@ static int Reduce(double x, double* py0, double* py1)
 	double	dHigh;
 	double	dLow;
 	double	e;
-	int		n;
+	int32_t	n;
 
 	dAbsolute = fabs(x);
 	if (dAbsolute >= 524288.0)
@@ -898,7 +898,8 @@ static int Reduce(double x, double* py0, double* py1)
 	}
 	else
 	{
-		n = (int)(dAbsolute * TWO_OVER_PI + 0.5);
+		//Up to 333,773 quarter turns: more than the W65C816's 16-bit int holds.
+		n = (int32_t)(dAbsolute * TWO_OVER_PI + 0.5);
 		dN = n;
 		dHigh = dAbsolute - dN * PIO2_1;
 		dLow = 0.0;
@@ -916,7 +917,7 @@ static int Reduce(double x, double* py0, double* py1)
 		*py1 = -*py1;
 		n = -n;
 	}
-	return n;
+	return (int)(n & 3);
 }
 
 
