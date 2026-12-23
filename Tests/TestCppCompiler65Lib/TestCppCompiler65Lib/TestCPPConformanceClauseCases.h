@@ -22643,6 +22643,63 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return F<K>();\n"
 		"}\n"
 	},
+	//14.5.6.1 [temp.over.link] p5, p6, 7.1.6.3 [dcl.type.elab] p2: a function template declared and then defined with a parameter's type named two ways is one template: struct E* and E*, N::E* and E* after a using-declaration, const struct N::E& and N::E const&, enum Q* and Q*; a class template's member function and member template defined outside too
+	{
+		"TempFunctionTemplateRedeclaredTypeNamedTwoWays", 31,
+		"struct E { int v; };\n"
+		"namespace N\n"
+		"{\n"
+		"	struct R { int v; };\n"
+		"	struct G { int v; };\n"
+		"}\n"
+		"enum Q { qa = 1 };\n"
+		"template<class T> int F(T t, struct E* e);\n"
+		"template<class T> int F(T t, E* e) { return e->v + t; }\n"
+		"template<class T> int D(T t, N::R* r);\n"
+		"using N::R;\n"
+		"template<class T> int D(T t, R* r) { return r->v + t; }\n"
+		"template<class T> int H(T t, const struct N::R& r, enum Q* q);\n"
+		"template<class T> int H(T t, N::R const& r, Q* q) { return r.v + t + *q; }\n"
+		"template<class T> struct S\n"
+		"{\n"
+		"	int M(T t, struct E* e);\n"
+		"	template<class U> int W(U u, ::E e);\n"
+		"};\n"
+		"template<class T> int S<T>::M(T t, E* e) { return e->v + t; }\n"
+		"template<class T> template<class U> int S<T>::W(U u, E e) { return e.v + u; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	E e;\n"
+		"	e.v = 3;\n"
+		"	R n;\n"
+		"	n.v = 5;\n"
+		"	Q q = qa;\n"
+		"	S<int> s;\n"
+		"	if (F(4, &e) == 7) r += 1;\n"
+		"	if (D(4, &n) == 9) r += 2;\n"
+		"	if (H(1, n, &q) == 7) r += 4;\n"
+		"	if (s.M(4, &e) == 7) r += 8;\n"
+		"	if (s.W(1, e) == 4) r += 16;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//14.5.6.1 [temp.over.link] p5, p6: two function templates whose parameters are classes of one name in two namespaces are two templates still
+	{
+		"TempFunctionTemplatesOfOtherClassesOverload", 16,
+		"namespace N { struct G { int v; }; }\n"
+		"struct G { int v; };\n"
+		"template<class T> int F(T t, N::G* g) { return g->v + t; }\n"
+		"template<class T> int F(T t, ::G* g) { return g->v + t + 10; }\n"
+		"int main()\n"
+		"{\n"
+		"	N::G a;\n"
+		"	a.v = 1;\n"
+		"	G b;\n"
+		"	b.v = 2;\n"
+		"	return F(1, &a) + F(1, &b) + 1;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

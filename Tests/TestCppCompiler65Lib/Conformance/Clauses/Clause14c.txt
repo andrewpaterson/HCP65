@@ -1070,3 +1070,56 @@ int main()
 {
 	return F<K>();
 }
+
+### TempFunctionTemplateRedeclaredTypeNamedTwoWays | 31 | 14.5.6.1 [temp.over.link] p5, p6, 7.1.6.3 [dcl.type.elab] p2: a function template declared and then defined with a parameter's type named two ways is one template: struct E* and E*, N::E* and E* after a using-declaration, const struct N::E& and N::E const&, enum Q* and Q*; a class template's member function and member template defined outside too
+struct E { int v; };
+namespace N
+{
+	struct R { int v; };
+	struct G { int v; };
+}
+enum Q { qa = 1 };
+template<class T> int F(T t, struct E* e);
+template<class T> int F(T t, E* e) { return e->v + t; }
+template<class T> int D(T t, N::R* r);
+using N::R;
+template<class T> int D(T t, R* r) { return r->v + t; }
+template<class T> int H(T t, const struct N::R& r, enum Q* q);
+template<class T> int H(T t, N::R const& r, Q* q) { return r.v + t + *q; }
+template<class T> struct S
+{
+	int M(T t, struct E* e);
+	template<class U> int W(U u, ::E e);
+};
+template<class T> int S<T>::M(T t, E* e) { return e->v + t; }
+template<class T> template<class U> int S<T>::W(U u, E e) { return e.v + u; }
+int main()
+{
+	int r = 0;
+	E e;
+	e.v = 3;
+	R n;
+	n.v = 5;
+	Q q = qa;
+	S<int> s;
+	if (F(4, &e) == 7) r += 1;
+	if (D(4, &n) == 9) r += 2;
+	if (H(1, n, &q) == 7) r += 4;
+	if (s.M(4, &e) == 7) r += 8;
+	if (s.W(1, e) == 4) r += 16;
+	return r;
+}
+
+### TempFunctionTemplatesOfOtherClassesOverload | 16 | 14.5.6.1 [temp.over.link] p5, p6: two function templates whose parameters are classes of one name in two namespaces are two templates still
+namespace N { struct G { int v; }; }
+struct G { int v; };
+template<class T> int F(T t, N::G* g) { return g->v + t; }
+template<class T> int F(T t, ::G* g) { return g->v + t + 10; }
+int main()
+{
+	N::G a;
+	a.v = 1;
+	G b;
+	b.v = 2;
+	return F(1, &a) + F(1, &b) + 1;
+}
