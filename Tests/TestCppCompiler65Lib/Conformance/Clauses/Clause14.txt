@@ -302,6 +302,23 @@ int main()
 	return r;
 }
 
+### TempFunctionTemplateDeclaredAfterDefinition | 7 | 14.5.6.1 [temp.over.link] p4, 8.3.6 [dcl.fct.default] p4: a function template whose definition took its declaration's default argument is declared again after it: it is one template still
+template<class T> int Scale(T t, int n = 4);
+template<class U> int Scale(U u, int n) { return u * n; }
+template<class V> int Scale(V v, int n);
+template<class T> int Scale(T* p, int n = 5);
+template<class U> int Scale(U* p, int n) { return *p * n; }
+template<class V> int Scale(V* p, int n);
+int main()
+{
+	int r = 0;
+	int i = 3;
+	if (Scale(10) == 40) r += 1;
+	if (Scale(6, 10) == 60) r += 2;
+	if (Scale(&i) == 15 && Scale(&i, 2) == 6) r += 4;
+	return r;
+}
+
 ### TempConstructorTemplateCopies | 15 | 13.3.3 [over.match.best] p1, 12.8 [class.copy] p2: a constructor template's instance competes with the copy constructor for an object of its class: S(T&&) takes one that isn't const, the copy constructor (never a template's instance) a const one and one that is going; S(T) never takes its own class
 int gCopies = 0;
 struct S { int v; S() : v(1) { } template<class T> S(T&& t) : v(100) { } };
